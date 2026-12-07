@@ -58,8 +58,14 @@ public sealed class SurvivorRoster(CampaignState campaign)
     /// <summary>Gets the beans the farmers bring in each <see cref="FarmInterval"/>.</summary>
     public int FarmYield => Total(SurvivorRole.Farmer);
 
+    /// <summary>Gets the beans of each harvest with the extra work of loyal survivors, not rounded.</summary>
+    public float FarmYieldExact => Exact(SurvivorRole.Farmer);
+
+    /// <summary>Gets or sets the extra share of work a survivor does, such as 0.25 for the loyal ones. The requests set it.</summary>
+    public Func<SurvivorMember, float> LoyaltyBonus { get; set; } = _ => 0f;
+
     /// <summary>Gets the health each player inside the base regains per second from the medics, doubled by the infirmary.</summary>
-    public float MedicHealing => Total(SurvivorRole.Medic) * MedicHealPerSecond * (campaign.HasProject(BaseProjects.Infirmary) ? 2f : 1f);
+    public float MedicHealing => Exact(SurvivorRole.Medic) * MedicHealPerSecond * (campaign.HasProject(BaseProjects.Infirmary) ? 2f : 1f);
 
     /// <summary>Returns whether a trade does double work in a role.</summary>
     public static bool Matches(SurvivorTrade trade, SurvivorRole role)
@@ -211,8 +217,8 @@ public sealed class SurvivorRoster(CampaignState campaign)
         return changed;
     }
 
-    /// <summary>Feeds the roster from a stash, one item for every two survivors. Those who go hungriest eat first; a survivor leaves after too many missed meals.</summary>
-    public MealResult Feed(Dictionary<string, int> stash)
+    /// <summary>Feeds the roster from a stash, one item for every two survivors. Those who go hungriest eat first; a survivor leaves after too many missed meals. Foul water makes a fed survivor miss the meal with the given chance.</summary>
+    public MealResult Feed(Dictionary<string, int> stash, float sickChance = 0f, Func<float>? roll = null)
     {
         MealResult result = new();
         if (members.Count == 0)
@@ -236,7 +242,8 @@ public sealed class SurvivorRoster(CampaignState campaign)
         int fed = Math.Min(members.Count, taken * 2);
         foreach ((SurvivorMember member, int rank) in members.OrderByDescending(m => m.Missed).Select((m, i) => (m, i)).ToList())
         {
-            if (rank < fed)
+            bool sick = rank < fed && sickChance > 0f && roll != null && roll() < sickChance;
+            if (rank < fed && !sick)
             {
                 member.Missed = 0;
             }
@@ -244,6 +251,10 @@ public sealed class SurvivorRoster(CampaignState campaign)
             {
                 members.Remove(member);
                 result.Left.Add(member);
+            }
+            else if (sick)
+            {
+                result.Sick.Add(member);
             }
             else
             {
@@ -282,5 +293,8 @@ public sealed class SurvivorRoster(CampaignState campaign)
         => campaign.IsConnected(kind) ? null : $"Needs the {SourceCatalog.Of(kind).Name} source connected";
 
     private int Total(SurvivorRole role)
-        => members.Where(m => m.Role == role).Sum(Weight);
+        => (int)MathF.Round(Exact(role), MidpointRounding.AwayFromZero);
+
+    private float Exact(SurvivorRole role)
+        => members.Where(m => m.Role == role).Sum(m => Weight(m) * (1f + LoyaltyBonus(m)));
 }

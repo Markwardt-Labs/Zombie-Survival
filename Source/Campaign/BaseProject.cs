@@ -18,6 +18,9 @@ public sealed record BaseProject
     /// <summary>Gets the id of the project that must be built first, or null.</summary>
     public string? NeedsProject { get; init; }
 
+    /// <summary>Gets the id of a second project that must be built first, or null.</summary>
+    public string? AlsoNeedsProject { get; init; }
+
     public required Dictionary<string, int> Cost { get; init; }
 
     /// <summary>Gets how much the project helps the base hold out in a raid.</summary>

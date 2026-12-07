@@ -37,6 +37,10 @@ public static class GameInput
 
     public static readonly StringName Party = "party";
 
+    public static readonly StringName Skills = "skills";
+
+    public static readonly StringName Journal = "journal";
+
     /// <summary>Adds all actions to the input map once.</summary>
     public static void Register()
     {
@@ -50,7 +54,7 @@ public static class GameInput
         Add(Up, Key.W, Key.Up);
         Add(Down, Key.S, Key.Down);
         Add(Sprint, Key.Shift);
-        Add(Attack, Key.Space, Key.J);
+        Add(Attack, Key.Space);
         Add(Interact, Key.E);
         Add(Inventory, Key.Tab, Key.I);
         Add(QuickHeal, Key.Q);
@@ -62,6 +66,8 @@ public static class GameInput
         Add(Survey, Key.B);
         Add(People, Key.N);
         Add(Party, Key.Y);
+        Add(Skills, Key.K);
+        Add(Journal, Key.J);
         InputEventMouseButton click = new() { ButtonIndex = MouseButton.Left };
         InputMap.ActionAddEvent(Attack, click);
         AddPad(Left, JoyAxis.LeftX, -1f);

@@ -31,6 +31,8 @@ public static class TransportRules
         {
             RideKind.Handcar => HandcarFactor,
             RideKind.Boat => BoatFactor,
+            RideKind.Car => VehicleRules.CarFactor,
+            RideKind.UpgradedCar => VehicleRules.UpgradedFactor,
             _ => 1f,
         };
 }

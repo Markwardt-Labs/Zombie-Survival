@@ -73,14 +73,14 @@ public partial class GameHud
             sources.AddChild(line);
         }
 
-        ScrollContainer sourceScroll = new() { CustomMinimumSize = new Vector2(420, Math.Min((known.Count * 24) + 2, 96)), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        ScrollContainer sourceScroll = new() { CustomMinimumSize = new Vector2(420, Math.Min((known.Count * 24) + 2, 50)), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         sourceScroll.AddChild(sources);
         box.AddChild(sourceScroll);
 
         box.AddChild(new HSeparator());
         List<Objective> open = Objectives.Open(campaign.Done).ToList();
         box.AddChild(UiKit.Label($"Objectives  ({campaign.Done.Count} of {Objectives.All.Count} done)", 13, UiKit.Muted));
-        foreach (Objective objective in open.Take(5))
+        foreach (Objective objective in open.Take(3))
         {
             int value = Math.Min(objective.Target, Objectives.Value(objective.Stat, campaign.Stats));
             HBoxContainer line = new();
@@ -96,21 +96,47 @@ public partial class GameHud
         box.AddChild(new HSeparator());
         string baseName = campaign.Base >= 0 ? world.City.Buildings[campaign.Base].Name : "none";
         box.AddChild(UiKit.Label($"Base: {baseName}    Outposts: {campaign.Outposts.Count}    Linked to base: {Math.Max(0, network.Count - 1)}", 12, UiKit.Text));
-        foreach (int outpost in campaign.Outposts.Order())
+        box.AddChild(RouteRatingLine(campaign));
+        VBoxContainer posts = new() { CustomMinimumSize = new Vector2(420, 0) };
+        posts.AddThemeConstantOverride("separation", 2);
+        foreach (int outpost in campaign.Outposts.OrderBy(o => campaign.Blocked.Contains(o) ? 0 : world.Survivors.Keeper(o) == null ? 1 : 2).ThenBy(o => o))
         {
             SurvivorMember? keeper = world.Survivors.Keeper(outpost);
-            box.AddChild(UiKit.Label($"  {world.City.Buildings[outpost].Name}: {(keeper != null ? $"manned by {keeper.Name}" : "Unmanned, not linked")}", 11, keeper != null ? workColor : UiKit.Danger));
+            bool cut = campaign.Blocked.Contains(outpost);
+            int risk = world.RiskTo(outpost);
+            string state = cut ? "BLOCKED: go there and clear the blockage" : keeper != null ? $"manned by {keeper.Name}" : "Unmanned, not linked";
+            string suffix = CampaignState.IsRouteNode(outpost) ? $", fortified {world.FortifiedLevel}" : string.Empty;
+            string rating = risk >= 0 ? $"  (risk {RoutePlan.Rate(risk).ToString().ToLowerInvariant()})" : string.Empty;
+            posts.AddChild(UiKit.Label($"  {world.OutpostName(outpost)}: {state}{suffix}{rating}", 11, cut || keeper == null ? UiKit.Danger : workColor));
         }
 
         foreach (int outpost in campaign.Lost.Order())
         {
-            box.AddChild(UiKit.Label($"  {world.City.Buildings[outpost].Name}: lost to the enemy", 11, UiKit.Danger));
+            posts.AddChild(UiKit.Label($"  {world.OutpostName(outpost)}: lost to the enemy", 11, UiKit.Danger));
+        }
+
+        List<string> free = world.City.Nodes.Where(n => !campaign.Outposts.Contains(n.Id) && !campaign.Lost.Contains(n.Id)).Select(n => n.Name).ToList();
+        if (free.Count > 0)
+        {
+            Label unclaimed = UiKit.Label($"  Unclaimed: {string.Join(", ", free)}", 10, UiKit.Muted);
+            unclaimed.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            unclaimed.CustomMinimumSize = new Vector2(400, 0);
+            posts.AddChild(unclaimed);
+        }
+
+        ScrollContainer postScroll = new() { CustomMinimumSize = new Vector2(420, Math.Min((posts.GetChildCount() * 14) + 4, 46)), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        postScroll.AddChild(posts);
+        box.AddChild(postScroll);
+
+        if (world.NodeHere is { } node)
+        {
+            return BuildNodeActions(box, node);
         }
 
         int here = world.CurrentBuilding;
         if (here < 0)
         {
-            box.AddChild(UiKit.Label("Go inside a building to make it your base or claim it as an outpost.", 11, UiKit.Muted));
+            box.AddChild(UiKit.Label("Go inside a building to make it your base or claim it as an outpost, or stand at a station or tunnel junction.", 11, UiKit.Muted));
             return box;
         }
 
@@ -149,6 +175,42 @@ public partial class GameHud
                     box.AddChild(UiKit.Label(blocker, 11, UiKit.Muted));
                 }
             }
+        }
+
+        box.AddChild(actions);
+        return box;
+    }
+
+    private Control RouteRatingLine(CampaignState campaign)
+    {
+        int risk = world.WorstRisk();
+        RouteRating rating = RoutePlan.Rate(risk);
+        Color color = rating == RouteRating.High ? UiKit.Danger : rating == RouteRating.Medium ? new Color(1f, 0.8f, 0.4f) : workColor;
+        string text = campaign.Links().Count == 0 ? "Route risk: no routes yet" : $"Route risk: {rating.ToString().ToLowerInvariant()}";
+        Label label = UiKit.Label(text, 11, color);
+        label.MouseFilter = Control.MouseFilterEnum.Pass;
+        label.TooltipText = "Guards and keepers at both ends lower it. Ambushes, blockages and thefts strike the longest route.";
+        return label;
+    }
+
+    private Control BuildNodeActions(VBoxContainer box, RouteNode node)
+    {
+        CampaignState campaign = world.Campaign;
+        box.AddChild(UiKit.Label($"You are at {node.Name}", 12, UiKit.Accent));
+        HBoxContainer actions = new();
+        actions.AddThemeConstantOverride("separation", 6);
+        if (campaign.Outposts.Contains(node.Id))
+        {
+            actions.AddChild(UiKit.Button("Give up outpost", () => world.ReleaseNode(node.Id), 0, 24));
+        }
+        else
+        {
+            bool lost = campaign.Lost.Contains(node.Id);
+            string? blocker = world.NodeBlocker(node);
+            Button claim = UiKit.Button(lost ? "Retake outpost" : "Claim as outpost", () => world.ClaimNode(node.Id), 0, 24);
+            claim.Disabled = blocker != null;
+            actions.AddChild(claim);
+            box.AddChild(UiKit.Label(blocker ?? (lost ? "Retaking needs no new barricade." : $"A barricade replacement takes {RoutePlan.ClaimText()}, fortified level {world.FortifiedLevel}. No clearing is needed."), 11, blocker != null ? UiKit.Danger : UiKit.Muted));
         }
 
         box.AddChild(actions);

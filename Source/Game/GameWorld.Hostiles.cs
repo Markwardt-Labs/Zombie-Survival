@@ -170,6 +170,11 @@ public partial class GameWorld
 
             bool killed = hostile.TakeHit(damage * spawnRandom.Range(0.85f, 1.2f), new Vector2(facing * knock, 0f), attacker);
             hits++;
+            if (!killed)
+            {
+                BroadcastSound("hostilegrunt", zone, hostile.Position);
+            }
+
             BroadcastFx(zone, hostile.Position + new Vector2(-facing * 4f, -22f), FxKind.Blood);
             if (killed)
             {
@@ -231,7 +236,7 @@ public partial class GameWorld
         }
 
         scoutTimer = -1f;
-        List<int> targets = Campaign.Outposts.Where(o => City.Buildings[o].FrontGate >= 0 && !bands.Any(b => b.Kind == HostileBandKind.Scouts && b.Outpost == o)).Order().ToList();
+        List<int> targets = Campaign.Outposts.Where(o => (CampaignState.IsRouteNode(o) || City.Buildings[o].FrontGate >= 0) && !bands.Any(b => b.Kind == HostileBandKind.Scouts && b.Outpost == o)).Order().ToList();
         if (targets.Count > 0)
         {
             SpawnScouts(targets[spawnRandom.Int(0, targets.Count)]);
@@ -241,15 +246,15 @@ public partial class GameWorld
     /// <summary>Sends two or three scouts at an outpost, spawning in its street a few hundred pixels from the door.</summary>
     public HostileBand? SpawnScouts(int outpost)
     {
-        BuildingInfo building = City.Buildings[outpost];
+        (int street, float doorX) = City.OutpostSpot(outpost);
         HostileBand band = new(nextBandId++, HostileBandKind.Scouts) { Outpost = outpost };
         int count = HostilePlan.ScoutCount(ZombieGroup, spawnRandom.Float());
         for (int i = 0; i < count; i++)
         {
-            Vector2? point = City.FindStreetPoint(spawnRandom, building.Street, new Vector2(building.DoorX, CityMap.LaneY), 420f, 800f);
+            Vector2? point = City.FindStreetPoint(spawnRandom, street, new Vector2(doorX, CityMap.LaneY), 420f, 800f);
             if (point != null)
             {
-                SpawnHostile(HostileKind.Scout, building.Street, point.Value, band);
+                SpawnHostile(HostileKind.Scout, street, point.Value, band);
             }
         }
 
@@ -260,7 +265,8 @@ public partial class GameWorld
 
         bands.Add(band);
         BroadcastBanner("HOSTILE SCOUTS ARE MOVING ON AN OUTPOST", hostileColor, 5f);
-        BroadcastNotice($"Armed survivors are heading for {building.Name}. A keeper and a barricaded door can hold it.");
+        BroadcastCue("drum", 0.6f);
+        BroadcastNotice($"Armed survivors are heading for {OutpostName(outpost)}. A keeper and a barricaded door can hold it.");
         return band;
     }
 
@@ -315,6 +321,7 @@ public partial class GameWorld
 
         bands.Add(band);
         BroadcastBanner("AMBUSH", hostileColor, 4f);
+        BroadcastCue("drum", 0.8f);
         BroadcastFx(anchor.Zone, anchor.Position, FxKind.Scare);
         return band;
     }
@@ -415,6 +422,17 @@ public partial class GameWorld
         band.Arrived = false;
         bool first = band.AtGoal <= 0f;
         band.AtGoal += dt;
+        if (CampaignState.IsRouteNode(band.Outpost))
+        {
+            bool unwatched = first && !PlayerNearNode(band.Outpost);
+            if (unwatched || band.AtGoal > HostilePlan.BreakInSeconds)
+            {
+                ResolveScouts(band, living.Count, broken: !unwatched && !Survivors.IsManned(band.Outpost));
+            }
+
+            return;
+        }
+
         BuildingInfo building = City.Buildings[band.Outpost];
         GateInfo gate = City.Gates[building.FrontGate];
         if (first && !PlayerNearOutpost(building))
@@ -428,6 +446,12 @@ public partial class GameWorld
         {
             ResolveScouts(band, living.Count, broken: true);
         }
+    }
+
+    private bool PlayerNearNode(int node)
+    {
+        (int zone, float x) = City.OutpostSpot(node);
+        return Players.Values.Any(p => !p.Dead && p.Zone == zone && Math.Abs(p.Position.X - x) < HostilePlan.PresenceRadius);
     }
 
     private bool PlayerNearOutpost(BuildingInfo building)
@@ -453,9 +477,18 @@ public partial class GameWorld
     private void ResolveScouts(HostileBand band, int scouts, bool broken)
     {
         band.Settled = true;
-        BuildingInfo building = City.Buildings[band.Outpost];
-        GateInfo gate = City.Gates[building.FrontGate];
-        int barricade = broken || !gate.HasDoor ? 0 : Door(gate.DoorId).Barricade;
+        string name = OutpostName(band.Outpost);
+        int barricade = 0;
+        if (CampaignState.IsRouteNode(band.Outpost))
+        {
+            barricade = broken ? 0 : FortifiedLevel;
+        }
+        else
+        {
+            GateInfo gate = City.Gates[City.Buildings[band.Outpost].FrontGate];
+            barricade = broken || !gate.HasDoor ? 0 : Door(gate.DoorId).Barricade;
+        }
+
         float chance = Survivors.IsManned(band.Outpost) ? HostilePlan.HoldChance(Survivors.OutpostWatch(band.Outpost), barricade, scouts) : 0f;
         if (spawnRandom.Chance(chance))
         {
@@ -466,7 +499,8 @@ public partial class GameWorld
             }
 
             BroadcastBanner("OUTPOST HELD", new Color(0.7f, 1f, 0.7f), 4f);
-            BroadcastNotice($"The keeper of {building.Name} drove the scouts off.");
+            BroadcastCue("repelled", 0.6f);
+            BroadcastNotice($"The keeper of {name} drove the scouts off.");
             return;
         }
 
@@ -497,7 +531,7 @@ public partial class GameWorld
     /// <summary>Makes the enemy take an outpost: the campaign gives it up and a banner says so.</summary>
     private void TakeOutpost(int building)
     {
-        string name = City.Buildings[building].Name;
+        string name = OutpostName(building);
         LoseOutpost(building);
         if (Campaign.Outposts.Contains(building))
         {
@@ -507,6 +541,7 @@ public partial class GameWorld
         HostileCamps.Lost++;
         BroadcastHostileData();
         BroadcastBanner($"OUTPOST LOST: {name.ToUpperInvariant()}", hostileColor, 6f);
+        BroadcastCue("lost");
         BroadcastNotice("Retake it to link the network again.");
     }
 

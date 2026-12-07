@@ -14,6 +14,8 @@ public partial class GameWorld
 
     private float farmTimer;
 
+    private float farmCarry;
+
     private float mealTimer;
 
     private float medicTimer;
@@ -226,7 +228,9 @@ public partial class GameWorld
         if (farmTimer >= SurvivorRoster.FarmInterval)
         {
             farmTimer = 0f;
-            int yield = Survivors.FarmYield;
+            farmCarry += Survivors.FarmYieldExact;
+            int yield = (int)farmCarry;
+            farmCarry -= yield;
             if (yield > 0)
             {
                 Manor.Deposit("beans", yield);
@@ -258,12 +262,17 @@ public partial class GameWorld
 
     private void HostMeals()
     {
-        MealResult meals = Survivors.Feed(Manor.Stash);
+        MealResult meals = Survivors.Feed(Manor.Stash, IllnessRules.MealChance(SafeWater), spawnRandom.Float);
         BroadcastManor();
         BroadcastSurvivors();
         foreach (SurvivorMember member in meals.Left)
         {
             BroadcastBanner($"{member.Name} left the base: nothing to eat", survivorColor, 5f);
+        }
+
+        if (meals.Sick.Count > 0)
+        {
+            BroadcastNotice($"{string.Join(", ", meals.Sick.Select(m => m.Name))} fell ill from the water and missed a meal. A purifier and the Water source make it safe.");
         }
 
         if (meals.Hungry.Count > 0)
@@ -340,6 +349,7 @@ public partial class GameWorld
         {
             BroadcastSurvivors();
             BroadcastBanner($"{encounter.Name} the {(encounter.Specialist is { } kind ? SpecialistCatalog.Noun(kind) : encounter.Trade.ToString())} joined you", survivorColor, 4f);
+            BroadcastCue("recruit", encounter.Specialist != null ? 1f : 0.6f);
             if (encounter.Specialist is { } job)
             {
                 BroadcastNotice($"{encounter.Name}: {SpecialistCatalog.Job(job)}. Specialists do not count against the survivor capacity.");

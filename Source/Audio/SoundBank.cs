@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Synthesizes every sound effect and the music loops at run time, so the game ships no audio files.</summary>
-public static class SoundBank
+public static partial class SoundBank
 {
     private static readonly int rate = 22050;
 
@@ -12,16 +12,28 @@ public static class SoundBank
     {
         if (!cache.TryGetValue(name, out AudioStreamWav? stream))
         {
-            stream = Make(Build(name), name is "calm" or "danger");
+            stream = Make(Build(name), IsLoop(name));
             cache[name] = stream;
         }
 
         return stream;
     }
 
+    /// <summary>Returns the samples of a sound as they are before they are made into a stream, for checks and tools.</summary>
+    public static short[] Samples(string name)
+    {
+        byte[] data = Get(name).Data;
+        short[] samples = new short[data.Length / 2];
+        Buffer.BlockCopy(data, 0, samples, 0, data.Length);
+        return samples;
+    }
+
+    /// <summary>Gets the sample rate of every sound.</summary>
+    public static int SampleRate => rate;
+
     private static float[] Build(string name)
     {
-        SeededRandom random = new(name.GetHashCode(StringComparison.Ordinal));
+        SeededRandom random = new(StableHash(name));
         switch (name)
         {
             case "swing":
@@ -61,8 +73,20 @@ public static class SoundBank
             case "danger":
                 return Danger();
             default:
-                return Mix(Tone(0.1f, 440f, 440f, 2, 0.3f, 0.002f, 0.09f));
+                return BuildCue(name, random) ?? BuildBed(name, random) ?? Mix(Tone(0.1f, 440f, 440f, 2, 0.3f, 0.002f, 0.09f));
         }
+    }
+
+    /// <summary>A hash of a name that is the same in every run, so the noise inside a sound is too.</summary>
+    private static int StableHash(string name)
+    {
+        uint hash = 2166136261;
+        foreach (char c in name)
+        {
+            hash = (hash ^ c) * 16777619;
+        }
+
+        return (int)hash;
     }
 
     /// <summary>A chorus of zombie roars: several throats, each a low rasping buzz that swells and falls, shaped by chest and mouth resonances and driven into a snarl, starting one after another so it reads as a pack.</summary>

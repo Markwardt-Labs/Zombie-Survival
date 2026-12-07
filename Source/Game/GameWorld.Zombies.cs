@@ -385,17 +385,21 @@ public partial class GameWorld
     public int HostResolveAttack(int attacker, int zone, Vector2 position, bool right, string itemId)
     {
         ItemDef? def = itemId.Length > 0 && ItemCatalog.Exists(itemId) ? ItemCatalog.Get(itemId) : null;
-        float damage = (def?.Damage ?? Unarmed.Damage) * Campaign.DamageMultiplier;
+        int melee = SkillsOf(attacker).Level(SkillKind.Melee);
+        float damage = (def?.Damage ?? Unarmed.Damage) * Campaign.DamageMultiplier * SkillRules.MeleeDamage(melee);
         float reach = (def?.Reach ?? Unarmed.Reach) + Campaign.ReachBonus;
         float knock = def?.Knockback ?? Unarmed.Knockback;
         int maxHits = def == null ? Unarmed.MaxHits : def.Style is WeaponStyle.FireAxe or WeaponStyle.Machete or WeaponStyle.Bat or WeaponStyle.HockeyStick ? 3 : 2;
+        maxHits += SkillRules.ExtraTargets(melee);
         float facing = right ? 1f : -1f;
+        float behind = SkillRules.Whirlwind(melee) ? -(reach + 8f) : -10f;
         int hits = 0;
+        int xp = 0;
         foreach (ZombieActor zombie in ZombieList(zone).Where(z => z.Targetable).OrderBy(z => z.Position.DistanceTo(position)).ToList())
         {
             float dx = (zombie.Position.X - position.X) * facing;
             float dy = Math.Abs(zombie.Position.Y - position.Y);
-            if (dx < -10f || dx > reach + 8f || dy > 18f)
+            if (dx < behind || dx > reach + 8f || dy > 18f)
             {
                 continue;
             }
@@ -403,6 +407,7 @@ public partial class GameWorld
             float dealt = damage * spawnRandom.Range(0.85f, 1.2f);
             bool killed = zombie.TakeHit(dealt, new Vector2(facing * knock, 0), attacker);
             hits++;
+            xp += SkillRules.HitXp + (killed ? SkillRules.KillXp : 0);
             BroadcastFx(zone, zombie.Position + new Vector2(-facing * 4, -22), zombie.Stats.Armor > 0f && dealt < ZombieStats.HeavyHit ? FxKind.Spark : FxKind.Blood);
             if (killed)
             {
@@ -417,7 +422,14 @@ public partial class GameWorld
 
         if (hits < maxHits)
         {
-            hits += HostResolveHostileAttack(attacker, zone, position, right, damage, reach, knock, maxHits - hits);
+            int hostile = HostResolveHostileAttack(attacker, zone, position, right, damage, reach, knock, maxHits - hits);
+            hits += hostile;
+            xp += hostile * SkillRules.HitXp;
+        }
+
+        if (xp > 0)
+        {
+            HostGrantXp(attacker, SkillKind.Melee, xp);
         }
 
         return hits;
@@ -478,7 +490,7 @@ public partial class GameWorld
     }
 
     /// <summary>Hurts a player, wherever their machine is.</summary>
-    public void HurtPlayer(PlayerActor player, float damage, float directionX)
+    public void HurtPlayer(PlayerActor player, float damage, float directionX, ZombieKind? source = null)
     {
         if (hurtCooldowns.GetValueOrDefault(player.PeerId) > 0f)
         {
@@ -486,6 +498,11 @@ public partial class GameWorld
         }
 
         hurtCooldowns[player.PeerId] = 0.5f;
+        if (source is { } kind)
+        {
+            RollInfection(player, kind);
+        }
+
         if (player.IsLocal)
         {
             ApplyLocalHurt(damage, directionX);

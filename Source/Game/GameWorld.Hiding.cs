@@ -7,7 +7,7 @@ public partial class GameWorld
     {
         foreach (ZombieActor zombie in ZombiesInZone(Local.Zone))
         {
-            if (zombie.Targetable && zombie.Position.DistanceTo(Local.Position) < Shelters.SafeDistance)
+            if (zombie.Targetable && zombie.Position.DistanceTo(Local.Position) < Shelters.SafeDistance * SkillRules.HideDistance(Skills.Level(SkillKind.Stealth)))
             {
                 return true;
             }

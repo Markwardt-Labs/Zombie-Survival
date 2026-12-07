@@ -69,6 +69,8 @@ public partial class GameWorld
             savedPlayers[player.DisplayName] = new PlayerSave
             {
                 Inventory = remoteBags.GetValueOrDefault(peer) ?? new InventoryData(),
+                Skills = SavedSkills(player),
+                Notes = SavedNotes(player),
                 Health = Math.Max(40f, player.Health),
                 Zone = zone,
                 X = spot.X,
@@ -280,6 +282,7 @@ public partial class GameWorld
         SurvivorLook parsed = SurvivorLook.Decode(look);
         PlayerActor player = CreateRemotePlayer(peer, name, parsed);
         PlayerSave? saved = savedPlayers.GetValueOrDefault(name);
+        HostProfileJoined(peer, saved);
         List<string[]> roster = Players.Values.Select(p => new[] { p.PeerId.ToString(System.Globalization.CultureInfo.InvariantCulture), p.DisplayName, p.Look.Encode(), p.FlashlightOn ? "1" : "0" }).ToList();
         WelcomeData welcome = new()
         {
@@ -298,6 +301,7 @@ public partial class GameWorld
             Hostiles = HostileCamps.ToData(),
             Elites = Elites.ToData(),
             Events = EventsToData(),
+            Requests = Requests.ToData(),
         };
         RpcId(peer, nameof(RpcWelcome), JsonSerializer.Serialize(welcome));
         foreach (int other in Multiplayer.GetPeers())
@@ -327,6 +331,7 @@ public partial class GameWorld
         HostileCamps.Load(welcome.Hostiles);
         Elites.Load(welcome.Elites);
         LoadEvents(welcome.Events);
+        Requests.Load(welcome.Requests);
         foreach (string key in welcome.Searched)
         {
             searchedSet.Add(key);
@@ -657,5 +662,7 @@ public partial class GameWorld
         public EliteData Elites { get; init; } = new();
 
         public WorldEventData Events { get; init; } = new();
+
+        public RequestData Requests { get; init; } = new();
     }
 }

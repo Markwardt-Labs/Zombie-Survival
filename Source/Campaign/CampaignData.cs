@@ -10,6 +10,9 @@ public sealed record CampaignData
     /// <summary>Gets the outposts the enemy took, which can be retaken.</summary>
     public List<int> Lost { get; init; } = [];
 
+    /// <summary>Gets the outposts whose route link is blocked until a player clears it.</summary>
+    public List<int> Blocked { get; init; } = [];
+
     public int Beacon { get; init; }
 
     /// <summary>Gets how many lost outposts were retaken.</summary>

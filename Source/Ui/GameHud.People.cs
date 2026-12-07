@@ -77,6 +77,11 @@ public partial class GameHud
         }
 
         box.AddChild(UiKit.Label($"Guard strength {roster.GuardStrength}    Craft speed {roster.CraftSpeed}    Engineer level {roster.EngineerLevel}    Harvest {roster.FarmYield} beans per {SurvivorRoster.FarmInterval:0} s    Healing {roster.MedicHealing:0} per s", 10, UiKit.Muted));
+        if (world.LoyaltyText() is { } loyalty)
+        {
+            box.AddChild(UiKit.Label(loyalty, 10, UiKit.Muted));
+        }
+
         return box;
     }
 
@@ -121,7 +126,7 @@ public partial class GameHud
         line.AddChild(role);
         if (member.Role == SurvivorRole.Outpost)
         {
-            string post = member.Outpost >= 0 && member.Outpost < world.City.Buildings.Count ? world.City.Buildings[member.Outpost].Name : "none";
+            string post = world.Campaign.Outposts.Contains(member.Outpost) ? world.OutpostName(member.Outpost) : "none";
             Button target = UiKit.Button(post, () => world.SetSurvivorRole(member.Id, SurvivorRole.Outpost, roster.NextOutpost(member)), 110, 22);
             target.TooltipText = "Click to guard another outpost";
             line.AddChild(target);

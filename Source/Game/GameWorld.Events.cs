@@ -242,6 +242,7 @@ public partial class GameWorld
 
         AddSite(EventSiteKind.Crate, street, point.Value, "supply_crate");
         SpawnAround(street, point.Value, ZombieRoster.Scale(spawnRandom.Int(2, 5), ZombieGroup, 6, district), 60f, 200f, false);
+        BroadcastSound("flare", street, point.Value);
         BroadcastSound("crash", street, point.Value);
         BroadcastBanner(WorldEventPlan.Banner(WorldEventKind.SupplyDrop), eventGood, 5f);
         return true;

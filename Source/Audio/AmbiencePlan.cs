@@ -1,0 +1,128 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>Works out how loud each ambience loop should be for a scene. The levels are targets between zero and one that the loops fade toward.</summary>
+public static class AmbiencePlan
+{
+    /// <summary>The number of ambience layers.</summary>
+    public static readonly int LayerCount = Enum.GetValues<AmbienceLayer>().Length;
+
+    /// <summary>Returns the name of the loop that a layer plays.</summary>
+    public static string Bed(AmbienceLayer layer)
+        => layer switch
+        {
+            AmbienceLayer.Wind => "bed_wind",
+            AmbienceLayer.Hum => "bed_hum",
+            AmbienceLayer.Rain => "bed_rain",
+            AmbienceLayer.Subway => "bed_subway",
+            AmbienceLayer.Sewer => "bed_sewer",
+            AmbienceLayer.Catacomb => "bed_catacomb",
+            AmbienceLayer.Engine => "bed_engine",
+            AmbienceLayer.Handcar => "bed_handcar",
+            _ => "bed_boat",
+        };
+
+    /// <summary>Returns how loud a layer is at most, before the music volume, kept low so the loops sit under the sound effects and the music.</summary>
+    public static float Gain(AmbienceLayer layer)
+        => layer switch
+        {
+            AmbienceLayer.Wind => 0.4f,
+            AmbienceLayer.Hum => 0.3f,
+            AmbienceLayer.Rain => 0.45f,
+            AmbienceLayer.Subway or AmbienceLayer.Sewer or AmbienceLayer.Catacomb => 0.5f,
+            _ => 0.45f,
+        };
+
+    /// <summary>Returns how many seconds a layer takes to fade fully in or out.</summary>
+    public static float FadeSeconds(AmbienceLayer layer)
+        => layer switch
+        {
+            AmbienceLayer.Rain => 3f,
+            AmbienceLayer.Engine or AmbienceLayer.Handcar or AmbienceLayer.Boat => 0.8f,
+            _ => 2f,
+        };
+
+    /// <summary>Fills the target level and the pitch of every layer for a scene. Both arrays must hold <see cref="LayerCount"/> values.</summary>
+    public static void Fill(in AmbienceScene scene, float[] levels, float[] pitches)
+    {
+        Array.Clear(levels);
+        Array.Fill(pitches, 1f);
+        (float wind, float windPitch, float hum, float humPitch) = Street(scene.District);
+        switch (scene.Kind)
+        {
+            case ZoneKind.Street:
+                levels[(int)AmbienceLayer.Wind] = wind;
+                levels[(int)AmbienceLayer.Hum] = hum;
+                levels[(int)AmbienceLayer.Rain] = scene.Storm ? 1f : 0f;
+                break;
+            case ZoneKind.Yard:
+                levels[(int)AmbienceLayer.Wind] = wind * 0.8f;
+                levels[(int)AmbienceLayer.Hum] = hum * 0.4f;
+                levels[(int)AmbienceLayer.Rain] = scene.Storm ? 1f : 0f;
+                break;
+            case ZoneKind.Room:
+                levels[(int)AmbienceLayer.Wind] = 0.12f;
+                levels[(int)AmbienceLayer.Hum] = hum > 0f ? 0.1f : 0f;
+                levels[(int)AmbienceLayer.Rain] = scene.Storm ? 0.3f : 0f;
+                break;
+            case ZoneKind.Tunnel:
+                Tunnel(scene.Access, levels, pitches);
+                break;
+        }
+
+        pitches[(int)AmbienceLayer.Wind] = windPitch;
+        pitches[(int)AmbienceLayer.Hum] = humPitch;
+        Ride(scene, levels, pitches);
+    }
+
+    private static void Tunnel(AccessType access, float[] levels, float[] pitches)
+    {
+        switch (access)
+        {
+            case AccessType.Subway:
+                levels[(int)AmbienceLayer.Subway] = 1f;
+                break;
+            case AccessType.Sewer:
+                levels[(int)AmbienceLayer.Sewer] = 1f;
+                break;
+            case AccessType.LargeSewer:
+                levels[(int)AmbienceLayer.Sewer] = 1f;
+                pitches[(int)AmbienceLayer.Sewer] = 0.78f;
+                break;
+            case AccessType.Catacomb:
+                levels[(int)AmbienceLayer.Catacomb] = 1f;
+                break;
+        }
+    }
+
+    private static void Ride(in AmbienceScene scene, float[] levels, float[] pitches)
+    {
+        switch (scene.Ride)
+        {
+            case RideKind.Car or RideKind.UpgradedCar:
+                float speed = scene.Ride == RideKind.UpgradedCar ? 1.22f : 1f;
+                levels[(int)AmbienceLayer.Engine] = scene.Moving ? 1f : 0.4f;
+                pitches[(int)AmbienceLayer.Engine] = scene.Moving ? speed : 0.8f * speed;
+                break;
+            case RideKind.Handcar:
+                levels[(int)AmbienceLayer.Handcar] = scene.Moving ? 1f : 0f;
+                break;
+            case RideKind.Boat:
+                levels[(int)AmbienceLayer.Boat] = scene.Moving ? 1f : 0.35f;
+                break;
+        }
+    }
+
+    /// <summary>Returns the wind level, wind pitch, hum level and hum pitch of the streets of a district: open suburbs and the old town are windy, the city centre and the factories hum.</summary>
+    private static (float Wind, float WindPitch, float Hum, float HumPitch) Street(District district)
+        => district switch
+        {
+            District.Suburbs => (0.55f, 1f, 0f, 1f),
+            District.Midtown => (0.35f, 0.9f, 0.25f, 1f),
+            District.Downtown => (0.25f, 0.85f, 0.4f, 1.1f),
+            District.Medical => (0.2f, 1f, 0.35f, 1.25f),
+            District.Military => (0.45f, 1.15f, 0.2f, 0.9f),
+            District.Industrial => (0.3f, 0.8f, 0.5f, 0.8f),
+            District.Waterfront => (0.6f, 0.8f, 0.1f, 1f),
+            _ => (0.5f, 1.1f, 0f, 1f),
+        };
+}

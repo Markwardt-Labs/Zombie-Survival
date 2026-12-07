@@ -172,7 +172,7 @@ public partial class GameHud
             name.TooltipText = $"{output.Description}\n{inputs}";
             line.AddChild(name);
             string id = recipe.Id;
-            Button button = UiKit.Button("Make", () => world.Craft(id), 44, 20);
+            Button button = UiKit.Button("Make", () => world.CraftSkilled(id), 44, 20);
             button.Disabled = blocker != null;
             button.TooltipText = blocker ?? inputs;
             line.AddChild(button);

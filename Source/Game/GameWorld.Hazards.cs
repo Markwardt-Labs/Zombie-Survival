@@ -111,6 +111,11 @@ public partial class GameWorld
         }
 
         Local.Damage(damage);
+        if (kind == (int)HazardKind.Gas && GD.Randf() < IllnessRules.GasInfectChance)
+        {
+            Infect();
+        }
+
         Hud.Flash(kind == (int)HazardKind.Gas ? new Color(0.3f, 0.7f, 0.1f, 0.3f) : new Color(1f, 0.4f, 0.05f, 0.3f));
         PlaySound("hurt", Local.Position, Local.Zone, 0.5f);
     }
@@ -141,7 +146,7 @@ public partial class GameWorld
             }
         }
 
-        BroadcastSound("roar", source.Zone, source.Position);
+        BroadcastSound("scream", source.Zone, source.Position);
         BroadcastFx(source.Zone, source.Position + new Vector2(0, -30), FxKind.Scare);
         return alerted;
     }

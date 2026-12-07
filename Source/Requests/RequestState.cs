@@ -1,0 +1,97 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>The open requests of the survivors and how loyal each has become. The host decides, every machine mirrors.</summary>
+public sealed class RequestState
+{
+    private readonly List<SurvivorRequest> active = [];
+
+    private readonly Dictionary<int, int> done = [];
+
+    /// <summary>Gets the open requests.</summary>
+    public IReadOnlyList<SurvivorRequest> Active => active;
+
+    /// <summary>Gets the id the next request gets.</summary>
+    public int NextId { get; private set; } = 1;
+
+    /// <summary>Gets or sets the seconds until the next request comes.</summary>
+    public float Next { get; set; } = 600f;
+
+    /// <summary>Gets how many requests were finished in all.</summary>
+    public int Completed { get; private set; }
+
+    /// <summary>Gets how many ran out of time.</summary>
+    public int Failed { get; private set; }
+
+    /// <summary>Gets whether no more requests may be added.</summary>
+    public bool Full => active.Count >= RequestPlan.MaxActive;
+
+    /// <summary>Returns how many requests a survivor has seen finished.</summary>
+    public int Loyalty(int member)
+        => done.GetValueOrDefault(member);
+
+    /// <summary>Returns the share of extra work a survivor does for their loyalty.</summary>
+    public float Bonus(int member)
+        => RequestRules.LoyaltyBonus(Loyalty(member));
+
+    /// <summary>Returns the open request with an id.</summary>
+    public SurvivorRequest? Find(int id)
+        => active.FirstOrDefault(r => r.Id == id);
+
+    /// <summary>Takes an id for a new request.</summary>
+    public int TakeId()
+        => NextId++;
+
+    /// <summary>Opens a request.</summary>
+    public void Add(SurvivorRequest request)
+        => active.Add(request);
+
+    /// <summary>Finishes a request, adding to the loyalty of the survivor. Returns the number they have finished now.</summary>
+    public int Complete(SurvivorRequest request)
+    {
+        active.Remove(request);
+        Completed++;
+        done[request.Member] = Loyalty(request.Member) + 1;
+        return done[request.Member];
+    }
+
+    /// <summary>Lets a request run out. Nothing is lost.</summary>
+    public void Fail(SurvivorRequest request)
+    {
+        active.Remove(request);
+        Failed++;
+    }
+
+    /// <summary>Drops a request with no outcome, as when its survivor is gone.</summary>
+    public void Drop(SurvivorRequest request)
+        => active.Remove(request);
+
+    /// <summary>Counts the time down on every open request.</summary>
+    public void Tick(float dt)
+    {
+        foreach (SurvivorRequest request in active)
+        {
+            request.Left = Math.Max(0f, request.Left - dt);
+        }
+    }
+
+    /// <summary>Returns the saved form.</summary>
+    public RequestData ToData()
+        => new() { Active = active.Select(r => r.Copy()).ToList(), Done = new Dictionary<int, int>(done), NextId = NextId, Next = Next, Completed = Completed, Failed = Failed };
+
+    /// <summary>Replaces everything with a saved state.</summary>
+    public void Load(RequestData data)
+    {
+        active.Clear();
+        done.Clear();
+        active.AddRange(data.Active.Select(r => r.Copy()));
+        foreach (KeyValuePair<int, int> pair in data.Done)
+        {
+            done[pair.Key] = pair.Value;
+        }
+
+        NextId = Math.Max(data.NextId, active.Select(r => r.Id + 1).DefaultIfEmpty(1).Max());
+        Next = data.Next;
+        Completed = data.Completed;
+        Failed = data.Failed;
+    }
+}

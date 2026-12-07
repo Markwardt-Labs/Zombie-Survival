@@ -117,6 +117,7 @@ public partial class GameWorld
             child.Parent = mother.Id;
             child.Aggro = true;
             child.HomeBuilding = mother.HomeBuilding;
+            BroadcastSound("pulse", mother.Zone, mother.Position);
             BroadcastFx(mother.Zone, mother.Position + new Vector2(0f, -10f), FxKind.Blood);
             return;
         }
@@ -125,7 +126,7 @@ public partial class GameWorld
     /// <summary>Hits every player near a point with the shock wave of a dying grinder and slows them (host only).</summary>
     private void ShockWave(int zone, Vector2 center)
     {
-        BroadcastSound("crash", zone, center);
+        BroadcastSound("boom", zone, center);
         BroadcastFx(zone, center + new Vector2(0f, -8f), FxKind.Dust);
         BroadcastFx(zone, center + new Vector2(-20f, -8f), FxKind.Dust);
         BroadcastFx(zone, center + new Vector2(20f, -8f), FxKind.Dust);

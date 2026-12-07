@@ -134,6 +134,11 @@ public partial class GameWorld
             return rubble;
         }
 
+        if (RouteInteraction(zone, position) is { } route)
+        {
+            return route;
+        }
+
         if (!zone.IsRoom)
         {
             return null;
@@ -237,7 +242,7 @@ public partial class GameWorld
             return;
         }
 
-        searchProgress += dt / (holdAction != null ? holdSeconds : 0.95f * Campaign.SearchMultiplier);
+        searchProgress += dt / (holdAction != null ? holdSeconds : 0.95f * Campaign.SearchMultiplier * SkillRules.SearchTime(Skills.Level(SkillKind.Scavenging)));
         Hud.SetSearch(searchProgress);
         if (searchProgress < 1f)
         {
@@ -263,6 +268,7 @@ public partial class GameWorld
             return;
         }
 
+        GrantXp(SkillKind.Scavenging, SkillRules.SearchXp);
         if (IsHost)
         {
             HostSearch(Local.PeerId, zone.Id, container.Id);
@@ -291,6 +297,7 @@ public partial class GameWorld
         ContainerInfo container = zone.Containers[containerId];
         SeededRandom random = SeededRandom.From(Seed, 500 + zoneId, containerId);
         List<(string Id, int Count)> loot = EventCacheLoot(zoneId, containerId, random, LootTable.Roll(random, container.Kind, building.Type, zone.District));
+        loot = HostSearchExtras(peer, zone, container, building, random, loot);
         BroadcastSearched(zoneId, containerId);
         HostSearchTriggers(zone, container, peer);
         string json = JsonSerializer.Serialize(loot.Select(l => new[] { l.Id, l.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) }).ToList());
@@ -320,7 +327,7 @@ public partial class GameWorld
                 continue;
             }
 
-            int left = Local.Bag.Add(entry[0], count);
+            int left = Local.Bag.Add(NoteCatalog.IsNote(entry[0]) ? NoteCatalog.IdOf(NoteCatalog.Fresh(NoteCatalog.IndexOf(entry[0]), Journal)) : entry[0], count);
             pickedUp |= left < count;
         }
 
@@ -370,9 +377,20 @@ public partial class GameWorld
             }
 
             Local.Bag.TakeOne(slot);
-            Local.Heal(def.Heal * Campaign.HealMultiplier);
-            Local.Stamina = Math.Min(PlayerActor.MaxStamina, Local.Stamina + def.Stamina);
+            ApplyUseEffects(def.Id);
+            int medicine = Skills.Level(SkillKind.Medicine);
+            Local.Heal(def.Heal * Campaign.HealMultiplier * Illness.HealFactor * SkillRules.Heal(medicine));
+            Local.Stamina = Math.Min(PlayerActor.MaxStamina, Local.Stamina + def.Stamina + (def.Kind == ItemKind.Medicine ? SkillRules.MedicineStamina(medicine) : 0f));
             PlaySound("pickup", Local.Position, Local.Zone, 0.6f);
+            if (def.Kind == ItemKind.Medicine)
+            {
+                GrantXp(SkillKind.Medicine, SkillRules.MedicineXp);
+            }
+        }
+        else if (NoteCatalog.IsNote(def.Id))
+        {
+            ReadNote(slot);
+            return;
         }
         else
         {
@@ -573,6 +591,8 @@ public partial class GameWorld
     {
         Hud.SetHealth(Local.Health);
         UpdateCompass();
+        UpdateSkills((float)GetProcessDeltaTime());
+        UpdateRequests((float)GetProcessDeltaTime());
         if (IsHost)
         {
             HostCampaignTick((float)GetProcessDeltaTime());

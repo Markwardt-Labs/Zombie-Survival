@@ -175,6 +175,7 @@ public sealed partial class PartyActor : Node2D
 
         strandedTimer = 0f;
         crossTimer = 0f;
+        DropGoneTargets();
         if (zombieTarget != null || hostileTarget != null)
         {
             Fight(dt);
@@ -327,6 +328,20 @@ public sealed partial class PartyActor : Node2D
                 hostileTarget = hostile;
                 zombieTarget = null;
             }
+        }
+    }
+
+    /// <summary>Forgets a target that was removed from the world since it was chosen, such as a raider the defenders took down, before it can be touched after it is freed.</summary>
+    private void DropGoneTargets()
+    {
+        if (zombieTarget != null && (!IsInstanceValid(zombieTarget) || !world.Zombies.ContainsKey(zombieTarget.Id) || !zombieTarget.Targetable))
+        {
+            zombieTarget = null;
+        }
+
+        if (hostileTarget != null && (!IsInstanceValid(hostileTarget) || !world.Hostiles.ContainsKey(hostileTarget.Id) || !hostileTarget.Alive))
+        {
+            hostileTarget = null;
         }
     }
 

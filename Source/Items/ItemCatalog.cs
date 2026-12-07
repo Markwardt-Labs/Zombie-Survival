@@ -10,11 +10,11 @@ public static class ItemCatalog
 
     /// <summary>Looks an item up by id; unknown ids throw.</summary>
     public static ItemDef Get(string id)
-        => items[id];
+        => items.TryGetValue(id, out ItemDef? def) ? def : ItemCatalogNotes.Get(id);
 
-    /// <summary>Returns whether the id is a known item.</summary>
+    /// <summary>Returns whether the id is a known item, including the found notes and the keepsake that <see cref="All"/> does not list.</summary>
     public static bool Exists(string id)
-        => items.ContainsKey(id);
+        => items.ContainsKey(id) || ItemCatalogNotes.Has(id);
 
     private static Dictionary<string, ItemDef> Build()
     {

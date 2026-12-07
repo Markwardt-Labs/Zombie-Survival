@@ -13,7 +13,7 @@ public static class TransportArt
     {
         if (!textures.TryGetValue(ride, out ImageTexture? texture))
         {
-            texture = (ride == RideKind.Boat ? Boat() : Handcar()).ToTexture();
+            texture = (ride switch { RideKind.Boat => Boat(), RideKind.Car => Car(false), RideKind.UpgradedCar => Car(true), _ => Handcar() }).ToTexture();
             textures[ride] = texture;
         }
 
@@ -53,6 +53,37 @@ public static class TransportArt
         canvas.Rect(19, 0, 12, 2, rust);
         canvas.Rect(19, 0, 12, 1, rust.Lightened(0.25f));
         canvas.Rect(46, 5, 4, 2, new Color(0.7f, 0.55f, 0.15f));
+        canvas.Outline(new Color(0.04f, 0.04f, 0.05f));
+        return canvas;
+    }
+
+    private static PixelCanvas Car(bool upgraded)
+    {
+        PixelCanvas canvas = new(54, 18);
+        Color paint = upgraded ? new Color(0.72f, 0.18f, 0.14f) : new Color(0.3f, 0.42f, 0.5f);
+        Color glass = new(0.55f, 0.75f, 0.85f);
+        Color tire = new(0.08f, 0.08f, 0.09f);
+        Color hub = new(0.62f, 0.64f, 0.68f);
+        canvas.Bevel(1, 8, 52, 5, paint, 0.22f, 0.35f);
+        canvas.Rect(1, 8, 52, 1, paint.Lightened(0.3f));
+        canvas.Polygon([new Vector2I(14, 8), new Vector2I(18, 1), new Vector2I(36, 1), new Vector2I(41, 8)], paint.Darkened(0.15f));
+        canvas.Polygon([new Vector2I(17, 8), new Vector2I(20, 3), new Vector2I(27, 3), new Vector2I(27, 8)], glass);
+        canvas.Polygon([new Vector2I(29, 8), new Vector2I(29, 3), new Vector2I(35, 3), new Vector2I(38, 8)], glass);
+        canvas.Rect(27, 3, 2, 5, paint.Darkened(0.3f));
+        canvas.Rect(1, 11, 52, 2, paint.Darkened(0.35f));
+        canvas.Rect(49, 9, 4, 2, new Color(0.95f, 0.9f, 0.55f));
+        canvas.Rect(1, 9, 3, 2, new Color(0.75f, 0.12f, 0.1f));
+        foreach (int x in new[] { 11, 41 })
+        {
+            canvas.Ellipse(x - 4, 11, 8, 7, tire);
+            canvas.Ellipse(x - 1, 13, 3, 3, hub);
+        }
+
+        if (upgraded)
+        {
+            canvas.Rect(15, 5, 24, 1, new Color(0.9f, 0.88f, 0.8f));
+        }
+
         canvas.Outline(new Color(0.04f, 0.04f, 0.05f));
         return canvas;
     }

@@ -95,7 +95,7 @@ public partial class GameWorld
             view.RemoveRubble(id);
         }
 
-        PlaySound("crash", new Vector2(site.X, CityMap.LaneY), site.Zone, 1f);
+        PlaySound("rubble", new Vector2(site.X, CityMap.LaneY), site.Zone, 1f);
         if (Local != null && Local.Zone == site.Zone)
         {
             Shake(3f, 0.4f);

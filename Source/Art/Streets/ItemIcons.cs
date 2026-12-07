@@ -76,7 +76,7 @@ public static partial class ItemIcons
                 Flashlight(c);
                 break;
             default:
-                if (!Extended(c, itemId) && !Heavy(c, itemId) && !DistrictItem(c, itemId))
+                if (!Extended(c, itemId) && !Heavy(c, itemId) && !DistrictItem(c, itemId) && !PaperItem(c, itemId))
                 {
                     Unknown(c);
                 }

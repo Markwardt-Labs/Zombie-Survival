@@ -422,6 +422,20 @@ public partial class HostileActor : Node2D
 
     private void ApproachOutpost(HostileBand band, float dt)
     {
+        if (CampaignState.IsRouteNode(band.Outpost))
+        {
+            Vector2 node = new(world.City.OutpostSpot(band.Outpost).X + (((Id % 3) - 1) * 14f), CityMap.LaneY);
+            if (Position.DistanceTo(node) > 12f)
+            {
+                WalkTo(node, dt, 1f);
+                return;
+            }
+
+            world.OnScoutAtDoor(this, band);
+            sprite.Play(AnimClip.Idle);
+            return;
+        }
+
         BuildingInfo building = world.City.Buildings[band.Outpost];
         GateInfo gate = world.City.Gates[building.FrontGate];
         ZoneInfo zone = world.City.Zones[Zone];
@@ -651,6 +665,7 @@ public partial class HostileActor : Node2D
         if (target != null && !target.Dead && !target.IsHiding && target.Zone == Zone && Math.Abs(target.Position.X - Position.X) < Stats.Reach + 12f && Math.Abs(target.Position.Y - Position.Y) < 16f)
         {
             world.HurtPlayer(target, Stats.Damage * random.Range(0.85f, 1.2f), target.Position.X > Position.X ? 1f : -1f);
+            world.EmitSound("hostilehit", Zone, target.Position);
         }
     }
 }

@@ -154,6 +154,16 @@ public partial class GameWorld : Node2D
             Hud.TogglePeople();
             GetViewport().SetInputAsHandled();
         }
+        else if (@event.IsActionPressed(GameInput.Skills) && !Local.Dead)
+        {
+            Hud.ToggleSkills();
+            GetViewport().SetInputAsHandled();
+        }
+        else if (@event.IsActionPressed(GameInput.Journal) && !Local.Dead)
+        {
+            Hud.ToggleJournal();
+            GetViewport().SetInputAsHandled();
+        }
         else if (@event.IsActionPressed(GameInput.Party) && !InputBlocked)
         {
             TogglePartyHold();
@@ -290,6 +300,7 @@ public partial class GameWorld : Node2D
 
         InitCampaign();
         InitSurvivors();
+        InitRequests();
         InitHostiles();
         InitElites();
         if (save != null)

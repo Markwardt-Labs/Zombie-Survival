@@ -48,6 +48,9 @@ public sealed record SaveData
     /// <summary>Gets the running world event and the wait for the next one.</summary>
     public WorldEventData Events { get; init; } = new();
 
+    /// <summary>Gets the open requests of the survivors and how loyal each has become.</summary>
+    public RequestData Requests { get; init; } = new();
+
     public Dictionary<string, PlayerSave> Players { get; init; } = [];
 }
 

@@ -656,6 +656,8 @@ public partial class ZombieActor : Node2D
                     world.PlaySound("groan", Position, Zone);
                 }
 
+                world.OnZombieNotice(this);
+
                 path.Clear();
                 pathTimer = 0;
             }
@@ -1125,7 +1127,7 @@ public partial class ZombieActor : Node2D
         PlayerActor? target = targetPeer >= 0 ? world.GetPlayer(targetPeer) : null;
         if (target != null && !target.Dead && target.Zone == Zone && Math.Abs(target.Position.X - Position.X) < Stats.Reach + 12f && Math.Abs(target.Position.Y - Position.Y) < 16f)
         {
-            world.HurtPlayer(target, damage, target.Position.X > Position.X ? 1f : -1f);
+            world.HurtPlayer(target, damage, target.Position.X > Position.X ? 1f : -1f, Kind);
             if (Kind is ZombieKind.Crawler or ZombieKind.Swimmer)
             {
                 world.SlowPlayer(target, GrabSeconds);

@@ -29,6 +29,11 @@ public static class LootTable
             found.Add((id, count));
         }
 
+        if (random.Chance(NoteCatalog.Chance(kind, building)))
+        {
+            found.Add((NoteCatalog.IdOf(random.Int(0, NoteCatalog.Count)), 1));
+        }
+
         return found;
     }
 

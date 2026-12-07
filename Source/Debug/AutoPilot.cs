@@ -61,11 +61,15 @@ public partial class AutoPilot : Node
     private async Task<GameWorld> Start()
     {
         int seed = int.Parse(arguments.GetValueOrDefault("seed", "12345"), System.Globalization.CultureInfo.InvariantCulture);
+        string slotName = arguments.GetValueOrDefault("slot", scenario is "soak" or "soakload" ? SoakSlot : string.Empty);
+        SaveData? save = scenario == "soak" || slotName.Length == 0 ? null : SaveStore.Read(slotName);
         GameWorld world = boot.StartGame(new GameSession
         {
+            Save = save,
+            SlotName = slotName,
             Mode = arguments.ContainsKey("join") ? SessionMode.Client : SessionMode.Host,
             PlayerName = arguments.GetValueOrDefault("name", "Tester"),
-            Seed = seed,
+            Seed = save?.Seed ?? seed,
             OpenToNetwork = arguments.ContainsKey("host"),
             Port = int.Parse(arguments.GetValueOrDefault("port", "7777"), System.Globalization.CultureInfo.InvariantCulture),
             Address = arguments.GetValueOrDefault("join", "127.0.0.1"),
@@ -334,11 +338,35 @@ public partial class AutoPilot : Node
             case "party":
                 await PartyTour(world);
                 break;
+            case "skills":
+                await SkillsTour(world);
+                break;
+            case "journal":
+                await JournalTour(world);
+                break;
+            case "routes":
+                await Routes(world);
+                break;
+            case "illness":
+                await Illness(world);
+                break;
             case "brace":
                 await Brace(world);
                 break;
             case "doorbash":
                 await DoorBash(world);
+                break;
+            case "soak":
+                await Soak(world);
+                break;
+            case "soakload":
+                await SoakLoad(world);
+                break;
+            case "netsmokehost":
+                await NetSmokeHost(world);
+                break;
+            case "netsmokeclient":
+                await NetSmokeClient(world);
                 break;
             case "host":
                 await Wait(double.Parse(arguments.GetValueOrDefault("time", "30"), System.Globalization.CultureInfo.InvariantCulture));

@@ -1,3 +1,7 @@
 # Project
 
 Run `dotnet build ZombieSurvival.csproj`, then `godot --path .`. The debug autopilot (`-- --auto=...`) drives scripted scenarios and writes screenshots, used with `xvfb-run` for headless verification.
+
+`--auto=soak` runs about two minutes of everything the game does (every zone, buildings, searches, campaign, survivors, hostiles, events, routes, illness, hordes, raids, the beacon) and saves to the slot `soak-test`; `--auto=soakload` loads that slot and compares it with what was saved. Each stage prints `SOAK problem:` lines and its frame and script time, and `--stages=a,b` runs only some stages. `--auto=netsmokehost --host --port=N` with `--auto=netsmokeclient --join=127.0.0.1 --port=N` runs two peers and prints `NETHOST2` and `NETCLIENT` states that must match.
+
+Modal panels shrink to fit the 640x360 screen when their content is taller than it.

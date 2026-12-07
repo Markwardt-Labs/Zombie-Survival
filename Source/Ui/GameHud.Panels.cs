@@ -4,6 +4,12 @@ public partial class GameHud
 {
     private int selected = -1;
 
+    /// <summary>Gets how many pixels taller the open panel wants to be than the screen, or zero.</summary>
+    public float PanelOverflow => openPanel?.Overflow ?? 0f;
+
+    /// <summary>Gets where the open panel is drawn on the screen, or an empty rectangle.</summary>
+    public Rect2 PanelRect => openPanel?.ShownRect ?? new Rect2();
+
     /// <summary>Opens or closes the pause menu, or closes whatever panel is open.</summary>
     public void TogglePause()
     {
@@ -77,6 +83,7 @@ public partial class GameHud
         box.AddChild(UiKit.Label("Attack  Space / Click    Interact  E", 11, UiKit.Muted));
         box.AddChild(UiKit.Label("Barricade  R    Unbarricade  X    Push furniture  C    Heal  Q    Items  1 to 8", 11, UiKit.Muted));
         box.AddChild(UiKit.Label("Inventory  Tab    Survey and compass  B    People  N    Pause  Esc", 11, UiKit.Muted));
+        box.AddChild(UiKit.Label("Skills  K    Journal  J", 11, UiKit.Muted));
         return box;
     }
 

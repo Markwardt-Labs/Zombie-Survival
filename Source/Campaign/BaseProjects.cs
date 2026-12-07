@@ -48,6 +48,12 @@ public static class BaseProjects
     /// <summary>Sewer boats for the large sewers; built with an engineer specialist.</summary>
     public static readonly string Boatyard = "boatyard";
 
+    /// <summary>Gets the id of the vehicle bay: a vehicle for street travel, burning fuel.</summary>
+    public static readonly string VehicleBay = "vehiclebay";
+
+    /// <summary>Gets the id of the vehicle upgrade: a faster vehicle.</summary>
+    public static readonly string VehicleUpgrade = "vehicleupgrade";
+
     public static readonly string BeaconTower = "beacontower";
 
     public static readonly string SirenArray = "sirenarray";
@@ -75,6 +81,8 @@ public static class BaseProjects
         new() { Id = Foundry, Name = "Foundry", Requires = SourceKind.HeavyIndustry, Description = "Casts large structures. The boatyard is built on it.", Cost = new() { ["bricks"] = 20, ["scrap"] = 20, ["sheet"] = 10, ["fuel"] = 3 }, Threat = 2 },
         new() { Id = Handcar, Name = "Handcar Line", Requires = SourceKind.Parts, NeedsSpecialist = Specialist.Engineer, Description = "Handcars on the cleared subway lines: players move faster along the tunnels.", Cost = new() { ["gears"] = 10, ["scrap"] = 14, ["planks"] = 8, ["springs"] = 6, ["railoil"] = 2 } },
         new() { Id = Boatyard, Name = "Boatyard", Requires = SourceKind.HeavyIndustry, NeedsSpecialist = Specialist.Engineer, NeedsProject = Foundry, Description = "Sewer boats for the large sewers.", Cost = new() { ["planks"] = 20, ["sheet"] = 10, ["rope"] = 6, ["fittings"] = 8, ["fuel"] = 2 }, Threat = 2 },
+        new() { Id = VehicleBay, Name = "Vehicle Bay", Requires = SourceKind.Fuel, Description = "A vehicle for the streets of the suburbs and midtown: players and the party move 1.5 times as fast there. It burns a fuel can every 400 seconds of driving.", Cost = new() { ["scrap"] = 10, ["planks"] = 6, ["nails"] = 8, ["fuel"] = 4 } },
+        new() { Id = VehicleUpgrade, Name = "Vehicle Upgrade", Requires = SourceKind.Parts, NeedsProject = VehicleBay, AlsoNeedsProject = Workbench, Description = "Tuned engine and tires: street travel is 1.8 times as fast.", Cost = new() { ["gears"] = 6, ["springs"] = 4, ["scrap"] = 10, ["fittings"] = 4 } },
         new() { Id = BeaconTower, Name = "Beacon Tower", Requires = SourceKind.HeavyConstruction, Description = "The tower of the beacon. A huge project that draws raiders.", Cost = new() { ["bricks"] = 40, ["sheet"] = 20, ["scrap"] = 30, ["gears"] = 15 }, Threat = 4 },
         new() { Id = SirenArray, Name = "Siren Array", Requires = SourceKind.AlarmHardware, Description = "The siren and signal of the beacon. A huge project that draws raiders.", Cost = new() { ["electronics"] = 15, ["wire"] = 20, ["gears"] = 10, ["sheet"] = 8 }, Threat = 4 },
         new() { Id = BeaconLink, Name = "Beacon Power Link", Requires = SourceKind.BeaconPower, Description = "Feeds the beacon its power. A huge project that draws raiders.", Cost = new() { ["electronics"] = 15, ["wire"] = 25, ["battery"] = 12, ["fittings"] = 10 }, Threat = 4 },

@@ -52,6 +52,8 @@ public partial class GameWorld
         {
             Local.Bag.Load(saved.Inventory);
             Local.Health = Math.Max(30f, saved.Health);
+            Illness.Load(saved.Infected, saved.Sick);
+            LoadProfile(saved);
             Vector2 position = new(saved.X, saved.Y);
             bool valid = saved.Zone >= 0 && saved.Zone < City.Zones.Count && City.Zones[saved.Zone].CanStand(position);
             Local.Zone = valid ? saved.Zone : City.StartZone;
@@ -152,8 +154,8 @@ public partial class GameWorld
         return player.Dead || player.IsHiding ? 0 : player.Clip switch
         {
             AnimClip.Attack => Math.Max(240f, player.Bag.Equipped?.Def.Loudness ?? 0f),
-            AnimClip.Run => 150 * Campaign.NoiseMultiplier,
-            AnimClip.Walk => 80 * Campaign.NoiseMultiplier,
+            AnimClip.Run => 150 * Campaign.NoiseMultiplier * NoiseSkillOf(player),
+            AnimClip.Walk => 80 * Campaign.NoiseMultiplier * NoiseSkillOf(player),
             _ => 36,
         };
     }

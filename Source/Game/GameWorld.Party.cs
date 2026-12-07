@@ -62,6 +62,7 @@ public partial class GameWorld
 
         bool hold = !party.Any(m => m.Holding);
         Hud.Banner2(hold ? "Your party holds its ground" : "Your party follows you", 2f);
+        PlayCue("call", 0.6f);
         if (IsHost)
         {
             partyHold[Local.DisplayName] = hold;
@@ -292,6 +293,7 @@ public partial class GameWorld
         BroadcastSound("hurt", actor.Zone, actor.Position);
         if (downed)
         {
+            BroadcastSound("call", actor.Zone, actor.Position);
             NotifyPeerByName(actor.Leader, $"{actor.MemberName} is down");
         }
     }

@@ -66,5 +66,6 @@ public partial class GameWorld
         float volume = GameSettings.Current.MusicVolume;
         calmMusic.VolumeDb = Mathf.LinearToDb(Math.Max(0.0001f, volume * 0.5f * (1f - dangerLevel)));
         dangerMusic.VolumeDb = Mathf.LinearToDb(Math.Max(0.0001f, volume * 0.6f * dangerLevel));
+        UpdateAmbience(dt);
     }
 }

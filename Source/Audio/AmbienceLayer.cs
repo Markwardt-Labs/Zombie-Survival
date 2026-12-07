@@ -1,0 +1,32 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>The loops of the ambience that fade in and out with where the local player is.</summary>
+public enum AmbienceLayer
+{
+    /// <summary>Wind over streets, yards and, muffled, rooms.</summary>
+    Wind,
+
+    /// <summary>The low electric hum of a built-up district.</summary>
+    Hum,
+
+    /// <summary>Rain during a storm.</summary>
+    Rain,
+
+    /// <summary>Slow drips and far metal groans in the subway.</summary>
+    Subway,
+
+    /// <summary>Trickling water and gurgles in the sewers.</summary>
+    Sewer,
+
+    /// <summary>Low wind and whispers in the catacombs.</summary>
+    Catacomb,
+
+    /// <summary>The rumble of a vehicle.</summary>
+    Engine,
+
+    /// <summary>The rattle of a handcar on its rails.</summary>
+    Handcar,
+
+    /// <summary>The chug of a sewer boat.</summary>
+    Boat,
+}

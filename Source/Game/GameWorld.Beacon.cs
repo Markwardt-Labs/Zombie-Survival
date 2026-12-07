@@ -54,7 +54,7 @@ public partial class GameWorld
         raidWarned = false;
         ChangeCampaign(() => Campaign.Beacon = BeaconPhase.Raid, "THE BEACON SOUNDS");
         BroadcastNotice("The whole city is coming. Hold the base until every zombie is down.");
-        BroadcastSound("roar", Local.Zone, Local.Position);
+        BroadcastCue("siren");
     }
 
     /// <summary>Runs the final raid: waves of every zombie kind, the defenders' work and the outcome (host only).</summary>
@@ -74,6 +74,7 @@ public partial class GameWorld
             SpawnFinalWave(BeaconPlan.WaveSize(total, finalWave));
             finalWave++;
             BroadcastBanner($"WAVE {finalWave} OF {BeaconPlan.Waves}", raidColor, 3f);
+            BroadcastCue("wavehorn", finalWave >= BeaconPlan.Waves ? 1f : 0.7f);
         }
 
         finalRaiders.RemoveWhere(id => !Zombies.TryGetValue(id, out ZombieActor? z) || !z.Alive);
@@ -99,6 +100,7 @@ public partial class GameWorld
         {
             ChangeCampaign(() => Campaign.Beacon = BeaconPhase.Won, "THE CITY IS SAFE");
             BroadcastNotice("The last of the horde is down. A few zombies still roam the city, but the hordes are over.");
+            BroadcastCue("repelled");
             DespawnAllHordes();
         }
         else if (finalClock >= BeaconPlan.TimeLimit)
@@ -146,6 +148,7 @@ public partial class GameWorld
         BroadcastManor();
         ChangeCampaign(() => Campaign.Beacon = BeaconPhase.Idle, "THE BASE WAS OVERRUN");
         BroadcastNotice($"The horde carried off {lost} items before it scattered. Strengthen the defenses and sound the beacon again.");
+        BroadcastCue("overrun");
     }
 
     private void DespawnAllHordes()

@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>The shared campaign: where the sources are, the one base, the claimed outposts and which sources are connected to the network.</summary>
-public sealed class CampaignState
+public sealed partial class CampaignState
 {
     /// <summary>The farthest a base can reach to another base or outpost, or to a source.</summary>
     public static readonly float BaseRange = 1700f;
@@ -150,6 +150,11 @@ public sealed class CampaignState
             return $"Build the {BaseProjects.Find(project.NeedsProject)?.Name ?? project.NeedsProject} first";
         }
 
+        if (project.AlsoNeedsProject != null && !projects.Contains(project.AlsoNeedsProject))
+        {
+            return $"Build the {BaseProjects.Find(project.AlsoNeedsProject)?.Name ?? project.AlsoNeedsProject} first";
+        }
+
         return project.Cost.All(c => storage.GetValueOrDefault(c.Key) >= c.Value) ? null : "Not enough in the storage";
     }
 
@@ -264,6 +269,7 @@ public sealed class CampaignState
     {
         outposts.Remove(building);
         lost.Remove(building);
+        blocked.Remove(building);
         Base = building;
     }
 
@@ -279,6 +285,7 @@ public sealed class CampaignState
             return false;
         }
 
+        blocked.Remove(building);
         lost.Add(building);
         return true;
     }
@@ -298,7 +305,10 @@ public sealed class CampaignState
 
     /// <summary>Gives up an outpost.</summary>
     public bool RemoveOutpost(int building)
-        => outposts.Remove(building);
+    {
+        blocked.Remove(building);
+        return outposts.Remove(building);
+    }
 
     /// <summary>Returns the buildings linked to the base through a chain of claimed and manned outposts, the base included. A link needs both ends in reach of each other, and without a base there is no network.</summary>
     public HashSet<int> Network()
@@ -317,7 +327,7 @@ public sealed class CampaignState
             int from = open.Dequeue();
             foreach (int next in outposts)
             {
-                if (!reached.Contains(next) && IsManned(next) && Linked(from, next))
+                if (!reached.Contains(next) && !blocked.Contains(next) && IsManned(next) && Linked(from, next))
                 {
                     reached.Add(next);
                     open.Enqueue(next);
@@ -393,7 +403,7 @@ public sealed class CampaignState
 
     /// <summary>Returns the saved form.</summary>
     public CampaignData ToData()
-        => new() { Base = Base, Beacon = (int)Beacon, Outposts = outposts.Order().ToList(), Lost = lost.Order().ToList(), Retaken = Retaken, Projects = projects.Order().ToList(), Powers = powers.Order().Select(p => p.ToString()).ToList(), Researching = Researching?.ToString(), ResearchProgress = ResearchProgress, Done = done.Order().ToList(), Kills = Kills, Crafted = Crafted, Stats = stats.ToDictionary(s => s.Key.ToString(), s => s.Value) };
+        => new() { Base = Base, Beacon = (int)Beacon, Outposts = outposts.Order().ToList(), Lost = lost.Order().ToList(), Blocked = blocked.Order().ToList(), Retaken = Retaken, Projects = projects.Order().ToList(), Powers = powers.Order().Select(p => p.ToString()).ToList(), Researching = Researching?.ToString(), ResearchProgress = ResearchProgress, Done = done.Order().ToList(), Kills = Kills, Crafted = Crafted, Stats = stats.ToDictionary(s => s.Key.ToString(), s => s.Value) };
 
     /// <summary>Replaces the state with a saved one, ignoring buildings that do not exist.</summary>
     public void Load(CampaignData data, int buildingCount)
@@ -401,6 +411,7 @@ public sealed class CampaignState
         Beacon = Enum.IsDefined((BeaconPhase)data.Beacon) ? (BeaconPhase)data.Beacon : BeaconPhase.Idle;
         outposts.Clear();
         lost.Clear();
+        blocked.Clear();
         projects.Clear();
         powers.Clear();
         done.Clear();
@@ -439,7 +450,7 @@ public sealed class CampaignState
         Base = data.Base >= 0 && data.Base < buildingCount ? data.Base : -1;
         foreach (int building in data.Outposts)
         {
-            if (building >= 0 && building < buildingCount && building != Base)
+            if (ValidId(building, buildingCount) && building != Base)
             {
                 outposts.Add(building);
             }
@@ -447,10 +458,15 @@ public sealed class CampaignState
 
         foreach (int building in data.Lost)
         {
-            if (building >= 0 && building < buildingCount && building != Base && !outposts.Contains(building))
+            if (ValidId(building, buildingCount) && building != Base && !outposts.Contains(building))
             {
                 lost.Add(building);
             }
+        }
+
+        foreach (int node in data.Blocked.Where(outposts.Contains))
+        {
+            blocked.Add(node);
         }
     }
 

@@ -1,0 +1,10 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>What decides the ambience: the place the local player is in, the weather and the ride.</summary>
+/// <param name="Kind">The kind of zone the player is in.</param>
+/// <param name="Access">How the district of the zone is reached, which tells the sort of tunnel.</param>
+/// <param name="District">The district of the zone.</param>
+/// <param name="Storm">Whether a storm is on.</param>
+/// <param name="Ride">What the player rides, if anything.</param>
+/// <param name="Moving">Whether the player is moving.</param>
+public readonly record struct AmbienceScene(ZoneKind Kind, AccessType Access, District District, bool Storm, RideKind Ride, bool Moving);

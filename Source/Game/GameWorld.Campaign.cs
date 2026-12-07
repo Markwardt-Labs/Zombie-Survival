@@ -101,7 +101,7 @@ public partial class GameWorld
             return;
         }
 
-        ChangeCampaign(() => Campaign.LoseOutpost(buildingId), $"{City.Buildings[buildingId].Name} was taken by the enemy");
+        ChangeCampaign(() => Campaign.LoseOutpost(buildingId), $"{OutpostName(buildingId)} was taken by the enemy");
         if (Survivors.Validate())
         {
             BroadcastSurvivors();
@@ -206,6 +206,7 @@ public partial class GameWorld
     private void HostCampaignTick(float dt)
     {
         HostRaidTick(dt);
+        HostRouteTick(dt);
         HostBeaconTick(dt);
         HostResearchTick(dt);
         objectiveTimer -= dt;
@@ -235,6 +236,7 @@ public partial class GameWorld
 
             BroadcastManor();
             BroadcastBanner($"Objective done: {objective.Name}", campaignColor, 3f);
+            BroadcastCue("objective");
             BroadcastNotice($"Reward in the base storage: {string.Join(", ", objective.Reward.Select(r => $"{r.Value} {ItemCatalog.Get(r.Key).Name.ToLowerInvariant()}"))}");
         }
 
@@ -247,7 +249,7 @@ public partial class GameWorld
     }
 
     private void InitCampaign()
-        => Campaign = new CampaignState(City.Sources, City.BuildingPoint);
+        => Campaign = new CampaignState(City.Sources, City.OutpostPoint) { NodeCount = City.Nodes.Count };
 
     private float researchSync;
 
@@ -283,6 +285,7 @@ public partial class GameWorld
             researchSync = 0f;
             BroadcastCampaign();
             BroadcastBanner($"Research done: {def.Name}", campaignColor, 4f);
+            BroadcastCue("research");
             BroadcastNotice($"{def.Name}: {def.Description}");
             return;
         }
@@ -329,8 +332,13 @@ public partial class GameWorld
         }
 
         brokenLinks.UnionWith(cut);
-        List<string> unmanned = Campaign.Unmanned().Select(o => City.Buildings[o].Name).ToList();
+        List<string> unmanned = Campaign.Unmanned().Select(OutpostName).ToList();
         BroadcastBanner($"Link broken: {string.Join(", ", cut.Select(k => SourceCatalog.Of(k).Name))} cut off", campaignColor, 4f);
+        if (Campaign.Blocked.Count > 0)
+        {
+            BroadcastNotice($"Blocked route at {string.Join(", ", Campaign.Blocked.Order().Select(OutpostName))}. Go there and clear it.");
+        }
+
         BroadcastNotice(unmanned.Count > 0 ? $"Unmanned outposts break the chain: {string.Join(", ", unmanned)}. Send a survivor to keep them." : "A link in the chain of outposts is gone.");
     }
 
@@ -349,6 +357,11 @@ public partial class GameWorld
     private void HostCampaignAction(int peer, string action)
     {
         if (!Players.TryGetValue(peer, out PlayerActor? player) || player.Dead)
+        {
+            return;
+        }
+
+        if (HostNodeAction(peer, player, action))
         {
             return;
         }
@@ -373,10 +386,12 @@ public partial class GameWorld
                     if (Campaign.Lost.Contains(building))
                     {
                         ChangeCampaign(() => Campaign.RetakeOutpost(building), $"{City.Buildings[building].Name} retaken as an outpost");
+                        BroadcastCue("claimed");
                     }
                     else
                     {
                         ChangeCampaign(() => Campaign.AddOutpost(building), $"{City.Buildings[building].Name} claimed as an outpost");
+                        BroadcastCue("claimed");
                     }
 
                     return;

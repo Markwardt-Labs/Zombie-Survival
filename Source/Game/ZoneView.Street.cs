@@ -143,8 +143,13 @@ public sealed partial class ZoneView
             ArtLibrary.PrepareAlleyWall(wall);
         }
 
-        ArtLibrary.PrepareStreetEnd(zone.Id);
-        ArtLibrary.PrepareStreetEnd(zone.Id + 1);
+        foreach (bool left in new[] { true, false })
+        {
+            if (index == (left ? 0 : StreetChunking.Count(zone.Width) - 1) && StreetEnds.Building(city, zone, left) is { } end)
+            {
+                ArtLibrary.PrepareStreetEndBuilding(end.Spec);
+            }
+        }
     }
 
     /// <summary>Drops every built chunk, used when the street is left.</summary>
@@ -241,14 +246,12 @@ public sealed partial class ZoneView
             }
         }
 
-        if (index == 0)
+        foreach (bool left in new[] { true, false })
         {
-            AddSprite(ArtLibrary.StreetEnd(Zone.Id), new Vector2(32, fenceFoot), false, items);
-        }
-
-        if (index == StreetChunking.Count(Zone.Width) - 1)
-        {
-            AddSprite(ArtLibrary.StreetEnd(Zone.Id + 1), new Vector2(Zone.Width - 32, fenceFoot), true, items);
+            if (index == (left ? 0 : StreetChunking.Count(Zone.Width) - 1) && StreetEnds.Building(world.City, Zone, left) is { } end)
+            {
+                AddSprite(ArtLibrary.StreetEndBuilding(end.Spec).Texture, new Vector2(end.CenterX, CityMap.BaseY), false, items);
+            }
         }
 
         float[] gaps = Zone.Gates.Where(g => g.Side == GateSide.South).Select(g => g.Position).ToArray();

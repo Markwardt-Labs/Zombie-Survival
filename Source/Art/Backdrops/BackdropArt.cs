@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Painters for the belt scroll backdrop: the wall behind the street, alleys, the foreground fence, room front walls and doors, and the dead ends of the street.</summary>
+/// <summary>Painters for the belt scroll backdrop: the wall behind the street, alleys, the foreground fence, room front walls and doors.</summary>
 public static class BackdropArt
 {
     /// <summary>The 128 x 220 weathered brick wall behind and between the building facades. Opaque, tiles horizontally and different seeds also join each other. The bottom row meets the ground.</summary>
@@ -34,8 +34,4 @@ public static class BackdropArt
     /// <summary>The 22 x 76 door of a room's left wall seen edge-on and foreshortened. Mirror it for the right wall. The bottom row is ground contact.</summary>
     public static PixelCanvas SideDoor(bool open)
         => BackdropDoors.Side(open);
-
-    /// <summary>The 64 x 230 impassable dead end for the left end of a street strip, made of wrecked cars, barriers and debris. Mirror it for the right end. The bottom row is ground contact and the top is partly transparent.</summary>
-    public static PixelCanvas StreetEnd(int seed)
-        => BackdropEnds.End(seed);
 }

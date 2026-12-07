@@ -162,7 +162,8 @@ public class CollidersTests(Node testScene) : TestClass(testScene)
             CityMap map = TestCities.Get(seed);
             foreach (ZoneInfo street in map.Zones.Where(z => z.Kind == ZoneKind.Street && z.District is District.Suburbs or District.Midtown))
             {
-                foreach (StreetProp prop in street.StreetProps.Where(p => StreetPropCatalog.Get(p.Id).Blocks))
+                // The set pieces that close the street ends stand across the whole depth on purpose.
+                foreach (StreetProp prop in street.StreetProps.Where(p => StreetPropCatalog.Get(p.Id).Blocks && p.Position.X > CityMap.Margin && p.Position.X < street.Width - CityMap.Margin))
                 {
                     Rect2 rect = Colliders.Of(StreetPropCatalog.Get(prop.Id), prop.Position);
                     (rect.End.Y <= CityMap.LaneY - 8f || rect.Position.Y >= CityMap.LaneY + 10f).ShouldBeTrue($"seed {seed} zone {street.Id} {prop.Id} at {prop.Position}");

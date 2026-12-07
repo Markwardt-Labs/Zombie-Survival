@@ -214,13 +214,14 @@ public class PropCatalogTests(Node testScene) : TestClass(testScene)
                 street.StreetProps.Select(p => p.Id).Distinct().Count().ShouldBeGreaterThanOrEqualTo(20);
                 street.StreetProps.Count(p => p.Position.Y > CityMap.LaneY).ShouldBeGreaterThan(5);
                 street.StreetProps.Count(p => p.Position.Y < CityMap.FloorTop + 45).ShouldBeGreaterThan(10);
-                street.LineClear(new Vector2(60, CityMap.LaneY), new Vector2(street.Width - 60, CityMap.LaneY)).ShouldBeTrue();
-                foreach (Rect2 blocker in street.Blockers)
+                street.LineClear(new Vector2(CityMap.Margin, CityMap.LaneY), new Vector2(street.Width - CityMap.Margin, CityMap.LaneY)).ShouldBeTrue();
+                foreach (Rect2 blocker in street.Blockers.Where(b => b.End.X > CityMap.Margin && b.Position.X < street.Width - CityMap.Margin))
                 {
                     (blocker.End.Y <= CityMap.LaneY - 4f || blocker.Position.Y >= CityMap.LaneY + 4f || blocker.Size.X > 700f).ShouldBeTrue($"{blocker}");
                 }
 
-                foreach (StreetProp prop in street.StreetProps)
+                // The set pieces that close both street ends stand in the margin on purpose.
+                foreach (StreetProp prop in street.StreetProps.Where(p => p.Position.X > 70f && p.Position.X < street.Width - 70f))
                 {
                     kinds.Add(prop.Id);
                     prop.Position.X.ShouldBeGreaterThan(CityMap.Margin);

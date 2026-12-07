@@ -187,7 +187,7 @@ public static class FacadePainter
     }
 
     /// <summary>Adds depth to a finished facade: a soft shadow where the wall meets the ground, a faint fall off toward the foot and a shaded edge on the right side so neighbours read as separate volumes.</summary>
-    private static void Shade(FacadeCanvas c)
+    internal static void Shade(FacadeCanvas c)
     {
         int height = c.Height;
         for (int y = 0; y < height; y++)

@@ -21,7 +21,7 @@
 - `.godot/` is gitignored; a headless launch needs `godot --headless --import` first.
 - Tests use Chickensoft GoDotTest and Shouldly, compiled in Debug only and wrapped in `#if DEBUG`. Run with `godot --headless --path . --run-tests --quit-on-finish`; `--run-tests=A,B` runs several suites in one process. Every suite must report a passed count above zero.
 - `dotnet build -c ExportRelease` must succeed, since Godot's export build only logs failures.
-- For UI-affecting changes run the game under `xvfb-run` on a virtual display, never the real one. Never play sound on a real audio device while testing: pass `--audio-driver Dummy` to every `godot` run (`AudioBuses.SilenceForAutomation` also mutes Master for `--auto` and test runs). `-- --auto=<street|interior|combat|horde|manor|menu|uiscale|host|client|colliders|roofs>` runs a scripted scenario and writes screenshots (`--out=<dir>`); `--debug-blockers` draws blockers over the zone views.
+- For UI-affecting changes run the game under `xvfb-run` on a virtual display, never the real one. Never play sound on a real audio device while testing: pass `--audio-driver Dummy` to every `godot` run (`AudioBuses.SilenceForAutomation` also mutes Master for `--auto` and test runs). `-- --auto=<street|interior|combat|horde|manor|menu|uiscale|host|client|colliders|roofs|streetends>` runs a scripted scenario and writes screenshots (`--out=<dir>`); `--debug-blockers` draws blockers over the zone views.
 
 ## Verification
 

@@ -110,6 +110,7 @@ public static partial class StreetPropCatalog
         list.AddRange(Districts());
         list.AddRange(Containers());
         list.AddRange(Roofs());
+        list.AddRange(Ends());
         return list.ToDictionary(p => p.Id);
     }
 

@@ -302,7 +302,7 @@ public partial class GameWorld
         int count = 1 + HostilePlan.CaravanSize(spawnRandom.Float());
         for (int i = 0; i < count; i++)
         {
-            Vector2 point = new(Math.Clamp(x + (i * 22f * direction), zone.Floor.Position.X + 20f, zone.Floor.End.X - 20f), CityMap.LaneY + (((i % 3) - 1) * 18f));
+            Vector2 point = new(Math.Clamp(x + (i * 22f * direction), CityMap.Margin, zone.Width - CityMap.Margin), CityMap.LaneY + (((i % 3) - 1) * 18f));
             if (!zone.CanStand(point))
             {
                 point = new Vector2(point.X, CityMap.LaneY);

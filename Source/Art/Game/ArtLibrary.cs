@@ -9,6 +9,8 @@ public static class ArtLibrary
 
     private static readonly ConcurrentDictionary<string, Lazy<FacadeInfo>> facades = [];
 
+    private static readonly ConcurrentDictionary<StreetEndSpec, Lazy<FacadeResult>> endBuildings = [];
+
     private static readonly Dictionary<string, Texture2D> textures = [];
 
     private static readonly Dictionary<string, Task<FigureSheet.Painted>> figureJobs = [];
@@ -458,9 +460,6 @@ public static class ArtLibrary
     public static Texture2D SideDoor(bool open)
         => Cached(($"sd{open}", () => BackdropArt.SideDoor(open)));
 
-    public static Texture2D StreetEnd(int seed)
-        => Cached(StreetEndArt(seed));
-
     /// <summary>Returns a tile of the roof surface of a style, painted on first use.</summary>
     public static Texture2D RoofSurface(int style)
         => Cached(($"rs{style % RoofArt.SurfaceStyles}", () => RoofArt.Surface(style)));
@@ -523,9 +522,13 @@ public static class ArtLibrary
     public static void PrepareFenceTile(int seed)
         => Prepare(FenceTileArt(seed));
 
-    /// <summary>Starts painting the end of a street in the background.</summary>
-    public static void PrepareStreetEnd(int seed)
-        => Prepare(StreetEndArt(seed));
+    /// <summary>Returns the cut-off building at the end of a street, painting it the first time. It is safe on a worker thread: the pixels are painted there and the texture is made when it is first used on the main thread.</summary>
+    public static FacadeResult StreetEndBuilding(StreetEndSpec spec)
+        => endBuildings.GetOrAdd(spec, s => new Lazy<FacadeResult>(() => StreetEndPainter.Paint(s))).Value;
+
+    /// <summary>Starts painting the building at the end of a street on a worker thread. Safe on any thread.</summary>
+    public static void PrepareStreetEndBuilding(StreetEndSpec spec)
+        => Task.Run(() => StreetEndBuilding(spec));
 
     /// <summary>Starts painting a back wall tile of a street in the background.</summary>
     public static void PrepareAlleyWall(int seed)
@@ -546,7 +549,4 @@ public static class ArtLibrary
 
     private static (string Key, Func<PixelCanvas> Paint) FrontWallStripArt(int seed)
         => ($"fw{seed % 2}", () => BackdropArt.FrontWallStrip(seed % 2));
-
-    private static (string Key, Func<PixelCanvas> Paint) StreetEndArt(int seed)
-        => ($"se{seed % 2}", () => BackdropArt.StreetEnd(seed % 2));
 }

@@ -37,7 +37,7 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
             street.Kind.ShouldBe(ZoneKind.Street);
             street.Gates.ShouldAllBe(g => g.Side == GateSide.North || g.Side == GateSide.South);
             street.Gates.ShouldAllBe(g => g.Kind == GateKind.FrontDoor || g.Kind == GateKind.BackDoor || g.Kind == GateKind.Alley || g.Kind == GateKind.ManorGate || g.Kind == GateKind.SubwayEntrance || g.Kind == GateKind.RoofLadder);
-            street.LineClear(new Vector2(60, CityMap.LaneY), new Vector2(street.Width - 60, CityMap.LaneY)).ShouldBeTrue();
+            street.LineClear(new Vector2(CityMap.Margin, CityMap.LaneY), new Vector2(street.Width - CityMap.Margin, CityMap.LaneY)).ShouldBeTrue();
         }
     }
 

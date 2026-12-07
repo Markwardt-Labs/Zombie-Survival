@@ -231,7 +231,7 @@ internal static class StreetVehicles
         }
     }
 
-    private static void Wheel(PixelCanvas c, int cx, int gy, int r, bool flat, bool burned, StreetRamp paint, int sill)
+    internal static void Wheel(PixelCanvas c, int cx, int gy, int r, bool flat, bool burned, StreetRamp paint, int sill)
     {
         int height = flat ? (r * 2) - 4 : r * 2;
         int top = gy - height + 1;

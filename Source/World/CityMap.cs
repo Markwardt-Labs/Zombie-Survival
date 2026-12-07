@@ -584,6 +584,14 @@ public sealed partial class CityMap
         keepClear.AddRange(rubble.Where(r => r.Zone == street.Id).SelectMany(r => new[] { r.X - 50f, r.X, r.X + 50f }));
         float limit = street.Id == 0 ? Manor.SpanX0 - 40 : street.Width;
         StreetPropPlacer.Fill(random, street, keepClear, limit, DistrictStyles.Of(street.District));
+        StreetEnds.Place(street, SeededRandom.From(Seed, 12, street.Id));
+        foreach (bool left in new[] { true, false })
+        {
+            if (StreetEnds.Building(this, street, left) is { } end)
+            {
+                ArtLibrary.PrepareStreetEndBuilding(end.Spec);
+            }
+        }
     }
 
     private static float KindWeight(BuildingType type)

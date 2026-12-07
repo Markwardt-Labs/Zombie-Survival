@@ -76,7 +76,6 @@ public partial class GameWorld
         }
 
         BroadcastEliteData();
-        BroadcastBanner($"{SourceCatalog.Of(source).Name.ToUpperInvariant()} GUARDIAN DOWN", new Color(1f, 0.85f, 0.4f), 5f);
         BroadcastNotice("The guardian is dead. The source can be connected now.");
     }
 

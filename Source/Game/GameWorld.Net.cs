@@ -237,6 +237,15 @@ public partial class GameWorld
         }
     }
 
+    /// <summary>Shows a banner only to the players standing in a zone, for what happens around them (host only).</summary>
+    private void BannerZone(int zone, string text, Color color, float seconds)
+    {
+        foreach (PlayerActor player in Players.Values.Where(p => p.Zone == zone))
+        {
+            BannerTo(player.PeerId, text, color, seconds);
+        }
+    }
+
     private void BroadcastPhase()
     {
         if (HasPeers)

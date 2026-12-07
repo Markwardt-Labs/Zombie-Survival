@@ -4,7 +4,7 @@ The J key opens the Journal tab of the game menu (`JournalPage`, `Docs/Component
 
 ## Survivor requests
 
-A recruited survivor (any member of `SurvivorRoster`) now and then asks for something. The host waits 8 to 15 minutes (`RequestPlan.NextDelay`, seeded by the world seed, play time and request number) while the roster is not empty and fewer than 3 requests are open, picks a survivor without an open request and a kind from `RequestPlan.Weights`, which only allows kinds the world can offer (`RequestContext`). A request has a deadline of 15 to 25 minutes, a reward paid into the base storage and shows a banner and a notice.
+A recruited survivor (any member of `SurvivorRoster`) now and then asks for something. The host waits 8 to 15 minutes (`RequestPlan.NextDelay`, seeded by the world seed, play time and request number) while the roster is not empty and fewer than 3 requests are open, picks a survivor without an open request and a kind from `RequestPlan.Weights`, which only allows kinds the world can offer (`RequestContext`). A request has a deadline of 15 to 25 minutes, a reward paid into the base storage and shows a notice (and a banner when it is done).
 
 - Fetch: bring N of an item to the base storage; the item comes from a tier set by the revealed group.
 - Medicine: bring an antiseptic or medkit, the same way.

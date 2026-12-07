@@ -178,7 +178,7 @@ public partial class GameWorld
             if (job.Left <= 0f)
             {
                 Contracts.Fail(job);
-                BroadcastBanner($"Contract expired: {ContractText.Short(job, ContractPlace)}", UiKit.Danger, 4f);
+                BroadcastBanner($"Job ran out of time: {ContractText.Short(job, ContractPlace)}", UiKit.Danger, 4f);
                 changed = true;
                 continue;
             }
@@ -213,7 +213,7 @@ public partial class GameWorld
                 spot.Done = true;
                 job.Progress = job.Spots.Count(s => s.Done);
                 BroadcastSound("pickup", spot.Zone, spot.Point);
-                BroadcastBanner(job.Ready ? "Survey finished: report at a board" : $"Survey spot marked  {job.Progress} / {job.Goal}", contractColor, 3f);
+                BroadcastBanner(job.Ready ? "Survey finished: report at a board" : $"Spot surveyed, {job.Progress} of {job.Goal}", contractColor, 3f);
                 changed = true;
             }
         }
@@ -389,7 +389,6 @@ public partial class GameWorld
         BroadcastCue("objective", 0.7f);
         if (leveled)
         {
-            BroadcastBanner($"Reputation level {Contracts.Level}: {ContractRules.TitleOf(Contracts.Level)}", UiKit.Accent, 5f);
             BroadcastNotice($"Contract reputation level {Contracts.Level}, {ContractRules.TitleOf(Contracts.Level)}. {ContractRules.PerkAt(Contracts.Level) ?? "The board knows your name."}");
         }
 

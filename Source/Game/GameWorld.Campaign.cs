@@ -309,7 +309,6 @@ public partial class GameWorld
 
         brokenLinks.UnionWith(cut);
         List<string> unmanned = Campaign.Unmanned().Select(OutpostName).ToList();
-        BroadcastBanner($"Link broken: {string.Join(", ", cut.Select(k => SourceCatalog.Of(k).Name))} cut off", campaignColor, 4f);
         if (Campaign.Blocked.Count > 0)
         {
             BroadcastNotice($"Blocked route at {string.Join(", ", Campaign.Blocked.Order().Select(OutpostName))}. Go there and clear it.");
@@ -437,13 +436,17 @@ public partial class GameWorld
     }
 
     /// <summary>Applies a campaign change on the host, tells everyone and announces sources that just connected and groups just revealed.</summary>
-    private void ChangeCampaign(Action change, string message)
+    private void ChangeCampaign(Action change, string? message)
     {
         HashSet<SourceKind> before = ConnectedSources();
         int groups = Campaign.RevealedGroups();
         change();
         BroadcastCampaign();
-        BroadcastBanner(message, campaignColor, 3f);
+        if (!string.IsNullOrEmpty(message))
+        {
+            BroadcastBanner(message, campaignColor, 3f);
+        }
+
         HashSet<SourceKind> after = ConnectedSources();
         AnnounceConnections(before, after);
         connectedSnapshot = after;

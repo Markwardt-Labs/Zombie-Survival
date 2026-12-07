@@ -27,4 +27,6 @@ Journal pages: Notes (a note held or read), Requests (first request), Stats (fir
 
 ## HUD and debug
 
+World notices follow the same rule: a banner appears only when the player has context for it (their own action or character, their base, outposts, jobs and people, what happens in their zone or an imminent danger to them). Trader visits, enemy scouting, link and route bookkeeping and events elsewhere in the city announce nothing.
+
 Nothing was added to the HUD. The compass shows only once the Map is unlocked; the other players' health, the party box and the Sick label already appear only when they exist. `world.DebugUnlockAll()` raises every flag and makes every item seen; automated scenarios call it after starting, except `-- --auto=unlocks`, which screenshots the Tab menu at the start, after a first note and ingredients, and with everything unlocked.

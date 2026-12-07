@@ -68,7 +68,7 @@ public partial class GameWorld
 
         BroadcastSurvivors();
         BroadcastSound("die", actor.Zone, actor.Position);
-        BroadcastBanner($"{actor.Encounter.Name} did not make it", survivorColor, 4f);
+        BannerZone(actor.Zone, $"{actor.Encounter.Name} did not make it", survivorColor, 4f);
     }
 
     /// <summary>Works out the zones that need figures of waiting survivors: the local one, and on the host every zone with a player and every zone with a discovered survivor.</summary>

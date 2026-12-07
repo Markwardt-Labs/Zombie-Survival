@@ -1,6 +1,6 @@
 # World events
 
-Random events break up a quiet stretch of play. `WorldEventPlan` holds the pure rules (weights, cooldown, durations, effects, banner texts) and `GameWorld.Events.cs` runs them: the host decides and simulates, every peer mirrors through RPCs (`RpcWorldEvent`, `RpcEventSite`, `RpcSiteOpened`, banners and sounds through the usual broadcasts).
+Random events break up a quiet stretch of play. `WorldEventPlan` holds the pure rules (weights, cooldown, durations, effects, banner texts; supply drop, distress, convoy and migration banners go only to players in the event street, weather banners to everyone) and `GameWorld.Events.cs` runs them: the host decides and simulates, every peer mirrors through RPCs (`RpcWorldEvent`, `RpcEventSite`, `RpcSiteOpened`, banners and sounds through the usual broadcasts).
 
 ## Choosing
 
@@ -8,8 +8,8 @@ The host waits 200 s after a world starts, then 240 to 540 s after each event (`
 
 ## Events
 
-- Supply Drop: a supply crate 200 to 420 px from the anchor with a swaying red flare plume, a few wandering zombies and the banner `A supply crate dropped nearby`. Holding E for 2.4 s opens it and gives a large stack (`LootTable.Event`, rich in the district's own items) to the player who opened it.
-- Distress Signal: picks a building on the anchor's street at least 220 px away that is not the manor, the base or a cleared building, marks one unsearched container as a cache with better loot (`EventCacheLoot`, applied when it is searched), adds 3 to 5 zombies (scaled) to that room and shows a flare at the door with the banner `You hear a distress signal from NAME`. If no building fits, a supply drop happens instead.
+- Supply Drop: a supply crate 200 to 420 px from the anchor with a swaying red flare plume, a few wandering zombies and the banner `A supply crate dropped nearby` for the players in that street. Holding E for 2.4 s opens it and gives a large stack (`LootTable.Event`, rich in the district's own items) to the player who opened it.
+- Distress Signal: picks a building on the anchor's street at least 220 px away that is not the manor, the base or a cleared building, marks one unsearched container as a cache with better loot (`EventCacheLoot`, applied when it is searched), adds 3 to 5 zombies (scaled) to that room and shows a flare at the door with the banner `You hear a distress signal from NAME` for the players in that street. If no building fits, a supply drop happens instead.
 - Convoy Wreck: three wreck props (`WorldEventPlan.ConvoyProps` by district) in a row 150 px apart on the road, two locked cargo crates between them and 4 to 6 zombies guarding. Cargo opens by holding E for 6 s, or 3 s with a lockpick set in the bag. Wrecks are drawn only and do not block movement.
 - Zombie Migration (60 s): 8 to 12 zombies in a line spawn 360 px from the anchor and shamble toward the base street (`ZombieActor.March`, the leaving walk at 0.4 speed); they stop near the base door when it is on the same street, otherwise they march the way of the base street's number. A migrant that spots a player behaves normally. Migrants are exempt from `DespawnFar` while the event runs.
 - Storm (180 s): the light is tinted and 28 percent darker, zombie detect range is 70 percent, and a `RainOverlay` (150 streaks) draws in the HUD canvas layer under the vignette while the local player is outdoors.

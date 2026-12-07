@@ -209,10 +209,7 @@ public partial class GameWorld
             return;
         }
 
-        District district = HostileCamps.Camps.First(c => c.CampId == hostile.CampId).District;
-        string name = City.Info(district)?.Name ?? district.ToString();
         BroadcastHostileData();
-        BroadcastBanner($"{name.ToUpperInvariant()} IS FREE", new Color(0.7f, 1f, 0.7f), 5f);
         BroadcastNotice("The enemy survivors are broken here. The sources of this district can be connected now.");
     }
 
@@ -265,7 +262,6 @@ public partial class GameWorld
         }
 
         bands.Add(band);
-        BroadcastBanner("HOSTILE SCOUTS ARE MOVING ON AN OUTPOST", hostileColor, 5f);
         BroadcastCue("drum", 0.6f);
         BroadcastNotice($"Armed survivors are heading for {OutpostName(outpost)}. A keeper and a barricaded door can hold it.");
         return band;
@@ -321,7 +317,7 @@ public partial class GameWorld
         }
 
         bands.Add(band);
-        BroadcastBanner("AMBUSH", hostileColor, 4f);
+        BannerZone(anchor.Zone, "Armed survivors are ambushing you", hostileColor, 4f);
         BroadcastCue("drum", 0.8f);
         BroadcastFx(anchor.Zone, anchor.Position, FxKind.Scare);
         return band;
@@ -402,7 +398,7 @@ public partial class GameWorld
         bands.Remove(band);
         if (band is { Kind: HostileBandKind.Scouts, Settled: false, Leaving: false })
         {
-            BroadcastBanner("OUTPOST HELD", new Color(0.7f, 1f, 0.7f), 4f);
+            BroadcastBanner($"The scouts at {OutpostName(band.Outpost)} are beaten", new Color(0.7f, 1f, 0.7f), 4f);
         }
     }
 
@@ -499,7 +495,6 @@ public partial class GameWorld
                 RemoveHostile(scout);
             }
 
-            BroadcastBanner("OUTPOST HELD", new Color(0.7f, 1f, 0.7f), 4f);
             BroadcastCue("repelled", 0.6f);
             BroadcastNotice($"The keeper of {name} drove the scouts off.");
             return;
@@ -532,7 +527,6 @@ public partial class GameWorld
     /// <summary>Makes the enemy take an outpost: the campaign gives it up and a banner says so.</summary>
     private void TakeOutpost(int building)
     {
-        string name = OutpostName(building);
         LoseOutpost(building);
         if (Campaign.Outposts.Contains(building))
         {
@@ -541,7 +535,6 @@ public partial class GameWorld
 
         HostileCamps.Lost++;
         BroadcastHostileData();
-        BroadcastBanner($"OUTPOST LOST: {name.ToUpperInvariant()}", hostileColor, 6f);
         BroadcastCue("lost");
         BroadcastNotice("Retake it to link the network again.");
     }

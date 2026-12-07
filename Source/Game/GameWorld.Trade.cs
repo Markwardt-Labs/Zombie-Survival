@@ -2,8 +2,6 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
-    private static readonly Color traderColor = new(0.96f, 0.8f, 0.5f);
-
     private TradeVisit? trader;
 
     private TraderActor? traderActor;
@@ -200,8 +198,6 @@ public partial class GameWorld
             Offers = ContractRules.Discount(TradePlan.Offers(Seed, visit, zone.District), Contracts.Level),
         };
         BroadcastTrader();
-        BroadcastBanner($"A trader has set up in {zone.Name}", traderColor, 5f);
-        BroadcastCue("ping", 0.5f);
     }
 
     private void HostEndVisit()
@@ -210,7 +206,6 @@ public partial class GameWorld
         trader = null;
         traderTimer = TradeRules.NextWait(SeededRandom.From(Seed, 723, traderVisits));
         BroadcastTrader();
-        BroadcastBanner("The trader has packed up and left", traderColor, 4f);
     }
 
     private void BroadcastTrader()

@@ -354,7 +354,7 @@ public class EncounterTests(Node testScene) : TestClass(testScene)
         }
 
         host.RaidersSpawned.ShouldBeInRange(3, 4);
-        host.Banners.ShouldContain("AMBUSH");
+        host.Banners.ShouldContain("It was a trap");
         rules.Act(host, plan, state, 1, "take").ShouldBeFalse();
         LootersEncounter.Hiding(plan).ShouldAllBe(p => Math.Abs(p.X - plan.Anchor.X) > 100f);
     }

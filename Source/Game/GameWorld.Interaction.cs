@@ -93,7 +93,7 @@ public partial class GameWorld
 
         Manor.Reached = true;
         BroadcastManor();
-        BroadcastBanner("YOU HAVE REACHED THE MANOR", new Color(1f, 0.85f, 0.5f), 5f);
+        BroadcastBanner("You have reached the manor", new Color(1f, 0.85f, 0.5f), 5f);
     }
 
     private Interaction? FindInteraction()

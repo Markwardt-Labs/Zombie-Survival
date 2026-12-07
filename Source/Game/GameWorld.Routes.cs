@@ -304,7 +304,7 @@ public partial class GameWorld
     /// <summary>Starts an incident on the link that ends at an outpost now (host only).</summary>
     private void StartRouteIncident(RouteIncident kind, int node, int risk)
     {
-        string name = OutpostName(node).ToUpperInvariant();
+        string name = OutpostName(node);
         switch (kind)
         {
             case RouteIncident.Ambush:
@@ -316,13 +316,13 @@ public partial class GameWorld
                 District district = City.OutpostDistrict(node);
                 foreach (PlayerActor player in Players.Values.Where(p => City.Zones[p.Zone].District == district))
                 {
-                    BannerTo(player.PeerId, $"AMBUSH ON THE ROUTE NEAR {name}", routeColor, 6f);
+                    BannerTo(player.PeerId, $"Zombies are closing in on {name}", routeColor, 6f);
                     CueTo(player.PeerId, "drum");
                 }
 
                 break;
             case RouteIncident.Blocked when !Campaign.Blocked.Contains(node) && Campaign.Outposts.Contains(node):
-                ChangeCampaign(() => Campaign.Block(node), $"ROUTE BLOCKED NEAR {name}");
+                ChangeCampaign(() => Campaign.Block(node), null);
                 BroadcastNotice($"A blockage cuts the route at {OutpostName(node)}. Go there and clear it to link the network again.");
                 break;
             case RouteIncident.Theft:
@@ -336,7 +336,6 @@ public partial class GameWorld
                 if (lost > 0)
                 {
                     BroadcastManor();
-                    BroadcastBanner($"SUPPLIES STOLEN ON THE ROUTE NEAR {name}", routeColor, 5f);
                     BroadcastNotice($"Hostile survivors took {lost} items off the supply line. Better watched links are safer.");
                 }
 

@@ -38,7 +38,7 @@ public partial class GameWorld
             {
                 raidWarned = true;
                 raidClock = RaidPlan.Warning;
-                BroadcastBanner("RAIDERS ARE COMING FOR THE BASE", raidColor, 5f);
+                BroadcastBanner("Raiders are coming for your base", raidColor, 5f);
                 BroadcastCue("raidhorn");
             }
 
@@ -162,7 +162,7 @@ public partial class GameWorld
         {
             Manor.Deposit("scrap", Math.Max(1, total / 3));
             BroadcastManor();
-            BroadcastBanner("RAID REPELLED", new Color(0.7f, 1f, 0.7f), 4f);
+            BroadcastBanner("The raid was beaten back", new Color(0.7f, 1f, 0.7f), 4f);
             BroadcastCue("repelled");
             NoteProgress(ProgressEvent.RaidRepelled);
             HostRaidHeld();
@@ -172,7 +172,7 @@ public partial class GameWorld
         float share = raidFought ? 0f : RaidPlan.LossShare(remaining, total);
         if (share <= 0f)
         {
-            BroadcastBanner("RAIDERS DRIVEN OFF", new Color(0.7f, 1f, 0.7f), 4f);
+            BroadcastBanner("The raiders gave up and left", new Color(0.7f, 1f, 0.7f), 4f);
             BroadcastCue("repelled", 0.7f);
             NoteProgress(ProgressEvent.RaidRepelled);
             HostRaidHeld();
@@ -187,7 +187,7 @@ public partial class GameWorld
         }
 
         BroadcastManor();
-        BroadcastBanner("THE BASE WAS RAIDED", raidColor, 5f);
+        BroadcastBanner("Raiders broke into your base", raidColor, 5f);
         BroadcastCue("overrun");
         BroadcastNotice(lost > 0 ? $"Raiders carried off {lost} items. More guards and defenses would hold them." : "Raiders got in but found little. More guards and defenses would hold them.");
     }

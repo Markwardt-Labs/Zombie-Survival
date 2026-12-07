@@ -108,7 +108,6 @@ public partial class GameWorld
         SurvivorMember member = random.Pick(askers);
         SurvivorRequest request = RequestPlan.Create(random, Requests.TakeId(), member.Id, member.Name, RequestContextNow(random));
         Requests.Add(request);
-        BroadcastBanner($"{member.Name} asks for help", requestColor, 3f);
         BroadcastCue("ping");
         BroadcastNotice($"{member.Name}: {RequestRules.Text(request, PlaceName(request.Building))} It is in your journal.");
         return true;

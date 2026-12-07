@@ -217,7 +217,14 @@ public partial class GameWorld
             eventKind = kind;
             eventLeft = WorldEventPlan.Duration(kind);
             BroadcastEvent();
-            BroadcastBanner(WorldEventPlan.Banner(kind), kind == WorldEventKind.Migration ? eventWarning : eventGood, 4f);
+            if (kind == WorldEventKind.Migration)
+            {
+                BannerZone(street, WorldEventPlan.Banner(kind), eventWarning, 4f);
+            }
+            else
+            {
+                BroadcastBanner(WorldEventPlan.Banner(kind), eventGood, 4f);
+            }
         }
         else
         {
@@ -262,7 +269,7 @@ public partial class GameWorld
         SpawnAround(street, point.Value, Difficulty.Zombies(ZombieRoster.Scale(spawnRandom.Int(2, 5), ZombieGroup, 6, district)), 60f, 200f, false);
         BroadcastSound("flare", street, point.Value);
         BroadcastSound("crash", street, point.Value);
-        BroadcastBanner(WorldEventPlan.Banner(WorldEventKind.SupplyDrop), eventGood, 5f);
+        BannerZone(street, WorldEventPlan.Banner(WorldEventKind.SupplyDrop), eventGood, 5f);
         return true;
     }
 
@@ -311,7 +318,7 @@ public partial class GameWorld
         ZoneInfo zone = City.Zones[street];
         AddSite(EventSiteKind.Signal, street, new Vector2(building.DoorX + 34f, zone.Floor.Position.Y + 26f), "flare_plume");
         BroadcastSound("click", street, new Vector2(building.DoorX, CityMap.LaneY));
-        BroadcastBanner(WorldEventPlan.Banner(WorldEventKind.Distress, building.CustomName ?? building.Name), eventGood, 5f);
+        BannerZone(street, WorldEventPlan.Banner(WorldEventKind.Distress, building.CustomName ?? building.Name), eventGood, 5f);
         return true;
     }
 
@@ -341,7 +348,7 @@ public partial class GameWorld
         Vector2 middle = new(x + (dir * 150f), y);
         SpawnAround(street, middle, Difficulty.Zombies(ZombieRoster.Scale(spawnRandom.Int(4, 7), ZombieGroup, 9, district)), 20f, 170f, false);
         BroadcastSound("break", street, middle);
-        BroadcastBanner(WorldEventPlan.Banner(WorldEventKind.Convoy), eventWarning, 5f);
+        BannerZone(street, WorldEventPlan.Banner(WorldEventKind.Convoy), eventWarning, 5f);
         return true;
     }
 

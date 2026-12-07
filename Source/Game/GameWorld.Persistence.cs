@@ -28,8 +28,8 @@ public partial class GameWorld
         foreach (PlayerActor player in Players.Values)
         {
             InventoryData bag = player.IsLocal ? Local.Bag.ToData() : remoteBags.GetValueOrDefault(player.PeerId) ?? new InventoryData();
-            Vector2 where = player.Zone == 0 ? player.Position : City.Buildings[player.Zone - 1].DoorPosition + new Vector2(0, 12);
-            players[player.DisplayName] = new PlayerSave { Inventory = bag, Health = Math.Max(40f, player.Health), X = where.X, Y = where.Y };
+            (int zone, Vector2 where) = SavedSpot(player);
+            players[player.DisplayName] = new PlayerSave { Inventory = bag, Health = Math.Max(40f, player.Health), Zone = zone, X = where.X, Y = where.Y };
         }
 
         return new SaveData
@@ -85,7 +85,7 @@ public partial class GameWorld
 
         foreach (KeyValuePair<int, DoorSave> door in save.Doors)
         {
-            if (door.Key >= 0 && door.Key < City.Buildings.Count)
+            if (door.Key >= 0 && door.Key < City.Gates.Count && City.Gates[door.Key].HasDoor)
             {
                 Door(door.Key).Load(door.Value);
             }

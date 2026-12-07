@@ -1,65 +1,53 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The hand designed floor plan of the manor.</summary>
+/// <summary>The hand designed rooms of the manor: a hall with a kitchen, dining room and, above them, a study, bedroom and workshop.</summary>
 public static class ManorInteriorPlan
 {
-    /// <summary>Builds the manor interior.</summary>
-    public static InteriorLayout Build(BuildingInfo building)
+    /// <summary>Builds the six manor rooms and joins them to each other and to the yard.</summary>
+    public static void Build(CityMap city, BuildingInfo building, ZoneInfo yard, out GateInfo houseGate)
     {
         SeededRandom random = SeededRandom.From(building.Seed, 6);
-        float[] edges = [0, 380, 900, 1320, 1740, 2160, 2640];
-        InteriorLayout layout = new() { Width = 2640, IsManor = true, DoorX = 190 };
-        for (int i = 0; i < 6; i++)
-        {
-            layout.Rooms.Add(new RoomInfo { Type = RoomType.Manor, X0 = edges[i], X1 = edges[i + 1], Seed = random.Int(1, 100000) });
-            if (i < 5)
-            {
-                layout.Partitions.Add(new PartitionInfo { X = edges[i + 1], GapStart = 22, GapEnd = 92 });
-                layout.AddBlocker(new Rect2(edges[i + 1] - 5, InteriorLayout.FloorTop, 10, 22));
-                layout.AddBlocker(new Rect2(edges[i + 1] - 5, InteriorLayout.FloorTop + 92, 10, InteriorLayout.FloorDepth - 92));
-            }
-        }
+        ZoneInfo hall = Room(city, building, random, 560, 150);
+        ZoneInfo kitchen = Room(city, building, random, 420, 140);
+        ZoneInfo dining = Room(city, building, random, 460, 140);
+        ZoneInfo study = Room(city, building, random, 420, 140);
+        ZoneInfo bedroom = Room(city, building, random, 520, 140);
+        ZoneInfo workshop = Room(city, building, random, 420, 140);
+        float side = ZoneInfo.FloorTop + 75;
+        (houseGate, _) = city.Connect(yard, GateSide.North, building.DoorX, hall, 280, GateKind.HouseDoor, building.DoorWidth / 2f, true, building.Id);
+        city.Connect(kitchen, GateSide.East, side, hall, side, GateKind.RoomDoor, 18, true, building.Id);
+        city.Connect(hall, GateSide.East, side, dining, side, GateKind.RoomDoor, 18, true, building.Id);
+        city.Connect(hall, GateSide.North, 280, bedroom, 280, GateKind.RoomDoor, 18, true, building.Id);
+        city.Connect(kitchen, GateSide.North, 330, study, 330, GateKind.RoomDoor, 18, true, building.Id);
+        city.Connect(dining, GateSide.North, 90, workshop, 90, GateKind.RoomDoor, 18, true, building.Id);
+        city.Connect(study, GateSide.East, side, bedroom, side, GateKind.RoomDoor, 18, true, building.Id);
+        city.Connect(bedroom, GateSide.East, side, workshop, side, GateKind.RoomDoor, 18, true, building.Id);
+        building.Rooms.AddRange([hall.Id, kitchen.Id, dining.Id, study.Id, bedroom.Id, workshop.Id]);
+        float wall = ZoneInfo.FloorTop;
+        Furnish(hall, random, [("rug", 280, 95, 0, false), ("manor_clock", 60, 10, 0, false), ("manor_armchair", 130, 14, 0, true), ("picture", 100, 0, 0, false), ("window", 190, 0, 0, false), ("window", 370, 0, 0, false), ("manor_chest", 470, 10, (int)ManorSpecial.Stash, false), ("manor_armchair", 420, 16, 0, true), ("picture", 520, 0, 0, false)]);
+        Furnish(kitchen, random, [("manor_range", 70, 14, (int)ManorSpecial.Kitchen, false), ("manor_cupboard", 140, 12, 0, false), ("manor_cupboard", 190, 12, 0, false), ("kitchen_table", 250, 78, 0, false), ("window", 110, 0, 0, false), ("picture", 240, 0, 0, false)]);
+        Furnish(dining, random, [("manor_fireplace", 300, 12, 0, false), ("manor_table", 250, 70, 0, false), ("manor_armchair", 400, 20, 0, true), ("picture", 180, 0, 0, false), ("picture", 410, 0, 0, false), ("window", 230, 0, 0, false), ("rug", 250, 100, 0, false)]);
+        Furnish(study, random, [("manor_map", 140, 14, (int)ManorSpecial.Ledger, false), ("manor_bookcase", 60, 12, 0, false), ("manor_bookcase", 230, 12, 0, false), ("manor_bookcase", 290, 12, 0, false), ("picture", 190, 0, 0, false), ("window", 110, 0, 0, false)]);
+        Furnish(bedroom, random, [("manor_bed", 120, 18, (int)ManorSpecial.Bed, false), ("manor_bed", 420, 18, (int)ManorSpecial.Bed, true), ("window", 270, 0, 0, false), ("manor_armchair", 270, 80, 0, false), ("rug", 270, 100, 0, false), ("picture", 190, 0, 0, false), ("picture", 350, 0, 0, false)]);
+        Furnish(workshop, random, [("manor_workbench", 270, 14, (int)ManorSpecial.Workbench, false), ("crate_stack", 360, 70, 0, false), ("window", 150, 0, 0, false), ("picture", 330, 0, 0, false)]);
+        _ = wall;
+    }
 
-        void Add(string id, float x, float footY, ManorSpecial special = ManorSpecial.None, bool flip = false)
+    private static ZoneInfo Room(CityMap city, BuildingInfo building, SeededRandom random, float width, float depth)
+        => city.AddZone(ZoneKind.Room, width, ZoneInfo.FloorTop + depth + 14, new Rect2(14, ZoneInfo.FloorTop + 6, width - 28, depth - 10), RoomType.Manor, building.Id, seed: random.Int(1, 100000), name: "The Manor");
+
+    private static void Furnish(ZoneInfo room, SeededRandom random, (string Id, float X, float Offset, int Special, bool Flip)[] props)
+    {
+        foreach ((string id, float x, float offset, int special, bool flip) in props)
         {
             PropDef def = PropCatalog.Get(id);
-            layout.Props.Add(new PlacedProp { Def = def, Index = layout.Props.Count, X = x, FootY = footY, Seed = random.Int(1, 100000), Flip = flip, Special = (int)special });
+            float footY = ZoneInfo.FloorTop + offset;
+            Vector2 use = new(x, Math.Min(footY + 12, room.Floor.End.Y - 2));
+            room.Props.Add(new PlacedProp { Def = def, Index = room.Props.Count, X = x, FootY = footY, Seed = random.Int(1, 100000), Flip = flip, Special = special, UsePoint = use });
             if (def.Blocks)
             {
-                layout.AddBlocker(new Rect2(x - (def.Width * 0.46f), footY - def.FootDepth, def.Width * 0.92f, def.FootDepth));
+                room.Blockers.Add(new Rect2(x - (def.Width * 0.46f), footY - def.FootDepth, def.Width * 0.92f, def.FootDepth));
             }
         }
-
-        float wall = InteriorLayout.FloorTop;
-        Add("rug", 190, wall + 70);
-        Add("manor_clock", 70, wall + 10);
-        Add("manor_armchair", 310, wall + 14, flip: true);
-        Add("picture", 120, wall);
-        Add("window", 260, wall);
-        Add("manor_fireplace", 640, wall + 12);
-        Add("manor_table", 650, wall + 66);
-        Add("manor_armchair", 770, wall + 20, flip: true);
-        Add("manor_chest", 440, wall + 10, ManorSpecial.Stash);
-        Add("picture", 500, wall);
-        Add("picture", 800, wall);
-        Add("rug", 650, wall + 100);
-        Add("manor_range", 990, wall + 14, ManorSpecial.Kitchen);
-        Add("manor_cupboard", 1080, wall + 12);
-        Add("manor_cupboard", 1180, wall + 12);
-        Add("kitchen_table", 1130, wall + 76);
-        Add("window", 960, wall);
-        Add("manor_workbench", 1420, wall + 14, ManorSpecial.Workbench);
-        Add("crate_stack", 1600, wall + 70);
-        Add("window", 1560, wall);
-        Add("manor_map", 1880, wall + 14, ManorSpecial.Ledger);
-        Add("manor_bookcase", 1780, wall + 12);
-        Add("manor_bookcase", 2040, wall + 12);
-        Add("picture", 1960, wall);
-        Add("manor_bed", 2260, wall + 18, ManorSpecial.Bed);
-        Add("manor_bed", 2440, wall + 18, ManorSpecial.Bed, flip: true);
-        Add("manor_armchair", 2360, wall + 80);
-        Add("window", 2360, wall);
-        Add("rug", 2350, wall + 100);
-        return layout;
     }
 }

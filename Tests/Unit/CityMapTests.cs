@@ -2,30 +2,108 @@ namespace Markwardt.ZombieSurvival;
 
 public class CityMapTests(Node testScene) : TestClass(testScene)
 {
+    private static string Describe(CityMap map)
+        => string.Join(";", map.Buildings.Select(b => $"{b.Type}{b.Width}{b.CenterX}{b.Infestation}")) + "|" + string.Join(";", map.Gates.Select(g => $"{g.ZoneId}{g.Side}{g.Position}{g.Kind}"));
+
     [Test]
     public void SameSeedGivesSameCity()
-    {
-        CityMap a = CityMap.Generate(42);
-        CityMap b = CityMap.Generate(42);
-        a.Buildings.Count.ShouldBe(b.Buildings.Count);
-        a.Buildings.Select(x => $"{x.Type}{x.Width}{x.CenterX}").ShouldBe(b.Buildings.Select(x => $"{x.Type}{x.Width}{x.CenterX}"));
-    }
+        => Describe(CityMap.Generate(42)).ShouldBe(Describe(CityMap.Generate(42)));
 
     [Test]
     public void DifferentSeedsGiveDifferentCities()
+        => Describe(CityMap.Generate(1)).ShouldNotBe(Describe(CityMap.Generate(2)));
+
+    [Test]
+    public void StreetsAreStripsThatOnlyLeadOutNorthOrSouth()
     {
-        CityMap a = CityMap.Generate(1);
-        CityMap b = CityMap.Generate(2);
-        a.Buildings.Select(x => x.Type).ShouldNotBe(b.Buildings.Select(x => x.Type));
+        CityMap map = CityMap.Generate(7);
+        for (int i = 0; i < CityMap.StreetCount; i++)
+        {
+            ZoneInfo street = map.Zones[i];
+            street.Kind.ShouldBe(ZoneKind.Street);
+            street.Gates.ShouldAllBe(g => g.Side == GateSide.North || g.Side == GateSide.South);
+            street.Gates.ShouldAllBe(g => g.Kind == GateKind.FrontDoor || g.Kind == GateKind.BackDoor || g.Kind == GateKind.Alley || g.Kind == GateKind.ManorGate);
+            street.LineClear(new Vector2(60, CityMap.LaneY), new Vector2(street.Width - 60, CityMap.LaneY)).ShouldBeTrue();
+        }
     }
 
     [Test]
-    public void BuildingsOnARowDoNotOverlap()
+    public void StreetsLinkOnlyToTheStreetAboveAndBelowThroughAlleys()
+    {
+        CityMap map = CityMap.Generate(11);
+        foreach (GateInfo gate in map.Gates.Where(g => g.Kind == GateKind.Alley))
+        {
+            GateInfo other = map.Other(gate);
+            Math.Abs(map.Zones[gate.ZoneId].StreetIndex - map.Zones[other.ZoneId].StreetIndex).ShouldBe(1);
+            other.Position.ShouldBe(gate.Position);
+            (gate.Side == GateSide.North ? map.Zones[gate.ZoneId].StreetIndex > map.Zones[other.ZoneId].StreetIndex : map.Zones[gate.ZoneId].StreetIndex < map.Zones[other.ZoneId].StreetIndex).ShouldBeTrue();
+        }
+
+        map.Gates.Count(g => g.Kind == GateKind.Alley).ShouldBeGreaterThan(10);
+    }
+
+    [Test]
+    public void GatesAreAlwaysPairedOnOppositeSides()
+    {
+        foreach (int seed in new[] { 1, 5, 12345 })
+        {
+            CityMap map = CityMap.Generate(seed);
+            foreach (GateInfo gate in map.Gates)
+            {
+                GateInfo other = map.Gates[gate.Target];
+                other.Target.ShouldBe(gate.Id);
+                other.Side.ShouldBe(gate.Side.Opposite);
+                other.DoorId.ShouldBe(gate.DoorId);
+                other.Kind.ShouldBe(gate.Kind);
+                other.ZoneId.ShouldNotBe(gate.ZoneId);
+            }
+        }
+    }
+
+    [Test]
+    public void EveryoneArrivesOnWalkableGround()
+    {
+        foreach (int seed in new[] { 3, 8, 99 })
+        {
+            CityMap map = CityMap.Generate(seed);
+            foreach (GateInfo gate in map.Gates)
+            {
+                ZoneInfo zone = map.Zones[gate.ZoneId];
+                zone.CanStand(zone.Arrival(gate)).ShouldBeTrue($"seed {seed} gate {gate.Id} in zone {gate.ZoneId} ({zone.Kind}, {gate.Side}, {gate.Kind})");
+            }
+        }
+    }
+
+    [Test]
+    public void FrontDoorsEnterThroughTheFrontWallAndBackDoorsLeaveThroughTheBack()
+    {
+        CityMap map = CityMap.Generate(21);
+        foreach (BuildingInfo building in map.Buildings.Where(b => !b.IsManor))
+        {
+            GateInfo front = map.Gates[building.FrontGate];
+            front.Side.ShouldBe(GateSide.North);
+            map.Zones[front.ZoneId].Kind.ShouldBe(ZoneKind.Street);
+            GateInfo inside = map.Other(front);
+            inside.Side.ShouldBe(GateSide.South);
+            inside.ZoneId.ShouldBe(building.Rooms[0]);
+        }
+
+        foreach (GateInfo gate in map.Gates.Where(g => g.Kind == GateKind.BackDoor))
+        {
+            ZoneInfo zone = map.Zones[gate.ZoneId];
+            (zone.IsRoom ? gate.Side == GateSide.North : gate.Side == GateSide.South).ShouldBeTrue();
+        }
+
+        map.Gates.Count(g => g.Kind == GateKind.BackDoor).ShouldBeGreaterThan(10);
+    }
+
+    [Test]
+    public void BuildingsOnAStreetDoNotOverlap()
     {
         CityMap map = CityMap.Generate(7);
-        foreach (IGrouping<int, BuildingInfo> row in map.Buildings.Where(b => !b.IsManor).GroupBy(b => b.Row))
+        foreach (IGrouping<int, BuildingInfo> street in map.Buildings.Where(b => !b.IsManor).GroupBy(b => b.Street))
         {
-            BuildingInfo[] sorted = row.OrderBy(b => b.CenterX).ToArray();
+            BuildingInfo[] sorted = street.OrderBy(b => b.CenterX).ToArray();
             for (int i = 1; i < sorted.Length; i++)
             {
                 float gap = (sorted[i].CenterX - (sorted[i].Width / 2f)) - (sorted[i - 1].CenterX + (sorted[i - 1].Width / 2f));
@@ -38,79 +116,46 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
     public void CityHasPlentyOfVariedBuildings()
     {
         CityMap map = CityMap.Generate(99);
-        map.Buildings.Count.ShouldBeGreaterThan(80);
+        map.Buildings.Count.ShouldBeGreaterThan(60);
         map.Buildings.Select(b => b.Type).Distinct().Count().ShouldBeGreaterThan(12);
-        map.Buildings.Select(b => b.Width).Distinct().Count().ShouldBeGreaterThan(40);
+        map.Buildings.Select(b => b.Width).Distinct().Count().ShouldBeGreaterThan(30);
         map.Buildings.Select(b => b.Infestation).Distinct().Count().ShouldBe(4);
     }
 
     [Test]
-    public void ManorGateIsReachableFromStartOnFoot()
+    public void EveryPlaceCanBeReachedFromTheStartAndTheManorIsAtTheTopRight()
     {
         foreach (int seed in new[] { 1, 5, 12345 })
         {
             CityMap map = CityMap.Generate(seed);
-            map.CanStand(map.Start).ShouldBeTrue();
-            Vector2 goal = new(map.Manor.GateX, map.Manor.FenceY - 30);
-            Reachable(map, map.Start, goal, false).ShouldBeTrue();
+            foreach (ZoneInfo zone in map.Zones)
+            {
+                map.Distance(map.StartZone, zone.Id).ShouldBeGreaterThanOrEqualTo(0, $"zone {zone.Id} unreachable");
+            }
+
+            map.Distance(map.StartZone, map.Manor.YardZone).ShouldBeGreaterThanOrEqualTo(4);
+            GateInfo? last = map.NextGate(0, map.Manor.YardZone);
+            last.ShouldNotBeNull();
+            last.Kind.ShouldBe(GateKind.ManorGate);
+            map.Zones[map.StartZone].CanStand(map.Start).ShouldBeTrue();
         }
     }
 
     [Test]
-    public void IntactGateStopsZombiesButNotPeople()
-    {
-        CityMap map = CityMap.Generate(3);
-        Vector2 inside = new(map.Manor.GateX, map.Manor.FenceY - 30);
-        Vector2 outside = new(map.Manor.GateX, map.Manor.FenceY + 30);
-        Reachable(map, outside, inside, false).ShouldBeTrue();
-        Reachable(map, outside, inside, true).ShouldBeFalse();
-    }
-
-    [Test]
-    public void PathsFollowTheStreets()
+    public void RoutesWalkAwayFromTheStartTowardTheManor()
     {
         CityMap map = CityMap.Generate(5);
-        Vector2 goal = new(map.Manor.GateX, map.Manor.FenceY + 30);
-        List<Vector2> path = map.FindPath(map.Start, goal, true);
-        path.Count.ShouldBeGreaterThan(2);
-        Vector2 at = map.Start;
-        foreach (Vector2 point in path)
+        int zone = map.StartZone;
+        int steps = 0;
+        while (zone != map.Manor.YardZone && steps < 50)
         {
-            map.LineClear(at, point, true).ShouldBeTrue($"segment {at} to {point} of {path.Count}");
-            at = point;
-        }
-    }
-
-    private static bool Reachable(CityMap map, Vector2 from, Vector2 to, bool zombie)
-    {
-        int step = 8;
-        Dictionary<(int, int), bool> seen = [];
-        Queue<(int X, int Y)> queue = new();
-        (int X, int Y) start = ((int)(from.X / step), (int)(from.Y / step));
-        (int X, int Y) goal = ((int)(to.X / step), (int)(to.Y / step));
-        queue.Enqueue(start);
-        seen[start] = true;
-        while (queue.Count > 0)
-        {
-            (int x, int y) = queue.Dequeue();
-            if (Math.Abs(x - goal.X) <= 1 && Math.Abs(y - goal.Y) <= 1)
-            {
-                return true;
-            }
-
-            foreach ((int dx, int dy) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
-            {
-                (int, int) next = (x + dx, y + dy);
-                if (seen.ContainsKey(next) || !map.CanStand(new Vector2(next.Item1 * step, next.Item2 * step), zombie))
-                {
-                    continue;
-                }
-
-                seen[next] = true;
-                queue.Enqueue(next);
-            }
+            GateInfo gate = map.NextGate(zone, map.Manor.YardZone)!;
+            int next = map.Other(gate).ZoneId;
+            map.Distance(next, map.Manor.YardZone).ShouldBe(map.Distance(zone, map.Manor.YardZone) - 1);
+            zone = next;
+            steps++;
         }
 
-        return false;
+        zone.ShouldBe(map.Manor.YardZone);
     }
 }

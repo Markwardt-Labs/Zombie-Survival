@@ -29,9 +29,8 @@ public partial class MenuBackdrop : Control
                 Width = Math.Clamp(BuildingSizes.Range(types[i]).X + 20, 120, 320),
                 Ruin = 2,
                 CenterX = 0,
-                BaseY = 0,
                 Infestation = Infestation.Empty,
-                Row = 0,
+                Street = 0,
             };
             FacadeInfo facade = ArtLibrary.Facade(info);
             buildings.Add((facade.Texture, new Vector2(x, 262 - facade.Texture.GetHeight())));

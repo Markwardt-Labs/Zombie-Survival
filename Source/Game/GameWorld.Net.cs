@@ -66,12 +66,14 @@ public partial class GameWorld
         int peer = (int)id;
         if (IsHost && Players.TryGetValue(peer, out PlayerActor? player))
         {
+            (int zone, Vector2 spot) = SavedSpot(player);
             savedPlayers[player.DisplayName] = new PlayerSave
             {
                 Inventory = remoteBags.GetValueOrDefault(peer) ?? new InventoryData(),
                 Health = Math.Max(40f, player.Health),
-                X = player.Zone == 0 ? player.Position.X : City.Buildings[player.Zone - 1].DoorPosition.X,
-                Y = player.Zone == 0 ? player.Position.Y : City.Buildings[player.Zone - 1].DoorPosition.Y + 12,
+                Zone = zone,
+                X = spot.X,
+                Y = spot.Y,
             };
             Rpc(nameof(RpcPlayerLeft), peer);
         }
@@ -134,7 +136,7 @@ public partial class GameWorld
     private void SendInventory()
     {
         string json = JsonSerializer.Serialize(Local.Bag.ToData());
-        RpcId(1, nameof(RpcInventory), json, Local.Health, Local.Zone == 0 ? Local.Position : City.Buildings[Local.Zone - 1].DoorPosition);
+        RpcId(1, nameof(RpcInventory), json, Local.Health, Local.Position);
     }
 
     private readonly Dictionary<int, InventoryData> remoteBags = [];
@@ -171,7 +173,7 @@ public partial class GameWorld
             bool right = reader.ReadBoolean();
             AnimClip clip = (AnimClip)reader.ReadByte();
             float health = reader.ReadSingle();
-            if (peer == Local.PeerId || zone < 0 || zone > City.Buildings.Count)
+            if (peer == Local.PeerId || zone < 0 || zone >= City.Zones.Count)
             {
                 continue;
             }
@@ -183,12 +185,12 @@ public partial class GameWorld
         }
     }
 
-    private void BroadcastDoor(int buildingId)
+    private void BroadcastDoor(int doorId)
     {
         if (HasPeers)
         {
-            DoorState door = Door(buildingId);
-            Rpc(nameof(RpcDoor), buildingId, door.Health, door.Barricade);
+            DoorState door = Door(doorId);
+            Rpc(nameof(RpcDoor), doorId, door.Health, door.Barricade, door.Open);
         }
     }
 
@@ -202,12 +204,12 @@ public partial class GameWorld
         }
     }
 
-    private void BroadcastSearched(int buildingId, int containerId)
+    private void BroadcastSearched(int zoneId, int containerId)
     {
-        MarkSearched(buildingId, containerId);
+        MarkSearched(zoneId, containerId);
         if (HasPeers)
         {
-            Rpc(nameof(RpcSearched), buildingId, containerId);
+            Rpc(nameof(RpcSearched), zoneId, containerId);
         }
     }
 
@@ -396,7 +398,7 @@ public partial class GameWorld
         }
 
         int peer = Multiplayer.GetRemoteSenderId();
-        if (Players.TryGetValue(peer, out PlayerActor? player) && zone >= 0 && zone <= City.Buildings.Count)
+        if (Players.TryGetValue(peer, out PlayerActor? player) && zone >= 0 && zone < City.Zones.Count)
         {
             player.ApplyState(zone, position, faceRight, (AnimClip)clip, health);
         }
@@ -434,16 +436,17 @@ public partial class GameWorld
         => ApplyLocalHurt(damage, directionX);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RpcDoor(int buildingId, float health, int barricade)
+    private void RpcDoor(int doorId, float health, int barricade, bool open)
     {
-        if (!built || buildingId < 0 || buildingId >= City.Buildings.Count)
+        if (!built || doorId < 0 || doorId >= City.Gates.Count || !City.Gates[doorId].HasDoor)
         {
             return;
         }
 
-        DoorState door = Door(buildingId);
+        DoorState door = Door(doorId);
         door.Barricade = barricade;
         door.Health = health;
+        door.Open = open;
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -460,20 +463,20 @@ public partial class GameWorld
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RpcSearch(int buildingId, int containerId)
+    private void RpcSearch(int zoneId, int containerId)
     {
-        if (IsHost && built && buildingId >= 0 && buildingId < City.Buildings.Count)
+        if (IsHost && built && zoneId >= 0 && zoneId < City.Zones.Count)
         {
-            HostSearch(Multiplayer.GetRemoteSenderId(), buildingId, containerId);
+            HostSearch(Multiplayer.GetRemoteSenderId(), zoneId, containerId);
         }
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RpcSearched(int buildingId, int containerId)
+    private void RpcSearched(int zoneId, int containerId)
     {
         if (built)
         {
-            MarkSearched(buildingId, containerId);
+            MarkSearched(zoneId, containerId);
         }
     }
 
@@ -550,20 +553,20 @@ public partial class GameWorld
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RpcEntered(int buildingId)
+    private void RpcEntered(int zoneId)
     {
-        if (IsHost && built && buildingId >= 0 && buildingId < City.Buildings.Count)
+        if (IsHost && built && zoneId >= 0 && zoneId < City.Zones.Count && City.Zones[zoneId].IsRoom)
         {
-            HostEnsureSpawned(City.Buildings[buildingId]);
+            HostEnsureSpawned(City.Buildings[City.Zones[zoneId].BuildingId]);
         }
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RpcBarricade(int buildingId, bool repair)
+    private void RpcDoorAction(int doorId, int action)
     {
-        if (IsHost && built && buildingId >= 0 && buildingId < City.Buildings.Count)
+        if (IsHost && built && doorId >= 0 && doorId < City.Gates.Count && City.Gates[doorId].HasDoor && Enum.IsDefined((DoorAction)action))
         {
-            HostBarricade(buildingId, repair);
+            HostDoorAction(doorId, (DoorAction)action);
         }
     }
 

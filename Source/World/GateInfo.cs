@@ -1,0 +1,27 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>One passage out of a zone. Every gate is paired with a gate on the opposite side of another zone.</summary>
+public sealed class GateInfo
+{
+    public required int Id { get; init; }
+
+    public required int ZoneId { get; init; }
+
+    public required GateSide Side { get; init; }
+
+    /// <summary>Gets the position along the edge: x for north and south gates, y for east and west gates.</summary>
+    public required float Position { get; init; }
+
+    public required GateKind Kind { get; init; }
+
+    public required float HalfWidth { get; init; }
+
+    public int Target { get; set; } = -1;
+
+    /// <summary>Gets or sets the id of the shared door, or minus one when the passage has no door.</summary>
+    public int DoorId { get; set; } = -1;
+
+    public int BuildingId { get; init; } = -1;
+
+    public bool HasDoor => DoorId >= 0;
+}

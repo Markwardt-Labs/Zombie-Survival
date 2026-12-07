@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The health of one building's front door, which zombies must break to get in.</summary>
+/// <summary>One door between two zones: whether it is open or shut, its health and its barricades. Zombies must break a shut door to get through.</summary>
 public sealed class DoorState
 {
     public static readonly int MaxBarricade = 3;
@@ -13,11 +13,16 @@ public sealed class DoorState
 
     public float BaseHealth { get; }
 
+    public bool Open { get; set; }
+
     public int Barricade { get; set; }
 
     public float Health { get; set; }
 
     public bool Broken => Health <= 0f;
+
+    /// <summary>Gets whether anything can walk through without breaking the door first.</summary>
+    public bool Passable => Open || Broken;
 
     public float MaxHealth => BaseHealth + (Barricade * 90f);
 
@@ -52,12 +57,13 @@ public sealed class DoorState
 
     /// <summary>Converts to the stored form.</summary>
     public DoorSave ToSave()
-        => new() { Health = Health, Barricade = Barricade, Broken = Broken };
+        => new() { Health = Health, Barricade = Barricade, Broken = Broken, Open = Open };
 
     /// <summary>Restores from the stored form.</summary>
     public void Load(DoorSave save)
     {
         Barricade = save.Barricade;
+        Open = save.Open;
         Health = save.Broken ? 0f : Math.Min(save.Health, MaxHealth);
     }
 }

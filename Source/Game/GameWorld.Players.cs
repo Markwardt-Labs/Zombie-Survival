@@ -28,12 +28,12 @@ public partial class GameWorld
     {
         int peer = Multiplayer.GetUniqueId();
         SurvivorLook look = SurvivorLook.For(session.PlayerName, session.Shirt, session.Hair);
-        Local = new PlayerActor(this, peer, session.PlayerName, look, true) { Zone = 0 };
+        Local = new PlayerActor(this, peer, session.PlayerName, look, true) { Zone = City.StartZone };
         Players[peer] = Local;
         peerNames[peer] = session.PlayerName;
-        cityEntities.AddChild(Local);
         PlayerSave? saved = savedPlayers.GetValueOrDefault(session.PlayerName);
         ApplyPlayerSave(saved);
+        EntityParent(Local.Zone).AddChild(Local);
         Hud.RefreshBag(Local.Bag);
         ApplyLocalZone();
         Hud.SetObjective(ObjectiveText());
@@ -43,7 +43,8 @@ public partial class GameWorld
     {
         if (saved == null)
         {
-            Local.Position = City.Start + new Vector2(0, 0);
+            Local.Zone = City.StartZone;
+            Local.Position = City.Start;
             Local.Bag.Add("bat", 1);
             Local.Bag.Equip(0);
             Local.Bag.Add("bandage", 2);
@@ -54,7 +55,9 @@ public partial class GameWorld
             Local.Bag.Load(saved.Inventory);
             Local.Health = Math.Max(30f, saved.Health);
             Vector2 position = new(saved.X, saved.Y);
-            Local.Position = City.CanStand(position) ? position : City.Start;
+            bool valid = saved.Zone >= 0 && saved.Zone < City.Zones.Count && City.Zones[saved.Zone].CanStand(position);
+            Local.Zone = valid ? saved.Zone : City.StartZone;
+            Local.Position = valid ? position : City.Start;
             if (Local.Bag.Equipped == null && Local.Bag.CountOf("bat") == 0 && Local.Bag.Slots.All(s => s == null || !s.Def.IsWeapon))
             {
                 Local.Bag.Add("bat", 1);
@@ -72,10 +75,10 @@ public partial class GameWorld
             return existing;
         }
 
-        PlayerActor player = new(this, peer, name, look, false) { Zone = 0 };
+        PlayerActor player = new(this, peer, name, look, false) { Zone = City.StartZone };
         Players[peer] = player;
         peerNames[peer] = name;
-        cityEntities.AddChild(player);
+        EntityParent(player.Zone).AddChild(player);
         return player;
     }
 
@@ -91,6 +94,20 @@ public partial class GameWorld
     /// <summary>Gets a player by network id.</summary>
     public PlayerActor? GetPlayer(int peer)
         => Players.GetValueOrDefault(peer);
+
+    /// <summary>Returns the zone and spot to store for a player so they come back somewhere safe and sensible.</summary>
+    public (int Zone, Vector2 Position) SavedSpot(PlayerActor player)
+    {
+        ZoneInfo zone = City.Zones[player.Zone];
+        if (!zone.IsRoom || City.Buildings[zone.BuildingId].IsManor)
+        {
+            return (zone.Id, player.Position);
+        }
+
+        BuildingInfo building = City.Buildings[zone.BuildingId];
+        GateInfo front = City.Gates[building.FrontGate];
+        return (front.ZoneId, City.Zones[front.ZoneId].Arrival(front));
+    }
 
     /// <summary>Returns the players in a zone.</summary>
     public IEnumerable<PlayerActor> PlayersInZone(int zone)
@@ -115,7 +132,7 @@ public partial class GameWorld
 
     /// <summary>Returns whether floodlights hide a player from a zombie.</summary>
     public bool Floodlit(PlayerActor player, ZombieActor zombie)
-        => Manor.Upgrades.Contains(ManorUpgrade.Floodlights) && player.Zone == 0 && zombie.Zone == 0 && InYard(player.Position) && InYard(zombie.Position);
+        => Manor.Upgrades.Contains(ManorUpgrade.Floodlights) && player.Zone == City.Manor.YardZone && zombie.Zone == City.Manor.YardZone;
 
     /// <summary>Called on the machine of a player when they have just been killed.</summary>
     public void OnLocalPlayerDied(PlayerActor player)
@@ -164,9 +181,10 @@ public partial class GameWorld
             }
         }
 
-        Vector2 point = Manor.Reached ? new Vector2(City.Manor.GateX, City.Manor.FenceY - 70) : City.Start;
-        MoveActor(Local, 0, point);
-        Local.Revive(point, 0, 70f);
+        int zone = Manor.Reached ? City.Manor.YardZone : City.StartZone;
+        Vector2 point = Manor.Reached ? new Vector2(City.Manor.YardGateX, City.Manor.FenceY - 70) : City.Start;
+        MoveActor(Local, zone, point);
+        Local.Revive(point, zone, 70f);
         Hud.ShowDeath(false, 0);
         BagChanged();
         ApplyLocalZone();

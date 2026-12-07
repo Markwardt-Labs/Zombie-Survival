@@ -21,6 +21,12 @@ public partial class ZombieActor : Node2D
 
     private float stunTimer;
 
+    private float stuckTime;
+
+    private float detourTime;
+
+    private Vector2 detour;
+
     private float wanderTimer;
 
     private Vector2 wanderDirection;
@@ -378,7 +384,7 @@ public partial class ZombieActor : Node2D
                 Vector2 delta = player.Position - Position;
                 distance = MathF.Sqrt((delta.X * delta.X) + (delta.Y * delta.Y * 5.5f));
                 float noise = Math.Clamp(world.NoiseOf(player) / 70f, 0.55f, 2.8f);
-                float range = Stats.Detect * noise * (Zone == 0 ? 1f : 0.8f);
+                float range = Stats.Detect * noise * (world.City.Zones[Zone].IsOutdoors ? 1f : 0.8f);
                 if (world.Floodlit(player, this))
                 {
                     range *= 0.3f;
@@ -395,9 +401,15 @@ public partial class ZombieActor : Node2D
                     continue;
                 }
             }
-            else if (Aggro && Zone == 0)
+            else if (Aggro)
             {
-                distance = Position.DistanceTo(player.Position) + 5000f;
+                int hops = world.City.Distance(Zone, player.Zone);
+                if (hops < 0 || hops > 7)
+                {
+                    continue;
+                }
+
+                distance = 5000f + (hops * 2000f);
             }
             else
             {
@@ -440,24 +452,19 @@ public partial class ZombieActor : Node2D
             return;
         }
 
-        if (Zone == 0)
+        GateInfo? gate = world.City.NextGate(Zone, target.Zone);
+        if (gate == null)
         {
-            ApproachDoor(target, dt);
+            Wander(dt);
             return;
         }
 
-        LeaveBuilding(target, dt);
+        ApproachGate(gate, dt);
     }
 
     private void ChaseSameZone(PlayerActor target, float dt)
     {
         Vector2 goal = target.Position;
-        if (Zone == 0 && world.Manor.Reached && !world.Manor.GateBroken && world.InYard(goal) && !world.InYard(Position))
-        {
-            ApproachGate(dt);
-            return;
-        }
-
         float dx = Math.Abs(goal.X - Position.X);
         float dy = Math.Abs(goal.Y - Position.Y);
         if (dx <= Stats.Reach && dy <= 9f)
@@ -480,87 +487,52 @@ public partial class ZombieActor : Node2D
         WalkTo(goal, dt, 1f);
     }
 
-    private void ApproachDoor(PlayerActor target, float dt)
+    private void ApproachGate(GateInfo gate, float dt)
     {
-        BuildingInfo building = world.City.Buildings[target.Zone - 1];
-        world.EnsureFacade(building);
-        Vector2 door = building.DoorPosition + new Vector2(0, 10);
-        if (Position.DistanceTo(door) > 14f)
+        ZoneInfo zone = world.City.Zones[Zone];
+        Vector2 spot = zone.Standing(gate) + (gate.Side.Inward * 6f);
+        if (Position.DistanceTo(spot) > 12f)
         {
-            WalkTo(door, dt, 1f);
+            WalkTo(spot, dt, 1f);
             return;
         }
 
-        DoorState state = world.Door(building.Id);
-        Face(door.X - Position.X);
-        if (state.Broken)
+        bool passable = true;
+        int bash = -1;
+        if (gate.Kind == GateKind.ManorGate)
         {
-            InteriorLayout interior = world.Interior(building);
-            world.ZombieEnter(this, building.Zone, interior.DoorSpawn + new Vector2(random.Range(-10, 10), random.Range(0, 12)));
+            if (zone.Kind != ZoneKind.Yard && !world.Manor.GateBroken)
+            {
+                passable = false;
+                bash = -2;
+            }
+        }
+        else if (gate.HasDoor)
+        {
+            DoorState door = world.Door(gate.DoorId);
+            if (!door.Passable)
+            {
+                passable = false;
+                bash = gate.DoorId;
+            }
+        }
+
+        if (passable)
+        {
+            world.ZombieCross(this, gate, random);
             return;
         }
 
+        Face(gate.Side.IsHorizontalEdge ? 0f : -gate.Side.Inward.X);
         if (attackTimer <= 0f)
         {
-            pendingBash = building.Id;
+            pendingBash = bash;
             attackTimer = Stats.Cooldown * 0.85f;
             SetState(ZombieState.Attack);
         }
         else
         {
             sprite.Play(AnimClip.Idle);
-        }
-    }
-
-    private void ApproachGate(float dt)
-    {
-        ManorGrounds manor = world.City.Manor;
-        Vector2 spot = new(manor.GateX + random.Range(-30, 30), manor.FenceY + 16);
-        if (MathF.Abs(Position.X - manor.GateX) > 44f || Position.Y > manor.FenceY + 26f)
-        {
-            WalkTo(new Vector2(manor.GateX + ((Position.X - manor.GateX) * 0.3f), manor.FenceY + 16), dt, 1f);
-            return;
-        }
-
-        _ = spot;
-        Face(manor.GateX - Position.X);
-        if (attackTimer <= 0f)
-        {
-            pendingBash = -2;
-            attackTimer = Stats.Cooldown * 0.85f;
-            SetState(ZombieState.Attack);
-        }
-        else
-        {
-            sprite.Play(AnimClip.Idle);
-        }
-    }
-
-    private void LeaveBuilding(PlayerActor target, float dt)
-    {
-        if (target.Zone != 0)
-        {
-            Wander(dt);
-            return;
-        }
-
-        BuildingInfo building = world.City.Buildings[Zone - 1];
-        InteriorLayout interior = world.Interior(building);
-        Vector2 door = interior.DoorSpawn;
-        if (Position.DistanceTo(door) > 12f)
-        {
-            WalkTo(door, dt, 1f);
-            return;
-        }
-
-        DoorState state = world.Door(building.Id);
-        if (state.Broken || state.Barricade == 0)
-        {
-            world.ZombieEnter(this, 0, building.DoorPosition + new Vector2(random.Range(-8, 8), random.Range(4, 16)));
-        }
-        else
-        {
-            SetState(ZombieState.Wander);
         }
     }
 
@@ -593,11 +565,12 @@ public partial class ZombieActor : Node2D
     private void WalkTo(Vector2 goal, float dt, float factor)
     {
         Vector2 aim = goal;
-        if (Zone == 0 && !world.City.LineClear(Position, goal, true, world.Manor.GateBroken))
+        ZoneInfo zone = world.City.Zones[Zone];
+        if (zone.Kind == ZoneKind.Street && !zone.LineClear(Position, goal))
         {
             if (pathTimer <= 0f || path.Count == 0)
             {
-                path = world.City.FindPath(Position, goal, true, world.Manor.GateBroken);
+                path = [new Vector2(Position.X, CityMap.LaneY), new Vector2(goal.X, CityMap.LaneY), goal];
                 pathTimer = random.Range(0.8f, 1.5f);
             }
 
@@ -607,6 +580,12 @@ public partial class ZombieActor : Node2D
             }
 
             aim = path.Count > 0 ? path[0] : goal;
+        }
+
+        if (detourTime > 0f)
+        {
+            detourTime -= dt;
+            aim = Position + (detour * 40f);
         }
 
         Vector2 direction = aim - Position;
@@ -621,7 +600,23 @@ public partial class ZombieActor : Node2D
         Vector2 before = Position;
         Slide(step);
         Face(direction.X);
-        sprite.Play(Position.DistanceTo(before) > 0.01f ? AnimClip.Walk : AnimClip.Idle);
+        bool moved = Position.DistanceTo(before) > 0.01f;
+        sprite.Play(moved ? AnimClip.Walk : AnimClip.Idle);
+        if (moved)
+        {
+            stuckTime = 0f;
+        }
+        else
+        {
+            stuckTime += dt;
+            if (stuckTime > 0.45f && detourTime <= 0f)
+            {
+                stuckTime = 0f;
+                detourTime = 0.7f;
+                float sign = random.Chance(0.5f) ? 1f : -1f;
+                detour = Math.Abs(direction.X) > Math.Abs(direction.Y) ? new Vector2(0, sign) : new Vector2(sign, 0);
+            }
+        }
     }
 
     private void Separate(float dt)
@@ -684,13 +679,13 @@ public partial class ZombieActor : Node2D
         float damage = Stats.Damage * random.Range(0.85f, 1.2f);
         if (pendingBash >= 0)
         {
-            world.BashDoor(pendingBash, Stats.DoorDamage, Position);
+            world.BashDoor(pendingBash, Zone, Stats.DoorDamage, Position);
             return;
         }
 
         if (pendingBash == -2)
         {
-            world.BashGate(Stats.DoorDamage, Position);
+            world.BashGate(Zone, Stats.DoorDamage, Position);
             return;
         }
 

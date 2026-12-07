@@ -8,7 +8,7 @@ public partial class GameWorld
 
     private float searchProgress;
 
-    private BuildingInfo? searchBuilding;
+    private ZoneInfo? searchZone;
 
     private ContainerInfo? searchContainer;
 
@@ -16,8 +16,8 @@ public partial class GameWorld
 
     private Vector2 searchStart;
 
-    private static string ContainerKey(int building, int container)
-        => $"{building}:{container}";
+    private static string ContainerKey(int zone, int container)
+        => $"{zone}:{container}";
 
     /// <summary>Returns the objective line for the HUD.</summary>
     public string ObjectiveText()
@@ -56,9 +56,15 @@ public partial class GameWorld
         }
     }
 
+    private bool InManorZone(int zone)
+    {
+        ZoneInfo info = City.Zones[zone];
+        return zone == City.Manor.YardZone || (info.IsRoom && City.Buildings[info.BuildingId].IsManor);
+    }
+
     private void CheckManorReached()
     {
-        if (!Manor.Reached && Local.Zone == 0 && InYard(Local.Position))
+        if (!Manor.Reached && InManorZone(Local.Zone))
         {
             if (IsHost)
             {
@@ -86,55 +92,27 @@ public partial class GameWorld
     private Interaction? FindInteraction()
     {
         Vector2 position = Local.Position;
-        if (Local.Zone == 0)
+        ZoneInfo zone = City.Zones[Local.Zone];
+        foreach (GateInfo gate in zone.Gates)
         {
-            foreach (BuildingInfo building in City.Buildings)
+            if (!zone.NearGate(gate, position))
             {
-                if (Math.Abs(building.CenterX - position.X) > 220 || Math.Abs(building.BaseY - position.Y) > 60)
-                {
-                    continue;
-                }
-
-                EnsureFacade(building);
-                if (Math.Abs(building.DoorX - position.X) < 20 && position.Y < building.BaseY + 34)
-                {
-                    BuildingInfo target = building;
-                    string name = target.Name.Length > 0 ? target.Name : target.Type.ToString();
-                    return new Interaction { Prompt = $"E  Enter {name}", Primary = () => EnterBuilding(target) };
-                }
+                continue;
             }
 
-            ManorGrounds manor = City.Manor;
-            if (Manor.GateBroken && Math.Abs(position.X - manor.GateX) < 70 && Math.Abs(position.Y - manor.FenceY) < 40 && Local.Bag.CountOf("planks") >= 4)
+            Interaction? interaction = GateInteraction(gate);
+            if (interaction != null)
             {
-                return new Interaction { Prompt = "R  Repair gate (4 planks)", Primary = RepairGate, SecondaryPrompt = null, Secondary = RepairGate };
+                return interaction;
             }
+        }
 
+        if (!zone.IsRoom)
+        {
             return null;
         }
 
-        BuildingInfo inside = City.Buildings[Local.Zone - 1];
-        InteriorLayout layout = Interior(inside);
-        if (Math.Abs(layout.DoorX - position.X) < 22 && position.Y < InteriorLayout.FloorTop + 30)
-        {
-            DoorState door = Door(inside.Id);
-            string? second = null;
-            Action? secondAction = null;
-            if (door.Broken && Local.Bag.CountOf("planks") >= 3)
-            {
-                second = "R  Repair door (3 planks)";
-                secondAction = () => Barricade(inside, true);
-            }
-            else if (!door.Broken && door.Barricade < DoorState.MaxBarricade && Local.Bag.CountOf("planks") >= 2)
-            {
-                second = $"R  Barricade door (2 planks) [{door.Barricade}/{DoorState.MaxBarricade}]";
-                secondAction = () => Barricade(inside, false);
-            }
-
-            return new Interaction { Prompt = "E  Exit", Primary = () => ExitBuilding(inside), SecondaryPrompt = second, Secondary = secondAction };
-        }
-
-        foreach (PlacedProp prop in layout.Props)
+        foreach (PlacedProp prop in zone.Props)
         {
             if (prop.Special != 0)
             {
@@ -148,14 +126,14 @@ public partial class GameWorld
 
         ContainerInfo? best = null;
         float bestDistance = float.MaxValue;
-        foreach (ContainerInfo container in layout.Containers)
+        foreach (ContainerInfo container in zone.Containers)
         {
-            if (searchedSet.Contains(ContainerKey(inside.Id, container.Id)))
+            if (searchedSet.Contains(ContainerKey(zone.Id, container.Id)))
             {
                 continue;
             }
 
-            PlacedProp prop = layout.Props[container.PropIndex];
+            PlacedProp prop = zone.Props[container.PropIndex];
             float dx = Math.Abs(container.UsePoint.X - position.X);
             float dy = Math.Abs(container.UsePoint.Y - position.Y);
             if (dx <= (prop.Def.Width / 2f) + 10 && dy <= 15 && dx + dy < bestDistance)
@@ -168,7 +146,7 @@ public partial class GameWorld
         if (best != null)
         {
             ContainerInfo chosen = best;
-            return new Interaction { Prompt = $"E  Search {chosen.Name}", Primary = () => BeginSearch(inside, chosen) };
+            return new Interaction { Prompt = $"E  Search {chosen.Name}", Primary = () => BeginSearch(zone, chosen) };
         }
 
         return null;
@@ -184,68 +162,6 @@ public partial class GameWorld
             _ => new Interaction { Prompt = "E  Eat a meal (1 beans from stash)", Primary = EatMeal },
         };
 
-    private void EnterBuilding(BuildingInfo building)
-        => FadeThrough(() =>
-        {
-            InteriorLayout layout = Interior(building);
-            EnsureView(building);
-            MoveActor(Local, building.Zone, layout.DoorSpawn);
-            PlaySound("door", Local.Position, Local.Zone);
-            if (IsHost)
-            {
-                HostEnsureSpawned(building);
-            }
-            else
-            {
-                RpcId(1, nameof(RpcEntered), building.Id);
-            }
-
-            Hud.SetLocation(building.Name.Length > 0 ? building.Name : building.Type.ToString());
-        });
-
-    private void ExitBuilding(BuildingInfo building)
-        => FadeThrough(() =>
-        {
-            MoveActor(Local, 0, building.DoorPosition + new Vector2(0, 14));
-            PlaySound("door", Local.Position, 0);
-            Hud.SetLocation(string.Empty);
-        });
-
-    private void Barricade(BuildingInfo building, bool repair)
-    {
-        int cost = repair ? 3 : 2;
-        if (!Local.Bag.Remove("planks", cost))
-        {
-            return;
-        }
-
-        BagChanged();
-        PlaySound("hammer", Local.Position, Local.Zone);
-        if (IsHost)
-        {
-            HostBarricade(building.Id, repair);
-        }
-        else
-        {
-            RpcId(1, nameof(RpcBarricade), building.Id, repair);
-        }
-    }
-
-    private void HostBarricade(int buildingId, bool repair)
-    {
-        DoorState door = Door(buildingId);
-        if (repair)
-        {
-            door.Repair();
-        }
-        else
-        {
-            door.AddBarricade();
-        }
-
-        BroadcastDoor(buildingId);
-    }
-
     private void RepairGate()
     {
         if (!Local.Bag.Remove("planks", 4))
@@ -258,11 +174,11 @@ public partial class GameWorld
         SendManorAction("repair_gate", string.Empty, 0);
     }
 
-    private void BeginSearch(BuildingInfo building, ContainerInfo container)
+    private void BeginSearch(ZoneInfo zone, ContainerInfo container)
     {
         searching = true;
         searchProgress = 0;
-        searchBuilding = building;
+        searchZone = zone;
         searchContainer = container;
         searchStart = Local.Position;
         Local.Busy = true;
@@ -290,9 +206,9 @@ public partial class GameWorld
         searching = false;
         Local.Busy = false;
         Hud.SetSearch(null);
-        BuildingInfo building = searchBuilding!;
+        ZoneInfo zone = searchZone!;
         ContainerInfo container = searchContainer!;
-        string key = ContainerKey(building.Id, container.Id);
+        string key = ContainerKey(zone.Id, container.Id);
         if (searchedSet.Contains(key))
         {
             return;
@@ -300,34 +216,34 @@ public partial class GameWorld
 
         if (IsHost)
         {
-            HostSearch(Local.PeerId, building.Id, container.Id);
+            HostSearch(Local.PeerId, zone.Id, container.Id);
         }
         else
         {
-            RpcId(1, nameof(RpcSearch), building.Id, container.Id);
+            RpcId(1, nameof(RpcSearch), zone.Id, container.Id);
         }
     }
 
-    private void HostSearch(int peer, int buildingId, int containerId)
+    private void HostSearch(int peer, int zoneId, int containerId)
     {
-        string key = ContainerKey(buildingId, containerId);
+        ZoneInfo zone = City.Zones[zoneId];
+        if (!zone.IsRoom || containerId < 0 || containerId >= zone.Containers.Count)
+        {
+            return;
+        }
+
+        string key = ContainerKey(zoneId, containerId);
         if (!searchedSet.Add(key))
         {
             return;
         }
 
-        BuildingInfo building = City.Buildings[buildingId];
-        InteriorLayout layout = Interior(building);
-        if (containerId < 0 || containerId >= layout.Containers.Count)
-        {
-            return;
-        }
-
-        ContainerInfo container = layout.Containers[containerId];
-        SeededRandom random = SeededRandom.From(Seed, 500 + buildingId, containerId);
+        BuildingInfo building = City.Buildings[zone.BuildingId];
+        ContainerInfo container = zone.Containers[containerId];
+        SeededRandom random = SeededRandom.From(Seed, 500 + zoneId, containerId);
         List<(string Id, int Count)> loot = LootTable.Roll(random, container.Kind, building.Type);
-        BroadcastSearched(buildingId, containerId);
-        HostSearchTriggers(building, container, peer);
+        BroadcastSearched(zoneId, containerId);
+        HostSearchTriggers(zone, container, peer);
         string json = JsonSerializer.Serialize(loot.Select(l => new[] { l.Id, l.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) }).ToList());
         if (peer == Multiplayer.GetUniqueId())
         {
@@ -377,12 +293,12 @@ public partial class GameWorld
         BagChanged();
     }
 
-    private void MarkSearched(int buildingId, int containerId)
+    private void MarkSearched(int zoneId, int containerId)
     {
-        searchedSet.Add(ContainerKey(buildingId, containerId));
-        if (interiors.TryGetValue(buildingId, out (InteriorLayout Layout, InteriorView? View) entry))
+        searchedSet.Add(ContainerKey(zoneId, containerId));
+        if (views.TryGetValue(zoneId, out ZoneView? view))
         {
-            entry.View?.MarkSearched(containerId);
+            view.MarkSearched(containerId);
         }
     }
 
@@ -584,7 +500,7 @@ public partial class GameWorld
                 {
                     BroadcastManor();
                     BroadcastBanner($"{info.Name} built", new Color(0.7f, 1f, 0.7f), 4f);
-                    BroadcastSound("hammer", 0, City.Manor.HouseX == 0 ? Vector2.Zero : new Vector2(City.Manor.GateX, City.Manor.FenceY));
+                    BroadcastSound("hammer", City.Manor.YardZone, new Vector2(City.Manor.YardGateX, City.Manor.FenceY));
                 }
 
                 break;
@@ -663,37 +579,5 @@ public partial class GameWorld
                 BroadcastManor();
             }
         }
-    }
-
-    private void UpdateGuides()
-    {
-        if (Local.Zone != 0)
-        {
-            Hud.SetGuide(null, string.Empty);
-            return;
-        }
-
-        if (Phase is DirectorPhase.Warning or DirectorPhase.Horde)
-        {
-            BuildingInfo? nearest = City.Buildings
-                .Where(b => !b.IsManor || Manor.Reached)
-                .OrderBy(b => new Vector2(b.CenterX, b.BaseY).DistanceTo(Local.Position))
-                .FirstOrDefault();
-            if (nearest != null)
-            {
-                Vector2 spot = Manor.Reached && InYard(Local.Position) ? new Vector2(City.Manor.HouseX, City.Manor.HouseBaseY + 20) : new Vector2(nearest.DoorX == 0 ? nearest.CenterX : nearest.DoorX, nearest.BaseY + 14);
-                Hud.SetGuide(spot - Local.Position, "SHELTER");
-                return;
-            }
-        }
-
-        if (!Manor.Reached)
-        {
-            Vector2 spot = new(City.Manor.GateX, City.Manor.FenceY + 30);
-            Hud.SetGuide(spot - Local.Position, "MANOR");
-            return;
-        }
-
-        Hud.SetGuide(null, string.Empty);
     }
 }

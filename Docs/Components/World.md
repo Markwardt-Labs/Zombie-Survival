@@ -1,9 +1,27 @@
 # World
 
-`CityMap.Generate(seed)` builds everything from the seed, so every peer produces the same city. Streets are walkable rectangles, buildings are billboards on a base line, and blockers are rectangles for scenery. Road props never cover the middle lane, so a straight walk along a street stays possible and zombie paths stay valid.
+The world is a graph of zones joined by paired gates, all built from the seed by `CityMap.Generate`, so every peer gets the same world.
 
-Zombies navigate a node graph (A*) along street lanes. An intact manor gate blocks zombies but not people.
+## Zones
 
-Zone 0 is outdoors; zone building id plus one is that building's interior. Interiors are drawn at their own coordinates and only the local player's zone is visible. `InteriorGenerator` picks a room program per building type, places required and optional props, containers and hiding props from the building seed. The manor uses a fixed plan.
+- Street: a horizontal strip with a backdrop of building fronts along the top and a fence along the bottom. Nothing is walkable above or below it. Four streets stack from the start (bottom) to the manor (top).
+- Yard: the manor grounds, one wide area behind the manor gate.
+- Room: one room of a building. Buildings are small grids of rooms joined horizontally and vertically, not strips.
 
-Facade width ranges come from the facade painter, which `BuildingSizes` delegates to.
+Every zone has its own coordinates, a walkable floor rectangle and blockers.
+
+## Gates
+
+A gate sits on one edge of a zone: north and south gates are placed by x, east and west gates by y. Every gate is paired with a gate on the opposite side of another zone, at the same relative position where both zones allow it. Going out through a north gate arrives at the south gate of the next zone, so a front door in the street (north edge) arrives at the front wall of the entry room, and an alley at the top of a street arrives at the alley at the bottom of the street above.
+
+Kinds: front doors (street to entry room), back doors (a top room to the bottom edge of the street above), room doors, alleys (street to street, no door), the manor gate and the manor house door. Gates with a door share one `DoorState` that can be open, shut, barricaded or broken.
+
+Streets only lead out through gates on their top and bottom edges. Street props never block the middle lane, so a straight walk along a street always works.
+
+## Traversal
+
+Walking into an open gate goes through it. Walking into a shut, unbarricaded door opens it first. E opens or closes a door and R barricades or repairs it. Zombies chase across zones along the shortest gate route to their target; at a shut door they stop and bash it, and an open or broken door lets them through. They can only break the manor gate from outside.
+
+## Rooms
+
+`InteriorGenerator` picks a room program per building type, lays the rooms on a one or two row grid, links neighbours, and furnishes each room from its seed while keeping the spots in front of gates clear. The manor uses a hand-designed plan of six rooms.

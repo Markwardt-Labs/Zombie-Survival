@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>A piece of furniture placed inside a building.</summary>
+/// <summary>A piece of furniture placed inside a room.</summary>
 public sealed record PlacedProp
 {
     public required PropDef Def { get; init; }
@@ -19,5 +19,5 @@ public sealed record PlacedProp
 
     public int Special { get; init; }
 
-    public Vector2 UsePoint => new(X, Math.Min(FootY + 12, InteriorLayout.FloorTop + InteriorLayout.FloorDepth - 6));
+    public Vector2 UsePoint { get; init; }
 }

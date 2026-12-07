@@ -5,23 +5,41 @@ public partial class GameWorld
     /// <summary>Moves the local player, for automated runs.</summary>
     public void DebugTeleport(int zone, Vector2 position)
     {
-        if (zone != 0)
-        {
-            EnsureView(City.Buildings[zone - 1]);
-        }
-
+        EnsureView(zone);
         MoveActor(Local, zone, position);
         ApplyLocalZone();
         snapCamera = true;
     }
 
-    /// <summary>Walks the local player into a building, for automated runs.</summary>
-    public void DebugEnter(int buildingId)
+    /// <summary>Walks the local player through a gate at once, for automated runs.</summary>
+    public void DebugGate(int gateId)
     {
-        BuildingInfo building = City.Buildings[buildingId];
-        EnsureFacade(building);
-        EnterBuilding(building);
+        GateInfo target = City.Other(City.Gates[gateId]);
+        ZoneInfo zone = City.Zones[target.ZoneId];
+        DebugTeleport(zone.Id, zone.Arrival(target));
+        if (zone.IsRoom)
+        {
+            HostEnsureSpawned(City.Buildings[zone.BuildingId]);
+        }
     }
+
+    /// <summary>Shuts a door, for automated runs.</summary>
+    public void DebugCloseDoor(int doorId)
+        => Door(doorId).Open = false;
+
+    /// <summary>Spawns aggressive walkers at a place in a zone, for automated runs.</summary>
+    public void DebugSpawnAt(int zone, Vector2 position, int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            ZombieActor zombie = SpawnZombie(ZombieKind.Walker, zone, position + new Vector2(i * 20, (i % 3) * 8));
+            zombie.Aggro = true;
+        }
+    }
+
+    /// <summary>Counts the zombies inside the rooms of a building, for automated runs.</summary>
+    public int ZombiesInBuilding(BuildingInfo building)
+        => Zombies.Values.Count(z => building.Rooms.Contains(z.Zone) && z.Alive);
 
     /// <summary>Forces a phase of the pacing cycle, for automated runs.</summary>
     public void DebugPhase(DirectorPhase phase)
@@ -54,7 +72,7 @@ public partial class GameWorld
                 at = Local.Position + new Vector2(-distance - (i * 22), ((i % 3) - 1) * 14);
             }
 
-            ZombieActor zombie = SpawnZombie(kind, Local.Zone, at, true);
+            ZombieActor zombie = SpawnZombie(kind, Local.Zone, at);
             zombie.Aggro = aggro;
         }
     }

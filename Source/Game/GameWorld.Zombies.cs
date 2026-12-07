@@ -87,7 +87,7 @@ public partial class GameWorld
 
     private void HandleDirector(float dt)
     {
-        int outdoors = Players.Values.Count(p => p.Zone == 0 && !p.Dead);
+        int outdoors = Players.Values.Count(p => !p.Dead && City.Zones[p.Zone].Kind == ZoneKind.Street);
         List<DirectorEvent> events = director.Update(dt, HordeAlive, outdoors, Players.Count);
         foreach (DirectorEvent directorEvent in events)
         {
@@ -141,8 +141,8 @@ public partial class GameWorld
 
     private void SpawnSkirmish(int count)
     {
-        PlayerActor[] targets = Players.Values.Where(p => p.Zone == 0 && !p.Dead).ToArray();
-        if (targets.Length == 0 || Zombies.Count(z => z.Value.Zone == 0 && z.Value.Alive) > 70)
+        PlayerActor[] targets = Players.Values.Where(p => !p.Dead && City.Zones[p.Zone].Kind == ZoneKind.Street).ToArray();
+        if (targets.Length == 0 || Zombies.Count(z => z.Value.Alive && City.Zones[z.Value.Zone].Kind == ZoneKind.Street) > 70)
         {
             return;
         }
@@ -150,13 +150,13 @@ public partial class GameWorld
         PlayerActor anchor = spawnRandom.Pick(targets);
         for (int i = 0; i < count; i++)
         {
-            Vector2? point = City.FindStreetPoint(spawnRandom, anchor.Position, 340, 520);
+            Vector2? point = City.FindStreetPoint(spawnRandom, anchor.Zone, anchor.Position, 340, 520);
             if (point == null)
             {
                 continue;
             }
 
-            ZombieActor zombie = SpawnZombie(RollKind(0.18f, 0.03f), 0, point.Value, true);
+            ZombieActor zombie = SpawnZombie(RollKind(0.18f, 0.03f), anchor.Zone, point.Value);
             zombie.Aggro = true;
         }
     }
@@ -170,27 +170,26 @@ public partial class GameWorld
         }
 
         PlayerActor anchor = spawnRandom.Pick(targets);
-        Vector2 around = anchor.Zone == 0 ? anchor.Position : City.Buildings[anchor.Zone - 1].DoorPosition;
-        Vector2? point = City.FindStreetPoint(spawnRandom, around, 480, 900);
+        (int street, Vector2 around) = SpawnAnchor(anchor);
+        Vector2? point = City.FindStreetPoint(spawnRandom, street, around, 480, 900);
         if (point == null)
         {
             return;
         }
 
-        ZombieActor zombie = SpawnZombie(RollKind(0.22f, 0.07f), 0, point.Value, true);
+        ZombieActor zombie = SpawnZombie(RollKind(0.22f, 0.07f), street, point.Value);
         zombie.Aggro = true;
         zombie.Horde = true;
     }
 
     /// <summary>Creates a zombie on the host.</summary>
-    public ZombieActor SpawnZombie(ZombieKind kind, int zone, Vector2 position, bool awake)
+    public ZombieActor SpawnZombie(ZombieKind kind, int zone, Vector2 position)
     {
         int id = nextZombieId++;
         ZombieActor zombie = new(this, id, kind, SeededRandom.From(id, 4).Int(0, 5), zone, false) { Position = position };
         Zombies[id] = zombie;
         EntityParent(zone).AddChild(zombie);
         zombie.Position = position;
-        _ = awake;
         return zombie;
     }
 
@@ -204,12 +203,12 @@ public partial class GameWorld
     {
         foreach (ZombieActor zombie in Zombies.Values.ToList())
         {
-            if (zombie.Zone != 0 || zombie.Horde || zombie.Aggro || zombie.State == ZombieState.Dormant)
+            if (City.Zones[zombie.Zone].Kind != ZoneKind.Street || zombie.Horde || zombie.Aggro || zombie.State == ZombieState.Dormant)
             {
                 continue;
             }
 
-            bool near = Players.Values.Any(p => p.Zone == 0 && p.Position.DistanceTo(zombie.Position) < 1100f);
+            bool near = Players.Values.Any(p => p.Zone == zombie.Zone && p.Position.DistanceTo(zombie.Position) < 1100f);
             if (!near)
             {
                 RemoveZombie(zombie);
@@ -218,7 +217,7 @@ public partial class GameWorld
 
         foreach (ZombieActor zombie in Zombies.Values.ToList())
         {
-            if (zombie.Zone == 0 && zombie.Aggro && !zombie.Horde && zombie.State == ZombieState.Wander)
+            if (City.Zones[zombie.Zone].Kind == ZoneKind.Street && zombie.Aggro && !zombie.Horde && zombie.State == ZombieState.Wander)
             {
                 zombie.Aggro = false;
             }
@@ -233,28 +232,29 @@ public partial class GameWorld
             return;
         }
 
-        InteriorLayout layout = Interior(building);
         SeededRandom random = spawnRandom;
+        List<ZoneInfo> rooms = building.Rooms.Select(id => City.Zones[id]).ToList();
         int count = building.Infestation switch
         {
             Infestation.Few => random.Int(2, 5),
             Infestation.Hidden => random.Int(2, 5),
-            Infestation.Horde => Math.Clamp(layout.Width / 38, 11, 20),
+            Infestation.Horde => Math.Clamp((int)(rooms.Sum(r => r.Width) / 38f), 11, 20),
             _ => 0,
         };
-        List<PlacedProp> hiding = layout.Props.Where(p => p.Def.Hiding).ToList();
-        random.Shuffle(hiding);
+        HashSet<(int Zone, int Prop)> hidden = [];
         for (int i = 0; i < count; i++)
         {
+            ZoneInfo room = rooms[random.Weighted(rooms.Select(r => r.Width).ToList())];
             float roll = random.Float();
             ZombieKind kind = building.Infestation == Infestation.Horde && i == 0 && random.Chance(0.35f)
                 ? ZombieKind.Brute
                 : roll < 0.15f ? ZombieKind.Runner : ZombieKind.Walker;
+            float clearance = room.Id == rooms[0].Id ? 150f : 90f;
             Vector2? point = null;
             for (int attempt = 0; attempt < 30 && point == null; attempt++)
             {
-                Vector2? candidate = layout.FreePoint(random, 0, layout.Width);
-                if (candidate != null && Math.Abs(candidate.Value.X - layout.DoorX) > 140)
+                Vector2? candidate = room.FreePoint(random, 20, room.Width - 20);
+                if (candidate != null && room.Gates.All(g => room.Arrival(g).DistanceTo(candidate.Value) > clearance))
                 {
                     point = candidate;
                 }
@@ -265,14 +265,15 @@ public partial class GameWorld
                 continue;
             }
 
-            ZombieActor zombie = SpawnZombie(kind, building.Zone, point.Value, true);
+            ZombieActor zombie = SpawnZombie(kind, room.Id, point.Value);
             zombie.HomeBuilding = building.Id;
             if (building.Infestation == Infestation.Hidden && i < Math.Max(2, count - 1))
             {
-                if (hiding.Count > 0)
+                PlacedProp? prop = room.Props.FirstOrDefault(p => p.Def.Hiding && !hidden.Contains((room.Id, p.Index)));
+                if (prop != null)
                 {
-                    PlacedProp prop = hiding[i % hiding.Count];
-                    zombie.Position = new Vector2(prop.X, Math.Min(prop.FootY + 6, InteriorLayout.FloorTop + InteriorLayout.FloorDepth - 8));
+                    hidden.Add((room.Id, prop.Index));
+                    zombie.Position = new Vector2(prop.X, Math.Min(prop.FootY + 6, room.Floor.End.Y - 4));
                     zombie.HidingProp = prop.Index;
                     zombie.MakeDormant(true);
                 }
@@ -288,20 +289,10 @@ public partial class GameWorld
     public void OnAmbush(ZombieActor zombie, PlayerActor player)
         => BroadcastFx(zombie.Zone, zombie.Position, FxKind.Scare);
 
-    /// <summary>Moves a zombie from one zone to another through a door.</summary>
-    public void ZombieEnter(ZombieActor zombie, int zone, Vector2 position)
-    {
-        MoveActor(zombie, zone, position);
-        if (zone != 0)
-        {
-            zombie.HomeBuilding = -1;
-        }
-    }
-
     /// <summary>Wakes the hidden zombies of a searched piece of furniture.</summary>
-    public void HostSearchTriggers(BuildingInfo building, ContainerInfo container, int peer)
+    public void HostSearchTriggers(ZoneInfo zone, ContainerInfo container, int peer)
     {
-        foreach (ZombieActor zombie in Zombies.Values.Where(z => z.Zone == building.Zone && z.State == ZombieState.Dormant && z.HidingProp == container.PropIndex).ToList())
+        foreach (ZombieActor zombie in Zombies.Values.Where(z => z.Zone == zone.Id && z.State == ZombieState.Dormant && z.HidingProp == container.PropIndex).ToList())
         {
             zombie.Wake();
             zombie.AssignTarget(peer);
@@ -419,29 +410,30 @@ public partial class GameWorld
     }
 
     /// <summary>Applies damage to a door on the host.</summary>
-    public void BashDoor(int buildingId, float damage, Vector2 position)
+    public void BashDoor(int doorId, int zone, float damage, Vector2 position)
     {
-        DoorState door = Door(buildingId);
-        BuildingInfo building = City.Buildings[buildingId];
+        DoorState door = Door(doorId);
+        GateInfo gate = City.Gates[doorId];
         bool broke = door.Hit(damage);
-        BroadcastDoor(buildingId);
-        BroadcastSound("bash", 0, position);
-        BroadcastFx(0, building.DoorPosition + new Vector2(0, -16), FxKind.Wood);
+        BroadcastDoor(doorId);
+        BroadcastSound("bash", zone, position);
+        BroadcastFx(zone, position + new Vector2(0, -16), FxKind.Wood);
         if (broke)
         {
-            BroadcastSound("crash", 0, position);
-            BroadcastNotice($"The door of {(building.Name.Length > 0 ? building.Name : "a building")} was broken");
+            BroadcastSound("crash", zone, position);
+            string name = gate.BuildingId >= 0 && City.Buildings[gate.BuildingId].Name.Length > 0 ? City.Buildings[gate.BuildingId].Name : "a building";
+            BroadcastNotice($"A door of {name} was broken");
         }
     }
 
     /// <summary>Applies damage to the manor gate on the host.</summary>
-    public void BashGate(float damage, Vector2 position)
+    public void BashGate(int zone, float damage, Vector2 position)
     {
         bool broke = Manor.HitGate(damage);
-        BroadcastSound("bash", 0, position);
+        BroadcastSound("bash", zone, position);
         if (Manor.WallLevel >= 1)
         {
-            ZombieActor? nearest = Zombies.Values.Where(z => z.Zone == 0 && z.Targetable).OrderBy(z => z.Position.DistanceTo(position)).FirstOrDefault();
+            ZombieActor? nearest = Zombies.Values.Where(z => z.Zone == zone && z.Targetable).OrderBy(z => z.Position.DistanceTo(position)).FirstOrDefault();
             if (nearest != null && nearest.Position.DistanceTo(position) < 20f && nearest.TakeHit(6f, Vector2.Zero, -1))
             {
                 OnZombieKilled(nearest);
@@ -451,7 +443,7 @@ public partial class GameWorld
         gateDirty = true;
         if (broke)
         {
-            BroadcastSound("crash", 0, position);
+            BroadcastSound("crash", zone, position);
             BroadcastNotice("The manor gate has fallen");
             BroadcastManor();
         }
@@ -498,7 +490,7 @@ public partial class GameWorld
             bool right = reader.ReadBoolean();
             float health = reader.ReadByte() / 255f;
             seen.Add(id);
-            if (zone < 0 || zone > City.Buildings.Count)
+            if (zone < 0 || zone >= City.Zones.Count)
             {
                 continue;
             }

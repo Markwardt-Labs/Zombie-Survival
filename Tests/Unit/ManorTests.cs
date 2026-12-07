@@ -68,6 +68,22 @@ public class ManorTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void ShutDoorsBlockZombiesUntilOpenedOrBroken()
+    {
+        DoorState door = new(100);
+        door.Passable.ShouldBeFalse();
+        door.Open = true;
+        door.Passable.ShouldBeTrue();
+        door.Open = false;
+        door.Hit(200);
+        door.Passable.ShouldBeTrue();
+        DoorState loaded = new(100);
+        loaded.Load(new DoorSave { Health = 50, Barricade = 1, Open = true });
+        loaded.Open.ShouldBeTrue();
+        loaded.ToSave().Open.ShouldBeTrue();
+    }
+
+    [Test]
     public void SaveDataRoundTripsThroughJson()
     {
         SaveData data = new()

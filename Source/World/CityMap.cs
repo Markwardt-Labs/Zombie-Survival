@@ -1,33 +1,35 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The whole outdoor city: street rows, avenues, buildings, props and the manor estate, all built from a seed.</summary>
+/// <summary>The whole world: four street strips, the manor yard and every room, linked by paired gates and built from a seed.</summary>
 public sealed class CityMap
 {
-    public static readonly int Rows = 4;
+    public static readonly int StreetCount = 4;
 
-    public static readonly int Columns = 8;
+    public static readonly int StreetWidth = 6000;
 
-    public static readonly int BlockDepth = 210;
+    public static readonly int Margin = 100;
 
-    public static readonly int StreetDepth = 104;
+    public static readonly int BaseY = 210;
 
-    public static readonly int AvenueWidth = 112;
+    public static readonly int FloorTop = 216;
 
-    public static readonly int Margin = 60;
+    public static readonly int FloorBottom = 336;
 
-    public static readonly int Width = 8000;
+    public static readonly int ZoneHeight = 360;
 
-    public static readonly int ManorWidth = 820;
+    public static readonly int LaneY = 286;
 
-    public static readonly int ManorDepth = 300;
+    public static readonly int ManorSpan = 700;
 
-    private readonly List<Rect2> walkable = [];
+    public static readonly int YardWidth = 1000;
 
-    private readonly List<Rect2> blockers = [];
+    public static readonly int YardHeight = 690;
 
-    private readonly Dictionary<int, List<Rect2>> blockerBuckets = [];
+    private static readonly string[] streetNames = ["Maple Street", "Harbor Road", "Elm Avenue", "Fifth Street", "Mill Lane", "Station Road", "Ash Street", "Canal Row"];
 
-    private readonly List<NavNode> nodes = [];
+    private readonly Dictionary<int, (int[] Distance, int[] Via)> routes = [];
+
+    private readonly Dictionary<int, List<float>> alleyPlans = [];
 
     private CityMap(int seed)
         => Seed = seed;
@@ -35,37 +37,20 @@ public sealed class CityMap
     /// <summary>Gets the seed the city was built from.</summary>
     public int Seed { get; }
 
-    /// <summary>Gets all ordinary buildings and the manor.</summary>
+    public List<ZoneInfo> Zones { get; } = [];
+
+    public List<GateInfo> Gates { get; } = [];
+
+    /// <summary>Gets all ordinary buildings, then the manor.</summary>
     public List<BuildingInfo> Buildings { get; } = [];
 
-    /// <summary>Gets the avenues.</summary>
-    public List<Avenue> Avenues { get; } = [];
-
-    /// <summary>Gets the placed outdoor props.</summary>
-    public List<StreetProp> Props { get; } = [];
-
-    /// <summary>Gets the manor estate.</summary>
     public ManorGrounds Manor { get; private set; } = null!;
 
-    /// <summary>Gets the area the camera may show.</summary>
-    public Rect2 Bounds { get; private set; }
-
-    /// <summary>Gets the walkable rectangles.</summary>
-    public IReadOnlyList<Rect2> Walkable => walkable;
-
-    /// <summary>Gets the rectangles that block walking (props, fences).</summary>
-    public IReadOnlyList<Rect2> Blockers => blockers;
+    /// <summary>Gets the street zone new players begin in.</summary>
+    public int StartZone => StreetCount - 1;
 
     /// <summary>Gets where new players begin.</summary>
-    public Vector2 Start { get; private set; }
-
-    /// <summary>Gets the y of the top of the street row.</summary>
-    public static float StreetTop(int row)
-        => (row * (BlockDepth + StreetDepth)) + BlockDepth;
-
-    /// <summary>Gets the y of the road centre of the street row.</summary>
-    public static float StreetCenter(int row)
-        => StreetTop(row) + (StreetDepth / 2f);
+    public Vector2 Start => new(Margin + 60, LaneY + 6);
 
     /// <summary>Builds a city from a seed.</summary>
     public static CityMap Generate(int seed)
@@ -75,122 +60,76 @@ public sealed class CityMap
         return map;
     }
 
-    /// <summary>Returns whether a point can be stood on. Zombies are also stopped by an intact gate.</summary>
-    public bool CanStand(Vector2 point, bool zombie = false, bool gateBroken = false)
+    /// <summary>Adds a zone and returns it.</summary>
+    public ZoneInfo AddZone(ZoneKind kind, float width, float height, Rect2 floor, RoomType roomType = RoomType.Hall, int buildingId = -1, int streetIndex = -1, int seed = 0, string name = "")
     {
-        bool inside = false;
-        foreach (Rect2 rect in walkable)
-        {
-            if (rect.HasPoint(point))
-            {
-                inside = true;
-                break;
-            }
-        }
-
-        if (!inside)
-        {
-            return false;
-        }
-
-        if (blockerBuckets.TryGetValue((int)MathF.Floor(point.X / 200f), out List<Rect2>? bucket))
-        {
-            foreach (Rect2 rect in bucket)
-            {
-                if (rect.HasPoint(point))
-                {
-                    return false;
-                }
-            }
-        }
-
-        return !(zombie && !gateBroken && Manor.GateGap.HasPoint(point));
+        ZoneInfo zone = new() { Id = Zones.Count, Kind = kind, Width = width, Height = height, Floor = floor, RoomType = roomType, BuildingId = buildingId, StreetIndex = streetIndex, Seed = seed, Name = name };
+        Zones.Add(zone);
+        return zone;
     }
 
-    /// <summary>Returns whether a straight walk between two points is free.</summary>
-    public bool LineClear(Vector2 from, Vector2 to, bool zombie = false, bool gateBroken = false)
+    /// <summary>Joins two zones with a pair of gates on opposite sides; a doored pair shares one door.</summary>
+    public (GateInfo A, GateInfo B) Connect(ZoneInfo first, GateSide side, float firstPosition, ZoneInfo second, float secondPosition, GateKind kind, float halfWidth, bool doored, int buildingId = -1)
     {
-        float distance = from.DistanceTo(to);
-        int steps = Math.Max(1, (int)(distance / 5f));
-        for (int i = 1; i <= steps; i++)
+        GateInfo a = new() { Id = Gates.Count, ZoneId = first.Id, Side = side, Position = firstPosition, Kind = kind, HalfWidth = halfWidth, BuildingId = buildingId };
+        Gates.Add(a);
+        GateInfo b = new() { Id = Gates.Count, ZoneId = second.Id, Side = side.Opposite, Position = secondPosition, Kind = kind, HalfWidth = halfWidth, BuildingId = buildingId };
+        Gates.Add(b);
+        a.Target = b.Id;
+        b.Target = a.Id;
+        if (doored)
         {
-            if (!CanStand(from.Lerp(to, i / (float)steps), zombie, gateBroken))
-            {
-                return false;
-            }
+            a.DoorId = a.Id;
+            b.DoorId = a.Id;
         }
 
-        return true;
+        first.Gates.Add(a);
+        second.Gates.Add(b);
+        return (a, b);
     }
 
-    /// <summary>Finds the points to walk through to get from one place to another through the streets.</summary>
-    public List<Vector2> FindPath(Vector2 from, Vector2 to, bool zombie = false, bool gateBroken = false)
+    /// <summary>Returns the gate on the other side of a gate.</summary>
+    public GateInfo Other(GateInfo gate)
+        => Gates[gate.Target];
+
+    /// <summary>Returns the number of gates to pass to get from one zone to another, or minus one when there is no way.</summary>
+    public int Distance(int from, int to)
+        => Route(to).Distance[from];
+
+    /// <summary>Returns the gate to take in a zone to get closer to another zone, or null when already there or unreachable.</summary>
+    public GateInfo? NextGate(int from, int to)
     {
-        if (LineClear(from, to, zombie, gateBroken))
-        {
-            return [to];
-        }
-
-        int start = NearestNode(from, zombie, gateBroken);
-        int goal = NearestNode(to, zombie, gateBroken);
-        if (start < 0 || goal < 0)
-        {
-            return [to];
-        }
-
-        float[] cost = new float[nodes.Count];
-        int[] previous = new int[nodes.Count];
-        Array.Fill(cost, float.MaxValue);
-        Array.Fill(previous, -1);
-        cost[start] = 0;
-        PriorityQueue<int, float> queue = new();
-        queue.Enqueue(start, 0);
-        while (queue.TryDequeue(out int current, out float _))
-        {
-            if (current == goal)
-            {
-                break;
-            }
-
-            foreach (int next in nodes[current].Links)
-            {
-                bool gateEdge = zombie && !gateBroken && nodes[next].GateSide != nodes[current].GateSide;
-                if (gateEdge)
-                {
-                    continue;
-                }
-
-                float step = cost[current] + nodes[current].Position.DistanceTo(nodes[next].Position);
-                if (step < cost[next])
-                {
-                    cost[next] = step;
-                    previous[next] = current;
-                    queue.Enqueue(next, step);
-                }
-            }
-        }
-
-        List<Vector2> path = [to];
-        int walk = goal;
-        while (walk >= 0)
-        {
-            path.Add(nodes[walk].Position);
-            walk = previous[walk];
-        }
-
-        path.Reverse();
-        return path;
+        int via = Route(to).Via[from];
+        return via < 0 ? null : Gates[via];
     }
 
-    /// <summary>Finds a walkable street point at a distance from a position, for spawning.</summary>
-    public Vector2? FindStreetPoint(SeededRandom random, Vector2 around, float minDistance, float maxDistance, bool zombie = true)
+    /// <summary>Returns the street zone a zone belongs to or leads out to; manor rooms and the yard count as street 0.</summary>
+    public int OuterStreet(int zone)
     {
+        ZoneInfo info = Zones[zone];
+        if (info.Kind == ZoneKind.Street)
+        {
+            return info.Id;
+        }
+
+        if (info.Kind == ZoneKind.Yard)
+        {
+            return Manor.StreetZone;
+        }
+
+        return Buildings[info.BuildingId].IsManor ? Manor.StreetZone : Buildings[info.BuildingId].Street;
+    }
+
+    /// <summary>Finds a walkable point on a street at a distance from a position, for spawning.</summary>
+    public Vector2? FindStreetPoint(SeededRandom random, int street, Vector2 around, float minDistance, float maxDistance)
+    {
+        ZoneInfo zone = Zones[street];
         for (int attempt = 0; attempt < 40; attempt++)
         {
-            float angle = random.Range(0, Mathf.Tau);
-            float distance = random.Range(minDistance, maxDistance);
-            Vector2 point = around + new Vector2(MathF.Cos(angle) * distance * 1.8f, MathF.Sin(angle) * distance * 0.7f);
-            if (CanStand(point, zombie))
+            float side = random.Chance(0.5f) ? 1f : -1f;
+            float x = Math.Clamp(around.X + (side * random.Range(minDistance, maxDistance)), zone.Floor.Position.X + 10, zone.Floor.End.X - 10);
+            Vector2 point = new(x, random.Range(zone.Floor.Position.Y + 14, zone.Floor.End.Y - 10));
+            if (zone.CanStand(point))
             {
                 return point;
             }
@@ -199,90 +138,138 @@ public sealed class CityMap
         return null;
     }
 
-    private int NearestNode(Vector2 point, bool zombie, bool gateBroken)
+    /// <summary>Finds a spot along a street's bottom edge for a building's back door, or null when none is free.</summary>
+    public float? ReserveBackDoor(BuildingInfo building, int streetAbove, SeededRandom random)
     {
-        int best = -1;
-        float bestDistance = float.MaxValue;
-        for (int i = 0; i < nodes.Count; i++)
+        ZoneInfo zone = Zones[streetAbove];
+        for (int attempt = 0; attempt < 12; attempt++)
         {
-            float distance = nodes[i].Position.DistanceTo(point);
-            if (distance < bestDistance && LineClear(point, nodes[i].Position, zombie, gateBroken))
+            float x = Math.Clamp(building.CenterX + random.Range(-building.Width / 3f, building.Width / 3f), 260, StreetWidth - 260);
+            if (zone.Gates.Where(g => g.Side == GateSide.South).All(g => Math.Abs(g.Position - x) > 150))
             {
-                best = i;
-                bestDistance = distance;
+                return MathF.Round(x);
             }
         }
 
-        if (best >= 0)
+        return null;
+    }
+
+    private (int[] Distance, int[] Via) Route(int target)
+    {
+        if (routes.TryGetValue(target, out (int[] Distance, int[] Via) known))
         {
-            return best;
+            return known;
         }
 
-        for (int i = 0; i < nodes.Count; i++)
+        int[] distance = new int[Zones.Count];
+        int[] via = new int[Zones.Count];
+        Array.Fill(distance, -1);
+        Array.Fill(via, -1);
+        distance[target] = 0;
+        Queue<int> queue = new();
+        queue.Enqueue(target);
+        while (queue.Count > 0)
         {
-            float distance = nodes[i].Position.DistanceTo(point);
-            if (distance < bestDistance)
+            int current = queue.Dequeue();
+            foreach (GateInfo gate in Zones[current].Gates)
             {
-                best = i;
-                bestDistance = distance;
+                GateInfo back = Gates[gate.Target];
+                if (distance[back.ZoneId] >= 0)
+                {
+                    continue;
+                }
+
+                distance[back.ZoneId] = distance[current] + 1;
+                via[back.ZoneId] = back.Id;
+                queue.Enqueue(back.ZoneId);
             }
         }
 
-        return best;
+        routes[target] = (distance, via);
+        return (distance, via);
     }
 
     private void Build()
     {
         SeededRandom random = SeededRandom.From(Seed, 1);
-        int[] counts = new int[Enum.GetValues<BuildingType>().Length];
-        List<List<float>> rowAvenues = [];
-        for (int row = 0; row < Rows; row++)
+        List<string> names = streetNames.ToList();
+        random.Shuffle(names);
+        for (int street = 0; street < StreetCount; street++)
         {
-            float baseY = StreetTop(row);
-            bool manorRow = row == 0;
-            int groupCount = manorRow ? Columns - 1 : Columns;
-            int avenueCount = manorRow ? 0 : Columns - 1;
-            float available = Width - (2 * Margin) - (avenueCount * AvenueWidth) - (manorRow ? ManorWidth : 0);
-            List<float> weights = [];
-            for (int c = 0; c < groupCount; c++)
-            {
-                weights.Add(random.Range(0.75f, 1.3f));
-            }
+            AddZone(ZoneKind.Street, StreetWidth, ZoneHeight, new Rect2(40, FloorTop, StreetWidth - 80, FloorBottom - FloorTop), streetIndex: street, seed: SeededRandom.From(Seed, 2, street).Int(1, int.MaxValue), name: names[street]);
+        }
 
-            float sum = weights.Sum();
-            float x = Margin;
-            List<float> avenueXs = [];
-            for (int c = 0; c < groupCount; c++)
+        for (int lower = 1; lower < StreetCount; lower++)
+        {
+            List<float> positions = PlanAlleys(random, lower);
+            alleyPlans[lower] = positions;
+            foreach (float x in positions)
             {
-                float groupWidth = available * weights[c] / sum;
-                FillGroup(random, counts, row, x, groupWidth, baseY);
-                x += groupWidth;
-                if (c < groupCount - 1 && !manorRow)
-                {
-                    Avenue avenue = new() { Row = row, X0 = x, X1 = x + AvenueWidth };
-                    Avenues.Add(avenue);
-                    avenueXs.Add(avenue.CenterX);
-                    x += AvenueWidth;
-                }
+                Connect(Zones[lower], GateSide.North, x, Zones[lower - 1], x, GateKind.Alley, 34, false);
             }
+        }
 
-            rowAvenues.Add(avenueXs);
+        int[] counts = new int[Enum.GetValues<BuildingType>().Length];
+        for (int street = 0; street < StreetCount; street++)
+        {
+            FillStreet(random, counts, street);
         }
 
         BuildManor();
-        BuildWalkable();
-        PlaceProps(random);
-        BuildNavigation();
-        Start = new Vector2(Margin + 60, StreetCenter(Rows - 1) + 6);
-        float top = Manor.HouseBaseY - 340;
-        Bounds = new Rect2(0, top, Width, StreetTop(Rows - 1) + StreetDepth + 20 - top);
-        foreach (BuildingInfo building in Buildings)
+        for (int street = 0; street < StreetCount; street++)
         {
-            building.DoorX = building.CenterX;
+            PlaceProps(SeededRandom.From(Seed, 3, street), Zones[street]);
+        }
+
+        PlaceYardScenery();
+    }
+
+    private static List<float> PlanAlleys(SeededRandom random, int lower)
+    {
+        _ = lower;
+        List<float> positions = [];
+        int count = 5;
+        float span = (StreetWidth - 1200) / (float)(count - 1);
+        for (int i = 0; i < count; i++)
+        {
+            positions.Add(MathF.Round(600 + (i * span) + random.Range(-170, 170)));
+        }
+
+        return positions;
+    }
+
+    private void FillStreet(SeededRandom random, int[] counts, int street)
+    {
+        List<(float X0, float X1)> reserved = [];
+        if (alleyPlans.TryGetValue(street, out List<float>? alleys))
+        {
+            reserved.AddRange(alleys.Select(x => (x - 56, x + 56)));
+        }
+
+        if (street == 0)
+        {
+            reserved.Add((StreetWidth - Margin - ManorSpan, StreetWidth - Margin));
+        }
+
+        reserved.Sort();
+        float cursor = Margin;
+        foreach ((float x0, float x1) in reserved)
+        {
+            if (x0 - cursor > 120)
+            {
+                FillGroup(random, counts, street, cursor, x0 - cursor);
+            }
+
+            cursor = Math.Max(cursor, x1);
+        }
+
+        if (StreetWidth - Margin - cursor > 120)
+        {
+            FillGroup(random, counts, street, cursor, StreetWidth - Margin - cursor);
         }
     }
 
-    private void FillGroup(SeededRandom random, int[] counts, int row, float startX, float groupWidth, float baseY)
+    private void FillGroup(SeededRandom random, int[] counts, int street, float startX, float groupWidth)
     {
         List<BuildingType> kinds = [];
         List<int> widths = [];
@@ -316,229 +303,158 @@ public sealed class CityMap
             SeededRandom local = SeededRandom.From(Seed, 78, id);
             int ruin = local.Weighted([0.25f, 0.35f, 0.3f, 0.1f]);
             Infestation infestation = (Infestation)local.Weighted([0.38f, 0.27f, 0.2f, 0.15f]);
-            Buildings.Add(new BuildingInfo
+            BuildingInfo building = new()
             {
                 Id = id,
                 Type = kinds[i],
                 Seed = seed,
                 Width = widths[i],
                 Ruin = ruin,
-                CenterX = x + (widths[i] / 2f),
-                BaseY = baseY,
+                CenterX = MathF.Round(x + (widths[i] / 2f)),
                 Infestation = infestation,
-                Row = row,
-            });
+                Street = street,
+            };
+            Buildings.Add(building);
+            FacadeInfo facade = ArtLibrary.Facade(building);
+            building.DoorX = MathF.Round(building.CenterX - (building.Width / 2f) + facade.DoorCenterX);
+            building.DoorWidth = facade.DoorWidth;
+            building.Name = facade.Name;
+            building.Height = facade.Texture.GetHeight();
+            InteriorGenerator.Generate(this, building);
             x += widths[i] + gap;
         }
     }
 
     private void BuildManor()
     {
-        float baseY = StreetTop(0);
-        float x1 = Width - Margin;
-        float x0 = x1 - ManorWidth;
-        float houseX = (x0 + x1) / 2f;
-        Manor = new ManorGrounds
+        ManorArt art = ArtLibrary.ManorExterior(Seed);
+        float houseX = YardWidth / 2f;
+        float houseBase = 290;
+        float fenceY = 652;
+        ZoneInfo yard = AddZone(ZoneKind.Yard, YardWidth, YardHeight, new Rect2(34, houseBase + 20, YardWidth - 68, fenceY - 12 - (houseBase + 20)), name: "The Manor Grounds", seed: SeededRandom.From(Seed, 98).Int(1, int.MaxValue));
+        float spanX1 = StreetWidth - Margin;
+        float spanX0 = spanX1 - ManorSpan;
+        float streetGateX = MathF.Round((spanX0 + spanX1) / 2f);
+        (GateInfo streetGate, GateInfo yardGate) = Connect(Zones[0], GateSide.North, streetGateX, yard, houseX, GateKind.ManorGate, 44, false);
+        BuildingInfo house = new()
         {
-            BuildingId = Buildings.Count,
-            X0 = x0,
-            X1 = x1,
-            GateLeft = houseX - 48,
-            GateRight = houseX + 48,
-            FenceY = baseY,
-            HouseBaseY = baseY - ManorDepth,
-            HouseX = houseX,
-        };
-        Buildings.Add(new BuildingInfo
-        {
-            Id = Manor.BuildingId,
+            Id = Buildings.Count,
             Type = BuildingType.Manor,
             Seed = SeededRandom.From(Seed, 99).Int(1, int.MaxValue),
             Width = 520,
             Ruin = 0,
             CenterX = houseX,
-            BaseY = Manor.HouseBaseY,
             Infestation = Infestation.Empty,
-            Row = 0,
-            Height = 280,
-        });
+            Street = 0,
+            DoorX = houseX - (art.House.GetWidth() / 2f) + art.HouseDoorCenterX,
+            DoorWidth = art.HouseDoorWidth,
+            Name = "The Manor",
+            Height = art.House.GetHeight(),
+        };
+        Buildings.Add(house);
+        yard.Name = "The Manor Grounds";
+        ManorInteriorPlan.Build(this, house, yard, out GateInfo houseGate);
+        Manor = new ManorGrounds
+        {
+            BuildingId = house.Id,
+            YardZone = yard.Id,
+            StreetZone = 0,
+            SpanX0 = spanX0,
+            SpanX1 = spanX1,
+            StreetGateX = streetGateX,
+            HouseX = houseX,
+            HouseBaseY = houseBase,
+            YardGateX = houseX,
+            FenceY = fenceY,
+            StreetGate = streetGate.Id,
+            YardGate = yardGate.Id,
+            HouseGate = houseGate.Id,
+        };
     }
 
-    private void BuildWalkable()
+    private void PlaceYardScenery()
     {
-        for (int row = 0; row < Rows; row++)
+        ZoneInfo yard = Zones[Manor.YardZone];
+        float gx = Manor.YardGateX;
+        float baseY = Manor.HouseBaseY;
+        void Add(string kind, float x, float y, Rect2? block = null, bool flip = false, int variant = 0)
         {
-            float top = StreetTop(row);
-            walkable.Add(new Rect2(Margin - 20, top + 6, Width - (2 * Margin) + 40, StreetDepth - 12));
+            Manor.Scenery.Add(new YardDecor { Kind = kind, Foot = new Vector2(x, y), Flip = flip, Variant = variant });
+            if (block != null)
+            {
+                yard.Blockers.Add(block.Value);
+            }
         }
 
-        foreach (Avenue avenue in Avenues)
+        Add("path", gx, baseY + 4);
+        Add("fountain", gx, baseY + 190, new Rect2(gx - 22, baseY + 176, 44, 14));
+        Add("statue", gx - 130, baseY + 160, new Rect2(gx - 138, baseY + 154, 16, 8));
+        Add("statue", gx + 130, baseY + 160, new Rect2(gx + 122, baseY + 154, 16, 8), true);
+        Vector2[] trees = [new(70, baseY + 110), new(YardWidth - 70, baseY + 100), new(80, Manor.FenceY - 50), new(YardWidth - 90, Manor.FenceY - 46)];
+        for (int i = 0; i < trees.Length; i++)
         {
-            float top = StreetTop(avenue.Row - 1) + StreetDepth - 8;
-            float bottom = StreetTop(avenue.Row) + 10;
-            walkable.Add(new Rect2(avenue.X0, top, avenue.X1 - avenue.X0, bottom - top));
+            Add("tree", trees[i].X, trees[i].Y, new Rect2(trees[i].X - 7, trees[i].Y - 7, 14, 7), false, i);
         }
 
-        walkable.Add(Manor.Yard);
-        AddBlocker(new Rect2(Manor.X0, Manor.FenceY - 3, Manor.GateLeft - Manor.X0, 6));
-        AddBlocker(new Rect2(Manor.GateRight, Manor.FenceY - 3, Manor.X1 - Manor.GateRight, 6));
+        foreach (float side in new[] { -1f, 1f })
+        {
+            Add("lamp", gx + (side * 62), Manor.FenceY - 36);
+            Add("lamp", gx + (side * 62), baseY + 150);
+            for (int i = 1; i <= 4; i++)
+            {
+                Add("hedge", Manor.HouseX + (side * (260 - 20 - ((i - 1) * 50))), baseY + 34);
+            }
+        }
     }
 
-    private void PlaceProps(SeededRandom random)
+    private void PlaceProps(SeededRandom random, ZoneInfo street)
     {
         string[] sidewalk = ["lamp_post", "lamp_post", "lamp_post", "bench", "hydrant", "trash_can", "trash_can", "mailbox", "news_box", "planter", "tree_dead", "tree_oak", "bush", "bush", "phone_booth", "stop_sign", "bus_stop", "fence_chain", "crate_pile"];
         string[] road = ["car_sedan", "car_sedan", "car_van", "car_wreck", "car_wreck", "truck", "barricade_wood", "barricade_sandbags", "cone", "debris", "debris", "dumpster"];
-        for (int row = 0; row < Rows; row++)
+        List<float> keepClear = street.Gates.Select(g => g.Position).ToList();
+        keepClear.AddRange(Buildings.Where(b => b.Street == street.Id && !b.IsManor).Select(b => b.DoorX));
+        float x = Margin + 160;
+        while (x < StreetWidth - Margin - 100)
         {
-            float top = StreetTop(row);
-            float x = Margin + 160;
-            while (x < Width - Margin - 100)
+            x += random.Range(110, 280);
+            if (keepClear.Any(k => Math.Abs(k - x) < 64))
             {
-                x += random.Range(120, 300);
-                if (NearAvenueMouth(row, x, 90))
-                {
-                    continue;
-                }
-
-                if (row == 0 && x > Manor.X0 - 90 && x < Manor.X1 + 90 && Math.Abs(x - Manor.GateX) < 160)
-                {
-                    continue;
-                }
-
-                bool onRoad = random.Chance(0.5f);
-                string id = onRoad ? random.Pick(road) : random.Pick(sidewalk);
-                StreetPropDef def = StreetPropCatalog.Get(id);
-                float y = onRoad ? RoadPropY(random, top, def) : top + random.Range(16, 30);
-                if (id is "lamp_post" or "stop_sign" or "mailbox")
-                {
-                    y = top + 18;
-                }
-
-                Vector2 position = new(x, y);
-                Props.Add(new StreetProp { Id = id, Position = position, Seed = random.Int(1, 1000000), Flip = random.Chance(0.5f) });
-                if (def.Blocks)
-                {
-                    AddBlocker(new Rect2(position.X - (def.FootWidth / 2f), position.Y - def.FootDepth, def.FootWidth, def.FootDepth));
-                }
+                continue;
             }
-        }
 
-        for (int i = 0; i < 6; i++)
-        {
-            float tx = Manor.X0 + 40 + (i * 140) + random.Range(-10, 10);
-            if (Math.Abs(tx - Manor.GateX) > 100)
+            if (street.Id == 0 && x > Manor.SpanX0 - 40)
             {
-                Props.Add(new StreetProp { Id = "bush", Position = new Vector2(tx, Manor.FenceY + 16), Seed = i + 1 });
+                continue;
+            }
+
+            bool onRoad = random.Chance(0.5f);
+            string id = onRoad ? random.Pick(road) : random.Pick(sidewalk);
+            StreetPropDef def = StreetPropCatalog.Get(id);
+            float y = onRoad ? RoadPropY(random, def) : FloorTop + random.Range(16, 32);
+            if (id is "lamp_post" or "stop_sign" or "mailbox")
+            {
+                y = FloorTop + 20;
+            }
+
+            street.StreetProps.Add(new StreetProp { Id = id, Position = new Vector2(x, y), Seed = random.Int(1, 1000000), Flip = random.Chance(0.5f) });
+            if (def.Blocks)
+            {
+                street.Blockers.Add(new Rect2(x - (def.FootWidth / 2f), y - def.FootDepth, def.FootWidth, def.FootDepth));
             }
         }
     }
 
-    /// <summary>Picks a road position that leaves the middle lane, where zombies and people walk, clear.</summary>
-    private static float RoadPropY(SeededRandom random, float top, StreetPropDef def)
+    private static float RoadPropY(SeededRandom random, StreetPropDef def)
     {
         float depth = def.Blocks ? def.FootDepth : 0;
-        float lowest = top + 90;
-        float lowerMin = top + 74 + depth;
+        float lowest = FloorBottom - 6;
+        float lowerMin = LaneY + 12 + depth;
         if (lowerMin <= lowest && random.Chance(0.5f))
         {
             return random.Range(lowerMin, lowest);
         }
 
-        return random.Range(top + 30, top + 52);
-    }
-
-    private bool NearAvenueMouth(int row, float x, float margin)
-    {
-        foreach (Avenue avenue in Avenues)
-        {
-            if ((avenue.Row == row || avenue.Row == row + 1) && x > avenue.X0 - margin && x < avenue.X1 + margin)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /// <summary>Adds a rectangle that blocks walking, for scenery placed after generation.</summary>
-    public void AddObstacle(Rect2 rect)
-        => AddBlocker(rect);
-
-    private void AddBlocker(Rect2 rect)
-    {
-        blockers.Add(rect);
-        int first = (int)MathF.Floor(rect.Position.X / 200f);
-        int last = (int)MathF.Floor(rect.End.X / 200f);
-        for (int bucket = first; bucket <= last; bucket++)
-        {
-            if (!blockerBuckets.TryGetValue(bucket, out List<Rect2>? list))
-            {
-                list = [];
-                blockerBuckets[bucket] = list;
-            }
-
-            list.Add(rect);
-        }
-    }
-
-    private void BuildNavigation()
-    {
-        Dictionary<(int Row, int Index), int> rowNodes = [];
-        List<List<int>> byRow = [];
-        for (int row = 0; row < Rows; row++)
-        {
-            List<float> xs = [Margin, Width - Margin];
-            foreach (Avenue avenue in Avenues.Where(a => a.Row == row || a.Row == row + 1))
-            {
-                xs.Add(avenue.CenterX);
-            }
-
-            if (row == 0)
-            {
-                xs.Add(Manor.GateX);
-            }
-
-            xs.Sort();
-            List<int> ids = [];
-            foreach (float x in xs)
-            {
-                ids.Add(AddNode(new Vector2(x, StreetCenter(row) + 10)));
-            }
-
-            for (int i = 1; i < ids.Count; i++)
-            {
-                Link(ids[i - 1], ids[i]);
-            }
-
-            byRow.Add(ids);
-        }
-
-        foreach (Avenue avenue in Avenues)
-        {
-            int upper = byRow[avenue.Row - 1].First(id => Math.Abs(nodes[id].Position.X - avenue.CenterX) < 0.5f);
-            int lower = byRow[avenue.Row].First(id => Math.Abs(nodes[id].Position.X - avenue.CenterX) < 0.5f);
-            int middle = AddNode(new Vector2(avenue.CenterX, (nodes[upper].Position.Y + nodes[lower].Position.Y) / 2f));
-            Link(upper, middle);
-            Link(middle, lower);
-        }
-
-        int gate = byRow[0].First(id => Math.Abs(nodes[id].Position.X - Manor.GateX) < 0.5f);
-        int inside = AddNode(new Vector2(Manor.GateX, Manor.FenceY - 50), true);
-        int deep = AddNode(new Vector2(Manor.GateX, Manor.HouseBaseY + 40), true);
-        Link(gate, inside);
-        Link(inside, deep);
-    }
-
-    private int AddNode(Vector2 position, bool gateSide = false)
-    {
-        nodes.Add(new NavNode { Position = position, GateSide = gateSide });
-        return nodes.Count - 1;
-    }
-
-    private void Link(int a, int b)
-    {
-        nodes[a].Links.Add(b);
-        nodes[b].Links.Add(a);
+        return random.Range(FloorTop + 52, LaneY - 10);
     }
 
     private static float KindWeight(BuildingType type)
@@ -569,13 +485,4 @@ public sealed class CityMap
 
     private static float KindRepeatPenalty(BuildingType type)
         => type is BuildingType.Church or BuildingType.School or BuildingType.PoliceStation or BuildingType.Bank or BuildingType.Library or BuildingType.Hotel or BuildingType.Supermarket ? 1.6f : 0.25f;
-
-    private sealed class NavNode
-    {
-        public required Vector2 Position { get; init; }
-
-        public bool GateSide { get; init; }
-
-        public List<int> Links { get; } = [];
-    }
 }

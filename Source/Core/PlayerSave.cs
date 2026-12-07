@@ -7,6 +7,8 @@ public sealed record PlayerSave
 
     public float Health { get; init; } = 100;
 
+    public int Zone { get; init; } = -1;
+
     public float X { get; init; }
 
     public float Y { get; init; }

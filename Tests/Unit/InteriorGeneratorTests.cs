@@ -2,69 +2,97 @@ namespace Markwardt.ZombieSurvival;
 
 public class InteriorGeneratorTests(Node testScene) : TestClass(testScene)
 {
-    private static BuildingInfo Make(BuildingType type, int seed, int width = 180)
-        => new()
-        {
-            Id = seed,
-            Type = type,
-            Seed = seed,
-            Width = width,
-            Ruin = 1,
-            CenterX = 100,
-            BaseY = 100,
-            Infestation = Infestation.Few,
-            Row = 0,
-        };
+    private static string Describe(CityMap map, BuildingInfo building)
+        => string.Join("|", building.Rooms.Select(id => $"{map.Zones[id].RoomType}:{map.Zones[id].Width}:" + string.Join(",", map.Zones[id].Props.Select(p => $"{p.Def.Id}@{p.X:0}"))));
 
     [Test]
-    public void EveryBuildingTypeGetsAUsableInterior()
+    public void EveryKindOfBuildingGetsConnectedRoomsWithLoot()
     {
-        foreach (BuildingType type in Enum.GetValues<BuildingType>())
+        HashSet<BuildingType> seen = [];
+        foreach (int seed in new[] { 2, 3, 4, 5, 6 })
         {
-            for (int seed = 1; seed <= 6; seed++)
+            CityMap map = CityMap.Generate(seed);
+            foreach (BuildingInfo building in map.Buildings.Where(b => !b.IsManor))
             {
-                InteriorLayout layout = InteriorGenerator.Generate(Make(type, seed * 31, 200));
-                layout.Width.ShouldBeGreaterThanOrEqualTo(540);
-                layout.CanStand(layout.DoorSpawn).ShouldBeTrue($"{type} {seed} door spawn blocked");
-                layout.Containers.Count.ShouldBeGreaterThanOrEqualTo(type == BuildingType.Manor ? 0 : 4);
-                layout.Rooms.Count.ShouldBeGreaterThan(0);
+                seen.Add(building.Type);
+                building.Rooms.Count.ShouldBeGreaterThanOrEqualTo(2);
+                building.Rooms.Sum(id => map.Zones[id].Containers.Count).ShouldBeGreaterThanOrEqualTo(4);
+                HashSet<int> reached = [building.Rooms[0]];
+                Queue<int> queue = new([building.Rooms[0]]);
+                while (queue.Count > 0)
+                {
+                    foreach (GateInfo gate in map.Zones[queue.Dequeue()].Gates.Where(g => g.Kind == GateKind.RoomDoor))
+                    {
+                        int next = map.Other(gate).ZoneId;
+                        if (reached.Add(next))
+                        {
+                            queue.Enqueue(next);
+                        }
+                    }
+                }
+
+                reached.Count.ShouldBe(building.Rooms.Count);
+            }
+        }
+
+        seen.Count.ShouldBeGreaterThan(14);
+    }
+
+    [Test]
+    public void RoomsAreSizedAndFurnished()
+    {
+        CityMap map = CityMap.Generate(9);
+        foreach (ZoneInfo room in map.Zones.Where(z => z.IsRoom && !map.Buildings[z.BuildingId].IsManor))
+        {
+            room.Width.ShouldBeGreaterThanOrEqualTo(200);
+            room.Props.Count.ShouldBeGreaterThan(2);
+            room.Gates.Count.ShouldBeGreaterThan(0);
+            room.Gates.Select(g => (g.Side, g.Position)).Distinct().Count().ShouldBe(room.Gates.Count);
+        }
+    }
+
+    [Test]
+    public void SameSeedGivesSameRoomsAndDifferentSeedsDiffer()
+    {
+        CityMap a = CityMap.Generate(5);
+        CityMap b = CityMap.Generate(5);
+        CityMap c = CityMap.Generate(6);
+        Describe(a, a.Buildings[3]).ShouldBe(Describe(b, b.Buildings[3]));
+        Describe(a, a.Buildings[3]).ShouldNotBe(Describe(c, c.Buildings[3]));
+    }
+
+    [Test]
+    public void RoomDoorsCanBeOpenedBetweenNeighbours()
+    {
+        CityMap map = CityMap.Generate(14);
+        foreach (GateInfo gate in map.Gates.Where(g => g.Kind == GateKind.RoomDoor))
+        {
+            gate.HasDoor.ShouldBeTrue();
+            map.Zones[gate.ZoneId].BuildingId.ShouldBe(map.Zones[map.Other(gate).ZoneId].BuildingId);
+            if (gate.Side.IsHorizontalEdge)
+            {
+                map.Other(gate).Position.ShouldBe(gate.Position);
+            }
+            else
+            {
+                map.Other(gate).Position.ShouldBe(gate.Position);
             }
         }
     }
 
     [Test]
-    public void SameSeedGivesSameLayoutAndDifferentSeedsDiffer()
+    public void ManorHasEveryFacilityAcrossItsSixRooms()
     {
-        InteriorLayout a = InteriorGenerator.Generate(Make(BuildingType.House, 5));
-        InteriorLayout b = InteriorGenerator.Generate(Make(BuildingType.House, 5));
-        InteriorLayout c = InteriorGenerator.Generate(Make(BuildingType.House, 6));
-        string Key(InteriorLayout l) => string.Join(",", l.Props.Select(p => $"{p.Def.Id}@{p.X:0}"));
-        Key(a).ShouldBe(Key(b));
-        Key(a).ShouldNotBe(Key(c));
-    }
-
-    [Test]
-    public void DoorwaysBetweenRoomsStayOpen()
-    {
-        for (int seed = 1; seed <= 20; seed++)
-        {
-            InteriorLayout layout = InteriorGenerator.Generate(Make(BuildingType.Apartments, seed, 280));
-            foreach (PartitionInfo partition in layout.Partitions)
-            {
-                float y = InteriorLayout.FloorTop + ((partition.GapStart + partition.GapEnd) / 2f);
-                layout.CanStand(new Vector2(partition.X, y)).ShouldBeTrue();
-            }
-        }
-    }
-
-    [Test]
-    public void ManorInteriorHasEveryFacility()
-    {
-        InteriorLayout layout = InteriorGenerator.Generate(Make(BuildingType.Manor, 3, 520));
-        layout.IsManor.ShouldBeTrue();
+        CityMap map = CityMap.Generate(3);
+        BuildingInfo manor = map.Buildings[map.Manor.BuildingId];
+        manor.Rooms.Count.ShouldBe(6);
+        IEnumerable<PlacedProp> props = manor.Rooms.SelectMany(id => map.Zones[id].Props);
         foreach (ManorSpecial special in new[] { ManorSpecial.Stash, ManorSpecial.Ledger, ManorSpecial.Bed, ManorSpecial.Workbench, ManorSpecial.Kitchen })
         {
-            layout.Props.Any(p => p.Special == (int)special).ShouldBeTrue();
+            props.Any(p => p.Special == (int)special).ShouldBeTrue();
         }
+
+        map.Gates[map.Manor.HouseGate].Kind.ShouldBe(GateKind.HouseDoor);
+        map.Other(map.Gates[map.Manor.HouseGate]).ZoneId.ShouldBe(manor.Rooms[0]);
     }
 }

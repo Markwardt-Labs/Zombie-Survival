@@ -7,21 +7,13 @@ public partial class GameWorld : Node2D
 
     private readonly Dictionary<int, DoorState> doors = [];
 
-    private readonly Dictionary<int, (InteriorLayout Layout, InteriorView? View)> interiors = [];
-
-    private readonly Dictionary<int, Sprite2D> facadeSprites = [];
+    private readonly Dictionary<int, ZoneView> views = [];
 
     private readonly Dictionary<int, List<ZombieActor>> zoneZombies = [];
 
     private readonly Camera2D camera = new();
 
     private readonly List<ZombieActor> emptyZombies = [];
-
-    private Node2D cityEntities = null!;
-
-    private GroundLayer groundLayer = null!;
-
-    private Node2D cityView = null!;
 
     private bool built;
 
@@ -102,10 +94,10 @@ public partial class GameWorld : Node2D
 
         float dt = (float)delta;
         playTime += delta;
-        UpdateStreaming();
         UpdateMusic(dt);
         UpdateManorGate();
         UpdateInteraction(dt);
+        UpdateGates(dt);
         UpdateCamera(dt);
         UpdateHud();
     }
@@ -155,99 +147,60 @@ public partial class GameWorld : Node2D
 
     /// <summary>Returns the entity parent that draws in front or behind by y for a zone.</summary>
     public Node2D EntityParent(int zone)
-    {
-        if (zone == 0)
-        {
-            return cityEntities;
-        }
-
-        BuildingInfo building = City.Buildings[zone - 1];
-        return EnsureView(building).Entities;
-    }
+        => EnsureView(zone).Entities;
 
     /// <summary>Returns whether something standing at a place in a zone is allowed there.</summary>
     public bool CanStand(int zone, Vector2 point, bool zombie)
     {
-        if (zone == 0)
-        {
-            return City.CanStand(point, zombie, Manor.GateBroken);
-        }
-
-        return Interior(City.Buildings[zone - 1]).CanStand(point);
+        _ = zombie;
+        return City.Zones[zone].CanStand(point);
     }
 
-    /// <summary>Returns whether a point is inside the manor yard.</summary>
-    public bool InYard(Vector2 point)
-        => City.Manor.Yard.HasPoint(point);
+    /// <summary>Returns the gate with an id.</summary>
+    public GateInfo Gate(int id)
+        => City.Gates[id];
 
-    /// <summary>Returns the door of a building.</summary>
-    public DoorState Door(int buildingId)
+    /// <summary>Returns the door with an id, creating its state the first time.</summary>
+    public DoorState Door(int doorId)
     {
-        if (!doors.TryGetValue(buildingId, out DoorState? door))
+        if (!doors.TryGetValue(doorId, out DoorState? door))
         {
-            BuildingInfo building = City.Buildings[buildingId];
-            float health = building.IsManor ? 520f : 100f - (building.Ruin * 8f);
-            door = new DoorState(health);
-            doors[buildingId] = door;
+            GateInfo gate = City.Gates[doorId];
+            BuildingInfo? building = gate.BuildingId >= 0 ? City.Buildings[gate.BuildingId] : null;
+            float health = gate.Kind switch
+            {
+                GateKind.HouseDoor => 520f,
+                GateKind.FrontDoor => 100f - ((building?.Ruin ?? 0) * 8f),
+                GateKind.BackDoor => 90f - ((building?.Ruin ?? 0) * 6f),
+                _ => 60f,
+            };
+            bool startsOpen = gate.Kind == GateKind.RoomDoor && SeededRandom.From(Seed, 600, doorId).Chance(0.6f);
+            door = new DoorState(health) { Open = startsOpen };
+            doors[doorId] = door;
         }
 
         return door;
     }
 
-    /// <summary>Returns the interior plan of a building, creating it the first time.</summary>
-    public InteriorLayout Interior(BuildingInfo building)
+    /// <summary>Returns the view of a zone, creating it the first time.</summary>
+    public ZoneView EnsureView(int zone)
     {
-        if (!interiors.TryGetValue(building.Id, out (InteriorLayout Layout, InteriorView? View) entry))
+        if (!views.TryGetValue(zone, out ZoneView? view))
         {
-            entry = (InteriorGenerator.Generate(building), null);
-            interiors[building.Id] = entry;
-        }
-
-        return entry.Layout;
-    }
-
-    /// <summary>Returns the interior view of a building, creating it the first time.</summary>
-    public InteriorView EnsureView(BuildingInfo building)
-    {
-        InteriorLayout layout = Interior(building);
-        (InteriorLayout Layout, InteriorView? View) entry = interiors[building.Id];
-        if (entry.View == null)
-        {
-            InteriorView view = new(building, layout) { Visible = false };
+            ZoneInfo info = City.Zones[zone];
+            view = new ZoneView(this, info) { Visible = Local != null && Local.Zone == zone };
             AddChild(view);
-            foreach (ContainerInfo container in layout.Containers)
+            views[zone] = view;
+            foreach (ContainerInfo container in info.Containers)
             {
-                if (searchedSet.Contains(ContainerKey(building.Id, container.Id)))
+                if (searchedSet.Contains(ContainerKey(zone, container.Id)))
                 {
                     view.MarkSearched(container.Id);
                 }
             }
-
-            interiors[building.Id] = (layout, view);
-            return view;
         }
 
-        return entry.View;
-    }
-
-    /// <summary>Paints the front of a building if that has not been done yet.</summary>
-    public void EnsureFacade(BuildingInfo building)
-    {
-        if (facadeSprites.ContainsKey(building.Id) || building.IsManor)
-        {
-            return;
-        }
-
-        FacadeInfo info = ArtLibrary.Facade(building);
-        building.DoorX = building.CenterX - (building.Width / 2f) + info.DoorCenterX;
-        building.DoorWidth = info.DoorWidth;
-        building.Name = info.Name;
-        building.Height = info.Texture.GetHeight();
-        Node2D holder = new() { Position = new Vector2(building.CenterX, building.BaseY) };
-        Sprite2D sprite = new() { Texture = info.Texture, Centered = false, Position = new Vector2(-info.Texture.GetWidth() / 2f, -info.Texture.GetHeight()) };
-        holder.AddChild(sprite);
-        cityEntities.AddChild(holder);
-        facadeSprites[building.Id] = sprite;
+        return view;
     }
 
     /// <summary>Moves an actor into the node tree of a zone.</summary>
@@ -302,14 +255,6 @@ public partial class GameWorld : Node2D
     {
         Seed = seed;
         City = CityMap.Generate(seed);
-        cityView = new Node2D();
-        AddChild(cityView);
-        groundLayer = new GroundLayer(City);
-        cityView.AddChild(groundLayer);
-        cityEntities = new Node2D { YSortEnabled = true };
-        cityView.AddChild(cityEntities);
-        BuildStreetProps();
-        BuildManorVisuals();
         if (save != null)
         {
             ApplySave(save);
@@ -318,57 +263,21 @@ public partial class GameWorld : Node2D
         built = true;
     }
 
-    private void BuildStreetProps()
-    {
-        foreach (StreetProp prop in City.Props)
-        {
-            StreetPropDef def = StreetPropCatalog.Get(prop.Id);
-            Texture2D texture = ArtLibrary.StreetProp(prop.Id, prop.Seed);
-            Node2D holder = new() { Position = prop.Position };
-            holder.AddChild(new Sprite2D { Texture = ArtLibrary.Shadow(Math.Max(10, def.FootWidth)), Position = new Vector2(0, -2), ZIndex = -1, Modulate = new Color(1, 1, 1, 0.8f) });
-            holder.AddChild(new Sprite2D { Texture = texture, Centered = false, Position = new Vector2(-def.Width / 2f, -def.Height), FlipH = prop.Flip });
-            cityEntities.AddChild(holder);
-        }
-    }
-
-    private void UpdateStreaming()
-    {
-        Vector2 center = Local.Zone == 0 ? Local.Position : Vector2.Zero;
-        int painted = 0;
-        foreach (BuildingInfo building in City.Buildings)
-        {
-            if (building.IsManor || facadeSprites.ContainsKey(building.Id))
-            {
-                continue;
-            }
-
-            if (Local.Zone == 0 && Math.Abs(building.CenterX - center.X) < 760 && Math.Abs(building.BaseY - center.Y) < 520)
-            {
-                EnsureFacade(building);
-                painted++;
-                if (painted >= 2)
-                {
-                    break;
-                }
-            }
-        }
-    }
-
     private void UpdateCamera(float dt)
     {
+        ZoneInfo zone = City.Zones[Local.Zone];
         Vector2 target;
-        if (Local.Zone == 0)
+        switch (zone.Kind)
         {
-            Rect2 bounds = City.Bounds;
-            float x = Math.Clamp(Local.Position.X, bounds.Position.X + 320, bounds.End.X - 320);
-            float y = Math.Clamp(Local.Position.Y - 26, bounds.Position.Y + 180, bounds.End.Y - 180);
-            target = new Vector2(x, y);
-        }
-        else
-        {
-            InteriorLayout layout = Interior(City.Buildings[Local.Zone - 1]);
-            float x = layout.Width <= 640 ? layout.Width / 2f : Math.Clamp(Local.Position.X, 320, layout.Width - 320);
-            target = new Vector2(x, 128);
+            case ZoneKind.Street:
+                target = new Vector2(CameraX(zone), CityMap.ZoneHeight / 2f);
+                break;
+            case ZoneKind.Yard:
+                target = new Vector2(CameraX(zone), Math.Clamp(Local.Position.Y - 26, 180, zone.Height - 180));
+                break;
+            default:
+                target = new Vector2(CameraX(zone), zone.Height <= 360 ? zone.Height / 2f : Math.Clamp(Local.Position.Y - 30, 180, zone.Height - 180));
+                break;
         }
 
         Vector2 current = camera.Position;
@@ -388,19 +297,19 @@ public partial class GameWorld : Node2D
         camera.Offset = new Vector2(MathF.Round(shake.X), MathF.Round(shake.Y));
     }
 
+    private float CameraX(ZoneInfo zone)
+        => zone.Width <= 640 ? zone.Width / 2f : Math.Clamp(Local.Position.X, 320, zone.Width - 320);
+
     private void ApplyLocalZone()
     {
         int zone = Local.Zone;
-        cityView.Visible = zone == 0;
-        foreach ((int id, (InteriorLayout Layout, InteriorView? View) entry) in interiors)
+        EnsureView(zone);
+        foreach ((int id, ZoneView view) in views)
         {
-            if (entry.View != null)
-            {
-                entry.View.Visible = id + 1 == zone;
-            }
+            view.Visible = id == zone;
         }
 
-        Hud.SetIndoors(zone != 0);
+        Hud.SetIndoors(City.Zones[zone].IsRoom);
         camera.ForceUpdateScroll();
     }
 

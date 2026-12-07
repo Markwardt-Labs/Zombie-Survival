@@ -42,4 +42,6 @@ public sealed record DoorSave
     public int Barricade { get; init; }
 
     public bool Broken { get; init; }
+
+    public bool Open { get; init; }
 }

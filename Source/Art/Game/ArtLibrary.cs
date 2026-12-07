@@ -13,6 +13,8 @@ public static class ArtLibrary
 
     private static ManorInterior? manorInterior;
 
+    private static readonly Dictionary<int, ManorArt> manorExteriors = [];
+
     public static GroundSet Ground => ground ??= BuildGround();
 
     public static FigureFrames Survivor(SurvivorLook look, WeaponStyle weapon)
@@ -65,6 +67,17 @@ public static class ArtLibrary
         }
 
         return info;
+    }
+
+    public static ManorArt ManorExterior(int seed)
+    {
+        if (!manorExteriors.TryGetValue(seed, out ManorArt? art))
+        {
+            art = ManorArt.Build(seed);
+            manorExteriors[seed] = art;
+        }
+
+        return art;
     }
 
     public static ManorInterior ManorInside => manorInterior ??= ManorInterior.Build(1);
@@ -152,4 +165,31 @@ public static class ArtLibrary
             Decals = art.Decals,
         };
     }
+
+    public static Texture2D AlleyWall(int seed)
+        => Cached($"aw{seed % 3}", () => BackdropArt.AlleyWall(seed % 3).ToTexture());
+
+    public static Texture2D AlleyNorth(int seed)
+        => Cached($"an{seed % 3}", () => BackdropArt.AlleyNorth(seed % 3).ToTexture());
+
+    public static Texture2D FenceTile(int seed)
+        => Cached($"ft{((seed % 4) + 4) % 4}", () => BackdropArt.FenceTile(((seed % 4) + 4) % 4).ToTexture());
+
+    public static Texture2D FenceGapAlley(int seed)
+        => Cached($"fa{seed % 2}", () => BackdropArt.FenceGapAlley(seed % 2).ToTexture());
+
+    public static Texture2D FenceGapService(int seed)
+        => Cached($"fs{seed % 2}", () => BackdropArt.FenceGapService(seed % 2).ToTexture());
+
+    public static Texture2D FrontWallStrip(int seed)
+        => Cached($"fw{seed % 2}", () => BackdropArt.FrontWallStrip(seed % 2).ToTexture());
+
+    public static Texture2D FrontDoor(bool open)
+        => Cached($"fd{open}", () => BackdropArt.FrontDoor(open).ToTexture());
+
+    public static Texture2D SideDoor(bool open)
+        => Cached($"sd{open}", () => BackdropArt.SideDoor(open).ToTexture());
+
+    public static Texture2D StreetEnd(int seed)
+        => Cached($"se{seed % 2}", () => BackdropArt.StreetEnd(seed % 2).ToTexture());
 }

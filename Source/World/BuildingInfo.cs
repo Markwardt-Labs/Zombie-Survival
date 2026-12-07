@@ -15,13 +15,12 @@ public sealed class BuildingInfo
 
     public required float CenterX { get; init; }
 
-    public required float BaseY { get; init; }
-
     public required Infestation Infestation { get; init; }
 
-    public required int Row { get; init; }
+    /// <summary>Gets the zone id of the street the building stands on.</summary>
+    public required int Street { get; init; }
 
-    /// <summary>Gets or sets the x of the front door in the street; set once the facade is painted.</summary>
+    /// <summary>Gets or sets the x of the front door in the street.</summary>
     public float DoorX { get; set; }
 
     public int DoorWidth { get; set; } = 28;
@@ -30,11 +29,11 @@ public sealed class BuildingInfo
 
     public int Height { get; set; } = 150;
 
+    /// <summary>Gets the id of the front door gate in the street, or minus one before it exists.</summary>
+    public int FrontGate { get; set; } = -1;
+
+    /// <summary>Gets the zone ids of the rooms, the first being the one the front door leads to.</summary>
+    public List<int> Rooms { get; } = [];
+
     public bool IsManor => Type == BuildingType.Manor;
-
-    /// <summary>Gets the zone id players are in while inside this building.</summary>
-    public int Zone => Id + 1;
-
-    /// <summary>Gets the world position of the front door at street level.</summary>
-    public Vector2 DoorPosition => new(DoorX, BaseY + 6);
 }

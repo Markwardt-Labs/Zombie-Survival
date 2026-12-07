@@ -111,6 +111,15 @@ public partial class AutoPilot : Node
             case "walk":
                 await Walk(world);
                 break;
+            case "gates":
+                await Gates(world);
+                break;
+            case "doors":
+                await Doors(world);
+                break;
+            case "siege":
+                await Siege(world);
+                break;
             case "host":
                 await Wait(double.Parse(arguments.GetValueOrDefault("time", "30"), System.Globalization.CultureInfo.InvariantCulture));
                 Shot("host");
@@ -134,18 +143,135 @@ public partial class AutoPilot : Node
     private async Task Street(GameWorld world)
     {
         Shot("street0");
-        world.DebugTeleport(0, new Vector2(1200, CityMap.StreetCenter(3)));
+        float lane = CityMap.LaneY;
+        world.DebugTeleport(3, new Vector2(1200, lane));
         await Wait(1.5);
         Shot("street1");
-        world.DebugTeleport(0, new Vector2(2400, CityMap.StreetCenter(2)));
+        world.DebugTeleport(2, new Vector2(2400, lane));
         await Wait(1.5);
         Shot("street2");
-        world.DebugTeleport(0, new Vector2(3600, CityMap.StreetCenter(1) - 10));
+        world.DebugTeleport(1, new Vector2(3600, lane));
         await Wait(1.5);
         Shot("street3");
-        world.DebugTeleport(0, new Vector2(world.City.Avenues[3].CenterX, CityMap.StreetTop(2) - 40));
+        GateInfo alley = world.City.Zones[2].Gates.First(g => g.Kind == GateKind.Alley && g.Side == GateSide.North);
+        world.DebugTeleport(2, new Vector2(alley.Position, CityMap.FloorTop + 14));
         await Wait(1.5);
-        Shot("avenue");
+        Shot("alley_north");
+        GateInfo south = world.City.Zones[2].Gates.First(g => g.Kind == GateKind.Alley && g.Side == GateSide.South);
+        world.DebugTeleport(2, new Vector2(south.Position, CityMap.FloorBottom - 20));
+        await Wait(1.5);
+        Shot("alley_south");
+        world.DebugTeleport(0, new Vector2(world.City.Manor.StreetGateX - 200, lane));
+        await Wait(1.5);
+        Shot("manor_front");
+    }
+
+    private async Task Gates(GameWorld world)
+    {
+        CityMap city = world.City;
+        int checkedPairs = 0;
+        int problems = 0;
+        foreach (GateInfo gate in city.Gates)
+        {
+            GateInfo other = city.Gates[gate.Target];
+            if (other.Target != gate.Id || other.Side != gate.Side.Opposite || other.DoorId != gate.DoorId)
+            {
+                problems++;
+                GD.PrintErr($"gate {gate.Id} is not paired correctly with {other.Id}");
+            }
+
+            ZoneInfo zone = city.Zones[gate.ZoneId];
+            if (!zone.CanStand(zone.Arrival(gate)))
+            {
+                problems++;
+                GD.PrintErr($"gate {gate.Id} in zone {zone.Id} arrives on blocked ground at {zone.Arrival(gate)}");
+            }
+
+            checkedPairs++;
+        }
+
+        GD.Print($"gates checked={checkedPairs} problems={problems}");
+        BuildingInfo building = city.Buildings.First(b => b.Type == BuildingType.House);
+        world.DebugTeleport(building.Street, new Vector2(building.DoorX, CityMap.FloorTop + 12));
+        await Wait(0.5);
+        Shot("gates_street");
+        world.DebugGate(building.FrontGate);
+        await Wait(0.5);
+        Shot("gates_inside");
+        GD.Print($"inside zone={world.Local.Zone} at {world.Local.Position}");
+        GateInfo back = city.Gates[city.Gates[building.FrontGate].Target];
+        world.DebugGate(back.Id);
+        await Wait(0.5);
+        GD.Print($"back outside zone={world.Local.Zone} at {world.Local.Position}");
+        Shot("gates_back");
+    }
+
+    private async Task Hold(string action, double seconds)
+    {
+        Input.ActionPress(action);
+        await Wait(seconds);
+        Input.ActionRelease(action);
+        await Wait(0.5);
+    }
+
+    private async Task Doors(GameWorld world)
+    {
+        CityMap city = world.City;
+        BuildingInfo building = city.Buildings.First(b => b.Type == BuildingType.House && b.Street > 0);
+        world.DebugTeleport(building.Street, new Vector2(building.DoorX, CityMap.FloorTop + 40));
+        await Wait(0.6);
+        await Hold(GameInput.Up, 1.2);
+        GD.Print($"after walking up into the house: zone={world.Local.Zone} room={city.Zones[world.Local.Zone].IsRoom} door open={world.Door(city.Gates[building.FrontGate].DoorId).Open}");
+        Shot("doors_inside");
+        await Hold(GameInput.Down, 2.5);
+        GD.Print($"after walking down out of the house: zone={world.Local.Zone} street={building.Street} pos={world.Local.Position} door x={building.DoorX}");
+        Shot("doors_outside");
+        GateInfo alley = city.Zones[building.Street].Gates.FirstOrDefault(g => g.Kind == GateKind.Alley && g.Side == GateSide.North)!;
+        if (building.Street > 0 && alley != null)
+        {
+            world.DebugTeleport(building.Street, new Vector2(alley.Position, CityMap.FloorTop + 40));
+            await Wait(0.4);
+            await Hold(GameInput.Up, 1.2);
+            GD.Print($"alley up: zone={world.Local.Zone} (street above is {building.Street - 1}) pos={world.Local.Position} alley x={alley.Position}");
+            Shot("doors_alley_up");
+            await Hold(GameInput.Down, 2.5);
+            GD.Print($"alley back: zone={world.Local.Zone} pos={world.Local.Position}");
+        }
+
+        ZoneInfo entry = city.Zones[building.Rooms[0]];
+        GateInfo? side = entry.Gates.FirstOrDefault(g => g.Kind == GateKind.RoomDoor && !g.Side.IsHorizontalEdge);
+        if (side != null)
+        {
+            world.DebugTeleport(entry.Id, entry.Arrival(side));
+            await Wait(0.4);
+            string push = side.Side == GateSide.East ? GameInput.Right : GameInput.Left;
+            await Hold(push, 1.2);
+            GD.Print($"side door {side.Side}: zone={world.Local.Zone} expected={city.Other(side).ZoneId} pos={world.Local.Position}");
+            Shot("doors_side");
+            string back = side.Side == GateSide.East ? GameInput.Left : GameInput.Right;
+            await Hold(back, 2.5);
+            GD.Print($"side door back: zone={world.Local.Zone} expected={entry.Id}");
+        }
+    }
+
+    private async Task Siege(GameWorld world)
+    {
+        CityMap city = world.City;
+        BuildingInfo building = city.Buildings.First(b => b.Type == BuildingType.House);
+        GateInfo front = city.Gates[building.FrontGate];
+        world.DebugTeleport(building.Rooms[0], city.Zones[building.Rooms[0]].Arrival(city.Other(front)));
+        world.DebugCloseDoor(front.DoorId);
+        world.DebugPhase(DirectorPhase.Horde);
+        await Wait(0.5);
+        Vector2 spot = new(building.DoorX, CityMap.LaneY);
+        world.DebugSpawnAt(building.Street, spot + new Vector2(120, 0), 3);
+        for (int i = 0; i < 8; i++)
+        {
+            await Wait(4);
+            DoorState door = world.Door(front.DoorId);
+            GD.Print($"t={(i + 1) * 4}s door hp={door.Health:0}/{door.MaxHealth:0} broken={door.Broken} zombiesInside={world.ZombiesInBuilding(building)} {world.DebugSummary()}");
+            Shot($"siege{i}");
+        }
     }
 
     private async Task Walk(GameWorld world)
@@ -172,16 +298,21 @@ public partial class AutoPilot : Node
                 continue;
             }
 
-            world.DebugTeleport(0, new Vector2(building.CenterX, building.BaseY + 40));
+            world.DebugTeleport(building.Street, new Vector2(building.DoorX, CityMap.FloorTop + 30));
             await Wait(0.4);
             Shot($"outside_{type}");
-            world.DebugEnter(building.Id);
+            world.DebugGate(building.FrontGate);
             await Wait(0.8);
             Shot($"inside_{type}_a");
-            InteriorLayout layout = world.Interior(building);
-            world.DebugTeleport(building.Zone, new Vector2(Math.Min(layout.Width - 200, 500), InteriorLayout.FloorTop + 60));
-            await Wait(0.6);
-            Shot($"inside_{type}_b");
+            ZoneInfo entry = world.City.Zones[world.Local.Zone];
+            GateInfo? onward = entry.Gates.FirstOrDefault(g => g.Kind == GateKind.RoomDoor);
+            if (onward != null)
+            {
+                world.DebugGate(onward.Id);
+                await Wait(0.6);
+                Shot($"inside_{type}_b");
+            }
+
             shown++;
             if (shown >= int.Parse(arguments.GetValueOrDefault("count", "4"), System.Globalization.CultureInfo.InvariantCulture))
             {
@@ -192,7 +323,7 @@ public partial class AutoPilot : Node
 
     private async Task Combat(GameWorld world)
     {
-        world.DebugTeleport(0, new Vector2(1200, CityMap.StreetCenter(3)));
+        world.DebugTeleport(3, new Vector2(1200, CityMap.LaneY));
         await Wait(0.5);
         world.DebugSpawn(4, ZombieKind.Walker, 150, true);
         world.DebugSpawn(1, ZombieKind.Runner, 220, true);
@@ -211,7 +342,7 @@ public partial class AutoPilot : Node
 
     private async Task Horde(GameWorld world)
     {
-        world.DebugTeleport(0, new Vector2(1500, CityMap.StreetCenter(3)));
+        world.DebugTeleport(3, new Vector2(1500, CityMap.LaneY));
         world.DebugPhase(DirectorPhase.Warning);
         await Wait(1.0);
         Shot("horde_warning");
@@ -225,30 +356,30 @@ public partial class AutoPilot : Node
     private async Task Manor(GameWorld world)
     {
         ManorGrounds manor = world.City.Manor;
-        world.DebugTeleport(0, new Vector2(manor.GateX, manor.FenceY + 40));
+        world.DebugTeleport(manor.StreetZone, new Vector2(manor.StreetGateX, CityMap.FloorTop + 30));
         await Wait(1.2);
         Shot("manor_gate");
-        world.DebugTeleport(0, new Vector2(manor.GateX, manor.FenceY - 80));
+        world.DebugGate(manor.StreetGate);
         await Wait(1.2);
         Shot("manor_yard");
-        world.DebugTeleport(0, new Vector2(manor.GateX, manor.HouseBaseY + 40));
+        world.DebugTeleport(manor.YardZone, new Vector2(manor.YardGateX, manor.HouseBaseY + 60));
         await Wait(1.2);
         Shot("manor_house");
         world.DebugStash("planks", 30);
         world.DebugStash("scrap", 30);
         world.DebugStash("nails", 40);
         world.DebugStash("cloth", 20);
-        world.DebugEnter(manor.BuildingId);
+        world.DebugGate(manor.HouseGate);
         await Wait(1);
         Shot("manor_inside0");
-        InteriorLayout layout = world.Interior(world.City.Buildings[manor.BuildingId]);
-        foreach ((float x, string name) in new[] { (700f, "hall"), (1130f, "kitchen"), (1500f, "workshop"), (1880f, "study"), (2300f, "bedroom") })
+        string[] names = ["hall", "kitchen", "dining", "study", "bedroom", "workshop"];
+        BuildingInfo house = world.City.Buildings[manor.BuildingId];
+        for (int i = 0; i < house.Rooms.Count; i++)
         {
-            world.DebugTeleport(manor.BuildingId + 1, new Vector2(x, InteriorLayout.FloorTop + 80));
+            ZoneInfo room = world.City.Zones[house.Rooms[i]];
+            world.DebugTeleport(room.Id, new Vector2(room.Width / 2f, room.Floor.End.Y - 40));
             await Wait(0.6);
-            Shot($"manor_{name}");
+            Shot($"manor_{names[i]}");
         }
-
-        _ = layout;
     }
 }

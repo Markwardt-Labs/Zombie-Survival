@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>A searchable piece of furniture.</summary>
+/// <summary>A searchable piece of furniture, numbered within its room.</summary>
 public sealed record ContainerInfo
 {
     public required int Id { get; init; }

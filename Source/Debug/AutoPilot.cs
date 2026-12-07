@@ -82,6 +82,32 @@ public partial class AutoPilot : Node
     }
 
     /// <summary>Paints facades of the kinds named by --kinds (default all) for several seeds into one sheet, a row per kind.</summary>
+    /// <summary>Paints the walk, sprint and search frames of a survivor, unarmed and with a bat and a knife, into one sheet.</summary>
+    private void MotionGallery()
+    {
+        WeaponStyle[] weapons = [WeaponStyle.None, WeaponStyle.Bat, WeaponStyle.Knife];
+        SurvivorLook look = new() { Female = false, HairStyle = 1, HairColor = 1, Shirt = 2, Pant = 1, Skin = 2 };
+        Image sheet = Image.CreateEmpty(6 * 64 * 2, weapons.Length * 3 * 64 * 2, false, Image.Format.Rgba8);
+        sheet.Fill(new Color(0.45f, 0.5f, 0.55f));
+        for (int w = 0; w < weapons.Length; w++)
+        {
+            FigureFrames frames = ArtLibrary.Survivor(look, weapons[w]);
+            Texture2D[][] rows = [frames.Walk, frames.Sprint, frames.Search];
+            for (int r = 0; r < rows.Length; r++)
+            {
+                for (int i = 0; i < rows[r].Length && i < 6; i++)
+                {
+                    Image image = rows[r][i].GetImage();
+                    image.Resize(128, 128, Image.Interpolation.Nearest);
+                    sheet.BlendRect(image, new Rect2I(Vector2I.Zero, image.GetSize()), new Vector2I(i * 128, ((w * 3) + r) * 128));
+                }
+            }
+        }
+
+        sheet.SavePng($"{output}/motions.png");
+        GD.Print("shot motions");
+    }
+
     private void Gallery()
     {
         string[] names = arguments.GetValueOrDefault("kinds", string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries);
@@ -179,6 +205,12 @@ public partial class AutoPilot : Node
             return;
         }
 
+        if (scenario == "motiongallery")
+        {
+            MotionGallery();
+            return;
+        }
+
         if (scenario == "alleygallery")
         {
             AlleyGallery();
@@ -253,6 +285,9 @@ public partial class AutoPilot : Node
                 break;
             case "respawn":
                 await Respawn(world);
+                break;
+            case "motions":
+                await Motions(world);
                 break;
             case "hide":
                 await Hide(world);
@@ -788,6 +823,34 @@ public partial class AutoPilot : Node
         world.RespawnLocal();
         await Wait(0.3);
         GD.Print($"after the button: dead={world.Local.Dead}");
+    }
+
+    private async Task Motions(GameWorld world)
+    {
+        world.DebugTeleport(2, new Vector2(900, CityMap.LaneY));
+        await Wait(0.5);
+        Input.ActionPress(GameInput.Right);
+        await Wait(0.4);
+        GD.Print($"walking clip={world.Local.Clip}");
+        Shot("motion_walk");
+        Input.ActionPress(GameInput.Sprint);
+        await Wait(0.5);
+        GD.Print($"sprinting clip={world.Local.Clip}");
+        Shot("motion_sprint");
+        Input.ActionRelease(GameInput.Sprint);
+        Input.ActionRelease(GameInput.Right);
+        CityMap city = world.City;
+        ZoneInfo room = city.Zones.First(z => z.IsRoom && !city.Buildings[z.BuildingId].IsManor && z.Containers.Count > 0);
+        ContainerInfo container = room.Containers[0];
+        world.DebugTeleport(room.Id, container.UsePoint);
+        await Wait(0.6);
+        GD.Print($"container prompt={world.PromptText}");
+        Input.ParseInputEvent(new InputEventAction { Action = GameInput.Interact, Pressed = true });
+        await Wait(0.1);
+        Input.ParseInputEvent(new InputEventAction { Action = GameInput.Interact, Pressed = false });
+        await Wait(0.45);
+        GD.Print($"searching clip={world.Local.Clip} busy={world.Local.Busy}");
+        Shot("motion_search");
     }
 
     private async Task Hide(GameWorld world)

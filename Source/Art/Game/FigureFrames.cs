@@ -13,6 +13,10 @@ public sealed class FigureFrames
 
     public required Texture2D[] Die { get; init; }
 
+    public required Texture2D[] Sprint { get; init; }
+
+    public required Texture2D[] Search { get; init; }
+
     public required int HitFrame { get; init; }
 
     public required Vector2 Feet { get; init; }

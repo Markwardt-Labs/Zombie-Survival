@@ -314,7 +314,7 @@ public partial class PlayerActor : Node2D
             return;
         }
 
-        sprite.Play(moving ? (sprinting ? AnimClip.Run : AnimClip.Walk) : AnimClip.Idle);
+        sprite.Play(moving ? (sprinting ? AnimClip.Run : AnimClip.Walk) : Busy ? AnimClip.Search : AnimClip.Idle);
     }
 
     private void StartAttack()

@@ -30,6 +30,8 @@ public partial class CharacterEditor : HBoxContainer
         motions.AddThemeConstantOverride("separation", 3);
         motions.AddChild(UiKit.Button("Idle", () => preview.Loop(AnimClip.Idle), 0, 22));
         motions.AddChild(UiKit.Button("Walk", () => preview.Loop(AnimClip.Walk), 0, 22));
+        motions.AddChild(UiKit.Button("Sprint", () => preview.Loop(AnimClip.Run), 0, 22));
+        motions.AddChild(UiKit.Button("Search", () => preview.Loop(AnimClip.Search), 0, 22));
         motions.AddChild(UiKit.Button("Swing", preview.Swing, 0, 22));
         motions.AddChild(UiKit.Button("Turn", preview.Turn, 0, 22));
         left.AddChild(motions);

@@ -10,4 +10,7 @@ public enum AnimClip : byte
     Die = 4,
     Rise = 5,
     Run = 6,
+
+    /// <summary>Crouching and rummaging, shown while searching a container or pushing furniture.</summary>
+    Search = 7,
 }

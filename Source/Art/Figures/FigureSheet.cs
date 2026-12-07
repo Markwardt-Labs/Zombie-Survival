@@ -7,8 +7,10 @@ public sealed class FigureSheet
 
     public static readonly Vector2 Feet = new(32, 61);
 
-    private FigureSheet(Texture2D[] idle, Texture2D[] walk, Texture2D[] attack, Texture2D[] hurt, Texture2D[] die)
+    private FigureSheet(Texture2D[] idle, Texture2D[] walk, Texture2D[] attack, Texture2D[] hurt, Texture2D[] die, Texture2D[] sprint, Texture2D[] search)
     {
+        Sprint = sprint;
+        Search = search;
         Idle = idle;
         Walk = walk;
         Attack = attack;
@@ -28,6 +30,12 @@ public sealed class FigureSheet
     public Texture2D[] Hurt { get; }
 
     public Texture2D[] Die { get; }
+
+    /// <summary>Gets the sprint frames, which are the walk for kinds that only walk.</summary>
+    public Texture2D[] Sprint { get; }
+
+    /// <summary>Gets the search frames, which are the idle for kinds that never search.</summary>
+    public Texture2D[] Search { get; }
 
     private static FigureBuffer Settled(FigureRenderer renderer, FigurePose pose, FigurePose? previous, bool exact)
     {
@@ -62,11 +70,16 @@ public sealed class FigureSheet
         Texture2D[] Frames(FigurePose[] poses, bool swoosh = false, int settle = -1)
             => poses.Select((pose, i) => (Texture2D)Settled(renderer, pose, swoosh && i is 2 or 3 or 4 ? poses[i - 1] : null, settle >= 0 && i >= settle).ToTexture()).ToArray();
         FigurePose[] attack = FigureAnimator.Attack(look.Kind, held);
+        Texture2D[] idle = Frames(FigureAnimator.Idle(look.Kind, held));
+        Texture2D[] walk = Frames(FigureAnimator.Walk(look.Kind, held));
+        bool survivor = look.Kind == FigureKind.Survivor;
         return new FigureSheet(
-            Frames(FigureAnimator.Idle(look.Kind, held)),
-            Frames(FigureAnimator.Walk(look.Kind, held)),
+            idle,
+            walk,
             Frames(attack, true),
             Frames(FigureAnimator.Hurt(look.Kind, held)),
-            Frames(FigureAnimator.Die(look.Kind, held), false, 4));
+            Frames(FigureAnimator.Die(look.Kind, held), false, 4),
+            survivor ? Frames(FigureAnimator.Sprint(look.Kind, held)) : walk,
+            survivor ? Frames(FigureAnimator.Search(look.Kind, held)) : idle);
     }
 }

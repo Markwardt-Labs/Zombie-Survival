@@ -53,11 +53,61 @@ internal static class FigureAnimator
     }
 
     public static FigurePose[] Walk(FigureKind kind, FigureWeapon weapon)
+        => Gait(kind, weapon, false);
+
+    /// <summary>Builds the sprint of a survivor: a long, driving stride low and leaning into the run with the elbows bent and pumping. Other kinds only have the walk.</summary>
+    public static FigurePose[] Sprint(FigureKind kind, FigureWeapon weapon)
+        => Gait(kind, weapon, kind == FigureKind.Survivor);
+
+    /// <summary>Builds the search of a survivor: crouched low over the work, head down, hands reaching in and out. Other kinds only have the idle.</summary>
+    public static FigurePose[] Search(FigureKind kind, FigureWeapon weapon)
+    {
+        if (kind != FigureKind.Survivor)
+        {
+            return Idle(kind, weapon);
+        }
+
+        FigureSpec spec = FigureSpec.For(kind);
+        FigurePose stand = Stand(kind, weapon, spec);
+        FigurePose[] poses = new FigurePose[6];
+        for (int i = 0; i < 6; i++)
+        {
+            float theta = i / 6f * 2f * MathF.PI;
+            Vector2 fn = new(32f + 6f, spec.AnkleY);
+            Vector2 ff = new(32f - 5f, spec.AnkleY);
+            float hipX = 30.5f;
+            FigurePose p = stand with
+            {
+                HipX = hipX,
+                HipY = HipY(spec, hipX, fn, ff, 0.8f),
+                FootN = fn,
+                FootF = ff,
+                Lean = 0.52f + (0.05f * MathF.Sin(theta * 2f)),
+                HeadTilt = 0.3f,
+                HeadFwd = 1.6f,
+                Breath = 0.5f + (0.5f * MathF.Sin(theta)),
+                HairSwing = 0.5f * MathF.Sin(theta),
+                ArmFAngle = R(62f + (40f * MathF.Sin(theta))),
+                ArmFReach = 0.62f + (0.2f * MathF.Sin(theta + 1f)),
+            };
+            if (weapon == FigureWeapon.None)
+            {
+                p = p with { ArmNAngle = R(58f + (40f * MathF.Sin(theta + MathF.PI))), ArmNReach = 0.62f + (0.2f * MathF.Sin(theta + 1f + MathF.PI)) };
+            }
+
+            poses[i] = p;
+        }
+
+        return poses;
+    }
+
+    private static FigurePose[] Gait(FigureKind kind, FigureWeapon weapon, bool sprint)
     {
         FigureSpec spec = FigureSpec.For(kind);
         FigurePose stand = Stand(kind, weapon, spec);
         (float stride, float lift, float factor, float armAmp, float drag) = kind switch
         {
+            FigureKind.Survivor when sprint => (8.4f, 5.6f, 0.86f, R(66f), 0f),
             FigureKind.Survivor => (5.4f, 3.4f, 0.95f, R(32f), 0f),
             FigureKind.Walker => (3.4f, 1.8f, 0.93f, R(6f), 1f),
             FigureKind.Runner => (7.5f, 4.8f, 0.84f, R(52f), 0f),
@@ -77,7 +127,7 @@ internal static class FigureAnimator
             float hipX = stand.HipX;
             Vector2 fn = Plant(spec, new Vector2(32f + xn, spec.AnkleY - ln), an);
             Vector2 ff = Plant(spec, new Vector2(32f + xf, spec.AnkleY - lf), af);
-            float bob = kind switch { FigureKind.Brute => -0.4f * MathF.Cos(phase * 4f * MathF.PI), FigureKind.Runner => -0.6f * MathF.Cos(phase * 4f * MathF.PI), _ => 0f };
+            float bob = sprint ? -1.1f * MathF.Cos(phase * 4f * MathF.PI) : kind switch { FigureKind.Brute => -0.4f * MathF.Cos(phase * 4f * MathF.PI), FigureKind.Runner => -0.6f * MathF.Cos(phase * 4f * MathF.PI), _ => 0f };
             float theta = phase * 2f * MathF.PI;
             FigurePose p = stand with
             {
@@ -92,17 +142,20 @@ internal static class FigureAnimator
             float sf = xf / stride;
             if (kind == FigureKind.Survivor)
             {
-                p = p with { ArmFAngle = (-armAmp * sf) + stand.ArmFAngle, ArmFReach = 0.93f - (0.08f * MathF.Max(0f, sf)) };
+                float reach = sprint ? 0.66f : 0.93f;
+                float swing = sprint ? 0.1f : 0.08f;
+                p = p with { ArmFAngle = (-armAmp * sf) + stand.ArmFAngle + (sprint ? R(38f) : 0f), ArmFReach = reach - (swing * MathF.Max(0f, sf)) };
                 if (weapon == FigureWeapon.None)
                 {
-                    p = p with { ArmNAngle = -armAmp * sn, ArmNReach = 0.93f - (0.08f * MathF.Max(0f, sn)) };
+                    p = p with { ArmNAngle = (-armAmp * sn) + (sprint ? R(38f) : 0f), ArmNReach = reach - (swing * MathF.Max(0f, sn)) };
                 }
                 else
                 {
-                    p = p with { ArmNAngle = stand.ArmNAngle + (0.07f * MathF.Sin(theta * 2f)), WeaponAngle = stand.WeaponAngle + (0.05f * MathF.Sin((theta * 2f) + 1f)) };
+                    float shake = sprint ? 2.5f : 1f;
+                    p = p with { ArmNAngle = stand.ArmNAngle + (0.07f * shake * MathF.Sin(theta * 2f)), WeaponAngle = stand.WeaponAngle + (0.05f * shake * MathF.Sin((theta * 2f) + 1f)) };
                 }
 
-                p = p with { Lean = stand.Lean + 0.03f, HeadTilt = -0.02f };
+                p = p with { Lean = stand.Lean + (sprint ? 0.26f : 0.03f), HeadTilt = sprint ? -0.1f : -0.02f, HeadFwd = sprint ? 1.2f : 0f, HairSwing = sprint ? 1.6f * -MathF.Cos(theta * 2f) : p.HairSwing };
             }
             else if (kind == FigureKind.Walker)
             {

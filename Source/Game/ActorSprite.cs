@@ -98,9 +98,16 @@ public partial class ActorSprite : Node2D
         switch (clip)
         {
             case AnimClip.Walk:
-            case AnimClip.Run:
                 list = frames.Walk;
-                frame = (int)(at * (clip == AnimClip.Run ? 13f : 9f)) % list.Length;
+                frame = (int)(at * 9f) % list.Length;
+                break;
+            case AnimClip.Run:
+                list = frames.Sprint;
+                frame = (int)(at * 12f) % list.Length;
+                break;
+            case AnimClip.Search:
+                list = frames.Search;
+                frame = (int)(at * 6.5f) % list.Length;
                 break;
             case AnimClip.Attack:
                 list = frames.Attack;

@@ -134,6 +134,8 @@ public static class ArtLibrary
             Attack = sheet.Attack,
             Hurt = sheet.Hurt,
             Die = sheet.Die,
+            Sprint = sheet.Sprint,
+            Search = sheet.Search,
             HitFrame = FigureSheet.AttackHitFrame,
             Feet = FigureSheet.Feet,
         };

@@ -13,6 +13,7 @@ internal static class FacadeOpenings
         bool boarded = f.Ruined(0.1f) && !arch;
         bool broken = !boarded && f.Ruined(0.13f);
         bool lit = !boarded && !broken && f.Chance(f.LitChance);
+        f.Record(x, y, w, h, false, boarded, bars);
         if (shutters && shutterRamp is Ramp sr)
         {
             Shutters(f, x, y, w, h, sr);

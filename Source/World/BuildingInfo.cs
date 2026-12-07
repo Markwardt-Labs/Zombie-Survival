@@ -29,6 +29,9 @@ public sealed class BuildingInfo
 
     public int Height { get; set; } = 150;
 
+    /// <summary>Gets or sets the number of floors, which matches the storeys of the facade.</summary>
+    public int Floors { get; set; } = 1;
+
     /// <summary>Gets the id of the front door gate in the street, or minus one before it exists.</summary>
     public int FrontGate { get; set; } = -1;
 

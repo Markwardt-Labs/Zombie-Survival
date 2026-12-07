@@ -28,24 +28,34 @@ public sealed class InteriorGenerator
         [RoomType.Manor] = [],
     };
 
+    /// <summary>How many times larger the inside of a building is than its facade.</summary>
+    public static readonly float Scale = 3.5f;
+
+    private static readonly float MinColumn = 230f;
+
+    private static readonly int MaxRooms = 8;
+
     private readonly SeededRandom random;
 
     private readonly BuildingInfo building;
 
     private readonly CityMap city;
 
+    private readonly FacadeInfo facade;
+
     private readonly List<ZoneInfo> rooms = [];
 
-    public InteriorGenerator(CityMap city, BuildingInfo building)
+    public InteriorGenerator(CityMap city, BuildingInfo building, FacadeInfo facade)
     {
         this.city = city;
         this.building = building;
+        this.facade = facade;
         random = SeededRandom.From(building.Seed, 5);
     }
 
     /// <summary>Creates the rooms of a building and joins them to each other and to the street.</summary>
-    public static void Generate(CityMap city, BuildingInfo building)
-        => new InteriorGenerator(city, building).Build();
+    public static void Generate(CityMap city, BuildingInfo building, FacadeInfo facade)
+        => new InteriorGenerator(city, building, facade).Build();
 
     /// <summary>Returns the room sequence used for a building type.</summary>
     public static RoomType[][] Programs(BuildingType type)
@@ -76,111 +86,130 @@ public sealed class InteriorGenerator
 
     private void Build()
     {
+        int floors = Math.Clamp(facade.Floors, 1, 4);
+        building.Floors = floors;
+        float footprint = MathF.Round(facade.Texture.GetWidth() * Scale);
+        float ratio = footprint / facade.Texture.GetWidth();
         RoomType[] program = random.Pick(Programs(building.Type));
-        int wanted = Math.Clamp((int)MathF.Round(building.Width / 95f), 2, program.Length);
-        List<RoomType> types = program.Take(Math.Max(2, wanted)).ToList();
-        int count = types.Count;
-        int rowCount = count <= 2 ? 1 : (random.Chance(0.5f) ? 2 : 1);
-        List<(int Col, int Row)> cells = [];
-        if (rowCount == 1)
+        bool hasVault = program.Contains(RoomType.Vault);
+        int columns = Math.Clamp((int)MathF.Round(footprint / 340f), 1, 3);
+        int rows = floors == 1 && (columns == 1 || hasVault || random.Chance(0.4f)) ? 2 : 1;
+        while (floors * rows * columns > MaxRooms)
         {
-            for (int i = 0; i < count; i++)
+            if (rows > 1)
             {
-                cells.Add((i, 0));
+                rows = 1;
             }
-        }
-        else
-        {
-            int bottom = (count + 1) / 2;
-            int top = count - bottom;
-            int offset = random.Int(0, bottom - top + 1);
-            for (int i = 0; i < bottom; i++)
+            else
             {
-                cells.Add((i, 1));
-            }
-
-            for (int j = 0; j < top; j++)
-            {
-                cells.Add((offset + j, 0));
+                columns--;
             }
         }
 
-        for (int i = 0; i < count; i++)
+        float doorFoot = facade.DoorCenterX * ratio;
+        List<(float Center, float Half)> blocked = [(doorFoot, (building.DoorWidth / 2f) + 60f)];
+        foreach (FacadeOpening opening in facade.Openings)
         {
-            rooms.Add(CreateRoom(types[i]));
+            blocked.Add((opening.CenterX * ratio, (new WindowInfo { Side = GateSide.South, Position = 0f, Kind = WindowPlanner.KindOf(opening) }.Width / 2f) + 18f));
         }
 
-        int bottomRow = cells.Max(c => c.Row);
-        for (int i = 0; i < count; i++)
+        float[] bounds = ChooseBounds(columns, footprint, blocked);
+        columns = bounds.Length - 1;
+        if (floors == 1 && columns == 1)
         {
-            for (int j = i + 1; j < count; j++)
+            rows = 2;
+        }
+
+        int frontRow = rows - 1;
+        int entryColumn = Math.Clamp(Enumerable.Range(0, columns).First(c => doorFoot < bounds[c + 1] || c == columns - 1), 0, columns - 1);
+        RoomType[,,] types = AssignTypes(program, floors, rows, columns, entryColumn);
+        ZoneInfo[,,] grid = new ZoneInfo[floors, rows, columns];
+        for (int level = 0; level < floors; level++)
+        {
+            for (int row = 0; row < rows; row++)
             {
-                if (cells[i].Row == cells[j].Row && Math.Abs(cells[i].Col - cells[j].Col) == 1)
+                for (int column = 0; column < columns; column++)
                 {
-                    bool iLeft = cells[i].Col < cells[j].Col;
-                    Link(iLeft ? rooms[i] : rooms[j], GateSide.East, iLeft ? rooms[j] : rooms[i], GateKind.RoomDoor, true);
+                    grid[level, row, column] = CreateRoom(types[level, row, column], bounds[column + 1] - bounds[column], level, floors);
+                    rooms.Add(grid[level, row, column]);
                 }
             }
         }
 
-        if (rowCount == 2)
+        for (int level = 0; level < floors; level++)
         {
-            List<(int Lower, int Upper)> pairs = [];
-            for (int i = 0; i < count; i++)
+            for (int row = 0; row < rows; row++)
             {
-                for (int j = 0; j < count; j++)
+                for (int column = 0; column + 1 < columns; column++)
                 {
-                    if (cells[i].Row == bottomRow && cells[j].Row == 0 && cells[i].Col == cells[j].Col)
+                    Link(grid[level, row, column], GateSide.East, grid[level, row, column + 1], GateKind.RoomDoor, true);
+                }
+            }
+
+            if (rows == 2)
+            {
+                int sure = random.Int(0, columns);
+                for (int column = 0; column < columns; column++)
+                {
+                    if (column == sure || random.Chance(0.5f))
                     {
-                        pairs.Add((i, j));
+                        Link(grid[level, 1, column], GateSide.North, grid[level, 0, column], GateKind.RoomDoor, true);
                     }
                 }
             }
-
-            random.Shuffle(pairs);
-            for (int k = 0; k < pairs.Count; k++)
-            {
-                if (k == 0 || random.Chance(0.5f))
-                {
-                    Link(rooms[pairs[k].Lower], GateSide.North, rooms[pairs[k].Upper], GateKind.RoomDoor, true);
-                }
-            }
         }
 
-        List<int> frontRow = Enumerable.Range(0, count).Where(i => cells[i].Row == bottomRow).ToList();
-        int entry = random.Pick(frontRow);
+        for (int level = 0; level + 1 < floors; level++)
+        {
+            AddStairs(grid, level, rows, columns);
+        }
+
+        ZoneInfo entry = grid[0, frontRow, entryColumn];
         ZoneInfo street = city.Zones[building.Street];
-        float entryX = PickAlong(rooms[entry], GateSide.South, null, 80, rooms[entry].Width - 80);
-        (GateInfo front, _) = city.Connect(street, GateSide.North, building.DoorX, rooms[entry], entryX, GateKind.FrontDoor, building.DoorWidth / 2f, true, building.Id);
+        float entryX = MathF.Round(doorFoot - bounds[entryColumn]);
+        (GateInfo front, _) = city.Connect(street, GateSide.North, building.DoorX, entry, entryX, GateKind.FrontDoor, building.DoorWidth / 2f, true, building.Id);
         building.FrontGate = front.Id;
         if (building.Street > 0 && random.Chance(0.55f))
         {
-            List<int> backRow = Enumerable.Range(0, count).Where(i => cells[i].Row == 0 && (rowCount == 2 || i != entry)).ToList();
-            float? streetX = backRow.Count > 0 ? city.ReserveBackDoor(building, building.Street - 1, random) : null;
+            List<ZoneInfo> backRooms = Enumerable.Range(0, columns).Select(c => grid[0, 0, c]).Where(r => rows == 2 || r.Id != entry.Id).ToList();
+            float? streetX = backRooms.Count > 0 ? city.ReserveBackDoor(building, building.Street - 1, random) : null;
             if (streetX != null)
             {
-                ZoneInfo room = rooms[random.Pick(backRow)];
+                ZoneInfo room = random.Pick(backRooms);
                 float roomX = PickAlong(room, GateSide.North, null, 80, room.Width - 80);
                 city.Connect(room, GateSide.North, roomX, city.Zones[building.Street - 1], streetX.Value, GateKind.BackDoor, 18, true, building.Id);
             }
         }
 
-        for (int i = 0; i < count; i++)
+        for (int level = 0; level < floors; level++)
         {
-            (int col, int row) = cells[i];
-            WindowPlanner.Plan(
-                rooms[i],
-                building.Type,
-                building.Ruin,
-                !cells.Any(c => c.Col == col && c.Row == row - 1),
-                !cells.Any(c => c.Col == col && c.Row == row + 1),
-                !cells.Any(c => c.Col == col - 1 && c.Row == row),
-                !cells.Any(c => c.Col == col + 1 && c.Row == row),
-                random);
+            for (int row = 0; row < rows; row++)
+            {
+                for (int column = 0; column < columns; column++)
+                {
+                    ZoneInfo room = grid[level, row, column];
+                    bool south = row == frontRow;
+                    List<WindowInfo>? frontWindows = null;
+                    if (south)
+                    {
+                        frontWindows = [];
+                        foreach (FacadeOpening opening in facade.Openings.Where(o => o.Floor == level))
+                        {
+                            float x = opening.CenterX * ratio;
+                            if (x >= bounds[column] && x < bounds[column + 1])
+                            {
+                                frontWindows.Add(WindowPlanner.FromFacade(opening, x - bounds[column], random));
+                            }
+                        }
+                    }
+
+                    WindowPlanner.Plan(room, building.Type, building.Ruin, row == 0, south, column == 0, column == columns - 1, random, frontWindows);
+                }
+            }
         }
 
-        building.Rooms.Add(rooms[entry].Id);
-        building.Rooms.AddRange(rooms.Where((_, i) => i != entry).Select(r => r.Id));
+        building.Rooms.Add(entry.Id);
+        building.Rooms.AddRange(rooms.Where(r => r.Id != entry.Id).Select(r => r.Id));
         foreach (ZoneInfo room in rooms)
         {
             Furnish(room);
@@ -193,11 +222,149 @@ public sealed class InteriorGenerator
         }
     }
 
-    private ZoneInfo CreateRoom(RoomType type)
+    private float[] ChooseBounds(int columns, float footprint, List<(float Center, float Half)> blocked)
     {
-        float width = MathF.Round(RoomWidth(type) + random.Range(0, 120));
+        for (int n = columns; n > 1; n--)
+        {
+            float[] bounds = new float[n + 1];
+            bounds[n] = footprint;
+            bool fits = true;
+            for (int i = 1; i < n && fits; i++)
+            {
+                float ideal = (footprint * i / n) + (random.Range(-0.12f, 0.12f) * footprint / n);
+                float low = bounds[i - 1] + MinColumn;
+                float high = footprint - ((n - i) * MinColumn);
+                float? found = null;
+                for (float d = 0f; d <= footprint && found == null && low <= high; d += 4f)
+                {
+                    foreach (float candidate in new[] { ideal - d, ideal + d })
+                    {
+                        if (candidate >= low && candidate <= high && blocked.All(b => Math.Abs(b.Center - candidate) >= b.Half))
+                        {
+                            found = candidate;
+                            break;
+                        }
+                    }
+                }
+
+                if (found == null)
+                {
+                    fits = false;
+                }
+                else
+                {
+                    bounds[i] = MathF.Round(found.Value);
+                }
+            }
+
+            if (fits)
+            {
+                return bounds;
+            }
+        }
+
+        return [0f, footprint];
+    }
+
+    private RoomType[,,] AssignTypes(RoomType[] program, int floors, int rows, int columns, int entryColumn)
+    {
+        RoomType[,,] types = new RoomType[floors, rows, columns];
+        int frontRow = rows - 1;
+        List<(int Row, int Column)> slots = [(frontRow, entryColumn)];
+        slots.AddRange(Enumerable.Range(0, columns).Where(c => c != entryColumn).Select(c => (frontRow, c)));
+        if (rows == 2)
+        {
+            slots.AddRange(Enumerable.Range(0, columns).Select(c => (0, c)));
+        }
+
+        List<RoomType> pool = program.Where(t => rows == 2 || t != RoomType.Vault).OrderBy(t => t == RoomType.Vault ? 1 : 0).ToList();
+        RoomType[] common = pool.Where(t => t != RoomType.Vault).ToArray();
+        for (int i = 0; i < slots.Count; i++)
+        {
+            types[0, slots[i].Row, slots[i].Column] = i < pool.Count ? pool[i] : random.Pick(common);
+        }
+
+        if (rows == 2 && pool.Contains(RoomType.Vault))
+        {
+            for (int column = 0; column < columns; column++)
+            {
+                if (types[0, 1, column] == RoomType.Vault)
+                {
+                    (types[0, 1, column], types[0, 0, column]) = (types[0, 0, column], RoomType.Vault);
+                }
+            }
+
+            bool placed = Enumerable.Range(0, columns).Any(c => types[0, 0, c] == RoomType.Vault);
+            if (!placed)
+            {
+                types[0, 0, columns - 1] = RoomType.Vault;
+            }
+        }
+
+        for (int level = 1; level < floors; level++)
+        {
+            RoomType[] upper = UpperRooms(building.Type);
+            random.Shuffle(upper);
+            int index = 0;
+            for (int row = 0; row < rows; row++)
+            {
+                for (int column = 0; column < columns; column++)
+                {
+                    types[level, row, column] = upper[index++ % upper.Length];
+                }
+            }
+        }
+
+        return types;
+    }
+
+    /// <summary>Returns the kinds of room found on the floors above the ground floor of a kind of building.</summary>
+    public static RoomType[] UpperRooms(BuildingType type)
+        => type switch
+        {
+            BuildingType.House or BuildingType.Cottage => [RoomType.Bedroom, RoomType.Bedroom, RoomType.Bathroom, RoomType.Living],
+            BuildingType.Apartments => [RoomType.Bedroom, RoomType.Living, RoomType.Kitchen, RoomType.Bathroom, RoomType.Bedroom],
+            BuildingType.Hotel => [RoomType.Bedroom, RoomType.Bedroom, RoomType.Bathroom, RoomType.Hall],
+            BuildingType.Office or BuildingType.Bank => [RoomType.Office, RoomType.Office, RoomType.Storage, RoomType.Bathroom],
+            BuildingType.PoliceStation => [RoomType.Office, RoomType.Cell, RoomType.Storage],
+            BuildingType.Clinic => [RoomType.Medical, RoomType.Medical, RoomType.Office, RoomType.Bathroom],
+            BuildingType.School => [RoomType.Classroom, RoomType.Classroom, RoomType.Library, RoomType.Hall],
+            BuildingType.Library => [RoomType.Library, RoomType.Office, RoomType.Library],
+            BuildingType.CornerShop or BuildingType.Bakery or BuildingType.Bar or BuildingType.Pharmacy or BuildingType.Laundromat or BuildingType.Diner or BuildingType.Supermarket => [RoomType.Living, RoomType.Bedroom, RoomType.Kitchen, RoomType.Storage],
+            _ => [RoomType.Storage, RoomType.Office, RoomType.Storage],
+        };
+
+    private void AddStairs(ZoneInfo[,,] grid, int level, int rows, int columns)
+    {
+        float chosen = 0f;
+        ZoneInfo? lower = null;
+        ZoneInfo? upper = null;
+        for (int attempt = 0; attempt < 40; attempt++)
+        {
+            int row = random.Int(0, rows);
+            int column = random.Int(0, columns);
+            ZoneInfo a = grid[level, row, column];
+            ZoneInfo b = grid[level + 1, row, column];
+            float x = MathF.Round(random.Range(90f, Math.Max(91f, a.Width - 90f)));
+            lower = a;
+            upper = b;
+            chosen = x;
+            if (a.Gates.Concat(b.Gates).All(g => g.Side != GateSide.North || Math.Abs(g.Position - x) > 110f))
+            {
+                break;
+            }
+        }
+
+        city.ConnectStairs(lower!, chosen, upper!, chosen, building.Id);
+    }
+
+    private ZoneInfo CreateRoom(RoomType type, float width, int level, int floors)
+    {
         float depth = random.Int(126, 167);
-        return city.AddZone(ZoneKind.Room, width, ZoneInfo.FloorTop + depth + 14, new Rect2(14, ZoneInfo.FloorTop + 6, width - 28, depth - 10), type, building.Id, seed: random.Int(1, 1000000), name: building.Name);
+        string name = floors == 1 || level == 0 ? building.Name : $"{building.Name}, floor {level + 1}";
+        ZoneInfo room = city.AddZone(ZoneKind.Room, width, ZoneInfo.FloorTop + depth + 14, new Rect2(14, ZoneInfo.FloorTop + 6, width - 28, depth - 10), type, building.Id, seed: random.Int(1, 1000000), name: name);
+        room.Level = level;
+        return room;
     }
 
     private void Link(ZoneInfo first, GateSide side, ZoneInfo second, GateKind kind, bool doored)
@@ -238,21 +405,6 @@ public sealed class InteriorGenerator
 
         return last;
     }
-
-    private float RoomWidth(RoomType type)
-        => type switch
-        {
-            RoomType.Bathroom => 210,
-            RoomType.Hall => 270,
-            RoomType.Cell => 290,
-            RoomType.Sanctuary => 400,
-            RoomType.Classroom => 360,
-            RoomType.Shop => 360,
-            RoomType.Garage => 380,
-            RoomType.Storage => 300,
-            RoomType.Bar => 360,
-            _ => 300,
-        };
 
     private static List<Rect2> Reserved(ZoneInfo zone)
     {
@@ -302,14 +454,14 @@ public sealed class InteriorGenerator
         }
 
         PropDef[] solidBack = optionalBack.Where(p => p.Blocks && p.Placement == PropPlacement.Back).ToArray();
-        int extraBack = random.Int(1, 4);
+        int extraBack = random.Int(1, 4) + (int)(roomWidth / 320f);
         for (int i = 0; i < extraBack && solidBack.Length > 0; i++)
         {
             backQueue.Add(random.Pick(solidBack));
         }
 
         PropDef[] floorExtras = optionalFloor.Where(p => p.Blocks).ToArray();
-        int extraFloor = random.Int(0, 3);
+        int extraFloor = random.Int(0, 3) + (int)(roomWidth / 400f);
         for (int i = 0; i < extraFloor && floorExtras.Length > 0; i++)
         {
             floorQueue.Add(random.Pick(floorExtras));

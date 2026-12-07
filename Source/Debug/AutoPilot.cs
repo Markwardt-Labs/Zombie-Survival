@@ -121,6 +121,9 @@ public partial class AutoPilot : Node
             case "lighting":
                 await LightingScenario(world);
                 break;
+            case "floors":
+                await Floors(world);
+                break;
             case "looks":
                 await Looks();
                 break;
@@ -187,7 +190,7 @@ public partial class AutoPilot : Node
         foreach (GateInfo gate in city.Gates)
         {
             GateInfo other = city.Gates[gate.Target];
-            if (other.Target != gate.Id || other.Side != gate.Side.Opposite || other.DoorId != gate.DoorId)
+            if (other.Target != gate.Id || other.Side != (gate.IsStairs ? gate.Side : gate.Side.Opposite) || other.DoorId != gate.DoorId)
             {
                 problems++;
                 GD.PrintErr($"gate {gate.Id} is not paired correctly with {other.Id}");
@@ -284,6 +287,47 @@ public partial class AutoPilot : Node
         }
 
         return null;
+    }
+
+    private async Task Floors(GameWorld world)
+    {
+        CityMap city = world.City;
+        world.Lighting.Cycle.Set(12f);
+        BuildingInfo building = city.Buildings.Where(b => !b.IsManor && b.Floors >= 2).OrderByDescending(b => b.Floors).ThenByDescending(b => b.Width).First();
+        GD.Print($"building {building.Name} {building.Type} floors {building.Floors} width {building.Width} rooms {building.Rooms.Count}");
+        foreach (int id in building.Rooms.OrderBy(i => city.Zones[i].Level))
+        {
+            ZoneInfo z = city.Zones[id];
+            GD.Print($"  level {z.Level} {z.RoomType} width {z.Width} windows S:{z.Windows.Count(w => w.Side == GateSide.South)} N:{z.Windows.Count(w => w.Side == GateSide.North)} stairs {string.Join(",", z.Gates.Where(g => g.IsStairs).Select(g => g.Kind))}");
+        }
+
+        world.DebugTeleport(building.Street, new Vector2(building.DoorX, CityMap.LaneY + 30));
+        await Wait(1.0);
+        Shot("floors_outside");
+        ZoneInfo ground = city.Zones[building.Rooms[0]];
+        world.DebugTeleport(ground.Id, new Vector2(ground.Width / 2f, ground.Floor.End.Y - 30));
+        await Wait(1.0);
+        Shot("floors_ground");
+        int level = 0;
+        for (int step = 0; step < building.Floors - 1; step++)
+        {
+            ZoneInfo room = building.Rooms.Select(id => city.Zones[id]).First(z => z.Level == level && z.Gates.Any(g => g.Kind == GateKind.StairsUp));
+            GateInfo stairs = room.Gates.First(g => g.Kind == GateKind.StairsUp);
+            world.DebugTeleport(room.Id, room.Arrival(stairs) + new Vector2(0, 30));
+            await Wait(0.5);
+            await Hold(GameInput.Up, 1.2);
+            level++;
+            GD.Print($"climbed to zone {world.Local.Zone} level {city.Zones[world.Local.Zone].Level} (expected {level})");
+            await Wait(0.6);
+            Shot($"floors_level{level}");
+        }
+
+        ZoneInfo top = building.Rooms.Select(id => city.Zones[id]).First(z => z.Level == level && z.Gates.Any(g => g.Kind == GateKind.StairsDown));
+        GateInfo down = top.Gates.First(g => g.Kind == GateKind.StairsDown);
+        world.DebugTeleport(top.Id, top.Arrival(down) + new Vector2(0, 30));
+        await Wait(0.5);
+        await Hold(GameInput.Up, 1.2);
+        GD.Print($"descended to level {city.Zones[world.Local.Zone].Level}");
     }
 
     private async Task LightingScenario(GameWorld world)

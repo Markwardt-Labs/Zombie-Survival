@@ -24,7 +24,9 @@ Walking into an open gate goes through it. Walking into a shut, unbarricaded doo
 
 ## Rooms
 
-`InteriorGenerator` picks a room program per building type, lays the rooms on a one or two row grid, links neighbours, and furnishes each room from its seed while keeping the spots in front of gates clear. The manor uses a hand-designed plan of six rooms.
+`InteriorGenerator` builds each building as a larger copy of its painted facade. `FacadeContext` records every window the painter draws (position, size, boarded, barred, shop display) and sorts them into storeys; the building gets that many floors (one to four). The inside is 3.5 times as wide as the facade. The width is split into one to three columns whose walls avoid the facade windows and the front door, and every floor shares those columns. A one floor building may have a back row of rooms behind the front row (a bank always puts its vault there). Total rooms are capped at eight.
+
+The front door of the street arrives at the south wall of the entry room at the same fraction of the width as on the facade. Rooms on the ground floor follow the building program; upper floors use a pool per building kind (bedrooms and bathrooms above a house, offices above an office). Rooms are furnished from their seed, keeping the spots in front of gates clear. Neighbouring rooms on one floor are joined by doors. Each pair of floors is joined by a staircase: `StairsUp` and `StairsDown` gates, both on the north (back) wall, with no door, walked into like any gate and drawn by `StairsVisual`. `ZoneInfo.Level` is the floor of a room. The manor uses a hand-designed plan of six rooms on one floor.
 
 ## Visibility
 
@@ -36,4 +38,4 @@ Each zone has a lazily built `NavGrid` (8 px cells, cells near blockers excluded
 
 ## Windows
 
-`WindowPlanner` gives each room windows from its seed, per building and room type (kind: small, medium, wide, tall, slit or shopfront; optionally boarded, stained or barred). Only exterior walls get windows, meaning walls with no neighbouring grid cell on that side, and never where a gate sits or where furniture is against a north window. The manor plan places its windows by hand. `ZoneInfo.Windows` is rebuilt identically on every peer.
+The front (south) wall of each room copies the facade: every painted window of that floor becomes a room window at the same fraction of the width, so a facade with three windows on a floor has three windows inside, further apart, with the same boarded and barred state and a shape from its size (shop displays become shopfronts). A window that lands on the front door slides sideways. `WindowPlanner` gives the other outside walls windows from the seed, per building and room type (kind: small, medium, wide, tall, slit or shopfront; optionally boarded, stained or barred). Only exterior walls get windows, meaning walls with no neighbouring room on that side, and never where a gate sits or where furniture is against a north window. The manor plan places its windows by hand. `ZoneInfo.Windows` is rebuilt identically on every peer.

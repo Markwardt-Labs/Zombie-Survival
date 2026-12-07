@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>A painted facade with the anchors the game needs.</summary>
-public sealed class FacadeResult(Texture2D texture, int doorCenterX, int doorWidth, string name, int signY)
+public sealed class FacadeResult(Texture2D texture, int doorCenterX, int doorWidth, string name, int signY, IReadOnlyList<FacadeOpening> openings, int floors)
 {
     /// <summary>Gets the painted texture; its bottom row is the ground line.</summary>
     public Texture2D Texture { get; } = texture;
@@ -20,4 +20,10 @@ public sealed class FacadeResult(Texture2D texture, int doorCenterX, int doorWid
 
     /// <summary>Gets the y of the sign in the texture.</summary>
     public int SignY { get; } = signY;
+
+    /// <summary>Gets the windows of the facade with the storey each is on.</summary>
+    public IReadOnlyList<FacadeOpening> Openings { get; } = openings;
+
+    /// <summary>Gets the number of storeys the facade shows.</summary>
+    public int Floors { get; } = floors;
 }

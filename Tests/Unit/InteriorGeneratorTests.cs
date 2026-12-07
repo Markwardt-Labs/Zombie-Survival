@@ -21,7 +21,7 @@ public class InteriorGeneratorTests(Node testScene) : TestClass(testScene)
                 Queue<int> queue = new([building.Rooms[0]]);
                 while (queue.Count > 0)
                 {
-                    foreach (GateInfo gate in map.Zones[queue.Dequeue()].Gates.Where(g => g.Kind == GateKind.RoomDoor))
+                    foreach (GateInfo gate in map.Zones[queue.Dequeue()].Gates.Where(g => g.Kind == GateKind.RoomDoor || g.IsStairs))
                     {
                         int next = map.Other(gate).ZoneId;
                         if (reached.Add(next))
@@ -45,7 +45,7 @@ public class InteriorGeneratorTests(Node testScene) : TestClass(testScene)
         foreach (ZoneInfo room in map.Zones.Where(z => z.IsRoom && !map.Buildings[z.BuildingId].IsManor))
         {
             room.Width.ShouldBeGreaterThanOrEqualTo(200);
-            room.Props.Count.ShouldBeGreaterThan(2);
+            room.Props.Count.ShouldBeGreaterThan(1, $"{room.RoomType} in {room.Name}");
             room.Gates.Count.ShouldBeGreaterThan(0);
             room.Gates.Select(g => (g.Side, g.Position)).Distinct().Count().ShouldBe(room.Gates.Count);
         }

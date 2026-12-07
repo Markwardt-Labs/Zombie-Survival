@@ -63,7 +63,7 @@ public static class ArtLibrary
                 Ruin = building.Ruin,
             });
             building.Height = result.Size.Y;
-            info = new FacadeInfo { Texture = result.Texture, DoorCenterX = result.DoorCenterX, DoorWidth = result.DoorWidth, Name = result.Name };
+            info = new FacadeInfo { Texture = result.Texture, DoorCenterX = result.DoorCenterX, DoorWidth = result.DoorWidth, Name = result.Name, Openings = result.Openings, Floors = result.Floors };
             facades[key] = info;
         }
 

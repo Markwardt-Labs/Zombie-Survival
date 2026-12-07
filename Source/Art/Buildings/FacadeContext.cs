@@ -50,6 +50,15 @@ internal sealed class FacadeContext
 
     public int SignY { get; set; }
 
+    /// <summary>Gets the windows painted so far, in the order they were painted.</summary>
+    public List<FacadeOpening> Openings { get; } = [];
+
+    /// <summary>Gets or sets whether windows painted now belong to the roof space and do not count as a storey.</summary>
+    public bool Attic { get; set; }
+
+    /// <summary>Gets the number of storeys the facade shows, known after <see cref="Finish"/>.</summary>
+    public int Floors { get; private set; } = 1;
+
     /// <summary>Gets the rectangles taken by windows, doors and signs, which overlays avoid.</summary>
     public List<Rect2I> Used { get; } = [];
 
@@ -80,6 +89,67 @@ internal sealed class FacadeContext
 
     public void Use(int x, int y, int width, int height)
         => Used.Add(new Rect2I(x, y, width, height));
+
+    /// <summary>Remembers a painted window.</summary>
+    public void Record(int x, int y, int width, int height, bool shop, bool boarded, bool barred, bool stained = false)
+    {
+        if (!Attic)
+        {
+            Openings.Add(new FacadeOpening { CenterX = x + (width / 2), Top = y, Width = width, Height = height, Shop = shop, Boarded = boarded, Barred = barred, Stained = stained });
+        }
+    }
+
+    /// <summary>Sorts the recorded windows into storeys: those near the ground are the ground floor, rows of two or more above it are upper floors and anything else is a roof window.</summary>
+    public void Finish()
+    {
+        List<FacadeOpening> upper = [];
+        foreach (FacadeOpening opening in Openings)
+        {
+            bool ground = opening.Shop || opening.Stained || opening.Height <= 10 || opening.Top + opening.Height >= H - 30;
+            if (ground)
+            {
+                opening.Floor = 0;
+            }
+            else
+            {
+                upper.Add(opening);
+            }
+        }
+
+        List<List<FacadeOpening>> rows = [];
+        foreach (FacadeOpening opening in upper.OrderByDescending(o => o.Top + (o.Height / 2)))
+        {
+            List<FacadeOpening>? row = rows.FirstOrDefault(r => Math.Abs((r[0].Top + (r[0].Height / 2)) - (opening.Top + (opening.Height / 2))) <= 12);
+            if (row == null)
+            {
+                rows.Add([opening]);
+            }
+            else
+            {
+                row.Add(opening);
+            }
+        }
+
+        int floor = 1;
+        foreach (List<FacadeOpening> row in rows)
+        {
+            if (row.Count < 2)
+            {
+                Openings.Remove(row[0]);
+                continue;
+            }
+
+            foreach (FacadeOpening opening in row)
+            {
+                opening.Floor = floor;
+            }
+
+            floor++;
+        }
+
+        Floors = Math.Min(floor, 4);
+        Openings.RemoveAll(o => o.Floor >= Floors);
+    }
 
     public bool IsFree(int x, int y, int width, int height)
     {

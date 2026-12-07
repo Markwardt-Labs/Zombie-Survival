@@ -3,9 +3,56 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Decides which windows each room of a building has: only outside walls get any, and the number and shape follow the kind of room and building.</summary>
 public static class WindowPlanner
 {
-    /// <summary>Adds windows to the outside walls of a room, away from doors and from each other.</summary>
-    public static void Plan(ZoneInfo room, BuildingType building, int ruin, bool north, bool south, bool west, bool east, SeededRandom random)
+    /// <summary>Returns the window a facade window becomes inside, placed at an x in the room.</summary>
+    public static WindowInfo FromFacade(FacadeOpening opening, float x, SeededRandom random)
+        => new()
+        {
+            Side = GateSide.South,
+            Position = MathF.Round(x),
+            Kind = KindOf(opening),
+            Boarded = opening.Boarded,
+            Barred = opening.Barred,
+            Stained = opening.Stained,
+            Seed = random.Int(1, 100000),
+        };
+
+    /// <summary>Returns the room window shape that matches a painted window.</summary>
+    public static WindowKind KindOf(FacadeOpening opening)
     {
+        if (opening.Shop)
+        {
+            return WindowKind.Shopfront;
+        }
+
+        if (opening.Stained || opening.Height >= opening.Width * 1.8f)
+        {
+            return WindowKind.Tall;
+        }
+
+        if (opening.Height <= 10)
+        {
+            return WindowKind.Slit;
+        }
+
+        if (opening.Width >= 24)
+        {
+            return WindowKind.Wide;
+        }
+
+        return opening.Width <= 12 ? WindowKind.Small : WindowKind.Medium;
+    }
+
+    /// <summary>Adds windows to the outside walls of a room, away from doors and from each other. The front wall takes the given windows, which copy the facade, instead of planning its own.</summary>
+    public static void Plan(ZoneInfo room, BuildingType building, int ruin, bool north, bool south, bool west, bool east, SeededRandom random, IReadOnlyList<WindowInfo>? front = null)
+    {
+        if (south && front != null)
+        {
+            foreach (WindowInfo window in front)
+            {
+                AddFront(room, window);
+            }
+        }
+
         WindowProfile profile = Profile(building, room.RoomType);
         float boardedChance = Math.Clamp(ruin * 0.07f, 0f, 0.5f);
         if (north && profile.Back > 0f)
@@ -13,7 +60,7 @@ public static class WindowPlanner
             PlaceAlong(room, GateSide.North, profile.BackKind, profile.Back, boardedChance, profile, random);
         }
 
-        if (south && profile.Front > 0f)
+        if (south && front == null && profile.Front > 0f)
         {
             PlaceAlong(room, GateSide.South, profile.FrontKind, profile.Front, boardedChance, profile, random);
         }
@@ -23,6 +70,28 @@ public static class WindowPlanner
             if (exterior && profile.Side > 0f && random.Chance(profile.Side))
             {
                 PlaceSide(room, side, profile.SideKind, boardedChance, profile, random);
+            }
+        }
+    }
+
+    private static void AddFront(ZoneInfo room, WindowInfo window)
+    {
+        // A window painted above a door ends up beside it: slide it clear rather than lose it.
+        foreach (float step in new float[] { 0f, 8f, -8f, 16f, -16f, 24f, -24f, 40f, -40f, 60f, -60f, 90f, -90f })
+        {
+            float x = window.Position + step;
+            float half = window.Width / 2f;
+            if (x - half < 24f || x + half > room.Width - 24f)
+            {
+                continue;
+            }
+
+            bool blocked = room.Gates.Any(g => g.Side == GateSide.South && Math.Abs(g.Position - x) < g.HalfWidth + half + 6f)
+                || room.Windows.Any(w => w.Side == GateSide.South && Math.Abs(w.Position - x) < ((w.Width + window.Width) / 2f) + 4f);
+            if (!blocked)
+            {
+                room.Windows.Add(window with { Position = x });
+                return;
             }
         }
     }

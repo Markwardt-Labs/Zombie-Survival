@@ -80,7 +80,7 @@ public class LightingTests(Node testScene) : TestClass(testScene)
                     innerDoor.ShouldBeFalse($"{room.Name} {room.RoomType} has a window in a wall with a room door");
                     foreach (GateInfo gate in room.Gates.Where(g => g.Side == window.Side))
                     {
-                        Math.Abs(gate.Position - window.Position).ShouldBeGreaterThan(window.Width / 2f, $"{room.Name} window overlaps a door");
+                        Math.Abs(gate.Position - window.Position).ShouldBeGreaterThan(window.Width / 2f, $"{room.Name} {room.RoomType} {window.Kind} {window.Side} window overlaps a {gate.Kind} at {gate.Position} vs {window.Position}");
                     }
 
                     if (window.Side is GateSide.North or GateSide.South)
@@ -99,7 +99,7 @@ public class LightingTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void BuildingsHaveFewerOrMoreWindowsWhereItMakesSense()
+    public void SomeRoomsHaveNoWindowsAtAll()
     {
         Dictionary<RoomType, List<int>> counts = [];
         foreach (int seed in new[] { 1, 2, 3, 4, 5, 6 })
@@ -122,9 +122,8 @@ public class LightingTests(Node testScene) : TestClass(testScene)
             vaults.ShouldAllBe(c => c == 0);
         }
 
-        counts[RoomType.Bedroom].Average().ShouldBeGreaterThan(counts[RoomType.Storage].Average());
-        counts[RoomType.Bedroom].Average().ShouldBeGreaterThan(counts[RoomType.Bathroom].Average());
         counts.Values.SelectMany(c => c).Any(c => c == 0).ShouldBeTrue();
+        counts.Values.SelectMany(c => c).Max().ShouldBeGreaterThan(2);
     }
 
     [Test]

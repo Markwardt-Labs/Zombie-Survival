@@ -30,7 +30,9 @@ internal static class FacadeParts
             c.Rect(cx - span, top - 1 - i + 1, (span * 2) + 1, 1, tone);
         }
 
+        f.Attic = true;
         FacadeOpenings.Window(f, cx - ((w - 6) / 2), top + 3, w - 6, h - 6, trim, sill: false);
+        f.Attic = false;
         c.Rect(x - 1, baseY, w + 2, 1, f.Ink);
     }
 
@@ -110,6 +112,7 @@ internal static class FacadeParts
         bool boarded = f.Ruined(0.12f);
         bool broken = !boarded && f.Ruined(0.18f);
         bool lit = !boarded && f.Chance(f.LitChance);
+        f.Record(x, y, w, h, true, boarded, false);
         c.Rect(x - 1, y - 1, w + 2, h + 2, f.Ink);
         c.Bevel(x, y, w, h, frame);
         int gx = x + 2;

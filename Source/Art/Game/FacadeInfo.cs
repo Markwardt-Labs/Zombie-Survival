@@ -10,4 +10,10 @@ public sealed record FacadeInfo
     public required int DoorWidth { get; init; }
 
     public required string Name { get; init; }
+
+    /// <summary>Gets the windows of the facade with the storey each is on.</summary>
+    public IReadOnlyList<FacadeOpening> Openings { get; init; } = [];
+
+    /// <summary>Gets the number of storeys the facade shows.</summary>
+    public int Floors { get; init; } = 1;
 }

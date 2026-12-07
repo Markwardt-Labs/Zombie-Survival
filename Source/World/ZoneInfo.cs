@@ -27,6 +27,9 @@ public sealed class ZoneInfo
 
     public RoomType RoomType { get; init; } = RoomType.Hall;
 
+    /// <summary>Gets or sets the storey of a room in its building, with 0 for the ground floor.</summary>
+    public int Level { get; set; }
+
     public List<GateInfo> Gates { get; } = [];
 
     public List<Rect2> Blockers { get; } = [];

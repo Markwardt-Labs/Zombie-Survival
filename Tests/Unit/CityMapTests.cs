@@ -52,8 +52,16 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
             {
                 GateInfo other = map.Gates[gate.Target];
                 other.Target.ShouldBe(gate.Id);
-                other.Side.ShouldBe(gate.Side.Opposite);
                 other.DoorId.ShouldBe(gate.DoorId);
+                if (gate.IsStairs)
+                {
+                    other.Side.ShouldBe(gate.Side);
+                    other.Kind.ShouldBe(gate.Kind == GateKind.StairsUp ? GateKind.StairsDown : GateKind.StairsUp);
+                    map.Zones[other.ZoneId].Level.ShouldBe(map.Zones[gate.ZoneId].Level + (gate.Kind == GateKind.StairsUp ? 1 : -1));
+                    continue;
+                }
+
+                other.Side.ShouldBe(gate.Side.Opposite);
                 other.Kind.ShouldBe(gate.Kind);
                 other.ZoneId.ShouldNotBe(gate.ZoneId);
             }

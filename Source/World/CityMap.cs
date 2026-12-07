@@ -90,6 +90,20 @@ public sealed class CityMap
         return (a, b);
     }
 
+    /// <summary>Joins a room to the room above it with a staircase in the back wall of each.</summary>
+    public (GateInfo Up, GateInfo Down) ConnectStairs(ZoneInfo lower, float lowerPosition, ZoneInfo upper, float upperPosition, int buildingId)
+    {
+        GateInfo up = new() { Id = Gates.Count, ZoneId = lower.Id, Side = GateSide.North, Position = lowerPosition, Kind = GateKind.StairsUp, HalfWidth = 26, BuildingId = buildingId };
+        Gates.Add(up);
+        GateInfo down = new() { Id = Gates.Count, ZoneId = upper.Id, Side = GateSide.North, Position = upperPosition, Kind = GateKind.StairsDown, HalfWidth = 26, BuildingId = buildingId };
+        Gates.Add(down);
+        up.Target = down.Id;
+        down.Target = up.Id;
+        lower.Gates.Add(up);
+        upper.Gates.Add(down);
+        return (up, down);
+    }
+
     /// <summary>Returns the gate on the other side of a gate.</summary>
     public GateInfo Other(GateInfo gate)
         => Gates[gate.Target];
@@ -334,7 +348,7 @@ public sealed class CityMap
             building.DoorWidth = facade.DoorWidth;
             building.Name = facade.Name;
             building.Height = facade.Texture.GetHeight();
-            InteriorGenerator.Generate(this, building);
+            InteriorGenerator.Generate(this, building, facade);
             x += widths[i] + gap;
         }
     }

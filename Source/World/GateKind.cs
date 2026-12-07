@@ -9,4 +9,10 @@ public enum GateKind
     Alley,
     ManorGate,
     HouseDoor,
+
+    /// <summary>Stairs in a back wall that lead up to the floor above.</summary>
+    StairsUp,
+
+    /// <summary>Stairs in a back wall that lead down to the floor below.</summary>
+    StairsDown,
 }

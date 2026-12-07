@@ -24,4 +24,7 @@ public sealed class GateInfo
     public int BuildingId { get; init; } = -1;
 
     public bool HasDoor => DoorId >= 0;
+
+    /// <summary>Gets whether the gate is a staircase to another floor.</summary>
+    public bool IsStairs => Kind is GateKind.StairsUp or GateKind.StairsDown;
 }

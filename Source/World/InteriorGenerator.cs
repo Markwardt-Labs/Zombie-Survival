@@ -126,7 +126,7 @@ public sealed class InteriorGenerator
         ZoneInfo street = city.Zones[building.Street];
         (GateInfo front, _) = city.Connect(street, GateSide.North, building.DoorX, ground, doorFoot, GateKind.FrontDoor, building.DoorWidth / 2f, true, building.Id);
         building.FrontGate = front.Id;
-        if (building.Street > 0 && random.Chance(0.55f))
+        if (building.Street > 0 && random.Chance(0.1f))
         {
             float? streetX = city.ReserveBackDoor(building, building.Street - 1, random);
             if (streetX != null)

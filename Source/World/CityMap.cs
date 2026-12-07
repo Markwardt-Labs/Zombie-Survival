@@ -258,15 +258,9 @@ public sealed class CityMap
     private static List<float> PlanAlleys(SeededRandom random, int lower)
     {
         _ = lower;
-        List<float> positions = [];
-        int count = 5;
-        float span = (StreetWidth - 1200) / (float)(count - 1);
-        for (int i = 0; i < count; i++)
-        {
-            positions.Add(MathF.Round(600 + (i * span) + random.Range(-170, 170)));
-        }
-
-        return positions;
+        // Streets run sideways; only a couple of alleys lead to the next one, one in each half.
+        float half = StreetWidth / 2f;
+        return [MathF.Round(random.Range(900, half - 500)), MathF.Round(random.Range(half + 500, StreetWidth - 900))];
     }
 
     private void FillStreet(SeededRandom random, int[] counts, int street)

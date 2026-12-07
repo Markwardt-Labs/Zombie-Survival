@@ -39,7 +39,7 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
             (gate.Side == GateSide.North ? map.Zones[gate.ZoneId].StreetIndex > map.Zones[other.ZoneId].StreetIndex : map.Zones[gate.ZoneId].StreetIndex < map.Zones[other.ZoneId].StreetIndex).ShouldBeTrue();
         }
 
-        map.Gates.Count(g => g.Kind == GateKind.Alley).ShouldBeGreaterThan(10);
+        map.Gates.Count(g => g.Kind == GateKind.Alley && g.Side == GateSide.North).ShouldBe((CityMap.StreetCount - 1) * 2);
     }
 
     [Test]
@@ -102,7 +102,9 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
             (zone.IsRoom ? gate.Side == GateSide.North : gate.Side == GateSide.South).ShouldBeTrue();
         }
 
-        map.Gates.Count(g => g.Kind == GateKind.BackDoor).ShouldBeGreaterThan(10);
+        int backDoors = map.Gates.Count(g => g.Kind == GateKind.BackDoor) / 2;
+        backDoors.ShouldBeGreaterThan(0);
+        backDoors.ShouldBeLessThan(13);
     }
 
     [Test]

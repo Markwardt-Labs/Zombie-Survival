@@ -15,7 +15,9 @@ internal static class BackdropAlleys
     public static PixelCanvas North(int seed)
     {
         RandomNumberGenerator r = BackdropPalette.Random(seed, 23);
-        bool warm = r.Randf() < 0.6f;
+        // Alleys always use the cool daylight style: no lamp light exists to warm them.
+        r.Randf();
+        bool warm = false;
         Color glow = warm ? BackdropPalette.Glow : BackdropPalette.Hex(0xa8c0f0);
         Color glowDeep = warm ? BackdropPalette.GlowDeep : BackdropPalette.Hex(0x2c3e6a);
         PixelCanvas c = new(Width, Height);
@@ -218,7 +220,7 @@ internal static class BackdropAlleys
             }
         }
 
-        // The street beyond: a lamp post and a building silhouette against the glow.
+        // The street beyond: a dead lamp post and a building silhouette against the daylight.
         Color sil = warm ? BackdropPalette.Hex(0x3a2230) : BackdropPalette.Hex(0x1e2640);
         c.Rect(x0, br.Y - 11, 6, 11, sil);
         c.Rect(x0 + 1, br.Y - 13, 3, 2, sil);
@@ -226,7 +228,7 @@ internal static class BackdropAlleys
         c.Rect(x1 - 5, br.Y - 17, 3, 2, sil);
         for (int i = 0; i < 2; i++)
         {
-            c.Set(x1 - 6 + (i * 3), br.Y - 12 - (i * 2), glow.Highlighted(0.4f));
+            c.Set(x1 - 6 + (i * 3), br.Y - 12 - (i * 2), sil.Highlighted(0.3f));
         }
 
         int pole = (int)VanishX + r.RandiRange(-3, 3);
@@ -422,12 +424,13 @@ internal static class BackdropAlleys
         c.Rect(4, 26, 64, 2, BackdropPalette.ConcreteDark.Dark);
         c.Rect(4, 28, 64, 1, BackdropPalette.Ink);
         c.Rect(6, 29, 60, 1, BackdropPalette.Soot);
-        // Small hanging lamp casting light down into the mouth.
+        // A dead hanging lamp fixture with dark glass.
         int lx = 36 + r.RandiRange(-12, 12);
         c.Rect(lx, 12, 1, 8, BackdropPalette.Iron.Deep);
         BackdropPaint.Halo(c, lx, 34, 16, 14, warm ? BackdropPalette.GlowWarm : BackdropPalette.Hex(0xa8c0f0), 0.6f);
         c.Rect(lx - 2, 20, 5, 2, BackdropPalette.Iron.Mid);
-        c.Rect(lx - 1, 22, 3, 2, warm ? BackdropPalette.Glow : BackdropPalette.Hex(0xcfe0ff));
+        c.Rect(lx - 1, 22, 3, 2, BackdropPalette.GlassDeep);
+        c.Set(lx - 1, 22, BackdropPalette.GlassDark.Highlighted(0.3f));
         c.Rect(lx - 3, 20, 7, 1, BackdropPalette.Ink);
         // Pipes and drips.
         BackdropPaint.HCyl(c, 6, 15, 60, 3, BackdropPalette.IronDark);

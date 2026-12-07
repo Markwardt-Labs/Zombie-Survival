@@ -23,7 +23,6 @@ public sealed class ManorArt
         WatchtowerOverlay = ManorOverlays.Watchtower(random).ToTexture();
         WorkshopOverlay = ManorOverlays.Workshop(random).ToTexture();
         GardenOverlay = ManorOverlays.Garden(random).ToTexture();
-        FloodlightGlow = ManorOverlays.Glow(house).ToTexture();
     }
 
     /// <summary>Gets the main mansion facade, 520 by 280, ground line on the bottom row.</summary>
@@ -53,7 +52,7 @@ public sealed class ManorArt
     /// <summary>Gets the trimmed hedge, 48 by 34, tiling horizontally.</summary>
     public Texture2D Hedge { get; }
 
-    /// <summary>Gets the iron lamp post with a warm glow, 48 by 100, post centered at x 24.</summary>
+    /// <summary>Gets the dead iron lamp post, 48 by 100, post centered at x 24.</summary>
     public Texture2D LampPost { get; }
 
     /// <summary>Gets the stone pillar with a finial, 16 by 64.</summary>
@@ -71,7 +70,7 @@ public sealed class ManorArt
     /// <summary>Gets the smashed gate, 96 by 64.</summary>
     public Texture2D GateBroken { get; }
 
-    /// <summary>Gets the watchtower with a searchlight, 64 by 150, ground line at the bottom.</summary>
+    /// <summary>Gets the watchtower with a dead searchlight, 64 by 150, ground line at the bottom.</summary>
     public Texture2D WatchtowerOverlay { get; }
 
     /// <summary>Gets the lean to workshop with forge, 116 by 84.</summary>
@@ -79,9 +78,6 @@ public sealed class ManorArt
 
     /// <summary>Gets the vegetable garden with a scarecrow, 128 by 56.</summary>
     public Texture2D GardenOverlay { get; }
-
-    /// <summary>Gets a translucent dithered warm glow, 520 by 280, to lay over <see cref="House"/>.</summary>
-    public Texture2D FloodlightGlow { get; }
 
     /// <summary>Gets optional pickups (none).</summary>
     public Texture2D[] Pickups { get; } = [];

@@ -6,6 +6,8 @@ public sealed partial class ZoneView
 
     private void BuildStreet()
     {
+        sky = new SkyView(Zone.Width);
+        AddChild(sky);
         AddChild(new DrawLayer(PaintStreet, -5));
         AddChild(Entities);
         foreach (BuildingInfo building in world.City.Buildings.Where(b => b.Street == Zone.Id && !b.IsManor))
@@ -40,6 +42,10 @@ public sealed partial class ZoneView
         {
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
             AddShadowed(ArtLibrary.StreetProp(prop.Id, prop.Seed), prop.Position, def.FootWidth, prop.Flip);
+            if (prop.Id == "trash_can" && SeededRandom.From(prop.Seed, 77).Chance(0.4f))
+            {
+                AddFire(Entities, prop.Position, 100f, 1f, false, prop.Seed);
+            }
         }
 
         AddSprite(ArtLibrary.StreetEnd(Zone.Id), new Vector2(32, fenceFoot));
@@ -67,7 +73,6 @@ public sealed partial class ZoneView
         GroundSet ground = ArtLibrary.Ground;
         float width = Zone.Width;
         float baseY = CityMap.BaseY;
-        layer.DrawTextureRect(ground.Sky, new Rect2(-200, 0, width + 400, 200), true);
         SeededRandom random = SeededRandom.From(Zone.Seed, 11);
         float x = 0;
         while (x < width)

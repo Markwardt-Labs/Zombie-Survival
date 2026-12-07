@@ -6,6 +6,8 @@ public sealed partial class ZoneView
     {
         ManorGrounds manor = world.City.Manor;
         ManorArt art = ArtLibrary.ManorExterior(world.Seed);
+        sky = new SkyView(Zone.Width);
+        AddChild(sky);
         AddChild(new DrawLayer(PaintYard, -5));
         AddChild(Entities);
         SeededRandom random = SeededRandom.From(Zone.Seed, 12);
@@ -20,10 +22,21 @@ public sealed partial class ZoneView
         }
 
         AddSprite(art.House, new Vector2(manor.HouseX, manor.HouseBaseY));
-        Sprite2D glow = AddSprite(art.FloodlightGlow, new Vector2(manor.HouseX, manor.HouseBaseY));
-        glow.ZIndex = 3;
-        glow.Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add };
-        world.RegisterGlow(glow);
+        Node2D braziers = new();
+        Entities.AddChild(braziers);
+        Vector2[] brazierSpots =
+        [
+            new(manor.HouseX - 150, manor.HouseBaseY + 70),
+            new(manor.HouseX + 150, manor.HouseBaseY + 70),
+            new(manor.YardGateX - 70, manor.FenceY - 130),
+            new(manor.YardGateX + 70, manor.FenceY - 130),
+        ];
+        for (int i = 0; i < brazierSpots.Length; i++)
+        {
+            AddFire(braziers, brazierSpots[i], 170f, 1.3f, true, i + 5, 1.5f);
+        }
+
+        world.RegisterBraziers(braziers);
         GateInfo house = world.City.Gates[manor.HouseGate];
         BuildingInfo building = world.City.Buildings[manor.BuildingId];
         float half = building.DoorWidth / 2f;
@@ -91,7 +104,6 @@ public sealed partial class ZoneView
     {
         GroundSet ground = ArtLibrary.Ground;
         ManorGrounds manor = world.City.Manor;
-        layer.DrawTextureRect(ground.Sky, new Rect2(-200, 0, Zone.Width + 400, 200), true);
         layer.DrawRect(new Rect2(0, 130, Zone.Width, manor.HouseBaseY - 130), new Color(0.07f, 0.1f, 0.09f));
         layer.DrawTextureRect(ground.Grass, new Rect2(0, manor.HouseBaseY - 20, Zone.Width, Zone.Height - manor.HouseBaseY + 20), true);
         float gx = manor.YardGateX;

@@ -322,6 +322,11 @@ public partial class GameWorld
             Local.Bag.Equip(slot);
             PlaySound("equip", Local.Position, Local.Zone, 0.6f);
         }
+        else if (def.IsTool)
+        {
+            ToggleFlashlight();
+            return;
+        }
         else if (def.IsUsable)
         {
             if (def.Heal > 0 && Local.Health >= PlayerActor.MaxHealth && def.Stamina <= 0)

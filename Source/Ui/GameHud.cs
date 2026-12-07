@@ -383,9 +383,9 @@ public partial class GameHud : CanvasLayer
                 slot.AddChild(count);
             }
 
-            if (weapon && stack.Def.Durability > 0)
+            if ((weapon || stack.Def.IsTool) && stack.Def.Durability > 0)
             {
-                StatBar durability = new(new Color(0.6f, 0.75f, 0.9f), new Vector2(56, 3)) { Position = new Vector2(4, 27) };
+                StatBar durability = new(stack.Def.IsTool ? new Color(0.95f, 0.85f, 0.4f) : new Color(0.6f, 0.75f, 0.9f), new Vector2(weapon ? 56 : 24, 3)) { Position = new Vector2(4, 27) };
                 durability.SetFraction(stack.Durability / (float)stack.Def.Durability);
                 slot.AddChild(durability);
             }

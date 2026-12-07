@@ -54,7 +54,7 @@ internal static class BarPainter
             BulkheadRamp = wallR,
         });
         List<Rect2I> windows = [.. f.Used.Where(r => r.Size.Y == 45)];
-        string[] words = ["OPEN", "BEER", "COLD", "LIVE"];
+        string[] words = ["BAR", "BEER", "COLD", "LIVE"];
         foreach (Rect2I r in windows)
         {
             if (r.Size.X > 22)
@@ -63,7 +63,7 @@ internal static class BarPainter
             }
         }
 
-        FacadeDecor.HangingSign(f, x1 - 36, f.H - 100, 24, 10, Ramp.Of(new Color(0.2f, 0.17f, 0.2f)), glow, "PUB");
+        FacadeDecor.HangingSign(f, x1 - 36, f.H - 100, 24, 10, Ramp.Of(new Color(0.2f, 0.17f, 0.2f)), glow.Darkened(0.4f), "PUB");
         FacadeWeather.Apply(f, new Rect2I(x0, wallTop + 10, wallW, f.H - wallTop - 90), wallR);
         if (f.Chance(0.5f))
         {

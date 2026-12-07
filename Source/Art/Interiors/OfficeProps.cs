@@ -114,9 +114,9 @@ internal static class OfficeProps
         c.Rect(3, 5, 20, 5, InteriorPalette.Glass.Dark);
         c.Rect(3, 5, 20, 1, InteriorPalette.Glass.Mid);
         c.Part(24, 2, 9, 6, InteriorPalette.Plastic);
-        c.Rect(25, 3, 4, 2, InteriorPalette.Hex(0x4a8a6a));
-        c.Set(30, 3, InteriorPalette.Hex(0xc8403a));
-        c.Set(30, 5, InteriorPalette.Hex(0x58c878));
+        c.Rect(25, 3, 4, 2, InteriorPalette.Hex(0x1e2a24));
+        c.Set(30, 3, InteriorPalette.Hex(0x4a2220));
+        c.Set(30, 5, InteriorPalette.Hex(0x1c3a28));
         c.Rect(26, 6, 5, 1, InteriorPalette.Steel.Mid);
         c.Part(4, 0, 18, 4, InteriorMat.Hex(0xc8c4b4));
         if (r.Randf() < 0.6f)
@@ -277,8 +277,8 @@ internal static class OfficeProps
         c.Rect(1, 15, 54, 1, top.Hi);
         c.Part(5, 5, 22, 10, InteriorMat.Hex(0xbab4a0));
         c.Part(7, 0, 13, 7, InteriorPalette.Plastic);
-        c.Rect(8, 1, 11, 4, InteriorPalette.Hex(0x1e3a2c));
-        c.Rect(9, 2, 7, 1, InteriorPalette.Hex(0x58b878));
+        c.Rect(8, 1, 11, 4, InteriorPalette.Hex(0x161e1a));
+        c.Rect(9, 2, 3, 1, InteriorPalette.Hex(0x26342c));
         c.Rect(7, 9, 18, 4, InteriorPalette.Plastic.Mid);
         for (int i = 0; i < 6; i++)
         {

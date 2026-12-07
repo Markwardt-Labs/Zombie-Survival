@@ -32,6 +32,17 @@ public sealed partial class ZoneView
 
             holder.AddChild(sprite);
             Entities.AddChild(holder);
+            if (prop.Def.Id == "manor_fireplace")
+            {
+                AddFire(Entities, new Vector2(prop.X, prop.FootY + 3f), 150f, 1.4f, false, 3).Position += new Vector2(0f, 20f);
+            }
+        }
+
+        foreach (WindowInfo info in Zone.Windows)
+        {
+            RoomWindow window = new(Zone, info);
+            roomWindows.Add(window);
+            AddChild(window);
         }
 
         foreach (GateInfo gate in Zone.Gates)

@@ -21,11 +21,8 @@ internal sealed class ManorHouse
     /// <summary>Gets the painted facade.</summary>
     public PixelCanvas Canvas => canvas;
 
-    /// <summary>Gets the lit windows as boxes (x, y, width, height).</summary>
+    /// <summary>Gets the lit windows as boxes (x, y, width, height). Always empty: the estate has no power.</summary>
     public List<Rect2I> Lights { get; } = [];
-
-    /// <summary>Gets the lantern positions.</summary>
-    public List<Vector2I> Lanterns { get; } = [];
 
     public static ManorHouse Paint(int seed)
     {
@@ -147,10 +144,6 @@ internal sealed class ManorHouse
         canvas.Rect(x - 3, wallTop + 1, w + 6, 2, ManorPalette.Outline);
         canvas.Rect(x - 2, wallTop + 1, w + 4, 1, ManorPalette.StoneLight);
         ManorParts.ArchWindow(canvas, centerX, baseY - 2, 12, 18, 6, lit, random, false, 2, true);
-        if (lit)
-        {
-            Lights.Add(new Rect2I(centerX - 6, baseY - 20, 12, 18));
-        }
     }
 
     private void PaintWalls()
@@ -383,7 +376,6 @@ internal sealed class ManorHouse
         Rect2I window = new(centerX - 9, apexY + 24, 18, 36);
         bool lit = true;
         ManorParts.ArchWindow(canvas, centerX, apexY + 48, 16, 28, 8, lit, random, true, 2, false, ManorPalette.WoodLight);
-        Lights.Add(new Rect2I(centerX - 8, apexY + 20, 16, 28));
         _ = window;
     }
 
@@ -438,7 +430,6 @@ internal sealed class ManorHouse
         foreach (int dx in new[] { -34, 34 })
         {
             ManorParts.ArchWindow(canvas, centerX + dx, clockY + 36, 10, 22, 5, true, random, false, 2, true);
-            Lights.Add(new Rect2I(centerX + dx - 5, clockY + 14, 10, 22));
         }
     }
 
@@ -473,7 +464,7 @@ internal sealed class ManorHouse
         canvas.Rect(centerX - 2, apexY - 7, 4, 2, ManorPalette.Iron);
         canvas.Rect(centerX - 2, apexY - 14, 4, 4, ManorPalette.Outline);
         canvas.Rect(centerX - 1, apexY - 13, 2, 2, ManorPalette.Brass);
-        canvas.Set(centerX - 1, apexY - 13, ManorPalette.Glow);
+        canvas.Set(centerX - 1, apexY - 13, ManorPalette.Brass.Highlighted(0.3f));
         canvas.Rect(centerX - 1, apexY - 16, 2, 2, ManorPalette.IronDark);
         // shadow below the overhanging rake on the face
         for (int py = apexY + 1; py < baseY; py += 1)
@@ -496,12 +487,6 @@ internal sealed class ManorHouse
     private void Window(int centerX, int bottom, int w, int h, int archHeight, int ring = 3, bool sill = true)
     {
         bool lit = random.Randf() > 0.14f;
-        if (lit)
-        {
-            ManorParts.Halo(canvas, centerX, bottom - (h / 2), (w / 2) + 20, ManorPalette.GlowWarm, 0.34f);
-            Lights.Add(new Rect2I(centerX - (w / 2), bottom - h, w, h));
-        }
-
         ManorParts.ArchWindow(canvas, centerX, bottom, w, h, archHeight, lit, random, true, ring, sill);
     }
 
@@ -531,9 +516,7 @@ internal sealed class ManorHouse
 
         PaintBayWindow();
         // upper balcony French doors and flanking windows
-        ManorParts.Halo(canvas, 260, 164, 34, ManorPalette.GlowWarm, 0.3f);
         ManorParts.ArchWindow(canvas, 260, 190, 26, 52, 13, true, random, true, 3, false);
-        Lights.Add(new Rect2I(247, 138, 26, 52));
         foreach (int x in new[] { 224, 296 })
         {
             Window(x, 176, 18, 34, 9, 3, true);
@@ -593,13 +576,10 @@ internal sealed class ManorHouse
         }
 
         // windows
-        ManorParts.Halo(canvas, 426, 230, 28, ManorPalette.GlowWarm, 0.35f);
         ManorParts.ArchWindow(canvas, 426, bottom - 1, 14, 38, 7, true, random, true, 2, false, ManorPalette.StoneLight);
-        Lights.Add(new Rect2I(419, bottom - 39, 14, 38));
         foreach (int x in new[] { 406, 446 })
         {
             ManorParts.ArchWindow(canvas, x, bottom - 1, 8, 32, 4, true, random, false, 2, false, ManorPalette.StoneLight);
-            Lights.Add(new Rect2I(x - 4, bottom - 33, 8, 32));
         }
 
         // mullion columns between panels
@@ -654,7 +634,6 @@ internal sealed class ManorHouse
         }
 
         ManorParts.GrandDoor(canvas, DoorCenterX, Floor, DoorWidth, 62, random);
-        Lights.Add(new Rect2I(DoorCenterX - 22, Floor - 62, 44, 18));
         foreach (int cx in new[] { 211, 229, 291, 309 })
         {
             ManorParts.Column(canvas, cx - 4, 199, Floor, 8);
@@ -674,7 +653,6 @@ internal sealed class ManorHouse
         foreach (int x in new[] { 220, 300 })
         {
             ManorParts.Lantern(canvas, x, 204);
-            Lanterns.Add(new Vector2I(x, 214));
         }
 
         // wide steps

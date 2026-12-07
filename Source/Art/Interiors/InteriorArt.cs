@@ -50,7 +50,6 @@ public static class InteriorArt
         ["dryer"] = GarageProps.Dryer,
         ["folding_table"] = GarageProps.FoldingTable,
         ["car"] = GarageProps.Car,
-        ["window"] = WallProps.Window,
         ["picture"] = WallProps.Picture,
         ["wall_clock"] = WallProps.WallClock,
         ["poster"] = WallProps.Poster,

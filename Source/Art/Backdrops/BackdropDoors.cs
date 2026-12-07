@@ -233,19 +233,19 @@ internal static class BackdropDoors
 
     private static void ExitLight(PixelCanvas c, int x, int y, bool green)
     {
-        Color lamp = green ? BackdropPalette.GreenLight : BackdropPalette.RedLight;
-        Color box = green ? BackdropPalette.Hex(0x1e6a3e) : BackdropPalette.Hex(0x6a1c20);
+        // Unpowered: a dull painted sign box with no lamp.
+        Color lamp = green ? BackdropPalette.Hex(0x1a3a28) : BackdropPalette.Hex(0x3a1a1c);
+        Color box = green ? BackdropPalette.Hex(0x244a34) : BackdropPalette.Hex(0x4a2226);
         c.Rect(x, y, 14, 7, BackdropPalette.Ink);
         c.Rect(x + 1, y + 1, 12, 5, box);
-        // Down arrow with a lit label bar either side.
-        Color glyph = green ? BackdropPalette.Hex(0xd8ffe4) : BackdropPalette.Hex(0xffd8d0);
+        // Down arrow with a label bar either side.
+        Color glyph = green ? BackdropPalette.Hex(0x6a8a74) : BackdropPalette.Hex(0x8a6a64);
         c.Rect(x + 6, y + 1, 2, 2, glyph);
         c.Rect(x + 4, y + 3, 6, 1, glyph);
         c.Rect(x + 5, y + 4, 4, 1, glyph);
         c.Rect(x + 6, y + 5, 2, 1, glyph);
         c.Rect(x + 2, y + 2, 1, 3, lamp);
         c.Rect(x + 11, y + 2, 1, 3, lamp);
-        BackdropPaint.Halo(c, x + 7, y + 3, 11, 6, lamp, 0.5f);
     }
 
     private static void Mat(PixelCanvas c, int x, int y, int w, int h)

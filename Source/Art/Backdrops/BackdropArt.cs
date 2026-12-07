@@ -15,7 +15,7 @@ public static class BackdropArt
     public static PixelCanvas FenceTile(int seed)
         => BackdropFences.Tile(seed);
 
-    /// <summary>The 80 x 44 gap in the fence where an alley leads south toward the viewer, with a glowing chevron on the floor.</summary>
+    /// <summary>The 80 x 44 gap in the fence where an alley leads south toward the viewer, with a painted chevron on the floor.</summary>
     public static PixelCanvas FenceGapAlley(int seed)
         => BackdropFences.GapAlley(seed);
 

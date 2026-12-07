@@ -5,17 +5,15 @@ internal static class GroundSky
 {
     private static readonly int[] Bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
-    public static ImageTexture Sky(int seed)
+    /// <summary>Paints the sky of one time of day, with its skyline along the bottom.</summary>
+    public static ImageTexture Sky(int seed, SkyPhase phase)
     {
+        SkyStyle style = SkyStyle.For(phase);
         RandomNumberGenerator random = StreetPalette.Random(seed + 909);
         int w = 640;
         int h = 200;
         byte[] data = new byte[w * h * 4];
-        Color[] bands =
-        [
-            StreetPalette.Hex(0x120f2c), StreetPalette.Hex(0x1c1740), StreetPalette.Hex(0x2c1f54), StreetPalette.Hex(0x442a64), StreetPalette.Hex(0x62306a),
-            StreetPalette.Hex(0x8a3a68), StreetPalette.Hex(0xb04a62), StreetPalette.Hex(0xd06a52), StreetPalette.Hex(0xe8884a), StreetPalette.Hex(0xf0a85a),
-        ];
+        Color[] bands = style.Bands;
         int[] ends = [20, 42, 64, 84, 102, 118, 132, 144, 156, 200];
         for (int y = 0; y < h; y++)
         {
@@ -43,13 +41,13 @@ internal static class GroundSky
         }
 
         // Stars, rarer toward the horizon.
-        for (int i = 0; i < 70; i++)
+        for (int i = 0; i < style.Stars; i++)
         {
             int x = random.RandiRange(0, w - 1);
             int y = (int)(MathF.Pow(random.Randf(), 1.6f) * 105f);
             Color star = random.Randf() < 0.5f ? StreetPalette.Hex(0xdcd8f0) : StreetPalette.Hex(0x9a96c0);
             Set(data, w, x, y, star);
-            if (random.Randf() < 0.12f)
+            if (style.Stars > 40 && random.Randf() < 0.12f)
             {
                 Set(data, w, x - 1, y, StreetPalette.Hex(0x7a76a0));
                 Set(data, w, x + 1, y, StreetPalette.Hex(0x7a76a0));
@@ -58,9 +56,55 @@ internal static class GroundSky
             }
         }
 
-        // Moon with a dithered glow.
-        int mx = 508;
-        int my = 42;
+        if (style.Moon)
+        {
+            Moon(data, w, 508, 42);
+        }
+
+        if (style.SunY > 0)
+        {
+            Sun(data, w, style.SunX, style.SunY, style.SunColor);
+        }
+
+        // Cloud streaks that take the color of the sky behind them.
+        for (int i = 0; i < style.Clouds; i++)
+        {
+            int cy = random.RandiRange(18, 126);
+            int cx = random.RandiRange(0, w);
+            int length = random.RandiRange(70, 190);
+            int thick = random.RandiRange(5, 8);
+            float warm = Math.Clamp((cy - 50) / 80f, 0f, 1f);
+            for (int row = 0; row < thick; row++)
+            {
+                float f = 1f - (Math.Abs(row - ((thick - 1) / 2f)) / thick);
+                int rowLength = (int)(length * f);
+                int offset = random.RandiRange(-6, 6);
+                for (int x = 0; x < rowLength; x++)
+                {
+                    float edge = Math.Min(x, rowLength - 1 - x);
+                    if (edge < 5f && random.Randf() > (edge + 1f) / 6f)
+                    {
+                        continue;
+                    }
+
+                    int px = ((cx - (rowLength / 2) + x + offset) % w + w) % w;
+                    int py = cy + row;
+                    Color below = Get(data, w, px, py);
+                    Color col = row == thick - 1
+                        ? below.Mixed(style.CloudLight, style.CloudLightAmount + (warm * 0.2f))
+                        : below.Mixed(style.CloudShade, style.CloudShadeAmount - (warm * 0.1f));
+                    Set(data, w, px, py, col);
+                }
+            }
+        }
+
+        Skyline(data, w, h, random, style);
+        Image image = Image.CreateFromData(w, h, false, Image.Format.Rgba8, data);
+        return ImageTexture.CreateFromImage(image);
+    }
+
+    private static void Moon(byte[] data, int w, int mx, int my)
+    {
         for (int y = my - 26; y <= my + 26; y++)
         {
             for (int x = mx - 26; x <= mx + 26; x++)
@@ -103,43 +147,33 @@ internal static class GroundSky
                 }
             }
         }
+    }
 
-        // Cloud streaks that take the color of the sky behind them.
-        int cloudCount = 10;
-        for (int i = 0; i < cloudCount; i++)
+    private static void Sun(byte[] data, int w, int sx, int sy, Color color)
+    {
+        for (int y = sy - 30; y <= sy + 30; y++)
         {
-            int cy = random.RandiRange(18, 126);
-            int cx = random.RandiRange(0, w);
-            int length = random.RandiRange(70, 190);
-            int thick = random.RandiRange(5, 8);
-            float warm = Math.Clamp((cy - 50) / 80f, 0f, 1f);
-            for (int row = 0; row < thick; row++)
+            for (int x = sx - 30; x <= sx + 30; x++)
             {
-                float f = 1f - (Math.Abs(row - ((thick - 1) / 2f)) / thick);
-                int rowLength = (int)(length * f);
-                int offset = random.RandiRange(-6, 6);
-                for (int x = 0; x < rowLength; x++)
+                float d = MathF.Sqrt(((x - sx) * (x - sx)) + ((y - sy) * (y - sy)));
+                if (d > 11f && d < 30f && ((x + y) & 1) == 0 && d < 11f + (((Bayer[((y & 3) * 4) + (x & 3)] + 0.5f) / 16f) * 19f) * 0.9f)
                 {
-                    float edge = Math.Min(x, rowLength - 1 - x);
-                    if (edge < 5f && random.Randf() > (edge + 1f) / 6f)
-                    {
-                        continue;
-                    }
-
-                    int px = ((cx - (rowLength / 2) + x + offset) % w + w) % w;
-                    int py = cy + row;
-                    Color below = Get(data, w, px, py);
-                    Color col = row == thick - 1
-                        ? below.Mixed(StreetPalette.Hex(0xf0a070), 0.4f + (warm * 0.2f))
-                        : below.Mixed(StreetPalette.Hex(0x2a1e44), 0.5f - (warm * 0.1f));
-                    Set(data, w, px, py, col);
+                    Set(data, w, x, y, Get(data, w, x, y).Mixed(color, 0.35f * (1f - ((d - 11f) / 19f))));
                 }
             }
         }
 
-        Skyline(data, w, h, random);
-        Image image = Image.CreateFromData(w, h, false, Image.Format.Rgba8, data);
-        return ImageTexture.CreateFromImage(image);
+        for (int y = sy - 11; y <= sy + 11; y++)
+        {
+            for (int x = sx - 11; x <= sx + 11; x++)
+            {
+                float d = MathF.Sqrt(((x - sx) * (x - sx)) + ((y - sy) * (y - sy)));
+                if (d <= 10.5f)
+                {
+                    Set(data, w, x, y, d > 8.5f ? color.Mixed(Colors.White, 0.35f) : color.Mixed(Colors.White, 0.75f));
+                }
+            }
+        }
     }
 
     public static ImageTexture Vignette()
@@ -170,16 +204,15 @@ internal static class GroundSky
         return ImageTexture.CreateFromImage(image);
     }
 
-    private static void Skyline(byte[] data, int w, int h, RandomNumberGenerator random)
+    private static void Skyline(byte[] data, int w, int h, RandomNumberGenerator random, SkyStyle sky)
     {
-        Color[] bodies = [StreetPalette.Hex(0x5e3458), StreetPalette.Hex(0x3a2446), StreetPalette.Hex(0x1e1828)];
+        Color[] bodies = sky.Skyline;
         int[] minHeight = [50, 34, 18];
         int[] maxHeight = [96, 82, 62];
-        Color[] lights = [StreetPalette.Hex(0xb0704c), StreetPalette.Hex(0xd49048), StreetPalette.Hex(0xf0b858)];
         for (int layer = 0; layer < 3; layer++)
         {
             Color body = bodies[layer];
-            Color rim = body.Mixed(StreetPalette.Hex(0xf0905a), 0.35f);
+            Color rim = body.Mixed(sky.Rim, 0.35f);
             int x = -random.RandiRange(0, 14);
             while (x < w)
             {
@@ -245,14 +278,7 @@ internal static class GroundSky
                     {
                         for (int wx = x + 3; wx < x + bw - 3; wx += 4)
                         {
-                            if (random.Randf() < 0.045f)
-                            {
-                                Set(data, w, wx, wy, lights[layer]);
-                                Set(data, w, wx + 1, wy, lights[layer]);
-                                Set(data, w, wx, wy + 1, lights[layer].Shadowed(0.2f));
-                                Set(data, w, wx + 1, wy + 1, lights[layer].Shadowed(0.2f));
-                            }
-                            else if (random.Randf() < 0.3f)
+                            if (random.Randf() < 0.3f)
                             {
                                 Set(data, w, wx, wy, body.Lightened(layer == 2 ? 0.07f : 0.05f));
                                 Set(data, w, wx + 1, wy, body.Lightened(layer == 2 ? 0.07f : 0.05f));

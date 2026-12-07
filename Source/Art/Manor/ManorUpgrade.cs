@@ -10,5 +10,5 @@ public enum ManorUpgrade
     Watchtower,
     Workshop,
     Garden,
-    Floodlights,
+    Braziers,
 }

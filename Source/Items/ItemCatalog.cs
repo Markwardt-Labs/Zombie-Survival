@@ -39,6 +39,8 @@ public static class ItemCatalog
             new() { Id = "planks", Name = "Planks", Kind = ItemKind.Material, MaxStack = 20, Description = "Barricades and repairs." },
             new() { Id = "scrap", Name = "Scrap Metal", Kind = ItemKind.Material, MaxStack = 20, Description = "Reinforcement material." },
             new() { Id = "nails", Name = "Nails", Kind = ItemKind.Material, MaxStack = 30, Description = "Holds things together." },
+            new() { Id = "battery", Name = "Batteries", Kind = ItemKind.Material, MaxStack = 6, Description = "Charged cells. A flashlight eats one every five minutes." },
+            new() { Id = "flashlight", Name = "Flashlight", Kind = ItemKind.Tool, MaxStack = 1, Durability = 300, Description = "Battery powered. F switches it on or off. Loads a fresh battery by itself when it runs flat." },
             new() { Id = "cloth", Name = "Cloth", Kind = ItemKind.Material, MaxStack = 20, Description = "Rags and fabric." },
         ];
         return list.ToDictionary(i => i.Id);

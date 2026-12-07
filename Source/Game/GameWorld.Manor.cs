@@ -12,7 +12,7 @@ public partial class GameWorld
 
     private Sprite2D? gardenSprite;
 
-    private Sprite2D? glowSprite;
+    private Node2D? brazierNode;
 
     private bool gateOpenShown;
 
@@ -26,9 +26,12 @@ public partial class GameWorld
     public void RegisterGate(Sprite2D sprite)
         => gateSprites.Add(sprite);
 
-    /// <summary>Remembers the floodlight glow of the manor house.</summary>
-    public void RegisterGlow(Sprite2D sprite)
-        => glowSprite = sprite;
+    /// <summary>Remembers the node holding the braziers of the manor yard.</summary>
+    public void RegisterBraziers(Node2D holder)
+    {
+        brazierNode = holder;
+        holder.Visible = Manor.Upgrades.Contains(ManorUpgrade.Braziers);
+    }
 
     /// <summary>Remembers the sprites that appear with the watchtower, workshop and garden upgrades.</summary>
     public void RegisterOverlays(Sprite2D tower, Sprite2D workshop, Sprite2D garden)
@@ -68,9 +71,9 @@ public partial class GameWorld
             gardenSprite.GetParent<Node2D>().Visible = Manor.Upgrades.Contains(ManorUpgrade.Garden);
         }
 
-        if (glowSprite != null)
+        if (brazierNode != null)
         {
-            glowSprite.Visible = Manor.Upgrades.Contains(ManorUpgrade.Floodlights);
+            brazierNode.Visible = Manor.Upgrades.Contains(ManorUpgrade.Braziers);
         }
     }
 

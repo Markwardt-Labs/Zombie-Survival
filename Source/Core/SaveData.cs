@@ -31,6 +31,8 @@ public sealed record SaveData
 
     public int HordesSurvived { get; init; }
 
+    public float Hour { get; init; } = DayCycle.StartHour;
+
     public Dictionary<string, PlayerSave> Players { get; init; } = [];
 }
 

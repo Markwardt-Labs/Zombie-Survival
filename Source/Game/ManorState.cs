@@ -14,7 +14,7 @@ public sealed class ManorState
         new() { Upgrade = ManorUpgrade.Watchtower, Name = "Watchtower", Description = "A sentry shoots zombies near the walls.", Cost = new() { ["planks"] = 12, ["scrap"] = 8, ["nails"] = 12, ["cloth"] = 3 } },
         new() { Upgrade = ManorUpgrade.Workshop, Name = "Workshop", Description = "Weapons can be repaired at the workbench.", Cost = new() { ["planks"] = 8, ["scrap"] = 8, ["nails"] = 8 } },
         new() { Upgrade = ManorUpgrade.Garden, Name = "Garden", Description = "Grows beans for the stash.", Cost = new() { ["planks"] = 6, ["cloth"] = 4, ["nails"] = 4 } },
-        new() { Upgrade = ManorUpgrade.Floodlights, Name = "Floodlights", Description = "Zombies in the yard lose track of survivors.", Cost = new() { ["scrap"] = 8, ["nails"] = 6, ["cloth"] = 6 } },
+        new() { Upgrade = ManorUpgrade.Braziers, Name = "Fire Braziers", Description = "Burning braziers light the yard, and zombies in the glare lose track of survivors.", Cost = new() { ["scrap"] = 8, ["nails"] = 6, ["cloth"] = 6 } },
     ];
 
     public HashSet<ManorUpgrade> Upgrades { get; } = [];
@@ -107,7 +107,7 @@ public sealed class ManorState
         Upgrades.Clear();
         foreach (string name in wire.Upgrades)
         {
-            if (Enum.TryParse(name, out ManorUpgrade upgrade))
+            if (Enum.TryParse(name == "Floodlights" ? nameof(ManorUpgrade.Braziers) : name, out ManorUpgrade upgrade))
             {
                 Upgrades.Add(upgrade);
             }

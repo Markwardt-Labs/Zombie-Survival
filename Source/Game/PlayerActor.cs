@@ -23,6 +23,8 @@ public partial class PlayerActor : Node2D
 
     private float deadTime;
 
+    private readonly PointLight2D beam;
+
     private bool moving;
 
     private bool sprinting;
@@ -41,6 +43,8 @@ public partial class PlayerActor : Node2D
         Health = MaxHealth;
         Stamina = MaxStamina;
         AddChild(sprite);
+        beam = new PointLight2D { Texture = LightTextures.Cone, TextureScale = 1.25f, Energy = 1.1f, Color = new Color(1f, 0.96f, 0.84f), Enabled = false };
+        AddChild(beam);
         sprite.Hit += OnHit;
         nameLabel.Text = displayName;
         nameLabel.HorizontalAlignment = HorizontalAlignment.Center;
@@ -81,6 +85,16 @@ public partial class PlayerActor : Node2D
 
     public bool Busy { get; set; }
 
+    /// <summary>Gets whether the flashlight is switched on.</summary>
+    public bool FlashlightOn { get; private set; }
+
+    /// <summary>Switches the flashlight on or off.</summary>
+    public void SetFlashlight(bool on)
+    {
+        FlashlightOn = on;
+        UpdateBeam();
+    }
+
     public float Noise => Dead ? 0 : sprite.Clip == AnimClip.Attack ? 240 : sprinting ? 150 : moving ? 80 : 36;
 
     public float Reach => Bag.Equipped?.Def.Reach ?? Unarmed.Reach;
@@ -92,6 +106,7 @@ public partial class PlayerActor : Node2D
     {
         float dt = (float)delta;
         sprite.Step(dt);
+        UpdateBeam();
         if (IsLocal)
         {
             UpdateLocal(dt);
@@ -107,6 +122,18 @@ public partial class PlayerActor : Node2D
     {
         WeaponStyle style = Bag.Equipped?.Def.Style ?? WeaponStyle.None;
         SetWeapon(style);
+    }
+
+    private void UpdateBeam()
+    {
+        bool visible = FlashlightOn && !Dead && (IsLocal || Zone == world.Local.Zone);
+        beam.Enabled = visible;
+        if (visible)
+        {
+            float facing = sprite.FacingRight ? 1f : -1f;
+            beam.Scale = new Vector2(facing, 1f);
+            beam.Position = new Vector2(facing * 7f, -26f);
+        }
     }
 
     /// <summary>Changes how the character looks and redraws it.</summary>

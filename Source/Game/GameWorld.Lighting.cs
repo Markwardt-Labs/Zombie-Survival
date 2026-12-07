@@ -1,0 +1,165 @@
+namespace Markwardt.ZombieSurvival;
+
+public partial class GameWorld
+{
+    private readonly LightRig lighting = new();
+
+    private float timeTimer;
+
+    private float flashlightDrain;
+
+    private bool lightingSnap = true;
+
+    /// <summary>Gets the scene lighting and the clock of the city.</summary>
+    public LightRig Lighting => lighting;
+
+    private void SetupLighting()
+    {
+        AddChild(lighting);
+        lighting.Cycle.Set(session.Save?.Hour ?? session.StartHour ?? DayCycle.StartHour);
+    }
+
+    private void UpdateLighting(float dt)
+    {
+        ZoneInfo zone = City.Zones[Local.Zone];
+        lighting.Update(dt, zone.IsRoom, lightingSnap);
+        lightingSnap = false;
+        EnsureView(Local.Zone).UpdateLighting(lighting);
+        if (IsHost && HasPeers)
+        {
+            timeTimer -= dt;
+            if (timeTimer <= 0f)
+            {
+                timeTimer = 5f;
+                Rpc(nameof(RpcTime), lighting.Cycle.Hour);
+            }
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcTime(float hour)
+    {
+        if (built)
+        {
+            lighting.Cycle.Set(hour);
+        }
+    }
+
+    /// <summary>Switches the local flashlight on or off, if the bag holds one.</summary>
+    public void ToggleFlashlight()
+    {
+        if (Local.Dead)
+        {
+            return;
+        }
+
+        int slot = FlashlightSlot();
+        if (slot < 0)
+        {
+            Notice("You have no flashlight");
+            return;
+        }
+
+        if (Local.FlashlightOn)
+        {
+            SetFlashlight(false);
+        }
+        else if (EnsureCharge(slot))
+        {
+            SetFlashlight(true);
+        }
+        else
+        {
+            Notice("The flashlight is flat and you have no battery");
+        }
+    }
+
+    private int FlashlightSlot()
+        => Array.FindIndex(Local.Bag.Slots, s => s != null && s.Id == "flashlight");
+
+    private void SetFlashlight(bool on)
+    {
+        Local.SetFlashlight(on);
+        PlaySound("equip", Local.Position, Local.Zone, 0.5f);
+        if (IsHost)
+        {
+            HostFlashlightChanged(Local.PeerId, on);
+        }
+        else
+        {
+            RpcId(1, nameof(RpcFlashlight), on);
+        }
+    }
+
+    private void HostFlashlightChanged(int peer, bool on)
+    {
+        if (peer != Local.PeerId && Players.TryGetValue(peer, out PlayerActor? player))
+        {
+            player.SetFlashlight(on);
+        }
+
+        if (HasPeers)
+        {
+            foreach (int other in Multiplayer.GetPeers())
+            {
+                if (other != peer)
+                {
+                    RpcId(other, nameof(RpcFlashlightChanged), peer, on);
+                }
+            }
+        }
+    }
+
+    private bool EnsureCharge(int slot)
+    {
+        ItemStack stack = Local.Bag.Slots[slot]!;
+        if (stack.Durability > 0)
+        {
+            return true;
+        }
+
+        if (!Local.Bag.Remove("battery", 1))
+        {
+            return false;
+        }
+
+        Local.Bag.Slots[slot] = stack with { Durability = stack.Def.Durability };
+        Notice("Fresh battery loaded");
+        BagChanged();
+        return true;
+    }
+
+    private void UpdateFlashlight(float dt)
+    {
+        if (!Local.FlashlightOn)
+        {
+            flashlightDrain = 0f;
+            return;
+        }
+
+        int slot = FlashlightSlot();
+        if (slot < 0 || Local.Dead)
+        {
+            SetFlashlight(false);
+            return;
+        }
+
+        flashlightDrain += dt;
+        if (flashlightDrain < 1f)
+        {
+            return;
+        }
+
+        int seconds = (int)flashlightDrain;
+        flashlightDrain -= seconds;
+        ItemStack stack = Local.Bag.Slots[slot]!;
+        Local.Bag.Slots[slot] = stack with { Durability = Math.Max(0, stack.Durability - seconds) };
+        if (Local.Bag.Slots[slot]!.Durability <= 0 && !EnsureCharge(slot))
+        {
+            SetFlashlight(false);
+            Notice("The flashlight died");
+        }
+
+        BagChanged();
+    }
+}

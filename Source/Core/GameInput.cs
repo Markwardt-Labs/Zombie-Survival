@@ -25,6 +25,8 @@ public static class GameInput
 
     public static readonly StringName Secondary = "secondary";
 
+    public static readonly StringName Flashlight = "flashlight";
+
     /// <summary>Adds all actions to the input map once.</summary>
     public static void Register()
     {
@@ -44,6 +46,7 @@ public static class GameInput
         Add(QuickHeal, Key.Q);
         Add(Pause, Key.Escape);
         Add(Secondary, Key.R);
+        Add(Flashlight, Key.F);
         InputEventMouseButton click = new() { ButtonIndex = MouseButton.Left };
         InputMap.ActionAddEvent(Attack, click);
         AddPad(Left, JoyAxis.LeftX, -1f);
@@ -56,6 +59,7 @@ public static class GameInput
         AddButton(Inventory, JoyButton.Y);
         AddButton(Pause, JoyButton.Start);
         AddButton(QuickHeal, JoyButton.B);
+        AddButton(Flashlight, JoyButton.LeftShoulder);
     }
 
     private static void Add(StringName action, params Key[] keys)

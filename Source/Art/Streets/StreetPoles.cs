@@ -7,7 +7,6 @@ internal static class StreetPoles
     {
         int gy = c.Height - 2;
         bool bent = seed % 3 == 1;
-        bool lit = seed % 4 == 0 && !bent;
         StreetRamp iron = StreetPalette.Iron;
         StreetPaint.Slab(c, 3, gy - 2, 9, 3, iron);
         StreetPaint.Cyl(c, 4, gy - 14, 7, 12, iron);
@@ -33,21 +32,11 @@ internal static class StreetPoles
             c.Rect(10, 5, 1, 2, iron.Dark);
             StreetPaint.Slab(c, 8, 7, 5, 2, iron);
             StreetPaint.Slab(c, 8, 15, 5, 2, iron);
-            if (lit)
-            {
-                c.Rect(9, 9, 3, 6, StreetPalette.Glow);
-                c.Rect(9, 12, 3, 3, StreetPalette.GlowWarm);
-                c.Rect(9, 9, 1, 2, StreetPalette.Glow.Lightened(0.5f));
-                c.Set(11, 14, StreetPalette.GlowDeep);
-            }
-            else
-            {
-                c.Rect(9, 9, 3, 6, StreetPalette.Glass.Dark);
-                c.Rect(9, 9, 1, 3, StreetPalette.Glass.Light);
-                c.Set(11, 12, StreetPalette.Glass.Mid);
-                c.Set(10, 13, StreetPalette.Soot);
-                c.Set(11, 14, StreetPalette.Soot);
-            }
+            c.Rect(9, 9, 3, 6, StreetPalette.Glass.Dark);
+            c.Rect(9, 9, 1, 3, StreetPalette.Glass.Light);
+            c.Set(11, 12, StreetPalette.Glass.Mid);
+            c.Set(10, 13, StreetPalette.Soot);
+            c.Set(11, 14, StreetPalette.Soot);
 
             c.Rect(8, 9, 1, 6, iron.Dark);
             c.Rect(12, 9, 1, 6, iron.Deep);

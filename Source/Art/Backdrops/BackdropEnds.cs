@@ -112,8 +112,8 @@ internal static class BackdropEnds
         c.Rect(28, 10, 1, 7, paint.Deep);
         c.Rect(14, 10, 1, 7, paint.Deep);
         c.Rect(24, 11, 3, 1, BackdropPalette.Steel.Mid);
-        c.Rect(47, 12, 3, 3, BackdropPalette.Glow.Shadowed(0.2f));
-        c.Rect(1, 12, 2, 3, BackdropPalette.RedLight);
+        c.Rect(47, 12, 3, 3, BackdropPalette.GlassDeep);
+        c.Rect(1, 12, 2, 3, BackdropPalette.RedLight.Shadowed(0.6f));
         // Crumpled front: a jagged bite out of the hood and dents.
         List<Vector2I> bite = [new(40, 9), new(45, 11), new(43, 12), new(48, 14), new(44, 15), new(46, 18), new(40, 18)];
         c.Polygon(bite, paint.Deep);
@@ -193,18 +193,17 @@ internal static class BackdropEnds
 
     private static void TrafficSignal(PixelCanvas c, RandomNumberGenerator r)
     {
-        // A signal head dangling from a bent pole that sticks out of the pile, red lamp still lit.
+        // A signal head dangling from a bent pole that sticks out of the pile, lamps dead.
         BackdropRamp pole = BackdropRamp.Of(BackdropPalette.Hex(0x4a4c5c));
         BackdropPaint.Stroke(c, 52, 130, 54, 84, 3, pole);
         BackdropPaint.Stroke(c, 54, 84, 46, 70, 3, pole);
         BackdropPaint.Stroke(c, 46, 70, 38, 72, 2, pole);
         c.Rect(33, 72, 10, 17, BackdropPalette.Ink);
         BackdropPaint.Slab(c, 34, 73, 8, 15, BackdropPalette.IronDark);
-        c.Ellipse(35, 74, 6, 4, BackdropPalette.RedLight);
-        c.Set(36, 75, BackdropPalette.Hex(0xff9a8a));
-        c.Ellipse(35, 79, 6, 3, BackdropPalette.Hex(0x4a3a14));
-        c.Ellipse(35, 83, 6, 3, BackdropPalette.Hex(0x1a3a24));
-        BackdropPaint.Halo(c, 38, 76, 13, 11, BackdropPalette.RedLight, 0.7f);
+        c.Ellipse(35, 74, 6, 4, BackdropPalette.Hex(0x3a1a1c));
+        c.Set(36, 75, BackdropPalette.GlassDark.Highlighted(0.3f));
+        c.Ellipse(35, 79, 6, 3, BackdropPalette.Hex(0x2a2410));
+        c.Ellipse(35, 83, 6, 3, BackdropPalette.Hex(0x12241a));
         _ = r;
     }
 
@@ -251,7 +250,7 @@ internal static class BackdropEnds
 
     private static void Sawhorse(PixelCanvas c, RandomNumberGenerator r, int x, int y)
     {
-        // A striped road barricade with two amber lamps, standing in front of the pile.
+        // A striped road barricade with two dead amber lamps, standing in front of the pile.
         BackdropRamp wood = BackdropPalette.WoodGrey;
         int baseY = 228;
         for (int i = 0; i < 2; i++)
@@ -291,10 +290,9 @@ internal static class BackdropEnds
         for (int i = 0; i < 2; i++)
         {
             int lx = x + 2 + (i * 16);
-            BackdropPaint.Halo(c, lx + 2, y + 15, 9, 8, BackdropPalette.GlowWarm, 0.9f);
             c.Rect(lx - 1, y + 14, 6, 6, BackdropPalette.Ink);
-            c.Rect(lx, y + 15, 4, 4, BackdropPalette.GlowWarm);
-            c.Rect(lx + 1, y + 16, 2, 2, BackdropPalette.Hex(0xfff0b0));
+            c.Rect(lx, y + 15, 4, 4, BackdropPalette.Hex(0x5a3e16));
+            c.Set(lx + 1, y + 16, BackdropPalette.Hex(0x8a6a30));
         }
 
         _ = wood;

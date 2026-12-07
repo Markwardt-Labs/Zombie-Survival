@@ -73,10 +73,12 @@ internal static class ManorOverlays
             canvas.Set(cx + cw - 2, py, canvas.Get(cx + cw - 2, py).Shadowed(0.2f));
         }
 
-        // lit window slit and a door shape
+        // dark window slit and a door shape
         canvas.Rect(cx + 6, 33, 18, 10, ManorPalette.Outline);
-        canvas.Rect(cx + 7, 34, 16, 8, ManorPalette.Glow);
-        canvas.Rect(cx + 7, 34, 16, 2, ManorPalette.GlowWarm);
+        canvas.Rect(cx + 7, 34, 16, 8, ManorPalette.Hex(0x161a2a));
+        canvas.Rect(cx + 7, 34, 16, 2, ManorPalette.Hex(0x222b44));
+        canvas.Set(cx + 9, 36, ManorPalette.Hex(0x4a5a88));
+        canvas.Set(cx + 10, 35, ManorPalette.Hex(0x4a5a88));
         canvas.Rect(cx + 14, 34, 1, 8, ManorPalette.WoodDark);
         canvas.Rect(cx + 7, 38, 16, 1, ManorPalette.WoodDark);
         canvas.Rect(cx + 26, 36, 12, 17, ManorPalette.Outline);
@@ -119,28 +121,13 @@ internal static class ManorOverlays
 
         canvas.Rect(30, 4, 4, 6, ManorPalette.Iron);
         canvas.Rect(31, 0, 2, 5, ManorPalette.IronLight);
-        // searchlight on a bracket, hot lens with glare
+        // dead searchlight on a bracket with a dark lens
         canvas.Rect(46, 40, 10, 4, ManorPalette.Outline);
         canvas.Rect(48, 36, 12, 12, ManorPalette.Outline);
         canvas.Rect(49, 37, 10, 10, ManorPalette.Iron);
         canvas.Rect(49, 37, 10, 2, ManorPalette.IronLight);
-        canvas.Rect(55, 38, 4, 8, ManorPalette.Hex(0xfff6d0));
-        canvas.Rect(56, 40, 3, 4, Colors.White);
-        canvas.Rect(59, 38, 2, 8, ManorPalette.GlowWarm.WithAlpha(0.7f));
-        for (int py = 30; py < 54; py++)
-        {
-            for (int px = 54; px < 64; px++)
-            {
-                float dx = px - 59;
-                float dy = (py - 42) / 1.4f;
-                float distance = MathF.Sqrt((dx * dx) + (dy * dy)) / 10f;
-                if (distance < 1f && canvas.Get(px, py).A < 0.1f && ((px + py) & 1) == 0)
-                {
-                    canvas.Set(px, py, ManorPalette.Glow.WithAlpha((1f - distance) * 0.4f));
-                }
-            }
-        }
-
+        canvas.Rect(55, 38, 4, 8, ManorPalette.Hex(0x161a2a));
+        canvas.Set(56, 39, ManorPalette.Hex(0x4a5a88));
         canvas.Rect(46, 44, 4, 8, ManorPalette.IronDark);
         canvas.Outline(ManorPalette.Outline);
         return canvas;
@@ -408,49 +395,6 @@ internal static class ManorOverlays
         canvas.Rect(0, 53, 128, 2, ManorPalette.Hex(0x8a7a62));
         canvas.Outline(ManorPalette.Outline);
         return canvas;
-    }
-
-    /// <summary>Lays warm dithered light over the windows and lanterns of the house; mostly transparent.</summary>
-    public static PixelCanvas Glow(ManorHouse house)
-    {
-        PixelCanvas canvas = new(ManorHouse.Width, ManorHouse.Height);
-        foreach (Rect2I light in house.Lights)
-        {
-            GlowAt(canvas, light.Position.X + (light.Size.X / 2), light.Position.Y + (light.Size.Y / 2), (light.Size.X / 2) + 12, (light.Size.Y / 2) + 12, 0.34f);
-        }
-
-        foreach (Vector2I lantern in house.Lanterns)
-        {
-            GlowAt(canvas, lantern.X, lantern.Y, 22, 22, 0.42f);
-        }
-
-        return canvas;
-    }
-
-    private static void GlowAt(PixelCanvas canvas, int cx, int cy, int rx, int ry, float strength)
-    {
-        for (int py = cy - ry; py <= cy + ry; py++)
-        {
-            for (int px = cx - rx; px <= cx + rx; px++)
-            {
-                float dx = (px - cx) / (float)rx;
-                float dy = (py - cy) / (float)ry;
-                float distance = MathF.Sqrt((dx * dx) + (dy * dy));
-                if (distance >= 1f)
-                {
-                    continue;
-                }
-
-                float amount = (1f - distance) * strength;
-                float threshold = ManorParts.Bayer[((py & 1) * 2) + (px & 1)] * 0.3f;
-                if (amount > threshold * 0.6f + 0.02f)
-                {
-                    float existing = canvas.Get(px, py).A;
-                    float alpha = Math.Min(0.34f, MathF.Max(existing, amount * 0.9f));
-                    canvas.Put(px, py, ManorPalette.Hex(0xffc060).WithAlpha(alpha));
-                }
-            }
-        }
     }
 
     private static void PaintVegetable(PixelCanvas canvas, int x, int y, int kind, RandomNumberGenerator random)

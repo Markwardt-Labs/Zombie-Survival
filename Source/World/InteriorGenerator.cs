@@ -165,6 +165,20 @@ public sealed class InteriorGenerator
             }
         }
 
+        for (int i = 0; i < count; i++)
+        {
+            (int col, int row) = cells[i];
+            WindowPlanner.Plan(
+                rooms[i],
+                building.Type,
+                building.Ruin,
+                !cells.Any(c => c.Col == col && c.Row == row - 1),
+                !cells.Any(c => c.Col == col && c.Row == row + 1),
+                !cells.Any(c => c.Col == col - 1 && c.Row == row),
+                !cells.Any(c => c.Col == col + 1 && c.Row == row),
+                random);
+        }
+
         building.Rooms.Add(rooms[entry].Id);
         building.Rooms.AddRange(rooms.Where((_, i) => i != entry).Select(r => r.Id));
         foreach (ZoneInfo room in rooms)
@@ -334,7 +348,7 @@ public sealed class InteriorGenerator
             PlaceFloor(room, def, used);
         }
 
-        List<float> taken = room.Gates.Where(g => g.Side == GateSide.North).Select(g => g.Position).ToList();
+        List<float> taken = room.Gates.Where(g => g.Side == GateSide.North).Select(g => g.Position).Concat(room.Windows.Where(w => w.Side == GateSide.North).Select(w => w.Position)).ToList();
         PropDef[] wallExtras = all.Where(p => p.Placement == PropPlacement.Wall && p.Container != ContainerKind.None).ToArray();
         if (wallExtras.Length > 0 && random.Chance(0.6f))
         {
@@ -421,8 +435,8 @@ public sealed class InteriorGenerator
 
     private void DecorateWalls(ZoneInfo room, List<float> taken)
     {
-        string[] decor = ["window", "window", "picture", "wall_clock", "poster"];
-        int count = random.Int(2, 5);
+        string[] decor = ["picture", "wall_clock", "poster"];
+        int count = random.Int(1, 4);
         for (int i = 0; i < count; i++)
         {
             string id = random.Pick(decor);

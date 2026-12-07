@@ -121,12 +121,17 @@ public partial class GameHud
                 details.AddChild(UiKit.Label($"Condition {stack.Durability} / {def.Durability}", 12, UiKit.Muted));
             }
 
+            if (def.IsTool)
+            {
+                details.AddChild(UiKit.Label($"Charge {stack.Durability * 100 / Math.Max(1, def.Durability)}%   Spare batteries {bag.CountOf("battery")}", 12, UiKit.Muted));
+            }
+
             HBoxContainer buttons = new();
             buttons.AddThemeConstantOverride("separation", 4);
             if (selected >= 0)
             {
                 int slot = selected;
-                buttons.AddChild(UiKit.Button(def.IsWeapon ? "Equip" : "Use", () => world.UseSlot(slot), 60, 24));
+                buttons.AddChild(UiKit.Button(def.IsWeapon ? "Equip" : def.IsTool ? "Switch" : "Use", () => world.UseSlot(slot), 60, 24));
                 buttons.AddChild(UiKit.Button("Discard", () =>
                 {
                     world.DiscardSlot(slot);

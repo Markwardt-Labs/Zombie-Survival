@@ -296,7 +296,7 @@ public partial class GameWorld
         SurvivorLook parsed = SurvivorLook.Decode(look);
         PlayerActor player = CreateRemotePlayer(peer, name, parsed);
         PlayerSave? saved = savedPlayers.GetValueOrDefault(name);
-        List<string[]> roster = Players.Values.Select(p => new[] { p.PeerId.ToString(System.Globalization.CultureInfo.InvariantCulture), p.DisplayName, p.Look.Encode() }).ToList();
+        List<string[]> roster = Players.Values.Select(p => new[] { p.PeerId.ToString(System.Globalization.CultureInfo.InvariantCulture), p.DisplayName, p.Look.Encode(), p.FlashlightOn ? "1" : "0" }).ToList();
         WelcomeData welcome = new()
         {
             Seed = Seed,
@@ -306,6 +306,7 @@ public partial class GameWorld
             Roster = roster,
             Player = saved,
             Phase = (int)Phase,
+            Hour = lighting.Cycle.Hour,
             Cleared = clearedBuildings.ToList(),
         };
         RpcId(peer, nameof(RpcWelcome), JsonSerializer.Serialize(welcome));
@@ -348,6 +349,7 @@ public partial class GameWorld
         }
 
         Phase = (DirectorPhase)welcome.Phase;
+        lighting.Cycle.Set(welcome.Hour);
         if (welcome.Player != null)
         {
             savedPlayers[session.PlayerName] = welcome.Player;
@@ -359,7 +361,7 @@ public partial class GameWorld
             int peer = int.Parse(entry[0], System.Globalization.CultureInfo.InvariantCulture);
             if (peer != Local.PeerId)
             {
-                CreateRemotePlayer(peer, entry[1], SurvivorLook.Decode(entry[2]));
+                CreateRemotePlayer(peer, entry[1], SurvivorLook.Decode(entry[2])).SetFlashlight(entry.Length > 3 && entry[3] == "1");
             }
         }
 
@@ -382,6 +384,24 @@ public partial class GameWorld
         if (built && Players.TryGetValue(peer, out PlayerActor? player) && player != Local)
         {
             player.SetLook(SurvivorLook.Decode(look));
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcFlashlight(bool on)
+    {
+        if (IsHost && built)
+        {
+            HostFlashlightChanged(Multiplayer.GetRemoteSenderId(), on);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcFlashlightChanged(int peer, bool on)
+    {
+        if (built && Players.TryGetValue(peer, out PlayerActor? player) && player != Local)
+        {
+            player.SetFlashlight(on);
         }
     }
 
@@ -633,6 +653,8 @@ public partial class GameWorld
         public PlayerSave? Player { get; init; }
 
         public int Phase { get; init; }
+
+        public float Hour { get; init; }
 
         public List<int> Cleared { get; init; } = [];
     }

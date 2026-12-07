@@ -294,8 +294,7 @@ internal static class BackdropFences
 
     private static void Chevrons(PixelCanvas c)
     {
-        Color glow = BackdropPalette.Hex(0xffe070);
-        BackdropPaint.Halo(c, 40, 30, 22, 14, BackdropPalette.Hazard.Light, 0.7f);
+        Color glow = BackdropPalette.Hex(0xc8a840);
         DrawChevron(c, 40, 22, 9, 6, glow, 2);
         DrawChevron(c, 40, 33, 13, 8, glow, 3);
     }
@@ -422,9 +421,9 @@ internal static class BackdropFences
         c.Rect(hx + 1, y + 18, 2, 2, BackdropPalette.Ink);
         c.Set(hx + 1, y + 17, BackdropPalette.Steel.Glint);
         c.Rect(hx + 1, y + 15, 2, 1, BackdropPalette.Ink);
-        // Strip of light under the door, and the step.
-        c.Rect(x, y + h - 2, w, 1, BackdropPalette.GlowDeep.Shadowed(0.3f));
-        c.Rect(x + 3, y + h - 2, w - 8, 1, BackdropPalette.GlowWarm);
+        // Dark gap under the door, and the step.
+        c.Rect(x, y + h - 2, w, 1, BackdropPalette.Soot);
+        c.Rect(x + 3, y + h - 2, w - 8, 1, BackdropPalette.Ink);
         c.Rect(x - 3, y + h - 1, w + 6, 1, BackdropPalette.ConcreteDark.Mid);
         BackdropPaint.Blotch(c, x + 8, y + h - 5, 7, 3, BackdropPalette.Soot.WithAlpha(0.5f), r, 1f);
         // Number plate.
@@ -438,11 +437,11 @@ internal static class BackdropFences
     {
         int x = 49;
         int y = 16;
-        BackdropPaint.Halo(c, x + 3, y + 4, 11, 10, BackdropPalette.GlowWarm, 0.8f);
         c.Rect(x, y - 2, 6, 2, BackdropPalette.Iron.Dark);
         c.Rect(x - 1, y, 8, 1, BackdropPalette.Ink);
-        c.Rect(x, y + 1, 6, 5, r.Randf() < 0.9f ? BackdropPalette.Glow : BackdropPalette.GlowDeep);
-        c.Rect(x + 1, y + 2, 3, 3, BackdropPalette.Hex(0xfff2c0));
+        c.Rect(x, y + 1, 6, 5, r.Randf() < 0.9f ? BackdropPalette.GlassDark : BackdropPalette.GlassDeep);
+        c.Set(x + 1, y + 2, BackdropPalette.GlassDark.Highlighted(0.3f));
+        c.Set(x + 2, y + 3, BackdropPalette.GlassDark.Highlighted(0.15f));
         c.Rect(x, y + 6, 6, 1, BackdropPalette.Iron.Dark);
         c.Rect(x - 1, y + 1, 1, 6, BackdropPalette.Ink);
         c.Rect(x + 6, y + 1, 1, 6, BackdropPalette.Ink);

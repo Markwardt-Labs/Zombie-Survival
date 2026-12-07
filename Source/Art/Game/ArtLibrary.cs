@@ -162,7 +162,7 @@ public static class ArtLibrary
             Roof = art.Roof,
             Grass = art.Grass,
             Gravel = art.Gravel,
-            Sky = art.Sky,
+            Skies = art.Skies,
             Decals = art.Decals,
         };
     }

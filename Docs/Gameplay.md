@@ -12,7 +12,7 @@ Every building can be entered through its front door, and some have a back door 
 
 ## Manor
 
-The manor is large and hand designed: a walled yard behind a gate on the top street, and a house of six rooms. Players deposit materials in its shared stash and buy upgrades: reinforced and fortified gate, spiked and barricaded walls, watchtower with a sentry, workshop to repair weapons, garden, floodlights.
+The manor is large and hand designed: a walled yard behind a gate on the top street, and a house of six rooms. Players deposit materials in its shared stash and buy upgrades: reinforced and fortified gate, spiked and barricaded walls, watchtower with a sentry, workshop to repair weapons, garden, fire braziers (they light the yard at night).
 
 ## Character
 
@@ -21,3 +21,11 @@ The survivor has a male or female body and a chosen skin, hair style and color, 
 ## Weapons
 
 Players start with only their fists and two bandages: short reach, a single target per punch and little knockback (`Unarmed`). Melee weapons are found as loot, break with use and are equipped from the inventory. Dying never gives a free weapon, and a player with none keeps punching.
+
+## Light and power
+
+The city has no power, so the only lights are daylight, batteries and fire. A day lasts 12 real minutes and the game starts at 8:00. Streets and yards follow the day: bright by day, warm at dusk, dark blue with stars and a moon at night, with the sky blending between four phases. The host owns the clock and the hour is saved.
+
+Interiors are dark at any hour. Their light comes from windows on outside walls, which let in as much light as it is outside (north windows also cast sun shafts), from the flashlight and from fires. Buildings vary: bedrooms and shopfronts have many windows, storage and bathrooms few, a bank vault none, cells have barred slits, churches stained glass, and ruined buildings have boarded windows.
+
+The flashlight (F, or use it from the inventory) is a tool that burns a battery: one battery is 300 seconds of charge and a new one loads automatically when it runs out. Batteries and flashlights are loot, most common in warehouses, garages and police stations. Burning trash cans in the streets, the manor fireplace and the manor Fire Braziers are the other light sources.

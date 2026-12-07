@@ -19,7 +19,7 @@ public sealed class GroundSet
 
     public required Texture2D Gravel { get; init; }
 
-    public required Texture2D Sky { get; init; }
+    public required Texture2D[] Skies { get; init; }
 
     public required Texture2D[] Decals { get; init; }
 }

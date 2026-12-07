@@ -158,9 +158,9 @@ public partial class GameWorld
         };
     }
 
-    /// <summary>Returns whether floodlights hide a player from a zombie.</summary>
+    /// <summary>Returns whether the glare of the braziers hides a player from a zombie.</summary>
     public bool Floodlit(PlayerActor player, ZombieActor zombie)
-        => Manor.Upgrades.Contains(ManorUpgrade.Floodlights) && player.Zone == City.Manor.YardZone && zombie.Zone == City.Manor.YardZone;
+        => Manor.Upgrades.Contains(ManorUpgrade.Braziers) && player.Zone == City.Manor.YardZone && zombie.Zone == City.Manor.YardZone;
 
     /// <summary>Called on the machine of a player when they have just been killed.</summary>
     public void OnLocalPlayerDied(PlayerActor player)

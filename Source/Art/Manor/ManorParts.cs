@@ -38,9 +38,11 @@ internal static class ManorParts
         return fraction > Bayer[((py & 1) * 2) + (px & 1)] ? ramp[index + 1] : ramp[index];
     }
 
-    /// <summary>Paints the lit or dark glass of a window including lead lines, mullions and curtains.</summary>
+    /// <summary>Paints the dark glass of a window including lead lines, mullions and curtains.</summary>
     public static void Glass(PixelCanvas canvas, int x, int y, int w, int h, int archHeight, bool lit, RandomNumberGenerator random, bool curtains, int panes = 5)
     {
+        // The estate has no power and no lamp behind its glass: every pane paints as dark reflective glass.
+        lit = false;
         Color[] ramp = lit ? LitRamp : DarkRamp;
         float centerX = (w - 1) / 2f;
         float focus = h * (0.62f + (random.Randf() * 0.15f));
@@ -140,7 +142,7 @@ internal static class ManorParts
         }
     }
 
-    /// <summary>Paints an arched window with a voussoir surround, keystone, sill and a lit or dark glass.</summary>
+    /// <summary>Paints an arched window with a voussoir surround, keystone, sill and dark glass.</summary>
     public static void ArchWindow(PixelCanvas canvas, int centerX, int bottom, int w, int h, int archHeight, bool lit, RandomNumberGenerator random, bool curtains = true, int ring = 3, bool sill = true, Color? stone = null)
     {
         Color stoneColor = stone ?? ManorPalette.StoneLight;
@@ -222,7 +224,7 @@ internal static class ManorParts
         }
     }
 
-    /// <summary>Paints the grand double front door under a glowing fanlight with a stone surround.</summary>
+    /// <summary>Paints the grand double front door under a dark fanlight with a stone surround.</summary>
     public static void GrandDoor(PixelCanvas canvas, int centerX, int bottom, int w, int h, RandomNumberGenerator random)
     {
         int x = centerX - (w / 2);
@@ -320,8 +322,8 @@ internal static class ManorParts
         }
 
         canvas.Rect(centerX - 1, doorTop, 2, doorHeight, ManorPalette.Outline);
-        canvas.Set(centerX, doorTop + (doorHeight / 2), ManorPalette.Glow.Shadowed(0.2f));
-        canvas.Set(centerX, doorTop + (doorHeight / 2) + 1, ManorPalette.GlowWarm);
+        canvas.Set(centerX, doorTop + (doorHeight / 2), ManorPalette.IronDark);
+        canvas.Set(centerX, doorTop + (doorHeight / 2) + 1, ManorPalette.Iron);
         canvas.Rect(centerX - 5, doorTop + (doorHeight / 2) - 1, 2, 6, ManorPalette.Brass);
         canvas.Rect(centerX + 3, doorTop + (doorHeight / 2) - 1, 2, 6, ManorPalette.Brass);
         canvas.Rect(centerX - 5, doorTop + (doorHeight / 2) + 3, 2, 3, ManorPalette.BrassDark);
@@ -458,21 +460,17 @@ internal static class ManorParts
         }
     }
 
-    /// <summary>Paints a hanging iron lantern with a warm glow and a dithered halo on the wall behind.</summary>
+    /// <summary>Paints a hanging iron lantern, dead and unlit with dark glass. The halo argument is ignored.</summary>
     public static void Lantern(PixelCanvas canvas, int centerX, int top, bool halo = true)
     {
-        if (halo)
-        {
-            Halo(canvas, centerX, top + 10, 14, ManorPalette.Glow, 0.5f);
-        }
-
+        _ = halo;
         canvas.Rect(centerX, top, 1, 4, ManorPalette.IronDark);
         canvas.Rect(centerX - 3, top + 3, 7, 2, ManorPalette.Outline);
         canvas.Rect(centerX - 2, top + 3, 5, 1, ManorPalette.IronLight);
         canvas.Rect(centerX - 3, top + 5, 7, 10, ManorPalette.Outline);
-        canvas.Rect(centerX - 2, top + 6, 5, 8, ManorPalette.Glow);
-        canvas.Rect(centerX - 1, top + 8, 3, 4, ManorPalette.Hex(0xfff1b8));
-        canvas.Rect(centerX - 2, top + 13, 5, 1, ManorPalette.GlowWarm);
+        canvas.Rect(centerX - 2, top + 6, 5, 8, ManorPalette.Hex(0x161a2a));
+        canvas.Rect(centerX - 2, top + 6, 1, 4, ManorPalette.Hex(0x32406a));
+        canvas.Set(centerX - 1, top + 7, ManorPalette.Hex(0x4a5a88));
         canvas.Rect(centerX, top + 6, 1, 8, ManorPalette.Iron);
         canvas.Rect(centerX - 3, top + 15, 7, 2, ManorPalette.Outline);
         canvas.Rect(centerX - 2, top + 15, 5, 1, ManorPalette.Iron);

@@ -1,0 +1,169 @@
+namespace Markwardt.ZombieSurvival;
+
+public class LightingTests(Node testScene) : TestClass(testScene)
+{
+    private static float Brightness(Color color)
+        => (color.R + color.G + color.B) / 3f;
+
+    [Test]
+    public void DaylightFollowsTheSun()
+    {
+        DayCycle.DaylightAt(12f).ShouldBe(1f, 0.001f);
+        DayCycle.DaylightAt(0f).ShouldBe(0f, 0.001f);
+        DayCycle.DaylightAt(23f).ShouldBe(0f, 0.001f);
+        DayCycle.DaylightAt(6.5f).ShouldBeInRange(0.05f, 0.95f);
+        DayCycle.DaylightAt(19f).ShouldBeInRange(0.05f, 0.95f);
+    }
+
+    [Test]
+    public void OutdoorLightIsDarkAtNightAndBrightAtNoon()
+    {
+        Brightness(DayCycle.AmbientAt(12f)).ShouldBeGreaterThan(Brightness(DayCycle.AmbientAt(1f)) * 2.5f);
+        Brightness(DayCycle.InteriorAmbient).ShouldBeLessThan(Brightness(DayCycle.AmbientAt(1f)));
+        Color dusk = DayCycle.AmbientAt(18.7f);
+        dusk.R.ShouldBeGreaterThan(dusk.B);
+    }
+
+    [Test]
+    public void TheClockWrapsAfterOneDay()
+    {
+        DayCycle cycle = new();
+        cycle.Set(8f);
+        cycle.Advance(DayCycle.DayLength);
+        cycle.Hour.ShouldBe(8f, 0.01f);
+        cycle.Advance(DayCycle.DayLength / 2f);
+        cycle.Hour.ShouldBe(20f, 0.01f);
+        cycle.Set(-1f);
+        cycle.Hour.ShouldBe(23f, 0.001f);
+    }
+
+    [Test]
+    public void SkiesChangeThroughTheDay()
+    {
+        DayCycle.SkyAt(2f).From.ShouldBe(SkyPhase.Night);
+        DayCycle.SkyAt(12f).From.ShouldBe(SkyPhase.Day);
+        (SkyPhase from, SkyPhase to, float blend) = DayCycle.SkyAt(7.5f);
+        from.ShouldBe(SkyPhase.Dawn);
+        to.ShouldBe(SkyPhase.Day);
+        blend.ShouldBeInRange(0f, 1f);
+        DayCycle.SkyAt(19.5f).To.ShouldBe(SkyPhase.Night);
+    }
+
+    [Test]
+    public void WindowsLetInLightOnlyAsBrightAsItIsOutside()
+    {
+        DayCycle cycle = new();
+        cycle.Set(12f);
+        float noon = cycle.OutsideLevel;
+        cycle.Set(2f);
+        float night = cycle.OutsideLevel;
+        noon.ShouldBe(1f, 0.001f);
+        night.ShouldBeInRange(0.05f, 0.2f);
+        WindowInfo plain = new() { Side = GateSide.North, Position = 100f, Kind = WindowKind.Medium };
+        (plain with { Boarded = true }).Strength.ShouldBeLessThan(plain.Strength * 0.5f);
+        (plain with { Kind = WindowKind.Shopfront }).Strength.ShouldBeGreaterThan(plain.Strength);
+    }
+
+    [Test]
+    public void WindowsOnlyAppearInOutsideWallsAndNeverInDoors()
+    {
+        HashSet<GateSide> sidesSeen = [];
+        foreach (int seed in new[] { 1, 2, 3, 4, 5 })
+        {
+            CityMap map = CityMap.Generate(seed);
+            foreach (ZoneInfo room in map.Zones.Where(z => z.IsRoom))
+            {
+                foreach (WindowInfo window in room.Windows)
+                {
+                    sidesSeen.Add(window.Side);
+                    bool innerDoor = room.Gates.Any(g => g.Side == window.Side && g.Kind == GateKind.RoomDoor);
+                    innerDoor.ShouldBeFalse($"{room.Name} {room.RoomType} has a window in a wall with a room door");
+                    foreach (GateInfo gate in room.Gates.Where(g => g.Side == window.Side))
+                    {
+                        Math.Abs(gate.Position - window.Position).ShouldBeGreaterThan(window.Width / 2f, $"{room.Name} window overlaps a door");
+                    }
+
+                    if (window.Side is GateSide.North or GateSide.South)
+                    {
+                        window.Position.ShouldBeInRange(window.Width / 2f + 14f, room.Width - window.Width / 2f - 14f);
+                    }
+                    else
+                    {
+                        window.Position.ShouldBeInRange(ZoneInfo.FloorTop, room.Height);
+                    }
+                }
+            }
+        }
+
+        sidesSeen.Count.ShouldBe(4);
+    }
+
+    [Test]
+    public void BuildingsHaveFewerOrMoreWindowsWhereItMakesSense()
+    {
+        Dictionary<RoomType, List<int>> counts = [];
+        foreach (int seed in new[] { 1, 2, 3, 4, 5, 6 })
+        {
+            CityMap map = CityMap.Generate(seed);
+            foreach (ZoneInfo room in map.Zones.Where(z => z.IsRoom && !map.Buildings[z.BuildingId].IsManor))
+            {
+                if (!counts.TryGetValue(room.RoomType, out List<int>? list))
+                {
+                    list = [];
+                    counts[room.RoomType] = list;
+                }
+
+                list.Add(room.Windows.Count);
+            }
+        }
+
+        if (counts.TryGetValue(RoomType.Vault, out List<int>? vaults))
+        {
+            vaults.ShouldAllBe(c => c == 0);
+        }
+
+        counts[RoomType.Bedroom].Average().ShouldBeGreaterThan(counts[RoomType.Storage].Average());
+        counts[RoomType.Bedroom].Average().ShouldBeGreaterThan(counts[RoomType.Bathroom].Average());
+        counts.Values.SelectMany(c => c).Any(c => c == 0).ShouldBeTrue();
+    }
+
+    [Test]
+    public void ChurchesGetStainedGlassAndCellsGetBars()
+    {
+        bool stained = false;
+        bool barred = false;
+        foreach (int seed in Enumerable.Range(1, 12))
+        {
+            CityMap map = CityMap.Generate(seed);
+            foreach (ZoneInfo room in map.Zones.Where(z => z.IsRoom))
+            {
+                stained |= room.RoomType == RoomType.Sanctuary && room.Windows.Any(w => w.Stained);
+                barred |= room.RoomType == RoomType.Cell && room.Windows.Any(w => w.Barred);
+            }
+        }
+
+        stained.ShouldBeTrue();
+        barred.ShouldBeTrue();
+    }
+
+    [Test]
+    public void TheManorHasWindowsOnItsOutsideWalls()
+    {
+        CityMap map = CityMap.Generate(3);
+        BuildingInfo manor = map.Buildings.First(b => b.IsManor);
+        manor.Rooms.Count.ShouldBe(6);
+        manor.Rooms.Sum(id => map.Zones[id].Windows.Count).ShouldBeGreaterThanOrEqualTo(8);
+    }
+
+    [Test]
+    public void ItemsForTheFlashlightExist()
+    {
+        ItemCatalog.Get("flashlight").IsTool.ShouldBeTrue();
+        ItemCatalog.Get("flashlight").Durability.ShouldBeGreaterThan(0);
+        ItemCatalog.Get("battery").MaxStack.ShouldBeGreaterThan(1);
+        Inventory bag = new();
+        bag.Add("flashlight");
+        bag.Slots[0]!.Durability.ShouldBe(ItemCatalog.Get("flashlight").Durability);
+        ItemStack.Create("flashlight").Durability.ShouldBe(ItemCatalog.Get("flashlight").Durability);
+    }
+}

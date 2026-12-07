@@ -26,9 +26,10 @@ internal static class StreetPalette
     public static readonly StreetRamp Glass = StreetRamp.Hex(0x4e6074);
     public static readonly StreetRamp Cloth = StreetRamp.Hex(0x8a7a5e);
 
-    public static readonly Color Glow = Hex(0xffd978);
-    public static readonly Color GlowWarm = Hex(0xf2a03c);
-    public static readonly Color GlowDeep = Hex(0xb8602a);
+    // Former lamp tones, now dull non-emissive greys: the city has no power.
+    public static readonly Color Glow = Hex(0x7a7468);
+    public static readonly Color GlowWarm = Hex(0x5e5650);
+    public static readonly Color GlowDeep = Hex(0x3e3640);
     public static readonly Color RedLight = Hex(0xc03a34);
     public static readonly Color Soot = Hex(0x1e1c22);
     public static readonly Color Blood = Hex(0x7a1c22);

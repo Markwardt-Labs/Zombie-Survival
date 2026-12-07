@@ -11,6 +11,12 @@ public sealed partial class ZoneView : Node2D
 
     private readonly Color baseModulate = Colors.White;
 
+    private readonly List<RoomWindow> roomWindows = [];
+
+    private readonly List<FireLight> fires = [];
+
+    private SkyView? sky;
+
     public ZoneView(GameWorld world, ZoneInfo zone)
     {
         this.world = world;
@@ -27,8 +33,6 @@ public sealed partial class ZoneView : Node2D
                 break;
             default:
                 BuildRoom();
-                baseModulate = new Color(0.82f, 0.8f, 0.9f);
-                Modulate = baseModulate;
                 break;
         }
     }
@@ -53,7 +57,8 @@ public sealed partial class ZoneView : Node2D
             window.AddChild(neighbor);
             neighbor.Position = window.NeighborOffset;
             neighbor.Visible = true;
-            neighbor.Modulate = new Color(0.62f, 0.6f, 0.7f);
+            neighbor.Modulate = new Color(0.8f, 0.78f, 0.88f);
+            neighbor.SetLightsEnabled(false);
             window.Attached = neighbor;
         }
         else if (!show && window.Attached != null)
@@ -120,6 +125,7 @@ public sealed partial class ZoneView : Node2D
         neighbor.Position = Vector2.Zero;
         neighbor.Visible = false;
         neighbor.Modulate = neighbor.baseModulate;
+        neighbor.SetLightsEnabled(true);
         window.Attached = null;
     }
 

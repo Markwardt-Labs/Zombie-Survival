@@ -33,6 +33,9 @@ public sealed class ZoneInfo
 
     public List<StreetProp> StreetProps { get; } = [];
 
+    /// <summary>Gets the windows in the outside walls of a room.</summary>
+    public List<WindowInfo> Windows { get; } = [];
+
     public List<PlacedProp> Props { get; } = [];
 
     public List<ContainerInfo> Containers { get; } = [];

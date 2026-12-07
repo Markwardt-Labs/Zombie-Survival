@@ -199,7 +199,7 @@ internal static class BackdropWalls
 
     private static void Window(PixelCanvas c, RandomNumberGenerator r, int x, int y, int w, int h, int kindRoll)
     {
-        // Lit windows are rarer than dark ones.
+        // No power: every pane is dark glass, kind 1 is a glint pane with curtains.
         int kind = kindRoll < 40 ? 0 : kindRoll < 62 ? 1 : kindRoll < 74 ? 2 : kindRoll < 86 ? 3 : kindRoll < 94 ? 4 : 5;
         BackdropRamp stone = BackdropPalette.ConcreteDark;
         c.Rect(x - 2, y - 3, w + 4, 2, stone.Light);
@@ -211,25 +211,12 @@ internal static class BackdropWalls
         switch (kind)
         {
             case 1:
-                BackdropPaint.Halo(c, x + (w / 2), y + (h / 2), w, h, BackdropPalette.GlowWarm, 0.6f);
-                c.Rect(x - 1, y - 1, w + 2, h + 2, BackdropPalette.Ink);
-                for (int py = 0; py < h; py++)
-                {
-                    Color lit = py < h / 3 ? BackdropPalette.Glow : py < h * 2 / 3 ? BackdropPalette.GlowWarm : BackdropPalette.GlowDeep;
-                    c.Rect(x, y + py, w, 1, lit);
-                }
-
+                BackdropPaint.DarkGlass(c, x, y, w, h);
                 if (r.Randf() < 0.6f)
                 {
-                    c.Rect(x, y, 4, h - 6, BackdropPalette.GlowDeep.Shadowed(0.4f));
-                    c.Rect(x + w - 3, y, 3, h - 9, BackdropPalette.GlowDeep.Shadowed(0.4f));
-                    c.Rect(x + 4, y, 1, h - 6, BackdropPalette.GlowDeep.Shadowed(0.2f));
-                }
-                else
-                {
-                    int sx = x + r.RandiRange(3, w - 6);
-                    c.Ellipse(sx, y + h - 11, 4, 4, BackdropPalette.GlowDeep.Shadowed(0.6f));
-                    c.Rect(sx - 1, y + h - 7, 6, 7, BackdropPalette.GlowDeep.Shadowed(0.6f));
+                    c.Rect(x, y, 4, h - 6, BackdropPalette.PlasterDark.Deep);
+                    c.Rect(x + w - 3, y, 3, h - 9, BackdropPalette.PlasterDark.Deep);
+                    c.Rect(x + 4, y, 1, h - 6, BackdropPalette.PlasterDark.Dark);
                 }
 
                 Mullions(c, x, y, w, h, BackdropPalette.WoodDark.Dark);
@@ -364,7 +351,7 @@ internal static class BackdropWalls
             c.Rect(x + 16, y + 3 + (i * 2), 4, 1, BackdropPalette.Steel.Dark);
         }
 
-        c.Set(x + 19, y + 12, r.Randf() < 0.5f ? BackdropPalette.GreenLight : BackdropPalette.RedLight);
+        c.Set(x + 19, y + 12, (r.Randf() < 0.5f ? BackdropPalette.GreenLight : BackdropPalette.RedLight).Shadowed(0.75f));
         BackdropPaint.Streak(c, x + 3, y + 17, 16, BackdropPalette.Soot.WithAlpha(0.6f), r);
         BackdropPaint.Streak(c, x + 18, y + 17, 20, BackdropPalette.Soot.WithAlpha(0.5f), r);
     }
@@ -531,12 +518,11 @@ internal static class BackdropWalls
 
     private static void WallLamp(PixelCanvas c, RandomNumberGenerator r, int x, int y)
     {
-        BackdropPaint.Halo(c, x + 2, y + 5, 14, 12, BackdropPalette.GlowWarm, 0.7f);
         c.Rect(x - 1, y, 6, 2, BackdropPalette.Iron.Dark);
         c.Rect(x, y + 2, 4, 1, BackdropPalette.Iron.Mid);
         c.Frame(x - 1, y + 2, 6, 6, BackdropPalette.Ink);
-        c.Rect(x, y + 3, 4, 4, BackdropPalette.Glow);
-        c.Rect(x + 1, y + 4, 2, 2, BackdropPalette.Hex(0xfff2c0));
+        c.Rect(x, y + 3, 4, 4, BackdropPalette.GlassDeep);
+        c.Set(x + 1, y + 4, BackdropPalette.GlassDark.Highlighted(0.25f));
     }
 
     private static void ElectricBox(PixelCanvas c, RandomNumberGenerator r, int x, int y)
@@ -544,8 +530,8 @@ internal static class BackdropWalls
         BackdropPaint.Slab(c, x, y, 10, 13, BackdropPalette.Iron);
         c.Frame(x - 1, y - 1, 12, 15, BackdropPalette.Ink);
         c.Rect(x + 2, y + 2, 6, 7, BackdropPalette.IronDark.Dark);
-        c.Set(x + 3, y + 3, r.Randf() < 0.5f ? BackdropPalette.GreenLight : BackdropPalette.RedLight);
-        c.Set(x + 6, y + 3, BackdropPalette.RedLight.Shadowed(0.4f));
+        c.Set(x + 3, y + 3, (r.Randf() < 0.5f ? BackdropPalette.GreenLight : BackdropPalette.RedLight).Shadowed(0.75f));
+        c.Set(x + 6, y + 3, BackdropPalette.RedLight.Shadowed(0.75f));
         c.Rect(x + 3, y + 6, 4, 1, BackdropPalette.Steel.Dark);
         c.Rect(x + 4, y + 10, 2, 2, BackdropPalette.Steel.Mid);
         BackdropPaint.HCyl(c, x - 6, y + 4, 6, 2, BackdropPalette.IronDark);

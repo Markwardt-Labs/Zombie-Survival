@@ -389,7 +389,8 @@ internal static class KitchenProps
     public static void Jukebox(PixelCanvas c, RandomNumberGenerator r)
     {
         InteriorMat shell = InteriorPalette.WoodMat(r);
-        Color glow = InteriorPalette.Pick(r, [InteriorPalette.Hex(0xd88a3a), InteriorPalette.Hex(0xc8504a), InteriorPalette.Hex(0x4a9ac0)]);
+        // Unpowered: the lit panels are now dull painted glass tinted by the old light color.
+        Color glow = InteriorPalette.Pick(r, [InteriorPalette.Hex(0x6a5a4a), InteriorPalette.Hex(0x6a4a4a), InteriorPalette.Hex(0x4a5a6a)]);
         c.Ellipse(0, 0, 28, 26, shell.Deep);
         c.Ellipse(1, 1, 26, 24, shell.Mid);
         c.Ellipse(2, 2, 24, 22, shell.Light);

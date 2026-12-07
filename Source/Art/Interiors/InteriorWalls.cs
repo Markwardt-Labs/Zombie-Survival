@@ -482,12 +482,13 @@ internal static class InteriorWalls
         c.Rect(2, 8, 32, 48, frame.Dark);
         c.Rect(3, 9, 30, 47, frame.Deep);
         c.Part(8, 1, 20, 6, frame);
-        c.Rect(13, 2, 10, 4, InteriorPalette.Hex(0x2a5a3a));
-        c.Rect(14, 3, 8, 2, InteriorPalette.Hex(0x58c878));
-        c.Set(15, 3, InteriorPalette.Hex(0xe8f0e0));
-        c.Set(17, 4, InteriorPalette.Hex(0xe8f0e0));
-        c.Set(19, 3, InteriorPalette.Hex(0xe8f0e0));
-        c.Set(21, 4, InteriorPalette.Hex(0xe8f0e0));
+        // Unpowered exit sign: a dull dark green box with faded lettering.
+        c.Rect(13, 2, 10, 4, InteriorPalette.Hex(0x1c3a2a));
+        c.Rect(14, 3, 8, 2, InteriorPalette.Hex(0x264a36));
+        c.Set(15, 3, InteriorPalette.Hex(0x6a7a6c));
+        c.Set(17, 4, InteriorPalette.Hex(0x6a7a6c));
+        c.Set(19, 3, InteriorPalette.Hex(0x6a7a6c));
+        c.Set(21, 4, InteriorPalette.Hex(0x6a7a6c));
         if (open)
         {
             c.Rect(4, 10, 28, 46, InteriorPalette.Hex(0x161a2a));

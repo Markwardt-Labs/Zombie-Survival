@@ -111,7 +111,7 @@ internal static class LivingProps
         c.Rect(27, 25, 16, 1, wood.Light);
         c.Knob(40, 28, InteriorPalette.Brass.Mid);
         c.Part(7, 26, 14, 4, InteriorPalette.DarkSteel);
-        c.Set(9, 28, InteriorPalette.Hex(0x58c878));
+        c.Set(9, 28, InteriorPalette.Hex(0x1c3a28));
         c.Rect(12, 28, 6, 1, InteriorPalette.Hex(0x1c1c22));
         c.Rect(4, 34, 4, 2, wood.Deep);
         c.Rect(40, 34, 4, 2, wood.Deep);

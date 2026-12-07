@@ -69,6 +69,12 @@ public static class ItemIcons
             case "cloth":
                 Cloth(c);
                 break;
+            case "battery":
+                Battery(c);
+                break;
+            case "flashlight":
+                Flashlight(c);
+                break;
             default:
                 Unknown(c);
                 break;
@@ -304,6 +310,31 @@ public static class ItemIcons
         c.Rect(4, 17, 15, 1, label.Dark);
         c.Rect(6, 6, 2, 1, tin.Glint);
         c.Set(14, 4, tin.Glint);
+    }
+
+    private static void Battery(PixelCanvas c)
+    {
+        StreetRamp shell = StreetRamp.Hex(0x3a3e4a);
+        StreetRamp band = StreetRamp.Hex(0xd8a030);
+        c.Rect(10, 3, 4, 2, StreetPalette.Hex(0xb0b4bc));
+        StreetPaint.Cyl(c, 7, 5, 10, 16, shell);
+        StreetPaint.Cyl(c, 7, 6, 10, 5, band);
+        c.Rect(7, 11, 10, 1, StreetPalette.Hex(0x22242c));
+        c.Rect(11, 7, 2, 3, StreetPalette.Hex(0x3a2a10));
+        c.Rect(8, 14, 8, 1, shell.Light);
+        c.Rect(8, 18, 8, 1, StreetPalette.Hex(0x22242c));
+    }
+
+    private static void Flashlight(PixelCanvas c)
+    {
+        StreetRamp body = StreetRamp.Hex(0x4a4e5c);
+        StreetRamp head = StreetRamp.Hex(0x8a8e9c);
+        c.Polygon([new Vector2I(15, 4), new Vector2I(21, 2), new Vector2I(22, 9), new Vector2I(16, 9)], head.Mid);
+        c.Polygon([new Vector2I(17, 4), new Vector2I(20, 3), new Vector2I(20, 8), new Vector2I(17, 8)], StreetPalette.Hex(0xc8c8b8));
+        c.Polygon([new Vector2I(8, 10), new Vector2I(15, 8), new Vector2I(18, 10), new Vector2I(11, 20), new Vector2I(5, 22), new Vector2I(4, 19)], body.Mid);
+        c.Line(8, 12, 12, 17, body.Light);
+        c.Line(6, 19, 10, 21, body.Dark);
+        c.Rect(10, 13, 2, 2, StreetPalette.Hex(0xc03a34));
     }
 
     private static void Water(PixelCanvas c)

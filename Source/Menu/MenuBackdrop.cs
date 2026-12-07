@@ -81,7 +81,7 @@ public partial class MenuBackdrop : Control
     {
         GroundSet ground = ArtLibrary.Ground;
         DrawRect(new Rect2(0, 0, 640, 360), new Color(0.07f, 0.06f, 0.11f));
-        DrawTextureRect(ground.Sky, new Rect2(0, 0, 640, 200), false);
+        DrawTextureRect(ground.Skies[(int)SkyPhase.Dusk], new Rect2(0, 0, 640, 200), false);
         foreach ((Texture2D texture, Vector2 position) in buildings)
         {
             DrawTexture(texture, position, new Color(0.62f, 0.6f, 0.75f));

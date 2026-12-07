@@ -5,7 +5,7 @@ A multiplayer, belt-scroll zombie survival game made with Godot 4.7 and C#. Cros
 ## Playing
 
 - Menu: Continue, Start, Load, Join, Character, Settings, Quit. Host a game from Start, join with an address from Join. Character (also in the pause menu) edits the survivor with a live preview.
-- Move with WASD or arrows, Shift to sprint, Space/J/click to attack, E to interact, Tab or I for inventory, Q to heal, R for secondary actions, Esc to pause.
+- Move with WASD or arrows, Shift to sprint, Space/J/click to attack, E to interact, Tab or I for inventory, Q to heal, R for secondary actions, F for the flashlight, Esc to pause.
 - Your first goal is the manor at the top right of the city. The HUD does not report threat levels; a scream is the only warning of a horde.
 
 ## Running

@@ -69,6 +69,7 @@ public partial class AutoPilot : Node
             OpenToNetwork = arguments.ContainsKey("host"),
             Port = int.Parse(arguments.GetValueOrDefault("port", "7777"), System.Globalization.CultureInfo.InvariantCulture),
             Address = arguments.GetValueOrDefault("join", "127.0.0.1"),
+            StartHour = arguments.TryGetValue("hour", out string? hour) ? float.Parse(hour, System.Globalization.CultureInfo.InvariantCulture) : null,
             Look = arguments.ContainsKey("join") ? new SurvivorLook { Shirt = 1, Female = true } : arguments.ContainsKey("female") ? new SurvivorLook { Female = true, HairStyle = 2, Shirt = 9 } : new SurvivorLook(),
         });
         for (int i = 0; i < 100 && !world.IsReady; i++)
@@ -116,6 +117,9 @@ public partial class AutoPilot : Node
                 break;
             case "doors":
                 await Doors(world);
+                break;
+            case "lighting":
+                await LightingScenario(world);
                 break;
             case "looks":
                 await Looks();
@@ -280,6 +284,48 @@ public partial class AutoPilot : Node
         }
 
         return null;
+    }
+
+    private async Task LightingScenario(GameWorld world)
+    {
+        CityMap city = world.City;
+        ZoneInfo room = city.Zones.Where(z => z.IsRoom && !city.Buildings[z.BuildingId].IsManor && z.Windows.Any(w => w.Side == GateSide.North) && z.Windows.Any(w => w.Side is GateSide.West or GateSide.East)).OrderByDescending(z => z.Windows.Count).First();
+        ZoneInfo dark = city.Zones.First(z => z.IsRoom && !city.Buildings[z.BuildingId].IsManor && z.Windows.Count == 0);
+        GD.Print($"room {room.Name} {room.RoomType} windows {string.Join(",", room.Windows.Select(w => $"{w.Side}:{w.Kind}"))}; dark {dark.Name} {dark.RoomType}");
+        foreach (float hour in new[] { 8f, 12f, 18.7f, 20.5f, 2f })
+        {
+            world.Lighting.Cycle.Set(hour);
+            world.DebugTeleport(3, new Vector2(1500, CityMap.LaneY));
+            await Wait(1.0);
+            Shot($"light_street_{hour:0.0}");
+            world.DebugTeleport(room.Id, new Vector2(room.Width / 2f, room.Floor.End.Y - 40));
+            await Wait(1.0);
+            Shot($"light_room_{hour:0.0}");
+        }
+
+        world.Local.Bag.Add("flashlight", 1);
+        world.Local.Bag.Add("battery", 2);
+        world.BagChanged();
+        world.Lighting.Cycle.Set(1f);
+        world.DebugTeleport(dark.Id, new Vector2(dark.Width / 2f, dark.Floor.End.Y - 40));
+        await Wait(1.0);
+        Shot("light_dark_room_off");
+        world.ToggleFlashlight();
+        await Wait(1.0);
+        Shot("light_dark_room_on");
+        ZoneInfo street = city.Zones.First(z => z.StreetProps.Any(p => p.Id == "trash_can" && SeededRandom.From(p.Seed, 77).Chance(0.4f)));
+        StreetProp can = street.StreetProps.First(p => p.Id == "trash_can" && SeededRandom.From(p.Seed, 77).Chance(0.4f));
+        world.DebugTeleport(street.Id, can.Position + new Vector2(-60, 14));
+        await Wait(1.2);
+        Shot("light_fire_street");
+        world.Manor.Upgrades.Add(ManorUpgrade.Braziers);
+        world.RefreshManorVisuals();
+        world.DebugTeleport(city.Manor.YardZone, new Vector2(city.Manor.YardGateX, city.Manor.FenceY - 70));
+        await Wait(1.2);
+        Shot("light_yard_night");
+        world.Lighting.Cycle.Set(12f);
+        await Wait(0.8);
+        Shot("light_yard_noon");
     }
 
     private async Task Looks()

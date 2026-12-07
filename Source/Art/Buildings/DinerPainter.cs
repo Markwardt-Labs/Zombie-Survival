@@ -31,7 +31,7 @@ internal static class DinerPainter
         c.Rect(poleX - 13, signTop + 20, 1, wallTop - signTop - 20, chrome.Shade);
         c.Rect(poleX + 16, signTop + 20, 1, wallTop - signTop - 20, chrome.Shade);
         FacadeDecor.NeonSign(f, poleX - (signW / 2) + 1, signTop, signW, 20, "DINER", glow);
-        c.Rect(poleX - (signW / 2) + 1, signTop + 19, signW, 1, glow.Darkened(0.4f));
+        c.Rect(poleX - (signW / 2) + 1, signTop + 19, signW, 1, glow.Darkened(0.7f));
 
         FacadeRoofs.Parapet(f, x0, x1, wallTop, ParapetStyle.Plain, chrome, 7);
         int boardW = Math.Min(wallW - 30, PixelFont.Measure(f.Name, 2) + 20);
@@ -51,8 +51,7 @@ internal static class DinerPainter
                 c.Rect(sx, wallTop + 13, ex - sx, 4, chrome.Base);
                 c.Rect(sx, wallTop + 13, ex - sx, 1, chrome.High);
                 c.Rect(sx, wallTop + 15, ex - sx, 1, chrome.Shade);
-                c.Rect(sx, wallTop + 17, ex - sx, 1, glow.WithAlpha(0.9f));
-                c.Rect(sx, wallTop + 18, ex - sx, 1, glow.WithAlpha(0.3f));
+                c.Rect(sx, wallTop + 17, ex - sx, 1, glow.Darkened(0.6f));
             }
         }
 

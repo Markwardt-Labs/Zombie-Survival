@@ -7,4 +7,5 @@ public enum ItemKind
     Medicine,
     Food,
     Material,
+    Tool,
 }

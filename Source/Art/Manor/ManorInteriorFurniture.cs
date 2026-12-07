@@ -488,10 +488,10 @@ internal static class ManorInteriorFurniture
         canvas.Rect(2, 24, 76, 2, MahoganyDark);
         // lantern on the board
         canvas.Rect(66, 8, 8, 10, ManorPalette.Outline);
-        canvas.Rect(67, 9, 6, 8, ManorPalette.Glow);
-        canvas.Rect(67, 9, 6, 2, ManorPalette.GlowWarm);
+        canvas.Rect(67, 9, 6, 8, ManorPalette.Hex(0x161a2a));
+        canvas.Rect(67, 9, 6, 2, ManorPalette.Hex(0x222b44));
+        canvas.Set(68, 11, ManorPalette.Hex(0x4a5a88));
         canvas.Rect(69, 9, 2, 8, ManorPalette.Iron);
-        ManorParts.Halo(canvas, 70, 13, 12, ManorPalette.Glow, 0.4f);
         // bench
         canvas.Rect(0, 27, 80, 5, MahoganyLight.Shadowed(0.05f));
         canvas.Rect(0, 27, 80, 1, MahoganyLight.Highlighted(0.25f));

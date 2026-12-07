@@ -31,5 +31,7 @@ public sealed record ItemDef
 
     public bool IsWeapon => Kind == ItemKind.Weapon;
 
+    public bool IsTool => Kind == ItemKind.Tool;
+
     public bool IsUsable => Kind is ItemKind.Medicine or ItemKind.Food;
 }

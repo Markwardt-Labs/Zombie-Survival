@@ -15,7 +15,9 @@ internal sealed class FacadeContext
         Rng.Randi();
         Damage = new RandomNumberGenerator { Seed = (ulong)(((long)spec.Seed * 104729L) + ((int)spec.Kind * 7919L) + 99L) };
         Ink = new Color(0.14f, 0.1f, 0.15f);
-        LitChance = Math.Max(0.1f, Rng.Randf() * (0.75f - (0.15f * Ruin)));
+        // No power: windows are never lit. The roll is kept so later random draws stay stable.
+        Rng.Randf();
+        LitChance = 0f;
         Name = FacadePainter.BusinessName(spec.Kind, spec.Seed);
         DoorW = 28;
     }

@@ -20,4 +20,7 @@ public sealed class GameSession
     public string SlotName { get; init; } = string.Empty;
 
     public SurvivorLook Look { get; init; } = new();
+
+    /// <summary>Gets the hour to start at instead of the default, used by automated runs.</summary>
+    public float? StartHour { get; init; }
 }

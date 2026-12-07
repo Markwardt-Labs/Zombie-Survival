@@ -65,6 +65,7 @@ public partial class GameWorld : Node2D
     public override void _Ready()
     {
         GameInput.Register();
+        SetupLighting();
         GameSettings.Current.Apply();
         TextureFilter = TextureFilterEnum.Nearest;
         AddChild(camera);
@@ -100,6 +101,8 @@ public partial class GameWorld : Node2D
         UpdateGates(dt);
         UpdatePeeks();
         UpdateCamera(dt);
+        UpdateLighting(dt);
+        UpdateFlashlight(dt);
         UpdateHud();
     }
 
@@ -134,6 +137,11 @@ public partial class GameWorld : Node2D
         else if (@event.IsActionPressed(GameInput.Inventory) && !Local.Dead)
         {
             Hud.ToggleInventory();
+            GetViewport().SetInputAsHandled();
+        }
+        else if (@event.IsActionPressed(GameInput.Flashlight) && !InputBlocked)
+        {
+            ToggleFlashlight();
             GetViewport().SetInputAsHandled();
         }
         else if (@event is InputEventKey { Pressed: true, Echo: false } key && !InputBlocked)

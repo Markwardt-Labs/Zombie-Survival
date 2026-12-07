@@ -3,68 +3,6 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Painters for wall mounted decorations.</summary>
 internal static class WallProps
 {
-    public static void Window(PixelCanvas c, RandomNumberGenerator r)
-    {
-        InteriorMat frame = InteriorMat.From(InteriorPalette.Pick(r, [InteriorPalette.Hex(0xc4bca8), InteriorPalette.Hex(0x7a5a3a), InteriorPalette.Hex(0x9aa0a0)]));
-        c.Part(0, 0, 26, 34, frame);
-        Color[] sky = [InteriorPalette.Hex(0x3a4a7a), InteriorPalette.Hex(0x5a5a92), InteriorPalette.Hex(0x9a6a8a), InteriorPalette.Hex(0xd88a6a), InteriorPalette.Hex(0xf0b868)];
-        int top = 3;
-        int height = 25;
-        for (int row = 0; row < height; row++)
-        {
-            float t = row / (float)(height - 1);
-            int band = Math.Min(sky.Length - 1, (int)(t * sky.Length));
-            Color color = sky[band];
-            if (band > 0 && ((row + 0) % 2 == 0) && t * sky.Length - band < 0.3f)
-            {
-                color = sky[band - 1];
-            }
-
-            c.Rect(3, top + row, 20, 1, color);
-        }
-
-        for (int i = 0; i < 4; i++)
-        {
-            int bx = 3 + (i * 5);
-            int bh = r.RandiRange(5, 12);
-            c.Rect(bx, top + height - bh, 5, bh, InteriorPalette.Hex(0x2a2a40));
-            for (int w = 0; w < 3; w++)
-            {
-                if (r.Randf() < 0.4f)
-                {
-                    c.Set(bx + 1 + ((w % 2) * 2), top + height - bh + 2 + (w * 3), InteriorPalette.Hex(0xf0c060));
-                }
-            }
-        }
-
-        c.Rect(3, top, 20, 1, InteriorPalette.Hex(0x28345a));
-        c.Rect(12, 3, 2, 25, frame.Mid);
-        c.Rect(12, 3, 1, 25, frame.Light);
-        c.Rect(3, 15, 20, 2, frame.Mid);
-        c.Rect(3, 15, 20, 1, frame.Light);
-        c.Line(5, 12, 8, 6, InteriorPalette.Hex(0xe8d8c8).WithAlpha(0.35f));
-        c.Part(0, 30, 26, 4, frame);
-        c.Rect(1, 31, 24, 1, frame.Hi);
-        InteriorMat curtain = InteriorPalette.FabricMat(r);
-        c.Rect(0, 1, 26, 2, InteriorPalette.Brass.Mid);
-        for (int side = 0; side < 2; side++)
-        {
-            int x = side == 0 ? 1 : 18;
-            c.Rect(x, 2, 7, 25, curtain.Mid);
-            for (int f = 0; f < 7; f += 2)
-            {
-                c.Rect(x + f, 3, 1, 24, curtain.Dark);
-                c.Rect(x + f + 1, 3, 1, 24, curtain.Light);
-            }
-
-            c.Rect(x, 20, 7, 2, curtain.Deep);
-            c.Rect(x, 26, 7, 1, curtain.Deep);
-            c.Rect(x + (side == 0 ? 5 : 0), 21, 2, 1, InteriorPalette.Brass.Mid);
-        }
-
-        c.Dust(0, 0, 26, 34, r, 0.2f);
-    }
-
     public static void Picture(PixelCanvas c, RandomNumberGenerator r)
     {
         InteriorMat frame = r.Randf() < 0.5f ? InteriorPalette.Brass : InteriorPalette.WoodMat(r);

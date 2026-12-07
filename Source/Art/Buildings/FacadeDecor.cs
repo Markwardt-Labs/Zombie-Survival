@@ -115,7 +115,7 @@ internal static class FacadeDecor
         f.SignY = y;
     }
 
-    /// <summary>A neon tube sign on a dark backing.</summary>
+    /// <summary>A dead neon sign: dark backing with dull, unlit tubes. The city has no power, so nothing glows.</summary>
     public static void NeonSign(FacadeContext f, int x, int y, int w, int h, string name, Color glow)
     {
         FacadeCanvas c = f.C;
@@ -123,26 +123,9 @@ internal static class FacadeDecor
         Color back = new(0.1f, 0.09f, 0.13f);
         c.Rect(x, y, w, h, back);
         c.Rect(x, y, w, 1, back.Lightened(0.15f));
-        bool dead = f.Ruined(0.25f);
-        Color tube = dead ? glow.Darkened(0.55f) : glow;
-        if (dead)
-        {
-            PixelFont.DrawFit(c, name, x + 2, y + 2, w - 4, h - 4, tube, 2, i => i % 3 == 1);
-        }
-        else
-        {
-            int scale = PixelFont.Measure(name, 2) <= w - 4 && h >= 12 ? 2 : 1;
-            int tw = PixelFont.Measure(name, scale);
-            if (tw > w - 4)
-            {
-                PixelFont.DrawFit(c, name, x + 2, y + 2, w - 4, h - 4, tube, 1);
-            }
-            else
-            {
-                PixelFont.DrawNeon(c, name, x + ((w - tw) / 2), y + ((h - (5 * scale)) / 2), tube, scale);
-            }
-        }
-
+        bool broken = f.Ruined(0.25f);
+        Color tube = glow.Darkened(0.65f).Mixed(new Color(0.3f, 0.3f, 0.34f), 0.4f);
+        PixelFont.DrawFit(c, name, x + 2, y + 2, w - 4, h - 4, tube, 2, broken ? i => i % 3 == 1 : null);
         f.Use(x - 1, y - 1, w + 2, h + 2);
         f.SignY = y;
     }
@@ -473,27 +456,19 @@ internal static class FacadeDecor
         f.EndPart(rngState);
     }
 
+    /// <summary>A dead wall lamp: dark glass in a dull fixture. The tint argument is ignored because nothing is powered.</summary>
     public static void Lamp(FacadeContext f, int x, int y, Color glow)
     {
         ulong rngState = f.Rng.State;
         FacadeCanvas c = f.C;
-        bool dead = f.Ruined(0.22f);
-        Color tone = dead ? glow.Darkened(0.55f) : glow;
+        _ = glow;
+        Color glass = new(0.13f, 0.15f, 0.2f);
         c.Rect(x - 4, y - 1, 9, 3, f.Ink);
         c.Rect(x - 3, y, 7, 1, new Color(0.35f, 0.35f, 0.4f));
         c.Ellipse(x - 4, y + 1, 9, 9, f.Ink);
-        c.Ellipse(x - 3, y + 2, 7, 7, tone);
-        c.Ellipse(x - 2, y + 3, 3, 3, tone.Lightened(0.5f));
-        if (!dead)
-        {
-            for (int i = 0; i < 12; i++)
-            {
-                int ox = f.Int(-8, 9);
-                int oy = f.Int(0, 14);
-                c.SetOver(x + ox, y + oy, glow.WithAlpha(0.12f));
-            }
-        }
-
+        c.Ellipse(x - 3, y + 2, 7, 7, glass);
+        c.Set(x - 2, y + 3, glass.Lightened(0.35f));
+        c.Set(x - 1, y + 4, glass.Lightened(0.2f));
         f.EndPart(rngState);
     }
 

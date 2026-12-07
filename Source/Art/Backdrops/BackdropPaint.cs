@@ -83,25 +83,29 @@ internal static class BackdropPaint
         }
     }
 
-    /// <summary>A soft dithered glow: rings of dither fading out from the center, blended over what is there.</summary>
+    /// <summary>A soft dithered glow. The city has no power, so this paints nothing; the signature stays for callers.</summary>
     public static void Halo(PixelCanvas c, int cx, int cy, int rx, int ry, Color color, float strength = 0.5f)
     {
-        for (int y = cy - ry; y <= cy + ry; y++)
-        {
-            for (int x = cx - rx; x <= cx + rx; x++)
-            {
-                float nx = (x - cx) / (float)rx;
-                float ny = (y - cy) / (float)ry;
-                float d = MathF.Sqrt((nx * nx) + (ny * ny));
-                if (d >= 1f)
-                {
-                    continue;
-                }
+    }
 
-                float level = (1f - d) * strength * 1.6f;
-                if (level > Threshold(x, y))
+    /// <summary>Dark reflective glass: a cool blue-grey pane with a subtle lighter diagonal glint.</summary>
+    public static void DarkGlass(PixelCanvas c, int x, int y, int w, int h)
+    {
+        for (int py = 0; py < h; py++)
+        {
+            c.Rect(x, y + py, w, 1, BackdropPalette.GlassDark.Mixed(BackdropPalette.GlassDeep, py / (float)Math.Max(1, h - 1)));
+        }
+
+        Color glint = BackdropPalette.GlassDark.Mixed(BackdropPalette.Moon, 0.22f);
+        for (int py = 1; py < h - 1; py++)
+        {
+            int gx = x + w - 3 - (py * (w - 4) / Math.Max(1, h));
+            if (gx > x && gx < x + w - 1)
+            {
+                c.Set(gx, y + py, glint);
+                if ((py & 3) < 2 && gx + 1 < x + w)
                 {
-                    c.Set(x, y, color.WithAlpha(Math.Min(0.55f, 0.18f + (level * 0.3f))));
+                    c.Set(gx + 1, y + py, glint.Shadowed(0.15f));
                 }
             }
         }

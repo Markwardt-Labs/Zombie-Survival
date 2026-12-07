@@ -47,6 +47,7 @@ public partial class GameWorld
             GateHealth = Manor.GateHealth,
             DirectorCycle = director.Cycle,
             HordesSurvived = director.HordesSurvived,
+            Hour = lighting.Cycle.Hour,
             Players = players,
         };
     }
@@ -58,7 +59,7 @@ public partial class GameWorld
         Manor.Reached = save.ManorReached;
         foreach (string name in save.Upgrades)
         {
-            if (Enum.TryParse(name, out ManorUpgrade upgrade))
+            if (Enum.TryParse(name == "Floodlights" ? nameof(ManorUpgrade.Braziers) : name, out ManorUpgrade upgrade))
             {
                 Manor.Upgrades.Add(upgrade);
             }

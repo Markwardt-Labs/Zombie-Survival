@@ -68,15 +68,11 @@ internal static class HotelPainter
         c.Rect(signX, signY, 14, 46, new Color(0.2f, 0.16f, 0.2f));
         c.Rect(signX, signY, 14, 1, new Color(0.4f, 0.36f, 0.4f));
         c.Rect(signX, signY, 1, 46, new Color(0.34f, 0.3f, 0.34f));
-        Color glow = f.Pick(new Color(1f, 0.45f, 0.45f), new Color(1f, 0.82f, 0.4f), new Color(0.5f, 0.9f, 1f));
-        if (f.Ruined(0.3f))
-        {
-            glow = glow.Darkened(0.55f);
-        }
+        // Unlit: dull painted tube lettering.
+        Color glow = f.Pick(new Color(1f, 0.45f, 0.45f), new Color(1f, 0.82f, 0.4f), new Color(0.5f, 0.9f, 1f)).Darkened(0.65f);
 
         for (int i = 0; i < 5; i++)
         {
-            PixelFont.Draw(c, "HOTEL"[i].ToString(), signX + 5, signY + 4 + (i * 8), glow.WithAlpha(0.3f), 1);
             PixelFont.Draw(c, "HOTEL"[i].ToString(), signX + 4, signY + 4 + (i * 8), glow, 1);
         }
 

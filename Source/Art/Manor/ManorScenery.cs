@@ -240,26 +240,6 @@ internal static class ManorScenery
     {
         PixelCanvas canvas = new(48, 100);
         Color iron = ManorPalette.Iron;
-        // glow halo first so the lamp sits on top of it
-        for (int py = 0; py < 56; py++)
-        {
-            for (int px = 0; px < 48; px++)
-            {
-                float distance = MathF.Sqrt(((px - 24) * (px - 24)) + ((py - 22) * (py - 22))) / 22f;
-                if (distance >= 1f)
-                {
-                    continue;
-                }
-
-                float amount = (1f - distance) * 0.34f;
-                float threshold = ManorParts.Bayer[((py & 1) * 2) + (px & 1)] * 0.3f;
-                if (amount * 1.4f > threshold + 0.02f)
-                {
-                    canvas.Set(px, py, ManorPalette.Glow.WithAlpha(Math.Min(0.4f, amount)));
-                }
-            }
-        }
-
         // pole
         canvas.Rect(22, 34, 4, 62, iron);
         canvas.Rect(22, 34, 1, 62, ManorPalette.IronLight);
@@ -286,10 +266,11 @@ internal static class ManorScenery
         canvas.Rect(19, 10, 10, 3, iron);
         canvas.Rect(22, 4, 4, 4, iron);
         canvas.Rect(23, 2, 2, 3, ManorPalette.IronLight);
-        canvas.Rect(18, 13, 12, 16, ManorPalette.GlowWarm);
-        canvas.Rect(19, 14, 10, 14, ManorPalette.Glow);
-        canvas.Rect(21, 17, 6, 8, ManorPalette.Hex(0xfff1b8));
-        canvas.Rect(23, 14, 2, 14, ManorPalette.GlowWarm);
+        canvas.Rect(18, 13, 12, 16, ManorPalette.Hex(0x161a2a));
+        canvas.Rect(19, 14, 10, 14, ManorPalette.Hex(0x222b44));
+        canvas.Rect(20, 15, 3, 9, ManorPalette.Hex(0x32406a));
+        canvas.Rect(21, 16, 1, 5, ManorPalette.Hex(0x4a5a88));
+        canvas.Rect(23, 14, 2, 14, ManorPalette.Hex(0x161a2a));
         canvas.Rect(18, 13, 1, 16, iron);
         canvas.Rect(29, 13, 1, 16, ManorPalette.IronDark);
         canvas.Rect(18, 13, 12, 1, iron);

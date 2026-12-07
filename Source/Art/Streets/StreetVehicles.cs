@@ -48,8 +48,8 @@ internal static class StreetVehicles
         c.Rect(4, 22, 84, 1, paint.Dark);
         c.Rect(88, 25, 2, 4, StreetPalette.Soot);
         c.Rect(88, 26, 1, 1, StreetPalette.Steel.Light);
-        c.Rect(86, 22, 3, 3, burned ? StreetPalette.Soot : StreetPalette.Hex(0xe0d4a0));
-        c.Rect(1, 23, 2, 3, burned ? paint.Deep : StreetPalette.RedLight);
+        c.Rect(86, 22, 3, 3, burned ? StreetPalette.Soot : StreetPalette.Glass.Dark);
+        c.Rect(1, 23, 2, 3, burned ? paint.Deep : StreetPalette.RedLight.Shadowed(0.5f));
         StreetPaint.Slab(c, 0, 29, 5, 5, StreetPalette.Iron);
         StreetPaint.Slab(c, 87, 29, 5, 5, StreetPalette.Iron);
         c.Rect(62, 20, 3, 2, paint.Dark);
@@ -108,8 +108,8 @@ internal static class StreetVehicles
         c.Rect(60, 32, 1, 4, paint.Deep);
         c.Rect(10, 6, 14, 1, paint.Light);
         StreetPaint.Slab(c, 28, 1, 16, 4, StreetRamp.Of(paint.Dark));
-        c.Rect(98, 29, 4, 3, StreetPalette.Hex(0xe0d4a0));
-        c.Rect(2, 24, 2, 4, StreetPalette.RedLight);
+        c.Rect(98, 29, 4, 3, StreetPalette.Glass.Dark);
+        c.Rect(2, 24, 2, 4, StreetPalette.RedLight.Shadowed(0.5f));
         StreetPaint.Slab(c, 0, 38, 6, 7, StreetPalette.Iron);
         StreetPaint.Slab(c, 98, 38, 6, 7, StreetPalette.Iron);
         c.Rect(100, 33, 2, 5, StreetPalette.Soot);
@@ -173,7 +173,7 @@ internal static class StreetVehicles
         c.Rect(105, 33, 4, 1, cab.Glint);
         c.Rect(105, 27, 1, 21, cab.Deep);
         c.Rect(92, 28, 1, 20, cab.Deep);
-        c.Rect(121, 33, 5, 4, StreetPalette.Hex(0xe0d4a0));
+        c.Rect(121, 33, 5, 4, StreetPalette.Glass.Dark);
         c.Rect(124, 38, 2, 8, StreetPalette.Soot);
         StreetPaint.Slab(c, 120, 46, 8, 5, StreetPalette.Iron);
         c.Rect(90, 20, 3, 4, StreetPalette.IronDark.Dark);

@@ -35,9 +35,10 @@ internal static class BackdropPalette
     public static readonly BackdropRamp Green = BackdropRamp.Hex(0x3e5e50);
     public static readonly BackdropRamp Hazard = BackdropRamp.Hex(0xd8aa2c);
 
-    public static readonly Color Glow = Hex(0xffd978);
-    public static readonly Color GlowWarm = Hex(0xf2a03c);
-    public static readonly Color GlowDeep = Hex(0xb8602a);
+    // Former lamp tones, now dull non-emissive greys: the city has no power.
+    public static readonly Color Glow = Hex(0x7a7468);
+    public static readonly Color GlowWarm = Hex(0x5e5650);
+    public static readonly Color GlowDeep = Hex(0x3e3640);
     public static readonly Color RedLight = Hex(0xc03a34);
     public static readonly Color GreenLight = Hex(0x4adc7a);
     public static readonly Color Moon = Hex(0x8aa0d0);

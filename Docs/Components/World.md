@@ -33,3 +33,7 @@ Inside a building only the current room is shown. Where a room door is open or b
 ## Pathfinding
 
 Each zone has a lazily built `NavGrid` (8 px cells, cells near blockers excluded). Zombies walk straight when the line is clear, otherwise they follow an A* route around furniture, props and wall blocks, smoothed into few waypoints and recomputed every second or when the target moves. Between zones they use the gate route; inside a zone they path to the gate's standing spot before crossing or bashing.
+
+## Windows
+
+`WindowPlanner` gives each room windows from its seed, per building and room type (kind: small, medium, wide, tall, slit or shopfront; optionally boarded, stained or barred). Only exterior walls get windows, meaning walls with no neighbouring grid cell on that side, and never where a gate sits or where furniture is against a north window. The manor plan places its windows by hand. `ZoneInfo.Windows` is rebuilt identically on every peer.

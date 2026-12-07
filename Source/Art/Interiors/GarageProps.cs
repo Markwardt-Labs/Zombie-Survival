@@ -106,8 +106,8 @@ internal static class GarageProps
         {
             c.Knob(4, 3, InteriorPalette.Steel.Mid);
             c.Rect(18, 3, 10, 3, InteriorPalette.Plastic.Mid);
-            c.Rect(19, 4, 4, 1, InteriorPalette.Hex(0xe8a84c));
-            c.Rect(24, 4, 3, 1, InteriorPalette.Hex(0x58c878));
+            c.Rect(19, 4, 4, 1, InteriorPalette.Plastic.Dark);
+            c.Rect(24, 4, 3, 1, InteriorPalette.Plastic.Dark);
             c.Part(12, 2, 5, 5, InteriorPalette.DarkSteel);
         }
         else

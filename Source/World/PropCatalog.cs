@@ -79,7 +79,6 @@ public static class PropCatalog
             Floor("toolbox", "Toolbox", 26, 18, 8, [RoomType.Garage, RoomType.Workshop], ContainerKind.Tools),
             Floor("car", "Car", 96, 46, 20, [RoomType.Garage], hiding: true, container: ContainerKind.Trunk),
             Back("reading_table", "Reading Table", 60, 30, 12, [RoomType.Library], ContainerKind.Desk),
-            Back("window", "Window", 26, 34, 0, any, blocks: false, wallHeight: 30),
             Back("picture", "Picture", 22, 26, 0, any, blocks: false, wallHeight: 44),
             Back("wall_clock", "Clock", 14, 14, 0, any, blocks: false, wallHeight: 66),
             Back("poster", "Poster", 22, 32, 0, any, blocks: false, wallHeight: 40),

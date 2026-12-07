@@ -8,7 +8,7 @@ Pressing the slot key of a gadget uses it (`GameWorld.UseGadget`, rules in `Gadg
 - Firecracker: thrown 160 px ahead (an arc, backing off from walls). On landing the bang draws wanderers within 500 px to the bang, not to the player.
 - Flare: thrown the same way, burns 25 seconds as a bright red light (`FlareLight`) in streets, rooms and tunnels. Zombies within 160 px lose track of players (`GameWorld.Floodlit` also counts flare glare, so their detection range shrinks and chasers are dropped); stalkers, awake or lying in wait, within 480 px are drawn to the light instead. At most 12 burn at once.
 - Map fragment: names the nearest building with 6 or more unsearched containers and its street on a banner and is used up; with none it is kept.
-- Radio parts, keys, lockpicks and armor have no bag use (radio parts are an ingredient of the field radio).
+- Radio parts, keys, lockpicks and armor (worn from the inventory panel, see `Docs/Components/Combat.md`) have no bag use (radio parts are an ingredient of the field radio).
 
 Flares are replicated with their remaining seconds and each machine counts them down; players joining get the current flares and traps in `RpcGadgetState`.
 

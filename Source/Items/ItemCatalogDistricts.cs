@@ -18,7 +18,7 @@ public static class ItemCatalogDistricts
         new() { Id = "entrenching", Name = "Entrenching Tool", Kind = ItemKind.Weapon, Description = "A folding spade with a keen edge.", Style = WeaponStyle.HockeyStick, Damage = 34, Reach = 38, Cooldown = 0.68f, Knockback = 90, Durability = 110 },
         new() { Id = "halligan", Name = "Halligan Bar", Kind = ItemKind.Weapon, Description = "A breaching bar with an adze and a fork.", Style = WeaponStyle.Crowbar, Damage = 38, Reach = 34, Cooldown = 0.72f, Knockback = 100, Durability = 170 },
         new() { Id = "fieldradio", Name = "Field Radio", Kind = ItemKind.Gadget, MaxStack = 2, Description = "A rugged military set. Parts for a better radio." },
-        new() { Id = "flakvest", Name = "Flak Vest", Kind = ItemKind.Gadget, MaxStack = 1, Description = "Carried in the bag, it stops 20 percent of the damage you take.", DamageReduction = 0.2f },
+        new() { Id = "flakvest", Name = "Flak Vest", Kind = ItemKind.Gadget, MaxStack = 1, Description = "Wear it on the body: stops 20 percent of the damage you take.", DamageReduction = 0.2f },
         new() { Id = "flashbang", Name = "Flashbang", Kind = ItemKind.Gadget, MaxStack = 4, Description = "A stun grenade. Its charge makes loud, bright things." },
         new() { Id = "tacflashlight", Name = "Tactical Flashlight", Kind = ItemKind.Gadget, MaxStack = 2, Description = "A hard anodized lamp with a strong lens." },
 

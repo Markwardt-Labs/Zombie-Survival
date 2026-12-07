@@ -1,0 +1,192 @@
+namespace Markwardt.ZombieSurvival;
+
+internal sealed partial class FigureRenderer
+{
+    // Worn armor drawn cheaply: a vest or jacket as a shaded capsule over the torso and a helmet or mask as stamped rows over the head.
+    private void DrawWornVest(FigureBuffer b, FigureLayout l)
+    {
+        if (look.Vest == 0 || zombie)
+        {
+            return;
+        }
+
+        (Color main, Color trim) = look.Vest switch
+        {
+            1 => (new Color(0.44f, 0.27f, 0.15f), new Color(0.26f, 0.15f, 0.09f)),
+            2 => (new Color(0.3f, 0.37f, 0.27f), new Color(0.18f, 0.22f, 0.16f)),
+            3 => (new Color(0.17f, 0.17f, 0.21f), new Color(0.78f, 0.2f, 0.16f)),
+            4 => (new Color(0.38f, 0.42f, 0.28f), new Color(0.22f, 0.25f, 0.17f)),
+            5 => (new Color(0.16f, 0.2f, 0.29f), new Color(0.32f, 0.4f, 0.52f)),
+            6 => (new Color(0.6f, 0.63f, 0.7f), new Color(0.36f, 0.39f, 0.45f)),
+            _ => (new Color(0.52f, 0.46f, 0.31f), new Color(0.2f, 0.21f, 0.25f)),
+        };
+        Vector2 from = l.Hip.Lerp(l.ChestTop, 0.2f);
+        Vector2 to = l.Hip.Lerp(l.ChestTop, 0.98f);
+        int vest = look.Vest;
+        b.Begin();
+        b.Capsule(from, to, spec.Waist + 1.3f, spec.ChestR + 1.5f, (t, w) =>
+        {
+            if (vest == 1 || vest == 3)
+            {
+                // Jackets: a zipper down the front, a collar band and cuffs of trim at the hem and shoulders.
+                if (w > 0.28f && w < 0.5f)
+                {
+                    return trim;
+                }
+
+                if (t < 0.12f || t > 0.9f)
+                {
+                    return vest == 3 ? trim : trim.Lightened(0.1f);
+                }
+
+                return vest == 3 && w < -0.1f && t > 0.4f && t < 0.55f ? trim : main;
+            }
+
+            if (vest == 7)
+            {
+                bool plate = w > -0.45f && w < 0.6f && t > 0.4f && t < 0.88f;
+                return plate ? trim : t < 0.3f && (int)(t * 40f) % 4 == 0 ? trim : main;
+            }
+
+            if (vest == 5 || vest == 6)
+            {
+                return t > 0.3f && t < 0.8f && w > -0.5f && w < 0.7f ? trim : main;
+            }
+
+            return t < 0.45f && (int)(w * 5f) % 3 == 0 ? trim : main;
+        });
+        b.End(0.3f);
+    }
+
+    // Jackets have sleeves: the near arm is drawn again down to the wrist in the jacket's color.
+    private void DrawWornSleeve(FigureBuffer b, FigureLayout l)
+    {
+        if (look.Vest is not (1 or 3) || zombie)
+        {
+            return;
+        }
+
+        Color main = look.Vest == 1 ? new Color(0.44f, 0.27f, 0.15f) : new Color(0.17f, 0.17f, 0.21f);
+        Vector2 wrist = l.ElbowN.Lerp(l.HandN, 0.78f);
+        b.Begin();
+        b.Capsule(l.Shoulder, l.ElbowN, spec.ArmR * 1.25f, spec.ArmR * 1.05f, (t, w) => w > 0.2f ? main.Lightened(0.08f) : main);
+        b.Capsule(l.ElbowN, wrist, spec.ForeR * 1.2f, spec.ForeR * 0.95f, (t, w) => t > 0.82f ? main.Darkened(0.3f) : main, true, false);
+        b.End(0.3f);
+    }
+
+    private void DrawWornHelmet(FigureBuffer b, FigurePose pose, FigureLayout l)
+    {
+        if (look.Helmet == 0 || zombie)
+        {
+            return;
+        }
+
+        float tilt = HeadTiltOf(pose);
+        Vector2 c = l.Head;
+        float hs = spec.HeadRx / 4.5f;
+        float cosT = MathF.Cos(tilt);
+        float sinT = MathF.Sin(tilt);
+        Vector2 lightLocal = FigureBuffer.Light.Rotated(-tilt);
+        int rr = (int)MathF.Ceiling((spec.HeadRy + 9f) * hs);
+        int style = look.Helmet;
+        Color shell = style switch
+        {
+            1 => new Color(0.22f, 0.5f, 0.78f),
+            2 => new Color(0.9f, 0.88f, 0.8f),
+            _ => new Color(0.17f, 0.21f, 0.31f),
+        };
+        b.Begin();
+        for (int y = (int)c.Y - rr; y <= (int)c.Y + rr; y++)
+        {
+            for (int x = (int)c.X - rr; x <= (int)c.X + rr; x++)
+            {
+                float px = x + 0.5f - c.X;
+                float py = y + 0.5f - c.Y;
+                float u = ((px * cosT) + (py * sinT)) / hs;
+                float v = ((-px * sinT) + (py * cosT)) / hs;
+                Color? pixel = style switch
+                {
+                    1 => BikeHelmetPixel(u, v, shell),
+                    2 => HockeyMaskPixel(u, v, shell),
+                    _ => RiotHelmetPixel(u, v, shell),
+                };
+                if (pixel == null)
+                {
+                    continue;
+                }
+
+                Vector2 n = new((u + 0.5f) / 5.5f, (v + 0.9f) / 5.5f);
+                float len = n.Length();
+                float s = len < 0.01f ? 0.3f : n.Dot(lightLocal) / len * MathF.Min(1f, len * 1.4f);
+                b.Put(x, y, FigureBuffer.Tone(pixel.Value, FigureBuffer.Level(s)));
+            }
+        }
+
+        b.End(0.3f);
+    }
+
+    private static Color? BikeHelmetPixel(float u, float v, Color shell)
+    {
+        float dome = Sq((u + 0.4f) / 5.9f) + Sq((v + 0.8f) / 5.7f);
+        bool visor = u > 2f && u < 8f && v > -2.2f + ((u - 2f) * 0.1f) && v < -0.7f + ((u - 2f) * 0.2f);
+        if (visor)
+        {
+            return shell.Darkened(0.35f);
+        }
+
+        if (dome > 1f || v > (u > 0.5f ? -0.6f : 1.6f))
+        {
+            return null;
+        }
+
+        bool vent = v > -4.4f && v < -2.6f && (int)MathF.Floor((u + 6f) / 1.7f) % 2 == 0 && u > -3.4f && u < 3f;
+        return vent ? shell.Darkened(0.55f) : v > -1.3f ? shell.Darkened(0.2f) : shell;
+    }
+
+    private static Color? HockeyMaskPixel(float u, float v, Color shell)
+    {
+        float face = Sq((u - 1.5f) / 3.9f) + Sq((v - 1.2f) / 4.9f);
+        if (face > 1f || u < -2.1f)
+        {
+            return u is > -3.2f and < -2.1f && v > -1.2f && v < 3.8f ? shell.Darkened(0.25f) : null;
+        }
+
+        bool eye = v > -0.6f && v < 0.6f && ((u > 0.1f && u < 1.4f) || (u > 2.6f && u < 3.9f));
+        if (eye)
+        {
+            return new Color(0.07f, 0.06f, 0.08f);
+        }
+
+        bool hole = v > 2.4f && v < 4.4f && (int)MathF.Floor((v - 2.4f) / 1f) % 2 == 0 && (int)MathF.Floor((u + 1f) / 1f) % 2 == 0 && u > -0.4f && u < 3.8f;
+        if (hole)
+        {
+            return new Color(0.1f, 0.09f, 0.1f);
+        }
+
+        bool stripe = u > 2.7f && u < 3.4f && v > -3f && v < -1.2f;
+        return stripe ? new Color(0.76f, 0.16f, 0.14f) : v < -1.4f ? shell.Shadowed(0.1f) : shell;
+    }
+
+    private static Color? RiotHelmetPixel(float u, float v, Color shell)
+    {
+        float dome = Sq((u + 0.4f) / 6f) + Sq((v + 0.7f) / 6f);
+        bool visor = u > 1.6f && u < 5.6f && v > -1.8f && v < 2f && Sq((u - 1.6f) / 4.2f) + Sq((v - 0.1f) / 2.2f) <= 1f;
+        if (visor)
+        {
+            return v < -0.6f ? new Color(0.78f, 0.92f, 0.96f) : new Color(0.45f, 0.66f, 0.76f);
+        }
+
+        bool guard = u < -1.6f && u > -5.6f && v > 0.4f && v < 4.2f && Sq((u + 2.8f) / 3f) + Sq((v - 1.4f) / 3f) <= 1.2f;
+        if (guard)
+        {
+            return shell.Darkened(0.15f);
+        }
+
+        if (dome > 1f || v > (u > 0f ? 1.8f : 1.2f))
+        {
+            return null;
+        }
+
+        return v < -3.8f ? shell.Lightened(0.15f) : v > 0.8f ? shell.Darkened(0.25f) : shell;
+    }
+}

@@ -9,7 +9,7 @@ public static partial class SoundBank
 
     /// <summary>Returns whether a name is a sound the bank makes.</summary>
     public static bool Has(string name)
-        => cueNames.Contains(name) || bedNames.Contains(name) || gadgetNames.Contains(name) || name is "swing" or "hit" or "die" or "bash" or "crash" or "door" or "hurt" or "scare" or "roar" or "groan" or "pickup" or "search" or "hammer" or "equip" or "break" or "click" or "calm" or "danger";
+        => cueNames.Contains(name) || bedNames.Contains(name) || gadgetNames.Contains(name) || combatNames.Contains(name) || name is "swing" or "hit" or "die" or "bash" or "crash" or "door" or "hurt" or "scare" or "roar" or "groan" or "pickup" or "search" or "hammer" or "equip" or "break" or "click" or "calm" or "danger";
 
     /// <summary>Builds one of the cue sounds of the campaign systems, or returns null when the name is not one of them. Every cue is scaled to its own peak so none clips.</summary>
     private static float[]? BuildCue(string name, SeededRandom random)

@@ -54,7 +54,7 @@ public static class LootTable
         bool power = item is "battery" or "flashlight";
         bool signal = item is "whistle" or "flare" or "firecracker";
         bool paper = item is "mapfragment";
-        return building switch
+        return BuildingTypes.InteriorOf(building) switch
         {
             BuildingType.Clinic or BuildingType.Pharmacy => medicine ? 4f : item is "tape" or "purified" ? 2f : 1f,
             BuildingType.Supermarket or BuildingType.CornerShop or BuildingType.Diner or BuildingType.Bakery => food ? 3f : 1f,
@@ -73,6 +73,9 @@ public static class LootTable
     }
 
     private static (string Id, float Weight)[] Table(ContainerKind kind)
+        => [.. BaseTable(kind), .. ItemCatalogCombat.Loot(kind)];
+
+    private static (string Id, float Weight)[] BaseTable(ContainerKind kind)
         => kind switch
         {
             ContainerKind.Fridge => [("beans", 3), ("water", 4), ("soda", 3), ("bar", 2), ("jerky", 1.5f), ("fruit", 1), ("cleanwater", 1.5f), ("energydrink", 1), ("meal", 0.6f), ("purified", 0.4f)],
@@ -123,6 +126,9 @@ public static class LootTable
 
     /// <summary>Returns the items a district adds to what its containers hold, with their weights relative to each other.</summary>
     public static IReadOnlyList<(string Id, float Weight)> DistrictPool(District district)
+        => district == District.Military ? [.. BaseDistrictPool(district), .. ItemCatalogCombat.MilitaryLoot] : BaseDistrictPool(district);
+
+    private static IReadOnlyList<(string Id, float Weight)> BaseDistrictPool(District district)
         => district switch
         {
             District.Downtown => [("battery", 2), ("electronics", 2), ("radiopart", 1.2f), ("wire", 1.5f), ("flashlight", 0.8f), ("adrenaline", 0.5f), ("energydrink", 1), ("mapfragment", 0.6f), ("painkillers", 1), ("medkit", 0.3f)],

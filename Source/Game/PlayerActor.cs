@@ -98,7 +98,7 @@ public partial class PlayerActor : Node2D
         UpdateBeam();
     }
 
-    public float Noise => Dead || IsHiding ? 0 : sprite.Clip == AnimClip.Attack ? Math.Max(240f, Bag.Equipped?.Def.Loudness ?? 0f) : (sprinting ? 150 : moving ? 80 : 36) * (moving || sprinting ? world.Campaign.NoiseMultiplier * world.SkillNoise : 1f);
+    public float Noise => Dead || IsHiding ? 0 : sprite.Clip == AnimClip.Attack ? ModRules.AttackNoise(Bag.Equipped) : (sprinting ? 150 : moving ? 80 : 36) * (moving || sprinting ? world.Campaign.NoiseMultiplier * world.SkillNoise : 1f);
 
     public float Reach => (Bag.Equipped?.Def.Reach ?? Unarmed.Reach) + world.Campaign.ReachBonus;
 
@@ -337,6 +337,12 @@ public partial class PlayerActor : Node2D
 
     private void StartAttack()
     {
+        if (HeldRanged is { } ranged)
+        {
+            StartShot(ranged);
+            return;
+        }
+
         ItemDef? weapon = Bag.Equipped?.Def;
         float cooldown = (weapon?.Cooldown ?? Unarmed.Cooldown) * world.SkillSwing;
         attackCooldown = cooldown;

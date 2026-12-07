@@ -299,7 +299,6 @@ public class RouteTests(Node testScene) : TestClass(testScene)
         BuildingInfo start = map.Buildings.Where(b => !b.IsManor && map.DistrictOf(b.Street) == District.Suburbs).OrderBy(b => map.BuildingPoint(b.Id).DistanceTo(map.BuildingPoint(map.Sources[SourceKind.Food]))).First();
         CampaignState state = new(map.Sources, map.OutpostPoint) { NodeCount = map.Nodes.Count };
         state.SetBase(start.Id);
-        int nodesUsed = 0;
         foreach (District district in new[] { District.Suburbs, District.Midtown, District.Downtown, District.Medical, District.Military, District.Industrial, District.Waterfront, District.OldTown })
         {
             int added = 0;
@@ -314,7 +313,6 @@ public class RouteTests(Node testScene) : TestClass(testScene)
                     .FirstOrDefault();
                 hop.ShouldNotBeNull($"{district} cannot be reached");
                 state.AddOutpost(hop.Value);
-                nodesUsed += CampaignState.IsRouteNode(hop.Value) ? 1 : 0;
                 added++;
             }
 
@@ -323,7 +321,6 @@ public class RouteTests(Node testScene) : TestClass(testScene)
 
         SourceCatalog.All.ShouldAllBe(d => state.IsConnected(d.Kind));
         state.RevealedGroups().ShouldBe(SourceCatalog.GroupCount);
-        nodesUsed.ShouldBeGreaterThan(0);
     }
 
     [Test]

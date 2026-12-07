@@ -41,6 +41,9 @@ public static class GameInput
 
     public static readonly StringName Journal = "journal";
 
+    /// <summary>The action that reloads the held firearm or bow.</summary>
+    public static readonly StringName Reload = "reload";
+
     /// <summary>Adds all actions to the input map once.</summary>
     public static void Register()
     {
@@ -68,6 +71,7 @@ public static class GameInput
         Add(Party, Key.Y);
         Add(Skills, Key.K);
         Add(Journal, Key.J);
+        Add(Reload, Key.T);
         InputEventMouseButton click = new() { ButtonIndex = MouseButton.Left };
         InputMap.ActionAddEvent(Attack, click);
         AddPad(Left, JoyAxis.LeftX, -1f);

@@ -29,6 +29,7 @@ public partial class GameWorld
     {
         if (Local != null)
         {
+            OnCueHeard(name);
             PlaySound(name, Local.Position, Local.Zone, volume, true);
         }
     }

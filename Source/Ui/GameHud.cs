@@ -75,11 +75,12 @@ public partial class GameHud : CanvasLayer
         BuildCenter();
         BuildBottom();
         BuildCompass();
+        BuildStory();
         BuildOverlays();
     }
 
     /// <summary>Gets whether a modal panel is showing.</summary>
-    public bool AnyPanelOpen => openPanel != null;
+    public bool AnyPanelOpen => openPanel != null || endingScreen != null;
 
     public override void _Process(double delta)
     {
@@ -371,9 +372,9 @@ public partial class GameHud : CanvasLayer
         slot.AddChild(back);
         TextureRect icon = new() { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, Texture = ArtLibrary.ItemIcon(stack.Id), Position = new Vector2(4, 4), Size = new Vector2(16, 16), MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
         slot.AddChild(icon);
-        if (stack.Count > 1)
+        if (stack.Count > 1 || RangedRules.IsRanged(stack.Id))
         {
-            Label count = UiKit.Label(stack.Count.ToString(System.Globalization.CultureInfo.InvariantCulture), 8, UiKit.Text, false, HorizontalAlignment.Right);
+            Label count = UiKit.Label((RangedRules.IsRanged(stack.Id) ? stack.Loaded : stack.Count).ToString(System.Globalization.CultureInfo.InvariantCulture), 8, UiKit.Text, false, HorizontalAlignment.Right);
             count.Position = new Vector2(2, 14);
             count.Size = new Vector2(20, 10);
             count.AddThemeConstantOverride("outline_size", 3);

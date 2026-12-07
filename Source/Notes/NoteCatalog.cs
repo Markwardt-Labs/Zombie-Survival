@@ -43,7 +43,7 @@ public static class NoteCatalog
             ContainerKind.None => 0f,
             _ => 0.02f,
         };
-        float place = building switch
+        float place = BuildingTypes.InteriorOf(building) switch
         {
             BuildingType.Library or BuildingType.Office or BuildingType.School or BuildingType.Church => 1.6f,
             BuildingType.Bank or BuildingType.PoliceStation => 1.3f,

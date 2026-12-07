@@ -60,6 +60,12 @@ public sealed record SaveData
     /// <summary>Gets the ids of the achievements unlocked in this game.</summary>
     public List<string> Achievements { get; init; } = [];
 
+    /// <summary>Gets the ids of the radio broadcasts that have gone out.</summary>
+    public List<string> StoryDone { get; init; } = [];
+
+    /// <summary>Gets whether the ending was shown after the final raid was won.</summary>
+    public bool EndingSeen { get; init; }
+
     public Dictionary<string, PlayerSave> Players { get; init; } = [];
 }
 

@@ -48,9 +48,9 @@ public partial class GameHud
         VBoxContainer box = new() { CustomMinimumSize = new Vector2(540, 250) };
         box.AddThemeConstantOverride("separation", 6);
         HBoxContainer tabs = new();
-        tabs.AddThemeConstantOverride("separation", 6);
-        tabs.AddChild(JournalTab(0, $"Requests {world.Requests.Active.Count}", 92));
-        tabs.AddChild(JournalTab(1, $"Notes {world.Journal.Read.Count}/{NoteCatalog.Count}", 92));
+        tabs.AddThemeConstantOverride("separation", 4);
+        tabs.AddChild(JournalTab(0, $"Requests {world.Requests.Active.Count}", 78));
+        tabs.AddChild(JournalTab(1, $"Notes {world.Journal.Read.Count}/{NoteCatalog.Count}", 78));
         AddProgressTabs(tabs);
         box.AddChild(tabs);
         box.AddChild(journalTab switch { 0 => BuildRequests(), 1 => BuildNotes(), _ => BuildProgressTab(journalTab) });
@@ -64,6 +64,7 @@ public partial class GameHud
             journalTab = tab;
             openPanel?.Refresh();
         }, width, 22);
+        button.AddThemeFontSizeOverride("font_size", 13);
         if (journalTab == tab)
         {
             button.AddThemeColorOverride("font_color", UiKit.Accent);

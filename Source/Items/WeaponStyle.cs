@@ -13,4 +13,8 @@ public enum WeaponStyle
     FryingPan,
     HockeyStick,
     Cleaver,
+    Pistol,
+    Rifle,
+    Shotgun,
+    Crossbow,
 }

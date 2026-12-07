@@ -102,6 +102,8 @@ public partial class GameWorld : Node2D
         UpdateTradeSystems(dt);
         UpdateTransport();
         UpdateParty(dt);
+        UpdateDefenders(dt);
+        UpdateRanged(dt);
         UpdateInteraction(dt);
         EnsureView(Local.Zone).UpdateChunks(Local.Position.X);
         UpdateCamera(dt);

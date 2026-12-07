@@ -18,7 +18,7 @@ public sealed record FacadeOpening
 
     public bool Barred { get; init; }
 
-    public bool Stained { get; init; }
+    public bool Stained { get; set; }
 
     /// <summary>Gets or sets the storey the window is on, with 0 for the ground floor.</summary>
     public int Floor { get; set; }

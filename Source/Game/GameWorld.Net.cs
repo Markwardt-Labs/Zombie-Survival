@@ -309,6 +309,7 @@ public partial class GameWorld
         RpcId(peer, nameof(RpcWelcome), JsonSerializer.Serialize(welcome));
         SendTradeState(peer);
         HostSendGadgetState(peer);
+        HostSendStoryState(peer);
         foreach (int other in Multiplayer.GetPeers())
         {
             if (other != peer)

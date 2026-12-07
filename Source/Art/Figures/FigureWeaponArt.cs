@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Paints the held weapons as shaded strips and polygons around a grip point.</summary>
-internal static class FigureWeaponArt
+internal static partial class FigureWeaponArt
 {
     private static readonly Color steel = new(0.66f, 0.69f, 0.74f);
     private static readonly Color darkSteel = new(0.38f, 0.41f, 0.46f);
@@ -22,7 +22,7 @@ internal static class FigureWeaponArt
             FigureWeapon.FryingPan => (-4f, 17f),
             FigureWeapon.HockeyStick => (-4f, 24f),
             FigureWeapon.Cleaver => (-3.5f, 14f),
-            _ => (0f, 0f),
+            _ => RangedExtent(weapon),
         };
 
     public static bool TwoHanded(FigureWeapon weapon) => weapon is FigureWeapon.Bat or FigureWeapon.FireAxe or FigureWeapon.HockeyStick or FigureWeapon.Crowbar or FigureWeapon.Pipe;
@@ -40,6 +40,12 @@ internal static class FigureWeaponArt
             => b.Capsule(P(s, p), P(s, p), r * scale, r * scale, (t, w) => color);
         void Poly(Func<float, float, Color> paint, params (float S, float P)[] pts)
             => b.LocalPolygon(grip, angle, scale, pts.Select(q => new Vector2(q.S, q.P)).ToArray(), paint);
+
+        if (IsRanged(weapon))
+        {
+            DrawRanged(b, weapon, grip, angle, scale);
+            return;
+        }
 
         b.Begin();
         switch (weapon)

@@ -17,6 +17,9 @@ public sealed class GameSettings
 
     public bool ScreenShake { get; set; } = true;
 
+    /// <summary>Gets or sets whether survivors, enemies and traders show short speech bubbles.</summary>
+    public bool Barks { get; set; } = true;
+
     public string PlayerName { get; set; } = "Survivor";
 
     public string LastAddress { get; set; } = "127.0.0.1";

@@ -10,7 +10,7 @@ Every goal reads an `ObjectiveStat`. The host fills them in `GameWorld.HostCampa
 
 ## Journal tabs
 
-The Journal (J) has six tabs: Requests, Notes, Goals (every open objective with progress and reward, scrolling), Stats (play time, distance, days, deaths, kills by kind, buildings, containers, crafts, survivors, requests, notes, districts, tunnels, hordes, raids and the difficulty), Awards and Hints. The Survey shows three goals and a View all button that opens Goals.
+The Journal (J) has seven tabs: Requests, Notes, Goals (every open objective with progress and reward, scrolling), Stats (play time, distance, days, deaths, kills by kind, buildings, containers, crafts, survivors, requests, notes, districts, tunnels, hordes, raids and the difficulty), Awards, Hints and Radio. The Survey shows three goals and a View all button that opens Goals.
 
 ## Achievements
 

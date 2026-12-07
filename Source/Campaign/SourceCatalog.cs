@@ -13,15 +13,15 @@ public static class SourceCatalog
         new() { Kind = SourceKind.LightWeapons, Name = "Light weapons and armor", Group = 2, District = District.Midtown, Buildings = [BuildingType.PoliceStation], Unlocks = "Equips guards and the party. Armory and guard gear." },
         new() { Kind = SourceKind.Water, Name = "Clean water", Group = 2, District = District.Midtown, Buildings = [BuildingType.Laundromat, BuildingType.Warehouse], Unlocks = "Safe drinking water. Water purification." },
         new() { Kind = SourceKind.Parts, Name = "Parts and tools", Group = 2, District = District.Midtown, Buildings = [BuildingType.Garage, BuildingType.Warehouse, BuildingType.Hardware], Unlocks = "Advanced workbench, repairs, vehicle upgrades and handcars." },
-        new() { Kind = SourceKind.Power, Name = "Power", Group = 3, District = District.Downtown, Buildings = [BuildingType.Office], Unlocks = "Lights, pumps, electric fences and powered turrets. Needed for labs." },
+        new() { Kind = SourceKind.Power, Name = "Power", Group = 3, District = District.Downtown, Buildings = [BuildingType.PowerPlant, BuildingType.Office], Unlocks = "Lights, pumps, electric fences and powered turrets. Needed for labs." },
         new() { Kind = SourceKind.Medicine, Name = "Medicine", Group = 3, District = District.Downtown, Buildings = [BuildingType.Pharmacy, BuildingType.Clinic], Unlocks = "Medic role, infirmary and reviving downed party members." },
-        new() { Kind = SourceKind.Communications, Name = "Communications", Group = 3, District = District.Downtown, Buildings = [BuildingType.Highrise, BuildingType.Office], Unlocks = "Finds specialists: scientist, engineer, demolitions expert and scout." },
-        new() { Kind = SourceKind.Labs, Name = "Labs", Group = 4, District = District.Medical, Buildings = [BuildingType.Clinic], Unlocks = "Zombie power research." },
-        new() { Kind = SourceKind.HeavyWeapons, Name = "Heavy weapons", Group = 4, District = District.Military, Buildings = [BuildingType.Warehouse], Unlocks = "Heavy weapons, ammunition and heavy turrets." },
-        new() { Kind = SourceKind.HeavyIndustry, Name = "Heavy industry", Group = 4, District = District.Industrial, Buildings = [BuildingType.Warehouse], Unlocks = "Sewer boats and large structures." },
-        new() { Kind = SourceKind.AlarmHardware, Name = "Alarm hardware", Group = 5, District = District.OldTown, Buildings = [BuildingType.Library], Unlocks = "The siren and signal parts of the beacon." },
-        new() { Kind = SourceKind.BeaconPower, Name = "Beacon power", Group = 5, District = District.Waterfront, Buildings = [BuildingType.Office], Unlocks = "The power the beacon needs." },
-        new() { Kind = SourceKind.HeavyConstruction, Name = "Heavy construction", Group = 5, District = District.Industrial, Buildings = [BuildingType.Warehouse], Unlocks = "Structural materials for the beacon tower." },
+        new() { Kind = SourceKind.Communications, Name = "Communications", Group = 3, District = District.Downtown, Buildings = [BuildingType.RadioTower, BuildingType.Highrise, BuildingType.Office], Unlocks = "Finds specialists: scientist, engineer, demolitions expert and scout." },
+        new() { Kind = SourceKind.Labs, Name = "Labs", Group = 4, District = District.Medical, Buildings = [BuildingType.Hospital, BuildingType.Clinic], Unlocks = "Zombie power research." },
+        new() { Kind = SourceKind.HeavyWeapons, Name = "Heavy weapons", Group = 4, District = District.Military, Buildings = [BuildingType.Armory, BuildingType.Warehouse], Unlocks = "Heavy weapons, ammunition and heavy turrets." },
+        new() { Kind = SourceKind.HeavyIndustry, Name = "Heavy industry", Group = 4, District = District.Industrial, Buildings = [BuildingType.Foundry, BuildingType.Warehouse], Unlocks = "Sewer boats and large structures." },
+        new() { Kind = SourceKind.AlarmHardware, Name = "Alarm hardware", Group = 5, District = District.OldTown, Buildings = [BuildingType.CivilDefense, BuildingType.Library], Unlocks = "The siren and signal parts of the beacon." },
+        new() { Kind = SourceKind.BeaconPower, Name = "Beacon power", Group = 5, District = District.Waterfront, Buildings = [BuildingType.GridHub, BuildingType.Office], Unlocks = "The power the beacon needs." },
+        new() { Kind = SourceKind.HeavyConstruction, Name = "Heavy construction", Group = 5, District = District.Industrial, Buildings = [BuildingType.ConstructionYard, BuildingType.Warehouse], Unlocks = "Structural materials for the beacon tower." },
     ];
 
     /// <summary>Returns the definition of a source.</summary>

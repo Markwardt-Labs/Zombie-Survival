@@ -84,12 +84,11 @@ public partial class GameWorld
             finalTick = 0f;
             bool present = PlayersAtBase();
             finalFought |= present;
-            foreach (int id in finalRaiders.Take(BeaconPlan.Kills(FinalDefense(), present)).ToList())
+            foreach (int id in finalRaiders.OrderBy(RaiderDistance).Take(BeaconPlan.Kills(FinalDefense(), present)).ToList())
             {
                 if (Zombies.TryGetValue(id, out ZombieActor? zombie))
                 {
-                    BroadcastSound("die", zombie.Zone, zombie.Position);
-                    RemoveZombie(zombie);
+                    DefenderKill(zombie);
                 }
 
                 finalRaiders.Remove(id);

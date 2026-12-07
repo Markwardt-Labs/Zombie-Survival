@@ -79,7 +79,7 @@ public partial class GameWorld
         {
             if (Local.Bag.CountOf(cost.Item) < cost.Count)
             {
-                Hud.Banner2($"{encounter.Name} wants {SurvivorCost.Describe(encounter.Cost)} to join you", 3.5f);
+                TalkWants(encounter);
                 return;
             }
         }
@@ -94,7 +94,7 @@ public partial class GameWorld
             BagChanged();
         }
 
-        Hud.Banner2($"{encounter.Name}: \"{encounter.Personality}\"", 4f);
+        TalkRecruit(encounter);
         if (IsHost)
         {
             HostRecruit(Local.PeerId, encounter.Id);

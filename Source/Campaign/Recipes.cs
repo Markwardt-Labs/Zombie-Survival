@@ -63,6 +63,7 @@ public static class Recipes
         new() { Output = "crowbar", Station = BaseProjects.Workbench, Inputs = new() { ["scrap"] = 5, ["tape"] = 1 } },
         new() { Output = "hammer", Station = BaseProjects.Workbench, Inputs = new() { ["planks"] = 1, ["scrap"] = 2, ["nails"] = 2 } },
         new() { Output = "spiketrap", Station = BaseProjects.Armory, Inputs = new() { ["planks"] = 2, ["nails"] = 10, ["scrap"] = 1 } },
+        .. ItemCatalogCombat.Made,
     ];
 
     /// <summary>Returns a recipe by id, or null.</summary>
@@ -75,6 +76,11 @@ public static class Recipes
         if (recipe.Station != null && !campaign.HasProject(recipe.Station))
         {
             return $"Needs the {BaseProjects.Find(recipe.Station)?.Name ?? recipe.Station}";
+        }
+
+        if (recipe.Source is { } source && !campaign.IsConnected(source))
+        {
+            return $"Needs the {SourceCatalog.Of(source).Name} source";
         }
 
         if (engineers < recipe.Engineers)

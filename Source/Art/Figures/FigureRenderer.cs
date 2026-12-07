@@ -174,7 +174,7 @@ internal sealed partial class FigureRenderer
         Vector2 targetF = shoulder + (FigureMath.Dir(p.ArmFAngle) * spec.ArmLen * p.ArmFReach);
         if (p.TwoHand && weapon != FigureWeapon.None)
         {
-            targetF = handN + (new Vector2(MathF.Cos(p.WeaponAngle), MathF.Sin(p.WeaponAngle)) * 4.2f);
+            targetF = handN + (new Vector2(MathF.Cos(p.WeaponAngle), MathF.Sin(p.WeaponAngle)) * FigureWeaponArt.SupportReach(weapon));
         }
 
         (Vector2 elbowF, Vector2 handF) = Ik(shoulder, targetF, spec.UpperArm, spec.ForeArm, null, p.ArmFBend);
@@ -197,9 +197,12 @@ internal sealed partial class FigureRenderer
         DrawHairBack(b, pose, l);
         DrawBackGear(b, l);
         DrawTorso(b, l);
+        DrawWornVest(b, l);
         DrawHead(b, pose, l);
+        DrawWornHelmet(b, pose, l);
         DrawLeg(b, pose, l, true);
         DrawArm(b, l, true);
+        DrawWornSleeve(b, l);
         if (riot)
         {
             DrawShield(b, l);
@@ -214,7 +217,7 @@ internal sealed partial class FigureRenderer
         DrawHand(b, pose, l, true);
         DrawHeld(b, pose, l);
         b.Outline();
-        if (holding && !free && previous is not null)
+        if (holding && !free && previous is not null && !FigureWeaponArt.IsRanged(weapon))
         {
             DrawSwoosh(b, l, Layout(previous));
         }

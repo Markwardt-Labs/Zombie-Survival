@@ -84,7 +84,7 @@ public partial class GameWorld
 
     /// <summary>Returns the share of damage the local player's armor stops.</summary>
     public float ArmorReduction()
-        => ItemCatalogHeavy.Reduction(Local.Bag.Slots);
+        => WornReduction();
 
     /// <summary>Returns whether the laboratory is at work: built, with a scientist and the Labs source connected.</summary>
     public bool LabRunning => Campaign.HasProject(BaseProjects.Laboratory) && HasSpecialist(Specialist.Scientist) && Campaign.IsConnected(SourceKind.Labs);
@@ -508,6 +508,7 @@ public partial class GameWorld
         Hud.RefreshBasePanel();
         UpdateCompass();
         RefreshBaseMarkers();
+        WatchEnding();
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

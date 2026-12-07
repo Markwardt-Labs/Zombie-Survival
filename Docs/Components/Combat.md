@@ -1,0 +1,48 @@
+# Combat
+
+Ranged weapons, ammunition, worn armor and weapon mods. The pure rules live in `Source/Combat` (`RangedRules`, `ArmorRules`, `ModRules`) and the game and UI code only apply them.
+
+## Ranged weapons
+
+`RangedRules.All` lists six weapons, each a normal weapon item with a `RangedSpec`:
+
+- Crossbow: silent, 40 damage, range 300, ammo `bolt`, one shot per load.
+- Pistol: 22 damage, range 240, 10 rounds, `ammo_9mm`.
+- Revolver: 38 damage, range 260, 6 rounds, `ammo_9mm`.
+- Hunting rifle: 60 damage, range 360, 5 rounds, `ammo_rifle`; the bullet goes through one zombie and keeps 70 percent of its damage.
+- Shotgun: 6 pellets of 8 damage, range 150, 6 shells, `ammo_shell`; the pellets leave in a cone, each hits the first target on its line, at most 3 different targets per shot, and damage falls off steeply with distance.
+- Assault rifle: 20 damage, range 330, 30 rounds, fires every 0.11 seconds, `ammo_rifle`.
+
+The attack key fires a hitscan along the lane: a bullet hits targets up to 22 px off the player's line within range, with mild falloff past half the range. The shot is resolved on the host (`GameWorld.HostResolveShot`, called by the client through `RpcShoot`, rate limited per peer) over zombies and hostile humans, then `RpcShotFx` shows the tracer, muzzle flash and ejected casing (`ShotEffect`) on every machine. Each shot wears the weapon by one.
+
+The magazine is stored in `ItemStack.Loaded` and shown on the slot. T (`GameInput.Reload`) or the Reload button in the item panel reloads from the bag with the crouch animation and a progress bar, moving as many rounds as fit and are held. An empty weapon clicks and starts a reload when the bag holds ammo. Other actions cancel a reload.
+
+Noise: a gunshot is heard 300 to 420 px away and draws wandering zombies within 1.5 times that (at most 600 px) toward the shooter for 12 seconds (`LureZombies`). The crossbow makes none. A suppressor brings any shot down to 120.
+
+Guns are found rarely in police stations, safes, lockers and trunks, and in the Military district, where the assault rifle appears. Recipes need the Armory (light guns, pistol rounds) or Heavy Armory (shotgun, assault rifle, shell and rifle rounds) and the matching weapons source (`Recipe.Source`). The crossbow and bolts need only the base. Melee skill and powers do not boost guns.
+
+## Armor
+
+Two slots, head and body (`Inventory.Worn`, saved with the inventory). Wear and Take off are in the inventory panel, which shows the worn pieces next to a figure preview. Reductions add up to at most 55 percent (`ArmorRules.Total`). Armor that cannot be worn (waders) still works from the bag, up to 25 percent. Each hit wears every worn piece by about its share of the damage and a piece that reaches zero breaks with a banner. Worn armor is kept on death.
+
+Head: bike helmet 8, hockey mask 12, riot helmet 20 percent. Body: leather jacket 10, body armor 15, motorcycle jacket 18, flak vest 20, riot gear 20, steel plate 25, plate carrier 28.
+
+The figure draws the worn helmet and vest (`FigureLook.Helmet`, `Vest`). They travel to other players inside `SurvivorLook.Encode` and are not saved as the player's chosen appearance.
+
+## Weapon mods
+
+The Modify tab of the Base panel fits mods to the held weapon, paid from the bag. A weapon carries at most 2 mods (`ItemStack.Mods`, a comma separated list) and mods cannot be removed.
+
+- Sharpened: melee damage +15 percent. Spiked grip: melee damage +10 percent. Weighted: melee knockback +40 percent.
+- Reinforced: durability +40 percent, any weapon.
+- Suppressor (Armory): shot noise 120. Extended magazine (Armory): magazine +50 percent. Scope (Workbench): range +30 percent.
+
+Melee mods travel with an attack as `bat+sharpened` (`ModRules.Encode`).
+
+## Sound and art
+
+`SoundBank.Combat` holds a shot for each weapon, the dry click and the three reload sounds. Gun looks (pistol, rifle, shotgun, crossbow) are drawn by `FigureWeaponArt.Ranged` with an aim and recoil clip (`FigureAnimator.Ranged`). Remote players are not drawn holding weapons.
+
+## Tests
+
+`RangedTests`, `ArmorTests` and `ModTests`. The `ranged` auto scenario (`--auto=ranged`) fires every weapon, checks armor and mods and writes screenshots.

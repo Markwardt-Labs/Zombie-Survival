@@ -49,6 +49,12 @@ public sealed record FigureLook
     /// <summary>Gets the specialist extra: 0 none, 1 goggles, 2 hard hat, 3 helmet, 4 bandana.</summary>
     public int Accessory { get; init; }
 
+    /// <summary>Gets the worn helmet: 0 none, 1 bike helmet, 2 hockey mask, 3 riot helmet.</summary>
+    public int Helmet { get; init; }
+
+    /// <summary>Gets the worn vest or jacket: 0 none, 1 to 7.</summary>
+    public int Vest { get; init; }
+
     public int Seed { get; init; }
 
     public static FigureLook RandomZombie(FigureKind kind, int seed)

@@ -1,0 +1,57 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>A small speech bubble above a figure: dim rounded box, 9 pixel text, gone after a few seconds.</summary>
+public sealed partial class SpeechBubble : Node2D
+{
+    private static readonly int FontSize = 9;
+
+    private static readonly float WrapWidth = 120f;
+
+    private static readonly float FadeSeconds = 0.35f;
+
+    private readonly string text;
+
+    private readonly StyleBoxFlat box = UiKit.Box(new Color(0.05f, 0.045f, 0.06f, 0.82f), new Color(0.5f, 0.34f, 0.2f, 0.75f), 1, 3, 4);
+
+    private readonly Vector2 textSize;
+
+    private float age;
+
+    public SpeechBubble(string text, float height)
+    {
+        this.text = text;
+        textSize = UiKit.BodyFont.GetMultilineStringSize(text, HorizontalAlignment.Left, WrapWidth, FontSize);
+        Position = new Vector2(0, -height);
+        ZAsRelative = false;
+        LightMask = 2;
+        ZIndex = 3000;
+        Name = "Bubble";
+    }
+
+    /// <summary>Gets the seconds the bubble has been up.</summary>
+    public float Age => age;
+
+    /// <summary>Gets whether the bubble has run its course and should be removed.</summary>
+    public bool Done => age >= BarkPlan.BubbleSeconds;
+
+    public override void _Process(double delta)
+    {
+        age += (float)delta;
+        float alpha = Math.Min(Math.Min(1f, age / FadeSeconds), Math.Clamp((BarkPlan.BubbleSeconds - age) / FadeSeconds, 0f, 1f));
+        Modulate = new Color(1, 1, 1, alpha);
+        if (Done)
+        {
+            QueueFree();
+        }
+    }
+
+    public override void _Draw()
+    {
+        Vector2 size = textSize + new Vector2(8, 6);
+        Rect2 rect = new(new Vector2(-size.X / 2f, -size.Y), size);
+        DrawStyleBox(box, rect);
+        Vector2 tip = new(0, 5);
+        DrawColoredPolygon([new Vector2(-3, 0), new Vector2(3, 0), tip], new Color(0.05f, 0.045f, 0.06f, 0.82f));
+        DrawMultilineString(UiKit.BodyFont, new Vector2(rect.Position.X + 4, rect.Position.Y + 3 + UiKit.BodyFont.GetAscent(FontSize)), text, HorizontalAlignment.Left, WrapWidth, FontSize, -1, UiKit.Text);
+    }
+}

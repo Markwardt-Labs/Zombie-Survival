@@ -204,6 +204,12 @@ public partial class AutoPilot : Node
             return;
         }
 
+        if (scenario == "landmarkgallery")
+        {
+            LandmarkGallery();
+            return;
+        }
+
         if (scenario == "propgallery")
         {
             PropGallery();
@@ -335,6 +341,12 @@ public partial class AutoPilot : Node
             case "survivors":
                 await SurvivorsTour(world);
                 break;
+            case "landmarks":
+                await Landmarks(world);
+                break;
+            case "defenders":
+                await Defenders(world);
+                break;
             case "districts":
                 await Districts(world);
                 break;
@@ -356,6 +368,12 @@ public partial class AutoPilot : Node
             case "party":
                 await PartyTour(world);
                 break;
+            case "story":
+                await StoryTour(world);
+                break;
+            case "ending":
+                await EndingTour(world);
+                break;
             case "skills":
                 await SkillsTour(world);
                 break;
@@ -373,6 +391,9 @@ public partial class AutoPilot : Node
                 break;
             case "traps":
                 await Traps(world);
+                break;
+            case "ranged":
+                await Ranged(world);
                 break;
             case "prewarm":
                 await Prewarm(world);

@@ -370,13 +370,13 @@ public sealed partial class CityMap
 
     private void FillGroup(SeededRandom random, int[] counts, int street, float startX, float groupWidth, DistrictProfile? profile = null)
     {
-        int smallest = Enum.GetValues<BuildingType>().Where(t => t != BuildingType.Manor && (profile == null || profile.Weights.ContainsKey(t))).Min(t => BuildingSizes.WallRange(t).X);
+        int smallest = Enum.GetValues<BuildingType>().Where(t => t != BuildingType.Manor && (profile == null ? !BuildingTypes.IsLandmark(t) : profile.Weights.ContainsKey(t))).Min(t => BuildingSizes.WallRange(t).X);
         List<BuildingType> kinds = [];
         List<int> widths = [];
         int remaining = (int)MathF.Floor(groupWidth);
         while (remaining >= smallest)
         {
-            List<BuildingType> options = Enum.GetValues<BuildingType>().Where(t => t != BuildingType.Manor && (profile == null || profile.Weights.ContainsKey(t)) && BuildingSizes.WallRange(t).X <= remaining).ToList();
+            List<BuildingType> options = Enum.GetValues<BuildingType>().Where(t => t != BuildingType.Manor && (profile == null ? !BuildingTypes.IsLandmark(t) : profile.Weights.ContainsKey(t)) && BuildingSizes.WallRange(t).X <= remaining).ToList();
             List<BuildingType> exact = options.Where(t => BuildingSizes.WallRange(t).Y >= remaining).ToList();
             bool last = exact.Count > 0;
             if (!last)
@@ -572,5 +572,5 @@ public sealed partial class CityMap
         => placed.Count > 0 && placed[^1] == type ? 0.04f : placed.Count > 1 && placed[^2] == type ? 0.4f : 1f;
 
     private static float KindRepeatPenalty(BuildingType type)
-        => type is BuildingType.Church or BuildingType.School or BuildingType.PoliceStation or BuildingType.Bank or BuildingType.Library or BuildingType.Hotel or BuildingType.Supermarket ? 1.6f : 0.25f;
+        => type is BuildingType.Church or BuildingType.School or BuildingType.PoliceStation or BuildingType.Bank or BuildingType.Library or BuildingType.Hotel or BuildingType.Supermarket || BuildingTypes.IsLandmark(type) ? 1.6f : 0.25f;
 }

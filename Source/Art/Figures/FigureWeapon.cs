@@ -13,4 +13,8 @@ public enum FigureWeapon
     FryingPan,
     HockeyStick,
     Cleaver,
+    Pistol,
+    Rifle,
+    Shotgun,
+    Crossbow,
 }

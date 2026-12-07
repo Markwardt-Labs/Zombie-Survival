@@ -16,6 +16,7 @@ Everything below is host authoritative: the host applies a change and tells ever
 - Elites: `RpcEliteData(json)` carries the sources whose elite is dead. The elite bit of the kind byte in `RpcZombies` marks a living elite.
 - World events: `RpcWorldEvent(kind, left)` for the running event, `RpcEventSite(...)` for a site that appeared, `RpcOpenSite(id)` (client to host) and `RpcSiteOpened(id)` for a search of one.
 - Hostiles: `RpcHostiles(bytes)` (unreliable on channel 2) holds every hostile survivor, `RpcHostileData(json)` the camps and the outposts lost.
+- Defenders: `RpcRaidState(on)` (host to all, reliable, on change and every 2 s while a raid is on) lets clients draw the guard puppets, and `RpcDefenderStrike(zone, position)` (unreliable) plays one kill's slash or shot and blood on clients; the puppets come from the replicated roster.
 - Rubble: `RpcClearRubble(id)` to the host, `RpcRubbleCleared(id)` to everyone.
 - Hazards: `RpcHazard(...)` draws a patch of gas or fire, `RpcPoison(damage, kind)` and `RpcSlow(seconds)` hit one player's machine.
 - Routes: `RpcClearBlock(id)` (client to host) asks to clear a blocked outpost after the 8 second hold; the host checks the player stands at it. The incident timer, ambush spawns, thefts and blockages run on the host only and reach the others through `RpcCampaign`, `RpcBanner` (sent to the players inside the district for an ambush warning) and the normal zombie snapshots. Claiming a station takes its materials from the local bag first, then sends `claimnode`.

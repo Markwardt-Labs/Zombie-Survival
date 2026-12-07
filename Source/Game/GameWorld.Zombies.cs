@@ -384,11 +384,12 @@ public partial class GameWorld
     /// <summary>Resolves a melee swing on the host.</summary>
     public int HostResolveAttack(int attacker, int zone, Vector2 position, bool right, string itemId)
     {
+        (itemId, string mods) = ModRules.Split(itemId);
         ItemDef? def = itemId.Length > 0 && ItemCatalog.Exists(itemId) ? ItemCatalog.Get(itemId) : null;
         int melee = SkillsOf(attacker).Level(SkillKind.Melee);
-        float damage = (def?.Damage ?? Unarmed.Damage) * Campaign.DamageMultiplier * SkillRules.MeleeDamage(melee);
+        float damage = (def?.Damage ?? Unarmed.Damage) * Campaign.DamageMultiplier * SkillRules.MeleeDamage(melee) * ModRules.MeleeDamage(mods);
         float reach = (def?.Reach ?? Unarmed.Reach) + Campaign.ReachBonus;
-        float knock = def?.Knockback ?? Unarmed.Knockback;
+        float knock = (def?.Knockback ?? Unarmed.Knockback) * ModRules.Knockback(mods);
         int maxHits = def == null ? Unarmed.MaxHits : def.Style is WeaponStyle.FireAxe or WeaponStyle.Machete or WeaponStyle.Bat or WeaponStyle.HockeyStick ? 3 : 2;
         maxHits += SkillRules.ExtraTargets(melee);
         float facing = right ? 1f : -1f;
@@ -464,7 +465,12 @@ public partial class GameWorld
     /// <summary>Called on the swinging machine when the blow of a local attack lands.</summary>
     public void OnLocalAttackHit(PlayerActor player)
     {
-        string item = player.Bag.Equipped?.Id ?? string.Empty;
+        if (player.HeldRanged != null)
+        {
+            return;
+        }
+
+        string item = ModRules.Encode(player.Bag.Equipped);
         ItemDef? def = player.Bag.Equipped?.Def;
         float reach = (def?.Reach ?? Unarmed.Reach) + Campaign.ReachBonus;
         float facing = player.FacingRight ? 1f : -1f;
@@ -522,6 +528,7 @@ public partial class GameWorld
         }
 
         Local.Hurt(Difficulty.Damage(damage * (1f - ArmorReduction())), directionX);
+        AbsorbWithArmor(damage);
         Hud.Flash(new Color(0.8f, 0.05f, 0.05f, 0.35f));
         PlaySound("hurt", Local.Position, Local.Zone, 0.8f);
         Shake(2.2f, 0.2f);

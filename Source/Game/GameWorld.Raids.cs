@@ -125,12 +125,11 @@ public partial class GameWorld
         bool present = PlayersAtBase();
         raidFought |= present;
         int kills = Math.Min(raiders.Count, RaidPlan.Kills(Defense, present));
-        foreach (int id in raiders.Take(kills).ToList())
+        foreach (int id in raiders.OrderBy(RaiderDistance).Take(kills).ToList())
         {
             if (Zombies.TryGetValue(id, out ZombieActor? zombie))
             {
-                BroadcastSound("die", zombie.Zone, zombie.Position);
-                RemoveZombie(zombie);
+                DefenderKill(zombie);
             }
 
             raiders.Remove(id);

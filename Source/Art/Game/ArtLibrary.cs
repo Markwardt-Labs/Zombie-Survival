@@ -29,7 +29,7 @@ public static class ArtLibrary
                 SurvivorLook.HairColors[look.HairColor % SurvivorLook.HairColors.Length],
                 SurvivorLook.Skins[look.Skin % SurvivorLook.Skins.Length],
                 look.Female) with
-            { Headwear = look.Headwear, Accessory = look.Accessory, Seed = look.Shirt * 31 + look.Pant };
+            { Headwear = look.Headwear, Accessory = look.Accessory, Helmet = look.Helmet, Vest = look.Vest, Seed = look.Shirt * 31 + look.Pant };
             frames = Convert(FigureSheet.Build(figure, Enum.Parse<FigureWeapon>(weapon.ToString())));
             figures[key] = frames;
         }

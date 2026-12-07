@@ -39,7 +39,7 @@ public sealed partial class InteriorGenerator
 
     /// <summary>Returns the room sequence used for a building type.</summary>
     public static RoomType[][] Programs(BuildingType type)
-        => type switch
+        => BuildingTypes.InteriorOf(type) switch
         {
             BuildingType.House => [[RoomType.Living, RoomType.Kitchen, RoomType.Bedroom], [RoomType.Hall, RoomType.Living, RoomType.Kitchen, RoomType.Bedroom, RoomType.Bathroom], [RoomType.Kitchen, RoomType.Dining, RoomType.Living, RoomType.Bedroom, RoomType.Bedroom, RoomType.Bathroom]],
             BuildingType.Cottage => [[RoomType.Living, RoomType.Bedroom], [RoomType.Kitchen, RoomType.Living, RoomType.Bedroom]],
@@ -283,7 +283,7 @@ public sealed partial class InteriorGenerator
 
     /// <summary>Returns the kinds of room found on the floors above the ground floor of a kind of building.</summary>
     public static RoomType[] UpperRooms(BuildingType type)
-        => type switch
+        => BuildingTypes.InteriorOf(type) switch
         {
             BuildingType.House or BuildingType.Cottage => [RoomType.Bedroom, RoomType.Bedroom, RoomType.Bathroom, RoomType.Living],
             BuildingType.Apartments or BuildingType.Tenement or BuildingType.Brownstone => [RoomType.Bedroom, RoomType.Living, RoomType.Kitchen, RoomType.Bathroom, RoomType.Bedroom],

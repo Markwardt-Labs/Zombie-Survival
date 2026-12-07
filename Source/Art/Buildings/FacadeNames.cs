@@ -58,6 +58,7 @@ internal static class FacadeNames
             BuildingKind.Theater => variant switch { 0 => $"{street} Cinema", 1 => $"{surname} Playhouse", _ => "Grand Picture House" },
             BuildingKind.Hardware => variant switch { 0 => $"{surname} Hardware", 1 => $"{first}'s Hardware", _ => $"{street} Tool & Supply" },
             BuildingKind.Library => variant switch { 0 => $"{street} Library", 1 => $"{surname} Library", _ => "Public Library" },
+            _ when Landmarks.Is(kind) => Landmarks.Name(kind, surname, street, variant),
             _ => surname,
         };
     }

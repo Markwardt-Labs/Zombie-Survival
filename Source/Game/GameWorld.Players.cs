@@ -24,6 +24,7 @@ public partial class GameWorld
         inventoryDirty = true;
         Hud.RefreshBag(Local.Bag);
         Local.RefreshFrames();
+        RefreshWornLook();
     }
 
     private void AddLocalPlayer()
@@ -63,15 +64,18 @@ public partial class GameWorld
 
         Tracked = saved != null && Enum.TryParse(saved.Tracking, out SourceKind tracked) && Campaign.Known().Any(d => d.Kind == tracked) ? tracked : null;
         Local.RefreshFrames();
+        RefreshWornLook();
     }
 
     /// <summary>Changes the local character's look at any time, remembers it and tells the other players.</summary>
     public void ChangeLook(SurvivorLook look)
     {
         look = look.Normalized();
+        SurvivorLook plain = look;
+        look = look with { Helmet = Local.Look.Helmet, Vest = Local.Look.Vest };
         Local.SetLook(look);
         GameSettings settings = GameSettings.Current;
-        settings.Appearance = look;
+        settings.Appearance = plain;
         settings.CharacterCreated = true;
         settings.Save();
         if (IsHost)
@@ -154,7 +158,7 @@ public partial class GameWorld
 
         return player.Dead || player.IsHiding ? 0 : player.Clip switch
         {
-            AnimClip.Attack => Math.Max(240f, player.Bag.Equipped?.Def.Loudness ?? 0f),
+            AnimClip.Attack => ModRules.AttackNoise(player.Bag.Equipped),
             AnimClip.Run => 150 * Campaign.NoiseMultiplier * NoiseSkillOf(player),
             AnimClip.Walk => 80 * Campaign.NoiseMultiplier * NoiseSkillOf(player),
             _ => 36,

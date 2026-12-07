@@ -47,8 +47,11 @@ public partial class GameHud
         Button research = UiKit.Button("Research", () => SelectBaseTab(1), 80, 22);
         research.Disabled = baseTab == 1;
         tabs.AddChild(research);
+        Button modify = UiKit.Button("Modify", () => SelectBaseTab(2), 70, 22);
+        modify.Disabled = baseTab == 2;
+        tabs.AddChild(modify);
         box.AddChild(tabs);
-        box.AddChild(baseTab == 0 ? BuildProjectsAndRecipes() : BuildResearch());
+        box.AddChild(baseTab == 0 ? BuildProjectsAndRecipes() : baseTab == 1 ? BuildResearch() : BuildMods());
         return box;
     }
 

@@ -50,6 +50,12 @@ public sealed record SurvivorLook
     /// <summary>Gets the worn extra of a specialist: 0 none, 1 goggles, 2 hard hat, 3 helmet, 4 bandana. It is not part of the character editor.</summary>
     public int Accessory { get; init; }
 
+    /// <summary>Gets the helmet worn over the head, from the worn armor: 0 none, 1 bike helmet, 2 hockey mask, 3 riot helmet. It is not part of the character editor or the saved appearance.</summary>
+    public int Helmet { get; init; }
+
+    /// <summary>Gets the vest or jacket worn over the body, from the worn armor: 0 none, 1 to 7 as in <see cref="ArmorRules"/>. It is not part of the character editor or the saved appearance.</summary>
+    public int Vest { get; init; }
+
     /// <summary>Builds a random look.</summary>
     public static SurvivorLook Random(SeededRandom random)
         => new SurvivorLook
@@ -77,7 +83,7 @@ public sealed record SurvivorLook
 
     /// <summary>Encodes the look as a short string for storing and sending to other players.</summary>
     public string Encode()
-        => $"{Shirt},{Pant},{HairStyle},{HairColor},{Skin},{Headwear},{(Female ? 1 : 0)}{(Accessory > 0 ? $",{Accessory}" : string.Empty)}";
+        => $"{Shirt},{Pant},{HairStyle},{HairColor},{Skin},{Headwear},{(Female ? 1 : 0)}{(Accessory > 0 || Helmet > 0 || Vest > 0 ? $",{Accessory}" : string.Empty)}{(Helmet > 0 || Vest > 0 ? $",{Helmet},{Vest}" : string.Empty)}";
 
     /// <summary>Decodes a look from <see cref="Encode"/>, falling back to the default for bad text.</summary>
     public static SurvivorLook Decode(string text)
@@ -98,6 +104,8 @@ public sealed record SurvivorLook
             Headwear = parts[5],
             Female = parts.Length > 6 && parts[6] == 1,
             Accessory = parts.Length > 7 ? Math.Clamp(parts[7], 0, 4) : 0,
+            Helmet = parts.Length > 9 ? Math.Clamp(parts[8], 0, 3) : 0,
+            Vest = parts.Length > 9 ? Math.Clamp(parts[9], 0, 7) : 0,
         }.Normalized();
     }
 

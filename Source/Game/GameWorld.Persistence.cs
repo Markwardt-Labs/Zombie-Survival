@@ -58,6 +58,8 @@ public partial class GameWorld
             Difficulty = Difficulty.Level,
             Progress = ProgressSave(),
             Achievements = achievements.Order().ToList(),
+            StoryDone = storyDone.Order().ToList(),
+            EndingSeen = endingSeen,
             Players = players,
         };
     }
@@ -90,6 +92,7 @@ public partial class GameWorld
         LoadEvents(save.Events);
         Requests.Load(save.Requests);
         LoadProgressSave(save);
+        LoadStorySave(save);
         Manor.GateHealth = save.GateHealth >= 0 ? save.GateHealth : Manor.MaxGateHealth;
         foreach (string key in save.Searched)
         {

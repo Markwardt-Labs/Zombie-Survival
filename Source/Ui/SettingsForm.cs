@@ -31,6 +31,11 @@ public static class SettingsForm
             settings.ScreenShake = value;
             settings.Save();
         }));
+        box.AddChild(Check("Speech bubbles", settings.Barks, value =>
+        {
+            settings.Barks = value;
+            settings.Save();
+        }));
         return box;
     }
 

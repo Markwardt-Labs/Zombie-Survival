@@ -30,6 +30,7 @@ public static class FacadePainter
         BuildingKind.Theater => new Vector2I(150, 220),
         BuildingKind.Hardware => new Vector2I(130, 190),
         BuildingKind.Laundromat => new Vector2I(120, 170),
+        _ when Landmarks.Is(kind) => Landmarks.WidthRange(kind),
         _ => new Vector2I(180, 260),
     };
 
@@ -74,6 +75,7 @@ public static class FacadePainter
             BuildingKind.Theater => TheaterPainter.Height(w, seed),
             BuildingKind.Hardware => HardwarePainter.Height(w, seed),
             BuildingKind.Laundromat => LaundromatPainter.Height(w, seed),
+            _ when Landmarks.Is(kind) => Landmarks.Height(kind, seed),
             _ => LibraryPainter.Height(w, seed),
         };
         return Math.Clamp(height, 110, 224);
@@ -169,6 +171,9 @@ public static class FacadePainter
                 break;
             case BuildingKind.Laundromat:
                 LaundromatPainter.Paint(f);
+                break;
+            case >= BuildingKind.PowerPlant:
+                Landmarks.Paint(f);
                 break;
             default:
                 LibraryPainter.Paint(f);

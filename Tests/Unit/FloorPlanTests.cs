@@ -130,8 +130,24 @@ public class FloorPlanTests(Node testScene) : TestClass(testScene)
                     Vector2 start = new((first.X0 + first.X1) / 2f, (first.Y0 + first.Y1) / 2f + 20f);
                     foreach (RoomSection section in floor.Sections.Skip(1))
                     {
-                        Vector2 target = new((section.X0 + section.X1) / 2f, MathF.Min(floor.Floor.End.Y - 20f, (section.Y0 + section.Y1) / 2f + 20f));
-                        grid.FindPath(start, target, 100000).ShouldNotBeNull($"{building.Type} {building.Name} section {section.Row} {section.X0}");
+                        float middle = MathF.Min(floor.Floor.End.Y - 20f, (section.Y0 + section.Y1) / 2f + 20f);
+                        List<Vector2> candidates = [];
+                        for (float x = section.X0 + 20f; x < section.X1 - 10f; x += 24f)
+                        {
+                            for (float y = section.Y0 + 20f; y < MathF.Min(section.Y1, floor.Floor.End.Y) - 10f; y += 24f)
+                            {
+                                Vector2 point = new(x, y);
+                                if (floor.CanStand(point))
+                                {
+                                    candidates.Add(point);
+                                }
+                            }
+                        }
+
+                        // A prop may happen to sit on the exact middle of the room, so any open spot of the room that can be reached counts.
+                        Vector2 center = new((section.X0 + section.X1) / 2f, middle);
+                        bool reachable = candidates.OrderBy(c => c.DistanceTo(center)).Take(12).Any(c => grid.FindPath(start, c, 100000) != null);
+                        reachable.ShouldBeTrue($"{building.Type} {building.Name} section {section.Row} {section.X0}");
                         checkedSections++;
                     }
                 }

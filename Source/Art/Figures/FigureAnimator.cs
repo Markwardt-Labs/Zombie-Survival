@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Builds the poses of every animation of a figure kind.</summary>
-internal static class FigureAnimator
+internal static partial class FigureAnimator
 {
     private static float R(float degrees) => FigureMath.Rad(degrees);
 
@@ -247,7 +247,7 @@ internal static class FigureAnimator
         FigurePose stand = Stand(kind, weapon, spec);
         if (kind == FigureKind.Survivor)
         {
-            return SurvivorAttack(spec, stand, weapon);
+            return FigureWeaponArt.IsRanged(weapon) ? RangedAttack(spec, stand, weapon) : SurvivorAttack(spec, stand, weapon);
         }
 
         FigurePose[] poses = ZombieAttack(Rig(kind), spec, stand);
@@ -490,7 +490,11 @@ internal static class FigureAnimator
                     ArmNReach = 0.96f,
                     ArmFReach = 0.96f,
                 };
-                if (weapon != FigureWeapon.None)
+                if (FigureWeaponArt.IsRanged(weapon))
+                {
+                    p = RangedStand(p, weapon);
+                }
+                else if (weapon != FigureWeapon.None)
                 {
                     bool shoulder = FigureWeaponArt.OnShoulder(weapon);
                     p = p with

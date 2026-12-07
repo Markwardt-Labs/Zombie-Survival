@@ -95,6 +95,7 @@ public static class WindowPlanner
     /// <summary>Returns the window habits of a room type in a kind of building.</summary>
     public static WindowProfile Profile(BuildingType building, RoomType room)
     {
+        building = BuildingTypes.InteriorOf(building);
         bool shopBuilding = building is BuildingType.CornerShop or BuildingType.Supermarket or BuildingType.Pharmacy or BuildingType.Bakery or BuildingType.Laundromat;
         switch (room)
         {

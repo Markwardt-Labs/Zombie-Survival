@@ -10,10 +10,10 @@ public partial class GameHud
     public void OpenJournalGoals()
         => OpenJournalTab(2);
 
-    /// <summary>Opens the journal on a tab: 0 requests, 1 notes, 2 goals, 3 stats, 4 awards, 5 hints.</summary>
+    /// <summary>Opens the journal on a tab: 0 requests, 1 notes, 2 goals, 3 stats, 4 awards, 5 hints, 6 radio.</summary>
     public void OpenJournalTab(int tab)
     {
-        journalTab = Math.Clamp(tab, 0, 5);
+        journalTab = Math.Clamp(tab, 0, 6);
         Open(new ModalPanel("Journal", BuildJournal, ClosePanel));
     }
 
@@ -56,10 +56,11 @@ public partial class GameHud
 
     private void AddProgressTabs(HBoxContainer tabs)
     {
-        tabs.AddChild(JournalTab(2, "Goals", 70));
-        tabs.AddChild(JournalTab(3, "Stats", 70));
-        tabs.AddChild(JournalTab(4, $"Awards {world.Achievements.Count}/{AchievementCatalog.All.Count}", 110));
-        tabs.AddChild(JournalTab(5, $"Hints {world.Progress.HintsShown.Count}", 76));
+        tabs.AddChild(JournalTab(2, "Goals", 50));
+        tabs.AddChild(JournalTab(3, "Stats", 50));
+        tabs.AddChild(JournalTab(4, $"Awards {world.Achievements.Count}/{AchievementCatalog.All.Count}", 90));
+        tabs.AddChild(JournalTab(5, $"Hints {world.Progress.HintsShown.Count}", 62));
+        tabs.AddChild(JournalTab(6, $"Radio {world.StoryDone.Count}", 62));
     }
 
     private Control BuildProgressTab(int tab)
@@ -68,6 +69,7 @@ public partial class GameHud
             2 => BuildGoals(),
             3 => BuildStats(),
             4 => BuildAwards(),
+            6 => BuildRadio(),
             _ => BuildHints(),
         };
 
@@ -193,6 +195,11 @@ public partial class GameHud
 
         columns.AddChild(right);
         VBoxContainer holder = new() { CustomMinimumSize = new Vector2(524, 0) };
+        if (world.CanReplayEnding)
+        {
+            holder.AddChild(ReplayEndingButton());
+        }
+
         holder.AddChild(columns);
         return ScrollBox(holder);
     }

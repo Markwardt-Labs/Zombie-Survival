@@ -9,6 +9,12 @@ public sealed record ItemStack
 
     public int Durability { get; init; }
 
+    /// <summary>Gets the comma separated ids of the mods fitted to a weapon, see <see cref="ModRules"/>; empty for none.</summary>
+    public string Mods { get; init; } = string.Empty;
+
+    /// <summary>Gets how many rounds are loaded in a firearm or bow.</summary>
+    public int Loaded { get; init; }
+
     [JsonIgnore]
     public ItemDef Def => ItemCatalog.Get(Id);
 

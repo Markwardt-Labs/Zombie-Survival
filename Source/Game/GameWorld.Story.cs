@@ -1,0 +1,592 @@
+namespace Markwardt.ZombieSurvival;
+
+public partial class GameWorld
+{
+    private static readonly float bubbleHeight = 58f;
+
+    private readonly HashSet<string> storyDone = [];
+
+    private readonly Dictionary<int, CrewActor> crewActors = [];
+
+    private readonly List<SpeechBubble> bubbles = [];
+
+    private readonly Dictionary<int, double> barkReady = [];
+
+    private readonly Dictionary<int, float> barkHealth = [];
+
+    private readonly HashSet<int> talkedTo = [];
+
+    private double storyLastAt = double.NegativeInfinity;
+
+    private double endingDueAt = -1.0;
+
+    private double raidBarkUntil;
+
+    private float storyTimer = 3f;
+
+    private float barkTimer = 1f;
+
+    private float crewTimer;
+
+    private int crewZone = -1;
+
+    private int crewSignature;
+
+    private int barkCount;
+
+    private bool storySynced;
+
+    private bool endingSeen;
+
+    private bool hostilesSeen;
+
+    private bool barkNight;
+
+    private bool barkStorm;
+
+    private bool barkReadyToWatch;
+
+    private bool nightFell;
+
+    private bool stormStarted;
+
+    /// <summary>Gets the ids of the radio broadcasts that have gone out.</summary>
+    public IReadOnlySet<string> StoryDone => storyDone;
+
+    /// <summary>Gets whether the ending was already shown in this game.</summary>
+    public bool EndingSeen => endingSeen;
+
+    /// <summary>Gets whether the final raid is won, which is when the ending can be replayed.</summary>
+    public bool CanReplayEnding => Campaign.Beacon == BeaconPhase.Won;
+
+    /// <summary>Plays a broadcast that already went out again on this machine only: the tuning sound and the subtitles.</summary>
+    public void ReplayStory(string id)
+    {
+        if (storyDone.Contains(id) && StoryCatalog.Find(id) is { } beat)
+        {
+            PlayBroadcast(beat);
+        }
+    }
+
+    /// <summary>Shows the epilogue again on this machine, from the Journal.</summary>
+    public void ReplayEnding()
+    {
+        if (CanReplayEnding)
+        {
+            OpenEnding();
+        }
+    }
+
+    /// <summary>Returns the epilogue the ending shows now, written from how the game went.</summary>
+    public Epilogue EpilogueNow()
+    {
+        IReadOnlyDictionary<ObjectiveStat, int> stats = Campaign.Stats;
+        return EpilogueBuilder.Build(new EpilogueInput
+        {
+            Players = Players.OrderBy(p => p.Key).Select(p => p.Value.DisplayName).ToList(),
+            Survivors = Survivors.Members.Where(m => m.Specialist == null).Select(m => m.Name).ToList(),
+            Specialists = Survivors.Specialists.Select(m => m.Name).ToList(),
+            Days = Progress.Nights,
+            Deaths = Progress.Deaths,
+            CampsFreed = HostileCamps.Camps.Select(c => c.District).Distinct().Count(HostileCamps.IsFreed),
+            CampsTotal = Math.Max(1, HostileCamps.Camps.Select(c => c.District).Distinct().Count()),
+            DistrictsVisited = Progress.Districts.Count,
+            DistrictsTotal = Enum.GetValues<District>().Length,
+            Kills = stats.GetValueOrDefault(ObjectiveStat.Kills),
+            Outposts = Campaign.Outposts.Count,
+            Hordes = stats.GetValueOrDefault(ObjectiveStat.Hordes),
+            Raids = Progress.Raids,
+            Achievements = achievements.Count,
+            AchievementsTotal = AchievementCatalog.All.Count,
+            Difficulty = Difficulty.Name,
+            PlaySeconds = PlayedSeconds,
+            Seed = Seed,
+        });
+    }
+
+    /// <summary>Starts the ending when the final raid was won and it was not shown yet. Called whenever the campaign changes, on every machine.</summary>
+    private void WatchEnding()
+    {
+        if (Campaign.Beacon == BeaconPhase.Won && !endingSeen && endingDueAt < 0.0)
+        {
+            endingDueAt = playTime + 4.0;
+        }
+        else if (Campaign.Beacon != BeaconPhase.Won)
+        {
+            endingDueAt = -1.0;
+        }
+    }
+
+    private void OpenEnding()
+    {
+        PlayCue("tune", 0.7f);
+        Hud.ShowEnding(EpilogueNow(), () => Hud.CloseEnding(), () => LeaveToMenu());
+    }
+
+    private void LoadStorySave(SaveData save)
+    {
+        storyDone.UnionWith(save.StoryDone.Where(id => StoryCatalog.Find(id) != null));
+        endingSeen = save.EndingSeen;
+        if (storyDone.Count > 0)
+        {
+            storyLastAt = playTime - StoryPlan.MinGap + StoryPlan.LoadDelay;
+        }
+    }
+
+    private StorySnapshot StorySnapshotNow()
+    {
+        HashSet<SourceKind> sources = ConnectedSources();
+        hostilesSeen |= Hostiles.Values.Any(h => h.Alive && Players.Values.Any(p => p.Zone == h.Zone));
+        return new StorySnapshot
+        {
+            BaseSet = Campaign.Base >= 0,
+            Groups = Campaign.RevealedGroups(),
+            Connected = sources.Count,
+            Sources = sources,
+            Nights = Progress.Nights,
+            Hordes = director.HordesSurvived,
+            Outposts = Campaign.Outposts.Count,
+            Survivors = Survivors.RegularCount,
+            Specialists = Survivors.SpecialistCount,
+            Districts = Progress.Districts.Select(d => (District)d).ToHashSet(),
+            HostilesSeen = hostilesSeen,
+            CampsFreed = HostileCamps.Camps.Select(c => c.District).Distinct().Count(HostileCamps.IsFreed),
+            BeaconParts = BaseProjects.BeaconCount(Campaign.Projects),
+            Raids = Progress.Raids,
+            FinalStarted = Campaign.Beacon is BeaconPhase.Raid or BeaconPhase.Won,
+            FinalWon = Campaign.Beacon == BeaconPhase.Won,
+        };
+    }
+
+    private void HostStoryTick(float dt)
+    {
+        storyTimer -= dt;
+        if (storyTimer > 0f)
+        {
+            return;
+        }
+
+        storyTimer = 3f;
+        if (Hud.EndingOpen || StoryPlan.Next(storyDone, StorySnapshotNow(), playTime, storyLastAt) is not { } beat)
+        {
+            return;
+        }
+
+        storyDone.Add(beat.Id);
+        storyLastAt = playTime;
+        PlayBroadcast(beat);
+        if (HasPeers)
+        {
+            Rpc(nameof(RpcStoryBeat), beat.Id);
+        }
+    }
+
+    private void PlayBroadcast(StoryBeat beat)
+    {
+        PlayCue("tune", 0.6f);
+        Hud.ShowBroadcast(beat);
+        Hud.RefreshJournal();
+        float end = StoryPlan.TotalSeconds(beat) - StoryPlan.Linger;
+        GetTree().CreateTimer(end).Timeout += () =>
+        {
+            if (GodotObject.IsInstanceValid(this) && built)
+            {
+                PlayCue("static", 0.35f);
+            }
+        };
+    }
+
+    private void HostSendStoryState(int peer)
+        => RpcId(peer, nameof(RpcStoryState), string.Join(',', storyDone.Order()), endingSeen);
+
+    /// <summary>Runs the story and the cosmetic life of the survivors every frame: the next broadcast (host), the ending, the crew in the base and the speech bubbles.</summary>
+    private void UpdateStory(float dt)
+    {
+        if (Local == null)
+        {
+            return;
+        }
+
+        if (IsHost)
+        {
+            storySynced = true;
+            HostStoryTick(dt);
+        }
+
+        WatchEnding();
+        if (storySynced && Campaign.Beacon == BeaconPhase.Won && !endingSeen && endingDueAt >= 0.0 && playTime >= endingDueAt && !Hud.EndingOpen && !Hud.AnyPanelOpen)
+        {
+            endingSeen = true;
+            OpenEnding();
+        }
+
+        UpdateCrew(dt);
+        UpdateBarks(dt);
+    }
+
+    /// <summary>Shows the recruited survivors who are not in a party at work in the rooms of the base while the local player is inside it.</summary>
+    private void UpdateCrew(float dt)
+    {
+        crewTimer -= dt;
+        if (crewTimer > 0f)
+        {
+            return;
+        }
+
+        crewTimer = 0.8f;
+        ZoneInfo zone = City.Zones[Local.Zone];
+        List<SurvivorMember> wanted = [];
+        if (Campaign.Base >= 0 && zone.IsRoom && zone.BuildingId == Campaign.Base)
+        {
+            List<int> rooms = City.Buildings[Campaign.Base].Rooms.OrderBy(r => r).ToList();
+            wanted = Survivors.Members.Where(m => m.Role != SurvivorRole.Party && rooms.Count > 0 && rooms[Math.Abs(m.Id) % rooms.Count] == zone.Id).ToList();
+        }
+
+        int signature = HashCode.Combine(zone.Id, wanted.Count, string.Join(',', wanted.Select(m => $"{m.Id}{m.Role}")));
+        if (signature == crewSignature && crewZone == zone.Id)
+        {
+            return;
+        }
+
+        crewSignature = signature;
+        crewZone = zone.Id;
+        foreach (CrewActor actor in crewActors.Values)
+        {
+            actor.GetParent()?.RemoveChild(actor);
+            actor.QueueFree();
+        }
+
+        crewActors.Clear();
+        foreach (SurvivorMember member in wanted)
+        {
+            CrewActor actor = new(this, member, zone.Id, CrewSpot(zone, member));
+            crewActors[member.Id] = actor;
+            EntityParent(zone.Id).AddChild(actor);
+        }
+    }
+
+    private Vector2 CrewSpot(ZoneInfo zone, SurvivorMember member)
+    {
+        SeededRandom random = SeededRandom.From(Seed, 131, member.Id);
+        Vector2? fallback = null;
+        for (int attempt = 0; attempt < 60; attempt++)
+        {
+            Vector2? point = zone.FreePoint(random, 40f, zone.Width - 40f);
+            if (point == null)
+            {
+                continue;
+            }
+
+            Vector2 spot = new(MathF.Round(point.Value.X), MathF.Round(point.Value.Y));
+            fallback ??= spot;
+            if (zone.Gates.All(g => zone.Arrival(g).DistanceTo(spot) > 90f) && zone.Doorways.All(d => new Vector2(d.X, d.Y).DistanceTo(spot) > 40f))
+            {
+                return spot;
+            }
+        }
+
+        return fallback ?? zone.Floor.GetCenter();
+    }
+
+    /// <summary>Notes a cue heard on this machine, so guards in the base can react to a raid horn or the beacon siren.</summary>
+    private void OnCueHeard(string name)
+    {
+        if (name is "raidhorn" or "siren" or "wavehorn")
+        {
+            raidBarkUntil = playTime + 12.0;
+        }
+    }
+
+    private void UpdateBarks(float dt)
+    {
+        barkTimer -= dt;
+        if (barkTimer > 0f)
+        {
+            return;
+        }
+
+        barkTimer = 0.5f;
+        bubbles.RemoveAll(b => !GodotObject.IsInstanceValid(b) || b.Done);
+        bool night = CampfireRules.IsNight(lighting.Cycle.Hour);
+        bool storm = eventKind == WorldEventKind.Storm;
+        nightFell = barkReadyToWatch && night && !barkNight;
+        stormStarted = barkReadyToWatch && storm && !barkStorm;
+        barkNight = night;
+        barkStorm = storm;
+        barkReadyToWatch = true;
+        if (!GameSettings.Current.Barks || Local.Dead)
+        {
+            return;
+        }
+
+        int zone = Local.Zone;
+        foreach (PartyActor member in partyActors.Values)
+        {
+            if (member.Zone == zone)
+            {
+                BarkParty(member);
+            }
+        }
+
+        foreach (SurvivorActor waiting in survivorActors.Values)
+        {
+            if (waiting.Encounter.Zone == zone)
+            {
+                BarkWaiting(waiting);
+            }
+        }
+
+        foreach (CrewActor crew in crewActors.Values)
+        {
+            BarkCrew(crew);
+        }
+
+        foreach (HostileActor hostile in Hostiles.Values)
+        {
+            if (hostile.Alive && hostile.Zone == zone && hostile.Position.DistanceTo(Local.Position) < 260f && Chance(0.12f))
+            {
+                Speak(20_000_000 + hostile.Id, hostile, BarkSituation.Taunt, null, null);
+            }
+        }
+
+        if (traderActor != null && traderActor.Visit.Zone == zone && traderActor.Position.DistanceTo(Local.Position) < 200f && Chance(0.35f))
+        {
+            Speak(30_000_000, traderActor, BarkSituation.Greeting, null, null);
+        }
+    }
+
+    private void BarkParty(PartyActor member)
+    {
+        if (member.Down || Math.Abs(member.Position.X - Local.Position.X) > 340f)
+        {
+            return;
+        }
+
+        SurvivorMember? roster = Survivors.Find(member.Id);
+        Specialist? specialist = roster?.Specialist;
+        float before = barkHealth.GetValueOrDefault(member.Id, member.Health);
+        barkHealth[member.Id] = member.Health;
+        BarkSituation? situation = null;
+        if (member.Health < before - 0.5f)
+        {
+            situation = BarkSituation.Hurt;
+        }
+        else if (member.Health < PartyRules.MaxHealth * 0.35f && Chance(0.5f))
+        {
+            situation = BarkSituation.LowHealth;
+        }
+        else if (ZombieNear(member.Zone, member.Position, 280f) && Chance(0.7f))
+        {
+            situation = BarkSituation.Zombie;
+        }
+        else if (nightFell && Chance(0.6f))
+        {
+            situation = BarkSituation.Night;
+        }
+        else if (stormStarted && Chance(0.6f))
+        {
+            situation = BarkSituation.Rain;
+        }
+        else if (LootNear(member.Zone, member.Position) && Chance(0.12f))
+        {
+            situation = BarkSituation.Loot;
+        }
+        else if (specialist != null && Chance(0.05f))
+        {
+            situation = BarkSituation.Job;
+        }
+        else if (Chance(0.05f))
+        {
+            situation = BarkSituation.Idle;
+        }
+
+        if (situation is { } chosen)
+        {
+            Speak(member.Id, member, chosen, member.Trade, specialist);
+        }
+    }
+
+    private void BarkWaiting(SurvivorActor waiting)
+    {
+        SurvivorEncounter encounter = waiting.Encounter;
+        if (Math.Abs(waiting.Position.X - Local.Position.X) > 240f || Survivors.HasRecruited(encounter.Id))
+        {
+            return;
+        }
+
+        if (BuildingHeld(encounter.Home))
+        {
+            if (Chance(0.2f))
+            {
+                Speak(encounter.Id, waiting, BarkSituation.Cower, encounter.Trade, encounter.Specialist);
+            }
+        }
+        else if (Chance(0.06f))
+        {
+            Speak(encounter.Id, waiting, encounter.Specialist != null && Chance(0.5f) ? BarkSituation.Job : BarkSituation.Idle, encounter.Trade, encounter.Specialist);
+        }
+    }
+
+    private void BarkCrew(CrewActor crew)
+    {
+        SurvivorMember? member = Survivors.Find(crew.MemberId);
+        if (member == null || Math.Abs(crew.Position.X - Local.Position.X) > 340f)
+        {
+            return;
+        }
+
+        BarkSituation? situation = null;
+        if (playTime < raidBarkUntil && (crew.Role == SurvivorRole.Guard || Chance(0.35f)))
+        {
+            situation = BarkSituation.Raid;
+        }
+        else if (nightFell && Chance(0.5f))
+        {
+            situation = BarkSituation.Night;
+        }
+        else if (stormStarted && Chance(0.5f))
+        {
+            situation = BarkSituation.Rain;
+        }
+        else if (ZombieNear(crew.Zone, crew.Position, 300f) && Chance(0.5f))
+        {
+            situation = BarkSituation.Zombie;
+        }
+        else if (member.Specialist != null && Chance(0.07f))
+        {
+            situation = BarkSituation.Job;
+        }
+        else if (Chance(0.06f))
+        {
+            situation = BarkSituation.Idle;
+        }
+
+        if (situation is { } chosen)
+        {
+            Speak(member.Id, crew, chosen, member.Trade, member.Specialist);
+        }
+    }
+
+    private bool ZombieNear(int zone, Vector2 position, float range)
+        => Zombies.Values.Any(z => z.Zone == zone && z.State is not (ZombieState.Dead or ZombieState.Dormant or ZombieState.Rising) && z.Position.DistanceTo(position) < range);
+
+    private bool LootNear(int zone, Vector2 position)
+        => City.Zones[zone].IsRoom && City.Zones[zone].Containers.Any(c => c.UsePoint.DistanceTo(position) < 120f && !searchedSet.Contains(ContainerKey(zone, c.Id)));
+
+    private static bool Chance(float probability)
+        => GD.Randf() < probability;
+
+    private bool Speak(int speakerId, Node2D speaker, BarkSituation situation, SurvivorTrade? trade, Specialist? specialist)
+    {
+        if (!BarkPlan.MayShow(GameSettings.Current.Barks, bubbles.Count(b => GodotObject.IsInstanceValid(b) && !b.Done), playTime, barkReady.GetValueOrDefault(speakerId)))
+        {
+            return false;
+        }
+
+        barkCount++;
+        if (BarkPlan.Pick(situation, trade, specialist, (speakerId * 7919) + barkCount) is not { } text)
+        {
+            return false;
+        }
+
+        barkReady[speakerId] = playTime + BarkPlan.Cooldown((speakerId * 104729) + barkCount);
+        SpeechBubble bubble = new(text, bubbleHeight);
+        speaker.AddChild(bubble);
+        bubbles.Add(bubble);
+        return true;
+    }
+
+    /// <summary>Makes a figure say a line of a situation at once, for automated runs. Returns whether a bubble was shown.</summary>
+    public bool DebugBark(Node2D speaker, BarkSituation situation, SurvivorTrade? trade = null, Specialist? specialist = null)
+    {
+        barkReady.Clear();
+        return Speak(40_000_000 + barkCount, speaker, situation, trade, specialist);
+    }
+
+    /// <summary>Marks broadcasts as heard without playing them, for automated runs.</summary>
+    public void DebugMarkStory(IEnumerable<string> ids)
+    {
+        storyDone.UnionWith(ids.Where(id => StoryCatalog.Find(id) != null));
+        Hud.RefreshJournal();
+    }
+
+    /// <summary>Gets the figures of the survivors at work in the base room the local player is in, for automated runs.</summary>
+    public IReadOnlyCollection<CrewActor> DebugCrew => crewActors.Values;
+
+    /// <summary>Gets how many speech bubbles are up, for automated runs.</summary>
+    public int DebugBubbleCount => bubbles.Count(b => GodotObject.IsInstanceValid(b) && !b.Done);
+
+    /// <summary>Gives the recruited survivors roles in turn and makes the crew figures appear at once, for automated runs.</summary>
+    public void DebugCrewRoles(params SurvivorRole[] roles)
+    {
+        int index = 0;
+        foreach (SurvivorMember member in Survivors.Members.ToList())
+        {
+            Survivors.TrySetRole(member.Id, roles[index++ % roles.Length], -1, Local.DisplayName);
+        }
+
+        BroadcastSurvivors();
+        crewTimer = 0f;
+    }
+
+    /// <summary>Makes the guards of the base react to a raid horn, for automated runs.</summary>
+    public void DebugRaidWarning()
+        => raidBarkUntil = playTime + 12.0;
+
+    /// <summary>Shows the first thing a survivor says when talked to: the greeting of their trade, then their personality line a moment later.</summary>
+    private void TalkRecruit(SurvivorEncounter encounter)
+    {
+        talkedTo.Add(encounter.Id);
+        Hud.Banner2($"{encounter.Name}: \"{BarkPlan.Greeting(encounter.Trade, encounter.Specialist)}\"", 3.4f);
+        AfterBanner(() => Hud.Banner2($"{encounter.Name}: \"{encounter.Personality}\"", 4f));
+    }
+
+    /// <summary>Shows what a survivor wants for joining; the first time they are talked to they greet first.</summary>
+    private void TalkWants(SurvivorEncounter encounter)
+    {
+        string wants = $"{encounter.Name} wants {SurvivorCost.Describe(encounter.Cost)} to join you";
+        if (talkedTo.Add(encounter.Id))
+        {
+            Hud.Banner2($"{encounter.Name}: \"{BarkPlan.Greeting(encounter.Trade, encounter.Specialist)}\"", 3.4f);
+            AfterBanner(() => Hud.Banner2(wants, 3.5f));
+        }
+        else
+        {
+            Hud.Banner2(wants, 3.5f);
+        }
+    }
+
+    private void AfterBanner(Action show)
+        => GetTree().CreateTimer(3.5).Timeout += () =>
+        {
+            if (GodotObject.IsInstanceValid(this) && built)
+            {
+                show();
+            }
+        };
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcStoryBeat(string id)
+    {
+        if (built && StoryCatalog.Find(id) is { } beat)
+        {
+            storyDone.Add(id);
+            PlayBroadcast(beat);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcStoryState(string done, bool ending)
+    {
+        if (!built)
+        {
+            return;
+        }
+
+        storyDone.UnionWith(done.Split(',', StringSplitOptions.RemoveEmptyEntries).Where(id => StoryCatalog.Find(id) != null));
+        endingSeen |= ending;
+        storySynced = true;
+        Hud.RefreshJournal();
+        WatchEnding();
+    }
+}

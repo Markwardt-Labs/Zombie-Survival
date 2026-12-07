@@ -7,6 +7,9 @@ public sealed class Inventory
 
     public ItemStack?[] Slots { get; } = new ItemStack?[SlotCount];
 
+    /// <summary>Gets the armor being worn, indexed by <see cref="ArmorSlot"/>: head then body. Worn pieces are not in the bag.</summary>
+    public ItemStack?[] Worn { get; } = new ItemStack?[2];
+
     private int held = -1;
 
     /// <summary>Gets the slot of the weapon in hand, or minus one when the player uses fists. It lets go of a slot that no longer holds a weapon.</summary>
@@ -163,13 +166,13 @@ public sealed class Inventory
         int slot = HeldSlot;
         if (slot >= 0)
         {
-            Slots[slot] = Slots[slot]! with { Durability = Slots[slot]!.Def.Durability };
+            Slots[slot] = Slots[slot]! with { Durability = ModRules.MaxDurability(Slots[slot]!) };
         }
     }
 
     /// <summary>Converts the inventory to a serializable form.</summary>
     public InventoryData ToData()
-        => new() { Slots = Slots.Select(s => s).ToList(), Held = HeldSlot };
+        => new() { Slots = Slots.Select(s => s).ToList(), Held = HeldSlot, Worn = Worn.ToList() };
 
     /// <summary>Replaces the contents from a serializable form.</summary>
     public void Load(InventoryData data)
@@ -179,6 +182,13 @@ public sealed class Inventory
         {
             ItemStack? stack = data.Slots[i];
             Slots[i] = stack != null && ItemCatalog.Exists(stack.Id) ? stack : null;
+        }
+
+        Array.Clear(Worn);
+        for (int i = 0; i < Math.Min(Worn.Length, data.Worn.Count); i++)
+        {
+            ItemStack? piece = data.Worn[i];
+            Worn[i] = piece != null && ArmorRules.Of(piece.Id) is { } armor && (int)armor.Slot == i ? piece : null;
         }
 
         held = data.Held >= 0 && data.Held < SlotCount ? data.Held : -1;
@@ -205,4 +215,7 @@ public sealed record InventoryData
 
     /// <summary>Gets the weapon older saves kept outside the bag; new saves leave it empty.</summary>
     public ItemStack? Equipped { get; init; }
+
+    /// <summary>Gets the worn armor, head then body; older saves have none.</summary>
+    public List<ItemStack?> Worn { get; init; } = [];
 }

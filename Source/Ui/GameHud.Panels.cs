@@ -84,6 +84,7 @@ public partial class GameHud
         box.AddChild(UiKit.Label("Barricade  R    Unbarricade  X    Push furniture  C    Heal  Q    Items  1 to 8", 11, UiKit.Muted));
         box.AddChild(UiKit.Label("Inventory  Tab    Survey and compass  B    People  N    Pause  Esc", 11, UiKit.Muted));
         box.AddChild(UiKit.Label("Skills  K    Journal  J  (requests, notes, goals, stats, awards, hints)", 11, UiKit.Muted));
+        box.AddChild(UiKit.Label("Reload gun or bow  T", 11, UiKit.Muted));
         return box;
     }
 
@@ -92,6 +93,7 @@ public partial class GameHud
         Inventory bag = world.Local.Bag;
         HBoxContainer row = new();
         row.AddThemeConstantOverride("separation", 12);
+        row.AddChild(BuildWornColumn());
         GridContainer grid = new() { Columns = 4 };
         grid.AddThemeConstantOverride("h_separation", 3);
         grid.AddThemeConstantOverride("v_separation", 3);
@@ -119,8 +121,10 @@ public partial class GameHud
             if (def.IsWeapon)
             {
                 details.AddChild(UiKit.Label($"Damage {def.Damage:0}   Reach {def.Reach:0}", 12, UiKit.Muted));
-                details.AddChild(UiKit.Label($"Condition {stack.Durability} / {def.Durability}", 12, UiKit.Muted));
+                details.AddChild(UiKit.Label($"Condition {stack.Durability} / {ModRules.MaxDurability(stack)}", 12, UiKit.Muted));
             }
+
+            AddCombatDetails(details, stack, bag);
 
             if (def.IsTool)
             {
@@ -130,8 +134,9 @@ public partial class GameHud
             HBoxContainer buttons = new();
             buttons.AddThemeConstantOverride("separation", 4);
             int slot = selected;
-            string verb = def.IsWeapon ? (bag.HeldSlot == slot ? "Put away" : "Equip") : def.IsTool ? "Switch" : "Use";
+            string verb = def.IsWeapon ? (bag.HeldSlot == slot ? "Put away" : "Equip") : def.IsTool ? "Switch" : ArmorRules.IsWearable(def.Id) ? "Wear" : "Use";
             buttons.AddChild(UiKit.Button(verb, () => world.UseSlot(slot), 70, 24));
+            AddCombatButtons(buttons, stack);
             buttons.AddChild(UiKit.Button("Discard", () =>
             {
                 world.DiscardSlot(slot);
@@ -157,9 +162,9 @@ public partial class GameHud
         {
             TextureRect icon = new() { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, Texture = ArtLibrary.ItemIcon(stack.Id), Position = new Vector2(8, 8), Size = new Vector2(24, 24), MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
             button.AddChild(icon);
-            if (stack.Count > 1)
+            if (stack.Count > 1 || RangedRules.IsRanged(stack.Id))
             {
-                Label count = UiKit.Label(stack.Count.ToString(System.Globalization.CultureInfo.InvariantCulture), 10, UiKit.Text, false, HorizontalAlignment.Right);
+                Label count = UiKit.Label((RangedRules.IsRanged(stack.Id) ? stack.Loaded : stack.Count).ToString(System.Globalization.CultureInfo.InvariantCulture), 10, UiKit.Text, false, HorizontalAlignment.Right);
                 count.Position = new Vector2(10, 27);
                 count.Size = new Vector2(28, 12);
                 count.AddThemeConstantOverride("outline_size", 3);

@@ -352,7 +352,7 @@ public partial class GameWorld
         }
 
         ItemDef def = stack.Def;
-        if (TryUseTradeItem(def, slot))
+        if (TryUseTradeItem(def, slot) || TryUseCombatItem(def, slot))
         {
             return;
         }
@@ -461,7 +461,7 @@ public partial class GameWorld
             return;
         }
 
-        if (weapon.Durability >= weapon.Def.Durability)
+        if (weapon.Durability >= ModRules.MaxDurability(weapon))
         {
             return;
         }
@@ -597,6 +597,7 @@ public partial class GameWorld
         UpdateSkills((float)GetProcessDeltaTime());
         UpdateProgress((float)GetProcessDeltaTime());
         UpdateRequests((float)GetProcessDeltaTime());
+        UpdateStory((float)GetProcessDeltaTime());
         if (IsHost)
         {
             HostCampaignTick((float)GetProcessDeltaTime());

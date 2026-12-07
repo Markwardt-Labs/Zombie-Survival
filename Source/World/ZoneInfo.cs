@@ -93,12 +93,12 @@ public sealed class ZoneInfo
         Doorways.Add(new Doorway(doorwayX, y, halfWidth, true, x0, x1));
         if (doorwayX - halfWidth > x0)
         {
-            Blockers.Add(new Rect2(x0, y - 5f, doorwayX - halfWidth - x0, 10f));
+            Blockers.Add(new Rect2(x0, y - 5f, doorwayX - halfWidth - x0, 10f + Colliders.FrontMargin));
         }
 
         if (doorwayX + halfWidth < x1)
         {
-            Blockers.Add(new Rect2(doorwayX + halfWidth, y - 5f, x1 - doorwayX - halfWidth, 10f));
+            Blockers.Add(new Rect2(doorwayX + halfWidth, y - 5f, x1 - doorwayX - halfWidth, 10f + Colliders.FrontMargin));
         }
     }
 

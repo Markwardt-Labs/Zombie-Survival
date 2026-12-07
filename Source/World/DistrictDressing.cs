@@ -3,9 +3,13 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Places the set pieces that make each district's streets and tunnels what they are: the wrecked jam of Downtown, the fires of the collapsed streets, and the props of every tunnel.</summary>
 public static class DistrictDressing
 {
-    private static readonly float laneTop = CityMap.LaneY - 8f;
+    private static readonly float laneTop = CityMap.LaneY - 8f - Colliders.FrontMargin;
 
     private static readonly float laneBottom = CityMap.LaneY + 10f;
+
+    private static readonly float jamTop = 250f;
+
+    private static readonly float jamBottom = 316f + Colliders.FrontMargin + 3f;
 
     /// <summary>Dresses the street of a planned district after its ordinary props.</summary>
     public static void Street(CityMap map, ZoneInfo street, SeededRandom random)
@@ -157,7 +161,7 @@ public static class DistrictDressing
             return false;
         }
 
-        Rect2 rect = new(x - (def.FootWidth / 2f), y - def.FootDepth, def.FootWidth, def.FootDepth);
+        Rect2 rect = Colliders.Of(def, new Vector2(x, y));
         if (def.Blocks)
         {
             if (!LaneSafe(def, y) || zone.Blockers.Any(b => b.Grow(6f).Intersects(rect)))
@@ -177,7 +181,7 @@ public static class DistrictDressing
     {
         float[] gaps = street.Gates.Where(g => g.Side == GateSide.South).Select(g => g.Position).ToArray();
         string[] wrecks = ["car_wreck", "car_sedan", "car_van", "truck", "burned_car", "car_wreck", "car_van"];
-        float[] rows = [272f, 294f, 316f];
+        float[] rows = [275f, 296f, 316f];
         for (int row = 0; row < rows.Length; row++)
         {
             float x = 150f + (row * 30f) + random.Range(0f, 30f);
@@ -210,7 +214,7 @@ public static class DistrictDressing
     {
         if (x1 - x0 > 20f)
         {
-            street.Blockers.Add(new Rect2(x0, 252f, x1 - x0, 66f));
+            street.Blockers.Add(new Rect2(x0, jamTop, x1 - x0, jamBottom - jamTop));
         }
     }
 }

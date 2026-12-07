@@ -34,7 +34,7 @@ public static partial class PropCatalog
             Floor("xray_machine", "X-ray Machine", 48, 60, 16, [RoomType.Medical]),
             Floor("ward_bed", "Ward Bed", 68, 38, 16, [RoomType.Medical, RoomType.Hall]),
             Back("cryo_tank", "Cryo Tank", 32, 68, 12, [RoomType.Medical, RoomType.Storage]),
-            Floor("defib_cart", "Crash Cart", 26, 40, 8, [RoomType.Medical, RoomType.Lobby, RoomType.Hall], blocks: false),
+            Floor("defib_cart", "Crash Cart", 26, 40, 8, [RoomType.Medical, RoomType.Lobby, RoomType.Hall]),
 
             // The Military Reserve: armories and barracks.
             Back("weapon_rack", "Weapon Rack", 66, 58, 12, [RoomType.Storage, RoomType.Workshop, RoomType.Cell, RoomType.Lobby], ContainerKind.Armory),

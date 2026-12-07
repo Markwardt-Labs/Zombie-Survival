@@ -29,7 +29,7 @@ public static partial class StreetPropCatalog
             New("bus_stop", 80, 62, 70, 10),
             New("tree_dead", 60, 110, 10, 8),
             New("tree_oak", 84, 124, 12, 8),
-            New("bush", 36, 24, 30, 8, blocks: false),
+            New("bush", 36, 24, 30, 8),
             New("car_sedan", 92, 42, 86, 18, road: true),
             New("car_van", 104, 54, 98, 20, road: true),
             New("car_wreck", 92, 38, 86, 18, road: true),
@@ -75,15 +75,15 @@ public static partial class StreetPropCatalog
             New("trash_heap", 56, 28, 50, 10),
 
             // Litter and clutter that never blocks the way.
-            New("bike_rack", 40, 22, 36, 6, blocks: false),
-            New("bicycle", 36, 24, 30, 4, blocks: false),
+            New("bike_rack", 40, 22, 36, 6),
+            New("bicycle", 36, 24, 30, 4),
             New("bike_wreck", 34, 14, 30, 4, blocks: false, road: true),
-            New("cart_street", 30, 28, 24, 6, blocks: false),
-            New("scooter", 26, 26, 20, 4, blocks: false),
+            New("cart_street", 30, 28, 24, 6),
+            New("scooter", 26, 26, 20, 4),
             New("trash_bags", 28, 18, 22, 6, blocks: false),
-            New("boxes_st", 36, 22, 30, 8, blocks: false),
+            New("boxes_st", 36, 22, 30, 8),
             New("suitcase_st", 22, 16, 18, 4, blocks: false),
-            New("stroller", 24, 30, 20, 4, blocks: false),
+            New("stroller", 24, 30, 20, 4),
             New("mattress_st", 52, 14, 48, 4, blocks: false),
 
             // Flat decals on the ground.

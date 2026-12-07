@@ -73,7 +73,7 @@ public static class ManorInteriorPlan
             room.Props.Add(new PlacedProp { Def = def, Index = room.Props.Count, X = x, FootY = footY, Seed = random.Int(1, 100000), Flip = flip, Special = special, UsePoint = use });
             if (def.Blocks)
             {
-                room.Blockers.Add(new Rect2(x - (def.Width * 0.46f), footY - def.FootDepth, def.Width * 0.92f, def.FootDepth));
+                room.Blockers.Add(Colliders.Of(def, x, footY));
             }
         }
     }

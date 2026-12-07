@@ -284,6 +284,10 @@ public partial class GameWorld : Node2D
 
             AddChild(view);
             views[zone] = view;
+            if (blockerOverlay)
+            {
+                view.AddChild(new BlockerOverlay(info));
+            }
         }
 
         return view;

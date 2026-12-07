@@ -2,6 +2,23 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
+    private bool blockerOverlay;
+
+    /// <summary>Draws the blockers and prop foot lines over every zone view from now on, for checking collider depth by eye (`--debug-blockers`).</summary>
+    public void DebugShowBlockers()
+    {
+        if (blockerOverlay)
+        {
+            return;
+        }
+
+        blockerOverlay = true;
+        foreach ((int id, ZoneView view) in views)
+        {
+            view.AddChild(new BlockerOverlay(City.Zones[id]));
+        }
+    }
+
     /// <summary>Moves the local player, for automated runs.</summary>
     public void DebugTeleport(int zone, Vector2 position)
     {

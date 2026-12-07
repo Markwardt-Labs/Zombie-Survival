@@ -101,7 +101,7 @@ public static partial class PropCatalog
             Floor("biohazard_bin", "Biohazard Bin", 16, 24, 8, [RoomType.Medical, RoomType.Bathroom], blocks: false),
             Floor("prayer_kneeler", "Kneeler", 40, 16, 8, [RoomType.Sanctuary], blocks: false),
             Floor("sandwich_board", "Sign Board", 22, 34, 8, [RoomType.Shop, RoomType.Dining, RoomType.Bar, RoomType.Lobby], blocks: false),
-            Floor("ironing_board", "Ironing Board", 54, 30, 10, [RoomType.Laundry, RoomType.Bedroom, RoomType.Hall], blocks: false),
+            Floor("ironing_board", "Ironing Board", 54, 30, 10, [RoomType.Laundry, RoomType.Bedroom, RoomType.Hall]),
         ];
     }
 }

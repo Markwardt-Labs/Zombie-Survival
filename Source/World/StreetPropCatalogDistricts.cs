@@ -32,11 +32,11 @@ public static partial class StreetPropCatalog
             New("hospital_sign", 40, 70, 10, 6),
             New("forklift_st", 54, 46, 48, 14, road: true),
             New("mooring_post", 14, 26, 8, 6),
-            New("fishing_net", 46, 22, 40, 8, blocks: false),
+            New("fishing_net", 46, 22, 40, 8),
             New("stone_wall_low", 72, 32, 68, 8),
             New("monument_obelisk", 26, 100, 18, 8),
-            New("barbed_wire", 62, 20, 56, 6, blocks: false, road: true),
-            New("supply_crate", 38, 30, 34, 10, blocks: false),
+            New("barbed_wire", 62, 20, 56, 6, road: true),
+            New("supply_crate", 38, 30, 34, 10),
             New("flare_plume", 40, 120, 8, 4, blocks: false),
         ];
 }

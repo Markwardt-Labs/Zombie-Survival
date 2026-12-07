@@ -412,7 +412,7 @@ public sealed partial class InteriorGenerator
         AddProp(room, def, x, footY, random.Chance(0.5f) && def.Id != "register");
         if (def.Blocks)
         {
-            Rect2 rect = new(x - (def.Width * 0.46f), footY - def.FootDepth, def.Width * 0.92f, def.FootDepth);
+            Rect2 rect = Colliders.Of(def, x, footY);
             room.Blockers.Add(rect);
             used.Add(rect);
         }

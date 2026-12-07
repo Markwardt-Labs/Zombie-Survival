@@ -18,6 +18,7 @@ public sealed class NavGrid
     private readonly int rows;
     private readonly bool[] walkable;
     private readonly Vector2 origin;
+    private int[]? regions;
 
     /// <summary>Builds the grid for a zone from its floor and blockers.</summary>
     public NavGrid(ZoneInfo zone)
@@ -61,6 +62,61 @@ public sealed class NavGrid
                 walkable[(y * columns) + x] = false;
             }
         }
+    }
+
+    /// <summary>Returns the id of the connected walkable area the grid cell nearest to a point belongs to, or minus one when no walkable cell is near. Two points with the same id can be walked between; the ids are numbered from the top left of the grid.</summary>
+    public int Region(Vector2 point)
+    {
+        int index = Nearest(point);
+        if (index < 0)
+        {
+            return -1;
+        }
+
+        regions ??= LabelRegions();
+        return regions[index];
+    }
+
+    private int[] LabelRegions()
+    {
+        int[] label = new int[walkable.Length];
+        Stack<int> open = new();
+        int next = 0;
+        for (int start = 0; start < walkable.Length; start++)
+        {
+            if (!walkable[start] || label[start] != 0)
+            {
+                continue;
+            }
+
+            label[start] = ++next;
+            open.Push(start);
+            while (open.Count > 0)
+            {
+                int current = open.Pop();
+                int cx = current % columns;
+                int cy = current / columns;
+                foreach ((int dx, int dy, float _) in steps)
+                {
+                    int nx = cx + dx;
+                    int ny = cy + dy;
+                    if (nx < 0 || ny < 0 || nx >= columns || ny >= rows || !walkable[(ny * columns) + nx] || label[(ny * columns) + nx] != 0)
+                    {
+                        continue;
+                    }
+
+                    if (dx != 0 && dy != 0 && (!walkable[(cy * columns) + nx] || !walkable[(ny * columns) + cx]))
+                    {
+                        continue;
+                    }
+
+                    label[(ny * columns) + nx] = next;
+                    open.Push((ny * columns) + nx);
+                }
+            }
+        }
+
+        return label;
     }
 
     /// <summary>

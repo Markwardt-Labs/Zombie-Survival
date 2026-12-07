@@ -500,7 +500,7 @@ public sealed partial class InteriorGenerator
         {
             float x = Math.Clamp(cx + dx, minX, Math.Max(minX, maxX));
             float footY = Math.Clamp(footBase + dy, lowY, Math.Max(lowY, p.HighY));
-            Rect2 rect = new(x - (def.Width * 0.5f), footY - def.FootDepth, def.Width, def.FootDepth);
+            Rect2 rect = Colliders.Of(def, x, footY);
             Rect2 grown = rect.Grow(def.Blocks ? clearance : 1);
             if (p.Used.Any(u => u.Intersects(grown)) || p.Room.Blockers.Any(b => b.Intersects(grown)))
             {

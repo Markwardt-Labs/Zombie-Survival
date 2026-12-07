@@ -83,6 +83,11 @@ public partial class AutoPilot : Node
         }
 
         await Wait(0.5);
+        if (arguments.ContainsKey("debug-blockers"))
+        {
+            world.DebugShowBlockers();
+        }
+
         if (scenario != "unlocks")
         {
             world.DebugUnlockAll();
@@ -278,6 +283,9 @@ public partial class AutoPilot : Node
                 break;
             case "indoorcam":
                 await IndoorCam(world);
+                break;
+            case "colliders":
+                await ColliderWalk(world);
                 break;
             case "combat":
                 await Combat(world);

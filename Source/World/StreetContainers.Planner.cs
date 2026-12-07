@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public static partial class StreetContainers
 {
-    private static readonly float laneTop = CityMap.LaneY - 8f;
+    private static readonly float laneTop = CityMap.LaneY - 8f - Colliders.FrontMargin;
 
     private static readonly float laneBottom = CityMap.LaneY + 10f;
 
@@ -154,7 +154,7 @@ public static partial class StreetContainers
                 continue;
             }
 
-            Rect2 foot = new(x - (def.FootWidth / 2f), y - def.FootDepth, def.FootWidth, def.FootDepth);
+            Rect2 foot = Colliders.Of(def, new Vector2(x, y));
             if (def.Blocks)
             {
                 zone.Blockers.Add(foot);
@@ -213,7 +213,7 @@ public static partial class StreetContainers
                 return false;
             }
 
-            Rect2 foot = new(x - (def.FootWidth / 2f), y - def.FootDepth, def.FootWidth, def.FootDepth);
+            Rect2 foot = Colliders.Of(def, new Vector2(x, y));
             if (zone.Blockers.Any(b => b.Grow(8f).Intersects(foot)))
             {
                 return false;

@@ -24,7 +24,7 @@ public static class StreetPropPlacer
     private static StreetStyle? style;
 
     /// <summary>The y between which nothing blocks, so the lane at <see cref="CityMap.LaneY"/> always stays walkable.</summary>
-    private static readonly float laneTop = CityMap.LaneY - 8f;
+    private static readonly float laneTop = CityMap.LaneY - 8f - Colliders.FrontMargin;
 
     private static readonly float laneBottom = CityMap.LaneY + 10f;
 
@@ -224,7 +224,7 @@ public static class StreetPropPlacer
         street.StreetProps.Add(new StreetProp { Id = id, Position = new Vector2(MathF.Round(x), MathF.Round(y)), Seed = random.Int(1, 1000000), Flip = random.Chance(0.5f) });
         if (def.Blocks)
         {
-            street.Blockers.Add(new Rect2(x - (def.FootWidth / 2f), y - def.FootDepth, def.FootWidth, def.FootDepth));
+            street.Blockers.Add(Colliders.Of(def, new Vector2(x, y)));
         }
 
         return true;

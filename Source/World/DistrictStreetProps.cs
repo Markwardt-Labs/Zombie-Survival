@@ -3,7 +3,7 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Adds the props that make each planned district's street read as its own place: army trucks and sandbags, factory pipes, boats on trailers, stone statuary, hospital wrecks and rubble.</summary>
 public static class DistrictStreetProps
 {
-    private static readonly float laneTop = CityMap.LaneY - 8f;
+    private static readonly float laneTop = CityMap.LaneY - 8f - Colliders.FrontMargin;
 
     private static readonly float laneBottom = CityMap.LaneY + 10f;
 
@@ -137,7 +137,7 @@ public static class DistrictStreetProps
             return false;
         }
 
-        Rect2 rect = new(x - (def.FootWidth / 2f), y - def.FootDepth, def.FootWidth, def.FootDepth);
+        Rect2 rect = Colliders.Of(def, new Vector2(x, y));
         if (def.Blocks && street.Blockers.Any(b => b.Grow(6f).Intersects(rect)))
         {
             return false;

@@ -55,7 +55,7 @@ public static partial class PropCatalog
             Floor("clothes_rack", "Clothes Rack", 44, 50, 10, [RoomType.Shop], ContainerKind.Wardrobe),
             Floor("crate_stack", "Crates", 38, 34, 14, [RoomType.Storage, RoomType.Garage, RoomType.Workshop], ContainerKind.Crate),
             Floor("barrels", "Barrels", 30, 32, 12, [RoomType.Storage, RoomType.Garage, RoomType.Workshop], ContainerKind.Crate),
-            Floor("shopping_cart", "Shopping Cart", 30, 30, 8, [RoomType.Shop], blocks: false),
+            Floor("shopping_cart", "Shopping Cart", 30, 30, 8, [RoomType.Shop]),
             Floor("booth", "Booth", 64, 44, 14, [RoomType.Dining, RoomType.Bar]),
             Back("bar_counter", "Bar", 96, 40, 16, [RoomType.Bar, RoomType.Dining], ContainerKind.Counter),
             Floor("stool", "Stool", 14, 22, 6, [RoomType.Bar, RoomType.Kitchen], blocks: false),

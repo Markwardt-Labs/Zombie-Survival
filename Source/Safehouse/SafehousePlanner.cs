@@ -57,7 +57,7 @@ public static class SafehousePlanner
         => new(bed.X - (bedSize.X / 2f), bed.Y - (bedSize.Y / 2f), bedSize.X, bedSize.Y);
 
     private static Rect2 CacheRect(Vector2 cache)
-        => new(cache.X - (cacheSize.X / 2f), cache.Y - cacheSize.Y, cacheSize.X, cacheSize.Y);
+        => Colliders.Foot(cache.X, cache.Y, cacheSize.X, cacheSize.Y);
 
     private static SafehousePlan? Place(BuildingInfo building, IReadOnlyList<ZoneInfo> zones, SeededRandom random)
     {

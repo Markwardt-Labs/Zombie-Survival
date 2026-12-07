@@ -83,7 +83,7 @@ public partial class PlayerActor : Node2D
 
     public float Noise => Dead ? 0 : sprite.Clip == AnimClip.Attack ? 240 : sprinting ? 150 : moving ? 80 : 36;
 
-    public float Reach => Bag.Equipped?.Def.Reach ?? 20f;
+    public float Reach => Bag.Equipped?.Def.Reach ?? Unarmed.Reach;
 
     /// <summary>Gets whether the player is within a swing or has just been hurt and cannot be hit again yet.</summary>
     public bool Protected => invulnerable > 0f;
@@ -277,7 +277,7 @@ public partial class PlayerActor : Node2D
     private void StartAttack()
     {
         ItemDef? weapon = Bag.Equipped?.Def;
-        float cooldown = weapon?.Cooldown ?? 0.42f;
+        float cooldown = weapon?.Cooldown ?? Unarmed.Cooldown;
         attackCooldown = cooldown;
         sprite.AttackDuration = Math.Max(0.32f, cooldown * 0.92f);
         sprite.Play(AnimClip.Attack, true);

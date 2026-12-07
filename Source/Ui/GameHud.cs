@@ -391,6 +391,14 @@ public partial class GameHud : CanvasLayer
             }
         }
 
+        if (weapon && stack == null)
+        {
+            Label fists = UiKit.Label("Fists", 11, UiKit.Muted, false, HorizontalAlignment.Center);
+            fists.Position = new Vector2(0, 11);
+            fists.Size = new Vector2(64, 14);
+            slot.AddChild(fists);
+        }
+
         Label hint = UiKit.Label(key, 9, UiKit.Muted);
         hint.Position = new Vector2(3, 0);
         hint.AddThemeConstantOverride("outline_size", 3);

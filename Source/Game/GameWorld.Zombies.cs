@@ -304,10 +304,10 @@ public partial class GameWorld
     public int HostResolveAttack(int attacker, int zone, Vector2 position, bool right, string itemId)
     {
         ItemDef? def = itemId.Length > 0 && ItemCatalog.Exists(itemId) ? ItemCatalog.Get(itemId) : null;
-        float damage = def?.Damage ?? 5f;
-        float reach = def?.Reach ?? 20f;
-        float knock = def?.Knockback ?? 25f;
-        int maxHits = def?.Style is WeaponStyle.FireAxe or WeaponStyle.Machete or WeaponStyle.Bat or WeaponStyle.HockeyStick ? 3 : 2;
+        float damage = def?.Damage ?? Unarmed.Damage;
+        float reach = def?.Reach ?? Unarmed.Reach;
+        float knock = def?.Knockback ?? Unarmed.Knockback;
+        int maxHits = def == null ? Unarmed.MaxHits : def.Style is WeaponStyle.FireAxe or WeaponStyle.Machete or WeaponStyle.Bat or WeaponStyle.HockeyStick ? 3 : 2;
         float facing = right ? 1f : -1f;
         int hits = 0;
         foreach (ZombieActor zombie in ZombieList(zone).Where(z => z.Targetable).OrderBy(z => z.Position.DistanceTo(position)).ToList())
@@ -352,7 +352,7 @@ public partial class GameWorld
     {
         string item = player.Bag.Equipped?.Id ?? string.Empty;
         ItemDef? def = player.Bag.Equipped?.Def;
-        float reach = def?.Reach ?? 20f;
+        float reach = def?.Reach ?? Unarmed.Reach;
         float facing = player.FacingRight ? 1f : -1f;
         bool willHit = Zombies.Values.Any(z => z.Zone == player.Zone && z.Targetable && z.Visible && (z.Position.X - player.Position.X) * facing is > -10f && (z.Position.X - player.Position.X) * facing < reach + 8f && Math.Abs(z.Position.Y - player.Position.Y) < 18f);
         if (IsHost)

@@ -39,7 +39,7 @@ public partial class MenuBackdrop : Control
 
         hero.Position = new Vector2(500, 318);
         AddChild(hero);
-        hero.SetFrames(ArtLibrary.Survivor(look, WeaponStyle.Bat));
+        hero.SetFrames(ArtLibrary.Survivor(look, WeaponStyle.None));
         hero.Face(false);
         for (int i = 0; i < 5; i++)
         {
@@ -56,7 +56,7 @@ public partial class MenuBackdrop : Control
     public void SetLook(SurvivorLook newLook)
     {
         look = newLook;
-        hero.SetFrames(ArtLibrary.Survivor(look, WeaponStyle.Bat));
+        hero.SetFrames(ArtLibrary.Survivor(look, WeaponStyle.None));
     }
 
     public override void _Process(double delta)

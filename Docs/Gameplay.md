@@ -17,3 +17,7 @@ The manor is large and hand designed: a walled yard behind a gate on the top str
 ## Character
 
 The survivor has a male or female body and a chosen skin, hair style and color, headwear, shirt and pants. The first Start walks through character creation; after that the Character button in the main menu and in the pause menu opens the same editor with an animated preview (idle, walk, swing, turn). Changes in game apply at once, are remembered in the settings file and are sent to the other players.
+
+## Weapons
+
+Players start with only their fists and two bandages: short reach, a single target per punch and little knockback (`Unarmed`). Melee weapons are found as loot, break with use and are equipped from the inventory. Dying never gives a free weapon, and a player with none keeps punching.

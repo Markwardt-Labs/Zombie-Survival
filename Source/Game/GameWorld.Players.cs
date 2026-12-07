@@ -45,8 +45,6 @@ public partial class GameWorld
         {
             Local.Zone = City.StartZone;
             Local.Position = City.Start;
-            Local.Bag.Add("bat", 1);
-            Local.Bag.Equip(0);
             Local.Bag.Add("bandage", 2);
             Local.Health = PlayerActor.MaxHealth;
         }
@@ -58,11 +56,6 @@ public partial class GameWorld
             bool valid = saved.Zone >= 0 && saved.Zone < City.Zones.Count && City.Zones[saved.Zone].CanStand(position);
             Local.Zone = valid ? saved.Zone : City.StartZone;
             Local.Position = valid ? position : City.Start;
-            if (Local.Bag.Equipped == null && Local.Bag.CountOf("bat") == 0 && Local.Bag.Slots.All(s => s == null || !s.Def.IsWeapon))
-            {
-                Local.Bag.Add("bat", 1);
-                Local.Bag.Equip(Array.FindIndex(Local.Bag.Slots, s => s != null && s.Id == "bat"));
-            }
         }
 
         Local.RefreshFrames();
@@ -208,11 +201,6 @@ public partial class GameWorld
             if (slot >= 0)
             {
                 Local.Bag.Equip(slot);
-            }
-            else
-            {
-                Local.Bag.Add("bat", 1);
-                Local.Bag.Equip(Array.FindIndex(Local.Bag.Slots, s => s != null && s.Id == "bat"));
             }
         }
 

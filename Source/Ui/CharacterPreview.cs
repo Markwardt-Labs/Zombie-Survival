@@ -11,7 +11,7 @@ public partial class CharacterPreview : Control
 
     private SurvivorLook look;
 
-    public CharacterPreview(SurvivorLook look, float zoom, WeaponStyle weapon = WeaponStyle.Bat)
+    public CharacterPreview(SurvivorLook look, float zoom, WeaponStyle weapon = WeaponStyle.None)
     {
         this.look = look;
         this.zoom = zoom;

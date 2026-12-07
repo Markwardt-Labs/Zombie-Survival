@@ -56,7 +56,6 @@ public partial class GameWorld
         int slot = FlashlightSlot();
         if (slot < 0)
         {
-            Notice("You have no flashlight");
             return;
         }
 
@@ -70,7 +69,6 @@ public partial class GameWorld
         }
         else
         {
-            Notice("The flashlight is flat and you have no battery");
         }
     }
 
@@ -124,7 +122,6 @@ public partial class GameWorld
         }
 
         Local.Bag.Slots[slot] = stack with { Durability = stack.Def.Durability };
-        Notice("Fresh battery loaded");
         BagChanged();
         return true;
     }
@@ -157,7 +154,6 @@ public partial class GameWorld
         if (Local.Bag.Slots[slot]!.Durability <= 0 && !EnsureCharge(slot))
         {
             SetFlashlight(false);
-            Notice("The flashlight died");
         }
 
         BagChanged();

@@ -27,11 +27,10 @@ public partial class GameWorld
             if (error == Error.Ok)
             {
                 Multiplayer.MultiplayerPeer = peer;
-                Hud.Toast($"Hosting on port {session.Port}");
             }
             else
             {
-                Hud.Toast($"Could not host on port {session.Port}");
+                GD.PrintErr($"Could not host on port {session.Port}");
             }
         }
         else if (!IsHost)
@@ -213,23 +212,6 @@ public partial class GameWorld
         }
     }
 
-    /// <summary>Shows a message to everyone.</summary>
-    public void BroadcastNotice(string text)
-    {
-        Notice(text);
-        if (IsHost)
-        {
-            if (HasPeers)
-            {
-                Rpc(nameof(RpcNotice), text);
-            }
-        }
-        else
-        {
-            RpcId(1, nameof(RpcNoticeRelay), text);
-        }
-    }
-
     private void BroadcastBanner(string text, Color color, float seconds)
     {
         Hud.Banner(text, color, seconds);
@@ -318,7 +300,6 @@ public partial class GameWorld
             }
         }
 
-        Notice($"{player.DisplayName} joined");
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -411,7 +392,6 @@ public partial class GameWorld
         if (built)
         {
             CreateRemotePlayer(peer, name, SurvivorLook.Decode(look));
-            Notice($"{name} joined");
         }
     }
 
@@ -523,30 +503,6 @@ public partial class GameWorld
     private void RpcHeal(float amount)
     {
         Local.Heal(amount);
-        Notice($"+{amount:0} health");
-    }
-
-    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RpcNotice(string text)
-        => Notice(text);
-
-    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RpcNoticeRelay(string text)
-    {
-        if (!IsHost)
-        {
-            return;
-        }
-
-        int sender = Multiplayer.GetRemoteSenderId();
-        Notice(text);
-        foreach (int peer in Multiplayer.GetPeers())
-        {
-            if (peer != sender)
-            {
-                RpcId(peer, nameof(RpcNotice), text);
-            }
-        }
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

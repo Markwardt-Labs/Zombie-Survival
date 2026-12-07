@@ -36,7 +36,6 @@ public partial class GameWorld
         EntityParent(Local.Zone).AddChild(Local);
         Hud.RefreshBag(Local.Bag);
         ApplyLocalZone();
-        Hud.SetObjective(ObjectiveText());
     }
 
     private void ApplyPlayerSave(PlayerSave? saved)
@@ -114,7 +113,6 @@ public partial class GameWorld
     {
         if (Players.Remove(peer, out PlayerActor? player))
         {
-            Notice($"{player.DisplayName} left");
             player.QueueFree();
         }
     }
@@ -169,7 +167,6 @@ public partial class GameWorld
         Hud.ShowDeath(true, deathTimer);
         PlaySound("hurt", player.Position, player.Zone, 1f);
         Shake(4f, 0.4f);
-        BroadcastNotice($"{player.DisplayName} was killed");
     }
 
     private void UpdateDeath(float dt)
@@ -288,8 +285,4 @@ public partial class GameWorld
         tween.TweenMethod(Callable.From<float>(Hud.SetFade), 1f, 0f, 0.16f);
         tween.TweenCallback(Callable.From(() => transitioning = false));
     }
-
-    /// <summary>Shows a message to the local player.</summary>
-    public void Notice(string text)
-        => Hud.Toast(text);
 }

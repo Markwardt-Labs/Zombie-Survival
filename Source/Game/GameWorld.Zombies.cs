@@ -113,7 +113,6 @@ public partial class GameWorld
                         zombie.Aggro = false;
                     }
 
-                    BroadcastNotice("The horde disperses");
                     break;
             }
         }
@@ -369,7 +368,6 @@ public partial class GameWorld
             PlaySound("hit", player.Position, player.Zone);
             if (player.Bag.Wear(1))
             {
-                Notice("Your weapon broke");
                 PlaySound("break", player.Position, player.Zone);
             }
 
@@ -422,7 +420,6 @@ public partial class GameWorld
         {
             BroadcastSound("crash", zone, position);
             string name = gate.BuildingId >= 0 && City.Buildings[gate.BuildingId].Name.Length > 0 ? City.Buildings[gate.BuildingId].Name : "a building";
-            BroadcastNotice($"A door of {name} was broken");
         }
     }
 
@@ -444,7 +441,6 @@ public partial class GameWorld
         if (broke)
         {
             BroadcastSound("crash", zone, position);
-            BroadcastNotice("The manor gate has fallen");
             BroadcastManor();
         }
     }

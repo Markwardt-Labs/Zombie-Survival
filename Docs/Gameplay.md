@@ -2,6 +2,10 @@
 
 The city is four street strips stacked from the lower left start to the manor at the upper right. Players move left and right and into the screen along a strip, and cannot jump. They leave a street only through a building door or an alley, and every door arrives at the matching door on the other side. A door, alley or staircase is used by standing at it and pressing E; running into it does nothing.
 
+## Interface
+
+The HUD shows only what the survivor could know by looking: their own health and stamina bars, the hotbar and weapon, the other players' health, the name of the place they are in, and the prompt of what E (or R) does where they stand. There is no objective text, no arrow to the manor and no pop-up messages about loot found, damage healed, broken doors, a fallen gate or players joining. The player learns those things from the world: items appear in the bag, the weapon slot empties when it breaks, doors and the gate look broken. The only big text is the banner for reaching the manor and for finishing an upgrade.
+
 ## Pacing
 
 A director alternates quiet spells and small random zombie groups. Now and then a scream, heard with a screen shake and flash, warns for about seven seconds, then a horde spawns staggered along the street of the nearest player. The HUD never states the director phase, zombie counts or a horde warning, so players read the situation from the world. Players should shelter in a building until the horde is nearly cleared. A horde also ends after a time limit. Zombies follow players through alleys and doors; a shut door must be bashed, and barricades make that take longer, so a bunker is not safe forever.

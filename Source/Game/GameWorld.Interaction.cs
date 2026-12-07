@@ -22,10 +22,6 @@ public partial class GameWorld
     private static string ContainerKey(int zone, int container)
         => $"{zone}:{container}";
 
-    /// <summary>Returns the objective line for the HUD.</summary>
-    public string ObjectiveText()
-        => Manor.Reached ? "Fortify the manor and survive the hordes" : "Reach the manor";
-
     private void UpdateInteraction(float dt)
     {
         if (searching)
@@ -263,11 +259,10 @@ public partial class GameWorld
         List<string[]>? items = JsonSerializer.Deserialize<List<string[]>>(json);
         if (items == null || items.Count == 0)
         {
-            Notice("Nothing useful");
             return;
         }
 
-        List<string> found = [];
+        bool pickedUp = false;
         foreach (string[] entry in items)
         {
             if (!ItemCatalog.Exists(entry[0]) || !int.TryParse(entry[1], out int count))
@@ -276,20 +271,11 @@ public partial class GameWorld
             }
 
             int left = Local.Bag.Add(entry[0], count);
-            if (left < count)
-            {
-                found.Add($"{ItemCatalog.Get(entry[0]).Name}{(count - left > 1 ? $" x{count - left}" : string.Empty)}");
-            }
-
-            if (left > 0)
-            {
-                Notice("Bag full");
-            }
+            pickedUp |= left < count;
         }
 
-        if (found.Count > 0)
+        if (pickedUp)
         {
-            Notice("Found " + string.Join(", ", found));
             PlaySound("pickup", Local.Position, Local.Zone);
         }
 
@@ -334,7 +320,6 @@ public partial class GameWorld
         {
             if (def.Heal > 0 && Local.Health >= PlayerActor.MaxHealth && def.Stamina <= 0)
             {
-                Notice("Health is full");
                 return;
             }
 
@@ -342,7 +327,6 @@ public partial class GameWorld
             Local.Heal(def.Heal);
             Local.Stamina = Math.Min(PlayerActor.MaxStamina, Local.Stamina + def.Stamina);
             PlaySound("pickup", Local.Position, Local.Zone, 0.6f);
-            Notice(def.Heal > 0 ? $"+{def.Heal:0} health" : $"+{def.Stamina:0} stamina");
         }
         else
         {
@@ -387,8 +371,6 @@ public partial class GameWorld
                 return;
             }
         }
-
-        Notice("Nothing to heal with");
     }
 
     private void Rest()
@@ -396,7 +378,6 @@ public partial class GameWorld
         Local.Health = PlayerActor.MaxHealth;
         Local.Stamina = PlayerActor.MaxStamina;
         PlaySound("pickup", Local.Position, Local.Zone);
-        Notice("Rested. Game saved");
         if (IsHost)
         {
             SaveGame();
@@ -412,31 +393,26 @@ public partial class GameWorld
         ItemStack? weapon = Local.Bag.Equipped;
         if (weapon == null)
         {
-            Notice("No weapon equipped");
             return;
         }
 
         if (!Manor.Upgrades.Contains(ManorUpgrade.Workshop))
         {
-            Notice("The workshop is not built");
             return;
         }
 
         if (weapon.Durability >= weapon.Def.Durability)
         {
-            Notice("Already in good shape");
             return;
         }
 
         if (!Local.Bag.Remove("scrap", 2))
         {
-            Notice("Needs 2 scrap");
             return;
         }
 
         Local.Bag.Equipped = weapon with { Durability = weapon.Def.Durability };
         PlaySound("hammer", Local.Position, Local.Zone);
-        Notice($"{weapon.Def.Name} repaired");
         BagChanged();
     }
 
@@ -444,7 +420,6 @@ public partial class GameWorld
     {
         if (Local.Health >= PlayerActor.MaxHealth)
         {
-            Notice("Health is full");
             return;
         }
 
@@ -522,10 +497,6 @@ public partial class GameWorld
                     SendGrantHeal(peer, 45f);
                     BroadcastManor();
                 }
-                else
-                {
-                    SendNotice(peer, "No beans in the stash");
-                }
 
                 break;
             case "rest":
@@ -552,7 +523,6 @@ public partial class GameWorld
         if (peer == Multiplayer.GetUniqueId())
         {
             Local.Heal(amount);
-            Notice($"+{amount:0} health");
         }
         else
         {
@@ -560,24 +530,10 @@ public partial class GameWorld
         }
     }
 
-    private void SendNotice(int peer, string text)
-    {
-        if (peer == Multiplayer.GetUniqueId())
-        {
-            Notice(text);
-        }
-        else
-        {
-            RpcId(peer, nameof(RpcNotice), text);
-        }
-    }
-
     private void UpdateHud()
     {
         Hud.SetStats(Local.Health, Local.Stamina);
-        Hud.SetObjective(ObjectiveText());
         Hud.SetRoster(Players.Values.Where(p => !p.IsLocal).Select(p => (p.DisplayName, p.Health, p.Dead)).ToList());
-        UpdateGuides();
         if (gateDirty)
         {
             gateDirty = false;

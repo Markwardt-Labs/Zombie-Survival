@@ -66,11 +66,7 @@ public partial class GameHud
         box.AddChild(UiKit.Button("Resume", ClosePanel, 0, 28));
         if (world.IsHost)
         {
-            box.AddChild(UiKit.Button("Save game", () =>
-            {
-                world.SaveGame();
-                Toast("Game saved");
-            }, 0, 28));
+            box.AddChild(UiKit.Button("Save game", world.SaveGame, 0, 28));
         }
 
         box.AddChild(UiKit.Button("Character", OpenCharacter, 0, 28));

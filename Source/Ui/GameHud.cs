@@ -11,7 +11,6 @@ public partial class GameHud : CanvasLayer
 
     private readonly StatBar stamina = new(new Color(0.88f, 0.72f, 0.2f), new Vector2(104, 5));
 
-    private readonly Label objective = UiKit.Label(string.Empty, 11, UiKit.Accent);
 
 
     private readonly Label locationLabel = UiKit.Label(string.Empty, 12, UiKit.Text, true, HorizontalAlignment.Center);
@@ -24,7 +23,6 @@ public partial class GameHud : CanvasLayer
 
     private readonly Label promptSecondary = UiKit.Label(string.Empty, 11, UiKit.Muted, false, HorizontalAlignment.Center);
 
-    private readonly VBoxContainer toasts = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
 
     private readonly VBoxContainer roster = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
 
@@ -38,7 +36,6 @@ public partial class GameHud : CanvasLayer
 
     private readonly ColorRect vignette = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
 
-    private readonly GuideArrow guide = new();
 
     private readonly StatBar searchBar = new(UiKit.Accent, new Vector2(80, 6));
 
@@ -133,10 +130,6 @@ public partial class GameHud : CanvasLayer
         stamina.SetFraction(staminaValue / PlayerActor.MaxStamina);
     }
 
-    /// <summary>Sets the objective line.</summary>
-    public void SetObjective(string text)
-        => objective.Text = text;
-
     /// <summary>Sets the place name shown at the top.</summary>
     public void SetLocation(string text)
         => locationLabel.Text = text;
@@ -167,10 +160,6 @@ public partial class GameHud : CanvasLayer
         }
     }
 
-    /// <summary>Points the guide arrow at something.</summary>
-    public void SetGuide(Vector2? toward, string text)
-        => guide.SetGuide(toward, text);
-
     /// <summary>Shows the interaction prompt.</summary>
     public void SetPrompt(string? text, string? secondary)
     {
@@ -183,26 +172,6 @@ public partial class GameHud : CanvasLayer
     {
         searchBar.Visible = progress != null;
         searchBar.SetFraction(progress ?? 0f);
-    }
-
-    /// <summary>Shows a short notice that fades away.</summary>
-    public void Toast(string text)
-    {
-        Label label = UiKit.Label(text, 12, UiKit.Text);
-        label.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.9f));
-        label.AddThemeConstantOverride("outline_size", 3);
-        toasts.AddChild(label);
-        while (toasts.GetChildCount() > 5)
-        {
-            Node first = toasts.GetChild(0);
-            toasts.RemoveChild(first);
-            first.QueueFree();
-        }
-
-        Tween tween = label.CreateTween();
-        tween.TweenInterval(3.2);
-        tween.TweenProperty(label, "modulate:a", 0f, 0.6);
-        tween.TweenCallback(Callable.From(label.QueueFree));
     }
 
     /// <summary>Shows a big message at the top.</summary>
@@ -261,14 +230,10 @@ public partial class GameHud : CanvasLayer
         corner.AddThemeConstantOverride("separation", 2);
         corner.AddChild(health);
         corner.AddChild(stamina);
-        corner.AddChild(objective);
         root.AddChild(corner);
         roster.Position = new Vector2(560, 6);
         roster.CustomMinimumSize = new Vector2(76, 0);
         root.AddChild(roster);
-        toasts.Position = new Vector2(8, 232);
-        toasts.CustomMinimumSize = new Vector2(220, 0);
-        root.AddChild(toasts);
     }
 
     private void BuildCenter()
@@ -282,8 +247,6 @@ public partial class GameHud : CanvasLayer
         bannerSub.Position = new Vector2(20, 80);
         bannerSub.Size = new Vector2(600, 18);
         root.AddChild(bannerSub);
-        guide.Visible = true;
-        root.AddChild(guide);
     }
 
     private void BuildBottom()

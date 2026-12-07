@@ -220,20 +220,4 @@ public partial class GameWorld
 
         return (City.Manor.StreetZone, new Vector2(City.Manor.StreetGateX, CityMap.LaneY));
     }
-
-    private void UpdateGuides()
-    {
-        ZoneInfo zone = City.Zones[Local.Zone];
-        if (!Manor.Reached)
-        {
-            GateInfo? next = City.NextGate(zone.Id, City.Manor.YardZone);
-            if (next != null)
-            {
-                Hud.SetGuide(zone.Standing(next) - Local.Position, "MANOR");
-                return;
-            }
-        }
-
-        Hud.SetGuide(null, string.Empty);
-    }
 }

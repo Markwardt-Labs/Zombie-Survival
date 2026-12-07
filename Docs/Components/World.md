@@ -10,6 +10,10 @@ The world is a graph of zones joined by paired gates, all built from the seed by
 
 Every zone has its own coordinates, a walkable floor rectangle and blockers.
 
+## Street chunks
+
+A street is 6000 px wide, so its scenery is built in 512 px chunks by `ZoneView` rather than all at once. A chunk holds its ground and back wall painting, facades, gates, props, trash can fires, fence tiles and the street end heaps. `StreetChunking` picks the chunks within the screen half width plus 900 px on each side of the local player. The first update after entering a street (or a jump) builds all of them, afterwards one chunk is built per frame, and chunks more than one chunk beyond that range are freed, as are all chunks of a street the player has left. The sky and the manor frontage are always built. Actors live in the shared y sorted `Entities` node, so chunking never affects them.
+
 ## Gates
 
 A gate sits on one edge of a zone: north and south gates are placed by x, east and west gates by y. Every gate is paired with a gate on the opposite side of another zone, at the same relative position where both zones allow it. Going out through a north gate arrives at the south gate of the next zone, so a front door in the street (north edge) arrives at the front wall of the entry room, and an alley at the top of a street arrives at the alley at the bottom of the street above.

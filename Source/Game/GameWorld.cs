@@ -100,6 +100,7 @@ public partial class GameWorld : Node2D
         UpdateInteraction(dt);
         UpdateGates(dt);
         UpdatePeeks();
+        EnsureView(Local.Zone).UpdateChunks(Local.Position.X);
         UpdateCamera(dt);
         UpdateLighting(dt);
         UpdateFlashlight(dt);
@@ -337,6 +338,10 @@ public partial class GameWorld : Node2D
         foreach ((int id, ZoneView view) in views)
         {
             view.Visible = id == zone;
+            if (id != zone)
+            {
+                view.UnloadChunks();
+            }
         }
 
         Hud.SetIndoors(City.Zones[zone].IsRoom);

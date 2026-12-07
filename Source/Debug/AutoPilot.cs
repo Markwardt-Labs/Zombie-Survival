@@ -121,6 +121,9 @@ public partial class AutoPilot : Node
             case "lighting":
                 await LightingScenario(world);
                 break;
+            case "chunks":
+                await Chunks(world);
+                break;
             case "floors":
                 await Floors(world);
                 break;
@@ -287,6 +290,33 @@ public partial class AutoPilot : Node
         }
 
         return null;
+    }
+
+    private async Task Chunks(GameWorld world)
+    {
+        int street = 2;
+        ZoneView view = world.EnsureView(street);
+        world.DebugTeleport(street, new Vector2(300, CityMap.LaneY));
+        await Wait(1.0);
+        GD.Print($"chunks at x=300: {view.LoadedChunks} of {StreetChunking.Count(CityMap.StreetWidth)}");
+        Shot("chunks_a");
+        for (float x = 600; x < CityMap.StreetWidth - 300; x += 240)
+        {
+            world.DebugTeleport(street, new Vector2(x, CityMap.LaneY));
+            await Wait(0.3);
+        }
+
+        GD.Print($"chunks near the far end: {view.LoadedChunks}");
+        Shot("chunks_end");
+        world.DebugTeleport(street, new Vector2(3070, CityMap.LaneY));
+        await Wait(1.0);
+        Shot("chunks_border");
+        await Hold(GameInput.Right, 2.0);
+        GD.Print($"after walking right: x={world.Local.Position.X:0} chunks {view.LoadedChunks}");
+        Shot("chunks_walked");
+        world.DebugTeleport(0, new Vector2(300, CityMap.LaneY));
+        await Wait(0.5);
+        GD.Print($"street {street} after leaving: {view.LoadedChunks}");
     }
 
     private async Task Floors(GameWorld world)

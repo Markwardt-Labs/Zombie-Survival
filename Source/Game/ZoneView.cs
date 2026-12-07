@@ -129,26 +129,26 @@ public sealed partial class ZoneView : Node2D
         window.Attached = null;
     }
 
-    private Sprite2D AddSprite(Texture2D texture, Vector2 foot, bool flip = false)
+    private Sprite2D AddSprite(Texture2D texture, Vector2 foot, bool flip = false, Node2D? parent = null)
     {
         Node2D holder = new() { Position = foot };
         Sprite2D sprite = new() { Texture = texture, Centered = false, Position = new Vector2(-texture.GetWidth() / 2f, -texture.GetHeight()), FlipH = flip };
         holder.AddChild(sprite);
-        Entities.AddChild(holder);
+        (parent ?? Entities).AddChild(holder);
         return sprite;
     }
 
-    private void AddGateVisual(GateInfo gate, GateStyle style, Vector2 foot, Rect2 hole, Vector2 spriteOffset, bool flip = false)
+    private void AddGateVisual(GateInfo gate, GateStyle style, Vector2 foot, Rect2 hole, Vector2 spriteOffset, bool flip = false, Node2D? parent = null)
     {
         GateVisual visual = new(style, world.Door(gate.DoorId), hole, spriteOffset, flip) { Position = foot };
-        Entities.AddChild(visual);
+        (parent ?? Entities).AddChild(visual);
     }
 
-    private void AddShadowed(Texture2D texture, Vector2 foot, int footWidth, bool flip)
+    private void AddShadowed(Texture2D texture, Vector2 foot, int footWidth, bool flip, Node2D? parent = null)
     {
         Node2D holder = new() { Position = foot };
         holder.AddChild(new Sprite2D { Texture = ArtLibrary.Shadow(Math.Max(10, footWidth)), Position = new Vector2(0, -2), ZIndex = -1, Modulate = new Color(1, 1, 1, 0.8f) });
         holder.AddChild(new Sprite2D { Texture = texture, Centered = false, Position = new Vector2(-texture.GetWidth() / 2f, -texture.GetHeight()), FlipH = flip });
-        Entities.AddChild(holder);
+        (parent ?? Entities).AddChild(holder);
     }
 }

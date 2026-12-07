@@ -4,54 +4,137 @@ public sealed partial class ZoneView
 {
     private static readonly int fenceFoot = CityMap.ZoneHeight - 2;
 
+    private readonly Dictionary<int, StreetChunk> chunks = [];
+
+    private float lastFocus;
+
     private void BuildStreet()
     {
         sky = new SkyView(Zone.Width);
         AddChild(sky);
-        AddChild(new DrawLayer(PaintStreet, -5));
         AddChild(Entities);
-        foreach (BuildingInfo building in world.City.Buildings.Where(b => b.Street == Zone.Id && !b.IsManor))
+        if (Zone.Id == world.City.Manor.StreetZone)
         {
-            FacadeInfo facade = ArtLibrary.Facade(building);
-            AddSprite(facade.Texture, new Vector2(building.CenterX, CityMap.BaseY));
+            BuildManorFrontage();
+        }
+    }
+
+    /// <summary>Gets how many chunks of a street are built right now.</summary>
+    public int LoadedChunks => chunks.Count;
+
+    /// <summary>Builds the stretch of street around a player and drops the stretch far behind. The first call after the view was empty, or after a jump, builds everything wanted at once; otherwise one chunk is built per call so walking never stalls.</summary>
+    public void UpdateChunks(float focusX)
+    {
+        if (Zone.Kind != ZoneKind.Street)
+        {
+            return;
         }
 
-        foreach (GateInfo gate in Zone.Gates)
+        bool snap = chunks.Count == 0 || Math.Abs(focusX - lastFocus) > StreetChunking.Ahead;
+        lastFocus = focusX;
+        (int keepFirst, int keepLast) = StreetChunking.Kept(focusX, Zone.Width);
+        foreach (int index in chunks.Keys.Where(i => i < keepFirst || i > keepLast).ToList())
+        {
+            UnloadChunk(index);
+        }
+
+        (int first, int last) = StreetChunking.Wanted(focusX, Zone.Width);
+        int focus = StreetChunking.IndexOf(focusX, Zone.Width);
+        foreach (int index in Enumerable.Range(first, last - first + 1).Where(i => !chunks.ContainsKey(i)).OrderBy(i => Math.Abs(i - focus)))
+        {
+            BuildChunk(index);
+            if (!snap)
+            {
+                break;
+            }
+        }
+    }
+
+    /// <summary>Drops every built chunk, used when the street is left.</summary>
+    public void UnloadChunks()
+    {
+        foreach (int index in chunks.Keys.ToList())
+        {
+            UnloadChunk(index);
+        }
+    }
+
+    private void UnloadChunk(int index)
+    {
+        StreetChunk chunk = chunks[index];
+        foreach (FireLight fire in chunk.Fires)
+        {
+            fires.Remove(fire);
+        }
+
+        chunk.Ground.QueueFree();
+        chunk.Items.QueueFree();
+        chunks.Remove(index);
+    }
+
+    private void BuildChunk(int index)
+    {
+        (float x0, float x1) = StreetChunking.Span(index, Zone.Width);
+        DrawLayer ground = new(layer => PaintChunk(layer, index, x0, x1), -5);
+        AddChild(ground);
+        MoveChild(ground, 0);
+        Node2D items = new() { YSortEnabled = true };
+        Entities.AddChild(items);
+        StreetChunk chunk = new() { Ground = ground, Items = items };
+        chunks[index] = chunk;
+        bool Inside(float x)
+            => StreetChunking.IndexOf(x, Zone.Width) == index;
+
+        foreach (BuildingInfo building in world.City.Buildings.Where(b => b.Street == Zone.Id && !b.IsManor && Inside(b.CenterX)))
+        {
+            FacadeInfo facade = ArtLibrary.Facade(building);
+            AddSprite(facade.Texture, new Vector2(building.CenterX, CityMap.BaseY), false, items);
+        }
+
+        foreach (GateInfo gate in Zone.Gates.Where(g => Inside(g.Position)))
         {
             switch (gate.Kind)
             {
                 case GateKind.FrontDoor:
                     BuildingInfo building = world.City.Buildings[gate.BuildingId];
                     float half = building.DoorWidth / 2f;
-                    AddGateVisual(gate, GateStyle.Facade, new Vector2(gate.Position, CityMap.BaseY + 1), new Rect2(-half + 1, -45, building.DoorWidth - 2, 45), Vector2.Zero);
+                    AddGateVisual(gate, GateStyle.Facade, new Vector2(gate.Position, CityMap.BaseY + 1), new Rect2(-half + 1, -45, building.DoorWidth - 2, 45), Vector2.Zero, false, items);
                     break;
                 case GateKind.Alley when gate.Side == GateSide.North:
-                    AddSprite(ArtLibrary.AlleyNorth(gate.Id), new Vector2(gate.Position, CityMap.BaseY));
+                    AddSprite(ArtLibrary.AlleyNorth(gate.Id), new Vector2(gate.Position, CityMap.BaseY), false, items);
                     break;
                 case GateKind.Alley:
-                    AddSprite(ArtLibrary.FenceGapAlley(gate.Id), new Vector2(gate.Position, fenceFoot));
+                    AddSprite(ArtLibrary.FenceGapAlley(gate.Id), new Vector2(gate.Position, fenceFoot), false, items);
                     break;
                 case GateKind.BackDoor:
-                    AddSprite(ArtLibrary.FenceGapService(gate.Id), new Vector2(gate.Position, fenceFoot));
-                    AddGateVisual(gate, GateStyle.FenceDoor, new Vector2(gate.Position, fenceFoot), new Rect2(-13, -34, 26, 34), Vector2.Zero);
+                    AddSprite(ArtLibrary.FenceGapService(gate.Id), new Vector2(gate.Position, fenceFoot), false, items);
+                    AddGateVisual(gate, GateStyle.FenceDoor, new Vector2(gate.Position, fenceFoot), new Rect2(-13, -34, 26, 34), Vector2.Zero, false, items);
                     break;
             }
         }
 
-        foreach (StreetProp prop in Zone.StreetProps)
+        foreach (StreetProp prop in Zone.StreetProps.Where(p => Inside(p.Position.X)))
         {
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
-            AddShadowed(ArtLibrary.StreetProp(prop.Id, prop.Seed), prop.Position, def.FootWidth, prop.Flip);
+            AddShadowed(ArtLibrary.StreetProp(prop.Id, prop.Seed), prop.Position, def.FootWidth, prop.Flip, items);
             if (prop.Id == "trash_can" && SeededRandom.From(prop.Seed, 77).Chance(0.4f))
             {
-                AddFire(Entities, prop.Position, 100f, 1f, false, prop.Seed);
+                chunk.Fires.Add(AddFire(items, prop.Position, 100f, 1f, false, prop.Seed));
             }
         }
 
-        AddSprite(ArtLibrary.StreetEnd(Zone.Id), new Vector2(32, fenceFoot));
-        AddSprite(ArtLibrary.StreetEnd(Zone.Id + 1), new Vector2(Zone.Width - 32, fenceFoot), true);
+        if (index == 0)
+        {
+            AddSprite(ArtLibrary.StreetEnd(Zone.Id), new Vector2(32, fenceFoot), false, items);
+        }
+
+        if (index == StreetChunking.Count(Zone.Width) - 1)
+        {
+            AddSprite(ArtLibrary.StreetEnd(Zone.Id + 1), new Vector2(Zone.Width - 32, fenceFoot), true, items);
+        }
+
         float[] gaps = Zone.Gates.Where(g => g.Side == GateSide.South).Select(g => g.Position).ToArray();
-        for (float x = 0; x < Zone.Width; x += 32)
+        for (float x = x0; x < x1; x += 32)
         {
             float center = x + 16;
             if (gaps.Any(g => Math.Abs(g - center) < 56))
@@ -59,58 +142,56 @@ public sealed partial class ZoneView
                 continue;
             }
 
-            AddSprite(ArtLibrary.FenceTile((int)(x / 32f)), new Vector2(center, fenceFoot));
-        }
-
-        if (Zone.Id == world.City.Manor.StreetZone)
-        {
-            BuildManorFrontage();
+            AddSprite(ArtLibrary.FenceTile((int)(x / 32f)), new Vector2(center, fenceFoot), false, items);
         }
     }
 
-    private void PaintStreet(DrawLayer layer)
+    private void PaintChunk(DrawLayer layer, int index, float x0, float x1)
     {
         GroundSet ground = ArtLibrary.Ground;
-        float width = Zone.Width;
+        float width = x1 - x0;
         float baseY = CityMap.BaseY;
-        SeededRandom random = SeededRandom.From(Zone.Seed, 11);
-        float x = 0;
-        while (x < width)
+        SeededRandom random = SeededRandom.From(Zone.Seed, 11, index);
+        float x = x0;
+        while (x < x1)
         {
-            float x1 = Math.Min(width, x + random.Range(90, 280));
+            float end = Math.Min(x1, x + random.Range(90, 280));
             float top = MathF.Round(random.Range(40, 112));
             float height = baseY - top;
-            for (float tx = MathF.Floor(x / 128f) * 128f; tx < x1; tx += 128f)
+            for (float tx = MathF.Floor(x / 128f) * 128f; tx < end; tx += 128f)
             {
                 float left = Math.Max(x, tx);
-                float right = Math.Min(x1, tx + 128f);
+                float right = Math.Min(end, tx + 128f);
                 Texture2D tile = ArtLibrary.AlleyWall((int)(tx / 128f));
                 layer.DrawTextureRectRegion(tile, new Rect2(left, top, right - left, height), new Rect2(left - tx, tile.GetHeight() - height, right - left, height));
             }
 
-            layer.DrawRect(new Rect2(x, top - 3, x1 - x, 3), new Color(0.2f, 0.18f, 0.22f));
-            layer.DrawRect(new Rect2(x, top - 3, x1 - x, 1), new Color(0.38f, 0.34f, 0.38f));
-            x = x1;
+            layer.DrawRect(new Rect2(x, top - 3, end - x, 3), new Color(0.2f, 0.18f, 0.22f));
+            layer.DrawRect(new Rect2(x, top - 3, end - x, 1), new Color(0.38f, 0.34f, 0.38f));
+            x = end;
         }
 
-        layer.DrawTextureRect(ground.Sidewalk, new Rect2(0, baseY, width, 36), true);
-        layer.DrawRect(new Rect2(0, baseY, width, 3), new Color(0, 0, 0, 0.45f));
-        layer.DrawTextureRect(ground.Curb, new Rect2(0, baseY + 36, width, 12), true);
-        layer.DrawTextureRect(ground.Asphalt, new Rect2(0, baseY + 48, width, 64), true);
-        layer.DrawRect(new Rect2(0, baseY + 50, width, 2), new Color(0, 0, 0, 0.25f));
-        layer.DrawTextureRect(ground.Curb, new Rect2(0, baseY + 112, width, 12), true);
-        layer.DrawTextureRect(ground.Sidewalk, new Rect2(0, baseY + 124, width, 26), true);
-        for (float dash = 20; dash < width; dash += 64)
+        layer.DrawTextureRect(ground.Sidewalk, new Rect2(x0, baseY, width, 36), true);
+        layer.DrawRect(new Rect2(x0, baseY, width, 3), new Color(0, 0, 0, 0.45f));
+        layer.DrawTextureRect(ground.Curb, new Rect2(x0, baseY + 36, width, 12), true);
+        layer.DrawTextureRect(ground.Asphalt, new Rect2(x0, baseY + 48, width, 64), true);
+        layer.DrawRect(new Rect2(x0, baseY + 50, width, 2), new Color(0, 0, 0, 0.25f));
+        layer.DrawTextureRect(ground.Curb, new Rect2(x0, baseY + 112, width, 12), true);
+        layer.DrawTextureRect(ground.Sidewalk, new Rect2(x0, baseY + 124, width, 26), true);
+        for (float dash = x0 + 20; dash < x1; dash += 64)
         {
             layer.DrawTextureRect(ground.RoadDash, new Rect2(dash, baseY + 78, 28, 3), false);
         }
 
         Texture2D[] decals = ground.Decals;
-        SeededRandom scatter = SeededRandom.From(Zone.Seed, 44);
-        for (int i = 0; i < 70 && decals.Length > 0; i++)
+        SeededRandom scatter = SeededRandom.From(Zone.Seed, 44, index);
+        int count = (int)MathF.Round(70f * width / Zone.Width);
+        float low = Math.Max(x0, 60f);
+        float high = Math.Min(x1, Zone.Width - 60f);
+        for (int i = 0; i < count && decals.Length > 0 && high > low; i++)
         {
             Texture2D decal = scatter.Pick(decals);
-            Vector2 at = new(scatter.Range(60, width - 60), scatter.Range(CityMap.FloorTop + 6, CityMap.FloorBottom - 6));
+            Vector2 at = new(scatter.Range(low, high), scatter.Range(CityMap.FloorTop + 6, CityMap.FloorBottom - 6));
             layer.DrawTexture(decal, at - (decal.GetSize() / 2f));
         }
     }
@@ -145,5 +226,17 @@ public sealed partial class ZoneView
 
         world.RegisterGate(AddSprite(art.GateClosed[0], new Vector2(manor.StreetGateX, CityMap.BaseY + 4)));
         world.RefreshManorVisuals();
+    }
+}
+
+public sealed partial class ZoneView
+{
+    private sealed class StreetChunk
+    {
+        public required DrawLayer Ground { get; init; }
+
+        public required Node2D Items { get; init; }
+
+        public List<FireLight> Fires { get; } = [];
     }
 }

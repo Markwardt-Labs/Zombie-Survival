@@ -74,7 +74,7 @@ public partial class AutoPilot
         GD.Print($"start street zone {suburbs.Id} searched containers: {suburbs.Containers.Count(c => world.IsSearched(suburbs.Id, c.Id))}");
     }
 
-    /// <summary>Visits hidden stashes: the furniture with its hint, the prompt, the hold, the banner, the loot in the bag and the opened spot, for an ordinary building and each district kind.</summary>
+    /// <summary>Visits hidden stashes: the furniture with its hint, the prompt, the hold, the loot in the bag and the opened spot, for an ordinary building and each district kind.</summary>
     private async Task Secrets(GameWorld world)
     {
         CityMap city = world.City;

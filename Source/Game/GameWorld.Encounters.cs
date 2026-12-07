@@ -2,8 +2,6 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
-    private static readonly Color encounterColor = new(0.95f, 0.85f, 0.6f);
-
     private readonly Dictionary<string, EncounterView> encounterViews = [];
 
     private EncounterServices? encounterServices;
@@ -126,7 +124,6 @@ public partial class GameWorld
     {
         if (action.Step.Length == 0)
         {
-            Hud.Banner2(action.Hint.Length > 0 ? action.Hint : action.Prompt, 4.5f);
             return;
         }
 
@@ -201,16 +198,12 @@ public partial class GameWorld
 
     private void ApplyReveal(string kind)
     {
-        if (!Enum.TryParse(kind, out SourceKind source) || !Campaign.Known().Any(d => d.Kind == source) || !City.Sources.TryGetValue(source, out int building))
+        if (!Enum.TryParse(kind, out SourceKind source) || !Campaign.Known().Any(d => d.Kind == source) || !City.Sources.ContainsKey(source))
         {
-            Hud.Banner("Only static comes through", encounterColor, 3f);
             return;
         }
 
         Track(source);
-        BuildingInfo target = City.Buildings[building];
-        string name = target.CustomName ?? (target.Name.Length > 0 ? target.Name : target.Type.ToString());
-        Hud.Banner($"The signal comes from {name}, {City.Zones[target.Street].Name}", encounterColor, 6f);
         PlaySound("click", Local.Position, Local.Zone, 0.8f);
     }
 
@@ -291,9 +284,6 @@ public partial class GameWorld
                 world.Rpc(nameof(RpcEncounterBark), zone, position.X, position.Y, text);
             }
         }
-
-        public void Banner(string text)
-            => world.BroadcastBanner(text, encounterColor, 3.5f);
 
         public void Sound(string name, int zone, Vector2 position)
             => world.BroadcastSound(name, zone, position);

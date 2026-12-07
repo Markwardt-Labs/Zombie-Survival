@@ -23,7 +23,7 @@ Guns are found rarely in police stations, safes, lockers and trunks, and in the 
 
 ## Armor
 
-Two slots, head and body (`Inventory.Worn`, saved with the inventory). Wear and Take off are in the inventory panel, which shows the worn pieces next to a figure preview. Reductions add up to at most 55 percent (`ArmorRules.Total`). Armor that cannot be worn (waders) still works from the bag, up to 25 percent. Each hit wears every worn piece by about its share of the damage and a piece that reaches zero breaks with a banner. Worn armor is kept on death.
+Two slots, head and body (`Inventory.Worn`, saved with the inventory). Wear and Take off are in the inventory panel, which shows the worn pieces next to a figure preview. Reductions add up to at most 55 percent (`ArmorRules.Total`). Armor that cannot be worn (waders) still works from the bag, up to 25 percent. Each hit wears every worn piece by about its share of the damage and a piece that reaches zero breaks with a sound. Worn armor is kept on death.
 
 Head: bike helmet 8, hockey mask 12, riot helmet 20 percent. Body: leather jacket 10, body armor 15, motorcycle jacket 18, flak vest 20, riot gear 20, steel plate 25, plate carrier 28.
 

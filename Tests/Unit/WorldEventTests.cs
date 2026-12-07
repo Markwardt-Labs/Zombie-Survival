@@ -82,13 +82,6 @@ public class WorldEventTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void BannersNameThePlace()
-    {
-        WorldEventPlan.Banner(WorldEventKind.SupplyDrop).ShouldBe("A supply crate dropped nearby");
-        WorldEventPlan.Banner(WorldEventKind.Distress, "Harrow Depot").ShouldBe("You hear a distress signal from Harrow Depot");
-    }
-
-    [Test]
     public void SavedIdsRoundTripOnlyForTimedEvents()
     {
         WorldEventPlan.FromId(WorldEventPlan.Id(WorldEventKind.Storm)).ShouldBe(WorldEventKind.Storm);

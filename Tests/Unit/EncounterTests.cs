@@ -245,7 +245,7 @@ public class EncounterTests(Node testScene) : TestClass(testScene)
         RecordingHost host = new(keys);
         EncounterAction hint = rules.Interact(plan, state, Who(plan, "traveler"))!;
         hint.Step.ShouldBeEmpty();
-        hint.Hint.ShouldNotBeEmpty();
+        hint.Prompt.ShouldContain("needs");
         EncounterAction medicine = rules.Interact(plan, state, Who(plan, "traveler", new() { ["bandage"] = 2 }))!;
         (medicine.Step, medicine.PayItem, medicine.PayCount).ShouldBe(("help", "bandage", 2));
         EncounterAction can = rules.Interact(plan, state, Who(plan, "traveler", new() { ["beans"] = 1, ["bandage"] = 1 }))!;
@@ -354,7 +354,6 @@ public class EncounterTests(Node testScene) : TestClass(testScene)
         }
 
         host.RaidersSpawned.ShouldBeInRange(3, 4);
-        host.Banners.ShouldContain("It was a trap");
         rules.Act(host, plan, state, 1, "take").ShouldBeFalse();
         LootersEncounter.Hiding(plan).ShouldAllBe(p => Math.Abs(p.X - plan.Anchor.X) > 100f);
     }
@@ -496,8 +495,6 @@ public class EncounterTests(Node testScene) : TestClass(testScene)
 
         public List<string> Barks { get; } = [];
 
-        public List<string> Banners { get; } = [];
-
         public List<string> Sounds { get; } = [];
 
         public List<int> Revealed { get; } = [];
@@ -515,9 +512,6 @@ public class EncounterTests(Node testScene) : TestClass(testScene)
 
         public void Bark(int zone, Vector2 position, string text)
             => Barks.Add(text);
-
-        public void Banner(string text)
-            => Banners.Add(text);
 
         public void Sound(string name, int zone, Vector2 position)
             => Sounds.Add(name);

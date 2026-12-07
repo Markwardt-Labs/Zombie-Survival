@@ -63,7 +63,6 @@ public sealed class ShutterEncounter : EncounterBase
                 host.Sound("crash", plan.Zone, plan.Anchor);
                 host.Sound("bash", plan.Zone, plan.Anchor);
                 host.SpawnZombies(plan.Zone, plan.Anchor, Math.Clamp(2 + host.Group, 3, 6), 160f, 340f);
-                host.Banner("The shutter bangs open. Everything nearby heard it");
                 return true;
             case "loot" when state.Has("open") && !state.Done:
                 host.Flag(plan, "done");

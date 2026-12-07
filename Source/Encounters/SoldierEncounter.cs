@@ -50,7 +50,7 @@ public sealed class SoldierEncounter : EncounterBase
 
         return who.FirstOf(bandages) is { } item
             ? new EncounterAction($"E  Dress the soldier's wound ({NameOf(item)})", "dress", 3f, item, 1)
-            : new EncounterAction("Wounded soldier: needs a bandage", Hint: "\"Bleeding bad... if you have a bandage, I can make it worth your while.\"");
+            : new EncounterAction("Wounded soldier: needs a bandage");
     }
 
     /// <inheritdoc />

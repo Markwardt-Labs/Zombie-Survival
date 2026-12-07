@@ -2,8 +2,6 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
-    private static readonly Color requestColor = new(0.9f, 0.85f, 0.6f);
-
     private float requestCheck;
 
     /// <summary>Gets the open requests of the survivors and their loyalty, shared by every player.</summary>
@@ -79,7 +77,6 @@ public partial class GameWorld
             else if (request.Left <= 0f)
             {
                 Requests.Fail(request);
-                BroadcastNotice($"{request.Name} is upset that nobody came through in time.");
                 changed = true;
             }
         }
@@ -109,7 +106,6 @@ public partial class GameWorld
         SurvivorRequest request = RequestPlan.Create(random, Requests.TakeId(), member.Id, member.Name, RequestContextNow(random));
         Requests.Add(request);
         BroadcastCue("ping");
-        BroadcastNotice($"{member.Name}: {RequestRules.Text(request, PlaceName(request.Building))} It is in your journal.");
         return true;
     }
 
@@ -152,9 +148,7 @@ public partial class GameWorld
 
         BroadcastManor();
         int done = Requests.Complete(request);
-        BroadcastBanner($"{request.Name}'s request is done", requestColor, 3f);
         BroadcastCue("objective", 0.7f);
-        BroadcastNotice($"Reward in the base storage: {RequestRules.RewardText(request)}.{(done == RequestRules.LoyalAfter + 1 ? $" {request.Name} works harder for you now." : string.Empty)}");
     }
 
     /// <summary>Tells the requests that a raid ended without the base being breached (host only).</summary>

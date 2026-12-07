@@ -318,6 +318,9 @@ public partial class GameWorld
         }
     }
 
+    /// <summary>Gets the buildings the map fragments read in this session pointed at, shown in the notes page of the journal.</summary>
+    public IReadOnlyList<int> MapFragmentFinds => mapFragmentFinds;
+
     private void ReadMapFragment(int slot)
     {
         int street = City.Zones[Local.Zone].IsRoom ? City.Buildings[City.Zones[Local.Zone].BuildingId].Street : Local.Zone;
@@ -333,15 +336,18 @@ public partial class GameWorld
         int found = GadgetRules.NearestRich(candidates);
         if (found < 0)
         {
-            Hud.Banner("The map shows no building worth the trip", new Color(0.8f, 0.8f, 0.7f), 3f);
             return;
         }
 
         Local.Bag.TakeOne(slot);
         BagChanged();
-        BuildingInfo target = City.Buildings[found];
-        string name = target.CustomName ?? (target.Name.Length > 0 ? target.Name : target.Type.ToString());
-        Hud.Banner($"The map marks {name}, {City.Zones[target.Street].Name}", new Color(0.95f, 0.85f, 0.55f), 6f);
+        if (!mapFragmentFinds.Contains(found))
+        {
+            mapFragmentFinds.Add(found);
+        }
+
+        Discover(DiscoveryFlag.Notes);
+        Hud.RefreshJournal();
         PlaySound("pickup", Local.Position, Local.Zone, 0.6f);
     }
 

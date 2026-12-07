@@ -47,7 +47,6 @@ public partial class GameWorld
         string? blocker = TradeBlocker(offer);
         if (blocker != null)
         {
-            Hud.Banner2(blocker, 2.5f);
             return;
         }
 
@@ -85,7 +84,7 @@ public partial class GameWorld
         string? zombies = TradeZombieBlocker();
         if (zombies != null)
         {
-            return new Interaction { Prompt = zombies, Primary = () => Hud.Banner2(zombies, 2.5f) };
+            return Interaction.Refused(zombies);
         }
 
         return new Interaction { Prompt = $"E  Trade with {trader.Name}", Primary = Hud.OpenTrade };
@@ -256,15 +255,6 @@ public partial class GameWorld
         foreach (TradeStack stack in offer?.Ask ?? [])
         {
             SendGrant(peer, stack.Item, stack.Count);
-        }
-
-        if (peer == Local.PeerId)
-        {
-            Hud.Banner2(refusal ?? "The deal fell through", 3f);
-        }
-        else
-        {
-            RpcId(peer, nameof(RpcNotice), refusal ?? "The deal fell through");
         }
     }
 

@@ -7,7 +7,7 @@ Pressing the slot key of a gadget uses it (`GameWorld.UseGadget`, rules in `Gadg
 - Whistle: shrill blast that draws every awake wandering non-elite zombie within 700 px of the zone to the blower's spot (`ZombieActor.Lure`: walk there, wait a moment, wander again). Zombies that are chasing keep chasing. 2.5 second cooldown, not used up.
 - Firecracker: thrown 160 px ahead (an arc, backing off from walls). On landing the bang draws wanderers within 500 px to the bang, not to the player.
 - Flare: thrown the same way, burns 25 seconds as a bright red light (`FlareLight`) in streets, rooms and tunnels. Zombies within 160 px lose track of players (`GameWorld.Floodlit` also counts flare glare, so their detection range shrinks and chasers are dropped); stalkers, awake or lying in wait, within 480 px are drawn to the light instead. At most 12 burn at once.
-- Map fragment: names the nearest building with 6 or more unsearched containers and its street on a banner and is used up; with none it is kept.
+- Map fragment: adds the nearest building with 6 or more unsearched containers and its street to the notes page of the journal (`GameWorld.MapFragmentFinds`, not saved) and is used up; with none it is kept.
 - Radio parts, keys, lockpicks and armor (worn from the inventory panel, see `Docs/Components/Combat.md`) have no bag use (radio parts are an ingredient of the field radio).
 
 Flares are replicated with their remaining seconds and each machine counts them down; players joining get the current flares and traps in `RpcGadgetState`.
@@ -20,7 +20,7 @@ A container that can still be searched wins over a staircase prompt where their 
 
 ## Traps
 
-Bear trap, spike trap, wind-up alarm and tripwire are placed at the player's feet from the bag in streets and rooms, six per player (`TrapRules`, `TrapRoster`). The host owns the roster, tells every machine on placement, spring and removal, and sends it to joining players; traps are not saved. They only affect zombies. A bear trap roots the zombie for 5 seconds and bites for 25, then is spent; a spike trap deals 40 once and breaks; the alarm rings 20 seconds and draws wanderers within 450 px every 2.5 seconds; a tripwire clatters when anything walks over it, tells its owner with a banner, and rearms after 8 seconds. The owner picks an unsprung trap up with E.
+Bear trap, spike trap, wind-up alarm and tripwire are placed at the player's feet from the bag in streets and rooms, six per player (`TrapRules`, `TrapRoster`). The host owns the roster, tells every machine on placement, spring and removal, and sends it to joining players; traps are not saved. They only affect zombies. A bear trap roots the zombie for 5 seconds and bites for 25, then is spent; a spike trap deals 40 once and breaks; the alarm rings 20 seconds and draws wanderers within 450 px every 2.5 seconds; a tripwire clatters when anything walks over it and rearms after 8 seconds. The owner picks an unsprung trap up with E.
 
 ## Prewarm
 

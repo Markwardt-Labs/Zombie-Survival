@@ -93,7 +93,6 @@ public partial class GameWorld
 
         Manor.Reached = true;
         BroadcastManor();
-        BroadcastBanner("You have reached the manor", new Color(1f, 0.85f, 0.5f), 5f);
     }
 
     private Interaction? FindInteraction()
@@ -569,7 +568,6 @@ public partial class GameWorld
                 if (info != null && Manor.Buy(info))
                 {
                     BroadcastManor();
-                    BroadcastBanner($"{info.Name} built", new Color(0.7f, 1f, 0.7f), 4f);
                     BroadcastSound("hammer", City.Manor.YardZone, new Vector2(City.Manor.YardGateX, City.Manor.FenceY));
                 }
 

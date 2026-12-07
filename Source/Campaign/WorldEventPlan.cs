@@ -118,30 +118,6 @@ public static class WorldEventPlan
             _ => Colors.White,
         };
 
-    /// <summary>Returns the banner text of an event, with the name of a place for the ones that have one.</summary>
-    public static string Banner(WorldEventKind kind, string place = "")
-        => kind switch
-        {
-            WorldEventKind.SupplyDrop => "A supply crate dropped nearby",
-            WorldEventKind.Distress => $"You hear a distress signal from {place}",
-            WorldEventKind.Convoy => "A wrecked convoy blocks the street ahead",
-            WorldEventKind.Migration => "A column of the dead is shuffling through the streets",
-            WorldEventKind.Storm => "A storm is rolling in",
-            WorldEventKind.Blackout => "A blackout falls over the city",
-            WorldEventKind.ColdSnap => "A cold snap grips the city",
-            _ => string.Empty,
-        };
-
-    /// <summary>Returns the banner text for when a timed event ends.</summary>
-    public static string EndBanner(WorldEventKind kind)
-        => kind switch
-        {
-            WorldEventKind.Storm => "The storm passes",
-            WorldEventKind.Blackout => "The lights return",
-            WorldEventKind.ColdSnap => "The cold eases",
-            _ => string.Empty,
-        };
-
     /// <summary>Returns the id an event is saved under.</summary>
     public static string Id(WorldEventKind kind)
         => kind == WorldEventKind.None ? string.Empty : kind.ToString();

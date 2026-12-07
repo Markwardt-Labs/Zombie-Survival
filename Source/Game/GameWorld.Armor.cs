@@ -58,7 +58,6 @@ public partial class GameWorld
 
         foreach (string id in broken)
         {
-            Hud.Banner($"YOUR {ItemCatalog.Get(id).Name.ToUpperInvariant()} BROKE", new Color(0.95f, 0.6f, 0.4f), 2.5f);
             PlaySound("break", Local.Position, Local.Zone);
         }
 

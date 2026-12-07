@@ -4,33 +4,6 @@ public partial class GameHud
 {
     private static readonly Color goldColor = new(1f, 0.85f, 0.4f);
 
-    private readonly List<Control> toasts = [];
-
-    /// <summary>Shows a banner that an achievement was unlocked, for a few seconds, under the other banners.</summary>
-    public void ShowAchievement(Achievement achievement)
-    {
-        PanelContainer toast = new() { MouseFilter = Control.MouseFilterEnum.Ignore, Modulate = new Color(1, 1, 1, 0), CustomMinimumSize = new Vector2(270, 0) };
-        toast.AddThemeStyleboxOverride("panel", UiKit.Box(new Color(0.09f, 0.075f, 0.06f, 0.94f), goldColor, 2, 6, 3));
-        VBoxContainer rows = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
-        rows.AddThemeConstantOverride("separation", 0);
-        rows.AddChild(UiKit.Label("Achievement unlocked", 9, UiKit.Muted));
-        rows.AddChild(UiKit.Label(achievement.Name, 15, goldColor, true));
-        rows.AddChild(UiKit.Label(achievement.Description, 10, UiKit.Text));
-        toast.AddChild(rows);
-        toast.Position = new Vector2(185, 104 + (toasts.Count * 56));
-        topCenter.AddChild(toast);
-        toasts.Add(toast);
-        Tween tween = CreateTween();
-        tween.TweenProperty(toast, "modulate:a", 1f, 0.3);
-        tween.TweenInterval(4.5);
-        tween.TweenProperty(toast, "modulate:a", 0f, 0.8);
-        tween.TweenCallback(Callable.From(() =>
-        {
-            toasts.Remove(toast);
-            toast.QueueFree();
-        }));
-    }
-
     private static Control ScrollBox(VBoxContainer content)
     {
         if (MenuMetrics.PageWidth > 0f)

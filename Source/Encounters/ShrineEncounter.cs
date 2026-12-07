@@ -52,7 +52,7 @@ public sealed class ShrineEncounter : EncounterBase
 
         return who.FirstOf(offerings) is { } item
             ? new EncounterAction($"E  Leave a {NameOf(item)} at the shrine", "offer", 1.5f, item, 1)
-            : new EncounterAction("Memorial shrine: leave a small offering", Hint: "Photographs and wilted flowers. Leave a cloth, some fruit, tea, a bottle or a bar.");
+            : new EncounterAction("Memorial shrine: leave a small offering");
     }
 
     /// <inheritdoc />
@@ -65,7 +65,6 @@ public sealed class ShrineEncounter : EncounterBase
 
         host.Flag(plan, "done");
         host.Morale();
-        host.Banner("The survivors will hear of your kindness");
         host.Sound("calm", plan.Zone, plan.Anchor);
         return true;
     }

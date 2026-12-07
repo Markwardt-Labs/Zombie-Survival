@@ -35,9 +35,9 @@ public partial class GameWorld
     /// <summary>Applies what eating or drinking an item does to the illness of the local player: cures of sickness and the chance of sickness from dirty water.</summary>
     private void ApplyUseEffects(string item)
     {
-        if (IllnessRules.Cures(item) && Illness.Cure())
+        if (IllnessRules.Cures(item))
         {
-            Hud.Banner2("You feel better", 3f);
+            Illness.Cure();
         }
 
         if (ProgressRules.IsSafeDrink(item, SafeWater))
@@ -46,9 +46,9 @@ public partial class GameWorld
         }
 
         float chance = Math.Max(IllnessRules.SicknessChance(item, SafeWater), ForageRules.SicknessChance(item));
-        if (chance > 0f && GD.Randf() < chance && Illness.Sicken(IllnessRules.SickSeconds))
+        if (chance > 0f && GD.Randf() < chance)
         {
-            Hud.Banner2("The water made you sick", 3f);
+            Illness.Sicken(IllnessRules.SickSeconds);
         }
     }
 }

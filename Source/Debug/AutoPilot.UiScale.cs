@@ -62,7 +62,7 @@ public partial class AutoPilot
         }
     }
 
-    /// <summary>Shows the HUD with prompts and a banner, opens the game menu and clicks a tab, the key binding button and the settings list with real mouse events, then hovers a tooltip.</summary>
+    /// <summary>Shows the HUD with prompts, opens the game menu and clicks a tab, the key binding button and the settings list with real mouse events, then hovers a tooltip.</summary>
     private async Task UiScaleTour(GameWorld world)
     {
         string saved = FileAccess.FileExists("user://settings.json") ? FileAccess.GetFileAsString("user://settings.json") : string.Empty;
@@ -70,8 +70,6 @@ public partial class AutoPilot
         {
             GameHud hud = world.Hud;
             hud.SetPrompt("E  Search the cabinet", "R  Reload     X  Drop");
-            hud.Banner("A NEW DAY", UiKit.Danger, 30f);
-            hud.Banner2("Day 3", 30f);
             hud.SetRoster([("Mara", 0.8f, false), ("Joss", 0.4f, false)]);
             hud.SetStatus("Sick", new Color(0.7f, 0.9f, 0.4f));
             hud.SetCompass(1f, "Food depot");

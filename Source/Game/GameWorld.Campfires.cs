@@ -58,7 +58,6 @@ public partial class GameWorld
         string? blocker = CampfireRules.PlaceBlocker(zone.Kind, lighting.Cycle.Hour, point, campfires.Where(f => f.Zone == zone.Id).Select(f => f.Position), campfires.Count);
         if (blocker != null)
         {
-            Hud.Banner2(blocker, 3f);
             return;
         }
 
@@ -78,31 +77,23 @@ public partial class GameWorld
     // The kit has already left the placer's bag: light the fire, or give the kit back with the reason.
     private void HostPlaceCampfire(int peer, int zoneId, Vector2 point)
     {
-        string? refusal;
+        bool allowed;
         if (zoneId < 0 || zoneId >= City.Zones.Count || !Players.TryGetValue(peer, out PlayerActor? player) || player.Dead || player.Zone != zoneId || player.Position.DistanceTo(point) > 120f || !City.Zones[zoneId].CanStand(point))
         {
-            refusal = "Too far away";
+            allowed = false;
         }
         else
         {
-            refusal = CampfireRules.PlaceBlocker(City.Zones[zoneId].Kind, lighting.Cycle.Hour, point, campfires.Where(f => f.Zone == zoneId).Select(f => f.Position), campfires.Count);
+            allowed = CampfireRules.PlaceBlocker(City.Zones[zoneId].Kind, lighting.Cycle.Hour, point, campfires.Where(f => f.Zone == zoneId).Select(f => f.Position), campfires.Count) == null;
         }
 
-        if (refusal == null)
+        if (allowed)
         {
             HostAddCampfire(zoneId, point);
             return;
         }
 
         SendGrant(peer, ItemCatalogTrade.CampfireKit, 1);
-        if (peer == Local.PeerId)
-        {
-            Hud.Banner2(refusal, 3f);
-        }
-        else
-        {
-            RpcId(peer, nameof(RpcNotice), refusal);
-        }
     }
 
     private void HostAddCampfire(int zoneId, Vector2 point)

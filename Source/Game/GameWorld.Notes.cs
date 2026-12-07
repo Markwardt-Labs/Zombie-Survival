@@ -2,6 +2,8 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
+    private readonly List<int> mapFragmentFinds = [];
+
     /// <summary>Gets the notes the local player has read.</summary>
     public NoteBook Journal { get; } = new();
 
@@ -32,11 +34,6 @@ public partial class GameWorld
         if (Journal.Add(index, building))
         {
             profileDirty = true;
-        }
-
-        if (NoteCatalog.Get(index).Kind == NoteKind.Map)
-        {
-            Hud.Banner2(building >= 0 ? NoteRules.MapBanner(City.Buildings[building].Name, City.Zones[City.Buildings[building].Street].Name) : "The map is too faded to make out", 6f);
         }
 
         Discover(DiscoveryFlag.Notes);

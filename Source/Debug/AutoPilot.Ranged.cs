@@ -116,7 +116,7 @@ public partial class AutoPilot
         await PressAttack(0.1);
         await Wait(0.6);
         Shot("ranged_dryfire");
-        GD.Print($"dry fire: loaded={world.Local.Bag.Equipped?.Loaded} prompt banner shown");
+        GD.Print($"dry fire: loaded={world.Local.Bag.Equipped?.Loaded} prompt only");
 
         // Noise: a shot draws wandering zombies; a silent crossbow does not.
         world.DebugGive("ammo_9mm", 12);

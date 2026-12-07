@@ -167,13 +167,11 @@ public partial class GameWorld
         ZoneInfo zone = City.Zones[Local.Zone];
         if (Forage.SnaresOf(Local.DisplayName) >= ForageRules.MaxSnares)
         {
-            Hud.Banner2("You have three snares out already", 2.5f);
             return true;
         }
 
         if (!ForageRules.CanSet(zone.Kind, Local.Position.Y, Forage.Snares.Where(s => s.Zone == zone.Id).Select(s => s.Position), Local.Position))
         {
-            Hud.Banner2("Set a snare at the edge of a street, away from the others", 3f);
             return true;
         }
 
@@ -221,7 +219,6 @@ public partial class GameWorld
                     Forage.Fish++;
                 }
 
-                TellPeer(peer, caught.IsFish ? $"You caught {caught.Name}" : $"You pulled up {caught.Name}");
                 break;
             case "plant" when site is { Kind: ForageKind.Plant } && NearSite(site, player) && Forage.Pick(site.Id, now):
                 SeededRandom random = SeededRandom.From(Seed, 8450 + site.Id, Forage.Gathered);
@@ -279,7 +276,6 @@ public partial class GameWorld
         (string Name, int Count)? catchResult = ForageRules.SnareCatch(SeededRandom.From(Seed, 8500 + snare.Id, snare.Checks), (float)(now - snare.SetAt));
         if (catchResult == null)
         {
-            TellPeer(peer, "Nothing in the snare yet");
             return;
         }
 
@@ -287,7 +283,6 @@ public partial class GameWorld
         snare.SetAt = now;
         Forage.Gathered++;
         SendLoot(peer, [("rabbit", catchResult.Value.Count)]);
-        TellPeer(peer, $"The snare held {catchResult.Value.Name}");
         BroadcastForage();
     }
 

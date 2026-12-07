@@ -14,12 +14,12 @@ public partial class AutoPilot
         GD.Print($"difficulty rules: {string.Join(" | ", DifficultyRules.All.Select(d => $"{d.Name} health {d.ZombieHealth} loot {d.LootAmount}"))}");
     }
 
-    /// <summary>Fills the counters, then shows the achievement toast, the survey and the stats, awards and hints tabs of the journal.</summary>
+    /// <summary>Fills the counters, then unlocks achievements, then shows the survey and the stats, awards and hints tabs of the journal.</summary>
     private async Task ProgressTour(GameWorld world)
     {
         world.DebugFillProgress();
         await Wait(2.6);
-        Shot("progress_toast");
+        Shot("progress_unlocked");
         GD.Print($"difficulty={world.Difficulty.Name} achievements={world.Achievements.Count} stats={world.Campaign.Stats.Count}");
         await Wait(5.5);
         await Tap(GameInput.Survey);
@@ -27,7 +27,7 @@ public partial class AutoPilot
         await Tap(GameInput.Survey);
         GD.Print($"hint offered={world.DebugHints(2)}");
         await Wait(0.4);
-        Shot("progress_hint_notice");
+        Shot("progress_hint");
         world.Hud.OpenJournalTab(2);
         await Wait(0.5);
         Shot("progress_stats");

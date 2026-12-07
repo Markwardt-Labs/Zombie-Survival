@@ -53,7 +53,7 @@ public partial class AutoPilot
 
         GD.Print($"events: supply drop began={world.ForceEvent(WorldEventKind.SupplyDrop)}");
         await Wait(1.5);
-        Shot("events_supply_banner");
+        Shot("events_supply_drop");
         EventSite? crate = world.EventSites.FirstOrDefault(s => s.Kind == EventSiteKind.Crate);
         if (crate != null)
         {
@@ -69,7 +69,7 @@ public partial class AutoPilot
 
         GD.Print($"events: distress began={world.ForceEvent(WorldEventKind.Distress)}");
         await Wait(1.0);
-        Shot("events_distress_banner");
+        Shot("events_distress");
         EventSite? signal = world.EventSites.FirstOrDefault(s => s.Kind == EventSiteKind.Signal);
         if (signal != null)
         {

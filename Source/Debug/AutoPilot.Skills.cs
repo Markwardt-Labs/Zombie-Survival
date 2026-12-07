@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class AutoPilot
 {
-    /// <summary>Trains the skills, shows the level up banner and the skills panel, then fills the journal with requests and notes and shows both tabs, with screenshots.</summary>
+    /// <summary>Trains the skills, shows the skills panel, then fills the journal with requests and notes and shows both tabs, with screenshots.</summary>
     private async Task SkillsTour(GameWorld world)
     {
         world.DebugGrantXp(SkillKind.Melee, 30);

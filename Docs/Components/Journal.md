@@ -4,7 +4,7 @@ The J key opens the Journal tab of the game menu (`JournalPage`, `Docs/Component
 
 ## Survivor requests
 
-A recruited survivor (any member of `SurvivorRoster`) now and then asks for something. The host waits 8 to 15 minutes (`RequestPlan.NextDelay`, seeded by the world seed, play time and request number) while the roster is not empty and fewer than 3 requests are open, picks a survivor without an open request and a kind from `RequestPlan.Weights`, which only allows kinds the world can offer (`RequestContext`). A request has a deadline of 15 to 25 minutes, a reward paid into the base storage and shows a notice (and a banner when it is done).
+A recruited survivor (any member of `SurvivorRoster`) now and then asks for something. The host waits 8 to 15 minutes (`RequestPlan.NextDelay`, seeded by the world seed, play time and request number) while the roster is not empty and fewer than 3 requests are open, picks a survivor without an open request and a kind from `RequestPlan.Weights`, which only allows kinds the world can offer (`RequestContext`). A request has a deadline of 15 to 25 minutes, a reward paid into the base storage; nothing announces it, the Requests tab lists it.
 
 - Fetch: bring N of an item to the base storage; the item comes from a tier set by the revealed group.
 - Medicine: bring an antiseptic or medkit, the same way.
@@ -13,7 +13,7 @@ A recruited survivor (any member of `SurvivorRoster`) now and then asks for some
 - Defend: the next raid ends without the base being raided (`GameWorld.HostRaidHeld`).
 - Recover: a Lost Keepsake (`ItemCatalogNotes.Keepsake`) is added to the loot of one unsearched container of a seeded building (`GameWorld.HostSearchExtras`); bring it to the base storage.
 
-Every two seconds the host checks the requests (`RequestRules.IsMet`): fetch, medicine and recover take their item from the base storage when it holds enough, then the reward is paid. A request whose time runs out is dropped with a notice and has no other effect. A request disappears when its survivor leaves the roster. `RequestState` holds the requests and each survivor's finished count (loyalty); a survivor with more than 3 finished requests does 25 percent more work (`SurvivorRoster.LoyaltyBonus`, rounded for guard, craft and engineer counts, exact for medic healing and farm yield), and the People panel lists the counts. Requests are broadcast by `RpcRequests`, sent in the welcome message and saved in `SaveData.Requests`; every machine counts the time down between broadcasts.
+Every two seconds the host checks the requests (`RequestRules.IsMet`): fetch, medicine and recover take their item from the base storage when it holds enough, then the reward is paid. A request whose time runs out is dropped and has no other effect. A request disappears when its survivor leaves the roster. `RequestState` holds the requests and each survivor's finished count (loyalty); a survivor with more than 3 finished requests does 25 percent more work (`SurvivorRoster.LoyaltyBonus`, rounded for guard, craft and engineer counts, exact for medic healing and farm yield), and the People panel lists the counts. Requests are broadcast by `RpcRequests`, sent in the welcome message and saved in `SaveData.Requests`; every machine counts the time down between broadcasts.
 
 ## Found notes
 

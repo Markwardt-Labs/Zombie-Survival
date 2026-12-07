@@ -12,9 +12,6 @@ public interface IEncounterHost
     /// <summary>Makes a figure at a place say a line in a speech bubble on every machine.</summary>
     void Bark(int zone, Vector2 position, string text);
 
-    /// <summary>Shows a banner on every machine.</summary>
-    void Banner(string text);
-
     /// <summary>Plays a positional sound on every machine.</summary>
     void Sound(string name, int zone, Vector2 position);
 

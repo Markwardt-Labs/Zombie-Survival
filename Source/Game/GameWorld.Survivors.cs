@@ -2,8 +2,6 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
-    private static readonly Color survivorColor = new(0.8f, 0.95f, 0.7f);
-
     private readonly Dictionary<int, SurvivorActor> survivorActors = [];
 
     private Dictionary<int, List<SurvivorEncounter>> encountersByZone = [];
@@ -74,7 +72,6 @@ public partial class GameWorld
         string? blocker = RecruitBlocker(encounter);
         if (blocker != null)
         {
-            Hud.Banner2(blocker, 3f);
             return;
         }
 
@@ -137,12 +134,12 @@ public partial class GameWorld
             Discover(DiscoveryFlag.People);
             if (BuildingHeld(encounter.Home))
             {
-                return new Interaction { Prompt = "Clear the building first", Primary = () => Hud.Banner2($"{chosen.Name} is hiding from the zombies", 3f) };
+                return Interaction.Refused($"{chosen.Name} is hiding: clear the building first");
             }
 
             if (encounter.Specialist == null && Survivors.IsFull)
             {
-                return new Interaction { Prompt = $"{encounter.Name}: the base cannot feed more people", Primary = () => Hud.Banner2("The base cannot feed more people", 3f) };
+                return Interaction.Refused($"{encounter.Name}: the base cannot feed more people");
             }
 
             string who = encounter.Specialist is { } kind ? $"{encounter.Name}, the {SpecialistCatalog.Noun(kind)}" : encounter.Name;
@@ -288,23 +285,9 @@ public partial class GameWorld
 
     private void HostMeals()
     {
-        MealResult meals = Survivors.Feed(Manor.Stash, IllnessRules.MealChance(SafeWater), spawnRandom.Float);
+        Survivors.Feed(Manor.Stash, IllnessRules.MealChance(SafeWater), spawnRandom.Float);
         BroadcastManor();
         BroadcastSurvivors();
-        foreach (SurvivorMember member in meals.Left)
-        {
-            BroadcastBanner($"{member.Name} left the base: nothing to eat", survivorColor, 5f);
-        }
-
-        if (meals.Sick.Count > 0)
-        {
-            BroadcastNotice($"{string.Join(", ", meals.Sick.Select(m => m.Name))} fell ill from the water and missed a meal. A purifier and the Water source make it safe.");
-        }
-
-        if (meals.Hungry.Count > 0)
-        {
-            BroadcastNotice($"{string.Join(", ", meals.Hungry.Select(m => m.Name))} went hungry. Stock the stash with food.");
-        }
     }
 
     private void SendSurvivorAction(string action, int id, string argument)
@@ -335,18 +318,12 @@ public partial class GameWorld
                 {
                     BroadcastSurvivors();
                 }
-                else if (parts.Length > 0 && parts[0] == nameof(SurvivorRole.Party))
-                {
-                    NotifyPeerByName(leader, $"A party holds {PartyRules.MaxMembers} survivors");
-                }
 
                 break;
             case "dismiss":
-                string name = member.Name;
                 if (Survivors.Remove(id))
                 {
                     BroadcastSurvivors();
-                    BroadcastBanner($"{name} left the base", survivorColor, 3f);
                 }
 
                 break;
@@ -374,28 +351,13 @@ public partial class GameWorld
         if (refusal == null && Survivors.Add(encounter))
         {
             BroadcastSurvivors();
-            BroadcastBanner($"{encounter.Name} the {(encounter.Specialist is { } kind ? SpecialistCatalog.Noun(kind) : encounter.Trade.ToString())} joined you", survivorColor, 4f);
             BroadcastCue("recruit", encounter.Specialist != null ? 1f : 0.6f);
-            if (encounter.Specialist is { } job)
-            {
-                BroadcastNotice($"{encounter.Name}: {SpecialistCatalog.Job(job)}. Specialists do not count against the survivor capacity.");
-            }
-
             return;
         }
 
         foreach (SurvivorCost cost in encounter.Cost)
         {
             SendGrant(peer, cost.Item, cost.Count);
-        }
-
-        if (peer == Local.PeerId)
-        {
-            Hud.Banner2(refusal ?? "Could not recruit", 3f);
-        }
-        else
-        {
-            RpcId(peer, nameof(RpcNotice), refusal ?? "Could not recruit");
         }
     }
 

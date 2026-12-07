@@ -155,6 +155,5 @@ public class NoteTests(Node testScene) : TestClass(testScene)
         NoteRules.MapTarget(77, 50, [.. buildings.AsEnumerable().Reverse()]).ShouldBe(first);
         NoteRules.MapTarget(77, 50, []).ShouldBe(-1);
         Enumerable.Range(0, 30).Select(seed => NoteRules.MapTarget(seed, 50, buildings)).Distinct().Count().ShouldBeGreaterThan(2);
-        NoteRules.MapBanner("Corner Shop", "Maple Street").ShouldBe("The note mentions a survivor hiding in Corner Shop on Maple Street");
     }
 }

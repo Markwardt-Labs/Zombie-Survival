@@ -157,7 +157,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         leaderDeadTimer = leader.Dead ? leaderDeadTimer + dt : 0f;
         if (PartyRules.GivesUp(true, leaderDeadTimer))
         {
-            world.PartyLeave(this, "gave up waiting for you");
+            world.PartyLeave(this);
             return;
         }
 
@@ -287,7 +287,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
                 sprite.Play(AnimClip.Rise, true);
                 break;
             case DownOutcome.Leave:
-                world.PartyLeave(this, "could not go on");
+                world.PartyLeave(this);
                 break;
         }
     }

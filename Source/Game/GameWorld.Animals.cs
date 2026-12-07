@@ -149,13 +149,7 @@ public partial class GameWorld
             return;
         }
 
-        foreach (DogMember turned in Dogs.TickHunger(dt, Campaign.HasProject(BaseProjects.Kitchen), TakeDogMeal))
-        {
-            if (!turned.AtBase)
-            {
-                NotifyPeerByName(turned.Owner, $"{turned.Name} is hungry. Feed it or leave food in the stash");
-            }
-        }
+        Dogs.TickHunger(dt, Campaign.HasProject(BaseProjects.Kitchen), TakeDogMeal);
 
         dogSyncTimer -= dt;
         if (dogSyncTimer <= 0f)
@@ -402,36 +396,25 @@ public partial class GameWorld
                 if (dog == null)
                 {
                     SendGrant(peer, argument, 1);
-                    TellPeer(peer, spot != null && Dogs.HasAdopted(id) ? "Someone else was quicker" : "You cannot take another dog along, and the base has no room for one");
                     return;
                 }
 
                 dog.FedLeft = DogRules.MealInterval(kitchen);
                 dog.Health = DogRules.MaxHealth;
-                TellPeer(peer, dog.AtBase ? $"{dog.Name} the dog guards the base gate" : $"{dog.Name} the dog is yours now");
                 break;
             case "feed":
                 if (!DogRules.IsDogFood(argument) || !Dogs.Feed(id, kitchen))
                 {
                     SendGrant(peer, argument, 1);
-                    TellPeer(peer, "It is not hungry yet");
                     return;
                 }
 
                 break;
             case "guard" when Dogs.Find(id) is { } mine && mine.Owner == player.DisplayName && AtBase(player.Zone):
-                if (Dogs.SendToBase(id, Campaign.Base >= 0))
-                {
-                    TellPeer(peer, $"{mine.Name} will guard the gate");
-                }
-
+                Dogs.SendToBase(id, Campaign.Base >= 0);
                 break;
             case "along" when AtBase(player.Zone):
-                if (Dogs.Find(id) is { } guard && Dogs.TakeAlong(id, player.DisplayName))
-                {
-                    TellPeer(peer, $"{guard.Name} follows you");
-                }
-
+                Dogs.TakeAlong(id, player.DisplayName);
                 break;
             default:
                 return;

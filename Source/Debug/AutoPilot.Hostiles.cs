@@ -58,7 +58,7 @@ public partial class AutoPilot
         await Wait(0.5);
         world.DebugScouts(outpost);
         await Wait(1.0);
-        Shot("hostiles_scouts_banner");
+        Shot("hostiles_scouts");
         await Wait(7);
         Shot("hostiles_scouts_walk");
         GD.Print(world.DebugHostileSummary());

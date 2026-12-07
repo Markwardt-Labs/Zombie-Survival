@@ -56,7 +56,7 @@ public sealed class TravelerEncounter : EncounterBase
             return new EncounterAction($"E  Give a can of {NameOf(can)} to the traveler", "help", 1.5f, can, 1);
         }
 
-        return new EncounterAction("Stranded traveler: needs 2 medicine or a can of food", Hint: "\"Please, my brother is sick. Two bandages or just a can of food, anything.\"");
+        return new EncounterAction("Stranded traveler: needs 2 medicine or a can of food");
     }
 
     /// <inheritdoc />

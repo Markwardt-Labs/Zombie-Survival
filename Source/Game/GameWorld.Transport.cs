@@ -4,8 +4,6 @@ public partial class GameWorld
 {
     private float fuelLeft;
 
-    private bool outOfFuel;
-
     private bool carFueled = true;
 
     private Vector2 lastDrive;
@@ -79,12 +77,6 @@ public partial class GameWorld
             if (slot < 0)
             {
                 carFueled = false;
-                if (!outOfFuel)
-                {
-                    outOfFuel = true;
-                    Hud.Banner2("Out of fuel", 4f);
-                }
-
                 return RideKind.None;
             }
 
@@ -93,7 +85,6 @@ public partial class GameWorld
                 Local.Bag.TakeOne(slot);
                 BagChanged();
                 fuelLeft = VehicleRules.FuelSeconds;
-                outOfFuel = false;
             }
         }
 

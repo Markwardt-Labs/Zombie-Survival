@@ -96,8 +96,6 @@ public partial class AutoPilot
             settings.HighContrastPrompts = false;
             KeyBindings.Touch();
 
-            world.Hud.Banner("The dead are near", UiKit.Danger, 30f);
-            world.Hud.Banner2("Board up a door", 30f);
             world.Hud.Flash(new Color(0.8f, 0.05f, 0.05f, 0.35f));
             await Wait(0.2);
             Shot("settings_flash_normal");

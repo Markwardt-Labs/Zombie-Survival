@@ -90,7 +90,7 @@ public sealed class GasLeakEncounter : EncounterBase
         {
             return who.FirstOf(wrenches) != null
                 ? new EncounterAction("E  Hold to shut the valve with your wrench", "seal", 4f)
-                : new EncounterAction("The valve is rusted open", Hint: "A wrench or a tire iron would turn it. Or wait for the gas to thin, or cover your face.");
+                : new EncounterAction("The valve is rusted open: a wrench or tire iron turns it");
         }
 
         return spot == "crate" && !state.Done ? new EncounterAction("E  Hold to search the crate in the gas", "loot", 3f) : null;
@@ -104,7 +104,6 @@ public sealed class GasLeakEncounter : EncounterBase
             case "seal" when !state.Has("sealed"):
                 host.Flag(plan, "sealed");
                 host.Sound("click", plan.Zone, plan.Point("valve"));
-                host.Banner("The gas thins out");
                 return true;
             case "loot" when !state.Done:
                 host.Flag(plan, "done");

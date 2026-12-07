@@ -2,8 +2,6 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
-    private static readonly Color routeColor = new(1f, 0.7f, 0.35f);
-
     private float routeTimer = -1f;
 
     private RouteIncident? routePending;
@@ -77,7 +75,6 @@ public partial class GameWorld
         string? blocker = NodeBlocker(node);
         if (blocker != null)
         {
-            Hud.Banner2(blocker, 3f);
             return;
         }
 
@@ -99,7 +96,7 @@ public partial class GameWorld
     public void ReleaseNode(int id)
         => CampaignAction($"releasenode:{id}");
 
-    private bool HostNodeAction(int peer, PlayerActor player, string action)
+    private bool HostNodeAction(PlayerActor player, string action)
     {
         string[] parts = action.Split(':');
         if (parts.Length != 2 || parts[0] is not ("claimnode" or "releasenode") || !int.TryParse(parts[1], System.Globalization.CultureInfo.InvariantCulture, out int id) || City.NodeOf(id) is not { } node)
@@ -107,55 +104,37 @@ public partial class GameWorld
             return false;
         }
 
-        string? refusal = null;
         if (player.Zone != node.Zone || Math.Abs(player.Position.X - node.X) > RoutePlan.ClaimReach + 60f)
         {
-            refusal = $"Stand at {node.Name} first";
+            return true;
         }
-        else if (parts[0] == "releasenode")
+
+        if (parts[0] == "releasenode")
         {
             if (Campaign.Outposts.Contains(id))
             {
-                ChangeCampaign(() => Campaign.RemoveOutpost(id), $"{node.Name} given up");
+                ChangeCampaign(() => Campaign.RemoveOutpost(id));
             }
         }
         else if (Campaign.Base < 0)
         {
-            refusal = "Pick a base first";
+            return true;
         }
         else if (Campaign.Lost.Contains(id))
         {
-            refusal = Hostiles.Values.Any(h => h.Alive && h.Zone == node.Zone && Math.Abs(h.Position.X - node.X) < 400f) ? "Hostile survivors still hold this place" : null;
-            if (refusal == null)
+            if (!Hostiles.Values.Any(h => h.Alive && h.Zone == node.Zone && Math.Abs(h.Position.X - node.X) < 400f))
             {
-                ChangeCampaign(() => Campaign.RetakeOutpost(id), $"{node.Name} retaken as an outpost");
+                ChangeCampaign(() => Campaign.RetakeOutpost(id));
                 BroadcastCue("claimed");
             }
         }
         else if (!Campaign.Outposts.Contains(id))
         {
-            ChangeCampaign(() => Campaign.AddOutpost(id), $"{node.Name} claimed as an outpost");
+            ChangeCampaign(() => Campaign.AddOutpost(id));
             BroadcastCue("claimed");
         }
 
-        if (refusal != null)
-        {
-            TellPeer(peer, refusal);
-        }
-
         return true;
-    }
-
-    private void TellPeer(int peer, string text)
-    {
-        if (peer == Local.PeerId)
-        {
-            Hud.Banner2(text, 3f);
-        }
-        else
-        {
-            RpcId(peer, nameof(RpcNotice), text);
-        }
     }
 
     private Interaction? RouteInteraction(ZoneInfo zone, Vector2 position)
@@ -221,7 +200,7 @@ public partial class GameWorld
             return;
         }
 
-        ChangeCampaign(() => Campaign.Unblock(id), $"Route cleared near {OutpostName(id)}");
+        ChangeCampaign(() => Campaign.Unblock(id));
         NoteProgress(ProgressEvent.Blockage);
         BroadcastSound("unblock", zone, new Vector2(x, CityMap.LaneY));
         SpawnRouteZombies(zone, x, RoutePlan.ClearCount(spawnRandom.Float()));
@@ -316,14 +295,12 @@ public partial class GameWorld
                 District district = City.OutpostDistrict(node);
                 foreach (PlayerActor player in Players.Values.Where(p => City.Zones[p.Zone].District == district))
                 {
-                    BannerTo(player.PeerId, $"Zombies are closing in on {name}", routeColor, 6f);
                     CueTo(player.PeerId, "drum");
                 }
 
                 break;
             case RouteIncident.Blocked when !Campaign.Blocked.Contains(node) && Campaign.Outposts.Contains(node):
-                ChangeCampaign(() => Campaign.Block(node), null);
-                BroadcastNotice($"A blockage cuts the route at {OutpostName(node)}. Go there and clear it to link the network again.");
+                ChangeCampaign(() => Campaign.Block(node));
                 break;
             case RouteIncident.Theft:
                 int lost = 0;
@@ -336,22 +313,9 @@ public partial class GameWorld
                 if (lost > 0)
                 {
                     BroadcastManor();
-                    BroadcastNotice($"Hostile survivors took {lost} items off the supply line. Better watched links are safer.");
                 }
 
                 break;
-        }
-    }
-
-    private void BannerTo(int peer, string text, Color color, float seconds)
-    {
-        if (peer == Local.PeerId)
-        {
-            Hud.Banner(text, color, seconds);
-        }
-        else
-        {
-            RpcId(peer, nameof(RpcBanner), text, color.R, color.G, color.B, seconds);
         }
     }
 

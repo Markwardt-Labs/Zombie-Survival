@@ -61,7 +61,6 @@ public partial class GameWorld
         }
 
         bool hold = !party.Any(m => m.Holding);
-        Hud.Banner2(hold ? "Your party holds its ground" : "Your party follows you", 2f);
         PlayCue("call", 0.6f);
         if (IsHost)
         {
@@ -70,25 +69,6 @@ public partial class GameWorld
         else
         {
             RpcId(1, nameof(RpcPartyHold), hold);
-        }
-    }
-
-    /// <summary>Shows a short message to a player by name wherever they are.</summary>
-    private void NotifyPeerByName(string name, string text)
-    {
-        PlayerActor? player = PartyLeader(name);
-        if (player == null)
-        {
-            return;
-        }
-
-        if (player.IsLocal)
-        {
-            Hud.Banner2(text, 3f);
-        }
-        else
-        {
-            RpcId(player.PeerId, nameof(RpcNotice), text);
         }
     }
 
@@ -190,19 +170,17 @@ public partial class GameWorld
     }
 
     /// <summary>Takes a member out of the party and sends them back to the base idle (host only).</summary>
-    public void PartyLeave(PartyActor actor, string reason)
+    public void PartyLeave(PartyActor actor)
     {
         if (!IsHost)
         {
             return;
         }
 
-        string leader = actor.Leader;
         RemovePartyActor(actor.Id);
         if (Survivors.TrySetRole(actor.Id, SurvivorRole.Idle))
         {
             BroadcastSurvivors();
-            NotifyPeerByName(leader, $"{actor.MemberName} {reason} and went back to the base");
         }
     }
 
@@ -294,7 +272,6 @@ public partial class GameWorld
         if (downed)
         {
             BroadcastSound("call", actor.Zone, actor.Position);
-            NotifyPeerByName(actor.Leader, $"{actor.MemberName} is down");
         }
     }
 

@@ -228,24 +228,6 @@ public partial class GameWorld
         }
     }
 
-    private void BroadcastBanner(string text, Color color, float seconds)
-    {
-        Hud.Banner(text, color, seconds);
-        if (HasPeers)
-        {
-            Rpc(nameof(RpcBanner), text, color.R, color.G, color.B, seconds);
-        }
-    }
-
-    /// <summary>Shows a banner only to the players standing in a zone, for what happens around them (host only).</summary>
-    private void BannerZone(int zone, string text, Color color, float seconds)
-    {
-        foreach (PlayerActor player in Players.Values.Where(p => p.Zone == zone))
-        {
-            BannerTo(player.PeerId, text, color, seconds);
-        }
-    }
-
     private void BroadcastPhase()
     {
         if (HasPeers)
@@ -351,7 +333,6 @@ public partial class GameWorld
                 RpcId(other, nameof(RpcPlayerJoined), peer, name, look);
             }
         }
-
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -585,10 +566,6 @@ public partial class GameWorld
     {
         Local.Heal(amount);
     }
-
-    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RpcBanner(string text, float r, float g, float b, float seconds)
-        => Hud.Banner(text, new Color(r, g, b), seconds);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void RpcPhase(int phase)

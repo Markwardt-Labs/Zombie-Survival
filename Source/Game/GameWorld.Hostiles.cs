@@ -2,8 +2,6 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
-    private static readonly Color hostileColor = new(0.95f, 0.38f, 0.3f);
-
     private readonly Dictionary<int, List<HostileActor>> zoneHostiles = [];
 
     private readonly List<HostileActor> emptyHostiles = [];
@@ -210,7 +208,6 @@ public partial class GameWorld
         }
 
         BroadcastHostileData();
-        BroadcastNotice("The enemy survivors are broken here. The sources of this district can be connected now.");
     }
 
     private void TickScoutSchedule(float dt)
@@ -263,7 +260,6 @@ public partial class GameWorld
 
         bands.Add(band);
         BroadcastCue("drum", 0.6f);
-        BroadcastNotice($"Armed survivors are heading for {OutpostName(outpost)}. A keeper and a barricaded door can hold it.");
         return band;
     }
 
@@ -317,7 +313,6 @@ public partial class GameWorld
         }
 
         bands.Add(band);
-        BannerZone(anchor.Zone, "Armed survivors are ambushing you", hostileColor, 4f);
         BroadcastCue("drum", 0.8f);
         BroadcastFx(anchor.Zone, anchor.Position, FxKind.Scare);
         return band;
@@ -368,7 +363,7 @@ public partial class GameWorld
             List<HostileActor> living = LivingMembers(band).ToList();
             if (living.Count == 0)
             {
-                OnBandGone(band);
+                bands.Remove(band);
                 continue;
             }
 
@@ -390,15 +385,6 @@ public partial class GameWorld
             {
                 band.Leaving = true;
             }
-        }
-    }
-
-    private void OnBandGone(HostileBand band)
-    {
-        bands.Remove(band);
-        if (band is { Kind: HostileBandKind.Scouts, Settled: false, Leaving: false })
-        {
-            BroadcastBanner($"The scouts at {OutpostName(band.Outpost)} are beaten", new Color(0.7f, 1f, 0.7f), 4f);
         }
     }
 
@@ -474,7 +460,6 @@ public partial class GameWorld
     private void ResolveScouts(HostileBand band, int scouts, bool broken)
     {
         band.Settled = true;
-        string name = OutpostName(band.Outpost);
         int barricade = 0;
         if (CampaignState.IsRouteNode(band.Outpost))
         {
@@ -496,7 +481,6 @@ public partial class GameWorld
             }
 
             BroadcastCue("repelled", 0.6f);
-            BroadcastNotice($"The keeper of {name} drove the scouts off.");
             return;
         }
 
@@ -520,7 +504,6 @@ public partial class GameWorld
         if (lost > 0)
         {
             BroadcastManor();
-            BroadcastNotice($"The scouts also carried off {lost} items from the base storage.");
         }
     }
 
@@ -536,7 +519,6 @@ public partial class GameWorld
         HostileCamps.Lost++;
         BroadcastHostileData();
         BroadcastCue("lost");
-        BroadcastNotice("Retake it to link the network again.");
     }
 
     private void BroadcastHostileData()

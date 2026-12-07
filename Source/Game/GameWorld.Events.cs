@@ -2,10 +2,6 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
-    private static readonly Color eventGood = new(1f, 0.85f, 0.5f);
-
-    private static readonly Color eventWarning = new(1f, 0.55f, 0.4f);
-
     private readonly List<EventSite> eventSites = [];
 
     private readonly HashSet<string> eventCaches = [];
@@ -217,14 +213,6 @@ public partial class GameWorld
             eventKind = kind;
             eventLeft = WorldEventPlan.Duration(kind);
             BroadcastEvent();
-            if (kind == WorldEventKind.Migration)
-            {
-                BannerZone(street, WorldEventPlan.Banner(kind), eventWarning, 4f);
-            }
-            else
-            {
-                BroadcastBanner(WorldEventPlan.Banner(kind), eventGood, 4f);
-            }
         }
         else
         {
@@ -236,17 +224,11 @@ public partial class GameWorld
 
     private void EndWorldEvent()
     {
-        WorldEventKind ended = eventKind;
         eventKind = WorldEventKind.None;
         eventLeft = 0f;
         eventCooldown = Difficulty.EventCooldown(WorldEventPlan.Cooldown(spawnRandom.Float()));
         migrants.Clear();
         BroadcastEvent();
-        string text = WorldEventPlan.EndBanner(ended);
-        if (text.Length > 0)
-        {
-            BroadcastBanner(text, new Color(0.7f, 0.85f, 1f), 3f);
-        }
     }
 
     private void BroadcastEvent()
@@ -269,7 +251,6 @@ public partial class GameWorld
         SpawnAround(street, point.Value, Difficulty.Zombies(ZombieRoster.Scale(spawnRandom.Int(2, 5), ZombieGroup, 6, district)), 60f, 200f, false);
         BroadcastSound("flare", street, point.Value);
         BroadcastSound("crash", street, point.Value);
-        BannerZone(street, WorldEventPlan.Banner(WorldEventKind.SupplyDrop), eventGood, 5f);
         return true;
     }
 
@@ -318,7 +299,6 @@ public partial class GameWorld
         ZoneInfo zone = City.Zones[street];
         AddSite(EventSiteKind.Signal, street, new Vector2(building.DoorX + 34f, zone.Floor.Position.Y + 26f), "flare_plume");
         BroadcastSound("click", street, new Vector2(building.DoorX, CityMap.LaneY));
-        BannerZone(street, WorldEventPlan.Banner(WorldEventKind.Distress, building.CustomName ?? building.Name), eventGood, 5f);
         return true;
     }
 
@@ -348,7 +328,6 @@ public partial class GameWorld
         Vector2 middle = new(x + (dir * 150f), y);
         SpawnAround(street, middle, Difficulty.Zombies(ZombieRoster.Scale(spawnRandom.Int(4, 7), ZombieGroup, 9, district)), 20f, 170f, false);
         BroadcastSound("break", street, middle);
-        BannerZone(street, WorldEventPlan.Banner(WorldEventKind.Convoy), eventWarning, 5f);
         return true;
     }
 

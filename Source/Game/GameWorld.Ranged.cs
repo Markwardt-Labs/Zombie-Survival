@@ -51,7 +51,6 @@ public partial class GameWorld
 
         if (Local.Bag.CountOf(spec.Ammo) <= 0)
         {
-            Hud.Banner2($"No {ItemCatalog.Get(spec.Ammo).Name.ToLowerInvariant()}", 1.5f);
             PlaySound("dryfire", Local.Position, Local.Zone, 0.6f);
             return;
         }
@@ -124,10 +123,6 @@ public partial class GameWorld
         if (player.Bag.CountOf(spec.Ammo) > 0)
         {
             StartReload();
-        }
-        else
-        {
-            Hud.Banner2("Out of ammunition", 1.5f);
         }
     }
 

@@ -4,7 +4,7 @@ A player can take up to 3 recruited survivors out of the base as a party, and th
 
 ## Joining
 
-The party is a survivor role (`SurvivorRole.Party`). It is always open, but one leader holds at most `PartyRules.MaxMembers` (3) and a specialist cannot join. The role button in the People panel cycles to it; the host (`GameWorld.HostSurvivorAction`) stores the name of the player who asked in `SurvivorMember.Leader` and refuses with a notice when the leader already has 3. Party members are saved and synced with the roster, so membership and leader survive saving and joining. They never count as guards, crafters or other workers while travelling. Cycling the role again sends them back to Idle at the base; nothing returns them on its own except the rules below.
+The party is a survivor role (`SurvivorRole.Party`). It is always open, but one leader holds at most `PartyRules.MaxMembers` (3) and a specialist cannot join. The role button in the People panel cycles to it; the host (`GameWorld.HostSurvivorAction`) stores the name of the player who asked in `SurvivorMember.Leader` and refuses silently when the leader already has 3. Party members are saved and synced with the roster, so membership and leader survive saving and joining. They never count as guards, crafters or other workers while travelling. Cycling the role again sends them back to Idle at the base; nothing returns them on its own except the rules below.
 
 ## Figures
 

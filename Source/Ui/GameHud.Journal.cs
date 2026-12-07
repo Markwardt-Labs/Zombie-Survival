@@ -85,6 +85,11 @@ public partial class GameHud
             list.AddChild(button);
         }
 
+        foreach (int building in world.MapFragmentFinds)
+        {
+            list.AddChild(WrappedLabel($"Map fragment: {world.PlaceName(building)}", 11, UiKit.Accent, 176));
+        }
+
         ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(MenuMetrics.Compact ? 0 : 150, MenuMetrics.Compact ? 70 : 0), SizeFlagsStretchRatio = 0.9f };
         scroll.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         scroll.AddChild(list);

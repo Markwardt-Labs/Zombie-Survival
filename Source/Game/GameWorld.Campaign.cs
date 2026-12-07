@@ -2,8 +2,6 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
-    private static readonly Color campaignColor = new(0.7f, 0.9f, 1f);
-
     /// <summary>Gets the shared campaign state: sources, base, outposts and connections.</summary>
     public CampaignState Campaign { get; private set; } = null!;
 
@@ -101,7 +99,7 @@ public partial class GameWorld
             return;
         }
 
-        ChangeCampaign(() => Campaign.LoseOutpost(buildingId), $"{OutpostName(buildingId)} was taken by the enemy");
+        ChangeCampaign(() => Campaign.LoseOutpost(buildingId));
         if (Survivors.Validate())
         {
             BroadcastSurvivors();
@@ -139,7 +137,6 @@ public partial class GameWorld
         CampaignAction("crafted");
         BagChanged();
         PlaySound("hammer", Local.Position, Local.Zone);
-        Hud.Banner2(saved ? $"Made {ItemCatalog.Get(recipe.Output).Name}, a crafter saved some materials" : $"Made {ItemCatalog.Get(recipe.Output).Name}", 2f);
         Hud.RefreshSurvey();
     }
 
@@ -210,7 +207,6 @@ public partial class GameWorld
         }
 
         statsTimer = 2f;
-        WatchNetwork();
         Campaign.Kills += Math.Max(0, kills - countedKills);
         countedKills = kills;
         Dictionary<PlayStat, int> stats = CurrentStats();
@@ -228,10 +224,6 @@ public partial class GameWorld
         => Campaign = new CampaignState(City.Sources, City.OutpostPoint) { NodeCount = City.Nodes.Count };
 
     private float researchSync;
-
-    private HashSet<SourceKind>? connectedSnapshot;
-
-    private readonly HashSet<SourceKind> brokenLinks = [];
 
     private int deathBuilding = -1;
 
@@ -260,9 +252,7 @@ public partial class GameWorld
             Campaign.FinishResearch();
             researchSync = 0f;
             BroadcastCampaign();
-            BroadcastBanner($"Research done: {def.Name}", campaignColor, 4f);
             BroadcastCue("research");
-            BroadcastNotice($"{def.Name}: {def.Description}");
             return;
         }
 
@@ -276,46 +266,6 @@ public partial class GameWorld
 
     private HashSet<SourceKind> ConnectedSources()
         => Campaign.Sites.Keys.Where(Campaign.IsConnected).ToHashSet();
-
-    /// <summary>Announces links that broke or came back since the last look, such as when an outpost lost its keeper.</summary>
-    private void WatchNetwork()
-    {
-        HashSet<SourceKind> now = ConnectedSources();
-        if (connectedSnapshot != null && !now.SetEquals(connectedSnapshot))
-        {
-            AnnounceConnections(connectedSnapshot, now);
-        }
-
-        connectedSnapshot = now;
-    }
-
-    private void AnnounceConnections(HashSet<SourceKind> before, HashSet<SourceKind> now)
-    {
-        foreach (SourceKind kind in now.Where(k => !before.Contains(k)))
-        {
-            SourceDef def = SourceCatalog.Of(kind);
-            BroadcastNotice(brokenLinks.Remove(kind) ? $"Link restored: {def.Name} is connected again" : $"{def.Name} connected: {def.Unlocks}");
-            if (kind == SourceKind.Communications)
-            {
-                BroadcastNotice("Radio contact: four specialists are holed up in buildings around the city and ask for help.");
-            }
-        }
-
-        List<SourceKind> cut = before.Where(k => !now.Contains(k)).ToList();
-        if (cut.Count == 0)
-        {
-            return;
-        }
-
-        brokenLinks.UnionWith(cut);
-        List<string> unmanned = Campaign.Unmanned().Select(OutpostName).ToList();
-        if (Campaign.Blocked.Count > 0)
-        {
-            BroadcastNotice($"Blocked route at {string.Join(", ", Campaign.Blocked.Order().Select(OutpostName))}. Go there and clear it.");
-        }
-
-        BroadcastNotice(unmanned.Count > 0 ? $"Unmanned outposts break the chain: {string.Join(", ", unmanned)}. Send a survivor to keep them." : "A link in the chain of outposts is gone.");
-    }
 
     private void UpdateCompass()
     {
@@ -336,7 +286,7 @@ public partial class GameWorld
             return;
         }
 
-        if (HostNodeAction(peer, player, action))
+        if (HostNodeAction(player, action))
         {
             return;
         }
@@ -348,24 +298,22 @@ public partial class GameWorld
         }
 
         int building = zone.BuildingId;
-        string? refusal = null;
         switch (action)
         {
             case "base" when Campaign.Base != building:
-                ChangeCampaign(() => Campaign.SetBase(building), $"{City.Buildings[building].Name} is now the base");
+                ChangeCampaign(() => Campaign.SetBase(building));
                 return;
             case "outpost":
-                refusal = OutpostBlocker(building);
-                if (refusal == null && !Campaign.IsNode(building))
+                if (OutpostBlocker(building) == null && !Campaign.IsNode(building))
                 {
                     if (Campaign.Lost.Contains(building))
                     {
-                        ChangeCampaign(() => Campaign.RetakeOutpost(building), $"{City.Buildings[building].Name} retaken as an outpost");
+                        ChangeCampaign(() => Campaign.RetakeOutpost(building));
                         BroadcastCue("claimed");
                     }
                     else
                     {
-                        ChangeCampaign(() => Campaign.AddOutpost(building), $"{City.Buildings[building].Name} claimed as an outpost");
+                        ChangeCampaign(() => Campaign.AddOutpost(building));
                         BroadcastCue("claimed");
                     }
 
@@ -377,8 +325,7 @@ public partial class GameWorld
                 BaseProject? project = BaseProjects.Find(text["project:".Length..]);
                 if (project != null)
                 {
-                    refusal = Campaign.ProjectBlocker(project, Manor.Stash, HasSpecialist);
-                    if (refusal == null)
+                    if (Campaign.ProjectBlocker(project, Manor.Stash, HasSpecialist) == null)
                     {
                         foreach (KeyValuePair<string, int> cost in project.Cost)
                         {
@@ -387,7 +334,7 @@ public partial class GameWorld
 
                         BroadcastManor();
                         BroadcastSound("hammer", player.Zone, player.Position);
-                        ChangeCampaign(() => Campaign.AddProject(project.Id), $"{project.Name} built");
+                        ChangeCampaign(() => Campaign.AddProject(project.Id));
                         return;
                     }
                 }
@@ -396,8 +343,7 @@ public partial class GameWorld
             case string research when research.StartsWith("research:", StringComparison.Ordinal) && building == Campaign.Base:
                 if (Enum.TryParse(research["research:".Length..], out ZombiePower power))
                 {
-                    refusal = Campaign.ResearchBlocker(power, Manor.Stash, HasSpecialist);
-                    if (refusal == null)
+                    if (Campaign.ResearchBlocker(power, Manor.Stash, HasSpecialist) == null)
                     {
                         foreach (KeyValuePair<string, int> cost in ZombiePowers.Of(power).Cost)
                         {
@@ -405,7 +351,7 @@ public partial class GameWorld
                         }
 
                         BroadcastManor();
-                        ChangeCampaign(() => Campaign.StartResearch(power), $"Researching {ZombiePowers.Of(power).Name}");
+                        ChangeCampaign(() => Campaign.StartResearch(power));
                         return;
                     }
                 }
@@ -418,52 +364,16 @@ public partial class GameWorld
                 Campaign.Crafted++;
                 return;
             case "release" when Campaign.Outposts.Contains(building):
-                ChangeCampaign(() => Campaign.RemoveOutpost(building), $"{City.Buildings[building].Name} given up");
+                ChangeCampaign(() => Campaign.RemoveOutpost(building));
                 return;
         }
-
-        if (refusal != null)
-        {
-            if (peer == Local.PeerId)
-            {
-                Hud.Banner2(refusal, 3f);
-            }
-            else
-            {
-                RpcId(peer, nameof(RpcNotice), refusal);
-            }
-        }
     }
 
-    /// <summary>Applies a campaign change on the host, tells everyone and announces sources that just connected and groups just revealed.</summary>
-    private void ChangeCampaign(Action change, string? message)
+    /// <summary>Applies a campaign change on the host and tells everyone.</summary>
+    private void ChangeCampaign(Action change)
     {
-        HashSet<SourceKind> before = ConnectedSources();
-        int groups = Campaign.RevealedGroups();
         change();
         BroadcastCampaign();
-        if (!string.IsNullOrEmpty(message))
-        {
-            BroadcastBanner(message, campaignColor, 3f);
-        }
-
-        HashSet<SourceKind> after = ConnectedSources();
-        AnnounceConnections(before, after);
-        connectedSnapshot = after;
-
-        if (Campaign.RevealedGroups() > groups)
-        {
-            BroadcastNotice($"Group {groups} is connected. New sources are marked on the compass.");
-        }
-    }
-
-    private void BroadcastNotice(string text)
-    {
-        Hud.Banner2(text, 6f);
-        if (HasPeers)
-        {
-            Rpc(nameof(RpcNotice), text);
-        }
     }
 
     private void BroadcastCampaign()
@@ -508,8 +418,4 @@ public partial class GameWorld
             OnCampaignChanged();
         }
     }
-
-    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RpcNotice(string text)
-        => Hud.Banner2(text, 6f);
 }

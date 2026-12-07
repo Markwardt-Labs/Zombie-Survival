@@ -19,7 +19,6 @@ public partial class GameWorld
 
         if (!TrapRules.CanPlace(traps.CountOf(Local.PeerId)))
         {
-            Hud.Banner("You already have six traps out", new Color(0.9f, 0.8f, 0.6f), 2.5f);
             return;
         }
 
@@ -118,7 +117,6 @@ public partial class GameWorld
         {
             trap.Timer = TrapRules.TripwireRearm;
             BroadcastSound("clatter", trap.Zone, trap.Position);
-            AlertTripwire(trap.Owner);
             return;
         }
 
@@ -141,21 +139,6 @@ public partial class GameWorld
             OnZombieKilled(zombie);
         }
     }
-
-    private void AlertTripwire(int owner)
-    {
-        if (owner == Local.PeerId)
-        {
-            ShowTripwireAlert();
-        }
-        else if (HasPeers && Players.ContainsKey(owner))
-        {
-            RpcId(owner, nameof(RpcTripwireAlert));
-        }
-    }
-
-    private void ShowTripwireAlert()
-        => Hud.Banner("Your tripwire went off", new Color(1f, 0.8f, 0.4f), 3f);
 
     private void RemoveTrap(TrapState trap)
     {
@@ -277,15 +260,6 @@ public partial class GameWorld
         if (built)
         {
             traps.Remove(id);
-        }
-    }
-
-    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RpcTripwireAlert()
-    {
-        if (built)
-        {
-            ShowTripwireAlert();
         }
     }
 }

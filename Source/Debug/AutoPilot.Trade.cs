@@ -18,7 +18,7 @@ public partial class AutoPilot
             GD.Print($"  {TradeStack.Describe(offer.Ask)} -> {offer.Give.Describe()} x{offer.Stock}{(offer.Special ? " (rare)" : string.Empty)} values {ItemValues.Of(offer.Ask)} vs {ItemValues.Of(offer.Give.Item) * offer.Give.Count}");
         }
 
-        Shot("trade_banner");
+        Shot("trade_arrival");
         world.DebugTeleport(zone, new Vector2(900f, lane + 8f));
         await Wait(0.9);
         GD.Print($"prompt at the stall: '{world.PromptText}'");

@@ -64,7 +64,7 @@ public sealed class RoadblockEncounter : EncounterBase
             case "switch" when !state.Has("switch"):
                 return new EncounterAction("E  Hold to throw the breaker", "switch", 2.5f);
             case "fuse" when !state.Has("switch"):
-                return new EncounterAction("The fuse box is dead", Hint: "The power is off. A breaker crate stands somewhere along this street.");
+                return new EncounterAction("The fuse box is dead: a breaker crate stands somewhere along this street");
             case "fuse" when !state.Has("open"):
                 return new EncounterAction("E  Hold to throw the fuse and open the road", "open", 2f);
             case "cache" when state.Has("open") && !state.Done:
@@ -87,7 +87,6 @@ public sealed class RoadblockEncounter : EncounterBase
             case "open" when state.Has("switch") && !state.Has("open"):
                 host.Flag(plan, "open");
                 host.Sound("crash", plan.Zone, plan.Point("carB"));
-                host.Banner("The barricade grinds open");
                 return true;
             case "loot" when state.Has("open") && !state.Done:
                 host.Flag(plan, "done");

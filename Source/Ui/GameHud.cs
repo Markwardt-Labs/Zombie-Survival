@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The in game interface: hotbar, blood overlay, prompts, banners, notices and the modal panels.</summary>
+/// <summary>The in game interface: hotbar, blood overlay, prompts and the modal panels.</summary>
 public partial class GameHud : InterfaceLayer
 {
     private readonly GameWorld world;
@@ -25,19 +25,13 @@ public partial class GameHud : InterfaceLayer
 
     private float pictureScale;
 
-    private readonly Label bannerLabel = UiKit.Label(string.Empty, 22, UiKit.Danger, true, HorizontalAlignment.Center);
-
-    private readonly Label bannerSub = UiKit.Label(string.Empty, 12, UiKit.Text, false, HorizontalAlignment.Center);
-
     private readonly Label promptLabel = UiKit.Label(string.Empty, 13, UiKit.Text, false, HorizontalAlignment.Center);
 
     private readonly Label promptSecondary = UiKit.Label(string.Empty, 11, UiKit.Muted, false, HorizontalAlignment.Center);
 
-
     private readonly VBoxContainer roster = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
 
     private readonly HBoxContainer hotbar = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
-
 
     private readonly ColorRect fade = new() { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore };
 
@@ -47,7 +41,6 @@ public partial class GameHud : InterfaceLayer
 
     private readonly ColorRect blood = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
 
-
     private readonly StatBar searchBar = new(UiKit.Accent, new Vector2(80, 6));
 
     private readonly Control death = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -55,7 +48,6 @@ public partial class GameHud : InterfaceLayer
     private readonly Label deathCount = UiKit.Label(string.Empty, 14, UiKit.Text, false, HorizontalAlignment.Center);
 
     private Button? respawnButton;
-
 
     private readonly Control connecting = new();
 
@@ -79,10 +71,6 @@ public partial class GameHud : InterfaceLayer
 
     private float tintTarget;
 
-    private float bannerTime;
-
-    private float bannerSubTime;
-
     private float flashAlpha;
 
     private ModalPanel? openPanel;
@@ -99,7 +87,6 @@ public partial class GameHud : InterfaceLayer
         root.AddChild(bottomCenter);
         BuildVignette();
         BuildCorner();
-        BuildCenter();
         BuildBottom();
         BuildCompass();
         BuildStory();
@@ -114,26 +101,6 @@ public partial class GameHud : InterfaceLayer
         base._Process(delta);
         float dt = (float)delta;
         FitPicture();
-        if (bannerTime > 0f)
-        {
-            bannerTime -= dt;
-            bannerLabel.Modulate = new Color(1, 1, 1, Math.Clamp(bannerTime, 0f, 1f));
-            if (bannerTime <= 0f)
-            {
-                bannerLabel.Text = string.Empty;
-            }
-        }
-
-        if (bannerSubTime > 0f)
-        {
-            bannerSubTime -= dt;
-            bannerSub.Modulate = new Color(1, 1, 1, Math.Clamp(bannerSubTime, 0f, 1f));
-            if (bannerSubTime <= 0f)
-            {
-                bannerSub.Text = string.Empty;
-            }
-        }
-
         if (bloodMaterial != null && !Mathf.IsEqualApprox(bloodAmount, bloodTarget))
         {
             bloodAmount = Mathf.MoveToward(bloodAmount, bloodTarget, dt * 0.6f);
@@ -271,23 +238,6 @@ public partial class GameHud : InterfaceLayer
         searchBar.SetFraction(progress ?? 0f);
     }
 
-    /// <summary>Shows a big message at the top.</summary>
-    public void Banner(string text, Color color, float seconds)
-    {
-        bannerLabel.Text = text;
-        bannerLabel.AddThemeColorOverride("font_color", color);
-        bannerLabel.Modulate = Colors.White;
-        bannerTime = seconds;
-    }
-
-    /// <summary>Shows a smaller line under the banner.</summary>
-    public void Banner2(string text, float seconds)
-    {
-        bannerSub.Text = text;
-        bannerSub.Modulate = Colors.White;
-        bannerSubTime = seconds;
-    }
-
     /// <summary>Flashes the screen a color.</summary>
     public void Flash(Color color)
     {
@@ -344,16 +294,6 @@ public partial class GameHud : InterfaceLayer
         roster.Position = new Vector2(560, 6);
         roster.CustomMinimumSize = new Vector2(76, 0);
         topRight.AddChild(roster);
-    }
-
-    private void BuildCenter()
-    {
-        bannerLabel.Position = new Vector2(20, 50);
-        bannerLabel.Size = new Vector2(600, 30);
-        topCenter.AddChild(bannerLabel);
-        bannerSub.Position = new Vector2(20, 80);
-        bannerSub.Size = new Vector2(600, 18);
-        topCenter.AddChild(bannerSub);
     }
 
     private void BuildBottom()

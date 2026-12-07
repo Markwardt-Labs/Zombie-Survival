@@ -2,8 +2,6 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
-    private static readonly Color stashColor = new(0.95f, 0.85f, 0.45f);
-
     private readonly Dictionary<int, SecretPlan> secretsByZone = [];
 
     /// <summary>Gets every hidden stash of the city: about one ordinary building in fourteen hides one behind a piece of furniture of its ground floor. They are found by standing at the spot, never marked.</summary>
@@ -83,14 +81,6 @@ public partial class GameWorld
         }
 
         SendLoot(peer, loot);
-        if (peer == Multiplayer.GetUniqueId())
-        {
-            Hud.Banner("You found a hidden stash", stashColor, 3.5f);
-        }
-        else
-        {
-            RpcId(peer, nameof(RpcBanner), "You found a hidden stash", stashColor.R, stashColor.G, stashColor.B, 3.5f);
-        }
     }
 
     private void MarkSecret(int building)

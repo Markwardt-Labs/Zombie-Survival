@@ -76,7 +76,6 @@ public partial class GameWorld
         }
 
         BroadcastEliteData();
-        BroadcastNotice("The guardian is dead. The source can be connected now.");
     }
 
     private void BroadcastEliteData()

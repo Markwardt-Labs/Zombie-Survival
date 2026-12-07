@@ -73,7 +73,6 @@ public sealed class LootersEncounter : EncounterBase
 
         int count = Math.Clamp(2 + (host.Group / 2), 2, 4);
         host.SpawnRaiders(plan.Zone, Hiding(plan).Take(count).ToList());
-        host.Banner("It was a trap");
         host.Sound("bash", plan.Zone, plan.Anchor);
     }
 }

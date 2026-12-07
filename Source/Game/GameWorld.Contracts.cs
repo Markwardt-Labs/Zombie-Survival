@@ -2,8 +2,6 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
-    private static readonly Color contractColor = new(0.6f, 0.85f, 0.95f);
-
     private readonly Dictionary<int, float> boardSpots = [];
 
     private readonly Dictionary<int, int> hunted = [];
@@ -71,7 +69,6 @@ public partial class GameWorld
         {
             if (Local.Bag.CountOf(job.Item) < job.Count)
             {
-                Hud.Banner2("You do not carry enough for this job", 3f);
                 return;
             }
 
@@ -178,7 +175,6 @@ public partial class GameWorld
             if (job.Left <= 0f)
             {
                 Contracts.Fail(job);
-                BroadcastBanner($"Job ran out of time: {ContractText.Short(job, ContractPlace)}", UiKit.Danger, 4f);
                 changed = true;
                 continue;
             }
@@ -213,7 +209,6 @@ public partial class GameWorld
                 spot.Done = true;
                 job.Progress = job.Spots.Count(s => s.Done);
                 BroadcastSound("pickup", spot.Zone, spot.Point);
-                BroadcastBanner(job.Ready ? "Survey finished: report at a board" : $"Spot surveyed, {job.Progress} of {job.Goal}", contractColor, 3f);
                 changed = true;
             }
         }
@@ -244,7 +239,6 @@ public partial class GameWorld
         ZombieActor brute = SpawnZombie(ZombieKind.Brute, target.Zone, point.Value);
         brute.MakeHunted(ZombieGroup);
         hunted[job.Id] = brute.Id;
-        BroadcastBanner($"The marked brute of {ContractText.DistrictName(job.District)} is near", UiKit.Danger, 4f);
         BroadcastSound("groan", target.Zone, point.Value);
         return false;
     }
@@ -267,7 +261,6 @@ public partial class GameWorld
         {
             job.Progress = 1;
             escortJob = -1;
-            BroadcastBanner($"{job.Person} has arrived: report at a board", contractColor, 4f);
             BroadcastCue("objective", 0.6f);
             return true;
         }
@@ -295,7 +288,6 @@ public partial class GameWorld
             {
                 job.Progress = 1;
                 contractsDirty = true;
-                BroadcastBanner("The marked brute is down: report at a board", contractColor, 4f);
             }
         }
     }
@@ -333,14 +325,12 @@ public partial class GameWorld
                 break;
             case "deliver" when job is { Kind: ContractKind.Deliver, Ready: false } && payItem == job.Item && payCount >= job.Count:
                 job.Progress = 1;
-                BroadcastBanner("Parcel delivered: report at a board", contractColor, 4f);
                 done = true;
                 break;
             case "salvage" when job is { Kind: ContractKind.Salvage, Ready: false }:
                 job.Spots[0].Done = true;
                 job.Progress = 1;
                 SendLoot(peer, [("scrap", 3), (ZombieGroup >= 2 ? "gears" : "nails", 2)]);
-                BroadcastBanner("The wreck is stripped: report at a board", contractColor, 4f);
                 done = true;
                 break;
         }
@@ -375,7 +365,6 @@ public partial class GameWorld
         }
 
         BroadcastCue("ping", 0.6f);
-        BroadcastBanner($"Contract taken: {ContractText.Short(job, ContractPlace)}", contractColor, 3f);
         return true;
     }
 
@@ -383,15 +372,9 @@ public partial class GameWorld
     {
         int before = Contracts.Level;
         Dictionary<string, int> paid = ContractPlan.PaidReward(job, before);
-        bool leveled = Contracts.Complete(job);
+        Contracts.Complete(job);
         SendLoot(peer, paid.Select(p => (p.Key, p.Value)).ToList());
-        BroadcastBanner($"Contract done: {ContractText.Short(job, ContractPlace)}", contractColor, 4f);
         BroadcastCue("objective", 0.7f);
-        if (leveled)
-        {
-            BroadcastNotice($"Contract reputation level {Contracts.Level}, {ContractRules.TitleOf(Contracts.Level)}. {ContractRules.PerkAt(Contracts.Level) ?? "The board knows your name."}");
-        }
-
         hunted.Remove(job.Id);
         return true;
     }
@@ -457,7 +440,7 @@ public partial class GameWorld
             int count = job.Count;
             if (Local.Bag.CountOf(item) < count)
             {
-                return new Interaction { Prompt = $"The outpost waits for {count} {ItemCatalog.Get(item).Name}", Primary = () => Hud.Banner2("Bring the parcel you took with the job", 3f) };
+                return Interaction.Refused($"The outpost waits for {count} {ItemCatalog.Get(item).Name}: bring the parcel you took with the job");
             }
 
             return new Interaction

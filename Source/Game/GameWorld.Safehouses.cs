@@ -60,7 +60,7 @@ public partial class GameWorld
 
         if (BuildingHeld(plan.Building))
         {
-            return new Interaction { Prompt = "Clear the building first", Primary = () => Hud.Banner2("Zombies still hold this building", 3f) };
+            return Interaction.Refused("Zombies still hold this building: clear it first");
         }
 
         return new Interaction { Prompt = "E  Rest here (set respawn)", Primary = () => RestAtSafehouse(plan) };
@@ -72,7 +72,6 @@ public partial class GameWorld
         Local.Stamina = PlayerActor.MaxStamina;
         localRespawn = plan.Building;
         PlaySound("pickup", Local.Position, Local.Zone);
-        Hud.Banner2("You rest on the safe bed and will wake here if you fall", 4f);
         if (IsHost)
         {
             respawnPoints[Local.DisplayName] = plan.Building;

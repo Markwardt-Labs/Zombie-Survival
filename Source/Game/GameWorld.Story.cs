@@ -533,30 +533,36 @@ public partial class GameWorld
     public void DebugRaidWarning()
         => raidBarkUntil = playTime + 12.0;
 
-    /// <summary>Shows the first thing a survivor says when talked to: the greeting of their trade, then their personality line a moment later.</summary>
+    /// <summary>Makes a survivor say the greeting of their trade when talked to, then their personality line a moment later, in speech bubbles.</summary>
     private void TalkRecruit(SurvivorEncounter encounter)
     {
         talkedTo.Add(encounter.Id);
-        Hud.Banner2($"{encounter.Name}: \"{BarkPlan.Greeting(encounter.Trade, encounter.Specialist)}\"", 3.4f);
-        AfterBanner(() => Hud.Banner2($"{encounter.Name}: \"{encounter.Personality}\"", 4f));
+        SayTo(encounter, BarkPlan.Greeting(encounter.Trade, encounter.Specialist));
+        AfterDelay(() => SayTo(encounter, encounter.Personality));
     }
 
-    /// <summary>Shows what a survivor wants for joining; the first time they are talked to they greet first.</summary>
+    /// <summary>Makes a survivor greet the first time they are talked to when the player cannot pay yet; what they want is in the recruit prompt.</summary>
     private void TalkWants(SurvivorEncounter encounter)
     {
-        string wants = $"{encounter.Name} wants {SurvivorCost.Describe(encounter.Cost)} to join you";
         if (talkedTo.Add(encounter.Id))
         {
-            Hud.Banner2($"{encounter.Name}: \"{BarkPlan.Greeting(encounter.Trade, encounter.Specialist)}\"", 3.4f);
-            AfterBanner(() => Hud.Banner2(wants, 3.5f));
-        }
-        else
-        {
-            Hud.Banner2(wants, 3.5f);
+            SayTo(encounter, BarkPlan.Greeting(encounter.Trade, encounter.Specialist));
         }
     }
 
-    private void AfterBanner(Action show)
+    private void SayTo(SurvivorEncounter encounter, string text)
+    {
+        if (!GameSettings.Current.Barks || !survivorActors.TryGetValue(encounter.Id, out SurvivorActor? figure))
+        {
+            return;
+        }
+
+        SpeechBubble bubble = new(text, bubbleHeight);
+        figure.AddChild(bubble);
+        bubbles.Add(bubble);
+    }
+
+    private void AfterDelay(Action show)
         => GetTree().CreateTimer(3.5).Timeout += () =>
         {
             if (GodotObject.IsInstanceValid(this) && built)

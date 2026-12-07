@@ -88,7 +88,7 @@ public sealed class PowerLineEncounter : EncounterBase
                 return new EncounterAction("E  Hold to search the toolbox in your waders", "loot", 3f);
             }
 
-            return new EncounterAction("Live cable: an axe cuts it, tape or waders insulate", Hint: "The cable sparks over a toolbox. Cut it with an axe or insulate yourself with rubber waders or two rolls of tape.");
+            return new EncounterAction("Live cable: an axe cuts it, tape or waders insulate");
         }
 
         return state.Done ? null : new EncounterAction("E  Hold to search the toolbox", "loot", 2.5f);
@@ -102,7 +102,6 @@ public sealed class PowerLineEncounter : EncounterBase
             case "cut" or "insulate" when !state.Has("off"):
                 host.Flag(plan, "off");
                 host.Sound("crash", plan.Zone, plan.Anchor);
-                host.Banner("The cable goes dead");
                 return true;
             case "loot" when !state.Done:
                 host.Flag(plan, "done");

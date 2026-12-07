@@ -2,8 +2,6 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
-    private static readonly Color skillColor = new(0.95f, 0.76f, 0.43f);
-
     private static readonly SkillSet noSkills = new();
 
     private readonly Dictionary<int, SkillSet> remoteSkills = [];
@@ -47,8 +45,6 @@ public partial class GameWorld
         Hud.RefreshSkills();
         if (level > 0)
         {
-            Hud.Banner($"{SkillRules.Name(kind)} level {level}", skillColor, 3f);
-            Hud.Banner2(SkillRules.PerkAt(kind, level) is { } perk ? $"New perk: {perk.Name}. {perk.Description}" : SkillRules.Summary(kind, level), 5f);
             PlayCue("levelup", 0.8f);
         }
     }
@@ -166,7 +162,6 @@ public partial class GameWorld
             if (kept)
             {
                 BagChanged();
-                Hud.Banner2($"Made {ItemCatalog.Get(recipe.Output).Name}, your crafting skill saved some materials", 2.5f);
             }
         }
 

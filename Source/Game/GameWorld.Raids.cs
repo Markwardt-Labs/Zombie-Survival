@@ -2,8 +2,6 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
-    private static readonly Color raidColor = new(1f, 0.55f, 0.35f);
-
     private readonly HashSet<int> raiders = [];
 
     private float raidTimer = 360f;
@@ -38,7 +36,6 @@ public partial class GameWorld
             {
                 raidWarned = true;
                 raidClock = RaidPlan.Warning;
-                BroadcastBanner("Raiders are coming for your base", raidColor, 5f);
                 BroadcastCue("raidhorn");
             }
 
@@ -162,7 +159,6 @@ public partial class GameWorld
         {
             Manor.Deposit("scrap", Math.Max(1, total / 3));
             BroadcastManor();
-            BroadcastBanner("The raid was beaten back", new Color(0.7f, 1f, 0.7f), 4f);
             BroadcastCue("repelled");
             NoteProgress(ProgressEvent.RaidRepelled);
             HostRaidHeld();
@@ -172,7 +168,6 @@ public partial class GameWorld
         float share = raidFought ? 0f : RaidPlan.LossShare(remaining, total);
         if (share <= 0f)
         {
-            BroadcastBanner("The raiders gave up and left", new Color(0.7f, 1f, 0.7f), 4f);
             BroadcastCue("repelled", 0.7f);
             NoteProgress(ProgressEvent.RaidRepelled);
             HostRaidHeld();
@@ -187,8 +182,6 @@ public partial class GameWorld
         }
 
         BroadcastManor();
-        BroadcastBanner("Raiders broke into your base", raidColor, 5f);
         BroadcastCue("overrun");
-        BroadcastNotice(lost > 0 ? $"Raiders carried off {lost} items. More guards and defenses would hold them." : "Raiders got in but found little. More guards and defenses would hold them.");
     }
 }

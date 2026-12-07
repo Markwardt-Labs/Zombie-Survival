@@ -164,7 +164,7 @@ public partial class GameWorld
         foreach (Achievement achievement in AchievementCatalog.Unlockable(achievements, stats))
         {
             achievements.Add(achievement.Id);
-            ShowAchievement(achievement);
+            OnAchievement();
             if (HasPeers)
             {
                 Rpc(nameof(RpcAchievement), achievement.Id);
@@ -172,10 +172,9 @@ public partial class GameWorld
         }
     }
 
-    private void ShowAchievement(Achievement achievement)
+    private void OnAchievement()
     {
         Discover(DiscoveryFlag.Awards);
-        Hud.ShowAchievement(achievement);
         PlayCue("objective", 0.8f);
         Hud.RefreshJournal();
     }
@@ -219,7 +218,7 @@ public partial class GameWorld
         }
     }
 
-    /// <summary>Shows the next hint whose condition holds, if there is one, as a small notice.</summary>
+    /// <summary>Shows the next hint whose condition holds, if there is one, into the Hints tab of the journal.</summary>
     private bool OfferHint(double seconds)
     {
         if (HintPlan.Next(Progress.HintsShown, HintNow()) is not { } hint)
@@ -230,7 +229,6 @@ public partial class GameWorld
         Progress.ShowHint(hint.Id);
         Discover(DiscoveryFlag.Hints);
         hintShownAt = seconds;
-        Hud.Banner2($"New hint: {hint.Title} ({KeyBindings.Label(GameInput.Journal)}, Hints)", 7f);
         Hud.RefreshJournal();
         return true;
     }
@@ -372,7 +370,7 @@ public partial class GameWorld
     {
         if (built && AchievementCatalog.Find(id) is { } achievement && achievements.Add(id))
         {
-            ShowAchievement(achievement);
+            OnAchievement();
         }
     }
 }

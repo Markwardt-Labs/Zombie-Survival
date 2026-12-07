@@ -17,7 +17,7 @@ public static class Shelters
     public static bool IsInterior(string id)
         => interior.Contains(id);
 
-    /// <summary>Returns whether an outdoor prop can be hidden in or behind.</summary>
+    /// <summary>Returns whether an outdoor prop can be hidden in: only things a person fits inside (a dumpster, a vehicle, a toilet cabin, a container), never behind.</summary>
     public static bool IsStreet(string id)
         => street.Contains(id);
 }

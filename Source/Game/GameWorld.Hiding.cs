@@ -54,7 +54,6 @@ public partial class GameWorld
     private Interaction? ShelterInteraction(ZoneInfo zone)
     {
         string? name = null;
-        bool inside = true;
         Vector2 position = Local.Position;
         if (zone.IsRoom)
         {
@@ -75,7 +74,6 @@ public partial class GameWorld
         }
         else
         {
-            inside = false;
             foreach (StreetProp prop in zone.StreetProps)
             {
                 if (!Shelters.IsStreet(prop.Id))
@@ -102,6 +100,6 @@ public partial class GameWorld
             return new Interaction { Prompt = "Zombies are too close to hide", Primary = static () => { } };
         }
 
-        return new Interaction { Prompt = inside ? $"E  Hide in the {name}" : $"E  Hide behind the {name}", Primary = HideAway };
+        return new Interaction { Prompt = $"E  Hide in the {name}", Primary = HideAway };
     }
 }

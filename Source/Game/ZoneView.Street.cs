@@ -150,6 +150,15 @@ public sealed partial class ZoneView
         }
     }
 
+    private static void Fade(DrawLayer layer, float x, float y, float width, int rows, float from, float to)
+    {
+        for (int i = 0; i < rows; i++)
+        {
+            float alpha = Mathf.Lerp(from, to, (i + 0.5f) / rows);
+            layer.DrawRect(new Rect2(x, y + i, width, 1), new Color(0.03f, 0.02f, 0.07f, alpha));
+        }
+    }
+
     private void PaintChunk(DrawLayer layer, int index, float x0, float x1)
     {
         GroundSet ground = ArtLibrary.Ground;
@@ -176,10 +185,14 @@ public sealed partial class ZoneView
         }
 
         layer.DrawTextureRect(ground.Sidewalk, new Rect2(x0, baseY, width, 36), true);
-        layer.DrawRect(new Rect2(x0, baseY, width, 3), new Color(0, 0, 0, 0.45f));
+        // Shadow of the buildings across the pavement, fading with distance from the wall.
+        Fade(layer, x0, baseY, width, 12, 0.5f, 0f);
         layer.DrawTextureRect(ground.Curb, new Rect2(x0, baseY + 36, width, 12), true);
         layer.DrawTextureRect(ground.Asphalt, new Rect2(x0, baseY + 48, width, 64), true);
-        layer.DrawRect(new Rect2(x0, baseY + 50, width, 2), new Color(0, 0, 0, 0.25f));
+        // The curb shades the road beside it, and the road darkens toward the foreground fence.
+        Fade(layer, x0, baseY + 50, width, 10, 0.34f, 0f);
+        Fade(layer, x0, baseY + 80, width, 32, 0f, 0.2f);
+        Fade(layer, x0, baseY + 124, width, 26, 0f, 0.14f);
         layer.DrawTextureRect(ground.Curb, new Rect2(x0, baseY + 112, width, 12), true);
         layer.DrawTextureRect(ground.Sidewalk, new Rect2(x0, baseY + 124, width, 26), true);
         for (float dash = x0 + 20; dash < x1; dash += 64)

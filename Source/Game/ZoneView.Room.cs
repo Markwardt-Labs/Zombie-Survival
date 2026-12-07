@@ -131,8 +131,11 @@ public sealed partial class ZoneView
             layer.DrawTextureRect(ArtLibrary.Floor(section.Type, section.Seed), new Rect2(section.X0, section.Y0, section.Width, section.Y1 - section.Y0 + (front ? 4f : 0f)), true);
         }
 
-        layer.DrawRect(new Rect2(0, ZoneInfo.FloorTop, width, 10), new Color(0, 0, 0, 0.28f));
-        layer.DrawRect(new Rect2(0, ZoneInfo.FloorTop, width, 14), new Color(0, 0, 0, 0.12f));
+        // Depth: the ceiling darkens the top of the back wall, the wall shades the floor along its foot and the floor darkens toward the viewer.
+        Fade(layer, 0, 0, width, 26, 0.42f, 0f);
+        Fade(layer, 0, ZoneInfo.FloorTop, width, 18, 0.36f, 0f);
+        float nearEdge = Zone.Floor.End.Y;
+        Fade(layer, 0, nearEdge - 46, width, 46, 0f, 0.2f);
         foreach (Doorway doorway in Zone.Doorways)
         {
             Rect2 threshold = doorway.Horizontal

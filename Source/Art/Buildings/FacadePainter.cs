@@ -177,7 +177,40 @@ public static class FacadePainter
 
         f.C.Outline(f.Ink);
         f.Finish();
+        Shade(f.C);
         return f;
+    }
+
+    /// <summary>Adds depth to a finished facade: a soft shadow where the wall meets the ground, a faint fall off toward the foot and a shaded edge on the right side so neighbours read as separate volumes.</summary>
+    private static void Shade(FacadeCanvas c)
+    {
+        int height = c.Height;
+        for (int y = 0; y < height; y++)
+        {
+            float fall = 0.07f * (y / (float)height);
+            float foot = Math.Max(0f, 1f - ((height - 1 - y) / 18f));
+            float alpha = fall + (0.2f * foot * foot);
+            int last = -1;
+            for (int x = 0; x < c.Width; x++)
+            {
+                if (c.Solid(x, y))
+                {
+                    last = x;
+                    if (alpha > 0.01f)
+                    {
+                        c.Set(x, y, new Color(0.04f, 0.02f, 0.08f, alpha));
+                    }
+                }
+            }
+
+            for (int k = 1; k <= 4 && last - k >= 0; k++)
+            {
+                if (c.Solid(last - k, y))
+                {
+                    c.Set(last - k, y, new Color(0.04f, 0.02f, 0.08f, 0.15f * (1f - ((k - 1) / 4f))));
+                }
+            }
+        }
     }
 
     private static int ClampWidth(BuildingKind kind, int width)

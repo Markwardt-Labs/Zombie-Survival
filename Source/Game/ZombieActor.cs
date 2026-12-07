@@ -158,6 +158,7 @@ public partial class ZombieActor : Node2D
     {
         float dt = (float)delta;
         sprite.Step(dt);
+        ZIndex = world.ActorLayer(Zone, Position);
         if (IsPuppet)
         {
             UpdatePuppet(dt);

@@ -799,6 +799,38 @@ public partial class AutoPilot : Node
             await Hold(horizontal ? GameInput.Up : GameInput.Right, 1.2);
             GD.Print($"{kind} walking into an open door: {near} -> {world.Local.Position}");
             Shot($"doorway_{kind}_through");
+            if (horizontal)
+            {
+                door.Open = false;
+                world.DebugTeleport(floor.Id, new Vector2(doorway.X + doorway.HalfWidth + 20, doorway.Y - 8));
+                await Wait(0.4);
+                Shot("doorway_cross_beside_back");
+                world.DebugTeleport(floor.Id, new Vector2(doorway.X, doorway.Y - 10));
+                await Wait(0.4);
+                Shot("doorway_cross_behind");
+                door.Open = true;
+                world.DebugTeleport(floor.Id, new Vector2(doorway.X, doorway.Y + 3));
+                await Wait(0.4);
+                Shot("doorway_cross_in_gap");
+            }
+            else
+            {
+                float top = doorway.Y - doorway.HalfWidth;
+                door.Open = false;
+                world.DebugTeleport(floor.Id, new Vector2(doorway.X + 16, top + 40));
+                await Wait(0.4);
+                Shot("doorway_side_beside_shut");
+                door.Open = true;
+                world.DebugTeleport(floor.Id, new Vector2(doorway.X, top + 24));
+                await Wait(0.4);
+                Shot("doorway_side_inside");
+                world.DebugTeleport(floor.Id, new Vector2(doorway.X + (doorway.Swing * 40), top + 14));
+                await Wait(0.4);
+                Shot("doorway_side_behind_leaf");
+                world.DebugTeleport(floor.Id, new Vector2(doorway.X + (doorway.Swing * 40), top + 30));
+                await Wait(0.4);
+                Shot("doorway_side_front_leaf");
+            }
         }
     }
 

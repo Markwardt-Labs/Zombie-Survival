@@ -10,6 +10,26 @@ public partial class GameWorld
     private bool StartsOpen(int doorId)
         => SeededRandom.From(Seed, 77, doorId).Chance(doorwayOpenShare);
 
+    /// <summary>Returns the draw layer of something standing at a point of a zone. The door painted over a wall running front to back sits one layer up, so anyone in front of it (nearer the viewer than its foot) is lifted above it and anyone behind it stays under.</summary>
+    public int ActorLayer(int zone, Vector2 foot)
+    {
+        foreach (Doorway doorway in City.Zones[zone].Doorways)
+        {
+            if (doorway.Horizontal || Math.Abs(foot.X - doorway.X) >= DoorFace.Half + 14f)
+            {
+                continue;
+            }
+
+            float doorFoot = doorway.Y - doorway.HalfWidth + DoorFace.FootOffset;
+            if (foot.Y > doorFoot && foot.Y < doorFoot + DoorFace.DoorHeight + 8f)
+            {
+                return 2;
+            }
+        }
+
+        return 0;
+    }
+
     /// <summary>Returns whether anyone stands in or beside a doorway, so its door cannot be shut without trapping them.</summary>
     public bool DoorwayOccupied(int zone, Doorway doorway)
     {

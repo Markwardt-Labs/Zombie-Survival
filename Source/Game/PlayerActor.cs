@@ -108,6 +108,7 @@ public partial class PlayerActor : Node2D
         float dt = (float)delta;
         sprite.Step(dt);
         UpdateBeam();
+        ZIndex = world.ActorLayer(Zone, Position);
         if (IsLocal)
         {
             UpdateLocal(dt);

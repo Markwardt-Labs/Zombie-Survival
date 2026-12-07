@@ -15,17 +15,12 @@ public sealed record StatusLine(string Name, string Text, StatusSeverity Severit
 public static class CharacterModel
 {
     /// <summary>Returns the statuses the survivor has, with what each does, or a single healthy line when there is none.</summary>
-    public static IReadOnlyList<StatusLine> Statuses(bool infected, bool sick, float sickLeft, float healthFraction)
+    public static IReadOnlyList<StatusLine> Statuses(bool sick, float sickLeft, float healthFraction)
     {
         List<StatusLine> lines = [];
-        if (infected)
-        {
-            lines.Add(new StatusLine("Infected", "Health drains slowly and stamina comes back 40 percent slower. Antiseptic, a medkit or antibiotics cure it.", StatusSeverity.Serious));
-        }
-
         if (sick)
         {
-            lines.Add(new StatusLine("Sick", $"Slower walking, half healing and slower stamina for {Math.Ceiling(sickLeft):0} more seconds. It passes with time.", StatusSeverity.Warning));
+            lines.Add(new StatusLine("Sick", $"Slower walking, half healing and slower stamina for {Math.Ceiling(sickLeft):0} more seconds. It passes with time, or antiseptic, a medkit or antibiotics cure it.", StatusSeverity.Warning));
         }
 
         if (healthFraction < 0.25f)

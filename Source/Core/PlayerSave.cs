@@ -9,9 +9,6 @@ public sealed record PlayerSave
 
     public float Health { get; init; } = 100;
 
-    /// <summary>Gets whether the player is infected.</summary>
-    public bool Infected { get; init; }
-
     /// <summary>Gets the seconds of water sickness left.</summary>
     public float Sick { get; init; }
 
@@ -32,5 +29,5 @@ public sealed record PlayerSave
 
     /// <summary>Returns the profile the host keeps for a client who left: the latest bag it knows (or the one they joined with), their skills, notes, health, spot and respawn, and the illness and tracking they joined with, which only their own machine could change.</summary>
     public static PlayerSave Departed(PlayerSave? before, InventoryData? bag, Dictionary<string, int> skills, List<NoteRead> notes, float health, int zone, Vector2 spot, int respawn)
-        => new() { Inventory = bag ?? before?.Inventory ?? new InventoryData(), Tracking = before?.Tracking ?? string.Empty, Infected = before?.Infected ?? false, Sick = before?.Sick ?? 0f, Skills = skills, Notes = notes, Health = Math.Max(40f, health), Zone = zone, X = spot.X, Y = spot.Y, Respawn = respawn };
+        => new() { Inventory = bag ?? before?.Inventory ?? new InventoryData(), Tracking = before?.Tracking ?? string.Empty, Sick = before?.Sick ?? 0f, Skills = skills, Notes = notes, Health = Math.Max(40f, health), Zone = zone, X = spot.X, Y = spot.Y, Respawn = respawn };
 }

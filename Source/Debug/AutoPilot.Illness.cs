@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class AutoPilot
 {
-    /// <summary>Gets infected by hits, loses health, is cured with antiseptic and gets sick from dirty water but not from purified water, with screenshots of the status label.</summary>
+    /// <summary>Gets sick from dirty water but not from purified water, with screenshots of the status label.</summary>
     private async Task Illness(GameWorld world)
     {
         world.DebugTeleport(3, new Vector2(1200, CityMap.LaneY));
@@ -12,31 +12,8 @@ public partial class AutoPilot
         world.DebugGive("soda", 3);
         await Wait(0.8);
         Shot("illness_start");
-        int hits = 0;
-        while (!world.Illness.Infected && hits < 40)
-        {
-            world.HurtPlayer(world.Local, 1f, 1f, ZombieKind.Drowned);
-            hits++;
-            await Wait(0.6);
-        }
-
-        world.DebugHeal();
-        float health = world.Local.Health;
-        GD.Print($"infected={world.Illness.Infected} after {hits} drowned hits, health={health:0}");
-        await Wait(0.5);
-        Shot("illness_infected");
-        await Wait(8.5);
-        GD.Print($"after 8 s: health={world.Local.Health:0} (was {health:0}) stamina factor={world.IllnessStamina:0.00}");
-        Shot("illness_draining");
-        world.Local.Health = 12f;
-        await Wait(9.0);
-        GD.Print($"floor: health={world.Local.Health:0}");
-        int antiseptic = Array.FindIndex(world.Local.Bag.Slots, s => s != null && s.Id == "antiseptic");
-        world.UseSlot(antiseptic);
-        await Wait(0.6);
-        GD.Print($"cured={!world.Illness.Infected}");
-        Shot("illness_cured");
-
+        world.UseSlot(Array.FindIndex(world.Local.Bag.Slots, s => s != null && s.Id == "antiseptic"));
+        GD.Print($"hits never infect: sick={world.Illness.Sick}");
         int drinks = 0;
         while (!world.Illness.Sick && drinks < 30)
         {
@@ -54,7 +31,7 @@ public partial class AutoPilot
         await Wait(2.0);
         Input.ActionRelease(GameInput.Right);
         GD.Print($"sick walk: {world.Local.Position.X - x:0} px in 2 s");
-        world.Illness.Load(false, 0f);
+        world.Illness.Load(0f);
         int sickAfterPurified = 0;
         for (int i = 0; i < 30; i++)
         {

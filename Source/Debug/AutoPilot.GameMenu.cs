@@ -71,7 +71,7 @@ public partial class AutoPilot
             world.DebugAddRequests();
             world.DebugMarkStory(["group_three"]);
             await Wait(9.0);
-            world.Illness.Infect();
+            world.Illness.Sicken(IllnessRules.SickSeconds);
             world.Local.Health = 41f;
             world.Local.Stamina = 63f;
             await Wait(0.8);

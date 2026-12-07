@@ -236,10 +236,9 @@ public class NetworkSyncTests(Node testScene) : TestClass(testScene)
     [Test]
     public void AClientWhoLeavesWithoutChangingTheirBagKeepsTheBagTheyJoinedWith()
     {
-        PlayerSave joined = new() { Inventory = new InventoryData { Slots = [new ItemStack { Id = "pistol", Loaded = 6 }] }, Infected = true, Sick = 12f, Tracking = "Food", Respawn = 4 };
+        PlayerSave joined = new() { Inventory = new InventoryData { Slots = [new ItemStack { Id = "pistol", Loaded = 6 }] }, Sick = 12f, Tracking = "Food", Respawn = 4 };
         PlayerSave kept = PlayerSave.Departed(joined, null, new Dictionary<string, int> { ["Melee"] = 5 }, [], 100f, 2, new Vector2(10f, 20f), 4);
         kept.Inventory.Slots.Single()!.Loaded.ShouldBe(6);
-        kept.Infected.ShouldBeTrue();
         kept.Sick.ShouldBe(12f);
         kept.Tracking.ShouldBe("Food");
         kept.Skills["Melee"].ShouldBe(5);
@@ -257,6 +256,5 @@ public class NetworkSyncTests(Node testScene) : TestClass(testScene)
         kept.Health.ShouldBe(40f);
         PlayerSave fresh = PlayerSave.Departed(null, null, [], [], 100f, 0, Vector2.Zero, -1);
         fresh.Inventory.Slots.ShouldBeEmpty();
-        fresh.Infected.ShouldBeFalse();
     }
 }

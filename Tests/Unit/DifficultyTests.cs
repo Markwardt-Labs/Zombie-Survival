@@ -15,7 +15,6 @@ public class DifficultyTests(Node testScene) : TestClass(testScene)
         normal.RaidFrequency.ShouldBe(1f);
         normal.EventFrequency.ShouldBe(1f);
         normal.HostileFrequency.ShouldBe(1f);
-        normal.InfectionChance.ShouldBe(1f);
         foreach (int count in new[] { 0, 1, 2, 7, 36 })
         {
             normal.Zombies(count).ShouldBe(count);
@@ -26,7 +25,6 @@ public class DifficultyTests(Node testScene) : TestClass(testScene)
         normal.EventCooldown(333f).ShouldBe(333f);
         normal.ScoutInterval(410f).ShouldBe(410f);
         normal.Damage(17.5f).ShouldBe(17.5f);
-        normal.Infection(0.12f).ShouldBe(0.12f);
         SeededRandom random = SeededRandom.From(5, 6);
         List<(string Id, int Count)> loot = [("beans", 2), ("scrap", 3)];
         normal.Loot(loot, random).ShouldBeSameAs(loot);
@@ -51,20 +49,18 @@ public class DifficultyTests(Node testScene) : TestClass(testScene)
             harder.RaidFrequency.ShouldBeGreaterThan(easier.RaidFrequency);
             harder.EventFrequency.ShouldBeGreaterThan(easier.EventFrequency);
             harder.HostileFrequency.ShouldBeGreaterThan(easier.HostileFrequency);
-            harder.InfectionChance.ShouldBeGreaterThan(easier.InfectionChance);
             harder.RaidInterval(600f).ShouldBeLessThan(easier.RaidInterval(600f));
         }
     }
 
     [Test]
-    public void ScalingKeepsAtLeastOneAndCapsInfection()
+    public void ScalingKeepsAtLeastOne()
     {
         DifficultyRules easy = DifficultyRules.For(DifficultyLevel.Easy);
         easy.Zombies(1).ShouldBe(1);
         easy.Zombies(0).ShouldBe(0);
         easy.Zombies(10).ShouldBe(8);
         DifficultyRules.For(DifficultyLevel.Nightmare).Zombies(10).ShouldBe(14);
-        DifficultyRules.For(DifficultyLevel.Nightmare).Infection(0.6f).ShouldBe(1f);
         DifficultyRules.For(99).ShouldBeSameAs(DifficultyRules.Normal);
         DifficultyRules.For((int)DifficultyLevel.Hard).Level.ShouldBe(DifficultyLevel.Hard);
     }

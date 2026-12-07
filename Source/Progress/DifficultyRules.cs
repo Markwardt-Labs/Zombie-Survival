@@ -13,7 +13,7 @@ public sealed record DifficultyRules
         {
             Level = DifficultyLevel.Easy,
             Name = "Easy",
-            Description = "Weaker zombies in fewer numbers, more loot, gentler raids and rarer infection.",
+            Description = "Weaker zombies in fewer numbers, more loot, gentler raids.",
             ZombieHealth = 0.8f,
             ZombieDensity = 0.8f,
             DetectRange = 0.85f,
@@ -23,7 +23,6 @@ public sealed record DifficultyRules
             RaidFrequency = 0.8f,
             EventFrequency = 0.9f,
             HostileFrequency = 0.7f,
-            InfectionChance = 0.6f,
         },
         Normal,
         new()
@@ -40,13 +39,12 @@ public sealed record DifficultyRules
             RaidFrequency = 1.25f,
             EventFrequency = 1.15f,
             HostileFrequency = 1.3f,
-            InfectionChance = 1.5f,
         },
         new()
         {
             Level = DifficultyLevel.Nightmare,
             Name = "Nightmare",
-            Description = "Brutal zombies in swarms, scarce loot, relentless raids and enemy survivors, and infection is likely.",
+            Description = "Brutal zombies in swarms, scarce loot, relentless raids and enemy survivors.",
             ZombieHealth = 1.6f,
             ZombieDensity = 1.4f,
             DetectRange = 1.3f,
@@ -56,7 +54,6 @@ public sealed record DifficultyRules
             RaidFrequency = 1.6f,
             EventFrequency = 1.3f,
             HostileFrequency = 1.7f,
-            InfectionChance = 2.2f,
         },
     ];
 
@@ -94,9 +91,6 @@ public sealed record DifficultyRules
     /// <summary>Gets the factor on how often enemy survivors turn up.</summary>
     public float HostileFrequency { get; init; } = 1f;
 
-    /// <summary>Gets the factor on the odds that a zombie hit infects.</summary>
-    public float InfectionChance { get; init; } = 1f;
-
     /// <summary>Returns the rules of a difficulty.</summary>
     public static DifficultyRules For(DifficultyLevel level)
         => All.FirstOrDefault(d => d.Level == level) ?? Normal;
@@ -124,10 +118,6 @@ public sealed record DifficultyRules
     /// <summary>Returns the seconds between scouts scaled for how often enemy survivors come.</summary>
     public float ScoutInterval(float seconds)
         => seconds / HostileFrequency;
-
-    /// <summary>Returns the odds that a hit infects, from the odds of the kind of zombie.</summary>
-    public float Infection(float chance)
-        => Math.Min(1f, chance * InfectionChance);
 
     /// <summary>Returns the damage a player takes from a hit.</summary>
     public float Damage(float damage)

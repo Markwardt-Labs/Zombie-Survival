@@ -263,12 +263,12 @@ public class MenuTests(Node testScene) : TestClass(testScene)
     [Test]
     public void StatusesDescribeWhatIsWrong()
     {
-        CharacterModel.Statuses(false, false, 0f, 1f).Single().Severity.ShouldBe(StatusSeverity.Good);
-        IReadOnlyList<StatusLine> bad = CharacterModel.Statuses(true, true, 12.2f, 0.2f);
-        bad.Select(s => s.Name).ShouldBe(["Infected", "Sick", "Badly hurt"]);
-        bad[1].Text.ShouldContain("13");
+        CharacterModel.Statuses(false, 0f, 1f).Single().Severity.ShouldBe(StatusSeverity.Good);
+        IReadOnlyList<StatusLine> bad = CharacterModel.Statuses(true, 12.2f, 0.2f);
+        bad.Select(s => s.Name).ShouldBe(["Sick", "Badly hurt"]);
+        bad[0].Text.ShouldContain("13");
         bad.ShouldAllBe(s => s.Text.Length > 20);
-        CharacterModel.Statuses(false, false, 0f, 0.5f).Single().Name.ShouldBe("Wounded");
+        CharacterModel.Statuses(false, 0f, 0.5f).Single().Name.ShouldBe("Wounded");
         CharacterModel.HealthWord(1f).ShouldBe("Healthy");
         CharacterModel.HealthWord(0.7f).ShouldBe("Bruised");
         CharacterModel.HealthWord(0.3f).ShouldBe("Wounded");

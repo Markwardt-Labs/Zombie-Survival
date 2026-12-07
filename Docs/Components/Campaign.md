@@ -30,7 +30,7 @@ The Vehicle Bay (Fuel source, scrap, planks, nails and 4 fuel cans) gives a vehi
 
 ## Illness
 
-Zombie hits infect with 12 percent (30 percent for a bloater or a drowned one, and 6 percent per tick of poison gas). An infection takes 1 health every 4 seconds, never below 10, and slows stamina recovery by 40 percent until antiseptic, antibiotics or a medkit is used. Drinking `water` or `soda` makes the player sick for 60 seconds (15 percent slower, 20 percent slower stamina, healing from items halved) with 35 percent unless the Water source is connected and the Water Purifier built; purified water, clean water and tea never do. At the base the same lack of safe water gives every fed survivor a 20 percent chance to miss the meal. `IllnessRules` holds the numbers and `IllnessState` the local state; the HUD shows `Infected` or `Sick` in the top left.
+Survivors are immune: zombie hits and gas never infect them and nobody turns into a zombie. Drinking `water` or `soda` makes the player sick for 60 seconds (15 percent slower, 20 percent slower stamina, healing from items halved) with 35 percent unless the Water source is connected and the Water Purifier built; purified water, clean water and tea never do. At the base the same lack of safe water gives every fed survivor a 20 percent chance to miss the meal. `IllnessRules` holds the numbers and `IllnessState` the local state; antiseptic, antibiotics and medkits cure sickness; the HUD shows `Sick` in the top left.
 
 ## Compass
 

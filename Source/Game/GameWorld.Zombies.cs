@@ -498,7 +498,7 @@ public partial class GameWorld
     }
 
     /// <summary>Hurts a player, wherever their machine is.</summary>
-    public void HurtPlayer(PlayerActor player, float damage, float directionX, ZombieKind? source = null)
+    public void HurtPlayer(PlayerActor player, float damage, float directionX)
     {
         if (hurtCooldowns.GetValueOrDefault(player.PeerId) > 0f)
         {
@@ -506,11 +506,6 @@ public partial class GameWorld
         }
 
         hurtCooldowns[player.PeerId] = 0.5f;
-        if (source is { } kind)
-        {
-            RollInfection(player, kind);
-        }
-
         if (player.IsLocal)
         {
             ApplyLocalHurt(damage, directionX);

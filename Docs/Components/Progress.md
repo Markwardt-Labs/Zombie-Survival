@@ -18,7 +18,7 @@ The Journal tab (J) has seven pages: Requests, Notes, Goals (every open objectiv
 
 ## Difficulty
 
-The Start dialog has Easy, Normal, Hard and Nightmare buttons with a tooltip and a description line. The choice is in `GameSession.Difficulty`, stored in `SaveData.Difficulty` (a loaded game keeps it), sent in the welcome message and exposed as `GameWorld.Difficulty`, a `DifficultyRules`. Multipliers: zombie health, zombie density (buildings, skirmishes, hordes, lairs, events), detect range, damage taken, loot amount (each stack, never an empty search), raid size, raid frequency, event frequency, hostile scout frequency and infection chance. Normal is all ones and changes nothing, not even the random numbers the loot uses.
+The Start dialog has Easy, Normal, Hard and Nightmare buttons with a tooltip and a description line. The choice is in `GameSession.Difficulty`, stored in `SaveData.Difficulty` (a loaded game keeps it), sent in the welcome message and exposed as `GameWorld.Difficulty`, a `DifficultyRules`. Multipliers: zombie health, zombie density (buildings, skirmishes, hordes, lairs, events), detect range, damage taken, loot amount (each stack, never an empty search), raid size, raid frequency, event frequency, hostile scout frequency. Normal is all ones and changes nothing, not even the random numbers the loot uses.
 
 ## Hints
 

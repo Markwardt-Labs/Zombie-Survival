@@ -628,17 +628,7 @@ public partial class AutoPilot
     private async Task SoakIllness(GameWorld world)
     {
         world.DebugTeleport(3, new Vector2(1800, CityMap.LaneY));
-        world.DebugGive("antiseptic", 1);
         world.DebugGive("water", 4);
-        for (int i = 0; i < 25 && !world.Illness.Infected; i++)
-        {
-            world.HurtPlayer(world.Local, 1f, 1f, ZombieKind.Drowned);
-            await Wait(0.6);
-        }
-
-        GD.Print($"SOAK infected={world.Illness.Infected}");
-        Shot("soak_infected");
-        world.UseSlot(Array.FindIndex(world.Local.Bag.Slots, s => s != null && s.Id == "antiseptic"));
         for (int i = 0; i < 20 && !world.Illness.Sick; i++)
         {
             world.DebugGive("water", 1);
@@ -648,7 +638,7 @@ public partial class AutoPilot
         await Wait(0.5);
         GD.Print($"SOAK sick={world.Illness.Sick}");
         Shot("soak_sick");
-        world.Illness.Load(false, 0f);
+        world.Illness.Load(0f);
         world.DebugHeal();
     }
 

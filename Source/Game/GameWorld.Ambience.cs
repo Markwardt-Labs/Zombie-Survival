@@ -20,10 +20,6 @@ public partial class GameWorld
 
     private float thunderTimer = -1f;
 
-    private float coughTimer = -1f;
-
-    private bool wasInfected;
-
     /// <summary>Plays a sound for the local player alone at the same loudness wherever it came from, such as a chime for a banner.</summary>
     public void PlayCue(string name, float volume = 1f)
     {
@@ -114,7 +110,6 @@ public partial class GameWorld
         }
 
         TickThunder(dt, zone.Kind, storm);
-        TickCough(dt);
     }
 
     private void TickThunder(float dt, ZoneKind kind, bool storm)
@@ -136,29 +131,6 @@ public partial class GameWorld
             thunderTimer = ambienceRandom.Range(12f, 35f);
             float volume = kind switch { ZoneKind.Street or ZoneKind.Yard => 0.8f, ZoneKind.Room => 0.4f, _ => 0.15f };
             PlayCue("thunder", volume);
-        }
-    }
-
-    private void TickCough(float dt)
-    {
-        bool infected = Illness.Infected && !Local.Dead;
-        if (infected && !wasInfected)
-        {
-            PlayCue("cough", 0.7f);
-            coughTimer = ambienceRandom.Range(20f, 40f);
-        }
-
-        wasInfected = infected;
-        if (!infected)
-        {
-            return;
-        }
-
-        coughTimer -= dt;
-        if (coughTimer <= 0f)
-        {
-            coughTimer = ambienceRandom.Range(20f, 45f);
-            PlayCue("cough", 0.6f);
         }
     }
 }

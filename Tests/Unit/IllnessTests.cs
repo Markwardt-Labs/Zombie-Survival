@@ -6,16 +6,7 @@ public class IllnessTests(Node testScene) : TestClass(testScene)
         => new() { Id = id, Zone = 0, Position = Vector2.Zero, Name = $"Person{id}", Trade = SurvivorTrade.Scout, Personality = "Quiet.", Look = new SurvivorLook(), Cost = [] };
 
     [Test]
-    public void ZombieHitsInfectAtTwelvePercentAndFoulOnesMore()
-    {
-        IllnessRules.InfectionChance(ZombieKind.Walker).ShouldBe(0.12f);
-        IllnessRules.InfectionChance(ZombieKind.Brute).ShouldBe(0.12f);
-        IllnessRules.InfectionChance(ZombieKind.Bloater).ShouldBeGreaterThan(0.12f);
-        IllnessRules.InfectionChance(ZombieKind.Drowned).ShouldBeGreaterThan(0.12f);
-    }
-
-    [Test]
-    public void AntisepticAntibioticsAndMedkitsCure()
+    public void AntisepticAntibioticsAndMedkitsCureSickness()
     {
         IllnessRules.Cures("antiseptic").ShouldBeTrue();
         IllnessRules.Cures("medkit").ShouldBeTrue();
@@ -48,10 +39,8 @@ public class IllnessTests(Node testScene) : TestClass(testScene)
     [Test]
     public void IllnessSlowsStaminaWalkingAndHealing()
     {
-        IllnessRules.StaminaFactor(false, false).ShouldBe(1f);
-        IllnessRules.StaminaFactor(true, false).ShouldBeLessThan(1f);
-        IllnessRules.StaminaFactor(false, true).ShouldBeLessThan(1f);
-        IllnessRules.StaminaFactor(true, true).ShouldBeLessThan(IllnessRules.StaminaFactor(true, false));
+        IllnessRules.StaminaFactor(false).ShouldBe(1f);
+        IllnessRules.StaminaFactor(true).ShouldBeLessThan(1f);
         IllnessRules.SpeedFactor(false).ShouldBe(1f);
         IllnessRules.SpeedFactor(true).ShouldBeLessThan(1f);
         IllnessRules.HealFactor(false).ShouldBe(1f);
@@ -59,38 +48,21 @@ public class IllnessTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void AnInfectionTakesOneHealthEveryFourSecondsAndNeverBelowTen()
+    public void TheCureEndsSicknessAndItRunsOut()
     {
         IllnessState state = new();
-        state.Tick(100f, 100f).ShouldBe(0f);
-        state.Infect().ShouldBeTrue();
-        state.Infect().ShouldBeFalse();
-        state.Tick(3.9f, 100f).ShouldBe(0f);
-        state.Tick(0.2f, 100f).ShouldBe(1f);
-        state.Tick(8f, 100f).ShouldBe(2f);
-        state.Tick(40f, 11f).ShouldBe(1f);
-        state.Tick(40f, 10f).ShouldBe(0f);
-        state.Tick(40f, 5f).ShouldBe(0f);
-        state.StaminaFactor.ShouldBeLessThan(1f);
-    }
-
-    [Test]
-    public void TheCureEndsTheDrainAndSicknessRunsOut()
-    {
-        IllnessState state = new();
-        state.Infect();
-        state.Cure().ShouldBeTrue();
         state.Cure().ShouldBeFalse();
-        state.Infected.ShouldBeFalse();
-        state.Tick(100f, 100f).ShouldBe(0f);
+        state.Sicken(IllnessRules.SickSeconds).ShouldBeTrue();
+        state.Cure().ShouldBeTrue();
+        state.Sick.ShouldBeFalse();
         state.Sicken(IllnessRules.SickSeconds).ShouldBeTrue();
         state.Sick.ShouldBeTrue();
         state.Sicken(30f).ShouldBeFalse();
         state.SpeedFactor.ShouldBeLessThan(1f);
         state.HealFactor.ShouldBe(0.5f);
-        state.Tick(59f, 100f);
+        state.Tick(59f);
         state.Sick.ShouldBeTrue();
-        state.Tick(1.5f, 100f);
+        state.Tick(1.5f);
         state.Sick.ShouldBeFalse();
         state.SpeedFactor.ShouldBe(1f);
     }
@@ -99,15 +71,13 @@ public class IllnessTests(Node testScene) : TestClass(testScene)
     public void TheStateSurvivesASave()
     {
         IllnessState state = new();
-        state.Load(true, 25f);
-        state.Infected.ShouldBeTrue();
+        state.Load(25f);
         state.SickLeft.ShouldBe(25f);
-        state.Load(false, -3f);
-        state.Infected.ShouldBeFalse();
+        state.Load(-3f);
         state.Sick.ShouldBeFalse();
-        PlayerSave save = new() { Infected = true, Sick = 12f };
-        JsonSerializer.Deserialize<PlayerSave>(JsonSerializer.Serialize(save))!.Infected.ShouldBeTrue();
-        JsonSerializer.Deserialize<PlayerSave>("{}")!.Infected.ShouldBeFalse();
+        PlayerSave save = new() { Sick = 12f };
+        JsonSerializer.Deserialize<PlayerSave>(JsonSerializer.Serialize(save))!.Sick.ShouldBe(12f);
+        JsonSerializer.Deserialize<PlayerSave>("{\"Infected\":true}")!.Sick.ShouldBe(0f);
     }
 
     [Test]

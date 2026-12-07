@@ -54,7 +54,7 @@ public partial class GameWorld
             Local.Bag.Load(saved.Inventory);
             Local.Health = Math.Max(30f, saved.Health);
             localRespawn = saved.Respawn;
-            Illness.Load(saved.Infected, saved.Sick);
+            Illness.Load(saved.Sick);
             LoadProfile(saved);
             Vector2 position = new(saved.X, saved.Y);
             bool valid = saved.Zone >= 0 && saved.Zone < City.Zones.Count && City.Zones[saved.Zone].CanStand(position);

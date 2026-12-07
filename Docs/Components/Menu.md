@@ -15,7 +15,7 @@ Tab opens one themed game menu (`MenuShell`, held by `GameHud`) with nine tabs: 
 
 ## Pages
 
-- Character: portrait, health, stamina and armor bars, status cards (`CharacterModel`: infected, sick, hurt) and the look summary. Change appearance swaps the page for the `CharacterEditor` (compact, with a live preview), Apply and Cancel. Nothing changes until Apply; then the sprite updates, the look is saved in the settings like the main menu's and sent to the peers by the existing look RPC (`GameWorld.ChangeLook`). Worn armor and the weapon are kept (`AppearanceDraft`).
+- Character: portrait, health, stamina and armor bars, status cards (`CharacterModel`: sick, hurt) and the look summary. Change appearance swaps the page for the `CharacterEditor` (compact, with a live preview), Apply and Cancel. Nothing changes until Apply; then the sprite updates, the look is saved in the settings like the main menu's and sent to the peers by the existing look RPC (`GameWorld.ChangeLook`). Worn armor and the weapon are kept (`AppearanceDraft`).
 - Inventory: the survivor with the Head, Body and Hand slots, the 16 slot bag grid, and the details of the selected item with Use or Equip, Reload, Recipes, Discard, Take off, and a row that moves the item to quick slot 1 to 8 (`InventoryModel`, `Inventory.Swap`).
 - Crafting: recipes grouped by category with filter chips and a Can make now toggle (`CraftingModel`). Rows are colored Ready, Short or Locked; the detail shows each ingredient as have over need, the station requirements and the reason a recipe cannot be made (`CraftBlocker`). Crafting itself still needs the base.
 - Skills, Journal (eight sub pages in a left list), Map (the survey) and People reuse the builders of the old panels.

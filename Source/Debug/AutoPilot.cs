@@ -495,7 +495,7 @@ public partial class AutoPilot : Node
     {
         CityMap city = world.City;
         ZoneInfo room = city.Zones.Where(z => z.IsRoom && !city.Buildings[z.BuildingId].IsManor && z.Windows.Any(w => w.Side == GateSide.North) && z.Windows.Any(w => w.Side is GateSide.West or GateSide.East)).OrderByDescending(z => z.Windows.Count).First();
-        ZoneInfo dark = city.Zones.First(z => z.IsRoom && !city.Buildings[z.BuildingId].IsManor && z.Windows.Count == 0);
+        ZoneInfo dark = city.Zones.FirstOrDefault(z => z.IsRoom && !city.Buildings[z.BuildingId].IsManor && z.Windows.Count == 0) ?? city.Zones.Where(z => z.IsRoom && !city.Buildings[z.BuildingId].IsManor).OrderBy(z => z.Windows.Count).First();
         GD.Print($"room {room.Name} {room.RoomType} windows {string.Join(",", room.Windows.Select(w => $"{w.Side}:{w.Kind}"))}; dark {dark.Name} {dark.RoomType}");
         foreach (float hour in new[] { 8f, 12f, 18.7f, 20.5f, 2f })
         {

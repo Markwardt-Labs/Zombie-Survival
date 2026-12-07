@@ -13,3 +13,5 @@ Only the back wall of a room shows full door and window graphics. On the front a
 Living figures shade skin with warm shadows that keep its saturation (`FigureBuffer.Shade`, `FigureRenderer.SkinShadow`), unlike cloth, whose shadows shift cool; the cool shift turned light skin grey. Zombie skin keeps the cool shadows.
 
 Facade painters record the front door leaf (`FacadeResult.DoorOpening`), and the street draws the open, broken and barricaded door over exactly that rectangle so it always lines up with the painted door. Painters never paint boards over windows or doors; a wrecked window is shattered instead.
+
+Room windows are part of the wall: they draw at z -1, above the wall and floor paint (z -2) and below the y-sorted entities (z 0), so furniture and people standing in front of a back wall window always cover it.

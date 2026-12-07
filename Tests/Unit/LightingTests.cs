@@ -169,4 +169,15 @@ public class LightingTests(Node testScene) : TestClass(testScene)
         bag.Slots[0]!.Durability.ShouldBe(ItemCatalog.Get("flashlight").Durability);
         ItemStack.Create("flashlight").Durability.ShouldBe(ItemCatalog.Get("flashlight").Durability);
     }
+
+    [Test]
+    public void WindowsDrawBehindPropsAndPeopleButAboveTheWallPaint()
+    {
+        CityMap map = CityMap.Generate(7);
+        ZoneInfo room = map.Zones.First(z => z.IsRoom && z.Windows.Count > 0);
+        RoomWindow window = new(room, room.Windows[0]);
+        window.ZIndex.ShouldBeLessThan(0);
+        window.ZIndex.ShouldBeGreaterThan(-2);
+        window.QueueFree();
+    }
 }

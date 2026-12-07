@@ -37,6 +37,9 @@ public sealed partial class RoomWindow : Node2D
         this.zone = zone;
         this.info = info;
         opening = Opening(zone, info);
+
+        // Windows are part of the wall: behind every prop and person, in front of the wall and floor paint.
+        ZIndex = -1;
         AddChild(new DrawLayer(PaintFrame, 0));
         pane = new DrawLayer(PaintGlass, 0) { LightMask = 2 };
         AddChild(pane);

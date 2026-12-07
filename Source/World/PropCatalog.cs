@@ -1,12 +1,16 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Every piece of furniture the interior generator can place. Sprites are painted per id and size.</summary>
-public static class PropCatalog
+public static partial class PropCatalog
 {
     private static readonly Dictionary<string, PropDef> props = Build();
 
     /// <summary>Gets all props.</summary>
     public static IReadOnlyCollection<PropDef> All => props.Values;
+
+    /// <summary>Looks a prop up by id without failing when it does not exist.</summary>
+    public static bool TryGet(string id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out PropDef? def)
+        => props.TryGetValue(id, out def);
 
     /// <summary>Looks a prop up by id.</summary>
     public static PropDef Get(string id)
@@ -49,7 +53,7 @@ public static class PropCatalog
             Back("register", "Register", 56, 40, 14, [RoomType.Shop, RoomType.Lobby, RoomType.Bar], ContainerKind.Register),
             Back("display_fridge", "Display Fridge", 40, 62, 14, [RoomType.Shop, RoomType.Bar], ContainerKind.Fridge),
             Floor("clothes_rack", "Clothes Rack", 44, 50, 10, [RoomType.Shop], ContainerKind.Wardrobe),
-            Floor("crate_stack", "Crates", 38, 34, 14, [RoomType.Storage, RoomType.Garage, RoomType.Shop, RoomType.Workshop], ContainerKind.Crate),
+            Floor("crate_stack", "Crates", 38, 34, 14, [RoomType.Storage, RoomType.Garage, RoomType.Workshop], ContainerKind.Crate),
             Floor("barrels", "Barrels", 30, 32, 12, [RoomType.Storage, RoomType.Garage, RoomType.Workshop], ContainerKind.Crate),
             Floor("shopping_cart", "Shopping Cart", 30, 30, 8, [RoomType.Shop], blocks: false),
             Floor("booth", "Booth", 64, 44, 14, [RoomType.Dining, RoomType.Bar]),
@@ -83,7 +87,7 @@ public static class PropCatalog
             Back("wall_clock", "Clock", 14, 14, 0, any, blocks: false, wallHeight: 66),
             Back("poster", "Poster", 22, 32, 0, any, blocks: false, wallHeight: 40),
             Flat("rug", "Rug", 76, 20, [RoomType.Living, RoomType.Bedroom, RoomType.Lobby, RoomType.Hall, RoomType.Library, RoomType.Sanctuary, RoomType.Dining]),
-            Floor("boxes", "Boxes", 30, 24, 10, any, ContainerKind.Crate),
+            Floor("boxes", "Boxes", 30, 24, 10, [RoomType.Storage, RoomType.Garage, RoomType.Workshop], ContainerKind.Crate),
             Floor("bin", "Bin", 16, 22, 8, any, blocks: false),
             Back("manor_fireplace", "Fireplace", 80, 72, 12, [RoomType.Manor]),
             Back("manor_table", "Banquet Table", 128, 40, 16, [RoomType.Manor]),
@@ -97,6 +101,7 @@ public static class PropCatalog
             Back("manor_cupboard", "Cupboard", 40, 64, 12, [RoomType.Manor]),
             Back("manor_armchair", "Armchair", 36, 38, 14, [RoomType.Manor]),
         ];
+        list.AddRange(Extra());
         return list.ToDictionary(p => p.Id);
     }
 

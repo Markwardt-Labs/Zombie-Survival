@@ -3,17 +3,12 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Decides what is found when a container is searched.</summary>
 public static class LootTable
 {
-    /// <summary>Rolls the contents of a container, deterministically for a random source.</summary>
+    /// <summary>Rolls the contents of a container, deterministically for a random source. A searched container always gives at least one item.</summary>
     public static List<(string Id, int Count)> Roll(SeededRandom random, ContainerKind kind, BuildingType building)
     {
         List<(string Id, int Count)> found = [];
         (string Id, float Weight)[] table = Table(kind);
-        if (random.Chance(EmptyChance(kind)))
-        {
-            return found;
-        }
-
-        int rolls = random.Chance(0.35f) ? 2 : 1;
+        int rolls = random.Chance(0.45f) ? 2 : 1;
         if (kind is ContainerKind.Safe or ContainerKind.Trunk && random.Chance(0.5f))
         {
             rolls++;
@@ -35,17 +30,6 @@ public static class LootTable
 
         return found;
     }
-
-    private static float EmptyChance(ContainerKind kind)
-        => kind switch
-        {
-            ContainerKind.Safe => 0.05f,
-            ContainerKind.Medical => 0.2f,
-            ContainerKind.Crate => 0.25f,
-            ContainerKind.Desk or ContainerKind.Drawers => 0.4f,
-            ContainerKind.Bookcase => 0.5f,
-            _ => 0.3f,
-        };
 
     private static float BuildingBoost(BuildingType building, string item)
     {

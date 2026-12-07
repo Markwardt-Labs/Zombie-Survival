@@ -1,33 +1,8 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Builds the unique floor plan, furniture and containers of a building from its seed.</summary>
-public sealed class InteriorGenerator
+public sealed partial class InteriorGenerator
 {
-    private static readonly Dictionary<RoomType, (string Id, int Count)[]> required = new()
-    {
-        [RoomType.Living] = [("sofa", 1), ("tv_stand", 1)],
-        [RoomType.Kitchen] = [("fridge", 1), ("stove", 1), ("sink_counter", 1)],
-        [RoomType.Bedroom] = [("bed", 1), ("nightstand", 1)],
-        [RoomType.Bathroom] = [("toilet", 1), ("bath_sink", 1), ("bathtub", 1)],
-        [RoomType.Office] = [("desk", 1), ("filing_cabinet", 1)],
-        [RoomType.Shop] = [("shelf_goods", 2), ("register", 1)],
-        [RoomType.Dining] = [("booth", 2), ("round_table", 1)],
-        [RoomType.Storage] = [("rack_shelving", 1), ("crate_stack", 1)],
-        [RoomType.Medical] = [("hospital_bed", 2), ("med_cabinet", 1)],
-        [RoomType.Classroom] = [("chalkboard", 1), ("school_desk", 5), ("desk", 1)],
-        [RoomType.Sanctuary] = [("altar", 1), ("pew", 4)],
-        [RoomType.Cell] = [("cell_bars", 1), ("evidence_locker", 1)],
-        [RoomType.Lobby] = [("desk", 1), ("sofa", 1)],
-        [RoomType.Workshop] = [("workbench", 1)],
-        [RoomType.Laundry] = [("washer", 1), ("dryer", 1)],
-        [RoomType.Library] = [("bookcase", 2), ("reading_table", 1)],
-        [RoomType.Bar] = [("bar_counter", 1), ("round_table", 2)],
-        [RoomType.Garage] = [("car", 1), ("workbench", 1)],
-        [RoomType.Hall] = [("lockers", 1)],
-        [RoomType.Vault] = [("safe", 1), ("desk", 1)],
-        [RoomType.Manor] = [],
-    };
-
     /// <summary>How many times larger the inside of a building is than its facade.</summary>
     public static readonly float Scale = 3.5f;
 
@@ -167,7 +142,7 @@ public sealed class InteriorGenerator
             }
         }
 
-        EnsureContainers();
+        ChooseSearchables();
         foreach (ZoneInfo floor in floorZones)
         {
             ClearArrivals(floor);
@@ -391,110 +366,6 @@ public sealed class InteriorGenerator
         }
     }
 
-    private void Furnish(ZoneInfo room, RoomSection section)
-    {
-        List<Rect2> reserved = Reserved(room);
-        List<Rect2> used = [.. reserved];
-        float x0 = section.X0;
-        float x1 = section.X1;
-        PropDef[] all = PropCatalog.All.Where(p => p.Rooms.Contains(section.Type) && !p.Id.StartsWith("manor_", StringComparison.Ordinal)).ToArray();
-        PropDef[] optionalBack = all.Where(p => p.Placement == PropPlacement.Back).ToArray();
-        PropDef[] optionalFloor = all.Where(p => p.Placement is PropPlacement.Floor).ToArray();
-        List<PropDef> backQueue = [];
-        List<PropDef> floorQueue = [];
-        List<PropDef> wallQueue = [];
-        foreach ((string id, int count) in required[section.Type])
-        {
-            PropDef def = PropCatalog.Get(id);
-            for (int i = 0; i < count; i++)
-            {
-                (def.Placement switch { PropPlacement.Back => backQueue, PropPlacement.Wall => wallQueue, _ => floorQueue }).Add(def);
-            }
-        }
-
-        PropDef[] solidBack = optionalBack.Where(p => p.Blocks && p.Placement == PropPlacement.Back).ToArray();
-        int extraBack = random.Int(1, 4) + (int)(section.Width / 320f);
-        for (int i = 0; i < extraBack && solidBack.Length > 0; i++)
-        {
-            backQueue.Add(random.Pick(solidBack));
-        }
-
-        PropDef[] floorExtras = optionalFloor.Where(p => p.Blocks).ToArray();
-        int extraFloor = random.Int(0, 3) + (int)(section.Width / 400f);
-        for (int i = 0; i < extraFloor && floorExtras.Length > 0; i++)
-        {
-            floorQueue.Add(random.Pick(floorExtras));
-        }
-
-        random.Shuffle(backQueue);
-        float backBase = section.Row == 0 ? ZoneInfo.FloorTop : section.Y0 + 6f;
-        float cursor = x0 + 14 + random.Range(14, 34);
-        float limit = x1 - 14;
-        foreach (PropDef def in backQueue)
-        {
-            for (int attempt = 0; attempt < 14; attempt++)
-            {
-                float left = cursor;
-                float right = left + def.Width;
-                if (right > limit)
-                {
-                    break;
-                }
-
-                Rect2 rect = new(left, backBase, def.Width, def.FootDepth + 4);
-                Rect2? hit = reserved.Where(r => r.Intersects(rect)).Cast<Rect2?>().FirstOrDefault();
-                if (hit != null)
-                {
-                    cursor = hit.Value.End.X + 2;
-                    continue;
-                }
-
-                PlaceBack(room, def, left + (def.Width / 2f), used, backBase);
-                cursor = right + random.Range(4, 26);
-                break;
-            }
-        }
-
-        foreach (PropDef def in floorQueue)
-        {
-            PlaceFloor(room, section, def, used);
-        }
-
-        List<float> taken = room.Gates.Where(g => g.Side == GateSide.North).Select(g => g.Position).Concat(room.Windows.Where(w => w.Side == GateSide.North).Select(w => w.Position)).Concat(room.Doorways.Where(d => !d.Horizontal).Select(d => d.X)).ToList();
-        PropDef[] wallExtras = all.Where(p => p.Placement == PropPlacement.Wall && p.Container != ContainerKind.None).ToArray();
-        if (section.Row != 0)
-        {
-            wallQueue.Clear();
-            wallExtras = [];
-        }
-
-        if (wallExtras.Length > 0 && random.Chance(0.6f))
-        {
-            wallQueue.Add(random.Pick(wallExtras));
-        }
-
-        foreach (PropDef def in wallQueue)
-        {
-            PlaceWall(room, section, def, taken);
-        }
-
-        if (section.Row == 0)
-        {
-            DecorateWalls(room, section, taken);
-        }
-
-        if (random.Chance(0.6f))
-        {
-            PropDef[] flats = all.Where(p => p.Placement == PropPlacement.Flat).ToArray();
-            if (flats.Length > 0)
-            {
-                PropDef flat = random.Pick(flats);
-                float fx = random.Range(x0 + (flat.Width / 2f) + 30, Math.Max(x0 + (flat.Width / 2f) + 31, x1 - (flat.Width / 2f) - 30));
-                AddProp(room, flat, fx, section.Y0 + (section.Row == 0 ? random.Range(66, 96) : random.Range(40, 90)), false);
-            }
-        }
-    }
-
     private void PlaceBack(ZoneInfo room, PropDef def, float x, List<Rect2> used, float baseY)
     {
         float footY = baseY + def.FootDepth;
@@ -507,103 +378,10 @@ public sealed class InteriorGenerator
         }
     }
 
-    private void PlaceFloor(ZoneInfo room, RoomSection section, PropDef def, List<Rect2> used)
-    {
-        for (int attempt = 0; attempt < 30; attempt++)
-        {
-            float low = section.X0 + 46 + (def.Width / 2f);
-            float high = section.X1 - 46 - (def.Width / 2f);
-            float x = random.Range(low, Math.Max(low + 1, high));
-            float lowY = section.Y0 + (section.Row == 0 ? 46f : 22f);
-            float footY = random.Range(lowY, Math.Max(lowY + 1f, section.Y1 - 14f));
-            Rect2 rect = new(x - (def.Width * 0.5f), footY - def.FootDepth, def.Width, def.FootDepth);
-            Rect2 grown = rect.Grow(7);
-            if (used.Any(u => u.Intersects(grown)) || room.Blockers.Any(b => b.Intersects(grown)))
-            {
-                continue;
-            }
-
-            AddProp(room, def, x, footY, random.Chance(0.5f));
-            if (def.Blocks)
-            {
-                room.Blockers.Add(rect);
-                used.Add(rect);
-            }
-
-            if (def.Id is "kitchen_table" or "round_table" or "booth" or "reading_table")
-            {
-                PropDef chair = PropCatalog.Get("chair");
-                AddProp(room, chair, x - (def.Width / 2f) - 8, footY + 4, false);
-                AddProp(room, chair, x + (def.Width / 2f) + 8, footY + 4, true);
-            }
-
-            return;
-        }
-    }
-
-    private void PlaceWall(ZoneInfo room, RoomSection section, PropDef def, List<float> taken)
-    {
-        for (int attempt = 0; attempt < 12; attempt++)
-        {
-            float low = section.X0 + 38 + (def.Width / 2f);
-            float x = random.Range(low, Math.Max(low + 1, section.X1 - 38 - (def.Width / 2f)));
-            if (taken.Any(t => Math.Abs(t - x) < (def.Width / 2f) + 30))
-            {
-                continue;
-            }
-
-            taken.Add(x);
-            AddProp(room, def, x, ZoneInfo.FloorTop, false);
-            return;
-        }
-    }
-
-    private void DecorateWalls(ZoneInfo room, RoomSection section, List<float> taken)
-    {
-        string[] decor = ["picture", "wall_clock", "poster"];
-        int count = random.Int(1, 4);
-        for (int i = 0; i < count; i++)
-        {
-            string id = random.Pick(decor);
-            PropDef def = PropCatalog.Get(id);
-            for (int attempt = 0; attempt < 10; attempt++)
-            {
-                float low = section.X0 + 38 + (def.Width / 2f);
-                float x = random.Range(low, Math.Max(low + 1, section.X1 - 38 - (def.Width / 2f)));
-                if (taken.Any(t => Math.Abs(t - x) < (def.Width / 2f) + 32))
-                {
-                    continue;
-                }
-
-                taken.Add(x);
-                AddProp(room, def, x, ZoneInfo.FloorTop, false);
-                break;
-            }
-        }
-    }
-
     private void AddProp(ZoneInfo room, PropDef def, float x, float footY, bool flip)
     {
-        int containerId = -1;
         int index = room.Props.Count;
         Vector2 use = new(x, Math.Min(footY + 12, room.Floor.End.Y - 2));
-        if (def.Container != ContainerKind.None)
-        {
-            containerId = room.Containers.Count;
-            room.Containers.Add(new ContainerInfo { Id = containerId, PropIndex = index, Kind = def.Container, Name = def.Name, UsePoint = use });
-        }
-
-        room.Props.Add(new PlacedProp { Def = def, Index = index, X = MathF.Round(x), FootY = MathF.Round(footY), Seed = random.Int(1, 1000000), Flip = flip, ContainerId = containerId, UsePoint = use });
-    }
-
-    private void EnsureContainers()
-    {
-        for (int guard = 0; guard < 20 && floorZones.Sum(r => r.Containers.Count) < 4; guard++)
-        {
-            ZoneInfo floor = random.Pick(floorZones);
-            RoomSection section = random.Pick(floor.Sections);
-            List<Rect2> used = [.. Reserved(floor)];
-            PlaceFloor(floor, section, PropCatalog.Get("boxes"), used);
-        }
+        room.Props.Add(new PlacedProp { Def = def, Index = index, X = MathF.Round(x), FootY = MathF.Round(footY), Seed = random.Int(1, 1000000), Flip = flip, UsePoint = use });
     }
 }

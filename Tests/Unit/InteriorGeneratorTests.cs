@@ -16,7 +16,7 @@ public class InteriorGeneratorTests(Node testScene) : TestClass(testScene)
             {
                 seen.Add(building.Type);
                 building.Rooms.Count.ShouldBe(building.Floors);
-                building.Rooms.Sum(id => map.Zones[id].Containers.Count).ShouldBeGreaterThanOrEqualTo(4);
+                building.Rooms.Sum(id => map.Zones[id].Containers.Count).ShouldBeGreaterThanOrEqualTo(3, $"{building.Type} {building.Name}");
                 HashSet<int> reached = [building.Rooms[0]];
                 Queue<int> queue = new([building.Rooms[0]]);
                 while (queue.Count > 0)
@@ -132,5 +132,123 @@ public class InteriorGeneratorTests(Node testScene) : TestClass(testScene)
 
         map.Gates[map.Manor.HouseGate].Kind.ShouldBe(GateKind.HouseDoor);
         map.Other(map.Gates[map.Manor.HouseGate]).ZoneId.ShouldBe(manor.Rooms[0]);
+    }
+
+    [Test]
+    public void EveryLayoutPropExistsAndHasItsOwnPainter()
+    {
+        foreach (string id in InteriorGenerator.LayoutIds())
+        {
+            PropCatalog.TryGet(id, out PropDef? def).ShouldBeTrue(id);
+            InteriorArt.HasPainter(id).ShouldBeTrue(id);
+            def!.Width.ShouldBeGreaterThan(0);
+        }
+
+        foreach (PropDef def in PropCatalog.All.Where(d => !d.Id.StartsWith("manor_", StringComparison.Ordinal)))
+        {
+            InteriorArt.HasPainter(def.Id).ShouldBeTrue(def.Id);
+        }
+    }
+
+    [Test]
+    public void MostFurnitureIsScenerySoOnlyAFewThingsCanBeSearched()
+    {
+        int props = 0;
+        int searchable = 0;
+        foreach (int seed in new[] { 2, 7, 13 })
+        {
+            CityMap map = CityMap.Generate(seed);
+            foreach (ZoneInfo floor in map.Zones.Where(z => z.IsRoom && !map.Buildings[z.BuildingId].IsManor))
+            {
+                props += floor.Props.Count(p => p.Def.Placement != PropPlacement.Flat);
+                searchable += floor.Containers.Count;
+                floor.Containers.Count.ShouldBeLessThanOrEqualTo(5, $"{floor.Name}");
+                foreach (ContainerInfo container in floor.Containers)
+                {
+                    floor.Props[container.PropIndex].ContainerId.ShouldBe(container.Id);
+                    floor.Props[container.PropIndex].Def.Container.ShouldBe(container.Kind);
+                }
+            }
+        }
+
+        props.ShouldBeGreaterThan(searchable * 8);
+        searchable.ShouldBeGreaterThan(20);
+    }
+
+    [Test]
+    public void EverySearchableGivesSomething()
+    {
+        foreach (ContainerKind kind in Enum.GetValues<ContainerKind>().Where(k => k != ContainerKind.None))
+        {
+            foreach (BuildingType building in Enum.GetValues<BuildingType>())
+            {
+                for (int i = 0; i < 60; i++)
+                {
+                    LootTable.Roll(new SeededRandom(i), kind, building).ShouldNotBeEmpty($"{kind} in {building}");
+                }
+            }
+        }
+    }
+
+    [Test]
+    public void BoxesOnlyAppearWhereStockIsKept()
+    {
+        string[] boxes = ["boxes", "crate_stack", "pallet_boxes", "cardboard_stack", "barrels"];
+        int buildings = 0;
+        int withBoxes = 0;
+        foreach (int seed in new[] { 3, 8, 21 })
+        {
+            CityMap map = CityMap.Generate(seed);
+            foreach (BuildingInfo building in map.Buildings.Where(b => !b.IsManor))
+            {
+                buildings++;
+                bool any = false;
+                foreach (ZoneInfo floor in building.Rooms.Select(id => map.Zones[id]))
+                {
+                    foreach (RoomSection section in floor.Sections)
+                    {
+                        bool has = floor.Props.Any(p => boxes.Contains(p.Def.Id) && p.X >= section.X0 && p.X < section.X1 && p.FootY >= section.Y0 && p.FootY <= section.Y1 + 2f);
+                        if (has)
+                        {
+                            section.Type.ShouldBeOneOf(RoomType.Storage, RoomType.Garage, RoomType.Workshop);
+                            any = true;
+                        }
+                    }
+                }
+
+                withBoxes += any ? 1 : 0;
+            }
+        }
+
+        withBoxes.ShouldBeLessThan(buildings / 3);
+    }
+
+    [Test]
+    public void RoomsOfOneKindAreFurnishedInDifferentWays()
+    {
+        Dictionary<RoomType, List<string>> layouts = [];
+        foreach (int seed in new[] { 3, 8, 21, 30 })
+        {
+            CityMap map = CityMap.Generate(seed);
+            foreach (ZoneInfo floor in map.Zones.Where(z => z.IsRoom && !map.Buildings[z.BuildingId].IsManor))
+            {
+                foreach (RoomSection section in floor.Sections)
+                {
+                    string layout = string.Join(",", floor.Props.Where(p => p.X >= section.X0 && p.X < section.X1 && p.FootY >= section.Y0 && p.FootY <= section.Y1 + 2f).OrderBy(p => p.X).Select(p => p.Def.Id));
+                    if (!layouts.TryAdd(section.Type, [layout]))
+                    {
+                        layouts[section.Type].Add(layout);
+                    }
+                }
+            }
+        }
+
+        foreach ((RoomType type, List<string> list) in layouts.Where(l => l.Value.Count >= 8))
+        {
+            list.Distinct().Count().ShouldBeGreaterThan(list.Count * 2 / 3, $"{type}");
+        }
+
+        layouts[RoomType.Living].Distinct().Count().ShouldBeGreaterThan(3);
+        PropCatalog.All.Count.ShouldBeGreaterThan(150);
     }
 }

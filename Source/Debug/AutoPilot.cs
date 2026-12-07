@@ -105,6 +105,35 @@ public partial class AutoPilot : Node
         GD.Print($"shot gallery ({kinds.Length} kinds)");
     }
 
+    /// <summary>Paints every prop whose id is in --ids (comma separated) or, by default, all props starting at --first for --count, into one sheet, three variants each.</summary>
+    private void PropGallery()
+    {
+        string[] ids = arguments.TryGetValue("ids", out string? list)
+            ? list.Split(',', StringSplitOptions.RemoveEmptyEntries)
+            : PropCatalog.All.Where(p => !p.Id.StartsWith("manor_", StringComparison.Ordinal)).Select(p => p.Id).Skip(int.Parse(arguments.GetValueOrDefault("first", "0"), System.Globalization.CultureInfo.InvariantCulture)).Take(int.Parse(arguments.GetValueOrDefault("count", "24"), System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        int perRow = 2;
+        int cellW = 360;
+        int cellH = 96;
+        int rows = (ids.Length + perRow - 1) / perRow;
+        Image sheet = Image.CreateEmpty(perRow * cellW, rows * cellH, false, Image.Format.Rgba8);
+        sheet.Fill(new Color(0.32f, 0.3f, 0.34f));
+        for (int i = 0; i < ids.Length; i++)
+        {
+            int x = (i % perRow) * cellW;
+            int y0 = (i / perRow) * cellH;
+            PropDef def = PropCatalog.Get(ids[i]);
+            for (int variant = 0; variant < 3; variant++)
+            {
+                Image image = ArtLibrary.Prop(def, variant).GetImage();
+                sheet.BlendRect(image, new Rect2I(Vector2I.Zero, image.GetSize()), new Vector2I(x + 4, y0 + cellH - image.GetHeight() - 4));
+                x += def.Width + 6;
+            }
+        }
+
+        sheet.SavePng($"{output}/props.png");
+        GD.Print($"shot props ({ids.Length}): {string.Join(",", ids)}");
+    }
+
     /// <summary>Paints the north alley openings and south fence gaps of consecutive ids into one sheet.</summary>
     private void AlleyGallery()
     {
@@ -141,6 +170,12 @@ public partial class AutoPilot : Node
         if (scenario == "gallery")
         {
             Gallery();
+            return;
+        }
+
+        if (scenario == "propgallery")
+        {
+            PropGallery();
             return;
         }
 

@@ -124,6 +124,9 @@ public partial class AutoPilot : Node
             case "chunks":
                 await Chunks(world);
                 break;
+            case "pursuit":
+                await Pursuit(world);
+                break;
             case "disperse":
                 await Disperse(world);
                 break;
@@ -340,6 +343,23 @@ public partial class AutoPilot : Node
         world.DebugTeleport(0, new Vector2(300, CityMap.LaneY));
         await Wait(0.5);
         GD.Print($"street {street} after leaving: {view.LoadedChunks}");
+    }
+
+    private async Task Pursuit(GameWorld world)
+    {
+        BuildingInfo building = world.City.Buildings.First(b => !b.IsManor && b.Floors >= 1);
+        world.DebugTeleport(building.Street, new Vector2(building.DoorX, CityMap.LaneY + 20));
+        await Wait(0.5);
+        world.DebugHordeNow(30);
+        await Wait(10);
+        GD.Print($"pursuit street: {world.DebugZombieCounts()}");
+        world.DebugTeleport(building.Rooms[0], new Vector2(300, CityMap.LaneY));
+        for (int i = 0; i < 10; i++)
+        {
+            world.Local.Health = PlayerActor.MaxHealth;
+            await Wait(8);
+            GD.Print($"pursuit t={(i + 1) * 8}: {world.DebugZombieCounts()}");
+        }
     }
 
     private async Task Disperse(GameWorld world)

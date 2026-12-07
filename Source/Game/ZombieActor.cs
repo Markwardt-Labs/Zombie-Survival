@@ -29,6 +29,18 @@ public partial class ZombieActor : Node2D
 
     private float wanderTimer;
 
+    private readonly PursuitMeter pursuit = new();
+
+    private readonly float temper;
+
+    private float pursuitClock;
+
+    private int pursuitZone = -1;
+
+    private int giveUpPeer = -1;
+
+    private float giveUpTimer;
+
     private float leaveSign;
 
     private float leaveBlocked;
@@ -67,6 +79,7 @@ public partial class ZombieActor : Node2D
         sprite.Face(random.Chance(0.5f));
         wanderDirection = Vector2.Zero;
         lastPosition = Position;
+        temper = random.Range(0.6f, 1.5f);
     }
 
     public int Id { get; }
@@ -93,6 +106,12 @@ public partial class ZombieActor : Node2D
 
     /// <summary>Gets or sets whether this zombie is drifting away after a horde ended, to vanish once far from every player.</summary>
     public bool Leaving { get; set; }
+
+    /// <summary>Gets the peer this zombie is after, or -1.</summary>
+    public int TargetPeer => targetPeer;
+
+    /// <summary>Gets whether the zombie is going after someone right now.</summary>
+    public bool Pursuing => targetPeer >= 0 && State is ZombieState.Chase or ZombieState.Attack;
 
     /// <summary>Gets or sets the seconds before a leaving zombie starts to walk off.</summary>
     public float LeaveDelay { get; set; }
@@ -140,6 +159,8 @@ public partial class ZombieActor : Node2D
     public void HostThink(float dt)
     {
         stateTime += dt;
+        giveUpTimer = Math.Max(0f, giveUpTimer - dt);
+        pursuitClock += dt;
         attackTimer = Math.Max(0, attackTimer - dt);
         thinkTimer -= dt;
         pathTimer -= dt;
@@ -190,6 +211,7 @@ public partial class ZombieActor : Node2D
         {
             thinkTimer = 0.22f + (random.Float() * 0.1f);
             AcquireTarget();
+            ReconsiderPursuit();
         }
 
         PlayerActor? target = targetPeer >= 0 ? world.GetPlayer(targetPeer) : null;
@@ -343,6 +365,12 @@ public partial class ZombieActor : Node2D
 
     private void SetState(ZombieState state)
     {
+        if (state == ZombieState.Chase && State is ZombieState.Wander or ZombieState.Dormant or ZombieState.Rising)
+        {
+            pursuit.Begin(Zone);
+            pursuitZone = Zone;
+        }
+
         State = state;
         stateTime = 0;
         switch (state)
@@ -416,12 +444,19 @@ public partial class ZombieActor : Node2D
                     range *= 1.7f;
                 }
 
-                if (!Aggro && distance > range)
+                if (player.PeerId == giveUpPeer && giveUpTimer > 0f)
+                {
+                    if (distance > Stats.Detect * 0.5f)
+                    {
+                        continue;
+                    }
+                }
+                else if (!Aggro && distance > range)
                 {
                     continue;
                 }
             }
-            else if (Aggro)
+            else if (Aggro && !(player.PeerId == giveUpPeer && giveUpTimer > 0f))
             {
                 int hops = world.City.Distance(Zone, player.Zone);
                 if (hops < 0 || hops > 7)
@@ -467,6 +502,39 @@ public partial class ZombieActor : Node2D
             {
                 SetState(ZombieState.Chase);
             }
+        }
+    }
+
+    /// <summary>Weighs whether the chase is still worth it; the world decides whether enough others keep going for this zombie to quit.</summary>
+    private void ReconsiderPursuit()
+    {
+        float seconds = pursuitClock;
+        pursuitClock = 0f;
+        PlayerActor? target = targetPeer >= 0 ? world.GetPlayer(targetPeer) : null;
+        if (State != ZombieState.Chase || target == null || target.Dead)
+        {
+            return;
+        }
+
+        if (Zone != pursuitZone)
+        {
+            pursuitZone = Zone;
+            pursuit.Enter(Zone);
+        }
+
+        bool sameZone = target.Zone == Zone;
+        float distance = sameZone ? Position.DistanceTo(target.Position) : float.MaxValue;
+        bool sight = sameZone && world.City.Zones[Zone].LineClear(Position, target.Position);
+        bool close = sameZone && distance <= Stats.Detect * 0.6f;
+        pursuit.Update(seconds, new PursuitSituation(close, sight, !sameZone || distance > Stats.Detect * 1.7f));
+        if (pursuit.Exceeds(Stats.Tenacity, temper) && world.TryGiveUp(this))
+        {
+            giveUpPeer = targetPeer;
+            giveUpTimer = 14f;
+            targetPeer = -1;
+            Aggro = false;
+            path.Clear();
+            SetState(ZombieState.Wander);
         }
     }
 
@@ -552,6 +620,7 @@ public partial class ZombieActor : Node2D
         Face(gate.Side.IsHorizontalEdge ? 0f : -gate.Side.Inward.X);
         if (attackTimer <= 0f)
         {
+            pursuit.Bash(gate.HasDoor ? world.Door(gate.DoorId).Barricade : 0);
             pendingBash = bash;
             attackTimer = Stats.Cooldown * 0.85f;
             SetState(ZombieState.Attack);

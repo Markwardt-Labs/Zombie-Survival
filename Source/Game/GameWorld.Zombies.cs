@@ -14,6 +14,12 @@ public partial class GameWorld
 
     private int nextZombieId = 1;
 
+    private readonly Dictionary<int, int> chasers = [];
+
+    private readonly Dictionary<int, int> chasePeak = [];
+
+    private readonly Dictionary<int, float> chaseIdle = [];
+
     private int hordeQueue;
 
     private float hordeSpawnTimer;
@@ -48,6 +54,7 @@ public partial class GameWorld
             list.Add(zombie);
         }
 
+        CountChasers(dt);
         foreach (ZombieActor zombie in Zombies.Values.ToList())
         {
             zombie.HostThink(dt);
@@ -123,6 +130,52 @@ public partial class GameWorld
                     hordeQueue--;
                     SpawnHordeZombie();
                 }
+            }
+        }
+    }
+
+    /// <summary>Asks to let a zombie give up its chase; refused when too few of the group after the same player would be left.</summary>
+    public bool TryGiveUp(ZombieActor zombie)
+    {
+        int peer = zombie.TargetPeer;
+        if (!chasers.TryGetValue(peer, out int count) || !PursuitMeter.GroupAllowsGivingUp(count, chasePeak.GetValueOrDefault(peer)))
+        {
+            return false;
+        }
+
+        chasers[peer] = count - 1;
+        return true;
+    }
+
+    private void CountChasers(float dt)
+    {
+        chasers.Clear();
+        foreach (ZombieActor zombie in Zombies.Values)
+        {
+            if (zombie.Pursuing)
+            {
+                chasers[zombie.TargetPeer] = chasers.GetValueOrDefault(zombie.TargetPeer) + 1;
+            }
+        }
+
+        foreach ((int peer, int count) in chasers)
+        {
+            chasePeak[peer] = Math.Max(chasePeak.GetValueOrDefault(peer), count);
+            chaseIdle[peer] = 0f;
+        }
+
+        foreach (int peer in chasePeak.Keys.ToList())
+        {
+            if (chasers.ContainsKey(peer))
+            {
+                continue;
+            }
+
+            chaseIdle[peer] = chaseIdle.GetValueOrDefault(peer) + dt;
+            if (chaseIdle[peer] > 15f)
+            {
+                chasePeak.Remove(peer);
+                chaseIdle.Remove(peer);
             }
         }
     }

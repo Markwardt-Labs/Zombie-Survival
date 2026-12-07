@@ -8,6 +8,8 @@ public partial class GameWorld
 
     private readonly HashSet<int> clearedBuildings = [];
 
+    private readonly HashSet<int> spawnedRoofs = [];
+
     private readonly SeededRandom spawnRandom = new(System.Environment.TickCount);
 
     private PacingDirector director = new(1);
@@ -362,6 +364,32 @@ public partial class GameWorld
             if (ZombieRoster.Ambushes(kind) && zombie.State != ZombieState.Dormant)
             {
                 zombie.MakeDormant(ZombieRoster.HidesInDark(kind));
+            }
+        }
+    }
+
+    /// <summary>Places the few zombies of a roof the first time someone comes up. They belong to no building, so they never keep it from counting as cleared, and they keep clear of the stair hut and the ladder.</summary>
+    public void HostEnsureRoofSpawned(ZoneInfo roof)
+    {
+        if (!roof.IsRoof || !spawnedRoofs.Add(roof.Id) || clearedBuildings.Contains(roof.BuildingId))
+        {
+            return;
+        }
+
+        SeededRandom random = spawnRandom;
+        int group = ZombieGroup;
+        int count = RoofPlan.ZombieCount(random.Float());
+        for (int i = 0; i < count; i++)
+        {
+            ZombieKind kind = group >= 4 && random.Chance(0.25f) ? ZombieKind.Crawler : ZombieKind.Walker;
+            for (int attempt = 0; attempt < 30; attempt++)
+            {
+                Vector2? candidate = roof.FreePoint(random, 30, roof.Width - 30);
+                if (candidate != null && roof.Gates.All(g => roof.Arrival(g).DistanceTo(candidate.Value) > 160f))
+                {
+                    SpawnZombie(kind, roof.Id, candidate.Value);
+                    break;
+                }
             }
         }
     }

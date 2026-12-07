@@ -323,7 +323,7 @@ public partial class GameWorld
 
     private void ReadMapFragment(int slot)
     {
-        int street = City.Zones[Local.Zone].IsRoom ? City.Buildings[City.Zones[Local.Zone].BuildingId].Street : Local.Zone;
+        int street = City.OuterStreet(Local.Zone);
         List<MapCandidate> candidates = [];
         foreach (BuildingInfo building in City.Buildings.Where(b => !b.IsManor && b.Rooms.Count > 0))
         {

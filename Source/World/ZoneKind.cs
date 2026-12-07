@@ -9,4 +9,7 @@ public enum ZoneKind
 
     /// <summary>A horizontal strip under the city: a subway line, sewer, large sewer or catacomb. It has no sky and is dark.</summary>
     Tunnel,
+
+    /// <summary>The open-air roof of a building: walkable, under the sky, reached by a stair hut from the top floor or by a ladder up the facade.</summary>
+    Roof,
 }

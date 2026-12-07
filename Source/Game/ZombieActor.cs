@@ -761,7 +761,7 @@ public partial class ZombieActor : Node2D
         Aggro = false;
         pendingBash = -1;
         path.Clear();
-        if (world.City.Zones[Zone].IsOutdoors)
+        if (world.City.Zones[Zone].IsOutdoors && !world.City.Zones[Zone].IsRoof)
         {
             Leaving = true;
             LeaveDelay = random.Range(0.5f, 3f);

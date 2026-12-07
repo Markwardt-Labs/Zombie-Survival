@@ -31,7 +31,7 @@ public class InteriorGeneratorTests(Node testScene) : TestClass(testScene)
                     }
                 }
 
-                reached.Count.ShouldBe(building.Rooms.Count);
+                reached.Count.ShouldBe(building.Rooms.Count + (building.HasRoof && building.RoofAccess == RoofAccess.Stairs ? 1 : 0));
             }
         }
 

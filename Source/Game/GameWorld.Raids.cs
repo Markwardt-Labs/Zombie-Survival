@@ -79,7 +79,7 @@ public partial class GameWorld
             }
 
             ZoneInfo zone = City.Zones[player.Zone];
-            if (zone.IsRoom ? zone.BuildingId == building.Id : zone.Id == building.Street && Math.Abs(player.Position.X - building.DoorX) < 700f)
+            if (zone.IsRoom || zone.IsRoof ? zone.BuildingId == building.Id : zone.Id == building.Street && Math.Abs(player.Position.X - building.DoorX) < 700f)
             {
                 return true;
             }

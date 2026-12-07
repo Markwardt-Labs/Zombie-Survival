@@ -136,7 +136,7 @@ public partial class GameWorld
     public (int Zone, Vector2 Position) SavedSpot(PlayerActor player)
     {
         ZoneInfo zone = City.Zones[player.Zone];
-        if (!zone.IsRoom || City.Buildings[zone.BuildingId].IsManor)
+        if (!(zone.IsRoom || zone.IsRoof) || City.Buildings[zone.BuildingId].IsManor)
         {
             return (zone.Id, player.Position);
         }

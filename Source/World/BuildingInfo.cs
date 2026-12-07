@@ -44,5 +44,13 @@ public sealed class BuildingInfo
     /// <summary>Gets the zone ids of the rooms, the first being the one the front door leads to.</summary>
     public List<int> Rooms { get; } = [];
 
+    /// <summary>Gets or sets the zone id of the roof, or minus one for a building without one. The roof is not in <see cref="Rooms"/>, which only holds furnished floors.</summary>
+    public int Roof { get; set; } = -1;
+
+    /// <summary>Gets or sets how the roof is reached.</summary>
+    public RoofAccess RoofAccess { get; set; } = RoofAccess.None;
+
+    public bool HasRoof => Roof >= 0;
+
     public bool IsManor => Type == BuildingType.Manor;
 }

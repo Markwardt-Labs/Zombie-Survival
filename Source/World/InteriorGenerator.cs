@@ -127,6 +127,8 @@ public sealed partial class InteriorGenerator
             AddStairs(floorZones[level], floorZones[level + 1]);
         }
 
+        AddRoof(footprint);
+
         ZoneInfo street = city.Zones[building.Street];
         (GateInfo front, _) = city.Connect(street, GateSide.North, building.DoorX, ground, doorFoot, GateKind.FrontDoor, building.DoorWidth / 2f, true, building.Id);
         building.FrontGate = front.Id;

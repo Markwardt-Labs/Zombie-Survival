@@ -59,6 +59,12 @@ public sealed class ZoneInfo
 
     public bool IsOutdoors => Kind != ZoneKind.Room;
 
+    /// <summary>Gets whether the zone is the roof of a building.</summary>
+    public bool IsRoof => Kind == ZoneKind.Roof;
+
+    /// <summary>Gets whether the zone keeps its scenery and searchable pieces as <see cref="StreetProps"/>, which streets, tunnels and roofs do.</summary>
+    public bool HasStreetProps => IsStreetLike || IsRoof;
+
     /// <summary>Gets whether the zone is a horizontal strip walked sideways, a street or a tunnel, where zombies roam and hordes spawn.</summary>
     public bool IsStreetLike => Kind is ZoneKind.Street or ZoneKind.Tunnel;
 

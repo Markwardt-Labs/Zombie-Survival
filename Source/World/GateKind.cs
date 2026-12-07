@@ -32,4 +32,7 @@ public enum GateKind
 
     /// <summary>A hidden way into the catacombs that only a scout finds.</summary>
     Catacomb,
+
+    /// <summary>A fixed steel ladder between a street and the roof of a building, with no door.</summary>
+    RoofLadder,
 }

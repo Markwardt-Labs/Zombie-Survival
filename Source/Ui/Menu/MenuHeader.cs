@@ -24,6 +24,10 @@ public static class MenuHeader
                 title = district;
                 place = zone.Name.Length > 0 ? zone.Name : building.Name.Length > 0 ? building.Name : "Indoors";
                 break;
+            case ZoneKind.Roof:
+                title = district;
+                place = zone.Name.Length > 0 ? zone.Name : "Rooftop";
+                break;
             case ZoneKind.Yard:
                 title = district;
                 place = zone.Name.Length > 0 ? zone.Name : "Manor yard";

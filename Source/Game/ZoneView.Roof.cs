@@ -1,0 +1,83 @@
+namespace Markwardt.ZombieSurvival;
+
+public sealed partial class ZoneView
+{
+    /// <summary>How far the skyline is lifted so its towers stand just behind the back parapet of a roof instead of behind a street.</summary>
+    private static readonly float roofSkylineLift = CityMap.BaseY - RoofLayout.Top + 4f;
+
+    private int RoofStyle => Math.Abs(Zone.Seed) % RoofArt.SurfaceStyles;
+
+    private void BuildRoof()
+    {
+        sky = new SkyView(Zone.Width);
+        AddChild(sky);
+        skyline = new SkylineView(Zone.Width, Zone.Seed) { Position = new Vector2(0f, -roofSkylineLift) };
+        AddChild(skyline);
+        AddChild(new DrawLayer(PaintRoof, -2));
+        AddChild(Entities);
+        for (int i = 0; i < Zone.StreetProps.Count; i++)
+        {
+            StreetProp prop = Zone.StreetProps[i];
+            StreetPropDef def = StreetPropCatalog.Get(prop.Id);
+            Texture2D texture = ArtLibrary.StreetProp(prop.Id, prop.Seed);
+            if (def.FootDepth == 0)
+            {
+                AddSprite(texture, prop.Position, prop.Flip).GetParent<Node2D>().ZIndex = -1;
+            }
+            else
+            {
+                AddShadowed(texture, prop.Position, def.FootWidth, prop.Flip);
+            }
+
+            TagStreetContainer(Entities, prop);
+        }
+
+        foreach (GateInfo gate in Zone.Gates.Where(g => g.IsStairs))
+        {
+            Entities.AddChild(new StairsVisual(gate.Kind == GateKind.StairsUp, world.Door(gate.DoorId)) { Position = new Vector2(gate.Position, RoofLayout.Top + 2f) });
+        }
+    }
+
+    private void PaintRoof(DrawLayer layer)
+    {
+        float width = Zone.Width;
+        float height = Zone.Height;
+        int style = RoofStyle;
+        Texture2D parapet = ArtLibrary.RoofParapet(style);
+        layer.DrawTextureRect(parapet, new Rect2(0, RoofLayout.Top - 30f, width, 32f), true);
+        layer.DrawTextureRect(ArtLibrary.RoofSurface(style), new Rect2(0, RoofLayout.Top + 2f, width, height - RoofLayout.Top - 2f), true);
+        SeededRandom random = SeededRandom.From(Zone.Seed, 31);
+        Rect2 floor = Zone.Floor;
+        int patches = 6 + (int)(floor.Size.X * floor.Size.Y / 26000f);
+        for (int i = 0; i < patches; i++)
+        {
+            float pw = random.Range(18f, 70f);
+            float ph = random.Range(8f, 26f);
+            Vector2 at = new(random.Range(floor.Position.X, floor.End.X - pw), random.Range(floor.Position.Y + 4f, floor.End.Y - ph));
+            Color tone = random.Chance(0.6f) ? new Color(0f, 0f, 0f, random.Range(0.08f, 0.2f)) : new Color(1f, 1f, 1f, random.Range(0.04f, 0.1f));
+            layer.DrawRect(new Rect2(at, new Vector2(pw, ph)), tone);
+        }
+
+        // The parapet shades the roof along its foot, and the roof darkens toward the viewer like the other outdoor places.
+        Fade(layer, 0, RoofLayout.Top + 2f, width, 16, 0.4f, 0f);
+        Fade(layer, 0, floor.End.Y - 30f, width, 34, 0f, 0.22f);
+        foreach (GateInfo gate in Zone.Gates.Where(g => g.IsStairs))
+        {
+            Texture2D hut = ArtLibrary.RoofHut(style);
+            layer.DrawTexture(hut, new Vector2(gate.Position - (hut.GetWidth() / 2f), RoofLayout.Top + 4f - hut.GetHeight()));
+        }
+
+        Color cap = StreetPalette.Concrete.Mid;
+        layer.DrawRect(new Rect2(0, RoofLayout.Top - 30f, RoofLayout.SideMargin, height - RoofLayout.Top + 30f), cap);
+        layer.DrawRect(new Rect2(width - RoofLayout.SideMargin, RoofLayout.Top - 30f, RoofLayout.SideMargin, height - RoofLayout.Top + 30f), cap);
+        layer.DrawRect(new Rect2(RoofLayout.SideMargin - 3f, RoofLayout.Top, 3f, height - RoofLayout.Top), new Color(0f, 0f, 0f, 0.35f));
+        layer.DrawRect(new Rect2(width - RoofLayout.SideMargin, RoofLayout.Top, 3f, height - RoofLayout.Top), new Color(0f, 0f, 0f, 0.35f));
+        layer.DrawRect(new Rect2(RoofLayout.SideMargin - 1f, RoofLayout.Top - 30f, 1f, height), StreetPalette.Concrete.Glint);
+        layer.DrawTextureRect(parapet, new Rect2(0, height - 32f, width, 32f), true);
+        foreach (GateInfo gate in Zone.Gates.Where(g => g.IsLadder))
+        {
+            Texture2D ladder = ArtLibrary.RoofLadder(52, true);
+            layer.DrawTexture(ladder, new Vector2(gate.Position - (ladder.GetWidth() / 2f), height - ladder.GetHeight()));
+        }
+    }
+}

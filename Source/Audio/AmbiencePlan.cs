@@ -59,6 +59,11 @@ public static class AmbiencePlan
                 levels[(int)AmbienceLayer.Hum] = hum * 0.4f;
                 levels[(int)AmbienceLayer.Rain] = scene.Storm ? 1f : 0f;
                 break;
+            case ZoneKind.Roof:
+                levels[(int)AmbienceLayer.Wind] = Math.Min(1f, wind * 1.35f);
+                levels[(int)AmbienceLayer.Hum] = hum * 0.25f;
+                levels[(int)AmbienceLayer.Rain] = scene.Storm ? 1f : 0f;
+                break;
             case ZoneKind.Room:
                 levels[(int)AmbienceLayer.Wind] = 0.12f;
                 levels[(int)AmbienceLayer.Hum] = hum > 0f ? 0.1f : 0f;

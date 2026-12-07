@@ -210,7 +210,7 @@ public sealed partial class CityMap
         }
 
         Zones[Manor.YardZone].District = District.Midtown;
-        foreach (ZoneInfo zone in Zones.Where(z => z.IsRoom))
+        foreach (ZoneInfo zone in Zones.Where(z => z.IsRoom || z.IsRoof))
         {
             zone.District = Zones[Buildings[zone.BuildingId].IsManor ? Manor.StreetZone : Buildings[zone.BuildingId].Street].District;
         }

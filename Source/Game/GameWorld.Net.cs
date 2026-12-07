@@ -607,6 +607,10 @@ public partial class GameWorld
         {
             HostEnsureSpawned(City.Buildings[City.Zones[zoneId].BuildingId]);
         }
+        else if (IsHost && built && zoneId >= 0 && zoneId < City.Zones.Count && City.Zones[zoneId].IsRoof)
+        {
+            HostEnsureRoofSpawned(City.Zones[zoneId]);
+        }
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

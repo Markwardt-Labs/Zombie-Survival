@@ -215,6 +215,9 @@ public sealed partial class ZoneView
                     AddGateVisual(gate, GateStyle.Flush, new Vector2(gate.Position, fenceFoot), new Rect2(-18, -24, 36, 14), Vector2.Zero, false, items);
                     items.GetChild(items.GetChildCount() - 1).Set("z_index", -1);
                     break;
+                case GateKind.RoofLadder:
+                    AddSprite(ArtLibrary.RoofLadder(RoofArt.FacadeLadderHeight, false), new Vector2(gate.Position, CityMap.BaseY + 1), false, items);
+                    break;
                 case GateKind.SubwayEntrance or GateKind.StationStairs or GateKind.RubbleEdge or GateKind.Manhole or GateKind.LargeSewer or GateKind.Catacomb:
                     AddAccessGate(gate, items);
                     break;

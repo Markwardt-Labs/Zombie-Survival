@@ -287,6 +287,9 @@ public partial class AutoPilot : Node
             case "colliders":
                 await ColliderWalk(world);
                 break;
+            case "roofs":
+                await Roofs(world);
+                break;
             case "combat":
                 await Combat(world);
                 break;

@@ -354,7 +354,7 @@ public partial class GameWorld : Node2D
         Vector2 target = zone.Kind switch
         {
             ZoneKind.Street or ZoneKind.Tunnel => new Vector2(CameraRules.Axis(zone.Width, Local.Position.X, CameraRules.ViewSize.X), CityMap.ZoneHeight / 2f),
-            ZoneKind.Yard => CameraRules.Target(zone.Width, zone.Height, Local.Position, CameraRules.ViewSize, CameraRules.YardLift),
+            ZoneKind.Yard or ZoneKind.Roof => CameraRules.Target(zone.Width, zone.Height, Local.Position, CameraRules.ViewSize, CameraRules.YardLift),
             _ => CameraRules.Target(zone.Width, zone.Height, Local.Position, CameraRules.ViewSize, CameraRules.RoomLift),
         };
 

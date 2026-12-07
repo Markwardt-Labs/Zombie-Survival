@@ -24,6 +24,17 @@ public partial class GameWorld
                     RpcId(1, nameof(RpcEntered), zone.Id);
                 }
             }
+            else if (zone.IsRoof)
+            {
+                if (IsHost)
+                {
+                    HostEnsureRoofSpawned(zone);
+                }
+                else
+                {
+                    RpcId(1, nameof(RpcEntered), zone.Id);
+                }
+            }
         });
     }
 
@@ -41,8 +52,11 @@ public partial class GameWorld
             GateKind.HouseDoor => "Go outside",
             GateKind.ManorGate => zone.Kind == ZoneKind.Yard ? "Leave the grounds" : "Enter the manor grounds",
             GateKind.Alley => "Take the alley",
+            GateKind.StairsUp when City.Zones[City.Other(gate).ZoneId].IsRoof => "Climb to the roof",
             GateKind.StairsUp => "Climb the stairs",
             GateKind.StairsDown => "Go down the stairs",
+            GateKind.RoofLadder when zone.IsRoof => "Go down to the street",
+            GateKind.RoofLadder => "Climb the ladder",
             GateKind.SubwayEntrance when !zone.IsStreetLike || zone.Kind == ZoneKind.Street => "Go down into the subway",
             GateKind.SubwayEntrance => "Climb up to the street",
             GateKind.StationStairs when zone.Kind == ZoneKind.Tunnel => "Climb up to the station exit",
@@ -279,7 +293,7 @@ public partial class GameWorld
 
         MoveActor(zombie, zone.Id, arrival);
         BroadcastSound("door", zone.Id, arrival);
-        if (zone.IsRoom)
+        if (zone.IsRoom || zone.IsRoof)
         {
             zombie.HomeBuilding = -1;
         }
@@ -294,7 +308,7 @@ public partial class GameWorld
             return (zone.Id, player.Position);
         }
 
-        if (zone.IsRoom && !City.Buildings[zone.BuildingId].IsManor)
+        if ((zone.IsRoom || zone.IsRoof) && !City.Buildings[zone.BuildingId].IsManor)
         {
             BuildingInfo building = City.Buildings[zone.BuildingId];
             return (building.Street, new Vector2(building.DoorX, CityMap.LaneY));

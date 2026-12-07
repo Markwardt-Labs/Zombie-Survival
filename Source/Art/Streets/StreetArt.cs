@@ -94,6 +94,11 @@ public static class StreetArt
         {
             painters[id] = painter;
         }
+
+        foreach ((string id, Action<PixelCanvas, RandomNumberGenerator, int> painter) in RoofProps.Painters)
+        {
+            painters[id] = painter;
+        }
     }
 
     /// <summary>Returns whether a prop id has a painter of its own.</summary>

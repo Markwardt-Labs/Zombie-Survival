@@ -207,7 +207,7 @@ public class DistrictTests(Node testScene) : TestClass(testScene)
         {
             CityMap map = City(seed);
             ZoneInfo downtown = map.Zones[StreetZoneOf(map, District.Downtown)];
-            downtown.Gates.All(g => g.Kind is GateKind.FrontDoor or GateKind.StationStairs or GateKind.RubbleEdge).ShouldBeTrue();
+            downtown.Gates.All(g => g.Kind is GateKind.FrontDoor or GateKind.StationStairs or GateKind.RubbleEdge or GateKind.RoofLadder).ShouldBeTrue();
             downtown.StreetProps.Count(p => p.Id is "car_wreck" or "car_sedan" or "car_van" or "truck" or "burned_car").ShouldBeGreaterThan(30);
             downtown.LineClear(new Vector2(120, CityMap.FloorTop + 14), new Vector2(downtown.Width - 120, CityMap.FloorTop + 14)).ShouldBeTrue("the back sidewalk is open");
             downtown.CanStand(new Vector2(downtown.Width / 2f + 5, CityMap.LaneY)).ShouldBeFalse("the lane is jammed");

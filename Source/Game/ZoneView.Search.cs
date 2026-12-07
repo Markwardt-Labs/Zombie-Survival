@@ -23,6 +23,11 @@ public sealed partial class ZoneView
     public void RefreshStreetContainer(int containerId)
     {
         Color tint = world.IsSearched(Zone.Id, containerId) ? searchedTint : Colors.White;
+        if (Zone.IsRoof && Entities.GetNodeOrNull<Node2D>($"sc{containerId}") is { } roofHolder)
+        {
+            roofHolder.Modulate = tint;
+        }
+
         foreach (StreetChunk chunk in chunks.Values)
         {
             if (chunk.Items.GetNodeOrNull<Node2D>($"sc{containerId}") is { } holder)

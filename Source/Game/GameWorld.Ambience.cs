@@ -129,7 +129,7 @@ public partial class GameWorld
         if (thunderTimer <= 0f)
         {
             thunderTimer = ambienceRandom.Range(12f, 35f);
-            float volume = kind switch { ZoneKind.Street or ZoneKind.Yard => 0.8f, ZoneKind.Room => 0.4f, _ => 0.15f };
+            float volume = kind switch { ZoneKind.Street or ZoneKind.Yard or ZoneKind.Roof => 0.8f, ZoneKind.Room => 0.4f, _ => 0.15f };
             PlayCue("thunder", volume);
         }
     }

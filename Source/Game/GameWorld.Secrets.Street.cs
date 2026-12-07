@@ -8,7 +8,7 @@ public partial class GameWorld
 
     private Interaction? StreetSearchInteraction(ZoneInfo zone, Vector2 position)
     {
-        if (!zone.IsStreetLike || zone.Containers.Count == 0)
+        if (!zone.HasStreetProps || zone.Containers.Count == 0)
         {
             return null;
         }
@@ -80,7 +80,7 @@ public partial class GameWorld
     /// <summary>Rolls and hands out the loot of a container of a street or tunnel on the host. A street container holds less than furniture and a locked one still gives the best of several rolls.</summary>
     private void HostStreetSearch(int peer, ZoneInfo zone, int containerId)
     {
-        if (!zone.IsStreetLike || containerId < 0 || containerId >= zone.Containers.Count || !searchedSet.Add(ContainerKey(zone.Id, containerId)))
+        if (!zone.HasStreetProps || containerId < 0 || containerId >= zone.Containers.Count || !searchedSet.Add(ContainerKey(zone.Id, containerId)))
         {
             return;
         }

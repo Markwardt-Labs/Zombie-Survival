@@ -461,6 +461,22 @@ public static class ArtLibrary
     public static Texture2D StreetEnd(int seed)
         => Cached(StreetEndArt(seed));
 
+    /// <summary>Returns a tile of the roof surface of a style, painted on first use.</summary>
+    public static Texture2D RoofSurface(int style)
+        => Cached(($"rs{style % RoofArt.SurfaceStyles}", () => RoofArt.Surface(style)));
+
+    /// <summary>Returns a tile of the parapet around a roof.</summary>
+    public static Texture2D RoofParapet(int style)
+        => Cached(($"rp{style % RoofArt.SurfaceStyles}", () => RoofArt.Parapet(style)));
+
+    /// <summary>Returns the stair hut that stands on a roof.</summary>
+    public static Texture2D RoofHut(int style)
+        => Cached(($"rh{style % RoofArt.SurfaceStyles}", () => RoofArt.Hut(style)));
+
+    /// <summary>Returns a steel ladder: against a facade, or hanging from a parapet and sticking up above it.</summary>
+    public static Texture2D RoofLadder(int height, bool above)
+        => Cached(($"rl{height}:{above}", () => RoofArt.Ladder(height, above)));
+
     /// <summary>Runs calls to the Prepare methods and returns a check that says when everything they started is painted, so the textures can be had without waiting. Call it on the main thread.</summary>
     public static Func<bool> Batch(Action prepare)
     {

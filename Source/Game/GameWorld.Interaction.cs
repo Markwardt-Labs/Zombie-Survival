@@ -532,7 +532,7 @@ public partial class GameWorld
 
     private void UpdateHud()
     {
-        Hud.SetStats(Local.Health, Local.Stamina);
+        Hud.SetHealth(Local.Health);
         Hud.SetRoster(Players.Values.Where(p => !p.IsLocal).Select(p => (p.DisplayName, p.Health, p.Dead)).ToList());
         if (gateDirty)
         {

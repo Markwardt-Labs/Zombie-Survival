@@ -1,19 +1,11 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The in game interface: bars, hotbar, prompts, banners, notices and the modal panels.</summary>
+/// <summary>The in game interface: hotbar, blood overlay, prompts, banners, notices and the modal panels.</summary>
 public partial class GameHud : CanvasLayer
 {
     private readonly GameWorld world;
 
     private readonly Control root = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
-
-    private readonly StatBar health = new(new Color(0.78f, 0.16f, 0.16f), new Vector2(104, 9));
-
-    private readonly StatBar stamina = new(new Color(0.88f, 0.72f, 0.2f), new Vector2(104, 5));
-
-
-
-    private readonly Label locationLabel = UiKit.Label(string.Empty, 12, UiKit.Text, true, HorizontalAlignment.Center);
 
     private readonly Label bannerLabel = UiKit.Label(string.Empty, 22, UiKit.Danger, true, HorizontalAlignment.Center);
 
@@ -28,13 +20,15 @@ public partial class GameHud : CanvasLayer
 
     private readonly HBoxContainer hotbar = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
 
-    private readonly Control equipped = new() { MouseFilter = Control.MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2(66, 34) };
+    private readonly Control equipped = new() { MouseFilter = Control.MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2(50, 24) };
 
     private readonly ColorRect fade = new() { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore };
 
     private readonly ColorRect flash = new() { Color = new Color(1, 0, 0, 0), MouseFilter = Control.MouseFilterEnum.Ignore };
 
     private readonly ColorRect vignette = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
+
+    private readonly ColorRect blood = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
 
 
     private readonly StatBar searchBar = new(UiKit.Accent, new Vector2(80, 6));
@@ -48,6 +42,12 @@ public partial class GameHud : CanvasLayer
     private readonly Label connectingLabel = UiKit.Label("Connecting...", 18, UiKit.Text, true, HorizontalAlignment.Center);
 
     private ShaderMaterial? vignetteMaterial;
+
+    private ShaderMaterial? bloodMaterial;
+
+    private float bloodAmount;
+
+    private float bloodTarget;
 
     private float bannerTime;
 
@@ -97,6 +97,12 @@ public partial class GameHud : CanvasLayer
             }
         }
 
+        if (bloodMaterial != null && !Mathf.IsEqualApprox(bloodAmount, bloodTarget))
+        {
+            bloodAmount = Mathf.MoveToward(bloodAmount, bloodTarget, dt * 0.6f);
+            bloodMaterial.SetShaderParameter("amount", bloodAmount);
+        }
+
         if (flashAlpha > 0f)
         {
             flashAlpha = Math.Max(0f, flashAlpha - (dt * 1.4f));
@@ -123,16 +129,20 @@ public partial class GameHud : CanvasLayer
     public void SetFade(float amount)
         => fade.Color = new Color(0, 0, 0, amount);
 
-    /// <summary>Updates the health and stamina bars.</summary>
-    public void SetStats(float healthValue, float staminaValue)
+    /// <summary>Shows how hurt the player is as blood around the edges of the screen: none above 90 percent health, a little at 75, a decent amount at 50 and a lot at 25.</summary>
+    public void SetHealth(float healthValue)
     {
-        health.SetFraction(healthValue / PlayerActor.MaxHealth);
-        stamina.SetFraction(staminaValue / PlayerActor.MaxStamina);
+        float fraction = healthValue / PlayerActor.MaxHealth;
+        bloodTarget = Math.Clamp((0.9f - fraction) / 0.7f, 0f, 1f);
     }
 
-    /// <summary>Sets the place name shown at the top.</summary>
-    public void SetLocation(string text)
-        => locationLabel.Text = text;
+    /// <summary>Sets the blood amount at once, from 0 to 1.</summary>
+    public void SetBloodNow(float amount)
+    {
+        bloodTarget = amount;
+        bloodAmount = amount;
+        bloodMaterial?.SetShaderParameter("amount", amount);
+    }
 
     /// <summary>Shows the other players and their health.</summary>
     public void SetRoster(List<(string Name, float Health, bool Dead)> others)
@@ -222,15 +232,14 @@ public partial class GameHud : CanvasLayer
         vignetteMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/Vignette.gdshader") };
         vignette.Material = vignetteMaterial;
         root.AddChild(vignette);
+        blood.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        bloodMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/Blood.gdshader") };
+        blood.Material = bloodMaterial;
+        root.AddChild(blood);
     }
 
     private void BuildCorner()
     {
-        VBoxContainer corner = new() { MouseFilter = Control.MouseFilterEnum.Ignore, Position = new Vector2(8, 6) };
-        corner.AddThemeConstantOverride("separation", 2);
-        corner.AddChild(health);
-        corner.AddChild(stamina);
-        root.AddChild(corner);
         roster.Position = new Vector2(560, 6);
         roster.CustomMinimumSize = new Vector2(76, 0);
         root.AddChild(roster);
@@ -238,9 +247,6 @@ public partial class GameHud : CanvasLayer
 
     private void BuildCenter()
     {
-        locationLabel.Position = new Vector2(170, 16);
-        locationLabel.Size = new Vector2(300, 16);
-        root.AddChild(locationLabel);
         bannerLabel.Position = new Vector2(20, 50);
         bannerLabel.Size = new Vector2(600, 30);
         root.AddChild(bannerLabel);
@@ -264,13 +270,13 @@ public partial class GameHud : CanvasLayer
         searchBar.Position = new Vector2(280, 282);
         searchBar.Visible = false;
         root.AddChild(searchBar);
-        HBoxContainer bottom = new() { MouseFilter = Control.MouseFilterEnum.Ignore, Position = new Vector2(112, 326), Alignment = BoxContainer.AlignmentMode.Center };
-        bottom.CustomMinimumSize = new Vector2(416, 32);
-        bottom.AddThemeConstantOverride("separation", 6);
-        bottom.AddChild(equipped);
-        hotbar.AddThemeConstantOverride("separation", 2);
-        bottom.AddChild(hotbar);
-        root.AddChild(bottom);
+        HBoxContainer top = new() { MouseFilter = Control.MouseFilterEnum.Ignore, Position = new Vector2(0, 4), Alignment = BoxContainer.AlignmentMode.Center };
+        top.CustomMinimumSize = new Vector2(640, 24);
+        top.AddThemeConstantOverride("separation", 5);
+        top.AddChild(equipped);
+        hotbar.AddThemeConstantOverride("separation", 1);
+        top.AddChild(hotbar);
+        root.AddChild(top);
     }
 
     private void BuildOverlays()
@@ -327,20 +333,20 @@ public partial class GameHud : CanvasLayer
 
     private Control SlotWidget(ItemStack? stack, string key, bool weapon)
     {
-        Control slot = new() { CustomMinimumSize = new Vector2(weapon ? 64 : 32, 32), Size = new Vector2(weapon ? 64 : 32, 32), MouseFilter = Control.MouseFilterEnum.Ignore };
+        Control slot = new() { CustomMinimumSize = new Vector2(weapon ? 50 : 24, 24), Size = new Vector2(weapon ? 50 : 24, 24), MouseFilter = Control.MouseFilterEnum.Ignore };
         Panel back = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
         back.AddThemeStyleboxOverride("panel", UiKit.Box(new Color(0.07f, 0.06f, 0.08f, 0.8f), weapon ? UiKit.Accent : new Color(0.38f, 0.27f, 0.18f), 1, 0, 2));
         back.Size = slot.Size;
         slot.AddChild(back);
         if (stack != null)
         {
-            TextureRect icon = new() { Texture = ArtLibrary.ItemIcon(stack.Id), Position = new Vector2(weapon ? 20 : 4, 4), Size = new Vector2(24, 24), MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
+            TextureRect icon = new() { Texture = ArtLibrary.ItemIcon(stack.Id), Position = new Vector2(weapon ? 16 : 4, 4), Size = new Vector2(16, 16), MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
             slot.AddChild(icon);
             if (stack.Count > 1)
             {
-                Label count = UiKit.Label(stack.Count.ToString(System.Globalization.CultureInfo.InvariantCulture), 10, UiKit.Text, false, HorizontalAlignment.Right);
-                count.Position = new Vector2(weapon ? 38 : 2, 20);
-                count.Size = new Vector2(28, 12);
+                Label count = UiKit.Label(stack.Count.ToString(System.Globalization.CultureInfo.InvariantCulture), 8, UiKit.Text, false, HorizontalAlignment.Right);
+                count.Position = new Vector2(weapon ? 28 : 2, 14);
+                count.Size = new Vector2(20, 10);
                 count.AddThemeConstantOverride("outline_size", 3);
                 count.AddThemeColorOverride("font_outline_color", Colors.Black);
                 slot.AddChild(count);
@@ -348,7 +354,7 @@ public partial class GameHud : CanvasLayer
 
             if ((weapon || stack.Def.IsTool) && stack.Def.Durability > 0)
             {
-                StatBar durability = new(stack.Def.IsTool ? new Color(0.95f, 0.85f, 0.4f) : new Color(0.6f, 0.75f, 0.9f), new Vector2(weapon ? 56 : 24, 3)) { Position = new Vector2(4, 27) };
+                StatBar durability = new(stack.Def.IsTool ? new Color(0.95f, 0.85f, 0.4f) : new Color(0.6f, 0.75f, 0.9f), new Vector2(weapon ? 42 : 16, 2)) { Position = new Vector2(4, 20) };
                 durability.SetFraction(stack.Durability / (float)stack.Def.Durability);
                 slot.AddChild(durability);
             }
@@ -356,14 +362,14 @@ public partial class GameHud : CanvasLayer
 
         if (weapon && stack == null)
         {
-            Label fists = UiKit.Label("Fists", 11, UiKit.Muted, false, HorizontalAlignment.Center);
-            fists.Position = new Vector2(0, 11);
-            fists.Size = new Vector2(64, 14);
+            Label fists = UiKit.Label("Fists", 9, UiKit.Muted, false, HorizontalAlignment.Center);
+            fists.Position = new Vector2(0, 6);
+            fists.Size = new Vector2(50, 12);
             slot.AddChild(fists);
         }
 
-        Label hint = UiKit.Label(key, 9, UiKit.Muted);
-        hint.Position = new Vector2(3, 0);
+        Label hint = UiKit.Label(key, 7, UiKit.Muted);
+        hint.Position = new Vector2(2, -1);
         hint.AddThemeConstantOverride("outline_size", 3);
         hint.AddThemeColorOverride("font_outline_color", Colors.Black);
         slot.AddChild(hint);

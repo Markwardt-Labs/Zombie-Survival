@@ -4,7 +4,7 @@ The city is four street strips stacked from the lower left start to the manor at
 
 ## Interface
 
-The HUD shows only what the survivor could know by looking: their own health and stamina bars, the hotbar and weapon, the other players' health, the name of the place they are in, and the prompt of what E (or R) does where they stand. There is no objective text, no arrow to the manor and no pop-up messages about loot found, damage healed, broken doors, a fallen gate or players joining. The player learns those things from the world: items appear in the bag, the weapon slot empties when it breaks, doors and the gate look broken. The only big text is the banner for reaching the manor and for finishing an upgrade.
+The HUD shows only what the survivor could know by looking: the hotbar and weapon (small, at the top center), the other players' health, and the prompt of what E (or R) does where they stand. There are no health or stamina bars and no place name: being hurt shows as blood creeping in from the screen edges (none above 90 percent health, a little at 75, a decent amount at 50 and a lot at 25; `Blood.gdshader`). There is no objective text, no arrow to the manor and no pop-up messages about loot found, damage healed, broken doors, a fallen gate or players joining. The player learns those things from the world: items appear in the bag, the weapon slot empties when it breaks, doors and the gate look broken. The only big text is the banner for reaching the manor and for finishing an upgrade.
 
 ## Pacing
 

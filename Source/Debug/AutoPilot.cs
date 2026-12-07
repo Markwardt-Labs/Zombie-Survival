@@ -124,6 +124,9 @@ public partial class AutoPilot : Node
             case "chunks":
                 await Chunks(world);
                 break;
+            case "blood":
+                await Blood(world);
+                break;
             case "floors":
                 await Floors(world);
                 break;
@@ -334,6 +337,20 @@ public partial class AutoPilot : Node
         world.DebugTeleport(0, new Vector2(300, CityMap.LaneY));
         await Wait(0.5);
         GD.Print($"street {street} after leaving: {view.LoadedChunks}");
+    }
+
+    private async Task Blood(GameWorld world)
+    {
+        world.DebugTeleport(2, new Vector2(900, CityMap.LaneY));
+        await Wait(0.8);
+        foreach (float health in new[] { 100f, 75f, 50f, 25f })
+        {
+            world.Local.Health = health;
+            world.Hud.SetHealth(health);
+            world.Hud.SetBloodNow(Math.Clamp((0.9f - (health / PlayerActor.MaxHealth)) / 0.7f, 0f, 1f));
+            await Wait(0.4);
+            Shot($"blood_{health:0}");
+        }
     }
 
     private async Task Floors(GameWorld world)

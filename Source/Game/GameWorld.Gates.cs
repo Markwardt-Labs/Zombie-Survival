@@ -22,8 +22,6 @@ public partial class GameWorld
                     RpcId(1, nameof(RpcEntered), zone.Id);
                 }
             }
-
-            Hud.SetLocation(zone.Name);
         });
     }
 

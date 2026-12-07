@@ -51,7 +51,7 @@ public partial class GameWorld
         foreach (ZombieActor zombie in Zombies.Values.ToList())
         {
             zombie.HostThink(dt);
-            if (zombie.State == ZombieState.Dead && zombie.DeadAge > 40f)
+            if (zombie.CorpseExpired)
             {
                 RemoveZombie(zombie);
             }
@@ -203,7 +203,7 @@ public partial class GameWorld
     {
         foreach (ZombieActor zombie in Zombies.Values.ToList())
         {
-            if (City.Zones[zombie.Zone].Kind != ZoneKind.Street || zombie.Horde || zombie.Aggro || zombie.State == ZombieState.Dormant)
+            if (City.Zones[zombie.Zone].Kind != ZoneKind.Street || zombie.Horde || zombie.Aggro || zombie.State is ZombieState.Dormant or ZombieState.Dead)
             {
                 continue;
             }

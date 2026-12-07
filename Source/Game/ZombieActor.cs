@@ -95,7 +95,17 @@ public partial class ZombieActor : Node2D
 
     public int HidingProp { get; set; } = -1;
 
+    /// <summary>How many seconds a dead body lies there before it disappears.</summary>
+    public static readonly float CorpseLifetime = 300f;
+
     public float DeadAge { get; private set; }
+
+    /// <summary>Gets whether the body has lain long enough to be removed.</summary>
+    public bool CorpseExpired => IsExpired(State, DeadAge);
+
+    /// <summary>Returns whether a zombie in a state that has been dead for some seconds is due to disappear.</summary>
+    public static bool IsExpired(ZombieState state, float deadAge)
+        => state == ZombieState.Dead && deadAge > CorpseLifetime;
 
     public bool FacingRight => sprite.FacingRight;
 

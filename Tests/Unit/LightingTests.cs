@@ -19,7 +19,8 @@ public class LightingTests(Node testScene) : TestClass(testScene)
     public void OutdoorLightIsDarkAtNightAndBrightAtNoon()
     {
         Brightness(DayCycle.AmbientAt(12f)).ShouldBeGreaterThan(Brightness(DayCycle.AmbientAt(1f)) * 2.5f);
-        Brightness(DayCycle.InteriorAmbient).ShouldBeLessThan(Brightness(DayCycle.AmbientAt(1f)));
+        Brightness(DayCycle.InteriorAmbientAt(1f)).ShouldBeLessThan(Brightness(DayCycle.AmbientAt(1f)) * 0.5f);
+        Brightness(DayCycle.InteriorAmbientAt(12f)).ShouldBeGreaterThan(Brightness(DayCycle.InteriorAmbientAt(1f)) * 2.5f);
         Color dusk = DayCycle.AmbientAt(18.7f);
         dusk.R.ShouldBeGreaterThan(dusk.B);
     }

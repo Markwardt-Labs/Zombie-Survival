@@ -21,7 +21,7 @@ public sealed partial class LightRig : Node2D
     public void Update(float dt, bool indoors, bool snap)
     {
         Cycle.Advance(dt);
-        Color target = indoors ? DayCycle.InteriorAmbient : Cycle.Ambient;
+        Color target = indoors ? DayCycle.InteriorAmbientAt(Cycle.Hour) : Cycle.Ambient;
         modulate.Color = snap ? target : modulate.Color.Lerp(target, Math.Min(1f, dt * 5f));
     }
 }

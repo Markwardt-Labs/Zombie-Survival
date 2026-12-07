@@ -9,21 +9,22 @@ public sealed class DayCycle
     /// <summary>Gets the hour a new game starts at.</summary>
     public static readonly float StartHour = 8f;
 
-    /// <summary>Gets the ambient color inside buildings, before any window or lamp adds light.</summary>
-    public static readonly Color InteriorAmbient = new(0.17f, 0.16f, 0.21f);
+    private static readonly Color interiorDay = new(0.17f, 0.16f, 0.21f);
+
+    private static readonly Color interiorNight = new(0.05f, 0.05f, 0.075f);
 
     private static readonly (float Hour, Color Color)[] ambient =
     [
-        (0f, new Color(0.2f, 0.24f, 0.44f)),
-        (5f, new Color(0.22f, 0.26f, 0.46f)),
+        (0f, new Color(0.11f, 0.14f, 0.3f)),
+        (5f, new Color(0.12f, 0.15f, 0.32f)),
         (6.3f, new Color(0.78f, 0.6f, 0.6f)),
         (8f, new Color(1f, 0.94f, 0.86f)),
         (12f, new Color(1.08f, 1.08f, 1.04f)),
         (16.5f, new Color(1.02f, 0.96f, 0.86f)),
         (18.7f, new Color(0.95f, 0.6f, 0.45f)),
-        (20.3f, new Color(0.36f, 0.34f, 0.5f)),
-        (22f, new Color(0.22f, 0.26f, 0.45f)),
-        (24f, new Color(0.2f, 0.24f, 0.44f)),
+        (20.3f, new Color(0.3f, 0.28f, 0.44f)),
+        (22f, new Color(0.11f, 0.14f, 0.3f)),
+        (24f, new Color(0.11f, 0.14f, 0.3f)),
     ];
 
     private static readonly (float Hour, SkyPhase Phase)[] skies =
@@ -75,6 +76,10 @@ public sealed class DayCycle
     /// <summary>Returns the sun brightness at an hour.</summary>
     public static float DaylightAt(float hour)
         => Smooth(5.5f, 7.5f, Wrap(hour)) * (1f - Smooth(18f, 20f, Wrap(hour)));
+
+    /// <summary>Returns the ambient color inside buildings at an hour, before any window or lamp adds light: dim by day and almost black at night.</summary>
+    public static Color InteriorAmbientAt(float hour)
+        => interiorNight.Lerp(interiorDay, DaylightAt(hour));
 
     /// <summary>Returns the outdoor light tint at an hour.</summary>
     public static Color AmbientAt(float hour)

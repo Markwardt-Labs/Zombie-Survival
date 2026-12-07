@@ -86,6 +86,11 @@ public sealed class InteriorGenerator
             BuildingType.Bakery => [[RoomType.Shop, RoomType.Kitchen, RoomType.Storage], [RoomType.Shop, RoomType.Kitchen]],
             BuildingType.Laundromat => [[RoomType.Laundry, RoomType.Storage], [RoomType.Laundry, RoomType.Laundry, RoomType.Storage]],
             BuildingType.Library => [[RoomType.Library, RoomType.Library, RoomType.Office], [RoomType.Library, RoomType.Lobby, RoomType.Library]],
+            BuildingType.Tenement => [[RoomType.Hall, RoomType.Living, RoomType.Bedroom, RoomType.Kitchen], [RoomType.Hall, RoomType.Bedroom, RoomType.Kitchen, RoomType.Bathroom, RoomType.Living]],
+            BuildingType.Brownstone => [[RoomType.Hall, RoomType.Living, RoomType.Dining, RoomType.Bedroom, RoomType.Kitchen], [RoomType.Living, RoomType.Kitchen, RoomType.Bedroom, RoomType.Bathroom]],
+            BuildingType.Highrise => [[RoomType.Lobby, RoomType.Office, RoomType.Office, RoomType.Storage], [RoomType.Lobby, RoomType.Office, RoomType.Bathroom, RoomType.Office, RoomType.Office]],
+            BuildingType.Theater => [[RoomType.Lobby, RoomType.Hall, RoomType.Storage], [RoomType.Lobby, RoomType.Bar, RoomType.Hall, RoomType.Office]],
+            BuildingType.Hardware => [[RoomType.Shop, RoomType.Workshop, RoomType.Storage], [RoomType.Shop, RoomType.Shop, RoomType.Storage]],
             _ => [[RoomType.Manor]],
         };
 
@@ -306,14 +311,14 @@ public sealed class InteriorGenerator
         => type switch
         {
             BuildingType.House or BuildingType.Cottage => [RoomType.Bedroom, RoomType.Bedroom, RoomType.Bathroom, RoomType.Living],
-            BuildingType.Apartments => [RoomType.Bedroom, RoomType.Living, RoomType.Kitchen, RoomType.Bathroom, RoomType.Bedroom],
+            BuildingType.Apartments or BuildingType.Tenement or BuildingType.Brownstone => [RoomType.Bedroom, RoomType.Living, RoomType.Kitchen, RoomType.Bathroom, RoomType.Bedroom],
             BuildingType.Hotel => [RoomType.Bedroom, RoomType.Bedroom, RoomType.Bathroom, RoomType.Hall],
-            BuildingType.Office or BuildingType.Bank => [RoomType.Office, RoomType.Office, RoomType.Storage, RoomType.Bathroom],
+            BuildingType.Office or BuildingType.Bank or BuildingType.Highrise => [RoomType.Office, RoomType.Office, RoomType.Storage, RoomType.Bathroom],
             BuildingType.PoliceStation => [RoomType.Office, RoomType.Cell, RoomType.Storage],
             BuildingType.Clinic => [RoomType.Medical, RoomType.Medical, RoomType.Office, RoomType.Bathroom],
             BuildingType.School => [RoomType.Classroom, RoomType.Classroom, RoomType.Library, RoomType.Hall],
             BuildingType.Library => [RoomType.Library, RoomType.Office, RoomType.Library],
-            BuildingType.CornerShop or BuildingType.Bakery or BuildingType.Bar or BuildingType.Pharmacy or BuildingType.Laundromat or BuildingType.Diner or BuildingType.Supermarket => [RoomType.Living, RoomType.Bedroom, RoomType.Kitchen, RoomType.Storage],
+            BuildingType.CornerShop or BuildingType.Bakery or BuildingType.Bar or BuildingType.Pharmacy or BuildingType.Laundromat or BuildingType.Diner or BuildingType.Supermarket or BuildingType.Hardware => [RoomType.Living, RoomType.Bedroom, RoomType.Kitchen, RoomType.Storage],
             _ => [RoomType.Storage, RoomType.Office, RoomType.Storage],
         };
 

@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Paints the 72 x 170 alley opening that leads north, away from the street: a covered passage in one point perspective.</summary>
-internal static class BackdropAlleys
+internal static partial class BackdropAlleys
 {
     private static readonly int Width = 72;
     private static readonly int Height = 170;
@@ -12,14 +12,18 @@ internal static class BackdropAlleys
     private static readonly int NearBottom = 169;
     private static readonly float FarZ = 2.73f;
 
-    public static PixelCanvas North(int seed)
+    private static AlleyStyle style;
+
+    /// <summary>Paints the alley with the given style key; painting is single threaded, so the style is kept in a field while it runs.</summary>
+    public static PixelCanvas North(int styleKey)
     {
-        RandomNumberGenerator r = BackdropPalette.Random(seed, 23);
-        // Alleys always use the cool daylight style: no lamp light exists to warm them.
+        style = AlleyStyle.FromKey(styleKey);
+        RandomNumberGenerator r = BackdropPalette.Random(styleKey, 23);
+        // Alleys always borrow daylight from the street: no lamp light exists to warm them.
         r.Randf();
         bool warm = false;
-        Color glow = warm ? BackdropPalette.Glow : BackdropPalette.Hex(0xa8c0f0);
-        Color glowDeep = warm ? BackdropPalette.GlowDeep : BackdropPalette.Hex(0x2c3e6a);
+        Color glow = style.Glow;
+        Color glowDeep = style.GlowDeep;
         PixelCanvas c = new(Width, Height);
         Passage(c, glow, glowDeep);
         FarEnd(c, r, glow, glowDeep, warm);
@@ -81,18 +85,18 @@ internal static class BackdropAlleys
 
     private static Color WallColor(float z, float v, bool left, int x, Color glow, Color glowDeep)
     {
-        int rows = 20;
+        int rows = style.Wall == 2 ? 9 : style.Wall == 3 ? 28 : 20;
         float rv = v * rows;
         int row = (int)rv;
         float fy = rv - row;
-        float bu = (z * 5.5f) + ((row & 1) * 0.5f);
+        float bu = (z * (style.Wall == 2 ? 2.4f : style.Wall == 3 ? 1.2f : 5.5f)) + ((row & 1) * 0.5f);
         int brick = (int)MathF.Floor(bu);
         float fx = bu - brick;
-        Color tone = BackdropPalette.BrickTones[(int)(BackdropPalette.Noise(brick, row, left ? 5 : 6) * BackdropPalette.BrickTones.Length)];
+        Color tone = style.Tone(BackdropPalette.Noise(brick, row, left ? 5 : 6));
         Color color;
-        if (fy > 0.78f || fx > 0.88f)
+        if (fy > 0.78f || (fx > 0.88f && style.Wall != 3))
         {
-            color = BackdropPalette.Mortar;
+            color = style.Joint;
         }
         else if (fy < 0.22f)
         {
@@ -186,6 +190,21 @@ internal static class BackdropAlleys
             color = color.Shadowed(0.25f);
         }
 
+        if (style.Floor == 1)
+        {
+            float rowLine = z * 6f;
+            int ri = (int)rowLine;
+            float cu = (xw * 5f) + ((ri & 1) * 0.5f);
+            if ((rowLine - ri) < 0.16f || (cu - MathF.Floor(cu)) < 0.1f)
+            {
+                color = color.Shadowed(0.45f);
+            }
+            else if (BackdropPalette.Noise((int)MathF.Floor(cu), ri, 33) < 0.5f)
+            {
+                color = color.Mixed(BackdropPalette.ConcreteDark.Dark, 0.4f);
+            }
+        }
+
         // Curb strips along both walls.
         if (MathF.Abs(xw) > 0.9f)
         {
@@ -220,21 +239,29 @@ internal static class BackdropAlleys
             }
         }
 
-        // The street beyond: a dead lamp post and a building silhouette against the daylight.
-        Color sil = warm ? BackdropPalette.Hex(0x3a2230) : BackdropPalette.Hex(0x1e2640);
-        c.Rect(x0, br.Y - 11, 6, 11, sil);
-        c.Rect(x0 + 1, br.Y - 13, 3, 2, sil);
-        c.Rect(x1 - 7, br.Y - 15, 7, 15, sil);
-        c.Rect(x1 - 5, br.Y - 17, 3, 2, sil);
-        for (int i = 0; i < 2; i++)
+        if (style.Far == 0)
         {
-            c.Set(x1 - 6 + (i * 3), br.Y - 12 - (i * 2), sil.Highlighted(0.3f));
+            // The street beyond: a dead lamp post and a building silhouette against the daylight.
+            Color sil = warm ? BackdropPalette.Hex(0x3a2230) : BackdropPalette.Hex(0x1e2640);
+            c.Rect(x0, br.Y - 11, 6, 11, sil);
+            c.Rect(x0 + 1, br.Y - 13, 3, 2, sil);
+            c.Rect(x1 - 7, br.Y - 15, 7, 15, sil);
+            c.Rect(x1 - 5, br.Y - 17, 3, 2, sil);
+            for (int i = 0; i < 2; i++)
+            {
+                c.Set(x1 - 6 + (i * 3), br.Y - 12 - (i * 2), sil.Highlighted(0.3f));
+            }
+
+            int pole = (int)VanishX + r.RandiRange(-3, 3);
+            c.Rect(pole, br.Y - 14, 1, 14, sil);
+            c.Rect(pole - 2, br.Y - 15, 5, 1, sil);
+            c.Rect(x0 + 1, br.Y - 1, x1 - x0 - 2, 1, sil);
+        }
+        else
+        {
+            FarDetail(c, r, x0, x1, tl, br, glow);
         }
 
-        int pole = (int)VanishX + r.RandiRange(-3, 3);
-        c.Rect(pole, br.Y - 14, 1, 14, sil);
-        c.Rect(pole - 2, br.Y - 15, 5, 1, sil);
-        c.Rect(x0 + 1, br.Y - 1, x1 - x0 - 2, 1, sil);
         // Door frame outline of the far opening.
         c.Rect(x0 - 1, tl.Y, 1, br.Y - tl.Y + 1, BackdropPalette.Ink);
         c.Rect(x1, tl.Y, 1, br.Y - tl.Y + 1, BackdropPalette.Ink);
@@ -262,7 +289,9 @@ internal static class BackdropAlleys
         }
 
         // Puddles on the floor with a highlight.
-        List<(int X, int Y, int W, int H)> puddles = [(24, 150, 12, 3), (42, 160, 14, 3), (30, 139, 6, 2)];
+        List<(int X, int Y, int W, int H)> puddles = style.Floor == 2
+            ? [(14, 148, 22, 5), (38, 152, 26, 5), (26, 140, 12, 3), (46, 141, 10, 3), (20, 163, 16, 4), (40, 133, 6, 2)]
+            : [(24, 150, 12, 3), (42, 160, 14, 3), (30, 139, 6, 2)];
         foreach ((int X, int Y, int W, int H) p in puddles)
         {
             c.Ellipse(p.X, p.Y, p.W, p.H, BackdropPalette.Hex(0x1c2030));
@@ -272,6 +301,19 @@ internal static class BackdropAlleys
 
     private static void LeftProps(PixelCanvas c, RandomNumberGenerator r)
     {
+        switch (style.Left)
+        {
+            case 1:
+                TrashCans(c, r);
+                return;
+            case 2:
+                CartAndTires(c, r);
+                return;
+            case 3:
+                OldSofa(c, r);
+                return;
+        }
+
         // Dumpster standing against the left wall.
         int x = 8;
         int baseY = 163;
@@ -320,6 +362,19 @@ internal static class BackdropAlleys
 
     private static void RightProps(PixelCanvas c, RandomNumberGenerator r)
     {
+        switch (style.Right)
+        {
+            case 1:
+                PalletsAndCylinders(c, r);
+                return;
+            case 2:
+                LaundryLines(c, r);
+                return;
+            case 3:
+                Scaffold(c, r);
+                return;
+        }
+
         // Fire escape platform along the right wall, with a ladder hanging from it.
         BackdropRamp iron = BackdropRamp.Of(BackdropPalette.Hex(0x7a7e90));
         float h = 0.5f;
@@ -409,9 +464,9 @@ internal static class BackdropAlleys
             int off = (row & 1) * 4;
             for (int x = 6; x < 66; x++)
             {
-                Color tone = BackdropPalette.BrickTones[(int)(BackdropPalette.Noise((x + off) / 8, row, 14) * BackdropPalette.BrickTones.Length)].Shadowed(0.1f);
+                Color tone = style.Tone(BackdropPalette.Noise((x + off) / 8, row, 14)).Shadowed(0.1f);
                 int py = y % 4;
-                Color color = py == 3 || ((x + off) % 8) == 7 ? BackdropPalette.Mortar : py == 0 ? tone.Highlighted(0.08f) : tone;
+                Color color = py == 3 || ((x + off) % 8) == 7 ? style.Joint : py == 0 ? tone.Highlighted(0.08f) : tone;
                 c.Put(x, y, color);
             }
         }
@@ -432,6 +487,7 @@ internal static class BackdropAlleys
         c.Rect(lx - 1, 22, 3, 2, BackdropPalette.GlassDeep);
         c.Set(lx - 1, 22, BackdropPalette.GlassDark.Highlighted(0.3f));
         c.Rect(lx - 3, 20, 7, 1, BackdropPalette.Ink);
+        HeaderVariant(c, r);
         // Pipes and drips.
         BackdropPaint.HCyl(c, 6, 15, 60, 3, BackdropPalette.IronDark);
         BackdropPaint.Streak(c, 14 + r.RandiRange(0, 8), 29, 14, BackdropPalette.Hex(0x5a7aa0).WithAlpha(0.4f), r);
@@ -450,9 +506,9 @@ internal static class BackdropAlleys
                 for (int x = x0; x < x0 + 6; x++)
                 {
                     int bx = (x - x0 + off) / 6;
-                    Color tone = BackdropPalette.BrickTones[(int)(BackdropPalette.Noise(bx + side, row, 18) * BackdropPalette.BrickTones.Length)];
+                    Color tone = style.Tone(BackdropPalette.Noise(bx + side, row, 18));
                     int py = y % 4;
-                    Color color = py == 3 || ((x - x0 + off) % 6) == 5 ? BackdropPalette.Mortar : py == 0 ? tone.Highlighted(0.1f) : tone;
+                    Color color = py == 3 || ((x - x0 + off) % 6) == 5 ? style.Joint : py == 0 ? tone.Highlighted(0.1f) : tone;
                     if (side == 1 && x == x0 + 5)
                     {
                         color = color.Shadowed(0.3f);

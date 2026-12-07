@@ -52,6 +52,11 @@ internal static class FacadeNames
             BuildingKind.Bank => variant switch { 0 => $"{surname} Savings Bank", 1 => $"{street} Trust", _ => $"First {street} Bank" },
             BuildingKind.Bakery => variant switch { 0 => $"{surname}'s Bakery", 1 => $"{first}'s Bread", _ => $"{street} Bakery" },
             BuildingKind.Laundromat => variant switch { 0 => $"{street} Laundromat", 1 => $"{first}'s Wash", _ => "Suds & Duds" },
+            BuildingKind.Tenement => variant switch { 0 => $"{surname} Flats", 1 => $"The {street} Arms", _ => $"{street} Lofts" },
+            BuildingKind.Brownstone => variant switch { 0 => $"{surname} Townhouse", 1 => $"{street} Row {(int)(rng.Randi() % 40) + 2}", _ => $"{surname} Residence" },
+            BuildingKind.Highrise => variant switch { 0 => $"{surname} Tower", 1 => $"{street} Plaza", _ => $"{surname} Financial" },
+            BuildingKind.Theater => variant switch { 0 => $"{street} Cinema", 1 => $"{surname} Playhouse", _ => "Grand Picture House" },
+            BuildingKind.Hardware => variant switch { 0 => $"{surname} Hardware", 1 => $"{first}'s Hardware", _ => $"{street} Tool & Supply" },
             BuildingKind.Library => variant switch { 0 => $"{street} Library", 1 => $"{surname} Library", _ => "Public Library" },
             _ => surname,
         };

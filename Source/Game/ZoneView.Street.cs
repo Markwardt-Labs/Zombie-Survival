@@ -12,6 +12,8 @@ public sealed partial class ZoneView
     {
         sky = new SkyView(Zone.Width);
         AddChild(sky);
+        skyline = new SkylineView(Zone.Width, Zone.Seed);
+        AddChild(skyline);
         AddChild(Entities);
         if (Zone.Id == world.City.Manor.StreetZone)
         {
@@ -103,10 +105,10 @@ public sealed partial class ZoneView
                     AddGateVisual(gate, GateStyle.Facade, new Vector2(gate.Position, CityMap.BaseY + 1), doorHole, Vector2.Zero, false, items);
                     break;
                 case GateKind.Alley when gate.Side == GateSide.North:
-                    AddSprite(ArtLibrary.AlleyNorth(gate.Id), new Vector2(gate.Position, CityMap.BaseY), false, items);
+                    AddSprite(ArtLibrary.AlleyNorth((world.City.Seed * 31) + (gate.Id / 2)), new Vector2(gate.Position, CityMap.BaseY), false, items);
                     break;
                 case GateKind.Alley:
-                    AddSprite(ArtLibrary.FenceGapAlley(gate.Id), new Vector2(gate.Position, fenceFoot), false, items);
+                    AddSprite(ArtLibrary.FenceGapAlley((world.City.Seed * 31) + (gate.Id / 2)), new Vector2(gate.Position, fenceFoot), false, items);
                     break;
                 case GateKind.BackDoor:
                     AddGateVisual(gate, GateStyle.Flush, new Vector2(gate.Position, fenceFoot), new Rect2(-18, -24, 36, 14), Vector2.Zero, false, items);

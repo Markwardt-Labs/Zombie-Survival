@@ -81,6 +81,53 @@ public partial class AutoPilot : Node
         return world;
     }
 
+    /// <summary>Paints facades of the kinds named by --kinds (default all) for several seeds into one sheet, a row per kind.</summary>
+    private void Gallery()
+    {
+        string[] names = arguments.GetValueOrDefault("kinds", string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries);
+        BuildingKind[] kinds = names.Length == 0 ? Enum.GetValues<BuildingKind>() : names.Select(Enum.Parse<BuildingKind>).ToArray();
+        int count = int.Parse(arguments.GetValueOrDefault("count", "4"), System.Globalization.CultureInfo.InvariantCulture);
+        int ruin = int.Parse(arguments.GetValueOrDefault("ruin", "0"), System.Globalization.CultureInfo.InvariantCulture);
+        Image sheet = Image.CreateEmpty(count * 260, kinds.Length * 232, false, Image.Format.Rgba8);
+        sheet.Fill(new Color(0.45f, 0.58f, 0.75f));
+        for (int row = 0; row < kinds.Length; row++)
+        {
+            Vector2I range = FacadePainter.WidthRange(kinds[row]);
+            for (int i = 0; i < count; i++)
+            {
+                FacadeResult facade = FacadePainter.Paint(new FacadeSpec { Kind = kinds[row], Seed = 11 + (i * 7), Width = range.X + ((range.Y - range.X) * i / Math.Max(1, count - 1)), Ruin = ruin });
+                Image image = facade.Texture.GetImage();
+                sheet.BlendRect(image, new Rect2I(Vector2I.Zero, image.GetSize()), new Vector2I((i * 260) + 4, ((row + 1) * 232) - image.GetHeight() - 2));
+            }
+        }
+
+        sheet.SavePng($"{output}/gallery.png");
+        GD.Print($"shot gallery ({kinds.Length} kinds)");
+    }
+
+    /// <summary>Paints the north alley openings and south fence gaps of consecutive ids into one sheet.</summary>
+    private void AlleyGallery()
+    {
+        int count = int.Parse(arguments.GetValueOrDefault("count", "12"), System.Globalization.CultureInfo.InvariantCulture);
+        int first = int.Parse(arguments.GetValueOrDefault("first", "0"), System.Globalization.CultureInfo.InvariantCulture);
+        int perRow = 6;
+        int rows = (count + perRow - 1) / perRow;
+        Image sheet = Image.CreateEmpty(perRow * 80, rows * 270, false, Image.Format.Rgba8);
+        sheet.Fill(new Color(0.45f, 0.58f, 0.75f));
+        for (int i = 0; i < count; i++)
+        {
+            Image north = ArtLibrary.AlleyNorth(first + i).GetImage();
+            int x = (i % perRow) * 80;
+            int y = (i / perRow) * 270;
+            sheet.BlendRect(north, new Rect2I(Vector2I.Zero, north.GetSize()), new Vector2I(x + 4, y));
+            Image gap = ArtLibrary.FenceGapAlley(first + i).GetImage();
+            sheet.BlendRect(gap, new Rect2I(Vector2I.Zero, gap.GetSize()), new Vector2I(x, y + 175));
+        }
+
+        sheet.SavePng($"{output}/alleys.png");
+        GD.Print($"shot alleys ({count})");
+    }
+
     private async Task Run()
     {
         if (scenario == "menu")
@@ -88,6 +135,18 @@ public partial class AutoPilot : Node
             boot.ShowMenu(null);
             await Wait(1.5);
             Shot("menu");
+            return;
+        }
+
+        if (scenario == "gallery")
+        {
+            Gallery();
+            return;
+        }
+
+        if (scenario == "alleygallery")
+        {
+            AlleyGallery();
             return;
         }
 

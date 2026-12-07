@@ -24,6 +24,11 @@ public static class FacadePainter
         BuildingKind.PoliceStation => new Vector2I(180, 250),
         BuildingKind.Bank => new Vector2I(180, 250),
         BuildingKind.Bakery => new Vector2I(120, 170),
+        BuildingKind.Tenement => new Vector2I(100, 150),
+        BuildingKind.Brownstone => new Vector2I(100, 140),
+        BuildingKind.Highrise => new Vector2I(150, 230),
+        BuildingKind.Theater => new Vector2I(150, 220),
+        BuildingKind.Hardware => new Vector2I(130, 190),
         BuildingKind.Laundromat => new Vector2I(120, 170),
         _ => new Vector2I(180, 260),
     };
@@ -63,10 +68,15 @@ public static class FacadePainter
             BuildingKind.PoliceStation => PolicePainter.Height(w, seed),
             BuildingKind.Bank => BankPainter.Height(w, seed),
             BuildingKind.Bakery => BakeryPainter.Height(w, seed),
+            BuildingKind.Tenement => TenementPainter.Height(w, seed),
+            BuildingKind.Brownstone => BrownstonePainter.Height(w, seed),
+            BuildingKind.Highrise => HighrisePainter.Height(w, seed),
+            BuildingKind.Theater => TheaterPainter.Height(w, seed),
+            BuildingKind.Hardware => HardwarePainter.Height(w, seed),
             BuildingKind.Laundromat => LaundromatPainter.Height(w, seed),
             _ => LibraryPainter.Height(w, seed),
         };
-        return Math.Clamp(height, 110, 200);
+        return Math.Clamp(height, 110, 224);
     }
 
     /// <summary>Returns the business or family name for a kind and seed.</summary>
@@ -141,6 +151,21 @@ public static class FacadePainter
                 break;
             case BuildingKind.Bakery:
                 BakeryPainter.Paint(f);
+                break;
+            case BuildingKind.Tenement:
+                TenementPainter.Paint(f);
+                break;
+            case BuildingKind.Brownstone:
+                BrownstonePainter.Paint(f);
+                break;
+            case BuildingKind.Highrise:
+                HighrisePainter.Paint(f);
+                break;
+            case BuildingKind.Theater:
+                TheaterPainter.Paint(f);
+                break;
+            case BuildingKind.Hardware:
+                HardwarePainter.Paint(f);
                 break;
             case BuildingKind.Laundromat:
                 LaundromatPainter.Paint(f);

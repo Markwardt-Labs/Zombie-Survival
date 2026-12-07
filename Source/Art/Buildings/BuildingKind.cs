@@ -23,4 +23,9 @@ public enum BuildingKind
     Bakery,
     Laundromat,
     Library,
+    Tenement,
+    Brownstone,
+    Highrise,
+    Theater,
+    Hardware,
 }

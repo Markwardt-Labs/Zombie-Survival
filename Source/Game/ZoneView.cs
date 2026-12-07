@@ -11,6 +11,8 @@ public sealed partial class ZoneView : Node2D
 
     private SkyView? sky;
 
+    private SkylineView? skyline;
+
     public ZoneView(GameWorld world, ZoneInfo zone)
     {
         this.world = world;

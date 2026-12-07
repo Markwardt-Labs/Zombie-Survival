@@ -161,6 +161,67 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void BlocksMixTallAndLowBuildingsAndRarelyRepeatANeighbour()
+    {
+        int pairs = 0;
+        int repeats = 0;
+        int tall = 0;
+        int total = 0;
+        foreach (int seed in new[] { 3, 8, 21 })
+        {
+            CityMap map = CityMap.Generate(seed);
+            foreach (IGrouping<int, BuildingInfo> street in map.Buildings.Where(b => !b.IsManor).GroupBy(b => b.Street))
+            {
+                BuildingInfo[] row = street.OrderBy(b => b.CenterX).ToArray();
+                for (int i = 1; i < row.Length; i++)
+                {
+                    pairs++;
+                    repeats += row[i].Type == row[i - 1].Type ? 1 : 0;
+                }
+            }
+
+            tall += map.Buildings.Count(b => !b.IsManor && b.Height >= 175);
+            total += map.Buildings.Count(b => !b.IsManor);
+        }
+
+        repeats.ShouldBeLessThan(pairs / 8);
+        tall.ShouldBeGreaterThan(total / 6);
+        tall.ShouldBeLessThan(total * 3 / 4);
+    }
+
+    [Test]
+    public void TallTowersReachHigherThanAnyOldBuilding()
+    {
+        Vector2I range = FacadePainter.WidthRange(BuildingKind.Highrise);
+        int tallest = 0;
+        for (int seed = 1; seed <= 12; seed++)
+        {
+            tallest = Math.Max(tallest, FacadePainter.HeightFor(BuildingKind.Highrise, range.X, seed));
+        }
+
+        tallest.ShouldBeGreaterThan(200);
+        tallest.ShouldBeLessThanOrEqualTo(224);
+    }
+
+    [Test]
+    public void AlleysDoNotAllLookTheSame()
+    {
+        foreach (int seed in new[] { 4, 9 })
+        {
+            CityMap map = CityMap.Generate(seed);
+            int[] keys = map.Gates.Where(g => g.Kind == GateKind.Alley && g.Side == GateSide.North).Select(g => AlleyStyle.Of((seed * 31) + (g.Id / 2)).Key).ToArray();
+            keys.Length.ShouldBeGreaterThanOrEqualTo(4);
+            keys.Distinct().Count().ShouldBe(keys.Length);
+            keys.Select(k => AlleyStyle.FromKey(k).Wall).Distinct().Count().ShouldBeGreaterThan(1);
+        }
+
+        for (int key = 0; key < AlleyStyle.Count; key += 97)
+        {
+            AlleyStyle.FromKey(key).Key.ShouldBe(key);
+        }
+    }
+
+    [Test]
     public void EveryPlaceCanBeReachedFromTheStartAndTheManorIsAtTheTopRight()
     {
         foreach (int seed in new[] { 1, 5, 12345 })

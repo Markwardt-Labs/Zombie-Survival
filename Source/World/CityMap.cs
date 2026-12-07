@@ -318,7 +318,7 @@ public sealed class CityMap
                 options = exact;
             }
 
-            List<float> weights = options.Select(t => KindWeight(t) / (1f + (counts[(int)t] * KindRepeatPenalty(t)))).ToList();
+            List<float> weights = options.Select(t => KindWeight(t) / (1f + (counts[(int)t] * KindRepeatPenalty(t))) * NeighbourFactor(kinds, t)).ToList();
             BuildingType type = options[random.Weighted(weights)];
             Vector2I range = BuildingSizes.WallRange(type);
             int wall = last ? remaining : random.Int(range.X, Math.Min(range.Y, remaining - smallest) + 1);
@@ -505,9 +505,14 @@ public sealed class CityMap
     private static float KindWeight(BuildingType type)
         => type switch
         {
-            BuildingType.House => 10,
-            BuildingType.Cottage => 8,
+            BuildingType.House => 3,
+            BuildingType.Cottage => 2,
             BuildingType.Apartments => 7,
+            BuildingType.Tenement => 7,
+            BuildingType.Brownstone => 5,
+            BuildingType.Highrise => 4.5f,
+            BuildingType.Theater => 1.6f,
+            BuildingType.Hardware => 3,
             BuildingType.CornerShop => 5,
             BuildingType.Supermarket => 2,
             BuildingType.Diner => 4,
@@ -527,6 +532,10 @@ public sealed class CityMap
             BuildingType.Library => 1.2f,
             _ => 0,
         };
+
+    /// <summary>Makes a building unlikely to stand beside one of its own kind, so a block never reads as a row of copies.</summary>
+    private static float NeighbourFactor(List<BuildingType> placed, BuildingType type)
+        => placed.Count > 0 && placed[^1] == type ? 0.04f : placed.Count > 1 && placed[^2] == type ? 0.4f : 1f;
 
     private static float KindRepeatPenalty(BuildingType type)
         => type is BuildingType.Church or BuildingType.School or BuildingType.PoliceStation or BuildingType.Bank or BuildingType.Library or BuildingType.Hotel or BuildingType.Supermarket ? 1.6f : 0.25f;

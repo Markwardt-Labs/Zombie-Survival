@@ -6,6 +6,7 @@ public sealed partial class ZoneView
     public void UpdateLighting(LightRig rig)
     {
         sky?.Apply(rig.Cycle, rig.Ambient);
+        skyline?.Apply(rig.Cycle, rig.Ambient);
         foreach (RoomWindow window in roomWindows)
         {
             window.Apply(rig);

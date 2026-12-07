@@ -58,9 +58,9 @@ public static class LootTable
         {
             BuildingType.Clinic or BuildingType.Pharmacy => medicine ? 4f : 1f,
             BuildingType.Supermarket or BuildingType.CornerShop or BuildingType.Diner or BuildingType.Bakery or BuildingType.Bar => food ? 3f : 1f,
-            BuildingType.Warehouse or BuildingType.Garage => material ? 3f : weapon ? 1.6f : power ? 2.5f : 1f,
+            BuildingType.Warehouse or BuildingType.Garage or BuildingType.Hardware => material ? 3f : weapon ? 1.6f : power ? 2.5f : 1f,
             BuildingType.PoliceStation => weapon ? 3.5f : medicine ? 1.5f : power ? 3f : 1f,
-            BuildingType.Hotel or BuildingType.House or BuildingType.Cottage or BuildingType.Apartments => item == "cloth" ? 2.5f : 1f,
+            BuildingType.Hotel or BuildingType.House or BuildingType.Cottage or BuildingType.Apartments or BuildingType.Tenement or BuildingType.Brownstone => item == "cloth" ? 2.5f : 1f,
             _ => 1f,
         };
     }

@@ -15,3 +15,9 @@ Living figures shade skin with warm shadows that keep its saturation (`FigureBuf
 Facade painters record the front door leaf (`FacadeResult.DoorOpening`), and the street draws the open, broken and barricaded door over exactly that rectangle so it always lines up with the painted door. Painters never paint boards over windows or doors; a wrecked window is shattered instead.
 
 Room windows are part of the wall: they draw at z -1, above the wall and floor paint (z -2) and below the y-sorted entities (z 0), so furniture and people standing in front of a back wall window always cover it.
+
+Facade painters cover low shops and houses and tall city fronts: `Tenement` (4 or 5 storey brick walk-up, sometimes with a shop at street level), `Brownstone` (stone townhouse with a high stoop), `Highrise` (5 to 7 storey glass and concrete tower, up to 224 px tall so its crown can leave the top of the screen), `Theater` (marquee and poster cases) and `Hardware`. Only the lowest four storeys have rooms behind them; higher windows are painted only.
+
+Behind the facades, `SkylineView` draws two ranks of crisp hazy towers (grey shapes tinted by the time of day and unaffected by the scene ambient, like the sky) so the gaps above low roofs show a dense city.
+
+Every alley has an `AlleyStyle` chosen from the city seed and its gate pair: wall material (dark brick, concrete block, stucco, painted brick), junk on the left wall (dumpster, bins, cart and tires, sofa), fixtures on the right (fire escape and crates, pallets and gas cylinders, laundry lines, scaffold), what hangs overhead (brick lintel, steel beam, corrugated roof, banner), how the far end closes (street, chain gate, courtyard trees, half lowered shutter), the daylight color and the ground. The opening seen from the street above and the fence gap seen from the street below share the style of their alley.

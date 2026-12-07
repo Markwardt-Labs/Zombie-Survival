@@ -171,13 +171,13 @@ public static class ArtLibrary
         => Cached($"aw{seed % 3}", () => BackdropArt.AlleyWall(seed % 3).ToTexture());
 
     public static Texture2D AlleyNorth(int seed)
-        => Cached($"an{seed % 3}", () => BackdropArt.AlleyNorth(seed % 3).ToTexture());
+        => Cached($"an{AlleyStyle.Of(seed).Key}", () => BackdropArt.AlleyNorth(AlleyStyle.Of(seed).Key).ToTexture());
 
     public static Texture2D FenceTile(int seed)
         => Cached($"ft{((seed % 4) + 4) % 4}", () => BackdropArt.FenceTile(((seed % 4) + 4) % 4).ToTexture());
 
     public static Texture2D FenceGapAlley(int seed)
-        => Cached($"fa{seed % 2}", () => BackdropArt.FenceGapAlley(seed % 2).ToTexture());
+        => Cached($"fa{AlleyStyle.Of(seed).Key}", () => BackdropArt.FenceGapAlley(AlleyStyle.Of(seed).Key).ToTexture());
 
     public static Texture2D FenceGapService(int seed)
         => Cached($"fs{seed % 2}", () => BackdropArt.FenceGapService(seed % 2).ToTexture());

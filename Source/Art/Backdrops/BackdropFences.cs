@@ -26,12 +26,27 @@ internal static class BackdropFences
     public static bool HasPost(int seed)
         => (((seed % 4) + 4) % 4) == 0;
 
-    public static PixelCanvas GapAlley(int seed)
+    /// <summary>Paints the fence gap of an alley; the key is the key of the alley's <see cref="AlleyStyle"/>, which picks the chevron color, the ground and the debris at the two edges.</summary>
+    public static PixelCanvas GapAlley(int styleKey)
     {
-        RandomNumberGenerator r = BackdropPalette.Random(seed, 41);
+        AlleyStyle style = AlleyStyle.FromKey(styleKey);
+        RandomNumberGenerator r = BackdropPalette.Random(styleKey, 41);
         PixelCanvas c = new(80, Height);
         AlleyFloor(c, r);
-        Chevrons(c);
+        if (style.Floor == 1)
+        {
+            Cobbles(c);
+        }
+        else if (style.Floor == 2)
+        {
+            c.Ellipse(26, 35, 18, 5, BackdropPalette.Hex(0x1c2030));
+            c.Rect(29, 36, 10, 1, BackdropPalette.Hex(0x8aa0d0).WithAlpha(0.5f));
+            c.Ellipse(44, 27, 10, 3, BackdropPalette.Hex(0x1c2030));
+        }
+
+        Chevrons(c, new[] { 0xc8a840, 0xd8d4c0, 0xd07a34, 0x58b8b0 }[style.Tint]);
+        GapDebris(c, style.Left, 23, 36, r);
+        GapDebris(c, style.Right, 51, 33, r);
         // Short stubs of mesh and rail either side, bent where the fence was cut.
         Mesh(c, 5, 9, r, 0);
         Mesh(c, 66, 9, r, 0);
@@ -45,6 +60,57 @@ internal static class BackdropFences
         HazardBand(c, 0, 5);
         HazardBand(c, 75, 5);
         return c;
+    }
+
+    private static void Cobbles(PixelCanvas c)
+    {
+        for (int y = 21; y < Height; y += 3)
+        {
+            for (int x = 8; x < 72; x++)
+            {
+                Color under = c.Get(x, y);
+                if (under.A > 0.9f && under.B < 0.3f && ((x + ((y / 3) * 3)) % 6) != 0)
+                {
+                    c.Put(x, y, under.Shadowed(0.35f));
+                }
+            }
+        }
+    }
+
+    private static void GapDebris(PixelCanvas c, int kind, int x, int y, RandomNumberGenerator r)
+    {
+        switch (kind)
+        {
+            case 1:
+                for (int i = 0; i < 3; i++)
+                {
+                    c.Ellipse(x + (i * 5), y + (i % 2), 7, 5, BackdropPalette.Hex(0x1c1c24));
+                    c.Set(x + (i * 5) + 2, y + (i % 2) + 1, BackdropPalette.Hex(0x4a4c5c));
+                }
+
+                break;
+            case 2:
+                c.Rect(x - 1, y + 7, 8, 2, BackdropPalette.Ink);
+                c.Rect(x, y + 6, 6, 2, BackdropPalette.Hazard.Mid.Shadowed(0.3f));
+                c.Polygon([new(x + 1, y + 6), new(x + 5, y + 6), new(x + 3, y)], BackdropPalette.Hex(0xd0602c));
+                c.Rect(x + 2, y + 3, 2, 1, BackdropPalette.Hex(0xe8e0d0));
+                c.Rect(x + 2, y + 4, 2, 1, BackdropPalette.Hex(0xd0602c));
+                break;
+            case 3:
+                BackdropRamp wood = BackdropPalette.WoodGrey;
+                c.Rect(x - 1, y - 1, 12, 11, BackdropPalette.Ink);
+                BackdropPaint.Slab(c, x, y, 10, 9, wood);
+                c.Line(x + 1, y + 1, x + 8, y + 7, wood.Dark);
+                c.Line(x + 1, y + 7, x + 8, y + 1, wood.Dark);
+                break;
+            default:
+                if (r.Randf() < 0.5f)
+                {
+                    c.Rect(x, y + 6, 4, 1, BackdropPalette.RedLight.Shadowed(0.4f));
+                }
+
+                break;
+        }
     }
 
     public static PixelCanvas GapService(int seed)
@@ -292,9 +358,9 @@ internal static class BackdropFences
         c.Rect(54, 37, 4, 1, BackdropPalette.Hex(0x4a5a7a).WithAlpha(0.7f));
     }
 
-    private static void Chevrons(PixelCanvas c)
+    private static void Chevrons(PixelCanvas c, int rgb)
     {
-        Color glow = BackdropPalette.Hex(0xc8a840);
+        Color glow = BackdropPalette.Hex(rgb);
         DrawChevron(c, 40, 22, 9, 6, glow, 2);
         DrawChevron(c, 40, 33, 13, 8, glow, 3);
     }

@@ -205,6 +205,12 @@ public partial class AutoPilot : Node
             return;
         }
 
+        if (scenario == "zombiegallery")
+        {
+            ZombieGallery();
+            return;
+        }
+
         if (scenario == "motiongallery")
         {
             MotionGallery();
@@ -228,6 +234,9 @@ public partial class AutoPilot : Node
                 break;
             case "combat":
                 await Combat(world);
+                break;
+            case "zombietypes":
+                await ZombieTypes(world);
                 break;
             case "horde":
                 await Horde(world);
@@ -291,6 +300,15 @@ public partial class AutoPilot : Node
                 break;
             case "hide":
                 await Hide(world);
+                break;
+            case "basepanel":
+                await BasePanel(world);
+                break;
+            case "campaign":
+                await CampaignTour(world);
+                break;
+            case "survivors":
+                await SurvivorsTour(world);
                 break;
             case "brace":
                 await Brace(world);
@@ -883,6 +901,127 @@ public partial class AutoPilot : Node
         await Wait(0.45);
         GD.Print($"searching clip={world.Local.Clip} busy={world.Local.Busy}");
         Shot("motion_search");
+    }
+
+    private async Task SurvivorsTour(GameWorld world)
+    {
+        CityMap city = world.City;
+        GD.Print($"survivors planned={world.Encounters.Count} buildings={city.Buildings.Count}");
+        foreach (SurvivorEncounter planned in world.Encounters)
+        {
+            GD.Print($"  {planned.Id} {city.Buildings[planned.Id].Type} {planned.Name} {planned.Trade} cost=[{SurvivorCost.Describe(planned.Cost)}] \"{planned.Personality}\"");
+        }
+
+        List<SurvivorEncounter> targets = world.Encounters.Where(e => e.Cost.Count > 0).Take(1).Concat(world.Encounters.Where(e => e.Cost.Count == 0).Take(2)).ToList();
+        int shot = 0;
+        foreach (SurvivorEncounter encounter in targets)
+        {
+            world.DebugClearZombies(encounter.Id);
+            ZoneInfo room = city.Zones[encounter.Zone];
+            world.DebugTeleport(room.Id, encounter.Position + new Vector2(-70, 6));
+            await Wait(0.8);
+            Shot($"survivors_{shot}_figure");
+            world.DebugTeleport(room.Id, encounter.Position + new Vector2(-24, 4));
+            await Wait(0.6);
+            GD.Print($"prompt: {world.PromptText}");
+            Shot($"survivors_{shot}_prompt");
+            if (shot == 0)
+            {
+                world.DebugSpawnAt(room.Id, encounter.Position + new Vector2(60, 10), 2);
+                await Wait(0.8);
+                GD.Print($"prompt blocked: {world.PromptText}");
+                Shot("survivors_blocked");
+                world.DebugClearZombies(encounter.Id);
+                await Wait(0.6);
+            }
+
+            foreach (SurvivorCost cost in encounter.Cost)
+            {
+                world.DebugGive(cost.Item, cost.Count);
+            }
+
+            await Tap(GameInput.Interact);
+            await Wait(0.4);
+            GD.Print($"recruited {encounter.Name}: roster={world.Survivors.Count} of {world.Survivors.Capacity}");
+            Shot($"survivors_{shot}_joined");
+            shot++;
+        }
+
+        SurvivorEncounter extra = world.Encounters.First(e => !world.Survivors.HasRecruited(e.Id));
+        world.DebugClearZombies(extra.Id);
+        world.DebugTeleport(extra.Zone, extra.Position + new Vector2(-24, 4));
+        await Wait(0.6);
+        GD.Print($"prompt full: {world.PromptText}");
+        Shot("survivors_full");
+        world.Hud.TogglePeople();
+        await Wait(0.4);
+        Shot("survivors_panel");
+        SurvivorMember first = world.Survivors.Members[0];
+        world.SetSurvivorRole(first.Id, SurvivorRole.Guard);
+        await Wait(0.4);
+        Shot("survivors_panel_guard");
+        world.Hud.TogglePeople();
+    }
+
+    private async Task BasePanel(GameWorld world)
+    {
+        CityMap city = world.City;
+        BuildingInfo home = city.Buildings[city.Sources[SourceKind.Food]];
+        ZoneInfo room = city.Zones[home.Rooms[0]];
+        world.DebugTeleport(room.Id, room.Floor.GetCenter());
+        await Wait(0.4);
+        world.CampaignAction("base");
+        world.DebugStash("planks", 30);
+        world.DebugStash("scrap", 20);
+        world.DebugStash("nails", 30);
+        world.DebugStash("cloth", 10);
+        await Wait(0.3);
+        world.Hud.OpenBase();
+        await Wait(0.4);
+        Shot("base_panel");
+        world.DebugGive("cloth", 6);
+        world.Craft("bandage");
+        await Wait(0.3);
+        GD.Print($"crafted={world.Campaign.Crafted} bandages={world.Local.Bag.CountOf("bandage")} threat={world.Campaign.Threat()}");
+        Shot("base_panel_crafted");
+        world.Hud.TogglePause();
+        await Wait(0.3);
+        world.Hud.ToggleSurvey();
+        await Wait(0.4);
+        Shot("survey_objectives");
+    }
+
+    private async Task CampaignTour(GameWorld world)
+    {
+        CityMap city = world.City;
+        foreach (KeyValuePair<SourceKind, int> site in city.Sources)
+        {
+            GD.Print($"source {site.Key} in building {site.Value} {city.Buildings[site.Value].Type} on street {city.Buildings[site.Value].Street}");
+        }
+
+        BuildingInfo food = city.Buildings[city.Sources[SourceKind.Food]];
+        world.Track(SourceKind.Food);
+        await Wait(0.5);
+        Shot("campaign_compass");
+        ZoneInfo room = city.Zones[food.Rooms[0]];
+        world.DebugTeleport(room.Id, new Vector2(room.Floor.GetCenter().X, room.Floor.GetCenter().Y));
+        await Wait(0.5);
+        world.CampaignAction("base");
+        await Wait(0.3);
+        world.Hud.ToggleSurvey();
+        await Wait(0.4);
+        Shot("campaign_survey_base");
+        GD.Print($"base={world.Campaign.Base} connected food={world.Campaign.IsConnected(SourceKind.Food)} tracked={world.Tracked}");
+        world.Hud.ToggleSurvey();
+        BuildingInfo other = city.Buildings.First(b => !b.IsManor && b.Id != food.Id && b.Street == food.Street);
+        ZoneInfo otherRoom = city.Zones[other.Rooms[0]];
+        world.DebugTeleport(otherRoom.Id, otherRoom.Floor.GetCenter());
+        await Wait(0.5);
+        world.CampaignAction("outpost");
+        GD.Print($"outpost without a barricade: {world.Campaign.Outposts.Count} blocker={world.OutpostBlocker(other.Id)}");
+        world.Hud.ToggleSurvey();
+        await Wait(0.4);
+        Shot("campaign_survey_outpost");
     }
 
     private async Task Hide(GameWorld world)

@@ -5,6 +5,8 @@ public sealed record PlayerSave
 {
     public InventoryData Inventory { get; init; } = new();
 
+    public string Tracking { get; init; } = string.Empty;
+
     public float Health { get; init; } = 100;
 
     public int Zone { get; init; } = -1;

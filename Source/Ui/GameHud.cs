@@ -74,6 +74,7 @@ public partial class GameHud : CanvasLayer
         BuildCorner();
         BuildCenter();
         BuildBottom();
+        BuildCompass();
         BuildOverlays();
     }
 

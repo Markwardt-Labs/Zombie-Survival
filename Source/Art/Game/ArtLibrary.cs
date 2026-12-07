@@ -42,7 +42,7 @@ public static class ArtLibrary
         string key = $"z{kind}:{variant}";
         if (!figures.TryGetValue(key, out FigureFrames? frames))
         {
-            FigureKind figureKind = kind switch { ZombieKind.Runner => FigureKind.Runner, ZombieKind.Brute => FigureKind.Brute, _ => FigureKind.Walker };
+            FigureKind figureKind = Enum.Parse<FigureKind>(kind.ToString());
             frames = Convert(FigureSheet.Build(FigureLook.RandomZombie(figureKind, (variant * 977) + 13), FigureWeapon.None));
             figures[key] = frames;
         }

@@ -292,6 +292,8 @@ public partial class GameWorld
             Phase = (int)Phase,
             Hour = lighting.Cycle.Hour,
             Cleared = clearedBuildings.ToList(),
+            Campaign = Campaign.ToData(),
+            Survivors = Survivors.ToData(),
         };
         RpcId(peer, nameof(RpcWelcome), JsonSerializer.Serialize(welcome));
         foreach (int other in Multiplayer.GetPeers())
@@ -316,6 +318,8 @@ public partial class GameWorld
         Seed = welcome.Seed;
         BuildWorld(welcome.Seed, null);
         Manor.Apply(welcome.Manor);
+        Campaign.Load(welcome.Campaign, City.Buildings.Count);
+        Survivors.Load(welcome.Survivors);
         foreach (string key in welcome.Searched)
         {
             searchedSet.Add(key);
@@ -632,5 +636,9 @@ public partial class GameWorld
         public float Hour { get; init; }
 
         public List<int> Cleared { get; init; } = [];
+
+        public CampaignData Campaign { get; init; } = new();
+
+        public SurvivorData Survivors { get; init; } = new();
     }
 }

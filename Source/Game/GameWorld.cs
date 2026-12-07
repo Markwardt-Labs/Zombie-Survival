@@ -97,6 +97,7 @@ public partial class GameWorld : Node2D
         playTime += delta;
         UpdateMusic(dt);
         UpdateManorGate();
+        UpdateSurvivors(dt);
         UpdateInteraction(dt);
         EnsureView(Local.Zone).UpdateChunks(Local.Position.X);
         UpdateCamera(dt);
@@ -136,6 +137,16 @@ public partial class GameWorld : Node2D
         else if (@event.IsActionPressed(GameInput.Inventory) && !Local.Dead)
         {
             Hud.ToggleInventory();
+            GetViewport().SetInputAsHandled();
+        }
+        else if (@event.IsActionPressed(GameInput.Survey) && !Local.Dead)
+        {
+            Hud.ToggleSurvey();
+            GetViewport().SetInputAsHandled();
+        }
+        else if (@event.IsActionPressed(GameInput.People) && !Local.Dead)
+        {
+            Hud.TogglePeople();
             GetViewport().SetInputAsHandled();
         }
         else if (@event.IsActionPressed(GameInput.Flashlight) && !InputBlocked)
@@ -267,6 +278,8 @@ public partial class GameWorld : Node2D
             zone.DoorShut = id => !Door(id).Passable;
         }
 
+        InitCampaign();
+        InitSurvivors();
         if (save != null)
         {
             ApplySave(save);

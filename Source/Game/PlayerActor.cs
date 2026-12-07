@@ -19,6 +19,8 @@ public partial class PlayerActor : Node2D
 
     private float hurtTime;
 
+    private float slowTime;
+
     private float invulnerable;
 
     private float deadTime;
@@ -176,6 +178,29 @@ public partial class PlayerActor : Node2D
         return false;
     }
 
+    /// <summary>Takes health away without staggering the player, for poison and fire; returns true if it was a killing blow.</summary>
+    public bool Damage(float amount)
+    {
+        if (Dead)
+        {
+            return false;
+        }
+
+        Health -= amount;
+        if (Health > 0f)
+        {
+            return false;
+        }
+
+        Health = 0f;
+        Die();
+        return true;
+    }
+
+    /// <summary>Slows the player down for some seconds, as when a zombie has hold of them.</summary>
+    public void Slow(float seconds)
+        => slowTime = Math.Max(slowTime, seconds);
+
     /// <summary>Restores health, up to the maximum.</summary>
     public void Heal(float amount)
         => Health = Math.Min(MaxHealth, Health + amount);
@@ -238,6 +263,7 @@ public partial class PlayerActor : Node2D
     {
         invulnerable = Math.Max(0, invulnerable - dt);
         hurtTime = Math.Max(0, hurtTime - dt);
+        slowTime = Math.Max(0, slowTime - dt);
         attackCooldown = Math.Max(0, attackCooldown - dt);
         if (Dead)
         {
@@ -266,6 +292,11 @@ public partial class PlayerActor : Node2D
         }
 
         float speed = sprinting ? 1.62f : 1f;
+        if (slowTime > 0f)
+        {
+            speed *= 0.5f;
+        }
+
         if (attacking)
         {
             speed *= 0.3f;

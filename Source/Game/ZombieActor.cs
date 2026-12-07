@@ -68,7 +68,17 @@ public partial class ZombieActor : Node2D
 
     private bool puppetReady;
 
-    public ZombieActor(GameWorld world, int id, ZombieKind kind, int variant, int zone, bool puppet)
+    private bool screamed;
+
+    private bool screaming;
+
+    /// <summary>How far a screamer's cry carries, in pixels.</summary>
+    public static readonly float ScreamRadius = 500f;
+
+    /// <summary>How many seconds a crawler's grip slows the player it hit.</summary>
+    public static readonly float GrabSeconds = 2.5f;
+
+    public ZombieActor(GameWorld world, int id, ZombieKind kind, int variant, int zone, bool puppet, int group = 1)
     {
         this.world = world;
         Id = id;
@@ -77,13 +87,13 @@ public partial class ZombieActor : Node2D
         Zone = zone;
         IsPuppet = puppet;
         random = SeededRandom.From(id, 9);
-        Stats = ZombieStats.For(kind);
+        Stats = ZombieStats.For(kind, group);
         float scale = kind == ZombieKind.Brute ? 1f : random.Range(0.85f, 1.18f);
-        Speed = Stats.Speed * scale;
+        Speed = Stats.Speed * scale * ZombieRoster.SpeedFactor(group);
         MaxHealth = Stats.Health;
         Health = MaxHealth;
         AddChild(sprite);
-        sprite.SetFrames(ArtLibrary.Zombie(kind, variant), kind == ZombieKind.Brute ? 30 : 22);
+        sprite.SetFrames(ArtLibrary.Zombie(kind, variant), kind switch { ZombieKind.Brute => 30, ZombieKind.Bloater => 32, ZombieKind.Crawler => 28, _ => 22 });
         sprite.Hit += OnAttackHit;
         sprite.Face(random.Chance(0.5f));
         wanderDirection = Vector2.Zero;
@@ -266,7 +276,7 @@ public partial class ZombieActor : Node2D
             return false;
         }
 
-        Health -= damage;
+        Health -= Stats.Absorb(damage);
         knock = impulse * (1f - Stats.Resist);
         if (targetPeer < 0 || State == ZombieState.Wander)
         {
@@ -281,6 +291,13 @@ public partial class ZombieActor : Node2D
             return true;
         }
 
+        if (screaming)
+        {
+            screaming = false;
+            screamed = true;
+            world.AlertZombies(this, targetPeer, ScreamRadius);
+        }
+
         if (random.Float() > Stats.Resist)
         {
             stunTimer = 0.32f;
@@ -293,6 +310,21 @@ public partial class ZombieActor : Node2D
     /// <summary>Makes the zombie go for a player.</summary>
     public void AssignTarget(int peer)
         => targetPeer = peer;
+
+    /// <summary>Calls the zombie to hunt a player, as a screamer's cry does.</summary>
+    public void Alert(int peer)
+    {
+        Aggro = true;
+        Leaving = false;
+        giveUpTimer = 0f;
+        retreat = 0f;
+        targetPeer = peer;
+        path.Clear();
+        if (State == ZombieState.Wander)
+        {
+            SetState(ZombieState.Chase);
+        }
+    }
 
     /// <summary>Wakes a hidden or lying zombie.</summary>
     public void Wake()
@@ -536,8 +568,23 @@ public partial class ZombieActor : Node2D
             if (State == ZombieState.Wander)
             {
                 SetState(ZombieState.Chase);
+                if (Kind == ZombieKind.Screamer && !screamed)
+                {
+                    BeginScream();
+                }
             }
         }
+    }
+
+    /// <summary>Opens the mouth and cries out; the cry itself lands in the middle of the animation.</summary>
+    private void BeginScream()
+    {
+        screamed = true;
+        screaming = true;
+        pendingBash = -1;
+        attackTimer = Stats.Cooldown;
+        SetState(ZombieState.Attack);
+        sprite.AttackDuration = 0.95f;
     }
 
     /// <summary>Weighs whether the chase is still worth it; the world decides whether enough others keep going for this zombie to quit.</summary>
@@ -627,6 +674,11 @@ public partial class ZombieActor : Node2D
         Vector2 goal = target.Position;
         float dx = Math.Abs(goal.X - Position.X);
         float dy = Math.Abs(goal.Y - Position.Y);
+        if (Stats.Standoff > 0f && dx < Stats.Standoff - 25f && BackAway(goal, dt))
+        {
+            return;
+        }
+
         if (dx <= Stats.Reach && dy <= 9f)
         {
             Face(goal.X - Position.X);
@@ -651,7 +703,29 @@ public partial class ZombieActor : Node2D
             return;
         }
 
+        if (Stats.Standoff > 0f && dx <= Stats.Standoff + 35f)
+        {
+            Face(goal.X - Position.X);
+            sprite.Play(AnimClip.Idle);
+            return;
+        }
+
         WalkTo(goal, dt, 1f);
+    }
+
+    /// <summary>Steps away from a target that has come too close, still facing it; returns false when something is in the way, so the zombie fights instead.</summary>
+    private bool BackAway(Vector2 goal, float dt)
+    {
+        Vector2 before = Position;
+        Face(goal.X - Position.X);
+        Slide(new Vector2(Position.X >= goal.X ? 1f : -1f, 0f) * Speed * 0.9f * dt);
+        if (Position.DistanceTo(before) < 0.01f)
+        {
+            return false;
+        }
+
+        sprite.Play(AnimClip.Walk);
+        return true;
     }
 
     private void BashDoorway(int doorId, Vector2 goal, float dt)
@@ -912,6 +986,17 @@ public partial class ZombieActor : Node2D
         }
 
         float damage = Stats.Damage * random.Range(0.85f, 1.2f);
+        if (screaming)
+        {
+            screaming = false;
+            if (targetPeer >= 0)
+            {
+                world.AlertZombies(this, targetPeer, ScreamRadius);
+            }
+
+            return;
+        }
+
         if (pendingBash >= 0)
         {
             world.BashDoor(pendingBash, Zone, Stats.DoorDamage, Position);
@@ -930,6 +1015,10 @@ public partial class ZombieActor : Node2D
         if (target != null && !target.Dead && target.Zone == Zone && Math.Abs(target.Position.X - Position.X) < Stats.Reach + 12f && Math.Abs(target.Position.Y - Position.Y) < 16f)
         {
             world.HurtPlayer(target, damage, target.Position.X > Position.X ? 1f : -1f);
+            if (Kind == ZombieKind.Crawler)
+            {
+                world.SlowPlayer(target, GrabSeconds);
+            }
         }
     }
 }

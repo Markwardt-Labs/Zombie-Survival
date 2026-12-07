@@ -5,9 +5,23 @@ internal static class FigureAnimator
 {
     private static float R(float degrees) => FigureMath.Rad(degrees);
 
+    /// <summary>Returns the kind whose body language a kind borrows; the added kinds move like one of the first ones, with their own touches on top.</summary>
+    private static FigureKind Rig(FigureKind kind)
+        => kind switch
+        {
+            FigureKind.Riot or FigureKind.Screamer or FigureKind.Bloater => FigureKind.Walker,
+            FigureKind.Burned => FigureKind.Runner,
+            _ => kind,
+        };
+
     public static FigurePose[] Idle(FigureKind kind, FigureWeapon weapon)
     {
         FigureSpec spec = FigureSpec.For(kind);
+        if (kind == FigureKind.Crawler)
+        {
+            return CrawlIdle(spec);
+        }
+
         FigurePose[] poses = new FigurePose[4];
         for (int i = 0; i < 4; i++)
         {
@@ -101,12 +115,22 @@ internal static class FigureAnimator
         return poses;
     }
 
-    private static FigurePose[] Gait(FigureKind kind, FigureWeapon weapon, bool sprint)
+    private static FigurePose[] Gait(FigureKind actual, FigureWeapon weapon, bool sprint)
     {
-        FigureSpec spec = FigureSpec.For(kind);
-        FigurePose stand = Stand(kind, weapon, spec);
-        (float stride, float lift, float factor, float armAmp, float drag) = kind switch
+        FigureSpec spec = FigureSpec.For(actual);
+        if (actual == FigureKind.Crawler)
         {
+            return CrawlWalk(spec);
+        }
+
+        FigureKind kind = Rig(actual);
+        FigurePose stand = Stand(actual, weapon, spec);
+        (float stride, float lift, float factor, float armAmp, float drag) = actual switch
+        {
+            FigureKind.Riot => (2.8f, 1.4f, 0.95f, R(4f), 1f),
+            FigureKind.Bloater => (2.6f, 1.2f, 0.96f, R(10f), 1f),
+            FigureKind.Screamer => (3.6f, 2.0f, 0.93f, R(14f), 1f),
+            FigureKind.Burned => (7.5f, 4.8f, 0.84f, R(52f), 0f),
             FigureKind.Survivor when sprint => (8.4f, 5.6f, 0.86f, R(66f), 0f),
             FigureKind.Survivor => (5.4f, 3.4f, 0.95f, R(32f), 0f),
             FigureKind.Walker => (3.4f, 1.8f, 0.93f, R(6f), 1f),
@@ -206,13 +230,45 @@ internal static class FigureAnimator
     public static FigurePose[] Attack(FigureKind kind, FigureWeapon weapon)
     {
         FigureSpec spec = FigureSpec.For(kind);
+        if (kind == FigureKind.Crawler)
+        {
+            return CrawlAttack(spec);
+        }
+
         FigurePose stand = Stand(kind, weapon, spec);
-        return kind == FigureKind.Survivor ? SurvivorAttack(spec, stand, weapon) : ZombieAttack(kind, spec, stand);
+        if (kind == FigureKind.Survivor)
+        {
+            return SurvivorAttack(spec, stand, weapon);
+        }
+
+        FigurePose[] poses = ZombieAttack(Rig(kind), spec, stand);
+        return kind == FigureKind.Screamer ? Scream(poses) : poses;
+    }
+
+    /// <summary>Turns the lunge of a screamer into a scream: head thrown back, the mouth torn open and the arms flung up.</summary>
+    private static FigurePose[] Scream(FigurePose[] lunge)
+    {
+        float[] mouth = [0.6f, 1.2f, 1.6f, 1.6f, 1.5f, 1.0f];
+        float[] head = [-0.2f, -0.45f, -0.7f, -0.75f, -0.65f, -0.4f];
+        float[] armN = [100f, 125f, 150f, 160f, 150f, 120f];
+        float[] armF = [110f, 135f, 160f, 170f, 160f, 130f];
+        FigurePose[] poses = new FigurePose[lunge.Length];
+        for (int i = 0; i < lunge.Length; i++)
+        {
+            poses[i] = lunge[i] with { Mouth = mouth[i], HeadTilt = head[i], HeadFwd = -1f, Lean = lunge[i].Lean - 0.3f, ArmNAngle = R(armN[i]), ArmFAngle = R(armF[i]), ArmNReach = 0.95f, ArmFReach = 0.95f, Claw = 1f };
+        }
+
+        return poses;
     }
 
     public static FigurePose[] Hurt(FigureKind kind, FigureWeapon weapon)
     {
         FigureSpec spec = FigureSpec.For(kind);
+        if (kind == FigureKind.Crawler)
+        {
+            return CrawlHurt(spec);
+        }
+
         FigurePose stand = Stand(kind, weapon, spec);
         bool survivor = kind == FigureKind.Survivor;
         float k = kind == FigureKind.Brute ? 0.6f : 1f;
@@ -251,6 +307,11 @@ internal static class FigureAnimator
     public static FigurePose[] Die(FigureKind kind, FigureWeapon weapon)
     {
         FigureSpec spec = FigureSpec.For(kind);
+        if (kind == FigureKind.Crawler)
+        {
+            return CrawlDie(spec);
+        }
+
         FigurePose stand = Stand(kind, weapon, spec);
         bool survivor = kind == FigureKind.Survivor;
         bool armed = survivor && weapon != FigureWeapon.None;
@@ -379,7 +440,21 @@ internal static class FigureAnimator
         return MathF.Max(Need(fn), Need(ff));
     }
 
+    /// <summary>Returns the resting pose of a kind: the pose of the kind it moves like, with the posture of its own on top.</summary>
     private static FigurePose Stand(FigureKind kind, FigureWeapon weapon, FigureSpec spec)
+    {
+        FigurePose p = StandRig(Rig(kind), weapon, spec);
+        return kind switch
+        {
+            FigureKind.Riot => p with { Lean = 0.1f, HeadTilt = 0f, HeadFwd = 0.5f, ArmNAngle = R(38f), ArmFAngle = R(52f), ArmNReach = 0.8f, ArmFReach = 0.8f, Mouth = 0.2f, Claw = 0.1f },
+            FigureKind.Screamer => p with { Lean = 0.08f, HeadTilt = -0.3f, HeadFwd = -0.5f, ArmNAngle = R(105f), ArmFAngle = R(120f), Mouth = 1.2f, Claw = 1f },
+            FigureKind.Bloater => p with { Lean = 0.2f, HeadTilt = 0.15f, ArmNAngle = R(55f), ArmFAngle = R(68f), ArmNReach = 0.9f, ArmFReach = 0.9f, Mouth = 0.6f },
+            FigureKind.Burned => p with { Lean = p.Lean - 0.1f, ArmNAngle = R(50f), ArmFAngle = R(62f), Mouth = 1f, Claw = 1f },
+            _ => p,
+        };
+    }
+
+    private static FigurePose StandRig(FigureKind kind, FigureWeapon weapon, FigureSpec spec)
     {
         float ground = spec.AnkleY;
         FigurePose p;
@@ -573,6 +648,175 @@ internal static class FigureAnimator
                 FootAngF = angF,
                 HipY = HipY(spec, hipX, fn, ff, i is 3 ? 0.92f : 0.9f),
             };
+        }
+
+        return poses;
+    }
+
+    private static float ArmReach(float shoulderY, float armLength, float angle)
+    {
+        float down = MathF.Max(0.2f, MathF.Cos(angle));
+        return Math.Min(0.97f, (60.6f - shoulderY) / (armLength * down));
+    }
+
+    private static FigurePose CrawlBase(FigureSpec spec)
+    {
+        Vector2 fn = Plant(spec, new Vector2(13f, spec.AnkleY), 0.7f);
+        Vector2 ff = Plant(spec, new Vector2(10f, spec.AnkleY), 0.8f);
+        return new FigurePose
+        {
+            HipX = 25f,
+            HipY = 56f,
+            Lean = 1.25f,
+            HeadTilt = -0.55f,
+            HeadFwd = 1.5f,
+            FootN = fn,
+            FootF = ff,
+            FootAngN = 0.7f,
+            FootAngF = 0.8f,
+            ArmNAngle = R(50f),
+            ArmFAngle = R(60f),
+            ArmNBend = -1f,
+            ArmFBend = -1f,
+            Mouth = 0.6f,
+            Claw = 0.8f,
+        };
+    }
+
+    private static FigurePose[] CrawlIdle(FigureSpec spec)
+    {
+        FigurePose stand = CrawlBase(spec);
+        FigurePose[] poses = new FigurePose[4];
+        for (int i = 0; i < 4; i++)
+        {
+            float theta = i * MathF.PI / 2f;
+            float sy = stand.HipY - (MathF.Cos(stand.Lean) * spec.Torso * 0.88f);
+            poses[i] = stand with
+            {
+                Breath = (1f - MathF.Cos(theta)) / 2f,
+                Lean = stand.Lean + (0.05f * MathF.Sin(theta)),
+                HeadTilt = stand.HeadTilt + (0.12f * MathF.Sin(theta + 2f)),
+                HeadFwd = stand.HeadFwd + (0.8f * MathF.Sin(theta + 1f)),
+                ArmNReach = ArmReach(sy, spec.ArmLen, R(50f)),
+                ArmFReach = ArmReach(sy, spec.ArmLen, R(60f)),
+                Mouth = 0.4f + (0.4f * MathF.Sin(theta)),
+                Claw = 0.5f,
+            };
+        }
+
+        return poses;
+    }
+
+    private static FigurePose[] CrawlWalk(FigureSpec spec)
+    {
+        FigurePose stand = CrawlBase(spec);
+        FigurePose[] poses = new FigurePose[6];
+        for (int i = 0; i < 6; i++)
+        {
+            float phase = i / 6f;
+            float theta = phase * 2f * MathF.PI;
+            float thetaF = theta + MathF.PI;
+            float angN = R(46f + (34f * MathF.Cos(theta)));
+            float angF = R(46f + (34f * MathF.Cos(thetaF)));
+            float lean = stand.Lean + (0.05f * MathF.Cos(theta * 2f));
+            float hipY = stand.HipY + (0.6f * MathF.Cos(theta * 2f));
+            float sy = hipY - (MathF.Cos(lean) * spec.Torso * 0.88f);
+            Vector2 fn = Plant(spec, new Vector2(13f + (3.5f * MathF.Cos(thetaF)), spec.AnkleY - (1.5f * MathF.Max(0f, MathF.Sin(thetaF)))), 0.7f);
+            Vector2 ff = Plant(spec, new Vector2(10f + (3.5f * MathF.Cos(theta)), spec.AnkleY - (1.5f * MathF.Max(0f, MathF.Sin(theta)))), 0.8f);
+            poses[i] = stand with
+            {
+                HipY = hipY,
+                Lean = lean,
+                FootN = fn,
+                FootF = ff,
+                ArmNAngle = angN,
+                ArmFAngle = angF,
+                ArmNReach = ArmReach(sy, spec.ArmLen, angN),
+                ArmFReach = ArmReach(sy, spec.ArmLen, angF),
+                HeadTilt = stand.HeadTilt + (0.1f * MathF.Sin(theta)),
+                HeadFwd = stand.HeadFwd + (0.8f * MathF.Cos(theta * 2f)),
+                Mouth = 0.7f,
+                Claw = 0.9f,
+            };
+        }
+
+        return poses;
+    }
+
+    private static FigurePose[] CrawlAttack(FigureSpec spec)
+    {
+        FigurePose stand = CrawlBase(spec);
+        float[] shift = [-1f, -3.5f, 2f, 6f, 3f, 0.5f];
+        float[] lean = [1.15f, 0.9f, 1.3f, 1.45f, 1.35f, 1.25f];
+        float[] armN = [55f, 15f, 100f, 118f, 95f, 65f];
+        float[] armF = [62f, 5f, 90f, 108f, 88f, 70f];
+        float[] mouth = [0.5f, 0.8f, 1.2f, 1.4f, 1f, 0.6f];
+        FigurePose[] poses = new FigurePose[6];
+        for (int i = 0; i < 6; i++)
+        {
+            float hipY = stand.HipY - (i == 1 ? 1.5f : 0f);
+            float sy = hipY - (MathF.Cos(lean[i]) * spec.Torso * 0.88f);
+            poses[i] = stand with
+            {
+                HipX = stand.HipX + shift[i],
+                HipY = hipY,
+                Lean = lean[i],
+                HeadTilt = i is 2 or 3 ? -0.8f : stand.HeadTilt,
+                HeadFwd = stand.HeadFwd + (i is 2 or 3 ? 2.5f : 0f),
+                ArmNAngle = R(armN[i]),
+                ArmFAngle = R(armF[i]),
+                ArmNReach = i is 2 or 3 or 4 ? 1f : ArmReach(sy, spec.ArmLen, R(armN[i])),
+                ArmFReach = i is 2 or 3 or 4 ? 1f : ArmReach(sy, spec.ArmLen, R(armF[i])),
+                Mouth = mouth[i],
+                Claw = 1f,
+            };
+        }
+
+        return poses;
+    }
+
+    private static FigurePose[] CrawlHurt(FigureSpec spec)
+    {
+        FigurePose stand = CrawlBase(spec);
+        return
+        [
+            stand with { HipX = stand.HipX - 2f, Lean = 1.0f, HeadTilt = -0.9f, HeadFwd = -1f, ArmNAngle = R(100f), ArmFAngle = R(85f), ArmNReach = 0.9f, ArmFReach = 0.9f, Pain = 1f, Mouth = 1f, Claw = 1f },
+            stand with { HipX = stand.HipX - 1f, Lean = 1.12f, HeadTilt = -0.7f, ArmNAngle = R(80f), ArmFAngle = R(70f), ArmNReach = 0.9f, ArmFReach = 0.9f, Pain = 1f, Mouth = 0.7f },
+        ];
+    }
+
+    private static FigurePose[] CrawlDie(FigureSpec spec)
+    {
+        FigurePose stand = CrawlBase(spec);
+        float lyHipY = 62f - (spec.ChestR * 0.95f);
+        FigurePose flat = stand with
+        {
+            HipX = 27f,
+            HipY = lyHipY,
+            Lean = MathF.PI / 2f,
+            HeadTilt = 0.1f,
+            HeadFwd = 0f,
+            FootN = new Vector2(27f - (spec.Leg * 0.95f), lyHipY + 0.8f),
+            FootF = new Vector2(27f - (spec.Leg * 0.95f) - 3f, lyHipY + 1.1f),
+            FootAngN = 1.25f,
+            FootAngF = 1.4f,
+            ArmNAngle = R(-70f),
+            ArmFAngle = R(-85f),
+            ArmNReach = 0.98f,
+            ArmFReach = 0.98f,
+            ArmNBend = 1f,
+            ArmFBend = 1f,
+            Pain = 1f,
+            Mouth = 0.4f,
+            Claw = 0.3f,
+        };
+        FigurePose hit = stand with { HipX = stand.HipX - 2f, Lean = 0.95f, HeadTilt = -0.9f, ArmNAngle = R(110f), ArmFAngle = R(95f), ArmNReach = 0.9f, ArmFReach = 0.9f, Pain = 1f, Mouth = 1f };
+        FigurePose[] poses = new FigurePose[6];
+        poses[0] = hit;
+        for (int i = 1; i < 6; i++)
+        {
+            float t = FigureMath.Smooth(i / 5f);
+            poses[i] = FigurePose.Lerp(hit, flat, t);
         }
 
         return poses;

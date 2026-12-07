@@ -1,0 +1,385 @@
+namespace Markwardt.ZombieSurvival;
+
+public partial class GameWorld
+{
+    private static readonly Color survivorColor = new(0.8f, 0.95f, 0.7f);
+
+    private readonly Dictionary<int, SurvivorActor> survivorActors = [];
+
+    private Dictionary<int, List<SurvivorEncounter>> encountersByZone = [];
+
+    private int survivorZone = -1;
+
+    private bool survivorsDirty = true;
+
+    private float farmTimer;
+
+    private float mealTimer;
+
+    private float medicTimer;
+
+    private float validateTimer;
+
+    /// <summary>Gets every survivor waiting to be recruited in the city, including those already recruited.</summary>
+    public IReadOnlyList<SurvivorEncounter> Encounters { get; private set; } = [];
+
+    /// <summary>Gets the recruited survivors.</summary>
+    public SurvivorRoster Survivors { get; private set; } = null!;
+
+    /// <summary>Returns whether a living zombie still holds a building: one that lives there or one inside it now.</summary>
+    public bool BuildingHeld(int building)
+        => Zombies.Values.Any(z => z.Alive && (z.HomeBuilding == building || (City.Zones[z.Zone].IsRoom && City.Zones[z.Zone].BuildingId == building)));
+
+    /// <summary>Returns why a survivor cannot be recruited now, or null when they can.</summary>
+    public string? RecruitBlocker(SurvivorEncounter encounter)
+    {
+        if (Survivors.HasRecruited(encounter.Id))
+        {
+            return "Already with you";
+        }
+
+        if (BuildingHeld(encounter.Id))
+        {
+            return "Clear the building first";
+        }
+
+        return Survivors.IsFull ? "The base cannot feed more people" : null;
+    }
+
+    /// <summary>Asks a survivor in the room to join: pays what they ask for out of the local bag and tells the host.</summary>
+    public void Recruit(SurvivorEncounter encounter)
+    {
+        if (Local.Dead)
+        {
+            return;
+        }
+
+        string? blocker = RecruitBlocker(encounter);
+        if (blocker != null)
+        {
+            Hud.Banner2(blocker, 3f);
+            return;
+        }
+
+        foreach (SurvivorCost cost in encounter.Cost)
+        {
+            if (Local.Bag.CountOf(cost.Item) < cost.Count)
+            {
+                Hud.Banner2($"{encounter.Name} wants {SurvivorCost.Describe(encounter.Cost)} to join you", 3.5f);
+                return;
+            }
+        }
+
+        foreach (SurvivorCost cost in encounter.Cost)
+        {
+            Local.Bag.Remove(cost.Item, cost.Count);
+        }
+
+        if (encounter.Cost.Count > 0)
+        {
+            BagChanged();
+        }
+
+        Hud.Banner2($"{encounter.Name}: \"{encounter.Personality}\"", 4f);
+        if (IsHost)
+        {
+            HostRecruit(Local.PeerId, encounter.Id);
+        }
+        else
+        {
+            RpcId(1, nameof(RpcRecruit), encounter.Id);
+        }
+    }
+
+    /// <summary>Gives a survivor another role, or sends them to an outpost.</summary>
+    public void SetSurvivorRole(int id, SurvivorRole role, int outpost = -1)
+        => SendSurvivorAction("role", id, $"{role}:{outpost}");
+
+    /// <summary>Sends a survivor away for good.</summary>
+    public void DismissSurvivor(int id)
+        => SendSurvivorAction("dismiss", id, string.Empty);
+
+    /// <summary>Returns the interaction of the survivor the local player stands next to, or null.</summary>
+    private Interaction? SurvivorInteraction(ZoneInfo zone, Vector2 position)
+    {
+        if (!encountersByZone.TryGetValue(zone.Id, out List<SurvivorEncounter>? list))
+        {
+            return null;
+        }
+
+        foreach (SurvivorEncounter encounter in list)
+        {
+            if (Survivors.HasRecruited(encounter.Id) || Math.Abs(encounter.Position.X - position.X) > 30f || Math.Abs(encounter.Position.Y - position.Y) > 20f)
+            {
+                continue;
+            }
+
+            SurvivorEncounter chosen = encounter;
+            if (BuildingHeld(encounter.Id))
+            {
+                return new Interaction { Prompt = "Clear the building first", Primary = () => Hud.Banner2($"{chosen.Name} is hiding from the zombies", 3f) };
+            }
+
+            if (Survivors.IsFull)
+            {
+                return new Interaction { Prompt = $"{encounter.Name}: the base cannot feed more people", Primary = () => Hud.Banner2("The base cannot feed more people", 3f) };
+            }
+
+            string prompt = encounter.Cost.Count == 0 ? $"E  Talk to {encounter.Name}" : $"E  Recruit {encounter.Name} ({SurvivorCost.Describe(encounter.Cost)})";
+            return new Interaction { Prompt = prompt, Primary = () => Recruit(chosen) };
+        }
+
+        return null;
+    }
+
+    /// <summary>Removes every zombie that lives in or stands in a building, for automated runs.</summary>
+    public void DebugClearZombies(int building)
+    {
+        foreach (ZombieActor zombie in Zombies.Values.Where(z => z.HomeBuilding == building || City.Buildings[building].Rooms.Contains(z.Zone)).ToList())
+        {
+            RemoveZombie(zombie);
+        }
+    }
+
+    private void InitSurvivors()
+    {
+        Survivors = new SurvivorRoster(Campaign);
+        Encounters = SurvivorPlanner.Plan(City.Buildings, City.Zones, Seed);
+        encountersByZone = Encounters.GroupBy(e => e.Zone).ToDictionary(g => g.Key, g => g.ToList());
+    }
+
+    /// <summary>Keeps the figures of the survivors in the local room in step with the roster, and on the host runs the work and meals of the roster.</summary>
+    private void UpdateSurvivors(float dt)
+    {
+        if (survivorsDirty || survivorZone != Local.Zone)
+        {
+            survivorsDirty = false;
+            survivorZone = Local.Zone;
+            ShowSurvivorFigures();
+        }
+
+        if (IsHost)
+        {
+            HostSurvivorWork(dt);
+        }
+    }
+
+    private void ShowSurvivorFigures()
+    {
+        foreach (int id in survivorActors.Keys.ToList())
+        {
+            SurvivorActor actor = survivorActors[id];
+            if (Survivors.HasRecruited(id) || actor.Encounter.Zone != survivorZone)
+            {
+                survivorActors.Remove(id);
+                actor.GetParent()?.RemoveChild(actor);
+                actor.QueueFree();
+            }
+        }
+
+        if (!encountersByZone.TryGetValue(survivorZone, out List<SurvivorEncounter>? here))
+        {
+            return;
+        }
+
+        foreach (SurvivorEncounter encounter in here.Where(e => !Survivors.HasRecruited(e.Id) && !survivorActors.ContainsKey(e.Id)))
+        {
+            SurvivorActor actor = new(this, encounter);
+            survivorActors[encounter.Id] = actor;
+            EntityParent(encounter.Zone).AddChild(actor);
+        }
+    }
+
+    private void HostSurvivorWork(float dt)
+    {
+        validateTimer += dt;
+        if (validateTimer >= 1f)
+        {
+            validateTimer = 0f;
+            if (Survivors.Validate())
+            {
+                BroadcastSurvivors();
+            }
+        }
+
+        if (Campaign.Base < 0 || Survivors.Count == 0)
+        {
+            return;
+        }
+
+        farmTimer += dt;
+        if (farmTimer >= SurvivorRoster.FarmInterval)
+        {
+            farmTimer = 0f;
+            int yield = Survivors.FarmYield;
+            if (yield > 0)
+            {
+                Manor.Deposit("beans", yield);
+                BroadcastManor();
+            }
+        }
+
+        medicTimer += dt;
+        if (medicTimer >= 1f)
+        {
+            float heal = Survivors.MedicHealing * medicTimer;
+            medicTimer = 0f;
+            if (heal > 0f)
+            {
+                foreach (PlayerActor player in Players.Values.Where(p => !p.Dead && p.Health < PlayerActor.MaxHealth && City.Zones[p.Zone].IsRoom && City.Zones[p.Zone].BuildingId == Campaign.Base).ToList())
+                {
+                    SendGrantHeal(player.PeerId, heal);
+                }
+            }
+        }
+
+        mealTimer += dt;
+        if (mealTimer >= SurvivorRoster.MealInterval)
+        {
+            mealTimer = 0f;
+            HostMeals();
+        }
+    }
+
+    private void HostMeals()
+    {
+        MealResult meals = Survivors.Feed(Manor.Stash);
+        BroadcastManor();
+        BroadcastSurvivors();
+        foreach (SurvivorMember member in meals.Left)
+        {
+            BroadcastBanner($"{member.Name} left the base: nothing to eat", survivorColor, 5f);
+        }
+
+        if (meals.Hungry.Count > 0)
+        {
+            BroadcastNotice($"{string.Join(", ", meals.Hungry.Select(m => m.Name))} went hungry. Stock the stash with food.");
+        }
+    }
+
+    private void SendSurvivorAction(string action, int id, string argument)
+    {
+        if (IsHost)
+        {
+            HostSurvivorAction(action, id, argument);
+        }
+        else
+        {
+            RpcId(1, nameof(RpcSurvivorAction), action, id, argument);
+        }
+    }
+
+    private void HostSurvivorAction(string action, int id, string argument)
+    {
+        SurvivorMember? member = Survivors.Find(id);
+        if (member == null)
+        {
+            return;
+        }
+
+        switch (action)
+        {
+            case "role":
+                string[] parts = argument.Split(':');
+                if (parts.Length == 2 && Enum.TryParse(parts[0], out SurvivorRole role) && int.TryParse(parts[1], System.Globalization.CultureInfo.InvariantCulture, out int outpost) && Survivors.TrySetRole(id, role, outpost))
+                {
+                    BroadcastSurvivors();
+                }
+
+                break;
+            case "dismiss":
+                string name = member.Name;
+                if (Survivors.Remove(id))
+                {
+                    BroadcastSurvivors();
+                    BroadcastBanner($"{name} left the base", survivorColor, 3f);
+                }
+
+                break;
+        }
+    }
+
+    private void HostRecruit(int peer, int id)
+    {
+        SurvivorEncounter? encounter = Encounters.FirstOrDefault(e => e.Id == id);
+        if (encounter == null)
+        {
+            return;
+        }
+
+        string? refusal = null;
+        if (!Players.TryGetValue(peer, out PlayerActor? player) || player.Dead || !City.Zones[player.Zone].IsRoom || City.Zones[player.Zone].BuildingId != id)
+        {
+            refusal = "Too far away";
+        }
+        else
+        {
+            refusal = RecruitBlocker(encounter);
+        }
+
+        if (refusal == null && Survivors.Add(encounter))
+        {
+            BroadcastSurvivors();
+            BroadcastBanner($"{encounter.Name} the {encounter.Trade} joined you", survivorColor, 4f);
+            return;
+        }
+
+        foreach (SurvivorCost cost in encounter.Cost)
+        {
+            SendGrant(peer, cost.Item, cost.Count);
+        }
+
+        if (peer == Local.PeerId)
+        {
+            Hud.Banner2(refusal ?? "Could not recruit", 3f);
+        }
+        else
+        {
+            RpcId(peer, nameof(RpcNotice), refusal ?? "Could not recruit");
+        }
+    }
+
+    private void BroadcastSurvivors()
+    {
+        OnSurvivorsChanged();
+        if (HasPeers)
+        {
+            Rpc(nameof(RpcSurvivors), JsonSerializer.Serialize(Survivors.ToData()));
+        }
+    }
+
+    private void OnSurvivorsChanged()
+    {
+        survivorsDirty = true;
+        Hud.RefreshPeople();
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcRecruit(int id)
+    {
+        if (IsHost && built)
+        {
+            HostRecruit(Multiplayer.GetRemoteSenderId(), id);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcSurvivorAction(string action, int id, string argument)
+    {
+        if (IsHost && built)
+        {
+            HostSurvivorAction(action, id, argument);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcSurvivors(string json)
+    {
+        SurvivorData? data = JsonSerializer.Deserialize<SurvivorData>(json);
+        if (data != null && built)
+        {
+            Survivors.Load(data);
+            OnSurvivorsChanged();
+        }
+    }
+}

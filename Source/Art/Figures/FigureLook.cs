@@ -60,6 +60,13 @@ public sealed record FigureLook
         float roll = r.Randf();
         int hairStyle = r.RandiRange(0, 7);
         bool female = kind != FigureKind.Brute && r.Randf() < 0.5f;
+        bool added = kind >= FigureKind.Riot;
+        if (added)
+        {
+            female = false;
+            hairStyle = kind switch { FigureKind.Screamer => 2, FigureKind.Bloater => hairStyle % 2, FigureKind.Crawler => hairStyle, _ => 0 };
+        }
+
         return new FigureLook
         {
             Kind = kind,
@@ -70,7 +77,7 @@ public sealed record FigureLook
             Shoes = shoes,
             HairStyle = hairStyle,
             Female = female,
-            Headwear = kind == FigureKind.Brute ? 0 : roll < 0.84f ? 0 : roll < 0.92f ? 1 : 2,
+            Headwear = kind == FigureKind.Brute || added ? 0 : roll < 0.84f ? 0 : roll < 0.92f ? 1 : 2,
             Seed = seed,
         };
     }

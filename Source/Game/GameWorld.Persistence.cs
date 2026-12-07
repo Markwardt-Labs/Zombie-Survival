@@ -29,7 +29,7 @@ public partial class GameWorld
         {
             InventoryData bag = player.IsLocal ? Local.Bag.ToData() : remoteBags.GetValueOrDefault(player.PeerId) ?? new InventoryData();
             (int zone, Vector2 where) = SavedSpot(player);
-            players[player.DisplayName] = new PlayerSave { Inventory = bag, Health = Math.Max(40f, player.Health), Zone = zone, X = where.X, Y = where.Y };
+            players[player.DisplayName] = new PlayerSave { Tracking = player.IsLocal ? Tracked?.ToString() ?? string.Empty : savedPlayers.GetValueOrDefault(player.DisplayName)?.Tracking ?? string.Empty, Inventory = bag, Health = Math.Max(40f, player.Health), Zone = zone, X = where.X, Y = where.Y };
         }
 
         return new SaveData
@@ -44,6 +44,8 @@ public partial class GameWorld
             Searched = searchedSet.ToList(),
             Cleared = clearedBuildings.ToList(),
             Doors = doors.ToDictionary(d => d.Key, d => d.Value.ToSave()),
+            Campaign = Campaign.ToData(),
+            Survivors = Survivors.ToData(),
             GateHealth = Manor.GateHealth,
             DirectorCycle = director.Cycle,
             HordesSurvived = director.HordesSurvived,
@@ -73,6 +75,8 @@ public partial class GameWorld
             }
         }
 
+        Campaign.Load(save.Campaign, City.Buildings.Count);
+        Survivors.Load(save.Survivors);
         Manor.GateHealth = save.GateHealth >= 0 ? save.GateHealth : Manor.MaxGateHealth;
         foreach (string key in save.Searched)
         {

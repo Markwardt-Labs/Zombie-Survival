@@ -33,6 +33,10 @@ public sealed record SaveData
 
     public float Hour { get; init; } = DayCycle.StartHour;
 
+    public CampaignData Campaign { get; init; } = new();
+
+    public SurvivorData Survivors { get; init; } = new();
+
     public Dictionary<string, PlayerSave> Players { get; init; } = [];
 }
 

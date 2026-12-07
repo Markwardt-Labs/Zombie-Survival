@@ -58,6 +58,7 @@ public partial class GameWorld
             Local.Position = valid ? position : City.Start;
         }
 
+        Tracked = saved != null && Enum.TryParse(saved.Tracking, out SourceKind tracked) && Campaign.Known().Any(d => d.Kind == tracked) ? tracked : null;
         Local.RefreshFrames();
     }
 

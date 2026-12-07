@@ -57,6 +57,23 @@ public sealed class CityMap
 
     public ManorGrounds Manor { get; private set; } = null!;
 
+    /// <summary>Gets the building that holds each placed special source.</summary>
+    public Dictionary<SourceKind, int> Sources { get; private set; } = [];
+
+    /// <summary>Returns where a building is on the city-wide plane used for distances and the compass.</summary>
+    public Vector2 BuildingPoint(int building)
+    {
+        BuildingInfo info = Buildings[building];
+        return CampaignState.Plane(info.IsManor ? Manor.StreetZone : info.Street, info.IsManor ? StreetWidth - 200f : info.CenterX);
+    }
+
+    /// <summary>Returns where a zone is on the city-wide plane; a street uses the given x, rooms the x of their building and the yard the manor end.</summary>
+    public Vector2 ZonePoint(int zone, float x)
+    {
+        ZoneInfo info = Zones[zone];
+        return info.Kind == ZoneKind.Street ? CampaignState.Plane(info.Id, x) : info.Kind == ZoneKind.Yard ? CampaignState.Plane(Manor.StreetZone, StreetWidth - 200f) : BuildingPoint(info.BuildingId);
+    }
+
     /// <summary>Gets the street zone new players begin in.</summary>
     public int StartZone => StreetCount - 1;
 
@@ -265,6 +282,7 @@ public sealed class CityMap
         }
 
         BuildManor();
+        Sources = SourcePlanner.Plan(Buildings, Seed);
         for (int street = 0; street < StreetCount; street++)
         {
             PlaceProps(SeededRandom.From(Seed, 3, street), Zones[street]);

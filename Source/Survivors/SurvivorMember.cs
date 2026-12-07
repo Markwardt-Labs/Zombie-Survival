@@ -1,0 +1,24 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>A recruited survivor on the roster.</summary>
+public sealed class SurvivorMember
+{
+    public int Id { get; set; }
+
+    public string Name { get; set; } = string.Empty;
+
+    public SurvivorTrade Trade { get; set; }
+
+    public string Personality { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the look encoded with <see cref="SurvivorLook.Encode"/>.</summary>
+    public string Look { get; set; } = string.Empty;
+
+    public SurvivorRole Role { get; set; }
+
+    /// <summary>Gets or sets the outpost building a survivor with the outpost role keeps, or minus one.</summary>
+    public int Outpost { get; set; } = -1;
+
+    /// <summary>Gets or sets how many meals in a row the survivor went without.</summary>
+    public int Missed { get; set; }
+}

@@ -70,6 +70,7 @@ public partial class GameWorld
         }
 
         HandleDirector(dt);
+        TickHazards(dt);
         despawnTimer -= dt;
         if (despawnTimer <= 0f)
         {
@@ -105,13 +106,13 @@ public partial class GameWorld
                     BroadcastPhase();
                     break;
                 case DirectorEventKind.SpawnSkirmish:
-                    SpawnSkirmish(directorEvent.Count);
+                    SpawnSkirmish(ZombieRoster.Scale(directorEvent.Count, ZombieGroup, directorEvent.Count + 4));
                     break;
                 case DirectorEventKind.Scream:
                     BroadcastScream();
                     break;
                 case DirectorEventKind.SpawnHorde:
-                    hordeQueue = directorEvent.Count;
+                    hordeQueue = ZombieRoster.Scale(directorEvent.Count, ZombieGroup, directorEvent.Count + 16);
                     break;
                 case DirectorEventKind.HordeEnded:
                     DisperseHorde();
@@ -198,11 +199,8 @@ public partial class GameWorld
         }
     }
 
-    private ZombieKind RollKind(float runner, float brute)
-    {
-        float roll = spawnRandom.Float();
-        return roll < brute ? ZombieKind.Brute : roll < brute + runner ? ZombieKind.Runner : ZombieKind.Walker;
-    }
+    private ZombieKind RollKind(ZombieSetting setting)
+        => ZombieRoster.Roll(setting, ZombieGroup, spawnRandom.Float());
 
     private void SpawnSkirmish(int count)
     {
@@ -221,7 +219,7 @@ public partial class GameWorld
                 continue;
             }
 
-            ZombieActor zombie = SpawnZombie(RollKind(0.18f, 0.03f), anchor.Zone, point.Value);
+            ZombieActor zombie = SpawnZombie(RollKind(ZombieSetting.Street), anchor.Zone, point.Value);
             zombie.Aggro = true;
         }
     }
@@ -242,7 +240,7 @@ public partial class GameWorld
             return;
         }
 
-        ZombieActor zombie = SpawnZombie(RollKind(0.22f, 0.07f), street, point.Value);
+        ZombieActor zombie = SpawnZombie(RollKind(ZombieSetting.Horde), street, point.Value);
         zombie.Aggro = true;
         zombie.Horde = true;
     }
@@ -251,7 +249,7 @@ public partial class GameWorld
     public ZombieActor SpawnZombie(ZombieKind kind, int zone, Vector2 position)
     {
         int id = nextZombieId++;
-        ZombieActor zombie = new(this, id, kind, SeededRandom.From(id, 4).Int(0, 5), zone, false) { Position = position };
+        ZombieActor zombie = new(this, id, kind, SeededRandom.From(id, 4).Int(0, 5), zone, false, ZombieGroup) { Position = position };
         Zombies[id] = zombie;
         EntityParent(zone).AddChild(zombie);
         zombie.Position = position;
@@ -300,21 +298,21 @@ public partial class GameWorld
 
         SeededRandom random = spawnRandom;
         List<ZoneInfo> rooms = building.Rooms.Select(id => City.Zones[id]).ToList();
+        int group = ZombieGroup;
         int count = building.Infestation switch
         {
-            Infestation.Few => random.Int(2, 5),
-            Infestation.Hidden => random.Int(2, 5),
-            Infestation.Horde => Math.Clamp((int)(rooms.Sum(r => r.Width) / 38f), 11, 20),
+            Infestation.Few => ZombieRoster.Scale(random.Int(2, 5), group, 7),
+            Infestation.Hidden => ZombieRoster.Scale(random.Int(2, 5), group, 7),
+            Infestation.Horde => ZombieRoster.Scale(Math.Clamp((int)(rooms.Sum(r => r.Width) / 38f), 11, 20), group, 24),
             _ => 0,
         };
         HashSet<(int Zone, int Prop)> hidden = [];
         for (int i = 0; i < count; i++)
         {
             ZoneInfo room = rooms[random.Weighted(rooms.Select(r => r.Width).ToList())];
-            float roll = random.Float();
             ZombieKind kind = building.Infestation == Infestation.Horde && i == 0 && random.Chance(0.35f)
                 ? ZombieKind.Brute
-                : roll < 0.15f ? ZombieKind.Runner : ZombieKind.Walker;
+                : ZombieRoster.Roll(ZombieSetting.Building, group, random.Float());
             float clearance = room.Id == rooms[0].Id ? 150f : 90f;
             Vector2? point = null;
             for (int attempt = 0; attempt < 30 && point == null; attempt++)
@@ -347,6 +345,11 @@ public partial class GameWorld
                 {
                     zombie.MakeDormant(false);
                 }
+            }
+
+            if (ZombieRoster.Ambushes(kind) && zombie.State != ZombieState.Dormant)
+            {
+                zombie.MakeDormant(false);
             }
         }
     }
@@ -388,7 +391,7 @@ public partial class GameWorld
             float dealt = damage * spawnRandom.Range(0.85f, 1.2f);
             bool killed = zombie.TakeHit(dealt, new Vector2(facing * knock, 0), attacker);
             hits++;
-            BroadcastFx(zone, zombie.Position + new Vector2(-facing * 4, -22), FxKind.Blood);
+            BroadcastFx(zone, zombie.Position + new Vector2(-facing * 4, -22), zombie.Stats.Armor > 0f && dealt < ZombieStats.HeavyHit ? FxKind.Spark : FxKind.Blood);
             if (killed)
             {
                 OnZombieKilled(zombie);
@@ -407,6 +410,15 @@ public partial class GameWorld
     {
         kills++;
         BroadcastSound("die", zombie.Zone, zombie.Position);
+        if (zombie.Kind == ZombieKind.Bloater)
+        {
+            SpawnHazard(HazardKind.Gas, zombie.Zone, zombie.Position);
+        }
+        else if (zombie.Kind == ZombieKind.Burned)
+        {
+            SpawnHazard(HazardKind.Fire, zombie.Zone, zombie.Position);
+        }
+
         if (zombie.HomeBuilding >= 0 && !Zombies.Values.Any(z => z.HomeBuilding == zombie.HomeBuilding && z.Alive))
         {
             clearedBuildings.Add(zombie.HomeBuilding);
@@ -545,6 +557,11 @@ public partial class GameWorld
         {
             int id = reader.ReadInt32();
             ZombieKind kind = (ZombieKind)reader.ReadByte();
+            if (!Enum.IsDefined(kind))
+            {
+                kind = ZombieKind.Walker;
+            }
+
             int variant = reader.ReadByte();
             int zone = reader.ReadInt16();
             Vector2 position = new(reader.ReadSingle(), reader.ReadSingle());

@@ -8,4 +8,5 @@ public enum ItemKind
     Food,
     Material,
     Tool,
+    Gadget,
 }

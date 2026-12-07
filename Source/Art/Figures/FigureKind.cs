@@ -7,4 +7,9 @@ public enum FigureKind
     Walker,
     Runner,
     Brute,
+    Riot,
+    Screamer,
+    Bloater,
+    Crawler,
+    Burned,
 }

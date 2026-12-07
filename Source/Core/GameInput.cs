@@ -31,6 +31,10 @@ public static class GameInput
 
     public static readonly StringName Brace = "brace";
 
+    public static readonly StringName Survey = "survey";
+
+    public static readonly StringName People = "people";
+
     /// <summary>Adds all actions to the input map once.</summary>
     public static void Register()
     {
@@ -53,6 +57,8 @@ public static class GameInput
         Add(Flashlight, Key.F);
         Add(Unbarricade, Key.X);
         Add(Brace, Key.C);
+        Add(Survey, Key.B);
+        Add(People, Key.N);
         InputEventMouseButton click = new() { ButtonIndex = MouseButton.Left };
         InputMap.ActionAddEvent(Attack, click);
         AddPad(Left, JoyAxis.LeftX, -1f);

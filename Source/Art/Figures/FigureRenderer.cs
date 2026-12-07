@@ -1,18 +1,26 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Paints one pose of a figure: rig solving, body parts, clothes, hair, weapon, outline.</summary>
-internal sealed class FigureRenderer
+internal sealed partial class FigureRenderer
 {
     private static readonly Color blood = new(0.52f, 0.07f, 0.08f);
     private static readonly Color bloodDark = new(0.3f, 0.04f, 0.06f);
     private static readonly Color flesh = new(0.8f, 0.36f, 0.38f);
     private static readonly Color dirt = new(0.3f, 0.26f, 0.2f);
+    private static readonly Color boilPus = new(0.86f, 0.88f, 0.4f);
+    private static readonly Color boilGreen = new(0.46f, 0.6f, 0.22f);
+    private static readonly Color boilDark = new(0.28f, 0.34f, 0.16f);
 
     private readonly FigureLook look;
     private readonly FigureWeapon weapon;
     private readonly FigureSpec spec;
     private readonly bool zombie;
     private readonly bool brute;
+    private readonly bool riot;
+    private readonly bool screamer;
+    private readonly bool bloater;
+    private readonly bool crawler;
+    private readonly bool burned;
     private readonly int seed;
     private readonly Color skin;
     private readonly Color hair;
@@ -43,13 +51,18 @@ internal sealed class FigureRenderer
         spec = FigureSpec.For(look.Kind, look.Female);
         zombie = look.Kind != FigureKind.Survivor;
         brute = look.Kind == FigureKind.Brute;
+        riot = look.Kind == FigureKind.Riot;
+        screamer = look.Kind == FigureKind.Screamer;
+        bloater = look.Kind == FigureKind.Bloater;
+        crawler = look.Kind == FigureKind.Crawler;
+        burned = look.Kind == FigureKind.Burned;
         seed = look.Seed;
         Color dirty = new(0.32f, 0.27f, 0.2f);
-        skin = zombie ? look.Skin.Mixed(new Color(0.56f, 0.62f, 0.5f), 0.22f).Darkened(0.03f) : look.Skin;
+        skin = zombie ? ZombieSkin(look) : look.Skin;
         hair = zombie ? look.Hair.Mixed(dirty, 0.3f) : look.Hair;
-        shirt = zombie ? look.Shirt.Mixed(dirty, 0.22f).Darkened(0.06f) : look.Shirt;
-        pants = zombie ? look.Pants.Mixed(dirty, 0.22f).Darkened(0.06f) : look.Pants;
-        shoes = zombie ? look.Shoes.Mixed(dirty, 0.2f) : look.Shoes;
+        shirt = zombie ? ZombieShirt(look) : look.Shirt;
+        pants = zombie ? ZombiePants(look) : look.Pants;
+        shoes = zombie ? (riot ? new Color(0.07f, 0.07f, 0.09f) : look.Shoes.Mixed(dirty, 0.2f)) : look.Shoes;
         eyeGlint = new Color(0.9f, 0.9f, 0.9f);
         if (!zombie)
         {
@@ -68,7 +81,39 @@ internal sealed class FigureRenderer
         legEndN = brute ? r.RandfRange(1.3f, 1.6f) : r.Randf() < 0.25f ? r.RandfRange(1.0f, 1.6f) : 2.1f;
         legEndF = brute ? r.RandfRange(1.3f, 1.6f) : r.Randf() < 0.25f ? r.RandfRange(1.0f, 1.6f) : 2.1f;
         hemT = r.RandfRange(0.28f, 0.5f);
-        barefoot = !brute && r.Randf() < 0.3f;
+        bool rolledBarefoot = !brute && r.Randf() < 0.3f;
+        barefoot = !riot && (rolledBarefoot || screamer || burned || crawler);
+        if (riot)
+        {
+            sleeveEndN = 2.4f;
+            sleeveEndF = 2.4f;
+            legEndN = 2.4f;
+            legEndF = 2.4f;
+        }
+        else if (screamer)
+        {
+            sleeveEndN = 0.1f;
+            sleeveEndF = 0.1f;
+            legEndN = 1.2f;
+            legEndF = 1.05f;
+            hemT = 0f;
+        }
+        else if (bloater)
+        {
+            sleeveEndN = 0.35f;
+            sleeveEndF = 0.2f;
+            legEndN = 1.15f;
+            legEndF = 1.3f;
+            hemT = 0.56f;
+        }
+        else if (burned)
+        {
+            sleeveEndN = 0f;
+            sleeveEndF = 0f;
+            legEndN = 1.3f;
+            legEndF = 1.0f;
+            hemT = 0.2f;
+        }
         bareShoulder = r.Randf() < 0.3f;
         bloodyMouth = r.Randf() < 0.6f;
         eyeGlint = r.Randf() switch
@@ -77,6 +122,7 @@ internal sealed class FigureRenderer
             < 0.75f => new Color(0.95f, 0.85f, 0.25f),
             _ => new Color(0.75f, 0.8f, 0.7f),
         };
+        eyeGlint = riot ? new Color(1f, 0.25f, 0.2f) : screamer ? new Color(0.98f, 0.98f, 0.92f) : burned ? new Color(1f, 0.62f, 0.12f) : bloater ? new Color(0.85f, 0.9f, 0.3f) : eyeGlint;
 
         FigureBlob[] Blobs(int stains, int wounds, int holes, float t0, float t1, float w0, float w1, float rmin, float rmax)
         {
@@ -92,6 +138,10 @@ internal sealed class FigureRenderer
 
         float big = brute ? 1.8f : 1f;
         torsoBlobs = Blobs(r.RandiRange(2, 4), r.Randf() < 0.6f ? 1 : 0, brute ? 0 : r.RandiRange(0, 2), 0.2f, 0.95f, -0.5f, 0.8f, 1.2f * big, 2.6f * big);
+        if (bloater)
+        {
+            torsoBlobs = Boils(r);
+        }
         armBlobsN = Blobs(r.RandiRange(0, 1), r.Randf() < 0.5f ? 1 : 0, 0, 0.2f, 1.9f, -0.4f, 0.4f, 1.0f * big, 1.7f * big);
         armBlobsF = Blobs(r.RandiRange(0, 1), r.Randf() < 0.4f ? 1 : 0, 0, 0.2f, 1.9f, -0.4f, 0.4f, 1.0f * big, 1.7f * big);
         legBlobsN = Blobs(r.RandiRange(0, 1), r.Randf() < 0.35f ? 1 : 0, r.Randf() < 0.3f ? 1 : 0, 0.3f, 1.9f, -0.4f, 0.4f, 1.0f * big, 1.8f * big);
@@ -142,6 +192,11 @@ internal sealed class FigureRenderer
         DrawHead(b, pose, l);
         DrawLeg(b, pose, l, true);
         DrawArm(b, l, true);
+        if (riot)
+        {
+            DrawShield(b, l);
+        }
+
         if (holding && !free)
         {
             FigureWeaponArt.Draw(b, weapon, l.Grip, l.WeaponAngle);
@@ -220,6 +275,7 @@ internal sealed class FigureRenderer
             {
                 0 => c.Mixed(blood, d < 0.55f ? 0.85f : 0.5f),
                 1 => d < 0.4f ? flesh : d < 0.75f ? blood : bloodDark,
+                3 => d < 0.35f ? boilPus : d < 0.75f ? boilGreen : boilDark,
                 _ => d < 0.8f ? under.Shadowed(0.1f) : bloodDark,
             };
         }
@@ -229,6 +285,11 @@ internal sealed class FigureRenderer
 
     private Color TorsoPaint(float t, float w, float len)
     {
+        if (riot || bloater || burned)
+        {
+            return KindTorso(t, w, len);
+        }
+
         float rad = t < 0.42f ? FigureMath.Lerp(spec.PelvisR, spec.Waist, t / 0.42f) : FigureMath.Lerp(spec.Waist, spec.ChestR, (t - 0.42f) / 0.58f);
         float ragged = zombie ? (FigureMath.Hash(seed, (int)MathF.Floor(w * rad * 0.9f) + 30, 3) - 0.3f) * 0.16f : 0f;
         float hem = hemT + ragged;
@@ -354,6 +415,11 @@ internal sealed class FigureRenderer
             result = skin;
         }
 
+        if (burned && result == skin)
+        {
+            result = Embers(result, u * 6.5f, w * 2f);
+        }
+
         return zombie ? Decals(result, near ? armBlobsN : armBlobsF, seed + (near ? 2 : 3), u, w, spec.UpperArm * 2f, spec.ArmR, skin) : result;
     }
 
@@ -385,6 +451,11 @@ internal sealed class FigureRenderer
         else
         {
             result = skin;
+        }
+
+        if (burned && result == skin)
+        {
+            result = Embers(result, u * 6.5f, w * 2f);
         }
 
         return zombie ? Decals(result, near ? legBlobsN : legBlobsF, seed + (near ? 4 : 5), u, w, spec.Thigh * 2f, spec.ThighR, skin) : result;
@@ -436,7 +507,19 @@ internal sealed class FigureRenderer
         bool bare = zombie && barefoot;
         b.Begin();
         b.Capsule(l.Hip, knee, spec.ThighR, spec.ThighR * 0.84f, (t, w) => Dim(near, LegPaint(near, t, w)));
+        if (crawler && !near)
+        {
+            b.Capsule(knee, knee.Lerp(ankle, 0.5f), spec.ShinR * 1.02f, spec.ShinR * 0.85f, (t, w) => Dim(near, t > 0.7f ? (t > 0.9f ? flesh : bloodDark) : LegPaint(near, 1f + t, w)));
+            b.End(0.22f);
+            return;
+        }
+
         b.Capsule(knee, ankle, spec.ShinR * 1.02f, spec.ShinR * 0.72f, (t, w) => Dim(near, LegPaint(near, 1f + t, w)));
+        if (riot)
+        {
+            b.Capsule(knee, knee.Lerp(ankle, 0.35f), spec.ShinR * 1.4f, spec.ShinR * 1.3f, (t, w) => Dim(near, w > 0.4f ? riotPlate.Shadowed(0.25f) : t < 0.2f ? riotPlate.Lightened(0.12f) : riotPlate));
+        }
+
         b.Capsule(heel, toe, spec.FootR, spec.FootR * 0.92f, (t, w) =>
         {
             Color c = bare ? SkinShadow(0.06f) : w > 0.45f ? shoes.Shadowed(0.4f) : t > 0.82f ? shoes.Lightened(0.14f) : shoes;
@@ -463,6 +546,11 @@ internal sealed class FigureRenderer
             Vector2 front = new(up.Y * -1f, up.X);
             Vector2 bust = l.Hip.Lerp(l.ChestTop, 0.68f) + (front * spec.ChestR * 0.62f);
             b.Capsule(bust, bust, 2.0f, 2.0f, (t, w) => w < -0.2f ? shirt.Shadowed(0.2f) : shirt.Lightened(0.05f));
+        }
+
+        if (riot)
+        {
+            b.Capsule(l.Shoulder, l.Shoulder + new Vector2(0.5f, 0.5f), 3.1f, 3.1f, (t, w) => w < -0.3f ? riotPlate.Shadowed(0.3f) : w > 0.4f ? riotPlate.Lightened(0.14f) : riotPlate);
         }
 
         b.End(0.3f);
@@ -516,7 +604,7 @@ internal sealed class FigureRenderer
         float hs = spec.HeadRx / 4.5f;
         float rx = spec.HeadRx;
         float ry = spec.HeadRy;
-        float jaw = pose.Mouth * (zombie ? 1.9f : 1.0f) * hs;
+        float jaw = pose.Mouth * (zombie ? (screamer ? 2.7f : 1.9f) : 1.0f) * hs;
         Vector2 W(float u, float v) => c + new Vector2(u * hs, v * hs).Rotated(tilt);
 
         // neck
@@ -559,6 +647,10 @@ internal sealed class FigureRenderer
                     }
 
                     baseColor = Decals(baseColor, headBlobs, seed + 6, v / 4f, u / 4f, 4f * hs, 4f * hs, skin);
+                    if (burned)
+                    {
+                        baseColor = Embers(baseColor, u * 0.9f, v * 0.9f);
+                    }
                 }
 
                 if (inJaw && !inFace && !inCranium)
@@ -589,8 +681,14 @@ internal sealed class FigureRenderer
                 b.Stamp(eye + new Vector2(1.4f, 0.4f), socket);
             }
 
+            if (screamer)
+            {
+                b.Stamp(eye + new Vector2(1.4f, 0.4f), eyeGlint);
+                b.Stamp(eye + new Vector2(0.4f, 1.4f), socket);
+            }
+
             Vector2 m0 = W(2.3f, 2.6f);
-            int mw = 3;
+            int mw = screamer ? 4 : 3;
             int mh = 1 + (int)MathF.Round(jaw * 0.9f);
             Color inner = new(0.28f, 0.04f, 0.07f);
             for (int i = 0; i < mw; i++)
@@ -648,6 +746,10 @@ internal sealed class FigureRenderer
 
         DrawHairFront(b, tilt, c, hs, W);
         DrawHeadwear(b, tilt, c, hs);
+        if (riot)
+        {
+            DrawHelmet(b, pose, tilt, c, hs);
+        }
     }
 
     private static float Sq(float v) => v * v;

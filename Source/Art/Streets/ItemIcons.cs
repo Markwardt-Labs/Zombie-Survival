@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Outlined 24x24 icons for every item; weapons run diagonally from the grip at the lower left to the head at the upper right.</summary>
-public static class ItemIcons
+public static partial class ItemIcons
 {
     /// <summary>Paints the icon of an item; unknown ids give a question mark crate.</summary>
     public static PixelCanvas Icon(string itemId)
@@ -76,7 +76,11 @@ public static class ItemIcons
                 Flashlight(c);
                 break;
             default:
-                Unknown(c);
+                if (!Extended(c, itemId))
+                {
+                    Unknown(c);
+                }
+
                 break;
         }
 

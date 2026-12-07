@@ -257,4 +257,19 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
 
         zone.ShouldBe(map.Manor.YardZone);
     }
+
+    [Test]
+    public void EveryPlacedSourceSitsInABuildingOfItsDistrictAndNoTwoShareOne()
+    {
+        CityMap city = CityMap.Generate(7);
+        foreach (SourceDef def in SourceCatalog.All.Where(d => d.Group <= 2))
+        {
+            city.Sources.ShouldContainKey(def.Kind);
+            SourceCatalog.DistrictOfStreet(city.Buildings[city.Sources[def.Kind]].Street).ShouldBe(def.District);
+        }
+
+        city.Sources.Values.Distinct().Count().ShouldBe(city.Sources.Count);
+        SourceCatalog.All.Where(d => d.Group >= 3).ShouldAllBe(d => !city.Sources.ContainsKey(d.Kind));
+        CityMap.Generate(7).Sources.ShouldBe(city.Sources);
+    }
 }

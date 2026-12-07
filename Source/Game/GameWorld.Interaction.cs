@@ -129,6 +129,11 @@ public partial class GameWorld
             return null;
         }
 
+        if (SurvivorInteraction(zone, position) is { } survivor)
+        {
+            return survivor;
+        }
+
         foreach (Doorway doorway in zone.Doorways)
         {
             if (zone.NearDoorway(doorway, position, Door(doorway.DoorId).Braced ? 72f : 0f) && DoorwayInteraction(doorway) is { } door)
@@ -420,7 +425,7 @@ public partial class GameWorld
             return;
         }
 
-        if (!Manor.Upgrades.Contains(ManorUpgrade.Workshop))
+        if (!Manor.Upgrades.Contains(ManorUpgrade.Workshop) && !Campaign.HasProject(BaseProjects.Workbench))
         {
             return;
         }
@@ -557,6 +562,11 @@ public partial class GameWorld
     private void UpdateHud()
     {
         Hud.SetHealth(Local.Health);
+        UpdateCompass();
+        if (IsHost)
+        {
+            HostCampaignTick((float)GetProcessDeltaTime());
+        }
         Hud.SetRoster(Players.Values.Where(p => !p.IsLocal).Select(p => (p.DisplayName, p.Health, p.Dead)).ToList());
         if (gateDirty)
         {

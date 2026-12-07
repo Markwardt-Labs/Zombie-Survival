@@ -99,7 +99,7 @@ public partial class AutoPilot
             await GameMenuShot("08_crafting_can_make");
             crafting.SetFilter(null, false);
             await GameMenuTab(world, MenuTab.Skills, "09_skills");
-            for (int section = 0; section <= 7; section++)
+            for (int section = 0; section <= 6; section++)
             {
                 world.Hud.OpenJournalTab(section);
                 if (section == 1)
@@ -235,7 +235,7 @@ public partial class AutoPilot
                 world.Hud.OpenMenu(MenuTab.Journal);
                 world.Hud.OpenJournalTab(1);
                 await GameMenuShot($"32_scale{percent}_journal_notes", 0.4);
-                world.Hud.OpenJournalTab(6);
+                world.Hud.OpenJournalTab(5);
                 await GameMenuShot($"32_scale{percent}_journal_radio", 0.4);
             }
 

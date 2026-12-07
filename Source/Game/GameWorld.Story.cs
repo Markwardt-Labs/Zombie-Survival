@@ -80,7 +80,7 @@ public partial class GameWorld
     /// <summary>Returns the epilogue the ending shows now, written from how the game went.</summary>
     public Epilogue EpilogueNow()
     {
-        IReadOnlyDictionary<ObjectiveStat, int> stats = Campaign.Stats;
+        IReadOnlyDictionary<PlayStat, int> stats = Campaign.Stats;
         return EpilogueBuilder.Build(new EpilogueInput
         {
             Players = Players.OrderBy(p => p.Key).Select(p => p.Value.DisplayName).ToList(),
@@ -92,9 +92,9 @@ public partial class GameWorld
             CampsTotal = Math.Max(1, HostileCamps.Camps.Select(c => c.District).Distinct().Count()),
             DistrictsVisited = Progress.Districts.Count,
             DistrictsTotal = Enum.GetValues<District>().Length,
-            Kills = stats.GetValueOrDefault(ObjectiveStat.Kills),
+            Kills = stats.GetValueOrDefault(PlayStat.Kills),
             Outposts = Campaign.Outposts.Count,
-            Hordes = stats.GetValueOrDefault(ObjectiveStat.Hordes),
+            Hordes = stats.GetValueOrDefault(PlayStat.Hordes),
             Raids = Progress.Raids,
             Achievements = achievements.Count,
             AchievementsTotal = AchievementCatalog.All.Count,

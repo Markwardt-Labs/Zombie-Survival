@@ -31,21 +31,6 @@ public partial class GameHud
         }));
     }
 
-    /// <summary>Returns the heading of the objectives in the survey, with a button that opens the full list.</summary>
-    private Control ObjectivesHeader(CampaignState campaign)
-    {
-        HBoxContainer head = new();
-        head.AddThemeConstantOverride("separation", 8);
-        Label title = UiKit.Label($"Objectives  ({campaign.Done.Count} of {Objectives.All.Count} done)", 13, UiKit.Muted);
-        title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        head.AddChild(title);
-        head.AddChild(UiKit.Button("View all", OpenJournalGoals, 64, 18));
-        return head;
-    }
-
-    private static string RewardText(Objective objective)
-        => string.Join(", ", objective.Reward.Select(r => $"{r.Value} {ItemCatalog.Get(r.Key).Name.ToLowerInvariant()}"));
-
     private static Control ScrollBox(VBoxContainer content)
     {
         if (MenuMetrics.PageWidth > 0f)
@@ -59,61 +44,11 @@ public partial class GameHud
         return scroll;
     }
 
-    internal Control BuildGoals()
-    {
-        CampaignState campaign = world.Campaign;
-        int tier = Objectives.OpenTier(campaign.Done);
-        int top = Objectives.All.Max(o => o.Tier);
-        VBoxContainer list = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(524), 0) };
-        list.AddThemeConstantOverride("separation", 3);
-        List<Objective> open = Objectives.Open(campaign.Done).ToList();
-        list.AddChild(UiKit.Label($"{campaign.Done.Count} of {Objectives.All.Count} done.  Tier {tier} of {top} is open: the next tier opens when three quarters of this one are done.", 10, UiKit.Muted));
-        if (open.Count == 0)
-        {
-            list.AddChild(UiKit.Label("Every open objective is done.", 12, perkColor));
-        }
-
-        int shownTier = 0;
-        foreach (Objective objective in open)
-        {
-            if (objective.Tier != shownTier)
-            {
-                shownTier = objective.Tier;
-                list.AddChild(UiKit.Label($"Tier {shownTier}", 11, UiKit.Accent, true));
-            }
-
-            list.AddChild(GoalRow(objective, campaign));
-        }
-
-        return ScrollBox(list);
-    }
-
-    private Control GoalRow(Objective objective, CampaignState campaign)
-    {
-        int value = Math.Min(objective.Target, Objectives.Value(objective.Stat, campaign.Stats));
-        VBoxContainer row = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(510), 0) };
-        row.AddThemeConstantOverride("separation", 0);
-        HBoxContainer line = new();
-        line.AddThemeConstantOverride("separation", 8);
-        Label name = UiKit.Label(objective.Name, 12, UiKit.Text);
-        name.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        line.AddChild(name);
-        StatBar bar = new(new Color(0.85f, 0.62f, 0.25f), new Vector2(90, 5)) { SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
-        bar.SetFraction(value / (float)objective.Target);
-        line.AddChild(bar);
-        Label progress = UiKit.Label($"{value} / {objective.Target}", 11, UiKit.Muted, false, HorizontalAlignment.Right);
-        progress.CustomMinimumSize = new Vector2(72, 0);
-        line.AddChild(progress);
-        row.AddChild(line);
-        row.AddChild(UiKit.Label($"Reward: {RewardText(objective)}", 9, new Color(0.5f, 0.47f, 0.45f)));
-        return row;
-    }
-
     internal Control BuildStats()
     {
-        IReadOnlyDictionary<ObjectiveStat, int> stats = world.Campaign.Stats;
+        IReadOnlyDictionary<PlayStat, int> stats = world.Campaign.Stats;
         ProgressStats progress = world.Progress;
-        int Get(ObjectiveStat stat)
+        int Get(PlayStat stat)
             => stats.GetValueOrDefault(stat);
 
         HBoxContainer columns = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(524), 0) };
@@ -125,20 +60,20 @@ public partial class GameHud
         [
             ("Play time", ProgressRules.FormatTime(world.PlayedSeconds)),
             ("Distance walked", ProgressRules.FormatDistance(progress.Distance)),
-            ("Days survived", Get(ObjectiveStat.Nights).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            ("Days survived", Get(PlayStat.Nights).ToString(System.Globalization.CultureInfo.InvariantCulture)),
             ("Deaths", progress.Deaths.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-            ("Zombies put down", Get(ObjectiveStat.Kills).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            ("Zombies put down", Get(PlayStat.Kills).ToString(System.Globalization.CultureInfo.InvariantCulture)),
             ("Hostile survivors put down", progress.HostileKills.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-            ("Guardians killed", $"{Get(ObjectiveStat.ElitesKilled)} of {SourceCatalog.All.Count}"),
-            ("Buildings cleared", Get(ObjectiveStat.Cleared).ToString(System.Globalization.CultureInfo.InvariantCulture)),
-            ("Containers searched", Get(ObjectiveStat.Searched).ToString(System.Globalization.CultureInfo.InvariantCulture)),
-            ("Items crafted", Get(ObjectiveStat.Crafted).ToString(System.Globalization.CultureInfo.InvariantCulture)),
-            ("Survivors recruited", (Get(ObjectiveStat.Survivors) + Get(ObjectiveStat.Specialists)).ToString(System.Globalization.CultureInfo.InvariantCulture)),
-            ("Requests finished", Get(ObjectiveStat.Requests).ToString(System.Globalization.CultureInfo.InvariantCulture)),
-            ("Notes read", $"{Get(ObjectiveStat.Notes)} of {NoteCatalog.Count}"),
-            ("Districts visited", $"{Get(ObjectiveStat.Districts)} of {Enum.GetValues<District>().Length}"),
+            ("Guardians killed", $"{Get(PlayStat.ElitesKilled)} of {SourceCatalog.All.Count}"),
+            ("Buildings cleared", Get(PlayStat.Cleared).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            ("Containers searched", Get(PlayStat.Searched).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            ("Items crafted", Get(PlayStat.Crafted).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            ("Survivors recruited", (Get(PlayStat.Survivors) + Get(PlayStat.Specialists)).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            ("Requests finished", Get(PlayStat.Requests).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            ("Notes read", $"{Get(PlayStat.Notes)} of {NoteCatalog.Count}"),
+            ("Districts visited", $"{Get(PlayStat.Districts)} of {Enum.GetValues<District>().Length}"),
             ("Tunnels crossed", progress.Tunnels.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-            ("Hordes survived", Get(ObjectiveStat.Hordes).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            ("Hordes survived", Get(PlayStat.Hordes).ToString(System.Globalization.CultureInfo.InvariantCulture)),
             ("Raids repelled", progress.Raids.ToString(System.Globalization.CultureInfo.InvariantCulture)),
             ("Difficulty", world.Difficulty.Name),
         ];
@@ -185,7 +120,7 @@ public partial class GameHud
         VBoxContainer list = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(524), 0) };
         list.AddThemeConstantOverride("separation", 2);
         list.AddChild(UiKit.Label($"{world.Achievements.Count} of {AchievementCatalog.All.Count} achievements unlocked", 11, UiKit.Muted));
-        IReadOnlyDictionary<ObjectiveStat, int> stats = world.Campaign.Stats;
+        IReadOnlyDictionary<PlayStat, int> stats = world.Campaign.Stats;
         foreach (Achievement achievement in AchievementCatalog.All.OrderByDescending(a => world.Achievements.Contains(a.Id)))
         {
             bool done = world.Achievements.Contains(achievement.Id);

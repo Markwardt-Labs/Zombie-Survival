@@ -170,79 +170,54 @@ public partial class GameWorld
         }
     }
 
-    private float objectiveTimer;
+    private float statsTimer;
 
     private int countedKills;
 
     private string lastStats = string.Empty;
 
-    /// <summary>Returns the number of regular survivors recruited, for the objectives. Specialists are counted apart.</summary>
+    /// <summary>Returns the number of regular survivors recruited, for the stats. Specialists are counted apart.</summary>
     private int SurvivorCount => Survivors.RegularCount;
 
-    private Dictionary<ObjectiveStat, int> CurrentStats()
+    private Dictionary<PlayStat, int> CurrentStats()
         => new()
         {
-            [ObjectiveStat.Kills] = Campaign.Kills,
-            [ObjectiveStat.Cleared] = clearedBuildings.Count,
-            [ObjectiveStat.Searched] = searchedSet.Count(k => !EncounterKeys.IsEncounter(k)),
-            [ObjectiveStat.Outposts] = Campaign.Outposts.Count,
-            [ObjectiveStat.Projects] = Campaign.Projects.Count,
-            [ObjectiveStat.Connected] = Campaign.Sites.Keys.Count(Campaign.IsConnected),
-            [ObjectiveStat.Groups] = Campaign.RevealedGroups(),
-            [ObjectiveStat.Crafted] = Campaign.Crafted,
-            [ObjectiveStat.Survivors] = SurvivorCount,
-            [ObjectiveStat.Hordes] = director.HordesSurvived,
-            [ObjectiveStat.Specialists] = Survivors.Specialists.Count(),
-            [ObjectiveStat.Powers] = Campaign.Powers.Count,
-            [ObjectiveStat.Retaken] = Campaign.Retaken,
-            [ObjectiveStat.PowerProjects] = BaseProjects.PowerCount(Campaign.Projects),
-            [ObjectiveStat.HeavyProjects] = BaseProjects.HeavyCount(Campaign.Projects),
-            [ObjectiveStat.BeaconParts] = BaseProjects.BeaconCount(Campaign.Projects),
-            [ObjectiveStat.Laboratory] = Campaign.HasProject(BaseProjects.Laboratory) ? 1 : 0,
-            [ObjectiveStat.Infirmary] = Campaign.HasProject(BaseProjects.Infirmary) ? 1 : 0,
+            [PlayStat.Kills] = Campaign.Kills,
+            [PlayStat.Cleared] = clearedBuildings.Count,
+            [PlayStat.Searched] = searchedSet.Count(k => !EncounterKeys.IsEncounter(k)),
+            [PlayStat.Outposts] = Campaign.Outposts.Count,
+            [PlayStat.Projects] = Campaign.Projects.Count,
+            [PlayStat.Connected] = Campaign.Sites.Keys.Count(Campaign.IsConnected),
+            [PlayStat.Crafted] = Campaign.Crafted,
+            [PlayStat.Survivors] = SurvivorCount,
+            [PlayStat.Hordes] = director.HordesSurvived,
+            [PlayStat.Specialists] = Survivors.Specialists.Count(),
+            [PlayStat.Powers] = Campaign.Powers.Count,
+            [PlayStat.BeaconParts] = BaseProjects.BeaconCount(Campaign.Projects),
         };
 
-    /// <summary>Counts kills, finishes objectives that were met and pays their rewards into the base storage (host only).</summary>
+    /// <summary>Runs the raids, routes, beacon and research, and every two seconds counts kills and the play counters and broadcasts them when they change (host only).</summary>
     private void HostCampaignTick(float dt)
     {
         HostRaidTick(dt);
         HostRouteTick(dt);
         HostBeaconTick(dt);
         HostResearchTick(dt);
-        objectiveTimer -= dt;
-        if (objectiveTimer > 0f)
+        statsTimer -= dt;
+        if (statsTimer > 0f)
         {
             return;
         }
 
-        objectiveTimer = 2f;
+        statsTimer = 2f;
         WatchNetwork();
         Campaign.Kills += Math.Max(0, kills - countedKills);
         countedKills = kills;
-        Dictionary<ObjectiveStat, int> stats = CurrentStats();
+        Dictionary<PlayStat, int> stats = CurrentStats();
         AddProgressStats(stats);
         Campaign.SetStats(stats);
-        List<Objective> met = Objectives.Met(Campaign.Done, stats);
-        foreach (Objective objective in met)
-        {
-            if (!Campaign.Finish(objective.Id))
-            {
-                continue;
-            }
-
-            foreach (KeyValuePair<string, int> reward in objective.Reward)
-            {
-                Manor.Deposit(reward.Key, reward.Value);
-            }
-
-            BroadcastManor();
-            BroadcastBanner($"Objective done: {objective.Name}", campaignColor, 3f);
-            BroadcastCue("objective");
-            BroadcastNotice($"Reward in the base storage: {string.Join(", ", objective.Reward.Select(r => $"{r.Value} {ItemCatalog.Get(r.Key).Name.ToLowerInvariant()}"))}");
-        }
-
         string key = string.Join(',', stats.Select(s => $"{s.Key}{s.Value}"));
-        if (met.Count > 0 || key != lastStats)
+        if (key != lastStats)
         {
             lastStats = key;
             BroadcastCampaign();

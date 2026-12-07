@@ -14,13 +14,13 @@ public partial class AutoPilot
         GD.Print($"difficulty rules: {string.Join(" | ", DifficultyRules.All.Select(d => $"{d.Name} health {d.ZombieHealth} loot {d.LootAmount}"))}");
     }
 
-    /// <summary>Fills the counters, then shows the achievement toast, the survey with its view all button and the goals, stats, awards and hints tabs of the journal.</summary>
+    /// <summary>Fills the counters, then shows the achievement toast, the survey and the stats, awards and hints tabs of the journal.</summary>
     private async Task ProgressTour(GameWorld world)
     {
         world.DebugFillProgress();
         await Wait(2.6);
         Shot("progress_toast");
-        GD.Print($"difficulty={world.Difficulty.Name} achievements={world.Achievements.Count} objectives done={world.Campaign.Done.Count} of {Objectives.All.Count} openTier={Objectives.OpenTier(world.Campaign.Done)}");
+        GD.Print($"difficulty={world.Difficulty.Name} achievements={world.Achievements.Count} stats={world.Campaign.Stats.Count}");
         await Wait(5.5);
         await Tap(GameInput.Survey);
         Shot("progress_survey");
@@ -30,14 +30,11 @@ public partial class AutoPilot
         Shot("progress_hint_notice");
         world.Hud.OpenJournalTab(2);
         await Wait(0.5);
-        Shot("progress_goals");
+        Shot("progress_stats");
         world.Hud.OpenJournalTab(3);
         await Wait(0.5);
-        Shot("progress_stats");
-        world.Hud.OpenJournalTab(4);
-        await Wait(0.5);
         Shot("progress_awards");
-        world.Hud.OpenJournalTab(5);
+        world.Hud.OpenJournalTab(4);
         await Wait(0.5);
         Shot("progress_hints");
         world.Hud.ToggleJournal();

@@ -72,7 +72,7 @@ public partial class GameWorld
         => HintPlan.All.Where(h => Progress.HintsShown.Contains(h.Id)).ToList();
 
     /// <summary>Returns the counters the stats panel and the achievements are measured against.</summary>
-    public IReadOnlyDictionary<ObjectiveStat, int> StatsNow()
+    public IReadOnlyDictionary<PlayStat, int> StatsNow()
         => Campaign.Stats;
 
     /// <summary>Redraws the markers of the base and the outposts in every zone that has been seen.</summary>
@@ -109,8 +109,8 @@ public partial class GameWorld
         }
     }
 
-    /// <summary>Adds the counters of the progress systems to the ones the objectives use and unlocks achievements they now meet (host only).</summary>
-    private void AddProgressStats(Dictionary<ObjectiveStat, int> stats)
+    /// <summary>Adds the counters of the progress systems to the ones counted in CurrentStats and unlocks achievements they now meet (host only).</summary>
+    private void AddProgressStats(Dictionary<PlayStat, int> stats)
     {
         int best = 0;
         int bestTotal = 0;
@@ -134,33 +134,33 @@ public partial class GameWorld
             notes.UnionWith(list.Select(r => r.Note));
         }
 
-        stats[ObjectiveStat.SkillMax] = best;
-        stats[ObjectiveStat.SkillTotal] = bestTotal;
-        stats[ObjectiveStat.Requests] = Requests.Completed;
-        stats[ObjectiveStat.Notes] = notes.Count;
-        stats[ObjectiveStat.PartySize] = Progress.BestParty;
-        stats[ObjectiveStat.KindsKilled] = Progress.KindsKilled;
-        stats[ObjectiveStat.HostilesKilled] = Progress.HostileKills;
-        stats[ObjectiveStat.ElitesKilled] = Elites.Killed.Count;
-        stats[ObjectiveStat.CampsFreed] = HostileCamps.Camps.Select(c => c.District).Distinct().Count(HostileCamps.IsFreed);
-        stats[ObjectiveStat.StationsHeld] = Campaign.Outposts.Count(CampaignState.IsRouteNode);
-        stats[ObjectiveStat.BlockagesCleared] = Progress.Blockages;
-        stats[ObjectiveStat.AmbushesMet] = Progress.Ambushes;
-        stats[ObjectiveStat.Districts] = Progress.Districts.Count;
-        stats[ObjectiveStat.Tunnels] = Progress.Tunnels;
-        stats[ObjectiveStat.RaidsRepelled] = Progress.Raids;
-        stats[ObjectiveStat.Nights] = Progress.Nights;
-        stats[ObjectiveStat.Distance] = ProgressRules.DistanceUnits(Progress.Distance);
-        stats[ObjectiveStat.SafeWater] = Progress.SafeDrinks;
-        stats[ObjectiveStat.NoHitHordes] = Progress.NoHitHordes;
-        stats[ObjectiveStat.Deaths] = Progress.Deaths;
-        stats[ObjectiveStat.PlayTime] = ProgressRules.PlayUnits(PlayedSeconds);
-        stats[ObjectiveStat.FinalRaid] = Campaign.Beacon == BeaconPhase.Won ? 1 : 0;
-        stats[ObjectiveStat.BaseSet] = Campaign.Base >= 0 ? 1 : 0;
+        stats[PlayStat.SkillMax] = best;
+        stats[PlayStat.SkillTotal] = bestTotal;
+        stats[PlayStat.Requests] = Requests.Completed;
+        stats[PlayStat.Notes] = notes.Count;
+        stats[PlayStat.PartySize] = Progress.BestParty;
+        stats[PlayStat.KindsKilled] = Progress.KindsKilled;
+        stats[PlayStat.HostilesKilled] = Progress.HostileKills;
+        stats[PlayStat.ElitesKilled] = Elites.Killed.Count;
+        stats[PlayStat.CampsFreed] = HostileCamps.Camps.Select(c => c.District).Distinct().Count(HostileCamps.IsFreed);
+        stats[PlayStat.StationsHeld] = Campaign.Outposts.Count(CampaignState.IsRouteNode);
+        stats[PlayStat.BlockagesCleared] = Progress.Blockages;
+        stats[PlayStat.AmbushesMet] = Progress.Ambushes;
+        stats[PlayStat.Districts] = Progress.Districts.Count;
+        stats[PlayStat.Tunnels] = Progress.Tunnels;
+        stats[PlayStat.RaidsRepelled] = Progress.Raids;
+        stats[PlayStat.Nights] = Progress.Nights;
+        stats[PlayStat.Distance] = ProgressRules.DistanceUnits(Progress.Distance);
+        stats[PlayStat.SafeWater] = Progress.SafeDrinks;
+        stats[PlayStat.NoHitHordes] = Progress.NoHitHordes;
+        stats[PlayStat.Deaths] = Progress.Deaths;
+        stats[PlayStat.PlayTime] = ProgressRules.PlayUnits(PlayedSeconds);
+        stats[PlayStat.FinalRaid] = Campaign.Beacon == BeaconPhase.Won ? 1 : 0;
+        stats[PlayStat.BaseSet] = Campaign.Base >= 0 ? 1 : 0;
         (int fish, int gathered, int dogs) = NatureStats();
-        stats[ObjectiveStat.FishCaught] = fish;
-        stats[ObjectiveStat.Gathered] = gathered;
-        stats[ObjectiveStat.DogsBefriended] = dogs;
+        stats[PlayStat.FishCaught] = fish;
+        stats[PlayStat.Gathered] = gathered;
+        stats[PlayStat.DogsBefriended] = dogs;
         foreach (Achievement achievement in AchievementCatalog.Unlockable(achievements, stats))
         {
             achievements.Add(achievement.Id);

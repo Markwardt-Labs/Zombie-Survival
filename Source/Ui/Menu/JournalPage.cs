@@ -1,9 +1,9 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The journal page: a list of its eight sections on the left (notes, requests, goals, stats, awards, hints, radio, jobs) and the chosen one on the right, built by the same code as before.</summary>
+/// <summary>The journal page: a list of its seven sections on the left (notes, requests, stats, awards, hints, radio, jobs) and the chosen one on the right, built by the same code as before.</summary>
 public sealed class JournalPage(MenuContext context) : MenuPage(context)
 {
-    private static readonly int[] order = [1, 0, 2, 3, 4, 5, 6, 7];
+    private static readonly int[] order = [1, 0, 2, 3, 4, 5, 6];
 
     /// <inheritdoc/>
     public override MenuTab Tab => MenuTab.Journal;
@@ -17,11 +17,10 @@ public sealed class JournalPage(MenuContext context) : MenuPage(context)
         {
             0 => $"Requests {World.Requests.Active.Count}",
             1 => $"Notes {World.Journal.Read.Count}/{NoteCatalog.Count}",
-            2 => "Goals",
-            3 => "Stats",
-            4 => $"Awards {World.Achievements.Count}/{AchievementCatalog.All.Count}",
-            5 => $"Hints {World.Progress.HintsShown.Count}",
-            6 => $"Radio {World.StoryDone.Count}",
+            2 => "Stats",
+            3 => $"Awards {World.Achievements.Count}/{AchievementCatalog.All.Count}",
+            4 => $"Hints {World.Progress.HintsShown.Count}",
+            5 => $"Radio {World.StoryDone.Count}",
             _ => $"Jobs {World.Contracts.Active.Count}",
         };
 
@@ -47,15 +46,14 @@ public sealed class JournalPage(MenuContext context) : MenuPage(context)
         {
             0 => Hud.BuildRequests(),
             1 => Hud.BuildNotes(),
-            2 => Hud.BuildGoals(),
-            3 => Hud.BuildStats(),
-            4 => Hud.BuildAwards(),
-            5 => Hud.BuildHints(),
-            6 => Hud.BuildRadio(),
+            2 => Hud.BuildStats(),
+            3 => Hud.BuildAwards(),
+            4 => Hud.BuildHints(),
+            5 => Hud.BuildRadio(),
             _ => Hud.BuildContractsTab(),
         };
         content.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        if (content is not ScrollContainer && current is not (1 or 6))
+        if (content is not ScrollContainer && current is not (1 or 5))
         {
             content = Scroller($"journal{current}", content);
         }

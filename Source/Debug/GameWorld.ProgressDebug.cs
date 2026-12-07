@@ -51,8 +51,4 @@ public partial class GameWorld
 
         return OfferHint(PlayedSeconds);
     }
-
-    /// <summary>Returns how many objectives are open and met, for automated runs.</summary>
-    public int DebugMetObjectives()
-        => Objectives.Met(Campaign.Done, Campaign.Stats).Count;
 }

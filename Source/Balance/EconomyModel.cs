@@ -42,7 +42,7 @@ public sealed class EconomyResult
     public required int Minutes { get; init; }
 }
 
-/// <summary>A simulated game of the economy: a looter searches the open districts, events, raids and objectives add to the storage, and the base buys what the campaign asks for as soon as it can pay.</summary>
+/// <summary>A simulated game of the economy: a looter searches the open districts, events and raids add to the storage, and the base buys what the campaign asks for as soon as it can pay.</summary>
 public static class EconomyModel
 {
     /// <summary>The supply crates and caches a player finds and opens in a minute of play: a loot event comes every few minutes and not every one is reached.</summary>
@@ -56,12 +56,6 @@ public static class EconomyModel
 
     /// <summary>The share of raids the base repels, which pay scrap.</summary>
     public static readonly float RepelledShare = 0.8f;
-
-    /// <summary>The minute of play at which a player has done three quarters of each tier of objectives, from tier 1.</summary>
-    public static readonly float[] TierMinutes = [30f, 70f, 120f, 190f, 270f, 370f, 500f, 650f, 800f];
-
-    /// <summary>The share of the objectives of the last tiers a player finishes, since some ask for thousands of kills or fifty kilometres.</summary>
-    public static readonly float LateTierShare = 0.5f;
 
     /// <summary>The longest game simulated, in minutes.</summary>
     public static readonly int MaxMinutes = 2400;
@@ -81,7 +75,6 @@ public static class EconomyModel
         Dictionary<District, float> opened = survey.Districts.Keys.ToDictionary(d => d, _ => 0f);
         Dictionary<District, float?> exhausted = survey.Districts.Keys.ToDictionary(d => d, _ => (float?)null);
         float raidTimer = 0f;
-        int tierDone = 0;
         int minutes = MaxMinutes;
         for (int minute = 0; minute < MaxMinutes; minute++)
         {
@@ -95,12 +88,6 @@ public static class EconomyModel
 
             Dictionary<string, float> deficit = Deficit(wanted, stock);
             Loot(survey, group, minute, deficit, stock, opened, exhausted, focus);
-            if (tierDone < TierMinutes.Length && minute >= TierMinutes[tierDone])
-            {
-                tierDone++;
-                Reward(stock, tierDone);
-            }
-
             int threat = BaseProjects.Threat(plan.Where(p => boughtAt[p.Id] != null).Select(p => p.Id)) + plan.Where(p => p.Id.StartsWith("outposts", StringComparison.Ordinal) && boughtAt[p.Id] != null).Sum(p => EconomyPlan.OutpostsPerGroup[p.Group - 1]);
             if (threat > 0)
             {
@@ -263,18 +250,6 @@ public static class EconomyModel
             foreach ((string item, float each) in main.EventPerRoll)
             {
                 stock[item] = stock.GetValueOrDefault(item) + (EventLootPerMinute * EventRolls * each * (1f - Leakage));
-            }
-        }
-    }
-
-    private static void Reward(Dictionary<string, float> stock, int tier)
-    {
-        float share = tier >= 7 ? LateTierShare : 1f;
-        foreach (Objective objective in Objectives.All.Where(o => o.Tier == tier))
-        {
-            foreach ((string item, int count) in EconomyPlan.Expand(objective.Reward))
-            {
-                stock[item] = stock.GetValueOrDefault(item) + (count * share);
             }
         }
     }

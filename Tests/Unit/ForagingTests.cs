@@ -294,9 +294,9 @@ public class ForagingTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheThreeNewAchievementsFollowTheirCounters()
     {
-        Dictionary<ObjectiveStat, int> stats = new() { [ObjectiveStat.FishCaught] = 10, [ObjectiveStat.Gathered] = 24, [ObjectiveStat.DogsBefriended] = 1 };
+        Dictionary<PlayStat, int> stats = new() { [PlayStat.FishCaught] = 10, [PlayStat.Gathered] = 24, [PlayStat.DogsBefriended] = 1 };
         AchievementCatalog.Unlockable(new HashSet<string>(), stats).Select(a => a.Id).ShouldBe(["gone_fishing", "mans_best_friend"], ignoreOrder: true);
-        stats[ObjectiveStat.Gathered] = 25;
+        stats[PlayStat.Gathered] = 25;
         AchievementCatalog.Unlockable(new HashSet<string>(), stats).Select(a => a.Id).ShouldContain("forager");
     }
 

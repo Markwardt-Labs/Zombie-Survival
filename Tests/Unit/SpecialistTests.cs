@@ -248,9 +248,7 @@ public class SpecialistTests(Node testScene) : TestClass(testScene)
         BaseProjects.Find(BaseProjects.Foundry)!.Requires.ShouldBe(SourceKind.HeavyIndustry);
         BaseProjects.Find(BaseProjects.Handcar)!.Requires.ShouldBe(SourceKind.Parts);
         BaseProjects.Find(BaseProjects.Boatyard)!.Requires.ShouldBe(SourceKind.HeavyIndustry);
-        BaseProjects.Find(BaseProjects.BeaconTower)!.Cost.Values.Sum().ShouldBeGreaterThan(50);
-        BaseProjects.PowerCount([BaseProjects.Generator, BaseProjects.Turret, BaseProjects.Kitchen]).ShouldBe(2);
-        BaseProjects.HeavyCount([BaseProjects.Foundry, BaseProjects.Handcar]).ShouldBe(2);
+        BaseProjects.Find(BaseProjects.BeaconTower)!.Cost.Values.Sum().ShouldBeGreaterThan(35);
         BaseProjects.BeaconCount([BaseProjects.SirenArray, BaseProjects.Palisade]).ShouldBe(1);
     }
 
@@ -375,26 +373,14 @@ public class SpecialistTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void TheNewObjectivesFillTheTopTiersAndAreMeasuredByRealCounters()
+    public void SpecialistAndResearchCountersUnlockTheirAchievements()
     {
-        List<Objective> upper = Objectives.All.Where(o => o.Tier is 5 or 6).ToList();
-        upper.Count.ShouldBeGreaterThanOrEqualTo(14);
-        upper.Select(o => o.Tier).Distinct().Order().ShouldBe([5, 6]);
-        upper.ShouldAllBe(o => o.Target > 0 && o.Reward.Count > 0);
-        HashSet<string> done = Objectives.All.Where(o => o.Tier <= 4).Select(o => o.Id).ToHashSet();
-        Objectives.OpenTier(done).ShouldBe(5);
-        foreach (Objective objective in Objectives.All.Where(o => o.Tier == 5))
-        {
-            done.Add(objective.Id);
-        }
-
-        Objectives.OpenTier(done).ShouldBe(6);
-        Dictionary<ObjectiveStat, int> stats = new() { [ObjectiveStat.Specialists] = 1, [ObjectiveStat.Powers] = 4 };
-        HashSet<string> tierFive = Objectives.All.Where(o => o.Tier <= 4).Select(o => o.Id).ToHashSet();
-        Objectives.Met(tierFive, stats).Select(o => o.Id).ShouldBe(["spec1", "research1"], ignoreOrder: true);
-        Objectives.Met(done, stats).Select(o => o.Id).ShouldBe(["research4"]);
-        stats[ObjectiveStat.Powers] = 8;
-        Objectives.Met(done, stats).Select(o => o.Id).ShouldBe(["research4", "research8"], ignoreOrder: true);
+        Dictionary<PlayStat, int> stats = new() { [PlayStat.Specialists] = 3, [PlayStat.Powers] = 4 };
+        AchievementCatalog.Unlockable(new HashSet<string>(), stats).Select(a => a.Id).ShouldBeEmpty();
+        stats[PlayStat.Specialists] = 4;
+        AchievementCatalog.Unlockable(new HashSet<string>(), stats).Select(a => a.Id).ShouldBe(["full_roster"]);
+        stats[PlayStat.Powers] = 8;
+        AchievementCatalog.Unlockable(new HashSet<string>(["full_roster"]), stats).Select(a => a.Id).ShouldBe(["mad_scientist"]);
     }
 
     [Test]

@@ -1133,7 +1133,7 @@ public partial class AutoPilot : Node
         await Wait(0.3);
         world.Hud.ToggleSurvey();
         await Wait(0.4);
-        Shot("survey_objectives");
+        Shot("survey_base");
     }
 
     private async Task CampaignTour(GameWorld world)

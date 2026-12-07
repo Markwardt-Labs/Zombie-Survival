@@ -56,22 +56,6 @@ public partial class GameHud
         box.AddChild(sourceScroll);
 
         box.AddChild(new HSeparator());
-        List<Objective> open = Objectives.Open(campaign.Done).ToList();
-        box.AddChild(ObjectivesHeader(campaign));
-        foreach (Objective objective in open.Take(3))
-        {
-            int value = Math.Min(objective.Target, Objectives.Value(objective.Stat, campaign.Stats));
-            HBoxContainer line = new();
-            line.AddThemeConstantOverride("separation", 8);
-            Label name = UiKit.Label(objective.Name, 12, UiKit.Text);
-            name.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            name.TooltipText = $"Reward: {string.Join(", ", objective.Reward.Select(r => $"{r.Value} {ItemCatalog.Get(r.Key).Name.ToLowerInvariant()}"))}";
-            line.AddChild(name);
-            line.AddChild(UiKit.Label($"{value} / {objective.Target}", 11, UiKit.Muted));
-            box.AddChild(line);
-        }
-
-        box.AddChild(new HSeparator());
         string baseName = campaign.Base >= 0 ? world.City.Buildings[campaign.Base].Name : "none";
         box.AddChild(UiKit.Label($"Base: {baseName}    Outposts: {campaign.Outposts.Count}    Linked to base: {Math.Max(0, network.Count - 1)}", 12, UiKit.Text));
         box.AddChild(RouteRatingLine(campaign));

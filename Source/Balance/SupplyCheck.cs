@@ -5,16 +5,15 @@ namespace Markwardt.ZombieSurvival;
 /// <param name="Demand">The count every purchase asks for.</param>
 /// <param name="Containers">The count a looter finds in the containers of the whole city, opening only the share they do.</param>
 /// <param name="Events">The count of the supply crates and caches found over the sampled game.</param>
-/// <param name="Objectives">The count the objectives pay.</param>
 /// <param name="Crafted">The part of the demand a player makes at the base from scrap and nails instead, for planks and wire.</param>
 /// <param name="Extra">The demand added by crafting planks and wire, for scrap and nails.</param>
-public sealed record ItemCoverage(string Item, int Demand, float Containers, float Events, float Objectives, float Crafted, float Extra)
+public sealed record ItemCoverage(string Item, int Demand, float Containers, float Events, float Crafted, float Extra)
 {
     /// <summary>Gets the count that has to be found as it is, after crafting.</summary>
     public float Needed => Demand - Crafted + Extra;
 
     /// <summary>Gets everything of the item the world gives.</summary>
-    public float Supply => Containers + Events + Objectives;
+    public float Supply => Containers + Events;
 
     /// <summary>Gets the demand as a share of what the containers alone hold, with nothing left for other uses.</summary>
     public float ContainerLoad => Containers <= 0f ? float.PositiveInfinity : Needed / Containers;
@@ -40,16 +39,6 @@ public static class SupplyCheck
     {
         List<DistrictSupply> districts = survey.Districts.Values.ToList();
         float searchable = districts.Sum(RouteModel.Searchable);
-        Dictionary<string, float> objectives = [];
-        foreach (Objective objective in Objectives.All)
-        {
-            float share = objective.Tier >= 7 ? EconomyModel.LateTierShare : 1f;
-            foreach ((string item, int count) in EconomyPlan.Expand(objective.Reward))
-            {
-                objectives[item] = objectives.GetValueOrDefault(item) + (count * share);
-            }
-        }
-
         Dictionary<string, float> containers = [];
         Dictionary<string, float> events = [];
         List<string> items = EconomyPlan.Purchases.SelectMany(p => p.Cost.Keys).Concat(["planks", "wire", "scrap", "nails"]).Distinct().ToList();
@@ -61,7 +50,7 @@ public static class SupplyCheck
         }
 
         float Usable(string item)
-            => (containers[item] + events[item] + objectives.GetValueOrDefault(item)) * (1f - EconomyModel.Leakage);
+            => (containers[item] + events[item]) * (1f - EconomyModel.Leakage);
 
         float planksCrafted = Math.Max(0f, EconomyPlan.Demand("planks") - Usable("planks"));
         float wireCrafted = Math.Max(0f, EconomyPlan.Demand("wire") - Usable("wire"));
@@ -70,7 +59,7 @@ public static class SupplyCheck
         {
             float crafted = item == "planks" ? planksCrafted : item == "wire" ? wireCrafted : 0f;
             float extra = item switch { "scrap" => planksCrafted + wireCrafted, "nails" => planksCrafted, _ => 0f };
-            rows.Add(new ItemCoverage(item, EconomyPlan.Demand(item), containers[item], events[item], objectives.GetValueOrDefault(item), crafted, extra));
+            rows.Add(new ItemCoverage(item, EconomyPlan.Demand(item), containers[item], events[item], crafted, extra));
         }
 
         return rows.OrderByDescending(r => r.Load).ThenBy(r => r.Item, StringComparer.Ordinal).ToList();
@@ -112,11 +101,10 @@ public static class SupplyCheck
     public static float BestIncome(LootSurvey survey, string item)
         => survey.Districts.Values.Select(d => RouteModel.IncomePerMinute(d, item, 1f) + (EconomyModel.EventLootPerMinute * EconomyModel.EventRolls * d.EventPerRoll.GetValueOrDefault(item))).DefaultIfEmpty(0f).Max();
 
-    /// <summary>Returns whether an item can be had some way other than looting: crafted at the base, foraged, paid by an objective or given by a trader.</summary>
+    /// <summary>Returns whether an item can be had some way other than looting: crafted at the base, foraged or given by a trader.</summary>
     public static bool HasOtherSource(string item)
         => Recipes.All.Any(r => r.Output == item)
             || ForageRules.IsForaged(item)
-            || Objectives.All.Any(o => o.Reward.ContainsKey(item))
             || Enum.GetValues<District>().Any(d => TradePlan.GivePool(d).Contains(item) || TradePlan.SpecialPool(d).Any(s => s.Item == item));
 
     /// <summary>Returns, for everything a purchase or a recipe asks for, the item, the count asked for at once, the dedicated minutes the best district would take to turn it up (infinite when nothing does) and whether another source exists, the hardest first.</summary>

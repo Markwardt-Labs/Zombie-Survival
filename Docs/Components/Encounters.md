@@ -8,7 +8,7 @@ Small repeatable vignettes on the sidewalks of the streets. Each kind is a state
 
 ## State and sync
 
-Keys are `enc:zone:index` (done) and `enc:zone:index:flag` (steps such as `open` or `sealed`), stored in `searchedSet` next to container searches; `EncounterKeys` builds and parses them and `ObjectiveStat.Searched` ignores them. The host applies every step (`HostEncounterAct`): clients send `RpcEncounterAct`, the host checks and pays out, then broadcasts `RpcEncounterFlag` (and `RpcEncounterBark`, `RpcEncounterReveal`). Items an action asks for leave the bag first and are given back if the host refuses. `EncounterView` redraws a zone's pieces when the state version changes; hazards (gas cloud, live cable) are applied locally by each machine from the shared clock.
+Keys are `enc:zone:index` (done) and `enc:zone:index:flag` (steps such as `open` or `sealed`), stored in `searchedSet` next to container searches; `EncounterKeys` builds and parses them and `PlayStat.Searched` ignores them. The host applies every step (`HostEncounterAct`): clients send `RpcEncounterAct`, the host checks and pays out, then broadcasts `RpcEncounterFlag` (and `RpcEncounterBark`, `RpcEncounterReveal`). Items an action asks for leave the bag first and are given back if the host refuses. `EncounterView` redraws a zone's pieces when the state version changes; hazards (gas cloud, live cable) are applied locally by each machine from the shared clock.
 
 ## Kinds
 

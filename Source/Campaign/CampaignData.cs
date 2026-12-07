@@ -29,12 +29,10 @@ public sealed record CampaignData
     /// <summary>Gets the seconds of lab work done on the power being researched.</summary>
     public float ResearchProgress { get; init; }
 
-    public List<string> Done { get; init; } = [];
-
     public int Kills { get; init; }
 
     public int Crafted { get; init; }
 
-    /// <summary>Gets the counters the objectives are measured against, as the host last saw them.</summary>
+    /// <summary>Gets the play counters as the host last saw them.</summary>
     public Dictionary<string, int> Stats { get; init; } = [];
 }

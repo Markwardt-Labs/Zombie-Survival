@@ -1,6 +1,6 @@
 # Journal
 
-The J key opens the Journal tab of the game menu (`JournalPage`, `Docs/Components/Menu.md`) with eight sub pages: the open survivor requests, the notes the player has read, the goals, stats, awards and hints described in `Docs/Components/Progress.md`, the radio broadcasts of `Docs/Components/Story.md` and the Jobs tab of `Docs/Components/Contracts.md`.
+The J key opens the Journal tab of the game menu (`JournalPage`, `Docs/Components/Menu.md`) with seven sub pages: the open survivor requests, the notes the player has read, the stats, awards and hints described in `Docs/Components/Progress.md`, the radio broadcasts of `Docs/Components/Story.md` and the Jobs tab of `Docs/Components/Contracts.md`.
 
 ## Survivor requests
 

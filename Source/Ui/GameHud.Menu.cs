@@ -10,7 +10,7 @@ public partial class GameHud
     /// <summary>Gets the game menu while it is open, for automated runs.</summary>
     public MenuShell? Menu => menu;
 
-    /// <summary>Gets the journal page showing in the menu: 0 requests, 1 notes, 2 goals, 3 stats, 4 awards, 5 hints, 6 radio, 7 jobs.</summary>
+    /// <summary>Gets the journal page showing in the menu: 0 requests, 1 notes, 2 stats, 3 awards, 4 hints, 5 radio, 6 jobs.</summary>
     public int JournalPage => journalTab;
 
     /// <summary>Opens the game menu on the tab it was last on, or closes it.</summary>
@@ -96,10 +96,10 @@ public partial class GameHud
     public void TogglePeople()
         => ToggleTab(MenuTab.People);
 
-    /// <summary>Opens the journal on a page: 0 requests, 1 notes, 2 goals, 3 stats, 4 awards, 5 hints, 6 radio, 7 jobs.</summary>
+    /// <summary>Opens the journal on a page: 0 requests, 1 notes, 2 stats, 3 awards, 4 hints, 5 radio, 6 jobs.</summary>
     public void OpenJournalTab(int tab)
     {
-        journalTab = Math.Clamp(tab, 0, 7);
+        journalTab = Math.Clamp(tab, 0, 6);
         OpenMenu(MenuTab.Journal);
         menu?.RefreshIf(MenuTab.Journal);
     }
@@ -114,10 +114,6 @@ public partial class GameHud
     /// <summary>Opens the journal on the requests tab.</summary>
     public void OpenJournalRequests()
         => OpenJournalTab(0);
-
-    /// <summary>Opens the journal on the goals tab, which lists every objective that is open.</summary>
-    public void OpenJournalGoals()
-        => OpenJournalTab(2);
 
     /// <summary>Redraws the journal if it is showing.</summary>
     public void RefreshJournal()
@@ -137,7 +133,7 @@ public partial class GameHud
 
     internal void SetJournalPage(int tab)
     {
-        journalTab = Math.Clamp(tab, 0, 7);
+        journalTab = Math.Clamp(tab, 0, 6);
         menu?.RefreshIf(MenuTab.Journal);
     }
 

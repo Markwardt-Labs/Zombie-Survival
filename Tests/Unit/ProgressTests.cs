@@ -3,72 +3,6 @@ namespace Markwardt.ZombieSurvival;
 public class ProgressTests(Node testScene) : TestClass(testScene)
 {
     [Test]
-    public void EveryObjectiveIsWellFormedAcrossNineTiers()
-    {
-        Objectives.All.Count.ShouldBeGreaterThanOrEqualTo(70);
-        Objectives.All.Select(o => o.Id).Distinct().Count().ShouldBe(Objectives.All.Count);
-        Objectives.All.Select(o => o.Tier).Distinct().Order().ShouldBe(Enumerable.Range(1, 9));
-        foreach (Objective objective in Objectives.All)
-        {
-            objective.Target.ShouldBeGreaterThan(0, objective.Id);
-            objective.Name.ShouldNotBeEmpty();
-            objective.Reward.Count.ShouldBeGreaterThan(0, objective.Id);
-            objective.Reward.Keys.ShouldAllBe(id => ItemCatalog.Exists(id), objective.Id);
-            objective.Reward.Values.ShouldAllBe(v => v > 0);
-            Enum.IsDefined(objective.Stat).ShouldBeTrue();
-        }
-
-        for (int tier = 1; tier <= 9; tier++)
-        {
-            Objectives.All.Count(o => o.Tier == tier).ShouldBeGreaterThanOrEqualTo(4, $"tier {tier}");
-        }
-
-        Objectives.All.Where(o => o.Tier >= 7).Count().ShouldBeGreaterThanOrEqualTo(30);
-    }
-
-    [Test]
-    public void HigherTiersPayMoreItems()
-    {
-        double Average(int low, int high)
-            => Objectives.All.Where(o => o.Tier >= low && o.Tier <= high).Average(o => o.Reward.Values.Sum());
-
-        Average(7, 9).ShouldBeGreaterThan(Average(1, 3));
-        Average(4, 6).ShouldBeGreaterThan(Average(1, 3));
-    }
-
-    [Test]
-    public void TiersOpenInOrderWithTheLargerSet()
-    {
-        HashSet<string> done = [];
-        Objectives.OpenTier(done).ShouldBe(1);
-        for (int tier = 1; tier <= 8; tier++)
-        {
-            List<Objective> inTier = Objectives.All.Where(o => o.Tier == tier).ToList();
-            int needed = (int)Math.Ceiling(inTier.Count * 3 / 4.0);
-            foreach (Objective objective in inTier.Take(needed - 1))
-            {
-                done.Add(objective.Id);
-            }
-
-            Objectives.OpenTier(done).ShouldBe(tier, $"one short of three quarters of tier {tier}");
-            done.Add(inTier[needed - 1].Id);
-            Objectives.OpenTier(done).ShouldBe(tier + 1, $"three quarters of tier {tier}");
-        }
-
-        Objectives.Open(done).Select(o => o.Tier).ShouldBeInOrder();
-        Objectives.Open(done).ShouldAllBe(o => o.Tier <= 9);
-    }
-
-    [Test]
-    public void NewCountersMeetTheirObjectives()
-    {
-        HashSet<string> done = Objectives.All.Where(o => o.Tier <= 6).Select(o => o.Id).ToHashSet();
-        done.RemoveWhere(id => id is "skill8" or "tunnel1");
-        Dictionary<ObjectiveStat, int> stats = new() { [ObjectiveStat.SkillMax] = 8, [ObjectiveStat.Tunnels] = 1, [ObjectiveStat.Districts] = 8 };
-        Objectives.Met(done, stats).Select(o => o.Id).ShouldBe(["skill8", "tunnel1", "district7"], ignoreOrder: true);
-    }
-
-    [Test]
     public void ThereAreThirtyThreeAchievementsWhosePredicatesFollowTheirCounters()
     {
         AchievementCatalog.All.Count.ShouldBeGreaterThanOrEqualTo(33);
@@ -76,15 +10,15 @@ public class ProgressTests(Node testScene) : TestClass(testScene)
         AchievementCatalog.All.ShouldAllBe(a => a.Name.Length > 0 && a.Description.Length > 0 && a.Target > 0);
         AchievementCatalog.Find("first_blood")!.Name.ShouldBe("First Blood");
         AchievementCatalog.Find("nothing").ShouldBeNull();
-        Dictionary<ObjectiveStat, int> empty = [];
+        Dictionary<PlayStat, int> empty = [];
         AchievementCatalog.Unlockable(new HashSet<string>(), empty).ShouldBeEmpty();
-        Dictionary<ObjectiveStat, int> stats = new() { [ObjectiveStat.Kills] = 120, [ObjectiveStat.BaseSet] = 1, [ObjectiveStat.NoHitHordes] = 1, [ObjectiveStat.FinalRaid] = 1 };
+        Dictionary<PlayStat, int> stats = new() { [PlayStat.Kills] = 120, [PlayStat.BaseSet] = 1, [PlayStat.NoHitHordes] = 1, [PlayStat.FinalRaid] = 1 };
         AchievementCatalog.Unlockable(new HashSet<string>(), stats).Select(a => a.Id).ShouldBe(["first_blood", "centurion", "home_sweet_home", "champion", "no_hits"], ignoreOrder: true);
         AchievementCatalog.Unlockable(new HashSet<string> { "first_blood", "champion" }, stats).Select(a => a.Id).ShouldNotContain("first_blood");
         Achievement reaper = AchievementCatalog.Find("reaper")!;
         reaper.IsMet(stats).ShouldBeFalse();
         reaper.Progress(stats).ShouldBe(120);
-        stats[ObjectiveStat.Kills] = 5000;
+        stats[PlayStat.Kills] = 5000;
         reaper.Progress(stats).ShouldBe(1000);
         reaper.IsMet(stats).ShouldBeTrue();
     }
@@ -151,13 +85,13 @@ public class ProgressTests(Node testScene) : TestClass(testScene)
         HintPlan.All.Count.ShouldBe(25);
         HintPlan.All.Select(h => h.Id).Distinct().Count().ShouldBe(25);
         HintPlan.All.ShouldAllBe(h => h.Title.Length > 0 && h.Text.Length > 20);
-        Dictionary<ObjectiveStat, int> stats = [];
+        Dictionary<PlayStat, int> stats = [];
         HintContext fresh = new(0.2, false, false, stats);
         HintPlan.Next(new HashSet<string>(), fresh).ShouldBeNull();
         HintContext searching = new(2, false, false, stats);
         HintPlan.Next(new HashSet<string>(), searching)!.Id.ShouldBe("search");
         HintPlan.Next(new HashSet<string> { "search" }, searching).ShouldBeNull();
-        HintContext survey = new(6, false, false, new Dictionary<ObjectiveStat, int> { [ObjectiveStat.Searched] = 4 });
+        HintContext survey = new(6, false, false, new Dictionary<PlayStat, int> { [PlayStat.Searched] = 4 });
         HintPlan.Next(new HashSet<string> { "search" }, survey)!.Id.ShouldBe("weapon");
         HintPlan.Next(new HashSet<string> { "search", "weapon" }, survey)!.Id.ShouldBe("survey");
         HintPlan.Next(new HashSet<string> { "search", "weapon", "survey" }, survey)!.Id.ShouldBe("barricade");
@@ -174,11 +108,11 @@ public class ProgressTests(Node testScene) : TestClass(testScene)
     public void EveryHintFiresUnderSomeCondition()
     {
         HashSet<string> fired = [];
-        foreach (ObjectiveStat stat in Enum.GetValues<ObjectiveStat>())
+        foreach (PlayStat stat in Enum.GetValues<PlayStat>())
         {
-            Dictionary<ObjectiveStat, int> rich = Enum.GetValues<ObjectiveStat>().ToDictionary(s => s, _ => 99);
-            Dictionary<ObjectiveStat, int> one = new() { [stat] = 1 };
-            foreach (Dictionary<ObjectiveStat, int> stats in new[] { rich, one, [] })
+            Dictionary<PlayStat, int> rich = Enum.GetValues<PlayStat>().ToDictionary(s => s, _ => 99);
+            Dictionary<PlayStat, int> one = new() { [stat] = 1 };
+            foreach (Dictionary<PlayStat, int> stats in new[] { rich, one, [] })
             {
                 foreach (bool night in new[] { false, true })
                 {

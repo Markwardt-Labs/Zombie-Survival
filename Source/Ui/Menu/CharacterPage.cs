@@ -147,14 +147,14 @@ public sealed class CharacterPage(MenuContext context) : MenuPage(context)
 
     private Control BuildRecord()
     {
-        IReadOnlyDictionary<ObjectiveStat, int> stats = World.Campaign.Stats;
+        IReadOnlyDictionary<PlayStat, int> stats = World.Campaign.Stats;
         GridContainer grid = new() { Columns = Compact ? 1 : 2 };
         grid.AddThemeConstantOverride("h_separation", 24);
         grid.AddThemeConstantOverride("v_separation", 2);
         (string, string)[] rows =
         [
-            ("Zombies put down", stats.GetValueOrDefault(ObjectiveStat.Kills).ToString(System.Globalization.CultureInfo.InvariantCulture)),
-            ("Days survived", stats.GetValueOrDefault(ObjectiveStat.Nights).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            ("Zombies put down", stats.GetValueOrDefault(PlayStat.Kills).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            ("Days survived", stats.GetValueOrDefault(PlayStat.Nights).ToString(System.Globalization.CultureInfo.InvariantCulture)),
             ("Deaths", World.Progress.Deaths.ToString(System.Globalization.CultureInfo.InvariantCulture)),
             ("Play time", ProgressRules.FormatTime(World.PlayedSeconds)),
             ("Distance walked", ProgressRules.FormatDistance(World.Progress.Distance)),

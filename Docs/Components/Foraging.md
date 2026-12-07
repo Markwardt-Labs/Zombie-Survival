@@ -22,4 +22,4 @@ Ten items in `ItemCatalogForage`: fishing rod, snare, berries, herbs, unknown mu
 
 ## Authority and saving
 
-Actions go to the host (`RpcForageAct`) with the cost already taken from the actor's bag and refunded on refusal. The host rolls loot, updates `ForageState` and broadcasts it (`RpcForageState`, also sent to a joining client). `SaveData.Forage` stores picked times, stripped wrecks, barrel water, snares and the fish count. A catch grants Scavenging xp and counts for the achievements Gone Fishing, Forager and Man's Best Friend (`ObjectiveStat.FishCaught`, `Gathered`, `DogsBefriended`).
+Actions go to the host (`RpcForageAct`) with the cost already taken from the actor's bag and refunded on refusal. The host rolls loot, updates `ForageState` and broadcasts it (`RpcForageState`, also sent to a joining client). `SaveData.Forage` stores picked times, stripped wrecks, barrel water, snares and the fish count. A catch grants Scavenging xp and counts for the achievements Gone Fishing, Forager and Man's Best Friend (`PlayStat.FishCaught`, `Gathered`, `DogsBefriended`).

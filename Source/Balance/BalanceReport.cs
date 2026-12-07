@@ -111,7 +111,7 @@ public static class BalanceReport
         text.AppendLine($"COVERAGE: what the campaign asks of each item against what the world holds (load is need over supply after {EconomyModel.Leakage:0.00} leakage, limit {SupplyCheck.MaxLoad:0.00})");
         foreach (ItemCoverage c in SupplyCheck.Coverage(survey).Take(16))
         {
-            text.AppendLine(F($"  {c.Item,-13} asked {c.Demand,4}  containers {c.Containers,6:0.0}  crates {c.Events,6:0.0}  objectives {c.Objectives,6:0.0}  crafted {c.Crafted,4:0}  load {c.Load:0.00}"));
+            text.AppendLine(F($"  {c.Item,-13} asked {c.Demand,4}  containers {c.Containers,6:0.0}  crates {c.Events,6:0.0}  crafted {c.Crafted,4:0}  load {c.Load:0.00}"));
         }
 
         text.AppendLine("Never obtainable: " + Listed(SupplyCheck.NeverObtainable(survey)));

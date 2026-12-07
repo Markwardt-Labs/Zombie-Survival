@@ -37,7 +37,7 @@ public partial class AutoPilot
         world.Hud.OpenJournalTab(0);
         await Wait(0.4);
         Shot("story_tabs_requests");
-        world.Hud.OpenJournalTab(4);
+        world.Hud.OpenJournalTab(3);
         await Wait(0.4);
         Shot("story_tabs_awards");
         world.Hud.ToggleJournal();
@@ -100,7 +100,7 @@ public partial class AutoPilot
         world.Hud.CloseEnding();
         await Wait(0.3);
         GD.Print($"closed, open={world.Hud.EndingOpen} panel={world.Hud.AnyPanelOpen}");
-        world.Hud.OpenJournalTab(3);
+        world.Hud.OpenJournalTab(2);
         await Wait(0.5);
         Shot("ending_stats_replay");
         world.Hud.OpenJournalRadio();

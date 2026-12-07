@@ -1,20 +1,18 @@
 # Progress
 
-Objectives, stats, achievements, difficulty, hints and the base markers on the street. The pure parts live in `Source/Progress/`.
+Play counters, stats, achievements, difficulty, hints and the base markers on the street. The pure parts live in `Source/Progress/`. There is no list of goals that pays out: progress is the base, its projects and the sources. Survivor requests, contract jobs, world events, encounters and repelled raids still pay items, but they are things that happen in the world, not targets.
 
-## Objectives and counters
+## Counters
 
-`Objectives` holds 102 goals in nine tiers. Tiers 1 to 6 hold the original goals and a few for the later systems (notes, distance, skills, requests, nights, districts, party, guardians, stations, blockages, raids, hostile survivors, zombie kinds, safe water, tunnels). Tiers 7 to 9 are the long game, with heavier rewards. A tier opens when three quarters of the one before are done, and `Objectives.Open` lists the open goals lowest tier first.
-
-Every goal reads an `ObjectiveStat`. The host fills them in `GameWorld.HostCampaignTick` (`GameWorld.CurrentStats` for the original ones, `AddProgressStats` for the rest) and they travel with `CampaignData.Stats`, so every machine sees them. Skill levels, notes read and party size are read from all players on the host (`SkillsOf`, `remoteNotes`, `partyActors`). The counters nothing else keeps live in `ProgressStats`: zombies by kind, hostile survivors, blockages cleared, ambushes met, raids repelled, hordes survived with nobody hurt, nights (each dawn), tunnels crossed (a player moves 70 percent of a tunnel from where they came in), districts entered, metres walked (20 px a metre, jumps ignored), deaths, safe drinks and the largest party. The host counts them (`GameWorld.Progress.cs`), saves them in `SaveData.Progress`, sends them in the welcome message and every ten seconds (`RpcProgress`). A client reports its own deaths and safe drinks to the host (`RpcProgressEvent`).
+Every counter is a `PlayStat`. The host fills them every two seconds in `GameWorld.HostCampaignTick` (`GameWorld.CurrentStats` for the campaign ones, `AddProgressStats` for the rest) and they travel with `CampaignData.Stats` (keyed by the enum name, so unknown names from older saves are ignored), so every machine sees them. The achievements, the Stats page, the hints and the epilogue read them. Skill levels, notes read and party size are read from all players on the host (`SkillsOf`, `remoteNotes`, `partyActors`). The counters nothing else keeps live in `ProgressStats`: zombies by kind, hostile survivors, blockages cleared, ambushes met, raids repelled, hordes survived with nobody hurt, nights (each dawn), tunnels crossed (a player moves 70 percent of a tunnel from where they came in), districts entered, metres walked (20 px a metre, jumps ignored), deaths, safe drinks and the largest party. The host counts them (`GameWorld.Progress.cs`), saves them in `SaveData.Progress`, sends them in the welcome message and every ten seconds (`RpcProgress`). A client reports its own deaths and safe drinks to the host (`RpcProgressEvent`).
 
 ## Journal tabs
 
-The Journal tab (J) has seven pages: Requests, Notes, Goals (every open objective with progress and reward, scrolling), Stats (play time, distance, days, deaths, kills by kind, buildings, containers, crafts, survivors, requests, notes, districts, tunnels, hordes, raids and the difficulty), Awards, Hints and Radio. The Survey shows three goals and a View all button that opens Goals.
+The Journal tab (J) has seven pages: Requests, Notes, Stats (play time, distance, days, deaths, kills by kind, buildings, containers, crafts, survivors, requests, notes, districts, tunnels, hordes, raids and the difficulty), Awards, Hints, Radio and Jobs. The Survey lists the known sources, the base and the outposts only.
 
 ## Achievements
 
-`AchievementCatalog` holds 33 achievements, each a counter and a target checked against the stats snapshot (`Achievement.IsMet`). The host checks every two seconds, adds new ones to the unlocked set, shows a gold toast (`GameHud.ShowAchievement`) with the objective cue and tells the clients (`RpcAchievement`). The unlocked set is saved in `SaveData.Achievements`, so it belongs to the save slot.
+`AchievementCatalog` holds 33 achievements, each a counter and a target checked against the stats snapshot (`Achievement.IsMet`). The host checks every two seconds, adds new ones to the unlocked set, shows a gold toast (`GameHud.ShowAchievement`) with the notice chime and tells the clients (`RpcAchievement`). An achievement gives no item or reward. The unlocked set is saved in `SaveData.Achievements`, so it belongs to the save slot.
 
 ## Difficulty
 

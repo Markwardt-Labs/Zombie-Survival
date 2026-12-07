@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>A counter the objectives are measured against.</summary>
-public enum ObjectiveStat
+/// <summary>A counter of play that the achievements, the stats page and the story read.</summary>
+public enum PlayStat
 {
     Kills,
     Cleared,
@@ -9,18 +9,14 @@ public enum ObjectiveStat
     Outposts,
     Projects,
     Connected,
-    Groups,
     Crafted,
     Survivors,
     Hordes,
     Specialists,
     Powers,
-    Retaken,
-    PowerProjects,
-    HeavyProjects,
+
+    /// <summary>Beacon parts built: tower, siren array and power link.</summary>
     BeaconParts,
-    Laboratory,
-    Infirmary,
 
     /// <summary>The highest level any player has in any skill.</summary>
     SkillMax,

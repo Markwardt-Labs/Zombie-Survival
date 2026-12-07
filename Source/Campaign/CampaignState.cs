@@ -30,9 +30,7 @@ public sealed partial class CampaignState
 
     private readonly HashSet<ZombiePower> powers = [];
 
-    private readonly HashSet<string> done = [];
-
-    private Dictionary<ObjectiveStat, int> stats = [];
+    private Dictionary<PlayStat, int> stats = [];
 
     /// <summary>Creates the state for a city: the building of every placed source and a way to find where a building is.</summary>
     public CampaignState(IReadOnlyDictionary<SourceKind, int> sites, Func<int, Vector2> position)
@@ -94,9 +92,6 @@ public sealed partial class CampaignState
     /// <summary>Gets the ids of the projects built at the base. They stay with the player when the base is moved.</summary>
     public IReadOnlyCollection<string> Projects => projects;
 
-    /// <summary>Gets the ids of the objectives finished.</summary>
-    public IReadOnlySet<string> Done => done;
-
     /// <summary>Gets the zombies put down so far, counted by the host.</summary>
     public int Kills { get; set; }
 
@@ -104,15 +99,11 @@ public sealed partial class CampaignState
     public int Crafted { get; set; }
 
     /// <summary>Gets the counters as the host last worked them out.</summary>
-    public IReadOnlyDictionary<ObjectiveStat, int> Stats => stats;
+    public IReadOnlyDictionary<PlayStat, int> Stats => stats;
 
     /// <summary>Replaces the counters.</summary>
-    public void SetStats(Dictionary<ObjectiveStat, int> value)
+    public void SetStats(Dictionary<PlayStat, int> value)
         => stats = value;
-
-    /// <summary>Marks an objective finished; returns false if it was already.</summary>
-    public bool Finish(string id)
-        => Objectives.All.Any(o => o.Id == id) && done.Add(id);
 
     /// <summary>Returns whether a project is built.</summary>
     public bool HasProject(string id)
@@ -403,7 +394,7 @@ public sealed partial class CampaignState
 
     /// <summary>Returns the saved form.</summary>
     public CampaignData ToData()
-        => new() { Base = Base, Beacon = (int)Beacon, Outposts = outposts.Order().ToList(), Lost = lost.Order().ToList(), Blocked = blocked.Order().ToList(), Retaken = Retaken, Projects = projects.Order().ToList(), Powers = powers.Order().Select(p => p.ToString()).ToList(), Researching = Researching?.ToString(), ResearchProgress = ResearchProgress, Done = done.Order().ToList(), Kills = Kills, Crafted = Crafted, Stats = stats.ToDictionary(s => s.Key.ToString(), s => s.Value) };
+        => new() { Base = Base, Beacon = (int)Beacon, Outposts = outposts.Order().ToList(), Lost = lost.Order().ToList(), Blocked = blocked.Order().ToList(), Retaken = Retaken, Projects = projects.Order().ToList(), Powers = powers.Order().Select(p => p.ToString()).ToList(), Researching = Researching?.ToString(), ResearchProgress = ResearchProgress, Kills = Kills, Crafted = Crafted, Stats = stats.ToDictionary(s => s.Key.ToString(), s => s.Value) };
 
     /// <summary>Replaces the state with a saved one, ignoring buildings that do not exist.</summary>
     public void Load(CampaignData data, int buildingCount)
@@ -414,12 +405,6 @@ public sealed partial class CampaignState
         blocked.Clear();
         projects.Clear();
         powers.Clear();
-        done.Clear();
-        foreach (string id in data.Done.Where(id => Objectives.All.Any(o => o.Id == id)))
-        {
-            done.Add(id);
-        }
-
         Kills = data.Kills;
         Crafted = data.Crafted;
         Retaken = data.Retaken;
@@ -436,7 +421,7 @@ public sealed partial class CampaignState
         stats = [];
         foreach (KeyValuePair<string, int> pair in data.Stats)
         {
-            if (Enum.TryParse(pair.Key, out ObjectiveStat stat))
+            if (Enum.TryParse(pair.Key, out PlayStat stat))
             {
                 stats[stat] = pair.Value;
             }

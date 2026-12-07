@@ -148,7 +148,7 @@ public static class KeyBindings
             $"Attack  {labelOf("attack")} / Click    Interact  {labelOf("interact")}    Flashlight  {labelOf("flashlight")}",
             $"Barricade  {labelOf("secondary")}    Unbarricade  {labelOf("unbarricade")}    Push furniture  {labelOf("brace")}    Heal  {labelOf("quick_heal")}    Items  1 to 8",
             $"Menu  {labelOf("menu")}  (A and D change page)    Inventory  {labelOf("inventory")}    Map  {labelOf("survey")}    People  {labelOf("people")}    Pause  Esc",
-            $"Skills  {labelOf("skills")}    Journal  {labelOf("journal")}  (notes, requests, goals, stats, awards, hints, radio, jobs)",
+            $"Skills  {labelOf("skills")}    Journal  {labelOf("journal")}  (notes, requests, stats, awards, hints, radio, jobs)",
             $"Reload gun or bow  {labelOf("reload")}    Party orders (hold)  {labelOf("party")}",
         ];
     }

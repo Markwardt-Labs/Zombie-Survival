@@ -48,7 +48,7 @@ public partial class GameHud
 
     /// <summary>Opens the journal on its contracts page.</summary>
     public void OpenJournalContracts()
-        => OpenJournalTab(7);
+        => OpenJournalTab(6);
 
     private Control BuildContracts(ModalPanel panel)
     {

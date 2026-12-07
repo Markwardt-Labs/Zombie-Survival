@@ -17,7 +17,7 @@ public partial class GameHud
     public void OpenJournalRadio(string? id = null)
     {
         radioPick = id ?? radioPick;
-        OpenJournalTab(6);
+        OpenJournalTab(5);
     }
 
     private void BuildStory()

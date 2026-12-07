@@ -8,9 +8,9 @@ public partial class GameHud
 
     private void BuildCompass()
     {
-        compass.Position = new Vector2(594, 28);
+        compass.Position = new Vector2(MenuMetrics.Fit(594), 28);
         root.AddChild(compass);
-        compassLabel.Position = new Vector2(480, 70);
+        compassLabel.Position = new Vector2(MenuMetrics.Fit(480), 70);
         compassLabel.Size = new Vector2(154, 14);
         root.AddChild(compassLabel);
     }
@@ -22,36 +22,14 @@ public partial class GameHud
         compassLabel.Text = angle == null ? string.Empty : name ?? string.Empty;
     }
 
-    /// <summary>Opens or closes the survey of known sources, the base and the outposts.</summary>
-    public void ToggleSurvey()
-    {
-        if (openPanel is { Title: "Survey" })
-        {
-            ClosePanel();
-        }
-        else if (openPanel == null)
-        {
-            Open(new ModalPanel("Survey", BuildSurvey, ClosePanel));
-        }
-    }
-
-    /// <summary>Redraws the survey if it is open.</summary>
-    public void RefreshSurvey()
-    {
-        if (openPanel is { Title: "Survey" })
-        {
-            openPanel.Refresh();
-        }
-    }
-
-    private Control BuildSurvey(ModalPanel panel)
+    internal Control BuildSurvey()
     {
         CampaignState campaign = world.Campaign;
-        VBoxContainer box = new() { CustomMinimumSize = new Vector2(420, 0) };
+        VBoxContainer box = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(420), 0) };
         box.AddThemeConstantOverride("separation", 4);
         box.AddChild(UiKit.Label("Known sources", 13, UiKit.Muted));
         HashSet<int> network = campaign.Network();
-        VBoxContainer sources = new() { CustomMinimumSize = new Vector2(420, 0) };
+        VBoxContainer sources = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(420), 0) };
         sources.AddThemeConstantOverride("separation", 4);
         List<SourceDef> known = campaign.Known().ToList();
         foreach (SourceDef def in known)
@@ -73,7 +51,7 @@ public partial class GameHud
             sources.AddChild(line);
         }
 
-        ScrollContainer sourceScroll = new() { CustomMinimumSize = new Vector2(420, Math.Min((known.Count * 24) + 2, 50)), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        ScrollContainer sourceScroll = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(420), Math.Min((known.Count * 24) + 2, 50)), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         sourceScroll.AddChild(sources);
         box.AddChild(sourceScroll);
 
@@ -97,7 +75,7 @@ public partial class GameHud
         string baseName = campaign.Base >= 0 ? world.City.Buildings[campaign.Base].Name : "none";
         box.AddChild(UiKit.Label($"Base: {baseName}    Outposts: {campaign.Outposts.Count}    Linked to base: {Math.Max(0, network.Count - 1)}", 12, UiKit.Text));
         box.AddChild(RouteRatingLine(campaign));
-        VBoxContainer posts = new() { CustomMinimumSize = new Vector2(420, 0) };
+        VBoxContainer posts = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(420), 0) };
         posts.AddThemeConstantOverride("separation", 2);
         foreach (int outpost in campaign.Outposts.OrderBy(o => campaign.Blocked.Contains(o) ? 0 : world.Survivors.Keeper(o) == null ? 1 : 2).ThenBy(o => o))
         {
@@ -120,11 +98,11 @@ public partial class GameHud
         {
             Label unclaimed = UiKit.Label($"  Unclaimed: {string.Join(", ", free)}", 10, UiKit.Muted);
             unclaimed.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            unclaimed.CustomMinimumSize = new Vector2(400, 0);
+            unclaimed.CustomMinimumSize = new Vector2(MenuMetrics.Fit(400), 0);
             posts.AddChild(unclaimed);
         }
 
-        ScrollContainer postScroll = new() { CustomMinimumSize = new Vector2(420, Math.Min((posts.GetChildCount() * 14) + 4, 46)), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        ScrollContainer postScroll = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(420), Math.Min((posts.GetChildCount() * 14) + 4, 46)), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         postScroll.AddChild(posts);
         box.AddChild(postScroll);
 

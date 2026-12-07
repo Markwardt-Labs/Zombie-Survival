@@ -6,77 +6,9 @@ public partial class GameHud
 
     private int journalNote = -1;
 
-    /// <summary>Opens or closes the journal with the open requests and the notes found.</summary>
-    public void ToggleJournal()
+    internal Control BuildRequests()
     {
-        if (openPanel is { Title: "Journal" })
-        {
-            ClosePanel();
-        }
-        else if (openPanel == null)
-        {
-            Open(new ModalPanel("Journal", BuildJournal, ClosePanel));
-        }
-    }
-
-    /// <summary>Opens the journal on the notes tab at a note, as when it was just read.</summary>
-    public void OpenJournalNote(int index)
-    {
-        journalTab = 1;
-        journalNote = index;
-        Open(new ModalPanel("Journal", BuildJournal, ClosePanel));
-    }
-
-    /// <summary>Opens the journal on the requests tab.</summary>
-    public void OpenJournalRequests()
-    {
-        journalTab = 0;
-        Open(new ModalPanel("Journal", BuildJournal, ClosePanel));
-    }
-
-    /// <summary>Redraws the journal if it is open.</summary>
-    public void RefreshJournal()
-    {
-        if (openPanel is { Title: "Journal" })
-        {
-            openPanel.Refresh();
-        }
-    }
-
-    private Control BuildJournal(ModalPanel panel)
-    {
-        VBoxContainer box = new() { CustomMinimumSize = new Vector2(540, 250) };
-        box.AddThemeConstantOverride("separation", 6);
-        HBoxContainer tabs = new();
-        tabs.AddThemeConstantOverride("separation", 4);
-        tabs.AddChild(JournalTab(0, $"Requests {world.Requests.Active.Count}", 78));
-        tabs.AddChild(JournalTab(1, $"Notes {world.Journal.Read.Count}/{NoteCatalog.Count}", 78));
-        AddProgressTabs(tabs);
-        box.AddChild(tabs);
-        box.AddChild(journalTab switch { 0 => BuildRequests(), 1 => BuildNotes(), _ => BuildProgressTab(journalTab) });
-        return box;
-    }
-
-    private Button JournalTab(int tab, string text, int width)
-    {
-        Button button = UiKit.Button(text, () =>
-        {
-            journalTab = tab;
-            openPanel?.Refresh();
-        }, width, 22);
-        button.AddThemeFontSizeOverride("font_size", 13);
-        if (journalTab == tab)
-        {
-            button.AddThemeColorOverride("font_color", UiKit.Accent);
-            button.AddThemeStyleboxOverride("normal", UiKit.Box(new Color(0.3f, 0.2f, 0.14f), UiKit.Accent, 2, 6));
-        }
-
-        return button;
-    }
-
-    private Control BuildRequests()
-    {
-        VBoxContainer list = new() { CustomMinimumSize = new Vector2(540, 0) };
+        VBoxContainer list = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(540), 0) };
         list.AddThemeConstantOverride("separation", 6);
         RequestFacts facts = world.RequestFactsNow();
         if (world.Requests.Active.Count == 0)
@@ -103,7 +35,7 @@ public partial class GameHud
         bool met = RequestRules.IsMet(request, facts);
         PanelContainer frame = new();
         frame.AddThemeStyleboxOverride("panel", UiKit.Box(new Color(0.11f, 0.095f, 0.11f), met ? perkColor : new Color(0.38f, 0.27f, 0.18f), 1, 6, 2));
-        VBoxContainer rows = new() { CustomMinimumSize = new Vector2(516, 0) };
+        VBoxContainer rows = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(516), 0) };
         rows.AddThemeConstantOverride("separation", 2);
         HBoxContainer head = new();
         Label name = UiKit.Label($"{request.Name}", 14, UiKit.Accent, true);
@@ -119,21 +51,20 @@ public partial class GameHud
         foot.AddChild(progress);
         foot.AddChild(UiKit.Label($"Reward: {RequestRules.RewardText(request)}", 11, UiKit.Muted));
         rows.AddChild(foot);
-        StatBar time = new(request.Left < 120f ? UiKit.Danger : new Color(0.55f, 0.5f, 0.35f), new Vector2(516, 4));
+        StatBar time = new(request.Left < 120f ? UiKit.Danger : new Color(0.55f, 0.5f, 0.35f), new Vector2(MenuMetrics.Fit(516), 4));
         time.SetFraction(RequestRules.TimeFraction(request));
         rows.AddChild(time);
         frame.AddChild(rows);
         return frame;
     }
 
-    private Control BuildNotes()
+    internal Control BuildNotes()
     {
-        HBoxContainer row = new();
+        BoxContainer row = MenuMetrics.Compact ? new VBoxContainer() : new HBoxContainer();
         row.AddThemeConstantOverride("separation", 10);
-        ScrollContainer scroll = new() { CustomMinimumSize = new Vector2(190, 214), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        VBoxContainer list = new() { CustomMinimumSize = new Vector2(176, 0) };
+        row.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        VBoxContainer list = new() { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         list.AddThemeConstantOverride("separation", 2);
-        scroll.AddChild(list);
         if (world.Journal.Read.Count == 0)
         {
             list.AddChild(WrappedLabel("No notes yet. Search desks, bookcases, safes and drawers, then read what you find from the bag.", 11, UiKit.Muted, 176));
@@ -146,27 +77,27 @@ public partial class GameHud
             Button button = UiKit.Button(note.Kind == NoteKind.Map ? $"{note.Title} (map)" : note.Title, () =>
             {
                 journalNote = index;
-                openPanel?.Refresh();
-            }, 176, 20);
+                RefreshOpen();
+            }, 0, 20);
             button.Alignment = HorizontalAlignment.Left;
             button.ClipText = true;
-            if (journalNote == index)
-            {
-                button.AddThemeColorOverride("font_color", UiKit.Accent);
-                button.AddThemeStyleboxOverride("normal", UiKit.Box(new Color(0.3f, 0.2f, 0.14f), UiKit.Accent, 1, 6));
-            }
-
+            MenuTheme.Selected(button, journalNote == index);
             list.AddChild(button);
         }
 
+        ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(MenuMetrics.Compact ? 0 : 150, MenuMetrics.Compact ? 70 : 0), SizeFlagsStretchRatio = 0.9f };
+        scroll.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        scroll.AddChild(list);
         row.AddChild(scroll);
-        row.AddChild(NoteDetails());
+        ScrollContainer detail = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, MenuMetrics.Compact ? 90 : 0), SizeFlagsStretchRatio = 1.4f };
+        detail.AddChild(NoteDetails());
+        row.AddChild(detail);
         return row;
     }
 
     private Control NoteDetails()
     {
-        VBoxContainer details = new() { CustomMinimumSize = new Vector2(330, 0) };
+        VBoxContainer details = new() { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         details.AddThemeConstantOverride("separation", 5);
         NoteRead? read = journalNote >= 0 ? world.Journal.Find(journalNote) : null;
         if (read == null)
@@ -200,7 +131,8 @@ public partial class GameHud
     {
         Label label = UiKit.Label(text, size, color);
         label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        label.CustomMinimumSize = new Vector2(width, 0);
+        label.CustomMinimumSize = new Vector2(MenuMetrics.PageWidth > 0f ? 40f : width, 0);
+        label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         return label;
     }
 }

@@ -1,0 +1,176 @@
+namespace Markwardt.ZombieSurvival;
+
+public partial class GameHud
+{
+    private MenuShell? menu;
+
+    /// <summary>Gets whether the game menu is open.</summary>
+    public bool MenuOpen => menu != null;
+
+    /// <summary>Gets the game menu while it is open, for automated runs.</summary>
+    public MenuShell? Menu => menu;
+
+    /// <summary>Gets the journal page showing in the menu: 0 requests, 1 notes, 2 goals, 3 stats, 4 awards, 5 hints, 6 radio, 7 jobs.</summary>
+    public int JournalPage => journalTab;
+
+    /// <summary>Opens the game menu on the tab it was last on, or closes it.</summary>
+    public void ToggleMenu()
+    {
+        if (menu != null)
+        {
+            CloseMenu();
+        }
+        else if (openPanel == null && !world.Local.Dead)
+        {
+            OpenMenu(MenuMemory.Opening());
+        }
+    }
+
+    /// <summary>Opens the game menu on a tab, closing any other panel; when it is open already it switches tab. The world does not pause.</summary>
+    public void OpenMenu(MenuTab tab)
+    {
+        if (menu != null)
+        {
+            menu.Select(tab);
+            return;
+        }
+
+        CloseModal();
+        MenuMemory.Remember(tab);
+        menu = new MenuShell(world, this, tab, CloseMenu);
+        root.AddChild(menu);
+    }
+
+    /// <summary>Closes the game menu.</summary>
+    public void CloseMenu()
+    {
+        if (menu != null)
+        {
+            root.RemoveChild(menu);
+            menu.QueueFree();
+            menu = null;
+        }
+    }
+
+    /// <summary>Opens the character page on its appearance editor.</summary>
+    public void OpenCharacter()
+    {
+        OpenMenu(MenuTab.Character);
+        if (menu?.PageOf(MenuTab.Character) is CharacterPage page)
+        {
+            page.BeginCustomize();
+        }
+    }
+
+    /// <summary>Opens the settings page of the menu.</summary>
+    public void OpenSettings()
+        => OpenMenu(MenuTab.Settings);
+
+    /// <summary>Opens the crafting page showing only the recipes that use or make an item.</summary>
+    public void OpenCraftingFor(string itemId)
+    {
+        OpenMenu(MenuTab.Crafting);
+        if (menu?.PageOf(MenuTab.Crafting) is CraftingPage page)
+        {
+            page.ShowItem(itemId);
+        }
+    }
+
+    /// <summary>Opens or closes the inventory page.</summary>
+    public void ToggleInventory()
+        => ToggleTab(MenuTab.Inventory);
+
+    /// <summary>Opens or closes the skills page.</summary>
+    public void ToggleSkills()
+        => ToggleTab(MenuTab.Skills);
+
+    /// <summary>Opens or closes the journal page.</summary>
+    public void ToggleJournal()
+        => ToggleTab(MenuTab.Journal);
+
+    /// <summary>Opens or closes the map page: the survey of sources, the base and the outposts.</summary>
+    public void ToggleSurvey()
+        => ToggleTab(MenuTab.Map);
+
+    /// <summary>Opens or closes the page of recruited survivors and their roles.</summary>
+    public void TogglePeople()
+        => ToggleTab(MenuTab.People);
+
+    /// <summary>Opens the journal on a page: 0 requests, 1 notes, 2 goals, 3 stats, 4 awards, 5 hints, 6 radio, 7 jobs.</summary>
+    public void OpenJournalTab(int tab)
+    {
+        journalTab = Math.Clamp(tab, 0, 7);
+        OpenMenu(MenuTab.Journal);
+        menu?.RefreshIf(MenuTab.Journal);
+    }
+
+    /// <summary>Opens the journal on the notes tab at a note, as when it was just read.</summary>
+    public void OpenJournalNote(int index)
+    {
+        journalNote = index;
+        OpenJournalTab(1);
+    }
+
+    /// <summary>Opens the journal on the requests tab.</summary>
+    public void OpenJournalRequests()
+        => OpenJournalTab(0);
+
+    /// <summary>Opens the journal on the goals tab, which lists every objective that is open.</summary>
+    public void OpenJournalGoals()
+        => OpenJournalTab(2);
+
+    /// <summary>Redraws the journal if it is showing.</summary>
+    public void RefreshJournal()
+        => menu?.RefreshIf(MenuTab.Journal);
+
+    /// <summary>Redraws the skills page if it is showing.</summary>
+    public void RefreshSkills()
+        => menu?.RefreshIf(MenuTab.Skills);
+
+    /// <summary>Redraws the people page if it is showing.</summary>
+    public void RefreshPeople()
+        => menu?.RefreshIf(MenuTab.People);
+
+    /// <summary>Redraws the map page if it is showing.</summary>
+    public void RefreshSurvey()
+        => menu?.RefreshIf(MenuTab.Map);
+
+    internal void SetJournalPage(int tab)
+    {
+        journalTab = Math.Clamp(tab, 0, 7);
+        menu?.RefreshIf(MenuTab.Journal);
+    }
+
+    private void ToggleTab(MenuTab tab)
+    {
+        if (menu != null)
+        {
+            if (menu.Tab == tab)
+            {
+                CloseMenu();
+            }
+            else
+            {
+                menu.Select(tab);
+            }
+        }
+        else if (openPanel == null && !world.Local.Dead)
+        {
+            OpenMenu(tab);
+        }
+    }
+
+    private void RefreshOpen()
+    {
+        openPanel?.Refresh();
+        menu?.Refresh();
+    }
+
+    private void RefreshMenuForBag()
+    {
+        if (menu != null && menu.Tab is MenuTab.Inventory or MenuTab.Character or MenuTab.Crafting)
+        {
+            menu.Refresh();
+        }
+    }
+}

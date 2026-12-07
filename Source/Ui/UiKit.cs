@@ -3,17 +3,17 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Builds the interface widgets in code with one shared look.</summary>
 public static class UiKit
 {
-    public static readonly Color Background = new(0.075f, 0.065f, 0.085f, 0.96f);
+    public static readonly Color Background = MenuTheme.Paper;
 
-    public static readonly Color Border = new(0.5f, 0.34f, 0.2f);
+    public static readonly Color Border = MenuTheme.Rust;
 
-    public static readonly Color Accent = new(0.95f, 0.76f, 0.43f);
+    public static readonly Color Accent = MenuTheme.Brass;
 
-    public static readonly Color Danger = new(0.82f, 0.2f, 0.18f);
+    public static readonly Color Danger = MenuTheme.Blood;
 
-    public static readonly Color Text = new(0.92f, 0.89f, 0.82f);
+    public static readonly Color Text = MenuTheme.Text;
 
-    public static readonly Color Muted = new(0.62f, 0.58f, 0.55f);
+    public static readonly Color Muted = MenuTheme.Muted;
 
     private static Theme? theme;
 
@@ -73,6 +73,17 @@ public static class UiKit
 
         Theme.DefaultFontSize = Accessibility.FontSize(14, large);
         Theme.SetFontSize("font_size", "Button", Accessibility.FontSize(15, large));
+        MenuButtons.SetFontSize("font_size", "Button", Accessibility.FontSize(13, large));
+    }
+
+    /// <summary>Gets the theme that gives buttons inside the game menu a smaller font. Everything else is inherited.</summary>
+    public static Theme MenuButtons { get; } = BuildMenuButtons();
+
+    private static Theme BuildMenuButtons()
+    {
+        Theme built = new();
+        built.SetFontSize("font_size", "Button", Accessibility.FontSize(13, GameSettings.Current.LargeText));
+        return built;
     }
 
     /// <summary>Creates a check box with the shared small text.</summary>
@@ -112,11 +123,11 @@ public static class UiKit
         return style;
     }
 
-    /// <summary>Creates a panel container with the standard frame.</summary>
+    /// <summary>Creates a panel container with the standard frame: the stitched leather of the game menu.</summary>
     public static PanelContainer Frame(int margin = 10)
     {
         PanelContainer panel = new();
-        panel.AddThemeStyleboxOverride("panel", Box(Background, Border, 2, margin));
+        panel.AddThemeStyleboxOverride("panel", MenuTheme.FrameBox(margin));
         return panel;
     }
 
@@ -128,19 +139,36 @@ public static class UiKit
         built.SetColor("font_color", "Button", Text);
         built.SetColor("font_hover_color", "Button", Accent);
         built.SetColor("font_pressed_color", "Button", Accent);
-        built.SetColor("font_disabled_color", "Button", new Color(0.4f, 0.38f, 0.38f));
+        built.SetColor("font_disabled_color", "Button", MenuTheme.Faint);
         built.SetFontSize("font_size", "Button", Accessibility.FontSize(15, large));
-        built.SetStylebox("normal", "Button", Box(new Color(0.16f, 0.13f, 0.14f), new Color(0.38f, 0.27f, 0.18f), 2, 6));
-        built.SetStylebox("hover", "Button", Box(new Color(0.24f, 0.17f, 0.14f), Accent, 2, 6));
-        built.SetStylebox("pressed", "Button", Box(new Color(0.3f, 0.2f, 0.14f), Accent, 2, 6));
-        built.SetStylebox("disabled", "Button", Box(new Color(0.11f, 0.1f, 0.11f), new Color(0.2f, 0.18f, 0.18f), 2, 6));
-        built.SetStylebox("normal", "LineEdit", Box(new Color(0.05f, 0.045f, 0.06f), new Color(0.38f, 0.27f, 0.18f), 2, 5));
-        built.SetStylebox("focus", "LineEdit", Box(new Color(0.05f, 0.045f, 0.06f), Accent, 2, 5));
+        built.SetStylebox("normal", "Button", MenuTheme.ButtonBox(ButtonLook.Normal));
+        built.SetStylebox("hover", "Button", MenuTheme.ButtonBox(ButtonLook.Hover));
+        built.SetStylebox("pressed", "Button", MenuTheme.ButtonBox(ButtonLook.Pressed));
+        built.SetStylebox("disabled", "Button", MenuTheme.ButtonBox(ButtonLook.Disabled));
+        built.SetStylebox("focus", "Button", new StyleBoxEmpty());
+        built.SetStylebox("normal", "LineEdit", Box(MenuTheme.Ink, new Color(0.38f, 0.27f, 0.18f), 2, 5));
+        built.SetStylebox("focus", "LineEdit", Box(MenuTheme.Ink, Accent, 2, 5));
+        built.SetStylebox("panel", "TooltipPanel", MenuTheme.TooltipBox());
+        built.SetColor("font_color", "TooltipLabel", Text);
+        built.SetFontSize("font_size", "TooltipLabel", Accessibility.FontSize(12, large));
+        built.SetStylebox("separator", "HSeparator", new StyleBoxLine { Color = MenuTheme.Rust.WithAlpha(0.55f), Thickness = 1 });
+        built.SetConstant("separation", "HSeparator", 6);
+        foreach (string bar in new[] { "VScrollBar", "HScrollBar" })
+        {
+            StyleBoxFlat track = new() { BgColor = new Color(0.05f, 0.045f, 0.04f, 0.8f) };
+            StyleBoxFlat grabber = new() { BgColor = new Color(0.45f, 0.3f, 0.18f) };
+            StyleBoxFlat grabberLit = new() { BgColor = MenuTheme.Brass.Darkened(0.2f) };
+            built.SetStylebox("scroll", bar, track);
+            built.SetStylebox("scroll_focus", bar, track);
+            built.SetStylebox("grabber", bar, grabber);
+            built.SetStylebox("grabber_highlight", bar, grabberLit);
+            built.SetStylebox("grabber_pressed", bar, grabberLit);
+        }
         built.SetColor("font_color", "LineEdit", Text);
         built.SetColor("caret_color", "LineEdit", Accent);
         built.SetColor("font_color", "CheckBox", Text);
         built.SetColor("font_color", "CheckButton", Text);
-        built.SetStylebox("panel", "PanelContainer", Box(Background, Border, 2, 10));
+        built.SetStylebox("panel", "PanelContainer", Box(Background, new Color(0.38f, 0.27f, 0.18f), 2, 10));
         return built;
     }
 }

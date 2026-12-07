@@ -31,6 +31,8 @@ public partial class GameHud
         {
             openPanel.Refresh();
         }
+
+        menu?.RefreshIf(MenuTab.Base);
     }
 
     private int baseTab;
@@ -163,6 +165,7 @@ public partial class GameHud
         VBoxContainer recipes = new() { CustomMinimumSize = new Vector2(260, 0) };
         recipes.AddThemeConstantOverride("separation", 3);
         recipes.AddChild(UiKit.Label("Recipes (made from your bag)", 13, UiKit.Muted));
+        recipes.AddChild(UiKit.Button("Open the crafting menu", () => OpenMenu(MenuTab.Crafting), 0, 22));
         foreach (Recipe recipe in Recipes.All)
         {
             string? blocker = world.CraftBlocker(recipe);

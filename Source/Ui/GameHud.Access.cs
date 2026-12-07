@@ -14,10 +14,6 @@ public partial class GameHud
 
     private bool scaleApplied;
 
-    /// <summary>Opens the settings panel.</summary>
-    public void OpenSettings()
-        => Open(new ModalPanel("Settings", _ => SettingsForm.Build(), ClosePanel));
-
     /// <summary>Gets the text of the interaction prompt as shown, after key names are put in.</summary>
     public string PromptShown => promptLabel.Text;
 
@@ -38,7 +34,7 @@ public partial class GameHud
         Vector2 target = new(factor, factor);
         foreach (Node node in root.GetChildren())
         {
-            if (node is not Control { Visible: true } part || node is ModalPanel || IsFullScreen(part))
+            if (node is not Control { Visible: true } part || node is ModalPanel or MenuShell || IsFullScreen(part))
             {
                 continue;
             }

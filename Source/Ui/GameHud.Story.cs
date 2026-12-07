@@ -23,18 +23,17 @@ public partial class GameHud
     private void BuildStory()
         => root.AddChild(subtitles);
 
-    private Control BuildRadio()
+    internal Control BuildRadio()
     {
         List<StoryBeat> played = StoryCatalog.All.Where(b => world.StoryDone.Contains(b.Id)).ToList();
         StoryBeat? picked = played.FirstOrDefault(b => b.Id == radioPick) ?? played.LastOrDefault();
-        VBoxContainer page = new() { CustomMinimumSize = new Vector2(540, 0) };
+        VBoxContainer page = new() { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         page.AddThemeConstantOverride("separation", 4);
-        HBoxContainer row = new();
+        BoxContainer row = MenuMetrics.Compact ? new VBoxContainer() : new HBoxContainer();
         row.AddThemeConstantOverride("separation", 10);
-        ScrollContainer scroll = new() { CustomMinimumSize = new Vector2(190, 186), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        VBoxContainer list = new() { CustomMinimumSize = new Vector2(176, 0) };
+        row.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
+        VBoxContainer list = new() { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         list.AddThemeConstantOverride("separation", 2);
-        scroll.AddChild(list);
         if (played.Count == 0)
         {
             list.AddChild(WrappedLabel("Nothing on the air yet. Pick a base and a voice on the old emergency band will start to talk.", 11, UiKit.Muted, 176));
@@ -46,21 +45,20 @@ public partial class GameHud
             Button button = UiKit.Button(beat.Title, () =>
             {
                 radioPick = id;
-                openPanel?.Refresh();
-            }, 176, 20);
+                RefreshOpen();
+            }, 0, 20);
             button.Alignment = HorizontalAlignment.Left;
             button.ClipText = true;
-            if (picked?.Id == id)
-            {
-                button.AddThemeColorOverride("font_color", UiKit.Accent);
-                button.AddThemeStyleboxOverride("normal", UiKit.Box(new Color(0.3f, 0.2f, 0.14f), UiKit.Accent, 1, 6));
-            }
-
+            MenuTheme.Selected(button, picked?.Id == id);
             list.AddChild(button);
         }
 
+        ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(MenuMetrics.Compact ? 0 : 150, MenuMetrics.Compact ? 70 : 0), SizeFlagsStretchRatio = 0.9f };
+        scroll.AddChild(list);
         row.AddChild(scroll);
-        row.AddChild(RadioDetails(picked));
+        ScrollContainer detail = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, MenuMetrics.Compact ? 90 : 0), SizeFlagsStretchRatio = 1.4f };
+        detail.AddChild(RadioDetails(picked));
+        row.AddChild(detail);
         page.AddChild(row);
         HBoxContainer foot = new();
         foot.AddThemeConstantOverride("separation", 10);
@@ -76,7 +74,7 @@ public partial class GameHud
 
     private Control RadioDetails(StoryBeat? beat)
     {
-        VBoxContainer details = new() { CustomMinimumSize = new Vector2(330, 0) };
+        VBoxContainer details = new() { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         details.AddThemeConstantOverride("separation", 4);
         if (beat == null)
         {

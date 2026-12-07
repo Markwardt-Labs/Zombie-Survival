@@ -19,6 +19,9 @@ public static class GameInput
 
     public static readonly StringName Inventory = "inventory";
 
+    /// <summary>The action that opens the game menu on the page it was last on.</summary>
+    public static readonly StringName Menu = "menu";
+
     public static readonly StringName QuickHeal = "quick_heal";
 
     public static readonly StringName Pause = "pause";
@@ -68,7 +71,7 @@ public static class GameInput
         AddButton(Attack, JoyButton.X);
         AddButton(Interact, JoyButton.A);
         AddButton(Sprint, JoyButton.RightShoulder);
-        AddButton(Inventory, JoyButton.Y);
+        AddButton(Menu, JoyButton.Y);
         AddButton(Pause, JoyButton.Start);
         AddButton(QuickHeal, JoyButton.B);
         AddButton(Flashlight, JoyButton.LeftShoulder);

@@ -31,7 +31,8 @@ public static class KeyBindings
         new("unbarricade", "Remove barricade", "World", [Key.X]),
         new("brace", "Push furniture", "World", [Key.C]),
         new("party", "Party orders (hold)", "World", [Key.Y]),
-        new("inventory", "Inventory", "Menus", [Key.Tab, Key.I]),
+        new("menu", "Game menu", "Menus", [Key.Tab]),
+        new("inventory", "Inventory", "Menus", [Key.I]),
         new("survey", "Survey and compass", "Menus", [Key.B]),
         new("people", "People", "Menus", [Key.N]),
         new("skills", "Skills", "Menus", [Key.K]),
@@ -146,8 +147,8 @@ public static class KeyBindings
             $"Move  {moveText}    Sprint  {labelOf("sprint")}",
             $"Attack  {labelOf("attack")} / Click    Interact  {labelOf("interact")}    Flashlight  {labelOf("flashlight")}",
             $"Barricade  {labelOf("secondary")}    Unbarricade  {labelOf("unbarricade")}    Push furniture  {labelOf("brace")}    Heal  {labelOf("quick_heal")}    Items  1 to 8",
-            $"Inventory  {labelOf("inventory")}    Survey and compass  {labelOf("survey")}    People  {labelOf("people")}    Pause  Esc",
-            $"Skills  {labelOf("skills")}    Journal  {labelOf("journal")}  (requests, notes, goals, stats, awards, hints)",
+            $"Menu  {labelOf("menu")}  (A and D change page)    Inventory  {labelOf("inventory")}    Map  {labelOf("survey")}    People  {labelOf("people")}    Pause  Esc",
+            $"Skills  {labelOf("skills")}    Journal  {labelOf("journal")}  (notes, requests, goals, stats, awards, hints, radio, jobs)",
             $"Reload gun or bow  {labelOf("reload")}    Party orders (hold)  {labelOf("party")}",
         ];
     }

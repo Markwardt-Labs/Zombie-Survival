@@ -15,10 +15,22 @@ public sealed partial class SettingsForm : VBoxContainer
 
     private Button? sizeButton;
 
-    private SettingsForm()
+    private readonly bool embedded;
+
+    private SettingsForm(bool embedded)
     {
+        this.embedded = embedded;
         GameSettings settings = GameSettings.Current;
-        body.CustomMinimumSize = new Vector2(322, 0);
+        body.CustomMinimumSize = new Vector2(embedded ? 0 : 322, 0);
+        body.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        if (embedded)
+        {
+            SizeFlagsVertical = SizeFlags.ExpandFill;
+            scroll.SizeFlagsVertical = SizeFlags.ExpandFill;
+            scroll.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            scroll.CustomMinimumSize = new Vector2(0, 60);
+        }
+
         body.AddThemeConstantOverride("separation", 6);
         scroll.AddChild(body);
         AddChild(scroll);
@@ -72,9 +84,9 @@ public sealed partial class SettingsForm : VBoxContainer
         body.AddChild(new KeyBindingsForm());
     }
 
-    /// <summary>Builds the form; changes apply and save immediately.</summary>
-    public static Control Build()
-        => new SettingsForm();
+    /// <summary>Builds the form; changes apply and save immediately. An embedded form fills the space it is given instead of sizing itself to the screen.</summary>
+    public static Control Build(bool embedded = false)
+        => new SettingsForm(embedded);
 
     /// <summary>Scrolls the list so the controls section is at the top.</summary>
     public void ScrollToControls()
@@ -86,6 +98,11 @@ public sealed partial class SettingsForm : VBoxContainer
 
     public override void _Process(double delta)
     {
+        if (embedded)
+        {
+            return;
+        }
+
         float height = UiScale.ScrollHeight(GetViewportRect().Size.Y, UiScale.Factor, ChromeHeight + (GameSettings.Current.LargeText ? 6f : 0f), 110f);
         if (!Mathf.IsEqualApprox(scroll.CustomMinimumSize.Y, height))
         {

@@ -9,7 +9,7 @@ public partial class ModalPanel : Control
 
     private readonly string title;
 
-    private readonly PanelContainer frame = UiKit.Frame(12);
+    private readonly PanelContainer frame = UiKit.Frame(16);
 
     private readonly VBoxContainer layout = new();
 

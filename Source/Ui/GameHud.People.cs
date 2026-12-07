@@ -6,32 +6,10 @@ public partial class GameHud
 
     private static readonly Color workColor = new(0.6f, 0.95f, 0.6f);
 
-    /// <summary>Opens or closes the panel of recruited survivors and their roles.</summary>
-    public void TogglePeople()
-    {
-        if (openPanel is { Title: "People" })
-        {
-            ClosePanel();
-        }
-        else if (openPanel == null)
-        {
-            Open(new ModalPanel("People", BuildPeople, ClosePanel));
-        }
-    }
-
-    /// <summary>Redraws the people panel if it is open.</summary>
-    public void RefreshPeople()
-    {
-        if (openPanel is { Title: "People" })
-        {
-            openPanel.Refresh();
-        }
-    }
-
-    private Control BuildPeople(ModalPanel panel)
+    internal Control BuildPeople()
     {
         SurvivorRoster roster = world.Survivors;
-        VBoxContainer box = new() { CustomMinimumSize = new Vector2(480, 0) };
+        VBoxContainer box = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(480), 0) };
         box.AddThemeConstantOverride("separation", 4);
         box.AddChild(UiKit.Label($"Survivors  {roster.RegularCount} of {roster.Capacity}", 13, roster.IsFull ? UiKit.Accent : UiKit.Text));
         box.AddChild(UiKit.Label($"Room for {SurvivorRoster.BaseCapacity}, {SurvivorRoster.FoodCapacity} more with the Food source connected and one more per outpost.", 10, UiKit.Muted));
@@ -42,8 +20,8 @@ public partial class GameHud
         }
         else
         {
-            ScrollContainer scroll = new() { CustomMinimumSize = new Vector2(480, Math.Min((roster.RegularCount * 38) + 6, 110)), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-            VBoxContainer rows = new() { CustomMinimumSize = new Vector2(462, 0), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+            ScrollContainer scroll = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(480), Math.Min((roster.RegularCount * 38) + 6, 110)), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+            VBoxContainer rows = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(462), 0), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             rows.AddThemeConstantOverride("separation", 4);
             scroll.AddChild(rows);
             foreach (SurvivorMember member in roster.Members.Where(m => m.Specialist == null))

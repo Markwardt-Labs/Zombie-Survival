@@ -138,6 +138,20 @@ public sealed class Inventory
         }
     }
 
+    /// <summary>Swaps the contents of two slots, keeping a held weapon in hand. Returns false when nothing changed.</summary>
+    public bool Swap(int a, int b)
+    {
+        if (a == b || a < 0 || b < 0 || a >= SlotCount || b >= SlotCount || (Slots[a] == null && Slots[b] == null))
+        {
+            return false;
+        }
+
+        _ = HeldSlot;
+        (Slots[a], Slots[b]) = (Slots[b], Slots[a]);
+        held = held == a ? b : held == b ? a : held;
+        return true;
+    }
+
     /// <summary>Wears down the held weapon; returns true if it broke.</summary>
     public bool Wear(int amount = 1)
     {

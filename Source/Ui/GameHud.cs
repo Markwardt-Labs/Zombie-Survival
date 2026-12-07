@@ -80,7 +80,7 @@ public partial class GameHud : CanvasLayer
     }
 
     /// <summary>Gets whether a modal panel is showing.</summary>
-    public bool AnyPanelOpen => openPanel != null || endingScreen != null;
+    public bool AnyPanelOpen => openPanel != null || menu != null || endingScreen != null;
 
     public override void _Process(double delta)
     {
@@ -239,6 +239,11 @@ public partial class GameHud : CanvasLayer
     public void ShowDeath(bool visible, bool ready)
     {
         death.Visible = visible;
+        if (visible)
+        {
+            CloseMenu();
+        }
+
         deathCount.Text = !ready ? string.Empty : GameSettings.Current.ShowKeyHints ? $"Press {KeyBindings.Label(GameInput.Interact)} or click Respawn" : "Click Respawn";
         if (respawnButton != null)
         {
@@ -251,11 +256,15 @@ public partial class GameHud : CanvasLayer
     {
         RefreshHotbar(bag);
         openPanel?.Refresh();
+        RefreshMenuForBag();
     }
 
     /// <summary>Redraws manor panels.</summary>
     public void RefreshManor()
-        => openPanel?.Refresh();
+    {
+        openPanel?.Refresh();
+        menu?.RefreshIf(MenuTab.Base);
+    }
 
     private void BuildVignette()
     {

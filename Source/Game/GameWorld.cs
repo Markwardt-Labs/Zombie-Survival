@@ -150,6 +150,11 @@ public partial class GameWorld : Node2D
             Hud.TogglePause();
             GetViewport().SetInputAsHandled();
         }
+        else if (@event.IsActionPressed(GameInput.Menu) && !Local.Dead)
+        {
+            Hud.ToggleMenu();
+            GetViewport().SetInputAsHandled();
+        }
         else if (@event.IsActionPressed(GameInput.Inventory) && !Local.Dead)
         {
             Hud.ToggleInventory();

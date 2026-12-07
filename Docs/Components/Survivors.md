@@ -26,9 +26,9 @@ The host runs these while a base exists. Each effective farmer adds 1 beans to t
 
 Every 180 s the roster eats one item per two survivors (rounded up) from the stash in the order beans, bar, soda, water; survivors with the most missed meals eat first. An unfed survivor misses a meal and leaves after 3, with a banner. The timers are not saved.
 
-## People panel
+## People tab
 
-The N key opens `GameHud.People`: capacity, one row per survivor (name, trade, a role button that cycles through open roles, an outpost chooser while on the Outpost role, Dismiss), the reasons locked roles are locked, and the totals above. Role and dismiss requests go to the host (`RpcSurvivorAction`).
+The N key opens the People tab of the game menu (`PeoplePage`): capacity, one row per survivor (name, trade, a role button that cycles through open roles, an outpost chooser while on the Outpost role, Dismiss), the reasons locked roles are locked, and the totals above. Role and dismiss requests go to the host (`RpcSurvivorAction`).
 
 ## Specialists
 

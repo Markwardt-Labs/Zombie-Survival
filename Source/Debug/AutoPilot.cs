@@ -428,6 +428,9 @@ public partial class AutoPilot : Node
             case "settings":
                 await SettingsTour(world);
                 break;
+            case "gamemenu":
+                await GameMenuTour(world);
+                break;
             case "doorbash":
                 await DoorBash(world);
                 break;

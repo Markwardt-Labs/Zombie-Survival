@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Character creation and customization: a live preview next to the choices of body, skin, hair, headwear and clothes.</summary>
-public partial class CharacterEditor : HBoxContainer
+public partial class CharacterEditor : BoxContainer
 {
     private readonly Action<SurvivorLook> changed;
 
@@ -9,25 +9,31 @@ public partial class CharacterEditor : HBoxContainer
 
     private readonly string doneText;
 
+    private readonly bool compact;
+
     private readonly VBoxContainer options = new();
 
     private readonly CharacterPreview preview;
 
     private SurvivorLook look;
 
-    public CharacterEditor(SurvivorLook look, string? name, Action<SurvivorLook> changed, Action<string>? nameChanged = null, Action? done = null, string doneText = "Done")
+    public CharacterEditor(SurvivorLook look, string? name, Action<SurvivorLook> changed, Action<string>? nameChanged = null, Action? done = null, string doneText = "Done", bool compact = false)
     {
+        this.compact = compact;
         this.look = look;
         this.changed = changed;
         this.done = done;
         this.doneText = doneText;
         AddThemeConstantOverride("separation", 12);
-        VBoxContainer left = new();
+        bool narrow = compact && MenuMetrics.Compact;
+        Vertical = narrow;
+        BoxContainer left = narrow ? new HBoxContainer() : new VBoxContainer();
         left.AddThemeConstantOverride("separation", 4);
-        preview = new CharacterPreview(look, 3.2f) { SizeFlagsVertical = SizeFlags.ExpandFill };
+        preview = new CharacterPreview(look, narrow ? 1.6f : compact ? 2.1f : 3.2f) { SizeFlagsVertical = narrow ? SizeFlags.ShrinkBegin : SizeFlags.ExpandFill };
         left.AddChild(preview);
-        HBoxContainer motions = new();
-        motions.AddThemeConstantOverride("separation", 3);
+        GridContainer motions = new() { Columns = narrow ? 2 : compact ? 3 : 6, SizeFlagsVertical = narrow ? SizeFlags.ShrinkCenter : SizeFlags.Fill };
+        motions.AddThemeConstantOverride("h_separation", 3);
+        motions.AddThemeConstantOverride("v_separation", 3);
         motions.AddChild(UiKit.Button("Idle", () => preview.Loop(AnimClip.Idle), 0, 22));
         motions.AddChild(UiKit.Button("Walk", () => preview.Loop(AnimClip.Walk), 0, 22));
         motions.AddChild(UiKit.Button("Sprint", () => preview.Loop(AnimClip.Run), 0, 22));
@@ -37,7 +43,7 @@ public partial class CharacterEditor : HBoxContainer
         left.AddChild(motions);
         AddChild(left);
         options.AddThemeConstantOverride("separation", 3);
-        options.CustomMinimumSize = new Vector2(300, 0);
+        options.CustomMinimumSize = new Vector2(compact ? 0 : 300, 0);
         VBoxContainer right = new();
         right.AddThemeConstantOverride("separation", 3);
         if (name != null && nameChanged != null)
@@ -70,10 +76,10 @@ public partial class CharacterEditor : HBoxContainer
         Rebuild();
     }
 
-    private static Label Caption(string text)
+    private static Label Caption(string text, bool compact = false)
     {
         Label label = UiKit.Label(text, 13);
-        label.CustomMinimumSize = new Vector2(66, 0);
+        label.CustomMinimumSize = new Vector2(compact ? 58 : 66, 0);
         return label;
     }
 
@@ -87,7 +93,7 @@ public partial class CharacterEditor : HBoxContainer
 
         HBoxContainer body = new();
         body.AddThemeConstantOverride("separation", 4);
-        body.AddChild(Caption("Body"));
+        body.AddChild(Caption("Body", compact));
         body.AddChild(Choice("Male", !look.Female, () => Apply(look with { Female = false })));
         body.AddChild(Choice("Female", look.Female, () => Apply(look with { Female = true })));
         options.AddChild(body);
@@ -114,29 +120,22 @@ public partial class CharacterEditor : HBoxContainer
 
     private static Button Choice(string text, bool selected, Action action)
     {
-        Button button = UiKit.Button(text, action, 70, 22);
-        if (selected)
-        {
-            button.AddThemeStyleboxOverride("normal", UiKit.Box(new Color(0.3f, 0.2f, 0.14f), UiKit.Accent, 2, 6));
-            button.AddThemeColorOverride("font_color", UiKit.Accent);
-        }
-
-        return button;
+        return MenuTheme.Selected(UiKit.Button(text, action, 70, 22), selected);
     }
 
-    private static HBoxContainer Swatches(string label, Color[] colors, int selected, Action<int> pick)
+    private HBoxContainer Swatches(string label, Color[] colors, int selected, Action<int> pick)
     {
         HBoxContainer row = new();
         row.AddThemeConstantOverride("separation", 3);
-        row.AddChild(Caption(label));
+        row.AddChild(Caption(label, compact));
         for (int i = 0; i < colors.Length; i++)
         {
             int index = i;
             bool on = i == selected;
-            Button swatch = new() { CustomMinimumSize = new Vector2(20, 20), FocusMode = FocusModeEnum.None, TooltipText = label };
-            swatch.AddThemeStyleboxOverride("normal", UiKit.Box(colors[i], on ? UiKit.Accent : Colors.Black, on ? 2 : 1, 0, 2));
-            swatch.AddThemeStyleboxOverride("hover", UiKit.Box(colors[i], UiKit.Accent, 2, 0, 2));
-            swatch.AddThemeStyleboxOverride("pressed", UiKit.Box(colors[i], UiKit.Accent, 2, 0, 2));
+            Button swatch = new() { CustomMinimumSize = new Vector2(compact ? 18 : 20, compact ? 18 : 20), FocusMode = FocusModeEnum.None, TooltipText = label };
+            swatch.AddThemeStyleboxOverride("normal", UiKit.Box(colors[i], on ? UiKit.Accent : MenuTheme.Ink, on ? 2 : 1, 0, 0));
+            swatch.AddThemeStyleboxOverride("hover", UiKit.Box(colors[i], UiKit.Accent, 2, 0, 0));
+            swatch.AddThemeStyleboxOverride("pressed", UiKit.Box(colors[i], UiKit.Accent, 2, 0, 0));
             swatch.Pressed += () => pick(index);
             row.AddChild(swatch);
         }
@@ -144,14 +143,14 @@ public partial class CharacterEditor : HBoxContainer
         return row;
     }
 
-    private static HBoxContainer Stepper(string label, string[] names, int selected, Action<int> pick)
+    private HBoxContainer Stepper(string label, string[] names, int selected, Action<int> pick)
     {
         HBoxContainer row = new();
         row.AddThemeConstantOverride("separation", 4);
-        row.AddChild(Caption(label));
+        row.AddChild(Caption(label, compact));
         row.AddChild(UiKit.Button("<", () => pick((selected + names.Length - 1) % names.Length), 24, 22));
         Label value = UiKit.Label(names[selected], 13, UiKit.Accent, false, HorizontalAlignment.Center);
-        value.CustomMinimumSize = new Vector2(90, 0);
+        value.CustomMinimumSize = new Vector2(compact ? 74 : 90, 0);
         row.AddChild(value);
         row.AddChild(UiKit.Button(">", () => pick((selected + 1) % names.Length), 24, 22));
         return row;

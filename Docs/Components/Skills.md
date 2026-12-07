@@ -1,6 +1,6 @@
 # Skills
 
-Every player has five skills, levels 0 to 10, trained by doing. `SkillRules` holds the pure numbers and `SkillSet` the experience of one player; `GameWorld.Skills.cs` applies them. The K key opens the Skills panel (`GameHud.Skills`): level, an experience bar, what the level gives and the two perks of each skill (lit once unlocked). A level up shows a banner such as `Melee level 3`, and one that unlocks a perk names it.
+Every player has five skills, levels 0 to 10, trained by doing. `SkillRules` holds the pure numbers and `SkillSet` the experience of one player; `GameWorld.Skills.cs` applies them. The K key opens the Skills tab of the game menu (`SkillsPage`): level, an experience bar, what the level gives and the two perks of each skill (lit once unlocked). A level up shows a banner such as `Melee level 3`, and one that unlocks a perk names it.
 
 The experience for level n is the cumulative table 0, 40, 100, 180, 290, 430, 610, 840, 1130, 1500, 1950, so every level costs more than the last. Each level gives a small stacking bonus; levels 5 and 10 unlock a perk.
 

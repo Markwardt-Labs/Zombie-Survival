@@ -1,0 +1,35 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>The look being edited in the menu: changes show in the preview but only reach the player when applied, and cancelling leaves the character alone.</summary>
+public sealed class AppearanceDraft
+{
+    private readonly SurvivorLook original;
+
+    /// <summary>Starts a draft from the look the character has now.</summary>
+    public AppearanceDraft(SurvivorLook current)
+    {
+        original = Editable(current);
+        Current = original;
+    }
+
+    /// <summary>Gets the look as edited so far.</summary>
+    public SurvivorLook Current { get; private set; }
+
+    /// <summary>Gets whether the draft differs from the character's look.</summary>
+    public bool Dirty => Current.Encode() != original.Encode();
+
+    /// <summary>Takes a new look from the editor.</summary>
+    public void Set(SurvivorLook look)
+        => Current = Editable(look);
+
+    /// <summary>Goes back to the look the character has.</summary>
+    public void Revert()
+        => Current = original;
+
+    /// <summary>Returns the look to give the character, or null when nothing changed. Worn armor and specialist extras are not part of the draft.</summary>
+    public SurvivorLook? Result()
+        => Dirty ? Current : null;
+
+    private static SurvivorLook Editable(SurvivorLook look)
+        => look.Normalized() with { Accessory = 0, Helmet = 0, Vest = 0 };
+}

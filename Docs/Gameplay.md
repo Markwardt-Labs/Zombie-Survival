@@ -4,6 +4,8 @@ The city is four street strips stacked from the lower left start to the manor at
 
 ## Interface
 
+Tab opens the game menu, one tabbed panel with Character, Inventory (I), Crafting, Skills (K), Journal (J), Map (B), People (N), Base and Settings; it does not pause the world, and Tab or Esc closes it (`Docs/Components/Menu.md`).
+
 The HUD shows only what the survivor could know by looking: the toolbar (small, at the top center: it shows only the slots that hold something, packed and centred, so three items put the middle one at the centre of the screen), the other players' health, and the prompt of what E (or R) does where they stand. There are no health or stamina bars and no place name: being hurt shows as blood creeping in from the screen edges (none above 90 percent health, a little at 75, a decent amount at 50 and a lot at 25, kept thin so the middle of the screen stays clear; `Blood.gdshader`), plus a slight red tint over the whole view below 25 percent. There is no objective text, no arrow to the manor and no pop-up messages about loot found, damage healed, broken doors, a fallen gate or players joining. The player learns those things from the world: items appear in the bag, the weapon slot empties when it breaks, doors and the gate look broken. The only big text is the banner for reaching the manor and for finishing an upgrade.
 
 A dead player lies where they fell under a dark red "YOU DIED" screen. There is no respawn timer: after a short delay (1.5 seconds, so a button mash does not skip the death) the Respawn button becomes active, and clicking it or pressing E brings the player back at the start (or the manor yard once the manor is reached) with half of their non-weapon items (`GameWorld.RespawnLocal`).
@@ -30,9 +32,9 @@ Chases do not last forever. Each chasing zombie builds doubt: slowly while it ha
 
 ## Campaign
 
-The goal is to connect the special sources of each group to a base through a chain of claimed outposts, with a compass (B opens the Survey) pointing at the source being tracked; see `Docs/Components/Campaign.md`. About one building in six hides a survivor who can be recruited once the building is cleared (some ask for beans, water, bandages or bars); the N key opens the People panel to give them roles that depend on connected sources (farm, craft, heal, engineer, guard, man an outpost), see `Docs/Components/Survivors.md`. Between the milestones there are base projects and recipes unlocked by connected sources, 102 objectives with rewards paid into the base storage, five more zombie types as groups are connected, and raids on the base that grow with every project and outpost. Subway stations, the rubble checkpoint and tunnel junctions can be claimed as outposts too (4 planks, 4 nails and 2 sandbags or scrap), and the routes between outposts carry risk: ambushes, blocked paths that a player clears by holding E for 8 seconds, and thefts, all lower with keepers at both ends.
+The goal is to connect the special sources of each group to a base through a chain of claimed outposts, with a compass (B opens the Map tab) pointing at the source being tracked; see `Docs/Components/Campaign.md`. About one building in six hides a survivor who can be recruited once the building is cleared (some ask for beans, water, bandages or bars); the N key opens the People tab to give them roles that depend on connected sources (farm, craft, heal, engineer, guard, man an outpost), see `Docs/Components/Survivors.md`. Between the milestones there are base projects and recipes unlocked by connected sources, 102 objectives with rewards paid into the base storage, five more zombie types as groups are connected, and raids on the base that grow with every project and outpost. Subway stations, the rubble checkpoint and tunnel junctions can be claimed as outposts too (4 planks, 4 nails and 2 sandbags or scrap), and the routes between outposts carry risk: ambushes, blocked paths that a player clears by holding E for 8 seconds, and thefts, all lower with keepers at both ends.
 
-Up to three recruited survivors can leave the base as a party: give them the Party role in the People panel and they follow you through gates, fight zombies and hostile survivors beside you, go down and stand up again, and make ambushes in the street less likely; Y tells them to hold or follow. With the Handcar Line built players and the party move 1.6 times faster in the subway, and with the Boatyard 1.8 times in the large sewer; the Vehicle Bay gives a car on the open streets of the suburbs and midtown (1.5 times, 1.8 upgraded) that burns a fuel can per 400 seconds; see `Docs/Components/Party.md`.
+Up to three recruited survivors can leave the base as a party: give them the Party role in the People tab and they follow you through gates, fight zombies and hostile survivors beside you, go down and stand up again, and make ambushes in the street less likely; Y tells them to hold or follow. With the Handcar Line built players and the party move 1.6 times faster in the subway, and with the Boatyard 1.8 times in the large sewer; the Vehicle Bay gives a car on the open streets of the suburbs and midtown (1.5 times, 1.8 upgraded) that burns a fuel can per 400 seconds; see `Docs/Components/Party.md`.
 
 ## Radio story, voices and ending
 
@@ -46,7 +48,7 @@ The Journal also lists every open goal (102 objectives in nine tiers), a stats p
 
 ## Skills, requests and notes
 
-Players train five skills by doing (K key): melee, scavenging, stealth, medicine and crafting, with a perk at levels 5 and 10; see `Docs/Components/Skills.md`. Recruited survivors ask for help every 8 to 15 minutes (fetch, clear a building, medicine, scout, defend a raid, recover a keepsake) and the Journal (J key) lists the requests with their time left, and the 60 found notes of story, advice and survivor maps read from the bag; see `Docs/Components/Journal.md`. A survivor who finished more than three requests works 25 percent harder.
+Players train five skills by doing (K key, the Skills tab): melee, scavenging, stealth, medicine and crafting, with a perk at levels 5 and 10; see `Docs/Components/Skills.md`. Recruited survivors ask for help every 8 to 15 minutes (fetch, clear a building, medicine, scout, defend a raid, recover a keepsake) and the Journal (J key) lists the requests with their time left, and the 60 found notes of story, advice and survivor maps read from the bag; see `Docs/Components/Journal.md`. A survivor who finished more than three requests works 25 percent harder.
 
 ## Hostile survivors
 
@@ -76,7 +78,7 @@ Beyond the first nine melee weapons the catalog holds a second tier (batons, sle
 
 ## Guns, armor and mods
 
-Firearms and a crossbow are rare finds (police stations and the Military district) and can be crafted at an armory. The attack key fires along the lane, T reloads from ammunition in the bag, and gunshots draw zombies from far away while the crossbow is silent. Helmets and vests are worn from the inventory panel, add up to at most 55 percent damage reduction and wear out. Weapons take up to two mods at the base. See `Docs/Components/Combat.md`.
+Firearms and a crossbow are rare finds (police stations and the Military district) and can be crafted at an armory. The attack key fires along the lane, T reloads from ammunition in the bag, and gunshots draw zombies from far away while the crossbow is silent. Helmets and vests are worn from the Inventory tab, add up to at most 55 percent damage reduction and wear out. Weapons take up to two mods at the base. See `Docs/Components/Combat.md`.
 
 ## Light and power
 

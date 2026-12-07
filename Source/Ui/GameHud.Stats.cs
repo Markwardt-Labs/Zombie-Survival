@@ -6,17 +6,6 @@ public partial class GameHud
 
     private readonly List<Control> toasts = [];
 
-    /// <summary>Opens the journal on the goals tab, which lists every objective that is open.</summary>
-    public void OpenJournalGoals()
-        => OpenJournalTab(2);
-
-    /// <summary>Opens the journal on a tab: 0 requests, 1 notes, 2 goals, 3 stats, 4 awards, 5 hints, 6 radio, 7 contracts.</summary>
-    public void OpenJournalTab(int tab)
-    {
-        journalTab = Math.Clamp(tab, 0, 7);
-        Open(new ModalPanel("Journal", BuildJournal, ClosePanel));
-    }
-
     /// <summary>Shows a banner that an achievement was unlocked, for a few seconds, under the other banners.</summary>
     public void ShowAchievement(Achievement achievement)
     {
@@ -54,43 +43,28 @@ public partial class GameHud
         return head;
     }
 
-    private void AddProgressTabs(HBoxContainer tabs)
-    {
-        tabs.AddChild(JournalTab(2, "Goals", 50));
-        tabs.AddChild(JournalTab(3, "Stats", 50));
-        tabs.AddChild(JournalTab(4, $"Awards {world.Achievements.Count}/{AchievementCatalog.All.Count}", 90));
-        tabs.AddChild(JournalTab(5, $"Hints {world.Progress.HintsShown.Count}", 62));
-        tabs.AddChild(JournalTab(6, $"Radio {world.StoryDone.Count}", 62));
-        tabs.AddChild(JournalTab(7, $"Jobs {world.Contracts.Active.Count}", 52));
-    }
-
-    private Control BuildProgressTab(int tab)
-        => tab switch
-        {
-            2 => BuildGoals(),
-            3 => BuildStats(),
-            4 => BuildAwards(),
-            6 => BuildRadio(),
-            7 => BuildContractsTab(),
-            _ => BuildHints(),
-        };
-
     private static string RewardText(Objective objective)
         => string.Join(", ", objective.Reward.Select(r => $"{r.Value} {ItemCatalog.Get(r.Key).Name.ToLowerInvariant()}"));
 
-    private static ScrollContainer ScrollBox(VBoxContainer content)
+    private static Control ScrollBox(VBoxContainer content)
     {
-        ScrollContainer scroll = new() { CustomMinimumSize = new Vector2(540, 214), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        if (MenuMetrics.PageWidth > 0f)
+        {
+            content.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            return content;
+        }
+
+        ScrollContainer scroll = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(540), 214), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         scroll.AddChild(content);
         return scroll;
     }
 
-    private Control BuildGoals()
+    internal Control BuildGoals()
     {
         CampaignState campaign = world.Campaign;
         int tier = Objectives.OpenTier(campaign.Done);
         int top = Objectives.All.Max(o => o.Tier);
-        VBoxContainer list = new() { CustomMinimumSize = new Vector2(524, 0) };
+        VBoxContainer list = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(524), 0) };
         list.AddThemeConstantOverride("separation", 3);
         List<Objective> open = Objectives.Open(campaign.Done).ToList();
         list.AddChild(UiKit.Label($"{campaign.Done.Count} of {Objectives.All.Count} done.  Tier {tier} of {top} is open: the next tier opens when three quarters of this one are done.", 10, UiKit.Muted));
@@ -117,7 +91,7 @@ public partial class GameHud
     private Control GoalRow(Objective objective, CampaignState campaign)
     {
         int value = Math.Min(objective.Target, Objectives.Value(objective.Stat, campaign.Stats));
-        VBoxContainer row = new() { CustomMinimumSize = new Vector2(510, 0) };
+        VBoxContainer row = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(510), 0) };
         row.AddThemeConstantOverride("separation", 0);
         HBoxContainer line = new();
         line.AddThemeConstantOverride("separation", 8);
@@ -135,14 +109,14 @@ public partial class GameHud
         return row;
     }
 
-    private Control BuildStats()
+    internal Control BuildStats()
     {
         IReadOnlyDictionary<ObjectiveStat, int> stats = world.Campaign.Stats;
         ProgressStats progress = world.Progress;
         int Get(ObjectiveStat stat)
             => stats.GetValueOrDefault(stat);
 
-        HBoxContainer columns = new() { CustomMinimumSize = new Vector2(524, 0) };
+        HBoxContainer columns = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(524), 0) };
         columns.AddThemeConstantOverride("separation", 18);
         GridContainer left = new() { Columns = 2 };
         left.AddThemeConstantOverride("h_separation", 14);
@@ -196,7 +170,7 @@ public partial class GameHud
         }
 
         columns.AddChild(right);
-        VBoxContainer holder = new() { CustomMinimumSize = new Vector2(524, 0) };
+        VBoxContainer holder = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(524), 0) };
         if (world.CanReplayEnding)
         {
             holder.AddChild(ReplayEndingButton());
@@ -206,9 +180,9 @@ public partial class GameHud
         return ScrollBox(holder);
     }
 
-    private Control BuildAwards()
+    internal Control BuildAwards()
     {
-        VBoxContainer list = new() { CustomMinimumSize = new Vector2(524, 0) };
+        VBoxContainer list = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(524), 0) };
         list.AddThemeConstantOverride("separation", 2);
         list.AddChild(UiKit.Label($"{world.Achievements.Count} of {AchievementCatalog.All.Count} achievements unlocked", 11, UiKit.Muted));
         IReadOnlyDictionary<ObjectiveStat, int> stats = world.Campaign.Stats;
@@ -235,15 +209,15 @@ public partial class GameHud
         return ScrollBox(list);
     }
 
-    private Control BuildHints()
+    internal Control BuildHints()
     {
-        VBoxContainer list = new() { CustomMinimumSize = new Vector2(524, 0) };
+        VBoxContainer list = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(524), 0) };
         list.AddThemeConstantOverride("separation", 5);
         List<Hint> shown = world.ShownHints();
         list.AddChild(UiKit.Label($"{shown.Count} of {HintPlan.All.Count} hints found. A new one turns up now and then as you play, at most one every four minutes.", 10, UiKit.Muted));
         foreach (Hint hint in shown)
         {
-            VBoxContainer entry = new() { CustomMinimumSize = new Vector2(510, 0) };
+            VBoxContainer entry = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(510), 0) };
             entry.AddThemeConstantOverride("separation", 0);
             entry.AddChild(UiKit.Label(hint.Title, 12, UiKit.Accent, true));
             entry.AddChild(WrappedLabel(hint.Text, 11, UiKit.Text, 510));

@@ -12,8 +12,9 @@ public class KeyBindingTests(Node testScene) : TestClass(testScene)
         table.Get("interact", 0).ShouldBe(Key.E);
         table.Get("move_left", 0).ShouldBe(Key.A);
         table.Get("move_left", 1).ShouldBe(Key.Left);
-        table.Get("inventory", 0).ShouldBe(Key.Tab);
-        table.Get("inventory", 1).ShouldBe(Key.I);
+        table.Get("menu", 0).ShouldBe(Key.Tab);
+        table.Get("inventory", 0).ShouldBe(Key.I);
+        table.Get("inventory", 1).ShouldBe(Key.None);
         table.Get("sprint", 1).ShouldBe(Key.None);
         table.Keys("attack").ShouldBe([Key.Space]);
         table.IsCustom().ShouldBeFalse();
@@ -90,11 +91,11 @@ public class KeyBindingTests(Node testScene) : TestClass(testScene)
     public void AnAlternateKeyMayTakeASpareKeyOfAnotherAction()
     {
         BindingTable table = Fresh();
-        RebindResult result = table.Rebind("sprint", 1, Key.I);
+        RebindResult result = table.Rebind("sprint", 1, Key.Up);
         result.Applied.ShouldBeTrue();
-        result.Displaced.ShouldBe("inventory");
-        table.Keys("inventory").ShouldBe([Key.Tab]);
-        table.Keys("sprint").ShouldBe([Key.Shift, Key.I]);
+        result.Displaced.ShouldBe("move_up");
+        table.Keys("move_up").ShouldBe([Key.W]);
+        table.Keys("sprint").ShouldBe([Key.Shift, Key.Up]);
     }
 
     [Test]
@@ -121,10 +122,10 @@ public class KeyBindingTests(Node testScene) : TestClass(testScene)
     public void OnlyTheSecondKeyCanBeCleared()
     {
         BindingTable table = Fresh();
-        table.Clear("inventory", 0).ShouldBeFalse();
-        table.Clear("inventory", 1).ShouldBeTrue();
-        table.Keys("inventory").ShouldBe([Key.Tab]);
-        table.Clear("inventory", 1).ShouldBeFalse();
+        table.Clear("move_up", 0).ShouldBeFalse();
+        table.Clear("move_up", 1).ShouldBeTrue();
+        table.Keys("move_up").ShouldBe([Key.W]);
+        table.Clear("move_up", 1).ShouldBeFalse();
     }
 
     [Test]
@@ -132,12 +133,12 @@ public class KeyBindingTests(Node testScene) : TestClass(testScene)
     {
         BindingTable table = Fresh();
         table.Rebind("interact", 0, Key.G);
-        table.Rebind("inventory", 1, Key.P);
+        table.Rebind("move_up", 1, Key.P);
         table.IsCustom().ShouldBeTrue();
         table.ResetAll();
         table.IsCustom().ShouldBeFalse();
         table.Get("interact", 0).ShouldBe(Key.E);
-        table.Keys("inventory").ShouldBe([Key.Tab, Key.I]);
+        table.Keys("move_up").ShouldBe([Key.W, Key.Up]);
     }
 
     [Test]
@@ -146,7 +147,7 @@ public class KeyBindingTests(Node testScene) : TestClass(testScene)
         BindingTable table = Fresh();
         table.Rebind("interact", 0, Key.Q);
         table.Rebind("move_up", 1, Key.G);
-        table.Clear("inventory", 1);
+        table.Clear("move_up", 1);
         string json = JsonSerializer.Serialize(table.ToSaved());
         Dictionary<string, string[]> saved = JsonSerializer.Deserialize<Dictionary<string, string[]>>(json)!;
         BindingTable loaded = BindingTable.FromSaved(KeyBindings.Catalog, saved);

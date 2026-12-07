@@ -53,7 +53,7 @@ public partial class GameHud
     private Control BuildContracts(ModalPanel panel)
     {
         ContractState state = world.Contracts;
-        VBoxContainer box = new() { CustomMinimumSize = new Vector2(500, 0) };
+        VBoxContainer box = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(500), 0) };
         box.AddThemeConstantOverride("separation", 5);
         box.AddChild(ReputationHeader(state));
         box.AddChild(new HSeparator());
@@ -95,7 +95,7 @@ public partial class GameHud
         line.AddChild(title);
         line.AddChild(UiKit.Label($"{state.Completed} done", 11, UiKit.Muted));
         box.AddChild(line);
-        StatBar bar = new(new Color(0.6f, 0.85f, 0.95f), new Vector2(480, 6));
+        StatBar bar = new(new Color(0.6f, 0.85f, 0.95f), new Vector2(MenuMetrics.Fit(480), 6));
         int start = ContractRules.StartOf(level);
         int next = ContractRules.NextOf(level);
         bar.SetFraction(level >= ContractRules.MaxLevel ? 1f : (state.Reputation - start) / (float)Math.Max(1, next - start));
@@ -109,7 +109,7 @@ public partial class GameHud
         PanelContainer frame = new();
         bool ready = taken && (job.Kind == ContractKind.Fetch ? world.Local.Bag.CountOf(job.Item) >= job.Count : job.Ready);
         frame.AddThemeStyleboxOverride("panel", UiKit.Box(new Color(0.11f, 0.095f, 0.11f), ready ? perkColor : new Color(0.38f, 0.27f, 0.18f), 1, 6, 2));
-        VBoxContainer rows = new() { CustomMinimumSize = new Vector2(480, 0) };
+        VBoxContainer rows = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(480), 0) };
         rows.AddThemeConstantOverride("separation", 2);
         HBoxContainer head = new();
         Label name = UiKit.Label(ContractText.Title(job, world.ContractPlace), 12, UiKit.Text);
@@ -153,10 +153,10 @@ public partial class GameHud
         return frame;
     }
 
-    private Control BuildContractsTab()
+    internal Control BuildContractsTab()
     {
         ContractState state = world.Contracts;
-        VBoxContainer list = new() { CustomMinimumSize = new Vector2(520, 0) };
+        VBoxContainer list = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(520), 0) };
         list.AddThemeConstantOverride("separation", 4);
         list.AddChild(ReputationHeader(state));
         list.AddChild(UiKit.Label($"Active jobs {state.Active.Count}    Handed in {state.Completed}    Given up {state.Abandoned}    Expired {state.Failed}", 10, UiKit.Muted));

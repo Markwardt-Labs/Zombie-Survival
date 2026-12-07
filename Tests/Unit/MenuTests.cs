@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public class MenuTests(Node testScene) : TestClass(testScene)
 {
-    private static readonly CityMap city = CityMap.Generate(11);
+    private static readonly CityMap city = TestCities.Get(15);
 
     [Test]
     public void EveryZoneOfTheCityHasARealDistrictAndPlace()

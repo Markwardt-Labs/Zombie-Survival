@@ -141,7 +141,7 @@ public class DistrictContentTests(Node testScene) : TestClass(testScene)
     [Test]
     public void SuburbsAndMidtownContainNoDistrictProps()
     {
-        CityMap map = CityMap.Generate(12345);
+        CityMap map = TestCities.Get(12345);
         foreach (ZoneInfo room in map.Zones.Where(z => z.IsRoom && !map.Buildings[z.BuildingId].IsManor))
         {
             District district = map.Zones[map.Buildings[room.BuildingId].Street].District;
@@ -155,7 +155,7 @@ public class DistrictContentTests(Node testScene) : TestClass(testScene)
     [Test]
     public void DistrictBuildingsUseDistrictProps()
     {
-        CityMap map = CityMap.Generate(12345);
+        CityMap map = TestCities.Get(12345);
         foreach (District district in planned)
         {
             DistrictInfo? info = map.Info(district);

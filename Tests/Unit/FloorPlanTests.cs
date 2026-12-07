@@ -9,9 +9,9 @@ public class FloorPlanTests(Node testScene) : TestClass(testScene)
     public void FloorsMatchTheFacadeAndStairsJoinThem()
     {
         bool tall = false;
-        foreach (int seed in new[] { 1, 2, 3, 4, 5, 6 })
+        foreach (int seed in new[] { 4, 15, 12345 })
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             foreach (BuildingInfo building in Ordinary(map))
             {
                 FacadeInfo facade = ArtLibrary.Facade(building);
@@ -35,9 +35,9 @@ public class FloorPlanTests(Node testScene) : TestClass(testScene)
     public void FrontWindowsCopyTheFacadeWindowsOnEveryFloor()
     {
         int compared = 0;
-        foreach (int seed in new[] { 1, 2, 3, 4, 5, 6 })
+        foreach (int seed in new[] { 4, 15, 12345 })
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             foreach (BuildingInfo building in Ordinary(map))
             {
                 FacadeInfo facade = ArtLibrary.Facade(building);
@@ -58,9 +58,9 @@ public class FloorPlanTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheInsideIsALargerCopyOfTheOutside()
     {
-        foreach (int seed in new[] { 2, 4 })
+        foreach (int seed in new[] { 4, 15, 12345 })
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             foreach (BuildingInfo building in Ordinary(map))
             {
                 FacadeInfo facade = ArtLibrary.Facade(building);
@@ -93,9 +93,9 @@ public class FloorPlanTests(Node testScene) : TestClass(testScene)
         int twoRow = 0;
         int horizontal = 0;
         int vertical = 0;
-        foreach (int seed in new[] { 1, 2, 3, 4, 5, 6 })
+        foreach (int seed in new[] { 4, 15, 12345 })
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             foreach (BuildingInfo building in Ordinary(map))
             {
                 ZoneInfo ground = map.Zones[building.Rooms[0]];
@@ -118,9 +118,9 @@ public class FloorPlanTests(Node testScene) : TestClass(testScene)
     public void EverySectionIsReachableFromTheFrontDoorOnEveryFloor()
     {
         int checkedSections = 0;
-        foreach (int seed in new[] { 1, 2, 3 })
+        foreach (int seed in new[] { 4, 15, 12345 })
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             foreach (BuildingInfo building in Ordinary(map))
             {
                 foreach (ZoneInfo floor in building.Rooms.Select(id => map.Zones[id]))

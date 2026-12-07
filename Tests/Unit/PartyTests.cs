@@ -277,7 +277,7 @@ public class PartyTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheRealCityGivesHandcarsDowntownAndBoatsInTheLargeSewer()
     {
-        CityMap city = CityMap.Generate(12345);
+        CityMap city = TestCities.Get(12345);
         ZoneInfo subway = city.Zones[city.TunnelInto(District.Downtown)];
         ZoneInfo large = city.Zones[city.TunnelInto(District.Waterfront)];
         ZoneInfo sewer = city.Zones[city.TunnelInto(District.Military)];

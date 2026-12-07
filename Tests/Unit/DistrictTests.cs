@@ -28,8 +28,8 @@ public class DistrictTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheDistrictsAreBuiltFromTheSeedAlone()
     {
-        Describe(CityMap.Generate(9)).ShouldBe(Describe(CityMap.Generate(9)));
-        Describe(CityMap.Generate(9)).ShouldNotBe(Describe(CityMap.Generate(10)));
+        Describe(TestCities.Get(9)).ShouldBe(Describe(TestCities.Get(9)));
+        Describe(TestCities.Get(9)).ShouldNotBe(Describe(TestCities.Get(10)));
     }
 
     [Test]

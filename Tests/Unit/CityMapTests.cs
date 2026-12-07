@@ -16,7 +16,7 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
     [Test]
     public void StreetsAreStripsThatOnlyLeadOutNorthOrSouth()
     {
-        CityMap map = CityMap.Generate(7);
+        CityMap map = TestCities.Get(4);
         for (int i = 0; i < CityMap.StreetCount; i++)
         {
             ZoneInfo street = map.Zones[i];
@@ -30,7 +30,7 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
     [Test]
     public void StreetsLinkOnlyToTheStreetAboveAndBelowThroughAlleys()
     {
-        CityMap map = CityMap.Generate(11);
+        CityMap map = TestCities.Get(15);
         foreach (GateInfo gate in map.Gates.Where(g => g.Kind == GateKind.Alley))
         {
             GateInfo other = map.Other(gate);
@@ -45,9 +45,9 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
     [Test]
     public void GatesAreAlwaysPairedOnOppositeSides()
     {
-        foreach (int seed in new[] { 1, 5, 12345 })
+        foreach (int seed in new[] { 4, 15, 12345 })
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             foreach (GateInfo gate in map.Gates)
             {
                 GateInfo other = map.Gates[gate.Target];
@@ -71,9 +71,9 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
     [Test]
     public void EveryoneArrivesOnWalkableGround()
     {
-        foreach (int seed in new[] { 3, 8, 99 })
+        foreach (int seed in new[] { 4, 15, 12345 })
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             foreach (GateInfo gate in map.Gates)
             {
                 ZoneInfo zone = map.Zones[gate.ZoneId];
@@ -85,7 +85,7 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
     [Test]
     public void FrontDoorsEnterThroughTheFrontWallAndBackDoorsLeaveThroughTheBack()
     {
-        CityMap map = CityMap.Generate(21);
+        CityMap map = TestCities.Get(12345);
         foreach (BuildingInfo building in map.Buildings.Where(b => !b.IsManor))
         {
             GateInfo front = map.Gates[building.FrontGate];
@@ -110,7 +110,7 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
     [Test]
     public void BuildingsOnAStreetDoNotOverlap()
     {
-        CityMap map = CityMap.Generate(7);
+        CityMap map = TestCities.Get(4);
         foreach (IGrouping<int, BuildingInfo> street in map.Buildings.Where(b => !b.IsManor).GroupBy(b => b.Street))
         {
             BuildingInfo[] sorted = street.OrderBy(b => b.CenterX).ToArray();
@@ -125,7 +125,7 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
     [Test]
     public void BuildingsStandWallToWallExceptWhereAnAlleyRunsBetweenThem()
     {
-        CityMap map = CityMap.Generate(7);
+        CityMap map = TestCities.Get(4);
         foreach (IGrouping<int, BuildingInfo> street in map.Buildings.Where(b => !b.IsManor).GroupBy(b => b.Street))
         {
             float[] alleys = map.Zones[street.Key].Gates.Where(g => g.OpensBuildingLine).Select(g => g.Position).ToArray();
@@ -153,7 +153,7 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
     [Test]
     public void CityHasPlentyOfVariedBuildings()
     {
-        CityMap map = CityMap.Generate(99);
+        CityMap map = TestCities.Get(12345);
         map.Buildings.Count.ShouldBeGreaterThan(60);
         map.Buildings.Select(b => b.Type).Distinct().Count().ShouldBeGreaterThan(12);
         map.Buildings.Select(b => b.Width).Distinct().Count().ShouldBeGreaterThan(30);
@@ -167,9 +167,9 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
         int repeats = 0;
         int tall = 0;
         int total = 0;
-        foreach (int seed in new[] { 3, 8, 21 })
+        foreach (int seed in new[] { 4, 15, 12345 })
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             foreach (IGrouping<int, BuildingInfo> street in map.Buildings.Where(b => !b.IsManor).GroupBy(b => b.Street))
             {
                 BuildingInfo[] row = street.OrderBy(b => b.CenterX).ToArray();
@@ -206,9 +206,9 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
     [Test]
     public void AlleysDoNotAllLookTheSame()
     {
-        foreach (int seed in new[] { 4, 9 })
+        foreach (int seed in new[] { 4, 15 })
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             int[] keys = map.Gates.Where(g => g.Kind == GateKind.Alley && g.Side == GateSide.North).Select(g => AlleyStyle.Of((seed * 31) + (g.Id / 2)).Key).ToArray();
             keys.Length.ShouldBeGreaterThanOrEqualTo(4);
             keys.Distinct().Count().ShouldBe(keys.Length);
@@ -224,9 +224,9 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
     [Test]
     public void EveryPlaceCanBeReachedFromTheStartAndTheManorIsAtTheTopRight()
     {
-        foreach (int seed in new[] { 1, 5, 12345 })
+        foreach (int seed in new[] { 4, 15, 12345 })
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             foreach (ZoneInfo zone in map.Zones)
             {
                 map.Distance(map.StartZone, zone.Id).ShouldBeGreaterThanOrEqualTo(0, $"zone {zone.Id} unreachable");
@@ -243,7 +243,7 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
     [Test]
     public void RoutesWalkAwayFromTheStartTowardTheManor()
     {
-        CityMap map = CityMap.Generate(5);
+        CityMap map = TestCities.Get(4);
         int zone = map.StartZone;
         int steps = 0;
         while (zone != map.Manor.YardZone && steps < 50)

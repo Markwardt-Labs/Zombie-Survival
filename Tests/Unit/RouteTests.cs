@@ -10,7 +10,7 @@ public class RouteTests(Node testScene) : TestClass(testScene)
     {
         if (!cache.TryGetValue(seed, out CityMap? map))
         {
-            map = CityMap.Generate(seed);
+            map = TestCities.Get(seed);
             cache[seed] = map;
         }
 

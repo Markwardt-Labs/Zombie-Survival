@@ -38,7 +38,7 @@ public class SoakTests(Node testScene) : TestClass(testScene)
     {
         foreach (int seed in seeds)
         {
-            CityMap city = CityMap.Generate(seed);
+            CityMap city = TestCities.Get(seed);
             foreach (GateInfo gate in city.Gates)
             {
                 GateInfo other = city.Other(gate);
@@ -53,7 +53,7 @@ public class SoakTests(Node testScene) : TestClass(testScene)
     {
         foreach (int seed in seeds)
         {
-            CityMap city = CityMap.Generate(seed);
+            CityMap city = TestCities.Get(seed);
             foreach (ZoneInfo tunnel in city.Zones.Where(z => z.Kind == ZoneKind.Tunnel))
             {
                 tunnel.Gates.Count.ShouldBeGreaterThan(1, $"tunnel {tunnel.Name} is a dead end");
@@ -71,7 +71,7 @@ public class SoakTests(Node testScene) : TestClass(testScene)
     [Test]
     public void EveryContainerHasSomewhereToStandInsideItsSearchWindow()
     {
-        CityMap city = CityMap.Generate(seeds[0]);
+        CityMap city = TestCities.Get(seeds[0]);
         foreach (ZoneInfo room in city.Zones.Where(z => z.IsRoom))
         {
             foreach (ContainerInfo container in room.Containers)

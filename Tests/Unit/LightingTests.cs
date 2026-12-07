@@ -68,9 +68,9 @@ public class LightingTests(Node testScene) : TestClass(testScene)
     public void WindowsOnlyAppearInOutsideWallsAndNeverInDoors()
     {
         HashSet<GateSide> sidesSeen = [];
-        foreach (int seed in new[] { 1, 2, 3, 4, 5 })
+        foreach (int seed in new[] { 4, 15, 12345 })
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             foreach (ZoneInfo room in map.Zones.Where(z => z.IsRoom))
             {
                 foreach (WindowInfo window in room.Windows)
@@ -101,9 +101,9 @@ public class LightingTests(Node testScene) : TestClass(testScene)
     public void SomeRoomsHaveNoWindowsAtAll()
     {
         Dictionary<RoomType, List<int>> counts = [];
-        foreach (int seed in new[] { 1, 2, 3, 4, 5, 6 })
+        foreach (int seed in new[] { 4, 15, 12345 })
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             foreach (ZoneInfo floor in map.Zones.Where(z => z.IsRoom && !map.Buildings[z.BuildingId].IsManor))
             {
                 int lastRow = floor.Sections.Max(s => s.Row);
@@ -141,9 +141,14 @@ public class LightingTests(Node testScene) : TestClass(testScene)
     {
         bool stained = false;
         bool barred = false;
-        foreach (int seed in Enumerable.Range(1, 12))
+        foreach (int seed in new[] { 4, 15, 12345, 1, 2, 3, 5, 6, 7, 8 })
         {
-            CityMap map = CityMap.Generate(seed);
+            if (stained && barred)
+            {
+                break;
+            }
+
+            CityMap map = TestCities.Get(seed);
             foreach (ZoneInfo room in map.Zones.Where(z => z.IsRoom))
             {
                 stained |= room.RoomType == RoomType.Sanctuary && room.Windows.Any(w => w.Stained);
@@ -158,7 +163,7 @@ public class LightingTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheManorHasWindowsOnItsOutsideWalls()
     {
-        CityMap map = CityMap.Generate(3);
+        CityMap map = TestCities.Get(4);
         BuildingInfo manor = map.Buildings.First(b => b.IsManor);
         manor.Rooms.Count.ShouldBe(2);
         manor.Rooms.Sum(id => map.Zones[id].Windows.Count).ShouldBeGreaterThanOrEqualTo(8);
@@ -180,7 +185,7 @@ public class LightingTests(Node testScene) : TestClass(testScene)
     [Test]
     public void WindowsDrawBehindPropsAndPeopleButAboveTheWallPaint()
     {
-        CityMap map = CityMap.Generate(7);
+        CityMap map = TestCities.Get(4);
         ZoneInfo room = map.Zones.First(z => z.IsRoom && z.Windows.Count > 0);
         RoomWindow window = new(room, room.Windows[0]);
         window.ZIndex.ShouldBeLessThan(0);

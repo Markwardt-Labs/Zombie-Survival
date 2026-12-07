@@ -15,7 +15,7 @@ public class PropCatalogTests(Node testScene) : TestClass(testScene)
         foreach (PropDef def in PropCatalog.All.Where(d => !d.Id.StartsWith("manor_", StringComparison.Ordinal)))
         {
             InteriorArt.HasPainter(def.Id).ShouldBeTrue(def.Id);
-            foreach (int seed in new[] { 0, 1, 2 })
+            foreach (int seed in new[] { 4, 15, 12345 })
             {
                 PixelCanvas canvas = InteriorArt.Prop(def.Id, seed);
                 canvas.Width.ShouldBe(def.Width, def.Id);
@@ -118,9 +118,9 @@ public class PropCatalogTests(Node testScene) : TestClass(testScene)
         int props = 0;
         int decals = 0;
         int walls = 0;
-        foreach (int seed in new[] { 4, 9, 15 })
+        foreach (int seed in new[] { 4, 15, 12345 })
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             foreach (ZoneInfo floor in map.Zones.Where(z => z.IsRoom && !map.Buildings[z.BuildingId].IsManor))
             {
                 foreach (RoomSection section in floor.Sections)
@@ -143,9 +143,9 @@ public class PropCatalogTests(Node testScene) : TestClass(testScene)
     [Test]
     public void FurnishedRoomsStillKeepTheirDoorsAndWalkwaysClear()
     {
-        foreach (int seed in new[] { 4, 9, 15, 22 })
+        foreach (int seed in new[] { 4, 15, 12345 })
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             foreach (ZoneInfo floor in map.Zones.Where(z => z.IsRoom && !map.Buildings[z.BuildingId].IsManor))
             {
                 foreach (GateInfo gate in floor.Gates)
@@ -184,7 +184,7 @@ public class PropCatalogTests(Node testScene) : TestClass(testScene)
         foreach (StreetPropDef def in StreetPropCatalog.All)
         {
             StreetArt.HasPainter(def.Id).ShouldBeTrue(def.Id);
-            foreach (int seed in new[] { 0, 1, 2 })
+            foreach (int seed in new[] { 4, 15, 12345 })
             {
                 PixelCanvas canvas = StreetArt.Prop(def.Id, seed);
                 canvas.Width.ShouldBe(def.Width, def.Id);
@@ -201,7 +201,7 @@ public class PropCatalogTests(Node testScene) : TestClass(testScene)
     [Test]
     public void StreetsAreAtLeastTwiceAsDenseWithTheLaneAndDoorsClear()
     {
-        foreach (int seed in new[] { 7, 21 })
+        foreach (int seed in new[] { 4, 15, 12345 })
         {
             CityMap map = CityMap.Generate(seed);
             HashSet<string> kinds = [];

@@ -60,7 +60,7 @@ public class SurvivorTests(Node testScene) : TestClass(testScene)
     {
         foreach (int seed in seeds)
         {
-            CityMap city = CityMap.Generate(seed);
+            CityMap city = TestCities.Get(seed);
             List<SurvivorEncounter> encounters = SurvivorPlanner.Plan(city.Buildings, city.Zones, seed);
             int candidates = city.Buildings.Count(b => !b.IsManor);
             encounters.Count.ShouldBe((int)MathF.Round(candidates / 6f));
@@ -85,7 +85,7 @@ public class SurvivorTests(Node testScene) : TestClass(testScene)
         SurvivorNames.Personalities.Count.ShouldBeGreaterThanOrEqualTo(20);
         foreach (int seed in seeds)
         {
-            CityMap city = CityMap.Generate(seed);
+            CityMap city = TestCities.Get(seed);
             List<string> names = SurvivorPlanner.Plan(city.Buildings, city.Zones, seed).Select(e => e.Name).ToList();
             names.Distinct().Count().ShouldBe(names.Count);
         }
@@ -101,7 +101,7 @@ public class SurvivorTests(Node testScene) : TestClass(testScene)
         List<SurvivorEncounter> all = [];
         foreach (int seed in seeds)
         {
-            CityMap city = CityMap.Generate(seed);
+            CityMap city = TestCities.Get(seed);
             all.AddRange(SurvivorPlanner.Plan(city.Buildings, city.Zones, seed));
         }
 

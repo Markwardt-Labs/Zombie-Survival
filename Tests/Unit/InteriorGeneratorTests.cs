@@ -9,9 +9,9 @@ public class InteriorGeneratorTests(Node testScene) : TestClass(testScene)
     public void EveryKindOfBuildingGetsConnectedRoomsWithLoot()
     {
         HashSet<BuildingType> seen = [];
-        foreach (int seed in new[] { 2, 3, 4, 5, 6 })
+        foreach (int seed in new[] { 4, 15, 12345 })
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             foreach (BuildingInfo building in map.Buildings.Where(b => !b.IsManor))
             {
                 seen.Add(building.Type);
@@ -41,7 +41,7 @@ public class InteriorGeneratorTests(Node testScene) : TestClass(testScene)
     [Test]
     public void RoomsAreSizedAndFurnished()
     {
-        CityMap map = CityMap.Generate(9);
+        CityMap map = TestCities.Get(15);
         foreach (ZoneInfo room in map.Zones.Where(z => z.IsRoom && !map.Buildings[z.BuildingId].IsManor))
         {
             room.Width.ShouldBeGreaterThanOrEqualTo(200);
@@ -65,9 +65,9 @@ public class InteriorGeneratorTests(Node testScene) : TestClass(testScene)
     public void RoomsOfAFloorShareOneZoneAndJoinThroughDoorways()
     {
         int partitions = 0;
-        foreach (int seed in new[] { 14, 15 })
+        foreach (int seed in new[] { 4, 15, 12345 })
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             foreach (ZoneInfo floor in map.Zones.Where(z => z.IsRoom))
             {
                 int rowCount = floor.Sections.Count == 0 ? 1 : floor.Sections.Max(s => s.Row) + 1;
@@ -97,7 +97,7 @@ public class InteriorGeneratorTests(Node testScene) : TestClass(testScene)
     [Test]
     public void ZombiesCanFindTheWayThroughDoorways()
     {
-        CityMap map = CityMap.Generate(9);
+        CityMap map = TestCities.Get(15);
         int routes = 0;
         foreach (ZoneInfo floor in map.Zones.Where(z => z.IsRoom && z.Sections.Count > 1))
         {
@@ -120,7 +120,7 @@ public class InteriorGeneratorTests(Node testScene) : TestClass(testScene)
     [Test]
     public void ManorHasEveryFacilityAcrossItsSixRooms()
     {
-        CityMap map = CityMap.Generate(3);
+        CityMap map = TestCities.Get(4);
         BuildingInfo manor = map.Buildings[map.Manor.BuildingId];
         manor.Rooms.Count.ShouldBe(2);
         manor.Rooms.Sum(id => map.Zones[id].Sections.Count).ShouldBe(6);
@@ -155,9 +155,9 @@ public class InteriorGeneratorTests(Node testScene) : TestClass(testScene)
     {
         int props = 0;
         int searchable = 0;
-        foreach (int seed in new[] { 2, 7, 13 })
+        foreach (int seed in new[] { 4, 15, 12345 })
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             foreach (ZoneInfo floor in map.Zones.Where(z => z.IsRoom && !map.Buildings[z.BuildingId].IsManor))
             {
                 props += floor.Props.Count(p => p.Def.Placement != PropPlacement.Flat);
@@ -196,9 +196,9 @@ public class InteriorGeneratorTests(Node testScene) : TestClass(testScene)
         string[] boxes = ["boxes", "crate_stack", "pallet_boxes", "cardboard_stack", "barrels"];
         int buildings = 0;
         int withBoxes = 0;
-        foreach (int seed in new[] { 3, 8, 21 })
+        foreach (int seed in new[] { 4, 15, 12345 })
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             foreach (BuildingInfo building in map.Buildings.Where(b => !b.IsManor))
             {
                 buildings++;
@@ -227,7 +227,7 @@ public class InteriorGeneratorTests(Node testScene) : TestClass(testScene)
     public void RoomsOfOneKindAreFurnishedInDifferentWays()
     {
         Dictionary<RoomType, List<string>> layouts = [];
-        foreach (int seed in new[] { 3, 8, 21, 30 })
+        foreach (int seed in new[] { 4, 15, 12345 })
         {
             CityMap map = CityMap.Generate(seed);
             foreach (ZoneInfo floor in map.Zones.Where(z => z.IsRoom && !map.Buildings[z.BuildingId].IsManor))

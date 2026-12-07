@@ -31,10 +31,28 @@ public partial class Boot : Node
     }
 
 #if DEBUG
-    private void RunTests()
+    private async void RunTests()
     {
-        TestEnvironment environment = TestEnvironment.From(OS.GetCmdlineArgs());
-        _ = GoTest.RunTests(System.Reflection.Assembly.GetExecutingAssembly(), this, environment);
+        string[] args = OS.GetCmdlineArgs();
+        TestEnvironment environment = TestEnvironment.From(args);
+        string? list = args.FirstOrDefault(a => a.StartsWith("--run-tests=", StringComparison.Ordinal) && a.Contains(','));
+        if (list == null)
+        {
+            _ = GoTest.RunTests(System.Reflection.Assembly.GetExecutingAssembly(), this, environment);
+            return;
+        }
+
+        // GoDotTest takes one suite name, and a separate process per suite repeats the slow city generation, so a comma list runs the suites one after another here.
+        TestEnvironment each = environment with { QuitOnFinish = false };
+        foreach (string suite in list["--run-tests=".Length..].Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            await GoTest.RunTests(System.Reflection.Assembly.GetExecutingAssembly(), this, each with { TestPatternToRun = suite });
+        }
+
+        if (environment.QuitOnFinish)
+        {
+            GetTree().Quit();
+        }
     }
 #endif
 

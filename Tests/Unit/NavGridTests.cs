@@ -45,7 +45,7 @@ public class NavGridTests(Node testScene) : TestClass(testScene)
     [Test]
     public void EveryGateInEveryRoomCanReachEveryOtherGate()
     {
-        CityMap map = CityMap.Generate(3);
+        CityMap map = TestCities.Get(4);
         int checkedRooms = 0;
         foreach (ZoneInfo zone in map.Zones.Where(z => z.IsRoom).Take(60))
         {

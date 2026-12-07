@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public class ElitesTests(Node testScene) : TestClass(testScene)
 {
-    private static readonly CityMap city = CityMap.Generate(5);
+    private static readonly CityMap city = TestCities.Get(4);
 
     [Test]
     public void EverySourceHasOneEliteInItsBuildingAndThePlanIsTheSameEveryTime()

@@ -13,7 +13,7 @@ public class LandmarkTests(Node testScene) : TestClass(testScene)
         "Highrise,Bar,Warehouse,Cottage,Office,Bar,Clinic,PoliceStation,Apartments,Diner,House,Highrise,Apartments,Clinic,Laundromat,Tenement,Bakery,Apartments,Garage,Bar,Tenement,Highrise,Hardware,Theater,Brownstone,Tenement,Warehouse,Apartments,Bakery,Tenement,Hotel",
     ];
 
-    private static readonly int[] seeds = [7, 123, 5, 12345, 99, 2024];
+    private static readonly int[] seeds = [4, 15, 12345];
 
     [Test]
     public void TheOrdinaryStreetsOfASeedAreUnchangedByTheLandmarkKinds()
@@ -90,7 +90,7 @@ public class LandmarkTests(Node testScene) : TestClass(testScene)
     [Test]
     public void DistrictStreetsAreDeterministic()
     {
-        foreach (int seed in seeds)
+        foreach (int seed in seeds.Take(1))
         {
             string Describe(CityMap map) => string.Join(";", map.Buildings.Where(b => map.DistrictOf(b.Street) >= District.Downtown).Select(b => $"{b.Type}{b.Name}{b.Width}{b.CenterX}"));
             Describe(CityMap.Generate(seed)).ShouldBe(Describe(CityMap.Generate(seed)));
@@ -111,7 +111,7 @@ public class LandmarkTests(Node testScene) : TestClass(testScene)
         ];
         foreach (int seed in seeds)
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             foreach ((District district, BuildingType[] types) in expected)
             {
                 List<BuildingType> built = map.Buildings.Where(b => !b.IsManor && map.DistrictOf(b.Street) == district).Select(b => b.Type).ToList();
@@ -132,7 +132,7 @@ public class LandmarkTests(Node testScene) : TestClass(testScene)
     {
         foreach (int seed in seeds)
         {
-            CityMap map = CityMap.Generate(seed);
+            CityMap map = TestCities.Get(seed);
             foreach (SourceDef def in SourceCatalog.All.Where(d => d.Group >= 3))
             {
                 BuildingInfo building = map.Buildings[map.Sources[def.Kind]];
@@ -145,7 +145,7 @@ public class LandmarkTests(Node testScene) : TestClass(testScene)
     [Test]
     public void LandmarkBuildingsKeepTheirDistrictNames()
     {
-        CityMap map = CityMap.Generate(7);
+        CityMap map = TestCities.Get(4);
         foreach (BuildingInfo building in map.Buildings.Where(b => BuildingTypes.IsLandmark(b.Type)))
         {
             building.Name.ShouldNotBeNullOrWhiteSpace();

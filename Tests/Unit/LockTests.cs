@@ -188,7 +188,7 @@ public class LockTests(Node testScene) : TestClass(testScene)
     [Test]
     public void ARealCityLocksSomeContainersAndMoreOutsideTheSuburbs()
     {
-        CityMap city = CityMap.Generate(12345);
+        CityMap city = TestCities.Get(12345);
         int lockedBasic = 0;
         int totalBasic = 0;
         int lockedDistrict = 0;

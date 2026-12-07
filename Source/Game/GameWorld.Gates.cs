@@ -225,41 +225,9 @@ public partial class GameWorld
         return (City.Manor.StreetZone, new Vector2(City.Manor.StreetGateX, CityMap.LaneY));
     }
 
-    private GateInfo? ShelterGate(ZoneInfo zone)
-    {
-        if (zone.Kind == ZoneKind.Yard)
-        {
-            return City.Gates[City.Manor.HouseGate];
-        }
-
-        if (zone.Kind != ZoneKind.Street)
-        {
-            return null;
-        }
-
-        IEnumerable<GateInfo> candidates = zone.Gates.Where(g => g.Kind == GateKind.FrontDoor || (g.Kind == GateKind.ManorGate && Manor.Reached));
-        return candidates.OrderBy(g => Math.Abs(g.Position - Local.Position.X)).FirstOrDefault();
-    }
-
     private void UpdateGuides()
     {
         ZoneInfo zone = City.Zones[Local.Zone];
-        if (Phase is DirectorPhase.Warning or DirectorPhase.Horde)
-        {
-            GateInfo? shelter = ShelterGate(zone);
-            if (shelter != null)
-            {
-                Hud.SetGuide(zone.Standing(shelter) - Local.Position, "SHELTER");
-                return;
-            }
-
-            if (zone.IsRoom)
-            {
-                Hud.SetGuide(null, string.Empty);
-                return;
-            }
-        }
-
         if (!Manor.Reached)
         {
             GateInfo? next = City.NextGate(zone.Id, City.Manor.YardZone);

@@ -568,7 +568,6 @@ public partial class GameWorld
     {
         Hud.SetStats(Local.Health, Local.Stamina);
         Hud.SetObjective(ObjectiveText());
-        Hud.SetPhase(Phase, HordeAlive);
         Hud.SetRoster(Players.Values.Where(p => !p.IsLocal).Select(p => (p.DisplayName, p.Health, p.Dead)).ToList());
         UpdateGuides();
         if (gateDirty)

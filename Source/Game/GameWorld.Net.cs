@@ -241,7 +241,6 @@ public partial class GameWorld
 
     private void BroadcastPhase()
     {
-        Hud.SetPhase(Phase, HordeAlive);
         if (HasPeers)
         {
             Rpc(nameof(RpcPhase), (int)Phase);
@@ -261,8 +260,6 @@ public partial class GameWorld
     {
         PlaySound("scream", Local.Position, Local.Zone, 1f, true);
         Shake(3f, 1.4f);
-        Hud.Banner("A SCREAM TEARS THROUGH THE CITY", new Color(0.95f, 0.25f, 0.2f), 6f);
-        Hud.Banner2("A horde is coming. Get inside and hold the door.", 6f);
         Hud.Flash(new Color(0.8f, 0.05f, 0.05f, 0.25f));
     }
 
@@ -540,7 +537,6 @@ public partial class GameWorld
     private void RpcPhase(int phase)
     {
         Phase = (DirectorPhase)phase;
-        Hud.SetPhase(Phase, 0);
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

@@ -13,7 +13,6 @@ public partial class GameHud : CanvasLayer
 
     private readonly Label objective = UiKit.Label(string.Empty, 11, UiKit.Accent);
 
-    private readonly Label phaseLabel = UiKit.Label(string.Empty, 11, UiKit.Muted, false, HorizontalAlignment.Center);
 
     private readonly Label locationLabel = UiKit.Label(string.Empty, 12, UiKit.Text, true, HorizontalAlignment.Center);
 
@@ -58,8 +57,6 @@ public partial class GameHud : CanvasLayer
     private float bannerSubTime;
 
     private float flashAlpha;
-
-    private float tintStrength;
 
     private ModalPanel? openPanel;
 
@@ -108,10 +105,6 @@ public partial class GameHud : CanvasLayer
             flashAlpha = Math.Max(0f, flashAlpha - (dt * 1.4f));
             flash.Color = new Color(flash.Color.R, flash.Color.G, flash.Color.B, flashAlpha);
         }
-
-        bool danger = world.Phase is DirectorPhase.Warning or DirectorPhase.Horde;
-        tintStrength = Mathf.MoveToward(tintStrength, danger ? 0.55f + (0.15f * MathF.Sin((float)Time.GetTicksMsec() / 400f)) : 0f, dt * 0.8f);
-        vignetteMaterial?.SetShaderParameter("tint_strength", tintStrength);
     }
 
     /// <summary>Shows the connecting screen.</summary>
@@ -147,21 +140,6 @@ public partial class GameHud : CanvasLayer
     /// <summary>Sets the place name shown at the top.</summary>
     public void SetLocation(string text)
         => locationLabel.Text = text;
-
-    /// <summary>Shows the pacing phase.</summary>
-    public void SetPhase(DirectorPhase phase, int hordeAlive)
-    {
-        (string text, Color color) = phase switch
-        {
-            DirectorPhase.Skirmish => ("Zombies about", new Color(0.95f, 0.7f, 0.3f)),
-            DirectorPhase.Warning => ("A horde is coming", UiKit.Danger),
-            DirectorPhase.Horde => ($"Horde  {hordeAlive} left", UiKit.Danger),
-            DirectorPhase.Quiet => ("Quiet", new Color(0.55f, 0.75f, 0.6f)),
-            _ => (string.Empty, UiKit.Muted),
-        };
-        phaseLabel.Text = text;
-        phaseLabel.AddThemeColorOverride("font_color", color);
-    }
 
     /// <summary>Shows the other players and their health.</summary>
     public void SetRoster(List<(string Name, float Health, bool Dead)> others)
@@ -295,9 +273,6 @@ public partial class GameHud : CanvasLayer
 
     private void BuildCenter()
     {
-        phaseLabel.Position = new Vector2(220, 4);
-        phaseLabel.Size = new Vector2(200, 14);
-        root.AddChild(phaseLabel);
         locationLabel.Position = new Vector2(170, 16);
         locationLabel.Size = new Vector2(300, 16);
         root.AddChild(locationLabel);

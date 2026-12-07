@@ -4,7 +4,7 @@ The city is four street strips stacked from the lower left start to the manor at
 
 ## Pacing
 
-A director alternates quiet spells and small random zombie groups. Now and then a scream warns for about seven seconds, then a horde spawns staggered along the street of the nearest player. Players should shelter in a building until the horde is nearly cleared. A horde also ends after a time limit. Zombies follow players through alleys and doors; a shut door must be bashed, and barricades make that take longer, so a bunker is not safe forever.
+A director alternates quiet spells and small random zombie groups. Now and then a scream, heard with a screen shake and flash, warns for about seven seconds, then a horde spawns staggered along the street of the nearest player. The HUD never states the director phase, zombie counts or a horde warning, so players read the situation from the world. Players should shelter in a building until the horde is nearly cleared. A horde also ends after a time limit. Zombies follow players through alleys and doors; a shut door must be bashed, and barricades make that take longer, so a bunker is not safe forever.
 
 ## Buildings
 

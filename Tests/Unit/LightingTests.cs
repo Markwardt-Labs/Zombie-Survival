@@ -75,7 +75,7 @@ public class LightingTests(Node testScene) : TestClass(testScene)
                 foreach (WindowInfo window in room.Windows)
                 {
                     sidesSeen.Add(window.Side);
-                    room.Doorways.Any(d => window.Side is GateSide.North or GateSide.South && Math.Abs(d.X - window.Position) < window.Width / 2f).ShouldBeFalse($"{room.Name} has a window where a partition meets the wall");
+                    room.Doorways.Any(d => !d.Horizontal && window.Side is GateSide.North or GateSide.South && Math.Abs(d.X - window.Position) < window.Width / 2f).ShouldBeFalse($"{room.Name} has a window where a partition meets the wall");
                     foreach (GateInfo gate in room.Gates.Where(g => g.Side == window.Side))
                     {
                         Math.Abs(gate.Position - window.Position).ShouldBeGreaterThan(window.Width / 2f, $"{room.Name} {room.RoomType} {window.Kind} {window.Side} window overlaps a {gate.Kind} at {gate.Position} vs {window.Position}");
@@ -105,10 +105,16 @@ public class LightingTests(Node testScene) : TestClass(testScene)
             CityMap map = CityMap.Generate(seed);
             foreach (ZoneInfo floor in map.Zones.Where(z => z.IsRoom && !map.Buildings[z.BuildingId].IsManor))
             {
-                for (int i = 0; i < floor.Sections.Count; i++)
+                int lastRow = floor.Sections.Max(s => s.Row);
+                foreach (RoomSection section in floor.Sections)
                 {
-                    RoomSection section = floor.Sections[i];
-                    int windows = floor.Windows.Count(w => w.Side is GateSide.North or GateSide.South ? w.Position >= section.X0 && w.Position < section.X1 : (w.Side == GateSide.West ? i == 0 : i == floor.Sections.Count - 1));
+                    int windows = floor.Windows.Count(w => w.Side switch
+                    {
+                        GateSide.North => section.Row == 0 && w.Position >= section.X0 && w.Position < section.X1,
+                        GateSide.South => section.Row == lastRow && w.Position >= section.X0 && w.Position < section.X1,
+                        GateSide.West => section.X0 <= 1f && w.Position >= section.Y0 && w.Position < section.Y1,
+                        _ => section.X1 >= floor.Width - 1f && w.Position >= section.Y0 && w.Position < section.Y1,
+                    });
                     if (!counts.TryGetValue(section.Type, out List<int>? list))
                     {
                         list = [];

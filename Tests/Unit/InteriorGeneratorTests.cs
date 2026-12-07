@@ -70,14 +70,18 @@ public class InteriorGeneratorTests(Node testScene) : TestClass(testScene)
             CityMap map = CityMap.Generate(seed);
             foreach (ZoneInfo floor in map.Zones.Where(z => z.IsRoom))
             {
-                floor.Doorways.Count.ShouldBe(floor.Sections.Count - 1);
+                int rowCount = floor.Sections.Count == 0 ? 1 : floor.Sections.Max(s => s.Row) + 1;
+                int columnCount = floor.Sections.Count / rowCount;
+                floor.Doorways.Count.ShouldBe((rowCount * (columnCount - 1)) + (columnCount * (rowCount - 1)));
                 foreach (Doorway doorway in floor.Doorways)
                 {
                     partitions++;
+                    Vector2 along = doorway.Horizontal ? new Vector2(doorway.HalfWidth + 6f, 0f) : new Vector2(0f, doorway.HalfWidth + 6f);
+                    Vector2 across = doorway.Horizontal ? new Vector2(0f, 24f) : new Vector2(40f, 0f);
                     floor.CanStand(new Vector2(doorway.X, doorway.Y)).ShouldBeTrue($"{floor.Name} doorway");
-                    floor.CanStand(new Vector2(doorway.X, doorway.Y - doorway.HalfWidth - 6f)).ShouldBeFalse($"{floor.Name} wall above the doorway");
-                    floor.CanStand(new Vector2(doorway.X, doorway.Y + doorway.HalfWidth + 6f)).ShouldBeFalse($"{floor.Name} wall below the doorway");
-                    floor.LineClear(new Vector2(doorway.X - 40f, doorway.Y), new Vector2(doorway.X + 40f, doorway.Y)).ShouldBeTrue();
+                    floor.CanStand(new Vector2(doorway.X, doorway.Y) - along).ShouldBeFalse($"{floor.Name} wall beside the doorway");
+                    floor.CanStand(new Vector2(doorway.X, doorway.Y) + along).ShouldBeFalse($"{floor.Name} wall beside the doorway");
+                    floor.LineClear(new Vector2(doorway.X, doorway.Y) - across, new Vector2(doorway.X, doorway.Y) + across).ShouldBeTrue();
                 }
 
                 foreach (GateInfo gate in floor.Gates)

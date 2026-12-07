@@ -67,11 +67,15 @@ public class FloorPlanTests(Node testScene) : TestClass(testScene)
                 ZoneInfo ground = map.Zones[building.Rooms[0]];
                 float footprint = MathF.Round(facade.Texture.GetWidth() * InteriorGenerator.Scale);
                 ground.Width.ShouldBe(footprint, $"{building.Type} {building.Name}");
-                ground.Sections[0].X0.ShouldBe(0f);
-                ground.Sections[^1].X1.ShouldBe(footprint);
-                for (int i = 1; i < ground.Sections.Count; i++)
+                foreach (IGrouping<int, RoomSection> row in ground.Sections.GroupBy(s => s.Row))
                 {
-                    ground.Sections[i].X0.ShouldBe(ground.Sections[i - 1].X1);
+                    RoomSection[] sections = row.OrderBy(s => s.X0).ToArray();
+                    sections[0].X0.ShouldBe(0f);
+                    sections[^1].X1.ShouldBe(footprint);
+                    for (int i = 1; i < sections.Length; i++)
+                    {
+                        sections[i].X0.ShouldBe(sections[i - 1].X1);
+                    }
                 }
 
                 GateInfo front = map.Gates[building.FrontGate];
@@ -80,5 +84,60 @@ public class FloorPlanTests(Node testScene) : TestClass(testScene)
                 map.Other(front).Position.ShouldBe(MathF.Round(facade.DoorCenterX * footprint / facade.Texture.GetWidth()));
             }
         }
+    }
+
+    [Test]
+    public void ManyBuildingsHaveTwoRowsWithAsManyVerticalDoorwaysAsHorizontal()
+    {
+        int buildings = 0;
+        int twoRow = 0;
+        int horizontal = 0;
+        int vertical = 0;
+        foreach (int seed in new[] { 1, 2, 3, 4, 5, 6 })
+        {
+            CityMap map = CityMap.Generate(seed);
+            foreach (BuildingInfo building in Ordinary(map))
+            {
+                ZoneInfo ground = map.Zones[building.Rooms[0]];
+                buildings++;
+                if (ground.Sections.Any(s => s.Row == 1))
+                {
+                    twoRow++;
+                    vertical += ground.Doorways.Count(d => d.Horizontal);
+                    horizontal += ground.Doorways.Count(d => !d.Horizontal);
+                }
+            }
+        }
+
+        twoRow.ShouldBeGreaterThan(buildings / 4);
+        vertical.ShouldBeGreaterThan(0);
+        vertical.ShouldBeGreaterThanOrEqualTo(horizontal / 2);
+    }
+
+    [Test]
+    public void EverySectionIsReachableFromTheFrontDoorOnEveryFloor()
+    {
+        int checkedSections = 0;
+        foreach (int seed in new[] { 1, 2, 3 })
+        {
+            CityMap map = CityMap.Generate(seed);
+            foreach (BuildingInfo building in Ordinary(map))
+            {
+                foreach (ZoneInfo floor in building.Rooms.Select(id => map.Zones[id]))
+                {
+                    NavGrid grid = new(floor);
+                    RoomSection first = floor.Sections[0];
+                    Vector2 start = new((first.X0 + first.X1) / 2f, (first.Y0 + first.Y1) / 2f + 20f);
+                    foreach (RoomSection section in floor.Sections.Skip(1))
+                    {
+                        Vector2 target = new((section.X0 + section.X1) / 2f, MathF.Min(floor.Floor.End.Y - 20f, (section.Y0 + section.Y1) / 2f + 20f));
+                        grid.FindPath(start, target, 100000).ShouldNotBeNull($"{building.Type} {building.Name} section {section.Row} {section.X0}");
+                        checkedSections++;
+                    }
+                }
+            }
+        }
+
+        checkedSections.ShouldBeGreaterThan(20);
     }
 }

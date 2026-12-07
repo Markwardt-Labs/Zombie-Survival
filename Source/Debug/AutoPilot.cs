@@ -578,13 +578,13 @@ public partial class AutoPilot : Node
     private async Task Rooms(GameWorld world)
     {
         CityMap city = world.City;
-        BuildingInfo building = city.Buildings.Where(b => !b.IsManor).OrderByDescending(b => city.Zones[b.Rooms[0]].Sections.Count).ThenByDescending(b => b.Width).First();
+        BuildingInfo building = city.Buildings.Where(b => !b.IsManor).OrderByDescending(b => city.Zones[b.Rooms[0]].Sections.Max(s => s.Row)).ThenByDescending(b => city.Zones[b.Rooms[0]].Sections.Count).ThenByDescending(b => b.Width).First();
         ZoneInfo floor = city.Zones[building.Rooms[0]];
-        GD.Print($"{building.Name} {building.Type}: width {floor.Width}, rooms {string.Join(", ", floor.Sections.Select(s => $"{s.Type} {s.X0:0}-{s.X1:0}"))}");
+        GD.Print($"{building.Name} {building.Type}: width {floor.Width}, rooms {string.Join(", ", floor.Sections.Select(s => $"{s.Type} r{s.Row} {s.X0:0}-{s.X1:0}"))}");
         for (int i = 0; i < floor.Sections.Count; i++)
         {
             RoomSection section = floor.Sections[i];
-            world.DebugTeleport(floor.Id, new Vector2((section.X0 + section.X1) / 2f, floor.Floor.End.Y - 40));
+            world.DebugTeleport(floor.Id, new Vector2((section.X0 + section.X1) / 2f, Math.Min(floor.Floor.End.Y - 20, (section.Y0 + section.Y1) / 2f + 20)));
             await Wait(1.0);
             Shot($"rooms_{i}");
         }

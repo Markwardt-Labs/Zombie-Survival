@@ -33,12 +33,12 @@ public static class ManorInteriorPlan
         float last = 0;
         foreach ((float x, float y) in partitions)
         {
-            floor.Sections.Add(new RoomSection(last, x, RoomType.Manor, random.Int(1, 100000)));
+            floor.Sections.Add(new RoomSection(last, x, RoomType.Manor, random.Int(1, 100000), ZoneInfo.FloorTop, floor.Floor.End.Y));
             floor.AddPartition(x, y, InteriorGenerator.DoorwayHalfWidth);
             last = x;
         }
 
-        floor.Sections.Add(new RoomSection(last, floor.Width, RoomType.Manor, random.Int(1, 100000)));
+        floor.Sections.Add(new RoomSection(last, floor.Width, RoomType.Manor, random.Int(1, 100000), ZoneInfo.FloorTop, floor.Floor.End.Y));
     }
 
     private static void AddWindows(ZoneInfo room, params (GateSide Side, float Position, WindowKind Kind)[] windows)

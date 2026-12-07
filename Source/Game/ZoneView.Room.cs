@@ -72,10 +72,16 @@ public sealed partial class ZoneView
 
     private void AddPartitions()
     {
-        float top = Zone.Floor.Position.Y;
-        float bottom = Zone.Floor.End.Y;
         foreach (Doorway doorway in Zone.Doorways)
         {
+            if (doorway.Horizontal)
+            {
+                AddCrossWall(doorway);
+                continue;
+            }
+
+            float top = doorway.From;
+            float bottom = doorway.To;
             float gapTop = doorway.Y - doorway.HalfWidth;
             float gapBottom = doorway.Y + doorway.HalfWidth;
             for (float y = top + WallSlice.Step; y <= gapTop + 0.5f; y += WallSlice.Step)
@@ -92,21 +98,46 @@ public sealed partial class ZoneView
         }
     }
 
+    private void AddCrossWall(Doorway doorway)
+    {
+        float y = doorway.Y + 5f;
+        float gapLeft = doorway.X - doorway.HalfWidth;
+        float gapRight = doorway.X + doorway.HalfWidth;
+        if (gapLeft > doorway.From)
+        {
+            Entities.AddChild(new CrossWall(gapLeft - doorway.From, false) { Position = new Vector2(doorway.From, y) });
+        }
+
+        if (doorway.To > gapRight)
+        {
+            Entities.AddChild(new CrossWall(doorway.To - gapRight, false) { Position = new Vector2(gapRight, y) });
+        }
+
+        Entities.AddChild(new CrossWall(8f, true) { Position = new Vector2(gapLeft - 8f, y) });
+        Entities.AddChild(new CrossWall(8f, true) { Position = new Vector2(gapRight, y) });
+    }
+
     private void PaintRoom(DrawLayer layer)
     {
         float width = Zone.Width;
-        float depth = Zone.Floor.End.Y + 4 - ZoneInfo.FloorTop;
         foreach (RoomSection section in Zone.Sections)
         {
-            layer.DrawTextureRect(ArtLibrary.Wall(section.Type, section.Seed), new Rect2(section.X0, 0, section.Width, ZoneInfo.WallHeight), true);
-            layer.DrawTextureRect(ArtLibrary.Floor(section.Type, section.Seed), new Rect2(section.X0, ZoneInfo.FloorTop, section.Width, depth), true);
+            bool front = section.Y1 >= Zone.Floor.End.Y - 0.5f;
+            if (section.Row == 0)
+            {
+                layer.DrawTextureRect(ArtLibrary.Wall(section.Type, section.Seed), new Rect2(section.X0, 0, section.Width, ZoneInfo.WallHeight), true);
+            }
+
+            layer.DrawTextureRect(ArtLibrary.Floor(section.Type, section.Seed), new Rect2(section.X0, section.Y0, section.Width, section.Y1 - section.Y0 + (front ? 4f : 0f)), true);
         }
 
         layer.DrawRect(new Rect2(0, ZoneInfo.FloorTop, width, 10), new Color(0, 0, 0, 0.28f));
         layer.DrawRect(new Rect2(0, ZoneInfo.FloorTop, width, 14), new Color(0, 0, 0, 0.12f));
         foreach (Doorway doorway in Zone.Doorways)
         {
-            Rect2 threshold = new(doorway.X - 9, doorway.Y - doorway.HalfWidth, 18, doorway.HalfWidth * 2f);
+            Rect2 threshold = doorway.Horizontal
+                ? new Rect2(doorway.X - doorway.HalfWidth, doorway.Y - 9, doorway.HalfWidth * 2f, 18)
+                : new Rect2(doorway.X - 9, doorway.Y - doorway.HalfWidth, 18, doorway.HalfWidth * 2f);
             layer.DrawRect(threshold, new Color(0.42f, 0.3f, 0.18f, 0.55f));
             layer.DrawRect(new Rect2(threshold.Position.X, threshold.Position.Y, 18, 1), new Color(0.2f, 0.13f, 0.08f, 0.7f));
             layer.DrawRect(new Rect2(threshold.Position.X, threshold.End.Y - 1, 18, 1), new Color(0.2f, 0.13f, 0.08f, 0.7f));

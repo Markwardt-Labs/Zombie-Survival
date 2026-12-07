@@ -30,10 +30,10 @@ public sealed class ZoneInfo
     /// <summary>Gets or sets the storey of a room in its building, with 0 for the ground floor.</summary>
     public int Level { get; set; }
 
-    /// <summary>Gets the rooms of a floor from left to right. Rooms of one floor are one zone, so walking between them never teleports.</summary>
+    /// <summary>Gets the rooms of a floor, the back row from left to right and then the front row. Rooms of one floor are one zone, so walking between them never teleports.</summary>
     public List<RoomSection> Sections { get; } = [];
 
-    /// <summary>Gets the gaps in the partition walls between the rooms of this floor.</summary>
+    /// <summary>Gets the gaps in the partition walls between the rooms of this floor, both the walls running front to back and the ones running side to side.</summary>
     public List<Doorway> Doorways { get; } = [];
 
     public List<GateInfo> Gates { get; } = [];
@@ -57,12 +57,16 @@ public sealed class ZoneInfo
     public RoomSection? SectionAt(float x)
         => Sections.Count == 0 ? null : Sections.FirstOrDefault(s => x >= s.X0 && x < s.X1) ?? (x < 0 ? Sections[0] : Sections[^1]);
 
-    /// <summary>Adds a partition wall at an x with a doorway, as blockers on both sides of the gap.</summary>
-    public void AddPartition(float x, float doorwayY, float halfWidth)
+    /// <summary>Returns the room that covers a point of a floor, or null for zones without rooms.</summary>
+    public RoomSection? SectionAt(float x, float y)
+        => Sections.Count == 0 ? null : Sections.FirstOrDefault(s => x >= s.X0 && x < s.X1 && y >= s.Y0 && y < s.Y1) ?? SectionAt(x);
+
+    /// <summary>Adds a partition wall at an x with a doorway, as blockers on both sides of the gap. It runs the whole depth of the floor unless a stretch is given.</summary>
+    public void AddPartition(float x, float doorwayY, float halfWidth, float? from = null, float? to = null)
     {
-        Doorways.Add(new Doorway(x, doorwayY, halfWidth));
-        float top = Floor.Position.Y;
-        float bottom = Floor.End.Y;
+        float top = from ?? Floor.Position.Y;
+        float bottom = to ?? Floor.End.Y;
+        Doorways.Add(new Doorway(x, doorwayY, halfWidth, false, top, bottom));
         if (doorwayY - halfWidth > top)
         {
             Blockers.Add(new Rect2(x - 5f, top, 10f, doorwayY - halfWidth - top));
@@ -71,6 +75,21 @@ public sealed class ZoneInfo
         if (doorwayY + halfWidth < bottom)
         {
             Blockers.Add(new Rect2(x - 5f, doorwayY + halfWidth, 10f, bottom - doorwayY - halfWidth));
+        }
+    }
+
+    /// <summary>Adds a partition wall running side to side at a y between two rooms, with a doorway, as blockers on both sides of the gap.</summary>
+    public void AddCrossPartition(float y, float x0, float x1, float doorwayX, float halfWidth)
+    {
+        Doorways.Add(new Doorway(doorwayX, y, halfWidth, true, x0, x1));
+        if (doorwayX - halfWidth > x0)
+        {
+            Blockers.Add(new Rect2(x0, y - 5f, doorwayX - halfWidth - x0, 10f));
+        }
+
+        if (doorwayX + halfWidth < x1)
+        {
+            Blockers.Add(new Rect2(doorwayX + halfWidth, y - 5f, x1 - doorwayX - halfWidth, 10f));
         }
     }
 

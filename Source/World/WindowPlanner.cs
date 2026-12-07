@@ -53,17 +53,17 @@ public static class WindowPlanner
         {
             RoomSection section = floor.Sections[i];
             WindowProfile profile = Profile(building, section.Type);
-            if (profile.Back > 0f)
+            if (profile.Back > 0f && section.Row == 0)
             {
                 PlaceAlong(floor, section, GateSide.North, profile.BackKind, profile.Back, profile, random);
             }
 
-            if (i == 0 || i == floor.Sections.Count - 1)
+            foreach (GateSide side in new[] { GateSide.West, GateSide.East })
             {
-                GateSide side = i == 0 ? GateSide.West : GateSide.East;
-                if (profile.Side > 0f && random.Chance(profile.Side))
+                bool outside = side == GateSide.West ? section.X0 <= 1f : section.X1 >= floor.Width - 1f;
+                if (outside && profile.Side > 0f && random.Chance(profile.Side))
                 {
-                    PlaceSide(floor, side, profile.SideKind, profile, random);
+                    PlaceSide(floor, section, side, profile.SideKind, profile, random);
                 }
             }
         }
@@ -82,7 +82,7 @@ public static class WindowPlanner
             }
 
             bool blocked = floor.Gates.Any(g => g.Side == GateSide.South && Math.Abs(g.Position - x) < g.HalfWidth + half + 6f)
-                || floor.Doorways.Any(d => Math.Abs(d.X - x) < half + 12f)
+                || floor.Doorways.Any(d => !d.Horizontal && Math.Abs(d.X - x) < half + 12f)
                 || floor.Windows.Any(w => w.Side == GateSide.South && Math.Abs(w.Position - x) < ((w.Width + window.Width) / 2f) + 4f);
             if (!blocked)
             {
@@ -158,7 +158,7 @@ public static class WindowPlanner
             {
                 float x = MathF.Round(random.Range(section.X0 + 36f + (probe.Width / 2f), section.X1 - 36f - (probe.Width / 2f)));
                 bool blocked = floor.Gates.Any(g => g.Side == side && Math.Abs(g.Position - x) < g.HalfWidth + (probe.Width / 2f) + 12f)
-                    || floor.Doorways.Any(d => Math.Abs(d.X - x) < (probe.Width / 2f) + 16f)
+                    || floor.Doorways.Any(d => !d.Horizontal && Math.Abs(d.X - x) < (probe.Width / 2f) + 16f)
                     || floor.Windows.Any(w => w.Side == side && Math.Abs(w.Position - x) < ((w.Width + probe.Width) / 2f) + 16f);
                 if (blocked)
                 {
@@ -171,10 +171,10 @@ public static class WindowPlanner
         }
     }
 
-    private static void PlaceSide(ZoneInfo room, GateSide side, WindowKind kind, WindowProfile profile, SeededRandom random)
+    private static void PlaceSide(ZoneInfo room, RoomSection section, GateSide side, WindowKind kind, WindowProfile profile, SeededRandom random)
     {
-        float low = ZoneInfo.FloorTop + 44f;
-        float high = room.Height - 38f;
+        float low = Math.Max(ZoneInfo.FloorTop + 44f, section.Y0 + 36f);
+        float high = Math.Min(room.Height - 38f, section.Y1 - 4f);
         for (int attempt = 0; attempt < 16; attempt++)
         {
             float y = MathF.Round(random.Range(low, high));

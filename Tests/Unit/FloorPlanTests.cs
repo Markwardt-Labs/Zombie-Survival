@@ -19,11 +19,11 @@ public class FloorPlanTests(Node testScene) : TestClass(testScene)
                 tall |= building.Floors > 1;
                 List<ZoneInfo> rooms = building.Rooms.Select(id => map.Zones[id]).ToList();
                 rooms.Select(r => r.Level).Distinct().Count().ShouldBe(building.Floors);
-                rooms.Count.ShouldBeLessThanOrEqualTo(8);
+                rooms.Count.ShouldBe(building.Floors);
                 for (int level = 0; level + 1 < building.Floors; level++)
                 {
-                    rooms.Where(r => r.Level == level).Sum(r => r.Gates.Count(g => g.Kind == GateKind.StairsUp)).ShouldBe(1);
-                    rooms.Where(r => r.Level == level + 1).Sum(r => r.Gates.Count(g => g.Kind == GateKind.StairsDown)).ShouldBe(1);
+                    rooms[level].Gates.Count(g => g.Kind == GateKind.StairsUp).ShouldBe(1);
+                    rooms[level + 1].Gates.Count(g => g.Kind == GateKind.StairsDown).ShouldBe(1);
                 }
             }
         }
@@ -64,15 +64,20 @@ public class FloorPlanTests(Node testScene) : TestClass(testScene)
             foreach (BuildingInfo building in Ordinary(map))
             {
                 FacadeInfo facade = ArtLibrary.Facade(building);
-                ZoneInfo entry = map.Zones[building.Rooms[0]];
+                ZoneInfo ground = map.Zones[building.Rooms[0]];
                 float footprint = MathF.Round(facade.Texture.GetWidth() * InteriorGenerator.Scale);
-                List<ZoneInfo> ground = building.Rooms.Select(id => map.Zones[id]).Where(r => r.Level == 0).ToList();
-                bool twoRows = ground.Any(r => r.Gates.Any(g => g.Kind == GateKind.RoomDoor && g.Side.IsHorizontalEdge));
-                float total = ground.Sum(r => r.Width);
-                total.ShouldBe(footprint * (twoRows ? 2 : 1), 1f, $"{building.Type} {building.Name}");
+                ground.Width.ShouldBe(footprint, $"{building.Type} {building.Name}");
+                ground.Sections[0].X0.ShouldBe(0f);
+                ground.Sections[^1].X1.ShouldBe(footprint);
+                for (int i = 1; i < ground.Sections.Count; i++)
+                {
+                    ground.Sections[i].X0.ShouldBe(ground.Sections[i - 1].X1);
+                }
+
                 GateInfo front = map.Gates[building.FrontGate];
-                map.Other(front).ZoneId.ShouldBe(entry.Id);
+                map.Other(front).ZoneId.ShouldBe(ground.Id);
                 map.Other(front).Side.ShouldBe(GateSide.South);
+                map.Other(front).Position.ShouldBe(MathF.Round(facade.DoorCenterX * footprint / facade.Texture.GetWidth()));
             }
         }
     }

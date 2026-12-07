@@ -5,7 +5,6 @@ public enum GateKind
 {
     FrontDoor,
     BackDoor,
-    RoomDoor,
     Alley,
     ManorGate,
     HouseDoor,

@@ -30,6 +30,12 @@ public sealed class ZoneInfo
     /// <summary>Gets or sets the storey of a room in its building, with 0 for the ground floor.</summary>
     public int Level { get; set; }
 
+    /// <summary>Gets the rooms of a floor from left to right. Rooms of one floor are one zone, so walking between them never teleports.</summary>
+    public List<RoomSection> Sections { get; } = [];
+
+    /// <summary>Gets the gaps in the partition walls between the rooms of this floor.</summary>
+    public List<Doorway> Doorways { get; } = [];
+
     public List<GateInfo> Gates { get; } = [];
 
     public List<Rect2> Blockers { get; } = [];
@@ -46,6 +52,27 @@ public sealed class ZoneInfo
     public bool IsRoom => Kind == ZoneKind.Room;
 
     public bool IsOutdoors => Kind != ZoneKind.Room;
+
+    /// <summary>Returns the room that covers an x of a floor, or null for zones without rooms.</summary>
+    public RoomSection? SectionAt(float x)
+        => Sections.Count == 0 ? null : Sections.FirstOrDefault(s => x >= s.X0 && x < s.X1) ?? (x < 0 ? Sections[0] : Sections[^1]);
+
+    /// <summary>Adds a partition wall at an x with a doorway, as blockers on both sides of the gap.</summary>
+    public void AddPartition(float x, float doorwayY, float halfWidth)
+    {
+        Doorways.Add(new Doorway(x, doorwayY, halfWidth));
+        float top = Floor.Position.Y;
+        float bottom = Floor.End.Y;
+        if (doorwayY - halfWidth > top)
+        {
+            Blockers.Add(new Rect2(x - 5f, top, 10f, doorwayY - halfWidth - top));
+        }
+
+        if (doorwayY + halfWidth < bottom)
+        {
+            Blockers.Add(new Rect2(x - 5f, doorwayY + halfWidth, 10f, bottom - doorwayY - halfWidth));
+        }
+    }
 
     /// <summary>Returns whether a point can be stood on.</summary>
     public bool CanStand(Vector2 point)

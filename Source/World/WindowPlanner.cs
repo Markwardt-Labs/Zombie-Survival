@@ -42,55 +42,53 @@ public static class WindowPlanner
         return opening.Width <= 12 ? WindowKind.Small : WindowKind.Medium;
     }
 
-    /// <summary>Adds windows to the outside walls of a room, away from doors and from each other. The front wall takes the given windows, which copy the facade, instead of planning its own.</summary>
-    public static void Plan(ZoneInfo room, BuildingType building, int ruin, bool north, bool south, bool west, bool east, SeededRandom random, IReadOnlyList<WindowInfo>? front = null)
+    /// <summary>Adds windows to the outside walls of a floor. The front wall takes the given windows, which copy the facade; the back wall gets windows per room by its profile and the end rooms also get side windows.</summary>
+    public static void Plan(ZoneInfo floor, BuildingType building, int ruin, SeededRandom random, IReadOnlyList<WindowInfo> front)
     {
-        if (south && front != null)
+        foreach (WindowInfo window in front)
         {
-            foreach (WindowInfo window in front)
-            {
-                AddFront(room, window);
-            }
+            AddFront(floor, window);
         }
 
-        WindowProfile profile = Profile(building, room.RoomType);
         float boardedChance = Math.Clamp(ruin * 0.07f, 0f, 0.5f);
-        if (north && profile.Back > 0f)
+        for (int i = 0; i < floor.Sections.Count; i++)
         {
-            PlaceAlong(room, GateSide.North, profile.BackKind, profile.Back, boardedChance, profile, random);
-        }
-
-        if (south && front == null && profile.Front > 0f)
-        {
-            PlaceAlong(room, GateSide.South, profile.FrontKind, profile.Front, boardedChance, profile, random);
-        }
-
-        foreach ((bool exterior, GateSide side) in new[] { (west, GateSide.West), (east, GateSide.East) })
-        {
-            if (exterior && profile.Side > 0f && random.Chance(profile.Side))
+            RoomSection section = floor.Sections[i];
+            WindowProfile profile = Profile(building, section.Type);
+            if (profile.Back > 0f)
             {
-                PlaceSide(room, side, profile.SideKind, boardedChance, profile, random);
+                PlaceAlong(floor, section, GateSide.North, profile.BackKind, profile.Back, boardedChance, profile, random);
+            }
+
+            if (i == 0 || i == floor.Sections.Count - 1)
+            {
+                GateSide side = i == 0 ? GateSide.West : GateSide.East;
+                if (profile.Side > 0f && random.Chance(profile.Side))
+                {
+                    PlaceSide(floor, side, profile.SideKind, boardedChance, profile, random);
+                }
             }
         }
     }
 
-    private static void AddFront(ZoneInfo room, WindowInfo window)
+    private static void AddFront(ZoneInfo floor, WindowInfo window)
     {
         // A window painted above a door ends up beside it: slide it clear rather than lose it.
         foreach (float step in new float[] { 0f, 8f, -8f, 16f, -16f, 24f, -24f, 40f, -40f, 60f, -60f, 90f, -90f })
         {
             float x = window.Position + step;
             float half = window.Width / 2f;
-            if (x - half < 24f || x + half > room.Width - 24f)
+            if (x - half < 24f || x + half > floor.Width - 24f)
             {
                 continue;
             }
 
-            bool blocked = room.Gates.Any(g => g.Side == GateSide.South && Math.Abs(g.Position - x) < g.HalfWidth + half + 6f)
-                || room.Windows.Any(w => w.Side == GateSide.South && Math.Abs(w.Position - x) < ((w.Width + window.Width) / 2f) + 4f);
+            bool blocked = floor.Gates.Any(g => g.Side == GateSide.South && Math.Abs(g.Position - x) < g.HalfWidth + half + 6f)
+                || floor.Doorways.Any(d => Math.Abs(d.X - x) < half + 12f)
+                || floor.Windows.Any(w => w.Side == GateSide.South && Math.Abs(w.Position - x) < ((w.Width + window.Width) / 2f) + 4f);
             if (!blocked)
             {
-                room.Windows.Add(window with { Position = x });
+                floor.Windows.Add(window with { Position = x });
                 return;
             }
         }
@@ -147,10 +145,10 @@ public static class WindowPlanner
     private static WindowProfile House()
         => new() { Back = 1f, BackKind = WindowKind.Medium, Front = 0.8f, FrontKind = WindowKind.Medium, Side = 0.7f, SideKind = WindowKind.Medium };
 
-    private static void PlaceAlong(ZoneInfo room, GateSide side, WindowKind kind, float density, float boardedChance, WindowProfile profile, SeededRandom random)
+    private static void PlaceAlong(ZoneInfo floor, RoomSection section, GateSide side, WindowKind kind, float density, float boardedChance, WindowProfile profile, SeededRandom random)
     {
         WindowInfo probe = new() { Side = side, Position = 0f, Kind = kind };
-        int count = Math.Clamp((int)MathF.Floor((room.Width / 190f * density) + (random.Float() * 0.7f)), 0, side == GateSide.North ? 3 : 2);
+        int count = Math.Clamp((int)MathF.Floor((section.Width / 190f * density) + (random.Float() * 0.7f)), 0, 3);
         if (count == 0 && density >= 0.8f)
         {
             count = 1;
@@ -160,15 +158,16 @@ public static class WindowPlanner
         {
             for (int attempt = 0; attempt < 16; attempt++)
             {
-                float x = MathF.Round(random.Range(36f + (probe.Width / 2f), room.Width - 36f - (probe.Width / 2f)));
-                bool blocked = room.Gates.Any(g => g.Side == side && Math.Abs(g.Position - x) < g.HalfWidth + (probe.Width / 2f) + 12f)
-                    || room.Windows.Any(w => w.Side == side && Math.Abs(w.Position - x) < ((w.Width + probe.Width) / 2f) + 16f);
+                float x = MathF.Round(random.Range(section.X0 + 36f + (probe.Width / 2f), section.X1 - 36f - (probe.Width / 2f)));
+                bool blocked = floor.Gates.Any(g => g.Side == side && Math.Abs(g.Position - x) < g.HalfWidth + (probe.Width / 2f) + 12f)
+                    || floor.Doorways.Any(d => Math.Abs(d.X - x) < (probe.Width / 2f) + 16f)
+                    || floor.Windows.Any(w => w.Side == side && Math.Abs(w.Position - x) < ((w.Width + probe.Width) / 2f) + 16f);
                 if (blocked)
                 {
                     continue;
                 }
 
-                room.Windows.Add(Make(side, x, kind, boardedChance, profile, random));
+                floor.Windows.Add(Make(side, x, kind, boardedChance, profile, random));
                 break;
             }
         }

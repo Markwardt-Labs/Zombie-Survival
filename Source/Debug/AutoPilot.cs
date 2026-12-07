@@ -133,8 +133,8 @@ public partial class AutoPilot : Node
             case "character":
                 await CharacterScenario();
                 break;
-            case "peek":
-                await Peek(world);
+            case "rooms":
+                await Rooms(world);
                 break;
             case "siege":
                 await Siege(world);
@@ -270,22 +270,24 @@ public partial class AutoPilot : Node
             GD.Print($"alley back: zone={world.Local.Zone} pos={world.Local.Position}");
         }
 
-        ZoneInfo entry = city.Zones[building.Rooms[0]];
-        GateInfo? side = entry.Gates.FirstOrDefault(g => g.Kind == GateKind.RoomDoor && !g.Side.IsHorizontalEdge);
-        if (side != null)
-        {
-            world.DebugTeleport(entry.Id, entry.Arrival(side));
-            await Wait(0.4);
-            string push = side.Side == GateSide.East ? GameInput.Right : GameInput.Left;
-            await Hold(push, 1.2);
-            await Tap(GameInput.Interact);
-            GD.Print($"side door {side.Side}: zone={world.Local.Zone} expected={city.Other(side).ZoneId} pos={world.Local.Position}");
-            Shot("doors_side");
-            string back = side.Side == GateSide.East ? GameInput.Left : GameInput.Right;
-            await Hold(back, 2.5);
-            await Tap(GameInput.Interact);
-            GD.Print($"side door back: zone={world.Local.Zone} expected={entry.Id}");
-        }
+        await Doorway(world);
+    }
+
+    private async Task Doorway(GameWorld world)
+    {
+        CityMap city = world.City;
+        ZoneInfo floor = city.Zones.First(z => z.IsRoom && z.Doorways.Count > 0 && !city.Buildings[z.BuildingId].IsManor);
+        Doorway doorway = floor.Doorways[0];
+        world.DebugTeleport(floor.Id, new Vector2(doorway.X - 70, doorway.Y));
+        await Wait(0.5);
+        int zone = world.Local.Zone;
+        await Hold(GameInput.Right, 1.6);
+        GD.Print($"doorway at x={doorway.X} y={doorway.Y}: zone {zone} -> {world.Local.Zone}, now at {world.Local.Position}");
+        Shot("doorway_through");
+        world.DebugTeleport(floor.Id, new Vector2(doorway.X - 70, doorway.Y - doorway.HalfWidth - 20));
+        await Wait(0.4);
+        await Hold(GameInput.Right, 1.6);
+        GD.Print($"into the wall beside the doorway: now at {world.Local.Position}");
     }
 
     private static CharacterEditor? FindEditor(Node node)
@@ -343,7 +345,7 @@ public partial class AutoPilot : Node
         foreach (int id in building.Rooms.OrderBy(i => city.Zones[i].Level))
         {
             ZoneInfo z = city.Zones[id];
-            GD.Print($"  level {z.Level} {z.RoomType} width {z.Width} windows S:{z.Windows.Count(w => w.Side == GateSide.South)} N:{z.Windows.Count(w => w.Side == GateSide.North)} stairs {string.Join(",", z.Gates.Where(g => g.IsStairs).Select(g => g.Kind))}");
+            GD.Print($"  level {z.Level} {string.Join("/", z.Sections.Select(s => s.Type))} width {z.Width} windows S:{z.Windows.Count(w => w.Side == GateSide.South)} N:{z.Windows.Count(w => w.Side == GateSide.North)} stairs {string.Join(",", z.Gates.Where(g => g.IsStairs).Select(g => g.Kind))}");
         }
 
         world.DebugTeleport(building.Street, new Vector2(building.DoorX, CityMap.LaneY + 30));
@@ -461,34 +463,21 @@ public partial class AutoPilot : Node
         Shot("character_female_walk");
     }
 
-    private async Task Peek(GameWorld world)
+    private async Task Rooms(GameWorld world)
     {
         CityMap city = world.City;
-        BuildingInfo building = city.Buildings.OrderByDescending(b => b.Rooms.Count).First();
-        ZoneInfo entry = city.Zones[building.Rooms[0]];
-        world.DebugTeleport(entry.Id, new Vector2(entry.Width / 2f, entry.Floor.End.Y - 50));
-        foreach (GateInfo gate in entry.Gates.Where(g => g.Kind == GateKind.RoomDoor))
+        BuildingInfo building = city.Buildings.Where(b => !b.IsManor).OrderByDescending(b => city.Zones[b.Rooms[0]].Sections.Count).ThenByDescending(b => b.Width).First();
+        ZoneInfo floor = city.Zones[building.Rooms[0]];
+        GD.Print($"{building.Name} {building.Type}: width {floor.Width}, rooms {string.Join(", ", floor.Sections.Select(s => $"{s.Type} {s.X0:0}-{s.X1:0}"))}");
+        for (int i = 0; i < floor.Sections.Count; i++)
         {
-            world.DebugCloseDoor(gate.DoorId);
+            RoomSection section = floor.Sections[i];
+            world.DebugTeleport(floor.Id, new Vector2((section.X0 + section.X1) / 2f, floor.Floor.End.Y - 40));
+            await Wait(1.0);
+            Shot($"rooms_{i}");
         }
 
-        await Wait(0.6);
-        Shot("peek_closed");
-        int index = 0;
-        foreach (GateInfo gate in entry.Gates.Where(g => g.Kind == GateKind.RoomDoor))
-        {
-            foreach (GateInfo other in entry.Gates.Where(g => g.Kind == GateKind.RoomDoor))
-            {
-                world.DebugCloseDoor(other.DoorId);
-            }
-
-            world.DebugOpenDoor(gate.DoorId);
-            ZoneInfo neighbor = city.Zones[city.Other(gate).ZoneId];
-            world.DebugSpawnAt(neighbor.Id, neighbor.Arrival(city.Other(gate)) + (city.Other(gate).Side.Inward * 40), 1);
-            world.DebugTeleport(entry.Id, new Vector2(entry.Width / 2f, entry.Floor.End.Y - 50));
-            await Wait(0.8);
-            Shot($"peek_open{index++}_{gate.Side}");
-        }
+        await Doorway(world);
     }
 
     private async Task Siege(GameWorld world)
@@ -542,11 +531,11 @@ public partial class AutoPilot : Node
             await Wait(0.8);
             Shot($"inside_{type}_a");
             ZoneInfo entry = world.City.Zones[world.Local.Zone];
-            GateInfo? onward = entry.Gates.FirstOrDefault(g => g.Kind == GateKind.RoomDoor);
-            if (onward != null)
+            if (entry.Sections.Count > 1)
             {
-                world.DebugGate(onward.Id);
-                await Wait(0.6);
+                RoomSection other = entry.Sections[^1];
+                world.DebugTeleport(entry.Id, new Vector2((other.X0 + other.X1) / 2f, entry.Floor.End.Y - 40));
+                await Wait(0.8);
                 Shot($"inside_{type}_b");
             }
 

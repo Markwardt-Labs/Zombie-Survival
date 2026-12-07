@@ -76,8 +76,7 @@ public class LightingTests(Node testScene) : TestClass(testScene)
                 foreach (WindowInfo window in room.Windows)
                 {
                     sidesSeen.Add(window.Side);
-                    bool innerDoor = room.Gates.Any(g => g.Side == window.Side && g.Kind == GateKind.RoomDoor);
-                    innerDoor.ShouldBeFalse($"{room.Name} {room.RoomType} has a window in a wall with a room door");
+                    room.Doorways.Any(d => window.Side is GateSide.North or GateSide.South && Math.Abs(d.X - window.Position) < window.Width / 2f).ShouldBeFalse($"{room.Name} has a window where a partition meets the wall");
                     foreach (GateInfo gate in room.Gates.Where(g => g.Side == window.Side))
                     {
                         Math.Abs(gate.Position - window.Position).ShouldBeGreaterThan(window.Width / 2f, $"{room.Name} {room.RoomType} {window.Kind} {window.Side} window overlaps a {gate.Kind} at {gate.Position} vs {window.Position}");
@@ -105,15 +104,20 @@ public class LightingTests(Node testScene) : TestClass(testScene)
         foreach (int seed in new[] { 1, 2, 3, 4, 5, 6 })
         {
             CityMap map = CityMap.Generate(seed);
-            foreach (ZoneInfo room in map.Zones.Where(z => z.IsRoom && !map.Buildings[z.BuildingId].IsManor))
+            foreach (ZoneInfo floor in map.Zones.Where(z => z.IsRoom && !map.Buildings[z.BuildingId].IsManor))
             {
-                if (!counts.TryGetValue(room.RoomType, out List<int>? list))
+                for (int i = 0; i < floor.Sections.Count; i++)
                 {
-                    list = [];
-                    counts[room.RoomType] = list;
-                }
+                    RoomSection section = floor.Sections[i];
+                    int windows = floor.Windows.Count(w => w.Side is GateSide.North or GateSide.South ? w.Position >= section.X0 && w.Position < section.X1 : (w.Side == GateSide.West ? i == 0 : i == floor.Sections.Count - 1));
+                    if (!counts.TryGetValue(section.Type, out List<int>? list))
+                    {
+                        list = [];
+                        counts[section.Type] = list;
+                    }
 
-                list.Add(room.Windows.Count);
+                    list.Add(windows);
+                }
             }
         }
 
@@ -150,8 +154,9 @@ public class LightingTests(Node testScene) : TestClass(testScene)
     {
         CityMap map = CityMap.Generate(3);
         BuildingInfo manor = map.Buildings.First(b => b.IsManor);
-        manor.Rooms.Count.ShouldBe(6);
+        manor.Rooms.Count.ShouldBe(2);
         manor.Rooms.Sum(id => map.Zones[id].Windows.Count).ShouldBeGreaterThanOrEqualTo(8);
+        manor.Rooms.Sum(id => map.Zones[id].Sections.Count).ShouldBe(6);
     }
 
     [Test]

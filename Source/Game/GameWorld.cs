@@ -98,7 +98,6 @@ public partial class GameWorld : Node2D
         UpdateMusic(dt);
         UpdateManorGate();
         UpdateInteraction(dt);
-        UpdatePeeks();
         EnsureView(Local.Zone).UpdateChunks(Local.Position.X);
         UpdateCamera(dt);
         UpdateLighting(dt);
@@ -183,8 +182,7 @@ public partial class GameWorld : Node2D
                 GateKind.BackDoor => 90f - ((building?.Ruin ?? 0) * 6f),
                 _ => 60f,
             };
-            bool startsOpen = gate.Kind == GateKind.RoomDoor && SeededRandom.From(Seed, 600, doorId).Chance(0.6f);
-            door = new DoorState(health) { Open = startsOpen };
+            door = new DoorState(health);
             doors[doorId] = door;
         }
 
@@ -306,22 +304,6 @@ public partial class GameWorld : Node2D
         camera.Offset = new Vector2(MathF.Round(shake.X), MathF.Round(shake.Y));
     }
 
-    private void UpdatePeeks()
-    {
-        ZoneInfo zone = City.Zones[Local.Zone];
-        ZoneView view = EnsureView(Local.Zone);
-        if (!zone.IsRoom)
-        {
-            view.ReleasePeeks();
-            return;
-        }
-
-        foreach (GateInfo gate in zone.Gates.Where(g => g.Kind == GateKind.RoomDoor))
-        {
-            view.SetPeek(gate.Id, Door(gate.DoorId).Passable);
-        }
-    }
-
     private float CameraX(ZoneInfo zone)
         => zone.Width <= 640 ? zone.Width / 2f : Math.Clamp(Local.Position.X, 320, zone.Width - 320);
 
@@ -329,11 +311,6 @@ public partial class GameWorld : Node2D
     {
         int zone = Local.Zone;
         EnsureView(zone);
-        foreach (ZoneView view in views.Values)
-        {
-            view.ReleasePeeks();
-        }
-
         foreach ((int id, ZoneView view) in views)
         {
             view.Visible = id == zone;

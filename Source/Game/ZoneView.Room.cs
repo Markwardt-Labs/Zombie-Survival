@@ -48,46 +48,9 @@ public sealed partial class ZoneView
         foreach (GateInfo gate in Zone.Gates)
         {
             AddRoomGate(gate);
-            if (gate.Kind is GateKind.RoomDoor)
-            {
-                AddPeek(gate);
-            }
-        }
-    }
-
-    private void AddPeek(GateInfo gate)
-    {
-        GateInfo other = world.City.Other(gate);
-        ZoneInfo neighbor = world.City.Zones[other.ZoneId];
-        float p = gate.Position;
-        float q = other.Position;
-        float width = Zone.Width;
-        float height = Zone.Height;
-        Vector2 origin;
-        Rect2 rect;
-        switch (gate.Side)
-        {
-            case GateSide.East:
-                origin = new Vector2(width - 12, p - q);
-                rect = new Rect2(width - 2, p + 10 - 80, 200, 104);
-                break;
-            case GateSide.West:
-                origin = new Vector2(12 - neighbor.Width, p - q);
-                rect = new Rect2(2 - 200, p + 10 - 80, 200, 104);
-                break;
-            case GateSide.North:
-                origin = new Vector2(p - q, 110 - neighbor.Height);
-                rect = new Rect2(p - 12, 54, 24, 42);
-                break;
-            default:
-                origin = new Vector2(p - q, height - 14 - ZoneInfo.FloorTop);
-                rect = new Rect2(p - 8, height - 18, 16, 16);
-                break;
         }
 
-        PeekWindow window = new(neighbor.Id, rect, origin);
-        peeks[gate.Id] = window;
-        Entities.AddChild(window);
+        AddPartitions();
     }
 
     private void AddRoomGate(GateInfo gate)
@@ -113,14 +76,48 @@ public sealed partial class ZoneView
         }
     }
 
+    private void AddPartitions()
+    {
+        float top = Zone.Floor.Position.Y;
+        float bottom = Zone.Floor.End.Y;
+        foreach (Doorway doorway in Zone.Doorways)
+        {
+            float gapTop = doorway.Y - doorway.HalfWidth;
+            float gapBottom = doorway.Y + doorway.HalfWidth;
+            for (float y = top + WallSlice.Step; y <= gapTop + 0.5f; y += WallSlice.Step)
+            {
+                Entities.AddChild(new WallSlice(false) { Position = new Vector2(doorway.X, y) });
+            }
+
+            Entities.AddChild(new WallSlice(true) { Position = new Vector2(doorway.X, gapTop) });
+            Entities.AddChild(new WallSlice(true) { Position = new Vector2(doorway.X, gapBottom) });
+            for (float y = gapBottom + WallSlice.Step; y < bottom + WallSlice.Step; y += WallSlice.Step)
+            {
+                Entities.AddChild(new WallSlice(false) { Position = new Vector2(doorway.X, Math.Min(y, bottom)) });
+            }
+        }
+    }
+
     private void PaintRoom(DrawLayer layer)
     {
         float width = Zone.Width;
         float depth = Zone.Floor.End.Y + 4 - ZoneInfo.FloorTop;
-        layer.DrawTextureRect(ArtLibrary.Wall(Zone.RoomType, Zone.Seed), new Rect2(0, 0, width, ZoneInfo.WallHeight), true);
-        layer.DrawTextureRect(ArtLibrary.Floor(Zone.RoomType, Zone.Seed), new Rect2(0, ZoneInfo.FloorTop, width, depth), true);
+        foreach (RoomSection section in Zone.Sections)
+        {
+            layer.DrawTextureRect(ArtLibrary.Wall(section.Type, section.Seed), new Rect2(section.X0, 0, section.Width, ZoneInfo.WallHeight), true);
+            layer.DrawTextureRect(ArtLibrary.Floor(section.Type, section.Seed), new Rect2(section.X0, ZoneInfo.FloorTop, section.Width, depth), true);
+        }
+
         layer.DrawRect(new Rect2(0, ZoneInfo.FloorTop, width, 10), new Color(0, 0, 0, 0.28f));
         layer.DrawRect(new Rect2(0, ZoneInfo.FloorTop, width, 14), new Color(0, 0, 0, 0.12f));
+        foreach (Doorway doorway in Zone.Doorways)
+        {
+            Rect2 threshold = new(doorway.X - 9, doorway.Y - doorway.HalfWidth, 18, doorway.HalfWidth * 2f);
+            layer.DrawRect(threshold, new Color(0.42f, 0.3f, 0.18f, 0.55f));
+            layer.DrawRect(new Rect2(threshold.Position.X, threshold.Position.Y, 18, 1), new Color(0.2f, 0.13f, 0.08f, 0.7f));
+            layer.DrawRect(new Rect2(threshold.Position.X, threshold.End.Y - 1, 18, 1), new Color(0.2f, 0.13f, 0.08f, 0.7f));
+        }
+
         Texture2D strip = ArtLibrary.FrontWallStrip(Zone.Seed);
         float stripTop = Zone.Height - strip.GetHeight();
         layer.DrawTextureRect(strip, new Rect2(0, stripTop, width, strip.GetHeight()), true);

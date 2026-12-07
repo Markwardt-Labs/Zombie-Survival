@@ -7,10 +7,6 @@ public sealed partial class ZoneView : Node2D
 
     private readonly HashSet<int> searched = [];
 
-    private readonly Dictionary<int, PeekWindow> peeks = [];
-
-    private readonly Color baseModulate = Colors.White;
-
     private readonly List<RoomWindow> roomWindows = [];
 
     private readonly List<FireLight> fires = [];
@@ -41,43 +37,6 @@ public sealed partial class ZoneView : Node2D
 
     /// <summary>Gets the node whose children are drawn back to front.</summary>
     public Node2D Entities { get; }
-
-    /// <summary>Shows or hides the room behind a door through the doorway.</summary>
-    public void SetPeek(int gateId, bool show)
-    {
-        if (!peeks.TryGetValue(gateId, out PeekWindow? window))
-        {
-            return;
-        }
-
-        if (show && window.Attached == null)
-        {
-            ZoneView neighbor = world.EnsureView(window.NeighborZone);
-            neighbor.GetParent()?.RemoveChild(neighbor);
-            window.AddChild(neighbor);
-            neighbor.Position = window.NeighborOffset;
-            neighbor.Visible = true;
-            neighbor.Modulate = new Color(0.8f, 0.78f, 0.88f);
-            neighbor.SetLightsEnabled(false);
-            window.Attached = neighbor;
-        }
-        else if (!show && window.Attached != null)
-        {
-            Release(window);
-        }
-    }
-
-    /// <summary>Puts every room shown through a doorway back where it belongs.</summary>
-    public void ReleasePeeks()
-    {
-        foreach (PeekWindow window in peeks.Values)
-        {
-            if (window.Attached != null)
-            {
-                Release(window);
-            }
-        }
-    }
 
     /// <summary>Marks a container as searched so it no longer shows a marker.</summary>
     public void MarkSearched(int containerId)
@@ -115,18 +74,6 @@ public sealed partial class ZoneView : Node2D
         {
             QueueRedraw();
         }
-    }
-
-    private void Release(PeekWindow window)
-    {
-        ZoneView neighbor = window.Attached!;
-        window.RemoveChild(neighbor);
-        world.AddChild(neighbor);
-        neighbor.Position = Vector2.Zero;
-        neighbor.Visible = false;
-        neighbor.Modulate = neighbor.baseModulate;
-        neighbor.SetLightsEnabled(true);
-        window.Attached = null;
     }
 
     private Sprite2D AddSprite(Texture2D texture, Vector2 foot, bool flip = false, Node2D? parent = null)

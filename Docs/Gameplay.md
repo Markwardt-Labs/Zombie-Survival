@@ -8,7 +8,7 @@ A director alternates quiet spells and small random zombie groups. Now and then 
 
 ## Buildings
 
-Every building can be entered through its front door, and some have a back door to the street behind them. Each building has its own seeded exterior, and its inside is a larger copy of it: the same number of floors (up to four) and the same windows on each floor, spaced further apart. Rooms sit in a grid on every floor with doors in front walls, back walls and side walls, and a staircase in a back wall joins each pair of floors (stand at it and press E to go up or down; the room name shows the floor). A building is empty, lightly infested, ambushed by hidden zombies that wake when searched or approached, or heavily infested. Random loot sits in the furniture.
+Every building can be entered through its front door, and some have a back door to the street behind them. Each building has its own seeded exterior, and its inside is a larger copy of it: the same number of floors (up to four) and the same windows on each floor, spaced further apart. Each floor is one continuous space of several rooms separated by partition walls with open doorways you simply walk through (only doors to the street and stairs between floors move you elsewhere), and a staircase in a back wall joins each pair of floors (stand at it and press E to go up or down; the room name shows the floor). A building is empty, lightly infested, ambushed by hidden zombies that wake when searched or approached, or heavily infested. Random loot sits in the furniture.
 
 ## Manor
 

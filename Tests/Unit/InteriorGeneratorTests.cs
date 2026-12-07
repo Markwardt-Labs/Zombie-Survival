@@ -15,13 +15,13 @@ public class InteriorGeneratorTests(Node testScene) : TestClass(testScene)
             foreach (BuildingInfo building in map.Buildings.Where(b => !b.IsManor))
             {
                 seen.Add(building.Type);
-                building.Rooms.Count.ShouldBeGreaterThanOrEqualTo(2);
+                building.Rooms.Count.ShouldBe(building.Floors);
                 building.Rooms.Sum(id => map.Zones[id].Containers.Count).ShouldBeGreaterThanOrEqualTo(4);
                 HashSet<int> reached = [building.Rooms[0]];
                 Queue<int> queue = new([building.Rooms[0]]);
                 while (queue.Count > 0)
                 {
-                    foreach (GateInfo gate in map.Zones[queue.Dequeue()].Gates.Where(g => g.Kind == GateKind.RoomDoor || g.IsStairs))
+                    foreach (GateInfo gate in map.Zones[queue.Dequeue()].Gates.Where(g => g.IsStairs))
                     {
                         int next = map.Other(gate).ZoneId;
                         if (reached.Add(next))
@@ -62,22 +62,55 @@ public class InteriorGeneratorTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void RoomDoorsCanBeOpenedBetweenNeighbours()
+    public void RoomsOfAFloorShareOneZoneAndJoinThroughDoorways()
     {
-        CityMap map = CityMap.Generate(14);
-        foreach (GateInfo gate in map.Gates.Where(g => g.Kind == GateKind.RoomDoor))
+        int partitions = 0;
+        foreach (int seed in new[] { 14, 15 })
         {
-            gate.HasDoor.ShouldBeTrue();
-            map.Zones[gate.ZoneId].BuildingId.ShouldBe(map.Zones[map.Other(gate).ZoneId].BuildingId);
-            if (gate.Side.IsHorizontalEdge)
+            CityMap map = CityMap.Generate(seed);
+            foreach (ZoneInfo floor in map.Zones.Where(z => z.IsRoom))
             {
-                map.Other(gate).Position.ShouldBe(gate.Position);
-            }
-            else
-            {
-                map.Other(gate).Position.ShouldBe(gate.Position);
+                floor.Doorways.Count.ShouldBe(floor.Sections.Count - 1);
+                foreach (Doorway doorway in floor.Doorways)
+                {
+                    partitions++;
+                    floor.CanStand(new Vector2(doorway.X, doorway.Y)).ShouldBeTrue($"{floor.Name} doorway");
+                    floor.CanStand(new Vector2(doorway.X, doorway.Y - doorway.HalfWidth - 6f)).ShouldBeFalse($"{floor.Name} wall above the doorway");
+                    floor.CanStand(new Vector2(doorway.X, doorway.Y + doorway.HalfWidth + 6f)).ShouldBeFalse($"{floor.Name} wall below the doorway");
+                    floor.LineClear(new Vector2(doorway.X - 40f, doorway.Y), new Vector2(doorway.X + 40f, doorway.Y)).ShouldBeTrue();
+                }
+
+                foreach (GateInfo gate in floor.Gates)
+                {
+                    gate.IsStairs.ShouldBe(gate.Kind is GateKind.StairsUp or GateKind.StairsDown);
+                }
             }
         }
+
+        partitions.ShouldBeGreaterThan(10);
+    }
+
+    [Test]
+    public void ZombiesCanFindTheWayThroughDoorways()
+    {
+        CityMap map = CityMap.Generate(9);
+        int routes = 0;
+        foreach (ZoneInfo floor in map.Zones.Where(z => z.IsRoom && z.Sections.Count > 1))
+        {
+            NavGrid grid = map.Navigation(floor.Id);
+            Doorway doorway = floor.Doorways[0];
+            Vector2 left = new(doorway.X - 60f, doorway.Y - 40f);
+            Vector2 right = new(doorway.X + 60f, doorway.Y + 40f);
+            if (!floor.CanStand(left) || !floor.CanStand(right))
+            {
+                continue;
+            }
+
+            grid.FindPath(left, right).ShouldNotBeNull($"{floor.Name} route through the doorway");
+            routes++;
+        }
+
+        routes.ShouldBeGreaterThan(3);
     }
 
     [Test]
@@ -85,7 +118,8 @@ public class InteriorGeneratorTests(Node testScene) : TestClass(testScene)
     {
         CityMap map = CityMap.Generate(3);
         BuildingInfo manor = map.Buildings[map.Manor.BuildingId];
-        manor.Rooms.Count.ShouldBe(6);
+        manor.Rooms.Count.ShouldBe(2);
+        manor.Rooms.Sum(id => map.Zones[id].Sections.Count).ShouldBe(6);
         IEnumerable<PlacedProp> props = manor.Rooms.SelectMany(id => map.Zones[id].Props);
         foreach (ManorSpecial special in new[] { ManorSpecial.Stash, ManorSpecial.Ledger, ManorSpecial.Bed, ManorSpecial.Workbench, ManorSpecial.Kitchen })
         {

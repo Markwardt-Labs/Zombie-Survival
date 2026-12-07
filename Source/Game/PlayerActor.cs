@@ -9,8 +9,6 @@ public partial class PlayerActor : Node2D
 
     private readonly ActorSprite sprite = new();
 
-    private readonly Label nameLabel = new();
-
     private readonly GameWorld world;
 
     private float attackCooldown;
@@ -48,16 +46,6 @@ public partial class PlayerActor : Node2D
         beam = new PointLight2D { Texture = LightTextures.Cone, TextureScale = 1.25f, Energy = 1.1f, Color = new Color(1f, 0.96f, 0.84f), Enabled = false };
         AddChild(beam);
         sprite.Hit += OnHit;
-        nameLabel.Text = displayName;
-        nameLabel.HorizontalAlignment = HorizontalAlignment.Center;
-        nameLabel.Position = new Vector2(-40, -64);
-        nameLabel.Size = new Vector2(80, 12);
-        nameLabel.AddThemeFontSizeOverride("font_size", 10);
-        nameLabel.AddThemeColorOverride("font_color", isLocal ? new Color(1f, 0.92f, 0.6f) : new Color(0.8f, 0.9f, 1f));
-        nameLabel.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.9f));
-        nameLabel.AddThemeConstantOverride("outline_size", 3);
-        nameLabel.MouseFilter = Control.MouseFilterEnum.Ignore;
-        AddChild(nameLabel);
         RefreshFrames();
     }
 
@@ -243,8 +231,6 @@ public partial class PlayerActor : Node2D
         {
             Position = Position.DistanceTo(targetPosition) > 120 ? targetPosition : Position.Lerp(targetPosition, Math.Min(1f, dt * 14f));
         }
-
-        nameLabel.Visible = !Dead;
     }
 
     private void UpdateLocal(float dt)

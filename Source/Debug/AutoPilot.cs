@@ -811,6 +811,23 @@ public partial class AutoPilot : Node
             GateInfo stairs = room.Gates.First(g => g.Kind == GateKind.StairsUp);
             world.DebugTeleport(room.Id, room.Arrival(stairs) + new Vector2(0, 30));
             await Wait(0.5);
+            if (step == 0)
+            {
+                DoorState stairDoor = world.Door(stairs.DoorId);
+                world.DebugCloseDoor(stairs.DoorId);
+                await Wait(0.4);
+                Shot("floors_stairs_closed");
+                stairDoor.AddBarricade();
+                stairDoor.AddBarricade();
+                await Wait(0.4);
+                Shot("floors_stairs_barricaded");
+                stairDoor.RemoveBarricade();
+                stairDoor.RemoveBarricade();
+                world.DebugOpenDoor(stairs.DoorId);
+                await Wait(0.4);
+                Shot("floors_stairs_open");
+            }
+
             await Hold(GameInput.Up, 1.2);
             await Tap(GameInput.Interact);
             level++;

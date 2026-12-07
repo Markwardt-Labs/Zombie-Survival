@@ -63,7 +63,7 @@ public sealed partial class ZoneView
         switch (gate.Side)
         {
             case GateSide.North when gate.IsStairs:
-                Entities.AddChild(new StairsVisual(gate.Kind == GateKind.StairsUp) { Position = new Vector2(gate.Position, ZoneInfo.FloorTop + 2) });
+                Entities.AddChild(new StairsVisual(gate.Kind == GateKind.StairsUp, world.Door(gate.DoorId)) { Position = new Vector2(gate.Position, ZoneInfo.FloorTop + 2) });
                 break;
             case GateSide.North:
                 AddGateVisual(gate, GateStyle.WallDoor, new Vector2(gate.Position, ZoneInfo.FloorTop + 2), new Rect2(-14, -46, 28, 46), new Vector2(-18, -56));

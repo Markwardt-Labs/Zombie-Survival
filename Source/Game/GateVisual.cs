@@ -11,6 +11,9 @@ public enum GateStyle
 
     /// <summary>A door on the ground of a street's sidewalk, drawn only as a different patch of paving.</summary>
     Flush,
+
+    /// <summary>The door in the opening of a staircase: a full leaf when shut, swung aside to show the stairs when open, splinters when broken.</summary>
+    Stairwell,
 }
 
 /// <summary>Draws one side of a door: its leaf in the right open or shut art, planks nailed over it and the splintered hole once it is broken.</summary>
@@ -60,6 +63,12 @@ public sealed partial class GateVisual : Node2D
             return;
         }
 
+        if (style is GateStyle.Stairwell)
+        {
+            DrawStairwell();
+            return;
+        }
+
         if (door.Broken)
         {
             DrawBroken();
@@ -78,6 +87,11 @@ public sealed partial class GateVisual : Node2D
             return;
         }
 
+        DrawBoards();
+    }
+
+    private void DrawBoards()
+    {
         bool horizontal = true;
         for (int i = 0; i < door.Barricade; i++)
         {
@@ -115,6 +129,58 @@ public sealed partial class GateVisual : Node2D
         }
 
         QueueRedraw();
+    }
+
+    private void DrawStairwell()
+    {
+        Rect2 h = hole;
+        Color body = new(0.5f, 0.35f, 0.2f);
+        Color edge = new(0.16f, 0.1f, 0.07f);
+        if (door.Broken)
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                float x = h.Position.X + 1 + (i * (h.Size.X - 6) / 5f);
+                DrawRect(new Rect2(x, h.Position.Y + ((i * 7) % 5), 3, 5 + (i % 3 * 4)), new Color(0.45f, 0.3f, 0.16f));
+            }
+
+            DrawRect(new Rect2(h.Position.X, h.Position.Y, 5, 22), new Color(0.38f, 0.25f, 0.13f));
+            DrawRect(new Rect2(h.End.X - 14, h.End.Y - 3, 12, 3), new Color(0.5f, 0.34f, 0.18f));
+            DrawRect(new Rect2(h.Position.X + 6, h.End.Y - 2, 8, 2), new Color(0.35f, 0.22f, 0.12f));
+            return;
+        }
+
+        if (door.Open)
+        {
+            float x0 = h.Position.X;
+            Vector2[] leafShape = [new Vector2(x0, h.Position.Y), new Vector2(x0 + 8, h.Position.Y + 5), new Vector2(x0 + 8, h.End.Y - 2), new Vector2(x0, h.End.Y)];
+            DrawColoredPolygon(leafShape, body.Darkened(0.15f));
+            DrawPolyline([leafShape[0], leafShape[1], leafShape[2], leafShape[3]], edge, 1f);
+            DrawRect(new Rect2(x0 + 2, h.Position.Y + 14, 4, 12), body.Darkened(0.35f));
+            DrawRect(new Rect2(x0 + 5, h.Position.Y + 30, 2, 2), new Color(0.75f, 0.6f, 0.25f));
+            return;
+        }
+
+        DrawRect(h, edge);
+        Rect2 leafRect = h.Grow(-1f);
+        DrawRect(leafRect, body);
+        DrawRect(new Rect2(leafRect.Position.X, leafRect.Position.Y, leafRect.Size.X, 1), body.Lightened(0.25f));
+        DrawRect(new Rect2(leafRect.Position.X, leafRect.End.Y - 1, leafRect.Size.X, 1), body.Darkened(0.3f));
+        float half = leafRect.Size.X / 2f;
+        for (int panel = 0; panel < 2; panel++)
+        {
+            float px = leafRect.Position.X + 4 + (panel * half);
+            DrawRect(new Rect2(px, leafRect.Position.Y + 5, half - 8, 22), body.Darkened(0.22f));
+            DrawRect(new Rect2(px, leafRect.Position.Y + 32, half - 8, leafRect.Size.Y - 38), body.Darkened(0.22f));
+            DrawRect(new Rect2(px, leafRect.Position.Y + 5, half - 8, 1), edge);
+            DrawRect(new Rect2(px, leafRect.Position.Y + 32, half - 8, 1), edge);
+        }
+
+        DrawRect(new Rect2(h.Position.X, h.Position.Y + 10, 3, 5), edge);
+        DrawRect(new Rect2(h.Position.X, h.End.Y - 16, 3, 5), edge);
+        DrawRect(new Rect2(h.End.X - 9, h.Position.Y + 33, 5, 5), edge);
+        DrawRect(new Rect2(h.End.X - 8, h.Position.Y + 34, 3, 3), new Color(0.75f, 0.6f, 0.25f));
+        DrawBoards();
     }
 
     private void DrawPatch()

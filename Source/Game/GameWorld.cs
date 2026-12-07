@@ -256,6 +256,13 @@ public partial class GameWorld : Node2D
             }
 
             GateInfo gate = City.Gates[doorId];
+            if (gate.IsStairs)
+            {
+                door = new DoorState(doorwayHealth) { Open = StartsOpen(doorId) };
+                doors[doorId] = door;
+                return door;
+            }
+
             BuildingInfo? building = gate.BuildingId >= 0 ? City.Buildings[gate.BuildingId] : null;
             float health = gate.Kind switch
             {

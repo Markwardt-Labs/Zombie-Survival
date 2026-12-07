@@ -23,7 +23,7 @@ public partial class GameWorld
         return shift.Wrecked ? null : (shift.X, shift.FootY);
     }
 
-    /// <summary>Works out which furniture would be pushed against a door by someone standing at a point, or null when none can be or the door cannot take it.</summary>
+    /// <summary>Works out which furniture would be pushed against a door by someone standing at a point, or null when none can be or the door cannot take it. A stairwell door is never braced, because it has a room on each side.</summary>
     public BracePlan? PlanBrace(int doorId, Vector2 from)
     {
         if (!City.HasDoor(doorId))
@@ -51,7 +51,7 @@ public partial class GameWorld
         {
             GateInfo first = City.Gates[doorId];
             GateInfo second = City.Other(first);
-            gate = City.Zones[first.ZoneId].IsRoom ? first : City.Zones[second.ZoneId].IsRoom ? second : null;
+            gate = first.IsStairs ? null : City.Zones[first.ZoneId].IsRoom ? first : City.Zones[second.ZoneId].IsRoom ? second : null;
             if (gate == null)
             {
                 return null;

@@ -133,7 +133,7 @@ public sealed partial class CityMap
         return (a, b);
     }
 
-    /// <summary>Joins a room to the room above it with a staircase in the back wall of each.</summary>
+    /// <summary>Joins a room to the room above it with a staircase in the back wall of each. Both ends share one stairwell door, keyed by the id of the lower gate.</summary>
     public (GateInfo Up, GateInfo Down) ConnectStairs(ZoneInfo lower, float lowerPosition, ZoneInfo upper, float upperPosition, int buildingId)
     {
         GateInfo up = new() { Id = Gates.Count, ZoneId = lower.Id, Side = GateSide.North, Position = lowerPosition, Kind = GateKind.StairsUp, HalfWidth = 26, BuildingId = buildingId };
@@ -142,6 +142,8 @@ public sealed partial class CityMap
         Gates.Add(down);
         up.Target = down.Id;
         down.Target = up.Id;
+        up.DoorId = up.Id;
+        down.DoorId = up.Id;
         lower.Gates.Add(up);
         upper.Gates.Add(down);
         return (up, down);

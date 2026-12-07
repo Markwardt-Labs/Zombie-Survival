@@ -39,6 +39,34 @@ public class DoorBarricadeTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void ABarricadedStairwellDoorBlocksUseUntilItIsOpenedOrBroken()
+    {
+        DoorState door = new(70f);
+        door.Passable.ShouldBeFalse();
+        door.AddBarricade();
+        door.Passable.ShouldBeFalse();
+        door.Open = true;
+        door.Passable.ShouldBeTrue();
+        door.Open = false;
+        door.Hit(10000f);
+        door.Passable.ShouldBeTrue();
+    }
+
+    [Test]
+    public void EveryStairsGateOfTheSharedCitiesKeysAnExistingDoor()
+    {
+        foreach (int seed in new[] { 4, 15, 12345 })
+        {
+            CityMap map = TestCities.Get(seed);
+            foreach (GateInfo gate in map.Gates.Where(g => g.IsStairs))
+            {
+                map.HasDoor(gate.DoorId).ShouldBeTrue();
+                map.DoorwayOf(gate.DoorId).ShouldBeNull();
+            }
+        }
+    }
+
+    [Test]
     public void EveryFacadeReportsWhereItsDoorLeafIsAndPaintsNoBoards()
     {
         foreach (BuildingType type in Enum.GetValues<BuildingType>().Where(t => t != BuildingType.Manor))

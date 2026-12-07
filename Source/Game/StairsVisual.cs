@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Draws a staircase set into the back wall of a room, leading up or down, with an arrow above it.</summary>
+/// <summary>Draws a staircase set into the back wall of a room, leading up or down, with an arrow above it and the stairwell door over the opening.</summary>
 public sealed partial class StairsVisual : Node2D
 {
     private static readonly Color shaft = new(0.04f, 0.035f, 0.055f);
@@ -13,10 +13,14 @@ public sealed partial class StairsVisual : Node2D
 
     private readonly bool up;
 
-    /// <summary>Creates the stairs of a gate.</summary>
-    public StairsVisual(bool up)
+    /// <summary>The opening of the stairwell that its door fills.</summary>
+    public static readonly Rect2 Opening = new(-25, -58, 50, 58);
+
+    /// <summary>Creates the stairs of a gate with the shared door of the stairwell.</summary>
+    public StairsVisual(bool up, DoorState door)
     {
         this.up = up;
+        AddChild(new GateVisual(GateStyle.Stairwell, door, Opening, Vector2.Zero, false));
     }
 
     public override void _Draw()

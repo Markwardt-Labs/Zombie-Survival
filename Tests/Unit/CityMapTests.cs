@@ -83,6 +83,37 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void EveryStairsPairSharesOneStairwellDoor()
+    {
+        foreach (int seed in new[] { 4, 15, 12345 })
+        {
+            CityMap map = TestCities.Get(seed);
+            List<GateInfo> stairs = map.Gates.Where(g => g.IsStairs).ToList();
+            stairs.Count.ShouldBeGreaterThan(0);
+            foreach (GateInfo gate in stairs)
+            {
+                GateInfo other = map.Other(gate);
+                gate.HasDoor.ShouldBeTrue();
+                map.HasDoor(gate.DoorId).ShouldBeTrue();
+                other.DoorId.ShouldBe(gate.DoorId);
+                gate.DoorId.ShouldBe(Math.Min(gate.Id, other.Id));
+                map.Gates[gate.DoorId].Kind.ShouldBe(GateKind.StairsUp);
+            }
+        }
+    }
+
+    [Test]
+    public void ShutStairwellDoorsDoNotCutTheRouteBetweenFloors()
+    {
+        CityMap map = TestCities.Get(4);
+        BuildingInfo building = map.Buildings.First(b => !b.IsManor && b.Floors >= 2);
+        ZoneInfo ground = map.Zones[building.Rooms[0]];
+        ZoneInfo top = map.Zones[building.Rooms[^1]];
+        map.Distance(ground.Id, top.Id).ShouldBeGreaterThan(0);
+        map.NextGate(ground.Id, top.Id).ShouldNotBeNull();
+    }
+
+    [Test]
     public void EveryoneArrivesOnWalkableGround()
     {
         foreach (int seed in new[] { 4, 15, 12345 })

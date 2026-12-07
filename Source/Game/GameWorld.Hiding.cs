@@ -37,7 +37,6 @@ public partial class GameWorld
         }
 
         Local.SetHidden(false);
-        Hud.SetHiding(false);
         PlaySound("click", Local.Position, Local.Zone);
     }
 
@@ -49,7 +48,6 @@ public partial class GameWorld
         }
 
         Local.SetHidden(true);
-        Hud.SetHiding(true);
         PlaySound("door", Local.Position, Local.Zone, 0.5f);
     }
 

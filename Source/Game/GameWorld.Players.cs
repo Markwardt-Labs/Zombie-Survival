@@ -164,7 +164,6 @@ public partial class GameWorld
     /// <summary>Called on the machine of a player when they have just been killed.</summary>
     public void OnLocalPlayerDied(PlayerActor player)
     {
-        Hud.SetHiding(false);
         deathTimer = 0f;
         Hud.ShowDeath(true, false);
         PlaySound("hurt", player.Position, player.Zone, 1f);

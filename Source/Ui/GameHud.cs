@@ -38,7 +38,6 @@ public partial class GameHud : CanvasLayer
 
     private Button? respawnButton;
 
-    private readonly ColorRect hideShade = new() { Color = new Color(0f, 0f, 0.02f, 0.5f), MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
 
     private readonly Control connecting = new();
 
@@ -233,10 +232,6 @@ public partial class GameHud : CanvasLayer
         flashAlpha = color.A;
     }
 
-    /// <summary>Darkens the view while the player hides, as if peering out of the dark.</summary>
-    public void SetHiding(bool hiding)
-        => hideShade.Visible = hiding;
-
     /// <summary>Shows or hides the death screen. The respawn button stays disabled until the death has had a moment to sink in.</summary>
     public void ShowDeath(bool visible, bool ready)
     {
@@ -314,8 +309,6 @@ public partial class GameHud : CanvasLayer
     private void BuildOverlays()
     {
         flash.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        hideShade.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        root.AddChild(hideShade);
         root.AddChild(flash);
         death.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         death.Visible = false;

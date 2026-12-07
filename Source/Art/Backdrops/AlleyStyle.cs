@@ -1,9 +1,9 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The look of one alley: its wall material, the junk along each wall, what hangs overhead, how the far end closes, the light beyond and the ground. Every combination of the choices has its own key.</summary>
-internal readonly record struct AlleyStyle(int Wall, int Left, int Right, int Header, int Far, int Tint, int Floor)
+/// <summary>The look of one alley: the material of its back wall, the junk on each side, how the far end closes, the light beyond and the ground. Every combination of the choices has its own key.</summary>
+internal readonly record struct AlleyStyle(int Wall, int Left, int Right, int Far, int Tint, int Floor)
 {
-    public static readonly int Count = 5 * 4 * 4 * 4 * 4 * 4 * 3;
+    public static readonly int Count = 5 * 4 * 4 * 4 * 4 * 3;
 
     private static readonly Color[][] tones =
     [
@@ -32,7 +32,7 @@ internal readonly record struct AlleyStyle(int Wall, int Left, int Right, int He
     ];
 
     /// <summary>Gets a number below <see cref="Count"/> that identifies the style.</summary>
-    public int Key => Wall + (5 * (Left + (4 * (Right + (4 * (Header + (4 * (Far + (4 * (Tint + (4 * Floor)))))))))));
+    public int Key => Wall + (5 * (Left + (4 * (Right + (4 * (Far + (4 * (Tint + (4 * Floor)))))))));
 
     /// <summary>Gets the brick, block or paint tones of the walls.</summary>
     public Color[] Tones => tones[Wall];
@@ -60,13 +60,11 @@ internal readonly record struct AlleyStyle(int Wall, int Left, int Right, int He
         k /= 4;
         int right = k % 4;
         k /= 4;
-        int header = k % 4;
-        k /= 4;
         int far = k % 4;
         k /= 4;
         int tint = k % 4;
         k /= 4;
-        return new AlleyStyle(wall, left, right, header, far, tint, k % 3);
+        return new AlleyStyle(wall, left, right, far, tint, k % 3);
     }
 
     /// <summary>Picks a wall tone for a noise value.</summary>

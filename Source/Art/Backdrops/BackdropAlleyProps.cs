@@ -137,12 +137,12 @@ internal static partial class BackdropAlleys
         {
             int ya = lineY[row] + (row * 2);
             int yb = lineY[row] + 7 + (row * 2);
-            c.Line(7, ya, 65, yb, BackdropPalette.Hex(0x22222a));
+            c.Line(0, ya, 71, yb, BackdropPalette.Hex(0x22222a));
             int count = row == 0 ? 5 : 4;
             for (int i = 0; i < count; i++)
             {
                 float t = (i + 0.7f + (r.Randf() * 0.4f)) / (count + 0.6f);
-                int x = 8 + (int)(t * 56f);
+                int x = 3 + (int)(t * 62f);
                 int y = ya + (int)(t * (yb - ya));
                 Color color = BackdropPalette.Pick(r, cloth);
                 bool shirt = r.Randf() < 0.6f;
@@ -170,96 +170,34 @@ internal static partial class BackdropAlleys
 
     private static void Scaffold(PixelCanvas c, RandomNumberGenerator r)
     {
-        BackdropRamp pole = BackdropPalette.Steel;
-        float[] zs = [1.25f, 1.75f, 2.35f];
-        for (int i = 0; i < zs.Length; i++)
-        {
-            Vector2I a = Project(0.86f, 0.02f, zs[i]);
-            Vector2I b = Project(0.86f, 0.98f, zs[i]);
-            c.Line(a.X, a.Y, b.X, b.Y, BackdropPalette.Ink, 3);
-            c.Line(a.X, a.Y, b.X, b.Y, pole.Mid, 1);
-            c.Line(a.X - 1, a.Y, b.X - 1, b.Y, pole.Light, 1);
-        }
-
-        foreach (float h in new[] { 0.34f, 0.68f })
-        {
-            for (int i = 0; i + 1 < zs.Length; i++)
-            {
-                Vector2I a = Project(0.86f, h, zs[i]);
-                Vector2I b = Project(0.86f, h, zs[i + 1]);
-                Vector2I a2 = Project(0.62f, h, zs[i]);
-                Vector2I b2 = Project(0.62f, h, zs[i + 1]);
-                c.Polygon([a, b, b2, a2], BackdropPalette.Wood.Mid);
-                c.Line(a2.X, a2.Y, b2.X, b2.Y, BackdropPalette.Wood.Light);
-                c.Line(a.X, a.Y, b.X, b.Y, BackdropPalette.Wood.Dark);
-            }
-        }
-
-        Vector2I d0 = Project(0.86f, 0.02f, zs[0]);
-        Vector2I d1 = Project(0.86f, 0.34f, zs[1]);
-        c.Line(d0.X, d0.Y, d1.X, d1.Y, pole.Dark);
-        Vector2I p0 = Project(0.5f, 0f, 1.15f);
+        // Sandbags, planks and warning cones left by a stalled repair.
         BackdropRamp bag = BackdropRamp.Hex(0x7a7468);
-        c.Ellipse(p0.X - 4, p0.Y - 8, 12, 9, bag.Mid);
-        c.Rect(p0.X - 1, p0.Y - 7, 5, 1, bag.Light);
-        c.Frame(p0.X - 5, p0.Y - 9, 14, 11, BackdropPalette.Ink);
+        for (int i = 0; i < 5; i++)
+        {
+            int bx = 40 + ((i % 3) * 9) - ((i / 3) * 4);
+            int by = 164 - ((i / 3) * 6);
+            c.Ellipse(bx, by - 8, 12, 9, bag.Mid);
+            c.Rect(bx + 2, by - 7, 6, 1, bag.Light);
+            c.Rect(bx + 3, by - 2, 7, 1, bag.Dark);
+            c.Frame(bx - 1, by - 9, 14, 11, BackdropPalette.Ink);
+        }
+
+        BackdropRamp plank = BackdropPalette.Wood;
         for (int i = 0; i < 3; i++)
         {
-            int cx = 18 + (i * 7);
-            c.Rect(cx, 162 - (i % 2), 5, 3, BackdropPalette.Hazard.Mid.Shadowed(0.2f));
+            c.Rect(52, 140 + (i * 3), 16, 2, i == 1 ? plank.Dark : plank.Mid);
+            c.Rect(52, 140 + (i * 3), 16, 1, plank.Light);
         }
-    }
 
-    private static void HeaderVariant(PixelCanvas c, RandomNumberGenerator r)
-    {
-        switch (style.Header)
+        c.Rect(51, 139, 1, 10, BackdropPalette.Ink);
+        c.Rect(68, 139, 1, 10, BackdropPalette.Ink);
+        for (int i = 0; i < 3; i++)
         {
-            case 1:
-                c.Rect(6, 11, 60, 12, BackdropPalette.Ink);
-                c.Rect(6, 12, 60, 10, BackdropPalette.Steel.Mid.Shadowed(0.25f));
-                c.Rect(6, 12, 60, 2, BackdropPalette.Steel.Light);
-                c.Rect(6, 20, 60, 2, BackdropPalette.Steel.Dark);
-                c.Rect(6, 16, 60, 1, BackdropPalette.Steel.Dark);
-                for (int x = 9; x < 64; x += 5)
-                {
-                    c.Set(x, 13, BackdropPalette.Steel.Glint);
-                    c.Set(x, 21, BackdropPalette.Steel.Deep);
-                }
-
-                BackdropPaint.Streak(c, 20 + r.RandiRange(0, 30), 22, 7, BackdropPalette.Rust.Mid.WithAlpha(0.6f), r);
-                break;
-            case 2:
-                c.Rect(4, 8, 64, 17, BackdropPalette.Ink);
-                for (int x = 5; x < 67; x++)
-                {
-                    BackdropRamp roof = BackdropPalette.Rust;
-                    Color color = (x % 4) switch { 0 => roof.Light.Shadowed(0.2f), 1 => roof.Mid.Shadowed(0.15f), 2 => roof.Dark, _ => roof.Mid.Shadowed(0.3f) };
-                    c.Rect(x, 9, 1, 15, color.Mixed(BackdropPalette.IronDark.Mid, 0.3f));
-                }
-
-                c.Rect(4, 23, 64, 2, BackdropPalette.IronDark.Dark);
-                for (int i = 0; i < 4; i++)
-                {
-                    c.Rect(8 + r.RandiRange(0, 56), 11 + r.RandiRange(0, 8), 3, 2, BackdropPalette.Soot);
-                }
-
-                break;
-            case 3:
-                BackdropRamp cloth = BackdropRamp.Hex(BackdropPalette.Pick(r, [0x7a3a3a, 0x3a5a7a, 0x8a7a3a]));
-                int bx = 12 + r.RandiRange(0, 36);
-                c.Line(bx + 1, 29, bx + 1, 33, BackdropPalette.Ink);
-                c.Line(bx + 12, 29, bx + 12, 33, BackdropPalette.Ink);
-                c.Rect(bx - 1, 33, 15, 23, BackdropPalette.Ink);
-                c.Rect(bx, 34, 13, 21, cloth.Mid);
-                c.Rect(bx, 34, 13, 1, cloth.Light);
-                c.Rect(bx + 10, 35, 3, 20, cloth.Dark);
-                c.Rect(bx + 3, 40, 7, 2, cloth.Light);
-                c.Rect(bx + 3, 44, 7, 2, cloth.Dark);
-                c.Rect(bx + 5, 49, 3, 1, cloth.Light);
-                c.Rect(bx + 2, 53, 3, 2, new Color(0, 0, 0, 0));
-                break;
-            default:
-                break;
+            int cx = 10 + (i * 9);
+            int cy = 165 - (i % 2);
+            c.Polygon([new Vector2I(cx + 3, cy - 12), new Vector2I(cx + 6, cy - 12), new Vector2I(cx + 9, cy), new Vector2I(cx, cy)], BackdropPalette.Hazard.Mid.Shadowed(0.1f));
+            c.Rect(cx + 2, cy - 7, 5, 1, BackdropPalette.Soot);
+            c.Rect(cx - 1, cy, 11, 2, BackdropPalette.Soot);
         }
     }
 

@@ -34,7 +34,7 @@ public sealed partial class DoorLeaf : DoorwayPiece
         }
 
         float height = DoorFace.DoorHeight - 2f;
-        float start = side * (DoorFace.Half + 3f);
+        float start = side * (DoorFace.Half + 2f);
         Vector2 hinge = new(start, 0f);
         Vector2 end = new(start + (side * Width), -lean);
         Vector2 up = new(0, -height);
@@ -63,7 +63,7 @@ public sealed partial class DoorLeaf : DoorwayPiece
 
     private void DrawFragment()
     {
-        float start = side * (DoorFace.Half + 3f);
+        float start = side * (DoorFace.Half + 2f);
         Vector2 hinge = new(start, 0f);
         Vector2 lean = new(side * 9f, 3f);
         DrawColoredPolygon([hinge, hinge + lean, hinge + lean + new Vector2(0, -24), hinge + new Vector2(0, -34)], LeafDark);

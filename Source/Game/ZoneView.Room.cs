@@ -132,9 +132,9 @@ public sealed partial class ZoneView
     private void AddDoorFace(Doorway doorway)
     {
         DoorState door = world.Door(doorway.DoorId);
-        float foot = doorway.Y - doorway.HalfWidth + DoorFace.FootOffset;
-        Entities.AddChild(new DoorFace(door, doorway.DoorId) { Position = new Vector2(doorway.X, foot) });
-        Entities.AddChild(new DoorLeaf(door, doorway.Swing, doorway.DoorId) { Position = new Vector2(doorway.X, foot) });
+        float back = doorway.Y - doorway.HalfWidth;
+        Entities.AddChild(new DoorFace(door, doorway.HalfWidth * 2f, doorway.DoorId) { Position = new Vector2(doorway.X, doorway.Y + doorway.HalfWidth) });
+        Entities.AddChild(new DoorLeaf(door, doorway.Swing, doorway.DoorId) { Position = new Vector2(doorway.X, back + DoorFace.FootOffset) });
     }
 
     private void AddCrossWall(Doorway doorway)
@@ -154,7 +154,9 @@ public sealed partial class ZoneView
 
         Entities.AddChild(new CrossWall(8f, true) { Position = new Vector2(gapLeft - 8f, y) });
         Entities.AddChild(new CrossWall(8f, true) { Position = new Vector2(gapRight, y) });
-        Entities.AddChild(new CrossDoor(world.Door(doorway.DoorId), doorway.HalfWidth * 2f, doorway.Swing, doorway.DoorId) { Position = new Vector2(gapLeft, y) });
+        DoorState door = world.Door(doorway.DoorId);
+        Entities.AddChild(new CrossDoorLeaf(door, doorway.HalfWidth * 2f, doorway.Swing, doorway.DoorId) { Position = new Vector2(gapLeft, y - 1f) });
+        Entities.AddChild(new CrossDoor(door, doorway.HalfWidth * 2f, doorway.Swing) { Position = new Vector2(gapLeft, y) });
     }
 
     private void PaintRoom(DrawLayer layer)

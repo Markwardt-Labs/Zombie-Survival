@@ -49,6 +49,10 @@ public partial class GameHud : CanvasLayer
 
     private float bloodTarget;
 
+    private float tintAmount;
+
+    private float tintTarget;
+
     private float bannerTime;
 
     private float bannerSubTime;
@@ -103,6 +107,12 @@ public partial class GameHud : CanvasLayer
             bloodMaterial.SetShaderParameter("amount", bloodAmount);
         }
 
+        if (bloodMaterial != null && !Mathf.IsEqualApprox(tintAmount, tintTarget))
+        {
+            tintAmount = Mathf.MoveToward(tintAmount, tintTarget, dt * 0.6f);
+            bloodMaterial.SetShaderParameter("tint", tintAmount);
+        }
+
         if (flashAlpha > 0f)
         {
             flashAlpha = Math.Max(0f, flashAlpha - (dt * 1.4f));
@@ -129,19 +139,31 @@ public partial class GameHud : CanvasLayer
     public void SetFade(float amount)
         => fade.Color = new Color(0, 0, 0, amount);
 
-    /// <summary>Shows how hurt the player is as blood around the edges of the screen: none above 90 percent health, a little at 75, a decent amount at 50 and a lot at 25.</summary>
+    /// <summary>Returns the blood amount, from 0 to 1, for a fraction of full health: none above 90 percent, rising to full at 20 percent. The shader draws half as much blood as the amount first did.</summary>
+    public static float BloodFor(float fraction)
+        => Math.Clamp((0.9f - fraction) / 0.7f, 0f, 1f);
+
+    /// <summary>Returns the strength of the red tint over the whole view for a fraction of full health: none at 25 percent or more, a slight tint just below that and a little stronger toward zero.</summary>
+    public static float TintFor(float fraction)
+        => fraction >= 0.25f ? 0f : Math.Clamp(0.6f + (0.4f * (0.25f - fraction) / 0.25f), 0f, 1f);
+
+    /// <summary>Shows how hurt the player is as blood around the edges of the screen (none above 90 percent health, a little at 75, a decent amount at 50 and a lot at 25) and, below 25 percent, a slight red tint over the view.</summary>
     public void SetHealth(float healthValue)
     {
         float fraction = healthValue / PlayerActor.MaxHealth;
-        bloodTarget = Math.Clamp((0.9f - fraction) / 0.7f, 0f, 1f);
+        bloodTarget = BloodFor(fraction);
+        tintTarget = TintFor(fraction);
     }
 
-    /// <summary>Sets the blood amount at once, from 0 to 1.</summary>
-    public void SetBloodNow(float amount)
+    /// <summary>Sets the blood amount and red tint at once, each from 0 to 1.</summary>
+    public void SetBloodNow(float amount, float tint = 0f)
     {
         bloodTarget = amount;
         bloodAmount = amount;
+        tintTarget = tint;
+        tintAmount = tint;
         bloodMaterial?.SetShaderParameter("amount", amount);
+        bloodMaterial?.SetShaderParameter("tint", tint);
     }
 
     /// <summary>Shows the other players and their health.</summary>

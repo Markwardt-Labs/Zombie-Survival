@@ -187,4 +187,17 @@ public class LightingTests(Node testScene) : TestClass(testScene)
         window.ZIndex.ShouldBeGreaterThan(-2);
         window.QueueFree();
     }
+
+    [Test]
+    public void HurtScreenShowsBloodByHealthAndATintBelowAQuarter()
+    {
+        GameHud.BloodFor(1f).ShouldBe(0f);
+        GameHud.BloodFor(0.75f).ShouldBeGreaterThan(0f);
+        GameHud.BloodFor(0.5f).ShouldBeGreaterThan(GameHud.BloodFor(0.75f));
+        GameHud.BloodFor(0.25f).ShouldBeGreaterThan(GameHud.BloodFor(0.5f));
+        GameHud.TintFor(0.5f).ShouldBe(0f);
+        GameHud.TintFor(0.25f).ShouldBe(0f);
+        GameHud.TintFor(0.24f).ShouldBeGreaterThan(0f);
+        GameHud.TintFor(0f).ShouldBeGreaterThan(GameHud.TintFor(0.2f));
+    }
 }

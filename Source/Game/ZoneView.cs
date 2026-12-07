@@ -5,8 +5,6 @@ public sealed partial class ZoneView : Node2D
 {
     private readonly GameWorld world;
 
-    private readonly HashSet<int> searched = [];
-
     private readonly List<RoomWindow> roomWindows = [];
 
     private readonly List<FireLight> fires = [];
@@ -37,44 +35,6 @@ public sealed partial class ZoneView : Node2D
 
     /// <summary>Gets the node whose children are drawn back to front.</summary>
     public Node2D Entities { get; }
-
-    /// <summary>Marks a container as searched so it no longer shows a marker.</summary>
-    public void MarkSearched(int containerId)
-    {
-        searched.Add(containerId);
-        QueueRedraw();
-    }
-
-    public override void _Draw()
-    {
-        if (!Zone.IsRoom)
-        {
-            return;
-        }
-
-        float pulse = 0.55f + (0.45f * MathF.Sin((float)Time.GetTicksMsec() / 260f));
-        foreach (ContainerInfo container in Zone.Containers)
-        {
-            if (searched.Contains(container.Id))
-            {
-                continue;
-            }
-
-            PlacedProp prop = Zone.Props[container.PropIndex];
-            Vector2 at = new(prop.X, prop.FootY - prop.Def.Height - (prop.Def.Placement == PropPlacement.Wall ? prop.Def.WallHeight - 2 : 0) - 4);
-            DrawRect(new Rect2(at.X - 1, at.Y - 2, 3, 3), new Color(1f, 0.85f, 0.4f, pulse));
-            DrawRect(new Rect2(at.X, at.Y - 3, 1, 5), new Color(1f, 0.95f, 0.7f, pulse * 0.7f));
-            DrawRect(new Rect2(at.X - 2, at.Y - 1, 5, 1), new Color(1f, 0.95f, 0.7f, pulse * 0.7f));
-        }
-    }
-
-    public override void _Process(double delta)
-    {
-        if (Visible && Zone.IsRoom)
-        {
-            QueueRedraw();
-        }
-    }
 
     private Sprite2D AddSprite(Texture2D texture, Vector2 foot, bool flip = false, Node2D? parent = null)
     {

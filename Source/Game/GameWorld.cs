@@ -198,13 +198,6 @@ public partial class GameWorld : Node2D
             view = new ZoneView(this, info) { Visible = Local != null && Local.Zone == zone };
             AddChild(view);
             views[zone] = view;
-            foreach (ContainerInfo container in info.Containers)
-            {
-                if (searchedSet.Contains(ContainerKey(zone, container.Id)))
-                {
-                    view.MarkSearched(container.Id);
-                }
-            }
         }
 
         return view;

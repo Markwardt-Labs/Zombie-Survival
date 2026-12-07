@@ -159,7 +159,7 @@ public partial class GameHud
         button.AddThemeStyleboxOverride("pressed", UiKit.Box(new Color(0.2f, 0.14f, 0.12f), UiKit.Accent, 2, 0, 2));
         if (stack != null)
         {
-            TextureRect icon = new() { Texture = ArtLibrary.ItemIcon(stack.Id), Position = new Vector2(8, 8), Size = new Vector2(24, 24), MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
+            TextureRect icon = new() { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, Texture = ArtLibrary.ItemIcon(stack.Id), Position = new Vector2(8, 8), Size = new Vector2(24, 24), MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
             button.AddChild(icon);
             if (stack.Count > 1)
             {

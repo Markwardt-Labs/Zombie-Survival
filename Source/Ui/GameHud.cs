@@ -362,7 +362,7 @@ public partial class GameHud : CanvasLayer
         slot.AddChild(back);
         if (stack != null)
         {
-            TextureRect icon = new() { Texture = ArtLibrary.ItemIcon(stack.Id), Position = new Vector2(weapon ? 16 : 4, 4), Size = new Vector2(16, 16), MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
+            TextureRect icon = new() { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, Texture = ArtLibrary.ItemIcon(stack.Id), Position = new Vector2(weapon ? 16 : 4, 4), Size = new Vector2(16, 16), MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
             slot.AddChild(icon);
             if (stack.Count > 1)
             {

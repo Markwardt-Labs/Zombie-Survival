@@ -132,6 +132,7 @@ public sealed partial class ZoneView
         {
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
             AddShadowed(ArtLibrary.StreetProp(prop.Id, prop.Seed), prop.Position, def.FootWidth, prop.Flip, items);
+            TagStreetContainer(items, prop);
             if (prop.Id == "trash_can" && SeededRandom.From(prop.Seed, 77).Chance(0.4f))
             {
                 chunk.Fires.Add(AddFire(items, prop.Position, 100f, 1f, false, prop.Seed));

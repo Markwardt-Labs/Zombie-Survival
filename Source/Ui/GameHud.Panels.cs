@@ -76,15 +76,17 @@ public partial class GameHud
         }
 
         box.AddChild(UiKit.Button("Character", OpenCharacter, 0, 28));
-        box.AddChild(UiKit.Button("Settings", () => Open(new ModalPanel("Settings", _ => SettingsForm.Build(), ClosePanel)), 0, 28));
+        box.AddChild(UiKit.Button("Settings", OpenSettings, 0, 28));
         box.AddChild(UiKit.Button("Leave to menu", () => world.LeaveToMenu(), 0, 28));
-        box.AddChild(new HSeparator());
-        box.AddChild(UiKit.Label("Move  WASD    Sprint  Shift", 11, UiKit.Muted));
-        box.AddChild(UiKit.Label("Attack  Space / Click    Interact  E", 11, UiKit.Muted));
-        box.AddChild(UiKit.Label("Barricade  R    Unbarricade  X    Push furniture  C    Heal  Q    Items  1 to 8", 11, UiKit.Muted));
-        box.AddChild(UiKit.Label("Inventory  Tab    Survey and compass  B    People  N    Pause  Esc", 11, UiKit.Muted));
-        box.AddChild(UiKit.Label("Skills  K    Journal  J  (requests, notes, goals, stats, awards, hints)", 11, UiKit.Muted));
-        box.AddChild(UiKit.Label("Reload gun or bow  T", 11, UiKit.Muted));
+        if (GameSettings.Current.ShowKeyHints)
+        {
+            box.AddChild(new HSeparator());
+            foreach (string line in KeyBindings.PauseHints(name => KeyBindings.KeyName(KeyBindings.Table.Get(name, 0))))
+            {
+                box.AddChild(UiKit.Label(line, 11, UiKit.Muted));
+            }
+        }
+
         return box;
     }
 

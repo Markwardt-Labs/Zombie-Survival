@@ -110,7 +110,7 @@ public partial class GameWorld
         Requests.Add(request);
         BroadcastBanner($"{member.Name} asks for help", requestColor, 3f);
         BroadcastCue("ping");
-        BroadcastNotice($"{member.Name}: {RequestRules.Text(request, PlaceName(request.Building))} Press J for the journal.");
+        BroadcastNotice($"{member.Name}: {RequestRules.Text(request, PlaceName(request.Building))} It is in your journal.");
         return true;
     }
 

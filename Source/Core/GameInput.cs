@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Registers the input actions in code so no editor setup is needed.</summary>
+/// <summary>Registers the input actions in code so no editor setup is needed. The keyboard keys come from <see cref="KeyBindings"/>; mouse and gamepad events are fixed here.</summary>
 public static class GameInput
 {
     public static readonly StringName Left = "move_left";
@@ -52,26 +52,13 @@ public static class GameInput
             return;
         }
 
-        Add(Left, Key.A, Key.Left);
-        Add(Right, Key.D, Key.Right);
-        Add(Up, Key.W, Key.Up);
-        Add(Down, Key.S, Key.Down);
-        Add(Sprint, Key.Shift);
-        Add(Attack, Key.Space);
-        Add(Interact, Key.E);
-        Add(Inventory, Key.Tab, Key.I);
-        Add(QuickHeal, Key.Q);
-        Add(Pause, Key.Escape);
-        Add(Secondary, Key.R);
-        Add(Flashlight, Key.F);
-        Add(Unbarricade, Key.X);
-        Add(Brace, Key.C);
-        Add(Survey, Key.B);
-        Add(People, Key.N);
-        Add(Party, Key.Y);
-        Add(Skills, Key.K);
-        Add(Journal, Key.J);
-        Add(Reload, Key.T);
+        foreach (KeyAction action in KeyBindings.Catalog.Where(k => !k.Locked))
+        {
+            InputMap.AddAction(action.Name, 0.3f);
+        }
+
+        InputMap.AddAction(Pause, 0.3f);
+        InputMap.ActionAddEvent(Pause, new InputEventKey { PhysicalKeycode = Key.Escape });
         InputEventMouseButton click = new() { ButtonIndex = MouseButton.Left };
         InputMap.ActionAddEvent(Attack, click);
         AddPad(Left, JoyAxis.LeftX, -1f);
@@ -85,15 +72,7 @@ public static class GameInput
         AddButton(Pause, JoyButton.Start);
         AddButton(QuickHeal, JoyButton.B);
         AddButton(Flashlight, JoyButton.LeftShoulder);
-    }
-
-    private static void Add(StringName action, params Key[] keys)
-    {
-        InputMap.AddAction(action, 0.3f);
-        foreach (Key key in keys)
-        {
-            InputMap.ActionAddEvent(action, new InputEventKey { PhysicalKeycode = key });
-        }
+        KeyBindings.Apply();
     }
 
     private static void AddPad(StringName action, JoyAxis axis, float value)

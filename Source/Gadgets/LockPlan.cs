@@ -12,7 +12,7 @@ public static class LockPlan
 
     /// <summary>Returns whether a kind of container has a lid or a door a lock fits: open furniture such as fridges, shelves, bookcases and counters cannot be locked.</summary>
     public static bool Lockable(ContainerKind kind)
-        => kind is not (ContainerKind.None or ContainerKind.Fridge or ContainerKind.Shelf or ContainerKind.Bookcase or ContainerKind.Counter or ContainerKind.Safe);
+        => kind is not (ContainerKind.None or ContainerKind.Fridge or ContainerKind.Shelf or ContainerKind.Bookcase or ContainerKind.Counter or ContainerKind.Safe or ContainerKind.Dumpster or ContainerKind.Vending or ContainerKind.Luggage or ContainerKind.Kiosk or ContainerKind.CrashCart);
 
     /// <summary>Returns how a container is shut. Safes always need a key; other containers are locked at the rate of their district.</summary>
     public static LockKind KindOf(int seed, int zone, int container, District district, ContainerKind kind)

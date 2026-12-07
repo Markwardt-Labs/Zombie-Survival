@@ -16,10 +16,11 @@ public static class BaseMarkerArt
     /// <summary>Returns the texture of a piece; the flag comes in a green and a grey look.</summary>
     public static Texture2D Get(MarkerPiece piece, bool flagManned = true)
     {
-        string key = $"{piece}{(piece == MarkerPiece.Flag && flagManned ? "+" : string.Empty)}";
+        bool colorblind = piece == MarkerPiece.Flag && GameSettings.Current.ColorblindMarkers;
+        string key = $"{piece}{(piece == MarkerPiece.Flag && flagManned ? "+" : string.Empty)}{(colorblind ? "cb" : string.Empty)}";
         if (!cache.TryGetValue(key, out Texture2D? texture))
         {
-            texture = Paint(piece, flagManned).ToTexture();
+            texture = Paint(piece, flagManned, colorblind).ToTexture();
             cache[key] = texture;
         }
 
@@ -43,7 +44,7 @@ public static class BaseMarkerArt
     }
 
     /// <summary>Returns a canvas painted for a piece, for tests and galleries.</summary>
-    public static PixelCanvas Paint(MarkerPiece piece, bool flagManned = true)
+    public static PixelCanvas Paint(MarkerPiece piece, bool flagManned = true, bool colorblind = false)
         => piece switch
         {
             MarkerPiece.Banner => PaintBanner(),
@@ -58,7 +59,7 @@ public static class BaseMarkerArt
             MarkerPiece.Beacon => PaintBeacon(),
             MarkerPiece.Siren => PaintSiren(),
             MarkerPiece.CrossSign => PaintCrossSign(),
-            MarkerPiece.Flag => PaintFlag(flagManned),
+            MarkerPiece.Flag => PaintFlag(flagManned, colorblind),
             MarkerPiece.LostCross => PaintLostCross(),
             _ => PaintLantern(),
         };
@@ -320,10 +321,11 @@ public static class BaseMarkerArt
         return c;
     }
 
-    private static PixelCanvas PaintFlag(bool manned)
+    private static PixelCanvas PaintFlag(bool manned, bool colorblind)
     {
         PixelCanvas c = new(20, 34);
-        Color cloth = manned ? new Color(0.3f, 0.68f, 0.32f) : new Color(0.5f, 0.5f, 0.52f);
+        Color mannedColor = colorblind ? new Color(0.2f, 0.5f, 0.95f) : new Color(0.3f, 0.68f, 0.32f);
+        Color cloth = manned ? mannedColor : new Color(0.5f, 0.5f, 0.52f);
         c.Rect(9, 4, 2, 30, metal);
         c.Rect(9, 4, 1, 30, metal.Lightened(0.2f));
         c.Rect(6, 31, 8, 3, new Color(0.4f, 0.37f, 0.36f));
@@ -331,6 +333,13 @@ public static class BaseMarkerArt
         c.Polygon([new Vector2I(11, 5), new Vector2I(20, 9), new Vector2I(11, 14)], cloth);
         c.Polygon([new Vector2I(11, 5), new Vector2I(18, 8), new Vector2I(11, 9)], cloth.Lightened(0.15f));
         c.Line(11, 14, 20, 9, cloth.Darkened(0.25f));
+        if (colorblind && manned)
+        {
+            // A white tick tells manned apart without relying on the color.
+            c.Line(13, 9, 14, 10, Colors.White);
+            c.Line(14, 10, 17, 8, Colors.White);
+        }
+
         return c;
     }
 

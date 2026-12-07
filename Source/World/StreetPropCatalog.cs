@@ -108,6 +108,7 @@ public static partial class StreetPropCatalog
             New("flood_water", 80, 12, 10, 0, blocks: false, road: true),
         ];
         list.AddRange(Districts());
+        list.AddRange(Containers());
         return list.ToDictionary(p => p.Id);
     }
 

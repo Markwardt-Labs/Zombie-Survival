@@ -7,15 +7,50 @@ public sealed class GameSettings
 
     private static DisplayServer.WindowMode modeBeforeFullscreen = DisplayServer.WindowMode.Windowed;
 
+    private static bool windowSized;
+
     public static GameSettings Current => current ??= Load();
 
     public float MasterVolume { get; set; } = 0.8f;
 
     public float MusicVolume { get; set; } = 0.6f;
 
+    /// <summary>Gets or sets the volume of sound effects, from 0 to 1.</summary>
+    public float EffectsVolume { get; set; } = 0.8f;
+
     public bool Fullscreen { get; set; }
 
+    /// <summary>Gets or sets whether the display waits for the screen refresh.</summary>
+    public bool Vsync { get; set; } = true;
+
+    /// <summary>The window widths the player can pick, in pixels; the height follows at 16 to 9.</summary>
+    public static readonly int[] WindowWidths = [960, 1280, 1600, 1920];
+
+    /// <summary>Gets or sets the window width in pixels, or 0 to leave the window as the project sets it.</summary>
+    public int WindowWidth { get; set; }
+
     public bool ScreenShake { get; set; } = true;
+
+    /// <summary>Gets or sets the interface scale in percent, one of <see cref="UiScale.Steps"/>.</summary>
+    public int UiScalePercent { get; set; } = 100;
+
+    /// <summary>Gets or sets whether screen flashes are weakened or dropped.</summary>
+    public bool ReduceFlashing { get; set; }
+
+    /// <summary>Gets or sets whether interface text is two sizes larger.</summary>
+    public bool LargeText { get; set; }
+
+    /// <summary>Gets or sets whether interaction prompts get a dark box behind them.</summary>
+    public bool HighContrastPrompts { get; set; }
+
+    /// <summary>Gets or sets whether markers that tell manned and unmanned apart by color also use a shape and a color that red-green color blindness keeps apart.</summary>
+    public bool ColorblindMarkers { get; set; }
+
+    /// <summary>Gets or sets whether key names are shown in prompts and the pause menu.</summary>
+    public bool ShowKeyHints { get; set; } = true;
+
+    /// <summary>Gets or sets the changed key bindings by action name, as key names; actions left at their defaults are not listed.</summary>
+    public Dictionary<string, string[]>? Keys { get; set; } = [];
 
     /// <summary>Gets or sets whether survivors, enemies and traders show short speech bubbles.</summary>
     public bool Barks { get; set; } = true;
@@ -40,17 +75,44 @@ public sealed class GameSettings
         set => Look = value.Encode();
     }
 
-    /// <summary>Applies volume and window settings to the engine.</summary>
+    /// <summary>Applies volume and window settings to the engine. The saved window size is only applied the first time, so a window the player resized by hand is left alone afterwards.</summary>
     public void Apply()
     {
-        int bus = AudioServer.GetBusIndex("Master");
-        AudioServer.SetBusVolumeDb(bus, Mathf.LinearToDb(Math.Max(0.0001f, MasterVolume)));
+        AudioBuses.Ensure();
+        AudioBuses.SetVolume("Master", MasterVolume);
+        AudioBuses.SetVolume(AudioBuses.Effects, EffectsVolume);
+        DisplayServer.WindowSetVsyncMode(Vsync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
         DisplayServer.WindowMode? mode = WindowModeToApply(Fullscreen, DisplayServer.WindowGetMode());
         if (mode != null)
         {
             DisplayServer.WindowSetMode(mode.Value);
         }
+
+        if (!windowSized)
+        {
+            windowSized = true;
+            ApplyWindowSize();
+        }
     }
+
+    /// <summary>Resizes the window to the saved width when it is a plain window.</summary>
+    public void ApplyWindowSize()
+    {
+        if (WindowWidth <= 0 || DisplayServer.WindowGetMode() != DisplayServer.WindowMode.Windowed)
+        {
+            return;
+        }
+
+        Vector2I size = WindowSizeFor(WindowWidth);
+        if (DisplayServer.WindowGetSize() != size)
+        {
+            DisplayServer.WindowSetSize(size);
+        }
+    }
+
+    /// <summary>Returns the window size for a width at 16 to 9.</summary>
+    public static Vector2I WindowSizeFor(int width)
+        => new(width, width * 9 / 16);
 
     /// <summary>Works out whether the window mode has to change for the fullscreen setting; null means leave it alone, so a window the player maximized stays maximized.</summary>
     public static DisplayServer.WindowMode? WindowModeToApply(bool fullscreen, DisplayServer.WindowMode current)

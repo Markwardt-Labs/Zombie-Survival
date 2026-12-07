@@ -21,6 +21,10 @@ public static class UiKit
 
     private static FontFile? bodyFont;
 
+    private static readonly List<WeakReference<Control>> sized = [];
+
+    private static int pruneAt = 256;
+
     public static FontFile TitleFont => titleFont ??= GD.Load<FontFile>("res://Assets/Interface/Fonts/Cinzel.ttf");
 
     public static FontFile BodyFont => bodyFont ??= GD.Load<FontFile>("res://Assets/Interface/Fonts/AlegreyaSans-Bold.ttf");
@@ -32,7 +36,7 @@ public static class UiKit
     public static Label Label(string text, int size = 14, Color? color = null, bool title = false, HorizontalAlignment align = HorizontalAlignment.Left)
     {
         Label label = new() { Text = text, HorizontalAlignment = align, MouseFilter = Control.MouseFilterEnum.Ignore };
-        label.AddThemeFontSizeOverride("font_size", size);
+        SetSize(label, size);
         label.AddThemeColorOverride("font_color", color ?? Text);
         if (title)
         {
@@ -40,6 +44,44 @@ public static class UiKit
         }
 
         return label;
+    }
+
+    /// <summary>Sets the base font size of a control. The larger text setting adds to it, now and whenever <see cref="ApplyTextSize"/> runs.</summary>
+    public static void SetSize(Control control, int size)
+    {
+        control.SetMeta("base_size", size);
+        control.AddThemeFontSizeOverride("font_size", Accessibility.FontSize(size, GameSettings.Current.LargeText));
+        sized.Add(new WeakReference<Control>(control));
+        if (sized.Count >= pruneAt)
+        {
+            sized.RemoveAll(reference => !reference.TryGetTarget(out Control? target) || !GodotObject.IsInstanceValid(target));
+            pruneAt = Math.Max(256, sized.Count * 2);
+        }
+    }
+
+    /// <summary>Applies the larger text setting to every control made with <see cref="SetSize"/> and to the shared theme.</summary>
+    public static void ApplyTextSize()
+    {
+        bool large = GameSettings.Current.LargeText;
+        foreach (WeakReference<Control> reference in sized)
+        {
+            if (reference.TryGetTarget(out Control? control) && GodotObject.IsInstanceValid(control) && control.HasMeta("base_size"))
+            {
+                control.AddThemeFontSizeOverride("font_size", Accessibility.FontSize((int)control.GetMeta("base_size"), large));
+            }
+        }
+
+        Theme.DefaultFontSize = Accessibility.FontSize(14, large);
+        Theme.SetFontSize("font_size", "Button", Accessibility.FontSize(15, large));
+    }
+
+    /// <summary>Creates a check box with the shared small text.</summary>
+    public static CheckBox Check(string text, bool value, Action<bool> changed)
+    {
+        CheckBox check = new() { Text = text, ButtonPressed = value, FocusMode = Control.FocusModeEnum.None };
+        SetSize(check, 13);
+        check.Toggled += pressed => changed(pressed);
+        return check;
     }
 
     /// <summary>Creates a button that calls an action when pressed.</summary>
@@ -80,13 +122,14 @@ public static class UiKit
 
     private static Theme BuildTheme()
     {
-        Theme built = new() { DefaultFont = BodyFont, DefaultFontSize = 14 };
+        bool large = GameSettings.Current.LargeText;
+        Theme built = new() { DefaultFont = BodyFont, DefaultFontSize = Accessibility.FontSize(14, large) };
         built.SetColor("font_color", "Label", Text);
         built.SetColor("font_color", "Button", Text);
         built.SetColor("font_hover_color", "Button", Accent);
         built.SetColor("font_pressed_color", "Button", Accent);
         built.SetColor("font_disabled_color", "Button", new Color(0.4f, 0.38f, 0.38f));
-        built.SetFontSize("font_size", "Button", 15);
+        built.SetFontSize("font_size", "Button", Accessibility.FontSize(15, large));
         built.SetStylebox("normal", "Button", Box(new Color(0.16f, 0.13f, 0.14f), new Color(0.38f, 0.27f, 0.18f), 2, 6));
         built.SetStylebox("hover", "Button", Box(new Color(0.24f, 0.17f, 0.14f), Accent, 2, 6));
         built.SetStylebox("pressed", "Button", Box(new Color(0.3f, 0.2f, 0.14f), Accent, 2, 6));

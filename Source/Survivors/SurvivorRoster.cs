@@ -15,6 +15,9 @@ public sealed class SurvivorRoster(CampaignState campaign)
     /// <summary>The number of missed meals after which a survivor leaves.</summary>
     public static readonly int LeaveAfterMissed = 3;
 
+    /// <summary>The beans the Garden Beds project adds to every harvest, on top of the farmers.</summary>
+    public static readonly float GardenBeans = 0.5f;
+
     /// <summary>The number of survivors the base holds with no food source.</summary>
     public static readonly int BaseCapacity = 2;
 
@@ -55,11 +58,11 @@ public sealed class SurvivorRoster(CampaignState campaign)
     /// <summary>Gets the engineering level from the engineers at work, a mechanic counting double, plus 2 for an engineer specialist. For the crafting system.</summary>
     public int EngineerLevel => Total(SurvivorRole.Engineer) + (HasSpecialist(Specialist.Engineer) ? SpecialistCatalog.EngineerLevel : 0);
 
-    /// <summary>Gets the beans the farmers bring in each <see cref="FarmInterval"/>.</summary>
-    public int FarmYield => Total(SurvivorRole.Farmer);
+    /// <summary>Gets the beans the farmers and the garden bring in each <see cref="FarmInterval"/>.</summary>
+    public int FarmYield => (int)MathF.Round(FarmYieldExact, MidpointRounding.AwayFromZero);
 
-    /// <summary>Gets the beans of each harvest with the extra work of loyal survivors, not rounded.</summary>
-    public float FarmYieldExact => Exact(SurvivorRole.Farmer);
+    /// <summary>Gets the beans of each harvest with the extra work of loyal survivors and the Garden Beds project, not rounded.</summary>
+    public float FarmYieldExact => Exact(SurvivorRole.Farmer) + (campaign.HasProject(BaseProjects.Garden) ? GardenBeans : 0f);
 
     /// <summary>Gets or sets the extra share of work a survivor does, such as 0.25 for the loyal ones. The requests set it.</summary>
     public Func<SurvivorMember, float> LoyaltyBonus { get; set; } = _ => 0f;

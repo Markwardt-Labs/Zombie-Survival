@@ -312,6 +312,7 @@ public sealed partial class CityMap
         PlaceDistrictProps();
 
         PlaceYardScenery();
+        StreetContainers.Plan(this);
         NumberDoorways();
     }
 

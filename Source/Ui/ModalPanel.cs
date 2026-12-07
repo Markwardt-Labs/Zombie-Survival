@@ -44,7 +44,7 @@ public partial class ModalPanel : Control
     /// <summary>Gets the title.</summary>
     public string Title => title;
 
-    /// <summary>Gets how many pixels taller the panel wants to be than the screen allows, or zero when it fits.</summary>
+    /// <summary>Gets how many pixels taller the panel wants to be than the screen allows at its own size, or zero when it fits; the panel is drawn smaller than the interface scale when it does not.</summary>
     public float Overflow => Math.Max(0f, frame.GetCombinedMinimumSize().Y - (GetViewportRect().Size.Y - ScreenMargin));
 
     /// <summary>Gets where the frame is drawn on the screen, after scaling.</summary>
@@ -61,15 +61,15 @@ public partial class ModalPanel : Control
 
     /// <summary>Returns the scale that makes a panel of a size fit a screen of a size, never above one.</summary>
     public static float FitScale(Vector2 panel, Vector2 screen)
-        => panel.X <= 0f || panel.Y <= 0f ? 1f : Math.Min(1f, Math.Min((screen.X - ScreenMargin) / panel.X, (screen.Y - ScreenMargin) / panel.Y));
+        => UiScale.PanelScale(panel, screen, 1f, ScreenMargin);
 
     public override void _Process(double delta)
     {
         Vector2 screen = GetViewportRect().Size;
         Vector2 size = frame.GetCombinedMinimumSize();
-        float scale = FitScale(size, screen);
+        float scale = UiScale.PanelScale(size, screen, UiScale.Factor, ScreenMargin);
         frame.Scale = new Vector2(scale, scale);
-        if (scale < 1f)
+        if (!Mathf.IsEqualApprox(scale, 1f))
         {
             // The centering container is never smaller than the panel, so a tall panel starts at the top edge and has to be scaled about the screen centre.
             frame.PivotOffset = ((screen / 2f) - frame.Position - (size / 2f * scale)) / (1f - scale);

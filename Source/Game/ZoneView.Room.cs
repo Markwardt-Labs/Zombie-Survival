@@ -34,6 +34,7 @@ public sealed partial class ZoneView
             }
 
             holder.AddChild(sprite);
+            AddSecretOverlay(prop, holder, sprite);
             Entities.AddChild(holder);
             if (prop.Def.Id == "manor_fireplace")
             {

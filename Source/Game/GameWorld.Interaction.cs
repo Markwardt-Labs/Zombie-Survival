@@ -129,6 +129,11 @@ public partial class GameWorld
             return eventSite;
         }
 
+        if (StreetSearchInteraction(zone, position) is { } streetSearch)
+        {
+            return streetSearch;
+        }
+
         if (ShelterInteraction(zone) is { } shelter)
         {
             return shelter;
@@ -184,7 +189,7 @@ public partial class GameWorld
             }
         }
 
-        return ContainerInteraction(zone, position);
+        return ContainerInteraction(zone, position) ?? SecretInteraction(zone, position);
     }
 
     private Interaction ManorInteraction(ManorSpecial special)
@@ -272,7 +277,13 @@ public partial class GameWorld
     private void HostSearch(int peer, int zoneId, int containerId)
     {
         ZoneInfo zone = City.Zones[zoneId];
-        if (!zone.IsRoom || containerId < 0 || containerId >= zone.Containers.Count)
+        if (!zone.IsRoom)
+        {
+            HostStreetSearch(peer, zone, containerId);
+            return;
+        }
+
+        if (containerId < 0 || containerId >= zone.Containers.Count)
         {
             return;
         }
@@ -335,6 +346,7 @@ public partial class GameWorld
     private void MarkSearched(int zoneId, int containerId)
     {
         searchedSet.Add(ContainerKey(zoneId, containerId));
+        RefreshSearchedLook(zoneId, containerId);
     }
 
     /// <summary>Uses or equips the item in a bag slot.</summary>

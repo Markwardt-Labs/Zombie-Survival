@@ -85,6 +85,7 @@ public partial class GameHud : CanvasLayer
     public override void _Process(double delta)
     {
         float dt = (float)delta;
+        ApplyUiScale();
         if (bannerTime > 0f)
         {
             bannerTime -= dt;
@@ -199,8 +200,7 @@ public partial class GameHud : CanvasLayer
     /// <summary>Shows the interaction prompt.</summary>
     public void SetPrompt(string? text, string? secondary)
     {
-        promptLabel.Text = text ?? string.Empty;
-        promptSecondary.Text = secondary ?? string.Empty;
+        ShowPrompts(text, secondary);
     }
 
     /// <summary>Shows search progress, or hides it with null.</summary>
@@ -230,6 +230,7 @@ public partial class GameHud : CanvasLayer
     /// <summary>Flashes the screen a color.</summary>
     public void Flash(Color color)
     {
+        color = Accessibility.Flash(color, GameSettings.Current.ReduceFlashing);
         flash.Color = color;
         flashAlpha = color.A;
     }
@@ -238,7 +239,7 @@ public partial class GameHud : CanvasLayer
     public void ShowDeath(bool visible, bool ready)
     {
         death.Visible = visible;
-        deathCount.Text = ready ? "Press E or click Respawn" : string.Empty;
+        deathCount.Text = !ready ? string.Empty : GameSettings.Current.ShowKeyHints ? $"Press {KeyBindings.Label(GameInput.Interact)} or click Respawn" : "Click Respawn";
         if (respawnButton != null)
         {
             respawnButton.Disabled = !ready;

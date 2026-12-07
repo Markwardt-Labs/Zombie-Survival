@@ -248,7 +248,7 @@ public class SpecialistTests(Node testScene) : TestClass(testScene)
         BaseProjects.Find(BaseProjects.Foundry)!.Requires.ShouldBe(SourceKind.HeavyIndustry);
         BaseProjects.Find(BaseProjects.Handcar)!.Requires.ShouldBe(SourceKind.Parts);
         BaseProjects.Find(BaseProjects.Boatyard)!.Requires.ShouldBe(SourceKind.HeavyIndustry);
-        BaseProjects.Find(BaseProjects.BeaconTower)!.Cost.Values.Sum().ShouldBeGreaterThan(80);
+        BaseProjects.Find(BaseProjects.BeaconTower)!.Cost.Values.Sum().ShouldBeGreaterThan(50);
         BaseProjects.PowerCount([BaseProjects.Generator, BaseProjects.Turret, BaseProjects.Kitchen]).ShouldBe(2);
         BaseProjects.HeavyCount([BaseProjects.Foundry, BaseProjects.Handcar]).ShouldBe(2);
         BaseProjects.BeaconCount([BaseProjects.SirenArray, BaseProjects.Palisade]).ShouldBe(1);

@@ -10,7 +10,7 @@ public static class BeaconPlan
     /// <summary>The seconds the base has to put down the whole raid before the remaining zombies overrun it.</summary>
     public static readonly float TimeLimit = 540f;
 
-    public static readonly float DefenseTick = 4f;
+    public static readonly float DefenseTick = 10f;
 
     /// <summary>The share of the storage lost when the base is overrun.</summary>
     public static readonly float OverrunLoss = 0.35f;
@@ -47,7 +47,7 @@ public static class BeaconPlan
     public static int Kills(int defense, bool playersPresent)
     {
         int strength = playersPresent ? defense * 2 / 3 : defense;
-        return strength <= 0 ? 0 : (strength + 3) / 4;
+        return strength <= 0 ? 0 : strength / 12;
     }
 
     /// <summary>Returns how often a kind turns up in the raid: walkers and runners the most, a hive mother rarely and the warden never.</summary>

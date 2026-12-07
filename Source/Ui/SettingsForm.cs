@@ -1,42 +1,111 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The settings controls shared by the main menu and the pause menu.</summary>
-public static class SettingsForm
+/// <summary>The settings controls shared by the main menu and the pause menu: sound, display, accessibility and the key bindings in a scrolling list. Changes apply and save immediately.</summary>
+public sealed partial class SettingsForm : VBoxContainer
 {
-    /// <summary>Builds the form; changes apply and save immediately.</summary>
-    public static Control Build()
+    private static readonly float ChromeHeight = 84f;
+
+    private readonly ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+
+    private readonly VBoxContainer body = new();
+
+    private readonly List<Button> scaleButtons = [];
+
+    private Label? controlsHeading;
+
+    private Button? sizeButton;
+
+    private SettingsForm()
     {
         GameSettings settings = GameSettings.Current;
-        VBoxContainer box = new() { CustomMinimumSize = new Vector2(300, 0) };
-        box.AddThemeConstantOverride("separation", 8);
-        box.AddChild(Slider("Master volume", settings.MasterVolume, value =>
+        body.CustomMinimumSize = new Vector2(322, 0);
+        body.AddThemeConstantOverride("separation", 6);
+        scroll.AddChild(body);
+        AddChild(scroll);
+        Heading("Sound");
+        body.AddChild(Slider("Master volume", settings.MasterVolume, value =>
         {
             settings.MasterVolume = value;
             settings.Apply();
             settings.Save();
         }));
-        box.AddChild(Slider("Music volume", settings.MusicVolume, value =>
+        body.AddChild(Slider("Music volume", settings.MusicVolume, value =>
         {
             settings.MusicVolume = value;
             settings.Save();
         }));
-        box.AddChild(Check("Fullscreen", settings.Fullscreen, value =>
+        body.AddChild(Slider("Effects volume", settings.EffectsVolume, value =>
+        {
+            settings.EffectsVolume = value;
+            settings.Apply();
+            settings.Save();
+        }));
+        Heading("Display");
+        body.AddChild(UiKit.Check("Fullscreen", settings.Fullscreen, value =>
         {
             settings.Fullscreen = value;
             settings.Apply();
             settings.Save();
         }));
-        box.AddChild(Check("Screen shake", settings.ScreenShake, value =>
+        body.AddChild(UiKit.Check("Vsync", settings.Vsync, value =>
         {
-            settings.ScreenShake = value;
+            settings.Vsync = value;
+            settings.Apply();
             settings.Save();
         }));
-        box.AddChild(Check("Speech bubbles", settings.Barks, value =>
+        body.AddChild(WindowSizeRow(settings));
+        body.AddChild(ScaleRow(settings));
+        Heading("Accessibility");
+        body.AddChild(UiKit.Check("Screen shake", settings.ScreenShake, value => Change(settings, () => settings.ScreenShake = value)));
+        body.AddChild(UiKit.Check("Reduce screen flashing", settings.ReduceFlashing, value => Change(settings, () => settings.ReduceFlashing = value)));
+        body.AddChild(UiKit.Check("Larger text", settings.LargeText, value =>
         {
-            settings.Barks = value;
-            settings.Save();
+            Change(settings, () => settings.LargeText = value);
+            UiKit.ApplyTextSize();
         }));
-        return box;
+        body.AddChild(UiKit.Check("Dark box behind prompts", settings.HighContrastPrompts, value => Change(settings, () => settings.HighContrastPrompts = value)));
+        body.AddChild(UiKit.Check("Colorblind friendly markers", settings.ColorblindMarkers, value => Change(settings, () => settings.ColorblindMarkers = value)));
+        Heading("Gameplay");
+        body.AddChild(UiKit.Check("Show key hints", settings.ShowKeyHints, value => Change(settings, () => settings.ShowKeyHints = value)));
+        body.AddChild(UiKit.Check("Speech bubbles", settings.Barks, value => Change(settings, () => settings.Barks = value)));
+        controlsHeading = Heading("Controls");
+        body.AddChild(new KeyBindingsForm());
+    }
+
+    /// <summary>Builds the form; changes apply and save immediately.</summary>
+    public static Control Build()
+        => new SettingsForm();
+
+    /// <summary>Scrolls the list so the controls section is at the top.</summary>
+    public void ScrollToControls()
+        => scroll.ScrollVertical = (int)(controlsHeading?.Position.Y ?? 0f) - 2;
+
+    /// <summary>Scrolls the list so a control inside it is near the top.</summary>
+    public void ScrollTo(Control target)
+        => scroll.ScrollVertical = (int)((target.GlobalPosition.Y - body.GlobalPosition.Y) / Math.Max(0.01f, body.GetGlobalTransform().Scale.Y)) - 24;
+
+    public override void _Process(double delta)
+    {
+        float height = UiScale.ScrollHeight(GetViewportRect().Size.Y, UiScale.Factor, ChromeHeight + (GameSettings.Current.LargeText ? 6f : 0f), 110f);
+        if (!Mathf.IsEqualApprox(scroll.CustomMinimumSize.Y, height))
+        {
+            scroll.CustomMinimumSize = new Vector2(344, height);
+        }
+    }
+
+    private static void Change(GameSettings settings, Action change)
+    {
+        change();
+        KeyBindings.Touch();
+        settings.Save();
+    }
+
+    private Label Heading(string text)
+    {
+        Label label = UiKit.Label(text, 13, UiKit.Accent, true);
+        body.AddChild(label);
+        body.AddChild(new HSeparator());
+        return label;
     }
 
     private static Control Slider(string text, float value, Action<float> changed)
@@ -45,17 +114,73 @@ public static class SettingsForm
         Label label = UiKit.Label(text, 13);
         label.CustomMinimumSize = new Vector2(110, 0);
         row.AddChild(label);
-        HSlider slider = new() { MinValue = 0, MaxValue = 1, Step = 0.05, Value = value, CustomMinimumSize = new Vector2(170, 18), SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
-        slider.ValueChanged += v => changed((float)v);
+        HSlider slider = new() { MinValue = 0, MaxValue = 1, Step = 0.05, Value = value, CustomMinimumSize = new Vector2(150, 18), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        Label percent = UiKit.Label($"{Math.Round(value * 100)}%", 12, UiKit.Muted, false, HorizontalAlignment.Right);
+        percent.CustomMinimumSize = new Vector2(40, 0);
+        slider.ValueChanged += v =>
+        {
+            percent.Text = $"{Math.Round(v * 100)}%";
+            changed((float)v);
+        };
         row.AddChild(slider);
+        row.AddChild(percent);
         return row;
     }
 
-    private static Control Check(string text, bool value, Action<bool> changed)
+    private Control ScaleRow(GameSettings settings)
     {
-        CheckBox check = new() { Text = text, ButtonPressed = value, FocusMode = Control.FocusModeEnum.None };
-        check.AddThemeFontSizeOverride("font_size", 13);
-        check.Toggled += pressed => changed(pressed);
-        return check;
+        HBoxContainer row = new();
+        row.AddThemeConstantOverride("separation", 4);
+        Label label = UiKit.Label("Interface size", 13);
+        label.CustomMinimumSize = new Vector2(110, 0);
+        row.AddChild(label);
+        foreach (int step in UiScale.Steps)
+        {
+            int percent = step;
+            Button button = UiKit.Button($"{step}%", () =>
+            {
+                settings.UiScalePercent = percent;
+                settings.Save();
+                MarkScale(settings);
+            }, 52, 22);
+            scaleButtons.Add(button);
+            row.AddChild(button);
+        }
+
+        MarkScale(settings);
+        return row;
+    }
+
+    private void MarkScale(GameSettings settings)
+    {
+        int current = UiScale.Normalize(settings.UiScalePercent);
+        for (int i = 0; i < scaleButtons.Count; i++)
+        {
+            scaleButtons[i].Disabled = UiScale.Steps[i] == current;
+        }
+    }
+
+    private Control WindowSizeRow(GameSettings settings)
+    {
+        HBoxContainer row = new();
+        Label label = UiKit.Label("Window size", 13);
+        label.CustomMinimumSize = new Vector2(110, 0);
+        row.AddChild(label);
+        sizeButton = UiKit.Button(WindowSizeText(settings.WindowWidth), () =>
+        {
+            int next = (Array.IndexOf(GameSettings.WindowWidths, settings.WindowWidth > 0 ? settings.WindowWidth : 1280) + 1) % GameSettings.WindowWidths.Length;
+            settings.WindowWidth = GameSettings.WindowWidths[next];
+            sizeButton!.Text = WindowSizeText(settings.WindowWidth);
+            settings.ApplyWindowSize();
+            settings.Save();
+        }, 130, 22);
+        row.AddChild(sizeButton);
+        return row;
+    }
+
+    private static string WindowSizeText(int width)
+    {
+        Vector2I size = GameSettings.WindowSizeFor(width > 0 ? width : 1280);
+        return width > 0 ? $"{size.X} x {size.Y}" : $"{size.X} x {size.Y} (default)";
     }
 }

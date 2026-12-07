@@ -1,0 +1,20 @@
+namespace Markwardt.ZombieSurvival;
+
+public static partial class StreetPropCatalog
+{
+    private static IEnumerable<StreetPropDef> Containers()
+        =>
+        [
+            New("duffel_st", 26, 16, 22, 4, blocks: false),
+            New("cargo_crate", 40, 36, 36, 12),
+            New("bus_locker", 30, 46, 26, 8),
+            New("army_crate", 44, 32, 40, 12),
+            New("crash_cart_st", 30, 38, 24, 8),
+            New("maint_box", 28, 34, 24, 8),
+            New("toolbox_st", 28, 18, 24, 6, blocks: false),
+            New("emergency_locker", 24, 50, 20, 6),
+            New("ticket_machine", 24, 46, 20, 6),
+            New("subway_kiosk", 44, 54, 40, 10),
+            New("reliquary_chest", 36, 28, 32, 10),
+        ];
+}

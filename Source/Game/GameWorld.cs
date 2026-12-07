@@ -306,6 +306,7 @@ public partial class GameWorld : Node2D
         InitCampaign();
         InitSurvivors();
         InitSafehouses();
+        InitSecrets();
         InitRequests();
         InitHostiles();
         InitElites();

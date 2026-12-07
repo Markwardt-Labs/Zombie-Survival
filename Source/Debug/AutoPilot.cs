@@ -234,6 +234,12 @@ public partial class AutoPilot : Node
             return;
         }
 
+        if (scenario == "balance")
+        {
+            BalanceAudit();
+            return;
+        }
+
         if (scenario == "progress")
         {
             await ProgressMenu();
@@ -359,6 +365,12 @@ public partial class AutoPilot : Node
             case "safehouse":
                 await Safehouse(world);
                 break;
+            case "streetloot":
+                await StreetLoot(world);
+                break;
+            case "secrets":
+                await Secrets(world);
+                break;
             case "districtrooms":
                 await DistrictRooms(world);
                 break;
@@ -400,6 +412,9 @@ public partial class AutoPilot : Node
                 break;
             case "brace":
                 await Brace(world);
+                break;
+            case "settings":
+                await SettingsTour(world);
                 break;
             case "doorbash":
                 await DoorBash(world);

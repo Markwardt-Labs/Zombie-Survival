@@ -31,7 +31,7 @@ public partial class GameWorld
 
         if (soundPool.Count < 18)
         {
-            AudioStreamPlayer created = new();
+            AudioStreamPlayer created = new() { Bus = AudioBuses.Effects };
             AddChild(created);
             soundPool.Add(created);
         }

@@ -37,6 +37,7 @@ public sealed partial class ZoneView
         {
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
             AddShadowed(ArtLibrary.StreetProp(prop.Id, prop.Seed), prop.Position, def.FootWidth, prop.Flip, items);
+            TagStreetContainer(items, prop);
             if (prop.Id == "fire_barrel")
             {
                 AddBarrelFire(chunk, items, prop);

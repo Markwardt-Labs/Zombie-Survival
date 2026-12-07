@@ -107,8 +107,8 @@ public sealed partial class ZoneView
                     AddSprite(ArtLibrary.FenceGapAlley(gate.Id), new Vector2(gate.Position, fenceFoot), false, items);
                     break;
                 case GateKind.BackDoor:
-                    AddSprite(ArtLibrary.FenceGapService(gate.Id), new Vector2(gate.Position, fenceFoot), false, items);
-                    AddGateVisual(gate, GateStyle.FenceDoor, new Vector2(gate.Position, fenceFoot), new Rect2(-13, -34, 26, 34), Vector2.Zero, false, items);
+                    AddGateVisual(gate, GateStyle.Flush, new Vector2(gate.Position, fenceFoot), new Rect2(-18, -24, 36, 14), Vector2.Zero, false, items);
+                    items.GetChild(items.GetChildCount() - 1).Set("z_index", -1);
                     break;
             }
         }

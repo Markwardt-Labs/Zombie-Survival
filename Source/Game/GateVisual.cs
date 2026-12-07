@@ -5,9 +5,12 @@ public enum GateStyle
 {
     Facade,
     WallDoor,
-    FrontDoor,
-    SideDoor,
-    FenceDoor,
+
+    /// <summary>A door of the front wall of a room, drawn only as a different patch of the wall.</summary>
+    WallPatch,
+
+    /// <summary>A door on the ground of a street's sidewalk, drawn only as a different patch of paving.</summary>
+    Flush,
 }
 
 /// <summary>Draws one side of a door: its leaf in the right open or shut art, planks nailed over it and the splintered hole once it is broken.</summary>
@@ -32,7 +35,7 @@ public sealed partial class GateVisual : Node2D
         this.style = style;
         this.door = door;
         this.hole = hole;
-        if (style is GateStyle.WallDoor or GateStyle.FrontDoor or GateStyle.SideDoor)
+        if (style is GateStyle.WallDoor)
         {
             leaf = new Sprite2D { Centered = false, Position = spriteOffset, FlipH = flip };
             AddChild(leaf);
@@ -51,13 +54,19 @@ public sealed partial class GateVisual : Node2D
 
     public override void _Draw()
     {
+        if (style is GateStyle.WallPatch or GateStyle.Flush)
+        {
+            DrawPatch();
+            return;
+        }
+
         if (door.Broken)
         {
             DrawBroken();
             return;
         }
 
-        if (door.Open && style is GateStyle.Facade or GateStyle.FenceDoor)
+        if (door.Open && style is GateStyle.Facade)
         {
             DrawRect(hole, new Color(0.03f, 0.03f, 0.05f));
             DrawRect(new Rect2(hole.Position.X, hole.Position.Y, hole.Size.X, 2), new Color(0.2f, 0.12f, 0.08f));
@@ -69,7 +78,7 @@ public sealed partial class GateVisual : Node2D
             return;
         }
 
-        bool horizontal = style != GateStyle.SideDoor;
+        bool horizontal = true;
         for (int i = 0; i < door.Barricade; i++)
         {
             Color wood = i % 2 == 0 ? new Color(0.55f, 0.38f, 0.2f) : new Color(0.48f, 0.32f, 0.17f);
@@ -100,14 +109,54 @@ public sealed partial class GateVisual : Node2D
             bool open = door.Open || door.Broken;
             leaf.Texture = style switch
             {
-                GateStyle.WallDoor => ArtLibrary.Door(0, open),
-                GateStyle.FrontDoor => ArtLibrary.FrontDoor(open),
-                _ => ArtLibrary.SideDoor(open),
+                _ => ArtLibrary.Door(0, open),
             };
             leaf.Visible = !door.Broken;
         }
 
         QueueRedraw();
+    }
+
+    private void DrawPatch()
+    {
+        bool wall = style == GateStyle.WallPatch;
+        Rect2 h = hole;
+        if (door.Broken)
+        {
+            DrawRect(h, new Color(0.04f, 0.03f, 0.04f));
+            for (int i = 0; i < 5; i++)
+            {
+                float x = h.Position.X + 2 + (i * (h.Size.X - 6) / 5f);
+                DrawRect(new Rect2(x, h.Position.Y + ((i * 5) % 4), 3, h.Size.Y * 0.6f), new Color(0.45f, 0.3f, 0.16f));
+            }
+
+            return;
+        }
+
+        if (door.Open)
+        {
+            DrawRect(h, new Color(0.03f, 0.03f, 0.05f));
+            DrawRect(new Rect2(h.Position.X, h.Position.Y, h.Size.X, 1), wall ? new Color(0.2f, 0.12f, 0.08f) : new Color(0.3f, 0.3f, 0.32f));
+            return;
+        }
+
+        Color body = wall ? new Color(0.42f, 0.29f, 0.17f) : new Color(0.33f, 0.33f, 0.36f);
+        Color edge = wall ? new Color(0.16f, 0.1f, 0.07f) : new Color(0.15f, 0.15f, 0.17f);
+        DrawRect(h.Grow(1f), edge);
+        DrawRect(h, body);
+        DrawRect(new Rect2(h.Position.X, h.Position.Y, h.Size.X, 1), body.Lightened(0.25f));
+        DrawRect(new Rect2(h.Position.X, h.End.Y - 1, h.Size.X, 1), body.Darkened(0.3f));
+        for (float x = h.Position.X + 5; x < h.End.X - 2; x += 6)
+        {
+            DrawRect(new Rect2(x, h.Position.Y + 1, 1, h.Size.Y - 2), body.Darkened(0.2f));
+        }
+
+        for (int i = 0; i < door.Barricade; i++)
+        {
+            float y = h.Position.Y + 1 + (i * Math.Max(3f, h.Size.Y / 3f));
+            DrawRect(new Rect2(h.Position.X - 2, y, h.Size.X + 4, 3), new Color(0.15f, 0.09f, 0.06f));
+            DrawRect(new Rect2(h.Position.X - 2, y, h.Size.X + 4, 2), i % 2 == 0 ? new Color(0.55f, 0.38f, 0.2f) : new Color(0.48f, 0.32f, 0.17f));
+        }
     }
 
     private void DrawBroken()

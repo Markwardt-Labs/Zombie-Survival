@@ -70,7 +70,7 @@ public sealed partial class RoomWindow : Node2D
         => info.Side switch
         {
             GateSide.North => new Rect2(info.Position - (info.Width / 2f), ZoneInfo.FloorTop - info.Sill - info.Height, info.Width, info.Height),
-            GateSide.South => new Rect2(info.Position - (info.Width / 2f), zone.Height - 22f, info.Width, 13f),
+            GateSide.South => new Rect2(info.Position - (info.Width / 2f), zone.Height - 12f, info.Width, 8f),
             GateSide.West => new Rect2(2f, info.Position - info.Sill - (info.Height * 0.9f), 10f, info.Height * 0.9f),
             _ => new Rect2(zone.Width - 12f, info.Position - info.Sill - (info.Height * 0.9f), 10f, info.Height * 0.9f),
         };
@@ -147,10 +147,10 @@ public sealed partial class RoomWindow : Node2D
         Color[] frames = [new Color(0.77f, 0.74f, 0.66f), new Color(0.48f, 0.35f, 0.23f), new Color(0.6f, 0.62f, 0.62f)];
         Color frame = info.Kind == WindowKind.Shopfront ? new Color(0.28f, 0.26f, 0.3f) : frames[random.Int(0, frames.Length)];
         Rect2 o = opening;
-        if (info.Side is GateSide.West or GateSide.East)
+        if (info.Side != GateSide.North)
         {
-            layer.DrawRect(o.Grow(1.5f), frame.Darkened(0.5f));
-            layer.DrawRect(o.Grow(0.5f), frame);
+            // Only the back wall shows a real window; the front and side walls just have a different patch in the wall.
+            layer.DrawRect(o.Grow(1f), new Color(0.1f, 0.08f, 0.11f));
             return;
         }
 
@@ -182,6 +182,11 @@ public sealed partial class RoomWindow : Node2D
         }
 
         layer.DrawRect(o, (glass * 0.9f) with { A = 1f });
+        if (info.Side != GateSide.North)
+        {
+            return;
+        }
+
         layer.DrawRect(new Rect2(o.Position.X, o.Position.Y + (o.Size.Y * 0.55f), o.Size.X, o.Size.Y * 0.45f), glass.Lightened(0.12f));
         if (o.Size.X > 6f)
         {
@@ -195,6 +200,28 @@ public sealed partial class RoomWindow : Node2D
         Rect2 o = opening;
         bool vertical = info.Side is GateSide.West or GateSide.East;
         Color frame = new(0.3f, 0.26f, 0.22f);
+        if (info.Side != GateSide.North)
+        {
+            if (info.Barred)
+            {
+                for (float x = o.Position.X + 2f; x < o.End.X - 1f; x += 4f)
+                {
+                    layer.DrawRect(new Rect2(x, o.Position.Y, 1f, o.Size.Y), new Color(0.12f, 0.12f, 0.14f));
+                }
+            }
+
+            if (info.Boarded)
+            {
+                layer.DrawRect(o, new Color(0.3f, 0.21f, 0.14f));
+                for (float y = o.Position.Y + 2f; y < o.End.Y - 1f; y += 3f)
+                {
+                    layer.DrawRect(new Rect2(o.Position.X, y, o.Size.X, 1f), new Color(0.46f, 0.34f, 0.22f));
+                }
+            }
+
+            return;
+        }
+
         if (!vertical && !info.Stained && info.Kind != WindowKind.Slit)
         {
             layer.DrawRect(new Rect2(o.Position.X + (o.Size.X / 2f) - 0.5f, o.Position.Y, 1f, o.Size.Y), frame);

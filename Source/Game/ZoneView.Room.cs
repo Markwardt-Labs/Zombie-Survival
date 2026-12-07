@@ -65,13 +65,7 @@ public sealed partial class ZoneView
                 AddGateVisual(gate, GateStyle.WallDoor, new Vector2(gate.Position, ZoneInfo.FloorTop + 2), new Rect2(-14, -46, 28, 46), new Vector2(-18, -56));
                 break;
             case GateSide.South:
-                AddGateVisual(gate, GateStyle.FrontDoor, new Vector2(gate.Position, bottom), new Rect2(-20, -24, 40, 24), new Vector2(-24, -28));
-                break;
-            case GateSide.West:
-                AddGateVisual(gate, GateStyle.SideDoor, new Vector2(0, gate.Position + 10), new Rect2(2, -56, 14, 56), new Vector2(0, -76));
-                break;
-            default:
-                AddGateVisual(gate, GateStyle.SideDoor, new Vector2(Zone.Width, gate.Position + 10), new Rect2(-16, -56, 14, 56), new Vector2(-22, -76), true);
+                AddGateVisual(gate, GateStyle.WallPatch, new Vector2(gate.Position, bottom), new Rect2(-20, -12, 40, 8), Vector2.Zero);
                 break;
         }
     }

@@ -5,6 +5,8 @@ public sealed class GameSettings
 {
     private static GameSettings? current;
 
+    private static DisplayServer.WindowMode modeBeforeFullscreen = DisplayServer.WindowMode.Windowed;
+
     public static GameSettings Current => current ??= Load();
 
     public float MasterVolume { get; set; } = 0.8f;
@@ -40,7 +42,24 @@ public sealed class GameSettings
     {
         int bus = AudioServer.GetBusIndex("Master");
         AudioServer.SetBusVolumeDb(bus, Mathf.LinearToDb(Math.Max(0.0001f, MasterVolume)));
-        DisplayServer.WindowSetMode(Fullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
+        DisplayServer.WindowMode? mode = WindowModeToApply(Fullscreen, DisplayServer.WindowGetMode());
+        if (mode != null)
+        {
+            DisplayServer.WindowSetMode(mode.Value);
+        }
+    }
+
+    /// <summary>Works out whether the window mode has to change for the fullscreen setting; null means leave it alone, so a window the player maximized stays maximized.</summary>
+    public static DisplayServer.WindowMode? WindowModeToApply(bool fullscreen, DisplayServer.WindowMode current)
+    {
+        bool isFullscreen = current is DisplayServer.WindowMode.Fullscreen or DisplayServer.WindowMode.ExclusiveFullscreen;
+        if (fullscreen && !isFullscreen)
+        {
+            modeBeforeFullscreen = current;
+            return DisplayServer.WindowMode.Fullscreen;
+        }
+
+        return !fullscreen && isFullscreen ? modeBeforeFullscreen : null;
     }
 
     /// <summary>Writes the settings to disk.</summary>

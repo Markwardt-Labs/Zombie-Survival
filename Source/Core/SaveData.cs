@@ -51,6 +51,15 @@ public sealed record SaveData
     /// <summary>Gets the open requests of the survivors and how loyal each has become.</summary>
     public RequestData Requests { get; init; } = new();
 
+    /// <summary>Gets the difficulty the game was started with.</summary>
+    public DifficultyLevel Difficulty { get; init; } = DifficultyLevel.Normal;
+
+    /// <summary>Gets the counters of the whole game: kills by kind, distance, districts, nights and the like.</summary>
+    public ProgressData Progress { get; init; } = new();
+
+    /// <summary>Gets the ids of the achievements unlocked in this game.</summary>
+    public List<string> Achievements { get; init; } = [];
+
     public Dictionary<string, PlayerSave> Players { get; init; } = [];
 }
 

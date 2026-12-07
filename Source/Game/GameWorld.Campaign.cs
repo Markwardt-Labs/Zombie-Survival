@@ -220,6 +220,7 @@ public partial class GameWorld
         Campaign.Kills += Math.Max(0, kills - countedKills);
         countedKills = kills;
         Dictionary<ObjectiveStat, int> stats = CurrentStats();
+        AddProgressStats(stats);
         Campaign.SetStats(stats);
         List<Objective> met = Objectives.Met(Campaign.Done, stats);
         foreach (Objective objective in met)
@@ -506,6 +507,7 @@ public partial class GameWorld
         Hud.RefreshSurvey();
         Hud.RefreshBasePanel();
         UpdateCompass();
+        RefreshBaseMarkers();
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

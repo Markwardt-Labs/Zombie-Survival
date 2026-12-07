@@ -214,6 +214,7 @@ public partial class GameWorld
         }
 
         ChangeCampaign(() => Campaign.Unblock(id), $"Route cleared near {OutpostName(id)}");
+        NoteProgress(ProgressEvent.Blockage);
         BroadcastSound("unblock", zone, new Vector2(x, CityMap.LaneY));
         SpawnRouteZombies(zone, x, RoutePlan.ClearCount(spawnRandom.Float()));
     }
@@ -299,6 +300,7 @@ public partial class GameWorld
         switch (kind)
         {
             case RouteIncident.Ambush:
+                NoteProgress(ProgressEvent.Ambush);
                 routePending = RouteIncident.Ambush;
                 routeNode = node;
                 routeCount = RoutePlan.AmbushCount(risk, ZombieGroup);

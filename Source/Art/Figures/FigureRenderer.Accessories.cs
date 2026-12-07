@@ -10,6 +10,12 @@ internal sealed partial class FigureRenderer
             return;
         }
 
+        if (look.Accessory == TradeRules.HatAccessory)
+        {
+            DrawTraderAccessory(b, tilt, c, hs);
+            return;
+        }
+
         Vector2 W(float u, float v) => c + new Vector2(u * hs, v * hs).Rotated(tilt);
         void Row(float v, float from, float to, Color color)
         {

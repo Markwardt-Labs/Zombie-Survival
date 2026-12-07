@@ -29,7 +29,7 @@ public partial class GameWorld
         {
             InventoryData bag = player.IsLocal ? Local.Bag.ToData() : remoteBags.GetValueOrDefault(player.PeerId) ?? new InventoryData();
             (int zone, Vector2 where) = SavedSpot(player);
-            players[player.DisplayName] = new PlayerSave { Tracking = player.IsLocal ? Tracked?.ToString() ?? string.Empty : savedPlayers.GetValueOrDefault(player.DisplayName)?.Tracking ?? string.Empty, Inventory = bag, Skills = SavedSkills(player), Notes = SavedNotes(player), Health = Math.Max(40f, player.Health), Infected = player.IsLocal ? Illness.Infected : savedPlayers.GetValueOrDefault(player.DisplayName)?.Infected ?? false, Sick = player.IsLocal ? Illness.SickLeft : savedPlayers.GetValueOrDefault(player.DisplayName)?.Sick ?? 0f, Zone = zone, X = where.X, Y = where.Y };
+            players[player.DisplayName] = new PlayerSave { Tracking = player.IsLocal ? Tracked?.ToString() ?? string.Empty : savedPlayers.GetValueOrDefault(player.DisplayName)?.Tracking ?? string.Empty, Inventory = bag, Skills = SavedSkills(player), Notes = SavedNotes(player), Health = Math.Max(40f, player.Health), Infected = player.IsLocal ? Illness.Infected : savedPlayers.GetValueOrDefault(player.DisplayName)?.Infected ?? false, Sick = player.IsLocal ? Illness.SickLeft : savedPlayers.GetValueOrDefault(player.DisplayName)?.Sick ?? 0f, Zone = zone, X = where.X, Y = where.Y, Respawn = SavedRespawn(player) };
         }
 
         return new SaveData
@@ -55,6 +55,9 @@ public partial class GameWorld
             DirectorCycle = director.Cycle,
             HordesSurvived = director.HordesSurvived,
             Hour = lighting.Cycle.Hour,
+            Difficulty = Difficulty.Level,
+            Progress = ProgressSave(),
+            Achievements = achievements.Order().ToList(),
             Players = players,
         };
     }
@@ -86,6 +89,7 @@ public partial class GameWorld
         Elites.Load(save.Elites);
         LoadEvents(save.Events);
         Requests.Load(save.Requests);
+        LoadProgressSave(save);
         Manor.GateHealth = save.GateHealth >= 0 ? save.GateHealth : Manor.MaxGateHealth;
         foreach (string key in save.Searched)
         {

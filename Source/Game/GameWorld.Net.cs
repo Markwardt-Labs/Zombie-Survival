@@ -75,6 +75,7 @@ public partial class GameWorld
                 Zone = zone,
                 X = spot.X,
                 Y = spot.Y,
+                Respawn = SavedRespawn(player),
             };
             Rpc(nameof(RpcPlayerLeft), peer);
         }
@@ -302,8 +303,12 @@ public partial class GameWorld
             Elites = Elites.ToData(),
             Events = EventsToData(),
             Requests = Requests.ToData(),
+            Difficulty = (int)Difficulty.Level,
+            Progress = ProgressToSync(),
         };
         RpcId(peer, nameof(RpcWelcome), JsonSerializer.Serialize(welcome));
+        SendTradeState(peer);
+        HostSendGadgetState(peer);
         foreach (int other in Multiplayer.GetPeers())
         {
             if (other != peer)
@@ -324,6 +329,7 @@ public partial class GameWorld
         }
 
         Seed = welcome.Seed;
+        Difficulty = DifficultyRules.For(welcome.Difficulty);
         BuildWorld(welcome.Seed, null);
         Manor.Apply(welcome.Manor);
         Campaign.Load(welcome.Campaign, City.Buildings.Count);
@@ -332,6 +338,7 @@ public partial class GameWorld
         Elites.Load(welcome.Elites);
         LoadEvents(welcome.Events);
         Requests.Load(welcome.Requests);
+        LoadProgressSync(welcome.Progress);
         foreach (string key in welcome.Searched)
         {
             searchedSet.Add(key);
@@ -664,5 +671,9 @@ public partial class GameWorld
         public WorldEventData Events { get; init; } = new();
 
         public RequestData Requests { get; init; } = new();
+
+        public int Difficulty { get; init; } = 1;
+
+        public ProgressSync? Progress { get; init; }
     }
 }

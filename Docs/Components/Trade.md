@@ -1,0 +1,21 @@
+# Trade, safehouses and campfires
+
+## Wandering trader
+
+There is no money, so the trader barters. A trader (`TradeVisit`, owned by the host) sets up in the street of a player (a random one standing in a street) 6 to 14 minutes after the last one left, so a visit starts every 12 to 20 minutes (`TradeRules.NextWait`), and stays 6 minutes. Everyone gets the banner "A trader has set up in STREET" and one when they leave. The trader is a friendly, immobile, invulnerable figure with a wide brimmed hat (`SurvivorLook.Accessory` 5, drawn by `FigureRenderer.DrawTraderAccessory`) at a stall (`TraderArt`: striped awning, shelf, counter drawn in front, big backpack). The stall never stands within 90 px of a door or alley or at the manor.
+
+`TradePlan.Offers(seed, visit, district)` makes 6 to 8 deals, one of them the rare one, from the seed. Each deal asks items from the bag for one stack of goods, with stock 1 to 3 (the rare deal 1). `ItemValues.Of` gives every item a value from 1 to 40 (a few set by hand, the rest by kind and by how small its stack is) and the asked items are always worth at least 25 percent more than the goods (`TradePlan.Margin`). Suburbs and Midtown traders sell food, medicine and materials (and the campfire kit) and take materials, food and medicine. Later districts sell that district's items without weapons plus the heavy items (armor, generator parts, turret kit, rail oil) and take materials only. The rare deal gives a weapon of the district, 2 medkits or a research part for a bundle of two or three kinds of item.
+
+E at the stall (within 46 by 26 px) opens the Trade panel (`GameHud.Trade.cs`). While a zombie is within 300 px of the stall the prompt says "Zombies too close to trade" and buying is refused. Buying pays out of the local bag first (the goods must fit once the payment has left it), then asks the host (`RpcTradeBuy`), which checks the visit, distance, stock and zombies, takes one stock and grants the goods, or gives the payment back with the reason (also for a deal made as the trader left). Visits are not saved.
+
+## Safehouses
+
+`SafehousePlanner` picks from the seed one building in twelve in the suburbs and midtown and one in eight in each later district, never the manor, a source building or a survivor or specialist building. After the city is generated, `GameWorld.InitSafehouses` adds to the ground floor of each (so ordinary furnishing and its random stream are untouched) a safe bed (`safe_bed`, a flat camp bed) and a supply cache (`supply_cache`, a blocking searchable crate). Nothing marks them.
+
+E at the bed ("Rest here (set respawn)", refused while zombies hold the building) heals and refills the player, makes the building their respawn point and saves the game on the host. `RespawnLocal` then puts the player beside the bed instead of the start or the manor yard (a base infirmary still wins). The respawn building is stored in `PlayerSave.Respawn`; for a client the host keeps it after `RpcRespawnSet`.
+
+The cache gives a bandage or two, some food and often a little more. The host puts it back 20 minutes after it was searched (`HostCacheTick` takes the key out of the searched set and sends `RpcCacheRefilled`); after loading, an emptied cache starts a new 20 minute wait.
+
+## Campfires
+
+The campfire kit (`ItemCatalogTrade`, made at a base from 3 planks, 2 cloth and 1 fuel can, or bought) is used from the bag in an open street (not a room, tunnel or the yard) between 19:30 and 6:00, at least 120 px from another fire, at most 8 burning (`CampfireRules.PlaceBlocker`). The kit is spent first and the host (`RpcPlaceCampfire`) lights the fire or gives the kit back. A fire burns 6 minutes, lights its surroundings (`FireLight`), heals players within 80 px by 1 health per 2 seconds, and wandering zombies do not walk within 140 px of it (`CampfireRules.Deflect`, used by `ZombieActor.Wander`; chasing zombies ignore it). E within 60 px sits by the fire (E again or any movement gets up): stamina comes back fast and healing is a little better. The host owns the list (`RpcCampfires`); fires are never saved.

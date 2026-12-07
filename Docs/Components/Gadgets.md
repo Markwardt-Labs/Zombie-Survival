@@ -1,0 +1,27 @@
+# Gadgets, locks and traps
+
+## Bag gadgets
+
+Pressing the slot key of a gadget uses it (`GameWorld.UseGadget`, rules in `GadgetRules`). All lures run on the host and the effects are broadcast.
+
+- Whistle: shrill blast that draws every awake wandering non-elite zombie within 700 px of the zone to the blower's spot (`ZombieActor.Lure`: walk there, wait a moment, wander again). Zombies that are chasing keep chasing. 2.5 second cooldown, not used up.
+- Firecracker: thrown 160 px ahead (an arc, backing off from walls). On landing the bang draws wanderers within 500 px to the bang, not to the player.
+- Flare: thrown the same way, burns 25 seconds as a bright red light (`FlareLight`) in streets, rooms and tunnels. Zombies within 160 px lose track of players (`GameWorld.Floodlit` also counts flare glare, so their detection range shrinks and chasers are dropped); stalkers, awake or lying in wait, within 480 px are drawn to the light instead. At most 12 burn at once.
+- Map fragment: names the nearest building with 6 or more unsearched containers and its street on a banner and is used up; with none it is kept.
+- Radio parts, keys, lockpicks and armor have no bag use (radio parts are an ingredient of the field radio).
+
+Flares are replicated with their remaining seconds and each machine counts them down; players joining get the current flares and traps in `RpcGadgetState`.
+
+## Locks
+
+`LockPlan` decides from the world seed which containers are locked, so nothing is sent: about 12 percent of lockable containers in the planned districts and 6 percent in Suburbs and Midtown (open furniture such as fridges, shelves, bookcases and counters is never locked). Opening is the search itself and so part of the searched set. `LockRules` picks the method: the old key (used up), the lockpick set (5 second hold, 25 percent to snap), or forcing with a crowbar, hammer, screwdriver, tire iron or halligan in hand (8 second hold, 20 durability). A locked container gives the best of three loot rolls. Safes always need the key whose id the plan gives (`key_a` brass or `key_b` iron); `KeyPlan.PlanAll` hides each needed key in an ordinary unlocked container of the same district and the host adds it to that container's loot.
+
+A container that can still be searched wins over a staircase prompt where their reach overlaps (`ContainerReach.BeatsStairs`); once searched the stairs show again.
+
+## Traps
+
+Bear trap, spike trap, wind-up alarm and tripwire are placed at the player's feet from the bag in streets and rooms, six per player (`TrapRules`, `TrapRoster`). The host owns the roster, tells every machine on placement, spring and removal, and sends it to joining players; traps are not saved. They only affect zombies. A bear trap roots the zombie for 5 seconds and bites for 25, then is spent; a spike trap deals 40 once and breaks; the alarm rings 20 seconds and draws wanderers within 450 px every 2.5 seconds; a tripwire clatters when anything walks over it, tells its owner with a banner, and rearms after 8 seconds. The owner picks an unsprung trap up with E.
+
+## Prewarm
+
+`ArtPrewarm` builds the zombie sprite sheets (every kind and look), the survivor sheets per weapon style and the views of nearby zones, one step at a time from 1.5 seconds after the world is ready, skipping frames while the game is busy. `--noprewarm` turns it off and `-- --auto=prewarm` prints the worst frame times with and without it.

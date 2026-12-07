@@ -49,20 +49,21 @@ public partial class GameHud
         box.AddThemeConstantOverride("separation", 6);
         HBoxContainer tabs = new();
         tabs.AddThemeConstantOverride("separation", 6);
-        tabs.AddChild(JournalTab(0, $"Requests ({world.Requests.Active.Count})"));
-        tabs.AddChild(JournalTab(1, $"Notes ({world.Journal.Read.Count} of {NoteCatalog.Count})"));
+        tabs.AddChild(JournalTab(0, $"Requests {world.Requests.Active.Count}", 92));
+        tabs.AddChild(JournalTab(1, $"Notes {world.Journal.Read.Count}/{NoteCatalog.Count}", 92));
+        AddProgressTabs(tabs);
         box.AddChild(tabs);
-        box.AddChild(journalTab == 0 ? BuildRequests() : BuildNotes());
+        box.AddChild(journalTab switch { 0 => BuildRequests(), 1 => BuildNotes(), _ => BuildProgressTab(journalTab) });
         return box;
     }
 
-    private Button JournalTab(int tab, string text)
+    private Button JournalTab(int tab, string text, int width)
     {
         Button button = UiKit.Button(text, () =>
         {
             journalTab = tab;
             openPanel?.Refresh();
-        }, 150, 22);
+        }, width, 22);
         if (journalTab == tab)
         {
             button.AddThemeColorOverride("font_color", UiKit.Accent);

@@ -73,7 +73,7 @@ public static partial class SoundBank
             case "danger":
                 return Danger();
             default:
-                return BuildCue(name, random) ?? BuildBed(name, random) ?? Mix(Tone(0.1f, 440f, 440f, 2, 0.3f, 0.002f, 0.09f));
+                return BuildCue(name, random) ?? BuildBed(name, random) ?? BuildGadget(name, random) ?? Mix(Tone(0.1f, 440f, 440f, 2, 0.3f, 0.002f, 0.09f));
         }
     }
 

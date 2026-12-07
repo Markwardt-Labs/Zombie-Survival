@@ -188,6 +188,7 @@ public partial class GameWorld
     /// <summary>Handles a hostile survivor dying: sound, the loot for whoever killed it and, for a camp member, the district being freed.</summary>
     public void OnHostileKilled(HostileActor hostile, int killer)
     {
+        NoteProgress(ProgressEvent.HostileKill);
         BroadcastSound("die", hostile.Zone, hostile.Position);
         if (Players.ContainsKey(killer))
         {
@@ -226,7 +227,7 @@ public partial class GameWorld
 
         if (scoutTimer < 0f)
         {
-            scoutTimer = HostilePlan.ScoutInterval(group, spawnRandom.Float());
+            scoutTimer = Difficulty.ScoutInterval(HostilePlan.ScoutInterval(group, spawnRandom.Float()));
         }
 
         scoutTimer -= dt;

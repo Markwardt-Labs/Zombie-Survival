@@ -21,6 +21,9 @@ public sealed record PlayerSave
     /// <summary>Gets the notes the player has read.</summary>
     public List<NoteRead> Notes { get; init; } = [];
 
+    /// <summary>Gets the building of the safehouse where the player wakes after dying, or minus one for the start or the manor.</summary>
+    public int Respawn { get; init; } = -1;
+
     public int Zone { get; init; } = -1;
 
     public float X { get; init; }

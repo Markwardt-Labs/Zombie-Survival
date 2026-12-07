@@ -5,6 +5,7 @@ public static class Recipes
 {
     public static IReadOnlyList<Recipe> All { get; } =
     [
+        .. ItemCatalogTrade.Made,
         new() { Output = "bandage", Count = 2, Inputs = new() { ["cloth"] = 3 } },
         new() { Output = "antiseptic", Inputs = new() { ["alcohol"] = 1, ["cloth"] = 1 } },
         new() { Output = "splint", Inputs = new() { ["planks"] = 1, ["cloth"] = 2, ["tape"] = 1 } },
@@ -56,6 +57,12 @@ public static class Recipes
         new() { Output = "harpoon", Station = BaseProjects.Armory, Inputs = new() { ["pipe"] = 1, ["scrap"] = 3, ["dockrope"] = 1 } },
         new() { Output = "fieldradio", Station = BaseProjects.RadioRoom, Engineers = 1, Inputs = new() { ["radiopart"] = 2, ["battery"] = 1, ["circuitboard"] = 1 } },
         new() { Output = "sabre", Station = BaseProjects.Foundry, Inputs = new() { ["machete"] = 1, ["relic"] = 3, ["scrap"] = 2 } },
+        new() { Output = "tripwire", Count = 2, Inputs = new() { ["wire"] = 2, ["bottle"] = 1, ["scrap"] = 1 } },
+        new() { Output = "noisetrap", Inputs = new() { ["springs"] = 1, ["gears"] = 1, ["scrap"] = 2 } },
+        new() { Output = "beartrap", Station = BaseProjects.Workbench, Inputs = new() { ["sheet"] = 1, ["springs"] = 2, ["scrap"] = 3 } },
+        new() { Output = "crowbar", Station = BaseProjects.Workbench, Inputs = new() { ["scrap"] = 5, ["tape"] = 1 } },
+        new() { Output = "hammer", Station = BaseProjects.Workbench, Inputs = new() { ["planks"] = 1, ["scrap"] = 2, ["nails"] = 2 } },
+        new() { Output = "spiketrap", Station = BaseProjects.Armory, Inputs = new() { ["planks"] = 2, ["nails"] = 10, ["scrap"] = 1 } },
     ];
 
     /// <summary>Returns a recipe by id, or null.</summary>

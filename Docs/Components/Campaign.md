@@ -44,7 +44,7 @@ Zombie hits infect with 12 percent (30 percent for a bloater or a drowned one, a
 
 ## Objectives
 
-`Objectives` holds 43 small goals in six tiers (searching, kills, cleared buildings, crafting, connected sources, outposts, projects, survivors, hordes, groups, then specialists, power and heavy projects, research, beacon parts and retaking an outpost). A tier opens when three quarters of the one before are done. The host counts the stats every two seconds (`GameWorld.HostCampaignTick`), finishes met objectives, pays the reward into the base storage and broadcasts; the Survey panel shows the next six with progress.
+`Objectives` holds 102 small goals in nine tiers (searching, kills, cleared buildings, crafting, connected sources, outposts, projects, survivors, hordes, groups, then specialists, power and heavy projects, research, beacon parts, retaking an outpost and the goals of the later systems; see `Docs/Components/Progress.md`). A tier opens when three quarters of the one before are done. The host counts the stats every two seconds (`GameWorld.HostCampaignTick`), finishes met objectives, pays the reward into the base storage and broadcasts; the Survey panel shows the next three with progress and a View all button for the Journal goals tab.
 
 ## Raids
 

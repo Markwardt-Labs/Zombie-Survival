@@ -112,6 +112,11 @@ public partial class GameWorld
                 continue;
             }
 
+            if (gate.IsStairs && ContainerBlocksStairs(zone, position))
+            {
+                continue;
+            }
+
             Interaction? interaction = GateInteraction(gate);
             if (interaction != null)
             {
@@ -137,6 +142,16 @@ public partial class GameWorld
         if (RouteInteraction(zone, position) is { } route)
         {
             return route;
+        }
+
+        if (TradeSystemsInteraction(zone, position) is { } tradeSystem)
+        {
+            return tradeSystem;
+        }
+
+        if (TrapInteraction(zone, position) is { } trapPickup)
+        {
+            return trapPickup;
         }
 
         if (!zone.IsRoom)
@@ -169,32 +184,7 @@ public partial class GameWorld
             }
         }
 
-        ContainerInfo? best = null;
-        float bestDistance = float.MaxValue;
-        foreach (ContainerInfo container in zone.Containers)
-        {
-            if (searchedSet.Contains(ContainerKey(zone.Id, container.Id)))
-            {
-                continue;
-            }
-
-            PlacedProp prop = zone.Props[container.PropIndex];
-            float dx = Math.Abs(container.UsePoint.X - position.X);
-            float dy = Math.Abs(container.UsePoint.Y - position.Y);
-            if (dx <= (prop.Def.Width / 2f) + 10 && dy <= 15 && dx + dy < bestDistance)
-            {
-                best = container;
-                bestDistance = dx + dy;
-            }
-        }
-
-        if (best != null)
-        {
-            ContainerInfo chosen = best;
-            return new Interaction { Prompt = $"E  Search {chosen.Name}", Primary = () => BeginSearch(zone, chosen) };
-        }
-
-        return null;
+        return ContainerInteraction(zone, position);
     }
 
     private Interaction ManorInteraction(ManorSpecial special)
@@ -297,7 +287,10 @@ public partial class GameWorld
         ContainerInfo container = zone.Containers[containerId];
         SeededRandom random = SeededRandom.From(Seed, 500 + zoneId, containerId);
         List<(string Id, int Count)> loot = EventCacheLoot(zoneId, containerId, random, LootTable.Roll(random, container.Kind, building.Type, zone.District));
+        loot = LockLoot(zone, container, building, random, loot);
         loot = HostSearchExtras(peer, zone, container, building, random, loot);
+        loot = SafehouseCacheLoot(zoneId, containerId, loot);
+        loot = Difficulty.Loot(loot, random);
         BroadcastSearched(zoneId, containerId);
         HostSearchTriggers(zone, container, peer);
         string json = JsonSerializer.Serialize(loot.Select(l => new[] { l.Id, l.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) }).ToList());
@@ -359,6 +352,11 @@ public partial class GameWorld
         }
 
         ItemDef def = stack.Def;
+        if (TryUseTradeItem(def, slot))
+        {
+            return;
+        }
+
         if (def.IsWeapon)
         {
             Local.Bag.Equip(slot);
@@ -390,6 +388,11 @@ public partial class GameWorld
         else if (NoteCatalog.IsNote(def.Id))
         {
             ReadNote(slot);
+            return;
+        }
+        else if (def.Kind == ItemKind.Gadget)
+        {
+            UseGadget(slot, def);
             return;
         }
         else
@@ -592,6 +595,7 @@ public partial class GameWorld
         Hud.SetHealth(Local.Health);
         UpdateCompass();
         UpdateSkills((float)GetProcessDeltaTime());
+        UpdateProgress((float)GetProcessDeltaTime());
         UpdateRequests((float)GetProcessDeltaTime());
         if (IsHost)
         {

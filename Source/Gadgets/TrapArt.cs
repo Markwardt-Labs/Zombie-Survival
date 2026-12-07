@@ -1,0 +1,120 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>Paints the small ground sprites of the traps, cached by kind and state. Each is 28 by 14 pixels with the trap's foot at the bottom middle.</summary>
+public static class TrapArt
+{
+    /// <summary>The width of a trap sprite.</summary>
+    public static readonly int Width = 28;
+
+    /// <summary>The height of a trap sprite.</summary>
+    public static readonly int Height = 14;
+
+    private static readonly Dictionary<(TrapKind Kind, bool Sprung), Texture2D> cache = [];
+
+    /// <summary>Returns the sprite of a trap.</summary>
+    public static Texture2D Get(TrapKind kind, bool sprung)
+    {
+        if (!cache.TryGetValue((kind, sprung), out Texture2D? texture))
+        {
+            PixelCanvas canvas = new(Width, Height);
+            switch (kind)
+            {
+                case TrapKind.Bear:
+                    Bear(canvas, sprung);
+                    break;
+                case TrapKind.Spike:
+                    Spike(canvas, sprung);
+                    break;
+                case TrapKind.Noise:
+                    Noise(canvas);
+                    break;
+                default:
+                    Wire(canvas);
+                    break;
+            }
+
+            canvas.Outline(StreetPalette.OutlineWarm);
+            texture = canvas.ToTexture();
+            cache[(kind, sprung)] = texture;
+        }
+
+        return texture;
+    }
+
+    private static void Bear(PixelCanvas c, bool sprung)
+    {
+        StreetRamp steel = StreetRamp.Hex(0x8a90a0);
+        StreetRamp plate = StreetRamp.Hex(0x4a4c5a);
+        StreetPaint.Slab(c, 5, 9, 18, 4, plate);
+        c.Rect(12, 8, 4, 2, plate.Light);
+        if (sprung)
+        {
+            c.Polygon([new(6, 9), new(9, 6), new(14, 4), new(19, 6), new(22, 9)], steel.Mid);
+            c.Line(8, 8, 14, 5, steel.Glint);
+            for (int i = 0; i < 7; i++)
+            {
+                c.Set(8 + (i * 2), 8, i % 2 == 0 ? steel.Light : StreetPalette.Hex(0x1c1620));
+            }
+
+            return;
+        }
+
+        c.Polygon([new(5, 9), new(6, 3), new(10, 1), new(13, 4), new(13, 9)], steel.Mid);
+        c.Polygon([new(23, 9), new(22, 3), new(18, 1), new(15, 4), new(15, 9)], steel.Dark);
+        c.Line(7, 4, 10, 2, steel.Glint);
+        for (int i = 0; i < 3; i++)
+        {
+            c.Set(6 + (i * 2), 8 - (i % 2), StreetPalette.Hex(0x1c1620));
+            c.Set(16 + (i * 2), 8 - (i % 2), StreetPalette.Hex(0x1c1620));
+        }
+
+        c.Set(14, 9, StreetPalette.Rust.Mid);
+    }
+
+    private static void Spike(PixelCanvas c, bool sprung)
+    {
+        StreetRamp wood = StreetRamp.Hex(0x7a5436);
+        StreetRamp steel = StreetRamp.Hex(0xa4acbc);
+        StreetPaint.Slab(c, 3, 9, 22, 4, wood);
+        c.Rect(3, 11, 22, 1, wood.Dark);
+        for (int i = 0; i < 5; i++)
+        {
+            int x = 4 + (i * 4);
+            int top = sprung ? 7 : 2 + ((i % 2) * 2);
+            c.Polygon([new(x, 9), new(x + 1, top), new(x + 3, 9)], steel.Mid);
+            c.Set(x + 1, top, steel.Glint);
+        }
+    }
+
+    private static void Noise(PixelCanvas c)
+    {
+        StreetRamp red = StreetRamp.Hex(0xb8403a);
+        StreetRamp brass = StreetRamp.Hex(0xd0a840);
+        c.Ellipse(8, 2, 4, 4, brass.Mid);
+        c.Ellipse(16, 2, 4, 4, brass.Mid);
+        c.Ellipse(8, 4, 12, 10, red.Mid);
+        c.Ellipse(10, 6, 8, 6, StreetPalette.Hex(0xe8e0c8));
+        c.Rect(14, 7, 1, 3, StreetPalette.Hex(0x2a2a32));
+        c.Rect(14, 9, 2, 1, StreetPalette.Hex(0x2a2a32));
+        c.Rect(20, 8, 2, 3, brass.Dark);
+        c.Set(10, 5, red.Glint);
+    }
+
+    private static void Wire(PixelCanvas c)
+    {
+        StreetRamp tin = StreetRamp.Hex(0xa8aab4);
+        c.Rect(2, 3, 2, 10, StreetPalette.Wood.Mid);
+        c.Rect(24, 3, 2, 10, StreetPalette.Wood.Mid);
+        c.Set(2, 3, StreetPalette.Wood.Light);
+        c.Set(24, 3, StreetPalette.Wood.Light);
+        c.Line(4, 5, 24, 5, StreetPalette.Steel.Light);
+        for (int i = 0; i < 3; i++)
+        {
+            int x = 7 + (i * 6);
+            c.Rect(x + 1, 6, 1, 1, StreetPalette.Steel.Dark);
+            c.Rect(x, 7, 4, 5, tin.Mid);
+            c.Rect(x, 7, 1, 5, tin.Light);
+            c.Rect(x, 9, 4, 1, i == 1 ? StreetPalette.RedLight : StreetPalette.Hex(0x4a7aa8));
+        }
+    }
+}

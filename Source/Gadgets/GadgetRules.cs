@@ -1,0 +1,107 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>The numbers and pure rules of the bag gadgets: the whistle, firecrackers, flares and map fragments.</summary>
+public static class GadgetRules
+{
+    /// <summary>How far a whistle blast carries, in pixels.</summary>
+    public static readonly float WhistleRadius = 700f;
+
+    /// <summary>How many seconds a lured zombie keeps walking toward a whistle.</summary>
+    public static readonly float WhistleSeconds = 16f;
+
+    /// <summary>How long the whistle needs before it can be blown again.</summary>
+    public static readonly float WhistleCooldown = 2.5f;
+
+    /// <summary>How far ahead of the thrower a firecracker lands.</summary>
+    public static readonly float ThrowDistance = 160f;
+
+    /// <summary>How long a thrown item is in the air.</summary>
+    public static readonly float FlightSeconds = 0.5f;
+
+    /// <summary>How far a firecracker bang carries.</summary>
+    public static readonly float FirecrackerRadius = 500f;
+
+    /// <summary>How many seconds a lured zombie keeps walking toward a bang.</summary>
+    public static readonly float FirecrackerSeconds = 14f;
+
+    /// <summary>How long a flare burns.</summary>
+    public static readonly float FlareSeconds = 25f;
+
+    /// <summary>How close to a flare a zombie is dazzled and loses track of players.</summary>
+    public static readonly float FlareGlare = 160f;
+
+    /// <summary>How far away the stalkers are that come to a flare, since they are drawn to light.</summary>
+    public static readonly float FlareStalkerRadius = 480f;
+
+    /// <summary>How many unsearched containers make a building rich enough for a map fragment to point at.</summary>
+    public static readonly int RichContainers = 6;
+
+    /// <summary>Gets the most flares that can burn at once in the whole world.</summary>
+    public static readonly int MaxFlares = 12;
+
+    /// <summary>Returns whether a zombie can be drawn off by a noise: an awake non elite zombie that is only wandering. One that is chasing keeps chasing.</summary>
+    public static bool CanLure(LureCandidate zombie)
+        => !zombie.Elite && zombie.State == ZombieState.Wander && zombie.Kind != ZombieKind.HiveMother;
+
+    /// <summary>Picks the zombies a noise at a point draws in, as indices into the list.</summary>
+    public static List<int> Lured(IReadOnlyList<LureCandidate> zombies, Vector2 source, float radius)
+    {
+        List<int> picked = [];
+        for (int i = 0; i < zombies.Count; i++)
+        {
+            if (CanLure(zombies[i]) && zombies[i].Position.DistanceTo(source) <= radius)
+            {
+                picked.Add(i);
+            }
+        }
+
+        return picked;
+    }
+
+    /// <summary>Returns whether a zombie is dazzled by a flare, so it loses track of players: any zombie but an elite or a stalker, which is drawn to the light instead.</summary>
+    public static bool Dazzled(LureCandidate zombie, Vector2 flare)
+        => !zombie.Elite && !DrawnToLight(zombie.Kind) && zombie.State is not (ZombieState.Dead or ZombieState.Dormant) && zombie.Position.DistanceTo(flare) <= FlareGlare;
+
+    /// <summary>Returns whether a kind comes to a flare.</summary>
+    public static bool DrawnToLight(ZombieKind kind)
+        => kind == ZombieKind.Stalker;
+
+    /// <summary>Returns whether a stalker, awake or lying in wait, comes to a flare at a point.</summary>
+    public static bool StalkerComes(LureCandidate zombie, Vector2 flare)
+        => !zombie.Elite && DrawnToLight(zombie.Kind) && zombie.State is ZombieState.Wander or ZombieState.Dormant && zombie.Position.DistanceTo(flare) <= FlareStalkerRadius;
+
+    /// <summary>Finds where a throw lands: as far ahead as the distance allows along the thrower's row, backing off until the ground can be stood on.</summary>
+    public static Vector2 Landing(Vector2 from, bool right, float distance, Func<Vector2, bool> canStand)
+    {
+        float sign = right ? 1f : -1f;
+        for (float reach = distance; reach > 8f; reach -= 8f)
+        {
+            Vector2 point = from + new Vector2(sign * reach, 0f);
+            if (canStand(point))
+            {
+                return point;
+            }
+        }
+
+        return from;
+    }
+
+    /// <summary>Returns whether an item id is a gadget that can be used from the bag.</summary>
+    public static bool IsBagGadget(string id)
+        => id is "whistle" or "firecracker" or "flare" or "mapfragment";
+
+    /// <summary>Picks the building a map fragment points at: the nearest with enough unsearched containers, or minus one when none qualifies. The distance of a candidate is made by the caller.</summary>
+    public static int NearestRich(IEnumerable<MapCandidate> buildings)
+    {
+        MapCandidate? best = null;
+        foreach (MapCandidate candidate in buildings)
+        {
+            if (candidate.Unsearched >= RichContainers && (best == null || candidate.Distance < best.Value.Distance))
+            {
+                best = candidate;
+            }
+        }
+
+        return best?.Building ?? -1;
+    }
+}

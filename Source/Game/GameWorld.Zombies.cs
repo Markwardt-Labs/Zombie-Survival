@@ -107,13 +107,13 @@ public partial class GameWorld
                     BroadcastPhase();
                     break;
                 case DirectorEventKind.SpawnSkirmish:
-                    SpawnSkirmish(Campaign.Beacon == BeaconPhase.Won ? Math.Max(1, directorEvent.Count / 3) : ZombieRoster.Scale(directorEvent.Count, ZombieGroup, directorEvent.Count + 4, DeepestDistrict()));
+                    SpawnSkirmish(Campaign.Beacon == BeaconPhase.Won ? Math.Max(1, directorEvent.Count / 3) : Difficulty.Zombies(ZombieRoster.Scale(directorEvent.Count, ZombieGroup, directorEvent.Count + 4, DeepestDistrict())));
                     break;
                 case DirectorEventKind.Scream when Campaign.Beacon != BeaconPhase.Won:
                     BroadcastScream();
                     break;
                 case DirectorEventKind.SpawnHorde when Campaign.Beacon != BeaconPhase.Won:
-                    hordeQueue = ZombieRoster.Scale(directorEvent.Count, ZombieGroup, directorEvent.Count + 16, DeepestDistrict());
+                    hordeQueue = Difficulty.Zombies(ZombieRoster.Scale(directorEvent.Count, ZombieGroup, directorEvent.Count + 16, DeepestDistrict()));
                     break;
                 case DirectorEventKind.HordeEnded:
                     DisperseHorde();
@@ -313,9 +313,9 @@ public partial class GameWorld
         District district = City.Zones[building.Street].District;
         int count = building.Infestation switch
         {
-            Infestation.Few => ZombieRoster.Scale(random.Int(2, 5), group, 7, district),
-            Infestation.Hidden => ZombieRoster.Scale(random.Int(2, 5), group, 7, district),
-            Infestation.Horde => ZombieRoster.Scale(Math.Clamp((int)(rooms.Sum(r => r.Width) / 38f), 11, 20), group, 24, district),
+            Infestation.Few => Difficulty.Zombies(ZombieRoster.Scale(random.Int(2, 5), group, 7, district)),
+            Infestation.Hidden => Difficulty.Zombies(ZombieRoster.Scale(random.Int(2, 5), group, 7, district)),
+            Infestation.Horde => Difficulty.Zombies(ZombieRoster.Scale(Math.Clamp((int)(rooms.Sum(r => r.Width) / 38f), 11, 20), group, 24, district)),
             _ => 0,
         };
         HashSet<(int Zone, int Prop)> hidden = [];
@@ -438,6 +438,7 @@ public partial class GameWorld
     private void OnZombieKilled(ZombieActor zombie)
     {
         kills++;
+        NoteKill(zombie.Kind);
         BroadcastSound("die", zombie.Zone, zombie.Position);
         if (zombie.Kind == ZombieKind.Bloater)
         {
@@ -520,7 +521,7 @@ public partial class GameWorld
             return;
         }
 
-        Local.Hurt(damage * (1f - ArmorReduction()), directionX);
+        Local.Hurt(Difficulty.Damage(damage * (1f - ArmorReduction())), directionX);
         Hud.Flash(new Color(0.8f, 0.05f, 0.05f, 0.35f));
         PlaySound("hurt", Local.Position, Local.Zone, 0.8f);
         Shake(2.2f, 0.2f);

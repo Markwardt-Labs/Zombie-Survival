@@ -95,7 +95,7 @@ public partial class GameWorld
     {
         raidWarned = false;
         BuildingInfo building = City.Buildings[Campaign.Base];
-        int count = RaidPlan.Count(Campaign.Threat(), ZombieGroup);
+        int count = Difficulty.Raiders(RaidPlan.Count(Campaign.Threat(), ZombieGroup));
         raiders.Clear();
         raidFought = PlayersAtBase();
         for (int i = 0; i < count; i++)
@@ -153,7 +153,7 @@ public partial class GameWorld
         raidSize = 0;
         raidWarned = false;
         raidFought |= PlayersAtBase();
-        raidTimer = RaidPlan.Interval(Campaign.Threat());
+        raidTimer = Difficulty.RaidInterval(RaidPlan.Interval(Campaign.Threat()));
         if (total == 0)
         {
             return;
@@ -165,6 +165,7 @@ public partial class GameWorld
             BroadcastManor();
             BroadcastBanner("RAID REPELLED", new Color(0.7f, 1f, 0.7f), 4f);
             BroadcastCue("repelled");
+            NoteProgress(ProgressEvent.RaidRepelled);
             HostRaidHeld();
             return;
         }
@@ -174,6 +175,7 @@ public partial class GameWorld
         {
             BroadcastBanner("RAIDERS DRIVEN OFF", new Color(0.7f, 1f, 0.7f), 4f);
             BroadcastCue("repelled", 0.7f);
+            NoteProgress(ProgressEvent.RaidRepelled);
             HostRaidHeld();
             return;
         }

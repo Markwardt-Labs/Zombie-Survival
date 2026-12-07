@@ -203,7 +203,7 @@ public partial class GameWorld
         }
         else
         {
-            eventCooldown = WorldEventPlan.Cooldown(spawnRandom.Float());
+            eventCooldown = Difficulty.EventCooldown(WorldEventPlan.Cooldown(spawnRandom.Float()));
         }
 
         return true;
@@ -214,7 +214,7 @@ public partial class GameWorld
         WorldEventKind ended = eventKind;
         eventKind = WorldEventKind.None;
         eventLeft = 0f;
-        eventCooldown = WorldEventPlan.Cooldown(spawnRandom.Float());
+        eventCooldown = Difficulty.EventCooldown(WorldEventPlan.Cooldown(spawnRandom.Float()));
         migrants.Clear();
         BroadcastEvent();
         string text = WorldEventPlan.EndBanner(ended);
@@ -241,7 +241,7 @@ public partial class GameWorld
         }
 
         AddSite(EventSiteKind.Crate, street, point.Value, "supply_crate");
-        SpawnAround(street, point.Value, ZombieRoster.Scale(spawnRandom.Int(2, 5), ZombieGroup, 6, district), 60f, 200f, false);
+        SpawnAround(street, point.Value, Difficulty.Zombies(ZombieRoster.Scale(spawnRandom.Int(2, 5), ZombieGroup, 6, district)), 60f, 200f, false);
         BroadcastSound("flare", street, point.Value);
         BroadcastSound("crash", street, point.Value);
         BroadcastBanner(WorldEventPlan.Banner(WorldEventKind.SupplyDrop), eventGood, 5f);
@@ -271,7 +271,7 @@ public partial class GameWorld
 
         (ZoneInfo cacheRoom, ContainerInfo cache) = spawnRandom.Pick(containers);
         eventCaches.Add(ContainerKey(cacheRoom.Id, cache.Id));
-        int count = ZombieRoster.Scale(spawnRandom.Int(3, 6), ZombieGroup, 8, district);
+        int count = Difficulty.Zombies(ZombieRoster.Scale(spawnRandom.Int(3, 6), ZombieGroup, 8, district));
         for (int i = 0; i < count; i++)
         {
             Vector2? point = null;
@@ -321,7 +321,7 @@ public partial class GameWorld
         }
 
         Vector2 middle = new(x + (dir * 150f), y);
-        SpawnAround(street, middle, ZombieRoster.Scale(spawnRandom.Int(4, 7), ZombieGroup, 9, district), 20f, 170f, false);
+        SpawnAround(street, middle, Difficulty.Zombies(ZombieRoster.Scale(spawnRandom.Int(4, 7), ZombieGroup, 9, district)), 20f, 170f, false);
         BroadcastSound("break", street, middle);
         BroadcastBanner(WorldEventPlan.Banner(WorldEventKind.Convoy), eventWarning, 5f);
         return true;
@@ -339,7 +339,7 @@ public partial class GameWorld
             head = around.X - (migrationSign * 360f);
         }
 
-        int count = ZombieRoster.Scale(spawnRandom.Int(8, 13), ZombieGroup, 18, district);
+        int count = Difficulty.Zombies(ZombieRoster.Scale(spawnRandom.Int(8, 13), ZombieGroup, 18, district));
         migrants.Clear();
         for (int i = 0; i < count; i++)
         {

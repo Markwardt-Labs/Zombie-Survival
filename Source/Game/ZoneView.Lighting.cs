@@ -18,6 +18,11 @@ public sealed partial class ZoneView
             fire.Apply(rig);
         }
 
+        foreach (MarkerGlow glow in glows)
+        {
+            glow.Apply(rig);
+        }
+
     }
 
     /// <summary>Scrolls the sky and skyline layers for the camera's centre x, so the farther layers move slower than the street.</summary>

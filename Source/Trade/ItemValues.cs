@@ -1,0 +1,73 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>What an item is worth in barter, from 1 to 40. Nothing in the city is money, so traders only compare these numbers.</summary>
+public static class ItemValues
+{
+    /// <summary>The lowest value.</summary>
+    public static readonly int Min = 1;
+
+    /// <summary>The highest value.</summary>
+    public static readonly int Max = 40;
+
+    private static readonly Dictionary<string, int> overrides = new()
+    {
+        ["beans"] = 3,
+        ["water"] = 2,
+        ["soda"] = 2,
+        ["bar"] = 3,
+        ["soup"] = 4,
+        ["jerky"] = 3,
+        ["fruit"] = 3,
+        ["meal"] = 8,
+        ["cleanwater"] = 3,
+        ["purified"] = 5,
+        ["tea"] = 3,
+        ["bandage"] = 5,
+        ["painkillers"] = 6,
+        ["antiseptic"] = 5,
+        ["splint"] = 8,
+        ["adrenaline"] = 9,
+        ["medkit"] = 22,
+        ["planks"] = 2,
+        ["scrap"] = 2,
+        ["nails"] = 1,
+        ["cloth"] = 2,
+        ["battery"] = 6,
+        ["flashlight"] = 14,
+        ["fuel"] = 7,
+        ["campfire_kit"] = 8,
+        ["chainsaw"] = 32,
+        ["steelplate"] = 26,
+        ["turretkit"] = 28,
+        ["generatorpart"] = 20,
+        ["relic"] = 9,
+        ["labsample"] = 14,
+        ["circuitboard"] = 8,
+    };
+
+    /// <summary>Returns the value of an item: a few set by hand, the rest from its kind and how rare it is (small stacks are rare).</summary>
+    public static int Of(string id)
+    {
+        if (overrides.TryGetValue(id, out int set))
+        {
+            return set;
+        }
+
+        ItemDef def = ItemCatalog.Get(id);
+        float rarity = 24f / Math.Max(1, def.MaxStack);
+        float value = def.Kind switch
+        {
+            ItemKind.Weapon => 4f + (def.Damage * 0.35f) + (def.Durability * 0.04f),
+            ItemKind.Medicine => 3f + (def.Heal / 6f) + (def.Stamina / 40f),
+            ItemKind.Food => 1.5f + (def.Heal / 6f) + (def.Stamina / 40f),
+            ItemKind.Tool => 14f,
+            ItemKind.Gadget => 3f + (def.DamageReduction * 60f) + (rarity * 0.5f),
+            _ => 1f + rarity,
+        };
+        return Math.Clamp((int)MathF.Round(value), Min, Max);
+    }
+
+    /// <summary>Returns the total value of some stacks.</summary>
+    public static int Of(IEnumerable<TradeStack> stacks)
+        => stacks.Sum(s => Of(s.Item) * s.Count);
+}

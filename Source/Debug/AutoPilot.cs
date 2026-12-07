@@ -70,6 +70,7 @@ public partial class AutoPilot : Node
             Mode = arguments.ContainsKey("join") ? SessionMode.Client : SessionMode.Host,
             PlayerName = arguments.GetValueOrDefault("name", "Tester"),
             Seed = save?.Seed ?? seed,
+            Difficulty = Enum.TryParse(arguments.GetValueOrDefault("difficulty", "Normal"), true, out DifficultyLevel level) ? level : DifficultyLevel.Normal,
             OpenToNetwork = arguments.ContainsKey("host"),
             Port = int.Parse(arguments.GetValueOrDefault("port", "7777"), System.Globalization.CultureInfo.InvariantCulture),
             Address = arguments.GetValueOrDefault("join", "127.0.0.1"),
@@ -227,9 +228,20 @@ public partial class AutoPilot : Node
             return;
         }
 
+        if (scenario == "progress")
+        {
+            await ProgressMenu();
+        }
+
         GameWorld world = await Start();
         switch (scenario)
         {
+            case "progress":
+                await ProgressTour(world);
+                break;
+            case "basevisuals":
+                await BaseVisuals(world);
+                break;
             case "street":
                 await Street(world);
                 break;
@@ -329,6 +341,12 @@ public partial class AutoPilot : Node
             case "specialists":
                 await Specialists(world);
                 break;
+            case "trade":
+                await Trade(world);
+                break;
+            case "safehouse":
+                await Safehouse(world);
+                break;
             case "districtrooms":
                 await DistrictRooms(world);
                 break;
@@ -349,6 +367,15 @@ public partial class AutoPilot : Node
                 break;
             case "illness":
                 await Illness(world);
+                break;
+            case "gadgets":
+                await Gadgets(world);
+                break;
+            case "traps":
+                await Traps(world);
+                break;
+            case "prewarm":
+                await Prewarm(world);
                 break;
             case "brace":
                 await Brace(world);

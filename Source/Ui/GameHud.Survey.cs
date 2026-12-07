@@ -79,7 +79,7 @@ public partial class GameHud
 
         box.AddChild(new HSeparator());
         List<Objective> open = Objectives.Open(campaign.Done).ToList();
-        box.AddChild(UiKit.Label($"Objectives  ({campaign.Done.Count} of {Objectives.All.Count} done)", 13, UiKit.Muted));
+        box.AddChild(ObjectivesHeader(campaign));
         foreach (Objective objective in open.Take(3))
         {
             int value = Math.Min(objective.Target, Objectives.Value(objective.Stat, campaign.Stats));

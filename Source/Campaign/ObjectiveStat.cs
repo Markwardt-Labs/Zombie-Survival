@@ -21,4 +21,73 @@ public enum ObjectiveStat
     BeaconParts,
     Laboratory,
     Infirmary,
+
+    /// <summary>The highest level any player has in any skill.</summary>
+    SkillMax,
+
+    /// <summary>The sum of the five skill levels of the best player.</summary>
+    SkillTotal,
+
+    /// <summary>Survivor requests finished.</summary>
+    Requests,
+
+    /// <summary>Different notes read by the players.</summary>
+    Notes,
+
+    /// <summary>The largest party of survivors that has travelled with a player.</summary>
+    PartySize,
+
+    /// <summary>Different kinds of zombie put down.</summary>
+    KindsKilled,
+
+    /// <summary>Hostile survivors put down.</summary>
+    HostilesKilled,
+
+    /// <summary>Source guardians killed.</summary>
+    ElitesKilled,
+
+    /// <summary>Districts freed of the enemy camp that held them.</summary>
+    CampsFreed,
+
+    /// <summary>Stations and tunnel junctions held as outposts now.</summary>
+    StationsHeld,
+
+    /// <summary>Route blockages cleared.</summary>
+    BlockagesCleared,
+
+    /// <summary>Ambushes that struck a route.</summary>
+    AmbushesMet,
+
+    /// <summary>Different districts any player has entered.</summary>
+    Districts,
+
+    /// <summary>Tunnels crossed from one end to the other.</summary>
+    Tunnels,
+
+    /// <summary>Raids the base held against.</summary>
+    RaidsRepelled,
+
+    /// <summary>Nights lived through, counted at each dawn.</summary>
+    Nights,
+
+    /// <summary>Distance walked by all players, in hundreds of metres.</summary>
+    Distance,
+
+    /// <summary>Drinks of safe water taken.</summary>
+    SafeWater,
+
+    /// <summary>Hordes survived without any player taking damage.</summary>
+    NoHitHordes,
+
+    /// <summary>Times a player died.</summary>
+    Deaths,
+
+    /// <summary>Time played, in units of ten minutes.</summary>
+    PlayTime,
+
+    /// <summary>One once the final raid is won.</summary>
+    FinalRaid,
+
+    /// <summary>One once a base is chosen.</summary>
+    BaseSet,
 }

@@ -164,6 +164,7 @@ public partial class MainMenu : Control
         LineEdit name = Field(box, "Name", startName, value => startName = value);
         _ = name;
         Field(box, "Seed", startSeed, value => startSeed = value, "random");
+        AddDifficultyRow(box);
         AddCharacterRow(box, OpenStart);
         CheckBox open = new() { Text = "Allow others to join", ButtonPressed = startOpen, FocusMode = FocusModeEnum.None };
         open.AddThemeFontSizeOverride("font_size", 13);
@@ -201,6 +202,7 @@ public partial class MainMenu : Control
             Mode = SessionMode.Host,
             PlayerName = name,
             Seed = seed,
+            Difficulty = startDifficulty,
             OpenToNetwork = startOpen,
             Port = port,
             Look = look,

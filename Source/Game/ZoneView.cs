@@ -36,6 +36,8 @@ public sealed partial class ZoneView : Node2D
                 BuildRoom();
                 break;
         }
+
+        RefreshBaseMarkers();
     }
 
     public ZoneInfo Zone { get; }

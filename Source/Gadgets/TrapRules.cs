@@ -1,0 +1,88 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>The numbers and pure rules of the traps. Traps only ever hurt zombies, never players or the party.</summary>
+public static class TrapRules
+{
+    /// <summary>How many traps one player can have out at a time.</summary>
+    public static readonly int MaxPerPlayer = 6;
+
+    /// <summary>How much damage a bear trap does.</summary>
+    public static readonly float BearDamage = 25f;
+
+    /// <summary>How many seconds a bear trap holds a zombie.</summary>
+    public static readonly float BearRootSeconds = 5f;
+
+    /// <summary>How much damage a spike trap does, once.</summary>
+    public static readonly float SpikeDamage = 40f;
+
+    /// <summary>How many seconds a wind-up alarm rings.</summary>
+    public static readonly float NoiseSeconds = 20f;
+
+    /// <summary>How far an alarm draws zombies from.</summary>
+    public static readonly float NoiseRadius = 450f;
+
+    /// <summary>How many seconds pass between the pulls of an alarm.</summary>
+    public static readonly float NoisePulse = 2.5f;
+
+    /// <summary>How many seconds a tripwire takes to be ready again after it goes off.</summary>
+    public static readonly float TripwireRearm = 8f;
+
+    /// <summary>How close the owner must be to pick a trap up.</summary>
+    public static readonly float PickupReach = 26f;
+
+    /// <summary>How far along the ground a zombie must be from a trap to set it off.</summary>
+    public static readonly float TriggerX = 14f;
+
+    /// <summary>How far across the ground a zombie must be from a trap to set it off.</summary>
+    public static readonly float TriggerY = 10f;
+
+    /// <summary>Returns the item that places a kind of trap.</summary>
+    public static string ItemOf(TrapKind kind)
+        => kind switch
+        {
+            TrapKind.Bear => "beartrap",
+            TrapKind.Spike => "spiketrap",
+            TrapKind.Noise => "noisetrap",
+            _ => "tripwire",
+        };
+
+    /// <summary>Returns the kind of trap an item places, or null when it is not a trap.</summary>
+    public static TrapKind? KindOf(string itemId)
+        => itemId switch
+        {
+            "beartrap" => TrapKind.Bear,
+            "spiketrap" => TrapKind.Spike,
+            "noisetrap" => TrapKind.Noise,
+            "tripwire" => TrapKind.Tripwire,
+            _ => null,
+        };
+
+    /// <summary>Returns whether a player with a number of traps out can set another.</summary>
+    public static bool CanPlace(int active)
+        => active < MaxPerPlayer;
+
+    /// <summary>Returns whether traps can be set in a kind of zone: the street and the rooms.</summary>
+    public static bool CanPlaceIn(ZoneKind zone)
+        => zone is ZoneKind.Street or ZoneKind.Room;
+
+    /// <summary>Returns the damage, hold and fate of a trap that goes off on a zombie.</summary>
+    public static TrapEffect EffectOf(TrapKind kind)
+        => kind switch
+        {
+            TrapKind.Bear => new TrapEffect(BearDamage, BearRootSeconds, true),
+            TrapKind.Spike => new TrapEffect(SpikeDamage, 0f, true),
+            _ => new TrapEffect(0f, 0f, false),
+        };
+
+    /// <summary>Returns whether a kind of trap goes off when a zombie walks over it. An alarm rings from the moment it is set.</summary>
+    public static bool SteppedOn(TrapKind kind)
+        => kind != TrapKind.Noise;
+
+    /// <summary>Returns whether a zombie standing at a point sets off a trap lying at another.</summary>
+    public static bool Triggers(TrapKind kind, Vector2 trap, Vector2 zombie, ZombieKind zombieKind, ZombieState state)
+        => SteppedOn(kind)
+            && zombieKind != ZombieKind.HiveMother
+            && state is not (ZombieState.Dead or ZombieState.Dormant or ZombieState.Rising)
+            && Math.Abs(zombie.X - trap.X) <= TriggerX
+            && Math.Abs(zombie.Y - trap.Y) <= TriggerY;
+}

@@ -52,6 +52,7 @@ public partial class GameWorld
         {
             Local.Bag.Load(saved.Inventory);
             Local.Health = Math.Max(30f, saved.Health);
+            localRespawn = saved.Respawn;
             Illness.Load(saved.Infected, saved.Sick);
             LoadProfile(saved);
             Vector2 position = new(saved.X, saved.Y);
@@ -162,13 +163,14 @@ public partial class GameWorld
 
     /// <summary>Returns whether the glare of the braziers hides a player from a zombie.</summary>
     public bool Floodlit(PlayerActor player, ZombieActor zombie)
-        => Manor.Upgrades.Contains(ManorUpgrade.Braziers) && player.Zone == City.Manor.YardZone && zombie.Zone == City.Manor.YardZone;
+        => (Manor.Upgrades.Contains(ManorUpgrade.Braziers) && player.Zone == City.Manor.YardZone && zombie.Zone == City.Manor.YardZone) || InFlareGlare(zombie);
 
     /// <summary>Called on the machine of a player when they have just been killed.</summary>
     public void OnLocalPlayerDied(PlayerActor player)
     {
         deathTimer = 0f;
         NoteDeath(player);
+        NoteProgress(ProgressEvent.Death);
         Hud.ShowDeath(true, false);
         PlaySound("hurt", player.Position, player.Zone, 1f);
         Shake(4f, 0.4f);
@@ -215,6 +217,12 @@ public partial class GameWorld
 
         int zone = Manor.Reached ? City.Manor.YardZone : City.StartZone;
         Vector2 point = Manor.Reached ? new Vector2(City.Manor.YardGateX, City.Manor.FenceY - 70) : City.Start;
+        if (SafehouseRespawn() is { } safehouse)
+        {
+            zone = safehouse.Zone;
+            point = safehouse.SpawnPoint;
+        }
+
         if (InfirmaryRespawn())
         {
             zone = Local.Zone;

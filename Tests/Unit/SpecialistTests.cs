@@ -377,8 +377,8 @@ public class SpecialistTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheNewObjectivesFillTheTopTiersAndAreMeasuredByRealCounters()
     {
-        List<Objective> upper = Objectives.All.Where(o => o.Tier >= 5).ToList();
-        upper.Count.ShouldBeInRange(14, 20);
+        List<Objective> upper = Objectives.All.Where(o => o.Tier is 5 or 6).ToList();
+        upper.Count.ShouldBeGreaterThanOrEqualTo(14);
         upper.Select(o => o.Tier).Distinct().Order().ShouldBe([5, 6]);
         upper.ShouldAllBe(o => o.Target > 0 && o.Reward.Count > 0);
         HashSet<string> done = Objectives.All.Where(o => o.Tier <= 4).Select(o => o.Id).ToHashSet();

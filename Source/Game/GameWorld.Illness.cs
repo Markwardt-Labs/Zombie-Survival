@@ -56,6 +56,11 @@ public partial class GameWorld
             Hud.Banner2("Infection cured", 3f);
         }
 
+        if (ProgressRules.IsSafeDrink(item, SafeWater))
+        {
+            NoteProgress(ProgressEvent.SafeDrink);
+        }
+
         float chance = IllnessRules.SicknessChance(item, SafeWater);
         if (chance > 0f && GD.Randf() < chance && Illness.Sicken(IllnessRules.SickSeconds))
         {
@@ -66,7 +71,7 @@ public partial class GameWorld
     /// <summary>Rolls the infection of a hit by a zombie (host), on the machine of the player.</summary>
     private void RollInfection(PlayerActor player, ZombieKind kind)
     {
-        if (GD.Randf() >= IllnessRules.InfectionChance(kind))
+        if (GD.Randf() >= Difficulty.Infection(IllnessRules.InfectionChance(kind)))
         {
             return;
         }

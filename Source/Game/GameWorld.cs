@@ -75,6 +75,7 @@ public partial class GameWorld : Node2D
         SetupNetwork();
         if (IsHost)
         {
+            Difficulty = DifficultyRules.For(session.Save?.Difficulty ?? session.Difficulty);
             Seed = session.Save?.Seed ?? (session.Seed != 0 ? session.Seed : (int)(Time.GetTicksUsec() % 1000000007) + 1);
             BuildWorld(Seed, session.Save);
             AddLocalPlayer();
@@ -98,6 +99,7 @@ public partial class GameWorld : Node2D
         UpdateMusic(dt);
         UpdateManorGate();
         UpdateSurvivors(dt);
+        UpdateTradeSystems(dt);
         UpdateTransport();
         UpdateParty(dt);
         UpdateInteraction(dt);
@@ -124,6 +126,7 @@ public partial class GameWorld : Node2D
         }
 
         ClientTick(dt);
+        TickGadgets(dt);
         TickWorldEvents(dt);
     }
 
@@ -300,6 +303,7 @@ public partial class GameWorld : Node2D
 
         InitCampaign();
         InitSurvivors();
+        InitSafehouses();
         InitRequests();
         InitHostiles();
         InitElites();

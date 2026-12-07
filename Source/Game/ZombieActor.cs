@@ -102,7 +102,7 @@ public partial class ZombieActor : Node2D
         Stats = ZombieStats.For(kind, group);
         float scale = kind is ZombieKind.Brute or ZombieKind.Grinder or ZombieKind.Warden or ZombieKind.HiveMother ? 1f : random.Range(0.85f, 1.18f);
         baseSpeed = Stats.Speed * scale * ZombieRoster.SpeedFactor(group);
-        MaxHealth = Stats.Health;
+        MaxHealth = Stats.Health * world.Difficulty.ZombieHealth;
         Health = MaxHealth;
         AddChild(sprite);
         sprite.SetFrames(ArtLibrary.Zombie(kind, variant), kind switch { ZombieKind.Brute => 30, ZombieKind.Bloater => 32, ZombieKind.Crawler => 28, ZombieKind.Grinder => 38, ZombieKind.HiveMother => 44, ZombieKind.Warden => 34, ZombieKind.Soldier or ZombieKind.Revenant => 24, _ => 22 });
@@ -200,7 +200,7 @@ public partial class ZombieActor : Node2D
     public void MakeElite(SourceKind source, int group)
     {
         EliteSource = source;
-        MaxHealth = Stats.Health * ElitePlan.HealthFactor(Kind, group);
+        MaxHealth = Stats.Health * ElitePlan.HealthFactor(Kind, group) * world.Difficulty.ZombieHealth;
         Health = MaxHealth;
         damageFactor = ElitePlan.DamageFactor;
         Aggro = false;
@@ -241,6 +241,7 @@ public partial class ZombieActor : Node2D
     {
         stateTime += dt;
         sinceDamage += dt;
+        TickGadgetState(dt);
         if (ZombieRules.Regenerates(Kind) && !crippled && Alive)
         {
             Health = ZombieRules.Regenerate(Health, MaxHealth, sinceDamage, dt);
@@ -595,7 +596,7 @@ public partial class ZombieActor : Node2D
                 Vector2 delta = player.Position - Position;
                 distance = MathF.Sqrt((delta.X * delta.X) + (delta.Y * delta.Y * 5.5f));
                 float noise = Math.Clamp(world.NoiseOf(player) / 70f, 0.55f, 2.8f);
-                float range = Stats.Detect * noise * (world.City.Zones[Zone].IsOutdoors ? 1f : 0.8f) * world.Campaign.DetectMultiplier * world.EventDetect * ZombieRoster.DetectFactor(Kind, player.FlashlightOn);
+                float range = Stats.Detect * noise * (world.City.Zones[Zone].IsOutdoors ? 1f : 0.8f) * world.Campaign.DetectMultiplier * world.EventDetect * world.Difficulty.DetectRange * ZombieRoster.DetectFactor(Kind, player.FlashlightOn);
                 if (world.Floodlit(player, this))
                 {
                     range *= 0.3f;
@@ -910,6 +911,11 @@ public partial class ZombieActor : Node2D
 
     private void Wander(float dt)
     {
+        if (FollowLure(dt))
+        {
+            return;
+        }
+
         if (retreat > 0f)
         {
             retreat -= dt;
@@ -933,6 +939,8 @@ public partial class ZombieActor : Node2D
             wanderTimer = random.Range(1.2f, 4f);
             wanderDirection = random.Chance(0.4f) ? Vector2.Zero : new Vector2(random.Range(-1, 1), random.Range(-0.5f, 0.5f)).Normalized();
         }
+
+        wanderDirection = world.CampfireDeflect(Zone, Position, wanderDirection);
 
         if (wanderDirection == Vector2.Zero)
         {
@@ -1062,6 +1070,11 @@ public partial class ZombieActor : Node2D
 
     private void Slide(Vector2 step)
     {
+        if (Rooted)
+        {
+            return;
+        }
+
         Vector2 target = Position + step;
         if (world.CanStand(Zone, target, true))
         {

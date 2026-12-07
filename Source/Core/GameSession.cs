@@ -19,6 +19,9 @@ public sealed class GameSession
 
     public string SlotName { get; init; } = string.Empty;
 
+    /// <summary>Gets the difficulty chosen for a new game; a loaded game keeps the one in its save.</summary>
+    public DifficultyLevel Difficulty { get; init; } = DifficultyLevel.Normal;
+
     public SurvivorLook Look { get; init; } = new();
 
     /// <summary>Gets the hour to start at instead of the default, used by automated runs.</summary>

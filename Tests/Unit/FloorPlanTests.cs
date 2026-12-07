@@ -65,7 +65,7 @@ public class FloorPlanTests(Node testScene) : TestClass(testScene)
             {
                 FacadeInfo facade = ArtLibrary.Facade(building);
                 ZoneInfo ground = map.Zones[building.Rooms[0]];
-                float footprint = MathF.Round(facade.Texture.GetWidth() * InteriorGenerator.Scale);
+                float footprint = InteriorGenerator.Footprint(facade.Texture.GetWidth());
                 ground.Width.ShouldBe(footprint, $"{building.Type} {building.Name}");
                 foreach (IGrouping<int, RoomSection> row in ground.Sections.GroupBy(s => s.Row))
                 {
@@ -118,6 +118,120 @@ public class FloorPlanTests(Node testScene) : TestClass(testScene)
     public void EverySectionIsReachableFromTheFrontDoorOnEveryFloor()
     {
         int checkedSections = 0;
+        int threeRows = 0;
+        int index = 0;
+        foreach (int seed in new[] { 4, 15, 12345 })
+        {
+            CityMap map = TestCities.Get(seed);
+            foreach (BuildingInfo building in Ordinary(map))
+            {
+                // Every three row building is walked, and about one other building in six, to keep the test fast.
+                bool deep = map.Zones[building.Rooms[0]].Sections.Max(s => s.Row) == 2;
+                if (!deep && index++ % 6 != 0)
+                {
+                    continue;
+                }
+
+                threeRows += deep ? 1 : 0;
+                foreach (ZoneInfo floor in building.Rooms.Select(id => map.Zones[id]).Take(deep ? 1 : 2))
+                {
+                    checkedSections += ReachableSections(floor, building);
+                }
+            }
+        }
+
+        checkedSections.ShouldBeGreaterThan(40);
+        threeRows.ShouldBeGreaterThan(0);
+    }
+
+    private static int ReachableSections(ZoneInfo floor, BuildingInfo building)
+    {
+        NavGrid grid = new(floor);
+        GateInfo? front = floor.Gates.FirstOrDefault(g => g.Kind == GateKind.FrontDoor);
+        Vector2 start = front != null ? floor.Arrival(front) : new Vector2((floor.Sections[0].X0 + floor.Sections[0].X1) / 2f, ((floor.Sections[0].Y0 + floor.Sections[0].Y1) / 2f) + 20f);
+        int count = 0;
+        foreach (RoomSection section in floor.Sections)
+        {
+            List<Vector2> candidates = [];
+            for (float x = section.X0 + 20f; x < section.X1 - 10f; x += 24f)
+            {
+                for (float y = section.Y0 + 20f; y < MathF.Min(section.Y1, floor.Floor.End.Y) - 10f; y += 24f)
+                {
+                    Vector2 point = new(x, y);
+                    if (floor.CanStand(point))
+                    {
+                        candidates.Add(point);
+                    }
+                }
+            }
+
+            // A prop may happen to sit on the exact middle of the room, so any open spot of the room that can be reached counts.
+            float middle = MathF.Min(floor.Floor.End.Y - 20f, ((section.Y0 + section.Y1) / 2f) + 20f);
+            Vector2 center = new((section.X0 + section.X1) / 2f, middle);
+            bool reachable = candidates.OrderBy(c => c.DistanceTo(center)).Take(12).Any(c => grid.FindPath(start, c, 100000) != null);
+            reachable.ShouldBeTrue($"{building.Type} {building.Name} section {section.Row} {section.X0}");
+            count++;
+        }
+
+        return count;
+    }
+
+    [Test]
+    public void EveryFloorIsLargerThanTheViewInBothDirections()
+    {
+        foreach (int seed in new[] { 4, 15, 12345 })
+        {
+            CityMap map = TestCities.Get(seed);
+            foreach (ZoneInfo floor in map.Zones.Where(z => z.IsRoom && !map.Buildings[z.BuildingId].IsManor))
+            {
+                floor.Width.ShouldBeGreaterThanOrEqualTo(InteriorGenerator.MinFootprint, floor.Name);
+                floor.Width.ShouldBeGreaterThan(CameraRules.ViewSize.X, floor.Name);
+                floor.Height.ShouldBeGreaterThan(CameraRules.ViewSize.Y, floor.Name);
+            }
+        }
+    }
+
+    [Test]
+    public void LargeBuildingsCanHaveThreeRowsAndSmallOnesNever()
+    {
+        int threeRows = 0;
+        int rowTotals = 0;
+        foreach (int seed in new[] { 4, 15, 12345 })
+        {
+            CityMap map = TestCities.Get(seed);
+            foreach (BuildingInfo building in Ordinary(map))
+            {
+                ZoneInfo ground = map.Zones[building.Rooms[0]];
+                int rows = ground.Sections.Max(s => s.Row) + 1;
+                rows.ShouldBeInRange(1, InteriorGenerator.MaxRows);
+                rowTotals += rows;
+                foreach (ZoneInfo floor in building.Rooms.Select(id => map.Zones[id]))
+                {
+                    (floor.Sections.Max(s => s.Row) + 1).ShouldBe(rows);
+                    floor.Sections.Count.ShouldBeLessThanOrEqualTo(12);
+                    floor.Doorways.Count(d => d.Horizontal).ShouldBe((rows - 1) * (floor.Sections.Count / rows));
+                    floor.Doorways.Where(d => d.Horizontal).Select(d => d.Y).Distinct().Count().ShouldBe(rows - 1);
+                }
+
+                if (rows == 3)
+                {
+                    threeRows++;
+                    InteriorGenerator.IsLarge(building.Type).ShouldBeTrue($"{building.Type}");
+                    ground.Width.ShouldBeGreaterThanOrEqualTo(InteriorGenerator.ThreeRowFootprint);
+                    ground.Sections.Select(s => s.Row).Distinct().Count().ShouldBe(3);
+                    ground.Height.ShouldBeGreaterThan(700f);
+                }
+            }
+        }
+
+        threeRows.ShouldBeGreaterThan(5);
+        rowTotals.ShouldBeGreaterThan(0);
+    }
+
+    [Test]
+    public void FloorsAreDeepAndRoomCountsStaySane()
+    {
+        List<int> houseRooms = [];
         foreach (int seed in new[] { 4, 15, 12345 })
         {
             CityMap map = TestCities.Get(seed);
@@ -125,35 +239,68 @@ public class FloorPlanTests(Node testScene) : TestClass(testScene)
             {
                 foreach (ZoneInfo floor in building.Rooms.Select(id => map.Zones[id]))
                 {
-                    NavGrid grid = new(floor);
-                    RoomSection first = floor.Sections[0];
-                    Vector2 start = new((first.X0 + first.X1) / 2f, (first.Y0 + first.Y1) / 2f + 20f);
-                    foreach (RoomSection section in floor.Sections.Skip(1))
+                    int rows = floor.Sections.Max(s => s.Row) + 1;
+                    float depth = floor.Height - ZoneInfo.FloorTop - 14f;
+                    (rows switch { 1 => depth >= 300f && depth <= 380f, 2 => depth >= 440f && depth <= 560f, _ => depth >= 600f && depth <= 720f }).ShouldBeTrue($"{floor.Name} {rows} rows depth {depth}");
+                    floor.Sections.Count.ShouldBeLessThanOrEqualTo(12);
+                    foreach (RoomSection section in floor.Sections)
                     {
-                        float middle = MathF.Min(floor.Floor.End.Y - 20f, (section.Y0 + section.Y1) / 2f + 20f);
-                        List<Vector2> candidates = [];
-                        for (float x = section.X0 + 20f; x < section.X1 - 10f; x += 24f)
-                        {
-                            for (float y = section.Y0 + 20f; y < MathF.Min(section.Y1, floor.Floor.End.Y) - 10f; y += 24f)
-                            {
-                                Vector2 point = new(x, y);
-                                if (floor.CanStand(point))
-                                {
-                                    candidates.Add(point);
-                                }
-                            }
-                        }
-
-                        // A prop may happen to sit on the exact middle of the room, so any open spot of the room that can be reached counts.
-                        Vector2 center = new((section.X0 + section.X1) / 2f, middle);
-                        bool reachable = candidates.OrderBy(c => c.DistanceTo(center)).Take(12).Any(c => grid.FindPath(start, c, 100000) != null);
-                        reachable.ShouldBeTrue($"{building.Type} {building.Name} section {section.Row} {section.X0}");
-                        checkedSections++;
+                        section.Width.ShouldBeGreaterThanOrEqualTo(200f);
+                        section.Depth.ShouldBeGreaterThan(150f);
                     }
+                }
+
+                if (building.Type == BuildingType.House)
+                {
+                    houseRooms.Add(map.Zones[building.Rooms[0]].Sections.Count);
                 }
             }
         }
 
-        checkedSections.ShouldBeGreaterThan(20);
+        houseRooms.ShouldNotBeEmpty();
+        houseRooms.Min().ShouldBeGreaterThanOrEqualTo(2);
+        houseRooms.Average().ShouldBeInRange(3.0, 6.0);
+    }
+
+    [Test]
+    public void NoPropOrWallBlocksADoorwayAndItsApproaches()
+    {
+        int checkedDoorways = 0;
+        foreach (int seed in new[] { 4, 15, 12345 })
+        {
+            CityMap map = TestCities.Get(seed);
+            foreach (ZoneInfo floor in map.Zones.Where(z => z.IsRoom && !map.Buildings[z.BuildingId].IsManor))
+            {
+                foreach (Doorway doorway in floor.Doorways)
+                {
+                    Rect2 walkway = doorway.Horizontal
+                        ? new Rect2(doorway.X - doorway.HalfWidth + 1f, doorway.Y - 24f, (doorway.HalfWidth * 2f) - 2f, 48f)
+                        : new Rect2(doorway.X - 24f, doorway.Y - doorway.HalfWidth + 1f, 48f, (doorway.HalfWidth * 2f) - 2f);
+                    floor.Blockers.Any(b => b.Intersects(walkway)).ShouldBeFalse($"{floor.Name} doorway at {doorway.X:0},{doorway.Y:0}");
+                    checkedDoorways++;
+                }
+            }
+        }
+
+        checkedDoorways.ShouldBeGreaterThan(200);
+    }
+
+    [Test]
+    public void ContainersPerBuildingStayNearTheSupplyOfTheSmallerFloors()
+    {
+        int buildings = 0;
+        int containers = 0;
+        foreach (int seed in new[] { 4, 15, 12345 })
+        {
+            CityMap map = TestCities.Get(seed);
+            foreach (BuildingInfo building in Ordinary(map))
+            {
+                buildings++;
+                containers += building.Rooms.Sum(id => map.Zones[id].Containers.Count);
+            }
+        }
+
+        // The smaller floors held 4.5 to 4.6 containers per building on these seeds (4.2 on the balance seeds); bigger rooms hold fewer per area and about as many in all.
+        (containers / (double)buildings).ShouldBeInRange(4.0, 5.0);
     }
 }

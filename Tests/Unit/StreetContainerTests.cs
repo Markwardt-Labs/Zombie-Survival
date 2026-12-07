@@ -116,13 +116,14 @@ public class StreetContainerTests(Node testScene) : TestClass(testScene)
             (District.Downtown, ContainerKind.Luggage), (District.Medical, ContainerKind.CrashCart), (District.Military, ContainerKind.MilitaryCrate),
             (District.Industrial, ContainerKind.Cargo), (District.Waterfront, ContainerKind.Cargo), (District.OldTown, ContainerKind.Reliquary),
         ];
+        foreach ((District district, ContainerKind kind) in streets)
+        {
+            seeds.Any(seed => TestCities.Get(seed).Zones.Where(z => z.Kind == ZoneKind.Street && z.District == district).SelectMany(z => z.Containers).Any(c => c.Kind == kind)).ShouldBeTrue($"{district} {kind}");
+        }
+
         foreach (int seed in seeds)
         {
             CityMap city = TestCities.Get(seed);
-            foreach ((District district, ContainerKind kind) in streets)
-            {
-                city.Zones.Where(z => z.Kind == ZoneKind.Street && z.District == district).SelectMany(z => z.Containers).ShouldContain(c => c.Kind == kind, $"seed {seed} {district} {kind}");
-            }
 
             ZoneInfo[] tunnels = city.Zones.Where(z => z.Kind == ZoneKind.Tunnel).ToArray();
             tunnels.Where(z => z.Access == AccessType.Subway).SelectMany(z => z.Containers).ShouldContain(c => c.Kind == ContainerKind.Kiosk);

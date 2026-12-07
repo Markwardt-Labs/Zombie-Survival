@@ -27,6 +27,12 @@ public sealed partial class InteriorGenerator
 
         public float LowY => Section.Y0 + (Section.Row == 0 ? 46f : 22f);
 
+        /// <summary>Gets how many extra pieces of every kind a room this size takes: none for a small room, up to four for a very large one.</summary>
+        public int Bonus => Math.Clamp((int)MathF.Round((Section.Width * Section.Depth - 50000f) / 45000f), 0, 4);
+
+        /// <summary>Gets how many extra pieces a wall this long takes.</summary>
+        public int WidthBonus => Math.Clamp((int)((Section.Width - 260f) / 120f), 0, 4);
+
         public float HighY => Section.Y1 - 14f;
     }
 
@@ -328,7 +334,7 @@ public sealed partial class InteriorGenerator
         }
 
         Recipe recipe = PickRecipe(section.Type);
-        RunBack(plan, WithBackExtras(section.Type, recipe.Back), reserved);
+        RunBack(plan, WithBackExtras(section.Type, recipe.Back, plan.WidthBonus), reserved);
         foreach (string token in recipe.Floor.Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
             FloorToken(plan, token);
@@ -535,9 +541,10 @@ public sealed partial class InteriorGenerator
         float pitch = def.Width + 14f;
         int columns = Math.Clamp((int)((p.Section.Width - 90f) / pitch), 1, maxColumns);
         float start = p.Section.X0 + ((p.Section.Width - (columns * pitch) + 14f) / 2f) + (def.Width / 2f);
+        rowCount += p.Section.Depth > 260f ? 1 : 0;
         for (int row = 0; row < rowCount; row++)
         {
-            float depth = rowCount == 1 ? 0.45f : 0.2f + (row * 0.5f / (rowCount - 1));
+            float depth = rowCount == 1 ? 0.45f : 0.2f + (row * 0.6f / (rowCount - 1));
             for (int column = 0; column < columns; column++)
             {
                 if (random.Chance(0.08f))
@@ -555,7 +562,8 @@ public sealed partial class InteriorGenerator
         PropDef pew = PropCatalog.Get("pew");
         float aisle = 22f;
         float half = (p.Section.Width - 90f) / 2f - aisle;
-        int perSide = Math.Clamp((int)(half / (pew.Width + 6f)), 1, 2);
+        int perSide = Math.Clamp((int)(half / (pew.Width + 6f)), 1, 3);
+        rowCount += p.Section.Depth > 260f ? 1 : 0;
         for (int row = 0; row < rowCount; row++)
         {
             float depth = 0.3f + (row * 0.6f / Math.Max(1, rowCount - 1));
@@ -624,7 +632,7 @@ public sealed partial class InteriorGenerator
             return;
         }
 
-        int count = random.Int(2, 6);
+        int count = random.Int(2, 6) + p.WidthBonus;
         for (int i = 0; i < count; i++)
         {
             string id = random.Pick(pool);
@@ -642,7 +650,7 @@ public sealed partial class InteriorGenerator
             return;
         }
 
-        int count = random.Int(1, 4);
+        int count = random.Int(1, 4) + (p.Bonus / 2);
         for (int i = 0; i < count; i++)
         {
             if (PropCatalog.TryGet(random.Pick(pool), out PropDef? def))
@@ -687,7 +695,7 @@ public sealed partial class InteriorGenerator
         {
             List<RoomSection> sections = floor.Sections.ToList();
             random.Shuffle(sections);
-            int target = Math.Clamp((int)MathF.Round(sections.Count * 0.6f) + random.Int(0, 2), 1, 4);
+            int target = Math.Clamp((int)MathF.Round(sections.Count * 0.25f) + random.Int(0, 2), 1, 4);
             int made = 0;
             foreach (RoomSection section in sections)
             {

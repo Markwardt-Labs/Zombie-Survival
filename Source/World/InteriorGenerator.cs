@@ -4,12 +4,21 @@ namespace Markwardt.ZombieSurvival;
 public sealed partial class InteriorGenerator
 {
     /// <summary>How many times larger the inside of a building is than its facade.</summary>
-    public static readonly float Scale = 3.5f;
+    public static readonly float Scale = 5f;
+
+    /// <summary>The narrowest a floor is, so that even the smallest house is wider than the view of 640 px and the camera always has something to follow.</summary>
+    public static readonly float MinFootprint = 900f;
+
+    /// <summary>The most rows of rooms a floor has.</summary>
+    public static readonly int MaxRows = 3;
+
+    /// <summary>The smallest footprint of a building that may have three rows of rooms.</summary>
+    public static readonly float ThreeRowFootprint = 1000f;
 
     /// <summary>Half the width of a doorway between two rooms.</summary>
     public static readonly float DoorwayHalfWidth = 28f;
 
-    private static readonly float MinColumn = 200f;
+    private static readonly float MinColumn = 240f;
 
     private readonly SeededRandom random;
 
@@ -36,6 +45,14 @@ public sealed partial class InteriorGenerator
     /// <summary>Creates the rooms of a building and joins them to each other and to the street.</summary>
     public static void Generate(CityMap city, BuildingInfo building, FacadeInfo facade)
         => new InteriorGenerator(city, building, facade).Build();
+
+    /// <summary>Returns the width of the floors of a building whose facade image is the given width.</summary>
+    public static float Footprint(float facadeWidth)
+        => MathF.Max(MinFootprint, MathF.Round(facadeWidth * Scale));
+
+    /// <summary>Returns whether a kind of building is big enough for rows of offices, wards, flats or aisles: three rows of rooms on a wide enough footprint.</summary>
+    public static bool IsLarge(BuildingType type)
+        => BuildingTypes.InteriorOf(type) is BuildingType.Apartments or BuildingType.Tenement or BuildingType.Office or BuildingType.Highrise or BuildingType.Hotel or BuildingType.School or BuildingType.Clinic or BuildingType.PoliceStation or BuildingType.Warehouse or BuildingType.Supermarket or BuildingType.Library or BuildingType.Theater or BuildingType.Bank;
 
     /// <summary>Returns the room sequence used for a building type.</summary>
     public static RoomType[][] Programs(BuildingType type)
@@ -73,17 +90,18 @@ public sealed partial class InteriorGenerator
     {
         int floors = Math.Clamp(facade.Floors, 1, 4);
         building.Floors = floors;
-        float footprint = MathF.Round(facade.Texture.GetWidth() * Scale);
+        float footprint = Footprint(facade.Texture.GetWidth());
         float ratio = footprint / facade.Texture.GetWidth();
         RoomType[] program = random.Pick(Programs(building.Type));
 
-        // Half of the buildings have a back row of rooms and a front row, joined by doorways in the wall between them, as much as rooms side by side are.
-        rows = random.Chance(0.55f) ? 2 : 1;
-        int columns = rows == 2 ? Math.Clamp((int)MathF.Round(footprint / 420f), 1, 3) : Math.Clamp((int)MathF.Round(footprint / 300f), 1, 4);
-        if (columns == 1 && rows == 1 && footprint >= MinColumn * 2f)
+        // Most buildings have a back row of rooms and a front row, joined by doorways in the wall between them, and large ones a middle row as well.
+        rows = ChooseRows(footprint);
+        int columns = rows switch
         {
-            columns = 2;
-        }
+            1 => Math.Clamp((int)MathF.Round(footprint / 340f), 2, 5),
+            2 => Math.Clamp((int)MathF.Round(footprint / 440f), 2, 4),
+            _ => Math.Clamp((int)MathF.Round(footprint / 480f), 2, 4),
+        };
 
         float doorFoot = MathF.Round(facade.DoorCenterX * ratio);
         List<(float Center, float Half)> blocked = [(doorFoot, (building.DoorWidth / 2f) + 60f)];
@@ -96,7 +114,7 @@ public sealed partial class InteriorGenerator
         columns = bounds.Length - 1;
         int entryColumn = Math.Clamp(Enumerable.Range(0, columns).First(c => doorFoot < bounds[c + 1] || c == columns - 1), 0, columns - 1);
         int entryCell = ((rows - 1) * columns) + entryColumn;
-        bool[] windowless = Enumerable.Range(0, columns * rows).Select(cell => cell != entryCell && ((rows == 2 && cell < columns) || !facade.Openings.Any(o => o.Floor == 0 && (o.CenterX * ratio) >= bounds[cell % columns] && (o.CenterX * ratio) < bounds[(cell % columns) + 1]))).ToArray();
+        bool[] windowless = Enumerable.Range(0, columns * rows).Select(cell => cell != entryCell && ((rows > 1 && cell < columns * (rows - 1)) || !facade.Openings.Any(o => o.Floor == 0 && (o.CenterX * ratio) >= bounds[cell % columns] && (o.CenterX * ratio) < bounds[(cell % columns) + 1]))).ToArray();
         RoomType[][] types = AssignTypes(program, floors, columns, entryCell, windowless);
         for (int level = 0; level < floors; level++)
         {
@@ -149,20 +167,41 @@ public sealed partial class InteriorGenerator
         }
     }
 
+    private int ChooseRows(float footprint)
+    {
+        if (IsLarge(building.Type) && footprint >= ThreeRowFootprint)
+        {
+            float roll = random.Float();
+            return roll < 0.2f ? 1 : roll < 0.6f ? 2 : 3;
+        }
+
+        return random.Chance(0.6f) ? 2 : 1;
+    }
+
     private ZoneInfo CreateFloor(RoomType[] types, int level, int floors, float width)
     {
         int columns = bounds.Length - 1;
-        float depth = rows == 1 ? random.Int(130, 176) : random.Int(262, 296);
+        float depth = rows switch { 1 => random.Int(300, 381), 2 => random.Int(440, 561), _ => random.Int(600, 721) };
         string name = floors == 1 || level == 0 ? building.Name : $"{building.Name}, floor {level + 1}";
         ZoneInfo floor = city.AddZone(ZoneKind.Room, width, ZoneInfo.FloorTop + depth + 14, new Rect2(14, ZoneInfo.FloorTop + 6, width - 28, depth - 10), types[0], building.Id, seed: random.Int(1, 1000000), name: name);
         floor.Level = level;
-        float split = rows == 2 ? ZoneInfo.FloorTop + 6f + random.Int(112, 128) : floor.Floor.End.Y;
+
+        // The walls between rows: one for two rows, two for three, so the back row is the shallowest of the rooms the player sees first.
+        float[] splits = new float[rows - 1];
+        float span = floor.Floor.Size.Y;
+        for (int i = 0; i < splits.Length; i++)
+        {
+            float low = rows == 2 ? 0.42f : i == 0 ? 0.3f : 0.62f;
+            float high = rows == 2 ? 0.5f : i == 0 ? 0.36f : 0.68f;
+            splits[i] = MathF.Round(floor.Floor.Position.Y + (span * random.Range(low, high)));
+        }
+
         for (int row = 0; row < rows; row++)
         {
             for (int column = 0; column < columns; column++)
             {
-                float y0 = row == 0 ? ZoneInfo.FloorTop : split;
-                float y1 = row == 0 ? split : floor.Floor.End.Y;
+                float y0 = row == 0 ? ZoneInfo.FloorTop : splits[row - 1];
+                float y1 = row == rows - 1 ? floor.Floor.End.Y : splits[row];
                 floor.Sections.Add(new RoomSection(bounds[column], bounds[column + 1], types[(row * columns) + column], random.Int(1, 1000000), y0, y1, row));
             }
         }
@@ -171,15 +210,16 @@ public sealed partial class InteriorGenerator
         {
             for (int row = 0; row < rows; row++)
             {
-                float from = rows == 1 ? floor.Floor.Position.Y : row == 0 ? floor.Floor.Position.Y : split + 5f;
-                float to = rows == 1 ? floor.Floor.End.Y : row == 0 ? split - 5f : floor.Floor.End.Y;
-                float low = from + (rows == 1 ? 36f : 34f);
-                float high = to - (rows == 1 ? 36f : 34f);
+                float from = row == 0 ? floor.Floor.Position.Y : splits[row - 1] + 5f;
+                float to = row == rows - 1 ? floor.Floor.End.Y : splits[row] - 5f;
+                float margin = rows == 1 ? 36f : 34f;
+                float low = from + margin;
+                float high = to - margin;
                 floor.AddPartition(bounds[boundary], MathF.Round(random.Range(low, Math.Max(low + 1f, high))), DoorwayHalfWidth, from, to);
             }
         }
 
-        if (rows == 2)
+        for (int wall = 0; wall < splits.Length; wall++)
         {
             for (int column = 0; column < columns; column++)
             {
@@ -187,7 +227,7 @@ public sealed partial class InteriorGenerator
                 float x1 = column == columns - 1 ? floor.Floor.End.X : bounds[column + 1];
                 float low = x0 + DoorwayHalfWidth + 40f;
                 float high = x1 - DoorwayHalfWidth - 40f;
-                floor.AddCrossPartition(split, x0, x1, MathF.Round(random.Range(low, Math.Max(low + 1f, high))), DoorwayHalfWidth);
+                floor.AddCrossPartition(splits[wall], x0, x1, MathF.Round(random.Range(low, Math.Max(low + 1f, high))), DoorwayHalfWidth);
             }
         }
 
@@ -269,7 +309,7 @@ public sealed partial class InteriorGenerator
         // A classroom needs a back wall for its chalkboard, which the front row does not have.
         foreach (RoomType[] level in types)
         {
-            for (int cell = columns; rows == 2 && cell < cells; cell++)
+            for (int cell = columns; rows > 1 && cell < cells; cell++)
             {
                 if (level[cell] == RoomType.Classroom)
                 {

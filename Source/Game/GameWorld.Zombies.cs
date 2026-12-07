@@ -313,15 +313,15 @@ public partial class GameWorld
         District district = City.Zones[building.Street].District;
         int count = building.Infestation switch
         {
-            Infestation.Few => Difficulty.Zombies(ZombieRoster.Scale(random.Int(2, 5), group, 7, district)),
-            Infestation.Hidden => Difficulty.Zombies(ZombieRoster.Scale(random.Int(2, 5), group, 7, district)),
-            Infestation.Horde => Difficulty.Zombies(ZombieRoster.Scale(Math.Clamp((int)(rooms.Sum(r => r.Width) / 38f), 11, 20), group, 24, district)),
+            Infestation.Few => Difficulty.Zombies(ZombieRoster.Scale(InfestationRules.Scaled(random.Int(2, 5), rooms), group, 7, district)),
+            Infestation.Hidden => Difficulty.Zombies(ZombieRoster.Scale(InfestationRules.Scaled(random.Int(2, 5), rooms), group, 7, district)),
+            Infestation.Horde => Difficulty.Zombies(ZombieRoster.Scale(InfestationRules.HordeCount(rooms), group, 24, district)),
             _ => 0,
         };
         HashSet<(int Zone, int Prop)> hidden = [];
         for (int i = 0; i < count; i++)
         {
-            ZoneInfo room = rooms[random.Weighted(rooms.Select(r => r.Width).ToList())];
+            ZoneInfo room = rooms[random.Weighted(rooms.Select(r => r.Width * r.Height).ToList())];
             ZombieKind kind = building.Infestation == Infestation.Horde && i == 0 && random.Chance(0.35f)
                 ? ZombieKind.Brute
                 : ZombieRoster.Roll(district, ZombieSetting.Building, group, random.Float());

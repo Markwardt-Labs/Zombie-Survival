@@ -27,11 +27,38 @@ public sealed class NavGrid
         columns = Math.Max(1, (int)Math.Ceiling(zone.Floor.Size.X / cell));
         rows = Math.Max(1, (int)Math.Ceiling(zone.Floor.Size.Y / cell));
         walkable = new bool[columns * rows];
+
+        // Rasterise the floor and the blockers instead of probing every cell against every blocker: a cell is open when its centre and the four points a margin away are on the floor and in no blocker.
+        Rect2 inner = new(zone.Floor.Position + new Vector2(margin, margin), zone.Floor.Size - new Vector2(2f * margin, 2f * margin));
         for (int y = 0; y < rows; y++)
         {
             for (int x = 0; x < columns; x++)
             {
-                walkable[(y * columns) + x] = Clear(Center(x, y));
+                walkable[(y * columns) + x] = zone.Floor.HasPoint(Center(x, y)) && inner.HasPoint(Center(x, y));
+            }
+        }
+
+        (float X, float Y)[] shifts = [(0f, 0f), (margin, 0f), (-margin, 0f), (0f, margin), (0f, -margin)];
+        foreach (Rect2 blocker in zone.Blockers)
+        {
+            foreach ((float dx, float dy) in shifts)
+            {
+                Close(new Rect2(blocker.Position.X - dx, blocker.Position.Y - dy, blocker.Size.X, blocker.Size.Y));
+            }
+        }
+    }
+
+    private void Close(Rect2 rect)
+    {
+        int x0 = Math.Max(0, (int)Math.Ceiling(((rect.Position.X - origin.X) / cell) - 0.5f));
+        int x1 = Math.Min(columns, (int)Math.Ceiling(((rect.End.X - origin.X) / cell) - 0.5f));
+        int y0 = Math.Max(0, (int)Math.Ceiling(((rect.Position.Y - origin.Y) / cell) - 0.5f));
+        int y1 = Math.Min(rows, (int)Math.Ceiling(((rect.End.Y - origin.Y) / cell) - 0.5f));
+        for (int y = y0; y < y1; y++)
+        {
+            for (int x = x0; x < x1; x++)
+            {
+                walkable[(y * columns) + x] = false;
             }
         }
     }
@@ -124,13 +151,21 @@ public sealed class NavGrid
     private Vector2 Center(int x, int y)
         => origin + new Vector2((x + 0.5f) * cell, (y + 0.5f) * cell);
 
-    private bool Clear(Vector2 point)
+    private bool LineOpen(Vector2 from, Vector2 to)
     {
-        return zone.CanStand(point, true)
-            && zone.CanStand(point + new Vector2(margin, 0), true)
-            && zone.CanStand(point - new Vector2(margin, 0), true)
-            && zone.CanStand(point + new Vector2(0, margin), true)
-            && zone.CanStand(point - new Vector2(0, margin), true);
+        int steps = Math.Max(1, (int)(from.DistanceTo(to) / (cell / 2f)));
+        for (int i = 1; i <= steps; i++)
+        {
+            Vector2 point = from.Lerp(to, i / (float)steps);
+            int x = (int)((point.X - origin.X) / cell);
+            int y = (int)((point.Y - origin.Y) / cell);
+            if (x < 0 || y < 0 || x >= columns || y >= rows || !walkable[(y * columns) + x])
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private int Nearest(Vector2 point)
@@ -192,7 +227,7 @@ public sealed class NavGrid
             int far = index;
             for (int i = cells.Count - 1; i > index; i--)
             {
-                if (zone.LineClear(anchor, cells[i], true))
+                if (LineOpen(anchor, cells[i]) && zone.LineClear(anchor, cells[i], true))
                 {
                     far = i;
                     break;

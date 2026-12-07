@@ -44,7 +44,7 @@ public class InteriorGeneratorTests(Node testScene) : TestClass(testScene)
         CityMap map = TestCities.Get(15);
         foreach (ZoneInfo room in map.Zones.Where(z => z.IsRoom && !map.Buildings[z.BuildingId].IsManor))
         {
-            room.Width.ShouldBeGreaterThanOrEqualTo(200);
+            room.Width.ShouldBeGreaterThanOrEqualTo(InteriorGenerator.MinFootprint);
             room.Props.Count.ShouldBeGreaterThan(1, $"{room.RoomType} in {room.Name}");
             room.Gates.Count.ShouldBeGreaterThan(0);
             room.Gates.Select(g => (g.Side, g.Position)).Distinct().Count().ShouldBe(room.Gates.Count);

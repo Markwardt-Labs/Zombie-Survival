@@ -336,20 +336,12 @@ public partial class GameWorld : Node2D
     private void UpdateCamera(float dt)
     {
         ZoneInfo zone = City.Zones[Local.Zone];
-        Vector2 target;
-        switch (zone.Kind)
+        Vector2 target = zone.Kind switch
         {
-            case ZoneKind.Street:
-            case ZoneKind.Tunnel:
-                target = new Vector2(CameraX(zone), CityMap.ZoneHeight / 2f);
-                break;
-            case ZoneKind.Yard:
-                target = new Vector2(CameraX(zone), Math.Clamp(Local.Position.Y - 26, 180, zone.Height - 180));
-                break;
-            default:
-                target = new Vector2(CameraX(zone), zone.Height <= 360 ? zone.Height / 2f : Math.Clamp(Local.Position.Y - 30, 180, zone.Height - 180));
-                break;
-        }
+            ZoneKind.Street or ZoneKind.Tunnel => new Vector2(CameraRules.Axis(zone.Width, Local.Position.X, CameraRules.ViewSize.X), CityMap.ZoneHeight / 2f),
+            ZoneKind.Yard => CameraRules.Target(zone.Width, zone.Height, Local.Position, CameraRules.ViewSize, CameraRules.YardLift),
+            _ => CameraRules.Target(zone.Width, zone.Height, Local.Position, CameraRules.ViewSize, CameraRules.RoomLift),
+        };
 
         Vector2 current = camera.Position;
         Vector2 next = current.DistanceTo(target) > 400 ? target : current.Lerp(target, Math.Min(1f, dt * 9f));
@@ -367,9 +359,6 @@ public partial class GameWorld : Node2D
         camera.Position = new Vector2(MathF.Round(next.X), MathF.Round(next.Y));
         camera.Offset = new Vector2(MathF.Round(shake.X), MathF.Round(shake.Y));
     }
-
-    private float CameraX(ZoneInfo zone)
-        => zone.Width <= 640 ? zone.Width / 2f : Math.Clamp(Local.Position.X, 320, zone.Width - 320);
 
     private void ApplyLocalZone()
     {

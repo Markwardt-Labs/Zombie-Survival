@@ -11,6 +11,9 @@ public partial class GameWorld
         snapCamera = true;
     }
 
+    /// <summary>Gets where the camera looks, for automated runs.</summary>
+    public Vector2 DebugCameraCenter => camera.Position;
+
     /// <summary>Walks the local player through a gate at once, for automated runs.</summary>
     public void DebugGate(int gateId)
     {

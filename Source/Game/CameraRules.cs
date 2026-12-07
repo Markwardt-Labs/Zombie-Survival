@@ -1,0 +1,22 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>Where the camera wants to be: it follows the player on an axis wherever the zone is larger than the view, never shows anything outside the zone, and centres a zone that is smaller than the view.</summary>
+public static class CameraRules
+{
+    /// <summary>The size of the game view in pixels.</summary>
+    public static readonly Vector2 ViewSize = new(640f, 360f);
+
+    /// <summary>How far above the player the camera looks in a room, so the player stands a little below the middle of the screen.</summary>
+    public static readonly float RoomLift = 30f;
+
+    /// <summary>How far above the player the camera looks in the manor yard.</summary>
+    public static readonly float YardLift = 26f;
+
+    /// <summary>Returns the camera centre on one axis: the middle of a zone no larger than the view, otherwise the player's position kept at least half a view from both edges.</summary>
+    public static float Axis(float zoneSize, float player, float viewSize)
+        => zoneSize <= viewSize ? zoneSize / 2f : Math.Clamp(player, viewSize / 2f, zoneSize - (viewSize / 2f));
+
+    /// <summary>Returns the camera centre for a player in a zone, following on both axes. The lift moves the centre above the player before the edges are applied.</summary>
+    public static Vector2 Target(float zoneWidth, float zoneHeight, Vector2 player, Vector2 viewSize, float lift = 0f)
+        => new(Axis(zoneWidth, player.X, viewSize.X), Axis(zoneHeight, player.Y - lift, viewSize.Y));
+}

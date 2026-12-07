@@ -238,7 +238,7 @@ public sealed partial class InteriorGenerator
             return;
         }
 
-        int heavy = random.Int(1, 3);
+        int heavy = random.Int(1, 3) + (p.Bonus / 2);
         for (int i = 0; i < heavy; i++)
         {
             if (PropCatalog.TryGet(random.Pick(dress.Heavy), out PropDef? def))
@@ -259,7 +259,7 @@ public sealed partial class InteriorGenerator
             }
         }
 
-        int clutterCount = random.Int(1, 4);
+        int clutterCount = random.Int(1, 4) + (p.Bonus / 2);
         for (int i = 0; i < clutterCount; i++)
         {
             if (PropCatalog.TryGet(random.Pick(dress.Clutter), out PropDef? def))

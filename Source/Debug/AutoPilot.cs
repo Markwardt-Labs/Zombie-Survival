@@ -260,6 +260,9 @@ public partial class AutoPilot : Node
             case "interior":
                 await Interior(world);
                 break;
+            case "indoorcam":
+                await IndoorCam(world);
+                break;
             case "combat":
                 await Combat(world);
                 break;

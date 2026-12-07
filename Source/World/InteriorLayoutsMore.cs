@@ -229,7 +229,7 @@ public sealed partial class InteriorGenerator
     }
 
     /// <summary>Adds a few optional pieces from the room's extra furniture to the end of its back wall list.</summary>
-    private string WithBackExtras(RoomType type, string back)
+    private string WithBackExtras(RoomType type, string back, int widthBonus)
     {
         if (!backExtras.TryGetValue(type, out string[]? pool) || pool.Length == 0)
         {
@@ -237,7 +237,7 @@ public sealed partial class InteriorGenerator
         }
 
         List<string> tokens = [.. back.Split(' ', StringSplitOptions.RemoveEmptyEntries)];
-        int add = random.Int(1, 4);
+        int add = random.Int(1, 4) + widthBonus;
         for (int i = 0; i < add; i++)
         {
             string id = random.Pick(pool);
@@ -257,7 +257,7 @@ public sealed partial class InteriorGenerator
             return;
         }
 
-        int count = random.Int(1, 3) + (p.Section.Width > 330f ? 1 : 0);
+        int count = random.Int(1, 3) + (p.Section.Width > 330f ? 1 : 0) + (p.Bonus / 2);
         for (int i = 0; i < count; i++)
         {
             if (PropCatalog.TryGet(random.Pick(pool), out PropDef? def))
@@ -274,7 +274,7 @@ public sealed partial class InteriorGenerator
             return;
         }
 
-        int count = (int)(p.Section.Width / 70f) + random.Int(1, 4);
+        int count = (int)(p.Section.Width * p.Section.Depth / 18000f) + random.Int(1, 4);
         for (int i = 0; i < count; i++)
         {
             if (!PropCatalog.TryGet(random.Pick(pool), out PropDef? def))
@@ -301,7 +301,7 @@ public sealed partial class InteriorGenerator
             return;
         }
 
-        int count = random.Int(1, 4) + (p.Section.Width > 330f ? 1 : 0);
+        int count = random.Int(1, 4) + (p.Section.Width > 330f ? 1 : 0) + (p.Bonus / 2);
         for (int i = 0; i < count; i++)
         {
             PropDef flat = random.Pick(flats);

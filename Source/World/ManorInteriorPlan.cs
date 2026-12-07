@@ -3,14 +3,20 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>The hand designed rooms of the manor: a hall with a kitchen, dining room and, above them, a study, bedroom and workshop.</summary>
 public static class ManorInteriorPlan
 {
+    /// <summary>The depth of both manor floors, enough for a zone taller than the view so that the camera follows on both axes.</summary>
+    public static readonly float ManorDepth = 262f;
+
+    /// <summary>How far the furniture away from the back wall moves toward the middle of the deeper floors.</summary>
+    private static readonly float FloorShift = 56f;
+
     /// <summary>Builds the two manor floors, with three rooms each, and joins them to each other and to the yard.</summary>
     public static void Build(CityMap city, BuildingInfo building, ZoneInfo yard, out GateInfo houseGate)
     {
         SeededRandom random = SeededRandom.From(building.Seed, 6);
-        ZoneInfo ground = Floor(city, building, random, 1440, 150, 0);
-        ZoneInfo upper = Floor(city, building, random, 1360, 140, 1);
+        ZoneInfo ground = Floor(city, building, random, 1440, ManorDepth, 0);
+        ZoneInfo upper = Floor(city, building, random, 1360, ManorDepth, 1);
         building.Floors = 2;
-        float side = ZoneInfo.FloorTop + 75;
+        float side = ZoneInfo.FloorTop + 75 + FloorShift;
         float hallX = 420f;
         float stairsX = 760f;
         Rooms(ground, random, (420, side), (980, side));
@@ -62,7 +68,7 @@ public static class ManorInteriorPlan
         {
             float x = local + shift;
             PropDef def = PropCatalog.Get(id);
-            float footY = ZoneInfo.FloorTop + offset;
+            float footY = ZoneInfo.FloorTop + (offset > 30f ? offset + FloorShift : offset);
             Vector2 use = new(x, Math.Min(footY + 12, room.Floor.End.Y - 2));
             room.Props.Add(new PlacedProp { Def = def, Index = room.Props.Count, X = x, FootY = footY, Seed = random.Int(1, 100000), Flip = flip, Special = special, UsePoint = use });
             if (def.Blocks)

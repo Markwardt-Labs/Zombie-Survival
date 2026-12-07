@@ -41,7 +41,8 @@ public sealed class LootSurvey
                 District district = city.DistrictOf(building.Street);
                 (int Buildings, int Streets) current = shape.GetValueOrDefault(district);
                 shape[district] = (current.Buildings + 1, current.Streets);
-                zombies[district] = zombies.GetValueOrDefault(district) + building.Infestation switch { Infestation.Few => 3f, Infestation.Hidden => 5f, Infestation.Horde => 10f, _ => 0f };
+                float crowd = InfestationRules.Crowd(building.Rooms.Select(id => city.Zones[id]));
+                zombies[district] = zombies.GetValueOrDefault(district) + building.Infestation switch { Infestation.Few => 3f * crowd, Infestation.Hidden => 5f * crowd, Infestation.Horde => 10f, _ => 0f };
             }
 
             foreach (ZoneInfo street in city.Zones.Where(z => z.Kind == ZoneKind.Street))

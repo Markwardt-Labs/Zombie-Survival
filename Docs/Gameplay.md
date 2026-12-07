@@ -30,7 +30,7 @@ A killed zombie lies where it fell for 5 minutes (`ZombieActor.CorpseLifetime`, 
 
 ## Weapons
 
-Players start with only their fists and two bandages: short reach, a single target per punch and little knockback (`Unarmed`). Melee weapons are found as loot and break with use. There is no separate weapon slot: the bag is the toolbar, pressing a slot's number key (or Equip in the inventory) with a weapon in it takes the weapon out, pressing it again puts it away and the player uses fists, and the held slot has a lit border. Dying never gives a free weapon, and a player with none keeps punching.
+Players start with only their fists and two bandages: short reach, a single target per punch and little knockback (`Unarmed`). Melee weapons are found as loot and break with use. There is no separate weapon slot: the bag is the toolbar, pressing a slot's number key (or Equip in the inventory) with a weapon in it takes the weapon out, pressing it again puts it away and the player uses fists, and the held slot has a lit border. Dying never gives a free weapon, and a player with none keeps punching. Sprinting burns stamina; running dry leaves the player winded until about a quarter of the stamina is back, so holding the sprint key gives repeated short bursts separated by a few seconds of walking while it recovers (`SprintGate`).
 
 ## Light and power
 

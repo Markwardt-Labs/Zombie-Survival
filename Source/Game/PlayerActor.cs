@@ -15,6 +15,8 @@ public partial class PlayerActor : Node2D
 
     private float attackCooldown;
 
+    private readonly SprintGate sprintGate = new();
+
     private float staminaDelay;
 
     private float hurtTime;
@@ -184,6 +186,7 @@ public partial class PlayerActor : Node2D
         Dead = false;
         Health = health;
         Stamina = MaxStamina;
+        sprintGate.Reset();
         Zone = zone;
         Position = position;
         invulnerable = 2.5f;
@@ -245,7 +248,7 @@ public partial class PlayerActor : Node2D
         bool blocked = world.InputBlocked;
         Vector2 input = blocked ? Vector2.Zero : Input.GetVector(GameInput.Left, GameInput.Right, GameInput.Up, GameInput.Down);
         bool attacking = sprite.Clip == AnimClip.Attack && !sprite.Finished;
-        bool wantSprint = !blocked && Input.IsActionPressed(GameInput.Sprint) && Stamina > 2f && input != Vector2.Zero && !attacking;
+        bool wantSprint = !blocked && Input.IsActionPressed(GameInput.Sprint) && sprintGate.Allows(Stamina) && input != Vector2.Zero && !attacking;
         sprinting = wantSprint;
         moving = input != Vector2.Zero;
         if (sprinting)

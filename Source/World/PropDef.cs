@@ -24,4 +24,10 @@ public sealed record PropDef
     public bool Blocks { get; init; } = true;
 
     public int WallHeight { get; init; }
+
+    /// <summary>Gets whether a player can hide in this prop.</summary>
+    public bool Shelter => Shelters.IsInterior(Id);
+
+    /// <summary>Gets whether this is a heavy piece of plain furniture that a player can slowly push against a door: large, blocking, not searchable and not a hiding place.</summary>
+    public bool Pushable => Blocks && Container == ContainerKind.None && !Hiding && !Shelter && Placement is PropPlacement.Back or PropPlacement.Floor && Width >= 30 && Height >= 26 && !Id.StartsWith("manor_", StringComparison.Ordinal);
 }

@@ -57,7 +57,7 @@ public partial class GameWorld : Node2D
     public IEnumerable<PlayerActor> AllPlayers => Players.Values;
 
     /// <summary>Gets whether game input should be ignored because a panel is open or the player is occupied.</summary>
-    public bool InputBlocked => !built || Hud.AnyPanelOpen || Local.Dead || transitioning;
+    public bool InputBlocked => !built || Hud.AnyPanelOpen || Local.Dead || Local.IsHiding || transitioning;
 
     /// <summary>Gets whether the game started from the menu is ready to play.</summary>
     public bool IsReady => built;

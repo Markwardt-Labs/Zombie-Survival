@@ -129,6 +129,10 @@ public sealed class CityMap
     public int Distance(int from, int to)
         => Route(to).Distance[from];
 
+    /// <summary>Forgets the walkability grid of a zone, for when its furniture has moved.</summary>
+    public void ResetNavigation(int zoneId)
+        => grids.Remove(zoneId);
+
     /// <summary>Returns the walkability grid of a zone, building it the first time.</summary>
     public NavGrid Navigation(int zoneId)
     {
@@ -482,52 +486,10 @@ public sealed class CityMap
 
     private void PlaceProps(SeededRandom random, ZoneInfo street)
     {
-        string[] sidewalk = ["lamp_post", "lamp_post", "lamp_post", "bench", "hydrant", "trash_can", "trash_can", "mailbox", "news_box", "planter", "tree_dead", "tree_oak", "bush", "bush", "phone_booth", "stop_sign", "bus_stop", "fence_chain", "crate_pile"];
-        string[] road = ["car_sedan", "car_sedan", "car_van", "car_wreck", "car_wreck", "truck", "barricade_wood", "barricade_sandbags", "cone", "debris", "debris", "dumpster"];
         List<float> keepClear = street.Gates.Select(g => g.Position).ToList();
         keepClear.AddRange(Buildings.Where(b => b.Street == street.Id && !b.IsManor).Select(b => b.DoorX));
-        float x = Margin + 160;
-        while (x < StreetWidth - Margin - 100)
-        {
-            x += random.Range(110, 280);
-            if (keepClear.Any(k => Math.Abs(k - x) < 64))
-            {
-                continue;
-            }
-
-            if (street.Id == 0 && x > Manor.SpanX0 - 40)
-            {
-                continue;
-            }
-
-            bool onRoad = random.Chance(0.5f);
-            string id = onRoad ? random.Pick(road) : random.Pick(sidewalk);
-            StreetPropDef def = StreetPropCatalog.Get(id);
-            float y = onRoad ? RoadPropY(random, def) : FloorTop + random.Range(16, 32);
-            if (id is "lamp_post" or "stop_sign" or "mailbox")
-            {
-                y = FloorTop + 20;
-            }
-
-            street.StreetProps.Add(new StreetProp { Id = id, Position = new Vector2(x, y), Seed = random.Int(1, 1000000), Flip = random.Chance(0.5f) });
-            if (def.Blocks)
-            {
-                street.Blockers.Add(new Rect2(x - (def.FootWidth / 2f), y - def.FootDepth, def.FootWidth, def.FootDepth));
-            }
-        }
-    }
-
-    private static float RoadPropY(SeededRandom random, StreetPropDef def)
-    {
-        float depth = def.Blocks ? def.FootDepth : 0;
-        float lowest = FloorBottom - 6;
-        float lowerMin = LaneY + 12 + depth;
-        if (lowerMin <= lowest && random.Chance(0.5f))
-        {
-            return random.Range(lowerMin, lowest);
-        }
-
-        return random.Range(FloorTop + 52, LaneY - 10);
+        float limit = street.Id == 0 ? Manor.SpanX0 - 40 : StreetWidth;
+        StreetPropPlacer.Fill(random, street, keepClear, limit);
     }
 
     private static float KindWeight(BuildingType type)

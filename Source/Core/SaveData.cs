@@ -46,4 +46,10 @@ public sealed record DoorSave
     public bool Broken { get; init; }
 
     public bool Open { get; init; }
+
+    public int BraceProp { get; init; } = -1;
+
+    public int BraceSide { get; init; }
+
+    public int WreckedProp { get; init; } = -1;
 }

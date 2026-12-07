@@ -128,7 +128,7 @@ public partial class GameWorld
         }
         else
         {
-            RpcId(1, nameof(RpcState), Local.Zone, Local.Position, Local.FacingRight, (int)Local.Clip, Local.Health);
+            RpcId(1, nameof(RpcState), Local.Zone, Local.Position, Local.FacingRight, (int)Local.Clip | (Local.IsHiding ? 0x100 : 0), Local.Health);
         }
     }
 
@@ -153,6 +153,7 @@ public partial class GameWorld
             writer.Write(player.Position.Y);
             writer.Write(player.FacingRight);
             writer.Write((byte)(player.Dead ? AnimClip.Die : player.Clip));
+            writer.Write(player.IsHiding);
             writer.Write(player.Health);
         }
 
@@ -171,6 +172,7 @@ public partial class GameWorld
             Vector2 position = new(reader.ReadSingle(), reader.ReadSingle());
             bool right = reader.ReadBoolean();
             AnimClip clip = (AnimClip)reader.ReadByte();
+            bool hidden = reader.ReadBoolean();
             float health = reader.ReadSingle();
             if (peer == Local.PeerId || zone < 0 || zone >= City.Zones.Count)
             {
@@ -179,7 +181,7 @@ public partial class GameWorld
 
             if (Players.TryGetValue(peer, out PlayerActor? player))
             {
-                player.ApplyState(zone, position, right, clip, health);
+                player.ApplyState(zone, position, right, clip, health, hidden);
             }
         }
     }
@@ -189,7 +191,7 @@ public partial class GameWorld
         if (HasPeers)
         {
             DoorState door = Door(doorId);
-            Rpc(nameof(RpcDoor), doorId, door.Health, door.Barricade, door.Open);
+            Rpc(nameof(RpcDoor), doorId, door.Health, door.Barricade, door.Open, door.BraceProp, door.BraceSide, door.WreckedProp);
         }
     }
 
@@ -324,6 +326,7 @@ public partial class GameWorld
             if (City.HasDoor(door.Key))
             {
                 Door(door.Key).Load(door.Value);
+                SyncBrace(door.Key);
             }
         }
 
@@ -418,7 +421,7 @@ public partial class GameWorld
         int peer = Multiplayer.GetRemoteSenderId();
         if (Players.TryGetValue(peer, out PlayerActor? player) && zone >= 0 && zone < City.Zones.Count)
         {
-            player.ApplyState(zone, position, faceRight, (AnimClip)clip, health);
+            player.ApplyState(zone, position, faceRight, (AnimClip)(clip & 0xFF), health, (clip & 0x100) != 0);
         }
     }
 
@@ -454,7 +457,16 @@ public partial class GameWorld
         => ApplyLocalHurt(damage, directionX);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RpcDoor(int doorId, float health, int barricade, bool open)
+    private void RpcReveal()
+    {
+        if (built)
+        {
+            LeaveShelter();
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcDoor(int doorId, float health, int barricade, bool open, int braceProp, int braceSide, int wreckedProp)
     {
         if (!built || !City.HasDoor(doorId))
         {
@@ -463,8 +475,12 @@ public partial class GameWorld
 
         DoorState door = Door(doorId);
         door.Barricade = barricade;
+        door.BraceProp = braceProp;
+        door.BraceSide = braceSide;
+        door.WreckedProp = wreckedProp;
         door.Health = health;
         door.Open = open;
+        SyncBrace(doorId);
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -559,7 +575,7 @@ public partial class GameWorld
     {
         if (IsHost && built && City.HasDoor(doorId) && Enum.IsDefined((DoorAction)action))
         {
-            HostDoorAction(doorId, (DoorAction)action);
+            HostDoorAction(doorId, (DoorAction)action, Players.GetValueOrDefault(Multiplayer.GetRemoteSenderId()));
         }
     }
 

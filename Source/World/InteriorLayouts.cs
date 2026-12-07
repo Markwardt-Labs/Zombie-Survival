@@ -280,22 +280,25 @@ public sealed partial class InteriorGenerator
 
         ids.AddRange(wallPools.Values.SelectMany(v => v));
         ids.AddRange(fillers.Values.SelectMany(v => v));
+        ids.AddRange(MoreLayoutIds());
         return ids.Distinct();
     }
 
     private Recipe PickRecipe(RoomType type)
     {
-        if (recipes.TryGetValue($"{building.Type}:{type}", out Recipe[]? specific) && random.Chance(0.85f))
+        Recipe[] specific = RecipesFor($"{building.Type}:{type}");
+        if (specific.Length > 0 && random.Chance(0.85f))
         {
             return random.Pick(specific);
         }
 
-        if (recipes.TryGetValue(type.ToString(), out Recipe[]? general))
+        Recipe[] general = RecipesFor(type.ToString());
+        if (general.Length > 0)
         {
             return random.Pick(general);
         }
 
-        return recipes.TryGetValue($"{building.Type}:{type}", out Recipe[]? only) ? random.Pick(only) : new Recipe(string.Empty, string.Empty);
+        return specific.Length > 0 ? random.Pick(specific) : new Recipe(string.Empty, string.Empty);
     }
 
     private void Furnish(ZoneInfo room, RoomSection section)
@@ -319,7 +322,7 @@ public sealed partial class InteriorGenerator
         }
 
         Recipe recipe = PickRecipe(section.Type);
-        RunBack(plan, recipe.Back, reserved);
+        RunBack(plan, WithBackExtras(section.Type, recipe.Back), reserved);
         foreach (string token in recipe.Floor.Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
             FloorToken(plan, token);
@@ -335,8 +338,11 @@ public sealed partial class InteriorGenerator
             ExtraWalls(plan);
         }
 
+        HeavyFloor(plan);
         Scatter(plan);
+        Clutter(plan);
         Rug(plan);
+        Decals(plan);
     }
 
     private float AnchorX(Plan p, string anchor)
@@ -470,7 +476,7 @@ public sealed partial class InteriorGenerator
         }
     }
 
-    private bool PlaceFloorAt(Plan p, PropDef def, float cx, float depth, bool chairs)
+    private bool PlaceFloorAt(Plan p, PropDef def, float cx, float depth, bool chairs, float clearance = 6f)
     {
         float lowY = p.LowY;
         float footBase = lowY + (Math.Clamp(depth, 0f, 1f) * Math.Max(1f, p.HighY - lowY));
@@ -482,7 +488,7 @@ public sealed partial class InteriorGenerator
             float x = Math.Clamp(cx + dx, minX, Math.Max(minX, maxX));
             float footY = Math.Clamp(footBase + dy, lowY, Math.Max(lowY, p.HighY));
             Rect2 rect = new(x - (def.Width * 0.5f), footY - def.FootDepth, def.Width, def.FootDepth);
-            Rect2 grown = rect.Grow(def.Blocks ? 6 : 1);
+            Rect2 grown = rect.Grow(def.Blocks ? clearance : 1);
             if (p.Used.Any(u => u.Intersects(grown)) || p.Room.Blockers.Any(b => b.Intersects(grown)))
             {
                 continue;
@@ -603,12 +609,15 @@ public sealed partial class InteriorGenerator
 
     private void ExtraWalls(Plan p)
     {
-        if (!wallPools.TryGetValue(p.Section.Type, out string[]? pool) || pool.Length == 0)
+        wallPools.TryGetValue(p.Section.Type, out string[]? basic);
+        wallExtras.TryGetValue(p.Section.Type, out string[]? more);
+        string[] pool = [.. basic ?? [], .. more ?? []];
+        if (pool.Length == 0)
         {
             return;
         }
 
-        int count = random.Int(0, 3);
+        int count = random.Int(2, 6);
         for (int i = 0; i < count; i++)
         {
             string id = random.Pick(pool);
@@ -626,7 +635,7 @@ public sealed partial class InteriorGenerator
             return;
         }
 
-        int count = random.Int(0, 3);
+        int count = random.Int(1, 4);
         for (int i = 0; i < count; i++)
         {
             if (PropCatalog.TryGet(random.Pick(pool), out PropDef? def))
@@ -647,12 +656,12 @@ public sealed partial class InteriorGenerator
 
     private void Rug(Plan p)
     {
-        if (!random.Chance(0.5f))
+        if (!random.Chance(0.65f))
         {
             return;
         }
 
-        PropDef[] flats = PropCatalog.All.Where(d => d.Placement == PropPlacement.Flat && d.Rooms.Contains(p.Section.Type)).ToArray();
+        PropDef[] flats = PropCatalog.All.Where(d => d.Placement == PropPlacement.Flat && rugIds.Contains(d.Id) && d.Rooms.Contains(p.Section.Type)).OrderBy(d => d.Id, StringComparer.Ordinal).ToArray();
         if (flats.Length == 0)
         {
             return;

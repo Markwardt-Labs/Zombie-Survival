@@ -41,6 +41,15 @@ public partial class ZombieActor : Node2D
 
     private float giveUpTimer;
 
+    /// <summary>The seconds of swinging at a door that an ordinary zombie keeps up before it gives up and leaves.</summary>
+    private static readonly float bashPatience = 16f;
+
+    private float retreat;
+
+    private float bashClock;
+
+    private float sinceBash;
+
     private float leaveSign;
 
     private float leaveBlocked;
@@ -160,6 +169,12 @@ public partial class ZombieActor : Node2D
     {
         stateTime += dt;
         giveUpTimer = Math.Max(0f, giveUpTimer - dt);
+        sinceBash += dt;
+        if (sinceBash > 8f)
+        {
+            bashClock = 0f;
+        }
+
         pursuitClock += dt;
         attackTimer = Math.Max(0, attackTimer - dt);
         thinkTimer -= dt;
@@ -215,8 +230,13 @@ public partial class ZombieActor : Node2D
         }
 
         PlayerActor? target = targetPeer >= 0 ? world.GetPlayer(targetPeer) : null;
-        if (target == null || target.Dead)
+        if (target == null || target.Dead || (target.IsHiding && !StumblesOn(target)))
         {
+            if (target != null && target.IsHiding)
+            {
+                Aggro = false;
+            }
+
             if (State == ZombieState.Chase)
             {
                 SetState(ZombieState.Wander);
@@ -415,6 +435,10 @@ public partial class ZombieActor : Node2D
         }
     }
 
+    /// <summary>Returns whether this zombie is close enough to a hidden player to find them.</summary>
+    private bool StumblesOn(PlayerActor player)
+        => player.Zone == Zone && Math.Abs(player.Position.X - Position.X) < Shelters.FindDistance && Math.Abs(player.Position.Y - Position.Y) < 26f;
+
     private void AcquireTarget()
     {
         float best = float.MaxValue;
@@ -424,6 +448,16 @@ public partial class ZombieActor : Node2D
             if (player.Dead)
             {
                 continue;
+            }
+
+            if (player.IsHiding)
+            {
+                if (!StumblesOn(player))
+                {
+                    continue;
+                }
+
+                world.RevealPlayer(player);
             }
 
             float distance;
@@ -446,7 +480,7 @@ public partial class ZombieActor : Node2D
 
                 if (player.PeerId == giveUpPeer && giveUpTimer > 0f)
                 {
-                    if (distance > Stats.Detect * 0.5f)
+                    if (distance > Stats.Detect * (retreat > 0f ? 0.2f : 0.5f))
                     {
                         continue;
                     }
@@ -536,6 +570,37 @@ public partial class ZombieActor : Node2D
             path.Clear();
             SetState(ZombieState.Wander);
         }
+    }
+
+    /// <summary>Counts a swing at a barricade and, once the zombie has been at it too long, makes it give up: it stops hunting that player and, out in the street, walks away.</summary>
+    private void TireOfBashing()
+    {
+        bashClock += Stats.Cooldown;
+        sinceBash = 0f;
+        if (bashClock < bashPatience * temper * Stats.Tenacity || State == ZombieState.Dead)
+        {
+            return;
+        }
+
+        bashClock = 0f;
+        giveUpPeer = targetPeer;
+        giveUpTimer = 40f;
+        targetPeer = -1;
+        Aggro = false;
+        pendingBash = -1;
+        path.Clear();
+        if (world.City.Zones[Zone].IsOutdoors)
+        {
+            Leaving = true;
+            LeaveDelay = random.Range(0.5f, 3f);
+        }
+        else
+        {
+            retreat = random.Range(20f, 30f);
+            leaveSign = 0f;
+        }
+
+        SetState(ZombieState.Wander);
     }
 
     private void Chase(PlayerActor target, float dt)
@@ -657,6 +722,13 @@ public partial class ZombieActor : Node2D
 
     private void Wander(float dt)
     {
+        if (retreat > 0f)
+        {
+            retreat -= dt;
+            WalkAway(dt);
+            return;
+        }
+
         if (Leaving)
         {
             LeaveDelay -= dt;
@@ -842,12 +914,14 @@ public partial class ZombieActor : Node2D
         if (pendingBash >= 0)
         {
             world.BashDoor(pendingBash, Zone, Stats.DoorDamage, Position);
+            TireOfBashing();
             return;
         }
 
         if (pendingBash == -2)
         {
             world.BashGate(Zone, Stats.DoorDamage, Position);
+            TireOfBashing();
             return;
         }
 

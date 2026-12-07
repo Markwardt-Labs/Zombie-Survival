@@ -479,6 +479,7 @@ public partial class GameWorld
     {
         DoorState door = Door(doorId);
         bool broke = door.Hit(damage);
+        SyncBrace(doorId);
         BroadcastDoor(doorId);
         BroadcastSound("bash", zone, position);
         BroadcastFx(zone, position + new Vector2(0, -16), FxKind.Wood);

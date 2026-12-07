@@ -89,6 +89,7 @@ public partial class GameWorld
             if (City.HasDoor(door.Key))
             {
                 Door(door.Key).Load(door.Value);
+                SyncBrace(door.Key);
             }
         }
 

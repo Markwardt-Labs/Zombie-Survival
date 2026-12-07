@@ -53,6 +53,10 @@ public partial class GameWorld
         {
             current.Secondary();
         }
+        else if (Input.IsActionJustPressed(GameInput.Brace) && current.Brace != null)
+        {
+            current.Brace();
+        }
         else if (Input.IsActionJustPressed(GameInput.Unbarricade) && current.Remove != null)
         {
             current.Remove();
@@ -94,11 +98,16 @@ public partial class GameWorld
 
     private Interaction? FindInteraction()
     {
+        if (Local.IsHiding)
+        {
+            return new Interaction { Prompt = "E  Come out", Primary = LeaveShelter };
+        }
+
         Vector2 position = Local.Position;
         ZoneInfo zone = City.Zones[Local.Zone];
         foreach (GateInfo gate in zone.Gates)
         {
-            if (!zone.NearGate(gate, position))
+            if (!zone.NearGate(gate, position, gate.HasDoor && Door(gate.DoorId).Braced ? 36f : 0f))
             {
                 continue;
             }
@@ -110,6 +119,11 @@ public partial class GameWorld
             }
         }
 
+        if (ShelterInteraction(zone) is { } shelter)
+        {
+            return shelter;
+        }
+
         if (!zone.IsRoom)
         {
             return null;
@@ -117,7 +131,7 @@ public partial class GameWorld
 
         foreach (Doorway doorway in zone.Doorways)
         {
-            if (zone.NearDoorway(doorway, position) && DoorwayInteraction(doorway) is { } door)
+            if (zone.NearDoorway(doorway, position, Door(doorway.DoorId).Braced ? 72f : 0f) && DoorwayInteraction(doorway) is { } door)
             {
                 return door;
             }
@@ -201,13 +215,14 @@ public partial class GameWorld
         bool cancel = Local.Dead || Local.Protected || Hud.AnyPanelOpen || Input.GetVector(GameInput.Left, GameInput.Right, GameInput.Up, GameInput.Down).LengthSquared() > 0.04f || Local.Position.DistanceTo(searchStart) > 3f;
         if (cancel)
         {
+            holdAction = null;
             searching = false;
             Local.Busy = false;
             Hud.SetSearch(null);
             return;
         }
 
-        searchProgress += dt / 0.95f;
+        searchProgress += dt / (holdAction != null ? holdSeconds : 0.95f);
         Hud.SetSearch(searchProgress);
         if (searchProgress < 1f)
         {
@@ -217,6 +232,14 @@ public partial class GameWorld
         searching = false;
         Local.Busy = false;
         Hud.SetSearch(null);
+        if (holdAction != null)
+        {
+            Action done = holdAction;
+            holdAction = null;
+            done();
+            return;
+        }
+
         ZoneInfo zone = searchZone!;
         ContainerInfo container = searchContainer!;
         string key = ContainerKey(zone.Id, container.Id);

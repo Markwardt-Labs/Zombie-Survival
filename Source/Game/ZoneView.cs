@@ -5,6 +5,8 @@ public sealed partial class ZoneView : Node2D
 {
     private readonly GameWorld world;
 
+    private readonly Dictionary<int, Node2D> propHolders = [];
+
     private readonly List<RoomWindow> roomWindows = [];
 
     private readonly List<FireLight> fires = [];

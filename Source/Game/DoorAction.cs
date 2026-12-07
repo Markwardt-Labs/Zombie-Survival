@@ -10,4 +10,10 @@ public enum DoorAction
 
     /// <summary>Takes one barricade off an unbroken door.</summary>
     Unbarricade,
+
+    /// <summary>Pushes the nearest heavy piece of furniture against a shut door.</summary>
+    Brace,
+
+    /// <summary>Pulls braced furniture away from a door.</summary>
+    Unbrace,
 }

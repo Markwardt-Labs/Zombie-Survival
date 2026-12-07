@@ -78,7 +78,7 @@ public static class InteriorArt
             ["bath_sink"] = BedBathProps.BathSink,
             ["medicine_cabinet"] = BedBathProps.MedicineCabinet,
         };
-        foreach (Dictionary<string, Action<PixelCanvas, RandomNumberGenerator>> group in new[] { ResidentialDecor.Painters, OfficeLobbyDecor.Painters, ShopBarDecor.Painters, InstitutionDecor.Painters, IndustrialDecor.Painters })
+        foreach (Dictionary<string, Action<PixelCanvas, RandomNumberGenerator>> group in new[] { ResidentialDecor.Painters, OfficeLobbyDecor.Painters, ShopBarDecor.Painters, InstitutionDecor.Painters, IndustrialDecor.Painters, StorageDecor.Painters, HomeDecor.Painters, PublicDecor.Painters, SurfaceDecor.Painters })
         {
             foreach ((string id, Action<PixelCanvas, RandomNumberGenerator> painter) in group)
             {
@@ -108,7 +108,11 @@ public static class InteriorArt
             canvas.Part(0, 0, def.Width, def.Height, InteriorPalette.Cardboard);
         }
 
-        canvas.Seal();
+        if (!SurfaceDecor.Soft.Contains(propId))
+        {
+            canvas.Seal();
+        }
+
         return canvas;
     }
 

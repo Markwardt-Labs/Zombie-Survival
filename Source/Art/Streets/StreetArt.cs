@@ -3,90 +3,91 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Paints the outdoor props of the city; every sprite is exactly the catalog size with its ground contact on the bottom row.</summary>
 public static class StreetArt
 {
+    private static readonly Dictionary<string, Action<PixelCanvas, RandomNumberGenerator, int>> painters = new()
+    {
+        ["tree_oak"] = (c, r, s) => StreetTrees.Oak(c, r, s),
+        ["tree_dead"] = (c, r, _) => StreetTrees.Dead(c, r),
+        ["bush"] = (c, r, s) => StreetTrees.Bush(c, r, s),
+        ["lamp_post"] = (c, r, s) => StreetPoles.Lamp(c, r, s),
+        ["stop_sign"] = (c, r, _) => StreetPoles.StopSign(c, r),
+        ["car_sedan"] = (c, r, s) => StreetVehicles.Sedan(c, r, s, false),
+        ["car_wreck"] = (c, r, s) => StreetVehicles.Sedan(c, r, s, true),
+        ["car_van"] = (c, r, s) => StreetVehicles.Van(c, r, s),
+        ["truck"] = (c, r, s) => StreetVehicles.Truck(c, r, s),
+        ["barricade_wood"] = (c, r, _) => StreetBarriers.Wood(c, r),
+        ["barricade_sandbags"] = (c, r, _) => StreetBarriers.Sandbags(c, r),
+        ["cone"] = (c, r, s) => StreetBarriers.Cone(c, r, s),
+        ["debris"] = (c, r, _) => StreetBarriers.Debris(c, r),
+        ["fence_chain"] = (c, r, _) => StreetBarriers.Fence(c, r),
+        ["crate_pile"] = (c, r, _) => StreetBarriers.Crates(c, r),
+        ["bench"] = (c, r, _) => StreetFurniture.Bench(c, r),
+        ["hydrant"] = (c, r, s) => StreetFurniture.Hydrant(c, r, s),
+        ["trash_can"] = (c, r, s) => StreetFurniture.TrashCan(c, r, s),
+        ["dumpster"] = (c, r, s) => StreetFurniture.Dumpster(c, r, s),
+        ["mailbox"] = (c, r, s) => StreetFurniture.Mailbox(c, r, s),
+        ["news_box"] = (c, r, s) => StreetFurniture.NewsBox(c, r, s),
+        ["bus_stop"] = (c, r, _) => StreetFurniture.BusStop(c, r),
+        ["phone_booth"] = (c, r, _) => StreetFurniture.PhoneBooth(c, r),
+        ["planter"] = (c, r, _) => StreetFurniture.Planter(c, r),
+        ["porta_potty"] = StreetStructures.PortaPotty,
+        ["shipping_container"] = StreetStructures.ShippingContainer,
+        ["scaffolding"] = (c, r, _) => StreetStructures.Scaffolding(c, r),
+        ["stall_abandoned"] = StreetStructures.AbandonedStall,
+        ["graffiti_wall"] = StreetStructures.GraffitiWall,
+        ["tent"] = StreetStructures.Tent,
+        ["concrete_barrier"] = (c, r, _) => StreetStructures.ConcreteBarrier(c, r),
+        ["burned_car"] = (c, r, _) => StreetStructures.BurnedCar(c, r),
+        ["newsstand"] = StreetStructures.Newsstand,
+        ["bench_wood"] = (c, r, _) => StreetClutter.BenchWood(c, r),
+        ["street_vending"] = StreetClutter.StreetVending,
+        ["bike_rack"] = (c, r, _) => StreetClutter.BikeRack(c, r),
+        ["bicycle"] = StreetClutter.Bicycle,
+        ["bike_wreck"] = StreetClutter.BikeWreck,
+        ["cart_street"] = (c, r, _) => StreetClutter.StreetCart(c, r),
+        ["scooter"] = StreetClutter.Scooter,
+        ["street_sign"] = StreetClutter.StreetSign,
+        ["parking_meter"] = (c, r, _) => StreetClutter.ParkingMeter(c, r),
+        ["flower_pots"] = (c, r, _) => StreetClutter.FlowerPots(c, r),
+        ["awning_table"] = StreetClutter.AwningTable,
+        ["barrels_st"] = (c, r, _) => StreetClutter.BarrelsStreet(c, r),
+        ["tire_pile"] = (c, r, _) => StreetClutter.TirePile(c, r),
+        ["pallets_st"] = (c, r, _) => StreetClutter.PalletsStreet(c, r),
+        ["trash_bags"] = (c, r, _) => StreetClutter.TrashBags(c, r),
+        ["trash_heap"] = (c, r, _) => StreetClutter.TrashHeap(c, r),
+        ["puddle"] = (c, r, _) => StreetClutter.Puddle(c, r),
+        ["manhole"] = (c, r, _) => StreetClutter.Manhole(c, r),
+        ["blood_pool"] = (c, r, _) => StreetClutter.BloodPool(c, r),
+        ["skid_marks"] = (c, r, _) => StreetClutter.SkidMarks(c, r),
+        ["fire_barrel"] = (c, r, _) => StreetClutter.FireBarrel(c, r),
+        ["boxes_st"] = (c, r, _) => StreetClutter.BoxesStreet(c, r),
+        ["suitcase_st"] = StreetClutter.SuitcaseStreet,
+        ["stroller"] = StreetClutter.Stroller,
+        ["ladder_st"] = (c, r, _) => StreetClutter.LadderStreet(c, r),
+        ["road_sign"] = StreetClutter.RoadSign,
+        ["bollard"] = (c, r, _) => StreetClutter.Bollard(c, r),
+        ["mattress_st"] = (c, r, _) => StreetClutter.Mattress(c, r),
+        ["utility_box"] = (c, r, _) => StreetClutter.UtilityBox(c, r),
+        ["cable_spool"] = (c, r, _) => StreetClutter.CableSpool(c, r),
+    };
+
+    /// <summary>Returns whether a prop id has a painter of its own.</summary>
+    public static bool HasPainter(string propId)
+        => painters.ContainsKey(propId);
+
     /// <summary>Paints one prop, deterministic for the seed.</summary>
     public static PixelCanvas Prop(string propId, int seed)
     {
         StreetPropDef def = StreetPropCatalog.Get(propId);
         PixelCanvas canvas = new(def.Width, def.Height);
         RandomNumberGenerator random = StreetPalette.Random(Stable(propId) + (seed * 7919));
-        switch (propId)
+        if (painters.TryGetValue(propId, out Action<PixelCanvas, RandomNumberGenerator, int>? painter))
         {
-            case "tree_oak":
-                StreetTrees.Oak(canvas, random, seed);
-                break;
-            case "tree_dead":
-                StreetTrees.Dead(canvas, random);
-                break;
-            case "bush":
-                StreetTrees.Bush(canvas, random, seed);
-                break;
-            case "lamp_post":
-                StreetPoles.Lamp(canvas, random, seed);
-                break;
-            case "stop_sign":
-                StreetPoles.StopSign(canvas, random);
-                break;
-            case "car_sedan":
-                StreetVehicles.Sedan(canvas, random, seed, false);
-                break;
-            case "car_wreck":
-                StreetVehicles.Sedan(canvas, random, seed, true);
-                break;
-            case "car_van":
-                StreetVehicles.Van(canvas, random, seed);
-                break;
-            case "truck":
-                StreetVehicles.Truck(canvas, random, seed);
-                break;
-            case "barricade_wood":
-                StreetBarriers.Wood(canvas, random);
-                break;
-            case "barricade_sandbags":
-                StreetBarriers.Sandbags(canvas, random);
-                break;
-            case "cone":
-                StreetBarriers.Cone(canvas, random, seed);
-                break;
-            case "debris":
-                StreetBarriers.Debris(canvas, random);
-                break;
-            case "fence_chain":
-                StreetBarriers.Fence(canvas, random);
-                break;
-            case "crate_pile":
-                StreetBarriers.Crates(canvas, random);
-                break;
-            case "bench":
-                StreetFurniture.Bench(canvas, random);
-                break;
-            case "hydrant":
-                StreetFurniture.Hydrant(canvas, random, seed);
-                break;
-            case "trash_can":
-                StreetFurniture.TrashCan(canvas, random, seed);
-                break;
-            case "dumpster":
-                StreetFurniture.Dumpster(canvas, random, seed);
-                break;
-            case "mailbox":
-                StreetFurniture.Mailbox(canvas, random, seed);
-                break;
-            case "news_box":
-                StreetFurniture.NewsBox(canvas, random, seed);
-                break;
-            case "bus_stop":
-                StreetFurniture.BusStop(canvas, random);
-                break;
-            case "phone_booth":
-                StreetFurniture.PhoneBooth(canvas, random);
-                break;
-            case "planter":
-                StreetFurniture.Planter(canvas, random);
-                break;
-            default:
-                canvas.Rect(2, 2, canvas.Width - 4, canvas.Height - 3, StreetPalette.Rust.Mid);
-                canvas.Outline(StreetPalette.Outline);
-                break;
+            painter(canvas, random, seed);
+        }
+        else
+        {
+            canvas.Rect(2, 2, canvas.Width - 4, canvas.Height - 3, StreetPalette.Rust.Mid);
+            canvas.Outline(StreetPalette.Outline);
         }
 
         return canvas;

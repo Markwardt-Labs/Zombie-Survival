@@ -23,7 +23,10 @@ public sealed partial class ZoneView
                     sprite.Position = new Vector2(-texture.GetWidth() / 2f, -texture.GetHeight() / 2f);
                     break;
                 default:
-                    holder.Position = new Vector2(prop.X, prop.FootY);
+                    (float X, float FootY)? spot = world.PropSpot(Zone.Id, prop);
+                    holder.Position = new Vector2(spot?.X ?? prop.X, spot?.FootY ?? prop.FootY);
+                    holder.Visible = spot != null;
+                    propHolders[prop.Index] = holder;
                     sprite.Position = new Vector2(-texture.GetWidth() / 2f, -texture.GetHeight());
                     Sprite2D shadow = new() { Texture = ArtLibrary.Shadow(Math.Max(10, (int)(texture.GetWidth() * 0.9f))), ZIndex = -1, Position = new Vector2(0, -2) };
                     holder.AddChild(shadow);
@@ -97,6 +100,32 @@ public sealed partial class ZoneView
                 Entities.AddChild(new WallSlice(false) { Position = new Vector2(doorway.X, Math.Min(y, bottom)) });
             }
         }
+    }
+
+    /// <summary>Moves a prop to where the world says it stands now, sliding it slowly when the room is on screen, or hides it once it is smashed.</summary>
+    public void RefreshProp(PlacedProp prop, bool animate)
+    {
+        if (!propHolders.TryGetValue(prop.Index, out Node2D? holder))
+        {
+            return;
+        }
+
+        (float X, float FootY)? spot = world.PropSpot(Zone.Id, prop);
+        holder.Visible = spot != null;
+        if (spot == null)
+        {
+            return;
+        }
+
+        Vector2 target = new(spot.Value.X, spot.Value.FootY);
+        if (!animate)
+        {
+            holder.Position = target;
+            return;
+        }
+
+        Tween tween = CreateTween();
+        tween.TweenProperty(holder, "position", target, 1.6).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
     }
 
     private void AddDoorFace(Doorway doorway)

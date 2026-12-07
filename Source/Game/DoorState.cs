@@ -5,6 +5,9 @@ public sealed class DoorState
 {
     public static readonly int MaxBarricade = 3;
 
+    /// <summary>The health that furniture pushed against a door adds, more than two barricades.</summary>
+    public static readonly float BraceHealth = 220f;
+
     public DoorState(float baseHealth)
     {
         BaseHealth = baseHealth;
@@ -19,12 +22,24 @@ public sealed class DoorState
 
     public float Health { get; set; }
 
+    /// <summary>Gets or sets the index of the prop of the room that is pushed against the door, or minus one.</summary>
+    public int BraceProp { get; set; } = -1;
+
+    /// <summary>Gets or sets the side of the door the brace stands on, as minus one or one.</summary>
+    public int BraceSide { get; set; }
+
+    /// <summary>Gets or sets the index of a prop that was pushed against the door and smashed when the door broke, or minus one.</summary>
+    public int WreckedProp { get; set; } = -1;
+
+    /// <summary>Gets whether a heavy piece of furniture is pushed against the door.</summary>
+    public bool Braced => BraceProp >= 0;
+
     public bool Broken => Health <= 0f;
 
     /// <summary>Gets whether anything can walk through without breaking the door first.</summary>
     public bool Passable => Open || Broken;
 
-    public float MaxHealth => BaseHealth + (Barricade * 90f);
+    public float MaxHealth => BaseHealth + (Barricade * 90f) + (Braced ? BraceHealth : 0f);
 
     /// <summary>Applies damage; returns true if the door just broke.</summary>
     public bool Hit(float damage)
@@ -35,6 +50,13 @@ public sealed class DoorState
         }
 
         Health = Math.Max(0f, Health - damage);
+        if (Health <= 0f && Braced)
+        {
+            WreckedProp = BraceProp;
+            BraceProp = -1;
+            BraceSide = 0;
+        }
+
         return Health <= 0f;
     }
 
@@ -64,19 +86,51 @@ public sealed class DoorState
         return true;
     }
 
+    /// <summary>Pushes a piece of furniture against the door, which shuts it and adds health.</summary>
+    public bool AddBrace(int prop, int side)
+    {
+        if (Braced || Broken)
+        {
+            return false;
+        }
+
+        BraceProp = prop;
+        BraceSide = side;
+        Open = false;
+        Health = Math.Min(MaxHealth, Health + BraceHealth);
+        return true;
+    }
+
+    /// <summary>Pulls the furniture away again. The door loses the health the brace added, so it cannot mend a damaged door.</summary>
+    public bool RemoveBrace()
+    {
+        if (!Braced)
+        {
+            return false;
+        }
+
+        BraceProp = -1;
+        BraceSide = 0;
+        Health = Math.Min(MaxHealth, Math.Max(1f, Health - BraceHealth));
+        return true;
+    }
+
     /// <summary>Repairs a broken door to part health.</summary>
     public void Repair()
         => Health = Math.Max(Health, MaxHealth * 0.6f);
 
     /// <summary>Converts to the stored form.</summary>
     public DoorSave ToSave()
-        => new() { Health = Health, Barricade = Barricade, Broken = Broken, Open = Open };
+        => new() { Health = Health, Barricade = Barricade, Broken = Broken, Open = Open, BraceProp = BraceProp, BraceSide = BraceSide, WreckedProp = WreckedProp };
 
     /// <summary>Restores from the stored form.</summary>
     public void Load(DoorSave save)
     {
         Barricade = save.Barricade;
         Open = save.Open;
+        BraceProp = save.BraceProp;
+        BraceSide = save.BraceSide;
+        WreckedProp = save.WreckedProp;
         Health = save.Broken ? 0f : Math.Min(save.Health, MaxHealth);
     }
 }

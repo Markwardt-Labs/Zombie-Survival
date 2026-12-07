@@ -72,6 +72,10 @@ public partial class GameWorld
                 action = () => SpendPlanks(doorId, 3, DoorAction.Repair);
             }
         }
+        else if (door.Braced)
+        {
+            prompt = "Blocked by furniture";
+        }
         else if (!door.Open)
         {
             prompt = door.Barricade > 0 ? "E  Open barricaded door" : "E  Open door";
@@ -91,10 +95,16 @@ public partial class GameWorld
             secondAction = () => SpendPlanks(doorId, 2, DoorAction.Barricade);
         }
 
-        bool removable = door.Barricade > 0 && !door.Broken;
+        (string? bracePrompt, Action? brace) = BraceOption(doorId);
+        if (bracePrompt != null)
+        {
+            second = second == null ? bracePrompt : $"{second}    {bracePrompt}";
+        }
+
+        bool removable = (door.Barricade > 0 || door.Braced) && !door.Broken;
         if (removable)
         {
-            string remove = $"X  Remove barricade (+{BarricadeRefund} planks)";
+            string remove = door.Braced ? "X  Pull the furniture away" : $"X  Remove barricade (+{BarricadeRefund} planks)";
             second = second == null ? remove : $"{second}    {remove}";
         }
 
@@ -115,7 +125,8 @@ public partial class GameWorld
             Primary = action,
             SecondaryPrompt = second,
             Secondary = secondAction,
-            Remove = removable ? () => TakeOffBarricade(doorId) : null,
+            Brace = brace,
+            Remove = removable ? () => RemoveDoorExtra(doorId) : null,
         };
     }
 

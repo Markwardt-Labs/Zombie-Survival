@@ -97,14 +97,20 @@ public partial class GameWorld
             secondAction = () => SpendPlanks(doorId, 2, DoorAction.Barricade);
         }
 
-        bool removable = door.Barricade > 0 && !door.Broken;
+        (string? bracePrompt, Action? brace) = BraceOption(doorId);
+        if (bracePrompt != null)
+        {
+            second = second == null ? bracePrompt : $"{second}    {bracePrompt}";
+        }
+
+        bool removable = (door.Barricade > 0 || door.Braced) && !door.Broken;
         if (removable)
         {
-            string remove = $"X  Remove barricade (+{BarricadeRefund} planks)";
+            string remove = door.Braced ? "X  Pull the furniture away" : $"X  Remove barricade (+{BarricadeRefund} planks)";
             second = second == null ? remove : $"{second}    {remove}";
         }
 
-        string prompt = door.Passable ? $"E  {verb}" : door.Barricade > 0 ? "E  Open barricaded door" : $"E  {verb}";
+        string prompt = door.Passable ? $"E  {verb}" : door.Braced ? "Blocked by furniture" : door.Barricade > 0 ? "E  Open barricaded door" : $"E  {verb}";
         return new Interaction
         {
             Prompt = prompt,
@@ -129,8 +135,21 @@ public partial class GameWorld
             },
             SecondaryPrompt = second,
             Secondary = secondAction,
-            Remove = removable ? () => TakeOffBarricade(doorId) : null,
+            Brace = brace,
+            Remove = removable ? () => RemoveDoorExtra(doorId) : null,
         };
+    }
+
+    private void RemoveDoorExtra(int doorId)
+    {
+        if (Door(doorId).Braced)
+        {
+            PullBraceAway(doorId);
+        }
+        else
+        {
+            TakeOffBarricade(doorId);
+        }
     }
 
     private void TakeOffBarricade(int doorId)
@@ -177,7 +196,7 @@ public partial class GameWorld
         DoorState door = Door(doorId);
         if (action == DoorAction.Open)
         {
-            door.Open = true;
+            door.Open = !door.Braced;
         }
         else if (action is DoorAction.Close or DoorAction.Barricade)
         {
@@ -194,14 +213,14 @@ public partial class GameWorld
         }
     }
 
-    private void HostDoorAction(int doorId, DoorAction action)
+    private void HostDoorAction(int doorId, DoorAction action, PlayerActor? actor = null)
     {
         DoorState door = Door(doorId);
         bool occupied = City.DoorwayOf(doorId) is { } doorway && DoorwayOccupied(doorway.Zone.Id, doorway.Doorway);
         switch (action)
         {
             case DoorAction.Open:
-                door.Open = true;
+                door.Open = !door.Braced;
                 break;
             case DoorAction.Close:
                 door.Open = door.Open && occupied;
@@ -217,8 +236,15 @@ public partial class GameWorld
             case DoorAction.Unbarricade:
                 door.RemoveBarricade();
                 break;
+            case DoorAction.Brace:
+                HostBrace(doorId, actor ?? Local);
+                break;
+            case DoorAction.Unbrace:
+                door.RemoveBrace();
+                break;
         }
 
+        SyncBrace(doorId);
         BroadcastDoor(doorId);
     }
 

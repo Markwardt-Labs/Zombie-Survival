@@ -77,6 +77,17 @@ public partial class PlayerActor : Node2D
 
     public bool Dead { get; private set; }
 
+    /// <summary>Gets whether the player is hiding inside or behind something, unseen and unheard unless a zombie walks right up to them.</summary>
+    public bool IsHiding { get; private set; }
+
+    /// <summary>Starts or stops hiding. A hidden player is not drawn and cannot move or act.</summary>
+    public void SetHidden(bool hidden)
+    {
+        IsHiding = hidden && !Dead;
+        Visible = !IsHiding;
+        UpdateBeam();
+    }
+
     public Inventory Bag { get; } = new();
 
     public WeaponStyle Weapon { get; private set; }
@@ -97,7 +108,7 @@ public partial class PlayerActor : Node2D
         UpdateBeam();
     }
 
-    public float Noise => Dead ? 0 : sprite.Clip == AnimClip.Attack ? 240 : sprinting ? 150 : moving ? 80 : 36;
+    public float Noise => Dead || IsHiding ? 0 : sprite.Clip == AnimClip.Attack ? 240 : sprinting ? 150 : moving ? 80 : 36;
 
     public float Reach => Bag.Equipped?.Def.Reach ?? Unarmed.Reach;
 
@@ -128,7 +139,7 @@ public partial class PlayerActor : Node2D
 
     private void UpdateBeam()
     {
-        bool visible = FlashlightOn && !Dead && (IsLocal || Zone == world.Local.Zone);
+        bool visible = FlashlightOn && !Dead && !IsHiding && (IsLocal || Zone == world.Local.Zone);
         beam.Enabled = visible;
         if (visible)
         {
@@ -184,6 +195,7 @@ public partial class PlayerActor : Node2D
     public void Revive(Vector2 position, int zone, float health)
     {
         Dead = false;
+        SetHidden(false);
         Health = health;
         Stamina = MaxStamina;
         sprintGate.Reset();
@@ -194,8 +206,9 @@ public partial class PlayerActor : Node2D
     }
 
     /// <summary>Sets the remote state received from the network.</summary>
-    public void ApplyState(int zone, Vector2 position, bool faceRight, AnimClip clip, float health)
+    public void ApplyState(int zone, Vector2 position, bool faceRight, AnimClip clip, float health, bool hidden = false)
     {
+        SetHidden(hidden);
         if (zone != Zone)
         {
             Zone = zone;
@@ -327,6 +340,7 @@ public partial class PlayerActor : Node2D
     private void Die()
     {
         Dead = true;
+        SetHidden(false);
         deadTime = 0;
         sprite.Play(AnimClip.Die, true);
         world.OnLocalPlayerDied(this);

@@ -254,6 +254,12 @@ public partial class AutoPilot : Node
             case "respawn":
                 await Respawn(world);
                 break;
+            case "hide":
+                await Hide(world);
+                break;
+            case "brace":
+                await Brace(world);
+                break;
             case "doorbash":
                 await DoorBash(world);
                 break;
@@ -782,6 +788,87 @@ public partial class AutoPilot : Node
         world.RespawnLocal();
         await Wait(0.3);
         GD.Print($"after the button: dead={world.Local.Dead}");
+    }
+
+    private async Task Hide(GameWorld world)
+    {
+        CityMap city = world.City;
+        (ZoneInfo Room, PlacedProp Prop)? found = city.Zones.Where(z => z.IsRoom && !city.Buildings[z.BuildingId].IsManor).SelectMany(z => z.Props.Where(p => p.Def.Shelter && z.Containers.All(c => c.PropIndex != p.Index)).Select(p => (Room: z, Prop: p))).Cast<(ZoneInfo, PlacedProp)?>().FirstOrDefault()!.Value;
+        ZoneInfo room = found!.Value.Room;
+        PlacedProp prop = found.Value.Prop;
+        GD.Print($"shelter {prop.Def.Id} in zone {room.Id}");
+        world.DebugTeleport(room.Id, prop.UsePoint);
+        await Wait(0.6);
+        GD.Print($"prompt={world.PromptText}");
+        world.DebugSpawnAt(room.Id, prop.UsePoint + new Vector2(150, 0), 1);
+        await Wait(0.6);
+        GD.Print($"with a zombie 150 px away: prompt={world.PromptText}");
+        await Tap(GameInput.Interact);
+        GD.Print($"pressed E: hiding={world.Local.IsHiding}");
+        foreach (ZombieActor zombie in world.ZombiesInZone(room.Id).ToList())
+        {
+            zombie.Position = prop.UsePoint + new Vector2(900, 0);
+        }
+
+        await Wait(0.5);
+        world.DebugSpawnAt(room.Id, prop.UsePoint + new Vector2(2000, 0), 1);
+        await Wait(0.6);
+        GD.Print($"prompt={world.PromptText}");
+        world.DebugTeleport(room.Id, prop.UsePoint);
+        await Tap(GameInput.Interact);
+        GD.Print($"zombies far, pressed E: hiding={world.Local.IsHiding} prompt={world.PromptText}");
+        Shot("hide_inside");
+        await Wait(1.0);
+        GD.Print($"hidden for a while: hiding={world.Local.IsHiding}");
+        foreach (ZombieActor zombie in world.ZombiesInZone(room.Id).ToList())
+        {
+            zombie.Position = prop.UsePoint + new Vector2(90, 0);
+        }
+
+        await Wait(2.0);
+        GD.Print($"zombies 90 px away: hiding={world.Local.IsHiding}");
+        foreach (ZombieActor zombie in world.ZombiesInZone(room.Id).ToList())
+        {
+            zombie.Position = prop.UsePoint + new Vector2(22, 0);
+        }
+
+        await Wait(1.5);
+        GD.Print($"zombies came right up: hiding={world.Local.IsHiding}");
+        Shot("hide_found");
+    }
+
+    private async Task Brace(GameWorld world)
+    {
+        CityMap city = world.City;
+        ZoneInfo floor = city.Zones.First(z => z.IsRoom && !city.Buildings[z.BuildingId].IsManor && z.Doorways.Any(d => !d.Horizontal && world.PlanBrace(d.DoorId, new Vector2(d.X + 20, d.Y)) != null));
+        Doorway doorway = floor.Doorways.First(d => !d.Horizontal && world.PlanBrace(d.DoorId, new Vector2(d.X + 20, d.Y)) != null);
+        DoorState door = world.Door(doorway.DoorId);
+        door.Open = false;
+        Vector2 stand = new(doorway.X + 20, doorway.Y);
+        BracePlan plan = world.PlanBrace(doorway.DoorId, stand)!;
+        GD.Print($"brace plan: {plan.Prop.Def.Id} from ({plan.Prop.X},{plan.Prop.FootY}) to ({plan.X},{plan.FootY})");
+        world.DebugTeleport(floor.Id, stand);
+        await Wait(0.6);
+        Shot("brace_before");
+        GD.Print($"prompt={world.PromptText}");
+        await Tap(GameInput.Brace);
+        await Wait(1.5);
+        GD.Print($"pushing: braced={door.Braced}");
+        await Wait(3.0);
+        GD.Print($"after the push: braced={door.Braced} health={door.Health:0}/{door.MaxHealth:0} pos={world.Local.Position}");
+        await Wait(1.5);
+        Shot("brace_after");
+        GD.Print($"prompt={world.PromptText}");
+        world.DebugSpawnAt(floor.Id, new Vector2(doorway.X - 110, doorway.Y), 2);
+        world.DebugTeleport(floor.Id, stand);
+        for (int i = 0; i < 12; i++)
+        {
+            await Wait(5);
+            GD.Print($"t={(i + 1) * 5}s door hp={door.Health:0}/{door.MaxHealth:0} broken={door.Broken} braced={door.Braced} wrecked={door.WreckedProp} {world.DebugSummary()}");
+        }
+
+        Shot("brace_end");
+        await Tap(GameInput.Unbarricade);
     }
 
     private async Task DoorBash(GameWorld world)

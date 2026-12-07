@@ -8,6 +8,10 @@ public static class StreetPropCatalog
     /// <summary>Gets all outdoor props.</summary>
     public static IReadOnlyCollection<StreetPropDef> All => props.Values;
 
+    /// <summary>Looks a prop up by id without failing when it does not exist.</summary>
+    public static bool TryGet(string id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out StreetPropDef? def)
+        => props.TryGetValue(id, out def);
+
     /// <summary>Looks a prop up by id.</summary>
     public static StreetPropDef Get(string id)
         => props[id];
@@ -40,6 +44,53 @@ public static class StreetPropCatalog
             New("planter", 28, 26, 24, 10),
             New("fence_chain", 48, 36, 44, 6),
             New("crate_pile", 40, 30, 36, 12),
+
+            // Shelters and large structures.
+            New("porta_potty", 26, 56, 22, 12),
+            New("shipping_container", 150, 62, 144, 22, road: true),
+            New("scaffolding", 80, 84, 76, 8),
+            New("stall_abandoned", 70, 56, 64, 12),
+            New("graffiti_wall", 70, 50, 66, 6),
+            New("tent", 70, 48, 64, 14),
+            New("concrete_barrier", 66, 30, 62, 12, road: true),
+            New("burned_car", 92, 40, 86, 18, road: true),
+            New("newsstand", 60, 58, 54, 12),
+
+            // Sidewalk furniture and fittings.
+            New("bench_wood", 52, 30, 48, 10),
+            New("street_vending", 30, 56, 26, 10),
+            New("street_sign", 16, 64, 6, 6),
+            New("parking_meter", 10, 34, 6, 5),
+            New("flower_pots", 30, 20, 26, 8),
+            New("awning_table", 56, 50, 36, 10),
+            New("utility_box", 24, 34, 20, 10),
+            New("cable_spool", 30, 30, 26, 10),
+            New("bollard", 10, 20, 8, 6),
+            New("road_sign", 30, 56, 8, 6),
+            New("ladder_st", 20, 60, 12, 4),
+            New("fire_barrel", 22, 34, 16, 8),
+            New("barrels_st", 34, 30, 28, 10),
+            New("tire_pile", 34, 22, 30, 10),
+            New("pallets_st", 48, 22, 44, 8),
+            New("trash_heap", 56, 28, 50, 10),
+
+            // Litter and clutter that never blocks the way.
+            New("bike_rack", 40, 22, 36, 6, blocks: false),
+            New("bicycle", 36, 24, 30, 4, blocks: false),
+            New("bike_wreck", 34, 14, 30, 4, blocks: false, road: true),
+            New("cart_street", 30, 28, 24, 6, blocks: false),
+            New("scooter", 26, 26, 20, 4, blocks: false),
+            New("trash_bags", 28, 18, 22, 6, blocks: false),
+            New("boxes_st", 36, 22, 30, 8, blocks: false),
+            New("suitcase_st", 22, 16, 18, 4, blocks: false),
+            New("stroller", 24, 30, 20, 4, blocks: false),
+            New("mattress_st", 52, 14, 48, 4, blocks: false),
+
+            // Flat decals on the ground.
+            New("puddle", 44, 10, 10, 0, blocks: false, road: true),
+            New("manhole", 30, 12, 10, 0, blocks: false, road: true),
+            New("blood_pool", 36, 10, 10, 0, blocks: false, road: true),
+            New("skid_marks", 60, 8, 10, 0, blocks: false, road: true),
         ];
         return list.ToDictionary(p => p.Id);
     }

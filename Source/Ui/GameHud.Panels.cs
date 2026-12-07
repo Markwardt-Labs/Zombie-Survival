@@ -75,7 +75,7 @@ public partial class GameHud
         box.AddChild(new HSeparator());
         box.AddChild(UiKit.Label("Move  WASD    Sprint  Shift", 11, UiKit.Muted));
         box.AddChild(UiKit.Label("Attack  Space / Click    Interact  E", 11, UiKit.Muted));
-        box.AddChild(UiKit.Label("Barricade  R    Unbarricade  X    Heal  Q    Items  1 to 8", 11, UiKit.Muted));
+        box.AddChild(UiKit.Label("Barricade  R    Unbarricade  X    Push furniture  C    Heal  Q    Items  1 to 8", 11, UiKit.Muted));
         box.AddChild(UiKit.Label("Inventory  Tab    Pause  Esc", 11, UiKit.Muted));
         return box;
     }

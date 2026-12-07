@@ -102,6 +102,7 @@ public static partial class PropCatalog
             Back("manor_armchair", "Armchair", 36, 38, 14, [RoomType.Manor]),
         ];
         list.AddRange(Extra());
+        list.AddRange(More());
         return list.ToDictionary(p => p.Id);
     }
 

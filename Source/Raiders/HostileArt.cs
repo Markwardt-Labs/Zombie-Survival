@@ -6,8 +6,6 @@ public static class HostileArt
     /// <summary>The number of different faces and builds.</summary>
     public static readonly int Variants = 6;
 
-    private static readonly Dictionary<string, FigureFrames> cache = [];
-
     private static readonly Color[] jackets = [new(0.17f, 0.17f, 0.2f), new(0.23f, 0.19f, 0.16f), new(0.13f, 0.17f, 0.15f)];
 
     private static readonly Color maroon = new(0.3f, 0.04f, 0.06f);
@@ -32,28 +30,20 @@ public static class HostileArt
 
     /// <summary>Returns the animation frames of a hostile, with their weapon in hand.</summary>
     public static FigureFrames Frames(HostileKind kind, int variant)
-    {
-        int wrapped = ((variant % Variants) + Variants) % Variants;
-        string key = $"h{kind}:{wrapped}";
-        if (!cache.TryGetValue(key, out FigureFrames? frames))
-        {
-            WeaponStyle style = ItemCatalog.Get(HostileStats.WeaponItem(kind, wrapped)).Style;
-            FigureSheet sheet = FigureSheet.Build(Look(kind, wrapped), Enum.Parse<FigureWeapon>(style.ToString()));
-            frames = new FigureFrames
-            {
-                Idle = sheet.Idle,
-                Walk = sheet.Walk,
-                Attack = sheet.Attack,
-                Hurt = sheet.Hurt,
-                Die = sheet.Die,
-                Sprint = sheet.Sprint,
-                Search = sheet.Search,
-                HitFrame = FigureSheet.AttackHitFrame,
-                Feet = FigureSheet.Feet,
-            };
-            cache[key] = frames;
-        }
+        => ArtLibrary.Hostile(kind, variant);
 
-        return frames;
+    /// <summary>Paints the frames of a hostile to images without touching a texture, so it can run on a worker thread.</summary>
+    public static FigureSheet.Painted Paint(HostileKind kind, int variant)
+    {
+        int wrapped = Wrap(variant);
+        WeaponStyle style = ItemCatalog.Get(HostileStats.WeaponItem(kind, wrapped)).Style;
+        return FigureSheet.Paint(Look(kind, wrapped), Enum.Parse<FigureWeapon>(style.ToString()));
     }
+
+    /// <summary>Returns the key the frames of a hostile are cached under.</summary>
+    public static string Key(HostileKind kind, int variant)
+        => $"h{kind}:{Wrap(variant)}";
+
+    private static int Wrap(int variant)
+        => ((variant % Variants) + Variants) % Variants;
 }

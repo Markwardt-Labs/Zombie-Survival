@@ -9,6 +9,7 @@ internal static partial class BackdropAlleys
     private static readonly int FloorTop = 146;
     private static readonly float FarZ = 1.9f;
 
+    [ThreadStatic]
     private static AlleyStyle style;
 
     private static readonly Color[] farTones =
@@ -16,7 +17,7 @@ internal static partial class BackdropAlleys
         BackdropPalette.Hex(0x8a5444), BackdropPalette.Hex(0xb09c80), BackdropPalette.Hex(0x7c8898), BackdropPalette.Hex(0x6c8070), BackdropPalette.Hex(0xc4b494), BackdropPalette.Hex(0x6a4036), BackdropPalette.Hex(0x9a8a9c),
     ];
 
-    /// <summary>Paints the alley with the given style key; painting is single threaded, so the style is kept in a field while it runs.</summary>
+    /// <summary>Paints the alley with the given style key; the style is kept in a thread static field while it runs, so two threads can paint alleys at once.</summary>
     public static PixelCanvas North(int styleKey)
     {
         style = AlleyStyle.FromKey(styleKey);

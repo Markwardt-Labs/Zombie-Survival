@@ -1,12 +1,12 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The dusk sky backdrop with its distant skyline, and the corner vignette.</summary>
+/// <summary>The dusk sky backdrop with its distant skyline.</summary>
 internal static class GroundSky
 {
     private static readonly int[] Bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
     /// <summary>Paints the sky of one time of day as separate layers, so each can scroll at its own speed: the backdrop with stars, sun and moon, the clouds and three ranks of distant skyline. The clouds and skyline tile horizontally.</summary>
-    public static SkyLayers Layers(int seed, SkyPhase phase)
+    public static SkyPaint Layers(int seed, SkyPhase phase)
     {
         SkyStyle style = SkyStyle.For(phase);
         RandomNumberGenerator random = StreetPalette.Random(seed + 909);
@@ -104,10 +104,10 @@ internal static class GroundSky
 
         byte[][] skyline = [new byte[w * h * 4], new byte[w * h * 4], new byte[w * h * 4]];
         Skyline(skyline, w, h, StreetPalette.Random(seed + 7070), style);
-        return new SkyLayers(
-            ImageTexture.CreateFromImage(backdrop),
-            ImageTexture.CreateFromImage(Image.CreateFromData(w, h, false, Image.Format.Rgba8, cloudData)),
-            skyline.Select(layer => (Texture2D)ImageTexture.CreateFromImage(Image.CreateFromData(w, h, false, Image.Format.Rgba8, layer))).ToArray());
+        return new SkyPaint(
+            backdrop,
+            Image.CreateFromData(w, h, false, Image.Format.Rgba8, cloudData),
+            skyline.Select(layer => Image.CreateFromData(w, h, false, Image.Format.Rgba8, layer)).ToArray());
     }
 
     private static void Moon(byte[] data, int w, int mx, int my)
@@ -176,34 +176,6 @@ internal static class GroundSky
                 }
             }
         }
-    }
-
-    public static ImageTexture Vignette()
-    {
-        int w = 640;
-        int h = 360;
-        byte[] data = new byte[w * h * 4];
-        float[] levels = [0f, 0.2f, 0.4f, 0.62f];
-        Color tint = StreetPalette.Hex(0x0a0814);
-        for (int y = 0; y < h; y++)
-        {
-            for (int x = 0; x < w; x++)
-            {
-                float nx = (x - 320f) / 320f;
-                float ny = (y - 180f) / 180f;
-                float d = Math.Clamp((MathF.Sqrt((nx * nx * 0.85f) + (ny * ny)) - 0.6f) / 0.75f, 0f, 1f);
-                d = MathF.Pow(d, 1.4f);
-                float scaled = (d * 3f) + (((Bayer[((y & 3) * 4) + (x & 3)] + 0.5f) / 16f) - 0.5f);
-                int level = Math.Clamp((int)MathF.Floor(scaled + 0.5f), 0, 3);
-                if (level > 0)
-                {
-                    Set(data, w, x, y, new Color(tint.R, tint.G, tint.B, levels[level]));
-                }
-            }
-        }
-
-        Image image = Image.CreateFromData(w, h, false, Image.Format.Rgba8, data);
-        return ImageTexture.CreateFromImage(image);
     }
 
     private static void Skyline(byte[][] layers, int w, int h, RandomNumberGenerator random, SkyStyle sky)

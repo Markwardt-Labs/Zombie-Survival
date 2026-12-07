@@ -37,4 +37,22 @@ public class SoundBankTests(Node testScene) : TestClass(testScene)
 
         (low / total).ShouldBeGreaterThan(0.6);
     }
+
+    [Test]
+    public void ASoundSynthesizedOnAWorkerIsTheSameAsOnTheMainThread()
+    {
+        byte[] main = SoundBank.Synthesize("hammer");
+        byte[] worker = Task.Run(() => SoundBank.Synthesize("hammer")).GetAwaiter().GetResult();
+        main.Length.ShouldBeGreaterThan(0);
+        worker.ShouldBe(main);
+    }
+
+    [Test]
+    public void APreparedSoundIsPickedUpByGet()
+    {
+        SoundBank.Prepare(["search", "search"]);
+        AudioStreamWav stream = SoundBank.Get("search");
+        stream.Data.ShouldBe(SoundBank.Synthesize("search"));
+        SoundBank.Get("search").ShouldBeSameAs(stream);
+    }
 }

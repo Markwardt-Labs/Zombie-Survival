@@ -1,13 +1,29 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>A painted facade with the anchors the game needs.</summary>
-public sealed class FacadeResult(Texture2D texture, int doorCenterX, int doorWidth, string name, int signY, IReadOnlyList<FacadeOpening> openings, int floors, Rect2I doorOpening)
+/// <summary>A painted facade with the anchors the game needs. The pixels are plain data, so a facade can be painted on a worker thread; its texture is made the first time it is asked for, on the main thread.</summary>
+public sealed class FacadeResult(Image image, int doorCenterX, int doorWidth, string name, int signY, IReadOnlyList<FacadeOpening> openings, int floors, Rect2I doorOpening)
 {
-    /// <summary>Gets the painted texture; its bottom row is the ground line.</summary>
-    public Texture2D Texture { get; } = texture;
+    private Image? pixels = image;
+
+    private Texture2D? texture;
+
+    /// <summary>Gets the painted texture, made on first use; its bottom row is the ground line.</summary>
+    public Texture2D Texture
+    {
+        get
+        {
+            if (texture == null)
+            {
+                texture = ImageTexture.CreateFromImage(pixels!);
+                pixels = null;
+            }
+
+            return texture;
+        }
+    }
 
     /// <summary>Gets the texture size.</summary>
-    public Vector2I Size { get; } = new(texture.GetWidth(), texture.GetHeight());
+    public Vector2I Size { get; } = new(image.GetWidth(), image.GetHeight());
 
     /// <summary>Gets the x of the door center in the texture.</summary>
     public int DoorCenterX { get; } = doorCenterX;

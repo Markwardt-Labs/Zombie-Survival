@@ -22,7 +22,7 @@ public partial class GameWorld
     /// <summary>Runs once per physics frame on every machine: counts the gadget timers down, keeps the lights and sprites of the local zone, and on the host makes thrown things land, flares dazzle and traps go off.</summary>
     private void TickGadgets(float dt)
     {
-        if (!prewarmStarted)
+        if (!prewarmStarted && load.IsDone)
         {
             StartPrewarm();
         }

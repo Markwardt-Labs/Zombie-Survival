@@ -10,6 +10,20 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
         => Describe(CityMap.Generate(42)).ShouldBe(Describe(CityMap.Generate(42)));
 
     [Test]
+    public void ACityGeneratedOnAWorkerThreadIsTheSameCity()
+    {
+        LoadProgress progress = new();
+        CityMap worker = Task.Run(() => CityMap.Generate(4, progress)).GetAwaiter().GetResult();
+        CityMap shared = TestCities.Get(4);
+        Describe(worker).ShouldBe(Describe(shared));
+        worker.Zones.Count.ShouldBe(shared.Zones.Count);
+        worker.Zones.SelectMany(z => z.StreetProps).Select(p => $"{p.Id}{p.Position}{p.Seed}").ShouldBe(shared.Zones.SelectMany(z => z.StreetProps).Select(p => $"{p.Id}{p.Position}{p.Seed}"));
+        worker.Zones.SelectMany(z => z.Containers).Select(c => $"{c.Id}{c.PropIndex}{c.Kind}{c.UsePoint}").ShouldBe(shared.Zones.SelectMany(z => z.Containers).Select(c => $"{c.Id}{c.PropIndex}{c.Kind}{c.UsePoint}"));
+        worker.Buildings.Select(b => $"{b.DoorX}{b.Height}{b.Floors}{b.Name}").ShouldBe(shared.Buildings.Select(b => $"{b.DoorX}{b.Height}{b.Floors}{b.Name}"));
+        progress.Fraction.ShouldBeGreaterThan(0.5f);
+    }
+
+    [Test]
     public void DifferentSeedsGiveDifferentCities()
         => Describe(CityMap.Generate(1)).ShouldNotBe(Describe(CityMap.Generate(2)));
 

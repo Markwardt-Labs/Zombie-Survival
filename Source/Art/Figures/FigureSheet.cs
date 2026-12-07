@@ -63,17 +63,22 @@ public sealed class FigureSheet
         return buffer;
     }
 
+    /// <summary>Paints and uploads a sheet on the calling thread, which must be the main one.</summary>
     public static FigureSheet Build(FigureLook look, FigureWeapon weapon)
+        => Paint(look, weapon).Upload();
+
+    /// <summary>Paints every frame to plain images without touching a texture, so it can run on a worker thread. <see cref="Painted.Upload"/> turns the result into textures on the main thread.</summary>
+    public static Painted Paint(FigureLook look, FigureWeapon weapon)
     {
         FigureRenderer renderer = new(look, weapon);
         FigureWeapon held = look.Kind == FigureKind.Survivor ? weapon : FigureWeapon.None;
-        Texture2D[] Frames(FigurePose[] poses, bool swoosh = false, int settle = -1)
-            => poses.Select((pose, i) => (Texture2D)Settled(renderer, pose, swoosh && i is 2 or 3 or 4 ? poses[i - 1] : null, settle >= 0 && i >= settle).ToTexture()).ToArray();
+        Image[] Frames(FigurePose[] poses, bool swoosh = false, int settle = -1)
+            => poses.Select((pose, i) => Settled(renderer, pose, swoosh && i is 2 or 3 or 4 ? poses[i - 1] : null, settle >= 0 && i >= settle).ToImage()).ToArray();
         FigurePose[] attack = FigureAnimator.Attack(look.Kind, held);
-        Texture2D[] idle = Frames(FigureAnimator.Idle(look.Kind, held));
-        Texture2D[] walk = Frames(FigureAnimator.Walk(look.Kind, held));
+        Image[] idle = Frames(FigureAnimator.Idle(look.Kind, held));
+        Image[] walk = Frames(FigureAnimator.Walk(look.Kind, held));
         bool survivor = look.Kind == FigureKind.Survivor;
-        return new FigureSheet(
+        return new Painted(
             idle,
             walk,
             Frames(attack, true),
@@ -81,5 +86,30 @@ public sealed class FigureSheet
             Frames(FigureAnimator.Die(look.Kind, held), false, 4),
             survivor ? Frames(FigureAnimator.Sprint(look.Kind, held)) : walk,
             survivor ? Frames(FigureAnimator.Search(look.Kind, held)) : idle);
+    }
+
+    /// <summary>The frames of a sheet as images, before they are uploaded as textures.</summary>
+    public sealed class Painted(Image[] idle, Image[] walk, Image[] attack, Image[] hurt, Image[] die, Image[] sprint, Image[] search)
+    {
+        /// <summary>Gets every frame image of every animation, in order.</summary>
+        public IEnumerable<Image> Frames => new[] { idle, walk, attack, hurt, die, sprint, search }.SelectMany(frames => frames);
+
+        /// <summary>Makes the textures of every frame; frames shared between two animations share a texture. Call it on the main thread.</summary>
+        public FigureSheet Upload()
+        {
+            Dictionary<Image[], Texture2D[]> made = new(ReferenceEqualityComparer.Instance);
+            Texture2D[] Textures(Image[] images)
+            {
+                if (!made.TryGetValue(images, out Texture2D[]? textures))
+                {
+                    textures = [.. images.Select(i => (Texture2D)ImageTexture.CreateFromImage(i))];
+                    made[images] = textures;
+                }
+
+                return textures;
+            }
+
+            return new FigureSheet(Textures(idle), Textures(walk), Textures(attack), Textures(hurt), Textures(die), Textures(sprint), Textures(search));
+        }
     }
 }

@@ -195,10 +195,16 @@ public partial class AutoPilot : Node
 
     private async Task Run()
     {
+        if (scenario == "startup")
+        {
+            await Startup();
+            return;
+        }
+
         if (scenario == "menu")
         {
             boot.ShowMenu(null);
-            await Wait(1.5);
+            await Wait(3.0);
             Shot("menu");
             return;
         }

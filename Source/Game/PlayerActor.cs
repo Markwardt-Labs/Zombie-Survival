@@ -151,7 +151,7 @@ public partial class PlayerActor : Node2D
     public void SetWeapon(WeaponStyle style)
     {
         Weapon = style;
-        sprite.SetFrames(ArtLibrary.Survivor(Look, style));
+        sprite.ShowSurvivor(Look, style);
     }
 
     /// <summary>Applies damage from a zombie; returns true if this was a killing blow.</summary>

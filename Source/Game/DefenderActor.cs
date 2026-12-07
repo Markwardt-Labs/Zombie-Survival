@@ -15,7 +15,7 @@ public sealed partial class DefenderActor : Node2D
         Name = $"Defender{member.Id}";
         Position = position;
         AddChild(sprite);
-        sprite.SetFrames(ArtLibrary.Survivor(SurvivorLook.Decode(member.Look), PartyRules.WeaponFor(member.Trade)));
+        sprite.ShowSurvivor(SurvivorLook.Decode(member.Look), PartyRules.WeaponFor(member.Trade));
         sprite.Step(member.Id * 0.29f);
         sprite.AttackDuration = 0.4f;
         ZIndex = world.ActorLayer(zone, position);

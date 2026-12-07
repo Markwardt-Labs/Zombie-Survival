@@ -98,10 +98,10 @@ public sealed partial class CityMap
     public Vector2 Start => new(Margin + 60, LaneY + 6);
 
     /// <summary>Builds a city from a seed.</summary>
-    public static CityMap Generate(int seed)
+    public static CityMap Generate(int seed, LoadProgress? progress = null)
     {
         CityMap map = new(seed);
-        map.Build();
+        map.Build(progress);
         return map;
     }
 
@@ -272,8 +272,9 @@ public sealed partial class CityMap
         return (distance, via);
     }
 
-    private void Build()
+    private void Build(LoadProgress? progress)
     {
+        ArtLibrary.PrepareManorExterior(Seed);
         SeededRandom random = SeededRandom.From(Seed, 1);
         List<string> names = streetNames.ToList();
         random.Shuffle(names);
@@ -292,15 +293,31 @@ public sealed partial class CityMap
             }
         }
 
-        BuildDistrictZones();
-        int[] counts = new int[Enum.GetValues<BuildingType>().Length];
-        for (int street = 0; street < StreetCount; street++)
+        using StartupTrace.Scope scope = StartupTrace.Begin("CityMap.Build");
+        using (StartupTrace.Begin("BuildDistrictZones"))
         {
-            FillStreet(random, counts, street);
+            BuildDistrictZones();
+        }
+
+        int[] counts = new int[Enum.GetValues<BuildingType>().Length];
+        progress?.Report(0.03f);
+        using (StartupTrace.Begin("FillStreets"))
+        {
+            for (int street = 0; street < StreetCount; street++)
+            {
+                FillStreet(random, counts, street);
+                progress?.Report(0.03f + (0.37f * (street + 1) / StreetCount));
+            }
         }
 
         BuildManor();
-        FillDistrictStreets();
+        progress?.Report(0.45f);
+        using (StartupTrace.Begin("FillDistrictStreets"))
+        {
+            FillDistrictStreets();
+        }
+
+        progress?.Report(0.7f);
         ConnectDistricts();
         AssignDistricts();
         Sources = SourcePlanner.Plan(Buildings, Seed, DistrictOf);
@@ -309,10 +326,19 @@ public sealed partial class CityMap
             PlaceProps(SeededRandom.From(Seed, 3, street), Zones[street]);
         }
 
-        PlaceDistrictProps();
+        progress?.Report(0.78f);
+        using (StartupTrace.Begin("PlaceDistrictProps"))
+        {
+            PlaceDistrictProps();
+        }
 
         PlaceYardScenery();
-        StreetContainers.Plan(this);
+        progress?.Report(0.85f);
+        using (StartupTrace.Begin("StreetContainers.Plan"))
+        {
+            StreetContainers.Plan(this);
+        }
+
         NumberDoorways();
     }
 
@@ -415,7 +441,9 @@ public sealed partial class CityMap
             widths[i] += 2 * BuildingSizes.Inset(kinds[i]);
         }
 
+        // The buildings of the group are all created first so their facades paint on worker threads side by side; the interiors are then made one after the other in the same order as before, each as soon as its facade is done.
         float x = startX;
+        List<BuildingInfo> placed = [];
         for (int i = 0; i < widths.Count; i++)
         {
             int id = Buildings.Count;
@@ -436,19 +464,38 @@ public sealed partial class CityMap
                 CustomName = profile?.NameFor(kinds[i], Buildings.Count(b => b.Street == street && b.Type == kinds[i]), (Seed & 255) + street),
             };
             Buildings.Add(building);
-            FacadeInfo facade = ArtLibrary.Facade(building);
+            ArtLibrary.PrepareFacade(building);
+            placed.Add(building);
+            x += widths[i] - (2 * BuildingSizes.Inset(kinds[i]));
+        }
+
+        foreach (BuildingInfo building in placed)
+        {
+            FacadeInfo facade;
+            using (StartupTrace.Begin("Facade (wait)"))
+            {
+                facade = ArtLibrary.Facade(building);
+            }
+
             building.DoorX = building.CenterX - (building.Width / 2) + facade.DoorCenterX;
             building.DoorWidth = facade.DoorWidth;
             building.Name = facade.Name;
-            building.Height = facade.Texture.GetHeight();
-            InteriorGenerator.Generate(this, building, facade);
-            x += widths[i] - (2 * BuildingSizes.Inset(kinds[i]));
+            building.Height = facade.Height;
+            using (StartupTrace.Begin("InteriorGenerator"))
+            {
+                InteriorGenerator.Generate(this, building, facade);
+            }
         }
     }
 
     private void BuildManor()
     {
-        ManorArt art = ArtLibrary.ManorExterior(Seed);
+        ManorArt art;
+        using (StartupTrace.Begin("ManorExterior"))
+        {
+            art = ArtLibrary.ManorExterior(Seed);
+        }
+
         float houseX = YardWidth / 2f;
         float houseBase = 290;
         float fenceY = 652;
@@ -467,10 +514,10 @@ public sealed partial class CityMap
             CenterX = houseX,
             Infestation = Infestation.Empty,
             Street = 0,
-            DoorX = houseX - (art.House.GetWidth() / 2f) + art.HouseDoorCenterX,
+            DoorX = houseX - (art.HouseSize.X / 2f) + art.HouseDoorCenterX,
             DoorWidth = art.HouseDoorWidth,
             Name = "The Manor",
-            Height = art.House.GetHeight(),
+            Height = art.HouseSize.Y,
         };
         Buildings.Add(house);
         yard.Name = "The Manor Grounds";

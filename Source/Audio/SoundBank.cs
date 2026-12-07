@@ -7,16 +7,43 @@ public static partial class SoundBank
 
     private static readonly Dictionary<string, AudioStreamWav> cache = [];
 
-    /// <summary>Returns the sound of a name, building it the first time.</summary>
+    private static readonly Dictionary<string, Task<byte[]>> jobs = [];
+
+    /// <summary>Returns the sound of a name, building it the first time; a sound that <see cref="Prepare"/> synthesized in the background only needs its stream made. Call it on the main thread.</summary>
     public static AudioStreamWav Get(string name)
     {
         if (!cache.TryGetValue(name, out AudioStreamWav? stream))
         {
-            stream = Make(Build(name), IsLoop(name));
+            Task<byte[]>? job;
+            lock (jobs)
+            {
+                jobs.Remove(name, out job);
+            }
+
+            using (StartupTrace.Begin($"sound {name}"))
+            {
+                stream = Wav(job?.GetAwaiter().GetResult() ?? Synthesize(name), IsLoop(name));
+            }
+
             cache[name] = stream;
         }
 
         return stream;
+    }
+
+    /// <summary>Starts synthesizing sounds on worker threads, so the first time one is played it only has to be wrapped in a stream instead of costing a frame of synthesis. Call it on the main thread.</summary>
+    public static void Prepare(IEnumerable<string> names)
+    {
+        foreach (string name in names)
+        {
+            lock (jobs)
+            {
+                if (!cache.ContainsKey(name) && !jobs.ContainsKey(name))
+                {
+                    jobs[name] = Task.Run(() => Synthesize(name));
+                }
+            }
+        }
     }
 
     /// <summary>Returns the samples of a sound as they are before they are made into a stream, for checks and tools.</summary>
@@ -261,17 +288,26 @@ public static partial class SoundBank
         return mixed;
     }
 
-    private static AudioStreamWav Make(float[] data, bool loop)
+    /// <summary>Synthesizes the 16 bit samples of a sound without making a stream, so it can run on a worker thread.</summary>
+    internal static byte[] Synthesize(string name)
     {
-        byte[] bytes = new byte[data.Length * 2];
-        for (int i = 0; i < data.Length; i++)
+        using (StartupTrace.Begin($"sound synth {name}"))
         {
-            short value = (short)(Math.Clamp(data[i], -1f, 1f) * 32000f);
-            bytes[i * 2] = (byte)(value & 0xFF);
-            bytes[(i * 2) + 1] = (byte)((value >> 8) & 0xFF);
-        }
+            float[] data = Build(name);
+            byte[] bytes = new byte[data.Length * 2];
+            for (int i = 0; i < data.Length; i++)
+            {
+                short value = (short)(Math.Clamp(data[i], -1f, 1f) * 32000f);
+                bytes[i * 2] = (byte)(value & 0xFF);
+                bytes[(i * 2) + 1] = (byte)((value >> 8) & 0xFF);
+            }
 
-        return new AudioStreamWav
+            return bytes;
+        }
+    }
+
+    private static AudioStreamWav Wav(byte[] bytes, bool loop)
+        => new()
         {
             Format = AudioStreamWav.FormatEnum.Format16Bits,
             MixRate = rate,
@@ -279,7 +315,6 @@ public static partial class SoundBank
             Data = bytes,
             LoopMode = loop ? AudioStreamWav.LoopModeEnum.Forward : AudioStreamWav.LoopModeEnum.Disabled,
             LoopBegin = 0,
-            LoopEnd = data.Length,
+            LoopEnd = bytes.Length / 2,
         };
-    }
 }

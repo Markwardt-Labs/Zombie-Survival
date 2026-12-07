@@ -62,7 +62,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         mount = new RideMount(sprite);
         AddChild(mount);
         MoveChild(mount, 0);
-        sprite.SetFrames(ArtLibrary.Survivor(SurvivorLook.Decode(member.Look), PartyRules.WeaponFor(member.Trade)));
+        sprite.ShowSurvivor(SurvivorLook.Decode(member.Look), PartyRules.WeaponFor(member.Trade));
         sprite.Hit += OnHit;
         sprite.Step(member.Id * 0.31f);
         lastPosition = Position;

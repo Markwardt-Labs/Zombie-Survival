@@ -61,6 +61,12 @@ public partial class GameHud : InterfaceLayer
 
     private readonly Label connectingLabel = UiKit.Label("Connecting...", 18, UiKit.Text, true, HorizontalAlignment.Center);
 
+    private readonly ColorRect loadingTrack = new() { Color = new Color(0.12f, 0.11f, 0.15f), Position = new Vector2(220, 196), Size = new Vector2(200, 4), Visible = false };
+
+    private readonly ColorRect loadingFill = new() { Color = UiKit.Accent, Position = new Vector2(220, 196), Size = new Vector2(0, 4), Visible = false };
+
+    private Tween? loadingFade;
+
     private ShaderMaterial? vignetteMaterial;
 
     private ShaderMaterial? bloodMaterial;
@@ -157,6 +163,39 @@ public partial class GameHud : InterfaceLayer
     /// <summary>Hides the connecting screen.</summary>
     public void HideConnecting()
         => connecting.Visible = false;
+
+    /// <summary>Shows the loading screen with a message and a thin progress bar from 0 to 1.</summary>
+    public void ShowLoading(string text, float progress)
+    {
+        loadingFade?.Kill();
+        loadingFade = null;
+        connecting.Modulate = Colors.White;
+        connectingLabel.Text = text;
+        connecting.Visible = true;
+        loadingTrack.Visible = true;
+        loadingFill.Visible = true;
+        loadingFill.Size = new Vector2(200f * Math.Clamp(progress, 0f, 1f), 4f);
+    }
+
+    /// <summary>Fades the loading screen out once the world behind it is ready.</summary>
+    public void FinishLoading()
+    {
+        if (!connecting.Visible)
+        {
+            return;
+        }
+
+        loadingFade?.Kill();
+        loadingFade = CreateTween();
+        loadingFade.TweenProperty(connecting, "modulate:a", 0f, 0.3);
+        loadingFade.TweenCallback(Callable.From(() =>
+        {
+            connecting.Visible = false;
+            loadingTrack.Visible = false;
+            loadingFill.Visible = false;
+            connecting.Modulate = Colors.White;
+        }));
+    }
 
     /// <summary>Sets whether the player is inside, which darkens the edges.</summary>
     public void SetIndoors(bool indoors)
@@ -376,6 +415,8 @@ public partial class GameHud : InterfaceLayer
         connectingLabel.Position = new Vector2(0, 160);
         connectingLabel.Size = new Vector2(640, 30);
         connectStage.AddChild(connectingLabel);
+        connectStage.AddChild(loadingTrack);
+        connectStage.AddChild(loadingFill);
         root.AddChild(connecting);
     }
 

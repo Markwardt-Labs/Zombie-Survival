@@ -51,7 +51,27 @@ public partial class GameWorld
     private void OnConnectedToServer()
     {
         connected = true;
-        RpcId(1, nameof(RpcJoin), session.PlayerName, session.Look.Encode());
+        RpcId(1, nameof(RpcWantSeed));
+    }
+
+    /// <summary>A client asks the host for the world seed first, so it can generate the city in the background while it waits, and joins once the city is ready.</summary>
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcWantSeed()
+    {
+        if (IsHost)
+        {
+            RpcId(Multiplayer.GetRemoteSenderId(), nameof(RpcSeed), Seed);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcSeed(int seed)
+    {
+        if (!IsHost && !built && load.Stage == LoadStage.Idle)
+        {
+            Seed = seed;
+            BeginCityLoad(seed);
+        }
     }
 
     private void OnConnectionFailed()
@@ -271,6 +291,17 @@ public partial class GameWorld
         }
 
         int peer = Multiplayer.GetRemoteSenderId();
+        if (!built)
+        {
+            pendingJoins.Add((peer, name, look));
+            return;
+        }
+
+        HostJoin(peer, name, look);
+    }
+
+    private void HostJoin(int peer, string name, string look)
+    {
         SurvivorLook parsed = SurvivorLook.Decode(look);
         PlayerActor player = CreateRemotePlayer(peer, name, parsed);
         PlayerSave? saved = savedPlayers.GetValueOrDefault(name);
@@ -326,6 +357,7 @@ public partial class GameWorld
 
         Seed = welcome.Seed;
         Difficulty = DifficultyRules.For(welcome.Difficulty);
+        StartupTrace.Mark("client welcome received");
         BuildWorld(welcome.Seed, null);
         Manor.Apply(welcome.Manor);
         Campaign.Load(welcome.Campaign, City.Buildings.Count);
@@ -375,7 +407,6 @@ public partial class GameWorld
             }
         }
 
-        Hud.HideConnecting();
         RefreshManorVisuals();
     }
 

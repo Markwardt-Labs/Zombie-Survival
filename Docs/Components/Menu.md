@@ -31,3 +31,7 @@ The menu is laid out in the logical size of the interface (the whole window in i
 ## Testing
 
 `Tests/Unit/MenuTests.cs` covers the pure parts. `-- --auto=uiscale` (run with `--resolution WxH`) captures the main menu, the HUD with prompts and the Character, Inventory, Settings and Map pages, and clicks the main menu, a slider, the tabs, a key binding button, the scroll wheel and the interface size buttons with real mouse events, printing `UISCALE ok` or `UISCALE FAIL` lines. `-- --auto=gamemenu` opens every tab in several districts and states, at 125 and 150 percent, with larger text, high contrast and no hints, edits and applies the look, checks the key navigation and the death close, and writes screenshots. It restores `user://settings.json` when it ends.
+
+## Loading
+
+The main menu is usable at once: its backdrop (`MenuBackdrop`) paints the ground, facades and zombie sheets on worker threads, assembles them a piece per frame and fades in, and the saves are read on a worker thread (Continue and Load enable when they are in). Starting or joining a game shows the loading screen of `GameHud.ShowLoading`: the message of `LoadSequence`, a thin progress bar, then a 0.3 s fade out once the world is built (`Docs/Components/World.md`, Loading). Input is blocked until it is gone.

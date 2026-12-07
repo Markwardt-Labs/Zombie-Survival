@@ -117,7 +117,7 @@ public sealed partial class EncounterFigureNode : Node2D
     public EncounterFigureNode(GameWorld world, int zone, EncounterFigure figure)
     {
         AddChild(sprite);
-        sprite.SetFrames(ArtLibrary.Survivor(figure.Look, WeaponStyle.None));
+        sprite.ShowSurvivor(figure.Look, WeaponStyle.None);
         sprite.Face(figure.FaceRight);
         sprite.Play(figure.Clip);
         sprite.Step(figure.Name.Length * 0.37f);

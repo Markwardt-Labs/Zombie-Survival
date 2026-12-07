@@ -105,7 +105,7 @@ public partial class ZombieActor : Node2D
         MaxHealth = Stats.Health * world.Difficulty.ZombieHealth;
         Health = MaxHealth;
         AddChild(sprite);
-        sprite.SetFrames(ArtLibrary.Zombie(kind, variant), kind switch { ZombieKind.Brute => 30, ZombieKind.Bloater => 32, ZombieKind.Crawler => 28, ZombieKind.Grinder => 38, ZombieKind.HiveMother => 44, ZombieKind.Warden => 34, ZombieKind.Soldier or ZombieKind.Revenant => 24, _ => 22 });
+        sprite.ShowZombie(kind, variant, kind switch { ZombieKind.Brute => 30, ZombieKind.Bloater => 32, ZombieKind.Crawler => 28, ZombieKind.Grinder => 38, ZombieKind.HiveMother => 44, ZombieKind.Warden => 34, ZombieKind.Soldier or ZombieKind.Revenant => 24, _ => 22 });
         sprite.Hit += OnAttackHit;
         sprite.Face(random.Chance(0.5f));
         wanderDirection = Vector2.Zero;

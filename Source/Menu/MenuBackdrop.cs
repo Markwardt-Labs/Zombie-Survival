@@ -7,9 +7,17 @@ public partial class MenuBackdrop : Control
 
     private readonly List<(ActorSprite Sprite, float Speed)> walkers = [];
 
+    private readonly List<BuildingInfo> infos = [];
+
+    private readonly Task<FacadeInfo[]>? facades;
+
+    private int stage;
+
     private static readonly float EdgeMargin = 70f;
 
     private static readonly float ScreenWidth = 640f;
+
+    private static readonly int ZombieLooks = 5;
 
     public MenuBackdrop()
     {
@@ -18,11 +26,11 @@ public partial class MenuBackdrop : Control
         PivotOffset = new Vector2(ScreenWidth / 2f, 360f);
         MouseFilter = MouseFilterEnum.Ignore;
         TextureFilter = TextureFilterEnum.Nearest;
+        Modulate = new Color(1, 1, 1, 0);
         BuildingType[] types = [BuildingType.House, BuildingType.Diner, BuildingType.Apartments, BuildingType.Church, BuildingType.Pharmacy, BuildingType.Office, BuildingType.Bar];
-        float x = -20;
-        for (int i = 0; i < types.Length && x < 660; i++)
+        for (int i = 0; i < types.Length; i++)
         {
-            BuildingInfo info = new()
+            infos.Add(new BuildingInfo
             {
                 Id = 1000 + i,
                 Type = types[i],
@@ -32,27 +40,34 @@ public partial class MenuBackdrop : Control
                 CenterX = 0,
                 Infestation = Infestation.Empty,
                 Street = 0,
-            };
-            FacadeInfo facade = ArtLibrary.Facade(info);
-            buildings.Add((facade.Texture, new Vector2(x, 262 - facade.Texture.GetHeight())));
-            x += facade.Texture.GetWidth() + 6;
+            });
         }
 
-        for (int i = 0; i < 5; i++)
+        // The art is painted on worker threads while the menu is already usable, and put together a piece per frame, then faded in.
+        ArtLibrary.PrepareGround();
+        facades = Task.Run(() => infos.Select(ArtLibrary.Facade).ToArray());
+        for (int i = 0; i < ZombieLooks; i++)
         {
-            ActorSprite zombie = new();
-            zombie.SetFrames(ArtLibrary.Zombie(i == 3 ? ZombieKind.Brute : i == 1 ? ZombieKind.Runner : ZombieKind.Walker, i));
-            zombie.Position = new Vector2(i * 130f, 296 + ((i * 17) % 40));
-            zombie.Play(AnimClip.Walk);
-            walkers.Add((zombie, 14f + (i * 4f)));
-            AddChild(zombie);
+            ArtLibrary.PrepareZombie(KindOf(i), i);
         }
     }
+
+    /// <summary>Gets whether the backdrop has all its art and is shown.</summary>
+    public bool IsAssembled => stage > ZombieLooks + 1;
+
+    private static ZombieKind KindOf(int i)
+        => i == 3 ? ZombieKind.Brute : i == 1 ? ZombieKind.Runner : ZombieKind.Walker;
 
     public override void _Process(double delta)
     {
         float dt = (float)delta;
         Cover();
+        if (!IsAssembled)
+        {
+            Assemble();
+            return;
+        }
+
         for (int i = 0; i < walkers.Count; i++)
         {
             (ActorSprite sprite, float speed) = walkers[i];
@@ -63,6 +78,58 @@ public partial class MenuBackdrop : Control
             {
                 sprite.Position = new Vector2(-EdgeMargin, sprite.Position.Y);
             }
+        }
+    }
+
+    // One piece per call: the ground, then the facades, then each zombie, each only once its painting has finished.
+    private void Assemble()
+    {
+        if (stage == 0)
+        {
+            if (ArtLibrary.GroundReady)
+            {
+                _ = ArtLibrary.Ground;
+                stage = 1;
+            }
+        }
+        else if (stage == 1)
+        {
+            if (facades!.IsCompleted)
+            {
+                float x = -20;
+                foreach (FacadeInfo facade in facades.GetAwaiter().GetResult())
+                {
+                    if (x >= 660)
+                    {
+                        break;
+                    }
+
+                    buildings.Add((facade.Texture, new Vector2(x, 262 - facade.Height)));
+                    x += facade.Width + 6;
+                }
+
+                stage = 2;
+            }
+        }
+        else
+        {
+            int i = stage - 2;
+            if (ArtLibrary.ZombieReady(KindOf(i), i))
+            {
+                ActorSprite zombie = new();
+                zombie.SetFrames(ArtLibrary.Zombie(KindOf(i), i));
+                zombie.Position = new Vector2(i * 130f, 296 + ((i * 17) % 40));
+                zombie.Play(AnimClip.Walk);
+                walkers.Add((zombie, 14f + (i * 4f)));
+                AddChild(zombie);
+                stage++;
+            }
+        }
+
+        if (IsAssembled)
+        {
+            QueueRedraw();
+            CreateTween().TweenProperty(this, "modulate:a", 1f, 0.6);
         }
     }
 
@@ -77,6 +144,12 @@ public partial class MenuBackdrop : Control
 
     public override void _Draw()
     {
+        if (!IsAssembled)
+        {
+            DrawRect(new Rect2(0, 0, 640, 360), new Color(0.04f, 0.03f, 0.07f));
+            return;
+        }
+
         GroundSet ground = ArtLibrary.Ground;
         DrawRect(new Rect2(0, 0, 640, 360), new Color(0.07f, 0.06f, 0.11f));
         SkyLayers sky = ground.Skies[(int)SkyPhase.Dusk];

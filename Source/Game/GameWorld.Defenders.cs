@@ -41,7 +41,7 @@ public partial class GameWorld
             return (manor.StreetZone, manor.StreetGateX, manor.StreetGateX - 130f, manor.StreetGateX + 130f, CityMap.BaseY - 120f);
         }
 
-        float height = ArtLibrary.Facade(building).Texture.GetHeight();
+        float height = ArtLibrary.Facade(building).Height;
         return (building.Street, building.DoorX, building.CenterX - (building.WallWidth / 2f), building.CenterX + (building.WallWidth / 2f), CityMap.BaseY - height);
     }
 

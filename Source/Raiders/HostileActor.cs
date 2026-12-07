@@ -64,7 +64,7 @@ public partial class HostileActor : Node2D
         Health = MaxHealth;
         Weapon = HostileStats.WeaponItem(kind, variant);
         AddChild(sprite);
-        sprite.SetFrames(HostileArt.Frames(kind, variant), 22);
+        sprite.ShowHostile(kind, variant);
         sprite.Hit += OnAttackHit;
         sprite.Face(random.Chance(0.5f));
         lastPosition = Position;

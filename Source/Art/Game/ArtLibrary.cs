@@ -1,115 +1,243 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Single place the game gets every painted texture from, cached by what was asked for.</summary>
+/// <summary>Single place the game gets every painted texture from, cached by what was asked for. Painting is plain CPU work that can run on a worker thread (<see cref="Prepare"/> and the Prepare methods start it in the background), but textures are only ever made on the main thread: the main thread calls the getters, which wait for a background job of the same key if there is one and otherwise paint on the spot.</summary>
 public static class ArtLibrary
 {
+    private static readonly object gate = new();
+
     private static readonly Dictionary<string, FigureFrames> figures = [];
 
-    private static readonly Dictionary<string, FacadeInfo> facades = [];
+    private static readonly ConcurrentDictionary<string, Lazy<FacadeInfo>> facades = [];
 
     private static readonly Dictionary<string, Texture2D> textures = [];
 
+    private static readonly Dictionary<string, Task<FigureSheet.Painted>> figureJobs = [];
+
+    private static readonly Dictionary<string, Task<PixelCanvas>> canvasJobs = [];
+
+    private static readonly ConcurrentDictionary<int, Lazy<ManorArt>> manorExteriors = [];
+
     private static GroundSet? ground;
+
+    private static Task<GroundArt.Painted>? groundJob;
 
     private static ManorInterior? manorInterior;
 
-    private static readonly Dictionary<int, ManorArt> manorExteriors = [];
+    private static List<string>? collector;
 
-    public static GroundSet Ground => ground ??= BuildGround();
+    /// <summary>Gets the ground textures, built on first use; <see cref="PrepareGround"/> paints them in the background first.</summary>
+    public static GroundSet Ground
+    {
+        get
+        {
+            if (ground == null)
+            {
+                using (StartupTrace.Begin("art ground set"))
+                {
+                    Task<GroundArt.Painted>? job;
+                    lock (gate)
+                    {
+                        job = groundJob;
+                        groundJob = null;
+                    }
 
+                    ground = BuildGround((job?.GetAwaiter().GetResult() ?? GroundArt.Paint(1)).Upload());
+                }
+            }
+
+            return ground;
+        }
+    }
+
+    /// <summary>Gets whether <see cref="Ground"/> can be had without painting, because it is built or its background job has finished.</summary>
+    public static bool GroundReady
+    {
+        get
+        {
+            lock (gate)
+            {
+                return ground != null || (groundJob?.IsCompleted ?? false);
+            }
+        }
+    }
+
+    /// <summary>Gets how many background paint jobs have not been collected yet.</summary>
+    public static int PendingJobs
+    {
+        get
+        {
+            lock (gate)
+            {
+                return figureJobs.Count + canvasJobs.Count + (groundJob == null ? 0 : 1);
+            }
+        }
+    }
+
+    /// <summary>Starts painting the ground textures in the background.</summary>
+    public static void PrepareGround()
+    {
+        lock (gate)
+        {
+            if (ground == null && groundJob == null)
+            {
+                groundJob = Task.Run(() => Traced("art ground paint", () => GroundArt.Paint(1)));
+            }
+        }
+    }
+
+    /// <summary>Returns the frames of a survivor, uploading them when they were painted in the background.</summary>
     public static FigureFrames Survivor(SurvivorLook look, WeaponStyle weapon)
     {
-        string key = $"s{look.Encode()}:{weapon}";
-        if (!figures.TryGetValue(key, out FigureFrames? frames))
-        {
-            FigureLook figure = FigureLook.Survivor(
-                SurvivorLook.Shirts[look.Shirt % SurvivorLook.Shirts.Length],
-                SurvivorLook.Pants[look.Pant % SurvivorLook.Pants.Length],
-                look.HairStyle,
-                SurvivorLook.HairColors[look.HairColor % SurvivorLook.HairColors.Length],
-                SurvivorLook.Skins[look.Skin % SurvivorLook.Skins.Length],
-                look.Female) with
-            { Headwear = look.Headwear, Accessory = look.Accessory, Helmet = look.Helmet, Vest = look.Vest, Seed = look.Shirt * 31 + look.Pant };
-            frames = Convert(FigureSheet.Build(figure, Enum.Parse<FigureWeapon>(weapon.ToString())));
-            figures[key] = frames;
-        }
-
-        return frames;
+        (string key, Func<FigureSheet.Painted> paint) = SurvivorArt(look, weapon);
+        return Figure(key, paint);
     }
 
+    /// <summary>Starts painting the frames of a survivor in the background.</summary>
+    public static void PrepareSurvivor(SurvivorLook look, WeaponStyle weapon)
+    {
+        (string key, Func<FigureSheet.Painted> paint) = SurvivorArt(look, weapon);
+        PrepareFigure(key, paint);
+    }
+
+    /// <summary>Returns whether <see cref="Survivor"/> is cheap now: the frames are built or painted and waiting for upload.</summary>
+    public static bool SurvivorReady(SurvivorLook look, WeaponStyle weapon)
+        => FigureReady(SurvivorArt(look, weapon).Key);
+
+    /// <summary>Returns the frames of a zombie, uploading them when they were painted in the background.</summary>
     public static FigureFrames Zombie(ZombieKind kind, int variant)
     {
-        string key = $"z{kind}:{variant}";
-        if (!figures.TryGetValue(key, out FigureFrames? frames))
-        {
-            FigureKind figureKind = Enum.Parse<FigureKind>(kind.ToString());
-            frames = Convert(FigureSheet.Build(FigureLook.RandomZombie(figureKind, (variant * 977) + 13), FigureWeapon.None));
-            figures[key] = frames;
-        }
-
-        return frames;
+        (string key, Func<FigureSheet.Painted> paint) = ZombieArt(kind, variant);
+        return Figure(key, paint);
     }
 
+    /// <summary>Starts painting the frames of a zombie in the background.</summary>
+    public static void PrepareZombie(ZombieKind kind, int variant)
+    {
+        (string key, Func<FigureSheet.Painted> paint) = ZombieArt(kind, variant);
+        PrepareFigure(key, paint);
+    }
+
+    /// <summary>Returns whether <see cref="Zombie"/> is cheap now: the frames are built or painted and waiting for upload.</summary>
+    public static bool ZombieReady(ZombieKind kind, int variant)
+        => FigureReady(ZombieArt(kind, variant).Key);
+
+    /// <summary>Returns the frames of an enemy survivor, uploading them when they were painted in the background.</summary>
+    public static FigureFrames Hostile(HostileKind kind, int variant)
+        => Figure(HostileArt.Key(kind, variant), () => HostileArt.Paint(kind, variant));
+
+    /// <summary>Starts painting the frames of an enemy survivor in the background.</summary>
+    public static void PrepareHostile(HostileKind kind, int variant)
+        => PrepareFigure(HostileArt.Key(kind, variant), () => HostileArt.Paint(kind, variant));
+
+    /// <summary>Returns whether <see cref="Hostile"/> is cheap now.</summary>
+    public static bool HostileReady(HostileKind kind, int variant)
+        => FigureReady(HostileArt.Key(kind, variant));
+
+    /// <summary>Returns the facade of a building, painting it the first time. It is safe on a worker thread: the pixels are painted there and the texture is made when it is first used on the main thread.</summary>
     public static FacadeInfo Facade(BuildingInfo building)
     {
         string key = $"{building.Type}:{building.Seed}:{building.Width}:{building.Ruin}:{building.CustomName}";
-        if (!facades.TryGetValue(key, out FacadeInfo? info))
-        {
-            FacadeResult result = FacadePainter.Paint(new FacadeSpec
-            {
-                Kind = Enum.Parse<BuildingKind>(building.Type.ToString()),
-                Seed = building.Seed,
-                Width = building.Width,
-                Ruin = building.Ruin,
-                Name = building.CustomName,
-            });
-            building.Height = result.Size.Y;
-            info = new FacadeInfo { Texture = result.Texture, DoorCenterX = result.DoorCenterX, DoorWidth = result.DoorWidth, Name = result.Name, Openings = result.Openings, Floors = result.Floors, DoorOpening = result.DoorOpening };
-            facades[key] = info;
-        }
-
+        FacadeInfo info = facades.GetOrAdd(key, _ => new Lazy<FacadeInfo>(() => PaintFacade(building))).Value;
+        building.Height = info.Height;
         return info;
     }
 
-    public static ManorArt ManorExterior(int seed)
-    {
-        if (!manorExteriors.TryGetValue(seed, out ManorArt? art))
-        {
-            art = ManorArt.Build(seed);
-            manorExteriors[seed] = art;
-        }
+    /// <summary>Starts painting the facade of a building on a worker thread; <see cref="Facade"/> then waits for it. Safe on any thread.</summary>
+    public static void PrepareFacade(BuildingInfo building)
+        => Task.Run(() => Facade(building));
 
-        return art;
+    /// <summary>Starts painting the manor exterior on a worker thread; <see cref="ManorExterior"/> then waits for it. Safe on any thread.</summary>
+    public static void PrepareManorExterior(int seed)
+        => Task.Run(() => ManorExterior(seed));
+
+    /// <summary>Returns the manor exterior; the painting is safe on a worker thread and its textures are made on the main thread as they are used.</summary>
+    public static ManorArt ManorExterior(int seed)
+        => manorExteriors.GetOrAdd(seed, s => new Lazy<ManorArt>(() =>
+        {
+            using (StartupTrace.Begin("art manor exterior"))
+            {
+                return ManorArt.Build(s);
+            }
+        })).Value;
+
+    /// <summary>Gets the manor interior art, built on first use on the main thread.</summary>
+    public static ManorInterior ManorInside
+    {
+        get
+        {
+            if (manorInterior == null)
+            {
+                using (StartupTrace.Begin("art manor interior"))
+                {
+                    manorInterior = ManorInterior.Build(1);
+                }
+            }
+
+            return manorInterior;
+        }
     }
 
-    public static ManorInterior ManorInside => manorInterior ??= ManorInterior.Build(1);
-
     public static Texture2D Prop(PropDef def, int seed)
-        => def.Id.StartsWith("manor_", StringComparison.Ordinal) ? ManorProp(def.Id) : Cached($"p{def.Id}:{seed % 3}", () => InteriorArt.Prop(def.Id, seed % 3).ToTexture());
+        => def.Id.StartsWith("manor_", StringComparison.Ordinal) ? ManorProp(def.Id) : Cached(PropArt(def, seed));
+
+    /// <summary>Starts painting a room prop in the background.</summary>
+    public static void PrepareProp(PropDef def, int seed)
+    {
+        if (!def.Id.StartsWith("manor_", StringComparison.Ordinal))
+        {
+            Prepare(PropArt(def, seed));
+        }
+    }
 
     public static Texture2D StreetProp(string id, int seed)
-        => Cached($"sp{id}:{seed % 3}", () => StreetArt.Prop(id, seed % 3).ToTexture());
+        => Cached(StreetPropArt(id, seed));
+
+    /// <summary>Starts painting a street prop in the background.</summary>
+    public static void PrepareStreetProp(string id, int seed)
+        => Prepare(StreetPropArt(id, seed));
 
     public static Texture2D Wall(RoomType room, int seed)
-        => room == RoomType.Manor ? ManorInside.WallTile : Cached($"w{room}:{seed % 4}", () => InteriorArt.Wall(room, seed % 4).ToTexture());
+        => room == RoomType.Manor ? ManorInside.WallTile : Cached(WallArt(room, seed));
+
+    /// <summary>Starts painting a room wall in the background.</summary>
+    public static void PrepareWall(RoomType room, int seed)
+    {
+        if (room != RoomType.Manor)
+        {
+            Prepare(WallArt(room, seed));
+        }
+    }
 
     public static Texture2D Floor(RoomType room, int seed)
-        => room == RoomType.Manor ? ManorInside.FloorTile : Cached($"f{room}:{seed % 4}", () => InteriorArt.Floor(room, seed % 4).ToTexture());
+        => room == RoomType.Manor ? ManorInside.FloorTile : Cached(FloorArt(room, seed));
+
+    /// <summary>Starts painting a room floor in the background.</summary>
+    public static void PrepareFloor(RoomType room, int seed)
+    {
+        if (room != RoomType.Manor)
+        {
+            Prepare(FloorArt(room, seed));
+        }
+    }
 
     public static Texture2D Door(int seed, bool open)
-        => Cached($"d{open}:{seed % 4}", () => InteriorArt.Door(seed % 4, open).ToTexture());
+        => Cached(($"d{open}:{seed % 4}", () => InteriorArt.Door(seed % 4, open)));
 
     public static Texture2D Partition(int length, int seed)
-        => Cached($"pa{length}:{seed % 3}", () => InteriorArt.Partition(length, seed % 3).ToTexture());
+        => Cached(($"pa{length}:{seed % 3}", () => InteriorArt.Partition(length, seed % 3)));
 
     public static Texture2D Shadow(int width)
-        => Cached($"sh{width}", () => InteriorArt.Shadow(width).ToTexture());
+        => Cached(ShadowArt(width));
+
+    /// <summary>Starts painting a soft shadow in the background.</summary>
+    public static void PrepareShadow(int width)
+        => Prepare(ShadowArt(width));
 
     public static Texture2D ItemIcon(string id)
-        => Cached($"i{id}", () => ItemIcons.Icon(id).ToTexture());
+        => Cached(($"i{id}", () => ItemIcons.Icon(id)));
 
     public static Texture2D UiIcon(string name)
-        => Cached($"u{name}", () => UiIcons.Icon(name).ToTexture());
+        => Cached(($"u{name}", () => UiIcons.Icon(name)));
 
     private static Texture2D ManorProp(string id)
         => id switch
@@ -141,21 +269,158 @@ public static class ArtLibrary
             Feet = FigureSheet.Feet,
         };
 
-    private static Texture2D Cached(string key, Func<Texture2D> make)
-    {
-        if (!textures.TryGetValue(key, out Texture2D? texture))
+    private static (string Key, Func<PixelCanvas> Paint) PropArt(PropDef def, int seed)
+        => ($"p{def.Id}:{seed % 3}", () => InteriorArt.Prop(def.Id, seed % 3));
+
+    private static (string Key, Func<PixelCanvas> Paint) StreetPropArt(string id, int seed)
+        => ($"sp{id}:{seed % 3}", () => StreetArt.Prop(id, seed % 3));
+
+    private static (string Key, Func<PixelCanvas> Paint) WallArt(RoomType room, int seed)
+        => ($"w{room}:{seed % 4}", () => InteriorArt.Wall(room, seed % 4));
+
+    private static (string Key, Func<PixelCanvas> Paint) FloorArt(RoomType room, int seed)
+        => ($"f{room}:{seed % 4}", () => InteriorArt.Floor(room, seed % 4));
+
+    private static (string Key, Func<PixelCanvas> Paint) ShadowArt(int width)
+        => ($"sh{width}", () => InteriorArt.Shadow(width));
+
+    private static (string Key, Func<FigureSheet.Painted> Paint) SurvivorArt(SurvivorLook look, WeaponStyle weapon)
+        => ($"s{look.Encode()}:{weapon}", () =>
         {
-            texture = make();
-            textures[key] = texture;
+            FigureLook figure = FigureLook.Survivor(
+                SurvivorLook.Shirts[look.Shirt % SurvivorLook.Shirts.Length],
+                SurvivorLook.Pants[look.Pant % SurvivorLook.Pants.Length],
+                look.HairStyle,
+                SurvivorLook.HairColors[look.HairColor % SurvivorLook.HairColors.Length],
+                SurvivorLook.Skins[look.Skin % SurvivorLook.Skins.Length],
+                look.Female) with
+            { Headwear = look.Headwear, Accessory = look.Accessory, Helmet = look.Helmet, Vest = look.Vest, Seed = look.Shirt * 31 + look.Pant };
+            return Traced($"art survivor {weapon}", () => FigureSheet.Paint(figure, Enum.Parse<FigureWeapon>(weapon.ToString())));
+        });
+
+    private static (string Key, Func<FigureSheet.Painted> Paint) ZombieArt(ZombieKind kind, int variant)
+        => ($"z{kind}:{variant}", () =>
+        {
+            FigureKind figureKind = Enum.Parse<FigureKind>(kind.ToString());
+            return Traced($"art zombie {kind}", () => FigureSheet.Paint(FigureLook.RandomZombie(figureKind, (variant * 977) + 13), FigureWeapon.None));
+        });
+
+    private static T Traced<T>(string name, Func<T> work)
+    {
+        using (StartupTrace.Begin(name))
+        {
+            return work();
+        }
+    }
+
+    private static FacadeInfo PaintFacade(BuildingInfo building)
+    {
+        FacadeResult result;
+        using (StartupTrace.Begin($"facade {building.Type}"))
+        {
+            result = FacadePainter.Paint(new FacadeSpec
+            {
+                Kind = Enum.Parse<BuildingKind>(building.Type.ToString()),
+                Seed = building.Seed,
+                Width = building.Width,
+                Ruin = building.Ruin,
+                Name = building.CustomName,
+            });
         }
 
+        return new FacadeInfo { Painted = result, DoorCenterX = result.DoorCenterX, DoorWidth = result.DoorWidth, Name = result.Name, Openings = result.Openings, Floors = result.Floors, DoorOpening = result.DoorOpening };
+    }
+
+    private static FigureFrames Figure(string key, Func<FigureSheet.Painted> paint)
+    {
+        if (figures.TryGetValue(key, out FigureFrames? frames))
+        {
+            return frames;
+        }
+
+        Task<FigureSheet.Painted>? job;
+        lock (gate)
+        {
+            figureJobs.Remove(key, out job);
+        }
+
+        FigureSheet.Painted painted = job?.GetAwaiter().GetResult() ?? paint();
+        using (StartupTrace.Begin("art upload figure"))
+        {
+            frames = Convert(painted.Upload());
+        }
+
+        figures[key] = frames;
+        return frames;
+    }
+
+    private static void PrepareFigure(string key, Func<FigureSheet.Painted> paint)
+    {
+        lock (gate)
+        {
+            if (!figures.ContainsKey(key) && !figureJobs.ContainsKey(key))
+            {
+                figureJobs[key] = Task.Run(paint);
+            }
+        }
+    }
+
+    private static bool FigureReady(string key)
+    {
+        lock (gate)
+        {
+            return figures.ContainsKey(key) || (figureJobs.TryGetValue(key, out Task<FigureSheet.Painted>? job) && job.IsCompleted);
+        }
+    }
+
+    private static Texture2D Cached((string Key, Func<PixelCanvas> Paint) art)
+    {
+        if (textures.TryGetValue(art.Key, out Texture2D? texture))
+        {
+            return texture;
+        }
+
+        Task<PixelCanvas>? job;
+        lock (gate)
+        {
+            canvasJobs.Remove(art.Key, out job);
+        }
+
+        PixelCanvas canvas;
+        using (StartupTrace.Begin($"art {art.Key}"))
+        {
+            canvas = job?.GetAwaiter().GetResult() ?? art.Paint();
+            texture = canvas.ToTexture();
+        }
+
+        textures[art.Key] = texture;
         return texture;
     }
 
-    private static GroundSet BuildGround()
+    /// <summary>Starts painting a canvas in the background unless it is built or already being painted.</summary>
+    private static void Prepare((string Key, Func<PixelCanvas> Paint) art)
     {
-        GroundArt art = GroundArt.Build(1);
-        return new GroundSet
+        collector?.Add(art.Key);
+        lock (gate)
+        {
+            if (!textures.ContainsKey(art.Key) && !canvasJobs.ContainsKey(art.Key))
+            {
+                canvasJobs[art.Key] = Task.Run(art.Paint);
+            }
+        }
+    }
+
+    /// <summary>Returns whether a canvas of this kind is built or painted and waiting for its texture.</summary>
+    private static bool CanvasReady(string key)
+    {
+        lock (gate)
+        {
+            return textures.ContainsKey(key) || (canvasJobs.TryGetValue(key, out Task<PixelCanvas>? job) && job.IsCompleted);
+        }
+    }
+
+    private static GroundSet BuildGround(GroundArt art)
+        => new()
         {
             Asphalt = art.Asphalt,
             Sidewalk = art.Sidewalk,
@@ -168,32 +433,104 @@ public static class ArtLibrary
             Skies = art.Skies,
             Decals = art.Decals,
         };
-    }
 
     public static Texture2D AlleyWall(int seed)
-        => Cached($"aw{seed % 3}", () => BackdropArt.AlleyWall(seed % 3).ToTexture());
+        => Cached(($"aw{seed % 3}", () => BackdropArt.AlleyWall(seed % 3)));
 
     public static Texture2D AlleyNorth(int seed)
-        => Cached($"an{AlleyStyle.Of(seed).Key}", () => BackdropArt.AlleyNorth(AlleyStyle.Of(seed).Key).ToTexture());
+        => Cached(AlleyNorthArt(seed));
 
     public static Texture2D FenceTile(int seed)
-        => Cached($"ft{((seed % 4) + 4) % 4}", () => BackdropArt.FenceTile(((seed % 4) + 4) % 4).ToTexture());
+        => Cached(FenceTileArt(seed));
 
     public static Texture2D FenceGapAlley(int seed)
-        => Cached($"fa{AlleyStyle.Of(seed).Key}", () => BackdropArt.FenceGapAlley(AlleyStyle.Of(seed).Key).ToTexture());
+        => Cached(FenceGapAlleyArt(seed));
 
     public static Texture2D FenceGapService(int seed)
-        => Cached($"fs{seed % 2}", () => BackdropArt.FenceGapService(seed % 2).ToTexture());
+        => Cached(($"fs{seed % 2}", () => BackdropArt.FenceGapService(seed % 2)));
 
     public static Texture2D FrontWallStrip(int seed)
-        => Cached($"fw{seed % 2}", () => BackdropArt.FrontWallStrip(seed % 2).ToTexture());
+        => Cached(FrontWallStripArt(seed));
 
     public static Texture2D FrontDoor(bool open)
-        => Cached($"fd{open}", () => BackdropArt.FrontDoor(open).ToTexture());
+        => Cached(($"fd{open}", () => BackdropArt.FrontDoor(open)));
 
     public static Texture2D SideDoor(bool open)
-        => Cached($"sd{open}", () => BackdropArt.SideDoor(open).ToTexture());
+        => Cached(($"sd{open}", () => BackdropArt.SideDoor(open)));
 
     public static Texture2D StreetEnd(int seed)
-        => Cached($"se{seed % 2}", () => BackdropArt.StreetEnd(seed % 2).ToTexture());
+        => Cached(StreetEndArt(seed));
+
+    /// <summary>Runs calls to the Prepare methods and returns a check that says when everything they started is painted, so the textures can be had without waiting. Call it on the main thread.</summary>
+    public static Func<bool> Batch(Action prepare)
+    {
+        List<string> keys = [];
+        collector = keys;
+        try
+        {
+            prepare();
+        }
+        finally
+        {
+            collector = null;
+        }
+
+        return () => keys.All(CanvasReady);
+    }
+
+    /// <summary>Starts painting everything a room shows in the background: its props, walls, floors and the strip along its front.</summary>
+    public static void PrepareRoom(ZoneInfo room)
+    {
+        foreach (PlacedProp prop in room.Props)
+        {
+            PrepareProp(prop.Def, prop.Seed);
+        }
+
+        foreach (RoomSection section in room.Sections)
+        {
+            PrepareWall(section.Type, section.Seed);
+            PrepareFloor(section.Type, section.Seed);
+        }
+
+        PrepareFrontWallStrip(room.Seed);
+    }
+
+    /// <summary>Starts painting the alley opening of a street in the background.</summary>
+    public static void PrepareAlleyNorth(int seed)
+        => Prepare(AlleyNorthArt(seed));
+
+    /// <summary>Starts painting the fence gap of an alley in the background.</summary>
+    public static void PrepareFenceGapAlley(int seed)
+        => Prepare(FenceGapAlleyArt(seed));
+
+    /// <summary>Starts painting a piece of street fence in the background.</summary>
+    public static void PrepareFenceTile(int seed)
+        => Prepare(FenceTileArt(seed));
+
+    /// <summary>Starts painting the end of a street in the background.</summary>
+    public static void PrepareStreetEnd(int seed)
+        => Prepare(StreetEndArt(seed));
+
+    /// <summary>Starts painting a back wall tile of a street in the background.</summary>
+    public static void PrepareAlleyWall(int seed)
+        => Prepare(($"aw{seed % 3}", () => BackdropArt.AlleyWall(seed % 3)));
+
+    /// <summary>Starts painting the strip along the front of a room in the background.</summary>
+    public static void PrepareFrontWallStrip(int seed)
+        => Prepare(FrontWallStripArt(seed));
+
+    private static (string Key, Func<PixelCanvas> Paint) AlleyNorthArt(int seed)
+        => ($"an{AlleyStyle.Of(seed).Key}", () => BackdropArt.AlleyNorth(AlleyStyle.Of(seed).Key));
+
+    private static (string Key, Func<PixelCanvas> Paint) FenceTileArt(int seed)
+        => ($"ft{((seed % 4) + 4) % 4}", () => BackdropArt.FenceTile(((seed % 4) + 4) % 4));
+
+    private static (string Key, Func<PixelCanvas> Paint) FenceGapAlleyArt(int seed)
+        => ($"fa{AlleyStyle.Of(seed).Key}", () => BackdropArt.FenceGapAlley(AlleyStyle.Of(seed).Key));
+
+    private static (string Key, Func<PixelCanvas> Paint) FrontWallStripArt(int seed)
+        => ($"fw{seed % 2}", () => BackdropArt.FrontWallStrip(seed % 2));
+
+    private static (string Key, Func<PixelCanvas> Paint) StreetEndArt(int seed)
+        => ($"se{seed % 2}", () => BackdropArt.StreetEnd(seed % 2));
 }

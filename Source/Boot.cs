@@ -9,7 +9,14 @@ public partial class Boot : Node
 
     public override void _Ready()
     {
-        AudioBuses.SilenceForAutomation([.. OS.GetCmdlineArgs(), .. OS.GetCmdlineUserArgs()]);
+        string[] arguments = [.. OS.GetCmdlineArgs(), .. OS.GetCmdlineUserArgs()];
+        AudioBuses.SilenceForAutomation(arguments);
+        StartupTrace.Configure(arguments);
+        if (StartupTrace.Enabled)
+        {
+            AddChild(new StartupFrameWatch());
+        }
+
 #if DEBUG
         TestEnvironment environment = TestEnvironment.From(OS.GetCmdlineArgs());
         if (environment.ShouldRunTests)
@@ -18,8 +25,16 @@ public partial class Boot : Node
             return;
         }
 #endif
-        GameInput.Register();
-        GameSettings.Current.Apply();
+        using (StartupTrace.Begin("GameInput.Register"))
+        {
+            GameInput.Register();
+        }
+
+        using (StartupTrace.Begin("Settings.Apply"))
+        {
+            GameSettings.Current.Apply();
+        }
+
         AutoPilot? pilot = AutoPilot.FromArguments(this);
         if (pilot != null)
         {
@@ -64,8 +79,11 @@ public partial class Boot : Node
             return;
         }
 
-        menu = new MainMenu(this, message);
-        AddChild(menu);
+        using (StartupTrace.Begin("MainMenu"))
+        {
+            menu = new MainMenu(this, message);
+            AddChild(menu);
+        }
     }
 
     /// <summary>Starts a game and removes the menu.</summary>
@@ -77,6 +95,7 @@ public partial class Boot : Node
             menu = null;
         }
 
+        StartupTrace.Mark("StartGame");
         world = new GameWorld(session);
         AddChild(world);
         return world;

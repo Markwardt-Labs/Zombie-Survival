@@ -85,11 +85,11 @@ public static class FacadePainter
     public static string BusinessName(BuildingKind kind, int seed)
         => FacadeNames.Make(kind, seed);
 
-    /// <summary>Paints one facade.</summary>
+    /// <summary>Paints one facade. It touches no texture, so it can run on a worker thread.</summary>
     public static FacadeResult Paint(FacadeSpec spec)
     {
         FacadeContext f = Render(spec);
-        return new FacadeResult(f.C.ToTexture(), f.DoorX, f.DoorW, f.Name, f.SignY, f.Openings, f.Floors, f.DoorOpening);
+        return new FacadeResult(f.C.ToImage(), f.DoorX, f.DoorW, f.Name, f.SignY, f.Openings, f.Floors, f.DoorOpening);
     }
 
     internal static FacadeContext Render(FacadeSpec spec)

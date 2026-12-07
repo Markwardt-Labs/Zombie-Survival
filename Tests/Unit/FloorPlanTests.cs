@@ -65,7 +65,7 @@ public class FloorPlanTests(Node testScene) : TestClass(testScene)
             {
                 FacadeInfo facade = ArtLibrary.Facade(building);
                 ZoneInfo ground = map.Zones[building.Rooms[0]];
-                float footprint = InteriorGenerator.Footprint(facade.Texture.GetWidth());
+                float footprint = InteriorGenerator.Footprint(facade.Width);
                 ground.Width.ShouldBe(footprint, $"{building.Type} {building.Name}");
                 foreach (IGrouping<int, RoomSection> row in ground.Sections.GroupBy(s => s.Row))
                 {
@@ -81,7 +81,7 @@ public class FloorPlanTests(Node testScene) : TestClass(testScene)
                 GateInfo front = map.Gates[building.FrontGate];
                 map.Other(front).ZoneId.ShouldBe(ground.Id);
                 map.Other(front).Side.ShouldBe(GateSide.South);
-                map.Other(front).Position.ShouldBe(MathF.Round(facade.DoorCenterX * footprint / facade.Texture.GetWidth()));
+                map.Other(front).Position.ShouldBe(MathF.Round(facade.DoorCenterX * footprint / facade.Width));
             }
         }
     }

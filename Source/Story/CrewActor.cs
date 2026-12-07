@@ -22,7 +22,7 @@ public sealed partial class CrewActor : Node2D
         Position = position;
         Name = $"Crew{member.Id}";
         AddChild(sprite);
-        sprite.SetFrames(ArtLibrary.Survivor(SurvivorLook.Decode(member.Look), WeaponStyle.None));
+        sprite.ShowSurvivor(SurvivorLook.Decode(member.Look), WeaponStyle.None);
         sprite.Face(member.Id % 2 == 0);
         sprite.Step(member.Id * 0.29f);
         actionTimer = 4f + (member.Id % 7);

@@ -53,6 +53,12 @@ public partial class GameWorld
         dangerMusic.Play();
     }
 
+    /// <summary>The sounds the first minutes of a game play, which are synthesized in the background while the city is built so playing them costs no frame.</summary>
+    private static readonly string[] startSounds = ["calm", "danger", "bed_wind", "bed_hum", "bed_rain", "swing", "hit", "hurt", "pickup", "door", "click", "groan", "die", "bash", "equip", "search"];
+
+    private static void PrepareSounds()
+        => SoundBank.Prepare(startSounds);
+
     private void UpdateMusic(float dt)
     {
         if (calmMusic == null || dangerMusic == null)

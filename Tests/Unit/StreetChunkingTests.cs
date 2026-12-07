@@ -49,4 +49,54 @@ public class StreetChunkingTests(Node testScene) : TestClass(testScene)
             keepLast.ShouldBeLessThan(StreetChunking.Count(width));
         }
     }
+
+    [Test]
+    public void TheScreenIsInsideTheWantedStretch()
+    {
+        foreach (float x in new[] { 0f, 100f, 3000f, 3300f, width - 100f, width })
+        {
+            (int first, int last) = StreetChunking.Wanted(x, width);
+            (int visibleFirst, int visibleLast) = StreetChunking.Visible(x, width);
+            visibleFirst.ShouldBeGreaterThanOrEqualTo(first);
+            visibleLast.ShouldBeLessThanOrEqualTo(last);
+            (visibleLast - visibleFirst + 1).ShouldBeLessThanOrEqualTo(3);
+            StreetChunking.Span(visibleFirst, width).Start.ShouldBeLessThanOrEqualTo(Math.Max(0f, x - StreetChunking.ScreenHalf));
+            StreetChunking.Span(visibleLast, width).End.ShouldBeGreaterThanOrEqualTo(Math.Min(width, x + StreetChunking.ScreenHalf));
+        }
+    }
+
+    [Test]
+    public void MissingChunksComeNearestFirstAndSkipTheLoadedOnes()
+    {
+        float x = 6000f;
+        int focus = StreetChunking.IndexOf(x, width);
+        List<int> all = StreetChunking.Missing(x, width, _ => false);
+        (int first, int last) = StreetChunking.Wanted(x, width);
+        all.Count.ShouldBe(last - first + 1);
+        all.Select(i => Math.Abs(i - focus)).ShouldBe(all.Select(i => Math.Abs(i - focus)).Order());
+        List<int> some = StreetChunking.Missing(x, width, i => i == focus);
+        some.ShouldNotContain(focus);
+        some.Count.ShouldBe(all.Count - 1);
+        StreetChunking.Missing(x, width, _ => true).ShouldBeEmpty();
+    }
+
+    [Test]
+    public void ChunksOnScreenAreAlwaysBuiltAndTheRestWaitForTime()
+    {
+        StreetChunking.ShouldBuild(true, 5, false).ShouldBeTrue();
+        StreetChunking.ShouldBuild(false, 1, true).ShouldBeTrue();
+        StreetChunking.ShouldBuild(false, 1, false).ShouldBeFalse();
+        StreetChunking.ShouldBuild(false, 0, false).ShouldBeTrue();
+    }
+
+    [Test]
+    public void TheChunkBeyondTheWantedStretchFollowsTheHeading()
+    {
+        float x = width / 2f;
+        (int first, int last) = StreetChunking.Wanted(x, width);
+        StreetChunking.Beyond(x, width, 1f).ShouldBe(last + 1);
+        StreetChunking.Beyond(x, width, -1f).ShouldBe(first - 1);
+        StreetChunking.Beyond(width, width, 1f).ShouldBe(-1);
+        StreetChunking.Beyond(0f, width, -1f).ShouldBe(-1);
+    }
 }

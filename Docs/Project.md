@@ -7,3 +7,6 @@ Run `dotnet build ZombieSurvival.csproj`, then `godot --path .`. The debug autop
 Modal panels shrink to fit the interface (at least 640x360 units at 100 percent, see `Docs/Components/Settings.md`) when their content is taller than it. The game menu (`Docs/Components/Menu.md`) fits by logical size and scrolls inside its pages.
 
 `--auto=balance` needs no world: it surveys the loot of sample cities, simulates the campaign, the food and the raids and saves `balance.txt` (see `Docs/Components/Balance.md`).
+
+`-- --trace-startup` (also on with any `--auto`) prints the time of each startup phase (`StartupTrace`, `--trace-floor=N` sets the smallest scope printed, default 15 ms), every frame over 34 ms with the phases that ran inside it (`StartupFrameWatch`) and totals at the end of `--auto=startup`, which plays the menu, a new game and ten seconds of frames. Heavy work is painted or generated on worker threads and only textures and nodes are made on the main thread (`Docs/Components/World.md`, Loading, and `Docs/Components/Gadgets.md`, Prewarm).
+

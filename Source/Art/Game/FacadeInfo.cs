@@ -3,7 +3,17 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>A painted building front and where its door is.</summary>
 public sealed record FacadeInfo
 {
-    public required Texture2D Texture { get; init; }
+    /// <summary>Gets the painted facade, whose texture is made on first use.</summary>
+    public required FacadeResult Painted { get; init; }
+
+    /// <summary>Gets the texture, made on first use; call it on the main thread.</summary>
+    public Texture2D Texture => Painted.Texture;
+
+    /// <summary>Gets the width in pixels, known without making the texture.</summary>
+    public int Width => Painted.Size.X;
+
+    /// <summary>Gets the height in pixels, known without making the texture.</summary>
+    public int Height => Painted.Size.Y;
 
     public required int DoorCenterX { get; init; }
 

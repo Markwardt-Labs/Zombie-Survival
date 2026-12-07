@@ -6,7 +6,11 @@ public sealed partial class ZoneView
 
     private readonly Dictionary<int, StreetChunk> chunks = [];
 
+    private readonly HashSet<int> prefetched = [];
+
     private float lastFocus;
+
+    private float heading = 1f;
 
     private void BuildStreet()
     {
@@ -24,15 +28,20 @@ public sealed partial class ZoneView
     /// <summary>Gets how many chunks of a street are built right now.</summary>
     public int LoadedChunks => chunks.Count;
 
-    /// <summary>Builds the stretch of street around a player and drops the stretch far behind. The first call after the view was empty, or after a jump, builds everything wanted at once; otherwise one chunk is built per call so walking never stalls.</summary>
-    public void UpdateChunks(float focusX)
+    /// <summary>Builds the stretch of street around a player and drops the stretch far behind. The chunks the screen shows are built at once, however long that takes; the rest of the wanted stretch is built nearest first while the frame's time budget lasts (at least one chunk per call), so entering a street or jumping to a far spot never builds everything in one frame. The art of chunks that are still to come is painted in the background meanwhile. Returns whether every chunk the screen shows is built.</summary>
+    public bool UpdateChunks(float focusX)
     {
         if (!Zone.IsStreetLike)
         {
-            return;
+            return true;
         }
 
-        bool snap = chunks.Count == 0 || Math.Abs(focusX - lastFocus) > StreetChunking.Ahead;
+        float moved = focusX - lastFocus;
+        if (Math.Abs(moved) > 0.5f)
+        {
+            heading = moved;
+        }
+
         lastFocus = focusX;
         (int keepFirst, int keepLast) = StreetChunking.Kept(focusX, Zone.Width);
         foreach (int index in chunks.Keys.Where(i => i < keepFirst || i > keepLast).ToList())
@@ -40,16 +49,102 @@ public sealed partial class ZoneView
             UnloadChunk(index);
         }
 
-        (int first, int last) = StreetChunking.Wanted(focusX, Zone.Width);
-        int focus = StreetChunking.IndexOf(focusX, Zone.Width);
-        foreach (int index in Enumerable.Range(first, last - first + 1).Where(i => !chunks.ContainsKey(i)).OrderBy(i => Math.Abs(i - focus)))
+        (int visibleFirst, int visibleLast) = StreetChunking.Visible(focusX, Zone.Width);
+        BuildBudget budget = new(BuildBudget.FrameMilliseconds);
+        int built = 0;
+        List<int> missing = StreetChunking.Missing(focusX, Zone.Width, chunks.ContainsKey);
+        foreach (int index in missing)
         {
-            BuildChunk(index);
-            if (!snap)
+            if (!StreetChunking.ShouldBuild(index >= visibleFirst && index <= visibleLast, built, budget.HasTime))
             {
-                break;
+                PrefetchChunkOnce(index);
+                continue;
+            }
+
+            using (StartupTrace.Begin($"BuildChunk {Zone.Kind} {index}"))
+            {
+                BuildChunk(index);
+            }
+
+            built++;
+        }
+
+        int beyond = StreetChunking.Beyond(focusX, Zone.Width, heading);
+        if (beyond >= 0)
+        {
+            PrefetchChunkOnce(beyond);
+        }
+
+        return missing.All(i => i < visibleFirst || i > visibleLast || chunks.ContainsKey(i));
+    }
+
+    /// <summary>Starts painting the art of every chunk wanted around a spot in the background, for a view that is about to be built.</summary>
+    public void PrefetchAround(float focusX)
+        => PrefetchAround(world.City, Zone, focusX);
+
+    /// <summary>Starts painting the art of every chunk wanted around a spot of a street in the background, before its view exists, so building the first chunks later only has to make textures.</summary>
+    public static void PrefetchAround(CityMap city, ZoneInfo zone, float focusX)
+    {
+        if (!zone.IsStreetLike)
+        {
+            return;
+        }
+
+        (int first, int last) = StreetChunking.Wanted(focusX, zone.Width);
+        for (int index = first; index <= last; index++)
+        {
+            PrefetchChunk(city, zone, index);
+        }
+    }
+
+    /// <summary>Starts painting the street art of a chunk that is not built yet in the background, once, so building it later only has to make textures.</summary>
+    private void PrefetchChunkOnce(int index)
+    {
+        if (prefetched.Add(index))
+        {
+            PrefetchChunk(world.City, Zone, index);
+        }
+    }
+
+    private static void PrefetchChunk(CityMap city, ZoneInfo zone, int index)
+    {
+        if (zone.Kind == ZoneKind.Tunnel)
+        {
+            return;
+        }
+
+        foreach (StreetProp prop in zone.StreetProps)
+        {
+            if (StreetChunking.IndexOf(prop.Position.X, zone.Width) == index)
+            {
+                ArtLibrary.PrepareStreetProp(prop.Id, prop.Seed);
+                ArtLibrary.PrepareShadow(Math.Max(10, StreetPropCatalog.Get(prop.Id).FootWidth));
             }
         }
+
+        foreach (GateInfo gate in zone.Gates)
+        {
+            if (gate.Kind == GateKind.Alley && StreetChunking.IndexOf(gate.Position, zone.Width) == index)
+            {
+                int style = (city.Seed * 31) + (gate.Id / 2);
+                ArtLibrary.PrepareAlleyNorth(style);
+                ArtLibrary.PrepareFenceGapAlley(style);
+            }
+        }
+
+        (float x0, float x1) = StreetChunking.Span(index, zone.Width);
+        for (float x = x0; x < x1; x += 32)
+        {
+            ArtLibrary.PrepareFenceTile((int)(x / 32f));
+        }
+
+        for (int wall = 0; wall < 3; wall++)
+        {
+            ArtLibrary.PrepareAlleyWall(wall);
+        }
+
+        ArtLibrary.PrepareStreetEnd(zone.Id);
+        ArtLibrary.PrepareStreetEnd(zone.Id + 1);
     }
 
     /// <summary>Drops every built chunk, used when the street is left.</summary>

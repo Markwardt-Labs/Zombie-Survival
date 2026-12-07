@@ -334,8 +334,11 @@ internal sealed class FacadeCanvas
         }
     }
 
+    public Image ToImage()
+        => Image.CreateFromData(Width, Height, false, Image.Format.Rgba8, data);
+
     public ImageTexture ToTexture()
-        => ImageTexture.CreateFromImage(Image.CreateFromData(Width, Height, false, Image.Format.Rgba8, data));
+        => ImageTexture.CreateFromImage(ToImage());
 
     public void Save(string path, int scale)
     {

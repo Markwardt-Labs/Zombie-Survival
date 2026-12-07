@@ -57,29 +57,48 @@ public partial class GameWorld : Node2D
     public IEnumerable<PlayerActor> AllPlayers => Players.Values;
 
     /// <summary>Gets whether game input should be ignored because a panel is open or the player is occupied.</summary>
-    public bool InputBlocked => !built || Hud.AnyPanelOpen || Local.Dead || Local.IsHiding || transitioning;
+    public bool InputBlocked => !built || !load.IsDone || Hud.AnyPanelOpen || Local.Dead || Local.IsHiding || transitioning;
 
     /// <summary>Gets whether the game started from the menu is ready to play.</summary>
     public bool IsReady => built;
 
     public override void _Ready()
     {
-        GameInput.Register();
-        SetupLighting();
-        GameSettings.Current.Apply();
+        StartupTrace.Mark("GameWorld._Ready");
+        using (StartupTrace.Begin("GameInput.Register"))
+        {
+            GameInput.Register();
+        }
+
+        using (StartupTrace.Begin("SetupLighting"))
+        {
+            SetupLighting();
+        }
+
+        using (StartupTrace.Begin("Settings.Apply"))
+        {
+            GameSettings.Current.Apply();
+        }
+
         TextureFilter = TextureFilterEnum.Nearest;
         AddChild(camera);
         camera.MakeCurrent();
-        Hud = new GameHud(this);
-        AddChild(Hud);
-        SetupNetwork();
+        using (StartupTrace.Begin("GameHud"))
+        {
+            Hud = new GameHud(this);
+            AddChild(Hud);
+        }
+
+        using (StartupTrace.Begin("SetupNetwork"))
+        {
+            SetupNetwork();
+        }
+
         if (IsHost)
         {
             Difficulty = DifficultyRules.For(session.Save?.Difficulty ?? session.Difficulty);
             Seed = session.Save?.Seed ?? (session.Seed != 0 ? session.Seed : (int)(Time.GetTicksUsec() % 1000000007) + 1);
-            BuildWorld(Seed, session.Save);
-            AddLocalPlayer();
-            StartHostSystems();
+            BeginCityLoad(Seed);
         }
         else
         {
@@ -91,6 +110,7 @@ public partial class GameWorld : Node2D
     {
         if (!built)
         {
+            TickLoading();
             return;
         }
 
@@ -107,7 +127,14 @@ public partial class GameWorld : Node2D
         UpdateDefenders(dt);
         UpdateRanged(dt);
         UpdateInteraction(dt);
-        EnsureView(Local.Zone).UpdateChunks(Local.Position.X);
+        bool screenReady;
+        using (StartupTrace.Begin("EnsureView+UpdateChunks"))
+        {
+            screenReady = EnsureView(Local.Zone).UpdateChunks(Local.Position.X);
+        }
+
+        TickReveal(screenReady);
+
         UpdateCamera(dt);
         UpdateLighting(dt);
         UpdateFlashlight(dt);
@@ -250,7 +277,11 @@ public partial class GameWorld : Node2D
         if (!views.TryGetValue(zone, out ZoneView? view))
         {
             ZoneInfo info = City.Zones[zone];
-            view = new ZoneView(this, info) { Visible = Local != null && Local.Zone == zone };
+            using (StartupTrace.Begin($"new ZoneView {info.Kind}"))
+            {
+                view = new ZoneView(this, info) { Visible = Local != null && Local.Zone == zone };
+            }
+
             AddChild(view);
             views[zone] = view;
         }
@@ -304,34 +335,6 @@ public partial class GameWorld : Node2D
 
         shakeStrength = Math.Max(shakeStrength, strength);
         shakeTime = Math.Max(shakeTime, seconds);
-    }
-
-    private void BuildWorld(int seed, SaveData? save)
-    {
-        Seed = seed;
-        City = CityMap.Generate(seed);
-        foreach (ZoneInfo zone in City.Zones)
-        {
-            zone.DoorShut = id => !Door(id).Passable;
-        }
-
-        InitCampaign();
-        InitSurvivors();
-        InitSafehouses();
-        InitEncounters();
-        InitContracts();
-        InitSecrets();
-        InitRequests();
-        InitHostiles();
-        InitElites();
-        InitAnimals();
-        InitForaging();
-        if (save != null)
-        {
-            ApplySave(save);
-        }
-
-        built = true;
     }
 
     private void UpdateCamera(float dt)

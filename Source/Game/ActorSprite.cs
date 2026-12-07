@@ -9,12 +9,15 @@ public partial class ActorSprite : Node2D
 
     private FigureFrames? frames;
 
+    private (Func<bool> Ready, Func<FigureFrames> Frames, int Shadow)? pending;
+
     private float time;
 
     private bool hitReported;
 
     public ActorSprite()
     {
+        SetProcess(false);
         AddChild(shadow);
         AddChild(body);
         shadow.Texture = ArtLibrary.Shadow(22);
@@ -45,6 +48,43 @@ public partial class ActorSprite : Node2D
         frames = set;
         shadow.Texture = ArtLibrary.Shadow(shadowWidth);
         Show(Clip, time);
+    }
+
+    /// <summary>Shows a survivor. If its frames are not painted yet they are painted in the background and the figure keeps what it shows until they are ready (nothing, for a new figure), so a look nobody has seen yet never costs a frame.</summary>
+    public void ShowSurvivor(SurvivorLook look, WeaponStyle weapon, int shadowWidth = 22)
+        => ShowWhenReady(() => ArtLibrary.PrepareSurvivor(look, weapon), () => ArtLibrary.SurvivorReady(look, weapon), () => ArtLibrary.Survivor(look, weapon), shadowWidth);
+
+    /// <summary>Shows a zombie of a kind and variant, like <see cref="ShowSurvivor"/>.</summary>
+    public void ShowZombie(ZombieKind kind, int variant, int shadowWidth = 22)
+        => ShowWhenReady(() => ArtLibrary.PrepareZombie(kind, variant), () => ArtLibrary.ZombieReady(kind, variant), () => ArtLibrary.Zombie(kind, variant), shadowWidth);
+
+    /// <summary>Shows an enemy survivor, like <see cref="ShowSurvivor"/>.</summary>
+    public void ShowHostile(HostileKind kind, int variant, int shadowWidth = 22)
+        => ShowWhenReady(() => ArtLibrary.PrepareHostile(kind, variant), () => ArtLibrary.HostileReady(kind, variant), () => ArtLibrary.Hostile(kind, variant), shadowWidth);
+
+    public override void _Process(double delta)
+    {
+        if (pending is { } wait && wait.Ready())
+        {
+            pending = null;
+            SetProcess(false);
+            SetFrames(wait.Frames(), wait.Shadow);
+        }
+    }
+
+    private void ShowWhenReady(Action prepare, Func<bool> ready, Func<FigureFrames> get, int shadowWidth)
+    {
+        if (ready())
+        {
+            pending = null;
+            SetProcess(false);
+            SetFrames(get(), shadowWidth);
+            return;
+        }
+
+        prepare();
+        pending = (ready, get, shadowWidth);
+        SetProcess(true);
     }
 
     /// <summary>Turns the figure to face left or right.</summary>

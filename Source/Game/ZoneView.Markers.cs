@@ -104,8 +104,8 @@ public sealed partial class ZoneView
         }
 
         FacadeInfo facade = ArtLibrary.Facade(building);
-        float top = CityMap.BaseY - facade.Texture.GetHeight();
-        float doorTop = CityMap.BaseY - facade.Texture.GetHeight() + facade.DoorOpening.Position.Y;
+        float top = CityMap.BaseY - facade.Height;
+        float doorTop = CityMap.BaseY - facade.Height + facade.DoorOpening.Position.Y;
         return new MarkerFrame { CenterX = building.CenterX, Left = building.CenterX - (building.WallWidth / 2f), Right = building.CenterX + (building.WallWidth / 2f), DoorX = building.DoorX, DoorWidth = building.DoorWidth, RoofY = top, DoorTopY = doorTop, GroundY = CityMap.BaseY };
     }
 

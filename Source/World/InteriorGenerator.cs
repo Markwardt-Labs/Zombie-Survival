@@ -90,8 +90,8 @@ public sealed partial class InteriorGenerator
     {
         int floors = Math.Clamp(facade.Floors, 1, 4);
         building.Floors = floors;
-        float footprint = Footprint(facade.Texture.GetWidth());
-        float ratio = footprint / facade.Texture.GetWidth();
+        float footprint = Footprint(facade.Width);
+        float ratio = footprint / facade.Width;
         RoomType[] program = random.Pick(Programs(building.Type));
 
         // Most buildings have a back row of rooms and a front row, joined by doorways in the wall between them, and large ones a middle row as well.

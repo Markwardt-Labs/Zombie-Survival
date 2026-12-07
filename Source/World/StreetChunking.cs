@@ -34,4 +34,41 @@ public static class StreetChunking
         (int first, int last) = Wanted(x, width);
         return (Math.Max(0, first - 1), Math.Min(Count(width) - 1, last + 1));
     }
+
+    /// <summary>The pixels past the screen edge that count as on screen when deciding which chunks must exist before the screen is shown, to cover the camera trailing a running player.</summary>
+    public static readonly float VisibleMargin = 160f;
+
+    /// <summary>Returns the first and last chunk the screen shows for a player at x; these must be built at once, the rest of the wanted chunks can wait for a spare moment.</summary>
+    public static (int First, int Last) Visible(float x, float width)
+        => (IndexOf(x - ScreenHalf - VisibleMargin, width), IndexOf(x + ScreenHalf + VisibleMargin, width));
+
+    /// <summary>Returns the wanted chunks that are not loaded, nearest the player first.</summary>
+    public static List<int> Missing(float x, float width, Func<int, bool> loaded)
+    {
+        (int first, int last) = Wanted(x, width);
+        int focus = IndexOf(x, width);
+        List<int> missing = [];
+        for (int index = first; index <= last; index++)
+        {
+            if (!loaded(index))
+            {
+                missing.Add(index);
+            }
+        }
+
+        missing.Sort((a, b) => Math.Abs(a - focus).CompareTo(Math.Abs(b - focus)));
+        return missing;
+    }
+
+    /// <summary>Returns whether a chunk should be built now: always when the screen shows it, otherwise only while the frame has time, or when nothing was built yet in this call so building never stalls.</summary>
+    public static bool ShouldBuild(bool onScreen, int builtThisCall, bool hasTime)
+        => onScreen || hasTime || builtThisCall == 0;
+
+    /// <summary>Returns the chunk just past the wanted range in the direction the player is heading, to have its art painted in the background before it is wanted, or minus one when there is none.</summary>
+    public static int Beyond(float x, float width, float heading)
+    {
+        (int first, int last) = Wanted(x, width);
+        int index = heading >= 0f ? last + 1 : first - 1;
+        return index >= 0 && index < Count(width) ? index : -1;
+    }
 }

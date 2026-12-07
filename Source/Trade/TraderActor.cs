@@ -22,7 +22,7 @@ public sealed partial class TraderActor : Node2D
         Sprite2D stall = new() { Texture = TraderArt.Stall(), Centered = false, Position = new Vector2(-TraderArt.StallWidth / 2f, -TraderArt.StallHeight - 3f) };
         AddChild(stall);
         AddChild(sprite);
-        sprite.SetFrames(ArtLibrary.Survivor(visit.Look, WeaponStyle.None));
+        sprite.ShowSurvivor(visit.Look, WeaponStyle.None);
         sprite.Face(visit.Id % 2 == 0);
         sprite.Step(visit.Id * 0.41f);
         Sprite2D counter = new() { Texture = TraderArt.Counter(), Centered = false, Position = new Vector2(-TraderArt.CounterWidth / 2f, 3f - TraderArt.CounterHeight) };

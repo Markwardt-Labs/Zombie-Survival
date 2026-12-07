@@ -53,7 +53,7 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
         lastPosition = Position;
         Health = SurvivorDefenseRules.MaxHealth;
         AddChild(sprite);
-        sprite.SetFrames(ArtLibrary.Survivor(encounter.Look, PartyRules.WeaponFor(encounter.Trade)));
+        sprite.ShowSurvivor(encounter.Look, PartyRules.WeaponFor(encounter.Trade));
         sprite.Face(encounter.Id % 2 == 0);
         sprite.Step(encounter.Id * 0.37f);
         sprite.Hit += OnHit;

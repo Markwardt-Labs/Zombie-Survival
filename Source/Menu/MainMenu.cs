@@ -11,6 +11,14 @@ public partial class MainMenu : Control
 
     private readonly Label notice = UiKit.Label(string.Empty, 13, UiKit.Danger, false, HorizontalAlignment.Left);
 
+    private readonly Task<List<(string Slot, SaveData Data)>> savesTask;
+
+    private readonly Button continueButton;
+
+    private readonly Button loadButton;
+
+    private List<(string Slot, SaveData Data)>? saves;
+
     private ModalPanel? dialog;
 
     private string startName;
@@ -32,10 +40,19 @@ public partial class MainMenu : Control
         startName = settings.PlayerName;
         startPort = settings.Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
         look = settings.Appearance;
+        ArtLibrary.PrepareSurvivor(look, WeaponStyle.None);
         joinAddress = settings.LastAddress;
-        Theme = UiKit.Theme;
+        using (StartupTrace.Begin("UiKit.Theme"))
+        {
+            Theme = UiKit.Theme;
+        }
+
         SetAnchorsPreset(LayoutPreset.FullRect);
-        backdrop = new MenuBackdrop();
+        using (StartupTrace.Begin("MenuBackdrop"))
+        {
+            backdrop = new MenuBackdrop();
+        }
+
         AddChild(backdrop);
         AddChild(ui);
         DesignDock left = new(DockAlign.Start, DockAlign.Start);
@@ -54,14 +71,15 @@ public partial class MainMenu : Control
         left.AddChild(subtitle);
         VBoxContainer column = new() { Position = new Vector2(40, 118) };
         column.AddThemeConstantOverride("separation", 5);
-        bool hasSave = SaveStore.List().Count > 0;
-        Button continueButton = UiKit.Button("Continue", Continue, 150, 26);
-        continueButton.Disabled = !hasSave;
+        // Reading and parsing every save takes a noticeable moment, so the saves are read on a worker thread and Continue and Load are enabled when they are in.
+        savesTask = Task.Run(() => SaveStore.List());
+        continueButton = UiKit.Button("Continue", Continue, 150, 26);
+        continueButton.Disabled = true;
         column.AddChild(continueButton);
         column.AddChild(UiKit.Button("Start", OpenStart, 150, 26));
-        Button load = UiKit.Button("Load", OpenLoad, 150, 26);
-        load.Disabled = !hasSave;
-        column.AddChild(load);
+        loadButton = UiKit.Button("Load", OpenLoad, 150, 26);
+        loadButton.Disabled = true;
+        column.AddChild(loadButton);
         column.AddChild(UiKit.Button("Join", OpenJoin, 150, 26));
         column.AddChild(UiKit.Button("Character", () => OpenCharacter(CloseDialog, false), 150, 26));
         column.AddChild(UiKit.Button("Settings", () => Open(new ModalPanel("Settings", _ => SettingsForm.Build(), CloseDialog)), 150, 26));
@@ -90,9 +108,29 @@ public partial class MainMenu : Control
         }
     }
 
+    /// <summary>Gets the saves, newest first; the first call waits for the read that started with the menu if it is not done.</summary>
+    private List<(string Slot, SaveData Data)> Saves
+        => saves ??= savesTask.GetAwaiter().GetResult();
+
+    public override void _Process(double delta)
+    {
+        if (continueButton.Disabled && savesTask.IsCompleted)
+        {
+            bool any = Saves.Count > 0;
+            continueButton.Disabled = !any;
+            loadButton.Disabled = !any;
+            SetProcess(false);
+        }
+    }
+
     private void Continue()
     {
-        (string slot, SaveData data) = SaveStore.List().First();
+        if (Saves.Count == 0)
+        {
+            return;
+        }
+
+        (string slot, SaveData data) = Saves[0];
         BeginLoad(slot, data);
     }
 
@@ -222,7 +260,7 @@ public partial class MainMenu : Control
     {
         VBoxContainer box = new() { CustomMinimumSize = new Vector2(420, 0) };
         box.AddThemeConstantOverride("separation", 5);
-        List<(string Slot, SaveData Data)> saves = SaveStore.List();
+        List<(string Slot, SaveData Data)> saves = Saves;
         if (saves.Count == 0)
         {
             box.AddChild(UiKit.Label("No saved games", 13, UiKit.Muted));
@@ -243,6 +281,7 @@ public partial class MainMenu : Control
             row.AddChild(UiKit.Button("Delete", () =>
             {
                 SaveStore.Delete(slotName);
+                Saves.RemoveAll(s => s.Slot == slotName);
                 panel.Refresh();
             }, 54, 24));
             box.AddChild(row);

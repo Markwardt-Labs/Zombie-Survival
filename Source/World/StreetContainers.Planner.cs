@@ -18,10 +18,8 @@ public static partial class StreetContainers
     /// <summary>Marks the searchable props of every street and tunnel of a city (search spots of the existing props, plus a few dedicated props for the district) and registers them as containers of their zone. Deterministic from the seed.</summary>
     public static void Plan(CityMap city)
     {
-        foreach (ZoneInfo zone in city.Zones.Where(z => z.IsStreetLike))
-        {
-            PlanZone(city, zone, SeededRandom.From(city.Seed, 930, zone.Id));
-        }
+        // Each zone is planned from its own seeded random and only changes itself, so the zones are planned side by side with the same result as one after the other.
+        Parallel.ForEach(city.Zones.Where(z => z.IsStreetLike), zone => PlanZone(city, zone, SeededRandom.From(city.Seed, 930, zone.Id)));
     }
 
     private static (string Prop, int Count)[] Signature(ZoneInfo zone)

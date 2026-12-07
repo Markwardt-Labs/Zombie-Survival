@@ -25,7 +25,7 @@ public sealed partial class ContractEscortNode : Node2D
     public ContractEscortNode(SurvivorLook look)
     {
         AddChild(sprite);
-        sprite.SetFrames(ArtLibrary.Survivor(look, WeaponStyle.None));
+        sprite.ShowSurvivor(look, WeaponStyle.None);
     }
 
     /// <summary>Sets where the escort stands and whether it walks.</summary>

@@ -2,55 +2,6 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
-    private float blockedNoticeTimer;
-
-    private void UpdateGates(float dt)
-    {
-        blockedNoticeTimer = Math.Max(0f, blockedNoticeTimer - dt);
-        if (InputBlocked || Local.Busy || searching)
-        {
-            return;
-        }
-
-        Vector2 push = Input.GetVector(GameInput.Left, GameInput.Right, GameInput.Up, GameInput.Down);
-        if (push.LengthSquared() < 0.1f)
-        {
-            return;
-        }
-
-        ZoneInfo zone = City.Zones[Local.Zone];
-        foreach (GateInfo gate in zone.Gates)
-        {
-            if (!zone.AtGate(gate, Local.Position) || push.Normalized().Dot(-gate.Side.Inward) < 0.5f)
-            {
-                continue;
-            }
-
-            if (gate.HasDoor)
-            {
-                DoorState door = Door(gate.DoorId);
-                if (!door.Passable)
-                {
-                    if (door.Barricade > 0)
-                    {
-                        if (blockedNoticeTimer <= 0f)
-                        {
-                            blockedNoticeTimer = 1.5f;
-                            Notice("The door is barricaded. Press E to open it");
-                        }
-
-                        return;
-                    }
-
-                    RequestDoor(gate.DoorId, DoorAction.Open);
-                }
-            }
-
-            UseGate(gate);
-            return;
-        }
-    }
-
     private void UseGate(GateInfo gate)
     {
         GateInfo target = City.Other(gate);
@@ -76,26 +27,51 @@ public partial class GameWorld
         });
     }
 
+    private string GateVerb(GateInfo gate)
+    {
+        ZoneInfo zone = City.Zones[gate.ZoneId];
+        string name = gate.BuildingId >= 0 ? City.Buildings[gate.BuildingId].Name : string.Empty;
+        return gate.Kind switch
+        {
+            GateKind.FrontDoor when !zone.IsRoom => name.Length > 0 ? $"Enter {name}" : "Enter the building",
+            GateKind.FrontDoor => "Go outside",
+            GateKind.BackDoor when zone.IsRoom => "Go out the back door",
+            GateKind.BackDoor => "Enter by the back door",
+            GateKind.HouseDoor when !zone.IsRoom => "Enter the manor",
+            GateKind.HouseDoor => "Go outside",
+            GateKind.ManorGate => zone.Kind == ZoneKind.Yard ? "Leave the grounds" : "Enter the manor grounds",
+            GateKind.Alley => "Take the alley",
+            GateKind.StairsUp => "Climb the stairs",
+            GateKind.StairsDown => "Go down the stairs",
+            _ => "Go through the door",
+        };
+    }
+
+    /// <summary>Goes through a gate if the player is free to act.</summary>
+    private void TryUseGate(GateInfo gate)
+    {
+        if (!InputBlocked && !Local.Busy && !searching)
+        {
+            UseGate(gate);
+        }
+    }
+
     private Interaction? GateInteraction(GateInfo gate)
     {
+        string verb = GateVerb(gate);
         if (gate.Kind == GateKind.ManorGate)
         {
-            if (Manor.GateBroken && Local.Bag.CountOf("planks") >= 4)
-            {
-                return new Interaction { Prompt = "R  Repair gate (4 planks)", Primary = RepairGate, Secondary = RepairGate };
-            }
-
-            return null;
+            bool repair = Manor.GateBroken && Local.Bag.CountOf("planks") >= 4;
+            return new Interaction { Prompt = $"E  {verb}", Primary = () => TryUseGate(gate), SecondaryPrompt = repair ? "R  Repair gate (4 planks)" : null, Secondary = repair ? RepairGate : null };
         }
 
         if (!gate.HasDoor)
         {
-            return null;
+            return new Interaction { Prompt = $"E  {verb}", Primary = () => TryUseGate(gate) };
         }
 
         DoorState door = Door(gate.DoorId);
         int doorId = gate.DoorId;
-        string name = gate.Kind is GateKind.FrontDoor or GateKind.HouseDoor && gate.BuildingId >= 0 && !City.Zones[gate.ZoneId].IsRoom ? City.Buildings[gate.BuildingId].Name : "door";
         string? second = null;
         Action? secondAction = null;
         if (door.Broken)
@@ -105,24 +81,44 @@ public partial class GameWorld
                 second = "R  Repair door (3 planks)";
                 secondAction = () => SpendPlanks(doorId, 3, DoorAction.Repair);
             }
-
-            return new Interaction { Prompt = "The door is broken", Primary = () => { }, SecondaryPrompt = second, Secondary = secondAction };
         }
-
-        if (door.Barricade < DoorState.MaxBarricade && Local.Bag.CountOf("planks") >= 2)
+        else if (door.Open)
+        {
+            second = "R  Close door";
+            secondAction = () =>
+            {
+                RequestDoor(doorId, DoorAction.Close);
+                PlaySound("door", Local.Position, Local.Zone);
+            };
+        }
+        else if (door.Barricade < DoorState.MaxBarricade && Local.Bag.CountOf("planks") >= 2)
         {
             second = $"R  Barricade door (2 planks) [{door.Barricade}/{DoorState.MaxBarricade}]";
             secondAction = () => SpendPlanks(doorId, 2, DoorAction.Barricade);
         }
 
-        string prompt = door.Open ? "E  Close door" : $"E  Open {(name.Length > 0 ? name : "door")}";
+        string prompt = door.Passable ? $"E  {verb}" : door.Barricade > 0 ? "E  Open barricaded door" : $"E  {verb}";
         return new Interaction
         {
             Prompt = prompt,
             Primary = () =>
             {
-                RequestDoor(doorId, door.Open ? DoorAction.Close : DoorAction.Open);
-                PlaySound("door", Local.Position, Local.Zone);
+                if (InputBlocked || Local.Busy || searching)
+                {
+                    return;
+                }
+
+                if (!door.Passable)
+                {
+                    RequestDoor(doorId, DoorAction.Open);
+                    PlaySound("door", Local.Position, Local.Zone);
+                    if (door.Barricade > 0)
+                    {
+                        return;
+                    }
+                }
+
+                UseGate(gate);
             },
             SecondaryPrompt = second,
             Secondary = secondAction,

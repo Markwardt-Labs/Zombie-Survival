@@ -225,6 +225,14 @@ public partial class AutoPilot : Node
         Shot("gates_back");
     }
 
+    private async Task Tap(string action)
+    {
+        Input.ParseInputEvent(new InputEventAction { Action = action, Pressed = true });
+        await Wait(0.15);
+        Input.ParseInputEvent(new InputEventAction { Action = action, Pressed = false });
+        await Wait(0.7);
+    }
+
     private async Task Hold(string action, double seconds)
     {
         Input.ActionPress(action);
@@ -240,9 +248,12 @@ public partial class AutoPilot : Node
         world.DebugTeleport(building.Street, new Vector2(building.DoorX, CityMap.FloorTop + 40));
         await Wait(0.6);
         await Hold(GameInput.Up, 1.2);
+        GD.Print($"pressed against the front door without a key: zone={world.Local.Zone} (street {building.Street}), prompt={world.PromptText}");
+        await Tap(GameInput.Interact);
         GD.Print($"after walking up into the house: zone={world.Local.Zone} room={city.Zones[world.Local.Zone].IsRoom} door open={world.Door(city.Gates[building.FrontGate].DoorId).Open}");
         Shot("doors_inside");
         await Hold(GameInput.Down, 2.5);
+        await Tap(GameInput.Interact);
         GD.Print($"after walking down out of the house: zone={world.Local.Zone} street={building.Street} pos={world.Local.Position} door x={building.DoorX}");
         Shot("doors_outside");
         GateInfo alley = city.Zones[building.Street].Gates.FirstOrDefault(g => g.Kind == GateKind.Alley && g.Side == GateSide.North)!;
@@ -251,9 +262,11 @@ public partial class AutoPilot : Node
             world.DebugTeleport(building.Street, new Vector2(alley.Position, CityMap.FloorTop + 40));
             await Wait(0.4);
             await Hold(GameInput.Up, 1.2);
+            await Tap(GameInput.Interact);
             GD.Print($"alley up: zone={world.Local.Zone} (street above is {building.Street - 1}) pos={world.Local.Position} alley x={alley.Position}");
             Shot("doors_alley_up");
             await Hold(GameInput.Down, 2.5);
+            await Tap(GameInput.Interact);
             GD.Print($"alley back: zone={world.Local.Zone} pos={world.Local.Position}");
         }
 
@@ -265,10 +278,12 @@ public partial class AutoPilot : Node
             await Wait(0.4);
             string push = side.Side == GateSide.East ? GameInput.Right : GameInput.Left;
             await Hold(push, 1.2);
+            await Tap(GameInput.Interact);
             GD.Print($"side door {side.Side}: zone={world.Local.Zone} expected={city.Other(side).ZoneId} pos={world.Local.Position}");
             Shot("doors_side");
             string back = side.Side == GateSide.East ? GameInput.Left : GameInput.Right;
             await Hold(back, 2.5);
+            await Tap(GameInput.Interact);
             GD.Print($"side door back: zone={world.Local.Zone} expected={entry.Id}");
         }
     }
@@ -346,6 +361,7 @@ public partial class AutoPilot : Node
             world.DebugTeleport(room.Id, room.Arrival(stairs) + new Vector2(0, 30));
             await Wait(0.5);
             await Hold(GameInput.Up, 1.2);
+            await Tap(GameInput.Interact);
             level++;
             GD.Print($"climbed to zone {world.Local.Zone} level {city.Zones[world.Local.Zone].Level} (expected {level})");
             await Wait(0.6);
@@ -357,6 +373,7 @@ public partial class AutoPilot : Node
         world.DebugTeleport(top.Id, top.Arrival(down) + new Vector2(0, 30));
         await Wait(0.5);
         await Hold(GameInput.Up, 1.2);
+        await Tap(GameInput.Interact);
         GD.Print($"descended to level {city.Zones[world.Local.Zone].Level}");
     }
 

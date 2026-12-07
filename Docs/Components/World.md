@@ -24,13 +24,13 @@ Streets only lead out through gates on their top and bottom edges. Street props 
 
 ## Traversal
 
-Walking into an open gate goes through it. Walking into a shut, unbarricaded door opens it first. E opens or closes a door and R barricades or repairs it. Zombies chase across zones along the shortest gate route to their target; at a shut door they stop and bash it, and an open or broken door lets them through. They can only break the manor gate from outside.
+Gates are never entered by walking into them: the player stands at the gate (the prompt names it, such as "Enter Marlow House" or "Climb the stairs") and presses E. On a shut, unbarricaded door E opens it and goes through; on a barricaded door E only opens it; on an open or broken door E goes through. R closes an open door, barricades a shut one or repairs a broken one. Zombies chase across zones along the shortest gate route to their target; at a shut door they stop and bash it, and an open or broken door lets them through. They can only break the manor gate from outside.
 
 ## Rooms
 
 `InteriorGenerator` builds each building as a larger copy of its painted facade. `FacadeContext` records every window the painter draws (position, size, boarded, barred, shop display) and sorts them into storeys; the building gets that many floors (one to four). The inside is 3.5 times as wide as the facade. The width is split into one to three columns whose walls avoid the facade windows and the front door, and every floor shares those columns. A one floor building may have a back row of rooms behind the front row (a bank always puts its vault there). Total rooms are capped at eight.
 
-The front door of the street arrives at the south wall of the entry room at the same fraction of the width as on the facade. Rooms on the ground floor follow the building program; upper floors use a pool per building kind (bedrooms and bathrooms above a house, offices above an office). Rooms are furnished from their seed, keeping the spots in front of gates clear. Neighbouring rooms on one floor are joined by doors. Each pair of floors is joined by a staircase: `StairsUp` and `StairsDown` gates, both on the north (back) wall, with no door, walked into like any gate and drawn by `StairsVisual`. `ZoneInfo.Level` is the floor of a room. The manor uses a hand-designed plan of six rooms on one floor.
+The front door of the street arrives at the south wall of the entry room at the same fraction of the width as on the facade. Rooms on the ground floor follow the building program; upper floors use a pool per building kind (bedrooms and bathrooms above a house, offices above an office). Rooms are furnished from their seed, keeping the spots in front of gates clear. Neighbouring rooms on one floor are joined by doors. Each pair of floors is joined by a staircase: `StairsUp` and `StairsDown` gates, both on the north (back) wall, with no door, entered with E like any gate and drawn by `StairsVisual`. `ZoneInfo.Level` is the floor of a room. The manor uses a hand-designed plan of six rooms on one floor.
 
 ## Visibility
 

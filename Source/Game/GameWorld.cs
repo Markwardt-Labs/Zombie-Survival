@@ -98,7 +98,6 @@ public partial class GameWorld : Node2D
         UpdateMusic(dt);
         UpdateManorGate();
         UpdateInteraction(dt);
-        UpdateGates(dt);
         UpdatePeeks();
         EnsureView(Local.Zone).UpdateChunks(Local.Position.X);
         UpdateCamera(dt);

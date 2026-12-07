@@ -1,6 +1,6 @@
 # Gameplay
 
-The city is four street strips stacked from the lower left start to the manor at the upper right. Players move left and right and into the screen along a strip, and cannot jump. They leave a street only through a building door or an alley, and every door arrives at the matching door on the other side.
+The city is four street strips stacked from the lower left start to the manor at the upper right. Players move left and right and into the screen along a strip, and cannot jump. They leave a street only through a building door or an alley, and every door arrives at the matching door on the other side. A door, alley or staircase is used by standing at it and pressing E; running into it does nothing.
 
 ## Pacing
 
@@ -8,7 +8,7 @@ A director alternates quiet spells and small random zombie groups. Now and then 
 
 ## Buildings
 
-Every building can be entered through its front door, and some have a back door to the street behind them. Each building has its own seeded exterior, and its inside is a larger copy of it: the same number of floors (up to four) and the same windows on each floor, spaced further apart. Rooms sit in a grid on every floor with doors in front walls, back walls and side walls, and a staircase in a back wall joins each pair of floors (walk into it to go up or down; the room name shows the floor). A building is empty, lightly infested, ambushed by hidden zombies that wake when searched or approached, or heavily infested. Random loot sits in the furniture.
+Every building can be entered through its front door, and some have a back door to the street behind them. Each building has its own seeded exterior, and its inside is a larger copy of it: the same number of floors (up to four) and the same windows on each floor, spaced further apart. Rooms sit in a grid on every floor with doors in front walls, back walls and side walls, and a staircase in a back wall joins each pair of floors (stand at it and press E to go up or down; the room name shows the floor). A building is empty, lightly infested, ambushed by hidden zombies that wake when searched or approached, or heavily infested. Random loot sits in the furniture.
 
 ## Manor
 

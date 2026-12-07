@@ -16,6 +16,9 @@ public partial class GameWorld
 
     private Vector2 searchStart;
 
+    /// <summary>Gets the prompt of what the local player can do right now, or null.</summary>
+    public string? PromptText => current?.Prompt;
+
     private static string ContainerKey(int zone, int container)
         => $"{zone}:{container}";
 

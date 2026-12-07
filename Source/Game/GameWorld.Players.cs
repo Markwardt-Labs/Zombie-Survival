@@ -46,7 +46,6 @@ public partial class GameWorld
         {
             Local.Zone = City.StartZone;
             Local.Position = City.Start;
-            Local.Bag.Add("bandage", 2);
             Local.Health = PlayerActor.MaxHealth;
         }
         else

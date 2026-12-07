@@ -365,6 +365,12 @@ public partial class AutoPilot : Node
             case "safehouse":
                 await Safehouse(world);
                 break;
+            case "animals":
+                await Animals(world);
+                break;
+            case "foraging":
+                await Foraging(world);
+                break;
             case "streetloot":
                 await StreetLoot(world);
                 break;
@@ -376,6 +382,12 @@ public partial class AutoPilot : Node
                 break;
             case "events":
                 await Events(world);
+                break;
+            case "encounters":
+                await Encounters(world);
+                break;
+            case "contracts":
+                await Contracts(world);
                 break;
             case "party":
                 await PartyTour(world);
@@ -430,6 +442,18 @@ public partial class AutoPilot : Node
                 break;
             case "netsmokeclient":
                 await NetSmokeClient(world);
+                break;
+            case "netsynchost":
+                await NetSyncHost(world);
+                break;
+            case "netsyncclient":
+                await NetSyncClient(world);
+                break;
+            case "netsynclate":
+                await NetSyncLate(world);
+                break;
+            case "netsyncfinale":
+                await NetSyncFinale(world);
                 break;
             case "host":
                 await Wait(double.Parse(arguments.GetValueOrDefault("time", "30"), System.Globalization.CultureInfo.InvariantCulture));

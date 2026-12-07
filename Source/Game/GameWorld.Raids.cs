@@ -21,7 +21,7 @@ public partial class GameWorld
     /// <summary>Gets whether a raid is on, from the warning to its end.</summary>
     public bool RaidActive => raidWarned || raiders.Count > 0 || raidSize > 0;
 
-    private int Defense => Campaign.Defense() + Survivors.GuardStrength;
+    private int Defense => Campaign.Defense() + Survivors.GuardStrength + DogDefense;
 
     /// <summary>Runs the raid timer, the raid itself and its outcome (host only).</summary>
     private void HostRaidTick(float dt)

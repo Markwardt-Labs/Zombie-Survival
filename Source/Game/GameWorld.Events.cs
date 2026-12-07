@@ -80,6 +80,25 @@ public partial class GameWorld
         eventCooldown = Math.Clamp(data.Cooldown, 0f, WorldEventPlan.MaxCooldown);
     }
 
+    // The sites that are out, for a client who joins (host side).
+    private List<EventSiteSync> EventSitesToSync()
+        => eventSites.Select(s => new EventSiteSync { Id = s.Id, Kind = (int)s.Kind, Zone = s.Zone, X = s.Position.X, Y = s.Position.Y, Prop = s.Prop, Seed = s.Seed, Age = s.Age, Opened = s.Opened }).ToList();
+
+    // Draws the sites the host had out when this client joined, with their age and whether they were opened.
+    private void LoadEventSites(IEnumerable<EventSiteSync> sites)
+    {
+        foreach (EventSiteSync sync in sites.Where(s => s.Zone >= 0 && s.Zone < City.Zones.Count && eventSites.All(e => e.Id != s.Id) && StreetPropCatalog.All.Any(d => d.Id == s.Prop)))
+        {
+            EventSite site = CreateSite(sync.Id, (EventSiteKind)sync.Kind, sync.Zone, new Vector2(sync.X, sync.Y), sync.Prop, sync.Seed);
+            site.Age = sync.Age;
+            nextSiteId = Math.Max(nextSiteId, sync.Id + 1);
+            if (sync.Opened)
+            {
+                MarkSiteOpened(sync.Id);
+            }
+        }
+    }
+
     private void TickWorldEvents(float dt)
     {
         for (int i = eventSites.Count - 1; i >= 0; i--)

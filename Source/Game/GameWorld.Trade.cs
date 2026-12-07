@@ -197,7 +197,7 @@ public partial class GameWorld
             Name = TradeRules.NameOf(Seed, visit, look.Female),
             LookCode = (look with { Accessory = 0 }).Encode(),
             Left = TradeRules.VisitSeconds,
-            Offers = TradePlan.Offers(Seed, visit, zone.District),
+            Offers = ContractRules.Discount(TradePlan.Offers(Seed, visit, zone.District), Contracts.Level),
         };
         BroadcastTrader();
         BroadcastBanner($"A trader has set up in {zone.Name}", traderColor, 5f);

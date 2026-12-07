@@ -184,7 +184,7 @@ public partial class GameWorld
         {
             [ObjectiveStat.Kills] = Campaign.Kills,
             [ObjectiveStat.Cleared] = clearedBuildings.Count,
-            [ObjectiveStat.Searched] = searchedSet.Count,
+            [ObjectiveStat.Searched] = searchedSet.Count(k => !EncounterKeys.IsEncounter(k)),
             [ObjectiveStat.Outposts] = Campaign.Outposts.Count,
             [ObjectiveStat.Projects] = Campaign.Projects.Count,
             [ObjectiveStat.Connected] = Campaign.Sites.Keys.Count(Campaign.IsConnected),

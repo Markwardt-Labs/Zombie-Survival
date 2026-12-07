@@ -161,6 +161,7 @@ public partial class GameWorld
     /// <summary>Tells the requests that a raid ended without the base being breached (host only).</summary>
     private void HostRaidHeld()
     {
+        HostContractRaidHeld();
         bool any = false;
         foreach (SurvivorRequest request in Requests.Active.Where(r => r.Kind == RequestKind.Defend && !r.Met))
         {

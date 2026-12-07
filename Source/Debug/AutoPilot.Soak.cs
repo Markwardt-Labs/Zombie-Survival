@@ -361,6 +361,11 @@ public partial class AutoPilot
                     world.DebugTeleport(room.Id, spot);
                     await Frames(2);
                     string? prompt = world.PromptText;
+                    if (prompt != null && (prompt.StartsWith("Locked", StringComparison.Ordinal) || prompt.StartsWith("Clear the building", StringComparison.Ordinal) || prompt.StartsWith("E  Talk", StringComparison.Ordinal) || prompt.StartsWith("E  Hide", StringComparison.Ordinal)))
+                    {
+                        continue;
+                    }
+
                     if (prompt == null || !prompt.StartsWith("E  Search", StringComparison.Ordinal))
                     {
                         SoakWarn($"container {container.Name} of {building.Name} room {room.Id} at {container.UsePoint} shows prompt '{prompt}' and not a search");

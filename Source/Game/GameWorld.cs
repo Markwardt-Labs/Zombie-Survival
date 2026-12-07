@@ -102,6 +102,8 @@ public partial class GameWorld : Node2D
         UpdateTradeSystems(dt);
         UpdateTransport();
         UpdateParty(dt);
+        UpdateAnimals(dt);
+        UpdateForaging(dt);
         UpdateDefenders(dt);
         UpdateRanged(dt);
         UpdateInteraction(dt);
@@ -125,11 +127,15 @@ public partial class GameWorld : Node2D
             HostTick(dt);
             HostHostileTick(dt);
             HostPartyTick(dt);
+            HostAnimalTick(dt);
+            HostForageTick(dt);
         }
 
         ClientTick(dt);
         TickGadgets(dt);
         TickWorldEvents(dt);
+        TickEncounters(dt);
+        TickContracts(dt);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -306,10 +312,14 @@ public partial class GameWorld : Node2D
         InitCampaign();
         InitSurvivors();
         InitSafehouses();
+        InitEncounters();
+        InitContracts();
         InitSecrets();
         InitRequests();
         InitHostiles();
         InitElites();
+        InitAnimals();
+        InitForaging();
         if (save != null)
         {
             ApplySave(save);

@@ -18,6 +18,8 @@ public partial class GameWorld
 
     private int defenderZone = -1;
 
+    private int strikesShown;
+
     /// <summary>Gets the guards drawn in front of the base now, by roster id.</summary>
     public IReadOnlyDictionary<int, DefenderActor> Defenders => defenders;
 
@@ -188,6 +190,7 @@ public partial class GameWorld
             return;
         }
 
+        strikesShown++;
         Node2D parent = EntityParent(zone);
         Vector2 chest = target + new Vector2(0f, -14f);
         List<DefenderActor> guards = [.. defenders.Values.OrderBy(d => d.Id)];

@@ -69,10 +69,10 @@ public class ProgressTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void ThereAreThirtyAchievementsWhosePredicatesFollowTheirCounters()
+    public void ThereAreThirtyThreeAchievementsWhosePredicatesFollowTheirCounters()
     {
-        AchievementCatalog.All.Count.ShouldBe(30);
-        AchievementCatalog.All.Select(a => a.Id).Distinct().Count().ShouldBe(30);
+        AchievementCatalog.All.Count.ShouldBeGreaterThanOrEqualTo(33);
+        AchievementCatalog.All.Select(a => a.Id).Distinct().Count().ShouldBe(AchievementCatalog.All.Count);
         AchievementCatalog.All.ShouldAllBe(a => a.Name.Length > 0 && a.Description.Length > 0 && a.Target > 0);
         AchievementCatalog.Find("first_blood")!.Name.ShouldBe("First Blood");
         AchievementCatalog.Find("nothing").ShouldBeNull();

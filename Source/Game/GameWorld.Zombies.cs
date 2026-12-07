@@ -455,6 +455,7 @@ public partial class GameWorld
         }
 
         HostEliteKilled(zombie);
+        HostContractKill(zombie);
 
         if (zombie.HomeBuilding >= 0 && !Zombies.Values.Any(z => z.HomeBuilding == zombie.HomeBuilding && z.Alive))
         {

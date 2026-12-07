@@ -1,0 +1,108 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>The rules of reputation: levels, titles, perks and the better trader prices.</summary>
+public static class ContractRules
+{
+    /// <summary>Gets how many jobs can be taken at once.</summary>
+    public static readonly int MaxActive = 3;
+
+    /// <summary>Gets how many jobs the board lists a day.</summary>
+    public static readonly int BoardSize = 3;
+
+    /// <summary>Gets the reputation each level starts at; level one is the start.</summary>
+    public static readonly int[] Thresholds = [0, 30, 80, 150, 240, 350, 480, 640, 830, 1050];
+
+    /// <summary>Gets the title of each level.</summary>
+    public static readonly string[] Titles = ["Drifter", "Errand Runner", "Courier", "Scavenger", "Fixer", "Trusted Hand", "Road Warden", "Pathfinder", "Veteran", "Legend of the Board"];
+
+    /// <summary>Gets the share trader prices drop for every third level.</summary>
+    public static readonly float DiscountPerStep = 0.05f;
+
+    /// <summary>Gets the highest level.</summary>
+    public static int MaxLevel => Thresholds.Length;
+
+    /// <summary>Returns the level of an amount of reputation.</summary>
+    public static int LevelOf(int reputation)
+    {
+        int level = 1;
+        for (int i = 1; i < Thresholds.Length; i++)
+        {
+            if (reputation >= Thresholds[i])
+            {
+                level = i + 1;
+            }
+        }
+
+        return level;
+    }
+
+    /// <summary>Returns the title of a level.</summary>
+    public static string TitleOf(int level)
+        => Titles[Math.Clamp(level, 1, MaxLevel) - 1];
+
+    /// <summary>Returns the reputation a level starts at.</summary>
+    public static int StartOf(int level)
+        => Thresholds[Math.Clamp(level, 1, MaxLevel) - 1];
+
+    /// <summary>Returns the reputation of the next level, or the current amount at the top.</summary>
+    public static int NextOf(int level)
+        => level >= MaxLevel ? Thresholds[^1] : Thresholds[level];
+
+    /// <summary>Returns how much cheaper traders are: 5 percent for every 3 levels.</summary>
+    public static float TradeDiscount(int level)
+        => (Math.Clamp(level, 1, MaxLevel) / 3) * DiscountPerStep;
+
+    /// <summary>Returns how much more the jobs pay: 10 percent from level 5 and another 10 at level 10.</summary>
+    public static float RewardBonus(int level)
+        => (level >= 5 ? 0.1f : 0f) + (level >= MaxLevel ? 0.1f : 0f);
+
+    /// <summary>Returns the text of the perk a level brings, or null when it brings none.</summary>
+    public static string? PerkAt(int level)
+        => level switch
+        {
+            3 or 6 or 9 => $"Traders ask {(level / 3) * 5} percent less in all",
+            5 => "Jobs pay 10 percent more",
+            10 => "Jobs pay 20 percent more in all",
+            _ => null,
+        };
+
+    /// <summary>Returns the offers of a trader with every asked stack cut by a discount while the deal stays worth at least what is given. Counts are lowered one unit at a time, the dearest items first.</summary>
+    public static List<TradeOffer> Discount(IEnumerable<TradeOffer> offers, int level)
+    {
+        float discount = TradeDiscount(level);
+        List<TradeOffer> result = [];
+        foreach (TradeOffer offer in offers)
+        {
+            if (discount <= 0f)
+            {
+                result.Add(offer);
+                continue;
+            }
+
+            int given = ItemValues.Of(offer.Give.Item) * offer.Give.Count;
+            int total = offer.Ask.Sum(a => ItemValues.Of(a.Item) * a.Count);
+            int floor = Math.Max(given, (int)MathF.Ceiling(total * (1f - discount)));
+            List<TradeStack> ask = offer.Ask.ToList();
+            bool reduced = true;
+            while (reduced)
+            {
+                reduced = false;
+                foreach (int i in Enumerable.Range(0, ask.Count).OrderByDescending(i => ItemValues.Of(ask[i].Item)))
+                {
+                    int value = ItemValues.Of(ask[i].Item);
+                    if (ask[i].Count > 1 && total - value >= floor)
+                    {
+                        ask[i] = ask[i] with { Count = ask[i].Count - 1 };
+                        total -= value;
+                        reduced = true;
+                        break;
+                    }
+                }
+            }
+
+            result.Add(offer with { Ask = ask });
+        }
+
+        return result;
+    }
+}

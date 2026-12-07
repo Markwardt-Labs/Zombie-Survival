@@ -1,6 +1,6 @@
 # Journal
 
-The J key opens the Journal (`GameHud.Journal`) with seven tabs: the open survivor requests, the notes the player has read, the goals, stats, awards and hints described in `Docs/Components/Progress.md`, and the radio broadcasts of `Docs/Components/Story.md`.
+The J key opens the Journal (`GameHud.Journal`) with eight tabs: the open survivor requests, the notes the player has read, the goals, stats, awards and hints described in `Docs/Components/Progress.md`, the radio broadcasts of `Docs/Components/Story.md` and the Jobs tab of `Docs/Components/Contracts.md`.
 
 ## Survivor requests
 

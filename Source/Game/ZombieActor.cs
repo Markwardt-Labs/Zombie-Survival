@@ -196,6 +196,16 @@ public partial class ZombieActor : Node2D
 
     public bool Targetable => State is not ZombieState.Dead and not ZombieState.Dormant;
 
+    /// <summary>Makes this zombie the marked target of a hunt contract: much tougher and visibly marked, without being the guardian of a source.</summary>
+    public void MakeHunted(int group)
+    {
+        MaxHealth = Stats.Health * ElitePlan.HealthFactor(Kind, group) * world.Difficulty.ZombieHealth;
+        Health = MaxHealth;
+        damageFactor = ElitePlan.DamageFactor;
+        Aggro = false;
+        ShowElite();
+    }
+
     /// <summary>Makes this zombie the elite guardian of a source: much tougher, harder hitting and relentless.</summary>
     public void MakeElite(SourceKind source, int group)
     {

@@ -14,7 +14,7 @@ The Journal (J) has seven tabs: Requests, Notes, Goals (every open objective wit
 
 ## Achievements
 
-`AchievementCatalog` holds 30 achievements, each a counter and a target checked against the stats snapshot (`Achievement.IsMet`). The host checks every two seconds, adds new ones to the unlocked set, shows a gold toast (`GameHud.ShowAchievement`) with the objective cue and tells the clients (`RpcAchievement`). The unlocked set is saved in `SaveData.Achievements`, so it belongs to the save slot.
+`AchievementCatalog` holds 33 achievements, each a counter and a target checked against the stats snapshot (`Achievement.IsMet`). The host checks every two seconds, adds new ones to the unlocked set, shows a gold toast (`GameHud.ShowAchievement`) with the objective cue and tells the clients (`RpcAchievement`). The unlocked set is saved in `SaveData.Achievements`, so it belongs to the save slot.
 
 ## Difficulty
 

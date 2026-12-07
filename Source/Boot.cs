@@ -9,6 +9,7 @@ public partial class Boot : Node
 
     public override void _Ready()
     {
+        AudioBuses.SilenceForAutomation([.. OS.GetCmdlineArgs(), .. OS.GetCmdlineUserArgs()]);
 #if DEBUG
         TestEnvironment environment = TestEnvironment.From(OS.GetCmdlineArgs());
         if (environment.ShouldRunTests)

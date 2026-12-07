@@ -20,6 +20,6 @@ Weather eases in and out over 4 s. `LightRig.SetWeather` carries the tint and gl
 
 ## Sites and saving
 
-`EventSite` records (crate, cargo, wreck, signal) are drawn by `EventSiteView` in the zone's entity layer and removed 15 minutes after they appear; opening is host authoritative (`HostOpenSite`, loot sent to the opener like a search). Sites, caches and migrants are not saved. `WorldEventData` (`SaveData.Events` and the welcome message) holds the active timed event, its seconds left and the cooldown; a migration is not restored.
+`EventSite` records (crate, cargo, wreck, signal) are drawn by `EventSiteView` in the zone's entity layer and removed 15 minutes after they appear; opening is host authoritative (`HostOpenSite`, loot sent to the opener like a search). Sites, caches and migrants are not saved. A joining client gets the sites with their age and opened flag in the welcome message (`WelcomeData.Sites`). `WorldEventData` (`SaveData.Events` and the welcome message) holds the active timed event, its seconds left and the cooldown; a migration is not restored.
 
 `GameWorld.ForceEvent(kind)` starts an event at once for the `events` AutoPilot scenario (`-- --auto=events`, screenshots of each event).

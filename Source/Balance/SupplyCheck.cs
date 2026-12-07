@@ -112,9 +112,10 @@ public static class SupplyCheck
     public static float BestIncome(LootSurvey survey, string item)
         => survey.Districts.Values.Select(d => RouteModel.IncomePerMinute(d, item, 1f) + (EconomyModel.EventLootPerMinute * EconomyModel.EventRolls * d.EventPerRoll.GetValueOrDefault(item))).DefaultIfEmpty(0f).Max();
 
-    /// <summary>Returns whether an item can be had some way other than looting: crafted at the base, paid by an objective or given by a trader.</summary>
+    /// <summary>Returns whether an item can be had some way other than looting: crafted at the base, foraged, paid by an objective or given by a trader.</summary>
     public static bool HasOtherSource(string item)
         => Recipes.All.Any(r => r.Output == item)
+            || ForageRules.IsForaged(item)
             || Objectives.All.Any(o => o.Reward.ContainsKey(item))
             || Enum.GetValues<District>().Any(d => TradePlan.GivePool(d).Contains(item) || TradePlan.SpecialPool(d).Any(s => s.Item == item));
 

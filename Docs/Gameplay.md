@@ -42,7 +42,7 @@ Once a base is picked a voice on the old emergency band, Harbor Watch, tells a s
 
 ## Progress and difficulty
 
-The Journal also lists every open goal (102 objectives in nine tiers), a stats page, 30 achievements with a toast when one unlocks and gentle hints for the first hours; a new game is started on Easy, Normal, Hard or Nightmare. The base shows from the street as a banner and what has been built, and outposts, stations and lost outposts carry flags, lanterns and a red cross; see `Docs/Components/Progress.md`.
+The Journal also lists every open goal (102 objectives in nine tiers), a stats page, 33 achievements with a toast when one unlocks and gentle hints for the first hours; a new game is started on Easy, Normal, Hard or Nightmare. The base shows from the street as a banner and what has been built, and outposts, stations and lost outposts carry flags, lanterns and a red cross; see `Docs/Components/Progress.md`.
 
 ## Skills, requests and notes
 
@@ -92,11 +92,19 @@ The planned districts also have their own interior props (about 44, such as serv
 
 Zombie hits can infect the player (green `Infected` in the top left, slow health drain until antiseptic, antibiotics or a medkit), and dirty `water` or `soda` can make them sick for a minute unless the Water source is connected and the purifier built; the base survivors can miss meals the same way. See `Docs/Components/Campaign.md`.
 
+## Street encounters and contracts
+
+About every 1200 px of street holds a small vignette (`Docs/Components/Encounters.md`): a traveler who wants medicine, a roadblock with a dead fuse box, a penned dog, bait that hides looters, a radio, a shrine, a wounded soldier, a gas leak, a live power line or a shuttered shop. A Radio Room or Watch Post at the base, and some safehouses, add a contract board (`Docs/Components/Contracts.md`) that lists three jobs a day (clear, fetch, deliver, escort, hunt, survey, defend, salvage) paying materials, ammo, medicine and reputation. Reputation levels 1 to 10 bring titles, better trader prices (5 percent per 3 levels) and bigger payouts, and the HUD tracks the first taken job.
+
 ## Traders, safehouses and campfires
 
 A wandering trader sets up a stall in a street every 12 to 20 minutes for 6 minutes and barters (no money): about seven deals asking items from the bag for goods, with 25 percent in the trader's favour and one rare deal; they will not trade with zombies within 300 px. One building in twelve (suburbs, midtown) or eight (later districts) is a safehouse with a safe bed, where E rests, heals and sets the respawn point and saves, and a supply cache that refills every 20 minutes. A campfire kit lights a 6 minute fire in an open street at night that heals players beside it and turns wandering zombies away; see `Docs/Components/Trade.md`.
 
 Exploration loot: street and tunnel props such as car trunks, mailboxes, dumpsters, vending machines, crates, lockers, crash carts and reliquary chests can be searched with a 2 to 4 second hold and give less than furniture (3 to 5 per 1000 px of street, tuned per district), and about one building in 14 hides a stash behind a bookcase, wall piece, rug or district fixture, found by holding E for 4 seconds at the spot and worth two to three containers (`Docs/Components/Secrets.md`).
+
+## Dogs and foraging
+
+A hungry stray waits in a street of every district after the suburbs. Holding E with canned or cooked food in the bag wins it over: one dog walks with each player (it barks a warning at zombies within 260 px, bites for a little damage and sits and wags with a yellow mark when its nose finds a hidden stash) and up to three guard the base gate, each adding 1 to raid defense. Dogs eat one meal per 40 minutes from the stash and stop fighting when hungry; see `Docs/Components/Animals.md`. Ponds, berry bushes, herb patches, mushroom logs, car wrecks, rain barrels and snares give food, scrap and clean water without searching buildings; see `Docs/Components/Foraging.md`.
 
 ## Sound
 

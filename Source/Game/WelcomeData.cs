@@ -1,0 +1,84 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>Everything the host tells a joining client once, in the welcome message: the seed and all host owned state the client cannot work out by itself. Searched keys also carry the opened locks, the found hidden stashes and the emptied safehouse caches.</summary>
+public sealed class WelcomeData
+{
+    public int Seed { get; init; }
+
+    public string Manor { get; init; } = string.Empty;
+
+    public List<string> Searched { get; init; } = [];
+
+    public Dictionary<int, DoorSave> Doors { get; init; } = [];
+
+    public List<string[]> Roster { get; init; } = [];
+
+    public PlayerSave? Player { get; init; }
+
+    public int Phase { get; init; }
+
+    public float Hour { get; init; }
+
+    public List<int> Cleared { get; init; } = [];
+
+    public List<int> ClearedRubble { get; init; } = [];
+
+    public CampaignData Campaign { get; init; } = new();
+
+    public SurvivorData Survivors { get; init; } = new();
+
+    public HostileData Hostiles { get; init; } = new();
+
+    public EliteData Elites { get; init; } = new();
+
+    public WorldEventData Events { get; init; } = new();
+
+    /// <summary>Gets the sites the world events left in the streets, with how old they are.</summary>
+    public List<EventSiteSync> Sites { get; init; } = [];
+
+    public RequestData Requests { get; init; } = new();
+
+    public ContractData Contracts { get; init; } = new();
+
+    public int Difficulty { get; init; } = 1;
+
+    public ProgressSync? Progress { get; init; }
+
+    /// <summary>Writes the welcome as the JSON text sent over the network.</summary>
+    public string ToJson()
+        => JsonSerializer.Serialize(this);
+
+    /// <summary>Reads a welcome written by <see cref="ToJson"/>, or null when the text is not one.</summary>
+    public static WelcomeData? FromJson(string json)
+        => JsonSerializer.Deserialize<WelcomeData>(json);
+}
+
+/// <summary>The progress statistics and achievements a joining client receives.</summary>
+public sealed class ProgressSync
+{
+    public ProgressData Stats { get; init; } = new();
+
+    public List<string> Achievements { get; init; } = [];
+}
+
+/// <summary>One world event site as a joining client receives it.</summary>
+public sealed class EventSiteSync
+{
+    public int Id { get; init; }
+
+    public int Kind { get; init; }
+
+    public int Zone { get; init; }
+
+    public float X { get; init; }
+
+    public float Y { get; init; }
+
+    public string Prop { get; init; } = string.Empty;
+
+    public int Seed { get; init; }
+
+    public float Age { get; init; }
+
+    public bool Opened { get; init; }
+}

@@ -129,6 +129,21 @@ public partial class GameWorld
             return eventSite;
         }
 
+        if (EncounterInteraction(zone, position) is { } encounter)
+        {
+            return encounter;
+        }
+
+        if (ContractInteraction(zone, position) is { } contract)
+        {
+            return contract;
+        }
+
+        if (NatureInteraction(zone, position) is { } nature)
+        {
+            return nature;
+        }
+
         if (StreetSearchInteraction(zone, position) is { } streetSearch)
         {
             return streetSearch;
@@ -364,7 +379,7 @@ public partial class GameWorld
         }
 
         ItemDef def = stack.Def;
-        if (TryUseTradeItem(def, slot) || TryUseCombatItem(def, slot))
+        if (TryUseTradeItem(def, slot) || TryUseCombatItem(def, slot) || TryUseForageItem(def, slot))
         {
             return;
         }

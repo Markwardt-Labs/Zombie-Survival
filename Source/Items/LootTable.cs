@@ -73,7 +73,7 @@ public static partial class LootTable
     }
 
     private static (string Id, float Weight)[] Table(ContainerKind kind)
-        => [.. BaseTable(kind), .. ItemCatalogCombat.Loot(kind)];
+        => [.. BaseTable(kind), .. ItemCatalogCombat.Loot(kind), .. ItemCatalogForage.Loot(kind)];
 
     private static (string Id, float Weight)[] BaseTable(ContainerKind kind)
         => kind switch

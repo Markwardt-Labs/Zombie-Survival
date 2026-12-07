@@ -1,0 +1,236 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>A dog in the world: a hungry stray waiting to be fed, or a befriended dog that follows its owner or guards the base. On the host it thinks and fights; elsewhere it follows snapshots.</summary>
+public sealed partial class DogActor : Node2D
+{
+    private readonly GameWorld world;
+
+    private readonly Sprite2D body = new() { Centered = false };
+
+    private readonly Sprite2D shadow = new() { Centered = true };
+
+    private readonly DogMarker marker = new();
+
+    private readonly SeededRandom random;
+
+    private readonly DogFrames frames;
+
+    private float time;
+
+    private float clipLeft;
+
+    private Vector2 puppetTarget;
+
+    private bool puppetReady;
+
+    private Vector2 lastPosition;
+
+    private bool faceRight = true;
+
+    private DogClip clip = DogClip.Idle;
+
+    public DogActor(GameWorld world, int id, DogBreed breed, string dogName, bool puppet, bool wild)
+    {
+        this.world = world;
+        Id = id;
+        Breed = breed;
+        DogName = dogName;
+        IsPuppet = puppet;
+        Wild = wild;
+        random = SeededRandom.From(id, 8020);
+        frames = DogArt.Frames(breed);
+        Health = DogRules.MaxHealth;
+        Name = $"Dog{id}";
+        shadow.Texture = ArtLibrary.Shadow(20);
+        AddChild(shadow);
+        AddChild(body);
+        AddChild(marker);
+        time = id * 0.37f;
+        if (wild)
+        {
+            SetClip(DogClip.Sit);
+        }
+
+        Show(0f);
+        lastPosition = Position;
+    }
+
+    /// <summary>Gets the id, which is the number of the stray.</summary>
+    public int Id { get; }
+
+    public DogBreed Breed { get; }
+
+    public string DogName { get; }
+
+    /// <summary>Gets whether the dog only follows snapshots of the host.</summary>
+    public bool IsPuppet { get; }
+
+    /// <summary>Gets whether the dog is still a stray.</summary>
+    public bool Wild { get; }
+
+    /// <summary>Gets or sets the name of the player it walks with.</summary>
+    public string OwnerName { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets whether the dog guards the base gate.</summary>
+    public bool AtBase { get; set; }
+
+    public int Zone { get; set; }
+
+    public float Health { get; set; }
+
+    /// <summary>Gets whether the dog lies hurt.</summary>
+    public bool Down { get; private set; }
+
+    /// <summary>Gets or sets whether the dog is hungry and so will not fight or warn.</summary>
+    public bool Hungry { get; set; }
+
+    public DogClip Clip => clip;
+
+    public bool FacingRight => faceRight;
+
+    /// <summary>Gets the direction of the zombies the dog warns about, or zero.</summary>
+    public int AlertDirection => alertLeft > 0f ? alertSide : 0;
+
+    /// <summary>Gets whether the dog sits at something its nose found.</summary>
+    public bool Sniffing { get; private set; }
+
+    /// <summary>Gets whether a speech bubble of this dog is up.</summary>
+    public bool HasBubble { get; set; }
+
+    public override void _Process(double delta)
+    {
+        float dt = (float)delta;
+        time += dt;
+        ZIndex = world.ActorLayer(Zone, Position);
+        if (IsPuppet && puppetReady)
+        {
+            UpdatePuppet(dt);
+        }
+
+        if (clipLeft > 0f)
+        {
+            clipLeft -= dt;
+        }
+
+        Show(dt);
+        bool mine = OwnerName.Length > 0 && world.Local != null && OwnerName == world.Local.DisplayName;
+        marker.Set(AlertDirection, Sniffing && mine);
+        marker.Modulate = world.City.Zones[Zone].IsStreetLike ? Colors.White : new Color(3.2f, 3.2f, 3.2f);
+    }
+
+    /// <summary>Sets what a puppet shows from a snapshot of the host.</summary>
+    public void ApplySnapshot(Vector2 position, int zone, DogClip newClip, bool right, float health, int flags)
+    {
+        if (Zone != zone)
+        {
+            Zone = zone;
+            Position = position;
+            world.OnActorZoneChanged(this, zone);
+        }
+
+        puppetTarget = position;
+        if (!puppetReady)
+        {
+            Position = position;
+            lastPosition = position;
+            puppetReady = true;
+        }
+
+        faceRight = right;
+        Health = health;
+        Down = (flags & 16) != 0;
+        Hungry = (flags & 8) != 0;
+        Sniffing = (flags & 4) != 0;
+        alertLeft = (flags & 1) != 0 ? 0.5f : 0f;
+        alertSide = (flags & 2) != 0 ? 1 : -1;
+        if (newClip == DogClip.Bark && clip != DogClip.Bark)
+        {
+            world.ShowDogBark(this);
+        }
+
+        if (newClip is DogClip.Bark or DogClip.Bite or DogClip.Sit or DogClip.Down)
+        {
+            SetClip(newClip);
+            clipLeft = 0.2f;
+        }
+        else if (clip is DogClip.Bark or DogClip.Bite or DogClip.Sit or DogClip.Down)
+        {
+            SetClip(newClip);
+        }
+    }
+
+    /// <summary>Returns the flags of the snapshot: alert, alert side, sniffing, hungry and down.</summary>
+    public int Flags()
+        => (AlertDirection != 0 ? 1 : 0) | (AlertDirection > 0 ? 2 : 0) | (Sniffing ? 4 : 0) | (Hungry ? 8 : 0) | (Down ? 16 : 0);
+
+    /// <summary>Puts the dog in a place of a zone at once.</summary>
+    public void Teleport(int zone, Vector2 position)
+    {
+        Zone = zone;
+        world.OnActorZoneChanged(this, zone);
+        Position = position;
+        path.Clear();
+        stuckTime = 0f;
+    }
+
+    private void UpdatePuppet(float dt)
+    {
+        Position = Position.DistanceTo(puppetTarget) > 140f ? puppetTarget : Position.Lerp(puppetTarget, Math.Min(1f, dt * 12f));
+        if (clip is DogClip.Idle or DogClip.Walk && clipLeft <= 0f)
+        {
+            SetClip(Position.DistanceTo(lastPosition) > 0.12f ? DogClip.Walk : DogClip.Idle);
+        }
+
+        lastPosition = Position;
+    }
+
+    private void SetClip(DogClip next)
+    {
+        if (clip == next)
+        {
+            return;
+        }
+
+        clip = next;
+        time = 0f;
+    }
+
+    private void Show(float dt)
+    {
+        _ = dt;
+        Texture2D[] list;
+        int frame;
+        switch (clip)
+        {
+            case DogClip.Walk:
+                list = frames.Walk;
+                frame = (int)(time * 10f) % list.Length;
+                break;
+            case DogClip.Sit:
+                list = frames.Sit;
+                frame = (int)(time * (Sniffing || Wild ? 3.2f : 1.6f)) % list.Length;
+                break;
+            case DogClip.Bark:
+                list = frames.Bark;
+                frame = (int)(time * 5f) % list.Length;
+                break;
+            case DogClip.Bite:
+                list = frames.Bite;
+                frame = (int)(time * 7f) % list.Length;
+                break;
+            case DogClip.Down:
+                list = frames.Down;
+                frame = 0;
+                break;
+            default:
+                list = frames.Idle;
+                frame = (int)(time * 2f) % list.Length;
+                break;
+        }
+
+        body.Texture = list[frame];
+        body.FlipH = !faceRight;
+        float feetX = faceRight ? frames.Feet.X : list[frame].GetWidth() - frames.Feet.X;
+        body.Position = new Vector2(-feetX, -frames.Feet.Y);
+    }
+}

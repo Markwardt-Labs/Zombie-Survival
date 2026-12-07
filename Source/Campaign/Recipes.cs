@@ -64,6 +64,7 @@ public static class Recipes
         new() { Output = "hammer", Station = BaseProjects.Workbench, Inputs = new() { ["planks"] = 1, ["scrap"] = 2, ["nails"] = 2 } },
         new() { Output = "spiketrap", Station = BaseProjects.Armory, Inputs = new() { ["planks"] = 2, ["nails"] = 10, ["scrap"] = 1 } },
         .. ItemCatalogCombat.Made,
+        .. ItemCatalogForage.Made,
     ];
 
     /// <summary>Returns a recipe by id, or null.</summary>

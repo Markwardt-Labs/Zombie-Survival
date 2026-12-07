@@ -10,10 +10,10 @@ public partial class GameHud
     public void OpenJournalGoals()
         => OpenJournalTab(2);
 
-    /// <summary>Opens the journal on a tab: 0 requests, 1 notes, 2 goals, 3 stats, 4 awards, 5 hints, 6 radio.</summary>
+    /// <summary>Opens the journal on a tab: 0 requests, 1 notes, 2 goals, 3 stats, 4 awards, 5 hints, 6 radio, 7 contracts.</summary>
     public void OpenJournalTab(int tab)
     {
-        journalTab = Math.Clamp(tab, 0, 6);
+        journalTab = Math.Clamp(tab, 0, 7);
         Open(new ModalPanel("Journal", BuildJournal, ClosePanel));
     }
 
@@ -61,6 +61,7 @@ public partial class GameHud
         tabs.AddChild(JournalTab(4, $"Awards {world.Achievements.Count}/{AchievementCatalog.All.Count}", 90));
         tabs.AddChild(JournalTab(5, $"Hints {world.Progress.HintsShown.Count}", 62));
         tabs.AddChild(JournalTab(6, $"Radio {world.StoryDone.Count}", 62));
+        tabs.AddChild(JournalTab(7, $"Jobs {world.Contracts.Active.Count}", 52));
     }
 
     private Control BuildProgressTab(int tab)
@@ -70,6 +71,7 @@ public partial class GameHud
             3 => BuildStats(),
             4 => BuildAwards(),
             6 => BuildRadio(),
+            7 => BuildContractsTab(),
             _ => BuildHints(),
         };
 

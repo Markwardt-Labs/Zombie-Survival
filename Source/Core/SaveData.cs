@@ -51,6 +51,9 @@ public sealed record SaveData
     /// <summary>Gets the open requests of the survivors and how loyal each has become.</summary>
     public RequestData Requests { get; init; } = new();
 
+    /// <summary>Gets the contract board of the day, the jobs taken and the reputation earned.</summary>
+    public ContractData Contracts { get; init; } = new();
+
     /// <summary>Gets the difficulty the game was started with.</summary>
     public DifficultyLevel Difficulty { get; init; } = DifficultyLevel.Normal;
 
@@ -65,6 +68,12 @@ public sealed record SaveData
 
     /// <summary>Gets whether the ending was shown after the final raid was won.</summary>
     public bool EndingSeen { get; init; }
+
+    /// <summary>Gets the befriended dogs.</summary>
+    public DogData Dogs { get; init; } = new();
+
+    /// <summary>Gets the plants picked, wrecks stripped, rain barrels and snares of the foraging places.</summary>
+    public ForageData Forage { get; init; } = new();
 
     public Dictionary<string, PlayerSave> Players { get; init; } = [];
 }

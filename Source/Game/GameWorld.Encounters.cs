@@ -1,0 +1,370 @@
+namespace Markwardt.ZombieSurvival;
+
+public partial class GameWorld
+{
+    private static readonly Color encounterColor = new(0.95f, 0.85f, 0.6f);
+
+    private readonly Dictionary<string, EncounterView> encounterViews = [];
+
+    private EncounterServices? encounterServices;
+
+    private int encounterZone = -1;
+
+    private float encounterHazardTimer;
+
+    /// <summary>Gets every street encounter of the city and what has happened at each. The state lives in the searched set, so saves and late joiners carry it.</summary>
+    public EncounterBook StreetEncounters { get; private set; } = null!;
+
+    /// <summary>Gets the clock the moving parts of encounters follow; it is the time played, so every machine is close to the same.</summary>
+    public double EncounterClock => PlayedSeconds;
+
+    private void InitEncounters()
+    {
+        StreetEncounters = new EncounterBook(EncounterPlanner.Plan(City), searchedSet);
+        encounterServices = new EncounterServices(this);
+    }
+
+    /// <summary>Runs the host rules of the encounters in the streets players stand in, keeps the drawings of the local street up to date and hurts the local player in a live hazard.</summary>
+    private void TickEncounters(float dt)
+    {
+        if (StreetEncounters == null || !built)
+        {
+            return;
+        }
+
+        if (IsHost && encounterServices != null)
+        {
+            foreach (int zone in Players.Values.Where(p => !p.Dead).Select(p => p.Zone).Distinct().ToList())
+            {
+                foreach (EncounterPlan plan in StreetEncounters.InZone(zone))
+                {
+                    EncounterRegistry.Of(plan.Kind).Tick(encounterServices, plan, StreetEncounters.State(plan), dt);
+                }
+            }
+        }
+
+        SyncEncounterViews();
+        encounterHazardTimer -= dt;
+        if (encounterHazardTimer > 0f || Local.Dead || City.Zones[Local.Zone].Kind != ZoneKind.Street)
+        {
+            return;
+        }
+
+        encounterHazardTimer = 0.6f;
+        EncounterWho who = EncounterWhoOf(Local.Position);
+        foreach (EncounterPlan plan in StreetEncounters.InZone(Local.Zone))
+        {
+            float damage = EncounterRegistry.Of(plan.Kind).Hazard(plan, StreetEncounters.State(plan), EncounterClock, who);
+            if (damage > 0f)
+            {
+                ApplyLocalPoison(damage, (int)(plan.Kind == EncounterKind.GasLeak ? HazardKind.Gas : HazardKind.Fire));
+            }
+        }
+    }
+
+    private EncounterWho EncounterWhoOf(Vector2 position)
+        => new(position, Local.Bag.CountOf, Local.Bag.Equipped?.Id);
+
+    private void SyncEncounterViews()
+    {
+        if (Local.Zone != encounterZone)
+        {
+            foreach (EncounterView view in encounterViews.Values)
+            {
+                view.Free();
+            }
+
+            encounterViews.Clear();
+            encounterZone = Local.Zone;
+        }
+
+        if (City.Zones[encounterZone].Kind != ZoneKind.Street)
+        {
+            return;
+        }
+
+        foreach (EncounterPlan plan in StreetEncounters.InZone(encounterZone))
+        {
+            EncounterState state = StreetEncounters.State(plan);
+            if (!encounterViews.TryGetValue(plan.Key, out EncounterView? view))
+            {
+                encounterViews[plan.Key] = new EncounterView(this, plan, state);
+            }
+            else if (view.Version != state.Version)
+            {
+                view.Rebuild();
+            }
+        }
+    }
+
+    private Interaction? EncounterInteraction(ZoneInfo zone, Vector2 position)
+    {
+        if (StreetEncounters == null || zone.Kind != ZoneKind.Street)
+        {
+            return null;
+        }
+
+        EncounterWho who = EncounterWhoOf(position);
+        foreach (EncounterPlan plan in StreetEncounters.InZone(zone.Id))
+        {
+            if (Math.Abs(plan.Anchor.X - position.X) > 460f)
+            {
+                continue;
+            }
+
+            EncounterAction? action = EncounterRegistry.Of(plan.Kind).Interact(plan, StreetEncounters.State(plan), who);
+            if (action != null)
+            {
+                return new Interaction { Prompt = action.Prompt, Primary = () => UseEncounter(plan, action) };
+            }
+        }
+
+        return null;
+    }
+
+    private void UseEncounter(EncounterPlan plan, EncounterAction action)
+    {
+        if (action.Step.Length == 0)
+        {
+            Hud.Banner2(action.Hint.Length > 0 ? action.Hint : action.Prompt, 4.5f);
+            return;
+        }
+
+        BeginHold(() => FinishEncounter(plan, action), action.Seconds);
+    }
+
+    private void FinishEncounter(EncounterPlan plan, EncounterAction action)
+    {
+        if (action.PayCount > 0)
+        {
+            if (Local.Bag.CountOf(action.PayItem) < action.PayCount)
+            {
+                return;
+            }
+
+            Local.Bag.Remove(action.PayItem, action.PayCount);
+            BagChanged();
+        }
+
+        if (IsHost)
+        {
+            HostEncounterAct(Local.PeerId, plan.Key, action.Step, action.PayItem, action.PayCount);
+        }
+        else
+        {
+            RpcId(1, nameof(RpcEncounterAct), plan.Key, action.Step, action.PayItem, action.PayCount);
+        }
+    }
+
+    private void HostEncounterAct(int peer, string key, string step, string payItem, int payCount)
+    {
+        EncounterState? state = StreetEncounters.Find(key);
+        if (state == null || encounterServices == null)
+        {
+            return;
+        }
+
+        bool accepted = EncounterRegistry.Of(state.Plan.Kind).Act(encounterServices, state.Plan, state, peer, step);
+        if (!accepted && payCount > 0 && payCount <= 12 && ItemCatalog.Exists(payItem))
+        {
+            SendLoot(peer, [(payItem, payCount)]);
+        }
+    }
+
+    private void MarkEncounterFlag(string key)
+    {
+        searchedSet.Add(key);
+        if (EncounterKeys.TryParse(key, out string encounter, out _) && StreetEncounters.Find(encounter) is { } state)
+        {
+            state.Touch();
+        }
+    }
+
+    private void ShowEncounterBark(int zone, Vector2 position, string text)
+    {
+        if (zone != Local.Zone)
+        {
+            return;
+        }
+
+        Node2D holder = new() { Position = position, Name = "EncounterBark" };
+        holder.AddChild(new SpeechBubble(text, 44f));
+        EntityParent(zone).AddChild(holder);
+        GetTree().CreateTimer(BarkPlan.BubbleSeconds + 0.5f).Timeout += () =>
+        {
+            if (IsInstanceValid(holder))
+            {
+                holder.QueueFree();
+            }
+        };
+    }
+
+    private void ApplyReveal(string kind)
+    {
+        if (!Enum.TryParse(kind, out SourceKind source) || !Campaign.Known().Any(d => d.Kind == source) || !City.Sources.TryGetValue(source, out int building))
+        {
+            Hud.Banner("Only static comes through", encounterColor, 3f);
+            return;
+        }
+
+        Track(source);
+        BuildingInfo target = City.Buildings[building];
+        string name = target.CustomName ?? (target.Name.Length > 0 ? target.Name : target.Type.ToString());
+        Hud.Banner($"The signal comes from {name}, {City.Zones[target.Street].Name}", encounterColor, 6f);
+        PlaySound("click", Local.Position, Local.Zone, 0.8f);
+    }
+
+    /// <summary>Returns the source the radio of an encounter points at: the nearest known source the base is not connected to, by streets and then distance along the street. Null when every known source is connected.</summary>
+    public SourceKind? NearestUnconnectedSource(int zone, Vector2 from)
+    {
+        SourceKind? best = null;
+        float bestScore = float.MaxValue;
+        foreach (SourceDef def in Campaign.Known().Where(d => !Campaign.IsConnected(d.Kind)))
+        {
+            if (!City.Sources.TryGetValue(def.Kind, out int id))
+            {
+                continue;
+            }
+
+            BuildingInfo building = City.Buildings[id];
+            int hops = City.Distance(zone, building.Street);
+            float score = ((hops < 0 ? 99 : hops) * 10000f) + (building.Street == zone ? Math.Abs(building.CenterX - from.X) : 0f);
+            if (score < bestScore)
+            {
+                bestScore = score;
+                best = def.Kind;
+            }
+        }
+
+        return best;
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcEncounterAct(string key, string step, string payItem, int payCount)
+    {
+        if (IsHost && built)
+        {
+            HostEncounterAct(Multiplayer.GetRemoteSenderId(), key, step, payItem, payCount);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcEncounterFlag(string key)
+    {
+        if (built)
+        {
+            MarkEncounterFlag(key);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcEncounterBark(int zone, float x, float y, string text)
+    {
+        if (built)
+        {
+            ShowEncounterBark(zone, new Vector2(x, y), text);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcEncounterReveal(string kind)
+    {
+        if (built)
+        {
+            ApplyReveal(kind);
+        }
+    }
+
+    // What the encounter rules may ask of the world, on the host.
+    private sealed class EncounterServices(GameWorld world) : IEncounterHost
+    {
+        public int Group => world.ZombieGroup;
+
+        public void Give(int peer, IReadOnlyList<(string Id, int Count)> loot)
+            => world.SendLoot(peer, loot.ToList());
+
+        public void Bark(int zone, Vector2 position, string text)
+        {
+            world.ShowEncounterBark(zone, position, text);
+            if (world.HasPeers)
+            {
+                world.Rpc(nameof(RpcEncounterBark), zone, position.X, position.Y, text);
+            }
+        }
+
+        public void Banner(string text)
+            => world.BroadcastBanner(text, encounterColor, 3.5f);
+
+        public void Sound(string name, int zone, Vector2 position)
+            => world.BroadcastSound(name, zone, position);
+
+        public void Flag(EncounterPlan plan, string flag)
+        {
+            string key = EncounterKeys.Flag(plan.Key, flag);
+            world.MarkEncounterFlag(key);
+            if (world.HasPeers)
+            {
+                world.Rpc(nameof(RpcEncounterFlag), key);
+            }
+        }
+
+        public void SpawnZombies(int zone, Vector2 around, int count, float min, float max)
+            => world.SpawnAround(zone, around, world.Difficulty.Zombies(count), min, max, true);
+
+        public void SpawnRaiders(int zone, IReadOnlyList<Vector2> at)
+        {
+            ZoneInfo street = world.City.Zones[zone];
+            PlayerActor? target = world.Players.Values.Where(p => !p.Dead && p.Zone == zone).OrderBy(p => p.Position.DistanceTo(at.Count > 0 ? at[0] : p.Position)).FirstOrDefault();
+            HostileBand band = new(world.nextBandId++, HostileBandKind.Caravan);
+            for (int i = 0; i < at.Count; i++)
+            {
+                Vector2 point = street.CanStand(at[i]) ? at[i] : new Vector2(at[i].X, CityMap.LaneY);
+                HostileActor hostile = world.SpawnHostile(i == 0 && world.ZombieGroup >= 3 ? HostileKind.Leader : i < 2 ? HostileKind.Raider : HostileKind.Scout, zone, point, band);
+                if (target != null)
+                {
+                    hostile.AssignTarget(target.PeerId);
+                }
+            }
+
+            world.bands.Add(band);
+        }
+
+        public void PlaceStash(int zone, Vector2 around, int seed)
+        {
+            SeededRandom random = SeededRandom.From(world.Seed, 963, seed);
+            Vector2 point = world.City.FindStreetPoint(random, zone, around, 220f, 420f) ?? around + new Vector2(240f, 0f);
+            world.AddSite(EventSiteKind.Crate, zone, point, "supply_crate");
+        }
+
+        public void Reveal(int peer, int zone, Vector2 from)
+        {
+            string kind = world.NearestUnconnectedSource(zone, from)?.ToString() ?? string.Empty;
+            if (peer == world.Multiplayer.GetUniqueId())
+            {
+                world.ApplyReveal(kind);
+            }
+            else
+            {
+                world.RpcId(peer, nameof(RpcEncounterReveal), kind);
+            }
+        }
+
+        public void Morale()
+        {
+            bool any = false;
+            foreach (SurvivorMember member in world.Survivors.Members.Where(m => m.Missed > 0))
+            {
+                member.Missed--;
+                any = true;
+            }
+
+            if (any)
+            {
+                world.BroadcastSurvivors();
+            }
+        }
+
+        public bool PlayerNear(int zone, Vector2 position, float radius)
+            => world.Players.Values.Any(p => !p.Dead && p.Zone == zone && p.Position.DistanceTo(position) <= radius);
+    }
+}

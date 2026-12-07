@@ -90,4 +90,13 @@ public enum ObjectiveStat
 
     /// <summary>One once a base is chosen.</summary>
     BaseSet,
+
+    /// <summary>Fish caught by all players.</summary>
+    FishCaught,
+
+    /// <summary>Times plants, wrecks, rain barrels and snares were gathered from.</summary>
+    Gathered,
+
+    /// <summary>Stray dogs befriended.</summary>
+    DogsBefriended,
 }

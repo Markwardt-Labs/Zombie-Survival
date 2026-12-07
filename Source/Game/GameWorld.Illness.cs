@@ -61,7 +61,7 @@ public partial class GameWorld
             NoteProgress(ProgressEvent.SafeDrink);
         }
 
-        float chance = IllnessRules.SicknessChance(item, SafeWater);
+        float chance = Math.Max(IllnessRules.SicknessChance(item, SafeWater), ForageRules.SicknessChance(item));
         if (chance > 0f && GD.Randf() < chance && Illness.Sicken(IllnessRules.SickSeconds))
         {
             Hud.Banner2("The water made you sick", 3f);

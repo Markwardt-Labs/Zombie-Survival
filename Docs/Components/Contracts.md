@@ -1,0 +1,32 @@
+# Contracts
+
+A contract board offers three jobs a day for reputation, materials, ammo and medicine. `ContractState` (host owned, mirrored on every machine) holds the board, taken jobs, reputation and counters; `ContractPlan` writes the board from `SeededRandom.From(seed, 970, day)`, so every machine gets the same jobs for the same seed, day, campaign group and difficulty.
+
+## Boards
+
+A board hangs on the back wall of the base building's first room once a Radio Room or Watch Post is built, and on about half of the safehouses (seeded). `ContractBoards.FindX` picks a wall spot that can be stood on, away from doors and furniture. E at the board opens the panel (`GameHud.Contracts.cs`, a `ModalPanel`). The board refreshes every in-game day (720 s); jobs not taken vanish, taken jobs stay.
+
+## Jobs
+
+Up to 3 jobs can be active, each lasting 2 days (3 for a defense). Kinds that the world cannot place are not offered.
+
+- Clear: put down N zombies anywhere in a district (host counts kills in `HostContractKill`).
+- Fetch: bring N items; they are paid out of the bag at hand in.
+- Deliver: the parcel goes in the bag when taken; hand it over inside a claimed outpost.
+- Escort: a survivor follows you (`GameWorld.Escort.cs`, through doors) to the door of a source building.
+- Hunt: a marked, boosted brute walks the district's streets (`ZombieActor.MakeHunted`).
+- Survey: walk to 3 flagged street spots (`ContractSites`, away from doors, gates, rubble and encounters).
+- Defend: the next raid on the base ends without a breach (`HostContractRaidHeld`).
+- Salvage: hold E 4 s (7 s without a tool) at a wreck.
+
+Finished jobs are handed in at any board. Rewards scale with the campaign group and difficulty and go to the player who hands in. Time that runs out fails the job.
+
+## Reputation
+
+Levels 1 to 10 at 0, 30, 80, 150, 240, 350, 480, 640, 830 and 1050 points, with titles Drifter, Errand Runner, Courier, Scavenger, Fixer, Trusted Hand, Road Warden, Pathfinder, Veteran and Legend of the Board. Perks: traders ask 5 percent less per 3 levels (`ContractRules.Discount`, applied when a trader visit is made, never below the value of what is given), jobs pay 10 percent more from level 5 and 20 percent from level 10.
+
+## UI, saving and sync
+
+The HUD shows one tracker line under the objective for the first taken job, and the Journal has a Jobs tab with the level, title, perks and counters. `ContractData` is in `SaveData.Contracts` and the welcome message; changes broadcast with `RpcContracts`, and clients ask with `RpcContractAction` (accept, abandon, turnin, deliver, salvage). Escort positions stream over `RpcEscort`.
+
+`-- --auto=contracts` builds a base with a board and screenshots the panel, tracker and a hand in.

@@ -157,6 +157,10 @@ public partial class GameWorld
         stats[ObjectiveStat.PlayTime] = ProgressRules.PlayUnits(PlayedSeconds);
         stats[ObjectiveStat.FinalRaid] = Campaign.Beacon == BeaconPhase.Won ? 1 : 0;
         stats[ObjectiveStat.BaseSet] = Campaign.Base >= 0 ? 1 : 0;
+        (int fish, int gathered, int dogs) = NatureStats();
+        stats[ObjectiveStat.FishCaught] = fish;
+        stats[ObjectiveStat.Gathered] = gathered;
+        stats[ObjectiveStat.DogsBefriended] = dogs;
         foreach (Achievement achievement in AchievementCatalog.Unlockable(achievements, stats))
         {
             achievements.Add(achievement.Id);
@@ -368,12 +372,5 @@ public partial class GameWorld
         {
             ShowAchievement(achievement);
         }
-    }
-
-    private sealed class ProgressSync
-    {
-        public ProgressData Stats { get; init; } = new();
-
-        public List<string> Achievements { get; init; } = [];
     }
 }

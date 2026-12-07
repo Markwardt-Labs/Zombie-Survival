@@ -1,0 +1,236 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>Paints the dogs: a side view body, painted in code from a pose and a breed palette, with four walk frames, an idle, a sit with a wagging tail, a bark, a bite and a lying down frame.</summary>
+public static class DogArt
+{
+    /// <summary>The width of a frame.</summary>
+    public static readonly int Width = 44;
+
+    /// <summary>The height of a frame.</summary>
+    public static readonly int Height = 32;
+
+    /// <summary>The x of the point that stands on the ground.</summary>
+    public static readonly int FeetX = 22;
+
+    /// <summary>The y of the point that stands on the ground.</summary>
+    public static readonly int FeetY = 30;
+
+    private static readonly Dictionary<DogBreed, DogFrames> cache = [];
+
+    /// <summary>Returns the frames of a breed, painted the first time.</summary>
+    public static DogFrames Frames(DogBreed breed)
+    {
+        if (!cache.TryGetValue(breed, out DogFrames? frames))
+        {
+            frames = Build(breed);
+            cache[breed] = frames;
+        }
+
+        return frames;
+    }
+
+    /// <summary>Paints one frame.</summary>
+    public static PixelCanvas Paint(DogBreed breed, DogPose pose)
+    {
+        PixelCanvas c = new(Width, Height);
+        DogPalette p = DogPalette.Of(breed);
+        if (pose.Lie)
+        {
+            Lying(c, p);
+        }
+        else if (pose.Sit)
+        {
+            Sitting(c, p, pose);
+        }
+        else
+        {
+            Standing(c, p, pose);
+        }
+
+        c.Outline(StreetPalette.OutlineWarm);
+        return c;
+    }
+
+    private static DogFrames Build(DogBreed breed)
+    {
+        Texture2D Make(DogPose pose)
+            => Paint(breed, pose).ToTexture();
+
+        return new DogFrames
+        {
+            Idle = [Make(new DogPose { Bob = 0 }), Make(new DogPose { Bob = 1 })],
+            Walk = [Make(new DogPose { Walk = 0f, Bob = 0 }), Make(new DogPose { Walk = 0.25f, Bob = 1 }), Make(new DogPose { Walk = 0.5f, Bob = 0 }), Make(new DogPose { Walk = 0.75f, Bob = 1 })],
+            Sit = [Make(new DogPose { Sit = true, Tail = 0 }), Make(new DogPose { Sit = true, Tail = 2 })],
+            Bark = [Make(new DogPose { HeadUp = 3, Mouth = true, Tail = 2 }), Make(new DogPose { HeadUp = 2, Mouth = false, Tail = 2 })],
+            Bite = [Make(new DogPose { Lunge = 3, Mouth = true, Walk = 0.25f }), Make(new DogPose { Lunge = 5, Mouth = false, Walk = 0.5f })],
+            Down = [Make(new DogPose { Lie = true })],
+        };
+    }
+
+    private static void Standing(PixelCanvas c, DogPalette p, DogPose pose)
+    {
+        int lean = pose.Lunge;
+        int bob = pose.Bob;
+        int up = pose.HeadUp;
+        int bodyY = 13 + bob + (lean > 0 ? 1 : 0);
+        float walk = pose.Walk;
+        Tail(c, p, 9, bodyY + 1, pose.Tail, walk >= 0f);
+
+        Legs(c, p, walk, lean, bodyY, true);
+        c.Ellipse(9, bodyY, 21, 10, p.Coat);
+        c.Ellipse(11, bodyY, 17, 4, p.Light);
+        c.Ellipse(11, bodyY + 4, 13, 6, p.Patch);
+        c.Ellipse(12, bodyY + 6, 19, 5, p.Belly);
+        c.Rect(13, bodyY + 8, 14, 2, p.Dark);
+        Legs(c, p, walk, lean, bodyY, false);
+
+        int headX = 27 + lean;
+        int headY = 6 + bob - up + (lean > 2 ? 3 : 0);
+        c.Ellipse(24 + lean, headY + 4, 7, 9, p.Coat);
+        Head(c, p, headX, headY, pose.Mouth, up > 0);
+    }
+
+    private static void Legs(PixelCanvas c, DogPalette p, float walk, int lean, int bodyY, bool far)
+    {
+        int top = bodyY + 7;
+        int bottom = 29;
+        Color color = far ? p.Dark : p.Coat;
+        Color paw = far ? p.Dark.Darkened(0.1f) : p.Belly;
+        int rear = far ? 14 : 10;
+        int front = far ? 27 : 23;
+        float phase = walk < 0f ? 0f : walk;
+        float swing = walk < 0f ? 0f : MathF.Sin(phase * MathF.Tau);
+        float swingFar = walk < 0f ? 0f : MathF.Sin((phase + 0.5f) * MathF.Tau);
+        int rearOffset = (int)MathF.Round((far ? swingFar : swing) * 3f);
+        int frontOffset = (int)MathF.Round((far ? swing : swingFar) * 3f);
+        if (lean > 0)
+        {
+            rearOffset = -2 - (far ? 0 : 1);
+            frontOffset = 3 + (far ? 0 : 1) + (lean / 3);
+        }
+
+        int rearLift = walk >= 0f && rearOffset > 1 ? 1 : 0;
+        int frontLift = walk >= 0f && frontOffset > 1 ? 1 : 0;
+        Leg(c, rear + rearOffset, top, bottom - rearLift, color, paw);
+        Leg(c, front + frontOffset, top, bottom - frontLift, color, paw);
+    }
+
+    private static void Leg(PixelCanvas c, int x, int top, int bottom, Color color, Color paw)
+    {
+        c.Rect(x, top, 3, bottom - top, color);
+        c.Rect(x, bottom - 2, 4, 2, paw);
+    }
+
+    private static void Head(PixelCanvas c, DogPalette p, int x, int y, bool mouth, bool raised)
+    {
+        c.Ellipse(x, y, 10, 9, p.Coat);
+        c.Rect(x + 1, y + 1, 7, 2, p.Light);
+        if (p.Mask)
+        {
+            c.Ellipse(x + 3, y + 3, 7, 6, p.Muzzle);
+            c.Rect(x + 4, y + 1, 2, 3, p.Dark);
+        }
+
+        int snoutY = y + 4;
+        c.Rect(x + 8, snoutY, 5, 4, p.Muzzle);
+        c.Rect(x + 12, snoutY, 2, 2, StreetPalette.Outline);
+        if (mouth)
+        {
+            c.Rect(x + 8, snoutY + 3, 5, 1, StreetPalette.Hex(0x7a1c22));
+            c.Rect(x + 8, snoutY + 4, 4, 2, p.Muzzle.Darkened(0.15f));
+            c.Set(x + 9, snoutY + 3, StreetPalette.Hex(0xf2f2ee));
+            c.Set(x + 11, snoutY + 3, StreetPalette.Hex(0xf2f2ee));
+        }
+        else
+        {
+            c.Rect(x + 8, snoutY + 3, 4, 1, p.Muzzle.Darkened(0.2f));
+        }
+
+        c.Rect(x + 6, y + 3, 1, 2, StreetPalette.Outline);
+        c.Set(x + 6, y + 3, StreetPalette.Hex(0xf6f0e0));
+        if (p.Floppy)
+        {
+            c.Polygon([new(x + 1, y + 2), new(x + 6, y + 2), new(x + 5, y + 11), new(x, y + 9)], p.Ear);
+            c.Rect(x + 1, y + 3, 1, 5, p.Ear.Lightened(0.12f));
+        }
+        else
+        {
+            c.Polygon([new(x + 1, y + 2), new(x + 3, y - 4), new(x + 6, y + 2)], p.Ear);
+            c.Polygon([new(x + 5, y + 2), new(x + 7, y - 3), new(x + 9, y + 3)], p.Ear.Darkened(0.15f));
+            c.Set(x + 3, y - 1, p.Ear.Lightened(0.25f));
+        }
+    }
+
+    private static void Tail(PixelCanvas c, DogPalette p, int x, int y, int tail, bool moving)
+    {
+        int lift = tail switch { 0 => -2, 1 => 2, _ => 7 };
+        if (moving)
+        {
+            lift = 5;
+        }
+
+        if (p.Curled)
+        {
+            c.Ellipse(x - 5, y - lift - 1, 7, 7, p.Coat);
+            c.Ellipse(x - 3, y - lift + 1, 3, 3, p.Dark);
+            c.Set(x - 4, y - lift - 1, p.TailTip);
+            return;
+        }
+
+        c.Polygon([new(x + 2, y), new(x - 3, y - lift), new(x - 5, y - lift - 1), new(x - 4, y - lift + 2), new(x + 2, y + 4)], p.Coat);
+        c.Rect(x - 5, y - lift - 1, 2, 2, p.TailTip);
+    }
+
+    private static void Sitting(PixelCanvas c, DogPalette p, DogPose pose)
+    {
+        int wag = pose.Tail;
+        if (p.Curled)
+        {
+            c.Ellipse(1, 22 - (wag == 2 ? 3 : 0), 8, 7, p.Coat);
+            c.Set(3, 23 - (wag == 2 ? 3 : 0), p.TailTip);
+        }
+        else
+        {
+            c.Polygon([new(10, 28), new(3, wag == 2 ? 22 : 27), new(1, wag == 2 ? 21 : 26), new(2, wag == 2 ? 24 : 29), new(10, 30)], p.Coat);
+            c.Rect(1, wag == 2 ? 21 : 26, 2, 2, p.TailTip);
+        }
+
+        c.Ellipse(8, 17, 15, 13, p.Coat);
+        c.Polygon([new(13, 14), new(24, 7), new(28, 12), new(25, 27), new(14, 27)], p.Coat);
+        c.Polygon([new(13, 14), new(22, 8), new(24, 11), new(15, 18)], p.Patch);
+        c.Ellipse(20, 15, 8, 14, p.Belly);
+        c.Rect(15, 24, 10, 6, p.Dark);
+        c.Rect(10, 27, 9, 3, p.Coat.Darkened(0.12f));
+        c.Rect(23, 18, 3, 11, p.Coat);
+        c.Rect(23, 27, 4, 2, p.Belly);
+        c.Rect(26, 19, 3, 10, p.Dark);
+        c.Rect(26, 27, 4, 2, p.Belly.Darkened(0.1f));
+        c.Ellipse(23, 6, 7, 9, p.Coat);
+        Head(c, p, 24, 2, false, false);
+    }
+
+    private static void Lying(PixelCanvas c, DogPalette p)
+    {
+        c.Rect(5, 25, 6, 3, p.Dark);
+        c.Polygon([new(10, 26), new(3, 27), new(1, 26), new(2, 29), new(10, 29)], p.Coat);
+        c.Ellipse(8, 19, 22, 11, p.Coat);
+        c.Ellipse(10, 19, 18, 4, p.Light);
+        c.Ellipse(11, 25, 18, 5, p.Belly);
+        c.Ellipse(13, 21, 9, 6, p.Patch);
+        c.Rect(26, 26, 7, 3, p.Dark);
+        c.Rect(27, 28, 5, 1, p.Belly);
+        c.Rect(15, 27, 5, 2, p.Dark);
+        c.Ellipse(29, 18, 11, 10, p.Coat);
+        c.Rect(36, 23, 6, 4, p.Muzzle);
+        c.Rect(40, 23, 2, 2, StreetPalette.Outline);
+        c.Rect(34, 21, 3, 1, StreetPalette.Outline);
+        if (p.Floppy)
+        {
+            c.Polygon([new(30, 19), new(35, 19), new(34, 28), new(29, 26)], p.Ear);
+        }
+        else
+        {
+            c.Polygon([new(30, 19), new(31, 13), new(35, 19)], p.Ear);
+        }
+    }
+}

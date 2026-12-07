@@ -1,0 +1,29 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>The saved and synced form of the dogs of the game.</summary>
+public sealed record DogData
+{
+    /// <summary>Gets the befriended dogs.</summary>
+    public List<DogSave> Members { get; init; } = [];
+
+    /// <summary>Gets the ids of every stray that was ever befriended, so a dog never turns up again.</summary>
+    public List<int> Adopted { get; init; } = [];
+}
+
+/// <summary>The stored form of one befriended dog.</summary>
+public sealed record DogSave
+{
+    public int Id { get; init; }
+
+    public string Breed { get; init; } = nameof(DogBreed.Mutt);
+
+    public string Name { get; init; } = string.Empty;
+
+    public string Owner { get; init; } = string.Empty;
+
+    public bool AtBase { get; init; }
+
+    public float FedLeft { get; init; } = DogRules.MealSeconds;
+
+    public float Health { get; init; } = DogRules.MaxHealth;
+}

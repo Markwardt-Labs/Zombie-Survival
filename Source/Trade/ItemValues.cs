@@ -43,6 +43,16 @@ public static class ItemValues
         ["relic"] = 9,
         ["labsample"] = 14,
         ["circuitboard"] = 8,
+        ["fishingrod"] = 10,
+        ["snare"] = 6,
+        ["berries"] = 2,
+        ["herbs"] = 3,
+        ["mushroom"] = 2,
+        ["fish"] = 3,
+        ["cookedfish"] = 7,
+        ["rabbit"] = 4,
+        ["cookedrabbit"] = 9,
+        ["mushroomstew"] = 8,
     };
 
     /// <summary>Returns the value of an item: a few set by hand, the rest from its kind and how rare it is (small stacks are rare).</summary>

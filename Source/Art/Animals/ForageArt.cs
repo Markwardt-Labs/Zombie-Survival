@@ -1,0 +1,262 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>Paints the foraging places of the streets: ponds, berry bushes, herb patches, mushroom logs, rain barrels and snares.</summary>
+public static class ForageArt
+{
+    /// <summary>The width of a pond picture.</summary>
+    public static readonly int PondWidth = 84;
+
+    /// <summary>The height of a pond picture.</summary>
+    public static readonly int PondHeight = 30;
+
+    private static readonly Dictionary<string, Texture2D> cache = [];
+
+    /// <summary>Returns the picture of a pond; its foot is the bottom middle.</summary>
+    public static Texture2D Pond(int variant)
+        => Cached($"pond{variant % 3}", () => PaintPond(variant % 3));
+
+    /// <summary>Returns the picture of a plant site, with its fruit when it is ready; its foot is the bottom middle.</summary>
+    public static Texture2D Plant(PlantKind kind, bool ready, int variant)
+        => Cached($"plant{kind}{ready}{variant % 2}", () => PaintPlant(kind, ready, variant % 2));
+
+    /// <summary>Returns the picture of a rain barrel holding from 0 to 4 units of water; its foot is the bottom middle.</summary>
+    public static Texture2D Barrel(int level)
+        => Cached($"barrel{level}", () => PaintBarrel(level));
+
+    /// <summary>Returns the picture of a snare with or without something in it.</summary>
+    public static Texture2D SnareSet(bool caught)
+        => Cached($"snare{caught}", () => PaintSnare(caught));
+
+    /// <summary>Returns the picture of a bobber floating on the water.</summary>
+    public static Texture2D Bobber()
+        => Cached("bobber", PaintBobber);
+
+    private static Texture2D Cached(string key, Func<PixelCanvas> paint)
+    {
+        if (!cache.TryGetValue(key, out Texture2D? texture))
+        {
+            texture = paint().ToTexture();
+            cache[key] = texture;
+        }
+
+        return texture;
+    }
+
+    private static PixelCanvas PaintPond(int variant)
+    {
+        PixelCanvas c = new(PondWidth, PondHeight);
+        StreetRamp stone = StreetRamp.Hex(0x7c7a78);
+        Color deep = StreetPalette.Hex(0x244c64);
+        Color mid = StreetPalette.Hex(0x3a7690);
+        Color light = StreetPalette.Hex(0x78b4c8);
+        Color glint = StreetPalette.Hex(0xd8f0f6);
+        int cx = 42;
+        c.Ellipse(2, 5, 80, 24, stone.Dark);
+        c.Ellipse(3, 4, 78, 23, stone.Mid);
+        for (int i = 0; i < 26; i++)
+        {
+            float angle = i / 26f * MathF.Tau;
+            int x = cx + (int)(MathF.Cos(angle) * 38f);
+            int y = 16 + (int)(MathF.Sin(angle) * 11.5f);
+            if ((i + variant) % 3 != 0)
+            {
+                c.Rect(x - 1, y - 1, 3, 2, i % 2 == 0 ? stone.Light : stone.Dark);
+            }
+        }
+
+        c.Ellipse(6, 6, 72, 19, deep);
+        c.Ellipse(7, 7, 70, 15, mid);
+        c.Ellipse(11, 8, 52, 8, light.WithAlpha(0.55f));
+        c.Line(18 + variant, 12, 30 + variant, 12, glint);
+        c.Line(48, 15, 58, 15, glint);
+        c.Line(30, 17, 36, 17, light);
+        c.Ellipse(55 - (variant * 6), 9, 8, 4, StreetPalette.Hex(0x4c7a3a));
+        c.Set(58 - (variant * 6), 10, StreetPalette.Hex(0xe8c8d8));
+        c.Ellipse(20, 17, 6, 3, StreetPalette.Hex(0x5a8a42));
+        for (int i = 0; i < 6; i++)
+        {
+            int x = 8 + (i * 13) + ((i + variant) % 3);
+            int y = i % 2 == 0 ? 5 : 22;
+            c.Line(x, y, x - 1, y - 6, StreetPalette.Hex(0x4a6a34));
+            c.Line(x + 2, y, x + 3, y - 5, StreetPalette.Hex(0x5e8044));
+            c.Rect(x - 1, y - 8, 2, 3, StreetPalette.Hex(0x6a4a30));
+        }
+
+        c.Outline(StreetPalette.Hex(0x1c2a30));
+        return c;
+    }
+
+    private static PixelCanvas PaintPlant(PlantKind kind, bool ready, int variant)
+    {
+        PixelCanvas c = new(40, 34);
+        switch (kind)
+        {
+            case PlantKind.Berries:
+                Bush(c, ready, variant);
+                break;
+            case PlantKind.Herbs:
+                Herbs(c, ready, variant);
+                break;
+            default:
+                Mushrooms(c, ready, variant);
+                break;
+        }
+
+        c.Outline(StreetPalette.OutlineLeaf);
+        return c;
+    }
+
+    private static void Bush(PixelCanvas c, bool ready, int variant)
+    {
+        StreetRamp leaf = ready ? StreetPalette.Leaf : StreetRamp.Hex(0x6a6a44);
+        c.Ellipse(4, 14, 32, 18, leaf.Dark);
+        c.Ellipse(6, 8, 18, 18, leaf.Mid);
+        c.Ellipse(16, 10, 18, 17, leaf.Mid);
+        c.Ellipse(9, 6, 12, 10, leaf.Light);
+        c.Ellipse(20, 8, 10, 8, leaf.Light);
+        c.Rect(17, 28, 4, 5, StreetPalette.Bark.Dark);
+        for (int i = 0; i < 9; i++)
+        {
+            int x = 7 + ((i * 7 + variant * 3) % 25);
+            int y = 10 + ((i * 5 + variant) % 17);
+            c.Set(x, y, leaf.Deep);
+            c.Set(x + 1, y + 1, leaf.Glint);
+        }
+
+        if (!ready)
+        {
+            return;
+        }
+
+        Color berry = variant == 0 ? StreetPalette.Hex(0xc02a3a) : StreetPalette.Hex(0x4a3a9a);
+        for (int i = 0; i < 9; i++)
+        {
+            int x = 8 + ((i * 11 + variant * 5) % 24);
+            int y = 10 + ((i * 7 + 3) % 15);
+            c.Rect(x, y, 2, 2, berry);
+            c.Set(x, y, berry.Lightened(0.5f));
+        }
+    }
+
+    private static void Herbs(PixelCanvas c, bool ready, int variant)
+    {
+        StreetRamp leaf = ready ? StreetRamp.Hex(0x5c8a46) : StreetRamp.Hex(0x7a7a4e);
+        c.Ellipse(8, 26, 24, 7, StreetPalette.Hex(0x5a4a30));
+        for (int i = 0; i < 9; i++)
+        {
+            int x = 8 + (i * 3);
+            int height = 12 + ((i * 5 + variant * 2) % 11);
+            c.Line(x, 29, x + ((i % 3) - 1) * 2, 29 - height, i % 2 == 0 ? leaf.Mid : leaf.Light, 2);
+            c.Ellipse(x - 2 + ((i % 3) - 1), 27 - height, 5, 4, i % 2 == 0 ? leaf.Light : leaf.Mid);
+        }
+
+        if (ready)
+        {
+            Color flower = variant == 0 ? StreetPalette.Hex(0xe8e0f4) : StreetPalette.Hex(0xb48ad8);
+            for (int i = 0; i < 4; i++)
+            {
+                c.Rect(10 + (i * 6), 8 + ((i * 7) % 9), 2, 2, flower);
+            }
+        }
+    }
+
+    private static void Mushrooms(PixelCanvas c, bool ready, int variant)
+    {
+        StreetRamp wood = StreetRamp.Hex(0x6a4c36);
+        c.Ellipse(2, 22, 36, 11, wood.Dark);
+        c.Rect(4, 23, 32, 7, wood.Mid);
+        c.Rect(4, 23, 32, 2, wood.Light);
+        c.Ellipse(1, 23, 6, 8, wood.Light);
+        c.Ellipse(2, 24, 3, 5, wood.Deep);
+        c.Line(12, 27, 18, 27, wood.Deep);
+        c.Line(24, 28, 31, 28, wood.Deep);
+        c.Ellipse(6, 29, 10, 4, StreetPalette.Hex(0x4c6a3a));
+        c.Ellipse(24, 29, 12, 4, StreetPalette.Hex(0x4c6a3a));
+        if (!ready)
+        {
+            c.Set(9, 30, StreetPalette.Hex(0x7a7a58));
+            return;
+        }
+
+        Color cap = variant == 0 ? StreetPalette.Hex(0xb4703a) : StreetPalette.Hex(0xc8b08a);
+        (int X, int Y, int W)[] heads = [(8, 14, 9), (20, 11, 11), (28, 17, 7), (14, 19, 6)];
+        foreach ((int x, int y, int w) in heads)
+        {
+            c.Rect(x + (w / 2) - 1, y + 4, 3, 22 - y - 2, StreetPalette.Hex(0xe8dcc0));
+            c.Ellipse(x, y, w, 6, cap);
+            c.Rect(x + 1, y + 1, w - 3, 1, cap.Lightened(0.35f));
+            c.Set(x + 3, y + 3, StreetPalette.Hex(0xf2ead8));
+        }
+    }
+
+    private static PixelCanvas PaintBarrel(int level)
+    {
+        PixelCanvas c = new(24, 34);
+        StreetRamp wood = StreetRamp.Hex(0x7a5a3c);
+        StreetRamp iron = StreetPalette.Iron;
+        c.Rect(4, 8, 16, 24, wood.Mid);
+        c.Ellipse(3, 14, 18, 14, wood.Mid);
+        c.Rect(4, 10, 3, 21, wood.Light);
+        c.Rect(17, 10, 3, 21, wood.Dark);
+        for (int x = 8; x < 17; x += 3)
+        {
+            c.Rect(x, 10, 1, 21, wood.Dark);
+        }
+
+        c.Rect(3, 12, 18, 2, iron.Mid);
+        c.Rect(3, 26, 18, 2, iron.Mid);
+        c.Rect(3, 12, 18, 1, iron.Light);
+        c.Ellipse(3, 4, 18, 8, wood.Dark);
+        Color water = level > 0 ? StreetPalette.Hex(0x3a7aa0).Lightened(0.05f * level) : StreetPalette.Hex(0x1c1620);
+        c.Ellipse(5, 5, 14, 5, water);
+        if (level > 0)
+        {
+            c.Line(8, 7, 13, 7, StreetPalette.Hex(0xc8e8f4));
+        }
+
+        for (int i = 0; i < ForageRules.BarrelCapacity; i++)
+        {
+            c.Rect(8 + (i * 3), 19, 2, 3, i < level ? StreetPalette.Hex(0x5ab4e0) : StreetPalette.Hex(0x3a2e28));
+        }
+
+        c.Rect(4, 31, 3, 2, StreetPalette.Hex(0x1c1620));
+        c.Rect(17, 31, 3, 2, StreetPalette.Hex(0x1c1620));
+        c.Outline(StreetPalette.OutlineWarm);
+        return c;
+    }
+
+    private static PixelCanvas PaintSnare(bool caught)
+    {
+        PixelCanvas c = new(26, 18);
+        StreetRamp wire = StreetPalette.Steel;
+        c.Rect(3, 4, 2, 12, StreetPalette.Wood.Mid);
+        c.Rect(3, 4, 1, 12, StreetPalette.Wood.Light);
+        c.Ellipse(8, 7, 14, 9, wire.Dark);
+        c.Ellipse(9, 8, 12, 7, new Color(0, 0, 0, 0));
+        c.Line(4, 6, 9, 9, wire.Mid);
+        c.Set(14, 7, wire.Glint);
+        c.Set(19, 11, wire.Glint);
+        if (caught)
+        {
+            c.Ellipse(10, 9, 10, 6, StreetPalette.Hex(0x9a8a78));
+            c.Ellipse(18, 7, 5, 5, StreetPalette.Hex(0x9a8a78));
+            c.Rect(19, 5, 1, 3, StreetPalette.Hex(0x9a8a78));
+            c.Rect(21, 5, 1, 3, StreetPalette.Hex(0x9a8a78));
+            c.Set(21, 8, StreetPalette.Outline);
+        }
+
+        c.Outline(StreetPalette.OutlineWarm);
+        return c;
+    }
+
+    private static PixelCanvas PaintBobber()
+    {
+        PixelCanvas c = new(8, 10);
+        c.Ellipse(1, 3, 6, 6, StreetPalette.Hex(0xe8e4dc));
+        c.Rect(1, 5, 6, 2, StreetPalette.Hex(0xc8342c));
+        c.Rect(3, 0, 2, 4, StreetPalette.Hex(0xc8342c));
+        c.Set(2, 4, StreetPalette.Hex(0xffffff));
+        c.Outline(StreetPalette.Outline);
+        return c;
+    }
+}

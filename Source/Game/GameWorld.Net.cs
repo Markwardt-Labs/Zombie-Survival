@@ -66,20 +66,11 @@ public partial class GameWorld
         if (IsHost && Players.TryGetValue(peer, out PlayerActor? player))
         {
             (int zone, Vector2 spot) = SavedSpot(player);
-            savedPlayers[player.DisplayName] = new PlayerSave
-            {
-                Inventory = remoteBags.GetValueOrDefault(peer) ?? new InventoryData(),
-                Skills = SavedSkills(player),
-                Notes = SavedNotes(player),
-                Health = Math.Max(40f, player.Health),
-                Zone = zone,
-                X = spot.X,
-                Y = spot.Y,
-                Respawn = SavedRespawn(player),
-            };
+            savedPlayers[player.DisplayName] = PlayerSave.Departed(savedPlayers.GetValueOrDefault(player.DisplayName), remoteBags.GetValueOrDefault(peer), SavedSkills(player), SavedNotes(player), player.Health, zone, spot, SavedRespawn(player));
             Rpc(nameof(RpcPlayerLeft), peer);
         }
 
+        remoteBags.Remove(peer);
         RemovePlayer(peer);
     }
 
@@ -284,6 +275,7 @@ public partial class GameWorld
         PlayerActor player = CreateRemotePlayer(peer, name, parsed);
         PlayerSave? saved = savedPlayers.GetValueOrDefault(name);
         HostProfileJoined(peer, saved);
+        remoteBags[peer] = saved?.Inventory ?? new InventoryData();
         List<string[]> roster = Players.Values.Select(p => new[] { p.PeerId.ToString(System.Globalization.CultureInfo.InvariantCulture), p.DisplayName, p.Look.Encode(), p.FlashlightOn ? "1" : "0" }).ToList();
         WelcomeData welcome = new()
         {
@@ -302,12 +294,15 @@ public partial class GameWorld
             Hostiles = HostileCamps.ToData(),
             Elites = Elites.ToData(),
             Events = EventsToData(),
+            Sites = EventSitesToSync(),
             Requests = Requests.ToData(),
+            Contracts = Contracts.ToData(),
             Difficulty = (int)Difficulty.Level,
             Progress = ProgressToSync(),
         };
-        RpcId(peer, nameof(RpcWelcome), JsonSerializer.Serialize(welcome));
+        RpcId(peer, nameof(RpcWelcome), welcome.ToJson());
         SendTradeState(peer);
+        HostSendNatureState(peer);
         HostSendGadgetState(peer);
         HostSendStoryState(peer);
         foreach (int other in Multiplayer.GetPeers())
@@ -323,7 +318,7 @@ public partial class GameWorld
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void RpcWelcome(string json)
     {
-        WelcomeData? welcome = JsonSerializer.Deserialize<WelcomeData>(json);
+        WelcomeData? welcome = WelcomeData.FromJson(json);
         if (welcome == null || built)
         {
             return;
@@ -338,7 +333,9 @@ public partial class GameWorld
         HostileCamps.Load(welcome.Hostiles);
         Elites.Load(welcome.Elites);
         LoadEvents(welcome.Events);
+        LoadEventSites(welcome.Sites);
         Requests.Load(welcome.Requests);
+        Contracts.Load(welcome.Contracts);
         LoadProgressSync(welcome.Progress);
         foreach (string key in welcome.Searched)
         {
@@ -637,44 +634,5 @@ public partial class GameWorld
         {
             remoteBags[peer] = data;
         }
-    }
-
-    private sealed class WelcomeData
-    {
-        public int Seed { get; init; }
-
-        public string Manor { get; init; } = string.Empty;
-
-        public List<string> Searched { get; init; } = [];
-
-        public Dictionary<int, DoorSave> Doors { get; init; } = [];
-
-        public List<string[]> Roster { get; init; } = [];
-
-        public PlayerSave? Player { get; init; }
-
-        public int Phase { get; init; }
-
-        public float Hour { get; init; }
-
-        public List<int> Cleared { get; init; } = [];
-
-        public List<int> ClearedRubble { get; init; } = [];
-
-        public CampaignData Campaign { get; init; } = new();
-
-        public SurvivorData Survivors { get; init; } = new();
-
-        public HostileData Hostiles { get; init; } = new();
-
-        public EliteData Elites { get; init; } = new();
-
-        public WorldEventData Events { get; init; } = new();
-
-        public RequestData Requests { get; init; } = new();
-
-        public int Difficulty { get; init; } = 1;
-
-        public ProgressSync? Progress { get; init; }
     }
 }

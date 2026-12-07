@@ -1,0 +1,591 @@
+namespace Markwardt.ZombieSurvival;
+
+public partial class GameWorld
+{
+    private static readonly Color contractColor = new(0.6f, 0.85f, 0.95f);
+
+    private readonly Dictionary<int, float> boardSpots = [];
+
+    private readonly Dictionary<int, int> hunted = [];
+
+    private Dictionary<District, IReadOnlyList<ContractSpot>> contractSites = [];
+
+    private float? baseBoardX;
+
+    private ContractBoardView? boardView;
+
+    private readonly List<Node2D> contractNodes = [];
+
+    private string contractNodeStamp = string.Empty;
+
+    private float contractCheck;
+
+    private float contractTrack;
+
+    private bool contractsDirty;
+
+    private int boardZone = -1;
+
+    /// <summary>Gets the board of the day, the jobs taken and the reputation of the players. The host decides and every machine mirrors it.</summary>
+    public ContractState Contracts { get; } = new();
+
+    /// <summary>Gets whether the base has a contract board: it needs a Radio Room or a Watch Post.</summary>
+    public bool BaseBoardUnlocked => Campaign.Base >= 0 && (Campaign.HasProject(BaseProjects.RadioRoom) || Campaign.HasProject(BaseProjects.WatchPost));
+
+    /// <summary>Gets the seconds until the board is written again.</summary>
+    public float BoardRefreshSeconds => (float)(DayCycle.DayLength - (PlayedSeconds % DayCycle.DayLength));
+
+    /// <summary>Returns the name of a building for a job.</summary>
+    public string ContractPlace(int building)
+        => building < 0 || building >= City.Buildings.Count ? "an unknown place" : City.Buildings[building].CustomName ?? City.Buildings[building].Name;
+
+    /// <summary>Returns the x of the contract board of a room, or null when it has none.</summary>
+    public float? BoardX(ZoneInfo zone)
+    {
+        if (!zone.IsRoom)
+        {
+            return null;
+        }
+
+        if (boardSpots.TryGetValue(zone.Id, out float spot))
+        {
+            return spot;
+        }
+
+        if (BaseBoardUnlocked && City.Buildings[Campaign.Base].Rooms.Count > 0 && City.Buildings[Campaign.Base].Rooms[0] == zone.Id)
+        {
+            baseBoardX ??= ContractBoards.FindX(zone, zone.Width * 0.62f);
+            return baseBoardX;
+        }
+
+        return null;
+    }
+
+    /// <summary>Asks the host to take, give up or hand in a job. A fetch hands its items in from the bag of the player, which leave the bag first and come back if the host refuses.</summary>
+    public void ContractAction(string action, int id)
+    {
+        Contract? job = Contracts.Find(id);
+        string item = string.Empty;
+        int count = 0;
+        if (action == "turnin" && job is { Kind: ContractKind.Fetch })
+        {
+            if (Local.Bag.CountOf(job.Item) < job.Count)
+            {
+                Hud.Banner2("You do not carry enough for this job", 3f);
+                return;
+            }
+
+            item = job.Item;
+            count = job.Count;
+            Local.Bag.Remove(item, count);
+            BagChanged();
+        }
+
+        SendContractAction(action, id, item, count);
+    }
+
+    private void SendContractAction(string action, int id, string item, int count)
+    {
+        if (IsHost)
+        {
+            HostContractAction(Local.PeerId, action, id, item, count);
+        }
+        else
+        {
+            RpcId(1, nameof(RpcContractAction), action, id, item, count);
+        }
+    }
+
+    private void InitContracts()
+    {
+        contractSites = ContractSites.Plan(City, StreetEncounters.Plans);
+        foreach (SafehousePlan plan in Safehouses)
+        {
+            if (SeededRandom.From(Seed, 972, plan.Building).Chance(0.5f) && ContractBoards.FindX(City.Zones[plan.Zone], plan.Bed.X + 90f) is { } x)
+            {
+                boardSpots[plan.Zone] = x;
+            }
+        }
+    }
+
+    private ContractContext ContractContextNow(int day)
+    {
+        List<int> outposts = Campaign.Outposts.Where(o => !CampaignState.IsRouteNode(o) && o >= 0 && o < City.Buildings.Count && City.Buildings[o].Rooms.Count > 0).Order().ToList();
+        List<int> destinations = Campaign.Known().Select(d => City.Sources.GetValueOrDefault(d.Kind, -1)).Where(b => b >= 0 && b != Campaign.Base && City.Buildings[b].Rooms.Count > 0).Distinct().Order().ToList();
+        return new ContractContext
+        {
+            Seed = Seed,
+            Day = day,
+            Group = ZombieGroup,
+            Difficulty = Difficulty.Level,
+            Districts = City.Zones.Where(z => z.Kind == ZoneKind.Street).Select(z => z.District).Distinct().Order().ToList(),
+            Sites = contractSites,
+            Outposts = outposts,
+            Destinations = destinations,
+            CanDefend = Campaign.Base >= 0 && Campaign.Threat() > 0,
+        };
+    }
+
+    private void TickContracts(float dt)
+    {
+        if (!built || contractSites == null)
+        {
+            return;
+        }
+
+        Contracts.Tick(dt);
+        if (IsHost)
+        {
+            int day = (int)(PlayedSeconds / DayCycle.DayLength);
+            if (day != Contracts.Day)
+            {
+                Contracts.NewBoard(day, ContractPlan.Board(ContractContextNow(day)));
+                BroadcastContracts();
+            }
+
+            TickEscort(dt);
+            contractCheck -= dt;
+            if (contractCheck <= 0f)
+            {
+                contractCheck = 0.5f;
+                HostContractCheck();
+            }
+        }
+
+        SyncBoardView();
+        SyncContractNodes();
+        SyncEscortNode();
+        contractTrack -= dt;
+        if (contractTrack <= 0f)
+        {
+            contractTrack = 0.4f;
+            Hud.SetContractTracker(TrackerText());
+        }
+    }
+
+    private string TrackerText()
+    {
+        Contract? job = Contracts.Active.OrderBy(c => c.Ready ? 1 : 0).ThenBy(c => c.Left).FirstOrDefault();
+        return job == null ? string.Empty : ContractText.Tracker(job, ContractPlace, Local.Bag.CountOf);
+    }
+
+    private void HostContractCheck()
+    {
+        bool changed = contractsDirty;
+        contractsDirty = false;
+        foreach (Contract job in Contracts.Active.ToList())
+        {
+            if (job.Left <= 0f)
+            {
+                Contracts.Fail(job);
+                BroadcastBanner($"Contract expired: {ContractText.Short(job, ContractPlace)}", UiKit.Danger, 4f);
+                changed = true;
+                continue;
+            }
+
+            if (job.Ready)
+            {
+                continue;
+            }
+
+            changed |= job.Kind switch
+            {
+                ContractKind.Survey => CheckSurvey(job),
+                ContractKind.Hunt => CheckHunt(job),
+                ContractKind.Escort => CheckEscort(job),
+                _ => false,
+            };
+        }
+
+        if (changed)
+        {
+            BroadcastContracts();
+        }
+    }
+
+    private bool CheckSurvey(Contract job)
+    {
+        bool changed = false;
+        foreach (ContractSpot spot in job.Spots.Where(s => !s.Done))
+        {
+            if (Players.Values.Any(p => !p.Dead && p.Zone == spot.Zone && Math.Abs(p.Position.X - spot.X) < 56f && Math.Abs(p.Position.Y - spot.Y) < 44f))
+            {
+                spot.Done = true;
+                job.Progress = job.Spots.Count(s => s.Done);
+                BroadcastSound("pickup", spot.Zone, spot.Point);
+                BroadcastBanner(job.Ready ? "Survey finished: report at a board" : $"Survey spot marked  {job.Progress} / {job.Goal}", contractColor, 3f);
+                changed = true;
+            }
+        }
+
+        return changed;
+    }
+
+    private bool CheckHunt(Contract job)
+    {
+        if (hunted.TryGetValue(job.Id, out int id) && Zombies.TryGetValue(id, out ZombieActor? alive) && alive.Alive)
+        {
+            return false;
+        }
+
+        PlayerActor? target = Players.Values.FirstOrDefault(p => !p.Dead && City.Zones[p.Zone].Kind == ZoneKind.Street && City.Zones[p.Zone].District == job.District);
+        if (target == null)
+        {
+            return false;
+        }
+
+        SeededRandom random = SeededRandom.From(job.Seed, (int)PlayedSeconds);
+        Vector2? point = City.FindStreetPoint(random, target.Zone, target.Position, 420f, 760f);
+        if (point == null)
+        {
+            return false;
+        }
+
+        ZombieActor brute = SpawnZombie(ZombieKind.Brute, target.Zone, point.Value);
+        brute.MakeHunted(ZombieGroup);
+        hunted[job.Id] = brute.Id;
+        BroadcastBanner($"The marked brute of {ContractText.DistrictName(job.District)} is near", UiKit.Danger, 4f);
+        BroadcastSound("groan", target.Zone, point.Value);
+        return false;
+    }
+
+    private bool CheckEscort(Contract job)
+    {
+        if (escortJob != job.Id)
+        {
+            PlayerActor? leader = Players.Values.Where(p => !p.Dead).OrderBy(p => p.Position.DistanceTo(escortPos)).FirstOrDefault();
+            if (leader != null)
+            {
+                StartEscort(job, leader);
+            }
+
+            return false;
+        }
+
+        BuildingInfo destination = City.Buildings[job.Building];
+        if (escortZone == destination.Street && Math.Abs(escortPos.X - destination.DoorX) < 90f)
+        {
+            job.Progress = 1;
+            escortJob = -1;
+            BroadcastBanner($"{job.Person} has arrived: report at a board", contractColor, 4f);
+            BroadcastCue("objective", 0.6f);
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Counts a zombie put down toward the clear and hunt jobs (host only).</summary>
+    private void HostContractKill(ZombieActor zombie)
+    {
+        District district = City.Zones[zombie.Zone].District;
+        foreach (Contract job in Contracts.Active)
+        {
+            if (job.Ready)
+            {
+                continue;
+            }
+
+            if (job.Kind == ContractKind.Clear && job.District == district)
+            {
+                job.Progress++;
+                contractsDirty = true;
+            }
+            else if (job.Kind == ContractKind.Hunt && hunted.TryGetValue(job.Id, out int id) && id == zombie.Id)
+            {
+                job.Progress = 1;
+                contractsDirty = true;
+                BroadcastBanner("The marked brute is down: report at a board", contractColor, 4f);
+            }
+        }
+    }
+
+    /// <summary>Tells the contracts that a raid ended without the base being breached (host only).</summary>
+    private void HostContractRaidHeld()
+    {
+        foreach (Contract job in Contracts.Active.Where(c => c.Kind == ContractKind.Defend && !c.Ready))
+        {
+            job.Progress = 1;
+            contractsDirty = true;
+        }
+    }
+
+    private void HostContractAction(int peer, string action, int id, string payItem, int payCount)
+    {
+        Contract? job = action == "accept" ? Contracts.Find(id) : Contracts.FindActive(id);
+        bool done = false;
+        switch (action)
+        {
+            case "accept" when job != null && Contracts.Offers.Contains(job) && !Contracts.Full:
+                done = AcceptContract(peer, id);
+                break;
+            case "abandon" when job != null:
+                Contracts.Abandon(id);
+                if (escortJob == id)
+                {
+                    escortJob = -1;
+                }
+
+                done = true;
+                break;
+            case "turnin" when job != null && (job.Kind == ContractKind.Fetch ? payItem == job.Item && payCount >= job.Count : job.Ready):
+                done = TurnInContract(peer, job);
+                break;
+            case "deliver" when job is { Kind: ContractKind.Deliver, Ready: false } && payItem == job.Item && payCount >= job.Count:
+                job.Progress = 1;
+                BroadcastBanner("Parcel delivered: report at a board", contractColor, 4f);
+                done = true;
+                break;
+            case "salvage" when job is { Kind: ContractKind.Salvage, Ready: false }:
+                job.Spots[0].Done = true;
+                job.Progress = 1;
+                SendLoot(peer, [("scrap", 3), (ZombieGroup >= 2 ? "gears" : "nails", 2)]);
+                BroadcastBanner("The wreck is stripped: report at a board", contractColor, 4f);
+                done = true;
+                break;
+        }
+
+        if (!done && payCount > 0 && payCount <= 40 && ItemCatalog.Exists(payItem))
+        {
+            SendLoot(peer, [(payItem, payCount)]);
+        }
+
+        if (done)
+        {
+            BroadcastContracts();
+        }
+    }
+
+    private bool AcceptContract(int peer, int id)
+    {
+        Contract? job = Contracts.Accept(id);
+        if (job == null)
+        {
+            return false;
+        }
+
+        job.Left = job.Total;
+        if (job.Kind == ContractKind.Deliver)
+        {
+            SendLoot(peer, [(job.Item, job.Count)]);
+        }
+        else if (job.Kind == ContractKind.Escort && GetPlayer(peer) is { } leader)
+        {
+            StartEscort(job, leader);
+        }
+
+        BroadcastCue("ping", 0.6f);
+        BroadcastBanner($"Contract taken: {ContractText.Short(job, ContractPlace)}", contractColor, 3f);
+        return true;
+    }
+
+    private bool TurnInContract(int peer, Contract job)
+    {
+        int before = Contracts.Level;
+        Dictionary<string, int> paid = ContractPlan.PaidReward(job, before);
+        bool leveled = Contracts.Complete(job);
+        SendLoot(peer, paid.Select(p => (p.Key, p.Value)).ToList());
+        BroadcastBanner($"Contract done: {ContractText.Short(job, ContractPlace)}", contractColor, 4f);
+        BroadcastCue("objective", 0.7f);
+        if (leveled)
+        {
+            BroadcastBanner($"Reputation level {Contracts.Level}: {ContractRules.TitleOf(Contracts.Level)}", UiKit.Accent, 5f);
+            BroadcastNotice($"Contract reputation level {Contracts.Level}, {ContractRules.TitleOf(Contracts.Level)}. {ContractRules.PerkAt(Contracts.Level) ?? "The board knows your name."}");
+        }
+
+        hunted.Remove(job.Id);
+        return true;
+    }
+
+    private void BroadcastContracts()
+    {
+        OnContractsChanged();
+        if (HasPeers)
+        {
+            Rpc(nameof(RpcContracts), JsonSerializer.Serialize(Contracts.ToData()));
+        }
+    }
+
+    private void OnContractsChanged()
+    {
+        Hud.RefreshContracts();
+        Hud.RefreshJournal();
+        Hud.SetContractTracker(TrackerText());
+    }
+
+    private Interaction? ContractInteraction(ZoneInfo zone, Vector2 position)
+    {
+        if (zone.IsRoom)
+        {
+            if (BoardX(zone) is { } x && Math.Abs(position.X - x) <= 30f && position.Y - zone.Floor.Position.Y <= 46f)
+            {
+                return new Interaction { Prompt = "E  Read the contract board", Primary = Hud.OpenContracts };
+            }
+
+            return DeliveryInteraction(zone, position);
+        }
+
+        if (zone.Kind != ZoneKind.Street)
+        {
+            return null;
+        }
+
+        foreach (Contract job in Contracts.Active.Where(c => c.Kind == ContractKind.Salvage && !c.Ready))
+        {
+            ContractSpot spot = job.Spots[0];
+            if (spot.Zone == zone.Id && Math.Abs(position.X - spot.X) <= 50f && Math.Abs(position.Y - (spot.Y + 9f)) <= 24f)
+            {
+                int id = job.Id;
+                float seconds = Local.Bag.CountOf("wrench") + Local.Bag.CountOf("crowbar") + Local.Bag.CountOf("tireiron") > 0 ? 4f : 7f;
+                return new Interaction { Prompt = "E  Hold to strip the wreck for parts", Primary = () => BeginHold(() => SendContractAction("salvage", id, string.Empty, 0), seconds) };
+            }
+        }
+
+        return null;
+    }
+
+    private Interaction? DeliveryInteraction(ZoneInfo zone, Vector2 position)
+    {
+        foreach (Contract job in Contracts.Active.Where(c => c.Kind == ContractKind.Deliver && !c.Ready))
+        {
+            if (City.Zones[zone.Id].BuildingId != job.Building || !DeliverySpot(zone).Reaches(position))
+            {
+                continue;
+            }
+
+            int id = job.Id;
+            string item = job.Item;
+            int count = job.Count;
+            if (Local.Bag.CountOf(item) < count)
+            {
+                return new Interaction { Prompt = $"The outpost waits for {count} {ItemCatalog.Get(item).Name}", Primary = () => Hud.Banner2("Bring the parcel you took with the job", 3f) };
+            }
+
+            return new Interaction
+            {
+                Prompt = "E  Hand over the parcel",
+                Primary = () => BeginHold(
+                    () =>
+                    {
+                        if (Local.Bag.CountOf(item) >= count)
+                        {
+                            Local.Bag.Remove(item, count);
+                            BagChanged();
+                            SendContractAction("deliver", id, item, count);
+                        }
+                    },
+                    1.5f),
+            };
+        }
+
+        return null;
+    }
+
+    private static EncounterSpot DeliverySpot(ZoneInfo room)
+    {
+        GateInfo? door = room.Gates.FirstOrDefault(g => g.Kind == GateKind.FrontDoor) ?? room.Gates.FirstOrDefault();
+        Vector2 from = door == null ? new Vector2(room.Width / 2f, room.Floor.Position.Y + 30f) : room.Arrival(door);
+        float toward = from.X < room.Width / 2f ? 1f : -1f;
+        Vector2 point = new(Math.Clamp(from.X + (toward * 110f), 40f, room.Width - 40f), from.Y);
+        return new EncounterSpot("delivery", point, 40f, 40f);
+    }
+
+    private void SyncBoardView()
+    {
+        float? x = BoardX(City.Zones[Local.Zone]);
+        if (x == null || Local.Zone != boardZone || boardView == null || !IsInstanceValid(boardView) || Math.Abs(boardView.Position.X - x.Value) > 1f)
+        {
+            if (boardView != null && IsInstanceValid(boardView))
+            {
+                boardView.GetParent()?.RemoveChild(boardView);
+                boardView.QueueFree();
+            }
+
+            boardView = null;
+            boardZone = Local.Zone;
+            if (x != null)
+            {
+                boardView = new ContractBoardView { Position = new Vector2(x.Value, City.Zones[Local.Zone].Floor.Position.Y + 3f) };
+                EntityParent(Local.Zone).AddChild(boardView);
+            }
+        }
+    }
+
+    private void SyncContractNodes()
+    {
+        ZoneInfo zone = City.Zones[Local.Zone];
+        string stamp = string.Empty;
+        List<(Contract Job, ContractSpot Spot)> wanted = [];
+        if (zone.Kind == ZoneKind.Street)
+        {
+            foreach (Contract job in Contracts.Active.Where(c => c.Kind is ContractKind.Survey or ContractKind.Salvage && !c.Ready))
+            {
+                wanted.AddRange(job.Spots.Where(s => s.Zone == zone.Id && (!s.Done || job.Kind == ContractKind.Salvage)).Select(s => (job, s)));
+            }
+
+            stamp = $"{zone.Id}|{string.Join(",", wanted.Select(w => $"{w.Job.Id}:{w.Spot.X}:{w.Spot.Done}"))}";
+        }
+
+        if (stamp == contractNodeStamp)
+        {
+            return;
+        }
+
+        contractNodeStamp = stamp;
+        foreach (Node2D node in contractNodes.Where(IsInstanceValid))
+        {
+            node.GetParent()?.RemoveChild(node);
+            node.QueueFree();
+        }
+
+        contractNodes.Clear();
+        foreach ((Contract job, ContractSpot spot) in wanted)
+        {
+            Node2D holder = new() { Position = spot.Point, Name = $"Contract{job.Id}" };
+            if (job.Kind == ContractKind.Survey)
+            {
+                Texture2D flag = ContractArt.SurveyFlag().ToTexture();
+                holder.AddChild(new Sprite2D { Texture = flag, Centered = false, Position = new Vector2(-(flag.GetWidth() / 2), -flag.GetHeight()) });
+            }
+            else
+            {
+                string prop = WreckProp(job.District, job.Seed);
+                holder.AddChild(new Sprite2D { Texture = ArtLibrary.Shadow(70), Position = new Vector2(0, -2), ZIndex = -1, Modulate = new Color(1, 1, 1, 0.8f) });
+                Texture2D wreck = ArtLibrary.StreetProp(prop, job.Seed);
+                holder.AddChild(new Sprite2D { Texture = wreck, Centered = false, Position = new Vector2(-(wreck.GetWidth() / 2), -wreck.GetHeight()), Modulate = spot.Done ? new Color(0.55f, 0.55f, 0.55f) : Colors.White });
+            }
+
+            EntityParent(zone.Id).AddChild(holder);
+            contractNodes.Add(holder);
+        }
+    }
+
+    private static string WreckProp(District district, int seed)
+        => district switch
+        {
+            District.Military => seed % 2 == 0 ? "army_jeep" : "army_truck",
+            District.Medical => "ambulance_wreck",
+            District.Industrial or District.Waterfront => seed % 2 == 0 ? "truck" : "car_van",
+            _ => seed % 2 == 0 ? "burned_car" : "car_wreck",
+        };
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcContractAction(string action, int id, string payItem, int payCount)
+    {
+        if (IsHost && built)
+        {
+            HostContractAction(Multiplayer.GetRemoteSenderId(), action, id, payItem, payCount);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcContracts(string json)
+    {
+        ContractData? data = JsonSerializer.Deserialize<ContractData>(json);
+        if (data != null && built)
+        {
+            Contracts.Load(data);
+            OnContractsChanged();
+        }
+    }
+}

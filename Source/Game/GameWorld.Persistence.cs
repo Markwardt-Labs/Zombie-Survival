@@ -51,6 +51,7 @@ public partial class GameWorld
             Elites = Elites.ToData(),
             Events = EventsToData(),
             Requests = Requests.ToData(),
+            Contracts = Contracts.ToData(),
             GateHealth = Manor.GateHealth,
             DirectorCycle = director.Cycle,
             HordesSurvived = director.HordesSurvived,
@@ -60,6 +61,8 @@ public partial class GameWorld
             Achievements = achievements.Order().ToList(),
             StoryDone = storyDone.Order().ToList(),
             EndingSeen = endingSeen,
+            Dogs = Dogs.ToData(),
+            Forage = Forage.ToData(),
             Players = players,
         };
     }
@@ -89,8 +92,11 @@ public partial class GameWorld
         Survivors.Load(save.Survivors);
         HostileCamps.Load(save.Hostiles);
         Elites.Load(save.Elites);
+        Dogs.Load(save.Dogs);
+        Forage.Load(save.Forage);
         LoadEvents(save.Events);
         Requests.Load(save.Requests);
+        Contracts.Load(save.Contracts);
         LoadProgressSave(save);
         LoadStorySave(save);
         Manor.GateHealth = save.GateHealth >= 0 ? save.GateHealth : Manor.MaxGateHealth;

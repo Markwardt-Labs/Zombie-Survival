@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The thirty achievements and the pure rule for which of them a snapshot of the counters unlocks.</summary>
+/// <summary>The achievements and the pure rule for which of them a snapshot of the counters unlocks.</summary>
 public static class AchievementCatalog
 {
     public static IReadOnlyList<Achievement> All { get; } =
@@ -35,6 +35,9 @@ public static class AchievementCatalog
         new() { Id = "night_owl", Name = "Night Owl", Description = "Live through 10 nights.", Stat = ObjectiveStat.Nights, Target = 10 },
         new() { Id = "clean_living", Name = "Clean Living", Description = "Drink safe water 10 times.", Stat = ObjectiveStat.SafeWater, Target = 10 },
         new() { Id = "mad_scientist", Name = "Mad Scientist", Description = "Research all 8 zombie powers.", Stat = ObjectiveStat.Powers, Target = 8 },
+        new() { Id = "gone_fishing", Name = "Gone Fishing", Description = "Catch 10 fish.", Stat = ObjectiveStat.FishCaught, Target = 10 },
+        new() { Id = "forager", Name = "Forager", Description = "Gather from plants, wrecks, rain barrels and snares 25 times.", Stat = ObjectiveStat.Gathered, Target = 25 },
+        new() { Id = "mans_best_friend", Name = "Man's Best Friend", Description = "Win the trust of a stray dog.", Stat = ObjectiveStat.DogsBefriended, Target = 1 },
     ];
 
     /// <summary>Returns the achievement with an id, or null.</summary>

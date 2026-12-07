@@ -35,22 +35,22 @@ public sealed record ZombieStats
     public static ZombieStats For(ZombieKind kind)
         => kind switch
         {
-            ZombieKind.Runner => new ZombieStats { Health = 26, Speed = 70, Damage = 7, Cooldown = 0.95f, Detect = 270, Reach = 15, DoorDamage = 4, Resist = 0f, Tenacity = 0.9f },
-            ZombieKind.Brute => new ZombieStats { Health = 150, Speed = 32, Damage = 24, Cooldown = 1.9f, Detect = 200, Reach = 22, DoorDamage = 18, Resist = 0.75f, Tenacity = 2.5f },
-            ZombieKind.Riot => new ZombieStats { Health = 90, Speed = 22, Damage = 14, Cooldown = 1.6f, Detect = 190, Reach = 19, DoorDamage = 8, Resist = 0.7f, Tenacity = 2.0f, Armor = 0.6f },
-            ZombieKind.Screamer => new ZombieStats { Health = 30, Speed = 36, Damage = 7, Cooldown = 1.3f, Detect = 330, Reach = 15, DoorDamage = 3, Resist = 0f, Tenacity = 0.8f, Standoff = 150f },
-            ZombieKind.Bloater => new ZombieStats { Health = 110, Speed = 18, Damage = 10, Cooldown = 1.8f, Detect = 190, Reach = 20, DoorDamage = 7, Resist = 0.5f, Tenacity = 1.5f },
-            ZombieKind.Crawler => new ZombieStats { Health = 34, Speed = 36, Damage = 6, Cooldown = 1.5f, Detect = 220, Reach = 15, DoorDamage = 3, Resist = 0f, Tenacity = 1.2f },
-            ZombieKind.Burned => new ZombieStats { Health = 34, Speed = 62, Damage = 9, Cooldown = 1.0f, Detect = 260, Reach = 15, DoorDamage = 4, Resist = 0f, Tenacity = 0.9f },
-            ZombieKind.Stalker => new ZombieStats { Health = 38, Speed = 58, Damage = 11, Cooldown = 1.1f, Detect = 150, Reach = 15, DoorDamage = 3, Resist = 0f, Tenacity = 1.0f },
-            ZombieKind.Soldier => new ZombieStats { Health = 130, Speed = 28, Damage = 18, Cooldown = 1.5f, Detect = 210, Reach = 19, DoorDamage = 7, Resist = 0.65f, Tenacity = 2.2f, Armor = 0.4f },
-            ZombieKind.Drowned => new ZombieStats { Health = 64, Speed = 40, Damage = 8, Cooldown = 1.2f, Detect = 210, Reach = 16, DoorDamage = 4, Resist = 0.2f, Tenacity = 1.2f },
+            ZombieKind.Runner => new ZombieStats { Health = 26, Speed = 108, Damage = 7, Cooldown = 0.95f, Detect = 270, Reach = 15, DoorDamage = 4, Resist = 0f, Tenacity = 0.9f },
+            ZombieKind.Brute => new ZombieStats { Health = 150, Speed = 60, Damage = 24, Cooldown = 1.9f, Detect = 200, Reach = 22, DoorDamage = 18, Resist = 0.75f, Tenacity = 2.5f },
+            ZombieKind.Riot => new ZombieStats { Health = 90, Speed = 54, Damage = 14, Cooldown = 1.6f, Detect = 190, Reach = 19, DoorDamage = 8, Resist = 0.7f, Tenacity = 2.0f, Armor = 0.6f },
+            ZombieKind.Screamer => new ZombieStats { Health = 30, Speed = 62, Damage = 7, Cooldown = 1.3f, Detect = 330, Reach = 15, DoorDamage = 3, Resist = 0f, Tenacity = 0.8f, Standoff = 150f },
+            ZombieKind.Bloater => new ZombieStats { Health = 110, Speed = 44, Damage = 10, Cooldown = 1.8f, Detect = 190, Reach = 20, DoorDamage = 7, Resist = 0.5f, Tenacity = 1.5f },
+            ZombieKind.Crawler => new ZombieStats { Health = 34, Speed = 44, Damage = 6, Cooldown = 1.5f, Detect = 220, Reach = 15, DoorDamage = 3, Resist = 0f, Tenacity = 1.2f },
+            ZombieKind.Burned => new ZombieStats { Health = 34, Speed = 100, Damage = 9, Cooldown = 1.0f, Detect = 260, Reach = 15, DoorDamage = 4, Resist = 0f, Tenacity = 0.9f },
+            ZombieKind.Stalker => new ZombieStats { Health = 38, Speed = 94, Damage = 11, Cooldown = 1.1f, Detect = 150, Reach = 15, DoorDamage = 3, Resist = 0f, Tenacity = 1.0f },
+            ZombieKind.Soldier => new ZombieStats { Health = 130, Speed = 62, Damage = 18, Cooldown = 1.5f, Detect = 210, Reach = 19, DoorDamage = 7, Resist = 0.65f, Tenacity = 2.2f, Armor = 0.4f },
+            ZombieKind.Drowned => new ZombieStats { Health = 64, Speed = 64, Damage = 8, Cooldown = 1.2f, Detect = 210, Reach = 16, DoorDamage = 4, Resist = 0.2f, Tenacity = 1.2f },
             ZombieKind.HiveMother => new ZombieStats { Health = 240, Speed = 4, Damage = 16, Cooldown = 1.7f, Detect = 260, Reach = 26, DoorDamage = 5, Resist = 0.9f, Tenacity = 3f, Armor = 0.25f },
-            ZombieKind.Swimmer => new ZombieStats { Health = 44, Speed = 54, Damage = 8, Cooldown = 1.1f, Detect = 240, Reach = 17, DoorDamage = 3, Resist = 0f, Tenacity = 1.1f },
-            ZombieKind.Grinder => new ZombieStats { Health = 260, Speed = 15, Damage = 34, Cooldown = 2.3f, Detect = 190, Reach = 26, DoorDamage = 8, Resist = 0.85f, Tenacity = 3f, Armor = 0.2f },
-            ZombieKind.Revenant => new ZombieStats { Health = 120, Speed = 33, Damage = 15, Cooldown = 1.2f, Detect = 230, Reach = 17, DoorDamage = 6, Resist = 0.5f, Tenacity = 2.5f, Armor = 0.3f },
-            ZombieKind.Warden => new ZombieStats { Health = 430, Speed = 20, Damage = 36, Cooldown = 2.2f, Detect = 230, Reach = 28, DoorDamage = 8, Resist = 0.9f, Tenacity = 4f, Armor = 0.4f },
-            _ => new ZombieStats { Health = 42, Speed = 30, Damage = 9, Cooldown = 1.4f, Detect = 200, Reach = 16, DoorDamage = 6, Resist = 0.1f, Tenacity = 1f },
+            ZombieKind.Swimmer => new ZombieStats { Health = 44, Speed = 90, Damage = 8, Cooldown = 1.1f, Detect = 240, Reach = 17, DoorDamage = 3, Resist = 0f, Tenacity = 1.1f },
+            ZombieKind.Grinder => new ZombieStats { Health = 260, Speed = 50, Damage = 34, Cooldown = 2.3f, Detect = 190, Reach = 26, DoorDamage = 8, Resist = 0.85f, Tenacity = 3f, Armor = 0.2f },
+            ZombieKind.Revenant => new ZombieStats { Health = 120, Speed = 66, Damage = 15, Cooldown = 1.2f, Detect = 230, Reach = 17, DoorDamage = 6, Resist = 0.5f, Tenacity = 2.5f, Armor = 0.3f },
+            ZombieKind.Warden => new ZombieStats { Health = 430, Speed = 56, Damage = 36, Cooldown = 2.2f, Detect = 230, Reach = 28, DoorDamage = 8, Resist = 0.9f, Tenacity = 4f, Armor = 0.4f },
+            _ => new ZombieStats { Health = 42, Speed = 70, Damage = 9, Cooldown = 1.4f, Detect = 200, Reach = 16, DoorDamage = 6, Resist = 0.1f, Tenacity = 1f },
         };
 
     /// <summary>Returns the stats of a kind with the health scaled up for how far the campaign has come; speed is scaled where it is used.</summary>

@@ -101,7 +101,7 @@ public partial class ZombieActor : Node2D
         random = SeededRandom.From(id, 9);
         Stats = ZombieStats.For(kind, group);
         float scale = kind is ZombieKind.Brute or ZombieKind.Grinder or ZombieKind.Warden or ZombieKind.HiveMother ? 1f : random.Range(0.85f, 1.18f);
-        baseSpeed = Stats.Speed * scale * ZombieRoster.SpeedFactor(group);
+        baseSpeed = ZombieRoster.LimitSpeed(Stats.Speed * scale * ZombieRoster.SpeedFactor(group), Stats.Speed);
         MaxHealth = Stats.Health * world.Difficulty.ZombieHealth;
         Health = MaxHealth;
         AddChild(sprite);

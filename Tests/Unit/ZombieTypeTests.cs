@@ -117,6 +117,33 @@ public class ZombieTypeTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void SlowZombiesAlmostKeepUpAndFastOnesOutwalkButNotOutsprint()
+    {
+        foreach (ZombieKind kind in Enum.GetValues<ZombieKind>().Where(k => k != ZombieKind.HiveMother))
+        {
+            float speed = ZombieStats.For(kind).Speed;
+            for (int group = 1; group <= ZombieRoster.MaxGroup; group++)
+            {
+                foreach (float scale in new[] { 0.85f, 1f, 1.18f })
+                {
+                    float limited = ZombieRoster.LimitSpeed(speed * scale * ZombieRoster.SpeedFactor(group), speed);
+                    if (speed > ZombieRoster.PlayerWalk)
+                    {
+                        limited.ShouldBeGreaterThan(ZombieRoster.PlayerWalk);
+                        limited.ShouldBeLessThan(ZombieRoster.PlayerSprint);
+                    }
+                    else
+                    {
+                        limited.ShouldBeLessThan(ZombieRoster.PlayerWalk);
+                    }
+                }
+            }
+        }
+
+        ZombieStats.For(ZombieKind.Walker).Speed.ShouldBeGreaterThan(ZombieRoster.PlayerWalk * 0.75f);
+    }
+
+    [Test]
     public void OnlyTheScreamerKeepsItsDistanceAndEveryKindIsDefined()
     {
         ZombieStats.For(ZombieKind.Screamer).Standoff.ShouldBeGreaterThan(100f);

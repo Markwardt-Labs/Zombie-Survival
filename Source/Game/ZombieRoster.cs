@@ -81,6 +81,16 @@ public static class ZombieRoster
     public static float HealthFactor(int group)
         => 1f + (0.06f * (Clamp(group) - 1));
 
+    /// <summary>The player's walking speed in pixels per second, which the zombie speeds are set against.</summary>
+    public static readonly float PlayerWalk = 84f;
+
+    /// <summary>The player's sprinting speed in pixels per second.</summary>
+    public static readonly float PlayerSprint = 136f;
+
+    /// <summary>Keeps a zombie's speed in its band after the per zombie and per group scaling: a slow zombie never quite reaches walking pace (at most 80), a fast one stays between 92 and 126, above walking and below sprinting.</summary>
+    public static float LimitSpeed(float baseSpeed, float kindSpeed)
+        => kindSpeed > PlayerWalk ? Math.Clamp(baseSpeed, 92f, 126f) : Math.Min(baseSpeed, 80f);
+
     /// <summary>Returns how much faster zombies move at a group: about three percent for each group past the first.</summary>
     public static float SpeedFactor(int group)
         => 1f + (0.03f * (Clamp(group) - 1));

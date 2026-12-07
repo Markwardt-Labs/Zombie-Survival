@@ -126,7 +126,7 @@ internal sealed class FigureRenderer
 
     public FigureBuffer Render(FigurePose pose, FigurePose? previous = null)
     {
-        FigureBuffer b = new(64, 64);
+        FigureBuffer b = new(64, 64) { Skin = zombie ? null : skin };
         FigureLayout l = Layout(pose);
         bool holding = weapon != FigureWeapon.None;
         bool free = holding && pose.WeaponPos is not null;
@@ -185,7 +185,23 @@ internal sealed class FigureRenderer
         return (root + (dir * a) + (perp * h), root + d);
     }
 
-    private static Color Dim(bool near, Color c) => near ? c : c.Shadowed(0.34f);
+    /// <summary>Darkens the skin color; living skin keeps its saturation, where the cool shift of Shadowed would grey it.</summary>
+    private Color SkinShadow(float amount)
+        => zombie
+            ? skin.Shadowed(amount)
+            : new Color(skin.R * (1f - (amount * 0.7f)), skin.G * (1f - (amount * 0.95f)), skin.B * (1f - amount), skin.A);
+
+    private Color Dim(bool near, Color c)
+    {
+        if (near)
+        {
+            return c;
+        }
+
+        return !zombie && FigureBuffer.IsSkin(c, skin)
+            ? new Color(c.R * 0.76f, c.G * 0.68f, c.B * 0.66f, c.A)
+            : c.Shadowed(0.34f);
+    }
 
     private static Color Decals(Color c, FigureBlob[] blobs, int seed, float t, float w, float len, float rad, Color under)
     {
@@ -230,7 +246,7 @@ internal sealed class FigureRenderer
             }
             else
             {
-                result = t < 0.2f ? belt : skin.Shadowed(0.05f);
+                result = t < 0.2f ? belt : SkinShadow(0.05f);
             }
         }
         else if (brute)
@@ -253,7 +269,7 @@ internal sealed class FigureRenderer
                 bool spine = w > 0.1f && w < 0.3f && t > 0.25f && t < 0.6f && (int)(t * len) % 4 == 0;
                 if (pecLine || abLine)
                 {
-                    result = skin.Shadowed(0.22f);
+                    result = SkinShadow(0.22f);
                 }
                 else if (t > 0.68f && w > 0.25f && w < 0.9f)
                 {
@@ -261,7 +277,7 @@ internal sealed class FigureRenderer
                 }
                 else if (spine)
                 {
-                    result = skin.Shadowed(0.08f);
+                    result = SkinShadow(0.08f);
                 }
             }
         }
@@ -397,7 +413,7 @@ internal sealed class FigureRenderer
             float spread = 0.25f + (pose.Claw * 0.35f);
             float reach = r + 1.2f + (pose.Claw * 1.6f) + (brute ? 1.5f : 0f);
             Color nail = Dim(near, skin.Lightened(0.35f).Mixed(new Color(0.8f, 0.78f, 0.6f), 0.4f));
-            Color finger = Dim(near, skin.Shadowed(0.12f));
+            Color finger = Dim(near, SkinShadow(0.12f));
             foreach (float a in new[] { -spread, 0f, spread })
             {
                 Vector2 d = dir.Rotated(a);
@@ -423,7 +439,7 @@ internal sealed class FigureRenderer
         b.Capsule(knee, ankle, spec.ShinR * 1.02f, spec.ShinR * 0.72f, (t, w) => Dim(near, LegPaint(near, 1f + t, w)));
         b.Capsule(heel, toe, spec.FootR, spec.FootR * 0.92f, (t, w) =>
         {
-            Color c = bare ? skin.Shadowed(0.06f) : w > 0.45f ? shoes.Shadowed(0.4f) : t > 0.82f ? shoes.Lightened(0.14f) : shoes;
+            Color c = bare ? SkinShadow(0.06f) : w > 0.45f ? shoes.Shadowed(0.4f) : t > 0.82f ? shoes.Lightened(0.14f) : shoes;
             return Dim(near, c);
         });
         if (!bare && near)
@@ -506,7 +522,7 @@ internal sealed class FigureRenderer
         // neck
         b.Begin();
         float nr = spec.ChestR * 0.4f;
-        b.Capsule(l.ChestTop, c, nr, nr * 0.95f, (t, w) => skin.Shadowed(0.1f));
+        b.Capsule(l.ChestTop, c, nr, nr * 0.95f, (t, w) => SkinShadow(0.1f));
         b.End(0.3f);
 
         b.Begin();
@@ -539,7 +555,7 @@ internal sealed class FigureRenderer
                 {
                     if (v > 0.8f && v < 2.0f && u > 0.6f && u < 3.4f)
                     {
-                        baseColor = skin.Shadowed(0.14f);
+                        baseColor = SkinShadow(0.14f);
                     }
 
                     baseColor = Decals(baseColor, headBlobs, seed + 6, v / 4f, u / 4f, 4f * hs, 4f * hs, skin);
@@ -550,7 +566,7 @@ internal sealed class FigureRenderer
                     baseColor = baseColor.Shadowed(0.1f);
                 }
 
-                b.Put(x, y, FigureBuffer.Tone(baseColor, FigureBuffer.Level(s)));
+                b.Put(x, y, b.Shade(baseColor, FigureBuffer.Level(inFace ? s + 0.35f : s)));
             }
         }
 
@@ -558,8 +574,8 @@ internal sealed class FigureRenderer
 
         Vector2 eye = W(2.1f, -0.1f);
         Vector2 ear = W(-1.1f, 0.6f);
-        b.Stamp(ear, skin.Shadowed(0.3f));
-        b.Stamp(ear + new Vector2(0f, 1f).Rotated(tilt), skin.Shadowed(0.18f));
+        b.Stamp(ear, SkinShadow(0.3f));
+        b.Stamp(ear + new Vector2(0f, 1f).Rotated(tilt), SkinShadow(0.18f));
         if (zombie)
         {
             Color socket = new(0.1f, 0.05f, 0.08f);
@@ -624,7 +640,7 @@ internal sealed class FigureRenderer
             }
             else
             {
-                Color lips = look.Female ? new Color(0.72f, 0.28f, 0.34f) : skin.Shadowed(0.45f);
+                Color lips = look.Female ? new Color(0.72f, 0.28f, 0.34f) : SkinShadow(0.45f);
                 b.Stamp(m0, lips);
                 b.Stamp(m0 + new Vector2(1f, 0f).Rotated(tilt), lips);
             }
@@ -670,7 +686,7 @@ internal sealed class FigureRenderer
                 Vector2 n = new((u + 0.8f) / 6f, (v + 0.7f) / 6f);
                 float len = n.Length();
                 float s = len < 0.01f ? 0.3f : n.Dot(lightLocal) / len * MathF.Min(1f, len * 1.4f);
-                Color color = shaved ? skin.Shadowed(0.2f) : hair;
+                Color color = shaved ? SkinShadow(0.2f) : hair;
                 if (!shaved && FigureMath.Hash(seed + 5, (int)MathF.Floor(u) + 20, (int)MathF.Floor(v) + 20) > 0.84f)
                 {
                     s -= 0.5f;

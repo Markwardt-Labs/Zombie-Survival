@@ -15,6 +15,9 @@ internal sealed class FigureBuffer(int width, int height)
 
     public static Vector2 Light => light;
 
+    /// <summary>Gets or sets the skin color of the figure being drawn, so that skin is shaded by keeping its hue instead of the cool shift used for cloth, which turns skin grey.</summary>
+    public Color? Skin { get; set; }
+
     public static Color Tone(Color baseColor, int level)
         => level switch
         {
@@ -24,7 +27,31 @@ internal sealed class FigureBuffer(int width, int height)
             _ => baseColor.Shadowed(0.38f),
         };
 
+    /// <summary>Shades a color; skin gets warm shadows that stay saturated and everything else gets the usual cool ones.</summary>
+    public Color Shade(Color baseColor, int level)
+    {
+        if (Skin is not Color skin || !IsSkin(baseColor, skin))
+        {
+            return Tone(baseColor, level);
+        }
+
+        return level switch
+        {
+            0 => baseColor.Lightened(0.08f),
+            1 => baseColor,
+            2 => new Color(baseColor.R * 0.94f, baseColor.G * 0.88f, baseColor.B * 0.84f, baseColor.A),
+            _ => new Color(baseColor.R * 0.84f, baseColor.G * 0.72f, baseColor.B * 0.66f, baseColor.A),
+        };
+    }
+
     public static int Level(float s) => s >= 0.42f ? 0 : s >= -0.2f ? 1 : s >= -0.55f ? 2 : 3;
+
+    internal static bool IsSkin(Color color, Color skin)
+    {
+        float hue = Math.Abs(color.H - skin.H);
+        hue = Math.Min(hue, 1f - hue);
+        return hue < 0.045f && Math.Abs(color.S - skin.S) < 0.2f;
+    }
 
     public bool InBounds(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height;
 
@@ -71,7 +98,9 @@ internal sealed class FigureBuffer(int width, int height)
 
             foreach (int index in darken)
             {
-                main[index] = main[index].Shadowed(contour);
+                main[index] = Skin is Color skin && IsSkin(main[index], skin)
+                    ? new Color(main[index].R * (1f - (contour * 0.7f)), main[index].G * (1f - (contour * 0.95f)), main[index].B * (1f - contour), main[index].A)
+                    : main[index].Shadowed(contour);
             }
         }
 
@@ -124,7 +153,7 @@ internal sealed class FigureBuffer(int width, int height)
                 }
 
                 float s = d < 0.001f ? 0.3f : off.Dot(light) / d * MathF.Min(1f, d / r * 1.25f);
-                Put(x, y, Tone(color, Level(s)));
+                Put(x, y, Shade(color, Level(s)));
             }
         }
     }
@@ -182,7 +211,7 @@ internal sealed class FigureBuffer(int width, int height)
 
                 float d = MathF.Sqrt(d2);
                 float s = d < 0.001f ? 0.3f : new Vector2(u, v).Dot(light) / d * MathF.Min(1f, d * 1.25f);
-                Put(x, y, Tone(color, Level(s)));
+                Put(x, y, Shade(color, Level(s)));
             }
         }
     }
@@ -309,7 +338,7 @@ internal sealed class FigureBuffer(int width, int height)
                     level = 1;
                 }
 
-                Put(x, y, Tone(color, level));
+                Put(x, y, Shade(color, level));
             }
         }
     }

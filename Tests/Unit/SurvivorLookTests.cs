@@ -57,4 +57,31 @@ public class SurvivorLookTests(Node testScene) : TestClass(testScene)
             }
         }
     }
+
+    [Test]
+    public void SkinKeepsItsColorInsteadOfTurningGrey()
+    {
+        foreach (int skinIndex in new[] { 0, 3, 7 })
+        {
+            Color skin = SurvivorLook.Skins[skinIndex];
+            FigureSheet sheet = FigureSheet.Build(FigureLook.Survivor(new Color(0.2f, 0.4f, 0.8f), new Color(0.2f, 0.2f, 0.25f), 0, new Color(0.2f, 0.1f, 0.05f), skin), FigureWeapon.None);
+            Image image = sheet.Idle[0].GetImage();
+            List<Color> pixels = [];
+            for (int y = 0; y < image.GetHeight(); y++)
+            {
+                for (int x = 0; x < image.GetWidth(); x++)
+                {
+                    Color pixel = image.GetPixel(x, y);
+                    if (pixel.A > 0.5f && FigureBuffer.IsSkin(pixel, skin))
+                    {
+                        pixels.Add(pixel);
+                    }
+                }
+            }
+
+            pixels.Count.ShouldBeGreaterThan(10);
+            float average = pixels.Average(p => p.S);
+            average.ShouldBeGreaterThan(skin.S * 0.85f);
+        }
+    }
 }

@@ -267,7 +267,6 @@ public partial class GameWorld
     {
         PlaySound("roar", Local.Position, Local.Zone, 1f, true);
         Shake(3f, 1.4f);
-        Hud.Flash(new Color(0.8f, 0.05f, 0.05f, 0.25f));
     }
 
     private void BroadcastFx(int zone, Vector2 position, FxKind kind)

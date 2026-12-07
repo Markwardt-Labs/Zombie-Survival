@@ -25,6 +25,8 @@ public static class UiKit
 
     private static int pruneAt = 256;
 
+    private static float tooltipScale = 1f;
+
     public static FontFile TitleFont => titleFont ??= GD.Load<FontFile>("res://Assets/Interface/Fonts/Cinzel.ttf");
 
     public static FontFile BodyFont => bodyFont ??= GD.Load<FontFile>("res://Assets/Interface/Fonts/AlegreyaSans-Bold.ttf");
@@ -71,9 +73,36 @@ public static class UiKit
             }
         }
 
+        Theme.SetFontSize("font_size", "TooltipLabel", TooltipFont(large));
         Theme.DefaultFontSize = Accessibility.FontSize(14, large);
         Theme.SetFontSize("font_size", "Button", Accessibility.FontSize(15, large));
         MenuButtons.SetFontSize("font_size", "Button", Accessibility.FontSize(13, large));
+    }
+
+    /// <summary>Sizes tooltips for an interface layer scale. Tooltips are popup windows that the window stretches like the world, not the interface layer, so their font and margins are multiplied by the layer scale (interface pixels over stretch) to match the rest of the interface.</summary>
+    public static void SetTooltipScale(float scale)
+    {
+        if (Mathf.IsEqualApprox(scale, tooltipScale))
+        {
+            return;
+        }
+
+        tooltipScale = scale;
+        Theme.SetStylebox("panel", "TooltipPanel", TooltipBox(scale));
+        Theme.SetFontSize("font_size", "TooltipLabel", TooltipFont(GameSettings.Current.LargeText));
+    }
+
+    private static int TooltipFont(bool large)
+        => Math.Max(1, (int)MathF.Round(Accessibility.FontSize(12, large) * tooltipScale));
+
+    private static StyleBoxFlat TooltipBox(float scale)
+    {
+        StyleBoxFlat box = MenuTheme.TooltipBox();
+        box.ContentMarginLeft *= scale;
+        box.ContentMarginRight *= scale;
+        box.ContentMarginTop *= scale;
+        box.ContentMarginBottom *= scale;
+        return box;
     }
 
     /// <summary>Gets the theme that gives buttons inside the game menu a smaller font. Everything else is inherited.</summary>
@@ -148,9 +177,9 @@ public static class UiKit
         built.SetStylebox("focus", "Button", new StyleBoxEmpty());
         built.SetStylebox("normal", "LineEdit", Box(MenuTheme.Ink, new Color(0.38f, 0.27f, 0.18f), 2, 5));
         built.SetStylebox("focus", "LineEdit", Box(MenuTheme.Ink, Accent, 2, 5));
-        built.SetStylebox("panel", "TooltipPanel", MenuTheme.TooltipBox());
         built.SetColor("font_color", "TooltipLabel", Text);
-        built.SetFontSize("font_size", "TooltipLabel", Accessibility.FontSize(12, large));
+        built.SetStylebox("panel", "TooltipPanel", TooltipBox(tooltipScale));
+        built.SetFontSize("font_size", "TooltipLabel", TooltipFont(large));
         built.SetStylebox("separator", "HSeparator", new StyleBoxLine { Color = MenuTheme.Rust.WithAlpha(0.55f), Thickness = 1 });
         built.SetConstant("separation", "HSeparator", 6);
         foreach (string bar in new[] { "VScrollBar", "HScrollBar" })

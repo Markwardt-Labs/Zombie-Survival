@@ -17,7 +17,8 @@ public partial class AutoPilot
     private void GameMenuCheck(GameWorld world, string label)
     {
         Rect2 shown = world.Hud.PanelRect;
-        bool inside = shown.Position.X >= -0.5f && shown.Position.Y >= -0.5f && shown.End.X <= 640.5f && shown.End.Y <= 360.5f;
+        Vector2 view = GetViewport().GetVisibleRect().Size;
+        bool inside = shown.Position.X >= -0.5f && shown.Position.Y >= -0.5f && shown.End.X <= view.X + 0.5f && shown.End.Y <= view.Y + 0.5f;
         MenuShell? menu = world.Hud.Menu;
         GD.Print($"{label}: tab={menu?.Tab} district='{menu?.DistrictText}' place='{menu?.PlaceText}' rect={shown.Position}..{shown.End} onscreen={inside} compact={menu?.Compact} blocked={world.InputBlocked}");
     }

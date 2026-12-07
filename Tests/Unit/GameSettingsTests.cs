@@ -101,17 +101,6 @@ public class GameSettingsTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void ScaledPartsGrowAwayFromTheEdgeTheyHug()
-    {
-        Vector2 screen = new(640f, 360f);
-        UiScale.Pivot(new Rect2(0f, 0f, 100f, 40f), screen).ShouldBe(new Vector2(0f, 0f));
-        UiScale.Pivot(new Rect2(560f, 6f, 76f, 30f), screen).ShouldBe(new Vector2(640f, 0f));
-        UiScale.Pivot(new Rect2(120f, 296f, 400f, 18f), screen).ShouldBe(new Vector2(320f, 360f));
-        UiScale.Pivot(new Rect2(0f, 4f, 640f, 24f), screen).ShouldBe(new Vector2(320f, 0f));
-        UiScale.Pivot(new Rect2(10f, 300f, 100f, 30f), screen).ShouldBe(new Vector2(0f, 360f));
-    }
-
-    [Test]
     public void PanelsShrinkBelowTheWantedScaleOnlyWhenTheyWouldNotFit()
     {
         Vector2 screen = new(640f, 360f);
@@ -124,13 +113,13 @@ public class GameSettingsTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void TheSettingsListGetsShorterAsTheInterfaceGrows()
+    public void TheSettingsListFitsTheInterfaceHeightAndKeepsAMinimum()
     {
-        float at100 = UiScale.ScrollHeight(360f, 1f, 84f, 110f);
-        float at150 = UiScale.ScrollHeight(360f, 1.5f, 84f, 110f);
-        at100.ShouldBeGreaterThan(at150);
-        (at150 + 84f).ShouldBeLessThanOrEqualTo(352f / 1.5f);
-        UiScale.ScrollHeight(360f, 1.5f, 400f, 110f).ShouldBe(110f);
+        float tall = UiScale.ScrollHeight(360f, 84f, 110f);
+        float short125 = UiScale.ScrollHeight(288f, 84f, 110f);
+        tall.ShouldBeGreaterThan(short125);
+        (short125 + 84f).ShouldBeLessThanOrEqualTo(280f);
+        UiScale.ScrollHeight(240f, 200f, 110f).ShouldBe(110f);
     }
 
     [Test]

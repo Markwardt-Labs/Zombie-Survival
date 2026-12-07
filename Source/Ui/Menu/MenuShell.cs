@@ -96,12 +96,12 @@ public sealed partial class MenuShell : Control
     /// <summary>Gets the width a page has for its content.</summary>
     public float PageWidth => MenuLayout.PageWidth(fit.Size.X);
 
-    /// <summary>Gets where the frame is drawn on the screen, after scaling.</summary>
+    /// <summary>Gets where the frame is drawn in the view, in base canvas units, after scaling.</summary>
     public Rect2 ShownRect
     {
         get
         {
-            Transform2D transform = frame.GetGlobalTransform();
+            Transform2D transform = frame.GetGlobalTransformWithCanvas();
             Vector2 a = transform * Vector2.Zero;
             Vector2 b = transform * frame.Size;
             return new Rect2(a, b - a);
@@ -150,7 +150,7 @@ public sealed partial class MenuShell : Control
 
     public override void _Process(double delta)
     {
-        MenuFit next = MenuLayout.Fit(world.GetViewportRect().Size, UiScale.Factor);
+        MenuFit next = MenuLayout.Fit(InterfaceLayer.LogicalOf(world.GetWindow()), 1f);
         if (next != fit)
         {
             bool compactChanged = next.Compact != fit.Compact;
@@ -241,7 +241,7 @@ public sealed partial class MenuShell : Control
     }
 
     private void ApplyFit()
-        => ApplyFit(MenuLayout.Fit(world.GetViewportRect().Size, UiScale.Factor));
+        => ApplyFit(MenuLayout.Fit(InterfaceLayer.LogicalOf(world.GetWindow()), 1f));
 
     private void ApplyFit(MenuFit next)
     {

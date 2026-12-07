@@ -1,11 +1,29 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>The in game interface: hotbar, blood overlay, prompts, banners, notices and the modal panels.</summary>
-public partial class GameHud : CanvasLayer
+public partial class GameHud : InterfaceLayer
 {
     private readonly GameWorld world;
 
-    private readonly Control root = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
+    private readonly Control root;
+
+    private readonly CanvasLayer pictureLayer = new() { Layer = 9 };
+
+    private readonly Control picture = new() { MouseFilter = Control.MouseFilterEnum.Ignore, ClipContents = true };
+
+    private readonly ColorRect[] bars = [new(), new(), new(), new()];
+
+    private readonly DesignDock topLeft = new(DockAlign.Start, DockAlign.Start);
+
+    private readonly DesignDock topCenter = new(DockAlign.Center, DockAlign.Start);
+
+    private readonly DesignDock topRight = new(DockAlign.End, DockAlign.Start);
+
+    private readonly DesignDock bottomCenter = new(DockAlign.Center, DockAlign.End);
+
+    private Vector2 pictureWindow;
+
+    private float pictureScale;
 
     private readonly Label bannerLabel = UiKit.Label(string.Empty, 22, UiKit.Danger, true, HorizontalAlignment.Center);
 
@@ -67,9 +85,12 @@ public partial class GameHud : CanvasLayer
     {
         this.world = world;
         Layer = 10;
-        AddChild(root);
-        root.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-        root.Theme = UiKit.Theme;
+        root = Root;
+        BuildPicture();
+        root.AddChild(topLeft);
+        root.AddChild(topCenter);
+        root.AddChild(topRight);
+        root.AddChild(bottomCenter);
         BuildVignette();
         BuildCorner();
         BuildCenter();
@@ -84,8 +105,9 @@ public partial class GameHud : CanvasLayer
 
     public override void _Process(double delta)
     {
+        base._Process(delta);
         float dt = (float)delta;
-        ApplyUiScale();
+        FitPicture();
         if (bannerTime > 0f)
         {
             bannerTime -= dt;
@@ -271,28 +293,28 @@ public partial class GameHud : CanvasLayer
         vignette.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         vignetteMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/Vignette.gdshader") };
         vignette.Material = vignetteMaterial;
-        root.AddChild(vignette);
+        picture.AddChild(vignette);
         blood.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         bloodMaterial = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/Blood.gdshader") };
         blood.Material = bloodMaterial;
-        root.AddChild(blood);
+        picture.AddChild(blood);
     }
 
     private void BuildCorner()
     {
         roster.Position = new Vector2(560, 6);
         roster.CustomMinimumSize = new Vector2(76, 0);
-        root.AddChild(roster);
+        topRight.AddChild(roster);
     }
 
     private void BuildCenter()
     {
         bannerLabel.Position = new Vector2(20, 50);
         bannerLabel.Size = new Vector2(600, 30);
-        root.AddChild(bannerLabel);
+        topCenter.AddChild(bannerLabel);
         bannerSub.Position = new Vector2(20, 80);
         bannerSub.Size = new Vector2(600, 18);
-        root.AddChild(bannerSub);
+        topCenter.AddChild(bannerSub);
     }
 
     private void BuildBottom()
@@ -301,43 +323,45 @@ public partial class GameHud : CanvasLayer
         promptLabel.Size = new Vector2(400, 18);
         promptLabel.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.9f));
         promptLabel.AddThemeConstantOverride("outline_size", 4);
-        root.AddChild(promptLabel);
+        bottomCenter.AddChild(promptLabel);
         promptSecondary.Position = new Vector2(40, 312);
         promptSecondary.Size = new Vector2(560, 14);
         promptSecondary.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.9f));
         promptSecondary.AddThemeConstantOverride("outline_size", 3);
-        root.AddChild(promptSecondary);
+        bottomCenter.AddChild(promptSecondary);
         searchBar.Position = new Vector2(280, 282);
         searchBar.Visible = false;
-        root.AddChild(searchBar);
+        bottomCenter.AddChild(searchBar);
         HBoxContainer top = new() { MouseFilter = Control.MouseFilterEnum.Ignore, Position = new Vector2(0, 4), Alignment = BoxContainer.AlignmentMode.Center };
         top.CustomMinimumSize = new Vector2(640, 24);
         top.AddThemeConstantOverride("separation", 5);
         hotbar.AddThemeConstantOverride("separation", 1);
         top.AddChild(hotbar);
-        root.AddChild(top);
+        topCenter.AddChild(top);
     }
 
     private void BuildOverlays()
     {
-        flash.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        flash.SetAnchorsPreset(Control.LayoutPreset.TopLeft);
         root.AddChild(flash);
         death.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         death.Visible = false;
         ColorRect dim = new() { Color = new Color(0.2f, 0f, 0f, 0.5f), MouseFilter = Control.MouseFilterEnum.Ignore };
         dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         death.AddChild(dim);
+        DesignDock deathStage = new(DockAlign.Center, DockAlign.Center);
+        death.AddChild(deathStage);
         Label title = UiKit.Label("YOU DIED", 34, UiKit.Danger, true, HorizontalAlignment.Center);
         title.Position = new Vector2(0, 130);
         title.Size = new Vector2(640, 44);
-        death.AddChild(title);
+        deathStage.AddChild(title);
         deathCount.Position = new Vector2(0, 182);
         deathCount.Size = new Vector2(640, 20);
-        death.AddChild(deathCount);
+        deathStage.AddChild(deathCount);
         respawnButton = UiKit.Button("Respawn", world.RespawnLocal, 140, 30);
         respawnButton.Position = new Vector2(250, 214);
         respawnButton.Size = new Vector2(140, 30);
-        death.AddChild(respawnButton);
+        deathStage.AddChild(respawnButton);
         root.AddChild(death);
         fade.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         fade.Color = new Color(0, 0, 0, 0);
@@ -347,10 +371,63 @@ public partial class GameHud : CanvasLayer
         ColorRect back = new() { Color = new Color(0.03f, 0.03f, 0.04f) };
         back.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         connecting.AddChild(back);
+        DesignDock connectStage = new(DockAlign.Center, DockAlign.Center) { MouseFilter = Control.MouseFilterEnum.Ignore };
+        connecting.AddChild(connectStage);
         connectingLabel.Position = new Vector2(0, 160);
         connectingLabel.Size = new Vector2(640, 30);
-        connecting.AddChild(connectingLabel);
+        connectStage.AddChild(connectingLabel);
         root.AddChild(connecting);
+    }
+
+    private void BuildPicture()
+    {
+        AddChild(pictureLayer);
+        pictureLayer.AddChild(picture);
+        Color clear = RenderingServer.GetDefaultClearColor();
+        foreach (ColorRect bar in bars)
+        {
+            bar.Color = clear;
+            bar.MouseFilter = Control.MouseFilterEnum.Ignore;
+            pictureLayer.AddChild(bar);
+        }
+    }
+
+    /// <summary>Adds a control that belongs to the picture, such as rain, under the vignette and filling the 640x360 picture area of the view.</summary>
+    internal void AddToPicture(Control overlay)
+    {
+        picture.AddChild(overlay);
+        picture.MoveChild(overlay, 0);
+    }
+
+    /// <summary>Keeps the picture area, the letterbox bars over the extra world view and the screen flash on the 640x360 picture, wherever the window is wider or taller than 16 to 9. The world is stretched to fill the whole window, so the bars hide what was never meant to be seen.</summary>
+    private void FitPicture()
+    {
+        Window window = GetWindow();
+        Vector2 size = new(window.Size.X, window.Size.Y);
+        if (size == pictureWindow && Mathf.IsEqualApprox(PixelScale, pictureScale))
+        {
+            return;
+        }
+
+        pictureWindow = size;
+        pictureScale = PixelScale;
+        Vector2 baseSize = UiMetrics.BaseSize;
+        float stretch = UiMetrics.Stretch(size, baseSize);
+        Vector2 visible = UiMetrics.Visible(size, stretch);
+        Rect2 area = UiMetrics.Picture(visible, baseSize);
+        picture.Position = area.Position;
+        picture.Size = area.Size;
+        bars[0].Position = Vector2.Zero;
+        bars[0].Size = new Vector2(area.Position.X, visible.Y);
+        bars[1].Position = new Vector2(area.End.X, 0f);
+        bars[1].Size = new Vector2(Math.Max(0f, visible.X - area.End.X), visible.Y);
+        bars[2].Position = new Vector2(area.Position.X, 0f);
+        bars[2].Size = new Vector2(area.Size.X, area.Position.Y);
+        bars[3].Position = new Vector2(area.Position.X, area.End.Y);
+        bars[3].Size = new Vector2(area.Size.X, Math.Max(0f, visible.Y - area.End.Y));
+        Rect2 shown = UiMetrics.PictureLogical(size, baseSize, PixelScale);
+        flash.Position = shown.Position;
+        flash.Size = shown.Size;
     }
 
     private void RefreshHotbar(Inventory bag)

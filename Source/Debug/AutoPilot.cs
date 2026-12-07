@@ -245,6 +245,11 @@ public partial class AutoPilot : Node
             await ProgressMenu();
         }
 
+        if (scenario == "uiscale")
+        {
+            await UiScaleMenu();
+        }
+
         GameWorld world = await Start();
         switch (scenario)
         {
@@ -433,6 +438,9 @@ public partial class AutoPilot : Node
                 break;
             case "gamemenu":
                 await GameMenuTour(world);
+                break;
+            case "uiscale":
+                await UiScaleTour(world);
                 break;
             case "doorbash":
                 await DoorBash(world);

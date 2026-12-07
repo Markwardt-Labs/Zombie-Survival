@@ -31,7 +31,8 @@ public partial class AutoPilot
     private void PanelCheck(GameWorld world, string label)
     {
         Rect2 shown = world.Hud.PanelRect;
-        bool inside = shown.Position.X >= -0.5f && shown.Position.Y >= -0.5f && shown.End.X <= 640.5f && shown.End.Y <= 360.5f;
+        Vector2 view = GetViewport().GetVisibleRect().Size;
+        bool inside = shown.Position.X >= -0.5f && shown.Position.Y >= -0.5f && shown.End.X <= view.X + 0.5f && shown.End.Y <= view.Y + 0.5f;
         GD.Print($"{label}: panel at {shown.Position} to {shown.End} onscreen={inside} overflow={world.Hud.PanelOverflow:0.0}");
     }
 

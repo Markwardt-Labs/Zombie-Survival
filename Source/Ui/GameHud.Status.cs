@@ -18,7 +18,7 @@ public partial class GameHud
             statusLabel.Position = new Vector2(8, 8);
             statusLabel.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.9f));
             statusLabel.AddThemeConstantOverride("outline_size", 4);
-            root.AddChild(statusLabel);
+            topLeft.AddChild(statusLabel);
         }
 
         if (statusLabel.Text != text)

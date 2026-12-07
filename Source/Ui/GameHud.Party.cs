@@ -11,7 +11,7 @@ public partial class GameHud
     {
         if (partyBox.GetParent() == null)
         {
-            root.AddChild(partyBox);
+            topRight.AddChild(partyBox);
         }
 
         partyBox.Visible = members.Count > 0;

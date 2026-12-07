@@ -142,8 +142,7 @@ public partial class GameWorld
         if (rain == null)
         {
             rain = new RainOverlay();
-            Hud.AddChild(rain);
-            Hud.MoveChild(rain, 0);
+            Hud.AddToPicture(rain);
         }
 
         ZoneKind where = City.Zones[Local.Zone].Kind;

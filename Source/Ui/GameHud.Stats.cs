@@ -18,7 +18,7 @@ public partial class GameHud
         rows.AddChild(UiKit.Label(achievement.Description, 10, UiKit.Text));
         toast.AddChild(rows);
         toast.Position = new Vector2(185, 104 + (toasts.Count * 56));
-        root.AddChild(toast);
+        topCenter.AddChild(toast);
         toasts.Add(toast);
         Tween tween = CreateTween();
         tween.TweenProperty(toast, "modulate:a", 1f, 0.3);

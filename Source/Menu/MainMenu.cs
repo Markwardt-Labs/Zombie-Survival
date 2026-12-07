@@ -7,6 +7,8 @@ public partial class MainMenu : Control
 
     private readonly MenuBackdrop backdrop;
 
+    private readonly InterfaceLayer ui = new();
+
     private readonly Label notice = UiKit.Label(string.Empty, 13, UiKit.Danger, false, HorizontalAlignment.Left);
 
     private ModalPanel? dialog;
@@ -35,16 +37,21 @@ public partial class MainMenu : Control
         SetAnchorsPreset(LayoutPreset.FullRect);
         backdrop = new MenuBackdrop();
         AddChild(backdrop);
+        AddChild(ui);
+        DesignDock left = new(DockAlign.Start, DockAlign.Start);
+        ui.Root.AddChild(left);
+        DesignDock bottomLeft = new(DockAlign.Start, DockAlign.End);
+        ui.Root.AddChild(bottomLeft);
         Label title = UiKit.Label("ZOMBIE", 44, new Color(0.85f, 0.18f, 0.15f), true);
         title.Position = new Vector2(34, 22);
         title.AddThemeConstantOverride("outline_size", 6);
         title.AddThemeColorOverride("font_outline_color", new Color(0.1f, 0.02f, 0.02f));
-        AddChild(title);
+        left.AddChild(title);
         Label subtitle = UiKit.Label("SURVIVAL", 30, UiKit.Accent, true);
         subtitle.Position = new Vector2(36, 70);
         subtitle.AddThemeConstantOverride("outline_size", 5);
         subtitle.AddThemeColorOverride("font_outline_color", new Color(0.1f, 0.05f, 0.02f));
-        AddChild(subtitle);
+        left.AddChild(subtitle);
         VBoxContainer column = new() { Position = new Vector2(40, 118) };
         column.AddThemeConstantOverride("separation", 5);
         bool hasSave = SaveStore.List().Count > 0;
@@ -59,25 +66,25 @@ public partial class MainMenu : Control
         column.AddChild(UiKit.Button("Character", () => OpenCharacter(CloseDialog, false), 150, 26));
         column.AddChild(UiKit.Button("Settings", () => Open(new ModalPanel("Settings", _ => SettingsForm.Build(), CloseDialog)), 150, 26));
         column.AddChild(UiKit.Button("Quit", () => GetTree().Quit(), 150, 26));
-        AddChild(column);
+        left.AddChild(column);
         notice.Position = new Vector2(40, 338);
         notice.Size = new Vector2(400, 20);
         notice.Text = message ?? string.Empty;
-        AddChild(notice);
+        bottomLeft.AddChild(notice);
     }
 
     private void Open(ModalPanel panel)
     {
         CloseDialog();
         dialog = panel;
-        AddChild(panel);
+        ui.Root.AddChild(panel);
     }
 
     private void CloseDialog()
     {
         if (dialog != null)
         {
-            RemoveChild(dialog);
+            ui.Root.RemoveChild(dialog);
             dialog.QueueFree();
             dialog = null;
         }

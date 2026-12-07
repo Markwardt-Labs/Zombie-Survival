@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The animated night street behind the main menu: dim buildings and zombies that shamble across the whole screen.</summary>
+/// <summary>The animated night street behind the main menu: dim buildings and zombies that shamble across the whole screen. It covers the whole view, which is wider or taller than the 640x360 it is drawn for on other window shapes.</summary>
 public partial class MenuBackdrop : Control
 {
     private readonly List<(Texture2D Texture, Vector2 Position)> buildings = [];
@@ -13,7 +13,9 @@ public partial class MenuBackdrop : Control
 
     public MenuBackdrop()
     {
-        SetAnchorsPreset(LayoutPreset.FullRect);
+        SetAnchorsPreset(LayoutPreset.TopLeft);
+        Size = new Vector2(ScreenWidth, 360f);
+        PivotOffset = new Vector2(ScreenWidth / 2f, 360f);
         MouseFilter = MouseFilterEnum.Ignore;
         TextureFilter = TextureFilterEnum.Nearest;
         BuildingType[] types = [BuildingType.House, BuildingType.Diner, BuildingType.Apartments, BuildingType.Church, BuildingType.Pharmacy, BuildingType.Office, BuildingType.Bar];
@@ -50,6 +52,7 @@ public partial class MenuBackdrop : Control
     public override void _Process(double delta)
     {
         float dt = (float)delta;
+        Cover();
         for (int i = 0; i < walkers.Count; i++)
         {
             (ActorSprite sprite, float speed) = walkers[i];
@@ -61,6 +64,15 @@ public partial class MenuBackdrop : Control
                 sprite.Position = new Vector2(-EdgeMargin, sprite.Position.Y);
             }
         }
+    }
+
+    // The view is larger than 640x360 on a window that is not 16 to 9, so the street is scaled up about its bottom centre until it covers the view, and the sky or the sides are cropped.
+    private void Cover()
+    {
+        Vector2 view = GetViewportRect().Size;
+        float scale = Math.Max(1f, Math.Max(view.X / ScreenWidth, view.Y / 360f));
+        Scale = new Vector2(scale, scale);
+        Position = new Vector2((view.X - ScreenWidth) / 2f, view.Y - 360f);
     }
 
     public override void _Draw()

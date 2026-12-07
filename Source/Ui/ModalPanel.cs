@@ -45,33 +45,38 @@ public partial class ModalPanel : Control
     public string Title => title;
 
     /// <summary>Gets how many pixels taller the panel wants to be than the screen allows at its own size, or zero when it fits; the panel is drawn smaller than the interface scale when it does not.</summary>
-    public float Overflow => Math.Max(0f, frame.GetCombinedMinimumSize().Y - (GetViewportRect().Size.Y - ScreenMargin));
+    public float Overflow => Math.Max(0f, frame.GetCombinedMinimumSize().Y - (Size.Y - ScreenMargin));
 
-    /// <summary>Gets where the frame is drawn on the screen, after scaling.</summary>
+    /// <summary>Gets where the frame is drawn in the view, in base canvas units, after scaling.</summary>
     public Rect2 ShownRect
     {
         get
         {
-            Transform2D transform = frame.GetGlobalTransform();
+            Transform2D transform = frame.GetGlobalTransformWithCanvas();
             Vector2 a = transform * Vector2.Zero;
             Vector2 b = transform * frame.Size;
             return new Rect2(a, b - a);
         }
     }
 
-    /// <summary>Returns the scale that makes a panel of a size fit a screen of a size, never above one.</summary>
+    /// <summary>Returns the scale that makes a panel of a size fit an interface of a size (<see cref="InterfaceLayer.Logical"/>), never above one. The interface size setting is applied to the whole interface layer, so a panel only shrinks below it.</summary>
     public static float FitScale(Vector2 panel, Vector2 screen)
         => UiScale.PanelScale(panel, screen, 1f, ScreenMargin);
 
     public override void _Process(double delta)
     {
-        Vector2 screen = GetViewportRect().Size;
+        Vector2 screen = Size;
+        if (screen.X <= 0f || screen.Y <= 0f)
+        {
+            return;
+        }
+
         Vector2 size = frame.GetCombinedMinimumSize();
-        float scale = UiScale.PanelScale(size, screen, UiScale.Factor, ScreenMargin);
+        float scale = FitScale(size, screen);
         frame.Scale = new Vector2(scale, scale);
         if (!Mathf.IsEqualApprox(scale, 1f))
         {
-            // The centering container is never smaller than the panel, so a tall panel starts at the top edge and has to be scaled about the screen centre.
+            // The centering container is never smaller than the panel, so a tall panel starts at the top edge and has to be scaled about the interface centre.
             frame.PivotOffset = ((screen / 2f) - frame.Position - (size / 2f * scale)) / (1f - scale);
         }
     }

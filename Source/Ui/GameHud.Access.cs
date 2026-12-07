@@ -12,44 +12,11 @@ public partial class GameHud
 
     private int shownPromptStyle = -1;
 
-    private bool scaleApplied;
-
     /// <summary>Gets the text of the interaction prompt as shown, after key names are put in.</summary>
     public string PromptShown => promptLabel.Text;
 
     /// <summary>Gets the text of the second interaction prompt line as shown.</summary>
     public string PromptSecondaryShown => promptSecondary.Text;
-
-    /// <summary>Scales the parts of the interface that sit on the screen (hotbar, prompts, banners, compass and the like) about the nearest screen edge, by the interface scale setting. Full screen overlays and panels are left to themselves; panels scale on their own.</summary>
-    private void ApplyUiScale()
-    {
-        float factor = UiScale.Factor;
-        if (factor <= 1f && !scaleApplied)
-        {
-            return;
-        }
-
-        scaleApplied = factor > 1f;
-        Vector2 screen = root.Size;
-        Vector2 target = new(factor, factor);
-        foreach (Node node in root.GetChildren())
-        {
-            if (node is not Control { Visible: true } part || node is ModalPanel or MenuShell || IsFullScreen(part))
-            {
-                continue;
-            }
-
-            if (part.Scale != target)
-            {
-                part.Scale = target;
-            }
-
-            part.PivotOffset = UiScale.Pivot(new Rect2(part.Position, part.Size), screen) - part.Position;
-        }
-    }
-
-    private static bool IsFullScreen(Control part)
-        => part.AnchorLeft <= 0f && part.AnchorTop <= 0f && part.AnchorRight >= 1f && part.AnchorBottom >= 1f;
 
     private static StyleBoxFlat BuildPromptBox()
     {

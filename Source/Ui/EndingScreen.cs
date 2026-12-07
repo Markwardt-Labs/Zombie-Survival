@@ -25,22 +25,24 @@ public sealed partial class EndingScreen : Control
         ColorRect dim = new() { Color = new Color(0.02f, 0.015f, 0.03f, 0.95f), MouseFilter = MouseFilterEnum.Ignore };
         dim.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(dim);
+        DesignDock stage = new(DockAlign.Center, DockAlign.Center);
+        AddChild(stage);
         Label title = UiKit.Label("THE LAST BROADCAST", 30, UiKit.Accent, true, HorizontalAlignment.Center);
         title.Position = new Vector2(0, 14);
         title.Size = new Vector2(640, 40);
-        AddChild(title);
+        stage.AddChild(title);
         scroll.Position = new Vector2((640f - ViewWidth) / 2f, ViewTop);
         scroll.Size = new Vector2(ViewWidth, ViewHeight);
         scroll.AddChild(BuildContent(epilogue));
-        AddChild(scroll);
-        AddChild(Edge(ViewTop, false));
-        AddChild(Edge(ViewTop + ViewHeight - 28f, true));
+        stage.AddChild(scroll);
+        stage.AddChild(Edge(ViewTop, false));
+        stage.AddChild(Edge(ViewTop + ViewHeight - 28f, true));
         Button keep = UiKit.Button("Keep playing", keepPlaying, 150, 30);
         keep.Position = new Vector2(150, 312);
-        AddChild(keep);
+        stage.AddChild(keep);
         Button menu = UiKit.Button("Return to menu", toMenu, 150, 30);
         menu.Position = new Vector2(340, 312);
-        AddChild(menu);
+        stage.AddChild(menu);
     }
 
     /// <summary>Gets how far the text has rolled, from 0 at the start to 1 at the end of the credits.</summary>

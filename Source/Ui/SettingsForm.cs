@@ -103,7 +103,7 @@ public sealed partial class SettingsForm : VBoxContainer
             return;
         }
 
-        float height = UiScale.ScrollHeight(GetViewportRect().Size.Y, UiScale.Factor, ChromeHeight + (GameSettings.Current.LargeText ? 6f : 0f), 110f);
+        float height = UiScale.ScrollHeight(InterfaceLayer.LogicalOf(GetWindow()).Y, ChromeHeight + (GameSettings.Current.LargeText ? 6f : 0f), 110f);
         if (!Mathf.IsEqualApprox(scroll.CustomMinimumSize.Y, height))
         {
             scroll.CustomMinimumSize = new Vector2(344, height);

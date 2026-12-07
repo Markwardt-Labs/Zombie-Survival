@@ -1,6 +1,6 @@
 # Settings
 
-`GameSettings` (user://settings.json) holds the preferences; `SettingsForm` is the one form shared by the main menu and the Settings tab of the game menu (`Docs/Components/Menu.md`). It is a scrolling list (its height follows the interface scale so the panel always fits 640x360) with Sound, Display, Accessibility, Gameplay and Controls sections. Every change applies and saves at once. Old settings files load: missing fields take their defaults.
+`GameSettings` (user://settings.json) holds the preferences; `SettingsForm` is the one form shared by the main menu and the Settings tab of the game menu (`Docs/Components/Menu.md`). It is a scrolling list (its height follows the interface height so the panel always fits) with Sound, Display, Accessibility, Gameplay and Controls sections. Every change applies and saves at once. Old settings files load: missing fields take their defaults.
 
 ## Sound
 
@@ -10,7 +10,9 @@ Master is the Master bus. Effects is the `Sfx` bus (`AudioBuses`, created in `Ga
 
 Fullscreen, Vsync, a window size cycle (960, 1280, 1600, 1920 wide at 16 to 9; applied at startup and when changed, never overriding a window the player resized by hand later) and the interface size.
 
-The interface size is 100, 125 or 150 percent (`UiScale`). Modal panels (`ModalPanel`) scale about their centre and shrink below the chosen scale when they would not fit, so they stay on screen. The HUD parts that sit on the screen (hotbar, prompts, banners, roster, compass, toasts) scale about the nearest screen edge or centre point (`GameHud.ApplyUiScale`, `UiScale.Pivot`); full screen overlays are not scaled. The main menu layout itself is not scaled, only its panels.
+The interface size is 100, 125 or 150 percent (`UiScale`). It is applied to the whole interface at once and live, and it is independent of the window size: one interface unit is `UiMetrics.BaseUiScale` (2) window pixels times the setting, so buttons and text have the same pixel size in every window. Only when the window is under twice the base canvas (below 1280x720) does the unit shrink with the window (to the stretch factor), so the interface still has at least 640x360 units at 100 percent. At 125 and 150 percent the interface has fewer units on purpose (512x288 and 427x240 at 1280x720), which the menu's compact layout and the panel shrinking handle. Modal panels (`ModalPanel`) only shrink below their size when they would not fit the interface (`ModalPanel.FitScale` against the interface size).
+
+How it works: the window still stretches the 640x360 base canvas for the world (stretch mode `canvas_items`, aspect `expand`, so the view is wider or taller than the base canvas on other window shapes and covers the whole window). `InterfaceLayer` (the base of `GameHud` and the layer under the main menu) is a canvas layer whose scale is the interface pixels per unit over the stretch, and whose `Root` control is the whole window in interface units (updated on window resize and setting change), so the HUD sits at the real window edges. HUD parts keep their 640x360 design coordinates inside `DesignDock` blocks that hug an edge or the centre. Tooltips are popup windows stretched like the world, so `UiKit.SetTooltipScale` scales their font and margins to match.
 
 ## Accessibility
 

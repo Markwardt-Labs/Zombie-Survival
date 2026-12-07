@@ -21,7 +21,7 @@ public partial class GameHud
     }
 
     private void BuildStory()
-        => root.AddChild(subtitles);
+        => bottomCenter.AddChild(subtitles);
 
     internal Control BuildRadio()
     {

@@ -596,7 +596,7 @@ public partial class ZombieActor : Node2D
         }
 
         direction = direction.Normalized();
-        Vector2 step = new Vector2(direction.X, direction.Y * 0.8f) * Speed * factor * dt;
+        Vector2 step = direction * Speed * factor * dt;
         Vector2 before = Position;
         Slide(step);
         Face(direction.X);

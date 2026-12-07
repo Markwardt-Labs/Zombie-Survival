@@ -240,7 +240,7 @@ public partial class PlayerActor : Node2D
 
         if (moving)
         {
-            Vector2 step = new(input.X * 84f * speed * dt, input.Y * 54f * speed * dt);
+            Vector2 step = new(input.X * 84f * speed * dt, input.Y * 84f * speed * dt);
             TryMove(step);
             if (Math.Abs(input.X) > 0.15f && !attacking)
             {

@@ -26,7 +26,7 @@ public partial class GameWorld
         int building = previous?.Building ?? -1;
         if (previous == null && NoteCatalog.Get(index).Kind == NoteKind.Map)
         {
-            building = NoteRules.MapTarget(Seed, index, Encounters.Where(e => !Survivors.HasRecruited(e.Id)).Select(e => e.Home).ToList());
+            building = NoteRules.MapTarget(Seed, index, Encounters.Where(e => !Survivors.IsGone(e.Id)).Select(e => e.Home).ToList());
         }
 
         if (Journal.Add(index, building))

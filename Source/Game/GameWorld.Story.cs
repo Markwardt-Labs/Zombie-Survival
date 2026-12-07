@@ -409,7 +409,7 @@ public partial class GameWorld
     private void BarkWaiting(SurvivorActor waiting)
     {
         SurvivorEncounter encounter = waiting.Encounter;
-        if (Math.Abs(waiting.Position.X - Local.Position.X) > 240f || Survivors.HasRecruited(encounter.Id))
+        if (Math.Abs(waiting.Position.X - Local.Position.X) > 240f || Survivors.IsGone(encounter.Id) || waiting.Down || waiting.Stance != SurvivorStance.Calm)
         {
             return;
         }

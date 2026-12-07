@@ -8,8 +8,6 @@ public partial class GameWorld
 
     private Dictionary<int, List<SurvivorEncounter>> encountersByZone = [];
 
-    private int survivorZone = -1;
-
     private bool survivorsDirty = true;
 
     private float farmTimer;
@@ -45,6 +43,11 @@ public partial class GameWorld
         if (Survivors.HasRecruited(encounter.Id))
         {
             return "Already with you";
+        }
+
+        if (Survivors.IsLost(encounter.Id))
+        {
+            return "They did not make it";
         }
 
         if (!EncounterVisible(encounter))
@@ -123,7 +126,9 @@ public partial class GameWorld
 
         foreach (SurvivorEncounter encounter in list)
         {
-            if (Survivors.HasRecruited(encounter.Id) || !EncounterVisible(encounter) || Math.Abs(encounter.Position.X - position.X) > 30f || Math.Abs(encounter.Position.Y - position.Y) > 20f)
+            survivorActors.TryGetValue(encounter.Id, out SurvivorActor? figure);
+            Vector2 spot = figure?.Position ?? encounter.Position;
+            if (Survivors.IsGone(encounter.Id) || !EncounterVisible(encounter) || figure is { Dead: true } or { Down: true } || Math.Abs(spot.X - position.X) > 30f || Math.Abs(spot.Y - position.Y) > 20f)
             {
                 continue;
             }
@@ -166,14 +171,21 @@ public partial class GameWorld
         encountersByZone = Encounters.Concat(SpecialistEncounters).GroupBy(e => e.Zone).ToDictionary(g => g.Key, g => g.ToList());
     }
 
-    /// <summary>Keeps the figures of the survivors in the local room in step with the roster, and on the host runs the work and meals of the roster.</summary>
+    /// <summary>Keeps the figures of the waiting survivors in step with the roster and the players: the local room, and on the host every room with a player. Runs the work and meals of the roster on the host.</summary>
     private void UpdateSurvivors(float dt)
     {
-        if (survivorsDirty || survivorZone != Local.Zone)
+        CollectSurvivorZones();
+        if (survivorsDirty || !wantedSurvivorZones.SetEquals(shownSurvivorZones))
         {
             survivorsDirty = false;
-            survivorZone = Local.Zone;
+            shownSurvivorZones.Clear();
+            shownSurvivorZones.UnionWith(wantedSurvivorZones);
             ShowSurvivorFigures();
+        }
+
+        foreach (SurvivorActor actor in survivorActors.Values.Where(a => a.Expired).ToList())
+        {
+            RemoveSurvivorFigure(actor);
         }
 
         if (IsHost)
@@ -184,28 +196,41 @@ public partial class GameWorld
 
     private void ShowSurvivorFigures()
     {
-        foreach (int id in survivorActors.Keys.ToList())
+        foreach (SurvivorActor actor in survivorActors.Values.ToList())
         {
-            SurvivorActor actor = survivorActors[id];
-            if (Survivors.HasRecruited(id) || actor.Encounter.Zone != survivorZone || !EncounterVisible(actor.Encounter))
+            int id = actor.Encounter.Id;
+            if (Survivors.HasRecruited(id) || !wantedSurvivorZones.Contains(actor.Encounter.Zone) || !EncounterVisible(actor.Encounter))
             {
-                survivorActors.Remove(id);
-                actor.GetParent()?.RemoveChild(actor);
-                actor.QueueFree();
+                RemoveSurvivorFigure(actor);
+            }
+            else if (Survivors.IsLost(id))
+            {
+                actor.Collapse();
             }
         }
 
-        if (!encountersByZone.TryGetValue(survivorZone, out List<SurvivorEncounter>? here))
+        foreach (int zone in wantedSurvivorZones)
         {
-            return;
-        }
+            if (!encountersByZone.TryGetValue(zone, out List<SurvivorEncounter>? here))
+            {
+                continue;
+            }
 
-        foreach (SurvivorEncounter encounter in here.Where(e => !Survivors.HasRecruited(e.Id) && EncounterVisible(e) && !survivorActors.ContainsKey(e.Id)))
-        {
-            SurvivorActor actor = new(this, encounter);
-            survivorActors[encounter.Id] = actor;
-            EntityParent(encounter.Zone).AddChild(actor);
+            foreach (SurvivorEncounter encounter in here.Where(e => !Survivors.IsGone(e.Id) && EncounterVisible(e) && !survivorActors.ContainsKey(e.Id)))
+            {
+                SurvivorActor actor = new(this, encounter, !IsHost);
+                survivorActors[encounter.Id] = actor;
+                EntityParent(encounter.Zone).AddChild(actor);
+            }
         }
+    }
+
+    private void RemoveSurvivorFigure(SurvivorActor actor)
+    {
+        survivorActors.Remove(actor.Encounter.Id);
+        actor.Retire();
+        actor.GetParent()?.RemoveChild(actor);
+        actor.QueueFree();
     }
 
     private void HostSurvivorWork(float dt)

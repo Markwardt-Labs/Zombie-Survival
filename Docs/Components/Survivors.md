@@ -6,7 +6,20 @@ Survivors are NPCs the player recruits; specialists are a separate kind (below).
 
 `SurvivorPlanner` picks from the seed one building in six (rounded, never the manor, source buildings allowed) and puts one survivor in a random room of it, preferring the ground floor and keeping clear of doors and stairs. Each has a seeded look (`SurvivorLook`), a first name from `SurvivorNames` (60 names, unique within a city), a personality line, a trade (Cook, Nurse, Mechanic, Carpenter, Scout, Soldier, Farmer) and a price: nothing (40%), one kind of item (beans, water, bandage or bar, one or two) or two kinds at one each. The plan is computed on every peer from the seed, so nothing about encounters is sent over the network except who was recruited. The id of an encounter is its building id.
 
-`SurvivorActor` draws a waiting survivor with the normal figure art, idling and turning toward a player who comes near; it cowers (hurt pose) while a living zombie holds the building. Figures are made when the local player enters their zone and removed once recruited.
+`SurvivorActor` draws a waiting survivor with the normal figure art (armed like a party member of their trade), idling and turning toward a player who comes near; it cowers (hurt pose) while a living zombie holds the building. Figures are made when the local player enters their zone (on the host for every zone with a player) and removed once recruited or dead.
+
+## Defending themselves
+
+Rules and numbers are in `SurvivorDefenseRules`; the host decides everything (`SurvivorActor.HostThink`, `GameWorld.HostSurvivorFigureTick`).
+
+Discovery: a waiting survivor is inert until a living player in the same zone has them in view (within 300 px sideways and 170 px up or down). Until then zombies ignore them (no noise, no target) and they neither fight nor run. Once discovered, zombies with no player to chase go after them exactly like a party member (`IZombieQuarry`, `ZombieActor.Party.cs`; a player in range always comes first), by their noise: 70 standing, 110 moving, 240 swinging. They stay discovered while any player is within 560 px sideways; when every player has been farther than that, or in another zone, for 8 s they are undiscovered again (zombies drop them, they walk back to their post) until a player sees them. This state is not saved.
+
+Fight or flee: every quarter second a discovered survivor adds up the threat of every zombie within 260 px (`ZombieActor.Threat`: health over 60 plus damage per second over 8, so a runner is 1.3, a brute 4.1, a grinder 6.2 and elites count their larger health). Up to their strength (3, a soldier 3.6) they fight: face the nearest zombie, step up when it is within 90 px and swing for 7 to 12 every 1.1 s (`GameWorld.SurvivorStrike`). Above it they run away from the zombies along the room at 100 px/s and keep running until the threat falls below 70% of their strength; one that is cornered for half a second fights instead. A calm survivor cowers or idles as before. A cowering survivor with a zombie close by fights or runs like any other.
+
+Dying: 150 health (a party member has 60), 40% less damage from every blow (at least 1) and 0.8 s of protection after each hit, so a brute needs about 11 hits. They regain 0.8 health per second after 5 s without a threat. At 0 health a regular survivor dies: the body lies 8 s, the id goes into the roster's `Lost` list (`SurvivorRoster.Lose`, saved in `SurvivorData.Lost`, synced with `RpcSurvivors`), a banner says they did not make it and they never return, cannot be recruited and are no longer the target of map notes. A specialist is only knocked down for 20 s (zombies leave them alone) and stands up with half health, so a campaign cannot lose one. A figure with no player in its zone and no discovery is dropped, so the survivor is at full health again when found.
+
+Multiplayer: other machines draw a puppet fed by the 10 Hz snapshot `RpcSurvivorFigures` (position, clip, facing, health, down) and learn deaths from the roster.
+
 
 ## Recruiting
 
@@ -14,7 +27,7 @@ Standing next to a survivor shows `E  Talk to NAME` (free), `E  Recruit NAME (2 
 
 ## Roster
 
-`SurvivorRoster` holds the members (id, name, trade, look string, role, outpost, missed meals) and the ids ever recruited, so dismissed or departed survivors never return. It is saved in `SaveData.Survivors`, sent in the welcome message and broadcast by `RpcSurvivors` on every change.
+`SurvivorRoster` holds the members (id, name, trade, look string, role, outpost, missed meals), the ids ever recruited, so dismissed or departed survivors never return, and the ids of waiting survivors that died. It is saved in `SaveData.Survivors`, sent in the welcome message and broadcast by `RpcSurvivors` on every change.
 
 Capacity is 2, plus 3 with the Food source connected, plus 1 per claimed outpost; it only stops recruiting and never evicts.
 

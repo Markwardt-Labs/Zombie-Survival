@@ -120,7 +120,8 @@ public partial class GameHud
             {
                 SurvivorEncounter? hidden = world.Encounters.FirstOrDefault(e => e.Home == read.Building);
                 bool with = hidden != null && world.Survivors.HasRecruited(hidden.Id);
-                details.AddChild(WrappedLabel($"A survivor is hiding in {world.PlaceName(read.Building)}.{(with ? " They are with you now." : string.Empty)}", 12, with ? perkColor : UiKit.Accent, 330));
+                bool gone = hidden != null && world.Survivors.IsLost(hidden.Id);
+                details.AddChild(WrappedLabel($"A survivor {(gone ? "was" : "is")} hiding in {world.PlaceName(read.Building)}.{(with ? " They are with you now." : gone ? " They did not make it." : string.Empty)}", 12, with ? perkColor : UiKit.Accent, 330));
             }
         }
 

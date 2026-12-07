@@ -30,6 +30,8 @@ public sealed class SurvivorRoster(CampaignState campaign)
 
     private readonly HashSet<int> recruited = [];
 
+    private readonly HashSet<int> lost = [];
+
     public IReadOnlyList<SurvivorMember> Members => members;
 
     /// <summary>Gets everyone recruited, specialists included. They all eat.</summary>
@@ -87,6 +89,18 @@ public sealed class SurvivorRoster(CampaignState campaign)
     public bool HasRecruited(int id)
         => recruited.Contains(id);
 
+    /// <summary>Returns whether a waiting survivor died before being recruited.</summary>
+    public bool IsLost(int id)
+        => lost.Contains(id);
+
+    /// <summary>Returns whether an encounter is no longer waiting to be recruited: recruited before or dead.</summary>
+    public bool IsGone(int id)
+        => recruited.Contains(id) || lost.Contains(id);
+
+    /// <summary>Records that a waiting survivor died. Returns false when they were already recruited or dead. They never return and cannot be recruited.</summary>
+    public bool Lose(int id)
+        => !recruited.Contains(id) && lost.Add(id);
+
     /// <summary>Returns the survivor with an id, if on the roster.</summary>
     public SurvivorMember? Find(int id)
         => members.FirstOrDefault(m => m.Id == id);
@@ -98,7 +112,7 @@ public sealed class SurvivorRoster(CampaignState campaign)
     /// <summary>Adds an encounter to the roster as an idle survivor. Fails when it was recruited before or the base is full; a specialist ignores the capacity.</summary>
     public bool Add(SurvivorEncounter encounter)
     {
-        if (recruited.Contains(encounter.Id) || (encounter.Specialist == null && IsFull) || (encounter.Specialist is { } kind && HasSpecialist(kind)))
+        if (IsGone(encounter.Id) || (encounter.Specialist == null && IsFull) || (encounter.Specialist is { } kind && HasSpecialist(kind)))
         {
             return false;
         }
@@ -270,13 +284,14 @@ public sealed class SurvivorRoster(CampaignState campaign)
 
     /// <summary>Returns the saved form.</summary>
     public SurvivorData ToData()
-        => new() { Members = members.Select(Copy).ToList(), Recruited = recruited.Order().ToList() };
+        => new() { Members = members.Select(Copy).ToList(), Recruited = recruited.Order().ToList(), Lost = lost.Order().ToList() };
 
     /// <summary>Replaces the roster with a saved one.</summary>
     public void Load(SurvivorData data)
     {
         members.Clear();
         recruited.Clear();
+        lost.Clear();
         foreach (SurvivorMember member in data.Members)
         {
             members.Add(Copy(member));
@@ -286,6 +301,11 @@ public sealed class SurvivorRoster(CampaignState campaign)
         foreach (int id in data.Recruited)
         {
             recruited.Add(id);
+        }
+
+        foreach (int id in data.Lost)
+        {
+            lost.Add(id);
         }
     }
 

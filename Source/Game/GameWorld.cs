@@ -127,6 +127,7 @@ public partial class GameWorld : Node2D
             HostTick(dt);
             HostHostileTick(dt);
             HostPartyTick(dt);
+            HostSurvivorFigureTick(dt);
             HostAnimalTick(dt);
             HostForageTick(dt);
         }

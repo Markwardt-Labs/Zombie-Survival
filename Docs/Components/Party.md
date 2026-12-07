@@ -18,7 +18,7 @@ Hold and follow: the Y key (`GameInput.Party`) toggles all of the player's party
 
 ## Zombies and going down
 
-A zombie with no player to chase may go after a party member (`ZombieActor.Party.cs`, `world.PartyInZone`): detection is the same as for a player, using the noise of the member. A zombie never leaves a player for a member. A hit hurts the member (`GameWorld.HurtParty`, half a second of protection after each). At 0 health the member goes down and lies for 60 s, then (`PartyRules.Downed`) stands again with 25 health if the leader is alive, in the same zone and within 1500 px, otherwise leaves the party and goes back to the base idle. A member also leaves when the leader lay dead for 20 s. When the leader leaves the game the figures disappear and return when they rejoin. Hostile survivors do not attack party members.
+A zombie with no player to chase may go after a party member or a discovered waiting survivor (`ZombieActor.Party.cs`, `world.PartyInZone`, `world.SurvivorsInZone`, both `IZombieQuarry`; survivors in the Survivors doc): detection is the same as for a player, using the noise of the member. A zombie never leaves a player for a member. A hit hurts the member (`GameWorld.HurtParty`, half a second of protection after each). At 0 health the member goes down and lies for 60 s, then (`PartyRules.Downed`) stands again with 25 health if the leader is alive, in the same zone and within 1500 px, otherwise leaves the party and goes back to the base idle. A member also leaves when the leader lay dead for 20 s. When the leader leaves the game the figures disappear and return when they rejoin. Hostile survivors do not attack party members.
 
 ## Escort
 

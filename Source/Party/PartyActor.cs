@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>A survivor travelling in a player's party. On the host it follows the leader, crosses gates after them and fights; on other machines it only follows snapshots.</summary>
-public sealed partial class PartyActor : Node2D
+public sealed partial class PartyActor : Node2D, IZombieQuarry
 {
     private readonly ActorSprite sprite = new();
 

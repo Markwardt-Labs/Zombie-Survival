@@ -40,8 +40,8 @@ public static class SoundBank
                 return Mix(Tone(0.3f, 260f, 140f, 1, 0.55f, 0.005f, 0.28f, 14f), Noise(random, 0.18f, 0.25f, 0.002f, 0.14f, 2000f, 400f));
             case "scare":
                 return Mix(Tone(0.5f, 700f, 1500f, 1, 0.5f, 0.002f, 0.4f, 30f), Noise(random, 0.4f, 0.4f, 0.002f, 0.35f, 4000f, 800f));
-            case "scream":
-                return Scream(random);
+            case "roar":
+                return Roar(random);
             case "groan":
                 return Mix(Tone(0.95f, 95f, 62f, 1, 0.55f, 0.1f, 0.8f, 5f), Tone(0.95f, 190f, 120f, 1, 0.22f, 0.1f, 0.8f, 6f), Noise(random, 0.9f, 0.1f, 0.1f, 0.8f, 700f, 120f));
             case "pickup":
@@ -65,32 +65,60 @@ public static class SoundBank
         }
     }
 
-    private static float[] Scream(SeededRandom random)
+    /// <summary>A chorus of zombie roars: several throats, each a low rasping buzz that swells and falls, shaped by chest and mouth resonances and driven into a snarl, starting one after another so it reads as a pack.</summary>
+    private static float[] Roar(SeededRandom random)
     {
-        int count = (int)(rate * 2.8f);
-        float[] data = new float[count];
-        float phase1 = 0;
-        float phase2 = 0;
-        float phase3 = 0;
+        float[] data = new float[(int)(rate * 3.4f)];
+        (float Start, float Length, float Pitch)[] voices = [(0f, 2.1f, 92f), (0.3f, 1.9f, 118f), (0.65f, 2.2f, 76f), (1.0f, 1.7f, 104f), (1.35f, 1.8f, 86f)];
+        foreach ((float start, float length, float pitch) in voices)
+        {
+            Voice(data, random, start, length, pitch);
+        }
+
+        float peak = Math.Max(0.001f, data.Max(Math.Abs));
+        for (int i = 0; i < data.Length; i++)
+        {
+            data[i] = data[i] / peak * 0.85f;
+        }
+
+        return data;
+    }
+
+    private static void Voice(float[] data, SeededRandom random, float start, float length, float pitch)
+    {
+        int first = (int)(start * rate);
+        int count = Math.Min((int)(length * rate), data.Length - first);
+        float phase = 0f;
+        float growlPhase = random.Float();
+        float growlRate = random.Range(24f, 38f);
+        float[] low = new float[2];
+        float[] band = new float[2];
+        float[] centers = [520f + (random.Float() * 120f), 1150f + (random.Float() * 250f)];
         for (int i = 0; i < count; i++)
         {
             float t = i / (float)rate;
-            float progress = t / 2.8f;
-            float contour = progress < 0.25f ? Mathf.Lerp(380f, 1250f, progress / 0.25f) : progress < 0.7f ? Mathf.Lerp(1250f, 1500f, (progress - 0.25f) / 0.45f) : Mathf.Lerp(1500f, 520f, (progress - 0.7f) / 0.3f);
-            float vibrato = 1f + (0.035f * MathF.Sin(t * 38f));
-            float freq = contour * vibrato;
-            phase1 += freq / rate;
-            phase2 += freq * 1.51f / rate;
-            phase3 += freq * 0.5f / rate;
-            float saw = ((phase1 % 1f) * 2f) - 1f;
-            float saw2 = (((phase2 % 1f) * 2f) - 1f) * 0.5f;
-            float sub = MathF.Sin(phase3 * Mathf.Tau) * 0.4f;
-            float noise = (random.Float() * 2f - 1f) * 0.25f * (0.4f + (0.6f * MathF.Sin(t * 11f)));
-            float envelope = Math.Min(1f, t / 0.08f) * Math.Min(1f, (2.8f - t) / 0.5f);
-            data[i] = (saw + saw2 + sub + noise) * 0.33f * envelope;
-        }
+            float progress = t / length;
+            float swell = progress < 0.2f ? progress / 0.2f : MathF.Pow(1f - ((progress - 0.2f) / 0.8f), 0.8f);
+            float contour = progress < 0.3f ? Mathf.Lerp(0.85f, 1.25f, progress / 0.3f) : Mathf.Lerp(1.25f, 0.6f, (progress - 0.3f) / 0.7f);
+            float freq = pitch * contour * (1f + (0.05f * MathF.Sin(t * 9f)) + (0.02f * ((random.Float() * 2f) - 1f)));
+            phase += freq / rate;
+            growlPhase += growlRate / rate;
+            float growl = 0.35f + (0.65f * MathF.Abs(MathF.Sin(growlPhase * MathF.PI)));
+            float source = ((((phase % 1f) * 2f) - 1f) + (0.5f * ((((phase * 2f) % 1f) * 2f) - 1f))) * growl;
+            source += ((random.Float() * 2f) - 1f) * (0.35f + (0.3f * (1f - progress)));
+            float voiced = 0f;
+            for (int f = 0; f < 2; f++)
+            {
+                float coefficient = 2f * MathF.Sin(MathF.PI * centers[f] * (1f + (0.25f * (swell - 0.5f))) / rate);
+                float high = source - low[f] - (0.28f * band[f]);
+                band[f] += coefficient * high;
+                low[f] += coefficient * band[f];
+                voiced += band[f] * (f == 0 ? 1f : 0.7f);
+            }
 
-        return Smooth(data, 0.55f);
+            float shaped = MathF.Tanh((voiced * 0.9f) + (source * 0.12f) * 3f);
+            data[first + i] += shaped * swell * 0.5f;
+        }
     }
 
     private static float[] Calm()

@@ -20,7 +20,6 @@ public partial class GameHud : CanvasLayer
 
     private readonly HBoxContainer hotbar = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
 
-    private readonly Control equipped = new() { MouseFilter = Control.MouseFilterEnum.Ignore, CustomMinimumSize = new Vector2(50, 24) };
 
     private readonly ColorRect fade = new() { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Ignore };
 
@@ -295,7 +294,6 @@ public partial class GameHud : CanvasLayer
         HBoxContainer top = new() { MouseFilter = Control.MouseFilterEnum.Ignore, Position = new Vector2(0, 4), Alignment = BoxContainer.AlignmentMode.Center };
         top.CustomMinimumSize = new Vector2(640, 24);
         top.AddThemeConstantOverride("separation", 5);
-        top.AddChild(equipped);
         hotbar.AddThemeConstantOverride("separation", 1);
         top.AddChild(hotbar);
         root.AddChild(top);
@@ -340,61 +338,53 @@ public partial class GameHud : CanvasLayer
             child.QueueFree();
         }
 
-        foreach (Node child in equipped.GetChildren())
+        // Only filled slots show, and the row is centred, so three items sit with the middle one at the centre of the screen.
+        for (int i = 0; i < Inventory.SlotCount; i++)
         {
-            equipped.RemoveChild(child);
-            child.QueueFree();
-        }
-
-        equipped.AddChild(SlotWidget(bag.Equipped, "Wpn", true));
-        for (int i = 0; i < 8; i++)
-        {
-            hotbar.AddChild(SlotWidget(bag.Slots[i], (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture), false));
+            ItemStack? stack = bag.Slots[i];
+            if (stack != null)
+            {
+                string key = i < 8 ? (i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture) : string.Empty;
+                hotbar.AddChild(SlotWidget(stack, key, i == bag.HeldSlot));
+            }
         }
     }
 
-    private Control SlotWidget(ItemStack? stack, string key, bool weapon)
+    private Control SlotWidget(ItemStack stack, string key, bool held)
     {
-        Control slot = new() { CustomMinimumSize = new Vector2(weapon ? 50 : 24, 24), Size = new Vector2(weapon ? 50 : 24, 24), MouseFilter = Control.MouseFilterEnum.Ignore };
+        Control slot = new() { CustomMinimumSize = new Vector2(24, 24), Size = new Vector2(24, 24), MouseFilter = Control.MouseFilterEnum.Ignore };
         Panel back = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
-        back.AddThemeStyleboxOverride("panel", UiKit.Box(new Color(0.07f, 0.06f, 0.08f, 0.8f), weapon ? UiKit.Accent : new Color(0.38f, 0.27f, 0.18f), 1, 0, 2));
+        back.AddThemeStyleboxOverride("panel", UiKit.Box(new Color(0.07f, 0.06f, 0.08f, 0.8f), held ? UiKit.Accent : new Color(0.38f, 0.27f, 0.18f), 1, 0, 2));
         back.Size = slot.Size;
         slot.AddChild(back);
-        if (stack != null)
+        TextureRect icon = new() { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, Texture = ArtLibrary.ItemIcon(stack.Id), Position = new Vector2(4, 4), Size = new Vector2(16, 16), MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
+        slot.AddChild(icon);
+        if (stack.Count > 1)
         {
-            TextureRect icon = new() { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, Texture = ArtLibrary.ItemIcon(stack.Id), Position = new Vector2(weapon ? 16 : 4, 4), Size = new Vector2(16, 16), MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
-            slot.AddChild(icon);
-            if (stack.Count > 1)
-            {
-                Label count = UiKit.Label(stack.Count.ToString(System.Globalization.CultureInfo.InvariantCulture), 8, UiKit.Text, false, HorizontalAlignment.Right);
-                count.Position = new Vector2(weapon ? 28 : 2, 14);
-                count.Size = new Vector2(20, 10);
-                count.AddThemeConstantOverride("outline_size", 3);
-                count.AddThemeColorOverride("font_outline_color", Colors.Black);
-                slot.AddChild(count);
-            }
-
-            if ((weapon || stack.Def.IsTool) && stack.Def.Durability > 0)
-            {
-                StatBar durability = new(stack.Def.IsTool ? new Color(0.95f, 0.85f, 0.4f) : new Color(0.6f, 0.75f, 0.9f), new Vector2(weapon ? 42 : 16, 2)) { Position = new Vector2(4, 20) };
-                durability.SetFraction(stack.Durability / (float)stack.Def.Durability);
-                slot.AddChild(durability);
-            }
+            Label count = UiKit.Label(stack.Count.ToString(System.Globalization.CultureInfo.InvariantCulture), 8, UiKit.Text, false, HorizontalAlignment.Right);
+            count.Position = new Vector2(2, 14);
+            count.Size = new Vector2(20, 10);
+            count.AddThemeConstantOverride("outline_size", 3);
+            count.AddThemeColorOverride("font_outline_color", Colors.Black);
+            slot.AddChild(count);
         }
 
-        if (weapon && stack == null)
+        if ((stack.Def.IsWeapon || stack.Def.IsTool) && stack.Def.Durability > 0)
         {
-            Label fists = UiKit.Label("Fists", 9, UiKit.Muted, false, HorizontalAlignment.Center);
-            fists.Position = new Vector2(0, 6);
-            fists.Size = new Vector2(50, 12);
-            slot.AddChild(fists);
+            StatBar durability = new(stack.Def.IsTool ? new Color(0.95f, 0.85f, 0.4f) : new Color(0.6f, 0.75f, 0.9f), new Vector2(16, 2)) { Position = new Vector2(4, 20) };
+            durability.SetFraction(stack.Durability / (float)stack.Def.Durability);
+            slot.AddChild(durability);
         }
 
-        Label hint = UiKit.Label(key, 7, UiKit.Muted);
-        hint.Position = new Vector2(2, -1);
-        hint.AddThemeConstantOverride("outline_size", 3);
-        hint.AddThemeColorOverride("font_outline_color", Colors.Black);
-        slot.AddChild(hint);
+        if (key.Length > 0)
+        {
+            Label hint = UiKit.Label(key, 7, UiKit.Muted);
+            hint.Position = new Vector2(2, -1);
+            hint.AddThemeConstantOverride("outline_size", 3);
+            hint.AddThemeColorOverride("font_outline_color", Colors.Black);
+            slot.AddChild(hint);
+        }
+
         return slot;
     }
 }

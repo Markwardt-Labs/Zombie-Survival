@@ -96,9 +96,7 @@ public partial class GameHud
         row.AddChild(grid);
         VBoxContainer details = new() { CustomMinimumSize = new Vector2(190, 0) };
         details.AddThemeConstantOverride("separation", 4);
-        details.AddChild(UiKit.Label("Held", 12, UiKit.Muted));
-        details.AddChild(SlotButton(bag.Equipped, -2));
-        ItemStack? stack = selected == -2 ? bag.Equipped : selected >= 0 ? bag.Slots[selected] : null;
+        ItemStack? stack = selected >= 0 ? bag.Slots[selected] : null;
         if (stack == null)
         {
             details.AddChild(UiKit.Label(string.Empty, 12));
@@ -124,24 +122,14 @@ public partial class GameHud
 
             HBoxContainer buttons = new();
             buttons.AddThemeConstantOverride("separation", 4);
-            if (selected >= 0)
+            int slot = selected;
+            string verb = def.IsWeapon ? (bag.HeldSlot == slot ? "Put away" : "Equip") : def.IsTool ? "Switch" : "Use";
+            buttons.AddChild(UiKit.Button(verb, () => world.UseSlot(slot), 70, 24));
+            buttons.AddChild(UiKit.Button("Discard", () =>
             {
-                int slot = selected;
-                buttons.AddChild(UiKit.Button(def.IsWeapon ? "Equip" : def.IsTool ? "Switch" : "Use", () => world.UseSlot(slot), 60, 24));
-                buttons.AddChild(UiKit.Button("Discard", () =>
-                {
-                    world.DiscardSlot(slot);
-                    selected = -1;
-                }, 60, 24));
-            }
-            else
-            {
-                buttons.AddChild(UiKit.Button("Put away", () =>
-                {
-                    world.Unequip();
-                    selected = -1;
-                }, 70, 24));
-            }
+                world.DiscardSlot(slot);
+                selected = -1;
+            }, 60, 24));
 
             details.AddChild(buttons);
         }
@@ -154,7 +142,8 @@ public partial class GameHud
     {
         Button button = new() { CustomMinimumSize = new Vector2(40, 40), FocusMode = Control.FocusModeEnum.None, ToggleMode = false };
         bool isSelected = selected == index;
-        button.AddThemeStyleboxOverride("normal", UiKit.Box(new Color(0.1f, 0.085f, 0.1f), isSelected ? UiKit.Accent : new Color(0.38f, 0.27f, 0.18f), isSelected ? 2 : 1, 0, 2));
+        bool isHeld = index >= 0 && world.Local.Bag.HeldSlot == index;
+        button.AddThemeStyleboxOverride("normal", UiKit.Box(new Color(0.1f, 0.085f, 0.1f), isSelected ? UiKit.Accent : isHeld ? new Color(0.6f, 0.8f, 0.5f) : new Color(0.38f, 0.27f, 0.18f), isSelected || isHeld ? 2 : 1, 0, 2));
         button.AddThemeStyleboxOverride("hover", UiKit.Box(new Color(0.16f, 0.12f, 0.12f), UiKit.Accent, 1, 0, 2));
         button.AddThemeStyleboxOverride("pressed", UiKit.Box(new Color(0.2f, 0.14f, 0.12f), UiKit.Accent, 2, 0, 2));
         if (stack != null)
@@ -171,7 +160,7 @@ public partial class GameHud
                 button.AddChild(count);
             }
 
-            button.TooltipText = stack.Def.Name;
+            button.TooltipText = isHeld ? stack.Def.Name + " (held)" : stack.Def.Name;
         }
 
         button.Pressed += () =>

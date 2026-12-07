@@ -27,22 +27,53 @@ public class ItemTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void EquippingSwapsAndWeaponsWearOut()
+    public void PressingAWeaponSlotHoldsItAndPressingAgainPutsItAway()
     {
         Inventory bag = new();
         bag.Add("bat");
         bag.Add("axe");
+        bag.Add("bandage");
+        bag.Equipped.ShouldBeNull();
         bag.Equip(0);
         bag.Equipped!.Id.ShouldBe("bat");
         bag.Equip(1);
         bag.Equipped!.Id.ShouldBe("axe");
-        bag.Slots[1]!.Id.ShouldBe("bat");
+        bag.Slots[0]!.Id.ShouldBe("bat");
+        bag.Equip(2);
+        bag.Equipped!.Id.ShouldBe("axe");
+        bag.Equip(1);
+        bag.Equipped.ShouldBeNull();
+        bag.HeldSlot.ShouldBe(-1);
+    }
+
+    [Test]
+    public void HeldWeaponsWearOutAndLeaveTheirSlot()
+    {
+        Inventory bag = new();
+        bag.Add("bat");
+        bag.Add("axe");
+        bag.Equip(1);
         for (int i = 0; i < ItemCatalog.Get("axe").Durability - 1; i++)
         {
             bag.Wear().ShouldBeFalse();
         }
 
         bag.Wear().ShouldBeTrue();
+        bag.Equipped.ShouldBeNull();
+        bag.Slots[1].ShouldBeNull();
+        bag.Slots[0]!.Id.ShouldBe("bat");
+        bag.Add("bandage");
+        bag.Equipped.ShouldBeNull();
+    }
+
+    [Test]
+    public void DiscardingTheHeldWeaponDoesNotHoldWhatComesNext()
+    {
+        Inventory bag = new();
+        bag.Add("bat");
+        bag.Equip(0);
+        bag.Slots[0] = null;
+        bag.Add("axe");
         bag.Equipped.ShouldBeNull();
     }
 
@@ -58,6 +89,16 @@ public class ItemTests(Node testScene) : TestClass(testScene)
         loaded.Load(JsonSerializer.Deserialize<InventoryData>(json)!);
         loaded.Equipped!.Id.ShouldBe("crowbar");
         loaded.CountOf("beans").ShouldBe(4);
+    }
+
+    [Test]
+    public void OlderSavesWithAWeaponOutsideTheBagStillHoldIt()
+    {
+        InventoryData data = new() { Slots = [ItemStack.Create("beans", 2)], Equipped = ItemStack.Create("axe") };
+        Inventory loaded = new();
+        loaded.Load(data);
+        loaded.Equipped!.Id.ShouldBe("axe");
+        loaded.CountOf("beans").ShouldBe(2);
     }
 
     [Test]

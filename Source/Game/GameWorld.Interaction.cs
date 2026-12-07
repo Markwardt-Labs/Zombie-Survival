@@ -346,13 +346,6 @@ public partial class GameWorld
         }
     }
 
-    /// <summary>Unequips the held weapon into the bag.</summary>
-    public void Unequip()
-    {
-        Local.Bag.Unequip();
-        BagChanged();
-    }
-
     /// <summary>Uses the best medicine in the bag.</summary>
     public void QuickHeal()
     {
@@ -411,7 +404,7 @@ public partial class GameWorld
             return;
         }
 
-        Local.Bag.Equipped = weapon with { Durability = weapon.Def.Durability };
+        Local.Bag.RepairHeld();
         PlaySound("hammer", Local.Position, Local.Zone);
         BagChanged();
     }

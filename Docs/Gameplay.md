@@ -4,7 +4,7 @@ The city is four street strips stacked from the lower left start to the manor at
 
 ## Interface
 
-The HUD shows only what the survivor could know by looking: the hotbar and weapon (small, at the top center), the other players' health, and the prompt of what E (or R) does where they stand. There are no health or stamina bars and no place name: being hurt shows as blood creeping in from the screen edges (none above 90 percent health, a little at 75, a decent amount at 50 and a lot at 25, kept thin so the middle of the screen stays clear; `Blood.gdshader`), plus a slight red tint over the whole view below 25 percent. There is no objective text, no arrow to the manor and no pop-up messages about loot found, damage healed, broken doors, a fallen gate or players joining. The player learns those things from the world: items appear in the bag, the weapon slot empties when it breaks, doors and the gate look broken. The only big text is the banner for reaching the manor and for finishing an upgrade.
+The HUD shows only what the survivor could know by looking: the toolbar (small, at the top center: it shows only the slots that hold something, packed and centred, so three items put the middle one at the centre of the screen), the other players' health, and the prompt of what E (or R) does where they stand. There are no health or stamina bars and no place name: being hurt shows as blood creeping in from the screen edges (none above 90 percent health, a little at 75, a decent amount at 50 and a lot at 25, kept thin so the middle of the screen stays clear; `Blood.gdshader`), plus a slight red tint over the whole view below 25 percent. There is no objective text, no arrow to the manor and no pop-up messages about loot found, damage healed, broken doors, a fallen gate or players joining. The player learns those things from the world: items appear in the bag, the weapon slot empties when it breaks, doors and the gate look broken. The only big text is the banner for reaching the manor and for finishing an upgrade.
 
 ## Pacing
 
@@ -30,7 +30,7 @@ A killed zombie lies where it fell for 5 minutes (`ZombieActor.CorpseLifetime`, 
 
 ## Weapons
 
-Players start with only their fists and two bandages: short reach, a single target per punch and little knockback (`Unarmed`). Melee weapons are found as loot, break with use and are equipped from the inventory. Dying never gives a free weapon, and a player with none keeps punching.
+Players start with only their fists and two bandages: short reach, a single target per punch and little knockback (`Unarmed`). Melee weapons are found as loot and break with use. There is no separate weapon slot: the bag is the toolbar, pressing a slot's number key (or Equip in the inventory) with a weapon in it takes the weapon out, pressing it again puts it away and the player uses fists, and the held slot has a lit border. Dying never gives a free weapon, and a player with none keeps punching.
 
 ## Light and power
 

@@ -1,17 +1,35 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>A fixed size bag of item stacks, plus the equipped weapon.</summary>
+/// <summary>A fixed size bag of item stacks. The bag is the toolbar: a weapon in a slot can be held, which is the equipped weapon, and with none held the player uses fists.</summary>
 public sealed class Inventory
 {
     public static readonly int SlotCount = 16;
 
     public ItemStack?[] Slots { get; } = new ItemStack?[SlotCount];
 
-    public ItemStack? Equipped { get; set; }
+    private int held = -1;
+
+    /// <summary>Gets the slot of the weapon in hand, or minus one when the player uses fists. It lets go of a slot that no longer holds a weapon.</summary>
+    public int HeldSlot
+    {
+        get
+        {
+            if (held >= 0 && Slots[held] is not { Def.IsWeapon: true })
+            {
+                held = -1;
+            }
+
+            return held;
+        }
+    }
+
+    /// <summary>Gets the weapon in hand, or null when the player uses fists.</summary>
+    public ItemStack? Equipped => HeldSlot >= 0 ? Slots[held] : null;
 
     /// <summary>Adds items, stacking where possible; returns how many did not fit.</summary>
     public int Add(string id, int count = 1)
     {
+        _ = HeldSlot;
         ItemDef def = ItemCatalog.Get(id);
         int left = count;
         if (def.MaxStack > 1)
@@ -44,6 +62,7 @@ public sealed class Inventory
     /// <summary>Adds an existing stack (keeping its durability); returns false if it did not fit.</summary>
     public bool AddStack(ItemStack stack)
     {
+        _ = HeldSlot;
         if (stack.Def.IsWeapon)
         {
             for (int i = 0; i < Slots.Length; i++)
@@ -101,50 +120,56 @@ public sealed class Inventory
         return stack with { Count = 1 };
     }
 
-    /// <summary>Swaps the weapon in a slot with the equipped one.</summary>
+    /// <summary>Takes the weapon in a slot into the hand, or puts it away again when it is already held.</summary>
     public void Equip(int slot)
     {
-        ItemStack? stack = Slots[slot];
-        if (stack == null || !stack.Def.IsWeapon)
+        if (slot == HeldSlot)
         {
+            held = -1;
             return;
         }
 
-        Slots[slot] = Equipped;
-        Equipped = stack;
-    }
-
-    /// <summary>Puts the equipped weapon back into the bag when there is room.</summary>
-    public void Unequip()
-    {
-        if (Equipped != null && AddStack(Equipped))
+        if (Slots[slot] is { Def.IsWeapon: true })
         {
-            Equipped = null;
+            held = slot;
         }
     }
 
-    /// <summary>Wears down the equipped weapon; returns true if it broke.</summary>
+    /// <summary>Wears down the held weapon; returns true if it broke.</summary>
     public bool Wear(int amount = 1)
     {
-        if (Equipped == null)
+        int slot = HeldSlot;
+        if (slot < 0)
         {
             return false;
         }
 
-        int durability = Equipped.Durability - amount;
+        ItemStack weapon = Slots[slot]!;
+        int durability = weapon.Durability - amount;
         if (durability <= 0)
         {
-            Equipped = null;
+            Slots[slot] = null;
+            held = -1;
             return true;
         }
 
-        Equipped = Equipped with { Durability = durability };
+        Slots[slot] = weapon with { Durability = durability };
         return false;
+    }
+
+    /// <summary>Gives the held weapon full condition.</summary>
+    public void RepairHeld()
+    {
+        int slot = HeldSlot;
+        if (slot >= 0)
+        {
+            Slots[slot] = Slots[slot]! with { Durability = Slots[slot]!.Def.Durability };
+        }
     }
 
     /// <summary>Converts the inventory to a serializable form.</summary>
     public InventoryData ToData()
-        => new() { Slots = Slots.Select(s => s).ToList(), Equipped = Equipped };
+        => new() { Slots = Slots.Select(s => s).ToList(), Held = HeldSlot };
 
     /// <summary>Replaces the contents from a serializable form.</summary>
     public void Load(InventoryData data)
@@ -156,7 +181,17 @@ public sealed class Inventory
             Slots[i] = stack != null && ItemCatalog.Exists(stack.Id) ? stack : null;
         }
 
-        Equipped = data.Equipped != null && ItemCatalog.Exists(data.Equipped.Id) ? data.Equipped : null;
+        held = data.Held >= 0 && data.Held < SlotCount ? data.Held : -1;
+        if (data.Equipped != null && ItemCatalog.Exists(data.Equipped.Id))
+        {
+            // Older saves kept the held weapon outside the bag.
+            int free = Array.FindIndex(Slots, s => s == null);
+            if (free >= 0)
+            {
+                Slots[free] = data.Equipped;
+                held = free;
+            }
+        }
     }
 }
 
@@ -165,5 +200,9 @@ public sealed record InventoryData
 {
     public List<ItemStack?> Slots { get; init; } = [];
 
+    /// <summary>Gets the slot of the held weapon, or minus one.</summary>
+    public int Held { get; init; } = -1;
+
+    /// <summary>Gets the weapon older saves kept outside the bag; new saves leave it empty.</summary>
     public ItemStack? Equipped { get; init; }
 }

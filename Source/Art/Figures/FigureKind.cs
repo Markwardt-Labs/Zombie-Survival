@@ -1,0 +1,10 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>The kinds of humanoid figures that can be drawn.</summary>
+public enum FigureKind
+{
+    Survivor,
+    Walker,
+    Runner,
+    Brute,
+}

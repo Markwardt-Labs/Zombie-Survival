@@ -1,0 +1,13 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>What is stored for one player between sessions.</summary>
+public sealed record PlayerSave
+{
+    public InventoryData Inventory { get; init; } = new();
+
+    public float Health { get; init; } = 100;
+
+    public float X { get; init; }
+
+    public float Y { get; init; }
+}

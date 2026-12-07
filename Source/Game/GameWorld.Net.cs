@@ -1,0 +1,622 @@
+namespace Markwardt.ZombieSurvival;
+
+public partial class GameWorld
+{
+    private float stateTimer;
+
+    private float connectTimer;
+
+    private bool connected;
+
+    /// <summary>Gets whether other machines are connected.</summary>
+    public bool HasPeers => Multiplayer.MultiplayerPeer is ENetMultiplayerPeer && Multiplayer.GetPeers().Length > 0;
+
+    private static float Num(float value)
+        => value;
+
+    private void SetupNetwork()
+    {
+        Multiplayer.PeerDisconnected += OnPeerDisconnected;
+        Multiplayer.ConnectedToServer += OnConnectedToServer;
+        Multiplayer.ConnectionFailed += OnConnectionFailed;
+        Multiplayer.ServerDisconnected += OnServerDisconnected;
+        if (IsHost && session.OpenToNetwork)
+        {
+            ENetMultiplayerPeer peer = new();
+            Error error = peer.CreateServer(session.Port, 7);
+            if (error == Error.Ok)
+            {
+                Multiplayer.MultiplayerPeer = peer;
+                Hud.Toast($"Hosting on port {session.Port}");
+            }
+            else
+            {
+                Hud.Toast($"Could not host on port {session.Port}");
+            }
+        }
+        else if (!IsHost)
+        {
+            ENetMultiplayerPeer peer = new();
+            Error error = peer.CreateClient(session.Address, session.Port);
+            if (error != Error.Ok)
+            {
+                LeaveToMenu("Could not connect");
+                return;
+            }
+
+            Multiplayer.MultiplayerPeer = peer;
+            connectTimer = 12f;
+        }
+    }
+
+    private void OnConnectedToServer()
+    {
+        connected = true;
+        RpcId(1, nameof(RpcJoin), session.PlayerName, SurvivorLook.For(session.PlayerName, session.Shirt, session.Hair).Encode());
+    }
+
+    private void OnConnectionFailed()
+        => LeaveToMenu("Could not connect to the host");
+
+    private void OnServerDisconnected()
+        => LeaveToMenu("The host closed the game");
+
+    private void OnPeerDisconnected(long id)
+    {
+        int peer = (int)id;
+        if (IsHost && Players.TryGetValue(peer, out PlayerActor? player))
+        {
+            savedPlayers[player.DisplayName] = new PlayerSave
+            {
+                Inventory = remoteBags.GetValueOrDefault(peer) ?? new InventoryData(),
+                Health = Math.Max(40f, player.Health),
+                X = player.Zone == 0 ? player.Position.X : City.Buildings[player.Zone - 1].DoorPosition.X,
+                Y = player.Zone == 0 ? player.Position.Y : City.Buildings[player.Zone - 1].DoorPosition.Y + 12,
+            };
+            Rpc(nameof(RpcPlayerLeft), peer);
+        }
+
+        RemovePlayer(peer);
+    }
+
+    /// <summary>Returns to the main menu, optionally showing why.</summary>
+    public void LeaveToMenu(string? message = null)
+    {
+        if (IsHost && built)
+        {
+            SaveGame();
+        }
+
+        Multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
+        Boot? boot = GetParent() as Boot;
+        boot?.ShowMenu(message);
+        QueueFree();
+    }
+
+    private void TickNetwork(float dt)
+    {
+        if (!IsHost && !connected && !built)
+        {
+            connectTimer -= dt;
+            if (connectTimer <= 0f)
+            {
+                LeaveToMenu("Could not connect to the host");
+            }
+
+            return;
+        }
+
+        if (!built)
+        {
+            return;
+        }
+
+        stateTimer -= dt;
+        if (stateTimer > 0f)
+        {
+            return;
+        }
+
+        stateTimer = 0.05f;
+        if (IsHost)
+        {
+            if (HasPeers)
+            {
+                Rpc(nameof(RpcPlayers), EncodePlayers());
+            }
+        }
+        else
+        {
+            RpcId(1, nameof(RpcState), Local.Zone, Local.Position, Local.FacingRight, (int)Local.Clip, Local.Health);
+        }
+    }
+
+    private void SendInventory()
+    {
+        string json = JsonSerializer.Serialize(Local.Bag.ToData());
+        RpcId(1, nameof(RpcInventory), json, Local.Health, Local.Zone == 0 ? Local.Position : City.Buildings[Local.Zone - 1].DoorPosition);
+    }
+
+    private readonly Dictionary<int, InventoryData> remoteBags = [];
+
+    private byte[] EncodePlayers()
+    {
+        using MemoryStream stream = new();
+        using BinaryWriter writer = new(stream);
+        writer.Write((byte)Players.Count);
+        foreach (PlayerActor player in Players.Values)
+        {
+            writer.Write(player.PeerId);
+            writer.Write((short)player.Zone);
+            writer.Write(player.Position.X);
+            writer.Write(player.Position.Y);
+            writer.Write(player.FacingRight);
+            writer.Write((byte)(player.Dead ? AnimClip.Die : player.Clip));
+            writer.Write(player.Health);
+        }
+
+        return stream.ToArray();
+    }
+
+    private void DecodePlayers(byte[] data)
+    {
+        using MemoryStream stream = new(data);
+        using BinaryReader reader = new(stream);
+        int count = reader.ReadByte();
+        for (int i = 0; i < count; i++)
+        {
+            int peer = reader.ReadInt32();
+            int zone = reader.ReadInt16();
+            Vector2 position = new(reader.ReadSingle(), reader.ReadSingle());
+            bool right = reader.ReadBoolean();
+            AnimClip clip = (AnimClip)reader.ReadByte();
+            float health = reader.ReadSingle();
+            if (peer == Local.PeerId || zone < 0 || zone > City.Buildings.Count)
+            {
+                continue;
+            }
+
+            if (Players.TryGetValue(peer, out PlayerActor? player))
+            {
+                player.ApplyState(zone, position, right, clip, health);
+            }
+        }
+    }
+
+    private void BroadcastDoor(int buildingId)
+    {
+        if (HasPeers)
+        {
+            DoorState door = Door(buildingId);
+            Rpc(nameof(RpcDoor), buildingId, door.Health, door.Barricade);
+        }
+    }
+
+    private void BroadcastManor()
+    {
+        Hud.RefreshManor();
+        RefreshManorVisuals();
+        if (HasPeers)
+        {
+            Rpc(nameof(RpcManor), Manor.Serialize());
+        }
+    }
+
+    private void BroadcastSearched(int buildingId, int containerId)
+    {
+        MarkSearched(buildingId, containerId);
+        if (HasPeers)
+        {
+            Rpc(nameof(RpcSearched), buildingId, containerId);
+        }
+    }
+
+    /// <summary>Shows a message to everyone.</summary>
+    public void BroadcastNotice(string text)
+    {
+        Notice(text);
+        if (IsHost)
+        {
+            if (HasPeers)
+            {
+                Rpc(nameof(RpcNotice), text);
+            }
+        }
+        else
+        {
+            RpcId(1, nameof(RpcNoticeRelay), text);
+        }
+    }
+
+    private void BroadcastBanner(string text, Color color, float seconds)
+    {
+        Hud.Banner(text, color, seconds);
+        if (HasPeers)
+        {
+            Rpc(nameof(RpcBanner), text, color.R, color.G, color.B, seconds);
+        }
+    }
+
+    private void BroadcastPhase()
+    {
+        Hud.SetPhase(Phase, HordeAlive);
+        if (HasPeers)
+        {
+            Rpc(nameof(RpcPhase), (int)Phase);
+        }
+    }
+
+    private void BroadcastScream()
+    {
+        OnScream();
+        if (HasPeers)
+        {
+            Rpc(nameof(RpcScream));
+        }
+    }
+
+    private void OnScream()
+    {
+        PlaySound("scream", Local.Position, Local.Zone, 1f, true);
+        Shake(3f, 1.4f);
+        Hud.Banner("A SCREAM TEARS THROUGH THE CITY", new Color(0.95f, 0.25f, 0.2f), 6f);
+        Hud.Banner2("A horde is coming. Get inside and hold the door.", 6f);
+        Hud.Flash(new Color(0.8f, 0.05f, 0.05f, 0.25f));
+    }
+
+    private void BroadcastFx(int zone, Vector2 position, FxKind kind)
+    {
+        SpawnFxLocal(zone, position, kind);
+        if (HasPeers)
+        {
+            Rpc(nameof(RpcFx), zone, position, (int)kind);
+        }
+    }
+
+    private void BroadcastSound(string name, int zone, Vector2 position)
+    {
+        PlaySound(name, position, zone);
+        if (HasPeers)
+        {
+            Rpc(nameof(RpcSound), name, zone, position);
+        }
+    }
+
+    private void SendZombieSnapshot()
+        => Rpc(nameof(RpcZombies), EncodeZombies());
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcJoin(string name, string look)
+    {
+        if (!IsHost)
+        {
+            return;
+        }
+
+        int peer = Multiplayer.GetRemoteSenderId();
+        SurvivorLook parsed = SurvivorLook.Decode(look);
+        PlayerActor player = CreateRemotePlayer(peer, name, parsed);
+        PlayerSave? saved = savedPlayers.GetValueOrDefault(name);
+        List<string[]> roster = Players.Values.Select(p => new[] { p.PeerId.ToString(System.Globalization.CultureInfo.InvariantCulture), p.DisplayName, p.Look.Encode() }).ToList();
+        WelcomeData welcome = new()
+        {
+            Seed = Seed,
+            Manor = Manor.Serialize(),
+            Searched = searchedSet.ToList(),
+            Doors = doors.ToDictionary(d => d.Key, d => d.Value.ToSave()),
+            Roster = roster,
+            Player = saved,
+            Phase = (int)Phase,
+            Cleared = clearedBuildings.ToList(),
+        };
+        RpcId(peer, nameof(RpcWelcome), JsonSerializer.Serialize(welcome));
+        foreach (int other in Multiplayer.GetPeers())
+        {
+            if (other != peer)
+            {
+                RpcId(other, nameof(RpcPlayerJoined), peer, name, look);
+            }
+        }
+
+        Notice($"{player.DisplayName} joined");
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcWelcome(string json)
+    {
+        WelcomeData? welcome = JsonSerializer.Deserialize<WelcomeData>(json);
+        if (welcome == null || built)
+        {
+            return;
+        }
+
+        Seed = welcome.Seed;
+        BuildWorld(welcome.Seed, null);
+        Manor.Apply(welcome.Manor);
+        foreach (string key in welcome.Searched)
+        {
+            searchedSet.Add(key);
+        }
+
+        foreach (KeyValuePair<int, DoorSave> door in welcome.Doors)
+        {
+            Door(door.Key).Load(door.Value);
+        }
+
+        foreach (int id in welcome.Cleared)
+        {
+            clearedBuildings.Add(id);
+        }
+
+        Phase = (DirectorPhase)welcome.Phase;
+        if (welcome.Player != null)
+        {
+            savedPlayers[session.PlayerName] = welcome.Player;
+        }
+
+        AddLocalPlayer();
+        foreach (string[] entry in welcome.Roster)
+        {
+            int peer = int.Parse(entry[0], System.Globalization.CultureInfo.InvariantCulture);
+            if (peer != Local.PeerId)
+            {
+                CreateRemotePlayer(peer, entry[1], SurvivorLook.Decode(entry[2]));
+            }
+        }
+
+        Hud.HideConnecting();
+        RefreshManorVisuals();
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcPlayerJoined(int peer, string name, string look)
+    {
+        if (built)
+        {
+            CreateRemotePlayer(peer, name, SurvivorLook.Decode(look));
+            Notice($"{name} joined");
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcPlayerLeft(int peer)
+    {
+        if (!IsHost)
+        {
+            RemovePlayer(peer);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered, TransferChannel = 1)]
+    private void RpcState(int zone, Vector2 position, bool faceRight, int clip, float health)
+    {
+        if (!IsHost || !built)
+        {
+            return;
+        }
+
+        int peer = Multiplayer.GetRemoteSenderId();
+        if (Players.TryGetValue(peer, out PlayerActor? player) && zone >= 0 && zone <= City.Buildings.Count)
+        {
+            player.ApplyState(zone, position, faceRight, (AnimClip)clip, health);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered, TransferChannel = 1)]
+    private void RpcPlayers(byte[] data)
+    {
+        if (built)
+        {
+            DecodePlayers(data);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered, TransferChannel = 2)]
+    private void RpcZombies(byte[] data)
+    {
+        if (built && !IsHost)
+        {
+            DecodeZombies(data);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcAttack(int zone, Vector2 position, bool right, string item)
+    {
+        if (IsHost && built)
+        {
+            HostResolveAttack(Multiplayer.GetRemoteSenderId(), zone, position, right, item);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcHurt(float damage, float directionX)
+        => ApplyLocalHurt(damage, directionX);
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcDoor(int buildingId, float health, int barricade)
+    {
+        if (!built || buildingId < 0 || buildingId >= City.Buildings.Count)
+        {
+            return;
+        }
+
+        DoorState door = Door(buildingId);
+        door.Barricade = barricade;
+        door.Health = health;
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcManor(string json)
+    {
+        if (!built)
+        {
+            return;
+        }
+
+        Manor.Apply(json);
+        Hud.RefreshManor();
+        RefreshManorVisuals();
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcSearch(int buildingId, int containerId)
+    {
+        if (IsHost && built && buildingId >= 0 && buildingId < City.Buildings.Count)
+        {
+            HostSearch(Multiplayer.GetRemoteSenderId(), buildingId, containerId);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcSearched(int buildingId, int containerId)
+    {
+        if (built)
+        {
+            MarkSearched(buildingId, containerId);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcLoot(string json)
+        => GrantLoot(json);
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcHeal(float amount)
+    {
+        Local.Heal(amount);
+        Notice($"+{amount:0} health");
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcNotice(string text)
+        => Notice(text);
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcNoticeRelay(string text)
+    {
+        if (!IsHost)
+        {
+            return;
+        }
+
+        int sender = Multiplayer.GetRemoteSenderId();
+        Notice(text);
+        foreach (int peer in Multiplayer.GetPeers())
+        {
+            if (peer != sender)
+            {
+                RpcId(peer, nameof(RpcNotice), text);
+            }
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcBanner(string text, float r, float g, float b, float seconds)
+        => Hud.Banner(text, new Color(r, g, b), seconds);
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcPhase(int phase)
+    {
+        Phase = (DirectorPhase)phase;
+        Hud.SetPhase(Phase, 0);
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcScream()
+    {
+        if (built)
+        {
+            OnScream();
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Unreliable)]
+    private void RpcFx(int zone, Vector2 position, int kind)
+    {
+        if (built)
+        {
+            SpawnFxLocal(zone, position, (FxKind)kind);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Unreliable)]
+    private void RpcSound(string name, int zone, Vector2 position)
+    {
+        if (built)
+        {
+            PlaySound(name, position, zone);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcEntered(int buildingId)
+    {
+        if (IsHost && built && buildingId >= 0 && buildingId < City.Buildings.Count)
+        {
+            HostEnsureSpawned(City.Buildings[buildingId]);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcBarricade(int buildingId, bool repair)
+    {
+        if (IsHost && built && buildingId >= 0 && buildingId < City.Buildings.Count)
+        {
+            HostBarricade(buildingId, repair);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcManorAction(string action, string argument, int count)
+    {
+        if (IsHost && built)
+        {
+            HostManorAction(Multiplayer.GetRemoteSenderId(), action, argument, count);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcManorReached()
+    {
+        if (IsHost && built)
+        {
+            HostManorReached();
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcInventory(string json, float health, Vector2 position)
+    {
+        if (!IsHost || !built)
+        {
+            return;
+        }
+
+        int peer = Multiplayer.GetRemoteSenderId();
+        InventoryData? data = JsonSerializer.Deserialize<InventoryData>(json);
+        if (data != null)
+        {
+            remoteBags[peer] = data;
+        }
+    }
+
+    private sealed class WelcomeData
+    {
+        public int Seed { get; init; }
+
+        public string Manor { get; init; } = string.Empty;
+
+        public List<string> Searched { get; init; } = [];
+
+        public Dictionary<int, DoorSave> Doors { get; init; } = [];
+
+        public List<string[]> Roster { get; init; } = [];
+
+        public PlayerSave? Player { get; init; }
+
+        public int Phase { get; init; }
+
+        public List<int> Cleared { get; init; } = [];
+    }
+}

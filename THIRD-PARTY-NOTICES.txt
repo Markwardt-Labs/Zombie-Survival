@@ -1,0 +1,7 @@
+Third-party components
+
+Chickensoft.GoDotTest (Debug builds only) - MIT License
+Shouldly (Debug builds only) - BSD-3-Clause License
+Godot Engine - MIT License
+
+Fonts in Assets/Interface/Fonts keep the licenses shipped alongside them.

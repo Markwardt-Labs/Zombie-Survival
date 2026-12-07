@@ -1,0 +1,82 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>Colors and variation of one drawn figure.</summary>
+public sealed record FigureLook
+{
+    private static readonly Color[] zombieSkins =
+    [
+        new(0.52f, 0.60f, 0.46f), new(0.72f, 0.72f, 0.64f), new(0.56f, 0.48f, 0.56f), new(0.64f, 0.66f, 0.42f),
+        new(0.58f, 0.60f, 0.58f), new(0.50f, 0.58f, 0.62f), new(0.62f, 0.56f, 0.46f),
+    ];
+
+    private static readonly Color[] zombieShirts =
+    [
+        new(0.55f, 0.22f, 0.20f), new(0.28f, 0.36f, 0.52f), new(0.40f, 0.45f, 0.28f), new(0.45f, 0.34f, 0.24f),
+        new(0.62f, 0.62f, 0.55f), new(0.30f, 0.30f, 0.34f), new(0.62f, 0.50f, 0.22f), new(0.25f, 0.42f, 0.40f), new(0.5f, 0.3f, 0.45f),
+    ];
+
+    private static readonly Color[] zombiePants =
+    [
+        new(0.22f, 0.28f, 0.42f), new(0.45f, 0.40f, 0.30f), new(0.16f, 0.16f, 0.18f), new(0.34f, 0.26f, 0.20f), new(0.35f, 0.36f, 0.34f),
+    ];
+
+    private static readonly Color[] zombieHair =
+    [
+        new(0.12f, 0.10f, 0.10f), new(0.32f, 0.2f, 0.12f), new(0.55f, 0.46f, 0.26f), new(0.6f, 0.6f, 0.58f), new(0.5f, 0.24f, 0.12f),
+    ];
+
+    public FigureKind Kind { get; init; } = FigureKind.Survivor;
+
+    public Color Skin { get; init; } = new(0.86f, 0.66f, 0.54f);
+
+    public Color Hair { get; init; } = new(0.25f, 0.16f, 0.1f);
+
+    public Color Shirt { get; init; } = new(0.3f, 0.4f, 0.55f);
+
+    public Color Pants { get; init; } = new(0.25f, 0.28f, 0.38f);
+
+    public Color Shoes { get; init; } = new(0.2f, 0.14f, 0.1f);
+
+    /// <summary>Gets the hair style: 0 bald, 1 short, 2 long, 3 ponytail, 4 mohawk, 5 curly.</summary>
+    public int HairStyle { get; init; } = 1;
+
+    /// <summary>Gets the headwear: 0 none, 1 cap, 2 beanie.</summary>
+    public int Headwear { get; init; }
+
+    public int Seed { get; init; }
+
+    public static FigureLook RandomZombie(FigureKind kind, int seed)
+    {
+        RandomNumberGenerator r = new() { Seed = ((ulong)(uint)seed * 40503UL) + ((ulong)kind * 7919UL) + 3UL };
+        Color Pick(Color[] list) => list[r.RandiRange(0, list.Length - 1)];
+        Color jitter(Color c) => new(
+            Math.Clamp(c.R + r.RandfRange(-0.04f, 0.04f), 0f, 1f),
+            Math.Clamp(c.G + r.RandfRange(-0.04f, 0.04f), 0f, 1f),
+            Math.Clamp(c.B + r.RandfRange(-0.04f, 0.04f), 0f, 1f));
+        Color shoes = r.Randf() < 0.5f ? new Color(0.17f, 0.14f, 0.12f) : new Color(0.3f, 0.22f, 0.16f);
+        float roll = r.Randf();
+        return new FigureLook
+        {
+            Kind = kind,
+            Skin = jitter(Pick(zombieSkins)),
+            Hair = jitter(Pick(zombieHair)),
+            Shirt = jitter(Pick(zombieShirts)),
+            Pants = jitter(Pick(zombiePants)),
+            Shoes = shoes,
+            HairStyle = r.RandiRange(0, 5),
+            Headwear = kind == FigureKind.Brute ? 0 : roll < 0.84f ? 0 : roll < 0.92f ? 1 : 2,
+            Seed = seed,
+        };
+    }
+
+    public static FigureLook Survivor(Color shirt, Color pants, int hairStyle, Color hair, Color skin)
+        => new()
+        {
+            Kind = FigureKind.Survivor,
+            Skin = skin,
+            Hair = hair,
+            Shirt = shirt,
+            Pants = pants,
+            HairStyle = Math.Clamp(hairStyle, 0, 5),
+        };
+}

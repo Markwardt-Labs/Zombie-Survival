@@ -1,0 +1,320 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>A survivor: the local player reads input, remote ones follow what the network says.</summary>
+public partial class PlayerActor : Node2D
+{
+    public static readonly float MaxHealth = 100f;
+
+    public static readonly float MaxStamina = 100f;
+
+    private readonly ActorSprite sprite = new();
+
+    private readonly Label nameLabel = new();
+
+    private readonly GameWorld world;
+
+    private float attackCooldown;
+
+    private float staminaDelay;
+
+    private float hurtTime;
+
+    private float invulnerable;
+
+    private float deadTime;
+
+    private bool moving;
+
+    private bool sprinting;
+
+    private Vector2 targetPosition;
+
+    private bool hasTarget;
+
+    public PlayerActor(GameWorld world, int peerId, string displayName, SurvivorLook look, bool isLocal)
+    {
+        this.world = world;
+        PeerId = peerId;
+        DisplayName = displayName;
+        Look = look;
+        IsLocal = isLocal;
+        Health = MaxHealth;
+        Stamina = MaxStamina;
+        AddChild(sprite);
+        sprite.Hit += OnHit;
+        nameLabel.Text = displayName;
+        nameLabel.HorizontalAlignment = HorizontalAlignment.Center;
+        nameLabel.Position = new Vector2(-40, -64);
+        nameLabel.Size = new Vector2(80, 12);
+        nameLabel.AddThemeFontSizeOverride("font_size", 10);
+        nameLabel.AddThemeColorOverride("font_color", isLocal ? new Color(1f, 0.92f, 0.6f) : new Color(0.8f, 0.9f, 1f));
+        nameLabel.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.9f));
+        nameLabel.AddThemeConstantOverride("outline_size", 3);
+        nameLabel.MouseFilter = Control.MouseFilterEnum.Ignore;
+        AddChild(nameLabel);
+        RefreshFrames();
+    }
+
+    public int PeerId { get; }
+
+    public string DisplayName { get; }
+
+    public SurvivorLook Look { get; }
+
+    public bool IsLocal { get; }
+
+    public int Zone { get; set; }
+
+    public float Health { get; set; }
+
+    public float Stamina { get; set; }
+
+    public bool Dead { get; private set; }
+
+    public Inventory Bag { get; } = new();
+
+    public WeaponStyle Weapon { get; private set; }
+
+    public AnimClip Clip => sprite.Clip;
+
+    public bool FacingRight => sprite.FacingRight;
+
+    public bool Busy { get; set; }
+
+    public float Noise => Dead ? 0 : sprite.Clip == AnimClip.Attack ? 240 : sprinting ? 150 : moving ? 80 : 36;
+
+    public float Reach => Bag.Equipped?.Def.Reach ?? 20f;
+
+    /// <summary>Gets whether the player is within a swing or has just been hurt and cannot be hit again yet.</summary>
+    public bool Protected => invulnerable > 0f;
+
+    public override void _Process(double delta)
+    {
+        float dt = (float)delta;
+        sprite.Step(dt);
+        if (IsLocal)
+        {
+            UpdateLocal(dt);
+        }
+        else
+        {
+            UpdateRemote(dt);
+        }
+    }
+
+    /// <summary>Applies the weapon art that matches the equipped item.</summary>
+    public void RefreshFrames()
+    {
+        WeaponStyle style = Bag.Equipped?.Def.Style ?? WeaponStyle.None;
+        SetWeapon(style);
+    }
+
+    /// <summary>Sets the weapon shown in the hand.</summary>
+    public void SetWeapon(WeaponStyle style)
+    {
+        Weapon = style;
+        sprite.SetFrames(ArtLibrary.Survivor(Look, style));
+    }
+
+    /// <summary>Applies damage from a zombie; returns true if this was a killing blow.</summary>
+    public bool Hurt(float amount, float directionX)
+    {
+        if (Dead || invulnerable > 0f)
+        {
+            return false;
+        }
+
+        Health -= amount;
+        invulnerable = 0.55f;
+        hurtTime = 0.3f;
+        sprite.Play(AnimClip.Hurt, true);
+        Vector2 push = new(directionX * 7f, 0);
+        TryMove(push);
+        if (Health <= 0f)
+        {
+            Health = 0f;
+            Die();
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Restores health, up to the maximum.</summary>
+    public void Heal(float amount)
+        => Health = Math.Min(MaxHealth, Health + amount);
+
+    /// <summary>Brings a dead player back with some health.</summary>
+    public void Revive(Vector2 position, int zone, float health)
+    {
+        Dead = false;
+        Health = health;
+        Stamina = MaxStamina;
+        Zone = zone;
+        Position = position;
+        invulnerable = 2.5f;
+        sprite.Play(AnimClip.Idle, true);
+    }
+
+    /// <summary>Sets the remote state received from the network.</summary>
+    public void ApplyState(int zone, Vector2 position, bool faceRight, AnimClip clip, float health)
+    {
+        if (zone != Zone)
+        {
+            Zone = zone;
+            Position = position;
+            world.OnActorZoneChanged(this, zone);
+        }
+
+        targetPosition = position;
+        hasTarget = true;
+        sprite.Face(faceRight);
+        Health = health;
+        if (clip == AnimClip.Die)
+        {
+            Dead = true;
+        }
+        else if (Dead)
+        {
+            Dead = false;
+        }
+
+        if (clip == AnimClip.Attack && sprite.Clip != AnimClip.Attack)
+        {
+            sprite.AttackDuration = 0.45f;
+        }
+
+        sprite.Play(clip);
+    }
+
+    private void UpdateRemote(float dt)
+    {
+        if (hasTarget)
+        {
+            Position = Position.DistanceTo(targetPosition) > 120 ? targetPosition : Position.Lerp(targetPosition, Math.Min(1f, dt * 14f));
+        }
+
+        nameLabel.Visible = !Dead;
+    }
+
+    private void UpdateLocal(float dt)
+    {
+        invulnerable = Math.Max(0, invulnerable - dt);
+        hurtTime = Math.Max(0, hurtTime - dt);
+        attackCooldown = Math.Max(0, attackCooldown - dt);
+        if (Dead)
+        {
+            deadTime += dt;
+            return;
+        }
+
+        bool blocked = world.InputBlocked;
+        Vector2 input = blocked ? Vector2.Zero : Input.GetVector(GameInput.Left, GameInput.Right, GameInput.Up, GameInput.Down);
+        bool attacking = sprite.Clip == AnimClip.Attack && !sprite.Finished;
+        bool wantSprint = !blocked && Input.IsActionPressed(GameInput.Sprint) && Stamina > 2f && input != Vector2.Zero && !attacking;
+        sprinting = wantSprint;
+        moving = input != Vector2.Zero;
+        if (sprinting)
+        {
+            Stamina = Math.Max(0, Stamina - (26f * dt));
+            staminaDelay = 0.9f;
+        }
+        else
+        {
+            staminaDelay = Math.Max(0, staminaDelay - dt);
+            if (staminaDelay <= 0f)
+            {
+                Stamina = Math.Min(MaxStamina, Stamina + (22f * dt));
+            }
+        }
+
+        float speed = sprinting ? 1.62f : 1f;
+        if (attacking)
+        {
+            speed *= 0.3f;
+        }
+        else if (hurtTime > 0f)
+        {
+            speed *= 0.5f;
+        }
+
+        if (moving)
+        {
+            Vector2 step = new(input.X * 84f * speed * dt, input.Y * 54f * speed * dt);
+            TryMove(step);
+            if (Math.Abs(input.X) > 0.15f && !attacking)
+            {
+                sprite.Face(input.X > 0);
+            }
+        }
+
+        if (attacking)
+        {
+            return;
+        }
+
+        if (hurtTime > 0f)
+        {
+            return;
+        }
+
+        if (!blocked && Input.IsActionPressed(GameInput.Attack) && attackCooldown <= 0f && !Busy)
+        {
+            StartAttack();
+            return;
+        }
+
+        sprite.Play(moving ? (sprinting ? AnimClip.Run : AnimClip.Walk) : AnimClip.Idle);
+    }
+
+    private void StartAttack()
+    {
+        ItemDef? weapon = Bag.Equipped?.Def;
+        float cooldown = weapon?.Cooldown ?? 0.42f;
+        attackCooldown = cooldown;
+        sprite.AttackDuration = Math.Max(0.32f, cooldown * 0.92f);
+        sprite.Play(AnimClip.Attack, true);
+        world.PlaySound("swing", Position, Zone);
+    }
+
+    private void OnHit()
+    {
+        if (!IsLocal || Dead)
+        {
+            return;
+        }
+
+        world.OnLocalAttackHit(this);
+    }
+
+    private void Die()
+    {
+        Dead = true;
+        deadTime = 0;
+        sprite.Play(AnimClip.Die, true);
+        world.OnLocalPlayerDied(this);
+    }
+
+    private void TryMove(Vector2 step)
+    {
+        Vector2 target = Position + step;
+        if (world.CanStand(Zone, target, false))
+        {
+            Position = target;
+            return;
+        }
+
+        Vector2 xOnly = new(Position.X + step.X, Position.Y);
+        if (step.X != 0 && world.CanStand(Zone, xOnly, false))
+        {
+            Position = xOnly;
+            return;
+        }
+
+        Vector2 yOnly = new(Position.X, Position.Y + step.Y);
+        if (step.Y != 0 && world.CanStand(Zone, yOnly, false))
+        {
+            Position = yOnly;
+        }
+    }
+}

@@ -1,0 +1,151 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>Paints front facades of ordinary small city buildings at run time.</summary>
+public static class FacadePainter
+{
+    /// <summary>Returns the allowed width range of a building kind.</summary>
+    public static Vector2I WidthRange(BuildingKind kind) => kind switch
+    {
+        BuildingKind.House => new Vector2I(130, 190),
+        BuildingKind.Cottage => new Vector2I(110, 150),
+        BuildingKind.Apartments => new Vector2I(200, 300),
+        BuildingKind.CornerShop => new Vector2I(120, 170),
+        BuildingKind.Supermarket => new Vector2I(240, 330),
+        BuildingKind.Diner => new Vector2I(150, 220),
+        BuildingKind.Bar => new Vector2I(130, 180),
+        BuildingKind.Office => new Vector2I(170, 250),
+        BuildingKind.Clinic => new Vector2I(160, 230),
+        BuildingKind.Pharmacy => new Vector2I(130, 180),
+        BuildingKind.Warehouse => new Vector2I(240, 330),
+        BuildingKind.Garage => new Vector2I(150, 220),
+        BuildingKind.Church => new Vector2I(240, 330),
+        BuildingKind.School => new Vector2I(240, 330),
+        BuildingKind.Hotel => new Vector2I(240, 330),
+        BuildingKind.PoliceStation => new Vector2I(180, 250),
+        BuildingKind.Bank => new Vector2I(180, 250),
+        BuildingKind.Bakery => new Vector2I(120, 170),
+        BuildingKind.Laundromat => new Vector2I(120, 170),
+        _ => new Vector2I(180, 260),
+    };
+
+    /// <summary>Returns the height the painter uses for the given kind, width and seed.</summary>
+    public static int HeightFor(BuildingKind kind, int width, int seed)
+    {
+        int w = ClampWidth(kind, width);
+        int height = kind switch
+        {
+            BuildingKind.House => HousePainter.Height(w, seed),
+            BuildingKind.Cottage => CottagePainter.Height(w, seed),
+            BuildingKind.Apartments => ApartmentsPainter.Height(w, seed),
+            BuildingKind.CornerShop => CornerShopPainter.Height(w, seed),
+            BuildingKind.Supermarket => SupermarketPainter.Height(w, seed),
+            BuildingKind.Diner => DinerPainter.Height(w, seed),
+            BuildingKind.Bar => BarPainter.Height(w, seed),
+            BuildingKind.Office => OfficePainter.Height(w, seed),
+            BuildingKind.Clinic => ClinicPainter.Height(w, seed),
+            BuildingKind.Pharmacy => PharmacyPainter.Height(w, seed),
+            BuildingKind.Warehouse => WarehousePainter.Height(w, seed),
+            BuildingKind.Garage => GaragePainter.Height(w, seed),
+            BuildingKind.Church => ChurchPainter.Height(w, seed),
+            BuildingKind.School => SchoolPainter.Height(w, seed),
+            BuildingKind.Hotel => HotelPainter.Height(w, seed),
+            BuildingKind.PoliceStation => PolicePainter.Height(w, seed),
+            BuildingKind.Bank => BankPainter.Height(w, seed),
+            BuildingKind.Bakery => BakeryPainter.Height(w, seed),
+            BuildingKind.Laundromat => LaundromatPainter.Height(w, seed),
+            _ => LibraryPainter.Height(w, seed),
+        };
+        return Math.Clamp(height, 110, 200);
+    }
+
+    /// <summary>Returns the business or family name for a kind and seed.</summary>
+    public static string BusinessName(BuildingKind kind, int seed)
+        => FacadeNames.Make(kind, seed);
+
+    /// <summary>Paints one facade.</summary>
+    public static FacadeResult Paint(FacadeSpec spec)
+    {
+        FacadeContext f = Render(spec);
+        return new FacadeResult(f.C.ToTexture(), f.DoorX, f.DoorW, f.Name, f.SignY);
+    }
+
+    internal static FacadeContext Render(FacadeSpec spec)
+    {
+        int width = ClampWidth(spec.Kind, spec.Width);
+        int height = HeightFor(spec.Kind, width, spec.Seed);
+        FacadeContext f = new(spec, width, height);
+        f.SignY = height / 2;
+        switch (spec.Kind)
+        {
+            case BuildingKind.House:
+                HousePainter.Paint(f);
+                break;
+            case BuildingKind.Cottage:
+                CottagePainter.Paint(f);
+                break;
+            case BuildingKind.Apartments:
+                ApartmentsPainter.Paint(f);
+                break;
+            case BuildingKind.CornerShop:
+                CornerShopPainter.Paint(f);
+                break;
+            case BuildingKind.Supermarket:
+                SupermarketPainter.Paint(f);
+                break;
+            case BuildingKind.Diner:
+                DinerPainter.Paint(f);
+                break;
+            case BuildingKind.Bar:
+                BarPainter.Paint(f);
+                break;
+            case BuildingKind.Office:
+                OfficePainter.Paint(f);
+                break;
+            case BuildingKind.Clinic:
+                ClinicPainter.Paint(f);
+                break;
+            case BuildingKind.Pharmacy:
+                PharmacyPainter.Paint(f);
+                break;
+            case BuildingKind.Warehouse:
+                WarehousePainter.Paint(f);
+                break;
+            case BuildingKind.Garage:
+                GaragePainter.Paint(f);
+                break;
+            case BuildingKind.Church:
+                ChurchPainter.Paint(f);
+                break;
+            case BuildingKind.School:
+                SchoolPainter.Paint(f);
+                break;
+            case BuildingKind.Hotel:
+                HotelPainter.Paint(f);
+                break;
+            case BuildingKind.PoliceStation:
+                PolicePainter.Paint(f);
+                break;
+            case BuildingKind.Bank:
+                BankPainter.Paint(f);
+                break;
+            case BuildingKind.Bakery:
+                BakeryPainter.Paint(f);
+                break;
+            case BuildingKind.Laundromat:
+                LaundromatPainter.Paint(f);
+                break;
+            default:
+                LibraryPainter.Paint(f);
+                break;
+        }
+
+        f.C.Outline(f.Ink);
+        return f;
+    }
+
+    private static int ClampWidth(BuildingKind kind, int width)
+    {
+        Vector2I range = WidthRange(kind);
+        return Math.Clamp(width, range.X, range.Y);
+    }
+}

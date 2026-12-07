@@ -1,0 +1,808 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>Paints one pose of a figure: rig solving, body parts, clothes, hair, weapon, outline.</summary>
+internal sealed class FigureRenderer
+{
+    private static readonly Color blood = new(0.52f, 0.07f, 0.08f);
+    private static readonly Color bloodDark = new(0.3f, 0.04f, 0.06f);
+    private static readonly Color flesh = new(0.8f, 0.36f, 0.38f);
+    private static readonly Color dirt = new(0.3f, 0.26f, 0.2f);
+
+    private readonly FigureLook look;
+    private readonly FigureWeapon weapon;
+    private readonly FigureSpec spec;
+    private readonly bool zombie;
+    private readonly bool brute;
+    private readonly int seed;
+    private readonly Color skin;
+    private readonly Color hair;
+    private readonly Color shirt;
+    private readonly Color pants;
+    private readonly Color shoes;
+    private readonly Color belt = new(0.22f, 0.15f, 0.1f);
+    private readonly float sleeveEndN = 2f;
+    private readonly float sleeveEndF = 2f;
+    private readonly float legEndN = 2f;
+    private readonly float legEndF = 2f;
+    private readonly float hemT = 0.23f;
+    private readonly bool barefoot;
+    private readonly bool bareShoulder;
+    private readonly bool bloodyMouth;
+    private readonly Color eyeGlint;
+    private readonly FigureBlob[] torsoBlobs = [];
+    private readonly FigureBlob[] armBlobsN = [];
+    private readonly FigureBlob[] armBlobsF = [];
+    private readonly FigureBlob[] legBlobsN = [];
+    private readonly FigureBlob[] legBlobsF = [];
+    private readonly FigureBlob[] headBlobs = [];
+
+    public FigureRenderer(FigureLook look, FigureWeapon weapon)
+    {
+        this.look = look;
+        this.weapon = look.Kind == FigureKind.Survivor ? weapon : FigureWeapon.None;
+        spec = FigureSpec.For(look.Kind);
+        zombie = look.Kind != FigureKind.Survivor;
+        brute = look.Kind == FigureKind.Brute;
+        seed = look.Seed;
+        Color dirty = new(0.32f, 0.27f, 0.2f);
+        skin = zombie ? look.Skin.Mixed(new Color(0.56f, 0.62f, 0.5f), 0.22f).Darkened(0.03f) : look.Skin;
+        hair = zombie ? look.Hair.Mixed(dirty, 0.3f) : look.Hair;
+        shirt = zombie ? look.Shirt.Mixed(dirty, 0.22f).Darkened(0.06f) : look.Shirt;
+        pants = zombie ? look.Pants.Mixed(dirty, 0.22f).Darkened(0.06f) : look.Pants;
+        shoes = zombie ? look.Shoes.Mixed(dirty, 0.2f) : look.Shoes;
+        eyeGlint = new Color(0.9f, 0.9f, 0.9f);
+        if (!zombie)
+        {
+            return;
+        }
+
+        RandomNumberGenerator r = new() { Seed = ((ulong)(uint)look.Seed * 2654435761UL) + 17UL };
+        float RollSleeve() => r.Randf() switch
+        {
+            < 0.2f => r.RandfRange(0.05f, 0.4f),
+            < 0.5f => r.RandfRange(0.9f, 1.35f),
+            _ => r.RandfRange(1.7f, 2.1f),
+        };
+        sleeveEndN = brute ? 0f : RollSleeve();
+        sleeveEndF = brute ? 0f : RollSleeve();
+        legEndN = brute ? r.RandfRange(1.3f, 1.6f) : r.Randf() < 0.25f ? r.RandfRange(1.0f, 1.6f) : 2.1f;
+        legEndF = brute ? r.RandfRange(1.3f, 1.6f) : r.Randf() < 0.25f ? r.RandfRange(1.0f, 1.6f) : 2.1f;
+        hemT = r.RandfRange(0.28f, 0.5f);
+        barefoot = !brute && r.Randf() < 0.3f;
+        bareShoulder = r.Randf() < 0.3f;
+        bloodyMouth = r.Randf() < 0.6f;
+        eyeGlint = r.Randf() switch
+        {
+            < 0.4f => new Color(0.95f, 0.2f, 0.15f),
+            < 0.75f => new Color(0.95f, 0.85f, 0.25f),
+            _ => new Color(0.75f, 0.8f, 0.7f),
+        };
+
+        FigureBlob[] Blobs(int stains, int wounds, int holes, float t0, float t1, float w0, float w1, float rmin, float rmax)
+        {
+            List<FigureBlob> list = [];
+            for (int i = 0; i < stains + wounds + holes; i++)
+            {
+                int kind = i < stains ? 0 : i < stains + wounds ? 1 : 2;
+                list.Add(new FigureBlob(r.RandfRange(t0, t1), r.RandfRange(w0, w1), r.RandfRange(rmin, rmax), kind));
+            }
+
+            return [.. list];
+        }
+
+        float big = brute ? 1.8f : 1f;
+        torsoBlobs = Blobs(r.RandiRange(2, 4), r.Randf() < 0.6f ? 1 : 0, brute ? 0 : r.RandiRange(0, 2), 0.2f, 0.95f, -0.5f, 0.8f, 1.2f * big, 2.6f * big);
+        armBlobsN = Blobs(r.RandiRange(0, 1), r.Randf() < 0.5f ? 1 : 0, 0, 0.2f, 1.9f, -0.4f, 0.4f, 1.0f * big, 1.7f * big);
+        armBlobsF = Blobs(r.RandiRange(0, 1), r.Randf() < 0.4f ? 1 : 0, 0, 0.2f, 1.9f, -0.4f, 0.4f, 1.0f * big, 1.7f * big);
+        legBlobsN = Blobs(r.RandiRange(0, 1), r.Randf() < 0.35f ? 1 : 0, r.Randf() < 0.3f ? 1 : 0, 0.3f, 1.9f, -0.4f, 0.4f, 1.0f * big, 1.8f * big);
+        legBlobsF = Blobs(r.RandiRange(0, 1), r.Randf() < 0.35f ? 1 : 0, r.Randf() < 0.3f ? 1 : 0, 0.3f, 1.9f, -0.4f, 0.4f, 1.0f * big, 1.8f * big);
+        headBlobs = Blobs(0, r.Randf() < 0.55f ? 1 : 0, 0, -0.4f, 0.5f, -3.5f, 0.5f, 1.4f, 2.2f);
+    }
+
+    public FigureLayout Layout(FigurePose p)
+    {
+        Vector2 hip = new(p.HipX, p.HipY);
+        Vector2 tdir = new(MathF.Sin(p.Lean), -MathF.Cos(p.Lean));
+        float torso = spec.Torso + (p.Breath * 0.8f);
+        Vector2 shoulder = hip + (tdir * torso * 0.88f);
+        Vector2 chest = hip + (tdir * torso);
+        float ha = (p.Lean * 0.55f) + p.HeadTilt;
+        Vector2 ndir = new(MathF.Sin(ha), -MathF.Cos(ha));
+        Vector2 head = chest + (ndir * (spec.Neck + (spec.HeadRy * 0.8f))) + new Vector2(p.HeadFwd, 0f);
+        Vector2 legSide = new(1f, -0.3f);
+        (Vector2 kneeN, Vector2 ankleN) = Ik(hip, p.FootN, spec.Thigh, spec.Shin, legSide, 1f);
+        (Vector2 kneeF, Vector2 ankleF) = Ik(hip, p.FootF, spec.Thigh, spec.Shin, legSide, 1f);
+        Vector2 targetN = shoulder + (FigureMath.Dir(p.ArmNAngle) * spec.ArmLen * p.ArmNReach);
+        (Vector2 elbowN, Vector2 handN) = Ik(shoulder, targetN, spec.UpperArm, spec.ForeArm, null, p.ArmNBend);
+        Vector2 targetF = shoulder + (FigureMath.Dir(p.ArmFAngle) * spec.ArmLen * p.ArmFReach);
+        if (p.TwoHand && weapon != FigureWeapon.None)
+        {
+            targetF = handN + (new Vector2(MathF.Cos(p.WeaponAngle), MathF.Sin(p.WeaponAngle)) * 4.2f);
+        }
+
+        (Vector2 elbowF, Vector2 handF) = Ik(shoulder, targetF, spec.UpperArm, spec.ForeArm, null, p.ArmFBend);
+        return new FigureLayout(hip, shoulder, chest, head, kneeN, ankleN, kneeF, ankleF, elbowN, handN, elbowF, handF, handN, p.WeaponAngle);
+    }
+
+    public FigureBuffer Render(FigurePose pose, FigurePose? previous = null)
+    {
+        FigureBuffer b = new(64, 64);
+        FigureLayout l = Layout(pose);
+        bool holding = weapon != FigureWeapon.None;
+        bool free = holding && pose.WeaponPos is not null;
+        DrawArm(b, l, false);
+        DrawLeg(b, pose, l, false);
+        if (free)
+        {
+            FigureWeaponArt.Draw(b, weapon, pose.WeaponPos!.Value, pose.WeaponAngle);
+        }
+
+        DrawHairBack(b, pose, l);
+        DrawTorso(b, l);
+        DrawHead(b, pose, l);
+        DrawLeg(b, pose, l, true);
+        DrawArm(b, l, true);
+        if (holding && !free)
+        {
+            FigureWeaponArt.Draw(b, weapon, l.Grip, l.WeaponAngle);
+        }
+
+        DrawHand(b, pose, l, false);
+        DrawHand(b, pose, l, true);
+        b.Outline();
+        if (holding && !free && previous is not null)
+        {
+            DrawSwoosh(b, l, Layout(previous));
+        }
+
+        return b;
+    }
+
+    private static (Vector2 Mid, Vector2 End) Ik(Vector2 root, Vector2 target, float l1, float l2, Vector2? side, float bend)
+    {
+        Vector2 d = target - root;
+        float dist = d.Length();
+        float maxD = (l1 + l2) * 0.999f;
+        float minD = MathF.Abs(l1 - l2) + 0.3f;
+        float clamped = Math.Clamp(dist, minD, maxD);
+        Vector2 dir = dist > 0.001f ? d / dist : new Vector2(0f, 1f);
+        d = dir * clamped;
+        float a = ((clamped * clamped) + (l1 * l1) - (l2 * l2)) / (2f * clamped);
+        float h = MathF.Sqrt(MathF.Max((l1 * l1) - (a * a), 0f));
+        Vector2 perp = new(-dir.Y, dir.X);
+        if (side is not null)
+        {
+            if (perp.Dot(side.Value) < 0f)
+            {
+                perp = -perp;
+            }
+        }
+        else if (bend < 0f)
+        {
+            perp = -perp;
+        }
+
+        return (root + (dir * a) + (perp * h), root + d);
+    }
+
+    private static Color Dim(bool near, Color c) => near ? c : c.Shadowed(0.34f);
+
+    private static Color Decals(Color c, FigureBlob[] blobs, int seed, float t, float w, float len, float rad, Color under)
+    {
+        foreach (FigureBlob blob in blobs)
+        {
+            float dx = (t - blob.T) * len;
+            float dy = (w - blob.W) * rad;
+            float jitter = 0.82f + (0.36f * FigureMath.Hash(seed, (int)MathF.Floor(t * len * 1.5f), (int)MathF.Floor((w * rad * 1.5f) + 20f)));
+            float d = MathF.Sqrt((dx * dx) + (dy * dy)) / (blob.R * jitter);
+            if (d >= 1f)
+            {
+                continue;
+            }
+
+            c = blob.Kind switch
+            {
+                0 => c.Mixed(blood, d < 0.55f ? 0.85f : 0.5f),
+                1 => d < 0.4f ? flesh : d < 0.75f ? blood : bloodDark,
+                _ => d < 0.8f ? under.Shadowed(0.1f) : bloodDark,
+            };
+        }
+
+        return c;
+    }
+
+    private Color TorsoPaint(float t, float w, float len)
+    {
+        float rad = FigureMath.Lerp(spec.PelvisR, spec.ChestR, t);
+        float ragged = zombie ? (FigureMath.Hash(seed, (int)MathF.Floor(w * rad * 0.9f) + 30, 3) - 0.3f) * 0.16f : 0f;
+        float hem = hemT + ragged;
+        Color result;
+        if (t < 0.13f)
+        {
+            result = pants;
+        }
+        else if (t < hem && !brute)
+        {
+            if (!zombie || hemT < 0.3f)
+            {
+                bool buckle = t > 0.14f && t < 0.2f && w > 0.5f && w < 0.95f;
+                result = buckle ? new Color(0.8f, 0.66f, 0.26f) : belt;
+            }
+            else
+            {
+                result = t < 0.2f ? belt : skin.Shadowed(0.05f);
+            }
+        }
+        else if (brute)
+        {
+            result = skin;
+            bool rag = t > 0.62f && w < -0.05f && w > -1.05f && t < 0.92f - (FigureMath.Hash(seed, (int)MathF.Floor(w * rad * 0.8f) + 50) * 0.12f);
+            if (t < 0.2f)
+            {
+                result = t < 0.17f ? belt : pants.Shadowed(0.1f);
+            }
+            else if (rag)
+            {
+                result = shirt;
+            }
+            else
+            {
+                // pectoral and abdominal definition
+                bool pecLine = t > 0.62f && t < 0.68f && w > -0.1f && w < 0.95f;
+                bool abLine = ((t > 0.33f && t < 0.37f) || (t > 0.47f && t < 0.51f)) && w > 0.1f && w < 0.8f;
+                bool spine = w > 0.1f && w < 0.3f && t > 0.25f && t < 0.6f && (int)(t * len) % 4 == 0;
+                if (pecLine || abLine)
+                {
+                    result = skin.Shadowed(0.22f);
+                }
+                else if (t > 0.68f && w > 0.25f && w < 0.9f)
+                {
+                    result = skin.Lightened(0.05f);
+                }
+                else if (spine)
+                {
+                    result = skin.Shadowed(0.08f);
+                }
+            }
+        }
+        else
+        {
+            result = shirt;
+            if (!zombie)
+            {
+                bool pocket = t > 0.5f && t < 0.68f && w > 0.05f && w < 0.6f;
+                bool pocketEdge = pocket && (t > 0.64f || w > 0.52f);
+                bool placket = w > 0.66f && w < 0.82f && t > 0.3f && t < 0.9f;
+                bool collar = t > 0.88f;
+                bool hemBand = t < hem + 0.05f;
+                if (pocketEdge)
+                {
+                    result = shirt.Shadowed(0.3f);
+                }
+                else if (placket)
+                {
+                    result = shirt.Shadowed(0.25f);
+                }
+                else if (collar)
+                {
+                    result = shirt.Lightened(0.1f).Shadowed(0.1f);
+                }
+                else if (hemBand)
+                {
+                    result = shirt.Shadowed(0.18f);
+                }
+            }
+            else if (bareShoulder && t > 0.78f && w < 0.1f && w > -1.05f && !(look.Kind == FigureKind.Brute))
+            {
+                result = skin;
+            }
+        }
+
+        if (zombie)
+        {
+            result = Decals(result, torsoBlobs, seed + 1, t, w, len, rad, skin);
+        }
+
+        return result;
+    }
+
+    private Color ArmPaint(bool near, float u, float w)
+    {
+        float end = near ? sleeveEndN : sleeveEndF;
+        float ragged = zombie ? (FigureMath.Hash(seed, (int)MathF.Floor(w * 3f) + 70, near ? 1 : 2) - 0.4f) * 0.3f : 0f;
+        Color result;
+        if (u < end + ragged)
+        {
+            result = shirt;
+            if (!zombie && u > 1.7f)
+            {
+                result = shirt.Shadowed(0.22f);
+            }
+            else if (!zombie && u > 0.93f && u < 1.07f)
+            {
+                result = shirt.Shadowed(0.12f);
+            }
+        }
+        else
+        {
+            result = skin;
+        }
+
+        return zombie ? Decals(result, near ? armBlobsN : armBlobsF, seed + (near ? 2 : 3), u, w, spec.UpperArm * 2f, spec.ArmR, skin) : result;
+    }
+
+    private Color LegPaint(bool near, float u, float w)
+    {
+        float end = near ? legEndN : legEndF;
+        float ragged = zombie ? (FigureMath.Hash(seed, (int)MathF.Floor(w * 3f) + 90, near ? 4 : 5) - 0.4f) * 0.3f : 0f;
+        Color result;
+        if (u < end + ragged)
+        {
+            result = pants;
+            if (!zombie || !barefoot)
+            {
+                if (u > 1.74f)
+                {
+                    result = shoes.Lightened(0.04f);
+                }
+                else if (u > 1.62f)
+                {
+                    result = shoes.Lightened(0.22f);
+                }
+            }
+
+            if (!zombie && u > 0.96f && u < 1.04f)
+            {
+                result = pants.Shadowed(0.15f);
+            }
+        }
+        else
+        {
+            result = skin;
+        }
+
+        return zombie ? Decals(result, near ? legBlobsN : legBlobsF, seed + (near ? 4 : 5), u, w, spec.Thigh * 2f, spec.ThighR, skin) : result;
+    }
+
+    private void DrawArm(FigureBuffer b, FigureLayout l, bool near)
+    {
+        Vector2 elbow = near ? l.ElbowN : l.ElbowF;
+        Vector2 hand = near ? l.HandN : l.HandF;
+        b.Begin();
+        b.Capsule(l.Shoulder, elbow, spec.ArmR * 1.12f, spec.ArmR * 0.95f, (t, w) => Dim(near, ArmPaint(near, t, w)));
+        b.Capsule(elbow, hand, spec.ForeR, spec.ForeR * 0.78f, (t, w) => Dim(near, ArmPaint(near, 1f + t, w)), true, false);
+        b.End(near ? 0.34f : 0.26f);
+    }
+
+    private void DrawHand(FigureBuffer b, FigurePose pose, FigureLayout l, bool near)
+    {
+        Vector2 hand = near ? l.HandN : l.HandF;
+        Vector2 elbow = near ? l.ElbowN : l.ElbowF;
+        b.Begin();
+        float r = spec.HandR;
+        b.Capsule(hand, hand, r, r, (t, w) => Dim(near, skin));
+        if (zombie)
+        {
+            Vector2 dir = (hand - elbow).Normalized();
+            float spread = 0.25f + (pose.Claw * 0.35f);
+            float reach = r + 1.2f + (pose.Claw * 1.6f) + (brute ? 1.5f : 0f);
+            Color nail = Dim(near, skin.Lightened(0.35f).Mixed(new Color(0.8f, 0.78f, 0.6f), 0.4f));
+            Color finger = Dim(near, skin.Shadowed(0.12f));
+            foreach (float a in new[] { -spread, 0f, spread })
+            {
+                Vector2 d = dir.Rotated(a);
+                b.Line(hand + (d * (r * 0.4f)), hand + (d * reach), finger);
+                b.Stamp(hand + (d * (reach + 0.3f)), nail);
+            }
+        }
+
+        b.End(0.12f);
+    }
+
+    private void DrawLeg(FigureBuffer b, FigurePose pose, FigureLayout l, bool near)
+    {
+        Vector2 knee = near ? l.KneeN : l.KneeF;
+        Vector2 ankle = near ? l.AnkleN : l.AnkleF;
+        float angle = near ? pose.FootAngN : pose.FootAngF;
+        float drop = spec.AnkleH - spec.FootR;
+        Vector2 heel = ankle + new Vector2(-spec.FootHeel, drop).Rotated(angle);
+        Vector2 toe = ankle + new Vector2(spec.FootToe, drop).Rotated(angle);
+        bool bare = zombie && barefoot;
+        b.Begin();
+        b.Capsule(l.Hip, knee, spec.ThighR, spec.ThighR * 0.84f, (t, w) => Dim(near, LegPaint(near, t, w)));
+        b.Capsule(knee, ankle, spec.ShinR * 1.02f, spec.ShinR * 0.72f, (t, w) => Dim(near, LegPaint(near, 1f + t, w)));
+        b.Capsule(heel, toe, spec.FootR, spec.FootR * 0.92f, (t, w) =>
+        {
+            Color c = bare ? skin.Shadowed(0.06f) : w > 0.45f ? shoes.Shadowed(0.4f) : t > 0.82f ? shoes.Lightened(0.14f) : shoes;
+            return Dim(near, c);
+        });
+        if (!bare && near)
+        {
+            b.Stamp(ankle + new Vector2(spec.FootToe * 0.35f, drop - 1.1f).Rotated(angle), shoes.Lightened(0.4f));
+        }
+
+        b.End(near ? 0.3f : 0.22f);
+    }
+
+    private void DrawTorso(FigureBuffer b, FigureLayout l)
+    {
+        float len = (l.ChestTop - l.Hip).Length();
+        b.Begin();
+        b.Capsule(l.Hip, l.ChestTop, spec.PelvisR, spec.ChestR, (t, w) => TorsoPaint(t, w, len));
+        b.End(0.3f);
+    }
+
+    private void DrawHairBack(FigureBuffer b, FigurePose pose, FigureLayout l)
+    {
+        int style = look.HairStyle;
+        if (style is not (2 or 3))
+        {
+            return;
+        }
+
+        float tilt = HeadTiltOf(pose);
+        Vector2 c = l.Head;
+        Vector2 W(float u, float v) => c + new Vector2(u, v).Rotated(tilt);
+        float s = spec.HeadRx / 4.5f;
+        b.Begin();
+        if (style == 2)
+        {
+            Vector2 end = W(-4.4f * s, 10f * s) + new Vector2(pose.HairSwing * -2f, 0f);
+            b.Capsule(W(-3f * s, -1f * s), end, 2.4f * s, 1.7f * s, (t, w) => (t > 0.45f && (int)((t * 20f) + (w * 4f)) % 3 == 0) ? Dim(true, hair.Shadowed(0.25f)) : hair);
+        }
+        else
+        {
+            Vector2 tie = W(-4.3f * s, -1f * s);
+            Vector2 tail = W((-5.6f - (pose.HairSwing * 1.2f)) * s, 6.2f * s);
+            b.Capsule(tie, tail, 1.5f * s, 0.9f * s, (t, w) => hair);
+            b.Capsule(tie, tie, 0.9f, 0.9f, (t, w) => look.Shirt.Shadowed(0.1f).Lightened(0.15f));
+        }
+
+        b.End(0.3f);
+    }
+
+    private float HeadTiltOf(FigurePose pose) => (pose.Lean * 0.35f) + (pose.HeadTilt * 0.8f);
+
+    private void DrawHead(FigureBuffer b, FigurePose pose, FigureLayout l)
+    {
+        float tilt = HeadTiltOf(pose);
+        Vector2 c = l.Head;
+        float hs = spec.HeadRx / 4.5f;
+        float rx = spec.HeadRx;
+        float ry = spec.HeadRy;
+        float jaw = pose.Mouth * (zombie ? 1.9f : 1.0f) * hs;
+        Vector2 W(float u, float v) => c + new Vector2(u * hs, v * hs).Rotated(tilt);
+
+        // neck
+        b.Begin();
+        float nr = spec.ChestR * 0.4f;
+        b.Capsule(l.ChestTop, c, nr, nr * 0.95f, (t, w) => skin.Shadowed(0.1f));
+        b.End(0.3f);
+
+        b.Begin();
+        Vector2 lightLocal = FigureBuffer.Light.Rotated(-tilt);
+        int rr = (int)MathF.Ceiling(MathF.Max(rx, ry) + 8f);
+        float cosT = MathF.Cos(tilt);
+        float sinT = MathF.Sin(tilt);
+        for (int y = (int)c.Y - rr; y <= (int)c.Y + rr; y++)
+        {
+            for (int x = (int)c.X - rr; x <= (int)c.X + rr; x++)
+            {
+                float px = x + 0.5f - c.X;
+                float py = y + 0.5f - c.Y;
+                float u = ((px * cosT) + (py * sinT)) / hs;
+                float v = ((-px * sinT) + (py * cosT)) / hs;
+                bool inCranium = Sq((u + 0.4f) / 4.5f) + Sq((v + 0.5f) / 4.7f) <= 1f;
+                bool inFace = Sq((u - 0.8f) / 3.7f) + Sq((v - 1.3f) / 3.8f) <= 1f;
+                bool inJaw = zombie && jaw > 0.1f && Sq((u - 0.5f) / 3.1f) + Sq((v - (3.4f + (jaw / hs * 0.55f))) / 2.1f) <= 1f;
+                bool inNose = Sq((u - 3.8f) / 1.9f) + Sq((v - 0.6f) / 1.5f) <= 1f;
+                if (!inCranium && !inFace && !inJaw && !inNose)
+                {
+                    continue;
+                }
+
+                Vector2 n = new((u + 0.2f) / 4.5f, (v + 0.2f) / 4.8f);
+                float len = n.Length();
+                float s = len < 0.01f ? 0.3f : n.Dot(lightLocal) / len * MathF.Min(1f, len * 1.3f);
+                Color baseColor = skin;
+                if (zombie)
+                {
+                    if (v > 0.8f && v < 2.0f && u > 0.6f && u < 3.4f)
+                    {
+                        baseColor = skin.Shadowed(0.14f);
+                    }
+
+                    baseColor = Decals(baseColor, headBlobs, seed + 6, v / 4f, u / 4f, 4f * hs, 4f * hs, skin);
+                }
+
+                if (inJaw && !inFace && !inCranium)
+                {
+                    baseColor = baseColor.Shadowed(0.1f);
+                }
+
+                b.Put(x, y, FigureBuffer.Tone(baseColor, FigureBuffer.Level(s)));
+            }
+        }
+
+        b.End(0.3f);
+
+        Vector2 eye = W(2.1f, -0.1f);
+        Vector2 ear = W(-1.1f, 0.6f);
+        b.Stamp(ear, skin.Shadowed(0.3f));
+        b.Stamp(ear + new Vector2(0f, 1f).Rotated(tilt), skin.Shadowed(0.18f));
+        if (zombie)
+        {
+            Color socket = new(0.1f, 0.05f, 0.08f);
+            b.Stamp(eye + new Vector2(-0.6f, -0.6f), socket);
+            b.Stamp(eye + new Vector2(0.4f, -0.6f), socket);
+            b.Stamp(eye + new Vector2(-0.6f, 0.4f), socket);
+            b.Stamp(eye + new Vector2(0.4f, 0.4f), eyeGlint);
+            if (brute)
+            {
+                b.Stamp(eye + new Vector2(1.4f, -0.6f), socket);
+                b.Stamp(eye + new Vector2(1.4f, 0.4f), socket);
+            }
+
+            Vector2 m0 = W(2.3f, 2.6f);
+            int mw = 3;
+            int mh = 1 + (int)MathF.Round(jaw * 0.9f);
+            Color inner = new(0.28f, 0.04f, 0.07f);
+            for (int i = 0; i < mw; i++)
+            {
+                for (int j = 0; j < mh; j++)
+                {
+                    b.Stamp(m0 + new Vector2(i, j + (jaw > 1f ? 0.2f : 0f)).Rotated(tilt), j == 0 && jaw > 0.6f && i != 1 ? new Color(0.84f, 0.82f, 0.7f) : inner);
+                }
+            }
+
+            if (bloodyMouth)
+            {
+                b.Stamp(m0 + new Vector2(1f, mh + 0.2f).Rotated(tilt), blood);
+                b.Stamp(m0 + new Vector2(2.4f, mh + 1.1f).Rotated(tilt), blood);
+            }
+        }
+        else
+        {
+            Color ink = new(0.1f, 0.07f, 0.1f);
+            if (pose.Pain > 0.5f)
+            {
+                b.Stamp(eye, ink);
+                b.Stamp(eye + new Vector2(0.9f, 0f), ink);
+                b.Stamp(W(0.6f, -1.8f), hair.Shadowed(0.3f));
+                b.Stamp(W(1.8f, -1.3f), hair.Shadowed(0.3f));
+            }
+            else
+            {
+                b.Stamp(eye, ink);
+                b.Stamp(eye + new Vector2(0f, 1f), ink);
+                b.Stamp(eye + new Vector2(-0.9f, 0f), new Color(0.92f, 0.92f, 0.88f));
+                b.Stamp(W(1.2f, -1.9f), hair.Shadowed(0.25f));
+                b.Stamp(W(2.2f, -1.9f), hair.Shadowed(0.25f));
+            }
+
+            Vector2 m0 = W(2.4f, 2.8f);
+            if (pose.Mouth > 0.4f)
+            {
+                b.Stamp(m0, new Color(0.35f, 0.08f, 0.1f));
+                b.Stamp(m0 + new Vector2(1f, 0f).Rotated(tilt), new Color(0.35f, 0.08f, 0.1f));
+                b.Stamp(m0 + new Vector2(0f, 1f).Rotated(tilt), new Color(0.25f, 0.05f, 0.08f));
+                b.Stamp(m0 + new Vector2(1f, 1f).Rotated(tilt), new Color(0.25f, 0.05f, 0.08f));
+            }
+            else
+            {
+                b.Stamp(m0, skin.Shadowed(0.45f));
+                b.Stamp(m0 + new Vector2(1f, 0f).Rotated(tilt), skin.Shadowed(0.45f));
+            }
+        }
+
+        DrawHairFront(b, tilt, c, hs, W);
+        DrawHeadwear(b, tilt, c, hs);
+    }
+
+    private static float Sq(float v) => v * v;
+
+    private void DrawHairFront(FigureBuffer b, float tilt, Vector2 c, float hs, Func<float, float, Vector2> w)
+    {
+        int style = look.HairStyle;
+        if (style == 0)
+        {
+            return;
+        }
+
+        float cosT = MathF.Cos(tilt);
+        float sinT = MathF.Sin(tilt);
+        Vector2 lightLocal = FigureBuffer.Light.Rotated(-tilt);
+        int rr = (int)MathF.Ceiling((spec.HeadRy + 8f) * hs);
+        b.Begin();
+        for (int y = (int)c.Y - rr; y <= (int)c.Y + rr; y++)
+        {
+            for (int x = (int)c.X - rr; x <= (int)c.X + rr; x++)
+            {
+                float px = x + 0.5f - c.X;
+                float py = y + 0.5f - c.Y;
+                float u = ((px * cosT) + (py * sinT)) / hs;
+                float v = ((-px * sinT) + (py * cosT)) / hs;
+                if (!HairCovers(style, u, v, out bool shaved))
+                {
+                    continue;
+                }
+
+                if (zombie && FigureMath.Hash(seed, (int)MathF.Floor(u * 0.8f) + 40, (int)MathF.Floor(v * 0.8f) + 40) > 0.86f)
+                {
+                    continue;
+                }
+
+                Vector2 n = new((u + 0.8f) / 6f, (v + 0.7f) / 6f);
+                float len = n.Length();
+                float s = len < 0.01f ? 0.3f : n.Dot(lightLocal) / len * MathF.Min(1f, len * 1.4f);
+                Color color = shaved ? skin.Shadowed(0.2f) : hair;
+                if (!shaved && FigureMath.Hash(seed + 5, (int)MathF.Floor(u) + 20, (int)MathF.Floor(v) + 20) > 0.84f)
+                {
+                    s -= 0.5f;
+                }
+
+                b.Put(x, y, FigureBuffer.Tone(color, FigureBuffer.Level(s)));
+            }
+        }
+
+        b.End(0.28f);
+    }
+
+    private bool HairCovers(int style, float u, float v, out bool shaved)
+    {
+        shaved = false;
+        float expand = style == 5 ? 1.9f : 0.9f;
+        float cx = -0.6f;
+        float cy = -0.7f;
+        float rx = 4.5f + expand;
+        float ry = 4.7f + expand - 0.1f;
+        float dx = u - cx;
+        float dy = v - cy;
+        bool inside;
+        if (style == 5)
+        {
+            float theta = MathF.Atan2(dy, dx);
+            float bump = 1f + (0.1f * MathF.Sin(theta * 6f));
+            inside = Sq(dx / (rx * bump)) + Sq(dy / (ry * bump)) <= 1f;
+        }
+        else
+        {
+            inside = Sq(dx / rx) + Sq(dy / ry) <= 1f;
+        }
+
+        float bottom = u > 0.9f ? (style == 5 ? -1.9f : -2.5f) : u > -1.2f ? (style == 5 ? -0.2f : -0.8f) : (style == 5 ? 2.6f : 2.2f);
+        bool cap = inside && v < bottom;
+        if (style == 4)
+        {
+            bool crestZone = u > -3.9f && u < 2.7f;
+            float phase = ((u + 3.9f) / 2.2f) % 1f;
+            float spike = 3.4f * (1f - MathF.Abs((phase * 2f) - 1f));
+            bool crest = crestZone && v >= -(4.7f + 0.5f) - spike - 0.2f && v <= -2.4f;
+            if (crest)
+            {
+                return true;
+            }
+
+            if (cap && !(u > -3f && u < 2.2f && v < -1.8f))
+            {
+                shaved = true;
+                return true;
+            }
+
+            return false;
+        }
+
+        return cap;
+    }
+
+    private void DrawHeadwear(FigureBuffer b, float tilt, Vector2 c, float hs)
+    {
+        if (look.Headwear == 0)
+        {
+            return;
+        }
+
+        bool cap = look.Headwear == 1;
+        Color color = cap ? look.Shirt.Mixed(new Color(0.5f, 0.5f, 0.5f), 0.1f).Shadowed(0.1f) : look.Pants.Lightened(0.2f).Mixed(look.Hair, 0.2f);
+        if (zombie)
+        {
+            color = color.Mixed(dirt, 0.3f);
+        }
+
+        float cosT = MathF.Cos(tilt);
+        float sinT = MathF.Sin(tilt);
+        Vector2 lightLocal = FigureBuffer.Light.Rotated(-tilt);
+        int rr = (int)MathF.Ceiling((spec.HeadRy + 9f) * hs);
+        b.Begin();
+        for (int y = (int)c.Y - rr; y <= (int)c.Y + rr; y++)
+        {
+            for (int x = (int)c.X - rr; x <= (int)c.X + rr; x++)
+            {
+                float px = x + 0.5f - c.X;
+                float py = y + 0.5f - c.Y;
+                float u = ((px * cosT) + (py * sinT)) / hs;
+                float v = ((-px * sinT) + (py * cosT)) / hs;
+                float dome = Sq((u + 0.5f) / 5.7f) + Sq((v + 0.9f) / 5.5f);
+                float bottom;
+                bool brim = false;
+                if (cap)
+                {
+                    bottom = u > -1.5f ? -1.1f : 0.6f;
+                    brim = u > 2.4f && u < 8.4f && v > -2.6f + ((u - 2.4f) * 0.12f) && v < -0.9f + ((u - 2.4f) * 0.2f);
+                }
+                else
+                {
+                    bottom = u > 0.5f ? -0.9f : 1.2f;
+                }
+
+                bool covered = (dome <= 1f && v < bottom) || brim;
+                if (!covered)
+                {
+                    continue;
+                }
+
+                Vector2 n = new((u + 0.5f) / 5.5f, (v + 0.9f) / 5.5f);
+                float len = n.Length();
+                float s = len < 0.01f ? 0.3f : n.Dot(lightLocal) / len * MathF.Min(1f, len * 1.4f);
+                Color pixel = color;
+                if (brim)
+                {
+                    pixel = color.Shadowed(0.2f);
+                    s = v < -1.6f ? 0.5f : s;
+                }
+                else if (!cap && v > bottom - 2.2f)
+                {
+                    pixel = (int)MathF.Floor((u * hs) + (v * hs * 0.0f)) % 2 == 0 ? color.Lightened(0.12f) : color.Shadowed(0.1f);
+                    s = 0f;
+                }
+                else if (cap && v > bottom - 0.7f)
+                {
+                    pixel = color.Shadowed(0.15f);
+                }
+
+                b.Put(x, y, FigureBuffer.Tone(pixel, FigureBuffer.Level(s)));
+            }
+        }
+
+        b.End(0.3f);
+    }
+
+    private void DrawSwoosh(FigureBuffer b, FigureLayout now, FigureLayout before)
+    {
+        (float tail, float tip) = FigureWeaponArt.Extent(weapon);
+        Color bright = new(0.93f, 0.95f, 0.97f);
+        Color soft = new(0.68f, 0.74f, 0.82f);
+        int samples = 22;
+        for (int i = 0; i <= samples; i++)
+        {
+            float t = i / (float)samples;
+            Vector2 grip = before.Grip.Lerp(now.Grip, t);
+            float angle = FigureMath.Lerp(before.WeaponAngle, now.WeaponAngle, t);
+            Vector2 axis = new(MathF.Cos(angle), MathF.Sin(angle));
+            for (float s = tip * 0.5f; s <= tip + 1.2f; s += 0.35f)
+            {
+                Vector2 p = grip + (axis * s);
+                int x = (int)MathF.Floor(p.X);
+                int y = (int)MathF.Floor(p.Y);
+                if (b.Get(x, y).A > 0f)
+                {
+                    continue;
+                }
+
+                float weight = t * (s - (tip * 0.5f)) / ((tip * 0.5f) + 1.2f);
+                if (weight > 0.55f)
+                {
+                    b.Put(x, y, bright);
+                }
+                else if (weight > 0.3f && ((x + y) & 1) == 0)
+                {
+                    b.Put(x, y, soft);
+                }
+                else if (weight > 0.14f && (x & 1) == 0 && (y & 1) == 0)
+                {
+                    b.Put(x, y, soft.Darkened(0.15f));
+                }
+            }
+        }
+    }
+}

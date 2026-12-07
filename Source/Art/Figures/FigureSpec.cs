@@ -1,0 +1,98 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>Body proportions of a figure kind, in pixels.</summary>
+internal sealed record FigureSpec
+{
+    public float Thigh { get; init; }
+
+    public float Shin { get; init; }
+
+    public float Torso { get; init; }
+
+    public float Neck { get; init; }
+
+    public float UpperArm { get; init; }
+
+    public float ForeArm { get; init; }
+
+    public float PelvisR { get; init; }
+
+    public float ChestR { get; init; }
+
+    public float ThighR { get; init; }
+
+    public float ShinR { get; init; }
+
+    public float ArmR { get; init; }
+
+    public float ForeR { get; init; }
+
+    public float HandR { get; init; }
+
+    public float HeadRx { get; init; }
+
+    public float HeadRy { get; init; }
+
+    public float AnkleH { get; init; }
+
+    public float FootHeel { get; init; }
+
+    public float FootToe { get; init; }
+
+    public float FootR { get; init; }
+
+    public float Leg => Thigh + Shin;
+
+    public float ArmLen => UpperArm + ForeArm;
+
+    public float AnkleY => 62f - AnkleH;
+
+    public static FigureSpec For(FigureKind kind)
+        => kind switch
+        {
+            FigureKind.Brute => new FigureSpec
+            {
+                Thigh = 15f,
+                Shin = 13.5f,
+                Torso = 17f,
+                Neck = 1f,
+                UpperArm = 11.5f,
+                ForeArm = 10.5f,
+                PelvisR = 7f,
+                ChestR = 8.6f,
+                ThighR = 5.2f,
+                ShinR = 4.2f,
+                ArmR = 4f,
+                ForeR = 3.5f,
+                HandR = 3.5f,
+                HeadRx = 5.2f,
+                HeadRy = 5.4f,
+                AnkleH = 4f,
+                FootHeel = 3.5f,
+                FootToe = 6.5f,
+                FootR = 2.5f,
+            },
+            _ => new FigureSpec
+            {
+                Thigh = 10f,
+                Shin = 9.2f,
+                Torso = 12.5f,
+                Neck = 1.2f,
+                UpperArm = 6.8f,
+                ForeArm = 6.2f,
+                PelvisR = 3.7f,
+                ChestR = 4.6f,
+                ThighR = 2.8f,
+                ShinR = 2.25f,
+                ArmR = 1.85f,
+                ForeR = 1.6f,
+                HandR = 1.55f,
+                HeadRx = 4.5f,
+                HeadRy = 4.7f,
+                AnkleH = 2.7f,
+                FootHeel = 2.2f,
+                FootToe = 3.8f,
+                FootR = 1.5f,
+            },
+        };
+}

@@ -1,0 +1,60 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>User preferences, stored in user://settings.json.</summary>
+public sealed class GameSettings
+{
+    private static GameSettings? current;
+
+    public static GameSettings Current => current ??= Load();
+
+    public float MasterVolume { get; set; } = 0.8f;
+
+    public float MusicVolume { get; set; } = 0.6f;
+
+    public bool Fullscreen { get; set; }
+
+    public bool ScreenShake { get; set; } = true;
+
+    public string PlayerName { get; set; } = "Survivor";
+
+    public string LastAddress { get; set; } = "127.0.0.1";
+
+    public int Port { get; set; } = 7777;
+
+    public int Shirt { get; set; }
+
+    public int Hair { get; set; }
+
+    /// <summary>Applies volume and window settings to the engine.</summary>
+    public void Apply()
+    {
+        int bus = AudioServer.GetBusIndex("Master");
+        AudioServer.SetBusVolumeDb(bus, Mathf.LinearToDb(Math.Max(0.0001f, MasterVolume)));
+        DisplayServer.WindowSetMode(Fullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
+    }
+
+    /// <summary>Writes the settings to disk.</summary>
+    public void Save()
+    {
+        using FileAccess? file = FileAccess.Open("user://settings.json", FileAccess.ModeFlags.Write);
+        file?.StoreString(JsonSerializer.Serialize(this));
+    }
+
+    private static GameSettings Load()
+    {
+        if (FileAccess.FileExists("user://settings.json"))
+        {
+            try
+            {
+                using FileAccess file = FileAccess.Open("user://settings.json", FileAccess.ModeFlags.Read);
+                return JsonSerializer.Deserialize<GameSettings>(file.GetAsText()) ?? new GameSettings();
+            }
+            catch (JsonException)
+            {
+                return new GameSettings();
+            }
+        }
+
+        return new GameSettings();
+    }
+}

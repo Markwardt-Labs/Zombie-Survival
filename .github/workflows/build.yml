@@ -1,0 +1,24 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.7.2
+          use-dotnet: true
+      - run: dotnet restore --locked-mode
+      - run: dotnet format --verify-no-changes
+      - run: dotnet build ZombieSurvival.csproj
+      - run: godot --headless --import
+      - run: godot --headless --path . --run-tests --quit-on-finish
+      - run: dotnet build ZombieSurvival.csproj -c ExportRelease

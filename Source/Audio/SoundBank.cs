@@ -1,0 +1,233 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>Synthesizes every sound effect and the music loops at run time, so the game ships no audio files.</summary>
+public static class SoundBank
+{
+    private static readonly int rate = 22050;
+
+    private static readonly Dictionary<string, AudioStreamWav> cache = [];
+
+    /// <summary>Returns the sound of a name, building it the first time.</summary>
+    public static AudioStreamWav Get(string name)
+    {
+        if (!cache.TryGetValue(name, out AudioStreamWav? stream))
+        {
+            stream = Make(Build(name), name is "calm" or "danger");
+            cache[name] = stream;
+        }
+
+        return stream;
+    }
+
+    private static float[] Build(string name)
+    {
+        SeededRandom random = new(name.GetHashCode(StringComparison.Ordinal));
+        switch (name)
+        {
+            case "swing":
+                return Mix(Noise(random, 0.16f, 0.5f, 0.02f, 0.14f, 3000f, 400f));
+            case "hit":
+                return Mix(Noise(random, 0.14f, 0.7f, 0.002f, 0.1f, 1800f, 300f), Tone(0.16f, 130f, 50f, 0, 0.8f, 0.002f, 0.14f));
+            case "die":
+                return Mix(Tone(0.5f, 150f, 55f, 1, 0.5f, 0.01f, 0.45f, 9f), Noise(random, 0.4f, 0.25f, 0.01f, 0.35f, 900f, 200f));
+            case "bash":
+                return Mix(Tone(0.22f, 90f, 40f, 0, 0.9f, 0.002f, 0.2f), Noise(random, 0.2f, 0.6f, 0.002f, 0.15f, 1200f, 250f));
+            case "crash":
+                return Mix(Tone(0.5f, 110f, 35f, 0, 0.8f, 0.002f, 0.45f), Noise(random, 0.55f, 0.9f, 0.002f, 0.5f, 3200f, 400f), Noise(random, 0.3f, 0.5f, 0.1f, 0.28f, 5000f, 1500f));
+            case "door":
+                return Mix(Tone(0.25f, 200f, 120f, 0, 0.35f, 0.004f, 0.2f), Noise(random, 0.2f, 0.35f, 0.002f, 0.15f, 1400f, 300f));
+            case "hurt":
+                return Mix(Tone(0.3f, 260f, 140f, 1, 0.55f, 0.005f, 0.28f, 14f), Noise(random, 0.18f, 0.25f, 0.002f, 0.14f, 2000f, 400f));
+            case "scare":
+                return Mix(Tone(0.5f, 700f, 1500f, 1, 0.5f, 0.002f, 0.4f, 30f), Noise(random, 0.4f, 0.4f, 0.002f, 0.35f, 4000f, 800f));
+            case "scream":
+                return Scream(random);
+            case "groan":
+                return Mix(Tone(0.95f, 95f, 62f, 1, 0.55f, 0.1f, 0.8f, 5f), Tone(0.95f, 190f, 120f, 1, 0.22f, 0.1f, 0.8f, 6f), Noise(random, 0.9f, 0.1f, 0.1f, 0.8f, 700f, 120f));
+            case "pickup":
+                return Mix(Tone(0.08f, 660f, 660f, 2, 0.35f, 0.002f, 0.07f), Delay(Tone(0.1f, 990f, 990f, 2, 0.3f, 0.002f, 0.09f), 0.07f));
+            case "search":
+                return Mix(Noise(random, 0.5f, 0.3f, 0.05f, 0.4f, 3500f, 800f));
+            case "hammer":
+                return Mix(Tone(0.1f, 400f, 200f, 0, 0.6f, 0.001f, 0.09f), Delay(Tone(0.1f, 380f, 190f, 0, 0.55f, 0.001f, 0.09f), 0.2f), Delay(Tone(0.1f, 420f, 210f, 0, 0.6f, 0.001f, 0.09f), 0.4f));
+            case "equip":
+                return Mix(Tone(0.1f, 300f, 500f, 2, 0.25f, 0.002f, 0.08f), Noise(random, 0.08f, 0.2f, 0.002f, 0.06f, 4000f, 1000f));
+            case "break":
+                return Mix(Noise(random, 0.3f, 0.6f, 0.002f, 0.25f, 5000f, 1500f), Tone(0.2f, 900f, 300f, 2, 0.3f, 0.002f, 0.18f));
+            case "click":
+                return Mix(Tone(0.05f, 520f, 480f, 2, 0.3f, 0.001f, 0.045f));
+            case "calm":
+                return Calm();
+            case "danger":
+                return Danger();
+            default:
+                return Mix(Tone(0.1f, 440f, 440f, 2, 0.3f, 0.002f, 0.09f));
+        }
+    }
+
+    private static float[] Scream(SeededRandom random)
+    {
+        int count = (int)(rate * 2.8f);
+        float[] data = new float[count];
+        float phase1 = 0;
+        float phase2 = 0;
+        float phase3 = 0;
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)rate;
+            float progress = t / 2.8f;
+            float contour = progress < 0.25f ? Mathf.Lerp(380f, 1250f, progress / 0.25f) : progress < 0.7f ? Mathf.Lerp(1250f, 1500f, (progress - 0.25f) / 0.45f) : Mathf.Lerp(1500f, 520f, (progress - 0.7f) / 0.3f);
+            float vibrato = 1f + (0.035f * MathF.Sin(t * 38f));
+            float freq = contour * vibrato;
+            phase1 += freq / rate;
+            phase2 += freq * 1.51f / rate;
+            phase3 += freq * 0.5f / rate;
+            float saw = ((phase1 % 1f) * 2f) - 1f;
+            float saw2 = (((phase2 % 1f) * 2f) - 1f) * 0.5f;
+            float sub = MathF.Sin(phase3 * Mathf.Tau) * 0.4f;
+            float noise = (random.Float() * 2f - 1f) * 0.25f * (0.4f + (0.6f * MathF.Sin(t * 11f)));
+            float envelope = Math.Min(1f, t / 0.08f) * Math.Min(1f, (2.8f - t) / 0.5f);
+            data[i] = (saw + saw2 + sub + noise) * 0.33f * envelope;
+        }
+
+        return Smooth(data, 0.55f);
+    }
+
+    private static float[] Calm()
+    {
+        int count = rate * 24;
+        float[] data = new float[count];
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)rate;
+            float lfo = 0.5f + (0.5f * MathF.Sin(t * Mathf.Tau / 12f));
+            float drone = MathF.Sin(t * Mathf.Tau * 55f) * 0.5f + (MathF.Sin(t * Mathf.Tau * 55.7f) * 0.4f) + (MathF.Sin(t * Mathf.Tau * 82.4f) * 0.22f * lfo);
+            float pad = MathF.Sin(t * Mathf.Tau * 220f) * 0.05f * (0.5f + (0.5f * MathF.Sin(t * Mathf.Tau / 8f)));
+            float wind = MathF.Sin(t * Mathf.Tau * 330f + (MathF.Sin(t * 0.7f) * 4f)) * 0.025f * lfo;
+            data[i] = (drone + pad + wind) * 0.3f;
+        }
+
+        return data;
+    }
+
+    private static float[] Danger()
+    {
+        int count = rate * 16;
+        float[] data = new float[count];
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)rate;
+            float beat = t % 0.8f;
+            float pulse = MathF.Exp(-beat * 12f) * MathF.Sin(beat * Mathf.Tau * 48f) + (MathF.Exp(-Math.Max(0, beat - 0.22f) * 14f) * (beat > 0.22f ? 0.7f : 0f) * MathF.Sin(beat * Mathf.Tau * 44f));
+            float drone = MathF.Sin(t * Mathf.Tau * 58f) * 0.4f + (MathF.Sin(t * Mathf.Tau * 61.7f) * 0.4f) + (MathF.Sin(t * Mathf.Tau * 87f) * 0.25f);
+            float shriek = MathF.Sin(t * Mathf.Tau * (880f + (40f * MathF.Sin(t * 0.9f)))) * 0.04f * (0.5f + (0.5f * MathF.Sin(t * Mathf.Tau / 4f)));
+            data[i] = ((pulse * 0.8f) + (drone * 0.35f) + shriek) * 0.35f;
+        }
+
+        return data;
+    }
+
+    private static float[] Noise(SeededRandom random, float duration, float amplitude, float attack, float decay, float startCutoff, float endCutoff)
+    {
+        int count = (int)(rate * duration);
+        float[] data = new float[count];
+        float low = 0;
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)rate;
+            float cutoff = Mathf.Lerp(startCutoff, endCutoff, Math.Clamp(t / duration, 0f, 1f));
+            float alpha = Math.Clamp(Mathf.Tau * cutoff / rate, 0.001f, 1f);
+            low += alpha * (((random.Float() * 2f) - 1f) - low);
+            float envelope = Math.Min(1f, t / Math.Max(0.0005f, attack)) * Math.Clamp(1f - ((t - attack) / Math.Max(0.001f, decay)), 0f, 1f);
+            data[i] = low * amplitude * envelope * 2f;
+        }
+
+        return data;
+    }
+
+    private static float[] Tone(float duration, float startFreq, float endFreq, int wave, float amplitude, float attack, float decay, float wobble = 0f)
+    {
+        int count = (int)(rate * duration);
+        float[] data = new float[count];
+        float phase = 0;
+        for (int i = 0; i < count; i++)
+        {
+            float t = i / (float)rate;
+            float freq = Mathf.Lerp(startFreq, endFreq, Math.Clamp(t / duration, 0f, 1f)) * (1f + (wobble > 0f ? 0.03f * MathF.Sin(t * wobble * 4f) : 0f));
+            phase += freq / rate;
+            float cycle = phase % 1f;
+            float sample = wave switch
+            {
+                0 => MathF.Sin(cycle * Mathf.Tau),
+                1 => (cycle * 2f) - 1f,
+                _ => cycle < 0.5f ? 1f : -1f,
+            };
+            float envelope = Math.Min(1f, t / Math.Max(0.0005f, attack)) * Math.Clamp(1f - ((t - attack) / Math.Max(0.001f, decay)), 0f, 1f);
+            data[i] = sample * amplitude * envelope;
+        }
+
+        return wave == 1 ? Smooth(data, 0.4f) : data;
+    }
+
+    private static float[] Delay(float[] data, float seconds)
+    {
+        int offset = (int)(seconds * rate);
+        float[] shifted = new float[data.Length + offset];
+        Array.Copy(data, 0, shifted, offset, data.Length);
+        return shifted;
+    }
+
+    private static float[] Smooth(float[] data, float amount)
+    {
+        float last = 0;
+        for (int i = 0; i < data.Length; i++)
+        {
+            last += amount * (data[i] - last);
+            data[i] = last;
+        }
+
+        return data;
+    }
+
+    private static float[] Mix(params float[][] layers)
+    {
+        int length = layers.Max(l => l.Length);
+        float[] mixed = new float[length];
+        foreach (float[] layer in layers)
+        {
+            for (int i = 0; i < layer.Length; i++)
+            {
+                mixed[i] += layer[i];
+            }
+        }
+
+        for (int i = 0; i < length; i++)
+        {
+            mixed[i] = Math.Clamp(mixed[i], -1f, 1f);
+        }
+
+        return mixed;
+    }
+
+    private static AudioStreamWav Make(float[] data, bool loop)
+    {
+        byte[] bytes = new byte[data.Length * 2];
+        for (int i = 0; i < data.Length; i++)
+        {
+            short value = (short)(Math.Clamp(data[i], -1f, 1f) * 32000f);
+            bytes[i * 2] = (byte)(value & 0xFF);
+            bytes[(i * 2) + 1] = (byte)((value >> 8) & 0xFF);
+        }
+
+        return new AudioStreamWav
+        {
+            Format = AudioStreamWav.FormatEnum.Format16Bits,
+            MixRate = rate,
+            Stereo = false,
+            Data = bytes,
+            LoopMode = loop ? AudioStreamWav.LoopModeEnum.Forward : AudioStreamWav.LoopModeEnum.Disabled,
+            LoopBegin = 0,
+            LoopEnd = data.Length,
+        };
+    }
+}

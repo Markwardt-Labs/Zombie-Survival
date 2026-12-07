@@ -1,0 +1,45 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>Everything stored in a save file.</summary>
+public sealed record SaveData
+{
+    public int Version { get; init; } = 1;
+
+    public string Name { get; init; } = string.Empty;
+
+    public int Seed { get; init; }
+
+    public double PlayTime { get; init; }
+
+    public long SavedAt { get; init; }
+
+    public bool ManorReached { get; init; }
+
+    public List<string> Upgrades { get; init; } = [];
+
+    public Dictionary<string, int> Stash { get; init; } = [];
+
+    public List<string> Searched { get; init; } = [];
+
+    public List<int> Cleared { get; init; } = [];
+
+    public Dictionary<int, DoorSave> Doors { get; init; } = [];
+
+    public float GateHealth { get; init; } = -1;
+
+    public int DirectorCycle { get; init; }
+
+    public int HordesSurvived { get; init; }
+
+    public Dictionary<string, PlayerSave> Players { get; init; } = [];
+}
+
+/// <summary>Stored state of one door.</summary>
+public sealed record DoorSave
+{
+    public float Health { get; init; }
+
+    public int Barricade { get; init; }
+
+    public bool Broken { get; init; }
+}

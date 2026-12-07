@@ -41,7 +41,7 @@ public sealed partial class ZoneView : Node2D
     private Sprite2D AddSprite(Texture2D texture, Vector2 foot, bool flip = false, Node2D? parent = null)
     {
         Node2D holder = new() { Position = foot };
-        Sprite2D sprite = new() { Texture = texture, Centered = false, Position = new Vector2(-texture.GetWidth() / 2f, -texture.GetHeight()), FlipH = flip };
+        Sprite2D sprite = new() { Texture = texture, Centered = false, Position = new Vector2(-(texture.GetWidth() / 2), -texture.GetHeight()), FlipH = flip };
         holder.AddChild(sprite);
         (parent ?? Entities).AddChild(holder);
         return sprite;
@@ -57,7 +57,7 @@ public sealed partial class ZoneView : Node2D
     {
         Node2D holder = new() { Position = foot };
         holder.AddChild(new Sprite2D { Texture = ArtLibrary.Shadow(Math.Max(10, footWidth)), Position = new Vector2(0, -2), ZIndex = -1, Modulate = new Color(1, 1, 1, 0.8f) });
-        holder.AddChild(new Sprite2D { Texture = texture, Centered = false, Position = new Vector2(-texture.GetWidth() / 2f, -texture.GetHeight()), FlipH = flip });
+        holder.AddChild(new Sprite2D { Texture = texture, Centered = false, Position = new Vector2(-(texture.GetWidth() / 2), -texture.GetHeight()), FlipH = flip });
         (parent ?? Entities).AddChild(holder);
     }
 }

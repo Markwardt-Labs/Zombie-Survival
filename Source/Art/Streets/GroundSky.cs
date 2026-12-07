@@ -112,18 +112,7 @@ internal static class GroundSky
 
     private static void Moon(byte[] data, int w, int mx, int my)
     {
-        for (int y = my - 26; y <= my + 26; y++)
-        {
-            for (int x = mx - 26; x <= mx + 26; x++)
-            {
-                float d = MathF.Sqrt(((x - mx) * (x - mx)) + ((y - my) * (y - my)));
-                if (d > 13.5f && d < 26f && ((x + y) & 1) == 0 && (d < 17f || ((x >> 1) + (y >> 1) & 1) == 0 && d < 22f))
-                {
-                    Set(data, w, x, y, Get(data, w, x, y).Mixed(StreetPalette.Hex(0xc8b8e0), 0.22f));
-                }
-            }
-        }
-
+        Glow(data, w, mx, my, 13f, 34f, StreetPalette.Hex(0xc8b8e0), 0.2f);
         for (int y = my - 14; y <= my + 14; y++)
         {
             for (int x = mx - 14; x <= mx + 14; x++)
@@ -156,20 +145,26 @@ internal static class GroundSky
         }
     }
 
-    private static void Sun(byte[] data, int w, int sx, int sy, Color color)
+    private static void Glow(byte[] data, int w, int cx, int cy, float inner, float outer, Color color, float strength)
     {
-        for (int y = sy - 30; y <= sy + 30; y++)
+        int reach = (int)MathF.Ceiling(outer);
+        for (int y = cy - reach; y <= cy + reach; y++)
         {
-            for (int x = sx - 30; x <= sx + 30; x++)
+            for (int x = cx - reach; x <= cx + reach; x++)
             {
-                float d = MathF.Sqrt(((x - sx) * (x - sx)) + ((y - sy) * (y - sy)));
-                if (d > 11f && d < 30f && ((x + y) & 1) == 0 && d < 11f + (((Bayer[((y & 3) * 4) + (x & 3)] + 0.5f) / 16f) * 19f) * 0.9f)
+                float d = MathF.Sqrt(((x - cx) * (x - cx)) + ((y - cy) * (y - cy)));
+                if (d > inner && d < outer && x >= 0 && y >= 0 && x < w && y < data.Length / (w * 4))
                 {
-                    Set(data, w, x, y, Get(data, w, x, y).Mixed(color, 0.35f * (1f - ((d - 11f) / 19f))));
+                    float fade = 1f - ((d - inner) / (outer - inner));
+                    Set(data, w, x, y, Get(data, w, x, y).Mixed(color, strength * fade * fade));
                 }
             }
         }
+    }
 
+    private static void Sun(byte[] data, int w, int sx, int sy, Color color)
+    {
+        Glow(data, w, sx, sy, 10f, 40f, color, 0.45f);
         for (int y = sy - 11; y <= sy + 11; y++)
         {
             for (int x = sx - 11; x <= sx + 11; x++)
@@ -214,8 +209,8 @@ internal static class GroundSky
     private static void Skyline(byte[][] layers, int w, int h, RandomNumberGenerator random, SkyStyle sky)
     {
         Color[] bodies = sky.Skyline;
-        int[] minHeight = [50, 34, 18];
-        int[] maxHeight = [96, 82, 62];
+        int[] minHeight = [135, 118, 104];
+        int[] maxHeight = [185, 160, 138];
         for (int layer = 0; layer < 3; layer++)
         {
             byte[] data = layers[layer];
@@ -230,7 +225,7 @@ internal static class GroundSky
                 int bw = random.RandiRange(12, 34);
                 int bh = random.RandiRange(minHeight[layer], maxHeight[layer]);
                 int top = h - bh;
-                int style = random.RandiRange(0, 5);
+                int style = random.RandiRange(0, 11);
                 for (int px = x; px < x + bw; px++)
                 {
                     int localTop = top;
@@ -281,6 +276,120 @@ internal static class GroundSky
                             }
                         }
                     }
+                }
+
+                int mid = x + (bw / 2);
+                switch (style)
+                {
+                    case 6:
+                        for (int py = top - random.RandiRange(16, 30); py < top; py++)
+                        {
+                            Put(mid, py, body);
+                            Put(mid + 1, py, body);
+                        }
+
+                        break;
+                    case 7:
+                        int radius = Math.Max(5, bw / 2);
+                        for (int dx = -radius; dx <= radius; dx++)
+                        {
+                            int rise = (int)(MathF.Sqrt((radius * radius) - (dx * dx)) * 0.7f);
+                            for (int py = top - rise; py < top; py++)
+                            {
+                                Put(mid + dx, py, py == top - rise ? rim : body);
+                            }
+                        }
+
+                        for (int py = top - (int)(radius * 0.7f) - 5; py < top - (int)(radius * 0.7f); py++)
+                        {
+                            Put(mid, py, body);
+                        }
+
+                        break;
+                    case 8:
+                        int mast = x + bw - 5;
+                        int jib = top - 30;
+                        for (int py = jib; py < top; py++)
+                        {
+                            Put(mast, py, body);
+                        }
+
+                        for (int px = mast - 26; px <= mast + 5; px++)
+                        {
+                            Put(px, jib, body);
+                        }
+
+                        for (int i = 0; i < 12; i++)
+                        {
+                            Put(mast - 3 - (i * 2), jib + 1 + (i / 3), body);
+                        }
+
+                        Put(mast - 24, jib + 6, body);
+                        Put(mast - 24, jib + 7, body);
+                        Put(mast + 3, jib + 1, body);
+                        Put(mast + 4, jib + 1, body);
+                        Put(mast + 3, jib + 2, body);
+                        Put(mast + 4, jib + 2, body);
+                        break;
+                    case 9:
+                        int tank = x + (bw / 2) - 4;
+                        for (int py = top - 6; py < top; py++)
+                        {
+                            Put(tank + 1, py, body);
+                            Put(tank + 7, py, body);
+                        }
+
+                        for (int py = top - 14; py < top - 6; py++)
+                        {
+                            for (int px = tank; px < tank + 9; px++)
+                            {
+                                Put(px, py, body);
+                            }
+                        }
+
+                        for (int px = tank + 2; px < tank + 7; px++)
+                        {
+                            Put(px, top - 16, body);
+                        }
+
+                        break;
+                    case 10:
+                        int upperW = Math.Max(6, bw / 2);
+                        for (int py = top - 14; py < top; py++)
+                        {
+                            for (int px = mid - (upperW / 2); px < mid + (upperW / 2); px++)
+                            {
+                                Put(px, py, py == top - 14 ? rim : body);
+                            }
+                        }
+
+                        break;
+                    case 11:
+                        int stack = x + 2 + random.RandiRange(0, Math.Max(0, bw - 8));
+                        int stackH = random.RandiRange(14, 24);
+                        for (int py = top - stackH; py < top; py++)
+                        {
+                            Put(stack, py, body);
+                            Put(stack + 1, py, body);
+                            Put(stack + 2, py, body);
+                        }
+
+                        for (int puff = 0; puff < 4; puff++)
+                        {
+                            int size = 2 + puff;
+                            Color smoke = body.Lightened(0.15f).WithAlpha(0.45f - (puff * 0.08f));
+                            for (int dy = 0; dy < size; dy++)
+                            {
+                                for (int dx = 0; dx < size + 1; dx++)
+                                {
+                                    Put(stack + dx + (puff * 2), top - stackH - 3 - (puff * 5) + dy, smoke);
+                                }
+                            }
+                        }
+
+                        break;
+                    default:
+                        break;
                 }
 
                 if (layer > 0)

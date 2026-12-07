@@ -355,13 +355,13 @@ public sealed class CityMap
                 Seed = seed,
                 Width = widths[i],
                 Ruin = ruin,
-                CenterX = MathF.Round(x + (widths[i] / 2f) - BuildingSizes.Inset(kinds[i])),
+                CenterX = x - BuildingSizes.Inset(kinds[i]) + (widths[i] / 2),
                 Infestation = infestation,
                 Street = street,
             };
             Buildings.Add(building);
             FacadeInfo facade = ArtLibrary.Facade(building);
-            building.DoorX = MathF.Round(building.CenterX - (building.Width / 2f) + facade.DoorCenterX);
+            building.DoorX = building.CenterX - (building.Width / 2) + facade.DoorCenterX;
             building.DoorWidth = facade.DoorWidth;
             building.Name = facade.Name;
             building.Height = facade.Texture.GetHeight();

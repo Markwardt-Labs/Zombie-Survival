@@ -39,8 +39,8 @@ public static class FacadePainter
         BuildingKind.House => 6,
         BuildingKind.Cottage => 9,
         BuildingKind.Library => 4,
-        BuildingKind.Bakery or BuildingKind.Church or BuildingKind.Diner or BuildingKind.Garage or BuildingKind.Supermarket => 3,
-        BuildingKind.Warehouse => 4,
+        BuildingKind.Bakery or BuildingKind.Diner or BuildingKind.Garage or BuildingKind.Supermarket => 3,
+        BuildingKind.Warehouse or BuildingKind.Church => 4,
         _ => 2,
     };
 

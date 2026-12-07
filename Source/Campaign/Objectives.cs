@@ -32,6 +32,22 @@ public static class Objectives
         new() { Id = "horde3", Name = "Survive 3 hordes", Stat = ObjectiveStat.Hordes, Target = 3, Tier = 4, Reward = new() { ["adrenaline"] = 2, ["medkit"] = 2 } },
         new() { Id = "recruit8", Name = "Recruit 8 survivors", Stat = ObjectiveStat.Survivors, Target = 8, Tier = 4, Reward = new() { ["meal"] = 6, ["soup"] = 4, ["purified"] = 4 } },
         new() { Id = "group2", Name = "Connect every Group 2 source", Stat = ObjectiveStat.Groups, Target = 3, Tier = 4, Reward = new() { ["radiopart"] = 2, ["lockpick"] = 1, ["medkit"] = 3 } },
+        new() { Id = "spec1", Name = "Recruit a specialist", Stat = ObjectiveStat.Specialists, Target = 1, Tier = 5, Reward = new() { ["medkit"] = 2, ["electronics"] = 4 } },
+        new() { Id = "group3", Name = "Connect every Group 3 source", Stat = ObjectiveStat.Groups, Target = 4, Tier = 5, Reward = new() { ["battery"] = 4, ["electronics"] = 6, ["adrenaline"] = 2 } },
+        new() { Id = "power1", Name = "Build a power project", Stat = ObjectiveStat.PowerProjects, Target = 1, Tier = 5, Reward = new() { ["fuel"] = 3, ["gears"] = 6, ["wire"] = 8 } },
+        new() { Id = "infirmary1", Name = "Build the Infirmary", Stat = ObjectiveStat.Infirmary, Target = 1, Tier = 5, Reward = new() { ["medkit"] = 3, ["antiseptic"] = 4 } },
+        new() { Id = "lab1", Name = "Build the Laboratory", Stat = ObjectiveStat.Laboratory, Target = 1, Tier = 5, Reward = new() { ["chemicals"] = 6, ["electronics"] = 6, ["meal"] = 4 } },
+        new() { Id = "research1", Name = "Research a zombie power", Stat = ObjectiveStat.Powers, Target = 1, Tier = 5, Reward = new() { ["adrenaline"] = 2, ["purified"] = 4 } },
+        new() { Id = "connect9", Name = "Connect 9 sources", Stat = ObjectiveStat.Connected, Target = 9, Tier = 5, Reward = new() { ["generatorpart"] = 1, ["gears"] = 8, ["sheet"] = 6 } },
+        new() { Id = "kill400", Name = "Put down 400 zombies", Stat = ObjectiveStat.Kills, Target = 400, Tier = 5, Reward = new() { ["bodyarmor"] = 1, ["medkit"] = 3 } },
+        new() { Id = "specall", Name = "Recruit all four specialists", Stat = ObjectiveStat.Specialists, Target = 4, Tier = 6, Reward = new() { ["riotgear"] = 1, ["medkit"] = 3, ["adrenaline"] = 3 } },
+        new() { Id = "group4", Name = "Connect every Group 4 source", Stat = ObjectiveStat.Groups, Target = 5, Tier = 6, Reward = new() { ["steelplate"] = 1, ["turretkit"] = 1, ["fuel"] = 4 } },
+        new() { Id = "research4", Name = "Research 4 zombie powers", Stat = ObjectiveStat.Powers, Target = 4, Tier = 6, Reward = new() { ["medkit"] = 4, ["meal"] = 6, ["tea"] = 4 } },
+        new() { Id = "research8", Name = "Research all 8 zombie powers", Stat = ObjectiveStat.Powers, Target = 8, Tier = 6, Reward = new() { ["chainsaw"] = 1, ["medkit"] = 5, ["adrenaline"] = 4 } },
+        new() { Id = "power3", Name = "Build the generator, fence and turret", Stat = ObjectiveStat.PowerProjects, Target = 3, Tier = 6, Reward = new() { ["battery"] = 6, ["electronics"] = 8, ["railoil"] = 2 } },
+        new() { Id = "heavy2", Name = "Build 2 heavy projects", Stat = ObjectiveStat.HeavyProjects, Target = 2, Tier = 6, Reward = new() { ["sheet"] = 8, ["bricks"] = 10, ["steelplate"] = 1 } },
+        new() { Id = "retake1", Name = "Retake a lost outpost", Stat = ObjectiveStat.Retaken, Target = 1, Tier = 6, Reward = new() { ["sandbags"] = 8, ["medkit"] = 2, ["bodyarmor"] = 1 } },
+        new() { Id = "beacon1", Name = "Build a beacon part", Stat = ObjectiveStat.BeaconParts, Target = 1, Tier = 6, Reward = new() { ["fuel"] = 4, ["gears"] = 8, ["electronics"] = 8 } },
     ];
 
     /// <summary>Returns the highest tier open for a set of finished objectives: the first, then each once three quarters of the previous tier are done.</summary>

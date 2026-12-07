@@ -292,8 +292,12 @@ public partial class GameWorld
             Phase = (int)Phase,
             Hour = lighting.Cycle.Hour,
             Cleared = clearedBuildings.ToList(),
+            ClearedRubble = clearedRubble.Order().ToList(),
             Campaign = Campaign.ToData(),
             Survivors = Survivors.ToData(),
+            Hostiles = HostileCamps.ToData(),
+            Elites = Elites.ToData(),
+            Events = EventsToData(),
         };
         RpcId(peer, nameof(RpcWelcome), JsonSerializer.Serialize(welcome));
         foreach (int other in Multiplayer.GetPeers())
@@ -320,6 +324,9 @@ public partial class GameWorld
         Manor.Apply(welcome.Manor);
         Campaign.Load(welcome.Campaign, City.Buildings.Count);
         Survivors.Load(welcome.Survivors);
+        HostileCamps.Load(welcome.Hostiles);
+        Elites.Load(welcome.Elites);
+        LoadEvents(welcome.Events);
         foreach (string key in welcome.Searched)
         {
             searchedSet.Add(key);
@@ -338,6 +345,8 @@ public partial class GameWorld
         {
             clearedBuildings.Add(id);
         }
+
+        LoadClearedRubble(welcome.ClearedRubble);
 
         Phase = (DirectorPhase)welcome.Phase;
         lighting.Cycle.Set(welcome.Hour);
@@ -637,8 +646,16 @@ public partial class GameWorld
 
         public List<int> Cleared { get; init; } = [];
 
+        public List<int> ClearedRubble { get; init; } = [];
+
         public CampaignData Campaign { get; init; } = new();
 
         public SurvivorData Survivors { get; init; } = new();
+
+        public HostileData Hostiles { get; init; } = new();
+
+        public EliteData Elites { get; init; } = new();
+
+        public WorldEventData Events { get; init; } = new();
     }
 }

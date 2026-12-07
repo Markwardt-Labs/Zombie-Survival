@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>A building project at the base, unlocked by connecting a source and paid for from the base storage.</summary>
+/// <summary>A building project at the base, unlocked by connecting a source (and often a specialist) and paid for from the base storage.</summary>
 public sealed record BaseProject
 {
     public required string Id { get; init; }
@@ -11,6 +11,12 @@ public sealed record BaseProject
 
     /// <summary>Gets the source that must be connected before the project can be built.</summary>
     public required SourceKind Requires { get; init; }
+
+    /// <summary>Gets the specialist who must be recruited before the project can be built, or null.</summary>
+    public Specialist? NeedsSpecialist { get; init; }
+
+    /// <summary>Gets the id of the project that must be built first, or null.</summary>
+    public string? NeedsProject { get; init; }
 
     public required Dictionary<string, int> Cost { get; init; }
 

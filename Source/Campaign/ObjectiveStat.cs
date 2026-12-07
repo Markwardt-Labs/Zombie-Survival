@@ -13,4 +13,12 @@ public enum ObjectiveStat
     Crafted,
     Survivors,
     Hordes,
+    Specialists,
+    Powers,
+    Retaken,
+    PowerProjects,
+    HeavyProjects,
+    BeaconParts,
+    Laboratory,
+    Infirmary,
 }

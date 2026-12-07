@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Every outdoor prop that can be placed along the streets.</summary>
-public static class StreetPropCatalog
+public static partial class StreetPropCatalog
 {
     private static readonly Dictionary<string, StreetPropDef> props = Build();
 
@@ -91,7 +91,23 @@ public static class StreetPropCatalog
             New("manhole", 30, 12, 10, 0, blocks: false, road: true),
             New("blood_pool", 36, 10, 10, 0, blocks: false, road: true),
             New("skid_marks", 60, 8, 10, 0, blocks: false, road: true),
+
+            // Props of the planned districts and their tunnels.
+            New("rubble_heap", 150, 112, 120, 12),
+            New("collapsed_front", 96, 70, 88, 10),
+            New("pipe_run", 130, 44, 120, 8),
+            New("razor_fence", 110, 38, 106, 6),
+            New("boat_hull", 120, 46, 108, 12, road: true),
+            New("statue_stone", 30, 84, 22, 8),
+            New("gas_lamp", 14, 84, 8, 6),
+            New("smoke_plume", 44, 110, 10, 4, blocks: false),
+            New("tunnel_pillar", 22, 100, 18, 8),
+            New("train_wreck", 190, 70, 180, 14),
+            New("sewer_nest", 50, 36, 42, 10),
+            New("bone_pile", 40, 22, 34, 6),
+            New("flood_water", 80, 12, 10, 0, blocks: false, road: true),
         ];
+        list.AddRange(Districts());
         return list.ToDictionary(p => p.Id);
     }
 

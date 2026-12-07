@@ -281,11 +281,17 @@ public sealed partial class InteriorGenerator
         ids.AddRange(wallPools.Values.SelectMany(v => v));
         ids.AddRange(fillers.Values.SelectMany(v => v));
         ids.AddRange(MoreLayoutIds());
+        ids.AddRange(DistrictLayoutIds());
         return ids.Distinct();
     }
 
     private Recipe PickRecipe(RoomType type)
     {
+        if (PickDistrictRecipe(type) is { } district)
+        {
+            return district;
+        }
+
         Recipe[] specific = RecipesFor($"{building.Type}:{type}");
         if (specific.Length > 0 && random.Chance(0.85f))
         {
@@ -339,6 +345,7 @@ public sealed partial class InteriorGenerator
         }
 
         HeavyFloor(plan);
+        DistrictDress(plan);
         Scatter(plan);
         Clutter(plan);
         Rug(plan);
@@ -711,7 +718,7 @@ public sealed partial class InteriorGenerator
             // Not enough furniture that can be searched: add a piece that suits one of the rooms.
             ZoneInfo floor = random.Pick(floorZones);
             RoomSection section = random.Pick(floor.Sections);
-            PropDef[] suitable = PropCatalog.All.Where(d => d.Container != ContainerKind.None && d.Rooms.Contains(section.Type) && d.Placement == PropPlacement.Floor && !d.Id.StartsWith("manor_", StringComparison.Ordinal)).ToArray();
+            PropDef[] suitable = PropCatalog.All.Where(d => d.Container != ContainerKind.None && d.Rooms.Contains(section.Type) && d.Placement == PropPlacement.Floor && !d.Id.StartsWith("manor_", StringComparison.Ordinal) && !PropCatalog.IsDistrict(d.Id)).ToArray();
             PropDef def = suitable.Length > 0 ? random.Pick(suitable) : PropCatalog.Get("bed_chest");
             Plan extra = new() { Room = floor, Section = section, Used = [.. Reserved(floor)], Taken = [], BackBase = section.Row == 0 ? ZoneInfo.FloorTop : section.Y0 + 6f, Mirror = false };
             if (PlaceFloorAt(extra, def, AnchorX(extra, "x"), random.Range(0.1f, 0.9f), false) && MakeSearchable(floor, section))

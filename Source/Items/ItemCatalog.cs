@@ -88,6 +88,6 @@ public static class ItemCatalog
             new() { Id = "flare", Name = "Flare", Kind = ItemKind.Gadget, MaxStack = 4, Description = "Burns bright red and draws attention." },
             new() { Id = "firecracker", Name = "Firecrackers", Kind = ItemKind.Gadget, MaxStack = 8, Description = "Loud bangs to lure the dead away." },
         ];
-        return list.ToDictionary(i => i.Id);
+        return list.Concat(ItemCatalogHeavy.All).Concat(ItemCatalogDistricts.All).ToDictionary(i => i.Id);
     }
 }

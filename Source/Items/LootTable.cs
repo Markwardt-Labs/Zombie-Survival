@@ -3,11 +3,12 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Decides what is found when a container is searched.</summary>
 public static class LootTable
 {
-    /// <summary>Rolls the contents of a container, deterministically for a random source. A searched container always gives at least one item.</summary>
-    public static List<(string Id, int Count)> Roll(SeededRandom random, ContainerKind kind, BuildingType building)
+    /// <summary>Rolls the contents of a container, deterministically for a random source. A searched container always gives at least one item; a container in a planned district also gives that district's own items.</summary>
+    public static List<(string Id, int Count)> Roll(SeededRandom random, ContainerKind kind, BuildingType building, District district = District.Suburbs)
     {
         List<(string Id, int Count)> found = [];
         (string Id, float Weight)[] table = Table(kind);
+        (string Id, float Weight)[] extras = DistrictExtras(district, kind, table);
         int rolls = random.Chance(0.45f) ? 2 : 1;
         if (kind is ContainerKind.Safe or ContainerKind.Trunk && random.Chance(0.5f))
         {
@@ -16,7 +17,7 @@ public static class LootTable
 
         for (int i = 0; i < rolls; i++)
         {
-            List<(string Id, float Weight)> weighted = table.Select(entry => (entry.Id, entry.Weight * BuildingBoost(building, entry.Id))).ToList();
+            List<(string Id, float Weight)> weighted = table.Select(entry => (entry.Id, entry.Weight * BuildingBoost(building, entry.Id))).Concat(extras).ToList();
             string id = weighted[random.Weighted(weighted.Select(w => w.Weight).ToList())].Id;
             ItemDef def = ItemCatalog.Get(id);
             int count = def.MaxStack > 1 ? random.Int(1, Math.Min(def.MaxStack, id is "nails" ? 9 : id is "battery" ? 2 : 4) + 1) : 1;
@@ -31,9 +32,13 @@ public static class LootTable
         return found;
     }
 
-    /// <summary>Lists the items a container kind can hold with their relative weights, before building boosts.</summary>
+    /// <summary>Lists the items a container kind can hold with their relative weights, before building boosts, including the items of the districts that favour the kind.</summary>
     public static IReadOnlyList<(string Id, float Weight)> Entries(ContainerKind kind)
-        => Table(kind);
+    {
+        (string Id, float Weight)[] table = Table(kind);
+        IEnumerable<(string Id, float Weight)> districts = Enum.GetValues<District>().Where(d => Favours(d, kind)).SelectMany(DistrictPool).Where(p => table.All(t => t.Id != p.Id)).GroupBy(p => p.Id).Select(g => (g.Key, g.Max(p => p.Weight)));
+        return [.. table, .. districts];
+    }
 
     private static float BuildingBoost(BuildingType building, string item)
     {
@@ -79,7 +84,75 @@ public static class LootTable
             ContainerKind.Safe => [("medkit", 3), ("machete", 1.6f), ("axe", 1.4f), ("painkillers", 2), ("scrap", 1), ("splint", 1.5f), ("antiseptic", 1), ("adrenaline", 1.2f), ("purified", 0.8f), ("lockpick", 0.8f), ("radiopart", 0.8f), ("electronics", 0.5f), ("policebaton", 0.6f), ("katana", 0.6f), ("sledge", 0.5f), ("riotshield", 0.4f), ("spikedbat", 0.4f)],
             ContainerKind.Bookcase => [("cloth", 1), ("bar", 1), ("scrap", 0.5f), ("bandage", 0.5f), ("mapfragment", 1), ("tea", 0.5f), ("glue", 0.3f)],
             ContainerKind.Counter => [("battery", 0.7f), ("beans", 2), ("bar", 2), ("water", 2), ("knife", 1), ("cleaver", 0.8f), ("pan", 1), ("soda", 2), ("soup", 1.5f), ("fruit", 1.5f), ("jerky", 1.5f), ("meal", 0.8f), ("tea", 1.2f), ("cleanwater", 1), ("energydrink", 1), ("purified", 0.4f), ("alcohol", 0.4f), ("firecracker", 0.2f), ("hatchet", 0.2f)],
+            ContainerKind.Armory => [("scrap", 2), ("battery", 1.2f), ("flashlight", 0.6f), ("baton", 0.8f), ("policebaton", 0.6f), ("flare", 1), ("firecracker", 1), ("sandbags", 1.2f), ("tape", 1), ("bandage", 1), ("whistle", 0.4f), ("hatchet", 0.4f), ("riotshield", 0.2f), ("spikedbat", 0.2f), ("radiopart", 0.4f), ("rope", 0.6f)],
+            ContainerKind.Lab => [("antiseptic", 2), ("bandage", 1.5f), ("painkillers", 1.5f), ("chemicals", 3), ("bottle", 2), ("glue", 0.6f), ("electronics", 0.8f), ("adrenaline", 0.8f), ("medkit", 0.8f), ("purified", 1), ("alcohol", 1), ("tape", 0.5f), ("splint", 0.5f), ("wire", 0.5f)],
             ContainerKind.Trunk => [("battery", 1f), ("flashlight", 0.5f), ("planks", 2), ("scrap", 3), ("crowbar", 1.5f), ("bandage", 1), ("pipe", 1), ("water", 1), ("rope", 1), ("tape", 1), ("wire", 1), ("fuel", 1.2f), ("tireiron", 1.5f), ("wrench", 0.8f), ("hammer", 0.5f), ("shovel", 0.6f), ("flare", 0.8f), ("splint", 0.5f), ("antiseptic", 0.5f), ("jerky", 0.6f), ("cleanwater", 0.6f), ("springs", 0.5f), ("fittings", 0.4f), ("bottle", 0.5f), ("sandbags", 0.3f)],
             _ => [("cloth", 1)],
         };
+
+    /// <summary>Rolls the contents of something a world event left behind: a supply crate or a survivor cache. The stacks are large and the district's own items are common.</summary>
+    public static List<(string Id, int Count)> Event(SeededRandom random, District district, int rolls)
+    {
+        List<(string Id, float Weight)> pool = [.. DistrictPool(district), .. General];
+        List<(string Id, int Count)> found = [];
+        for (int i = 0; i < rolls; i++)
+        {
+            string id = pool[random.Weighted(pool.Select(p => p.Weight).ToList())].Id;
+            ItemDef def = ItemCatalog.Get(id);
+            int count = def.MaxStack > 1 ? random.Int(Math.Min(2, def.MaxStack), Math.Min(def.MaxStack, 6) + 1) : 1;
+            int at = found.FindIndex(f => f.Id == id);
+            if (at >= 0 && def.MaxStack > 1)
+            {
+                found[at] = (id, Math.Min(def.MaxStack, found[at].Count + count));
+            }
+            else
+            {
+                found.Add((id, count));
+            }
+        }
+
+        return found;
+    }
+
+    private static readonly (string Id, float Weight)[] General = [("medkit", 1.2f), ("bandage", 2), ("beans", 2), ("water", 2), ("battery", 1.5f), ("scrap", 2), ("nails", 1.5f), ("planks", 1.5f), ("adrenaline", 0.6f), ("cleanwater", 1), ("sandbags", 0.8f), ("rope", 0.8f)];
+
+    /// <summary>Returns the items a district adds to what its containers hold, with their weights relative to each other.</summary>
+    public static IReadOnlyList<(string Id, float Weight)> DistrictPool(District district)
+        => district switch
+        {
+            District.Downtown => [("battery", 2), ("electronics", 2), ("radiopart", 1.2f), ("wire", 1.5f), ("flashlight", 0.8f), ("adrenaline", 0.5f), ("energydrink", 1), ("mapfragment", 0.6f), ("painkillers", 1), ("medkit", 0.3f)],
+            District.Medical => [("ivbag", 2.2f), ("antibiotics", 2), ("syringekit", 1.4f), ("labsample", 1.2f), ("bandage", 2), ("medkit", 0.8f), ("antiseptic", 1.2f), ("scalpel", 0.4f), ("bonesaw", 0.2f), ("purified", 0.5f), ("adrenaline", 0.4f)],
+            District.Military => [("rationpack", 2.5f), ("combatknife", 0.9f), ("entrenching", 0.5f), ("halligan", 0.25f), ("fieldradio", 0.7f), ("flakvest", 0.4f), ("flashbang", 1), ("tacflashlight", 0.7f), ("battery", 1.5f), ("flare", 0.8f), ("sandbags", 1), ("bandage", 1), ("jerky", 1.5f), ("medkit", 0.5f)],
+            District.Industrial => [("steelpipe", 1), ("impacthammer", 0.2f), ("weldingtorch", 0.6f), ("ballbearings", 2.5f), ("hydraulicfluid", 1.6f), ("circuitboard", 1.6f), ("scrap", 3), ("gears", 2), ("springs", 1.5f), ("fuel", 1), ("sheet", 1.5f), ("pipe", 0.5f)],
+            District.Waterfront => [("waders", 0.8f), ("waterfilter", 1.2f), ("dockrope", 2), ("boathook", 0.9f), ("harpoon", 0.4f), ("rope", 1.5f), ("fuel", 0.8f), ("cleanwater", 1.5f), ("fittings", 1), ("flare", 0.5f), ("purified", 0.5f)],
+            District.OldTown => [("relic", 2.5f), ("oldkey", 1.2f), ("parchmentmap", 1.6f), ("oillantern", 1), ("ornatedagger", 0.7f), ("sabre", 0.3f), ("mapfragment", 1), ("tea", 1.2f), ("alcohol", 0.8f), ("cloth", 1)],
+            _ => [],
+        };
+
+    /// <summary>Returns whether a district's own items are the main thing a kind of container holds there.</summary>
+    public static bool Favours(District district, ContainerKind kind)
+        => district switch
+        {
+            District.Downtown => kind is ContainerKind.Desk or ContainerKind.Drawers or ContainerKind.Tools or ContainerKind.Medical,
+            District.Medical => kind is ContainerKind.Medical or ContainerKind.Lab or ContainerKind.Cabinet or ContainerKind.Drawers,
+            District.Military => kind is ContainerKind.Armory or ContainerKind.Locker or ContainerKind.Crate or ContainerKind.Trunk or ContainerKind.Safe,
+            District.Industrial => kind is ContainerKind.Tools or ContainerKind.Crate or ContainerKind.Shelf or ContainerKind.Locker,
+            District.Waterfront => kind is ContainerKind.Tools or ContainerKind.Crate or ContainerKind.Trunk or ContainerKind.Cabinet,
+            District.OldTown => kind is ContainerKind.Bookcase or ContainerKind.Safe or ContainerKind.Trunk or ContainerKind.Desk or ContainerKind.Cabinet,
+            _ => false,
+        };
+
+    private static (string Id, float Weight)[] DistrictExtras(District district, ContainerKind kind, (string Id, float Weight)[] table)
+    {
+        IReadOnlyList<(string Id, float Weight)> pool = DistrictPool(district);
+        if (pool.Count == 0)
+        {
+            return [];
+        }
+
+        bool poor = kind is ContainerKind.Fridge or ContainerKind.Register or ContainerKind.Counter or ContainerKind.Wardrobe;
+        float share = Favours(district, kind) ? 0.6f : poor ? 0.2f : 0.4f;
+        float scale = table.Sum(e => e.Weight) * share / (1f - share) / pool.Sum(p => p.Weight);
+        return pool.Select(p => (p.Id, p.Weight * scale)).ToArray();
+    }
 }

@@ -25,6 +25,12 @@ public sealed class ZoneInfo
 
     public int StreetIndex { get; init; } = -1;
 
+    /// <summary>Gets or sets the district the zone belongs to; rooms take the district of their building's street.</summary>
+    public District District { get; set; } = District.Suburbs;
+
+    /// <summary>Gets or sets how the zone is reached: the access type of its district, which for a tunnel is the way it is crossed.</summary>
+    public AccessType Access { get; set; } = AccessType.Street;
+
     public RoomType RoomType { get; init; } = RoomType.Hall;
 
     /// <summary>Gets or sets the storey of a room in its building, with 0 for the ground floor.</summary>
@@ -52,6 +58,9 @@ public sealed class ZoneInfo
     public bool IsRoom => Kind == ZoneKind.Room;
 
     public bool IsOutdoors => Kind != ZoneKind.Room;
+
+    /// <summary>Gets whether the zone is a horizontal strip walked sideways, a street or a tunnel, where zombies roam and hordes spawn.</summary>
+    public bool IsStreetLike => Kind is ZoneKind.Street or ZoneKind.Tunnel;
 
     /// <summary>Returns the room that covers an x of a floor, or null for zones without rooms.</summary>
     public RoomSection? SectionAt(float x)

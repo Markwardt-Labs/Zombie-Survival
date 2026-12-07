@@ -77,6 +77,9 @@ public sealed class DayCycle
     public static float DaylightAt(float hour)
         => Smooth(5.5f, 7.5f, Wrap(hour)) * (1f - Smooth(18f, 20f, Wrap(hour)));
 
+    /// <summary>The ambient color in tunnels under the city, which no daylight reaches: a cold, dim blue that only fires and flashlights lift.</summary>
+    public static readonly Color UndergroundAmbient = new(0.3f, 0.33f, 0.43f);
+
     /// <summary>Returns the ambient color inside buildings at an hour, before any window or lamp adds light: dim by day and almost black at night.</summary>
     public static Color InteriorAmbientAt(float hour)
         => interiorNight.Lerp(interiorDay, DaylightAt(hour));

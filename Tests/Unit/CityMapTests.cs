@@ -22,7 +22,7 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
             ZoneInfo street = map.Zones[i];
             street.Kind.ShouldBe(ZoneKind.Street);
             street.Gates.ShouldAllBe(g => g.Side == GateSide.North || g.Side == GateSide.South);
-            street.Gates.ShouldAllBe(g => g.Kind == GateKind.FrontDoor || g.Kind == GateKind.BackDoor || g.Kind == GateKind.Alley || g.Kind == GateKind.ManorGate);
+            street.Gates.ShouldAllBe(g => g.Kind == GateKind.FrontDoor || g.Kind == GateKind.BackDoor || g.Kind == GateKind.Alley || g.Kind == GateKind.ManorGate || g.Kind == GateKind.SubwayEntrance);
             street.LineClear(new Vector2(60, CityMap.LaneY), new Vector2(street.Width - 60, CityMap.LaneY)).ShouldBeTrue();
         }
     }
@@ -128,7 +128,7 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
         CityMap map = CityMap.Generate(7);
         foreach (IGrouping<int, BuildingInfo> street in map.Buildings.Where(b => !b.IsManor).GroupBy(b => b.Street))
         {
-            float[] alleys = map.Zones[street.Key].Gates.Where(g => g.Kind == GateKind.Alley && g.Side == GateSide.North).Select(g => g.Position).ToArray();
+            float[] alleys = map.Zones[street.Key].Gates.Where(g => g.OpensBuildingLine).Select(g => g.Position).ToArray();
             BuildingInfo[] sorted = street.OrderBy(b => b.CenterX).ToArray();
             for (int i = 1; i < sorted.Length; i++)
             {
@@ -262,14 +262,14 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
     public void EveryPlacedSourceSitsInABuildingOfItsDistrictAndNoTwoShareOne()
     {
         CityMap city = CityMap.Generate(7);
-        foreach (SourceDef def in SourceCatalog.All.Where(d => d.Group <= 2))
+        foreach (SourceDef def in SourceCatalog.All)
         {
             city.Sources.ShouldContainKey(def.Kind);
-            SourceCatalog.DistrictOfStreet(city.Buildings[city.Sources[def.Kind]].Street).ShouldBe(def.District);
+            city.DistrictOf(city.Buildings[city.Sources[def.Kind]].Street).ShouldBe(def.District);
         }
 
         city.Sources.Values.Distinct().Count().ShouldBe(city.Sources.Count);
-        SourceCatalog.All.Where(d => d.Group >= 3).ShouldAllBe(d => !city.Sources.ContainsKey(d.Kind));
+        SourceCatalog.All.Where(d => d.Group >= 3).ShouldAllBe(d => city.Sources.ContainsKey(d.Kind) && city.DistrictOf(city.Buildings[city.Sources[d.Kind]].Street) == d.District);
         CityMap.Generate(7).Sources.ShouldBe(city.Sources);
     }
 }

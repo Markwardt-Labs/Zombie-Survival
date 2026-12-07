@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The whole world: four street strips, the manor yard and every room, linked by paired gates and built from a seed.</summary>
-public sealed class CityMap
+/// <summary>The whole world: four street strips, the manor yard, the six deeper districts with their access zones and every room, linked by paired gates and built from a seed.</summary>
+public sealed partial class CityMap
 {
     public static readonly int StreetCount = 4;
 
@@ -60,6 +60,17 @@ public sealed class CityMap
     /// <summary>Gets the building that holds each placed special source.</summary>
     public Dictionary<SourceKind, int> Sources { get; private set; } = [];
 
+    /// <summary>Gets the districts that are built, in order from the suburbs.</summary>
+    public List<DistrictInfo> Districts { get; } = [];
+
+    /// <summary>Returns the district a zone belongs to.</summary>
+    public District DistrictOf(int zone)
+        => Zones[zone].District;
+
+    /// <summary>Returns the info of a built district, or null.</summary>
+    public DistrictInfo? Info(District district)
+        => Districts.FirstOrDefault(d => d.District == district);
+
     /// <summary>Returns where a building is on the city-wide plane used for distances and the compass.</summary>
     public Vector2 BuildingPoint(int building)
     {
@@ -71,7 +82,13 @@ public sealed class CityMap
     public Vector2 ZonePoint(int zone, float x)
     {
         ZoneInfo info = Zones[zone];
-        return info.Kind == ZoneKind.Street ? CampaignState.Plane(info.Id, x) : info.Kind == ZoneKind.Yard ? CampaignState.Plane(Manor.StreetZone, StreetWidth - 200f) : BuildingPoint(info.BuildingId);
+        return info.Kind switch
+        {
+            ZoneKind.Street => CampaignState.Plane(info.Id, x),
+            ZoneKind.Tunnel => CampaignState.AccessPlane(info.District, x),
+            ZoneKind.Yard => CampaignState.Plane(Manor.StreetZone, StreetWidth - 200f),
+            _ => BuildingPoint(info.BuildingId),
+        };
     }
 
     /// <summary>Gets the street zone new players begin in.</summary>
@@ -173,7 +190,7 @@ public sealed class CityMap
     public int OuterStreet(int zone)
     {
         ZoneInfo info = Zones[zone];
-        if (info.Kind == ZoneKind.Street)
+        if (info.IsStreetLike)
         {
             return info.Id;
         }
@@ -210,7 +227,7 @@ public sealed class CityMap
         ZoneInfo zone = Zones[streetAbove];
         for (int attempt = 0; attempt < 12; attempt++)
         {
-            float x = Math.Clamp(building.CenterX + random.Range(-building.Width / 3f, building.Width / 3f), 260, StreetWidth - 260);
+            float x = Math.Clamp(building.CenterX + random.Range(-building.Width / 3f, building.Width / 3f), 260, zone.Width - 260);
             if (zone.Gates.Where(g => g.Side == GateSide.South).All(g => Math.Abs(g.Position - x) > 150))
             {
                 return MathF.Round(x);
@@ -275,6 +292,7 @@ public sealed class CityMap
             }
         }
 
+        BuildDistrictZones();
         int[] counts = new int[Enum.GetValues<BuildingType>().Length];
         for (int street = 0; street < StreetCount; street++)
         {
@@ -282,11 +300,16 @@ public sealed class CityMap
         }
 
         BuildManor();
-        Sources = SourcePlanner.Plan(Buildings, Seed);
+        FillDistrictStreets();
+        ConnectDistricts();
+        AssignDistricts();
+        Sources = SourcePlanner.Plan(Buildings, Seed, DistrictOf);
         for (int street = 0; street < StreetCount; street++)
         {
             PlaceProps(SeededRandom.From(Seed, 3, street), Zones[street]);
         }
+
+        PlaceDistrictProps();
 
         PlaceYardScenery();
         NumberDoorways();
@@ -313,8 +336,9 @@ public sealed class CityMap
         return [MathF.Round(random.Range(900, half - 500)), MathF.Round(random.Range(half + 500, StreetWidth - 900))];
     }
 
-    private void FillStreet(SeededRandom random, int[] counts, int street)
+    private void FillStreet(SeededRandom random, int[] counts, int street, DistrictProfile? profile = null)
     {
+        float width = Zones[street].Width;
         List<(float X0, float X1)> reserved = [];
         if (alleyPlans.TryGetValue(street, out List<float>? alleys))
         {
@@ -323,7 +347,7 @@ public sealed class CityMap
 
         if (street == 0)
         {
-            reserved.Add((StreetWidth - Margin - ManorSpan, StreetWidth - Margin));
+            reserved.Add((width - Margin - ManorSpan, width - Margin));
         }
 
         reserved.Sort();
@@ -332,27 +356,27 @@ public sealed class CityMap
         {
             if (x0 - cursor > 120)
             {
-                FillGroup(random, counts, street, cursor, x0 - cursor);
+                FillGroup(random, counts, street, cursor, x0 - cursor, profile);
             }
 
             cursor = Math.Max(cursor, x1);
         }
 
-        if (StreetWidth - Margin - cursor > 120)
+        if (width - Margin - cursor > 120)
         {
-            FillGroup(random, counts, street, cursor, StreetWidth - Margin - cursor);
+            FillGroup(random, counts, street, cursor, width - Margin - cursor, profile);
         }
     }
 
-    private void FillGroup(SeededRandom random, int[] counts, int street, float startX, float groupWidth)
+    private void FillGroup(SeededRandom random, int[] counts, int street, float startX, float groupWidth, DistrictProfile? profile = null)
     {
-        int smallest = Enum.GetValues<BuildingType>().Where(t => t != BuildingType.Manor).Min(t => BuildingSizes.WallRange(t).X);
+        int smallest = Enum.GetValues<BuildingType>().Where(t => t != BuildingType.Manor && (profile == null || profile.Weights.ContainsKey(t))).Min(t => BuildingSizes.WallRange(t).X);
         List<BuildingType> kinds = [];
         List<int> widths = [];
         int remaining = (int)MathF.Floor(groupWidth);
         while (remaining >= smallest)
         {
-            List<BuildingType> options = Enum.GetValues<BuildingType>().Where(t => t != BuildingType.Manor && BuildingSizes.WallRange(t).X <= remaining).ToList();
+            List<BuildingType> options = Enum.GetValues<BuildingType>().Where(t => t != BuildingType.Manor && (profile == null || profile.Weights.ContainsKey(t)) && BuildingSizes.WallRange(t).X <= remaining).ToList();
             List<BuildingType> exact = options.Where(t => BuildingSizes.WallRange(t).Y >= remaining).ToList();
             bool last = exact.Count > 0;
             if (!last)
@@ -368,7 +392,7 @@ public sealed class CityMap
                 options = exact;
             }
 
-            List<float> weights = options.Select(t => KindWeight(t) / (1f + (counts[(int)t] * KindRepeatPenalty(t))) * NeighbourFactor(kinds, t)).ToList();
+            List<float> weights = options.Select(t => (profile?.WeightOf(t, Buildings.Where(b => b.Street == street).Select(b => b.Type).Concat(kinds)) ?? KindWeight(t)) / (1f + (counts[(int)t] * KindRepeatPenalty(t))) * NeighbourFactor(kinds, t)).ToList();
             BuildingType type = options[random.Weighted(weights)];
             Vector2I range = BuildingSizes.WallRange(type);
             int wall = last ? remaining : random.Int(range.X, Math.Min(range.Y, remaining - smallest) + 1);
@@ -408,6 +432,7 @@ public sealed class CityMap
                 CenterX = x - BuildingSizes.Inset(kinds[i]) + (widths[i] / 2),
                 Infestation = infestation,
                 Street = street,
+                CustomName = profile?.NameFor(kinds[i], Buildings.Count(b => b.Street == street && b.Type == kinds[i]), (Seed & 255) + street),
             };
             Buildings.Add(building);
             FacadeInfo facade = ArtLibrary.Facade(building);
@@ -506,8 +531,9 @@ public sealed class CityMap
     {
         List<float> keepClear = street.Gates.Select(g => g.Position).ToList();
         keepClear.AddRange(Buildings.Where(b => b.Street == street.Id && !b.IsManor).Select(b => b.DoorX));
-        float limit = street.Id == 0 ? Manor.SpanX0 - 40 : StreetWidth;
-        StreetPropPlacer.Fill(random, street, keepClear, limit);
+        keepClear.AddRange(rubble.Where(r => r.Zone == street.Id).SelectMany(r => new[] { r.X - 50f, r.X, r.X + 50f }));
+        float limit = street.Id == 0 ? Manor.SpanX0 - 40 : street.Width;
+        StreetPropPlacer.Fill(random, street, keepClear, limit, DistrictStyles.Of(street.District));
     }
 
     private static float KindWeight(BuildingType type)

@@ -43,9 +43,13 @@ public partial class GameWorld
             Stash = Manor.Stash.Where(s => s.Value > 0).ToDictionary(s => s.Key, s => s.Value),
             Searched = searchedSet.ToList(),
             Cleared = clearedBuildings.ToList(),
+            ClearedRubble = clearedRubble.Order().ToList(),
             Doors = doors.ToDictionary(d => d.Key, d => d.Value.ToSave()),
             Campaign = Campaign.ToData(),
             Survivors = Survivors.ToData(),
+            Hostiles = HostileCamps.ToData(),
+            Elites = Elites.ToData(),
+            Events = EventsToData(),
             GateHealth = Manor.GateHealth,
             DirectorCycle = director.Cycle,
             HordesSurvived = director.HordesSurvived,
@@ -77,6 +81,9 @@ public partial class GameWorld
 
         Campaign.Load(save.Campaign, City.Buildings.Count);
         Survivors.Load(save.Survivors);
+        HostileCamps.Load(save.Hostiles);
+        Elites.Load(save.Elites);
+        LoadEvents(save.Events);
         Manor.GateHealth = save.GateHealth >= 0 ? save.GateHealth : Manor.MaxGateHealth;
         foreach (string key in save.Searched)
         {
@@ -87,6 +94,8 @@ public partial class GameWorld
         {
             clearedBuildings.Add(id);
         }
+
+        LoadClearedRubble(save.ClearedRubble);
 
         foreach (KeyValuePair<int, DoorSave> door in save.Doors)
         {

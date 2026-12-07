@@ -1,0 +1,25 @@
+# World events
+
+Random events break up a quiet stretch of play. `WorldEventPlan` holds the pure rules (weights, cooldown, durations, effects, banner texts) and `GameWorld.Events.cs` runs them: the host decides and simulates, every peer mirrors through RPCs (`RpcWorldEvent`, `RpcEventSite`, `RpcSiteOpened`, banners and sounds through the usual broadcasts).
+
+## Choosing
+
+The host waits 200 s after a world starts, then 240 to 540 s after each event (`WorldEventPlan.Cooldown`). The countdown only runs when no timed event is active, no raid (`RaidActive`), no final raid and the pacing phase is not Warning or Horde. The anchor is a random living player (`SpawnAnchor`, so a player indoors counts as standing at the door of the building); its street gives the district, and the event is picked by `WorldEventPlan.Weights(group, district, night)` with `RevealedGroups()` as the group. Supply Drop, Storm and Cold Snap are always possible; Distress and Migration from group 2; Blackout from group 2 and only at night; Convoy from group 3 and only in a district from Downtown on. Medical, Old Town and Downtown favour Distress, Military favours Supply Drop, and Military, Industrial and Downtown favour Convoy. An event that cannot be placed (a tunnel anchor, no free spot) retries after 30 to 45 s.
+
+## Events
+
+- Supply Drop: a supply crate 200 to 420 px from the anchor with a swaying red flare plume, a few wandering zombies and the banner `A supply crate dropped nearby`. Holding E for 2.4 s opens it and gives a large stack (`LootTable.Event`, rich in the district's own items) to the player who opened it.
+- Distress Signal: picks a building on the anchor's street at least 220 px away that is not the manor, the base or a cleared building, marks one unsearched container as a cache with better loot (`EventCacheLoot`, applied when it is searched), adds 3 to 5 zombies (scaled) to that room and shows a flare at the door with the banner `You hear a distress signal from NAME`. If no building fits, a supply drop happens instead.
+- Convoy Wreck: three wreck props (`WorldEventPlan.ConvoyProps` by district) in a row 150 px apart on the road, two locked cargo crates between them and 4 to 6 zombies guarding. Cargo opens by holding E for 6 s, or 3 s with a lockpick set in the bag. Wrecks are drawn only and do not block movement.
+- Zombie Migration (60 s): 8 to 12 zombies in a line spawn 360 px from the anchor and shamble toward the base street (`ZombieActor.March`, the leaving walk at 0.4 speed); they stop near the base door when it is on the same street, otherwise they march the way of the base street's number. A migrant that spots a player behaves normally. Migrants are exempt from `DespawnFar` while the event runs.
+- Storm (180 s): the light is tinted and 28 percent darker, zombie detect range is 70 percent, and a `RainOverlay` (150 streaks) draws in the HUD canvas layer under the vignette while the local player is outdoors.
+- Blackout (300 s, night only): the light loses up to 55 percent, fading with daylight.
+- Cold Snap (240 s): stamina recovers at half speed and the light takes a cold tint.
+
+Weather eases in and out over 4 s. `LightRig.SetWeather` carries the tint and gloom (halved indoors), and `GameWorld.EventDetect` and `EventStamina` feed `ZombieActor` and `PlayerActor`.
+
+## Sites and saving
+
+`EventSite` records (crate, cargo, wreck, signal) are drawn by `EventSiteView` in the zone's entity layer and removed 15 minutes after they appear; opening is host authoritative (`HostOpenSite`, loot sent to the opener like a search). Sites, caches and migrants are not saved. `WorldEventData` (`SaveData.Events` and the welcome message) holds the active timed event, its seconds left and the cooldown; a migration is not restored.
+
+`GameWorld.ForceEvent(kind)` starts an event at once for the `events` AutoPilot scenario (`-- --auto=events`, screenshots of each event).

@@ -29,12 +29,22 @@ public sealed class SurvivorRoster(CampaignState campaign)
 
     public IReadOnlyList<SurvivorMember> Members => members;
 
+    /// <summary>Gets everyone recruited, specialists included. They all eat.</summary>
     public int Count => members.Count;
+
+    /// <summary>Gets the number of regular survivors, which is what the capacity limits.</summary>
+    public int RegularCount => members.Count(m => m.Specialist == null);
+
+    /// <summary>Gets the recruited specialists, who are separate from the capacity.</summary>
+    public IEnumerable<SurvivorMember> Specialists => members.Where(m => m.Specialist != null);
+
+    /// <summary>Gets the number of recruited specialists.</summary>
+    public int SpecialistCount => members.Count(m => m.Specialist != null);
 
     /// <summary>Gets how many survivors the base can feed: a few to begin with, more with the food source and one per claimed outpost.</summary>
     public int Capacity => BaseCapacity + (campaign.IsConnected(SourceKind.Food) ? FoodCapacity : 0) + campaign.Outposts.Count;
 
-    public bool IsFull => members.Count >= Capacity;
+    public bool IsFull => RegularCount >= Capacity;
 
     /// <summary>Gets the number of guards at work, a soldier counting double. For the raid system.</summary>
     public int GuardStrength => Total(SurvivorRole.Guard);
@@ -42,14 +52,14 @@ public sealed class SurvivorRoster(CampaignState campaign)
     /// <summary>Gets the crafting speed from the crafters at work, a carpenter counting double. For the crafting system.</summary>
     public int CraftSpeed => Total(SurvivorRole.Crafter);
 
-    /// <summary>Gets the engineering level from the engineers at work, a mechanic counting double. For the crafting system.</summary>
-    public int EngineerLevel => Total(SurvivorRole.Engineer);
+    /// <summary>Gets the engineering level from the engineers at work, a mechanic counting double, plus 2 for an engineer specialist. For the crafting system.</summary>
+    public int EngineerLevel => Total(SurvivorRole.Engineer) + (HasSpecialist(Specialist.Engineer) ? SpecialistCatalog.EngineerLevel : 0);
 
     /// <summary>Gets the beans the farmers bring in each <see cref="FarmInterval"/>.</summary>
     public int FarmYield => Total(SurvivorRole.Farmer);
 
-    /// <summary>Gets the health each player inside the base regains per second from the medics.</summary>
-    public float MedicHealing => Total(SurvivorRole.Medic) * MedicHealPerSecond;
+    /// <summary>Gets the health each player inside the base regains per second from the medics, doubled by the infirmary.</summary>
+    public float MedicHealing => Total(SurvivorRole.Medic) * MedicHealPerSecond * (campaign.HasProject(BaseProjects.Infirmary) ? 2f : 1f);
 
     /// <summary>Returns whether a trade does double work in a role.</summary>
     public static bool Matches(SurvivorTrade trade, SurvivorRole role)
@@ -72,16 +82,20 @@ public sealed class SurvivorRoster(CampaignState campaign)
     public SurvivorMember? Find(int id)
         => members.FirstOrDefault(m => m.Id == id);
 
-    /// <summary>Adds an encounter to the roster as an idle survivor. Fails when it was recruited before or the base is full.</summary>
+    /// <summary>Returns whether a specialist of a kind is recruited and still here.</summary>
+    public bool HasSpecialist(Specialist specialist)
+        => members.Any(m => m.Specialist == specialist);
+
+    /// <summary>Adds an encounter to the roster as an idle survivor. Fails when it was recruited before or the base is full; a specialist ignores the capacity.</summary>
     public bool Add(SurvivorEncounter encounter)
     {
-        if (recruited.Contains(encounter.Id) || IsFull)
+        if (recruited.Contains(encounter.Id) || (encounter.Specialist == null && IsFull) || (encounter.Specialist is { } kind && HasSpecialist(kind)))
         {
             return false;
         }
 
         recruited.Add(encounter.Id);
-        members.Add(new SurvivorMember { Id = encounter.Id, Name = encounter.Name, Trade = encounter.Trade, Personality = encounter.Personality, Look = encounter.Look.Encode() });
+        members.Add(new SurvivorMember { Id = encounter.Id, Name = encounter.Name, Trade = encounter.Trade, Personality = encounter.Personality, Look = encounter.Look.Encode(), Specialist = encounter.Specialist });
         return true;
     }
 
@@ -90,7 +104,7 @@ public sealed class SurvivorRoster(CampaignState campaign)
         => members.RemoveAll(m => m.Id == id) > 0;
 
     /// <summary>Returns why a role cannot be given to a survivor right now, or null when it can.</summary>
-    public string? RoleBlocker(SurvivorRole role, SurvivorMember? member = null)
+    public string? RoleBlocker(SurvivorRole role, SurvivorMember? member = null, string? leader = null)
         => role switch
         {
             SurvivorRole.Crafter => SourceBlocker(SourceKind.Materials),
@@ -98,37 +112,46 @@ public sealed class SurvivorRoster(CampaignState campaign)
             SurvivorRole.Farmer => SourceBlocker(SourceKind.Food),
             SurvivorRole.Engineer => SourceBlocker(SourceKind.Parts),
             SurvivorRole.Outpost => FreeOutposts(member).Any() ? null : "Needs an outpost without a keeper",
+            SurvivorRole.Party => leader != null && PartyOf(leader).Count(m => m != member) >= PartyRules.MaxMembers ? $"A party holds {PartyRules.MaxMembers} survivors" : null,
             _ => null,
         };
 
-    /// <summary>Returns whether a survivor is doing their job, which a missing source or outpost stops.</summary>
+    /// <summary>Returns whether a survivor is doing their job, which a missing source or outpost stops. A specialist always is.</summary>
     public bool IsWorking(SurvivorMember member)
-        => member.Role != SurvivorRole.Idle
-            && (member.Role == SurvivorRole.Outpost ? campaign.Outposts.Contains(member.Outpost) : RoleBlocker(member.Role, member) == null);
+        => member.Specialist != null
+            || member.Role == SurvivorRole.Party
+            || (member.Role != SurvivorRole.Idle
+            && (member.Role == SurvivorRole.Outpost ? campaign.Outposts.Contains(member.Outpost) : RoleBlocker(member.Role, member) == null));
 
     /// <summary>Gives a survivor a role if it is open. A survivor sent to an outpost takes the one asked for, or else the first without a keeper.</summary>
-    public bool TrySetRole(int id, SurvivorRole role, int outpost = -1)
+    public bool TrySetRole(int id, SurvivorRole role, int outpost = -1, string? leader = null)
     {
         SurvivorMember? member = Find(id);
-        if (member == null || RoleBlocker(role, member) != null)
+        if (member == null || member.Specialist != null || (role == SurvivorRole.Party && string.IsNullOrEmpty(leader)) || RoleBlocker(role, member, leader) != null)
         {
             return false;
         }
 
         List<int> free = FreeOutposts(member).ToList();
+        member.Leader = role == SurvivorRole.Party ? leader! : string.Empty;
         member.Role = role;
         member.Outpost = role == SurvivorRole.Outpost ? (free.Contains(outpost) ? outpost : free[0]) : -1;
         return true;
     }
 
     /// <summary>Returns the next open role after the current one, wrapping around.</summary>
-    public SurvivorRole NextRole(SurvivorMember member)
+    public SurvivorRole NextRole(SurvivorMember member, string? leader = null)
     {
+        if (member.Specialist != null)
+        {
+            return member.Role;
+        }
+
         int count = Enum.GetValues<SurvivorRole>().Length;
         for (int step = 1; step <= count; step++)
         {
             SurvivorRole role = (SurvivorRole)(((int)member.Role + step) % count);
-            if (RoleBlocker(role, member) == null)
+            if (RoleBlocker(role, member, leader) == null)
             {
                 return role;
             }
@@ -153,6 +176,10 @@ public sealed class SurvivorRoster(CampaignState campaign)
     /// <summary>Returns the claimed outposts a survivor could keep: those with no keeper other than the survivor.</summary>
     public IEnumerable<int> FreeOutposts(SurvivorMember? member)
         => campaign.Outposts.Order().Where(o => members.All(m => m.Role != SurvivorRole.Outpost || m.Outpost != o || m == member));
+
+    /// <summary>Returns the survivors travelling with a player, in the order they joined.</summary>
+    public IEnumerable<SurvivorMember> PartyOf(string leader)
+        => members.Where(m => m.Role == SurvivorRole.Party && m.Leader == leader).OrderBy(m => m.Id);
 
     /// <summary>Returns the survivor keeping an outpost, if any.</summary>
     public SurvivorMember? Keeper(int building)
@@ -249,7 +276,7 @@ public sealed class SurvivorRoster(CampaignState campaign)
     }
 
     private static SurvivorMember Copy(SurvivorMember member)
-        => new() { Id = member.Id, Name = member.Name, Trade = member.Trade, Personality = member.Personality, Look = member.Look, Role = member.Role, Outpost = member.Outpost, Missed = member.Missed };
+        => new() { Id = member.Id, Name = member.Name, Trade = member.Trade, Personality = member.Personality, Look = member.Look, Role = member.Role, Specialist = member.Specialist, Outpost = member.Outpost, Leader = member.Leader, Missed = member.Missed };
 
     private string? SourceBlocker(SourceKind kind)
         => campaign.IsConnected(kind) ? null : $"Needs the {SourceCatalog.Of(kind).Name} source connected";

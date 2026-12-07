@@ -14,4 +14,22 @@ public enum GateKind
 
     /// <summary>Stairs in a back wall that lead down to the floor below.</summary>
     StairsDown,
+
+    /// <summary>The stairs from a Midtown street down into the subway tunnel.</summary>
+    SubwayEntrance,
+
+    /// <summary>The stairs of a subway station up to a Downtown street.</summary>
+    StationStairs,
+
+    /// <summary>The edge of the collapsed Medical District, joined to Downtown like an alley.</summary>
+    RubbleEdge,
+
+    /// <summary>A manhole and ladder between a street and a sewer tunnel.</summary>
+    Manhole,
+
+    /// <summary>The way down to the large sewers, crossed by sewer boat.</summary>
+    LargeSewer,
+
+    /// <summary>A hidden way into the catacombs that only a scout finds.</summary>
+    Catacomb,
 }

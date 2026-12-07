@@ -21,12 +21,18 @@ public class CampaignContentTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void EveryProjectCostsRealItemsAndNeedsAPlacedGroupSource()
+    public void EveryProjectCostsRealItemsAndNeedsAKnownSource()
     {
         foreach (BaseProject project in BaseProjects.All)
         {
             project.Cost.Keys.ShouldAllBe(id => ItemCatalog.Exists(id));
-            SourceCatalog.Of(project.Requires).Group.ShouldBeLessThanOrEqualTo(2);
+            SourceCatalog.Of(project.Requires).Group.ShouldBeLessThanOrEqualTo(SourceCatalog.GroupCount);
+            project.Cost.Values.ShouldAllBe(count => count > 0);
+            project.Defense.ShouldBeGreaterThanOrEqualTo(0);
+            if (project.NeedsProject != null)
+            {
+                BaseProjects.Find(project.NeedsProject).ShouldNotBeNull();
+            }
         }
 
         BaseProjects.All.Select(p => p.Id).Distinct().Count().ShouldBe(BaseProjects.All.Count);

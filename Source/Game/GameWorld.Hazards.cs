@@ -4,6 +4,8 @@ public partial class GameWorld
 {
     private readonly List<HazardPatch> hazards = [];
 
+    private readonly Dictionary<int, (float Left, float Tick, float Rate)> poisoned = [];
+
     /// <summary>Gets how far the campaign has come in zombie terms: the number of revealed source groups.</summary>
     public int ZombieGroup => Campaign?.RevealedGroups() ?? 1;
 
@@ -33,8 +35,44 @@ public partial class GameWorld
         }
     }
 
+    /// <summary>Poisons a player: they take some damage every second for some seconds, a new dose replacing a weaker one that is still working. The host runs it for every player.</summary>
+    public void PoisonPlayer(PlayerActor player, float perSecond, float seconds)
+    {
+        if (poisoned.TryGetValue(player.PeerId, out (float Left, float Tick, float Rate) current) && current.Left * current.Rate > seconds * perSecond)
+        {
+            return;
+        }
+
+        poisoned[player.PeerId] = (seconds, 0f, perSecond);
+    }
+
+    private void TickPoison(float dt)
+    {
+        foreach (int peer in poisoned.Keys.ToList())
+        {
+            (float left, float tick, float rate) = poisoned[peer];
+            PlayerActor? player = GetPlayer(peer);
+            left -= dt;
+            tick -= dt;
+            if (player == null || player.Dead || left <= 0f)
+            {
+                poisoned.Remove(peer);
+                continue;
+            }
+
+            if (tick <= 0f)
+            {
+                tick = 1f;
+                HurtOverTime(player, rate, HazardKind.Gas);
+            }
+
+            poisoned[peer] = (left, tick, rate);
+        }
+    }
+
     private void TickHazards(float dt)
     {
+        TickPoison(dt);
         hazards.RemoveAll(h => !IsInstanceValid(h));
         foreach (HazardPatch patch in hazards)
         {

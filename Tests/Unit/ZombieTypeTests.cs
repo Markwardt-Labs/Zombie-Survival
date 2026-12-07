@@ -26,7 +26,8 @@ public class ZombieTypeTests(Node testScene) : TestClass(testScene)
         ZombieRoster.Pool(3).ShouldNotContain(ZombieKind.Crawler);
         ZombieRoster.Pool(4).ShouldContain(ZombieKind.Crawler);
         ZombieRoster.Pool(4).ShouldContain(ZombieKind.Burned);
-        ZombieRoster.Pool(5).Count.ShouldBe(Enum.GetValues<ZombieKind>().Length);
+        ZombieRoster.Pool(5).Count.ShouldBe(Enum.GetValues<ZombieKind>().Count(k => !ZombieRoster.IsDistrictKind(k)));
+        ZombieRoster.Pool(5).ShouldNotContain(ZombieKind.Stalker);
         ZombieRoster.Pool(99).Count.ShouldBe(ZombieRoster.Pool(5).Count);
     }
 
@@ -142,10 +143,202 @@ public class ZombieTypeTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void OnlyCrawlersAmbush()
+    public void OnlyTheLyingInWaitKindsAmbush()
     {
         ZombieRoster.Ambushes(ZombieKind.Crawler).ShouldBeTrue();
+        ZombieRoster.Ambushes(ZombieKind.Stalker).ShouldBeTrue();
+        ZombieRoster.Ambushes(ZombieKind.Swimmer).ShouldBeTrue();
         ZombieRoster.Ambushes(ZombieKind.Walker).ShouldBeFalse();
+        ZombieRoster.Ambushes(ZombieKind.Drowned).ShouldBeFalse();
+        ZombieRoster.HidesInDark(ZombieKind.Stalker).ShouldBeTrue();
+        ZombieRoster.HidesInDark(ZombieKind.Crawler).ShouldBeFalse();
+    }
+
+    [Test]
+    public void NetworkNumbersOfTheDistrictKindsAreAppendedAndLeaveRoomForTheEliteBit()
+    {
+        ((byte)ZombieKind.Stalker).ShouldBe((byte)8);
+        ((byte)ZombieKind.Warden).ShouldBe((byte)15);
+        foreach (ZombieKind kind in Enum.GetValues<ZombieKind>())
+        {
+            ((byte)kind).ShouldBeLessThan((byte)0x80);
+        }
+    }
+
+    [Test]
+    public void TheFirstTwoDistrictsRollExactlyAsTheGroupBasedPool()
+    {
+        foreach (District district in new[] { District.Suburbs, District.Midtown })
+        {
+            foreach (ZombieSetting setting in Enum.GetValues<ZombieSetting>())
+            {
+                for (int group = 1; group <= 5; group++)
+                {
+                    for (float roll = 0f; roll < 1f; roll += 0.01f)
+                    {
+                        ZombieRoster.Roll(district, setting, group, roll).ShouldBe(ZombieRoster.Roll(setting, group, roll));
+                    }
+
+                    ZombieRoster.Scale(7, group, 10, district).ShouldBe(ZombieRoster.Scale(7, group, 10));
+                }
+            }
+        }
+
+        ZombieRoster.DistrictPool(District.Midtown, 3).Select(p => p.Kind).ShouldBe([ZombieKind.Riot, ZombieKind.Screamer, ZombieKind.Bloater], ignoreOrder: true);
+        ZombieRoster.DistrictPool(District.Suburbs, 1).ShouldBeEmpty();
+    }
+
+    [Test]
+    public void EachLaterDistrictHasItsOwnKinds()
+    {
+        static IEnumerable<ZombieKind> Kinds(District district) => ZombieRoster.DistrictPool(district, 5).Select(p => p.Kind);
+        Kinds(District.Downtown).ShouldBe([ZombieKind.Stalker, ZombieKind.Screamer], ignoreOrder: true);
+        Kinds(District.Medical).ShouldBe([ZombieKind.Crawler, ZombieKind.Bloater, ZombieKind.Burned], ignoreOrder: true);
+        Kinds(District.Military).ShouldBe([ZombieKind.Soldier, ZombieKind.Drowned], ignoreOrder: true);
+        Kinds(District.Industrial).ShouldBe([ZombieKind.Brute, ZombieKind.HiveMother], ignoreOrder: true);
+        Kinds(District.Waterfront).ShouldBe([ZombieKind.Swimmer, ZombieKind.Grinder], ignoreOrder: true);
+        Kinds(District.OldTown).ShouldBe([ZombieKind.Revenant]);
+        foreach (District district in Enum.GetValues<District>())
+        {
+            Kinds(district).ShouldNotContain(ZombieKind.Warden);
+            ZombieRoster.DistrictPool(district, 5).ShouldAllBe(p => p.Weight > 0f);
+        }
+    }
+
+    [Test]
+    public void LaterDistrictsRollTheirKindsAndBasicsAndEventuallyEveryOne()
+    {
+        foreach (District district in Enum.GetValues<District>().Where(d => d > District.Midtown))
+        {
+            HashSet<ZombieKind> allowed = [.. ZombieRoster.DistrictPool(district, 5).Select(p => p.Kind), ZombieKind.Walker, ZombieKind.Runner];
+            HashSet<ZombieKind> seen = [];
+            foreach (ZombieSetting setting in Enum.GetValues<ZombieSetting>())
+            {
+                for (float roll = 0f; roll < 1f; roll += 0.002f)
+                {
+                    ZombieKind kind = ZombieRoster.Roll(district, setting, 5, roll);
+                    allowed.ShouldContain(kind);
+                    seen.Add(kind);
+                    if (setting == ZombieSetting.Horde)
+                    {
+                        kind.ShouldNotBe(ZombieKind.HiveMother);
+                    }
+                }
+            }
+
+            foreach ((ZombieKind kind, float _) in ZombieRoster.DistrictPool(district, 5))
+            {
+                seen.ShouldContain(kind);
+            }
+
+            seen.ShouldContain(ZombieKind.Walker);
+        }
+    }
+
+    [Test]
+    public void LaterDistrictsAreDenserAndMoreSpecial()
+    {
+        ZombieRoster.DistrictDensity(District.Suburbs).ShouldBe(1f);
+        ZombieRoster.DistrictDensity(District.Midtown).ShouldBe(1f);
+        ZombieRoster.DistrictDensity(District.Downtown).ShouldBe(1.1f, 0.0001f);
+        float previous = 1f;
+        foreach (District district in Enum.GetValues<District>().Where(d => d >= District.Downtown))
+        {
+            ZombieRoster.DistrictDensity(district).ShouldBeGreaterThan(previous - 0.0001f);
+            ZombieRoster.DistrictDensity(district).ShouldBeLessThanOrEqualTo(1.6f);
+            previous = ZombieRoster.DistrictDensity(district);
+        }
+
+        ZombieRoster.Scale(10, 1, 20, District.OldTown).ShouldBe(16);
+        ZombieRoster.Scale(10, 1, 20, District.Downtown).ShouldBe(11);
+        ZombieRoster.DistrictShare(ZombieSetting.Street, District.OldTown).ShouldBeGreaterThan(ZombieRoster.DistrictShare(ZombieSetting.Street, District.Downtown));
+        ZombieRoster.DistrictShare(ZombieSetting.Street, District.Midtown).ShouldBe(0f);
+    }
+
+    [Test]
+    public void GroupScalingStillAppliesInLaterDistricts()
+    {
+        ZombieStats.For(ZombieKind.Soldier, 5).Health.ShouldBe(ZombieStats.For(ZombieKind.Soldier).Health * 1.24f, 0.001f);
+        ZombieRoster.Scale(10, 5, 40, District.Military).ShouldBe((int)MathF.Round(10 * 1.32f * 1.3f));
+    }
+
+    [Test]
+    public void TheNewKindsHaveTheirIntendedStats()
+    {
+        ZombieStats soldier = ZombieStats.For(ZombieKind.Soldier);
+        soldier.Armor.ShouldBeGreaterThan(0f);
+        soldier.Armor.ShouldBeLessThan(ZombieStats.For(ZombieKind.Riot).Armor);
+        soldier.Health.ShouldBeGreaterThan(ZombieStats.For(ZombieKind.Riot).Health);
+        ZombieStats.For(ZombieKind.Warden).Health.ShouldBeGreaterThanOrEqualTo(400f);
+        ZombieStats.For(ZombieKind.HiveMother).Speed.ShouldBeLessThan(10f);
+        ZombieStats.For(ZombieKind.Grinder).Damage.ShouldBeGreaterThan(ZombieStats.For(ZombieKind.Brute).Damage);
+        ZombieStats.For(ZombieKind.Grinder).Speed.ShouldBeLessThan(ZombieStats.For(ZombieKind.Brute).Speed);
+        ZombieStats.For(ZombieKind.Stalker).Detect.ShouldBeLessThan(ZombieStats.For(ZombieKind.Walker).Detect);
+    }
+
+    [Test]
+    public void DrownedAreFastInSewerWaterAndSwimmersInTheLargeSewer()
+    {
+        ZombieRoster.WaterSpeed(ZombieKind.Drowned, ZoneKind.Tunnel, AccessType.Sewer).ShouldBe(1.5f);
+        ZombieRoster.WaterSpeed(ZombieKind.Drowned, ZoneKind.Tunnel, AccessType.LargeSewer).ShouldBe(1.5f);
+        ZombieRoster.WaterSpeed(ZombieKind.Drowned, ZoneKind.Tunnel, AccessType.Subway).ShouldBe(1f);
+        ZombieRoster.WaterSpeed(ZombieKind.Drowned, ZoneKind.Street, AccessType.Sewer).ShouldBe(1f);
+        ZombieRoster.WaterSpeed(ZombieKind.Swimmer, ZoneKind.Tunnel, AccessType.LargeSewer).ShouldBeGreaterThan(1f);
+        ZombieRoster.WaterSpeed(ZombieKind.Walker, ZoneKind.Tunnel, AccessType.Sewer).ShouldBe(1f);
+    }
+
+    [Test]
+    public void StalkersSeeAFlashlightTwiceAsFarAndRiseFromFurtherAway()
+    {
+        ZombieRoster.DetectFactor(ZombieKind.Stalker, true).ShouldBe(2f);
+        ZombieRoster.DetectFactor(ZombieKind.Stalker, false).ShouldBe(1f);
+        ZombieRoster.DetectFactor(ZombieKind.Walker, true).ShouldBe(1f);
+        ZombieRoster.WakeRadius(ZombieKind.Stalker, true, true).ShouldBeGreaterThan(ZombieRoster.WakeRadius(ZombieKind.Stalker, true, false) * 1.5f);
+        ZombieRoster.WakeRadius(ZombieKind.Crawler, false, true).ShouldBe(ZombieRoster.WakeRadius(ZombieKind.Crawler, false, false));
+    }
+
+    [Test]
+    public void RevenantsHealOnlyAfterFourQuietSecondsAndAreCrippledByBigBlows()
+    {
+        ZombieRules.Regenerates(ZombieKind.Revenant).ShouldBeTrue();
+        ZombieRules.Regenerates(ZombieKind.Walker).ShouldBeFalse();
+        ZombieRules.Regenerate(50f, 100f, 3.9f, 1f).ShouldBe(50f);
+        ZombieRules.Regenerate(50f, 100f, 4f, 1f).ShouldBeGreaterThan(50f);
+        ZombieRules.Regenerate(99f, 100f, 9f, 5f).ShouldBe(100f);
+        ZombieRules.Cripples(ZombieStats.HeavyHit, 100f, 100f).ShouldBeTrue();
+        ZombieRules.Cripples(10f, 100f, 100f).ShouldBeFalse();
+        ZombieRules.Cripples(10f, 20f, 100f).ShouldBeTrue();
+        ZombieRules.Cripples(2f, 14f, 100f).ShouldBeFalse();
+    }
+
+    [Test]
+    public void AHiveMotherStopsBirthingAtTheCapAndBirthsMostlyWalkers()
+    {
+        ZombieRules.HiveMayBirth(ZombieRules.HiveCap - 1).ShouldBeTrue();
+        ZombieRules.HiveMayBirth(ZombieRules.HiveCap).ShouldBeFalse();
+        ZombieRules.HiveCap.ShouldBe(6);
+        ZombieRules.HiveKind(0.9f).ShouldBe(ZombieKind.Walker);
+        ZombieRules.HiveKind(0.1f).ShouldBe(ZombieKind.Crawler);
+    }
+
+    [Test]
+    public void TheGrinderShockWaveFadesWithDistance()
+    {
+        ZombieRules.BlastAt(0f).ShouldBe(ZombieRules.BlastDamage);
+        ZombieRules.BlastAt(ZombieRules.BlastRadius / 2f).ShouldBeLessThan(ZombieRules.BlastAt(0f));
+        ZombieRules.BlastAt(ZombieRules.BlastRadius).ShouldBe(0f);
+    }
+
+    [Test]
+    public void TheRaidNeverRollsAWardenAndSeldomAHiveMother()
+    {
+        BeaconPlan.Weight(ZombieKind.Warden).ShouldBe(0f);
+        BeaconPlan.Weight(ZombieKind.HiveMother).ShouldBe(0.3f);
+        BeaconPlan.Weight(ZombieKind.Stalker).ShouldBe(1f);
+        for (float roll = 0f; roll < 1f; roll += 0.0005f)
+        {
+            BeaconPlan.Roll(roll).ShouldNotBe(ZombieKind.Warden);
+        }
     }
 
     [Test]

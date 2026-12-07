@@ -30,6 +30,9 @@ public sealed class BuildingInfo
 
     public string Name { get; set; } = string.Empty;
 
+    /// <summary>Gets or sets a name the facade sign shows instead of a made up business name, used by the planned districts.</summary>
+    public string? CustomName { get; set; }
+
     public int Height { get; set; } = 150;
 
     /// <summary>Gets or sets the number of floors, which matches the storeys of the facade.</summary>

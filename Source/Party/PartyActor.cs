@@ -1,0 +1,551 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>A survivor travelling in a player's party. On the host it follows the leader, crosses gates after them and fights; on other machines it only follows snapshots.</summary>
+public sealed partial class PartyActor : Node2D
+{
+    private readonly ActorSprite sprite = new();
+
+    private readonly GameWorld world;
+
+    private readonly SeededRandom random;
+
+    private readonly RideMount mount;
+
+    private List<Vector2> path = [];
+
+    private float pathTimer;
+
+    private float thinkTimer;
+
+    private float attackTimer;
+
+    private float hurtTimer;
+
+    private float invulnerable;
+
+    private float downTimer;
+
+    private float crossTimer;
+
+    private float strandedTimer;
+
+    private float leaderDeadTimer;
+
+    private float stuckTime;
+
+    private Vector2 detour;
+
+    private float detourTime;
+
+    private Vector2 puppetTarget;
+
+    private bool puppetReady;
+
+    private Vector2 lastPosition;
+
+    private ZombieActor? zombieTarget;
+
+    private HostileActor? hostileTarget;
+
+    public PartyActor(GameWorld world, SurvivorMember member, bool puppet)
+    {
+        this.world = world;
+        Id = member.Id;
+        MemberName = member.Name;
+        Trade = member.Trade;
+        Leader = member.Leader;
+        IsPuppet = puppet;
+        random = SeededRandom.From(member.Id, 31);
+        Health = PartyRules.MaxHealth;
+        Name = $"Party{member.Id}";
+        AddChild(sprite);
+        mount = new RideMount(sprite);
+        AddChild(mount);
+        MoveChild(mount, 0);
+        sprite.SetFrames(ArtLibrary.Survivor(SurvivorLook.Decode(member.Look), PartyRules.WeaponFor(member.Trade)));
+        sprite.Hit += OnHit;
+        sprite.Step(member.Id * 0.31f);
+        lastPosition = Position;
+    }
+
+    /// <summary>Gets the roster id of the survivor.</summary>
+    public int Id { get; }
+
+    public string MemberName { get; }
+
+    public SurvivorTrade Trade { get; }
+
+    /// <summary>Gets the name of the player this survivor follows.</summary>
+    public string Leader { get; }
+
+    public bool IsPuppet { get; }
+
+    public int Zone { get; set; }
+
+    public float Health { get; set; }
+
+    /// <summary>Gets whether the member lies downed.</summary>
+    public bool Down { get; private set; }
+
+    /// <summary>Gets or sets whether the member stands its ground instead of following.</summary>
+    public bool Holding { get; set; }
+
+    /// <summary>Gets or sets the place in the order of the party, which sets how far behind the leader the member walks.</summary>
+    public int Slot { get; set; }
+
+    /// <summary>Gets whether zombies may go after the member.</summary>
+    public bool Targetable => !Down && Health > 0f;
+
+    public bool FacingRight => sprite.FacingRight;
+
+    public AnimClip Clip => sprite.Clip;
+
+    /// <summary>Gets how far the member's noise carries, like a player's.</summary>
+    public float Noise => Down ? 0f : sprite.Clip == AnimClip.Attack ? 240f : sprite.Clip == AnimClip.Walk ? 80f : 36f;
+
+    public override void _Process(double delta)
+    {
+        float dt = (float)delta;
+        sprite.Step(dt);
+        ZIndex = world.ActorLayer(Zone, Position);
+        if (IsPuppet)
+        {
+            UpdatePuppet(dt);
+        }
+    }
+
+    /// <summary>Shows a handcar or boat under the member, or nothing.</summary>
+    public void SetRide(RideKind ride)
+        => mount.Set(ride);
+
+    /// <summary>Runs one tick of host side behavior.</summary>
+    public void HostThink(float dt)
+    {
+        attackTimer = Math.Max(0f, attackTimer - dt);
+        invulnerable = Math.Max(0f, invulnerable - dt);
+        thinkTimer -= dt;
+        pathTimer -= dt;
+        PlayerActor? leader = world.PartyLeader(Leader);
+        if (Down)
+        {
+            TickDown(dt, leader);
+            return;
+        }
+
+        Mend(dt);
+        if (hurtTimer > 0f)
+        {
+            hurtTimer -= dt;
+            return;
+        }
+
+        if (sprite.Clip == AnimClip.Attack && !sprite.Finished)
+        {
+            return;
+        }
+
+        if (sprite.Clip == AnimClip.Rise && !sprite.Finished)
+        {
+            return;
+        }
+
+        if (leader == null)
+        {
+            return;
+        }
+
+        leaderDeadTimer = leader.Dead ? leaderDeadTimer + dt : 0f;
+        if (PartyRules.GivesUp(true, leaderDeadTimer))
+        {
+            world.PartyLeave(this, "gave up waiting for you");
+            return;
+        }
+
+        if (thinkTimer <= 0f)
+        {
+            thinkTimer = 0.25f + (random.Float() * 0.1f);
+            ChooseTarget(leader);
+        }
+
+        if (leader.Zone != Zone)
+        {
+            TravelToLeader(leader, dt);
+            return;
+        }
+
+        strandedTimer = 0f;
+        crossTimer = 0f;
+        if (zombieTarget != null || hostileTarget != null)
+        {
+            Fight(dt);
+            return;
+        }
+
+        Follow(leader, dt);
+    }
+
+    /// <summary>Takes damage; returns true when the blow put the member down.</summary>
+    public bool Hurt(float damage, float directionX)
+    {
+        if (Down || invulnerable > 0f)
+        {
+            return false;
+        }
+
+        Health -= damage;
+        invulnerable = 0.5f;
+        hurtTimer = 0.28f;
+        sprite.Play(AnimClip.Hurt, true);
+        Slide(new Vector2(directionX * 6f, 0f));
+        if (Health > 0f)
+        {
+            return false;
+        }
+
+        Health = 0f;
+        Down = true;
+        downTimer = 0f;
+        sprite.Play(AnimClip.Die, true);
+        return true;
+    }
+
+    /// <summary>Sets the snapshot state on a puppet.</summary>
+    public void ApplySnapshot(Vector2 position, int zone, AnimClip clip, bool faceRight, float healthFraction, bool down, bool holding)
+    {
+        if (Zone != zone)
+        {
+            Zone = zone;
+            Position = position;
+            world.OnActorZoneChanged(this, zone);
+        }
+
+        puppetTarget = position;
+        if (!puppetReady)
+        {
+            Position = position;
+            lastPosition = position;
+            puppetReady = true;
+        }
+
+        sprite.Face(faceRight);
+        Health = healthFraction * PartyRules.MaxHealth;
+        Down = down;
+        Holding = holding;
+        if (clip == AnimClip.Attack && sprite.Clip != AnimClip.Attack)
+        {
+            sprite.AttackDuration = 0.45f;
+        }
+
+        if (clip is AnimClip.Walk or AnimClip.Idle)
+        {
+            return;
+        }
+
+        sprite.Play(clip);
+    }
+
+    private void UpdatePuppet(float dt)
+    {
+        if (!puppetReady)
+        {
+            return;
+        }
+
+        Position = Position.DistanceTo(puppetTarget) > 140f ? puppetTarget : Position.Lerp(puppetTarget, Math.Min(1f, dt * 12f));
+        if (!Down && sprite.Clip is not (AnimClip.Attack or AnimClip.Hurt or AnimClip.Rise))
+        {
+            sprite.Play(Position.DistanceTo(lastPosition) > 0.15f ? AnimClip.Walk : AnimClip.Idle);
+        }
+
+        lastPosition = Position;
+    }
+
+    private void Mend(float dt)
+    {
+        if (Health >= PartyRules.MaxHealth)
+        {
+            return;
+        }
+
+        float rate = world.AtBase(Zone) ? 3f : 0.3f;
+        Health = Math.Min(PartyRules.MaxHealth, Health + (rate * dt));
+    }
+
+    private void TickDown(float dt, PlayerActor? leader)
+    {
+        downTimer += dt;
+        bool alive = leader is { Dead: false };
+        bool same = leader != null && leader.Zone == Zone;
+        float distance = same ? Position.DistanceTo(leader!.Position) : float.MaxValue;
+        switch (PartyRules.Downed(downTimer, alive, same, distance))
+        {
+            case DownOutcome.Stand:
+                Down = false;
+                Health = PartyRules.StandHealth;
+                invulnerable = 1.5f;
+                sprite.Play(AnimClip.Rise, true);
+                break;
+            case DownOutcome.Leave:
+                world.PartyLeave(this, "could not go on");
+                break;
+        }
+    }
+
+    private void ChooseTarget(PlayerActor leader)
+    {
+        zombieTarget = null;
+        hostileTarget = null;
+        float radius = Holding ? PartyRules.HoldRadius : PartyRules.EngageRadius;
+        float best = float.MaxValue;
+        foreach (ZombieActor zombie in world.ZombiesInZone(Zone))
+        {
+            if (!zombie.Targetable || zombie.InHiding || !world.Zombies.ContainsKey(zombie.Id))
+            {
+                continue;
+            }
+
+            float distance = Reach(zombie.Position);
+            if (distance <= radius && Near(leader, zombie.Position) && distance < best)
+            {
+                best = distance;
+                zombieTarget = zombie;
+                hostileTarget = null;
+            }
+        }
+
+        foreach (HostileActor hostile in world.HostilesInZone(Zone))
+        {
+            if (!hostile.Alive || hostile.Fleeing || !world.Hostiles.ContainsKey(hostile.Id))
+            {
+                continue;
+            }
+
+            float distance = Reach(hostile.Position);
+            if (distance <= radius && Near(leader, hostile.Position) && distance < best)
+            {
+                best = distance;
+                hostileTarget = hostile;
+                zombieTarget = null;
+            }
+        }
+    }
+
+    private float Reach(Vector2 point)
+        => MathF.Sqrt(((point.X - Position.X) * (point.X - Position.X)) + ((point.Y - Position.Y) * (point.Y - Position.Y) * 4f));
+
+    private static bool Near(PlayerActor leader, Vector2 point)
+        => Math.Abs(leader.Position.X - point.X) <= PartyRules.LeashRadius;
+
+    private void Fight(float dt)
+    {
+        Vector2 goal = zombieTarget?.Position ?? hostileTarget!.Position;
+        float dx = Math.Abs(goal.X - Position.X);
+        float dy = Math.Abs(goal.Y - Position.Y);
+        if (dx <= PartyRules.Reach && dy <= 12f)
+        {
+            Face(goal.X - Position.X);
+            if (attackTimer <= 0f)
+            {
+                attackTimer = PartyRules.AttackCooldown + random.Range(0f, 0.25f);
+                sprite.AttackDuration = 0.45f;
+                sprite.Play(AnimClip.Attack, true);
+                world.PlaySound("swing", Position, Zone);
+            }
+            else
+            {
+                sprite.Play(AnimClip.Idle);
+            }
+
+            return;
+        }
+
+        if (Holding && dx > PartyRules.Reach + 10f)
+        {
+            sprite.Play(AnimClip.Idle);
+            return;
+        }
+
+        WalkTo(goal, 110f * world.RideFactor(Zone), dt);
+    }
+
+    private void Follow(PlayerActor leader, float dt)
+    {
+        if (Holding)
+        {
+            sprite.Play(AnimClip.Idle);
+            return;
+        }
+
+        float gap = Math.Abs(Position.X - leader.Position.X);
+        if (Zone == leader.Zone && Position.DistanceTo(leader.Position) > PartyRules.SnapDistance)
+        {
+            Teleport(leader.Zone, PartyRules.FollowGoal(leader.Position, Position, leader.FacingRight, Slot));
+            return;
+        }
+
+        if (!PartyRules.NeedsToMove(leader.Position, Position, Slot))
+        {
+            Face(leader.Position.X - Position.X);
+            sprite.Play(AnimClip.Idle);
+            return;
+        }
+
+        Vector2 goal = PartyRules.FollowGoal(leader.Position, Position, leader.FacingRight, Slot);
+        if (!world.City.Zones[Zone].CanStand(goal))
+        {
+            goal = leader.Position;
+        }
+
+        WalkTo(goal, PartyRules.FollowSpeed(gap) * world.RideFactor(Zone), dt);
+    }
+
+    private void TravelToLeader(PlayerActor leader, float dt)
+    {
+        if (Holding)
+        {
+            sprite.Play(AnimClip.Idle);
+            return;
+        }
+
+        GateInfo? gate = world.City.NextGate(Zone, leader.Zone);
+        if (gate == null)
+        {
+            strandedTimer += dt;
+            sprite.Play(AnimClip.Idle);
+            if (strandedTimer > 5f)
+            {
+                Teleport(leader.Zone, leader.Position);
+            }
+
+            return;
+        }
+
+        ZoneInfo zone = world.City.Zones[Zone];
+        Vector2 spot = zone.Standing(gate) + (gate.Side.Inward * 6f);
+        if (Position.DistanceTo(spot) > 12f)
+        {
+            crossTimer = 0f;
+            WalkTo(spot, 140f * world.RideFactor(Zone), dt);
+            return;
+        }
+
+        crossTimer += dt;
+        sprite.Play(AnimClip.Idle);
+        if (crossTimer >= 1.1f + (Slot * 0.7f))
+        {
+            crossTimer = 0f;
+            world.PartyCross(this, gate);
+        }
+    }
+
+    /// <summary>Puts the member in a place of a zone at once, for crossing a gate or catching up.</summary>
+    public void Teleport(int zone, Vector2 position)
+    {
+        Zone = zone;
+        world.OnActorZoneChanged(this, zone);
+        Position = position;
+        path.Clear();
+        strandedTimer = 0f;
+    }
+
+    private void OnHit()
+    {
+        if (IsPuppet || Down)
+        {
+            return;
+        }
+
+        world.PartyStrike(this);
+    }
+
+    private void Face(float dx)
+    {
+        if (Math.Abs(dx) > 0.5f)
+        {
+            sprite.Face(dx > 0f);
+        }
+    }
+
+    private void WalkTo(Vector2 goal, float speed, float dt)
+    {
+        Vector2 aim = goal;
+        ZoneInfo zone = world.City.Zones[Zone];
+        if (zone.LineClear(Position, goal))
+        {
+            path.Clear();
+        }
+        else
+        {
+            bool goalMoved = path.Count > 0 && path[^1].DistanceTo(goal) > 24f;
+            if (pathTimer <= 0f || path.Count == 0 || goalMoved)
+            {
+                path = world.City.Navigation(Zone).FindPath(Position, goal) ?? [new Vector2(Position.X, CityMap.LaneY), new Vector2(goal.X, CityMap.LaneY), goal];
+                pathTimer = random.Range(0.6f, 1.2f);
+            }
+
+            while (path.Count > 1 && (Position.DistanceTo(path[0]) < 6f || zone.LineClear(Position, path[1])))
+            {
+                path.RemoveAt(0);
+            }
+
+            aim = path.Count > 0 ? path[0] : goal;
+        }
+
+        if (detourTime > 0f)
+        {
+            detourTime -= dt;
+            aim = Position + (detour * 40f);
+        }
+
+        Vector2 direction = aim - Position;
+        if (direction.LengthSquared() < 1f)
+        {
+            sprite.Play(AnimClip.Idle);
+            return;
+        }
+
+        direction = direction.Normalized();
+        Vector2 before = Position;
+        Slide(direction * speed * dt);
+        Face(direction.X);
+        bool moved = Position.DistanceTo(before) > 0.01f;
+        sprite.Play(moved ? AnimClip.Walk : AnimClip.Idle);
+        if (moved)
+        {
+            stuckTime = 0f;
+            return;
+        }
+
+        stuckTime += dt;
+        if (stuckTime > 0.45f && detourTime <= 0f)
+        {
+            stuckTime = 0f;
+            detourTime = 0.7f;
+            float sign = random.Chance(0.5f) ? 1f : -1f;
+            detour = Math.Abs(direction.X) > Math.Abs(direction.Y) ? new Vector2(0f, sign) : new Vector2(sign, 0f);
+        }
+    }
+
+    private void Slide(Vector2 step)
+    {
+        Vector2 target = Position + step;
+        if (world.CanStand(Zone, target, false))
+        {
+            Position = target;
+            return;
+        }
+
+        Vector2 xOnly = new(Position.X + step.X, Position.Y);
+        if (step.X != 0f && world.CanStand(Zone, xOnly, false))
+        {
+            Position = xOnly;
+            return;
+        }
+
+        Vector2 yOnly = new(Position.X, Position.Y + step.Y);
+        if (step.Y != 0f && world.CanStand(Zone, yOnly, false))
+        {
+            Position = yOnly;
+        }
+    }
+}

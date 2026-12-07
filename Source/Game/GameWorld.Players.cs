@@ -151,9 +151,9 @@ public partial class GameWorld
 
         return player.Dead || player.IsHiding ? 0 : player.Clip switch
         {
-            AnimClip.Attack => 240,
-            AnimClip.Run => 150,
-            AnimClip.Walk => 80,
+            AnimClip.Attack => Math.Max(240f, player.Bag.Equipped?.Def.Loudness ?? 0f),
+            AnimClip.Run => 150 * Campaign.NoiseMultiplier,
+            AnimClip.Walk => 80 * Campaign.NoiseMultiplier,
             _ => 36,
         };
     }
@@ -166,6 +166,7 @@ public partial class GameWorld
     public void OnLocalPlayerDied(PlayerActor player)
     {
         deathTimer = 0f;
+        NoteDeath(player);
         Hud.ShowDeath(true, false);
         PlaySound("hurt", player.Position, player.Zone, 1f);
         Shake(4f, 0.4f);
@@ -212,6 +213,12 @@ public partial class GameWorld
 
         int zone = Manor.Reached ? City.Manor.YardZone : City.StartZone;
         Vector2 point = Manor.Reached ? new Vector2(City.Manor.YardGateX, City.Manor.FenceY - 70) : City.Start;
+        if (InfirmaryRespawn())
+        {
+            zone = Local.Zone;
+            point = Local.Position;
+        }
+
         MoveActor(Local, zone, point);
         Local.Revive(point, zone, 70f);
         Hud.ShowDeath(false, false);

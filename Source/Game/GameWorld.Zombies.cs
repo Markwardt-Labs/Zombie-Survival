@@ -71,6 +71,7 @@ public partial class GameWorld
 
         HandleDirector(dt);
         TickHazards(dt);
+        TickLairs(dt);
         despawnTimer -= dt;
         if (despawnTimer <= 0f)
         {
@@ -95,7 +96,7 @@ public partial class GameWorld
 
     private void HandleDirector(float dt)
     {
-        int outdoors = Players.Values.Count(p => !p.Dead && City.Zones[p.Zone].Kind == ZoneKind.Street);
+        int outdoors = Players.Values.Count(p => !p.Dead && City.Zones[p.Zone].IsStreetLike);
         List<DirectorEvent> events = director.Update(dt, HordeAlive, outdoors, Players.Count);
         foreach (DirectorEvent directorEvent in events)
         {
@@ -106,13 +107,13 @@ public partial class GameWorld
                     BroadcastPhase();
                     break;
                 case DirectorEventKind.SpawnSkirmish:
-                    SpawnSkirmish(ZombieRoster.Scale(directorEvent.Count, ZombieGroup, directorEvent.Count + 4));
+                    SpawnSkirmish(Campaign.Beacon == BeaconPhase.Won ? Math.Max(1, directorEvent.Count / 3) : ZombieRoster.Scale(directorEvent.Count, ZombieGroup, directorEvent.Count + 4, DeepestDistrict()));
                     break;
-                case DirectorEventKind.Scream:
+                case DirectorEventKind.Scream when Campaign.Beacon != BeaconPhase.Won:
                     BroadcastScream();
                     break;
-                case DirectorEventKind.SpawnHorde:
-                    hordeQueue = ZombieRoster.Scale(directorEvent.Count, ZombieGroup, directorEvent.Count + 16);
+                case DirectorEventKind.SpawnHorde when Campaign.Beacon != BeaconPhase.Won:
+                    hordeQueue = ZombieRoster.Scale(directorEvent.Count, ZombieGroup, directorEvent.Count + 16, DeepestDistrict());
                     break;
                 case DirectorEventKind.HordeEnded:
                     DisperseHorde();
@@ -199,13 +200,17 @@ public partial class GameWorld
         }
     }
 
-    private ZombieKind RollKind(ZombieSetting setting)
-        => ZombieRoster.Roll(setting, ZombieGroup, spawnRandom.Float());
+    /// <summary>Returns the district of the player who has come furthest, which sets how many zombies a skirmish or horde brings.</summary>
+    private District DeepestDistrict()
+        => Players.Values.Where(p => !p.Dead).Select(p => City.Zones[p.Zone].District).DefaultIfEmpty(District.Suburbs).Max();
+
+    private ZombieKind RollKind(ZombieSetting setting, int zone)
+        => ZombieRoster.Roll(City.Zones[zone].District, setting, ZombieGroup, spawnRandom.Float());
 
     private void SpawnSkirmish(int count)
     {
-        PlayerActor[] targets = Players.Values.Where(p => !p.Dead && City.Zones[p.Zone].Kind == ZoneKind.Street).ToArray();
-        if (targets.Length == 0 || Zombies.Count(z => z.Value.Alive && City.Zones[z.Value.Zone].Kind == ZoneKind.Street) > 70)
+        PlayerActor[] targets = Players.Values.Where(p => !p.Dead && City.Zones[p.Zone].IsStreetLike).ToArray();
+        if (targets.Length == 0 || Zombies.Count(z => z.Value.Alive && City.Zones[z.Value.Zone].IsStreetLike) > 70)
         {
             return;
         }
@@ -219,7 +224,7 @@ public partial class GameWorld
                 continue;
             }
 
-            ZombieActor zombie = SpawnZombie(RollKind(ZombieSetting.Street), anchor.Zone, point.Value);
+            ZombieActor zombie = SpawnZombie(RollKind(ZombieSetting.Street, anchor.Zone), anchor.Zone, point.Value);
             zombie.Aggro = true;
         }
     }
@@ -240,7 +245,7 @@ public partial class GameWorld
             return;
         }
 
-        ZombieActor zombie = SpawnZombie(RollKind(ZombieSetting.Horde), street, point.Value);
+        ZombieActor zombie = SpawnZombie(RollKind(ZombieSetting.Horde, street), street, point.Value);
         zombie.Aggro = true;
         zombie.Horde = true;
     }
@@ -266,7 +271,7 @@ public partial class GameWorld
     {
         foreach (ZombieActor zombie in Zombies.Values.ToList())
         {
-            if (City.Zones[zombie.Zone].Kind != ZoneKind.Street || zombie.Horde || zombie.Aggro || zombie.State is ZombieState.Dormant or ZombieState.Dead)
+            if (!City.Zones[zombie.Zone].IsStreetLike || zombie.Horde || zombie.Aggro || zombie.Elite || migrants.Contains(zombie.Id) || zombie.State is ZombieState.Dormant or ZombieState.Dead)
             {
                 continue;
             }
@@ -281,7 +286,7 @@ public partial class GameWorld
 
         foreach (ZombieActor zombie in Zombies.Values.ToList())
         {
-            if (City.Zones[zombie.Zone].Kind == ZoneKind.Street && zombie.Aggro && !zombie.Horde && zombie.State == ZombieState.Wander)
+            if (City.Zones[zombie.Zone].IsStreetLike && zombie.Aggro && !zombie.Horde && !zombie.Elite && zombie.State == ZombieState.Wander)
             {
                 zombie.Aggro = false;
             }
@@ -291,7 +296,13 @@ public partial class GameWorld
     /// <summary>Places the zombies of a building the first time someone goes inside.</summary>
     public void HostEnsureSpawned(BuildingInfo building)
     {
-        if (building.IsManor || !spawnedBuildings.Add(building.Id) || clearedBuildings.Contains(building.Id))
+        if (building.IsManor)
+        {
+            return;
+        }
+
+        HostEnsureElite(building);
+        if (!spawnedBuildings.Add(building.Id) || clearedBuildings.Contains(building.Id))
         {
             return;
         }
@@ -299,11 +310,12 @@ public partial class GameWorld
         SeededRandom random = spawnRandom;
         List<ZoneInfo> rooms = building.Rooms.Select(id => City.Zones[id]).ToList();
         int group = ZombieGroup;
+        District district = City.Zones[building.Street].District;
         int count = building.Infestation switch
         {
-            Infestation.Few => ZombieRoster.Scale(random.Int(2, 5), group, 7),
-            Infestation.Hidden => ZombieRoster.Scale(random.Int(2, 5), group, 7),
-            Infestation.Horde => ZombieRoster.Scale(Math.Clamp((int)(rooms.Sum(r => r.Width) / 38f), 11, 20), group, 24),
+            Infestation.Few => ZombieRoster.Scale(random.Int(2, 5), group, 7, district),
+            Infestation.Hidden => ZombieRoster.Scale(random.Int(2, 5), group, 7, district),
+            Infestation.Horde => ZombieRoster.Scale(Math.Clamp((int)(rooms.Sum(r => r.Width) / 38f), 11, 20), group, 24, district),
             _ => 0,
         };
         HashSet<(int Zone, int Prop)> hidden = [];
@@ -312,7 +324,7 @@ public partial class GameWorld
             ZoneInfo room = rooms[random.Weighted(rooms.Select(r => r.Width).ToList())];
             ZombieKind kind = building.Infestation == Infestation.Horde && i == 0 && random.Chance(0.35f)
                 ? ZombieKind.Brute
-                : ZombieRoster.Roll(ZombieSetting.Building, group, random.Float());
+                : ZombieRoster.Roll(district, ZombieSetting.Building, group, random.Float());
             float clearance = room.Id == rooms[0].Id ? 150f : 90f;
             Vector2? point = null;
             for (int attempt = 0; attempt < 30 && point == null; attempt++)
@@ -349,7 +361,7 @@ public partial class GameWorld
 
             if (ZombieRoster.Ambushes(kind) && zombie.State != ZombieState.Dormant)
             {
-                zombie.MakeDormant(false);
+                zombie.MakeDormant(ZombieRoster.HidesInDark(kind));
             }
         }
     }
@@ -373,8 +385,8 @@ public partial class GameWorld
     public int HostResolveAttack(int attacker, int zone, Vector2 position, bool right, string itemId)
     {
         ItemDef? def = itemId.Length > 0 && ItemCatalog.Exists(itemId) ? ItemCatalog.Get(itemId) : null;
-        float damage = def?.Damage ?? Unarmed.Damage;
-        float reach = def?.Reach ?? Unarmed.Reach;
+        float damage = (def?.Damage ?? Unarmed.Damage) * Campaign.DamageMultiplier;
+        float reach = (def?.Reach ?? Unarmed.Reach) + Campaign.ReachBonus;
         float knock = def?.Knockback ?? Unarmed.Knockback;
         int maxHits = def == null ? Unarmed.MaxHits : def.Style is WeaponStyle.FireAxe or WeaponStyle.Machete or WeaponStyle.Bat or WeaponStyle.HockeyStick ? 3 : 2;
         float facing = right ? 1f : -1f;
@@ -403,6 +415,11 @@ public partial class GameWorld
             }
         }
 
+        if (hits < maxHits)
+        {
+            hits += HostResolveHostileAttack(attacker, zone, position, right, damage, reach, knock, maxHits - hits);
+        }
+
         return hits;
     }
 
@@ -418,6 +435,12 @@ public partial class GameWorld
         {
             SpawnHazard(HazardKind.Fire, zombie.Zone, zombie.Position);
         }
+        else if (zombie.Kind == ZombieKind.Grinder)
+        {
+            ShockWave(zombie.Zone, zombie.Position);
+        }
+
+        HostEliteKilled(zombie);
 
         if (zombie.HomeBuilding >= 0 && !Zombies.Values.Any(z => z.HomeBuilding == zombie.HomeBuilding && z.Alive))
         {
@@ -430,9 +453,9 @@ public partial class GameWorld
     {
         string item = player.Bag.Equipped?.Id ?? string.Empty;
         ItemDef? def = player.Bag.Equipped?.Def;
-        float reach = def?.Reach ?? Unarmed.Reach;
+        float reach = (def?.Reach ?? Unarmed.Reach) + Campaign.ReachBonus;
         float facing = player.FacingRight ? 1f : -1f;
-        bool willHit = Zombies.Values.Any(z => z.Zone == player.Zone && z.Targetable && z.Visible && (z.Position.X - player.Position.X) * facing is > -10f && (z.Position.X - player.Position.X) * facing < reach + 8f && Math.Abs(z.Position.Y - player.Position.Y) < 18f);
+        bool willHit = Zombies.Values.Any(z => z.Zone == player.Zone && z.Targetable && z.Visible && (z.Position.X - player.Position.X) * facing is > -10f && (z.Position.X - player.Position.X) * facing < reach + 8f && Math.Abs(z.Position.Y - player.Position.Y) < 18f) || HostileInReach(player.Zone, player.Position, facing, reach);
         if (IsHost)
         {
             HostResolveAttack(player.PeerId, player.Zone, player.Position, player.FacingRight, item);
@@ -480,7 +503,7 @@ public partial class GameWorld
             return;
         }
 
-        Local.Hurt(damage, directionX);
+        Local.Hurt(damage * (1f - ArmorReduction()), directionX);
         Hud.Flash(new Color(0.8f, 0.05f, 0.05f, 0.35f));
         PlaySound("hurt", Local.Position, Local.Zone, 0.8f);
         Shake(2.2f, 0.2f);
@@ -525,6 +548,9 @@ public partial class GameWorld
 
     private bool gateDirty;
 
+    /// <summary>The bit of the kind byte in a snapshot that marks an elite; the kinds only use the low seven bits.</summary>
+    private static readonly int EliteBit = 0x80;
+
     private byte[] EncodeZombies()
     {
         using MemoryStream stream = new();
@@ -534,7 +560,7 @@ public partial class GameWorld
         foreach (ZombieActor zombie in visible)
         {
             writer.Write(zombie.Id);
-            writer.Write((byte)zombie.Kind);
+            writer.Write((byte)((byte)zombie.Kind | (zombie.Elite ? EliteBit : 0)));
             writer.Write((byte)zombie.Variant);
             writer.Write((short)zombie.Zone);
             writer.Write(zombie.Position.X);
@@ -556,7 +582,9 @@ public partial class GameWorld
         for (int i = 0; i < count; i++)
         {
             int id = reader.ReadInt32();
-            ZombieKind kind = (ZombieKind)reader.ReadByte();
+            byte kindByte = reader.ReadByte();
+            bool elite = (kindByte & EliteBit) != 0;
+            ZombieKind kind = (ZombieKind)(kindByte & ~EliteBit);
             if (!Enum.IsDefined(kind))
             {
                 kind = ZombieKind.Walker;
@@ -580,6 +608,11 @@ public partial class GameWorld
                 Zombies[id] = zombie;
                 EntityParent(zone).AddChild(zombie);
                 zombie.Position = position;
+            }
+
+            if (elite)
+            {
+                zombie.ShowElite();
             }
 
             zombie.ApplySnapshot(position, zone, state, right, health);

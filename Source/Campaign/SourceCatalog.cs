@@ -31,12 +31,4 @@ public static class SourceCatalog
     /// <summary>Returns the sources of a group, from 1.</summary>
     public static IEnumerable<SourceDef> InGroup(int group)
         => All.Where(s => s.Group == group);
-
-    /// <summary>Returns the district a street of the city belongs to, or null for streets outside the planned districts. The two lower streets are the suburbs and the two upper ones midtown.</summary>
-    public static District DistrictOfStreet(int street)
-        => street >= CityMap.StreetCount / 2 ? District.Suburbs : District.Midtown;
-
-    /// <summary>Returns the streets a district covers in this city, or none when the district is not built yet.</summary>
-    public static IEnumerable<int> StreetsOf(District district)
-        => Enumerable.Range(0, CityMap.StreetCount).Where(s => DistrictOfStreet(s) == district);
 }

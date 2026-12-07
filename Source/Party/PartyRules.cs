@@ -1,0 +1,136 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>The numbers and pure rules of a travelling party: size, follow spacing, fighting, going down and the escort bonus.</summary>
+public static class PartyRules
+{
+    /// <summary>The most survivors one player can lead.</summary>
+    public static readonly int MaxMembers = 3;
+
+    /// <summary>The health of a party member.</summary>
+    public static readonly float MaxHealth = 60f;
+
+    /// <summary>The health a downed member stands up with.</summary>
+    public static readonly float StandHealth = 25f;
+
+    /// <summary>The seconds a downed member lies before standing up or leaving.</summary>
+    public static readonly float DownSeconds = 60f;
+
+    /// <summary>The farthest the leader may be, in pixels, for a downed member to stand up again.</summary>
+    public static readonly float AbandonDistance = 1500f;
+
+    /// <summary>The seconds a dead leader may lie before the party gives up on them.</summary>
+    public static readonly float LeaderDeadSeconds = 20f;
+
+    /// <summary>The least and most damage of one hit.</summary>
+    public static readonly float DamageMin = 8f;
+
+    public static readonly float DamageMax = 14f;
+
+    /// <summary>The seconds between two swings.</summary>
+    public static readonly float AttackCooldown = 1f;
+
+    /// <summary>How far a swing reaches.</summary>
+    public static readonly float Reach = 30f;
+
+    /// <summary>How far from itself a member goes after an enemy, and how far when told to hold.</summary>
+    public static readonly float EngageRadius = 230f;
+
+    public static readonly float HoldRadius = 46f;
+
+    /// <summary>How far from the leader a member chases an enemy.</summary>
+    public static readonly float LeashRadius = 460f;
+
+    /// <summary>The distance in the same zone beyond which a member is put back beside the leader.</summary>
+    public static readonly float SnapDistance = 900f;
+
+    /// <summary>The share of the ambush chance that remains for each point of guard value, never below <see cref="AmbushFloor"/>.</summary>
+    public static readonly float AmbushPerGuard = 0.5f;
+
+    public static readonly float AmbushFloor = 0.125f;
+
+    /// <summary>Returns the nearest horizontal distance a member of a slot keeps from the leader.</summary>
+    public static float BandNear(int slot)
+        => 40f + (10f * Math.Clamp(slot, 0, MaxMembers - 1));
+
+    /// <summary>Returns the farthest horizontal distance a member of a slot keeps from the leader.</summary>
+    public static float BandFar(int slot)
+        => 60f + (10f * Math.Clamp(slot, 0, MaxMembers - 1));
+
+    /// <summary>Returns whether a horizontal distance is within the band of a slot.</summary>
+    public static bool InBand(float distance, int slot)
+        => distance >= BandNear(slot) && distance <= BandFar(slot);
+
+    /// <summary>Returns the side of the leader a member trails on: the side they are already on, or behind the leader's facing when level.</summary>
+    public static float BehindSign(float memberX, float leaderX, bool leaderFacingRight)
+    {
+        float dx = memberX - leaderX;
+        if (Math.Abs(dx) > 6f)
+        {
+            return Math.Sign(dx);
+        }
+
+        return leaderFacingRight ? -1f : 1f;
+    }
+
+    /// <summary>Returns the vertical lane of a slot, so members of a party do not stand in a line.</summary>
+    public static float Lane(int slot)
+        => slot switch { 0 => -10f, 1 => 10f, _ => 0f };
+
+    /// <summary>Returns the spot a member of a slot walks to when it falls out of its band.</summary>
+    public static Vector2 FollowGoal(Vector2 leader, Vector2 member, bool leaderFacingRight, int slot)
+    {
+        float distance = (BandNear(slot) + BandFar(slot)) / 2f;
+        return new Vector2(leader.X + (BehindSign(member.X, leader.X, leaderFacingRight) * distance), leader.Y + Lane(slot));
+    }
+
+    /// <summary>Returns whether a member has drifted out of its band, sideways or off its lane, and must walk.</summary>
+    public static bool NeedsToMove(Vector2 leader, Vector2 member, int slot)
+        => !InBand(Math.Abs(member.X - leader.X), slot) || Math.Abs(member.Y - (leader.Y + Lane(slot))) > 18f;
+
+    /// <summary>Returns how fast a member walks to catch up: a little faster than a walking leader, more when far behind.</summary>
+    public static float FollowSpeed(float distance)
+        => distance switch
+        {
+            <= 140f => 90f,
+            <= 260f => 135f,
+            <= 500f => 190f,
+            _ => 260f,
+        };
+
+    /// <summary>Returns the weapon a survivor of a trade carries.</summary>
+    public static WeaponStyle WeaponFor(SurvivorTrade trade)
+        => trade switch
+        {
+            SurvivorTrade.Soldier => WeaponStyle.Machete,
+            SurvivorTrade.Scout => WeaponStyle.Pipe,
+            SurvivorTrade.Cook or SurvivorTrade.Farmer => WeaponStyle.FryingPan,
+            _ => WeaponStyle.Knife,
+        };
+
+    /// <summary>Returns the damage of a hit for a roll from zero to one.</summary>
+    public static float Damage(float roll)
+        => DamageMin + ((DamageMax - DamageMin) * Math.Clamp(roll, 0f, 1f));
+
+    /// <summary>Returns what a downed member does after lying for some seconds: keep lying, stand up because the leader is near, or leave the party.</summary>
+    public static DownOutcome Downed(float downSeconds, bool leaderAlive, bool sameZone, float leaderDistance)
+    {
+        if (downSeconds < DownSeconds)
+        {
+            return DownOutcome.Stay;
+        }
+
+        return leaderAlive && sameZone && leaderDistance <= AbandonDistance ? DownOutcome.Stand : DownOutcome.Leave;
+    }
+
+    /// <summary>Returns whether a member gives up on a leader who is gone or has lain dead too long.</summary>
+    public static bool GivesUp(bool leaderPresent, float leaderDeadSeconds)
+        => !leaderPresent || leaderDeadSeconds > LeaderDeadSeconds;
+
+    /// <summary>Returns how much one member adds to the escort of the leader: a soldier counts double.</summary>
+    public static float GuardValue(SurvivorTrade trade)
+        => trade == SurvivorTrade.Soldier ? 2f : 1f;
+
+    /// <summary>Returns the share of the ambush chance left for a total guard value.</summary>
+    public static float AmbushFactor(float guard)
+        => Math.Max(AmbushFloor, MathF.Pow(AmbushPerGuard, Math.Max(0f, guard)));
+}

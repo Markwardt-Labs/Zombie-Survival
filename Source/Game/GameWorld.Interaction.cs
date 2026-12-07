@@ -119,9 +119,19 @@ public partial class GameWorld
             }
         }
 
+        if (EventInteraction(zone, position) is { } eventSite)
+        {
+            return eventSite;
+        }
+
         if (ShelterInteraction(zone) is { } shelter)
         {
             return shelter;
+        }
+
+        if (RubbleInteraction(zone, position) is { } rubble)
+        {
+            return rubble;
         }
 
         if (!zone.IsRoom)
@@ -227,7 +237,7 @@ public partial class GameWorld
             return;
         }
 
-        searchProgress += dt / (holdAction != null ? holdSeconds : 0.95f);
+        searchProgress += dt / (holdAction != null ? holdSeconds : 0.95f * Campaign.SearchMultiplier);
         Hud.SetSearch(searchProgress);
         if (searchProgress < 1f)
         {
@@ -280,7 +290,7 @@ public partial class GameWorld
         BuildingInfo building = City.Buildings[zone.BuildingId];
         ContainerInfo container = zone.Containers[containerId];
         SeededRandom random = SeededRandom.From(Seed, 500 + zoneId, containerId);
-        List<(string Id, int Count)> loot = LootTable.Roll(random, container.Kind, building.Type);
+        List<(string Id, int Count)> loot = EventCacheLoot(zoneId, containerId, random, LootTable.Roll(random, container.Kind, building.Type, zone.District));
         BroadcastSearched(zoneId, containerId);
         HostSearchTriggers(zone, container, peer);
         string json = JsonSerializer.Serialize(loot.Select(l => new[] { l.Id, l.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) }).ToList());
@@ -354,13 +364,13 @@ public partial class GameWorld
         }
         else if (def.IsUsable)
         {
-            if (def.Heal > 0 && Local.Health >= PlayerActor.MaxHealth && def.Stamina <= 0)
+            if (def.Heal > 0 && Local.Health >= MaxHealthNow && def.Stamina <= 0)
             {
                 return;
             }
 
             Local.Bag.TakeOne(slot);
-            Local.Heal(def.Heal);
+            Local.Heal(def.Heal * Campaign.HealMultiplier);
             Local.Stamina = Math.Min(PlayerActor.MaxStamina, Local.Stamina + def.Stamina);
             PlaySound("pickup", Local.Position, Local.Zone, 0.6f);
         }
@@ -385,7 +395,7 @@ public partial class GameWorld
     /// <summary>Uses the best medicine in the bag.</summary>
     public void QuickHeal()
     {
-        if (Local.Dead || Local.Health >= PlayerActor.MaxHealth)
+        if (Local.Dead || Local.Health >= MaxHealthNow)
         {
             return;
         }
@@ -404,7 +414,7 @@ public partial class GameWorld
 
     private void Rest()
     {
-        Local.Health = PlayerActor.MaxHealth;
+        Local.Health = MaxHealthNow;
         Local.Stamina = PlayerActor.MaxStamina;
         PlaySound("pickup", Local.Position, Local.Zone);
         if (IsHost)
@@ -447,7 +457,7 @@ public partial class GameWorld
 
     private void EatMeal()
     {
-        if (Local.Health >= PlayerActor.MaxHealth)
+        if (Local.Health >= MaxHealthNow)
         {
             return;
         }

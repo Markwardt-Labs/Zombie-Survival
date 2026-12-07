@@ -25,6 +25,12 @@ public sealed record ItemDef
 
     public int Durability { get; init; }
 
+    /// <summary>Gets the noise of a swing when it is louder than the usual, so zombies notice it from further away; 0 for the usual.</summary>
+    public float Loudness { get; init; }
+
+    /// <summary>Gets the share of damage taken that is stopped while the item is in the bag, such as 0.25 for steel plate.</summary>
+    public float DamageReduction { get; init; }
+
     public float Heal { get; init; }
 
     public float Stamina { get; init; }

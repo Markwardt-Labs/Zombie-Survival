@@ -43,6 +43,18 @@ public partial class GameWorld
             GateKind.Alley => "Take the alley",
             GateKind.StairsUp => "Climb the stairs",
             GateKind.StairsDown => "Go down the stairs",
+            GateKind.SubwayEntrance when !zone.IsStreetLike || zone.Kind == ZoneKind.Street => "Go down into the subway",
+            GateKind.SubwayEntrance => "Climb up to the street",
+            GateKind.StationStairs when zone.Kind == ZoneKind.Tunnel => "Climb up to the station exit",
+            GateKind.StationStairs => "Go down into the station",
+            GateKind.RubbleEdge when City.Zones[gate.ZoneId].District == District.Downtown => "Cross into the Medical District",
+            GateKind.RubbleEdge => "Go back toward Downtown",
+            GateKind.Manhole when zone.Kind == ZoneKind.Street && gate.Side == GateSide.North => "Climb down the manhole",
+            GateKind.Manhole => "Climb up the manhole",
+            GateKind.LargeSewer when zone.Kind == ZoneKind.Street && gate.Side == GateSide.North => "Board the sewer boat",
+            GateKind.LargeSewer => "Leave the sewer boat",
+            GateKind.Catacomb when zone.Kind == ZoneKind.Street && gate.Side == GateSide.North => "Enter the hidden catacombs",
+            GateKind.Catacomb => "Climb out of the catacombs",
             _ => "Go through the door",
         };
     }
@@ -58,6 +70,11 @@ public partial class GameWorld
 
     private Interaction? GateInteraction(GateInfo gate)
     {
+        if (AccessBlocker(gate) is { } blocked)
+        {
+            return new Interaction { Prompt = blocked, Primary = () => { } };
+        }
+
         string verb = GateVerb(gate);
         if (gate.Kind == GateKind.ManorGate)
         {
@@ -272,7 +289,7 @@ public partial class GameWorld
     private (int Street, Vector2 Point) SpawnAnchor(PlayerActor player)
     {
         ZoneInfo zone = City.Zones[player.Zone];
-        if (zone.Kind == ZoneKind.Street)
+        if (zone.IsStreetLike)
         {
             return (zone.Id, player.Position);
         }

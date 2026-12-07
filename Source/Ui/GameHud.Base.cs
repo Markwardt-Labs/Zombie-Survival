@@ -11,6 +11,19 @@ public partial class GameHud
         }
     }
 
+    /// <summary>Opens the base panel on its research tab, for automated runs.</summary>
+    public void OpenBaseResearch()
+        => SelectBaseTab(1);
+
+    /// <summary>Closes the base panel if it is open.</summary>
+    public void CloseBasePanel()
+    {
+        if (openPanel is { Title: "Base" })
+        {
+            ClosePanel();
+        }
+    }
+
     /// <summary>Redraws the base panel if it is open.</summary>
     public void RefreshBasePanel()
     {
@@ -20,7 +33,91 @@ public partial class GameHud
         }
     }
 
+    private int baseTab;
+
     private Control BuildBase(ModalPanel panel)
+    {
+        VBoxContainer box = new();
+        box.AddThemeConstantOverride("separation", 6);
+        HBoxContainer tabs = new();
+        tabs.AddThemeConstantOverride("separation", 6);
+        Button build = UiKit.Button("Build and craft", () => SelectBaseTab(0), 110, 22);
+        build.Disabled = baseTab == 0;
+        tabs.AddChild(build);
+        Button research = UiKit.Button("Research", () => SelectBaseTab(1), 80, 22);
+        research.Disabled = baseTab == 1;
+        tabs.AddChild(research);
+        box.AddChild(tabs);
+        box.AddChild(baseTab == 0 ? BuildProjectsAndRecipes() : BuildResearch());
+        return box;
+    }
+
+    private void SelectBaseTab(int tab)
+    {
+        baseTab = tab;
+        RefreshBasePanel();
+    }
+
+    private Control BuildResearch()
+    {
+        CampaignState campaign = world.Campaign;
+        VBoxContainer box = new() { CustomMinimumSize = new Vector2(610, 0) };
+        box.AddThemeConstantOverride("separation", 4);
+        box.AddChild(UiKit.Label($"Zombie powers  ({campaign.Powers.Count} of {ZombiePowers.All.Count} researched)", 13, UiKit.Muted));
+        string? status = campaign.HasProject(BaseProjects.Laboratory) ? (world.HasSpecialist(Specialist.Scientist) ? (campaign.IsConnected(SourceKind.Labs) ? null : "The Labs source is not connected") : SpecialistCatalog.Needs(Specialist.Scientist)) : "Build the Laboratory first";
+        if (status != null)
+        {
+            box.AddChild(UiKit.Label($"Research is not running: {status}.", 11, UiKit.Danger));
+        }
+
+        VBoxContainer rows = new() { CustomMinimumSize = new Vector2(590, 0) };
+        rows.AddThemeConstantOverride("separation", 3);
+        foreach (ZombiePowerDef def in ZombiePowers.All)
+        {
+            bool known = campaign.Powers.Contains(def.Power);
+            bool active = campaign.Researching == def.Power;
+            string? blocker = campaign.ResearchBlocker(def.Power, world.Manor.Stash, world.HasSpecialist);
+            string cost = string.Join(", ", def.Cost.Select(c => $"{c.Value} {ItemCatalog.Get(c.Key).Name.ToLowerInvariant()}"));
+            HBoxContainer line = new();
+            line.AddThemeConstantOverride("separation", 6);
+            Label name = UiKit.Label(def.Name, 12, known ? new Color(0.6f, 0.95f, 0.6f) : active ? UiKit.Accent : UiKit.Text);
+            name.CustomMinimumSize = new Vector2(150, 0);
+            name.TooltipText = $"{def.Description}\n{cost}";
+            line.AddChild(name);
+            Label effect = UiKit.Label(def.Description, 11, UiKit.Muted);
+            effect.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            line.AddChild(effect);
+            if (known)
+            {
+                line.AddChild(UiKit.Label("Researched", 11, UiKit.Muted));
+            }
+            else if (active)
+            {
+                line.AddChild(UiKit.Label($"{(int)(100f * campaign.ResearchProgress / def.Seconds)} percent", 11, UiKit.Accent));
+            }
+            else
+            {
+                ZombiePower power = def.Power;
+                Button button = UiKit.Button("Research", () => world.CampaignAction($"research:{power}"), 66, 20);
+                button.Disabled = blocker != null;
+                button.TooltipText = blocker ?? cost;
+                line.AddChild(button);
+            }
+
+            rows.AddChild(line);
+            Label detail = UiKit.Label(known ? "Active for every player." : active ? $"Working: {def.Seconds:0} s of lab time in all." : blocker == null || blocker == "Not enough in the storage" ? $"{cost}. {def.Seconds:0} s of lab time.{(blocker != null ? " " + blocker + "." : string.Empty)}" : $"{blocker}. {cost}", 10, UiKit.Muted);
+            detail.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            detail.CustomMinimumSize = new Vector2(580, 0);
+            rows.AddChild(detail);
+        }
+
+        ScrollContainer scroll = new() { CustomMinimumSize = new Vector2(610, 220), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        scroll.AddChild(rows);
+        box.AddChild(scroll);
+        return box;
+    }
+
+    private Control BuildProjectsAndRecipes()
     {
         CampaignState campaign = world.Campaign;
         HBoxContainer row = new();
@@ -30,7 +127,7 @@ public partial class GameHud
         projects.AddChild(UiKit.Label("Projects (paid from the storage)", 13, UiKit.Muted));
         foreach (BaseProject project in BaseProjects.All)
         {
-            string? blocker = campaign.ProjectBlocker(project, world.Manor.Stash);
+            string? blocker = campaign.ProjectBlocker(project, world.Manor.Stash, world.HasSpecialist);
             bool built = campaign.HasProject(project.Id);
             string cost = string.Join(", ", project.Cost.Select(c => $"{c.Value} {ItemCatalog.Get(c.Key).Name.ToLowerInvariant()}"));
             HBoxContainer line = new();

@@ -11,4 +11,7 @@ public enum SurvivorRole
     Farmer,
     Engineer,
     Outpost,
+
+    /// <summary>Travels with a player as part of their party.</summary>
+    Party,
 }

@@ -34,7 +34,7 @@ public partial class SurvivorActor : Node2D
         if (checkTimer <= 0f)
         {
             checkTimer = 0.4f;
-            cowering = world.BuildingHeld(Encounter.Id);
+            cowering = world.BuildingHeld(Encounter.Home);
             sprite.Play(cowering ? AnimClip.Hurt : AnimClip.Idle);
             if (world.Local.Zone == Encounter.Zone && world.Local.Position.DistanceTo(Position) < 140f)
             {

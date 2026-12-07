@@ -5,6 +5,10 @@ public sealed partial class LightRig : Node2D
 {
     private readonly CanvasModulate modulate = new();
 
+    private Color weatherTint = Colors.White;
+
+    private float weatherGloom;
+
     public LightRig()
     {
         AddChild(modulate);
@@ -17,11 +21,24 @@ public sealed partial class LightRig : Node2D
     /// <summary>Gets the ambient tint now applied to the world.</summary>
     public Color Ambient => modulate.Color;
 
-    /// <summary>Advances the clock and eases the ambient tint toward the outdoor or indoor value.</summary>
-    public void Update(float dt, bool indoors, bool snap)
+    /// <summary>Advances the clock and eases the ambient tint toward the outdoor or indoor value; a boost lifts the indoor value toward warm lamp light.</summary>
+    public void Update(float dt, bool indoors, bool snap, float interiorBoost = 0f, bool underground = false)
     {
         Cycle.Advance(dt);
-        Color target = indoors ? DayCycle.InteriorAmbientAt(Cycle.Hour) : Cycle.Ambient;
+        Color target = underground ? DayCycle.UndergroundAmbient : indoors ? DayCycle.InteriorAmbientAt(Cycle.Hour).Lerp(new Color(0.9f, 0.84f, 0.66f), interiorBoost) : Cycle.Ambient;
+        if (!underground && (weatherGloom > 0f || weatherTint != Colors.White))
+        {
+            float keep = 1f - (weatherGloom * (indoors ? 0.5f : 1f));
+            target = new Color(target.R * weatherTint.R * keep, target.G * weatherTint.G * keep, target.B * weatherTint.B * keep, target.A);
+        }
+
         modulate.Color = snap ? target : modulate.Color.Lerp(target, Math.Min(1f, dt * 5f));
+    }
+
+    /// <summary>Sets the tint and the share of light a world event's weather takes away.</summary>
+    public void SetWeather(Color tint, float gloom)
+    {
+        weatherTint = tint;
+        weatherGloom = gloom;
     }
 }

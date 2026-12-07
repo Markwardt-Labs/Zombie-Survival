@@ -46,6 +46,11 @@ public partial class GameWorld
             return "Zombies still hold this building";
         }
 
+        if (Campaign.Lost.Contains(building))
+        {
+            return HostilesAt(building) > 0 ? "Hostile survivors still hold this building" : null;
+        }
+
         return info.FrontGate >= 0 && Door(info.FrontGate).Barricade > 0 ? null : "Barricade the front door from inside first";
     }
 
@@ -64,6 +69,42 @@ public partial class GameWorld
         else
         {
             RpcId(1, nameof(RpcCampaignAction), action);
+        }
+    }
+
+    /// <summary>Returns whether the base has recruited a specialist of a kind.</summary>
+    public bool HasSpecialist(Specialist specialist)
+        => Survivors != null && Survivors.HasSpecialist(specialist);
+
+    /// <summary>Gets the maximum health of a player, raised by the Thick Skin power.</summary>
+    public float MaxHealthNow => PlayerActor.MaxHealth * (Campaign?.HealthMultiplier ?? 1f);
+
+    /// <summary>Gets how much brighter the inside of the base building is while a generator runs and the local player is in it.</summary>
+    public float InteriorBoost => Campaign.Base >= 0 && Campaign.HasProject(BaseProjects.Generator) && CurrentBuilding == Campaign.Base ? 0.22f : 0f;
+
+    /// <summary>Returns the share of damage the local player's armor stops.</summary>
+    public float ArmorReduction()
+        => ItemCatalogHeavy.Reduction(Local.Bag.Slots);
+
+    /// <summary>Returns whether the laboratory is at work: built, with a scientist and the Labs source connected.</summary>
+    public bool LabRunning => Campaign.HasProject(BaseProjects.Laboratory) && HasSpecialist(Specialist.Scientist) && Campaign.IsConnected(SourceKind.Labs);
+
+    /// <summary>Returns the number of hostile people inside a building. This is a stub for the enemy survivors, who count themselves here.</summary>
+    internal int HostilesAt(int buildingId)
+        => 0;
+
+    /// <summary>Takes an outpost away from the player on the host: it stops being an outpost, its keeper goes home and the network is cut where it ran through it. It can be retaken.</summary>
+    public void LoseOutpost(int buildingId)
+    {
+        if (!IsHost || !Campaign.Outposts.Contains(buildingId))
+        {
+            return;
+        }
+
+        ChangeCampaign(() => Campaign.LoseOutpost(buildingId), $"{City.Buildings[buildingId].Name} was taken by the enemy");
+        if (Survivors.Validate())
+        {
+            BroadcastSurvivors();
         }
     }
 
@@ -135,8 +176,8 @@ public partial class GameWorld
 
     private string lastStats = string.Empty;
 
-    /// <summary>Returns the number of survivors recruited, for the objectives.</summary>
-    private int SurvivorCount => Survivors.Count;
+    /// <summary>Returns the number of regular survivors recruited, for the objectives. Specialists are counted apart.</summary>
+    private int SurvivorCount => Survivors.RegularCount;
 
     private Dictionary<ObjectiveStat, int> CurrentStats()
         => new()
@@ -151,12 +192,22 @@ public partial class GameWorld
             [ObjectiveStat.Crafted] = Campaign.Crafted,
             [ObjectiveStat.Survivors] = SurvivorCount,
             [ObjectiveStat.Hordes] = director.HordesSurvived,
+            [ObjectiveStat.Specialists] = Survivors.Specialists.Count(),
+            [ObjectiveStat.Powers] = Campaign.Powers.Count,
+            [ObjectiveStat.Retaken] = Campaign.Retaken,
+            [ObjectiveStat.PowerProjects] = BaseProjects.PowerCount(Campaign.Projects),
+            [ObjectiveStat.HeavyProjects] = BaseProjects.HeavyCount(Campaign.Projects),
+            [ObjectiveStat.BeaconParts] = BaseProjects.BeaconCount(Campaign.Projects),
+            [ObjectiveStat.Laboratory] = Campaign.HasProject(BaseProjects.Laboratory) ? 1 : 0,
+            [ObjectiveStat.Infirmary] = Campaign.HasProject(BaseProjects.Infirmary) ? 1 : 0,
         };
 
     /// <summary>Counts kills, finishes objectives that were met and pays their rewards into the base storage (host only).</summary>
     private void HostCampaignTick(float dt)
     {
         HostRaidTick(dt);
+        HostBeaconTick(dt);
+        HostResearchTick(dt);
         objectiveTimer -= dt;
         if (objectiveTimer > 0f)
         {
@@ -164,6 +215,7 @@ public partial class GameWorld
         }
 
         objectiveTimer = 2f;
+        WatchNetwork();
         Campaign.Kills += Math.Max(0, kills - countedKills);
         countedKills = kills;
         Dictionary<ObjectiveStat, int> stats = CurrentStats();
@@ -196,6 +248,91 @@ public partial class GameWorld
 
     private void InitCampaign()
         => Campaign = new CampaignState(City.Sources, City.BuildingPoint);
+
+    private float researchSync;
+
+    private HashSet<SourceKind>? connectedSnapshot;
+
+    private readonly HashSet<SourceKind> brokenLinks = [];
+
+    private int deathBuilding = -1;
+
+    /// <summary>Remembers in which building the local player died, for the infirmary.</summary>
+    internal void NoteDeath(PlayerActor player)
+    {
+        ZoneInfo zone = City.Zones[player.Zone];
+        deathBuilding = zone.IsRoom ? zone.BuildingId : -1;
+    }
+
+    /// <summary>Returns whether the local player who just died in the base respawns there because of the infirmary.</summary>
+    internal bool InfirmaryRespawn()
+        => Campaign.Base >= 0 && Campaign.HasProject(BaseProjects.Infirmary) && deathBuilding == Campaign.Base;
+
+    private void HostResearchTick(float dt)
+    {
+        if (Campaign.Researching is not { } power || !LabRunning)
+        {
+            return;
+        }
+
+        Campaign.ResearchProgress += dt;
+        ZombiePowerDef def = ZombiePowers.Of(power);
+        if (Campaign.ResearchProgress >= def.Seconds)
+        {
+            Campaign.FinishResearch();
+            researchSync = 0f;
+            BroadcastCampaign();
+            BroadcastBanner($"Research done: {def.Name}", campaignColor, 4f);
+            BroadcastNotice($"{def.Name}: {def.Description}");
+            return;
+        }
+
+        researchSync += dt;
+        if (researchSync >= 5f)
+        {
+            researchSync = 0f;
+            BroadcastCampaign();
+        }
+    }
+
+    private HashSet<SourceKind> ConnectedSources()
+        => Campaign.Sites.Keys.Where(Campaign.IsConnected).ToHashSet();
+
+    /// <summary>Announces links that broke or came back since the last look, such as when an outpost lost its keeper.</summary>
+    private void WatchNetwork()
+    {
+        HashSet<SourceKind> now = ConnectedSources();
+        if (connectedSnapshot != null && !now.SetEquals(connectedSnapshot))
+        {
+            AnnounceConnections(connectedSnapshot, now);
+        }
+
+        connectedSnapshot = now;
+    }
+
+    private void AnnounceConnections(HashSet<SourceKind> before, HashSet<SourceKind> now)
+    {
+        foreach (SourceKind kind in now.Where(k => !before.Contains(k)))
+        {
+            SourceDef def = SourceCatalog.Of(kind);
+            BroadcastNotice(brokenLinks.Remove(kind) ? $"Link restored: {def.Name} is connected again" : $"{def.Name} connected: {def.Unlocks}");
+            if (kind == SourceKind.Communications)
+            {
+                BroadcastNotice("Radio contact: four specialists are holed up in buildings around the city and ask for help.");
+            }
+        }
+
+        List<SourceKind> cut = before.Where(k => !now.Contains(k)).ToList();
+        if (cut.Count == 0)
+        {
+            return;
+        }
+
+        brokenLinks.UnionWith(cut);
+        List<string> unmanned = Campaign.Unmanned().Select(o => City.Buildings[o].Name).ToList();
+        BroadcastBanner($"Link broken: {string.Join(", ", cut.Select(k => SourceCatalog.Of(k).Name))} cut off", campaignColor, 4f);
+        BroadcastNotice(unmanned.Count > 0 ? $"Unmanned outposts break the chain: {string.Join(", ", unmanned)}. Send a survivor to keep them." : "A link in the chain of outposts is gone.");
+    }
 
     private void UpdateCompass()
     {
@@ -233,7 +370,15 @@ public partial class GameWorld
                 refusal = OutpostBlocker(building);
                 if (refusal == null && !Campaign.IsNode(building))
                 {
-                    ChangeCampaign(() => Campaign.AddOutpost(building), $"{City.Buildings[building].Name} claimed as an outpost");
+                    if (Campaign.Lost.Contains(building))
+                    {
+                        ChangeCampaign(() => Campaign.RetakeOutpost(building), $"{City.Buildings[building].Name} retaken as an outpost");
+                    }
+                    else
+                    {
+                        ChangeCampaign(() => Campaign.AddOutpost(building), $"{City.Buildings[building].Name} claimed as an outpost");
+                    }
+
                     return;
                 }
 
@@ -242,7 +387,7 @@ public partial class GameWorld
                 BaseProject? project = BaseProjects.Find(text["project:".Length..]);
                 if (project != null)
                 {
-                    refusal = Campaign.ProjectBlocker(project, Manor.Stash);
+                    refusal = Campaign.ProjectBlocker(project, Manor.Stash, HasSpecialist);
                     if (refusal == null)
                     {
                         foreach (KeyValuePair<string, int> cost in project.Cost)
@@ -258,6 +403,27 @@ public partial class GameWorld
                 }
 
                 break;
+            case string research when research.StartsWith("research:", StringComparison.Ordinal) && building == Campaign.Base:
+                if (Enum.TryParse(research["research:".Length..], out ZombiePower power))
+                {
+                    refusal = Campaign.ResearchBlocker(power, Manor.Stash, HasSpecialist);
+                    if (refusal == null)
+                    {
+                        foreach (KeyValuePair<string, int> cost in ZombiePowers.Of(power).Cost)
+                        {
+                            Manor.Take(cost.Key, cost.Value);
+                        }
+
+                        BroadcastManor();
+                        ChangeCampaign(() => Campaign.StartResearch(power), $"Researching {ZombiePowers.Of(power).Name}");
+                        return;
+                    }
+                }
+
+                break;
+            case "beacon" when building == Campaign.Base:
+                HostStartBeacon();
+                return;
             case "crafted":
                 Campaign.Crafted++;
                 return;
@@ -282,15 +448,14 @@ public partial class GameWorld
     /// <summary>Applies a campaign change on the host, tells everyone and announces sources that just connected and groups just revealed.</summary>
     private void ChangeCampaign(Action change, string message)
     {
-        HashSet<SourceKind> before = Campaign.Sites.Keys.Where(Campaign.IsConnected).ToHashSet();
+        HashSet<SourceKind> before = ConnectedSources();
         int groups = Campaign.RevealedGroups();
         change();
         BroadcastCampaign();
         BroadcastBanner(message, campaignColor, 3f);
-        foreach (SourceKind kind in Campaign.Sites.Keys.Where(k => Campaign.IsConnected(k) && !before.Contains(k)))
-        {
-            BroadcastNotice($"{SourceCatalog.Of(kind).Name} connected: {SourceCatalog.Of(kind).Unlocks}");
-        }
+        HashSet<SourceKind> after = ConnectedSources();
+        AnnounceConnections(before, after);
+        connectedSnapshot = after;
 
         if (Campaign.RevealedGroups() > groups)
         {

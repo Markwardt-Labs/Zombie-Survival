@@ -51,7 +51,10 @@ public partial class GameHud
         box.AddThemeConstantOverride("separation", 4);
         box.AddChild(UiKit.Label("Known sources", 13, UiKit.Muted));
         HashSet<int> network = campaign.Network();
-        foreach (SourceDef def in campaign.Known())
+        VBoxContainer sources = new() { CustomMinimumSize = new Vector2(420, 0) };
+        sources.AddThemeConstantOverride("separation", 4);
+        List<SourceDef> known = campaign.Known().ToList();
+        foreach (SourceDef def in known)
         {
             SourceKind kind = def.Kind;
             bool connected = campaign.IsConnected(kind);
@@ -62,15 +65,22 @@ public partial class GameHud
             name.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             name.TooltipText = def.Unlocks;
             line.AddChild(name);
-            line.AddChild(UiKit.Label(connected ? "Connected" : "Not connected", 11, connected ? new Color(0.6f, 0.95f, 0.6f) : UiKit.Muted));
+            bool guarded = world.Elites.Guarded(kind);
+            bool held = world.HostileCamps.Control(def.District);
+            string status = connected ? "Connected" : guarded ? "Guarded by an elite" : held ? "Held by enemy survivors" : "Not connected";
+            line.AddChild(UiKit.Label(status, 11, connected ? new Color(0.6f, 0.95f, 0.6f) : guarded || held ? UiKit.Danger : UiKit.Muted));
             line.AddChild(UiKit.Button(tracking ? "Tracking" : "Track", () => world.Track(tracking ? null : kind), 64, 20));
-            box.AddChild(line);
+            sources.AddChild(line);
         }
+
+        ScrollContainer sourceScroll = new() { CustomMinimumSize = new Vector2(420, Math.Min((known.Count * 24) + 2, 96)), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        sourceScroll.AddChild(sources);
+        box.AddChild(sourceScroll);
 
         box.AddChild(new HSeparator());
         List<Objective> open = Objectives.Open(campaign.Done).ToList();
         box.AddChild(UiKit.Label($"Objectives  ({campaign.Done.Count} of {Objectives.All.Count} done)", 13, UiKit.Muted));
-        foreach (Objective objective in open.Take(6))
+        foreach (Objective objective in open.Take(5))
         {
             int value = Math.Min(objective.Target, Objectives.Value(objective.Stat, campaign.Stats));
             HBoxContainer line = new();
@@ -86,6 +96,17 @@ public partial class GameHud
         box.AddChild(new HSeparator());
         string baseName = campaign.Base >= 0 ? world.City.Buildings[campaign.Base].Name : "none";
         box.AddChild(UiKit.Label($"Base: {baseName}    Outposts: {campaign.Outposts.Count}    Linked to base: {Math.Max(0, network.Count - 1)}", 12, UiKit.Text));
+        foreach (int outpost in campaign.Outposts.Order())
+        {
+            SurvivorMember? keeper = world.Survivors.Keeper(outpost);
+            box.AddChild(UiKit.Label($"  {world.City.Buildings[outpost].Name}: {(keeper != null ? $"manned by {keeper.Name}" : "Unmanned, not linked")}", 11, keeper != null ? workColor : UiKit.Danger));
+        }
+
+        foreach (int outpost in campaign.Lost.Order())
+        {
+            box.AddChild(UiKit.Label($"  {world.City.Buildings[outpost].Name}: lost to the enemy", 11, UiKit.Danger));
+        }
+
         int here = world.CurrentBuilding;
         if (here < 0)
         {
@@ -102,6 +123,15 @@ public partial class GameHud
             actions.AddChild(UiKit.Button("Projects and crafting", OpenBase, 0, 24));
             actions.AddChild(UiKit.Button("Open storage", () => { world.OpenBaseStorage(); }, 0, 24));
             actions.AddChild(UiKit.Button("Rest and save", world.RestAtBase, 0, 24));
+            if (BaseProjects.BeaconCount(campaign.Projects) > 0 || campaign.Beacon != BeaconPhase.Idle)
+            {
+                string? beaconBlocker = world.BeaconBlocker();
+                Button beacon = UiKit.Button("Sound the alarm beacon", world.ActivateBeacon, 0, 24);
+                beacon.Disabled = beaconBlocker != null;
+                beacon.TooltipText = beaconBlocker ?? "Draws every zombie in the city to the base";
+                actions.AddChild(beacon);
+                box.AddChild(UiKit.Label(beaconBlocker ?? "The beacon is ready. Sounding it draws the whole city to the base.", 11, UiKit.Muted));
+            }
         }
         else
         {
@@ -112,7 +142,7 @@ public partial class GameHud
             }
             else
             {
-                actions.AddChild(UiKit.Button("Claim as outpost", () => world.CampaignAction("outpost"), 0, 24));
+                actions.AddChild(UiKit.Button(campaign.Lost.Contains(here) ? "Retake outpost" : "Claim as outpost", () => world.CampaignAction("outpost"), 0, 24));
                 string? blocker = world.OutpostBlocker(here);
                 if (blocker != null)
                 {

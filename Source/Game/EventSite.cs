@@ -1,0 +1,41 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>The kinds of thing a world event leaves in a street.</summary>
+public enum EventSiteKind : byte
+{
+    Crate = 0,
+    Cargo = 1,
+    Wreck = 2,
+    Signal = 3,
+}
+
+/// <summary>Something a world event left in a street: a supply crate, locked convoy cargo, a wreck or a flare marking a distress call.</summary>
+public sealed class EventSite
+{
+    /// <summary>Gets how long a site stays, in seconds.</summary>
+    public static readonly float Lifetime = 900f;
+
+    public required int Id { get; init; }
+
+    public required EventSiteKind Kind { get; init; }
+
+    public required int Zone { get; init; }
+
+    public required Vector2 Position { get; init; }
+
+    public required string Prop { get; init; }
+
+    public required int Seed { get; init; }
+
+    /// <summary>Gets or sets whether the crate was opened.</summary>
+    public bool Opened { get; set; }
+
+    /// <summary>Gets or sets the seconds since the site appeared.</summary>
+    public float Age { get; set; }
+
+    /// <summary>Gets or sets the node that draws the site.</summary>
+    public Node2D? View { get; set; }
+
+    /// <summary>Gets whether a player can open this site.</summary>
+    public bool CanOpen => Kind is EventSiteKind.Crate or EventSiteKind.Cargo && !Opened;
+}

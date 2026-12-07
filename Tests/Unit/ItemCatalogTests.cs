@@ -139,9 +139,14 @@ public class ItemCatalogTests(Node testScene) : TestClass(testScene)
             }
         }
 
-        foreach (ItemDef def in ItemCatalog.All)
+        foreach (ItemDef def in ItemCatalog.All.Where(i => ItemCatalogHeavy.All.All(h => h.Id != i.Id)))
         {
             droppable.ShouldContain(def.Id);
+        }
+
+        foreach (ItemDef def in ItemCatalogHeavy.All)
+        {
+            Recipes.All.Any(r => r.Output == def.Id).ShouldBeTrue($"{def.Id} is only made at the base");
         }
     }
 

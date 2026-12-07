@@ -23,6 +23,9 @@ public partial class GameWorld
     /// <summary>Gets every survivor waiting to be recruited in the city, including those already recruited.</summary>
     public IReadOnlyList<SurvivorEncounter> Encounters { get; private set; } = [];
 
+    /// <summary>Gets the four specialists waiting in buildings. They only show once the Communications source is connected.</summary>
+    public IReadOnlyList<SurvivorEncounter> SpecialistEncounters { get; private set; } = [];
+
     /// <summary>Gets the recruited survivors.</summary>
     public SurvivorRoster Survivors { get; private set; } = null!;
 
@@ -30,7 +33,11 @@ public partial class GameWorld
     public bool BuildingHeld(int building)
         => Zombies.Values.Any(z => z.Alive && (z.HomeBuilding == building || (City.Zones[z.Zone].IsRoom && City.Zones[z.Zone].BuildingId == building)));
 
-    /// <summary>Returns why a survivor cannot be recruited now, or null when they can.</summary>
+    /// <summary>Returns whether an encounter can be seen: a specialist only once the Communications source is connected.</summary>
+    public bool EncounterVisible(SurvivorEncounter encounter)
+        => encounter.Specialist == null || Campaign.SpecialistsKnown();
+
+    /// <summary>Returns why a survivor cannot be recruited now, or null when they can. Specialists do not count against the capacity.</summary>
     public string? RecruitBlocker(SurvivorEncounter encounter)
     {
         if (Survivors.HasRecruited(encounter.Id))
@@ -38,12 +45,17 @@ public partial class GameWorld
             return "Already with you";
         }
 
-        if (BuildingHeld(encounter.Id))
+        if (!EncounterVisible(encounter))
+        {
+            return "Connect the Communications source to find specialists";
+        }
+
+        if (BuildingHeld(encounter.Home))
         {
             return "Clear the building first";
         }
 
-        return Survivors.IsFull ? "The base cannot feed more people" : null;
+        return encounter.Specialist == null && Survivors.IsFull ? "The base cannot feed more people" : null;
     }
 
     /// <summary>Asks a survivor in the room to join: pays what they ask for out of the local bag and tells the host.</summary>
@@ -109,23 +121,24 @@ public partial class GameWorld
 
         foreach (SurvivorEncounter encounter in list)
         {
-            if (Survivors.HasRecruited(encounter.Id) || Math.Abs(encounter.Position.X - position.X) > 30f || Math.Abs(encounter.Position.Y - position.Y) > 20f)
+            if (Survivors.HasRecruited(encounter.Id) || !EncounterVisible(encounter) || Math.Abs(encounter.Position.X - position.X) > 30f || Math.Abs(encounter.Position.Y - position.Y) > 20f)
             {
                 continue;
             }
 
             SurvivorEncounter chosen = encounter;
-            if (BuildingHeld(encounter.Id))
+            if (BuildingHeld(encounter.Home))
             {
                 return new Interaction { Prompt = "Clear the building first", Primary = () => Hud.Banner2($"{chosen.Name} is hiding from the zombies", 3f) };
             }
 
-            if (Survivors.IsFull)
+            if (encounter.Specialist == null && Survivors.IsFull)
             {
                 return new Interaction { Prompt = $"{encounter.Name}: the base cannot feed more people", Primary = () => Hud.Banner2("The base cannot feed more people", 3f) };
             }
 
-            string prompt = encounter.Cost.Count == 0 ? $"E  Talk to {encounter.Name}" : $"E  Recruit {encounter.Name} ({SurvivorCost.Describe(encounter.Cost)})";
+            string who = encounter.Specialist is { } kind ? $"{encounter.Name}, the {SpecialistCatalog.Noun(kind)}" : encounter.Name;
+            string prompt = encounter.Cost.Count == 0 ? $"E  Talk to {who}" : $"E  Recruit {who} ({SurvivorCost.Describe(encounter.Cost)})";
             return new Interaction { Prompt = prompt, Primary = () => Recruit(chosen) };
         }
 
@@ -144,8 +157,10 @@ public partial class GameWorld
     private void InitSurvivors()
     {
         Survivors = new SurvivorRoster(Campaign);
+        Campaign.IsManned = Survivors.IsManned;
         Encounters = SurvivorPlanner.Plan(City.Buildings, City.Zones, Seed);
-        encountersByZone = Encounters.GroupBy(e => e.Zone).ToDictionary(g => g.Key, g => g.ToList());
+        SpecialistEncounters = SpecialistPlanner.Plan(City.Buildings, City.Zones, Seed, City.DistrictOf, Encounters.Select(e => e.Id).ToHashSet());
+        encountersByZone = Encounters.Concat(SpecialistEncounters).GroupBy(e => e.Zone).ToDictionary(g => g.Key, g => g.ToList());
     }
 
     /// <summary>Keeps the figures of the survivors in the local room in step with the roster, and on the host runs the work and meals of the roster.</summary>
@@ -169,7 +184,7 @@ public partial class GameWorld
         foreach (int id in survivorActors.Keys.ToList())
         {
             SurvivorActor actor = survivorActors[id];
-            if (Survivors.HasRecruited(id) || actor.Encounter.Zone != survivorZone)
+            if (Survivors.HasRecruited(id) || actor.Encounter.Zone != survivorZone || !EncounterVisible(actor.Encounter))
             {
                 survivorActors.Remove(id);
                 actor.GetParent()?.RemoveChild(actor);
@@ -182,7 +197,7 @@ public partial class GameWorld
             return;
         }
 
-        foreach (SurvivorEncounter encounter in here.Where(e => !Survivors.HasRecruited(e.Id) && !survivorActors.ContainsKey(e.Id)))
+        foreach (SurvivorEncounter encounter in here.Where(e => !Survivors.HasRecruited(e.Id) && EncounterVisible(e) && !survivorActors.ContainsKey(e.Id)))
         {
             SurvivorActor actor = new(this, encounter);
             survivorActors[encounter.Id] = actor;
@@ -226,7 +241,7 @@ public partial class GameWorld
             medicTimer = 0f;
             if (heal > 0f)
             {
-                foreach (PlayerActor player in Players.Values.Where(p => !p.Dead && p.Health < PlayerActor.MaxHealth && City.Zones[p.Zone].IsRoom && City.Zones[p.Zone].BuildingId == Campaign.Base).ToList())
+                foreach (PlayerActor player in Players.Values.Where(p => !p.Dead && p.Health < MaxHealthNow && City.Zones[p.Zone].IsRoom && City.Zones[p.Zone].BuildingId == Campaign.Base).ToList())
                 {
                     SendGrantHeal(player.PeerId, heal);
                 }
@@ -261,7 +276,7 @@ public partial class GameWorld
     {
         if (IsHost)
         {
-            HostSurvivorAction(action, id, argument);
+            HostSurvivorAction(action, id, argument, Local.DisplayName);
         }
         else
         {
@@ -269,7 +284,7 @@ public partial class GameWorld
         }
     }
 
-    private void HostSurvivorAction(string action, int id, string argument)
+    private void HostSurvivorAction(string action, int id, string argument, string leader)
     {
         SurvivorMember? member = Survivors.Find(id);
         if (member == null)
@@ -281,9 +296,13 @@ public partial class GameWorld
         {
             case "role":
                 string[] parts = argument.Split(':');
-                if (parts.Length == 2 && Enum.TryParse(parts[0], out SurvivorRole role) && int.TryParse(parts[1], System.Globalization.CultureInfo.InvariantCulture, out int outpost) && Survivors.TrySetRole(id, role, outpost))
+                if (parts.Length == 2 && Enum.TryParse(parts[0], out SurvivorRole role) && int.TryParse(parts[1], System.Globalization.CultureInfo.InvariantCulture, out int outpost) && Survivors.TrySetRole(id, role, outpost, leader))
                 {
                     BroadcastSurvivors();
+                }
+                else if (parts.Length > 0 && parts[0] == nameof(SurvivorRole.Party))
+                {
+                    NotifyPeerByName(leader, $"A party holds {PartyRules.MaxMembers} survivors");
                 }
 
                 break;
@@ -301,14 +320,14 @@ public partial class GameWorld
 
     private void HostRecruit(int peer, int id)
     {
-        SurvivorEncounter? encounter = Encounters.FirstOrDefault(e => e.Id == id);
+        SurvivorEncounter? encounter = Encounters.Concat(SpecialistEncounters).FirstOrDefault(e => e.Id == id);
         if (encounter == null)
         {
             return;
         }
 
         string? refusal = null;
-        if (!Players.TryGetValue(peer, out PlayerActor? player) || player.Dead || !City.Zones[player.Zone].IsRoom || City.Zones[player.Zone].BuildingId != id)
+        if (!Players.TryGetValue(peer, out PlayerActor? player) || player.Dead || !City.Zones[player.Zone].IsRoom || City.Zones[player.Zone].BuildingId != encounter.Home)
         {
             refusal = "Too far away";
         }
@@ -320,7 +339,12 @@ public partial class GameWorld
         if (refusal == null && Survivors.Add(encounter))
         {
             BroadcastSurvivors();
-            BroadcastBanner($"{encounter.Name} the {encounter.Trade} joined you", survivorColor, 4f);
+            BroadcastBanner($"{encounter.Name} the {(encounter.Specialist is { } kind ? SpecialistCatalog.Noun(kind) : encounter.Trade.ToString())} joined you", survivorColor, 4f);
+            if (encounter.Specialist is { } job)
+            {
+                BroadcastNotice($"{encounter.Name}: {SpecialistCatalog.Job(job)}. Specialists do not count against the survivor capacity.");
+            }
+
             return;
         }
 
@@ -352,6 +376,8 @@ public partial class GameWorld
     {
         survivorsDirty = true;
         Hud.RefreshPeople();
+        Hud.RefreshSurvey();
+        Hud.RefreshBasePanel();
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -368,7 +394,7 @@ public partial class GameWorld
     {
         if (IsHost && built)
         {
-            HostSurvivorAction(action, id, argument);
+            HostSurvivorAction(action, id, argument, Players.GetValueOrDefault(Multiplayer.GetRemoteSenderId())?.DisplayName ?? string.Empty);
         }
     }
 

@@ -68,7 +68,28 @@ public static class StreetArt
         ["mattress_st"] = (c, r, _) => StreetClutter.Mattress(c, r),
         ["utility_box"] = (c, r, _) => StreetClutter.UtilityBox(c, r),
         ["cable_spool"] = (c, r, _) => StreetClutter.CableSpool(c, r),
+        ["rubble_heap"] = StreetDistricts.RubbleHeap,
+        ["collapsed_front"] = StreetDistricts.CollapsedFront,
+        ["pipe_run"] = StreetDistricts.PipeRun,
+        ["razor_fence"] = StreetDistricts.RazorFence,
+        ["boat_hull"] = StreetDistricts.BoatHull,
+        ["statue_stone"] = StreetDistricts.StatueStone,
+        ["gas_lamp"] = StreetDistricts.GasLamp,
+        ["smoke_plume"] = StreetDistricts.SmokePlume,
+        ["tunnel_pillar"] = StreetDistricts.TunnelPillar,
+        ["train_wreck"] = StreetDistricts.TrainWreck,
+        ["sewer_nest"] = StreetDistricts.SewerNest,
+        ["bone_pile"] = StreetDistricts.BonePile,
+        ["flood_water"] = StreetDistricts.FloodWater,
     };
+
+    static StreetArt()
+    {
+        foreach ((string id, Action<PixelCanvas, RandomNumberGenerator, int> painter) in StreetDistrictProps.Painters)
+        {
+            painters[id] = painter;
+        }
+    }
 
     /// <summary>Returns whether a prop id has a painter of its own.</summary>
     public static bool HasPainter(string propId)

@@ -26,7 +26,7 @@ public partial class GameWorld
     /// <summary>Runs the raid timer, the raid itself and its outcome (host only).</summary>
     private void HostRaidTick(float dt)
     {
-        if (Campaign.Base < 0 || Campaign.Threat() <= 0)
+        if (Campaign.Base < 0 || Campaign.Threat() <= 0 || Campaign.Beacon != BeaconPhase.Idle)
         {
             return;
         }
@@ -106,7 +106,7 @@ public partial class GameWorld
                 continue;
             }
 
-            ZombieActor zombie = SpawnZombie(RollKind(ZombieSetting.Horde), building.Street, point.Value);
+            ZombieActor zombie = SpawnZombie(RollKind(ZombieSetting.Horde, building.Street), building.Street, point.Value);
             zombie.Aggro = true;
             raiders.Add(zombie.Id);
         }

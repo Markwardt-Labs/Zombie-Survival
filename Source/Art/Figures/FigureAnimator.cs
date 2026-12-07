@@ -9,8 +9,9 @@ internal static class FigureAnimator
     private static FigureKind Rig(FigureKind kind)
         => kind switch
         {
-            FigureKind.Riot or FigureKind.Screamer or FigureKind.Bloater => FigureKind.Walker,
-            FigureKind.Burned => FigureKind.Runner,
+            FigureKind.Riot or FigureKind.Screamer or FigureKind.Bloater or FigureKind.Soldier or FigureKind.Drowned or FigureKind.HiveMother or FigureKind.Revenant => FigureKind.Walker,
+            FigureKind.Burned or FigureKind.Stalker or FigureKind.Swimmer => FigureKind.Runner,
+            FigureKind.Grinder or FigureKind.Warden => FigureKind.Brute,
             _ => kind,
         };
 
@@ -45,10 +46,10 @@ internal static class FigureAnimator
             }
             else
             {
-                float sway = kind == FigureKind.Brute ? 0.6f : 1f;
+                float sway = Rig(kind) == FigureKind.Brute ? 0.6f : 1f;
                 p = p with
                 {
-                    Breath = breath * (kind == FigureKind.Brute ? 1.6f : 1f),
+                    Breath = breath * (Rig(kind) == FigureKind.Brute ? 1.6f : kind == FigureKind.HiveMother ? 3f : 1f),
                     Lean = p.Lean + (0.05f * sway * MathF.Sin(theta)),
                     HeadTilt = p.HeadTilt + (0.14f * MathF.Sin(theta + 2f)),
                     HeadFwd = p.HeadFwd + (0.8f * MathF.Sin(theta + 1f)),
@@ -131,6 +132,14 @@ internal static class FigureAnimator
             FigureKind.Bloater => (2.6f, 1.2f, 0.96f, R(10f), 1f),
             FigureKind.Screamer => (3.6f, 2.0f, 0.93f, R(14f), 1f),
             FigureKind.Burned => (7.5f, 4.8f, 0.84f, R(52f), 0f),
+            FigureKind.Stalker => (7.0f, 4.4f, 0.84f, R(40f), 0f),
+            FigureKind.Soldier => (3.2f, 1.6f, 0.95f, R(5f), 1f),
+            FigureKind.Drowned => (3.0f, 1.4f, 0.96f, R(10f), 1f),
+            FigureKind.HiveMother => (1.6f, 0.8f, 0.97f, R(6f), 1f),
+            FigureKind.Swimmer => (6.8f, 4.4f, 0.84f, R(48f), 0f),
+            FigureKind.Grinder => (4.2f, 2.8f, 0.95f, R(14f), 1f),
+            FigureKind.Revenant => (3.8f, 2.2f, 0.93f, R(8f), 1f),
+            FigureKind.Warden => (4.0f, 2.6f, 0.95f, R(12f), 1f),
             FigureKind.Survivor when sprint => (8.4f, 5.6f, 0.86f, R(66f), 0f),
             FigureKind.Survivor => (5.4f, 3.4f, 0.95f, R(32f), 0f),
             FigureKind.Walker => (3.4f, 1.8f, 0.93f, R(6f), 1f),
@@ -271,7 +280,7 @@ internal static class FigureAnimator
 
         FigurePose stand = Stand(kind, weapon, spec);
         bool survivor = kind == FigureKind.Survivor;
-        float k = kind == FigureKind.Brute ? 0.6f : 1f;
+        float k = Rig(kind) == FigureKind.Brute ? 0.6f : 1f;
         FigurePose first = stand with
         {
             HipX = stand.HipX - (2.5f * k),
@@ -318,8 +327,9 @@ internal static class FigureAnimator
         float ground = spec.AnkleY;
         float standHip = HipY(spec, 32f, new Vector2(35f, ground), new Vector2(28f, ground), 0.96f);
         float lyHipY = 62f - (spec.ChestR * 0.95f);
-        float lyHipX = kind == FigureKind.Brute ? 31f : 30f;
-        float legK = kind == FigureKind.Brute ? 0.74f : 0.97f;
+        bool heavy = Rig(kind) == FigureKind.Brute;
+        float lyHipX = heavy ? 31f : 30f;
+        float legK = heavy ? 0.74f : 0.97f;
         float L = spec.Leg;
         (float tail, float tip) = FigureWeaponArt.Extent(weapon);
         float lyingGrip = 61f - tip;
@@ -371,7 +381,7 @@ internal static class FigureAnimator
         FigurePose f4 = Frame(29f, FigureMath.Lerp(standHip + (0.5f * L), lyHipY, 0.82f), 1.35f, legK * 0.8f, ground - 1f, 0.7f, 90f, 75f, 0.15f) with { WeaponPos = armed ? new Vector2(lyingGrip - 3f, 59f) : null, WeaponAngle = R(-25f) };
         FigurePose f5 = Frame(lyHipX, lyHipY, MathF.PI / 2f, legK, lyHipY + 0.8f, 1.25f, 75f, 55f, 0.1f) with { Mouth = 0.4f, WeaponPos = armed ? new Vector2(lyingGrip, 60.5f) : null, WeaponAngle = R(-6f), Claw = 0.3f };
         FigurePose[] frames = [f0, f1, f2, f3, f4, f5];
-        if (kind == FigureKind.Brute)
+        if (heavy)
         {
             float[] armsN = [150f, 100f, 80f, 30f, -30f, -75f];
             float[] armsF = [120f, 70f, 60f, 10f, -45f, -85f];
@@ -450,6 +460,14 @@ internal static class FigureAnimator
             FigureKind.Screamer => p with { Lean = 0.08f, HeadTilt = -0.3f, HeadFwd = -0.5f, ArmNAngle = R(105f), ArmFAngle = R(120f), Mouth = 1.2f, Claw = 1f },
             FigureKind.Bloater => p with { Lean = 0.2f, HeadTilt = 0.15f, ArmNAngle = R(55f), ArmFAngle = R(68f), ArmNReach = 0.9f, ArmFReach = 0.9f, Mouth = 0.6f },
             FigureKind.Burned => p with { Lean = p.Lean - 0.1f, ArmNAngle = R(50f), ArmFAngle = R(62f), Mouth = 1f, Claw = 1f },
+            FigureKind.Stalker => p with { Lean = p.Lean - 0.12f, HeadFwd = 2.5f, ArmNAngle = R(62f), ArmFAngle = R(74f), ArmNReach = 1f, ArmFReach = 1f, Mouth = 0.3f, Claw = 1f },
+            FigureKind.Soldier => p with { Lean = 0.14f, HeadTilt = 0f, ArmNAngle = R(40f), ArmFAngle = R(55f), ArmNReach = 0.85f, ArmFReach = 0.85f, Mouth = 0.3f, Claw = 0.2f },
+            FigureKind.Drowned => p with { Lean = 0.22f, HeadTilt = 0.18f, ArmNAngle = R(60f), ArmFAngle = R(72f), Mouth = 0.9f, Claw = 0.6f },
+            FigureKind.HiveMother => p with { Lean = 0.04f, HeadTilt = -0.05f, ArmNAngle = R(100f), ArmFAngle = R(118f), Mouth = 1f, Claw = 1f },
+            FigureKind.Swimmer => p with { Lean = p.Lean - 0.12f, ArmNAngle = R(30f), ArmFAngle = R(46f), Mouth = 0.9f, Claw = 1f },
+            FigureKind.Grinder => p with { Lean = p.Lean + 0.05f, ArmNAngle = R(30f), ArmFAngle = R(42f), Mouth = 0.4f, Claw = 0.8f },
+            FigureKind.Revenant => p with { Lean = 0.2f, HeadTilt = 0f, ArmNAngle = R(35f), ArmFAngle = R(50f), ArmNReach = 0.9f, ArmFReach = 0.9f, Mouth = 0.7f, Claw = 0.9f },
+            FigureKind.Warden => p with { Lean = 0.12f, HeadTilt = -0.05f, ArmNAngle = R(24f), ArmFAngle = R(34f), Mouth = 0.2f, Claw = 0.4f },
             _ => p,
         };
     }

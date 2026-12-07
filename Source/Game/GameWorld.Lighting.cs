@@ -22,7 +22,7 @@ public partial class GameWorld
     private void UpdateLighting(float dt)
     {
         ZoneInfo zone = City.Zones[Local.Zone];
-        lighting.Update(dt, zone.IsRoom, lightingSnap);
+        lighting.Update(dt, zone.IsRoom, lightingSnap, InteriorBoost, zone.Kind == ZoneKind.Tunnel);
         lightingSnap = false;
         ZoneView view = EnsureView(Local.Zone);
         view.UpdateLighting(lighting);

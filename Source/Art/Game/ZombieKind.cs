@@ -21,4 +21,28 @@ public enum ZombieKind : byte
 
     /// <summary>Charred and fast; leaves a patch of fire when it dies.</summary>
     Burned = 7,
+
+    /// <summary>Thin and dark; lies unseen in the dark of tunnels and lunges at whoever comes close, most of all at a flashlight.</summary>
+    Stalker = 8,
+
+    /// <summary>Armored in army gear and a helmet; tough, hits hard and shrugs off light blows.</summary>
+    Soldier = 9,
+
+    /// <summary>Bloated and pale blue; fast in water and its blows poison.</summary>
+    Drowned = 10,
+
+    /// <summary>A huge pulsing nest of flesh that barely moves and keeps birthing walkers and crawlers until it is destroyed.</summary>
+    HiveMother = 11,
+
+    /// <summary>Lean and amphibious; waits in the water and bursts out to grab and slow its victim.</summary>
+    Swimmer = 12,
+
+    /// <summary>Huge, slow and very tough; its blows are heavy and its death is a shock wave.</summary>
+    Grinder = 13,
+
+    /// <summary>A pale armored skeleton like elite that heals itself when left alone.</summary>
+    Revenant = 14,
+
+    /// <summary>The huge armored guardian of Old Town with a lantern; only ever the elite of the alarm hardware source.</summary>
+    Warden = 15,
 }

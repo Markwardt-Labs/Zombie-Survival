@@ -29,7 +29,7 @@ public static class ArtLibrary
                 SurvivorLook.HairColors[look.HairColor % SurvivorLook.HairColors.Length],
                 SurvivorLook.Skins[look.Skin % SurvivorLook.Skins.Length],
                 look.Female) with
-            { Headwear = look.Headwear, Seed = look.Shirt * 31 + look.Pant };
+            { Headwear = look.Headwear, Accessory = look.Accessory, Seed = look.Shirt * 31 + look.Pant };
             frames = Convert(FigureSheet.Build(figure, Enum.Parse<FigureWeapon>(weapon.ToString())));
             figures[key] = frames;
         }
@@ -52,7 +52,7 @@ public static class ArtLibrary
 
     public static FacadeInfo Facade(BuildingInfo building)
     {
-        string key = building.Id.ToString();
+        string key = $"{building.Type}:{building.Seed}:{building.Width}:{building.Ruin}:{building.CustomName}";
         if (!facades.TryGetValue(key, out FacadeInfo? info))
         {
             FacadeResult result = FacadePainter.Paint(new FacadeSpec
@@ -61,6 +61,7 @@ public static class ArtLibrary
                 Seed = building.Seed,
                 Width = building.Width,
                 Ruin = building.Ruin,
+                Name = building.CustomName,
             });
             building.Height = result.Size.Y;
             info = new FacadeInfo { Texture = result.Texture, DoorCenterX = result.DoorCenterX, DoorWidth = result.DoorWidth, Name = result.Name, Openings = result.Openings, Floors = result.Floors, DoorOpening = result.DoorOpening };

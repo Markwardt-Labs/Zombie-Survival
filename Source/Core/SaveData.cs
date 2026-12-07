@@ -23,6 +23,9 @@ public sealed record SaveData
 
     public List<int> Cleared { get; init; } = [];
 
+    /// <summary>Gets the numbers of the rubble heaps a demolitions specialist has cleared.</summary>
+    public List<int> ClearedRubble { get; init; } = [];
+
     public Dictionary<int, DoorSave> Doors { get; init; } = [];
 
     public float GateHealth { get; init; } = -1;
@@ -36,6 +39,14 @@ public sealed record SaveData
     public CampaignData Campaign { get; init; } = new();
 
     public SurvivorData Survivors { get; init; } = new();
+
+    public HostileData Hostiles { get; init; } = new();
+
+    /// <summary>Gets the sources whose elite guardian is dead.</summary>
+    public EliteData Elites { get; init; } = new();
+
+    /// <summary>Gets the running world event and the wait for the next one.</summary>
+    public WorldEventData Events { get; init; } = new();
 
     public Dictionary<string, PlayerSave> Players { get; init; } = [];
 }

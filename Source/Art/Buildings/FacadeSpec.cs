@@ -14,4 +14,7 @@ public sealed record FacadeSpec
 
     /// <summary>Gets the damage level from 0 (tidy) to 3 (heavily damaged).</summary>
     public int Ruin { get; init; }
+
+    /// <summary>Gets a fixed name for the sign, or null to make one up from the seed.</summary>
+    public string? Name { get; init; }
 }

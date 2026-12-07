@@ -29,6 +29,9 @@ public sealed partial class ZoneView : Node2D
             case ZoneKind.Yard:
                 BuildYard();
                 break;
+            case ZoneKind.Tunnel:
+                BuildTunnel();
+                break;
             default:
                 BuildRoom();
                 break;

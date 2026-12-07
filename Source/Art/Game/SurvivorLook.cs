@@ -47,6 +47,9 @@ public sealed record SurvivorLook
 
     public int Headwear { get; init; }
 
+    /// <summary>Gets the worn extra of a specialist: 0 none, 1 goggles, 2 hard hat, 3 helmet, 4 bandana. It is not part of the character editor.</summary>
+    public int Accessory { get; init; }
+
     /// <summary>Builds a random look.</summary>
     public static SurvivorLook Random(SeededRandom random)
         => new SurvivorLook
@@ -74,7 +77,7 @@ public sealed record SurvivorLook
 
     /// <summary>Encodes the look as a short string for storing and sending to other players.</summary>
     public string Encode()
-        => $"{Shirt},{Pant},{HairStyle},{HairColor},{Skin},{Headwear},{(Female ? 1 : 0)}";
+        => $"{Shirt},{Pant},{HairStyle},{HairColor},{Skin},{Headwear},{(Female ? 1 : 0)}{(Accessory > 0 ? $",{Accessory}" : string.Empty)}";
 
     /// <summary>Decodes a look from <see cref="Encode"/>, falling back to the default for bad text.</summary>
     public static SurvivorLook Decode(string text)
@@ -94,6 +97,7 @@ public sealed record SurvivorLook
             Skin = parts[4],
             Headwear = parts[5],
             Female = parts.Length > 6 && parts[6] == 1,
+            Accessory = parts.Length > 7 ? Math.Clamp(parts[7], 0, 4) : 0,
         }.Normalized();
     }
 

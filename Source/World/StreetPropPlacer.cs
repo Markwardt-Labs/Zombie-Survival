@@ -12,13 +12,16 @@ public static class StreetPropPlacer
         RoadLower,
     }
 
-    private sealed record Piece(string Id, float Dx, Row Row);
+    /// <summary>One prop of a cluster: its id, its offset from the cluster centre and the row it stands in.</summary>
+    public sealed record Piece(string Id, float Dx, Row Row);
 
-    private sealed record Cluster(string Name, Piece[] Pieces);
+    /// <summary>A themed group of props placed together.</summary>
+    public sealed record Cluster(string Name, Piece[] Pieces);
 
     private static readonly float firstX = CityMap.Margin + 140f;
 
-    private static readonly float lastX = CityMap.StreetWidth - CityMap.Margin - 100f;
+    [ThreadStatic]
+    private static StreetStyle? style;
 
     /// <summary>The y between which nothing blocks, so the lane at <see cref="CityMap.LaneY"/> always stays walkable.</summary>
     private static readonly float laneTop = CityMap.LaneY - 8f;
@@ -70,21 +73,39 @@ public static class StreetPropPlacer
 
     /// <summary>Returns the ids of every prop the placer can choose, so tests can check they exist and have painters.</summary>
     public static IEnumerable<string> Ids()
-        => backPool.Concat(frontPool).Concat(roadPool).Concat(decalPool).Concat(clusters.SelectMany(c => c.Pieces.Select(p => p.Id))).Distinct();
+        => backPool.Concat(frontPool).Concat(roadPool).Concat(decalPool).Concat(clusters.SelectMany(c => c.Pieces.Select(p => p.Id))).Concat(DistrictStyles.Ids()).Distinct();
 
-    /// <summary>Fills a street with props. Nothing that blocks is placed near the keep clear positions (doors and alleys), beyond the limit (the manor span) or on the walking lane.</summary>
-    public static void Fill(SeededRandom random, ZoneInfo street, IReadOnlyCollection<float> keepClear, float limit)
+    /// <summary>Returns the standard clusters with the given names.</summary>
+    public static Cluster[] Named(params string[] names)
+        => clusters.Where(c => names.Contains(c.Name)).ToArray();
+
+    /// <summary>Fills a street with props. Nothing that blocks is placed near the keep clear positions (doors and alleys), beyond the limit (the manor span) or on the walking lane. A style replaces the pools and clusters and may keep a band of the street free of anything that blocks.</summary>
+    public static void Fill(SeededRandom random, ZoneInfo street, IReadOnlyCollection<float> keepClear, float limit, StreetStyle? streetStyle = null)
+    {
+        style = streetStyle;
+        try
+        {
+            FillRows(random, street, keepClear, limit);
+        }
+        finally
+        {
+            style = null;
+        }
+    }
+
+    private static void FillRows(SeededRandom random, ZoneInfo street, IReadOnlyCollection<float> keepClear, float limit)
     {
         Dictionary<Row, List<(float X0, float X1)>> used = Enum.GetValues<Row>().ToDictionary(r => r, _ => new List<(float, float)>());
-        float end = Math.Min(lastX, limit);
+        float end = Math.Min(street.Width - CityMap.Margin - 100f, limit);
+        float scale = Math.Min(1f, street.Width / CityMap.StreetWidth * 1.15f);
         PlaceLamps(random, street, keepClear, used, end);
         foreach (Row row in Enum.GetValues<Row>())
         {
             string[] pool = row switch
             {
-                Row.Back => backPool,
-                Row.Front => frontPool,
-                _ => roadPool,
+                Row.Back => style?.Back ?? backPool,
+                Row.Front => style?.Front ?? frontPool,
+                _ => style?.Road ?? roadPool,
             };
             float gapLow = row is Row.Back or Row.Front ? 34f : 60f;
             float gapHigh = row is Row.Back or Row.Front ? 150f : 230f;
@@ -105,10 +126,11 @@ public static class StreetPropPlacer
             }
         }
 
-        int groups = random.Int(7, 11);
+        Cluster[] pickFrom = style?.Clusters ?? clusters;
+        int groups = (int)MathF.Round(random.Int(7, 11) * scale);
         for (int i = 0; i < groups; i++)
         {
-            Cluster cluster = random.Pick(clusters);
+            Cluster cluster = random.Pick(pickFrom);
             float anchor = random.Range(firstX + 100f, Math.Max(firstX + 101f, end - 100f));
             foreach (Piece piece in cluster.Pieces)
             {
@@ -116,10 +138,10 @@ public static class StreetPropPlacer
             }
         }
 
-        int decals = random.Int(14, 22);
+        int decals = (int)MathF.Round(random.Int(14, 22) * scale);
         for (int i = 0; i < decals; i++)
         {
-            string id = random.Pick(decalPool);
+            string id = random.Pick(style?.Decals ?? decalPool);
             float x = random.Range(firstX, Math.Max(firstX + 1f, end));
             float y = random.Range(CityMap.FloorTop + 54f, CityMap.FloorBottom - 4f);
             Add(random, street, id, x, y);
@@ -131,7 +153,7 @@ public static class StreetPropPlacer
         float x = firstX + random.Range(0f, 200f);
         while (x < end)
         {
-            Place(random, street, keepClear, used, end, "lamp_post", x, Row.Back);
+            Place(random, street, keepClear, used, end, style?.Lamp ?? "lamp_post", x, Row.Back);
             x += random.Range(300f, 460f);
         }
     }
@@ -180,7 +202,7 @@ public static class StreetPropPlacer
         float depth = def.Blocks ? def.FootDepth : 0f;
         return def.Id switch
         {
-            "lamp_post" or "stop_sign" or "mailbox" or "street_sign" => CityMap.FloorTop + 20f,
+            "lamp_post" or "gas_lamp" or "stop_sign" or "mailbox" or "street_sign" => CityMap.FloorTop + 20f,
             _ => row switch
             {
                 Row.Back => CityMap.FloorTop + random.Range(14f, 24f),
@@ -194,6 +216,11 @@ public static class StreetPropPlacer
     private static bool Add(SeededRandom random, ZoneInfo street, string id, float x, float y)
     {
         StreetPropDef def = StreetPropCatalog.Get(id);
+        if (def.Blocks && style?.FreeBand is { } band && y > band.Top && y - def.FootDepth < band.Bottom)
+        {
+            return false;
+        }
+
         street.StreetProps.Add(new StreetProp { Id = id, Position = new Vector2(MathF.Round(x), MathF.Round(y)), Seed = random.Int(1, 1000000), Flip = random.Chance(0.5f) });
         if (def.Blocks)
         {

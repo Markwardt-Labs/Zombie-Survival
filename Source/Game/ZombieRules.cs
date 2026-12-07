@@ -1,0 +1,59 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>The pure numbers behind the special abilities of the district zombies: regeneration, the hive, poison and the grinder's shock wave.</summary>
+public static class ZombieRules
+{
+    /// <summary>The seconds without damage after which a revenant starts to heal.</summary>
+    public static readonly float RegenDelay = 4f;
+
+    /// <summary>The share of its maximum health a healing revenant regains each second.</summary>
+    public static readonly float RegenRate = 0.04f;
+
+    /// <summary>The share of maximum health under which a single blow that gets it there ends its regeneration for good.</summary>
+    public static readonly float CripplePoint = 0.15f;
+
+    /// <summary>The most zombies alive at once that one hive mother has birthed.</summary>
+    public static readonly int HiveCap = 6;
+
+    /// <summary>The seconds between two births of a hive mother.</summary>
+    public static readonly float HiveInterval = 5f;
+
+    /// <summary>The distance within which a player makes a hive mother give birth.</summary>
+    public static readonly float HiveRange = 720f;
+
+    /// <summary>The seconds a drowned zombie's poison lasts and the damage it does each second.</summary>
+    public static readonly float PoisonSeconds = 4f;
+
+    public static readonly float PoisonPerSecond = 2f;
+
+    /// <summary>The reach, damage and slowing seconds of the shock wave at the death of a grinder.</summary>
+    public static readonly float BlastRadius = 130f;
+
+    public static readonly float BlastDamage = 30f;
+
+    public static readonly float BlastSlow = 3f;
+
+    /// <summary>Returns whether a kind heals itself when left alone.</summary>
+    public static bool Regenerates(ZombieKind kind)
+        => kind == ZombieKind.Revenant;
+
+    /// <summary>Returns whether a blow ends the healing of a revenant: a heavy hit, or one blow that takes it from above to below the crippling point.</summary>
+    public static bool Cripples(float damage, float before, float max)
+        => damage >= ZombieStats.HeavyHit || (max > 0f && before / max >= CripplePoint && (before - damage) / max < CripplePoint);
+
+    /// <summary>Returns the health after a tick of healing: nothing until the zombie has gone <see cref="RegenDelay"/> seconds without damage, then a steady share of its maximum.</summary>
+    public static float Regenerate(float health, float max, float sinceDamage, float dt)
+        => sinceDamage < RegenDelay || health <= 0f ? health : Math.Min(max, health + (max * RegenRate * dt));
+
+    /// <summary>Returns whether a hive mother may birth another zombie.</summary>
+    public static bool HiveMayBirth(int alive)
+        => alive < HiveCap;
+
+    /// <summary>Returns the kind a hive mother births from a roll: mostly walkers, some crawlers.</summary>
+    public static ZombieKind HiveKind(float roll)
+        => roll < 0.3f ? ZombieKind.Crawler : ZombieKind.Walker;
+
+    /// <summary>Returns the damage of the shock wave at a distance from the grinder, or zero beyond its reach; it is strongest at the middle.</summary>
+    public static float BlastAt(float distance)
+        => distance >= BlastRadius ? 0f : BlastDamage * (1f - (0.5f * distance / BlastRadius));
+}

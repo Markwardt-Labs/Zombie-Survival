@@ -153,7 +153,7 @@ public partial class GameHud : CanvasLayer
     /// <summary>Shows how hurt the player is as blood around the edges of the screen (none above 90 percent health, a little at 75, a decent amount at 50 and a lot at 25) and, below 25 percent, a slight red tint over the view.</summary>
     public void SetHealth(float healthValue)
     {
-        float fraction = healthValue / PlayerActor.MaxHealth;
+        float fraction = healthValue / world.MaxHealthNow;
         bloodTarget = BloodFor(fraction);
         tintTarget = TintFor(fraction);
     }
@@ -191,7 +191,7 @@ public partial class GameHud : CanvasLayer
         {
             VBoxContainer row = (VBoxContainer)roster.GetChild(i);
             ((Label)row.GetChild(0)).Text = others[i].Dead ? $"{others[i].Name} (down)" : others[i].Name;
-            ((StatBar)row.GetChild(1)).SetFraction(others[i].Health / PlayerActor.MaxHealth);
+            ((StatBar)row.GetChild(1)).SetFraction(others[i].Health / world.MaxHealthNow);
         }
     }
 

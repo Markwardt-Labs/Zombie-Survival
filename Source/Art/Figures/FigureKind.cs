@@ -12,4 +12,12 @@ public enum FigureKind
     Bloater,
     Crawler,
     Burned,
+    Stalker,
+    Soldier,
+    Drowned,
+    HiveMother,
+    Swimmer,
+    Grinder,
+    Revenant,
+    Warden,
 }

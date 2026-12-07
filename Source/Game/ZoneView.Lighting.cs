@@ -5,6 +5,7 @@ public sealed partial class ZoneView
     /// <summary>Updates what depends on the time of day: the sky of outdoor views and the glass and light of room windows and fires.</summary>
     public void UpdateLighting(LightRig rig)
     {
+        UpdateAccess();
         sky?.Apply(rig.Cycle, rig.Ambient);
         skyline?.Apply(rig.Cycle, rig.Ambient);
         foreach (RoomWindow window in roomWindows)

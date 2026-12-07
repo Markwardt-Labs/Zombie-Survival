@@ -72,10 +72,22 @@ public partial class ZombieActor : Node2D
 
     private bool screaming;
 
+    private float sinceDamage;
+
+    private bool crippled;
+
+    private float hiveTimer;
+
+    private float damageFactor = 1f;
+
+    private readonly float baseSpeed;
+
+    private EliteMark? mark;
+
     /// <summary>How far a screamer's cry carries, in pixels.</summary>
     public static readonly float ScreamRadius = 500f;
 
-    /// <summary>How many seconds a crawler's grip slows the player it hit.</summary>
+    /// <summary>How many seconds a crawler's or swimmer's grip slows the player it hit.</summary>
     public static readonly float GrabSeconds = 2.5f;
 
     public ZombieActor(GameWorld world, int id, ZombieKind kind, int variant, int zone, bool puppet, int group = 1)
@@ -88,12 +100,12 @@ public partial class ZombieActor : Node2D
         IsPuppet = puppet;
         random = SeededRandom.From(id, 9);
         Stats = ZombieStats.For(kind, group);
-        float scale = kind == ZombieKind.Brute ? 1f : random.Range(0.85f, 1.18f);
-        Speed = Stats.Speed * scale * ZombieRoster.SpeedFactor(group);
+        float scale = kind is ZombieKind.Brute or ZombieKind.Grinder or ZombieKind.Warden or ZombieKind.HiveMother ? 1f : random.Range(0.85f, 1.18f);
+        baseSpeed = Stats.Speed * scale * ZombieRoster.SpeedFactor(group);
         MaxHealth = Stats.Health;
         Health = MaxHealth;
         AddChild(sprite);
-        sprite.SetFrames(ArtLibrary.Zombie(kind, variant), kind switch { ZombieKind.Brute => 30, ZombieKind.Bloater => 32, ZombieKind.Crawler => 28, _ => 22 });
+        sprite.SetFrames(ArtLibrary.Zombie(kind, variant), kind switch { ZombieKind.Brute => 30, ZombieKind.Bloater => 32, ZombieKind.Crawler => 28, ZombieKind.Grinder => 38, ZombieKind.HiveMother => 44, ZombieKind.Warden => 34, ZombieKind.Soldier or ZombieKind.Revenant => 24, _ => 22 });
         sprite.Hit += OnAttackHit;
         sprite.Face(random.Chance(0.5f));
         wanderDirection = Vector2.Zero;
@@ -111,9 +123,32 @@ public partial class ZombieActor : Node2D
 
     public ZombieStats Stats { get; }
 
-    public float Speed { get; }
+    /// <summary>Gets the speed in pixels per second, which is higher in the water for the kinds at home there.</summary>
+    public float Speed
+    {
+        get
+        {
+            ZoneInfo zone = world.City.Zones[Zone];
+            return baseSpeed * ZombieRoster.WaterSpeed(Kind, zone.Kind, zone.Access);
+        }
+    }
 
-    public float MaxHealth { get; }
+    public float MaxHealth { get; private set; }
+
+    /// <summary>Gets whether this is the elite guardian of a source.</summary>
+    public bool Elite { get; private set; }
+
+    /// <summary>Gets the source this elite guards, or null.</summary>
+    public SourceKind? EliteSource { get; private set; }
+
+    /// <summary>Gets the peer that last hurt this zombie, or -1.</summary>
+    public int LastAttacker { get; private set; } = -1;
+
+    /// <summary>Gets or sets the id of the hive mother that birthed this zombie, or -1.</summary>
+    public int Parent { get; set; } = -1;
+
+    /// <summary>Gets whether a revenant has lost its power to heal.</summary>
+    public bool Crippled => crippled;
 
     public float Health { get; set; }
 
@@ -161,6 +196,32 @@ public partial class ZombieActor : Node2D
 
     public bool Targetable => State is not ZombieState.Dead and not ZombieState.Dormant;
 
+    /// <summary>Makes this zombie the elite guardian of a source: much tougher, harder hitting and relentless.</summary>
+    public void MakeElite(SourceKind source, int group)
+    {
+        EliteSource = source;
+        MaxHealth = Stats.Health * ElitePlan.HealthFactor(Kind, group);
+        Health = MaxHealth;
+        damageFactor = ElitePlan.DamageFactor;
+        Aggro = false;
+        ShowElite();
+    }
+
+    /// <summary>Shows the sign of an elite on this zombie; the other machines do this when the snapshot says so.</summary>
+    public void ShowElite()
+    {
+        if (mark != null)
+        {
+            return;
+        }
+
+        Elite = true;
+        float height = Kind switch { ZombieKind.HiveMother => 34f, ZombieKind.Crawler => 18f, ZombieKind.Grinder or ZombieKind.Warden => 56f, ZombieKind.Brute => 50f, _ => 38f };
+        mark = new EliteMark(height * 1.12f, 22f);
+        AddChild(mark);
+        sprite.Scale = new Vector2(1.12f, 1.12f);
+    }
+
     /// <summary>Gets the snapshot code of the current animation.</summary>
     public AnimClip Clip => sprite.Clip;
 
@@ -179,6 +240,22 @@ public partial class ZombieActor : Node2D
     public void HostThink(float dt)
     {
         stateTime += dt;
+        sinceDamage += dt;
+        if (ZombieRules.Regenerates(Kind) && !crippled && Alive)
+        {
+            Health = ZombieRules.Regenerate(Health, MaxHealth, sinceDamage, dt);
+        }
+
+        if (Kind == ZombieKind.HiveMother && State is not (ZombieState.Dead or ZombieState.Dormant))
+        {
+            hiveTimer -= dt;
+            if (hiveTimer <= 0f)
+            {
+                hiveTimer = ZombieRules.HiveInterval;
+                world.HostHiveBirth(this);
+            }
+        }
+
         giveUpTimer = Math.Max(0f, giveUpTimer - dt);
         sinceBash += dt;
         if (sinceBash > 8f)
@@ -238,10 +315,17 @@ public partial class ZombieActor : Node2D
             thinkTimer = 0.22f + (random.Float() * 0.1f);
             AcquireTarget();
             ReconsiderPursuit();
+            AcquirePartyTarget();
         }
 
         PlayerActor? target = targetPeer >= 0 ? world.GetPlayer(targetPeer) : null;
-        if (target == null || target.Dead || (target.IsHiding && !StumblesOn(target)))
+        bool huntingParty = (target == null || target.Dead) && HuntingParty();
+        if (huntingParty)
+        {
+            target = null;
+        }
+
+        if (!huntingParty && (target == null || target.Dead || (target.IsHiding && !StumblesOn(target))))
         {
             if (target != null && target.IsHiding)
             {
@@ -260,6 +344,10 @@ public partial class ZombieActor : Node2D
         {
             Chase(target, dt);
         }
+        else if (huntingParty)
+        {
+            ChasePartyMember(dt);
+        }
         else
         {
             Wander(dt);
@@ -276,7 +364,15 @@ public partial class ZombieActor : Node2D
             return false;
         }
 
-        Health -= Stats.Absorb(damage);
+        float taken = Stats.Absorb(damage);
+        if (ZombieRules.Regenerates(Kind) && ZombieRules.Cripples(taken, Health, MaxHealth))
+        {
+            crippled = true;
+        }
+
+        sinceDamage = 0f;
+        LastAttacker = attackerPeer;
+        Health -= taken;
         knock = impulse * (1f - Stats.Resist);
         if (targetPeer < 0 || State == ZombieState.Wander)
         {
@@ -457,8 +553,8 @@ public partial class ZombieActor : Node2D
                 continue;
             }
 
-            float radius = InHiding ? 40f : 48f;
-            if (Math.Abs(player.Position.X - Position.X) < radius && Math.Abs(player.Position.Y - Position.Y) < 26f)
+            float radius = ZombieRoster.WakeRadius(Kind, InHiding, player.FlashlightOn);
+            if (Math.Abs(player.Position.X - Position.X) < radius && Math.Abs(player.Position.Y - Position.Y) < (Kind == ZombieKind.Stalker ? 40f : 26f))
             {
                 targetPeer = player.PeerId;
                 Wake();
@@ -499,7 +595,7 @@ public partial class ZombieActor : Node2D
                 Vector2 delta = player.Position - Position;
                 distance = MathF.Sqrt((delta.X * delta.X) + (delta.Y * delta.Y * 5.5f));
                 float noise = Math.Clamp(world.NoiseOf(player) / 70f, 0.55f, 2.8f);
-                float range = Stats.Detect * noise * (world.City.Zones[Zone].IsOutdoors ? 1f : 0.8f);
+                float range = Stats.Detect * noise * (world.City.Zones[Zone].IsOutdoors ? 1f : 0.8f) * world.Campaign.DetectMultiplier * world.EventDetect * ZombieRoster.DetectFactor(Kind, player.FlashlightOn);
                 if (world.Floodlit(player, this))
                 {
                     range *= 0.3f;
@@ -565,6 +661,11 @@ public partial class ZombieActor : Node2D
             }
 
             targetPeer = bestPeer;
+            if (Elite)
+            {
+                Aggro = true;
+            }
+
             if (State == ZombieState.Wander)
             {
                 SetState(ZombieState.Chase);
@@ -592,6 +693,11 @@ public partial class ZombieActor : Node2D
     {
         float seconds = pursuitClock;
         pursuitClock = 0f;
+        if (Elite)
+        {
+            return;
+        }
+
         PlayerActor? target = targetPeer >= 0 ? world.GetPlayer(targetPeer) : null;
         if (State != ZombieState.Chase || target == null || target.Dead)
         {
@@ -625,6 +731,11 @@ public partial class ZombieActor : Node2D
     {
         bashClock += Stats.Cooldown;
         sinceBash = 0f;
+        if (Elite)
+        {
+            return;
+        }
+
         if (bashClock < bashPatience * temper * Stats.Tenacity || State == ZombieState.Dead)
         {
             return;
@@ -985,7 +1096,7 @@ public partial class ZombieActor : Node2D
             return;
         }
 
-        float damage = Stats.Damage * random.Range(0.85f, 1.2f);
+        float damage = Stats.Damage * damageFactor * random.Range(0.85f, 1.2f);
         if (screaming)
         {
             screaming = false;
@@ -1015,10 +1126,18 @@ public partial class ZombieActor : Node2D
         if (target != null && !target.Dead && target.Zone == Zone && Math.Abs(target.Position.X - Position.X) < Stats.Reach + 12f && Math.Abs(target.Position.Y - Position.Y) < 16f)
         {
             world.HurtPlayer(target, damage, target.Position.X > Position.X ? 1f : -1f);
-            if (Kind == ZombieKind.Crawler)
+            if (Kind is ZombieKind.Crawler or ZombieKind.Swimmer)
             {
                 world.SlowPlayer(target, GrabSeconds);
             }
+            else if (Kind == ZombieKind.Drowned)
+            {
+                world.PoisonPlayer(target, ZombieRules.PoisonPerSecond, ZombieRules.PoisonSeconds);
+            }
+        }
+        else if (target == null)
+        {
+            HitParty(damage);
         }
     }
 }

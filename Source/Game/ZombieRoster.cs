@@ -22,6 +22,44 @@ public static class ZombieRoster
     public static bool IsSpecial(ZombieKind kind)
         => kind >= ZombieKind.Riot;
 
+    /// <summary>Returns whether a kind belongs to one of the later districts: it never comes from the group based pool, only from <see cref="DistrictPool"/> or an elite plan.</summary>
+    public static bool IsDistrictKind(ZombieKind kind)
+        => kind >= ZombieKind.Stalker;
+
+    /// <summary>Returns how much denser the zombies are in a district: nothing in the first two, then ten percent more for each district, at most sixty percent.</summary>
+    public static float DistrictDensity(District district)
+        => district <= District.Midtown ? 1f : Math.Min(1.6f, 1f + (0.1f * ((int)district - 1)));
+
+    /// <summary>Returns the share of special kinds in a later district for a setting, before the campaign group adds to it; the first two districts have none of their own.</summary>
+    public static float DistrictShare(ZombieSetting setting, District district)
+    {
+        if (district <= District.Midtown)
+        {
+            return 0f;
+        }
+
+        float basic = 0.3f + (0.04f * ((int)district - (int)District.Downtown));
+        return setting switch
+        {
+            ZombieSetting.Horde => Math.Min(0.75f, basic * 1.2f),
+            ZombieSetting.Building => basic * 0.8f,
+            _ => basic,
+        };
+    }
+
+    /// <summary>Returns the special kinds a district has and the odds among them. The first two districts keep the group based pool, the others have their own kinds from the start. Warden is never in a pool, and a hive mother never joins a horde.</summary>
+    public static IReadOnlyList<(ZombieKind Kind, float Weight)> DistrictPool(District district, int group)
+        => district switch
+        {
+            District.Suburbs or District.Midtown => Pool(group).Where(IsSpecial).Select(k => (k, SpecialWeight(k))).Where(p => p.Item2 > 0f).ToList(),
+            District.Downtown => [(ZombieKind.Stalker, 3f), (ZombieKind.Screamer, 2f)],
+            District.Medical => [(ZombieKind.Crawler, 3f), (ZombieKind.Bloater, 2f), (ZombieKind.Burned, 2f)],
+            District.Military => [(ZombieKind.Soldier, 3f), (ZombieKind.Drowned, 2f)],
+            District.Industrial => [(ZombieKind.Brute, 3f), (ZombieKind.HiveMother, 0.6f)],
+            District.Waterfront => [(ZombieKind.Swimmer, 3f), (ZombieKind.Grinder, 1f)],
+            _ => [(ZombieKind.Revenant, 1f)],
+        };
+
     /// <summary>Returns the first group at which a kind shows up.</summary>
     public static int UnlockGroup(ZombieKind kind)
         => kind switch
@@ -29,12 +67,15 @@ public static class ZombieRoster
             ZombieKind.Riot => 2,
             ZombieKind.Screamer or ZombieKind.Bloater => 3,
             ZombieKind.Crawler or ZombieKind.Burned => 4,
+            ZombieKind.Stalker => 3,
+            ZombieKind.Soldier or ZombieKind.Drowned or ZombieKind.HiveMother => 4,
+            ZombieKind.Swimmer or ZombieKind.Grinder or ZombieKind.Revenant or ZombieKind.Warden => 5,
             _ => 1,
         };
 
     /// <summary>Returns the kinds that can turn up at a group.</summary>
     public static IReadOnlyList<ZombieKind> Pool(int group)
-        => Enum.GetValues<ZombieKind>().Where(k => UnlockGroup(k) <= Clamp(group)).ToList();
+        => Enum.GetValues<ZombieKind>().Where(k => !IsDistrictKind(k) && UnlockGroup(k) <= Clamp(group)).ToList();
 
     /// <summary>Returns how much more health zombies have at a group: about six percent for each group past the first.</summary>
     public static float HealthFactor(int group)
@@ -51,6 +92,13 @@ public static class ZombieRoster
     /// <summary>Scales a zombie count for the group, rounding to nearest and never going past the cap unless the count already did.</summary>
     public static int Scale(int count, int group, int cap)
         => Math.Max(count, Math.Min(cap, (int)MathF.Round(count * DensityFactor(group))));
+
+    /// <summary>Scales a zombie count for the group and for how dense the district is; the first two districts scale exactly as <see cref="Scale(int, int, int)"/>.</summary>
+    public static int Scale(int count, int group, int cap, District district)
+    {
+        float density = DistrictDensity(district);
+        return Math.Max(count, Math.Min((int)MathF.Round(cap * density), (int)MathF.Round(count * DensityFactor(group) * density)));
+    }
 
     /// <summary>Returns the share of zombies in a setting that are of the special kinds unlocked so far.</summary>
     public static float SpecialShare(ZombieSetting setting, int group)
@@ -106,7 +154,76 @@ public static class ZombieRoster
         return basic < brute ? ZombieKind.Brute : basic < brute + runner ? ZombieKind.Runner : ZombieKind.Walker;
     }
 
+    /// <summary>Picks a kind for a setting, a district and a group from a roll between zero and one. The first two districts roll exactly as <see cref="Roll(ZombieSetting, int, float)"/>.</summary>
+    public static ZombieKind Roll(District district, ZombieSetting setting, int group, float roll)
+    {
+        if (district <= District.Midtown)
+        {
+            return Roll(setting, group, roll);
+        }
+
+        float share = Math.Max(DistrictShare(setting, district), SpecialShare(setting, group));
+        float clamped = Math.Clamp(roll, 0f, 0.99999f);
+        if (clamped < share)
+        {
+            List<(ZombieKind Kind, float Weight)> pool = DistrictPool(district, group).Where(p => setting != ZombieSetting.Horde || p.Kind != ZombieKind.HiveMother).ToList();
+            float point = clamped / share * pool.Sum(p => p.Weight);
+            foreach ((ZombieKind kind, float weight) in pool)
+            {
+                point -= weight;
+                if (point < 0f)
+                {
+                    return kind;
+                }
+            }
+
+            return pool[^1].Kind;
+        }
+
+        float runner = setting switch
+        {
+            ZombieSetting.Horde => 0.22f,
+            ZombieSetting.Building => 0.15f,
+            _ => 0.18f,
+        };
+        return (clamped - share) / (1f - share) < runner ? ZombieKind.Runner : ZombieKind.Walker;
+    }
+
     /// <summary>Returns whether a kind of zombie wakes up from lying or hiding rather than walking in the open.</summary>
     public static bool Ambushes(ZombieKind kind)
-        => kind == ZombieKind.Crawler;
+        => kind is ZombieKind.Crawler or ZombieKind.Stalker or ZombieKind.Swimmer;
+
+    /// <summary>Returns whether an ambusher waits out of sight, as a stalker does in the dark, instead of lying where it can be seen.</summary>
+    public static bool HidesInDark(ZombieKind kind)
+        => kind == ZombieKind.Stalker;
+
+    /// <summary>Returns how close a player has to come before a dormant zombie of a kind rises; a stalker also reacts to a flashlight from much further away.</summary>
+    public static float WakeRadius(ZombieKind kind, bool hidden, bool flashlight)
+        => kind switch
+        {
+            ZombieKind.Stalker => flashlight ? 150f : 72f,
+            ZombieKind.Swimmer => 84f,
+            ZombieKind.Crawler => 52f,
+            _ => hidden ? 40f : 48f,
+        };
+
+    /// <summary>Returns the factor on how far a zombie notices a player: a stalker sees a flashlight twice as far.</summary>
+    public static float DetectFactor(ZombieKind kind, bool flashlight)
+        => kind == ZombieKind.Stalker && flashlight ? 2f : 1f;
+
+    /// <summary>Returns the factor on speed a kind has in a kind of zone: a drowned zombie is half as fast again in the water of the sewers, a swimmer a quarter in the large sewer.</summary>
+    public static float WaterSpeed(ZombieKind kind, ZoneKind zone, AccessType access)
+    {
+        if (zone != ZoneKind.Tunnel)
+        {
+            return 1f;
+        }
+
+        return kind switch
+        {
+            ZombieKind.Drowned when access is AccessType.Sewer or AccessType.LargeSewer => 1.5f,
+            ZombieKind.Swimmer when access == AccessType.LargeSewer => 1.25f,
+            _ => 1f,
+        };
+    }
 }

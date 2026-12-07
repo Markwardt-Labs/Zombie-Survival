@@ -114,6 +114,11 @@ internal sealed partial class FigureRenderer
             legEndF = 1.0f;
             hemT = 0.2f;
         }
+        else if (Added)
+        {
+            (sleeveEndN, sleeveEndF, legEndN, legEndF, hemT, barefoot) = DistrictCut(look.Kind);
+        }
+
         bareShoulder = r.Randf() < 0.3f;
         bloodyMouth = r.Randf() < 0.6f;
         eyeGlint = r.Randf() switch
@@ -123,6 +128,8 @@ internal sealed partial class FigureRenderer
             _ => new Color(0.75f, 0.8f, 0.7f),
         };
         eyeGlint = riot ? new Color(1f, 0.25f, 0.2f) : screamer ? new Color(0.98f, 0.98f, 0.92f) : burned ? new Color(1f, 0.62f, 0.12f) : bloater ? new Color(0.85f, 0.9f, 0.3f) : eyeGlint;
+        eyeGlint = DistrictEye(look.Kind, eyeGlint);
+        shoes = DistrictShoes(look.Kind, shoes);
 
         FigureBlob[] Blobs(int stains, int wounds, int holes, float t0, float t1, float w0, float w1, float rmin, float rmax)
         {
@@ -138,7 +145,7 @@ internal sealed partial class FigureRenderer
 
         float big = brute ? 1.8f : 1f;
         torsoBlobs = Blobs(r.RandiRange(2, 4), r.Randf() < 0.6f ? 1 : 0, brute ? 0 : r.RandiRange(0, 2), 0.2f, 0.95f, -0.5f, 0.8f, 1.2f * big, 2.6f * big);
-        if (bloater)
+        if (bloater || look.Kind is FigureKind.Drowned or FigureKind.HiveMother)
         {
             torsoBlobs = Boils(r);
         }
@@ -188,6 +195,7 @@ internal sealed partial class FigureRenderer
         }
 
         DrawHairBack(b, pose, l);
+        DrawBackGear(b, l);
         DrawTorso(b, l);
         DrawHead(b, pose, l);
         DrawLeg(b, pose, l, true);
@@ -204,6 +212,7 @@ internal sealed partial class FigureRenderer
 
         DrawHand(b, pose, l, false);
         DrawHand(b, pose, l, true);
+        DrawHeld(b, pose, l);
         b.Outline();
         if (holding && !free && previous is not null)
         {
@@ -285,6 +294,11 @@ internal sealed partial class FigureRenderer
 
     private Color TorsoPaint(float t, float w, float len)
     {
+        if (Added)
+        {
+            return DistrictTorso(t, w, len);
+        }
+
         if (riot || bloater || burned)
         {
             return KindTorso(t, w, len);
@@ -520,6 +534,8 @@ internal sealed partial class FigureRenderer
             b.Capsule(knee, knee.Lerp(ankle, 0.35f), spec.ShinR * 1.4f, spec.ShinR * 1.3f, (t, w) => Dim(near, w > 0.4f ? riotPlate.Shadowed(0.25f) : t < 0.2f ? riotPlate.Lightened(0.12f) : riotPlate));
         }
 
+        DistrictLeg(b, near, knee, ankle);
+
         b.Capsule(heel, toe, spec.FootR, spec.FootR * 0.92f, (t, w) =>
         {
             Color c = bare ? SkinShadow(0.06f) : w > 0.45f ? shoes.Shadowed(0.4f) : t > 0.82f ? shoes.Lightened(0.14f) : shoes;
@@ -552,6 +568,8 @@ internal sealed partial class FigureRenderer
         {
             b.Capsule(l.Shoulder, l.Shoulder + new Vector2(0.5f, 0.5f), 3.1f, 3.1f, (t, w) => w < -0.3f ? riotPlate.Shadowed(0.3f) : w > 0.4f ? riotPlate.Lightened(0.14f) : riotPlate);
         }
+
+        DistrictShoulders(b, l);
 
         b.End(0.3f);
     }
@@ -746,10 +764,13 @@ internal sealed partial class FigureRenderer
 
         DrawHairFront(b, tilt, c, hs, W);
         DrawHeadwear(b, tilt, c, hs);
+        DrawAccessory(b, tilt, c, hs);
         if (riot)
         {
             DrawHelmet(b, pose, tilt, c, hs);
         }
+
+        DrawDistrictHead(b, tilt, c, hs);
     }
 
     private static float Sq(float v) => v * v;

@@ -165,13 +165,13 @@ public class SurvivorTests(Node testScene) : TestClass(testScene)
         roster.TrySetRole(1, SurvivorRole.Medic).ShouldBeFalse();
         SurvivorMember member = roster.Find(1)!;
         List<SurvivorRole> seen = [];
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < 8; i++)
         {
-            member.Role = roster.NextRole(member);
+            member.Role = roster.NextRole(member, "Ann");
             seen.Add(member.Role);
         }
 
-        seen.ShouldBe([SurvivorRole.Guard, SurvivorRole.Farmer, SurvivorRole.Idle, SurvivorRole.Guard, SurvivorRole.Farmer, SurvivorRole.Idle]);
+        seen.ShouldBe([SurvivorRole.Guard, SurvivorRole.Farmer, SurvivorRole.Party, SurvivorRole.Idle, SurvivorRole.Guard, SurvivorRole.Farmer, SurvivorRole.Party, SurvivorRole.Idle]);
     }
 
     [Test]
@@ -315,5 +315,22 @@ public class SurvivorTests(Node testScene) : TestClass(testScene)
         loaded.HasRecruited(4).ShouldBeTrue();
         loaded.Add(Meet(4)).ShouldBeFalse();
         loaded.IsManned(2).ShouldBeTrue();
+    }
+
+    [Test]
+    public void AnOutpostOnlyLinksTheNetworkWhileItsKeeperStays()
+    {
+        CampaignState campaign = new(new Dictionary<SourceKind, int> { [SourceKind.Food] = 2 }, id => new Vector2(id * 1000f, 0));
+        SurvivorRoster roster = new(campaign);
+        campaign.IsManned = roster.IsManned;
+        campaign.SetBase(0);
+        campaign.AddOutpost(1);
+        campaign.IsConnected(SourceKind.Food).ShouldBeFalse();
+        roster.Add(Meet(1));
+        roster.TrySetRole(1, SurvivorRole.Outpost, 1).ShouldBeTrue();
+        campaign.IsConnected(SourceKind.Food).ShouldBeTrue();
+        roster.Remove(1);
+        campaign.IsConnected(SourceKind.Food).ShouldBeFalse();
+        campaign.Unmanned().ShouldBe([1]);
     }
 }

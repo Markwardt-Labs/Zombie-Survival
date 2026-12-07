@@ -46,6 +46,9 @@ public sealed record FigureLook
     /// <summary>Gets the headwear: 0 none, 1 cap, 2 beanie.</summary>
     public int Headwear { get; init; }
 
+    /// <summary>Gets the specialist extra: 0 none, 1 goggles, 2 hard hat, 3 helmet, 4 bandana.</summary>
+    public int Accessory { get; init; }
+
     public int Seed { get; init; }
 
     public static FigureLook RandomZombie(FigureKind kind, int seed)
@@ -64,7 +67,7 @@ public sealed record FigureLook
         if (added)
         {
             female = false;
-            hairStyle = kind switch { FigureKind.Screamer => 2, FigureKind.Bloater => hairStyle % 2, FigureKind.Crawler => hairStyle, _ => 0 };
+            hairStyle = kind switch { FigureKind.Screamer => 2, FigureKind.Bloater => hairStyle % 2, FigureKind.Crawler => hairStyle, FigureKind.Drowned => 2, _ => 0 };
         }
 
         return new FigureLook

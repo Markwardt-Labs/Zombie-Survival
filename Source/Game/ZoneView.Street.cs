@@ -27,7 +27,7 @@ public sealed partial class ZoneView
     /// <summary>Builds the stretch of street around a player and drops the stretch far behind. The first call after the view was empty, or after a jump, builds everything wanted at once; otherwise one chunk is built per call so walking never stalls.</summary>
     public void UpdateChunks(float focusX)
     {
-        if (Zone.Kind != ZoneKind.Street)
+        if (!Zone.IsStreetLike)
         {
             return;
         }
@@ -76,6 +76,12 @@ public sealed partial class ZoneView
 
     private void BuildChunk(int index)
     {
+        if (Zone.Kind == ZoneKind.Tunnel)
+        {
+            BuildTunnelChunk(index);
+            return;
+        }
+
         (float x0, float x1) = StreetChunking.Span(index, Zone.Width);
         DrawLayer ground = new(layer => PaintChunk(layer, index, x0, x1), -5);
         AddChild(ground);
@@ -114,8 +120,13 @@ public sealed partial class ZoneView
                     AddGateVisual(gate, GateStyle.Flush, new Vector2(gate.Position, fenceFoot), new Rect2(-18, -24, 36, 14), Vector2.Zero, false, items);
                     items.GetChild(items.GetChildCount() - 1).Set("z_index", -1);
                     break;
+                case GateKind.SubwayEntrance or GateKind.StationStairs or GateKind.RubbleEdge or GateKind.Manhole or GateKind.LargeSewer or GateKind.Catacomb:
+                    AddAccessGate(gate, items);
+                    break;
             }
         }
+
+        AddRubble(items, Inside);
 
         foreach (StreetProp prop in Zone.StreetProps.Where(p => Inside(p.Position.X)))
         {
@@ -124,6 +135,10 @@ public sealed partial class ZoneView
             if (prop.Id == "trash_can" && SeededRandom.From(prop.Seed, 77).Chance(0.4f))
             {
                 chunk.Fires.Add(AddFire(items, prop.Position, 100f, 1f, false, prop.Seed));
+            }
+            else if (prop.Id == "fire_barrel" && Zone.District >= District.Downtown)
+            {
+                AddBarrelFire(chunk, items, prop);
             }
         }
 
@@ -211,6 +226,8 @@ public sealed partial class ZoneView
             Vector2 at = new(scatter.Range(low, high), scatter.Range(CityMap.FloorTop + 6, CityMap.FloorBottom - 6));
             layer.DrawTexture(decal, at - (decal.GetSize() / 2f));
         }
+
+        PaintDistrictGround(layer, index, x0, x1);
     }
 
     private void BuildManorFrontage()

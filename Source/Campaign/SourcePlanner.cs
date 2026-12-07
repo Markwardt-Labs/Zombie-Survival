@@ -4,20 +4,14 @@ namespace Markwardt.ZombieSurvival;
 public static class SourcePlanner
 {
     /// <summary>Returns the building id of every source whose district exists, each in a different building.</summary>
-    public static Dictionary<SourceKind, int> Plan(IReadOnlyList<BuildingInfo> buildings, int seed)
+    public static Dictionary<SourceKind, int> Plan(IReadOnlyList<BuildingInfo> buildings, int seed, Func<int, District> districtOfZone)
     {
         Dictionary<SourceKind, int> sites = [];
         HashSet<int> taken = [];
         foreach (SourceDef def in SourceCatalog.All)
         {
-            List<int> streets = SourceCatalog.StreetsOf(def.District).ToList();
-            if (streets.Count == 0)
-            {
-                continue;
-            }
-
             SeededRandom random = SeededRandom.From(seed, 91, (int)def.Kind);
-            List<BuildingInfo> inDistrict = buildings.Where(b => !b.IsManor && streets.Contains(b.Street) && !taken.Contains(b.Id)).ToList();
+            List<BuildingInfo> inDistrict = buildings.Where(b => !b.IsManor && districtOfZone(b.Street) == def.District && !taken.Contains(b.Id)).ToList();
             BuildingInfo? chosen = null;
             foreach (BuildingType type in def.Buildings)
             {

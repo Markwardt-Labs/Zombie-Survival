@@ -49,7 +49,7 @@ public static class SurvivorPlanner
         return round == 0 ? list[index] : $"{list[index % list.Count]} {round + 1}";
     }
 
-    private static (ZoneInfo Zone, Vector2 Spot) Place(BuildingInfo building, IReadOnlyList<ZoneInfo> zones, SeededRandom random)
+    internal static (ZoneInfo Zone, Vector2 Spot) Place(BuildingInfo building, IReadOnlyList<ZoneInfo> zones, SeededRandom random)
     {
         List<ZoneInfo> rooms = building.Rooms.Select(id => zones[id]).ToList();
         List<ZoneInfo> ground = rooms.Where(r => r.Level == 0).ToList();

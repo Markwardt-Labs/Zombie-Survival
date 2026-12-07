@@ -19,4 +19,6 @@ public enum ContainerKind
     Bookcase,
     Counter,
     Trunk,
+    Armory,
+    Lab,
 }

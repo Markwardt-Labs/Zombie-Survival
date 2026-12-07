@@ -98,6 +98,8 @@ public partial class GameWorld : Node2D
         UpdateMusic(dt);
         UpdateManorGate();
         UpdateSurvivors(dt);
+        UpdateTransport();
+        UpdateParty(dt);
         UpdateInteraction(dt);
         EnsureView(Local.Zone).UpdateChunks(Local.Position.X);
         UpdateCamera(dt);
@@ -117,9 +119,12 @@ public partial class GameWorld : Node2D
         if (IsHost)
         {
             HostTick(dt);
+            HostHostileTick(dt);
+            HostPartyTick(dt);
         }
 
         ClientTick(dt);
+        TickWorldEvents(dt);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -147,6 +152,11 @@ public partial class GameWorld : Node2D
         else if (@event.IsActionPressed(GameInput.People) && !Local.Dead)
         {
             Hud.TogglePeople();
+            GetViewport().SetInputAsHandled();
+        }
+        else if (@event.IsActionPressed(GameInput.Party) && !InputBlocked)
+        {
+            TogglePartyHold();
             GetViewport().SetInputAsHandled();
         }
         else if (@event.IsActionPressed(GameInput.Flashlight) && !InputBlocked)
@@ -280,6 +290,8 @@ public partial class GameWorld : Node2D
 
         InitCampaign();
         InitSurvivors();
+        InitHostiles();
+        InitElites();
         if (save != null)
         {
             ApplySave(save);
@@ -295,6 +307,7 @@ public partial class GameWorld : Node2D
         switch (zone.Kind)
         {
             case ZoneKind.Street:
+            case ZoneKind.Tunnel:
                 target = new Vector2(CameraX(zone), CityMap.ZoneHeight / 2f);
                 break;
             case ZoneKind.Yard:
@@ -338,7 +351,7 @@ public partial class GameWorld : Node2D
             }
         }
 
-        Hud.SetIndoors(City.Zones[zone].IsRoom);
+        Hud.SetIndoors(City.Zones[zone].IsRoom || City.Zones[zone].Kind == ZoneKind.Tunnel);
         camera.ForceUpdateScroll();
     }
 

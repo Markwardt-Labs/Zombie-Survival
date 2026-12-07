@@ -1,6 +1,6 @@
 # Survivors
 
-Survivors are NPCs the player recruits. They are not walking characters: once recruited a survivor lives in the base conceptually and only exists as a roster entry with a role.
+Survivors are NPCs the player recruits; specialists are a separate kind (below). Once recruited a survivor lives in the base conceptually and only exists as a roster entry with a role, except one with the Party role, who walks with a player as a figure.
 
 ## Encounters
 
@@ -18,7 +18,7 @@ Standing next to a survivor shows `E  Talk to NAME` (free), `E  Recruit NAME (2 
 
 Capacity is 2, plus 3 with the Food source connected, plus 1 per claimed outpost; it only stops recruiting and never evicts.
 
-Roles: Idle, Guard, Crafter, Medic, Farmer, Engineer, Outpost. Crafter needs the Materials source connected, Medic Medicine, Farmer Food, Engineer Parts, Guard is always open, and Outpost needs a claimed outpost with no keeper (one keeper per outpost; `IsManned(building)`). A role whose source is lost stops working but stays assigned; a keeper whose outpost is given up goes idle. A matching trade (Farmer or Cook as farmer, Nurse as medic, Mechanic as engineer, Carpenter as crafter, Soldier as guard, Scout at an outpost) counts double.
+Roles: Idle, Guard, Crafter, Medic, Farmer, Engineer, Outpost, Party (a leader takes up to 3 out with them, see `Docs/Components/Party.md`). Crafter needs the Materials source connected, Medic Medicine, Farmer Food, Engineer Parts, Guard is always open, and Outpost needs a claimed outpost with no keeper (one keeper per outpost; `IsManned(building)`). A role whose source is lost stops working but stays assigned; a keeper whose outpost is given up goes idle. A matching trade (Farmer or Cook as farmer, Nurse as medic, Mechanic as engineer, Carpenter as crafter, Soldier as guard, Scout at an outpost) counts double.
 
 ## Effects
 
@@ -29,3 +29,11 @@ Every 180 s the roster eats one item per two survivors (rounded up) from the sta
 ## People panel
 
 The N key opens `GameHud.People`: capacity, one row per survivor (name, trade, a role button that cycles through open roles, an outpost chooser while on the Outpost role, Dismiss), the reasons locked roles are locked, and the totals above. Role and dismiss requests go to the host (`RpcSurvivorAction`).
+
+## Specialists
+
+Four specialists (`Specialist`: Scientist, Engineer, Demolitions, Scout) wait in four different buildings in the suburbs, midtown and downtown (`SpecialistPlanner`, spread over the districts that exist, seeded, clear of regular survivor buildings). Each has a fixed name from `SpecialistCatalog`, a personality line, an outfit and a distinct accessory (goggles, hard hat, helmet, bandana; `SurvivorLook.Accessory`, drawn by `FigureRenderer.DrawAccessory`) and costs 2 to 3 items, sometimes including a medkit or adrenaline shot. Their encounter id is `SpecialistCatalog.IdBase` plus the kind and `SurvivorEncounter.Building` is where they wait. They are not shown, cannot be talked to and are refused until the Communications source is connected (`CampaignState.SpecialistsKnown`); a radio notice tells when they can be found. Recruiting works like a regular survivor but ignores the capacity. They are `SurvivorMember`s with `Specialist` set, are saved and synced with the roster, eat like everyone and leave after 3 missed meals.
+
+A specialist has a fixed job and no role: the scientist runs the labs, the engineer counts as engineer level 2 and is needed for the Handcar Line and Boatyard, demolitions clears rubble and the scout leads through catacombs (the last two are exposed through `GameWorld.HasSpecialist` for the district stages). The People panel lists them in their own section below the survivors. `Count` is everyone on the roster, `RegularCount` is what the capacity limits and the survivor objectives count.
+
+An outpost keeper keeps the route alive: see Network in the Campaign doc. The infirmary doubles `MedicHealing`.

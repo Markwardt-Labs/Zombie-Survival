@@ -1,0 +1,24 @@
+# Hostile survivors
+
+One organized rival group of human survivors, separate from the zombies. Zombies ignore them and they ignore zombies. They are drawn with the normal figure art (`HostileArt`) in their own gear: a dark jacket, maroon trousers and a maroon beanie, and for a leader a dark red jacket and a cap, each with a bat, pipe, machete or crowbar in hand (`HostileStats.WeaponItem`).
+
+## Ranks and stats
+
+`HostileStats` is the one table to tune: scout (38 health), raider (55) and leader (120, shrugs off 60 percent of knockback), with speed, damage, swing cooldown, reach, detection radius and door damage. Health grows with the group as zombie health does. Hostiles walk, chase players in the same street, swing at them (hurting through `GameWorld.HurtPlayer`) and never enter buildings. Players hit them with the same melee resolution as zombies (`HostResolveAttack`); a body lies 5 minutes and fades out in its last 6 seconds. A scout or raider that is not a leader or camp member runs away once half dead (most of the time). A kill drops one to three stacks of food, medicine or materials, and sometimes the weapon, straight into the killer's bag (`HostileDrops`); leaders carry better things.
+
+## Bands
+
+`HostileBand` groups hostiles with one purpose, and a hostile that finds a player calls the rest of its band within 520 px.
+
+- Scouts: from group 3, while there is a claimed outpost, every 6 to 10 minutes (12 percent shorter per group past 3, `HostilePlan.ScoutInterval`) two or three scouts appear in the outpost's street 420 to 800 px from its door, with a banner. They walk to the door and bash it like zombies do, and chase any player who comes near.
+- Taking an outpost: when a scout reaches the door and no player is within 700 px (or inside the building) the fight is settled at once by a roll; otherwise it is played out. An outpost with no keeper is taken once its door breaks or after 25 seconds of bashing. A manned one holds against the roll `HostilePlan.HoldChance` (15 percent, plus 20 per watch point of the keeper, plus 12 per barricade on the door, minus 6 per scout past two, at most 90) when the door breaks or the fight is settled. A held outpost drives the scouts off; a lost one is given up with a red banner (`LoseOutpost`) and must be claimed again. Taking an outpost sometimes (15 percent) also carries off 8 percent of every item in the base storage.
+- Ambush: from group 3, when two or more players are in the same street within 500 px of each other, with a 10 minute cooldown (the first after 5 minutes) and a 30 percent chance on each check every 5 seconds, a leader and three or four raiders appear 400 to 520 px ahead of the party and go for them.
+- Camps: the enemy holds the Industrial Zone (from group 4) and Old Town (from group 5). `HostilePlanner` puts three to five camp members (the first a leader) around the building of the first source of each district from the seed. They stand guard, attack players within about 220 px of the post, chase no further than 380 px from it and walk back. They are placed when a player is within 1100 px in the street and removed again when nobody is within 1800 px; killed ones are never placed again.
+
+## Control
+
+`HostileRoster.Control(district)` is true while any camp member of the district lives. `CampaignState.HeldByHostiles` is set to it, so `IsConnected` (and group completion) treats the sources of a held district as not connected. Killing every camp member frees the district with a banner. The killed camp ids and the count of lost outposts are saved in `SaveData.Hostiles`, sent in the welcome message and broadcast by `RpcHostileData` when a district is freed or an outpost lost. Districts the city does not have get no camp. Bands and timers are not saved.
+
+## Network
+
+The host runs all of it (`GameWorld.HostHostileTick`). Hostiles are sent to the other machines 15 times a second on the zombie channel (`RpcHostiles`: id, rank, look, zone, position, state, facing, health or corpse fade), and clients show them as puppets.

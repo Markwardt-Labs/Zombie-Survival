@@ -235,8 +235,14 @@ public partial class AutoPilot : Node
             case "combat":
                 await Combat(world);
                 break;
+            case "hostiles":
+                await Hostiles(world);
+                break;
             case "zombietypes":
                 await ZombieTypes(world);
+                break;
+            case "districtzombies":
+                await DistrictZombies(world);
                 break;
             case "horde":
                 await Horde(world);
@@ -301,6 +307,9 @@ public partial class AutoPilot : Node
             case "hide":
                 await Hide(world);
                 break;
+            case "finalraid":
+                await FinalRaid(world);
+                break;
             case "basepanel":
                 await BasePanel(world);
                 break;
@@ -309,6 +318,21 @@ public partial class AutoPilot : Node
                 break;
             case "survivors":
                 await SurvivorsTour(world);
+                break;
+            case "districts":
+                await Districts(world);
+                break;
+            case "specialists":
+                await Specialists(world);
+                break;
+            case "districtrooms":
+                await DistrictRooms(world);
+                break;
+            case "events":
+                await Events(world);
+                break;
+            case "party":
+                await PartyTour(world);
                 break;
             case "brace":
                 await Brace(world);

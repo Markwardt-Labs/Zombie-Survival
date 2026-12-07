@@ -18,7 +18,7 @@ internal sealed class FacadeContext
         // No power: windows are never lit. The roll is kept so later random draws stay stable.
         Rng.Randf();
         LitChance = 0f;
-        Name = FacadePainter.BusinessName(spec.Kind, spec.Seed);
+        Name = spec.Name ?? FacadePainter.BusinessName(spec.Kind, spec.Seed);
         DoorW = 28;
     }
 

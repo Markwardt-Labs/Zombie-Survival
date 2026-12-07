@@ -98,9 +98,9 @@ public partial class PlayerActor : Node2D
         UpdateBeam();
     }
 
-    public float Noise => Dead || IsHiding ? 0 : sprite.Clip == AnimClip.Attack ? 240 : sprinting ? 150 : moving ? 80 : 36;
+    public float Noise => Dead || IsHiding ? 0 : sprite.Clip == AnimClip.Attack ? Math.Max(240f, Bag.Equipped?.Def.Loudness ?? 0f) : (sprinting ? 150 : moving ? 80 : 36) * (moving || sprinting ? world.Campaign.NoiseMultiplier : 1f);
 
-    public float Reach => Bag.Equipped?.Def.Reach ?? Unarmed.Reach;
+    public float Reach => (Bag.Equipped?.Def.Reach ?? Unarmed.Reach) + world.Campaign.ReachBonus;
 
     /// <summary>Gets whether the player is within a swing or has just been hurt and cannot be hit again yet.</summary>
     public bool Protected => invulnerable > 0f;
@@ -203,7 +203,7 @@ public partial class PlayerActor : Node2D
 
     /// <summary>Restores health, up to the maximum.</summary>
     public void Heal(float amount)
-        => Health = Math.Min(MaxHealth, Health + amount);
+        => Health = Math.Min(world.MaxHealthNow, Health + amount);
 
     /// <summary>Brings a dead player back with some health.</summary>
     public void Revive(Vector2 position, int zone, float health)
@@ -287,11 +287,11 @@ public partial class PlayerActor : Node2D
             staminaDelay = Math.Max(0, staminaDelay - dt);
             if (staminaDelay <= 0f)
             {
-                Stamina = Math.Min(MaxStamina, Stamina + (22f * dt));
+                Stamina = Math.Min(MaxStamina, Stamina + (22f * dt * world.Campaign.StaminaMultiplier * world.EventStamina));
             }
         }
 
-        float speed = sprinting ? 1.62f : 1f;
+        float speed = (sprinting ? 1.62f : 1f) * SpeedFactor;
         if (slowTime > 0f)
         {
             speed *= 0.5f;

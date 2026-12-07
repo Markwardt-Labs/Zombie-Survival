@@ -21,6 +21,10 @@ public static class ContractRules
     /// <summary>Gets the highest level.</summary>
     public static int MaxLevel => Thresholds.Length;
 
+    /// <summary>Returns how many levels the titles list shows: the ones reached and the next.</summary>
+    public static int ShownLevels(int level)
+        => Math.Min(MaxLevel, Math.Max(1, level) + 1);
+
     /// <summary>Returns the level of an amount of reputation.</summary>
     public static int LevelOf(int reputation)
     {

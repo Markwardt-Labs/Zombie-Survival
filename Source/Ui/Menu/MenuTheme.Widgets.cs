@@ -92,7 +92,7 @@ public static partial class MenuTheme
     }
 
     /// <summary>Creates a tab for the strip: its icon and, unless compact or inactive in compact mode, its name and hotkey.</summary>
-    public static Button TabButton(MenuTab tab, bool active, bool compact, string hint, Action pressed)
+    public static Button TabButton(MenuTab tab, bool active, bool compact, string hint, Action pressed, bool fresh = false)
     {
         bool showName = !compact || active;
         string title = MenuTabs.Title(tab);
@@ -121,6 +121,12 @@ public static partial class MenuTheme
         button.AddThemeColorOverride("icon_normal_color", active ? Colors.White : new Color(0.72f, 0.68f, 0.6f));
         button.AddThemeColorOverride("icon_hover_color", Colors.White);
         button.Pressed += pressed;
+        if (fresh)
+        {
+            ColorRect dot = new() { Color = new Color(1f, 0.82f, 0.3f), MouseFilter = Control.MouseFilterEnum.Ignore, AnchorLeft = 1f, AnchorRight = 1f, OffsetLeft = -7f, OffsetRight = -3f, OffsetTop = 2f, OffsetBottom = 6f };
+            button.AddChild(dot);
+        }
+
         return button;
     }
 

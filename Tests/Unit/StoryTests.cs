@@ -342,7 +342,8 @@ public class StoryTests(Node testScene) : TestClass(testScene)
         epilogue.Stats.ShouldContain(s => s.Label == "Deaths" && s.Value == "2");
         epilogue.Stats.ShouldContain(s => s.Label == "Survivors at the base" && s.Value == "4");
         epilogue.Stats.ShouldContain(s => s.Label == "Difficulty" && s.Value == "Hard");
-        epilogue.Achievements.ShouldContain("14 of 30");
+        epilogue.Achievements.ShouldContain("14");
+        epilogue.Achievements.ShouldNotContain(" of ");
         epilogue.Credits.ShouldContain(c => c.Contains("procedural art and sound, built with Godot", StringComparison.OrdinalIgnoreCase));
     }
 

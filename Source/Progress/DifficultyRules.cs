@@ -13,7 +13,7 @@ public sealed record DifficultyRules
         {
             Level = DifficultyLevel.Easy,
             Name = "Easy",
-            Description = "Weaker zombies in fewer numbers, more loot, gentler raids.",
+            Description = "Weaker zombies in fewer numbers, more loot, gentler dangers.",
             ZombieHealth = 0.8f,
             ZombieDensity = 0.8f,
             DetectRange = 0.85f,
@@ -29,7 +29,7 @@ public sealed record DifficultyRules
         {
             Level = DifficultyLevel.Hard,
             Name = "Hard",
-            Description = "Tougher zombies in greater numbers who notice you sooner, less loot, bigger and more frequent raids.",
+            Description = "Tougher zombies in greater numbers who notice you sooner, less loot, harsher dangers.",
             ZombieHealth = 1.25f,
             ZombieDensity = 1.2f,
             DetectRange = 1.15f,
@@ -44,7 +44,7 @@ public sealed record DifficultyRules
         {
             Level = DifficultyLevel.Nightmare,
             Name = "Nightmare",
-            Description = "Brutal zombies in swarms, scarce loot, relentless raids and enemy survivors.",
+            Description = "Brutal zombies in swarms, scarce loot, relentless dangers.",
             ZombieHealth = 1.6f,
             ZombieDensity = 1.4f,
             DetectRange = 1.3f,

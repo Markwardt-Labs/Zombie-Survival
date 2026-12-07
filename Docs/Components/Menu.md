@@ -1,11 +1,11 @@
 # Menu
 
-Tab opens one themed game menu (`MenuShell`, held by `GameHud`) with nine tabs: Character, Inventory, Crafting, Skills, Journal, Map, People, Base and Settings. It replaces the separate inventory, survey, people, skills, journal, character and settings panels. The world keeps running while it is open (the game is not paused, so peers keep playing), input is blocked through `GameHud.AnyPanelOpen`, and the menu closes when the local player dies. The player is not protected while it is open.
+Tab opens one themed game menu (`MenuShell`, held by `GameHud`) with up to nine tabs: Character, Inventory, Crafting, Skills, Journal, Map, People, Base and Settings. Only Character, Inventory and Settings exist at the start; the rest appear when found (`Docs/Components/Discovery.md`), keep their order, and a new one carries a small dot until opened. It replaces the separate inventory, survey, people, skills, journal, character and settings panels. The world keeps running while it is open (the game is not paused, so peers keep playing), input is blocked through `GameHud.AnyPanelOpen`, and the menu closes when the local player dies. The player is not protected while it is open.
 
 ## Opening and navigation
 
-- Tab opens the menu on the tab used last (`MenuMemory`, Character the first time in a session); Tab or Esc closes it. A and D, the arrow keys or the mouse wheel over the tab strip change tab (wrapping); the tabs can be clicked.
-- I, K, J, B and N (the `inventory`, `skills`, `journal`, `survey` and `people` actions) open the matching tab and close the menu when it is already shown (`MenuTabs.Hotkey`). The `menu` action is Tab; the gamepad Y button opens the menu too. `inventory` is bound to I only.
+- Tab opens the menu on the tab used last (`MenuMemory`, Character the first time in a session); Tab or Esc closes it. A and D, the arrow keys or the mouse wheel over the tab strip change tab (wrapping, skipping tabs not yet found); the tabs can be clicked.
+- I, K, J, B and N (the `inventory`, `skills`, `journal`, `survey` and `people` actions) open the matching tab and close the menu when it is already shown (`MenuTabs.Hotkey`); the key of a tab that is not found does nothing. The `menu` action is Tab; the gamepad Y button opens the menu too. `inventory` is bound to I only.
 - The public `GameHud` calls (`ToggleInventory`, `TogglePeople`, `ToggleSkills`, `ToggleJournal`, `ToggleSurvey`, `OpenCharacter`, `OpenSettings`, `OpenJournalTab`, `OpenJournalNote`, `OpenJournalRequests`, `OpenJournalRadio`, `OpenJournalContracts`, `CloseOpenPanel`) route to the tabs. Opening a context modal (trade, stash, base projects or research, mods bench, contract board, story, ending, ledger) closes the menu, and opening the menu closes the modal. The modals share the menu palette (`UiKit` and `ModalPanel` use `MenuTheme`).
 - Tab labels and the footer hints come from `KeyBindings.Label`; the footer hides with the Show key hints setting.
 
@@ -17,9 +17,9 @@ Tab opens one themed game menu (`MenuShell`, held by `GameHud`) with nine tabs: 
 
 - Character: portrait, health, stamina and armor bars, status cards (`CharacterModel`: sick, hurt) and the look summary. Change appearance swaps the page for the `CharacterEditor` (compact, with a live preview), Apply and Cancel. Nothing changes until Apply; then the sprite updates, the look is saved in the settings like the main menu's and sent to the peers by the existing look RPC (`GameWorld.ChangeLook`). Worn armor and the weapon are kept (`AppearanceDraft`).
 - Inventory: the survivor with the Head, Body and Hand slots, the 16 slot bag grid, and the details of the selected item with Use or Equip, Reload, Recipes, Discard, Take off, and a row that moves the item to quick slot 1 to 8 (`InventoryModel`, `Inventory.Swap`).
-- Crafting: recipes grouped by category with filter chips and a Can make now toggle (`CraftingModel`). Rows are colored Ready, Short or Locked; the detail shows each ingredient as have over need, the station requirements and the reason a recipe cannot be made (`CraftBlocker`). Crafting itself still needs the base.
-- Skills, Journal (seven sub pages in a left list), Map (the survey) and People reuse the builders of the old panels.
-- Base: a read-only overview (place, guard strength, storage, projects, outposts, route risk) with buttons that open the Base panel and the storage as modals.
+- Crafting: the recipes the player knows, grouped by category, with filter chips and a Can make now toggle once the list is long (`CraftingModel`). Rows are colored Ready, Short or Locked; the detail shows each ingredient as have over need, the station requirements and the reason a recipe cannot be made (`CraftBlocker`). Crafting itself still needs the base.
+- Skills, Journal (up to seven sub pages in a left list, each shown once it has content, named without counts), Map (the survey) and People reuse the builders of the old panels.
+- Base: a read-only overview (place, guard strength, storage, the projects built and ready, outposts, route risk) with buttons that open the Base panel and the storage as modals.
 - Settings: Resume, Save game and Leave to menu above the shared `SettingsForm` and key bindings, embedded so it fills the page.
 
 ## Look and scale

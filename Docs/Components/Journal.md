@@ -1,6 +1,6 @@
 # Journal
 
-The J key opens the Journal tab of the game menu (`JournalPage`, `Docs/Components/Menu.md`) with seven sub pages: the open survivor requests, the notes the player has read, the stats, awards and hints described in `Docs/Components/Progress.md`, the radio broadcasts of `Docs/Components/Story.md` and the Jobs tab of `Docs/Components/Contracts.md`.
+The J key opens the Journal tab of the game menu (`JournalPage`, `Docs/Components/Menu.md`) with up to seven sub pages, each listed only once it has content (`Docs/Components/Discovery.md`) and with no counts in its name: the open survivor requests, the notes the player has read, the stats, awards and hints described in `Docs/Components/Progress.md`, the radio broadcasts of `Docs/Components/Story.md` and the Jobs tab of `Docs/Components/Contracts.md`.
 
 ## Survivor requests
 
@@ -17,6 +17,6 @@ Every two seconds the host checks the requests (`RequestRules.IsMet`): fetch, me
 
 ## Found notes
 
-There are 60 hand written notes (`NoteCatalog`, texts in `NoteTexts`): 28 of the story of the outbreak told by different people across the eight districts, 20 of practical advice and 12 map notes. Each is an item with its own id `note01` to `note60` (`ItemCatalogNotes`; they and the keepsake are reachable through `ItemCatalog.Get` and `Exists` but are not in `ItemCatalog.All`) with one shared paper icon. `LootTable.Roll` adds a note to a search with a small chance (`NoteCatalog.Chance`: 2 to 12 percent by container kind, 1.6 times in libraries, offices, schools and churches, 1.3 in banks and police stations, at most 20 percent). When loot arrives, a note the player already read is swapped for the next unread one.
+There are hand written notes (`NoteCatalog`, texts in `NoteTexts`): the story of the outbreak told by different people across the districts, practical advice and map notes. Each is an item with its own id `note01` to `note60` (`ItemCatalogNotes`; they and the keepsake are reachable through `ItemCatalog.Get` and `Exists` but are not in `ItemCatalog.All`) with one shared paper icon. `LootTable.Roll` adds a note to a search with a small chance (`NoteCatalog.Chance`: 2 to 12 percent by container kind, 1.6 times in libraries, offices, schools and churches, 1.3 in banks and police stations, at most 20 percent). When loot arrives, a note the player already read is swapped for the next unread one.
 
-Using a note from the bag (`GameWorld.ReadNote`) consumes it, adds it to the journal and opens the Notes tab at it. A map note also picks a building that holds a survivor who is not recruited yet (`NoteRules.MapTarget`, the same for a seed and a note), shows `The note mentions a survivor hiding in NAME on STREET` and keeps the building in the journal entry, marked as a map. The read notes are saved in `PlayerSave.Notes`.
+Using a note from the bag (`GameWorld.ReadNote`) consumes it, adds it to the journal and opens the Notes tab at it. A map note also picks a building that holds a survivor who is not recruited yet (`NoteRules.MapTarget`, the same for a seed and a note), shows `The note mentions a survivor hiding in NAME on STREET` and keeps the building in the journal entry, marked as a map. The read notes are saved in `PlayerSave.Notes`. Only read notes are listed, with no total.

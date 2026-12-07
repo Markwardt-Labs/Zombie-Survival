@@ -39,7 +39,7 @@ public static class EpilogueBuilder
             Lines = lines,
             Survivors = SurvivorsLine(input),
             Stats = Stats(input),
-            Achievements = $"Achievements unlocked: {input.Achievements} of {input.AchievementsTotal}",
+            Achievements = $"Achievements unlocked: {input.Achievements}",
             Credits = Credits,
         };
     }
@@ -109,7 +109,7 @@ public static class EpilogueBuilder
 
         return input.CampsFreed >= input.CampsTotal
             ? "Every camp of the Ashen was broken, and Warden Voss spoke no more on his band."
-            : $"{input.CampsFreed} of {input.CampsTotal} camps of the Ashen were broken, and the voice of Warden Voss grew thin.";
+            : input.CampsFreed == 1 ? "One camp of the Ashen was broken, and the voice of Warden Voss grew thin." : $"{input.CampsFreed} camps of the Ashen were broken, and the voice of Warden Voss grew thin.";
     }
 
     private static string OutpostLine(EpilogueInput input)
@@ -158,8 +158,8 @@ public static class EpilogueBuilder
             ("Deaths", input.Deaths.ToString(System.Globalization.CultureInfo.InvariantCulture)),
             ("Zombies put down", input.Kills.ToString(System.Globalization.CultureInfo.InvariantCulture)),
             ("Survivors at the base", $"{input.Survivors.Count + input.Specialists.Count}"),
-            ("Enemy camps freed", $"{input.CampsFreed} of {input.CampsTotal}"),
-            ("Districts visited", $"{input.DistrictsVisited} of {input.DistrictsTotal}"),
+            ("Enemy camps freed", input.CampsFreed.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            ("Districts visited", input.DistrictsVisited.ToString(System.Globalization.CultureInfo.InvariantCulture)),
             ("Raids repelled", input.Raids.ToString(System.Globalization.CultureInfo.InvariantCulture)),
             ("Difficulty", input.Difficulty),
         ];

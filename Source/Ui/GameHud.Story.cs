@@ -62,7 +62,6 @@ public partial class GameHud
         page.AddChild(row);
         HBoxContainer foot = new();
         foot.AddThemeConstantOverride("separation", 10);
-        foot.AddChild(UiKit.Label($"{played.Count} of {StoryCatalog.All.Count} broadcasts heard", 10, UiKit.Muted));
         if (world.CanReplayEnding)
         {
             foot.AddChild(ReplayEndingButton());

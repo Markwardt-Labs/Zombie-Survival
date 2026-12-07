@@ -28,7 +28,7 @@ public partial class GameHud
 
         VBoxContainer rows = new() { CustomMinimumSize = new Vector2(590, 0) };
         rows.AddThemeConstantOverride("separation", 3);
-        foreach (WeaponMod mod in ModRules.All)
+        foreach (WeaponMod mod in ModRules.All.Where(world.ModKnown))
         {
             string? blocker = ModRules.Blocker(held, mod, world.Campaign.HasProject, world.Local.Bag.CountOf);
             string cost = string.Join(", ", mod.Cost.Select(c => $"{c.Value} {ItemCatalog.Get(c.Key).Name.ToLowerInvariant()}"));

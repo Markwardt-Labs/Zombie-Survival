@@ -276,6 +276,11 @@ public partial class PlayerActor : Node2D
         bool attacking = sprite.Clip == AnimClip.Attack && !sprite.Finished;
         bool wantSprint = !blocked && Input.IsActionPressed(GameInput.Sprint) && sprintGate.Allows(Stamina) && input != Vector2.Zero && !attacking;
         sprinting = wantSprint;
+        if (sprinting && !world.Discoveries.Has(DiscoveryFlag.Sprint))
+        {
+            world.Discover(DiscoveryFlag.Sprint);
+        }
+
         moving = input != Vector2.Zero;
         if (sprinting)
         {

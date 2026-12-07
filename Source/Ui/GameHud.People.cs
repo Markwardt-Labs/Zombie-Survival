@@ -11,15 +11,21 @@ public partial class GameHud
         SurvivorRoster roster = world.Survivors;
         VBoxContainer box = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(480), 0) };
         box.AddThemeConstantOverride("separation", 4);
-        box.AddChild(UiKit.Label($"Survivors  {roster.RegularCount} of {roster.Capacity}", 13, roster.IsFull ? UiKit.Accent : UiKit.Text));
-        box.AddChild(UiKit.Label($"Room for {SurvivorRoster.BaseCapacity}, {SurvivorRoster.FoodCapacity} more with the Food source connected and one more per outpost.", 10, UiKit.Muted));
-        box.AddChild(UiKit.Label($"Party: click a role button to reach Party. Up to {PartyRules.MaxMembers} survivors travel with you and fight; Y holds or releases them.", 10, UiKit.Muted));
-        if (roster.RegularCount == 0)
+        bool baseSet = world.Campaign.Base >= 0;
+        if (roster.Count == 0)
         {
-            box.AddChild(UiKit.Label("Nobody yet. Survivors wait in some buildings. Clear the zombies out and talk to them.", 11, UiKit.Muted));
+            box.AddChild(UiKit.Label("Nobody has joined you yet.", 11, UiKit.Muted));
         }
-        else
+
+        if (roster.RegularCount > 0)
         {
+            box.AddChild(UiKit.Label(PeopleText.SurvivorsHeader(roster.RegularCount, roster.Capacity, baseSet), 13, baseSet && roster.IsFull ? UiKit.Accent : UiKit.Text));
+            if (baseSet)
+            {
+                box.AddChild(UiKit.Label($"Room for {SurvivorRoster.BaseCapacity}, {SurvivorRoster.FoodCapacity} more with the Food source connected and one more per outpost.", 10, UiKit.Muted));
+            }
+
+            box.AddChild(UiKit.Label($"Party: click a role button to reach Party. Up to {PartyRules.MaxMembers} survivors travel with you and fight; Y holds or releases them.", 10, UiKit.Muted));
             ScrollContainer scroll = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(480), Math.Min((roster.RegularCount * 38) + 6, 110)), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
             VBoxContainer rows = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(462), 0), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             rows.AddThemeConstantOverride("separation", 4);
@@ -32,29 +38,35 @@ public partial class GameHud
             box.AddChild(scroll);
         }
 
-        box.AddChild(new HSeparator());
-        box.AddChild(UiKit.Label($"Specialists  {roster.SpecialistCount} of {Enum.GetValues<Specialist>().Length}  (not counted in the capacity)", 13, UiKit.Text));
-        if (!world.Campaign.SpecialistsKnown() && roster.SpecialistCount == 0)
+        if (roster.SpecialistCount > 0)
         {
-            box.AddChild(UiKit.Label("Connect the Communications source to the base to hear where the specialists are.", 10, UiKit.Muted));
-        }
-
-        foreach (SurvivorMember member in roster.Specialists)
-        {
-            box.AddChild(SpecialistRow(member));
-        }
-
-        box.AddChild(new HSeparator());
-        foreach (SurvivorRole role in new[] { SurvivorRole.Farmer, SurvivorRole.Crafter, SurvivorRole.Engineer, SurvivorRole.Medic })
-        {
-            string? blocker = roster.RoleBlocker(role);
-            if (blocker != null)
+            box.AddChild(new HSeparator());
+            box.AddChild(UiKit.Label(PeopleText.SpecialistsHeader(roster.SpecialistCount), 13, UiKit.Text));
+            foreach (SurvivorMember member in roster.Specialists)
             {
-                box.AddChild(UiKit.Label($"{role} locked: {blocker}", 10, UiKit.Muted));
+                box.AddChild(SpecialistRow(member));
             }
         }
 
-        box.AddChild(UiKit.Label($"Guard strength {roster.GuardStrength}    Craft speed {roster.CraftSpeed}    Engineer level {roster.EngineerLevel}    Harvest {roster.FarmYield} beans per {SurvivorRoster.FarmInterval:0} s    Healing {roster.MedicHealing:0} per s", 10, UiKit.Muted));
+        if (roster.RegularCount > 0)
+        {
+            box.AddChild(new HSeparator());
+            foreach (SurvivorRole role in new[] { SurvivorRole.Farmer, SurvivorRole.Crafter, SurvivorRole.Engineer, SurvivorRole.Medic })
+            {
+                string? blocker = roster.RoleBlocker(role);
+                if (blocker != null && PeopleText.RoleSource(role) is { } source && world.SourceKnown(source))
+                {
+                    box.AddChild(UiKit.Label($"{role} locked: {blocker}", 10, UiKit.Muted));
+                }
+            }
+
+            string effects = PeopleText.Effects(roster.GuardStrength, roster.CraftSpeed, roster.EngineerLevel, roster.FarmYield, roster.MedicHealing, SurvivorRoster.FarmInterval);
+            if (effects.Length > 0)
+            {
+                box.AddChild(UiKit.Label(effects, 10, UiKit.Muted));
+            }
+        }
+
         if (world.LoyaltyText() is { } loyalty)
         {
             box.AddChild(UiKit.Label(loyalty, 10, UiKit.Muted));

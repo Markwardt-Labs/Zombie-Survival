@@ -33,6 +33,18 @@ public static class MenuTabs
         return Order[(((int)tab + steps) % count + count) % count];
     }
 
+    /// <summary>Returns the tab a number of steps away among the tabs that are shown, wrapping around the strip. A tab that is not shown steps to the first one.</summary>
+    public static MenuTab Step(MenuTab tab, int steps, IReadOnlyList<MenuTab> shown)
+    {
+        int index = shown.ToList().IndexOf(tab);
+        if (shown.Count == 0)
+        {
+            return tab;
+        }
+
+        return index < 0 ? shown[0] : shown[(((index + steps) % shown.Count) + shown.Count) % shown.Count];
+    }
+
     /// <summary>Returns the key hint of a tab, such as "I", or an empty text when it has no hotkey or key hints are off.</summary>
     public static string Hint(MenuTab tab, Func<string, string> labelOf, bool hints)
         => hints && Hotkey(tab) is { } action ? labelOf(action) : string.Empty;
@@ -51,6 +63,10 @@ public static class MenuMemory
     /// <summary>Returns the tab a plain open shows.</summary>
     public static MenuTab Opening()
         => Last ?? MenuTab.Character;
+
+    /// <summary>Returns the tab a plain open shows: the last one when it is still shown, otherwise the character page.</summary>
+    public static MenuTab Opening(IReadOnlyList<MenuTab> shown)
+        => Last is { } last && shown.Contains(last) ? last : MenuTab.Character;
 
     /// <summary>Records the tab that is showing.</summary>
     public static void Remember(MenuTab tab)

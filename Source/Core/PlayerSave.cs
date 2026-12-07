@@ -18,6 +18,9 @@ public sealed record PlayerSave
     /// <summary>Gets the notes the player has read.</summary>
     public List<NoteRead> Notes { get; init; } = [];
 
+    /// <summary>Gets what the player has found out, or null in a save from before discoveries existed, which then derives it from the state of the game.</summary>
+    public DiscoveryData? Discovery { get; init; }
+
     /// <summary>Gets the building of the safehouse where the player wakes after dying, or minus one for the start or the manor.</summary>
     public int Respawn { get; init; } = -1;
 
@@ -29,5 +32,5 @@ public sealed record PlayerSave
 
     /// <summary>Returns the profile the host keeps for a client who left: the latest bag it knows (or the one they joined with), their skills, notes, health, spot and respawn, and the illness and tracking they joined with, which only their own machine could change.</summary>
     public static PlayerSave Departed(PlayerSave? before, InventoryData? bag, Dictionary<string, int> skills, List<NoteRead> notes, float health, int zone, Vector2 spot, int respawn)
-        => new() { Inventory = bag ?? before?.Inventory ?? new InventoryData(), Tracking = before?.Tracking ?? string.Empty, Sick = before?.Sick ?? 0f, Skills = skills, Notes = notes, Health = Math.Max(40f, health), Zone = zone, X = spot.X, Y = spot.Y, Respawn = respawn };
+        => new() { Inventory = bag ?? before?.Inventory ?? new InventoryData(), Tracking = before?.Tracking ?? string.Empty, Sick = before?.Sick ?? 0f, Skills = skills, Notes = notes, Health = Math.Max(40f, health), Zone = zone, X = spot.X, Y = spot.Y, Respawn = respawn, Discovery = before?.Discovery };
 }

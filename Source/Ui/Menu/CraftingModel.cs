@@ -91,6 +91,10 @@ public static class CraftingModel
     public static int ReadyCount(IEnumerable<CraftEntry> entries)
         => entries.Count(e => e.State == CraftState.Ready);
 
+    /// <summary>Returns the status line over the list: where the recipes can be made and how many can be made now. It names no total.</summary>
+    public static string StatusText(bool atBase, bool baseSet, int ready)
+        => atBase ? (ready > 0 ? $"At the base. {ready} can be made now." : "At the base.") : baseSet ? "Recipes are made at the base. Go there to craft." : "Pick a base first. Recipes are made at the base.";
+
     /// <summary>Returns the one line that tells why an entry cannot be made, or null when it can.</summary>
     public static string? Reason(CraftEntry entry)
         => entry.State switch

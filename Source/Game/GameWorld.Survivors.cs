@@ -129,6 +129,7 @@ public partial class GameWorld
             }
 
             SurvivorEncounter chosen = encounter;
+            Discover(DiscoveryFlag.People);
             if (BuildingHeld(encounter.Home))
             {
                 return new Interaction { Prompt = "Clear the building first", Primary = () => Hud.Banner2($"{chosen.Name} is hiding from the zombies", 3f) };

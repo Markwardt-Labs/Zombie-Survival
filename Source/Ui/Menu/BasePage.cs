@@ -48,12 +48,12 @@ public sealed class BasePage(MenuContext context) : MenuPage(context)
 
     private void AddProjects(VBoxContainer page, CampaignState campaign)
     {
-        page.AddChild(MenuTheme.SectionHeader($"Projects  {campaign.Projects.Count} of {BaseProjects.All.Count}"));
+        page.AddChild(MenuTheme.SectionHeader("Projects"));
         HFlowContainer built = new();
         built.AddThemeConstantOverride("h_separation", 4);
         built.AddThemeConstantOverride("v_separation", 4);
         List<BaseProject> next = [];
-        foreach (BaseProject project in BaseProjects.All)
+        foreach (BaseProject project in World.KnownProjects())
         {
             if (campaign.HasProject(project.Id))
             {

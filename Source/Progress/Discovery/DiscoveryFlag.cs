@@ -1,0 +1,68 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>Something the local player has found out about. Each flag unlocks a tab, a page of the journal or the key hint of a mechanic.</summary>
+public enum DiscoveryFlag
+{
+    /// <summary>A recipe became known: its ingredients were all held and its station or source is revealed.</summary>
+    Crafting,
+
+    /// <summary>The first skill experience was earned.</summary>
+    Skills,
+
+    /// <summary>A building was entered, a base or outpost was set, a source was tracked or a station was reached.</summary>
+    Map,
+
+    /// <summary>A survivor or specialist was met or recruited.</summary>
+    People,
+
+    /// <summary>The base building was chosen.</summary>
+    Base,
+
+    /// <summary>A note was picked up or read.</summary>
+    Notes,
+
+    /// <summary>A survivor made a request.</summary>
+    Requests,
+
+    /// <summary>The first kill or search.</summary>
+    Stats,
+
+    /// <summary>The first achievement was earned.</summary>
+    Awards,
+
+    /// <summary>The first hint was shown.</summary>
+    Hints,
+
+    /// <summary>The first radio broadcast was heard.</summary>
+    Radio,
+
+    /// <summary>A contract board was seen or a job taken.</summary>
+    Jobs,
+
+    /// <summary>The player sprinted.</summary>
+    Sprint,
+
+    /// <summary>A flashlight was held.</summary>
+    Flashlight,
+
+    /// <summary>Planks were held, so doors can be barricaded.</summary>
+    Barricade,
+
+    /// <summary>The player pushed furniture against a door.</summary>
+    Brace,
+
+    /// <summary>Food or medicine was held.</summary>
+    Heal,
+
+    /// <summary>A gun or bow was held.</summary>
+    Reload,
+
+    /// <summary>A survivor joined the party.</summary>
+    Party,
+
+    /// <summary>Anything was held, so the number keys matter.</summary>
+    Items,
+
+    /// <summary>Debug: everything is unlocked and every item counts as seen.</summary>
+    Everything,
+}

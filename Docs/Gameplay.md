@@ -4,7 +4,7 @@ The city is four street strips stacked from the lower left start to the manor at
 
 ## Interface
 
-Tab opens the game menu, one tabbed panel with Character, Inventory (I), Crafting, Skills (K), Journal (J), Map (B), People (N), Base and Settings; it does not pause the world, and Tab or Esc closes it (`Docs/Components/Menu.md`).
+Tab opens the game menu, one tabbed panel that starts with only Character, Inventory (I) and Settings; Crafting, Skills (K), Journal (J), Map (B), People (N) and Base appear as the player finds out about them and no total of what exists is ever shown (`Docs/Components/Discovery.md`). It does not pause the world, and Tab or Esc closes it (`Docs/Components/Menu.md`).
 
 The HUD shows only what the survivor could know by looking: the toolbar (small, at the top center: it shows only the slots that hold something, packed and centred, so three items put the middle one at the centre of the screen), the other players' health, and the prompt of what E (or R) does where they stand. There are no health or stamina bars and no place name: being hurt shows as blood creeping in from the screen edges (none above 90 percent health, a little at 75, a decent amount at 50 and a lot at 25, kept thin so the middle of the screen stays clear; `Blood.gdshader`), plus a slight red tint over the whole view below 25 percent. There is no objective text, no arrow to the manor and no pop-up messages about loot found, damage healed, broken doors, a fallen gate or players joining. The player learns those things from the world: items appear in the bag, the weapon slot empties when it breaks, doors and the gate look broken. The only big text is the banner for reaching the manor and for finishing an upgrade.
 
@@ -44,11 +44,11 @@ Once a base is picked a voice on the old emergency band, Harbor Watch, tells a s
 
 ## Progress and difficulty
 
-The Journal also has a stats page, 33 achievements (a toast and nothing else: they give no items) and gentle hints for the first hours; a new game is started on Easy, Normal, Hard or Nightmare. The base shows from the street as a banner and what has been built, and outposts, stations and lost outposts carry flags, lanterns and a red cross; see `Docs/Components/Progress.md`.
+The Journal also has a stats page, achievements (a toast and nothing else: they give no items; only earned ones are listed) and gentle hints for the first hours; a new game is started on Easy, Normal, Hard or Nightmare. The base shows from the street as a banner and what has been built, and outposts, stations and lost outposts carry flags, lanterns and a red cross; see `Docs/Components/Progress.md`.
 
 ## Skills, requests and notes
 
-Players train five skills by doing (K key, the Skills tab): melee, scavenging, stealth, medicine and crafting, with a perk at levels 5 and 10; see `Docs/Components/Skills.md`. Recruited survivors ask for help every 8 to 15 minutes (fetch, clear a building, medicine, scout, defend a raid, recover a keepsake) and the Journal (J key) lists the requests with their time left, and the 60 found notes of story, advice and survivor maps read from the bag; see `Docs/Components/Journal.md`. A survivor who finished more than three requests works 25 percent harder.
+Players train five skills by doing (K key, the Skills tab): melee, scavenging, stealth, medicine and crafting, with a perk at levels 5 and 10; see `Docs/Components/Skills.md`. Recruited survivors ask for help every 8 to 15 minutes (fetch, clear a building, medicine, scout, defend a raid, recover a keepsake) and the Journal (J key) lists the requests with their time left, and the found notes of story, advice and survivor maps the player has read from the bag; see `Docs/Components/Journal.md`. A survivor who finished more than three requests works 25 percent harder.
 
 ## Hostile survivors
 

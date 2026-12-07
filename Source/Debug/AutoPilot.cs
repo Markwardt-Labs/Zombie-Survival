@@ -83,6 +83,11 @@ public partial class AutoPilot : Node
         }
 
         await Wait(0.5);
+        if (scenario != "unlocks")
+        {
+            world.DebugUnlockAll();
+        }
+
         return world;
     }
 
@@ -435,6 +440,9 @@ public partial class AutoPilot : Node
                 break;
             case "settings":
                 await SettingsTour(world);
+                break;
+            case "unlocks":
+                await UnlocksTour(world);
                 break;
             case "gamemenu":
                 await GameMenuTour(world);

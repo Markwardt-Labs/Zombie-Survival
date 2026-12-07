@@ -41,6 +41,8 @@ public sealed partial class MenuShell : Control
 
     private int stripKey = int.MinValue;
 
+    private int seenVersion;
+
     private float headerTimer;
 
     private string headerKey = string.Empty;
@@ -54,7 +56,9 @@ public sealed partial class MenuShell : Control
     {
         this.world = world;
         this.close = close;
-        tab = start;
+        tab = world.IsUnlocked(start) ? start : MenuTab.Character;
+        world.Discoveries.Visit(tab);
+        seenVersion = world.Discoveries.Version;
         SetAnchorsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
         ColorRect dim = new() { Color = new Color(0.01f, 0.008f, 0.012f, 0.62f), MouseFilter = MouseFilterEnum.Ignore };
@@ -124,6 +128,12 @@ public sealed partial class MenuShell : Control
     /// <summary>Shows a tab and remembers it as the last one used.</summary>
     public void Select(MenuTab next)
     {
+        if (!world.IsUnlocked(next))
+        {
+            return;
+        }
+
+        world.Discoveries.Visit(next);
         if (next != tab)
         {
             tab = next;
@@ -159,6 +169,23 @@ public sealed partial class MenuShell : Control
             {
                 tabsOverflow = false;
                 RebuildStrip();
+                Rebuild();
+            }
+        }
+
+        int version = world.Discoveries.Version;
+        if (version != seenVersion)
+        {
+            seenVersion = version;
+            if (!world.IsUnlocked(tab))
+            {
+                tab = MenuTab.Character;
+            }
+
+            tabsOverflow = false;
+            RebuildStrip();
+            if (tab != MenuTab.Settings && !(pages[MenuTab.Character] is CharacterPage { Editing: true }))
+            {
                 Rebuild();
             }
         }
@@ -205,12 +232,12 @@ public sealed partial class MenuShell : Control
         if (@event is InputEventKey && @event.IsActionPressed(GameInput.Left))
         {
             GetViewport().SetInputAsHandled();
-            Select(MenuTabs.Step(tab, -1));
+            Select(MenuTabs.Step(tab, -1, Shown()));
         }
         else if (@event is InputEventKey && @event.IsActionPressed(GameInput.Right))
         {
             GetViewport().SetInputAsHandled();
-            Select(MenuTabs.Step(tab, 1));
+            Select(MenuTabs.Step(tab, 1, Shown()));
         }
     }
 
@@ -228,6 +255,9 @@ public sealed partial class MenuShell : Control
             _ => new SettingsPage(context),
         };
 
+    private IReadOnlyList<MenuTab> Shown()
+        => DiscoveryRules.VisibleTabs(world.Discoveries);
+
     private int StripKey()
         => HashCode.Combine(KeyBindings.Revision, GameSettings.Current.LargeText, GameSettings.Current.ShowKeyHints);
 
@@ -236,7 +266,7 @@ public sealed partial class MenuShell : Control
         if (input is InputEventMouseButton { Pressed: true } button && button.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
         {
             AcceptEvent();
-            Select(MenuTabs.Step(tab, button.ButtonIndex == MouseButton.WheelDown ? 1 : -1));
+            Select(MenuTabs.Step(tab, button.ButtonIndex == MouseButton.WheelDown ? 1 : -1, Shown()));
         }
     }
 
@@ -319,10 +349,10 @@ public sealed partial class MenuShell : Control
         }
 
         bool hints = GameSettings.Current.ShowKeyHints;
-        foreach (MenuTab each in MenuTabs.Order)
+        foreach (MenuTab each in Shown())
         {
             MenuTab target = each;
-            Button button = MenuTheme.TabButton(each, each == tab, tabsCompact, MenuTabs.Hint(each, name => KeyBindings.Label(name), hints), () => Select(target));
+            Button button = MenuTheme.TabButton(each, each == tab, tabsCompact, MenuTabs.Hint(each, name => KeyBindings.Label(name), hints), () => Select(target), world.Discoveries.IsFresh(each) && each != tab);
             button.MouseFilter = MouseFilterEnum.Pass;
             tabStrip.AddChild(button);
         }

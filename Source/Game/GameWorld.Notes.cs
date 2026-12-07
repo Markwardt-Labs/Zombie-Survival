@@ -39,6 +39,7 @@ public partial class GameWorld
             Hud.Banner2(building >= 0 ? NoteRules.MapBanner(City.Buildings[building].Name, City.Zones[City.Buildings[building].Street].Name) : "The map is too faded to make out", 6f);
         }
 
+        Discover(DiscoveryFlag.Notes);
         Hud.OpenJournalNote(index);
     }
 }

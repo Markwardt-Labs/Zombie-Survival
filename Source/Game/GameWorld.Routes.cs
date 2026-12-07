@@ -182,7 +182,15 @@ public partial class GameWorld
 
         if (City.NodeNear(zone.Id, position.X, RoutePlan.ClaimReach) is { } node && !Campaign.Outposts.Contains(node.Id))
         {
-            return new Interaction { Prompt = $"E  Survey {node.Name}: claim it as an outpost", Primary = Hud.ToggleSurvey };
+            return new Interaction
+            {
+                Prompt = $"E  Survey {node.Name}: claim it as an outpost",
+                Primary = () =>
+                {
+                    Discover(DiscoveryFlag.Map);
+                    Hud.ToggleSurvey();
+                },
+            };
         }
 
         return null;

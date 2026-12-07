@@ -174,6 +174,7 @@ public partial class GameWorld
 
     private void ShowAchievement(Achievement achievement)
     {
+        Discover(DiscoveryFlag.Awards);
         Hud.ShowAchievement(achievement);
         PlayCue("objective", 0.8f);
         Hud.RefreshJournal();
@@ -227,8 +228,9 @@ public partial class GameWorld
         }
 
         Progress.ShowHint(hint.Id);
+        Discover(DiscoveryFlag.Hints);
         hintShownAt = seconds;
-        Hud.Banner2($"New hint: {hint.Title} (J, Hints)", 7f);
+        Hud.Banner2($"New hint: {hint.Title} ({KeyBindings.Label(GameInput.Journal)}, Hints)", 7f);
         Hud.RefreshJournal();
         return true;
     }

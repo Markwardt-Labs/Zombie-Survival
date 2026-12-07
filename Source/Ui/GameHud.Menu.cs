@@ -22,13 +22,18 @@ public partial class GameHud
         }
         else if (openPanel == null && !world.Local.Dead)
         {
-            OpenMenu(MenuMemory.Opening());
+            OpenMenu(MenuMemory.Opening(DiscoveryRules.VisibleTabs(world.Discoveries)));
         }
     }
 
     /// <summary>Opens the game menu on a tab, closing any other panel; when it is open already it switches tab. The world does not pause.</summary>
     public void OpenMenu(MenuTab tab)
     {
+        if (!world.IsUnlocked(tab))
+        {
+            return;
+        }
+
         if (menu != null)
         {
             menu.Select(tab);
@@ -99,7 +104,12 @@ public partial class GameHud
     /// <summary>Opens the journal on a page: 0 requests, 1 notes, 2 stats, 3 awards, 4 hints, 5 radio, 6 jobs.</summary>
     public void OpenJournalTab(int tab)
     {
-        journalTab = Math.Clamp(tab, 0, 6);
+        if (!world.IsUnlocked(MenuTab.Journal))
+        {
+            return;
+        }
+
+        journalTab = ShownSection(tab);
         OpenMenu(MenuTab.Journal);
         menu?.RefreshIf(MenuTab.Journal);
     }
@@ -133,12 +143,24 @@ public partial class GameHud
 
     internal void SetJournalPage(int tab)
     {
-        journalTab = Math.Clamp(tab, 0, 6);
+        journalTab = ShownSection(tab);
         menu?.RefreshIf(MenuTab.Journal);
+    }
+
+    /// <summary>Returns the journal page to show for a wish: the page itself when it is shown, otherwise the first page that is.</summary>
+    internal int ShownSection(int wish)
+    {
+        int section = Math.Clamp(wish, 0, 6);
+        return DiscoveryRules.SectionUnlocked(section, world.Discoveries) ? section : DiscoveryRules.VisibleSections(world.Discoveries).Cast<int?>().FirstOrDefault() ?? section;
     }
 
     private void ToggleTab(MenuTab tab)
     {
+        if (!world.IsUnlocked(tab))
+        {
+            return;
+        }
+
         if (menu != null)
         {
             if (menu.Tab == tab)

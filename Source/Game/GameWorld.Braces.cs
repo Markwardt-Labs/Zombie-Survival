@@ -284,6 +284,7 @@ public partial class GameWorld
                 return;
             }
 
+            Discover(DiscoveryFlag.Brace);
             BeginHold(() => RequestDoor(doorId, DoorAction.Brace), braceHoldSeconds);
         }
         );

@@ -136,20 +136,31 @@ public static class KeyBindings
     public static string Rewrite(string? text)
         => Rewrite(text, name => KeyName(Table.Get(name, 0)), GameSettings.Current.ShowKeyHints);
 
-    /// <summary>Builds the lines of the key reminder in the pause menu from the bindings.</summary>
-    public static IReadOnlyList<string> PauseHints(Func<string, string> labelOf)
+    /// <summary>Builds the lines of the key reminder in the pause menu from the bindings. With a test of which actions are unlocked, only the keys of mechanics the player found are listed; without one, every key is.</summary>
+    public static IReadOnlyList<string> PauseHints(Func<string, string> labelOf, Func<string, bool>? unlocked = null)
     {
+        bool Has(string action)
+            => unlocked?.Invoke(action) ?? true;
+
         string[] move = ["move_up", "move_left", "move_down", "move_right"];
         string[] names = move.Select(labelOf).ToArray();
         string moveText = names.All(n => n.Length == 1) ? string.Concat(names) : string.Join('/', names);
-        return
-        [
-            $"Move  {moveText}    Sprint  {labelOf("sprint")}",
-            $"Attack  {labelOf("attack")} / Click    Interact  {labelOf("interact")}    Flashlight  {labelOf("flashlight")}",
-            $"Barricade  {labelOf("secondary")}    Unbarricade  {labelOf("unbarricade")}    Push furniture  {labelOf("brace")}    Heal  {labelOf("quick_heal")}    Items  1 to 8",
-            $"Menu  {labelOf("menu")}  (A and D change page)    Inventory  {labelOf("inventory")}    Map  {labelOf("survey")}    People  {labelOf("people")}    Pause  Esc",
-            $"Skills  {labelOf("skills")}    Journal  {labelOf("journal")}  (notes, requests, stats, awards, hints, radio, jobs)",
-            $"Reload gun or bow  {labelOf("reload")}    Party orders (hold)  {labelOf("party")}",
-        ];
+        List<string> lines = [];
+        AddLine(lines, [$"Move  {moveText}", Has("sprint") ? $"Sprint  {labelOf("sprint")}" : null]);
+        AddLine(lines, [$"Attack  {labelOf("attack")} / Click", $"Interact  {labelOf("interact")}", Has("flashlight") ? $"Flashlight  {labelOf("flashlight")}" : null]);
+        AddLine(lines, [Has("secondary") ? $"Barricade  {labelOf("secondary")}" : null, Has("unbarricade") ? $"Unbarricade  {labelOf("unbarricade")}" : null, Has("brace") ? $"Push furniture  {labelOf("brace")}" : null, Has("quick_heal") ? $"Heal  {labelOf("quick_heal")}" : null, Has("slots") ? "Items  1 to 8" : null]);
+        AddLine(lines, [$"Menu  {labelOf("menu")}  (A and D change page)", $"Inventory  {labelOf("inventory")}", Has("survey") ? $"Map  {labelOf("survey")}" : null, Has("people") ? $"People  {labelOf("people")}" : null, "Pause  Esc"]);
+        AddLine(lines, [Has("skills") ? $"Skills  {labelOf("skills")}" : null, Has("journal") ? $"Journal  {labelOf("journal")}" : null]);
+        AddLine(lines, [Has("reload") ? $"Reload gun or bow  {labelOf("reload")}" : null, Has("party") ? $"Party orders (hold)  {labelOf("party")}" : null]);
+        return lines;
+    }
+
+    private static void AddLine(List<string> lines, IEnumerable<string?> parts)
+    {
+        string line = string.Join("    ", parts.OfType<string>());
+        if (line.Length > 0)
+        {
+            lines.Add(line);
+        }
     }
 }

@@ -623,6 +623,7 @@ public partial class GameWorld
         UpdateCompass();
         UpdateSkills((float)GetProcessDeltaTime());
         UpdateProgress((float)GetProcessDeltaTime());
+        UpdateDiscovery((float)GetProcessDeltaTime());
         UpdateRequests((float)GetProcessDeltaTime());
         UpdateStory((float)GetProcessDeltaTime());
         if (IsHost)

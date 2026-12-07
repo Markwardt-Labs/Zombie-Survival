@@ -13,7 +13,7 @@ public partial class GameHud
         RequestFacts facts = world.RequestFactsNow();
         if (world.Requests.Active.Count == 0)
         {
-            list.AddChild(WrappedLabel(world.Survivors.Count == 0 ? "Nobody asks for anything yet. Recruit survivors and they will come to you with requests." : "Nobody is asking for anything right now. Your survivors ask for help every 8 to 15 minutes.", 12, UiKit.Muted, 530));
+            list.AddChild(WrappedLabel("Nobody is asking for anything right now.", 12, UiKit.Muted, 530));
         }
 
         foreach (SurvivorRequest request in world.Requests.Active)
@@ -67,7 +67,7 @@ public partial class GameHud
         list.AddThemeConstantOverride("separation", 2);
         if (world.Journal.Read.Count == 0)
         {
-            list.AddChild(WrappedLabel("No notes yet. Search desks, bookcases, safes and drawers, then read what you find from the bag.", 11, UiKit.Muted, 176));
+            list.AddChild(WrappedLabel("No note read yet. Use a note from the bag to read it.", 11, UiKit.Muted, 176));
         }
 
         foreach (NoteRead read in world.Journal.Read)

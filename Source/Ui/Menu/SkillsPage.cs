@@ -10,7 +10,7 @@ public sealed class SkillsPage(MenuContext context) : MenuPage(context)
     public override Control Build()
     {
         VBoxContainer page = Stack(5);
-        foreach (SkillKind kind in Enum.GetValues<SkillKind>())
+        foreach (SkillKind kind in Enum.GetValues<SkillKind>().Where(k => SkillRules.Shown(World.Skills.Xp(k))))
         {
             page.AddChild(BuildCard(kind));
         }
@@ -46,7 +46,7 @@ public sealed class SkillsPage(MenuContext context) : MenuPage(context)
         card.AddChild(MenuTheme.Paragraph($"{SkillRules.Summary(kind, level)}.  {SkillRules.Blurb(kind)}", 10, MenuTheme.Muted));
         BoxContainer perks = Compact ? new VBoxContainer() : new HBoxContainer();
         perks.AddThemeConstantOverride("separation", 8);
-        foreach (SkillPerk perk in SkillRules.Perks(kind))
+        foreach (SkillPerk perk in SkillRules.ShownPerks(kind, level))
         {
             bool unlocked = SkillRules.Unlocked(level, perk.Level);
             Label label = MenuTheme.Paragraph($"Lv{perk.Level} {perk.Name}: {perk.Description}", 10, unlocked ? MenuTheme.Good : MenuTheme.Faint);

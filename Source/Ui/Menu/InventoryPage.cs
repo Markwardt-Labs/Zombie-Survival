@@ -275,7 +275,7 @@ public sealed class InventoryPage(MenuContext context) : MenuPage(context)
             }, 60, 24));
         }
 
-        if (Recipes.All.Any(r => r.Inputs.ContainsKey(stack.Id) || r.Output == stack.Id))
+        if (World.IsUnlocked(MenuTab.Crafting) && World.KnownRecipes().Any(r => r.Inputs.ContainsKey(stack.Id) || r.Output == stack.Id))
         {
             string id = stack.Id;
             buttons.AddChild(UiKit.Button("Recipes", () => Hud.OpenCraftingFor(id), 64, 24));

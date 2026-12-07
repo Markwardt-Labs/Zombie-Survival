@@ -50,11 +50,20 @@ public sealed class CraftingPage(MenuContext context) : MenuPage(context)
     /// <inheritdoc/>
     public override Control Build()
     {
-        IReadOnlyList<CraftEntry> entries = CraftingModel.Build(Recipes.All, World.CraftBlocker, World.Local.Bag.CountOf);
+        IReadOnlyList<CraftEntry> entries = CraftingModel.Build(World.KnownRecipes(), World.CraftBlocker, World.Local.Bag.CountOf);
         IReadOnlyList<CraftGroup> groups = CraftingModel.Group(entries, Filter);
         VBoxContainer page = Stack(5);
         page.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
-        page.AddChild(BuildFilters(entries));
+        if (DiscoveryRules.ShowFilters(entries.Count) || item != null)
+        {
+            page.AddChild(BuildFilters(entries));
+        }
+        else
+        {
+            category = null;
+            readyOnly = false;
+        }
+
         page.AddChild(BuildStatus(entries));
         CraftEntry? chosen = entries.FirstOrDefault(e => e.Recipe.Id == selectedId);
         if (Compact)
@@ -99,8 +108,7 @@ public sealed class CraftingPage(MenuContext context) : MenuPage(context)
     private Control BuildStatus(IReadOnlyList<CraftEntry> entries)
     {
         bool atBase = World.CurrentBuilding >= 0 && World.CurrentBuilding == World.Campaign.Base;
-        int ready = CraftingModel.ReadyCount(entries);
-        string text = atBase ? $"At the base. {ready} of {entries.Count} recipes can be made now." : World.Campaign.Base < 0 ? "Pick a base first. Recipes are made at the base." : "Recipes are made at the base. Go there to craft.";
+        string text = CraftingModel.StatusText(atBase, World.Campaign.Base >= 0, CraftingModel.ReadyCount(entries));
         Label label = MenuTheme.Paragraph(text, 11, atBase ? MenuTheme.Good : MenuTheme.Warn);
         return label;
     }
@@ -111,12 +119,12 @@ public sealed class CraftingPage(MenuContext context) : MenuPage(context)
         list.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         if (groups.Count == 0)
         {
-            list.AddChild(MenuTheme.Paragraph("No recipe matches the filter.", 12, MenuTheme.Muted));
+            list.AddChild(MenuTheme.Paragraph(item == null && category == null && !readyOnly ? "You do not know a recipe yet." : "No recipe matches the filter.", 12, MenuTheme.Muted));
         }
 
         foreach (CraftGroup group in groups)
         {
-            list.AddChild(MenuTheme.SectionHeader($"{group.Category}  {group.Entries.Count}"));
+            list.AddChild(MenuTheme.SectionHeader(group.Category));
             foreach (CraftEntry entry in group.Entries)
             {
                 list.AddChild(Row(entry));

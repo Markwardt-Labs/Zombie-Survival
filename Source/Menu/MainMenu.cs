@@ -235,8 +235,7 @@ public partial class MainMenu : Control
             VBoxContainer text = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
             string when = DateTimeOffset.FromUnixTimeSeconds(data.SavedAt).ToLocalTime().ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
             text.AddChild(UiKit.Label($"{data.Name}   {when}", 13, UiKit.Accent));
-            string progress = data.ManorReached ? $"Manor reached, {data.Upgrades.Count} upgrades, {data.HordesSurvived} hordes survived" : "Heading for the manor";
-            text.AddChild(UiKit.Label($"{progress}   {TimeSpan.FromSeconds(data.PlayTime):hh\\:mm\\:ss}", 11, UiKit.Muted));
+            text.AddChild(UiKit.Label(SaveSummary.Line(data), 11, UiKit.Muted));
             row.AddChild(text);
             string slotName = slot;
             SaveData saveData = data;

@@ -8,11 +8,11 @@ Every counter is a `PlayStat`. The host fills them every two seconds in `GameWor
 
 ## Journal tabs
 
-The Journal tab (J) has seven pages: Requests, Notes, Stats (play time, distance, days, deaths, kills by kind, buildings, containers, crafts, survivors, requests, notes, districts, tunnels, hordes, raids and the difficulty), Awards, Hints, Radio and Jobs. The Survey lists the known sources, the base and the outposts only.
+The Journal tab (J) has up to seven pages: Requests, Notes, Stats (`StatsRows`: play time and the difficulty, then only the counters above zero, such as distance, days, deaths, kills by kind, buildings, containers, crafts, survivors, requests, notes, districts, tunnels, hordes and raids, none with a total), Awards (only the earned ones), Hints (no count), Radio and Jobs, each shown once it has content. The Survey lists the known sources, the base and the outposts only.
 
 ## Achievements
 
-`AchievementCatalog` holds 33 achievements, each a counter and a target checked against the stats snapshot (`Achievement.IsMet`). The host checks every two seconds, adds new ones to the unlocked set, shows a gold toast (`GameHud.ShowAchievement`) with the notice chime and tells the clients (`RpcAchievement`). An achievement gives no item or reward. The unlocked set is saved in `SaveData.Achievements`, so it belongs to the save slot.
+`AchievementCatalog` holds the achievements, each a counter and a target checked against the stats snapshot (`Achievement.IsMet`). The host checks every two seconds, adds new ones to the unlocked set, shows a gold toast (`GameHud.ShowAchievement`) with the notice chime and tells the clients (`RpcAchievement`). An achievement gives no item or reward. The unlocked set is saved in `SaveData.Achievements`, so it belongs to the save slot.
 
 ## Difficulty
 
@@ -20,7 +20,7 @@ The Start dialog has Easy, Normal, Hard and Nightmare buttons with a tooltip and
 
 ## Hints
 
-`HintPlan` has 25 hints in the order they are offered. Each has a condition over a `HintContext` (play minutes, night, a weapon in the bag and the stats). The local machine checks every five seconds, shows the first one whose condition holds as `New hint: title (J, Hints)` in the small banner line, at most one every four minutes of play and none in the first minute, and keeps it in the Hints tab. Shown hints are saved with `SaveData.Progress`.
+`HintPlan` holds the hints in the order they are offered. Each has a condition over a `HintContext` (play minutes, night, a weapon in the bag and the stats). The local machine checks every five seconds, shows the first one whose condition holds as `New hint: title (key, Hints)` in the small banner line, at most one every four minutes of play and none in the first minute, and keeps it in the Hints tab. Shown hints are saved with `SaveData.Progress`.
 
 ## Base markers
 

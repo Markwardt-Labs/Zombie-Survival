@@ -56,9 +56,12 @@ public partial class GameHud
         box.AddChild(sourceScroll);
 
         box.AddChild(new HSeparator());
-        string baseName = campaign.Base >= 0 ? world.City.Buildings[campaign.Base].Name : "none";
-        box.AddChild(UiKit.Label($"Base: {baseName}    Outposts: {campaign.Outposts.Count}    Linked to base: {Math.Max(0, network.Count - 1)}", 12, UiKit.Text));
-        box.AddChild(RouteRatingLine(campaign));
+        if (campaign.Base >= 0)
+        {
+            box.AddChild(UiKit.Label($"Base: {world.City.Buildings[campaign.Base].Name}    Outposts: {campaign.Outposts.Count}    Linked to base: {Math.Max(0, network.Count - 1)}", 12, UiKit.Text));
+            box.AddChild(RouteRatingLine(campaign));
+        }
+
         VBoxContainer posts = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(420), 0) };
         posts.AddThemeConstantOverride("separation", 2);
         foreach (int outpost in campaign.Outposts.OrderBy(o => campaign.Blocked.Contains(o) ? 0 : world.Survivors.Keeper(o) == null ? 1 : 2).ThenBy(o => o))
@@ -77,7 +80,7 @@ public partial class GameHud
             posts.AddChild(UiKit.Label($"  {world.OutpostName(outpost)}: lost to the enemy", 11, UiKit.Danger));
         }
 
-        List<string> free = world.City.Nodes.Where(n => !campaign.Outposts.Contains(n.Id) && !campaign.Lost.Contains(n.Id)).Select(n => n.Name).ToList();
+        List<string> free = world.City.Nodes.Where(n => !campaign.Outposts.Contains(n.Id) && !campaign.Lost.Contains(n.Id) && world.Progress.Districts.Contains((int)world.City.Zones[n.Zone].District)).Select(n => n.Name).ToList();
         if (free.Count > 0)
         {
             Label unclaimed = UiKit.Label($"  Unclaimed: {string.Join(", ", free)}", 10, UiKit.Muted);
@@ -86,9 +89,12 @@ public partial class GameHud
             posts.AddChild(unclaimed);
         }
 
-        ScrollContainer postScroll = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(420), Math.Min((posts.GetChildCount() * 14) + 4, 46)), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        postScroll.AddChild(posts);
-        box.AddChild(postScroll);
+        if (posts.GetChildCount() > 0)
+        {
+            ScrollContainer postScroll = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(420), Math.Min((posts.GetChildCount() * 14) + 4, 46)), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+            postScroll.AddChild(posts);
+            box.AddChild(postScroll);
+        }
 
         if (world.NodeHere is { } node)
         {

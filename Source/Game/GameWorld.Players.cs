@@ -22,6 +22,7 @@ public partial class GameWorld
     public void BagChanged()
     {
         inventoryDirty = true;
+        ObserveDiscovery();
         Hud.RefreshBag(Local.Bag);
         Local.RefreshFrames();
         RefreshWornLook();
@@ -43,6 +44,7 @@ public partial class GameWorld
 
     private void ApplyPlayerSave(PlayerSave? saved)
     {
+        LoadDiscovery(saved);
         if (saved == null)
         {
             Local.Zone = City.StartZone;

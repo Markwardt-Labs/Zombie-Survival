@@ -43,6 +43,7 @@ public partial class GameWorld
     {
         int level = Skills.Add(kind, amount);
         profileDirty = true;
+        Discover(DiscoveryFlag.Skills);
         Hud.RefreshSkills();
         if (level > 0)
         {

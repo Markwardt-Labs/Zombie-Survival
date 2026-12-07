@@ -41,18 +41,37 @@ public partial class GameHud
     {
         VBoxContainer box = new();
         box.AddThemeConstantOverride("separation", 6);
-        HBoxContainer tabs = new();
-        tabs.AddThemeConstantOverride("separation", 6);
-        Button build = UiKit.Button("Build and craft", () => SelectBaseTab(0), 110, 22);
-        build.Disabled = baseTab == 0;
-        tabs.AddChild(build);
-        Button research = UiKit.Button("Research", () => SelectBaseTab(1), 80, 22);
-        research.Disabled = baseTab == 1;
-        tabs.AddChild(research);
-        Button modify = UiKit.Button("Modify", () => SelectBaseTab(2), 70, 22);
-        modify.Disabled = baseTab == 2;
-        tabs.AddChild(modify);
-        box.AddChild(tabs);
+        bool researchShown = BaseProjects.Find(BaseProjects.Laboratory) is { } lab && world.ProjectRevealed(lab);
+        bool modsShown = ModRules.All.Any(world.ModKnown);
+        if ((baseTab == 1 && !researchShown) || (baseTab == 2 && !modsShown))
+        {
+            baseTab = 0;
+        }
+
+        if (researchShown || modsShown)
+        {
+            HBoxContainer tabs = new();
+            tabs.AddThemeConstantOverride("separation", 6);
+            Button build = UiKit.Button("Build and craft", () => SelectBaseTab(0), 110, 22);
+            build.Disabled = baseTab == 0;
+            tabs.AddChild(build);
+            if (researchShown)
+            {
+                Button research = UiKit.Button("Research", () => SelectBaseTab(1), 80, 22);
+                research.Disabled = baseTab == 1;
+                tabs.AddChild(research);
+            }
+
+            if (modsShown)
+            {
+                Button modify = UiKit.Button("Modify", () => SelectBaseTab(2), 70, 22);
+                modify.Disabled = baseTab == 2;
+                tabs.AddChild(modify);
+            }
+
+            box.AddChild(tabs);
+        }
+
         box.AddChild(baseTab == 0 ? BuildProjectsAndRecipes() : baseTab == 1 ? BuildResearch() : BuildMods());
         return box;
     }
@@ -68,7 +87,7 @@ public partial class GameHud
         CampaignState campaign = world.Campaign;
         VBoxContainer box = new() { CustomMinimumSize = new Vector2(610, 0) };
         box.AddThemeConstantOverride("separation", 4);
-        box.AddChild(UiKit.Label($"Zombie powers  ({campaign.Powers.Count} of {ZombiePowers.All.Count} researched)", 13, UiKit.Muted));
+        box.AddChild(UiKit.Label(campaign.Powers.Count > 0 ? $"Zombie powers  ({campaign.Powers.Count} researched)" : "Zombie powers", 13, UiKit.Muted));
         string? status = campaign.HasProject(BaseProjects.Laboratory) ? (world.HasSpecialist(Specialist.Scientist) ? (campaign.IsConnected(SourceKind.Labs) ? null : "The Labs source is not connected") : SpecialistCatalog.Needs(Specialist.Scientist)) : "Build the Laboratory first";
         if (status != null)
         {
@@ -130,7 +149,7 @@ public partial class GameHud
         VBoxContainer projects = new() { CustomMinimumSize = new Vector2(300, 0) };
         projects.AddThemeConstantOverride("separation", 3);
         projects.AddChild(UiKit.Label("Projects (paid from the storage)", 13, UiKit.Muted));
-        foreach (BaseProject project in BaseProjects.All)
+        foreach (BaseProject project in world.KnownProjects())
         {
             string? blocker = campaign.ProjectBlocker(project, world.Manor.Stash, world.HasSpecialist);
             bool built = campaign.HasProject(project.Id);
@@ -165,8 +184,12 @@ public partial class GameHud
         VBoxContainer recipes = new() { CustomMinimumSize = new Vector2(260, 0) };
         recipes.AddThemeConstantOverride("separation", 3);
         recipes.AddChild(UiKit.Label("Recipes (made from your bag)", 13, UiKit.Muted));
-        recipes.AddChild(UiKit.Button("Open the crafting menu", () => OpenMenu(MenuTab.Crafting), 0, 22));
-        foreach (Recipe recipe in Recipes.All)
+        if (world.IsUnlocked(MenuTab.Crafting))
+        {
+            recipes.AddChild(UiKit.Button("Open the crafting menu", () => OpenMenu(MenuTab.Crafting), 0, 22));
+        }
+
+        foreach (Recipe recipe in world.KnownRecipes())
         {
             string? blocker = world.CraftBlocker(recipe);
             ItemDef output = ItemCatalog.Get(recipe.Output);

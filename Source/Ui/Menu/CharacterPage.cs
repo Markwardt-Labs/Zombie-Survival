@@ -53,10 +53,19 @@ public sealed class CharacterPage(MenuContext context) : MenuPage(context)
         page.AddChild(top);
         page.AddChild(MenuTheme.SectionHeader("Gear"));
         page.AddChild(BuildGear(local));
-        page.AddChild(MenuTheme.SectionHeader("Skills"));
-        page.AddChild(BuildSkills());
-        page.AddChild(MenuTheme.SectionHeader("Record"));
-        page.AddChild(BuildRecord());
+        if (Enum.GetValues<SkillKind>().Any(k => SkillRules.Shown(World.Skills.Xp(k))))
+        {
+            page.AddChild(MenuTheme.SectionHeader("Skills"));
+            page.AddChild(BuildSkills());
+        }
+
+        IReadOnlyList<(string Label, string Value)> record = StatsRows.Record(World.Campaign.Stats, World.Progress, World.PlayedSeconds);
+        if (record.Count > 0)
+        {
+            page.AddChild(MenuTheme.SectionHeader("Record"));
+            page.AddChild(BuildRecord(record));
+        }
+
         return page;
     }
 
@@ -125,7 +134,7 @@ public sealed class CharacterPage(MenuContext context) : MenuPage(context)
     private Control BuildSkills()
     {
         VBoxContainer lines = Stack(3);
-        foreach (SkillKind kind in Enum.GetValues<SkillKind>())
+        foreach (SkillKind kind in Enum.GetValues<SkillKind>().Where(k => SkillRules.Shown(World.Skills.Xp(k))))
         {
             int level = World.Skills.Level(kind);
             HBoxContainer row = Row(6);
@@ -145,21 +154,11 @@ public sealed class CharacterPage(MenuContext context) : MenuPage(context)
         return lines;
     }
 
-    private Control BuildRecord()
+    private Control BuildRecord(IReadOnlyList<(string Label, string Value)> rows)
     {
-        IReadOnlyDictionary<PlayStat, int> stats = World.Campaign.Stats;
         GridContainer grid = new() { Columns = Compact ? 1 : 2 };
         grid.AddThemeConstantOverride("h_separation", 24);
         grid.AddThemeConstantOverride("v_separation", 2);
-        (string, string)[] rows =
-        [
-            ("Zombies put down", stats.GetValueOrDefault(PlayStat.Kills).ToString(System.Globalization.CultureInfo.InvariantCulture)),
-            ("Days survived", stats.GetValueOrDefault(PlayStat.Nights).ToString(System.Globalization.CultureInfo.InvariantCulture)),
-            ("Deaths", World.Progress.Deaths.ToString(System.Globalization.CultureInfo.InvariantCulture)),
-            ("Play time", ProgressRules.FormatTime(World.PlayedSeconds)),
-            ("Distance walked", ProgressRules.FormatDistance(World.Progress.Distance)),
-            ("Difficulty", World.Difficulty.Name),
-        ];
         foreach ((string label, string value) in rows)
         {
             Control row = MenuTheme.StatRow(label, value);

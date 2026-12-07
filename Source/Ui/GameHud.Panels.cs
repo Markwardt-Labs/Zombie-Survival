@@ -68,7 +68,7 @@ public partial class GameHud
         if (GameSettings.Current.ShowKeyHints)
         {
             box.AddChild(new HSeparator());
-            foreach (string line in KeyBindings.PauseHints(name => KeyBindings.KeyName(KeyBindings.Table.Get(name, 0))))
+            foreach (string line in KeyBindings.PauseHints(name => KeyBindings.KeyName(KeyBindings.Table.Get(name, 0)), name => DiscoveryRules.ActionUnlocked(name, world.Discoveries)))
             {
                 box.AddChild(UiKit.Label(line, 11, UiKit.Muted));
             }

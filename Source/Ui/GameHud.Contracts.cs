@@ -33,6 +33,7 @@ public partial class GameHud
     {
         if (openPanel == null)
         {
+            world.Discover(DiscoveryFlag.Jobs);
             Open(new ModalPanel("Contracts", BuildContracts, ClosePanel));
         }
     }
@@ -90,7 +91,7 @@ public partial class GameHud
         box.AddThemeConstantOverride("separation", 2);
         int level = state.Level;
         HBoxContainer line = new();
-        Label title = UiKit.Label($"{ContractRules.TitleOf(level)}  (level {level} of {ContractRules.MaxLevel})", 14, UiKit.Accent, true);
+        Label title = UiKit.Label($"{ContractRules.TitleOf(level)}  (level {level})", 14, UiKit.Accent, true);
         title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         line.AddChild(title);
         line.AddChild(UiKit.Label($"{state.Completed} done", 11, UiKit.Muted));
@@ -159,7 +160,11 @@ public partial class GameHud
         VBoxContainer list = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(520), 0) };
         list.AddThemeConstantOverride("separation", 4);
         list.AddChild(ReputationHeader(state));
-        list.AddChild(UiKit.Label($"Active jobs {state.Active.Count}    Handed in {state.Completed}    Given up {state.Abandoned}    Expired {state.Failed}", 10, UiKit.Muted));
+        if (ContractText.Counters(state.Active.Count, state.Completed, state.Abandoned, state.Failed) is { Length: > 0 } counters)
+        {
+            list.AddChild(UiKit.Label(counters, 10, UiKit.Muted));
+        }
+
         foreach (Contract job in state.Active)
         {
             list.AddChild(UiKit.Label($"  {ContractText.Tracker(job, world.ContractPlace, world.Local.Bag.CountOf)}", 10, new Color(0.6f, 0.85f, 0.95f)));
@@ -167,7 +172,7 @@ public partial class GameHud
 
         list.AddChild(new HSeparator());
         list.AddChild(UiKit.Label("Titles and perks", 12, UiKit.Muted));
-        for (int level = 1; level <= ContractRules.MaxLevel; level++)
+        for (int level = 1; level <= ContractRules.ShownLevels(state.Level); level++)
         {
             bool reached = state.Level >= level;
             string perk = ContractRules.PerkAt(level) is { } text ? $"  -  {text}" : string.Empty;

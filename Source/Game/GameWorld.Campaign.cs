@@ -320,7 +320,7 @@ public partial class GameWorld
 
     private void UpdateCompass()
     {
-        if (Tracked is { } kind && Local != null && Campaign.Bearing(City.ZonePoint(Local.Zone, Local.Position.X), kind) is { } angle)
+        if (Tracked is { } kind && Local != null && Discoveries.Has(DiscoveryFlag.Map) && Campaign.Bearing(City.ZonePoint(Local.Zone, Local.Position.X), kind) is { } angle)
         {
             Hud.SetCompass(angle, SourceCatalog.Of(kind).Name);
         }

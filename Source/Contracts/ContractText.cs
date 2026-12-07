@@ -102,6 +102,33 @@ public static class ContractText
             _ => "salvage",
         };
 
+    /// <summary>Returns the line of job counters, listing only the ones above zero, or an empty text when there are none.</summary>
+    public static string Counters(int active, int handedIn, int givenUp, int expired)
+    {
+        List<string> parts = [];
+        if (active > 0)
+        {
+            parts.Add($"Active jobs {active}");
+        }
+
+        if (handedIn > 0)
+        {
+            parts.Add($"Handed in {handedIn}");
+        }
+
+        if (givenUp > 0)
+        {
+            parts.Add($"Given up {givenUp}");
+        }
+
+        if (expired > 0)
+        {
+            parts.Add($"Expired {expired}");
+        }
+
+        return string.Join("    ", parts);
+    }
+
     private static string Plural(string item, int count)
     {
         string name = ItemCatalog.Get(item).Name;

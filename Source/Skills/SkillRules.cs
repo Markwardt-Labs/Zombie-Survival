@@ -91,6 +91,18 @@ public static class SkillRules
     public static IReadOnlyList<SkillPerk> Perks(SkillKind kind)
         => perks.Where(p => p.Kind == kind).ToList();
 
+    /// <summary>Returns the perks to list at a level: the ones unlocked and only the next one still ahead.</summary>
+    public static IReadOnlyList<SkillPerk> ShownPerks(SkillKind kind, int level)
+    {
+        List<SkillPerk> all = Perks(kind).OrderBy(p => p.Level).ToList();
+        int ahead = all.FindIndex(p => p.Level > level);
+        return ahead < 0 ? all : all.Take(ahead + 1).ToList();
+    }
+
+    /// <summary>Returns whether a skill is listed: it has experience.</summary>
+    public static bool Shown(int xp)
+        => xp > 0;
+
     /// <summary>Returns whether a level has unlocked a perk level.</summary>
     public static bool Unlocked(int level, int perkLevel)
         => level >= perkLevel;

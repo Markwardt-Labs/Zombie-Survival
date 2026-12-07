@@ -28,6 +28,17 @@ public static class FacadePainter
         _ => new Vector2I(180, 260),
     };
 
+    /// <summary>Returns how many empty pixels each painter leaves between the edge of the facade image and its outlined wall, on both sides.</summary>
+    public static int WallInset(BuildingKind kind) => kind switch
+    {
+        BuildingKind.House => 6,
+        BuildingKind.Cottage => 9,
+        BuildingKind.Library => 4,
+        BuildingKind.Bakery or BuildingKind.Church or BuildingKind.Diner or BuildingKind.Garage or BuildingKind.Supermarket => 3,
+        BuildingKind.Warehouse => 4,
+        _ => 2,
+    };
+
     /// <summary>Returns the height the painter uses for the given kind, width and seed.</summary>
     public static int HeightFor(BuildingKind kind, int width, int seed)
     {

@@ -11,6 +11,9 @@ public sealed class BuildingInfo
 
     public required int Width { get; init; }
 
+    /// <summary>Gets the width of the wall itself, which is what touches the neighbouring building or alley, without the empty sides of the facade image.</summary>
+    public int WallWidth => Width - (2 * BuildingSizes.Inset(Type));
+
     public required int Ruin { get; init; }
 
     public required float CenterX { get; init; }

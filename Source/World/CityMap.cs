@@ -9,6 +9,9 @@ public sealed class CityMap
 
     public static readonly int Margin = 100;
 
+    /// <summary>The width of an alley between two buildings, the width of its painted opening.</summary>
+    public static readonly int AlleyWidth = 72;
+
     public static readonly int BaseY = 210;
 
     public static readonly int FloorTop = 216;
@@ -271,7 +274,7 @@ public sealed class CityMap
         List<(float X0, float X1)> reserved = [];
         if (alleyPlans.TryGetValue(street, out List<float>? alleys))
         {
-            reserved.AddRange(alleys.Select(x => (x - 56, x + 56)));
+            reserved.AddRange(alleys.Select(x => (x - (AlleyWidth / 2f), x + (AlleyWidth / 2f))));
         }
 
         if (street == 0)
@@ -299,31 +302,51 @@ public sealed class CityMap
 
     private void FillGroup(SeededRandom random, int[] counts, int street, float startX, float groupWidth)
     {
+        int smallest = Enum.GetValues<BuildingType>().Where(t => t != BuildingType.Manor).Min(t => BuildingSizes.WallRange(t).X);
         List<BuildingType> kinds = [];
         List<int> widths = [];
-        float used = 0;
-        for (int guard = 0; guard < 12; guard++)
+        int remaining = (int)MathF.Floor(groupWidth);
+        while (remaining >= smallest)
         {
-            float remaining = groupWidth - used - 12;
-            List<BuildingType> options = Enum.GetValues<BuildingType>().Where(t => t != BuildingType.Manor && BuildingSizes.Range(t).X <= remaining).ToList();
-            if (options.Count == 0)
+            List<BuildingType> options = Enum.GetValues<BuildingType>().Where(t => t != BuildingType.Manor && BuildingSizes.WallRange(t).X <= remaining).ToList();
+            List<BuildingType> exact = options.Where(t => BuildingSizes.WallRange(t).Y >= remaining).ToList();
+            bool last = exact.Count > 0;
+            if (!last)
             {
-                break;
+                options = options.Where(t => BuildingSizes.WallRange(t).X <= remaining - smallest).ToList();
+                if (options.Count == 0)
+                {
+                    break;
+                }
+            }
+            else
+            {
+                options = exact;
             }
 
             List<float> weights = options.Select(t => KindWeight(t) / (1f + (counts[(int)t] * KindRepeatPenalty(t)))).ToList();
             BuildingType type = options[random.Weighted(weights)];
-            Vector2I range = BuildingSizes.Range(type);
-            int width = random.Int(range.X, Math.Min(range.Y, (int)remaining) + 1);
+            Vector2I range = BuildingSizes.WallRange(type);
+            int wall = last ? remaining : random.Int(range.X, Math.Min(range.Y, remaining - smallest) + 1);
             kinds.Add(type);
-            widths.Add(width);
+            widths.Add(wall);
             counts[(int)type]++;
-            used += width + 8;
+            remaining -= wall;
         }
 
-        float spare = Math.Max(0, groupWidth - widths.Sum() - 2f);
-        float gap = spare / (widths.Count + 1);
-        float x = startX + gap;
+        // Buildings stand wall to wall; a sliver too small for a building is given to the neighbours.
+        for (int i = 0; remaining > 0 && widths.Count > 0; i = (i + 1) % widths.Count)
+        {
+            widths[i]++;
+            remaining--;
+        }
+
+        for (int i = 0; i < widths.Count; i++)
+        {
+            widths[i] += 2 * BuildingSizes.Inset(kinds[i]);
+        }
+
+        float x = startX;
         for (int i = 0; i < widths.Count; i++)
         {
             int id = Buildings.Count;
@@ -338,7 +361,7 @@ public sealed class CityMap
                 Seed = seed,
                 Width = widths[i],
                 Ruin = ruin,
-                CenterX = MathF.Round(x + (widths[i] / 2f)),
+                CenterX = MathF.Round(x + (widths[i] / 2f) - BuildingSizes.Inset(kinds[i])),
                 Infestation = infestation,
                 Street = street,
             };
@@ -349,7 +372,7 @@ public sealed class CityMap
             building.Name = facade.Name;
             building.Height = facade.Texture.GetHeight();
             InteriorGenerator.Generate(this, building, facade);
-            x += widths[i] + gap;
+            x += widths[i] - (2 * BuildingSizes.Inset(kinds[i]));
         }
     }
 

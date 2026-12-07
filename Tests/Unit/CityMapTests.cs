@@ -114,8 +114,36 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
             BuildingInfo[] sorted = street.OrderBy(b => b.CenterX).ToArray();
             for (int i = 1; i < sorted.Length; i++)
             {
-                float gap = (sorted[i].CenterX - (sorted[i].Width / 2f)) - (sorted[i - 1].CenterX + (sorted[i - 1].Width / 2f));
-                gap.ShouldBeGreaterThanOrEqualTo(0f);
+                float gap = (sorted[i].CenterX - (sorted[i].WallWidth / 2f)) - (sorted[i - 1].CenterX + (sorted[i - 1].WallWidth / 2f));
+                gap.ShouldBeGreaterThanOrEqualTo(-1f);
+            }
+        }
+    }
+
+    [Test]
+    public void BuildingsStandWallToWallExceptWhereAnAlleyRunsBetweenThem()
+    {
+        CityMap map = CityMap.Generate(7);
+        foreach (IGrouping<int, BuildingInfo> street in map.Buildings.Where(b => !b.IsManor).GroupBy(b => b.Street))
+        {
+            float[] alleys = map.Zones[street.Key].Gates.Where(g => g.Kind == GateKind.Alley && g.Side == GateSide.North).Select(g => g.Position).ToArray();
+            BuildingInfo[] sorted = street.OrderBy(b => b.CenterX).ToArray();
+            for (int i = 1; i < sorted.Length; i++)
+            {
+                float left = sorted[i - 1].CenterX + (sorted[i - 1].WallWidth / 2f);
+                float right = sorted[i].CenterX - (sorted[i].WallWidth / 2f);
+                float gap = right - left;
+                if (gap > 1.5f)
+                {
+                    gap.ShouldBe(CityMap.AlleyWidth, 1.5f);
+                    alleys.ShouldContain(x => Math.Abs(x - ((left + right) / 2f)) < 1.5f);
+                }
+            }
+
+            foreach (float alley in alleys)
+            {
+                sorted.ShouldContain(b => Math.Abs((b.CenterX + (b.WallWidth / 2f)) - (alley - (CityMap.AlleyWidth / 2f))) < 1.5f);
+                sorted.ShouldContain(b => Math.Abs((b.CenterX - (b.WallWidth / 2f)) - (alley + (CityMap.AlleyWidth / 2f))) < 1.5f);
             }
         }
     }

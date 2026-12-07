@@ -4,7 +4,7 @@ The world is a graph of zones joined by paired gates, all built from the seed by
 
 ## Zones
 
-- Street: a horizontal strip with a backdrop of building fronts along the top and a fence along the bottom. Nothing is walkable above or below it. Four streets stack from the start (bottom) to the manor (top).
+- Street: a horizontal strip with a backdrop of building fronts along the top and a fence along the bottom. Nothing is walkable above or below it. Four streets stack from the start (bottom) to the manor (top). `CityMap` lays each street out as dense city blocks: buildings stand wall to wall with no empty lots, because each stretch between two planned alleys (or the street end, or the manor) is filled exactly with buildings of random kinds. An alley is a 72 px opening (`CityMap.AlleyWidth`) between two buildings whose walls touch its pillars. Facade images have a few empty pixels on each side that differ by painter (`FacadePainter.WallInset`), so neighbouring images overlap by those margins and the walls, not the images, touch (`BuildingInfo.WallWidth`).
 - Yard: the manor grounds, one wide area behind the manor gate.
 - Room: one floor of a building. A floor is one zone holding several rooms side by side; floors are separate zones joined by stairs.
 

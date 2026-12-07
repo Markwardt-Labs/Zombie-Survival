@@ -124,6 +124,9 @@ public partial class AutoPilot : Node
             case "chunks":
                 await Chunks(world);
                 break;
+            case "disperse":
+                await Disperse(world);
+                break;
             case "blood":
                 await Blood(world);
                 break;
@@ -337,6 +340,27 @@ public partial class AutoPilot : Node
         world.DebugTeleport(0, new Vector2(300, CityMap.LaneY));
         await Wait(0.5);
         GD.Print($"street {street} after leaving: {view.LoadedChunks}");
+    }
+
+    private async Task Disperse(GameWorld world)
+    {
+        world.DebugTeleport(2, new Vector2(1500, CityMap.LaneY));
+        await Wait(0.5);
+        world.DebugHordeNow(36);
+        await Wait(14);
+        Shot("disperse_horde");
+        (int alive, int leaving, int chasing) = world.DebugZombieCounts();
+        GD.Print($"disperse horde: onStreet={alive} leaving={leaving} chasing={chasing}");
+        world.DebugEndHorde();
+        for (int i = 0; i < 8; i++)
+        {
+            world.Local.Health = PlayerActor.MaxHealth;
+            await Wait(8);
+            (alive, leaving, chasing) = world.DebugZombieCounts();
+            GD.Print($"disperse t={(i + 1) * 8}: onStreet={alive} leaving={leaving} chasing={chasing}");
+        }
+
+        Shot("disperse_after");
     }
 
     private async Task Blood(GameWorld world)

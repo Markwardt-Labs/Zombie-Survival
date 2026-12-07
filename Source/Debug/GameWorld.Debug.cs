@@ -95,6 +95,18 @@ public partial class GameWorld
         BroadcastManor();
     }
 
+    /// <summary>Queues horde zombies at once, for automated runs.</summary>
+    public void DebugHordeNow(int count)
+        => hordeQueue = count;
+
+    /// <summary>Ends the current horde the way the director does, for automated runs.</summary>
+    public void DebugEndHorde()
+        => DisperseHorde();
+
+    /// <summary>Counts living zombies on streets and how many of them are leaving, for automated runs.</summary>
+    public (int Alive, int Leaving, int Chasing) DebugZombieCounts()
+        => (Zombies.Values.Count(z => z.Alive && z.Zone == Local.Zone), Zombies.Values.Count(z => z.Alive && z.Leaving), Zombies.Values.Count(z => z.State is ZombieState.Chase or ZombieState.Attack));
+
     /// <summary>Returns a snapshot of simulation counts, for automated runs.</summary>
     public string DebugSummary()
         => $"zone={Local.Zone} pos={Local.Position} hp={Local.Health:0} zombies={Zombies.Count} alive={Zombies.Values.Count(z => z.Alive)} phase={Phase} players={Players.Count} kills={kills}";

@@ -107,12 +107,7 @@ public partial class GameWorld
                     hordeQueue = directorEvent.Count;
                     break;
                 case DirectorEventKind.HordeEnded:
-                    foreach (ZombieActor zombie in Zombies.Values.Where(z => z.Horde))
-                    {
-                        zombie.Horde = false;
-                        zombie.Aggro = false;
-                    }
-
+                    DisperseHorde();
                     break;
             }
         }
@@ -129,6 +124,24 @@ public partial class GameWorld
                     SpawnHordeZombie();
                 }
             }
+        }
+    }
+
+    /// <summary>After a horde, a few of its zombies stay in the area and the rest drift away one by one.</summary>
+    private void DisperseHorde()
+    {
+        List<ZombieActor> survivors = Zombies.Values.Where(z => z.Horde && z.Alive).ToList();
+        int stay = Math.Min(survivors.Count, Math.Clamp(survivors.Count / 6, 2, 6));
+        foreach (ZombieActor zombie in survivors)
+        {
+            zombie.Horde = false;
+            zombie.Aggro = false;
+        }
+
+        foreach (ZombieActor zombie in survivors.OrderBy(_ => spawnRandom.Float()).Skip(stay))
+        {
+            zombie.Leaving = true;
+            zombie.LeaveDelay = spawnRandom.Range(2f, 60f);
         }
     }
 
@@ -207,7 +220,8 @@ public partial class GameWorld
                 continue;
             }
 
-            bool near = Players.Values.Any(p => p.Zone == zombie.Zone && p.Position.DistanceTo(zombie.Position) < 1100f);
+            float seen = zombie.Leaving && zombie.LeaveDelay <= 0f ? 560f : 1100f;
+            bool near = Players.Values.Any(p => p.Zone == zombie.Zone && p.Position.DistanceTo(zombie.Position) < seen);
             if (!near)
             {
                 RemoveZombie(zombie);

@@ -29,6 +29,10 @@ public partial class ZombieActor : Node2D
 
     private float wanderTimer;
 
+    private float leaveSign;
+
+    private float leaveBlocked;
+
     private Vector2 wanderDirection;
 
     private Vector2 knock;
@@ -86,6 +90,12 @@ public partial class ZombieActor : Node2D
     public bool Aggro { get; set; }
 
     public bool Horde { get; set; }
+
+    /// <summary>Gets or sets whether this zombie is drifting away after a horde ended, to vanish once far from every player.</summary>
+    public bool Leaving { get; set; }
+
+    /// <summary>Gets or sets the seconds before a leaving zombie starts to walk off.</summary>
+    public float LeaveDelay { get; set; }
 
     public bool IsPuppet { get; }
 
@@ -433,6 +443,12 @@ public partial class ZombieActor : Node2D
             }
         }
 
+        if (bestPeer < 0 && Leaving && State == ZombieState.Chase)
+        {
+            targetPeer = -1;
+            SetState(ZombieState.Wander);
+        }
+
         if (bestPeer >= 0)
         {
             if (bestPeer != targetPeer || State == ZombieState.Wander)
@@ -548,6 +564,16 @@ public partial class ZombieActor : Node2D
 
     private void Wander(float dt)
     {
+        if (Leaving)
+        {
+            LeaveDelay -= dt;
+            if (LeaveDelay <= 0f)
+            {
+                WalkAway(dt);
+                return;
+            }
+        }
+
         wanderTimer -= dt;
         if (wanderTimer <= 0f)
         {
@@ -569,6 +595,34 @@ public partial class ZombieActor : Node2D
         }
 
         Face(wanderDirection.X);
+        sprite.Play(AnimClip.Walk);
+    }
+
+    private void WalkAway(float dt)
+    {
+        if (leaveSign == 0f)
+        {
+            PlayerActor? nearest = world.PlayersInZone(Zone).Where(p => !p.Dead).OrderBy(p => p.Position.DistanceTo(Position)).FirstOrDefault();
+            leaveSign = nearest == null ? (random.Chance(0.5f) ? 1f : -1f) : (Position.X >= nearest.Position.X ? 1f : -1f);
+        }
+
+        Vector2 before = Position;
+        Slide(new Vector2(leaveSign, MathF.Sin(stateTime * 0.7f) * 0.15f) * Speed * 0.4f * dt);
+        if (Position.DistanceTo(before) < 0.01f)
+        {
+            leaveBlocked += dt;
+            if (leaveBlocked > 1.5f)
+            {
+                leaveBlocked = 0f;
+                leaveSign = -leaveSign;
+            }
+        }
+        else
+        {
+            leaveBlocked = 0f;
+        }
+
+        Face(leaveSign);
         sprite.Play(AnimClip.Walk);
     }
 

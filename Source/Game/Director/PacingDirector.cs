@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Decides when the streets are quiet, when small groups come, and when a scream calls a horde.</summary>
+/// <summary>Decides when the streets are quiet, when small groups come, and when a scream calls a horde: usually a small one, rarely a large one.</summary>
 public sealed class PacingDirector
 {
     private readonly SeededRandom random;
@@ -10,6 +10,10 @@ public sealed class PacingDirector
     private float waveTimer;
 
     private float sinceHorde;
+
+    private float sinceLarge;
+
+    private bool largeHorde;
 
     public PacingDirector(int seed, float grace = 55f)
     {
@@ -29,6 +33,15 @@ public sealed class PacingDirector
 
     public static float WarningSeconds { get; } = 7f;
 
+    /// <summary>Gets whether the horde being announced or fought is a large one.</summary>
+    public bool IsLargeHorde => largeHorde;
+
+    /// <summary>Returns how many zombies a horde has.</summary>
+    public static int HordeSize(bool large, int cycle, int playerCount)
+        => large
+            ? 30 + (Math.Min(cycle, 8) * 4) + (Math.Max(0, playerCount - 1) * 8)
+            : 8 + (Math.Min(cycle, 6) * 2) + (Math.Max(0, playerCount - 1) * 3);
+
     /// <summary>Advances the cycle and returns what should happen now.</summary>
     public List<DirectorEvent> Update(float delta, int hordeAlive, int playersOutdoors, int playerCount)
     {
@@ -37,6 +50,7 @@ public sealed class PacingDirector
         PhaseTime += delta;
         Elapsed += delta;
         sinceHorde += delta;
+        sinceLarge += delta;
         switch (Phase)
         {
             case DirectorPhase.Grace:
@@ -49,9 +63,11 @@ public sealed class PacingDirector
             case DirectorPhase.Quiet:
                 if (timer <= 0f)
                 {
-                    bool horde = Cycle >= 2 && (random.Chance(0.3f) || sinceHorde > 400f);
+                    bool large = Cycle >= 4 && (random.Chance(0.04f) || sinceLarge > 2400f);
+                    bool horde = large || (Cycle >= 2 && (random.Chance(0.3f) || sinceHorde > 400f));
                     if (horde)
                     {
+                        largeHorde = large;
                         Enter(DirectorPhase.Warning, WarningSeconds, events);
                         events.Add(new DirectorEvent(DirectorEventKind.Scream));
                     }
@@ -85,9 +101,8 @@ public sealed class PacingDirector
             case DirectorPhase.Warning:
                 if (timer <= 0f)
                 {
-                    int count = 22 + (Math.Min(Cycle, 6) * 4) + (Math.Max(0, playerCount - 1) * 6);
-                    events.Add(new DirectorEvent(DirectorEventKind.SpawnHorde, count));
-                    Enter(DirectorPhase.Horde, 175f, events);
+                    events.Add(new DirectorEvent(DirectorEventKind.SpawnHorde, HordeSize(largeHorde, Cycle, playerCount)));
+                    Enter(DirectorPhase.Horde, largeHorde ? 175f : 110f, events);
                 }
 
                 break;
@@ -97,6 +112,12 @@ public sealed class PacingDirector
                     HordesSurvived++;
                     Cycle++;
                     sinceHorde = 0;
+                    if (largeHorde)
+                    {
+                        sinceLarge = 0;
+                    }
+
+                    largeHorde = false;
                     events.Add(new DirectorEvent(DirectorEventKind.HordeEnded));
                     Enter(DirectorPhase.Quiet, random.Range(50f, 90f), events);
                 }

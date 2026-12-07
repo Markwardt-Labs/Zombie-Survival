@@ -33,7 +33,7 @@ public class PacingDirectorTests(Node testScene) : TestClass(testScene)
         int horde = events.FindIndex(e => e.Kind == DirectorEventKind.SpawnHorde);
         scream.ShouldBeGreaterThanOrEqualTo(0);
         horde.ShouldBeGreaterThan(scream);
-        events[horde].Count.ShouldBeGreaterThan(20);
+        events[horde].Count.ShouldBeGreaterThanOrEqualTo(8);
     }
 
     [Test]
@@ -52,5 +52,37 @@ public class PacingDirectorTests(Node testScene) : TestClass(testScene)
         director.Phase.ShouldBe(DirectorPhase.Quiet);
         events.Any(e => e.Kind == DirectorEventKind.HordeEnded).ShouldBeTrue();
         director.HordesSurvived.ShouldBe(1);
+    }
+
+    [Test]
+    public void LargeHordesAreMuchRarerThanSmallOnes()
+    {
+        int large = 0;
+        int small = 0;
+        for (int seed = 1; seed <= 20; seed++)
+        {
+            PacingDirector director = new(seed);
+            foreach (DirectorEvent e in Run(director, 8000, 10).Where(e => e.Kind == DirectorEventKind.SpawnHorde))
+            {
+                if (e.Count >= 30)
+                {
+                    large++;
+                }
+                else
+                {
+                    small++;
+                }
+            }
+        }
+
+        small.ShouldBeGreaterThan(0);
+        (large * 3).ShouldBeLessThan(small);
+    }
+
+    [Test]
+    public void SmallHordesAreSmallerThanLargeOnes()
+    {
+        PacingDirector.HordeSize(false, 10, 1).ShouldBeLessThan(PacingDirector.HordeSize(true, 4, 1));
+        PacingDirector.HordeSize(false, 10, 4).ShouldBeLessThan(30);
     }
 }

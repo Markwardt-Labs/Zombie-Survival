@@ -52,7 +52,7 @@ public partial class GameWorld
     private void OnConnectedToServer()
     {
         connected = true;
-        RpcId(1, nameof(RpcJoin), session.PlayerName, SurvivorLook.For(session.PlayerName, session.Shirt, session.Hair).Encode());
+        RpcId(1, nameof(RpcJoin), session.PlayerName, session.Look.Encode());
     }
 
     private void OnConnectionFailed()
@@ -368,6 +368,24 @@ public partial class GameWorld
 
         Hud.HideConnecting();
         RefreshManorVisuals();
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcLook(string look)
+    {
+        if (IsHost && built)
+        {
+            HostLookChanged(Multiplayer.GetRemoteSenderId(), SurvivorLook.Decode(look));
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcLookChanged(int peer, string look)
+    {
+        if (built && Players.TryGetValue(peer, out PlayerActor? player) && player != Local)
+        {
+            player.SetLook(SurvivorLook.Decode(look));
+        }
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

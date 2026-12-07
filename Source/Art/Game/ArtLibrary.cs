@@ -27,7 +27,8 @@ public static class ArtLibrary
                 SurvivorLook.Pants[look.Pant % SurvivorLook.Pants.Length],
                 look.HairStyle,
                 SurvivorLook.HairColors[look.HairColor % SurvivorLook.HairColors.Length],
-                SurvivorLook.Skins[look.Skin % SurvivorLook.Skins.Length]) with
+                SurvivorLook.Skins[look.Skin % SurvivorLook.Skins.Length],
+                look.Female) with
             { Headwear = look.Headwear, Seed = look.Shirt * 31 + look.Pant };
             frames = Convert(FigureSheet.Build(figure, Enum.Parse<FigureWeapon>(weapon.ToString())));
             figures[key] = frames;

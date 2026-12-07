@@ -21,9 +21,19 @@ public sealed class GameSettings
 
     public int Port { get; set; } = 7777;
 
-    public int Shirt { get; set; }
+    /// <summary>Gets or sets the character look, in the form <see cref="SurvivorLook.Encode"/> writes.</summary>
+    public string Look { get; set; } = new SurvivorLook().Encode();
 
-    public int Hair { get; set; }
+    /// <summary>Gets or sets whether the player has been through character creation.</summary>
+    public bool CharacterCreated { get; set; }
+
+    /// <summary>Gets the saved character look.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public SurvivorLook Appearance
+    {
+        get => SurvivorLook.Decode(Look);
+        set => Look = value.Encode();
+    }
 
     /// <summary>Applies volume and window settings to the engine.</summary>
     public void Apply()

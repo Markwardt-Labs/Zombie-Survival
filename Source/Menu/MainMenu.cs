@@ -19,9 +19,7 @@ public partial class MainMenu : Control
 
     private string startPort;
 
-    private int startShirt;
-
-    private int startHair;
+    private SurvivorLook look;
 
     private string joinAddress;
 
@@ -31,12 +29,11 @@ public partial class MainMenu : Control
         GameSettings settings = GameSettings.Current;
         startName = settings.PlayerName;
         startPort = settings.Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        startShirt = settings.Shirt;
-        startHair = settings.Hair;
+        look = settings.Appearance;
         joinAddress = settings.LastAddress;
         Theme = UiKit.Theme;
         SetAnchorsPreset(LayoutPreset.FullRect);
-        backdrop = new MenuBackdrop(SurvivorLook.For(startName, startShirt, startHair));
+        backdrop = new MenuBackdrop(look);
         AddChild(backdrop);
         Label title = UiKit.Label("ZOMBIE", 44, new Color(0.85f, 0.18f, 0.15f), true);
         title.Position = new Vector2(34, 22);
@@ -59,10 +56,11 @@ public partial class MainMenu : Control
         load.Disabled = !hasSave;
         column.AddChild(load);
         column.AddChild(UiKit.Button("Join", OpenJoin, 150, 26));
+        column.AddChild(UiKit.Button("Character", () => OpenCharacter(CloseDialog, false), 150, 26));
         column.AddChild(UiKit.Button("Settings", () => Open(new ModalPanel("Settings", _ => SettingsForm.Build(), CloseDialog)), 150, 26));
         column.AddChild(UiKit.Button("Quit", () => GetTree().Quit(), 150, 26));
         AddChild(column);
-        notice.Position = new Vector2(40, 300);
+        notice.Position = new Vector2(40, 338);
         notice.Size = new Vector2(400, 20);
         notice.Text = message ?? string.Empty;
         AddChild(notice);
@@ -102,13 +100,62 @@ public partial class MainMenu : Control
             Save = data,
             SlotName = slot,
             OpenToNetwork = false,
-            Shirt = settings.Shirt,
-            Hair = settings.Hair,
+            Look = look,
         });
     }
 
     private void OpenStart()
-        => Open(new ModalPanel("Start", BuildStart, CloseDialog));
+    {
+        if (!GameSettings.Current.CharacterCreated)
+        {
+            OpenCharacter(OpenStart, true);
+            return;
+        }
+
+        Open(new ModalPanel("Start", BuildStart, CloseDialog));
+    }
+
+    private void OpenCharacter(Action back, bool creating)
+    {
+        Open(new ModalPanel(creating ? "Create your character" : "Character", _ => BuildCharacter(back, creating), back));
+    }
+
+    private Control BuildCharacter(Action back, bool creating)
+        => new CharacterEditor(look, startName, ChooseLook, value => startName = value, () =>
+        {
+            CommitCharacter();
+            back();
+        }, creating ? "Continue" : "Done");
+
+    private void ChooseLook(SurvivorLook chosen)
+    {
+        look = chosen;
+        backdrop.SetLook(look);
+        CommitCharacter();
+    }
+
+    private void CommitCharacter()
+    {
+        GameSettings settings = GameSettings.Current;
+        settings.Appearance = look;
+        settings.CharacterCreated = true;
+        string name = startName.Trim();
+        settings.PlayerName = name.Length == 0 ? "Survivor" : name;
+        settings.Save();
+    }
+
+    private void AddCharacterRow(VBoxContainer box, Action reopen)
+    {
+        HBoxContainer row = new();
+        row.AddThemeConstantOverride("separation", 10);
+        row.AddChild(new CharacterPreview(look, 1.3f));
+        VBoxContainer text = new() { SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        text.AddThemeConstantOverride("separation", 4);
+        text.AddChild(UiKit.Label($"{(look.Female ? "Female" : "Male")}, {SurvivorLook.HairStyleNames[look.HairStyle].ToLowerInvariant()} hair", 13, UiKit.Accent));
+        text.AddChild(UiKit.Button("Customize", () => OpenCharacter(reopen, false), 110, 24));
+        row.AddChild(text);
+        box.AddChild(row);
+    }
 
     private Control BuildStart(ModalPanel panel)
     {
@@ -117,38 +164,7 @@ public partial class MainMenu : Control
         LineEdit name = Field(box, "Name", startName, value => startName = value);
         _ = name;
         Field(box, "Seed", startSeed, value => startSeed = value, "random");
-        HBoxContainer shirts = new();
-        shirts.AddThemeConstantOverride("separation", 4);
-        shirts.AddChild(UiKit.Label("Shirt", 13));
-        shirts.GetChild<Label>(0).CustomMinimumSize = new Vector2(70, 0);
-        for (int i = 0; i < SurvivorLook.Shirts.Length; i++)
-        {
-            int index = i;
-            Button swatch = new() { CustomMinimumSize = new Vector2(20, 20), FocusMode = FocusModeEnum.None };
-            swatch.AddThemeStyleboxOverride("normal", UiKit.Box(SurvivorLook.Shirts[i], index == startShirt ? UiKit.Accent : Colors.Black, index == startShirt ? 2 : 1, 0, 2));
-            swatch.AddThemeStyleboxOverride("hover", UiKit.Box(SurvivorLook.Shirts[i], UiKit.Accent, 2, 0, 2));
-            swatch.Pressed += () =>
-            {
-                startShirt = index;
-                backdrop.SetLook(SurvivorLook.For(startName, startShirt, startHair));
-                panel.Refresh();
-            };
-            shirts.AddChild(swatch);
-        }
-
-        box.AddChild(shirts);
-        HBoxContainer hair = new();
-        hair.AddThemeConstantOverride("separation", 4);
-        Label hairLabel = UiKit.Label("Hair", 13);
-        hairLabel.CustomMinimumSize = new Vector2(70, 0);
-        hair.AddChild(hairLabel);
-        string[] hairNames = ["Bald", "Short", "Long", "Ponytail", "Mohawk", "Curly"];
-        hair.AddChild(UiKit.Button("<", () => ChangeHair(-1, panel), 24, 22));
-        Label hairValue = UiKit.Label(hairNames[Math.Abs(startHair) % 6], 13, UiKit.Accent, false, HorizontalAlignment.Center);
-        hairValue.CustomMinimumSize = new Vector2(80, 0);
-        hair.AddChild(hairValue);
-        hair.AddChild(UiKit.Button(">", () => ChangeHair(1, panel), 24, 22));
-        box.AddChild(hair);
+        AddCharacterRow(box, OpenStart);
         CheckBox open = new() { Text = "Allow others to join", ButtonPressed = startOpen, FocusMode = FocusModeEnum.None };
         open.AddThemeFontSizeOverride("font_size", 13);
         open.Toggled += pressed => startOpen = pressed;
@@ -156,13 +172,6 @@ public partial class MainMenu : Control
         Field(box, "Port", startPort, value => startPort = value);
         box.AddChild(UiKit.Button("Begin", BeginStart, 0, 28));
         return box;
-    }
-
-    private void ChangeHair(int step, ModalPanel panel)
-    {
-        startHair = (startHair + step + 6) % 6;
-        backdrop.SetLook(SurvivorLook.For(startName, startShirt, startHair));
-        panel.Refresh();
     }
 
     private static LineEdit Field(VBoxContainer box, string label, string value, Action<string> changed, string placeholder = "")
@@ -186,8 +195,6 @@ public partial class MainMenu : Control
         int seed = int.TryParse(startSeed, out int s) ? s : startSeed.Length > 0 ? startSeed.GetHashCode(StringComparison.Ordinal) & 0x7FFFFFFF : 0;
         settings.PlayerName = name;
         settings.Port = port;
-        settings.Shirt = startShirt;
-        settings.Hair = startHair;
         settings.Save();
         boot.StartGame(new GameSession
         {
@@ -196,8 +203,7 @@ public partial class MainMenu : Control
             Seed = seed,
             OpenToNetwork = startOpen,
             Port = port,
-            Shirt = startShirt,
-            Hair = startHair,
+            Look = look,
         });
     }
 
@@ -247,6 +253,7 @@ public partial class MainMenu : Control
         box.AddThemeConstantOverride("separation", 7);
         Field(box, "Name", startName, value => startName = value);
         Field(box, "Address", joinAddress, value => joinAddress = value);
+        AddCharacterRow(box, OpenJoin);
         Field(box, "Port", startPort, value => startPort = value);
         box.AddChild(UiKit.Button("Connect", BeginJoin, 0, 28));
         return box;
@@ -267,8 +274,7 @@ public partial class MainMenu : Control
             PlayerName = name,
             Address = joinAddress.Trim(),
             Port = port,
-            Shirt = settings.Shirt,
-            Hair = settings.Hair,
+            Look = look,
         });
     }
 }

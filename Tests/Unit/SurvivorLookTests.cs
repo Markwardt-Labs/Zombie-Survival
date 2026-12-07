@@ -1,0 +1,60 @@
+namespace Markwardt.ZombieSurvival;
+
+public class SurvivorLookTests(Node testScene) : TestClass(testScene)
+{
+    [Test]
+    public void LooksRoundTripThroughText()
+    {
+        SurvivorLook look = new() { Female = true, Skin = 5, HairStyle = 7, HairColor = 3, Shirt = 11, Pant = 6, Headwear = 2 };
+        SurvivorLook.Decode(look.Encode()).ShouldBe(look);
+        SurvivorLook.Decode(new SurvivorLook().Encode()).Female.ShouldBeFalse();
+    }
+
+    [Test]
+    public void BadTextAndOutOfRangeChoicesFallBackToValidLooks()
+    {
+        SurvivorLook.Decode("nonsense").ShouldBe(new SurvivorLook());
+        SurvivorLook look = SurvivorLook.Decode("99,-3,40,100,-9,7");
+        look.Shirt.ShouldBeInRange(0, SurvivorLook.Shirts.Length - 1);
+        look.Pant.ShouldBeInRange(0, SurvivorLook.Pants.Length - 1);
+        look.HairStyle.ShouldBeInRange(0, SurvivorLook.HairStyleNames.Length - 1);
+        look.HairColor.ShouldBeInRange(0, SurvivorLook.HairColors.Length - 1);
+        look.Skin.ShouldBeInRange(0, SurvivorLook.Skins.Length - 1);
+        look.Headwear.ShouldBeInRange(0, SurvivorLook.HeadwearNames.Length - 1);
+    }
+
+    [Test]
+    public void RandomLooksCoverBothBodies()
+    {
+        List<SurvivorLook> looks = Enumerable.Range(0, 40).Select(i => SurvivorLook.Random(new SeededRandom(i))).ToList();
+        looks.Any(l => l.Female).ShouldBeTrue();
+        looks.Any(l => !l.Female).ShouldBeTrue();
+    }
+
+    [Test]
+    public void FemaleAndMaleBodiesAreDrawnDifferently()
+    {
+        FigureFrames male = ArtLibrary.Survivor(new SurvivorLook(), WeaponStyle.Bat);
+        FigureFrames female = ArtLibrary.Survivor(new SurvivorLook { Female = true }, WeaponStyle.Bat);
+        male.Idle.Length.ShouldBe(female.Idle.Length);
+        male.Idle[0].GetImage().GetData().SequenceEqual(female.Idle[0].GetImage().GetData()).ShouldBeFalse();
+        FigureSpec.For(FigureKind.Survivor, true).PelvisR.ShouldBeGreaterThan(FigureSpec.For(FigureKind.Survivor, true).ChestR);
+        FigureSpec.For(FigureKind.Survivor, false).PelvisR.ShouldBeLessThan(FigureSpec.For(FigureKind.Survivor, false).ChestR);
+    }
+
+    [Test]
+    public void EveryHairStyleAndHeadwearCanBeDrawnOnBothBodies()
+    {
+        foreach (bool female in new[] { false, true })
+        {
+            for (int style = 0; style < SurvivorLook.HairStyleNames.Length; style++)
+            {
+                for (int headwear = 0; headwear < SurvivorLook.HeadwearNames.Length; headwear++)
+                {
+                    FigureFrames frames = ArtLibrary.Survivor(new SurvivorLook { Female = female, HairStyle = style, Headwear = headwear }, WeaponStyle.None);
+                    frames.Walk.Length.ShouldBeGreaterThan(0);
+                }
+            }
+        }
+    }
+}

@@ -19,7 +19,5 @@ public sealed class GameSession
 
     public string SlotName { get; init; } = string.Empty;
 
-    public int Shirt { get; init; }
-
-    public int Hair { get; init; }
+    public SurvivorLook Look { get; init; } = new();
 }

@@ -30,6 +30,10 @@ public partial class GameHud
         }
     }
 
+    /// <summary>Opens the character customization, which applies every change to the player straight away.</summary>
+    public void OpenCharacter()
+        => Open(new ModalPanel("Character", _ => new CharacterEditor(world.Local.Look, null, world.ChangeLook, null, ClosePanel), () => Open(new ModalPanel("Paused", BuildPause, ClosePanel))));
+
     /// <summary>Opens the manor stash.</summary>
     public void OpenStash()
         => Open(new ModalPanel("Stash", BuildStash, ClosePanel));
@@ -69,6 +73,7 @@ public partial class GameHud
             }, 0, 28));
         }
 
+        box.AddChild(UiKit.Button("Character", OpenCharacter, 0, 28));
         box.AddChild(UiKit.Button("Settings", () => Open(new ModalPanel("Settings", _ => SettingsForm.Build(), ClosePanel)), 0, 28));
         box.AddChild(UiKit.Button("Leave to menu", () => world.LeaveToMenu(), 0, 28));
         box.AddChild(new HSeparator());

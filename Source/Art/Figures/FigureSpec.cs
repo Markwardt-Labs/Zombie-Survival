@@ -41,13 +41,18 @@ internal sealed record FigureSpec
 
     public float FootR { get; init; }
 
+    /// <summary>Gets the torso radius at the waist, or zero to blend between pelvis and chest.</summary>
+    public float WaistR { get; init; }
+
+    public float Waist => WaistR > 0f ? WaistR : (PelvisR + ChestR) / 2f;
+
     public float Leg => Thigh + Shin;
 
     public float ArmLen => UpperArm + ForeArm;
 
     public float AnkleY => 62f - AnkleH;
 
-    public static FigureSpec For(FigureKind kind)
+    public static FigureSpec For(FigureKind kind, bool female = false)
         => kind switch
         {
             FigureKind.Brute => new FigureSpec
@@ -71,6 +76,29 @@ internal sealed record FigureSpec
                 FootHeel = 3.5f,
                 FootToe = 6.5f,
                 FootR = 2.5f,
+            },
+            _ when female => new FigureSpec
+            {
+                Thigh = 10.2f,
+                Shin = 9.3f,
+                Torso = 11.6f,
+                Neck = 1.2f,
+                UpperArm = 6.4f,
+                ForeArm = 5.9f,
+                PelvisR = 4.5f,
+                WaistR = 2.8f,
+                ChestR = 3.8f,
+                ThighR = 3.2f,
+                ShinR = 2.1f,
+                ArmR = 1.6f,
+                ForeR = 1.4f,
+                HandR = 1.4f,
+                HeadRx = 4.4f,
+                HeadRy = 4.7f,
+                AnkleH = 2.7f,
+                FootHeel = 2.0f,
+                FootToe = 3.5f,
+                FootR = 1.4f,
             },
             _ => new FigureSpec
             {

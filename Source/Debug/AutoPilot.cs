@@ -69,7 +69,7 @@ public partial class AutoPilot : Node
             OpenToNetwork = arguments.ContainsKey("host"),
             Port = int.Parse(arguments.GetValueOrDefault("port", "7777"), System.Globalization.CultureInfo.InvariantCulture),
             Address = arguments.GetValueOrDefault("join", "127.0.0.1"),
-            Shirt = arguments.ContainsKey("join") ? 1 : 0,
+            Look = arguments.ContainsKey("join") ? new SurvivorLook { Shirt = 1, Female = true } : arguments.ContainsKey("female") ? new SurvivorLook { Female = true, HairStyle = 2, Shirt = 9 } : new SurvivorLook(),
         });
         for (int i = 0; i < 100 && !world.IsReady; i++)
         {
@@ -116,6 +116,12 @@ public partial class AutoPilot : Node
                 break;
             case "doors":
                 await Doors(world);
+                break;
+            case "looks":
+                await Looks();
+                break;
+            case "character":
+                await CharacterScenario();
                 break;
             case "peek":
                 await Peek(world);
@@ -255,6 +261,67 @@ public partial class AutoPilot : Node
             await Hold(back, 2.5);
             GD.Print($"side door back: zone={world.Local.Zone} expected={entry.Id}");
         }
+    }
+
+    private static CharacterEditor? FindEditor(Node node)
+    {
+        if (node is CharacterEditor editor)
+        {
+            return editor;
+        }
+
+        foreach (Node child in node.GetChildren())
+        {
+            CharacterEditor? found = FindEditor(child);
+            if (found != null)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
+
+    private async Task Looks()
+    {
+        GameWorld world = await Start();
+        world.Hud.OpenCharacter();
+        await Wait(0.4);
+        Shot("looks_editor");
+        world.ChangeLook(new SurvivorLook { Female = true, HairStyle = 3, HairColor = 2, Shirt = 8, Pant = 3, Skin = 5 });
+        world.Hud.TogglePause();
+        world.Hud.TogglePause();
+        await Wait(0.5);
+        world.DebugSpawn(4, ZombieKind.Walker, 70, true);
+        await Wait(1.5);
+        Shot("looks_world");
+        GD.Print($"look now {world.Local.Look.Encode()} saved {GameSettings.Current.Look}");
+    }
+
+    private async Task CharacterScenario()
+    {
+        boot.ShowMenu(null);
+        await Wait(0.6);
+        MainMenu menu = boot.GetChildren().OfType<MainMenu>().First();
+        menu.DebugOpenCharacter();
+        await Wait(0.3);
+        CharacterEditor editor = FindEditor(menu)!;
+        await Wait(0.5);
+        Shot("character_male");
+        editor.Apply(new SurvivorLook { Shirt = 1, HairStyle = 1, Skin = 1 });
+        editor.Preview.Loop(AnimClip.Idle);
+        await Wait(0.4);
+        Shot("character_same_male");
+        editor.Apply(new SurvivorLook { Shirt = 1, HairStyle = 1, Skin = 1, Female = true });
+        await Wait(0.4);
+        Shot("character_same_female");
+        editor.Apply(editor.Look with { Female = true, HairStyle = 2, Shirt = 9, Skin = 3 });
+        await Wait(0.5);
+        Shot("character_female");
+        editor.Apply(editor.Look with { HairStyle = 7, Headwear = 0, Shirt = 1, HairColor = 2 });
+        editor.Preview.Loop(AnimClip.Walk);
+        await Wait(0.5);
+        Shot("character_female_walk");
     }
 
     private async Task Peek(GameWorld world)

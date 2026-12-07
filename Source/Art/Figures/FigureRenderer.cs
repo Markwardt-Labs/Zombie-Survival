@@ -40,7 +40,7 @@ internal sealed class FigureRenderer
     {
         this.look = look;
         this.weapon = look.Kind == FigureKind.Survivor ? weapon : FigureWeapon.None;
-        spec = FigureSpec.For(look.Kind);
+        spec = FigureSpec.For(look.Kind, look.Female);
         zombie = look.Kind != FigureKind.Survivor;
         brute = look.Kind == FigureKind.Brute;
         seed = look.Seed;
@@ -213,7 +213,7 @@ internal sealed class FigureRenderer
 
     private Color TorsoPaint(float t, float w, float len)
     {
-        float rad = FigureMath.Lerp(spec.PelvisR, spec.ChestR, t);
+        float rad = t < 0.42f ? FigureMath.Lerp(spec.PelvisR, spec.Waist, t / 0.42f) : FigureMath.Lerp(spec.Waist, spec.ChestR, (t - 0.42f) / 0.58f);
         float ragged = zombie ? (FigureMath.Hash(seed, (int)MathF.Floor(w * rad * 0.9f) + 30, 3) - 0.3f) * 0.16f : 0f;
         float hem = hemT + ragged;
         Color result;
@@ -270,12 +270,22 @@ internal sealed class FigureRenderer
             result = shirt;
             if (!zombie)
             {
-                bool pocket = t > 0.5f && t < 0.68f && w > 0.05f && w < 0.6f;
+                bool pocket = !look.Female && t > 0.5f && t < 0.68f && w > 0.05f && w < 0.6f;
                 bool pocketEdge = pocket && (t > 0.64f || w > 0.52f);
-                bool placket = w > 0.66f && w < 0.82f && t > 0.3f && t < 0.9f;
+                bool placket = !look.Female && w > 0.66f && w < 0.82f && t > 0.3f && t < 0.9f;
+                bool bustLine = look.Female && t > 0.6f && t < 0.67f && w > 0.35f && w < 1.0f;
+                bool bustTop = look.Female && t >= 0.67f && t < 0.78f && w > 0.45f && w < 0.95f;
                 bool collar = t > 0.88f;
                 bool hemBand = t < hem + 0.05f;
-                if (pocketEdge)
+                if (bustLine)
+                {
+                    result = shirt.Shadowed(0.22f);
+                }
+                else if (bustTop)
+                {
+                    result = shirt.Lightened(0.08f);
+                }
+                else if (pocketEdge)
                 {
                     result = shirt.Shadowed(0.3f);
                 }
@@ -428,14 +438,24 @@ internal sealed class FigureRenderer
     {
         float len = (l.ChestTop - l.Hip).Length();
         b.Begin();
-        b.Capsule(l.Hip, l.ChestTop, spec.PelvisR, spec.ChestR, (t, w) => TorsoPaint(t, w, len));
+        Vector2 waist = l.Hip.Lerp(l.ChestTop, 0.42f);
+        b.Capsule(l.Hip, waist, spec.PelvisR, spec.Waist, (t, w) => TorsoPaint(t * 0.42f, w, len));
+        b.Capsule(waist, l.ChestTop, spec.Waist, spec.ChestR, (t, w) => TorsoPaint(0.42f + (t * 0.58f), w, len));
+        if (look.Female)
+        {
+            Vector2 up = (l.ChestTop - l.Hip).Normalized();
+            Vector2 front = new(up.Y * -1f, up.X);
+            Vector2 bust = l.Hip.Lerp(l.ChestTop, 0.68f) + (front * spec.ChestR * 0.62f);
+            b.Capsule(bust, bust, 2.0f, 2.0f, (t, w) => w < -0.2f ? shirt.Shadowed(0.2f) : shirt.Lightened(0.05f));
+        }
+
         b.End(0.3f);
     }
 
     private void DrawHairBack(FigureBuffer b, FigurePose pose, FigureLayout l)
     {
         int style = look.HairStyle;
-        if (style is not (2 or 3))
+        if (style is not (2 or 3 or 6 or 7))
         {
             return;
         }
@@ -445,7 +465,17 @@ internal sealed class FigureRenderer
         Vector2 W(float u, float v) => c + new Vector2(u, v).Rotated(tilt);
         float s = spec.HeadRx / 4.5f;
         b.Begin();
-        if (style == 2)
+        if (style == 6)
+        {
+            Vector2 end = W(-4.2f * s, 4.4f * s) + new Vector2(pose.HairSwing * -1f, 0f);
+            b.Capsule(W(-2.8f * s, -2f * s), end, 2.5f * s, 2.1f * s, (t, w) => hair);
+        }
+        else if (style == 7)
+        {
+            Vector2 bun = W(-3.6f * s, -5.6f * s);
+            b.Capsule(bun, bun, 2.2f * s, 2.2f * s, (t, w) => (w < -0.3f) ? hair.Shadowed(0.15f) : hair);
+        }
+        else if (style == 2)
         {
             Vector2 end = W(-4.4f * s, 10f * s) + new Vector2(pose.HairSwing * -2f, 0f);
             b.Capsule(W(-3f * s, -1f * s), end, 2.4f * s, 1.7f * s, (t, w) => (t > 0.45f && (int)((t * 20f) + (w * 4f)) % 3 == 0) ? Dim(true, hair.Shadowed(0.25f)) : hair);
@@ -576,6 +606,10 @@ internal sealed class FigureRenderer
                 b.Stamp(eye, ink);
                 b.Stamp(eye + new Vector2(0f, 1f), ink);
                 b.Stamp(eye + new Vector2(-0.9f, 0f), new Color(0.92f, 0.92f, 0.88f));
+                if (look.Female)
+                {
+                    b.Stamp(eye + new Vector2(0.9f, -0.9f).Rotated(tilt), ink);
+                }
                 b.Stamp(W(1.2f, -1.9f), hair.Shadowed(0.25f));
                 b.Stamp(W(2.2f, -1.9f), hair.Shadowed(0.25f));
             }
@@ -590,8 +624,9 @@ internal sealed class FigureRenderer
             }
             else
             {
-                b.Stamp(m0, skin.Shadowed(0.45f));
-                b.Stamp(m0 + new Vector2(1f, 0f).Rotated(tilt), skin.Shadowed(0.45f));
+                Color lips = look.Female ? new Color(0.72f, 0.28f, 0.34f) : skin.Shadowed(0.45f);
+                b.Stamp(m0, lips);
+                b.Stamp(m0 + new Vector2(1f, 0f).Rotated(tilt), lips);
             }
         }
 

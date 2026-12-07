@@ -27,7 +27,7 @@ public partial class GameWorld
     private void AddLocalPlayer()
     {
         int peer = Multiplayer.GetUniqueId();
-        SurvivorLook look = SurvivorLook.For(session.PlayerName, session.Shirt, session.Hair);
+        SurvivorLook look = session.Look;
         Local = new PlayerActor(this, peer, session.PlayerName, look, true) { Zone = City.StartZone };
         Players[peer] = Local;
         peerNames[peer] = session.PlayerName;
@@ -66,6 +66,41 @@ public partial class GameWorld
         }
 
         Local.RefreshFrames();
+    }
+
+    /// <summary>Changes the local character's look at any time, remembers it and tells the other players.</summary>
+    public void ChangeLook(SurvivorLook look)
+    {
+        look = look.Normalized();
+        Local.SetLook(look);
+        GameSettings settings = GameSettings.Current;
+        settings.Appearance = look;
+        settings.CharacterCreated = true;
+        settings.Save();
+        if (IsHost)
+        {
+            HostLookChanged(Local.PeerId, look);
+        }
+        else
+        {
+            RpcId(1, nameof(RpcLook), look.Encode());
+        }
+    }
+
+    private void HostLookChanged(int peer, SurvivorLook look)
+    {
+        if (peer != Local.PeerId && Players.TryGetValue(peer, out PlayerActor? player))
+        {
+            player.SetLook(look);
+        }
+
+        foreach (int other in Multiplayer.GetPeers())
+        {
+            if (other != peer)
+            {
+                RpcId(other, nameof(RpcLookChanged), peer, look.Encode());
+            }
+        }
     }
 
     private PlayerActor CreateRemotePlayer(int peer, string name, SurvivorLook look)

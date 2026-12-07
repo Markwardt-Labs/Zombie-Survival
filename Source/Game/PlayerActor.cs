@@ -59,7 +59,7 @@ public partial class PlayerActor : Node2D
 
     public string DisplayName { get; }
 
-    public SurvivorLook Look { get; }
+    public SurvivorLook Look { get; private set; }
 
     public bool IsLocal { get; }
 
@@ -107,6 +107,13 @@ public partial class PlayerActor : Node2D
     {
         WeaponStyle style = Bag.Equipped?.Def.Style ?? WeaponStyle.None;
         SetWeapon(style);
+    }
+
+    /// <summary>Changes how the character looks and redraws it.</summary>
+    public void SetLook(SurvivorLook look)
+    {
+        Look = look;
+        SetWeapon(Weapon);
     }
 
     /// <summary>Sets the weapon shown in the hand.</summary>

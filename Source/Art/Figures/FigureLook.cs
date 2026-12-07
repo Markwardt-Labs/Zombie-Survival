@@ -37,7 +37,10 @@ public sealed record FigureLook
 
     public Color Shoes { get; init; } = new(0.2f, 0.14f, 0.1f);
 
-    /// <summary>Gets the hair style: 0 bald, 1 short, 2 long, 3 ponytail, 4 mohawk, 5 curly.</summary>
+    /// <summary>Gets whether the figure has the female body build.</summary>
+    public bool Female { get; init; }
+
+    /// <summary>Gets the hair style: 0 bald, 1 short, 2 long, 3 ponytail, 4 mohawk, 5 curly, 6 bob, 7 bun.</summary>
     public int HairStyle { get; init; } = 1;
 
     /// <summary>Gets the headwear: 0 none, 1 cap, 2 beanie.</summary>
@@ -55,6 +58,8 @@ public sealed record FigureLook
             Math.Clamp(c.B + r.RandfRange(-0.04f, 0.04f), 0f, 1f));
         Color shoes = r.Randf() < 0.5f ? new Color(0.17f, 0.14f, 0.12f) : new Color(0.3f, 0.22f, 0.16f);
         float roll = r.Randf();
+        int hairStyle = r.RandiRange(0, 7);
+        bool female = kind != FigureKind.Brute && r.Randf() < 0.5f;
         return new FigureLook
         {
             Kind = kind,
@@ -63,20 +68,22 @@ public sealed record FigureLook
             Shirt = jitter(Pick(zombieShirts)),
             Pants = jitter(Pick(zombiePants)),
             Shoes = shoes,
-            HairStyle = r.RandiRange(0, 5),
+            HairStyle = hairStyle,
+            Female = female,
             Headwear = kind == FigureKind.Brute ? 0 : roll < 0.84f ? 0 : roll < 0.92f ? 1 : 2,
             Seed = seed,
         };
     }
 
-    public static FigureLook Survivor(Color shirt, Color pants, int hairStyle, Color hair, Color skin)
+    public static FigureLook Survivor(Color shirt, Color pants, int hairStyle, Color hair, Color skin, bool female = false)
         => new()
         {
+            Female = female,
             Kind = FigureKind.Survivor,
             Skin = skin,
             Hair = hair,
             Shirt = shirt,
             Pants = pants,
-            HairStyle = Math.Clamp(hairStyle, 0, 5),
+            HairStyle = Math.Clamp(hairStyle, 0, 7),
         };
 }

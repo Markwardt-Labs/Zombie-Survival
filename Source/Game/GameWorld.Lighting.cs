@@ -24,7 +24,9 @@ public partial class GameWorld
         ZoneInfo zone = City.Zones[Local.Zone];
         lighting.Update(dt, zone.IsRoom, lightingSnap);
         lightingSnap = false;
-        EnsureView(Local.Zone).UpdateLighting(lighting);
+        ZoneView view = EnsureView(Local.Zone);
+        view.UpdateLighting(lighting);
+        view.UpdateParallax(camera.Position.X);
         if (IsHost && HasPeers)
         {
             timeTimer -= dt;

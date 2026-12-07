@@ -1,46 +1,47 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The sky behind a street or the manor yard, blended between painted skies by the time of day and not affected by the scene lighting.</summary>
+/// <summary>The sky behind a street or the manor yard, blended between painted skies by the time of day and not affected by the scene lighting. Its layers scroll at different speeds: stars, sun and moon stay on the screen, clouds drift very slightly and the distant skyline slides faster the nearer its rank.</summary>
 public sealed partial class SkyView : Node2D
 {
-    private readonly float width;
-
-    private SkyPhase from = SkyPhase.Dusk;
-
-    private SkyPhase to = SkyPhase.Dusk;
-
-    private float blend;
+    private readonly List<SkyBand> bands = [];
 
     public SkyView(float width)
     {
-        this.width = width;
-        LightMask = 2;
         ZIndex = -3;
+        Add(new SkyBand(width, ParallaxFactors.Backdrop, layers => layers.Backdrop));
+        Add(new SkyBand(width, ParallaxFactors.Clouds, layers => layers.Clouds));
+        for (int i = 0; i < ParallaxFactors.Skyline.Length; i++)
+        {
+            int rank = i;
+            Add(new SkyBand(width, ParallaxFactors.Skyline[i], layers => layers.Skyline[rank]));
+        }
     }
 
     /// <summary>Shows the sky of a time of day; the ambient color is divided out so the scene tint does not dim the sky.</summary>
     public void Apply(DayCycle cycle, Color ambient)
     {
         (SkyPhase a, SkyPhase b, float t) = cycle.Sky;
-        if (a != from || b != to || Math.Abs(t - blend) > 0.01f)
+        GroundSet ground = ArtLibrary.Ground;
+        foreach (SkyBand band in bands)
         {
-            from = a;
-            to = b;
-            blend = t;
-            QueueRedraw();
+            band.Show(ground.Skies[(int)a], ground.Skies[(int)b], t);
         }
 
         Modulate = new Color(1f / Math.Max(0.05f, ambient.R), 1f / Math.Max(0.05f, ambient.G), 1f / Math.Max(0.05f, ambient.B));
     }
 
-    public override void _Draw()
+    /// <summary>Scrolls every layer for the camera's centre x.</summary>
+    public void Follow(float cameraX)
     {
-        GroundSet ground = ArtLibrary.Ground;
-        Rect2 area = new(-200, 0, width + 400, 200);
-        DrawTextureRect(ground.Skies[(int)from], area, true);
-        if (blend > 0.01f && to != from)
+        foreach (SkyBand band in bands)
         {
-            DrawTextureRect(ground.Skies[(int)to], area, true, new Color(1, 1, 1, blend));
+            band.Follow(cameraX);
         }
+    }
+
+    private void Add(SkyBand band)
+    {
+        bands.Add(band);
+        AddChild(band);
     }
 }

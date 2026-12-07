@@ -31,8 +31,8 @@ public sealed class GroundArt
     /// <summary>Gets the 32x32 tiling gravel and dirt.</summary>
     public Texture2D Gravel { get; private init; } = null!;
 
-    /// <summary>Gets the four 640x200 skies (night, dawn, day, dusk), each with a skyline along the bottom.</summary>
-    public Texture2D[] Skies { get; private init; } = [];
+    /// <summary>Gets the four skies (night, dawn, day, dusk), each as separate 640x200 layers.</summary>
+    public SkyLayers[] Skies { get; private init; } = [];
 
     /// <summary>Gets twelve small ground decals.</summary>
     public Texture2D[] Decals { get; private init; } = [];
@@ -52,7 +52,7 @@ public sealed class GroundArt
             Roof = GroundTiles.Roof(seed).ToTexture(),
             Grass = GroundTiles.Grass(seed).ToTexture(),
             Gravel = GroundTiles.Gravel(seed).ToTexture(),
-            Skies = Enum.GetValues<SkyPhase>().Select(phase => (Texture2D)GroundSky.Sky(seed, phase)).ToArray(),
+            Skies = Enum.GetValues<SkyPhase>().Select(phase => GroundSky.Layers(seed, phase)).ToArray(),
             Decals = GroundDecals.All(seed).Select(d => (Texture2D)d.ToTexture()).ToArray(),
             Vignette = GroundSky.Vignette(),
         };

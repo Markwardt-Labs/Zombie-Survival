@@ -5,8 +5,8 @@ internal static class GroundSky
 {
     private static readonly int[] Bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
-    /// <summary>Paints the sky of one time of day, with its skyline along the bottom.</summary>
-    public static ImageTexture Sky(int seed, SkyPhase phase)
+    /// <summary>Paints the sky of one time of day as separate layers, so each can scroll at its own speed: the backdrop with stars, sun and moon, the clouds and three ranks of distant skyline. The clouds and skyline tile horizontally.</summary>
+    public static SkyLayers Layers(int seed, SkyPhase phase)
     {
         SkyStyle style = SkyStyle.For(phase);
         RandomNumberGenerator random = StreetPalette.Random(seed + 909);
@@ -66,6 +66,10 @@ internal static class GroundSky
             Sun(data, w, style.SunX, style.SunY, style.SunColor);
         }
 
+        Image backdrop = Image.CreateFromData(w, h, false, Image.Format.Rgba8, data);
+        byte[] cloudData = new byte[w * h * 4];
+        random = StreetPalette.Random(seed + 5050);
+
         // Cloud streaks that take the color of the sky behind them.
         for (int i = 0; i < style.Clouds; i++)
         {
@@ -93,14 +97,17 @@ internal static class GroundSky
                     Color col = row == thick - 1
                         ? below.Mixed(style.CloudLight, style.CloudLightAmount + (warm * 0.2f))
                         : below.Mixed(style.CloudShade, style.CloudShadeAmount - (warm * 0.1f));
-                    Set(data, w, px, py, col);
+                    Set(cloudData, w, px, py, col);
                 }
             }
         }
 
-        Skyline(data, w, h, random, style);
-        Image image = Image.CreateFromData(w, h, false, Image.Format.Rgba8, data);
-        return ImageTexture.CreateFromImage(image);
+        byte[][] skyline = [new byte[w * h * 4], new byte[w * h * 4], new byte[w * h * 4]];
+        Skyline(skyline, w, h, StreetPalette.Random(seed + 7070), style);
+        return new SkyLayers(
+            ImageTexture.CreateFromImage(backdrop),
+            ImageTexture.CreateFromImage(Image.CreateFromData(w, h, false, Image.Format.Rgba8, cloudData)),
+            skyline.Select(layer => (Texture2D)ImageTexture.CreateFromImage(Image.CreateFromData(w, h, false, Image.Format.Rgba8, layer))).ToArray());
     }
 
     private static void Moon(byte[] data, int w, int mx, int my)
@@ -204,15 +211,19 @@ internal static class GroundSky
         return ImageTexture.CreateFromImage(image);
     }
 
-    private static void Skyline(byte[] data, int w, int h, RandomNumberGenerator random, SkyStyle sky)
+    private static void Skyline(byte[][] layers, int w, int h, RandomNumberGenerator random, SkyStyle sky)
     {
         Color[] bodies = sky.Skyline;
         int[] minHeight = [50, 34, 18];
         int[] maxHeight = [96, 82, 62];
         for (int layer = 0; layer < 3; layer++)
         {
+            byte[] data = layers[layer];
             Color body = bodies[layer];
             Color rim = body.Mixed(sky.Rim, 0.35f);
+            void Put(int px, int py, Color color)
+                => Set(data, w, ((px % w) + w) % w, py, color);
+
             int x = -random.RandiRange(0, 14);
             while (x < w)
             {
@@ -238,10 +249,10 @@ internal static class GroundSky
 
                     for (int py = localTop; py < h; py++)
                     {
-                        Set(data, w, px, py, body);
+                        Put(px, py, body);
                     }
 
-                    Set(data, w, px, localTop, rim);
+                    Put(px, localTop, rim);
                 }
 
                 if (style == 4)
@@ -249,12 +260,12 @@ internal static class GroundSky
                     int ax = x + (bw / 2);
                     for (int py = top - random.RandiRange(8, 16); py < top; py++)
                     {
-                        Set(data, w, ax, py, body);
+                        Put(ax, py, body);
                     }
 
                     if (layer == 2 && random.Randf() < 0.6f)
                     {
-                        Set(data, w, ax, top - 10, StreetPalette.Hex(0xd04040));
+                        Put(ax, top - 10, StreetPalette.Hex(0xd04040));
                     }
                 }
                 else if (style == 5)
@@ -266,7 +277,7 @@ internal static class GroundSky
                         {
                             if (py > top - 6 || px == tx + 3)
                             {
-                                Set(data, w, px, py, body);
+                                Put(px, py, body);
                             }
                         }
                     }
@@ -280,8 +291,8 @@ internal static class GroundSky
                         {
                             if (random.Randf() < 0.3f)
                             {
-                                Set(data, w, wx, wy, body.Lightened(layer == 2 ? 0.07f : 0.05f));
-                                Set(data, w, wx + 1, wy, body.Lightened(layer == 2 ? 0.07f : 0.05f));
+                                Put(wx, wy, body.Lightened(layer == 2 ? 0.07f : 0.05f));
+                                Put(wx + 1, wy, body.Lightened(layer == 2 ? 0.07f : 0.05f));
                             }
                         }
                     }

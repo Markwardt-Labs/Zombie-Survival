@@ -19,6 +19,13 @@ public sealed partial class ZoneView
 
     }
 
+    /// <summary>Scrolls the sky and skyline layers for the camera's centre x, so the farther layers move slower than the street.</summary>
+    public void UpdateParallax(float cameraX)
+    {
+        sky?.Follow(cameraX);
+        skyline?.Follow(cameraX);
+    }
+
     private FireLight AddFire(Node2D parent, Vector2 position, float radius, float scale, bool bowl, int seed, float energy = 1f)
     {
         FireLight fire = new(radius, scale, bowl, seed, energy) { Position = position };

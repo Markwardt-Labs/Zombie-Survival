@@ -251,6 +251,9 @@ public partial class AutoPilot : Node
             case "doorways":
                 await Doorways(world);
                 break;
+            case "respawn":
+                await Respawn(world);
+                break;
             case "doorbash":
                 await DoorBash(world);
                 break;
@@ -756,6 +759,29 @@ public partial class AutoPilot : Node
             GD.Print($"{kind} walking into an open door: {near} -> {world.Local.Position}");
             Shot($"doorway_{kind}_through");
         }
+    }
+
+    private async Task Respawn(GameWorld world)
+    {
+        world.DebugTeleport(2, new Vector2(1500, CityMap.LaneY));
+        await Wait(0.5);
+        world.HurtPlayer(world.Local, 999f, 1f);
+        await Wait(0.5);
+        GD.Print($"just died: dead={world.Local.Dead}");
+        Shot("respawn_early");
+        world.RespawnLocal();
+        GD.Print($"clicked too early: dead={world.Local.Dead}");
+        await Wait(3.0);
+        GD.Print($"after waiting with no input: dead={world.Local.Dead}");
+        Shot("respawn_ready");
+        await Tap(GameInput.Interact);
+        await Wait(0.5);
+        GD.Print($"after pressing E: dead={world.Local.Dead} zone={world.Local.Zone} pos={world.Local.Position}");
+        world.HurtPlayer(world.Local, 999f, 1f);
+        await Wait(2.0);
+        world.RespawnLocal();
+        await Wait(0.3);
+        GD.Print($"after the button: dead={world.Local.Dead}");
     }
 
     private async Task DoorBash(GameWorld world)

@@ -14,6 +14,8 @@ public partial class GameWorld
 
     private bool inventoryDirty;
 
+    private static readonly float respawnDelay = 1.5f;
+
     private float deathTimer;
 
     /// <summary>Marks the local bag as changed so it is sent to the host soon and the hotbar redraws.</summary>
@@ -163,8 +165,8 @@ public partial class GameWorld
     /// <summary>Called on the machine of a player when they have just been killed.</summary>
     public void OnLocalPlayerDied(PlayerActor player)
     {
-        deathTimer = 5f;
-        Hud.ShowDeath(true, deathTimer);
+        deathTimer = 0f;
+        Hud.ShowDeath(true, false);
         PlaySound("hurt", player.Position, player.Zone, 1f);
         Shake(4f, 0.4f);
     }
@@ -176,16 +178,23 @@ public partial class GameWorld
             return;
         }
 
-        deathTimer -= dt;
-        Hud.ShowDeath(true, Math.Max(0, deathTimer));
-        if (deathTimer <= 0f)
+        deathTimer += dt;
+        bool ready = deathTimer >= respawnDelay;
+        Hud.ShowDeath(true, ready);
+        if (ready && Input.IsActionJustPressed(GameInput.Interact))
         {
-            Respawn();
+            RespawnLocal();
         }
     }
 
-    private void Respawn()
+    /// <summary>Brings the local player back at the start (or the manor yard once it is reached) when they choose to, after the short delay that keeps a button mash from skipping the death.</summary>
+    public void RespawnLocal()
     {
+        if (Local == null || !Local.Dead || deathTimer < respawnDelay)
+        {
+            return;
+        }
+
         foreach (string id in Local.Bag.Slots.Where(s => s != null && !s.Def.IsWeapon).Select(s => s!.Id).Distinct().ToList())
         {
             int count = Local.Bag.CountOf(id);
@@ -205,7 +214,7 @@ public partial class GameWorld
         Vector2 point = Manor.Reached ? new Vector2(City.Manor.YardGateX, City.Manor.FenceY - 70) : City.Start;
         MoveActor(Local, zone, point);
         Local.Revive(point, zone, 70f);
-        Hud.ShowDeath(false, 0);
+        Hud.ShowDeath(false, false);
         BagChanged();
         ApplyLocalZone();
         snapCamera = true;

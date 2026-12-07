@@ -36,6 +36,8 @@ public partial class GameHud : CanvasLayer
 
     private readonly Label deathCount = UiKit.Label(string.Empty, 14, UiKit.Text, false, HorizontalAlignment.Center);
 
+    private Button? respawnButton;
+
     private readonly Control connecting = new();
 
     private readonly Label connectingLabel = UiKit.Label("Connecting...", 18, UiKit.Text, true, HorizontalAlignment.Center);
@@ -229,11 +231,15 @@ public partial class GameHud : CanvasLayer
         flashAlpha = color.A;
     }
 
-    /// <summary>Shows or hides the death screen.</summary>
-    public void ShowDeath(bool visible, float seconds)
+    /// <summary>Shows or hides the death screen. The respawn button stays disabled until the death has had a moment to sink in.</summary>
+    public void ShowDeath(bool visible, bool ready)
     {
         death.Visible = visible;
-        deathCount.Text = $"Back on your feet in {Math.Ceiling(seconds):0}";
+        deathCount.Text = ready ? "Press E or click Respawn" : string.Empty;
+        if (respawnButton != null)
+        {
+            respawnButton.Disabled = !ready;
+        }
     }
 
     /// <summary>Redraws the hotbar and the open inventory.</summary>
@@ -315,6 +321,10 @@ public partial class GameHud : CanvasLayer
         deathCount.Position = new Vector2(0, 182);
         deathCount.Size = new Vector2(640, 20);
         death.AddChild(deathCount);
+        respawnButton = UiKit.Button("Respawn", world.RespawnLocal, 140, 30);
+        respawnButton.Position = new Vector2(250, 214);
+        respawnButton.Size = new Vector2(140, 30);
+        death.AddChild(respawnButton);
         root.AddChild(death);
         fade.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         fade.Color = new Color(0, 0, 0, 0);

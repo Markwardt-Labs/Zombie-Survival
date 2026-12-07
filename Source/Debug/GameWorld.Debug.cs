@@ -23,6 +23,10 @@ public partial class GameWorld
         }
     }
 
+    /// <summary>Opens a door, for automated runs.</summary>
+    public void DebugOpenDoor(int doorId)
+        => Door(doorId).Open = true;
+
     /// <summary>Shuts a door, for automated runs.</summary>
     public void DebugCloseDoor(int doorId)
         => Door(doorId).Open = false;

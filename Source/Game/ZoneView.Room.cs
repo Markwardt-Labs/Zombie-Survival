@@ -37,7 +37,46 @@ public sealed partial class ZoneView
         foreach (GateInfo gate in Zone.Gates)
         {
             AddRoomGate(gate);
+            if (gate.Kind is GateKind.RoomDoor)
+            {
+                AddPeek(gate);
+            }
         }
+    }
+
+    private void AddPeek(GateInfo gate)
+    {
+        GateInfo other = world.City.Other(gate);
+        ZoneInfo neighbor = world.City.Zones[other.ZoneId];
+        float p = gate.Position;
+        float q = other.Position;
+        float width = Zone.Width;
+        float height = Zone.Height;
+        Vector2 origin;
+        Rect2 rect;
+        switch (gate.Side)
+        {
+            case GateSide.East:
+                origin = new Vector2(width - 12, p - q);
+                rect = new Rect2(width - 2, p + 10 - 80, 200, 104);
+                break;
+            case GateSide.West:
+                origin = new Vector2(12 - neighbor.Width, p - q);
+                rect = new Rect2(2 - 200, p + 10 - 80, 200, 104);
+                break;
+            case GateSide.North:
+                origin = new Vector2(p - q, 110 - neighbor.Height);
+                rect = new Rect2(p - 12, 54, 24, 42);
+                break;
+            default:
+                origin = new Vector2(p - q, height - 14 - ZoneInfo.FloorTop);
+                rect = new Rect2(p - 8, height - 18, 16, 16);
+                break;
+        }
+
+        PeekWindow window = new(neighbor.Id, rect, origin);
+        peeks[gate.Id] = window;
+        Entities.AddChild(window);
     }
 
     private void AddRoomGate(GateInfo gate)

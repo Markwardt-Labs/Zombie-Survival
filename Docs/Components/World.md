@@ -25,3 +25,7 @@ Walking into an open gate goes through it. Walking into a shut, unbarricaded doo
 ## Rooms
 
 `InteriorGenerator` picks a room program per building type, lays the rooms on a one or two row grid, links neighbours, and furnishes each room from its seed while keeping the spots in front of gates clear. The manor uses a hand-designed plan of six rooms.
+
+## Visibility
+
+Inside a building only the current room is shown. Where a room door is open or broken, the neighbouring room is shown through a clipped `PeekWindow` at the doorway (a wide band for side doors, a small slice for doors on the back and front walls), dimmed and including its zombies and players. Shut doors show nothing. Windows are released when the player changes zone.

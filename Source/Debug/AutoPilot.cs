@@ -117,6 +117,9 @@ public partial class AutoPilot : Node
             case "doors":
                 await Doors(world);
                 break;
+            case "peek":
+                await Peek(world);
+                break;
             case "siege":
                 await Siege(world);
                 break;
@@ -251,6 +254,36 @@ public partial class AutoPilot : Node
             string back = side.Side == GateSide.East ? GameInput.Left : GameInput.Right;
             await Hold(back, 2.5);
             GD.Print($"side door back: zone={world.Local.Zone} expected={entry.Id}");
+        }
+    }
+
+    private async Task Peek(GameWorld world)
+    {
+        CityMap city = world.City;
+        BuildingInfo building = city.Buildings.OrderByDescending(b => b.Rooms.Count).First();
+        ZoneInfo entry = city.Zones[building.Rooms[0]];
+        world.DebugTeleport(entry.Id, new Vector2(entry.Width / 2f, entry.Floor.End.Y - 50));
+        foreach (GateInfo gate in entry.Gates.Where(g => g.Kind == GateKind.RoomDoor))
+        {
+            world.DebugCloseDoor(gate.DoorId);
+        }
+
+        await Wait(0.6);
+        Shot("peek_closed");
+        int index = 0;
+        foreach (GateInfo gate in entry.Gates.Where(g => g.Kind == GateKind.RoomDoor))
+        {
+            foreach (GateInfo other in entry.Gates.Where(g => g.Kind == GateKind.RoomDoor))
+            {
+                world.DebugCloseDoor(other.DoorId);
+            }
+
+            world.DebugOpenDoor(gate.DoorId);
+            ZoneInfo neighbor = city.Zones[city.Other(gate).ZoneId];
+            world.DebugSpawnAt(neighbor.Id, neighbor.Arrival(city.Other(gate)) + (city.Other(gate).Side.Inward * 40), 1);
+            world.DebugTeleport(entry.Id, new Vector2(entry.Width / 2f, entry.Floor.End.Y - 50));
+            await Wait(0.8);
+            Shot($"peek_open{index++}_{gate.Side}");
         }
     }
 

@@ -33,7 +33,7 @@ public partial class MainMenu : Control
         joinAddress = settings.LastAddress;
         Theme = UiKit.Theme;
         SetAnchorsPreset(LayoutPreset.FullRect);
-        backdrop = new MenuBackdrop(look);
+        backdrop = new MenuBackdrop();
         AddChild(backdrop);
         Label title = UiKit.Label("ZOMBIE", 44, new Color(0.85f, 0.18f, 0.15f), true);
         title.Position = new Vector2(34, 22);
@@ -130,7 +130,6 @@ public partial class MainMenu : Control
     private void ChooseLook(SurvivorLook chosen)
     {
         look = chosen;
-        backdrop.SetLook(look);
         CommitCharacter();
     }
 

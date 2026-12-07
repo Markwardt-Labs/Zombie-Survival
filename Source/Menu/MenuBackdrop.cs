@@ -1,19 +1,18 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The animated night street behind the main menu: dim buildings, a survivor and shambling zombies.</summary>
+/// <summary>The animated night street behind the main menu: dim buildings and zombies that shamble across the whole screen.</summary>
 public partial class MenuBackdrop : Control
 {
     private readonly List<(Texture2D Texture, Vector2 Position)> buildings = [];
 
     private readonly List<(ActorSprite Sprite, float Speed)> walkers = [];
 
-    private readonly ActorSprite hero = new();
+    private static readonly float EdgeMargin = 70f;
 
-    private SurvivorLook look;
+    private static readonly float ScreenWidth = 640f;
 
-    public MenuBackdrop(SurvivorLook look)
+    public MenuBackdrop()
     {
-        this.look = look;
         SetAnchorsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Ignore;
         TextureFilter = TextureFilterEnum.Nearest;
@@ -37,42 +36,29 @@ public partial class MenuBackdrop : Control
             x += facade.Texture.GetWidth() + 6;
         }
 
-        hero.Position = new Vector2(500, 318);
-        AddChild(hero);
-        hero.SetFrames(ArtLibrary.Survivor(look, WeaponStyle.None));
-        hero.Face(false);
         for (int i = 0; i < 5; i++)
         {
             ActorSprite zombie = new();
             zombie.SetFrames(ArtLibrary.Zombie(i == 3 ? ZombieKind.Brute : i == 1 ? ZombieKind.Runner : ZombieKind.Walker, i));
-            zombie.Position = new Vector2(-80 - (i * 70), 296 + ((i * 17) % 40));
+            zombie.Position = new Vector2(i * 130f, 296 + ((i * 17) % 40));
             zombie.Play(AnimClip.Walk);
             walkers.Add((zombie, 14f + (i * 4f)));
             AddChild(zombie);
         }
     }
 
-    /// <summary>Changes the survivor shown.</summary>
-    public void SetLook(SurvivorLook newLook)
-    {
-        look = newLook;
-        hero.SetFrames(ArtLibrary.Survivor(look, WeaponStyle.None));
-    }
-
     public override void _Process(double delta)
     {
         float dt = (float)delta;
-        hero.Step(dt);
-        hero.Play(AnimClip.Idle);
         for (int i = 0; i < walkers.Count; i++)
         {
             (ActorSprite sprite, float speed) = walkers[i];
             sprite.Step(dt);
             sprite.Position += new Vector2(speed * dt, 0);
             sprite.Face(true);
-            if (sprite.Position.X > 420)
+            if (sprite.Position.X > ScreenWidth + EdgeMargin)
             {
-                sprite.Position = new Vector2(-60 - (i * 40), sprite.Position.Y);
+                sprite.Position = new Vector2(-EdgeMargin, sprite.Position.Y);
             }
         }
     }

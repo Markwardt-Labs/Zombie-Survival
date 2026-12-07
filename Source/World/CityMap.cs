@@ -44,7 +44,13 @@ public sealed class CityMap
 
     public List<ZoneInfo> Zones { get; } = [];
 
+    /// <summary>The first door id given to a doorway.</summary>
+    public static readonly int DoorwayBase = 100000;
+
     public List<GateInfo> Gates { get; } = [];
+
+    /// <summary>Gets the doorways that have doors, by door id. Their ids start above every gate id.</summary>
+    public Dictionary<int, (ZoneInfo Zone, Doorway Doorway)> DoorwaysById { get; } = [];
 
     /// <summary>Gets all ordinary buildings, then the manor.</summary>
     public List<BuildingInfo> Buildings { get; } = [];
@@ -106,6 +112,14 @@ public sealed class CityMap
         upper.Gates.Add(down);
         return (up, down);
     }
+
+    /// <summary>Returns whether an id names a door, either between two zones or in a doorway.</summary>
+    public bool HasDoor(int doorId)
+        => DoorwaysById.ContainsKey(doorId) || (doorId >= 0 && doorId < Gates.Count && Gates[doorId].HasDoor);
+
+    /// <summary>Returns the doorway of a door id, or null when the door is between zones.</summary>
+    public (ZoneInfo Zone, Doorway Doorway)? DoorwayOf(int doorId)
+        => DoorwaysById.TryGetValue(doorId, out (ZoneInfo Zone, Doorway Doorway) found) ? found : null;
 
     /// <summary>Returns the gate on the other side of a gate.</summary>
     public GateInfo Other(GateInfo gate)
@@ -253,6 +267,20 @@ public sealed class CityMap
         }
 
         PlaceYardScenery();
+        NumberDoorways();
+    }
+
+    private void NumberDoorways()
+    {
+        int next = DoorwayBase;
+        foreach (ZoneInfo zone in Zones)
+        {
+            foreach (Doorway doorway in zone.Doorways)
+            {
+                doorway.DoorId = next++;
+                DoorwaysById[doorway.DoorId] = (zone, doorway);
+            }
+        }
     }
 
     private static List<float> PlanAlleys(SeededRandom random, int lower)

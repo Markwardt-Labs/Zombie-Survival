@@ -91,11 +91,19 @@ public sealed partial class ZoneView
 
             Entities.AddChild(new WallSlice(true) { Position = new Vector2(doorway.X, gapTop) });
             Entities.AddChild(new WallSlice(true) { Position = new Vector2(doorway.X, gapBottom) });
+            AddDoorFace(doorway);
             for (float y = gapBottom + WallSlice.Step; y < bottom + WallSlice.Step; y += WallSlice.Step)
             {
                 Entities.AddChild(new WallSlice(false) { Position = new Vector2(doorway.X, Math.Min(y, bottom)) });
             }
         }
+    }
+
+    private void AddDoorFace(Doorway doorway)
+    {
+        DoorState door = world.Door(doorway.DoorId);
+        Entities.AddChild(new DoorFace(door, doorway.DoorId) { Position = new Vector2(doorway.X, doorway.Y + 10f) });
+        Entities.AddChild(new DoorLeaf(door, doorway.Swing, doorway.DoorId) { Position = new Vector2(doorway.X, doorway.Y + 28f - DoorLeaf.Drop) });
     }
 
     private void AddCrossWall(Doorway doorway)
@@ -115,6 +123,7 @@ public sealed partial class ZoneView
 
         Entities.AddChild(new CrossWall(8f, true) { Position = new Vector2(gapLeft - 8f, y) });
         Entities.AddChild(new CrossWall(8f, true) { Position = new Vector2(gapRight, y) });
+        Entities.AddChild(new CrossDoor(world.Door(doorway.DoorId), doorway.HalfWidth * 2f, doorway.Swing, doorway.DoorId) { Position = new Vector2(gapLeft, y) });
     }
 
     private void PaintRoom(DrawLayer layer)

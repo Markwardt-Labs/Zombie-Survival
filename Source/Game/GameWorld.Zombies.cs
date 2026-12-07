@@ -478,7 +478,6 @@ public partial class GameWorld
     public void BashDoor(int doorId, int zone, float damage, Vector2 position)
     {
         DoorState door = Door(doorId);
-        GateInfo gate = City.Gates[doorId];
         bool broke = door.Hit(damage);
         BroadcastDoor(doorId);
         BroadcastSound("bash", zone, position);
@@ -486,7 +485,6 @@ public partial class GameWorld
         if (broke)
         {
             BroadcastSound("crash", zone, position);
-            string name = gate.BuildingId >= 0 && City.Buildings[gate.BuildingId].Name.Length > 0 ? City.Buildings[gate.BuildingId].Name : "a building";
         }
     }
 

@@ -248,6 +248,12 @@ public partial class AutoPilot : Node
             case "siege":
                 await Siege(world);
                 break;
+            case "doorways":
+                await Doorways(world);
+                break;
+            case "doorbash":
+                await DoorBash(world);
+                break;
             case "host":
                 await Wait(double.Parse(arguments.GetValueOrDefault("time", "30"), System.Globalization.CultureInfo.InvariantCulture));
                 Shot("host");
@@ -684,6 +690,91 @@ public partial class AutoPilot : Node
         }
 
         await Doorway(world);
+    }
+
+    private async Task Doorways(GameWorld world)
+    {
+        CityMap city = world.City;
+        BuildingInfo building = city.Buildings.Where(b => !b.IsManor).OrderByDescending(b => city.Zones[b.Rooms[0]].Doorways.Count(d => d.Horizontal)).ThenByDescending(b => city.Zones[b.Rooms[0]].Doorways.Count).First();
+        ZoneInfo floor = city.Zones[building.Rooms[0]];
+        GD.Print($"doorways of {building.Name}: {string.Join(", ", floor.Doorways.Select(d => $"{(d.Horizontal ? "H" : "V")}#{d.DoorId} at {d.X:0},{d.Y:0}"))}");
+        foreach (bool horizontal in new[] { false, true })
+        {
+            Doorway? doorway = floor.Doorways.FirstOrDefault(d => d.Horizontal == horizontal);
+            if (doorway == null)
+            {
+                continue;
+            }
+
+            DoorState door = world.Door(doorway.DoorId);
+            string kind = horizontal ? "cross" : "side";
+            Vector2 near = horizontal ? new Vector2(doorway.X, doorway.Y + 56) : new Vector2(doorway.X - 70, doorway.Y);
+            world.DebugTeleport(floor.Id, near);
+            string[] states = ["open", "shut", "board1", "board2", "board3", "broken", "repaired"];
+            foreach (string state in states)
+            {
+                switch (state)
+                {
+                    case "open":
+                        door.Open = true;
+                        door.Barricade = 0;
+                        door.Health = door.MaxHealth;
+                        break;
+                    case "shut":
+                        door.Open = false;
+                        break;
+                    case "board1":
+                    case "board2":
+                    case "board3":
+                        door.AddBarricade();
+                        break;
+                    case "broken":
+                        door.Hit(9999f);
+                        break;
+                    default:
+                        door.Repair();
+                        door.Open = false;
+                        break;
+                }
+
+                await Wait(0.5);
+                GD.Print($"{kind} {state}: prompt={world.PromptText}");
+                Shot($"doorway_{kind}_{state}");
+            }
+
+            door.Open = false;
+            door.Barricade = 0;
+            door.Health = door.MaxHealth;
+            world.DebugTeleport(floor.Id, near);
+            await Wait(0.3);
+            await Hold(horizontal ? GameInput.Up : GameInput.Right, 1.2);
+            GD.Print($"{kind} walking into a shut door: {near} -> {world.Local.Position}");
+            door.Open = true;
+            world.DebugTeleport(floor.Id, near);
+            await Wait(0.3);
+            await Hold(horizontal ? GameInput.Up : GameInput.Right, 1.2);
+            GD.Print($"{kind} walking into an open door: {near} -> {world.Local.Position}");
+            Shot($"doorway_{kind}_through");
+        }
+    }
+
+    private async Task DoorBash(GameWorld world)
+    {
+        CityMap city = world.City;
+        ZoneInfo floor = city.Zones.First(z => z.IsRoom && z.Doorways.Any(d => !d.Horizontal) && !city.Buildings[z.BuildingId].IsManor);
+        Doorway doorway = floor.Doorways.First(d => !d.Horizontal);
+        DoorState door = world.Door(doorway.DoorId);
+        door.Open = false;
+        door.Barricade = 1;
+        door.Health = door.MaxHealth;
+        world.DebugTeleport(floor.Id, new Vector2(doorway.X + 50, doorway.Y));
+        world.DebugSpawnAt(floor.Id, new Vector2(doorway.X - 90, doorway.Y), 2);
+        for (int i = 0; i < 10; i++)
+        {
+            await Wait(2);
+            GD.Print($"t={(i + 1) * 2}s door hp={door.Health:0}/{door.MaxHealth:0} broken={door.Broken} open={door.Open} {world.DebugSummary()}");
+            Shot($"doorbash{i}");
+        }
     }
 
     private async Task Siege(GameWorld world)

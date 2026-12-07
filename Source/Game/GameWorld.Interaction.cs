@@ -115,6 +115,14 @@ public partial class GameWorld
             return null;
         }
 
+        foreach (Doorway doorway in zone.Doorways)
+        {
+            if (zone.NearDoorway(doorway, position) && DoorwayInteraction(doorway) is { } door)
+            {
+                return door;
+            }
+        }
+
         foreach (PlacedProp prop in zone.Props)
         {
             if (prop.Special != 0)

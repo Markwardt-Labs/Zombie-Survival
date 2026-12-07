@@ -321,7 +321,10 @@ public partial class GameWorld
 
         foreach (KeyValuePair<int, DoorSave> door in welcome.Doors)
         {
-            Door(door.Key).Load(door.Value);
+            if (City.HasDoor(door.Key))
+            {
+                Door(door.Key).Load(door.Value);
+            }
         }
 
         foreach (int id in welcome.Cleared)
@@ -453,7 +456,7 @@ public partial class GameWorld
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void RpcDoor(int doorId, float health, int barricade, bool open)
     {
-        if (!built || doorId < 0 || doorId >= City.Gates.Count || !City.Gates[doorId].HasDoor)
+        if (!built || !City.HasDoor(doorId))
         {
             return;
         }
@@ -554,7 +557,7 @@ public partial class GameWorld
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void RpcDoorAction(int doorId, int action)
     {
-        if (IsHost && built && doorId >= 0 && doorId < City.Gates.Count && City.Gates[doorId].HasDoor && Enum.IsDefined((DoorAction)action))
+        if (IsHost && built && City.HasDoor(doorId) && Enum.IsDefined((DoorAction)action))
         {
             HostDoorAction(doorId, (DoorAction)action);
         }

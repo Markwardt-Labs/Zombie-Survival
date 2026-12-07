@@ -42,7 +42,7 @@ public sealed class NavGrid
     /// </summary>
     public List<Vector2>? FindPath(Vector2 from, Vector2 to, int maxNodes = 6000)
     {
-        if (zone.LineClear(from, to))
+        if (zone.LineClear(from, to, true))
         {
             return [to];
         }
@@ -126,11 +126,11 @@ public sealed class NavGrid
 
     private bool Clear(Vector2 point)
     {
-        return zone.CanStand(point)
-            && zone.CanStand(point + new Vector2(margin, 0))
-            && zone.CanStand(point - new Vector2(margin, 0))
-            && zone.CanStand(point + new Vector2(0, margin))
-            && zone.CanStand(point - new Vector2(0, margin));
+        return zone.CanStand(point, true)
+            && zone.CanStand(point + new Vector2(margin, 0), true)
+            && zone.CanStand(point - new Vector2(margin, 0), true)
+            && zone.CanStand(point + new Vector2(0, margin), true)
+            && zone.CanStand(point - new Vector2(0, margin), true);
     }
 
     private int Nearest(Vector2 point)
@@ -192,7 +192,7 @@ public sealed class NavGrid
             int far = index;
             for (int i = cells.Count - 1; i > index; i--)
             {
-                if (zone.LineClear(anchor, cells[i]))
+                if (zone.LineClear(anchor, cells[i], true))
                 {
                     far = i;
                     break;
@@ -204,7 +204,7 @@ public sealed class NavGrid
             index = far + 1;
         }
 
-        if (result.Count == 0 || !zone.LineClear(result[^1], to) || result[^1].DistanceTo(to) > 1f)
+        if (result.Count == 0 || !zone.LineClear(result[^1], to, true) || result[^1].DistanceTo(to) > 1f)
         {
             result.Add(to);
         }

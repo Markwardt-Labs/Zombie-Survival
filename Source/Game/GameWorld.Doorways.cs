@@ -1,0 +1,132 @@
+namespace Markwardt.ZombieSurvival;
+
+public partial class GameWorld
+{
+    private static readonly float doorwayHealth = 70f;
+
+    private static readonly float doorwayOpenShare = 0.55f;
+
+    /// <summary>Returns whether the door of a doorway starts open: a seeded share of them, so a floor mixes open and shut doors.</summary>
+    private bool StartsOpen(int doorId)
+        => SeededRandom.From(Seed, 77, doorId).Chance(doorwayOpenShare);
+
+    /// <summary>Returns whether anyone stands in or beside a doorway, so its door cannot be shut without trapping them.</summary>
+    public bool DoorwayOccupied(int zone, Doorway doorway)
+    {
+        Rect2 area = doorway.Block.Grow(12f);
+        foreach (PlayerActor player in Players.Values)
+        {
+            if (player.Zone == zone && !player.Dead && area.HasPoint(player.Position))
+            {
+                return true;
+            }
+        }
+
+        foreach (ZombieActor zombie in ZombiesInZone(zone))
+        {
+            if (zombie.Targetable && area.HasPoint(zombie.Position))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Returns the id of a shut door in a doorway that stands between a zombie and its goal and is right in front of the zombie, or minus one.</summary>
+    public int ShutDoorBetween(int zone, Vector2 from, Vector2 goal)
+    {
+        foreach (Doorway doorway in City.Zones[zone].Doorways)
+        {
+            if (!Door(doorway.DoorId).Passable && doorway.Block.Grow(12f).HasPoint(from) && Across(doorway, from, goal))
+            {
+                float along = doorway.Horizontal ? from.X - doorway.X : from.Y - doorway.Y;
+                if (Math.Abs(along) <= doorway.HalfWidth + 4f)
+                {
+                    return doorway.DoorId;
+                }
+            }
+        }
+
+        return -1;
+    }
+
+    private static bool Across(Doorway doorway, Vector2 from, Vector2 goal)
+        => doorway.Horizontal
+            ? Math.Sign(from.Y - doorway.Y) != Math.Sign(goal.Y - doorway.Y)
+            : Math.Sign(from.X - doorway.X) != Math.Sign(goal.X - doorway.X);
+
+    private Interaction? DoorwayInteraction(Doorway doorway)
+    {
+        int doorId = doorway.DoorId;
+        DoorState door = Door(doorId);
+        bool occupied = DoorwayOccupied(Local.Zone, doorway);
+        bool planks3 = Local.Bag.CountOf("planks") >= 3;
+        string? prompt = null;
+        Action action = static () => { };
+        if (door.Broken)
+        {
+            if (planks3)
+            {
+                prompt = "E  Repair door (3 planks)";
+                action = () => SpendPlanks(doorId, 3, DoorAction.Repair);
+            }
+        }
+        else if (!door.Open)
+        {
+            prompt = door.Barricade > 0 ? "E  Open barricaded door" : "E  Open door";
+            action = () => ToggleDoorway(doorId, DoorAction.Open);
+        }
+        else if (!occupied)
+        {
+            prompt = "E  Close door";
+            action = () => ToggleDoorway(doorId, DoorAction.Close);
+        }
+
+        string? second = null;
+        Action? secondAction = null;
+        if (!door.Broken && !occupied && door.Barricade < DoorState.MaxBarricade && Local.Bag.CountOf("planks") >= 2)
+        {
+            second = $"R  Barricade door (2 planks) [{door.Barricade}/{DoorState.MaxBarricade}]";
+            secondAction = () => SpendPlanks(doorId, 2, DoorAction.Barricade);
+        }
+
+        bool removable = door.Barricade > 0 && !door.Broken;
+        if (removable)
+        {
+            string remove = $"X  Remove barricade (+{BarricadeRefund} planks)";
+            second = second == null ? remove : $"{second}    {remove}";
+        }
+
+        if (prompt == null)
+        {
+            if (second == null)
+            {
+                return null;
+            }
+
+            prompt = second;
+            second = null;
+        }
+
+        return new Interaction
+        {
+            Prompt = prompt,
+            Primary = action,
+            SecondaryPrompt = second,
+            Secondary = secondAction,
+            Remove = removable ? () => TakeOffBarricade(doorId) : null,
+        };
+    }
+
+    private void ToggleDoorway(int doorId, DoorAction action)
+    {
+        if (InputBlocked || Local.Busy || searching)
+        {
+            return;
+        }
+
+        RequestDoor(doorId, action);
+        PlaySound("door", Local.Position, Local.Zone);
+    }
+}

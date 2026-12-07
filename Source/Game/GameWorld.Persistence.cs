@@ -86,7 +86,7 @@ public partial class GameWorld
 
         foreach (KeyValuePair<int, DoorSave> door in save.Doors)
         {
-            if (door.Key >= 0 && door.Key < City.Gates.Count && City.Gates[door.Key].HasDoor)
+            if (City.HasDoor(door.Key))
             {
                 Door(door.Key).Load(door.Value);
             }

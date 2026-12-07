@@ -93,12 +93,26 @@ public sealed class ZoneInfo
         }
     }
 
-    /// <summary>Returns whether a point can be stood on.</summary>
-    public bool CanStand(Vector2 point)
+    /// <summary>Gets or sets how the world tells whether the door of a doorway is shut. Without it every doorway is open.</summary>
+    public Func<int, bool>? DoorShut { get; set; }
+
+    /// <summary>Returns whether a point can be stood on. Shut doors in doorways block unless they are ignored, as they are when planning routes.</summary>
+    public bool CanStand(Vector2 point, bool ignoreDoors = false)
     {
         if (!Floor.HasPoint(point))
         {
             return false;
+        }
+
+        if (!ignoreDoors && DoorShut != null)
+        {
+            foreach (Doorway doorway in Doorways)
+            {
+                if (doorway.DoorId >= 0 && doorway.Block.HasPoint(point) && DoorShut(doorway.DoorId))
+                {
+                    return false;
+                }
+            }
         }
 
         foreach (Rect2 rect in Blockers)
@@ -113,12 +127,12 @@ public sealed class ZoneInfo
     }
 
     /// <summary>Returns whether a straight walk between two points is free.</summary>
-    public bool LineClear(Vector2 from, Vector2 to)
+    public bool LineClear(Vector2 from, Vector2 to, bool ignoreDoors = false)
     {
         int steps = Math.Max(1, (int)(from.DistanceTo(to) / 5f));
         for (int i = 1; i <= steps; i++)
         {
-            if (!CanStand(from.Lerp(to, i / (float)steps)))
+            if (!CanStand(from.Lerp(to, i / (float)steps), ignoreDoors))
             {
                 return false;
             }
@@ -126,6 +140,12 @@ public sealed class ZoneInfo
 
         return true;
     }
+
+    /// <summary>Returns whether a point is close enough to a doorway to use or fix its door.</summary>
+    public bool NearDoorway(Doorway doorway, Vector2 point)
+        => doorway.Horizontal
+            ? Math.Abs(point.Y - doorway.Y) <= 24f && Math.Abs(point.X - doorway.X) <= doorway.HalfWidth + 8f
+            : Math.Abs(point.X - doorway.X) <= 28f && Math.Abs(point.Y - doorway.Y) <= doorway.HalfWidth + 8f;
 
     /// <summary>Gets the spot just inside the edge where a gate is.</summary>
     public Vector2 Standing(GateInfo gate)

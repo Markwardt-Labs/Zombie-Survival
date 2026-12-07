@@ -44,9 +44,9 @@ public sealed partial class CrossWall : Node2D
 
         if (jamb)
         {
-            float postTop = top - 12f;
-            DrawRect(new Rect2(0, postTop, length, Height + 12f), frame);
-            DrawRect(new Rect2(0, postTop, 2, Height + 12f), frameLight);
+            float postTop = -CrossDoor.DoorHeight - 7f;
+            DrawRect(new Rect2(0, postTop, length, -postTop), frame);
+            DrawRect(new Rect2(0, postTop, 2, -postTop), frameLight);
             DrawRect(new Rect2(0, postTop, length, 3), frameLight);
         }
     }

@@ -578,7 +578,31 @@ public partial class ZombieActor : Node2D
             return;
         }
 
+        int shut = world.ShutDoorBetween(Zone, Position, goal);
+        if (shut >= 0)
+        {
+            BashDoorway(shut, goal, dt);
+            return;
+        }
+
         WalkTo(goal, dt, 1f);
+    }
+
+    private void BashDoorway(int doorId, Vector2 goal, float dt)
+    {
+        _ = dt;
+        Face(goal.X - Position.X);
+        if (attackTimer <= 0f)
+        {
+            pursuit.Bash(world.Door(doorId).Barricade);
+            pendingBash = doorId;
+            attackTimer = Stats.Cooldown * 0.85f;
+            SetState(ZombieState.Attack);
+        }
+        else
+        {
+            sprite.Play(AnimClip.Idle);
+        }
     }
 
     private void ApproachGate(GateInfo gate, float dt)

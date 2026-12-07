@@ -173,6 +173,13 @@ public partial class GameWorld : Node2D
     {
         if (!doors.TryGetValue(doorId, out DoorState? door))
         {
+            if (City.DoorwayOf(doorId) is { } found)
+            {
+                door = new DoorState(doorwayHealth) { Open = StartsOpen(doorId) };
+                doors[doorId] = door;
+                return door;
+            }
+
             GateInfo gate = City.Gates[doorId];
             BuildingInfo? building = gate.BuildingId >= 0 ? City.Buildings[gate.BuildingId] : null;
             float health = gate.Kind switch
@@ -255,6 +262,11 @@ public partial class GameWorld : Node2D
     {
         Seed = seed;
         City = CityMap.Generate(seed);
+        foreach (ZoneInfo zone in City.Zones)
+        {
+            zone.DoorShut = id => !Door(id).Passable;
+        }
+
         if (save != null)
         {
             ApplySave(save);

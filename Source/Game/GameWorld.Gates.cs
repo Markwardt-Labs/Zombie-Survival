@@ -197,20 +197,21 @@ public partial class GameWorld
     private void HostDoorAction(int doorId, DoorAction action)
     {
         DoorState door = Door(doorId);
+        bool occupied = City.DoorwayOf(doorId) is { } doorway && DoorwayOccupied(doorway.Zone.Id, doorway.Doorway);
         switch (action)
         {
             case DoorAction.Open:
                 door.Open = true;
                 break;
             case DoorAction.Close:
-                door.Open = false;
+                door.Open = door.Open && occupied;
                 break;
             case DoorAction.Barricade:
-                door.Open = false;
+                door.Open = door.Open && occupied;
                 door.AddBarricade();
                 break;
             case DoorAction.Repair:
-                door.Open = false;
+                door.Open = door.Open && occupied;
                 door.Repair();
                 break;
             case DoorAction.Unbarricade:

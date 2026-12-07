@@ -566,15 +566,20 @@ public partial class ZombieActor : Node2D
     {
         Vector2 aim = goal;
         ZoneInfo zone = world.City.Zones[Zone];
-        if (zone.Kind == ZoneKind.Street && !zone.LineClear(Position, goal))
+        if (zone.LineClear(Position, goal))
         {
-            if (pathTimer <= 0f || path.Count == 0)
+            path.Clear();
+        }
+        else
+        {
+            bool goalMoved = path.Count > 0 && path[^1].DistanceTo(goal) > 24f;
+            if (pathTimer <= 0f || path.Count == 0 || goalMoved)
             {
-                path = [new Vector2(Position.X, CityMap.LaneY), new Vector2(goal.X, CityMap.LaneY), goal];
-                pathTimer = random.Range(0.8f, 1.5f);
+                path = world.City.Navigation(Zone).FindPath(Position, goal) ?? [new Vector2(Position.X, CityMap.LaneY), new Vector2(goal.X, CityMap.LaneY), goal];
+                pathTimer = random.Range(0.6f, 1.2f);
             }
 
-            while (path.Count > 1 && Position.DistanceTo(path[0]) < 8f)
+            while (path.Count > 1 && (Position.DistanceTo(path[0]) < 6f || zone.LineClear(Position, path[1])))
             {
                 path.RemoveAt(0);
             }

@@ -29,6 +29,8 @@ public sealed class CityMap
 
     private readonly Dictionary<int, (int[] Distance, int[] Via)> routes = [];
 
+    private readonly Dictionary<int, NavGrid> grids = [];
+
     private readonly Dictionary<int, List<float>> alleyPlans = [];
 
     private CityMap(int seed)
@@ -95,6 +97,18 @@ public sealed class CityMap
     /// <summary>Returns the number of gates to pass to get from one zone to another, or minus one when there is no way.</summary>
     public int Distance(int from, int to)
         => Route(to).Distance[from];
+
+    /// <summary>Returns the walkability grid of a zone, building it the first time.</summary>
+    public NavGrid Navigation(int zoneId)
+    {
+        if (!grids.TryGetValue(zoneId, out NavGrid? grid))
+        {
+            grid = new NavGrid(Zones[zoneId]);
+            grids[zoneId] = grid;
+        }
+
+        return grid;
+    }
 
     /// <summary>Returns the gate to take in a zone to get closer to another zone, or null when already there or unreachable.</summary>
     public GateInfo? NextGate(int from, int to)

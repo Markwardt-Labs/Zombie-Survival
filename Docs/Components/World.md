@@ -29,3 +29,7 @@ Walking into an open gate goes through it. Walking into a shut, unbarricaded doo
 ## Visibility
 
 Inside a building only the current room is shown. Where a room door is open or broken, the neighbouring room is shown through a clipped `PeekWindow` at the doorway (a wide band for side doors, a small slice for doors on the back and front walls), dimmed and including its zombies and players. Shut doors show nothing. Windows are released when the player changes zone.
+
+## Pathfinding
+
+Each zone has a lazily built `NavGrid` (8 px cells, cells near blockers excluded). Zombies walk straight when the line is clear, otherwise they follow an A* route around furniture, props and wall blocks, smoothed into few waypoints and recomputed every second or when the target moves. Between zones they use the gate route; inside a zone they path to the gate's standing spot before crossing or bashing.

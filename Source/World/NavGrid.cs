@@ -1,0 +1,214 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>A coarse walkability grid over one zone that finds routes around furniture, props and walls.</summary>
+public sealed class NavGrid
+{
+    private static readonly float cell = 8f;
+
+    private static readonly float margin = 3f;
+
+    private static readonly (int X, int Y, float Cost)[] steps =
+    [
+        (1, 0, 1f), (-1, 0, 1f), (0, 1, 1f), (0, -1, 1f),
+        (1, 1, 1.414f), (1, -1, 1.414f), (-1, 1, 1.414f), (-1, -1, 1.414f),
+    ];
+
+    private readonly ZoneInfo zone;
+    private readonly int columns;
+    private readonly int rows;
+    private readonly bool[] walkable;
+    private readonly Vector2 origin;
+
+    /// <summary>Builds the grid for a zone from its floor and blockers.</summary>
+    public NavGrid(ZoneInfo zone)
+    {
+        this.zone = zone;
+        origin = zone.Floor.Position;
+        columns = Math.Max(1, (int)Math.Ceiling(zone.Floor.Size.X / cell));
+        rows = Math.Max(1, (int)Math.Ceiling(zone.Floor.Size.Y / cell));
+        walkable = new bool[columns * rows];
+        for (int y = 0; y < rows; y++)
+        {
+            for (int x = 0; x < columns; x++)
+            {
+                walkable[(y * columns) + x] = Clear(Center(x, y));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Finds a route between two points, as waypoints that exclude the start and end with the goal.
+    /// Returns null when no route exists or the search grows too large.
+    /// </summary>
+    public List<Vector2>? FindPath(Vector2 from, Vector2 to, int maxNodes = 6000)
+    {
+        if (zone.LineClear(from, to))
+        {
+            return [to];
+        }
+
+        int start = Nearest(from);
+        int goal = Nearest(to);
+        if (start < 0 || goal < 0)
+        {
+            return null;
+        }
+
+        if (start == goal)
+        {
+            return [to];
+        }
+
+        Dictionary<int, float> cost = new() { [start] = 0f };
+        Dictionary<int, int> parent = [];
+        PriorityQueue<int, float> open = new();
+        open.Enqueue(start, 0f);
+        HashSet<int> closed = [];
+        int expanded = 0;
+        while (open.TryDequeue(out int current, out _))
+        {
+            if (current == goal)
+            {
+                return Smooth(from, to, Build(parent, start, goal));
+            }
+
+            if (!closed.Add(current) || ++expanded > maxNodes)
+            {
+                if (expanded > maxNodes)
+                {
+                    return null;
+                }
+
+                continue;
+            }
+
+            int cx = current % columns;
+            int cy = current / columns;
+            foreach ((int dx, int dy, float stepCost) in steps)
+            {
+                int nx = cx + dx;
+                int ny = cy + dy;
+                if (nx < 0 || ny < 0 || nx >= columns || ny >= rows || !walkable[(ny * columns) + nx])
+                {
+                    continue;
+                }
+
+                if (dx != 0 && dy != 0 && (!walkable[(cy * columns) + nx] || !walkable[(ny * columns) + cx]))
+                {
+                    continue;
+                }
+
+                int next = (ny * columns) + nx;
+                float total = cost[current] + stepCost;
+                if (cost.TryGetValue(next, out float known) && known <= total)
+                {
+                    continue;
+                }
+
+                cost[next] = total;
+                parent[next] = current;
+                open.Enqueue(next, total + Heuristic(nx, ny, goal));
+            }
+        }
+
+        return null;
+    }
+
+    private float Heuristic(int x, int y, int goal)
+    {
+        float dx = Math.Abs(x - (goal % columns));
+        float dy = Math.Abs(y - (goal / columns));
+        return (Math.Max(dx, dy) + (0.414f * Math.Min(dx, dy)));
+    }
+
+    private Vector2 Center(int x, int y)
+        => origin + new Vector2((x + 0.5f) * cell, (y + 0.5f) * cell);
+
+    private bool Clear(Vector2 point)
+    {
+        return zone.CanStand(point)
+            && zone.CanStand(point + new Vector2(margin, 0))
+            && zone.CanStand(point - new Vector2(margin, 0))
+            && zone.CanStand(point + new Vector2(0, margin))
+            && zone.CanStand(point - new Vector2(0, margin));
+    }
+
+    private int Nearest(Vector2 point)
+    {
+        int cx = Math.Clamp((int)((point.X - origin.X) / cell), 0, columns - 1);
+        int cy = Math.Clamp((int)((point.Y - origin.Y) / cell), 0, rows - 1);
+        for (int radius = 0; radius <= 4; radius++)
+        {
+            int best = -1;
+            float bestDistance = float.MaxValue;
+            for (int y = cy - radius; y <= cy + radius; y++)
+            {
+                for (int x = cx - radius; x <= cx + radius; x++)
+                {
+                    if (x < 0 || y < 0 || x >= columns || y >= rows || !walkable[(y * columns) + x])
+                    {
+                        continue;
+                    }
+
+                    float distance = Center(x, y).DistanceSquaredTo(point);
+                    if (distance < bestDistance)
+                    {
+                        bestDistance = distance;
+                        best = (y * columns) + x;
+                    }
+                }
+            }
+
+            if (best >= 0)
+            {
+                return best;
+            }
+        }
+
+        return -1;
+    }
+
+    private List<Vector2> Build(Dictionary<int, int> parent, int start, int goal)
+    {
+        List<Vector2> cells = [];
+        int node = goal;
+        while (node != start)
+        {
+            cells.Add(Center(node % columns, node / columns));
+            node = parent[node];
+        }
+
+        cells.Reverse();
+        return cells;
+    }
+
+    private List<Vector2> Smooth(Vector2 from, Vector2 to, List<Vector2> cells)
+    {
+        List<Vector2> result = [];
+        Vector2 anchor = from;
+        int index = 0;
+        while (index < cells.Count)
+        {
+            int far = index;
+            for (int i = cells.Count - 1; i > index; i--)
+            {
+                if (zone.LineClear(anchor, cells[i]))
+                {
+                    far = i;
+                    break;
+                }
+            }
+
+            anchor = cells[far];
+            result.Add(anchor);
+            index = far + 1;
+        }
+
+        if (result.Count == 0 || !zone.LineClear(result[^1], to) || result[^1].DistanceTo(to) > 1f)
+        {
+            result.Add(to);
+        }
+
+        return result;
+    }
+}

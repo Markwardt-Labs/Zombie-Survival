@@ -7,4 +7,7 @@ public enum DoorAction
     Close,
     Barricade,
     Repair,
+
+    /// <summary>Takes one barricade off an unbroken door.</summary>
+    Unbarricade,
 }

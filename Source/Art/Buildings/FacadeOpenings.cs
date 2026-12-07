@@ -10,10 +10,11 @@ internal static class FacadeOpenings
     {
         ulong rngState = f.Rng.State;
         FacadeCanvas c = f.C;
-        bool boarded = f.Ruined(0.1f) && !arch;
-        bool broken = !boarded && f.Ruined(0.13f);
-        bool lit = !boarded && !broken && f.Chance(f.LitChance);
-        f.Record(x, y, w, h, false, boarded, bars);
+        // A wrecked window is shattered. Boards are never painted: a barricade has to be a real one, drawn by the game.
+        bool wrecked = f.Ruined(0.1f) && !arch;
+        bool broken = wrecked || f.Ruined(0.13f);
+        bool lit = !broken && f.Chance(f.LitChance);
+        f.Record(x, y, w, h, false, bars);
         if (shutters && shutterRamp is Ramp sr)
         {
             Shutters(f, x, y, w, h, sr);
@@ -43,7 +44,7 @@ internal static class FacadeOpenings
             c.Rect(gx + f.Int(1, Math.Max(2, gw - fw - 1)), gy + gh - (gh / 3), fw, gh / 3, FacadeColors.WarmDeep.Shadowed(0.5f));
         }
 
-        if (!boarded && !broken && gw >= 6 && f.Chance(0.45f))
+        if (!broken && gw >= 6 && f.Chance(0.45f))
         {
             Curtains(f, gx, gy, gw, gh, arch, lit);
         }
@@ -74,11 +75,6 @@ internal static class FacadeOpenings
             }
         }
 
-        if (boarded)
-        {
-            Boards(f, x, y, w, h);
-        }
-
         if (sill)
         {
             c.Rect(x - 2, y + h - 1, w + 4, 1, f.Ink);
@@ -106,7 +102,8 @@ internal static class FacadeOpenings
         int x = cx - (w / 2);
         int top = bottom - h + 1;
         bool arch = style == DoorStyle.Arch;
-        bool ajar = f.Ruined(0.14f) && !arch && style != DoorStyle.Double;
+        // Doors are always painted shut; the game draws an open or barricaded door itself.
+        bool ajar = false;
         c.Shape(x - 1, top - 1, w + 2, h + 1, arch, f.Ink);
         c.Shape(x, top, w, h, arch, (px, py) =>
         {
@@ -182,12 +179,10 @@ internal static class FacadeOpenings
 
         c.Rect(x - 1, bottom, w + 2, 1, f.Ink);
         c.Rect(x, bottom - 1, w, 1, frame.Dark);
-        if (f.Ruined(0.12f) && style != DoorStyle.Double)
-        {
-            Boards(f, x - 2, top + 4, w + 4, h - 8, true);
-        }
-
         f.Use(x - 3, top - 3, w + 6, h + 3);
+        f.DoorX = cx;
+        f.DoorW = w;
+        f.DoorOpening = new Rect2I(lx, ly, lw, lh);
 
         f.EndPart(rngState);
     }

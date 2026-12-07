@@ -53,6 +53,10 @@ public partial class GameWorld
         {
             current.Secondary();
         }
+        else if (Input.IsActionJustPressed(GameInput.Unbarricade) && current.Remove != null)
+        {
+            current.Remove();
+        }
     }
 
     private bool InManorZone(int zone)

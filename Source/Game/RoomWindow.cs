@@ -52,7 +52,7 @@ public sealed partial class RoomWindow : Node2D
         light.Position = LightPosition();
         light.Energy = 0f;
         AddChild(light);
-        if (info.Side == GateSide.North && info.Kind != WindowKind.Slit && !info.Boarded)
+        if (info.Side == GateSide.North && info.Kind != WindowKind.Slit)
         {
             shaft = new Polygon2D { Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add }, Color = new Color(1, 1, 1, 0f), ZIndex = -1 };
             AddChild(shaft);
@@ -210,15 +210,6 @@ public sealed partial class RoomWindow : Node2D
                 }
             }
 
-            if (info.Boarded)
-            {
-                layer.DrawRect(o, new Color(0.3f, 0.21f, 0.14f));
-                for (float y = o.Position.Y + 2f; y < o.End.Y - 1f; y += 3f)
-                {
-                    layer.DrawRect(new Rect2(o.Position.X, y, o.Size.X, 1f), new Color(0.46f, 0.34f, 0.22f));
-                }
-            }
-
             return;
         }
 
@@ -239,15 +230,6 @@ public sealed partial class RoomWindow : Node2D
             }
         }
 
-        if (info.Boarded)
-        {
-            for (int i = 0; i < 3; i++)
-            {
-                float y = o.Position.Y + (o.Size.Y * (0.12f + (i * 0.3f))) + random.Range(-2f, 2f);
-                layer.DrawRect(new Rect2(o.Position.X - 3f, y, o.Size.X + 6f, 4f), new Color(0.36f, 0.26f, 0.17f));
-                layer.DrawRect(new Rect2(o.Position.X - 3f, y, o.Size.X + 6f, 1f), new Color(0.5f, 0.38f, 0.25f));
-            }
-        }
         else if (!vertical && info.Side == GateSide.North && info.Kind is WindowKind.Medium or WindowKind.Tall && random.Chance(0.6f))
         {
             Color curtain = new Color[] { new(0.55f, 0.2f, 0.22f), new(0.3f, 0.4f, 0.55f), new(0.5f, 0.45f, 0.3f), new(0.35f, 0.5f, 0.38f) }[random.Int(0, 4)];

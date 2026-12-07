@@ -77,7 +77,7 @@ public static class FacadePainter
     public static FacadeResult Paint(FacadeSpec spec)
     {
         FacadeContext f = Render(spec);
-        return new FacadeResult(f.C.ToTexture(), f.DoorX, f.DoorW, f.Name, f.SignY, f.Openings, f.Floors);
+        return new FacadeResult(f.C.ToTexture(), f.DoorX, f.DoorW, f.Name, f.SignY, f.Openings, f.Floors, f.DoorOpening);
     }
 
     internal static FacadeContext Render(FacadeSpec spec)

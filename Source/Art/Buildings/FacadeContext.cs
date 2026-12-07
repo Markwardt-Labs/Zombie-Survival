@@ -48,6 +48,9 @@ internal sealed class FacadeContext
 
     public int DoorW { get; set; }
 
+    /// <summary>Gets or sets the leaf of the front door in the facade texture, which the game covers when the door is open or barricaded.</summary>
+    public Rect2I DoorOpening { get; set; }
+
     public int SignY { get; set; }
 
     /// <summary>Gets the windows painted so far, in the order they were painted.</summary>
@@ -91,11 +94,11 @@ internal sealed class FacadeContext
         => Used.Add(new Rect2I(x, y, width, height));
 
     /// <summary>Remembers a painted window.</summary>
-    public void Record(int x, int y, int width, int height, bool shop, bool boarded, bool barred, bool stained = false)
+    public void Record(int x, int y, int width, int height, bool shop, bool barred, bool stained = false)
     {
         if (!Attic)
         {
-            Openings.Add(new FacadeOpening { CenterX = x + (width / 2), Top = y, Width = width, Height = height, Shop = shop, Boarded = boarded, Barred = barred, Stained = stained });
+            Openings.Add(new FacadeOpening { CenterX = x + (width / 2), Top = y, Width = width, Height = height, Shop = shop, Barred = barred, Stained = stained });
         }
     }
 

@@ -10,4 +10,7 @@ public sealed record Interaction
     public string? SecondaryPrompt { get; init; }
 
     public Action? Secondary { get; init; }
+
+    /// <summary>Gets the action of the remove key, which takes a barricade off a door.</summary>
+    public Action? Remove { get; init; }
 }

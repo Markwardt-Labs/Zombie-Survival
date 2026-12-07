@@ -169,7 +169,7 @@ internal static class ChurchPainter
 
     private static void Stained(FacadeContext f, int x, int y, int w, int h, Ramp trim)
     {
-        f.Record(x, y, w, h, false, false, false, true);
+        f.Record(x, y, w, h, false, false, true);
         FacadeCanvas c = f.C;
         bool lit = f.Chance(f.LitChance);
         bool broken = f.Ruined(0.2f);

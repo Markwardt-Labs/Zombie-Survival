@@ -11,6 +11,9 @@ public sealed record FacadeInfo
 
     public required string Name { get; init; }
 
+    /// <summary>Gets the leaf of the front door in the texture.</summary>
+    public Rect2I DoorOpening { get; init; }
+
     /// <summary>Gets the windows of the facade with the storey each is on.</summary>
     public IReadOnlyList<FacadeOpening> Openings { get; init; } = [];
 

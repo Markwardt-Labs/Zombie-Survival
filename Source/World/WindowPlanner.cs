@@ -10,7 +10,6 @@ public static class WindowPlanner
             Side = GateSide.South,
             Position = MathF.Round(x),
             Kind = KindOf(opening),
-            Boarded = opening.Boarded,
             Barred = opening.Barred,
             Stained = opening.Stained,
             Seed = random.Int(1, 100000),
@@ -50,14 +49,13 @@ public static class WindowPlanner
             AddFront(floor, window);
         }
 
-        float boardedChance = Math.Clamp(ruin * 0.07f, 0f, 0.5f);
         for (int i = 0; i < floor.Sections.Count; i++)
         {
             RoomSection section = floor.Sections[i];
             WindowProfile profile = Profile(building, section.Type);
             if (profile.Back > 0f)
             {
-                PlaceAlong(floor, section, GateSide.North, profile.BackKind, profile.Back, boardedChance, profile, random);
+                PlaceAlong(floor, section, GateSide.North, profile.BackKind, profile.Back, profile, random);
             }
 
             if (i == 0 || i == floor.Sections.Count - 1)
@@ -65,7 +63,7 @@ public static class WindowPlanner
                 GateSide side = i == 0 ? GateSide.West : GateSide.East;
                 if (profile.Side > 0f && random.Chance(profile.Side))
                 {
-                    PlaceSide(floor, side, profile.SideKind, boardedChance, profile, random);
+                    PlaceSide(floor, side, profile.SideKind, profile, random);
                 }
             }
         }
@@ -145,7 +143,7 @@ public static class WindowPlanner
     private static WindowProfile House()
         => new() { Back = 1f, BackKind = WindowKind.Medium, Front = 0.8f, FrontKind = WindowKind.Medium, Side = 0.7f, SideKind = WindowKind.Medium };
 
-    private static void PlaceAlong(ZoneInfo floor, RoomSection section, GateSide side, WindowKind kind, float density, float boardedChance, WindowProfile profile, SeededRandom random)
+    private static void PlaceAlong(ZoneInfo floor, RoomSection section, GateSide side, WindowKind kind, float density, WindowProfile profile, SeededRandom random)
     {
         WindowInfo probe = new() { Side = side, Position = 0f, Kind = kind };
         int count = Math.Clamp((int)MathF.Floor((section.Width / 190f * density) + (random.Float() * 0.7f)), 0, 3);
@@ -167,13 +165,13 @@ public static class WindowPlanner
                     continue;
                 }
 
-                floor.Windows.Add(Make(side, x, kind, boardedChance, profile, random));
+                floor.Windows.Add(Make(side, x, kind, profile, random));
                 break;
             }
         }
     }
 
-    private static void PlaceSide(ZoneInfo room, GateSide side, WindowKind kind, float boardedChance, WindowProfile profile, SeededRandom random)
+    private static void PlaceSide(ZoneInfo room, GateSide side, WindowKind kind, WindowProfile profile, SeededRandom random)
     {
         float low = ZoneInfo.FloorTop + 44f;
         float high = room.Height - 38f;
@@ -185,18 +183,17 @@ public static class WindowPlanner
                 continue;
             }
 
-            room.Windows.Add(Make(side, y, kind, boardedChance, profile, random));
+            room.Windows.Add(Make(side, y, kind, profile, random));
             return;
         }
     }
 
-    private static WindowInfo Make(GateSide side, float position, WindowKind kind, float boardedChance, WindowProfile profile, SeededRandom random)
+    private static WindowInfo Make(GateSide side, float position, WindowKind kind, WindowProfile profile, SeededRandom random)
         => new()
         {
             Side = side,
             Position = position,
             Kind = kind,
-            Boarded = random.Chance(boardedChance),
             Stained = profile.Stained,
             Barred = profile.Barred,
             Seed = random.Int(1, 100000),

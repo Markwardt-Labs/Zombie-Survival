@@ -262,8 +262,8 @@ public partial class GameHud : CanvasLayer
         promptLabel.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.9f));
         promptLabel.AddThemeConstantOverride("outline_size", 4);
         root.AddChild(promptLabel);
-        promptSecondary.Position = new Vector2(120, 312);
-        promptSecondary.Size = new Vector2(400, 14);
+        promptSecondary.Position = new Vector2(40, 312);
+        promptSecondary.Size = new Vector2(560, 14);
         promptSecondary.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.9f));
         promptSecondary.AddThemeConstantOverride("outline_size", 3);
         root.AddChild(promptSecondary);

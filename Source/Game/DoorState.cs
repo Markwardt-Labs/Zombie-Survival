@@ -51,6 +51,19 @@ public sealed class DoorState
         return true;
     }
 
+    /// <summary>Takes a barricade level off an unbroken door and returns whether one was removed. The door loses the health the barricade added, so adding and removing one never mends a damaged door.</summary>
+    public bool RemoveBarricade()
+    {
+        if (Barricade <= 0 || Broken)
+        {
+            return false;
+        }
+
+        Barricade--;
+        Health = Math.Min(MaxHealth, Math.Max(1f, Health - 90f));
+        return true;
+    }
+
     /// <summary>Repairs a broken door to part health.</summary>
     public void Repair()
         => Health = Math.Max(Health, MaxHealth * 0.6f);

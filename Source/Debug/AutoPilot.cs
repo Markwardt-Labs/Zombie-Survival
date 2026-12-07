@@ -124,6 +124,12 @@ public partial class AutoPilot : Node
             case "chunks":
                 await Chunks(world);
                 break;
+            case "unbarricade":
+                await Unbarricade(world);
+                break;
+            case "doorfit":
+                await DoorFit(world);
+                break;
             case "pursuit":
                 await Pursuit(world);
                 break;
@@ -343,6 +349,51 @@ public partial class AutoPilot : Node
         world.DebugTeleport(0, new Vector2(300, CityMap.LaneY));
         await Wait(0.5);
         GD.Print($"street {street} after leaving: {view.LoadedChunks}");
+    }
+
+    private async Task Unbarricade(GameWorld world)
+    {
+        BuildingInfo building = world.City.Buildings.First(b => !b.IsManor && b.FrontGate >= 0);
+        GateInfo gate = world.City.Gates[building.FrontGate];
+        DoorState door = world.Door(gate.DoorId);
+        world.DebugTeleport(building.Street, new Vector2(building.DoorX, CityMap.FloorTop + 14));
+        world.DebugStash("planks", 0);
+        door.AddBarricade();
+        door.AddBarricade();
+        await Wait(0.8);
+        Shot("unbarricade_before");
+        int planks = world.Local.Bag.CountOf("planks");
+        await Tap(GameInput.Unbarricade);
+        GD.Print($"unbarricade: barricade {door.Barricade} (expected 1), planks {world.Local.Bag.CountOf("planks") - planks} (expected 2)");
+        Shot("unbarricade_after");
+        await Tap(GameInput.Unbarricade);
+        await Tap(GameInput.Unbarricade);
+        GD.Print($"unbarricade again: barricade {door.Barricade} (expected 0), planks {world.Local.Bag.CountOf("planks") - planks} (expected 4)");
+    }
+
+    private async Task DoorFit(GameWorld world)
+    {
+        world.Lighting.Cycle.Set(12f);
+        List<BuildingInfo> picks = world.City.Buildings.Where(b => !b.IsManor && b.FrontGate >= 0).GroupBy(b => b.Type).Select(g => g.First()).Take(10).ToList();
+        for (int i = 0; i < picks.Count; i++)
+        {
+            BuildingInfo building = picks[i];
+            GateInfo gate = world.City.Gates[building.FrontGate];
+            world.DebugTeleport(building.Street, new Vector2(building.DoorX, CityMap.LaneY + 40));
+            DoorState door = world.Door(gate.DoorId);
+            if (i % 2 == 0)
+            {
+                world.DebugOpenDoor(gate.DoorId);
+            }
+            else
+            {
+                door.AddBarricade();
+                door.AddBarricade();
+            }
+
+            await Wait(0.7);
+            Shot($"doorfit_{i}_{building.Type}_{(i % 2 == 0 ? "open" : "barricaded")}");
+        }
     }
 
     private async Task Pursuit(GameWorld world)

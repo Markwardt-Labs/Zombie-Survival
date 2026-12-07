@@ -97,8 +97,10 @@ public sealed partial class ZoneView
             {
                 case GateKind.FrontDoor:
                     BuildingInfo building = world.City.Buildings[gate.BuildingId];
-                    float half = building.DoorWidth / 2f;
-                    AddGateVisual(gate, GateStyle.Facade, new Vector2(gate.Position, CityMap.BaseY + 1), new Rect2(-half + 1, -45, building.DoorWidth - 2, 45), Vector2.Zero, false, items);
+                    FacadeInfo doorFacade = ArtLibrary.Facade(building);
+                    Rect2I leaf = doorFacade.DoorOpening;
+                    Rect2 doorHole = new(leaf.Position.X - doorFacade.DoorCenterX, leaf.Position.Y - doorFacade.Texture.GetHeight() - 1, leaf.Size.X, leaf.Size.Y);
+                    AddGateVisual(gate, GateStyle.Facade, new Vector2(gate.Position, CityMap.BaseY + 1), doorHole, Vector2.Zero, false, items);
                     break;
                 case GateKind.Alley when gate.Side == GateSide.North:
                     AddSprite(ArtLibrary.AlleyNorth(gate.Id), new Vector2(gate.Position, CityMap.BaseY), false, items);

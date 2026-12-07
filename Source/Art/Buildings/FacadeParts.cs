@@ -109,10 +109,10 @@ internal static class FacadeParts
     {
         ulong rngState = f.Rng.State;
         FacadeCanvas c = f.C;
-        bool boarded = f.Ruined(0.12f);
-        bool broken = !boarded && f.Ruined(0.18f);
-        bool lit = !boarded && f.Chance(f.LitChance);
-        f.Record(x, y, w, h, true, boarded, false);
+        bool wrecked = f.Ruined(0.12f);
+        bool broken = wrecked || f.Ruined(0.18f);
+        bool lit = !wrecked && f.Chance(f.LitChance);
+        f.Record(x, y, w, h, true, false);
         c.Rect(x - 1, y - 1, w + 2, h + 2, f.Ink);
         c.Bevel(x, y, w, h, frame);
         int gx = x + 2;
@@ -170,7 +170,7 @@ internal static class FacadeParts
             c.Rect(dx, gy, 1, gh, frame.Shade);
         }
 
-        if (decal != null && !boarded && gw > 24)
+        if (decal != null && !wrecked && gw > 24)
         {
             Color paint = new(0.88f, 0.86f, 0.78f);
             int tw = PixelFont.Measure(decal);
@@ -197,11 +197,6 @@ internal static class FacadeParts
             {
                 c.Set(hx + f.Int(-2, hw + 3), gy + gh - 1 - f.Int(0, 2), FacadeColors.SkyLight);
             }
-        }
-
-        if (boarded)
-        {
-            FacadeOpenings.Boards(f, x, y + 2, w, h - 4, true);
         }
 
         f.Use(x - 1, y - 1, w + 2, h + 2);

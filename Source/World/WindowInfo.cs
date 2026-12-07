@@ -12,9 +12,6 @@ public sealed record WindowInfo
     /// <summary>Gets the shape.</summary>
     public required WindowKind Kind { get; init; }
 
-    /// <summary>Gets whether planks cover it, which lets only a little light through.</summary>
-    public bool Boarded { get; init; }
-
     /// <summary>Gets whether it has stained glass.</summary>
     public bool Stained { get; init; }
 
@@ -66,5 +63,5 @@ public sealed record WindowInfo
         WindowKind.Tall => 1.4f,
         WindowKind.Slit => 0.5f,
         _ => 1.9f,
-    }) * (Boarded ? 0.3f : 1f);
+    });
 }

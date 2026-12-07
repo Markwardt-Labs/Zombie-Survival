@@ -2,6 +2,8 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
+    private static readonly int BarricadeRefund = 2;
+
     private void UseGate(GateInfo gate)
     {
         GateInfo target = City.Other(gate);
@@ -95,6 +97,13 @@ public partial class GameWorld
             secondAction = () => SpendPlanks(doorId, 2, DoorAction.Barricade);
         }
 
+        bool removable = door.Barricade > 0 && !door.Broken;
+        if (removable)
+        {
+            string remove = $"X  Remove barricade (+{BarricadeRefund} planks)";
+            second = second == null ? remove : $"{second}    {remove}";
+        }
+
         string prompt = door.Passable ? $"E  {verb}" : door.Barricade > 0 ? "E  Open barricaded door" : $"E  {verb}";
         return new Interaction
         {
@@ -120,7 +129,35 @@ public partial class GameWorld
             },
             SecondaryPrompt = second,
             Secondary = secondAction,
+            Remove = removable ? () => TakeOffBarricade(doorId) : null,
         };
+    }
+
+    private void TakeOffBarricade(int doorId)
+    {
+        DoorState door = Door(doorId);
+        if (InputBlocked || Local.Busy || searching || door.Barricade <= 0 || door.Broken)
+        {
+            return;
+        }
+
+        int left = Local.Bag.Add("planks", BarricadeRefund);
+        if (left > 0)
+        {
+            Local.Bag.Remove("planks", BarricadeRefund - left);
+            return;
+        }
+
+        BagChanged();
+        PlaySound("hammer", Local.Position, Local.Zone);
+        if (IsHost)
+        {
+            HostDoorAction(doorId, DoorAction.Unbarricade);
+        }
+        else
+        {
+            RpcId(1, nameof(RpcDoorAction), doorId, (int)DoorAction.Unbarricade);
+        }
     }
 
     private void SpendPlanks(int doorId, int cost, DoorAction action)
@@ -175,6 +212,9 @@ public partial class GameWorld
             case DoorAction.Repair:
                 door.Open = false;
                 door.Repair();
+                break;
+            case DoorAction.Unbarricade:
+                door.RemoveBarricade();
                 break;
         }
 

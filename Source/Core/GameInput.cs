@@ -27,6 +27,8 @@ public static class GameInput
 
     public static readonly StringName Flashlight = "flashlight";
 
+    public static readonly StringName Unbarricade = "unbarricade";
+
     /// <summary>Adds all actions to the input map once.</summary>
     public static void Register()
     {
@@ -47,6 +49,7 @@ public static class GameInput
         Add(Pause, Key.Escape);
         Add(Secondary, Key.R);
         Add(Flashlight, Key.F);
+        Add(Unbarricade, Key.X);
         InputEventMouseButton click = new() { ButtonIndex = MouseButton.Left };
         InputMap.ActionAddEvent(Attack, click);
         AddPad(Left, JoyAxis.LeftX, -1f);

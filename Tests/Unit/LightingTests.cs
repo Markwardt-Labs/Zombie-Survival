@@ -60,7 +60,6 @@ public class LightingTests(Node testScene) : TestClass(testScene)
         noon.ShouldBe(1f, 0.001f);
         night.ShouldBeInRange(0.05f, 0.2f);
         WindowInfo plain = new() { Side = GateSide.North, Position = 100f, Kind = WindowKind.Medium };
-        (plain with { Boarded = true }).Strength.ShouldBeLessThan(plain.Strength * 0.5f);
         (plain with { Kind = WindowKind.Shopfront }).Strength.ShouldBeGreaterThan(plain.Strength);
     }
 

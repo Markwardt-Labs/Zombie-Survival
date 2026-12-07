@@ -16,8 +16,6 @@ public sealed record FacadeOpening
     /// <summary>Gets whether it is a big shop display window.</summary>
     public bool Shop { get; init; }
 
-    public bool Boarded { get; init; }
-
     public bool Barred { get; init; }
 
     public bool Stained { get; init; }

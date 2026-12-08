@@ -14,69 +14,50 @@ public static class ActionIcons
         (Words("force the lock|pry|heave|smash|break|chop|cut|clear the|strip"), ActionIcon.Smash),
         (Words("lock"), ActionIcon.Lock),
         (Words("close|shut"), ActionIcon.Close),
-        (Words("hide"), ActionIcon.Hide),
-        (Words("come out|leave the (grounds|sewer)|go outside|go out|go back"), ActionIcon.Leave),
-        (Words("climb the ladder|ladder|go down to the street"), ActionIcon.Ladder),
-        (Words("climb up|climb to|up to the|climb out|climb the stairs|stairs up"), ActionIcon.ClimbUp),
-        (Words("climb down|go down|stairs down"), ActionIcon.ClimbDown),
-        (Words("contract"), ActionIcon.Contract),
-        (Words("board|ride|boat"), ActionIcon.Ride),
-        (Words("enter|go through|take the alley|cross into"), ActionIcon.Enter),
-        (Words("search|ransack|rummage|loot|inspect the"), ActionIcon.Search),
-        (Words("pick up|take|grab"), ActionIcon.PickUp),
+        (Words("hide|come out"), ActionIcon.Hide),
+        (Words("climb down|go down|stairs down"), ActionIcon.TravelDown),
+        (Words("climb up|climb to|up to the|climb out|climb the stairs|climb the ladder|ladder|stairs up"), ActionIcon.TravelUp),
+        (Words("contract"), ActionIcon.Read),
+        (Words("leave the (grounds|sewer)|go outside|go out|go back|board|ride|boat|enter|go through|take the alley|cross into"), ActionIcon.Travel),
+        (Words("search|check|ransack|rummage|loot|inspect the"), ActionIcon.Search),
+        (Words("pick up|take|grab|forage|snare|plant|berries|herbs|pick|collect|rain water|water|fish"), ActionIcon.Take),
         (Words("talk"), ActionIcon.Talk),
         (Words("recruit"), ActionIcon.Recruit),
-        (Words("trade"), ActionIcon.Trade),
-        (Words("workbench|craft"), ActionIcon.Craft),
-        (Words("build|plan upgrades"), ActionIcon.Build),
-        (Words("rest|sleep|sit|get up|bed"), ActionIcon.Rest),
-        (Words("read"), ActionIcon.Read),
-        (Words("fire|campfire|fuel"), ActionIcon.Fire),
-        (Words("feed|dog|stray|wags|pet"), ActionIcon.Pet),
-        (Words("fish"), ActionIcon.Fish),
-        (Words("tune|radio"), ActionIcon.Radio),
-        (Words("trap"), ActionIcon.Trap),
-        (Words("snare|forage|plant|berries|herbs|pick"), ActionIcon.Forage),
-        (Words("collect|rain water|water"), ActionIcon.Collect),
+        (Words("trade|give|offer|hand over|leave a"), ActionIcon.Trade),
+        (Words("workbench|craft|build|plan upgrades"), ActionIcon.Craft),
+        (Words("fire|campfire|fuel|sit|get up"), ActionIcon.Fire),
+        (Words("rest|sleep|bed"), ActionIcon.Rest),
+        (Words("read|look|examine|inspect"), ActionIcon.Read),
+        (Words("feed|dog|stray|wags|pet|hold out"), ActionIcon.Pet),
         (Words("dress|bandage"), ActionIcon.Heal),
         (Words("eat|meal"), ActionIcon.Eat),
-        (Words("give|offer|hand over|hold out|leave a"), ActionIcon.Give),
-        (Words("survey|map|outpost"), ActionIcon.Map),
-        (Words("switch|lever|breaker|throw|use"), ActionIcon.Switch),
-        (Words("look|examine|inspect"), ActionIcon.Inspect),
+        (Words("tune|radio|survey|map|outpost|switch|lever|breaker|throw|use"), ActionIcon.Use),
     ];
 
     private static readonly Regex refusal = Words("too close|clear (it|the building) first|cannot|can't|needed|needs|rusted|blocked|waits for|locked|dead|hungry stray");
 
-    /// <summary>Returns the icon of a gate from what it is, the kind of zone it leads out of and the edge it is on.</summary>
+    /// <summary>Returns the icon of a gate from what it is, the kind of zone it leads out of and the edge it is on: going through is always the travel family, with an up or down arrow where the way is vertical.</summary>
     public static ActionIcon ForGate(GateKind kind, ZoneKind zone, GateSide side)
         => kind switch
         {
-            GateKind.FrontDoor or GateKind.HouseDoor => zone == ZoneKind.Room ? ActionIcon.Leave : ActionIcon.Enter,
-            GateKind.BackDoor => zone == ZoneKind.Room ? ActionIcon.Leave : ActionIcon.Enter,
-            GateKind.ManorGate => zone == ZoneKind.Yard ? ActionIcon.Leave : ActionIcon.Enter,
-            GateKind.Alley or GateKind.RubbleEdge => ActionIcon.Enter,
-            GateKind.StairsUp => ActionIcon.ClimbUp,
-            GateKind.StairsDown => ActionIcon.ClimbDown,
-            GateKind.RoofLadder => ActionIcon.Ladder,
-            GateKind.SubwayEntrance => zone == ZoneKind.Tunnel ? ActionIcon.ClimbUp : ActionIcon.ClimbDown,
-            GateKind.StationStairs => zone == ZoneKind.Tunnel ? ActionIcon.ClimbUp : ActionIcon.ClimbDown,
-            GateKind.Manhole => ActionIcon.Ladder,
-            GateKind.LargeSewer => ActionIcon.Ride,
-            GateKind.Catacomb => zone == ZoneKind.Street && side == GateSide.North ? ActionIcon.ClimbDown : ActionIcon.ClimbUp,
-            _ => ActionIcon.Enter,
+            GateKind.StairsUp => ActionIcon.TravelUp,
+            GateKind.StairsDown => ActionIcon.TravelDown,
+            GateKind.RoofLadder => zone == ZoneKind.Roof ? ActionIcon.TravelDown : ActionIcon.TravelUp,
+            GateKind.SubwayEntrance or GateKind.StationStairs => zone == ZoneKind.Tunnel ? ActionIcon.TravelUp : ActionIcon.TravelDown,
+            GateKind.Manhole or GateKind.Catacomb => zone == ZoneKind.Street && side == GateSide.North ? ActionIcon.TravelDown : ActionIcon.TravelUp,
+            _ => ActionIcon.Travel,
         };
 
     /// <summary>Returns the icon of a manor furnishing.</summary>
     public static ActionIcon ForSpecial(ManorSpecial special)
         => special switch
         {
-            ManorSpecial.Stash => ActionIcon.Open,
-            ManorSpecial.Ledger => ActionIcon.Build,
+            ManorSpecial.Stash => ActionIcon.Search,
+            ManorSpecial.Ledger => ActionIcon.Craft,
             ManorSpecial.Bed => ActionIcon.Rest,
             ManorSpecial.Workbench => ActionIcon.Repair,
             ManorSpecial.Kitchen => ActionIcon.Eat,
-            _ => ActionIcon.Switch,
+            _ => ActionIcon.Use,
         };
 
     /// <summary>Returns the icon of opening a lock one way or another; with no way, the lock itself.</summary>
@@ -102,7 +83,7 @@ public static class ActionIcons
     {
         if (string.IsNullOrWhiteSpace(prompt))
         {
-            return ActionIcon.Inspect;
+            return ActionIcon.Read;
         }
 
         bool keyed = KeyBindings.HasToken(prompt);
@@ -120,7 +101,7 @@ public static class ActionIcons
             }
         }
 
-        return keyed ? ActionIcon.Switch : ActionIcon.Inspect;
+        return keyed ? ActionIcon.Use : ActionIcon.Read;
     }
 
     private static Regex Words(string alternatives)

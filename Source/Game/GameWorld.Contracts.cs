@@ -401,7 +401,7 @@ public partial class GameWorld
         {
             if (BoardX(zone) is { } x && Math.Abs(position.X - x) <= 30f && position.Y - zone.Floor.Position.Y <= 46f)
             {
-                return new Interaction { Prompt = "E  Read the contract board", Primary = Hud.OpenContracts, Icon = ActionIcon.Contract, Anchor = new ActionAnchor(new Vector2(x, zone.Floor.Position.Y + 4f), 56f) };
+                return new Interaction { Prompt = "E  Read the contract board", Primary = Hud.OpenContracts, Icon = ActionIcon.Read, Anchor = new ActionAnchor(new Vector2(x, zone.Floor.Position.Y + 4f), 56f) };
             }
 
             return DeliveryInteraction(zone, position);
@@ -440,13 +440,13 @@ public partial class GameWorld
             int count = job.Count;
             if (Local.Bag.CountOf(item) < count)
             {
-                return Interaction.Refused($"The outpost waits for {count} {ItemCatalog.Get(item).Name}: bring the parcel you took with the job", ActionIcon.Give, new ActionAnchor(DeliverySpot(zone).Point, ActionAnchor.PersonHeight));
+                return Interaction.Refused($"The outpost waits for {count} {ItemCatalog.Get(item).Name}: bring the parcel you took with the job", ActionIcon.Trade, new ActionAnchor(DeliverySpot(zone).Point, ActionAnchor.PersonHeight));
             }
 
             return new Interaction
             {
                 Prompt = "E  Hand over the parcel",
-                Icon = ActionIcon.Give,
+                Icon = ActionIcon.Trade,
                 Anchor = new ActionAnchor(DeliverySpot(zone).Point, ActionAnchor.PersonHeight),
                 Primary = () => BeginHold(
                     () =>

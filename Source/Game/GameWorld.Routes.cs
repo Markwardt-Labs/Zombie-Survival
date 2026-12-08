@@ -166,7 +166,7 @@ public partial class GameWorld
             return new Interaction
             {
                 Prompt = $"E  Survey {node.Name}: claim it as an outpost",
-                Icon = ActionIcon.Map,
+                Icon = ActionIcon.Use,
                 Anchor = new ActionAnchor(new Vector2(node.X, position.Y), 40f),
                 Primary = () =>
                 {

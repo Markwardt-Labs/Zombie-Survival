@@ -65,11 +65,11 @@ public sealed class RoadblockEncounter : EncounterBase
         switch (spot)
         {
             case "switch" when !state.Has("switch"):
-                return new EncounterAction("E  Hold to throw the breaker", ActionIcon.Switch, "switch", 2.5f);
+                return new EncounterAction("E  Hold to throw the breaker", ActionIcon.Use, "switch", 2.5f);
             case "fuse" when !state.Has("switch"):
-                return new EncounterAction("The fuse box is dead: a breaker crate stands somewhere along this street", ActionIcon.Switch);
+                return new EncounterAction("The fuse box is dead: a breaker crate stands somewhere along this street", ActionIcon.Use);
             case "fuse" when !state.Has("open"):
-                return new EncounterAction("E  Hold to throw the fuse and open the road", ActionIcon.Switch, "open", 2f);
+                return new EncounterAction("E  Hold to throw the fuse and open the road", ActionIcon.Use, "open", 2f);
             case "cache" when state.Has("open") && !state.Done:
                 return new EncounterAction("E  Hold to open the cache behind the cars", ActionIcon.Search, "loot", 3f);
             default:

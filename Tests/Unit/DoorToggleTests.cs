@@ -67,5 +67,5 @@ public class DoorToggleTests(Node testScene) : TestClass(testScene)
     }
 
     private static Interaction Make(string second)
-        => new() { Prompt = "E  Go through the door", Primary = static () => { }, Icon = ActionIcon.Enter, Anchor = ActionAnchor.Person(Vector2.Zero), SecondaryPrompt = second, SecondaryIcon = ActionIcon.Barricade };
+        => new() { Prompt = "E  Go through the door", Primary = static () => { }, Icon = ActionIcon.Travel, Anchor = ActionAnchor.Person(Vector2.Zero), SecondaryPrompt = second, SecondaryIcon = ActionIcon.Barricade };
 }

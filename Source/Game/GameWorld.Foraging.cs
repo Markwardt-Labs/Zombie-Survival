@@ -67,13 +67,13 @@ public partial class GameWorld
             {
                 case ForageKind.Pond:
                     return Local.Bag.CountOf(ItemCatalogForage.Rod) > 0
-                        ? new Interaction { Prompt = "E  Fish (hold, until something bites)", Primary = () => BeginFishing(site), Icon = ActionIcon.Fish, Anchor = new ActionAnchor(site.Position, 6f) }
-                        : new Interaction { Prompt = "Still water. A fishing rod would catch something", Primary = () => PlaySound("click", Local.Position, Local.Zone, 0.5f), Icon = ActionIcon.Fish, Anchor = new ActionAnchor(site.Position, 6f), IsRefused = true };
+                        ? new Interaction { Prompt = "E  Fish (hold, until something bites)", Primary = () => BeginFishing(site), Icon = ActionIcon.Take, Anchor = new ActionAnchor(site.Position, 6f) }
+                        : new Interaction { Prompt = "Still water. A fishing rod would catch something", Primary = () => PlaySound("click", Local.Position, Local.Zone, 0.5f), Icon = ActionIcon.Take, Anchor = new ActionAnchor(site.Position, 6f), IsRefused = true };
                 case ForageKind.Plant when Forage.PlantReady(site.Id, PlayedSeconds):
                     string verb = site.Plant switch { PlantKind.Berries => "Pick berries", PlantKind.Herbs => "Gather herbs", _ => "Gather mushrooms" };
-                    return new Interaction { Prompt = $"E  {verb}", Primary = () => BeginHold(() => FinishPlant(site), ForageRules.PickSeconds * SkillRules.SearchTime(Skills.Level(SkillKind.Scavenging))), Icon = ActionIcon.Forage, Anchor = new ActionAnchor(site.Position, 20f) };
+                    return new Interaction { Prompt = $"E  {verb}", Primary = () => BeginHold(() => FinishPlant(site), ForageRules.PickSeconds * SkillRules.SearchTime(Skills.Level(SkillKind.Scavenging))), Icon = ActionIcon.Take, Anchor = new ActionAnchor(site.Position, 20f) };
                 case ForageKind.Barrel when Forage.Water(site.Id) > 0:
-                    return new Interaction { Prompt = $"E  Collect rain water ({Forage.Water(site.Id)})", Primary = () => BeginHold(() => FinishBarrel(site), 1.2f), Icon = ActionIcon.Collect, Anchor = new ActionAnchor(site.Position, 30f) };
+                    return new Interaction { Prompt = $"E  Collect rain water ({Forage.Water(site.Id)})", Primary = () => BeginHold(() => FinishBarrel(site), 1.2f), Icon = ActionIcon.Take, Anchor = new ActionAnchor(site.Position, 30f) };
                 case ForageKind.Wreck when !Forage.IsStripped(site.Id):
                     return WreckInteraction(zone, position, site);
             }
@@ -107,7 +107,7 @@ public partial class GameWorld
             }
 
             int id = snare.Id;
-            return new Interaction { Prompt = "E  Check the snare", Primary = () => BeginHold(() => SendForage("snare_check", id, Vector2.Zero), 1.4f), SecondaryPrompt = "R  Take the snare back", Secondary = () => SendForage("snare_take", id, Vector2.Zero), Icon = ActionIcon.Trap, SecondaryIcon = ActionIcon.PickUp, Anchor = new ActionAnchor(snare.Position, 10f) };
+            return new Interaction { Prompt = "E  Check the snare", Primary = () => BeginHold(() => SendForage("snare_check", id, Vector2.Zero), 1.4f), SecondaryPrompt = "R  Take the snare back", Secondary = () => SendForage("snare_take", id, Vector2.Zero), Icon = ActionIcon.Search, SecondaryIcon = ActionIcon.Take, Anchor = new ActionAnchor(snare.Position, 10f) };
         }
 
         return null;

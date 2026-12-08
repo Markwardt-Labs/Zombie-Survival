@@ -178,7 +178,7 @@ public partial class GameWorld
     {
         if (sitting)
         {
-            return new Interaction { Prompt = "E  Get up", Primary = StandUp, Icon = ActionIcon.Rest, Anchor = SelfAnchor };
+            return new Interaction { Prompt = "E  Get up", Primary = StandUp, Icon = ActionIcon.Fire, Anchor = SelfAnchor };
         }
 
         Campfire? fire = zone.Kind == ZoneKind.Street ? campfires.FirstOrDefault(f => f.Zone == zone.Id && CampfireRules.CanSit(position, f.Position)) : null;

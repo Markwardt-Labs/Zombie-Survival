@@ -101,7 +101,7 @@ public partial class GameWorld
     {
         if (Local.IsHiding)
         {
-            return new Interaction { Prompt = "E  Come out", Primary = LeaveShelter, Icon = ActionIcon.Leave, Anchor = SelfAnchor };
+            return new Interaction { Prompt = "E  Come out", Primary = LeaveShelter, Icon = ActionIcon.Hide, Anchor = SelfAnchor };
         }
 
         Vector2 position = Local.Position;

@@ -26,6 +26,8 @@ public partial class GameWorld
 
     private RainOverlay? rain;
 
+    private float lightningFlash;
+
     /// <summary>Gets the timed world event that is running, or none.</summary>
     public WorldEventKind ActiveEvent => eventKind;
 
@@ -36,7 +38,7 @@ public partial class GameWorld
     public float EventDetect => WorldEventPlan.DetectMultiplier(eventKind);
 
     /// <summary>Gets how fast stamina comes back with the weather.</summary>
-    public float EventStamina => WorldEventPlan.StaminaMultiplier(eventKind);
+    public float EventStamina => WorldEventPlan.StaminaMultiplier(eventKind) * GearRules.WeatherRelief(eventKind, Local.Bag.CountOf);
 
     /// <summary>Starts an event now on the host, ending a running one first; returns whether it began.</summary>
     public bool ForceEvent(WorldEventKind kind)
@@ -116,7 +118,7 @@ public partial class GameWorld
 
     private void UpdateWeather(float dt)
     {
-        bool weather = eventKind is WorldEventKind.Storm or WorldEventKind.Blackout or WorldEventKind.ColdSnap;
+        bool weather = WorldEventPlan.IsWeather(eventKind);
         if (weather)
         {
             shownWeather = eventKind;
@@ -134,6 +136,9 @@ public partial class GameWorld
             gloom *= 1f - lighting.Cycle.Daylight;
         }
 
+        lightningFlash = Math.Max(0f, lightningFlash - dt);
+        gloom *= 1f - Math.Min(1f, lightningFlash / 0.2f);
+
         lighting.SetWeather(Colors.White.Lerp(WorldEventPlan.Tint(shownWeather), eventBlend), gloom);
         if (rain == null)
         {
@@ -142,7 +147,7 @@ public partial class GameWorld
         }
 
         ZoneKind where = City.Zones[Local.Zone].Kind;
-        rain.Target = eventKind == WorldEventKind.Storm && where is ZoneKind.Street or ZoneKind.Yard ? 1f : 0f;
+        rain.Target = WorldEventPlan.Rains(eventKind) && where is ZoneKind.Street or ZoneKind.Yard ? 1f : 0f;
     }
 
     private void HostEventTick(float dt)
@@ -192,14 +197,16 @@ public partial class GameWorld
         }
 
         District district = City.Zones[street].District;
-        WorldEventKind kind = forced != WorldEventKind.None ? forced : WorldEventPlan.Pick(WorldEventPlan.Weights(ZombieGroup, district, lighting.Cycle.Daylight < 0.2f), spawnRandom.Float());
+        WorldEventKind kind = forced != WorldEventKind.None ? forced : WorldEventPlan.Pick(WorldEventPlan.Weights(ZombieGroup, district, lighting.Cycle.Daylight < 0.2f, district is District.Suburbs or District.Industrial), spawnRandom.Float());
         bool began = kind switch
         {
             WorldEventKind.SupplyDrop => DropSupplies(street, around, district),
             WorldEventKind.Distress => CallDistress(street, around, district) || DropSupplies(street, around, district),
             WorldEventKind.Convoy => WreckConvoy(street, around, district),
             WorldEventKind.Migration => StartMigration(street, around, district),
-            WorldEventKind.Storm or WorldEventKind.Blackout or WorldEventKind.ColdSnap => true,
+            WorldEventKind.Airdrop => DropAirdrop(street, around, district),
+            WorldEventKind.Refugees => LeaveRefugeeTrail(street, around, district),
+            _ when WorldEventPlan.IsTimed(kind) => true,
             _ => false,
         };
         if (!began)
@@ -415,10 +422,10 @@ public partial class GameWorld
         }
     }
 
-    private EventSite AddSite(EventSiteKind kind, int zone, Vector2 position, string prop)
+    private EventSite AddSite(EventSiteKind kind, int zone, Vector2 position, string prop, int? fixedSeed = null)
     {
         int id = nextSiteId++;
-        int seed = SeededRandom.From(Seed, 901, id).Int(0, 1000);
+        int seed = fixedSeed ?? SeededRandom.From(Seed, 901, id).Int(0, 1000);
         EventSite site = CreateSite(id, kind, zone, position, prop, seed);
         if (HasPeers)
         {
@@ -474,8 +481,9 @@ public partial class GameWorld
 
             bool crate = site.Kind == EventSiteKind.Crate;
             bool picks = !crate && Local.Bag.CountOf("lockpick") > 0;
-            string prompt = crate ? "E  Open supply crate" : picks ? "E  Pick the cargo lock" : "E  Pry open locked cargo";
-            float seconds = crate ? 2.4f : picks ? 3f : 6f;
+            bool bags = crate && site.Seed >= EventSite.BagSeed;
+            string prompt = bags ? "E  Search the dropped bags" : crate ? "E  Open supply crate" : picks ? "E  Pick the cargo lock" : "E  Pry open locked cargo";
+            float seconds = bags ? 1.8f : crate ? 2.4f : picks ? 3f : 6f;
             int id = site.Id;
             return new Interaction { Prompt = prompt, Primary = () => BeginHold(() => RequestOpenSite(id), seconds), Icon = crate ? ActionIcon.Search : picks ? ActionIcon.Unlock : ActionIcon.Smash, Anchor = new ActionAnchor(site.Position, 26f) };
         }
@@ -511,7 +519,11 @@ public partial class GameWorld
 
         SeededRandom random = SeededRandom.From(Seed, 900, id);
         District district = City.Zones[site.Zone].District;
-        List<(string Id, int Count)> loot = LootTable.Event(random, district, site.Kind == EventSiteKind.Crate ? random.Int(8, 11) : random.Int(5, 8));
+        List<(string Id, int Count)> loot = site.Seed >= EventSite.BagSeed
+            ? LootTable.Belongings(random, district)
+            : site.Seed >= EventSite.AirdropSeed
+                ? LootTable.Airdrop(random, district, site.Seed - EventSite.AirdropSeed)
+                : LootTable.Event(random, district, site.Kind == EventSiteKind.Crate ? random.Int(8, 11) : random.Int(5, 8));
         string json = JsonSerializer.Serialize(loot.Select(l => new[] { l.Id, l.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) }).ToList());
         if (peer == Multiplayer.GetUniqueId())
         {

@@ -130,6 +130,11 @@ internal sealed partial class FigureRenderer
         eyeGlint = riot ? new Color(1f, 0.25f, 0.2f) : screamer ? new Color(0.98f, 0.98f, 0.92f) : burned ? new Color(1f, 0.62f, 0.12f) : bloater ? new Color(0.85f, 0.9f, 0.3f) : eyeGlint;
         eyeGlint = DistrictEye(look.Kind, eyeGlint);
         shoes = DistrictShoes(look.Kind, shoes);
+        if (look.Outfit != 0)
+        {
+            (sleeveEndN, sleeveEndF, legEndN, legEndF, barefoot) = OutfitCut(look.Outfit, sleeveEndN, sleeveEndF, legEndN, legEndF, barefoot);
+            shoes = OutfitShoes(look.Outfit, shoes).Mixed(dirty, 0.15f);
+        }
 
         FigureBlob[] Blobs(int stains, int wounds, int holes, float t0, float t1, float w0, float w1, float rmin, float rmax)
         {
@@ -880,7 +885,8 @@ internal sealed partial class FigureRenderer
         }
 
         bool cap = look.Headwear == 1;
-        Color color = cap ? look.Shirt.Mixed(new Color(0.5f, 0.5f, 0.5f), 0.1f).Shadowed(0.1f) : look.Pants.Lightened(0.2f).Mixed(look.Hair, 0.2f);
+        bool bowler = look.Headwear == 3;
+        Color color = bowler ? new Color(0.17f, 0.14f, 0.14f) : cap ? look.Shirt.Mixed(new Color(0.5f, 0.5f, 0.5f), 0.1f).Shadowed(0.1f) : look.Pants.Lightened(0.2f).Mixed(look.Hair, 0.2f);
         if (zombie)
         {
             color = color.Mixed(dirt, 0.3f);
@@ -907,6 +913,11 @@ internal sealed partial class FigureRenderer
                     bottom = u > -1.5f ? -1.1f : 0.6f;
                     brim = u > 2.4f && u < 8.4f && v > -2.6f + ((u - 2.4f) * 0.12f) && v < -0.9f + ((u - 2.4f) * 0.2f);
                 }
+                else if (bowler)
+                {
+                    bottom = -1.4f;
+                    brim = Math.Abs(u + 0.4f) < 7f && v >= -1.4f && v < -0.5f;
+                }
                 else
                 {
                     bottom = u > 0.5f ? -0.9f : 1.2f;
@@ -927,7 +938,7 @@ internal sealed partial class FigureRenderer
                     pixel = color.Shadowed(0.2f);
                     s = v < -1.6f ? 0.5f : s;
                 }
-                else if (!cap && v > bottom - 2.2f)
+                else if (!cap && !bowler && v > bottom - 2.2f)
                 {
                     pixel = (int)MathF.Floor((u * hs) + (v * hs * 0.0f)) % 2 == 0 ? color.Lightened(0.12f) : color.Shadowed(0.1f);
                     s = 0f;

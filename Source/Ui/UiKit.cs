@@ -124,6 +124,13 @@ public static class UiKit
         return check;
     }
 
+    /// <summary>Fades a freshly opened panel in over a tenth of a second. Call it from the panel's ready step.</summary>
+    public static void FadeIn(Control panel, float seconds = 0.1f)
+    {
+        panel.Modulate = panel.Modulate with { A = 0f };
+        panel.CreateTween().TweenProperty(panel, "modulate:a", 1f, seconds);
+    }
+
     /// <summary>Creates a button that calls an action when pressed.</summary>
     public static Button Button(string text, Action action, int width = 0, int height = 26)
     {

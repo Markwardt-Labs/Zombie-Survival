@@ -54,6 +54,27 @@ public static class BaseProjects
     /// <summary>Gets the id of the vehicle upgrade: a faster vehicle.</summary>
     public static readonly string VehicleUpgrade = "vehicleupgrade";
 
+    /// <summary>Gets the id of the smokehouse: smoked fish and a little more food from every harvest.</summary>
+    public static readonly string Smokehouse = "smokehouse";
+
+    /// <summary>Gets the id of the lookout post: a higher watch on the base.</summary>
+    public static readonly string Lookout = "lookout";
+
+    /// <summary>Gets the id of the greenhouse: more beans and some herbs from every harvest.</summary>
+    public static readonly string Greenhouse = "greenhouse";
+
+    /// <summary>Gets the id of the rain collector: clean water for the storage.</summary>
+    public static readonly string RainCollector = "raincollector";
+
+    /// <summary>Gets the id of the training yard: guards drill and the base defends better.</summary>
+    public static readonly string TrainingYard = "trainingyard";
+
+    /// <summary>Gets the id of the tool wall: everything has its place, so crafting wastes less.</summary>
+    public static readonly string ToolWall = "toolwall";
+
+    /// <summary>Gets the id of the recovery ward: beds for the medics, who heal half as fast again.</summary>
+    public static readonly string RecoveryWard = "recoveryward";
+
     public static readonly string BeaconTower = "beacontower";
 
     public static readonly string SirenArray = "sirenarray";
@@ -83,6 +104,13 @@ public static class BaseProjects
         new() { Id = Boatyard, Name = "Boatyard", Requires = SourceKind.HeavyIndustry, NeedsSpecialist = Specialist.Engineer, NeedsProject = Foundry, Description = "Sewer boats for the large sewers.", Cost = new() { ["planks"] = 10, ["sheet"] = 2, ["rope"] = 5, ["fittings"] = 5, ["fuel"] = 2 }, Threat = 2 },
         new() { Id = VehicleBay, Name = "Vehicle Bay", Requires = SourceKind.Fuel, Description = "A vehicle for the streets of the suburbs and midtown: players and the party move 1.5 times as fast there. It burns a fuel can every 400 seconds of driving.", Cost = new() { ["scrap"] = 5, ["planks"] = 3, ["nails"] = 4, ["fuel"] = 4 } },
         new() { Id = VehicleUpgrade, Name = "Vehicle Upgrade", Requires = SourceKind.Parts, NeedsProject = VehicleBay, AlsoNeedsProject = Workbench, Description = "Tuned engine and tires: street travel is 1.8 times as fast.", Cost = new() { ["gears"] = 2, ["springs"] = 2, ["scrap"] = 6, ["fittings"] = 2 } },
+        new() { Id = Smokehouse, Name = "Smokehouse", Requires = SourceKind.Food, NeedsProject = Kitchen, Optional = true, Description = "Smokes fish into food that keeps, and adds a quarter bean to every harvest.", Cost = new() { ["planks"] = 5, ["bricks"] = 4, ["scrap"] = 2, ["nails"] = 3 } },
+        new() { Id = Greenhouse, Name = "Greenhouse", Requires = SourceKind.Food, NeedsProject = Garden, Optional = true, Description = "Plastic and glass over the beds: half a bean more to every harvest and herbs now and then.", Cost = new() { ["planks"] = 5, ["cloth"] = 6, ["nails"] = 4, ["scrap"] = 2 } },
+        new() { Id = Lookout, Name = "Lookout Post", Requires = SourceKind.Materials, NeedsProject = WatchPost, Optional = true, Description = "A taller platform on the watch post. Guards see raiders earlier (defense +2).", Cost = new() { ["planks"] = 5, ["scrap"] = 3, ["nails"] = 5, ["cloth"] = 2 }, Defense = 2 },
+        new() { Id = TrainingYard, Name = "Training Yard", Requires = SourceKind.LightWeapons, NeedsProject = Armory, Optional = true, Description = "Guards drill with sandbags and dummies (defense +2).", Cost = new() { ["planks"] = 4, ["scrap"] = 4, ["cloth"] = 4, ["rope"] = 2 }, Defense = 2 },
+        new() { Id = RainCollector, Name = "Rain Collector", Requires = SourceKind.Water, Optional = true, Description = "Gutters and barrels. Fills the storage with clean water, twice as fast in the rain.", Cost = new() { ["planks"] = 3, ["scrap"] = 4, ["cloth"] = 3, ["fittings"] = 2 } },
+        new() { Id = ToolWall, Name = "Tool Wall", Requires = SourceKind.Parts, NeedsProject = Workbench, Optional = true, Description = "Pegboards and labelled bins. Crafting keeps the materials 8 percent more often.", Cost = new() { ["planks"] = 4, ["scrap"] = 6, ["nails"] = 4, ["gears"] = 2 } },
+        new() { Id = RecoveryWard, Name = "Recovery Ward", Requires = SourceKind.Medicine, NeedsProject = Infirmary, Optional = true, Description = "Real beds for the hurt: medics heal half as fast again.", Cost = new() { ["planks"] = 6, ["cloth"] = 8, ["sheet"] = 2, ["bandage"] = 6, ["antiseptic"] = 3 } },
         new() { Id = BeaconTower, Name = "Beacon Tower", Requires = SourceKind.HeavyConstruction, Description = "The tower of the beacon. A huge project that draws raiders.", Cost = new() { ["bricks"] = 12, ["sheet"] = 7, ["scrap"] = 14, ["gears"] = 6 }, Threat = 4 },
         new() { Id = SirenArray, Name = "Siren Array", Requires = SourceKind.AlarmHardware, Description = "The siren and signal of the beacon. A huge project that draws raiders.", Cost = new() { ["electronics"] = 8, ["wire"] = 8, ["gears"] = 5, ["sheet"] = 3 }, Threat = 4 },
         new() { Id = BeaconLink, Name = "Beacon Power Link", Requires = SourceKind.BeaconPower, Description = "Feeds the beacon its power. A huge project that draws raiders.", Cost = new() { ["electronics"] = 8, ["wire"] = 8, ["battery"] = 8, ["fittings"] = 5 }, Threat = 4 },

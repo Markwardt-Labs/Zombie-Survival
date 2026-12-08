@@ -46,6 +46,7 @@ internal static partial class DialogueModules
         AddArea(b, false, Req.AnyRumor(RumorList(1, 1, 2, true)));
         AddRumors(b, 1, 1, 2, true);
         AddAdvice(b);
+        AddLore(b);
         AddOwnAdvice(b);
         AddGift(b, trade);
         AddBye(b);

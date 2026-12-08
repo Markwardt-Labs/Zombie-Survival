@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The pure plan of the first hours: 25 hints in the order they are offered, each once, and never more than one every four minutes.</summary>
+/// <summary>The pure plan of the first hours: later hints about gear, weather and comforts follow the first 25 in the order they are offered, each once, and never more than one every four minutes.</summary>
 public static class HintPlan
 {
     /// <summary>The seconds of play between two hints.</summary>
@@ -36,6 +36,7 @@ public static class HintPlan
         new() { Id = "water", Title = "Dirty water", Text = "Plain water and soda can make you sick. Connect the Water source and build the Water Purifier, or drink purified water and tea.", When = c => c.PlayMinutes >= 25 && c.Get(PlayStat.SafeWater) == 0 && c.Get(PlayStat.Survivors) >= 3 },
         new() { Id = "death", Title = "After a death", Text = "You come back at the start with half of your items other than weapons. Keep spares in the base storage, and build the Infirmary to come back at the base.", When = c => c.Get(PlayStat.Deaths) >= 1 },
         new() { Id = "beacon", Title = "The alarm beacon", Text = "The tower, siren array and power link together make the beacon. Sounding it draws every zombie in the city to the base for the final raid.", When = c => c.Get(PlayStat.BeaconParts) >= 1 },
+        .. HintPlanMore.All,
     ];
 
     /// <summary>Returns the first hint, in plan order, that was not shown and whose condition holds, or null.</summary>

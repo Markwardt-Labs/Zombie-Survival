@@ -127,7 +127,7 @@ public partial class GameWorld
             Rpc(nameof(RpcTrapSprung), trap.Id);
         }
 
-        BroadcastSound("snap", trap.Zone, trap.Position);
+        BroadcastSound(trap.Kind == TrapKind.Caltrops ? "caltrops" : "snap", trap.Zone, trap.Position);
         BroadcastFx(trap.Zone, zombie.Position + new Vector2(0f, -8f), FxKind.Blood);
         if (effect.RootSeconds > 0f)
         {

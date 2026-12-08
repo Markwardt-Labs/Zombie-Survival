@@ -5,10 +5,10 @@ internal static class StreetVehicles
 {
     private static readonly Color dirt = StreetPalette.Hex(0x6a6460);
 
-    public static void Sedan(PixelCanvas c, RandomNumberGenerator random, int seed, bool burned)
+    public static void Sedan(PixelCanvas c, RandomNumberGenerator random, int seed, bool burned, StreetRamp? paintOverride = null, Action<PixelCanvas>? decorate = null)
     {
         int gy = c.Height - 2;
-        StreetRamp paint = burned ? StreetRamp.Hex(0x3c3638) : PaintFor(seed);
+        StreetRamp paint = burned ? StreetRamp.Hex(0x3c3638) : paintOverride ?? PaintFor(seed);
         List<Vector2I> body = [new(2, 33), new(1, 26), new(3, 21), new(8, 20), new(26, 20), new(33, 7), new(35, 6), new(57, 6), new(60, 7), new(69, 20), new(84, 21), new(88, 24), new(90, 28), new(90, 33)];
         c.Polygon(body, paint.Mid);
         Shade(c, paint, 6, 33, 30);
@@ -67,13 +67,14 @@ internal static class StreetVehicles
         bool flat = seed % 5 == 2 || burned;
         Wheel(c, 20, gy, 7, flat && !burned, burned, paint, 33);
         Wheel(c, 70, gy, 7, seed % 5 == 3, burned, paint, 33);
+        decorate?.Invoke(c);
         c.Outline(StreetPalette.Outline);
     }
 
-    public static void Van(PixelCanvas c, RandomNumberGenerator random, int seed)
+    public static void Van(PixelCanvas c, RandomNumberGenerator random, int seed, StreetRamp? paintOverride = null, Action<PixelCanvas>? decorate = null)
     {
         int gy = c.Height - 2;
-        StreetRamp paint = (seed % 4) switch { 0 => StreetRamp.Hex(0xb4b0a4), 1 => StreetRamp.Hex(0x4a6a8a), 2 => StreetRamp.Hex(0x8a3a34), _ => StreetRamp.Hex(0xb89a40) };
+        StreetRamp paint = paintOverride ?? (seed % 4) switch { 0 => StreetRamp.Hex(0xb4b0a4), 1 => StreetRamp.Hex(0x4a6a8a), 2 => StreetRamp.Hex(0x8a3a34), _ => StreetRamp.Hex(0xb89a40) };
         List<Vector2I> body = [new(2, 45), new(2, 8), new(5, 5), new(78, 5), new(94, 22), new(100, 26), new(102, 31), new(102, 45)];
         c.Polygon(body, paint.Mid);
         Shade(c, paint, 5, 45, 40);
@@ -116,6 +117,7 @@ internal static class StreetVehicles
         Wear(c, random, seed, paint, 3, 8, 100, 45);
         Wheel(c, 22, gy, 8, seed % 4 == 1, false, paint, 45);
         Wheel(c, 82, gy, 8, false, false, paint, 45);
+        decorate?.Invoke(c);
         c.Outline(StreetPalette.Outline);
     }
 

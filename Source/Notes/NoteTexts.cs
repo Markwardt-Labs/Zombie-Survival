@@ -3,7 +3,7 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>The text of the found notes: 28 of the story, 20 of advice and 12 maps. Titles are unique.</summary>
 internal static class NoteTexts
 {
-    public static readonly (NoteKind Kind, string Title, string Text)[] All =
+    private static readonly (NoteKind Kind, string Title, string Text)[] first =
     [
         (NoteKind.Lore, "Neighborhood flyer", "Watch meeting cancelled. Mr Harlan says the sirens are only a drill, but the trucks left the highway at dawn and nobody has seen them since."),
         (NoteKind.Lore, "School bus log", "Route 4, last stop on Elm Avenue. The children in the back seat would not wake up, so I locked the doors and drove on. I am sorry."),
@@ -66,4 +66,7 @@ internal static class NoteTexts
         (NoteKind.Map, "Delivery receipt", "A delivery receipt for a food drop that was never collected. Below it: knocked, heard a voice, could not stay."),
         (NoteKind.Map, "Sticky note", "A yellow sticky note on a street sign pointing at a door. It says: alive inside, bring a key or a bat."),
     ];
+
+    /// <summary>Gets every note: the first 60 and the later ones, in index order.</summary>
+    public static readonly (NoteKind Kind, string Title, string Text)[] All = [.. first, .. NoteTextsMore.All];
 }

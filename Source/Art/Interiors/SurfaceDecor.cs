@@ -37,7 +37,7 @@ internal static class SurfaceDecor
     };
 
     /// <summary>The flat decals that fade into the floor, which are painted without a dark outline.</summary>
-    public static readonly HashSet<string> Soft = ["floor_stain", "blood_smear", "broken_glass", "puddle_indoor", "oil_stain", "scattered_papers", "rubble_flat"];
+    public static readonly HashSet<string> Soft = ["bloody_footprints", "floor_stain", "blood_smear", "broken_glass", "puddle_indoor", "oil_stain", "scattered_papers", "rubble_flat"];
 
     public static void WallPaintingLarge(PixelCanvas c, RandomNumberGenerator r)
     {

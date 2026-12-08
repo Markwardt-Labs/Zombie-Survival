@@ -47,25 +47,25 @@ public class SkillTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void EverySkillHasTwoPerksAtLevelsFiveAndTen()
+    public void EverySkillHasFourPerksAtLevelsThreeFiveEightAndTen()
     {
         foreach (SkillKind kind in Enum.GetValues<SkillKind>())
         {
             IReadOnlyList<SkillPerk> perks = SkillRules.Perks(kind);
-            perks.Select(p => p.Level).ShouldBe([5, 10]);
+            perks.Select(p => p.Level).ShouldBe([3, 5, 8, 10]);
             perks.ShouldAllBe(p => p.Name.Length > 0 && p.Description.Length > 0);
-            SkillRules.PerkAt(kind, 5)!.Name.ShouldBe(perks[0].Name);
+            SkillRules.PerkAt(kind, 3)!.Name.ShouldBe(perks[0].Name);
             SkillRules.PerkAt(kind, 4).ShouldBeNull();
             SkillRules.Summary(kind, 3).ShouldNotBeEmpty();
             SkillRules.Blurb(kind).ShouldNotBeEmpty();
         }
 
-        SkillRules.Perks(SkillKind.Melee).Select(p => p.Name).ShouldBe(["Heavy Swing", "Whirlwind"]);
+        SkillRules.Perks(SkillKind.Melee).Select(p => p.Name).ShouldBe(["Sure Grip", "Heavy Swing", "Practiced Form", "Whirlwind"]);
         SkillRules.ExtraTargets(4).ShouldBe(0);
         SkillRules.ExtraTargets(5).ShouldBe(1);
         SkillRules.Whirlwind(9).ShouldBeFalse();
         SkillRules.Whirlwind(10).ShouldBeTrue();
-        SkillRules.Perks(SkillKind.Melee).Concat(SkillRules.Perks(SkillKind.Stealth)).Select(p => p.Name).Distinct().Count().ShouldBe(4);
+        SkillRules.Perks(SkillKind.Melee).Concat(SkillRules.Perks(SkillKind.Stealth)).Select(p => p.Name).Distinct().Count().ShouldBe(8);
     }
 
     [Test]

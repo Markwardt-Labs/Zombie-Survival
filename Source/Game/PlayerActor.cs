@@ -33,6 +33,9 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
 
     private bool sprinting;
 
+    /// <summary>Gets whether the player is sprinting.</summary>
+    public bool Sprinting => sprinting;
+
     private Vector2 targetPosition;
 
     private bool hasTarget;

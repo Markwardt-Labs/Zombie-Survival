@@ -19,7 +19,7 @@ public class RangedTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheBallisticsTableMatchesTheDesign()
     {
-        RangedRules.All.Count.ShouldBe(6);
+        RangedRules.All.Count.ShouldBe(9);
         Spec("pistol").Damage.ShouldBe(22f);
         Spec("revolver").Damage.ShouldBe(38f);
         Spec("huntingrifle").Damage.ShouldBe(60f);
@@ -43,8 +43,9 @@ public class RangedTests(Node testScene) : TestClass(testScene)
     public void OnlyTheCrossbowIsSilentAndGunsAreLoud()
     {
         Spec("crossbow").Silent.ShouldBeTrue();
+        Spec("pistolcrossbow").Silent.ShouldBeTrue();
         RangedRules.LureRadius(0f).ShouldBe(0f);
-        foreach (RangedSpec spec in RangedRules.All.Where(s => s.Id != "crossbow"))
+        foreach (RangedSpec spec in RangedRules.All.Where(s => !s.Silent))
         {
             spec.Noise.ShouldBeInRange(300f, 420f);
             RangedRules.LureRadius(spec.Noise).ShouldBeGreaterThan(spec.Noise);

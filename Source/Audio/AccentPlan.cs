@@ -1,0 +1,98 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>The pure rules of the sounds that sit on top of the ambience loops: footsteps that follow the ground and now and then a bird, a cricket chorus, a far siren, a church bell or a drip, chosen by the place and the hour.</summary>
+public static class AccentPlan
+{
+    /// <summary>The seconds between two walking steps.</summary>
+    public static readonly float WalkStep = 0.42f;
+
+    /// <summary>The seconds between two running steps.</summary>
+    public static readonly float RunStep = 0.27f;
+
+    /// <summary>The fewest seconds between two accents.</summary>
+    public static readonly float AccentMin = 14f;
+
+    /// <summary>The most seconds between two accents.</summary>
+    public static readonly float AccentMax = 38f;
+
+    /// <summary>Returns the footstep sound for the ground of a place: grass in yards and the suburbs, wood in rooms, metal on roofs and in the subway, water in the sewers and concrete elsewhere.</summary>
+    public static string Step(ZoneKind kind, AccessType access, District district)
+        => kind switch
+        {
+            ZoneKind.Room => "step_wood",
+            ZoneKind.Yard => "step_grass",
+            ZoneKind.Roof => "step_metal",
+            ZoneKind.Tunnel => access switch
+            {
+                AccessType.Subway => "step_metal",
+                AccessType.Catacomb => "step_concrete",
+                _ => "step_water",
+            },
+            _ => district == District.Suburbs ? "step_grass" : "step_concrete",
+        };
+
+    /// <summary>Returns how loud a step is, from 0 to 1: running is louder, and sprinting and the stealth skill are folded in by the noise multiplier.</summary>
+    public static float StepVolume(bool running, float noise)
+        => Math.Clamp((running ? 0.34f : 0.2f) * noise, 0.04f, 0.5f);
+
+    /// <summary>Picks the accent for a place and hour, or null for a silence. The same inputs and roll always give the same sound.</summary>
+    public static string? Accent(ZoneKind kind, AccessType access, District district, float hour, bool storm, float roll)
+    {
+        bool night = hour >= 20f || hour < 5f;
+        bool morning = hour is >= 5f and < 10f;
+        List<string> options = [];
+        switch (kind)
+        {
+            case ZoneKind.Street or ZoneKind.Yard or ZoneKind.Roof:
+                if (storm)
+                {
+                    options.AddRange(["gust", "gust"]);
+                    break;
+                }
+
+                if (night)
+                {
+                    options.AddRange(district <= District.Midtown ? ["crickets", "crickets", "dog_far"] : ["dog_far", "siren_far", "gust"]);
+                }
+                else if (morning)
+                {
+                    options.AddRange(district <= District.Midtown ? ["birds_a", "birds_b", "birds_a"] : ["birds_b", "gust"]);
+                }
+                else
+                {
+                    options.AddRange(district switch
+                    {
+                        District.Suburbs => ["birds_b", "gust", "dog_far"],
+                        District.Midtown or District.Downtown => ["siren_far", "gust", "clank"],
+                        District.Industrial => ["clank", "clank", "gust"],
+                        District.OldTown => ["churchbell", "gust", "birds_a"],
+                        District.Waterfront => ["gust", "clank", "birds_b"],
+                        _ => ["gust", "siren_far"],
+                    });
+                }
+
+                break;
+            case ZoneKind.Room:
+                options.AddRange(storm ? ["gust"] : ["drip", "clank"]);
+                break;
+            case ZoneKind.Tunnel:
+                options.AddRange(access == AccessType.Subway ? ["drip", "clank", "drip"] : ["drip", "drip", "clank"]);
+                break;
+        }
+
+        return options.Count == 0 ? null : options[Math.Clamp((int)(roll * options.Count), 0, options.Count - 1)];
+    }
+
+    /// <summary>Returns how loud an accent plays in a place, quieter when indoors and under the ground.</summary>
+    public static float AccentVolume(ZoneKind kind)
+        => kind switch
+        {
+            ZoneKind.Room => 0.3f,
+            ZoneKind.Tunnel => 0.5f,
+            _ => 0.6f,
+        };
+
+    /// <summary>Returns the seconds to wait for the next accent from a roll of 0 to 1.</summary>
+    public static float NextAccent(float roll)
+        => AccentMin + (Math.Clamp(roll, 0f, 1f) * (AccentMax - AccentMin));
+}

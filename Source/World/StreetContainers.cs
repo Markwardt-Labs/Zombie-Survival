@@ -42,6 +42,15 @@ public static partial class StreetContainers
         new("roof_ac", ContainerKind.Maintenance, ["AC Unit", "Vent Housing"], 3f),
         new("roof_locker", ContainerKind.StreetLocker, ["Maintenance Locker"], 3f),
         new("roof_crate", ContainerKind.Cargo, ["Supply Crate"], 3f),
+        new("taxi", ContainerKind.Vehicle, ["Trunk", "Glove Box"], 3f),
+        new("police_car", ContainerKind.Vehicle, ["Trunk", "Glove Box"], 3f),
+        new("pickup", ContainerKind.Vehicle, ["Truck Bed", "Glove Box"], 3f),
+        new("tow_truck", ContainerKind.Vehicle, ["Cab", "Glove Box"], 3.5f),
+        new("mail_truck", ContainerKind.Cargo, ["Mail Sacks", "Parcels"], 3f),
+        new("ambulance", ContainerKind.CrashCart, ["Ambulance"], 3.5f),
+        new("ice_cream_truck", ContainerKind.Fridge, ["Freezer"], 3f),
+        new("food_cart", ContainerKind.Kiosk, ["Food Cart"], 2.5f),
+        new("luggage_heap", ContainerKind.Luggage, ["Luggage"], 2.5f),
     }.ToDictionary(d => d.Prop);
 
     /// <summary>Gets the props that only exist to be searched, which the planner adds on top of the ordinary street props.</summary>

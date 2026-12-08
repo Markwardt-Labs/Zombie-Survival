@@ -4,7 +4,7 @@ Random events break up a quiet stretch of play. `WorldEventPlan` holds the pure 
 
 ## Choosing
 
-The host waits 200 s after a world starts, then 240 to 540 s after each event (`WorldEventPlan.Cooldown`). The countdown only runs when no timed event is active, no raid (`RaidActive`), no final raid and the pacing phase is not Warning or Horde. The anchor is a random living player (`SpawnAnchor`, so a player indoors counts as standing at the door of the building); its street gives the district, and the event is picked by `WorldEventPlan.Weights(group, district, night)` with `RevealedGroups()` as the group. Supply Drop, Storm and Cold Snap are always possible; Distress and Migration from group 2; Blackout from group 2 and only at night; Convoy from group 3 and only in a district from Downtown on. Medical, Old Town and Downtown favour Distress, Military favours Supply Drop, and Military, Industrial and Downtown favour Convoy. An event that cannot be placed (a tunnel anchor, no free spot) retries after 30 to 45 s.
+The host waits 200 s after a world starts, then 240 to 540 s after each event (`WorldEventPlan.Cooldown`). The countdown only runs when no timed event is active, no raid (`RaidActive`), no final raid and the pacing phase is not Warning or Horde. The anchor is a random living player (`SpawnAnchor`, so a player indoors counts as standing at the door of the building); its street gives the district, and the event is picked by `WorldEventPlan.Weights(group, district, night)` with `RevealedGroups()` as the group. Supply Drop, Storm, Cold Snap, Fog and Thunderstorm are always possible; Heatwave only by day; Distress, Migration, Airdrop and Refugees from group 2; Blackout from group 2 and only at night; Convoy from group 3 and only in a district from Downtown on. Medical, Old Town and Downtown favour Distress, Military favours Supply Drop, and Military, Industrial and Downtown favour Convoy. An event that cannot be placed (a tunnel anchor, no free spot) retries after 30 to 45 s.
 
 ## Events
 
@@ -15,6 +15,13 @@ The host waits 200 s after a world starts, then 240 to 540 s after each event (`
 - Storm (180 s): the light is tinted and 28 percent darker, zombie detect range is 70 percent, and a `RainOverlay` (150 streaks) draws in the HUD canvas layer under the vignette while the local player is outdoors.
 - Blackout (300 s, night only): the light loses up to 55 percent, fading with daylight.
 - Cold Snap (240 s): stamina recovers at half speed and the light takes a cold tint.
+- Fog (200 s): the light is 14 percent darker and grey, zombie detect range is 75 percent.
+- Heatwave (240 s, day only): stamina recovers at 70 percent speed and the light is warm.
+- Thunderstorm (150 s): rain like a storm, 40 percent darker, detect range 60 percent, stamina at 80 percent, lightning flashes and thunder every 5 to 16 s outdoors, and the interior light boost is off. A rain poncho cancels its stamina penalty, a winter coat softens a cold snap and a canteen a heatwave (`GearRules.WeatherRelief`).
+- Airdrop: a plane flies over and one of four crates (medicine, arms, food, tools; `LootTable.Airdrop`) lands near the anchor with a flare.
+- Refugees: three abandoned duffel bags or suitcases lie along the street with zombies behind them (`LootTable.Belongings`, held E for 1.8 s).
+
+Fog, Heatwave and Thunderstorm are timed weather (`WorldEventPlan.IsWeather`), saved like Storm; rain barrels fill during any rain (`WorldEventPlan.Rains`).
 
 Weather eases in and out over 4 s. `LightRig.SetWeather` carries the tint and gloom (halved indoors), and `GameWorld.EventDetect` and `EventStamina` feed `ZombieActor` and `PlayerActor`.
 

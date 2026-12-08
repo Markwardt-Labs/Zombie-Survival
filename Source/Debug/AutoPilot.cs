@@ -220,6 +220,12 @@ public sealed partial class AutoPilot : Node
             return;
         }
 
+        if (scenario == "varietygallery")
+        {
+            VarietyGallery();
+            return;
+        }
+
         if (scenario == "landmarkgallery")
         {
             LandmarkGallery();

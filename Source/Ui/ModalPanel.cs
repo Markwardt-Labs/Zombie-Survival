@@ -41,6 +41,9 @@ public sealed partial class ModalPanel : Control
         Refresh();
     }
 
+    public override void _Ready()
+        => UiKit.FadeIn(this);
+
     /// <summary>Gets the title.</summary>
     public string Title => title;
 

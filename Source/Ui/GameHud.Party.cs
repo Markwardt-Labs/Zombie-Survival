@@ -15,7 +15,6 @@ public partial class GameHud
         }
 
         partyBox.Visible = members.Count > 0;
-        partyBox.Position = new Vector2(560, roster.Position.Y + roster.GetCombinedMinimumSize().Y + 6f);
         partyBox.CustomMinimumSize = new Vector2(76, 0);
         while (partyBox.GetChildCount() > members.Count)
         {
@@ -40,5 +39,19 @@ public partial class GameHud
             label.Modulate = members[i].Down ? new Color(1f, 0.55f, 0.5f) : Colors.White;
             ((StatBar)row.GetChild(1)).SetFraction(members[i].Fraction);
         }
+
+        StackRightColumn();
+    }
+
+    // The right column is stacked top down (other players, the party, then the compass and its label).
+    private void StackRightColumn()
+    {
+        float rosterHeight = roster.GetChildCount() > 0 ? roster.GetCombinedMinimumSize().Y : 0f;
+        float partyHeight = partyBox.Visible && partyBox.GetChildCount() > 0 ? partyBox.GetCombinedMinimumSize().Y : 0f;
+        (float partyY, float compassY) = HudLayout.RightColumn(rosterHeight, partyHeight);
+        roster.Position = new Vector2(560, HudLayout.Top);
+        partyBox.Position = new Vector2(560, partyY);
+        compass.Position = new Vector2(MenuMetrics.Fit(594), compassY);
+        compassLabel.Position = new Vector2(MenuMetrics.Fit(480), compassY + 42f);
     }
 }

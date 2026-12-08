@@ -91,6 +91,9 @@ public sealed partial class MenuShell : Control
         UpdateHeader();
     }
 
+    public override void _Ready()
+        => UiKit.FadeIn(this);
+
     /// <summary>Gets the tab showing.</summary>
     public MenuTab Tab => tab;
 
@@ -171,6 +174,11 @@ public sealed partial class MenuShell : Control
                 RebuildStrip();
                 Rebuild();
             }
+        }
+        else if (frame.Size != next.Size)
+        {
+            // A control only grows with its content: after a live change of the interface size the frame has to be pulled back to the fitted size once the page is narrower again.
+            frame.Size = next.Size;
         }
 
         int version = world.Discoveries.Version;

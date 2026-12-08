@@ -47,9 +47,9 @@ public static partial class LootTable
 
     private static float BuildingBoost(BuildingType building, string item)
     {
-        bool medicine = item is "bandage" or "medkit" or "painkillers" or "antiseptic" or "splint" or "adrenaline";
-        bool food = item is "beans" or "water" or "bar" or "soda" or "energydrink" or "soup" or "jerky" or "fruit" or "meal" or "cleanwater" or "purified" or "tea";
-        bool material = item is "planks" or "scrap" or "nails" or "cloth" or "wire" or "tape" or "rope" or "glue" or "gears" or "springs" or "fittings" or "electronics" or "sheet" or "bricks" or "sandbags";
+        bool medicine = item is "bandage" or "medkit" or "painkillers" or "antiseptic" or "splint" or "adrenaline" or "gauze" or "herbalsalve" or "sutures" or "vitamins" or "puritabs";
+        bool food = item is "beans" or "water" or "bar" or "soda" or "energydrink" or "soup" or "jerky" or "fruit" or "meal" or "cleanwater" or "purified" or "tea" or "coffee" or "tuna" or "crackers" or "bread";
+        bool material = item is "planks" or "scrap" or "nails" or "cloth" or "wire" or "tape" or "rope" or "glue" or "gears" or "springs" or "fittings" or "electronics" or "sheet" or "bricks" or "sandbags" or "copper" or "glass";
         bool weapon = ItemCatalog.Get(item).IsWeapon;
         bool power = item is "battery" or "flashlight";
         bool signal = item is "whistle" or "flare" or "firecracker";
@@ -73,7 +73,29 @@ public static partial class LootTable
     }
 
     private static (string Id, float Weight)[] Table(ContainerKind kind)
-        => [.. BaseTable(kind), .. ItemCatalogCombat.Loot(kind), .. ItemCatalogForage.Loot(kind)];
+        => Swapped([.. BaseTable(kind), .. ItemCatalogCombat.Loot(kind), .. ItemCatalogForage.Loot(kind)], ItemCatalogExpanded.Swaps(kind));
+
+    /// <summary>Adds the new items of a table, each taking its weight from an older entry, so the total weight does not change.</summary>
+    private static (string Id, float Weight)[] Swapped((string Id, float Weight)[] table, IReadOnlyList<(string Id, float Weight, string Takes)> swaps)
+    {
+        if (swaps.Count == 0)
+        {
+            return table;
+        }
+
+        List<(string Id, float Weight)> list = [.. table];
+        foreach ((string id, float weight, string takes) in swaps)
+        {
+            int at = list.FindIndex(e => e.Id == takes);
+            if (at >= 0 && list[at].Weight >= weight)
+            {
+                list[at] = (takes, list[at].Weight - weight);
+                list.Add((id, weight));
+            }
+        }
+
+        return list.Where(e => e.Weight > 0.0001f).ToArray();
+    }
 
     private static (string Id, float Weight)[] BaseTable(ContainerKind kind)
         => kind switch
@@ -126,7 +148,7 @@ public static partial class LootTable
 
     /// <summary>Returns the items a district adds to what its containers hold, with their weights relative to each other.</summary>
     public static IReadOnlyList<(string Id, float Weight)> DistrictPool(District district)
-        => district == District.Military ? [.. BaseDistrictPool(district), .. ItemCatalogCombat.MilitaryLoot] : BaseDistrictPool(district);
+        => Swapped([.. (district == District.Military ? [.. BaseDistrictPool(district), .. ItemCatalogCombat.MilitaryLoot] : BaseDistrictPool(district))], ItemCatalogExpanded.DistrictSwaps(district));
 
     private static IReadOnlyList<(string Id, float Weight)> BaseDistrictPool(District district)
         => district switch

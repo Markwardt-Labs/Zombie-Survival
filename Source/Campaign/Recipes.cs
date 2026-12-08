@@ -65,6 +65,7 @@ public static class Recipes
         new() { Output = "spiketrap", Station = BaseProjects.Armory, Inputs = new() { ["planks"] = 2, ["nails"] = 10, ["scrap"] = 1 } },
         .. ItemCatalogCombat.Made,
         .. ItemCatalogForage.Made,
+        .. ItemCatalogExpanded.Made,
     ];
 
     /// <summary>Returns a recipe by id, or null.</summary>

@@ -215,6 +215,8 @@ public sealed partial class GameHud : InterfaceLayer
             ((Label)row.GetChild(0)).Text = others[i].Dead ? $"{others[i].Name} (down)" : others[i].Name;
             ((StatBar)row.GetChild(1)).SetFraction(others[i].Health / world.MaxHealthNow);
         }
+
+        StackRightColumn();
     }
 
     /// <summary>Shows search progress, or hides it with null.</summary>

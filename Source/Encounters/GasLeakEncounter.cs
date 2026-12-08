@@ -15,7 +15,7 @@ public sealed class GasLeakEncounter : EncounterBase
     /// <summary>Gets the damage the thick gas does each tick.</summary>
     public static readonly float Damage = 3f;
 
-    private static readonly string[] masks = ["riothelmet", "hockeymask", "riotgear", "gasmask"];
+    private static readonly string[] masks = ["riothelmet", "hockeymask", "riotgear", "gasmask", "hazmat"];
 
     private static readonly string[] wrenches = ["wrench", "tireiron"];
 

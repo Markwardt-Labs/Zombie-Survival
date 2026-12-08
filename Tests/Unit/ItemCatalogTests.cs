@@ -139,7 +139,7 @@ public class ItemCatalogTests(Node testScene) : TestClass(testScene)
             }
         }
 
-        foreach (ItemDef def in ItemCatalog.All.Where(i => ItemCatalogHeavy.All.All(h => h.Id != i.Id) && ItemCatalogGadgets.All.All(g => g.Id != i.Id) && ItemCatalogTrade.All.All(t => t.Id != i.Id) && ItemCatalogForage.All.All(f => f.Id != i.Id)))
+        foreach (ItemDef def in ItemCatalog.All.Where(i => ItemCatalogHeavy.All.All(h => h.Id != i.Id) && ItemCatalogGadgets.All.All(g => g.Id != i.Id) && ItemCatalogTrade.All.All(t => t.Id != i.Id) && ItemCatalogForage.All.All(f => f.Id != i.Id) && !ItemCatalogExpanded.CraftOnly.Contains(i.Id)))
         {
             droppable.ShouldContain(def.Id);
         }

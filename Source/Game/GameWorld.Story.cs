@@ -48,6 +48,14 @@ public partial class GameWorld
 
     private bool stormStarted;
 
+    private bool fogStarted;
+
+    private bool heatStarted;
+
+    private bool barkFog;
+
+    private bool barkHeat;
+
     /// <summary>Gets the ids of the radio broadcasts that have gone out.</summary>
     public IReadOnlySet<string> StoryDone => storyDone;
 
@@ -306,9 +314,15 @@ public partial class GameWorld
         barkTimer = 0.5f;
         bubbles.RemoveAll(b => !GodotObject.IsInstanceValid(b) || b.Done);
         bool night = CampfireRules.IsNight(lighting.Cycle.Hour);
-        bool storm = eventKind == WorldEventKind.Storm;
+        bool storm = WorldEventPlan.Rains(eventKind);
         nightFell = barkReadyToWatch && night && !barkNight;
         stormStarted = barkReadyToWatch && storm && !barkStorm;
+        bool fog = eventKind == WorldEventKind.Fog;
+        bool heat = eventKind == WorldEventKind.Heatwave;
+        fogStarted = barkReadyToWatch && fog && !barkFog;
+        heatStarted = barkReadyToWatch && heat && !barkHeat;
+        barkFog = fog;
+        barkHeat = heat;
         barkNight = night;
         barkStorm = storm;
         barkReadyToWatch = true;
@@ -385,6 +399,14 @@ public partial class GameWorld
         {
             situation = BarkSituation.Rain;
         }
+        else if (fogStarted && Chance(0.6f))
+        {
+            situation = BarkSituation.Fog;
+        }
+        else if (heatStarted && Chance(0.6f))
+        {
+            situation = BarkSituation.Heat;
+        }
         else if (LootNear(member.Zone, member.Position) && Chance(0.12f))
         {
             situation = BarkSituation.Loot;
@@ -445,6 +467,14 @@ public partial class GameWorld
         else if (stormStarted && Chance(0.5f))
         {
             situation = BarkSituation.Rain;
+        }
+        else if (fogStarted && Chance(0.5f))
+        {
+            situation = BarkSituation.Fog;
+        }
+        else if (heatStarted && Chance(0.5f))
+        {
+            situation = BarkSituation.Heat;
         }
         else if (ZombieNear(crew.Zone, crew.Position, 300f) && Chance(0.5f))
         {

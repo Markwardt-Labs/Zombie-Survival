@@ -22,6 +22,11 @@ public static class ArmorRules
         new("riotgear", ArmorSlot.Body, 0.20f, 130, 5),
         new("steelplate", ArmorSlot.Body, 0.25f, 150, 6),
         new("platecarrier", ArmorSlot.Body, 0.28f, 140, 7),
+        new("hardhat", ArmorSlot.Head, 0.10f, 80, 1),
+        new("gasmask", ArmorSlot.Head, 0.07f, 70, 2),
+        new("armyhelmet", ArmorSlot.Head, 0.16f, 100, 3),
+        new("hivis", ArmorSlot.Body, 0.06f, 50, 1),
+        new("hazmat", ArmorSlot.Body, 0.14f, 120, 2),
     ];
 
     /// <summary>Returns the armor definition of an item, or null when it cannot be worn.</summary>

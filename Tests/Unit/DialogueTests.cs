@@ -37,8 +37,24 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
             Places = new Dictionary<string, int> { ["survivor"] = 1, ["loot"] = 2, ["safehouse"] = 3, ["hostile"] = 5, ["trader"] = 6, ["source"] = 7, ["special"] = 8 },
             Vars = new Dictionary<string, string>
             {
-                ["district"] = "Midtown", ["street"] = "Main", ["player"] = "Ada", ["base"] = "Hall", ["place"] = "Shop", ["sells"] = "food", ["buys"] = "materials", ["request"] = "Bring 2 beans.", ["role"] = "Guard",
-                ["place.survivor"] = "A", ["place.loot"] = "B", ["place.safehouse"] = "C", ["district.hostile"] = "Industrial", ["street.trader"] = "Elm", ["place.source"] = "D", ["label.source"] = "Food", ["label.special"] = "The Kitchen", ["district.special"] = "Suburbs",
+                ["district"] = "Midtown",
+                ["street"] = "Main",
+                ["player"] = "Ada",
+                ["base"] = "Hall",
+                ["place"] = "Shop",
+                ["sells"] = "food",
+                ["buys"] = "materials",
+                ["request"] = "Bring 2 beans.",
+                ["role"] = "Guard",
+                ["place.survivor"] = "A",
+                ["place.loot"] = "B",
+                ["place.safehouse"] = "C",
+                ["district.hostile"] = "Industrial",
+                ["street.trader"] = "Elm",
+                ["place.source"] = "D",
+                ["label.source"] = "Food",
+                ["label.special"] = "The Kitchen",
+                ["district.special"] = "Suburbs",
             },
         };
 
@@ -107,11 +123,11 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void MajorKindsHaveBetweenTwentyFiveAndFiftyNodes()
+    public void MajorKindsHaveBetweenTwentyFiveAndSeventyNodes()
     {
         foreach (string key in new[] { "trader", "member", "party" }.Concat(Enum.GetValues<SurvivorTrade>().Select(t => $"survivor.{t.ToString().ToLowerInvariant()}")).Concat(Enum.GetValues<Specialist>().Select(s => $"specialist.{s.ToString().ToLowerInvariant()}")))
         {
-            DialogueCatalog.All[key].Nodes.Count.ShouldBeInRange(25, 50, key);
+            DialogueCatalog.All[key].Nodes.Count.ShouldBeInRange(25, 70, key);
         }
 
         foreach (DialogueTone tone in Enum.GetValues<DialogueTone>())

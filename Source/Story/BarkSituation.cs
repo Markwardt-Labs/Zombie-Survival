@@ -38,4 +38,10 @@ public enum BarkSituation
 
     /// <summary>A survivor hides from zombies that hold their building.</summary>
     Cower,
+
+    /// <summary>A fog has rolled in.</summary>
+    Fog,
+
+    /// <summary>A heatwave has started.</summary>
+    Heat,
 }

@@ -326,6 +326,7 @@ public sealed partial class CityMap
         for (int street = 0; street < StreetCount; street++)
         {
             PlaceProps(SeededRandom.From(Seed, 3, street), Zones[street]);
+            AddVariety(Zones[street]);
         }
 
         progress?.Report(0.78f);
@@ -582,11 +583,21 @@ public sealed partial class CityMap
         }
     }
 
-    private void PlaceProps(SeededRandom random, ZoneInfo street)
+    private List<float> KeepClear(ZoneInfo street)
     {
         List<float> keepClear = street.Gates.Select(g => g.Position).ToList();
         keepClear.AddRange(Buildings.Where(b => b.Street == street.Id && !b.IsManor).Select(b => b.DoorX));
         keepClear.AddRange(rubble.Where(r => r.Zone == street.Id).SelectMany(r => new[] { r.X - 50f, r.X, r.X + 50f }));
+        return keepClear;
+    }
+
+    /// <summary>Runs the variety pass of a street (look-alike swaps and district set pieces) from its own seeded random, after all of its other props.</summary>
+    private void AddVariety(ZoneInfo street)
+        => StreetVariety.Apply(street, SeededRandom.From(Seed, 14, street.Id), KeepClear(street), street.Id == 0 ? Manor.SpanX0 - 40 : street.Width);
+
+    private void PlaceProps(SeededRandom random, ZoneInfo street)
+    {
+        List<float> keepClear = KeepClear(street);
         float limit = street.Id == 0 ? Manor.SpanX0 - 40 : street.Width;
         StreetPropPlacer.Fill(random, street, keepClear, limit, DistrictStyles.Of(street.District));
         StreetEnds.Place(street, SeededRandom.From(Seed, 12, street.Id));

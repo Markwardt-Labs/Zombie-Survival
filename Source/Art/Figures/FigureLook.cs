@@ -55,6 +55,12 @@ public sealed record FigureLook
     /// <summary>Gets the worn vest or jacket: 0 none, 1 to 7.</summary>
     public int Vest { get; init; }
 
+    /// <summary>Gets the pack a survivor carries on their back: 0 none, 1 backpack, 2 satchel and bedroll.</summary>
+    public int Pack { get; init; }
+
+    /// <summary>Gets the district outfit of a zombie (see <see cref="ZombieOutfits"/>): 0 is the ordinary random clothes, the others are scrubs, uniforms, hi-vis workwear, wet suits, old fashioned clothes and suits.</summary>
+    public int Outfit { get; init; }
+
     public int Seed { get; init; }
 
     public static FigureLook RandomZombie(FigureKind kind, int seed)

@@ -116,5 +116,9 @@ public partial class GameWorld
 
         RequestDoor(doorId, action);
         PlaySound("door", Local.Position, Local.Zone);
+        if (ambienceRandom.Range(0f, 1f) < 0.4f)
+        {
+            PlaySound(ambienceRandom.Range(0f, 1f) < 0.5f ? "creak_a" : "creak_b", Local.Position, Local.Zone, 0.5f);
+        }
     }
 }

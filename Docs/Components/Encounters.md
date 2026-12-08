@@ -23,6 +23,16 @@ Keys are `enc:zone:index` (done) and `enc:zone:index:flag` (steps such as `open`
 - Power Line: a live cable (6 damage) is cut with an axe or hatchet, or insulated with 2 tape (waders are immune); loot lies beneath.
 - Shutter: a shuttered storefront opens in 4 s with a crowbar, halligan or tire iron, 9 s bare handed, drops zombies and then gives 12 loot rolls.
 
+- Courier: a dead courier's satchel (3 s) gives a map fragment and the goods of the district.
+- Hunter's camp: tent and cold fire, search 3 s for jerky, rope, a small supply and sometimes a spear.
+- Checkpoint: a locked army crate behind sandbags on the road; a lockpick opens it in 5 s, a prying tool in hand in 3.5 s but loudly with two zombies; gives ammo and rich loot.
+- Stuck survivor: hold E 4 s to pull a jammed car door, the survivor pays with loot and zombies come.
+- Campfire: share one food item with two travelers for the location of an unconnected source and a better mood at the base.
+- Graffiti: read it for 1.5 s to point at the nearest unconnected source.
+- Shopkeeper: barricaded on the road, swaps one fixed trade (such as 4 scrap for 3 gauze) once.
+
+The simple finds share `OneShotEncounter` (one spot, one held action, one reward and a done flag). The planner always checks that spots and doors stay connected once the pieces are placed.
+
 District flavour comes from the weights (Military and Industrial favour Soldier, Roadblock and Gas Leak, Old Town the Shrine, Suburbs the Dog) and from `EncounterLoot`. Art is painted at run time in `Source/Art/Encounters/`.
 
 `-- --auto=encounters` visits one of each kind and plays several through, with screenshots.

@@ -18,6 +18,47 @@ public static class GadgetRules
     /// <summary>How long a thrown item is in the air.</summary>
     public static readonly float FlightSeconds = 0.5f;
 
+    /// <summary>The kind of a thrown firecracker.</summary>
+    public static readonly int ThrowFirecracker = 0;
+
+    /// <summary>The kind of a thrown flare.</summary>
+    public static readonly int ThrowFlare = 1;
+
+    /// <summary>The kind of a thrown molotov.</summary>
+    public static readonly int ThrowMolotov = 2;
+
+    /// <summary>The kind of a thrown smoke bomb.</summary>
+    public static readonly int ThrowSmoke = 3;
+
+    /// <summary>Returns the throw kind of a bag item, or minus one when it is not thrown.</summary>
+    public static int ThrowKindOf(string itemId)
+        => itemId switch
+        {
+            "firecracker" => ThrowFirecracker,
+            "flare" => ThrowFlare,
+            "molotov" => ThrowMolotov,
+            "smokebomb" => ThrowSmoke,
+            _ => -1,
+        };
+
+    /// <summary>How far the flames of a molotov reach.</summary>
+    public static readonly float FireRadius = 46f;
+
+    /// <summary>How many seconds the flames of a molotov burn.</summary>
+    public static readonly float FireSeconds = 6f;
+
+    /// <summary>How much damage the flames do to each zombie in them every half second.</summary>
+    public static readonly float FireDamage = 7f;
+
+    /// <summary>How far a smoke cloud spreads.</summary>
+    public static readonly float SmokeRadius = 110f;
+
+    /// <summary>How many seconds a smoke cloud hangs in the air.</summary>
+    public static readonly float SmokeSeconds = 14f;
+
+    /// <summary>How many seconds pass between the effects of a ground patch.</summary>
+    public static readonly float PatchPulse = 0.5f;
+
     /// <summary>How far a firecracker bang carries.</summary>
     public static readonly float FirecrackerRadius = 500f;
 
@@ -88,7 +129,7 @@ public static class GadgetRules
 
     /// <summary>Returns whether an item id is a gadget that can be used from the bag.</summary>
     public static bool IsBagGadget(string id)
-        => id is "whistle" or "firecracker" or "flare" or "mapfragment";
+        => id is "whistle" or "firecracker" or "flare" or "mapfragment" or "molotov" or "smokebomb" or "caltrops";
 
     /// <summary>Picks the building a map fragment points at: the nearest with enough unsearched containers, or minus one when none qualifies. The distance of a candidate is made by the caller.</summary>
     public static int NearestRich(IEnumerable<MapCandidate> buildings)

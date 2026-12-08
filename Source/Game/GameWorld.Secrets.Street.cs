@@ -50,7 +50,7 @@ public partial class GameWorld
 
     private void BeginStreetSearch(ZoneInfo zone, ContainerInfo container)
     {
-        float seconds = StreetContainers.Seconds(zone, container) * Campaign.SearchMultiplier * SkillRules.SearchTime(Skills.Level(SkillKind.Scavenging));
+        float seconds = StreetContainers.Seconds(zone, container) * Campaign.SearchMultiplier * SearchTimeFactor;
         BeginHold(() => FinishStreetSearch(zone, container), seconds);
     }
 

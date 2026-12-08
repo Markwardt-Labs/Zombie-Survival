@@ -23,7 +23,7 @@ public static class NoteCatalog
 
     /// <summary>Returns the index of a note item id, or minus one for anything else.</summary>
     public static int IndexOf(string id)
-        => id.Length == prefix.Length + 2 && id.StartsWith(prefix, StringComparison.Ordinal) && int.TryParse(id.AsSpan(prefix.Length), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int number) && number >= 1 && number <= notes.Count ? number - 1 : -1;
+        => id.Length >= prefix.Length + 2 && id.Length <= prefix.Length + 3 && id.StartsWith(prefix, StringComparison.Ordinal) && int.TryParse(id.AsSpan(prefix.Length), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int number) && number >= 1 && number <= notes.Count ? number - 1 : -1;
 
     /// <summary>Returns the note with an index.</summary>
     public static NoteDef Get(int index)

@@ -37,7 +37,7 @@ public partial class GameWorld
 
     private void BeginSecretSearch(SecretPlan plan)
     {
-        float seconds = SecretRooms.SearchSeconds * Campaign.SearchMultiplier * SkillRules.SearchTime(Skills.Level(SkillKind.Scavenging));
+        float seconds = SecretRooms.SearchSeconds * Campaign.SearchMultiplier * SearchTimeFactor;
         BeginHold(() => FinishSecret(plan), seconds);
     }
 

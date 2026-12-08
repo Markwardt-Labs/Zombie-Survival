@@ -186,9 +186,9 @@ public class StoryTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void BarksCoverTheSituationsWithAboutOneHundredAndTwentyLines()
+    public void BarksCoverTheSituationsWithUpToAboutTwoHundredAndFiftyLines()
     {
-        BarkPlan.Count.ShouldBeInRange(100, 160);
+        BarkPlan.Count.ShouldBeInRange(100, 260);
         foreach (BarkSituation situation in Enum.GetValues<BarkSituation>().Where(s => s != BarkSituation.Job))
         {
             BarkPlan.Lines(situation).Count.ShouldBeGreaterThanOrEqualTo(5, situation.ToString());

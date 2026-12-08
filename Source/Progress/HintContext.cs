@@ -3,6 +3,16 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>What a hint looks at: how long the player has played, whether it is night, whether they carry a weapon and the counters of the game.</summary>
 public sealed record HintContext(double PlayMinutes, bool Night, bool HasWeapon, IReadOnlyDictionary<PlayStat, int> Stats)
 {
+    /// <summary>Gets the weather event that is on now, or none.</summary>
+    public WorldEventKind Weather { get; init; }
+
+    /// <summary>Gets whether the player has ever held an item. Without it nothing counts as met.</summary>
+    public Func<string, bool> HasMet { get; init; } = _ => false;
+
+    /// <summary>Returns whether the player has met an item: it was ever in their bag.</summary>
+    public bool Seen(string item)
+        => HasMet(item);
+
     /// <summary>Returns a counter of the game, zero when it is not known.</summary>
     public int Get(PlayStat stat)
         => Stats.GetValueOrDefault(stat);

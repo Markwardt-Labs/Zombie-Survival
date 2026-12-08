@@ -59,6 +59,7 @@ internal static partial class DialogueModules
         AddArea(b, true, rumors);
         AddRumors(b, 0, 1, 2, true);
         AddAdvice(b);
+        AddLore(b);
         AddOwnAdvice(b);
         AddChat(b);
         AddGift(b, allTrades);
@@ -135,6 +136,7 @@ internal static partial class DialogueModules
         AddArea(b, true, rumors);
         AddRumors(b, 0, 1, 2, true);
         AddAdvice(b);
+        AddLore(b);
         AddOwnAdvice(b);
         AddChat(b);
         AddGift(b, allTrades);

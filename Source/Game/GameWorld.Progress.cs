@@ -62,7 +62,7 @@ public partial class GameWorld
     {
         float hour = lighting.Cycle.Hour;
         bool night = hour >= 20.3f || hour < 6f;
-        return new HintContext(PlayedSeconds / 60.0, night, Local.Bag.Slots.Any(s => s != null && s.Def.IsWeapon), Campaign.Stats);
+        return new HintContext(PlayedSeconds / 60.0, night, Local.Bag.Slots.Any(s => s != null && s.Def.IsWeapon), Campaign.Stats) { Weather = eventKind, HasMet = Discoveries.HasSeen };
     }
 
     /// <summary>Returns the hints shown so far, in plan order.</summary>

@@ -12,6 +12,9 @@ Ranged weapons, ammunition, worn armor and weapon mods. The pure rules live in `
 - Hunting rifle: 60 damage, range 360, 5 rounds, `ammo_rifle`; the bullet goes through one zombie and keeps 70 percent of its damage.
 - Shotgun: 6 pellets of 8 damage, range 150, 6 shells, `ammo_shell`; the pellets leave in a cone, each hits the first target on its line, at most 3 different targets per shot, and damage falls off steeply with distance.
 - Assault rifle: 20 damage, range 330, 30 rounds, fires every 0.11 seconds, `ammo_rifle`.
+- Pistol crossbow: 28 damage, range 220, one bolt, silent.
+- Sawed-off shotgun: 5 pellets of 9, wide cone, two shells, range 140.
+- Submachine gun: 13 damage, fires every 0.08 seconds, 25 rounds of `ammo_9mm`.
 
 The attack key fires a hitscan along the lane: a bullet hits targets up to 22 px off the player's line within range, with mild falloff past half the range. The shot is resolved on the host (`GameWorld.HostResolveShot`, called by the client through `RpcShoot`, rate limited per peer) over zombies and hostile humans, then `RpcShotFx` shows the tracer, muzzle flash and ejected casing (`ShotEffect`) on every machine. Each shot wears the weapon by one.
 
@@ -22,6 +25,8 @@ Noise: a gunshot is heard 300 to 420 px away and draws wandering zombies within 
 Guns are found rarely in police stations, safes, lockers and trunks, and in the Military district, where the assault rifle appears. Recipes need the Armory (light guns, pistol rounds) or Heavy Armory (shotgun, assault rifle, shell and rifle rounds) and the matching weapons source (`Recipe.Source`). The crossbow and bolts need only the base. Melee skill and powers do not boost guns.
 
 ## Armor
+
+Five more pieces reuse existing looks: hard hat (10 percent), gas mask (7), army helmet (16), high visibility vest (6) and hazmat suit (14). A worn gas mask or hazmat suit halves gas, fire and poison damage (`GearRules.GasProtection`, applied in `ApplyLocalPoison`).
 
 Two slots, head and body (`Inventory.Worn`, saved with the inventory). Wear and Take off are in the inventory panel, which shows the worn pieces next to a figure preview. Reductions add up to at most 55 percent (`ArmorRules.Total`). Armor that cannot be worn (waders) still works from the bag, up to 25 percent. Each hit wears every worn piece by about its share of the damage and a piece that reaches zero breaks with a sound. Worn armor is kept on death.
 

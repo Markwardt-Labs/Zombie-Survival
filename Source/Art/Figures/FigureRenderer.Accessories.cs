@@ -5,7 +5,7 @@ internal sealed partial class FigureRenderer
     // Cheap specialist extras drawn as a few stamped rows over the head: goggles, hard hat, helmet and bandana.
     private void DrawAccessory(FigureBuffer b, float tilt, Vector2 c, float hs)
     {
-        if (look.Accessory == 0 || zombie)
+        if (look.Accessory == 0 || (zombie && look.Outfit == 0))
         {
             return;
         }
@@ -53,6 +53,13 @@ internal sealed partial class FigureRenderer
                 Row(-3.6f, -4.8f, 4.8f, steel.Shadowed(0.25f));
                 Row(-2.6f, -4.8f, -3.8f, steel.Shadowed(0.25f));
                 Row(2.6f, -3.5f, -1.5f, steel.Shadowed(0.4f));
+                break;
+            case 5:
+                Color rim = new(0.2f, 0.17f, 0.15f);
+                Row(-0.5f, 0.6f, 4.3f, rim);
+                b.Stamp(W(1.4f, 0.4f), new Color(0.78f, 0.9f, 0.94f));
+                b.Stamp(W(3.4f, 0.4f), new Color(0.78f, 0.9f, 0.94f));
+                b.Stamp(W(2.4f, 0.1f), rim);
                 break;
             default:
                 Color red = new(0.78f, 0.2f, 0.16f);

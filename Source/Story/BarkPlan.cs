@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>The short ambient lines survivors, enemies and traders say in a speech bubble without being talked to, and the rules for when one may show. Conversations are in <see cref="DialogueCatalog"/>.</summary>
-public static class BarkPlan
+public static partial class BarkPlan
 {
     /// <summary>The seconds a bubble stays up.</summary>
     public static readonly float BubbleSeconds = 3f;
@@ -82,9 +82,19 @@ public static class BarkPlan
             lines.AddRange(common);
         }
 
+        if (moreGeneral.TryGetValue(situation, out string[]? later))
+        {
+            lines.AddRange(later);
+        }
+
         if (trade is { } t && byTrade.TryGetValue((situation, t), out string[]? own))
         {
             lines.AddRange(own);
+        }
+
+        if (trade is { } more && moreByTrade.TryGetValue((situation, more), out string[]? laterOwn))
+        {
+            lines.AddRange(laterOwn);
         }
 
         return lines;
@@ -92,7 +102,7 @@ public static class BarkPlan
 
     /// <summary>Returns the number of different lines there are in all.</summary>
     public static int Count
-        => general.Values.Sum(l => l.Length) + byTrade.Values.Sum(l => l.Length) + jobs.Values.Sum(l => l.Length);
+        => general.Values.Sum(l => l.Length) + byTrade.Values.Sum(l => l.Length) + jobs.Values.Sum(l => l.Length) + moreGeneral.Values.Sum(l => l.Length) + moreByTrade.Values.Sum(l => l.Length);
 
     /// <summary>Picks a line for a situation, the same one for the same seed, or null when there is none.</summary>
     public static string? Pick(BarkSituation situation, SurvivorTrade? trade, Specialist? specialist, int seed)

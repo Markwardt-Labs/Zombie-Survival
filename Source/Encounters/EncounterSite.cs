@@ -86,15 +86,10 @@ public sealed class EncounterSite(CityMap city, ZoneInfo zone, int index, float 
         return plan.Spots.Count > 0 && LeavesSpotsAndGatesConnected(plan, blocks);
     }
 
-    /// <summary>Returns whether the spots of a plan and the doors of the street still reach each other with the encounter closed and opened, and so with every piece it can have. It is only worked out when a door stands near a piece, which is where a pocket can form between the pieces and the props beside them.</summary>
+    /// <summary>Returns whether the spots of a plan and the doors of the street still reach each other with the encounter closed and opened, and so with every piece it can have. A pocket can form between the pieces and the props beside them, so it is always worked out.</summary>
     private bool LeavesSpotsAndGatesConnected(EncounterPlan plan, List<Rect2> closed)
     {
         List<Rect2> union = [.. closed, .. EncounterBlockers.Of(plan, new EncounterState(plan, [$"{plan.Key}:open", $"{plan.Key}:switch", plan.Key]))];
-        if (!Zone.Gates.Any(g => union.Any(b => b.Grow(70f).HasPoint(Zone.Standing(g)))))
-        {
-            return true;
-        }
-
         NavGrid grid = baseGrid.Value.WithBlockers(union);
         List<Vector2> points = [.. plan.Spots.Select(s => s.Point), .. Zone.Gates.Select(g => Zone.Standing(g) + (g.Side.Inward * 6f))];
         int first = grid.Region(points[0]);

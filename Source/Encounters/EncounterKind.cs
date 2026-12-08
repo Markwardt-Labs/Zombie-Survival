@@ -13,4 +13,25 @@ public enum EncounterKind : byte
     GasLeak = 7,
     PowerLine = 8,
     Shutter = 9,
+
+    /// <summary>A dead courier with a satchel.</summary>
+    Courier = 10,
+
+    /// <summary>A hunter's abandoned camp.</summary>
+    HunterCamp = 11,
+
+    /// <summary>An abandoned checkpoint with a locked army crate.</summary>
+    Checkpoint = 12,
+
+    /// <summary>A survivor stuck in a car.</summary>
+    StuckSurvivor = 13,
+
+    /// <summary>Travelers around a fire who trade news for food.</summary>
+    Campfire = 14,
+
+    /// <summary>A wall of survivor graffiti that points at a source.</summary>
+    Graffiti = 15,
+
+    /// <summary>A barricaded shopkeeper who swaps goods.</summary>
+    Shopkeeper = 16,
 }

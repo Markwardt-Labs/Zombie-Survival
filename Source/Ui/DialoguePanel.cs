@@ -5,6 +5,10 @@ public sealed partial class DialoguePanel : Control
 {
     private static readonly float margin = 6f;
 
+    private static readonly float widestText = 430f;
+
+    private static readonly float narrowestText = 200f;
+
     private readonly DialogueSession session;
 
     private readonly Action<int> choose;
@@ -14,6 +18,16 @@ public sealed partial class DialoguePanel : Control
     private readonly PanelContainer frame = UiKit.Frame(8);
 
     private readonly Label text = UiKit.Label(string.Empty, 12, UiKit.Text);
+
+    private readonly Label name;
+
+    private readonly Label title;
+
+    private readonly Button leaveButton;
+
+    private Label? hint;
+
+    private float hintWidth;
 
     private readonly VBoxContainer options = new() { MouseFilter = MouseFilterEnum.Ignore };
 
@@ -47,23 +61,37 @@ public sealed partial class DialoguePanel : Control
         row.AddChild(column);
         HBoxContainer header = new() { MouseFilter = MouseFilterEnum.Ignore };
         header.AddThemeConstantOverride("separation", 6);
-        header.AddChild(UiKit.Label(speaker.Name, 14, UiKit.Accent, true));
-        header.AddChild(UiKit.Label(speaker.Title, 11, UiKit.Muted));
-        header.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+        name = UiKit.Label(speaker.Name, 14, UiKit.Accent, true);
+        title = UiKit.Label(speaker.Title, 11, UiKit.Muted);
+        header.AddChild(name);
+        header.AddChild(title);
         if (GameSettings.Current.ShowKeyHints)
         {
-            header.AddChild(UiKit.Label($"{KeyBindings.Label(GameInput.Interact)} next    1 to 5 choose    Esc leave", 10, MenuTheme.Faint));
+            // The hint takes the spare room and is drawn whole or not at all (it keeps its place so the Leave button stays at the right) when the box is too narrow for it, so it never widens the box or shows half of itself.
+            hint = UiKit.Label($"{KeyBindings.Label(GameInput.Interact)} next    1 to 5 choose    Esc leave", 10, MenuTheme.Faint, false, HorizontalAlignment.Right);
+            hint.ClipText = true;
+            hint.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+            hintWidth = hint.GetThemeFont("font").GetStringSize(hint.Text, HorizontalAlignment.Left, -1, hint.GetThemeFontSize("font_size")).X;
+            header.AddChild(hint);
+        }
+        else
+        {
+            header.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
         }
 
-        header.AddChild(UiKit.Button("Leave", () => this.leave(), 48, 18));
+        leaveButton = UiKit.Button("Leave", () => this.leave(), 48, 18);
+        header.AddChild(leaveButton);
         column.AddChild(header);
         text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        text.CustomMinimumSize = new Vector2(430, 46);
+        text.CustomMinimumSize = new Vector2(widestText, 46);
         column.AddChild(text);
         options.AddThemeConstantOverride("separation", 0);
         column.AddChild(options);
         Refresh();
     }
+
+    public override void _Ready()
+        => UiKit.FadeIn(this);
 
     /// <summary>Gets whether the words are still being typed out.</summary>
     public bool Typing => Shown < text.Text.Length;
@@ -140,6 +168,21 @@ public sealed partial class DialoguePanel : Control
 
         Vector2 screen = parent.Size;
         Vector2 size = frame.GetCombinedMinimumSize();
+        float width = DialogueLayout.TextWidth(screen.X - (margin * 2f), size.X - text.CustomMinimumSize.X, widestText, narrowestText);
+        if (!Mathf.IsEqualApprox(width, text.CustomMinimumSize.X))
+        {
+            // Narrow interfaces wrap the words in a narrower column instead of shrinking the box, so the text stays at whole pixels.
+            text.CustomMinimumSize = new Vector2(width, text.CustomMinimumSize.Y);
+            frame.ResetSize();
+            size = frame.GetCombinedMinimumSize();
+        }
+
+        if (hint != null)
+        {
+            float spare = text.CustomMinimumSize.X - name.GetMinimumSize().X - title.GetMinimumSize().X - leaveButton.GetCombinedMinimumSize().X - 18f;
+            hint.Modulate = new Color(1f, 1f, 1f, spare >= hintWidth + 4f ? 1f : 0f);
+        }
+
         float scale = Math.Clamp(Math.Min((screen.X - (margin * 2f)) / size.X, screen.Y * 0.66f / size.Y), 0.5f, 1f);
         frame.Size = size;
         frame.Scale = new Vector2(scale, scale);
@@ -235,6 +278,7 @@ public sealed partial class DialoguePanel : Control
             Alignment = HorizontalAlignment.Left,
             FocusMode = FocusModeEnum.None,
             Disabled = !option.Enabled,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
             CustomMinimumSize = new Vector2(0, 15),
             MouseFilter = hidden ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop,
             MouseDefaultCursorShape = CursorShape.PointingHand,

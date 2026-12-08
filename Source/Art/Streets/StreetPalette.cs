@@ -35,6 +35,7 @@ internal static class StreetPalette
     public static readonly Color[] CarPaints =
     [
         Hex(0x8a3434), Hex(0x3a5882), Hex(0x3e6e66), Hex(0xb28e3e), Hex(0xb4b4ac), Hex(0x6c7078), Hex(0x486a40), Hex(0x34303e),
+        Hex(0x9a5a2c), Hex(0x6a4a7a), Hex(0xc4bca4), Hex(0x2e4a6a), Hex(0x7a2a3a), Hex(0x8a8a50),
     ];
 
     public static Color Hex(int rgb)

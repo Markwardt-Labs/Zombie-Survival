@@ -1,0 +1,29 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>The later hints: each waits until the player has met the thing it is about (an item in the bag, a kind of weather, a stage of the base), so nothing is explained before it exists.</summary>
+internal static class HintPlanMore
+{
+    public static IReadOnlyList<Hint> All { get; } =
+    [
+        new() { Id = "gear", Title = "Gear that works from the bag", Text = "Gloves, boots, a poncho, a winter coat and a canteen do their job just by being in the bag. Wearable armor is put on from the Inventory tab.", When = c => c.Seen("workgloves") || c.Seen("boots") || c.Seen("poncho") || c.Seen("wintercoat") || c.Seen("canteen") },
+        new() { Id = "throwables", Title = "Throwing things", Text = "A molotov burns for seven seconds where it lands and a smoke bomb makes the dead around it lose you. Use them from the bag and throw them ahead of you, not at your own feet.", When = c => c.Seen("molotov") || c.Seen("smokebomb") },
+        new() { Id = "caltrops", Title = "Caltrops", Text = "Scatter caltrops in a doorway or alley. A zombie that steps on them is slowed for four seconds and hurt a little. They work like any other trap and count toward your six.", When = c => c.Seen("caltrops") },
+        new() { Id = "tablets", Title = "Water tablets", Text = "Two bottles of dirty water and a strip of tablets make treated water at the base, which never makes you sick. Keep a strip until the purifier is built.", When = c => c.Seen("puritabs") && c.Get(PlayStat.SafeWater) == 0 },
+        new() { Id = "fog", Title = "Fog", Text = "In fog the dead notice you later, and you see less of the street too. Walk instead of running and listen before you cross open ground.", When = c => c.Weather == WorldEventKind.Fog },
+        new() { Id = "heat", Title = "Heatwave", Text = "In the heat stamina comes back slowly. Carry a canteen, rest in the shade of a building and fight less until it passes.", When = c => c.Weather == WorldEventKind.Heatwave },
+        new() { Id = "thunder", Title = "Thunderstorm", Text = "A thunderstorm darkens the day, wears down your stamina unless you carry a poncho, and knocks out the base generator while it lasts. The dead notice you less in the rain.", When = c => c.Weather == WorldEventKind.Thunderstorm },
+        new() { Id = "airdrop", Title = "Planes overhead", Text = "A passing plane drops a crate of medicine, arms, food or tools. Follow the sound, open it quickly and expect a few of the dead to have followed it too.", When = c => c.PlayMinutes >= 25 && c.Get(PlayStat.Connected) >= 2 },
+        new() { Id = "refugees", Title = "Dropped bags", Text = "Bags lying in a road mean someone ran from the dead. They hold small things, and the ones who chased the owners are not far behind.", When = c => c.PlayMinutes >= 35 && c.Get(PlayStat.Connected) >= 2 },
+        new() { Id = "smoking", Title = "Smoke your fish", Text = "A smokehouse beside the kitchen turns fresh fish into food that keeps. It also adds a quarter bean to every harvest.", When = c => c.Seen("fish") && c.Get(PlayStat.Projects) >= 2 },
+        new() { Id = "stews", Title = "Cook with a kitchen", Text = "Beans, herbs and a little jerky make stew and chili at the kitchen, which heal more than the cans they started as.", When = c => c.Seen("herbs") && c.Get(PlayStat.Projects) >= 1 },
+        new() { Id = "armormix", Title = "Mix a helmet and a vest", Text = "Armor adds up to 55 percent in all, one helmet and one vest. A cheap hard hat with a leather jacket beats an empty slot every time.", When = c => c.Seen("bikehelmet") || c.Seen("hardhat") || c.Seen("leatherjacket") || c.Seen("hivis") || c.Seen("armyhelmet") },
+        new() { Id = "gasgear", Title = "A mask for the gas", Text = "A gas mask or a hazmat suit, worn, halves the damage of gas, fire and poison, and lets you walk past a leaking pipe.", When = c => c.Seen("gasmask") || c.Seen("hazmat") },
+        new() { Id = "prying", Title = "Pry with a pick", Text = "A pickaxe or a rebar club will force a locked cargo crate if you have nothing better. It wears the tool, so use a spare.", When = c => c.Seen("pickaxe") || c.Seen("rebarclub") },
+        new() { Id = "comforts", Title = "Comforts for the base", Text = "Beyond the projects that open the way to the next source there are cheaper comforts: a rain collector, a greenhouse, a smokehouse, a lookout and more. They never hold you back.", When = c => c.Get(PlayStat.Projects) >= 4 },
+        new() { Id = "perks", Title = "Perks at levels 3, 5, 8 and 10", Text = "Every skill gives a perk at levels 3, 5, 8 and 10. The first comes quickly, so every trade you practice repays itself early.", When = c => c.Get(PlayStat.SkillMax) >= 3 },
+        new() { Id = "quietgun", Title = "A quiet shot", Text = "A crossbow is silent and a pistol crossbow too, but a sawed-off shotgun and a machine pistol are loud. Every shot draws the wanderers within about twice its noise.", When = c => c.Seen("sawedoff") || c.Seen("smg") || c.Seen("pistolcrossbow") },
+        new() { Id = "footsteps", Title = "Listen to your steps", Text = "Concrete rings, grass hushes, wood creaks, metal clangs and water splashes. Zombies hear what you hear, so take the quiet ground when you can.", When = c => c.Get(PlayStat.Distance) >= 5 },
+        new() { Id = "strangers", Title = "Odd things on the sidewalk", Text = "A stuck car, a wrecked ambulance, a hunter's camp or a lone checkpoint crate can each be worth stopping for. Most ask for a tool you already carry.", When = c => c.PlayMinutes >= 20 && c.Get(PlayStat.Searched) >= 25 },
+        new() { Id = "stock", Title = "Traders change their stock", Text = "A trader never has the same goods twice. If a deal is steep, wait for the next stall; the prices hardly move but the shelves do.", When = c => c.PlayMinutes >= 35 && c.Get(PlayStat.Searched) >= 60 },
+    ];
+}

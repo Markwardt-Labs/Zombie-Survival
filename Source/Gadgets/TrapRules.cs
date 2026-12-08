@@ -15,6 +15,12 @@ public static class TrapRules
     /// <summary>How much damage a spike trap does, once.</summary>
     public static readonly float SpikeDamage = 40f;
 
+    /// <summary>How much damage caltrops do, once.</summary>
+    public static readonly float CaltropDamage = 6f;
+
+    /// <summary>How many seconds caltrops hold a zombie.</summary>
+    public static readonly float CaltropRootSeconds = 2.5f;
+
     /// <summary>How many seconds a wind-up alarm rings.</summary>
     public static readonly float NoiseSeconds = 20f;
 
@@ -43,6 +49,7 @@ public static class TrapRules
             TrapKind.Bear => "beartrap",
             TrapKind.Spike => "spiketrap",
             TrapKind.Noise => "noisetrap",
+            TrapKind.Caltrops => "caltrops",
             _ => "tripwire",
         };
 
@@ -54,6 +61,7 @@ public static class TrapRules
             "spiketrap" => TrapKind.Spike,
             "noisetrap" => TrapKind.Noise,
             "tripwire" => TrapKind.Tripwire,
+            "caltrops" => TrapKind.Caltrops,
             _ => null,
         };
 
@@ -71,6 +79,7 @@ public static class TrapRules
         {
             TrapKind.Bear => new TrapEffect(BearDamage, BearRootSeconds, true),
             TrapKind.Spike => new TrapEffect(SpikeDamage, 0f, true),
+            TrapKind.Caltrops => new TrapEffect(CaltropDamage, CaltropRootSeconds, true),
             _ => new TrapEffect(0f, 0f, false),
         };
 

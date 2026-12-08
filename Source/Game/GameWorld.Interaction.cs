@@ -332,7 +332,7 @@ public partial class GameWorld
             return;
         }
 
-        searchProgress += dt / (holdAction != null ? holdSeconds : 0.95f * Campaign.SearchMultiplier * SkillRules.SearchTime(Skills.Level(SkillKind.Scavenging)));
+        searchProgress += dt / (holdAction != null ? holdSeconds : 0.95f * Campaign.SearchMultiplier * SearchTimeFactor);
         Hud.SetSearch(searchProgress);
         if (searchProgress < 1f)
         {

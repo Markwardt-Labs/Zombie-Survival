@@ -20,7 +20,7 @@ public sealed partial class InteriorGenerator
 
     private static readonly float minColumn = 240f;
 
-    private readonly SeededRandom random;
+    private SeededRandom random;
 
     private readonly BuildingInfo building;
 

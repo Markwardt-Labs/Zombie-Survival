@@ -45,7 +45,7 @@ public partial class GameWorld
             NoteProgress(ProgressEvent.SafeDrink);
         }
 
-        float chance = Math.Max(IllnessRules.SicknessChance(item, SafeWater), ForageRules.SicknessChance(item));
+        float chance = Math.Max(IllnessRules.SicknessChance(item, SafeWater), ForageRules.SicknessChance(item)) * SkillRules.SicknessFactor(Skills.Level(SkillKind.Medicine));
         if (chance > 0f && GD.Randf() < chance)
         {
             Illness.Sicken(IllnessRules.SickSeconds);

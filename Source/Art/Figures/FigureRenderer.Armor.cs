@@ -5,13 +5,18 @@ internal sealed partial class FigureRenderer
     // Worn armor drawn cheaply: a vest or jacket as a shaded capsule over the torso and a helmet or mask as stamped rows over the head.
     private void DrawWornVest(FigureBuffer b, FigureLayout l)
     {
-        if (look.Vest == 0 || zombie)
+        if (look.Vest == 0 || (zombie && look.Outfit == 0))
         {
             return;
         }
 
         (Color main, Color trim) = look.Vest switch
         {
+            8 => (new Color(0.92f, 0.5f, 0.08f), new Color(0.82f, 0.84f, 0.68f)),
+            9 => (new Color(0.1f, 0.13f, 0.18f), new Color(0.2f, 0.62f, 0.66f)),
+            10 => (new Color(0.34f, 0.26f, 0.2f), new Color(0.74f, 0.7f, 0.58f)),
+            11 => (new Color(0.2f, 0.2f, 0.26f), new Color(0.7f, 0.12f, 0.14f)),
+            12 => (new Color(0.78f, 0.8f, 0.78f), new Color(0.22f, 0.62f, 0.64f)),
             1 => (new Color(0.44f, 0.27f, 0.15f), new Color(0.26f, 0.15f, 0.09f)),
             2 => (new Color(0.3f, 0.37f, 0.27f), new Color(0.18f, 0.22f, 0.16f)),
             3 => (new Color(0.17f, 0.17f, 0.21f), new Color(0.78f, 0.2f, 0.16f)),
@@ -23,9 +28,45 @@ internal sealed partial class FigureRenderer
         Vector2 from = l.Hip.Lerp(l.ChestTop, 0.2f);
         Vector2 to = l.Hip.Lerp(l.ChestTop, 0.98f);
         int vest = look.Vest;
+        if (zombie)
+        {
+            main = main.Mixed(dirt, 0.28f);
+            trim = trim.Mixed(dirt, 0.2f);
+        }
+
         b.Begin();
         b.Capsule(from, to, spec.Waist + 1.3f, spec.ChestR + 1.5f, (t, w) =>
         {
+            if (vest == 8)
+            {
+                return t < 0.12f || t > 0.9f || (int)(t * 12f) % 4 == 1 ? trim : w > -0.12f && w < 0.12f && t > 0.12f ? trim : main;
+            }
+
+            if (vest == 9)
+            {
+                return w > 0.3f && w < 0.5f ? trim : t > 0.9f ? trim : main;
+            }
+
+            if (vest == 10)
+            {
+                return w > -0.1f && w < 0.1f && t > 0.15f ? trim : (int)(t * 18f) % 5 == 0 && t > 0.25f ? trim : main;
+            }
+
+            if (vest == 11)
+            {
+                if (w > -0.1f && w < 0.12f && t > 0.35f && t < 0.9f)
+                {
+                    return trim;
+                }
+
+                return w > -0.28f && w < 0.28f && t > 0.7f ? new Color(0.84f, 0.84f, 0.8f).Mixed(dirt, 0.25f) : main;
+            }
+
+            if (vest == 12)
+            {
+                return w > -0.18f && w < 0.18f ? trim : main;
+            }
+
             if (vest == 1 || vest == 3)
             {
                 // Jackets: a zipper down the front, a collar band and cuffs of trim at the hem and shoulders.
@@ -61,12 +102,13 @@ internal sealed partial class FigureRenderer
     // Jackets have sleeves: the near arm is drawn again down to the wrist in the jacket's color.
     private void DrawWornSleeve(FigureBuffer b, FigureLayout l)
     {
-        if (look.Vest is not (1 or 3) || zombie)
+        if (look.Vest is not (1 or 3 or 11 or 12) || (zombie && look.Outfit == 0))
         {
             return;
         }
 
-        Color main = look.Vest == 1 ? new Color(0.44f, 0.27f, 0.15f) : new Color(0.17f, 0.17f, 0.21f);
+        Color main = look.Vest switch { 1 => new Color(0.44f, 0.27f, 0.15f), 11 => new Color(0.2f, 0.2f, 0.26f), 12 => new Color(0.78f, 0.8f, 0.78f), _ => new Color(0.17f, 0.17f, 0.21f) };
+        main = zombie ? main.Mixed(dirt, 0.28f) : main;
         Vector2 wrist = l.ElbowN.Lerp(l.HandN, 0.78f);
         b.Begin();
         b.Capsule(l.Shoulder, l.ElbowN, spec.ArmR * 1.25f, spec.ArmR * 1.05f, (t, w) => w > 0.2f ? main.Lightened(0.08f) : main);

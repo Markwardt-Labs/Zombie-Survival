@@ -41,6 +41,7 @@ public partial class GameWorld
         }
 
         TickThrows(dt);
+        TickPatches(dt);
         TickGlare(dt);
         TickTraps(dt);
     }
@@ -120,7 +121,9 @@ public partial class GameWorld
                 break;
             case "firecracker":
             case "flare":
-                ThrowGadget(slot, def.Id == "flare");
+            case "molotov":
+            case "smokebomb":
+                ThrowGadget(slot, GadgetRules.ThrowKindOf(def.Id));
                 break;
             case "mapfragment":
                 ReadMapFragment(slot);
@@ -175,22 +178,22 @@ public partial class GameWorld
     private static LureCandidate Candidate(ZombieActor zombie)
         => new(zombie.Position, zombie.State, zombie.Elite, zombie.Kind);
 
-    private void ThrowGadget(int slot, bool flare)
+    private void ThrowGadget(int slot, int kind)
     {
         Local.Bag.TakeOne(slot);
         BagChanged();
         PlaySound("swing", Local.Position, Local.Zone, 0.5f);
         if (IsHost)
         {
-            HostThrow(Local.PeerId, flare);
+            HostThrow(Local.PeerId, kind);
         }
         else
         {
-            RpcId(1, nameof(RpcThrowGadget), flare);
+            RpcId(1, nameof(RpcThrowGadget), kind);
         }
     }
 
-    private void HostThrow(int peer, bool flare)
+    private void HostThrow(int peer, int kind)
     {
         PlayerActor? player = GetPlayer(peer);
         if (player == null || player.Dead)
@@ -200,19 +203,19 @@ public partial class GameWorld
 
         ZoneInfo zone = City.Zones[player.Zone];
         Vector2 landing = GadgetRules.Landing(player.Position, player.FacingRight, GadgetRules.ThrowDistance, point => zone.CanStand(point));
-        pendingThrows.Add(new PendingThrow { Zone = player.Zone, Landing = landing, Flare = flare, Left = GadgetRules.FlightSeconds });
-        ShowThrow(player.Zone, player.Position, landing, flare);
+        pendingThrows.Add(new PendingThrow { Zone = player.Zone, Landing = landing, Kind = kind, Left = GadgetRules.FlightSeconds });
+        ShowThrow(player.Zone, player.Position, landing, kind);
         if (HasPeers)
         {
-            Rpc(nameof(RpcThrown), player.Zone, player.Position, landing, flare);
+            Rpc(nameof(RpcThrown), player.Zone, player.Position, landing, kind);
         }
     }
 
-    private void ShowThrow(int zone, Vector2 from, Vector2 to, bool flare)
+    private void ShowThrow(int zone, Vector2 from, Vector2 to, int kind)
     {
         if (zone == Local.Zone)
         {
-            EntityParent(zone).AddChild(new ThrownVisual(from, to, GadgetRules.FlightSeconds, flare));
+            EntityParent(zone).AddChild(new ThrownVisual(from, to, GadgetRules.FlightSeconds, kind == GadgetRules.ThrowFlare));
         }
     }
 
@@ -228,13 +231,17 @@ public partial class GameWorld
             }
 
             pendingThrows.RemoveAt(i);
-            if (thrown.Flare)
+            if (thrown.Kind == GadgetRules.ThrowFlare)
             {
                 HostLightFlare(thrown.Zone, thrown.Landing);
             }
-            else
+            else if (thrown.Kind == GadgetRules.ThrowFirecracker)
             {
                 HostBang(thrown.Zone, thrown.Landing);
+            }
+            else
+            {
+                HostStartPatch(thrown.Zone, thrown.Landing, thrown.Kind);
             }
         }
     }
@@ -372,20 +379,20 @@ public partial class GameWorld
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RpcThrowGadget(bool flare)
+    private void RpcThrowGadget(int kind)
     {
         if (IsHost && built)
         {
-            HostThrow(Multiplayer.GetRemoteSenderId(), flare);
+            HostThrow(Multiplayer.GetRemoteSenderId(), Math.Clamp(kind, 0, 3));
         }
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RpcThrown(int zone, Vector2 from, Vector2 to, bool flare)
+    private void RpcThrown(int zone, Vector2 from, Vector2 to, int kind)
     {
         if (built)
         {
-            ShowThrow(zone, from, to, flare);
+            ShowThrow(zone, from, to, kind);
         }
     }
 

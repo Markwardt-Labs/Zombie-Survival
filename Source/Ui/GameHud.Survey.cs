@@ -8,11 +8,10 @@ public partial class GameHud
 
     private void BuildCompass()
     {
-        compass.Position = new Vector2(MenuMetrics.Fit(594), 28);
         topRight.AddChild(compass);
-        compassLabel.Position = new Vector2(MenuMetrics.Fit(480), 70);
         compassLabel.Size = new Vector2(154, 14);
         topRight.AddChild(compassLabel);
+        StackRightColumn();
     }
 
     /// <summary>Points the compass at a direction with the name of the tracked source, or hides it with null.</summary>

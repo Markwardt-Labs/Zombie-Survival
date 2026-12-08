@@ -223,6 +223,7 @@ public sealed partial class CityMap
             ZoneInfo street = Zones[StreetZoneOf(District.Downtown + i)];
             PlaceProps(SeededRandom.From(Seed, 3, street.Id), street);
             DistrictDressing.Street(this, street, SeededRandom.From(Seed, 8, street.Id));
+            AddVariety(street);
         }
 
         for (int i = 0; i < PlannedDistricts - 1; i++)

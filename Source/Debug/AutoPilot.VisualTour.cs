@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class AutoPilot
 {
-    /// <summary>Teleports the player to many places and shoots named screenshots for a visual audit. `--only=streets,tunnels,yard,rooms,partitions,stairs,actors,light` picks groups (default all).</summary>
+    /// <summary>Teleports the player to many places and shoots named screenshots for a visual audit. `--only=streets,tunnels,yard,rooms,partitions,stairs,actors,light,ui,marker,aspect,dialogue,night,effects,animations` picks groups (default all).</summary>
     private async Task VisualTour(GameWorld world)
     {
         HashSet<string> only = arguments.GetValueOrDefault("only", string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
@@ -10,6 +10,7 @@ public partial class AutoPilot
         CityMap city = world.City;
         world.Hud.Visible = false;
         world.Lighting.Cycle.Set(12f);
+        world.Lighting.DebugFreezeClock = true;
         world.Lighting.DebugBrightInteriors = !arguments.ContainsKey("dim");
         if (Wants("streets"))
         {
@@ -49,6 +50,43 @@ public partial class AutoPilot
         if (Wants("light"))
         {
             await TourLight(world);
+        }
+
+        world.Hud.Visible = true;
+        if (Wants("ui"))
+        {
+            await TourUi(world);
+        }
+
+        if (Wants("marker"))
+        {
+            await TourMarker(world);
+        }
+
+        if (Wants("aspect"))
+        {
+            await TourAspect(world);
+        }
+
+        if (Wants("dialogue"))
+        {
+            await TourDialogue(world);
+        }
+
+        world.Hud.Visible = false;
+        if (Wants("night"))
+        {
+            await TourNight(world);
+        }
+
+        if (Wants("effects"))
+        {
+            await TourEffects(world);
+        }
+
+        if (Wants("animations"))
+        {
+            TourAnimations();
         }
 
         GD.Print($"visualtour done in {city.Zones.Count} zones");

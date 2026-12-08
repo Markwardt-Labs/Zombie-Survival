@@ -28,6 +28,9 @@ public static class TrapArt
                 case TrapKind.Noise:
                     Noise(canvas);
                     break;
+                case TrapKind.Caltrops:
+                    Caltrops(canvas, sprung);
+                    break;
                 default:
                     Wire(canvas);
                     break;
@@ -83,6 +86,21 @@ public static class TrapArt
             int top = sprung ? 7 : 2 + ((i % 2) * 2);
             c.Polygon([new(x, 9), new(x + 1, top), new(x + 3, 9)], steel.Mid);
             c.Set(x + 1, top, steel.Glint);
+        }
+    }
+
+    private static void Caltrops(PixelCanvas c, bool sprung)
+    {
+        StreetRamp steel = StreetRamp.Hex(0x9aa2b2);
+        int count = sprung ? 3 : 6;
+        for (int i = 0; i < count; i++)
+        {
+            int x = 4 + (i * 4);
+            int y = 9 + ((i * 3) % 3);
+            c.Line(x, y, x + 2, y - 3, steel.Mid);
+            c.Line(x + 2, y - 3, x + 4, y, steel.Mid);
+            c.Line(x + 2, y - 3, x + 2, y, steel.Dark);
+            c.Set(x + 2, y - 3, steel.Glint);
         }
     }
 

@@ -17,6 +17,12 @@ public static class WorldEventPlan
 
     public static readonly float ColdSnapSeconds = 240f;
 
+    public static readonly float FogSeconds = 200f;
+
+    public static readonly float HeatwaveSeconds = 240f;
+
+    public static readonly float ThunderstormSeconds = 150f;
+
     /// <summary>Returns the seconds to wait after an event, between four and nine minutes, from a roll between zero and one.</summary>
     public static float Cooldown(float roll)
         => Mathf.Lerp(MinCooldown, MaxCooldown, Math.Clamp(roll, 0f, 1f));
@@ -29,6 +35,9 @@ public static class WorldEventPlan
             WorldEventKind.Migration => MigrationSeconds,
             WorldEventKind.Blackout => BlackoutSeconds,
             WorldEventKind.ColdSnap => ColdSnapSeconds,
+            WorldEventKind.Fog => FogSeconds,
+            WorldEventKind.Heatwave => HeatwaveSeconds,
+            WorldEventKind.Thunderstorm => ThunderstormSeconds,
             _ => 0f,
         };
 
@@ -41,7 +50,7 @@ public static class WorldEventPlan
         => raid || finalRaid || phase is DirectorPhase.Warning or DirectorPhase.Horde;
 
     /// <summary>Returns the events that may happen now with their weights, from the group the campaign has revealed, the district of the nearest player and whether it is night.</summary>
-    public static IReadOnlyList<(WorldEventKind Kind, float Weight)> Weights(int group, District district, bool night)
+    public static IReadOnlyList<(WorldEventKind Kind, float Weight)> Weights(int group, District district, bool night, bool hot = false)
     {
         List<(WorldEventKind, float)> list =
         [
@@ -63,6 +72,19 @@ public static class WorldEventPlan
         if (group >= 2 && night)
         {
             list.Add((WorldEventKind.Blackout, 2.4f));
+        }
+
+        list.Add((WorldEventKind.Fog, district is District.Waterfront or District.OldTown ? 2.2f : 1.2f));
+        if (!night)
+        {
+            list.Add((WorldEventKind.Heatwave, hot ? 2.2f : 1.2f));
+        }
+
+        if (group >= 2)
+        {
+            list.Add((WorldEventKind.Thunderstorm, 1.4f));
+            list.Add((WorldEventKind.Airdrop, 1.6f * (district == District.Military ? 1.8f : 1f)));
+            list.Add((WorldEventKind.Refugees, district <= District.Midtown ? 1.8f : 0.9f));
         }
 
         return list;
@@ -92,11 +114,23 @@ public static class WorldEventPlan
 
     /// <summary>Returns how far the detect range of zombies shrinks: the rain muffles sound and hides movement.</summary>
     public static float DetectMultiplier(WorldEventKind kind)
-        => kind == WorldEventKind.Storm ? 0.7f : 1f;
+        => kind switch
+        {
+            WorldEventKind.Storm => 0.7f,
+            WorldEventKind.Thunderstorm => 0.6f,
+            WorldEventKind.Fog => 0.75f,
+            _ => 1f,
+        };
 
     /// <summary>Returns how fast stamina comes back: a cold snap slows it down.</summary>
     public static float StaminaMultiplier(WorldEventKind kind)
-        => kind == WorldEventKind.ColdSnap ? 0.5f : 1f;
+        => kind switch
+        {
+            WorldEventKind.ColdSnap => 0.5f,
+            WorldEventKind.Heatwave => 0.7f,
+            WorldEventKind.Thunderstorm => 0.8f,
+            _ => 1f,
+        };
 
     /// <summary>Returns how much of the light a kind of weather takes away, from zero up to one.</summary>
     public static float Gloom(WorldEventKind kind)
@@ -105,6 +139,8 @@ public static class WorldEventPlan
             WorldEventKind.Storm => 0.28f,
             WorldEventKind.Blackout => 0.55f,
             WorldEventKind.ColdSnap => 0.08f,
+            WorldEventKind.Fog => 0.14f,
+            WorldEventKind.Thunderstorm => 0.4f,
             _ => 0f,
         };
 
@@ -115,7 +151,28 @@ public static class WorldEventPlan
             WorldEventKind.Storm => new Color(0.78f, 0.84f, 0.95f),
             WorldEventKind.Blackout => new Color(0.7f, 0.76f, 1f),
             WorldEventKind.ColdSnap => new Color(0.86f, 0.94f, 1f),
+            WorldEventKind.Fog => new Color(0.84f, 0.87f, 0.9f),
+            WorldEventKind.Heatwave => new Color(1f, 0.92f, 0.8f),
+            WorldEventKind.Thunderstorm => new Color(0.68f, 0.74f, 0.9f),
             _ => Colors.White,
+        };
+
+    /// <summary>Returns whether a kind of weather rains.</summary>
+    public static bool Rains(WorldEventKind kind)
+        => kind is WorldEventKind.Storm or WorldEventKind.Thunderstorm;
+
+    /// <summary>Returns whether a kind is weather that tints and darkens the light.</summary>
+    public static bool IsWeather(WorldEventKind kind)
+        => kind is WorldEventKind.Storm or WorldEventKind.Blackout or WorldEventKind.ColdSnap or WorldEventKind.Fog or WorldEventKind.Heatwave or WorldEventKind.Thunderstorm;
+
+    /// <summary>Returns how the stuff an airdrop holds depends on its variant: 0 medicine, 1 arms, 2 food and water, 3 tools and parts.</summary>
+    public static string AirdropName(int variant)
+        => variant switch
+        {
+            0 => "medical",
+            1 => "arms",
+            2 => "food",
+            _ => "tools",
         };
 
     /// <summary>Returns the id an event is saved under.</summary>

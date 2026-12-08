@@ -34,15 +34,25 @@ public static class SkillRules
 
     private static readonly SkillPerk[] perks =
     [
+        new(SkillKind.Melee, 3, "Sure Grip", "Weapons wear out 20% slower"),
         new(SkillKind.Melee, 5, "Heavy Swing", "Hits one more zombie per swing"),
+        new(SkillKind.Melee, 8, "Practiced Form", "Another 8% damage"),
         new(SkillKind.Melee, 10, "Whirlwind", "Also hits zombies behind you"),
+        new(SkillKind.Scavenging, 3, "Light Fingers", "Searches take 10% less time"),
         new(SkillKind.Scavenging, 5, "Keen Eye", "Found stacks hold one more"),
+        new(SkillKind.Scavenging, 8, "Eye for Value", "Another 8% chance of an extra item"),
         new(SkillKind.Scavenging, 10, "Treasure Hunter", "Searches give at least two items"),
+        new(SkillKind.Stealth, 3, "Crouch Walk", "Steps 5% quieter"),
         new(SkillKind.Stealth, 5, "Soft Steps", "Footsteps another 10% quieter"),
+        new(SkillKind.Stealth, 8, "Shadow", "Hide with zombies 15% closer"),
         new(SkillKind.Stealth, 10, "Ghost", "Another 10% quieter"),
+        new(SkillKind.Medicine, 3, "Iron Stomach", "Half the chance of sickness from dirty water"),
         new(SkillKind.Medicine, 5, "Steady Hands", "Medicine restores 15 stamina"),
+        new(SkillKind.Medicine, 8, "Triage", "Gas, fire and poison hurt 10% less"),
         new(SkillKind.Medicine, 10, "Field Surgeon", "Healing items heal 15% more"),
+        new(SkillKind.Crafting, 3, "Tidy Bench", "4% more chance to keep materials"),
         new(SkillKind.Crafting, 5, "Salvager", "5% more chance to keep materials"),
+        new(SkillKind.Crafting, 8, "Careful Cuts", "6% more chance to keep materials"),
         new(SkillKind.Crafting, 10, "Master Crafter", "10% more chance to keep materials"),
     ];
 
@@ -84,7 +94,7 @@ public static class SkillRules
             _ => "A chance to keep materials when crafting. Trained by crafting.",
         };
 
-    /// <summary>Returns the two perks of a skill.</summary>
+    /// <summary>Returns the perks of a skill, at levels 3, 5, 8 and 10.</summary>
     public static IReadOnlyList<SkillPerk> Perks(SkillKind kind)
         => perks.Where(p => p.Kind == kind).ToList();
 
@@ -110,7 +120,15 @@ public static class SkillRules
 
     /// <summary>Returns the multiplier on melee damage.</summary>
     public static float MeleeDamage(int level)
-        => 1f + (0.04f * level);
+        => 1f + (0.04f * level) + (Unlocked(level, 8) ? 0.08f : 0f);
+
+    /// <summary>Returns the chance that a hit does not wear the weapon.</summary>
+    public static float WearSaved(int level)
+        => Unlocked(level, 3) ? 0.2f : 0f;
+
+    /// <summary>Returns the multiplier on the chance that dirty water makes the player sick.</summary>
+    public static float SicknessFactor(int level)
+        => Unlocked(level, 3) ? 0.5f : 1f;
 
     /// <summary>Returns the multiplier on the time a swing takes.</summary>
     public static float SwingTime(int level)
@@ -126,11 +144,11 @@ public static class SkillRules
 
     /// <summary>Returns the multiplier on the time a search takes.</summary>
     public static float SearchTime(int level)
-        => 1f - (0.04f * level);
+        => (1f - (0.04f * level)) * (Unlocked(level, 3) ? 0.9f : 1f);
 
     /// <summary>Returns the chance that a search turns up one more item.</summary>
     public static float ExtraItemChance(int level)
-        => 0.05f * level;
+        => (0.05f * level) + (Unlocked(level, 8) ? 0.08f : 0f);
 
     /// <summary>Improves what a search found: a chance of one more item, bigger stacks from level 5 and at least two items from level 10. The roll gives the extra item.</summary>
     public static void ImproveLoot(List<(string Id, int Count)> loot, int level, SeededRandom random, Func<(string Id, int Count)?> roll)
@@ -163,11 +181,11 @@ public static class SkillRules
 
     /// <summary>Returns the multiplier on the noise of walking and running.</summary>
     public static float Noise(int level)
-        => (1f - (0.03f * level)) * (Unlocked(level, 5) ? 0.9f : 1f) * (Unlocked(level, 10) ? 0.9f : 1f);
+        => (1f - (0.03f * level)) * (Unlocked(level, 3) ? 0.95f : 1f) * (Unlocked(level, 5) ? 0.9f : 1f) * (Unlocked(level, 10) ? 0.9f : 1f);
 
     /// <summary>Returns the multiplier on how close a zombie may be for the player to hide.</summary>
     public static float HideDistance(int level)
-        => 1f - (0.04f * level);
+        => (1f - (0.04f * level)) * (Unlocked(level, 8) ? 0.85f : 1f);
 
     /// <summary>Returns the multiplier on the health healing items give.</summary>
     public static float Heal(int level)
@@ -179,11 +197,11 @@ public static class SkillRules
 
     /// <summary>Returns the multiplier on damage over time such as gas, fire and poison.</summary>
     public static float DamageOverTime(int level)
-        => 1f - (0.03f * level);
+        => (1f - (0.03f * level)) * (Unlocked(level, 8) ? 0.9f : 1f);
 
     /// <summary>Returns the chance a craft keeps one of each material.</summary>
     public static float SaveChance(int level)
-        => (0.03f * level) + (Unlocked(level, 5) ? 0.05f : 0f) + (Unlocked(level, 10) ? 0.1f : 0f);
+        => (0.03f * level) + (Unlocked(level, 3) ? 0.04f : 0f) + (Unlocked(level, 5) ? 0.05f : 0f) + (Unlocked(level, 8) ? 0.06f : 0f) + (Unlocked(level, 10) ? 0.1f : 0f);
 
     /// <summary>Returns a line on what a level of a skill gives.</summary>
     public static string Summary(SkillKind kind, int level)

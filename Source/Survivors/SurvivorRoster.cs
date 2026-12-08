@@ -18,6 +18,18 @@ public sealed class SurvivorRoster(CampaignState campaign)
     /// <summary>The beans the Garden Beds project adds to every harvest, on top of the farmers.</summary>
     public static readonly float GardenBeans = 0.5f;
 
+    /// <summary>The beans the Smokehouse adds to every harvest.</summary>
+    public static readonly float SmokehouseBeans = 0.25f;
+
+    /// <summary>The beans the Greenhouse adds to every harvest.</summary>
+    public static readonly float GreenhouseBeans = 0.5f;
+
+    /// <summary>How many times more the medics heal with the Infirmary alone, and with the Recovery Ward as well.</summary>
+    public static readonly float InfirmaryHealing = 2f;
+
+    /// <summary>How many times the medics heal with the Infirmary and the Recovery Ward.</summary>
+    public static readonly float WardHealing = 3f;
+
     /// <summary>The number of survivors the base holds with no food source.</summary>
     public static readonly int BaseCapacity = 2;
 
@@ -64,13 +76,13 @@ public sealed class SurvivorRoster(CampaignState campaign)
     public int FarmYield => (int)MathF.Round(FarmYieldExact, MidpointRounding.AwayFromZero);
 
     /// <summary>Gets the beans of each harvest with the extra work of loyal survivors and the Garden Beds project, not rounded.</summary>
-    public float FarmYieldExact => Exact(SurvivorRole.Farmer) + (campaign.HasProject(BaseProjects.Garden) ? GardenBeans : 0f);
+    public float FarmYieldExact => Exact(SurvivorRole.Farmer) + (campaign.HasProject(BaseProjects.Garden) ? GardenBeans : 0f) + (campaign.HasProject(BaseProjects.Smokehouse) ? SmokehouseBeans : 0f) + (campaign.HasProject(BaseProjects.Greenhouse) ? GreenhouseBeans : 0f);
 
     /// <summary>Gets or sets the extra share of work a survivor does, such as 0.25 for the loyal ones. The requests set it.</summary>
     public Func<SurvivorMember, float> LoyaltyBonus { get; set; } = _ => 0f;
 
     /// <summary>Gets the health each player inside the base regains per second from the medics, doubled by the infirmary.</summary>
-    public float MedicHealing => Exact(SurvivorRole.Medic) * MedicHealPerSecond * (campaign.HasProject(BaseProjects.Infirmary) ? 2f : 1f);
+    public float MedicHealing => Exact(SurvivorRole.Medic) * MedicHealPerSecond * (campaign.HasProject(BaseProjects.RecoveryWard) ? WardHealing : campaign.HasProject(BaseProjects.Infirmary) ? InfirmaryHealing : 1f);
 
     /// <summary>Returns whether a trade does double work in a role.</summary>
     public static bool Matches(SurvivorTrade trade, SurvivorRole role)

@@ -31,5 +31,5 @@ public sealed class AppearanceDraft
         => Dirty ? Current : null;
 
     private static SurvivorLook Editable(SurvivorLook look)
-        => look.Normalized() with { Accessory = 0, Helmet = 0, Vest = 0 };
+        => look.Normalized() with { Accessory = 0, Helmet = 0, Vest = 0, Pack = 0 };
 }

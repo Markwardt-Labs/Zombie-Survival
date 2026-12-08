@@ -7,12 +7,12 @@ public class NoteTests(Node testScene) : TestClass(testScene)
     private static readonly char enDash = '–';
 
     [Test]
-    public void SixtyDistinctNotesInThreeKinds()
+    public void HundredAndSixDistinctNotesInThreeKinds()
     {
-        NoteCatalog.Count.ShouldBe(60);
-        NoteCatalog.All.Select(n => n.Text).Distinct().Count().ShouldBe(60);
-        NoteCatalog.All.Select(n => n.Title).Distinct().Count().ShouldBe(60);
-        NoteCatalog.All.Select(n => n.Id).Distinct().Count().ShouldBe(60);
+        NoteCatalog.Count.ShouldBe(106);
+        NoteCatalog.All.Select(n => n.Text).Distinct().Count().ShouldBe(106);
+        NoteCatalog.All.Select(n => n.Title).Distinct().Count().ShouldBe(106);
+        NoteCatalog.All.Select(n => n.Id).Distinct().Count().ShouldBe(106);
         NoteCatalog.All.Count(n => n.Kind == NoteKind.Map).ShouldBe(12);
         NoteCatalog.All.Count(n => n.Kind == NoteKind.Hint).ShouldBeGreaterThanOrEqualTo(15);
         NoteCatalog.All.Count(n => n.Kind == NoteKind.Lore).ShouldBeGreaterThanOrEqualTo(25);
@@ -37,10 +37,10 @@ public class NoteTests(Node testScene) : TestClass(testScene)
     public void NoteIdsMapToIndicesAndItems()
     {
         NoteCatalog.IdOf(0).ShouldBe("note01");
-        NoteCatalog.IdOf(59).ShouldBe("note60");
+        NoteCatalog.IdOf(105).ShouldBe("note106");
         NoteCatalog.IndexOf("note01").ShouldBe(0);
-        NoteCatalog.IndexOf("note60").ShouldBe(59);
-        NoteCatalog.IndexOf("note61").ShouldBe(-1);
+        NoteCatalog.IndexOf("note106").ShouldBe(105);
+        NoteCatalog.IndexOf("note107").ShouldBe(-1);
         NoteCatalog.IndexOf("note00").ShouldBe(-1);
         NoteCatalog.IndexOf("notes1").ShouldBe(-1);
         NoteCatalog.IndexOf("bandage").ShouldBe(-1);
@@ -108,9 +108,9 @@ public class NoteTests(Node testScene) : TestClass(testScene)
         book.Add(5);
         NoteCatalog.Fresh(5, book).ShouldBe(6);
         book.Add(6);
-        NoteCatalog.Fresh(59, book).ShouldBe(59);
-        book.Add(59);
-        NoteCatalog.Fresh(59, book).ShouldBe(0);
+        NoteCatalog.Fresh(105, book).ShouldBe(105);
+        book.Add(105);
+        NoteCatalog.Fresh(105, book).ShouldBe(0);
         for (int i = 0; i < NoteCatalog.Count; i++)
         {
             book.Add(i);
@@ -127,7 +127,7 @@ public class NoteTests(Node testScene) : TestClass(testScene)
         book.Add(3).ShouldBeFalse();
         book.Add(50, 17).ShouldBeTrue();
         book.Add(-1).ShouldBeFalse();
-        book.Add(60).ShouldBeFalse();
+        book.Add(106).ShouldBeFalse();
         book.Has(3).ShouldBeTrue();
         book.Has(4).ShouldBeFalse();
         book.Find(50)!.Building.ShouldBe(17);
@@ -138,7 +138,7 @@ public class NoteTests(Node testScene) : TestClass(testScene)
         loaded.Load(back.Notes);
         loaded.Read.Select(r => (r.Note, r.Building)).ShouldBe([(3, -1), (50, 17)]);
 
-        loaded.Load([new NoteRead { Note = 2 }, new NoteRead { Note = 2 }, new NoteRead { Note = 99 }]);
+        loaded.Load([new NoteRead { Note = 2 }, new NoteRead { Note = 2 }, new NoteRead { Note = 999 }]);
         loaded.Read.Count.ShouldBe(1);
         loaded.Load(null);
         loaded.Read.ShouldBeEmpty();

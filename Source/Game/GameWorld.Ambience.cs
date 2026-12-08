@@ -20,6 +20,10 @@ public partial class GameWorld
 
     private float thunderTimer = -1f;
 
+    private float stepTimer;
+
+    private float accentTimer = -1f;
+
     /// <summary>Plays a sound for the local player alone at the same loudness wherever it came from, such as the chime of an achievement.</summary>
     public void PlayCue(string name, float volume = 1f)
     {
@@ -100,7 +104,7 @@ public partial class GameWorld
         ambienceLastZone = Local.Zone;
         ambienceMoveClock = moved ? 0.3f : Math.Max(0f, ambienceMoveClock - dt);
         ZoneInfo zone = City.Zones[Local.Zone];
-        bool storm = eventKind == WorldEventKind.Storm;
+        bool storm = WorldEventPlan.Rains(eventKind);
         AmbienceScene scene = new(zone.Kind, zone.Access, zone.District, storm, Local.Dead ? RideKind.None : Local.Ride, ambienceMoveClock > 0f);
         AmbiencePlan.Fill(scene, ambienceLevels, ambiencePitches);
         float master = GameSettings.Current.MusicVolume;
@@ -110,6 +114,53 @@ public partial class GameWorld
         }
 
         TickThunder(dt, zone.Kind, storm);
+        TickSteps(dt, zone, moved);
+        TickAccents(dt, zone, storm);
+    }
+
+    private void TickSteps(float dt, ZoneInfo zone, bool moved)
+    {
+        if (!moved || Local.Dead || Local.IsHiding || Local.Ride != RideKind.None)
+        {
+            stepTimer = 0f;
+            return;
+        }
+
+        stepTimer -= dt;
+        if (stepTimer > 0f)
+        {
+            return;
+        }
+
+        bool running = Local.Sprinting;
+        stepTimer = running ? AccentPlan.RunStep : AccentPlan.WalkStep;
+        PlaySound(AccentPlan.Step(zone.Kind, zone.Access, zone.District), Local.Position, Local.Zone, AccentPlan.StepVolume(running, SkillNoise));
+    }
+
+    private void TickAccents(float dt, ZoneInfo zone, bool storm)
+    {
+        if (Local.Dead)
+        {
+            return;
+        }
+
+        if (accentTimer < 0f)
+        {
+            accentTimer = AccentPlan.NextAccent(ambienceRandom.Range(0f, 1f));
+        }
+
+        accentTimer -= dt;
+        if (accentTimer > 0f)
+        {
+            return;
+        }
+
+        accentTimer = AccentPlan.NextAccent(ambienceRandom.Range(0f, 1f));
+        string? accent = AccentPlan.Accent(zone.Kind, zone.Access, zone.District, lighting.Cycle.Hour, storm, ambienceRandom.Range(0f, 1f));
+        if (accent != null)
+        {
+            PlaySound(accent, Local.Position, Local.Zone, AccentPlan.AccentVolume(zone.Kind), true);
+        }
     }
 
     private void TickThunder(float dt, ZoneKind kind, bool storm)
@@ -128,7 +179,12 @@ public partial class GameWorld
         thunderTimer -= dt;
         if (thunderTimer <= 0f)
         {
-            thunderTimer = ambienceRandom.Range(12f, 35f);
+            bool thunderstorm = eventKind == WorldEventKind.Thunderstorm;
+            thunderTimer = thunderstorm ? ambienceRandom.Range(5f, 16f) : ambienceRandom.Range(12f, 35f);
+            if (thunderstorm && kind is ZoneKind.Street or ZoneKind.Yard or ZoneKind.Roof)
+            {
+                lightningFlash = 0.2f;
+            }
             float volume = kind switch { ZoneKind.Street or ZoneKind.Yard or ZoneKind.Roof => 0.8f, ZoneKind.Room => 0.4f, _ => 0.15f };
             PlayCue("thunder", volume);
         }

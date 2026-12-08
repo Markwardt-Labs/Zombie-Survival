@@ -71,7 +71,7 @@ public partial class GameWorld
                         : new Interaction { Prompt = "Still water. A fishing rod would catch something", Primary = () => PlaySound("click", Local.Position, Local.Zone, 0.5f), Icon = ActionIcon.Take, Anchor = new ActionAnchor(site.Position, 6f), IsRefused = true };
                 case ForageKind.Plant when Forage.PlantReady(site.Id, PlayedSeconds):
                     string verb = site.Plant switch { PlantKind.Berries => "Pick berries", PlantKind.Herbs => "Gather herbs", _ => "Gather mushrooms" };
-                    return new Interaction { Prompt = $"E  {verb}", Primary = () => BeginHold(() => FinishPlant(site), ForageRules.PickSeconds * SkillRules.SearchTime(Skills.Level(SkillKind.Scavenging))), Icon = ActionIcon.Take, Anchor = new ActionAnchor(site.Position, 20f) };
+                    return new Interaction { Prompt = $"E  {verb}", Primary = () => BeginHold(() => FinishPlant(site), ForageRules.PickSeconds * SearchTimeFactor), Icon = ActionIcon.Take, Anchor = new ActionAnchor(site.Position, 20f) };
                 case ForageKind.Barrel when Forage.Water(site.Id) > 0:
                     return new Interaction { Prompt = $"E  Collect rain water ({Forage.Water(site.Id)})", Primary = () => BeginHold(() => FinishBarrel(site), 1.2f), Icon = ActionIcon.Take, Anchor = new ActionAnchor(site.Position, 30f) };
                 case ForageKind.Wreck when !Forage.IsStripped(site.Id):
@@ -86,7 +86,7 @@ public partial class GameWorld
     {
         bool pry = HasPryTool();
         string verb = pry ? "Strip the wreck (crowbar, quick)" : "Strip the wreck for scrap (slow without a crowbar)";
-        float seconds = ForageRules.StripTime(pry) * SkillRules.SearchTime(Skills.Level(SkillKind.Scavenging));
+        float seconds = ForageRules.StripTime(pry) * SearchTimeFactor;
         Action strip = () => BeginHold(() => FinishWreck(site), seconds);
         Interaction? search = StreetSearchInteraction(zone, position);
         if (search != null)
@@ -302,7 +302,7 @@ public partial class GameWorld
     /// <summary>Lets a storm fill the rain barrels and tells everyone when one gained water (host only).</summary>
     private void HostForageTick(float dt)
     {
-        if (ActiveEvent != WorldEventKind.Storm)
+        if (!WorldEventPlan.Rains(ActiveEvent))
         {
             stormSeconds = 0f;
             return;

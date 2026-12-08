@@ -180,6 +180,7 @@ public static class FacadePainter
                 break;
         }
 
+        FacadeVariety.Apply(f);
         f.C.Outline(f.Ink);
         f.Finish();
         Shade(f.C);

@@ -78,7 +78,7 @@ public partial class GameWorld
     public float MaxHealthNow => PlayerActor.MaxHealth * (Campaign?.HealthMultiplier ?? 1f) * Buffs.Health;
 
     /// <summary>Gets how much brighter the inside of the base building is while a generator runs and the local player is in it.</summary>
-    public float InteriorBoost => Campaign.Base >= 0 && Campaign.HasProject(BaseProjects.Generator) && CurrentBuilding == Campaign.Base ? 0.22f : 0f;
+    public float InteriorBoost => Campaign.Base >= 0 && Campaign.HasProject(BaseProjects.Generator) && eventKind != WorldEventKind.Thunderstorm && CurrentBuilding == Campaign.Base ? 0.22f : 0f;
 
     /// <summary>Returns the share of damage the local player's armor stops.</summary>
     public float ArmorReduction()

@@ -105,6 +105,7 @@ internal static partial class DialogueModules
         AddArea(b, true, rumors);
         AddRumors(b, 1, 0, 1, false);
         AddAdvice(b);
+        AddLore(b);
         b.Node("advice.own")
             .Say("Carry things you do not need and ask what I want. I always take what I can resell. A full pack of odds and ends is a better wallet than any coin.")
             .Choice("Anything else?", "advice")

@@ -283,6 +283,12 @@ internal sealed partial class FigureRenderer
         b.Begin();
         switch (look.Kind)
         {
+            case FigureKind.Survivor when look.Pack > 0:
+                Color pack = look.Pack == 1 ? look.Pants.Mixed(new Color(0.45f, 0.38f, 0.26f), 0.5f) : new Color(0.5f, 0.38f, 0.24f);
+                bool bag = look.Pack == 1;
+                b.Capsule(At(bag ? 0.25f : 0.4f, spec.PelvisR + 1.2f), At(bag ? 0.88f : 0.8f, spec.ChestR + 1.4f), bag ? 3.6f : 2.6f, bag ? 3.3f : 2.6f, (t, w) => w > 0.55f ? pack.Lightened(0.12f) : t > 0.78f ? pack.Shadowed(0.25f) : pack);
+                b.Capsule(At(0.95f, spec.ChestR + 1.2f), At(0.55f, spec.ChestR + 0.4f), 0.9f, 0.9f, (t, w) => pack.Shadowed(0.4f));
+                break;
             case FigureKind.Soldier:
                 b.Capsule(At(0.3f, spec.PelvisR + 1.4f), At(0.85f, spec.ChestR + 1.6f), 3.4f, 3.2f, (t, w) => w > 0.55f ? olive.Lightened(0.1f) : t > 0.82f ? new Color(0.5f, 0.42f, 0.28f) : olive.Shadowed(0.15f));
                 b.Capsule(At(0.95f, spec.ChestR + 1.6f), At(0.95f, spec.ChestR + 5.6f), 1.5f, 1.5f, (t, w) => new Color(0.5f, 0.44f, 0.3f));

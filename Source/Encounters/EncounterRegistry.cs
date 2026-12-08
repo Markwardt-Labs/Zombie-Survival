@@ -15,6 +15,13 @@ public static class EncounterRegistry
         new GasLeakEncounter(),
         new PowerLineEncounter(),
         new ShutterEncounter(),
+        new CourierEncounter(),
+        new HunterCampEncounter(),
+        new CheckpointEncounter(),
+        new StuckSurvivorEncounter(),
+        new CampfireEncounter(),
+        new GraffitiEncounter(),
+        new ShopkeeperEncounter(),
     }.ToDictionary(e => e.Kind);
 
     /// <summary>Gets every kind of encounter.</summary>

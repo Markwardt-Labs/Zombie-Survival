@@ -110,7 +110,7 @@ public partial class GameWorld
             return;
         }
 
-        Local.Damage(damage);
+        Local.Damage(damage * (1f - GearRules.GasProtection(Local.Bag.Worn.Select(w => w?.Id))));
         Hud.Flash(kind == (int)HazardKind.Gas ? new Color(0.3f, 0.7f, 0.1f, 0.3f) : new Color(1f, 0.4f, 0.05f, 0.3f));
         PlaySound("hurt", Local.Position, Local.Zone, 0.5f);
     }

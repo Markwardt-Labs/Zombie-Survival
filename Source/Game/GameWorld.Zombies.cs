@@ -254,7 +254,9 @@ public partial class GameWorld
     public ZombieActor SpawnZombie(ZombieKind kind, int zone, Vector2 position)
     {
         int id = nextZombieId++;
-        ZombieActor zombie = new(this, id, kind, SeededRandom.From(id, 4).Int(0, 5), zone, false, ZombieGroup) { Position = position };
+        int look = SeededRandom.From(id, 4).Int(0, 5);
+        int outfit = ZombieOutfits.Roll(City.Zones[zone].District, kind, SeededRandom.From(id, 41).Float());
+        ZombieActor zombie = new(this, id, kind, ZombieOutfits.Variant(outfit, look), zone, false, ZombieGroup) { Position = position };
         Zombies[id] = zombie;
         EntityParent(zone).AddChild(zombie);
         zombie.Position = position;
@@ -514,7 +516,7 @@ public partial class GameWorld
         if (willHit)
         {
             PlaySound("hit", player.Position, player.Zone);
-            if (player.Bag.Wear(1))
+            if (GD.Randf() >= SkillRules.WearSaved(Skills.Level(SkillKind.Melee)) && player.Bag.Wear(1))
             {
                 PlaySound("break", player.Position, player.Zone);
             }

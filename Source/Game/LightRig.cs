@@ -21,13 +21,20 @@ public sealed partial class LightRig : Node2D
     /// <summary>Gets or sets whether interiors are lit as brightly as day outdoors, so automated runs can inspect their painting.</summary>
     public bool DebugBrightInteriors { get; set; }
 
+    /// <summary>Gets or sets whether the clock stands still, so a long automated tour keeps the hour it set.</summary>
+    public bool DebugFreezeClock { get; set; }
+
     /// <summary>Gets the ambient tint now applied to the world.</summary>
     public Color Ambient => modulate.Color;
 
     /// <summary>Advances the clock and eases the ambient tint toward the outdoor or indoor value; a boost lifts the indoor value toward warm lamp light.</summary>
     public void Update(float dt, bool indoors, bool snap, float interiorBoost = 0f, bool underground = false)
     {
-        Cycle.Advance(dt);
+        if (!DebugFreezeClock)
+        {
+            Cycle.Advance(dt);
+        }
+
         Color target = underground ? DayCycle.UndergroundAmbient : indoors ? (DebugBrightInteriors ? Cycle.Ambient : DayCycle.InteriorAmbientAt(Cycle.Hour).Lerp(new Color(0.9f, 0.84f, 0.66f), interiorBoost)) : Cycle.Ambient;
         if (!underground && (weatherGloom > 0f || weatherTint != Colors.White))
         {

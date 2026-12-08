@@ -26,7 +26,7 @@ public static class LockRules
 
     /// <summary>Returns whether a held item can pry a lock open.</summary>
     public static bool CanForceWith(string? heldId)
-        => heldId is "crowbar" or "hammer" or "screwdriver" or "tireiron" or "halligan";
+        => heldId is "crowbar" or "hammer" or "screwdriver" or "tireiron" or "halligan" or "pickaxe" or "rebarclub";
 
     /// <summary>Picks the method a bag allows for a lock. A key is used first, then the lockpick, then forcing; a safe only takes its own key.</summary>
     public static LockMethod MethodFor(LockKind kind, string keyId, Func<string, int> have, string? heldId)

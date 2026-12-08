@@ -268,7 +268,7 @@ public static class ArtLibrary
         => ($"p{def.Id}:{seed % 3}", () => InteriorArt.Prop(def.Id, seed % 3));
 
     private static (string Key, Func<PixelCanvas> Paint) StreetPropArt(string id, int seed)
-        => ($"sp{id}:{seed % 3}", () => StreetArt.Prop(id, seed % 3));
+        => ($"sp{id}:{seed % StreetArt.Variants(id)}", () => StreetArt.Prop(id, seed % StreetArt.Variants(id)));
 
     private static (string Key, Func<PixelCanvas> Paint) WallArt(RoomType room, int seed)
         => ($"w{room}:{seed % 4}", () => InteriorArt.Wall(room, seed % 4));
@@ -289,7 +289,7 @@ public static class ArtLibrary
                 SurvivorLook.HairColors[look.HairColor % SurvivorLook.HairColors.Length],
                 SurvivorLook.Skins[look.Skin % SurvivorLook.Skins.Length],
                 look.Female) with
-            { Headwear = look.Headwear, Accessory = look.Accessory, Helmet = look.Helmet, Vest = look.Vest, Seed = look.Shirt * 31 + look.Pant };
+            { Headwear = look.Headwear, Accessory = look.Accessory, Helmet = look.Helmet, Vest = look.Vest, Pack = look.Pack, Seed = look.Shirt * 31 + look.Pant };
             return Traced($"art survivor {weapon}", () => FigureSheet.Paint(figure, Enum.Parse<FigureWeapon>(weapon.ToString())));
         }
     );
@@ -298,7 +298,8 @@ public static class ArtLibrary
         => ($"z{kind}:{variant}", () =>
         {
             FigureKind figureKind = Enum.Parse<FigureKind>(kind.ToString());
-            return Traced($"art zombie {kind}", () => FigureSheet.Paint(FigureLook.RandomZombie(figureKind, (variant * 977) + 13), FigureWeapon.None));
+            FigureLook look = ZombieOutfits.Dress(FigureLook.RandomZombie(figureKind, (ZombieOutfits.LookOf(variant) * 977) + 13), ZombieOutfits.Wears(kind) ? ZombieOutfits.OutfitOf(variant) : 0);
+            return Traced($"art zombie {kind}", () => FigureSheet.Paint(look, FigureWeapon.None));
         }
     );
 

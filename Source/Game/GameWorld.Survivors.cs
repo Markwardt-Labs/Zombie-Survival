@@ -252,9 +252,16 @@ public partial class GameWorld
             farmCarry += Survivors.FarmYieldExact;
             int yield = (int)farmCarry;
             farmCarry -= yield;
+            bool stored = false;
             if (yield > 0)
             {
                 Manor.Deposit("beans", yield);
+                stored = true;
+            }
+
+            stored |= DepositProjectGoods();
+            if (stored)
+            {
                 BroadcastManor();
             }
         }

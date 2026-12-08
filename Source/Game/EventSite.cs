@@ -15,6 +15,12 @@ public sealed class EventSite
     /// <summary>Gets how long a site stays, in seconds.</summary>
     public static readonly float Lifetime = 900f;
 
+    /// <summary>The seed from which a crate is an airdrop: the number past it is the kind of supply.</summary>
+    public static readonly int AirdropSeed = 1000;
+
+    /// <summary>The seed from which a crate is a bag dropped by refugees.</summary>
+    public static readonly int BagSeed = 2000;
+
     public required int Id { get; init; }
 
     public required EventSiteKind Kind { get; init; }

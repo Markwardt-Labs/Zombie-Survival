@@ -113,7 +113,7 @@ public static class EconomyPlan
                 list.Add(new Purchase($"outposts{group}", $"Outposts for group {group}", group, barricade.ToDictionary(p => p.Key, p => p.Value * outposts), []));
             }
 
-            IEnumerable<BaseProject> inGroup = projects.Where(p => GroupOf(p) == group);
+            IEnumerable<BaseProject> inGroup = projects.Where(p => !p.Optional && GroupOf(p) == group);
             IEnumerable<BaseProject> ordered = group == 1 ? inGroup.OrderBy(p => Array.IndexOf(groupOne, p.Id)) : inGroup;
             foreach (BaseProject project in ordered)
             {

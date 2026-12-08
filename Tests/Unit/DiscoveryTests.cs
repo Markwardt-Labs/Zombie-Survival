@@ -383,10 +383,10 @@ public class DiscoveryTests(Node testScene) : TestClass(testScene)
         SkillRules.Shown(0).ShouldBeFalse();
         SkillRules.Shown(2).ShouldBeTrue();
         SkillRules.ShownPerks(SkillKind.Melee, 0).Count.ShouldBe(1);
-        SkillRules.ShownPerks(SkillKind.Melee, 4).Count.ShouldBe(1);
-        SkillRules.ShownPerks(SkillKind.Melee, 5).Count.ShouldBe(2);
-        SkillRules.ShownPerks(SkillKind.Melee, 5)[0].Level.ShouldBe(5);
-        SkillRules.ShownPerks(SkillKind.Melee, 10).Count.ShouldBe(2);
+        SkillRules.ShownPerks(SkillKind.Melee, 2).Count.ShouldBe(1);
+        SkillRules.ShownPerks(SkillKind.Melee, 3).Count.ShouldBe(2);
+        SkillRules.ShownPerks(SkillKind.Melee, 3)[0].Level.ShouldBe(3);
+        SkillRules.ShownPerks(SkillKind.Melee, 10).Count.ShouldBe(4);
     }
 
     [Test]

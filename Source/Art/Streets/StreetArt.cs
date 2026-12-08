@@ -101,7 +101,19 @@ public static class StreetArt
         {
             painters[id] = painter;
         }
+
+        foreach ((string id, Action<PixelCanvas, RandomNumberGenerator, int> painter) in StreetVarietyProps.Painters.Concat(StreetVarietyVehicles.Painters))
+        {
+            painters[id] = painter;
+        }
     }
+
+    /// <summary>The ids of the vehicles, which get many looks (paints and doors) because they are big and common.</summary>
+    private static readonly HashSet<string> vehicles = ["car_sedan", "car_wreck", "car_van", "truck", "burned_car", "taxi", "police_car", "ambulance", "mail_truck", "ice_cream_truck", "overturned_car", "tow_truck", "pickup", "motorcycle"];
+
+    /// <summary>Returns how many looks a prop is painted in: vehicles get 6, everything else 3. <see cref="ArtLibrary"/> reduces a placed prop's seed to this range, so the number of cached textures stays bounded.</summary>
+    public static int Variants(string propId)
+        => vehicles.Contains(propId) ? 6 : 3;
 
     /// <summary>Returns whether a prop id has a painter of its own.</summary>
     public static bool HasPainter(string propId)

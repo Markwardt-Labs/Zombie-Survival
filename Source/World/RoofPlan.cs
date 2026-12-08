@@ -57,6 +57,10 @@ public static class RoofPlan
     public static int ZombieCount(float roll)
         => roll < 0.55f ? 0 : roll < 0.78f ? 1 : roll < 0.92f ? 2 : 3;
 
+    /// <summary>Returns how many zombies wander a roof for a number of players: <see cref="ZombieCount(float)"/> scaled by the co-op factor.</summary>
+    public static int ZombieCount(float roll, int players)
+        => CoopRules.Scale(ZombieCount(roll), players);
+
     /// <summary>Returns the depth of the walkable roof of a kind of building from a roll between 0 and 1: about one row of rooms for most, two for the large kinds.</summary>
     public static int Depth(BuildingType type, float roll)
         => InteriorGenerator.IsLarge(type)

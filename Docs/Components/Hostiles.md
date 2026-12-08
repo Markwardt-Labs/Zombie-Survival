@@ -15,6 +15,8 @@ One organized rival group of human survivors, separate from the zombies. Zombies
 - Ambush: from group 3, when two or more players are in the same street within 500 px of each other, with a 10 minute cooldown (the first after 5 minutes) and a 30 percent chance on each check every 5 seconds, a leader and three or four raiders appear 400 to 520 px ahead of the party and go for them.
 - Camps: the enemy holds the Industrial Zone (from group 4) and Old Town (from group 5). `HostilePlanner` puts three to five camp members (the first a leader) around the building of the first source of each district from the seed. They stand guard, attack players within about 220 px of the post, chase no further than 380 px from it and walk back. They are placed when a player is within 1100 px in the street and removed again when nobody is within 1800 px; killed ones are never placed again.
 
+Hostile survivors, camps, ambushes and raiders do not scale with the number of players; only zombies do (`Docs/Components/Balance.md`).
+
 ## Control
 
 `HostileRoster.Control(district)` is true while any camp member of the district lives. `CampaignState.HeldByHostiles` is set to it, so `IsConnected` (and group completion) treats the sources of a held district as not connected. Killing every camp member frees the district. The killed camp ids and the count of lost outposts are saved in `SaveData.Hostiles`, sent in the welcome message and broadcast by `RpcHostileData` when a district is freed or an outpost lost. Districts the city does not have get no camp. Bands and timers are not saved.

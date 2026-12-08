@@ -212,6 +212,7 @@ public partial class GameWorld
 
     private void SpawnRouteZombies(int zone, float x, int count)
     {
+        count = CoopRules.Scale(count, Players.Count);
         for (int i = 0; i < count; i++)
         {
             Vector2? point = City.FindStreetPoint(spawnRandom, zone, new Vector2(x, CityMap.LaneY), 160f, 460f);

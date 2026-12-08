@@ -31,9 +31,9 @@ public static class BeaconPlan
         return BaseProjects.BeaconCount(built) >= 3 ? null : "Build the beacon tower, the siren array and the power link first";
     }
 
-    /// <summary>Returns the size of the raid: the whole city comes, more the more the base has grown.</summary>
-    public static int Count(int threat)
-        => Math.Min(160, 70 + (4 * threat));
+    /// <summary>Returns the size of the raid: the whole city comes, more the more the base has grown, and more for every player past the first (<see cref="CoopRules"/>).</summary>
+    public static int Count(int threat, int players = 1)
+        => CoopRules.Scale(Math.Min(160, 70 + (4 * threat)), players);
 
     /// <summary>Returns how many zombies a wave holds.</summary>
     public static int WaveSize(int total, int wave)

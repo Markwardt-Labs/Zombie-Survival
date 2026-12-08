@@ -72,7 +72,7 @@ public partial class GameWorld
             }
         }
 
-        int total = Difficulty.Zombies(ZombieRoster.Scale(sites.Count, group, sites.Count + 4, zone.District));
+        int total = Difficulty.Zombies(ZombieRoster.Scale(sites.Count, group, sites.Count + 4, zone.District, Players.Count));
         for (int i = sites.Count; i < total; i++)
         {
             sites.Add((sites[i % sites.Count].Kind, random.Range(200f, zone.Width - 200f)));

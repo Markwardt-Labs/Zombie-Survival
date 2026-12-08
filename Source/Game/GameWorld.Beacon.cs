@@ -64,7 +64,7 @@ public partial class GameWorld
             return;
         }
 
-        int total = BeaconPlan.Count(Campaign.Threat());
+        int total = BeaconPlan.Count(Campaign.Threat(), Players.Count);
         finalClock += dt;
         finalWaveTimer -= dt;
         if (finalWave < BeaconPlan.Waves && finalWaveTimer <= 0f)

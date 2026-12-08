@@ -33,6 +33,8 @@ Everything below is host authoritative: the host applies a change and tells ever
 - Settings and key bindings are client local and never sent; no host rule reads them.
 - Saved players: the host keeps the bag of each client (`remoteBags`, seeded with the saved bag when the client joins and updated by `RpcInventory`) and writes it to the save when the client leaves or the game is saved. Illness and tracking are kept as they were at join.
 
+Co-op scaling: only the host decides populations (`CoopRules.ZombieFactor` of `Players.Count` when a horde, a building, a roof, a lair, an event, a route ambush or a raid is made), and clients receive the zombies through the usual spawn messages, so no count is sent or agreed on.
+
 ## Verification
 
 Unit tests: `NetworkSyncTests` (welcome round trip with the searched set, secrets, caches, doors, sites and the returning player's bag, trap snapshot, trader and campfire JSON, shot payload, story id list, kept profile of a leaving client).

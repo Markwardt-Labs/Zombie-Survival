@@ -33,7 +33,7 @@ public static class ZombiePowers
         new() { Power = ZombiePower.SecondWind, Name = "Second Wind", Description = "Stamina comes back 50 percent faster.", Seconds = 100f, Cost = new() { ["adrenaline"] = 2, ["purified"] = 2, ["bar"] = 3 } },
         new() { Power = ZombiePower.LightFeet, Name = "Light Feet", Description = "Walking and running are 30 percent quieter.", Seconds = 90f, Cost = new() { ["cloth"] = 6, ["rope"] = 2, ["glue"] = 2 } },
         new() { Power = ZombiePower.StrongArms, Name = "Strong Arms", Description = "Melee damage up by 10 percent.", Seconds = 110f, Cost = new() { ["meal"] = 2, ["painkillers"] = 2, ["gears"] = 1 } },
-        new() { Power = ZombiePower.KeenEyes, Name = "Keen Eyes", Description = "Zombies must be 25 percent closer to notice you.", Seconds = 100f, Cost = new() { ["electronics"] = 3, ["battery"] = 2, ["bottle"] = 2 } },
+        new() { Power = ZombiePower.KeenEyes, Name = "Keen Eyes", Description = "Zombies must be 25 percent closer to notice you.", Seconds = 100f, Cost = new() { ["electronics"] = 3, ["battery"] = 2, ["bottle"] = 1 } },
         new() { Power = ZombiePower.QuickHands, Name = "Quick Hands", Description = "Searching takes 30 percent less time.", Seconds = 90f, Cost = new() { ["tape"] = 3, ["wire"] = 4, ["springs"] = 2 } },
         new() { Power = ZombiePower.IronStomach, Name = "Iron Stomach", Description = "Food and medicine heal 20 percent more.", Seconds = 110f, Cost = new() { ["soup"] = 3, ["tea"] = 3, ["antiseptic"] = 2, ["chemicals"] = 1 } },
         new() { Power = ZombiePower.PredatorInstinct, Name = "Predator Instinct", Description = "Melee reach up by 8.", Seconds = 150f, Cost = new() { ["medkit"] = 2, ["adrenaline"] = 1, ["chemicals"] = 2 } },

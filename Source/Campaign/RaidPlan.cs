@@ -13,9 +13,9 @@ public static class RaidPlan
     public static float Interval(int threat)
         => Math.Max(300f, 720f - (25f * threat));
 
-    /// <summary>Returns the number of raiders. A base with no threat is never raided.</summary>
-    public static int Count(int threat, int group)
-        => threat <= 0 ? 0 : Math.Min(36, ZombieRoster.Scale(4 + (2 * threat), group, 36));
+    /// <summary>Returns the number of raiders, more for every player past the first (<see cref="CoopRules"/>) with the cap of 36 scaled the same way. A base with no threat is never raided.</summary>
+    public static int Count(int threat, int group, int players = 1)
+        => threat <= 0 ? 0 : Math.Min(CoopRules.ScaleCap(36, players), ZombieRoster.Scale(4 + (2 * threat), group, 36, District.Suburbs, players));
 
     /// <summary>Returns how many raiders the defenders put down in one tick. Guards help even while the players fight, at half strength.</summary>
     public static int Kills(int defense, bool playersPresent)

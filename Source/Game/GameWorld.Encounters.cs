@@ -306,7 +306,7 @@ public partial class GameWorld
         }
 
         public void SpawnZombies(int zone, Vector2 around, int count, float min, float max)
-            => world.SpawnAround(zone, around, world.Difficulty.Zombies(count), min, max, true);
+            => world.SpawnAround(zone, around, world.Difficulty.Zombies(CoopRules.Scale(count, world.Players.Count)), min, max, true);
 
         public void SpawnRaiders(int zone, IReadOnlyList<Vector2> at)
         {

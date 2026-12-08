@@ -110,6 +110,21 @@ public static class ZombieRoster
         return Math.Max(count, Math.Min((int)MathF.Round(cap * density), (int)MathF.Round(count * DensityFactor(group) * density)));
     }
 
+    /// <summary>Scales a zombie count for the group, the district and the number of players: the co-op factor (<see cref="CoopRules.ZombieFactor(int)"/>) multiplies the group density and the cap alike. One player scales exactly as <see cref="Scale(int, int, int, District)"/>, and the result is never below it.</summary>
+    public static int Scale(int count, int group, int cap, District district, int players)
+    {
+        int single = Scale(count, group, cap, district);
+        if (players <= 1)
+        {
+            return single;
+        }
+
+        float density = DistrictDensity(district);
+        int ceiling = CoopRules.ScaleCap((int)MathF.Round(cap * density), players);
+        int dense = (int)MathF.Round(count * DensityFactor(group) * density * CoopRules.ZombieFactor(players), MidpointRounding.AwayFromZero);
+        return Math.Max(single, Math.Max(CoopRules.Scale(count, players), Math.Min(ceiling, dense)));
+    }
+
     /// <summary>Returns the share of zombies in a setting that are of the special kinds unlocked so far.</summary>
     public static float SpecialShare(ZombieSetting setting, int group)
     {

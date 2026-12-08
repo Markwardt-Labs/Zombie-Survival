@@ -248,7 +248,7 @@ public partial class GameWorld
         }
 
         AddSite(EventSiteKind.Crate, street, point.Value, "supply_crate");
-        SpawnAround(street, point.Value, Difficulty.Zombies(ZombieRoster.Scale(spawnRandom.Int(2, 5), ZombieGroup, 6, district)), 60f, 200f, false);
+        SpawnAround(street, point.Value, Difficulty.Zombies(ZombieRoster.Scale(spawnRandom.Int(2, 5), ZombieGroup, 6, district, Players.Count)), 60f, 200f, false);
         BroadcastSound("flare", street, point.Value);
         BroadcastSound("crash", street, point.Value);
         return true;
@@ -277,7 +277,7 @@ public partial class GameWorld
 
         (ZoneInfo cacheRoom, ContainerInfo cache) = spawnRandom.Pick(containers);
         eventCaches.Add(ContainerKey(cacheRoom.Id, cache.Id));
-        int count = Difficulty.Zombies(ZombieRoster.Scale(spawnRandom.Int(3, 6), ZombieGroup, 8, district));
+        int count = Difficulty.Zombies(ZombieRoster.Scale(spawnRandom.Int(3, 6), ZombieGroup, 8, district, Players.Count));
         for (int i = 0; i < count; i++)
         {
             Vector2? point = null;
@@ -326,7 +326,7 @@ public partial class GameWorld
         }
 
         Vector2 middle = new(x + (dir * 150f), y);
-        SpawnAround(street, middle, Difficulty.Zombies(ZombieRoster.Scale(spawnRandom.Int(4, 7), ZombieGroup, 9, district)), 20f, 170f, false);
+        SpawnAround(street, middle, Difficulty.Zombies(ZombieRoster.Scale(spawnRandom.Int(4, 7), ZombieGroup, 9, district, Players.Count)), 20f, 170f, false);
         BroadcastSound("break", street, middle);
         return true;
     }
@@ -343,7 +343,7 @@ public partial class GameWorld
             head = around.X - (migrationSign * 360f);
         }
 
-        int count = Difficulty.Zombies(ZombieRoster.Scale(spawnRandom.Int(8, 13), ZombieGroup, 18, district));
+        int count = Difficulty.Zombies(ZombieRoster.Scale(spawnRandom.Int(8, 13), ZombieGroup, 18, district, Players.Count));
         migrants.Clear();
         for (int i = 0; i < count; i++)
         {

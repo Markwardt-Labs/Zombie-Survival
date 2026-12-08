@@ -92,7 +92,7 @@ public partial class GameWorld
     {
         raidWarned = false;
         BuildingInfo building = City.Buildings[Campaign.Base];
-        int count = Difficulty.Raiders(RaidPlan.Count(Campaign.Threat(), ZombieGroup));
+        int count = Difficulty.Raiders(RaidPlan.Count(Campaign.Threat(), ZombieGroup, Players.Count));
         raiders.Clear();
         raidFought = PlayersAtBase();
         for (int i = 0; i < count; i++)

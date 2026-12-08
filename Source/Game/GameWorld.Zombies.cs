@@ -109,7 +109,7 @@ public partial class GameWorld
                     BroadcastPhase();
                     break;
                 case DirectorEventKind.SpawnSkirmish:
-                    SpawnSkirmish(Campaign.Beacon == BeaconPhase.Won ? Math.Max(1, directorEvent.Count / 3) : Difficulty.Zombies(ZombieRoster.Scale(directorEvent.Count, ZombieGroup, directorEvent.Count + 4, DeepestDistrict())));
+                    SpawnSkirmish(Campaign.Beacon == BeaconPhase.Won ? Math.Max(1, directorEvent.Count / 3) : Difficulty.Zombies(ZombieRoster.Scale(directorEvent.Count, ZombieGroup, directorEvent.Count + 4, DeepestDistrict(), Players.Count)));
                     break;
                 case DirectorEventKind.Scream when Campaign.Beacon != BeaconPhase.Won:
                     BroadcastScream();
@@ -212,7 +212,7 @@ public partial class GameWorld
     private void SpawnSkirmish(int count)
     {
         PlayerActor[] targets = Players.Values.Where(p => !p.Dead && City.Zones[p.Zone].IsStreetLike).ToArray();
-        if (targets.Length == 0 || Zombies.Count(z => z.Value.Alive && City.Zones[z.Value.Zone].IsStreetLike) > 70)
+        if (targets.Length == 0 || Zombies.Count(z => z.Value.Alive && City.Zones[z.Value.Zone].IsStreetLike) > CoopRules.ScaleCap(70, Players.Count))
         {
             return;
         }
@@ -315,9 +315,9 @@ public partial class GameWorld
         District district = City.Zones[building.Street].District;
         int count = building.Infestation switch
         {
-            Infestation.Few => Difficulty.Zombies(ZombieRoster.Scale(InfestationRules.Scaled(random.Int(2, 5), rooms), group, 7, district)),
-            Infestation.Hidden => Difficulty.Zombies(ZombieRoster.Scale(InfestationRules.Scaled(random.Int(2, 5), rooms), group, 7, district)),
-            Infestation.Horde => Difficulty.Zombies(ZombieRoster.Scale(InfestationRules.HordeCount(rooms), group, 24, district)),
+            Infestation.Few => Difficulty.Zombies(ZombieRoster.Scale(InfestationRules.Scaled(random.Int(2, 5), rooms), group, 7, district, Players.Count)),
+            Infestation.Hidden => Difficulty.Zombies(ZombieRoster.Scale(InfestationRules.Scaled(random.Int(2, 5), rooms), group, 7, district, Players.Count)),
+            Infestation.Horde => Difficulty.Zombies(ZombieRoster.Scale(InfestationRules.HordeCount(rooms), group, 24, district, Players.Count)),
             _ => 0,
         };
         HashSet<(int Zone, int Prop)> hidden = [];
@@ -378,7 +378,7 @@ public partial class GameWorld
 
         SeededRandom random = spawnRandom;
         int group = ZombieGroup;
-        int count = RoofPlan.ZombieCount(random.Float());
+        int count = RoofPlan.ZombieCount(random.Float(), Players.Count);
         for (int i = 0; i < count; i++)
         {
             ZombieKind kind = group >= 4 && random.Chance(0.25f) ? ZombieKind.Crawler : ZombieKind.Walker;

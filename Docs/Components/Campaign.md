@@ -44,7 +44,7 @@ Survivors are immune: zombie hits and gas never infect them and nobody turns int
 
 ## Raids
 
-While a base has any threat (project threat plus one per outpost) the host runs raids (`RaidPlan`, `GameWorld.Raids`): the first after about six minutes, then every 720 seconds minus 25 per threat point (floor 300). A 20 second warning is followed by 4 plus 2 per threat zombies (scaled by the group, at most 36) spawned in the base's street. Every six seconds the defense (project defense plus guard strength) puts some down, at half rate while players are at the base. After 100 seconds the rest leave. If none were fought by players and some are left alive the storage loses 8 to 30 percent of each item. A repelled raid pays scrap. Raid timers are not saved.
+While a base has any threat (project threat plus one per outpost) the host runs raids (`RaidPlan`, `GameWorld.Raids`): the first after about six minutes, then every 720 seconds minus 25 per threat point (floor 300). A 20 second warning is followed by 4 plus 2 per threat zombies (scaled by the group, at most 36, both multiplied by the co-op factor of the players in the game, so at most 90 with four) spawned in the base's street. Every six seconds the defense (project defense plus guard strength) puts some down, at half rate while players are at the base. After 100 seconds the rest leave. If none were fought by players and some are left alive the storage loses 8 to 30 percent of each item. A repelled raid pays scrap. Raid timers are not saved.
 
 ## Zombie powers
 

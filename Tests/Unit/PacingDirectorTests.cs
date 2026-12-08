@@ -83,6 +83,7 @@ public class PacingDirectorTests(Node testScene) : TestClass(testScene)
     public void SmallHordesAreSmallerThanLargeOnes()
     {
         PacingDirector.HordeSize(false, 10, 1).ShouldBeLessThan(PacingDirector.HordeSize(true, 4, 1));
-        PacingDirector.HordeSize(false, 10, 4).ShouldBeLessThan(30);
+        PacingDirector.HordeSize(false, 10, 4).ShouldBe(PacingDirector.HordeSize(false, 10, 1) * 5 / 2);
+        PacingDirector.HordeSize(false, 10, 2).ShouldBe(PacingDirector.HordeSize(false, 10, 1) * 3 / 2);
     }
 }

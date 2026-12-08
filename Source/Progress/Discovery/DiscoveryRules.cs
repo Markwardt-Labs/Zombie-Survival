@@ -6,7 +6,7 @@ public static class DiscoveryRules
     /// <summary>The number of recipes above which the crafting page offers filters; a short list needs none.</summary>
     public static readonly int FilterThreshold = 8;
 
-    private static readonly DiscoveryFlag[] journalFlags = [DiscoveryFlag.Notes, DiscoveryFlag.Requests, DiscoveryFlag.Awards, DiscoveryFlag.Hints, DiscoveryFlag.Radio, DiscoveryFlag.Jobs];
+    private static readonly DiscoveryFlag[] journalFlags = [DiscoveryFlag.Notes, DiscoveryFlag.Requests, DiscoveryFlag.Awards, DiscoveryFlag.Hints, DiscoveryFlag.Radio, DiscoveryFlag.Jobs, DiscoveryFlag.Pets];
 
     /// <summary>Returns whether a tab is shown. Character, Inventory and Settings always are.</summary>
     public static bool TabUnlocked(MenuTab tab, Discovery found)
@@ -34,11 +34,11 @@ public static class DiscoveryRules
             DiscoveryFlag.Map or DiscoveryFlag.SpecialPlace => MenuTab.Map,
             DiscoveryFlag.People => MenuTab.People,
             DiscoveryFlag.Base => MenuTab.Base,
-            DiscoveryFlag.Notes or DiscoveryFlag.Requests or DiscoveryFlag.Awards or DiscoveryFlag.Hints or DiscoveryFlag.Radio or DiscoveryFlag.Jobs => MenuTab.Journal,
+            DiscoveryFlag.Notes or DiscoveryFlag.Requests or DiscoveryFlag.Awards or DiscoveryFlag.Hints or DiscoveryFlag.Radio or DiscoveryFlag.Jobs or DiscoveryFlag.Pets => MenuTab.Journal,
             _ => null,
         };
 
-    /// <summary>Returns the flag that shows a page of the journal: 0 requests, 1 notes, 2 stats, 3 awards, 4 hints, 5 radio, 6 jobs.</summary>
+    /// <summary>Returns the flag that shows a page of the journal: 0 requests, 1 notes, 2 stats, 3 awards, 4 hints, 5 radio, 6 jobs, 7 pets.</summary>
     public static DiscoveryFlag SectionFlag(int section)
         => section switch
         {
@@ -48,16 +48,17 @@ public static class DiscoveryRules
             3 => DiscoveryFlag.Awards,
             4 => DiscoveryFlag.Hints,
             5 => DiscoveryFlag.Radio,
-            _ => DiscoveryFlag.Jobs,
+            6 => DiscoveryFlag.Jobs,
+            _ => DiscoveryFlag.Pets,
         };
 
     /// <summary>Returns whether a page of the journal is shown.</summary>
     public static bool SectionUnlocked(int section, Discovery found)
         => found.Has(SectionFlag(section));
 
-    /// <summary>Returns the pages of the journal that are shown, in the order of the side list: notes, requests, stats, awards, hints, radio, jobs.</summary>
+    /// <summary>Returns the pages of the journal that are shown, in the order of the side list: notes, requests, stats, awards, hints, radio, jobs, pets.</summary>
     public static IReadOnlyList<int> VisibleSections(Discovery found)
-        => new[] { 1, 0, 2, 3, 4, 5, 6 }.Where(s => SectionUnlocked(s, found)).ToList();
+        => new[] { 1, 0, 2, 3, 4, 5, 6, 7 }.Where(s => SectionUnlocked(s, found)).ToList();
 
     /// <summary>Returns the flags that holding an item raises.</summary>
     public static IEnumerable<DiscoveryFlag> FlagsOfItem(string id)

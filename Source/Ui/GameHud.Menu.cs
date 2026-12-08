@@ -108,7 +108,7 @@ public partial class GameHud
     public void TogglePeople()
         => ToggleTab(MenuTab.People);
 
-    /// <summary>Opens the journal on a page: 0 requests, 1 notes, 2 stats, 3 awards, 4 hints, 5 radio, 6 jobs.</summary>
+    /// <summary>Opens the journal on a page: 0 requests, 1 notes, 2 stats, 3 awards, 4 hints, 5 radio, 6 jobs, 7 pets.</summary>
     public void OpenJournalTab(int tab)
     {
         if (!world.IsUnlocked(MenuTab.Journal))
@@ -157,7 +157,7 @@ public partial class GameHud
     /// <summary>Returns the journal page to show for a wish: the page itself when it is shown, otherwise the first page that is.</summary>
     internal int ShownSection(int wish)
     {
-        int section = Math.Clamp(wish, 0, 6);
+        int section = Math.Clamp(wish, 0, 7);
         return DiscoveryRules.SectionUnlocked(section, world.Discoveries) ? section : DiscoveryRules.VisibleSections(world.Discoveries).Cast<int?>().FirstOrDefault() ?? section;
     }
 

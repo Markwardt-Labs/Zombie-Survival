@@ -66,6 +66,9 @@ public enum DiscoveryFlag
     /// <summary>A special place was found or told about, which shows the list of places on the map page.</summary>
     SpecialPlace,
 
+    /// <summary>A stray pet was befriended, which shows the Pets page of the journal.</summary>
+    Pets,
+
     /// <summary>Debug: everything is unlocked and every item counts as seen.</summary>
     Everything,
 }

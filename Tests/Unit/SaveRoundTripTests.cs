@@ -33,6 +33,24 @@ public class SaveRoundTripTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void PetsFollowingAndAtTheBaseSurviveTheSaveAndOldSavesHaveNone()
+    {
+        PetRoster roster = new();
+        roster.Add(1, PetSpecies.Cat, 4, "Tuxedo", "Ann", true);
+        roster.Add(2, PetSpecies.Canary, 1, "Sunny", "Ann", true);
+        roster.SendHome(2, "Ann", true).ShouldBeTrue();
+        SaveData saved = Again(new SaveData { Name = "pets", Pets = roster.ToData() });
+        PetRoster loaded = new();
+        loaded.Load(saved.Pets);
+        loaded.Find(1)!.Owner.ShouldBe("Ann");
+        loaded.Find(1)!.Variant.ShouldBe(4);
+        loaded.Find(2)!.AtBase.ShouldBeTrue();
+        loaded.FollowingCount("Ann").ShouldBe(1);
+        loaded.BaseCount.ShouldBe(1);
+        JsonSerializer.Deserialize<SaveData>("{\"Name\":\"old\"}", options)!.Pets.Members.ShouldBeEmpty();
+    }
+
+    [Test]
     public void ABedrollAndTheBarterLogAndTheMarketComeBackAsTheyWereSaved()
     {
         BedrollSave? bedroll = Again(new BedrollSave { Zone = 3, X = 120.5f, Y = 88f });

@@ -148,6 +148,7 @@ public sealed class Discovery
         When(facts.Awards > 0, DiscoveryFlag.Awards, quiet);
         When(facts.Hints > 0, DiscoveryFlag.Hints, quiet);
         When(facts.Contracts, DiscoveryFlag.Jobs, quiet);
+        When(facts.Pets > 0, DiscoveryFlag.Pets, quiet);
         When(facts.Kills > 0 || facts.Searched > 0, DiscoveryFlag.Stats, quiet);
         When(facts.RecipeKnown || facts.Crafted > 0 || facts.Projects > 0, DiscoveryFlag.Crafting, quiet);
         if (quiet && facts.PlaySeconds >= VeteranSeconds)

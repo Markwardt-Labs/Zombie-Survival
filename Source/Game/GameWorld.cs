@@ -126,6 +126,7 @@ public sealed partial class GameWorld : Node2D
         UpdateTransport();
         UpdateParty(dt);
         UpdateAnimals(dt);
+        UpdatePets(dt);
         UpdateForaging(dt);
         UpdateDefenders(dt);
         UpdateRanged(dt);

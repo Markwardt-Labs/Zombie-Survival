@@ -14,6 +14,9 @@ public enum InteractionImportance
     Route,
     TradeSystem,
     Trap,
+
+    /// <summary>A stray pet that can be befriended: the least important of all, because it is only company.</summary>
+    Pet,
 }
 
 /// <summary>One target that could own the action marker: how far its marker foot is from the player and what kind of action it is.</summary>
@@ -31,6 +34,10 @@ public static class InteractionPriority
     /// <summary>Returns whether a befriended dog gets the marker: it trails the player and so is always in reach, which means it only gets it when no other target is in reach.</summary>
     public static bool CompanionWins(bool otherTargetInReach)
         => !otherTargetInReach;
+
+    /// <summary>Returns whether a pet of the player gets the marker: pets are cosmetic company that trails the player, so they only get it when neither another target nor a dog is in reach.</summary>
+    public static bool PetWins(bool otherTargetInReach, bool companionInReach)
+        => !otherTargetInReach && !companionInReach;
 
     /// <summary>Returns the index of the winning candidate, or -1 when there are none.</summary>
     public static int Pick(IReadOnlyList<InteractionCandidate> candidates)

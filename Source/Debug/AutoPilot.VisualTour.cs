@@ -27,6 +27,11 @@ public partial class AutoPilot
             await TourDogs(world);
         }
 
+        if (only.Count > 0 && only.Contains("pets"))
+        {
+            await TourPets(world);
+        }
+
         if (only.Count > 0 && only.Contains("places"))
         {
             await TourPlaces(world);

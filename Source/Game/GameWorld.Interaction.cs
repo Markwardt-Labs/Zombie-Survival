@@ -143,7 +143,8 @@ public partial class GameWorld
     private Interaction? FindInteractionAt(ZoneInfo zone, Vector2 position, out bool isDoor)
     {
         Interaction? found = FindTargetAt(zone, position, out isDoor);
-        return InteractionPriority.CompanionWins(found != null) ? CompanionInteraction(zone, position) : found;
+        Interaction? companion = InteractionPriority.CompanionWins(found != null) ? CompanionInteraction(zone, position) : null;
+        return found ?? companion ?? (InteractionPriority.PetWins(found != null, companion != null) ? PetInteraction(zone, position) : null);
     }
 
     private Interaction? FindTargetAt(ZoneInfo zone, Vector2 position, out bool isDoor)
@@ -235,6 +236,7 @@ public partial class GameWorld
         Offer(RouteInteraction(zone, position), InteractionImportance.Route);
         Offer(TradeSystemsInteraction(zone, position), InteractionImportance.TradeSystem);
         Offer(TrapInteraction(zone, position), InteractionImportance.Trap);
+        Offer(PetStrayInteraction(zone, position), InteractionImportance.Pet);
         int index = InteractionPriority.Pick(candidates);
         return index < 0 ? null : found[index];
     }

@@ -156,6 +156,7 @@ public partial class GameWorld
         stats[PlayStat.FishCaught] = fish;
         stats[PlayStat.Gathered] = gathered;
         stats[PlayStat.DogsBefriended] = dogs;
+        stats[PlayStat.PetsBefriended] = Pets.EverBefriended;
         stats[PlayStat.SpittersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Spitter);
         stats[PlayStat.SappersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Sapper);
         stats[PlayStat.ContractsDone] = Contracts.Completed;

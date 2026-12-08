@@ -60,6 +60,9 @@ public sealed record DiscoveryFacts
     /// <summary>Gets the seconds played.</summary>
     public double PlaySeconds { get; init; }
 
+    /// <summary>Gets how many pets the local player has befriended and still keeps, with them or at the base.</summary>
+    public int Pets { get; init; }
+
     /// <summary>Gets the ids of the items the player holds or the base stores now.</summary>
     public IReadOnlyCollection<string> Items { get; init; } = [];
 }

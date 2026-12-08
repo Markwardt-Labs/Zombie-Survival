@@ -1,6 +1,6 @@
 # Journal
 
-The J key opens the Journal tab of the game menu (`JournalPage`, `Docs/Components/Menu.md`) with up to seven sub pages, each listed only once it has content (`Docs/Components/Discovery.md`) and with no counts in its name: the open survivor requests, the notes the player has read, the stats, awards and hints described in `Docs/Components/Progress.md`, the radio broadcasts of `Docs/Components/Story.md` and the Jobs tab of `Docs/Components/Contracts.md`.
+The J key opens the Journal tab of the game menu (`JournalPage`, `Docs/Components/Menu.md`) with up to eight sub pages, each listed only once it has content (`Docs/Components/Discovery.md`) and with no counts in its name: the open survivor requests, the notes the player has read, the stats, awards and hints described in `Docs/Components/Progress.md`, the radio broadcasts of `Docs/Components/Story.md` and the Jobs tab of `Docs/Components/Contracts.md`. A Pets page (`GameHud.BuildPets`, `Docs/Components/Pets.md`) is the last one and shows after the first pet.
 
 ## Survivor requests
 

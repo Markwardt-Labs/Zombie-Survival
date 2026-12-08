@@ -569,6 +569,7 @@ public partial class GameWorld
     private void HostSendNatureState(int peer)
     {
         RpcId(peer, nameof(RpcDogRoster), JsonSerializer.Serialize(Dogs.ToData()));
+        RpcId(peer, nameof(RpcPetRoster), JsonSerializer.Serialize(Pets.ToData()));
         RpcId(peer, nameof(RpcDogPack), PackToSync());
         RpcId(peer, nameof(RpcStrangers), StrangerPlan.Encode(strangers.Select(s => s.Spot)));
         RpcId(peer, nameof(RpcForageState), JsonSerializer.Serialize(Forage.ToData()));

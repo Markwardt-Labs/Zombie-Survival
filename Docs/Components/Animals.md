@@ -2,6 +2,8 @@
 
 Stray dogs that become companions or gate guards. Pure rules and data live in `Source/Animals/`, the art in `Source/Art/Animals/`, and the world glue in `GameWorld.Animals.cs`.
 
+Pets (cats, birds and the like) are a separate cosmetic system, see `Docs/Components/Pets.md`.
+
 ## Strays
 
 `DogPlanner` seeds one hungry stray in a street of every district after the suburbs (seven in all), on free ground chosen by `SpotFinder`, with a breed (shepherd, husky, mutt, hound, drawn as palette variants by `DogPalette`) and a name from the dog's seed. A stray sits in its street until it is befriended. Holding E for 3 seconds next to it while any cooked food or canned item is in the bag (`DogRules.Food`) spends one item and asks the host (`RpcDogAction("befriend")`). The host checks distance and food, and refuses when nobody has room.

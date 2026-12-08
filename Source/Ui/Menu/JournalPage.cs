@@ -71,6 +71,7 @@ public sealed class JournalPage(MenuContext context) : MenuPage(context)
                 3 => Hud.BuildAwards(),
                 4 => Hud.BuildHints(),
                 5 => Hud.BuildRadio(),
+                7 => Hud.BuildPets(),
                 _ => Hud.BuildContractsTab(),
             };
         }

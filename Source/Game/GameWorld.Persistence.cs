@@ -64,6 +64,7 @@ public partial class GameWorld
             StoryDone = storyDone.Order().ToList(),
             EndingSeen = endingSeen,
             Dogs = Dogs.ToData(),
+            Pets = Pets.ToData(),
             Forage = Forage.ToData(),
             Players = players,
         };
@@ -95,6 +96,7 @@ public partial class GameWorld
         HostileCamps.Load(save.Hostiles);
         Elites.Load(save.Elites);
         Dogs.Load(save.Dogs);
+        Pets.Load(save.Pets);
         Forage.Load(save.Forage);
         LoadEvents(save.Events);
         Requests.Load(save.Requests);

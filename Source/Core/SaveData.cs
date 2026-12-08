@@ -78,6 +78,9 @@ public sealed record SaveData
     /// <summary>Gets the befriended dogs.</summary>
     public DogData Dogs { get; init; } = new();
 
+    /// <summary>Gets the befriended pets, which are only company. Saves without it load with none.</summary>
+    public PetData Pets { get; init; } = new();
+
     /// <summary>Gets the plants picked, wrecks stripped, rain barrels and snares of the foraging places.</summary>
     public ForageData Forage { get; init; } = new();
 

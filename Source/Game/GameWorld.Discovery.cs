@@ -128,6 +128,7 @@ public partial class GameWorld
             Projects = Campaign.Projects.Count,
             RecipeKnown = Discoveries.Has(DiscoveryFlag.Crafting) || KnownRecipes().Count > 0,
             PlaySeconds = PlayedSeconds,
+            Pets = Pets.KeptBy(Local.DisplayName).Count,
         };
     }
 }

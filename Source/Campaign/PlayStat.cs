@@ -290,4 +290,7 @@ public enum PlayStat
 
     /// <summary>Projects of the ninth wave built.</summary>
     NinthProjects,
+
+    /// <summary>Stray pets befriended.</summary>
+    PetsBefriended,
 }

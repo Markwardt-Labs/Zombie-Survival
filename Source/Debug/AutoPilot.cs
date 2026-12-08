@@ -339,6 +339,9 @@ public sealed partial class AutoPilot : Node
             case "streetends":
                 await StreetEndsTour(world);
                 break;
+            case "pets":
+                await Pets(world);
+                break;
             case "combat":
                 await Combat(world);
                 break;

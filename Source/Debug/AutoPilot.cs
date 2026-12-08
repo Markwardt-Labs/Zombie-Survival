@@ -284,6 +284,9 @@ public partial class AutoPilot : Node
             case "indoorcam":
                 await IndoorCam(world);
                 break;
+            case "roomsight":
+                await RoomSightTour(world);
+                break;
             case "colliders":
                 await ColliderWalk(world);
                 break;

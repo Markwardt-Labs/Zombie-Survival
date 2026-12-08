@@ -196,7 +196,7 @@ public partial class GameWorld
             if (prop.Special != 0)
             {
                 Vector2 use = prop.UsePoint;
-                if (Math.Abs(use.X - position.X) <= (prop.Def.Width / 2f) + 8 && Math.Abs(use.Y - position.Y) <= 16)
+                if (Math.Abs(use.X - position.X) <= (prop.Def.Width / 2f) + 8 && Math.Abs(use.Y - position.Y) <= 16 && PointSeen(zone.Id, use))
                 {
                     return ManorInteraction((ManorSpecial)prop.Special);
                 }

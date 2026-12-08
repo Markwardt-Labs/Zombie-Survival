@@ -27,7 +27,7 @@ public partial class GameWorld
 
     private Interaction? SecretInteraction(ZoneInfo zone, Vector2 position)
     {
-        if (!zone.IsRoom || !secretsByZone.TryGetValue(zone.Id, out SecretPlan? plan) || IsSecretFound(plan.Building) || !SecretRooms.Reaches(plan, zone.Props[plan.PropIndex], position))
+        if (!zone.IsRoom || !secretsByZone.TryGetValue(zone.Id, out SecretPlan? plan) || IsSecretFound(plan.Building) || !SecretRooms.Reaches(plan, zone.Props[plan.PropIndex], position) || !PointSeen(zone.Id, zone.Props[plan.PropIndex].UsePoint))
         {
             return null;
         }

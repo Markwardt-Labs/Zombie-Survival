@@ -51,15 +51,19 @@ public partial class GameWorld
     public void DebugCloseDoor(int doorId)
         => Door(doorId).Open = false;
 
-    /// <summary>Spawns aggressive walkers at a place in a zone, for automated runs.</summary>
-    public void DebugSpawnAt(int zone, Vector2 position, int count)
+    /// <summary>Spawns walkers at a place in a zone, aggressive unless told otherwise, for automated runs.</summary>
+    public void DebugSpawnAt(int zone, Vector2 position, int count, bool aggro = true)
     {
         for (int i = 0; i < count; i++)
         {
             ZombieActor zombie = SpawnZombie(ZombieKind.Walker, zone, position + new Vector2(i * 20, (i % 3) * 8));
-            zombie.Aggro = true;
+            zombie.Aggro = aggro;
         }
     }
+
+    /// <summary>Counts the zombies of a zone that are drawn right now, for automated runs.</summary>
+    public int DebugDrawnZombies(int zone)
+        => ZombiesInZone(zone).Count(z => z.Visible);
 
     /// <summary>Counts the zombies inside the rooms of a building, for automated runs.</summary>
     public int ZombiesInBuilding(BuildingInfo building)

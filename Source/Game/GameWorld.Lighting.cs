@@ -13,6 +13,10 @@ public partial class GameWorld
     /// <summary>Gets the scene lighting and the clock of the city.</summary>
     public LightRig Lighting => lighting;
 
+    /// <summary>Returns whether the local player sees a point of a zone: it is in their room or one joined by an open door. Interaction prompts only name things that pass this.</summary>
+    public bool PointSeen(int zone, Vector2 point)
+        => !views.TryGetValue(zone, out ZoneView? view) || view.Sees(point);
+
     private void SetupLighting()
     {
         AddChild(lighting);
@@ -26,6 +30,7 @@ public partial class GameWorld
         lightingSnap = false;
         ZoneView view = EnsureView(Local.Zone);
         view.UpdateLighting(lighting);
+        view.UpdateSight(Local.Position, !Local.Dead);
         view.UpdateParallax(camera.Position.X);
         if (IsHost && HasPeers)
         {

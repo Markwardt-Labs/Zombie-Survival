@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>A zombie. On the host it thinks and fights; on other machines it only follows snapshots.</summary>
-public partial class ZombieActor : Node2D
+public partial class ZombieActor : Node2D, ISightHideable
 {
     private readonly ActorSprite sprite = new();
 
@@ -16,6 +16,8 @@ public partial class ZombieActor : Node2D
     private float thinkTimer;
 
     private float stateTime;
+
+    private bool sightHidden;
 
     private float attackTimer;
 
@@ -433,6 +435,13 @@ public partial class ZombieActor : Node2D
         }
     }
 
+    /// <summary>Hides or shows the zombie because it stands in a room the local player does not see; a zombie in a hiding place stays hidden either way.</summary>
+    public void SetSightHidden(bool hidden)
+    {
+        sightHidden = hidden;
+        Visible = !InHiding && !hidden;
+    }
+
     /// <summary>Wakes a hidden or lying zombie.</summary>
     public void Wake()
     {
@@ -442,7 +451,7 @@ public partial class ZombieActor : Node2D
         }
 
         InHiding = false;
-        Visible = true;
+        Visible = !sightHidden;
         SetState(ZombieState.Rising);
         world.PlaySound("groan", Position, Zone);
     }
@@ -451,7 +460,7 @@ public partial class ZombieActor : Node2D
     public void MakeDormant(bool hidden)
     {
         InHiding = hidden;
-        Visible = !hidden;
+        Visible = !hidden && !sightHidden;
         State = ZombieState.Dormant;
         sprite.Play(AnimClip.Die, true);
         sprite.Step(2f);

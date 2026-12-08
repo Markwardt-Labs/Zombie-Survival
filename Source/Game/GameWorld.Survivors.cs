@@ -125,7 +125,7 @@ public partial class GameWorld
         {
             survivorActors.TryGetValue(encounter.Id, out SurvivorActor? figure);
             Vector2 spot = figure?.Position ?? encounter.Position;
-            if (Survivors.IsGone(encounter.Id) || !EncounterVisible(encounter) || figure is { Dead: true } or { Down: true } || Math.Abs(spot.X - position.X) > 30f || Math.Abs(spot.Y - position.Y) > 20f)
+            if (Survivors.IsGone(encounter.Id) || !EncounterVisible(encounter) || figure is { Dead: true } or { Down: true } || !PointSeen(zone.Id, spot) || Math.Abs(spot.X - position.X) > 30f || Math.Abs(spot.Y - position.Y) > 20f)
             {
                 continue;
             }

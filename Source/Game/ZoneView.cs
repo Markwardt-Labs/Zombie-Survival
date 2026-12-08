@@ -57,10 +57,11 @@ public sealed partial class ZoneView : Node2D
         return sprite;
     }
 
-    private void AddGateVisual(GateInfo gate, GateStyle style, Vector2 foot, Rect2 hole, Vector2 spriteOffset, bool flip = false, Node2D? parent = null)
+    private GateVisual AddGateVisual(GateInfo gate, GateStyle style, Vector2 foot, Rect2 hole, Vector2 spriteOffset, bool flip = false, Node2D? parent = null)
     {
         GateVisual visual = new(style, world.Door(gate.DoorId), hole, spriteOffset, flip) { Position = foot };
         (parent ?? Entities).AddChild(visual);
+        return visual;
     }
 
     private void AddShadowed(Texture2D texture, Vector2 foot, int footWidth, bool flip, Node2D? parent = null)

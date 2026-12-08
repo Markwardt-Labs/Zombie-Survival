@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>A survivor: the local player reads input, remote ones follow what the network says.</summary>
-public partial class PlayerActor : Node2D
+public partial class PlayerActor : Node2D, ISightHideable
 {
     public static readonly float MaxHealth = 100f;
 
@@ -18,6 +18,8 @@ public partial class PlayerActor : Node2D
     private float staminaDelay;
 
     private float hurtTime;
+
+    private bool sightHidden;
 
     private float slowTime;
 
@@ -74,8 +76,15 @@ public partial class PlayerActor : Node2D
     public void SetHidden(bool hidden)
     {
         IsHiding = hidden && !Dead;
-        Visible = !IsHiding;
+        Visible = !IsHiding && !sightHidden;
         UpdateBeam();
+    }
+
+    /// <summary>Hides or shows the player because they stand in a room the local player does not see.</summary>
+    public void SetSightHidden(bool hidden)
+    {
+        sightHidden = hidden;
+        Visible = !IsHiding && !hidden;
     }
 
     public Inventory Bag { get; } = new();

@@ -4,7 +4,9 @@ public sealed partial class ZoneView
 {
     private void BuildRoom()
     {
-        AddChild(new DrawLayer(PaintRoom, -2));
+        InitSight();
+        floorLayer = new DrawLayer(PaintRoom, -2);
+        AddChild(floorLayer);
         AddChild(Entities);
         foreach (PlacedProp prop in Zone.Props)
         {
@@ -36,9 +38,12 @@ public sealed partial class ZoneView
             holder.AddChild(sprite);
             AddSecretOverlay(prop, holder, sprite);
             Entities.AddChild(holder);
+            Bind(holder, holder.Position.X, holder.Position.Y, prop.Def.Placement is PropPlacement.Wall or PropPlacement.Flat ? null : prop);
             if (prop.Def.Id == "manor_fireplace")
             {
-                AddFire(Entities, new Vector2(prop.X, prop.FootY + 3f), 150f, 1.4f, false, 3).Position += new Vector2(0f, 20f);
+                FireLight fire = AddFire(Entities, new Vector2(prop.X, prop.FootY + 3f), 150f, 1.4f, false, 3);
+                fire.Position += new Vector2(0f, 20f);
+                Bind(fire, prop.X, prop.FootY);
             }
         }
 
@@ -47,6 +52,8 @@ public sealed partial class ZoneView
             RoomWindow window = new(Zone, info);
             roomWindows.Add(window);
             AddChild(window);
+            Vector2 at = WindowPoint(Zone, info);
+            Bind(window, at.X, at.Y);
         }
 
         foreach (GateInfo gate in Zone.Gates)
@@ -63,24 +70,27 @@ public sealed partial class ZoneView
         switch (gate.Side)
         {
             case GateSide.North when gate.IsStairs:
-                Entities.AddChild(new StairsVisual(gate.Kind == GateKind.StairsUp, world.Door(gate.DoorId)) { Position = new Vector2(gate.Position, ZoneInfo.FloorTop + 2) });
+                StairsVisual stairs = new(gate.Kind == GateKind.StairsUp, world.Door(gate.DoorId)) { Position = new Vector2(gate.Position, ZoneInfo.FloorTop + 2) };
+                Entities.AddChild(stairs);
+                Bind(stairs, gate.Position, ZoneInfo.FloorTop + 2);
                 break;
             case GateSide.North:
-                AddGateVisual(gate, GateStyle.WallDoor, new Vector2(gate.Position, ZoneInfo.FloorTop + 2), new Rect2(-14, -46, 28, 46), new Vector2(-18, -56));
+                Bind(AddGateVisual(gate, GateStyle.WallDoor, new Vector2(gate.Position, ZoneInfo.FloorTop + 2), new Rect2(-14, -46, 28, 46), new Vector2(-18, -56)), gate.Position, ZoneInfo.FloorTop + 2);
                 break;
             case GateSide.South:
-                AddGateVisual(gate, GateStyle.WallPatch, new Vector2(gate.Position, bottom), new Rect2(-20, -12, 40, 8), Vector2.Zero);
+                Bind(AddGateVisual(gate, GateStyle.WallPatch, new Vector2(gate.Position, bottom), new Rect2(-20, -12, 40, 8), Vector2.Zero), gate.Position, bottom);
                 break;
         }
     }
 
     private void AddPartitions()
     {
-        foreach (Doorway doorway in Zone.Doorways)
+        for (int index = 0; index < Zone.Doorways.Count; index++)
         {
+            Doorway doorway = Zone.Doorways[index];
             if (doorway.Horizontal)
             {
-                AddCrossWall(doorway);
+                AddCrossWall(doorway, index);
                 continue;
             }
 
@@ -90,15 +100,15 @@ public sealed partial class ZoneView
             float gapBottom = doorway.Y + doorway.HalfWidth;
             for (float y = top + WallSlice.Step; y <= gapTop + 0.5f; y += WallSlice.Step)
             {
-                Entities.AddChild(new WallSlice(false) { Position = new Vector2(doorway.X, y) });
+                AddPiece(new WallSlice(false) { Position = new Vector2(doorway.X, y) }, index);
             }
 
-            Entities.AddChild(new WallSlice(true) { Position = new Vector2(doorway.X, gapTop) });
-            Entities.AddChild(new WallSlice(true) { Position = new Vector2(doorway.X, gapBottom) });
-            AddDoorFace(doorway);
+            AddPiece(new WallSlice(true) { Position = new Vector2(doorway.X, gapTop) }, index);
+            AddPiece(new WallSlice(true) { Position = new Vector2(doorway.X, gapBottom) }, index);
+            AddDoorFace(doorway, index);
             for (float y = gapBottom + WallSlice.Step; y < bottom + WallSlice.Step; y += WallSlice.Step)
             {
-                Entities.AddChild(new WallSlice(false) { Position = new Vector2(doorway.X, Math.Min(y, bottom)) });
+                AddPiece(new WallSlice(false) { Position = new Vector2(doorway.X, Math.Min(y, bottom)) }, index);
             }
         }
     }
@@ -112,7 +122,7 @@ public sealed partial class ZoneView
         }
 
         (float X, float FootY)? spot = world.PropSpot(Zone.Id, prop);
-        holder.Visible = spot != null;
+        holder.Visible = spot != null && PropSeen(prop.Index);
         if (spot == null)
         {
             return;
@@ -129,34 +139,41 @@ public sealed partial class ZoneView
         tween.TweenProperty(holder, "position", target, 1.6).SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
     }
 
-    private void AddDoorFace(Doorway doorway)
+    /// <summary>Adds a piece of a partition wall or its door, which is seen while either room beside the doorway is.</summary>
+    private void AddPiece(Node2D piece, int doorway)
+    {
+        Entities.AddChild(piece);
+        BindDoorway(piece, doorway);
+    }
+
+    private void AddDoorFace(Doorway doorway, int index)
     {
         DoorState door = world.Door(doorway.DoorId);
         float back = doorway.Y - doorway.HalfWidth;
-        Entities.AddChild(new DoorFace(door, doorway.HalfWidth * 2f, doorway.DoorId) { Position = new Vector2(doorway.X, doorway.Y + doorway.HalfWidth) });
-        Entities.AddChild(new DoorLeaf(door, doorway.Swing, doorway.DoorId) { Position = new Vector2(doorway.X, back + DoorFace.FootOffset) });
+        AddPiece(new DoorFace(door, doorway.HalfWidth * 2f, doorway.DoorId) { Position = new Vector2(doorway.X, doorway.Y + doorway.HalfWidth) }, index);
+        AddPiece(new DoorLeaf(door, doorway.Swing, doorway.DoorId) { Position = new Vector2(doorway.X, back + DoorFace.FootOffset) }, index);
     }
 
-    private void AddCrossWall(Doorway doorway)
+    private void AddCrossWall(Doorway doorway, int index)
     {
         float y = doorway.Y + 5f;
         float gapLeft = doorway.X - doorway.HalfWidth;
         float gapRight = doorway.X + doorway.HalfWidth;
         if (gapLeft > doorway.From)
         {
-            Entities.AddChild(new CrossWall(gapLeft - doorway.From, false) { Position = new Vector2(doorway.From, y) });
+            AddPiece(new CrossWall(gapLeft - doorway.From, false) { Position = new Vector2(doorway.From, y) }, index);
         }
 
         if (doorway.To > gapRight)
         {
-            Entities.AddChild(new CrossWall(doorway.To - gapRight, false) { Position = new Vector2(gapRight, y) });
+            AddPiece(new CrossWall(doorway.To - gapRight, false) { Position = new Vector2(gapRight, y) }, index);
         }
 
-        Entities.AddChild(new CrossWall(8f, true) { Position = new Vector2(gapLeft - 8f, y) });
-        Entities.AddChild(new CrossWall(8f, true) { Position = new Vector2(gapRight, y) });
+        AddPiece(new CrossWall(8f, true) { Position = new Vector2(gapLeft - 8f, y) }, index);
+        AddPiece(new CrossWall(8f, true) { Position = new Vector2(gapRight, y) }, index);
         DoorState door = world.Door(doorway.DoorId);
-        Entities.AddChild(new CrossDoorLeaf(door, doorway.HalfWidth * 2f, doorway.Swing, doorway.DoorId) { Position = new Vector2(gapLeft, y - 1f) });
-        Entities.AddChild(new CrossDoor(door, doorway.HalfWidth * 2f, doorway.Swing) { Position = new Vector2(gapLeft, y) });
+        AddPiece(new CrossDoorLeaf(door, doorway.HalfWidth * 2f, doorway.Swing, doorway.DoorId) { Position = new Vector2(gapLeft, y - 1f) }, index);
+        AddPiece(new CrossDoor(door, doorway.HalfWidth * 2f, doorway.Swing) { Position = new Vector2(gapLeft, y) }, index);
     }
 
     private void PaintRoom(DrawLayer layer)
@@ -196,5 +213,6 @@ public sealed partial class ZoneView
         layer.DrawRect(new Rect2(width - 12, 0, 12, Zone.Height), side);
         layer.DrawRect(new Rect2(12, 0, 2, Zone.Height - strip.GetHeight()), new Color(0.3f, 0.26f, 0.3f));
         layer.DrawRect(new Rect2(width - 14, 0, 2, Zone.Height - strip.GetHeight()), new Color(0.3f, 0.26f, 0.3f));
+        PaintHiddenRooms(layer);
     }
 }

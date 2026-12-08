@@ -18,7 +18,7 @@ public partial class GameWorld
         float bestScore = float.MaxValue;
         foreach (ContainerInfo container in zone.Containers)
         {
-            if (searchedSet.Contains(ContainerKey(zone.Id, container.Id)))
+            if (searchedSet.Contains(ContainerKey(zone.Id, container.Id)) || !PointSeen(zone.Id, container.UsePoint))
             {
                 continue;
             }

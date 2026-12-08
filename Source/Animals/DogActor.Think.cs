@@ -163,7 +163,7 @@ public sealed partial class DogActor
         if (thinkTimer <= 0f)
         {
             thinkTimer = 0.2f + (random.Float() * 0.08f);
-            Scan(anchor, leash, holding ? DogCommandRules.LeashFor(Command) : AtBase ? 90f : DogRules.EngageRadius);
+            Scan(anchor, leash, holding ? DogCommandRules.LeashFor(Command) : AtBase ? 90f : DogRules.EngageRadius, owner == null ? 0 : world.SkillsOf(owner.PeerId).Level(SkillKind.Stealth));
         }
 
         if (target != null && (!IsInstanceValid(target) || !target.Targetable || !world.Zombies.ContainsKey(target.Id)))
@@ -292,21 +292,35 @@ public sealed partial class DogActor
         scratchTimer = 0.2f;
     }
 
-    private void Scan(Vector2 anchor, float leash, float engageRange)
+    private void Scan(Vector2 anchor, float leash, float engageRange, int stealth)
     {
         ZombieActor? nearest = null;
         float best = float.MaxValue;
         ZombieActor? engage = null;
         float bestEngage = float.MaxValue;
+        bool warned = false;
         foreach (ZombieActor zombie in world.ZombiesInZone(Zone))
         {
+            if (zombie.State == ZombieState.Dormant && zombie.Kind == ZombieKind.Lurker && !zombie.InHiding && DogTricks.WarnsOfLurkers(stealth) && world.Zombies.ContainsKey(zombie.Id))
+            {
+                float lying = Math.Abs(zombie.Position.X - Position.X) + (Math.Abs(zombie.Position.Y - Position.Y) * 2f);
+                if (lying <= DogTricks.LurkerWarnRadius(stealth) && lying < best)
+                {
+                    best = lying;
+                    nearest = zombie;
+                    warned = true;
+                }
+
+                continue;
+            }
+
             if (!zombie.Targetable || zombie.InHiding || !world.Zombies.ContainsKey(zombie.Id))
             {
                 continue;
             }
 
             float distance = Math.Abs(zombie.Position.X - Position.X) + (Math.Abs(zombie.Position.Y - Position.Y) * 2f);
-            if (distance <= DogRules.BarkRadius && distance < best)
+            if (distance <= DogTricks.BarkRadius(stealth) && distance < best)
             {
                 best = distance;
                 nearest = zombie;
@@ -342,6 +356,10 @@ public sealed partial class DogActor
             SetClip(DogClip.Bark);
             clipLeft = 0.55f;
             world.DogBarked(this);
+            if (warned && nearest.State == ZombieState.Dormant)
+            {
+                world.DogTrick(this, "dogyip");
+            }
         }
     }
 
@@ -392,7 +410,7 @@ public sealed partial class DogActor
         if (sniffTimer <= 0f)
         {
             sniffTimer = 0.4f;
-            Vector2? spot = world.DogSniffTarget(this);
+            Vector2? spot = world.DogSniffTarget(this, owner);
             if (spot != null && ignoredSpot != null && ignoreLeft > 0f && ignoredSpot.Value.DistanceTo(spot.Value) < 6f)
             {
                 spot = null;
@@ -401,6 +419,11 @@ public sealed partial class DogActor
             if (sniffSpot != null && (spot == null || sniffSpot.Value.DistanceTo(spot.Value) > 6f || !DogSniff.Keeps(owner.Position, sniffSpot.Value)))
             {
                 sniffSpot = null;
+            }
+
+            if (sniffSpot == null && spot != null)
+            {
+                world.DogTrick(this, "dogsniffs");
             }
 
             sniffSpot ??= spot;

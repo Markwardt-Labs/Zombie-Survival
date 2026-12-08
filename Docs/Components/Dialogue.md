@@ -50,3 +50,7 @@ A "Still more." choice on the third page leads to `lore.deep` with 15 topics (`D
 ## Sixth wave lore
 
 `lore.late` (reached from the fifth page with "Beyond that") holds 15 topics: the three new dead, honey, boots, oats, tin, flares, horns, sirens, floodlights, the garrison, the radio network, farmland and the medic's bag. Four places (apiary, cobbler, mill, tinsmith) add counters through `AddSixthService`.
+
+## Seventh wave lore and rumors
+
+`lore.last` (reached from `lore.late` with "One more handful") holds 15 topics: reach and quiet weapons, heavy blows, coats, oilskins, heat, plate that rings, stimulants, syrups, wise dogs, quiet days, inspections, factions, the ten day rhythm and the days after the beacon. Three more rumors point at real features of the world: a hidden stash (the nearest unfound), the dark of the subway and the manor. Six new places add six service trees (`AddSeventhService`).

@@ -7,10 +7,10 @@ public static class DogSniff
     public static readonly float LoseInterest = 220f;
 
     /// <summary>Returns the nearest of the spots within the sniffing radius of the dog, or null.</summary>
-    public static Vector2? Nearest(Vector2 dog, IEnumerable<Vector2> spots)
+    public static Vector2? Nearest(Vector2 dog, IEnumerable<Vector2> spots, float radius = -1f)
     {
         Vector2? best = null;
-        float bestDistance = DogRules.SniffRadius;
+        float bestDistance = radius < 0f ? DogRules.SniffRadius : radius;
         foreach (Vector2 spot in spots)
         {
             float distance = dog.DistanceTo(spot);

@@ -39,7 +39,7 @@ public partial class GameWorld
     /// <summary>Runs the raid timer, the raid itself and its outcome (host only).</summary>
     private void HostRaidTick(float dt)
     {
-        if (Campaign.Base < 0 || Campaign.Threat() <= 0 || Campaign.Beacon != BeaconPhase.Idle)
+        if (Campaign.Base < 0 || Campaign.Threat() <= 0 || !AftermathRules.RaidsComeIn(Campaign.Beacon))
         {
             return;
         }
@@ -138,7 +138,7 @@ public partial class GameWorld
         raidWarned = false;
         BuildingInfo building = City.Buildings[Campaign.Base];
         RaidType type = raidType;
-        int count = NightRules.Raiders(RaidTypeRules.Count(type, Difficulty.Raiders(RaidPlan.Count(Campaign.Threat(), ZombieGroup, Players.Count))), CampfireRules.IsNight(lighting.Cycle.Hour), Defense, Campaign.HasProject(BaseProjects.Floodlights));
+        int count = (int)MathF.Max(1f, MathF.Round(FactionRules.RaidFactor(WardenRank) * SpecialistEffects.RaidFactor(HasSpecialist(Specialist.Demolitions)) * NightRules.Raiders(AftermathRules.Raiders(RaidTypeRules.Count(type, Difficulty.Raiders(EscalationRules.Raiders(RaidPlan.Count(Campaign.Threat(), ZombieGroup, Players.Count), DayNumber))), Campaign.Beacon), CampfireRules.IsNight(lighting.Cycle.Hour), Defense, Campaign.HasProject(BaseProjects.Floodlights))));
         raiders.Clear();
         raidCallers.Clear();
         raidWaves.Clear();
@@ -280,7 +280,8 @@ public partial class GameWorld
         raidSize = 0;
         raidWarned = false;
         raidFought |= PlayersAtBase();
-        raidTimer = Difficulty.RaidInterval(RaidPlan.Interval(Campaign.Threat()));
+        raidTimer = AftermathRules.RaidInterval(Difficulty.RaidInterval(RaidPlan.Interval(Campaign.Threat())) * EscalationRules.IntervalFactor(DayNumber), Campaign.Beacon);
+        lastRaidDay = DayNumber;
         if (total == 0)
         {
             return;
@@ -293,6 +294,11 @@ public partial class GameWorld
             BroadcastCue("repelled");
             NoteProgress(ProgressEvent.RaidRepelled);
             NoteRaidRepelled(raidType);
+            if (Campaign.Beacon == BeaconPhase.Won)
+            {
+                CountLiving("aftermathraids");
+            }
+
             HostRaidHeld();
             return;
         }

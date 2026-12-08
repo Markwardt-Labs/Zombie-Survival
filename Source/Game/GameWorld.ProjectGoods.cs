@@ -12,6 +12,12 @@ public partial class GameWorld
 
     private float beanCarry;
 
+    private float ciderCarry;
+
+    private float porkCarry;
+
+    private float chamomileCarry;
+
     /// <summary>Puts what the rain collector and the greenhouse made in this harvest into the storage (host only) and returns whether anything went in.</summary>
     private bool DepositProjectGoods()
     {
@@ -21,6 +27,9 @@ public partial class GameWorld
         herbCarry += ProjectGoods.Herbs(Campaign.HasProject(BaseProjects.Greenhouse)) + ProjectGoods.ExpansionHerbs(Campaign.HasProject(BaseProjects.FarmExpansion));
         honeyCarry += ProjectGoods.Honey(Campaign.HasProject(BaseProjects.Apiary));
         beanCarry += ProjectGoods.ExtraBeans(Campaign.HasProject(BaseProjects.RootCellar), Campaign.HasProject(BaseProjects.FarmExpansion));
+        ciderCarry += ProjectGoods.Cider(Campaign.HasProject(BaseProjects.CiderPress));
+        porkCarry += ProjectGoods.Pork(Campaign.HasProject(BaseProjects.SaltBox));
+        chamomileCarry += ProjectGoods.Chamomile(Campaign.HasProject(BaseProjects.HerbLoft));
         bool stored = false;
         int water = (int)waterCarry;
         if (water > 0)
@@ -58,6 +67,19 @@ public partial class GameWorld
             Manor.Deposit("honey", honey);
             stored = true;
         }
+
+        foreach ((string item, int amount) in new[] { ("hardcider", (int)ciderCarry), ("saltpork", (int)porkCarry), ("chamomile", (int)chamomileCarry) })
+        {
+            if (amount > 0)
+            {
+                Manor.Deposit(item, amount);
+                stored = true;
+            }
+        }
+
+        ciderCarry -= (int)ciderCarry;
+        porkCarry -= (int)porkCarry;
+        chamomileCarry -= (int)chamomileCarry;
 
         int beans = (int)beanCarry;
         if (beans > 0)

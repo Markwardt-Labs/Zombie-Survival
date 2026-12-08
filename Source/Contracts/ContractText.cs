@@ -37,6 +37,12 @@ public static class ContractText
             ContractKind.Resupply => "Resupply",
             ContractKind.Stakeout => "Stakeout",
             ContractKind.Cache => "Dig up a cache",
+            ContractKind.Canvass => "Canvass",
+            ContractKind.Cull => "Cull",
+            ContractKind.Haul => "Haul",
+            ContractKind.Vigil => "Night vigil",
+            ContractKind.Courier => "Courier run",
+            ContractKind.Reclaim => "Reclaim",
             _ => "Salvage",
         };
 
@@ -65,6 +71,12 @@ public static class ContractText
             ContractKind.Resupply => $"Resupply the board with {job.Count} {Plural(job.Item, job.Count)}",
             ContractKind.Stakeout => $"Watch a corner of {DistrictName(job.District)} for {job.Count} seconds",
             ContractKind.Cache => $"Dig up a buried cache in {DistrictName(job.District)}",
+            ContractKind.Canvass => $"Canvass {DistrictName(job.District)}: {job.Spots.Count} doors",
+            ContractKind.Cull => $"Cull {job.Count} of the dead in {DistrictName(job.District)}",
+            ContractKind.Haul => $"Haul {job.Count} {Plural(job.Item, job.Count)} to a board",
+            ContractKind.Vigil => $"Keep vigil at a corner of {DistrictName(job.District)} for {job.Count} seconds",
+            ContractKind.Courier => $"Courier {job.Count} {Plural(job.Item, job.Count)} to {placeName(job.Building)}",
+            ContractKind.Reclaim => $"Reclaim a looter's stash in {DistrictName(job.District)}",
             _ => $"Salvage the wreck in {DistrictName(job.District)}",
         };
 
@@ -92,6 +104,12 @@ public static class ContractText
             ContractKind.Bounty => $"Someone is paying for one {job.Item} that works the streets of the district. Kill it, then report at a board.",
             ContractKind.Resupply => "The stores at the board ran short. Carry the items to a board and hand them in from your bag.",
             ContractKind.Stakeout => "Someone wants a long look at a corner. Stand at the flagged spot in the streets of the district until the time runs out. Walking off stops the count but keeps it. Report at a board afterwards.",
+            ContractKind.Canvass => "Someone wants to know who is still alive behind the doors of a district. Stand at each flagged door in the streets, then report at a board.",
+            ContractKind.Cull => "The streets of the district are too thick to walk. Put down the number asked, anywhere in the district, then report at a board.",
+            ContractKind.Haul => "The base is short of building stock. Carry the stack to a board and hand it in from your bag.",
+            ContractKind.Vigil => "A long watch from dusk. Stand at the flagged spot in the streets of the district until the time runs out. Walking off stops the count but keeps it. Report at a board afterwards.",
+            ContractKind.Courier => "A sealed parcel has to reach an outpost within a day. It goes in your bag when you take the job. Hand it over inside the outpost, then report at a board.",
+            ContractKind.Reclaim => "A looter left a stash behind in the district. It lies at the flagged spot in the streets. Hold E there to take it back, then report at a board.",
             ContractKind.Cache => "Someone buried a cache when the street emptied. It lies at the flagged spot in the streets of the district. Hold E there to dig it up, then report at a board.",
             _ => "A wreck stands on a street of the district. Hold E at it to strip it, then report at a board.",
         };
@@ -139,6 +157,12 @@ public static class ContractText
             ContractKind.Bounty => $"Contract: the {job.Item} in {DistrictName(job.District)}",
             ContractKind.Stakeout => $"Contract: watch the flagged spot in {DistrictName(job.District)}  {job.Progress} / {job.Count} s",
             ContractKind.Cache => $"Contract: dig up the cache in {DistrictName(job.District)}",
+            ContractKind.Canvass => $"Contract: canvass {DistrictName(job.District)}  {job.Progress} / {job.Goal}",
+            ContractKind.Cull => $"Contract: cull the dead of {DistrictName(job.District)}  {job.Progress} / {job.Count}",
+            ContractKind.Haul => $"Contract: haul {job.Count} {Plural(job.Item, job.Count)} to a board",
+            ContractKind.Vigil => $"Contract: keep vigil in {DistrictName(job.District)}  {job.Progress} / {job.Count} s",
+            ContractKind.Courier => $"Contract: courier {Plural(job.Item, job.Count)} to {placeName(job.Building)}",
+            ContractKind.Reclaim => $"Contract: take back the stash in {DistrictName(job.District)}",
             _ => $"Contract: salvage the wreck in {DistrictName(job.District)}",
         };
     }
@@ -168,6 +192,12 @@ public static class ContractText
             ContractKind.Resupply => $"resupply of {Plural(job.Item, job.Count)}",
             ContractKind.Stakeout => "stakeout",
             ContractKind.Cache => "cache",
+            ContractKind.Canvass => $"canvass of {DistrictName(job.District)}",
+            ContractKind.Cull => $"cull in {DistrictName(job.District)}",
+            ContractKind.Haul => $"haul of {Plural(job.Item, job.Count)}",
+            ContractKind.Vigil => "vigil",
+            ContractKind.Courier => $"courier run to {placeName(job.Building)}",
+            ContractKind.Reclaim => "reclaimed stash",
             _ => "salvage",
         };
 

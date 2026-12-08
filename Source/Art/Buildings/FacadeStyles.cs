@@ -43,13 +43,49 @@ internal enum FacadeStyle
 
     /// <summary>A school that is a gymnasium with high windows and a team stripe.</summary>
     SchoolGym,
+
+    /// <summary>A corner shop that is a hardware store with a yellow roof board, green frames and tools leaning by the door.</summary>
+    HardwareStore,
+
+    /// <summary>A corner shop that is a thrift shop with a hand lettered banner and a rack of clothes at the door.</summary>
+    ThriftShop,
+
+    /// <summary>A bakery that is a florist with a flowered trellis on the roof, window boxes and buckets of blooms.</summary>
+    Florist,
+
+    /// <summary>A laundromat that is a barber with a striped pole and a pair of scissors on the roof.</summary>
+    BarberShop,
+
+    /// <summary>A bakery that is a butcher with white tile, a pig on a board and hooks of meat in the window.</summary>
+    Butcher,
+
+    /// <summary>A bar that is a timbered tavern with a hanging sign, shutters, a chimney and a barrel.</summary>
+    Tavern,
+
+    /// <summary>A diner that is an internet cafe with a lit globe on the roof, a dish and rows of monitors.</summary>
+    InternetCafe,
+
+    /// <summary>A church that is a funeral home with a columned porch, a pediment and a cupola.</summary>
+    FuneralHome,
+
+    /// <summary>A laundromat that is a gym with a barbell on the roof and machines in the windows.</summary>
+    Gym,
+
+    /// <summary>A church that is a brick hall with a steep gable, a cross and a notice board.</summary>
+    ChurchHall,
+
+    /// <summary>A garage that is an auto repair shop with a roll up bay, stacked tyres and a tyre sign.</summary>
+    AutoRepair,
+
+    /// <summary>A corner shop that is a tailor with gilt trim and a spool and needle on the roof.</summary>
+    Tailor,
 }
 
 /// <summary>Plans which facade style a building has, from its kind, seed and district only, with a stream of its own so nothing else about the city changes. The styles are weighted by district, and the same plan picks the rooms behind the front.</summary>
 internal static class FacadeStyles
 {
     /// <summary>Returns the styles that appear in the game, which tests and galleries walk through.</summary>
-    public static readonly FacadeStyle[] All = [FacadeStyle.GasStation, FacadeStyle.GarageRow, FacadeStyle.DriveThrough, FacadeStyle.Motel, FacadeStyle.Chapel, FacadeStyle.Patisserie, FacadeStyle.PawnShop, FacadeStyle.LaundryFront, FacadeStyle.TattooParlor, FacadeStyle.BankBranch, FacadeStyle.PostOffice, FacadeStyle.FireStation, FacadeStyle.SchoolGym];
+    public static readonly FacadeStyle[] All = [FacadeStyle.GasStation, FacadeStyle.GarageRow, FacadeStyle.DriveThrough, FacadeStyle.Motel, FacadeStyle.Chapel, FacadeStyle.Patisserie, FacadeStyle.PawnShop, FacadeStyle.LaundryFront, FacadeStyle.TattooParlor, FacadeStyle.BankBranch, FacadeStyle.PostOffice, FacadeStyle.FireStation, FacadeStyle.SchoolGym, FacadeStyle.HardwareStore, FacadeStyle.ThriftShop, FacadeStyle.Florist, FacadeStyle.BarberShop, FacadeStyle.Butcher, FacadeStyle.Tavern, FacadeStyle.InternetCafe, FacadeStyle.FuneralHome, FacadeStyle.Gym, FacadeStyle.ChurchHall, FacadeStyle.AutoRepair, FacadeStyle.Tailor];
 
     /// <summary>Returns the style of a building kind for a seed and district.</summary>
     public static FacadeStyle Of(BuildingKind kind, int seed, District? district)
@@ -61,15 +97,27 @@ internal static class FacadeStyles
                 float gas = Weight(district, 0.4f, 0.4f, 0.3f, 0.3f, 0.15f, 0.2f, 0.3f, 0.1f);
                 float row = Weight(district, 0.15f, 0.15f, 0.15f, 0.15f, 0.35f, 0.35f, 0.2f, 0.1f);
                 float fire = Weight(district, 0.1f, 0.25f, 0.3f, 0.25f, 0.2f, 0.2f, 0.25f, 0.2f);
-                return roll < gas ? FacadeStyle.GasStation : roll < gas + row ? FacadeStyle.GarageRow : roll < gas + row + fire ? FacadeStyle.FireStation : FacadeStyle.Plain;
+                float repair = Weight(district, 0.15f, 0.15f, 0.1f, 0.1f, 0.1f, 0.1f, 0.15f, 0.1f);
+                return roll < gas ? FacadeStyle.GasStation : roll < gas + row ? FacadeStyle.GarageRow : roll < gas + row + fire ? FacadeStyle.FireStation : roll < gas + row + fire + repair ? FacadeStyle.AutoRepair : FacadeStyle.Plain;
             case BuildingKind.CornerShop:
                 float pawn = Weight(district, 0.15f, 0.25f, 0.25f, 0.1f, 0.2f, 0.3f, 0.25f, 0.2f);
                 float tattoo = Weight(district, 0.1f, 0.3f, 0.3f, 0f, 0f, 0.2f, 0.25f, 0.15f);
-                return roll < pawn ? FacadeStyle.PawnShop : roll < pawn + tattoo ? FacadeStyle.TattooParlor : FacadeStyle.Plain;
+                float hardware = Weight(district, 0.1f, 0.15f, 0.1f, 0.05f, 0.1f, 0.2f, 0.15f, 0.15f);
+                float thrift = Weight(district, 0.15f, 0.15f, 0.1f, 0.1f, 0.05f, 0.1f, 0.1f, 0.15f);
+                float tailor = Weight(district, 0.05f, 0.1f, 0.15f, 0.05f, 0f, 0f, 0.05f, 0.2f);
+                float after = pawn + tattoo;
+                return roll < pawn ? FacadeStyle.PawnShop : roll < after ? FacadeStyle.TattooParlor : roll < after + hardware ? FacadeStyle.HardwareStore : roll < after + hardware + thrift ? FacadeStyle.ThriftShop : roll < after + hardware + thrift + tailor ? FacadeStyle.Tailor : FacadeStyle.Plain;
             case BuildingKind.Bakery:
-                return roll < Weight(district, 0.5f, 0.5f, 0.4f, 0.3f, 0.2f, 0.3f, 0.4f, 0.5f) ? FacadeStyle.Patisserie : FacadeStyle.Plain;
+                float patisserie = Weight(district, 0.5f, 0.5f, 0.4f, 0.3f, 0.2f, 0.3f, 0.4f, 0.5f);
+                float butcher = Weight(district, 0.1f, 0.15f, 0.15f, 0.05f, 0.1f, 0.2f, 0.2f, 0.2f);
+                float florist = Weight(district, 0.2f, 0.1f, 0.1f, 0.1f, 0f, 0f, 0.1f, 0.15f);
+                return roll < patisserie ? FacadeStyle.Patisserie : roll < patisserie + butcher ? FacadeStyle.Butcher : roll < patisserie + butcher + florist ? FacadeStyle.Florist : FacadeStyle.Plain;
             case BuildingKind.Laundromat:
-                return roll < 0.55f ? FacadeStyle.LaundryFront : FacadeStyle.Plain;
+                float gym = Weight(district, 0.15f, 0.2f, 0.2f, 0.1f, 0.1f, 0.1f, 0.1f, 0.05f);
+                float barber = Weight(district, 0.12f, 0.15f, 0.1f, 0.08f, 0.05f, 0.1f, 0.12f, 0.2f);
+                return roll < 0.55f ? FacadeStyle.LaundryFront : roll < 0.55f + (gym * 0.8f) ? FacadeStyle.Gym : roll < 0.55f + (gym * 0.8f) + (barber * 0.8f) ? FacadeStyle.BarberShop : FacadeStyle.Plain;
+            case BuildingKind.Bar:
+                return roll < Weight(district, 0.2f, 0.3f, 0.2f, 0.1f, 0.2f, 0.25f, 0.4f, 0.5f) ? FacadeStyle.Tavern : FacadeStyle.Plain;
             case BuildingKind.Bank:
                 return roll < Weight(district, 0.5f, 0.5f, 0.35f, 0.5f, 0.4f, 0.5f, 0.5f, 0.35f) ? FacadeStyle.BankBranch : FacadeStyle.Plain;
             case BuildingKind.Office:
@@ -77,11 +125,15 @@ internal static class FacadeStyles
             case BuildingKind.School:
                 return roll < Weight(district, 0.4f, 0.35f, 0.25f, 0.35f, 0.4f, 0.3f, 0.35f, 0.3f) ? FacadeStyle.SchoolGym : FacadeStyle.Plain;
             case BuildingKind.Diner:
-                return roll < Weight(district, 0.45f, 0.4f, 0.2f, 0.3f, 0.25f, 0.35f, 0.3f, 0.05f) ? FacadeStyle.DriveThrough : FacadeStyle.Plain;
+                float drive = Weight(district, 0.45f, 0.4f, 0.2f, 0.3f, 0.25f, 0.35f, 0.3f, 0.05f);
+                return roll < drive ? FacadeStyle.DriveThrough : roll < drive + Weight(district, 0.05f, 0.25f, 0.3f, 0.1f, 0f, 0.1f, 0.1f, 0.1f) ? FacadeStyle.InternetCafe : FacadeStyle.Plain;
             case BuildingKind.Hotel:
                 return roll < Weight(district, 0.5f, 0.4f, 0.15f, 0.3f, 0.25f, 0.35f, 0.45f, 0.1f) ? FacadeStyle.Motel : FacadeStyle.Plain;
             case BuildingKind.Church:
-                return roll < Weight(district, 0.5f, 0.3f, 0.2f, 0.3f, 0.2f, 0.25f, 0.4f, 0.35f) ? FacadeStyle.Chapel : FacadeStyle.Plain;
+                float chapel = Weight(district, 0.5f, 0.3f, 0.2f, 0.3f, 0.2f, 0.25f, 0.4f, 0.35f);
+                float funeral = Weight(district, 0.1f, 0.15f, 0.2f, 0.1f, 0f, 0.1f, 0.15f, 0.25f);
+                float hall = Weight(district, 0.2f, 0.15f, 0.1f, 0.1f, 0.05f, 0.1f, 0.15f, 0.2f);
+                return roll < chapel ? FacadeStyle.Chapel : roll < chapel + funeral ? FacadeStyle.FuneralHome : roll < chapel + funeral + hall ? FacadeStyle.ChurchHall : FacadeStyle.Plain;
             default:
                 return FacadeStyle.Plain;
         }
@@ -108,6 +160,18 @@ internal static class FacadeStyles
             FacadeStyle.PostOffice => [[RoomType.Lobby, RoomType.Office, RoomType.Storage], [RoomType.Lobby, RoomType.Storage, RoomType.Office, RoomType.Office]],
             FacadeStyle.FireStation => [[RoomType.Garage, RoomType.Garage, RoomType.Hall, RoomType.Bedroom], [RoomType.Garage, RoomType.Garage, RoomType.Office, RoomType.Storage]],
             FacadeStyle.SchoolGym => [[RoomType.Hall, RoomType.Hall, RoomType.Storage], [RoomType.Hall, RoomType.Classroom, RoomType.Storage, RoomType.Medical]],
+            FacadeStyle.HardwareStore => [[RoomType.Shop, RoomType.Storage, RoomType.Workshop], [RoomType.Shop, RoomType.Shop, RoomType.Storage]],
+            FacadeStyle.ThriftShop => [[RoomType.Shop, RoomType.Shop, RoomType.Storage], [RoomType.Shop, RoomType.Storage, RoomType.Office]],
+            FacadeStyle.Florist => [[RoomType.Shop, RoomType.Storage, RoomType.Workshop], [RoomType.Shop, RoomType.Shop, RoomType.Storage]],
+            FacadeStyle.BarberShop => [[RoomType.Shop, RoomType.Shop, RoomType.Storage], [RoomType.Shop, RoomType.Bathroom, RoomType.Storage]],
+            FacadeStyle.Butcher => [[RoomType.Shop, RoomType.Kitchen, RoomType.Storage], [RoomType.Shop, RoomType.Kitchen, RoomType.Kitchen]],
+            FacadeStyle.Tavern => [[RoomType.Bar, RoomType.Kitchen, RoomType.Storage], [RoomType.Bar, RoomType.Dining, RoomType.Kitchen, RoomType.Storage]],
+            FacadeStyle.InternetCafe => [[RoomType.Shop, RoomType.Office, RoomType.Storage], [RoomType.Shop, RoomType.Dining, RoomType.Storage]],
+            FacadeStyle.FuneralHome => [[RoomType.Lobby, RoomType.Sanctuary, RoomType.Medical, RoomType.Office], [RoomType.Lobby, RoomType.Hall, RoomType.Sanctuary, RoomType.Storage]],
+            FacadeStyle.Gym => [[RoomType.Hall, RoomType.Storage, RoomType.Bathroom], [RoomType.Hall, RoomType.Hall, RoomType.Laundry, RoomType.Bathroom]],
+            FacadeStyle.ChurchHall => [[RoomType.Hall, RoomType.Dining, RoomType.Kitchen], [RoomType.Hall, RoomType.Classroom, RoomType.Kitchen, RoomType.Storage]],
+            FacadeStyle.AutoRepair => [[RoomType.Garage, RoomType.Workshop, RoomType.Office], [RoomType.Garage, RoomType.Garage, RoomType.Storage, RoomType.Office]],
+            FacadeStyle.Tailor => [[RoomType.Shop, RoomType.Workshop, RoomType.Storage], [RoomType.Shop, RoomType.Office, RoomType.Storage]],
             _ => null,
         };
 
@@ -128,6 +192,18 @@ internal static class FacadeStyles
             FacadeStyle.PostOffice => variant switch { 0 => $"{street} Post Office", 1 => $"{surname} Postal", _ => $"{first}'s Post Office" },
             FacadeStyle.FireStation => variant switch { 0 => $"{street} Fire Dept", 1 => $"{surname} Engine Co", _ => $"{surname} Fire Station" },
             FacadeStyle.SchoolGym => variant switch { 0 => $"{surname} Gymnasium", 1 => $"{street} Field House", _ => $"{first} Memorial Gym" },
+            FacadeStyle.HardwareStore => variant switch { 0 => $"{surname} Hardware", 1 => $"{first}'s Tools & Supply", _ => $"{street} Hardware" },
+            FacadeStyle.ThriftShop => variant switch { 0 => $"{street} Thrift", 1 => $"{first}'s Second Hand", _ => $"{surname} Resale" },
+            FacadeStyle.Florist => variant switch { 0 => $"{first}'s Flowers", 1 => $"{surname} Florist", _ => $"{street} Blooms" },
+            FacadeStyle.BarberShop => variant switch { 0 => $"{first}'s Barbers", 1 => $"{surname} Cuts", _ => $"{street} Barber Shop" },
+            FacadeStyle.Butcher => variant switch { 0 => $"{surname} Meats", 1 => $"{first}'s Butchers", _ => $"{street} Quality Meats" },
+            FacadeStyle.Tavern => variant switch { 0 => $"The {surname} Arms", 1 => $"{first}'s Tavern", _ => $"The {street} Inn" },
+            FacadeStyle.InternetCafe => variant switch { 0 => $"{street} Net Cafe", 1 => $"{first}'s Cyber Cafe", _ => $"{surname} Web Stop" },
+            FacadeStyle.FuneralHome => variant switch { 0 => $"{surname} Funeral Home", 1 => $"{surname} & Sons", _ => $"{street} Memorial" },
+            FacadeStyle.Gym => variant switch { 0 => $"{street} Fitness", 1 => $"{first}'s Gym", _ => $"{surname} Strength" },
+            FacadeStyle.ChurchHall => variant switch { 0 => $"{surname} Church Hall", 1 => $"{street} Parish Hall", _ => $"{first} Fellowship Hall" },
+            FacadeStyle.AutoRepair => variant switch { 0 => $"{surname} Auto Repair", 1 => $"{first}'s Garage", _ => $"{street} Tyre & Brake" },
+            FacadeStyle.Tailor => variant switch { 0 => $"{surname} Tailors", 1 => $"{first}'s Alterations", _ => $"{street} Bespoke" },
             _ => null,
         };
 
@@ -135,8 +211,13 @@ internal static class FacadeStyles
     public static BuildingKind KindOf(FacadeStyle style)
         => style switch
         {
-            FacadeStyle.GasStation or FacadeStyle.GarageRow or FacadeStyle.FireStation => BuildingKind.Garage,
-            FacadeStyle.DriveThrough => BuildingKind.Diner,
+            FacadeStyle.GasStation or FacadeStyle.GarageRow or FacadeStyle.FireStation or FacadeStyle.AutoRepair => BuildingKind.Garage,
+            FacadeStyle.Tavern => BuildingKind.Bar,
+            FacadeStyle.Butcher or FacadeStyle.Florist => BuildingKind.Bakery,
+            FacadeStyle.HardwareStore or FacadeStyle.ThriftShop or FacadeStyle.Tailor => BuildingKind.CornerShop,
+            FacadeStyle.Gym or FacadeStyle.BarberShop => BuildingKind.Laundromat,
+            FacadeStyle.FuneralHome or FacadeStyle.ChurchHall => BuildingKind.Church,
+            FacadeStyle.DriveThrough or FacadeStyle.InternetCafe => BuildingKind.Diner,
             FacadeStyle.Motel => BuildingKind.Hotel,
             FacadeStyle.Patisserie => BuildingKind.Bakery,
             FacadeStyle.PawnShop or FacadeStyle.TattooParlor => BuildingKind.CornerShop,

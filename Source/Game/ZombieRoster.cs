@@ -242,6 +242,29 @@ public static class ZombieRoster
     public static ZombieKind LookKind(ZombieKind kind)
         => kind switch { ZombieKind.Spitter or ZombieKind.Sapper or ZombieKind.Ripper or ZombieKind.Sludge or ZombieKind.Lurker => ZombieKind.Walker, ZombieKind.Rotter => ZombieKind.Bloater, ZombieKind.Mauler => ZombieKind.Brute, ZombieKind.Howler => ZombieKind.Screamer, ZombieKind.Prowler => ZombieKind.Runner, _ => kind };
 
+    /// <summary>The kinds that are drawn on a figure they share with another kind, each with anatomy or gear of its own.</summary>
+    public static readonly ZombieKind[] MutatedKinds = [ZombieKind.Spitter, ZombieKind.Sapper, ZombieKind.Ripper, ZombieKind.Sludge, ZombieKind.Lurker, ZombieKind.Rotter, ZombieKind.Mauler, ZombieKind.Howler, ZombieKind.Prowler];
+
+    /// <summary>Returns the anatomy or gear a kind is drawn with on top of the figure it shares (see <see cref="FigureLook.Mutation"/>), or 0 when its own figure is enough.</summary>
+    public static int MutationOf(ZombieKind kind)
+        => kind switch
+        {
+            ZombieKind.Spitter => 1,
+            ZombieKind.Sapper => 2,
+            ZombieKind.Ripper => 3,
+            ZombieKind.Sludge => 4,
+            ZombieKind.Lurker => 5,
+            ZombieKind.Rotter => 6,
+            ZombieKind.Mauler => 7,
+            ZombieKind.Howler => 8,
+            ZombieKind.Prowler => 9,
+            _ => 0,
+        };
+
+    /// <summary>Returns the body build a kind always has (the lurker is long limbed), or null when its variant decides.</summary>
+    public static int? BuildOf(ZombieKind kind)
+        => kind == ZombieKind.Lurker ? 6 : null;
+
     /// <summary>Returns the outfit a kind always wears (scrubs for a spitter, hi-vis for a sapper), or null when its district decides.</summary>
     public static int? OutfitOf(ZombieKind kind)
         => kind switch

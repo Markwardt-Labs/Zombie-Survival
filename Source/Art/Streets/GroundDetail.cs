@@ -77,6 +77,51 @@ public enum GroundMark
 
     /// <summary>Broken glass on the ground.</summary>
     BrokenGlass,
+
+    /// <summary>A patch of cobbled road for Old Town.</summary>
+    CobbleRoad,
+
+    /// <summary>Joined concrete slabs of an industrial road.</summary>
+    ConcreteSlabs,
+
+    /// <summary>Gravel spilled over a military road.</summary>
+    GravelScatter,
+
+    /// <summary>Planks of a waterfront boardwalk.</summary>
+    Boardwalk,
+
+    /// <summary>A long strip of fresh asphalt over a dug trench.</summary>
+    RoadRepair,
+
+    /// <summary>Two tram rails on ties, along the road.</summary>
+    TramRails,
+
+    /// <summary>A gutter drain with an iron grate at the curb.</summary>
+    GutterDrain,
+
+    /// <summary>A long irregular puddle.</summary>
+    PuddleLong,
+
+    /// <summary>A round puddle with rain rings.</summary>
+    PuddleRing,
+
+    /// <summary>Three puddles joined by a trickle.</summary>
+    PuddleChain,
+
+    /// <summary>Sand blown across the road.</summary>
+    SandDrift,
+
+    /// <summary>A splash of spilled paint.</summary>
+    PaintSpill,
+
+    /// <summary>Feathers from a bird or a pillow.</summary>
+    FeatherScatter,
+
+    /// <summary>Spent brass casings.</summary>
+    ShellScatter,
+
+    /// <summary>Flattened, trampled grass and weeds.</summary>
+    TrampledGrass,
 }
 
 /// <summary>Painters of the street detail layered on the ground: sidewalk and curb styles and the flat marks. Plain CPU painting that touches no texture, so it can run on a worker thread.</summary>

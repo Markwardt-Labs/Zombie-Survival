@@ -88,6 +88,23 @@ public partial class GameWorld
         stats[PlayStat.Remedies] = ItemCatalogSixth.RemedyIds.Count(Discoveries.HasSeen);
         stats[PlayStat.PostProjects] = BaseProjects.All.Count(p => p.PostVictory && Campaign.HasProject(p.Id));
         stats[PlayStat.GarrisonRank] = GarrisonRules.Rank(Campaign.HasProject(BaseProjects.Garrison), Progress.Raids);
+        stats[PlayStat.SeventhArms] = ItemCatalogSeventh.HeldIds.Count(Discoveries.HasSeen);
+        stats[PlayStat.SeventhWear] = ItemCatalogSeventh.ArmorIds.Count(Discoveries.HasSeen);
+        stats[PlayStat.SeventhRemedies] = ItemCatalogSeventh.RemedyIds.Count(Discoveries.HasSeen);
+        stats[PlayStat.Dressed] = LivingCount("dressed");
+        stats[PlayStat.DogTricks] = LivingCount("dogtricks");
+        stats[PlayStat.SeventhCues] = LivingCount("seventhcues");
+        stats[PlayStat.Visitors] = LivingCount("visitors");
+        stats[PlayStat.QuietDays] = LivingCount("quietdays");
+        stats[PlayStat.Inspections] = LivingCount("inspections");
+        stats[PlayStat.AftermathRaids] = LivingCount("aftermathraids");
+        stats[PlayStat.RumorsHeard] = Rumors.Heard.Count;
+        stats[PlayStat.Escalation] = EscalationRules.Tier(DayNumber);
+        stats[PlayStat.TraderRank] = TraderRank;
+        stats[PlayStat.WardenRank] = WardenRank;
+        stats[PlayStat.AshenRank] = AshenRank;
+        stats[PlayStat.SeventhProjects] = BaseProjects.SeventhIds.Count(Campaign.HasProject);
+        stats[PlayStat.SeventhJobs] = LivingCount("seventhjobs");
         int marks = 0;
         int mech = 0;
         foreach (PlayerActor player in Players.Values)

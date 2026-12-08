@@ -150,6 +150,7 @@ public static class AchievementCatalog
         new() { Id = "trading_post", Name = "Trading Post", Description = "Make 100 deals with traders.", Stat = PlayStat.Barters, Target = 100 },
         new() { Id = "odd_job_veteran", Name = "Odd Job Veteran", Description = "Hand in 25 scouting, nest, strip, medevac or chaperone jobs.", Stat = PlayStat.NewJobs, Target = 25 },
         new() { Id = "open_road", Name = "Open Road", Description = "Talk to 20 strangers on the road.", Stat = PlayStat.Strangers, Target = 20 },
+        .. AchievementsSeventh.All,
     ];
 
     /// <summary>Returns the achievement with an id, or null.</summary>

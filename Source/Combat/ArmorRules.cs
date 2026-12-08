@@ -34,6 +34,16 @@ public static class ArmorRules
         new("leatherapron", ArmorSlot.Body, 0.11f, 75, 1),
         new("pothelm", ArmorSlot.Head, 0.13f, 90, 1),
         new("ringvest", ArmorSlot.Body, 0.21f, 120, 4),
+        new("woolcap", ArmorSlot.Head, 0.04f, 45, 1),
+        new("sunhat", ArmorSlot.Head, 0.02f, 35, 1),
+        new("leatherhood", ArmorSlot.Head, 0.09f, 70, 2),
+        new("sallet", ArmorSlot.Head, 0.18f, 100, 3),
+        new("oilskin", ArmorSlot.Body, 0.07f, 60, 1),
+        new("woolcoat", ArmorSlot.Body, 0.09f, 65, 1),
+        new("huntingcloak", ArmorSlot.Body, 0.05f, 50, 1),
+        new("concealvest", ArmorSlot.Body, 0.17f, 95, 3),
+        new("brigandine", ArmorSlot.Body, 0.26f, 140, 6),
+        new("tireplate", ArmorSlot.Body, 0.22f, 160, 4),
     ];
 
     /// <summary>Returns the armor definition of an item, or null when it cannot be worn.</summary>

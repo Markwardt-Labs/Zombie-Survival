@@ -12,6 +12,15 @@ public static class VitalRules
     /// <summary>The factor on breath recovery while rested.</summary>
     public static readonly float RestedStamina = 1.4f;
 
+    /// <summary>The factor on breath recovery while jittery.</summary>
+    public static readonly float JitteryStamina = 1.25f;
+
+    /// <summary>The factor on breath recovery while drowsy.</summary>
+    public static readonly float DrowsyStamina = 0.7f;
+
+    /// <summary>The share of damage numbed pain takes away.</summary>
+    public static readonly float NumbShare = 0.15f;
+
     /// <summary>The share of damage steady nerves take away.</summary>
     public static readonly float SteadyShare = 0.12f;
 
@@ -19,12 +28,12 @@ public static class VitalRules
     public static readonly float WarmRelief = 1.5f;
 
     /// <summary>Returns the combined factor of gear and warmth on a weather's stamina penalty: a warm drink adds to the winter coat in a cold snap, but together they never give back more than the whole penalty (twice the halved recovery).</summary>
-    public static float Relief(WorldEventKind weather, float gear, float warm)
-        => weather == WorldEventKind.ColdSnap ? Math.Min(gear * warm, 2f) : gear;
+    public static float Relief(WorldEventKind weather, float gear, float warm, float dress = 1f)
+        => weather == WorldEventKind.ColdSnap ? Math.Min(gear * warm * dress, 2f) : Math.Min(gear * dress, Math.Max(gear, 1f / WorldEventPlan.StaminaMultiplier(weather)));
 
     /// <summary>Returns whether an item stops a bleed.</summary>
     public static bool StopsBleeding(string item)
-        => item is "pressuredressing" or "tourniquet" or "clottingpowder" or "iodine" or "medkit" or "sutures" or "gauze" or "bandage" or "yarrowpoultice" or "resinbalm";
+        => item is "pressuredressing" or "tourniquet" or "clottingpowder" or "iodine" or "medkit" or "sutures" or "gauze" or "bandage" or "yarrowpoultice" or "resinbalm" or "aloegel";
 
     /// <summary>Returns the conditions an item starts when it is eaten, drunk or used.</summary>
     public static IReadOnlyList<VitalEffect> Of(string item)
@@ -39,7 +48,7 @@ public static class VitalRules
             "moonshine" => [new(VitalKind.Steady, 120f)],
             "sutures" => [new(VitalKind.Mending, 12f, 0.8f)],
             "herbalsalve" => [new(VitalKind.Mending, 10f, 0.6f)],
-            _ => ItemCatalogSixth.Vitals(item),
+            _ => ItemCatalogSixth.Vitals(item) is { Count: > 0 } sixth ? sixth : ItemCatalogSeventh.Vitals(item),
         };
 
     /// <summary>Returns the odds that a hit of a kind of zombie leaves a bleeding wound: the claws and blades bleed, a brute's fist does not.</summary>

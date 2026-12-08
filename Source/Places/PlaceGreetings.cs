@@ -145,9 +145,9 @@ public static partial class PlaceGreetings
     };
 
     /// <summary>Gets the keys of the places that have extra greetings.</summary>
-    public static IReadOnlyCollection<string> Keys => [.. all.Keys, .. sixth.Keys];
+    public static IReadOnlyCollection<string> Keys => [.. all.Keys, .. sixth.Keys, .. seventh.Keys];
 
     /// <summary>Returns the extra lines of a place by its key, or null.</summary>
     public static Lines? Of(string key)
-        => all.GetValueOrDefault(key) ?? sixth.GetValueOrDefault(key);
+        => all.GetValueOrDefault(key) ?? sixth.GetValueOrDefault(key) ?? seventh.GetValueOrDefault(key);
 }

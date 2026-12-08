@@ -273,7 +273,14 @@ public sealed partial class ActorSprite : Node2D
             sprite.Texture = ArtLibrary.Wound(marks[i].Variant);
             float markX = left + (marks[i].X * span) - feet.X;
             float markY = bottom - (marks[i].Y * (bottom - top)) - feet.Y;
-            sprite.Position = new Vector2(MathF.Round((markX + shift.X) * direction), MathF.Round(markY + shift.Y));
+            Vector2 at = new(MathF.Round(markX + shift.X), MathF.Round(markY + shift.Y));
+            if (woundFrame != null && frames != null)
+            {
+                // The mark is laid out on the idle pose, so it is moved onto the body the frame shows now.
+                at = WoundArt.Snap(woundFrame, at + feet) - feet;
+            }
+
+            sprite.Position = new Vector2(at.X * direction, at.Y);
             sprite.Visible = woundsShown;
         }
     }

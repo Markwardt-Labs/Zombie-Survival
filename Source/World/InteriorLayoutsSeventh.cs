@@ -90,7 +90,7 @@ public sealed partial class InteriorGenerator
     {
         BuildingType kind = BuildingTypes.InteriorOf(type);
         HashSet<RoomType> rooms = [.. Programs(kind).SelectMany(p => p), .. UpperRooms(kind), .. SixthPrograms(kind).SelectMany(p => p)];
-        return rooms.Sum(room => RecipesFor($"{kind}:{room}").Length + RecipesFor(room.ToString()).Length + (sixthRecipes.GetValueOrDefault($"{kind}:{room}")?.Length ?? 0) + (seventhRecipes.GetValueOrDefault($"{kind}:{room}")?.Length ?? 0));
+        return rooms.Sum(room => RecipesFor($"{kind}:{room}").Length + RecipesFor(room.ToString()).Length + (sixthRecipes.GetValueOrDefault($"{kind}:{room}")?.Length ?? 0) + (seventhRecipes.GetValueOrDefault($"{kind}:{room}")?.Length ?? 0) + (eighthRecipes.GetValueOrDefault($"{kind}:{room}")?.Length ?? 0));
     }
 
     // Swaps the layout chosen so far for a sixth round one now and then, from a stream of its own; district furniture stays out of the suburbs and midtown as before.

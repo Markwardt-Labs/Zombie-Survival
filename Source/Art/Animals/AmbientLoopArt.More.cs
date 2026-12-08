@@ -14,7 +14,8 @@ internal static partial class AmbientLoopArt
             AmbientLoopKind.RatTail => RatTail(frame),
             AmbientLoopKind.WireBirds => WireBirds(frame),
             AmbientLoopKind.CraneLight => CraneLight(frame),
-            _ => Traffic(frame),
+            AmbientLoopKind.TrafficCycle => Traffic(frame),
+            _ => PaintEighth(kind, frame),
         };
 
     private static PixelCanvas Neon(int frame, int variant)

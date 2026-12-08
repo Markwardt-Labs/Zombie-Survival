@@ -146,7 +146,7 @@ public class MenuTests(Node testScene) : TestClass(testScene)
         MenuMetrics.PageWidth = 400f;
         try
         {
-            MenuMetrics.Fit(540f).ShouldBe(400f);
+            MenuMetrics.Fit(540f).ShouldBe(400f - MenuMetrics.ScrollBarWidth);
             MenuMetrics.Fit(300f).ShouldBe(300f);
         }
         finally

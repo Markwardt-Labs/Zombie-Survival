@@ -34,3 +34,7 @@ The host sends the roster as json on change (`RpcDogRoster`) and the figures as 
 ## Sixth wave
 
 Dogs howl together as a world cue (`DogChorus`). `SaveRoundTripTests` pin the save of the dog commands, bedroll, strangers, trade market, barter log, standing, conditions and skills.
+
+## Seventh wave
+
+`DogTricks` ties what a companion dog knows to the skills of its owner, with nothing to teach and no HUD: scavenging widens the sniff at hidden stashes from 90 to 150 pixels, stealth widens the bark at the dead from 260 to 360 and from level 3 the dog barks at a dormant lurker ("dogyip"). A Dog Run project widens the sniff by a quarter. The tricks run on the host through the existing sniff and bark interactions; each one counts toward `PlayStat.DogTricks`.

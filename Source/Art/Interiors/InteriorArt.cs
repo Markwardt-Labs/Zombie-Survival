@@ -78,7 +78,7 @@ public static class InteriorArt
             ["bath_sink"] = BedBathProps.BathSink,
             ["medicine_cabinet"] = BedBathProps.MedicineCabinet,
         };
-        foreach (Dictionary<string, Action<PixelCanvas, RandomNumberGenerator>> group in new[] { ResidentialDecor.Painters, OfficeLobbyDecor.Painters, ShopBarDecor.Painters, InstitutionDecor.Painters, IndustrialDecor.Painters, StorageDecor.Painters, HomeDecor.Painters, PublicDecor.Painters, SurfaceDecor.Painters, DistrictDecor.Painters, SafehouseDecor.Painters, VarietyDecor.Painters, VarietyDecorPlace.Painters, ThirdDecor.Painters, FourthDecor.Painters, SixthDecor.Painters, SeventhDecor.Painters })
+        foreach (Dictionary<string, Action<PixelCanvas, RandomNumberGenerator>> group in new[] { ResidentialDecor.Painters, OfficeLobbyDecor.Painters, ShopBarDecor.Painters, InstitutionDecor.Painters, IndustrialDecor.Painters, StorageDecor.Painters, HomeDecor.Painters, PublicDecor.Painters, SurfaceDecor.Painters, DistrictDecor.Painters, SafehouseDecor.Painters, VarietyDecor.Painters, VarietyDecorPlace.Painters, ThirdDecor.Painters, FourthDecor.Painters, SixthDecor.Painters, SeventhDecor.Painters, EighthDecor.Painters })
         {
             foreach ((string id, Action<PixelCanvas, RandomNumberGenerator> painter) in group)
             {

@@ -68,4 +68,22 @@ public enum ContractKind : byte
 
     /// <summary>Dig a cache out of the streets of a district; plays like a recovery.</summary>
     Cache = 21,
+
+    /// <summary>Knock on the doors of a district: visit three spots, with an eye out for who is still alive; plays like a survey.</summary>
+    Canvass = 22,
+
+    /// <summary>Thin out the dead of a district, a bigger count than a clearing; plays like a clearing.</summary>
+    Cull = 23,
+
+    /// <summary>Haul a large stack of building materials to a board; plays like a fetch.</summary>
+    Haul = 24,
+
+    /// <summary>Keep a night watch at a flagged spot, a longer wait than a stakeout; plays like a hold.</summary>
+    Vigil = 25,
+
+    /// <summary>Carry a sealed parcel to an outpost on a day's notice; plays like a delivery.</summary>
+    Courier = 26,
+
+    /// <summary>Take back something a looter left behind at a flagged spot; plays like a recovery.</summary>
+    Reclaim = 27,
 }

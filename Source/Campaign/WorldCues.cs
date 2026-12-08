@@ -29,9 +29,55 @@ public static class WorldCues
         new(WorldEventKind.PipeBurst, "pipeburst", 640f, 10f, 1, 4, 300f, 620f),
     ];
 
+    /// <summary>Gets the noise cues of the seventh wave.</summary>
+    public static IReadOnlyList<WorldCue> Seventh { get; } =
+    [
+        new(WorldEventKind.HymnDrift, "hymn", 900f, 16f, 0, 0, 640f, 980f),
+        new(WorldEventKind.ShiftWhistle, "shiftwhistle", 860f, 12f, 0, 0, 560f, 940f),
+        new(WorldEventKind.Crackers, "crackerstring", 600f, 9f, 0, 0, 380f, 760f),
+        new(WorldEventKind.ScaffoldFall, "scaffoldfall", 680f, 9f, 2, 4, 300f, 620f),
+        new(WorldEventKind.RadioSong, "radiosong", 520f, 18f, 1, 2, 260f, 560f),
+        new(WorldEventKind.PackThud, "packthud", 480f, 8f, 1, 3, 220f, 460f),
+        new(WorldEventKind.RoofCollapse, "roofcollapse", 760f, 10f, 2, 5, 320f, 700f),
+        new(WorldEventKind.CartRattle, "cartrattle", 560f, 8f, 0, 2, 340f, 680f),
+    ];
+
     /// <summary>Returns the cue of an event kind, or null when it is not a noise cue.</summary>
     public static WorldCue? Of(WorldEventKind kind)
-        => All.FirstOrDefault(c => c.Kind == kind);
+        => All.FirstOrDefault(c => c.Kind == kind) ?? Seventh.FirstOrDefault(c => c.Kind == kind);
+
+    /// <summary>Returns whether a kind is one of the noise cues of the seventh wave.</summary>
+    public static bool IsSeventh(WorldEventKind kind)
+        => Seventh.Any(c => c.Kind == kind);
+
+    /// <summary>Adds the seventh wave cues that can happen in a group, a district and a time of day to a list of weights.</summary>
+    public static void AddSeventhWeights(List<(WorldEventKind, float)> list, int group, District district, bool night)
+    {
+        if (group < 2)
+        {
+            return;
+        }
+
+        list.Add((WorldEventKind.CartRattle, district >= District.Midtown ? 0.9f : 1.3f));
+        list.Add((WorldEventKind.PackThud, 1f));
+        list.Add((WorldEventKind.Crackers, night ? 0.6f : 1.2f));
+        list.Add((WorldEventKind.RadioSong, night ? 1.5f : 0.7f));
+        if (district is District.OldTown or District.Suburbs or District.Midtown)
+        {
+            list.Add((WorldEventKind.HymnDrift, night ? 1.3f : 0.9f));
+        }
+
+        if (district is District.Industrial or District.Waterfront or District.Downtown)
+        {
+            list.Add((WorldEventKind.ShiftWhistle, 1.2f));
+            list.Add((WorldEventKind.ScaffoldFall, night ? 0.5f : 1.1f));
+        }
+
+        if (group >= 3 && district >= District.Midtown)
+        {
+            list.Add((WorldEventKind.RoofCollapse, 0.9f));
+        }
+    }
 
     /// <summary>Returns whether a kind is one of the cues of this wave, the dust storm included.</summary>
     public static bool IsSixth(WorldEventKind kind)

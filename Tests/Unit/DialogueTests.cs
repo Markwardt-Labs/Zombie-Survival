@@ -37,7 +37,7 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
             Role = SurvivorRole.Guard,
             CanAskRequest = true,
             TraderHere = true,
-            Places = new Dictionary<string, int> { ["survivor"] = 1, ["loot"] = 2, ["safehouse"] = 3, ["hostile"] = 5, ["trader"] = 6, ["source"] = 7, ["special"] = 8 },
+            Places = new Dictionary<string, int> { ["survivor"] = 1, ["loot"] = 2, ["safehouse"] = 3, ["hostile"] = 5, ["trader"] = 6, ["source"] = 7, ["special"] = 8, ["stash"] = 9, ["dark"] = 10, ["manor"] = 11 },
             Vars = new Dictionary<string, string>
             {
                 ["district"] = "Midtown",
@@ -51,6 +51,9 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
                 ["role"] = "Guard",
                 ["place.survivor"] = "A",
                 ["place.loot"] = "B",
+                ["place.stash"] = "Dd",
+                ["street.dark"] = "Ee",
+                ["place.manor"] = "Ff",
                 ["place.safehouse"] = "C",
                 ["district.hostile"] = "Industrial",
                 ["street.trader"] = "Elm",
@@ -104,7 +107,7 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
     [Test]
     public void EveryTreeIsSound()
     {
-        DialogueCatalog.All.Count.ShouldBe(51);
+        DialogueCatalog.All.Count.ShouldBe(57);
         foreach (DialogueTree tree in DialogueCatalog.All.Values)
         {
             tree.Validate().ShouldBeEmpty(tree.Id);

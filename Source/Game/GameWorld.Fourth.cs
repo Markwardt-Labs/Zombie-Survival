@@ -239,6 +239,7 @@ public partial class GameWorld
             return;
         }
 
+        Vitals.CrashScale = SpecialistEffects.CrashFactor(HasSpecialist(Specialist.Scientist));
         float change = Vitals.Tick(dt);
         if (change < 0f)
         {
@@ -257,6 +258,9 @@ public partial class GameWorld
             "water" or "cleanwater" or "purified" or "treatedwater" or "soda" or "energydrink" or "tea" or "coffee" or "willowtea" or "hotcocoa" or "gingertea" or "moonshine" or "broth" or "bonebroth" or "campcoffee" or "elderberrycordial" or "fishchowder" => "gulp",
             "painkillers" or "vitamins" or "salttabs" or "puritabs" or "glucose" or "charcoaltabs" or "rehydration" or "peppermint" => "pills",
             "tourniquet" or "pressuredressing" => "strap",
+            "caffeinepills" or "ibuprofen" or "smellingsalts" => "pillshake",
+            "coughsyrup" => "coughfit",
+            "chamomile" or "ginsengtea" or "mulledcider" or "venisonstew" or "farmersoup" => "kettlesteam",
             _ => def.Kind == ItemKind.Medicine ? "bandage" : "pickup",
         };
 
@@ -266,6 +270,11 @@ public partial class GameWorld
         if (VitalRules.StopsBleeding(item))
         {
             Vitals.Bind();
+        }
+
+        if (item == "smellingsalts")
+        {
+            Vitals.End(VitalKind.Drowsy);
         }
 
         bool hot = GearRules.IsHot(item);

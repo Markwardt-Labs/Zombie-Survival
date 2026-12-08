@@ -136,8 +136,29 @@ public static class AmbientCritters
         float NearBin()
             => bins.Count > 0 ? MathF.Round(random.Pick(bins) + random.Range(-26f, 26f)) : AnyX();
 
+        // An animal never sits inside a prop it would be drawn through: its spot slides along the street to the nearest clear place.
+        List<Rect2> blockers = [.. street.StreetProps.Select(p => StreetPropCatalog.TryGet(p.Id, out StreetPropDef? def) && def.Blocks ? Colliders.Of(def, p.Position).Grow(6f) : default).Where(r => r.Size.X > 0f)];
+
+        float Clear(float x, float y)
+        {
+            for (int step = 0; step <= 40; step++)
+            {
+                foreach (float shifted in new[] { x + (step * 6f), x - (step * 6f) })
+                {
+                    Vector2 point = new(shifted, y);
+                    if (shifted > 40f && shifted < street.Width - 40f && !blockers.Any(b => b.HasPoint(point)))
+                    {
+                        return shifted;
+                    }
+                }
+            }
+
+            return x;
+        }
+
         void Add(CritterKind kind, float x, float y, float reach)
         {
+            x = Clear(x, y);
             int variant = random.Int(0, CritterRules.Variants(kind));
             spots.Add(new CritterSpot(new Vector2(x, y), kind, variant, random.Int(1, 1000000), reach));
         }

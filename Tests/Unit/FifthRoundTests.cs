@@ -103,7 +103,7 @@ public class FifthRoundTests(Node testScene) : TestClass(testScene)
     {
         TradeRules.LookOf(5, 3).ShouldBe(TradeRules.LookOf(5, 3));
         List<SurvivorLook> traders = Enumerable.Range(1, 12).Select(v => TradeRules.LookOf(5, v)).ToList();
-        traders.All(l => l.Accessory == TradeRules.HatAccessory && l.Pack == 3 && l.Vest >= 21).ShouldBeTrue();
+        traders.All(l => l.Accessory == TradeRules.HatAccessory && l.Pack > 0 && l.Vest > 0).ShouldBeTrue();
         traders.Select(l => l.Vest).Distinct().Count().ShouldBeGreaterThan(1);
         List<SurvivorLook> places = [.. SpecialCatalog.All.Select(l => l.Character.Look)];
         places.Count(l => l.Pack > 0).ShouldBeGreaterThanOrEqualTo(8);

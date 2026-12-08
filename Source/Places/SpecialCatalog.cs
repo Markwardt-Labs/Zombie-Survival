@@ -3,7 +3,7 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>The special locations of the city: twenty-six named places with a unique person and a function each, in every district. Where they stand is decided by <see cref="SpecialPlanner"/> from the seed; who they are and what they do is fixed here.</summary>
 public static partial class SpecialCatalog
 {
-    private static readonly Lazy<IReadOnlyList<SpecialLocation>> all = new(() => [.. Early(), .. Late(), .. Fourth(), .. Fifth(), .. Sixth()]);
+    private static readonly Lazy<IReadOnlyList<SpecialLocation>> all = new(() => [.. Early(), .. Late(), .. Fourth(), .. Fifth(), .. Sixth(), .. Seventh()]);
 
     /// <summary>Gets every location in order of its id.</summary>
     public static IReadOnlyList<SpecialLocation> All => all.Value;

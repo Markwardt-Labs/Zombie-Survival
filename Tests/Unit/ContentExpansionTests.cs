@@ -78,7 +78,7 @@ public class ContentExpansionTests(Node testScene) : TestClass(testScene)
     public void OptionalProjectsStayOutOfPacingAndAreCostedFromItemValues()
     {
         List<BaseProject> optional = BaseProjects.All.Where(p => p.Optional).ToList();
-        optional.Count.ShouldBeInRange(6, 40);
+        optional.Count.ShouldBeInRange(6, 60);
         foreach (BaseProject project in optional)
         {
             project.Cost.Keys.ShouldAllBe(id => ItemCatalog.Exists(id), project.Id);
@@ -228,7 +228,7 @@ public class ContentExpansionTests(Node testScene) : TestClass(testScene)
     [Test]
     public void SevenMoreEncounterKindsExistAndStandInTheSharedCities()
     {
-        Enum.GetValues<EncounterKind>().Length.ShouldBe(42);
+        Enum.GetValues<EncounterKind>().Length.ShouldBe(52);
         foreach (EncounterKind kind in new[] { EncounterKind.Courier, EncounterKind.HunterCamp, EncounterKind.Checkpoint, EncounterKind.StuckSurvivor, EncounterKind.Campfire, EncounterKind.Graffiti, EncounterKind.Shopkeeper })
         {
             IEncounter rules = EncounterRegistry.Of(kind);

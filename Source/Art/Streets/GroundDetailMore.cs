@@ -237,6 +237,11 @@ internal static class GroundDetailMore
     /// <summary>Paints one of the fifth round marks.</summary>
     public static PixelCanvas Mark(GroundMark mark)
     {
+        if (mark >= GroundMark.CobbleRoad)
+        {
+            return GroundDetailEighth.Mark(mark);
+        }
+
         RandomNumberGenerator r = StreetPalette.Random(1700 + (int)mark);
         Color white = new(0.84f, 0.82f, 0.76f);
         switch (mark)

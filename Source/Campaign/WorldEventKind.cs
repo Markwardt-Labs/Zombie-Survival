@@ -104,4 +104,28 @@ public enum WorldEventKind : byte
 
     /// <summary>A water main bursts with a crack and a roar.</summary>
     PipeBurst = 38,
+
+    /// <summary>A hymn drifts from a church far off and the dead of the street shuffle toward it.</summary>
+    HymnDrift = 39,
+
+    /// <summary>A shift whistle blows over a dead factory and calls the dead to their old posts.</summary>
+    ShiftWhistle = 40,
+
+    /// <summary>Somebody sets off a string of firecrackers and the dead follow the rattle.</summary>
+    Crackers = 41,
+
+    /// <summary>A scaffold gives way a street over: a crash and a few of the dead shaken loose.</summary>
+    ScaffoldFall = 42,
+
+    /// <summary>An old song plays on a radio left on in an empty room.</summary>
+    RadioSong = 43,
+
+    /// <summary>A pack hits the road with a thud, dropped by someone running, and the dead come for the sound.</summary>
+    PackThud = 44,
+
+    /// <summary>A roof gives way with a long roar and a cloud of dust, and a few of the dead are caught under it.</summary>
+    RoofCollapse = 45,
+
+    /// <summary>A cart rolls down a slope on its own and rattles into a wall.</summary>
+    CartRattle = 46,
 }

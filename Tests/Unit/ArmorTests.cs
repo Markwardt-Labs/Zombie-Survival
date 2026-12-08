@@ -8,7 +8,7 @@ public class ArmorTests(Node testScene) : TestClass(testScene)
     [Test]
     public void EveryWearablePieceIsAnItemWithItsOwnDurabilityAndLook()
     {
-        ArmorRules.All.Count.ShouldBe(22);
+        ArmorRules.All.Count.ShouldBe(32);
         foreach (ArmorDef def in ArmorRules.All)
         {
             ItemCatalog.Exists(def.Id).ShouldBeTrue();
@@ -18,7 +18,7 @@ public class ArmorTests(Node testScene) : TestClass(testScene)
             }
 
             ArmorRules.StartDurability(def.Id).ShouldBe(def.Durability);
-            def.Reduction.ShouldBeInRange(0.05f, 0.3f);
+            def.Reduction.ShouldBeInRange(0.02f, 0.3f);
             def.Look.ShouldBeGreaterThan(0);
         }
 

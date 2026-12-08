@@ -48,3 +48,7 @@ Five kinds reuse old mechanics through `ContractRules.Mechanic`: Scout (survey, 
 ## Sixth wave jobs
 
 Patrol, Bounty, Resupply, Stakeout and Cache play by the survey, hunt, fetch, hold and recover rules through `ContractRules.Mechanic`, with their own text and markers.
+
+## Seventh wave jobs
+
+Six more kinds that play by older rules (`ContractRules.Mechanic`): Canvass (three doors, a survey), Cull (a large count in a district, a clearing), Haul (a big stack of building stock to a board, a fetch), Vigil (a long watch at a flagged spot, a hold), Courier (a parcel to an outpost within a day, a delivery) and Reclaim (a looter's stash, a recovery). They count as `PlayStat.SeventhJobs` when handed in.

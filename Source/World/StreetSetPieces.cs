@@ -124,7 +124,7 @@ public static partial class StreetSetPieces
 
     /// <summary>Returns every prop id the pass can place, so tests can check they exist and have painters.</summary>
     public static IEnumerable<string> Ids()
-        => pieces.Values.Concat(morePieces.Values).Concat(sixthPieces.Values).SelectMany(p => p).SelectMany(p => p.Parts.Select(x => x.Id)).Concat(extras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(moreExtras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(sixthExtras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(SeventhPieceProps()).Concat(seventhExtras.Values.SelectMany(e => e.Select(x => x.Id))).Distinct();
+        => pieces.Values.Concat(morePieces.Values).Concat(sixthPieces.Values).SelectMany(p => p).SelectMany(p => p.Parts.Select(x => x.Id)).Concat(extras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(moreExtras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(sixthExtras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(SeventhPieceProps()).Concat(EighthPieceProps()).Concat(seventhExtras.Values.SelectMany(e => e.Select(x => x.Id))).Distinct();
 
     /// <summary>Returns the pieces of a district.</summary>
     public static IReadOnlyList<Piece> PiecesOf(District district)
@@ -132,11 +132,11 @@ public static partial class StreetSetPieces
 
     /// <summary>Returns the names of every set piece of every district.</summary>
     public static IEnumerable<string> Names()
-        => pieces.Values.Concat(morePieces.Values).Concat(sixthPieces.Values).Concat(seventhPieces.Values).SelectMany(p => p.Select(x => x.Name)).Distinct();
+        => pieces.Values.Concat(morePieces.Values).Concat(sixthPieces.Values).Concat(seventhPieces.Values).Concat(eighthPieces.Values).SelectMany(p => p.Select(x => x.Name)).Distinct();
 
     /// <summary>Returns every piece of a district, the sixth round ones included (the plain list of a district stays as the guarantee pass saw it).</summary>
     public static IReadOnlyList<Piece> AllPiecesOf(District district)
-        => [.. PiecesOf(district), .. seventhPieces.GetValueOrDefault(district) ?? []];
+        => [.. PiecesOf(district), .. seventhPieces.GetValueOrDefault(district) ?? [], .. eighthPieces.GetValueOrDefault(district) ?? []];
 
     /// <summary>Places one or two set pieces of the district of a street and its single extra props.</summary>
     public static void Apply(ZoneInfo street, SeededRandom random, IReadOnlyCollection<float> keepClear, float limit)

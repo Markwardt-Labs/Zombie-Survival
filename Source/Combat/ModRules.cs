@@ -127,6 +127,11 @@ public static class ModRules
             return ShotNoise(spec, weapon.Mods);
         }
 
+        if (weapon != null && Array.IndexOf(ItemCatalogSeventh.QuietIds, weapon.Id) >= 0)
+        {
+            return ItemCatalogSeventh.QuietNoise;
+        }
+
         return Math.Max(240f, weapon?.Def.Loudness ?? 0f);
     }
 

@@ -185,4 +185,58 @@ public enum PlayStat
 
     /// <summary>The rank of the garrison.</summary>
     GarrisonRank,
+
+    /// <summary>New weapons of the seventh wave held at some time.</summary>
+    SeventhArms,
+
+    /// <summary>New armor and clothing of the seventh wave held at some time.</summary>
+    SeventhWear,
+
+    /// <summary>New foods, remedies and drinks of the seventh wave held at some time.</summary>
+    SeventhRemedies,
+
+    /// <summary>Hours of rough weather met in fitting clothing, counted per event.</summary>
+    Dressed,
+
+    /// <summary>Times a companion dog showed what it knows.</summary>
+    DogTricks,
+
+    /// <summary>Noises of the seventh wave heard out in the city.</summary>
+    SeventhCues,
+
+    /// <summary>Callers received at the gate of the base.</summary>
+    Visitors,
+
+    /// <summary>Days at the base when nothing happened.</summary>
+    QuietDays,
+
+    /// <summary>Inspections of the base by a faction.</summary>
+    Inspections,
+
+    /// <summary>Raids repelled after the beacon was won.</summary>
+    AftermathRaids,
+
+    /// <summary>Rumors heard from people met.</summary>
+    RumorsHeard,
+
+    /// <summary>The ten day tier of the threat.</summary>
+    Escalation,
+
+    /// <summary>The standing with the traders.</summary>
+    TraderRank,
+
+    /// <summary>The standing with the wardens.</summary>
+    WardenRank,
+
+    /// <summary>The dread the Ashen have of the players.</summary>
+    AshenRank,
+
+    /// <summary>Jobs of the seventh wave kinds handed in.</summary>
+    SeventhJobs,
+
+    /// <summary>Places of the seventh wave visited.</summary>
+    SeventhPlaces,
+
+    /// <summary>Projects of the seventh wave built.</summary>
+    SeventhProjects,
 }

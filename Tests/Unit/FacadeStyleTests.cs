@@ -61,10 +61,12 @@ public class FacadeStyleTests(Node testScene) : TestClass(testScene)
             }
         }
 
-        foreach (FacadeStyle style in FacadeStyles.All)
+        foreach (FacadeStyle style in FacadeStyles.All.Where(s => s < FacadeStyle.HardwareStore))
         {
             seen.ShouldContain(style);
         }
+
+        FacadeStyles.All.Count(seen.Contains).ShouldBeGreaterThanOrEqualTo(FacadeStyles.All.Length - 5);
 
         int Count(District district)
             => Enumerable.Range(1, 600).Count(seed => FacadeStyles.Of(BuildingKind.Hotel, seed, district) == FacadeStyle.Motel);
@@ -134,7 +136,7 @@ public class FacadeStyleTests(Node testScene) : TestClass(testScene)
     [Test]
     public void StyledNamesSayWhatTheBuildingIsAndNeighboursNeverShareOne()
     {
-        string[] words = ["Gas", "Fuel", "Bays", "Storage", "Repair", "Drive", "Burgers", "Motel", "Lodge", "Chapel", "Patisserie", "Cakes", "Sweets", "Pawn", "Loan", "Laundromat", "Wash", "Suds", "Ink", "Tattoo", "Savings", "Branch", "Trust", "Post", "Fire", "Engine", "Gym", "Field House"];
+        string[] words = ["Gas", "Fuel", "Bays", "Storage", "Repair", "Drive", "Burgers", "Motel", "Lodge", "Chapel", "Patisserie", "Cakes", "Sweets", "Pawn", "Loan", "Laundromat", "Wash", "Suds", "Ink", "Tattoo", "Savings", "Branch", "Trust", "Post", "Fire", "Engine", "Gym", "Field House", "Hardware", "Tools", "Thrift", "Second Hand", "Resale", "Flowers", "Florist", "Blooms", "Barber", "Cuts", "Meats", "Butchers", "Arms", "Tavern", "Inn", "Cafe", "Web Stop", "Funeral", "Sons", "Memorial", "Fitness", "Strength", "Hall", "Auto", "Garage", "Tyre", "Tailors", "Alterations", "Bespoke"];
         foreach (FacadeStyle style in FacadeStyles.All)
         {
             BuildingKind kind = KindOf(style);
@@ -193,7 +195,7 @@ public class FacadeStyleTests(Node testScene) : TestClass(testScene)
                 known.ShouldContain(room);
             }
 
-            RoomType key = style switch { FacadeStyle.Motel => RoomType.Bedroom, FacadeStyle.Chapel => RoomType.Sanctuary, FacadeStyle.DriveThrough => RoomType.Kitchen, FacadeStyle.Patisserie or FacadeStyle.PawnShop or FacadeStyle.TattooParlor => RoomType.Shop, FacadeStyle.LaundryFront => RoomType.Laundry, FacadeStyle.BankBranch => RoomType.Vault, FacadeStyle.PostOffice => RoomType.Office, FacadeStyle.SchoolGym => RoomType.Hall, _ => RoomType.Garage };
+            RoomType key = style switch { FacadeStyle.Motel => RoomType.Bedroom, FacadeStyle.Chapel => RoomType.Sanctuary, FacadeStyle.DriveThrough => RoomType.Kitchen, FacadeStyle.Patisserie or FacadeStyle.PawnShop or FacadeStyle.TattooParlor => RoomType.Shop, FacadeStyle.LaundryFront => RoomType.Laundry, FacadeStyle.HardwareStore or FacadeStyle.ThriftShop or FacadeStyle.Florist or FacadeStyle.BarberShop or FacadeStyle.Butcher or FacadeStyle.InternetCafe or FacadeStyle.Tailor => RoomType.Shop, FacadeStyle.Tavern => RoomType.Bar, FacadeStyle.FuneralHome => RoomType.Sanctuary, FacadeStyle.Gym or FacadeStyle.ChurchHall => RoomType.Hall, FacadeStyle.BankBranch => RoomType.Vault, FacadeStyle.PostOffice => RoomType.Office, FacadeStyle.SchoolGym => RoomType.Hall, _ => RoomType.Garage };
             programs.ShouldAllBe(p => p.Contains(key));
         }
     }

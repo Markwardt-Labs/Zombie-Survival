@@ -241,9 +241,18 @@ public static class UiKit
         built.SetConstant("separation", "HSeparator", 6);
         foreach (string bar in new[] { "VScrollBar", "HScrollBar" })
         {
+            // A flat box has no size of its own, so without a content margin the bar is zero wide and the list shows no sign that it scrolls.
+            bool vertical = bar == "VScrollBar";
             StyleBoxFlat track = new() { BgColor = new Color(0.05f, 0.045f, 0.04f, 0.8f) };
-            StyleBoxFlat grabber = new() { BgColor = new Color(0.45f, 0.3f, 0.18f) };
-            StyleBoxFlat grabberLit = new() { BgColor = MenuTheme.Brass.Darkened(0.2f) };
+            StyleBoxFlat grabber = new() { BgColor = new Color(0.45f, 0.3f, 0.18f), CornerRadiusTopLeft = 2, CornerRadiusTopRight = 2, CornerRadiusBottomLeft = 2, CornerRadiusBottomRight = 2 };
+            StyleBoxFlat grabberLit = new() { BgColor = MenuTheme.Brass.Darkened(0.2f), CornerRadiusTopLeft = 2, CornerRadiusTopRight = 2, CornerRadiusBottomLeft = 2, CornerRadiusBottomRight = 2 };
+            foreach (StyleBoxFlat box in new[] { track, grabber, grabberLit })
+            {
+                // The grabber never shrinks below a grip, however long the list is.
+                box.ContentMarginLeft = vertical ? MenuMetrics.ScrollBarWidth : 16f;
+                box.ContentMarginTop = vertical ? 16f : MenuMetrics.ScrollBarWidth;
+            }
+
             built.SetStylebox("scroll", bar, track);
             built.SetStylebox("scroll_focus", bar, track);
             built.SetStylebox("grabber", bar, grabber);

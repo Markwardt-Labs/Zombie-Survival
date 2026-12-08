@@ -7,7 +7,7 @@ public static partial class DialogueText
     public static readonly IReadOnlySet<string> Known = new HashSet<string>
     {
         "name", "trade", "title", "player", "time", "day", "district", "place", "item", "cost", "base", "request", "sells", "buys", "street", "role",
-        "place.survivor", "place.loot", "place.safehouse", "district.hostile", "street.trader", "place.source", "label.source", "label.special", "district.special", "weapon",
+        "place.survivor", "place.loot", "place.safehouse", "district.hostile", "street.trader", "place.source", "place.stash", "street.dark", "place.manor", "label.source", "label.special", "district.special", "weapon",
     };
 
     [GeneratedRegex(@"\{([a-z.]+)\}")]

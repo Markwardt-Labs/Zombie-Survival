@@ -12,7 +12,7 @@ public static class HostileArt
 
     /// <summary>Returns the look of a hostile of a rank and variant; with a district the band wears what its district has: bandanas and leather in Midtown, jackets and glasses Downtown, scrubs and hockey masks in the Medical District, military surplus, hi-vis workwear in the Industrial Zone, a pirate's bandana and waistcoat on the Waterfront and hooded coats in Old Town. The Suburbs and no district give the plain raider.</summary>
     public static FigureLook Look(HostileKind kind, int variant, District? district = null)
-        => district is { } d ? Styled(Look(kind, variant), d, kind) : Plain(kind, variant);
+        => district is { } d ? Gear(Styled(Look(kind, variant), d, kind), d, kind, variant) : Plain(kind, variant);
 
     private static FigureLook Styled(FigureLook look, District district, HostileKind kind)
     {
@@ -29,6 +29,37 @@ public static class HostileArt
             _ => look,
         };
         return leader && district != District.Suburbs ? styled with { Pack = 2 } : styled;
+    }
+
+    // The seventh round: five more gear sets per district (vest, extra, mask, pack and the colors of the band), picked by the variant, so the faces of one band wear different kit. Variant 0 keeps the set above. A leader keeps its own vest and mask.
+    private static readonly Dictionary<District, (Color Faction, (int Vest, int Accessory, int Helmet, int Pack)[] Sets)> gear = new()
+    {
+        [District.Midtown] = (new Color(0.5f, 0.1f, 0.1f), [(11, 4, 0, 0), (3, 4, 3, 0), (1, 0, 1, 1), (3, 9, 0, 0), (5, 4, 2, 0)]),
+        [District.Downtown] = (new Color(0.2f, 0.2f, 0.26f), [(1, 6, 0, 0), (9, 6, 0, 0), (5, 10, 0, 2), (1, 6, 0, 1), (11, 6, 3, 0)]),
+        [District.Medical] = (new Color(0.16f, 0.5f, 0.5f), [(15, 0, 2, 0), (12, 0, 2, 1), (15, 0, 1, 0), (12, 6, 0, 0), (9, 0, 2, 2)]),
+        [District.Military] = (new Color(0.34f, 0.38f, 0.24f), [(2, 3, 0, 1), (4, 3, 3, 0), (2, 1, 0, 2), (4, 3, 1, 1), (6, 3, 3, 0)]),
+        [District.Industrial] = (new Color(0.62f, 0.34f, 0.12f), [(8, 2, 0, 0), (8, 1, 0, 1), (10, 2, 1, 0), (8, 2, 0, 2), (1, 1, 3, 0)]),
+        [District.Waterfront] = (new Color(0.22f, 0.32f, 0.5f), [(10, 4, 0, 0), (10, 6, 0, 1), (1, 4, 0, 0), (10, 0, 1, 2), (5, 4, 0, 0)]),
+        [District.OldTown] = (new Color(0.36f, 0.26f, 0.18f), [(22, 9, 0, 0), (22, 9, 0, 1), (1, 9, 0, 2), (22, 4, 0, 0), (11, 9, 3, 0)]),
+    };
+
+    private static FigureLook Gear(FigureLook look, District district, HostileKind kind, int variant)
+    {
+        int set = Wrap(variant) - 1;
+        if (set < 0 || !gear.TryGetValue(district, out (Color Faction, (int Vest, int Accessory, int Helmet, int Pack)[] Sets) entry))
+        {
+            return look;
+        }
+
+        (int vest, int accessory, int helmet, int pack) = entry.Sets[set % entry.Sets.Length];
+        Color shirt = look.Shirt.Mixed(entry.Faction, 0.5f);
+        shirt = set % 2 == 0 ? shirt.Lightened(0.05f * set) : shirt.Shadowed(0.06f * set);
+        if (kind == HostileKind.Leader)
+        {
+            return look with { Accessory = accessory, Pack = Math.Max(look.Pack, pack) };
+        }
+
+        return look with { Vest = vest, Accessory = accessory, Helmet = helmet, Pack = pack, Shirt = shirt, Headwear = accessory == 0 && helmet == 0 ? 2 : 0 };
     }
 
     private static FigureLook Plain(HostileKind kind, int variant)

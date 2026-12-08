@@ -260,6 +260,12 @@ public sealed partial class AutoPilot : Node
             return;
         }
 
+        if (scenario == "bugsfigures")
+        {
+            await BugFigures();
+            return;
+        }
+
         if (scenario == "wounds")
         {
             await Wounds();
@@ -359,6 +365,9 @@ public sealed partial class AutoPilot : Node
                 break;
             case "leftovers":
                 await Leftovers(world);
+                break;
+            case "bugs":
+                await VisualBugs(world);
                 break;
             case "setpieces":
                 await SetPieces(world);

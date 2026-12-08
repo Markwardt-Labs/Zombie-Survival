@@ -56,7 +56,10 @@ public static class MenuMetrics
     /// <summary>Gets or sets whether the page being built uses the compact layout.</summary>
     public static bool Compact { get; set; }
 
-    /// <summary>Returns a wanted width, lowered to the page width inside the menu.</summary>
+    /// <summary>The width of a scroll bar, which a list inside a scroll area needs on top of its content.</summary>
+    public static readonly float ScrollBarWidth = 6f;
+
+    /// <summary>Returns a wanted width, lowered to the page width inside the menu less the room of a scroll bar, so a list that fills the page still has its bar on screen.</summary>
     public static float Fit(float wanted)
-        => PageWidth > 0f ? Math.Min(wanted, PageWidth) : wanted;
+        => PageWidth > 0f ? Math.Min(wanted, Math.Max(40f, PageWidth - ScrollBarWidth)) : wanted;
 }

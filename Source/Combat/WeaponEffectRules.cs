@@ -33,6 +33,14 @@ public static class WeaponEffectRules
         ["fellingaxe"] = new(0f, 0f, 0f, 0.7f, 0.4f),
         ["scythe"] = new(3f, 5f, 0.55f, 0f, 0f),
         ["pickhandle"] = new(0f, 0f, 0f, 0.45f, 0.5f),
+        ["pitchfork"] = new(2f, 4f, 0.35f, 0f, 0f),
+        ["tonfa"] = new(0f, 0f, 0f, 0.4f, 0.3f),
+        ["warhammer"] = new(0f, 0f, 0f, 1.2f, 0.6f),
+        ["poker"] = new(1.5f, 4f, 0.4f, 0f, 0f),
+        ["trenchknife"] = new(3f, 4f, 0.5f, 0f, 0f),
+        ["mallet"] = new(0f, 0f, 0f, 0.8f, 0.45f),
+        ["pikepole"] = new(0f, 0f, 0f, 0.5f, 0.35f),
+        ["hedgeshears"] = new(4f, 5f, 0.7f, 0f, 0f),
     };
 
     /// <summary>Returns the effect of a weapon, or null when it has none.</summary>

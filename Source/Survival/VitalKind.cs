@@ -20,4 +20,13 @@ public enum VitalKind : byte
 
     /// <summary>A clotted wound: no new bleeding.</summary>
     Clotted,
+
+    /// <summary>Dulled pain: hits hurt a little less.</summary>
+    Numb,
+
+    /// <summary>A stimulant: breath comes back faster, and a crash follows when it ends.</summary>
+    Jittery,
+
+    /// <summary>Drowsy: breath comes back slower.</summary>
+    Drowsy,
 }

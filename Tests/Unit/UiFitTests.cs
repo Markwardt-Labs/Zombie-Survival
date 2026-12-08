@@ -72,7 +72,7 @@ public class UiFitTests(Node testScene) : TestClass(testScene)
         MenuMetrics.PageWidth = 300f;
         try
         {
-            MenuMetrics.Fit(524f).ShouldBe(300f);
+            MenuMetrics.Fit(524f).ShouldBe(300f - MenuMetrics.ScrollBarWidth);
             MenuMetrics.Fit(200f).ShouldBe(200f);
         }
         finally

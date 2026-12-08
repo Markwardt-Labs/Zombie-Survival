@@ -153,6 +153,30 @@ public static class BaseProjects
     /// <summary>Gets the id of the garrison, a project for after the beacon: guards earn ranks from the raids they hold.</summary>
     public static readonly string Garrison = "garrison";
 
+    /// <summary>Gets the id of the drying rack: wet coats and cold hands dry by the door, so rain and cold cost a tenth less breath.</summary>
+    public static readonly string DryingRack = "dryingrack";
+
+    /// <summary>Gets the id of the cider press: a little hard cider with every harvest.</summary>
+    public static readonly string CiderPress = "ciderpress";
+
+    /// <summary>Gets the id of the salt box: a little salt pork with every harvest.</summary>
+    public static readonly string SaltBox = "saltbox";
+
+    /// <summary>Gets the id of the dog run: a companion dog sniffs out hidden stashes from a quarter further.</summary>
+    public static readonly string DogRun = "dogrun";
+
+    /// <summary>Gets the id of the gatehouse: callers come a little more often and an inspection needs less defense to pass.</summary>
+    public static readonly string Gatehouse = "gatehouse";
+
+    /// <summary>Gets the id of the quiet room: quiet days come more often.</summary>
+    public static readonly string QuietRoom = "quietroom";
+
+    /// <summary>Gets the id of the pike rack: guards hold the gate with reach (defense +2).</summary>
+    public static readonly string PikeRack = "pikerack";
+
+    /// <summary>Gets the id of the herb loft: a little chamomile with every harvest.</summary>
+    public static readonly string HerbLoft = "herbloft";
+
     public static readonly string BeaconTower = "beacontower";
 
     public static readonly string SirenArray = "sirenarray";
@@ -215,10 +239,21 @@ public static class BaseProjects
         new() { Id = FarmExpansion, Name = "Farm Expansion", Requires = SourceKind.Food, NeedsProject = Greenhouse, Optional = true, PostVictory = true, Description = "The neighbouring lots turned over and fenced. After the beacon: a good deal more beans and herbs with every harvest.", Cost = new() { ["planks"] = 6, ["nails"] = 4, ["rope"] = 3, ["fittings"] = 2, ["scrap"] = 3 } },
         new() { Id = RadioNetwork, Name = "Radio Network", Requires = SourceKind.Communications, NeedsProject = CourierPost, Optional = true, PostVictory = true, Description = "Repeaters on the roofs and a nightly broadcast. After the beacon: traders and strangers come more often.", Cost = new() { ["wire"] = 4, ["electronics"] = 2, ["planks"] = 3, ["tape"] = 2 } },
         new() { Id = Garrison, Name = "Garrison", Requires = SourceKind.LightWeapons, NeedsProject = TrainingYard, Optional = true, PostVictory = true, Description = "A roll, a board of ranks and a bell for the changing of the guard. After the beacon: every few raids held earn the guards a rank, and each rank adds one to the defense.", Cost = new() { ["planks"] = 4, ["cloth"] = 4, ["scrap"] = 3, ["rope"] = 2 } },
+        new() { Id = DryingRack, Name = "Drying Rack", Requires = SourceKind.Materials, NeedsProject = Loom, Optional = true, Threat = 0, Description = "Pegs and a line by the stove. Wet coats dry by the door, so rain and cold cost a tenth less breath.", Cost = new() { ["planks"] = 3, ["rope"] = 2, ["cloth"] = 2, ["nails"] = 2 } },
+        new() { Id = CiderPress, Name = "Cider Press", Requires = SourceKind.Food, NeedsProject = RootCellar, Optional = true, Threat = 0, Description = "A screw press and a barrel in the cellar. A little hard cider with every harvest.", Cost = new() { ["planks"] = 5, ["scrap"] = 3, ["bricks"] = 2, ["nails"] = 3 } },
+        new() { Id = SaltBox, Name = "Salt Box", Requires = SourceKind.Food, NeedsProject = Smokehouse, Optional = true, Threat = 0, Description = "A lidded bin of coarse salt beside the smoke. A little salt pork with every harvest.", Cost = new() { ["planks"] = 4, ["bricks"] = 3, ["scrap"] = 2 } },
+        new() { Id = DogRun, Name = "Dog Run", Requires = SourceKind.Food, NeedsProject = Kennel, Optional = true, Threat = 0, Description = "A fenced strip along the yard with posts to sniff. A companion dog finds hidden stashes from a quarter further.", Cost = new() { ["planks"] = 4, ["rope"] = 2, ["nails"] = 3, ["scrap"] = 2 } },
+        new() { Id = Gatehouse, Name = "Gatehouse", Requires = SourceKind.Materials, NeedsProject = Lookout, Optional = true, Threat = 0, Description = "A little hut by the gate with a bell and a ledger. Callers come a little more often, and an inspection needs less defense to pass.", Cost = new() { ["planks"] = 5, ["nails"] = 4, ["scrap"] = 3, ["rope"] = 2 } },
+        new() { Id = QuietRoom, Name = "Quiet Room", Requires = SourceKind.Materials, NeedsProject = RestCots, Optional = true, Threat = 0, Description = "A back room with rugs on the floor and felt on the door. Quiet days come more often.", Cost = new() { ["planks"] = 4, ["cloth"] = 6, ["nails"] = 2 } },
+        new() { Id = PikeRack, Name = "Pike Rack", Requires = SourceKind.LightWeapons, NeedsProject = TrainingYard, Optional = true, Threat = 0, Description = "Long poles in a rack by the gate. Guards hold the gate with reach (defense +2).", Cost = new() { ["planks"] = 4, ["scrap"] = 4, ["rope"] = 2, ["nails"] = 3 }, Defense = 2 },
+        new() { Id = HerbLoft, Name = "Herb Loft", Requires = SourceKind.Medicine, NeedsProject = ApothecaryShelf, Optional = true, Threat = 0, Description = "Bunches hung to dry under the roof. A little chamomile with every harvest.", Cost = new() { ["planks"] = 3, ["cloth"] = 3, ["glass"] = 2, ["rope"] = 1 } },
         new() { Id = BeaconTower, Name = "Beacon Tower", Requires = SourceKind.HeavyConstruction, Description = "The tower of the beacon. A huge project that draws raiders.", Cost = new() { ["bricks"] = 12, ["sheet"] = 7, ["scrap"] = 14, ["gears"] = 6 }, Threat = 4 },
         new() { Id = SirenArray, Name = "Siren Array", Requires = SourceKind.AlarmHardware, Description = "The siren and signal of the beacon. A huge project that draws raiders.", Cost = new() { ["electronics"] = 8, ["wire"] = 8, ["gears"] = 5, ["sheet"] = 3 }, Threat = 4 },
         new() { Id = BeaconLink, Name = "Beacon Power Link", Requires = SourceKind.BeaconPower, Description = "Feeds the beacon its power. A huge project that draws raiders.", Cost = new() { ["electronics"] = 8, ["wire"] = 8, ["battery"] = 8, ["fittings"] = 5 }, Threat = 4 },
     ];
+
+    /// <summary>Gets the ids of the optional projects of the seventh wave.</summary>
+    public static IReadOnlyList<string> SeventhIds { get; } = [DryingRack, CiderPress, SaltBox, DogRun, Gatehouse, QuietRoom, PikeRack, HerbLoft];
 
     /// <summary>Returns the number of built beacon parts: tower, siren array and power link.</summary>
     public static int BeaconCount(IEnumerable<string> built)

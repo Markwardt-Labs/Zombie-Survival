@@ -383,6 +383,27 @@ public partial class GameWorld
             break;
         }
 
+        int stash = NearestBuilding(Secrets.Where(s => !IsSecretFound(s.Building)).Select(s => s.Building));
+        if (stash >= 0)
+        {
+            places["stash"] = stash;
+            vars["place.stash"] = PlaceName(stash);
+        }
+
+        ZoneInfo? dark = City.Zones.FirstOrDefault(z => z.Kind == ZoneKind.Tunnel && z.Access == AccessType.Subway);
+        if (dark != null)
+        {
+            places["dark"] = dark.Id;
+            vars["street.dark"] = dark.Name;
+        }
+
+        BuildingInfo? manor = City.Buildings.FirstOrDefault(b => b.IsManor);
+        if (manor != null)
+        {
+            places["manor"] = manor.Id;
+            vars["place.manor"] = PlaceName(manor.Id);
+        }
+
         if (trader != null)
         {
             places["trader"] = trader.Zone;

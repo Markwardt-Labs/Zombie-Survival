@@ -68,7 +68,10 @@ public static class TradeRules
         look = look with { Shirt = random.Pick([10, 3, 7, 11]), Pant = random.Pick([1, 4, 2]), Headwear = 0, Accessory = HatAccessory };
 
         // A traveler wears a long coat or a poncho and carries a peddler's frame; these draws come after the old ones, so the colors above are unchanged.
-        return look with { Vest = random.Pick([37, 35, 38, 37, 21]), Pack = 3, Beard = look.Female ? 0 : random.Pick([0, 3, 4, 5, 1]) };
+        look = look with { Vest = random.Pick([37, 35, 38, 37, 21]), Pack = 3, Beard = look.Female ? 0 : random.Pick([0, 3, 4, 5, 1]) };
+
+        // The seventh round dresses a trader in one of thirty outfits of its job, drawn last so the face and beard above are unchanged.
+        return NpcOutfits.Dress(look, NpcRole.Trader, random.Int(0, NpcOutfits.Count)) with { Accessory = HatAccessory };
     }
 
     /// <summary>Returns whether a bag holds everything a deal asks for.</summary>

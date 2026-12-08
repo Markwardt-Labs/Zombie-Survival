@@ -109,4 +109,34 @@ public enum EncounterKind : byte
 
     /// <summary>A picnic blanket left under a tree with oat cakes and sweets.</summary>
     PicnicBlanket = 41,
+
+    /// <summary>A bale of raw wool and bolts of cloth under a tarp.</summary>
+    WoolBale = 42,
+
+    /// <summary>A crate of stoppered cider bottles in straw.</summary>
+    CiderCrate = 43,
+
+    /// <summary>A bundle of long poles lashed together by a wall.</summary>
+    PikeBundle = 44,
+
+    /// <summary>A barrel of salt pork and a net hung to dry.</summary>
+    SaltBarrel = 45,
+
+    /// <summary>A crate of labelled bottles left behind in a hurry.</summary>
+    ApothecaryCrate = 46,
+
+    /// <summary>A tin of pemmican and trail food under a sandbag.</summary>
+    PemmicanTin = 47,
+
+    /// <summary>A rack of oiled cloaks and capes by a stall.</summary>
+    CloakRack = 48,
+
+    /// <summary>A farmhand's wagon with tools and a basket.</summary>
+    FarmhandWagon = 49,
+
+    /// <summary>A small cache of a patrol that never came back.</summary>
+    WardenCache = 50,
+
+    /// <summary>A cartwright's bench with half finished tools.</summary>
+    CartwrightBench = 51,
 }

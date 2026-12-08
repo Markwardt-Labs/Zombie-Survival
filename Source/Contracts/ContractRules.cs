@@ -39,6 +39,12 @@ public static class ContractRules
             ContractKind.Resupply => ContractKind.Fetch,
             ContractKind.Stakeout => ContractKind.Hold,
             ContractKind.Cache => ContractKind.Recover,
+            ContractKind.Canvass => ContractKind.Survey,
+            ContractKind.Cull => ContractKind.Clear,
+            ContractKind.Haul => ContractKind.Fetch,
+            ContractKind.Vigil => ContractKind.Hold,
+            ContractKind.Courier => ContractKind.Deliver,
+            ContractKind.Reclaim => ContractKind.Recover,
             _ => kind,
         };
 

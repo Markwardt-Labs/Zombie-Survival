@@ -53,3 +53,7 @@ Ammo and thrown-weapon recovery, Marksmanship and Mechanics experience, trap sal
 ## Sixth wave
 
 Everything new is derived from shared seeds or from state that already travels: finds come from the shared encounter plan, cues and events are chosen on the host and heard through `BroadcastSound`, built projects travel with the campaign, and the local effects (experience, healing, wear, flashlight, bedroll) read `Campaign.HasProject` on each peer. Night raids, the garrison rank and the specialists are host only.
+
+## Seventh wave
+
+Base days, factions, aftermath raids and the dog tricks run on the host from the seed, the day and counters that already travel. Finds, cues and places come from the shared plans. Clothing and armor are local, so the noise of a remote player's plate is not seen by the host.

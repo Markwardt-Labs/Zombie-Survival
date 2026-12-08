@@ -91,8 +91,8 @@ internal static class HighrisePainter
         FacadeWalls.Plinth(f, x0, wallW, 6, stoneR);
         int doorX = (x0 + x1) / 2;
         int signW = Math.Min(wallW - 20, PixelFont.Measure(f.Name) + 16);
-        FacadeDecor.SignBoard(f, doorX - (signW / 2), g0 + 3, signW, 11, Ramp.Of(new Color(0.18f, 0.22f, 0.28f)), new Color(0.84f, 0.84f, 0.76f), f.Name, true, 1);
-        f.SignY = g0 + 3;
+        FacadeDecor.SignBoard(f, doorX - (signW / 2), g0 - 3, signW, 11, Ramp.Of(new Color(0.18f, 0.22f, 0.28f)), new Color(0.84f, 0.84f, 0.76f), f.Name, true, 1);
+        f.SignY = g0 - 3;
         for (int side = 0; side < 2; side++)
         {
             int rangeX0 = side == 0 ? x0 + 6 : doorX + 30;

@@ -247,6 +247,8 @@ public static class GroundPlan
             marks.Add(new GroundMarkAt(GroundMark.ChalkHopscotch, X(), Walk(), false));
         }
 
+        // The seventh round marks come after everything else from the same stream, so every mark above is where it was.
+        PlanEighth(random, marks, district, baseY, low, high, crossX);
         return marks;
     }
 
@@ -266,5 +268,122 @@ public static class GroundPlan
         }
 
         return strips;
+    }
+
+    // Road surfaces, repairs, rails, drains, puddle shapes and decals of the seventh round.
+    private static void PlanEighth(SeededRandom random, List<GroundMarkAt> marks, District district, float baseY, float low, float high, float crossX)
+    {
+        float X()
+            => random.Range(low, high);
+
+        float Road()
+            => baseY + random.Range(54f, 92f);
+
+        bool Free(float x, float width)
+            => x + width < crossX - 14f || x > crossX + 48f;
+
+        void Add(GroundMark mark, float x, float y, float width, bool flip = false)
+        {
+            if (Free(x, width) || mark is GroundMark.Boardwalk or GroundMark.GutterDrain)
+            {
+                marks.Add(new GroundMarkAt(mark, x, y, flip));
+            }
+        }
+
+        switch (district)
+        {
+            case District.OldTown:
+                if (random.Chance(0.7f))
+                {
+                    Add(GroundMark.CobbleRoad, X(), baseY + random.Range(52f, 66f), 84f);
+                }
+
+                if (random.Chance(0.6f))
+                {
+                    Add(GroundMark.CobbleRoad, X(), baseY + random.Range(74f, 90f), 84f, random.Chance(0.5f));
+                }
+
+                if (random.Chance(0.35f))
+                {
+                    Add(GroundMark.TramRails, X(), baseY + random.Range(66f, 80f), 128f);
+                }
+
+                break;
+            case District.Industrial:
+                if (random.Chance(0.65f))
+                {
+                    Add(GroundMark.ConcreteSlabs, X(), baseY + random.Range(52f, 70f), 96f);
+                }
+
+                if (random.Chance(0.5f))
+                {
+                    Add(GroundMark.ConcreteSlabs, X(), baseY + random.Range(72f, 88f), 96f, random.Chance(0.5f));
+                }
+
+                if (random.Chance(0.35f))
+                {
+                    Add(GroundMark.PaintSpill, X(), Road(), 34f, random.Chance(0.5f));
+                }
+
+                break;
+            case District.Military:
+                if (random.Chance(0.7f))
+                {
+                    Add(GroundMark.GravelScatter, X(), Road(), 70f, random.Chance(0.5f));
+                }
+
+                if (random.Chance(0.45f))
+                {
+                    Add(GroundMark.ShellScatter, X(), Road(), 36f, random.Chance(0.5f));
+                }
+
+                break;
+            case District.Waterfront:
+                if (random.Chance(0.6f))
+                {
+                    marks.Add(new GroundMarkAt(GroundMark.Boardwalk, X(), baseY + random.Range(8f, 20f), random.Chance(0.5f)));
+                }
+
+                if (random.Chance(0.45f))
+                {
+                    Add(GroundMark.SandDrift, X(), Road(), 60f, random.Chance(0.5f));
+                }
+
+                break;
+            case District.Downtown or District.Midtown:
+                if (random.Chance(district == District.Downtown ? 0.15f : 0.1f))
+                {
+                    Add(GroundMark.TramRails, X(), baseY + random.Range(66f, 80f), 128f);
+                }
+
+                break;
+        }
+
+        if (district != District.OldTown && random.Chance(0.3f))
+        {
+            Add(GroundMark.RoadRepair, X(), baseY + random.Range(54f, 96f), 100f, random.Chance(0.5f));
+        }
+
+        if (random.Chance(0.4f))
+        {
+            marks.Add(new GroundMarkAt(GroundMark.GutterDrain, X(), baseY + (random.Chance(0.5f) ? 44f : 108f), random.Chance(0.5f)));
+        }
+
+        float rain = district switch { District.Waterfront => 0.8f, District.Suburbs or District.OldTown => 0.35f, _ => 0.25f };
+        if (random.Chance(rain))
+        {
+            GroundMark puddle = random.Pick([GroundMark.PuddleLong, GroundMark.PuddleRing, GroundMark.PuddleChain]);
+            Add(puddle, X(), random.Chance(0.4f) ? baseY + (random.Chance(0.5f) ? 14f : 132f) : Road(), 70f, random.Chance(0.5f));
+        }
+
+        if (district is District.Suburbs or District.Midtown or District.OldTown && random.Chance(0.2f))
+        {
+            Add(GroundMark.FeatherScatter, X(), baseY + random.Range(10f, 130f), 30f, random.Chance(0.5f));
+        }
+
+        if (district is District.Suburbs or District.Medical or District.OldTown or District.Waterfront && random.Chance(0.3f))
+        {
+            marks.Add(new GroundMarkAt(GroundMark.TrampledGrass, X(), baseY + random.Range(10f, 24f), random.Chance(0.5f)));
+        }
     }
 }

@@ -15,7 +15,7 @@ public partial class GameWorld
         ItemStack piece = stack.Durability > 0 ? stack : stack with { Durability = ArmorRules.StartDurability(stack.Id) };
         Local.Bag.Slots[slot] = Local.Bag.Worn[index];
         Local.Bag.Worn[index] = piece;
-        PlaySound("equip", Local.Position, Local.Zone, 0.7f);
+        PlaySound(ClothingRules.Of(stack.Id).Noise >= 1.15f ? "armorclank" : "equip", Local.Position, Local.Zone, 0.7f);
         BagChanged();
         return true;
     }

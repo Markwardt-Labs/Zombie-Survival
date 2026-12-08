@@ -241,7 +241,7 @@ public class SeventhRoundTests(Node testScene) : TestClass(testScene)
         }
 
         kinds.Count.ShouldBeGreaterThanOrEqualTo(6, string.Join(",", kinds));
-        Enum.GetValues<AmbientLoopKind>().Count(k => k >= AmbientLoopKind.NeonFlicker).ShouldBe(10);
+        Enum.GetValues<AmbientLoopKind>().Count(k => k >= AmbientLoopKind.NeonFlicker && k <= AmbientLoopKind.TrafficCycle).ShouldBe(10);
         (1f / AmbientLoops.Pace(AmbientLoopKind.TrafficCycle)).ShouldBeLessThanOrEqualTo(1f);
         foreach (AmbientLoopKind kind in Enum.GetValues<AmbientLoopKind>().Where(k => k >= AmbientLoopKind.NeonFlicker))
         {

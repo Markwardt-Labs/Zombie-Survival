@@ -54,7 +54,10 @@ internal static class PolicePainter
         FacadeWalls.Plinth(f, x0, wallW, 6, stoneR);
         int boardW = Math.Min(wallW - 120, PixelFont.Measure(f.Name) + 14);
         boardW = Math.Max(boardW, 70);
-        FacadeDecor.SignBoard(f, mid - (boardW / 2), f.H - 67, boardW, boardW < PixelFont.Measure(f.Name) + 10 ? 15 : 11, blueR.Mixed(new Color(0.1f, 0.1f, 0.2f), 0.2f), new Color(0.92f, 0.92f, 0.9f), f.Name, false, 1);
+        // A two line board is taller, so it sits four rows higher (just under the upper windows) to stay clear of the top of the door.
+        int boardH = boardW < PixelFont.Measure(f.Name) + 10 ? 15 : 11;
+        int boardY = f.H - 67 - (boardH > 11 ? 4 : 0);
+        FacadeDecor.SignBoard(f, mid - (boardW / 2), boardY, boardW, boardH, blueR.Mixed(new Color(0.1f, 0.1f, 0.2f), 0.2f), new Color(0.92f, 0.92f, 0.9f), f.Name, false, 1);
         int side = (mid - 30 - (x0 + 6)) / 36;
         foreach (int sgn in new[] { -1, 1 })
         {
@@ -72,7 +75,7 @@ internal static class PolicePainter
         FacadeOpenings.Door(f, mid, bottom, 40, 46, Ramp.Of(new Color(0.3f, 0.34f, 0.42f)), trimR, DoorStyle.Double);
         f.DoorX = mid;
         f.DoorW = 40;
-        f.SignY = f.H - 67;
+        f.SignY = boardY;
         FacadeDecor.Lamp(f, mid - 31, bottom - 38, new Color(0.3f, 0.5f, 1f));
         FacadeDecor.Lamp(f, mid + 31, bottom - 38, new Color(0.3f, 0.5f, 1f));
         FacadeDecor.Flag(f, mastX < mid ? x1 - 20 : x0 + 20, wallTop + 2, 28, new Color(0.2f, 0.28f, 0.55f), new Color(0.84f, 0.84f, 0.8f));

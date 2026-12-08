@@ -184,6 +184,7 @@ public partial class GameWorld
     private void HostCampaignTick(float dt)
     {
         HostRaidTick(dt);
+        HostBaseDayTick();
         HostRouteTick(dt);
         HostBeaconTick(dt);
         HostResearchTick(dt);

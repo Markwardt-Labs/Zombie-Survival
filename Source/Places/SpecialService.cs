@@ -92,4 +92,22 @@ public enum SpecialService
 
     /// <summary>Mends weapons with cut sheet and sells canteens and bottles.</summary>
     Tinsmith,
+
+    /// <summary>A weaver.</summary>
+    Weaver,
+
+    /// <summary>A smokehouse.</summary>
+    Smoker,
+
+    /// <summary>A cider house.</summary>
+    Cidermaker,
+
+    /// <summary>A apothecary.</summary>
+    Apothecary,
+
+    /// <summary>A armorer.</summary>
+    Armorer,
+
+    /// <summary>A farrier.</summary>
+    Farrier,
 }

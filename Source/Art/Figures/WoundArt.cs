@@ -97,14 +97,74 @@ public static class WoundArt
     {
         if (!boxes.TryGetValue(frame, out BodyBox? box))
         {
-            box = new BodyBox(BodyOf(frame.GetImage()));
+            Image image = frame.GetImage();
+            box = new BodyBox(BodyOf(image), image);
             boxes.Add(frame, box);
         }
 
         return box.Value;
     }
 
-    private sealed record BodyBox((float Left, float Span, float Top, float Bottom) Value);
+    /// <summary>Moves a mark point (in pixels of a frame facing right) onto the body shown in that frame: the nearest pixel that is solid with solid pixels around it, so a mark never floats in the air beside a thin build or an outstretched arm. A point already on the body stays. Main thread only.</summary>
+    public static Vector2 Snap(Texture2D frame, Vector2 point)
+    {
+        BodyOfFrame(frame);
+        return boxes.TryGetValue(frame, out BodyBox? box) ? Snap(box.Image, point) : point;
+    }
+
+    /// <summary>Moves a point onto the nearest pixel of an image that is solid with solid pixels at least two (or, failing that, one) pixels around it, searching up to <see cref="SnapReach"/> pixels; the point itself when there is none.</summary>
+    public static Vector2 Snap(Image frame, Vector2 point)
+    {
+        for (int margin = 2; margin >= 1; margin--)
+        {
+            Vector2? found = null;
+            float best = float.MaxValue;
+            int cx = (int)MathF.Round(point.X);
+            int cy = (int)MathF.Round(point.Y);
+            for (int y = cy - SnapReach; y <= cy + SnapReach; y++)
+            {
+                for (int x = cx - SnapReach; x <= cx + SnapReach; x++)
+                {
+                    float distance = ((x - point.X) * (x - point.X)) + ((y - point.Y) * (y - point.Y));
+                    if (distance < best && Solid(frame, x, y, margin))
+                    {
+                        best = distance;
+                        found = new Vector2(x, y);
+                    }
+                }
+            }
+
+            if (found is { } result)
+            {
+                return result;
+            }
+        }
+
+        return point;
+    }
+
+    /// <summary>The most pixels <see cref="Snap(Image, Vector2)"/> moves a mark.</summary>
+    public static readonly int SnapReach = 9;
+
+    private static bool Solid(Image frame, int x, int y, int margin)
+    {
+        for (int dy = -margin; dy <= margin; dy++)
+        {
+            for (int dx = -margin; dx <= margin; dx++)
+            {
+                int px = x + dx;
+                int py = y + dy;
+                if (px < 0 || py < 0 || px >= frame.GetWidth() || py >= frame.GetHeight() || frame.GetPixel(px, py).A < 0.5f)
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    private sealed record BodyBox((float Left, float Span, float Top, float Bottom) Value, Image Image);
 
     /// <summary>Returns the size of a wound texture.</summary>
     public static Vector2I SizeOf(int variant)

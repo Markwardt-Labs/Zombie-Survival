@@ -12,6 +12,8 @@ public sealed partial class Boot : Node
     {
         WorkerPool.Art.Stop();
         StopPlayers(GetTree() is { } tree ? tree.Root : this);
+        // The mixer drops a stopped playback on its next passes, so give it a few before the streams are freed.
+        Thread.Sleep(80);
         SoundBank.Release();
     }
 

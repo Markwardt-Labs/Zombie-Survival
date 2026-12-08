@@ -86,7 +86,8 @@ public static class SpecialistCatalog
 
     /// <summary>Returns a look for a specialist: a fixed outfit and accessory with a random face.</summary>
     public static SurvivorLook Look(Specialist specialist, SeededRandom random)
-        => SurvivorLook.Random(random) with
+    {
+        SurvivorLook look = SurvivorLook.Random(random) with
         {
             Shirt = outfits[(int)specialist].Shirt,
             Pant = outfits[(int)specialist].Pant,
@@ -95,4 +96,10 @@ public static class SpecialistCatalog
             Vest = gear[(int)specialist].Vest,
             Pack = gear[(int)specialist].Pack,
         };
+
+        // The seventh round gives a specialist one of thirty outfits of the job on top, with the colors that make it known kept; the draw comes last.
+        NpcRole role = specialist switch { Specialist.Scientist => NpcRole.Medic, Specialist.Engineer => NpcRole.Mechanic, Specialist.Demolitions => NpcRole.Guard, _ => NpcRole.Scavenger };
+        int outfit = random.Int(0, NpcOutfits.Count);
+        return random.Chance(0.5f) ? NpcOutfits.Dress(look, role, outfit, keepColors: true) with { Accessory = look.Accessory } : look;
+    }
 }

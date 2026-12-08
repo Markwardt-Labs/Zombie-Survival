@@ -41,3 +41,7 @@ Twenty achievements count recoveries, prowlers and sludge put down, trap catches
 ## Sixth wave feats
 
 19 achievements on new counters (`LurkersKilled`, `RottersKilled`, `MaulersKilled`, `SixthCues`, `Remedies`, `PostProjects`, `GarrisonRank`) and on older ones with higher targets.
+
+## Seventh wave feats
+
+26 achievements on new counters (weapons, wear and remedies held, dressed weather, dog tricks, odd noises, visitors, quiet days, inspections, aftermath raids, rumors, escalation, the three faction ranks, new jobs, places and projects), 15 hints, 60 barks and 30 notes, all filled in by `AddLivingStats`.

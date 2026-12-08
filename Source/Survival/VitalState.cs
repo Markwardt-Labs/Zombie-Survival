@@ -21,10 +21,13 @@ public sealed class VitalState
     public bool Bleeding => Has(VitalKind.Bleeding);
 
     /// <summary>Gets the factor on breath recovery.</summary>
-    public float Stamina => Has(VitalKind.Rested) ? VitalRules.RestedStamina : 1f;
+    /// <summary>Gets or sets the factor on how long the drowsy crash after a jittery spell lasts: a scientist at the base shortens it.</summary>
+    public float CrashScale { get; set; } = 1f;
+
+    public float Stamina => (Has(VitalKind.Rested) ? VitalRules.RestedStamina : 1f) * (Has(VitalKind.Jittery) ? VitalRules.JitteryStamina : 1f) * (Has(VitalKind.Drowsy) ? VitalRules.DrowsyStamina : 1f);
 
     /// <summary>Gets the factor on the damage taken.</summary>
-    public float Damage => VitalRules.DamageFactor(Has(VitalKind.Steady));
+    public float Damage => VitalRules.DamageFactor(Has(VitalKind.Steady)) * (Has(VitalKind.Numb) ? 1f - VitalRules.NumbShare : 1f);
 
     /// <summary>Gets the factor on what a cold snap does to breath recovery.</summary>
     public float Cold => Has(VitalKind.Warm) ? VitalRules.WarmRelief : 1f;
@@ -58,6 +61,10 @@ public sealed class VitalState
         }
     }
 
+    /// <summary>Ends one condition early, such as smelling salts ending drowsiness.</summary>
+    public void End(VitalKind kind)
+        => left[(int)kind] = 0f;
+
     /// <summary>Stops a bleed. Returns false when nothing was bleeding.</summary>
     public bool Bind()
     {
@@ -89,9 +96,15 @@ public sealed class VitalState
             change += mendRate * Math.Min(seconds, left[(int)VitalKind.Mending]);
         }
 
+        bool jittered = Has(VitalKind.Jittery);
         for (int i = 0; i < left.Length; i++)
         {
             left[i] = Math.Max(0f, left[i] - seconds);
+        }
+
+        if (jittered && !Has(VitalKind.Jittery))
+        {
+            left[(int)VitalKind.Drowsy] = Math.Max(left[(int)VitalKind.Drowsy], ItemCatalogSeventh.CrashSeconds * CrashScale);
         }
 
         if (!Bleeding)

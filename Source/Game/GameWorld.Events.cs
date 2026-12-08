@@ -43,7 +43,7 @@ public partial class GameWorld
     public float EventDetect => WorldEventPlan.DetectMultiplier(eventKind);
 
     /// <summary>Gets how fast stamina comes back with the weather.</summary>
-    public float EventStamina => WorldEventPlan.StaminaMultiplier(eventKind) * VitalRules.Relief(eventKind, GearRules.WeatherRelief(eventKind, Local.Bag.CountOf), Vitals.Cold);
+    public float EventStamina => WorldEventPlan.StaminaMultiplier(eventKind) * VitalRules.Relief(eventKind, GearRules.WeatherRelief(eventKind, Local.Bag.CountOf), Vitals.Cold, ClothingRules.WeatherFactor(eventKind, Local.Bag.Worn, Local.Bag.CountOf) * (eventKind is WorldEventKind.ColdSnap or WorldEventKind.Storm or WorldEventKind.Thunderstorm or WorldEventKind.Hail ? ProjectGoods.DressFactor(Campaign.HasProject(BaseProjects.DryingRack)) : 1f));
 
     /// <summary>Starts an event now on the host, ending a running one first; returns whether it began.</summary>
     public bool ForceEvent(WorldEventKind kind)
@@ -262,11 +262,22 @@ public partial class GameWorld
             CountLiving("sixthcues");
         }
 
+        if (WorldCues.IsSeventh(kind))
+        {
+            CountLiving("newcues");
+            CountLiving("seventhcues");
+        }
+
         if (WorldEventPlan.IsTimed(kind))
         {
             if (kind is WorldEventKind.Windstorm or WorldEventKind.DustStorm)
             {
                 BroadcastSound("wind", street, around);
+            }
+
+            if (Local != null && ClothingRules.Suits(kind, Local.Bag.Worn, Local.Bag.CountOf))
+            {
+                CountLiving("dressed");
             }
 
             eventKind = kind;

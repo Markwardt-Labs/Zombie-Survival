@@ -31,6 +31,9 @@ public static class RumorCatalog
         new("hostile", RumorPlace.District, "The Ashen hold the {place}. Their camps are there."),
         new("trader", RumorPlace.Street, "A trader set up a stall on {place}."),
         new("source", RumorPlace.Building, "The {label} source is in {place}."),
+        new("stash", RumorPlace.Building, "Somebody hid a stash behind the furniture of the ground floor of {place}."),
+        new("dark", RumorPlace.Street, "Things wait in the dark of {place}. Take a light."),
+        new("manor", RumorPlace.Building, "The big house at {place} was shut up when the street emptied. Whatever the family left is still inside."),
     ];
 
     /// <summary>The start of the key of a rumour about a special location.</summary>

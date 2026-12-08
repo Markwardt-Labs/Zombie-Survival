@@ -65,6 +65,7 @@ internal sealed record FigureSpec
             3 => this with { ChestR = ChestR * 1.24f, ArmR = ArmR * 1.2f, ForeR = ForeR * 1.16f, HandR = HandR * 1.1f, PelvisR = PelvisR * 0.96f },
             4 => this with { Torso = Torso * 0.92f, Neck = Neck * 0.6f, ChestR = ChestR * 1.1f, ArmR = ArmR * 1.05f, HeadRx = HeadRx * 1.04f, PelvisR = PelvisR * 0.94f },
             5 => this with { Torso = Torso * 0.86f, Neck = Neck * 0.8f, UpperArm = UpperArm * 0.9f, ForeArm = ForeArm * 0.9f, PelvisR = PelvisR * 0.9f, ChestR = ChestR * 0.88f, WaistR = WaistR * 0.9f, ThighR = ThighR * 0.92f, ShinR = ShinR * 0.94f, ArmR = ArmR * 0.9f, ForeR = ForeR * 0.92f, HandR = HandR * 0.92f, HeadRx = HeadRx * 0.9f, HeadRy = HeadRy * 0.9f },
+            6 => this with { UpperArm = UpperArm * 1.22f, ForeArm = ForeArm * 1.3f, ArmR = ArmR * 0.8f, ForeR = ForeR * 0.84f, ChestR = ChestR * 0.86f, PelvisR = PelvisR * 0.86f, WaistR = WaistR * 0.86f, Neck = Neck * 1.2f },
             _ => this,
         };
 

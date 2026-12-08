@@ -25,7 +25,7 @@ public partial class GameWorld
     public float SkillDamageOverTime => SkillRules.DamageOverTime(Skills.Level(SkillKind.Medicine));
 
     /// <summary>Gets the multiplier on the noise the local player makes while moving, from the stealth skill.</summary>
-    public float SkillNoise => SkillRules.Noise(Skills.Level(SkillKind.Stealth)) * GearRules.Noise(Local.Bag.CountOf);
+    public float SkillNoise => SkillRules.Noise(Skills.Level(SkillKind.Stealth)) * GearRules.Noise(Local.Bag.CountOf) * ClothingRules.NoiseFactor(Local.Bag.Worn);
 
     /// <summary>Gets the multiplier on how long a search takes from the scavenging skill and the gloves in the bag.</summary>
     public float SearchTimeFactor => SkillRules.SearchTime(Skills.Level(SkillKind.Scavenging)) * GearRules.SearchTime(Local.Bag.CountOf);

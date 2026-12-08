@@ -13,6 +13,14 @@ public sealed class JournalPage(MenuContext context) : MenuPage(context)
     public static string Label(int section)
         => JournalSections.Name(section);
 
+    private ScrollContainer SideScroller(Container side)
+    {
+        ScrollContainer scroll = Scroller("journalSide", side);
+        scroll.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+        scroll.CustomMinimumSize = new Vector2(118f + MenuMetrics.ScrollBarWidth, 40f);
+        return scroll;
+    }
+
     /// <inheritdoc/>
     public override Control Build()
     {
@@ -43,12 +51,13 @@ public sealed class JournalPage(MenuContext context) : MenuPage(context)
             side.AddChild(button);
         }
 
-        page.AddChild(side);
+        // On a short window the list of sections is taller than the page, so it scrolls instead of losing its last buttons.
+        page.AddChild(Compact ? side : SideScroller(side));
         float shown = MenuMetrics.PageWidth;
         if (!Compact && shown > 0f)
         {
             // The list beside the content takes its width off what the content may use.
-            MenuMetrics.PageWidth = Math.Max(160f, shown - 118f - 10f);
+            MenuMetrics.PageWidth = Math.Max(160f, shown - 118f - MenuMetrics.ScrollBarWidth - 10f);
         }
 
         Control content;

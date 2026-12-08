@@ -62,8 +62,15 @@ public partial class GameWorld
     }
 
     /// <summary>Returns the nearest unfound stash or unsearched container within a dog's sniffing radius, or null (host only).</summary>
-    public Vector2? DogSniffTarget(DogActor dog)
-        => DogSniff.Nearest(dog.Position, UnfoundSpots(dog.Zone));
+    public Vector2? DogSniffTarget(DogActor dog, PlayerActor? owner = null)
+        => DogSniff.Nearest(dog.Position, UnfoundSpots(dog.Zone), DogTricks.SniffRadius(owner == null ? 0 : SkillsOf(owner.PeerId).Level(SkillKind.Scavenging), ProjectGoods.DogReach(Campaign.HasProject(BaseProjects.DogRun))));
+
+    /// <summary>Counts a trick of a dog for the feats and plays its sound (host only).</summary>
+    public void DogTrick(DogActor dog, string sound)
+    {
+        CountLiving("dogtricks");
+        BroadcastSound(sound, dog.Zone, dog.Position);
+    }
 
     /// <summary>Returns the spot a dog sent to fetch runs to: the nearest unfound stash or unsearched container to its owner, or null (host only).</summary>
     public Vector2? DogFetchTarget(DogActor dog, Vector2 owner)

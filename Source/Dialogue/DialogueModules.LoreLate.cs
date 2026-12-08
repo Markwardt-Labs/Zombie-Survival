@@ -31,6 +31,7 @@ internal static partial class DialogueModules
             .Choice("A network of radios.", "lore.network", when: Req.Any(Req.Beacon(BeaconPhase.Won), Req.Group(3)))
             .Choice("More land to farm.", "lore.farmland", when: Req.Any(Req.Beacon(BeaconPhase.Won), Req.Group(3)))
             .Choice("A medic's bag.", "lore.medbag", when: Req.Any(Req.HasAny("medbag", "bandage"), Req.Group(2)))
+            .Choice("One more handful.", "lore.last")
             .Choice("Back", "lore.wild");
         AddLoreNode(b, "lore.lurkers", "A lurker stands still in a dark corner and waits. It does not groan and it does not shuffle until you are close. If a doorway feels wrong, throw something into it from a distance and see what comes out.", [
             (Req.Night, "At night they are everywhere you cannot see. Look into the dark places before you walk past them."),

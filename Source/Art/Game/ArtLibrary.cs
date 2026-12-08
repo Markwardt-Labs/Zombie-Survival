@@ -387,7 +387,7 @@ public static class ArtLibrary
         {
             ZombieKind drawn = ZombieRoster.LookKind(kind);
             FigureKind figureKind = Enum.Parse<FigureKind>(drawn.ToString());
-            FigureLook look = ZombieOutfits.Dress(FigureLook.RandomZombie(figureKind, (ZombieOutfits.LookOf(variant) * 977) + 13), ZombieOutfits.Wears(drawn) ? ZombieOutfits.OutfitOf(variant) : 0) with { Build = ZombieOutfits.BuildOf(variant, drawn), Torn = ZombieOutfits.TornOf(variant, drawn) };
+            FigureLook look = ZombieOutfits.Dress(FigureLook.RandomZombie(figureKind, (ZombieOutfits.LookOf(variant) * 977) + 13), ZombieOutfits.Wears(drawn) ? ZombieOutfits.OutfitOf(variant) : 0) with { Build = ZombieRoster.BuildOf(kind) ?? ZombieOutfits.BuildOf(variant, drawn), Torn = ZombieOutfits.TornOf(variant, drawn), Mutation = ZombieRoster.MutationOf(kind) };
             return Traced($"art zombie {kind}", () => FigureSheet.Paint(look, FigureWeapon.None));
         }
     );

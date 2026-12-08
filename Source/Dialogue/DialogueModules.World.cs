@@ -75,6 +75,9 @@ internal static partial class DialogueModules
         AddRumorChoice(hub, told, "hostile", "Who holds the far districts?");
         AddRumorChoice(hub, told, "source", "Where could a base get supplies?");
         AddRumorChoice(hub, told, "special", "Is there anyone who offers a service?");
+        AddRumorChoice(hub, told, "stash", "Did anyone hide something?");
+        AddRumorChoice(hub, told, "dark", "Anything waiting in the dark?");
+        AddRumorChoice(hub, told, "manor", "What about the big house?");
         if (includeTrader)
         {
             AddRumorChoice(hub, told, "trader", "Is there a trader about?");
@@ -87,6 +90,9 @@ internal static partial class DialogueModules
         AddRumorNode(b, "hostile", "The Ashen hold the {district.hostile}, and they are not friendly. If you must go, go with a plan and a good weapon.", "The {district.hostile} belong to the Ashen. Stay out unless you want a fight you cannot walk away from.", "Word is the Ashen have camps in the {district.hostile}. Armed, organised and not interested in company.");
         AddRumorNode(b, "source", "A {label.source} source is in {place.source}, so the story goes. If you can link it to a base, a lot of things get easier.", "{place.source}: that is the {label.source} place. Guarded, I would bet.", "{place.source} is where the {label.source} source is. Connect it and the base gets a real advantage.");
         AddRumorNode(b, "special", "There is {label.special} somewhere in the {district.special}. I have not been myself, but people speak well of the place. Ask around when you get there.", "Try {label.special}, in the {district.special}. Do not make me say it twice.", "I have heard of {label.special} in the {district.special}. Worth the walk if you need what they do.");
+        AddRumorNode(b, "stash", "A traveler hid a stash behind the furniture of {place.stash}, ground floor. Stand where it looks wrong and look slowly.", "{place.stash}. Behind a piece of furniture, down low. I will not say more.", "Somebody told me about {place.stash}: a stash, ground floor, behind a heavy piece of furniture.");
+        AddRumorNode(b, "dark", "The dark of {street.dark} is not empty. Things lie in wait down there, quiet until you pass. Take a light and do not go alone.", "{street.dark}. Down in the dark. Do not say I did not tell you.", "People who go into {street.dark} come back quieter. Something waits there.");
+        AddRumorNode(b, "manor", "The big house at {place.manor} was locked up in a hurry. Whatever the family left behind is still there, and so is whatever keeps it.", "{place.manor}. Locked, quiet, rich. Think before you knock.", "The big house, {place.manor}: shut since the first week. Nobody I know has been through the door.");
         if (includeTrader)
         {
             AddRumorNode(b, "trader", "A trader has set up on {street.trader}, right now. Hurry before they pack up.", "Trader on {street.trader}. Do not take too long.", "There is a trader on {street.trader} at the moment. Bring things to swap.");
@@ -135,8 +141,8 @@ internal static partial class DialogueModules
     /// <summary>Returns the rumours a speaker tells and the trust each needs.</summary>
     internal static (string Key, int Trust)[] RumorList(int survivorTrust, int lootTrust, int safeTrust, bool includeTrader)
         => includeTrader
-            ? [("survivor", survivorTrust), ("loot", lootTrust), ("safehouse", safeTrust), ("hostile", 0), ("trader", 0), ("source", lootTrust), ("special", lootTrust)]
-            : [("survivor", survivorTrust), ("loot", lootTrust), ("safehouse", safeTrust), ("hostile", 0), ("source", lootTrust), ("special", lootTrust)];
+            ? [("survivor", survivorTrust), ("loot", lootTrust), ("safehouse", safeTrust), ("hostile", 0), ("trader", 0), ("source", lootTrust), ("special", lootTrust), ("stash", lootTrust + 1), ("dark", safeTrust), ("manor", lootTrust)]
+            : [("survivor", survivorTrust), ("loot", lootTrust), ("safehouse", safeTrust), ("hostile", 0), ("source", lootTrust), ("special", lootTrust), ("stash", lootTrust + 1), ("dark", safeTrust), ("manor", lootTrust)];
 
     private static void AddRumorChoice(NodeBuilder hub, (string Key, int Trust)[] told, string key, string text)
     {

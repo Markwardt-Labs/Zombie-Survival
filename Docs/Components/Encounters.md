@@ -53,3 +53,7 @@ Six one-shot encounters, built from data in `FoundEncounter`: forge cart, seamst
 ## Sixth wave finds
 
 Eight one shot finds in `FoundEncounter.Sixth`: scrapper's handcart, torn medic bag, drying rack, bee boxes, garden shed, coal bin, radio crate (needs a prying tool) and picnic blanket. Each is planned from the shared seeded plan, so every peer sees the same ones, and loot is rolled with the opener's skills.
+
+## Seventh wave finds
+
+Ten one shot finds in `FoundEncounter.Seventh` (`EncounterKind` 42 to 51): wool bale, cider crate, bundle of poles, salt barrel, apothecary crate, pemmican tin, cloak rack, farmhand's wagon, warden cache and cartwright's bench. Each has half the weight of an older find and a night variant (`FoundNight`): the hold takes a second longer, one more stack is found and the dead of the street hear.

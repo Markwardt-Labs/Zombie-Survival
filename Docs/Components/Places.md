@@ -49,3 +49,7 @@ Five more places (ids 17 to 21, 22 in all, each with its own `SpecialService`): 
 ## Sixth wave places
 
 Four places: Rook's Apiary (Suburbs, honey and a daily spoon), Tully's Boot Repair (Old Town, boots and a daily resole for cloth), Nell's Granary (Industrial, oats and a daily bowl for scrap) and Tinsley's Tin Shop (Medical, canteens, helms and a repair for sheet), ids 26 to 29.
+
+## Seventh wave places
+
+Six places (ids 30 to 35) that sell the new goods: Calloway Loom Works (weaver), Dunmore's Smokehouse, Hollis Cider House, Verrill and Daughter (apothecary), Kessler's Plate Shop (armorer) and Pell's Farrier Yard. Each has a counter, a free daily service or a repair, a gift and four greetings.

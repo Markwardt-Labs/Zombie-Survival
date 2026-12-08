@@ -49,3 +49,7 @@ Smoke pall and windstorm are timed weather (the dead notice less, fires burn low
 ## Sixth wave cues
 
 Seven world cues (`WorldCues`: flare arc, train horn, shutter slam, glass crash, far siren, dog chorus and pipe burst) sound in a street near the player, pull the dead of the street toward the spot for a few seconds and may leave one to four standing there. The dust storm is a timed weather event. With the Radio Network the events that bring strangers and traders weigh 1.8 times as much.
+
+## Seventh wave cues
+
+Eight noises in `WorldCues.Seventh`, chosen like the sixth wave cues with no announcement: a hymn, a shift whistle, a string of firecrackers, a falling scaffold, a radio song, a dropped pack, a collapsing roof and a rattling cart. They count as `seventhcues`. Clothing that suits a timed weather (warm in a cold snap, cool in a heat wave, rain gear in a storm) counts as dressed.

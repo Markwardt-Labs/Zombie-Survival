@@ -30,6 +30,12 @@ public static class ContractPlan
         [ContractKind.Resupply] = 9,
         [ContractKind.Stakeout] = 15,
         [ContractKind.Cache] = 13,
+        [ContractKind.Canvass] = 11,
+        [ContractKind.Cull] = 17,
+        [ContractKind.Haul] = 10,
+        [ContractKind.Vigil] = 19,
+        [ContractKind.Courier] = 13,
+        [ContractKind.Reclaim] = 14,
     };
 
     private static readonly string[] rushItems = ["bandage", "painkillers", "antiseptic", "beans", "water", "meal", "tourniquet", "chickensoup", "hotcocoa"];
@@ -46,6 +52,14 @@ public static class ContractPlan
         ["beans", "bandage", "water", "bar"],
         ["soup", "bandage", "jerky", "oatcake", "antiseptic"],
         ["meal", "smokedsausage", "yarrowpoultice", "honeycake", "painkillers"],
+    ];
+
+    private static readonly string[][] haulItems =
+    [
+        ["planks", "nails", "scrap"],
+        ["planks", "nails", "bricks", "wire"],
+        ["sheet", "bricks", "gears", "wire", "fittings"],
+        ["sheet", "bricks", "gears", "fittings", "electronics"],
     ];
 
     private static readonly string[][] fetchTiers =
@@ -110,9 +124,27 @@ public static class ContractPlan
             kinds.Add(ContractKind.Cache);
         }
 
+        kinds.Add(ContractKind.Haul);
+        if (context.Districts.Count > 0 && context.Group >= 2)
+        {
+            kinds.Add(ContractKind.Cull);
+        }
+
+        if (context.Sites.Any(s => s.Value.Count >= 3))
+        {
+            kinds.Add(ContractKind.Canvass);
+        }
+
+        if (context.Group >= 2 && context.Sites.Any(s => s.Value.Count >= 1))
+        {
+            kinds.Add(ContractKind.Vigil);
+            kinds.Add(ContractKind.Reclaim);
+        }
+
         if (context.Outposts.Count > 0)
         {
             kinds.Add(ContractKind.Medevac);
+            kinds.Add(ContractKind.Courier);
         }
 
         if (context.Destinations.Count > 0 && context.Group >= 2)
@@ -252,6 +284,28 @@ public static class ContractPlan
             case ContractKind.Cache:
                 job.Spots = PickSpots(context, job.District, random, 1);
                 break;
+            case ContractKind.Canvass:
+                job.Spots = PickSpots(context, job.District, random, 3);
+                break;
+            case ContractKind.Cull:
+                job.Count = Math.Max(8, (int)MathF.Round((12 + (group * 3) + random.Int(0, 7)) * targets));
+                break;
+            case ContractKind.Haul:
+                job.Item = random.Pick(haulItems[Math.Min(group, haulItems.Length) - 1]);
+                job.Count = Math.Max(6, (int)MathF.Round((9 + random.Int(0, 6)) * targets));
+                break;
+            case ContractKind.Vigil:
+                job.Spots = PickSpots(context, job.District, random, 1);
+                job.Count = Math.Max(90, (int)MathF.Round((110 + (group * 12) + random.Int(0, 30)) * targets));
+                break;
+            case ContractKind.Courier:
+                job.Item = random.Pick(parcels[Math.Min(group, parcels.Length) - 1]);
+                job.Count = random.Int(1, 3);
+                job.Building = random.Pick(context.Outposts);
+                break;
+            case ContractKind.Reclaim:
+                job.Spots = PickSpots(context, job.District, random, 1);
+                break;
             case ContractKind.Rush:
                 job.Item = random.Pick(rushItems);
                 job.Count = Math.Max(2, (int)MathF.Round((2 + random.Int(0, 3) + (group / 2)) * targets));
@@ -269,6 +323,8 @@ public static class ContractPlan
         {
             ContractKind.Defend => 3f,
             ContractKind.Rush => 0.75f,
+            ContractKind.Courier => 0.8f,
+            ContractKind.Vigil => 2.5f,
             ContractKind.Medevac => 0.6f,
             ContractKind.Chaperone => 2.5f,
             ContractKind.Scout => 1.5f,
@@ -317,8 +373,8 @@ public static class ContractPlan
 
     private static District PickDistrict(ContractContext context, SeededRandom random, ContractKind kind)
     {
-        IReadOnlyList<District> options = kind is ContractKind.Survey or ContractKind.Salvage or ContractKind.Recover or ContractKind.Hold or ContractKind.Scout or ContractKind.Strip or ContractKind.Patrol or ContractKind.Stakeout or ContractKind.Cache
-            ? context.Sites.Where(s => s.Value.Count >= (kind is ContractKind.Survey or ContractKind.Patrol ? 3 : kind == ContractKind.Scout ? 2 : 1)).Select(s => s.Key).Order().ToList()
+        IReadOnlyList<District> options = kind is ContractKind.Survey or ContractKind.Salvage or ContractKind.Recover or ContractKind.Hold or ContractKind.Scout or ContractKind.Strip or ContractKind.Patrol or ContractKind.Stakeout or ContractKind.Cache or ContractKind.Canvass or ContractKind.Vigil or ContractKind.Reclaim
+            ? context.Sites.Where(s => s.Value.Count >= (kind is ContractKind.Survey or ContractKind.Patrol or ContractKind.Canvass ? 3 : kind == ContractKind.Scout ? 2 : 1)).Select(s => s.Key).Order().ToList()
             : context.Districts;
         if (options.Count == 0)
         {
@@ -388,6 +444,12 @@ public static class ContractPlan
             ContractKind.Resupply => [(random.Pick(materials), random.Int(4, 8)), (random.Pick(medicine), random.Int(1, 3))],
             ContractKind.Stakeout => [(ammo, random.Int(10, 16)), (random.Pick(food), random.Int(2, 4)), (random.Pick(materials), random.Int(3, 6))],
             ContractKind.Cache => [(random.Pick(medicine), random.Int(1, 3)), (random.Pick(materials), random.Int(3, 6)), (random.Pick(food), random.Int(2, 4))],
+            ContractKind.Canvass => [(random.Pick(food), random.Int(2, 4)), (random.Pick(medicine), random.Int(1, 2)), (random.Pick(materials), random.Int(3, 6))],
+            ContractKind.Cull => [(ammo, random.Int(14, 24)), (random.Pick(medicine), random.Int(2, 4)), ("flare", random.Int(1, 2))],
+            ContractKind.Haul => [(random.Pick(food), random.Int(3, 5)), (ammo, random.Int(6, 12)), (random.Pick(medicine), random.Int(1, 2))],
+            ContractKind.Vigil => [(ammo, random.Int(12, 20)), (random.Pick(food), random.Int(3, 5)), (random.Pick(medicine), random.Int(1, 3))],
+            ContractKind.Courier => [(random.Pick(food), random.Int(2, 4)), (random.Pick(materials), random.Int(4, 7)), (ammo, random.Int(6, 10))],
+            ContractKind.Reclaim => [(random.Pick(materials), random.Int(4, 7)), (random.Pick(medicine), random.Int(1, 3)), (ammo, random.Int(6, 12))],
             ContractKind.Rush => [(random.Pick(medicine), random.Int(2, 3)), (random.Pick(materials), random.Int(4, 7)), (ammo, random.Int(6, 12))],
             _ => [(random.Pick(materials), random.Int(6, 11)), (group >= 2 ? "gears" : "scrap", random.Int(2, 5))],
         };

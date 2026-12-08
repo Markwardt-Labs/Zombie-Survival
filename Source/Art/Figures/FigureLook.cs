@@ -73,6 +73,9 @@ public sealed record FigureLook
     /// <summary>Gets how torn a zombie's clothes are: 0 as drawn, 1 extra rips, 2 shredded.</summary>
     public int Torn { get; init; }
 
+    /// <summary>Gets the anatomy or gear of a special zombie kind (see <see cref="FigureRenderer"/>): 0 none, 1 acid sacs, 2 gas tank and charges, 3 bone blades, 4 slime coat, 5 hood and cloak with long claws, 6 torn open belly, 7 spiked plates, 8 vocal sac, 9 spines and claws.</summary>
+    public int Mutation { get; init; }
+
     /// <summary>Gets whether a zombie wears a lanyard with an identity badge.</summary>
     public bool Lanyard { get; init; }
 

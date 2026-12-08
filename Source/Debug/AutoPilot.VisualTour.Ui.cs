@@ -10,8 +10,50 @@ public partial class AutoPilot
         bool inside = shown.Size.X > 0f && shown.Position.X >= -0.5f && shown.Position.Y >= -0.5f && shown.End.X <= view.X + 0.5f && shown.End.Y <= view.Y + 0.5f;
         bool readable = world.Hud.PanelScale >= ModalPanel.MinimumScale - 0.001f;
         inside &= readable;
+        int clipped = ScrollBarsOutside(world.Hud, shown);
+        inside &= clipped == 0;
+        if (clipped > 0)
+        {
+            GD.Print($"TOUR scroll bars outside the panel: {clipped}");
+        }
+
         GD.Print($"TOUR {(inside ? "ok" : "FAIL")}: {label} scale={world.Hud.PanelScale:0.00} rect={shown.Position}..{shown.End} view={view} window={GetWindow().Size}");
         return inside;
+    }
+
+    // Counts the scroll bars that show but whose far end lies past the panel, which means a list is wider than its page and the bar is clipped away.
+    private static int ScrollBarsOutside(Node node, Rect2 panel)
+    {
+        int count = 0;
+        if (node is ScrollContainer scroll && scroll.IsVisibleInTree())
+        {
+            VScrollBar bar = scroll.GetVScrollBar();
+            if (bar.Visible)
+            {
+                float end = (bar.GetGlobalTransformWithCanvas() * bar.Size).X;
+                bool outside = end > panel.End.X + 0.5f;
+                for (Node? up = scroll.GetParent(); up != null && !outside; up = up.GetParent())
+                {
+                    if (up is Control { ClipContents: true } clip)
+                    {
+                        outside = end > (clip.GetGlobalTransformWithCanvas() * clip.Size).X + 0.5f;
+                    }
+                }
+
+                if (outside)
+                {
+                    GD.Print($"TOUR   bar of {scroll.GetPath()} ends at {end:0.0}, panel ends at {panel.End.X:0.0}; scroll size {scroll.Size} child {scroll.GetChild<Control>(0).Size} min {scroll.GetChild<Control>(0).GetCombinedMinimumSize()} bar {bar.Size} scale {scroll.GetGlobalTransformWithCanvas().Scale}");
+                    count++;
+                }
+            }
+        }
+
+        foreach (Node child in node.GetChildren())
+        {
+            count += ScrollBarsOutside(child, panel);
+        }
+
+        return count;
     }
 
     private async Task TourUi(GameWorld world)

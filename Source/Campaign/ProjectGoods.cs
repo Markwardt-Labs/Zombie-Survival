@@ -72,6 +72,41 @@ public static class ProjectGoods
     /// <summary>The factor on how long a flashlight lasts with a lantern rack.</summary>
     public static readonly float LanternLife = 1.33f;
 
+    /// <summary>The hard cider of the cider press for each harvest.</summary>
+    public static readonly float PressCider = 0.12f;
+
+    /// <summary>The salt pork of the salt box for each harvest.</summary>
+    public static readonly float BoxPork = 0.12f;
+
+    /// <summary>The chamomile of the herb loft for each harvest.</summary>
+    public static readonly float LoftChamomile = 0.15f;
+
+    /// <summary>The factor on the reach of a dog's nose with a dog run.</summary>
+    public static readonly float RunReach = 1.25f;
+
+    /// <summary>The factor on the weight of dress against rain and cold with a drying rack.</summary>
+    public static readonly float RackDress = 1.1f;
+
+    /// <summary>Returns the hard cider the cider press makes in a harvest.</summary>
+    public static float Cider(bool press)
+        => press ? PressCider : 0f;
+
+    /// <summary>Returns the salt pork the salt box adds to a harvest.</summary>
+    public static float Pork(bool box)
+        => box ? BoxPork : 0f;
+
+    /// <summary>Returns the chamomile the herb loft adds to a harvest.</summary>
+    public static float Chamomile(bool loft)
+        => loft ? LoftChamomile : 0f;
+
+    /// <summary>Returns the factor on how far a dog sniffs out stashes.</summary>
+    public static float DogReach(bool run)
+        => run ? RunReach : 1f;
+
+    /// <summary>Returns the factor on the dress against rain and cold.</summary>
+    public static float DressFactor(bool rack)
+        => rack ? RackDress : 1f;
+
     /// <summary>Returns the honey the apiary makes in a harvest.</summary>
     public static float Honey(bool apiary)
         => apiary ? ApiaryHoney : 0f;

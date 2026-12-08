@@ -23,6 +23,10 @@ public sealed partial class FoundEncounter : OneShotEncounter
 
     private readonly string sound;
 
+    private FoundNight? night;
+
+    private float scale = 1f;
+
     /// <summary>Creates the rules of one find.</summary>
     /// <param name="kind">The kind id.</param>
     /// <param name="name">The name shown in lists.</param>
@@ -61,7 +65,7 @@ public sealed partial class FoundEncounter : OneShotEncounter
 
     /// <inheritdoc />
     public override float Weight(District district)
-        => weight(district);
+        => weight(district) * scale;
 
     /// <inheritdoc />
     public override EncounterPicture Draw(EncounterPlan plan, EncounterState state)
@@ -78,14 +82,26 @@ public sealed partial class FoundEncounter : OneShotEncounter
     /// <inheritdoc />
     protected override EncounterAction? Offer(EncounterPlan plan, EncounterWho who)
         => tools.Length == 0 || tools.Any(t => who.Count(t) > 0)
-            ? new($"E  {label}", ActionIcon.Search, "take", seconds)
+            ? (night != null && who.Night ? new($"E  {label} ({night.Warning})", ActionIcon.Search, "take", seconds + night.ExtraSeconds) : new($"E  {label}", ActionIcon.Search, "take", seconds))
             : new($"{Name}. It is shut tight and needs something to open it with", ActionIcon.Use);
 
     /// <inheritdoc />
     protected override void Complete(IEncounterHost host, EncounterPlan plan, int peer, string step)
     {
-        host.Give(peer, loot(plan, Reward(plan, 1)));
+        SeededRandom random = Reward(plan, 1);
+        List<(string Id, int Count)> found = loot(plan, random);
+        bool dark = night != null && host.Night;
+        if (dark)
+        {
+            found.Add(night!.Bonus);
+        }
+
+        host.Give(peer, found);
         host.Sound(sound, plan.Zone, plan.Anchor);
+        if (dark)
+        {
+            host.SpawnZombies(plan.Zone, plan.Anchor, night!.Zombies + (host.Group >= 4 ? 1 : 0), 200f, 320f);
+        }
     }
 
     /// <summary>Returns the six kinds of the fifth round.</summary>

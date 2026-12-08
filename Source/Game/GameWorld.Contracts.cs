@@ -421,6 +421,11 @@ public partial class GameWorld
             CountLiving("newjobs");
         }
 
+        if (job.Kind is ContractKind.Canvass or ContractKind.Cull or ContractKind.Haul or ContractKind.Vigil or ContractKind.Courier or ContractKind.Reclaim)
+        {
+            CountLiving("seventhjobs");
+        }
+
         SendLoot(peer, paid.Select(p => (p.Key, p.Value)).ToList());
         BroadcastCue("objective", 0.7f);
         hunted.Remove(job.Id);

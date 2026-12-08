@@ -30,3 +30,7 @@ The Notes page also lists the last deals made with traders (`BarterLog`), and th
 ## Sixth wave notes and hints
 
 30 notes (22 lore and 8 hints) and 15 hints, each shown once the player has met what it explains.
+
+## Seventh wave notes and hints
+
+30 lore notes (`NoteTextsSeventh`) and 15 hints (`HintPlanSeventh`), each waiting for the item, weather or base day it explains.

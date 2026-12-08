@@ -26,6 +26,8 @@ public sealed partial class GameWorld
     private IReadOnlyList<(WorldEventKind Kind, float Weight)> WithVisitors(IReadOnlyList<(WorldEventKind Kind, float Weight)> weights)
     {
         bool network = Campaign.HasProject(BaseProjects.RadioNetwork);
-        return network ? [.. weights.Select(w => (w.Kind, w.Weight * ProjectGoods.VisitorWeight(w.Kind, true)))] : weights;
+        float trade = FactionRules.VisitorWeight(TraderRank);
+        float looters = FactionRules.LooterWeight(AshenRank);
+        return [.. weights.Select(w => (w.Kind, w.Weight * (network ? ProjectGoods.VisitorWeight(w.Kind, true) : 1f) * (ProjectGoods.VisitorWeight(w.Kind, true) > 1f ? trade : 1f) * (w.Kind == WorldEventKind.LooterBand ? looters : 1f)))];
     }
 }

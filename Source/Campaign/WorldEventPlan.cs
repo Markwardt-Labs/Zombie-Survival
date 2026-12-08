@@ -155,6 +155,7 @@ public static class WorldEventPlan
         AddFourth(list, group, district, night);
         AddFifth(list, group, district, night);
         WorldCues.AddWeights(list, group, district, night);
+        WorldCues.AddSeventhWeights(list, group, district, night);
         return list;
     }
 

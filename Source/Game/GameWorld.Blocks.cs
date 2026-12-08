@@ -43,6 +43,7 @@ public partial class GameWorld
         }
 
         Dictionary<int, List<Rect2>> wanted = [];
+        IReadOnlySet<int> network = Campaign.Network();
         HashSet<int> ids = [.. Campaign.Outposts];
         if (Campaign.Base >= 0)
         {
@@ -54,7 +55,7 @@ public partial class GameWorld
         {
             if (MarkerGround.Of(City, id) is { } ground)
             {
-                List<MarkerPiece> pieces = id == Campaign.Base ? BaseMarkerPlan.ForBase(Campaign.Projects) : BaseMarkerPlan.ForOutpost(CampaignState.IsRouteNode(id));
+                List<MarkerPiece> pieces = id == Campaign.Base ? BaseMarkerPlan.ForBase(Campaign.Projects) : BaseMarkerPlan.ForOutpostOf(Campaign, id, network, FortifiedLevel);
                 wanted[id] = [.. ground.Blockers(pieces)];
                 markerZones[id] = ground.Zone;
             }

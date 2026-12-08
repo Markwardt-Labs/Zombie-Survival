@@ -9,10 +9,10 @@ public class NoteTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TwoHundredAndSixDistinctNotesInThreeKinds()
     {
-        NoteCatalog.Count.ShouldBe(326);
-        NoteCatalog.All.Select(n => n.Text).Distinct().Count().ShouldBe(326);
-        NoteCatalog.All.Select(n => n.Title).Distinct().Count().ShouldBe(326);
-        NoteCatalog.All.Select(n => n.Id).Distinct().Count().ShouldBe(326);
+        NoteCatalog.Count.ShouldBe(356);
+        NoteCatalog.All.Select(n => n.Text).Distinct().Count().ShouldBe(356);
+        NoteCatalog.All.Select(n => n.Title).Distinct().Count().ShouldBe(356);
+        NoteCatalog.All.Select(n => n.Id).Distinct().Count().ShouldBe(356);
         NoteCatalog.All.Count(n => n.Kind == NoteKind.Map).ShouldBe(12);
         NoteCatalog.All.Count(n => n.Kind == NoteKind.Hint).ShouldBeGreaterThanOrEqualTo(15);
         NoteCatalog.All.Count(n => n.Kind == NoteKind.Lore).ShouldBeGreaterThanOrEqualTo(25);
@@ -40,7 +40,7 @@ public class NoteTests(Node testScene) : TestClass(testScene)
         NoteCatalog.IdOf(175).ShouldBe("note176");
         NoteCatalog.IndexOf("note01").ShouldBe(0);
         NoteCatalog.IndexOf("note176").ShouldBe(175);
-        NoteCatalog.IndexOf("note327").ShouldBe(-1);
+        NoteCatalog.IndexOf("note357").ShouldBe(-1);
         NoteCatalog.IndexOf("note00").ShouldBe(-1);
         NoteCatalog.IndexOf("notes1").ShouldBe(-1);
         NoteCatalog.IndexOf("bandage").ShouldBe(-1);
@@ -108,9 +108,9 @@ public class NoteTests(Node testScene) : TestClass(testScene)
         book.Add(5);
         NoteCatalog.Fresh(5, book).ShouldBe(6);
         book.Add(6);
-        NoteCatalog.Fresh(325, book).ShouldBe(325);
-        book.Add(325);
-        NoteCatalog.Fresh(325, book).ShouldBe(0);
+        NoteCatalog.Fresh(355, book).ShouldBe(355);
+        book.Add(355);
+        NoteCatalog.Fresh(355, book).ShouldBe(0);
         for (int i = 0; i < NoteCatalog.Count; i++)
         {
             book.Add(i);
@@ -127,7 +127,7 @@ public class NoteTests(Node testScene) : TestClass(testScene)
         book.Add(3).ShouldBeFalse();
         book.Add(50, 17).ShouldBeTrue();
         book.Add(-1).ShouldBeFalse();
-        book.Add(326).ShouldBeFalse();
+        book.Add(356).ShouldBeFalse();
         book.Has(3).ShouldBeTrue();
         book.Has(4).ShouldBeFalse();
         book.Find(50)!.Building.ShouldBe(17);

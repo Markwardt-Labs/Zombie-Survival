@@ -110,6 +110,11 @@ public static class TrapArt
             c.Line(x + 2, y - 3, x + 4, y, steel.Mid);
             c.Line(x + 2, y - 3, x + 2, y, steel.Dark);
             c.Set(x + 2, y - 3, steel.Glint);
+            if (sprung)
+            {
+                c.Set(x + 1, y + 1, StreetPalette.Hex(0x8a1c1c));
+                c.Set(x + 3, y + 1, StreetPalette.Hex(0x6e1414));
+            }
         }
     }
 

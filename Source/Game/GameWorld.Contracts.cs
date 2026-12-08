@@ -571,12 +571,13 @@ public partial class GameWorld
         List<(Contract Job, ContractSpot Spot)> wanted = [];
         if (zone.Kind == ZoneKind.Street)
         {
-            foreach (Contract job in Contracts.Active.Where(c => c.Mechanic is ContractKind.Survey or ContractKind.Salvage or ContractKind.Recover or ContractKind.Hold && !c.Ready))
+            foreach (Contract job in Contracts.Active.Where(c => c.Mechanic is ContractKind.Survey or ContractKind.Salvage or ContractKind.Recover or ContractKind.Hold))
             {
-                wanted.AddRange(job.Spots.Where(s => s.Zone == zone.Id && (!s.Done || job.Mechanic == ContractKind.Salvage)).Select(s => (job, s)));
+                bool finished = job.Mechanic != ContractKind.Salvage && job.Ready;
+                wanted.AddRange(job.Spots.Where(s => s.Zone == zone.Id && (!s.Done || job.Mechanic == ContractKind.Salvage || finished)).Select(s => (job, s)));
             }
 
-            stamp = $"{zone.Id}|{string.Join(",", wanted.Select(w => $"{w.Job.Id}:{w.Spot.X}:{w.Spot.Done}"))}";
+            stamp = $"{zone.Id}|{string.Join(",", wanted.Select(w => $"{w.Job.Id}:{w.Spot.X}:{w.Spot.Done}:{ContractMarkers.StateOf(w.Job.Ready, w.Job.Left, w.Job.Total)}"))}";
         }
 
         if (stamp == contractNodeStamp)
@@ -596,7 +597,18 @@ public partial class GameWorld
         foreach ((Contract job, ContractSpot spot) in wanted)
         {
             Node2D holder = new() { Position = spot.Point, Name = $"Contract{job.Id}" };
-            if (ContractMarkers.PropFor(job.Mechanic) is { } markerProp)
+            ContractMarkState markState = ContractMarkers.StateOf(job.Ready, job.Left, job.Total);
+            if (markState == ContractMarkState.Late)
+            {
+                holder.Modulate = new Color(1f, 0.62f, 0.58f);
+            }
+
+            if (markState == ContractMarkState.Done && job.Mechanic != ContractKind.Salvage)
+            {
+                Texture2D done = CueArt.Texture("done");
+                holder.AddChild(new Sprite2D { Texture = done, Centered = false, Position = new Vector2(-(done.GetWidth() / 2), -done.GetHeight()), TextureFilter = CanvasItem.TextureFilterEnum.Nearest });
+            }
+            else if (ContractMarkers.PropFor(job.Mechanic) is { } markerProp)
             {
                 holder.AddChild(new Sprite2D { Texture = ArtLibrary.Shadow(60), Position = new Vector2(0, -2), ZIndex = -1, Modulate = new Color(1, 1, 1, 0.8f) });
                 Texture2D marker = ArtLibrary.StreetProp(markerProp, job.Seed);

@@ -148,6 +148,7 @@ internal sealed partial class FigureRenderer
         {
             1 => new Color(0.22f, 0.5f, 0.78f),
             2 => new Color(0.9f, 0.88f, 0.8f),
+            4 => new Color(0.3f, 0.34f, 0.28f),
             _ => new Color(0.17f, 0.21f, 0.31f),
         };
         b.Begin();
@@ -163,6 +164,7 @@ internal sealed partial class FigureRenderer
                 {
                     1 => BikeHelmetPixel(u, v, shell),
                     2 => HockeyMaskPixel(u, v, shell),
+                    4 => GasMaskPixel(u, v, shell),
                     _ => RiotHelmetPixel(u, v, shell),
                 };
                 if (pixel == null)
@@ -220,6 +222,35 @@ internal sealed partial class FigureRenderer
 
         bool stripe = u > 2.7f && u < 3.4f && v > -3f && v < -1.2f;
         return stripe ? new Color(0.76f, 0.16f, 0.14f) : v < -1.4f ? shell.Shadowed(0.1f) : shell;
+    }
+
+    private static Color? GasMaskPixel(float u, float v, Color shell)
+    {
+        float face = Sq((u - 1.6f) / 3.8f) + Sq((v - 1f) / 4.6f);
+        bool strap = u < -2f && u > -5.2f && v > -0.4f && v < 1.2f;
+        if (strap)
+        {
+            return shell.Darkened(0.35f);
+        }
+
+        bool canister = u > 3.4f && u < 6.4f && v > 1.6f && v < 4.6f && Sq((u - 4.9f) / 1.6f) + Sq((v - 3.1f) / 1.7f) <= 1f;
+        if (canister)
+        {
+            return (int)MathF.Floor((v - 1.6f) / 0.9f) % 2 == 0 ? new Color(0.2f, 0.22f, 0.2f) : new Color(0.42f, 0.44f, 0.38f);
+        }
+
+        if (face > 1f || u < -2.1f)
+        {
+            return null;
+        }
+
+        bool lens = Sq((u - 0.6f) / 1.3f) + Sq((v + 0.2f) / 1.3f) <= 1f || Sq((u - 3f) / 1.3f) + Sq((v + 0.2f) / 1.3f) <= 1f;
+        if (lens)
+        {
+            return v < -0.5f ? new Color(0.78f, 0.9f, 0.8f) : new Color(0.16f, 0.24f, 0.2f);
+        }
+
+        return v > 3.2f ? shell.Darkened(0.3f) : v < -1.4f ? shell.Shadowed(0.1f) : shell;
     }
 
     private static Color? RiotHelmetPixel(float u, float v, Color shell)

@@ -152,6 +152,7 @@ public static class AchievementCatalog
         new() { Id = "open_road", Name = "Open Road", Description = "Talk to 20 strangers on the road.", Stat = PlayStat.Strangers, Target = 20 },
         .. AchievementsSeventh.All,
         .. AchievementsNinth.All,
+        .. AchievementsTenth.All,
         .. AchievementsPets.All,
     ];
 

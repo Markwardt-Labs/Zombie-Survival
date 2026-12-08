@@ -1,0 +1,400 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>What kind of ground a base space is.</summary>
+public enum BaseSpaceKind : byte
+{
+    /// <summary>A furnished floor inside the base building.</summary>
+    Room,
+
+    /// <summary>The walled yard of the manor.</summary>
+    Yard,
+
+    /// <summary>The roof of a building.</summary>
+    Roof,
+}
+
+/// <summary>A piece of ground the base props can stand on, with what is already on it. Pure data.</summary>
+/// <param name="Zone">The zone id.</param>
+/// <param name="Kind">The kind of ground.</param>
+/// <param name="Floor">Where props may stand: the whole rectangle of their blockers must lie inside it.</param>
+/// <param name="Blockers">The solid rectangles already there, which props keep a gap from.</param>
+/// <param name="Keep">Rectangles that stay clear: doors, stairs, paths, gates and the buildings of the yard upgrades.</param>
+/// <param name="WallTaken">The x spans of the back wall that are taken by windows, doors and wall furniture (x0, x1).</param>
+/// <param name="Ridge">For the yard, the feet on the ridge of the house where the roofline props stand (x, y), drawn in front of the house.</param>
+/// <param name="FenceY">For the yard, the y of the fence line, or zero.</param>
+/// <param name="GateX">For the yard, the x of the gate and the path, or zero.</param>
+/// <param name="RidgeSort">For the yard, the y the roofline props sort by, so they draw in front of the house.</param>
+public sealed record BaseSpace(int Zone, BaseSpaceKind Kind, Rect2 Floor, IReadOnlyList<Rect2> Blockers, IReadOnlyList<Rect2> Keep, IReadOnlyList<Vector2> WallTaken, IReadOnlyList<Vector2> Ridge, float FenceY = 0f, float GateX = 0f, float RidgeSort = 0f);
+
+/// <summary>One placed prop of a base project.</summary>
+/// <param name="Project">The project it belongs to, or an empty text for the stash.</param>
+/// <param name="Prop">The prop.</param>
+/// <param name="Variant">Which look.</param>
+/// <param name="Zone">The zone it stands in.</param>
+/// <param name="Foot">The foot middle, rounded.</param>
+/// <param name="SortY">The y it sorts by.</param>
+/// <param name="Flip">Whether it is drawn mirrored.</param>
+/// <param name="Ridge">Whether it stands on the ridge of the house roof, where nobody walks.</param>
+public sealed record BaseSpot(string Project, BaseProp Prop, int Variant, int Zone, Vector2 Foot, float SortY, bool Flip, bool Ridge = false)
+{
+    /// <summary>Gets the size and behaviour of the prop.</summary>
+    public BasePropInfo Info => BaseCatalog.Info(Prop);
+
+    /// <summary>Gets the rectangle the prop blocks, or null for a prop that is walked over.</summary>
+    public Rect2? Blocker => Info.Solid && !Ridge ? Colliders.Foot(Foot.X, SortY, Info.Width, Info.Depth) : null;
+}
+
+/// <summary>The result of laying out the base props.</summary>
+/// <param name="Spots">Where every prop that found a place stands.</param>
+/// <param name="Skipped">The props that found no place.</param>
+public sealed record BaseLayout(IReadOnlyList<BaseSpot> Spots, IReadOnlyList<(string Project, BaseProp Prop)> Skipped)
+{
+    /// <summary>Returns the spots in a zone.</summary>
+    public IEnumerable<BaseSpot> In(int zone)
+        => Spots.Where(s => s.Zone == zone);
+
+    /// <summary>Returns the solid rectangles the props of a zone make.</summary>
+    public List<Rect2> BlockersIn(int zone)
+        => In(zone).Select(s => s.Blocker).OfType<Rect2>().ToList();
+}
+
+/// <summary>The pure plan of where the props of the built base projects stand in the base: the same on every peer, from the city, the project list and the seed. Each prop goes to the room or the yard of its kind, on the first free spot that keeps a gap from the furniture and keeps doors, stairs and gates clear.</summary>
+public static class BaseLayoutPlan
+{
+    private static readonly float roomGap = 8f;
+
+    private static readonly float tightGap = 3f;
+
+    /// <summary>Lays out the stash and the props of the projects over the rooms and the outdoor space.</summary>
+    public static BaseLayout Build(IReadOnlyList<BaseSpace> rooms, BaseSpace? outdoor, IEnumerable<string> projects, int seed, bool stash, BaseDayLook day = BaseDayLook.None, int capacity = 0)
+    {
+        List<BaseSpot> spots = [];
+        List<(string, BaseProp)> skipped = [];
+        Dictionary<int, List<Rect2>> placed = [];
+        Dictionary<int, List<Vector2>> walls = [];
+        HashSet<string> built = [.. projects];
+        int index = 0;
+        if (stash && rooms.Count > 0)
+        {
+            Place(string.Empty, new BaseSite(BaseProp.Stash, BaseArea.Mess), 0);
+        }
+
+        foreach (BaseProject project in BaseProjects.All.Where(p => built.Contains(p.Id)))
+        {
+            foreach (BaseSite site in BaseCatalog.SitesOf(project.Id))
+            {
+                for (int i = 0; i < site.Count; i++)
+                {
+                    Place(project.Id, site, i);
+                }
+            }
+        }
+
+        // The bedrolls of the people the base can hold beyond its beds, in the barracks.
+        int extra = BaseCrewRules.ExtraBeds(capacity, BaseStages.BedCount(spots));
+        for (int i = 0; i < extra; i++)
+        {
+            Place("capacity", new BaseSite(BaseProp.Bedroll, BaseArea.Barracks, i % 2), i);
+        }
+
+        // The dressing of the day goes last, so it never moves a project prop: a laid table, a grave marker with candles, bunting.
+        switch (day)
+        {
+            case BaseDayLook.Feast when !built.Contains(BaseProjects.FeastTable):
+                Place("day:feast", new BaseSite(BaseProp.FeastTable, BaseArea.Mess), 0);
+                break;
+            case BaseDayLook.Funeral when !built.Contains(BaseProjects.Memorial):
+                Place("day:funeral", new BaseSite(BaseProp.Memorial, BaseArea.Outdoor), 0);
+                break;
+            case BaseDayLook.Wedding:
+                Place("day:wedding", new BaseSite(BaseProp.Bunting, BaseArea.Mess), 0);
+                break;
+            case BaseDayLook.Quiet:
+                Place("day:quiet", new BaseSite(BaseProp.QuietLanterns, BaseArea.Mess), 0);
+                Place("day:quiet", new BaseSite(BaseProp.Laundry, BaseArea.Outdoor), 0);
+                break;
+        }
+
+        return new BaseLayout(spots, skipped);
+
+        void Place(string project, BaseSite site, int copy)
+        {
+            index++;
+            SeededRandom random = SeededRandom.From(seed, 4417, index);
+            foreach (BaseSpace space in Order(rooms, outdoor, site.Area))
+            {
+                if (TryPlace(space, project, site, copy, random, spots, placed, walls))
+                {
+                    return;
+                }
+            }
+
+            skipped.Add((project, site.Prop));
+        }
+    }
+
+    /// <summary>Returns the spaces to try for an area, the best first.</summary>
+    private static IEnumerable<BaseSpace> Order(IReadOnlyList<BaseSpace> rooms, BaseSpace? outdoor, BaseArea area)
+    {
+        bool outside = area is BaseArea.Outdoor or BaseArea.Gate or BaseArea.Roofline or BaseArea.Fence;
+        if (outside && outdoor != null)
+        {
+            yield return outdoor;
+        }
+
+        if (rooms.Count == 0)
+        {
+            yield break;
+        }
+
+        int first = area switch
+        {
+            BaseArea.Mess => 0,
+            BaseArea.Workshop => 1,
+            BaseArea.SickBay => 2,
+            BaseArea.Store => 3,
+            BaseArea.Barracks => rooms.Count - 1,
+            _ => rooms.Count - 1,
+        } % rooms.Count;
+        for (int i = 0; i < rooms.Count; i++)
+        {
+            yield return rooms[(first + i) % rooms.Count];
+        }
+    }
+
+    private static bool TryPlace(BaseSpace space, string project, BaseSite site, int copy, SeededRandom random, List<BaseSpot> spots, Dictionary<int, List<Rect2>> placed, Dictionary<int, List<Vector2>> walls)
+    {
+        BasePropInfo info = BaseCatalog.Info(site.Prop);
+        if (!placed.TryGetValue(space.Zone, out List<Rect2>? mine))
+        {
+            mine = [];
+            placed[space.Zone] = mine;
+            walls[space.Zone] = [];
+        }
+
+        bool flip = random.Chance(0.5f);
+        if (space.Kind != BaseSpaceKind.Room && info.Stand == BaseStand.Wall)
+        {
+            return false;
+        }
+
+        if (space.Kind == BaseSpaceKind.Room && site.Area is BaseArea.Roofline or BaseArea.Fence)
+        {
+            return false;
+        }
+
+        float start = random.Float();
+        foreach (float gap in new[] { roomGap, tightGap })
+        {
+            foreach ((Vector2 foot, float sortY) in Candidates(space, site, info, copy, start))
+            {
+                bool ridge = space.Ridge.Count > 0 && space.Kind == BaseSpaceKind.Yard && site.Area == BaseArea.Roofline;
+                if (ridge ? !RidgeFits(space, info, foot, walls[space.Zone]) : !Fits(space, info, foot, sortY, gap, mine, walls[space.Zone], space.Kind == BaseSpaceKind.Yard && site.Area == BaseArea.Fence))
+                {
+                    continue;
+                }
+
+                BaseSpot spot = new(project, site.Prop, site.Variant, space.Zone, new Vector2(MathF.Round(foot.X), MathF.Round(foot.Y)), MathF.Round(sortY), flip, ridge);
+                spots.Add(spot);
+                if (spot.Blocker is { } blocker)
+                {
+                    mine.Add(blocker);
+                }
+                else if (info.Stand == BaseStand.Flat && info.Depth > 0)
+                {
+                    mine.Add(Colliders.Foot(foot.X, sortY, info.Width, info.Depth));
+                }
+
+                if (info.Stand == BaseStand.Wall || ridge)
+                {
+                    walls[space.Zone].Add(new Vector2(foot.X - (info.Width / 2f) - 4f, foot.X + (info.Width / 2f) + 4f));
+                }
+
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool RidgeFits(BaseSpace space, BasePropInfo info, Vector2 foot, List<Vector2> taken)
+        => taken.All(span => foot.X + (info.Width / 2f) <= span.X || foot.X - (info.Width / 2f) >= span.Y);
+
+    private static bool Fits(BaseSpace space, BasePropInfo info, Vector2 foot, float sortY, float gap, List<Rect2> mine, List<Vector2> wallsTaken, bool fenceLine)
+    {
+        float half = info.Width / 2f;
+        if (foot.X - half < space.Floor.Position.X || foot.X + half > space.Floor.End.X)
+        {
+            return false;
+        }
+
+        if (info.Stand == BaseStand.Wall)
+        {
+            float x0 = foot.X - half;
+            float x1 = foot.X + half;
+            return space.WallTaken.Concat(wallsTaken).All(span => x1 <= span.X || x0 >= span.Y);
+        }
+
+        Rect2 box = Colliders.Foot(foot.X, sortY, info.Width, Math.Max(info.Depth, 4));
+        if (!fenceLine && (box.Position.Y < space.Floor.Position.Y || box.End.Y > space.Floor.End.Y))
+        {
+            return false;
+        }
+
+        if (space.Keep.Any(k => k.Intersects(box)))
+        {
+            return false;
+        }
+
+        if (info.Stand == BaseStand.Flat && info.Depth == 0)
+        {
+            return true;
+        }
+
+        Rect2 grown = box.Grow(gap);
+        return !space.Blockers.Any(b => b.Intersects(grown)) && !mine.Any(b => b.Intersects(grown));
+    }
+
+    private static IEnumerable<(Vector2 Foot, float SortY)> Candidates(BaseSpace space, BaseSite site, BasePropInfo info, int copy, float start)
+    {
+        Rect2 floor = space.Floor;
+        if (info.Stand == BaseStand.Wall)
+        {
+            float width = floor.Size.X - info.Width;
+            for (int i = 0; i < 200; i++)
+            {
+                float x = floor.Position.X + (info.Width / 2f) + (((start * width) + (i * 8f)) % Math.Max(1f, width));
+                yield return (new Vector2(x, ZoneInfo.FloorTop), ZoneInfo.FloorTop);
+            }
+
+            yield break;
+        }
+
+        if (space.Ridge.Count > 0 && space.Kind == BaseSpaceKind.Yard && site.Area == BaseArea.Roofline)
+        {
+            for (int i = 0; i < space.Ridge.Count; i++)
+            {
+                Vector2 ridge = space.Ridge[(i + copy + (int)(start * space.Ridge.Count)) % space.Ridge.Count];
+                yield return (ridge, space.RidgeSort);
+            }
+
+            yield break;
+        }
+
+        if (space.Kind == BaseSpaceKind.Yard && site.Area == BaseArea.Fence)
+        {
+            float y = space.FenceY + 3f;
+            float step = info.Width + 2f;
+            int slots = (int)((floor.Size.X - 20f) / step);
+            int offset = (int)(start * slots);
+            for (int i = 0; i < slots; i++)
+            {
+                float x = floor.Position.X + 10f + (((i + offset) % slots) * step) + (step / 2f);
+                if (Math.Abs(x - space.GateX) > 70f)
+                {
+                    yield return (new Vector2(x, y), y);
+                }
+            }
+
+            yield break;
+        }
+
+        float top = floor.Position.Y + Math.Max(info.Depth, 4);
+        float bottom = floor.End.Y - Colliders.FrontMargin - 2f;
+        bool back = space.Kind == BaseSpaceKind.Room && info.Stand == BaseStand.Floor && site.Prop is not (BaseProp.Cot or BaseProp.FeastTable or BaseProp.Bunk or BaseProp.Stash);
+        float rowStep = space.Kind == BaseSpaceKind.Room ? 14f : 16f;
+        float xs = floor.Size.X - info.Width;
+        for (int row = 0; (top + (row * rowStep)) <= bottom; row++)
+        {
+            float y = back ? top + (row * rowStep) : (row % 2 == 0 ? top + ((row / 2) * rowStep * 2f) : bottom - ((row / 2) * rowStep * 2f));
+            if (y < top || y > bottom)
+            {
+                continue;
+            }
+
+            int columns = Math.Max(1, (int)(xs / 8f));
+            int offset = (int)(start * columns);
+            for (int i = 0; i < columns; i++)
+            {
+                float x = floor.Position.X + (info.Width / 2f) + (((i + offset) % columns) * 8f);
+                yield return (new Vector2(x, y), y);
+            }
+        }
+    }
+
+    /// <summary>Returns the ground a zone gives the base props: where they may stand and what is already there.</summary>
+    public static BaseSpace SpaceOf(CityMap city, ZoneInfo zone, IReadOnlyList<Rect2>? blockers = null)
+    {
+        List<Rect2> keep = [];
+        List<Vector2> wallTaken = [];
+        Rect2 floor = zone.Floor;
+        if (zone.Kind == ZoneKind.Yard)
+        {
+            ManorGrounds manor = city.Manor;
+            floor = new Rect2(34f, manor.HouseBaseY + 60f, zone.Width - 68f, manor.FenceY - manor.HouseBaseY - 76f);
+            keep.Add(new Rect2(manor.YardGateX - 52f, manor.HouseBaseY, 104f, manor.FenceY - manor.HouseBaseY + 40f));
+            keep.AddRange(YardScenery.UpgradeBlockers(manor, zone.Width, Enum.GetValues<ManorUpgrade>()).Select(r => r.Grow(10f)));
+            foreach (Vector2 foot in new[] { YardScenery.Tower(zone.Width, manor), YardScenery.Workshop(manor), YardScenery.Garden(zone.Width, manor) })
+            {
+                keep.Add(new Rect2(foot.X - 70f, foot.Y - 14f, 140f, 34f));
+            }
+
+            return new BaseSpace(zone.Id, BaseSpaceKind.Yard, floor, blockers ?? zone.Blockers, keep, wallTaken, [], manor.FenceY, manor.YardGateX, manor.HouseBaseY + 1f);
+        }
+
+        if (zone.Kind == ZoneKind.Roof)
+        {
+            foreach (GateInfo gate in zone.Gates)
+            {
+                Vector2 at = zone.Arrival(gate);
+                keep.Add(new Rect2(at.X - 44f, at.Y - 34f, 88f, 68f));
+            }
+
+            floor = new Rect2(floor.Position.X + 18f, floor.Position.Y + 8f, floor.Size.X - 36f, floor.Size.Y - 14f);
+            return new BaseSpace(zone.Id, BaseSpaceKind.Roof, floor, blockers ?? zone.Blockers, keep, wallTaken, [], floor.Position.Y, 0f);
+        }
+
+        foreach (GateInfo gate in zone.Gates)
+        {
+            Vector2 at = zone.Arrival(gate);
+            keep.Add(new Rect2(at.X - 40f, at.Y - 28f, 80f, 56f));
+            if (gate.Side == GateSide.North)
+            {
+                wallTaken.Add(new Vector2(gate.Position - 30f, gate.Position + 30f));
+            }
+        }
+
+        foreach (Doorway doorway in zone.Doorways)
+        {
+            keep.Add(doorway.Horizontal
+                ? new Rect2(doorway.X - doorway.HalfWidth - 6f, doorway.Y - 30f, (doorway.HalfWidth * 2f) + 12f, 60f)
+                : new Rect2(doorway.X - 34f, doorway.Y - doorway.HalfWidth - 6f, 68f, (doorway.HalfWidth * 2f) + 12f));
+            if (!doorway.Horizontal)
+            {
+                wallTaken.Add(new Vector2(doorway.X - 20f, doorway.X + 20f));
+            }
+        }
+
+        foreach (PlacedProp prop in zone.Props.Where(p => p.Def.Placement is PropPlacement.Wall or PropPlacement.Ceiling))
+        {
+            wallTaken.Add(new Vector2(prop.X - (prop.Def.Width / 2f) - 4f, prop.X + (prop.Def.Width / 2f) + 4f));
+        }
+
+        foreach (WindowInfo window in zone.Windows.Where(w => w.Side == GateSide.North))
+        {
+            wallTaken.Add(new Vector2(window.Position - 26f, window.Position + 26f));
+        }
+
+        Rect2 inner = new(ZoneInfo.SideWall + 4f, floor.Position.Y, zone.Width - (2f * (ZoneInfo.SideWall + 4f)), floor.Size.Y - 6f);
+        return new BaseSpace(zone.Id, BaseSpaceKind.Room, inner, blockers ?? zone.Blockers, keep, wallTaken, []);
+    }
+
+    /// <summary>Lays out the props of a base on a city: the rooms of the base building in order, and the yard of the manor or the roof of a building.</summary>
+    public static BaseLayout ForCity(CityMap city, int baseBuilding, IEnumerable<string> projects, int seed, Func<ZoneInfo, IReadOnlyList<Rect2>?>? blockers = null, BaseDayLook day = BaseDayLook.None, int capacity = 0)
+    {
+        BuildingInfo building = city.Buildings[baseBuilding];
+        List<BaseSpace> rooms = [.. building.Rooms.OrderBy(r => r).Select(r => SpaceOf(city, city.Zones[r], blockers?.Invoke(city.Zones[r])))];
+        BaseSpace? outdoor = building.IsManor ? SpaceOf(city, city.Zones[city.Manor.YardZone], blockers?.Invoke(city.Zones[city.Manor.YardZone])) : building.HasRoof ? SpaceOf(city, city.Zones[building.Roof], blockers?.Invoke(city.Zones[building.Roof])) : null;
+        return Build(rooms, outdoor, projects, seed, true, day, capacity);
+    }
+}

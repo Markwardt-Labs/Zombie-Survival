@@ -123,6 +123,12 @@ public partial class GameWorld
         stats[PlayStat.NinthJobs] = LivingCount("ninthjobs");
         stats[PlayStat.NinthPlaces] = KnownPlaces().Count(p => p.Location.Id is >= 36 and <= 41 && RumorCatalog.Rank(p.Stage) >= 1);
         stats[PlayStat.NinthProjects] = BaseProjects.NinthIds.Count(Campaign.HasProject);
+        stats[PlayStat.TenthFoods] = ItemCatalogTenth.FoodIds.Count(Discoveries.HasSeen);
+        stats[PlayStat.TenthTools] = ItemCatalogTenth.ToolIds.Count(Discoveries.HasSeen);
+        stats[PlayStat.TenthItems] = ItemCatalogTenth.Ids.Count(Discoveries.HasSeen);
+        stats[PlayStat.TenthUsed] = LivingCount("tenthused");
+        stats[PlayStat.TenthFinds] = LivingCount("tenthfinds");
+        stats[PlayStat.TenthCues] = LivingCount("tenthcues");
         int marks = 0;
         int mech = 0;
         foreach (PlayerActor player in Players.Values)

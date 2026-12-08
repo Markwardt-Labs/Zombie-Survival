@@ -285,6 +285,12 @@ public partial class GameWorld
             CountLiving("ninthcues");
         }
 
+        if (WorldCues.IsTenth(kind))
+        {
+            CountLiving("newcues");
+            CountLiving("tenthcues");
+        }
+
         if (WorldEventPlan.IsTimed(kind))
         {
             if (kind is WorldEventKind.Windstorm or WorldEventKind.DustStorm)
@@ -663,6 +669,7 @@ public partial class GameWorld
         }
 
         wasRaining = raining;
+        FireLight.Damp = WorldEventPlan.Rains(shownWeather) && Local != null && City.Zones[Local.Zone].IsOutdoors ? eventBlend : 0f;
         rainbowLeft = raining ? 0f : Math.Max(0f, rainbowLeft - dt);
         float rainbow = Math.Clamp(Math.Min(rainbowLeft / 12f, (70f - rainbowLeft) / 8f), 0f, 1f) * (rainbowLeft > 0f ? 1f : 0f);
         lighting.SetSkyEffects(lightningFlash / 0.2f, boltVariant, boltPlace, rainbow);

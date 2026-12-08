@@ -253,7 +253,13 @@ public partial class GameWorld
         crewTimer = 0.8f;
         ZoneInfo zone = City.Zones[Local.Zone];
         List<SurvivorMember> wanted = [];
-        if (Campaign.Base >= 0 && zone.IsRoom && zone.BuildingId == Campaign.Base)
+        if (Campaign.Base >= 0 && !zone.IsRoom)
+        {
+            // The garden and the watch are worked in the open of the base: the yard of the manor or the roof of a building.
+            float outdoorHour = lighting.Cycle.Hour;
+            wanted = [.. Survivors.Members.Where(m => m.Role != SurvivorRole.Party && OutdoorStationZone(m, RoutineOf(m, outdoorHour)) == zone.Id)];
+        }
+        else if (Campaign.Base >= 0 && zone.IsRoom && zone.BuildingId == Campaign.Base)
         {
             List<int> rooms = City.Buildings[Campaign.Base].Rooms.OrderBy(r => r).ToList();
             float hour = lighting.Cycle.Hour;
@@ -278,9 +284,76 @@ public partial class GameWorld
         crewActors.Clear();
         foreach (SurvivorMember member in wanted)
         {
-            CrewActor actor = new(this, member, zone.Id, CrewSpot(zone, member), RoutineOf(member, routineHour));
+            CrewActor actor = new(this, member, zone.Id, CrewSpot(zone, member, RoutineOf(member, routineHour)), RoutineOf(member, routineHour));
             crewActors[member.Id] = actor;
             EntityParent(zone.Id).AddChild(actor);
+            if (CrewStation(zone, member, RoutineOf(member, routineHour)) is { } home)
+            {
+                actor.SetStation(home.Foot.X);
+            }
+        }
+
+        SettleCrew(zone, wanted);
+    }
+
+    // Friends of the base stand together in the idle hours and face each other, rivals keep clear and face away, loners keep to themselves.
+    private void SettleCrew(ZoneInfo zone, List<SurvivorMember> wanted)
+    {
+        if (wanted.Count == 0)
+        {
+            return;
+        }
+
+        Dictionary<int, (CrewMood Mood, float Other)> stances = [];
+        for (int i = 0; i < wanted.Count; i++)
+        {
+            for (int j = i + 1; j < wanted.Count; j++)
+            {
+                CrewActor first = crewActors[wanted[i].Id];
+                CrewActor second = crewActors[wanted[j].Id];
+                Bond bond = BondBetween(wanted[i].Id, wanted[j].Id);
+                if (bond == Bond.Friends && SocialStanceRules.MayGather(first.Activity) && SocialStanceRules.MayGather(second.Activity))
+                {
+                    Vector2 spot = SocialStanceRules.FriendSpot(first.Position, second.MemberId);
+                    if (!stances.ContainsKey(second.MemberId) && zone.NearestStandable(spot, 20f) is { } stand)
+                    {
+                        second.Position = new Vector2(MathF.Round(stand.X), MathF.Round(stand.Y));
+                    }
+
+                    stances[first.MemberId] = (CrewMood.Friendly, second.Position.X);
+                    stances[second.MemberId] = (CrewMood.Friendly, first.Position.X);
+                }
+                else if (bond == Bond.Rivals && !stances.ContainsKey(second.MemberId))
+                {
+                    Vector2 spot = SocialStanceRules.RivalSpot(second.Position, first.Position);
+                    if (spot != second.Position && zone.NearestStandable(spot, 20f) is { } stand && Math.Abs(stand.X - first.Position.X) >= SocialStanceRules.RivalGap * 0.8f)
+                    {
+                        second.Position = new Vector2(MathF.Round(stand.X), MathF.Round(stand.Y));
+                    }
+
+                    stances.TryAdd(first.MemberId, (CrewMood.Cold, second.Position.X));
+                    stances[second.MemberId] = (CrewMood.Cold, first.Position.X);
+                }
+            }
+        }
+
+        foreach (SurvivorMember member in wanted)
+        {
+            CrewActor actor = crewActors[member.Id];
+            actor.ZIndex = ActorLayer(zone.Id, actor.Position);
+            if (stances.TryGetValue(member.Id, out (CrewMood Mood, float Other) stance))
+            {
+                actor.SetStance(stance.Mood, stance.Other);
+            }
+            else if (TemperamentRules.Of(member.Personality) == Temperament.Loner)
+            {
+                float nearest = wanted.Where(m => m.Id != member.Id).Select(m => crewActors[m.Id].Position.X).OrderBy(x => Math.Abs(x - actor.Position.X)).DefaultIfEmpty(zone.Width / 2f).First();
+                actor.SetStance(CrewMood.Apart, nearest);
+            }
+            else
+            {
+                actor.SetStance(CrewMood.Plain, actor.Position.X);
+            }
         }
     }
 
@@ -288,11 +361,46 @@ public partial class GameWorld
     private int RoutineRoom(SurvivorMember member, List<int> rooms, float hour)
     {
         RoutineActivity activity = RoutineOf(member, hour);
+        if (OutdoorStationZone(member, activity) >= 0)
+        {
+            return -1;
+        }
+
         return RoutinePlan.Visible(activity) ? rooms[(RoutinePlan.RoomSlot(activity, rooms.Count) + (Math.Abs(member.Id) % 2 == 0 || activity == RoutineActivity.Guarding ? 0 : 1)) % rooms.Count] : -1;
     }
 
-    private Vector2 CrewSpot(ZoneInfo zone, SurvivorMember member)
+    // The prop a survivor works at in a zone: the first station of their activity, or nothing when the base has none there.
+    private BaseSpot? CrewStation(ZoneInfo zone, SurvivorMember member, RoutineActivity activity)
     {
+        IReadOnlyList<BaseProp> stations = BaseStages.StationsFor(activity, member.Role, member.Trade);
+        return BaseSpotsIn(zone.Id).Where(s => stations.Contains(s.Prop) && s.Info.Stand == BaseStand.Floor).OrderBy(s => stations.ToList().IndexOf(s.Prop)).ThenBy(s => s.Foot.X).Cast<BaseSpot?>().FirstOrDefault();
+    }
+
+    // The zone in the open of the base where a survivor works their activity at a station (the garden, the watch), or -1 when they work indoors or have no station out there.
+    private int OutdoorStationZone(SurvivorMember member, RoutineActivity activity)
+    {
+        if (!BaseCrewRules.WorksOutdoors(activity) || !RoutinePlan.Visible(activity))
+        {
+            return -1;
+        }
+
+        IReadOnlyList<BaseProp> stations = BaseStages.StationsFor(activity, member.Role, member.Trade);
+        BaseSpot? spot = BaseSpots.Where(s => stations.Contains(s.Prop) && s.Info.Stand == BaseStand.Floor && !City.Zones[s.Zone].IsRoom).OrderBy(s => stations.ToList().IndexOf(s.Prop)).Cast<BaseSpot?>().FirstOrDefault();
+        return spot?.Zone ?? -1;
+    }
+
+    private Vector2 CrewSpot(ZoneInfo zone, SurvivorMember member, RoutineActivity activity)
+    {
+        // At their station when the base has one: a cook at the stove, a crafter at the bench, a medic at the dressing table.
+        if (CrewStation(zone, member, activity) is { } station)
+        {
+            Vector2 wanted = new(station.Foot.X + (((Math.Abs(member.Id) % 3) - 1) * 16f), station.Foot.Y + 14f);
+            if (zone.NearestStandable(wanted, 24f) is { } stand)
+            {
+                return new Vector2(MathF.Round(stand.X), MathF.Round(stand.Y));
+            }
+        }
+
         SeededRandom random = SeededRandom.From(Seed, 131, member.Id);
         Vector2? fallback = null;
         for (int attempt = 0; attempt < 60; attempt++)

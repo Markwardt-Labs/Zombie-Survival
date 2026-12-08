@@ -17,7 +17,7 @@ public partial class GameWorld
         bool outdoors = City.Zones[player.Zone].IsOutdoors;
         bool night = IsNightNow;
         bool lit = night && outdoors && (campfires.Any(f => f.Zone == player.Zone && f.Position.DistanceTo(player.Position) < 170f) || flares.Any(f => f.Zone == player.Zone && f.Position.DistanceTo(player.Position) < 190f));
-        return StealthRules.NoticeFactor(night, outdoors, player.FlashlightOn, lit, false, player.Clip is AnimClip.Walk or AnimClip.Run);
+        return StealthRules.NoticeFactor(night, outdoors, player.FlashlightOn, lit, player.Crouched, player.Clip is AnimClip.Walk or AnimClip.Run);
     }
 
     /// <summary>Called when a zombie hits a door: the hammering carries and draws wandering zombies near it, at most every few seconds for the same door (host only).</summary>

@@ -32,6 +32,7 @@ public sealed partial class ZoneView
     {
         sky?.Follow(cameraX);
         skyline?.Follow(cameraX);
+        horizonSmoke?.Follow(cameraX);
     }
 
     private FireLight AddFire(Node2D parent, Vector2 position, float radius, float scale, bool bowl, int seed, float energy = 1f)

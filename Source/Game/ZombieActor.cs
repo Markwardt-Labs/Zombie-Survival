@@ -109,6 +109,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         MaxHealth = Stats.Health * world.Difficulty.ZombieHealth;
         Health = MaxHealth;
         AddChild(sprite);
+        InitTells();
         sprite.ShowZombie(kind, variant, kind switch { ZombieKind.Brute => 30, ZombieKind.Mauler => 27, ZombieKind.Rotter => 27, ZombieKind.Bloater => 32, ZombieKind.Crawler => 28, ZombieKind.Grinder => 38, ZombieKind.HiveMother => 44, ZombieKind.Warden => 34, ZombieKind.Juggernaut => 32, ZombieKind.Miasma => 30, ZombieKind.Swarmer => 18, ZombieKind.Soldier or ZombieKind.Revenant => 24, _ => 22 });
         sprite.Modulate = ZombieRoster.Tint(kind);
         sprite.Hit += OnAttackHit;
@@ -243,6 +244,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
     {
         float dt = (float)delta;
         sprite.Step(dt);
+        UpdateTells();
         ZIndex = world.ActorLayer(Zone, Position);
         if (IsPuppet)
         {
@@ -364,6 +366,10 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         else if (huntingParty)
         {
             ChasePartyMember(dt);
+        }
+        else if (Halted)
+        {
+            sprite.Play(AnimClip.Idle);
         }
         else
         {
@@ -506,6 +512,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         ShowWounds();
         if (state != State)
         {
+            NoteTransition(State, state);
             State = state;
             switch (state)
             {
@@ -562,6 +569,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
             pursuitZone = Zone;
         }
 
+        NoteTransition(State, state);
         State = state;
         stateTime = 0;
         if (state != ZombieState.Attack)
@@ -619,6 +627,8 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
     {
         float best = float.MaxValue;
         int bestPeer = -1;
+        bool edge = false;
+        float edgeDelta = 0f;
         foreach (PlayerActor player in world.AllPlayers)
         {
             if (player.Dead)
@@ -664,6 +674,12 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
                 }
                 else if (!Aggro && distance > range)
                 {
+                    if (distance <= range * ZombieAlertRules.EdgeBand)
+                    {
+                        edge = true;
+                        edgeDelta = delta.X;
+                    }
+
                     continue;
                 }
             }
@@ -689,6 +705,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
             }
         }
 
+        NoteAlert(bestPeer >= 0, edge, edgeDelta);
         if (bestPeer < 0 && Leaving && State == ZombieState.Chase)
         {
             targetPeer = -1;

@@ -65,8 +65,12 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         sprite.ShowSurvivor(SurvivorLook.Decode(member.Look), PartyRules.WeaponFor(member.Trade));
         sprite.Hit += OnHit;
         sprite.Step(member.Id * 0.31f);
+        sprite.ShowBand(SocialVisualRules.BandOf(SurvivorRole.Party));
         lastPosition = Position;
     }
+
+    /// <summary>Gets whether the figure wears the armband of the party.</summary>
+    public bool HasBand => sprite.HasBand;
 
     /// <summary>Gets the roster id of the survivor.</summary>
     public int Id { get; }

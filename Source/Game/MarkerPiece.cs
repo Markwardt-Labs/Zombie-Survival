@@ -47,4 +47,24 @@ public enum MarkerPiece
 
     /// <summary>A lantern on a post at a station or junction.</summary>
     Lantern,
+
+    /// <summary>An amber flag of an outpost that is manned but cut off from the base.</summary>
+    FlagCut,
+
+    /// <summary>A red flag of an outpost on a blocked route.</summary>
+    FlagBlocked,
+
+    /// <summary>The keeper standing by the flag of a manned outpost.</summary>
+    Keeper,
+
+    /// <summary>A small lit sign by the door of a source building that is connected to the network.</summary>
+    SourceSign,
+
+    /// <summary>A pennant on a source building whose whole group is connected.</summary>
+    SourceBanner,
+    /// <summary>The sandbags of an outpost fortified to the second level, with planks nailed across them.</summary>
+    SandbagsPlanked,
+
+    /// <summary>The sandbags of an outpost fortified to the third level, with planks and a coil of wire.</summary>
+    SandbagsWired,
 }

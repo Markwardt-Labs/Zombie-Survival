@@ -13,6 +13,9 @@ public static class GameInput
 
     public static readonly StringName Sprint = "sprint";
 
+    /// <summary>The action held to crouch: slower, quieter and harder for the dead to notice.</summary>
+    public static readonly StringName Crouch = "crouch";
+
     public static readonly StringName Attack = "attack";
 
     public static readonly StringName Interact = "interact";
@@ -74,6 +77,7 @@ public static class GameInput
         AddButton(Attack, JoyButton.X);
         AddButton(Interact, JoyButton.A);
         AddButton(Sprint, JoyButton.RightShoulder);
+        AddButton(Crouch, JoyButton.RightStick);
         AddButton(Menu, JoyButton.Y);
         AddButton(Pause, JoyButton.Start);
         AddButton(QuickHeal, JoyButton.B);

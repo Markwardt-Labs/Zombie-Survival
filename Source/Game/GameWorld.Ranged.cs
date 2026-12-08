@@ -246,10 +246,16 @@ public partial class GameWorld
             HostGrantXp(attacker, SkillKind.Marksmanship, SkillRules.ShotXp * hits.Count);
             for (int i = 0; i < hits.Count; i++)
             {
-                if (RangedRules.Recovered(spec.Ammo, SkillRules.RecoveryBonus(marksmanship), spawnRandom.Float()))
+                bool recovered = RangedRules.Recovered(spec.Ammo, SkillRules.RecoveryBonus(marksmanship), spawnRandom.Float());
+                if (recovered)
                 {
                     SendGrant(attacker, spec.Ammo, 1);
                     CountLiving("recovered");
+                }
+
+                if (RangedRules.RecoveryChance(spec.Ammo) > 0f)
+                {
+                    BroadcastFx(zone, end + new Vector2(facing * (i * 4f), 12f + (i * 2f)), recovered ? FxKind.AmmoKept : FxKind.AmmoLost);
                 }
             }
         }
@@ -259,6 +265,7 @@ public partial class GameWorld
         if (radius > 0f)
         {
             LureZombies(zone, position, radius, position, RangedRules.LureSeconds);
+            BroadcastFx(zone, position, FigureTellRules.RingFor(radius));
         }
 
         return hits.Count;

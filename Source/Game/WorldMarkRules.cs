@@ -1,0 +1,66 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>What a building front shows about the dead inside.</summary>
+public enum FacadeMark : byte
+{
+    /// <summary>Nothing: an empty building, one with hidden dead, the manor or a special place.</summary>
+    None = 0,
+
+    /// <summary>Claw scratches beside the door: a few of the dead are inside.</summary>
+    Scratched,
+
+    /// <summary>Heavy scratches and a cracked window: a horde is inside.</summary>
+    Cracked,
+
+    /// <summary>A chalk cross beside the door: the dead that lived here are all gone.</summary>
+    Cleared,
+}
+
+/// <summary>Pure rules of the marks the world carries: which mark a building front shows, where it sits on the facade and how a route's risk is shown.</summary>
+public static class WorldMarkRules
+{
+    /// <summary>Returns the mark a building front shows. Hidden dead stay hidden by design and a manor or special place never has dead to clear, so they show nothing; a cleared building shows the chalk cross whatever it held.</summary>
+    public static FacadeMark FacadeMarkOf(Infestation infestation, bool cleared, bool manor, bool place)
+    {
+        if (manor || place)
+        {
+            return FacadeMark.None;
+        }
+
+        if (cleared)
+        {
+            return FacadeMark.Cleared;
+        }
+
+        return infestation switch
+        {
+            Infestation.Few => FacadeMark.Scratched,
+            Infestation.Horde => FacadeMark.Cracked,
+            _ => FacadeMark.None,
+        };
+    }
+
+    /// <summary>Returns the x in the facade texture where a mark of a width sits beside the door: on the side with room, preferring the wanted side.</summary>
+    public static int BesideDoor(int doorLeft, int doorRight, int facadeWidth, int markWidth, bool preferRight, int gap = 3)
+    {
+        int right = doorRight + gap;
+        int left = doorLeft - gap - markWidth;
+        bool rightFits = right + markWidth <= facadeWidth - 2;
+        bool leftFits = left >= 2;
+        if (preferRight)
+        {
+            return rightFits ? right : leftFits ? left : Math.Clamp(right, 0, Math.Max(0, facadeWidth - markWidth));
+        }
+
+        return leftFits ? left : rightFits ? right : Math.Clamp(left, 0, Math.Max(0, facadeWidth - markWidth));
+    }
+
+    /// <summary>Returns the look of a route post lantern: green for low risk, amber for medium and red for high.</summary>
+    public static int PostLook(RouteRating rating)
+        => rating switch
+        {
+            RouteRating.Low => 0,
+            RouteRating.Medium => 1,
+            _ => 2,
+        };
+}

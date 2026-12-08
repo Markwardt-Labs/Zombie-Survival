@@ -158,4 +158,28 @@ public enum WorldEventKind : byte
 
     /// <summary>An owl calls out in the night.</summary>
     OwlHoot = 56,
+
+    /// <summary>A kettle whistles on a stove in a lit window.</summary>
+    KettleWhistle = 57,
+
+    /// <summary>Bottles roll down the gutter and clink.</summary>
+    BottleRoll = 58,
+
+    /// <summary>A stopped town clock strikes the hour once more.</summary>
+    ClockChime = 59,
+
+    /// <summary>A manhole lid rattles and steam pours out.</summary>
+    ManholeLid = 60,
+
+    /// <summary>A weathervane grinds round on a roof.</summary>
+    VaneCreak = 61,
+
+    /// <summary>A loose tarp cracks in the wind.</summary>
+    TarpFlap = 62,
+
+    /// <summary>A barrel fire flares up and throws sparks.</summary>
+    BarrelFlare = 63,
+
+    /// <summary>A street lamp buzzes and flickers with moths.</summary>
+    LampBuzz = 64,
 }

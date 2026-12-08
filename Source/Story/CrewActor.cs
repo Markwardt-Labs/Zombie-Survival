@@ -15,6 +15,10 @@ public sealed partial class CrewActor : Node2D
 
     private int beat;
 
+    private CrewMood mood;
+
+    private bool stanceRight;
+
     public CrewActor(GameWorld world, SurvivorMember member, int zone, Vector2 position, RoutineActivity activity = RoutineActivity.Chatting)
     {
         Activity = activity;
@@ -26,11 +30,13 @@ public sealed partial class CrewActor : Node2D
         Position = position;
         Name = $"Crew{member.Id}";
         AddChild(sprite);
-        sprite.ShowSurvivor(SurvivorLook.Decode(member.Look), WeaponStyle.None);
+        sprite.ShowSurvivor(SurvivorLook.Decode(member.Look), WeaponOf(activity, world.BaseHour));
         sprite.Face(member.Id % 2 == 0);
         sprite.Step(member.Id * 0.29f);
         actionTimer = 4f + (member.Id % 7);
         ZIndex = world.ActorLayer(zone, position);
+        DressSocial(member);
+        DressWork(member);
     }
 
     /// <summary>Gets what the survivor was doing when the figure was made.</summary>
@@ -48,10 +54,29 @@ public sealed partial class CrewActor : Node2D
     /// <summary>Gets the role the survivor had when the figure was made.</summary>
     public SurvivorRole Role { get; }
 
+    /// <summary>Gets how the survivor holds themselves toward the others.</summary>
+    public CrewMood Mood => mood;
+
+    /// <summary>Sets the body language of the survivor: a friend leans toward and faces the other, a rival or a loner leans back and faces away. Sitting down for a rest squats the figure.</summary>
+    public void SetStance(CrewMood value, float otherX)
+    {
+        mood = value;
+        if (value != CrewMood.Plain)
+        {
+            stanceRight = SocialStanceRules.FacesRight(value, Position.X, otherX);
+            sprite.Face(stanceRight);
+        }
+
+        bool sits = SocialStanceRules.Sits(Activity) || Pose == CrewPose.Eat;
+        sprite.SetPosture(new FigurePosture(sits ? FigureTellRules.CrouchSquash : 1f, SocialStanceRules.Lean(value) + (sits ? 0.05f : 0f), 0f, 1f, Colors.White));
+    }
+
     public override void _Process(double delta)
     {
         float dt = (float)delta;
         sprite.Step(dt);
+        UpdateBubble(dt);
+        UpdateWork(dt);
         if (actionLeft > 0f)
         {
             actionLeft -= dt;
@@ -63,7 +88,7 @@ public sealed partial class CrewActor : Node2D
         else
         {
             actionTimer -= dt;
-            if (actionTimer <= 0f && (RoutinePlan.IsWork(Activity) || Role is SurvivorRole.Crafter or SurvivorRole.Engineer or SurvivorRole.Farmer))
+            if (actionTimer <= 0f && Pose == CrewPose.Stand && (RoutinePlan.IsWork(Activity) || Role is SurvivorRole.Crafter or SurvivorRole.Engineer or SurvivorRole.Farmer))
             {
                 actionTimer = RoutinePlan.IsWork(Activity) ? 4f + (MemberId % 3) : 7f + (MemberId % 5);
                 actionLeft = 1.6f;
@@ -84,9 +109,18 @@ public sealed partial class CrewActor : Node2D
         if (checkTimer <= 0f)
         {
             checkTimer = 0.4f;
+            if (Pose == CrewPose.Patrol)
+            {
+                return;
+            }
+
             if (world.Local.Zone == Zone && world.Local.Position.DistanceTo(Position) < 140f)
             {
                 sprite.Face(world.Local.Position.X >= Position.X);
+            }
+            else if (mood != CrewMood.Plain)
+            {
+                sprite.Face(stanceRight);
             }
         }
     }

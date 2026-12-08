@@ -56,6 +56,7 @@ public sealed partial class GameWorld
 
         beaconPulse = beaconEvery;
         BroadcastSound(beaconSound, beaconZone, beaconPoint);
+        BroadcastScene(beaconSound == "bell" ? WorldSceneKind.ChurchBell : WorldSceneKind.Generator, beaconZone, beaconPoint);
         LureZombies(beaconZone, beaconPoint, beaconRadius * WeatherRules.NoiseFactor(eventKind), beaconPoint, beaconEvery + 3f);
     }
 
@@ -71,6 +72,7 @@ public sealed partial class GameWorld
         Vector2 spot = new(point.Value.X, CityMap.LaneY);
         BroadcastSound("wallcrash", street, spot);
         BroadcastFx(street, spot + new Vector2(0f, -20f), FxKind.Wood);
+        BroadcastScene(WorldSceneKind.RubbleHeap, street, spot);
         LureZombies(street, spot, 700f * WeatherRules.NoiseFactor(eventKind), spot, 12f);
         SpawnAround(street, spot, Difficulty.Zombies(ZombieRoster.Scale(spawnRandom.Int(2, 5), ZombieGroup, 6, district, Players.Count)), 30f, 120f, false);
         return true;
@@ -90,6 +92,7 @@ public sealed partial class GameWorld
         AddSite(EventSiteKind.Crate, street, new Vector2(x, zone.Floor.End.Y - 8f), spawnRandom.Chance(0.5f) ? "duffel_st" : "suitcase_st", EventSite.BagSeed + spawnRandom.Int(0, 3));
         SpawnAround(street, new Vector2(x, CityMap.LaneY), Difficulty.Zombies(ZombieRoster.Scale(spawnRandom.Int(3, 7), ZombieGroup, 8, district, Players.Count)), 40f, 160f, false);
         BroadcastSound("crowcall", street, new Vector2(x, CityMap.LaneY));
+        BroadcastScene(WorldSceneKind.Crows, street, new Vector2(x, CityMap.LaneY));
         return true;
     }
 }

@@ -49,3 +49,7 @@ Twenty achievements count recoveries, prowlers and sludge put down, trap catches
 ## Ninth wave feats and hints
 
 25 achievements (`AchievementsNinth`) read 17 new `PlayStat` counters; the world fills them in `GameWorld.AddLivingStats` (held and discovered items, the `cooked`, `feasts`, `funerals`, `weddings`, `ninthfinds`, `ninthcues` and `ninthjobs` counters, kills of the three new kinds, places and projects). 15 hints (`HintPlanNinth`) each wait for the thing they explain. 30 notes (`NoteTextsNinth`) and 60 barks (`BarkPlan.Ninth.cs`, plus 30 for the base events and bonds) are appended.
+
+## Tenth wave feats and hints
+
+20 achievements (`AchievementsTenth`) read six new `PlayStat` counters (foods, keepsakes and goods held, goods used, finds, cues) and seven older ones. 15 hints (`HintPlanTenth`) wait for an item held, a find searched or a cue heard. 30 notes (`NoteTextsTenth`) are appended, and `lore.tenth` (15 topics, `DialogueModules.TenthTopics`) hangs off the ninth page. 60 barks (`BarkPlan.Tenth.cs`) cover 20 situations.

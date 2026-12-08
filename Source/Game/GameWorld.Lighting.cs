@@ -32,6 +32,7 @@ public partial class GameWorld
         view.UpdateLighting(lighting);
         view.UpdateSight(Local.Position, !Local.Dead);
         view.UpdateParallax(camera.Position.X);
+        view.SetHorizonSmoke(status.Smoke);
         if (IsHost && HasPeers)
         {
             timeTimer -= dt;
@@ -138,6 +139,7 @@ public partial class GameWorld
         if (!Local.FlashlightOn)
         {
             flashlightDrain = 0f;
+            Local.BeamSeconds = 999f;
             return;
         }
 
@@ -148,6 +150,7 @@ public partial class GameWorld
             return;
         }
 
+        Local.BeamSeconds = Math.Max(0f, Local.Bag.Slots[slot]!.Durability - flashlightDrain);
         flashlightDrain += dt * ProjectGoods.FlashlightDrain(Campaign.HasProject(BaseProjects.LanternRack));
         if (flashlightDrain < 1f)
         {
@@ -161,6 +164,7 @@ public partial class GameWorld
         if (Local.Bag.Slots[slot]!.Durability <= 0 && !EnsureCharge(slot))
         {
             SetFlashlight(false);
+            SpawnFxLocal(Local.Zone, Local.Position + new Vector2(Local.FacingRight ? 7f : -7f, -26f), FxKind.Spark);
         }
 
         BagChanged();

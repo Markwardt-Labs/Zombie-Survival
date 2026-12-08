@@ -190,6 +190,7 @@ public partial class GameWorld
         BroadcastSound("die", hostile.Zone, hostile.Position);
         if (Players.ContainsKey(killer))
         {
+            BroadcastScene(WorldSceneKind.LootBag, hostile.Zone, hostile.Position, Players[killer].Position);
             List<(string Id, int Count)> drops = HostileDrops.Roll(SeededRandom.From(Seed, 213, hostile.Id), hostile.Kind, hostile.Weapon);
             string json = JsonSerializer.Serialize(drops.Select(d => new[] { d.Id, d.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) }).ToList());
             if (killer == Multiplayer.GetUniqueId())

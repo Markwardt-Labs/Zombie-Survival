@@ -1,0 +1,151 @@
+namespace Markwardt.ZombieSurvival;
+
+public class WorldSceneRulesTests(Node testScene) : TestClass(testScene)
+{
+    [Test]
+    public void FacadeMarkFollowsTheDeadInside()
+    {
+        WorldMarkRules.FacadeMarkOf(Infestation.Few, false, false, false).ShouldBe(FacadeMark.Scratched);
+        WorldMarkRules.FacadeMarkOf(Infestation.Horde, false, false, false).ShouldBe(FacadeMark.Cracked);
+        WorldMarkRules.FacadeMarkOf(Infestation.Hidden, false, false, false).ShouldBe(FacadeMark.None);
+        WorldMarkRules.FacadeMarkOf(Infestation.Empty, false, false, false).ShouldBe(FacadeMark.None);
+    }
+
+    [Test]
+    public void ClearedBuildingsShowTheChalkAndSpecialOnesNothing()
+    {
+        foreach (Infestation infestation in Enum.GetValues<Infestation>())
+        {
+            WorldMarkRules.FacadeMarkOf(infestation, true, false, false).ShouldBe(FacadeMark.Cleared);
+            WorldMarkRules.FacadeMarkOf(infestation, true, true, false).ShouldBe(FacadeMark.None);
+            WorldMarkRules.FacadeMarkOf(infestation, false, false, true).ShouldBe(FacadeMark.None);
+        }
+    }
+
+    [Test]
+    public void MarkSitsBesideTheDoorOnTheSideWithRoom()
+    {
+        WorldMarkRules.BesideDoor(40, 68, 120, 13, true).ShouldBe(71);
+        WorldMarkRules.BesideDoor(40, 68, 120, 13, false).ShouldBe(24);
+        WorldMarkRules.BesideDoor(4, 32, 60, 14, false).ShouldBe(35);
+        WorldMarkRules.BesideDoor(30, 58, 70, 14, true).ShouldBe(13);
+    }
+
+    [Test]
+    public void RouteRatingPicksTheLanternColour()
+    {
+        WorldMarkRules.PostLook(RoutePlan.Rate(0)).ShouldBe(0);
+        WorldMarkRules.PostLook(RoutePlan.Rate(3)).ShouldBe(1);
+        WorldMarkRules.PostLook(RoutePlan.Rate(6)).ShouldBe(2);
+    }
+
+    [Test]
+    public void EveryNoiseCueAndFarEventHasAScene()
+    {
+        foreach (WorldCue cue in WorldCues.All.Concat(WorldCues.Seventh).Concat(WorldCues.Ninth))
+        {
+            WorldSceneRules.OfEvent(cue.Kind).ShouldNotBe(WorldSceneKind.None, cue.Kind.ToString());
+        }
+
+        foreach (WorldEventKind kind in new[] { WorldEventKind.BellsToll, WorldEventKind.GeneratorHum, WorldEventKind.WallCollapse, WorldEventKind.CarrionCrows })
+        {
+            WorldSceneRules.OfEvent(kind).ShouldNotBe(WorldSceneKind.None, kind.ToString());
+        }
+
+        WorldSceneRules.OfEvent(WorldEventKind.Storm).ShouldBe(WorldSceneKind.None);
+    }
+
+    [Test]
+    public void EveryCueMapsToItsOwnScene()
+    {
+        List<WorldSceneKind> kinds = [.. WorldCues.All.Concat(WorldCues.Seventh).Concat(WorldCues.Ninth).Concat(WorldCues.Tenth).Select(c => WorldSceneRules.OfEvent(c.Kind))];
+        kinds.Distinct().Count().ShouldBe(kinds.Count);
+    }
+
+    [Test]
+    public void ScenesHaveTimesAnchorsAndHeights()
+    {
+        foreach (WorldSceneKind kind in Enum.GetValues<WorldSceneKind>().Where(k => k != WorldSceneKind.None))
+        {
+            WorldSceneRules.SecondsOf(kind).ShouldBeGreaterThan(0.5f, kind.ToString());
+            WorldSceneRules.YOf(WorldSceneRules.AnchorOf(kind)).ShouldBeInRange(0f, CityMap.FloorBottom);
+        }
+
+        WorldSceneRules.Renewed(WorldSceneKind.ChurchBell).ShouldBeTrue();
+        WorldSceneRules.Renewed(WorldSceneKind.FlareArc).ShouldBeFalse();
+        WorldSceneRules.IsLight(WorldSceneKind.FlareArc).ShouldBeTrue();
+        WorldSceneRules.IsLight(WorldSceneKind.PipeSpray).ShouldBeFalse();
+    }
+
+    [Test]
+    public void FlashingNeverExceedsThreePerSecondAndSteadiesWhenReduced()
+    {
+        float lastChange = -1f;
+        float previous = WorldSceneRules.Flash(0f, 9f, false);
+        int changes = 0;
+        for (float t = 0.001f; t < 1f; t += 0.001f)
+        {
+            float now = WorldSceneRules.Flash(t, 9f, false);
+            if (Math.Abs(now - previous) > 0.01f)
+            {
+                changes++;
+                lastChange = t;
+            }
+
+            previous = now;
+        }
+
+        changes.ShouldBeLessThanOrEqualTo(6);
+        lastChange.ShouldBeGreaterThan(0f);
+        WorldSceneRules.Flash(0.1f, 2f, true).ShouldBe(WorldSceneRules.Flash(0.6f, 2f, true));
+    }
+
+    [Test]
+    public void SwingDiesAway()
+    {
+        Math.Abs(WorldSceneRules.Swing(0.3f, 4f, 0.5f, 6f)).ShouldBeGreaterThan(0.1f);
+        WorldSceneRules.Swing(4f, 4f, 0.5f, 6f).ShouldBe(0f);
+        WorldSceneRules.Swing(9f, 4f, 0.5f, 6f).ShouldBe(0f);
+    }
+
+    [Test]
+    public void ArtPaintsEveryKey()
+    {
+        List<string> marks = [WorldMarkArt.Lantern(true), WorldMarkArt.Lantern(false), WorldMarkArt.Post(0), WorldMarkArt.Post(1), WorldMarkArt.Post(2)];
+        for (int i = 0; i < WorldMarkArt.Variants; i++)
+        {
+            marks.AddRange([WorldMarkArt.Chalk(i), WorldMarkArt.Scratches(i, false), WorldMarkArt.Scratches(i, true), WorldMarkArt.Crack(i), WorldMarkArt.Pile(i), WorldMarkArt.Crates(i), WorldMarkArt.Bag(i)]);
+        }
+
+        foreach (string key in marks)
+        {
+            Image image = WorldMarkArt.ImageOf(key);
+            image.GetWidth().ShouldBeGreaterThan(4, key);
+            HasInk(image).ShouldBeTrue(key);
+        }
+
+        string[] scenes = [WorldSceneArt.Bell(0), WorldSceneArt.Bell(1), WorldSceneArt.Buoy, WorldSceneArt.Generator, WorldSceneArt.Gate, WorldSceneArt.Cart, WorldSceneArt.Tower, WorldSceneArt.Shutter, WorldSceneArt.Dog(0), WorldSceneArt.Dog(1), WorldSceneArt.Owl, WorldSceneArt.Can, WorldSceneArt.Note(0), WorldSceneArt.Note(1)];
+        foreach (string key in scenes)
+        {
+            Image image = WorldSceneArt.ImageOf(key);
+            image.GetWidth().ShouldBeGreaterThan(4, key);
+            HasInk(image).ShouldBeTrue(key);
+        }
+    }
+
+    private static bool HasInk(Image image)
+    {
+        for (int y = 0; y < image.GetHeight(); y++)
+        {
+            for (int x = 0; x < image.GetWidth(); x++)
+            {
+                if (image.GetPixel(x, y).A > 0.5f)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+}

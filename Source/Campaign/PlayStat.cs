@@ -293,4 +293,22 @@ public enum PlayStat
 
     /// <summary>Stray pets befriended.</summary>
     PetsBefriended,
+
+    /// <summary>Foods of the tenth wave held.</summary>
+    TenthFoods,
+
+    /// <summary>Keepsakes of the tenth wave held: the chalk and the mirror.</summary>
+    TenthTools,
+
+    /// <summary>Goods of the tenth wave held.</summary>
+    TenthItems,
+
+    /// <summary>Goods of the tenth wave eaten, drunk or used.</summary>
+    TenthUsed,
+
+    /// <summary>Finds of the tenth wave searched.</summary>
+    TenthFinds,
+
+    /// <summary>Cues of the tenth wave witnessed.</summary>
+    TenthCues,
 }

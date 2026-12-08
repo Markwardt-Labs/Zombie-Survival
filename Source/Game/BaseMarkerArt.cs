@@ -49,6 +49,8 @@ public static class BaseMarkerArt
         {
             MarkerPiece.Banner => PaintBanner(),
             MarkerPiece.Sandbags => PaintSandbags(),
+            MarkerPiece.SandbagsPlanked => PaintFortified(false),
+            MarkerPiece.SandbagsWired => PaintFortified(true),
             MarkerPiece.Palisade => PaintPalisade(),
             MarkerPiece.Fence => PaintFence(),
             MarkerPiece.Planters => PaintPlanters(),
@@ -60,6 +62,11 @@ public static class BaseMarkerArt
             MarkerPiece.Siren => PaintSiren(),
             MarkerPiece.CrossSign => PaintCrossSign(),
             MarkerPiece.Flag => PaintFlag(flagManned, colorblind),
+            MarkerPiece.FlagCut => PaintFlagColor(new Color(0.92f, 0.62f, 0.14f), 1),
+            MarkerPiece.FlagBlocked => PaintFlagColor(new Color(0.78f, 0.16f, 0.14f), 2),
+            MarkerPiece.Keeper => PaintKeeper(),
+            MarkerPiece.SourceSign => PaintSourceSign(),
+            MarkerPiece.SourceBanner => PaintSourceBanner(),
             MarkerPiece.LostCross => PaintLostCross(),
             _ => PaintLantern(),
         };
@@ -88,6 +95,36 @@ public static class BaseMarkerArt
         c.Line(5, 17, 9, 8, emblem, 2);
         c.Line(9, 8, 13, 17, emblem, 2);
         c.Rect(6, 19, 7, 2, emblem);
+        return c;
+    }
+
+    // The sandbags with a barricade over them: planks crossed in an X, and at the third level a coil of barbed wire along the top.
+    private static PixelCanvas PaintFortified(bool wired)
+    {
+        PixelCanvas c = new(48, 15);
+        c.Blit(PaintSandbags(), 0, 0);
+        Color plank = new(0.6f, 0.44f, 0.28f);
+        for (int side = 0; side < 2; side++)
+        {
+            int x = 3 + (side * 24);
+            c.Line(x, 13, x + 18, 3, woodDark, 2);
+            c.Line(x, 3, x + 18, 13, woodDark, 2);
+            c.Line(x, 12, x + 18, 3, plank, 1);
+            c.Line(x, 3, x + 18, 12, plank, 1);
+        }
+
+        if (wired)
+        {
+            Color wire = new(0.72f, 0.74f, 0.78f);
+            for (int x = 1; x < 46; x += 4)
+            {
+                c.Line(x, 1, x + 2, 4, wire, 1);
+                c.Line(x + 2, 1, x, 4, wire, 1);
+            }
+
+            c.Rect(0, 0, 48, 1, metalDark);
+        }
+
         return c;
     }
 
@@ -153,11 +190,6 @@ public static class BaseMarkerArt
             c.Rect(42, y - 1, 2, 3, insulator);
         }
 
-        Color spark = new(0.55f, 0.8f, 1f);
-        c.Set(14, 12, spark);
-        c.Set(15, 11, spark.Lightened(0.4f));
-        c.Set(30, 18, spark);
-        c.Set(31, 19, spark.Lightened(0.4f));
         c.Rect(20, 1, 6, 5, new Color(0.92f, 0.78f, 0.15f));
         c.Rect(21, 2, 4, 3, metalDark);
         c.Set(22, 3, new Color(0.92f, 0.78f, 0.15f));
@@ -340,6 +372,73 @@ public static class BaseMarkerArt
             c.Line(14, 10, 17, 8, Colors.White);
         }
 
+        return c;
+    }
+
+    private static PixelCanvas PaintFlagColor(Color cloth, int glyph)
+    {
+        PixelCanvas c = PaintFlag(true, false);
+        for (int y = 5; y < 15; y++)
+        {
+            for (int x = 11; x < 20; x++)
+            {
+                if (c.Get(x, y).A > 0.5f)
+                {
+                    c.Put(x, y, y < 9 ? cloth.Lightened(0.15f) : cloth);
+                }
+            }
+        }
+
+        // A shape as well as a colour: a dash for cut off, a cross for blocked.
+        if (glyph == 1)
+        {
+            c.Line(13, 9, 17, 9, Colors.White);
+        }
+        else
+        {
+            c.Line(13, 7, 16, 10, Colors.White);
+            c.Line(16, 7, 13, 10, Colors.White);
+        }
+
+        return c;
+    }
+
+    private static PixelCanvas PaintKeeper()
+    {
+        PixelCanvas c = new(14, 30);
+        Color coat = new(0.32f, 0.36f, 0.3f);
+        c.Ellipse(4, 2, 6, 7, new Color(0.78f, 0.6f, 0.46f));
+        c.Rect(4, 1, 6, 3, metalDark);
+        c.Rect(3, 9, 8, 11, coat);
+        c.Rect(3, 9, 8, 2, coat.Lightened(0.15f));
+        c.Rect(4, 20, 3, 9, metalDark.Lightened(0.1f));
+        c.Rect(7, 20, 3, 9, metalDark);
+        c.Line(11, 11, 13, 24, wood, 1);
+        c.Rect(11, 8, 2, 4, metal);
+        c.Rect(3, 29, 8, 1, new Color(0f, 0f, 0f, 0.3f));
+        return c;
+    }
+
+    private static PixelCanvas PaintSourceSign()
+    {
+        PixelCanvas c = new(16, 20);
+        c.Rect(7, 8, 2, 12, metalDark);
+        c.Rect(1, 1, 14, 9, woodDark);
+        c.Rect(2, 2, 12, 7, new Color(0.2f, 0.42f, 0.3f));
+        c.Rect(4, 4, 8, 1, new Color(0.9f, 0.9f, 0.82f));
+        c.Rect(4, 6, 5, 1, new Color(0.9f, 0.9f, 0.82f));
+        c.Rect(12, 0, 3, 2, new Color(0.35f, 0.9f, 0.5f));
+        return c;
+    }
+
+    private static PixelCanvas PaintSourceBanner()
+    {
+        PixelCanvas c = new(14, 24);
+        c.Rect(0, 0, 14, 2, woodDark);
+        Color cloth = new(0.25f, 0.55f, 0.35f);
+        c.Polygon([new Vector2I(1, 2), new Vector2I(13, 2), new Vector2I(13, 18), new Vector2I(7, 23), new Vector2I(1, 18)], cloth);
+        c.Rect(1, 2, 12, 2, cloth.Lightened(0.2f));
+        c.Rect(5, 7, 4, 4, new Color(0.95f, 0.9f, 0.6f));
         return c;
     }
 

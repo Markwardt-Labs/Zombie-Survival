@@ -66,6 +66,17 @@ public sealed record CritterSpot(Vector2 Position, CritterKind Kind, int Variant
 /// <summary>What each small animal does and when: how many frames and looks it has, when it is about, how fast it moves, how close a person may come before it bolts and whether it flies off or runs.</summary>
 public static class CritterRules
 {
+    /// <summary>The share the alarm distances of the street animals shrink to in a quiet spell.</summary>
+    public static readonly float CalmAlarm = 0.55f;
+
+    /// <summary>Returns how calm the street animals are: fully in a quiet spell of the director or on a quiet day at the base, else not at all.</summary>
+    public static float Calm(DirectorPhase phase, BaseDayKind day)
+        => phase == DirectorPhase.Quiet || day == BaseDayKind.Quiet ? 1f : 0f;
+
+    /// <summary>Returns the alarm distances scaled for how calm the animals are: they let a person closer and are slower to bolt.</summary>
+    public static (float Close, float Run) Soothed(float close, float run, float calm)
+        => (close * (1f - (calm * (1f - CalmAlarm))), run * (1f - (calm * (1f - CalmAlarm))));
+
     /// <summary>Returns the number of frames of an animal (see <see cref="CritterArt"/>).</summary>
     public static int Frames(CritterKind kind)
         => kind switch

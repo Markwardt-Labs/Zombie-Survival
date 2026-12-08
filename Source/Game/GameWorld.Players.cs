@@ -163,11 +163,12 @@ public partial class GameWorld
             return player.Noise;
         }
 
+        float crouch = player.Crouched ? StealthRules.StepNoise(true, false) : 1f;
         return player.Dead || player.IsHiding ? 0 : player.Clip switch
         {
             AnimClip.Attack => ModRules.AttackNoise(player.Bag.Equipped),
-            AnimClip.Run => 150 * Campaign.NoiseMultiplier * NoiseSkillOf(player),
-            AnimClip.Walk => 80 * Campaign.NoiseMultiplier * NoiseSkillOf(player),
+            AnimClip.Run => 150 * Campaign.NoiseMultiplier * NoiseSkillOf(player) * crouch,
+            AnimClip.Walk => 80 * Campaign.NoiseMultiplier * NoiseSkillOf(player) * crouch,
             _ => 36,
         };
     }
@@ -251,6 +252,7 @@ public partial class GameWorld
         Hud.ShowDeath(false, false);
         BagChanged();
         ApplyLocalZone();
+        SpawnFxLocal(zone, point, FxKind.RestGlow);
         snapCamera = true;
     }
 

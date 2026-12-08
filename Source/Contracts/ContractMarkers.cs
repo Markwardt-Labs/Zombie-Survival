@@ -11,4 +11,24 @@ public static class ContractMarkers
             ContractKind.Hold => "sandbag_nest",
             _ => null,
         };
+
+    /// <summary>The share of its time a job may have left before its marker shows it is running late.</summary>
+    public static readonly float LateShare = 0.2f;
+
+    /// <summary>Returns the state a marker shows: open while there is time, late in the last fifth of it and done once the work is finished and only the hand in is left.</summary>
+    public static ContractMarkState StateOf(bool ready, float left, float total)
+        => ready ? ContractMarkState.Done : total > 0f && left / total < LateShare ? ContractMarkState.Late : ContractMarkState.Open;
+}
+
+/// <summary>How the marker of a contract job at its site reads.</summary>
+public enum ContractMarkState : byte
+{
+    /// <summary>Work to do and time to do it.</summary>
+    Open,
+
+    /// <summary>Work to do but the time is almost gone: the marker is reddened.</summary>
+    Late,
+
+    /// <summary>The work is done: a green pennant stands at the site until the job is handed in.</summary>
+    Done,
 }

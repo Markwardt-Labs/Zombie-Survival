@@ -8,12 +8,17 @@ public sealed record MarkerGround(int Zone, float Left, float Right, float DoorX
     {
         [MarkerPiece.Banner] = (16f, 6f),
         [MarkerPiece.Sandbags] = (50f, 10f),
+        [MarkerPiece.SandbagsPlanked] = (50f, 10f),
+        [MarkerPiece.SandbagsWired] = (50f, 10f),
         [MarkerPiece.Palisade] = (48f, 6f),
         [MarkerPiece.Fence] = (48f, 6f),
         [MarkerPiece.Planters] = (40f, 10f),
         [MarkerPiece.Lamp] = (34f, 8f),
         [MarkerPiece.CrossSign] = (10f, 6f),
         [MarkerPiece.Flag] = (8f, 6f),
+        [MarkerPiece.FlagCut] = (8f, 6f),
+        [MarkerPiece.FlagBlocked] = (8f, 6f),
+        [MarkerPiece.Keeper] = (14f, 6f),
         [MarkerPiece.Lantern] = (12f, 6f),
     };
 
@@ -43,7 +48,7 @@ public sealed record MarkerGround(int Zone, float Left, float Right, float DoorX
         {
             MarkerPiece.Banner => Manor,
             MarkerPiece.Palisade or MarkerPiece.Fence => !Manor,
-            MarkerPiece.Sandbags or MarkerPiece.Planters or MarkerPiece.Lamp or MarkerPiece.CrossSign or MarkerPiece.Flag or MarkerPiece.Lantern => true,
+            MarkerPiece.Sandbags or MarkerPiece.SandbagsPlanked or MarkerPiece.SandbagsWired or MarkerPiece.Planters or MarkerPiece.Lamp or MarkerPiece.CrossSign or MarkerPiece.Flag or MarkerPiece.FlagCut or MarkerPiece.FlagBlocked or MarkerPiece.Keeper or MarkerPiece.Lantern => true,
             _ => false,
         };
 
@@ -67,7 +72,7 @@ public sealed record MarkerGround(int Zone, float Left, float Right, float DoorX
                 Add(DoorX - 74f, GroundY + 8f);
                 Add(DoorX + 74f, GroundY + 8f, true);
                 break;
-            case MarkerPiece.Sandbags:
+            case MarkerPiece.Sandbags or MarkerPiece.SandbagsPlanked or MarkerPiece.SandbagsWired:
                 Add(DoorX - sideGap - 24f, GroundY + 26f);
                 Add(DoorX + sideGap + 24f, GroundY + 26f, true);
                 break;
@@ -100,11 +105,17 @@ public sealed record MarkerGround(int Zone, float Left, float Right, float DoorX
             case MarkerPiece.CrossSign:
                 Add(DoorX - sideGap - 14f, GroundY + 22f);
                 break;
-            case MarkerPiece.Flag when Node:
+            case MarkerPiece.Flag or MarkerPiece.FlagCut or MarkerPiece.FlagBlocked when Node:
                 Add(centerX + 16f, GroundY + 2f);
                 break;
-            case MarkerPiece.Flag:
+            case MarkerPiece.Flag or MarkerPiece.FlagCut or MarkerPiece.FlagBlocked:
                 Add(DoorX + sideGap + 8f, GroundY + 24f);
+                break;
+            case MarkerPiece.Keeper when Node:
+                Add(centerX + 36f, GroundY + 4f);
+                break;
+            case MarkerPiece.Keeper:
+                Add(DoorX + sideGap + 30f, GroundY + 26f);
                 break;
             case MarkerPiece.Lantern:
                 Add(centerX - 8f, GroundY + 2f);

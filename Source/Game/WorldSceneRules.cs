@@ -1,0 +1,264 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>The small prop reactions that go with the noises and events of the world: what each one is, where it hangs and how long it lasts.</summary>
+public enum WorldSceneKind : byte
+{
+    None = 0,
+
+    /// <summary>A church bell swinging on a facade.</summary>
+    ChurchBell,
+
+    /// <summary>A generator that shakes and puffs with a lit window above it.</summary>
+    Generator,
+
+    /// <summary>A flare streaking over the roofs.</summary>
+    FlareArc,
+
+    /// <summary>A pale train light sliding along the far end of the street.</summary>
+    TrainGlow,
+
+    /// <summary>A shutter that drops across a shop front.</summary>
+    ShutterDrop,
+
+    /// <summary>Glass shards falling from a window.</summary>
+    GlassShards,
+
+    /// <summary>A siren lamp on a roof flashing red and blue.</summary>
+    SirenLamp,
+
+    /// <summary>A few dogs sitting at the curb with their heads back.</summary>
+    DogFlock,
+
+    /// <summary>A burst pipe spraying water.</summary>
+    PipeSpray,
+
+    /// <summary>Notes drifting from a window: a hymn.</summary>
+    HymnNotes,
+
+    /// <summary>A puff of steam from a roof pipe: a shift whistle.</summary>
+    WhistleSteam,
+
+    /// <summary>A string of firecrackers popping with smoke.</summary>
+    Crackers,
+
+    /// <summary>A scaffold falling in dust.</summary>
+    ScaffoldDust,
+
+    /// <summary>A radio glowing in a window with notes over it.</summary>
+    RadioGlow,
+
+    /// <summary>A pack dropped in the street.</summary>
+    PackDrop,
+
+    /// <summary>A roof letting go in a cloud of dust.</summary>
+    RoofDust,
+
+    /// <summary>A cart that rattles along the curb.</summary>
+    CartRattle,
+
+    /// <summary>A bell buoy swinging.</summary>
+    BuoySwing,
+
+    /// <summary>An iron gate shaking.</summary>
+    GateShake,
+
+    /// <summary>Notes of a fiddle drifting up.</summary>
+    FiddleNotes,
+
+    /// <summary>A tower of scaffolding swaying.</summary>
+    TowerSway,
+
+    /// <summary>A chimney crumbling in brick dust.</summary>
+    ChimneyDust,
+
+    /// <summary>Pigeons bursting off a roof.</summary>
+    WingFlap,
+
+    /// <summary>A school bell swinging on its bracket.</summary>
+    SchoolBell,
+
+    /// <summary>A stuck horn: an amber lamp pulsing with sound rings.</summary>
+    HornLamp,
+
+    /// <summary>A tin can on a string swaying.</summary>
+    CanSway,
+
+    /// <summary>An owl on a roof edge.</summary>
+    OwlRoof,
+
+    /// <summary>Crows circling a dropped bag.</summary>
+    Crows,
+
+    /// <summary>A heap of rubble left by a wall that came down.</summary>
+    RubbleHeap,
+
+    /// <summary>Dust and a toppled lantern where an ambush is about to fall on a route.</summary>
+    AmbushDust,
+
+    /// <summary>Empty crates and scattered boxes where thieves emptied a route.</summary>
+    TheftCrates,
+
+    /// <summary>A bag of loot that pops out of a fallen hostile or elite and hops to whoever killed it.</summary>
+    LootBag,
+
+    /// <summary>A lit window with steam curling out: a kettle.</summary>
+    KettleSteam,
+
+    /// <summary>Bottles rolling along the gutter.</summary>
+    BottleRoll,
+
+    /// <summary>A clock face on a facade with its hands turning and sound rings.</summary>
+    ClockFace,
+
+    /// <summary>A manhole lid jumping on a plume of steam.</summary>
+    ManholeSteam,
+
+    /// <summary>A weathervane spinning on a roof.</summary>
+    VaneSpin,
+
+    /// <summary>A tarp cracking in the wind on a facade.</summary>
+    TarpFlap,
+
+    /// <summary>A barrel fire flaring with sparks.</summary>
+    BarrelFlare,
+
+    /// <summary>A street lamp flickering with moths.</summary>
+    LampBuzz,
+}
+
+/// <summary>Where on the street a scene hangs.</summary>
+public enum SceneAnchor : byte
+{
+    /// <summary>On the road at the lane.</summary>
+    Lane,
+
+    /// <summary>At the foot of the building fronts, on the back sidewalk.</summary>
+    Facade,
+
+    /// <summary>At roof height above the fronts.</summary>
+    Roof,
+
+    /// <summary>High over the street.</summary>
+    Sky,
+}
+
+/// <summary>Pure rules of the prop reactions: which scene a world event shows, where it hangs, how long it stays and whether it is a light that also glows at the screen edge when it is out of sight.</summary>
+public static class WorldSceneRules
+{
+    /// <summary>The farthest from the camera a scene still draws.</summary>
+    public static readonly float DrawRange = 760f;
+
+    /// <summary>The seconds a scene lingers after its last pulse, for the ones the noise repeats.</summary>
+    public static readonly float PulseSeconds = 6f;
+
+    /// <summary>Returns the scene an event kind shows, or none.</summary>
+    public static WorldSceneKind OfEvent(WorldEventKind kind)
+        => kind switch
+        {
+            WorldEventKind.BellsToll => WorldSceneKind.ChurchBell,
+            WorldEventKind.GeneratorHum => WorldSceneKind.Generator,
+            WorldEventKind.WallCollapse => WorldSceneKind.RubbleHeap,
+            WorldEventKind.CarrionCrows => WorldSceneKind.Crows,
+            WorldEventKind.FlareArc => WorldSceneKind.FlareArc,
+            WorldEventKind.TrainHorn => WorldSceneKind.TrainGlow,
+            WorldEventKind.ShutterSlam => WorldSceneKind.ShutterDrop,
+            WorldEventKind.GlassCrash => WorldSceneKind.GlassShards,
+            WorldEventKind.SirenWail => WorldSceneKind.SirenLamp,
+            WorldEventKind.DogChorus => WorldSceneKind.DogFlock,
+            WorldEventKind.PipeBurst => WorldSceneKind.PipeSpray,
+            WorldEventKind.HymnDrift => WorldSceneKind.HymnNotes,
+            WorldEventKind.ShiftWhistle => WorldSceneKind.WhistleSteam,
+            WorldEventKind.Crackers => WorldSceneKind.Crackers,
+            WorldEventKind.ScaffoldFall => WorldSceneKind.ScaffoldDust,
+            WorldEventKind.RadioSong => WorldSceneKind.RadioGlow,
+            WorldEventKind.PackThud => WorldSceneKind.PackDrop,
+            WorldEventKind.RoofCollapse => WorldSceneKind.RoofDust,
+            WorldEventKind.CartRattle => WorldSceneKind.CartRattle,
+            WorldEventKind.BuoyBell => WorldSceneKind.BuoySwing,
+            WorldEventKind.GateClang => WorldSceneKind.GateShake,
+            WorldEventKind.FiddleTune => WorldSceneKind.FiddleNotes,
+            WorldEventKind.TowerCreak => WorldSceneKind.TowerSway,
+            WorldEventKind.ChimneyFall => WorldSceneKind.ChimneyDust,
+            WorldEventKind.WingClap => WorldSceneKind.WingFlap,
+            WorldEventKind.SchoolBell => WorldSceneKind.SchoolBell,
+            WorldEventKind.HornStuck => WorldSceneKind.HornLamp,
+            WorldEventKind.CanRattle => WorldSceneKind.CanSway,
+            WorldEventKind.OwlHoot => WorldSceneKind.OwlRoof,
+            WorldEventKind.KettleWhistle => WorldSceneKind.KettleSteam,
+            WorldEventKind.BottleRoll => WorldSceneKind.BottleRoll,
+            WorldEventKind.ClockChime => WorldSceneKind.ClockFace,
+            WorldEventKind.ManholeLid => WorldSceneKind.ManholeSteam,
+            WorldEventKind.VaneCreak => WorldSceneKind.VaneSpin,
+            WorldEventKind.TarpFlap => WorldSceneKind.TarpFlap,
+            WorldEventKind.BarrelFlare => WorldSceneKind.BarrelFlare,
+            WorldEventKind.LampBuzz => WorldSceneKind.LampBuzz,
+            _ => WorldSceneKind.None,
+        };
+
+    /// <summary>Returns where a scene hangs.</summary>
+    public static SceneAnchor AnchorOf(WorldSceneKind kind)
+        => kind switch
+        {
+            WorldSceneKind.PackDrop or WorldSceneKind.Crackers or WorldSceneKind.ScaffoldDust or WorldSceneKind.CartRattle or WorldSceneKind.Crows or WorldSceneKind.AmbushDust or WorldSceneKind.TheftCrates or WorldSceneKind.LootBag or WorldSceneKind.BottleRoll or WorldSceneKind.ManholeSteam or WorldSceneKind.BarrelFlare or WorldSceneKind.LampBuzz => SceneAnchor.Lane,
+            WorldSceneKind.ChurchBell or WorldSceneKind.Generator or WorldSceneKind.RubbleHeap or WorldSceneKind.ShutterDrop or WorldSceneKind.GlassShards or WorldSceneKind.PipeSpray or WorldSceneKind.HymnNotes or WorldSceneKind.RadioGlow or WorldSceneKind.BuoySwing or WorldSceneKind.GateShake or WorldSceneKind.FiddleNotes or WorldSceneKind.TowerSway or WorldSceneKind.SchoolBell or WorldSceneKind.CanSway or WorldSceneKind.DogFlock or WorldSceneKind.KettleSteam or WorldSceneKind.ClockFace or WorldSceneKind.TarpFlap => SceneAnchor.Facade,
+            WorldSceneKind.SirenLamp or WorldSceneKind.WhistleSteam or WorldSceneKind.RoofDust or WorldSceneKind.ChimneyDust or WorldSceneKind.WingFlap or WorldSceneKind.OwlRoof or WorldSceneKind.HornLamp or WorldSceneKind.VaneSpin => SceneAnchor.Roof,
+            _ => SceneAnchor.Sky,
+        };
+
+    /// <summary>Returns the y of the foot of a scene for an anchor.</summary>
+    public static float YOf(SceneAnchor anchor)
+        => anchor switch
+        {
+            SceneAnchor.Lane => CityMap.LaneY,
+            SceneAnchor.Facade => CityMap.BaseY + 18f,
+            SceneAnchor.Roof => CityMap.BaseY - 96f,
+            _ => 72f,
+        };
+
+    /// <summary>Returns how many seconds a scene shows after it starts or pulses.</summary>
+    public static float SecondsOf(WorldSceneKind kind)
+        => kind switch
+        {
+            WorldSceneKind.ChurchBell or WorldSceneKind.Generator => PulseSeconds,
+            WorldSceneKind.FlareArc => 5f,
+            WorldSceneKind.TrainGlow => 9f,
+            WorldSceneKind.Crows => 150f,
+            WorldSceneKind.AmbushDust => RoutePlan.WarningSeconds + 30f,
+            WorldSceneKind.LootBag => 1.2f,
+            WorldSceneKind.TheftCrates => 240f,
+            WorldSceneKind.RubbleHeap => 600f,
+            WorldSceneKind.PackDrop or WorldSceneKind.ShutterDrop or WorldSceneKind.DogFlock => 12f,
+            WorldSceneKind.SirenLamp or WorldSceneKind.HymnNotes or WorldSceneKind.RadioGlow or WorldSceneKind.FiddleNotes or WorldSceneKind.HornLamp or WorldSceneKind.KettleSteam or WorldSceneKind.ClockFace or WorldSceneKind.LampBuzz => 14f,
+            _ => 8f,
+        };
+
+    /// <summary>Returns whether a scene is a flashing or glowing light, which also shows at the edge of the screen when it is out of sight.</summary>
+    public static bool IsLight(WorldSceneKind kind)
+        => kind is WorldSceneKind.FlareArc or WorldSceneKind.TrainGlow or WorldSceneKind.SirenLamp or WorldSceneKind.HornLamp or WorldSceneKind.BarrelFlare or WorldSceneKind.LampBuzz;
+
+    /// <summary>Returns whether the noise of an event repeats so its scene is renewed at each pulse instead of starting again.</summary>
+    public static bool Renewed(WorldSceneKind kind)
+        => kind is WorldSceneKind.ChurchBell or WorldSceneKind.Generator;
+
+    /// <summary>How far from a spot another scene of the same kind counts as the same one when it pulses again.</summary>
+    public static readonly float SameSpot = 40f;
+
+    /// <summary>Returns how bright a flashing light is at a moment: at most three flashes a second, and a steady dim glow when flashing is reduced.</summary>
+    public static float Flash(float age, float perSecond, bool reduced)
+    {
+        float rate = Math.Clamp(perSecond, 0.5f, 3f);
+        if (reduced)
+        {
+            return 0.35f;
+        }
+
+        return (age * rate) % 1f < 0.5f ? 1f : 0.15f;
+    }
+
+    /// <summary>Returns the swing angle in radians of a hanging prop at an age: it starts at a peak and dies away over its time.</summary>
+    public static float Swing(float age, float seconds, float peak, float pace)
+    {
+        float decay = Math.Clamp(1f - (age / Math.Max(0.1f, seconds)), 0f, 1f);
+        return peak * decay * MathF.Sin(age * pace);
+    }
+}

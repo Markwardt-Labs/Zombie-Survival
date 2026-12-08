@@ -97,11 +97,38 @@ public partial class GameWorld
         Texture2D texture = Manor.GateBroken
             ? art.GateBroken
             : (open ? art.GateOpen : art.GateClosed)[Math.Clamp(Manor.GateLevel, 0, 2)];
+        int damage = BaseStages.DamageStage(Manor.GateHealth, Manor.MaxGateHealth);
         foreach (Sprite2D sprite in gateSprites)
         {
             sprite.Texture = texture;
             sprite.Position = new Vector2(-texture.GetWidth() / 2f, -texture.GetHeight());
+            ApplyGateDamage(sprite, texture, Manor.GateBroken ? 0 : damage);
         }
+    }
+
+    // Gashes and splinters on the gate that grow as its health falls, so a raid leaves marks and repairs wipe them.
+    private static void ApplyGateDamage(Sprite2D sprite, Texture2D texture, int damage)
+    {
+        sprite.Modulate = damage switch
+        {
+            1 => new Color(0.92f, 0.88f, 0.84f),
+            2 => new Color(0.78f, 0.7f, 0.66f),
+            _ => Colors.White,
+        };
+        Sprite2D? scar = sprite.GetNodeOrNull<Sprite2D>("Scar");
+        if (damage == 0)
+        {
+            scar?.QueueFree();
+            return;
+        }
+
+        if (scar == null)
+        {
+            scar = new Sprite2D { Name = "Scar", Centered = false };
+            sprite.AddChild(scar);
+        }
+
+        scar.Texture = BasePropArt.GateScar(texture.GetWidth(), texture.GetHeight(), damage);
     }
 
     private void UpdateManorGate()

@@ -29,6 +29,16 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
 
     private readonly PointLight2D beam;
 
+    private readonly FigureTells tells;
+
+    private bool crouched;
+
+    private float beamSeconds = 999f;
+
+    private float beamClock;
+
+    private FigureTell conditionTells;
+
     private readonly Sprite2D? nameTag;
 
     private bool moving;
@@ -54,6 +64,8 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         AddChild(sprite);
         beam = new PointLight2D { Texture = LightTextures.Cone, TextureScale = 1.25f, Energy = 1.1f, Color = new Color(1f, 0.96f, 0.84f), Enabled = false };
         AddChild(beam);
+        tells = new FigureTells(unchecked((peerId * 31) + 7));
+        AddChild(tells);
         sprite.Hit += OnHit;
         if (!isLocal)
         {
@@ -127,7 +139,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         UpdateBeam();
     }
 
-    public float Noise => Dead || IsHiding ? 0 : sprite.Clip == AnimClip.Attack ? ModRules.AttackNoise(Bag.Equipped) : (sprinting ? 150 : moving ? 80 : 36) * (moving || sprinting ? world.Campaign.NoiseMultiplier * world.SkillNoise : 1f);
+    public float Noise => Dead || IsHiding ? 0 : sprite.Clip == AnimClip.Attack ? ModRules.AttackNoise(Bag.Equipped) : (sprinting ? 150 : moving ? 80 : 36) * (moving || sprinting ? world.Campaign.NoiseMultiplier * world.SkillNoise : 1f) * (crouched ? StealthRules.StepNoise(true, false) : 1f);
 
     public float Reach => (Bag.Equipped?.Def.Reach ?? Unarmed.Reach) + world.Campaign.ReachBonus;
 
@@ -138,6 +150,8 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     {
         float dt = (float)delta;
         sprite.Step(dt);
+        beamClock += dt;
+        UpdateTells();
         UpdateBeam();
         ZIndex = world.ActorLayer(Zone, Position);
         UpdateNameTag();
@@ -176,9 +190,10 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         beam.Enabled = visible;
         if (visible)
         {
+            beam.Energy = 1.1f * FigureTellRules.BeamLevel(beamSeconds, beamClock, GameSettings.Current.ReduceFlashing);
             float facing = sprite.FacingRight ? 1f : -1f;
             beam.Scale = new Vector2(facing, 1f);
-            beam.Position = new Vector2(facing * 7f, -26f);
+            beam.Position = new Vector2(facing * 7f, crouched ? -18f : -26f);
         }
     }
 
@@ -258,13 +273,19 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         Zone = zone;
         Position = position;
         invulnerable = 2.5f;
-        sprite.Play(AnimClip.Idle, true);
+        sprite.Play(AnimClip.Rise, true);
     }
 
     /// <summary>Sets the remote state received from the network.</summary>
-    public void ApplyState(int zone, Vector2 position, bool faceRight, AnimClip clip, float health, bool hidden = false)
+    public void ApplyState(int zone, Vector2 position, bool faceRight, AnimClip clip, float health, bool hidden = false, bool crouch = false, WeaponStyle? held = null)
     {
         SetHidden(hidden);
+        crouched = crouch;
+        if (held is { } style && style != Weapon && !IsLocal)
+        {
+            SetWeapon(style);
+        }
+
         if (zone != Zone)
         {
             Zone = zone;
@@ -316,7 +337,8 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         bool blocked = world.InputBlocked;
         Vector2 input = blocked ? Vector2.Zero : Input.GetVector(GameInput.Left, GameInput.Right, GameInput.Up, GameInput.Down);
         bool attacking = sprite.Clip == AnimClip.Attack && !sprite.Finished;
-        bool wantSprint = !blocked && Input.IsActionPressed(GameInput.Sprint) && sprintGate.Allows(Stamina) && input != Vector2.Zero && !attacking;
+        crouched = !blocked && !Busy && Input.IsActionPressed(GameInput.Crouch);
+        bool wantSprint = !blocked && !crouched && Input.IsActionPressed(GameInput.Sprint) && sprintGate.Allows(Stamina) && input != Vector2.Zero && !attacking;
         sprinting = wantSprint;
         if (sprinting && !world.Discoveries.Has(DiscoveryFlag.Sprint))
         {
@@ -338,7 +360,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
             }
         }
 
-        float speed = (sprinting ? 1.62f : 1f) * SpeedFactor;
+        float speed = (sprinting ? 1.62f : 1f) * SpeedFactor * FigureTellRules.SpeedFactor(crouched);
         if (slowTime > 0f)
         {
             speed *= 0.5f;
@@ -376,6 +398,11 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         if (!blocked && Input.IsActionPressed(GameInput.Attack) && attackCooldown <= 0f && !Busy)
         {
             StartAttack();
+            return;
+        }
+
+        if (sprite.Clip == AnimClip.Rise && !sprite.Finished)
+        {
             return;
         }
 

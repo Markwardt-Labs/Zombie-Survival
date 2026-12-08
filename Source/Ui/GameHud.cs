@@ -57,6 +57,10 @@ public sealed partial class GameHud : InterfaceLayer
 
     private ShaderMaterial? vignetteMaterial;
 
+    private float baseDarkness = 0.45f;
+
+    private float conditionDark;
+
     private ShaderMaterial? bloodMaterial;
 
     private float bloodAmount;
@@ -158,7 +162,19 @@ public sealed partial class GameHud : InterfaceLayer
 
     /// <summary>Sets whether the player is inside, which darkens the edges.</summary>
     public void SetIndoors(bool indoors)
-        => vignetteMaterial?.SetShaderParameter("darkness", indoors ? 0.8f : 0.45f);
+    {
+        baseDarkness = indoors ? 0.8f : 0.45f;
+        vignetteMaterial?.SetShaderParameter("darkness", baseDarkness + conditionDark);
+    }
+
+    /// <summary>Sets the tint and the extra darkness the conditions of the player put on the screen edges: a red pulse of a bleed, a green wash of sickness, a grey one of numbness, a slow dark blink of drowsiness.</summary>
+    public void SetConditionScreen(Color tint, float strength, float extraDarkness)
+    {
+        conditionDark = extraDarkness;
+        vignetteMaterial?.SetShaderParameter("tint", tint);
+        vignetteMaterial?.SetShaderParameter("tint_strength", strength);
+        vignetteMaterial?.SetShaderParameter("darkness", baseDarkness + conditionDark);
+    }
 
     /// <summary>Sets the screen fade, from 0 clear to 1 black.</summary>
     public void SetFade(float amount)

@@ -61,3 +61,7 @@ Ten one shot finds in `FoundEncounter.Seventh` (`EncounterKind` 42 to 51): wool 
 ## Ninth wave finds
 
 Ten finds (egg basket, potato sack, butcher crate, miller barrel, abandoned tent, hunter cache, boat locker, saddle bags, cook cart, healer basket) with a night variant each. They are planned in a second pass (`EncounterPlanner.PlanNinth`, stream 961, three times the older density, clearance 170 px between finds) after the older finds so no older plan key moves.
+
+## Tenth wave finds
+
+Ten finds (moving boxes, yard sale, garden shed, picnic basket, well stash, garage toolbox, bike basket, patio cooler, school bench, harbor locker, kinds 62 to 71) are planned in their own stream (9610) after the ninth round, so no older find moves. Each has a night variant, modest loot of the new jars, biscuits, cordial, chalk and mirrors, and one of the sounds `boxrip`, `latchclack`, `wellbucket` or `lockerclang`. `tenthfinds` counts them.

@@ -23,6 +23,7 @@ public static class KeyBindings
         new("move_left", "Move left", "Movement", [Key.A, Key.Left]),
         new("move_right", "Move right", "Movement", [Key.D, Key.Right]),
         new("sprint", "Sprint", "Movement", [Key.Shift]),
+        new("crouch", "Crouch (hold)", "Movement", [Key.Ctrl]),
         new("attack", "Attack", "Combat", [Key.Space]),
         new("secondary", "Barricade, repair", "Combat", [Key.R]),
         new("quick_heal", "Quick heal", "Combat", [Key.Q]),

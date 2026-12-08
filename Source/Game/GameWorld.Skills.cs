@@ -49,9 +49,11 @@ public partial class GameWorld
         profileDirty = true;
         Discover(DiscoveryFlag.Skills);
         Hud.RefreshSkills();
+        ShowPop(CueKind.Glint);
         if (level > 0)
         {
             PlayCue("levelup", 0.8f);
+            Local.SkillRing(kind, SkillBadgeRules.UnlocksPerk(kind, level));
         }
     }
 
@@ -163,6 +165,11 @@ public partial class GameWorld
 
         Dictionary<string, int> before = recipe.Inputs.Keys.ToDictionary(k => k, k => Local.Bag.CountOf(k));
         Craft(recipeId);
+        if (recipe.Station is { } used)
+        {
+            ShowStation(used);
+        }
+
         if (ItemCatalogNinth.DishIds.Contains(recipe.Output))
         {
             CountLiving("cooked");
@@ -185,6 +192,11 @@ public partial class GameWorld
             if (kept)
             {
                 BagChanged();
+                ShowPop(CueKind.Saved);
+                if (Campaign.HasProject(BaseProjects.ToolWall))
+                {
+                    ShowStation(BaseProjects.ToolWall);
+                }
             }
         }
 

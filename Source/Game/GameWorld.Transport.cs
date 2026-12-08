@@ -10,6 +10,10 @@ public partial class GameWorld
 
     private int lastDriveZone = -1;
 
+    private float exhaustTimer;
+
+    private bool wasFueled = true;
+
     /// <summary>Returns the ride a zone gives now: a handcar in the subway with the Handcar Line built, a boat in the large sewers with the Boatyard built, the vehicle on the streets of the suburbs and midtown with the Vehicle Bay built. It does not know about fuel.</summary>
     public RideKind RideAt(int zone)
     {
@@ -35,6 +39,13 @@ public partial class GameWorld
     private void UpdateTransport()
     {
         float dt = (float)GetProcessDeltaTime();
+        exhaustTimer -= dt;
+        bool puff = exhaustTimer <= 0f;
+        if (puff)
+        {
+            exhaustTimer = 0.2f;
+        }
+
         foreach (PlayerActor player in Players.Values)
         {
             RideKind ride = RideAt(player.Zone);
@@ -42,6 +53,8 @@ public partial class GameWorld
             {
                 ride = DriveLocal(ride, dt);
             }
+
+            ShowExhaust(player, ride, puff);
 
             player.SetRide(ride);
             if (player.IsLocal)
@@ -56,6 +69,31 @@ public partial class GameWorld
         }
 
         UpdateIllness(dt);
+        UpdateNoiseRings(dt);
+    }
+
+    // A vehicle with fuel in the tank coughs a puff of exhaust behind it while it moves; the puffs stop when the fuel runs out, with one last dark cough.
+    private void ShowExhaust(PlayerActor player, RideKind ride, bool puff)
+    {
+        if (player.IsLocal)
+        {
+            if (wasFueled && !carFueled && VehicleRules.BurnsFuel(RideAt(player.Zone)))
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    SpawnFxLocal(player.Zone, player.Position + new Vector2((player.FacingRight ? -1f : 1f) * (18f + (i * 5f)), -8f - (i * 3f)), FxKind.Puff);
+                }
+
+                player.Pulse(TellPulse.GaveUp);
+            }
+
+            wasFueled = carFueled;
+        }
+
+        if (puff && VehicleRules.BurnsFuel(ride) && player.Zone == Local.Zone && player.Clip is AnimClip.Walk or AnimClip.Run)
+        {
+            SpawnFxLocal(player.Zone, player.Position + new Vector2(player.FacingRight ? -20f : 20f, -6f), FxKind.Puff);
+        }
     }
 
     /// <summary>Burns fuel for the local player while driving and drops the ride when the bag has none.</summary>

@@ -1,0 +1,162 @@
+namespace Markwardt.ZombieSurvival;
+
+public sealed partial class ZombieActor
+{
+    private FigureTells? tells;
+
+    private int syncedBits;
+
+    private DarkEyes? eyes;
+
+    /// <summary>Gets the tells the host sends with the snapshot: the stage of doubt in two bits, then a noise it follows, a grip on it, a wound too deep to heal, a wound it knits shut, a cry in the throat and caltrop spikes in the feet.</summary>
+    public byte TellBits
+    {
+        get
+        {
+            int stage = State == ZombieState.Chase && !Elite ? FigureTellRules.DoubtStage(pursuit.Doubt, PursuitMeter.Limit * Stats.Tenacity * temper) : 0;
+            int bits = stage;
+            bits |= Lured ? 4 : 0;
+            bits |= Rooted && !Pricked ? 8 : 0;
+            bits |= Pricked ? 128 : 0;
+            bits |= crippled ? 16 : 0;
+            bits |= ZombieRules.Regenerates(Kind) && !crippled && Alive && Health < MaxHealth && sinceDamage > 1f ? 32 : 0;
+            bits |= screaming && State == ZombieState.Attack ? 64 : 0;
+            bits |= (alertStage & 3) << 6;
+            return (byte)bits;
+        }
+    }
+
+    /// <summary>Gets the tells on the figure now.</summary>
+    public FigureTell ShownTells
+    {
+        get
+        {
+            if (State is ZombieState.Dead or ZombieState.Dormant)
+            {
+                return FigureTell.None;
+            }
+
+            int bits = IsPuppet ? syncedBits : TellBits;
+            FigureTell shown = FigureTell.None;
+            shown |= (bits & 3) >= 2 ? FigureTell.Doubt : FigureTell.None;
+            shown |= (bits & 4) != 0 ? FigureTell.Lured : FigureTell.None;
+            shown |= (bits & 8) != 0 ? FigureTell.Rooted : FigureTell.None;
+            shown |= (bits & 16) != 0 ? FigureTell.Crippled : FigureTell.None;
+            shown |= (bits & 32) != 0 ? FigureTell.Regrowing : FigureTell.None;
+            shown |= State == ZombieState.Hurt ? FigureTell.Stunned : FigureTell.None;
+            shown |= (bits & 64) != 0 ? FigureTell.Howling : FigureTell.None;
+            shown |= (bits & 128) != 0 ? FigureTell.Pricked : FigureTell.None;
+            shown |= Swimming ? FigureTell.Wading : FigureTell.None;
+            return shown;
+        }
+    }
+
+    /// <summary>Gets whether this zombie is a kind at home in water and moves faster in the water it stands in.</summary>
+    public bool Swimming
+    {
+        get
+        {
+            if (Kind is not (ZombieKind.Drowned or ZombieKind.Swimmer) || State is not (ZombieState.Chase or ZombieState.Wander))
+            {
+                return false;
+            }
+
+            ZoneInfo zone = world.City.Zones[Zone];
+            return ZombieRoster.WaterSpeed(Kind, zone.Kind, zone.Access) > 1f;
+        }
+    }
+
+    /// <summary>Gets the figure tells that sit on this zombie.</summary>
+    public FigureTells? Tells => tells;
+
+    /// <summary>Takes the tells the host sent on a machine that only follows snapshots.</summary>
+    public void ApplyTellBits(byte bits)
+        => syncedBits = bits;
+
+    private void InitTells()
+    {
+        tells = new FigureTells(unchecked((Id * 17) + 3));
+        AddChild(tells);
+    }
+
+    private void UpdateTells()
+    {
+        if (tells == null)
+        {
+            return;
+        }
+
+        UpdateEyes();
+        FigureTell shown = ShownTells;
+        tells.Facing = sprite.FacingRight ? 1f : -1f;
+        if (shown != FigureTell.None || tells.Active != FigureTell.None || tells.EyesOn)
+        {
+            tells.Height = sprite.BodyHeight;
+        }
+
+        tells.Set(shown);
+        sprite.SetPosture(AlertPosture(FigureTellRules.Posture(shown)));
+    }
+
+    // A stalker that lies hidden in the dark glints its eyes for a player who comes near; the eyes are a node of their own, since the hidden zombie is not drawn.
+    private void UpdateEyes()
+    {
+        bool lurking = Kind == ZombieKind.Stalker && State == ZombieState.Dormant && InHiding && Zone == world.Local.Zone && world.Local.Position.DistanceTo(Position) < DarkEyes.ShowRange;
+        if (lurking && (eyes == null || !IsInstanceValid(eyes)) && GetParent() is { } parent)
+        {
+            eyes = new DarkEyes(world, Id) { Position = Position };
+            parent.AddChild(eyes);
+        }
+        else if (!lurking && eyes != null)
+        {
+            if (IsInstanceValid(eyes))
+            {
+                eyes.QueueFree();
+            }
+
+            eyes = null;
+        }
+
+        if (eyes != null && IsInstanceValid(eyes))
+        {
+            eyes.Position = Position;
+            eyes.ZIndex = ZIndex;
+        }
+    }
+
+    public override void _ExitTree()
+    {
+        if (eyes != null && IsInstanceValid(eyes))
+        {
+            eyes.QueueFree();
+        }
+
+        eyes = null;
+    }
+
+    /// <summary>Shows what a change of state means: a zombie that notices someone snaps its head back and its eyes flare, one that gives up lowers its head and sighs, one that is hit reels.</summary>
+    private void NoteTransition(ZombieState from, ZombieState to)
+    {
+        if (tells == null || Zone != world.Local.Zone || from == to)
+        {
+            return;
+        }
+
+        if (to == ZombieState.Chase && from is ZombieState.Wander or ZombieState.Rising)
+        {
+            tells.Height = sprite.BodyHeight;
+            sprite.Kick(-0.2f, new Vector2(2f, -1f));
+            tells.Pulse(TellPulse.Notice);
+        }
+        else if (to == ZombieState.Wander && from == ZombieState.Chase)
+        {
+            tells.Height = sprite.BodyHeight;
+            sprite.Kick(0.2f, new Vector2(-1f, 1f));
+            tells.Pulse(TellPulse.GaveUp);
+        }
+        else if (to == ZombieState.Hurt)
+        {
+            sprite.Kick(-0.14f, new Vector2(-2f, 0f));
+        }
+    }
+}

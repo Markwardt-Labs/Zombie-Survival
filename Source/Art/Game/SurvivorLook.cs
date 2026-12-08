@@ -220,7 +220,7 @@ public sealed record SurvivorLook
             Headwear = parts[5],
             Female = parts.Length > 6 && parts[6] == 1,
             Accessory = parts.Length > 7 ? Math.Clamp(parts[7], 0, MaxAccessory) : 0,
-            Helmet = parts.Length > 9 ? Math.Clamp(parts[8], 0, 3) : 0,
+            Helmet = parts.Length > 9 ? Math.Clamp(parts[8], 0, 4) : 0,
             Vest = parts.Length > 9 ? Math.Clamp(parts[9], 0, MaxVest) : 0,
             Pack = parts.Length > 10 ? Math.Clamp(parts[10], 0, MaxPack) : 0,
             Beard = parts.Length > 11 ? Math.Clamp(parts[11], 0, BeardNames.Length - 1) : 0,

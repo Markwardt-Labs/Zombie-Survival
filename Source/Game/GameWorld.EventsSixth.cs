@@ -13,6 +13,7 @@ public sealed partial class GameWorld
 
         Vector2 spot = new(point.Value.X, CityMap.LaneY);
         BroadcastSound(cue.Sound, street, spot);
+        BroadcastScene(WorldSceneRules.OfEvent(cue.Kind), street, spot);
         LureZombies(street, spot, cue.Radius * WeatherRules.NoiseFactor(eventKind), spot, cue.Seconds);
         if (cue.MaxSpawn > 0)
         {

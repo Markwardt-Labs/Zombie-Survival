@@ -247,11 +247,17 @@ public class ArtRoundThreeTests(Node testScene) : TestClass(testScene)
         hashes.Count.ShouldBeGreaterThanOrEqualTo(4);
     }
 
+    // The wound marks ride on the pose layer (the Node2D child that carries the body), so they squash and lean with it.
+    private static IEnumerable<Sprite2D> PoseSprites(ActorSprite sprite)
+    {
+        return sprite.GetChildren().OfType<Node2D>().Where(n => n is not Sprite2D).SelectMany(n => n.GetChildren().OfType<Sprite2D>());
+    }
+
     [Test]
     public void ActorSpriteShowsMoreWoundsAsHealthFallsAndHidesThemWhenDead()
     {
         ActorSprite sprite = new();
-        int Shown() => sprite.GetChildren().OfType<Sprite2D>().Count(s => s.Visible && s.Texture?.GetWidth() is > 0 and < 10 && s.Centered && s.Position.Y < -4);
+        int Shown() => PoseSprites(sprite).Count(s => s.Visible && s.Texture?.GetWidth() is > 0 and < 10 && s.Centered && s.Position.Y < -4);
 
         Shown().ShouldBe(0);
         sprite.SetWounds(0.9f, 7);
@@ -274,7 +280,7 @@ public class ArtRoundThreeTests(Node testScene) : TestClass(testScene)
         ActorSprite sprite = new();
         sprite.SetFrames(ArtLibrary.Zombie(ZombieKind.Brute, 0));
         sprite.SetWounds(0.1f, 11);
-        List<Sprite2D> marks = sprite.GetChildren().OfType<Sprite2D>().Where(s => s.Centered && s.Texture?.GetWidth() is > 0 and < 10 && s.Position.Y < -4).ToList();
+        List<Sprite2D> marks = PoseSprites(sprite).Where(s => s.Centered && s.Texture?.GetWidth() is > 0 and < 10 && s.Position.Y < -4).ToList();
         marks.Count.ShouldBe(3);
         Vector2[] idle = marks.Select(m => m.Position).ToArray();
         bool moved = false;

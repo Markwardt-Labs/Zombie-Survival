@@ -6,6 +6,8 @@ public partial class GameWorld
 
     private readonly Dictionary<int, (bool Friend, bool Rival)> bondCache = [];
 
+    private IReadOnlyList<(int A, int B, Bond Bond)> bondPairs = [];
+
     private int lostSeen = -1;
 
     private float eggCarry;
@@ -34,7 +36,8 @@ public partial class GameWorld
         {
             bondKey = current;
             bondCache.Clear();
-            foreach ((int a, int b, Bond bond) in RelationRules.Pairs(Seed, [.. Survivors.Members.Select(m => (m.Id, TemperamentRules.Of(m.Personality)))]))
+            bondPairs = RelationRules.Pairs(Seed, [.. Survivors.Members.Select(m => (m.Id, TemperamentRules.Of(m.Personality)))]);
+            foreach ((int a, int b, Bond bond) in bondPairs)
             {
                 foreach (int id in new[] { a, b })
                 {
@@ -45,6 +48,22 @@ public partial class GameWorld
         }
 
         return bondCache.GetValueOrDefault(member.Id);
+    }
+
+    // The bond between two survivors of the roster, none when they have none.
+    private Bond BondBetween(int a, int b)
+    {
+        BondsOf(Survivors.Members.First());
+        (int low, int high) = a < b ? (a, b) : (b, a);
+        foreach ((int pa, int pb, Bond bond) in bondPairs)
+        {
+            if (pa == low && pb == high)
+            {
+                return bond;
+            }
+        }
+
+        return Bond.None;
     }
 
     // What a survivor does at an hour, with the bonds they have shaping their idle time.
@@ -69,6 +88,18 @@ public partial class GameWorld
         {
             baseEventBark = chosen;
             baseEventBarkUntil = playTime + 10.0;
+        }
+
+        BaseDayLook look = name switch
+        {
+            "toast" => BaseDayLook.Feast,
+            "funeralbell" => BaseDayLook.Funeral,
+            "weddingchime" => BaseDayLook.Wedding,
+            _ => BaseDayLook.None,
+        };
+        if (look != BaseDayLook.None)
+        {
+            SetBaseDayLook(look);
         }
     }
 
@@ -141,7 +172,7 @@ public partial class GameWorld
         {
             if (amount > 0)
             {
-                Manor.Deposit(item, amount);
+                DepositGood(item, amount);
                 stored = true;
             }
         }

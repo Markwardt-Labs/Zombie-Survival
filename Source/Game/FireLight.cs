@@ -5,6 +5,9 @@ public sealed partial class FireLight : Node2D
 {
     private readonly PointLight2D light = new();
 
+    /// <summary>Gets or sets how hard it rains on the fires in the zone of the player, from zero to one: every fire burns lower and gives off steam.</summary>
+    public static float Damp { get; set; }
+
     private readonly Node2D flame;
 
     private readonly float energy;
@@ -43,6 +46,10 @@ public sealed partial class FireLight : Node2D
         AddChild(flame);
     }
 
+    /// <summary>Returns the factor on the height of a flame and the light of a fire in the rain: a full downpour takes four tenths off.</summary>
+    public static float RainShrink(float damp)
+        => 1f - (0.4f * Math.Clamp(damp, 0f, 1f));
+
     /// <summary>Gets or sets how much of its light and flame the fire shows, from zero to one, so a fire that burns out can fade instead of vanishing.</summary>
     public float Strength
     {
@@ -65,7 +72,7 @@ public sealed partial class FireLight : Node2D
     {
         time += (float)delta;
         redraw -= (float)delta;
-        light.Energy = energy * strength * (1f + (0.16f * MathF.Sin((time * 13f) + phase)) + (0.1f * MathF.Sin((time * 31f) + (phase * 2f))) + (0.05f * MathF.Sin(time * 47f)));
+        light.Energy = energy * strength * RainShrink(Damp) * (1f + (0.16f * MathF.Sin((time * 13f) + phase)) + (0.1f * MathF.Sin((time * 31f) + (phase * 2f))) + (0.05f * MathF.Sin(time * 47f)));
         if (redraw <= 0f)
         {
             redraw = 0.09f;
@@ -96,6 +103,7 @@ public sealed partial class FireLight : Node2D
 
     private void PaintFlame(Node2D layer)
     {
+        float shrink = RainShrink(Damp);
         Vector2 baseAt = bowl ? new Vector2(0f, -14f) : new Vector2(0f, -22f * scale);
         Color ember = new(0.95f, 0.35f, 0.08f);
         Color body = new(1f, 0.55f, 0.12f);
@@ -104,9 +112,19 @@ public sealed partial class FireLight : Node2D
         for (int i = 0; i < tongues.Length; i++)
         {
             float x = baseAt.X + ((i - 1) * 3.4f * scale);
-            float h = tongues[i] * scale * (i == 1 ? 1.2f : 0.9f);
+            float h = tongues[i] * scale * shrink * (i == 1 ? 1.2f : 0.9f);
             layer.DrawPolygon([new Vector2(x - (2.6f * scale), baseAt.Y), new Vector2(x + (0.4f * scale), baseAt.Y - h), new Vector2(x + (2.6f * scale), baseAt.Y)], [body, body, ember]);
             layer.DrawPolygon([new Vector2(x - (1.4f * scale), baseAt.Y), new Vector2(x, baseAt.Y - (h * 0.62f)), new Vector2(x + (1.4f * scale), baseAt.Y)], [inner, inner, body]);
+        }
+
+        if (Damp > 0.05f)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                float rise = ((time * 9f) + (i * 5f) + phase) % 16f;
+                float fade = Math.Clamp(1f - (rise / 16f), 0f, 1f) * Math.Clamp(Damp * 1.4f, 0f, 1f);
+                layer.DrawRect(new Rect2(baseAt.X + ((i - 1) * 3f) + MathF.Round(MathF.Sin((time * 2f) + i) * 1.5f), baseAt.Y - 8f - rise, 3f, 2f), new Color(0.88f, 0.9f, 0.92f, 0.55f * fade));
+            }
         }
     }
 

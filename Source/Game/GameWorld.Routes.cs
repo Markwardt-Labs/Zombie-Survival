@@ -298,6 +298,8 @@ public partial class GameWorld
                 routeCount = RoutePlan.AmbushCount(risk, ZombieGroup);
                 routeClock = RoutePlan.WarningSeconds;
                 District district = City.OutpostDistrict(node);
+                (int ambushZone, float ambushX) = City.OutpostSpot(node);
+                BroadcastScene(WorldSceneKind.AmbushDust, ambushZone, new Vector2(ambushX, CityMap.LaneY));
                 foreach (PlayerActor player in Players.Values.Where(p => City.Zones[p.Zone].District == district))
                 {
                     CueTo(player.PeerId, "drum");
@@ -318,6 +320,8 @@ public partial class GameWorld
                 if (lost > 0)
                 {
                     BroadcastManor();
+                    (int theftZone, float theftX) = City.OutpostSpot(node);
+                    BroadcastScene(WorldSceneKind.TheftCrates, theftZone, new Vector2(theftX + 70f, CityMap.LaneY));
                 }
 
                 break;

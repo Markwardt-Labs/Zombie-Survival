@@ -73,9 +73,12 @@ public partial class GameWorld
     private void RefreshBaseMarkers()
     {
         RefreshMarkerBlocks();
+        RefreshBaseLayout();
         foreach (ZoneView view in views.Values)
         {
             view.RefreshBaseMarkers();
+            view.RefreshBaseDressing();
+            view.RefreshRouteMarks();
         }
     }
 
@@ -192,6 +195,7 @@ public partial class GameWorld
             HostProgressTick(dt);
         }
 
+        UpdateBaseDressing(dt);
         markerTimer -= dt;
         if (markerTimer <= 0f)
         {

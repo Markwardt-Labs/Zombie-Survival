@@ -31,6 +31,14 @@ public partial class GameWorld
         {
             OnCueHeard(name);
             PlaySound(name, Local.Position, Local.Zone, volume, true);
+            if (name == "levelup")
+            {
+                Local.Pulse(TellPulse.LevelUp);
+            }
+            else if (name == "objective")
+            {
+                Local.Pulse(TellPulse.Glint);
+            }
         }
     }
 

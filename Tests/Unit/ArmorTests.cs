@@ -22,8 +22,8 @@ public class ArmorTests(Node testScene) : TestClass(testScene)
             def.Look.ShouldBeGreaterThan(0);
         }
 
-        ArmorRules.All.Where(a => a.Slot == ArmorSlot.Head).Select(a => a.Look).Distinct().Count().ShouldBe(3);
-        ArmorRules.All.Where(a => a.Slot == ArmorSlot.Body).Select(a => a.Look).Distinct().Count().ShouldBe(7);
+        ArmorRules.All.Where(a => a.Slot == ArmorSlot.Head).Select(a => a.Look).Distinct().Count().ShouldBe(4);
+        ArmorRules.All.Where(a => a.Slot == ArmorSlot.Body).Select(a => a.Look).Distinct().Count().ShouldBe(8);
     }
 
     [Test]

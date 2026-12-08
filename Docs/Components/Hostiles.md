@@ -48,3 +48,11 @@ Lurker (40 health, fast, waits motionless in the dark until a player comes close
 ## Swarmer, miasma and juggernaut
 
 Swarmer (16 health, fast, comes in a pack of three or four around its lead, `ZombieRoster.PackSize`), miasma (76 health, slow, leaves a gas cloud where it dies) and juggernaut (190 health, slow, resists 80 percent, armored, breaks doors at 8). They unlock with groups 3, 4 and 5 and join the district pools (swarmers downtown and on the waterfront, miasmas in the medical and industrial districts, juggernauts in the military and industrial districts). `GameWorld.SpawnPack` adds the pack and is called wherever skirmish and horde zombies spawn. They draw as the runner, bloater and brute and are tinted apart.
+
+## Camp dressing
+
+While a camp holds its district (`HostileRoster.Control`) and its group is reached, `ZoneView.RefreshCamps` stands a tent, a red skull flag and a fire (`FireLight` on cold stones) at the camp. When the camp is freed the tent and flag fade out and the cold stones stay.
+
+## Notice stages and worn gear
+
+`ZombieAlertRules` turns the distance to the player against the shrunk detect range (fog, storm, crouch) and noises into stages that are synced in the snapshot: a zombie just outside its notice halts, turns and sways; one following a noise sweeps its head; one that lost its quarry slumps. `HostileArt.WearTier` dresses hostile bands in worn, patched gear as camps are freed and elites fall.

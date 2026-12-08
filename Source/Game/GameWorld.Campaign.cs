@@ -122,6 +122,11 @@ public partial class GameWorld
 
         CampaignAction("crafted");
         BagChanged();
+        if (saved)
+        {
+            ShowPop(CueKind.Saved);
+        }
+
         PlaySound(recipe.Station == BaseProjects.Kitchen ? "sizzle" : "hammer", Local.Position, Local.Zone);
         Hud.RefreshLocations();
     }
@@ -175,6 +180,7 @@ public partial class GameWorld
     {
         HostRaidTick(dt);
         HostBaseDayTick();
+        HostStatusTick(dt);
         HostRouteTick(dt);
         HostBeaconTick(dt);
         HostResearchTick(dt);
@@ -249,7 +255,7 @@ public partial class GameWorld
     {
         if (Tracked is { } id && Local != null && Discoveries.Has(DiscoveryFlag.Locations) && KnownInfo(id) is { } info)
         {
-            Hud.SetCompass(CampaignState.Bearing(City.ZonePoint(Local.Zone, Local.Position.X), info.Point), info.Name);
+            Hud.SetCompass(CampaignState.Bearing(City.ZonePoint(Local.Zone, Local.Position.X), info.Point), info.Name, info.Id.Kind);
         }
         else
         {
@@ -363,8 +369,24 @@ public partial class GameWorld
         }
     }
 
+    private int groupsSeen = -1;
+
+    // A finished group of sources lights a column of light on the horizon on every machine, since all of them see the campaign change.
+    private void NoteGroups()
+    {
+        int groups = Campaign.RevealedGroups();
+        if (groupsSeen >= 0 && groups > groupsSeen && Local != null && City.Zones[Local.Zone].IsStreetLike)
+        {
+            ShowPop(CueKind.Beam);
+            PlayCue("objective", 0.6f);
+        }
+
+        groupsSeen = groups;
+    }
+
     private void OnCampaignChanged()
     {
+        NoteGroups();
         if (Tracked is { } id && KnownInfo(id) == null)
         {
             Locations.Track(null);

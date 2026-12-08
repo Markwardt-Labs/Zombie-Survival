@@ -37,6 +37,15 @@ public static class BaseDayRules
     /// <summary>The defense a gatehouse takes off what an inspection asks for.</summary>
     public static readonly int GatehouseEase = 2;
 
+    /// <summary>Returns the dressing the base wears for the kind of day: lanterns and laundry on a quiet day, wardens at the gate on an inspection, nothing otherwise.</summary>
+    public static BaseDayLook LookOf(BaseDayKind kind)
+        => kind switch
+        {
+            BaseDayKind.Quiet => BaseDayLook.Quiet,
+            BaseDayKind.Inspection => BaseDayLook.Inspection,
+            _ => BaseDayLook.None,
+        };
+
     /// <summary>Returns what the day brings, from a roll between zero and one. A visitor is likelier with the radio network and the trader rank, and an inspection comes only once the wardens know the base.</summary>
     public static BaseDayKind Roll(int day, bool hasBase, bool raidedYesterday, bool radioNetwork, int traderRank, int wardenRank, float roll, bool gatehouse = false, bool quietRoom = false, float scoutBonus = 0f)
     {

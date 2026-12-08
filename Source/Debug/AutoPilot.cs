@@ -307,7 +307,16 @@ public sealed partial class AutoPilot : Node
                 await ProgressTour(world);
                 break;
             case "basevisuals":
-                await BaseVisuals(world);
+                if (arguments.GetValueOrDefault("part", "all") is "all" or "base")
+                {
+                    await BaseVisuals(world);
+                }
+
+                if (arguments.GetValueOrDefault("part", "all") is "all" or "projects")
+                {
+                    await BaseProjectsTour(world);
+                }
+
                 break;
             case "street":
                 await Street(world);
@@ -497,6 +506,24 @@ public sealed partial class AutoPilot : Node
                 break;
             case "fifth":
                 await Fifth(world);
+                break;
+            case "cues":
+                await Cues(world);
+                break;
+            case "statusvisuals":
+                await StatusVisuals(world);
+                break;
+            case "statusvisuals2":
+                await StatusVisuals2(world);
+                break;
+            case "worldvisuals":
+                await WorldVisuals(world);
+                break;
+            case "socialvisuals":
+                await SocialVisuals(world);
+                break;
+            case "basecrew":
+                await BaseCrewTour(world);
                 break;
             case "playthrough":
                 await Playthrough(world);

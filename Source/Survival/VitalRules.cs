@@ -48,7 +48,7 @@ public static class VitalRules
             "moonshine" => [new(VitalKind.Steady, 120f)],
             "sutures" => [new(VitalKind.Mending, 12f, 0.8f)],
             "herbalsalve" => [new(VitalKind.Mending, 10f, 0.6f)],
-            _ => ItemCatalogSixth.Vitals(item) is { Count: > 0 } sixth ? sixth : ItemCatalogSeventh.Vitals(item) is { Count: > 0 } seventh ? seventh : ItemCatalogNinth.Vitals(item),
+            _ => ItemCatalogSixth.Vitals(item) is { Count: > 0 } sixth ? sixth : ItemCatalogSeventh.Vitals(item) is { Count: > 0 } seventh ? seventh : ItemCatalogNinth.Vitals(item) is { Count: > 0 } ninth ? ninth : ItemCatalogTenth.Vitals(item),
         };
 
     /// <summary>Returns the odds that a hit of a kind of zombie leaves a bleeding wound: the claws and blades bleed, a brute's fist does not.</summary>

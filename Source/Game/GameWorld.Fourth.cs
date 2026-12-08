@@ -114,10 +114,16 @@ public partial class GameWorld
         if (hits.Count > 0)
         {
             HostGrantXp(peer, SkillKind.Marksmanship, SkillRules.ThrowXp * hits.Count);
-            if (ThrowRules.Recovered(id, SkillRules.RecoveryBonus(marksmanship), spawnRandom.Float()))
+            bool kept = ThrowRules.Recovered(id, SkillRules.RecoveryBonus(marksmanship), spawnRandom.Float());
+            if (kept)
             {
                 SendGrant(peer, id, 1);
                 CountLiving("recovered");
+            }
+
+            if (ThrowRules.RecoveryChance(id) > 0f)
+            {
+                BroadcastFx(zone, landing + new Vector2(0f, 14f), kept ? FxKind.AmmoKept : FxKind.AmmoLost);
             }
         }
 
@@ -226,6 +232,10 @@ public partial class GameWorld
         {
             PlaySound("slice", Local.Position, Local.Zone, 0.6f);
             Vitals.Bleed(rate, VitalRules.BleedFor(seconds, Skills.Level(SkillKind.Medicine)) * ProjectGoods.BleedFactor(Campaign.HasProject(BaseProjects.DressingStation)));
+            if (Campaign.HasProject(BaseProjects.DressingStation))
+            {
+                ShowStation(BaseProjects.DressingStation);
+            }
         }
     }
 
@@ -260,6 +270,9 @@ public partial class GameWorld
             "tourniquet" or "pressuredressing" => "strap",
             "caffeinepills" or "ibuprofen" or "smellingsalts" => "pillshake",
             "coughsyrup" => "coughfit",
+            "jamjar" or "picklejar" => "jarpop",
+            "gingersnaps" => "snapbite",
+            "cordial" => "cordialsip",
             "chamomile" or "ginsengtea" or "mulledcider" or "venisonstew" or "farmersoup" => "kettlesteam",
             _ => def.Kind == ItemKind.Medicine ? "bandage" : "pickup",
         };

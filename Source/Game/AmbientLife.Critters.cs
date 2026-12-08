@@ -29,9 +29,10 @@ public sealed partial class AmbientLife
         }
 
         List<(Vector2 Position, float Speed)> people = [.. People()];
+        float calm = CritterRules.Calm(world.Phase, world.Status.Day);
         foreach (AmbientCritter critter in critters.Values)
         {
-            critter.Step(dt, hour, night, wetness, cameraX, people);
+            critter.Step(dt, hour, night, wetness, cameraX, people, calm);
         }
     }
 }
@@ -96,10 +97,10 @@ internal sealed partial class AmbientCritter : Node2D
     /// <summary>Gets whether the animal is on screen and not gone.</summary>
     public bool Present => state != State.Away;
 
-    public void Step(float dt, float hour, float night, float wetness, float cameraX, IReadOnlyList<(Vector2 Position, float Speed)> people)
+    public void Step(float dt, float hour, float night, float wetness, float cameraX, IReadOnlyList<(Vector2 Position, float Speed)> people, float calm = 0f)
     {
         bool about = CritterRules.Active(spot.Kind, hour, night, wetness) && Math.Abs(spot.Position.X - cameraX) < 520f;
-        (float close, float run) = CritterRules.Alarm(spot.Kind);
+        (float close, float run) = CritterRules.Soothed(CritterRules.Alarm(spot.Kind).Item1, CritterRules.Alarm(spot.Kind).Item2, calm);
         if (state == State.Away)
         {
             awayTime += dt;
@@ -111,7 +112,7 @@ internal sealed partial class AmbientCritter : Node2D
             }
 
             bool quiet = people.All(p => p.Position.DistanceTo(spot.Position) > 120f);
-            if (about && quiet && awayTime > 4f + (spot.Seed % 7))
+            if (about && quiet && awayTime > (4f + (spot.Seed % 7)) * (1f - (0.5f * calm)))
             {
                 Appear();
             }

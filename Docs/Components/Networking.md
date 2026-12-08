@@ -63,3 +63,9 @@ Base days, factions, aftermath raids and the dog tricks run on the host from the
 ## Ninth wave
 
 Everything new is derived on each machine from the seed and the synced rosters: bonds, wedding days, the pack sizes, the finds and the trader specials. The host alone rolls the spoilage and the dawn events, changes the stash and the missed meals, and broadcasts them with the stash and survivor updates and `BroadcastCue`. Counters live in the living data like the older ones.
+
+The player snapshot carries a flags byte (hidden, crouched) and the held weapon style so remote players crouch and hold their weapon; the zombie snapshot carries one tell byte. Condition tells (bleeding, sickness, weather) are local and never sent.
+
+## Visual state of the host
+
+`RpcStatus` (reliable) sends the 8 byte `WorldStatus` on every change and to joiners: base day kind, raid type, raid on, horizon smoke, escalation tier, trader rank, warden rank, ashen rank and freed camps. Clients only read it, so day looks, raid banners, smoke and patrolling wardens match the host. The zombie alert stage (idle, uneasy, noticing) rides in bits 6 and 7 of the snapshot `TellBits`. Pops of the economy (`CuePop`) are made on each machine from the same sound and event messages; experience and saved materials show only to the player they happened to.

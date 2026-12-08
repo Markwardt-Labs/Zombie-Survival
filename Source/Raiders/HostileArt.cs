@@ -11,8 +11,24 @@ public static class HostileArt
     private static readonly Color maroon = new(0.3f, 0.04f, 0.06f);
 
     /// <summary>Returns the look of a hostile of a rank and variant; with a district the band wears what its district has: bandanas and leather in Midtown, jackets and glasses Downtown, scrubs and hockey masks in the Medical District, military surplus, hi-vis workwear in the Industrial Zone, a pirate's bandana and waistcoat on the Waterfront and hooded coats in Old Town. The Suburbs and no district give the plain raider.</summary>
-    public static FigureLook Look(HostileKind kind, int variant, District? district = null)
-        => district is { } d ? Gear(Styled(Look(kind, variant), d, kind), d, kind, variant) : Plain(kind, variant);
+    public static FigureLook Look(HostileKind kind, int variant, District? district = null, int worn = 0)
+        => Worn(district is { } d ? Gear(Styled(Look(kind, variant), d, kind), d, kind, variant) : Plain(kind, variant), kind, worn);
+
+    /// <summary>Returns how threadbare the enemy looks once the player has freed some of its camps: 0 untouched, 1 after the first camp or two, 2 after three or more.</summary>
+    public static int WearTier(int campsFreed)
+        => campsFreed >= 3 ? 2 : campsFreed >= 1 ? 1 : 0;
+
+    // Camps freed cost the enemy its stores: the packs go first, then the helmets and vests, and the clothes fade. A leader keeps its coat.
+    private static FigureLook Worn(FigureLook look, HostileKind kind, int worn)
+    {
+        if (worn <= 0)
+        {
+            return look;
+        }
+
+        FigureLook thin = look with { Pack = 0, Shirt = look.Shirt.Shadowed(0.14f * worn) };
+        return worn >= 2 && kind != HostileKind.Leader ? thin with { Helmet = 0, Vest = 0 } : thin;
+    }
 
     private static FigureLook Styled(FigureLook look, District district, HostileKind kind)
     {
@@ -84,16 +100,16 @@ public static class HostileArt
         => ArtLibrary.Hostile(kind, variant);
 
     /// <summary>Paints the frames of a hostile to images without touching a texture, so it can run on a worker thread.</summary>
-    public static FigureSheet.Painted Paint(HostileKind kind, int variant, District? district = null)
+    public static FigureSheet.Painted Paint(HostileKind kind, int variant, District? district = null, int worn = 0)
     {
         int wrapped = Wrap(variant);
         WeaponStyle style = ItemCatalog.Get(HostileStats.WeaponItem(kind, wrapped)).Style;
-        return FigureSheet.Paint(Look(kind, wrapped, district), Enum.Parse<FigureWeapon>(style.ToString()));
+        return FigureSheet.Paint(Look(kind, wrapped, district, worn), Enum.Parse<FigureWeapon>(style.ToString()));
     }
 
     /// <summary>Returns the key the frames of a hostile are cached under.</summary>
-    public static string Key(HostileKind kind, int variant, District? district = null)
-        => $"h{kind}:{Wrap(variant)}{(district is { } d && d != District.Suburbs ? $":{d}" : string.Empty)}";
+    public static string Key(HostileKind kind, int variant, District? district = null, int worn = 0)
+        => $"h{kind}:{Wrap(variant)}{(district is { } d && d != District.Suburbs ? $":{d}" : string.Empty)}{(worn > 0 ? $":w{worn}" : string.Empty)}";
 
     private static int Wrap(int variant)
         => ((variant % Variants) + Variants) % Variants;

@@ -157,6 +157,7 @@ public static class WorldEventPlan
         WorldCues.AddWeights(list, group, district, night);
         WorldCues.AddSeventhWeights(list, group, district, night);
         WorldCues.AddNinthWeights(list, group, district, night);
+        WorldCues.AddTenthWeights(list, group, district, night);
         return list;
     }
 

@@ -159,4 +159,24 @@ public enum EncounterKind : byte
     CookCart = 60,
 
     HealerBasket = 61,
+
+    MovingBoxes = 62,
+
+    YardSale = 63,
+
+    GnomeShed = 64,
+
+    PicnicBasket = 65,
+
+    WellStash = 66,
+
+    TractorBox = 67,
+
+    BikeBasket = 68,
+
+    PatioCooler = 69,
+
+    SchoolBench = 70,
+
+    HarborLocker = 71,
 }

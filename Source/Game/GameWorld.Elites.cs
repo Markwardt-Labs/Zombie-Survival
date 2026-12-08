@@ -63,6 +63,7 @@ public partial class GameWorld
 
         if (Players.ContainsKey(zombie.LastAttacker))
         {
+            BroadcastScene(WorldSceneKind.LootBag, zombie.Zone, zombie.Position, Players[zombie.LastAttacker].Position);
             List<(string Id, int Count)> drops = ElitePlan.Loot(zombie.Kind, Seed);
             if (ClaimLegend(LegendaryRules.EliteDrop(zombie.Kind)) is { } legend)
             {

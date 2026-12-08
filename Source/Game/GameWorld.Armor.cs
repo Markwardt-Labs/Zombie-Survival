@@ -56,10 +56,19 @@ public partial class GameWorld
             Local.Bag.Worn[i] = after[i];
         }
 
+        if (Campaign.HasProject(BaseProjects.ArmorRack))
+        {
+            ShowStation(BaseProjects.ArmorRack);
+        }
+
         foreach (string id in broken)
         {
             PlaySound("break", Local.Position, Local.Zone);
+            Local.Pulse(TellPulse.Snap);
         }
+
+        int worst = after.Where(a => a != null).Select(a => FigureTellRules.WearStage(a!.Durability / (float)Math.Max(1, ArmorRules.StartDurability(a.Id)))).DefaultIfEmpty(0).Max();
+        Local.Pulse(TellPulse.Flake, 1 + (worst * 2));
 
         inventoryDirty = true;
         if (broken.Count > 0)

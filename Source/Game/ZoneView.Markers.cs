@@ -23,6 +23,9 @@ public sealed partial class ZoneView
 
         wanted.UnionWith(campaign.Outposts);
         wanted.UnionWith(campaign.Lost);
+        Dictionary<int, bool> sources = BaseMarkerPlan.ConnectedSources(campaign);
+        wanted.UnionWith(sources.Keys);
+        IReadOnlySet<int> network = campaign.Network();
         foreach (int id in wanted)
         {
             if (!InThisZone(id))
@@ -33,7 +36,7 @@ public sealed partial class ZoneView
             bool isBase = id == campaign.Base;
             bool lost = campaign.Lost.Contains(id);
             bool manned = campaign.IsManned(id);
-            List<MarkerPiece> pieces = lost ? BaseMarkerPlan.ForLost() : isBase ? BaseMarkerPlan.ForBase(campaign.Projects) : BaseMarkerPlan.ForOutpost(CampaignState.IsRouteNode(id));
+            List<MarkerPiece> pieces = lost ? BaseMarkerPlan.ForLost() : isBase ? BaseMarkerPlan.ForBase(campaign.Projects) : sources.TryGetValue(id, out bool complete) && !campaign.Outposts.Contains(id) ? BaseMarkerPlan.ForSource(complete) : BaseMarkerPlan.ForOutpostOf(campaign, id, network, world.FortifiedLevel);
             string signature = BaseMarkerPlan.Signature(pieces, manned);
             if (markers.TryGetValue(id, out MarkerSet? existing))
             {
@@ -154,6 +157,12 @@ public sealed partial class ZoneView
             case MarkerPiece.Siren when !f.Manor:
                 Put(set, piece, new Vector2(f.CenterX + 22f, f.RoofY + 6f));
                 break;
+            case MarkerPiece.SourceSign:
+                AddSourceSign(set, new Vector2(f.DoorX + (f.DoorWidth / 2f) + 18f, f.DoorTopY + 22f));
+                break;
+            case MarkerPiece.SourceBanner:
+                Put(set, piece, new Vector2(f.Right - 14f, f.RoofY + 34f));
+                break;
             case MarkerPiece.LostCross when f.Node:
                 Put(set, piece, new Vector2(f.CenterX, f.GroundY - 20f));
                 break;
@@ -167,7 +176,7 @@ public sealed partial class ZoneView
     {
         Texture2D texture = BaseMarkerArt.Get(piece, manned);
         // Things that hang on a facade sort in front of it, since the facade and its street share one sorting pass.
-        float sortY = piece is MarkerPiece.Banner or MarkerPiece.LostCross && foot.Y < CityMap.BaseY + 1 && Zone.Kind == ZoneKind.Street ? CityMap.BaseY + 1 : foot.Y;
+        float sortY = piece is MarkerPiece.Banner or MarkerPiece.LostCross or MarkerPiece.SourceSign or MarkerPiece.SourceBanner && foot.Y < CityMap.BaseY + 1 && Zone.Kind == ZoneKind.Street ? CityMap.BaseY + 1 : foot.Y;
         Node2D holder = new() { Position = new Vector2(MathF.Round(foot.X), MathF.Round(sortY)) };
         Sprite2D sprite = new() { Texture = texture, Centered = false, Position = new Vector2(-(texture.GetWidth() / 2), -texture.GetHeight() - MathF.Round(sortY - foot.Y)), FlipH = flip };
         holder.AddChild(sprite);
@@ -189,6 +198,13 @@ public sealed partial class ZoneView
         Sprite2D sprite = Put(set, MarkerPiece.Lamp, foot);
         Node2D holder = (Node2D)sprite.GetParent();
         AddGlow(set, holder, new Vector2(-14f, -34f), 5, new Color(1f, 0.85f, 0.5f), 150f, 1f, false);
+    }
+
+    private void AddSourceSign(MarkerSet set, Vector2 foot)
+    {
+        Sprite2D sprite = Put(set, MarkerPiece.SourceSign, foot);
+        Node2D holder = (Node2D)sprite.GetParent();
+        AddGlow(set, holder, new Vector2(5f, -19f), 3, new Color(0.4f, 1f, 0.55f), 80f, 0.7f, false);
     }
 
     private void AddAntenna(MarkerSet set, Vector2 foot)

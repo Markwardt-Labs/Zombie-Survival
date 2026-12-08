@@ -29,6 +29,72 @@ public static class BaseMarkerPlan
     public static List<MarkerPiece> ForOutpost(bool node)
         => node ? [MarkerPiece.Lantern, MarkerPiece.Flag] : [MarkerPiece.Flag];
 
+    /// <summary>Returns the pieces of an outpost from how it reads: a green flag when linked, amber when cut off, red when blocked, grey when empty, and the keeper while it is manned.</summary>
+    public static List<MarkerPiece> ForOutpost(bool node, OutpostFlag flag)
+    {
+        List<MarkerPiece> pieces = node ? [MarkerPiece.Lantern] : [];
+        pieces.Add(flag switch
+        {
+            OutpostFlag.Cut => MarkerPiece.FlagCut,
+            OutpostFlag.Blocked => MarkerPiece.FlagBlocked,
+            _ => MarkerPiece.Flag,
+        });
+        if (flag is OutpostFlag.Linked or OutpostFlag.Cut)
+        {
+            pieces.Add(MarkerPiece.Keeper);
+        }
+
+        return pieces;
+    }
+
+    /// <summary>Returns the pieces of a claimed outpost or node from the campaign: its flag state follows the manning, the chain to the base and the blocked routes.</summary>
+    public static List<MarkerPiece> ForOutpostOf(CampaignState campaign, int id, IReadOnlySet<int> network, int fortified = 0)
+    {
+        List<MarkerPiece> pieces = ForOutpost(CampaignState.IsRouteNode(id), BaseStages.FlagOf(false, campaign.IsManned(id), network.Contains(id), campaign.Blocked.Contains(id)));
+        if (CampaignState.IsRouteNode(id) && fortified > 0)
+        {
+            pieces.Add(Fortification(fortified));
+        }
+
+        return pieces;
+    }
+
+    /// <summary>Returns the barricade of a fortified station or junction: plain sandbags at the first level, planks across them at the second and a coil of wire on top at the third.</summary>
+    public static MarkerPiece Fortification(int level)
+        => level switch
+        {
+            <= 1 => MarkerPiece.Sandbags,
+            2 => MarkerPiece.SandbagsPlanked,
+            _ => MarkerPiece.SandbagsWired,
+        };
+
+    /// <summary>Returns the source buildings that are connected to the network, each with whether its whole group is connected. Nothing for a source the player has not joined to the base.</summary>
+    public static Dictionary<int, bool> ConnectedSources(CampaignState campaign)
+    {
+        Dictionary<int, bool> result = [];
+        if (campaign.Base < 0)
+        {
+            return result;
+        }
+
+        foreach ((SourceKind kind, int building) in campaign.Sites)
+        {
+            if (building == campaign.Base || campaign.Outposts.Contains(building) || !campaign.IsConnected(kind))
+            {
+                continue;
+            }
+
+            bool complete = campaign.IsComplete(SourceCatalog.Of(kind).Group);
+            result[building] = result.GetValueOrDefault(building) || complete;
+        }
+
+        return result;
+    }
+
+    /// <summary>Returns the pieces of a connected source building: a lit sign, and a pennant once its group is complete.</summary>
+    public static List<MarkerPiece> ForSource(bool groupComplete)
+        => groupComplete ? [MarkerPiece.SourceSign, MarkerPiece.SourceBanner] : [MarkerPiece.SourceSign];
+
     /// <summary>Returns the pieces of an outpost the enemy took.</summary>
     public static List<MarkerPiece> ForLost()
         => [MarkerPiece.LostCross];

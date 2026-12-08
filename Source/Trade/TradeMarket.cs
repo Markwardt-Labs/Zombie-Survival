@@ -68,6 +68,13 @@ public static class TradeMarket
     public static float Wobble(int seed, int day, string item)
         => (SeededRandom.From(seed, 730, day, StableHash(item)).Float() * 2f - 1f) * WobbleCap;
 
+    /// <summary>Returns how the prices of a trader's goods stand on a day: the average wobble of the goods, minus to plus the cap, so a stall can show an arrow up or down.</summary>
+    public static float DayMood(int seed, int day, IEnumerable<string> goods)
+    {
+        List<string> list = [.. goods];
+        return list.Count == 0 ? 0f : list.Average(item => Wobble(seed, day, item));
+    }
+
     /// <summary>Returns the price pressure of recent units: scarcity for bought goods raises, glut for sold goods lowers (negative).</summary>
     public static float Pressure(int bought, int sold)
         => Math.Clamp(bought * PressureStep, 0f, PressureCap) - Math.Clamp(sold * PressureStep, 0f, PressureCap);

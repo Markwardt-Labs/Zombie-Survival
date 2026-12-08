@@ -55,6 +55,8 @@ public partial class GameWorld
         HostNinthDay(day);
         BaseDayKind kind = BaseDayRules.Roll(day, Campaign.Base >= 0, lastRaidDay >= day - 1, Campaign.HasProject(BaseProjects.RadioNetwork), TraderRank, WardenRank, SeededRandom.From(Seed, 7071, day).Float(), Campaign.HasProject(BaseProjects.Gatehouse), Campaign.HasProject(BaseProjects.QuietRoom), SpecialistEffects.VisitorBonus(HasSpecialist(Specialist.Scout)));
         BuildingInfo? building = Campaign.Base >= 0 ? City.Buildings[Campaign.Base] : null;
+        baseDayKind = kind;
+        baseDayKindDay = day;
         switch (kind)
         {
             case BaseDayKind.Quiet:

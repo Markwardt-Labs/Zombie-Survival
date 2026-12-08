@@ -22,6 +22,11 @@ public partial class GameWorld
             return;
         }
 
+        if (kind != TrapKind.Bedroll && Campaign.HasProject(BaseProjects.TrapShed) && traps.CountOf(Local.PeerId) >= ProjectGoods.TrapLimit(false))
+        {
+            ShowStation(BaseProjects.TrapShed);
+        }
+
         Local.Bag.TakeOne(slot);
         BagChanged();
         PlaySound("equip", Local.Position, Local.Zone, 0.7f);
@@ -69,6 +74,7 @@ public partial class GameWorld
     private void RingAlarm(TrapState trap)
     {
         BroadcastSound("alarm", trap.Zone, trap.Position);
+        BroadcastFx(trap.Zone, trap.Position, FxKind.AlarmLamp);
         LureZombies(trap.Zone, trap.Position, TrapRules.NoiseRadius, trap.Position, TrapRules.NoisePulse + 4f);
     }
 
@@ -156,7 +162,7 @@ public partial class GameWorld
 
         if (effect.RootSeconds > 0f)
         {
-            zombie.Root(effect.RootSeconds * SkillRules.TrapHold(mechanics));
+            zombie.Root(effect.RootSeconds * SkillRules.TrapHold(mechanics), trap.Kind == TrapKind.Caltrops);
         }
 
         if (zombie.TakeHit(effect.Damage * SkillRules.TrapDamage(mechanics), Vector2.Zero, -1))

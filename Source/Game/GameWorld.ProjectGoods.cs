@@ -35,7 +35,7 @@ public partial class GameWorld
         if (water > 0)
         {
             waterCarry -= water;
-            Manor.Deposit("cleanwater", water);
+            DepositGood("cleanwater", water);
             stored = true;
         }
 
@@ -43,10 +43,10 @@ public partial class GameWorld
         if (scrap > 0)
         {
             scrapCarry -= scrap;
-            Manor.Deposit("scrap", scrap);
+            DepositGood("scrap", scrap);
             if (SeededRandom.From(Seed, 735, (int)(basePlayTime + playTime)).Chance(ProjectGoods.YardPartsChance))
             {
-                Manor.Deposit(SeededRandom.From(Seed, 736, (int)playTime).Pick(["gears", "fittings", "springs"]), 1);
+                DepositGood(SeededRandom.From(Seed, 736, (int)playTime).Pick(["gears", "fittings", "springs"]), 1);
             }
 
             stored = true;
@@ -56,7 +56,7 @@ public partial class GameWorld
         if (herbs > 0)
         {
             herbCarry -= herbs;
-            Manor.Deposit("herbs", herbs);
+            DepositGood("herbs", herbs);
             stored = true;
         }
 
@@ -64,7 +64,7 @@ public partial class GameWorld
         if (honey > 0)
         {
             honeyCarry -= honey;
-            Manor.Deposit("honey", honey);
+            DepositGood("honey", honey);
             stored = true;
         }
 
@@ -72,7 +72,7 @@ public partial class GameWorld
         {
             if (amount > 0)
             {
-                Manor.Deposit(item, amount);
+                DepositGood(item, amount);
                 stored = true;
             }
         }
@@ -85,7 +85,7 @@ public partial class GameWorld
         if (beans > 0)
         {
             beanCarry -= beans;
-            Manor.Deposit("beans", beans);
+            DepositGood("beans", beans);
             stored = true;
         }
 

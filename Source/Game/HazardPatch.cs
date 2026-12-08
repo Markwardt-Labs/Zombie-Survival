@@ -152,11 +152,16 @@ public sealed partial class HazardPatch : Node2D
             float x = (FigureMath.Hash(seed, i, 4) - 0.5f) * Radius * 1.7f;
             float y = (FigureMath.Hash(seed, i, 5) - 0.5f) * Radius * 0.5f;
             float flicker = 0.65f + (0.35f * MathF.Sin((age * 13f) + (i * 2.3f)));
-            float height = (7f + (FigureMath.Hash(seed, i, 6) * 9f)) * flicker * fade;
+            float height = (7f + (FigureMath.Hash(seed, i, 6) * 9f)) * flicker * fade * FireLight.RainShrink(FireLight.Damp);
             float width = 4f + (FigureMath.Hash(seed, i, 7) * 3f);
             DrawRect(new Rect2((int)(x - (width / 2f)), (int)(y - height), (int)width, (int)height), new Color(0.9f, 0.25f, 0.06f, 0.9f * fade));
             DrawRect(new Rect2((int)(x - (width / 2f) + 1f), (int)(y - (height * 0.75f)), (int)(width - 2f), (int)(height * 0.75f)), new Color(1f, 0.6f, 0.1f, 0.95f * fade));
             DrawRect(new Rect2((int)x - 1, (int)(y - (height * 0.4f)), 2, (int)(height * 0.4f)), new Color(1f, 0.92f, 0.5f, fade));
+            if (FireLight.Damp > 0.05f && i % 3 == 0)
+            {
+                float rise = ((age * 8f) + (i * 4f)) % 14f;
+                DrawRect(new Rect2((int)x, (int)(y - height - 3f - rise), 3, 2), new Color(0.88f, 0.9f, 0.92f, 0.5f * fade * Math.Clamp(1f - (rise / 14f), 0f, 1f)));
+            }
         }
     }
 }

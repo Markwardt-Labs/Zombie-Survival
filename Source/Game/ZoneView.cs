@@ -41,6 +41,8 @@ public sealed partial class ZoneView : Node2D
         }
 
         RefreshBaseMarkers();
+        RefreshBaseDressing();
+        RefreshRouteMarks();
     }
 
     public ZoneInfo Zone { get; }

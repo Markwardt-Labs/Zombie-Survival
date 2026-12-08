@@ -31,6 +31,7 @@ internal static partial class DialogueModules
             .Choice("Kitchen cures.", "lore.kitchencure", when: Req.Any(Req.HasAny("ointment", "feverbrew", "poppytea", "nettletea"), Req.Sick, Req.Group(3)))
             .Choice("A feast.", "lore.feasts", when: Req.BaseSet)
             .Choice("The people here.", "lore.neighbours", when: Req.BaseSet)
+            .Choice("Small things, noises and jars.", "lore.tenth")
             .Choice("Back", "lore.last");
         AddLoreNode(b, "lore.eggs", "Eggs eaten raw can turn the stomach, and cooked they are a proper meal. A hen house at the base gives a few with every harvest. Eat them first: they spoil faster than most things in the stash.", [
             (Req.Has("eggs"), "Fry those soon. A fever from a raw egg is a bad way to lose a day."),

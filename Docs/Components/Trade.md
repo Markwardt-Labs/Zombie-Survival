@@ -29,3 +29,11 @@ The campfire kit (`ItemCatalogTrade`, made at a base from 3 planks, 2 cloth and 
 ## Regional specials
 
 `TraderStock` gives each district three goods of its region. `TradePlan.Offers(seed, visit, district, day, chance)` appends one of them as a regular deal (never twice, never the rare deal) with the chance `TraderStock.Chance` (45 percent, 20 more with a trade board, 15 more with a scout); the good turns over every two days. The host prices it with the rest (`GameWorld.PricedOffers`), so all machines see the same list.
+
+## Stall dressing
+
+`TraderActor` dresses the stall from what the world knows (`SocialVisualRules`, `SocialArt`), redone every two seconds: a chalkboard by the stall with an arrow up or down when the day's prices are dear or kind (same reading as the arrow over the stall, `TradeMarket.DayMood`), bunting then a flower pot then a banner for the standing tiers (`StallTier`), a string of rank pennants over the awning for the trader rank, a stack of crates that follows the mean stock (one more for a glut of what is asked, one fewer when goods were bought up lately, a tipped empty crate when scarce, sacks for a glut), the regional special set out on the counter, and an awning tint per district. All of it is cosmetic and derived from the visit, the market memory and the standing, so every machine draws the same.
+
+## Trader mood
+
+`TradeMarket.DayMood` gives the average price wobble of a trader's goods for a day: an arrow over the trader up when dear, down when kind, and a heart from the second rank on.

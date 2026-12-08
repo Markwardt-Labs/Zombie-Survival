@@ -8,11 +8,18 @@ public partial class ZombieActor
 
     private float rootLeft;
 
+    private float lureTurn;
+
+    private bool pricked;
+
     /// <summary>Gets whether the zombie is walking toward a noise or a light.</summary>
     public bool Lured => lureLeft > 0f;
 
     /// <summary>Gets whether a trap holds the zombie in place.</summary>
     public bool Rooted => rootLeft > 0f;
+
+    /// <summary>Gets whether the grip is the spikes of caltrops: the zombie limps and hops instead of struggling against a rope.</summary>
+    public bool Pricked => rootLeft > 0f && pricked;
 
     /// <summary>Draws a wandering zombie to a point: it walks there, waits a moment and then goes back to wandering. A zombie that is chasing someone, an elite or a corpse ignores it.</summary>
     public void Lure(Vector2 point, float seconds)
@@ -20,6 +27,13 @@ public partial class ZombieActor
         if (!Alive || Elite || State != ZombieState.Wander)
         {
             return;
+        }
+
+        if (lureLeft <= 0f)
+        {
+            lureTurn = FigureTellRules.LureTurnSeconds;
+            Face(point.X - Position.X);
+            sprite.Kick(-0.14f, new Vector2(1f, 0f));
         }
 
         lurePoint = point;
@@ -46,8 +60,11 @@ public partial class ZombieActor
     }
 
     /// <summary>Holds the zombie to the ground for some seconds, as a bear trap does.</summary>
-    public void Root(float seconds)
-        => rootLeft = Math.Max(rootLeft, seconds);
+    public void Root(float seconds, bool spikes = false)
+    {
+        rootLeft = Math.Max(rootLeft, seconds);
+        pricked = spikes;
+    }
 
     private void TickGadgetState(float dt)
     {
@@ -70,6 +87,13 @@ public partial class ZombieActor
         }
 
         lureLeft -= dt;
+        if (lureTurn > 0f)
+        {
+            lureTurn -= dt;
+            sprite.Play(AnimClip.Idle);
+            return true;
+        }
+
         if (Position.DistanceTo(lurePoint) < 16f)
         {
             sprite.Play(AnimClip.Idle);

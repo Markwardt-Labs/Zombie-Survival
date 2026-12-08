@@ -154,16 +154,16 @@ public static class ArtLibrary
         => FigureReady(ZombieArt(kind, variant).Key);
 
     /// <summary>Returns the frames of an enemy survivor, uploading them when they were painted in the background.</summary>
-    public static FigureFrames Hostile(HostileKind kind, int variant, District? district = null)
-        => Figure(HostileArt.Key(kind, variant, district), () => HostileArt.Paint(kind, variant, district));
+    public static FigureFrames Hostile(HostileKind kind, int variant, District? district = null, int worn = 0)
+        => Figure(HostileArt.Key(kind, variant, district, worn), () => HostileArt.Paint(kind, variant, district, worn));
 
     /// <summary>Starts painting the frames of an enemy survivor in the background.</summary>
-    public static void PrepareHostile(HostileKind kind, int variant, District? district = null)
-        => PrepareFigure(HostileArt.Key(kind, variant, district), () => HostileArt.Paint(kind, variant, district));
+    public static void PrepareHostile(HostileKind kind, int variant, District? district = null, int worn = 0)
+        => PrepareFigure(HostileArt.Key(kind, variant, district, worn), () => HostileArt.Paint(kind, variant, district, worn));
 
     /// <summary>Returns whether <see cref="Hostile"/> is cheap now.</summary>
-    public static bool HostileReady(HostileKind kind, int variant, District? district = null)
-        => FigureReady(HostileArt.Key(kind, variant, district));
+    public static bool HostileReady(HostileKind kind, int variant, District? district = null, int worn = 0)
+        => FigureReady(HostileArt.Key(kind, variant, district, worn));
 
     /// <summary>Returns the facade of a building, painting it the first time. It is safe on a worker thread: the pixels are painted there and the texture is made when it is first used on the main thread.</summary>
     public static FacadeInfo Facade(BuildingInfo building)

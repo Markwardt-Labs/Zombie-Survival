@@ -12,7 +12,7 @@ namespace Markwardt.ZombieSurvival;
 public sealed record WorldCue(WorldEventKind Kind, string Sound, float Radius, float Seconds, int MinSpawn, int MaxSpawn, float NearMin, float NearMax);
 
 /// <summary>The sixth wave of world events, all of them cues the player hears or sees the effect of with no text: a flare, a train horn, a slamming shutter, breaking glass, a siren, a chorus of dogs and a burst main, plus a dust storm as weather. Nothing announces them.</summary>
-public static class WorldCues
+public static partial class WorldCues
 {
     /// <summary>The seconds a dust storm blows.</summary>
     public static readonly float DustSeconds = 160f;
@@ -59,7 +59,7 @@ public static class WorldCues
 
     /// <summary>Returns the cue of an event kind, or null when it is not a noise cue.</summary>
     public static WorldCue? Of(WorldEventKind kind)
-        => All.FirstOrDefault(c => c.Kind == kind) ?? Seventh.FirstOrDefault(c => c.Kind == kind) ?? Ninth.FirstOrDefault(c => c.Kind == kind);
+        => All.FirstOrDefault(c => c.Kind == kind) ?? Seventh.FirstOrDefault(c => c.Kind == kind) ?? Ninth.FirstOrDefault(c => c.Kind == kind) ?? Tenth.FirstOrDefault(c => c.Kind == kind);
 
     /// <summary>Returns whether a kind is one of the noise cues of the ninth wave.</summary>
     public static bool IsNinth(WorldEventKind kind)

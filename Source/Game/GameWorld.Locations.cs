@@ -110,6 +110,8 @@ public partial class GameWorld
         Discover(DiscoveryFlag.Locations);
         Hud.RefreshLocations();
         UpdateCompass();
+        Hud.PingCompass();
+        Local?.Pulse(TellPulse.Glint);
         return true;
     }
 

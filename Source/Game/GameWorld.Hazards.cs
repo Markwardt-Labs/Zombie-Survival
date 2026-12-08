@@ -4,6 +4,8 @@ public partial class GameWorld
 {
     private readonly List<HazardPatch> hazards = [];
 
+    private float filterLeft;
+
     private readonly Dictionary<int, (float Left, float Tick, float Rate)> poisoned = [];
 
     /// <summary>Gets how far the campaign has come in zombie terms: the number of revealed source groups.</summary>
@@ -110,8 +112,11 @@ public partial class GameWorld
             return;
         }
 
-        Local.Damage(damage * (1f - GearRules.GasProtection(Local.Bag.Worn.Select(w => w?.Id))));
-        Hud.Flash(kind is (int)HazardKind.Gas or (int)HazardKind.Acid ? new Color(0.3f, 0.7f, 0.1f, 0.3f) : new Color(1f, 0.4f, 0.05f, 0.3f));
+        float protection = GearRules.GasProtection(Local.Bag.Worn.Select(w => w?.Id));
+        Local.Damage(damage * (1f - protection));
+        filterLeft = protection > 0f ? 1.6f : 0f;
+        float strength = 1f - (protection * 1.2f);
+        Hud.Flash(kind is (int)HazardKind.Gas or (int)HazardKind.Acid ? new Color(0.3f, 0.7f, 0.1f, 0.3f * strength) : new Color(1f, 0.4f, 0.05f, 0.3f * strength));
         PlaySound("hurt", Local.Position, Local.Zone, 0.5f);
     }
 

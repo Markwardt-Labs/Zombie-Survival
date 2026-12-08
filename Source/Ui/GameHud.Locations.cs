@@ -21,11 +21,15 @@ public partial class GameHud
     public string CompassText => compassLabel.Text;
 
     /// <summary>Points the compass at a direction with the name of the tracked source, or hides it with null.</summary>
-    public void SetCompass(float? angle, string? name)
+    public void SetCompass(float? angle, string? name, LocationKind? kind = null)
     {
-        compass.Point(angle);
+        compass.Point(angle, kind);
         compassLabel.Text = angle == null ? string.Empty : name ?? string.Empty;
     }
+
+    /// <summary>Spreads a ring from the compass for a newly found location.</summary>
+    public void PingCompass()
+        => compass.Ping();
 
     // One known location: its kind icon, name and where it is, what is going on there, and the button that puts it on the compass or takes it off.
     private Control LocationRow(LocationInfo info, string? status = null, Color? statusColor = null, string? detail = null, Color? nameColor = null, string? tooltip = null)

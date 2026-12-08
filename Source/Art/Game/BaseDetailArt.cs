@@ -1,0 +1,212 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>The small painted pieces of the people and the produce of the base: the tools the crew hold at their stations, the produce that flies to the basket at the harvest, and the crate of the garden that fills. Painting is plain CPU work cached per key behind a <see cref="Lazy{T}"/>, so it runs on a worker; the texture is only made, on the main thread, by <see cref="Texture"/>.</summary>
+public static class BaseDetailArt
+{
+    private static readonly int mostTextures = 80;
+
+    private static readonly ConcurrentDictionary<string, Lazy<Image>> images = [];
+
+    private static readonly Dictionary<string, Texture2D> textures = [];
+
+    private static readonly Color wood = new(0.5f, 0.35f, 0.22f);
+
+    private static readonly Color woodDark = new(0.3f, 0.2f, 0.13f);
+
+    private static readonly Color iron = new(0.62f, 0.64f, 0.68f);
+
+    private static readonly Color ironDark = new(0.3f, 0.31f, 0.35f);
+
+    private static readonly Color outline = new(0.08f, 0.06f, 0.05f, 0.9f);
+
+    /// <summary>Returns the key of the tool a survivor holds.</summary>
+    public static string Tool(CrewTool tool)
+        => $"tool:{(int)tool}";
+
+    /// <summary>Returns the key of a piece of produce: 0 a carrot, 1 a cabbage, 2 a tomato.</summary>
+    public static string Produce(int kind)
+        => $"produce:{Math.Abs(kind) % 3}";
+
+    /// <summary>Returns the key of the produce crate of the garden at a fill from 0 (empty) to 3 (heaped).</summary>
+    public static string YieldCrate(int fill)
+        => $"yield:{Math.Clamp(fill, 0, BaseCrewRules.YieldLooks - 1)}";
+
+    /// <summary>Returns the point of the picture a tool is held by, which the figure's hand and the swing turn about.</summary>
+    public static Vector2 Grip(CrewTool tool)
+        => tool switch
+        {
+            CrewTool.Hoe => new Vector2(3f, 16f),
+            CrewTool.Hammer or CrewTool.Wrench => new Vector2(6f, 13f),
+            CrewTool.Ladle => new Vector2(5f, 13f),
+            CrewTool.Clipboard => new Vector2(5f, 11f),
+            _ => new Vector2(4f, 4f),
+        };
+
+    /// <summary>Starts painting an image in the background. Safe on any thread.</summary>
+    public static void Prepare(string key)
+        => WorkerPool.Art.Run(() => Painted(key).Value);
+
+    /// <summary>Starts painting every tool, piece of produce and crate in the background, once the base is taken.</summary>
+    public static void PrepareAll()
+    {
+        foreach (CrewTool tool in Enum.GetValues<CrewTool>().Where(t => t != CrewTool.None))
+        {
+            Prepare(Tool(tool));
+        }
+
+        for (int i = 0; i < 3; i++)
+        {
+            Prepare(Produce(i));
+        }
+
+        for (int fill = 0; fill < BaseCrewRules.YieldLooks; fill++)
+        {
+            Prepare(YieldCrate(fill));
+        }
+    }
+
+    /// <summary>Returns the image of a key, painting it on the spot unless a background job has it.</summary>
+    public static Image ImageOf(string key)
+        => Painted(key).Value;
+
+    /// <summary>Returns the texture of a key, made on the main thread on first use.</summary>
+    public static Texture2D Texture(string key)
+    {
+        if (!textures.TryGetValue(key, out Texture2D? texture))
+        {
+            if (textures.Count >= mostTextures)
+            {
+                textures.Clear();
+            }
+
+            texture = ImageTexture.CreateFromImage(ImageOf(key));
+            textures[key] = texture;
+        }
+
+        return texture;
+    }
+
+    /// <summary>Returns a canvas painted for a key, for tests and galleries.</summary>
+    public static PixelCanvas Paint(string key)
+    {
+        string[] parts = key.Split(':');
+        int number = int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture);
+        return parts[0] switch
+        {
+            "tool" => PaintTool((CrewTool)number),
+            "produce" => PaintProduce(number),
+            _ => PaintCrate(number),
+        };
+    }
+
+    private static Lazy<Image> Painted(string key)
+        => images.GetOrAdd(key, k => new Lazy<Image>(() => Paint(k).Image));
+
+    private static PixelCanvas PaintTool(CrewTool tool)
+    {
+        PixelCanvas c;
+        switch (tool)
+        {
+            case CrewTool.Hoe:
+                c = new PixelCanvas(18, 20);
+                c.Line(3, 16, 12, 3, wood, 2);
+                c.Rect(10, 2, 6, 3, iron);
+                c.Rect(10, 4, 3, 2, ironDark);
+                break;
+            case CrewTool.Hammer:
+                c = new PixelCanvas(12, 16);
+                c.Rect(5, 4, 2, 10, wood);
+                c.Rect(2, 1, 8, 4, iron);
+                c.Rect(2, 4, 8, 1, ironDark);
+                break;
+            case CrewTool.Wrench:
+                c = new PixelCanvas(12, 16);
+                c.Rect(5, 4, 2, 10, iron);
+                c.Rect(3, 1, 6, 4, iron);
+                c.Rect(5, 1, 2, 2, new Color(0f, 0f, 0f, 0f));
+                c.Rect(3, 4, 6, 1, ironDark);
+                break;
+            case CrewTool.Ladle:
+                c = new PixelCanvas(12, 16);
+                c.Rect(5, 4, 1, 10, wood);
+                c.Rect(3, 1, 5, 4, ironDark);
+                c.Rect(4, 2, 3, 2, iron);
+                break;
+            case CrewTool.Bandage:
+                c = new PixelCanvas(10, 8);
+                c.Rect(1, 2, 8, 5, new Color(0.93f, 0.92f, 0.86f));
+                c.Rect(1, 4, 8, 1, new Color(0.78f, 0.76f, 0.7f));
+                c.Rect(4, 3, 2, 3, new Color(0.75f, 0.18f, 0.16f));
+                c.Rect(3, 4, 4, 1, new Color(0.75f, 0.18f, 0.16f));
+                break;
+            case CrewTool.Bowl:
+                c = new PixelCanvas(11, 8);
+                c.Rect(1, 4, 9, 3, wood);
+                c.Rect(2, 7, 7, 1, woodDark);
+                c.Rect(2, 3, 7, 2, new Color(0.78f, 0.52f, 0.22f));
+                c.Rect(3, 2, 2, 1, new Color(0.86f, 0.7f, 0.3f));
+                break;
+            case CrewTool.Clipboard:
+                c = new PixelCanvas(12, 16);
+                c.Rect(1, 1, 9, 13, woodDark);
+                c.Rect(2, 3, 7, 10, new Color(0.9f, 0.88f, 0.8f));
+                c.Rect(3, 0, 5, 3, iron);
+                for (int y = 5; y < 12; y += 2)
+                {
+                    c.Rect(3, y, 5, 1, new Color(0.45f, 0.5f, 0.6f));
+                }
+
+                break;
+            default:
+                c = new PixelCanvas(2, 2);
+                break;
+        }
+
+        c.Outline(outline);
+        return c;
+    }
+
+    private static PixelCanvas PaintProduce(int kind)
+    {
+        PixelCanvas c = new(8, 8);
+        switch (kind)
+        {
+            case 0:
+                c.Polygon([new Vector2I(1, 2), new Vector2I(6, 2), new Vector2I(4, 7)], new Color(0.92f, 0.5f, 0.14f));
+                c.Rect(2, 0, 4, 2, new Color(0.3f, 0.6f, 0.25f));
+                break;
+            case 1:
+                c.Ellipse(1, 1, 6, 6, new Color(0.46f, 0.7f, 0.34f));
+                c.Rect(3, 2, 2, 4, new Color(0.62f, 0.82f, 0.48f));
+                break;
+            default:
+                c.Ellipse(1, 2, 6, 5, new Color(0.82f, 0.18f, 0.14f));
+                c.Rect(3, 1, 2, 1, new Color(0.3f, 0.6f, 0.25f));
+                break;
+        }
+
+        c.Outline(outline);
+        return c;
+    }
+
+    private static PixelCanvas PaintCrate(int fill)
+    {
+        PixelCanvas c = new(18, 16);
+        c.Rect(1, 8, 16, 8, wood);
+        c.Rect(1, 8, 16, 2, new Color(0.62f, 0.45f, 0.28f));
+        c.Rect(1, 12, 16, 1, woodDark);
+        c.Rect(1, 8, 1, 8, woodDark);
+        c.Rect(16, 8, 1, 8, woodDark);
+        Color[] colors = [new Color(0.92f, 0.5f, 0.14f), new Color(0.46f, 0.7f, 0.34f), new Color(0.82f, 0.18f, 0.14f)];
+        int heap = Math.Clamp(fill, 0, 3);
+        for (int i = 0; i < heap * 2; i++)
+        {
+            int x = 2 + ((i * 5) % 12);
+            int y = 8 - (i / 3 * 2) - 2;
+            c.Ellipse(x, Math.Max(0, y), 4, 4, colors[i % 3]);
+        }
+
+        c.Outline(outline);
+        return c;
+    }
+}

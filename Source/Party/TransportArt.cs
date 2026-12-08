@@ -13,12 +13,16 @@ public static class TransportArt
     {
         if (!textures.TryGetValue(ride, out ImageTexture? texture))
         {
-            texture = (ride switch { RideKind.Boat => Boat(), RideKind.Car => Car(false), RideKind.UpgradedCar => Car(true), _ => Handcar() }).ToTexture();
+            texture = Paint(ride).ToTexture();
             textures[ride] = texture;
         }
 
         return texture;
     }
+
+    /// <summary>Returns a canvas painted for a ride, for the props of the base that show the same vehicles parked.</summary>
+    public static PixelCanvas Paint(RideKind ride)
+        => ride switch { RideKind.Boat => Boat(), RideKind.Car => Car(false), RideKind.UpgradedCar => Car(true), _ => Handcar() };
 
     private static PixelCanvas Handcar()
     {

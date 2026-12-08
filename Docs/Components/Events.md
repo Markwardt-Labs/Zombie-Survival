@@ -57,3 +57,11 @@ Eight noises in `WorldCues.Seventh`, chosen like the sixth wave cues with no ann
 ## Ninth wave cues
 
 Ten noises in `WorldCues.Ninth` (a buoy bell, a gate clang, a fiddle, a creaking tower, a crumbling chimney, a wing clap, a school bell, a stuck horn, a rattling can, an owl), announced like the seventh wave cues with no text; each counts for the `ninthcues` feat counter. The base events (toast, funeral bell, scuffle, wedding chime) are cues played at dawn by `BaseEventRules`.
+
+## Prop reactions
+
+Every noise cue, bells, generator hum, wall collapse and carrion crows also show a small prop reaction at their spot on every machine (`WorldScene`, see `Docs/Components/World.md`), so the sound has something to look at.
+
+## Tenth wave cues
+
+Eight noises in `WorldCues.Tenth` (`kettlewhistle`, `bottleroll`, `clockchime`, `manholelid`, `vanecreak`, `tarpflap`, `barrelflare`, `lampbuzz`) come from `WorldCues.AddTenthWeights` from the second group on, with the kettle and clock by day, the lamp and barrel by night and the lid and barrel from midtown out. Each has its own scene in `WorldScene.Tenth.cs`, drawn from rects and lines (steam in a lit window, rolling bottles, a clock face with rings, a lid on a steam plume, a spinning vane, a tarp, a barrel fire and a lamp with moths); the barrel and the lamp are lights that also glow at the screen edge. `tenthcues` counts them for the achievements.

@@ -9,6 +9,13 @@ public static class AftermathRules
     /// <summary>The factor on the size of a raid after the beacon.</summary>
     public static readonly float SizeFactor = 0.6f;
 
+    /// <summary>The seconds before an aftermath raid in which smoke rises over the streets where the dead gather.</summary>
+    public static readonly float SmokeLead = 90f;
+
+    /// <summary>Returns whether smoke shows on the horizon: after the beacon is won, while no raid is on and one is at most <see cref="SmokeLead"/> seconds away.</summary>
+    public static bool SmokeOn(BeaconPhase phase, bool raidActive, float secondsToRaid)
+        => phase == BeaconPhase.Won && !raidActive && secondsToRaid > 0f && secondsToRaid <= SmokeLead;
+
     /// <summary>Returns whether raids come in a phase of the beacon: before it and after it, but not while the final raid itself is on.</summary>
     public static bool RaidsComeIn(BeaconPhase phase)
         => phase != BeaconPhase.Raid;

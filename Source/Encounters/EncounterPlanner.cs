@@ -76,11 +76,12 @@ public static class EncounterPlanner
             }
         }
 
-        PlanNinth(city, zone, plans, keepClear, baseGrid, start, end, index);
+        PlanFinds(city, zone, plans, keepClear, baseGrid, start, end, index, EncounterKind.EggBasket, EncounterKind.MovingBoxes, 961);
+        PlanFinds(city, zone, plans, keepClear, baseGrid, start, end, index + plans.Count, EncounterKind.MovingBoxes, (EncounterKind)255, 9610);
     }
 
-    // Lays the finds of the ninth round on top of the plan, one for every five usual slots, from a stream of their own and clear of what is already planned, so every older encounter keeps its place and its key.
-    private static void PlanNinth(CityMap city, ZoneInfo zone, List<EncounterPlan> plans, List<(float X, float Radius)> keepClear, Lazy<NavGrid> baseGrid, float start, float end, int index)
+    // Lays the finds of a round (the ninth, then the tenth) on top of the plan, one for every five usual slots, from a stream of their own and clear of what is already planned, so every older encounter keeps its place and its key.
+    private static void PlanFinds(CityMap city, ZoneInfo zone, List<EncounterPlan> plans, List<(float X, float Radius)> keepClear, Lazy<NavGrid> baseGrid, float start, float end, int index, EncounterKind first, EncounterKind past, int stream)
     {
         int count = (int)MathF.Round((end - start) / (PerPixels * ExtraEvery));
         if (count <= 0)
@@ -90,7 +91,7 @@ public static class EncounterPlanner
 
         List<(float X, float Radius)> clear = [.. keepClear];
         clear.AddRange(plans.Where(p => p.Zone == zone.Id).Select(p => (p.Anchor.X, ExtraClearance)));
-        SeededRandom random = SeededRandom.From(city.Seed, 961, zone.Id);
+        SeededRandom random = SeededRandom.From(city.Seed, stream, zone.Id);
         float step = (end - start) / count;
         List<EncounterKind> used = [];
         for (int slot = 0; slot < count; slot++)
@@ -101,7 +102,7 @@ public static class EncounterPlanner
             foreach (float offset in offsets)
             {
                 EncounterSite site = new(city, zone, index, start + (slot * step) + offset, clear, baseGrid);
-                List<IEncounter> options = EncounterRegistry.All.Where(e => e.Kind >= EncounterKind.EggBasket && e.Weight(zone.District) > 0f).ToList();
+                List<IEncounter> options = EncounterRegistry.All.Where(e => e.Kind >= first && e.Kind < past && e.Weight(zone.District) > 0f).ToList();
                 while (options.Count > 0 && !placed)
                 {
                     int at = random.Weighted(options.Select(o => o.Weight(zone.District) * (used.Contains(o.Kind) ? 0.3f : 1f)).ToList());

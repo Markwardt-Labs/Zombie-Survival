@@ -3,6 +3,8 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Draws one animated figure standing on its origin, with a contact shadow, and can flip to face left.</summary>
 public sealed partial class ActorSprite : Node2D
 {
+    private readonly Node2D pose = new();
+
     private readonly Sprite2D body = new() { Centered = false };
 
     private readonly Sprite2D shadow = new() { Centered = true };
@@ -33,7 +35,8 @@ public sealed partial class ActorSprite : Node2D
     {
         SetProcess(false);
         AddChild(shadow);
-        AddChild(body);
+        AddChild(pose);
+        pose.AddChild(body);
         shadow.Texture = ArtLibrary.Shadow(22);
         shadow.Position = new Vector2(0, 0);
     }
@@ -80,6 +83,7 @@ public sealed partial class ActorSprite : Node2D
         woundBody = null;
         shadow.Texture = ArtLibrary.Shadow(shadowWidth);
         Show(Clip, time);
+        PlaceBand();
     }
 
     /// <summary>Shows a survivor. If its frames are not painted yet they are painted in the background and the figure keeps what it shows until they are ready (nothing, for a new figure), so a look nobody has seen yet never costs a frame.</summary>
@@ -91,8 +95,8 @@ public sealed partial class ActorSprite : Node2D
         => ShowWhenReady(() => ArtLibrary.PrepareZombie(kind, variant), () => ArtLibrary.ZombieReady(kind, variant), () => ArtLibrary.Zombie(kind, variant), shadowWidth);
 
     /// <summary>Shows an enemy survivor, like <see cref="ShowSurvivor"/>.</summary>
-    public void ShowHostile(HostileKind kind, int variant, int shadowWidth = 22, District? district = null)
-        => ShowWhenReady(() => ArtLibrary.PrepareHostile(kind, variant, district), () => ArtLibrary.HostileReady(kind, variant, district), () => ArtLibrary.Hostile(kind, variant, district), shadowWidth);
+    public void ShowHostile(HostileKind kind, int variant, int shadowWidth = 22, District? district = null, int worn = 0)
+        => ShowWhenReady(() => ArtLibrary.PrepareHostile(kind, variant, district, worn), () => ArtLibrary.HostileReady(kind, variant, district, worn), () => ArtLibrary.Hostile(kind, variant, district, worn), shadowWidth);
 
     public override void _Process(double delta)
     {
@@ -154,7 +158,9 @@ public sealed partial class ActorSprite : Node2D
             return;
         }
 
-        time += delta;
+        time += delta * TimeScale;
+        KeepBand();
+        ApplyPose(delta);
         Show(Clip, time);
     }
 
@@ -226,7 +232,7 @@ public sealed partial class ActorSprite : Node2D
             LayoutWounds();
         }
 
-        body.SelfModulate = NightLift ? FigureLift.Current : Colors.White;
+        body.SelfModulate = (NightLift ? FigureLift.Current : Colors.White) * Tint;
         body.FlipH = !FacingRight;
         float feetX = FacingRight ? frames.Feet.X : list[frame].GetWidth() - frames.Feet.X;
         body.Position = new Vector2(-feetX, -frames.Feet.Y);
@@ -266,7 +272,7 @@ public sealed partial class ActorSprite : Node2D
             {
                 Sprite2D mark = new() { Centered = true };
                 wounds.Add(mark);
-                AddChild(mark);
+                pose.AddChild(mark);
             }
 
             Sprite2D sprite = wounds[i];

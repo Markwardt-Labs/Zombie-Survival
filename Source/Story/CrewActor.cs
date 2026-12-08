@@ -13,8 +13,12 @@ public sealed partial class CrewActor : Node2D
 
     private float actionLeft;
 
-    public CrewActor(GameWorld world, SurvivorMember member, int zone, Vector2 position)
+    private int beat;
+
+    public CrewActor(GameWorld world, SurvivorMember member, int zone, Vector2 position, RoutineActivity activity = RoutineActivity.Chatting)
     {
+        Activity = activity;
+        Trade = member.Trade;
         this.world = world;
         MemberId = member.Id;
         Zone = zone;
@@ -28,6 +32,12 @@ public sealed partial class CrewActor : Node2D
         actionTimer = 4f + (member.Id % 7);
         ZIndex = world.ActorLayer(zone, position);
     }
+
+    /// <summary>Gets what the survivor was doing when the figure was made.</summary>
+    public RoutineActivity Activity { get; }
+
+    /// <summary>Gets the trade of the survivor.</summary>
+    public SurvivorTrade Trade { get; }
 
     /// <summary>Gets the roster id of the survivor.</summary>
     public int MemberId { get; }
@@ -53,11 +63,16 @@ public sealed partial class CrewActor : Node2D
         else
         {
             actionTimer -= dt;
-            if (actionTimer <= 0f && Role is SurvivorRole.Crafter or SurvivorRole.Engineer or SurvivorRole.Farmer)
+            if (actionTimer <= 0f && (RoutinePlan.IsWork(Activity) || Role is SurvivorRole.Crafter or SurvivorRole.Engineer or SurvivorRole.Farmer))
             {
-                actionTimer = 7f + (MemberId % 5);
+                actionTimer = RoutinePlan.IsWork(Activity) ? 4f + (MemberId % 3) : 7f + (MemberId % 5);
                 actionLeft = 1.6f;
                 sprite.Play(AnimClip.Search);
+                string? sound = RoutinePlan.WorkSound(Activity, Role, Trade, beat++);
+                if (sound != null && world.Local.Zone == Zone && world.Local.Position.DistanceTo(Position) < 360f)
+                {
+                    world.PlaySound(sound, Position, Zone, 0.35f);
+                }
             }
             else if (actionTimer <= 0f)
             {

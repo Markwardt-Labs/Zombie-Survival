@@ -103,6 +103,21 @@ public static class WorldEventPlan
             list.Add((WorldEventKind.TradersCaravan, 1.2f));
         }
 
+        if (group >= 2)
+        {
+            list.Add((WorldEventKind.LightningStrike, 1.1f));
+        }
+
+        if (!night)
+        {
+            list.Add((WorldEventKind.Strangers, 1.6f));
+        }
+
+        if (group >= 3 && district >= District.Midtown)
+        {
+            list.Add((WorldEventKind.LooterBand, 1.3f));
+        }
+
         return list;
     }
 

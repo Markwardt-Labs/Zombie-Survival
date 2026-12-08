@@ -34,3 +34,7 @@ The talk breaks off when a zombie that targets the local player is within `Dialo
 ## Multiplayer and saving
 
 Local checks run first and each effect that changes shared state goes to the host with `RpcDialogueEffect(npcId, effectId, arg)` (give, recruit, trust, flags, request, role, hold); the host applies it with the same checks as the normal actions and broadcasts talk counts, trust and flags (`RpcDialogueState`). Trust and flags apply locally at once so the panel stays consistent. `DialogueState` (talk counts, trust, flags, daily service uses) is in `SaveData.Dialogue` and `WelcomeData`; heard rumours are per player (`PlayerSave.Heard`). Old saves load with empty values.
+
+## Third lore page and strangers
+
+`lore.life` (from `lore.more`, `DialogueModules.LoreLife.cs`) holds 16 more topics (sleeping rough, the kinds of raid, crawlers, armor, screamers, tunnels, prices, named weapons, the watchtower, rain barrels, the salvage yard, lightning, looters, strangers, the base's hours, what people say), each with extra lines for trade, skill, standing (`Req.StandingAtLeast`) and deeds (`Req.Deed`). Traders and place keepers greet differently from standing Respected. The `stranger` tree is for the people of the Strangers event. A keeper who trusts the players at level 3 hands over a named weapon once (`named` node in `about.past`).

@@ -360,15 +360,30 @@ public sealed partial class GameWorld : Node2D
         shakeTime = Math.Max(shakeTime, seconds);
     }
 
-    private void UpdateCamera(float dt)
-    {
-        ZoneInfo zone = City.Zones[Local.Zone];
-        Vector2 target = zone.Kind switch
+    private Vector2 CameraTarget(ZoneInfo zone)
+        => zone.Kind switch
         {
             ZoneKind.Street or ZoneKind.Tunnel => new Vector2(CameraRules.Axis(zone.Width, Local.Position.X, CameraRules.ViewSize.X), CityMap.ZoneHeight / 2f),
             ZoneKind.Yard or ZoneKind.Roof => CameraRules.Target(zone.Width, zone.Height, Local.Position, CameraRules.ViewSize, CameraRules.YardLift),
             _ => CameraRules.Target(zone.Width, zone.Height, Local.Position, CameraRules.ViewSize, CameraRules.RoomLift),
         };
+
+    /// <summary>Puts the camera on the local player at once, so the next drawn frame already looks at the right place: the physics tick that snaps the camera after a zone change can run a frame later than the frame the swap shows in.</summary>
+    private void SnapCameraNow()
+    {
+        Vector2 target = CameraTarget(City.Zones[Local.Zone]);
+        cameraSmooth = target;
+        camera.Position = new Vector2(MathF.Round(target.X), MathF.Round(target.Y));
+        camera.Offset = Vector2.Zero;
+        camera.ForceUpdateScroll();
+        lastCameraZone = Local.Zone;
+        snapCamera = false;
+    }
+
+    private void UpdateCamera(float dt)
+    {
+        ZoneInfo zone = City.Zones[Local.Zone];
+        Vector2 target = CameraTarget(zone);
 
         // Anything that moved the camera itself (a zone change) wins over the smoothed centre.
         Vector2 current = camera.Position.DistanceTo(cameraSmooth.Round()) > 1f ? camera.Position : cameraSmooth;
@@ -385,7 +400,9 @@ public sealed partial class GameWorld : Node2D
             }
         }
 
-        camera.Position = new Vector2(MathF.Round(next.X), MathF.Round(next.Y));
+        Vector2 shown = new(MathF.Round(next.X), MathF.Round(next.Y));
+        shake = CameraRules.ClampShake(shown, shake, new Vector2(zone.Width, zone.Height), CameraRules.ViewSize);
+        camera.Position = shown;
         camera.Offset = new Vector2(MathF.Round(shake.X), MathF.Round(shake.Y));
     }
 

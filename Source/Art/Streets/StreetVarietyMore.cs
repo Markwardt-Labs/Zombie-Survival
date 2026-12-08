@@ -194,6 +194,22 @@ internal static class StreetVarietyMore
         c.Outline(StreetPalette.Outline);
     }
 
+    private static readonly string[] adBrands = ["COLA", "BURGER", "LOTTO", "JEANS", "SMILE", "GAS 99", "VOTE", "RADIO"];
+
+    private static readonly string[] adSlogans = ["DRINK UP", "OPEN 24H", "EAT FRESH", "LOW RATES", "YOU WIN", "TRY IT", "BE SEEN", "CALL NOW"];
+
+    private static void AdText(PixelCanvas c, RandomNumberGenerator r, int seed, int x, StreetRamp ad)
+    {
+        string brand = adBrands[seed % adBrands.Length];
+        int room = c.Width - 6 - x;
+        int scale = PixelText.Measure(brand, 2) <= room ? 2 : 1;
+        int width = PixelText.Measure(brand, scale);
+        int centre = x + (room / 2);
+        PixelText.DrawCentered(c, brand, centre, scale == 2 ? 12 : 16, ad.Glint, scale);
+        PixelText.DrawCentered(c, adSlogans[(seed / 3) % adSlogans.Length], centre, 28, ad.Light);
+        c.Rect(centre - (width / 2), 24, width, 1, ad.Dark);
+    }
+
     public static void BillboardAds(PixelCanvas c, RandomNumberGenerator r, int seed)
     {
         int b = Bottom(c);
@@ -213,21 +229,17 @@ internal static class StreetVarietyMore
                 c.Rect(14, 20, 3, 3, StreetPalette.Soot);
                 c.Rect(22, 20, 3, 3, StreetPalette.Soot);
                 c.Rect(15, 27, 10, 2, StreetPalette.Hex(0xc03a34));
-                c.Rect(38, 12, 34, 5, ad.Glint);
-                c.Rect(38, 22, 28, 3, ad.Light);
-                c.Rect(38, 30, 20, 3, ad.Light);
+                AdText(c, r, seed, 36, ad);
                 break;
             case 1:
                 c.Rect(8, 10, 14, 26, StreetPalette.Hex(0xc03a34));
                 c.Rect(8, 10, 14, 4, StreetPalette.Hex(0xd8d0b8));
                 c.Rect(10, 18, 10, 6, StreetPalette.Hex(0xe8e4d8));
-                c.Rect(32, 12, 40, 6, ad.Glint);
-                c.Rect(32, 22, 30, 4, ad.Light);
-                c.Rect(32, 30, 36, 4, ad.Light);
+                AdText(c, r, seed, 28, ad);
                 break;
             default:
-                c.Rect(6, 8, c.Width - 12, 6, ad.Glint);
-                c.Rect(6, 17, c.Width - 24, 4, ad.Light);
+                PixelText.DrawCentered(c, adBrands[seed % adBrands.Length], c.Width / 2, 8, ad.Glint, 2);
+                PixelText.DrawCentered(c, adSlogans[(seed / 3) % adSlogans.Length], c.Width / 2, 20, ad.Light);
                 for (int i = 0; i < 4; i++)
                 {
                     StreetPaint.Slab(c, 8 + (i * 17), 26, 13, 12, StreetRamp.Of(paints[(seed + i) % paints.Length]));

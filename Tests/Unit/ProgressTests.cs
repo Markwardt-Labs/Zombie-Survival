@@ -82,8 +82,8 @@ public class ProgressTests(Node testScene) : TestClass(testScene)
     [Test]
     public void HintsComeInPlanOrderOnceAndNeverMoreThanEveryFourMinutes()
     {
-        HintPlan.All.Count.ShouldBe(60);
-        HintPlan.All.Select(h => h.Id).Distinct().Count().ShouldBe(60);
+        HintPlan.All.Count.ShouldBe(75);
+        HintPlan.All.Select(h => h.Id).Distinct().Count().ShouldBe(75);
         HintPlan.All.ShouldAllBe(h => h.Title.Length > 0 && h.Text.Length > 20);
         Dictionary<PlayStat, int> stats = [];
         HintContext fresh = new(0.2, false, false, stats);

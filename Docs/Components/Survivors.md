@@ -50,3 +50,7 @@ Four specialists (`Specialist`: Scientist, Engineer, Demolitions, Scout) wait in
 A specialist has a fixed job and no role: the scientist runs the labs, the engineer counts as engineer level 2 and is needed for the Handcar Line and Boatyard, demolitions clears rubble and the scout leads through catacombs (the last two are exposed through `GameWorld.HasSpecialist` for the district stages). The People page lists the recruited ones in their own section below the survivors, with no total of how many exist. `Count` is everyone on the roster, `RegularCount` is what the capacity limits and the Survivors counter of the stats count.
 
 An outpost keeper keeps the route alive: see Network in the Campaign doc. The infirmary doubles `MedicHealing`.
+
+## Daily routine
+
+`RoutinePlan` gives every survivor an hour by hour activity from their id, role and trade: cooks at the stove at dawn, farmers, crafters and medics at work through the morning, a meal at noon, an evening of rest and talk, and bed from 21:00 to 5:30 (only half the guards stay up, the others sleep). `GameWorld.RoutineRoom` puts a survivor in the base room of their activity and nobody in a room while they sleep, so the figures in a base room change with the hour. Working figures play the search animation and a work sound now and then (hammering, sewing, cooking, a pail, chopping) while the player is within 360 px. Barks follow the hour (`BarkSituation.Morning`, `Meal`, `Evening`, `NightWatch`) and, from standing Known, the deeds of the players (`Deeds`).

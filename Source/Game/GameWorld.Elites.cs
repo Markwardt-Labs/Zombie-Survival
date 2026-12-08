@@ -64,6 +64,11 @@ public partial class GameWorld
         if (Players.ContainsKey(zombie.LastAttacker))
         {
             List<(string Id, int Count)> drops = ElitePlan.Loot(zombie.Kind, Seed);
+            if (ClaimLegend(LegendaryRules.EliteDrop(zombie.Kind)) is { } legend)
+            {
+                drops.Add(legend);
+            }
+
             string json = JsonSerializer.Serialize(drops.Select(d => new[] { d.Id, d.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) }).ToList());
             if (zombie.LastAttacker == Multiplayer.GetUniqueId())
             {

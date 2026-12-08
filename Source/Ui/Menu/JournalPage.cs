@@ -16,31 +16,60 @@ public sealed class JournalPage(MenuContext context) : MenuPage(context)
     /// <inheritdoc/>
     public override Control Build()
     {
-        HBoxContainer page = Row(10);
-        VBoxContainer side = Stack(2);
-        side.CustomMinimumSize = new Vector2(Compact ? 84 : 118, 0);
+        BoxContainer page = Compact ? Stack(3) : Row(10);
+        Container side;
+        if (Compact)
+        {
+            HFlowContainer chips = new();
+            chips.AddThemeConstantOverride("h_separation", 2);
+            chips.AddThemeConstantOverride("v_separation", 2);
+            side = chips;
+        }
+        else
+        {
+            VBoxContainer column = Stack(2);
+            column.CustomMinimumSize = new Vector2(118, 0);
+            side = column;
+        }
+
         int current = Hud.ShownSection(Hud.JournalPage);
         foreach (int section in DiscoveryRules.VisibleSections(World.Discoveries))
         {
             int target = section;
-            Button button = UiKit.Button(Label(section), () => Hud.SetJournalPage(target), 0, 22);
+            Button button = UiKit.Button(Label(section), () => Hud.SetJournalPage(target), 0, Compact ? 18 : 22);
             button.Alignment = HorizontalAlignment.Left;
-            button.ClipText = true;
+            button.ClipText = !Compact;
             MenuTheme.Selected(button, current == section);
             side.AddChild(button);
         }
 
         page.AddChild(side);
-        Control content = current switch
+        float shown = MenuMetrics.PageWidth;
+        if (!Compact && shown > 0f)
         {
-            0 => Hud.BuildRequests(),
-            1 => Hud.BuildNotes(),
-            2 => Hud.BuildStats(),
-            3 => Hud.BuildAwards(),
-            4 => Hud.BuildHints(),
-            5 => Hud.BuildRadio(),
-            _ => Hud.BuildContractsTab(),
-        };
+            // The list beside the content takes its width off what the content may use.
+            MenuMetrics.PageWidth = Math.Max(160f, shown - 118f - 10f);
+        }
+
+        Control content;
+        try
+        {
+            content = current switch
+            {
+                0 => Hud.BuildRequests(),
+                1 => Hud.BuildNotes(),
+                2 => Hud.BuildStats(),
+                3 => Hud.BuildAwards(),
+                4 => Hud.BuildHints(),
+                5 => Hud.BuildRadio(),
+                _ => Hud.BuildContractsTab(),
+            };
+        }
+        finally
+        {
+            MenuMetrics.PageWidth = shown;
+        }
+
         content.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         if (content is not ScrollContainer && current is not (1 or 5))
         {

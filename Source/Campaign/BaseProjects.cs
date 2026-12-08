@@ -84,6 +84,18 @@ public static class BaseProjects
     /// <summary>Gets the id of the bunk room: two more survivors fit in the base.</summary>
     public static readonly string BunkRoom = "bunkroom";
 
+    /// <summary>Gets the id of the watchtower: the journal map tells how thick the dead are in the districts the players have walked.</summary>
+    public static readonly string Watchtower = "watchtower";
+
+    /// <summary>Gets the id of the rain barrel network: more clean water with every harvest, much more in the rain.</summary>
+    public static readonly string RainNetwork = "rainnetwork";
+
+    /// <summary>Gets the id of the salvage yard: scrap and a few parts from the wrecks people tow in.</summary>
+    public static readonly string SalvageYard = "salvageyard";
+
+    /// <summary>Gets the id of the sentry bell: the base hears a raid coming ten seconds earlier.</summary>
+    public static readonly string SentryBell = "sentrybell";
+
     public static readonly string BeaconTower = "beacontower";
 
     public static readonly string SirenArray = "sirenarray";
@@ -123,6 +135,10 @@ public static class BaseProjects
         new() { Id = RepairRack, Name = "Repair Rack", Requires = SourceKind.Parts, NeedsProject = Workbench, Optional = true, Description = "Vises, files and a rack of spare grips. Repairs at the bench cost one scrap, and repair kits restore a quarter more.", Cost = new() { ["planks"] = 4, ["scrap"] = 5, ["nails"] = 4, ["tape"] = 2 } },
         new() { Id = Kennel, Name = "Kennel", Requires = SourceKind.Food, NeedsProject = Kitchen, Optional = true, Description = "Straw, a roof and a water bowl by the gate. Every fed guard dog counts for twice the raid defense.", Cost = new() { ["planks"] = 5, ["nails"] = 4, ["scrap"] = 2, ["rope"] = 2 } },
         new() { Id = BunkRoom, Name = "Bunk Room", Requires = SourceKind.Materials, NeedsProject = Windows, Optional = true, Description = "Stacked bunks in a back room. Two more survivors fit in the base.", Cost = new() { ["planks"] = 6, ["cloth"] = 8, ["nails"] = 4, ["rope"] = 2 } },
+        new() { Id = Watchtower, Name = "Watchtower", Requires = SourceKind.Materials, NeedsProject = Lookout, Optional = true, Description = "A tall frame over the roofline with a spyglass. The journal map tells how thick the dead are in every district you have walked (defense +1).", Cost = new() { ["planks"] = 8, ["nails"] = 6, ["rope"] = 3, ["scrap"] = 3, ["glass"] = 2 }, Defense = 1 },
+        new() { Id = RainNetwork, Name = "Rain Barrel Network", Requires = SourceKind.Water, NeedsProject = RainCollector, Optional = true, Description = "Barrels at every downspout joined by hose. Clean water comes in with every harvest, three times as fast in the rain.", Cost = new() { ["planks"] = 4, ["fittings"] = 4, ["scrap"] = 4, ["tape"] = 3 } },
+        new() { Id = SalvageYard, Name = "Salvage Yard", Requires = SourceKind.Parts, NeedsProject = Workbench, Optional = true, Description = "A fenced corner where wrecks are stripped. A little scrap with every harvest, and now and then a gear or a fitting.", Cost = new() { ["planks"] = 5, ["scrap"] = 6, ["nails"] = 4, ["rope"] = 2, ["sheet"] = 1 } },
+        new() { Id = SentryBell, Name = "Sentry Bell", Requires = SourceKind.Materials, NeedsProject = WatchPost, Optional = true, Description = "A ship's bell on the roof, rung by whoever sees them first. Everyone hears a raid coming ten seconds sooner.", Cost = new() { ["planks"] = 3, ["scrap"] = 4, ["rope"] = 2, ["nails"] = 3 } },
         new() { Id = BeaconTower, Name = "Beacon Tower", Requires = SourceKind.HeavyConstruction, Description = "The tower of the beacon. A huge project that draws raiders.", Cost = new() { ["bricks"] = 12, ["sheet"] = 7, ["scrap"] = 14, ["gears"] = 6 }, Threat = 4 },
         new() { Id = SirenArray, Name = "Siren Array", Requires = SourceKind.AlarmHardware, Description = "The siren and signal of the beacon. A huge project that draws raiders.", Cost = new() { ["electronics"] = 8, ["wire"] = 8, ["gears"] = 5, ["sheet"] = 3 }, Threat = 4 },
         new() { Id = BeaconLink, Name = "Beacon Power Link", Requires = SourceKind.BeaconPower, Description = "Feeds the beacon its power. A huge project that draws raiders.", Cost = new() { ["electronics"] = 8, ["wire"] = 8, ["battery"] = 8, ["fittings"] = 5 }, Threat = 4 },

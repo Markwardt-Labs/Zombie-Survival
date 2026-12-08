@@ -56,6 +56,7 @@ public partial class GameWorld
         }
 
         BagChanged();
+        Barter.Add(new BarterEntry(DayNumber, trader.Name, offer.Give.Item, offer.Give.Count, offer.Ask.ToList()));
         PlaySound("pickup", Local.Position, Local.Zone, 0.7f);
         if (IsHost)
         {
@@ -195,7 +196,7 @@ public partial class GameWorld
             Name = TradeRules.NameOf(Seed, visit, look.Female),
             LookCode = (look with { Accessory = 0 }).Encode(),
             Left = WorldEventPlan.TraderStay(caravan),
-            Offers = ContractRules.Discount(TradePlan.Offers(Seed, visit, zone.District), Contracts.Level),
+            Offers = PricedOffers(visit, zone.District),
         };
         BroadcastTrader();
     }
@@ -248,6 +249,7 @@ public partial class GameWorld
         if (refusal == null && offer != null)
         {
             offer.Stock--;
+            NoteDeal(offer);
             SendGrant(peer, offer.Give.Item, offer.Give.Count);
             BroadcastTrader();
             return;

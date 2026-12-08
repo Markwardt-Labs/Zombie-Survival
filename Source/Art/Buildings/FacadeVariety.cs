@@ -23,6 +23,7 @@ internal static partial class FacadeVariety
 
         RandomNumberGenerator r = new() { Seed = ((ulong)(uint)f.Seed * 2246822519UL) + 99UL };
         r.Randi();
+        RoofShape(f);
         Rooftop(f, r);
         Posters(f, r);
         Graffiti(f, r);
@@ -35,6 +36,7 @@ internal static partial class FacadeVariety
         Awnings(f, more);
         Shutters(f, more);
         WallLamp(f, more);
+        ThirdPass(f);
     }
 
     private static bool Plain(FacadeContext f, int x, int y, int w, int h)

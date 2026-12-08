@@ -17,7 +17,7 @@ public partial class GameWorld
             return;
         }
 
-        if (!TrapRules.CanPlace(traps.CountOf(Local.PeerId)))
+        if (kind == TrapKind.Bedroll ? !BedrollRules.CanLayIn(zone.Kind) || traps.BedrollOf(Local.PeerId) != null || !BedrollRules.Quiet(NearestAwakeZombie()) : !TrapRules.CanPlace(traps.CountOf(Local.PeerId)))
         {
             return;
         }
@@ -82,6 +82,17 @@ public partial class GameWorld
                 else if ((int)(before / TrapRules.NoisePulse) != (int)(trap.Timer / TrapRules.NoisePulse))
                 {
                     RingAlarm(trap);
+                }
+
+                continue;
+            }
+
+            if (trap.Kind == TrapKind.Bedroll)
+            {
+                if (ZombiesInZone(trap.Zone).Any(z => BedrollRules.Finds(trap.Position, z.Position, z.State)))
+                {
+                    BroadcastSound("rustle", trap.Zone, trap.Position);
+                    RemoveTrap(trap);
                 }
 
                 continue;
@@ -176,24 +187,31 @@ public partial class GameWorld
         }
 
         int id = trap.Id;
+        if (trap.Kind == TrapKind.Bedroll)
+        {
+            return BedrollInteraction(trap);
+        }
+
         string name = ItemCatalog.Get(TrapRules.ItemOf(trap.Kind)).Name.ToLowerInvariant();
         return new Interaction
         {
             Prompt = $"E  Pick up the {name}",
             Icon = ActionIcon.Take,
             Anchor = new ActionAnchor(trap.Position, 10f),
-            Primary = () =>
-            {
-                if (IsHost)
-                {
-                    HostPickupTrap(Local.PeerId, id);
-                }
-                else
-                {
-                    RpcId(1, nameof(RpcPickupTrap), id);
-                }
-            },
+            Primary = () => PickUpTrap(id),
         };
+    }
+
+    private void PickUpTrap(int id)
+    {
+        if (IsHost)
+        {
+            HostPickupTrap(Local.PeerId, id);
+        }
+        else
+        {
+            RpcId(1, nameof(RpcPickupTrap), id);
+        }
     }
 
     private void SyncTrapVisuals()

@@ -1,0 +1,67 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>A stranger shown in a street: stands, turns toward a player who comes near and, in a party, now and then searches. Only a figure that can be talked to, so it has no effect on the game.</summary>
+public sealed partial class StrangerActor : Node2D
+{
+    private readonly ActorSprite sprite = new();
+
+    private readonly GameWorld world;
+
+    private float checkTimer;
+
+    private float actionTimer;
+
+    private float actionLeft;
+
+    /// <summary>Creates the figure of a stranger.</summary>
+    public StrangerActor(GameWorld world, StrangerSpot spot)
+    {
+        this.world = world;
+        Spot = spot;
+        Position = spot.Position;
+        Name = $"Stranger{spot.Id}";
+        AddChild(sprite);
+        sprite.ShowSurvivor(SurvivorLook.Decode(spot.LookCode), WeaponStyle.None);
+        sprite.Face(spot.Id % 2 == 0);
+        sprite.Step(spot.Id * 0.31f);
+        actionTimer = 3f + (spot.Id % 5);
+        ZIndex = world.ActorLayer(spot.Zone, spot.Position);
+    }
+
+    /// <summary>Gets who they are.</summary>
+    public StrangerSpot Spot { get; }
+
+    /// <inheritdoc />
+    public override void _Process(double delta)
+    {
+        float dt = (float)delta;
+        if (actionLeft > 0f)
+        {
+            actionLeft -= dt;
+            if (actionLeft <= 0f)
+            {
+                sprite.Play(AnimClip.Idle);
+            }
+        }
+        else if (Spot.Party)
+        {
+            actionTimer -= dt;
+            if (actionTimer <= 0f)
+            {
+                actionTimer = 6f + (Spot.Id % 4);
+                actionLeft = 1.6f;
+                sprite.Play(AnimClip.Search);
+            }
+        }
+
+        checkTimer -= dt;
+        if (checkTimer <= 0f)
+        {
+            checkTimer = 0.4f;
+            if (world.Local.Zone == Spot.Zone && world.Local.Position.DistanceTo(Position) < 160f)
+            {
+                sprite.Face(world.Local.Position.X >= Position.X);
+            }
+        }
+    }
+}

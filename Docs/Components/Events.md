@@ -24,6 +24,10 @@ The host waits 200 s after a world starts, then 240 to 540 s after each event (`
 - Traders caravan (from group 3, by day, instant): a trader visit starts near the anchor and stays 1.5 times as long (`WorldEventPlan.TraderStay`), with a bell and a crowd murmur and a few of the dead drawn to the noise. It does nothing while a trader is already out.
 - Refugees: three abandoned duffel bags or suitcases lie along the street with zombies behind them (`LootTable.Belongings`, held E for 1.8 s).
 
+- Lightning strike (from group 2, instant): a bolt hits a point of the street 260 to 620 px from the anchor with thunder, sparks and a burning patch (`GadgetRules.ThrowMolotov`) that draws the dead (`GameWorld.EventsLiving.cs`).
+- Looter band (from group 3 in Midtown or later, instant): a wreck, a cargo crate and two to four hostile survivors; one band at a time.
+- Strangers (daytime only, instant): a lone survivor or a party of two or three (`StrangerPlan`, ids from 3000, `GameWorld.Strangers.cs`) stand in a street near the anchor for 9 minutes. They can only be talked to (`DialogueKind.Stranger`, the `stranger` tree), never recruited or hurt, are drawn by `StrangerActor`, synced with `RpcStrangers` and `RpcStrangersGone` and not saved. A first talk counts for the feats.
+
 Fog, Heatwave and Thunderstorm are timed weather (`WorldEventPlan.IsWeather`), saved like Storm; rain barrels fill during any rain (`WorldEventPlan.Rains`).
 
 Weather eases in and out over 4 s. `LightRig.SetWeather` carries the tint and gloom (halved indoors), and `GameWorld.EventDetect` and `EventStamina` feed `ZombieActor` and `PlayerActor`.

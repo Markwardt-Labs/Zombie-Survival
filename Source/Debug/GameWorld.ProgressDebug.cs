@@ -41,6 +41,23 @@ public partial class GameWorld
         Campaign.Crafted = 9;
     }
 
+    /// <summary>Reads every note, shows every hint and earns every award, for checking the long journal lists in automated runs.</summary>
+    public void DebugFillJournal()
+    {
+        for (int i = 0; i < NoteCatalog.Count; i++)
+        {
+            Journal.Add(i);
+        }
+
+        foreach (Hint hint in HintPlan.All)
+        {
+            Progress.ShowHint(hint.Id);
+        }
+
+        achievements.UnionWith(AchievementCatalog.All.Select(a => a.Id));
+        Hud.RefreshJournal();
+    }
+
     /// <summary>Marks the first hints as shown and offers the next, for automated runs. Returns whether one was offered.</summary>
     public bool DebugHints(int shown)
     {

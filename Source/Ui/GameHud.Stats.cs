@@ -21,8 +21,9 @@ public partial class GameHud
     {
         IReadOnlyDictionary<PlayStat, int> stats = world.Campaign.Stats;
         ProgressStats progress = world.Progress;
-        HBoxContainer columns = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(524), 0) };
-        columns.AddThemeConstantOverride("separation", 18);
+        BoxContainer columns = MenuMetrics.Compact ? new VBoxContainer() : new HBoxContainer();
+        columns.CustomMinimumSize = new Vector2(MenuMetrics.Fit(524), 0);
+        columns.AddThemeConstantOverride("separation", MenuMetrics.Compact ? 6 : 18);
         GridContainer left = new() { Columns = 2 };
         left.AddThemeConstantOverride("h_separation", 14);
         left.AddThemeConstantOverride("v_separation", 1);
@@ -30,7 +31,7 @@ public partial class GameHud
         foreach ((string label, string value) in rows)
         {
             Label name = UiKit.Label(label, 11, UiKit.Muted);
-            name.CustomMinimumSize = new Vector2(150, 0);
+            name.CustomMinimumSize = new Vector2(MenuMetrics.Compact ? 120 : 150, 0);
             left.AddChild(name);
             left.AddChild(UiKit.Label(value, 11, UiKit.Text));
         }
@@ -38,7 +39,7 @@ public partial class GameHud
         columns.AddChild(left);
         if (progress.KindKills.Count > 0)
         {
-            VBoxContainer right = new() { CustomMinimumSize = new Vector2(190, 0) };
+            VBoxContainer right = new() { CustomMinimumSize = new Vector2(MenuMetrics.Compact ? 0 : 190, 0) };
             right.AddThemeConstantOverride("separation", 1);
             right.AddChild(UiKit.Label("Zombies by kind", 11, UiKit.Accent, true));
             foreach (KeyValuePair<ZombieKind, int> pair in progress.KindKills.OrderByDescending(k => k.Value))
@@ -69,10 +70,7 @@ public partial class GameHud
         VBoxContainer list = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(524), 0) };
         list.AddThemeConstantOverride("separation", 2);
         List<Achievement> earned = AchievementCatalog.All.Where(a => world.Achievements.Contains(a.Id)).ToList();
-        if (earned.Count == 0)
-        {
-            list.AddChild(UiKit.Label("Nothing earned yet.", 11, UiKit.Muted));
-        }
+        list.AddChild(UiKit.Label(earned.Count == 0 ? "Nothing earned yet." : $"{earned.Count} earned.", 10, UiKit.Muted));
 
         foreach (Achievement achievement in earned)
         {
@@ -82,9 +80,11 @@ public partial class GameHud
             mark.CustomMinimumSize = new Vector2(10, 0);
             line.AddChild(mark);
             Label name = UiKit.Label(achievement.Name, 12, goldColor, true);
-            name.CustomMinimumSize = new Vector2(150, 0);
+            name.CustomMinimumSize = new Vector2(MenuMetrics.Compact ? 120 : 150, 0);
             line.AddChild(name);
             Label description = UiKit.Label(achievement.Description, 10, UiKit.Text);
+            description.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            description.CustomMinimumSize = new Vector2(40, 0);
             description.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             line.AddChild(description);
             list.AddChild(line);

@@ -10,6 +10,8 @@ public sealed partial class ModalPanel : Control
 
     private static readonly float minimumScrollHeight = 80f;
 
+    private static readonly float chromeWidth = 72f;
+
     private readonly Func<ModalPanel, Control> build;
 
     private readonly string title;
@@ -88,6 +90,14 @@ public sealed partial class ModalPanel : Control
         return room >= contentHeight ? contentHeight : Math.Max(room, Math.Min(contentHeight, minimumScrollHeight));
     }
 
+    /// <summary>Returns the width the content of a panel can have at the interface size in use: the interface width less the margin, the frame and the scroll bar. Builders lower their fixed widths to it (<see cref="MenuMetrics.Fit"/>), so a small interface wraps text instead of clipping buttons.</summary>
+    public static float ContentRoom()
+        => Engine.GetMainLoop() is SceneTree tree ? ContentRoom(InterfaceLayer.LogicalOf(tree.Root)) : 0f;
+
+    /// <summary>Returns the content width for an interface of a size.</summary>
+    public static float ContentRoom(Vector2 logical)
+        => Math.Max(240f, logical.X - screenMargin - chromeWidth);
+
     public override void _Process(double delta)
     {
         Vector2 screen = Size;
@@ -116,7 +126,16 @@ public sealed partial class ModalPanel : Control
             content.QueueFree();
         }
 
-        content = build(this);
+        MenuMetrics.PageWidth = ContentRoom();
+        try
+        {
+            content = build(this);
+        }
+        finally
+        {
+            MenuMetrics.PageWidth = 0f;
+        }
+
         content.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         scroll.AddChild(content);
         scroll.CustomMinimumSize = new Vector2(0f, scroll.CustomMinimumSize.Y);

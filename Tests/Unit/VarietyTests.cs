@@ -38,7 +38,7 @@ public class VarietyTests(Node testScene) : TestClass(testScene)
 
         foreach (string id in InteriorGenerator.VarietyLayoutIds())
         {
-            PropCatalog.VarietyIds.ShouldContain(id);
+            PropCatalog.VarietyIds.Concat(PropCatalog.ThirdIds).ShouldContain(id);
         }
 
         InteriorGenerator.VarietyPoolKeys().Count(k => k.Contains(':', StringComparison.Ordinal)).ShouldBeGreaterThanOrEqualTo(20);

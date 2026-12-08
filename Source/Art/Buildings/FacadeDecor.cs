@@ -79,7 +79,7 @@ internal static class FacadeDecor
         f.EndPart(rngState);
     }
 
-    /// <summary>A painted wooden or metal sign board with the business name; letters drop out with ruin.</summary>
+    /// <summary>A painted wooden or metal sign board with the business name; a few letters drop out with ruin (see <see cref="SignDamage"/>).</summary>
     public static void SignBoard(FacadeContext f, int x, int y, int w, int h, Ramp board, Color text, string name, bool rim = true, int maxScale = 2)
     {
         FacadeCanvas c = f.C;
@@ -95,8 +95,7 @@ internal static class FacadeDecor
         }
 
         int pad = rim && h >= 9 ? 3 : 2;
-        int ruin = f.Ruin;
-        PixelFont.DrawFit(c, name, x + pad, y + pad, w - (2 * pad), h - (2 * pad), text, maxScale, i => ruin >= 2 && FacadeCanvas.Hash(i, 11, f.Seed) % 100 < ruin * 9);
+        PixelFont.DrawFit(c, name, x + pad, y + pad, w - (2 * pad), h - (2 * pad), text, maxScale, SignDamage.Skip(name, f.Ruin, f.Seed));
         for (int px = x + 2; px < x + w - 2; px += 7)
         {
             c.Set(px, y + 1, board.Dark);
@@ -125,7 +124,7 @@ internal static class FacadeDecor
         c.Rect(x, y, w, 1, back.Lightened(0.15f));
         bool broken = f.Ruined(0.25f);
         Color tube = glow.Darkened(0.65f).Mixed(new Color(0.3f, 0.3f, 0.34f), 0.4f);
-        PixelFont.DrawFit(c, name, x + 2, y + 2, w - 4, h - 4, tube, 2, broken ? i => i % 3 == 1 : null);
+        PixelFont.DrawFit(c, name, x + 2, y + 2, w - 4, h - 4, tube, 2, broken ? SignDamage.Skip(name, 3, f.Seed) : null);
         f.Use(x - 1, y - 1, w + 2, h + 2);
         f.SignY = y;
     }

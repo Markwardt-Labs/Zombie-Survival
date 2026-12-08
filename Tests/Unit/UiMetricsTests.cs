@@ -110,4 +110,37 @@ public class UiMetricsTests(Node testScene) : TestClass(testScene)
         ModalPanel.FitScale(new Vector2(500f, 450f), logical).ShouldBe(ModalPanel.MinimumScale);
         ModalPanel.FitScale(new Vector2(500f, 450f), baseSize).ShouldBeGreaterThan(0.75f);
     }
+
+    [Test]
+    public void ABlockShrinksOnlyWhenTheParentIsSmallerThanTheDesign()
+    {
+        UiMetrics.FitScale(baseSize, baseSize).ShouldBe(1f);
+        UiMetrics.FitScale(new Vector2(1280f, 540f), baseSize).ShouldBe(1f);
+        UiMetrics.FitScale(new Vector2(512f, 288f), baseSize).ShouldBe(0.8f);
+        UiMetrics.FitScale(new Vector2(1024f / 2.4f, 768f / 2.4f), baseSize).ShouldBe((1024f / 2.4f) / 640f, 0.0001f);
+        UiMetrics.FitScale(Vector2.Zero, baseSize).ShouldBe(1f);
+        float shrunk = UiMetrics.FitScale(new Vector2(426f, 240f), baseSize);
+        (baseSize * shrunk).X.ShouldBeLessThanOrEqualTo(426f);
+        (baseSize * shrunk).Y.ShouldBeLessThanOrEqualTo(240f);
+    }
+
+    [Test]
+    public void AShrunkBlockIsCentredByItsDrawnSize()
+    {
+        Vector2 parent = new(426f, 240f);
+        float scale = UiMetrics.FitScale(parent, baseSize);
+        Vector2 offset = UiMetrics.DockOffset(parent, baseSize * scale, DockAlign.Center, DockAlign.Center);
+        (offset + (baseSize * scale / 2f)).X.ShouldBe(parent.X / 2f, 1f);
+        (offset + (baseSize * scale / 2f)).Y.ShouldBe(parent.Y / 2f, 1f);
+    }
+
+    [Test]
+    public void TheCharacterEditorPicksItsLayoutFromTheRoomItHas()
+    {
+        CharacterEditor.LayoutFor(1000f).ShouldBe((false, false));
+        CharacterEditor.LayoutFor(560f).ShouldBe((true, false));
+        CharacterEditor.LayoutFor(432f).ShouldBe((true, true));
+        CharacterEditor.LayoutFor(ModalPanel.ContentRoom(new Vector2(640f, 360f))).Compact.ShouldBeTrue();
+        CharacterEditor.LayoutFor(ModalPanel.ContentRoom(new Vector2(1280f, 540f))).ShouldBe((false, false));
+    }
 }

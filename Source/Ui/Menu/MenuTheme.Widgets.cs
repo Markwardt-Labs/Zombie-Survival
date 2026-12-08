@@ -99,7 +99,7 @@ public static partial class MenuTheme
         Button button = new()
         {
             Icon = MenuIcons.Of(tab),
-            Text = showName ? (hint.Length > 0 ? $"{title} {hint}" : title) : string.Empty,
+            Text = showName ? (hint.Length > 0 ? $"{title} [{hint}]" : title) : string.Empty,
             FocusMode = Control.FocusModeEnum.None,
             ToggleMode = false,
             ExpandIcon = false,

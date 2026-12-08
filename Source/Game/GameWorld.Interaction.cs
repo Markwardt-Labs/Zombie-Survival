@@ -163,6 +163,11 @@ public partial class GameWorld
             }
         }
 
+        if (StrangerInteraction(zone, position) is { } stranger)
+        {
+            return stranger;
+        }
+
         if (EventInteraction(zone, position) is { } eventSite)
         {
             return eventSite;

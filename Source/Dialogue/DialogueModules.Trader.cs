@@ -18,6 +18,9 @@ internal static partial class DialogueModules
         b.Node("start")
             .OnEnter(Fx.Flag("trader.met"))
             .Say(Req.ZombiesNear, "Not now, not now, with those things about. Make it quick.", 4)
+            .Say(Req.All(Req.Met, Req.StandingAtLeast(StandingTier.Renowned)), "{player}! They tell stories about you in the next street. For you, a fair hand. What will it be?", 3)
+            .Say(Req.All(Req.Met, Req.StandingAtLeast(StandingTier.Trusted)), "Friends of the base get a fair hand here, {player}. What will it be?", 3)
+            .Say(Req.All(Req.Met, Req.StandingAtLeast(StandingTier.Respected)), "Back again. People speak well of you. What will it be?", 3)
             .Say("Step up. I am {name}. What will it be?")
             .Voice(
                 "Step up, step up! I am {name}, wandering trader. Fair deals for honest folk.",

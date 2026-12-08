@@ -54,6 +54,10 @@ public static class UiMetrics
         return new Rect2(((Logical(window, pixelScale) - size) / 2f).Max(Vector2.Zero), size);
     }
 
+    /// <summary>Returns the scale, never above one, that makes a design block fit the available room.</summary>
+    public static float FitScale(Vector2 available, Vector2 design)
+        => design.X <= 0f || design.Y <= 0f || available.X <= 0f || available.Y <= 0f ? 1f : Math.Min(1f, Math.Min(available.X / design.X, available.Y / design.Y));
+
     /// <summary>Returns how far a block laid out for the base canvas moves so it sits against an edge or the centre of a parent of another size.</summary>
     public static Vector2 DockOffset(Vector2 parent, Vector2 design, DockAlign horizontal, DockAlign vertical)
         => new(Along(parent.X, design.X, horizontal), Along(parent.Y, design.Y, vertical));

@@ -69,6 +69,14 @@ internal static class PixelFont
             }
         }
 
+        if (height < (2 * Height) + 1)
+        {
+            // A board one line high is never cut or squeezed: the name is shortened to fit.
+            string fitted = FacadeNames.Fit(text, width);
+            Draw(canvas, fitted, x + ((width - Measure(fitted)) / 2), y + ((height - Height) / 2), color, 1, skip);
+            return;
+        }
+
         int split = text.LastIndexOf(' ', Math.Min(text.Length - 1, (text.Length / 2) + 3));
         if (split <= 0)
         {
@@ -77,13 +85,13 @@ internal static class PixelFont
 
         if (split <= 0)
         {
-            int textWidth = Measure(text);
-            Draw(canvas, text, x + ((width - textWidth) / 2), y + ((height - Height) / 2), color, 1, skip);
+            string single = FacadeNames.Fit(text, width);
+            Draw(canvas, single, x + ((width - Measure(single)) / 2), y + ((height - Height) / 2), color, 1, skip);
             return;
         }
 
-        string first = text[..split];
-        string second = text[(split + 1)..];
+        string first = FacadeNames.Fit(text[..split], width);
+        string second = FacadeNames.Fit(text[(split + 1)..], width);
         int gap = Math.Max(1, (height - (2 * Height)) / 3);
         int top = y + ((height - (2 * Height) - gap) / 2);
         Draw(canvas, first, x + ((width - Measure(first)) / 2), top, color, 1, skip);

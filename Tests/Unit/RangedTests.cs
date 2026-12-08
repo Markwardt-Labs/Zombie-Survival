@@ -19,7 +19,7 @@ public class RangedTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheBallisticsTableMatchesTheDesign()
     {
-        RangedRules.All.Count.ShouldBe(9);
+        RangedRules.All.Count.ShouldBe(11);
         Spec("pistol").Damage.ShouldBe(22f);
         Spec("revolver").Damage.ShouldBe(38f);
         Spec("huntingrifle").Damage.ShouldBe(60f);
@@ -192,7 +192,7 @@ public class RangedTests(Node testScene) : TestClass(testScene)
     [Test]
     public void EveryCombatItemHasADistinctIcon()
     {
-        string[] ids = [.. RangedRules.All.Select(s => s.Id), "bolt", "ammo_9mm", "ammo_shell", "ammo_rifle", .. ArmorRules.All.Select(a => a.Id)];
+        string[] ids = [.. RangedRules.All.Select(s => s.Id).Where(id => LegendaryRules.IconOf(id) == id), "bolt", "ammo_9mm", "ammo_shell", "ammo_rifle", .. ArmorRules.All.Select(a => a.Id)];
         HashSet<string> seen = [];
         foreach (string id in ids)
         {

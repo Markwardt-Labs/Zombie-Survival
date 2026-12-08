@@ -78,18 +78,25 @@ public static class RaidModel
     }
 
     /// <summary>Plays one ordinary raid against a base: the raiders come at once and the defenders put some down every tick until the raid ends.</summary>
-    public static RaidOutcome Raid(BaseBuild build, bool playersPresent)
+    public static RaidOutcome Raid(BaseBuild build, bool playersPresent, RaidType type = RaidType.Standard)
     {
-        int total = RaidPlan.Count(build.Threat, build.Group);
+        int total = RaidPlan.Count(build.Threat, build.Group, 1, type);
         int left = total;
         float seconds = 0f;
         while (left > 0 && seconds + RaidPlan.DefenseTick <= RaidPlan.Duration)
         {
             seconds += RaidPlan.DefenseTick;
-            left -= Math.Min(left, RaidPlan.Kills(build.Defense, playersPresent));
+            left -= Math.Min(left, RaidPlan.Kills(build.Defense, playersPresent, type));
         }
 
         return new RaidOutcome(total, left, seconds);
+    }
+
+    /// <summary>Returns the seconds a base has to spare against a raid of a type: the raid time less the time it took to put every raider down, or minus one when it did not hold.</summary>
+    public static float Spare(BaseBuild build, bool playersPresent, RaidType type)
+    {
+        RaidOutcome outcome = Raid(build, playersPresent, type);
+        return outcome.Held ? RaidPlan.Duration - outcome.Seconds : -1f;
     }
 
     /// <summary>Plays the final raid: the waves come every wave interval, the defenders put down the closest raiders every tick, and the base falls when the time limit is reached with any alive.</summary>

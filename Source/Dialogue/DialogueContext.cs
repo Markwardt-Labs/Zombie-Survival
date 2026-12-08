@@ -139,7 +139,10 @@ public sealed record DialogueContext
     /// <summary>Gets whether a trader stands in a street now.</summary>
     public bool TraderHere { get; init; }
 
-    /// <summary>Gets the flags the players set in earlier talks.</summary>
+    /// <summary>Gets how the people of the city see the players.</summary>
+    public Standing Standing { get; init; } = Standing.None;
+
+    /// <summary>Gets the flags the players set in earlier talks, and the flags of their standing and deeds.</summary>
     public IReadOnlySet<string> Flags { get; init; } = noStrings;
 
     /// <summary>Gets what the local player has found out.</summary>

@@ -9,6 +9,10 @@ public sealed partial class KeyBindingsForm : VBoxContainer
 
     private readonly Label message = UiKit.Label(string.Empty, 11, UiKit.Muted);
 
+    private readonly Dictionary<string, Control> rows = [];
+
+    private Label? fixedNote;
+
     private (string Action, int Slot)? listening;
 
     /// <summary>Creates the list.</summary>
@@ -18,6 +22,7 @@ public sealed partial class KeyBindingsForm : VBoxContainer
         SetProcessInput(false);
         message.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         message.CustomMinimumSize = new Vector2(300, 0);
+        message.Visible = false;
         AddChild(message);
         string? group = null;
         foreach (KeyAction action in KeyBindings.Catalog.Where(a => !a.Locked))
@@ -33,7 +38,8 @@ public sealed partial class KeyBindingsForm : VBoxContainer
             AddChild(BuildRow(action));
         }
 
-        AddChild(UiKit.Label("Fixed: Esc pauses, 1 to 8 pick items. Gamepad buttons cannot be changed here.", 11, UiKit.Muted));
+        fixedNote = UiKit.Label("Fixed: Esc pauses, 1 to 8 pick items. Gamepad buttons cannot be changed here.", 11, UiKit.Muted);
+        AddChild(fixedNote);
         AddChild(UiKit.Button("Reset to defaults", ResetAll, 150, 24));
         Refresh();
     }
@@ -54,8 +60,7 @@ public sealed partial class KeyBindingsForm : VBoxContainer
         listening = (action, slot);
         SetProcessInput(true);
         string title = KeyBindings.Catalog.First(a => a.Name == action).Title;
-        message.Text = $"Press a key for {title}. Esc cancels.";
-        message.AddThemeColorOverride("font_color", UiKit.Accent);
+        ShowMessage($"Press a key for {title}. Esc cancels.", UiKit.Accent, action);
         Refresh();
     }
 
@@ -84,8 +89,7 @@ public sealed partial class KeyBindingsForm : VBoxContainer
         Key pressed = key.PhysicalKeycode != Key.None ? key.PhysicalKeycode : key.Keycode;
         if (pressed == Key.Escape)
         {
-            message.Text = "Cancelled.";
-            message.AddThemeColorOverride("font_color", UiKit.Muted);
+            ShowMessage("Cancelled.", UiKit.Muted, action);
             CancelRebind();
             return;
         }
@@ -96,14 +100,14 @@ public sealed partial class KeyBindingsForm : VBoxContainer
             KeyBindings.Save();
         }
 
-        message.Text = result.Message;
-        message.AddThemeColorOverride("font_color", result.Applied ? UiKit.Accent : UiKit.Danger);
+        ShowMessage(result.Message, result.Applied ? UiKit.Accent : UiKit.Danger, action);
         CancelRebind();
     }
 
     private HBoxContainer BuildRow(KeyAction action)
     {
         HBoxContainer row = new();
+        rows[action.Name] = row;
         row.AddThemeConstantOverride("separation", 4);
         Label title = UiKit.Label(action.Title, 12);
         title.CustomMinimumSize = new Vector2(150, 0);
@@ -122,8 +126,7 @@ public sealed partial class KeyBindingsForm : VBoxContainer
             if (KeyBindings.Table.Clear(action.Name, 1))
             {
                 KeyBindings.Save();
-                message.Text = $"Removed the second key of {action.Title}.";
-                message.AddThemeColorOverride("font_color", UiKit.Muted);
+                ShowMessage($"Removed the second key of {action.Title}.", UiKit.Muted, action.Name);
                 Refresh();
             }
         }, 22, 22);
@@ -136,9 +139,20 @@ public sealed partial class KeyBindingsForm : VBoxContainer
     private void ResetAll()
     {
         KeyBindings.ResetAll();
-        message.Text = "All keys are back to their defaults.";
-        message.AddThemeColorOverride("font_color", UiKit.Accent);
+        ShowMessage("All keys are back to their defaults.", UiKit.Accent, null);
         CancelRebind();
+    }
+
+    /// <summary>Shows the note right under the row it is about, or above the fixed keys note when it is about the whole list, so it is in view where the player just clicked however far the long list is scrolled.</summary>
+    private void ShowMessage(string text, Color color, string? action)
+    {
+        message.Text = text;
+        message.AddThemeColorOverride("font_color", color);
+        message.Visible = text.Length > 0;
+        RemoveChild(message);
+        AddChild(message);
+        int index = action != null && rows.TryGetValue(action, out Control? row) ? row.GetIndex() + 1 : fixedNote?.GetIndex() ?? 0;
+        MoveChild(message, index);
     }
 
     private void Refresh()

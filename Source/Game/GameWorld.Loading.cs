@@ -103,6 +103,7 @@ public partial class GameWorld
         if (load.Stage == LoadStage.Revealing && screenReady)
         {
             load.ScreenReady();
+            SnapCameraNow();
             RestoreFrameRate();
             Hud.FinishLoading();
             StartupTrace.Mark("screen revealed");

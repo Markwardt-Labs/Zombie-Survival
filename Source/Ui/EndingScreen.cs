@@ -25,7 +25,7 @@ public sealed partial class EndingScreen : Control
         ColorRect dim = new() { Color = new Color(0.02f, 0.015f, 0.03f, 0.95f), MouseFilter = MouseFilterEnum.Ignore };
         dim.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(dim);
-        DesignDock stage = new(DockAlign.Center, DockAlign.Center);
+        DesignDock stage = new(DockAlign.Center, DockAlign.Center) { ShrinkToFit = true };
         AddChild(stage);
         Label title = UiKit.Label("THE LAST BROADCAST", 30, UiKit.Accent, true, HorizontalAlignment.Center);
         title.Position = new Vector2(0, 14);

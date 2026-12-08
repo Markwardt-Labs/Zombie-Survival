@@ -17,6 +17,10 @@ public sealed partial class AutoPilot : Node
         this.arguments = arguments;
         scenario = arguments["auto"];
         output = arguments.GetValueOrDefault("out", "/tmp/zs-shots");
+        if (arguments.TryGetValue("uiscale", out string? percent))
+        {
+            GameSettings.Current.UiScalePercent = int.Parse(percent, System.Globalization.CultureInfo.InvariantCulture);
+        }
     }
 
     /// <summary>Creates a pilot when the command line asks for one with `-- --auto=name`.</summary>
@@ -206,6 +210,12 @@ public sealed partial class AutoPilot : Node
             return;
         }
 
+        if (scenario == "screens")
+        {
+            await Screens();
+            return;
+        }
+
         if (scenario == "menu")
         {
             boot.ShowMenu(null);
@@ -338,6 +348,9 @@ public sealed partial class AutoPilot : Node
             case "visualtour":
                 await VisualTour(world);
                 break;
+            case "setpieces":
+                await SetPieces(world);
+                break;
             case "doors":
                 await Doors(world);
                 break;
@@ -442,6 +455,9 @@ public sealed partial class AutoPilot : Node
                 break;
             case "events":
                 await Events(world);
+                break;
+            case "living":
+                await Living(world);
                 break;
             case "encounters":
                 await Encounters(world);

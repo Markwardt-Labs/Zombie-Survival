@@ -19,6 +19,7 @@ public sealed partial class ZoneView
         skyline = new SkylineView(Zone.Width, Zone.Seed, Zone.District);
         AddChild(skyline);
         AddChild(Entities);
+        AddChild(new AmbientLife(world, this, Zone));
         if (Zone.Id == world.City.Manor.StreetZone)
         {
             BuildManorFrontage();

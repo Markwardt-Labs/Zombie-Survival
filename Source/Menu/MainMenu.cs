@@ -3,7 +3,12 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>The main menu: Continue, Start, Load, Join, Settings and Quit.</summary>
 public sealed partial class MainMenu : Control
 {
+    /// <summary>The size of the title and button column, which shrinks to fit when a large interface size leaves less than that much room.</summary>
+    private static readonly Vector2 menuBlock = new(200f, 336f);
+
     private readonly Boot boot;
+
+    private readonly DesignDock columnDock;
 
     private readonly MenuBackdrop backdrop;
 
@@ -56,6 +61,7 @@ public sealed partial class MainMenu : Control
         AddChild(backdrop);
         AddChild(ui);
         DesignDock left = new(DockAlign.Start, DockAlign.Start);
+        columnDock = left;
         ui.Root.AddChild(left);
         DesignDock bottomLeft = new(DockAlign.Start, DockAlign.End);
         ui.Root.AddChild(bottomLeft);
@@ -85,11 +91,19 @@ public sealed partial class MainMenu : Control
         column.AddChild(UiKit.Button("Settings", () => Open(new ModalPanel("Settings", _ => SettingsForm.Build(), CloseDialog)), 150, 26));
         column.AddChild(UiKit.Button("Quit", () => GetTree().Quit(), 150, 26));
         left.AddChild(column);
+        ui.Root.Resized += FitColumn;
         notice.Position = new Vector2(40, 338);
         notice.Size = new Vector2(400, 20);
         notice.Text = message ?? string.Empty;
         bottomLeft.AddChild(notice);
     }
+
+    public override void _Ready()
+        => FitColumn();
+
+    // The control's resized signal is not sent for the size the interface layer gives its root before the root enters the tree, so the first fit is made here.
+    private void FitColumn()
+        => columnDock.Scale = Vector2.One * UiScale.PanelScale(menuBlock, ui.Root.Size, 1f, 8f);
 
     private void Open(ModalPanel panel)
     {
@@ -165,11 +179,24 @@ public sealed partial class MainMenu : Control
     }
 
     private Control BuildCharacter(Action back, bool creating)
-        => new CharacterEditor(look, startName, ChooseLook, value => startName = value, () =>
+    {
+        // The editor is 672 wide at full size and has two smaller layouts for a small interface, like the character page in the game menu.
+        (bool compact, bool narrow) = CharacterEditor.LayoutFor(ModalPanel.ContentRoom());
+        bool previous = MenuMetrics.Compact;
+        MenuMetrics.Compact = narrow;
+        try
         {
-            CommitCharacter();
-            back();
-        }, creating ? "Continue" : "Done");
+            return new CharacterEditor(look, startName, ChooseLook, value => startName = value, () =>
+            {
+                CommitCharacter();
+                back();
+            }, creating ? "Continue" : "Done", compact);
+        }
+        finally
+        {
+            MenuMetrics.Compact = previous;
+        }
+    }
 
     private void ChooseLook(SurvivorLook chosen)
     {

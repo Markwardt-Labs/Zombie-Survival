@@ -29,7 +29,7 @@ public partial class GameWorld
         {
             InventoryData bag = player.IsLocal ? Local.Bag.ToData() : remoteBags.GetValueOrDefault(player.PeerId) ?? new InventoryData();
             (int zone, Vector2 where) = SavedSpot(player);
-            players[player.DisplayName] = new PlayerSave { Tracking = player.IsLocal ? Tracked?.ToString() ?? string.Empty : savedPlayers.GetValueOrDefault(player.DisplayName)?.Tracking ?? string.Empty, Inventory = bag, Skills = SavedSkills(player), Notes = SavedNotes(player), Health = Math.Max(40f, player.Health), Sick = player.IsLocal ? Illness.SickLeft : savedPlayers.GetValueOrDefault(player.DisplayName)?.Sick ?? 0f, Zone = zone, X = where.X, Y = where.Y, Respawn = SavedRespawn(player), Heard = SavedHeard(player), Discovery = player.IsLocal ? Discoveries.ToData() : savedPlayers.GetValueOrDefault(player.DisplayName)?.Discovery };
+            players[player.DisplayName] = new PlayerSave { Tracking = player.IsLocal ? Tracked?.ToString() ?? string.Empty : savedPlayers.GetValueOrDefault(player.DisplayName)?.Tracking ?? string.Empty, Inventory = bag, Skills = SavedSkills(player), Notes = SavedNotes(player), Health = Math.Max(40f, player.Health), Sick = player.IsLocal ? Illness.SickLeft : savedPlayers.GetValueOrDefault(player.DisplayName)?.Sick ?? 0f, Zone = zone, X = where.X, Y = where.Y, Respawn = SavedRespawn(player), Bedroll = BedrollRules.ToSave(traps.BedrollOf(player.PeerId)), Barter = player.IsLocal ? Barter.ToData() : savedPlayers.GetValueOrDefault(player.DisplayName)?.Barter, Heard = SavedHeard(player), Discovery = player.IsLocal ? Discoveries.ToData() : savedPlayers.GetValueOrDefault(player.DisplayName)?.Discovery };
         }
 
         return new SaveData
@@ -59,6 +59,7 @@ public partial class GameWorld
             Hour = lighting.Cycle.Hour,
             Difficulty = Difficulty.Level,
             Progress = ProgressSave(),
+            Living = ToLivingData(),
             Achievements = achievements.Order().ToList(),
             StoryDone = storyDone.Order().ToList(),
             EndingSeen = endingSeen,
@@ -100,6 +101,7 @@ public partial class GameWorld
         Contracts.Load(save.Contracts);
         Dialogue.Load(save.Dialogue);
         LoadProgressSave(save);
+        LoadLiving(save.Living);
         LoadStorySave(save);
         Manor.GateHealth = save.GateHealth >= 0 ? save.GateHealth : Manor.MaxGateHealth;
         foreach (string key in save.Searched)

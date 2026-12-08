@@ -10,14 +10,18 @@ public sealed class TrapRoster
     /// <summary>Gets every trap.</summary>
     public IReadOnlyList<TrapState> All => traps;
 
-    /// <summary>Counts the traps of a peer.</summary>
+    /// <summary>Counts the traps of a peer; a bedroll is not a trap and does not count.</summary>
     public int CountOf(int owner)
-        => traps.Count(t => t.Owner == owner);
+        => traps.Count(t => t.Owner == owner && t.Kind != TrapKind.Bedroll);
+
+    /// <summary>Finds the bedroll a peer has rolled out, or null.</summary>
+    public TrapState? BedrollOf(int owner)
+        => traps.FirstOrDefault(t => t.Owner == owner && t.Kind == TrapKind.Bedroll);
 
     /// <summary>Sets a new trap with a fresh id (host side), or returns null when the owner has too many out.</summary>
     public TrapState? Place(TrapKind kind, int zone, Vector2 position, int owner)
     {
-        if (!TrapRules.CanPlace(CountOf(owner)))
+        if (kind == TrapKind.Bedroll ? BedrollOf(owner) != null : !TrapRules.CanPlace(CountOf(owner)))
         {
             return null;
         }

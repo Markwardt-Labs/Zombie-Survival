@@ -26,11 +26,11 @@ public sealed partial class SkylineView : Node2D
     }
 
     /// <summary>Tints the towers for the time of day, dividing out the scene ambient like the sky does.</summary>
-    public void Apply(DayCycle cycle, Color ambient)
+    public void Apply(DayCycle cycle, Color ambient, Color weather)
     {
         (SkyPhase a, SkyPhase b, float t) = cycle.Sky;
         Color tint = haze[(int)a].Lerp(haze[(int)b], t);
-        Modulate = new Color(tint.R / Math.Max(0.05f, ambient.R), tint.G / Math.Max(0.05f, ambient.G), tint.B / Math.Max(0.05f, ambient.B));
+        Modulate = new Color(tint.R * weather.R / Math.Max(0.05f, ambient.R), tint.G * weather.G / Math.Max(0.05f, ambient.G), tint.B * weather.B / Math.Max(0.05f, ambient.B));
         float[] dark = [1f, 0.3f, 0f, 0.65f];
         float night = Mathf.Lerp(dark[(int)a], dark[(int)b], t);
         foreach (SkylineRank rank in ranks)

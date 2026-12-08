@@ -82,8 +82,8 @@ public static class FacadePainter
     }
 
     /// <summary>Returns the business or family name for a kind and seed.</summary>
-    public static string BusinessName(BuildingKind kind, int seed)
-        => FacadeNames.Make(kind, seed);
+    public static string BusinessName(BuildingKind kind, int seed, District? district = null, int rotation = 0, int slot = -1)
+        => FacadeNames.Make(kind, seed, district, rotation, slot);
 
     /// <summary>Paints one facade. It touches no texture, so it can run on a worker thread.</summary>
     public static FacadeResult Paint(FacadeSpec spec)
@@ -180,6 +180,7 @@ public static class FacadePainter
                 break;
         }
 
+        FacadeVariety.MakeRoom(f);
         FacadeVariety.Apply(f);
         f.C.Outline(f.Ink);
         f.Finish();

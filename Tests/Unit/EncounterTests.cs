@@ -323,7 +323,7 @@ public class EncounterTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheDogIsFreedAndThanksWithFood()
     {
-        EncounterPlan plan = OnePerKind()[EncounterKind.Dog];
+        EncounterPlan plan = Rare(EncounterKind.Dog);
         IEncounter rules = EncounterRegistry.Of(plan.Kind);
         HashSet<string> keys = [];
         EncounterState state = new(plan, keys);
@@ -340,7 +340,7 @@ public class EncounterTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheDogBarksWhileAPlayerIsNear()
     {
-        EncounterPlan plan = OnePerKind()[EncounterKind.Dog];
+        EncounterPlan plan = Rare(EncounterKind.Dog);
         IEncounter rules = EncounterRegistry.Of(plan.Kind);
         HashSet<string> keys = [];
         EncounterState state = new(plan, keys);

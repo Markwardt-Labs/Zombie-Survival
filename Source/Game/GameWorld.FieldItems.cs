@@ -35,9 +35,6 @@ public partial class GameWorld
             case "compass":
                 UseCompass();
                 return true;
-            case "bedroll":
-                UseBedroll(slot);
-                return true;
             default:
                 return false;
         }
@@ -134,28 +131,6 @@ public partial class GameWorld
         float? angle = Tracked is { } kind ? Campaign.Bearing(City.ZonePoint(Local.Zone, Local.Position.X), kind) : null;
         PlaySound("click", Local.Position, Local.Zone, 0.5f);
         LocalSay(FieldRules.Reading(angle, Tracked is { } source ? SourceCatalog.Of(source).Name : null));
-    }
-
-    private void UseBedroll(int slot)
-    {
-        if (Local.Busy || Local.IsHiding)
-        {
-            return;
-        }
-
-        float nearest = Zombies.Values.Where(z => z.Zone == Local.Zone && z.Targetable).Select(z => z.Position.DistanceTo(Local.Position)).DefaultIfEmpty(float.MaxValue).Min();
-        bool needs = Local.Health < MaxHealthNow || Local.Stamina < PlayerActor.MaxStamina;
-        if (!FieldRules.CanRest(nearest, bedrollLeft, needs))
-        {
-            return;
-        }
-
-        bedrollLeft = FieldRules.BedrollCooldown;
-        Local.Bag.TakeOne(slot);
-        Local.Heal(MaxHealthNow * FieldRules.BedrollHealth * Campaign.HealMultiplier);
-        Local.Stamina = PlayerActor.MaxStamina;
-        PlaySound("rustle", Local.Position, Local.Zone, 0.7f);
-        BagChanged();
     }
 
     private void TickFieldItems(float dt)

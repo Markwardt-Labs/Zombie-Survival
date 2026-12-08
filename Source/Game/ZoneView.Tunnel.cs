@@ -10,6 +10,7 @@ public sealed partial class ZoneView
     {
         AddChild(new DrawLayer(layer => layer.DrawRect(new Rect2(-400, -200, Zone.Width + 800, CityMap.ZoneHeight + 400), new Color(0.012f, 0.013f, 0.02f)), -9));
         AddChild(Entities);
+        AddChild(new AmbientLife(world, this, Zone));
     }
 
     private float Hash(int x, int y)

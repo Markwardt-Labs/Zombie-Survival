@@ -37,6 +37,11 @@ public partial class GameWorld
         peerNames[peer] = session.PlayerName;
         PlayerSave? saved = savedPlayers.GetValueOrDefault(session.PlayerName);
         ApplyPlayerSave(saved);
+        if (IsHost)
+        {
+            RestoreBedroll(peer, saved);
+        }
+
         EntityParent(Local.Zone).AddChild(Local);
         Hud.RefreshBag(Local.Bag);
         ApplyLocalZone();
@@ -56,6 +61,7 @@ public partial class GameWorld
             Local.Bag.Load(saved.Inventory);
             Local.Health = Math.Max(30f, saved.Health);
             localRespawn = saved.Respawn;
+            Barter.Load(saved.Barter);
             Illness.Load(saved.Sick);
             LoadProfile(saved);
             Vector2 position = new(saved.X, saved.Y);
@@ -229,6 +235,12 @@ public partial class GameWorld
             point = safehouse.SpawnPoint;
         }
 
+        if (localRespawn == BedrollRules.RespawnMarker && LocalBedroll is { } bedroll)
+        {
+            zone = bedroll.Zone;
+            point = bedroll.Position + new Vector2(0f, 4f);
+        }
+
         if (InfirmaryRespawn())
         {
             zone = Local.Zone;
@@ -312,8 +324,9 @@ public partial class GameWorld
         tween.TweenCallback(Callable.From(() =>
         {
             middle();
-            snapCamera = true;
+            SnapCameraNow();
         }));
+        tween.TweenInterval(0.04);
         tween.TweenMethod(Callable.From<float>(Hud.SetFade), 1f, 0f, 0.16f);
         tween.TweenCallback(Callable.From(() => transitioning = false));
     }

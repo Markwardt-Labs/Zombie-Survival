@@ -15,6 +15,18 @@ public sealed partial class ActorSprite : Node2D
 
     private bool hitReported;
 
+    private readonly List<Sprite2D> wounds = [];
+
+    private int woundStage;
+
+    private int woundSeed;
+
+    private (float Left, float Span, float Top, float Bottom)? woundBody;
+
+    private bool woundsShown = true;
+
+    private bool woundsRight = true;
+
     public ActorSprite()
     {
         SetProcess(false);
@@ -42,10 +54,25 @@ public sealed partial class ActorSprite : Node2D
     /// <summary>Raised once per attack when the blow lands.</summary>
     public event Action? Hit;
 
+    /// <summary>Sets how wounded the figure looks from its share of health left: blood marks over the body that grow from none to three, placed from the seed. It does nothing until the stage changes.</summary>
+    public void SetWounds(float healthFraction, int seed)
+    {
+        int stage = WoundArt.Stage(healthFraction);
+        if (stage == woundStage && seed == woundSeed)
+        {
+            return;
+        }
+
+        woundStage = stage;
+        woundSeed = seed;
+        LayoutWounds();
+    }
+
     /// <summary>Sets the figure frames to use.</summary>
     public void SetFrames(FigureFrames set, int shadowWidth = 22)
     {
         frames = set;
+        woundBody = null;
         shadow.Texture = ArtLibrary.Shadow(shadowWidth);
         Show(Clip, time);
     }
@@ -187,9 +214,51 @@ public sealed partial class ActorSprite : Node2D
         }
 
         Frame = frame;
+        bool shown = clip is not (AnimClip.Die or AnimClip.Rise);
+        if (woundStage > 0 && (shown != woundsShown || FacingRight != woundsRight))
+        {
+            LayoutWounds();
+        }
+
         body.Texture = list[frame];
         body.FlipH = !FacingRight;
         float feetX = FacingRight ? frames.Feet.X : list[frame].GetWidth() - frames.Feet.X;
         body.Position = new Vector2(-feetX, -frames.Feet.Y);
+    }
+
+    private void LayoutWounds()
+    {
+        IReadOnlyList<(int Variant, float X, float Y)> marks = WoundArt.Marks(woundSeed, woundStage);
+        float direction = FacingRight ? 1f : -1f;
+        (float left, float span, float top, float bottom) = woundBody ??= frames == null ? (0f, 12f, 0f, 20f) : WoundArt.BodyOf(frames.Idle[0].GetImage());
+        Vector2 feet = frames == null ? new Vector2(left + (span / 2f), bottom) : new Vector2(frames.Feet.X, frames.Feet.Y);
+        woundsShown = Clip is not (AnimClip.Die or AnimClip.Rise);
+        woundsRight = FacingRight;
+        for (int i = 0; i < WoundArt.MostMarks; i++)
+        {
+            if (i >= marks.Count)
+            {
+                if (i < wounds.Count)
+                {
+                    wounds[i].Visible = false;
+                }
+
+                continue;
+            }
+
+            if (i >= wounds.Count)
+            {
+                Sprite2D mark = new() { Centered = true };
+                wounds.Add(mark);
+                AddChild(mark);
+            }
+
+            Sprite2D sprite = wounds[i];
+            sprite.Texture = ArtLibrary.Wound(marks[i].Variant);
+            float markX = left + (marks[i].X * span) - feet.X;
+            float markY = bottom - (marks[i].Y * (bottom - top)) - feet.Y;
+            sprite.Position = new Vector2(MathF.Round(markX * direction), MathF.Round(markY));
+            sprite.Visible = woundsShown;
+        }
     }
 }

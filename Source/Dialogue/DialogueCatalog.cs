@@ -35,6 +35,7 @@ public static class DialogueCatalog
         }
 
         built.Add(DialogueModules.Trader());
+        built.Add(DialogueModules.Stranger());
         built.Add(DialogueModules.Member());
         built.Add(DialogueModules.Party());
         foreach (DialogueTone tone in Enum.GetValues<DialogueTone>())

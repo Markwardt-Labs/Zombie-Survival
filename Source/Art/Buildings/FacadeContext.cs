@@ -18,7 +18,7 @@ internal sealed class FacadeContext
         // No power: windows are never lit. The roll is kept so later random draws stay stable.
         Rng.Randf();
         LitChance = 0f;
-        Name = spec.Name ?? FacadePainter.BusinessName(spec.Kind, spec.Seed);
+        Name = spec.Name ?? FacadePainter.BusinessName(spec.Kind, spec.Seed, spec.District, spec.NameRotation, spec.NameSlot);
         DoorW = 28;
     }
 
@@ -30,9 +30,9 @@ internal sealed class FacadeContext
 
     public int W { get; }
 
-    public int H { get; }
+    public int H { get; private set; }
 
-    public FacadeCanvas C { get; }
+    public FacadeCanvas C { get; private set; }
 
     public RandomNumberGenerator Rng { get; }
 
@@ -66,6 +66,31 @@ internal sealed class FacadeContext
     public List<Rect2I> Used { get; } = [];
 
     public int Ground => H - 1;
+
+    /// <summary>Adds empty rows above a finished painting, moving the picture, its windows, door, sign and used areas down, so a roof shape has room above a roof that reaches the top of the picture. The bottom of the building stays on the last row.</summary>
+    public void Grow(int extra)
+    {
+        if (extra <= 0)
+        {
+            return;
+        }
+
+        FacadeCanvas grown = new(W, H + extra);
+        grown.Blit(C, 0, extra);
+        C = grown;
+        H += extra;
+        for (int i = 0; i < Openings.Count; i++)
+        {
+            Openings[i] = Openings[i] with { Top = Openings[i].Top + extra };
+        }
+
+        DoorOpening = new Rect2I(DoorOpening.Position + new Vector2I(0, extra), DoorOpening.Size);
+        SignY += extra;
+        for (int i = 0; i < Used.Count; i++)
+        {
+            Used[i] = new Rect2I(Used[i].Position + new Vector2I(0, extra), Used[i].Size);
+        }
+    }
 
     /// <summary>Resets the design stream after a part whose random use depends on the ruin level, so layout never depends on ruin.</summary>
     public void EndPart(ulong state)

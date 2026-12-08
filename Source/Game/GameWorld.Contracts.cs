@@ -579,7 +579,13 @@ public partial class GameWorld
         foreach ((Contract job, ContractSpot spot) in wanted)
         {
             Node2D holder = new() { Position = spot.Point, Name = $"Contract{job.Id}" };
-            if (job.Kind is ContractKind.Survey or ContractKind.Recover or ContractKind.Hold)
+            if (ContractMarkers.PropFor(job.Kind) is { } markerProp)
+            {
+                holder.AddChild(new Sprite2D { Texture = ArtLibrary.Shadow(60), Position = new Vector2(0, -2), ZIndex = -1, Modulate = new Color(1, 1, 1, 0.8f) });
+                Texture2D marker = ArtLibrary.StreetProp(markerProp, job.Seed);
+                holder.AddChild(new Sprite2D { Texture = marker, Centered = false, Position = new Vector2(-(marker.GetWidth() / 2), -marker.GetHeight()) });
+            }
+            else if (job.Kind is ContractKind.Survey)
             {
                 Texture2D flag = ContractArt.SurveyFlag().ToTexture();
                 holder.AddChild(new Sprite2D { Texture = flag, Centered = false, Position = new Vector2(-(flag.GetWidth() / 2), -flag.GetHeight()) });

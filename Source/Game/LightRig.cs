@@ -24,6 +24,9 @@ public sealed partial class LightRig : Node2D
     /// <summary>Gets or sets whether the clock stands still, so a long automated tour keeps the hour it set.</summary>
     public bool DebugFreezeClock { get; set; }
 
+    /// <summary>Gets the share of outdoor light the weather leaves, as a color; the sky multiplies by it because the scene ambient is divided out of it.</summary>
+    public Color SkyWeather => new(weatherTint.R * (1f - weatherGloom), weatherTint.G * (1f - weatherGloom), weatherTint.B * (1f - weatherGloom));
+
     /// <summary>Gets the ambient tint now applied to the world.</summary>
     public Color Ambient => modulate.Color;
 

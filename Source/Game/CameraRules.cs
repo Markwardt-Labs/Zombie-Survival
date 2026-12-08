@@ -20,6 +20,13 @@ public static class CameraRules
     public static Vector2 Target(float zoneWidth, float zoneHeight, Vector2 player, Vector2 viewSize, float lift = 0f)
         => new(Axis(zoneWidth, player.X, viewSize.X), Axis(zoneHeight, player.Y - lift, viewSize.Y));
 
+    /// <summary>Returns the shake offset limited so the view never moves past the edge of the zone: an axis with no slack (a zone no larger than the view) does not shake, and one near an edge only shakes inward.</summary>
+    public static Vector2 ClampShake(Vector2 center, Vector2 shake, Vector2 zone, Vector2 viewSize)
+        => new(ClampShakeAxis(center.X, shake.X, zone.X, viewSize.X), ClampShakeAxis(center.Y, shake.Y, zone.Y, viewSize.Y));
+
+    private static float ClampShakeAxis(float center, float shake, float zoneSize, float viewSize)
+        => zoneSize <= viewSize ? 0f : Math.Clamp(center + shake, viewSize / 2f, zoneSize - (viewSize / 2f)) - center;
+
     /// <summary>Returns the next camera centre: it jumps to a target farther than 400 pixels away and otherwise eases toward it, settling on it once it is within a quarter pixel. The centre is kept as a float and only the shown position is rounded, so a slow follow never stalls a few pixels short of its target.</summary>
     public static Vector2 Step(Vector2 current, Vector2 target, float dt)
     {

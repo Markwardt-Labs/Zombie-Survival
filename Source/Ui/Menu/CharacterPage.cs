@@ -41,9 +41,9 @@ public sealed class CharacterPage(MenuContext context) : MenuPage(context)
         right.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         right.AddChild(MenuTheme.SectionHeader("Condition"));
         float health = Math.Clamp(local.Health / World.MaxHealthNow, 0f, 1f);
-        right.AddChild(MenuTheme.BarRow(MenuIcons.Named("heart"), "Health", health, health < 0.25f ? MenuTheme.Blood : new Color(0.8f, 0.3f, 0.25f), $"{local.Health:0} / {World.MaxHealthNow:0}  {CharacterModel.HealthWord(health)}", 12, Compact ? 80 : 110));
-        right.AddChild(MenuTheme.BarRow(MenuIcons.Named("bolt"), "Stamina", Math.Clamp(local.Stamina / PlayerActor.MaxStamina, 0f, 1f), new Color(0.85f, 0.7f, 0.25f), $"{local.Stamina:0} / {PlayerActor.MaxStamina:0}", 12, Compact ? 80 : 110));
-        right.AddChild(MenuTheme.BarRow(MenuIcons.Named("shield"), "Armor", World.ArmorStopped / ArmorRules.MaxReduction, new Color(0.55f, 0.7f, 0.85f), $"stops {World.ArmorStopped * 100f:0}% of hits", 12, Compact ? 80 : 110));
+        right.AddChild(MenuTheme.BarRow(MenuIcons.Named("heart"), "Health", health, health < 0.25f ? MenuTheme.Blood : new Color(0.8f, 0.3f, 0.25f), $"{local.Health:0} / {World.MaxHealthNow:0}  {CharacterModel.HealthWord(health)}", 12, Compact ? 58 : 110));
+        right.AddChild(MenuTheme.BarRow(MenuIcons.Named("bolt"), "Stamina", Math.Clamp(local.Stamina / PlayerActor.MaxStamina, 0f, 1f), new Color(0.85f, 0.7f, 0.25f), $"{local.Stamina:0} / {PlayerActor.MaxStamina:0}", 12, Compact ? 58 : 110));
+        right.AddChild(MenuTheme.BarRow(MenuIcons.Named("shield"), "Armor", World.ArmorStopped / ArmorRules.MaxReduction, new Color(0.55f, 0.7f, 0.85f), $"stops {World.ArmorStopped * 100f:0}% of hits", 12, Compact ? 58 : 110));
         foreach (StatusLine status in CharacterModel.Statuses(World.Illness.Sick, World.Illness.SickLeft, health))
         {
             right.AddChild(StatusCard(status));

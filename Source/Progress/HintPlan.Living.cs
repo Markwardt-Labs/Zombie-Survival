@@ -1,0 +1,24 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>The hints of the living world: each waits for the thing it explains, such as the first time a kind of raid is heard coming.</summary>
+internal static class HintPlanLiving
+{
+    public static IReadOnlyList<Hint> All { get; } =
+    [
+        new() { Id = "raid_tide", Title = "A tide of crawlers", Text = "A long swelling howl before a raid means crawlers: many, low and slow. Guards cut them down faster than other raiders, but a tide that reaches the door is hard to stop. Keep the gate braced and the steps clear.", When = c => c.Raid == RaidType.CrawlerTide },
+        new() { Id = "raid_armor", Title = "An armored push", Text = "A deep horn means riot gear and army kit, fewer of them but slow to fall. Guards put them down more slowly, so a base that held easily before can feel stretched. Turrets and a fence matter more than numbers.", When = c => c.Raid == RaidType.ArmoredPush },
+        new() { Id = "raid_swarm", Title = "A swarm of runners", Text = "A rising siren means runners coming from both ends of the street at once. They are fragile and fast, so the defense that holds is the one that does not leave a flank open.", When = c => c.Raid == RaidType.RunnerSwarm },
+        new() { Id = "raid_siege", Title = "A siege from below", Text = "A rumble from under the street means the dead are coming up out of the manholes and subway stairs of your street. Stalkers lead them. A base on a street with no way down never sees this.", When = c => c.Raid == RaidType.TunnelSiege },
+        new() { Id = "raid_night", Title = "A raid in the dark", Text = "Howling after dark is a night raid: stalkers and runners, a little fewer than by day. Keep the lamps lit and the guards awake. Only half of them are, since the rest sleep.", When = c => c.Raid == RaidType.NightRaid },
+        new() { Id = "raid_caller", Title = "A screamer calls the dead", Text = "A scream before the horn means a screamer is leading the raid and will call two more waves. Putting it down early stops the calling, and the guards cannot always reach it.", When = c => c.Raid == RaidType.ScreamerHorde },
+        new() { Id = "raid_volley", Title = "Spitters at the back", Text = "A hiss before the horn means spitters behind a screen of walkers. The puddles hurt anyone standing in them, and they hold the line back, so keep moving when you fight at the base.", When = c => c.Raid == RaidType.SpitterVolley },
+        new() { Id = "bedroll_rest", Title = "Where you wake", Text = "A bedroll stays where you laid it, and it is where you wake after you fall. R rolls it up so you can lay it somewhere safer. You can have one out at a time, and a zombie that finds it tears it apart.", When = c => c.Get(PlayStat.Rests) >= 1 },
+        new() { Id = "routines", Title = "A base keeps hours", Text = "Survivors at the base keep a day: cooks at the stove at dawn, farmers and crafters at work through the morning, a meal at noon, an evening of talk, then bed. Only half the guards stay up at night. Look in a room at a different hour and you will find different faces.", When = c => c.Get(PlayStat.Survivors) >= 3 && c.PlayMinutes >= 40 },
+        new() { Id = "standing", Title = "Word gets around", Text = "Traders and keepers of places remember what you did: guardians killed, raids held, outposts kept, and how many people sleep at your base. The better they think of you, the less they ask, up to a tenth.", When = c => c.Get(PlayStat.Standing) >= 1 },
+        new() { Id = "prices", Title = "Prices move", Text = "A trader's prices wobble a little each day and rise when everyone buys the same thing. Buying three of a kind or more earns a small discount, and a day later the shelves are different again.", When = c => c.Get(PlayStat.Barters) >= 3 },
+        new() { Id = "legends", Title = "Named things", Text = "A few weapons have names and stories: the ones keepers give to people they trust, the ones that lie in a hidden stash, and the ones that guardians carried. They are better than the plain kind by a little, never by magic.", When = c => c.Get(PlayStat.Legendary) >= 1 },
+        new() { Id = "watchtower", Title = "A tower sees farther", Text = "A watchtower at the base lets the journal map show where the dead are thickest in the districts you have walked. It tells you where, never how many.", When = c => c.Get(PlayStat.Projects) >= 5 },
+        new() { Id = "rainbarrels", Title = "Barrels in the rain", Text = "A rain barrel network collects clean water on every wet day and a little on dry ones, so the base can drink and cook without leaving it.", When = c => c.Get(PlayStat.Projects) >= 6 },
+        new() { Id = "salvageyard", Title = "A yard of wrecks", Text = "A salvage yard strips the wrecks that people tow in. It gives scrap and a few spare parts over time, and nothing you can count on in a hurry.", When = c => c.Get(PlayStat.Projects) >= 8 },
+    ];
+}

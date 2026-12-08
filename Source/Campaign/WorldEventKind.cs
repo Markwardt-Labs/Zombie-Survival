@@ -35,4 +35,13 @@ public enum WorldEventKind : byte
 
     /// <summary>A trading caravan stops in a street for longer than a lone trader does.</summary>
     TradersCaravan = 15,
+
+    /// <summary>A lightning bolt hits something in a street and leaves a fire burning.</summary>
+    LightningStrike = 16,
+
+    /// <summary>Looters pick over a wrecked vehicle and fight anyone who walks up.</summary>
+    LooterBand = 17,
+
+    /// <summary>A lone survivor or a scavenger party stands in a street for a while, ready to talk.</summary>
+    Strangers = 18,
 }

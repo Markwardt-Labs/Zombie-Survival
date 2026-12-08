@@ -149,6 +149,13 @@ public static class BalanceReport
             }
         }
 
+        text.AppendLine("RAID TYPES: the reasonable build against each type, spare seconds of the 100 s raid with nobody there (players there in brackets), minus one when it does not hold");
+        foreach (RaidType type in RaidTypeRules.Special)
+        {
+            IEnumerable<string> cells = Enumerable.Range(1, SourceCatalog.GroupCount).Where(g => RaidTypeRules.Eligible(type, g, RaidTypeRules.NightStart, true)).Select(g => F($"g{g} {RaidModel.Spare(RaidModel.Reasonable(g), false, type):0} ({RaidModel.Spare(RaidModel.Reasonable(g), true, type):0})"));
+            text.AppendLine(F($"  {type,-14} load {RaidTypeRules.Load(type):0.00}: {string.Join(", ", cells)}"));
+        }
+
         text.AppendLine("FINAL RAID: waves of the whole city against the defense of sources, outposts, guards and projects");
         foreach (BaseBuild build in new[] { RaidModel.Full(), RaidModel.BareBeacon() })
         {

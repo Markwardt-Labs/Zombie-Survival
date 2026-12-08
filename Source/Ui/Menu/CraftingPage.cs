@@ -86,11 +86,11 @@ public sealed class CraftingPage(MenuContext context) : MenuPage(context)
         HFlowContainer chips = new();
         chips.AddThemeConstantOverride("h_separation", 3);
         chips.AddThemeConstantOverride("v_separation", 3);
-        chips.AddChild(MenuTheme.Selected(UiKit.Button("All", () => SetFilter(null, readyOnly), 0, 20), category == null));
+        chips.AddChild(MenuTheme.Selected(UiKit.Button("All", () => SetFilter(null, readyOnly), 0, Compact ? 18 : 20), category == null));
         foreach (string each in CraftingModel.Categories.Where(c => entries.Any(e => e.Category == c)))
         {
             string name = each;
-            chips.AddChild(MenuTheme.Selected(UiKit.Button(name, () => SetFilter(name, readyOnly), 0, 20), category == name));
+            chips.AddChild(MenuTheme.Selected(UiKit.Button(name, () => SetFilter(name, readyOnly), 0, Compact ? 18 : 20), category == name));
         }
 
         chips.AddChild(UiKit.Check("Can make now", readyOnly, value => SetFilter(category, value)));

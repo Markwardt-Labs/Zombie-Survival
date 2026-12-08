@@ -104,4 +104,28 @@ public enum PlayStat
 
     /// <summary>Contract jobs handed in.</summary>
     ContractsDone,
+
+    /// <summary>Different special raid types the base has repelled.</summary>
+    RaidTypes,
+
+    /// <summary>Special raids repelled in all.</summary>
+    SpecialRaids,
+
+    /// <summary>Rests taken on a bedroll.</summary>
+    Rests,
+
+    /// <summary>Deals made with traders.</summary>
+    Barters,
+
+    /// <summary>Strangers on the road who were talked to.</summary>
+    Strangers,
+
+    /// <summary>Named weapons the players have held.</summary>
+    Legendary,
+
+    /// <summary>The standing tier of the players, from 0 to 4.</summary>
+    Standing,
+
+    /// <summary>Optional base projects built.</summary>
+    OptionalProjects,
 }

@@ -21,6 +21,16 @@ public static class Accessibility
         return white ? new Color(color.R, color.G, color.B, 0f) : new Color(color.R, color.G, color.B, color.A * ReducedFlashAlpha);
     }
 
+    /// <summary>How much of the darkness a lightning flash lifts when flashing is reduced.</summary>
+    public static readonly float ReducedLightning = 0.25f;
+
+    /// <summary>Returns the factor the weather darkness is multiplied by during a lightning flash: one when there is none, zero at the peak of a full flash. <paramref name="remaining"/> counts down from <paramref name="length"/>; with reduced flashing the peak only lifts a quarter of the darkness.</summary>
+    public static float Lightning(float remaining, float length, bool reduce)
+    {
+        float strength = Math.Clamp(remaining / Math.Max(0.001f, length), 0f, 1f);
+        return 1f - (strength * (reduce ? ReducedLightning : 1f));
+    }
+
     /// <summary>Returns the font size to use for a base size.</summary>
     public static int FontSize(int size, bool large)
         => large ? size + LargeTextBonus : size;

@@ -17,4 +17,7 @@ public enum TrapKind : byte
 
     /// <summary>Scattered spikes that hold a zombie for a moment and hurt it a little.</summary>
     Caltrops = 4,
+
+    /// <summary>A rolled out bedroll: a rest spot and respawn point for its owner that never goes off, until a zombie finds it.</summary>
+    Bedroll = 5,
 }

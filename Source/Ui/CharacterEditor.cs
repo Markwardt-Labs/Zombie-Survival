@@ -3,6 +3,12 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Character creation and customization: a live preview next to the choices of body, skin, hair, headwear and clothes.</summary>
 public sealed partial class CharacterEditor : BoxContainer
 {
+    /// <summary>The content width below which the editor uses its smaller layout, which is a little less than the full layout needs.</summary>
+    public static readonly float CompactBelow = 690f;
+
+    /// <summary>The content width below which the smaller layout also stacks the preview above the choices.</summary>
+    public static readonly float NarrowBelow = 460f;
+
     private readonly Action<SurvivorLook> changed;
 
     private readonly Action? done;
@@ -60,6 +66,10 @@ public sealed partial class CharacterEditor : BoxContainer
         AddChild(right);
         Rebuild();
     }
+
+    /// <summary>Returns which layout fits a content width: the compact one (smaller preview and swatches) and, within it, the narrow one that stacks the preview above the choices.</summary>
+    public static (bool Compact, bool Narrow) LayoutFor(float room)
+        => (room < CompactBelow, room < NarrowBelow);
 
     /// <summary>Gets the look being edited.</summary>
     public SurvivorLook Look => look;

@@ -74,6 +74,11 @@ public partial class GameWorld
         List<(string Id, int Count)> loot = LootTable.Stash(random, plan.District, variant.Loot);
         SkillRules.ImproveLoot(loot, SkillsOf(peer).Level(SkillKind.Scavenging), random, () => LootTable.Roll(random, variant.Loot, BuildingType.Manor, plan.District)[0]);
         loot = Difficulty.Loot(loot, random);
+        if (LegendaryRules.StashPrize(plan.District) is { } prize && random.Chance(LegendaryRules.StashChance) && ClaimLegend(prize) is { } named)
+        {
+            loot.Add(named);
+        }
+
         MarkSecret(building);
         if (HasPeers)
         {

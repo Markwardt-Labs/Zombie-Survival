@@ -43,7 +43,7 @@ public sealed class HunterCampEncounter : OneShotEncounter
     protected override void Complete(IEncounterHost host, EncounterPlan plan, int peer, string step)
     {
         SeededRandom random = Reward(plan, 1);
-        List<(string Id, int Count)> loot = [("jerky", random.Int(2, 4)), ("rope", 1), (random.Pick(["bandage", "gauze", "matches", "herbalsalve"]), random.Int(1, 2))];
+        List<(string Id, int Count)> loot = [("jerky", random.Int(2, 4)), ("rope", 1), (random.Pick(["bandage", "gauze", "cloth", "herbalsalve"]), random.Int(1, 2))];
         if (random.Chance(0.25f))
         {
             loot.Add(("spear", 1));

@@ -60,6 +60,9 @@ public sealed record SaveData
     /// <summary>Gets the counters of the whole game: kills by kind, distance, districts, nights and the like.</summary>
     public ProgressData Progress { get; init; } = new();
 
+    /// <summary>Gets the state of the living world systems: the market memory, the named weapons found and the feat counters.</summary>
+    public LivingData Living { get; init; } = new();
+
     /// <summary>Gets the ids of the achievements unlocked in this game.</summary>
     public List<string> Achievements { get; init; } = [];
 

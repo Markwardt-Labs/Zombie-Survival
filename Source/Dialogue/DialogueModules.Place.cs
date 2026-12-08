@@ -14,6 +14,9 @@ internal static partial class DialogueModules
         PlaceGreetings.Lines? extra = PlaceGreetings.Of(location.Key);
         NodeBuilder start = b.Node("start")
             .Say(Req.ZombiesNear, "Keep your voice down, something is moving out there. What do you need?", 4)
+            .Say(Req.All(Req.Met, Req.StandingAtLeast(StandingTier.Renowned)), "They tell stories about you in the next street. Welcome, always. What do you need?", 3)
+            .Say(Req.All(Req.Met, Req.StandingAtLeast(StandingTier.Trusted)), "You, I trust. Ask what you like.", 3)
+            .Say(Req.All(Req.Met, Req.StandingAtLeast(StandingTier.Respected)), "Back again. People speak well of you. What do you need?", 3)
             .Say(Req.FirstMeeting, voice.First, 3)
             .Say(Req.Met, voice.Back, 2)
             .Say(voice.Back);
@@ -65,10 +68,19 @@ internal static partial class DialogueModules
             .Choice("How did you come to be here?", "about.past")
             .Choice("What can you do for me?", "svc")
             .Choice("Back", "hub");
-        b.Node("about.past")
+        NodeBuilder past = b.Node("about.past")
             .Say(voice.Past)
-            .Choice("Just talking for a while.", "chat")
-            .Choice("Back", "hub");
+            .Choice("Just talking for a while.", "chat");
+        if (LegendaryRules.PlaceGift(location.Key) is { } named)
+        {
+            past.Choice("Is there something you would hand to a friend?", "named", when: Req.All(Req.Trust(LegendaryRules.GiftTrust), Req.Not(Req.SpeakerFlag("named.{id}"))));
+            b.Node("named")
+                .Say(LegendaryRules.GiftLine(named))
+                .OnEnter(Fx.Give(named, 1), Fx.Flag("named.{id}"))
+                .Choice("I will look after it.", "hub");
+        }
+
+        past.Choice("Back", "hub");
         b.Node("chat")
             .Say(voice.Chat[0])
             .Choice("Go on.", "chat.more")

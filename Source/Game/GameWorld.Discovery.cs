@@ -113,7 +113,7 @@ public partial class GameWorld
             InBuilding = CurrentBuilding >= 0,
             Tracking = Tracked != null,
             Outposts = Campaign.Outposts.Count > 0,
-            NotesRead = Journal.Read.Count,
+            NotesRead = Journal.Read.Count + Math.Min(1, Barter.Total),
             Roster = Survivors.Count,
             Party = Survivors.Members.Any(m => m.Role == SurvivorRole.Party),
             SkillXp = Enum.GetValues<SkillKind>().Sum(Skills.Xp),

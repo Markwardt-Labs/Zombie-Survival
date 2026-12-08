@@ -259,6 +259,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         if (ZombieRules.Regenerates(Kind) && !crippled && Alive)
         {
             Health = ZombieRules.Regenerate(Health, MaxHealth, sinceDamage, dt);
+            ShowWounds();
         }
 
         if (Kind == ZombieKind.HiveMother && State is not (ZombieState.Dead or ZombieState.Dormant))
@@ -388,6 +389,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         sinceDamage = 0f;
         LastAttacker = attackerPeer;
         Health -= taken;
+        ShowWounds();
         knock = impulse * (1f - Stats.Resist);
         if (targetPeer < 0 || State == ZombieState.Wander)
         {
@@ -488,6 +490,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
 
         sprite.Face(faceRight);
         Health = healthFraction * MaxHealth;
+        ShowWounds();
         if (state != State)
         {
             State = state;
@@ -533,6 +536,10 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
 
         lastPosition = Position;
     }
+
+    /// <summary>Shows blood marks on the body as the health falls, from the id of the zombie so every peer sees the same ones.</summary>
+    private void ShowWounds()
+        => sprite.SetWounds(MaxHealth > 0f ? Health / MaxHealth : 1f, Id);
 
     private void SetState(ZombieState state)
     {

@@ -37,6 +37,7 @@ public static class HintPlan
         new() { Id = "death", Title = "After a death", Text = "You come back at the start with half of your items other than weapons. Keep spares in the base storage, and build the Infirmary to come back at the base.", When = c => c.Get(PlayStat.Deaths) >= 1 },
         new() { Id = "beacon", Title = "The alarm beacon", Text = "The tower, siren array and power link together make the beacon. Sounding it draws every zombie in the city to the base for the final raid.", When = c => c.Get(PlayStat.BeaconParts) >= 1 },
         .. HintPlanMore.All,
+        .. HintPlanLiving.All,
     ];
 
     /// <summary>Returns the first hint, in plan order, that was not shown and whose condition holds, or null.</summary>

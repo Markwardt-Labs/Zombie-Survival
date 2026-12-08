@@ -5,6 +5,9 @@ public readonly record struct MenuFit(Vector2 Size, float Scale, Vector2 Positio
 {
     /// <summary>Gets whether the logical width is small enough that tabs drop their labels and pages stack their columns.</summary>
     public bool Compact => MenuLayout.IsCompact(Size.X);
+
+    /// <summary>Gets whether the logical height is small enough that the header drops its place line and the footer hint goes, so the page keeps room.</summary>
+    public bool Short => MenuLayout.IsShort(Size.Y);
 }
 
 /// <summary>Pure sizing rules of the menu.</summary>
@@ -15,6 +18,9 @@ public static class MenuLayout
 
     /// <summary>The logical width below which the menu uses its compact layout.</summary>
     public static readonly float CompactWidth = 540f;
+
+    /// <summary>The logical height below which the menu uses its short layout.</summary>
+    public static readonly float ShortHeight = 290f;
 
     /// <summary>The space the frame and the page border take on each side.</summary>
     public static readonly float Inset = 16f;
@@ -31,6 +37,10 @@ public static class MenuLayout
     /// <summary>Returns whether a logical width uses the compact layout.</summary>
     public static bool IsCompact(float width)
         => width < CompactWidth;
+
+    /// <summary>Returns whether a logical height uses the short layout.</summary>
+    public static bool IsShort(float height)
+        => height < ShortHeight;
 
     /// <summary>Returns the width a page has for its content, given the frame width.</summary>
     public static float PageWidth(float frameWidth)

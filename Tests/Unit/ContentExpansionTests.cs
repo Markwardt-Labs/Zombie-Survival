@@ -78,7 +78,7 @@ public class ContentExpansionTests(Node testScene) : TestClass(testScene)
     public void OptionalProjectsStayOutOfPacingAndAreCostedFromItemValues()
     {
         List<BaseProject> optional = BaseProjects.All.Where(p => p.Optional).ToList();
-        optional.Count.ShouldBeInRange(6, 10);
+        optional.Count.ShouldBeInRange(6, 14);
         foreach (BaseProject project in optional)
         {
             project.Cost.Keys.ShouldAllBe(id => ItemCatalog.Exists(id), project.Id);

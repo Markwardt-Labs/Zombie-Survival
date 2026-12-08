@@ -5,6 +5,13 @@ public static class RaidPlan
 {
     public static readonly float Warning = 20f;
 
+    /// <summary>The seconds of warning with a sentry bell on the roof.</summary>
+    public static readonly float BellWarning = 30f;
+
+    /// <summary>Returns the seconds of warning a base gets before a raid.</summary>
+    public static float WarningFor(bool sentryBell)
+        => sentryBell ? BellWarning : Warning;
+
     public static readonly float Duration = 100f;
 
     public static readonly float DefenseTick = 6f;
@@ -23,6 +30,14 @@ public static class RaidPlan
         int strength = playersPresent ? defense / 2 : defense;
         return strength <= 0 ? 0 : (strength + 2) / 3;
     }
+
+    /// <summary>Returns how many raiders the defenders put down in one tick against a type of raid.</summary>
+    public static int Kills(int defense, bool playersPresent, RaidType type)
+        => RaidTypeRules.Kills(Kills(defense, playersPresent), type);
+
+    /// <summary>Returns the number of raiders of a type, from the base formula.</summary>
+    public static int Count(int threat, int group, int players, RaidType type)
+        => RaidTypeRules.Count(type, Count(threat, group, players));
 
     /// <summary>Returns the share of the storage lost when raiders are left alive and nobody was there to fight them.</summary>
     public static float LossShare(int remaining, int total)

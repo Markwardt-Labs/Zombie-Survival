@@ -62,7 +62,7 @@ public partial class GameWorld
     {
         float hour = lighting.Cycle.Hour;
         bool night = hour >= 20.3f || hour < 6f;
-        return new HintContext(PlayedSeconds / 60.0, night, Local.Bag.Slots.Any(s => s != null && s.Def.IsWeapon), Campaign.Stats) { Weather = eventKind, HasMet = Discoveries.HasSeen };
+        return new HintContext(PlayedSeconds / 60.0, night, Local.Bag.Slots.Any(s => s != null && s.Def.IsWeapon), Campaign.Stats) { Weather = eventKind, Raid = HeardRaid, HasMet = Discoveries.HasSeen };
     }
 
     /// <summary>Returns the hints shown so far, in plan order.</summary>
@@ -159,6 +159,7 @@ public partial class GameWorld
         stats[PlayStat.SpittersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Spitter);
         stats[PlayStat.SappersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Sapper);
         stats[PlayStat.ContractsDone] = Contracts.Completed;
+        AddLivingStats(stats);
         foreach (Achievement achievement in AchievementCatalog.Unlockable(achievements, stats))
         {
             achievements.Add(achievement.Id);

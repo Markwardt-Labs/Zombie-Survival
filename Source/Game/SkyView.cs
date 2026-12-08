@@ -20,8 +20,8 @@ public sealed partial class SkyView : Node2D
         }
     }
 
-    /// <summary>Shows the sky of a time of day; the ambient color is divided out so the scene tint does not dim the sky.</summary>
-    public void Apply(DayCycle cycle, Color ambient)
+    /// <summary>Shows the sky of a time of day; the ambient color is divided out so the scene tint does not dim the sky, and the weather (<see cref="LightRig.SkyWeather"/>) is applied on top so a storm or fog greys it.</summary>
+    public void Apply(DayCycle cycle, Color ambient, Color weather)
     {
         (SkyPhase a, SkyPhase b, float t) = cycle.Sky;
         SkyLayers[] skies = ArtLibrary.Skies(district);
@@ -30,7 +30,7 @@ public sealed partial class SkyView : Node2D
             band.Show(skies[(int)a], skies[(int)b], t);
         }
 
-        Modulate = new Color(1f / Math.Max(0.05f, ambient.R), 1f / Math.Max(0.05f, ambient.G), 1f / Math.Max(0.05f, ambient.B));
+        Modulate = new Color(weather.R / Math.Max(0.05f, ambient.R), weather.G / Math.Max(0.05f, ambient.G), weather.B / Math.Max(0.05f, ambient.B));
     }
 
     /// <summary>Scrolls every layer for the camera's centre x.</summary>

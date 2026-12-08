@@ -47,4 +47,40 @@ public enum BarkSituation
 
     /// <summary>The power has gone out.</summary>
     Outage,
+
+    /// <summary>Early morning at the base.</summary>
+    Morning,
+
+    /// <summary>A meal is being cooked or eaten.</summary>
+    Meal,
+
+    /// <summary>The evening at the base, after work.</summary>
+    Evening,
+
+    /// <summary>A guard keeps watch while the others sleep.</summary>
+    NightWatch,
+
+    /// <summary>A warning of a tide of crawlers.</summary>
+    RaidCrawlers,
+
+    /// <summary>A warning of an armored push.</summary>
+    RaidArmor,
+
+    /// <summary>A warning of a swarm of runners from both ends.</summary>
+    RaidSwarm,
+
+    /// <summary>A warning of a siege from the tunnels.</summary>
+    RaidSiege,
+
+    /// <summary>A warning of a raid in the dark.</summary>
+    RaidNight,
+
+    /// <summary>A warning of a screamer calling the dead.</summary>
+    RaidCaller,
+
+    /// <summary>A warning of spitters.</summary>
+    RaidSpit,
+
+    /// <summary>A survivor speaks of what the players have done, by their standing.</summary>
+    Deeds,
 }

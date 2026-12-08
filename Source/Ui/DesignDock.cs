@@ -9,6 +9,9 @@ public sealed partial class DesignDock : Control
 
     private Control? parent;
 
+    /// <summary>Gets or sets whether the block shrinks, about its own top left, when the parent is smaller than the 640x360 design (a large interface size setting), so a full screen layout still shows whole.</summary>
+    public bool ShrinkToFit { get; init; }
+
     /// <summary>Creates a dock aligned to an edge or the centre on each axis.</summary>
     public DesignDock(DockAlign horizontal, DockAlign vertical)
     {
@@ -44,7 +47,13 @@ public sealed partial class DesignDock : Control
     {
         if (parent != null)
         {
-            Position = UiMetrics.DockOffset(parent.Size, UiMetrics.BaseSize, horizontal, vertical);
+            if (ShrinkToFit)
+            {
+                float scale = UiMetrics.FitScale(parent.Size, UiMetrics.BaseSize);
+                Scale = new Vector2(scale, scale);
+            }
+
+            Position = UiMetrics.DockOffset(parent.Size, UiMetrics.BaseSize * Scale, horizontal, vertical);
         }
     }
 }

@@ -87,6 +87,7 @@ public sealed partial class MenuShell : Control
         }
 
         ApplyFit();
+        ApplyShort();
         Rebuild();
         UpdateHeader();
     }
@@ -99,6 +100,9 @@ public sealed partial class MenuShell : Control
 
     /// <summary>Gets whether the menu uses its compact layout.</summary>
     public bool Compact => fit.Compact;
+
+    /// <summary>Gets whether the menu uses its short layout, with a one line header and no footer.</summary>
+    public bool Short => fit.Short;
 
     /// <summary>Gets the width a page has for its content.</summary>
     public float PageWidth => MenuLayout.PageWidth(fit.Size.X);
@@ -283,11 +287,25 @@ public sealed partial class MenuShell : Control
 
     private void ApplyFit(MenuFit next)
     {
+        bool shortChanged = next.Short != fit.Short;
         fit = next;
+        if (shortChanged)
+        {
+            ApplyShort();
+        }
+
         frame.Position = next.Position;
         frame.CustomMinimumSize = Vector2.Zero;
         frame.Size = next.Size;
         frame.Scale = new Vector2(next.Scale, next.Scale);
+    }
+
+    private void ApplyShort()
+    {
+        place.Visible = !fit.Short;
+        UiKit.SetSize(district, fit.Short ? 14 : 18);
+        footer.Visible = GameSettings.Current.ShowKeyHints && !fit.Short;
+        frame.AddThemeStyleboxOverride("panel", MenuTheme.FrameBox(fit.Short ? 10 : 14));
     }
 
     private Control BuildHeader()
@@ -366,7 +384,7 @@ public sealed partial class MenuShell : Control
         }
 
         footer.Text = hints ? $"{KeyBindings.Label(GameInput.Menu)} close      {KeyBindings.Label(GameInput.Left)} / {KeyBindings.Label(GameInput.Right)} change page      Esc close" : string.Empty;
-        footer.Visible = hints;
+        footer.Visible = hints && !fit.Short;
     }
 
     private void Rebuild()

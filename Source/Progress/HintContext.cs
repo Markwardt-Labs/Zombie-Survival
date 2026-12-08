@@ -3,6 +3,9 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>What a hint looks at: how long the player has played, whether it is night, whether they carry a weapon and the counters of the game.</summary>
 public sealed record HintContext(double PlayMinutes, bool Night, bool HasWeapon, IReadOnlyDictionary<PlayStat, int> Stats)
 {
+    /// <summary>Gets the type of the raid the players last heard coming, or the ordinary raid.</summary>
+    public RaidType Raid { get; init; }
+
     /// <summary>Gets the weather event that is on now, or none.</summary>
     public WorldEventKind Weather { get; init; }
 

@@ -212,6 +212,10 @@ public static class UiKit
         return panel;
     }
 
+    /// <summary>The outline a control with keyboard focus gets (a brass frame, no fill), so a button reached with the keys shows where it is.</summary>
+    private static StyleBoxFlat FocusRing()
+        => new() { DrawCenter = false, BorderColor = MenuTheme.Brass, BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1 };
+
     private static Theme BuildTheme()
     {
         bool large = GameSettings.Current.LargeText;
@@ -226,7 +230,8 @@ public static class UiKit
         built.SetStylebox("hover", "Button", MenuTheme.ButtonBox(ButtonLook.Hover));
         built.SetStylebox("pressed", "Button", MenuTheme.ButtonBox(ButtonLook.Pressed));
         built.SetStylebox("disabled", "Button", MenuTheme.ButtonBox(ButtonLook.Disabled));
-        built.SetStylebox("focus", "Button", new StyleBoxEmpty());
+        built.SetStylebox("focus", "Button", FocusRing());
+        built.SetStylebox("focus", "HSlider", FocusRing());
         built.SetStylebox("normal", "LineEdit", Box(MenuTheme.Ink, new Color(0.38f, 0.27f, 0.18f), 2, 5));
         built.SetStylebox("focus", "LineEdit", Box(MenuTheme.Ink, Accent, 2, 5));
         built.SetColor("font_color", "TooltipLabel", Text);

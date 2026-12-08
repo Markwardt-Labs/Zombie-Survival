@@ -83,7 +83,7 @@ public partial class GameWorld
         if (IsHost && Players.TryGetValue(peer, out PlayerActor? player))
         {
             (int zone, Vector2 spot) = SavedSpot(player);
-            savedPlayers[player.DisplayName] = PlayerSave.Departed(savedPlayers.GetValueOrDefault(player.DisplayName), remoteBags.GetValueOrDefault(peer), SavedSkills(player), SavedNotes(player), player.Health, zone, spot, SavedRespawn(player), SavedHeard(player));
+            savedPlayers[player.DisplayName] = PlayerSave.Departed(savedPlayers.GetValueOrDefault(player.DisplayName), remoteBags.GetValueOrDefault(peer), SavedSkills(player), SavedNotes(player), player.Health, zone, spot, SavedRespawn(player), SavedHeard(player), BedrollRules.ToSave(traps.BedrollOf(peer)));
             Rpc(nameof(RpcPlayerLeft), peer);
         }
 
@@ -293,6 +293,7 @@ public partial class GameWorld
         PlayerActor player = CreateRemotePlayer(peer, name, parsed);
         PlayerSave? saved = savedPlayers.GetValueOrDefault(name);
         HostProfileJoined(peer, saved);
+        RestoreBedroll(peer, saved);
         remoteBags[peer] = saved?.Inventory ?? new InventoryData();
         List<string[]> roster = Players.Values.Select(p => new[] { p.PeerId.ToString(System.Globalization.CultureInfo.InvariantCulture), p.DisplayName, p.Look.Encode(), p.FlashlightOn ? "1" : "0" }).ToList();
         WelcomeData welcome = new()

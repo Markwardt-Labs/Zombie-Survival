@@ -76,6 +76,14 @@ public static class Req
     public static DialogueCondition Skill(SkillKind kind, int level)
         => c => c.Level(kind) >= level;
 
+    /// <summary>Holds when the standing of the players is at least a tier.</summary>
+    public static DialogueCondition StandingAtLeast(StandingTier tier)
+        => c => c.Standing.Tier >= tier;
+
+    /// <summary>Holds when the players have done a deed the people know of: deed.elite, deed.raid, deed.outpost or deed.base.</summary>
+    public static DialogueCondition Deed(string flag)
+        => c => c.Flags.Contains(flag);
+
     /// <summary>Holds when the contract reputation level is at least this.</summary>
     public static DialogueCondition Reputation(int level)
         => c => c.Reputation >= level;

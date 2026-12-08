@@ -31,6 +31,9 @@ public static class TrapArt
                 case TrapKind.Caltrops:
                     Caltrops(canvas, sprung);
                     break;
+                case TrapKind.Bedroll:
+                    Bedroll(canvas);
+                    break;
                 default:
                     Wire(canvas);
                     break;
@@ -102,6 +105,19 @@ public static class TrapArt
             c.Line(x + 2, y - 3, x + 2, y, steel.Dark);
             c.Set(x + 2, y - 3, steel.Glint);
         }
+    }
+
+    private static void Bedroll(PixelCanvas c)
+    {
+        StreetRamp tarp = StreetRamp.Hex(0x6a7a58);
+        StreetRamp quilt = StreetRamp.Hex(0x7a5a4a);
+        StreetPaint.Slab(c, 2, 6, 24, 7, tarp);
+        c.Rect(4, 7, 14, 4, quilt.Mid);
+        c.Rect(4, 7, 14, 1, quilt.Light);
+        c.Rect(19, 7, 5, 4, StreetPalette.Hex(0xd8d0b8));
+        c.Rect(19, 7, 5, 1, StreetPalette.Hex(0xece6d0));
+        c.Line(8, 8, 8, 10, quilt.Dark);
+        c.Line(12, 8, 12, 10, quilt.Dark);
     }
 
     private static void Noise(PixelCanvas c)

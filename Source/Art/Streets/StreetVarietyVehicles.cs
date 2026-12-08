@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Painters of the extra road vehicles: taxis, police cars, ambulances, mail and ice cream trucks, an overturned car, a tow truck, a pickup and a motorcycle. The cars and vans reuse the sedan and van bodies with their own paint and decoration.</summary>
+/// <summary>Painters of the extra road vehicles: taxis, police cars, ambulances, mail and ice cream trucks, an overturned car, a tow truck and a pickup. The cars and vans reuse the sedan and van bodies with their own paint and decoration.</summary>
 internal static class StreetVarietyVehicles
 {
     /// <summary>Maps prop ids to their painters.</summary>
@@ -14,7 +14,6 @@ internal static class StreetVarietyVehicles
         ["overturned_car"] = OverturnedCar,
         ["tow_truck"] = TowTruck,
         ["pickup"] = Pickup,
-        ["motorcycle"] = Motorcycle,
     };
 
     private static readonly Color dirt = StreetPalette.Hex(0x6a6460);
@@ -189,30 +188,6 @@ internal static class StreetVarietyVehicles
 
         StreetVehicles.Wheel(c, 20, gy, 7, false, false, paint, 42);
         StreetVehicles.Wheel(c, 78, gy, 7, seed == 2, false, paint, 42);
-        c.Outline(StreetPalette.Outline);
-    }
-
-    public static void Motorcycle(PixelCanvas c, RandomNumberGenerator r, int seed)
-    {
-        int gy = c.Height - 2;
-        StreetRamp paint = StreetRamp.Of(new[] { StreetPalette.Hex(0xa83a34), StreetPalette.Hex(0x2e4a6a), StreetPalette.Hex(0x3a3a42) }[seed % 3]);
-        StreetPaint.Disc(c, 2, gy - 11, 12, 12, StreetPalette.Rubber);
-        c.Ellipse(5, gy - 8, 6, 6, StreetPalette.Steel.Mid);
-        StreetPaint.Disc(c, 26, gy - 11, 12, 12, StreetPalette.Rubber);
-        c.Ellipse(29, gy - 8, 6, 6, StreetPalette.Steel.Mid);
-        StreetPaint.Stroke(c, 8, gy - 6, 18, 12, 2, StreetPalette.Iron);
-        StreetPaint.Stroke(c, 18, 12, 31, gy - 6, 2, StreetPalette.Steel);
-        StreetPaint.Slab(c, 14, 5, 12, 6, paint);
-        StreetPaint.Slab(c, 6, 8, 9, 3, StreetPalette.Rubber);
-        StreetPaint.Slab(c, 15, 12, 9, 6, StreetPalette.Iron);
-        c.Line(25, 5, 29, 2, StreetPalette.Steel.Mid, 1);
-        c.Rect(28, 1, 3, 2, StreetPalette.Steel.Light);
-        c.Line(5, gy - 4, 14, gy - 3, StreetPalette.Steel.Dark, 2);
-        if (seed == 2)
-        {
-            c.Line(10, 8, 6, 6, StreetPalette.Iron.Mid, 1);
-        }
-
         c.Outline(StreetPalette.Outline);
     }
 }

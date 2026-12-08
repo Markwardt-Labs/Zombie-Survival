@@ -37,7 +37,7 @@ internal static class BankPainter
         FacadeWalls.Band(c, px0 - 4, frieze, pw + 8, 14, stoneR);
         int boardW = pw - 8;
         c.Rect(px0, frieze + 2, pw, 10, stoneR.Shade.Shadowed(0.15f));
-        PixelFont.DrawFit(c, f.Name, px0 + 2, frieze + 3, pw - 4, 8, stoneR.High, 1, i => f.Ruin >= 2 && FacadeCanvas.Hash(i, 11, f.Seed) % 100 < f.Ruin * 9);
+        PixelFont.DrawFit(c, f.Name, px0 + 2, frieze + 3, pw - 4, 8, stoneR.High, 1, SignDamage.Skip(f.Name, f.Ruin, f.Seed));
         f.Use(px0, frieze, pw, 14);
         _ = boardW;
         FacadeWalls.Cornice(f, px0 - 4, frieze - 6, pw + 8, stoneR, false);

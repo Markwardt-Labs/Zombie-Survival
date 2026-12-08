@@ -122,6 +122,11 @@ public sealed partial class SettingsForm : VBoxContainer
     private Label Heading(string text)
     {
         Label label = UiKit.Label(text, 13, UiKit.Accent, true);
+        if (body.GetChildCount() > 0)
+        {
+            body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
+        }
+
         body.AddChild(label);
         body.AddChild(new HSeparator());
         return label;
@@ -133,7 +138,7 @@ public sealed partial class SettingsForm : VBoxContainer
         Label label = UiKit.Label(text, 13);
         label.CustomMinimumSize = new Vector2(110, 0);
         row.AddChild(label);
-        HSlider slider = new() { MinValue = 0, MaxValue = 1, Step = 0.05, Value = value, CustomMinimumSize = new Vector2(150, 18), SizeFlagsVertical = SizeFlags.ShrinkCenter };
+        HSlider slider = new() { MinValue = 0, MaxValue = 1, Step = 0.05, Value = value, CustomMinimumSize = new Vector2(150, 18), SizeFlagsVertical = SizeFlags.ShrinkCenter, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         Label percent = UiKit.Label($"{Math.Round(value * 100)}%", 12, UiKit.Muted, false, HorizontalAlignment.Right);
         percent.CustomMinimumSize = new Vector2(40, 0);
         slider.ValueChanged += v =>

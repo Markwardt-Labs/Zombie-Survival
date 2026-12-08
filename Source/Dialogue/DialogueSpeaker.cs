@@ -20,6 +20,9 @@ public enum DialogueKind
 
     /// <summary>The person of a special location.</summary>
     Place,
+
+    /// <summary>A lone survivor or a scavenger party passing through a street.</summary>
+    Stranger,
 }
 
 /// <summary>Who the player is talking to: everything the dialogue needs to know about the person that does not change during a talk.</summary>
@@ -63,17 +66,18 @@ public sealed record DialogueSpeaker
 
     /// <summary>Gets the short title shown under the name, such as Carpenter or Scientist.</summary>
     public string Title
-        => Kind == DialogueKind.Place && Place != null ? Place.Character.Title : Kind == DialogueKind.Trader ? "Wandering trader" : Specialist is { } kind ? Capitalize(SpecialistCatalog.Noun(kind)) : Trade.ToString();
+        => Kind == DialogueKind.Place && Place != null ? Place.Character.Title : Kind == DialogueKind.Trader ? "Wandering trader" : Kind == DialogueKind.Stranger ? "Passing through" : Specialist is { } kind ? Capitalize(SpecialistCatalog.Noun(kind)) : Trade.ToString();
 
     /// <summary>Gets the lower case noun of their trade or specialty, such as carpenter.</summary>
     public string Noun
-        => Kind == DialogueKind.Place && Place != null ? Place.Noun : Kind == DialogueKind.Trader ? "trader" : Specialist is { } kind ? SpecialistCatalog.Noun(kind) : Trade.ToString().ToLowerInvariant();
+        => Kind == DialogueKind.Place && Place != null ? Place.Noun : Kind == DialogueKind.Trader ? "trader" : Kind == DialogueKind.Stranger ? "traveler" : Specialist is { } kind ? SpecialistCatalog.Noun(kind) : Trade.ToString().ToLowerInvariant();
 
     /// <summary>Returns the name of the tree this speaker talks from, which is the key the catalog looks it up by.</summary>
     public string TreeKey
         => Kind switch
         {
             DialogueKind.Trader => "trader",
+            DialogueKind.Stranger => "stranger",
             DialogueKind.Member => "member",
             DialogueKind.Party => "party",
             DialogueKind.Place => Place?.TreeKey ?? "place",

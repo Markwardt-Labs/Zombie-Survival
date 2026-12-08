@@ -240,6 +240,7 @@ public partial class GameWorld
         {
             DialogueKind.Trader => trader == null,
             DialogueKind.Place => false,
+            DialogueKind.Stranger => strangers.All(s => s.Spot.Id != talkSpeaker.Id),
             DialogueKind.Survivor or DialogueKind.Specialist => Survivors.IsLost(talkSpeaker.Id) || talkFigure is SurvivorActor { Dead: true } or SurvivorActor { Down: true },
             _ => Survivors.Find(talkSpeaker.Id) == null,
         };
@@ -321,7 +322,8 @@ public partial class GameWorld
             MemberHealth = partyFigure != null ? partyFigure.Health / PartyRules.MaxHealth : 1f,
             ZombiesNear = ZombiesInZone(Local.Zone).Count(z => z.Alive && z.State is not (ZombieState.Dormant or ZombieState.Rising) && z.Position.DistanceTo(Local.Position) < 500f),
             TraderHere = trader != null,
-            Flags = Dialogue.Flags,
+            Flags = Dialogue.Flags.Union(CurrentStanding.Flags).ToHashSet(),
+            Standing = CurrentStanding,
             Discovered = Discoveries.Flags,
             HintsShown = Progress.HintsShown,
             Heard = Rumors.Keys,
@@ -456,6 +458,11 @@ public partial class GameWorld
 
         if (effect == "talk")
         {
+            if (StrangerPlan.IsStranger(npc) && Dialogue.Talked(npc) == 0)
+            {
+                CountLiving("strangers");
+            }
+
             Dialogue.Talk(npc);
             BroadcastDialogue();
             return;

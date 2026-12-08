@@ -134,7 +134,7 @@ public partial class GameWorld
 
         bool running = Local.Sprinting;
         stepTimer = running ? AccentPlan.RunStep : AccentPlan.WalkStep;
-        string step = AccentPlan.Step(zone.Kind, zone.Access, zone.District);
+        string step = AccentPlan.Step(zone.Kind, zone.Access, zone.District, zone.IsRoom ? zone.RoomType : null);
         PlaySound(step, Local.Position, Local.Zone, AccentPlan.StepVolume(running, SkillNoise));
         if (AccentPlan.StepDust(running, step, WorldEventPlan.Rains(eventKind)))
         {

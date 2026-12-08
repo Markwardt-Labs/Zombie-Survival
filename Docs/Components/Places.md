@@ -33,3 +33,7 @@ Talk and effects run through `RpcDialogueEffect`, so the host owns costs, items 
 `-- --auto=places` visits three locations, logs the zombies in each building (none), opens the dialogue and a service and shoots the room, the talk, the service and the Map tab.
 
 The 17 place characters use the garment vests and accessories of `SurvivorLook` (apron, lab coat, cardigan, robe, uniform, trench coat, shawl, hood, headset and so on).
+
+## Named weapons
+
+Eleven named weapons (`ItemCatalogLegendary`, `LegendaryRules`) are found only in five keepers' gifts (The Marshal's Revolver at the post, Dolores at the hall, Calloway's Deer Rifle at the arms dealer, Odessa's Cleaver at the kitchen, Ferryman's Hook at the ferry), in a hidden stash of Downtown or Old Town (half the time, once per world), or as the drop of a guardian brute, soldier, warden or revenant (once per world, `LivingData.Legendary`). They are better than the plain weapon they grew from by a little and are not in loot or trade.

@@ -68,45 +68,6 @@ internal static class StreetClutter
         c.Outline(StreetPalette.Outline);
     }
 
-    public static void Bicycle(PixelCanvas c, RandomNumberGenerator random, int seed)
-    {
-        int gy = c.Height - 2;
-        Color frame = StreetPalette.CarPaints[seed % StreetPalette.CarPaints.Length];
-        foreach (int cx in new[] { 8, 27 })
-        {
-            Ring(c, cx - 7, gy - 13, 14, 14, StreetPalette.Rubber.Mid);
-            c.Line(cx - 5, gy - 6, cx + 5, gy - 6, StreetPalette.Steel.Dark, 1);
-            c.Line(cx, gy - 11, cx, gy - 1, StreetPalette.Steel.Dark, 1);
-            c.Set(cx, gy - 6, StreetPalette.Steel.Glint);
-        }
-
-        c.Line(8, gy - 6, 16, gy - 14, frame, 2);
-        c.Line(16, gy - 14, 27, gy - 6, frame.Shadowed(0.2f), 2);
-        c.Line(8, gy - 6, 18, gy - 6, frame.Shadowed(0.2f), 2);
-        c.Line(16, gy - 14, 18, gy - 6, frame, 1);
-        c.Line(26, gy - 17, 27, gy - 6, StreetPalette.Steel.Mid, 1);
-        c.Line(23, gy - 17, 28, gy - 18, StreetPalette.Iron.Mid, 2);
-        c.Rect(13, gy - 17, 7, 2, StreetPalette.Rubber.Dark);
-        StreetPaint.Blotch(c, 14, gy - 12, 2, 2, StreetPalette.Rust.Mid, random, 1f);
-        c.Outline(StreetPalette.Outline);
-    }
-
-    public static void BikeWreck(PixelCanvas c, RandomNumberGenerator random, int seed)
-    {
-        int gy = c.Height - 2;
-        Color frame = StreetPalette.CarPaints[(seed + 3) % StreetPalette.CarPaints.Length];
-        Ring(c, 1, gy - 9, 12, 9, StreetPalette.Rubber.Mid);
-        c.Line(4, gy - 5, 10, gy - 3, StreetPalette.Steel.Dark, 1);
-        c.Line(8, gy - 5, 22, gy - 3, frame.Shadowed(0.2f), 2);
-        c.Line(14, gy - 9, 24, gy - 4, frame, 2);
-        c.Line(22, gy - 3, 31, gy - 2, StreetPalette.Iron.Mid, 2);
-        c.Line(24, gy - 2, 32, gy - 8, StreetPalette.Steel.Mid, 1);
-        Ring(c, 24, gy - 7, 9, 6, StreetPalette.Rubber.Dark);
-        c.Rect(13, gy - 11, 6, 2, StreetPalette.Rubber.Dark);
-        StreetPaint.Blotch(c, 18, gy - 4, 3, 2, StreetPalette.Rust.Mid, random, 1f);
-        c.Outline(StreetPalette.Outline);
-    }
-
     public static void StreetCart(PixelCanvas c, RandomNumberGenerator random)
     {
         int gy = c.Height - 2;
@@ -129,21 +90,6 @@ internal static class StreetClutter
         c.Ellipse(8, gy - 5, 5, 5, StreetPalette.Rubber.Mid);
         c.Ellipse(20, gy - 5, 5, 5, StreetPalette.Rubber.Mid);
         StreetPaint.Blotch(c, 16, 14, 3, 2, StreetPalette.Rust.Mid, random, 1f);
-        c.Outline(StreetPalette.Outline);
-    }
-
-    public static void Scooter(PixelCanvas c, RandomNumberGenerator random, int seed)
-    {
-        int gy = c.Height - 2;
-        Color deck = StreetPalette.CarPaints[(seed + 1) % StreetPalette.CarPaints.Length];
-        c.Ellipse(1, gy - 6, 6, 6, StreetPalette.Rubber.Mid);
-        c.Ellipse(19, gy - 6, 6, 6, StreetPalette.Rubber.Mid);
-        c.Rect(3, gy - 8, 18, 3, deck);
-        c.Rect(3, gy - 8, 18, 1, deck.Highlighted(0.3f));
-        c.Line(21, gy - 8, 22, 3, StreetPalette.Steel.Mid, 2);
-        c.Line(18, 3, 25, 3, StreetPalette.Rubber.Mid, 2);
-        c.Set(22, 2, StreetPalette.Steel.Glint);
-        StreetPaint.Blotch(c, 12, gy - 7, 2, 1, StreetPalette.Rust.Mid, random, 1f);
         c.Outline(StreetPalette.Outline);
     }
 

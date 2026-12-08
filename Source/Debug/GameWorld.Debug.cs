@@ -43,6 +43,10 @@ public partial class GameWorld
         }
     }
 
+    /// <summary>Takes a gate the way the player does, with the fade between the zones, for automated runs.</summary>
+    public void DebugUseGate(int gateId)
+        => UseGate(City.Gates[gateId]);
+
     /// <summary>Opens a door, for automated runs.</summary>
     public void DebugOpenDoor(int doorId)
         => Door(doorId).Open = true;

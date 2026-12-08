@@ -26,3 +26,7 @@ Hostile survivors, camps, ambushes and raiders do not scale with the number of p
 The host runs all of it (`GameWorld.HostHostileTick`). Hostiles are sent to the other machines 15 times a second on the zombie channel (`RpcHostiles`: id, rank, look, zone, position, state, facing, health or corpse fade), and clients show them as puppets.
 
 A band dresses after the district it roams (`HostileArt.Look` with a district: bandanas and leather in Midtown, glasses Downtown, scrubs and hockey masks in the Medical District, surplus in the Military Reserve, hi-vis in the Industrial Zone, waistcoats on the Waterfront, hooded coats in Old Town; the Suburbs stay plain). Variant numbers and stats are unchanged.
+
+## Looter bands
+
+The Looter band world event (group 3, Midtown on) leaves a wrecked vehicle and a cargo crate with a leader and two to four raiders (a `HostileBandKind.Caravan` band) that fight anyone who walks up; they are ordinary hostiles on the network.

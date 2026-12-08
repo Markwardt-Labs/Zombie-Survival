@@ -465,6 +465,9 @@ public sealed partial class CityMap
                 Infestation = infestation,
                 Street = street,
                 CustomName = profile?.NameFor(kinds[i], Buildings.Count(b => b.Street == street && b.Type == kinds[i]), (Seed & 255) + street),
+                District = street < StreetCount ? (street >= StreetCount / 2 ? District.Suburbs : District.Midtown) : Zones[street].District,
+                NameRotation = (Seed & 255) + street,
+                NameSlot = Buildings.Count(b => b.Street == street && b.Type == kinds[i]),
             };
             Buildings.Add(building);
             ArtLibrary.PrepareFacade(building);
@@ -593,7 +596,11 @@ public sealed partial class CityMap
 
     /// <summary>Runs the variety pass of a street (look-alike swaps and district set pieces) from its own seeded random, after all of its other props.</summary>
     private void AddVariety(ZoneInfo street)
-        => StreetVariety.Apply(street, SeededRandom.From(Seed, 14, street.Id), KeepClear(street), street.Id == 0 ? Manor.SpanX0 - 40 : street.Width);
+    {
+        float limit = street.Id == 0 ? Manor.SpanX0 - 40 : street.Width;
+        StreetVariety.Apply(street, SeededRandom.From(Seed, 14, street.Id), KeepClear(street), limit);
+        StreetSetPieces.Apply(street, SeededRandom.From(Seed, 6100, street.Id), KeepClear(street), limit);
+    }
 
     private void PlaceProps(SeededRandom random, ZoneInfo street)
     {

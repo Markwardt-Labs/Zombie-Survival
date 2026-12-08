@@ -23,7 +23,11 @@ public sealed class SettingsPage(MenuContext context) : MenuPage(context)
         }
 
         actions.AddChild(UiKit.Button("Leave to menu", () => World.LeaveToMenu(), 110, 24));
-        actions.AddChild(UiKit.Label("The world keeps running while this menu is open.", 10, MenuTheme.Muted));
+        if (!Context.Shell.Short)
+        {
+            actions.AddChild(UiKit.Label("The world keeps running while this menu is open.", 10, MenuTheme.Muted));
+        }
+
         page.AddChild(actions);
         page.AddChild(SettingsForm.Build(true));
         return page;

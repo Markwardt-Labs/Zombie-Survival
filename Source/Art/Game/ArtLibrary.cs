@@ -165,7 +165,7 @@ public static class ArtLibrary
     /// <summary>Returns the facade of a building, painting it the first time. It is safe on a worker thread: the pixels are painted there and the texture is made when it is first used on the main thread.</summary>
     public static FacadeInfo Facade(BuildingInfo building)
     {
-        string key = $"{building.Type}:{building.Seed}:{building.Width}:{building.Ruin}:{building.CustomName}";
+        string key = $"{building.Type}:{building.Seed}:{building.Width}:{building.Ruin}:{building.CustomName}:{building.District}:{building.NameRotation}:{building.NameSlot}";
         FacadeInfo info = facades.GetOrAdd(key, _ => new Lazy<FacadeInfo>(() => PaintFacade(building))).Value;
         building.Height = info.Height;
         return info;
@@ -257,6 +257,10 @@ public static class ArtLibrary
     public static Texture2D Partition(int length, int seed)
         => Cached(($"pa{length}:{seed % 3}", () => InteriorArt.Partition(length, seed % 3)));
 
+    /// <summary>Returns one of the <see cref="WoundArt.Variants"/> wound textures shown on hurt zombies.</summary>
+    public static Texture2D Wound(int variant)
+        => Cached(($"wound{variant % WoundArt.Variants}", () => WoundArt.Paint(variant % WoundArt.Variants)));
+
     public static Texture2D Shadow(int width)
         => Cached(ShadowArt(width));
 
@@ -265,7 +269,7 @@ public static class ArtLibrary
         => Prepare(ShadowArt(width));
 
     public static Texture2D ItemIcon(string id)
-        => Cached(($"i{id}", () => ItemIcons.Icon(id)));
+        => Cached(($"i{id}", () => ItemIcons.Icon(LegendaryRules.IconOf(id))));
 
     /// <summary>Returns the sidewalk tile of a style, where 0 is the original slabs.</summary>
     public static Texture2D GroundSidewalk(int style)
@@ -397,6 +401,9 @@ public static class ArtLibrary
                 Width = building.Width,
                 Ruin = building.Ruin,
                 Name = building.CustomName,
+                District = building.District,
+                NameRotation = building.NameRotation,
+                NameSlot = building.NameSlot,
             });
         }
 

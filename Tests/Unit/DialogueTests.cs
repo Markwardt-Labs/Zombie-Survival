@@ -26,6 +26,8 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
             Discovered = Everything(),
             HintsShown = new HashSet<string> { "spitter", "sapper" },
             BaseSet = true,
+            Standing = new Standing(8, 12, 9, 12, 7),
+            Flags = new Standing(8, 12, 9, 12, 7).Flags,
             Groups = 3,
             Outposts = 1,
             Projects = 3,
@@ -70,6 +72,8 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
                 yield return Speaker(DialogueKind.Party, trade, tone);
             }
 
+            yield return Speaker(DialogueKind.Stranger, SurvivorTrade.Scout, tone);
+
             foreach (Specialist kind in Enum.GetValues<Specialist>())
             {
                 yield return Speaker(DialogueKind.Specialist, SpecialistCatalog.Trade(kind), tone, kind);
@@ -100,7 +104,7 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
     [Test]
     public void EveryTreeIsSound()
     {
-        DialogueCatalog.All.Count.ShouldBe(37);
+        DialogueCatalog.All.Count.ShouldBe(38);
         foreach (DialogueTree tree in DialogueCatalog.All.Values)
         {
             tree.Validate().ShouldBeEmpty(tree.Id);
@@ -128,7 +132,7 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
     {
         foreach (string key in new[] { "trader", "member", "party" }.Concat(Enum.GetValues<SurvivorTrade>().Select(t => $"survivor.{t.ToString().ToLowerInvariant()}")).Concat(Enum.GetValues<Specialist>().Select(s => $"specialist.{s.ToString().ToLowerInvariant()}")))
         {
-            DialogueCatalog.All[key].Nodes.Count.ShouldBeInRange(25, 90, key);
+            DialogueCatalog.All[key].Nodes.Count.ShouldBeInRange(25, 120, key);
         }
 
         foreach (DialogueTone tone in Enum.GetValues<DialogueTone>())

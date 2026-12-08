@@ -20,6 +20,13 @@ public partial class GameWorld
 
     private double raidBarkUntil;
 
+    private BarkSituation raidBarkSituation = BarkSituation.Raid;
+
+    private RaidType heardRaid;
+
+    /// <summary>Gets the type of the raid this machine last heard coming from its warning sound.</summary>
+    public RaidType HeardRaid => heardRaid;
+
     private float storyTimer = 3f;
 
     private float barkTimer = 1f;
@@ -249,10 +256,12 @@ public partial class GameWorld
         if (Campaign.Base >= 0 && zone.IsRoom && zone.BuildingId == Campaign.Base)
         {
             List<int> rooms = City.Buildings[Campaign.Base].Rooms.OrderBy(r => r).ToList();
-            wanted = Survivors.Members.Where(m => m.Role != SurvivorRole.Party && rooms.Count > 0 && rooms[Math.Abs(m.Id) % rooms.Count] == zone.Id).ToList();
+            float hour = lighting.Cycle.Hour;
+            wanted = Survivors.Members.Where(m => m.Role != SurvivorRole.Party && rooms.Count > 0 && RoutineRoom(m, rooms, hour) == zone.Id).ToList();
         }
 
-        int signature = HashCode.Combine(zone.Id, wanted.Count, string.Join(',', wanted.Select(m => $"{m.Id}{m.Role}")));
+        float routineHour = lighting.Cycle.Hour;
+        int signature = HashCode.Combine(zone.Id, wanted.Count, string.Join(',', wanted.Select(m => $"{m.Id}{m.Role}{RoutinePlan.Activity(m.Id, m.Role, m.Trade, routineHour)}")));
         if (signature == crewSignature && crewZone == zone.Id)
         {
             return;
@@ -269,10 +278,17 @@ public partial class GameWorld
         crewActors.Clear();
         foreach (SurvivorMember member in wanted)
         {
-            CrewActor actor = new(this, member, zone.Id, CrewSpot(zone, member));
+            CrewActor actor = new(this, member, zone.Id, CrewSpot(zone, member), RoutinePlan.Activity(member.Id, member.Role, member.Trade, routineHour));
             crewActors[member.Id] = actor;
             EntityParent(zone.Id).AddChild(actor);
         }
+    }
+
+    // The room a survivor is in at an hour: nobody while they sleep, otherwise the room of what they are doing, shifted by who they are so the base does not crowd one room.
+    private int RoutineRoom(SurvivorMember member, List<int> rooms, float hour)
+    {
+        RoutineActivity activity = RoutinePlan.Activity(member.Id, member.Role, member.Trade, hour);
+        return RoutinePlan.Visible(activity) ? rooms[(RoutinePlan.RoomSlot(activity, rooms.Count) + (Math.Abs(member.Id) % 2 == 0 || activity == RoutineActivity.Guarding ? 0 : 1)) % rooms.Count] : -1;
     }
 
     private Vector2 CrewSpot(ZoneInfo zone, SurvivorMember member)
@@ -301,9 +317,30 @@ public partial class GameWorld
     /// <summary>Notes a cue heard on this machine, so guards in the base can react to a raid horn or the beacon siren.</summary>
     private void OnCueHeard(string name)
     {
-        if (name is "raidhorn" or "siren" or "wavehorn")
+        if (name is "raidhorn" or "siren" or "wavehorn" or "howlswell" or "warhorn" or "sirenwail" or "rumble" or "scream" or "hiss")
         {
             raidBarkUntil = playTime + 12.0;
+            raidBarkSituation = name switch
+            {
+                "howlswell" => CampfireRules.IsNight(lighting.Cycle.Hour) ? BarkSituation.RaidNight : BarkSituation.RaidCrawlers,
+                "warhorn" => BarkSituation.RaidArmor,
+                "sirenwail" => BarkSituation.RaidSwarm,
+                "rumble" => BarkSituation.RaidSiege,
+                "scream" => BarkSituation.RaidCaller,
+                "hiss" => BarkSituation.RaidSpit,
+                _ => BarkSituation.Raid,
+            };
+            heardRaid = raidBarkSituation switch
+            {
+                BarkSituation.RaidCrawlers => RaidType.CrawlerTide,
+                BarkSituation.RaidArmor => RaidType.ArmoredPush,
+                BarkSituation.RaidSwarm => RaidType.RunnerSwarm,
+                BarkSituation.RaidSiege => RaidType.TunnelSiege,
+                BarkSituation.RaidNight => RaidType.NightRaid,
+                BarkSituation.RaidCaller => RaidType.ScreamerHorde,
+                BarkSituation.RaidSpit => RaidType.SpitterVolley,
+                _ => heardRaid,
+            };
         }
     }
 
@@ -469,7 +506,15 @@ public partial class GameWorld
         BarkSituation? situation = null;
         if (playTime < raidBarkUntil && (crew.Role == SurvivorRole.Guard || Chance(0.35f)))
         {
-            situation = BarkSituation.Raid;
+            situation = raidBarkSituation;
+        }
+        else if (RoutinePlan.Bark(RoutinePlan.Activity(member.Id, member.Role, member.Trade, lighting.Cycle.Hour), lighting.Cycle.Hour) is { } routine && Chance(0.18f))
+        {
+            situation = routine;
+        }
+        else if (CurrentStanding.Tier >= StandingTier.Known && Chance(0.05f))
+        {
+            situation = BarkSituation.Deeds;
         }
         else if (nightFell && Chance(0.5f))
         {
@@ -574,7 +619,10 @@ public partial class GameWorld
 
     /// <summary>Makes the guards of the base react to a raid horn, for automated runs.</summary>
     public void DebugRaidWarning()
-        => raidBarkUntil = playTime + 12.0;
+    {
+        raidBarkUntil = playTime + 12.0;
+        raidBarkSituation = BarkSituation.Raid;
+    }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void RpcStoryBeat(string id)

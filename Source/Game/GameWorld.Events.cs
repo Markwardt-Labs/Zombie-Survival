@@ -26,6 +26,8 @@ public partial class GameWorld
 
     private RainOverlay? rain;
 
+    private WeatherOverlay? skyOverlay;
+
     private float lightningFlash;
 
     /// <summary>Gets the timed world event that is running, or none.</summary>
@@ -113,9 +115,11 @@ public partial class GameWorld
         }
 
         UpdateWeather(dt);
+        UpdateStrangers(dt);
         if (IsHost)
         {
             TickDogPack();
+            TickStrangers();
             HostEventTick(dt);
         }
     }
@@ -141,7 +145,7 @@ public partial class GameWorld
         }
 
         lightningFlash = Math.Max(0f, lightningFlash - dt);
-        gloom *= 1f - Math.Min(1f, lightningFlash / 0.2f);
+        gloom *= Accessibility.Lightning(lightningFlash, 0.2f, GameSettings.Current.ReduceFlashing);
 
         lighting.SetWeather(Colors.White.Lerp(WorldEventPlan.Tint(shownWeather), eventBlend), gloom);
         if (rain == null)
@@ -151,6 +155,14 @@ public partial class GameWorld
         }
 
         ZoneKind where = City.Zones[Local.Zone].Kind;
+        if (skyOverlay == null)
+        {
+            skyOverlay = new WeatherOverlay();
+            Hud.AddToPicture(skyOverlay);
+        }
+
+        skyOverlay.SetLight((lighting.Cycle.Ambient.R + lighting.Cycle.Ambient.G + lighting.Cycle.Ambient.B) / 3f);
+        skyOverlay.Set(shownWeather, where is ZoneKind.Street or ZoneKind.Yard or ZoneKind.Roof ? eventBlend : 0f);
         rain.Target = WorldEventPlan.Rains(eventKind) && where is ZoneKind.Street or ZoneKind.Yard ? 1f : 0f;
     }
 
@@ -212,6 +224,9 @@ public partial class GameWorld
             WorldEventKind.Refugees => LeaveRefugeeTrail(street, around, district),
             WorldEventKind.DogPack => LeaveDogPack(street, around),
             WorldEventKind.TradersCaravan => ParkCaravan(street, around, district),
+            WorldEventKind.LightningStrike => StrikeLightning(street, around),
+            WorldEventKind.LooterBand => LeaveLooterBand(street, around, district),
+            WorldEventKind.Strangers => LeaveStrangers(street, around),
             _ when WorldEventPlan.IsTimed(kind) => true,
             _ => false,
         };

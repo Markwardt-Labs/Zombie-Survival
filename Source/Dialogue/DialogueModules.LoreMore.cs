@@ -31,7 +31,9 @@ internal static partial class DialogueModules
             .Choice("What keeps people going.", "lore.morale")
             .Choice("The tide and the water.", "lore.tide", when: Req.Group(2))
             .Choice("The old sirens.", "lore.sirens", when: Req.Group(2))
+            .Choice("Still more.", "lore.life")
             .Choice("Back", "lore");
+        AddLoreLife(b);
         AddLoreNode(b, "lore.local", "Every street has its habits. Learn which doors people leave unlocked and which they leave rigged. It is the same everywhere: the quiet blocks are quiet for a reason.", [
             (Req.InDistrict(District.Suburbs), "Out here they hang bedsheets in the windows to say the house is empty and taken. Do not trust a clean sheet. A dirty one is honest."),
             (Req.InDistrict(District.Midtown), "Midtown runs on swaps. Every second shop has a hand lettered sign and an owner who will not open the door until you whistle twice."),

@@ -16,10 +16,15 @@ public static class AccentPlan
     public static readonly float AccentMax = 38f;
 
     /// <summary>Returns the footstep sound for the ground of a place: grass in yards and the suburbs, wood in rooms, metal on roofs and in the subway, water in the sewers and concrete elsewhere.</summary>
-    public static string Step(ZoneKind kind, AccessType access, District district)
+    public static string Step(ZoneKind kind, AccessType access, District district, RoomType? room = null)
         => kind switch
         {
-            ZoneKind.Room => "step_wood",
+            ZoneKind.Room => room switch
+            {
+                RoomType.Medical or RoomType.Bathroom or RoomType.Kitchen or RoomType.Laundry => "step_tile",
+                RoomType.Office or RoomType.Lobby or RoomType.Library or RoomType.Bedroom or RoomType.Living or RoomType.Classroom or RoomType.Sanctuary => "step_carpet",
+                _ => "step_wood",
+            },
             ZoneKind.Yard => "step_grass",
             ZoneKind.Roof => "step_metal",
             ZoneKind.Tunnel => access switch
@@ -28,7 +33,13 @@ public static class AccentPlan
                 AccessType.Catacomb => "step_concrete",
                 _ => "step_water",
             },
-            _ => district == District.Suburbs ? "step_grass" : "step_concrete",
+            _ => district switch
+            {
+                District.Suburbs => "step_grass",
+                District.Industrial or District.Military => "step_gravel",
+                District.Waterfront => "step_sand",
+                _ => "step_concrete",
+            },
         };
 
     /// <summary>Returns whether a step kicks up a puff of dust: only a sprinting step on dry concrete, never in a storm.</summary>
@@ -80,7 +91,7 @@ public static class AccentPlan
                 options.AddRange(storm ? ["gust"] : ["drip", "clank"]);
                 break;
             case ZoneKind.Tunnel:
-                options.AddRange(access == AccessType.Subway ? ["drip", "clank", "drip"] : ["drip", "drip", "clank"]);
+                options.AddRange(access == AccessType.Subway ? ["drip", "clank", "drips"] : ["drips", "drip", "clank"]);
                 break;
         }
 

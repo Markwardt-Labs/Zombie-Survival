@@ -128,7 +128,7 @@ public class ArmorTests(Node testScene) : TestClass(testScene)
         decoded.Vest.ShouldBe(7);
         SurvivorLook.Decode(new SurvivorLook().Encode()).Helmet.ShouldBe(0);
         SurvivorLook.Decode("1,2,3,4,0,0,0").Vest.ShouldBe(0);
-        SurvivorLook.Decode(new SurvivorLook { Vest = 99 }.Encode()).Vest.ShouldBeLessThanOrEqualTo(7);
+        SurvivorLook.Decode(new SurvivorLook { Vest = 99 }.Encode()).Vest.ShouldBeLessThanOrEqualTo(SurvivorLook.MaxVest);
     }
 
     [Test]

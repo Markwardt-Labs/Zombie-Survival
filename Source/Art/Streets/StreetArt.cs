@@ -38,10 +38,7 @@ public static class StreetArt
         ["bench_wood"] = (c, r, _) => StreetClutter.BenchWood(c, r),
         ["street_vending"] = StreetClutter.StreetVending,
         ["bike_rack"] = (c, r, _) => StreetClutter.BikeRack(c, r),
-        ["bicycle"] = StreetClutter.Bicycle,
-        ["bike_wreck"] = StreetClutter.BikeWreck,
         ["cart_street"] = (c, r, _) => StreetClutter.StreetCart(c, r),
-        ["scooter"] = StreetClutter.Scooter,
         ["street_sign"] = StreetClutter.StreetSign,
         ["parking_meter"] = (c, r, _) => StreetClutter.ParkingMeter(c, r),
         ["flower_pots"] = (c, r, _) => StreetClutter.FlowerPots(c, r),
@@ -102,16 +99,16 @@ public static class StreetArt
             painters[id] = painter;
         }
 
-        foreach ((string id, Action<PixelCanvas, RandomNumberGenerator, int> painter) in StreetVarietyProps.Painters.Concat(StreetVarietyVehicles.Painters).Concat(StreetVarietyMore.Painters))
+        foreach ((string id, Action<PixelCanvas, RandomNumberGenerator, int> painter) in StreetVarietyProps.Painters.Concat(StreetVarietyVehicles.Painters).Concat(StreetVarietyMore.Painters).Concat(StreetThirdSets.Painters).Concat(StreetThirdMore.Painters).Concat(StreetBikes.Painters))
         {
             painters[id] = painter;
         }
     }
 
     /// <summary>The ids of the vehicles, which get many looks (paints and doors) because they are big and common.</summary>
-    private static readonly HashSet<string> vehicles = ["car_sedan", "car_wreck", "car_van", "truck", "burned_car", "taxi", "police_car", "ambulance", "mail_truck", "ice_cream_truck", "overturned_car", "tow_truck", "pickup", "motorcycle"];
+    private static readonly HashSet<string> vehicles = ["car_sedan", "car_wreck", "car_van", "truck", "burned_car", "taxi", "police_car", "ambulance", "mail_truck", "ice_cream_truck", "overturned_car", "tow_truck", "pickup", "motorcycle", "bicycle", "bike_wreck", "scooter", "city_bus", "delivery_van", "burned_food_truck"];
 
-    /// <summary>Returns how many looks a prop is painted in: vehicles get 6, everything else 3. <see cref="ArtLibrary"/> reduces a placed prop's seed to this range, so the number of cached textures stays bounded.</summary>
+    /// <summary>Returns how many looks a prop is painted in: vehicles and two wheelers get 6, everything else 3. <see cref="ArtLibrary"/> reduces a placed prop's seed to this range, so the number of cached textures stays bounded.</summary>
     public static int Variants(string propId)
         => vehicles.Contains(propId) ? 6 : 3;
 

@@ -25,3 +25,7 @@ The Start dialog has Easy, Normal, Hard and Nightmare buttons with a tooltip and
 ## Base markers
 
 `ZoneView.RefreshBaseMarkers` draws what shows a base from the street without rebuilding street chunks, and redraws a building only when its signature changes (`BaseMarkerPlan`). The base gets a faded banner, and per project: sandbags (Windows, Palisade), palisade, electric fence, garden planters, a lit lamp with a generator (Generator), a turret, watch post, radio mast, the lit beacon tower and the siren horns, and a green cross sign (Infirmary). An outpost has a flag, green when manned and grey when not. A station or junction has a lantern (lit at night, and always underground) and a flag. A lost outpost has a red cross. The art is painted by `BaseMarkerArt`, the lights are `MarkerGlow`. The game refreshes the markers when the campaign changes and every three seconds.
+
+## Third wave
+
+Fifteen achievements (bedroll rests, strangers, deals, named weapons, raid kinds, standing, optional projects) read the counters `PlayStat.Rests` to `OptionalProjects`, added by `GameWorld.AddLivingStats` from `SaveData.Living` (appended, old saves load as zero). Fifteen hints (one per raid type and seven systems) and 30 more notes (176 in all) were appended.

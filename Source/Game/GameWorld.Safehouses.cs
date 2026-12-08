@@ -86,6 +86,14 @@ public partial class GameWorld
     // A client rested on a safehouse bed: remember the respawn for their save and save the game, if they really stand in that building.
     private void HostRespawnSet(int peer, int building)
     {
+        if (building == BedrollRules.RespawnMarker && Players.TryGetValue(peer, out PlayerActor? sleeper) && traps.BedrollOf(peer) is { } roll && roll.Zone == sleeper.Zone)
+        {
+            respawnPoints[sleeper.DisplayName] = building;
+            CountLiving("rests");
+            SaveGame();
+            return;
+        }
+
         if (!safehouseByBuilding.TryGetValue(building, out SafehousePlan? plan) || !Players.TryGetValue(peer, out PlayerActor? player) || player.Zone != plan.Zone)
         {
             return;

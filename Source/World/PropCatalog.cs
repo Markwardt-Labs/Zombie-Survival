@@ -106,6 +106,7 @@ public static partial class PropCatalog
         list.AddRange(Districts());
         list.AddRange(Safehouse());
         list.AddRange(Variety());
+        list.AddRange(Third());
         return list.ToDictionary(p => p.Id);
     }
 

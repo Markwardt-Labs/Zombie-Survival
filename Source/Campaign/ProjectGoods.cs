@@ -9,9 +9,19 @@ public static class ProjectGoods
     /// <summary>The herbs of the greenhouse for each harvest.</summary>
     public static readonly float GreenhouseHerbs = 0.34f;
 
-    /// <summary>Returns the clean water the rain collector gathers in a harvest: twice as much in a storm.</summary>
-    public static float Water(bool collector, bool raining)
-        => collector ? RainWater * (raining ? 2f : 1f) : 0f;
+    /// <summary>The scrap of the salvage yard for each harvest.</summary>
+    public static readonly float YardScrap = 0.2f;
+
+    /// <summary>The share of the harvests of a salvage yard that also bring a gear or a fitting.</summary>
+    public static readonly float YardPartsChance = 0.12f;
+
+    /// <summary>Returns the clean water the rain collector gathers in a harvest: twice as much in a storm, and with the barrel network half as much again in a dry spell and three times in a storm.</summary>
+    public static float Water(bool collector, bool raining, bool network = false)
+        => collector ? RainWater * (raining ? (network ? 3f : 2f) : (network ? 1.5f : 1f)) : 0f;
+
+    /// <summary>Returns the scrap a salvage yard strips in a harvest.</summary>
+    public static float Scrap(bool yard)
+        => yard ? YardScrap : 0f;
 
     /// <summary>Returns the herbs the greenhouse grows in a harvest.</summary>
     public static float Herbs(bool greenhouse)

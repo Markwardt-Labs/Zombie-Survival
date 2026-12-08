@@ -33,6 +33,15 @@ public sealed class BuildingInfo
     /// <summary>Gets or sets a name the facade sign shows instead of a made up business name, used by the planned districts.</summary>
     public string? CustomName { get; set; }
 
+    /// <summary>Gets or sets the district of the street, whose words the made up sign name uses, or null for the general ones.</summary>
+    public District? District { get; set; }
+
+    /// <summary>Gets or sets a number shared by the buildings of a street that sets where their names start in the word lists.</summary>
+    public int NameRotation { get; set; }
+
+    /// <summary>Gets or sets how many buildings of the same kind stand before this one on its street, so neighbours of a kind get different names, or minus one for a name from the seed alone.</summary>
+    public int NameSlot { get; set; } = -1;
+
     public int Height { get; set; } = 150;
 
     /// <summary>Gets or sets the number of floors, which matches the storeys of the facade.</summary>

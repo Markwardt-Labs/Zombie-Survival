@@ -50,6 +50,7 @@ public static class TrapRules
             TrapKind.Spike => "spiketrap",
             TrapKind.Noise => "noisetrap",
             TrapKind.Caltrops => "caltrops",
+            TrapKind.Bedroll => "bedroll",
             _ => "tripwire",
         };
 
@@ -62,6 +63,7 @@ public static class TrapRules
             "noisetrap" => TrapKind.Noise,
             "tripwire" => TrapKind.Tripwire,
             "caltrops" => TrapKind.Caltrops,
+            "bedroll" => TrapKind.Bedroll,
             _ => null,
         };
 
@@ -85,7 +87,7 @@ public static class TrapRules
 
     /// <summary>Returns whether a kind of trap goes off when a zombie walks over it. An alarm rings from the moment it is set.</summary>
     public static bool SteppedOn(TrapKind kind)
-        => kind != TrapKind.Noise;
+        => kind is not (TrapKind.Noise or TrapKind.Bedroll);
 
     /// <summary>Returns whether a zombie standing at a point sets off a trap lying at another.</summary>
     public static bool Triggers(TrapKind kind, Vector2 trap, Vector2 zombie, ZombieKind zombieKind, ZombieState state)

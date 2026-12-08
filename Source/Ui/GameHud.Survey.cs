@@ -52,6 +52,26 @@ public partial class GameHud
         box.AddChild(scroll);
     }
 
+    // What the watchtower of the base reports of the districts walked. It only exists once the tower is built and carries no counts.
+    private void AddWatch(VBoxContainer box)
+    {
+        List<string> lines = world.WatchReport().ToList();
+        if (lines.Count == 0)
+        {
+            return;
+        }
+
+        box.AddChild(new HSeparator());
+        box.AddChild(UiKit.Label("Watchtower", 13, UiKit.Muted));
+        foreach (string line in lines)
+        {
+            Label label = UiKit.Label(line, 11, UiKit.Text, false);
+            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            label.CustomMinimumSize = new Vector2(MenuMetrics.Fit(400), 0);
+            box.AddChild(label);
+        }
+    }
+
     internal Control BuildSurvey()
     {
         CampaignState campaign = world.Campaign;
@@ -127,6 +147,7 @@ public partial class GameHud
         }
 
         AddPlaces(box);
+        AddWatch(box);
         if (world.NodeHere is { } node)
         {
             return BuildNodeActions(box, node);

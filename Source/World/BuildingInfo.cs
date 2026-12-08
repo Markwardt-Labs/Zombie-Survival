@@ -44,6 +44,24 @@ public sealed class BuildingInfo
 
     public int Height { get; set; } = 150;
 
+    /// <summary>Gets or sets the measured roof line of the facade picture, set when the facade is painted, which roof loops and perching birds stand on. Null before that.</summary>
+    public RoofLine? RoofProfile { get; set; }
+
+    /// <summary>Gets the x in the street of the left edge of the facade picture.</summary>
+    public float PictureLeft => CenterX - ((RoofProfile?.Width ?? Width) / 2);
+
+    /// <summary>Returns the y in the street of the top edge of the highest solid row of the facade at an x, or null where the building has no roof (or its roof line is not known yet). A sprite whose feet row stands on this y sits on the roof.</summary>
+    public float? RoofYAt(float x)
+    {
+        if (RoofProfile == null)
+        {
+            return null;
+        }
+
+        int column = (int)MathF.Floor(x - PictureLeft);
+        return RoofProfile.Has(column) ? CityMap.BaseY - RoofProfile.Height + RoofProfile.TopAt(column) : null;
+    }
+
     /// <summary>Gets or sets the number of floors, which matches the storeys of the facade.</summary>
     public int Floors { get; set; } = 1;
 

@@ -157,6 +157,12 @@ internal static class FacadeRoofs
         FacadeCanvas c = f.C;
         int w = 10;
         int top = baseY - height;
+        if (!Settle(f, "Chimney", ref x, -1, w, ref baseY, height + 3, true, top))
+        {
+            return;
+        }
+
+        height = baseY - top;
         c.Rect(x - 1, top - 1, w + 2, height + 1, f.Ink);
         c.Rect(x, top, w, height, r.Base);
         if (brick)
@@ -182,6 +188,11 @@ internal static class FacadeRoofs
     public static void Antenna(FacadeContext f, int x, int baseY, int height)
     {
         FacadeCanvas c = f.C;
+        if (!Settle(f, "Antenna", ref x, 0, 0, ref baseY, height + 1))
+        {
+            return;
+        }
+
         Color metal = new(0.58f, 0.6f, 0.64f);
         int lean = f.Ruined(0.25f) ? 1 : 0;
         c.Line(x, baseY, x + (lean * (height / 4)), baseY - height, metal);
@@ -192,12 +203,17 @@ internal static class FacadeRoofs
             c.Rect(px - 4 + i, py, 9 - (2 * i), 1, metal);
         }
 
-        c.Set(x, baseY - height - 1, f.Ink);
+        c.Set(x + (lean * (height / 4)), baseY - height - 1, f.Ink);
     }
 
     public static void Dish(FacadeContext f, int x, int baseY)
     {
         FacadeCanvas c = f.C;
+        if (!Settle(f, "Dish", ref x, -1, 1, ref baseY, 9))
+        {
+            return;
+        }
+
         Color dish = new(0.74f, 0.74f, 0.72f);
         c.Rect(x - 1, baseY - 1, 3, 2, new Color(0.3f, 0.3f, 0.34f));
         c.Ellipse(x - 4, baseY - 8, 9, 8, f.Ink);
@@ -210,6 +226,11 @@ internal static class FacadeRoofs
     public static void Vent(FacadeContext f, int x, int baseY)
     {
         FacadeCanvas c = f.C;
+        if (!Settle(f, "Vent", ref x, -1, 5, ref baseY, 9))
+        {
+            return;
+        }
+
         Color metal = new(0.55f, 0.57f, 0.6f);
         c.Rect(x - 1, baseY - 7, 7, 7, f.Ink);
         c.Rect(x, baseY - 6, 5, 6, metal);
@@ -222,6 +243,11 @@ internal static class FacadeRoofs
     public static void AcUnit(FacadeContext f, int x, int baseY, int w = 14)
     {
         FacadeCanvas c = f.C;
+        if (!Settle(f, "AcUnit", ref x, -1, w, ref baseY, 9))
+        {
+            return;
+        }
+
         Color metal = new(0.62f, 0.64f, 0.66f);
         c.Rect(x - 1, baseY - 9, w + 2, 10, f.Ink);
         c.Rect(x, baseY - 8, w, 8, metal);
@@ -236,6 +262,11 @@ internal static class FacadeRoofs
     public static void WaterTank(FacadeContext f, int x, int baseY)
     {
         FacadeCanvas c = f.C;
+        if (!Settle(f, "WaterTank", ref x, 1, 16, ref baseY, 29))
+        {
+            return;
+        }
+
         Ramp wood = Ramp.Of(FacadeColors.Wood(f));
         c.Rect(x + 1, baseY - 6, 4, 6, f.Ink);
         c.Rect(x + 13, baseY - 6, 4, 6, f.Ink);
@@ -252,6 +283,85 @@ internal static class FacadeRoofs
         c.Rect(x, baseY - 9, 18, 1, new Color(0.2f, 0.2f, 0.24f));
         c.Polygon([new(x - 2, baseY - 22), new(x + 9, baseY - 29), new(x + 20, baseY - 22)], f.Ink);
         c.Polygon([new(x - 1, baseY - 22), new(x + 9, baseY - 28), new(x + 19, baseY - 22)], wood.Dark.Mixed(wood.Shade, 0.5f));
+    }
+
+    /// <summary>
+    /// Finds where a roof item whose feet cover the columns from x plus first to x plus last stands on the roof painted so far, and moves it there: along the roof to the nearest level stretch (the highest and lowest column of its feet at most a pixel apart) and onto its surface, so the item sits on the roof line under its full width.
+    /// An item with an anchored top (a chimney, which grows or shrinks to meet the roof) keeps that top row and only its base moves. It returns false when the roof under it is not level anywhere near (unless <paramref name="slope"/> lets it stand on the low side of a slope, as a chimney on a hip roof does), so the item is left out instead of floating. Anything with no roof within sixteen rows of where it was asked to stand is mounted on a wall or a mast and stays as asked.
+    /// </summary>
+    internal static bool Settle(FacadeContext f, string name, ref int x, int first, int last, ref int baseY, int height, bool slope = false, int anchoredTop = int.MinValue)
+    {
+        int lowest = int.MaxValue;
+        int highest = int.MinValue;
+        bool whole = true;
+        for (int col = x + first; col <= x + last; col++)
+        {
+            int top = f.LiveTop(col);
+            if (top == RoofLine.None)
+            {
+                whole = false;
+                break;
+            }
+
+            lowest = Math.Min(lowest, top);
+            highest = Math.Max(highest, top);
+        }
+
+        if (!whole || Math.Abs(lowest - baseY) > 16 && Math.Abs(highest - baseY) > 16)
+        {
+            return true;
+        }
+
+        for (int d = 0; d <= 12; d++)
+        {
+            foreach (int at in d == 0 ? new[] { x } : new[] { x - d, x + d })
+            {
+                if (at + first < 1 || at + last > f.W - 2)
+                {
+                    continue;
+                }
+
+                int low = int.MaxValue;
+                int high = int.MinValue;
+                bool solid = true;
+                for (int col = at + first; col <= at + last && solid; col++)
+                {
+                    int top = f.LiveTop(col);
+                    solid = top != RoofLine.None;
+                    low = Math.Min(low, top);
+                    high = Math.Max(high, top);
+                }
+
+                if (solid && high - low <= 1 && Math.Abs(low - baseY) <= 16)
+                {
+                    int topRow = anchoredTop == int.MinValue ? low - height : anchoredTop - 3;
+                    if (topRow < 0 || low - topRow < 4)
+                    {
+                        return false;
+                    }
+
+                    x = at;
+                    baseY = low;
+                    f.AddRoofItem(name, at + first, last - first + 1, baseY, topRow);
+                    return true;
+                }
+            }
+        }
+
+        if (slope && highest - lowest <= 14)
+        {
+            int topRow = anchoredTop == int.MinValue ? highest - height : anchoredTop - 3;
+            if (topRow < 0 || highest - topRow < 4)
+            {
+                return false;
+            }
+
+            baseY = highest;
+            f.AddRoofItem(name + "OnSlope", x + first, last - first + 1, baseY, topRow);
+            return true;
+        }
+
+        return false;
     }
 
     private static Color Thatch(FacadeContext f, int px, int py, int top, Ramp r)

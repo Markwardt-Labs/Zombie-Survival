@@ -81,6 +81,35 @@ internal sealed class FacadeContext
 
     public int Ground => H - 1;
 
+    private RoofLine? roof;
+
+    /// <summary>Gets the roof line of the painted roof as it was when the variety pass began, measured once from the painted pixels (after the painter, the room made for a roof shape and before any roof item of the variety passes), which every roof item stands on.</summary>
+    public RoofLine Roof => roof ??= RoofLine.Measure(C);
+
+    /// <summary>Gets or sets the roof line of the finished picture, outline and all, which birds and the animated roof sprites stand on.</summary>
+    public RoofLine Silhouette { get; set; } = null!;
+
+    /// <summary>Gets the things standing on the roof, in the order they were painted.</summary>
+    public List<RoofItem> RoofItems { get; } = [];
+
+    /// <summary>Remembers a roof item and what it covers, so tests and plans can check it stands on the roof line.</summary>
+    public void AddRoofItem(string name, int x, int width, int bottom, int top)
+        => RoofItems.Add(new RoofItem(name, x, width, bottom, top, roof != null));
+
+    /// <summary>Returns the row of the highest solid pixel of a column of the canvas as painted now, or <see cref="RoofLine.None"/>.</summary>
+    public int LiveTop(int x)
+    {
+        for (int y = 0; y < H; y++)
+        {
+            if (C.Solid(x, y))
+            {
+                return y;
+            }
+        }
+
+        return RoofLine.None;
+    }
+
     /// <summary>Adds empty rows above a finished painting, moving the picture, its windows, door, sign and used areas down, so a roof shape has room above a roof that reaches the top of the picture. The bottom of the building stays on the last row.</summary>
     public void Grow(int extra)
     {
@@ -92,6 +121,7 @@ internal sealed class FacadeContext
         FacadeCanvas grown = new(W, H + extra);
         grown.Blit(C, 0, extra);
         C = grown;
+        roof = null;
         H += extra;
         for (int i = 0; i < Openings.Count; i++)
         {

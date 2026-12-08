@@ -171,6 +171,7 @@ public static class ArtLibrary
         string key = $"{building.Type}:{building.Seed}:{building.Width}:{building.Ruin}:{building.CustomName}:{building.District}:{building.NameRotation}:{building.NameSlot}";
         FacadeInfo info = facades.GetOrAdd(key, _ => new Lazy<FacadeInfo>(() => PaintFacade(building))).Value;
         building.Height = info.Height;
+        building.RoofProfile = info.Roof;
         return info;
     }
 
@@ -418,7 +419,7 @@ public static class ArtLibrary
             });
         }
 
-        return new FacadeInfo { Painted = result, DoorCenterX = result.DoorCenterX, DoorWidth = result.DoorWidth, Name = result.Name, Openings = result.Openings, Floors = result.Floors, DoorOpening = result.DoorOpening, SignArea = result.SignArea };
+        return new FacadeInfo { Painted = result, DoorCenterX = result.DoorCenterX, DoorWidth = result.DoorWidth, Name = result.Name, Openings = result.Openings, Floors = result.Floors, DoorOpening = result.DoorOpening, SignArea = result.SignArea, Roof = result.Roof, RoofItems = result.RoofItems };
     }
 
     private static FigureFrames Figure(string key, Func<FigureSheet.Painted> paint)

@@ -14,7 +14,7 @@ internal static class WarehousePainter
         int wallW = x1 - x0 + 1;
         int roof = FacadeLayout.Roll(f.Seed, 2, 3);
         int rise = roof == 0 ? 22 : 0;
-        int wallTop = rise + 8;
+        int wallTop = rise + (roof == 0 ? 8 : 10);
         Ramp metalR = Ramp.Of(f.Pick(new Color(0.5f, 0.58f, 0.62f), new Color(0.56f, 0.6f, 0.48f), new Color(0.62f, 0.56f, 0.46f), new Color(0.5f, 0.5f, 0.56f)));
         Ramp trimR = Ramp.Of(new Color(0.34f, 0.36f, 0.4f));
         Ramp stoneR = Ramp.Of(new Color(0.46f, 0.46f, 0.5f));

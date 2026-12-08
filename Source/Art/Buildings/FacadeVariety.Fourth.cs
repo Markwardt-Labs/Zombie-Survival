@@ -75,19 +75,12 @@ internal static partial class FacadeVariety
         for (int attempt = 0; attempt < 10; attempt++)
         {
             int x = r.RandiRange(8, Math.Max(9, f.W - width - 10));
-            int top = Top(f, x);
-            if (top < height + 4 || top >= f.H - 20)
+            if (!f.Roof.Level(x - 1, x + width + 1, 1, out int top) || top < height + 4 || top >= f.H - 20)
             {
                 continue;
             }
 
-            bool flat = true;
-            for (int dx = -1; dx <= width + 1 && flat; dx++)
-            {
-                flat = Math.Abs(Top(f, Math.Clamp(x + dx, 0, f.W - 1)) - top) <= 1;
-            }
-
-            if (!flat || !Clear(f, x - 1, top - height - 1, width + 2, height + 1))
+            if (!Clear(f, x - 1, top - height - 1, width + 2, height + 1))
             {
                 continue;
             }
@@ -131,6 +124,7 @@ internal static partial class FacadeVariety
                 }
             }
 
+            f.AddRoofItem(kind switch { 0 => "Laundry", 1 => "PigeonCoop", _ => "Planters" }, x, width, top, top - height);
             f.Use(x - 1, top - height - 1, width + 2, height + 1);
             break;
         }

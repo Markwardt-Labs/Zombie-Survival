@@ -41,11 +41,10 @@ public static partial class AmbientLoops
         foreach (BuildingInfo building in city.Buildings.Where(b => b.Street == zone.Id && !b.IsManor))
         {
             SeededRandom own = SeededRandom.From(building.Seed, 9101, 5);
-            float roof = CityMap.BaseY - building.Height;
             float half = (building.Width / 2f) - 22f;
             if (building.Height >= 90 && beaconKinds.Contains(building.Type) && own.Chance(0.6f))
             {
-                loops.Add(new AmbientLoop(AmbientLoopKind.RoofBeacon, new Vector2(MathF.Round(building.CenterX + own.Range(-half, half)), MathF.Round(roof - 10f)), own.Int(1, 1000), false, 0));
+                AddRoof(loops, building, AmbientLoopKind.RoofBeacon, building.CenterX + own.Range(-half, half), own.Int(1, 1000), false);
             }
 
             if (building.Height >= 80 && plantKinds.Contains(building.Type) && building.Ruin < 3 && own.Chance(0.35f))
@@ -56,7 +55,7 @@ public static partial class AmbientLoops
 
             if (building.Height >= 70 && plumeKinds.Contains(building.Type) && building.District == District.Industrial && own.Chance(0.4f))
             {
-                loops.Add(new AmbientLoop(AmbientLoopKind.StackPlume, new Vector2(MathF.Round(building.CenterX + own.Range(-half, half)), MathF.Round(roof - 34f)), own.Int(1, 1000), own.Chance(0.5f), 0));
+                AddRoof(loops, building, AmbientLoopKind.StackPlume, building.CenterX + own.Range(-half, half), own.Int(1, 1000), own.Chance(0.5f));
             }
         }
 

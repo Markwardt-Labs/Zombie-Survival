@@ -77,6 +77,7 @@ internal static partial class FacadeVariety
             }
 
             Rect2I box = FacadeRoofShapes.Draw(f, plan.Shape, x, top, width, height, plan.Variant);
+            f.AddRoofItem(plan.Shape switch { 0 => "Mansard", 1 => "Sawtooth", 2 => "Dome", _ => "BellTower" }, x, width, top, top - height);
             f.Use(box.Position.X, box.Position.Y, box.Size.X, box.Size.Y);
             return;
         }

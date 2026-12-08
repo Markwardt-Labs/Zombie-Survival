@@ -32,4 +32,10 @@ public sealed record FacadeInfo
 
     /// <summary>Gets the number of storeys the facade shows.</summary>
     public int Floors { get; init; } = 1;
+
+    /// <summary>Gets the measured roof line of the finished picture.</summary>
+    public RoofLine? Roof { get; init; }
+
+    /// <summary>Gets the things painted on the roof.</summary>
+    public IReadOnlyList<RoofItem> RoofItems { get; init; } = [];
 }

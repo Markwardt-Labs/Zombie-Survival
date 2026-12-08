@@ -76,9 +76,9 @@ internal static class StorefrontPainter
             c.Rect(mid - (w / 2), y + 5, w, 1, pink.Shadowed(0.25f));
         }
 
-        c.Ellipse(mid - 2, wallTop - 37, 5, 5, new Color(0.8f, 0.16f, 0.2f));
-        c.Set(mid - 1, wallTop - 36, new Color(1f, 0.7f, 0.7f));
-        f.Use(mid - 18, wallTop - 38, 36, 36);
+        c.Ellipse(mid - 2, wallTop - 34, 5, 5, new Color(0.8f, 0.16f, 0.2f));
+        c.Set(mid - 1, wallTop - 33, new Color(1f, 0.7f, 0.7f));
+        f.Use(mid - 18, wallTop - 35, 36, 33);
         foreach (int x in FacadeLayout.SlotCenters(x0 + 12, x1 - 12, wallW < 140 ? 2 : 3))
         {
             FacadeOpenings.Window(f, x - 7, f.H - 96, 14, 18, woodR, flowers: true, arch: true);

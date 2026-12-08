@@ -281,21 +281,26 @@ public static partial class AmbientLoops
             foreach (BuildingInfo building in city.Buildings.Where(b => b.Street == zone.Id && !b.IsManor))
             {
                 SeededRandom own = SeededRandom.From(building.Seed, 6101, 5);
-                float roof = CityMap.BaseY - building.Height;
                 float half = (building.Width / 2f) - 16f;
                 if (building.Type == BuildingType.RadioTower)
                 {
-                    loops.Add(new AmbientLoop(AmbientLoopKind.RadioBlink, new Vector2(MathF.Round(building.CenterX - 3f), MathF.Round(roof - 2f)), own.Int(1, 1000), false, 0));
+                    // The red light sits on the tip of the mast, which is not at the middle of the building.
+                    int tip = building.RoofProfile?.HighestColumn() ?? -1;
+                    int seed = own.Int(1, 1000);
+                    if (tip >= 0)
+                    {
+                        loops.Add(new AmbientLoop(AmbientLoopKind.RadioBlink, new Vector2(MathF.Round(building.PictureLeft + tip - 3f), CityMap.BaseY - building.RoofProfile!.Height + building.RoofProfile.TopAt(tip) - 2f), seed, false, 0));
+                    }
                 }
 
                 if (building.Height >= 70 && flagKinds.Contains(building.Type) && own.Chance(0.45f))
                 {
-                    loops.Add(new AmbientLoop(AmbientLoopKind.Flag, new Vector2(MathF.Round(building.CenterX + own.Range(-half, half)), MathF.Round(roof - 29f)), own.Int(1, 1000), own.Chance(0.5f), 0));
+                    AddRoof(loops, building, AmbientLoopKind.Flag, building.CenterX + own.Range(-half, half), own.Int(1, 1000), own.Chance(0.5f));
                 }
 
                 if (building.Height >= 70 && ventKinds.Contains(building.Type) && own.Chance(0.5f))
                 {
-                    loops.Add(new AmbientLoop(AmbientLoopKind.Vent, new Vector2(MathF.Round(building.CenterX + own.Range(-half, half)), MathF.Round(roof - 13f)), own.Int(1, 1000), false, 0));
+                    AddRoof(loops, building, AmbientLoopKind.Vent, building.CenterX + own.Range(-half, half), own.Int(1, 1000), false);
                 }
 
                 if (building.Height >= 80 && signSymbols.TryGetValue(building.Type, out int symbol) && own.Chance(0.4f))

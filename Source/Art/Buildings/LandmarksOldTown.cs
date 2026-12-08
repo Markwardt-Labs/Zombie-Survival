@@ -231,7 +231,7 @@ internal static class LandmarksOldTown
         c.Rect(cx - 2, baseY - 8, 1, 8, trim.Light);
         c.Rect(cx + 2, baseY - 8, 1, 8, trim.Shade);
         c.Polygon([new(cx - 3, baseY - 8), new(cx, baseY - 15), new(cx + 3, baseY - 8)], trim.Light);
-        c.Set(cx, baseY - 16, trim.High);
+        c.Rect(cx, baseY - 16, 1, 3, trim.High);
     }
 
     private static void Belfry(FacadeContext f, int cx, int y, Ramp trim)

@@ -87,6 +87,7 @@ internal static partial class FacadeVariety
                 break;
         }
 
+        f.AddRoofItem(kind switch { 0 => "Solar", 1 => "Bulkhead", 2 => "Tarp", 3 => "Clothesline", 4 => "Coop", _ => "Hatch" }, x, width, top, top - height);
         f.Use(x - 1, top - height - 1, width + 2, height + 1);
     }
 

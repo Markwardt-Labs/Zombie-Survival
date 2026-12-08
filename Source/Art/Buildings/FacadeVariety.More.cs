@@ -30,24 +30,18 @@ internal static partial class FacadeVariety
         return true;
     }
 
+    /// <summary>Finds a level stretch of the measured roof line (see <see cref="FacadeContext.Roof"/>) a roof item of the given width can stand on with a free box above it: the highest and lowest column under it, and one column to each side, differ by at most a pixel. <paramref name="top"/> is the row its feet stand on.</summary>
     private static bool FlatSpot(FacadeContext f, RandomNumberGenerator r, int width, int height, out int x, out int top)
     {
         for (int attempt = 0; attempt < 10; attempt++)
         {
             x = r.RandiRange(6, Math.Max(7, f.W - width - 8));
-            top = Top(f, x);
-            if (top < height + 3 || top >= f.H - 20)
+            if (!f.Roof.Level(x - 1, x + width, 1, out top) || top < height + 3 || top >= f.H - 20)
             {
                 continue;
             }
 
-            bool flat = true;
-            for (int dx = -1; dx <= width && flat; dx++)
-            {
-                flat = Math.Abs(Top(f, Math.Clamp(x + dx, 0, f.W - 1)) - top) <= 1;
-            }
-
-            if (flat && Clear(f, x - 1, top - height - 1, width + 2, height + 1))
+            if (Clear(f, x - 1, top - height - 1, width + 2, height + 1))
             {
                 return true;
             }
@@ -95,6 +89,8 @@ internal static partial class FacadeVariety
                     {
                         c.Rect(lx, btop - 15, 2 + ((lx + f.Seed) & 1), 4, mark);
                     }
+
+                    f.AddRoofItem("Billboard", bx + 3, bw - 6, btop, btop - 18);
                 }
 
                 break;
@@ -112,6 +108,8 @@ internal static partial class FacadeVariety
                         c.Rect(px + 3, stop - 6, 1, 3, cell.Shadowed(0.4f));
                         c.Rect(px + 3, stop - 2, 2, 2, new Color(0.34f, 0.34f, 0.38f));
                     }
+
+                    f.AddRoofItem("SolarRow", sx, 26, stop, stop - 7);
                 }
 
                 break;
@@ -128,6 +126,8 @@ internal static partial class FacadeVariety
                         c.Rect(px, ttop - 3, 4, 1, stone.Highlighted(0.3f));
                         c.Rect(px + 3, ttop - 3, 1, 4, stone.Shadowed(0.3f));
                     }
+
+                    f.AddRoofItem("Battlement", tx - 1, tw + 2, ttop, ttop - 4);
                 }
 
                 break;
@@ -148,6 +148,7 @@ internal static partial class FacadeVariety
 
                     c.Rect(fx + 3, ftop - 32, 11, 1, f.Ink);
                     c.Rect(fx + 3, ftop - 25, 11, 1, f.Ink);
+                    f.AddRoofItem("FlagPole", fx + 1, 2, ftop, ftop - 32);
                 }
 
                 break;

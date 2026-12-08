@@ -92,10 +92,29 @@ public static class FacadePainter
     public static FacadeResult Paint(FacadeSpec spec)
     {
         FacadeContext f = Render(spec);
-        return new FacadeResult(f.C.ToImage(), f.DoorX, f.DoorW, f.Name, f.SignY, f.Openings, f.Floors, f.DoorOpening, f.SignArea);
+        return new FacadeResult(f.C.ToImage(), f.DoorX, f.DoorW, f.Name, f.SignY, f.Openings, f.Floors, f.DoorOpening, f.SignArea)
+        {
+            Roof = f.Silhouette,
+            BaseRoof = f.Roof,
+            RoofItems = f.RoofItems,
+        };
+    }
+
+    /// <summary>Outlines, finishes and shades a composed facade and measures its final roof line.</summary>
+    internal static FacadeContext Complete(FacadeContext composed)
+    {
+        composed.C.Outline(composed.Ink);
+        composed.Finish();
+        Shade(composed.C);
+        composed.Silhouette = RoofLine.Measure(composed.C);
+        return composed;
     }
 
     internal static FacadeContext Render(FacadeSpec spec)
+        => Complete(Compose(spec));
+
+    /// <summary>Paints everything of a facade but its outline and shading, so tests can look at the solid pixels as the painters left them.</summary>
+    internal static FacadeContext Compose(FacadeSpec spec)
     {
         int width = ClampWidth(spec.Kind, spec.Width);
         int height = HeightFor(spec.Kind, width, spec.Seed, spec.District);
@@ -112,9 +131,7 @@ public static class FacadePainter
 
         FacadeVariety.MakeRoom(f);
         FacadeVariety.Apply(f);
-        f.C.Outline(f.Ink);
-        f.Finish();
-        Shade(f.C);
+        _ = f.Roof;
         return f;
     }
 

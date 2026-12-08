@@ -23,6 +23,7 @@ internal static partial class FacadeVariety
 
         RandomNumberGenerator r = new() { Seed = ((ulong)(uint)f.Seed * 2246822519UL) + 99UL };
         r.Randi();
+        _ = f.Roof;
         if (f.Style == FacadeStyle.Plain)
         {
             RoofShape(f);
@@ -129,19 +130,12 @@ internal static partial class FacadeVariety
             for (int attempt = 0; attempt < 8; attempt++)
             {
                 int x = r.RandiRange(8, Math.Max(9, f.W - itemWidth - 10));
-                int top = Top(f, x);
-                if (top < itemHeight + 3 || top >= f.H - 20)
+                if (!f.Roof.Level(x - 2, x + itemWidth + 2, 1, out int top) || top < itemHeight + 3 || top >= f.H - 20)
                 {
                     continue;
                 }
 
-                bool flat = true;
-                for (int dx = -2; dx <= itemWidth + 2 && flat; dx++)
-                {
-                    flat = Math.Abs(Top(f, Math.Clamp(x + dx, 0, f.W - 1)) - top) <= 1;
-                }
-
-                if (!flat || !Clear(f, x - 2, top - itemHeight - 2, itemWidth + 4, itemHeight + 2))
+                if (!Clear(f, x - 2, top - itemHeight - 2, itemWidth + 4, itemHeight + 2))
                 {
                     continue;
                 }

@@ -48,4 +48,13 @@ public sealed class FacadeResult(Image image, int doorCenterX, int doorWidth, st
 
     /// <summary>Gets the number of storeys the facade shows.</summary>
     public int Floors { get; } = floors;
+
+    /// <summary>Gets the roof line of the finished picture: the highest solid row of every column, which birds and the animated roof sprites stand on.</summary>
+    public RoofLine Roof { get; init; } = RoofLine.From([], image.GetHeight());
+
+    /// <summary>Gets the roof line the roof items were placed against, measured before any of them was painted.</summary>
+    public RoofLine BaseRoof { get; init; } = RoofLine.From([], image.GetHeight());
+
+    /// <summary>Gets the things painted on the roof, each standing on <see cref="BaseRoof"/>.</summary>
+    public IReadOnlyList<RoofItem> RoofItems { get; init; } = [];
 }

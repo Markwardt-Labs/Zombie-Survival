@@ -42,8 +42,7 @@ public sealed partial class ZoneView
         }
 
         SceneAnchor anchor = WorldSceneRules.AnchorOf(kind);
-        float y = kind == WorldSceneKind.LootBag ? spot.Y : anchor == SceneAnchor.Roof ? RoofLine(spot.X) : WorldSceneRules.YOf(anchor);
-        Vector2 foot = new(spot.X, y);
+        Vector2 foot = kind == WorldSceneKind.LootBag ? new Vector2(spot.X, spot.Y) : anchor == SceneAnchor.Roof ? RoofFoot(spot.X) : new Vector2(spot.X, WorldSceneRules.YOf(anchor));
         int seed = (int)MathF.Abs(spot.X) % 9973;
         WorldScene scene = new(world, kind, foot, seed, target: target);
 
@@ -57,10 +56,20 @@ public sealed partial class ZoneView
         return scene;
     }
 
-    // The y of the roof line of the building front at an x, so a lamp, an owl or a puff stands on the top of the wall and not in the middle of it.
-    private float RoofLine(float x)
+    // Where the feet of a roof scene go for a noise at an x: on the nearest level stretch of the measured roof line of the building front there, one row into it, so a lamp, an owl or a puff stands on the roof and not in the air above a low part or in the middle of the wall.
+    private Vector2 RoofFoot(float x)
     {
         BuildingInfo? building = world.City.Buildings.FirstOrDefault(b => b.Street == Zone.Id && !b.IsManor && Math.Abs(b.CenterX - x) <= b.Width / 2f);
-        return building == null ? WorldSceneRules.YOf(SceneAnchor.Roof) : CityMap.BaseY - ArtLibrary.Facade(building).Height + 6f;
+        if (building != null)
+        {
+            ArtLibrary.Facade(building);
+        }
+
+        if (building?.RoofProfile is { } line && line.Find((int)MathF.Round(x - building.PictureLeft) - 1, 0, 2, 30, out int left, out int row))
+        {
+            return new Vector2(building.PictureLeft + left + 1, CityMap.BaseY - line.Height + row + 1);
+        }
+
+        return new Vector2(x, WorldSceneRules.YOf(SceneAnchor.Roof));
     }
 }

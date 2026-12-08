@@ -521,12 +521,12 @@ internal static partial class NinthFronts
         int mid = (x0 + x1) / 2;
         FacadeRoofs.Gable(f, x0, x1, top, top - 34, roof, (x, y, w, h) => FacadeWalls.Fill(f, x, y, w, h, WallMaterial.Siding, shingle), 4, 3);
         // A widow's walk: a little railed platform on the ridge with a lantern.
-        c.Rect(mid - 14, top - 44, 28, 2, f.Ink);
-        c.Rect(mid - 13, top - 43, 26, 1, trim.Base);
-        Railing(f, mid - 13, top - 51, 26, 7, trim.Shade);
-        c.Rect(mid - 2, top - 59, 4, 8, f.Ink);
-        c.Rect(mid - 1, top - 58, 2, 6, new Color(0.9f, 0.8f, 0.4f));
-        f.Use(mid - 14, top - 59, 28, 18);
+        c.Rect(mid - 14, top - 37, 28, 2, f.Ink);
+        c.Rect(mid - 13, top - 36, 26, 1, trim.Base);
+        Railing(f, mid - 13, top - 44, 26, 7, trim.Shade);
+        c.Rect(mid - 2, top - 52, 4, 8, f.Ink);
+        c.Rect(mid - 1, top - 51, 2, 6, new Color(0.9f, 0.8f, 0.4f));
+        f.Use(mid - 14, top - 52, 28, 18);
         // A round porthole under the gable and two windows with louvred shutters.
         c.Ellipse(mid - 6, top - 24, 12, 12, f.Ink);
         c.Ellipse(mid - 5, top - 23, 10, 10, trim.Base);

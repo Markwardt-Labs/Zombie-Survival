@@ -81,7 +81,6 @@ public static partial class AmbientLoops
             foreach (BuildingInfo building in city.Buildings.Where(b => b.Street == zone.Id && !b.IsManor))
             {
                 SeededRandom own = SeededRandom.From(building.Seed, 7101, 5);
-                float roof = CityMap.BaseY - building.Height;
                 float half = (building.Width / 2f) - 24f;
                 if (neonKinds.Contains(building.Type) && building.Ruin < 3 && own.Chance(0.5f))
                 {
@@ -92,12 +91,12 @@ public static partial class AmbientLoops
 
                 if (building.Height >= 70 && fanKinds.Contains(building.Type) && own.Chance(0.4f))
                 {
-                    loops.Add(new AmbientLoop(AmbientLoopKind.SpinFan, new Vector2(MathF.Round(building.CenterX + own.Range(-half, half)), MathF.Round(roof - 11f)), own.Int(1, 1000), false, 0));
+                    AddRoof(loops, building, AmbientLoopKind.SpinFan, building.CenterX + own.Range(-half, half), own.Int(1, 1000), false);
                 }
 
                 if (building.Height >= 70 && sockKinds.Contains(building.Type) && own.Chance(0.4f))
                 {
-                    loops.Add(new AmbientLoop(AmbientLoopKind.Windsock, new Vector2(MathF.Round(building.CenterX + own.Range(-half, half)), MathF.Round(roof - 23f)), own.Int(1, 1000), own.Chance(0.5f), 0));
+                    AddRoof(loops, building, AmbientLoopKind.Windsock, building.CenterX + own.Range(-half, half), own.Int(1, 1000), own.Chance(0.5f));
                 }
 
                 if (building.Height >= 90 && washKinds.Contains(building.Type) && own.Chance(0.35f))

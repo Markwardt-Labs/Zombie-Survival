@@ -49,17 +49,16 @@ public static partial class AmbientLoops
         foreach (BuildingInfo building in city.Buildings.Where(b => b.Street == zone.Id && !b.IsManor))
         {
             SeededRandom own = SeededRandom.From(building.Seed, 8101, 5);
-            float roof = CityMap.BaseY - building.Height;
             float half = (building.Width / 2f) - 22f;
             float RoofX() => building.CenterX + own.Range(-half, half);
             if (building.Height >= 60 && chimneyKinds.Contains(building.Type) && own.Chance(0.4f))
             {
-                loops.Add(new AmbientLoop(AmbientLoopKind.ChimneySmoke, new Vector2(MathF.Round(RoofX()), MathF.Round(roof - 28f)), own.Int(1, 1000), own.Chance(0.5f), 0));
+                AddRoof(loops, building, AmbientLoopKind.ChimneySmoke, RoofX(), own.Int(1, 1000), own.Chance(0.5f));
             }
 
             if (building.Height >= 70 && radarKinds.Contains(building.Type) && own.Chance(0.5f))
             {
-                loops.Add(new AmbientLoop(AmbientLoopKind.RadarSweep, new Vector2(MathF.Round(RoofX()), MathF.Round(roof - 19f)), own.Int(1, 1000), false, 0));
+                AddRoof(loops, building, AmbientLoopKind.RadarSweep, RoofX(), own.Int(1, 1000), false);
             }
 
             if (building.Height >= 100 && buntingKinds.Contains(building.Type) && own.Chance(0.3f))
@@ -69,17 +68,17 @@ public static partial class AmbientLoops
 
             if (building.Height >= 70 && flareKinds.Contains(building.Type) && building.District == District.Industrial && own.Chance(0.5f))
             {
-                loops.Add(new AmbientLoop(AmbientLoopKind.GasFlare, new Vector2(MathF.Round(RoofX()), MathF.Round(roof - 29f)), own.Int(1, 1000), false, 0));
+                AddRoof(loops, building, AmbientLoopKind.GasFlare, RoofX(), own.Int(1, 1000), false);
             }
 
             if (building.Height >= 70 && steamKinds.Contains(building.Type) && own.Chance(0.3f))
             {
-                loops.Add(new AmbientLoop(AmbientLoopKind.RoofSteam, new Vector2(MathF.Round(RoofX()), MathF.Round(roof - 27f)), own.Int(1, 1000), own.Chance(0.5f), 0));
+                AddRoof(loops, building, AmbientLoopKind.RoofSteam, RoofX(), own.Int(1, 1000), own.Chance(0.5f));
             }
 
             if (building.Height >= 70 && vaneKinds.Contains(building.Type) && own.Chance(0.3f))
             {
-                loops.Add(new AmbientLoop(AmbientLoopKind.Weathervane, new Vector2(MathF.Round(RoofX()), MathF.Round(roof - 19f)), own.Int(1, 1000), own.Chance(0.5f), 0));
+                AddRoof(loops, building, AmbientLoopKind.Weathervane, RoofX(), own.Int(1, 1000), own.Chance(0.5f));
             }
 
             if (building.Height >= 70 && lanternKinds.Contains(building.Type) && building.Ruin < 3 && own.Chance(building.District is District.OldTown or District.Waterfront ? 0.6f : 0.25f))

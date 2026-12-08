@@ -170,6 +170,11 @@ internal static class EighthStorefronts
             }
         }
 
+        foreach (int post in new[] { -24, 24 })
+        {
+            c.Rect(mid + post, top - 4, 2, 4, new Color(0.34f, 0.26f, 0.2f));
+        }
+
         f.Use(mid - 26, top - 20, 52, 20);
         foreach (int x in FacadeLayout.SlotCenters(x0 + 14, x1 - 14, f.W < 140 ? 2 : 3))
         {
@@ -232,9 +237,11 @@ internal static class EighthStorefronts
         c.Ellipse(mid + 5, top - 21, 9, 9, new Color(0.94f, 0.62f, 0.66f));
         c.Rect(mid + 12, top - 17, 3, 3, new Color(0.84f, 0.46f, 0.52f));
         c.Rect(mid + 8, top - 22, 2, 2, f.Ink);
+        c.Rect(mid - 22, top - 6, 3, 6, f.Ink);
+        c.Rect(mid + 19, top - 6, 3, 6, f.Ink);
         c.Rect(mid - 9, top - 10, 2, 3, new Color(0.84f, 0.46f, 0.52f));
         c.Rect(mid - 1, top - 10, 2, 3, new Color(0.84f, 0.46f, 0.52f));
-        f.Use(mid - 25, top - 25, 50, 20);
+        f.Use(mid - 25, top - 25, 50, 25);
         Front(f, x0, x1, new ShopFrontOptions { Display = ShopDisplay.Goods, Frame = Ramp.Of(new Color(0.5f, 0.1f, 0.12f)), DoorRamp = Ramp.Of(new Color(0.8f, 0.8f, 0.78f)), Awning = (new Color(0.76f, 0.14f, 0.16f), new Color(0.96f, 0.96f, 0.94f)), Sign = ShopSign.Board, SignRamp = Ramp.Of(new Color(0.4f, 0.08f, 0.1f)), SignText = new Color(0.98f, 0.9f, 0.84f), Door = DoorStyle.Steel, Layout = f.Int(0, 3), Dividers = 2, Bulkhead = WallMaterial.Tile, BulkheadRamp = Ramp.Of(new Color(0.8f, 0.8f, 0.78f)) });
         int hx = f.DoorX > f.W / 2 ? x0 + 12 : x1 - 28;
         c.Rect(hx - 2, f.H - 36, 22, 2, new Color(0.6f, 0.6f, 0.64f));
@@ -374,11 +381,11 @@ internal static class EighthStorefronts
         c.Rect(mid - 20, top - 12, 40, 3, new Color(0.7f, 0.72f, 0.76f));
         foreach (int dx in new[] { -22, -17, 14, 19 })
         {
-            c.Rect(mid + dx, top - 18, 4, 15, f.Ink);
-            c.Rect(mid + dx + 1, top - 17, 2, 13, dx is -17 or 14 ? new Color(0.3f, 0.32f, 0.36f) : accent);
+            c.Rect(mid + dx, top - 18, 4, 18, f.Ink);
+            c.Rect(mid + dx + 1, top - 17, 2, 16, dx is -17 or 14 ? new Color(0.3f, 0.32f, 0.36f) : accent);
         }
 
-        f.Use(mid - 24, top - 19, 48, 17);
+        f.Use(mid - 24, top - 19, 48, 19);
         Front(f, x0, x1, new ShopFrontOptions { Display = ShopDisplay.Machines, Frame = Ramp.Of(accent.Darkened(0.4f)), DoorRamp = Ramp.Of(accent.Darkened(0.5f)), Sign = ShopSign.Neon, SignText = accent.Lightened(0.3f), Door = DoorStyle.Glass, Layout = f.Int(0, 3), Dividers = 3, Bulkhead = WallMaterial.Concrete, BulkheadRamp = Ramp.Of(new Color(0.3f, 0.32f, 0.34f)) });
         foreach (int x in FacadeLayout.SlotCenters(x0 + 18, x1 - 18, f.W < 140 ? 2 : 3))
         {
@@ -471,7 +478,7 @@ internal static class EighthStorefronts
         c.Rect(x0, top + 14, wallW, 4, red.Base);
         // A tyre sign on a pole above the roof.
         int mid = f.W / 2;
-        c.Rect(mid - 1, top - 20, 3, 18, f.Ink);
+        c.Rect(mid - 1, top - 20, 3, 20, f.Ink);
         c.Ellipse(mid - 12, top - 36, 24, 24, f.Ink);
         c.Ellipse(mid - 10, top - 34, 20, 20, new Color(0.14f, 0.14f, 0.16f));
         c.Ellipse(mid - 5, top - 29, 10, 10, new Color(0.9f, 0.78f, 0.2f));

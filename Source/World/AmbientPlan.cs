@@ -1,7 +1,24 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>A place a crow sits.</summary>
-public sealed record Perch(Vector2 Position, int Seed);
+/// <summary>What a crow sits on.</summary>
+public enum PerchSurface : byte
+{
+    /// <summary>The measured roof line of a building.</summary>
+    Roof,
+
+    /// <summary>The top of a utility pole or a lamp.</summary>
+    Pole,
+
+    /// <summary>A wire strung between two poles.</summary>
+    Wire,
+}
+
+/// <summary>A place a crow sits: the point its feet stand on, so its sprite (16 by 12) is drawn from 8 left and 12 up of it.</summary>
+public sealed record Perch(Vector2 Position, int Seed)
+{
+    /// <summary>Gets what the crow sits on.</summary>
+    public PerchSurface Surface { get; init; }
+}
 
 /// <summary>A vertical blade sign on the corner of a building, with its text, tube color and how it lights up at night.</summary>
 public sealed record BladeSign(Vector2 Position, bool RightEdge, string Text, int Color, int Lit, int Seed)
@@ -41,6 +58,11 @@ public static class AmbientPlan
     /// <summary>The longest span of wire between two poles.</summary>
     public static readonly float WireSpan = 460f;
 
+    private static SpriteFoot? crowFoot;
+
+    // A crow sits only where the roof is level a few pixels to each side of its feet, never on a spike, a ridge or a sloping cable.
+    private static readonly int crowSettle = 3;
+
     private static readonly Dictionary<BuildingType, (string[] Texts, bool Neon)> signKinds = new()
     {
         [BuildingType.Bar] = (["BAR", "PUB", "OPEN", "BEER"], true),
@@ -79,7 +101,12 @@ public static class AmbientPlan
             if (building.Height >= 70 && random.Chance(0.4f))
             {
                 float half = (building.Width / 2f) - 14f;
-                perches.Add(new Perch(new Vector2(MathF.Round(building.CenterX + random.Range(-half, half)), CityMap.BaseY - building.Height + 1f), random.Int(1, 1000000)));
+                float wanted = building.CenterX + random.Range(-half, half);
+                int seed = random.Int(1, 1000000);
+                if (RoofPerch(building, wanted, seed, out Vector2 spot))
+                {
+                    perches.Add(new Perch(spot, seed));
+                }
             }
         }
 
@@ -91,7 +118,7 @@ public static class AmbientPlan
             }
 
             float top = prop.Id == "utility_pole" ? prop.Position.Y - PoleHeight + 6f : prop.Position.Y - 78f;
-            perches.Add(new Perch(new Vector2(prop.Position.X + (prop.Id == "utility_pole" ? random.Range(-9f, 9f) : 0f), top), random.Int(1, 1000000)));
+            perches.Add(new Perch(new Vector2(prop.Position.X + (prop.Id == "utility_pole" ? random.Range(-9f, 9f) : 0f), top), random.Int(1, 1000000)) { Surface = PerchSurface.Pole });
         }
 
         foreach (Wire wire in Wires(street))
@@ -100,12 +127,37 @@ public static class AmbientPlan
             for (int i = 0; i < birds; i++)
             {
                 float t = random.Range(0.2f, 0.8f);
-                perches.Add(new Perch(new Vector2(MathF.Round(Mathf.Lerp(wire.From.X, wire.To.X, t)), MathF.Round(WireY(wire, t))), random.Int(1, 1000000)));
+                perches.Add(new Perch(new Vector2(MathF.Round(Mathf.Lerp(wire.From.X, wire.To.X, t)), MathF.Round(WireY(wire, t))), random.Int(1, 1000000)) { Surface = PerchSurface.Wire });
             }
         }
 
         return perches;
     }
+
+    /// <summary>Returns where a crow's feet go on the roof of a building near a wanted x: on the nearest level stretch of the measured roof line (its feet columns and its feet row, taken from the painted perched frames and mirrored as its seed flips it) so it stands on the roof and never in the air. Returns false when the roof has no level stretch of that width near enough.</summary>
+    public static bool RoofPerch(BuildingInfo building, float wantedX, int seed, out Vector2 spot)
+    {
+        spot = default;
+        if (building.RoofProfile is not { } roof)
+        {
+            return false;
+        }
+
+        SpriteFoot foot = CrowFoot();
+        (int first, int last) = foot.Facing(seed % 2 == 0);
+        int wanted = (int)MathF.Round(wantedX - (foot.Width / 2) - building.PictureLeft);
+        if (!roof.Find(wanted, first - crowSettle, last + crowSettle, 30, out int left, out int row))
+        {
+            return false;
+        }
+
+        spot = new Vector2(MathF.Round(building.PictureLeft + left + (foot.Width / 2)), CityMap.BaseY - roof.Height + row + foot.Height - foot.FeetRow);
+        return true;
+    }
+
+    /// <summary>Returns where the perched crow touches its perch, measured from its two perched frames.</summary>
+    public static SpriteFoot CrowFoot()
+        => crowFoot ??= SpriteFoot.Of([AmbientArt.ImageOf(AmbientArt.Crow(0)), AmbientArt.ImageOf(AmbientArt.Crow(1))]);
 
     /// <summary>Returns the y of a wire at a fraction of its span: a sagging curve.</summary>
     public static float WireY(Wire wire, float t)

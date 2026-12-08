@@ -6,6 +6,9 @@ public sealed partial class WallSlice : Node2D
     /// <summary>The depth in pixels one slice stands for.</summary>
     public static readonly float Step = 8f;
 
+    /// <summary>Half the drawn thickness of a wall slice.</summary>
+    public static readonly float HalfWidth = 6f;
+
     private static readonly float height = ZoneInfo.WallHeight - 4f;
 
     private static readonly Color body = new(0.17f, 0.14f, 0.18f);
@@ -28,9 +31,9 @@ public sealed partial class WallSlice : Node2D
     public override void _Draw()
     {
         float top = -Step - height;
-        DrawRect(new Rect2(-6, top, 12, height + Step), body);
-        DrawRect(new Rect2(-6, top, 1, height + Step), bodyLight);
-        DrawRect(new Rect2(-6, top, 12, 2), bodyLight);
+        DrawRect(new Rect2(-HalfWidth, top, HalfWidth * 2f, height + Step), body);
+        DrawRect(new Rect2(-HalfWidth, top, 1, height + Step), bodyLight);
+        DrawRect(new Rect2(-HalfWidth, top, HalfWidth * 2f, 2), bodyLight);
         if (jamb)
         {
             DrawRect(new Rect2(-8, top + 6, 16, height + Step - 6), frame);

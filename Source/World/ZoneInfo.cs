@@ -7,6 +7,22 @@ public sealed class ZoneInfo
 
     public static readonly int FloorTop = 96;
 
+    /// <summary>The thickness of the drawn outer side walls of a floor, and the x where its walkable ground begins.</summary>
+    public static readonly float SideWall = 14f;
+
+    /// <summary>The height of the front wall strip at the bottom of a floor.</summary>
+    public static readonly float FrontWall = 14f;
+
+    /// <summary>How far a foot stays from the face of an outer side wall, so a body never overlaps the wall it stands beside.</summary>
+    public static readonly float FootInset = 6f;
+
+    /// <summary>Half the thickness of the blocker of a partition wall running front to back: the drawn wall is 12 px (6 px each side) and a foot stays as far from its face as <see cref="FootInset"/>.</summary>
+    public static readonly float PartitionHalf = 12f;
+
+    /// <summary>Returns the walkable floor rectangle of a floor with a width and a depth below the back wall: it keeps a foot <see cref="FootInset"/> clear of the outer side walls and 4 px clear of the front wall strip.</summary>
+    public static Rect2 RoomFloor(float width, float depth)
+        => new(SideWall + FootInset, FloorTop + 6, width - (2f * (SideWall + FootInset)), depth - 10);
+
     public required int Id { get; init; }
 
     public required ZoneKind Kind { get; init; }
@@ -84,12 +100,12 @@ public sealed class ZoneInfo
         Doorways.Add(new Doorway(x, doorwayY, halfWidth, false, top, bottom));
         if (doorwayY - halfWidth > top)
         {
-            Blockers.Add(new Rect2(x - 5f, top, 10f, doorwayY - halfWidth - top));
+            Blockers.Add(new Rect2(x - PartitionHalf, top, PartitionHalf * 2f, doorwayY - halfWidth - top));
         }
 
         if (doorwayY + halfWidth < bottom)
         {
-            Blockers.Add(new Rect2(x - 5f, doorwayY + halfWidth, 10f, bottom - doorwayY - halfWidth));
+            Blockers.Add(new Rect2(x - PartitionHalf, doorwayY + halfWidth, PartitionHalf * 2f, bottom - doorwayY - halfWidth));
         }
     }
 

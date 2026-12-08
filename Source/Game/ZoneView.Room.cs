@@ -95,7 +95,9 @@ public sealed partial class ZoneView
             }
 
             float top = doorway.From;
-            float bottom = doorway.To;
+
+            // A wall that reaches the front of the floor runs down to the top of the front wall strip, so it meets the strip with no floor showing between.
+            float bottom = doorway.To >= Zone.Floor.End.Y - 0.5f ? Zone.Height - ZoneInfo.FrontWall : doorway.To;
             float gapTop = doorway.Y - doorway.HalfWidth;
             float gapBottom = doorway.Y + doorway.HalfWidth;
             for (float y = top + WallSlice.Step; y <= gapTop + 0.5f; y += WallSlice.Step)
@@ -159,14 +161,18 @@ public sealed partial class ZoneView
         float y = doorway.Y + 5f;
         float gapLeft = doorway.X - doorway.HalfWidth;
         float gapRight = doorway.X + doorway.HalfWidth;
+
+        // Where the wall ends against a wall running front to back (not an outer wall) it runs on to that wall's far face, so the two meet with no notch.
+        float start = doorway.From > ZoneInfo.SideWall + 0.5f ? doorway.From - WallSlice.HalfWidth : doorway.From;
+        float end = doorway.To < Zone.Width - ZoneInfo.SideWall - 0.5f ? doorway.To + WallSlice.HalfWidth : doorway.To;
         if (gapLeft > doorway.From)
         {
-            AddPiece(new CrossWall(gapLeft - doorway.From, false) { Position = new Vector2(doorway.From, y) }, index);
+            AddPiece(new CrossWall(gapLeft - start, false) { Position = new Vector2(start, y) }, index);
         }
 
         if (doorway.To > gapRight)
         {
-            AddPiece(new CrossWall(doorway.To - gapRight, false) { Position = new Vector2(gapRight, y) }, index);
+            AddPiece(new CrossWall(end - gapRight, false) { Position = new Vector2(gapRight, y) }, index);
         }
 
         AddPiece(new CrossWall(8f, true) { Position = new Vector2(gapLeft - 8f, y) }, index);

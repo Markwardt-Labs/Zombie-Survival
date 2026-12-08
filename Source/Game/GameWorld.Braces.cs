@@ -258,12 +258,7 @@ public partial class GameWorld
             return;
         }
 
-        bool occupied = City.DoorwayOf(doorId) is { } found && DoorwayOccupied(found.Zone.Id, found.Doorway);
-        if (occupied)
-        {
-            return;
-        }
-
+        // A brace only goes on a shut door, so nobody stands in the gap, and a zombie bashing the door from beside it must not stop the push; EjectFrom moves anyone the furniture lands on.
         Door(doorId).AddBrace(plan.Prop.Index, plan.Side);
         BroadcastSound("bash", plan.Zone.Id, new Vector2(plan.X, plan.FootY));
     }

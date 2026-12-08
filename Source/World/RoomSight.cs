@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The rule for which rooms of a floor the local player sees: the room they stand in and every room joined to it through a doorway whose door is open or broken. Standing in a doorway gap counts as standing in both rooms. It is pure (no nodes) and allocation free once built, so it can run every frame.</summary>
+/// <summary>The rule for which rooms of a floor the local player sees: the room they stand in and every room joined to it through a doorway whose door is open or broken. Standing in the gap of a doorway whose door is open, broken or missing counts as standing in both rooms; a shut, barricaded or braced door keeps a viewer in the room on their side of the wall, even pressed flush against it. It is pure (no nodes) and allocation free once built, so it can run every frame.</summary>
 public sealed class RoomSight
 {
     /// <summary>How far past the footprint of a door a point still counts as standing in the gap.</summary>
@@ -87,7 +87,7 @@ public sealed class RoomSight
         return best;
     }
 
-    /// <summary>Returns whether a point stands in the gap of a doorway, which counts as being in both rooms it joins.</summary>
+    /// <summary>Returns whether a point stands in the footprint of a doorway (grown by <see cref="GapMargin"/>). It only counts as being in both rooms the doorway joins while the door lets sight through, see <see cref="Opens"/>.</summary>
     public bool InGap(int doorway, Vector2 point)
         => doorways[doorway].Block.Grow(GapMargin).HasPoint(point);
 
@@ -118,7 +118,7 @@ public sealed class RoomSight
 
         for (int i = 0; i < doorways.Length; i++)
         {
-            if (InGap(i, viewer))
+            if (Opens(i, passable) && InGap(i, viewer))
             {
                 MarkCurrent(sideA[i]);
                 MarkCurrent(sideB[i]);

@@ -221,6 +221,7 @@ public sealed partial class ZoneView
         }
 
         float edge = Zone.Floor.End.Y - 0.5f;
+        float stripTop = Zone.Height - ZoneInfo.FrontWall;
         for (int i = 0; i < Zone.Sections.Count; i++)
         {
             if (seen[i])
@@ -232,8 +233,26 @@ public sealed partial class ZoneView
             float left = section.X0 <= 14.5f ? 0f : section.X0;
             float right = section.X1 >= Zone.Width - 14.5f ? Zone.Width : section.X1;
             float top = section.Row == 0 ? 0f : section.Y0;
-            float bottom = section.Y1 >= edge ? Zone.Height : section.Y1;
+            bool front = section.Y1 >= edge;
+            float bottom = front ? stripTop : section.Y1;
             layer.DrawRect(new Rect2(left, top, right - left, bottom - top), Colors.Black);
+            if (front)
+            {
+                // The strip under a wall column stays with the wall (see below), so each room blacks out only the strip between the columns.
+                float stripLeft = left <= 0f ? 0f : left + WallSlice.HalfWidth;
+                float stripRight = right >= Zone.Width ? Zone.Width : right - WallSlice.HalfWidth;
+                layer.DrawRect(new Rect2(stripLeft, stripTop, stripRight - stripLeft, Zone.Height - stripTop), Colors.Black);
+            }
+        }
+
+        // A wall column that reaches the front ends exactly on top of the strip, and the strip under it is hidden only when the rooms on both sides of the wall are.
+        for (int i = 0; i < Zone.Doorways.Count; i++)
+        {
+            Doorway doorway = Zone.Doorways[i];
+            if (!doorway.Horizontal && doorway.To >= edge && !SectionSeen(sight.FirstSide(i)) && !SectionSeen(sight.SecondSide(i)))
+            {
+                layer.DrawRect(new Rect2(doorway.X - WallSlice.HalfWidth, stripTop, WallSlice.HalfWidth * 2f, Zone.Height - stripTop), Colors.Black);
+            }
         }
     }
 

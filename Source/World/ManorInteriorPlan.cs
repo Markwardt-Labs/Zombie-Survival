@@ -57,7 +57,7 @@ public static class ManorInteriorPlan
 
     private static ZoneInfo Floor(CityMap city, BuildingInfo building, SeededRandom random, float width, float depth, int level)
     {
-        ZoneInfo floor = city.AddZone(ZoneKind.Room, width, ZoneInfo.FloorTop + depth + 14, new Rect2(14, ZoneInfo.FloorTop + 6, width - 28, depth - 10), RoomType.Manor, building.Id, seed: random.Int(1, 100000), name: level == 0 ? "The Manor" : "The Manor, floor 2");
+        ZoneInfo floor = city.AddZone(ZoneKind.Room, width, ZoneInfo.FloorTop + depth + ZoneInfo.FrontWall, ZoneInfo.RoomFloor(width, depth), RoomType.Manor, building.Id, seed: random.Int(1, 100000), name: level == 0 ? "The Manor" : "The Manor, floor 2");
         floor.Level = level;
         return floor;
     }

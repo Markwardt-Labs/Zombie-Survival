@@ -185,7 +185,7 @@ public sealed partial class InteriorGenerator
         int columns = bounds.Length - 1;
         float depth = rows switch { 1 => random.Int(300, 381), 2 => random.Int(440, 561), _ => random.Int(600, 721) };
         string name = floors == 1 || level == 0 ? building.Name : $"{building.Name}, floor {level + 1}";
-        ZoneInfo floor = city.AddZone(ZoneKind.Room, width, ZoneInfo.FloorTop + depth + 14, new Rect2(14, ZoneInfo.FloorTop + 6, width - 28, depth - 10), types[0], building.Id, seed: random.Int(1, 1000000), name: name);
+        ZoneInfo floor = city.AddZone(ZoneKind.Room, width, ZoneInfo.FloorTop + depth + ZoneInfo.FrontWall, ZoneInfo.RoomFloor(width, depth), types[0], building.Id, seed: random.Int(1, 1000000), name: name);
         floor.Level = level;
 
         // The walls between rows: one for two rows, two for three, so the back row is the shallowest of the rooms the player sees first.
@@ -225,8 +225,8 @@ public sealed partial class InteriorGenerator
         {
             for (int column = 0; column < columns; column++)
             {
-                float x0 = column == 0 ? floor.Floor.Position.X : bounds[column];
-                float x1 = column == columns - 1 ? floor.Floor.End.X : bounds[column + 1];
+                float x0 = column == 0 ? ZoneInfo.SideWall : bounds[column];
+                float x1 = column == columns - 1 ? width - ZoneInfo.SideWall : bounds[column + 1];
                 float low = x0 + DoorwayHalfWidth + 40f;
                 float high = x1 - DoorwayHalfWidth - 40f;
                 floor.AddCrossPartition(splits[wall], x0, x1, MathF.Round(random.Range(low, Math.Max(low + 1f, high))), DoorwayHalfWidth);

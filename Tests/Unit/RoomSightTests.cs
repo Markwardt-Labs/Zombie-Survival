@@ -84,6 +84,45 @@ public class RoomSightTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void StandingFlushAgainstAShutDoorNeverShowsTheRoomBeyond()
+    {
+        RoomSight sight = Grid();
+        float flush = ZoneInfo.PartitionHalf + 0.5f;
+
+        // Wall running front to back at x 400 with the door 100 at y 200: pressed against it from either side, in line with the gap or at its ends.
+        foreach (float y in new[] { 200f, 175f, 225f, 172.5f, 227.5f })
+        {
+            Indices(Seen(sight, new Vector2(400 - flush, y))).ShouldBe([0], $"left of the shut door at y {y}");
+            Indices(Seen(sight, new Vector2(400 + flush, y))).ShouldBe([1], $"right of the shut door at y {y}");
+            Indices(Seen(sight, new Vector2(400 - flush, y), 100)).ShouldBe([0, 1], $"left of the open door at y {y}");
+            Indices(Seen(sight, new Vector2(400 + flush, y), 100)).ShouldBe([0, 1], $"right of the open door at y {y}");
+        }
+
+        // Wall running side to side at y 300 with the door 102 at x 200: pressed against it from behind and from the front.
+        foreach (float x in new[] { 200f, 175f, 225f })
+        {
+            Indices(Seen(sight, new Vector2(x, 300 - 6f))).ShouldBe([0], $"behind the shut door at x {x}");
+            Indices(Seen(sight, new Vector2(x, 300 + 9f))).ShouldBe([2], $"in front of the shut door at x {x}");
+            Indices(Seen(sight, new Vector2(x, 300 - 6f), 102)).ShouldBe([0, 2]);
+            Indices(Seen(sight, new Vector2(x, 300 + 9f), 102)).ShouldBe([0, 2]);
+        }
+    }
+
+    [Test]
+    public void SlidingToExactlyThePartitionXKeepsOneRoomWhileTheDoorIsShut()
+    {
+        RoomSight sight = Grid();
+        for (float x = 399f; x <= 401f; x += 0.25f)
+        {
+            int expected = x < 400f ? 0 : 1;
+            Indices(Seen(sight, new Vector2(x, 200))).ShouldBe([expected], $"x {x}");
+            Indices(Seen(sight, new Vector2(x, 450))).ShouldBe([expected + 2], $"x {x} in the front row");
+        }
+
+        Indices(Seen(sight, new Vector2(400, 200), 100)).ShouldBe([0, 1]);
+    }
+
+    [Test]
     public void ShutBarricadedAndBracedDoorsHideAndOpenOrBrokenOnesShow()
     {
         RoomSight sight = Grid();
@@ -208,6 +247,37 @@ public class RoomSightTests(Node testScene) : TestClass(testScene)
 
         floors.ShouldBeGreaterThan(50);
         multiRow.ShouldBeGreaterThan(0);
+    }
+
+    [Test]
+    public void ShutDoorsOfTheSharedCitiesNeverShowTheRoomBeyondWhenPressedAgainstThem()
+    {
+        int checkedDoors = 0;
+        foreach (int seed in new[] { 4, 15, 12345 })
+        {
+            foreach (ZoneInfo zone in TestCities.Get(seed).Zones.Where(z => z.IsRoom && z.Sections.Count > 1))
+            {
+                RoomSight sight = new(zone.Sections, zone.Doorways);
+                bool[] visible = new bool[sight.SectionCount];
+                for (int i = 0; i < sight.DoorwayCount; i++)
+                {
+                    Doorway door = sight.DoorwayAt(i);
+                    (Vector2 first, Vector2 second) = door.Horizontal
+                        ? (new Vector2(door.X, door.Y - 6f), new Vector2(door.X, door.Y + Colliders.FrontMargin + 6f))
+                        : (new Vector2(door.X - ZoneInfo.PartitionHalf - 0.5f, door.Y), new Vector2(door.X + ZoneInfo.PartitionHalf + 0.5f, door.Y));
+                    string where = $"seed {seed} {zone.Name} door {door.DoorId}";
+                    sight.Compute(first, static _ => false, visible);
+                    Indices(visible).ShouldBe([sight.FirstSide(i)], where);
+                    sight.Compute(second, static _ => false, visible);
+                    Indices(visible).ShouldBe([sight.SecondSide(i)], where);
+                    sight.Compute(first, static _ => true, visible);
+                    visible[sight.SecondSide(i)].ShouldBeTrue(where);
+                    checkedDoors++;
+                }
+            }
+        }
+
+        checkedDoors.ShouldBeGreaterThan(100);
     }
 
     private static void AllRoomsConnect(RoomSight sight, string where)

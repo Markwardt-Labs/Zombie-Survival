@@ -15,7 +15,7 @@ public sealed record Doorway(float X, float Y, float HalfWidth, bool Horizontal 
     /// <summary>Gets the footprint of the door when it is shut, which nothing can walk through.</summary>
     public Rect2 Block => Horizontal
         ? new Rect2(X - HalfWidth, Y - 5f, HalfWidth * 2f, 10f + Colliders.FrontMargin)
-        : new Rect2(X - 5f, Y - HalfWidth, 10f, HalfWidth * 2f);
+        : new Rect2(X - ZoneInfo.PartitionHalf, Y - HalfWidth, ZoneInfo.PartitionHalf * 2f, HalfWidth * 2f);
 
     /// <summary>Gets the side of the wall that the door swings toward when it is open, as minus one or one.</summary>
     public int Swing => (DoorId & 1) == 0 ? 1 : -1;

@@ -32,6 +32,17 @@ public partial class AutoPilot
         Report(world, two, "two rows, standing in the doorway");
         Shot("roomsight_gap");
 
+        int frontIndex = two.Doorways.FindIndex(d => !d.Horizontal && d.To >= two.Floor.End.Y - 0.5f);
+        Doorway front = two.Doorways[frontIndex];
+        world.DebugCloseDoor(front.DoorId);
+        world.DebugTeleport(two.Id, new Vector2(front.X - ZoneInfo.PartitionHalf - 1f, two.Floor.End.Y - 1f));
+        await Wait(0.8);
+        Report(world, two, "two rows, front row, flush against a shut partition at the front wall");
+        Shot("roomsight_corner_left");
+        world.DebugTeleport(two.Id, new Vector2(front.X + ZoneInfo.PartitionHalf + 1f, two.Floor.End.Y - 1f));
+        await Wait(0.8);
+        Shot("roomsight_corner_right");
+
         PrepareFloor(world, three);
         RoomSight threeSight = new(three.Sections, three.Doorways);
         int middle = three.Sections.FindIndex(s => s.Row == 1);

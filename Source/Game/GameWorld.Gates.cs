@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
-    private static readonly int BarricadeRefund = 2;
+    internal static readonly int BarricadeRefund = 2;
 
     private void UseGate(GateInfo gate)
     {
@@ -107,50 +107,14 @@ public partial class GameWorld
 
         DoorState door = Door(gate.DoorId);
         int doorId = gate.DoorId;
-        string? second = null;
-        Action? secondAction = null;
-        ActionIcon secondIcon = ActionIcon.Repair;
-        if (door.Broken)
-        {
-            if (Local.Bag.CountOf("planks") >= 3)
-            {
-                second = "R  Repair door (3 planks)";
-                secondAction = () => SpendPlanks(doorId, 3, DoorAction.Repair);
-            }
-        }
-        else if (!door.Open && door.Barricade < DoorState.MaxBarricade && Local.Bag.CountOf("planks") >= 2)
-        {
-            second = $"R  Barricade door (2 planks) [{door.Barricade}/{DoorState.MaxBarricade}]";
-            secondIcon = ActionIcon.Barricade;
-            secondAction = () => SpendPlanks(doorId, 2, DoorAction.Barricade);
-        }
-
-        string? togglePrompt = DoorToggle.Prompt(door);
-        if (togglePrompt != null)
-        {
-            second = second == null ? togglePrompt : $"{togglePrompt}    {second}";
-        }
-
         (string? bracePrompt, Action? brace) = BraceOption(doorId);
-        if (bracePrompt != null)
-        {
-            second = second == null ? bracePrompt : $"{second}    {bracePrompt}";
-        }
-
-        bool removable = (door.Barricade > 0 || door.Braced) && !door.Broken;
-        if (removable)
-        {
-            string remove = door.Braced ? "X  Pull the furniture away" : $"X  Remove barricade (+{BarricadeRefund} planks)";
-            second = second == null ? remove : $"{second}    {remove}";
-        }
-
-        string prompt = door.Passable ? $"E  {verb}" : door.Braced ? "Blocked by furniture" : door.Barricade > 0 ? "E  Open barricaded door" : $"E  {verb}";
+        DoorPrompt prompt = DoorPrompts.Gate(door, verb, icon, Local.Bag.CountOf("planks"), bracePrompt);
         return new Interaction
         {
-            Prompt = prompt,
-            Icon = door.Passable ? icon : ActionIcon.Open,
-            IsRefused = !door.Passable && door.Braced,
-            SecondaryIcon = secondIcon,
+            Prompt = prompt.Prompt,
+            Icon = prompt.Icon,
+            IsRefused = prompt.Refused,
+            SecondaryIcon = prompt.SecondIcon,
             Anchor = anchor,
             Primary = () =>
             {
@@ -171,11 +135,16 @@ public partial class GameWorld
 
                 UseGate(gate);
             },
-            SecondaryPrompt = second,
-            Secondary = secondAction,
+            SecondaryPrompt = prompt.Second,
+            Secondary = prompt.Extra switch
+            {
+                DoorExtra.Repair => () => SpendPlanks(doorId, 3, DoorAction.Repair),
+                DoorExtra.Barricade => () => SpendPlanks(doorId, 2, DoorAction.Barricade),
+                _ => null,
+            },
             Toggle = DoorToggle.Available(door) ? () => ToggleDoor(doorId) : null,
             Brace = brace,
-            Remove = removable ? () => RemoveDoorExtra(doorId) : null,
+            Remove = prompt.Removable ? () => RemoveDoorExtra(doorId) : null,
         };
     }
 

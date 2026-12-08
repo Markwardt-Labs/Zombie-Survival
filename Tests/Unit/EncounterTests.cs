@@ -23,6 +23,8 @@ public class EncounterTests(Node testScene) : TestClass(testScene)
 
     private static EncounterPlan? roadblock;
 
+    private static EncounterPlan? gasLeak;
+
     // Roadblocks are rare, so look past the shared seeds until one is planned, once for the whole class.
     private static EncounterPlan RoadblockPlan()
     {
@@ -39,6 +41,24 @@ public class EncounterTests(Node testScene) : TestClass(testScene)
         }
 
         return roadblock!;
+    }
+
+    // Which kinds the shared seeds happen to plan changes with the props placed, so look past them for a gas leak.
+    private static EncounterPlan GasLeakPlan()
+    {
+        if (gasLeak == null)
+        {
+            foreach (int seed in new[] { 4, 15, 12345, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 13 })
+            {
+                gasLeak = EncounterPlanner.Plan(TestCities.Get(seed)).FirstOrDefault(p => p.Kind == EncounterKind.GasLeak);
+                if (gasLeak != null)
+                {
+                    break;
+                }
+            }
+        }
+
+        return gasLeak!;
     }
 
     private static EncounterWho Who(EncounterPlan plan, string spot, Dictionary<string, int>? bag = null, string? held = null)
@@ -400,7 +420,7 @@ public class EncounterTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheGasLeakHurtsUntilMaskedSealedOrTimed()
     {
-        EncounterPlan plan = OnePerKind()[EncounterKind.GasLeak];
+        EncounterPlan plan = GasLeakPlan();
         IEncounter rules = EncounterRegistry.Of(plan.Kind);
         HashSet<string> keys = [];
         EncounterState state = new(plan, keys);

@@ -79,85 +79,31 @@ public partial class GameWorld
     {
         int doorId = doorway.DoorId;
         DoorState door = Door(doorId);
-        bool occupied = DoorwayOccupied(Local.Zone, doorway);
-        bool planks3 = Local.Bag.CountOf("planks") >= 3;
-        string? prompt = null;
-        Action action = static () => { };
-        ActionIcon icon = ActionIcon.Open;
-        bool refused = false;
-        if (door.Broken)
-        {
-            if (planks3)
-            {
-                icon = ActionIcon.Repair;
-                prompt = "E  Repair door (3 planks)";
-                action = () => SpendPlanks(doorId, 3, DoorAction.Repair);
-            }
-        }
-        else if (door.Braced)
-        {
-            prompt = "Blocked by furniture";
-            refused = true;
-        }
-        else if (!door.Open)
-        {
-            prompt = door.Barricade > 0 ? "E  Open barricaded door" : "E  Open door";
-            action = () => ToggleDoorway(doorId, DoorAction.Open);
-        }
-        else if (!occupied)
-        {
-            icon = ActionIcon.Close;
-            prompt = "E  Close door";
-            action = () => ToggleDoorway(doorId, DoorAction.Close);
-        }
-
-        string? second = null;
-        Action? secondAction = null;
-        ActionIcon secondIcon = ActionIcon.Barricade;
-        if (!door.Broken && !occupied && door.Barricade < DoorState.MaxBarricade && Local.Bag.CountOf("planks") >= 2)
-        {
-            second = $"R  Barricade door (2 planks) [{door.Barricade}/{DoorState.MaxBarricade}]";
-            secondAction = () => SpendPlanks(doorId, 2, DoorAction.Barricade);
-        }
-
         (string? bracePrompt, Action? brace) = BraceOption(doorId);
-        if (bracePrompt != null)
+        if (DoorPrompts.Doorway(door, Local.Bag.CountOf("planks"), DoorwayOccupied(Local.Zone, doorway), bracePrompt) is not { } prompt)
         {
-            second = second == null ? bracePrompt : $"{second}    {bracePrompt}";
+            return null;
         }
 
-        bool removable = (door.Barricade > 0 || door.Braced) && !door.Broken;
-        if (removable)
+        Action? toggle = prompt.Primary switch
         {
-            string remove = door.Braced ? "X  Pull the furniture away" : $"X  Remove barricade (+{BarricadeRefund} planks)";
-            second = second == null ? remove : $"{second}    {remove}";
-        }
-
-        if (prompt == null)
-        {
-            if (second == null)
-            {
-                return null;
-            }
-
-            string[] parts = second.Split("    ");
-            prompt = parts[0];
-            second = parts.Length > 1 ? string.Join("    ", parts.Skip(1)) : null;
-            icon = ActionIcons.ForToken(prompt[0], secondIcon);
-        }
-
+            DoorPrimary.Open => () => ToggleDoorway(doorId, DoorAction.Open),
+            DoorPrimary.Close => () => ToggleDoorway(doorId, DoorAction.Close),
+            _ => null,
+        };
         return new Interaction
         {
-            Prompt = prompt,
-            Icon = icon,
-            IsRefused = refused,
-            SecondaryIcon = secondIcon,
+            Prompt = prompt.Prompt,
+            Icon = prompt.Icon,
+            IsRefused = prompt.Refused,
+            SecondaryIcon = prompt.SecondIcon,
             Anchor = ActionAnchor.ForDoorway(doorway),
-            Primary = action,
-            SecondaryPrompt = second,
-            Secondary = secondAction,
+            Primary = prompt.Primary == DoorPrimary.Repair ? () => SpendPlanks(doorId, 3, DoorAction.Repair) : toggle ?? (static () => { }),
+            SecondaryPrompt = prompt.Second,
+            Secondary = prompt.Extra == DoorExtra.Barricade ? () => SpendPlanks(doorId, 2, DoorAction.Barricade) : null,
+            Toggle = toggle,
             Brace = brace,
-            Remove = removable ? () => RemoveDoorExtra(doorId) : null,
+            Remove = prompt.Removable ? () => RemoveDoorExtra(doorId) : null,
         };
     }
 

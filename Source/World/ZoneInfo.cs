@@ -23,6 +23,12 @@ public sealed class ZoneInfo
     public static Rect2 RoomFloor(float width, float depth)
         => new(SideWall + FootInset, FloorTop + 6, width - (2f * (SideWall + FootInset)), depth - 10);
 
+    /// <summary>Half the width of a standing body: a mover keeps this far from the side of every prop, so its sprite never overlaps the side of one. It equals <see cref="FootInset"/>, which already keeps a foot this far from walls.</summary>
+    public static readonly float BodyHalfWidth = 6f;
+
+    /// <summary>Half the depth of the foot box of a body, the margin kept in front of and behind a prop.</summary>
+    public static readonly float BodyHalfDepth = 3f;
+
     public required int Id { get; init; }
 
     public required ZoneKind Kind { get; init; }
@@ -123,6 +129,71 @@ public sealed class ZoneInfo
             Blockers.Add(new Rect2(doorwayX + halfWidth, y - 5f, x1 - doorwayX - halfWidth, 10f + Colliders.FrontMargin));
         }
     }
+
+    /// <summary>Returns the ground a body may not stand on because of a blocker: it is widened by <see cref="BodyHalfWidth"/> on each side and <see cref="BodyHalfDepth"/> in front and behind. A partition wall (12 px drawn, 24 px blocker) therefore keeps a foot 18 px from its middle and the whole body clear of the drawn wall and its posts.</summary>
+    public Rect2 BodyReach(Rect2 blocker)
+        => blocker.GrowIndividual(BodyHalfWidth, BodyHalfDepth, BodyHalfWidth, BodyHalfDepth);
+
+    /// <summary>Returns how deep a point is inside ground a body may not stand on, or 0 when the body fits there. The depth is the shortest way out of the worst blocker.</summary>
+    public float BodyPenetration(Vector2 point, bool ignoreDoors = false)
+    {
+        float worst = 0f;
+        foreach (Rect2 blocker in Blockers)
+        {
+            worst = Math.Max(worst, Depth(BodyReach(blocker), point));
+        }
+
+        if (!ignoreDoors && DoorShut != null)
+        {
+            foreach (Doorway doorway in Doorways)
+            {
+                if (doorway.DoorId >= 0 && DoorShut(doorway.DoorId))
+                {
+                    worst = Math.Max(worst, Depth(BodyReach(doorway.Block), point));
+                }
+            }
+        }
+
+        return worst;
+    }
+
+    /// <summary>Returns whether a whole body, not only its foot, can stand at a point.</summary>
+    public bool CanStandBody(Vector2 point, bool ignoreDoors = false)
+        => Floor.HasPoint(point) && BodyPenetration(point, ignoreDoors) <= 0f;
+
+    /// <summary>Returns whether a body may step from a point to another: it may stand at the end, or it already overlaps a prop (it spawned there or the prop moved) and the step does not go deeper in, so it can always walk out.</summary>
+    public bool CanMoveBody(Vector2 from, Vector2 to, bool ignoreDoors = false)
+    {
+        if (!Floor.HasPoint(to))
+        {
+            return false;
+        }
+
+        float after = BodyPenetration(to, ignoreDoors);
+        return after <= 0f || after <= BodyPenetration(from, ignoreDoors);
+    }
+
+    /// <summary>Returns whether a straight walk of a body between two points is free.</summary>
+    public bool BodyLineClear(Vector2 from, Vector2 to, bool ignoreDoors = false)
+    {
+        int steps = Math.Max(1, (int)(from.DistanceTo(to) / 5f));
+        Vector2 last = from;
+        for (int i = 1; i <= steps; i++)
+        {
+            Vector2 next = from.Lerp(to, i / (float)steps);
+            if (!CanMoveBody(last, next, ignoreDoors))
+            {
+                return false;
+            }
+
+            last = next;
+        }
+
+        return true;
+    }
+
+    private static float Depth(Rect2 rect, Vector2 point)
+        => rect.HasPoint(point) ? Math.Min(Math.Min(point.X - rect.Position.X, rect.End.X - point.X), Math.Min(point.Y - rect.Position.Y, rect.End.Y - point.Y)) + 0.001f : 0f;
 
     /// <summary>Gets or sets how the world tells whether the door of a doorway is shut. Without it every doorway is open.</summary>
     public Func<int, bool>? DoorShut { get; set; }

@@ -29,7 +29,7 @@ public sealed class NavGrid
         rows = Math.Max(1, (int)Math.Ceiling(zone.Floor.Size.Y / cell));
         walkable = new bool[columns * rows];
 
-        // Rasterise the floor and the blockers instead of probing every cell against every blocker: a cell is open when its centre and the four points a margin away are on the floor and in no blocker.
+        // Rasterise the floor and the blockers instead of probing every cell against every blocker: a cell is open when its centre is on the floor, a margin from its edge.
         Rect2 inner = new(zone.Floor.Position + new Vector2(margin, margin), zone.Floor.Size - new Vector2(2f * margin, 2f * margin));
         for (int y = 0; y < rows; y++)
         {
@@ -39,13 +39,10 @@ public sealed class NavGrid
             }
         }
 
-        (float X, float Y)[] shifts = [(0f, 0f), (margin, 0f), (-margin, 0f), (0f, margin), (0f, -margin)];
+        // A cell is closed where a body standing on its centre would overlap a prop, so a route never leads into a pinch the body cannot pass.
         foreach (Rect2 blocker in zone.Blockers)
         {
-            foreach ((float dx, float dy) in shifts)
-            {
-                Close(new Rect2(blocker.Position.X - dx, blocker.Position.Y - dy, blocker.Size.X, blocker.Size.Y));
-            }
+            Close(zone.BodyReach(blocker));
         }
     }
 
@@ -125,7 +122,7 @@ public sealed class NavGrid
     /// </summary>
     public List<Vector2>? FindPath(Vector2 from, Vector2 to, int maxNodes = 6000)
     {
-        if (zone.LineClear(from, to, true))
+        if (zone.BodyLineClear(from, to, true))
         {
             return [to];
         }
@@ -283,7 +280,7 @@ public sealed class NavGrid
             int far = index;
             for (int i = cells.Count - 1; i > index; i--)
             {
-                if (LineOpen(anchor, cells[i]) && zone.LineClear(anchor, cells[i], true))
+                if (LineOpen(anchor, cells[i]) && zone.BodyLineClear(anchor, cells[i], true))
                 {
                     far = i;
                     break;
@@ -295,7 +292,7 @@ public sealed class NavGrid
             index = far + 1;
         }
 
-        if (result.Count == 0 || !zone.LineClear(result[^1], to, true) || result[^1].DistanceTo(to) > 1f)
+        if (result.Count == 0 || !zone.BodyLineClear(result[^1], to, true) || result[^1].DistanceTo(to) > 1f)
         {
             result.Add(to);
         }

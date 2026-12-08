@@ -66,6 +66,7 @@ public class CollidersTests(Node testScene) : TestClass(testScene)
     {
         int checkedZones = 0;
         int checkedSpots = 0;
+        List<string> walledOff = [];
         foreach (int seed in seeds)
         {
             CityMap map = TestCities.Get(seed);
@@ -101,7 +102,11 @@ public class CollidersTests(Node testScene) : TestClass(testScene)
                 first.ShouldBeGreaterThan(0, $"seed {seed} zone {zone.Id} {spots[0].Name}");
                 foreach ((string name, Vector2 point) in spots.Skip(1))
                 {
-                    grid.Region(point).ShouldBe(first, $"seed {seed} zone {zone.Id} ({zone.Name}) {name} at {point} is walled off from {spots[0].Name}");
+                    if (grid.Region(point) != first)
+                    {
+                        walledOff.Add($"seed {seed} zone {zone.Id} ({zone.Name}) {name} at {point} is walled off from {spots[0].Name}");
+                    }
+
                     checkedSpots++;
                 }
 
@@ -109,6 +114,7 @@ public class CollidersTests(Node testScene) : TestClass(testScene)
             }
         }
 
+        walledOff.Count.ShouldBe(0, string.Join("; ", walledOff.Take(5)));
         checkedZones.ShouldBeGreaterThan(100);
         checkedSpots.ShouldBeGreaterThan(500);
     }

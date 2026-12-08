@@ -237,9 +237,9 @@ public static partial class StreetContainers
         return true;
     }
 
-    /// <summary>Returns whether a point can be stood on with a few pixels of room around it, so it is never in a slot too narrow to walk through.</summary>
+    /// <summary>Returns whether a whole body can stand at a point, so it is never in a slot too narrow to walk through.</summary>
     private static bool Clear(ZoneInfo zone, Vector2 point)
-        => zone.CanStand(point, true) && zone.CanStand(point + new Vector2(3f, 0f), true) && zone.CanStand(point - new Vector2(3f, 0f), true) && zone.CanStand(point + new Vector2(0f, 3f), true) && zone.CanStand(point - new Vector2(0f, 3f), true);
+        => zone.CanStandBody(point, true);
 
     /// <summary>Returns a standable point next to a prop that can be walked to, in front of it, behind it or at its sides, or null when none is.</summary>
     private static Vector2? FindUse(ZoneInfo zone, StreetPropDef def, Vector2 foot, Reach reach)

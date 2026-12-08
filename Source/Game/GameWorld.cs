@@ -239,6 +239,13 @@ public partial class GameWorld : Node2D
         return City.Zones[zone].CanStand(point);
     }
 
+    /// <summary>Returns whether something walking from a place to another in a zone may take the step: its body, not only its foot, must stay clear of props.</summary>
+    public bool CanMove(int zone, Vector2 from, Vector2 to, bool zombie)
+    {
+        _ = zombie;
+        return City.Zones[zone].CanMoveBody(from, to);
+    }
+
     /// <summary>Returns the gate with an id.</summary>
     public GateInfo Gate(int id)
         => City.Gates[id];

@@ -130,7 +130,7 @@ public static class SecretRooms
         => !prop.Def.Hiding && !prop.Def.Shelter && !prop.Def.Pushable && prop.Special == 0 && prop.ContainerId < 0 && !prop.Def.Id.StartsWith("manor_", StringComparison.Ordinal) && room.Containers.All(c => c.PropIndex != prop.Index);
 
     private static bool Standable(ZoneInfo room, Vector2 use)
-        => room.CanStand(use) && room.CanStand(use + new Vector2(4f, 0f)) && room.CanStand(use - new Vector2(4f, 0f))
+        => room.CanStandBody(use)
             && room.Gates.All(g => room.Arrival(g).DistanceTo(use) > 70f)
             && room.Doorways.All(d => new Vector2(d.X, d.Y).DistanceTo(use) > 60f)
             && room.Containers.All(c => c.UsePoint.DistanceTo(use) > 44f);

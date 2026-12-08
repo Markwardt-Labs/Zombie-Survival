@@ -34,6 +34,9 @@ public static class ColliderRule
     /// <summary>The share of the sprite width a blocker covers, except for props at least 1.4 times as tall as wide (poles, signs, trees), whose sprite is mostly arms or a canopy.</summary>
     public static readonly float FootShare = 0.6f;
 
+    /// <summary>The share of the painted base (the widest opaque span of the lowest rows, as deep as the foot) that a blocker covers, for every blocking prop: the base is where a person stands against the prop, so it must not be narrower than what is drawn there.</summary>
+    public static readonly float BaseShare = 0.9f;
+
     private static readonly string[] effects = ["smoke_plume", "flare_plume"];
 
     private static readonly string[] flatStreet = ["mattress_st"];
@@ -81,6 +84,10 @@ public static class ColliderRule
     /// <summary>Returns whether a piece of furniture must block.</summary>
     public static bool MustBlock(PropDef def)
         => Of(def) == ColliderClass.Blocks;
+
+    /// <summary>Returns the narrowest blocker width a blocking prop whose painted base is a width wide may have.</summary>
+    public static int MinBaseWidth(int baseWidth)
+        => Math.Max(MinFootWidth, (int)MathF.Ceiling(baseWidth * BaseShare));
 
     /// <summary>Returns the narrowest blocker width a blocking sprite of a size may have: a share of the sprite, or the minimum for a pole or tree whose sprite is much taller than wide (at least 1.4 times).</summary>
     public static int MinBlockerWidth(int width, int height)

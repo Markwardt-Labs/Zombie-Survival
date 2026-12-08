@@ -99,16 +99,16 @@ public partial class GameWorld
         float speed = distance > 260f ? 150f : 74f;
         Vector2 step = delta / distance * Math.Min(distance - 36f, speed * dt);
         Vector2 next = escortPos + step;
-        if (zone.CanStand(next))
+        if (zone.CanMoveBody(escortPos, next))
         {
             escortPos = next;
             escortStuck = 0f;
         }
-        else if (zone.CanStand(escortPos + new Vector2(step.X, 0f)))
+        else if (zone.CanMoveBody(escortPos, escortPos + new Vector2(step.X, 0f)))
         {
             escortPos += new Vector2(step.X, 0f);
         }
-        else if (zone.CanStand(escortPos + new Vector2(0f, step.Y)))
+        else if (zone.CanMoveBody(escortPos, escortPos + new Vector2(0f, step.Y)))
         {
             escortPos += new Vector2(0f, step.Y);
         }

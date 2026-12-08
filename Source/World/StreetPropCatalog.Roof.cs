@@ -16,14 +16,14 @@ public static partial class StreetPropCatalog
             New("roof_vent", 26, 30, 20, 8),
             New("roof_skylight", 56, 26, 52, 14),
             New("roof_water_tank", 58, 84, 44, 14),
-            New("roof_antenna", 16, 76, 10, 6),
+            New("roof_antenna", 16, 76, 13, 6),
             New("roof_dish", 36, 34, 24, 8),
-            New("roof_chimney", 28, 56, 24, 12),
+            New("roof_chimney", 28, 56, 26, 12),
             New("roof_cables", 60, 8, 10, 0, blocks: false),
             New("roof_tarp", 54, 10, 10, 0, blocks: false),
             New("roof_bedroll", 44, 12, 10, 0, blocks: false),
             New("roof_chair", 26, 24, 20, 8),
-            New("roof_locker", 24, 50, 20, 8),
+            New("roof_locker", 24, 50, 22, 8),
             New("roof_crate", 38, 28, 34, 10),
         ];
 }

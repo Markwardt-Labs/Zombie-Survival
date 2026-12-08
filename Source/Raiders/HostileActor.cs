@@ -540,7 +540,7 @@ public partial class HostileActor : Node2D
     {
         Vector2 aim = goal;
         ZoneInfo zone = world.City.Zones[Zone];
-        if (zone.LineClear(Position, goal))
+        if (zone.BodyLineClear(Position, goal))
         {
             path.Clear();
         }
@@ -553,7 +553,7 @@ public partial class HostileActor : Node2D
                 pathTimer = random.Range(0.6f, 1.2f);
             }
 
-            while (path.Count > 1 && (Position.DistanceTo(path[0]) < 6f || zone.LineClear(Position, path[1])))
+            while (path.Count > 1 && (Position.DistanceTo(path[0]) < 6f || zone.BodyLineClear(Position, path[1])))
             {
                 path.RemoveAt(0);
             }
@@ -618,21 +618,21 @@ public partial class HostileActor : Node2D
     private void Slide(Vector2 step)
     {
         Vector2 target = Position + step;
-        if (world.CanStand(Zone, target, true))
+        if (world.CanMove(Zone, Position, target, true))
         {
             Position = target;
             return;
         }
 
         Vector2 xOnly = new(Position.X + step.X, Position.Y);
-        if (step.X != 0f && world.CanStand(Zone, xOnly, true))
+        if (step.X != 0f && world.CanMove(Zone, Position, xOnly, true))
         {
             Position = xOnly;
             return;
         }
 
         Vector2 yOnly = new(Position.X, Position.Y + step.Y);
-        if (step.Y != 0f && world.CanStand(Zone, yOnly, true))
+        if (step.Y != 0f && world.CanMove(Zone, Position, yOnly, true))
         {
             Position = yOnly;
         }

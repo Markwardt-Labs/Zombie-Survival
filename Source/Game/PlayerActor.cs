@@ -387,21 +387,21 @@ public partial class PlayerActor : Node2D, ISightHideable
     private void TryMove(Vector2 step)
     {
         Vector2 target = Position + step;
-        if (world.CanStand(Zone, target, false))
+        if (world.CanMove(Zone, Position, target, false))
         {
             Position = target;
             return;
         }
 
         Vector2 xOnly = new(Position.X + step.X, Position.Y);
-        if (step.X != 0 && world.CanStand(Zone, xOnly, false))
+        if (step.X != 0 && world.CanMove(Zone, Position, xOnly, false))
         {
             Position = xOnly;
             return;
         }
 
         Vector2 yOnly = new(Position.X, Position.Y + step.Y);
-        if (step.Y != 0 && world.CanStand(Zone, yOnly, false))
+        if (step.Y != 0 && world.CanMove(Zone, Position, yOnly, false))
         {
             Position = yOnly;
         }

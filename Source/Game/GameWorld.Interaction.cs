@@ -6,6 +6,9 @@ public partial class GameWorld
 
     private Interaction? current;
 
+    /// <summary>The door within reach of the local player when something else is the current interaction, so its open, brace and remove keys still work.</summary>
+    private Interaction? nearbyDoor;
+
     private float searchProgress;
 
     private ZoneInfo? searchZone;
@@ -51,17 +54,17 @@ public partial class GameWorld
         {
             current.Secondary();
         }
-        else if (Input.IsActionJustPressed(GameInput.OpenDoor) && current.Toggle != null)
+        else if (Input.IsActionJustPressed(GameInput.OpenDoor) && (current.Toggle ?? nearbyDoor?.Toggle) is { } toggle)
         {
-            current.Toggle();
+            toggle();
         }
-        else if (Input.IsActionJustPressed(GameInput.Brace) && current.Brace != null)
+        else if (Input.IsActionJustPressed(GameInput.Brace) && (current.Brace ?? nearbyDoor?.Brace) is { } brace)
         {
-            current.Brace();
+            brace();
         }
-        else if (Input.IsActionJustPressed(GameInput.Unbarricade) && current.Remove != null)
+        else if (Input.IsActionJustPressed(GameInput.Unbarricade) && (current.Remove ?? nearbyDoor?.Remove) is { } remove)
         {
-            current.Remove();
+            remove();
         }
     }
 
@@ -104,8 +107,42 @@ public partial class GameWorld
             return new Interaction { Prompt = "E  Come out", Primary = LeaveShelter, Icon = ActionIcon.Hide, Anchor = SelfAnchor };
         }
 
+        nearbyDoor = null;
         Vector2 position = Local.Position;
         ZoneInfo zone = City.Zones[Local.Zone];
+        Interaction? found = FindInteractionAt(zone, position, out bool isDoor);
+        if (isDoor)
+        {
+            return found;
+        }
+
+        Interaction? reachGate = GateDoorInReach(zone, position);
+        if (found == null)
+        {
+            return reachGate;
+        }
+
+        nearbyDoor ??= reachGate;
+        return found;
+    }
+
+    /// <summary>Returns the interaction of a gate door that is within the generous door reach but not close enough to take priority over everything else, or null.</summary>
+    private Interaction? GateDoorInReach(ZoneInfo zone, Vector2 position)
+    {
+        foreach (GateInfo gate in zone.Gates)
+        {
+            if (gate.HasDoor && !(gate.IsStairs && ContainerBlocksStairs(zone, position)) && DoorReach.InReach(zone, gate, position, Door(gate.DoorId).Braced) && GateInteraction(gate) is { } interaction)
+            {
+                return interaction;
+            }
+        }
+
+        return null;
+    }
+
+    private Interaction? FindInteractionAt(ZoneInfo zone, Vector2 position, out bool isDoor)
+    {
+        isDoor = false;
         foreach (GateInfo gate in zone.Gates)
         {
             if (!zone.NearGate(gate, position, gate.HasDoor && Door(gate.DoorId).Braced ? 36f : 0f))
@@ -121,6 +158,7 @@ public partial class GameWorld
             Interaction? interaction = GateInteraction(gate);
             if (interaction != null)
             {
+                isDoor = gate.HasDoor;
                 return interaction;
             }
         }
@@ -185,14 +223,7 @@ public partial class GameWorld
             return survivor;
         }
 
-        foreach (Doorway doorway in zone.Doorways)
-        {
-            if (zone.NearDoorway(doorway, position, Door(doorway.DoorId).Braced ? 72f : 0f) && DoorwayInteraction(doorway) is { } door)
-            {
-                return door;
-            }
-        }
-
+        (Doorway? doorway, Interaction? door) = NearestDoorway(zone, position);
         foreach (PlacedProp prop in zone.Props)
         {
             if (prop.Special != 0)
@@ -200,12 +231,50 @@ public partial class GameWorld
                 Vector2 use = prop.UsePoint;
                 if (Math.Abs(use.X - position.X) <= (prop.Def.Width / 2f) + 8 && Math.Abs(use.Y - position.Y) <= 16 && PointSeen(zone.Id, use))
                 {
-                    return ManorInteraction((ManorSpecial)prop.Special, PropAnchor(prop));
+                    return PreferNearest(ManorInteraction((ManorSpecial)prop.Special, PropAnchor(prop)), doorway, door, position, out isDoor);
                 }
             }
         }
 
-        return ContainerInteraction(zone, position) ?? SecretInteraction(zone, position);
+        return PreferNearest(ContainerInteraction(zone, position) ?? SecretInteraction(zone, position), doorway, door, position, out isDoor);
+    }
+
+    /// <summary>Returns the doorway of a room nearest to a point that is within reach and has something to offer, with its interaction.</summary>
+    private (Doorway? Doorway, Interaction? Interaction) NearestDoorway(ZoneInfo zone, Vector2 position)
+    {
+        Doorway? best = null;
+        Interaction? bestInteraction = null;
+        float bestDistance = float.MaxValue;
+        foreach (Doorway doorway in zone.Doorways)
+        {
+            if (!DoorReach.InReach(doorway, position, Door(doorway.DoorId).Braced))
+            {
+                continue;
+            }
+
+            float distance = DoorReach.Distance(doorway, position);
+            if (distance < bestDistance && DoorwayInteraction(doorway) is { } interaction)
+            {
+                best = doorway;
+                bestInteraction = interaction;
+                bestDistance = distance;
+            }
+        }
+
+        return (best, bestInteraction);
+    }
+
+    /// <summary>Chooses between another interaction and a door in reach: the nearer wins and a tie goes to the door. A door that loses stays reachable through <see cref="nearbyDoor"/>.</summary>
+    private Interaction? PreferNearest(Interaction? other, Doorway? doorway, Interaction? door, Vector2 position, out bool isDoor)
+    {
+        isDoor = door != null && (other == null || DoorReach.Distance(doorway!, position) <= position.DistanceTo(other.Anchor.Foot));
+        if (isDoor)
+        {
+            return door;
+        }
+
+        nearbyDoor = door;
+        return other;
     }
 
     private Interaction ManorInteraction(ManorSpecial special, ActionAnchor anchor)

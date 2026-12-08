@@ -109,7 +109,7 @@ public static class RoofLayout
     }
 
     private static bool Clear(ZoneInfo roof, Vector2 point)
-        => roof.CanStand(point, true) && roof.CanStand(point + new Vector2(3f, 0f), true) && roof.CanStand(point - new Vector2(3f, 0f), true) && roof.CanStand(point + new Vector2(0f, 3f), true) && roof.CanStand(point - new Vector2(0f, 3f), true);
+        => roof.CanStandBody(point, true);
 
     /// <summary>Lays out a small camp: a bedroll, a stash and a chair, behind a row of sandbags for a last stand.</summary>
     private static void PlaceCamp(Placer placer, SeededRandom random, List<int> candidates, bool sandbags)

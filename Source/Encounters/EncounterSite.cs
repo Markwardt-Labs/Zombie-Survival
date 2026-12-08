@@ -92,7 +92,7 @@ public sealed class EncounterSite(CityMap city, ZoneInfo zone, int index, float 
         return (def.FootDepth > 0 || def.Blocks) && Math.Abs(other.Position.X - point.X) < (def.Width / 2f) + marginX && Math.Abs(other.Position.Y - point.Y) < marginY;
     }
 
-    /// <summary>Returns whether a point can be stood on with a few pixels of room around it.</summary>
+    /// <summary>Returns whether a whole body can stand at a point with a few pixels of room around it, so it is never in a slot the navigation grid cannot route through.</summary>
     public bool Clear(Vector2 point)
-        => Zone.CanStand(point, true) && Zone.CanStand(point + new Vector2(3f, 0f), true) && Zone.CanStand(point - new Vector2(3f, 0f), true) && Zone.CanStand(point + new Vector2(0f, 3f), true) && Zone.CanStand(point - new Vector2(0f, 3f), true);
+        => Zone.CanStandBody(point, true) && Zone.CanStandBody(point + new Vector2(3f, 0f), true) && Zone.CanStandBody(point - new Vector2(3f, 0f), true) && Zone.CanStandBody(point + new Vector2(0f, 3f), true) && Zone.CanStandBody(point - new Vector2(0f, 3f), true);
 }

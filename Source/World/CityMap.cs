@@ -501,7 +501,7 @@ public sealed partial class CityMap
         float houseX = YardWidth / 2f;
         float houseBase = 290;
         float fenceY = 652;
-        ZoneInfo yard = AddZone(ZoneKind.Yard, YardWidth, YardHeight, new Rect2(34, houseBase + 20, YardWidth - 68, fenceY - 12 - (houseBase + 20)), name: "The Manor Grounds", seed: SeededRandom.From(Seed, 98).Int(1, int.MaxValue));
+        ZoneInfo yard = AddZone(ZoneKind.Yard, YardWidth, YardHeight, new Rect2(36, houseBase + 20, YardWidth - 72, fenceY - 12 - (houseBase + 20)), name: "The Manor Grounds", seed: SeededRandom.From(Seed, 98).Int(1, int.MaxValue));
         float spanX1 = StreetWidth - Margin;
         float spanX0 = spanX1 - ManorSpan;
         float streetGateX = MathF.Round((spanX0 + spanX1) / 2f);
@@ -547,23 +547,28 @@ public sealed partial class CityMap
         ZoneInfo yard = Zones[Manor.YardZone];
         float gx = Manor.YardGateX;
         float baseY = Manor.HouseBaseY;
-        void Add(string kind, float x, float y, Rect2? block = null, bool flip = false, int variant = 0)
+        void Add(string kind, float x, float y, bool flip = false, int variant = 0)
         {
             Manor.Scenery.Add(new YardDecor { Kind = kind, Foot = new Vector2(x, y), Flip = flip, Variant = variant });
-            if (block != null)
+            if (YardScenery.Blocker(kind, variant, new Vector2(x, y)) is { } block)
             {
-                yard.Blockers.Add(block.Value);
+                yard.Blockers.Add(block);
             }
         }
 
+        foreach (Vector2 lamp in YardScenery.StreetLamps(Manor.StreetGateX))
+        {
+            Zones[Manor.StreetZone].Blockers.Add(YardScenery.Blocker("lamp", 0, lamp)!.Value);
+        }
+
         Add("path", gx, baseY + 4);
-        Add("fountain", gx, baseY + 190, new Rect2(gx - 22, baseY + 176, 44, 14));
-        Add("statue", gx - 130, baseY + 160, new Rect2(gx - 138, baseY + 154, 16, 8));
-        Add("statue", gx + 130, baseY + 160, new Rect2(gx + 122, baseY + 154, 16, 8), true);
+        Add("fountain", gx, baseY + 190);
+        Add("statue", gx - 130, baseY + 160);
+        Add("statue", gx + 130, baseY + 160, true);
         Vector2[] trees = [new(70, baseY + 110), new(YardWidth - 70, baseY + 100), new(80, Manor.FenceY - 50), new(YardWidth - 90, Manor.FenceY - 46)];
         for (int i = 0; i < trees.Length; i++)
         {
-            Add("tree", trees[i].X, trees[i].Y, new Rect2(trees[i].X - 7, trees[i].Y - 7, 14, 7), false, i);
+            Add("tree", trees[i].X, trees[i].Y, false, i);
         }
 
         foreach (float side in new[] { -1f, 1f })

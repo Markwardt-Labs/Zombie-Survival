@@ -229,10 +229,12 @@ public static class StreetPropPlacer
             return false;
         }
 
-        street.StreetProps.Add(new StreetProp { Id = id, Position = new Vector2(MathF.Round(x), MathF.Round(y)), Seed = random.Int(1, 1000000), Flip = random.Chance(0.5f) });
+        // The blocker follows the rounded foot, the place the sprite is drawn at.
+        Vector2 foot = new(MathF.Round(x), MathF.Round(y));
+        street.StreetProps.Add(new StreetProp { Id = id, Position = foot, Seed = random.Int(1, 1000000), Flip = random.Chance(0.5f) });
         if (def.Blocks)
         {
-            street.Blockers.Add(Colliders.Of(def, new Vector2(x, y)));
+            street.Blockers.Add(Colliders.Of(def, foot));
         }
 
         return true;

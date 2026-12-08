@@ -143,13 +143,13 @@ internal static partial class DistrictDecor
         InteriorMat accent = PickMat(r, 0xb8403a, 0xb8963c, 0x4a7a5a);
         c.Part(0, 2, 78, 8, pipe);
         c.Part(0, 26, 78, 8, accent);
-        c.Part(0, 46, 78, 7, pipe);
+        c.Part(0, 50, 78, 7, pipe);
         foreach (int x in new[] { 10, 34, 56 })
         {
-            c.Part(x, 8, 8, 44, pipe);
+            c.Part(x, 8, 8, 48, pipe);
             c.Part(x - 2, 6, 12, 3, InteriorPalette.DarkSteel);
             c.Part(x - 2, 30, 12, 3, InteriorPalette.DarkSteel);
-            c.Part(x - 2, 49, 12, 3, InteriorPalette.DarkSteel);
+            c.Part(x - 2, 53, 12, 3, InteriorPalette.DarkSteel);
         }
 
         foreach (int x in new[] { 22, 46, 68 })
@@ -159,7 +159,7 @@ internal static partial class DistrictDecor
             c.Rect(x - 4, 18, 9, 1, InteriorPalette.Steel.Light);
         }
 
-        c.Part(66, 38, 8, 6, InteriorPalette.Enamel);
+        c.Part(66, 40, 8, 6, InteriorPalette.Enamel);
         c.Dots(0, 0, 78, 58, InteriorPalette.Stain, 8, r);
         c.Dots(0, 0, 78, 58, Rust, 6, r);
         Weather(c, r);

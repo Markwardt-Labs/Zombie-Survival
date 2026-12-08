@@ -24,13 +24,7 @@ public sealed partial class ZoneView
         AddSprite(art.House, new Vector2(manor.HouseX, manor.HouseBaseY));
         Node2D braziers = new();
         Entities.AddChild(braziers);
-        Vector2[] brazierSpots =
-        [
-            new(manor.HouseX - 150, manor.HouseBaseY + 70),
-            new(manor.HouseX + 150, manor.HouseBaseY + 70),
-            new(manor.YardGateX - 70, manor.FenceY - 130),
-            new(manor.YardGateX + 70, manor.FenceY - 130),
-        ];
+        Vector2[] brazierSpots = YardScenery.Braziers(manor);
         for (int i = 0; i < brazierSpots.Length; i++)
         {
             AddFire(braziers, brazierSpots[i], 170f, 1.3f, true, i + 5, 1.5f);
@@ -65,9 +59,9 @@ public sealed partial class ZoneView
 
         BuildFences(manor, art);
         world.RegisterOverlays(
-            AddSprite(art.WatchtowerOverlay, new Vector2(Zone.Width - 120, manor.HouseBaseY + 90)),
-            AddSprite(art.WorkshopOverlay, new Vector2(110, manor.HouseBaseY + 110)),
-            AddSprite(art.GardenOverlay, new Vector2(Zone.Width - 150, manor.HouseBaseY + 240)));
+            AddSprite(art.WatchtowerOverlay, YardScenery.Tower(Zone.Width, manor)),
+            AddSprite(art.WorkshopOverlay, YardScenery.Workshop(manor)),
+            AddSprite(art.GardenOverlay, YardScenery.Garden(Zone.Width, manor)));
         world.RefreshManorVisuals();
     }
 

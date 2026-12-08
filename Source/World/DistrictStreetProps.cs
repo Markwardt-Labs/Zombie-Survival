@@ -144,7 +144,8 @@ public static class DistrictStreetProps
             return false;
         }
 
-        Rect2 rect = Colliders.Of(def, new Vector2(x, y));
+        Vector2 foot = new(MathF.Round(x), MathF.Round(y));
+        Rect2 rect = Colliders.Of(def, foot);
         if (def.Blocks && street.Blockers.Any(b => b.Grow(6f).Intersects(rect)))
         {
             return false;
@@ -160,7 +161,7 @@ public static class DistrictStreetProps
             street.Blockers.Add(rect);
         }
 
-        street.StreetProps.Add(new StreetProp { Id = plan.Id, Position = new Vector2(MathF.Round(x), MathF.Round(y)), Seed = random.Int(1, 1000000), Flip = random.Chance(0.5f) });
+        street.StreetProps.Add(new StreetProp { Id = plan.Id, Position = foot, Seed = random.Int(1, 1000000), Flip = random.Chance(0.5f) });
         return true;
     }
 

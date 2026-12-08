@@ -265,9 +265,9 @@ internal static class StreetDistricts
         c.Rect(w / 2, 12, 1, gy - 24, StreetPalette.Soot);
         foreach (int x in new[] { 22, w - 40 })
         {
-            StreetPaint.Slab(c, x - 2, gy - 12, 22, 8, StreetPalette.IronDark);
-            StreetPaint.Disc(c, x, gy - 10, 8, 8, StreetPalette.Iron);
-            StreetPaint.Disc(c, x + 12, gy - 10, 8, 8, StreetPalette.Iron);
+            StreetPaint.Slab(c, x - 2, gy - 10, 22, 8, StreetPalette.IronDark);
+            StreetPaint.Disc(c, x, gy - 8, 8, 8, StreetPalette.Iron);
+            StreetPaint.Disc(c, x + 12, gy - 8, 8, 8, StreetPalette.Iron);
         }
 
         StreetPaint.Blotch(c, 60, 30, 40, 8, StreetPalette.Rust.Mid, random, 1.1f);

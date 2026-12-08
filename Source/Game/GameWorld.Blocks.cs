@@ -6,6 +6,10 @@ public partial class GameWorld
 
     private readonly Dictionary<string, int> encounterBlockVersions = [];
 
+    private readonly Dictionary<int, List<Rect2>> markerBlocks = [];
+
+    private readonly Dictionary<int, int> markerZones = [];
+
     /// <summary>Sets the blockers a piece of scenery that exists only at run time (an encounter, an event site, a contract wreck) adds to its zone, replacing the ones it set before, so people and zombies are stopped by it like by any prop and the navigation grid follows.</summary>
     private void SetWorldBlocks(string owner, int zone, IReadOnlyList<Rect2> rects)
     {
@@ -28,6 +32,48 @@ public partial class GameWorld
         City.Zones[zone].Blockers.AddRange(added);
         worldBlocks[owner] = (zone, added);
         City.ResetNavigation(zone);
+    }
+
+    /// <summary>Makes the ground pieces of the markers of the base and the outposts (sandbags, palisade, fence, planters, lamp, signs, flags, lanterns) solid like props, from the same feet the zone view draws them at, the same on every peer.</summary>
+    private void RefreshMarkerBlocks()
+    {
+        if (Campaign == null || !IsReady)
+        {
+            return;
+        }
+
+        Dictionary<int, List<Rect2>> wanted = [];
+        HashSet<int> ids = [.. Campaign.Outposts];
+        if (Campaign.Base >= 0)
+        {
+            ids.Add(Campaign.Base);
+        }
+
+        ids.ExceptWith(Campaign.Lost);
+        foreach (int id in ids)
+        {
+            if (MarkerGround.Of(City, id) is { } ground)
+            {
+                List<MarkerPiece> pieces = id == Campaign.Base ? BaseMarkerPlan.ForBase(Campaign.Projects) : BaseMarkerPlan.ForOutpost(CampaignState.IsRouteNode(id));
+                wanted[id] = [.. ground.Blockers(pieces)];
+                markerZones[id] = ground.Zone;
+            }
+        }
+
+        foreach (int id in markerBlocks.Keys.Where(k => !wanted.ContainsKey(k)).ToList())
+        {
+            SetWorldBlocks($"marker:{id}", markerZones[id], []);
+            markerBlocks.Remove(id);
+        }
+
+        foreach ((int id, List<Rect2> rects) in wanted)
+        {
+            if (!markerBlocks.TryGetValue(id, out List<Rect2>? old) || !old.SequenceEqual(rects))
+            {
+                markerBlocks[id] = rects;
+                SetWorldBlocks($"marker:{id}", markerZones[id], rects);
+            }
+        }
     }
 
     /// <summary>Puts the blockers of every encounter in line with its state, drawing again only for those whose state changed.</summary>

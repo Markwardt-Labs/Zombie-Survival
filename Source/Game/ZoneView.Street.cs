@@ -354,9 +354,9 @@ public sealed partial class ZoneView
         AddSprite(art.FencePost, new Vector2(manor.StreetGateX + 54, CityMap.BaseY + 5));
         AddSprite(art.FencePost, new Vector2(manor.SpanX0 + 6, CityMap.BaseY + 5));
         AddSprite(art.FencePost, new Vector2(manor.SpanX1 - 6, CityMap.BaseY + 5));
-        foreach (float side in new[] { -1f, 1f })
+        foreach (Vector2 lamp in YardScenery.StreetLamps(manor.StreetGateX))
         {
-            AddSprite(art.LampPost, new Vector2(manor.StreetGateX + (side * 90), CityMap.FloorTop + 14));
+            AddSprite(art.LampPost, lamp);
         }
 
         world.RegisterGate(AddSprite(art.GateClosed[0], new Vector2(manor.StreetGateX, CityMap.BaseY + 4)));

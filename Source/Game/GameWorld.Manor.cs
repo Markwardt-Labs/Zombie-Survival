@@ -14,6 +14,8 @@ public partial class GameWorld
 
     private Node2D? brazierNode;
 
+    private List<Rect2> manorBlocks = [];
+
     private bool gateOpenShown;
 
     private float towerTimer;
@@ -56,6 +58,7 @@ public partial class GameWorld
         }
 
         UpdateGate(gateOpenShown);
+        RefreshManorBlocks();
         if (towerSprite != null)
         {
             towerSprite.GetParent<Node2D>().Visible = Manor.Upgrades.Contains(ManorUpgrade.Watchtower);
@@ -74,6 +77,17 @@ public partial class GameWorld
         if (brazierNode != null)
         {
             brazierNode.Visible = Manor.Upgrades.Contains(ManorUpgrade.Braziers);
+        }
+    }
+
+    /// <summary>Makes the buildings of the yard upgrades solid exactly while they are built, the same on every peer.</summary>
+    private void RefreshManorBlocks()
+    {
+        List<Rect2> wanted = YardScenery.UpgradeBlockers(City.Manor, City.Zones[City.Manor.YardZone].Width, Manor.Upgrades);
+        if (!wanted.SequenceEqual(manorBlocks))
+        {
+            manorBlocks = wanted;
+            SetWorldBlocks("manor", City.Manor.YardZone, wanted);
         }
     }
 

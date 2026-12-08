@@ -31,7 +31,26 @@ public static class DistrictDressing
                 break;
         }
 
+        // The heaps beside the mouth of a rubble edge are props like any other, so they block; the mouth itself stays open for the gate. Downtown keeps its back sidewalk open end to end.
+        foreach (GateInfo edge in street.Gates.Where(g => g.Kind == GateKind.RubbleEdge && street.District != District.Downtown))
+        {
+            float y = edge.Side == GateSide.North ? CityMap.BaseY + 22f : CityMap.FloorBottom - 6f;
+            Put(street, "debris", edge.Position - edge.HalfWidth - 26f, y, random.Chance(0.5f), random);
+            Put(street, "debris", edge.Position + edge.HalfWidth + 26f, y + (edge.Side == GateSide.North ? 8f : 0f), random.Chance(0.5f), random);
+        }
+
         DistrictStreetProps.Dress(street, SeededRandom.From(map.Seed, 41, street.Id));
+    }
+
+    private static void Put(ZoneInfo zone, string id, float x, float y, bool flip, SeededRandom random)
+    {
+        StreetPropDef def = StreetPropCatalog.Get(id);
+        Vector2 foot = new(MathF.Round(x), MathF.Round(y));
+        zone.StreetProps.Add(new StreetProp { Id = id, Position = foot, Seed = random.Int(1, 1000000), Flip = flip });
+        if (def.Blocks)
+        {
+            zone.Blockers.Add(Colliders.Of(def, foot));
+        }
     }
 
     /// <summary>Fills a tunnel with the props of its kind.</summary>
@@ -166,7 +185,8 @@ public static class DistrictDressing
             return false;
         }
 
-        Rect2 rect = Colliders.Of(def, new Vector2(x, y));
+        Vector2 foot = new(MathF.Round(x), MathF.Round(y));
+        Rect2 rect = Colliders.Of(def, foot);
         if (def.Blocks)
         {
             if (!LaneSafe(def, y) || zone.Blockers.Any(b => b.Grow(6f).Intersects(rect)))
@@ -177,7 +197,7 @@ public static class DistrictDressing
             zone.Blockers.Add(rect);
         }
 
-        zone.StreetProps.Add(new StreetProp { Id = id, Position = new Vector2(MathF.Round(x), MathF.Round(y)), Seed = random.Int(1, 1000000), Flip = random.Chance(0.5f) });
+        zone.StreetProps.Add(new StreetProp { Id = id, Position = foot, Seed = random.Int(1, 1000000), Flip = random.Chance(0.5f) });
         return true;
     }
 

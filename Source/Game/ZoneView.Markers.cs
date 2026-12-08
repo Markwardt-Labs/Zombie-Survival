@@ -111,49 +111,33 @@ public sealed partial class ZoneView
 
     private void AddPiece(MarkerPiece piece, MarkerFrame f, bool manned, MarkerSet set)
     {
+        MarkerGround ground = new(Zone.Id, f.Left, f.Right, f.DoorX, f.DoorWidth, f.GroundY, f.Manor, f.Node);
+        if (ground.OnGround(piece))
+        {
+            foreach ((Vector2 foot, bool flip) in ground.Feet(piece))
+            {
+                switch (piece)
+                {
+                    case MarkerPiece.Lamp:
+                        AddLamp(set, foot);
+                        break;
+                    case MarkerPiece.Lantern:
+                        AddLantern(set, foot, f.Tunnel);
+                        break;
+                    default:
+                        Put(set, piece, foot, flip, piece != MarkerPiece.Flag || manned);
+                        break;
+                }
+            }
+
+            return;
+        }
+
         float width = f.Right - f.Left;
-        float sideGap = (f.DoorWidth / 2f) + 6f;
         switch (piece)
         {
-            case MarkerPiece.Banner when f.Manor:
-                Put(set, piece, new Vector2(f.DoorX - 74f, f.GroundY + 8f));
-                Put(set, piece, new Vector2(f.DoorX + 74f, f.GroundY + 8f), true);
-                break;
             case MarkerPiece.Banner:
                 Put(set, piece, new Vector2(f.Left + 14f, Math.Max(f.RoofY + 44f, f.DoorTopY - 10f)));
-                break;
-            case MarkerPiece.Sandbags:
-                Put(set, piece, new Vector2(f.DoorX - sideGap - 24f, f.GroundY + 26f));
-                Put(set, piece, new Vector2(f.DoorX + sideGap + 24f, f.GroundY + 26f), true);
-                break;
-            case MarkerPiece.Palisade when !f.Manor:
-                for (float x = f.Left + 24f; x < f.Right - 10f; x += 48f)
-                {
-                    if (Math.Abs(x - f.DoorX) > sideGap + 28f)
-                    {
-                        Put(set, piece, new Vector2(x, f.GroundY + 36f));
-                    }
-                }
-
-                break;
-            case MarkerPiece.Fence when !f.Manor:
-                for (float x = f.Left + 24f; x < f.Right - 10f; x += 48f)
-                {
-                    if (Math.Abs(x - f.DoorX) > sideGap + 28f)
-                    {
-                        Put(set, piece, new Vector2(x, f.GroundY + 41f));
-                    }
-                }
-
-                break;
-            case MarkerPiece.Planters:
-                Put(set, piece, new Vector2(f.DoorX - sideGap - 40f, f.GroundY + 46f));
-                break;
-            case MarkerPiece.Lamp:
-                AddLamp(set, new Vector2(f.DoorX + sideGap + 56f, f.GroundY + 28f));
-                break;
-            case MarkerPiece.CrossSign:
-                Put(set, piece, new Vector2(f.DoorX - sideGap - 14f, f.GroundY + 22f));
                 break;
             case MarkerPiece.Turret when !f.Manor:
                 Put(set, piece, new Vector2(f.CenterX - (width * 0.26f), f.RoofY + 6f));
@@ -169,15 +153,6 @@ public sealed partial class ZoneView
                 break;
             case MarkerPiece.Siren when !f.Manor:
                 Put(set, piece, new Vector2(f.CenterX + 22f, f.RoofY + 6f));
-                break;
-            case MarkerPiece.Flag when f.Node:
-                Put(set, piece, new Vector2(f.CenterX + 16f, f.GroundY + 2f), false, manned);
-                break;
-            case MarkerPiece.Flag:
-                Put(set, piece, new Vector2(f.DoorX + sideGap + 8f, f.GroundY + 24f), false, manned);
-                break;
-            case MarkerPiece.Lantern:
-                AddLantern(set, new Vector2(f.CenterX - 8f, f.GroundY + 2f), f.Tunnel);
                 break;
             case MarkerPiece.LostCross when f.Node:
                 Put(set, piece, new Vector2(f.CenterX, f.GroundY - 20f));

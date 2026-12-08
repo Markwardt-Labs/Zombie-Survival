@@ -78,6 +78,7 @@ public partial class GameWorld
     /// <summary>Redraws the markers of the base and the outposts in every zone that has been seen.</summary>
     private void RefreshBaseMarkers()
     {
+        RefreshMarkerBlocks();
         foreach (ZoneView view in views.Values)
         {
             view.RefreshBaseMarkers();

@@ -34,8 +34,8 @@ public partial class EliteMark : Node2D
         DrawCircle(new Vector2(0f, 0f), width * (1.15f + (0.08f * pulse)), new Color(0.9f, 0.08f, 0.06f, 0.22f + (0.1f * pulse)));
         DrawCircle(new Vector2(0f, 0f), width * 0.8f, new Color(1f, 0.2f, 0.12f, 0.2f + (0.12f * pulse)));
         DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
-        float bob = MathF.Sin(age * 2.6f) * 1.2f;
-        Vector2 at = new(0f, -height - 7f + bob);
+        float bob = MathF.Round(MathF.Sin(age * 2.6f) * 1.2f);
+        Vector2 at = new(0f, MathF.Round(-height - 7f + bob));
         Vector2[] crown =
         [
             at + new Vector2(-6f, 4f), at + new Vector2(-6f, -3f), at + new Vector2(-3f, 0f), at + new Vector2(0f, -5f),

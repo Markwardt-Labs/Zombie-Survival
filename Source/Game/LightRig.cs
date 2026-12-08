@@ -18,6 +18,9 @@ public sealed partial class LightRig : Node2D
     /// <summary>Gets the clock of the city.</summary>
     public DayCycle Cycle { get; } = new();
 
+    /// <summary>Gets or sets whether interiors are lit as brightly as day outdoors, so automated runs can inspect their painting.</summary>
+    public bool DebugBrightInteriors { get; set; }
+
     /// <summary>Gets the ambient tint now applied to the world.</summary>
     public Color Ambient => modulate.Color;
 
@@ -25,7 +28,7 @@ public sealed partial class LightRig : Node2D
     public void Update(float dt, bool indoors, bool snap, float interiorBoost = 0f, bool underground = false)
     {
         Cycle.Advance(dt);
-        Color target = underground ? DayCycle.UndergroundAmbient : indoors ? DayCycle.InteriorAmbientAt(Cycle.Hour).Lerp(new Color(0.9f, 0.84f, 0.66f), interiorBoost) : Cycle.Ambient;
+        Color target = underground ? DayCycle.UndergroundAmbient : indoors ? (DebugBrightInteriors ? Cycle.Ambient : DayCycle.InteriorAmbientAt(Cycle.Hour).Lerp(new Color(0.9f, 0.84f, 0.66f), interiorBoost)) : Cycle.Ambient;
         if (!underground && (weatherGloom > 0f || weatherTint != Colors.White))
         {
             float keep = 1f - (weatherGloom * (indoors ? 0.5f : 1f));

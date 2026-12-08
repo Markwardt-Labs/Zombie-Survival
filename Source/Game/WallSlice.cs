@@ -9,6 +9,9 @@ public sealed partial class WallSlice : Node2D
     /// <summary>Half the drawn thickness of a wall slice.</summary>
     public static readonly float HalfWidth = 6f;
 
+    /// <summary>Half the width of the frame a jamb slice draws: the frame of a doorway sticks out of the wall by the same amount on both sides, and <see cref="DoorFace"/> draws its frame this wide so the two meet without a step.</summary>
+    public static readonly float JambHalf = 8f;
+
     private static readonly float height = ZoneInfo.WallHeight - 4f;
 
     private static readonly Color body = new(0.17f, 0.14f, 0.18f);
@@ -36,9 +39,9 @@ public sealed partial class WallSlice : Node2D
         DrawRect(new Rect2(-HalfWidth, top, HalfWidth * 2f, 2), bodyLight);
         if (jamb)
         {
-            DrawRect(new Rect2(-8, top + 6, 16, height + Step - 6), frame);
-            DrawRect(new Rect2(-8, top + 6, 2, height + Step - 6), frameLight);
-            DrawRect(new Rect2(-8, top + 6, 16, 3), frameLight);
+            DrawRect(new Rect2(-JambHalf, top + 6, JambHalf * 2f, height + Step - 6), frame);
+            DrawRect(new Rect2(-JambHalf, top + 6, 2, height + Step - 6), frameLight);
+            DrawRect(new Rect2(-JambHalf, top + 6, JambHalf * 2f, 3), frameLight);
         }
     }
 }

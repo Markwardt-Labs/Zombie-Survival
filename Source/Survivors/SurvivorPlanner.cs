@@ -64,7 +64,7 @@ public static class SurvivorPlanner
             }
 
             Vector2 spot = new(MathF.Round(point.Value.X), MathF.Round(point.Value.Y));
-            spot = zone.CanStand(spot) ? spot : point.Value;
+            spot = zone.CanStandBody(spot) ? spot : point.Value;
             fallback ??= spot;
             if (zone.Gates.All(g => zone.Arrival(g).DistanceTo(spot) > 90f) && zone.Doorways.All(d => new Vector2(d.X, d.Y).DistanceTo(spot) > 40f))
             {

@@ -62,13 +62,10 @@ public sealed partial class ZoneView
         if (gate.Side == GateSide.North)
         {
             AddSprite(ArtLibrary.AlleyNorth(seed), new Vector2(gate.Position, CityMap.BaseY), false, items);
-            AddSprite(ArtLibrary.StreetProp("debris", seed), new Vector2(gate.Position - 16, CityMap.BaseY + 22), false, items);
-            AddSprite(ArtLibrary.StreetProp("debris", seed + 1), new Vector2(gate.Position + 20, CityMap.BaseY + 30), true, items);
         }
         else
         {
             AddSprite(ArtLibrary.FenceGapAlley(seed), new Vector2(gate.Position, fenceFoot), false, items);
-            AddSprite(ArtLibrary.StreetProp("debris", seed + 2), new Vector2(gate.Position - 22, CityMap.FloorBottom - 6), false, items);
         }
     }
 

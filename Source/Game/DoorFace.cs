@@ -74,8 +74,8 @@ public sealed partial class DoorFace : DoorwayPiece
 
     private void DrawFrame(float top, float length, float slab)
     {
-        DrawRect(new Rect2(-Half - 1f, top - 5f, (Half * 2f) + 2f, 6), frame);
-        DrawRect(new Rect2(-Half - 1f, top - 5f, (Half * 2f) + 2f, 2), frameLight);
+        DrawRect(new Rect2(-WallSlice.JambHalf, top - 5f, WallSlice.JambHalf * 2f, 6), frame);
+        DrawRect(new Rect2(-WallSlice.JambHalf, top - 5f, WallSlice.JambHalf * 2f, 2), frameLight);
         DrawRect(new Rect2(-Half, top, Half - slab, length), frame);
         DrawRect(new Rect2(slab, top, Half - slab, length), frame);
         DrawRect(new Rect2(-Half, top, 1, length), frameLight);

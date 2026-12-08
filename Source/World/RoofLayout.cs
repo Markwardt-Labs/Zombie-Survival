@@ -12,6 +12,13 @@ public static class RoofLayout
     /// <summary>The height of the front parapet strip below the floor.</summary>
     public static readonly float FrontStrip = 36f;
 
+    /// <summary>How far below the foot of the back parapet the walkable roof begins, so a body (half its depth above its foot) never overlaps the wall face.</summary>
+    public static readonly float BackGap = 6f;
+
+    /// <summary>Returns the walkable rectangle of a roof of a width and a depth below <see cref="Top"/>: a foot stays <see cref="ZoneInfo.FootInset"/> from the side parapets and <see cref="BackGap"/> from the back one, as in a room.</summary>
+    public static Rect2 FloorOf(float width, float depth)
+        => new(SideMargin + ZoneInfo.FootInset, Top + BackGap, width - (2f * (SideMargin + ZoneInfo.FootInset)), depth - BackGap);
+
     /// <summary>The share of roofs that hold a last stand of sandbags and a stash.</summary>
     public static readonly float LastStandChance = 0.15f;
 

@@ -85,9 +85,9 @@ internal static class StreetDistrictProps
         c.Rect(100, gy - 24, 14, 3, Olive.Dark);
         c.Rect(46, 24, 10, 10, StreetRamp.Hex(0xe0e0d0).Mid);
         c.Rect(49, 27, 4, 4, StreetPalette.Hex(0x3a5a3a));
-        Wheel(c, 24, gy - 2, 10);
-        Wheel(c, 50, gy - 2, 10);
-        Wheel(c, 108, gy - 2, 10);
+        Wheel(c, 24, gy, 10);
+        Wheel(c, 50, gy, 10);
+        Wheel(c, 108, gy, 10);
         StreetPaint.Blotch(c, 60, gy - 14, 26, 3, StreetPalette.Soot, r, 0.7f);
         c.Outline(StreetPalette.Outline);
     }

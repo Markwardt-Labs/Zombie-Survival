@@ -24,7 +24,7 @@ public sealed partial class InteriorGenerator
         }
 
         int depth = RoofPlan.Depth(building.Type, roofRandom.Float());
-        ZoneInfo roof = city.AddZone(ZoneKind.Roof, footprint, RoofLayout.Top + depth + RoofLayout.FrontStrip, new Rect2(RoofLayout.SideMargin, RoofLayout.Top, footprint - (2f * RoofLayout.SideMargin), depth), RoomType.Hall, building.Id, seed: roofRandom.Int(1, 1000000), name: $"{building.Name} Roof");
+        ZoneInfo roof = city.AddZone(ZoneKind.Roof, footprint, RoofLayout.Top + depth + RoofLayout.FrontStrip, RoofLayout.FloorOf(footprint, depth), RoomType.Hall, building.Id, seed: roofRandom.Int(1, 1000000), name: $"{building.Name} Roof");
         roof.Level = floorZones.Count;
         if (access == RoofAccess.Stairs)
         {

@@ -4,7 +4,7 @@ namespace Markwardt.ZombieSurvival;
 public static class HostilePlanner
 {
     /// <summary>Returns the camp members of every held district that exists: three to five around the building of its first source, the first of them the leader.</summary>
-    public static List<HostileSpawn> Plan(IReadOnlyList<BuildingInfo> buildings, IReadOnlyDictionary<SourceKind, int> sources, int seed, Func<int, District> districtOfZone)
+    public static List<HostileSpawn> Plan(IReadOnlyList<BuildingInfo> buildings, IReadOnlyDictionary<SourceKind, int> sources, int seed, Func<int, District> districtOfZone, IReadOnlyList<ZoneInfo>? zones = null)
     {
         List<HostileSpawn> camp = [];
         foreach (District district in HostilePlan.HeldDistricts)
@@ -28,7 +28,7 @@ public static class HostilePlanner
                     District = district,
                     Building = building.Id,
                     Street = building.Street,
-                    Position = new Vector2(x, CityMap.LaneY + random.Range(-26f, 30f)),
+                    Position = Standable(zones, building.Street, new Vector2(x, CityMap.LaneY + random.Range(-26f, 30f))),
                     Kind = i == 0 ? HostileKind.Leader : HostileKind.Raider,
                     Variant = random.Int(0, HostileArt.Variants),
                 });
@@ -37,4 +37,8 @@ public static class HostilePlanner
 
         return camp;
     }
+
+    // A camp member stands on open ground: a planned spot inside a prop or a wreck moves to the nearest place a body fits.
+    private static Vector2 Standable(IReadOnlyList<ZoneInfo>? zones, int street, Vector2 wanted)
+        => zones?[street].NearestStandable(wanted) ?? wanted;
 }

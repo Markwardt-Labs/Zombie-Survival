@@ -44,7 +44,7 @@ public partial class GameWorld
 
     private void InitHostiles()
     {
-        HostileCamps = new HostileRoster(HostilePlanner.Plan(City.Buildings, City.Sources, Seed, City.DistrictOf));
+        HostileCamps = new HostileRoster(HostilePlanner.Plan(City.Buildings, City.Sources, Seed, City.DistrictOf, City.Zones));
         Campaign.HeldByHostiles = HostileCamps.Control;
     }
 

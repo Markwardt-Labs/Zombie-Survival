@@ -279,13 +279,53 @@ public sealed class ZoneInfo
             : Math.Abs(point.Y - gate.Position) <= along && Math.Abs(point.X - standing.X) <= across;
     }
 
+    /// <summary>Returns the nearest point a whole body can stand on to a wanted one, searching outward in rings of 2 px up to a radius, or null when none is found. The same on every peer.</summary>
+    public Vector2? NearestStandable(Vector2 wanted, float radius = 80f)
+    {
+        if (CanStandBody(wanted))
+        {
+            return wanted;
+        }
+
+        for (float ring = 2f; ring <= radius; ring += 2f)
+        {
+            Vector2? best = null;
+            float bestDistance = float.MaxValue;
+            for (float dy = -ring; dy <= ring; dy += 2f)
+            {
+                for (float dx = -ring; dx <= ring; dx += 2f)
+                {
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) < ring)
+                    {
+                        continue;
+                    }
+
+                    Vector2 point = wanted + new Vector2(dx, dy);
+                    float distance = point.DistanceSquaredTo(wanted);
+                    if (distance < bestDistance && CanStandBody(point))
+                    {
+                        best = point;
+                        bestDistance = distance;
+                    }
+                }
+            }
+
+            if (best != null)
+            {
+                return best;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Finds a free point with x in a range, or null when none is found.</summary>
     public Vector2? FreePoint(SeededRandom random, float x0, float x1)
     {
         for (int attempt = 0; attempt < 40; attempt++)
         {
             Vector2 point = new(random.Range(x0, x1), random.Range(Floor.Position.Y + 12, Floor.End.Y - 6));
-            if (CanStand(point))
+            if (CanStandBody(point))
             {
                 return point;
             }

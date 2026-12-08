@@ -296,6 +296,9 @@ public partial class AutoPilot : Node
             case "roofs":
                 await Roofs(world);
                 break;
+            case "moveinto":
+                await MoveIntoTour(world);
+                break;
             case "prompts":
                 await Prompts(world);
                 break;
@@ -325,6 +328,9 @@ public partial class AutoPilot : Node
                 break;
             case "gates":
                 await Gates(world);
+                break;
+            case "visualtour":
+                await VisualTour(world);
                 break;
             case "doors":
                 await Doors(world);

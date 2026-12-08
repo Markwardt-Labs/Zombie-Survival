@@ -25,7 +25,7 @@ public static class SpotFinder
     /// <summary>Returns whether a spot is free: walkable in front of and beside it, clear of gates, props and containers, and apart from the other spots.</summary>
     public static bool Free(ZoneInfo zone, Vector2 point, float halfWidth, IReadOnlyList<Vector2> others, float spacing, float gateClearance = 100f)
     {
-        if (!zone.CanStand(point) || !zone.CanStand(point + new Vector2(0f, 16f)) || !zone.CanStand(point + new Vector2(-halfWidth, 0f)) || !zone.CanStand(point + new Vector2(halfWidth, 0f)))
+        if (!zone.CanStandBody(point) || !zone.CanStandBody(point + new Vector2(0f, 16f)) || !zone.CanStandBody(point + new Vector2(-halfWidth, 0f)) || !zone.CanStandBody(point + new Vector2(halfWidth, 0f)))
         {
             return false;
         }

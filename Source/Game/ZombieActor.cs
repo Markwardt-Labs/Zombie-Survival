@@ -229,9 +229,8 @@ public partial class ZombieActor : Node2D, ISightHideable
 
         Elite = true;
         float height = Kind switch { ZombieKind.HiveMother => 34f, ZombieKind.Crawler => 18f, ZombieKind.Grinder or ZombieKind.Warden => 56f, ZombieKind.Brute => 50f, _ => 38f };
-        mark = new EliteMark(height * 1.12f, 22f);
+        mark = new EliteMark(height, 22f);
         AddChild(mark);
-        sprite.Scale = new Vector2(1.12f, 1.12f);
     }
 
     /// <summary>Gets the snapshot code of the current animation.</summary>

@@ -10,6 +10,7 @@ public static class KeyBindings
         ['R'] = "secondary",
         ['C'] = "brace",
         ['X'] = "unbarricade",
+        ['Z'] = "open_door",
     };
 
     private static BindingTable? table;
@@ -23,12 +24,13 @@ public static class KeyBindings
         new("move_right", "Move right", "Movement", [Key.D, Key.Right]),
         new("sprint", "Sprint", "Movement", [Key.Shift]),
         new("attack", "Attack", "Combat", [Key.Space]),
-        new("secondary", "Barricade, repair, close", "Combat", [Key.R]),
+        new("secondary", "Barricade, repair", "Combat", [Key.R]),
         new("quick_heal", "Quick heal", "Combat", [Key.Q]),
         new("reload", "Reload gun or bow", "Combat", [Key.T]),
         new("flashlight", "Flashlight", "Combat", [Key.F]),
         new("interact", "Interact", "World", [Key.E]),
         new("unbarricade", "Remove barricade", "World", [Key.X]),
+        new("open_door", "Open or close door", "World", [Key.Z]),
         new("brace", "Push furniture", "World", [Key.C]),
         new("party", "Party orders (hold)", "World", [Key.Y]),
         new("menu", "Game menu", "Menus", [Key.Tab]),

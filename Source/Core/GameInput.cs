@@ -34,6 +34,9 @@ public static class GameInput
 
     public static readonly StringName Brace = "brace";
 
+    /// <summary>The action that opens or closes a door without going through it.</summary>
+    public static readonly StringName OpenDoor = "open_door";
+
     public static readonly StringName Survey = "survey";
 
     public static readonly StringName People = "people";

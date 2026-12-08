@@ -51,6 +51,10 @@ public partial class GameWorld
         {
             current.Secondary();
         }
+        else if (Input.IsActionJustPressed(GameInput.OpenDoor) && current.Toggle != null)
+        {
+            current.Toggle();
+        }
         else if (Input.IsActionJustPressed(GameInput.Brace) && current.Brace != null)
         {
             current.Brace();

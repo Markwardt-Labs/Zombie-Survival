@@ -22,6 +22,9 @@ public sealed record Interaction
     /// <summary>Gets the icon of the second action key.</summary>
     public ActionIcon SecondaryIcon { get; init; }
 
+    /// <summary>Gets the action of the open door key, which opens a shut door or closes an open one without going through it.</summary>
+    public Action? Toggle { get; init; }
+
     /// <summary>Gets the action of the brace key, which starts pushing furniture against a door.</summary>
     public Action? Brace { get; init; }
 

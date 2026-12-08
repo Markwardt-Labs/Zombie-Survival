@@ -88,7 +88,7 @@ public static class ActionIcons
             _ => ActionIcon.Lock,
         };
 
-    /// <summary>Returns the icon of the one action of a bound key token ('E' is the main action, 'R' the second one, 'C' bracing and 'X' removing).</summary>
+    /// <summary>Returns the icon of the one action of a bound key token ('E' is the main action, 'R' the second one, 'C' bracing and 'X' removing; 'Z' opening or closing is told from its words by <see cref="FromPrompt"/>).</summary>
     public static ActionIcon ForToken(char token, ActionIcon secondary)
         => token switch
         {

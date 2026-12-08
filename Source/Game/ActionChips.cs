@@ -26,7 +26,7 @@ public static class ActionChips
         {
             string? key = KeyBindings.ActionOfToken(part);
             char token = part.Length > 0 ? part[0] : 'R';
-            chips.Add(new ActionChip(ActionIcons.ForToken(token, interaction.SecondaryIcon), key, KeyBindings.WithoutToken(part), false));
+            chips.Add(new ActionChip(token == 'Z' ? ActionIcons.FromPrompt(part) : ActionIcons.ForToken(token, interaction.SecondaryIcon), key, KeyBindings.WithoutToken(part), false));
         }
 
         return chips;

@@ -118,21 +118,17 @@ public partial class GameWorld
                 secondAction = () => SpendPlanks(doorId, 3, DoorAction.Repair);
             }
         }
-        else if (door.Open)
-        {
-            second = "R  Close door";
-            secondIcon = ActionIcon.Close;
-            secondAction = () =>
-            {
-                RequestDoor(doorId, DoorAction.Close);
-                PlaySound("door", Local.Position, Local.Zone);
-            };
-        }
-        else if (door.Barricade < DoorState.MaxBarricade && Local.Bag.CountOf("planks") >= 2)
+        else if (!door.Open && door.Barricade < DoorState.MaxBarricade && Local.Bag.CountOf("planks") >= 2)
         {
             second = $"R  Barricade door (2 planks) [{door.Barricade}/{DoorState.MaxBarricade}]";
             secondIcon = ActionIcon.Barricade;
             secondAction = () => SpendPlanks(doorId, 2, DoorAction.Barricade);
+        }
+
+        string? togglePrompt = DoorToggle.Prompt(door);
+        if (togglePrompt != null)
+        {
+            second = second == null ? togglePrompt : $"{togglePrompt}    {second}";
         }
 
         (string? bracePrompt, Action? brace) = BraceOption(doorId);
@@ -177,9 +173,23 @@ public partial class GameWorld
             },
             SecondaryPrompt = second,
             Secondary = secondAction,
+            Toggle = DoorToggle.Available(door) ? () => ToggleDoor(doorId) : null,
             Brace = brace,
             Remove = removable ? () => RemoveDoorExtra(doorId) : null,
         };
+    }
+
+    /// <summary>Opens a shut door or closes an open one without going through it, with the same request and refusal as the open part of the main key.</summary>
+    private void ToggleDoor(int doorId)
+    {
+        DoorState door = Door(doorId);
+        if (InputBlocked || Local.Busy || searching || !DoorToggle.Available(door))
+        {
+            return;
+        }
+
+        RequestDoor(doorId, door.Open ? DoorAction.Close : DoorAction.Open);
+        PlaySound("door", Local.Position, Local.Zone);
     }
 
     private void RemoveDoorExtra(int doorId)

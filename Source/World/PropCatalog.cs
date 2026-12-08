@@ -111,6 +111,7 @@ public static partial class PropCatalog
         list.AddRange(Sixth());
         list.AddRange(Seventh());
         list.AddRange(Eighth());
+        list.AddRange(Ninth());
         return list.ToDictionary(p => p.Id);
     }
 

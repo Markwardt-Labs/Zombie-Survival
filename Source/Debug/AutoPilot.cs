@@ -81,7 +81,7 @@ public sealed partial class AutoPilot : Node
             StartHour = arguments.TryGetValue("hour", out string? hour) ? float.Parse(hour, System.Globalization.CultureInfo.InvariantCulture) : null,
             Look = arguments.ContainsKey("join") ? new SurvivorLook { Shirt = 1, Female = true } : arguments.ContainsKey("female") ? new SurvivorLook { Female = true, HairStyle = 2, Shirt = 9 } : new SurvivorLook(),
         });
-        for (int i = 0; i < 100 && !world.IsReady; i++)
+        for (int i = 0; i < 600 && !world.IsReady; i++)
         {
             await Wait(0.1);
         }
@@ -221,6 +221,12 @@ public sealed partial class AutoPilot : Node
             boot.ShowMenu(null);
             await Wait(3.0);
             Shot("menu");
+            return;
+        }
+
+        if (scenario == "audit")
+        {
+            Audit();
             return;
         }
 
@@ -488,6 +494,9 @@ public sealed partial class AutoPilot : Node
                 break;
             case "fifth":
                 await Fifth(world);
+                break;
+            case "playthrough":
+                await Playthrough(world);
                 break;
             case "encounters":
                 await Encounters(world);

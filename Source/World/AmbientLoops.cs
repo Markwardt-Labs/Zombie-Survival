@@ -86,6 +86,36 @@ public enum AmbientLoopKind
 
     /// <summary>A buoy lamp that blinks.</summary>
     BuoyLight,
+
+    /// <summary>Moths fluttering round a lantern stand.</summary>
+    LampMoths,
+
+    /// <summary>An amber lamp on a signal pole that blinks.</summary>
+    SignalBlink,
+
+    /// <summary>The flame of a torch on a cart.</summary>
+    TorchFlame,
+
+    /// <summary>The heat shimmer and glow over a patio heater.</summary>
+    PatioGlow,
+
+    /// <summary>Steam from a boiling pot.</summary>
+    BoilSteam,
+
+    /// <summary>Vapour venting from a tank.</summary>
+    TankVent,
+
+    /// <summary>Dust drifting from a hopper bin.</summary>
+    HopperDust,
+
+    /// <summary>A red beacon on a tall roof that blinks.</summary>
+    RoofBeacon,
+
+    /// <summary>A hanging plant swaying at a window.</summary>
+    HangingPlant,
+
+    /// <summary>A dark plume from an industrial stack.</summary>
+    StackPlume,
 }
 
 /// <summary>One looping ambient sprite, by its top left corner.</summary>
@@ -125,7 +155,7 @@ public static partial class AmbientLoops
         {
             AmbientLoopKind.Steam or AmbientLoopKind.Vent or AmbientLoopKind.HangingSign or AmbientLoopKind.Smoke => 4,
             AmbientLoopKind.RadioBlink => 2,
-            AmbientLoopKind.SpinFan or AmbientLoopKind.FountainSplash or AmbientLoopKind.ChimneySmoke or AmbientLoopKind.RadarSweep or AmbientLoopKind.RoofSteam => 4,
+            AmbientLoopKind.SpinFan or AmbientLoopKind.FountainSplash or AmbientLoopKind.ChimneySmoke or AmbientLoopKind.RadarSweep or AmbientLoopKind.RoofSteam or AmbientLoopKind.BoilSteam or AmbientLoopKind.TankVent or AmbientLoopKind.StackPlume or AmbientLoopKind.HopperDust => 4,
             _ => 3,
         };
 
@@ -169,6 +199,14 @@ public static partial class AmbientLoops
             AmbientLoopKind.Weathervane => 0.9f,
             AmbientLoopKind.HangingLantern => 0.5f,
             AmbientLoopKind.BuoyLight => 0.8f,
+            AmbientLoopKind.LampMoths => 0.18f,
+            AmbientLoopKind.SignalBlink or AmbientLoopKind.RoofBeacon => 0.8f,
+            AmbientLoopKind.TorchFlame => 0.15f,
+            AmbientLoopKind.PatioGlow => 0.3f,
+            AmbientLoopKind.BoilSteam or AmbientLoopKind.TankVent => 0.25f,
+            AmbientLoopKind.HopperDust => 0.3f,
+            AmbientLoopKind.HangingPlant => 0.5f,
+            AmbientLoopKind.StackPlume => 0.32f,
             _ => 0.8f,
         };
 
@@ -190,11 +228,11 @@ public static partial class AmbientLoops
 
     /// <summary>Returns whether a loop is a glow that is drawn unaffected by the night ambient.</summary>
     public static bool Glows(AmbientLoopKind kind)
-        => kind is AmbientLoopKind.Flame or AmbientLoopKind.RadioBlink or AmbientLoopKind.NeonFlicker or AmbientLoopKind.Campfire or AmbientLoopKind.CraneLight or AmbientLoopKind.TrafficCycle or AmbientLoopKind.EngineLights or AmbientLoopKind.TramSpark or AmbientLoopKind.GasFlare or AmbientLoopKind.HangingLantern or AmbientLoopKind.BuoyLight;
+        => kind is AmbientLoopKind.Flame or AmbientLoopKind.RadioBlink or AmbientLoopKind.NeonFlicker or AmbientLoopKind.Campfire or AmbientLoopKind.CraneLight or AmbientLoopKind.TrafficCycle or AmbientLoopKind.EngineLights or AmbientLoopKind.TramSpark or AmbientLoopKind.GasFlare or AmbientLoopKind.HangingLantern or AmbientLoopKind.BuoyLight or AmbientLoopKind.SignalBlink or AmbientLoopKind.TorchFlame or AmbientLoopKind.PatioGlow or AmbientLoopKind.RoofBeacon;
 
     /// <summary>Returns how strongly a glowing loop shines: lamps and signs are dim in daylight and full at night, fire always.</summary>
     public static float GlowStrength(AmbientLoopKind kind, float night)
-        => kind is AmbientLoopKind.RadioBlink or AmbientLoopKind.NeonFlicker or AmbientLoopKind.TrafficCycle or AmbientLoopKind.CraneLight or AmbientLoopKind.HangingLantern or AmbientLoopKind.BuoyLight ? 0.55f + (0.45f * night) : 1f;
+        => kind is AmbientLoopKind.RadioBlink or AmbientLoopKind.NeonFlicker or AmbientLoopKind.TrafficCycle or AmbientLoopKind.CraneLight or AmbientLoopKind.HangingLantern or AmbientLoopKind.BuoyLight or AmbientLoopKind.SignalBlink or AmbientLoopKind.RoofBeacon or AmbientLoopKind.PatioGlow ? 0.55f + (0.45f * night) : 1f;
 
     /// <summary>Plans the loops of a street or tunnel: flames in the barrel camps, steam from manholes, drips from pipes, smoke over wrecks and ruins, blinking lights on poles and towers, and on the roofs of buildings flags, vents and swaying signs.</summary>
     public static IReadOnlyList<AmbientLoop> Plan(CityMap city, ZoneInfo zone)
@@ -271,6 +309,7 @@ public static partial class AmbientLoops
 
         IReadOnlyList<AmbientLoop> more = [.. PlanMore(city, zone).Take(MaxPerZone - Math.Min(basePerZone, loops.Count))];
         int used = Math.Min(basePerZone, loops.Count) + more.Count;
-        return [.. loops.Take(basePerZone), .. more, .. PlanEighth(city, zone).Take(Math.Max(0, MaxPerZone - used))];
+        IReadOnlyList<AmbientLoop> eighth = [.. PlanEighth(city, zone).Take(Math.Max(0, MaxPerZone - used))];
+        return [.. loops.Take(basePerZone), .. more, .. eighth, .. PlanNinth(city, zone).Take(Math.Max(0, MaxPerZone - used - eighth.Count))];
     }
 }

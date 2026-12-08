@@ -27,3 +27,7 @@ Players can no longer attack with J, which opens the Journal; Space and the mous
 ## Sixth wave
 
 A Training Dummy at the base adds a tenth to every skill experience gain, with the rounding decided by chance so small gains still count.
+
+## Ninth wave perks
+
+Scavenging, medicine and crafting gain a level 6 perk: Sharp Nose (searches 6 percent faster), Herbwise (remedy conditions last a quarter longer, `GameWorld.ApplyVitalUse`) and Home Cook (hot dishes heal 10 percent more).

@@ -52,4 +52,25 @@ public class SignDamageTests(Node testScene) : TestClass(testScene)
         Enumerable.Range(0, 20).Any(seed => SignDamage.Dropped("Prescott Savings Bank", 3, seed).Count >= 2).ShouldBeTrue();
         SignDamage.Dropped("PUB", 3, 1).ShouldBeEmpty();
     }
+
+    [Test]
+    public void RuinedSignsLoseVowelsMoreOftenThanConsonants()
+    {
+        int vowels = 0;
+        int total = 0;
+        foreach (string name in names.Where(n => n.Length > 12))
+        {
+            for (int seed = 0; seed < 60; seed++)
+            {
+                foreach (int i in SignDamage.Dropped(name, 3, seed))
+                {
+                    total++;
+                    vowels += "aeiouAEIOU".Contains(name[i], StringComparison.Ordinal) ? 1 : 0;
+                }
+            }
+        }
+
+        total.ShouldBeGreaterThan(0);
+        vowels.ShouldBeGreaterThan(total * 55 / 100, $"{vowels} of {total}");
+    }
 }

@@ -110,4 +110,22 @@ public enum SpecialService
 
     /// <summary>A farrier.</summary>
     Farrier,
+
+    /// <summary>A greengrocer.</summary>
+    Greengrocer,
+
+    /// <summary>A butcher.</summary>
+    Butcher,
+
+    /// <summary>An outfitter.</summary>
+    Outfitter,
+
+    /// <summary>A healer.</summary>
+    Healer,
+
+    /// <summary>A cookhouse.</summary>
+    Cookhouse,
+
+    /// <summary>A rider's garage.</summary>
+    Rider,
 }

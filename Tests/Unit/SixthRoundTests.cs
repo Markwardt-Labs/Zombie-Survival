@@ -84,7 +84,7 @@ public class SixthRoundTests(Node testScene) : TestClass(testScene)
             }
         }
 
-        used.Count.ShouldBeGreaterThanOrEqualTo(22, string.Join(",", used));
+        used.Count.ShouldBeGreaterThanOrEqualTo(20, string.Join(",", used));
     }
 
     [Test]

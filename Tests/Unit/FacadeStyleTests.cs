@@ -124,7 +124,7 @@ public class FacadeStyleTests(Node testScene) : TestClass(testScene)
             }
             else if (style >= FacadeStyle.Patisserie)
             {
-                f.Floors.ShouldBeInRange(1, 3, style.ToString());
+                f.Floors.ShouldBeInRange(1, style >= FacadeStyle.GardenWalkup ? 5 : 3, style.ToString());
             }
             else if (style != FacadeStyle.GasStation)
             {
@@ -136,7 +136,7 @@ public class FacadeStyleTests(Node testScene) : TestClass(testScene)
     [Test]
     public void StyledNamesSayWhatTheBuildingIsAndNeighboursNeverShareOne()
     {
-        string[] words = ["Gas", "Fuel", "Bays", "Storage", "Repair", "Drive", "Burgers", "Motel", "Lodge", "Chapel", "Patisserie", "Cakes", "Sweets", "Pawn", "Loan", "Laundromat", "Wash", "Suds", "Ink", "Tattoo", "Savings", "Branch", "Trust", "Post", "Fire", "Engine", "Gym", "Field House", "Hardware", "Tools", "Thrift", "Second Hand", "Resale", "Flowers", "Florist", "Blooms", "Barber", "Cuts", "Meats", "Butchers", "Arms", "Tavern", "Inn", "Cafe", "Web Stop", "Funeral", "Sons", "Memorial", "Fitness", "Strength", "Hall", "Auto", "Garage", "Tyre", "Tailors", "Alterations", "Bespoke"];
+        string[] words = ["Gas", "Fuel", "Bays", "Storage", "Repair", "Drive", "Burgers", "Motel", "Lodge", "Chapel", "Patisserie", "Cakes", "Sweets", "Pawn", "Loan", "Laundromat", "Wash", "Suds", "Ink", "Tattoo", "Savings", "Branch", "Trust", "Post", "Fire", "Engine", "Gym", "Field House", "Hardware", "Tools", "Thrift", "Second Hand", "Resale", "Flowers", "Florist", "Blooms", "Barber", "Cuts", "Meats", "Butchers", "Arms", "Tavern", "Inn", "Cafe", "Web Stop", "Funeral", "Sons", "Memorial", "Fitness", "Strength", "Hall", "Auto", "Garage", "Tyre", "Tailors", "Alterations", "Bespoke", "Gardens", "Court", "Village", "Lodgings", "Fabrication", "Metalworks", "Cold Store", "Medical", "Clinic", "Care", "Financial", "Plaza", "Partners", "Bunker", "Post", "Precinct", "Bay House", "Captain", "Inn", "Corner", "Block", "Library", "Reading", "Shops", "Mall", "Diner", "Grand", "Palace", "Cinema", "Cineplex", "Picture House", "Row House", "Terrace", "Townhouse"];
         foreach (FacadeStyle style in FacadeStyles.All)
         {
             BuildingKind kind = KindOf(style);
@@ -195,7 +195,7 @@ public class FacadeStyleTests(Node testScene) : TestClass(testScene)
                 known.ShouldContain(room);
             }
 
-            RoomType key = style switch { FacadeStyle.Motel => RoomType.Bedroom, FacadeStyle.Chapel => RoomType.Sanctuary, FacadeStyle.DriveThrough => RoomType.Kitchen, FacadeStyle.Patisserie or FacadeStyle.PawnShop or FacadeStyle.TattooParlor => RoomType.Shop, FacadeStyle.LaundryFront => RoomType.Laundry, FacadeStyle.HardwareStore or FacadeStyle.ThriftShop or FacadeStyle.Florist or FacadeStyle.BarberShop or FacadeStyle.Butcher or FacadeStyle.InternetCafe or FacadeStyle.Tailor => RoomType.Shop, FacadeStyle.Tavern => RoomType.Bar, FacadeStyle.FuneralHome => RoomType.Sanctuary, FacadeStyle.Gym or FacadeStyle.ChurchHall => RoomType.Hall, FacadeStyle.BankBranch => RoomType.Vault, FacadeStyle.PostOffice => RoomType.Office, FacadeStyle.SchoolGym => RoomType.Hall, _ => RoomType.Garage };
+            RoomType key = style switch { FacadeStyle.Motel => RoomType.Bedroom, FacadeStyle.Chapel => RoomType.Sanctuary, FacadeStyle.DriveThrough => RoomType.Kitchen, FacadeStyle.Patisserie or FacadeStyle.PawnShop or FacadeStyle.TattooParlor => RoomType.Shop, FacadeStyle.LaundryFront => RoomType.Laundry, FacadeStyle.HardwareStore or FacadeStyle.ThriftShop or FacadeStyle.Florist or FacadeStyle.BarberShop or FacadeStyle.Butcher or FacadeStyle.InternetCafe or FacadeStyle.Tailor => RoomType.Shop, FacadeStyle.Tavern => RoomType.Bar, FacadeStyle.FuneralHome => RoomType.Sanctuary, FacadeStyle.Gym or FacadeStyle.ChurchHall => RoomType.Hall, FacadeStyle.BankBranch => RoomType.Vault, FacadeStyle.PostOffice => RoomType.Office, FacadeStyle.SchoolGym => RoomType.Hall, FacadeStyle.GardenWalkup or FacadeStyle.BayFront => RoomType.Living, FacadeStyle.TimberFrame or FacadeStyle.ShingleHouse or FacadeStyle.CornerBlock => RoomType.Kitchen, FacadeStyle.CorrugatedHall => RoomType.Storage, FacadeStyle.GlassClinic or FacadeStyle.CurtainWall or FacadeStyle.ConcreteBunker or FacadeStyle.GrandHotel or FacadeStyle.Cineplex => RoomType.Lobby, FacadeStyle.ReadingHall => RoomType.Library, FacadeStyle.StripMall => RoomType.Shop, FacadeStyle.RailcarDiner => RoomType.Dining, _ => RoomType.Garage };
             programs.ShouldAllBe(p => p.Contains(key));
         }
     }

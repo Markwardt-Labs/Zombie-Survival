@@ -104,6 +104,30 @@ public sealed partial class FoundEncounter : OneShotEncounter
         }
     }
 
+    /// <summary>Returns every item any find can give, found by rolling each find over all districts and a few dozen seeds, including the night bonus.</summary>
+    public static IEnumerable<string> AllLootItems()
+    {
+        HashSet<string> items = [];
+        foreach (FoundEncounter find in EncounterRegistry.All.OfType<FoundEncounter>())
+        {
+            foreach (District district in Enum.GetValues<District>())
+            {
+                for (int seed = 0; seed < 40; seed++)
+                {
+                    EncounterPlan plan = new() { Key = "audit", Kind = find.Kind, Zone = 1, Index = 0, District = district, Anchor = Vector2.Zero, Seed = seed };
+                    items.UnionWith(find.loot(plan, new SeededRandom(seed)).Select(l => l.Id));
+                }
+            }
+
+            if (find.night != null)
+            {
+                items.Add(find.night.Bonus.Id);
+            }
+        }
+
+        return items;
+    }
+
     /// <summary>Returns the six kinds of the fifth round.</summary>
     public static IEnumerable<FoundEncounter> Fifth()
     {

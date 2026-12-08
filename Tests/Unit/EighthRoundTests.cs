@@ -5,7 +5,7 @@ public class EighthRoundTests(Node testScene) : TestClass(testScene)
 {
     private static readonly int[] seeds = [4, 15, 12345];
 
-    private static readonly FacadeStyle[] newStyles = [.. FacadeStyles.All.Where(s => s >= FacadeStyle.HardwareStore)];
+    private static readonly FacadeStyle[] newStyles = [.. FacadeStyles.All.Where(s => s >= FacadeStyle.HardwareStore && s < FacadeStyle.GardenWalkup)];
 
     private static string Hash(Image image)
         => Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(image.GetData()));
@@ -297,7 +297,7 @@ public class EighthRoundTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheTenNewAmbientLoopsArePlannedAfterTheOldOnesBoundedSteadyAndDistinct()
     {
-        AmbientLoopKind[] added = [.. Enum.GetValues<AmbientLoopKind>().Where(k => k >= AmbientLoopKind.ChimneySmoke)];
+        AmbientLoopKind[] added = [.. Enum.GetValues<AmbientLoopKind>().Where(k => k >= AmbientLoopKind.ChimneySmoke && k <= AmbientLoopKind.BuoyLight)];
         added.Length.ShouldBe(10);
         HashSet<AmbientLoopKind> kinds = [];
         foreach (int seed in seeds)
@@ -343,7 +343,7 @@ public class EighthRoundTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheFifteenNewGroundMarksAreDistinctPlannedByDistrictAndRepeat()
     {
-        GroundMark[] added = [.. Enum.GetValues<GroundMark>().Where(m => m >= GroundMark.CobbleRoad)];
+        GroundMark[] added = [.. Enum.GetValues<GroundMark>().Where(m => m >= GroundMark.CobbleRoad && m <= GroundMark.TrampledGrass)];
         added.Length.ShouldBe(15);
         HashSet<string> hashes = [];
         foreach (GroundMark mark in added)

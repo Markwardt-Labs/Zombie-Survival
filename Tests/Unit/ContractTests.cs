@@ -85,7 +85,7 @@ public class ContractTests(Node testScene) : TestClass(testScene)
         bare.ShouldNotContain(ContractKind.Escort);
         bare.ShouldNotContain(ContractKind.Defend);
         bare.ShouldContain(ContractKind.Fetch);
-        ContractPlan.Available(Context()).Count.ShouldBeInRange(18, 22);
+        ContractPlan.Available(Context()).Count.ShouldBeInRange(18, 26);
         ContractPlan.Available(Context()).ShouldContain(ContractKind.Resupply);
     }
 

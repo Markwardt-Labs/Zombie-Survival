@@ -473,7 +473,7 @@ public partial class GameWorld
             Local.Bag.TakeOne(slot);
             ApplyUseEffects(def.Id);
             int medicine = Skills.Level(SkillKind.Medicine);
-            Local.Heal(def.Heal * Campaign.HealMultiplier * Illness.HealFactor * SkillRules.Heal(medicine) * GearRules.FoodHeal(def.Id, Local.Bag.CountOf, Campaign.HasProject(BaseProjects.ApothecaryShelf)) * SpecialistEffects.MedicineHeal(HasSpecialist(Specialist.Scientist), def.Kind == ItemKind.Medicine));
+            Local.Heal(def.Heal * Campaign.HealMultiplier * Illness.HealFactor * SkillRules.Heal(medicine) * GearRules.FoodHeal(def.Id, Local.Bag.CountOf, Campaign.HasProject(BaseProjects.ApothecaryShelf)) * (GearRules.IsHot(def.Id) ? SkillRules.HomeCook(Skills.Level(SkillKind.Crafting)) : 1f) * SpecialistEffects.MedicineHeal(HasSpecialist(Specialist.Scientist), def.Kind == ItemKind.Medicine));
             Local.Stamina = Math.Min(PlayerActor.MaxStamina, Local.Stamina + (def.Stamina * WeatherRules.StaminaUse(eventKind, def.Id)) + (def.Kind == ItemKind.Medicine ? SkillRules.MedicineStamina(medicine) : 0f));
             PlaySound(UseSound(def), Local.Position, Local.Zone, 0.6f);
             if (def.Kind == ItemKind.Medicine)

@@ -7,6 +7,7 @@ public sealed partial class ZoneView
     {
         UpdateAccess();
         sky?.Apply(rig.Cycle, rig.Ambient, rig.SkyWeather);
+        sky?.ApplyEffects(rig.Bolt, rig.BoltVariant, rig.BoltPlace, rig.Rainbow, GameSettings.Current.ReduceFlashing);
         skyline?.Apply(rig.Cycle, rig.Ambient, rig.SkyWeather);
         foreach (RoomWindow window in roomWindows)
         {

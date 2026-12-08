@@ -122,6 +122,36 @@ public enum GroundMark
 
     /// <summary>Flattened, trampled grass and weeds.</summary>
     TrampledGrass,
+
+    /// <summary>Chalk arrows left by scavengers.</summary>
+    ChalkArrows,
+
+    /// <summary>A long seam of black tar over a crack.</summary>
+    TarSeam,
+
+    /// <summary>Fallen leaves drifted into a heap.</summary>
+    LeafDrift,
+
+    /// <summary>A scorched black patch.</summary>
+    ScorchMark,
+
+    /// <summary>Streaks of rust run-off.</summary>
+    RustStreak,
+
+    /// <summary>A trail of muddy footprints.</summary>
+    FootprintTrail,
+
+    /// <summary>Two lines of dried mud tracks.</summary>
+    MudTracks,
+
+    /// <summary>Loose sheets of paper.</summary>
+    PaperLitter,
+
+    /// <summary>Seaweed and shells washed on to the road.</summary>
+    KelpWrack,
+
+    /// <summary>Faded painted stall lines.</summary>
+    StallLines,
 }
 
 /// <summary>Painters of the street detail layered on the ground: sidewalk and curb styles and the flat marks. Plain CPU painting that touches no texture, so it can run on a worker thread.</summary>

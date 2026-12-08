@@ -47,7 +47,7 @@ public sealed record SurvivorLook
     /// <summary>The first hair styles, which random survivors still draw from, so a seeded look stays what it was; the later styles (buzz cut, pompadour, afro, pigtails, braid, mullet) are reached by the editor and by the extras stream.</summary>
     private static readonly int firstHairStyles = 8;
 
-    public static readonly string[] HairStyleNames = ["Bald", "Short", "Long", "Ponytail", "Mohawk", "Curly", "Bob", "Bun", "Buzz cut", "Pompadour", "Afro", "Pigtails", "Braid", "Mullet"];
+    public static readonly string[] HairStyleNames = ["Bald", "Short", "Long", "Ponytail", "Mohawk", "Curly", "Bob", "Bun", "Buzz cut", "Pompadour", "Afro", "Pigtails", "Braid", "Mullet", "Twin buns", "Dreadlocks", "Side swept", "Undercut", "Top knot", "Shag"];
 
     /// <summary>The facial hair choices: none, stubble, goatee, mustache, short beard and full beard.</summary>
     public static readonly string[] BeardNames = ["None", "Stubble", "Goatee", "Mustache", "Short beard", "Full beard"];
@@ -72,8 +72,8 @@ public sealed record SurvivorLook
     /// <summary>The accessory id of glasses; 5 is the trader's hat, so glasses use their own id.</summary>
     public static readonly int GlassesAccessory = 6;
 
-    /// <summary>The highest accessory id: 6 glasses, 7 straw hat, 8 peaked cap, 9 hood, 10 headset, 11 police cap, 12 chef toque, 13 hazmat hood, 14 headband, 15 nurse cap, 16 flat cap, 17 beret, 18 headscarf, 19 mariner cap, 20 knit watch cap.</summary>
-    public static readonly int MaxAccessory = 20;
+    /// <summary>The highest accessory id: 6 glasses, 7 straw hat, 8 peaked cap, 9 hood, 10 headset, 11 police cap, 12 chef toque, 13 hazmat hood, 14 headband, 15 nurse cap, 16 flat cap, 17 beret, 18 headscarf, 19 mariner cap, 20 knit watch cap, 21 ushanka, 22 sun visor, 23 fedora, 24 turban, 25 welding mask, 26 cowboy hat.</summary>
+    public static readonly int MaxAccessory = 26;
 
     /// <summary>The highest vest id: 1 to 7 armor, 8 to 12 zombie district wear, 13 to 26 character garments (apron, leather apron, lab coat, cardigan, coveralls, robe, uniform, tracksuit, trench coat, hooded coat, shawl, scarf, tailor's tape, bar apron), 27 to 34 more (police shirt, chef jacket, mechanic coveralls, hazmat suit, janitor apron, tourist shirt, jersey, nurse tunic), 35 to 40 more (poncho, butcher apron, duster, waistcoat, oilskin slicker, knit scarf).</summary>
     public static readonly int MaxVest = 40;
@@ -98,6 +98,13 @@ public sealed record SurvivorLook
 
     /// <summary>Gets a handful of varied looks (clothes, hair, hats, glasses, jackets and packs) that the gallery scenario draws.</summary>
     public static SurvivorLook[] Gallery { get; } = Enumerable.Range(0, 16).Select(i => Random(new SeededRandom(1000 + i))).ToArray();
+
+    /// <summary>Gets twenty hairstyle and hat pairs of round eight, as (hair style, accessory), that the gallery draws and that character outfits may use.</summary>
+    public static readonly (int HairStyle, int Accessory)[] NinthCombos =
+    [
+        (14, 0), (14, 22), (15, 0), (15, 23), (16, 0), (16, 25), (17, 0), (17, 21), (18, 0), (18, 24),
+        (19, 0), (19, 26), (3, 21), (2, 22), (3, 23), (4, 24), (6, 26), (7, 22), (5, 25), (12, 21),
+    ];
 
     /// <summary>Builds a random look.</summary>
     public static SurvivorLook Random(SeededRandom random)
@@ -144,7 +151,7 @@ public sealed record SurvivorLook
         int style = HairStyle;
         if (extra.Chance(0.3f))
         {
-            style = firstHairStyles + extra.Int(0, HairStyleNames.Length - firstHairStyles);
+            style = firstHairStyles + extra.Int(0, 6);
         }
 
         int beard = !Female && extra.Chance(0.22f) ? 1 + extra.Int(0, BeardNames.Length - 1) : 0;
@@ -161,6 +168,17 @@ public sealed record SurvivorLook
         if (pack == 0 && extra.Chance(0.08f))
         {
             pack = 3 + extra.Int(0, 3);
+        }
+
+        // Round eight styles and hats come last of all, from the same stream.
+        if (extra.Chance(0.2f))
+        {
+            style = 14 + extra.Int(0, HairStyleNames.Length - 14);
+        }
+
+        if (accessory == 0 && Headwear == 0 && extra.Chance(0.1f))
+        {
+            accessory = 21 + extra.Int(0, MaxAccessory - 20);
         }
 
         return this with { Accessory = accessory, Vest = vest, Pack = pack, Skin = skin, HairColor = hair, Shirt = shirt, Pant = pants, HairStyle = style, Beard = beard };

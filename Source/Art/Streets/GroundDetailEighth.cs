@@ -6,6 +6,11 @@ internal static class GroundDetailEighth
     /// <summary>Paints one of the seventh round marks.</summary>
     public static PixelCanvas Mark(GroundMark mark)
     {
+        if (mark >= GroundMark.ChalkArrows)
+        {
+            return GroundDetailNinth.Mark(mark);
+        }
+
         RandomNumberGenerator r = StreetPalette.Random(2300 + (int)mark);
         switch (mark)
         {

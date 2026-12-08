@@ -38,6 +38,7 @@ internal static partial class DialogueModules
         AddLoreWild(b);
         AddLoreLate(b);
         AddLoreLast(b);
+        AddLoreNinth(b);
         AddLoreNode(b, "lore.bedroll", "A bedroll is a bed you carry. Roll it out where nothing awake is near, rest on it for a third of your health and your breath, and you wake there after the next time you fall. A zombie that finds it tears it apart, so lay it in a corner of a room, not in the open.", [
             (Req.Has("bedroll"), "Good, you carry one. Lay it in a room with a door you can brace. The street is a poor place to sleep."),
             (Req.Night, "Rolled out at night it is a rest and a hiding place in one. Just keep the lamp low.")]);

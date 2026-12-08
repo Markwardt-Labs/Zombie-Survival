@@ -448,7 +448,7 @@ public sealed partial class InteriorGenerator
         }
 
         float chance = DistrictOfBuilding < District.Downtown ? 0.55f : 0.25f;
-        return PickEighth(type, PickSeventh(type, options.Length > 0 && own.Chance(chance) ? own.Pick(options) : picked));
+        return PickNinth(type, PickEighth(type, PickSeventh(type, options.Length > 0 && own.Chance(chance) ? own.Pick(options) : picked)));
     }
 
     // The planned district furniture stays out of suburbs and midtown, so a layout that names any of it is only drawn in the districts.

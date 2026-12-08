@@ -57,3 +57,7 @@ Everything new is derived from shared seeds or from state that already travels: 
 ## Seventh wave
 
 Base days, factions, aftermath raids and the dog tricks run on the host from the seed, the day and counters that already travel. Finds, cues and places come from the shared plans. Clothing and armor are local, so the noise of a remote player's plate is not seen by the host.
+
+## Ninth wave
+
+Everything new is derived on each machine from the seed and the synced rosters: bonds, wedding days, the pack sizes, the finds and the trader specials. The host alone rolls the spoilage and the dawn events, changes the stash and the missed meals, and broadcasts them with the stash and survivor updates and `BroadcastCue`. Counters live in the living data like the older ones.

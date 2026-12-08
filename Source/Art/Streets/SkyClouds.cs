@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Paints the cloud layer of a district: its own mix of streaks, heaps, wisps, banks and storm towers over the colors of the sky behind them, tiling across 640 pixels.</summary>
-internal static class SkyClouds
+internal static partial class SkyClouds
 {
     private static readonly int width = 640;
 
@@ -63,6 +63,7 @@ internal static class SkyClouds
             }
         }
 
+        PaintNinth(data, seed, style, district, smog);
         return Image.CreateFromData(width, height, false, Image.Format.Rgba8, data);
     }
 

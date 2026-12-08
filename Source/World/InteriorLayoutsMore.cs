@@ -295,7 +295,7 @@ public sealed partial class InteriorGenerator
 
     private void Decals(Plan p)
     {
-        PropDef[] flats = PropCatalog.All.Where(d => d.Placement == PropPlacement.Flat && !rugIds.Contains(d.Id) && !PropCatalog.VarietyIds.Contains(d.Id) && d.Rooms.Contains(p.Section.Type)).OrderBy(d => d.Id, StringComparer.Ordinal).ToArray();
+        PropDef[] flats = PropCatalog.All.Where(d => d.Placement == PropPlacement.Flat && !rugIds.Contains(d.Id) && !PropCatalog.VarietyIds.Contains(d.Id) && !PropCatalog.NinthIds.Contains(d.Id) && d.Rooms.Contains(p.Section.Type)).OrderBy(d => d.Id, StringComparer.Ordinal).ToArray();
         if (flats.Length == 0)
         {
             return;

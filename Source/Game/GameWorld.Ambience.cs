@@ -189,6 +189,9 @@ public partial class GameWorld
             if (thunderstorm && kind is ZoneKind.Street or ZoneKind.Yard or ZoneKind.Roof)
             {
                 lightningFlash = 0.2f;
+                lightningCount++;
+                boltVariant = (int)(FigureMath.Hash(Seed, lightningCount, 5) * SkyBoltArt.Variants);
+                boltPlace = FigureMath.Hash(Seed, lightningCount, 6);
             }
             float volume = kind switch { ZoneKind.Street or ZoneKind.Yard or ZoneKind.Roof => 0.8f, ZoneKind.Room => 0.4f, _ => 0.15f };
             PlayCue(ambienceRandom.Int(0, 3) switch { 0 => "thunder", 1 => "thunder_b", _ => "thunder_c" }, volume);

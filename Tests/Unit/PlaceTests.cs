@@ -51,7 +51,7 @@ public class PlaceTests(Node testScene) : TestClass(testScene)
     [Test]
     public void CatalogHasTheRightShape()
     {
-        SpecialCatalog.All.Count.ShouldBeInRange(14, 36);
+        SpecialCatalog.All.Count.ShouldBeInRange(14, 42);
         SpecialCatalog.All.Select(l => l.Id).ShouldBe(Enumerable.Range(0, SpecialCatalog.All.Count));
         SpecialCatalog.All.Select(l => l.Key).Distinct().Count().ShouldBe(SpecialCatalog.All.Count);
         SpecialCatalog.All.Select(l => l.Character.Name).Distinct().Count().ShouldBe(SpecialCatalog.All.Count);
@@ -113,7 +113,7 @@ public class PlaceTests(Node testScene) : TestClass(testScene)
         {
             CityMap city = TestCities.Get(seed);
             List<SpecialPlan> plans = Planned(seed).Plans;
-            plans.Count.ShouldBeInRange(14, 36);
+            plans.Count.ShouldBeInRange(14, 42);
             plans.Select(p => p.Location.Id).Distinct().Count().ShouldBe(plans.Count);
             foreach (District district in Enum.GetValues<District>())
             {
@@ -533,6 +533,6 @@ public class PlaceTests(Node testScene) : TestClass(testScene)
         }
 
         Enum.GetValues<SpecialService>().Take(22).Last().ShouldBe(SpecialService.Trapper, "earlier services keep their numbers");
-        SpecialCatalog.All.Count.ShouldBe(36);
+        SpecialCatalog.All.Count.ShouldBe(42);
     }
 }

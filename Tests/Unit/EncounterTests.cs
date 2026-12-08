@@ -390,7 +390,7 @@ public class EncounterTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheRadioPointsAtASourceAndTheShrineLiftsTheMood()
     {
-        EncounterPlan radio = OnePerKind()[EncounterKind.Radio];
+        EncounterPlan radio = Rare(EncounterKind.Radio);
         HashSet<string> keys = [];
         RecordingHost host = new(keys);
         EncounterState radioState = new(radio, keys);
@@ -398,7 +398,7 @@ public class EncounterTests(Node testScene) : TestClass(testScene)
         EncounterRegistry.Of(radio.Kind).Act(host, radio, radioState, 5, "tune").ShouldBeTrue();
         host.Revealed.ShouldBe([5]);
 
-        EncounterPlan shrine = OnePerKind()[EncounterKind.Shrine];
+        EncounterPlan shrine = Rare(EncounterKind.Shrine);
         EncounterState shrineState = new(shrine, keys);
         EncounterRegistry.Of(shrine.Kind).Interact(shrine, shrineState, Who(shrine, "shrine"))!.Step.ShouldBeEmpty();
         EncounterAction offer = EncounterRegistry.Of(shrine.Kind).Interact(shrine, shrineState, Who(shrine, "shrine", new() { ["cloth"] = 3 }))!;

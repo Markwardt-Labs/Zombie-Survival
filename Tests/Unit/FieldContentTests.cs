@@ -319,11 +319,11 @@ public class FieldContentTests(Node testScene) : TestClass(testScene)
     public void NewNotesAreAppendedWithTheSchoolDrawingsFirst()
     {
         NoteTextsField.All.Length.ShouldBe(40);
-        NoteCatalog.Count.ShouldBe(106 + 40 + 30 + 30 + 30 + 30 + 30);
+        NoteCatalog.Count.ShouldBe(106 + 40 + 30 + 30 + 30 + 30 + 30 + 30);
         NoteCatalog.Get(SchoolBusEncounter.FirstDrawingNote).Title.ShouldBe("Crayon bus drawing");
         NoteCatalog.IdOf(145).ShouldBe("note146");
         NoteCatalog.IndexOf("note146").ShouldBe(145);
-        NoteCatalog.IndexOf("note297").ShouldBe(-1);
+        NoteCatalog.IndexOf("note327").ShouldBe(-1);
     }
 
     private sealed class Host(HashSet<string> keys) : IEncounterHost

@@ -30,6 +30,16 @@ public partial class GameWorld
 
     private float lightningFlash;
 
+    private int lightningCount;
+
+    private int boltVariant;
+
+    private float boltPlace;
+
+    private float rainbowLeft;
+
+    private bool wasRaining;
+
     /// <summary>Gets the timed world event that is running, or none.</summary>
     public WorldEventKind ActiveEvent => eventKind;
 
@@ -150,6 +160,7 @@ public partial class GameWorld
         gloom *= Accessibility.Lightning(lightningFlash, 0.2f, GameSettings.Current.ReduceFlashing);
 
         lighting.SetWeather(Colors.White.Lerp(WorldEventPlan.Tint(shownWeather), eventBlend), gloom);
+        UpdateSkyEffects(dt);
         if (rain == null)
         {
             rain = new RainOverlay();
@@ -266,6 +277,12 @@ public partial class GameWorld
         {
             CountLiving("newcues");
             CountLiving("seventhcues");
+        }
+
+        if (WorldCues.IsNinth(kind))
+        {
+            CountLiving("newcues");
+            CountLiving("ninthcues");
         }
 
         if (WorldEventPlan.IsTimed(kind))
@@ -634,5 +651,20 @@ public partial class GameWorld
         {
             MarkSiteOpened(id);
         }
+    }
+
+    // The bolt shape and place come from the strike count and the seed, not a random stream, so no other draw moves. The rainbow rises after a rain of the day hours on some days and fades out over a minute.
+    private void UpdateSkyEffects(float dt)
+    {
+        bool raining = shownWeather is WorldEventKind.Storm or WorldEventKind.Thunderstorm or WorldEventKind.Hail && eventBlend > 0.5f;
+        if (wasRaining && !raining && lighting.Cycle.Daylight > 0.55f && FigureMath.Hash(Seed, lightningCount + 3, 9) < 0.45f)
+        {
+            rainbowLeft = 70f;
+        }
+
+        wasRaining = raining;
+        rainbowLeft = raining ? 0f : Math.Max(0f, rainbowLeft - dt);
+        float rainbow = Math.Clamp(Math.Min(rainbowLeft / 12f, (70f - rainbowLeft) / 8f), 0f, 1f) * (rainbowLeft > 0f ? 1f : 0f);
+        lighting.SetSkyEffects(lightningFlash / 0.2f, boltVariant, boltPlace, rainbow);
     }
 }

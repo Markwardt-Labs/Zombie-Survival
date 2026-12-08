@@ -619,7 +619,7 @@ internal sealed partial class FigureRenderer
     private void DrawHairBack(FigureBuffer b, FigurePose pose, FigureLayout l)
     {
         int style = look.HairStyle;
-        if (style is not (2 or 3 or 6 or 7 or 10 or 11 or 12 or 13))
+        if (style is not (2 or 3 or 6 or 7 or 10 or 11 or 12 or 13 or 14 or 15 or 18 or 19) || (style == 18 && HatWorn))
         {
             return;
         }
@@ -665,6 +665,10 @@ internal sealed partial class FigureRenderer
         {
             Vector2 end = W((-4.6f - (pose.HairSwing * 1.2f)) * s, 5.4f * s);
             b.Capsule(W(-3f * s, -2f * s), end, 2.6f * s, 1.9f * s, (t, w) => t > 0.6f && ((int)((t * 14f) + (w * 4f)) % 3 == 0) ? hair.Shadowed(0.22f) : hair);
+        }
+        else if (style >= 14)
+        {
+            DrawHairBackNinth(b, pose, style, W, s);
         }
         else if (style == 2)
         {
@@ -847,10 +851,10 @@ internal sealed partial class FigureRenderer
 
     // Hair that stands up from the head (pompadour, afro) is flattened to short or curly hair under a hat, so the crown never pokes through it.
     private bool HatWorn
-        => look.Headwear > 0 || look.Helmet > 0 || look.Accessory is 2 or 3 or 5 or 7 or 8 or 9 or 11 or 12 or 13 or 15 or 16 or 17 or 18 or 19 or 20;
+        => look.Headwear > 0 || look.Helmet > 0 || look.Accessory is 2 or 3 or 5 or 7 or 8 or 9 or 11 or 12 or 13 or 15 or 16 or 17 or 18 or 19 or 20 or 21 or 23 or 24 or 26;
 
     private int FrontStyle()
-        => HatWorn ? look.HairStyle switch { 9 => 1, 10 => 5, _ => look.HairStyle } : look.HairStyle;
+        => HatWorn ? look.HairStyle switch { 9 => 1, 10 => 5, 16 => 1, 17 => 1, _ => look.HairStyle } : look.HairStyle;
 
     private void DrawHairFront(FigureBuffer b, float tilt, Vector2 c, float hs, Func<float, float, Vector2> w)
     {
@@ -929,6 +933,11 @@ internal sealed partial class FigureRenderer
         }
 
         bool cap = inside && v < bottom;
+        if (style >= 16)
+        {
+            return HairCoversNinth(style, u, v, cap, ref shaved);
+        }
+
         if (style == 9)
         {
             bool quiff = Sq((u - 1.2f) / 3.4f) + Sq((v + 7f) / 2.9f) <= 1f;

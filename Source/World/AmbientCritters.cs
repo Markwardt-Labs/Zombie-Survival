@@ -23,6 +23,36 @@ public enum CritterKind : byte
 
     /// <summary>A raccoon at the bins after dark.</summary>
     Raccoon,
+
+    /// <summary>A crow, black.</summary>
+    Crow,
+
+    /// <summary>A duck, brown or white, that waddles and never flies off.</summary>
+    Duck,
+
+    /// <summary>An owl that is out after dark.</summary>
+    Owl,
+
+    /// <summary>A rat at the bins at night.</summary>
+    Rat,
+
+    /// <summary>A rabbit at dawn and dusk.</summary>
+    Rabbit,
+
+    /// <summary>A hedgehog that comes out in the evening.</summary>
+    Hedgehog,
+
+    /// <summary>A fox out at night.</summary>
+    Fox,
+
+    /// <summary>A lizard sunning itself in the warm hours.</summary>
+    Lizard,
+
+    /// <summary>A crab on the waterfront.</summary>
+    Crab,
+
+    /// <summary>A butterfly on a dry day.</summary>
+    Butterfly,
 }
 
 /// <summary>A place where a small animal lives: where it sits, which kind and look it is and how far it wanders.</summary>
@@ -40,8 +70,8 @@ public static class CritterRules
     public static int Frames(CritterKind kind)
         => kind switch
         {
-            CritterKind.Cat or CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull => 5,
-            CritterKind.Frog => 3,
+            CritterKind.Cat or CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull or CritterKind.Crow or CritterKind.Owl or CritterKind.Butterfly => 5,
+            CritterKind.Frog or CritterKind.Duck or CritterKind.Crab => 3,
             _ => 4,
         };
 
@@ -57,7 +87,7 @@ public static class CritterRules
 
     /// <summary>Returns whether an animal takes to the air when startled, as the birds do; the others run or hop away.</summary>
     public static bool Flies(CritterKind kind)
-        => kind is CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull;
+        => kind is CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull or CritterKind.Crow or CritterKind.Owl or CritterKind.Butterfly;
 
     /// <summary>Returns the frames an animal rests in: the first is standing or sitting, the second a small movement of the head or a paw.</summary>
     public static (int Still, int Move) Idle(CritterKind kind)
@@ -67,8 +97,8 @@ public static class CritterRules
     public static (int A, int B) Walk(CritterKind kind)
         => kind switch
         {
-            CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull => (0, 2),
-            CritterKind.Frog => (0, 2),
+            CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull or CritterKind.Crow or CritterKind.Owl or CritterKind.Butterfly => (0, 2),
+            CritterKind.Frog or CritterKind.Duck or CritterKind.Crab => (0, 2),
             _ => (2, 3),
         };
 
@@ -84,6 +114,12 @@ public static class CritterRules
             CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull => AmbientPlan.CrowsOut(hour),
             CritterKind.Squirrel => hour is >= 7f and <= 18f,
             CritterKind.Frog => wetness > 0.3f,
+            CritterKind.Crow or CritterKind.Duck => AmbientPlan.CrowsOut(hour),
+            CritterKind.Crab => true,
+            CritterKind.Butterfly => hour is >= 8f and <= 18f && wetness < 0.2f,
+            CritterKind.Lizard => hour is >= 9f and <= 17f && wetness < 0.3f,
+            CritterKind.Rabbit => hour is >= 5f and <= 9f or >= 17f and <= 21f,
+            CritterKind.Rat or CritterKind.Hedgehog => night > 0.4f,
             _ => night > 0.55f,
         };
 
@@ -96,6 +132,13 @@ public static class CritterRules
             CritterKind.Sparrow => (20f, 105f),
             CritterKind.Squirrel => (30f, 140f),
             CritterKind.Frog => (10f, 80f),
+            CritterKind.Crow or CritterKind.Owl => (18f, 100f),
+            CritterKind.Duck => (12f, 40f),
+            CritterKind.Rat or CritterKind.Lizard => (26f, 130f),
+            CritterKind.Rabbit => (26f, 150f),
+            CritterKind.Hedgehog or CritterKind.Crab => (8f, 30f),
+            CritterKind.Fox => (26f, 150f),
+            CritterKind.Butterfly => (14f, 60f),
             _ => (24f, 110f),
         };
 
@@ -107,6 +150,8 @@ public static class CritterRules
             CritterKind.Cat => (46f, 110f),
             CritterKind.Squirrel => (48f, 110f),
             CritterKind.Sparrow => (56f, 125f),
+            CritterKind.Crab or CritterKind.Hedgehog or CritterKind.Lizard => (30f, 76f),
+            CritterKind.Fox or CritterKind.Rabbit or CritterKind.Owl => (66f, 135f),
             _ => (52f, 120f),
         };
 }
@@ -209,6 +254,83 @@ public static class AmbientCritters
             Add(CritterKind.Raccoon, NearBin(), MathF.Round(random.Range(CityMap.FloorBottom - 30f, CityMap.FloorBottom - 6f)), 50f);
         }
 
+        PlanNinth(city, street, spots, bins, Add);
         return spots;
+    }
+
+    // The round eight animals come from a stream of their own after every older one, so the older animals stay where they were.
+    private static void PlanNinth(CityMap city, ZoneInfo street, List<CritterSpot> spots, List<float> bins, Action<CritterKind, float, float, float> add)
+    {
+        SeededRandom own = SeededRandom.From(city.Seed, 9102, street.Id, 1);
+        District district = street.District;
+        float AnyX()
+            => MathF.Round(own.Range(180f, Math.Max(200f, street.Width - 180f)));
+
+        float NearBin()
+            => bins.Count > 0 ? MathF.Round(own.Pick(bins) + own.Range(-26f, 26f)) : AnyX();
+
+        float Ground()
+            => MathF.Round(own.Range(CityMap.FloorTop + 10f, CityMap.FloorBottom - 8f));
+
+        void Group(CritterKind kind, int groups, int low, int high, float reach)
+        {
+            for (int g = 0; g < groups; g++)
+            {
+                float x = AnyX();
+                float y = Ground();
+                int size = own.Int(low, high + 1);
+                for (int i = 0; i < size; i++)
+                {
+                    add(kind, MathF.Round(x + own.Range(-24f, 24f)), MathF.Round(Math.Clamp(y + own.Range(-8f, 8f), CityMap.FloorTop + 8f, CityMap.FloorBottom - 6f)), reach);
+                }
+            }
+        }
+
+        if (district is District.Downtown or District.Midtown or District.Industrial or District.OldTown or District.Military)
+        {
+            Group(CritterKind.Crow, own.Int(1, 3), 1, 3, 40f);
+        }
+
+        if (district == District.Waterfront)
+        {
+            Group(CritterKind.Duck, own.Int(1, 3), 2, 4, 30f);
+            Group(CritterKind.Crab, own.Int(1, 3), 1, 2, 24f);
+        }
+        else if (district == District.Suburbs && own.Chance(0.5f))
+        {
+            Group(CritterKind.Duck, 1, 2, 3, 30f);
+        }
+
+        if (district is District.OldTown or District.Suburbs or District.Medical && own.Chance(0.6f))
+        {
+            add(CritterKind.Owl, AnyX(), Ground(), 20f);
+        }
+
+        int rats = district is District.Industrial ? 3 : district is District.Downtown or District.Waterfront ? 2 : 1;
+        for (int i = 0; i < rats; i++)
+        {
+            add(CritterKind.Rat, NearBin(), MathF.Round(own.Range(CityMap.FloorBottom - 24f, CityMap.FloorBottom - 6f)), 36f);
+        }
+
+        if (district is District.Suburbs or District.Medical or District.OldTown)
+        {
+            Group(CritterKind.Rabbit, 1, 1, district == District.Suburbs ? 3 : 2, 50f);
+            if (own.Chance(0.5f))
+            {
+                add(CritterKind.Hedgehog, AnyX(), Ground(), 30f);
+            }
+
+            Group(CritterKind.Butterfly, 1, 1, district == District.Suburbs ? 3 : 2, 60f);
+        }
+
+        if (district is District.Military or District.Industrial || district == District.Suburbs && own.Chance(0.4f))
+        {
+            add(CritterKind.Fox, AnyX(), Ground(), 70f);
+        }
+
+        if (district is District.Industrial or District.Military or District.Waterfront)
+        {
+            Group(CritterKind.Lizard, 1, 1, 2, 36f);
+        }
     }
 }

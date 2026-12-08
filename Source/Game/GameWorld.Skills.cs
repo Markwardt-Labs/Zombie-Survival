@@ -161,6 +161,11 @@ public partial class GameWorld
 
         Dictionary<string, int> before = recipe.Inputs.Keys.ToDictionary(k => k, k => Local.Bag.CountOf(k));
         Craft(recipeId);
+        if (ItemCatalogNinth.DishIds.Contains(recipe.Output))
+        {
+            CountLiving("cooked");
+        }
+
         if (recipe.Station is { } station && (station == BaseProjects.Forge || station == BaseProjects.Loom))
         {
             PlaySound(station == BaseProjects.Forge ? "anvil" : "loomclack", Local.Position, Local.Zone, 0.8f);

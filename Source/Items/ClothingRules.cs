@@ -45,11 +45,17 @@ public static class ClothingRules
         ["leatherjacket"] = new(Warm: 0.15f),
         ["hazmat"] = new(Hot: 0.2f, Rain: true, Noise: 1.1f),
         ["hardhat"] = new(Noise: 1.03f),
+        ["motohelmet"] = new(Hot: 0.05f, Noise: 1.05f),
+        ["bandana"] = new(Cool: 0.1f, Noise: 0.97f),
+        ["balaclava"] = new(Warm: 0.2f, Noise: 0.97f),
+        ["bomberjacket"] = new(Warm: 0.3f, Hot: 0.06f),
+        ["lifevest"] = new(Hot: 0.05f, Rain: true),
+        ["paddedvest"] = new(Hot: 0.12f, Noise: 1.1f),
     };
 
     /// <summary>Returns the trait of a worn piece, or the plain one.</summary>
     public static ClothingTrait Of(string? id)
-        => id != null && All.TryGetValue(id, out ClothingTrait trait) ? trait : new ClothingTrait();
+        => id != null && All.TryGetValue(id, out ClothingTrait trait) ? trait : new ClothingTrait(Noise: 1f);
 
     /// <summary>Returns the factor on the noise of footsteps for the worn pieces: heavy plate rings, a cloak or a cap hushes. Never below 0.8 or above 1.5.</summary>
     public static float NoiseFactor(IEnumerable<ItemStack?> worn)
@@ -75,7 +81,7 @@ public static class ClothingRules
             case WorldEventKind.Heatwave:
                 return Math.Clamp(1f - Math.Min(MaxHot, traits.Sum(t => t.Hot)) + Math.Min(0.3f, traits.Sum(t => t.Cool)), 0.7f, 1.3f);
             case WorldEventKind.Storm or WorldEventKind.Thunderstorm or WorldEventKind.Hail:
-                return traits.Any(t => t.Rain) || have("poncho") > 0 ? 1f : WetFactor;
+                return traits.Any(t => t.Rain) || have("poncho") > 0 || have("umbrella") > 0 ? 1f : WetFactor;
             default:
                 return 1f;
         }

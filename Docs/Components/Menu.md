@@ -38,3 +38,5 @@ The menu is laid out in the logical size of the interface (the whole window in i
 The main menu is usable at once: its backdrop (`MenuBackdrop`) paints the ground, facades and zombie sheets on worker threads, assembles them a piece per frame and fades in, and the saves are read on a worker thread (Continue and Load enable when they are in). Starting or joining a game shows the loading screen of `GameHud.ShowLoading`: the message of `LoadSequence`, a thin progress bar, then a 0.3 s fade out once the world is built (`Docs/Components/World.md`, Loading). Input is blocked until it is gone.
 
 The `uiscale` scenario waits for each page switch (up to 3 s) instead of a fixed time, so a loaded machine does not fail it.
+
+At the compact layout the Notes page of the journal keeps its list and the note text short enough to both show inside the page (about four rows with no note chosen, a scrolling text pane once one is), so at 150 percent on 720p a long note can be read.

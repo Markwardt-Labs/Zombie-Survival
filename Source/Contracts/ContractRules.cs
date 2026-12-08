@@ -45,6 +45,12 @@ public static class ContractRules
             ContractKind.Vigil => ContractKind.Hold,
             ContractKind.Courier => ContractKind.Deliver,
             ContractKind.Reclaim => ContractKind.Recover,
+            ContractKind.RationRun => ContractKind.Fetch,
+            ContractKind.SupperRun => ContractKind.Deliver,
+            ContractKind.PantryReclaim => ContractKind.Recover,
+            ContractKind.QuietWatch => ContractKind.Hold,
+            ContractKind.KitchenCanvass => ContractKind.Survey,
+            ContractKind.SwarmBounty or ContractKind.GasBounty or ContractKind.PlateBounty => ContractKind.Hunt,
             _ => kind,
         };
 

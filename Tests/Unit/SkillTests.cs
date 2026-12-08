@@ -47,12 +47,12 @@ public class SkillTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void EverySkillHasFourPerksAtLevelsThreeFiveEightAndTen()
+    public void EverySkillHasFourPerksAtLevelsThreeFiveEightAndTenAndThreeHaveASixth()
     {
         foreach (SkillKind kind in Enum.GetValues<SkillKind>())
         {
             IReadOnlyList<SkillPerk> perks = SkillRules.Perks(kind);
-            perks.Select(p => p.Level).ShouldBe([3, 5, 8, 10]);
+            perks.Select(p => p.Level).ShouldBe(kind is SkillKind.Scavenging or SkillKind.Medicine or SkillKind.Crafting ? [3, 5, 6, 8, 10] : [3, 5, 8, 10]);
             perks.ShouldAllBe(p => p.Name.Length > 0 && p.Description.Length > 0);
             SkillRules.PerkAt(kind, 3)!.Name.ShouldBe(perks[0].Name);
             SkillRules.PerkAt(kind, 4).ShouldBeNull();

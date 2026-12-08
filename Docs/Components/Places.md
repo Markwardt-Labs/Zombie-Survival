@@ -53,3 +53,7 @@ Four places: Rook's Apiary (Suburbs, honey and a daily spoon), Tully's Boot Repa
 ## Seventh wave places
 
 Six places (ids 30 to 35) that sell the new goods: Calloway Loom Works (weaver), Dunmore's Smokehouse, Hollis Cider House, Verrill and Daughter (apothecary), Kessler's Plate Shop (armorer) and Pell's Farrier Yard. Each has a counter, a free daily service or a repair, a gift and four greetings.
+
+## Ninth wave places
+
+Six places (ids 36 to 41) in the suburbs and midtown, where the street spacing leaves room: greengrocer, outfitter and healer in the suburbs, butcher, cookhouse and rider in midtown. Each has a service, a stock and a gift in `PlaceOffers`, greetings in `PlaceGreetings`, and a service dialogue (`AddNinthService`).

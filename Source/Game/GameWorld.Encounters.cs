@@ -170,6 +170,11 @@ public partial class GameWorld
         }
 
         bool accepted = EncounterRegistry.Of(state.Plan.Kind).Act(encounterServices, state.Plan, state, peer, step);
+        if (accepted && state.Plan.Kind >= EncounterKind.EggBasket)
+        {
+            CountLiving("ninthfinds");
+        }
+
         if (!accepted && payCount > 0 && payCount <= 12 && ItemCatalog.Exists(payItem))
         {
             SendLoot(peer, [(payItem, payCount)]);

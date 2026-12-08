@@ -33,7 +33,7 @@ public static class VitalRules
 
     /// <summary>Returns whether an item stops a bleed.</summary>
     public static bool StopsBleeding(string item)
-        => item is "pressuredressing" or "tourniquet" or "clottingpowder" or "iodine" or "medkit" or "sutures" or "gauze" or "bandage" or "yarrowpoultice" or "resinbalm" or "aloegel";
+        => item is "pressuredressing" or "tourniquet" or "clottingpowder" or "iodine" or "medkit" or "sutures" or "gauze" or "bandage" or "yarrowpoultice" or "resinbalm" or "aloegel" or "ointment";
 
     /// <summary>Returns the conditions an item starts when it is eaten, drunk or used.</summary>
     public static IReadOnlyList<VitalEffect> Of(string item)
@@ -48,7 +48,7 @@ public static class VitalRules
             "moonshine" => [new(VitalKind.Steady, 120f)],
             "sutures" => [new(VitalKind.Mending, 12f, 0.8f)],
             "herbalsalve" => [new(VitalKind.Mending, 10f, 0.6f)],
-            _ => ItemCatalogSixth.Vitals(item) is { Count: > 0 } sixth ? sixth : ItemCatalogSeventh.Vitals(item),
+            _ => ItemCatalogSixth.Vitals(item) is { Count: > 0 } sixth ? sixth : ItemCatalogSeventh.Vitals(item) is { Count: > 0 } seventh ? seventh : ItemCatalogNinth.Vitals(item),
         };
 
     /// <summary>Returns the odds that a hit of a kind of zombie leaves a bleeding wound: the claws and blades bleed, a brute's fist does not.</summary>
@@ -60,6 +60,7 @@ public static class VitalRules
             ZombieKind.Prowler => 0.3f,
             ZombieKind.Lurker => 0.15f,
             ZombieKind.Mauler => 0.1f,
+            ZombieKind.Swarmer => 0.2f,
             ZombieKind.Runner => 0.12f,
             ZombieKind.Crawler => 0.1f,
             ZombieKind.Burned => 0.08f,

@@ -223,12 +223,12 @@ public class ZombieTypeTests(Node testScene) : TestClass(testScene)
     public void EachLaterDistrictHasItsOwnKinds()
     {
         static IEnumerable<ZombieKind> Kinds(District district) => ZombieRoster.DistrictPool(district, 5).Select(p => p.Kind);
-        Kinds(District.Downtown).ShouldBe([ZombieKind.Stalker, ZombieKind.Screamer, ZombieKind.Howler, ZombieKind.Prowler, ZombieKind.Lurker], ignoreOrder: true);
-        Kinds(District.Medical).ShouldBe([ZombieKind.Crawler, ZombieKind.Bloater, ZombieKind.Burned, ZombieKind.Spitter, ZombieKind.Sludge, ZombieKind.Rotter], ignoreOrder: true);
-        Kinds(District.Military).ShouldBe([ZombieKind.Soldier, ZombieKind.Drowned, ZombieKind.Sapper, ZombieKind.Mauler], ignoreOrder: true);
-        Kinds(District.Industrial).ShouldBe([ZombieKind.Brute, ZombieKind.HiveMother, ZombieKind.Sapper, ZombieKind.Spitter, ZombieKind.Sludge, ZombieKind.Mauler, ZombieKind.Rotter], ignoreOrder: true);
-        Kinds(District.Waterfront).ShouldBe([ZombieKind.Swimmer, ZombieKind.Grinder, ZombieKind.Ripper, ZombieKind.Prowler, ZombieKind.Lurker], ignoreOrder: true);
-        Kinds(District.OldTown).ShouldBe([ZombieKind.Revenant, ZombieKind.Ripper, ZombieKind.Howler, ZombieKind.Prowler, ZombieKind.Lurker], ignoreOrder: true);
+        Kinds(District.Downtown).ShouldBe([ZombieKind.Stalker, ZombieKind.Screamer, ZombieKind.Howler, ZombieKind.Prowler, ZombieKind.Lurker, ZombieKind.Swarmer], ignoreOrder: true);
+        Kinds(District.Medical).ShouldBe([ZombieKind.Crawler, ZombieKind.Bloater, ZombieKind.Burned, ZombieKind.Spitter, ZombieKind.Sludge, ZombieKind.Rotter, ZombieKind.Miasma], ignoreOrder: true);
+        Kinds(District.Military).ShouldBe([ZombieKind.Soldier, ZombieKind.Drowned, ZombieKind.Sapper, ZombieKind.Mauler, ZombieKind.Juggernaut], ignoreOrder: true);
+        Kinds(District.Industrial).ShouldBe([ZombieKind.Brute, ZombieKind.HiveMother, ZombieKind.Sapper, ZombieKind.Spitter, ZombieKind.Sludge, ZombieKind.Mauler, ZombieKind.Rotter, ZombieKind.Miasma, ZombieKind.Juggernaut], ignoreOrder: true);
+        Kinds(District.Waterfront).ShouldBe([ZombieKind.Swimmer, ZombieKind.Grinder, ZombieKind.Ripper, ZombieKind.Prowler, ZombieKind.Lurker, ZombieKind.Swarmer], ignoreOrder: true);
+        Kinds(District.OldTown).ShouldBe([ZombieKind.Revenant, ZombieKind.Ripper, ZombieKind.Howler, ZombieKind.Prowler, ZombieKind.Lurker, ZombieKind.Swarmer, ZombieKind.Juggernaut], ignoreOrder: true);
         foreach (District district in Enum.GetValues<District>())
         {
             Kinds(district).ShouldNotContain(ZombieKind.Warden);

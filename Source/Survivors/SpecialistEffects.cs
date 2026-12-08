@@ -24,6 +24,31 @@ public static class SpecialistEffects
     /// <summary>The share a scout adds to the chance of a visitor at the gate.</summary>
     public static readonly float ScoutVisitors = 0.04f;
 
+    /// <summary>The factor on the daily spoilage of stored food with a scientist at the base, who labels and rotates the stock.</summary>
+    public static readonly float ScientistKeeping = 0.85f;
+
+    /// <summary>The factor on the chance of a fight with a demolitions expert at the base, who has seen worse.</summary>
+    public static readonly float DemolitionsCalm = 0.7f;
+
+    /// <summary>The share a scout adds to the chance that a trader brings a regional special.</summary>
+    public static readonly float ScoutSpecials = 0.15f;
+
+    /// <summary>Returns whether an engineer at the base rigs a cold box for the food, even with no generator.</summary>
+    public static bool RigsColdBox(bool engineer)
+        => engineer;
+
+    /// <summary>Returns the factor on how fast stored food spoils.</summary>
+    public static float KeepingFactor(bool scientist)
+        => scientist ? ScientistKeeping : 1f;
+
+    /// <summary>Returns the factor on the chance of a fight.</summary>
+    public static float FightFactor(bool demolitions)
+        => demolitions ? DemolitionsCalm : 1f;
+
+    /// <summary>Returns the share added to the chance that a trader brings a regional special.</summary>
+    public static float SpecialsBonus(bool scout)
+        => scout ? ScoutSpecials : 0f;
+
     /// <summary>Returns the factor on the drowsy crash that follows a stimulant.</summary>
     public static float CrashFactor(bool scientist)
         => scientist ? ScientistCrash : 1f;

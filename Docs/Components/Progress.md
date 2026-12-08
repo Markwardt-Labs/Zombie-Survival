@@ -45,3 +45,7 @@ Twenty achievements count recoveries, prowlers and sludge put down, trap catches
 ## Seventh wave feats
 
 26 achievements on new counters (weapons, wear and remedies held, dressed weather, dog tricks, odd noises, visitors, quiet days, inspections, aftermath raids, rumors, escalation, the three faction ranks, new jobs, places and projects), 15 hints, 60 barks and 30 notes, all filled in by `AddLivingStats`.
+
+## Ninth wave feats and hints
+
+25 achievements (`AchievementsNinth`) read 17 new `PlayStat` counters; the world fills them in `GameWorld.AddLivingStats` (held and discovered items, the `cooked`, `feasts`, `funerals`, `weddings`, `ninthfinds`, `ninthcues` and `ninthjobs` counters, kills of the three new kinds, places and projects). 15 hints (`HintPlanNinth`) each wait for the thing they explain. 30 notes (`NoteTextsNinth`) and 60 barks (`BarkPlan.Ninth.cs`, plus 30 for the base events and bonds) are appended.

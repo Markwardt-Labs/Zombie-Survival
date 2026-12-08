@@ -398,4 +398,26 @@ public class DiscoveryTests(Node testScene) : TestClass(testScene)
             rules.Description.ShouldNotContain("survivors", Case.Insensitive);
         }
     }
+
+    [Test]
+    public void TheNinthRoundShowsItselfOnlyAfterItsThingsAreMet()
+    {
+        Discovery fresh = new();
+        foreach (Recipe recipe in ItemCatalogNinth.Made)
+        {
+            Known(recipe, fresh).ShouldBeFalse(recipe.Output);
+            Discovery partly = new();
+            partly.SeeItems(recipe.Inputs.Keys.Skip(1));
+            Known(recipe, partly).ShouldBeFalse(recipe.Output);
+            Discovery full = new();
+            full.SeeItems(recipe.Inputs.Keys);
+            Known(recipe, full).ShouldBeTrue(recipe.Output);
+            Known(recipe, full, station: false).ShouldBe(recipe.Station == null, recipe.Output);
+        }
+
+        HintContext nothing = new(0.2, false, false, new Dictionary<PlayStat, int>());
+        HintPlanNinth.All.ShouldAllBe(h => !h.When(nothing), "no hint of the ninth round before anything is met");
+        HintContext cooking = new(30, false, false, new Dictionary<PlayStat, int>()) { HasMet = id => id == "campstove" };
+        HintPlanNinth.All.Where(h => h.When(cooking)).Select(h => h.Id).ShouldBe(["campstove"]);
+    }
 }

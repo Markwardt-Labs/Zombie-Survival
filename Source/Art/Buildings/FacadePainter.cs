@@ -208,6 +208,7 @@ public static class FacadePainter
         {
             FacadeStyle.Motel => MotelPainter.Height(seed),
             FacadeStyle.Chapel => ChapelPainter.Height(seed),
+            >= FacadeStyle.GardenWalkup => NinthFronts.Height(style, seed),
             >= FacadeStyle.HardwareStore => EighthStorefronts.Height(style, seed),
             >= FacadeStyle.Patisserie => StorefrontPainter.Height(style, seed),
             _ => RoadsidePainter.Height(style, seed),
@@ -231,6 +232,9 @@ public static class FacadePainter
                 break;
             case FacadeStyle.Chapel:
                 ChapelPainter.Paint(f);
+                break;
+            case >= FacadeStyle.GardenWalkup:
+                NinthFronts.Paint(f);
                 break;
             case >= FacadeStyle.HardwareStore:
                 EighthStorefronts.Paint(f);

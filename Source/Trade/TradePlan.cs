@@ -71,8 +71,8 @@ public static class TradePlan
         return pool;
     }
 
-    /// <summary>Returns the offers of a visit: six to eight deals, one of them the rare one. The same seed, visit and district always give the same list.</summary>
-    public static List<TradeOffer> Offers(int seed, int visit, District district)
+    /// <summary>Returns the offers of a visit: six to eight deals, one of them the rare one, and with a day above zero now and then one more from the region of the trader. The same seed, visit, district and day always give the same list.</summary>
+    public static List<TradeOffer> Offers(int seed, int visit, District district, int day = 0, float specialChance = 0f)
     {
         SeededRandom random = SeededRandom.From(seed, 720, visit, (int)district);
         TradeStack special = random.Pick(SpecialPool(district));
@@ -84,6 +84,11 @@ public static class TradePlan
         foreach (string item in gives.Take(count - 1))
         {
             offers.Add(Regular(random, item, asks));
+        }
+
+        if (TraderStock.Pick(seed, visit, district, day, specialChance) is { } regionalItem && offers.All(o => o.Give.Item != regionalItem) && special.Item != regionalItem)
+        {
+            offers.Add(Regular(SeededRandom.From(seed, 7213, visit, (int)district, day), regionalItem, asks));
         }
 
         offers.Add(new TradeOffer { Give = special, Ask = Bundle(random, ItemValues.Of(special.Item) * special.Count, asks, special.Item, true), Stock = 1, Special = true });

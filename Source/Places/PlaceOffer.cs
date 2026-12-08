@@ -56,6 +56,12 @@ public static class PlaceOffers
             SpecialService.Apothecary => ("chamomile", 2, string.Empty),
             SpecialService.Armorer => ("scrap", 3, string.Empty),
             SpecialService.Farrier => ("cane", 1, string.Empty),
+            SpecialService.Greengrocer => ("eggs", 2, string.Empty),
+            SpecialService.Butcher => ("rawbacon", 1, string.Empty),
+            SpecialService.Outfitter => ("feltsocks", 1, string.Empty),
+            SpecialService.Healer => ("honeylozenge", 2, string.Empty),
+            SpecialService.Cookhouse => ("pancakes", 1, string.Empty),
+            SpecialService.Rider => ("bandana", 1, string.Empty),
             _ => (string.Empty, 0, "beacon"),
         };
 
@@ -94,6 +100,12 @@ public static class PlaceOffers
             SpecialService.Apothecary => [new("syrup", "coughsyrup", 1, "scrap", 3), new("ibu", "ibuprofen", 2, "scrap", 3), new("aloe", "aloegel", 1, "cloth", 2), new("chamomile", "chamomile", 2, "herbs", 2), new("salts", "smellingsalts", 1, "scrap", 3, 2)],
             SpecialService.Armorer => [new("sallet", "sallet", 1, "scrap", 4), new("tire", "tireplate", 1, "scrap", 4, 1), new("brig", "brigandine", 1, "sheet", 2, 2), new("scrap", "scrap", 4, "planks", 2)],
             SpecialService.Farrier => [new("fork", "pitchfork", 1, "planks", 3), new("mallet", "mallet", 1, "planks", 3), new("shears", "hedgeshears", 1, "scrap", 3, 1), new("cane", "cane", 1, "scrap", 2, 1), new("rolling", "rollingpin", 1, "scrap", 2)],
+            SpecialService.Greengrocer => [new("eggs", "eggs", 3, "scrap", 3), new("potatoes", "potatoes", 4, "scrap", 3), new("herbs", "herbs", 2, "scrap", 2), new("flour", "flour", 3, "scrap", 3, 1)],
+            SpecialService.Butcher => [new("bacon", "rawbacon", 2, "scrap", 3), new("pork", "saltpork", 1, "scrap", 3), new("hook", "meathook", 1, "scrap", 3, 1), new("bayonet", "bayonet", 1, "scrap", 3, 2)],
+            SpecialService.Outfitter => [new("stove", "campstove", 1, "scrap", 4), new("pole", "tentpole", 1, "planks", 2), new("warmers", "handwarmers", 2, "scrap", 2, 1), new("umbrella", "umbrella", 1, "cloth", 2, 1), new("socks", "feltsocks", 1, "cloth", 2)],
+            SpecialService.Healer => [new("ointment", "ointment", 1, "herbs", 2), new("lozenge", "honeylozenge", 3, "scrap", 3), new("nettle", "nettletea", 2, "herbs", 1), new("brew", "feverbrew", 1, "herbs", 2, 1), new("poppy", "poppytea", 1, "herbs", 3, 2)],
+            SpecialService.Cookhouse => [new("skillet", "skillet", 1, "scrap", 4), new("cards", "recipecards", 1, "scrap", 3, 1), new("flour", "flour", 3, "scrap", 3), new("pancakes", "pancakes", 2, "scrap", 3), new("pie", "rabbitpie", 1, "scrap", 4, 2)],
+            SpecialService.Rider => [new("helmet", "motohelmet", 1, "scrap", 4), new("wrench", "lugwrench", 1, "scrap", 3), new("jacket", "bomberjacket", 1, "cloth", 3, 1), new("wrap", "gripwrap", 1, "tape", 2, 1), new("bush", "bushknife", 1, "scrap", 5, 2)],
             _ => [],
         };
 

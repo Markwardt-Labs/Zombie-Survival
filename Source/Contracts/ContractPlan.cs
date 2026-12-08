@@ -36,6 +36,14 @@ public static class ContractPlan
         [ContractKind.Vigil] = 19,
         [ContractKind.Courier] = 13,
         [ContractKind.Reclaim] = 14,
+        [ContractKind.RationRun] = 10,
+        [ContractKind.SupperRun] = 12,
+        [ContractKind.PantryReclaim] = 14,
+        [ContractKind.QuietWatch] = 12,
+        [ContractKind.KitchenCanvass] = 11,
+        [ContractKind.SwarmBounty] = 22,
+        [ContractKind.GasBounty] = 24,
+        [ContractKind.PlateBounty] = 28,
     };
 
     private static readonly string[] rushItems = ["bandage", "painkillers", "antiseptic", "beans", "water", "meal", "tourniquet", "chickensoup", "hotcocoa"];
@@ -69,6 +77,8 @@ public static class ContractPlan
         ["gears", "wire", "electronics", "sheet", "fittings", "battery", "arrow"],
         ["electronics", "sheet", "gears", "bricks", "battery", "chemicals", "arrow", "pressuredressing"],
     ];
+
+    private static readonly string[] rations = ["eggs", "potatoes", "flour", "rawbacon", "herbs", "honey"];
 
     private static readonly string[][] parcels =
     [
@@ -165,6 +175,7 @@ public static class ContractPlan
         }
 
         kinds.Add(ContractKind.Rush);
+        AddNinth(kinds, context);
 
         if (context.Outposts.Count > 0)
         {
@@ -182,6 +193,48 @@ public static class ContractPlan
         }
 
         return kinds;
+    }
+
+    // Adds the kinds of the ninth round that the context allows: kitchen jobs from the second group, the bounties on the new kinds as they unlock.
+    private static void AddNinth(List<ContractKind> kinds, ContractContext context)
+    {
+        kinds.Add(ContractKind.RationRun);
+        if (context.Group >= 2 && context.Outposts.Count > 0)
+        {
+            kinds.Add(ContractKind.SupperRun);
+        }
+
+        if (context.Sites.Any(s => s.Value.Count >= 1))
+        {
+            kinds.Add(ContractKind.QuietWatch);
+            if (context.Group >= 2)
+            {
+                kinds.Add(ContractKind.PantryReclaim);
+            }
+        }
+
+        if (context.Group >= 2 && context.Sites.Any(s => s.Value.Count >= 3))
+        {
+            kinds.Add(ContractKind.KitchenCanvass);
+        }
+
+        if (context.Districts.Count > 0)
+        {
+            if (context.Group >= 3)
+            {
+                kinds.Add(ContractKind.SwarmBounty);
+            }
+
+            if (context.Group >= 4)
+            {
+                kinds.Add(ContractKind.GasBounty);
+            }
+
+            if (context.Group >= 5)
+            {
+                kinds.Add(ContractKind.PlateBounty);
+            }
+        }
     }
 
     /// <summary>Returns the three jobs of a day. Ids are given when the board is taken up by the state.</summary>
@@ -306,6 +359,34 @@ public static class ContractPlan
             case ContractKind.Reclaim:
                 job.Spots = PickSpots(context, job.District, random, 1);
                 break;
+            case ContractKind.RationRun:
+                job.Item = random.Pick(rations);
+                job.Count = Math.Max(4, (int)MathF.Round((6 + random.Int(0, 4)) * targets));
+                break;
+            case ContractKind.SupperRun:
+                job.Item = random.Pick(ItemCatalogNinth.DishIds);
+                job.Count = random.Int(2, 4);
+                job.Building = random.Pick(context.Outposts);
+                break;
+            case ContractKind.PantryReclaim:
+                job.Spots = PickSpots(context, job.District, random, 1);
+                break;
+            case ContractKind.QuietWatch:
+                job.Spots = PickSpots(context, job.District, random, 1);
+                job.Count = Math.Max(45, (int)MathF.Round((55 + (group * 6) + random.Int(0, 15)) * targets));
+                break;
+            case ContractKind.KitchenCanvass:
+                job.Spots = PickSpots(context, job.District, random, 3);
+                break;
+            case ContractKind.SwarmBounty:
+                job.Item = "swarmer";
+                break;
+            case ContractKind.GasBounty:
+                job.Item = "miasma";
+                break;
+            case ContractKind.PlateBounty:
+                job.Item = "juggernaut";
+                break;
             case ContractKind.Rush:
                 job.Item = random.Pick(rushItems);
                 job.Count = Math.Max(2, (int)MathF.Round((2 + random.Int(0, 3) + (group / 2)) * targets));
@@ -350,7 +431,7 @@ public static class ContractPlan
 
     /// <summary>Returns the zombie kind a hunt marks.</summary>
     public static ZombieKind HuntKind(Contract job)
-        => job.Item switch { "ripper" => ZombieKind.Ripper, "howler" => ZombieKind.Howler, "lurker" => ZombieKind.Lurker, "rotter" => ZombieKind.Rotter, "mauler" => ZombieKind.Mauler, _ => ZombieKind.Brute };
+        => job.Item switch { "ripper" => ZombieKind.Ripper, "howler" => ZombieKind.Howler, "lurker" => ZombieKind.Lurker, "rotter" => ZombieKind.Rotter, "mauler" => ZombieKind.Mauler, "swarmer" => ZombieKind.Swarmer, "miasma" => ZombieKind.Miasma, "juggernaut" => ZombieKind.Juggernaut, _ => ZombieKind.Brute };
 
     /// <summary>Returns the reward of a job. It grows with the group and the difficulty, and the reputation level of the players adds more at hand in.</summary>
     public static void SetReward(Contract job, int group, float pay, SeededRandom random)
@@ -373,7 +454,7 @@ public static class ContractPlan
 
     private static District PickDistrict(ContractContext context, SeededRandom random, ContractKind kind)
     {
-        IReadOnlyList<District> options = kind is ContractKind.Survey or ContractKind.Salvage or ContractKind.Recover or ContractKind.Hold or ContractKind.Scout or ContractKind.Strip or ContractKind.Patrol or ContractKind.Stakeout or ContractKind.Cache or ContractKind.Canvass or ContractKind.Vigil or ContractKind.Reclaim
+        IReadOnlyList<District> options = kind is ContractKind.PantryReclaim or ContractKind.QuietWatch or ContractKind.KitchenCanvass or ContractKind.Survey or ContractKind.Salvage or ContractKind.Recover or ContractKind.Hold or ContractKind.Scout or ContractKind.Strip or ContractKind.Patrol or ContractKind.Stakeout or ContractKind.Cache or ContractKind.Canvass or ContractKind.Vigil or ContractKind.Reclaim
             ? context.Sites.Where(s => s.Value.Count >= (kind is ContractKind.Survey or ContractKind.Patrol or ContractKind.Canvass ? 3 : kind == ContractKind.Scout ? 2 : 1)).Select(s => s.Key).Order().ToList()
             : context.Districts;
         if (options.Count == 0)
@@ -450,6 +531,12 @@ public static class ContractPlan
             ContractKind.Vigil => [(ammo, random.Int(12, 20)), (random.Pick(food), random.Int(3, 5)), (random.Pick(medicine), random.Int(1, 3))],
             ContractKind.Courier => [(random.Pick(food), random.Int(2, 4)), (random.Pick(materials), random.Int(4, 7)), (ammo, random.Int(6, 10))],
             ContractKind.Reclaim => [(random.Pick(materials), random.Int(4, 7)), (random.Pick(medicine), random.Int(1, 3)), (ammo, random.Int(6, 12))],
+            ContractKind.RationRun => [(random.Pick(food), random.Int(3, 5)), (random.Pick(materials), random.Int(3, 6)), (random.Pick(medicine), random.Int(1, 2))],
+            ContractKind.SupperRun => [(random.Pick(food), random.Int(2, 4)), (random.Pick(medicine), random.Int(1, 3)), (ammo, random.Int(6, 10))],
+            ContractKind.PantryReclaim => [(random.Pick(food), random.Int(3, 5)), (random.Pick(materials), random.Int(3, 6)), (random.Pick(medicine), random.Int(1, 2))],
+            ContractKind.QuietWatch => [(ammo, random.Int(8, 14)), (random.Pick(food), random.Int(2, 4)), (random.Pick(materials), random.Int(3, 5))],
+            ContractKind.KitchenCanvass => [(random.Pick(food), random.Int(3, 5)), (random.Pick(medicine), random.Int(1, 2)), (random.Pick(materials), random.Int(3, 6))],
+            ContractKind.SwarmBounty or ContractKind.GasBounty or ContractKind.PlateBounty => [(group >= 3 ? "pressuredressing" : "bandage", random.Int(2, 4)), (ammo, random.Int(10, 18)), (random.Pick(materials), random.Int(3, 6))],
             ContractKind.Rush => [(random.Pick(medicine), random.Int(2, 3)), (random.Pick(materials), random.Int(4, 7)), (ammo, random.Int(6, 12))],
             _ => [(random.Pick(materials), random.Int(6, 11)), (group >= 2 ? "gears" : "scrap", random.Int(2, 5))],
         };

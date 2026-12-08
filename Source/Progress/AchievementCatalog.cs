@@ -151,6 +151,7 @@ public static class AchievementCatalog
         new() { Id = "odd_job_veteran", Name = "Odd Job Veteran", Description = "Hand in 25 scouting, nest, strip, medevac or chaperone jobs.", Stat = PlayStat.NewJobs, Target = 25 },
         new() { Id = "open_road", Name = "Open Road", Description = "Talk to 20 strangers on the road.", Stat = PlayStat.Strangers, Target = 20 },
         .. AchievementsSeventh.All,
+        .. AchievementsNinth.All,
     ];
 
     /// <summary>Returns the achievement with an id, or null.</summary>

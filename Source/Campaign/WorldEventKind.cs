@@ -128,4 +128,34 @@ public enum WorldEventKind : byte
 
     /// <summary>A cart rolls down a slope on its own and rattles into a wall.</summary>
     CartRattle = 46,
+
+    /// <summary>A bell buoy tolls out on the water.</summary>
+    BuoyBell = 47,
+
+    /// <summary>An iron gate clangs shut somewhere.</summary>
+    GateClang = 48,
+
+    /// <summary>Someone plays a fiddle.</summary>
+    FiddleTune = 49,
+
+    /// <summary>A water tower groans on its legs.</summary>
+    TowerCreak = 50,
+
+    /// <summary>A chimney comes down and brings the dead out.</summary>
+    ChimneyFall = 51,
+
+    /// <summary>Startled pigeons clap into the air.</summary>
+    WingClap = 52,
+
+    /// <summary>An old school bell rings.</summary>
+    SchoolBell = 53,
+
+    /// <summary>A car horn is stuck and sounds on.</summary>
+    HornStuck = 54,
+
+    /// <summary>A can rolls down the street in the wind.</summary>
+    CanRattle = 55,
+
+    /// <summary>An owl calls out in the night.</summary>
+    OwlHoot = 56,
 }

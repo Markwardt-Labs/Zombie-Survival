@@ -41,6 +41,10 @@ public static class WeaponEffectRules
         ["mallet"] = new(0f, 0f, 0f, 0.8f, 0.45f),
         ["pikepole"] = new(0f, 0f, 0f, 0.5f, 0.35f),
         ["hedgeshears"] = new(4f, 5f, 0.7f, 0f, 0f),
+        ["meathook"] = new(3f, 5f, 0.8f, 0f, 0f),
+        ["skillet"] = new(0f, 0f, 0f, 0.8f, 0.5f),
+        ["gaffhook"] = new(2f, 4f, 0.5f, 0f, 0f),
+        ["bushknife"] = new(2f, 4f, 0.3f, 0f, 0f),
     };
 
     /// <summary>Returns the effect of a weapon, or null when it has none.</summary>

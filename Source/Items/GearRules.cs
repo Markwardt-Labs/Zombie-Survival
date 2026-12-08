@@ -24,18 +24,22 @@ public static class GearRules
 
     /// <summary>Returns the multiplier on the noise of walking and running with the gear carried.</summary>
     public static float Noise(Func<string, int> have)
-        => have("boots") > 0 ? 1f - BootsNoise : 1f;
+        => (have("boots") > 0 ? 1f - BootsNoise : 1f) * (have("feltsocks") > 0 ? 1f - ItemCatalogNinth.SocksNoise : 1f);
 
     /// <summary>Returns the factor on the stamina penalty of a weather that gear softens, on top of the weather's own multiplier: the rain poncho takes the wet out of a thunderstorm, the winter coat gives back half of a cold snap and the canteen half of a heatwave. It is one for any other weather.</summary>
     public static float WeatherRelief(WorldEventKind kind, Func<string, int> have)
         => kind switch
         {
-            WorldEventKind.Thunderstorm when have("poncho") > 0 => 1f / WorldEventPlan.StaminaMultiplier(kind),
-            WorldEventKind.ColdSnap when have("wintercoat") > 0 => 1.5f * (have("thermos") > 0 ? ThermosCold : 1f),
-            WorldEventKind.ColdSnap when have("thermos") > 0 => ThermosCold,
+            WorldEventKind.Thunderstorm when have("poncho") > 0 || have("umbrella") > 0 => 1f / WorldEventPlan.StaminaMultiplier(kind),
+            WorldEventKind.ColdSnap when have("wintercoat") > 0 => 1.5f * (have("thermos") > 0 ? ThermosCold : 1f) * Warmers(have),
+            WorldEventKind.ColdSnap when have("thermos") > 0 => ThermosCold * Warmers(have),
+            WorldEventKind.ColdSnap when have("handwarmers") > 0 => Warmers(have),
             WorldEventKind.Heatwave when have("canteen") > 0 => 0.85f / WorldEventPlan.StaminaMultiplier(kind),
             _ => 1f,
         };
+
+    private static float Warmers(Func<string, int> have)
+        => have("handwarmers") > 0 ? ItemCatalogNinth.WarmersCold : 1f;
 
     /// <summary>Returns the share of gas, fire and poison damage a worn mask or suit stops: half with either, from the worn pieces.</summary>
     public static float GasProtection(IEnumerable<string?> worn)
@@ -43,24 +47,24 @@ public static class GearRules
 
     /// <summary>Returns the multiplier on the health a food gives: hot food heals a fifth more with a cooking pot carried.</summary>
     public static float FoodHeal(string food, Func<string, int> have, bool shelf = false)
-        => ProjectGoods.MedicineHeal(shelf && ItemCatalog.Get(food).Kind == ItemKind.Medicine) * (have("cookpot") > 0 && IsHot(food) ? 1f + PotHeal : 1f) * (have("medbag") > 0 && ItemCatalog.Get(food).Kind == ItemKind.Medicine ? ItemCatalogSixth.MedbagHeal : 1f);
+        => ProjectGoods.MedicineHeal(shelf && ItemCatalog.Get(food).Kind == ItemKind.Medicine) * (IsHot(food) ? (have("cookpot") > 0 ? 1f + PotHeal : 1f) * (have("campstove") > 0 ? 1f + ItemCatalogNinth.StoveHeal : 1f) : 1f) * (have("medbag") > 0 && ItemCatalog.Get(food).Kind == ItemKind.Medicine ? ItemCatalogSixth.MedbagHeal : 1f);
 
     /// <summary>Returns whether a food or drink is served hot, which the cooking pot and the cold weather care about.</summary>
     public static bool IsHot(string food)
-        => Array.IndexOf(ItemCatalogField.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogFourth.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogSixth.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogSeventh.HotFood, food) >= 0;
+        => Array.IndexOf(ItemCatalogField.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogFourth.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogSixth.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogSeventh.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogNinth.HotFood, food) >= 0;
 
     /// <summary>The extra chance that crafting keeps its materials while a tool roll is carried.</summary>
     public static readonly float ToolRollSave = 0.05f;
 
     /// <summary>Returns the extra chance that a craft keeps its materials from the gear carried.</summary>
     public static float CraftSave(Func<string, int> have)
-        => have("toolroll") > 0 ? ToolRollSave : 0f;
+        => (have("toolroll") > 0 ? ToolRollSave : 0f) + (have("recipecards") > 0 ? ItemCatalogNinth.CardsSave : 0f);
 
     /// <summary>Returns the chance that a blow does not wear the weapon: the whetstone saves a share of the wear.</summary>
     public static float WearSaved(Func<string, int> have)
-        => have("whetstone") > 0 ? WhetstoneWear : 0f;
+        => (have("whetstone") > 0 ? WhetstoneWear : 0f) + (have("gripwrap") > 0 ? ItemCatalogNinth.WrapWear : 0f);
 
     /// <summary>Returns whether an item is bag gear.</summary>
     public static bool IsGear(string id)
-        => Array.IndexOf(ItemCatalogExpanded.GearIds, id) >= 0 || Array.IndexOf(ItemCatalogField.GearIds, id) >= 0 || Array.IndexOf(ItemCatalogSixth.GearIds, id) >= 0;
+        => Array.IndexOf(ItemCatalogExpanded.GearIds, id) >= 0 || Array.IndexOf(ItemCatalogField.GearIds, id) >= 0 || Array.IndexOf(ItemCatalogSixth.GearIds, id) >= 0 || Array.IndexOf(ItemCatalogNinth.GearIds, id) >= 0;
 }

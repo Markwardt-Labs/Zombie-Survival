@@ -71,6 +71,7 @@ public static class Recipes
         .. ItemCatalogFifth.Made,
         .. ItemCatalogSixth.Made,
         .. ItemCatalogSeventh.Made,
+        .. ItemCatalogNinth.Made,
     ];
 
     /// <summary>Returns a recipe by id, or null.</summary>
@@ -80,7 +81,7 @@ public static class Recipes
     /// <summary>Returns why a recipe cannot be made now, or null when it can.</summary>
     public static string? Blocker(Recipe recipe, CampaignState campaign, int engineers, Func<string, int> have)
     {
-        if (recipe.Station != null && !campaign.HasProject(recipe.Station))
+        if (recipe.Station != null && !campaign.HasProject(recipe.Station) && !(recipe.Station == BaseProjects.Kitchen && FoodRules.CooksOnStove(recipe.Output) && have("campstove") > 0))
         {
             return $"Needs the {BaseProjects.Find(recipe.Station)?.Name ?? recipe.Station}";
         }

@@ -57,3 +57,7 @@ Eight one shot finds in `FoundEncounter.Sixth`: scrapper's handcart, torn medic 
 ## Seventh wave finds
 
 Ten one shot finds in `FoundEncounter.Seventh` (`EncounterKind` 42 to 51): wool bale, cider crate, bundle of poles, salt barrel, apothecary crate, pemmican tin, cloak rack, farmhand's wagon, warden cache and cartwright's bench. Each has half the weight of an older find and a night variant (`FoundNight`): the hold takes a second longer, one more stack is found and the dead of the street hear.
+
+## Ninth wave finds
+
+Ten finds (egg basket, potato sack, butcher crate, miller barrel, abandoned tent, hunter cache, boat locker, saddle bags, cook cart, healer basket) with a night variant each. They are planned in a second pass (`EncounterPlanner.PlanNinth`, stream 961, three times the older density, clearance 170 px between finds) after the older finds so no older plan key moves.

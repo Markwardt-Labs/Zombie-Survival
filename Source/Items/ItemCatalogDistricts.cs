@@ -14,7 +14,7 @@ public static class ItemCatalogDistricts
         new() { Id = "bonesaw", Name = "Bone Saw", Kind = ItemKind.Weapon, Description = "Surgical steel with a serrated edge.", Style = WeaponStyle.Cleaver, Damage = 34, Reach = 27, Cooldown = 0.6f, Knockback = 60, Durability = 60 },
 
         new() { Id = "rationpack", Name = "Ration Pack", Kind = ItemKind.Food, MaxStack = 4, Description = "Restores 30 health and plenty of stamina.", Heal = 30, Stamina = 50 },
-        new() { Id = "combatknife", Name = "Combat Knife", Kind = ItemKind.Weapon, Description = "Military issue, full tang.", Style = WeaponStyle.Knife, Damage = 22, Reach = 24, Cooldown = 0.27f, Knockback = 30, Durability = 90 },
+        new() { Id = "combatknife", Name = "Combat Knife", Kind = ItemKind.Weapon, Description = "Military issue, full tang.", Style = WeaponStyle.Knife, Damage = 20, Reach = 24, Cooldown = 0.32f, Knockback = 30, Durability = 90 },
         new() { Id = "entrenching", Name = "Entrenching Tool", Kind = ItemKind.Weapon, Description = "A folding spade with a keen edge.", Style = WeaponStyle.HockeyStick, Damage = 34, Reach = 38, Cooldown = 0.68f, Knockback = 90, Durability = 110 },
         new() { Id = "halligan", Name = "Halligan Bar", Kind = ItemKind.Weapon, Description = "A breaching bar with an adze and a fork.", Style = WeaponStyle.Crowbar, Damage = 38, Reach = 34, Cooldown = 0.72f, Knockback = 100, Durability = 170 },
         new() { Id = "fieldradio", Name = "Field Radio", Kind = ItemKind.Gadget, MaxStack = 2, Description = "A rugged military set. Parts for a better radio." },
@@ -39,8 +39,8 @@ public static class ItemCatalogDistricts
         new() { Id = "oldkey", Name = "Old Key", Kind = ItemKind.Gadget, MaxStack = 3, Description = "Heavy iron with an ornate bow." },
         new() { Id = "parchmentmap", Name = "Parchment Map", Kind = ItemKind.Gadget, MaxStack = 3, Description = "A hand drawn plan of the old city." },
         new() { Id = "oillantern", Name = "Oil Lantern", Kind = ItemKind.Gadget, MaxStack = 2, Description = "Glass, brass and a clean wick." },
-        new() { Id = "ornatedagger", Name = "Ornate Dagger", Kind = ItemKind.Weapon, Description = "A guild dagger with a jeweled hilt.", Style = WeaponStyle.Knife, Damage = 27, Reach = 24, Cooldown = 0.26f, Knockback = 25, Durability = 75 },
-        new() { Id = "sabre", Name = "Ceremonial Sabre", Kind = ItemKind.Weapon, Description = "Parade steel that was never meant to be this sharp.", Style = WeaponStyle.Machete, Damage = 40, Reach = 42, Cooldown = 0.5f, Knockback = 60, Durability = 110 },
+        new() { Id = "ornatedagger", Name = "Ornate Dagger", Kind = ItemKind.Weapon, Description = "A guild dagger with a jeweled hilt.", Style = WeaponStyle.Knife, Damage = 21, Reach = 24, Cooldown = 0.34f, Knockback = 25, Durability = 75 },
+        new() { Id = "sabre", Name = "Ceremonial Sabre", Kind = ItemKind.Weapon, Description = "Parade steel that was never meant to be this sharp.", Style = WeaponStyle.Machete, Damage = 37, Reach = 42, Cooldown = 0.5f, Knockback = 60, Durability = 110 },
     ];
 
     /// <summary>Returns the items a district rewards, in rising order of worth, used by the loot tables and tests.</summary>

@@ -20,11 +20,11 @@ public static class IllnessRules
 
     /// <summary>Returns whether an item cures sickness: antiseptic, medkits and antibiotics.</summary>
     public static bool Cures(string item)
-        => item is "antiseptic" or "medkit" or "antibiotics" or "herbalsalve" or "tonic" or "gingertea" or "iodine" or "chickensoup" or "elderberrycordial" or "charcoaltabs" or "farmersoup";
+        => item is "antiseptic" or "medkit" or "antibiotics" or "herbalsalve" or "tonic" or "gingertea" or "iodine" or "chickensoup" or "elderberrycordial" or "charcoaltabs" or "farmersoup" or "feverbrew";
 
     /// <summary>Returns the odds that drinking an item makes the player sick: dirty water and soda unless the base has safe water, and never the clean kinds.</summary>
     public static float SicknessChance(string item, bool safeWater)
-        => (item is "water" or "soda") && !safeWater ? DirtyWaterChance : item == "dentedcan" ? DentedCanChance : item == "moonshine" ? MoonshineChance : 0f;
+        => (item is "water" or "soda") && !safeWater ? DirtyWaterChance : item == "dentedcan" ? DentedCanChance : item == "moonshine" ? MoonshineChance : FoodRules.RawSickChance(item);
 
     /// <summary>Returns whether the base has safe water: the Water source is connected and the purifier is built.</summary>
     public static bool SafeWater(bool waterConnected, bool purifier)

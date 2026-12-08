@@ -8,7 +8,7 @@ public class ArmorTests(Node testScene) : TestClass(testScene)
     [Test]
     public void EveryWearablePieceIsAnItemWithItsOwnDurabilityAndLook()
     {
-        ArmorRules.All.Count.ShouldBe(32);
+        ArmorRules.All.Count.ShouldBe(38);
         foreach (ArmorDef def in ArmorRules.All)
         {
             ItemCatalog.Exists(def.Id).ShouldBeTrue();

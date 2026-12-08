@@ -35,8 +35,8 @@ public sealed class FloodedUnderpassEncounter : OneShotEncounter
     /// <inheritdoc />
     protected override void Layout(EncounterPlan plan, SeededRandom random)
     {
-        plan.Put("water", -52, 20);
-        plan.Put("water2", 48, 22);
+        plan.Put("water", -52, 4);
+        plan.Put("water2", 48, 5);
         plan.Put("hull", 0, 0);
         plan.Spot("hull", 14, 70, 20);
     }

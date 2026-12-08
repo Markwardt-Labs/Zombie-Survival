@@ -22,6 +22,7 @@ public partial class AutoPilot
         frameTotal += delta;
         frameMax = Math.Max(frameMax, delta);
         frameCount++;
+        WatchFrame();
     }
 
     private void ProcessDone()

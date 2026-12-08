@@ -320,9 +320,28 @@ internal static class EighthStorefronts
         c.Polygon([new(mid - 7, top - 36), new(mid, top - 44), new(mid + 7, top - 36)], f.Ink);
         c.Polygon([new(mid - 5, top - 37), new(mid, top - 42), new(mid + 5, top - 37)], new Color(0.3f, 0.32f, 0.38f));
         f.Use(mid - 31, top - 45, 62, 44);
-        foreach (int x in new[] { x0 + 14, x1 - 14 })
+        // Each wing gets as many tall shuttered windows as it has room for, with a pilaster between them.
+        int wing = Math.Max(1, (mid - 36 - x0 - 10) / 34);
+        foreach (int side in new[] { -1, 1 })
         {
-            FacadeOpenings.Window(f, x - 6, f.H - 88, 12, 22, white, arch: true, shutters: true, shutterRamp: Ramp.Of(new Color(0.18f, 0.18f, 0.22f)));
+            foreach (int x in FacadeLayout.SlotCenters(side < 0 ? x0 + 12 : mid + 36, side < 0 ? mid - 36 : x1 - 12, wing))
+            {
+                FacadeOpenings.Window(f, x - 6, f.H - 88, 12, 22, white, arch: true, shutters: true, shutterRamp: Ramp.Of(new Color(0.18f, 0.18f, 0.22f)));
+            }
+        }
+
+        // Plain pilasters at both corners, a brass plaque and a lamp by the door and an urn on each side of the steps.
+        FacadeWalls.Pilaster(c, x0 + 1, top + 2, 4, f.H - top - 2, white);
+        FacadeWalls.Pilaster(c, x1 - 5, top + 2, 4, f.H - top - 2, white);
+        c.Rect(mid + 22, f.H - 44, 8, 6, f.Ink);
+        c.Rect(mid + 23, f.H - 43, 6, 4, new Color(0.7f, 0.58f, 0.24f));
+        c.Rect(mid + 24, f.H - 42, 4, 1, new Color(0.34f, 0.26f, 0.1f));
+        f.Use(mid + 22, f.H - 44, 8, 6);
+        foreach (int ux in new[] { mid - 30, mid + 30 })
+        {
+            c.Rect(ux - 3, f.H - 12, 7, 11, f.Ink);
+            c.Rect(ux - 2, f.H - 11, 5, 9, white.Shade);
+            c.Rect(ux - 3, f.H - 14, 7, 3, new Color(0.26f, 0.44f, 0.26f));
         }
 
         for (int i = 0; i < 4; i++)
@@ -395,14 +414,33 @@ internal static class EighthStorefronts
         c.Rect(mid, top - 23, 1, 8, trim.Base);
         c.Rect(mid - 4, top - 19, 8, 1, trim.Base);
         f.Use(mid - 6, top - 45, 12, 44);
-        foreach (int x in new[] { x0 + 16, x1 - 16 })
+        // Buttresses stand between the tall windows of each side, which grow in number with the width of the hall.
+        int wing = Math.Max(1, (mid - 40 - x0 - 8) / 30);
+        foreach (int side in new[] { -1, 1 })
         {
-            FacadeOpenings.Window(f, x - 5, f.H - 74, 10, 24, trim, arch: true);
+            int[] centers = FacadeLayout.SlotCenters(side < 0 ? x0 + 14 : mid + 40, side < 0 ? mid - 40 : x1 - 14, wing);
+            foreach (int x in centers)
+            {
+                FacadeOpenings.Window(f, x - 5, f.H - 74, 10, 24, trim, arch: true);
+                c.Rect(x - 4, f.H - 44, 8, 1, trim.Shade);
+            }
+
+            for (int i = 0; i + 1 < centers.Length; i++)
+            {
+                FacadeWalls.Pilaster(c, (centers[i] + centers[i + 1]) / 2 - 2, top + 8, 5, f.H - top - 8, Ramp.Of(new Color(0.6f, 0.58f, 0.56f)));
+            }
         }
 
+        FacadeWalls.Pilaster(c, x0 + 1, top + 4, 5, f.H - top - 4, Ramp.Of(new Color(0.6f, 0.58f, 0.56f)));
+        FacadeWalls.Pilaster(c, x1 - 5, top + 4, 5, f.H - top - 4, Ramp.Of(new Color(0.6f, 0.58f, 0.56f)));
+        FacadeWalls.Band(c, x0, f.H - 12, x1 - x0 + 1, 3, Ramp.Of(new Color(0.58f, 0.58f, 0.6f)));
+
         int doorW = 30;
-        int bottom = FacadeOpenings.Stoop(f, mid, doorW, 1, Ramp.Of(new Color(0.58f, 0.58f, 0.6f)));
-        FacadeOpenings.Door(f, mid, bottom, doorW, 48, Ramp.Of(new Color(0.34f, 0.16f, 0.12f)), trim, DoorStyle.Panel);
+        int bottom = FacadeOpenings.Stoop(f, mid, doorW, 3, Ramp.Of(new Color(0.58f, 0.58f, 0.6f)));
+        FacadeOpenings.Door(f, mid, bottom, doorW, 44, Ramp.Of(new Color(0.34f, 0.16f, 0.12f)), trim, DoorStyle.Double);
+        c.Rect(mid + 20, f.H - 54, 7, 5, f.Ink);
+        c.Rect(mid + 21, f.H - 53, 5, 3, new Color(0.7f, 0.58f, 0.24f));
+        f.Use(mid + 20, f.H - 54, 7, 5);
         f.DoorX = mid;
         f.DoorW = doorW;
         FacadeDecor.SignBoard(f, mid - 26, f.H - 66, 52, 11, Ramp.Of(new Color(0.18f, 0.16f, 0.2f)), new Color(0.94f, 0.9f, 0.7f), f.Name);

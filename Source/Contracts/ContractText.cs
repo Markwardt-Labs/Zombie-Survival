@@ -43,7 +43,7 @@ public static class ContractText
             ContractKind.Vigil => "Night vigil",
             ContractKind.Courier => "Courier run",
             ContractKind.Reclaim => "Reclaim",
-            _ => "Salvage",
+            _ => ContractTextNinth.KindName(kind) ?? "Salvage",
         };
 
     /// <summary>Returns the one line title of a job, such as "Clear 12 zombies in Downtown".</summary>
@@ -77,7 +77,7 @@ public static class ContractText
             ContractKind.Vigil => $"Keep vigil at a corner of {DistrictName(job.District)} for {job.Count} seconds",
             ContractKind.Courier => $"Courier {job.Count} {Plural(job.Item, job.Count)} to {placeName(job.Building)}",
             ContractKind.Reclaim => $"Reclaim a looter's stash in {DistrictName(job.District)}",
-            _ => $"Salvage the wreck in {DistrictName(job.District)}",
+            _ => ContractTextNinth.Title(job, placeName, Plural) ?? $"Salvage the wreck in {DistrictName(job.District)}",
         };
 
     /// <summary>Returns the longer description shown under the title.</summary>
@@ -111,7 +111,7 @@ public static class ContractText
             ContractKind.Courier => "A sealed parcel has to reach an outpost within a day. It goes in your bag when you take the job. Hand it over inside the outpost, then report at a board.",
             ContractKind.Reclaim => "A looter left a stash behind in the district. It lies at the flagged spot in the streets. Hold E there to take it back, then report at a board.",
             ContractKind.Cache => "Someone buried a cache when the street emptied. It lies at the flagged spot in the streets of the district. Hold E there to dig it up, then report at a board.",
-            _ => "A wreck stands on a street of the district. Hold E at it to strip it, then report at a board.",
+            _ => ContractTextNinth.Detail(job) ?? "A wreck stands on a street of the district. Hold E at it to strip it, then report at a board.",
         };
 
     /// <summary>Returns the reward as text, such as "6 Planks, 10 9mm Rounds, 20 reputation".</summary>
@@ -163,7 +163,7 @@ public static class ContractText
             ContractKind.Vigil => $"Contract: keep vigil in {DistrictName(job.District)}  {job.Progress} / {job.Count} s",
             ContractKind.Courier => $"Contract: courier {Plural(job.Item, job.Count)} to {placeName(job.Building)}",
             ContractKind.Reclaim => $"Contract: take back the stash in {DistrictName(job.District)}",
-            _ => $"Contract: salvage the wreck in {DistrictName(job.District)}",
+            _ => ContractTextNinth.Tracker(job, placeName) ?? $"Contract: salvage the wreck in {DistrictName(job.District)}",
         };
     }
 
@@ -198,7 +198,7 @@ public static class ContractText
             ContractKind.Vigil => "vigil",
             ContractKind.Courier => $"courier run to {placeName(job.Building)}",
             ContractKind.Reclaim => "reclaimed stash",
-            _ => "salvage",
+            _ => ContractTextNinth.Short(job, placeName) ?? "salvage",
         };
 
     /// <summary>Returns the line of job counters, listing only the ones above zero, or an empty text when there are none.</summary>

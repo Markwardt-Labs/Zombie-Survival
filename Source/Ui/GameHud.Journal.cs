@@ -78,7 +78,7 @@ public partial class GameHud
             {
                 journalNote = index;
                 RefreshOpen();
-            }, 0, 20);
+            }, 0, MenuMetrics.Compact ? 17 : 20);
             button.Alignment = HorizontalAlignment.Left;
             button.ClipText = true;
             MenuTheme.Selected(button, journalNote == index);
@@ -100,11 +100,11 @@ public partial class GameHud
             list.AddChild(WrappedLabel(deal, 11, UiKit.Muted, 176));
         }
 
-        ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(MenuMetrics.Compact ? 0 : 150, MenuMetrics.Compact ? 70 : 0), SizeFlagsStretchRatio = 0.9f };
+        ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(MenuMetrics.Compact ? 0 : 150, MenuMetrics.Compact ? 36 : 0), SizeFlagsStretchRatio = journalNote >= 0 ? 0.9f : 2.6f };
         scroll.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         scroll.AddChild(list);
         row.AddChild(scroll);
-        ScrollContainer detail = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, MenuMetrics.Compact ? 90 : 0), SizeFlagsStretchRatio = 1.4f };
+        ScrollContainer detail = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, MenuMetrics.Compact ? (journalNote >= 0 ? 44 : 22) : 0), SizeFlagsStretchRatio = journalNote >= 0 ? 1.4f : 0.6f };
         detail.AddChild(NoteDetails());
         row.AddChild(detail);
         return row;

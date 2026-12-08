@@ -68,5 +68,5 @@ internal static class NoteTexts
     ];
 
     /// <summary>Gets every note: the first 60 and the later ones, in index order.</summary>
-    public static readonly (NoteKind Kind, string Title, string Text)[] All = [.. first, .. NoteTextsMore.All, .. NoteTextsField.All, .. NoteTextsLiving.All, .. NoteTextsFourth.All, .. NoteTextsFifth.All, .. NoteTextsSixth.All, .. NoteTextsSeventh.All];
+    public static readonly (NoteKind Kind, string Title, string Text)[] All = [.. first, .. NoteTextsMore.All, .. NoteTextsField.All, .. NoteTextsLiving.All, .. NoteTextsFourth.All, .. NoteTextsFifth.All, .. NoteTextsSixth.All, .. NoteTextsSeventh.All, .. NoteTextsNinth.All];
 }

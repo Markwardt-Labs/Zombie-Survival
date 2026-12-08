@@ -4,7 +4,7 @@ namespace Markwardt.ZombieSurvival;
 /// The painted frames of the small street animals (<see cref="CritterKind"/>): cats in six coats, pigeons, sparrows and gulls, squirrels, frogs and raccoons. Every animal faces right and is flipped to face left. Painting is plain CPU work cached per key behind a <see cref="Lazy{T}"/>, so a worker can start it
 /// (<see cref="Prepare"/>) and the texture is only made, on the main thread, by <see cref="Texture"/>. There are a few dozen small images in all.
 /// </summary>
-public static class CritterArt
+public static partial class CritterArt
 {
     private static readonly ConcurrentDictionary<string, Lazy<Image>> images = [];
 
@@ -59,7 +59,8 @@ public static class CritterArt
             CritterKind.Gull => Bird(frame, 16, 12, Gull(variant)),
             CritterKind.Squirrel => Squirrel(variant, frame),
             CritterKind.Frog => Frog(variant, frame),
-            _ => Raccoon(variant, frame),
+            CritterKind.Raccoon => Raccoon(variant, frame),
+            _ => PaintNinth(kind, variant, frame),
         };
         canvas.Outline(outline);
         return canvas.Image;

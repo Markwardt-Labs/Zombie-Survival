@@ -244,7 +244,7 @@ public class FourthContentTests(Node testScene) : TestClass(testScene)
     public void TheNewPlacesAreCompleteAndTheirDealsKeepTheirMargin()
     {
         string[] keys = ["fletcher", "bitterleaf", "cutlery", "teahouse", "netloft"];
-        SpecialCatalog.All.Count.ShouldBe(36);
+        SpecialCatalog.All.Count.ShouldBe(42);
         foreach (string key in keys)
         {
             SpecialLocation location = SpecialCatalog.Find(key)!;

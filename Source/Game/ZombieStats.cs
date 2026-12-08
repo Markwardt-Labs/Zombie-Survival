@@ -58,6 +58,9 @@ public sealed record ZombieStats
             ZombieKind.Lurker => new ZombieStats { Health = 40, Speed = 98, Damage = 12, Cooldown = 1.0f, Detect = 140, Reach = 15, DoorDamage = 4, Resist = 0f, Tenacity = 1.1f },
             ZombieKind.Rotter => new ZombieStats { Health = 58, Speed = 40, Damage = 7, Cooldown = 1.6f, Detect = 170, Reach = 18, DoorDamage = 5, Resist = 0.3f, Tenacity = 1.2f },
             ZombieKind.Mauler => new ZombieStats { Health = 105, Speed = 78, Damage = 21, Cooldown = 1.3f, Detect = 220, Reach = 20, DoorDamage = 14, Resist = 0.5f, Tenacity = 2f },
+            ZombieKind.Swarmer => new ZombieStats { Health = 16, Speed = 102, Damage = 5, Cooldown = 0.8f, Detect = 230, Reach = 14, DoorDamage = 2, Resist = 0f, Tenacity = 0.6f },
+            ZombieKind.Miasma => new ZombieStats { Health = 76, Speed = 38, Damage = 6, Cooldown = 1.8f, Detect = 170, Reach = 19, DoorDamage = 5, Resist = 0.35f, Tenacity = 1.4f },
+            ZombieKind.Juggernaut => new ZombieStats { Health = 190, Speed = 52, Damage = 26, Cooldown = 1.9f, Detect = 200, Reach = 24, DoorDamage = 8, Resist = 0.8f, Tenacity = 3f, Armor = 0.3f },
             ZombieKind.Warden => new ZombieStats { Health = 430, Speed = 56, Damage = 36, Cooldown = 2.2f, Detect = 230, Reach = 28, DoorDamage = 8, Resist = 0.9f, Tenacity = 4f, Armor = 0.4f },
             _ => new ZombieStats { Health = 42, Speed = 70, Damage = 9, Cooldown = 1.4f, Detect = 200, Reach = 16, DoorDamage = 6, Resist = 0.1f, Tenacity = 1f },
         };

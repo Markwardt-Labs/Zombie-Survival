@@ -40,6 +40,7 @@ public static partial class SkillRules
         new(SkillKind.Melee, 10, "Whirlwind", "Also hits zombies behind you"),
         new(SkillKind.Scavenging, 3, "Light Fingers", "Searches take 10% less time"),
         new(SkillKind.Scavenging, 5, "Keen Eye", "Found stacks hold one more"),
+        new(SkillKind.Scavenging, 6, "Sharp Nose", "Searches take another 6% less time"),
         new(SkillKind.Scavenging, 8, "Eye for Value", "Another 8% chance of an extra item"),
         new(SkillKind.Scavenging, 10, "Treasure Hunter", "Searches give at least two items"),
         new(SkillKind.Stealth, 3, "Crouch Walk", "Steps 5% quieter"),
@@ -48,10 +49,12 @@ public static partial class SkillRules
         new(SkillKind.Stealth, 10, "Ghost", "Another 10% quieter"),
         new(SkillKind.Medicine, 3, "Iron Stomach", "Half the chance of sickness from dirty water"),
         new(SkillKind.Medicine, 5, "Steady Hands", "Medicine restores 15 stamina"),
+        new(SkillKind.Medicine, 6, "Herbwise", "Remedy conditions last a quarter longer"),
         new(SkillKind.Medicine, 8, "Triage", "Gas, fire and poison hurt 10% less"),
         new(SkillKind.Medicine, 10, "Field Surgeon", "Healing items heal 15% more"),
         new(SkillKind.Crafting, 3, "Tidy Bench", "4% more chance to keep materials"),
         new(SkillKind.Crafting, 5, "Salvager", "5% more chance to keep materials"),
+        new(SkillKind.Crafting, 6, "Home Cook", "Hot dishes heal 10% more"),
         new(SkillKind.Crafting, 8, "Careful Cuts", "6% more chance to keep materials"),
         new(SkillKind.Crafting, 10, "Master Crafter", "10% more chance to keep materials"),
         new(SkillKind.Marksmanship, 3, "Steady Draw", "Reloads take 15% less time"),
@@ -104,7 +107,7 @@ public static partial class SkillRules
             _ => "A chance to keep materials when crafting. Trained by crafting.",
         };
 
-    /// <summary>Returns the perks of a skill, at levels 3, 5, 8 and 10.</summary>
+    /// <summary>Returns the perks of a skill, at levels 3, 5, 8 and 10, and for scavenging, medicine and crafting also at 6.</summary>
     public static IReadOnlyList<SkillPerk> Perks(SkillKind kind)
         => perks.Where(p => p.Kind == kind).ToList();
 
@@ -154,7 +157,7 @@ public static partial class SkillRules
 
     /// <summary>Returns the multiplier on the time a search takes.</summary>
     public static float SearchTime(int level)
-        => (1f - (0.04f * level)) * (Unlocked(level, 3) ? 0.9f : 1f);
+        => (1f - (0.04f * level)) * (Unlocked(level, 3) ? 0.9f : 1f) * (Unlocked(level, 6) ? 0.94f : 1f);
 
     /// <summary>Returns the chance that a search turns up one more item.</summary>
     public static float ExtraItemChance(int level)

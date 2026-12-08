@@ -9,6 +9,14 @@ public sealed partial class SkyView : Node2D
 
     private readonly SkyBirds birds;
 
+    private readonly Sprite2D bolt = new() { Centered = false, Visible = false, ZIndex = 1 };
+
+    private readonly Sprite2D rainbow = new() { Centered = false, Visible = false };
+
+    private static readonly Dictionary<int, Texture2D> boltTextures = [];
+
+    private static Texture2D? rainbowTexture;
+
     public SkyView(float width, District district = District.Downtown)
     {
         this.district = district;
@@ -22,6 +30,8 @@ public sealed partial class SkyView : Node2D
             Add(new SkyBand(width, ParallaxFactors.Skyline[i], layers => layers.Skyline[rank]));
         }
 
+        AddChild(rainbow);
+        AddChild(bolt);
         birds = new SkyBirds(district);
         AddChild(birds);
         ArtLibrary.PrepareSkies(district);
@@ -48,6 +58,34 @@ public sealed partial class SkyView : Node2D
         float fair = Math.Clamp((((weather.R + weather.G + weather.B) / 3f) - 0.55f) / 0.35f, 0f, 1f);
         birds.Apply(daylight, fair);
         Modulate = new Color(weather.R / Math.Max(0.05f, ambient.R), weather.G / Math.Max(0.05f, ambient.G), weather.B / Math.Max(0.05f, ambient.B));
+    }
+
+    /// <summary>Shows the lightning bolt for the strength of the flash and the rainbow after rain. Both stay fixed on the screen like the sun. The bolt is one steady picture for the length of the flash (which comes at most every few seconds), and with reduced flashing it is drawn at a quarter of its strength.</summary>
+    public void ApplyEffects(float flash, int variant, float place, float rainbowStrength, bool reduce)
+    {
+        bolt.Visible = flash > 0.01f;
+        if (bolt.Visible)
+        {
+            int shape = ((variant % SkyBoltArt.Variants) + SkyBoltArt.Variants) % SkyBoltArt.Variants;
+            if (!boltTextures.TryGetValue(shape, out Texture2D? texture))
+            {
+                texture = ImageTexture.CreateFromImage(SkyBoltArt.Bolt(shape));
+                boltTextures[shape] = texture;
+            }
+
+            bolt.Texture = texture;
+            bolt.Position = new Vector2(MathF.Round(-320f + (place * 560f)), 0f);
+            bolt.Modulate = new Color(1f, 1f, 1f, Math.Clamp(flash, 0f, 1f) * (reduce ? Accessibility.ReducedLightning : 1f));
+        }
+
+        rainbow.Visible = rainbowStrength > 0.01f;
+        if (rainbow.Visible)
+        {
+            rainbowTexture ??= ImageTexture.CreateFromImage(SkyBoltArt.Rainbow());
+            rainbow.Texture = rainbowTexture;
+            rainbow.Position = new Vector2(-180f, 36f);
+            rainbow.Modulate = new Color(1f, 1f, 1f, Math.Clamp(rainbowStrength, 0f, 1f) * 0.32f);
+        }
     }
 
     /// <summary>Scrolls every layer for the camera's centre x.</summary>

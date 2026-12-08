@@ -44,3 +44,7 @@ Behaviours that apply to every kind (`ZombieBehaviorRules`): zombies lured by a 
 ## Lurker, rotter and mauler
 
 Lurker (40 health, fast, waits motionless in the dark until a player comes close), rotter (58 health, slow, its blows leave sickness) and mauler (105 health, hard slow swings, resists half). They are appended to `ZombieKind` and join the district pools (Downtown, Waterfront and Old Town lurkers, Medical and Industrial rotters, Military and Industrial maulers). Kills count in `PlayStat` for the achievements.
+
+## Swarmer, miasma and juggernaut
+
+Swarmer (16 health, fast, comes in a pack of three or four around its lead, `ZombieRoster.PackSize`), miasma (76 health, slow, leaves a gas cloud where it dies) and juggernaut (190 health, slow, resists 80 percent, armored, breaks doors at 8). They unlock with groups 3, 4 and 5 and join the district pools (swarmers downtown and on the waterfront, miasmas in the medical and industrial districts, juggernauts in the military and industrial districts). `GameWorld.SpawnPack` adds the pack and is called wherever skirmish and horde zombies spawn. They draw as the runner, bloater and brute and are tinted apart.

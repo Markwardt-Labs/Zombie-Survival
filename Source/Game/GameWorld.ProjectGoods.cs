@@ -89,6 +89,8 @@ public partial class GameWorld
             stored = true;
         }
 
+        stored |= DepositNinthGoods();
+
         if (stored && Campaign.HasProject(BaseProjects.FarmExpansion))
         {
             BroadcastCue("harvestbell", 0.4f);

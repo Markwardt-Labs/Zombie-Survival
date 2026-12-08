@@ -58,3 +58,7 @@ An outpost keeper keeps the route alive: see Network in the Campaign doc. The in
 ## Temperaments
 
 `TemperamentRules.Of(personality)` gives every survivor a stable leaning from their personality line: early riser (works before seven), night owl (talks into the evening), social (idle chat, speaks 1.6 times as often, forgives two missed meals at a morale moment) and loner (rests, speaks half as often). Sleep hours and guard shifts never change.
+
+## Bonds and base events
+
+Pairs of survivors are friends (about 12 percent, more for two social ones) or rivals (about 8 percent, more for a social and a loner), from `RelationRules.Between(seed, ids, temperaments)`. See the Campaign doc for the dawn events. Specialists add effects: a scientist slows spoilage, an engineer rigs a cold box, a demolitions expert calms fights and a scout makes regional trader specials likelier (`SpecialistEffects`).

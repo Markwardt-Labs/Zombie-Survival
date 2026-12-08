@@ -72,4 +72,13 @@ public enum ZombieKind : byte
 
     /// <summary>A brute gone lean and angry: not as tough, much faster, and each blow hits hard.</summary>
     Mauler = 24,
+
+    /// <summary>A small, fast zombie that comes in packs of three to five and bites hard for its size.</summary>
+    Swarmer = 25,
+
+    /// <summary>A bloated zombie that leaks gas as it walks and bursts in a cloud when it dies.</summary>
+    Miasma = 26,
+
+    /// <summary>A heavy, slow zombie in welded plate: it shrugs off most weapons and hits like a truck.</summary>
+    Juggernaut = 27,
 }

@@ -137,8 +137,8 @@ public class SixthWaveTests(Node testScene) : TestClass(testScene)
     public void FourPlacesHaveCharactersGreetingsAndStock()
     {
         string[] keys = ["apiary", "cobbler", "mill", "tinsmith"];
-        SpecialCatalog.All.Count.ShouldBe(36);
-        SpecialCatalog.All.Select(p => p.Id).Distinct().Count().ShouldBe(36);
+        SpecialCatalog.All.Count.ShouldBe(42);
+        SpecialCatalog.All.Select(p => p.Id).Distinct().Count().ShouldBe(42);
         foreach (string key in keys)
         {
             SpecialLocation place = SpecialCatalog.Find(key)!;

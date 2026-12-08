@@ -30,17 +30,17 @@ public static partial class AmbientLoops
         {
             Vector2 foot = prop.Position;
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
-            if (prop.Id == "fire_engine" && random.Chance(0.9f))
+            if (prop.Id == "fire_engine")
             {
                 float local = def.Width - 2f - 28f;
                 float left = prop.Flip ? foot.X + (def.Width / 2f) - local - 12f : foot.X - (def.Width / 2f) + local;
                 loops.Add(new AmbientLoop(AmbientLoopKind.EngineLights, new Vector2(MathF.Round(left), MathF.Round(foot.Y - 49f)), random.Int(1, 1000), prop.Flip, 0));
             }
-            else if (prop.Id == "tram_car" && random.Chance(0.7f))
+            else if (prop.Id == "tram_car")
             {
                 loops.Add(new AmbientLoop(AmbientLoopKind.TramSpark, new Vector2(MathF.Round(foot.X - 5f), MathF.Round(foot.Y - def.Height - 4f)), random.Int(1, 1000), false, 0));
             }
-            else if (prop.Id == "buoy_pile" && random.Chance(0.8f))
+            else if (prop.Id == "buoy_pile")
             {
                 loops.Add(new AmbientLoop(AmbientLoopKind.BuoyLight, new Vector2(MathF.Round(foot.X - 3f), MathF.Round(foot.Y - def.Height - 2f)), random.Int(1, 1000), false, 0));
             }

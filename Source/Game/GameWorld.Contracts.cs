@@ -426,6 +426,11 @@ public partial class GameWorld
             CountLiving("seventhjobs");
         }
 
+        if (job.Kind >= ContractKind.RationRun)
+        {
+            CountLiving("ninthjobs");
+        }
+
         SendLoot(peer, paid.Select(p => (p.Key, p.Value)).ToList());
         BroadcastCue("objective", 0.7f);
         hunted.Remove(job.Id);

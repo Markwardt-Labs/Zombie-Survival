@@ -43,7 +43,7 @@ public static partial class StreetSetPieces
     private static readonly HashSet<string> clutter = ["debris", "trash_bags", "trash_heap", "boxes_st", "cone", "tire_pile", "crate_pile", "barrels_st", "pallets_st", "fire_barrel", "cart_street", "bike_wreck", "mattress_st", "suitcase_st", "stroller", "bicycle", "trash_can", "car_wreck", "burned_car", "boat_hull", "truck", "car_van", "bench_wood", "bench", "planter", "flower_pots"];
 
     /// <summary>Props that carry painted text, which would read backwards if flipped.</summary>
-    private static readonly HashSet<string> lettered = ["garage_sale_table", "lemonade_stand", "factory_gate", "sandwich_board", "delivery_van", "city_bus", "billboard_ads", "drive_in_sign", "subway_entrance", "stock_ticker", "parking_gate", "coffee_cart", "field_kitchen"];
+    private static readonly HashSet<string> lettered = ["garage_sale_table", "lemonade_stand", "factory_gate", "sandwich_board", "delivery_van", "city_bus", "billboard_ads", "drive_in_sign", "subway_entrance", "stock_ticker", "parking_gate", "coffee_cart", "field_kitchen", "ambulance_boxy", "police_cruiser_suv", "police_van", "armored_carrier", "glass_bus_shelter", "garage_gate", "transit_map_board", "triage_sign", "barracks_sign", "yard_signs"];
 
     private static readonly string[] jamWrecks = ["car_wreck", "car_sedan", "car_van", "truck", "burned_car"];
 
@@ -124,7 +124,7 @@ public static partial class StreetSetPieces
 
     /// <summary>Returns every prop id the pass can place, so tests can check they exist and have painters.</summary>
     public static IEnumerable<string> Ids()
-        => pieces.Values.Concat(morePieces.Values).Concat(sixthPieces.Values).SelectMany(p => p).SelectMany(p => p.Parts.Select(x => x.Id)).Concat(extras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(moreExtras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(sixthExtras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(SeventhPieceProps()).Concat(EighthPieceProps()).Concat(seventhExtras.Values.SelectMany(e => e.Select(x => x.Id))).Distinct();
+        => pieces.Values.Concat(morePieces.Values).Concat(sixthPieces.Values).SelectMany(p => p).SelectMany(p => p.Parts.Select(x => x.Id)).Concat(extras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(moreExtras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(sixthExtras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(SeventhPieceProps()).Concat(EighthPieceProps()).Concat(NinthPieceProps()).Concat(seventhExtras.Values.SelectMany(e => e.Select(x => x.Id))).Distinct();
 
     /// <summary>Returns the pieces of a district.</summary>
     public static IReadOnlyList<Piece> PiecesOf(District district)
@@ -132,11 +132,11 @@ public static partial class StreetSetPieces
 
     /// <summary>Returns the names of every set piece of every district.</summary>
     public static IEnumerable<string> Names()
-        => pieces.Values.Concat(morePieces.Values).Concat(sixthPieces.Values).Concat(seventhPieces.Values).Concat(eighthPieces.Values).SelectMany(p => p.Select(x => x.Name)).Distinct();
+        => pieces.Values.Concat(morePieces.Values).Concat(sixthPieces.Values).Concat(seventhPieces.Values).Concat(eighthPieces.Values).Concat(ninthPieces.Values).SelectMany(p => p.Select(x => x.Name)).Distinct();
 
     /// <summary>Returns every piece of a district, the sixth round ones included (the plain list of a district stays as the guarantee pass saw it).</summary>
     public static IReadOnlyList<Piece> AllPiecesOf(District district)
-        => [.. PiecesOf(district), .. seventhPieces.GetValueOrDefault(district) ?? [], .. eighthPieces.GetValueOrDefault(district) ?? []];
+        => [.. PiecesOf(district), .. seventhPieces.GetValueOrDefault(district) ?? [], .. eighthPieces.GetValueOrDefault(district) ?? [], .. ninthPieces.GetValueOrDefault(district) ?? []];
 
     /// <summary>Places one or two set pieces of the district of a street and its single extra props.</summary>
     public static void Apply(ZoneInfo street, SeededRandom random, IReadOnlyCollection<float> keepClear, float limit)
@@ -235,7 +235,7 @@ public static partial class StreetSetPieces
         }
     }
 
-    private static bool TryPlace(ZoneInfo street, Piece piece, SeededRandom random, IReadOnlyCollection<float> keepClear, (float Top, float Bottom)? band, float end, float? at = null)
+    private static bool TryPlace(ZoneInfo street, Piece piece, SeededRandom random, IReadOnlyCollection<float> keepClear, (float Top, float Bottom)? band, float end, float? at = null, bool arrivalsOnly = false)
     {
         float width = piece.Width;
         float x = at ?? (random.Range(170f + (width / 2f), Math.Max(171f + (width / 2f), end - (width / 2f))) - piece.Shift);
@@ -246,7 +246,7 @@ public static partial class StreetSetPieces
         {
             StreetPropDef def = StreetPropCatalog.Get(part.Id);
             Vector2 foot = new(MathF.Round(x + part.Dx), MathF.Round(YOf(def, part.Row, random)));
-            if (!Fits(street, def, foot, keepClear, band, end, taken, sweep, out Rect2? blocker))
+            if (!Fits(street, def, foot, keepClear, band, end, taken, sweep, out Rect2? blocker, arrivalsOnly))
             {
                 // The first part is the heart of the piece; the others are dropped when a door, a gate or another prop is in their way, as long as half of them stand.
                 if (placed.Count == 0)
@@ -295,7 +295,7 @@ public static partial class StreetSetPieces
         return true;
     }
 
-    private static bool Fits(ZoneInfo street, StreetPropDef def, Vector2 foot, IReadOnlyCollection<float> keepClear, (float Top, float Bottom)? band, float end, List<Rect2> taken, List<StreetProp> sweep, out Rect2? blocker)
+    private static bool Fits(ZoneInfo street, StreetPropDef def, Vector2 foot, IReadOnlyCollection<float> keepClear, (float Top, float Bottom)? band, float end, List<Rect2> taken, List<StreetProp> sweep, out Rect2? blocker, bool arrivalsOnly = false)
     {
         blocker = null;
         float half = def.Width / 2f;
@@ -318,12 +318,15 @@ public static partial class StreetSetPieces
 
         // Doors open onto the sidewalk and the lane, so only props above the lane keep clear of them; every row keeps clear of the gates, where people arrive.
         float reach = (def.FootWidth / 2f) + 30f;
-        if ((foot.Y < laneTop + 4f && keepClear.Any(c => Math.Abs(c - foot.X) < reach)) || street.Gates.Any(g => Math.Abs(g.Position - foot.X) < reach + 14f))
+        Rect2 rect = Colliders.Of(def, foot);
+        bool gateNear = arrivalsOnly
+            ? street.Gates.Any(g => Math.Abs(g.Position - foot.X) < reach + 14f && rect.Grow(44f).HasPoint(street.Arrival(g)))
+            : street.Gates.Any(g => Math.Abs(g.Position - foot.X) < reach + 14f);
+        if ((foot.Y < laneTop + 4f && keepClear.Any(c => Math.Abs(c - foot.X) < reach)) || gateNear)
         {
             return false;
         }
 
-        Rect2 rect = Colliders.Of(def, foot);
         if (taken.Any(t => t.Grow(3f).Intersects(rect)))
         {
             return false;

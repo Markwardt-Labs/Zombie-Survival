@@ -44,6 +44,12 @@ public static class ArmorRules
         new("concealvest", ArmorSlot.Body, 0.17f, 95, 3),
         new("brigandine", ArmorSlot.Body, 0.26f, 140, 6),
         new("tireplate", ArmorSlot.Body, 0.22f, 160, 4),
+        new("motohelmet", ArmorSlot.Head, 0.14f, 85, 2),
+        new("bandana", ArmorSlot.Head, 0.02f, 32, 1),
+        new("balaclava", ArmorSlot.Head, 0.03f, 35, 1),
+        new("bomberjacket", ArmorSlot.Body, 0.12f, 75, 2),
+        new("lifevest", ArmorSlot.Body, 0.08f, 55, 1),
+        new("paddedvest", ArmorSlot.Body, 0.19f, 120, 3),
     ];
 
     /// <summary>Returns the armor definition of an item, or null when it cannot be worn.</summary>

@@ -35,7 +35,7 @@ public static partial class StreetPropCatalog
             New("gas_cylinder_rack", 50, 30, 50, 8),
             New("welding_cart", 36, 40, 32, 8),
             New("boiler_tank", 58, 66, 54, 14),
-            New("portal_crane", 92, 112, 90, 8),
+            New("portal_crane", 92, 112, 90, 8, any: true),
             New("buoy_pile", 40, 30, 38, 10),
             New("trailered_boat", 100, 48, 98, 16, road: true),
             New("piling_gulls", 36, 56, 32, 8),

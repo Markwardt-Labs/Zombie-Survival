@@ -55,6 +55,18 @@ internal static class PixelFont
         return cursor - x - scale;
     }
 
+    /// <summary>Moves a skip rule written for the whole name onto a shortened line of it, so a letter lost to ruin is the same letter on the board: the line is found inside the name at or after an offset, and when the shortening rewrote it (an abbreviation) no letter is skipped rather than the wrong one.</summary>
+    private static Func<int, bool>? Remap(Func<int, bool>? skip, string text, string line, int from)
+    {
+        if (skip == null || line == text)
+        {
+            return skip;
+        }
+
+        int at = text.IndexOf(line, Math.Min(from, text.Length), StringComparison.Ordinal);
+        return at < 0 ? null : i => skip(i + at);
+    }
+
     /// <summary>Draws text centered in a box, choosing double size if it fits, else wrapping to two lines.</summary>
     public static void DrawFit(FacadeCanvas canvas, string text, int x, int y, int width, int height, Color color, int maxScale = 2, Func<int, bool>? skip = null)
     {
@@ -73,7 +85,7 @@ internal static class PixelFont
         {
             // A board one line high is never cut or squeezed: the name is shortened to fit.
             string fitted = FacadeNames.Fit(text, width);
-            Draw(canvas, fitted, x + ((width - Measure(fitted)) / 2), y + ((height - Height) / 2), color, 1, skip);
+            Draw(canvas, fitted, x + ((width - Measure(fitted)) / 2), y + ((height - Height) / 2), color, 1, Remap(skip, text, fitted, 0));
             return;
         }
 
@@ -86,7 +98,7 @@ internal static class PixelFont
         if (split <= 0)
         {
             string single = FacadeNames.Fit(text, width);
-            Draw(canvas, single, x + ((width - Measure(single)) / 2), y + ((height - Height) / 2), color, 1, skip);
+            Draw(canvas, single, x + ((width - Measure(single)) / 2), y + ((height - Height) / 2), color, 1, Remap(skip, text, single, 0));
             return;
         }
 
@@ -94,8 +106,8 @@ internal static class PixelFont
         string second = FacadeNames.Fit(text[(split + 1)..], width);
         int gap = Math.Max(1, (height - (2 * Height)) / 3);
         int top = y + ((height - (2 * Height) - gap) / 2);
-        Draw(canvas, first, x + ((width - Measure(first)) / 2), top, color, 1, skip);
-        Draw(canvas, second, x + ((width - Measure(second)) / 2), top + Height + gap, color, 1, null);
+        Draw(canvas, first, x + ((width - Measure(first)) / 2), top, color, 1, Remap(skip, text[..split], first, 0));
+        Draw(canvas, second, x + ((width - Measure(second)) / 2), top + Height + gap, color, 1, Remap(skip, text, second, split + 1));
     }
 
     private static Dictionary<char, string[]> Build()

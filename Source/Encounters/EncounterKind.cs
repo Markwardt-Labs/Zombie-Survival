@@ -139,4 +139,24 @@ public enum EncounterKind : byte
 
     /// <summary>A cartwright's bench with half finished tools.</summary>
     CartwrightBench = 51,
+
+    EggBasket = 52,
+
+    PotatoSack = 53,
+
+    ButcherCrate = 54,
+
+    MillerBarrel = 55,
+
+    AbandonedTent = 56,
+
+    HunterCache = 57,
+
+    BoatLocker = 58,
+
+    SaddleBags = 59,
+
+    CookCart = 60,
+
+    HealerBasket = 61,
 }

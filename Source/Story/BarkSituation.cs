@@ -83,4 +83,22 @@ public enum BarkSituation
 
     /// <summary>A survivor speaks of what the players have done, by their standing.</summary>
     Deeds,
+
+    /// <summary>The base has a feast.</summary>
+    Feast,
+
+    /// <summary>The base sees off one of its own.</summary>
+    Funeral,
+
+    /// <summary>Two rivals at the base have words.</summary>
+    Fight,
+
+    /// <summary>Two friends at the base marry.</summary>
+    Wedding,
+
+    /// <summary>A survivor speaks about a friend at the base.</summary>
+    Friends,
+
+    /// <summary>A survivor speaks about a rival at the base.</summary>
+    Rivals,
 }

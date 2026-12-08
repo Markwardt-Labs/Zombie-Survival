@@ -86,4 +86,28 @@ public enum ContractKind : byte
 
     /// <summary>Take back something a looter left behind at a flagged spot; plays like a recovery.</summary>
     Reclaim = 27,
+
+    /// <summary>Bring in kitchen stores from the streets; plays like a fetch.</summary>
+    RationRun = 28,
+
+    /// <summary>Carry cooked dishes to an outpost; plays like a delivery.</summary>
+    SupperRun = 29,
+
+    /// <summary>Take back a hidden pantry; plays like a recovery.</summary>
+    PantryReclaim = 30,
+
+    /// <summary>A short watch at a flagged corner; plays like a hold.</summary>
+    QuietWatch = 31,
+
+    /// <summary>Knock on the doors of a district to see who still cooks; plays like a survey.</summary>
+    KitchenCanvass = 32,
+
+    /// <summary>The leader of a swarmer pack is wanted; plays like a hunt.</summary>
+    SwarmBounty = 33,
+
+    /// <summary>A gas bloated zombie is wanted; plays like a hunt.</summary>
+    GasBounty = 34,
+
+    /// <summary>A plated juggernaut is wanted; plays like a hunt.</summary>
+    PlateBounty = 35,
 }

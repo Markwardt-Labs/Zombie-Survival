@@ -162,6 +162,30 @@ public static class BaseProjects
     /// <summary>Gets the id of the salt box: a little salt pork with every harvest.</summary>
     public static readonly string SaltBox = "saltbox";
 
+    /// <summary>Gets the id of the hen house: a few eggs with every harvest.</summary>
+    public static readonly string HenHouse = "henhouse";
+
+    /// <summary>Gets the id of the potato bed: a few potatoes with every harvest.</summary>
+    public static readonly string PotatoBed = "potatobed";
+
+    /// <summary>Gets the id of the bake oven: a little flour with every harvest.</summary>
+    public static readonly string BakeOven = "bakeoven";
+
+    /// <summary>Gets the id of the cold larder: keeps food cool without a generator.</summary>
+    public static readonly string ColdLarder = "coldlarder";
+
+    /// <summary>Gets the id of the feast table: feasts come twice as often and lift the base more.</summary>
+    public static readonly string FeastTable = "feasttable";
+
+    /// <summary>Gets the id of the memorial: a funeral lifts the base a little.</summary>
+    public static readonly string Memorial = "memorial";
+
+    /// <summary>Gets the id of the bunk curtains: rivals have fewer fights.</summary>
+    public static readonly string BunkCurtains = "bunkcurtains";
+
+    /// <summary>Gets the id of the trade board: traders more often bring a special from their region.</summary>
+    public static readonly string TradeBoard = "tradeboard";
+
     /// <summary>Gets the id of the dog run: a companion dog sniffs out hidden stashes from a quarter further.</summary>
     public static readonly string DogRun = "dogrun";
 
@@ -247,6 +271,14 @@ public static class BaseProjects
         new() { Id = QuietRoom, Name = "Quiet Room", Requires = SourceKind.Materials, NeedsProject = RestCots, Optional = true, Threat = 0, Description = "A back room with rugs on the floor and felt on the door. Quiet days come more often.", Cost = new() { ["planks"] = 4, ["cloth"] = 6, ["nails"] = 2 } },
         new() { Id = PikeRack, Name = "Pike Rack", Requires = SourceKind.LightWeapons, NeedsProject = TrainingYard, Optional = true, Threat = 0, Description = "Long poles in a rack by the gate. Guards hold the gate with reach (defense +2).", Cost = new() { ["planks"] = 4, ["scrap"] = 4, ["rope"] = 2, ["nails"] = 3 }, Defense = 2 },
         new() { Id = HerbLoft, Name = "Herb Loft", Requires = SourceKind.Medicine, NeedsProject = ApothecaryShelf, Optional = true, Threat = 0, Description = "Bunches hung to dry under the roof. A little chamomile with every harvest.", Cost = new() { ["planks"] = 3, ["cloth"] = 3, ["glass"] = 2, ["rope"] = 1 } },
+        new() { Id = HenHouse, Name = "Hen House", Requires = SourceKind.Food, NeedsProject = Garden, Optional = true, Threat = 0, Description = "A coop of scrap wood and wire mesh. A few eggs with every harvest.", Cost = new() { ["planks"] = 4, ["nails"] = 3, ["rope"] = 1, ["cloth"] = 1 } },
+        new() { Id = PotatoBed, Name = "Potato Bed", Requires = SourceKind.Food, NeedsProject = Garden, Optional = true, Threat = 0, Description = "Heaped rows of dark earth along the wall. A few potatoes with every harvest.", Cost = new() { ["planks"] = 4, ["scrap"] = 3, ["cloth"] = 2 } },
+        new() { Id = BakeOven, Name = "Bake Oven", Requires = SourceKind.Food, NeedsProject = Kitchen, Optional = true, Threat = 0, Description = "A brick oven and a wooden trough. A little flour with every harvest.", Cost = new() { ["planks"] = 3, ["bricks"] = 4, ["scrap"] = 3 } },
+        new() { Id = ColdLarder, Name = "Cold Larder", Requires = SourceKind.Food, NeedsProject = RootCellar, Optional = true, Threat = 0, Description = "Stone shelves, wet sacking and a vent to the north. Eggs, bacon and dishes keep cool without a generator.", Cost = new() { ["planks"] = 4, ["bricks"] = 3, ["cloth"] = 2 } },
+        new() { Id = FeastTable, Name = "Feast Table", Requires = SourceKind.Food, NeedsProject = HearthRoom, Optional = true, Threat = 0, Description = "A long table with benches by the hearth. Feasts come twice as often and lift the base a little more.", Cost = new() { ["planks"] = 5, ["nails"] = 3, ["cloth"] = 3 } },
+        new() { Id = Memorial, Name = "Memorial", Requires = SourceKind.Materials, NeedsProject = QuietRoom, Optional = true, Threat = 0, Description = "A shelf of candles and names. A funeral at the base lifts the others a little.", Cost = new() { ["planks"] = 3, ["rope"] = 2, ["scrap"] = 2 } },
+        new() { Id = BunkCurtains, Name = "Bunk Curtains", Requires = SourceKind.Materials, NeedsProject = BunkRoom, Optional = true, Threat = 0, Description = "Sheets on a wire along the bunks. Rivals have fewer fights.", Cost = new() { ["cloth"] = 6, ["rope"] = 2, ["nails"] = 2 } },
+        new() { Id = TradeBoard, Name = "Trade Board", Requires = SourceKind.Communications, NeedsProject = MarketStall, Optional = true, Threat = 0, Description = "A board of chalk prices by the stall. Traders more often bring a special from their region.", Cost = new() { ["planks"] = 4, ["nails"] = 3, ["scrap"] = 3 } },
         new() { Id = BeaconTower, Name = "Beacon Tower", Requires = SourceKind.HeavyConstruction, Description = "The tower of the beacon. A huge project that draws raiders.", Cost = new() { ["bricks"] = 12, ["sheet"] = 7, ["scrap"] = 14, ["gears"] = 6 }, Threat = 4 },
         new() { Id = SirenArray, Name = "Siren Array", Requires = SourceKind.AlarmHardware, Description = "The siren and signal of the beacon. A huge project that draws raiders.", Cost = new() { ["electronics"] = 8, ["wire"] = 8, ["gears"] = 5, ["sheet"] = 3 }, Threat = 4 },
         new() { Id = BeaconLink, Name = "Beacon Power Link", Requires = SourceKind.BeaconPower, Description = "Feeds the beacon its power. A huge project that draws raiders.", Cost = new() { ["electronics"] = 8, ["wire"] = 8, ["battery"] = 8, ["fittings"] = 5 }, Threat = 4 },
@@ -254,6 +286,9 @@ public static class BaseProjects
 
     /// <summary>Gets the ids of the optional projects of the seventh wave.</summary>
     public static IReadOnlyList<string> SeventhIds { get; } = [DryingRack, CiderPress, SaltBox, DogRun, Gatehouse, QuietRoom, PikeRack, HerbLoft];
+
+    /// <summary>Gets the ids of the optional projects of the ninth wave.</summary>
+    public static IReadOnlyList<string> NinthIds { get; } = [HenHouse, PotatoBed, BakeOven, ColdLarder, FeastTable, Memorial, BunkCurtains, TradeBoard];
 
     /// <summary>Returns the number of built beacon parts: tower, siren array and power link.</summary>
     public static int BeaconCount(IEnumerable<string> built)

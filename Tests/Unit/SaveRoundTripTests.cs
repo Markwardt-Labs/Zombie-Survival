@@ -149,4 +149,28 @@ public class SaveRoundTripTests(Node testScene) : TestClass(testScene)
         back.Count.ShouldBe(1);
         back[0].ShouldBe(spot);
     }
+
+    [Test]
+    public void TheNinthRoundItemsKindsAndSurvivorsSurviveTheJsonRoundTrip()
+    {
+        ProgressStats stats = new();
+        stats.AddKill(ZombieKind.Swarmer);
+        stats.AddKill(ZombieKind.Miasma);
+        stats.AddKill(ZombieKind.Juggernaut);
+        ProgressStats loaded = new();
+        loaded.Load(Again(stats.ToData()));
+        loaded.KindKills[ZombieKind.Swarmer].ShouldBe(1);
+        loaded.KindKills[ZombieKind.Miasma].ShouldBe(1);
+        loaded.KindKills[ZombieKind.Juggernaut].ShouldBe(1);
+
+        InventoryData bag = new() { Slots = [.. ItemCatalogNinth.All.Take(12).Select(i => ItemStack.Create(i.Id, 1))] };
+        InventoryData back = Again(bag);
+        back.Slots.Select(i => i!.Id).ShouldBe(bag.Slots.Select(i => i!.Id));
+
+        SurvivorData data = new() { Members = [new SurvivorMember { Id = 3, Name = "Ann", Missed = 2, Personality = "Sociable" }, new SurvivorMember { Id = 4, Name = "Bo" }] };
+        SurvivorRoster roster = new(new CampaignState(new Dictionary<SourceKind, int>(), id => new Vector2(id * 100f, 0f)));
+        roster.Load(Again(data));
+        roster.Find(3)!.Missed.ShouldBe(2);
+        RelationRules.Between(4, 3, TemperamentRules.Of("Sociable"), 4, Temperament.Even).ShouldBe(RelationRules.Between(4, 4, Temperament.Even, 3, TemperamentRules.Of("Sociable")));
+    }
 }

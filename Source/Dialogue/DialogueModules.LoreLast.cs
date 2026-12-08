@@ -31,6 +31,7 @@ internal static partial class DialogueModules
             .Choice("Who watches who.", "lore.factions", when: Req.Group(3))
             .Choice("Ten days at a time.", "lore.tendays", when: Req.Group(2))
             .Choice("The days after.", "lore.afterward", when: Req.Any(Req.Beacon(BeaconPhase.Won), Req.Group(3)))
+            .Choice("The kitchen and the company.", "lore.ninth")
             .Choice("Back", "lore.late");
         AddLoreNode(b, "lore.reach", "A pike pole or a pitchfork reaches past a bat. Use them from a doorway or a gap and the dead come one at a time. In the open, with a crowd, a short blade is quicker.", [
             (Req.Skill(SkillKind.Melee, 3), "You hold a pole the right way, low in the hand. Keep the point at the chest and never at the head."),

@@ -105,6 +105,24 @@ public partial class GameWorld
         stats[PlayStat.AshenRank] = AshenRank;
         stats[PlayStat.SeventhProjects] = BaseProjects.SeventhIds.Count(Campaign.HasProject);
         stats[PlayStat.SeventhJobs] = LivingCount("seventhjobs");
+        stats[PlayStat.SeventhPlaces] = KnownPlaces().Count(p => p.Location.Id is >= 30 and <= 35 && RumorCatalog.Rank(p.Stage) >= 1);
+        stats[PlayStat.NinthArms] = ItemCatalogNinth.HeldIds.Count(Discoveries.HasSeen);
+        stats[PlayStat.NinthWear] = ItemCatalogNinth.ArmorIds.Count(Discoveries.HasSeen);
+        stats[PlayStat.NinthGear] = ItemCatalogNinth.GearIds.Count(Discoveries.HasSeen);
+        stats[PlayStat.NinthDishes] = ItemCatalogNinth.DishIds.Count(Discoveries.HasSeen);
+        stats[PlayStat.NinthRemedies] = ItemCatalogNinth.RemedyIds.Count(Discoveries.HasSeen);
+        stats[PlayStat.Cooked] = LivingCount("cooked");
+        stats[PlayStat.Feasts] = LivingCount("feasts");
+        stats[PlayStat.Funerals] = LivingCount("funerals");
+        stats[PlayStat.Weddings] = LivingCount("weddings");
+        stats[PlayStat.SwarmersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Swarmer);
+        stats[PlayStat.MiasmasKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Miasma);
+        stats[PlayStat.JuggernautsKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Juggernaut);
+        stats[PlayStat.NinthFinds] = LivingCount("ninthfinds");
+        stats[PlayStat.NinthCues] = LivingCount("ninthcues");
+        stats[PlayStat.NinthJobs] = LivingCount("ninthjobs");
+        stats[PlayStat.NinthPlaces] = KnownPlaces().Count(p => p.Location.Id is >= 36 and <= 41 && RumorCatalog.Rank(p.Stage) >= 1);
+        stats[PlayStat.NinthProjects] = BaseProjects.NinthIds.Count(Campaign.HasProject);
         int marks = 0;
         int mech = 0;
         foreach (PlayerActor player in Players.Values)
@@ -145,5 +163,5 @@ public partial class GameWorld
 
     /// <summary>Returns the offers of a trader for a visit: the base deals, the discount of the contract level, then the day's wobble, scarcity, bulk and standing.</summary>
     private List<TradeOffer> PricedOffers(int visit, District district)
-        => TradeMarket.Reprice(ContractRules.Discount(TradePlan.Offers(Seed, visit, district), Contracts.Level), Seed, DayNumber, market, CurrentStanding);
+        => TradeMarket.Reprice(ContractRules.Discount(TradePlan.Offers(Seed, visit, district, DayNumber, TraderStock.Chance(Campaign.HasProject(BaseProjects.TradeBoard), SpecialistEffects.SpecialsBonus(HasSpecialist(Specialist.Scout)))), Contracts.Level), Seed, DayNumber, market, CurrentStanding);
 }

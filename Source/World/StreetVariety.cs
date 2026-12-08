@@ -159,6 +159,10 @@ public static class StreetVariety
         return true;
     }
 
+    /// <summary>Swaps one prop of a street for another when the new one fits where the old stood, under the same rules as the variety pass.</summary>
+    internal static bool TrySwapProp(ZoneInfo street, int index, string id, IReadOnlyCollection<float> keepClear, float limit)
+        => TrySwap(street, index, id, keepClear, DistrictStyles.Of(street.District)?.FreeBand, Math.Min(street.Width - 180f, limit));
+
     private static bool TrySwap(ZoneInfo street, int index, string id, IReadOnlyCollection<float> keepClear, (float Top, float Bottom)? band, float end)
     {
         StreetProp old = street.StreetProps[index];

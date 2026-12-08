@@ -52,3 +52,7 @@ Patrol, Bounty, Resupply, Stakeout and Cache play by the survey, hunt, fetch, ho
 ## Seventh wave jobs
 
 Six more kinds that play by older rules (`ContractRules.Mechanic`): Canvass (three doors, a survey), Cull (a large count in a district, a clearing), Haul (a big stack of building stock to a board, a fetch), Vigil (a long watch at a flagged spot, a hold), Courier (a parcel to an outpost within a day, a delivery) and Reclaim (a looter's stash, a recovery). They count as `PlayStat.SeventhJobs` when handed in.
+
+## Ninth wave jobs
+
+Eight job kinds (ration run, supper run, pantry reclaim, quiet watch, kitchen canvass, swarm bounty, gas bounty, plate bounty) map onto the existing fetch, deliver, recover, hold, survey and hunt mechanics (`ContractRules.Mechanic`) and open with the groups (supper, pantry and canvass at 2, swarm at 3, gas at 4, plate at 5). The text is in `ContractTextNinth`; turn-ins count for `ninthjobs`.

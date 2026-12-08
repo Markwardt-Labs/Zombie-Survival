@@ -14,7 +14,8 @@ internal static partial class AmbientLoopArt
             AmbientLoopKind.RoofSteam => RoofSteam(frame),
             AmbientLoopKind.Weathervane => Weathervane(frame),
             AmbientLoopKind.HangingLantern => HangingLantern(frame),
-            _ => BuoyLight(frame),
+            AmbientLoopKind.BuoyLight => BuoyLight(frame),
+            _ => PaintNinth(kind, frame),
         };
 
     private static void Puffs(PixelCanvas c, int frame, int x, int baseY, Color color, int count)

@@ -239,4 +239,55 @@ public enum PlayStat
 
     /// <summary>Projects of the seventh wave built.</summary>
     SeventhProjects,
+
+    /// <summary>New weapons of the ninth wave held.</summary>
+    NinthArms,
+
+    /// <summary>New armor of the ninth wave held.</summary>
+    NinthWear,
+
+    /// <summary>New gear of the ninth wave held.</summary>
+    NinthGear,
+
+    /// <summary>Dishes of the ninth wave held.</summary>
+    NinthDishes,
+
+    /// <summary>Remedies of the ninth wave held.</summary>
+    NinthRemedies,
+
+    /// <summary>Dishes cooked at a kitchen.</summary>
+    Cooked,
+
+    /// <summary>Feasts held at the base.</summary>
+    Feasts,
+
+    /// <summary>Funerals held at the base.</summary>
+    Funerals,
+
+    /// <summary>Weddings held at the base.</summary>
+    Weddings,
+
+    /// <summary>Swarmers killed.</summary>
+    SwarmersKilled,
+
+    /// <summary>Miasmas killed.</summary>
+    MiasmasKilled,
+
+    /// <summary>Juggernauts killed.</summary>
+    JuggernautsKilled,
+
+    /// <summary>Finds of the ninth wave searched.</summary>
+    NinthFinds,
+
+    /// <summary>Cues of the ninth wave witnessed.</summary>
+    NinthCues,
+
+    /// <summary>Jobs of the ninth wave handed in.</summary>
+    NinthJobs,
+
+    /// <summary>Places of the ninth wave visited.</summary>
+    NinthPlaces,
+
+    /// <summary>Projects of the ninth wave built.</summary>
+    NinthProjects,
 }

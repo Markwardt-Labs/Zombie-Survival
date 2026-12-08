@@ -305,8 +305,8 @@ public class SeventhWaveTests(Node testScene) : TestClass(testScene)
             ItemCatalog.Exists(PlaceOffers.Gift(service).Item).ShouldBeTrue();
         }
 
-        SpecialCatalog.All.Skip(30).Select(l => l.Id).ShouldBe([30, 31, 32, 33, 34, 35]);
-        SpecialCatalog.All.Skip(30).ShouldAllBe(l => PlaceGreetings.Of(l.Key) != null);
+        SpecialCatalog.All.Skip(30).Take(6).Select(l => l.Id).ShouldBe([30, 31, 32, 33, 34, 35]);
+        SpecialCatalog.All.Skip(30).Take(6).ShouldAllBe(l => PlaceGreetings.Of(l.Key) != null);
     }
 
     [Test]

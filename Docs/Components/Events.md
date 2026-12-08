@@ -53,3 +53,7 @@ Seven world cues (`WorldCues`: flare arc, train horn, shutter slam, glass crash,
 ## Seventh wave cues
 
 Eight noises in `WorldCues.Seventh`, chosen like the sixth wave cues with no announcement: a hymn, a shift whistle, a string of firecrackers, a falling scaffold, a radio song, a dropped pack, a collapsing roof and a rattling cart. They count as `seventhcues`. Clothing that suits a timed weather (warm in a cold snap, cool in a heat wave, rain gear in a storm) counts as dressed.
+
+## Ninth wave cues
+
+Ten noises in `WorldCues.Ninth` (a buoy bell, a gate clang, a fiddle, a creaking tower, a crumbling chimney, a wing clap, a school bell, a stuck horn, a rattling can, an owl), announced like the seventh wave cues with no text; each counts for the `ninthcues` feat counter. The base events (toast, funeral bell, scuffle, wedding chime) are cues played at dawn by `BaseEventRules`.

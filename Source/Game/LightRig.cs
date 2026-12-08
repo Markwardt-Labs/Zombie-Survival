@@ -27,6 +27,27 @@ public sealed partial class LightRig : Node2D
     /// <summary>Gets the share of outdoor light the weather leaves, as a color; the sky multiplies by it because the scene ambient is divided out of it.</summary>
     public Color SkyWeather => new(weatherTint.R * (1f - weatherGloom), weatherTint.G * (1f - weatherGloom), weatherTint.B * (1f - weatherGloom));
 
+    /// <summary>Gets how strong the lightning bolt in the sky is, from zero (none) to one.</summary>
+    public float Bolt { get; private set; }
+
+    /// <summary>Gets which bolt shape is shown.</summary>
+    public int BoltVariant { get; private set; }
+
+    /// <summary>Gets where across the sky the bolt strikes, from zero to one.</summary>
+    public float BoltPlace { get; private set; }
+
+    /// <summary>Gets how visible the rainbow is, from zero (none) to one.</summary>
+    public float Rainbow { get; private set; }
+
+    /// <summary>Sets the lightning bolt and the rainbow of the sky.</summary>
+    public void SetSkyEffects(float bolt, int variant, float place, float rainbow)
+    {
+        Bolt = bolt;
+        BoltVariant = variant;
+        BoltPlace = place;
+        Rainbow = rainbow;
+    }
+
     /// <summary>Gets the ambient tint now applied to the world.</summary>
     public Color Ambient => modulate.Color;
 

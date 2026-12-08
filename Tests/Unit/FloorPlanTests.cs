@@ -147,7 +147,8 @@ public class FloorPlanTests(Node testScene) : TestClass(testScene)
     private static int ReachableSections(ZoneInfo floor, BuildingInfo building)
     {
         NavGrid grid = new(floor);
-        GateInfo? front = floor.Gates.FirstOrDefault(g => g.Kind == GateKind.FrontDoor);
+        // The ground floor is entered by the front door and the upper ones by the stairs, so a start in the middle of a room cannot land inside a closed pocket of furniture.
+        GateInfo? front = floor.Gates.FirstOrDefault(g => g.Kind == GateKind.FrontDoor) ?? floor.Gates.FirstOrDefault(g => g.Kind == GateKind.StairsDown);
         Vector2 start = front != null ? floor.Arrival(front) : new Vector2((floor.Sections[0].X0 + floor.Sections[0].X1) / 2f, ((floor.Sections[0].Y0 + floor.Sections[0].Y1) / 2f) + 20f);
         int count = 0;
         foreach (RoomSection section in floor.Sections)

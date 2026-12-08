@@ -54,3 +54,7 @@ A "Still more." choice on the third page leads to `lore.deep` with 15 topics (`D
 ## Seventh wave lore and rumors
 
 `lore.last` (reached from `lore.late` with "One more handful") holds 15 topics: reach and quiet weapons, heavy blows, coats, oilskins, heat, plate that rings, stimulants, syrups, wise dogs, quiet days, inspections, factions, the ten day rhythm and the days after the beacon. Three more rumors point at real features of the world: a hidden stash (the nearest unfound), the dark of the subway and the manor. Six new places add six service trees (`AddSeventhService`).
+
+## Ninth page of lore
+
+`lore.ninth` is reached from the seventh page and holds 15 topics (`DialogueModules.NinthTopics`): eggs, potatoes, flour, bacon, spoilage, cold keeping, dishes, the camp stove, quiet feet, swarms, gas, the heavy dead, kitchen cures, feasts and the people of the base. Each waits for an item in the bag, a state of the base or group 3.

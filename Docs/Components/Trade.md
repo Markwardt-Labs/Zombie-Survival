@@ -25,3 +25,7 @@ The campfire kit (`ItemCatalogTrade`, made at a base from 3 planks, 2 cloth and 
 ## Moving prices and standing
 
 `TradeMarket` reprices every visit's offers (`GameWorld.PricedOffers`, after the contract discount): a daily wobble per item of at most 10 percent either way (fixed by the world seed and the day), up to 10 percent more when the players bought the item lately and up to 10 percent off what is asked when they sold it lately (`MarketMemory`, which fades one unit a day), 5 percent off a deal of three goods or more, the standing cut, and the stock rotated by one up or down inside 1 to 4 (the rare offer is exempt). The factor stays in 0.8 to 1.25 and a deal never asks for less than the goods are worth. `Standing` (reputation, survivors, guardians killed, raids repelled, outposts held, five tiers) cuts prices by up to a tenth, makes traders and place keepers greet the players more warmly and sets the dialogue flags `standing.*` and `deed.*`. The journal keeps the last 60 deals of the local player (`BarterLog`: day, who, what was got and what was paid, nothing about what was not bought).
+
+## Regional specials
+
+`TraderStock` gives each district three goods of its region. `TradePlan.Offers(seed, visit, district, day, chance)` appends one of them as a regular deal (never twice, never the rare deal) with the chance `TraderStock.Chance` (45 percent, 20 more with a trade board, 15 more with a scout); the good turns over every two days. The host prices it with the rest (`GameWorld.PricedOffers`), so all machines see the same list.

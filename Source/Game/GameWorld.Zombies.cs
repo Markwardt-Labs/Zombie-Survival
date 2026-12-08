@@ -226,6 +226,7 @@ public partial class GameWorld
 
             ZombieActor zombie = SpawnZombie(RollKind(ZombieSetting.Street, anchor.Zone), anchor.Zone, point.Value);
             zombie.Aggro = true;
+            SpawnPack(zombie, true);
         }
     }
 
@@ -248,6 +249,20 @@ public partial class GameWorld
         ZombieActor zombie = SpawnZombie(RollKind(ZombieSetting.Horde, street), street, point.Value);
         zombie.Aggro = true;
         zombie.Horde = true;
+        SpawnPack(zombie, true);
+    }
+
+    // Brings the rest of a pack along with its lead, a few steps apart (host only).
+    private void SpawnPack(ZombieActor lead, bool aggro)
+    {
+        int size = ZombieRoster.PackSize(lead.Kind, spawnRandom.Float());
+        for (int i = 1; i < size; i++)
+        {
+            Vector2 offset = new(spawnRandom.Range(-34f, 34f), 0f);
+            ZombieActor mate = SpawnZombie(lead.Kind, lead.Zone, lead.Position + offset);
+            mate.Aggro = aggro;
+            mate.Horde = lead.Horde;
+        }
     }
 
     /// <summary>Creates a zombie on the host.</summary>
@@ -479,7 +494,7 @@ public partial class GameWorld
         kills++;
         NoteKill(zombie.Kind);
         BroadcastSound("die", zombie.Zone, zombie.Position);
-        if (zombie.Kind is ZombieKind.Bloater or ZombieKind.Rotter)
+        if (zombie.Kind is ZombieKind.Bloater or ZombieKind.Rotter or ZombieKind.Miasma)
         {
             SpawnHazard(HazardKind.Gas, zombie.Zone, zombie.Position);
             if (zombie.Kind == ZombieKind.Rotter)

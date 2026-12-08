@@ -321,6 +321,7 @@ public class DiscoveryTests(Node testScene) : TestClass(testScene)
         string start = string.Join('\n', KeyBindings.PauseHints(Label, action => DiscoveryRules.ActionUnlocked(action, found)));
         start.ShouldContain("Move  WASD");
         start.ShouldContain("Interact  G");
+        start.ShouldContain("Open or close door  Z");
         start.ShouldContain("Inventory  Z");
         start.ShouldContain("Pause  Esc");
         foreach (string hidden in new[] { "Sprint", "Flashlight", "Barricade", "Push furniture", "Heal", "Items", "Map", "People", "Skills", "Journal", "Reload", "Party" })

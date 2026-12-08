@@ -3,13 +3,13 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>The full screen epilogue after the final raid: a dark overlay, the title, the text rolling upward and two buttons.</summary>
 public sealed partial class EndingScreen : Control
 {
-    private static readonly float ViewTop = 62f;
+    private static readonly float viewTop = 62f;
 
-    private static readonly float ViewHeight = 230f;
+    private static readonly float viewHeight = 230f;
 
-    private static readonly float ViewWidth = 480f;
+    private static readonly float viewWidth = 480f;
 
-    private static readonly float ScrollSpeed = 24f;
+    private static readonly float scrollSpeed = 24f;
 
     private readonly ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, VerticalScrollMode = ScrollContainer.ScrollMode.ShowNever };
 
@@ -31,12 +31,12 @@ public sealed partial class EndingScreen : Control
         title.Position = new Vector2(0, 14);
         title.Size = new Vector2(640, 40);
         stage.AddChild(title);
-        scroll.Position = new Vector2((640f - ViewWidth) / 2f, ViewTop);
-        scroll.Size = new Vector2(ViewWidth, ViewHeight);
+        scroll.Position = new Vector2((640f - viewWidth) / 2f, viewTop);
+        scroll.Size = new Vector2(viewWidth, viewHeight);
         scroll.AddChild(BuildContent(epilogue));
         stage.AddChild(scroll);
-        stage.AddChild(Edge(ViewTop, false));
-        stage.AddChild(Edge(ViewTop + ViewHeight - 28f, true));
+        stage.AddChild(Edge(viewTop, false));
+        stage.AddChild(Edge(viewTop + viewHeight - 28f, true));
         Button keep = UiKit.Button("Keep playing", keepPlaying, 150, 30);
         keep.Position = new Vector2(150, 312);
         stage.AddChild(keep);
@@ -48,7 +48,7 @@ public sealed partial class EndingScreen : Control
     /// <summary>Gets how far the text has rolled, from 0 at the start to 1 at the end of the credits.</summary>
     public float Progress => MaxScroll <= 0f ? 1f : Math.Clamp(position / MaxScroll, 0f, 1f);
 
-    private float MaxScroll => Math.Max(0f, (scroll.GetChild<Control>(0).GetCombinedMinimumSize().Y) - ViewHeight);
+    private float MaxScroll => Math.Max(0f, (scroll.GetChild<Control>(0).GetCombinedMinimumSize().Y) - viewHeight);
 
     /// <summary>Jumps the text to a place, from 0 to 1, for automated runs.</summary>
     public void SeekTo(float fraction)
@@ -74,7 +74,7 @@ public sealed partial class EndingScreen : Control
             position = scroll.ScrollVertical;
         }
 
-        position = Math.Min(MaxScroll, position + (ScrollSpeed * dt));
+        position = Math.Min(MaxScroll, position + (scrollSpeed * dt));
         scroll.ScrollVertical = (int)position;
     }
 
@@ -97,9 +97,9 @@ public sealed partial class EndingScreen : Control
 
     private static Control BuildContent(Epilogue epilogue)
     {
-        VBoxContainer box = new() { CustomMinimumSize = new Vector2(ViewWidth, 0) };
+        VBoxContainer box = new() { CustomMinimumSize = new Vector2(viewWidth, 0) };
         box.AddThemeConstantOverride("separation", 10);
-        box.AddChild(new Control { CustomMinimumSize = new Vector2(0, ViewHeight - 40f) });
+        box.AddChild(new Control { CustomMinimumSize = new Vector2(0, viewHeight - 40f) });
         foreach (string line in epilogue.Lines)
         {
             box.AddChild(Wrapped(line, 14, UiKit.Text));
@@ -128,7 +128,7 @@ public sealed partial class EndingScreen : Control
             box.AddChild(Wrapped(credit, 12, UiKit.Muted));
         }
 
-        box.AddChild(new Control { CustomMinimumSize = new Vector2(0, ViewHeight - 40f) });
+        box.AddChild(new Control { CustomMinimumSize = new Vector2(0, viewHeight - 40f) });
         return box;
     }
 
@@ -136,7 +136,7 @@ public sealed partial class EndingScreen : Control
     {
         Label label = UiKit.Label(text, size, color, false, HorizontalAlignment.Center);
         label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        label.CustomMinimumSize = new Vector2(ViewWidth, 0);
+        label.CustomMinimumSize = new Vector2(viewWidth, 0);
         return label;
     }
 }

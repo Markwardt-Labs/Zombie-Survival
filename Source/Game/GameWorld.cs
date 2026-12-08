@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>The running game: city, interiors, players, zombies and the rules that tie them together. Hosts simulate, clients mirror.</summary>
-public partial class GameWorld : Node2D
+public sealed partial class GameWorld : Node2D
 {
     private readonly GameSession session;
 
@@ -255,7 +255,7 @@ public partial class GameWorld : Node2D
     {
         if (!doors.TryGetValue(doorId, out DoorState? door))
         {
-            if (City.DoorwayOf(doorId) is { } found)
+            if (City.DoorwayOf(doorId) != null)
             {
                 door = new DoorState(doorwayHealth) { Open = StartsOpen(doorId) };
                 doors[doorId] = door;

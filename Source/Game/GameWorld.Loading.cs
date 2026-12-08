@@ -17,7 +17,7 @@ public partial class GameWorld
     private readonly List<(int Peer, string Name, string Look)> pendingJoins = [];
 
     /// <summary>The frame rate cap while the loading screen shows, so a nearly empty screen does not take a core from the worker threads (most of all with software rendering).</summary>
-    private static readonly int LoadingFps = 30;
+    private static readonly int loadingFps = 30;
 
     private int loadingMaxFps = -1;
 
@@ -31,7 +31,7 @@ public partial class GameWorld
         if (loadingMaxFps < 0)
         {
             loadingMaxFps = Engine.MaxFps;
-            Engine.MaxFps = LoadingFps;
+            Engine.MaxFps = loadingFps;
         }
 
         LoadProgress progress = new();
@@ -184,7 +184,8 @@ public partial class GameWorld
                 AddLocalPlayer();
                 StartHostSystems();
             }
-        }));
+        }
+        ));
         return steps;
     }
 

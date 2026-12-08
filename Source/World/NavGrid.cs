@@ -46,6 +46,27 @@ public sealed class NavGrid
         }
     }
 
+    private NavGrid(NavGrid source)
+    {
+        zone = source.zone;
+        origin = source.origin;
+        columns = source.columns;
+        rows = source.rows;
+        walkable = (bool[])source.walkable.Clone();
+    }
+
+    /// <summary>Returns a copy of the grid with more blockers closed, to ask whether they would cut the zone in two without changing the zone.</summary>
+    public NavGrid WithBlockers(IEnumerable<Rect2> extra)
+    {
+        NavGrid copy = new(this);
+        foreach (Rect2 blocker in extra)
+        {
+            copy.Close(zone.BodyReach(blocker));
+        }
+
+        return copy;
+    }
+
     private void Close(Rect2 rect)
     {
         int x0 = Math.Max(0, (int)Math.Ceiling(((rect.Position.X - origin.X) / cell) - 0.5f));

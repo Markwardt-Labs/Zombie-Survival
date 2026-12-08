@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Character creation and customization: a live preview next to the choices of body, skin, hair, headwear and clothes.</summary>
-public partial class CharacterEditor : BoxContainer
+public sealed partial class CharacterEditor : BoxContainer
 {
     private readonly Action<SurvivorLook> changed;
 

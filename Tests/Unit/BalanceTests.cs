@@ -1,9 +1,8 @@
-#if DEBUG
 namespace Markwardt.ZombieSurvival;
 
 public class BalanceTests(Node testScene) : TestClass(testScene)
 {
-    private static readonly Lazy<LootSurvey> survey = new(() => LootSurvey.Build([12345, 7], 9000));
+    private static readonly Lazy<LootSurvey> survey = new(() => LootSurvey.Build(BalanceReport.Seeds, 9000));
 
     private static readonly float slack = 0.12f;
 
@@ -161,4 +160,3 @@ public class BalanceTests(Node testScene) : TestClass(testScene)
         EconomyModel.Run(survey.Value).Milestones.Select(m => m.Minute).ShouldBe(EconomyModel.Run(survey.Value).Milestones.Select(m => m.Minute));
     }
 }
-#endif

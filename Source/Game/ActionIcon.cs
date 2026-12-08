@@ -3,6 +3,7 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>The picture of an action in the marker over an interaction target. Each value is a verb the player does, not the object it is done to.</summary>
 public enum ActionIcon
 {
+    /// <summary>No icon.</summary>
     None = 0,
 
     /// <summary>A door ajar: open a door.</summary>

@@ -11,7 +11,7 @@ public enum HazardKind : byte
 }
 
 /// <summary>A cloud of gas or a patch of fire that lasts a few seconds. Every machine draws it; only the host uses it to hurt players.</summary>
-public partial class HazardPatch : Node2D
+public sealed partial class HazardPatch : Node2D
 {
     private readonly int seed;
 

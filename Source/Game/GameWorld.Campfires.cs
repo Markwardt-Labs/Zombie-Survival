@@ -26,10 +26,6 @@ public partial class GameWorld
     public Vector2 CampfireDeflect(int zone, Vector2 position, Vector2 direction)
         => campfires.Count == 0 ? direction : CampfireRules.Deflect(position, direction, campfires.Where(f => f.Zone == zone).Select(f => f.Position));
 
-    /// <summary>Lights a campfire at once at a place of a street, for automated runs.</summary>
-    public void DebugCampfire(int zone, Vector2 position)
-        => HostAddCampfire(zone, position);
-
     /// <summary>Spawns a walker that wanders about, not hunting anybody, for automated runs.</summary>
     public ZombieActor DebugWanderer(int zone, Vector2 position)
         => SpawnZombie(ZombieKind.Walker, zone, position);

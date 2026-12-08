@@ -6,7 +6,7 @@ public interface IEncounter
     /// <summary>Gets the kind this implements.</summary>
     EncounterKind Kind { get; }
 
-    /// <summary>Gets the name used in banners and docs.</summary>
+    /// <summary>Gets the name used in docs and logs.</summary>
     string Name { get; }
 
     /// <summary>Returns how likely the kind is in a street of a district; zero means never.</summary>

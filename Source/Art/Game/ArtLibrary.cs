@@ -63,18 +63,6 @@ public static class ArtLibrary
         }
     }
 
-    /// <summary>Gets how many background paint jobs have not been collected yet.</summary>
-    public static int PendingJobs
-    {
-        get
-        {
-            lock (gate)
-            {
-                return figureJobs.Count + canvasJobs.Count + (groundJob == null ? 0 : 1);
-            }
-        }
-    }
-
     /// <summary>Starts painting the ground textures in the background.</summary>
     public static void PrepareGround()
     {
@@ -238,9 +226,6 @@ public static class ArtLibrary
     public static Texture2D ItemIcon(string id)
         => Cached(($"i{id}", () => ItemIcons.Icon(id)));
 
-    public static Texture2D UiIcon(string name)
-        => Cached(($"u{name}", () => UiIcons.Icon(name)));
-
     /// <summary>Returns the icon of an action marker; a blocked one is dimmed with a crossed circle in its corner.</summary>
     public static Texture2D ActionGlyph(ActionIcon icon, bool blocked)
         => Cached(($"ai{icon}:{blocked}", () => ActionIconArt.Paint(icon, blocked)));
@@ -306,14 +291,16 @@ public static class ArtLibrary
                 look.Female) with
             { Headwear = look.Headwear, Accessory = look.Accessory, Helmet = look.Helmet, Vest = look.Vest, Seed = look.Shirt * 31 + look.Pant };
             return Traced($"art survivor {weapon}", () => FigureSheet.Paint(figure, Enum.Parse<FigureWeapon>(weapon.ToString())));
-        });
+        }
+    );
 
     private static (string Key, Func<FigureSheet.Painted> Paint) ZombieArt(ZombieKind kind, int variant)
         => ($"z{kind}:{variant}", () =>
         {
             FigureKind figureKind = Enum.Parse<FigureKind>(kind.ToString());
             return Traced($"art zombie {kind}", () => FigureSheet.Paint(FigureLook.RandomZombie(figureKind, (variant * 977) + 13), FigureWeapon.None));
-        });
+        }
+    );
 
     private static T Traced<T>(string name, Func<T> work)
     {

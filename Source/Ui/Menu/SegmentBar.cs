@@ -19,9 +19,6 @@ public sealed partial class SegmentBar : Control
         SetFraction(fraction);
     }
 
-    /// <summary>Gets how many segments are lit.</summary>
-    public int Lit => lit;
-
     /// <summary>Lights the segments for a share of the whole.</summary>
     public void SetFraction(float fraction)
     {

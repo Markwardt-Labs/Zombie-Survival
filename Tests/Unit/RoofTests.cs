@@ -1,4 +1,3 @@
-#if DEBUG
 namespace Markwardt.ZombieSurvival;
 
 public class RoofTests(Node testScene) : TestClass(testScene)
@@ -258,4 +257,3 @@ public class RoofTests(Node testScene) : TestClass(testScene)
     private static string Signature(CityMap map)
         => string.Join("|", map.Buildings.Where(b => b.HasRoof).Select(b => $"{b.Id}:{b.Roof}:{b.RoofAccess}:{string.Join(",", map.Zones[b.Roof].StreetProps.Select(p => $"{p.Id}@{p.Position.X:0},{p.Position.Y:0}"))}:{string.Join(",", map.Zones[b.Roof].Gates.Select(g => $"{g.Kind}{g.Position:0}"))}"));
 }
-#endif

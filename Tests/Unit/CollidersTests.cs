@@ -1,4 +1,3 @@
-#if DEBUG
 namespace Markwardt.ZombieSurvival;
 
 public class CollidersTests(Node testScene) : TestClass(testScene)
@@ -163,4 +162,3 @@ public class CollidersTests(Node testScene) : TestClass(testScene)
         zone.Blockers.Any(b => b.HasPoint(front)).ShouldBeTrue($"{message}: foot line {front} is not blocked");
     }
 }
-#endif

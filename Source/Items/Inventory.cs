@@ -62,27 +62,6 @@ public sealed class Inventory
         return left;
     }
 
-    /// <summary>Adds an existing stack (keeping its durability); returns false if it did not fit.</summary>
-    public bool AddStack(ItemStack stack)
-    {
-        _ = HeldSlot;
-        if (stack.Def.IsWeapon)
-        {
-            for (int i = 0; i < Slots.Length; i++)
-            {
-                if (Slots[i] == null)
-                {
-                    Slots[i] = stack;
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        return Add(stack.Id, stack.Count) == 0;
-    }
-
     /// <summary>Counts all items of an id in the bag.</summary>
     public int CountOf(string id)
         => Slots.Where(s => s != null && s.Id == id).Sum(s => s!.Count);

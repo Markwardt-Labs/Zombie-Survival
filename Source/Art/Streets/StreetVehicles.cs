@@ -3,7 +3,7 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Side view cars, vans and trucks facing right, with dents, rust, broken glass and flat tires.</summary>
 internal static class StreetVehicles
 {
-    private static readonly Color Dirt = StreetPalette.Hex(0x6a6460);
+    private static readonly Color dirt = StreetPalette.Hex(0x6a6460);
 
     public static void Sedan(PixelCanvas c, RandomNumberGenerator random, int seed, bool burned)
     {
@@ -188,7 +188,7 @@ internal static class StreetVehicles
     private static StreetRamp PaintFor(int seed)
     {
         Color baseColor = StreetPalette.CarPaints[Math.Abs(seed) % StreetPalette.CarPaints.Length];
-        return StreetRamp.Of(baseColor.Mixed(Dirt, 0.12f));
+        return StreetRamp.Of(baseColor.Mixed(dirt, 0.12f));
     }
 
     private static void Shade(PixelCanvas c, StreetRamp paint, int top, int sill, int lowerAt)
@@ -340,7 +340,7 @@ internal static class StreetVehicles
     {
         for (int i = 0; i < 16; i++)
         {
-            Color tone = i % 3 == 0 ? StreetPalette.Rust.Dark : i % 3 == 1 ? StreetPalette.Soot : Dirt.Shadowed(0.35f);
+            Color tone = i % 3 == 0 ? StreetPalette.Rust.Dark : i % 3 == 1 ? StreetPalette.Soot : dirt.Shadowed(0.35f);
             StreetPaint.Blotch(c, random.RandiRange(x0, x1), random.RandiRange(y0, y1), random.RandiRange(2, 6), random.RandiRange(1, 3), tone, random, 0.9f);
         }
 

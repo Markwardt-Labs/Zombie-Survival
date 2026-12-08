@@ -1,4 +1,3 @@
-#if DEBUG
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Audits that nobody can walk into scenery: every placed solid (a painted prop base, a wall, a fence, a hut) is compared with the ground a body may stand on.</summary>
@@ -7,7 +6,7 @@ public class MoveIntoAuditTests(Node testScene) : TestClass(testScene)
     private static readonly int[] seeds = [4, 15, 12345];
 
     /// <summary>How far, in pixels, a body's foot box may overlap a painted edge before it counts as walking into it.</summary>
-    private static readonly float Slack = 1f;
+    private static readonly float slack = 1f;
 
     private static readonly Dictionary<(string Id, int Seed), (int X0, int X1)?> streetBases = [];
 
@@ -84,7 +83,7 @@ public class MoveIntoAuditTests(Node testScene) : TestClass(testScene)
     private static Vector2? WalkableInside(ZoneInfo zone, Rect2 solid, float step = 2f)
     {
         // A body whose foot is in front of the foot line of the solid is drawn over its base and only touches it.
-        Rect2 region = solid.GrowIndividual(ZoneInfo.BodyHalfWidth - Slack, ZoneInfo.BodyHalfDepth - Slack, ZoneInfo.BodyHalfWidth - Slack, 0f);
+        Rect2 region = solid.GrowIndividual(ZoneInfo.BodyHalfWidth - slack, ZoneInfo.BodyHalfDepth - slack, ZoneInfo.BodyHalfWidth - slack, 0f);
         List<Rect2> near = zone.Blockers.Select(zone.BodyReach).Where(r => r.Intersects(region)).ToList();
         for (float y = region.Position.Y; y <= region.End.Y; y += step)
         {
@@ -573,4 +572,3 @@ public class MoveIntoAuditTests(Node testScene) : TestClass(testScene)
         Report("catalog street", failures.Distinct().ToList());
     }
 }
-#endif

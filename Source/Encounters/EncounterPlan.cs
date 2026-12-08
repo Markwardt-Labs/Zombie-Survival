@@ -44,8 +44,4 @@ public sealed class EncounterPlan
         Vector2 foot = Points[name];
         Spots.Add(new EncounterSpot(name, new Vector2(foot.X, foot.Y + dy), reachX, reachY));
     }
-
-    /// <summary>Returns the spot a position is in, or null.</summary>
-    public EncounterSpot? SpotAt(Vector2 position)
-        => Spots.FirstOrDefault(s => s.Reaches(position));
 }

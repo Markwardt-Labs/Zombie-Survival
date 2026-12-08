@@ -20,7 +20,7 @@ public partial class GameWorld
 
     private float thunderTimer = -1f;
 
-    /// <summary>Plays a sound for the local player alone at the same loudness wherever it came from, such as a chime for a banner.</summary>
+    /// <summary>Plays a sound for the local player alone at the same loudness wherever it came from, such as the chime of an achievement.</summary>
     public void PlayCue(string name, float volume = 1f)
     {
         if (Local != null)
@@ -34,7 +34,7 @@ public partial class GameWorld
     public void EmitSound(string name, int zone, Vector2 position)
         => BroadcastSound(name, zone, position);
 
-    /// <summary>Plays the cue of a banner on every machine (host only).</summary>
+    /// <summary>Plays a cue at the same loudness on every machine (host only).</summary>
     private void BroadcastCue(string name, float volume = 1f)
     {
         PlayCue(name, volume);

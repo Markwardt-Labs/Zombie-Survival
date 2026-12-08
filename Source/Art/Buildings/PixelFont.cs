@@ -55,40 +55,6 @@ internal static class PixelFont
         return cursor - x - scale;
     }
 
-    /// <summary>Draws text in a bright color with a soft colored halo, like a neon tube.</summary>
-    public static void DrawNeon(FacadeCanvas canvas, string text, int x, int y, Color color, int scale = 1)
-    {
-        Color halo = color.WithAlpha(scale > 1 ? 0.12f : 0.18f);
-        int reach = scale > 1 ? 1 : 2;
-        for (int dy = -reach; dy <= reach; dy++)
-        {
-            for (int dx = -reach; dx <= reach; dx++)
-            {
-                if ((dx != 0 || dy != 0) && Math.Abs(dx) + Math.Abs(dy) <= reach + 1)
-                {
-                    Draw(canvas, text, x + dx, y + dy, halo, scale);
-                }
-            }
-        }
-
-        Draw(canvas, text, x, y, scale > 1 ? color : color.Lightened(0.25f), scale);
-    }
-
-    /// <summary>Draws text stacked top to bottom, one letter per row.</summary>
-    public static void DrawVertical(FacadeCanvas canvas, string text, int x, int y, Color color)
-    {
-        int cursor = y;
-        foreach (char c in text)
-        {
-            if (c != ' ')
-            {
-                Draw(canvas, c.ToString(), x, cursor, color);
-            }
-
-            cursor += 7;
-        }
-    }
-
     /// <summary>Draws text centered in a box, choosing double size if it fits, else wrapping to two lines.</summary>
     public static void DrawFit(FacadeCanvas canvas, string text, int x, int y, int width, int height, Color color, int maxScale = 2, Func<int, bool>? skip = null)
     {

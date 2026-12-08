@@ -6,9 +6,6 @@ public static class SkillRules
     /// <summary>The highest level of a skill.</summary>
     public static readonly int MaxLevel = 10;
 
-    /// <summary>The levels that unlock a perk.</summary>
-    public static readonly int[] PerkLevels = [5, 10];
-
     /// <summary>Experience for a melee blow that lands.</summary>
     public static readonly int HitXp = 2;
 

@@ -15,9 +15,6 @@ public sealed record ItemCoverage(string Item, int Demand, float Containers, flo
     /// <summary>Gets everything of the item the world gives.</summary>
     public float Supply => Containers + Events;
 
-    /// <summary>Gets the demand as a share of what the containers alone hold, with nothing left for other uses.</summary>
-    public float ContainerLoad => Containers <= 0f ? float.PositiveInfinity : Needed / Containers;
-
     /// <summary>Gets the demand as a share of everything the world gives after the share that goes into other uses.</summary>
     public float Load => Supply <= 0f ? float.PositiveInfinity : Needed / (Supply * (1f - EconomyModel.Leakage));
 }
@@ -64,10 +61,6 @@ public static class SupplyCheck
 
         return rows.OrderByDescending(r => r.Load).ThenBy(r => r.Item, StringComparer.Ordinal).ToList();
     }
-
-    /// <summary>Returns the items some purchase asks for that nothing in the world gives.</summary>
-    public static IReadOnlyList<string> Unobtainable(LootSurvey survey)
-        => Coverage(survey).Where(c => c.Supply <= 0f).Select(c => c.Item).ToList();
 
     /// <summary>Returns the items that are in the loot and are materials, but that no project, recipe, research or outpost uses. They are only worth something in barter.</summary>
     public static IReadOnlyList<string> Unused(LootSurvey survey)

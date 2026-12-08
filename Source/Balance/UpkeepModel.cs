@@ -49,10 +49,6 @@ public static class UpkeepModel
         return farmers;
     }
 
-    /// <summary>Returns the roster of a base in the late game: every place the food source gives and one survivor per outpost claimed, plus the four specialists.</summary>
-    public static int FullRoster(int outposts = 6)
-        => SurvivorRoster.BaseCapacity + SurvivorRoster.FoodCapacity + outposts + 4;
-
     /// <summary>Returns the food per minute that the containers of the city bring in for a looter, from the beans, bars, soda and water found, when the looter spends a share of their time on it.</summary>
     public static float LootFoodPerMinute(LootSurvey survey, float share)
         => survey.Districts.Values.Where(d => RouteModel.GroupOf(d.District) <= 2).Average(d => RouteModel.SearchesPerMinute(d) * new[] { "beans", "bar", "soda", "water" }.Sum(i => d.PerSearch.GetValueOrDefault(i))) * share * EdibleShare;

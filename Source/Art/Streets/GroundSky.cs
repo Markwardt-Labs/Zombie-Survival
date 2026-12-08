@@ -3,7 +3,7 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>The dusk sky backdrop with its distant skyline.</summary>
 internal static class GroundSky
 {
-    private static readonly int[] Bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    private static readonly int[] bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
     /// <summary>Paints the sky of one time of day as separate layers, so each can scroll at its own speed: the backdrop with stars, sun and moon, the clouds and three ranks of distant skyline. The clouds and skyline tile horizontally.</summary>
     public static SkyPaint Layers(int seed, SkyPhase phase)
@@ -30,7 +30,7 @@ internal static class GroundSky
                 if (zone > 0 && y >= ends[band] - zone)
                 {
                     float t = ((y - (ends[band] - zone)) + 0.5f) / zone;
-                    if (((Bayer[((y & 3) * 4) + (x & 3)] + 0.5f) / 16f) < t)
+                    if (((bayer[((y & 3) * 4) + (x & 3)] + 0.5f) / 16f) < t)
                     {
                         col = bands[band + 1];
                     }

@@ -243,12 +243,6 @@ public sealed class ZoneInfo
         return true;
     }
 
-    /// <summary>Returns whether a point is close enough to a doorway to use or fix its door.</summary>
-    public bool NearDoorway(Doorway doorway, Vector2 point, float extra = 0f)
-        => doorway.Horizontal
-            ? Math.Abs(point.Y - doorway.Y) <= 24f + extra && Math.Abs(point.X - doorway.X) <= doorway.HalfWidth + 8f
-            : Math.Abs(point.X - doorway.X) <= 28f + extra && Math.Abs(point.Y - doorway.Y) <= doorway.HalfWidth + 8f;
-
     /// <summary>Gets the spot just inside the edge where a gate is.</summary>
     public Vector2 Standing(GateInfo gate)
         => gate.Side switch

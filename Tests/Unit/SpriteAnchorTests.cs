@@ -1,4 +1,3 @@
-#if DEBUG
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Sprites stand on their foot position: the lowest painted row of a prop or a figure is within a pixel or two of the bottom of its texture, so nothing floats above or sinks below the ground it is placed on.</summary>
@@ -136,4 +135,3 @@ public class SpriteAnchorTests(Node testScene) : TestClass(testScene)
         (ZoneInfo.PartitionHalf / 2f).ShouldBe(WallSlice.HalfWidth);
     }
 }
-#endif

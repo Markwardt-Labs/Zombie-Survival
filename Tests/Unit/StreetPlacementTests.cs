@@ -1,4 +1,3 @@
-#if DEBUG
 namespace Markwardt.ZombieSurvival;
 
 public class StreetPlacementTests(Node testScene) : TestClass(testScene)
@@ -91,4 +90,3 @@ public class StreetPlacementTests(Node testScene) : TestClass(testScene)
         StreetPlacements.Allows(StreetPlacement.Sidewalk, StreetPlacements.RoadTop - 1f).ShouldBeTrue();
     }
 }
-#endif

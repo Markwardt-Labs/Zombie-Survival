@@ -3,11 +3,11 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>The subtitles of a radio broadcast: a small dim box in the lower third of the screen with the speaker in the accent color and the lines showing one by one.</summary>
 public sealed partial class SubtitleBox : PanelContainer
 {
-    private static readonly float Bottom = 286f;
+    private static readonly float bottom = 286f;
 
-    private static readonly float LineWidth = 430f;
+    private static readonly float lineWidth = 430f;
 
-    private static readonly float FadeSeconds = 0.8f;
+    private static readonly float fadeSeconds = 0.8f;
 
     private readonly Label speaker = UiKit.Label(string.Empty, 11, UiKit.Accent, true);
 
@@ -85,9 +85,9 @@ public sealed partial class SubtitleBox : PanelContainer
             return;
         }
 
-        Modulate = new Color(1, 1, 1, Math.Clamp((total - time) / FadeSeconds, 0f, 1f));
+        Modulate = new Color(1, 1, 1, Math.Clamp((total - time) / fadeSeconds, 0f, 1f));
         Size = GetCombinedMinimumSize();
-        Position = new Vector2(MathF.Round((640f - Size.X) / 2f), MathF.Round(Bottom - Size.Y));
+        Position = new Vector2(MathF.Round((640f - Size.X) / 2f), MathF.Round(bottom - Size.Y));
     }
 
     private void AddLine(string text, bool first)
@@ -99,7 +99,7 @@ public sealed partial class SubtitleBox : PanelContainer
 
         Label label = UiKit.Label(text, 11, UiKit.Text);
         label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        label.CustomMinimumSize = new Vector2(LineWidth, 0);
+        label.CustomMinimumSize = new Vector2(lineWidth, 0);
         label.Modulate = new Color(1, 1, 1, 0);
         lines.AddChild(label);
         Tween tween = label.CreateTween();

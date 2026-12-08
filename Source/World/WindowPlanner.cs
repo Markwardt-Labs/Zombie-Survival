@@ -42,7 +42,7 @@ public static class WindowPlanner
     }
 
     /// <summary>Adds windows to the outside walls of a floor. The front wall takes the given windows, which copy the facade; the back wall gets windows per room by its profile and the end rooms also get side windows.</summary>
-    public static void Plan(ZoneInfo floor, BuildingType building, int ruin, SeededRandom random, IReadOnlyList<WindowInfo> front)
+    public static void Plan(ZoneInfo floor, BuildingType building, SeededRandom random, IReadOnlyList<WindowInfo> front)
     {
         foreach (WindowInfo window in front)
         {

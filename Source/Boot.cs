@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Entry node: shows the main menu and starts or leaves games.</summary>
-public partial class Boot : Node
+public sealed partial class Boot : Node
 {
     private MainMenu? menu;
 

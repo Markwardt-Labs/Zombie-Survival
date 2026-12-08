@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>A flat bar that shows a value out of a maximum.</summary>
-public partial class StatBar : Control
+public sealed partial class StatBar : Control
 {
     private readonly Color fill;
 

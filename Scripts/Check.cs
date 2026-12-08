@@ -7,6 +7,7 @@
 //   --tests A,B      run exactly these test classes after the build
 //   --slow           also print the slowest tests of the run
 // Changed files come from `git status` (read only). Path prefixes map to test classes in Scripts/TestMap.txt.
+// The Debug and ExportRelease builds rewrite packages.lock.json with and without the test packages, so the file is put back as it was on exit.
 
 using System.Diagnostics;
 using System.Text;
@@ -17,6 +18,15 @@ bool slow = args.Contains("--slow");
 string[] explicitTests = args.SkipWhile(a => a != "--tests").Skip(1).Take(1).SelectMany(a => a.Split(',', StringSplitOptions.RemoveEmptyEntries)).ToArray();
 
 Stopwatch total = Stopwatch.StartNew();
+string lockBefore = File.ReadAllText("packages.lock.json");
+AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+{
+    if (File.ReadAllText("packages.lock.json") != lockBefore)
+    {
+        File.WriteAllText("packages.lock.json", lockBefore);
+    }
+};
+
 List<string> changed = Changed();
 List<string> changedCode = changed.Where(f => f.EndsWith(".cs", StringComparison.Ordinal) && File.Exists(f)).ToList();
 Console.WriteLine($"{changed.Count} changed files ({changedCode.Count} C#)");
@@ -148,7 +158,7 @@ string[] Affected(List<string> files)
 {
     HashSet<string> classes = [];
     string[] map = File.ReadAllLines("Scripts/TestMap.txt").Where(l => l.Contains('=') && !l.StartsWith('#')).ToArray();
-    HashSet<string> existing = Directory.GetFiles("Tests/Unit", "*.cs").Select(f => Path.GetFileNameWithoutExtension(f)).ToHashSet();
+    HashSet<string> existing = Directory.GetFiles("Tests/Unit", "*.cs").Where(f => File.ReadAllText(f).Contains("[Test]")).Select(f => Path.GetFileNameWithoutExtension(f)).ToHashSet();
     foreach (string file in files.Where(f => f.EndsWith(".cs", StringComparison.Ordinal)))
     {
         string name = Path.GetFileNameWithoutExtension(file);

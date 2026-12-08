@@ -18,8 +18,6 @@ internal static class StreetPalette
     public static readonly StreetRamp Concrete = StreetRamp.Hex(0x8a8a90);
     public static readonly StreetRamp Brick = StreetRamp.Hex(0x8a4c3e);
     public static readonly StreetRamp Leaf = StreetRamp.Hex(0x4c6a3a);
-    public static readonly StreetRamp LeafOlive = StreetRamp.Hex(0x7a7a3a);
-    public static readonly StreetRamp LeafAutumn = StreetRamp.Hex(0xa8683a);
     public static readonly StreetRamp Bark = StreetRamp.Hex(0x7a4f32);
     public static readonly StreetRamp BarkDead = StreetRamp.Hex(0x5a4a4c);
     public static readonly StreetRamp Rubber = StreetRamp.Hex(0x2a2a32);

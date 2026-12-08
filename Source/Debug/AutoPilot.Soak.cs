@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class AutoPilot
 {
-    private static readonly string SoakSlot = "soak-test";
+    private static readonly string soakSlot = "soak-test";
 
     private double frameTotal;
 

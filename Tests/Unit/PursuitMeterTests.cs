@@ -2,9 +2,9 @@ namespace Markwardt.ZombieSurvival;
 
 public class PursuitMeterTests(Node testScene) : TestClass(testScene)
 {
-    private static readonly PursuitSituation Seen = new(false, true, false);
+    private static readonly PursuitSituation seen = new(false, true, false);
 
-    private static readonly PursuitSituation Hidden = new(false, false, true);
+    private static readonly PursuitSituation hidden = new(false, false, true);
 
     private static float DoubtAfter(float seconds, PursuitSituation situation)
     {
@@ -17,12 +17,12 @@ public class PursuitMeterTests(Node testScene) : TestClass(testScene)
     [Test]
     public void LosingSightAndDistanceRaiseDoubtButBeingCloseClearsIt()
     {
-        DoubtAfter(30f, Hidden).ShouldBeGreaterThan(DoubtAfter(30f, new PursuitSituation(false, false, false)));
+        DoubtAfter(30f, hidden).ShouldBeGreaterThan(DoubtAfter(30f, new PursuitSituation(false, false, false)));
         DoubtAfter(30f, new PursuitSituation(false, false, false)).ShouldBeGreaterThan(0f);
-        DoubtAfter(30f, Seen).ShouldBe(0f);
+        DoubtAfter(30f, seen).ShouldBe(0f);
         PursuitMeter meter = new();
         meter.Begin(1);
-        meter.Update(30f, Hidden);
+        meter.Update(30f, hidden);
         meter.Update(30f, new PursuitSituation(true, true, false));
         meter.Doubt.ShouldBe(0f);
     }
@@ -66,7 +66,7 @@ public class PursuitMeterTests(Node testScene) : TestClass(testScene)
     {
         PursuitMeter meter = new();
         meter.Begin(1);
-        meter.Update(60f, Hidden);
+        meter.Update(60f, hidden);
         meter.Exceeds(ZombieStats.For(ZombieKind.Runner).Tenacity, 1f).ShouldBeTrue();
         meter.Exceeds(ZombieStats.For(ZombieKind.Brute).Tenacity, 1f).ShouldBeFalse();
         ZombieStats.For(ZombieKind.Brute).Tenacity.ShouldBeGreaterThan(ZombieStats.For(ZombieKind.Walker).Tenacity);

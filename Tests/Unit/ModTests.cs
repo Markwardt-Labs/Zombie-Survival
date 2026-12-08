@@ -1,4 +1,3 @@
-#if DEBUG
 namespace Markwardt.ZombieSurvival;
 
 public class ModTests(Node testScene) : TestClass(testScene)
@@ -148,4 +147,3 @@ public class ModTests(Node testScene) : TestClass(testScene)
         }
     }
 }
-#endif

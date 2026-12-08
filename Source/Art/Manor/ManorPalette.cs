@@ -13,8 +13,6 @@ internal static class ManorPalette
     public static readonly Color Mortar = Hex(0x4b4752);
 
     public static readonly Color Brick = Hex(0x93503f);
-    public static readonly Color BrickLight = Hex(0xb06a4d);
-    public static readonly Color BrickDark = Hex(0x683431);
     public static readonly Color BrickMortar = Hex(0x7a6460);
 
     public static readonly Color Slate = Hex(0x48506a);

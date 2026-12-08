@@ -14,7 +14,6 @@ internal readonly record struct BackdropRamp(Color Deep, Color Dark, Color Mid, 
 internal static class BackdropPalette
 {
     public static readonly Color Ink = Hex(0x1c1620);
-    public static readonly Color InkWarm = Hex(0x2a1a16);
     public static readonly Color Mortar = Hex(0x2a2430);
     public static readonly Color Asphalt = Hex(0x2b2b33);
     public static readonly Color Soot = Hex(0x1e1c22);
@@ -29,7 +28,6 @@ internal static class BackdropPalette
     public static readonly BackdropRamp WoodDark = BackdropRamp.Hex(0x4c3526);
     public static readonly BackdropRamp Concrete = BackdropRamp.Hex(0x7a7a82);
     public static readonly BackdropRamp ConcreteDark = BackdropRamp.Hex(0x5a5a64);
-    public static readonly BackdropRamp BrickFace = BackdropRamp.Hex(0x8a4c3e);
     public static readonly BackdropRamp Plaster = BackdropRamp.Hex(0x5a5262);
     public static readonly BackdropRamp PlasterDark = BackdropRamp.Hex(0x433d4e);
     public static readonly BackdropRamp Green = BackdropRamp.Hex(0x3e5e50);

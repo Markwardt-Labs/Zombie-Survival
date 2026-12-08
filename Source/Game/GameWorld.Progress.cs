@@ -2,8 +2,6 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
-    private static readonly Color achievementColor = new(1f, 0.85f, 0.4f);
-
     private readonly HashSet<string> achievements = [];
 
     private readonly Dictionary<int, (int Zone, Vector2 Position)> lastSeen = [];
@@ -70,10 +68,6 @@ public partial class GameWorld
     /// <summary>Returns the hints shown so far, in plan order.</summary>
     public List<Hint> ShownHints()
         => HintPlan.All.Where(h => Progress.HintsShown.Contains(h.Id)).ToList();
-
-    /// <summary>Returns the counters the stats panel and the achievements are measured against.</summary>
-    public IReadOnlyDictionary<PlayStat, int> StatsNow()
-        => Campaign.Stats;
 
     /// <summary>Redraws the markers of the base and the outposts in every zone that has been seen.</summary>
     private void RefreshBaseMarkers()
@@ -369,7 +363,7 @@ public partial class GameWorld
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void RpcAchievement(string id)
     {
-        if (built && AchievementCatalog.Find(id) is { } achievement && achievements.Add(id))
+        if (built && AchievementCatalog.Find(id) != null && achievements.Add(id))
         {
             OnAchievement();
         }

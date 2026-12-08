@@ -3,27 +3,27 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Painters for shop fittings, bar fixtures and diner counters.</summary>
 internal static class ShopBarDecor
 {
-    private static readonly Color[] ProduceColors =
+    private static readonly Color[] produceColors =
     [
         Hex(0x9a3a34), Hex(0xc07a38), Hex(0x6a8a3c), Hex(0xd0b048), Hex(0x7a4a6a), Hex(0x8a6a38),
     ];
 
-    private static readonly Color[] LiquorColors =
+    private static readonly Color[] liquorColors =
     [
         Hex(0xa86a2a), Hex(0x3f6a44), Hex(0xa8b8b0), Hex(0x7a2a30), Hex(0x3a5a8a), Hex(0xc8a050),
     ];
 
-    private static readonly Color[] PieColors =
+    private static readonly Color[] pieColors =
     [
         Hex(0xc0a060), Hex(0x8a3a3a), Hex(0xb8803a), Hex(0x7a5a3a), Hex(0xd0c090),
     ];
 
-    private static readonly Color[] PaintCanColors =
+    private static readonly Color[] paintCanColors =
     [
         Hex(0xb8483a), Hex(0xd0a83c), Hex(0x4a78b0), Hex(0x5a9a5a), Hex(0xe0d8c0), Hex(0x8a5aa8), Hex(0x3a3a44),
     ];
 
-    private static readonly int[] BreadKinds = [0, 2, 4, 5];
+    private static readonly int[] breadKinds = [0, 2, 4, 5];
 
     /// <summary>Maps each prop id to its painter.</summary>
     public static readonly Dictionary<string, Action<PixelCanvas, RandomNumberGenerator>> Painters = new()
@@ -116,7 +116,7 @@ internal static class ShopBarDecor
         {
             int x = i * 17;
             int w = i == 2 ? 18 : 17;
-            Color fruit = InteriorPalette.Pick(r, ProduceColors);
+            Color fruit = InteriorPalette.Pick(r, produceColors);
             c.Ellipse(x + 1, 3, w - 2, 13, fruit.Shadowed(0.2f));
             for (int k = 0; k < 10; k++)
             {
@@ -290,7 +290,7 @@ internal static class ShopBarDecor
                     continue;
                 }
 
-                x += Pastry(c, x, baseY, BreadKinds[r.RandiRange(0, 3)], r) + r.RandiRange(0, 1);
+                x += Pastry(c, x, baseY, breadKinds[r.RandiRange(0, 3)], r) + r.RandiRange(0, 1);
             }
 
             c.Slab(2, baseY, 28, 2, steel);
@@ -401,10 +401,10 @@ internal static class ShopBarDecor
                     continue;
                 }
 
-                PaintCan(c, px, baseY - 7, InteriorPalette.Pick(r, PaintCanColors), r);
+                PaintCan(c, px, baseY - 7, InteriorPalette.Pick(r, paintCanColors), r);
                 if (baseY >= 27 && r.Randf() < 0.3f)
                 {
-                    PaintCan(c, px, baseY - 14, InteriorPalette.Pick(r, PaintCanColors), r);
+                    PaintCan(c, px, baseY - 14, InteriorPalette.Pick(r, paintCanColors), r);
                 }
 
                 px += 7;
@@ -413,7 +413,7 @@ internal static class ShopBarDecor
             c.Slab(2, baseY, 36, 2, frame);
             if (r.Randf() < 0.25f)
             {
-                c.Rect(r.RandiRange(4, 30), baseY, 3, 1, InteriorPalette.Pick(r, PaintCanColors));
+                c.Rect(r.RandiRange(4, 30), baseY, 3, 1, InteriorPalette.Pick(r, paintCanColors));
             }
         }
 
@@ -552,7 +552,7 @@ internal static class ShopBarDecor
                 }
 
                 int h = r.RandiRange(8, 12);
-                c.Bottle(px, baseY - h, h, InteriorPalette.Pick(r, LiquorColors), r.Randf() < 0.6f);
+                c.Bottle(px, baseY - h, h, InteriorPalette.Pick(r, liquorColors), r.Randf() < 0.6f);
                 px += 3 + r.RandiRange(1, 2);
             }
 
@@ -740,7 +740,7 @@ internal static class ShopBarDecor
 
     private static void Pie(PixelCanvas c, int x, int baseY, RandomNumberGenerator r)
     {
-        Color filling = InteriorPalette.Vary(InteriorPalette.Pick(r, PieColors), r, 0.08f);
+        Color filling = InteriorPalette.Vary(InteriorPalette.Pick(r, pieColors), r, 0.08f);
         c.Ellipse(x, baseY - 6, 10, 5, filling);
         c.Rect(x + 1, baseY - 2, 8, 2, InteriorPalette.Steel.Light);
         c.Rect(x + 1, baseY - 2, 8, 1, filling.Shadowed(0.2f));

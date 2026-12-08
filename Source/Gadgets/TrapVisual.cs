@@ -23,9 +23,6 @@ public sealed partial class TrapVisual : Node2D
         AddChild(sprite);
     }
 
-    /// <summary>Gets the id of the trap this draws.</summary>
-    public int TrapId => trap.Id;
-
     public override void _Process(double delta)
     {
         age += (float)delta;

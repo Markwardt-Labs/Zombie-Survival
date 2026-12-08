@@ -7,9 +7,9 @@ public sealed partial class ActionMarker : Node2D
 
     private static readonly Color borderColor = new(0.55f, 0.38f, 0.22f, 0.95f);
 
-    private static readonly int FontSize = 9;
+    private static readonly int baseFontSize = 9;
 
-    private static readonly int LabelPad = 3;
+    private static readonly int labelPad = 3;
 
     private IReadOnlyList<ActionChip> chips = [];
 
@@ -43,9 +43,6 @@ public sealed partial class ActionMarker : Node2D
     /// <summary>Gets what the marker shows, such as "Open[E] Barricade[R]", or an empty text while it is hidden.</summary>
     public string Summary
         => Visible ? string.Join(' ', chips.Select(c => $"{(c.Blocked ? "!" : string.Empty)}{c.Icon}{(c.Action == null ? string.Empty : $"[{KeyBindings.Label(c.Action)}]")}")) : string.Empty;
-
-    /// <summary>Gets the size of the marker in pixels, labels included, which is what placement keeps inside the view.</summary>
-    public Vector2 MarkerSize => size;
 
     /// <summary>Gets the labels shown above the chips when action labels are on.</summary>
     public IReadOnlyList<string> Labels => labelLines;
@@ -165,10 +162,10 @@ public sealed partial class ActionMarker : Node2D
 
             labelLines = [.. lines];
             Font font = UiKit.BodyFont;
-            int fontSize = Accessibility.FontSize(FontSize, settings.LargeText);
+            int fontSize = Accessibility.FontSize(baseFontSize, settings.LargeText);
             foreach (string line in labelLines)
             {
-                width = Math.Max(width, font.GetStringSize(line, HorizontalAlignment.Left, -1f, fontSize).X + (2 * LabelPad));
+                width = Math.Max(width, font.GetStringSize(line, HorizontalAlignment.Left, -1f, fontSize).X + (2 * labelPad));
             }
 
             height += LabelHeight();
@@ -180,8 +177,8 @@ public sealed partial class ActionMarker : Node2D
 
     private float LabelHeight()
     {
-        int fontSize = Accessibility.FontSize(FontSize, GameSettings.Current.LargeText);
-        return (labelLines.Length * (UiKit.BodyFont.GetHeight(fontSize) + 1f)) + (2 * LabelPad) + 1f;
+        int fontSize = Accessibility.FontSize(baseFontSize, GameSettings.Current.LargeText);
+        return (labelLines.Length * (UiKit.BodyFont.GetHeight(fontSize) + 1f)) + (2 * labelPad) + 1f;
     }
 
     private void DrawPlate(Rect2I rect, bool border)
@@ -204,14 +201,14 @@ public sealed partial class ActionMarker : Node2D
     private void DrawLabels(int plateTop)
     {
         Font font = UiKit.BodyFont;
-        int fontSize = Accessibility.FontSize(FontSize, GameSettings.Current.LargeText);
+        int fontSize = Accessibility.FontSize(baseFontSize, GameSettings.Current.LargeText);
         float height = LabelHeight();
         float width = size.X;
         Rect2 box = new(-MathF.Floor(width / 2f), plateTop - height - 1f, width, height);
         Color fill = new(0.04f, 0.035f, 0.05f, 0.84f);
         DrawRect(new Rect2(box.Position.X + 1, box.Position.Y, box.Size.X - 2, box.Size.Y), fill);
         DrawRect(new Rect2(box.Position.X, box.Position.Y + 1, box.Size.X, box.Size.Y - 2), fill);
-        float baseline = box.Position.Y + LabelPad + font.GetAscent(fontSize);
+        float baseline = box.Position.Y + labelPad + font.GetAscent(fontSize);
         for (int i = 0; i < labelLines.Length; i++)
         {
             Color color = i == 0 ? UiKit.Text : UiKit.Muted;

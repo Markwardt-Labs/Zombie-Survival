@@ -14,7 +14,7 @@ Distances use a city-wide plane (`CampaignState.Plane`: x along the street, the 
 
 The B key opens the Map tab of the game menu (`MapPage`, built by `GameHud.BuildSurvey`): the known sources with Track buttons, and, inside a building, the buttons to make it the single base (moving the base is allowed), claim it as an outpost or give the outpost up. An outpost needs a base, no living zombie of the building, and a barricaded front door at the moment of claiming; the manor can only be the base. Inside the base the panel also opens the shared stash and rests and saves. Nothing announces a source connecting, a link breaking or a group being revealed; the Survey and the compass show the state. The Survey lists each outpost as manned by a name or `Unmanned, not linked`.
 
-`GameWorld.LoseOutpost(building)` (host) is how the enemy takes an outpost: it moves to `CampaignState.Lost`, stops being an outpost, its keeper goes home idle and everyone is told. A lost building is retaken with the same Claim button (`Retake outpost`) once no zombie and no hostile person (`GameWorld.HostilesAt`, a stub returning 0 until the enemy survivors count themselves) holds it; the barricade is not needed again. `Retaken` counts them. Lost outposts are saved in `CampaignData.Lost`.
+`GameWorld.LoseOutpost(building)` (host) is how the enemy takes an outpost: it moves to `CampaignState.Lost`, stops being an outpost, its keeper goes home idle and everyone is told. A lost building is retaken with the same Claim button (`Retake outpost`) once no zombie holds it (hostile survivors never enter buildings); the barricade is not needed again. `Retaken` counts them. Lost outposts are saved in `CampaignData.Lost`.
 
 ## Stations and routes
 
@@ -26,7 +26,7 @@ A player standing within 150 px of a node (the prompt reads `Survey ...: claim i
 
 ## Vehicles
 
-The Vehicle Bay (Fuel source, scrap, planks, nails and 4 fuel cans) gives a vehicle on the open street zones of the Suburbs and Midtown: the local player and the party move 1.5 times as fast, 1.8 with the Vehicle Upgrade (Parts source, the Vehicle Bay and the Advanced Workbench), shown by a car under the figure like the handcar (`RideKind.Car`, `UpgradedCar`, `VehicleRules`). It never works in rooms, tunnels, other districts or on a street with uncleared rubble. Driving burns one `fuel` item from the bag at the start and then every 400 seconds spent moving; with none the bonus stops and `Out of fuel` shows once. The party shares the speed while the leader has fuel.
+The Vehicle Bay (Fuel source, scrap, planks, nails and 4 fuel cans) gives a vehicle on the open street zones of the Suburbs and Midtown: the local player and the party move 1.5 times as fast, 1.8 with the Vehicle Upgrade (Parts source, the Vehicle Bay and the Advanced Workbench), shown by a car under the figure like the handcar (`RideKind.Car`, `UpgradedCar`, `VehicleRules`). It never works in rooms, tunnels, other districts or on a street with uncleared rubble. Driving burns one `fuel` item from the bag at the start and then every 400 seconds spent moving; with none the bonus stops and nothing says so. The party shares the speed while the leader has fuel.
 
 ## Illness
 

@@ -3,8 +3,6 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>All animation frames of one figure, drawn facing right in 64 by 64 cells.</summary>
 public sealed class FigureSheet
 {
-    public static readonly Vector2I CellSize = new(64, 64);
-
     public static readonly Vector2 Feet = new(32, 61);
 
     private FigureSheet(Texture2D[] idle, Texture2D[] walk, Texture2D[] attack, Texture2D[] hurt, Texture2D[] die, Texture2D[] sprint, Texture2D[] search)

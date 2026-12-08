@@ -3,15 +3,15 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Paints a narrow stone townhouse with a high stoop, tall windows, a bracketed cornice and a basement level.</summary>
 internal static class BrownstonePainter
 {
-    private static readonly int Pitch = 30;
+    private static readonly int pitch = 30;
 
-    private static readonly int Ground = 70;
+    private static readonly int ground = 70;
 
     private static int Floors(int seed)
         => 3 + FacadeLayout.Roll(seed, 1, 2);
 
     public static int Height(int w, int seed)
-        => Ground + (Pitch * (Floors(seed) - 1)) + 28;
+        => ground + (pitch * (Floors(seed) - 1)) + 28;
 
     public static void Paint(FacadeContext f)
     {
@@ -20,8 +20,8 @@ internal static class BrownstonePainter
         int x0 = 3;
         int x1 = f.W - 4;
         int wallW = x1 - x0 + 1;
-        int g0 = f.H - Ground;
-        int wallTop = g0 - (Pitch * (floors - 1)) - 10;
+        int g0 = f.H - ground;
+        int wallTop = g0 - (pitch * (floors - 1)) - 10;
         Color stone = f.Pick(Color.FromHtml("8a6a58"), Color.FromHtml("94705e"), Color.FromHtml("a07a62"), Color.FromHtml("7e6460"), Color.FromHtml("a89678"));
         Ramp wallR = Ramp.Of(stone);
         Ramp trimR = Ramp.Of(f.Pick(Color.FromHtml("d6ccb4"), Color.FromHtml("c4b8a0"), Color.FromHtml("54463c")));
@@ -60,14 +60,14 @@ internal static class BrownstonePainter
         Ramp shutterR = Ramp.Of(FacadeColors.Door(f));
         for (int i = 1; i < floors; i++)
         {
-            int wy = g0 - (Pitch * i) + 3;
+            int wy = g0 - (pitch * i) + 3;
             int h = i == 1 ? 26 : 22;
             for (int k = 0; k < n; k++)
             {
                 FacadeOpenings.Window(f, cx[k] - 7, wy + (26 - h), 14, h, trimR, arch: arch && i > 1, shutters: shutters, shutterRamp: shutterR, flowers: i == 1 && f.Chance(0.3f));
             }
 
-            FacadeWalls.Band(c, x0, g0 - (Pitch * i) + Pitch - 1, wallW, 2, trimR);
+            FacadeWalls.Band(c, x0, g0 - (pitch * i) + pitch - 1, wallW, 2, trimR);
         }
 
         FacadeWalls.Band(c, x0, g0 - 1, wallW, 3, trimR);

@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public class CameraRulesTests(Node testScene) : TestClass(testScene)
 {
-    private static readonly Vector2 View = CameraRules.ViewSize;
+    private static readonly Vector2 view = CameraRules.ViewSize;
 
     [Test]
     public void AZoneSmallerThanTheViewStaysCentredOnThatAxis()
@@ -10,7 +10,7 @@ public class CameraRulesTests(Node testScene) : TestClass(testScene)
         CameraRules.Axis(300f, 10f, 640f).ShouldBe(150f);
         CameraRules.Axis(300f, 290f, 640f).ShouldBe(150f);
         CameraRules.Axis(640f, 500f, 640f).ShouldBe(320f);
-        Vector2 target = CameraRules.Target(500f, 260f, new Vector2(480f, 240f), View);
+        Vector2 target = CameraRules.Target(500f, 260f, new Vector2(480f, 240f), view);
         target.ShouldBe(new Vector2(250f, 130f));
     }
 
@@ -18,18 +18,18 @@ public class CameraRulesTests(Node testScene) : TestClass(testScene)
     public void TheCameraStopsHalfAViewFromEveryEdge()
     {
         Vector2 zone = new(1400f, 700f);
-        CameraRules.Target(zone.X, zone.Y, new Vector2(20f, 110f), View).ShouldBe(new Vector2(320f, 180f));
-        CameraRules.Target(zone.X, zone.Y, new Vector2(1390f, 690f), View).ShouldBe(new Vector2(1080f, 520f));
-        CameraRules.Target(zone.X, zone.Y, new Vector2(20f, 690f), View).ShouldBe(new Vector2(320f, 520f));
-        CameraRules.Target(zone.X, zone.Y, new Vector2(1390f, 110f), View).ShouldBe(new Vector2(1080f, 180f));
+        CameraRules.Target(zone.X, zone.Y, new Vector2(20f, 110f), view).ShouldBe(new Vector2(320f, 180f));
+        CameraRules.Target(zone.X, zone.Y, new Vector2(1390f, 690f), view).ShouldBe(new Vector2(1080f, 520f));
+        CameraRules.Target(zone.X, zone.Y, new Vector2(20f, 690f), view).ShouldBe(new Vector2(320f, 520f));
+        CameraRules.Target(zone.X, zone.Y, new Vector2(1390f, 110f), view).ShouldBe(new Vector2(1080f, 180f));
     }
 
     [Test]
     public void TheCameraFollowsThePlayerInTheMiddleWithTheLift()
     {
-        Vector2 target = CameraRules.Target(1400f, 700f, new Vector2(700f, 350f), View, CameraRules.RoomLift);
+        Vector2 target = CameraRules.Target(1400f, 700f, new Vector2(700f, 350f), view, CameraRules.RoomLift);
         target.ShouldBe(new Vector2(700f, 350f - CameraRules.RoomLift));
-        CameraRules.Target(1400f, 700f, new Vector2(701f, 351f), View, CameraRules.RoomLift).ShouldBe(new Vector2(701f, 351f - CameraRules.RoomLift));
+        CameraRules.Target(1400f, 700f, new Vector2(701f, 351f), view, CameraRules.RoomLift).ShouldBe(new Vector2(701f, 351f - CameraRules.RoomLift));
     }
 
     [Test]
@@ -39,11 +39,11 @@ public class CameraRulesTests(Node testScene) : TestClass(testScene)
         {
             foreach (float y in new[] { 0f, 100f, 300f, 600f, 690f, 700f })
             {
-                Vector2 target = CameraRules.Target(1800f, 700f, new Vector2(x, y), View, CameraRules.RoomLift);
-                (target.X - (View.X / 2f)).ShouldBeGreaterThanOrEqualTo(0f);
-                (target.X + (View.X / 2f)).ShouldBeLessThanOrEqualTo(1800f);
-                (target.Y - (View.Y / 2f)).ShouldBeGreaterThanOrEqualTo(0f);
-                (target.Y + (View.Y / 2f)).ShouldBeLessThanOrEqualTo(700f);
+                Vector2 target = CameraRules.Target(1800f, 700f, new Vector2(x, y), view, CameraRules.RoomLift);
+                (target.X - (view.X / 2f)).ShouldBeGreaterThanOrEqualTo(0f);
+                (target.X + (view.X / 2f)).ShouldBeLessThanOrEqualTo(1800f);
+                (target.Y - (view.Y / 2f)).ShouldBeGreaterThanOrEqualTo(0f);
+                (target.Y + (view.Y / 2f)).ShouldBeLessThanOrEqualTo(700f);
             }
         }
     }
@@ -56,8 +56,8 @@ public class CameraRulesTests(Node testScene) : TestClass(testScene)
             CityMap map = TestCities.Get(seed);
             foreach (ZoneInfo floor in map.Zones.Where(z => z.IsRoom && !map.Buildings[z.BuildingId].IsManor))
             {
-                Vector2 near = CameraRules.Target(floor.Width, floor.Height, new Vector2(100f, 150f), View, CameraRules.RoomLift);
-                Vector2 far = CameraRules.Target(floor.Width, floor.Height, new Vector2(floor.Width - 100f, floor.Height - 40f), View, CameraRules.RoomLift);
+                Vector2 near = CameraRules.Target(floor.Width, floor.Height, new Vector2(100f, 150f), view, CameraRules.RoomLift);
+                Vector2 far = CameraRules.Target(floor.Width, floor.Height, new Vector2(floor.Width - 100f, floor.Height - 40f), view, CameraRules.RoomLift);
                 (far.X - near.X).ShouldBeGreaterThan(0f, floor.Name);
                 (far.Y - near.Y).ShouldBeGreaterThan(0f, floor.Name);
             }
@@ -70,8 +70,8 @@ public class CameraRulesTests(Node testScene) : TestClass(testScene)
         CityMap map = TestCities.Get(4);
         foreach (int id in map.Buildings[map.Manor.BuildingId].Rooms)
         {
-            map.Zones[id].Height.ShouldBeGreaterThan(View.Y);
-            map.Zones[id].Width.ShouldBeGreaterThan(View.X);
+            map.Zones[id].Height.ShouldBeGreaterThan(view.Y);
+            map.Zones[id].Width.ShouldBeGreaterThan(view.X);
         }
     }
 }

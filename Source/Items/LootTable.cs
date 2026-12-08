@@ -101,7 +101,7 @@ public static partial class LootTable
     /// <summary>Rolls the contents of something a world event left behind: a supply crate or a survivor cache. The stacks are large and the district's own items are common.</summary>
     public static List<(string Id, int Count)> Event(SeededRandom random, District district, int rolls)
     {
-        List<(string Id, float Weight)> pool = [.. DistrictPool(district), .. General];
+        List<(string Id, float Weight)> pool = [.. DistrictPool(district), .. general];
         List<(string Id, int Count)> found = [];
         for (int i = 0; i < rolls; i++)
         {
@@ -122,7 +122,7 @@ public static partial class LootTable
         return found;
     }
 
-    private static readonly (string Id, float Weight)[] General = [("medkit", 1.2f), ("bandage", 2), ("beans", 2), ("water", 2), ("battery", 1.5f), ("scrap", 2), ("nails", 1.75f), ("planks", 2), ("adrenaline", 0.6f), ("cleanwater", 1), ("sandbags", 0.8f), ("rope", 0.8f)];
+    private static readonly (string Id, float Weight)[] general = [("medkit", 1.2f), ("bandage", 2), ("beans", 2), ("water", 2), ("battery", 1.5f), ("scrap", 2), ("nails", 1.75f), ("planks", 2), ("adrenaline", 0.6f), ("cleanwater", 1), ("sandbags", 0.8f), ("rope", 0.8f)];
 
     /// <summary>Returns the items a district adds to what its containers hold, with their weights relative to each other.</summary>
     public static IReadOnlyList<(string Id, float Weight)> DistrictPool(District district)

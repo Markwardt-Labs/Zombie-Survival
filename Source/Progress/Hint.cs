@@ -5,7 +5,7 @@ public sealed record Hint
 {
     public required string Id { get; init; }
 
-    /// <summary>Gets the short title shown in the notice.</summary>
+    /// <summary>Gets the short title shown in the Hints page of the Journal.</summary>
     public required string Title { get; init; }
 
     /// <summary>Gets the full advice.</summary>

@@ -330,13 +330,13 @@ internal static partial class FigureAnimator
         bool heavy = Rig(kind) == FigureKind.Brute;
         float lyHipX = heavy ? 31f : 30f;
         float legK = heavy ? 0.74f : 0.97f;
-        float L = spec.Leg;
+        float legLength = spec.Leg;
         (float tail, float tip) = FigureWeaponArt.Extent(weapon);
         float lyingGrip = 61f - tip;
         FigurePose Frame(float hx, float hy, float lean, float footK, float footY, float footAng, float armN, float armF, float tilt)
         {
-            Vector2 fn = new(hx - (L * footK), footY);
-            Vector2 ff = new(hx - (L * footK) - 3f, footY + 0.3f);
+            Vector2 fn = new(hx - (legLength * footK), footY);
+            Vector2 ff = new(hx - (legLength * footK) - 3f, footY + 0.3f);
             return new FigurePose
             {
                 HipX = hx,
@@ -375,10 +375,10 @@ internal static partial class FigureAnimator
             Claw = 1f,
         };
         f0 = f0 with { HipY = HipY(spec, f0.HipX, f0.FootN, f0.FootF, 0.94f) };
-        FigurePose f1 = Frame(30.5f, standHip + (0.25f * L), -0.05f, -0.1f, ground, 0f, 100f, 70f, -0.1f) with { FootN = new Vector2(34f, ground), FootF = new Vector2(28f, ground), WeaponPos = armed ? new Vector2(41f, 40f) : null, WeaponAngle = R(10f) };
-        FigurePose f2 = Frame(30f, standHip + (0.5f * L), 0.45f, 0.1f, ground, 0f, 110f, 90f, 0.1f) with { FootN = new Vector2(34f, ground), FootF = new Vector2(27f, ground), WeaponPos = armed ? new Vector2(45f, 51f) : null, WeaponAngle = R(70f) };
-        FigurePose f3 = Frame(29f, FigureMath.Lerp(standHip + (0.5f * L), lyHipY, 0.5f), 0.95f, 0.45f, ground, 0.2f, 100f, 85f, 0.2f) with { WeaponPos = armed ? new Vector2(48f, 57f) : null, WeaponAngle = R(120f) };
-        FigurePose f4 = Frame(29f, FigureMath.Lerp(standHip + (0.5f * L), lyHipY, 0.82f), 1.35f, legK * 0.8f, ground - 1f, 0.7f, 90f, 75f, 0.15f) with { WeaponPos = armed ? new Vector2(lyingGrip - 3f, 59f) : null, WeaponAngle = R(-25f) };
+        FigurePose f1 = Frame(30.5f, standHip + (0.25f * legLength), -0.05f, -0.1f, ground, 0f, 100f, 70f, -0.1f) with { FootN = new Vector2(34f, ground), FootF = new Vector2(28f, ground), WeaponPos = armed ? new Vector2(41f, 40f) : null, WeaponAngle = R(10f) };
+        FigurePose f2 = Frame(30f, standHip + (0.5f * legLength), 0.45f, 0.1f, ground, 0f, 110f, 90f, 0.1f) with { FootN = new Vector2(34f, ground), FootF = new Vector2(27f, ground), WeaponPos = armed ? new Vector2(45f, 51f) : null, WeaponAngle = R(70f) };
+        FigurePose f3 = Frame(29f, FigureMath.Lerp(standHip + (0.5f * legLength), lyHipY, 0.5f), 0.95f, 0.45f, ground, 0.2f, 100f, 85f, 0.2f) with { WeaponPos = armed ? new Vector2(48f, 57f) : null, WeaponAngle = R(120f) };
+        FigurePose f4 = Frame(29f, FigureMath.Lerp(standHip + (0.5f * legLength), lyHipY, 0.82f), 1.35f, legK * 0.8f, ground - 1f, 0.7f, 90f, 75f, 0.15f) with { WeaponPos = armed ? new Vector2(lyingGrip - 3f, 59f) : null, WeaponAngle = R(-25f) };
         FigurePose f5 = Frame(lyHipX, lyHipY, MathF.PI / 2f, legK, lyHipY + 0.8f, 1.25f, 75f, 55f, 0.1f) with { Mouth = 0.4f, WeaponPos = armed ? new Vector2(lyingGrip, 60.5f) : null, WeaponAngle = R(-6f), Claw = 0.3f };
         FigurePose[] frames = [f0, f1, f2, f3, f4, f5];
         if (heavy)

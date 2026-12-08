@@ -9,7 +9,7 @@ public static partial class PropCatalog
     public static IReadOnlyCollection<PropDef> All => props.Values;
 
     /// <summary>Looks a prop up by id without failing when it does not exist.</summary>
-    public static bool TryGet(string id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out PropDef? def)
+    public static bool TryGet(string id, [NotNullWhen(true)] out PropDef? def)
         => props.TryGetValue(id, out def);
 
     /// <summary>Looks a prop up by id.</summary>

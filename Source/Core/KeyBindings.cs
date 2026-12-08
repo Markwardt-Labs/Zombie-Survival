@@ -140,7 +140,7 @@ public static class KeyBindings
         string moveText = names.All(n => n.Length == 1) ? string.Concat(names) : string.Join('/', names);
         List<string> lines = [];
         AddLine(lines, [$"Move  {moveText}", Has("sprint") ? $"Sprint  {labelOf("sprint")}" : null]);
-        AddLine(lines, [$"Attack  {labelOf("attack")} / Click", $"Interact  {labelOf("interact")}", Has("flashlight") ? $"Flashlight  {labelOf("flashlight")}" : null]);
+        AddLine(lines, [$"Attack  {labelOf("attack")} / Click", $"Interact  {labelOf("interact")}", $"Open or close door  {labelOf("open_door")}", Has("flashlight") ? $"Flashlight  {labelOf("flashlight")}" : null]);
         AddLine(lines, [Has("secondary") ? $"Barricade  {labelOf("secondary")}" : null, Has("unbarricade") ? $"Unbarricade  {labelOf("unbarricade")}" : null, Has("brace") ? $"Push furniture  {labelOf("brace")}" : null, Has("quick_heal") ? $"Heal  {labelOf("quick_heal")}" : null, Has("slots") ? "Items  1 to 8" : null]);
         AddLine(lines, [$"Menu  {labelOf("menu")}  (A and D change page)", $"Inventory  {labelOf("inventory")}", Has("survey") ? $"Map  {labelOf("survey")}" : null, Has("people") ? $"People  {labelOf("people")}" : null, "Pause  Esc"]);
         AddLine(lines, [Has("skills") ? $"Skills  {labelOf("skills")}" : null, Has("journal") ? $"Journal  {labelOf("journal")}" : null]);

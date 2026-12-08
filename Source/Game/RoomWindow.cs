@@ -65,9 +65,6 @@ public sealed partial class RoomWindow : Node2D
     /// <summary>Gets the glass area in room coordinates.</summary>
     public Rect2 Glass => opening;
 
-    /// <summary>Gets the light this window gives off right now.</summary>
-    public float LightEnergy => light.Energy;
-
     /// <summary>Returns where the glass of a window is in the room.</summary>
     public static Rect2 Opening(ZoneInfo zone, WindowInfo info)
         => info.Side switch
@@ -122,16 +119,6 @@ public sealed partial class RoomWindow : Node2D
                 Color beam = tint with { A = 0.2f * sun * Math.Min(1f, info.Strength) };
                 shaft.VertexColors = [beam, beam, beam with { A = 0f }, beam with { A = 0f }];
             }
-        }
-    }
-
-    /// <summary>Switches the light on or off, used while the room is only glimpsed through a doorway.</summary>
-    public void SetLightEnabled(bool enabled)
-    {
-        light.Enabled = enabled;
-        if (shaft != null)
-        {
-            shaft.Visible = enabled && shaft.Visible;
         }
     }
 

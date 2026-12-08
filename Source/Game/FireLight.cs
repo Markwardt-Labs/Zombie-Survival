@@ -41,10 +41,6 @@ public sealed partial class FireLight : Node2D
         AddChild(flame);
     }
 
-    /// <summary>Switches the light on or off.</summary>
-    public void SetEnabled(bool enabled)
-        => light.Enabled = enabled;
-
     /// <summary>Keeps the flame bright against the scene tint.</summary>
     public void Apply(LightRig rig)
     {

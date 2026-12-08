@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>A survivor: the local player reads input, remote ones follow what the network says.</summary>
-public partial class PlayerActor : Node2D, ISightHideable
+public sealed partial class PlayerActor : Node2D, ISightHideable
 {
     public static readonly float MaxHealth = 100f;
 

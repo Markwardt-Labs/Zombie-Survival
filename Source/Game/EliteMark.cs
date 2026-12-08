@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>The sign of an elite zombie: a pulsing red aura on the ground and a small crown floating over the head.</summary>
-public partial class EliteMark : Node2D
+public sealed partial class EliteMark : Node2D
 {
     private static readonly Color gold = new(0.98f, 0.8f, 0.22f);
     private static readonly Color goldDark = new(0.62f, 0.4f, 0.08f);

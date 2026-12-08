@@ -98,9 +98,6 @@ public sealed class ManorArt
     /// <summary>Gets the vegetable garden with a scarecrow, 128 by 56.</summary>
     public Texture2D GardenOverlay => Tex(nameof(GardenOverlay), scenery[nameof(GardenOverlay)]);
 
-    /// <summary>Gets optional pickups (none).</summary>
-    public Texture2D[] Pickups { get; } = [];
-
     internal PixelCanvas HouseCanvas { get; }
 
     private Texture2D Tex(string name, PixelCanvas canvas)

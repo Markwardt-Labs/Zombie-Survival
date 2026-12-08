@@ -460,7 +460,7 @@ public partial class GameWorld
     private void ResolveScouts(HostileBand band, int scouts, bool broken)
     {
         band.Settled = true;
-        int barricade = 0;
+        int barricade;
         if (CampaignState.IsRouteNode(band.Outpost))
         {
             barricade = broken ? 0 : FortifiedLevel;
@@ -507,7 +507,7 @@ public partial class GameWorld
         }
     }
 
-    /// <summary>Makes the enemy take an outpost: the campaign gives it up and a banner says so.</summary>
+    /// <summary>Makes the enemy take an outpost: the campaign gives it up.</summary>
     private void TakeOutpost(int building)
     {
         LoseOutpost(building);

@@ -12,7 +12,7 @@ public static class TradePlan
     /// <summary>The most deals a trader has.</summary>
     public static readonly int MaxOffers = 8;
 
-    private static readonly int MaxStackAsked = 6;
+    private static readonly int maxStackAsked = 6;
 
     private static readonly string[] surfaceGive =
     [
@@ -114,7 +114,7 @@ public static class TradePlan
             {
                 int each = ItemValues.Of(id);
                 int count = (int)MathF.Ceiling(need / (float)each);
-                if (count <= MaxStackAsked)
+                if (count <= maxStackAsked)
                 {
                     return [new TradeStack(id, count)];
                 }
@@ -132,7 +132,7 @@ public static class TradePlan
             }
 
             int each = ItemValues.Of(id);
-            int count = Math.Clamp((int)MathF.Ceiling(remaining / (float)each), 1, bundle.Count == 2 ? 12 : random.Int(2, MaxStackAsked + 1));
+            int count = Math.Clamp((int)MathF.Ceiling(remaining / (float)each), 1, bundle.Count == 2 ? 12 : random.Int(2, maxStackAsked + 1));
             bundle.Add(new TradeStack(id, count));
             remaining -= count * each;
         }

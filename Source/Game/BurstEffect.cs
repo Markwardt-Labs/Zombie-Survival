@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>A short burst of square particles that flies out and falls.</summary>
-public partial class BurstEffect : Node2D
+public sealed partial class BurstEffect : Node2D
 {
     private readonly List<(Vector2 Position, Vector2 Velocity, float Size)> particles = [];
 

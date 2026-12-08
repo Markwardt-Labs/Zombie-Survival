@@ -18,7 +18,7 @@ public sealed partial class InteriorGenerator
     /// <summary>Half the width of a doorway between two rooms.</summary>
     public static readonly float DoorwayHalfWidth = 28f;
 
-    private static readonly float MinColumn = 240f;
+    private static readonly float minColumn = 240f;
 
     private readonly SeededRandom random;
 
@@ -150,7 +150,7 @@ public sealed partial class InteriorGenerator
                 frontWindows.Add(WindowPlanner.FromFacade(opening, opening.CenterX * ratio, random));
             }
 
-            WindowPlanner.Plan(floorZones[level], building.Type, building.Ruin, random, frontWindows);
+            WindowPlanner.Plan(floorZones[level], building.Type, random, frontWindows);
         }
 
         building.Rooms.AddRange(floorZones.Select(z => z.Id));
@@ -246,8 +246,8 @@ public sealed partial class InteriorGenerator
             for (int i = 1; i < n && fits; i++)
             {
                 float ideal = (footprint * i / n) + (random.Range(-0.12f, 0.12f) * footprint / n);
-                float low = result[i - 1] + MinColumn;
-                float high = footprint - ((n - i) * MinColumn);
+                float low = result[i - 1] + minColumn;
+                float high = footprint - ((n - i) * minColumn);
                 float? found = null;
                 for (float d = 0f; d <= footprint && found == null && low <= high; d += 4f)
                 {

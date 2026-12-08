@@ -3,9 +3,9 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Paints the front wall strip of a room and the doors set into the front and side walls.</summary>
 internal static class BackdropDoors
 {
-    private static readonly Color PlasterTop = BackdropPalette.Hex(0x8a8298);
-    private static readonly Color PlasterCap = BackdropPalette.Hex(0x3c3646);
-    private static readonly Color PlasterFace = BackdropPalette.Hex(0x4a4458);
+    private static readonly Color plasterTop = BackdropPalette.Hex(0x8a8298);
+    private static readonly Color plasterCap = BackdropPalette.Hex(0x3c3646);
+    private static readonly Color plasterFace = BackdropPalette.Hex(0x4a4458);
 
     public static PixelCanvas Strip(int seed)
     {
@@ -22,17 +22,17 @@ internal static class BackdropDoors
             int col = ((x % 32) + 32) % 32;
             // The cap seen from above: ink edge, lit top edge, dark plaster surface and a lit front lip.
             c.Put(x, 0, BackdropPalette.Ink);
-            c.Put(x, 1, PlasterTop);
-            c.Put(x, 2, PlasterCap.Highlighted(0.12f));
-            c.Put(x, 3, PlasterCap);
-            c.Put(x, 4, PlasterCap.Shadowed(0.12f));
-            c.Put(x, 5, PlasterTop.Shadowed(0.22f));
+            c.Put(x, 1, plasterTop);
+            c.Put(x, 2, plasterCap.Highlighted(0.12f));
+            c.Put(x, 3, plasterCap);
+            c.Put(x, 4, plasterCap.Shadowed(0.12f));
+            c.Put(x, 5, plasterTop.Shadowed(0.22f));
             // The wall face below it.
-            c.Put(x, 6, PlasterFace.Shadowed(0.35f));
-            c.Put(x, 7, PlasterFace.Highlighted(0.05f));
-            c.Put(x, 8, PlasterFace);
-            c.Put(x, 9, PlasterFace);
-            c.Put(x, 10, PlasterFace.Shadowed(0.14f));
+            c.Put(x, 6, plasterFace.Shadowed(0.35f));
+            c.Put(x, 7, plasterFace.Highlighted(0.05f));
+            c.Put(x, 8, plasterFace);
+            c.Put(x, 9, plasterFace);
+            c.Put(x, 10, plasterFace.Shadowed(0.14f));
             // Baseboard.
             c.Put(x, 11, BackdropPalette.Hex(0x7a6a62));
             c.Put(x, 12, BackdropPalette.Hex(0x4e4244));
@@ -40,7 +40,7 @@ internal static class BackdropDoors
             float n = BackdropPalette.Noise(col, 7, 91);
             if (n < 0.14f)
             {
-                c.Put(x, 3, PlasterCap.Shadowed(0.2f));
+                c.Put(x, 3, plasterCap.Shadowed(0.2f));
             }
 
             for (int y = 7; y < 11; y++)
@@ -58,9 +58,9 @@ internal static class BackdropDoors
 
             if (col % 16 == 0)
             {
-                c.Put(x, 7, PlasterFace.Shadowed(0.3f));
-                c.Put(x, 8, PlasterFace.Shadowed(0.2f));
-                c.Put(x, 9, PlasterFace.Shadowed(0.2f));
+                c.Put(x, 7, plasterFace.Shadowed(0.3f));
+                c.Put(x, 8, plasterFace.Shadowed(0.2f));
+                c.Put(x, 9, plasterFace.Shadowed(0.2f));
             }
 
             if (n > 0.95f)
@@ -286,7 +286,7 @@ internal static class BackdropDoors
             int bottom = (int)MathF.Round(75f - (4f * u));
             for (int y = top; y <= bottom; y++)
             {
-                Color color = PlasterFace.Shadowed(0.12f);
+                Color color = plasterFace.Shadowed(0.12f);
                 float n = BackdropPalette.Noise(x, y, 111);
                 if (n < 0.1f)
                 {
@@ -301,10 +301,10 @@ internal static class BackdropDoors
             }
 
             c.Put(x, top - 3, BackdropPalette.Ink);
-            c.Put(x, top - 2, PlasterTop);
-            c.Put(x, top - 1, PlasterCap.Highlighted(0.1f));
-            c.Put(x, top, PlasterCap);
-            c.Put(x, top + 1, PlasterTop.Shadowed(0.25f));
+            c.Put(x, top - 2, plasterTop);
+            c.Put(x, top - 1, plasterCap.Highlighted(0.1f));
+            c.Put(x, top, plasterCap);
+            c.Put(x, top + 1, plasterTop.Shadowed(0.25f));
             c.Put(x, bottom - 3, BackdropPalette.Hex(0x7a6a62));
             c.Put(x, bottom - 2, BackdropPalette.Hex(0x4e4244));
             c.Put(x, bottom - 1, BackdropPalette.Hex(0x4e4244).Shadowed(0.2f));

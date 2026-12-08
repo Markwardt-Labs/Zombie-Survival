@@ -3,11 +3,11 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Painters for the perimeter fence segments and the gates in their different states.</summary>
 internal static class ManorFences
 {
-    private static readonly int FenceHeight = 52;
+    private static readonly int fenceHeight = 52;
 
     public static PixelCanvas Segment(int level, RandomNumberGenerator random)
     {
-        PixelCanvas canvas = new(32, FenceHeight);
+        PixelCanvas canvas = new(32, fenceHeight);
         if (level == 2)
         {
             WallLevel(canvas, random);
@@ -15,7 +15,7 @@ internal static class ManorFences
         }
 
         // low stone kerb
-        Kerb(canvas, 0, 32, 44, FenceHeight - 44, random);
+        Kerb(canvas, 0, 32, 44, fenceHeight - 44, random);
         int bars = 8;
         int topY = level == 0 ? 6 : 14;
         for (int i = 0; i < bars; i++)

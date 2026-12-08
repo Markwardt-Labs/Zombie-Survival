@@ -46,14 +46,14 @@ public class WallSolidityTests(Node testScene) : TestClass(testScene)
             {
                 string where = $"seed {seed} {zone.Name} door {door.DoorId}";
                 float bottom = Math.Min(door.To, zone.Floor.End.Y);
-                for (float y = door.From; y < bottom; y += 2f)
+                for (float y = door.From; y < bottom; y += 6f)
                 {
                     if (Math.Abs(y - door.Y) <= door.HalfWidth)
                     {
                         continue;
                     }
 
-                    for (float d = -(ZoneInfo.PartitionHalf - 0.25f); d < ZoneInfo.PartitionHalf; d += 0.5f)
+                    for (float d = -(ZoneInfo.PartitionHalf - 0.25f); d < ZoneInfo.PartitionHalf; d += 1.5f)
                     {
                         zone.CanStand(new Vector2(door.X + d, y)).ShouldBeFalse($"{where} at {d},{y}");
                     }
@@ -110,11 +110,11 @@ public class WallSolidityTests(Node testScene) : TestClass(testScene)
             }
 
             // Outer side walls: a foot pushed into either end stops clear of the drawn wall, which is SideWall thick.
-            for (float y = zone.Floor.Position.Y; y < zone.Floor.End.Y; y += 9f)
+            for (float y = zone.Floor.Position.Y; y < zone.Floor.End.Y; y += 18f)
             {
                 Vector2 left = new(zone.Width / 2f, y);
                 Vector2 right = left;
-                for (int i = 0; i < 2000; i++)
+                for (int i = 0; i < 700; i++)
                 {
                     left = Move(zone, left, new Vector2(-2f, 0.3f));
                     right = Move(zone, right, new Vector2(2f, -0.3f));

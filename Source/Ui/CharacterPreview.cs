@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>A framed, enlarged and animated view of a survivor, used wherever the player picks or sees their character.</summary>
-public partial class CharacterPreview : Control
+public sealed partial class CharacterPreview : Control
 {
     private readonly ActorSprite actor = new();
 
@@ -31,9 +31,6 @@ public partial class CharacterPreview : Control
 
     /// <summary>Gets the look shown.</summary>
     public SurvivorLook Look => look;
-
-    /// <summary>Gets the animation the figure returns to after a one shot clip.</summary>
-    public AnimClip Resting => resting;
 
     /// <summary>Gets whether the figure faces right.</summary>
     public bool FacingRight => actor.FacingRight;

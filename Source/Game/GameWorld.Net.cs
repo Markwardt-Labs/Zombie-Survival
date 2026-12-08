@@ -11,9 +11,6 @@ public partial class GameWorld
     /// <summary>Gets whether other machines are connected.</summary>
     public bool HasPeers => Multiplayer.MultiplayerPeer is ENetMultiplayerPeer && Multiplayer.GetPeers().Length > 0;
 
-    private static float Num(float value)
-        => value;
-
     private void SetupNetwork()
     {
         Multiplayer.PeerDisconnected += OnPeerDisconnected;
@@ -149,7 +146,7 @@ public partial class GameWorld
     private void SendInventory()
     {
         string json = JsonSerializer.Serialize(Local.Bag.ToData());
-        RpcId(1, nameof(RpcInventory), json, Local.Health, Local.Position);
+        RpcId(1, nameof(RpcInventory), json);
     }
 
     private readonly Dictionary<int, InventoryData> remoteBags = [];
@@ -641,7 +638,7 @@ public partial class GameWorld
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RpcInventory(string json, float health, Vector2 position)
+    private void RpcInventory(string json)
     {
         if (!IsHost || !built)
         {

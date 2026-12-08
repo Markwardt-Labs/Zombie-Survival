@@ -1,4 +1,3 @@
-#if DEBUG
 namespace Markwardt.ZombieSurvival;
 
 public class BodyCollisionTests(Node testScene) : TestClass(testScene)
@@ -150,4 +149,3 @@ public class BodyCollisionTests(Node testScene) : TestClass(testScene)
         routes.ShouldBeGreaterThan(40);
     }
 }
-#endif

@@ -3,13 +3,13 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Streaks of rain that fall over the screen while a storm rages outdoors, drawn under the vignette.</summary>
 public sealed partial class RainOverlay : Control
 {
-    private static readonly int DropCount = 150;
+    private static readonly int dropCount = 150;
 
-    private static readonly Color DropColor = new(0.72f, 0.8f, 0.95f, 0.5f);
+    private static readonly Color dropColor = new(0.72f, 0.8f, 0.95f, 0.5f);
 
-    private readonly Vector2[] drops = new Vector2[DropCount];
+    private readonly Vector2[] drops = new Vector2[dropCount];
 
-    private readonly float[] speeds = new float[DropCount];
+    private readonly float[] speeds = new float[dropCount];
 
     private readonly SeededRandom random = new(77);
 
@@ -20,7 +20,7 @@ public sealed partial class RainOverlay : Control
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsPreset(LayoutPreset.FullRect);
         Visible = false;
-        for (int i = 0; i < DropCount; i++)
+        for (int i = 0; i < dropCount; i++)
         {
             drops[i] = new Vector2(random.Range(0f, 660f), random.Range(0f, 380f));
             speeds[i] = random.Range(260f, 380f);
@@ -43,7 +43,7 @@ public sealed partial class RainOverlay : Control
             return;
         }
 
-        for (int i = 0; i < DropCount; i++)
+        for (int i = 0; i < dropCount; i++)
         {
             Vector2 drop = drops[i];
             drop.Y += speeds[i] * dt;
@@ -67,8 +67,8 @@ public sealed partial class RainOverlay : Control
         }
 
         DrawRect(new Rect2(Vector2.Zero, new Vector2(640f, 360f)), new Color(0.12f, 0.16f, 0.26f, 0.16f * level));
-        int count = (int)(DropCount * level);
-        Color color = new(DropColor.R, DropColor.G, DropColor.B, DropColor.A * Math.Min(1f, level + 0.2f));
+        int count = (int)(dropCount * level);
+        Color color = new(dropColor.R, dropColor.G, dropColor.B, dropColor.A * Math.Min(1f, level + 0.2f));
         for (int i = 0; i < count; i++)
         {
             Vector2 drop = drops[i];

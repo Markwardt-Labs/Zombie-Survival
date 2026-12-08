@@ -2,8 +2,6 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameHud
 {
-    private static readonly Color idleColor = new(0.62f, 0.58f, 0.55f);
-
     private static readonly Color workColor = new(0.6f, 0.95f, 0.6f);
 
     internal Control BuildPeople()

@@ -27,9 +27,6 @@ public sealed partial class ZoneView
     public override void _Ready()
         => WatchMovers();
 
-    /// <summary>Gets whether the floor is split into rooms that hide each other.</summary>
-    public bool HasSight => sight != null;
-
     /// <summary>Returns whether the local player can see a point of this floor: it lies in their room or in one joined to it by an open door. Always true for zones without rooms to hide.</summary>
     public bool Sees(Vector2 point)
         => sight == null || seen[Math.Max(0, sight.SectionAt(point.X, point.Y))];

@@ -9,7 +9,7 @@ public static partial class StreetPropCatalog
     public static IReadOnlyCollection<StreetPropDef> All => props.Values;
 
     /// <summary>Looks a prop up by id without failing when it does not exist.</summary>
-    public static bool TryGet(string id, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out StreetPropDef? def)
+    public static bool TryGet(string id, [NotNullWhen(true)] out StreetPropDef? def)
         => props.TryGetValue(id, out def);
 
     /// <summary>Looks a prop up by id.</summary>

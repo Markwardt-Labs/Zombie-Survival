@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>A round compass whose needle points toward the tracked source. It shows a direction only, never a distance.</summary>
-public partial class CompassView : Control
+public sealed partial class CompassView : Control
 {
     private static readonly Color needleColor = new(0.95f, 0.76f, 0.43f);
 

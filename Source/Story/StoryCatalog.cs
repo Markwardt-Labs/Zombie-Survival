@@ -9,9 +9,6 @@ public static partial class StoryCatalog
     /// <summary>The name of the enemy survivor group.</summary>
     public static readonly string Enemy = "the Ashen";
 
-    /// <summary>The name of the leader of the enemy survivors.</summary>
-    public static readonly string EnemyLeader = "Warden Voss";
-
     private static readonly string pharmacist = "Dell, Downtown pharmacist";
 
     private static readonly string soldier = "Sgt. Reyes, Military Reserve";

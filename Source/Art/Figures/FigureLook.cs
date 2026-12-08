@@ -61,7 +61,7 @@ public sealed record FigureLook
     {
         RandomNumberGenerator r = new() { Seed = ((ulong)(uint)seed * 40503UL) + ((ulong)kind * 7919UL) + 3UL };
         Color Pick(Color[] list) => list[r.RandiRange(0, list.Length - 1)];
-        Color jitter(Color c) => new(
+        Color Jitter(Color c) => new(
             Math.Clamp(c.R + r.RandfRange(-0.04f, 0.04f), 0f, 1f),
             Math.Clamp(c.G + r.RandfRange(-0.04f, 0.04f), 0f, 1f),
             Math.Clamp(c.B + r.RandfRange(-0.04f, 0.04f), 0f, 1f));
@@ -79,10 +79,10 @@ public sealed record FigureLook
         return new FigureLook
         {
             Kind = kind,
-            Skin = jitter(Pick(zombieSkins)),
-            Hair = jitter(Pick(zombieHair)),
-            Shirt = jitter(Pick(zombieShirts)),
-            Pants = jitter(Pick(zombiePants)),
+            Skin = Jitter(Pick(zombieSkins)),
+            Hair = Jitter(Pick(zombieHair)),
+            Shirt = Jitter(Pick(zombieShirts)),
+            Pants = Jitter(Pick(zombiePants)),
             Shoes = shoes,
             HairStyle = hairStyle,
             Female = female,

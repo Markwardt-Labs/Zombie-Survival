@@ -1,4 +1,3 @@
-#if DEBUG
 namespace Markwardt.ZombieSurvival;
 
 public class ColliderRuleTests(Node testScene) : TestClass(testScene)
@@ -174,4 +173,3 @@ public class ColliderRuleTests(Node testScene) : TestClass(testScene)
         return x1 < 0 ? new Rect2I(0, 0, canvas.Width, canvas.Height) : new Rect2I(x0, y0, x1 - x0 + 1, y1 - y0 + 1);
     }
 }
-#endif

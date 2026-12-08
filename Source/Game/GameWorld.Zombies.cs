@@ -28,8 +28,6 @@ public partial class GameWorld
 
     private float snapshotTimer;
 
-    private float playersTimer;
-
     private float saveTimer = 90f;
 
     private float despawnTimer;
@@ -395,7 +393,7 @@ public partial class GameWorld
     }
 
     /// <summary>Called when a zombie springs out at a player.</summary>
-    public void OnAmbush(ZombieActor zombie, PlayerActor player)
+    public void OnAmbush(ZombieActor zombie)
         => BroadcastFx(zombie.Zone, zombie.Position, FxKind.Scare);
 
     /// <summary>Wakes the hidden zombies of a searched piece of furniture.</summary>
@@ -598,7 +596,7 @@ public partial class GameWorld
     private bool gateDirty;
 
     /// <summary>The bit of the kind byte in a snapshot that marks an elite; the kinds only use the low seven bits.</summary>
-    private static readonly int EliteBit = 0x80;
+    private static readonly int eliteBit = 0x80;
 
     private byte[] EncodeZombies()
     {
@@ -609,7 +607,7 @@ public partial class GameWorld
         foreach (ZombieActor zombie in visible)
         {
             writer.Write(zombie.Id);
-            writer.Write((byte)((byte)zombie.Kind | (zombie.Elite ? EliteBit : 0)));
+            writer.Write((byte)((byte)zombie.Kind | (zombie.Elite ? eliteBit : 0)));
             writer.Write((byte)zombie.Variant);
             writer.Write((short)zombie.Zone);
             writer.Write(zombie.Position.X);
@@ -632,8 +630,8 @@ public partial class GameWorld
         {
             int id = reader.ReadInt32();
             byte kindByte = reader.ReadByte();
-            bool elite = (kindByte & EliteBit) != 0;
-            ZombieKind kind = (ZombieKind)(kindByte & ~EliteBit);
+            bool elite = (kindByte & eliteBit) != 0;
+            ZombieKind kind = (ZombieKind)(kindByte & ~eliteBit);
             if (!Enum.IsDefined(kind))
             {
                 kind = ZombieKind.Walker;

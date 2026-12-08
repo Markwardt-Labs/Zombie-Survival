@@ -2,27 +2,27 @@ namespace Markwardt.ZombieSurvival;
 
 public class ActionMarkerTests(Node testScene) : TestClass(testScene)
 {
-    private static readonly Rect2 View = new(0f, 0f, 640f, 360f);
+    private static readonly Rect2 screen = new(0f, 0f, 640f, 360f);
 
-    private static readonly Vector2 Size = new(40f, 16f);
+    private static readonly Vector2 size = new(40f, 16f);
 
     [Test]
     public void TheMarkerHoversAboveTheTopOfTheTarget()
     {
-        Vector2 spot = ActionMarkerLayout.Place(new ActionAnchor(new Vector2(300f, 200f), 40f), Size, View);
+        Vector2 spot = ActionMarkerLayout.Place(new ActionAnchor(new Vector2(300f, 200f), 40f), size, screen);
         spot.X.ShouldBe(300f);
         spot.Y.ShouldBe(200f - 40f - ActionMarkerLayout.Gap);
-        ActionMarkerLayout.Place(new ActionAnchor(new Vector2(300f, 200f), 80f), Size, View).Y.ShouldBeLessThan(spot.Y);
+        ActionMarkerLayout.Place(new ActionAnchor(new Vector2(300f, 200f), 80f), size, screen).Y.ShouldBeLessThan(spot.Y);
     }
 
     [Test]
     public void TheMarkerIsKeptInsideTheView()
     {
-        float half = Size.X / 2f;
-        ActionMarkerLayout.Place(new ActionAnchor(new Vector2(-50f, 200f), 30f), Size, View).X.ShouldBe(ActionMarkerLayout.Margin + half);
-        ActionMarkerLayout.Place(new ActionAnchor(new Vector2(900f, 200f), 30f), Size, View).X.ShouldBe(640f - ActionMarkerLayout.Margin - half);
-        ActionMarkerLayout.Place(new ActionAnchor(new Vector2(300f, 10f), 60f), Size, View).Y.ShouldBe(ActionMarkerLayout.TopMargin + Size.Y);
-        ActionMarkerLayout.Place(new ActionAnchor(new Vector2(300f, 900f), 0f), Size, View).Y.ShouldBe(360f - ActionMarkerLayout.Margin);
+        float half = size.X / 2f;
+        ActionMarkerLayout.Place(new ActionAnchor(new Vector2(-50f, 200f), 30f), size, screen).X.ShouldBe(ActionMarkerLayout.Margin + half);
+        ActionMarkerLayout.Place(new ActionAnchor(new Vector2(900f, 200f), 30f), size, screen).X.ShouldBe(640f - ActionMarkerLayout.Margin - half);
+        ActionMarkerLayout.Place(new ActionAnchor(new Vector2(300f, 10f), 60f), size, screen).Y.ShouldBe(ActionMarkerLayout.TopMargin + size.Y);
+        ActionMarkerLayout.Place(new ActionAnchor(new Vector2(300f, 900f), 0f), size, screen).Y.ShouldBe(360f - ActionMarkerLayout.Margin);
     }
 
     [Test]
@@ -30,15 +30,15 @@ public class ActionMarkerTests(Node testScene) : TestClass(testScene)
     {
         Rect2 view = ActionMarkerLayout.ViewOf(new Vector2(1000f, 180f), new Vector2(640f, 360f), Vector2.One);
         view.Position.ShouldBe(new Vector2(680f, 0f));
-        Vector2 spot = ActionMarkerLayout.Place(new ActionAnchor(new Vector2(600f, 200f), 30f), Size, view);
-        spot.X.ShouldBe(680f + ActionMarkerLayout.Margin + (Size.X / 2f));
+        Vector2 spot = ActionMarkerLayout.Place(new ActionAnchor(new Vector2(600f, 200f), 30f), size, view);
+        spot.X.ShouldBe(680f + ActionMarkerLayout.Margin + (size.X / 2f));
         ActionMarkerLayout.ViewOf(Vector2.Zero, new Vector2(640f, 360f), new Vector2(2f, 2f)).Size.ShouldBe(new Vector2(320f, 180f));
     }
 
     [Test]
     public void AMarkerLargerThanTheViewIsCentred()
     {
-        Vector2 spot = ActionMarkerLayout.Place(new ActionAnchor(new Vector2(10f, 10f), 5f), new Vector2(700f, 16f), View);
+        Vector2 spot = ActionMarkerLayout.Place(new ActionAnchor(new Vector2(10f, 10f), 5f), new Vector2(700f, 16f), screen);
         spot.X.ShouldBe(320f);
     }
 

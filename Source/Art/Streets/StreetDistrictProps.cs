@@ -32,7 +32,7 @@ internal static class StreetDistrictProps
         ["flare_plume"] = FlarePlume,
     };
 
-    private static readonly StreetRamp Olive = StreetRamp.Hex(0x5a6648);
+    private static readonly StreetRamp olive = StreetRamp.Hex(0x5a6648);
 
     private static void Wheel(PixelCanvas c, int cx, int gy, int r)
     {
@@ -77,12 +77,12 @@ internal static class StreetDistrictProps
             c.Rect(x, 8, 1, gy - 24, StreetRamp.Hex(0x9a8c68).Mid);
         }
 
-        c.Polygon([new(88, gy - 14), new(88, 24), new(94, 16), new(112, 16), new(124, 32), new(128, gy - 14)], Olive.Mid);
-        c.Rect(88, 24, 40, 1, Olive.Light);
+        c.Polygon([new(88, gy - 14), new(88, 24), new(94, 16), new(112, 16), new(124, 32), new(128, gy - 14)], olive.Mid);
+        c.Rect(88, 24, 40, 1, olive.Light);
         c.Polygon([new(96, 20), new(110, 20), new(118, 32), new(96, 32)], StreetPalette.Glass.Mid);
         c.Rect(97, 21, 4, 10, StreetPalette.Glass.Light);
         c.Rect(124, 38, 4, 6, StreetPalette.Soot);
-        c.Rect(100, gy - 24, 14, 3, Olive.Dark);
+        c.Rect(100, gy - 24, 14, 3, olive.Dark);
         c.Rect(46, 24, 10, 10, StreetRamp.Hex(0xe0e0d0).Mid);
         c.Rect(49, 27, 4, 4, StreetPalette.Hex(0x3a5a3a));
         Wheel(c, 24, gy, 10);
@@ -96,10 +96,10 @@ internal static class StreetDistrictProps
     {
         _ = seed;
         int gy = c.Height - 2;
-        c.Polygon([new(4, gy - 6), new(4, gy - 20), new(10, gy - 24), new(20, gy - 24), new(26, gy - 34), new(50, gy - 34), new(56, gy - 24), new(78, gy - 22), new(80, gy - 8), new(76, gy - 6)], Olive.Mid);
+        c.Polygon([new(4, gy - 6), new(4, gy - 20), new(10, gy - 24), new(20, gy - 24), new(26, gy - 34), new(50, gy - 34), new(56, gy - 24), new(78, gy - 22), new(80, gy - 8), new(76, gy - 6)], olive.Mid);
         c.Polygon([new(28, gy - 32), new(48, gy - 32), new(53, gy - 25), new(27, gy - 25)], StreetPalette.Glass.Mid);
-        c.Rect(4, gy - 20, 74, 1, Olive.Light);
-        c.Rect(4, gy - 10, 74, 2, Olive.Dark);
+        c.Rect(4, gy - 20, 74, 1, olive.Light);
+        c.Rect(4, gy - 10, 74, 2, olive.Dark);
         c.Rect(60, gy - 18, 16, 6, StreetPalette.Soot);
         c.Rect(74, gy - 16, 5, 3, StreetPalette.Hex(0xd8d098));
         c.Rect(8, gy - 28, 14, 1, StreetPalette.Hex(0x3a3a2a));
@@ -285,10 +285,10 @@ internal static class StreetDistrictProps
         _ = seed;
         int gy = c.Height - 2;
         StreetPaint.Slab(c, 2, gy - 10, 66, 4, StreetPalette.IronDark);
-        StreetPaint.Slab(c, 6, 8, 56, gy - 18, Olive);
+        StreetPaint.Slab(c, 6, 8, 56, gy - 18, olive);
         for (int x = 10; x < 38; x += 4)
         {
-            c.Rect(x, 14, 2, 16, Olive.Deep);
+            c.Rect(x, 14, 2, 16, olive.Deep);
         }
 
         c.Rect(42, 12, 16, 12, StreetPalette.Soot);

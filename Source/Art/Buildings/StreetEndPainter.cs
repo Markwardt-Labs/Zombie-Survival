@@ -3,23 +3,23 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Paints the building cut off by the end of a street: a plain front with shuttered ground floor, rows of windows and a cornice, made of the wall material of the neighbouring building's district. It has no door, because nothing leads into it.</summary>
 internal static class StreetEndPainter
 {
-    private static readonly int Pitch = 26;
+    private static readonly int pitch = 26;
 
-    private static readonly int Ground = 54;
+    private static readonly int ground = 54;
 
     /// <summary>Paints one end building. It touches no texture, so it can run on a worker thread.</summary>
     public static FacadeResult Paint(StreetEndSpec spec)
     {
         FacadeSpec facade = new() { Kind = spec.Kind, Seed = spec.Seed, Width = spec.Width, Ruin = 1 + (Math.Abs(spec.Seed) % 2) };
         int floors = 3 + FacadeLayout.Roll(spec.Seed, 1, 3);
-        int height = Ground + (Pitch * (floors - 1)) + 28;
+        int height = ground + (pitch * (floors - 1)) + 28;
         FacadeContext f = new(facade, spec.Width, height);
         FacadeCanvas c = f.C;
         int x0 = StreetEnds.BuildingInset;
         int x1 = spec.Width - StreetEnds.BuildingInset - 1;
         int wallW = x1 - x0 + 1;
-        int g0 = height - Ground;
-        int wallTop = g0 - (Pitch * (floors - 1)) - 8;
+        int g0 = height - ground;
+        int wallTop = g0 - (pitch * (floors - 1)) - 8;
         (WallMaterial material, bool slits, bool arches) = Style(f, spec.Kind, spec.District);
         Ramp wallR = Ramp.Of(material switch
         {
@@ -58,8 +58,8 @@ internal static class StreetEndPainter
         int[] cx = FacadeLayout.SlotCenters(x0 + 12, x1 - 12, columns);
         for (int i = 1; i < floors; i++)
         {
-            int wy = g0 - (Pitch * i) + 4;
-            FacadeWalls.Band(c, x0, g0 - (Pitch * i) + Pitch - 1, wallW, 2, trimR);
+            int wy = g0 - (pitch * i) + 4;
+            FacadeWalls.Band(c, x0, g0 - (pitch * i) + pitch - 1, wallW, 2, trimR);
             foreach (int x in cx)
             {
                 if (slits)

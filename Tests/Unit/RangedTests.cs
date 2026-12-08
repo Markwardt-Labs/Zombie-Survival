@@ -1,4 +1,3 @@
-#if DEBUG
 namespace Markwardt.ZombieSurvival;
 
 public class RangedTests(Node testScene) : TestClass(testScene)
@@ -252,4 +251,3 @@ public class RangedTests(Node testScene) : TestClass(testScene)
         }
     }
 }
-#endif

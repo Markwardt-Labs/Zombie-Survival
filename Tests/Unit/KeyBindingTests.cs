@@ -245,6 +245,7 @@ public class KeyBindingTests(Node testScene) : TestClass(testScene)
         lines[0].ShouldContain("Move  WASD");
         lines.Any(l => l.Contains("Interact  G", StringComparison.Ordinal)).ShouldBeTrue();
         lines.Any(l => l.Contains("Journal  Z", StringComparison.Ordinal)).ShouldBeTrue();
+        lines.Any(l => l.Contains("Open or close door  Z", StringComparison.Ordinal)).ShouldBeTrue();
         string Arrows(string action) => action.StartsWith("move", StringComparison.Ordinal) ? "Left" : "Z";
         KeyBindings.PauseHints(Arrows)[0].ShouldContain("Left/Left/Left/Left");
     }

@@ -537,7 +537,7 @@ public partial class GameWorld
                 string prop = WreckProp(job.District, job.Seed);
                 holder.AddChild(new Sprite2D { Texture = ArtLibrary.Shadow(70), Position = new Vector2(0, -2), ZIndex = -1, Modulate = new Color(1, 1, 1, 0.8f) });
                 Texture2D wreck = ArtLibrary.StreetProp(prop, job.Seed);
-                holder.AddChild(new Sprite2D { Texture = wreck, Centered = false, Position = new Vector2(-(wreck.GetWidth() / 2), -wreck.GetHeight()),  });
+                holder.AddChild(new Sprite2D { Texture = wreck, Centered = false, Position = new Vector2(-(wreck.GetWidth() / 2), -wreck.GetHeight()), });
             }
 
             EntityParent(zone.Id).AddChild(holder);

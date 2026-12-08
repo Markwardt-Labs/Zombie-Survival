@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Drives a game by script for headless verification: starts it, moves around, takes screenshots and quits.</summary>
-public partial class AutoPilot : Node
+public sealed partial class AutoPilot : Node
 {
     private readonly Boot boot;
 
@@ -61,7 +61,7 @@ public partial class AutoPilot : Node
     private async Task<GameWorld> Start()
     {
         int seed = int.Parse(arguments.GetValueOrDefault("seed", "12345"), System.Globalization.CultureInfo.InvariantCulture);
-        string slotName = arguments.GetValueOrDefault("slot", scenario is "soak" or "soakload" ? SoakSlot : string.Empty);
+        string slotName = arguments.GetValueOrDefault("slot", scenario is "soak" or "soakload" ? soakSlot : string.Empty);
         SaveData? save = scenario == "soak" || slotName.Length == 0 ? null : SaveStore.Read(slotName);
         GameWorld world = boot.StartGame(new GameSession
         {

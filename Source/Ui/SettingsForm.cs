@@ -3,7 +3,7 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>The settings controls shared by the main menu and the pause menu: sound, display, accessibility and the key bindings in a scrolling list. Changes apply and save immediately.</summary>
 public sealed partial class SettingsForm : VBoxContainer
 {
-    private static readonly float ChromeHeight = 84f;
+    private static readonly float chromeHeight = 84f;
 
     private readonly ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
 
@@ -104,7 +104,7 @@ public sealed partial class SettingsForm : VBoxContainer
             return;
         }
 
-        float height = UiScale.ScrollHeight(InterfaceLayer.LogicalOf(GetWindow()).Y, ChromeHeight + (GameSettings.Current.LargeText ? 6f : 0f), 110f);
+        float height = UiScale.ScrollHeight(InterfaceLayer.LogicalOf(GetWindow()).Y, chromeHeight + (GameSettings.Current.LargeText ? 6f : 0f), 110f);
         if (!Mathf.IsEqualApprox(scroll.CustomMinimumSize.Y, height))
         {
             scroll.CustomMinimumSize = new Vector2(344, height);

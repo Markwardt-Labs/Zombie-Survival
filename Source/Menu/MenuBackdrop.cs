@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>The animated night street behind the main menu: dim buildings and zombies that shamble across the whole screen. It covers the whole view, which is wider or taller than the 640x360 it is drawn for on other window shapes.</summary>
-public partial class MenuBackdrop : Control
+public sealed partial class MenuBackdrop : Control
 {
     private readonly List<(Texture2D Texture, Vector2 Position)> buildings = [];
 
@@ -13,17 +13,17 @@ public partial class MenuBackdrop : Control
 
     private int stage;
 
-    private static readonly float EdgeMargin = 70f;
+    private static readonly float edgeMargin = 70f;
 
-    private static readonly float ScreenWidth = 640f;
+    private static readonly float screenWidth = 640f;
 
-    private static readonly int ZombieLooks = 5;
+    private static readonly int zombieLooks = 5;
 
     public MenuBackdrop()
     {
         SetAnchorsPreset(LayoutPreset.TopLeft);
-        Size = new Vector2(ScreenWidth, 360f);
-        PivotOffset = new Vector2(ScreenWidth / 2f, 360f);
+        Size = new Vector2(screenWidth, 360f);
+        PivotOffset = new Vector2(screenWidth / 2f, 360f);
         MouseFilter = MouseFilterEnum.Ignore;
         TextureFilter = TextureFilterEnum.Nearest;
         Modulate = new Color(1, 1, 1, 0);
@@ -46,14 +46,14 @@ public partial class MenuBackdrop : Control
         // The art is painted on worker threads while the menu is already usable, and put together a piece per frame, then faded in.
         ArtLibrary.PrepareGround();
         facades = Task.Run(() => infos.Select(ArtLibrary.Facade).ToArray());
-        for (int i = 0; i < ZombieLooks; i++)
+        for (int i = 0; i < zombieLooks; i++)
         {
             ArtLibrary.PrepareZombie(KindOf(i), i);
         }
     }
 
     /// <summary>Gets whether the backdrop has all its art and is shown.</summary>
-    public bool IsAssembled => stage > ZombieLooks + 1;
+    public bool IsAssembled => stage > zombieLooks + 1;
 
     private static ZombieKind KindOf(int i)
         => i == 3 ? ZombieKind.Brute : i == 1 ? ZombieKind.Runner : ZombieKind.Walker;
@@ -74,9 +74,9 @@ public partial class MenuBackdrop : Control
             sprite.Step(dt);
             sprite.Position += new Vector2(speed * dt, 0);
             sprite.Face(true);
-            if (sprite.Position.X > ScreenWidth + EdgeMargin)
+            if (sprite.Position.X > screenWidth + edgeMargin)
             {
-                sprite.Position = new Vector2(-EdgeMargin, sprite.Position.Y);
+                sprite.Position = new Vector2(-edgeMargin, sprite.Position.Y);
             }
         }
     }
@@ -137,9 +137,9 @@ public partial class MenuBackdrop : Control
     private void Cover()
     {
         Vector2 view = GetViewportRect().Size;
-        float scale = Math.Max(1f, Math.Max(view.X / ScreenWidth, view.Y / 360f));
+        float scale = Math.Max(1f, Math.Max(view.X / screenWidth, view.Y / 360f));
         Scale = new Vector2(scale, scale);
-        Position = new Vector2((view.X - ScreenWidth) / 2f, view.Y - 360f);
+        Position = new Vector2((view.X - screenWidth) / 2f, view.Y - 360f);
     }
 
     public override void _Draw()

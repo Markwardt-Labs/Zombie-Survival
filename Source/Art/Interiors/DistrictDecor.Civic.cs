@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 internal static partial class DistrictDecor
 {
-    private static readonly InteriorMat Stone = InteriorMat.Hex(0x9a968c);
+    private static readonly InteriorMat stone = InteriorMat.Hex(0x9a968c);
 
     public static void PumpUnit(PixelCanvas c, RandomNumberGenerator r)
     {
@@ -242,17 +242,17 @@ internal static partial class DistrictDecor
 
     public static void StonePillar(PixelCanvas c, RandomNumberGenerator r)
     {
-        c.Part(0, 76, 26, 8, Stone);
-        c.Part(4, 10, 18, 67, Stone);
+        c.Part(0, 76, 26, 8, stone);
+        c.Part(4, 10, 18, 67, stone);
         for (int x = 7; x < 21; x += 3)
         {
-            c.Rect(x, 12, 1, 63, Stone.Dark);
-            c.Rect(x + 1, 12, 1, 63, Stone.Light);
+            c.Rect(x, 12, 1, 63, stone.Dark);
+            c.Rect(x + 1, 12, 1, 63, stone.Light);
         }
 
-        c.Part(0, 0, 26, 10, Stone);
-        c.Rect(2, 6, 22, 1, Stone.Deep);
-        c.Part(2, 70, 22, 6, Stone);
+        c.Part(0, 0, 26, 10, stone);
+        c.Rect(2, 6, 22, 1, stone.Deep);
+        c.Part(2, 70, 22, 6, stone);
         for (int i = 0; i < 4; i++)
         {
             StoneCrack(c, r);
@@ -269,24 +269,24 @@ internal static partial class DistrictDecor
         int length = r.RandiRange(4, 9);
         for (int i = 0; i < length; i++)
         {
-            c.Set(x + (r.RandiRange(-1, 1)), y + i, Stone.Deep);
+            c.Set(x + (r.RandiRange(-1, 1)), y + i, stone.Deep);
         }
     }
 
     public static void StoneBust(PixelCanvas c, RandomNumberGenerator r)
     {
-        c.Part(2, 34, 20, 18, Stone);
-        c.Rect(0, 32, 24, 3, Stone.Light);
-        c.Rect(0, 49, 24, 3, Stone.Dark);
-        c.Polygon([new(3, 32), new(8, 26), new(16, 26), new(21, 32)], Stone.Mid);
-        c.Part(9, 22, 6, 6, Stone);
-        c.Ellipse(6, 4, 12, 17, Stone.Dark);
-        c.Ellipse(6, 4, 11, 16, Stone.Mid);
-        c.Rect(9, 10, 2, 1, Stone.Deep);
-        c.Rect(13, 10, 2, 1, Stone.Deep);
-        c.Rect(11, 12, 2, 4, Stone.Dark);
-        c.Rect(9, 17, 6, 1, Stone.Deep);
-        c.Rect(7, 4, 3, 3, Stone.Hi);
+        c.Part(2, 34, 20, 18, stone);
+        c.Rect(0, 32, 24, 3, stone.Light);
+        c.Rect(0, 49, 24, 3, stone.Dark);
+        c.Polygon([new(3, 32), new(8, 26), new(16, 26), new(21, 32)], stone.Mid);
+        c.Part(9, 22, 6, 6, stone);
+        c.Ellipse(6, 4, 12, 17, stone.Dark);
+        c.Ellipse(6, 4, 11, 16, stone.Mid);
+        c.Rect(9, 10, 2, 1, stone.Deep);
+        c.Rect(13, 10, 2, 1, stone.Deep);
+        c.Rect(11, 12, 2, 4, stone.Dark);
+        c.Rect(9, 17, 6, 1, stone.Deep);
+        c.Rect(7, 4, 3, 3, stone.Hi);
         c.Dots(0, 0, 24, 52, InteriorPalette.Hex(0x6a8a5a), 4, r);
         Weather(c, r);
     }

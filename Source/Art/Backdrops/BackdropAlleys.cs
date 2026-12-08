@@ -3,11 +3,11 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Paints the 72 x 170 alley opening that leads north, away from the street: a gap between two buildings through which the alley floor runs back to the street beyond, with the buildings across that street rising behind it and the sky showing above them. The gap has no walls of its own, the neighbouring facades are its sides.</summary>
 internal static partial class BackdropAlleys
 {
-    private static readonly int Width = 72;
-    private static readonly int Height = 170;
-    private static readonly int Horizon = 122;
-    private static readonly int FloorTop = 146;
-    private static readonly float FarZ = 1.9f;
+    private static readonly int width = 72;
+    private static readonly int height = 170;
+    private static readonly int horizon = 122;
+    private static readonly int floorTop = 146;
+    private static readonly float farZ = 1.9f;
 
     [ThreadStatic]
     private static AlleyStyle style;
@@ -23,7 +23,7 @@ internal static partial class BackdropAlleys
         style = AlleyStyle.FromKey(styleKey);
         RandomNumberGenerator r = BackdropPalette.Random(styleKey, 23);
         Color haze = style.Glow;
-        PixelCanvas c = new(Width, Height);
+        PixelCanvas c = new(width, height);
         FarBuildings(c, r, haze);
         FarStreet(c, r, haze);
         AlleyFloor(c, haze);
@@ -39,18 +39,18 @@ internal static partial class BackdropAlleys
     {
         Color sky = BackdropPalette.Hex(0xa8b8d8);
         int x = -r.RandiRange(0, 8);
-        while (x < Width)
+        while (x < width)
         {
             int w = r.RandiRange(16, 34);
             int h = r.RandiRange(34, 72);
             Color tone = BackdropPalette.Pick(r, farTones).Mixed(sky, 0.32f).Mixed(haze, 0.12f);
-            int top = Horizon - h;
+            int top = horizon - h;
             int pitchX = r.RandiRange(5, 7);
             int pitchY = r.RandiRange(7, 9);
             bool shop = r.Randf() < 0.7f;
-            for (int px = Math.Max(0, x); px < Math.Min(Width, x + w); px++)
+            for (int px = Math.Max(0, x); px < Math.Min(width, x + w); px++)
             {
-                for (int py = top; py < Horizon; py++)
+                for (int py = top; py < horizon; py++)
                 {
                     Color color = tone;
                     if (px >= x + w - 3)
@@ -66,8 +66,8 @@ internal static partial class BackdropAlleys
                 }
             }
 
-            c.Rect(Math.Max(0, x), top, Math.Min(Width, x + w) - Math.Max(0, x), 2, tone.Shadowed(0.2f));
-            for (int wy = top + 6; wy < Horizon - (shop ? 20 : 6); wy += pitchY)
+            c.Rect(Math.Max(0, x), top, Math.Min(width, x + w) - Math.Max(0, x), 2, tone.Shadowed(0.2f));
+            for (int wy = top + 6; wy < horizon - (shop ? 20 : 6); wy += pitchY)
             {
                 for (int wx = x + 3; wx < x + w - 5; wx += pitchX)
                 {
@@ -81,15 +81,15 @@ internal static partial class BackdropAlleys
 
             if (shop)
             {
-                int shopTop = Horizon - 17;
-                c.Rect(Math.Max(0, x), shopTop, Math.Min(Width, x + w) - Math.Max(0, x), 17, tone.Shadowed(0.28f));
+                int shopTop = horizon - 17;
+                c.Rect(Math.Max(0, x), shopTop, Math.Min(width, x + w) - Math.Max(0, x), 17, tone.Shadowed(0.28f));
                 Color awning = BackdropPalette.Pick(r, [BackdropPalette.Hex(0x9a4a44), BackdropPalette.Hex(0x4a6a8a), BackdropPalette.Hex(0x5a8a62), BackdropPalette.Hex(0xb89a4a)]).Mixed(sky, 0.25f);
-                for (int ax = Math.Max(0, x + 1); ax < Math.Min(Width, x + w - 1); ax++)
+                for (int ax = Math.Max(0, x + 1); ax < Math.Min(width, x + w - 1); ax++)
                 {
                     c.Rect(ax, shopTop + 1, 1, 4, ((ax / 3) & 1) == 0 ? awning : awning.Lightened(0.35f));
                 }
 
-                c.Rect(Math.Max(0, x + 2), shopTop + 6, Math.Max(0, Math.Min(Width, x + w - 2) - Math.Max(0, x + 2)), 10, BackdropPalette.GlassDark.Mixed(sky, 0.2f));
+                c.Rect(Math.Max(0, x + 2), shopTop + 6, Math.Max(0, Math.Min(width, x + w - 2) - Math.Max(0, x + 2)), 10, BackdropPalette.GlassDark.Mixed(sky, 0.2f));
             }
 
             switch (r.RandiRange(0, 4))
@@ -114,20 +114,20 @@ internal static partial class BackdropAlleys
     {
         Color walk = BackdropPalette.Hex(0x8a8a92).Mixed(haze, 0.18f);
         Color asphalt = BackdropPalette.Hex(0x45434c).Mixed(haze, 0.12f);
-        for (int x = 0; x < Width; x++)
+        for (int x = 0; x < width; x++)
         {
-            for (int y = Horizon; y < FloorTop; y++)
+            for (int y = horizon; y < floorTop; y++)
             {
                 Color color;
-                if (y < Horizon + 6)
+                if (y < horizon + 6)
                 {
-                    color = (y == Horizon || ((x + (y * 3)) % 16) == 0) ? walk.Shadowed(0.25f) : walk;
+                    color = (y == horizon || ((x + (y * 3)) % 16) == 0) ? walk.Shadowed(0.25f) : walk;
                 }
-                else if (y < Horizon + 8)
+                else if (y < horizon + 8)
                 {
-                    color = y == Horizon + 6 ? BackdropPalette.Hex(0xa4a4ac) : BackdropPalette.Hex(0x5a5a64);
+                    color = y == horizon + 6 ? BackdropPalette.Hex(0xa4a4ac) : BackdropPalette.Hex(0x5a5a64);
                 }
-                else if (y < FloorTop - 2)
+                else if (y < floorTop - 2)
                 {
                     color = asphalt;
                     float n = BackdropPalette.Noise(x, y, 41);
@@ -142,7 +142,7 @@ internal static partial class BackdropAlleys
                 }
                 else
                 {
-                    color = y == FloorTop - 2 ? BackdropPalette.Hex(0x5a5a64) : BackdropPalette.Hex(0xa4a4ac).Mixed(haze, 0.1f);
+                    color = y == floorTop - 2 ? BackdropPalette.Hex(0x5a5a64) : BackdropPalette.Hex(0xa4a4ac).Mixed(haze, 0.1f);
                 }
 
                 c.Put(x, y, color);
@@ -150,24 +150,24 @@ internal static partial class BackdropAlleys
         }
 
         // The lane line down the middle of the street beyond.
-        for (int x = 2 + r.RandiRange(0, 6); x < Width - 4; x += 14)
+        for (int x = 2 + r.RandiRange(0, 6); x < width - 4; x += 14)
         {
-            c.Rect(x, Horizon + 15, 8, 1, BackdropPalette.Hex(0xb89a3a).Mixed(haze, 0.15f));
+            c.Rect(x, horizon + 15, 8, 1, BackdropPalette.Hex(0xb89a3a).Mixed(haze, 0.15f));
         }
 
         // A shadow under the far buildings, and one cast by the alley's own buildings.
-        c.Rect(0, Horizon, Width, 1, BackdropPalette.Soot.WithAlpha(0.5f));
+        c.Rect(0, horizon, width, 1, BackdropPalette.Soot.WithAlpha(0.5f));
     }
 
     private static void AlleyFloor(PixelCanvas c, Color haze)
     {
         Color glowDeep = style.GlowDeep;
-        for (int y = FloorTop; y < Height; y++)
+        for (int y = floorTop; y < height; y++)
         {
-            float z = 1f + ((Height - 1 - y) / (float)(Height - FloorTop) * 0.9f);
-            for (int x = 0; x < Width; x++)
+            float z = 1f + ((height - 1 - y) / (float)(height - floorTop) * 0.9f);
+            for (int x = 0; x < width; x++)
             {
-                float xw = (x + 0.5f - (Width / 2f)) * z / 30f;
+                float xw = (x + 0.5f - (width / 2f)) * z / 30f;
                 c.Put(x, y, FloorColor(xw, z, x, y, haze, glowDeep));
             }
         }
@@ -190,9 +190,9 @@ internal static partial class BackdropAlleys
             case 1:
                 // A chain link gate across the far end, with the street seen through it.
                 Color wire = BackdropPalette.Steel.Mid.Shadowed(0.1f);
-                for (int y = 96; y < FloorTop + 2; y += 3)
+                for (int y = 96; y < floorTop + 2; y += 3)
                 {
-                    for (int x = 4; x < Width - 4; x++)
+                    for (int x = 4; x < width - 4; x++)
                     {
                         if (((x + y) % 6) < 1 || ((x - y) % 6 + 6) % 6 < 1)
                         {
@@ -201,12 +201,12 @@ internal static partial class BackdropAlleys
                     }
                 }
 
-                c.Rect(2, 92, 3, FloorTop - 88, BackdropPalette.Iron.Mid);
-                c.Rect(Width - 5, 92, 3, FloorTop - 88, BackdropPalette.Iron.Mid);
-                c.Rect(2, 92, Width - 4, 2, BackdropPalette.Iron.Light);
-                c.Rect(2, FloorTop, Width - 4, 2, BackdropPalette.Iron.Mid);
-                c.Rect(Width / 2 - 4, 112, 8, 6, BackdropPalette.Hazard.Mid.Shadowed(0.2f));
-                c.Frame(Width / 2 - 5, 111, 10, 8, BackdropPalette.Ink);
+                c.Rect(2, 92, 3, floorTop - 88, BackdropPalette.Iron.Mid);
+                c.Rect(width - 5, 92, 3, floorTop - 88, BackdropPalette.Iron.Mid);
+                c.Rect(2, 92, width - 4, 2, BackdropPalette.Iron.Light);
+                c.Rect(2, floorTop, width - 4, 2, BackdropPalette.Iron.Mid);
+                c.Rect(width / 2 - 4, 112, 8, 6, BackdropPalette.Hazard.Mid.Shadowed(0.2f));
+                c.Frame(width / 2 - 5, 111, 10, 8, BackdropPalette.Ink);
                 break;
             case 2:
                 // Trees growing along the far sidewalk.
@@ -215,10 +215,10 @@ internal static partial class BackdropAlleys
                     int tx = 8 + (i * 24) + r.RandiRange(-4, 4);
                     int th = r.RandiRange(34, 48);
                     Color leaf = BackdropPalette.Hex(0x3c6a44).Mixed(haze, 0.15f);
-                    c.Rect(tx, Horizon - 14, 2, 15, BackdropPalette.Hex(0x4a3a2c));
-                    c.Ellipse(tx - 11, Horizon - th, 24, th - 8, leaf);
-                    c.Ellipse(tx - 7, Horizon - th - 2, 16, 14, leaf.Lightened(0.15f));
-                    c.Ellipse(tx - 1, Horizon - th + 8, 10, 10, leaf.Shadowed(0.2f));
+                    c.Rect(tx, horizon - 14, 2, 15, BackdropPalette.Hex(0x4a3a2c));
+                    c.Ellipse(tx - 11, horizon - th, 24, th - 8, leaf);
+                    c.Ellipse(tx - 7, horizon - th - 2, 16, 14, leaf.Lightened(0.15f));
+                    c.Ellipse(tx - 1, horizon - th + 8, 10, 10, leaf.Shadowed(0.2f));
                 }
 
                 break;
@@ -227,11 +227,11 @@ internal static partial class BackdropAlleys
                 for (int i = 0; i < 3; i++)
                 {
                     int bx = 4 + (i * 22);
-                    BackdropPaint.Slab(c, bx, Horizon + 10, 20, 10, BackdropPalette.Concrete);
-                    c.Frame(bx - 1, Horizon + 9, 22, 12, BackdropPalette.Ink);
+                    BackdropPaint.Slab(c, bx, horizon + 10, 20, 10, BackdropPalette.Concrete);
+                    c.Frame(bx - 1, horizon + 9, 22, 12, BackdropPalette.Ink);
                     for (int s = 0; s < 4; s++)
                     {
-                        c.Rect(bx + 2 + (s * 5), Horizon + 12, 3, 5, s % 2 == 0 ? BackdropPalette.Hazard.Mid.Shadowed(0.15f) : BackdropPalette.Soot);
+                        c.Rect(bx + 2 + (s * 5), horizon + 12, 3, 5, s % 2 == 0 ? BackdropPalette.Hazard.Mid.Shadowed(0.15f) : BackdropPalette.Soot);
                     }
                 }
 
@@ -240,14 +240,14 @@ internal static partial class BackdropAlleys
                 if (r.Randf() < 0.6f)
                 {
                     // A dead car on the street beyond.
-                    int cx = r.RandiRange(6, Width - 34);
+                    int cx = r.RandiRange(6, width - 34);
                     Color paint = BackdropPalette.Pick(r, [BackdropPalette.Hex(0x7a3a34), BackdropPalette.Hex(0x3e5a72), BackdropPalette.Hex(0x6a6e78), BackdropPalette.Hex(0x8a7a3a)]).Mixed(haze, 0.15f);
-                    c.Rect(cx, Horizon + 10, 28, 7, paint);
-                    c.Rect(cx + 6, Horizon + 5, 15, 6, paint.Shadowed(0.1f));
-                    c.Rect(cx + 8, Horizon + 6, 11, 4, BackdropPalette.GlassDark);
-                    c.Rect(cx, Horizon + 10, 28, 1, paint.Highlighted(0.2f));
-                    c.Rect(cx + 3, Horizon + 15, 5, 4, BackdropPalette.Soot);
-                    c.Rect(cx + 20, Horizon + 15, 5, 4, BackdropPalette.Soot);
+                    c.Rect(cx, horizon + 10, 28, 7, paint);
+                    c.Rect(cx + 6, horizon + 5, 15, 6, paint.Shadowed(0.1f));
+                    c.Rect(cx + 8, horizon + 6, 11, 4, BackdropPalette.GlassDark);
+                    c.Rect(cx, horizon + 10, 28, 1, paint.Highlighted(0.2f));
+                    c.Rect(cx + 3, horizon + 15, 5, 4, BackdropPalette.Soot);
+                    c.Rect(cx + 20, horizon + 15, 5, 4, BackdropPalette.Soot);
                 }
 
                 break;
@@ -260,9 +260,9 @@ internal static partial class BackdropAlleys
         for (int x = 0; x < 7; x++)
         {
             float strength = 0.4f * (1f - (x / 7f));
-            for (int y = 0; y < Height; y++)
+            for (int y = 0; y < height; y++)
             {
-                foreach (int px in new[] { x, Width - 1 - x })
+                foreach (int px in new[] { x, width - 1 - x })
                 {
                     Color color = c.Get(px, y);
                     if (color.A > 0.5f)
@@ -276,7 +276,7 @@ internal static partial class BackdropAlleys
 
     private static Color Tint(Color baseColor, float z, Color glow, float amount)
     {
-        float g = MathF.Pow(Math.Clamp((z - 1f) / (FarZ - 1f), 0f, 1f), 1.6f);
+        float g = MathF.Pow(Math.Clamp((z - 1f) / (farZ - 1f), 0f, 1f), 1.6f);
         return baseColor.Mixed(glow, g * amount);
     }
 
@@ -434,10 +434,10 @@ internal static partial class BackdropAlleys
     private static void Edges(PixelCanvas c)
     {
         // Fade the last rows into the dark asphalt of the street.
-        for (int y = Height - 4; y < Height; y++)
+        for (int y = height - 4; y < height; y++)
         {
-            float t = (y - (Height - 4) + 1) / 4f;
-            for (int x = 0; x < Width; x++)
+            float t = (y - (height - 4) + 1) / 4f;
+            for (int x = 0; x < width; x++)
             {
                 Color color = c.Get(x, y);
                 if (color.A > 0.5f)

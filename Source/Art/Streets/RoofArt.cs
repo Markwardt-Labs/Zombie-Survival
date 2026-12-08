@@ -6,9 +6,6 @@ public static class RoofArt
     /// <summary>The number of surface styles: tar paper, gravel and bare concrete.</summary>
     public static readonly int SurfaceStyles = 3;
 
-    /// <summary>The height of the front face of a parapet tile.</summary>
-    public static readonly int ParapetHeight = 26;
-
     /// <summary>The size of the stair hut sprite.</summary>
     public static readonly Vector2I HutSize = new(120, 112);
 

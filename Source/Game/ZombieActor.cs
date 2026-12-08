@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>A zombie. On the host it thinks and fights; on other machines it only follows snapshots.</summary>
-public partial class ZombieActor : Node2D, ISightHideable
+public sealed partial class ZombieActor : Node2D, ISightHideable
 {
     private readonly ActorSprite sprite = new();
 
@@ -577,7 +577,7 @@ public partial class ZombieActor : Node2D, ISightHideable
             {
                 targetPeer = player.PeerId;
                 Wake();
-                world.OnAmbush(this, player);
+                world.OnAmbush(this);
                 return;
             }
         }

@@ -47,10 +47,6 @@ public partial class GameWorld
     /// <summary>Returns the number of times a guard strike was shown in the local zone, for automated runs.</summary>
     public int DebugStrikesShown => strikesShown;
 
-    /// <summary>Returns the total health of the living zombies of a zone, for automated runs.</summary>
-    public float DebugZoneHealth(int zone)
-        => Zombies.Values.Where(z => z.Zone == zone && z.Alive).Sum(z => z.Health);
-
     /// <summary>Opens the hidden stash of a building for a peer through the real host path, for automated runs (host only).</summary>
     public void DebugFindSecret(int peer, int building)
         => HostSecret(peer, building);
@@ -82,8 +78,4 @@ public partial class GameWorld
             RemoveZombie(zombie);
         }
     }
-
-    /// <summary>Returns the ids of the peers other than this machine, for automated runs.</summary>
-    public List<int> DebugOtherPeers()
-        => Players.Keys.Where(k => k != Local.PeerId).ToList();
 }

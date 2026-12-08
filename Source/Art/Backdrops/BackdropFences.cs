@@ -3,12 +3,12 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Paints the foreground fence pieces along the bottom edge of the street.</summary>
 internal static class BackdropFences
 {
-    private static readonly int Height = 44;
+    private static readonly int height = 44;
 
     public static PixelCanvas Tile(int seed)
     {
         RandomNumberGenerator r = BackdropPalette.Random(seed, 37);
-        PixelCanvas c = new(32, Height);
+        PixelCanvas c = new(32, height);
         bool post = HasPost(seed);
         Mesh(c, 0, 32, r, 0);
         Rail(c, 0, 32);
@@ -31,7 +31,7 @@ internal static class BackdropFences
     {
         AlleyStyle style = AlleyStyle.FromKey(styleKey);
         RandomNumberGenerator r = BackdropPalette.Random(styleKey, 41);
-        PixelCanvas c = new(80, Height);
+        PixelCanvas c = new(80, height);
         AlleyFloor(c, r);
         if (style.Floor == 1)
         {
@@ -64,7 +64,7 @@ internal static class BackdropFences
 
     private static void Cobbles(PixelCanvas c)
     {
-        for (int y = 21; y < Height; y += 3)
+        for (int y = 21; y < height; y += 3)
         {
             for (int x = 8; x < 72; x++)
             {
@@ -116,7 +116,7 @@ internal static class BackdropFences
     public static PixelCanvas GapService(int seed)
     {
         RandomNumberGenerator r = BackdropPalette.Random(seed, 43);
-        PixelCanvas c = new(64, Height);
+        PixelCanvas c = new(64, height);
         BrickWall(c, r);
         ServiceDoor(c, r);
         Lamp(c, r);
@@ -315,9 +315,9 @@ internal static class BackdropFences
     private static void AlleyFloor(PixelCanvas c, RandomNumberGenerator r)
     {
         // A dropped kerb opening: dark floor that widens toward the viewer.
-        for (int y = 19; y < Height; y++)
+        for (int y = 19; y < height; y++)
         {
-            float t = (y - 19) / (float)(Height - 20);
+            float t = (y - 19) / (float)(height - 20);
             int left = (int)MathF.Round(20f - (t * 14f));
             int right = (int)MathF.Round(60f + (t * 14f));
             for (int x = left; x <= right; x++)
@@ -387,7 +387,7 @@ internal static class BackdropFences
     private static void BrickWall(PixelCanvas c, RandomNumberGenerator r)
     {
         int top = 6;
-        for (int y = top; y < Height; y++)
+        for (int y = top; y < height; y++)
         {
             int row = (y - top) / 4;
             int off = (row & 1) * 4;

@@ -1,4 +1,3 @@
-#if DEBUG
 namespace Markwardt.ZombieSurvival;
 
 public class StreetEndsTests(Node testScene) : TestClass(testScene)
@@ -213,4 +212,3 @@ public class StreetEndsTests(Node testScene) : TestClass(testScene)
         return reached;
     }
 }
-#endif

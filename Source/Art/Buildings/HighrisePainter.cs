@@ -3,13 +3,13 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Paints a tall glass and concrete tower of many identical storeys with a lobby, a crown of rooftop machinery and sometimes a setback.</summary>
 internal static class HighrisePainter
 {
-    private static readonly int Pitch = 22;
+    private static readonly int pitch = 22;
 
     private static int Floors(int seed)
         => 5 + FacadeLayout.Roll(seed, 1, 3);
 
     public static int Height(int w, int seed)
-        => 58 + (Pitch * (Floors(seed) - 1)) + 30;
+        => 58 + (pitch * (Floors(seed) - 1)) + 30;
 
     public static void Paint(FacadeContext f)
     {
@@ -19,7 +19,7 @@ internal static class HighrisePainter
         int x1 = f.W - 4;
         int wallW = x1 - x0 + 1;
         int g0 = f.H - 58;
-        int wallTop = g0 - (Pitch * (floors - 1)) - 4;
+        int wallTop = g0 - (pitch * (floors - 1)) - 4;
         int style = f.Int(0, 3);
         Ramp frameR = Ramp.Of(f.Pick(new Color(0.4f, 0.46f, 0.54f), new Color(0.5f, 0.52f, 0.5f), new Color(0.3f, 0.36f, 0.42f), new Color(0.54f, 0.46f, 0.4f)));
         Ramp pierR = Ramp.Of(FacadeColors.Wall(f).Mixed(new Color(0.55f, 0.56f, 0.6f), 0.65f));
@@ -29,11 +29,11 @@ internal static class HighrisePainter
         int topX0 = x0 + setback;
         int topX1 = x1 - setback;
         int setbackRows = setback > 0 ? 2 : 0;
-        int solidTop = wallTop + (setbackRows * Pitch);
+        int solidTop = wallTop + (setbackRows * pitch);
         FacadeWalls.Fill(f, x0, solidTop, wallW, f.H - solidTop, WallMaterial.Concrete, pierR);
         if (setback > 0)
         {
-            FacadeWalls.Fill(f, topX0, wallTop, topX1 - topX0 + 1, (setbackRows * Pitch) + 2, WallMaterial.Concrete, pierR);
+            FacadeWalls.Fill(f, topX0, wallTop, topX1 - topX0 + 1, (setbackRows * pitch) + 2, WallMaterial.Concrete, pierR);
             FacadeRoofs.Parapet(f, x0, x1, solidTop, ParapetStyle.Plain, trimR, 4);
         }
 
@@ -69,8 +69,8 @@ internal static class HighrisePainter
         int paneW = pitchX - pier;
         for (int i = 1; i < floors; i++)
         {
-            int floorBottom = g0 - (Pitch * (i - 1));
-            int wy = floorBottom - Pitch + 5;
+            int floorBottom = g0 - (pitch * (i - 1));
+            int wy = floorBottom - pitch + 5;
             bool narrow = setback > 0 && i >= floors - setbackRows;
             int ax0 = narrow ? topX0 : x0;
             int ax1 = narrow ? topX1 : x1;
@@ -78,12 +78,12 @@ internal static class HighrisePainter
             int start = ((ax0 + ax1) / 2) - ((count * pitchX) / 2) + (pier / 2);
             for (int k = 0; k < count; k++)
             {
-                FacadeOpenings.Window(f, start + (k * pitchX), wy, paneW, Pitch - 9, frameR, sill: false);
+                FacadeOpenings.Window(f, start + (k * pitchX), wy, paneW, pitch - 9, frameR, sill: false);
             }
 
             if (style != 1 || i % 2 == 0)
             {
-                FacadeWalls.Band(c, ax0, floorBottom - Pitch + Pitch - 2, ax1 - ax0 + 1, 2, trimR);
+                FacadeWalls.Band(c, ax0, floorBottom - pitch + pitch - 2, ax1 - ax0 + 1, 2, trimR);
             }
         }
 

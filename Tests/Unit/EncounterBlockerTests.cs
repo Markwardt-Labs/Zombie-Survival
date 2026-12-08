@@ -1,4 +1,3 @@
-#if DEBUG
 namespace Markwardt.ZombieSurvival;
 
 public class EncounterBlockerTests(Node testScene) : TestClass(testScene)
@@ -100,4 +99,3 @@ public class EncounterBlockerTests(Node testScene) : TestClass(testScene)
         rects[1].Size.X.ShouldBe(14f);
     }
 }
-#endif

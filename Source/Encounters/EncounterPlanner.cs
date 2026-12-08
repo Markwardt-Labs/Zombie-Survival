@@ -33,6 +33,7 @@ public static class EncounterPlanner
         List<(float X, float Radius)> keepClear = zone.Gates.Where(g => g.Side.IsHorizontalEdge).Select(g => (g.Position, EncounterSite.GateClearance)).ToList();
         keepClear.AddRange(city.Buildings.Where(b => b.Street == zone.Id).Select(b => (b.DoorX, EncounterSite.DoorClearance)));
         keepClear.AddRange(city.Rubble.Where(r => r.Zone == zone.Id).Select(r => (r.X, EncounterSite.RubbleClearance)));
+        Lazy<NavGrid> baseGrid = new(() => new NavGrid(zone));
         SeededRandom random = SeededRandom.From(city.Seed, 960, zone.Id);
         int count = Math.Max(1, (int)MathF.Round((end - start) / PerPixels));
         float step = (end - start) / count;
@@ -45,7 +46,7 @@ public static class EncounterPlanner
             bool placed = false;
             foreach (float offset in offsets)
             {
-                EncounterSite site = new(city, zone, index, start + (slot * step) + offset, keepClear);
+                EncounterSite site = new(city, zone, index, start + (slot * step) + offset, keepClear, baseGrid);
                 List<IEncounter> options = EncounterRegistry.All.Where(e => e.Weight(zone.District) > 0f).ToList();
                 while (options.Count > 0 && !placed)
                 {

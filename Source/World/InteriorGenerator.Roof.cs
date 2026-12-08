@@ -6,10 +6,10 @@ public sealed partial class InteriorGenerator
     public static readonly float LadderHalfWidth = 14f;
 
     /// <summary>How close a ladder may stand to another gate of the street, so two prompts never overlap.</summary>
-    private static readonly float LadderGateSpacing = 72f;
+    private static readonly float ladderGateSpacing = 72f;
 
     /// <summary>How far a ladder stays from the middle of the front door.</summary>
-    private static readonly float LadderDoorSpacing = 60f;
+    private static readonly float ladderDoorSpacing = 60f;
 
     /// <summary>Builds the roof of the building when its kind and seed give it one: the zone, the stair hut gate on the top floor and a ladder to the street where there is one. Uses its own random so the floors are the same as without a roof, apart from keeping clear of the new gate.</summary>
     private void AddRoof(float footprint)
@@ -42,7 +42,7 @@ public sealed partial class InteriorGenerator
 
         building.Roof = roof.Id;
         building.RoofAccess = access;
-        RoofLayout.Furnish(roof, roofRandom, access, building.Type);
+        RoofLayout.Furnish(roof, roofRandom, building.Type);
     }
 
     private float PickRoofStairs(ZoneInfo top, SeededRandom roofRandom)
@@ -77,8 +77,8 @@ public sealed partial class InteriorGenerator
         {
             float step = steps[(i + first) % steps.Length];
             float x = MathF.Round(left + (step * building.WallWidth));
-            bool clearOfGates = street.Gates.Where(g => g.Side == GateSide.North).All(g => Math.Abs(g.Position - x) >= LadderGateSpacing);
-            bool clearOfDoor = Math.Abs(building.DoorX - x) >= (building.DoorWidth / 2f) + LadderDoorSpacing;
+            bool clearOfGates = street.Gates.Where(g => g.Side == GateSide.North).All(g => Math.Abs(g.Position - x) >= ladderGateSpacing);
+            bool clearOfDoor = Math.Abs(building.DoorX - x) >= (building.DoorWidth / 2f) + ladderDoorSpacing;
             if (clearOfGates && clearOfDoor && x > 150f && x < street.Width - 150f)
             {
                 return x;

@@ -9,9 +9,6 @@ public static class RangedRules
     /// <summary>How far off the line of a pellet a target is still hit.</summary>
     public static readonly float PelletHalfWidth = 15f;
 
-    /// <summary>How far in front of the player the muzzle is.</summary>
-    public static readonly float MuzzleAhead = 16f;
-
     /// <summary>How much of its damage a bullet keeps for each target it has already gone through.</summary>
     public static readonly float PierceKeep = 0.7f;
 

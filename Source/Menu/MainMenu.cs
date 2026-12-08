@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>The main menu: Continue, Start, Load, Join, Settings and Quit.</summary>
-public partial class MainMenu : Control
+public sealed partial class MainMenu : Control
 {
     private readonly Boot boot;
 

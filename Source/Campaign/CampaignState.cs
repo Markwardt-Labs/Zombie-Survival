@@ -237,20 +237,6 @@ public sealed partial class CampaignState
     public static Vector2 AccessPlane(District district, float x)
         => new(x + DistrictOffset, -(((int)district) - 1.5f) * DistrictGap);
 
-    /// <summary>Returns the source held by a building, if any.</summary>
-    public SourceKind? SourceAt(int building)
-    {
-        foreach (KeyValuePair<SourceKind, int> site in sites)
-        {
-            if (site.Value == building)
-            {
-                return site.Key;
-            }
-        }
-
-        return null;
-    }
-
     /// <summary>Returns whether a building is the base or an outpost.</summary>
     public bool IsNode(int building)
         => building == Base || outposts.Contains(building);

@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public class DoorPromptsTests(Node testScene) : TestClass(testScene)
 {
-    private static readonly string BraceChip = "C  Hold to push the wardrobe against the door";
+    private static readonly string braceChip = "C  Hold to push the wardrobe against the door";
 
     private static DoorState Make(string state)
     {
@@ -30,7 +30,7 @@ public class DoorPromptsTests(Node testScene) : TestClass(testScene)
         return door;
     }
 
-    private static readonly string[] States = ["shut", "open", "barricaded", "barricaded open", "braced", "broken"];
+    private static readonly string[] states = ["shut", "open", "barricaded", "barricaded open", "braced", "broken"];
 
     private static Interaction Build(DoorPrompt prompt)
         => new() { Prompt = prompt.Prompt, Primary = static () => { }, Icon = prompt.Icon, Anchor = ActionAnchor.Person(Vector2.Zero), SecondaryPrompt = prompt.Second, SecondaryIcon = prompt.SecondIcon, IsRefused = prompt.Refused };
@@ -38,12 +38,12 @@ public class DoorPromptsTests(Node testScene) : TestClass(testScene)
     [Test]
     public void NoTwoChipsOfAGateDoorShareAnIconInAnyState()
     {
-        foreach (string state in States)
+        foreach (string state in states)
         {
             foreach (int planks in new[] { 0, 2, 5 })
             {
                 DoorState door = Make(state);
-                DoorPrompt prompt = DoorPrompts.Gate(door, "Enter the building", ActionIcon.Travel, planks, door.Braced || door.Open ? null : BraceChip);
+                DoorPrompt prompt = DoorPrompts.Gate(door, "Enter the building", ActionIcon.Travel, planks, door.Braced || door.Open ? null : braceChip);
                 IReadOnlyList<ActionChip> chips = ActionChips.Build(Build(prompt));
                 chips.Select(c => c.Icon).ShouldBeUnique($"{state} with {planks} planks");
             }
@@ -53,14 +53,14 @@ public class DoorPromptsTests(Node testScene) : TestClass(testScene)
     [Test]
     public void NoTwoChipsOfADoorwayShareAnIconInAnyState()
     {
-        foreach (string state in States)
+        foreach (string state in states)
         {
             foreach (int planks in new[] { 0, 2, 5 })
             {
                 foreach (bool occupied in new[] { false, true })
                 {
                     DoorState door = Make(state);
-                    DoorPrompt? prompt = DoorPrompts.Doorway(door, planks, occupied, door.Braced || door.Open ? null : BraceChip);
+                    DoorPrompt? prompt = DoorPrompts.Doorway(door, planks, occupied, door.Braced || door.Open ? null : braceChip);
                     if (prompt != null)
                     {
                         ActionChips.Build(Build(prompt)).Select(c => c.Icon).ShouldBeUnique($"{state} with {planks} planks, occupied {occupied}");

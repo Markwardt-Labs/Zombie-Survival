@@ -20,9 +20,6 @@ public sealed class CraftingPage(MenuContext context) : MenuPage(context)
     /// <summary>Gets the filter in effect.</summary>
     public CraftFilter Filter => new(category, readyOnly, item);
 
-    /// <summary>Gets the recipe that is selected, or null.</summary>
-    public string? SelectedId => selectedId;
-
     /// <summary>Shows only the recipes that use or make an item.</summary>
     public void ShowItem(string? id)
     {

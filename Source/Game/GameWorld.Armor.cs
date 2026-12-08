@@ -42,7 +42,7 @@ public partial class GameWorld
     private float WornReduction()
         => ArmorRules.Total(Local.Bag.Worn, Local.Bag.Slots);
 
-    /// <summary>Wears down the worn armor for a hit of the given raw damage; a piece that wears out breaks with a banner.</summary>
+    /// <summary>Wears down the worn armor for a hit of the given raw damage; a piece that wears out breaks.</summary>
     private void AbsorbWithArmor(float damage)
     {
         if (Local.Bag.Worn.All(w => w == null))

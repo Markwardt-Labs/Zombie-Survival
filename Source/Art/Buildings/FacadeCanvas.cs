@@ -139,9 +139,6 @@ internal sealed class FacadeCanvas
     public void HLine(int x, int y, int length, Color color)
         => Rect(x, y, length, 1, color);
 
-    public void VLine(int x, int y, int length, Color color)
-        => Rect(x, y, 1, length, color);
-
     /// <summary>Fills a box lit from the upper left using a ramp.</summary>
     public void Bevel(int x, int y, int width, int height, Ramp ramp)
     {

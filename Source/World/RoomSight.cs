@@ -95,10 +95,6 @@ public sealed class RoomSight
     public bool Opens(int doorway, Func<int, bool> passable)
         => doorways[doorway].DoorId < 0 || passable(doorways[doorway].DoorId);
 
-    /// <summary>Returns whether something on a doorway (a wall piece, a door) is seen: it is when either room beside it is.</summary>
-    public bool DoorwaySeen(int doorway, bool[] visible)
-        => (sideA[doorway] >= 0 && visible[sideA[doorway]]) || (sideB[doorway] >= 0 && visible[sideB[doorway]]);
-
     /// <summary>Fills <paramref name="visible"/> (one flag per room) for a viewer standing at a point. A floor with a single room, or without any, always shows everything.</summary>
     public void Compute(Vector2 viewer, Func<int, bool> passable, bool[] visible)
     {

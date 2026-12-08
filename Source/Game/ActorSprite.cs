@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Draws one animated figure standing on its origin, with a contact shadow, and can flip to face left.</summary>
-public partial class ActorSprite : Node2D
+public sealed partial class ActorSprite : Node2D
 {
     private readonly Sprite2D body = new() { Centered = false };
 

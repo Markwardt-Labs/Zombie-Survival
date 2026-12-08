@@ -3,9 +3,9 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Paints the 128 x 220 weathered brick wall that fills the gaps between the street facades.</summary>
 internal static class BackdropWalls
 {
-    private static readonly int[] BandY = [56, 116, 176];
-    private static readonly int[] SlotX = [6, 46, 86];
-    private static readonly int[] FloorTop = [6, 59, 119];
+    private static readonly int[] bandY = [56, 116, 176];
+    private static readonly int[] slotX = [6, 46, 86];
+    private static readonly int[] floorTop = [6, 59, 119];
 
     public static PixelCanvas Wall(int seed)
     {
@@ -34,7 +34,7 @@ internal static class BackdropWalls
 
         if (escape)
         {
-            FireEscape(c, r, SlotX[escapeSlot], r.RandiRange(0, 1));
+            FireEscape(c, r, slotX[escapeSlot], r.RandiRange(0, 1));
         }
 
         DownPipe(c, r, pipeX);
@@ -110,7 +110,7 @@ internal static class BackdropWalls
 
     private static void Bands(PixelCanvas c)
     {
-        foreach (int y in BandY)
+        foreach (int y in bandY)
         {
             c.Rect(0, y, 128, 1, BackdropPalette.Concrete.Mid.Shadowed(0.35f));
             c.Rect(0, y + 1, 128, 1, BackdropPalette.ConcreteDark.Light);
@@ -171,8 +171,8 @@ internal static class BackdropWalls
 
     private static void UpperSlot(PixelCanvas c, RandomNumberGenerator r, int floor, int slot)
     {
-        int x = SlotX[slot];
-        int top = FloorTop[floor];
+        int x = slotX[slot];
+        int top = floorTop[floor];
         float roll = r.Randf();
         if (roll < 0.62f)
         {
@@ -412,7 +412,7 @@ internal static class BackdropWalls
 
     private static void GroundSlot(PixelCanvas c, RandomNumberGenerator r, int slot)
     {
-        int x = SlotX[slot];
+        int x = slotX[slot];
         float roll = r.Randf();
         int floorY = 209;
         if (roll < 0.28f)
@@ -568,14 +568,14 @@ internal static class BackdropWalls
         for (int f = 0; f <= floors; f++)
         {
             int floor = firstFloor + f;
-            int py = FloorTop[floor] + 40;
+            int py = floorTop[floor] + 40;
             Platform(c, x, py, w, iron, f == 0);
         }
 
         for (int f = 0; f < floors; f++)
         {
-            int upper = FloorTop[firstFloor + f] + 40;
-            int lower = FloorTop[firstFloor + f + 1] + 40;
+            int upper = floorTop[firstFloor + f] + 40;
+            int lower = floorTop[firstFloor + f + 1] + 40;
             bool leftToRight = (f & 1) == 0;
             int x0 = leftToRight ? x + 5 : x + w - 6;
             int x1 = leftToRight ? x + w - 10 : x + 9;
@@ -592,7 +592,7 @@ internal static class BackdropWalls
         }
 
         // Retractable ladder hanging from the lowest platform.
-        int lastY = FloorTop[firstFloor + floors] + 40;
+        int lastY = floorTop[firstFloor + floors] + 40;
         int lx = x + (r.Randf() < 0.5f ? 4 : w - 7);
         if (lastY + 30 < 208)
         {
@@ -607,7 +607,7 @@ internal static class BackdropWalls
         // Shadow cast on the wall below each platform.
         for (int f = 0; f <= floors; f++)
         {
-            int py = FloorTop[firstFloor + f] + 40;
+            int py = floorTop[firstFloor + f] + 40;
             for (int sx = x + 1; sx < x + w - 1; sx++)
             {
                 for (int sy = py + 3; sy < py + 7; sy++)

@@ -3,10 +3,10 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Small shaded shapes and effects shared by the backdrop painters.</summary>
 internal static class BackdropPaint
 {
-    private static readonly int[] Bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    private static readonly int[] bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
     public static float Threshold(int x, int y)
-        => (Bayer[((y & 3) * 4) + (x & 3)] + 0.5f) / 16f;
+        => (bayer[((y & 3) * 4) + (x & 3)] + 0.5f) / 16f;
 
     /// <summary>A box lit from the upper left.</summary>
     public static void Slab(PixelCanvas c, int x, int y, int w, int h, BackdropRamp r)
@@ -205,21 +205,6 @@ internal static class BackdropPaint
                 {
                     result.Put(x, y, color);
                 }
-            }
-        }
-
-        return result;
-    }
-
-    /// <summary>Returns a copy turned upside down.</summary>
-    public static PixelCanvas FlippedVertical(PixelCanvas source)
-    {
-        PixelCanvas result = new(source.Width, source.Height);
-        for (int y = 0; y < source.Height; y++)
-        {
-            for (int x = 0; x < source.Width; x++)
-            {
-                result.Put(x, y, source.Get(x, source.Height - 1 - y));
             }
         }
 

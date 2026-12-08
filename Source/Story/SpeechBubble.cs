@@ -3,11 +3,11 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>A small speech bubble above a figure: dim rounded box, 9 pixel text, gone after a few seconds.</summary>
 public sealed partial class SpeechBubble : Node2D
 {
-    private static readonly int FontSize = 9;
+    private static readonly int fontSize = 9;
 
-    private static readonly float WrapWidth = 120f;
+    private static readonly float wrapWidth = 120f;
 
-    private static readonly float FadeSeconds = 0.35f;
+    private static readonly float fadeSeconds = 0.35f;
 
     private readonly string text;
 
@@ -20,7 +20,7 @@ public sealed partial class SpeechBubble : Node2D
     public SpeechBubble(string text, float height)
     {
         this.text = text;
-        textSize = UiKit.BodyFont.GetMultilineStringSize(text, HorizontalAlignment.Left, WrapWidth, FontSize);
+        textSize = UiKit.BodyFont.GetMultilineStringSize(text, HorizontalAlignment.Left, wrapWidth, fontSize);
         Position = new Vector2(0, -height);
         ZAsRelative = false;
         LightMask = 2;
@@ -37,7 +37,7 @@ public sealed partial class SpeechBubble : Node2D
     public override void _Process(double delta)
     {
         age += (float)delta;
-        float alpha = Math.Min(Math.Min(1f, age / FadeSeconds), Math.Clamp((BarkPlan.BubbleSeconds - age) / FadeSeconds, 0f, 1f));
+        float alpha = Math.Min(Math.Min(1f, age / fadeSeconds), Math.Clamp((BarkPlan.BubbleSeconds - age) / fadeSeconds, 0f, 1f));
         Modulate = new Color(1, 1, 1, alpha);
         if (Done)
         {
@@ -52,6 +52,6 @@ public sealed partial class SpeechBubble : Node2D
         DrawStyleBox(box, rect);
         Vector2 tip = new(0, 5);
         DrawColoredPolygon([new Vector2(-3, 0), new Vector2(3, 0), tip], new Color(0.05f, 0.045f, 0.06f, 0.82f));
-        DrawMultilineString(UiKit.BodyFont, new Vector2(rect.Position.X + 4, rect.Position.Y + 3 + UiKit.BodyFont.GetAscent(FontSize)), text, HorizontalAlignment.Left, WrapWidth, FontSize, -1, UiKit.Text);
+        DrawMultilineString(UiKit.BodyFont, new Vector2(rect.Position.X + 4, rect.Position.Y + 3 + UiKit.BodyFont.GetAscent(fontSize)), text, HorizontalAlignment.Left, wrapWidth, fontSize, -1, UiKit.Text);
     }
 }

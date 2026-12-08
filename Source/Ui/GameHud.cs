@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>The in game interface: hotbar, blood overlay and the modal panels.</summary>
-public partial class GameHud : InterfaceLayer
+public sealed partial class GameHud : InterfaceLayer
 {
     private readonly GameWorld world;
 
@@ -122,10 +122,6 @@ public partial class GameHud : InterfaceLayer
         connectingLabel.Text = text;
         connecting.Visible = true;
     }
-
-    /// <summary>Hides the connecting screen.</summary>
-    public void HideConnecting()
-        => connecting.Visible = false;
 
     /// <summary>Shows the loading screen with a message and a thin progress bar from 0 to 1.</summary>
     public void ShowLoading(string text, float progress)

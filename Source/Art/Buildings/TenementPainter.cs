@@ -3,7 +3,7 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Paints a narrow, tall brick walk-up with fire escapes, a rooftop fixture and either a small shop or a stoop at street level.</summary>
 internal static class TenementPainter
 {
-    private static readonly int Pitch = 26;
+    private static readonly int pitch = 26;
 
     private static int Floors(int seed)
         => 4 + FacadeLayout.Roll(seed, 1, 2);
@@ -12,7 +12,7 @@ internal static class TenementPainter
         => FacadeLayout.Roll(seed, 2, 10) < 4;
 
     public static int Height(int w, int seed)
-        => (Shop(seed) ? 80 : 58) + (Pitch * (Floors(seed) - 1)) + 28;
+        => (Shop(seed) ? 80 : 58) + (pitch * (Floors(seed) - 1)) + 28;
 
     public static void Paint(FacadeContext f)
     {
@@ -23,7 +23,7 @@ internal static class TenementPainter
         int x1 = f.W - 4;
         int wallW = x1 - x0 + 1;
         int g0 = f.H - (shop ? 80 : 58);
-        int wallTop = g0 - (Pitch * (floors - 1)) - 8;
+        int wallTop = g0 - (pitch * (floors - 1)) - 8;
         WallMaterial material = f.Pick(WallMaterial.Brick, WallMaterial.Brick, WallMaterial.Brick, WallMaterial.Stucco, WallMaterial.Stone);
         Ramp wallR = Ramp.Of(material == WallMaterial.Brick ? FacadeColors.Brick(f) : FacadeColors.Wall(f));
         Ramp trimR = Ramp.Of(FacadeColors.Trim(f));
@@ -65,9 +65,9 @@ internal static class TenementPainter
         int[] winY = new int[floors];
         for (int i = 1; i < floors; i++)
         {
-            int wy = g0 - (Pitch * i) + 4;
+            int wy = g0 - (pitch * i) + 4;
             winY[i] = wy;
-            FacadeWalls.Band(c, x0, g0 - (Pitch * i) + Pitch - 1, wallW, 2, trimR);
+            FacadeWalls.Band(c, x0, g0 - (pitch * i) + pitch - 1, wallW, 2, trimR);
             for (int k = 0; k < n; k++)
             {
                 bool escape = k == escapeSlot;
@@ -86,7 +86,7 @@ internal static class TenementPainter
 
         if (escapeSlot >= 0)
         {
-            FacadeDecor.FireEscape(f, cx[escapeSlot] - 13, winY[1] + 20, 26, floors - 1, Pitch);
+            FacadeDecor.FireEscape(f, cx[escapeSlot] - 13, winY[1] + 20, 26, floors - 1, pitch);
         }
 
         FacadeWalls.Band(c, x0, g0 - 1, wallW, 3, trimR);

@@ -33,9 +33,6 @@ public sealed class PacingDirector
 
     public static float WarningSeconds { get; } = 7f;
 
-    /// <summary>Gets whether the horde being announced or fought is a large one.</summary>
-    public bool IsLargeHorde => largeHorde;
-
     /// <summary>Returns how many zombies a horde has: the size of the cycle, multiplied by the co-op factor for the players (<see cref="CoopRules.ZombieFactor(int)"/>).</summary>
     public static int HordeSize(bool large, int cycle, int playerCount)
         => CoopRules.Scale(large ? 30 + (Math.Min(cycle, 8) * 4) : 8 + (Math.Min(cycle, 6) * 2), playerCount);

@@ -14,9 +14,6 @@ public partial class ZombieActor
     /// <summary>Gets whether a trap holds the zombie in place.</summary>
     public bool Rooted => rootLeft > 0f;
 
-    /// <summary>Gets the spot the zombie is being drawn to.</summary>
-    public Vector2 LurePoint => lurePoint;
-
     /// <summary>Draws a wandering zombie to a point: it walks there, waits a moment and then goes back to wandering. A zombie that is chasing someone, an elite or a corpse ignores it.</summary>
     public void Lure(Vector2 point, float seconds)
     {

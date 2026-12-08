@@ -34,7 +34,7 @@ public static class RoofLayout
     ];
 
     /// <summary>Fills a roof zone with props and containers. Deterministic for the random it is given.</summary>
-    public static void Furnish(ZoneInfo roof, SeededRandom random, RoofAccess access, BuildingType type)
+    public static void Furnish(ZoneInfo roof, SeededRandom random, BuildingType type)
     {
         Rect2 floor = roof.Floor;
         List<Rect2> keep = [];

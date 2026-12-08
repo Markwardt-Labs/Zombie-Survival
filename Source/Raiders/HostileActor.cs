@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>A hostile survivor of the enemy group. On the host it thinks and fights; on other machines it only follows snapshots.</summary>
-public partial class HostileActor : Node2D
+public sealed partial class HostileActor : Node2D
 {
     /// <summary>The seconds before the end of a corpse's life in which it fades out.</summary>
     public static readonly float FadeSeconds = 6f;

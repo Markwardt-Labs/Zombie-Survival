@@ -1,9 +1,9 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>A centered window over a dimmed screen whose content is rebuilt on demand.</summary>
-public partial class ModalPanel : Control
+public sealed partial class ModalPanel : Control
 {
-    private static readonly float ScreenMargin = 8f;
+    private static readonly float screenMargin = 8f;
 
     private readonly Func<ModalPanel, Control> build;
 
@@ -45,7 +45,7 @@ public partial class ModalPanel : Control
     public string Title => title;
 
     /// <summary>Gets how many pixels taller the panel wants to be than the screen allows at its own size, or zero when it fits; the panel is drawn smaller than the interface scale when it does not.</summary>
-    public float Overflow => Math.Max(0f, frame.GetCombinedMinimumSize().Y - (Size.Y - ScreenMargin));
+    public float Overflow => Math.Max(0f, frame.GetCombinedMinimumSize().Y - (Size.Y - screenMargin));
 
     /// <summary>Gets where the frame is drawn in the view, in base canvas units, after scaling.</summary>
     public Rect2 ShownRect
@@ -61,7 +61,7 @@ public partial class ModalPanel : Control
 
     /// <summary>Returns the scale that makes a panel of a size fit an interface of a size (<see cref="InterfaceLayer.Logical"/>), never above one. The interface size setting is applied to the whole interface layer, so a panel only shrinks below it.</summary>
     public static float FitScale(Vector2 panel, Vector2 screen)
-        => UiScale.PanelScale(panel, screen, 1f, ScreenMargin);
+        => UiScale.PanelScale(panel, screen, 1f, screenMargin);
 
     public override void _Process(double delta)
     {

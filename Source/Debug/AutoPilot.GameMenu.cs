@@ -184,7 +184,7 @@ public partial class AutoPilot
 
             // Street in a district, weather, night.
             world.ForceEvent(WorldEventKind.Storm);
-            world.DebugTeleport(StreetOf(city, District.Downtown), new Vector2(1400, CityMap.LaneY));
+            world.DebugTeleport(CityMap.StreetZoneOf(District.Downtown), new Vector2(1400, CityMap.LaneY));
             await Wait(1.0);
             world.Hud.OpenMenu(MenuTab.Character);
             await GameMenuShot("20_downtown_street_storm", 0.6);
@@ -206,7 +206,7 @@ public partial class AutoPilot
             await Wait(0.5);
             GameMenuCheck(world, "sewer");
             world.Hud.CloseMenu();
-            world.DebugTeleport(StreetOf(city, District.Medical), new Vector2(1000, CityMap.LaneY));
+            world.DebugTeleport(CityMap.StreetZoneOf(District.Medical), new Vector2(1000, CityMap.LaneY));
             await Wait(0.8);
             world.Lighting.Cycle.Set(22.5f);
             world.Hud.OpenMenu(MenuTab.Crafting);
@@ -294,7 +294,4 @@ public partial class AutoPilot
             }
         }
     }
-
-    private static int StreetOf(CityMap city, District district)
-        => CityMap.StreetZoneOf(district);
 }

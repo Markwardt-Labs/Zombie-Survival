@@ -147,7 +147,7 @@ public partial class GameWorld
         }
 
         BroadcastManor();
-        int done = Requests.Complete(request);
+        Requests.Complete(request);
         BroadcastCue("objective", 0.7f);
     }
 

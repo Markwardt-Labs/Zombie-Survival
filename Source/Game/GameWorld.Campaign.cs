@@ -46,7 +46,7 @@ public partial class GameWorld
 
         if (Campaign.Lost.Contains(building))
         {
-            return HostilesAt(building) > 0 ? "Hostile survivors still hold this building" : null;
+            return null;
         }
 
         return info.FrontGate >= 0 && Door(info.FrontGate).Barricade > 0 ? null : "Barricade the front door from inside first";
@@ -86,10 +86,6 @@ public partial class GameWorld
 
     /// <summary>Returns whether the laboratory is at work: built, with a scientist and the Labs source connected.</summary>
     public bool LabRunning => Campaign.HasProject(BaseProjects.Laboratory) && HasSpecialist(Specialist.Scientist) && Campaign.IsConnected(SourceKind.Labs);
-
-    /// <summary>Returns the number of hostile people inside a building. This is a stub for the enemy survivors, who count themselves here.</summary>
-    internal int HostilesAt(int buildingId)
-        => 0;
 
     /// <summary>Takes an outpost away from the player on the host: it stops being an outpost, its keeper goes home and the network is cut where it ran through it. It can be retaken.</summary>
     public void LoseOutpost(int buildingId)
@@ -138,15 +134,6 @@ public partial class GameWorld
         BagChanged();
         PlaySound("hammer", Local.Position, Local.Zone);
         Hud.RefreshSurvey();
-    }
-
-    /// <summary>Repairs the held weapon at the base, once the advanced workbench is built.</summary>
-    public void RepairAtBase()
-    {
-        if (CurrentBuilding >= 0 && CurrentBuilding == Campaign.Base && Campaign.HasProject(BaseProjects.Workbench))
-        {
-            RepairWeapon();
-        }
     }
 
     /// <summary>Opens the base storage, only inside the base.</summary>

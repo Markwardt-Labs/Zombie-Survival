@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 internal static partial class DistrictDecor
 {
-    private static readonly InteriorMat Olive = InteriorMat.Hex(0x5a6648);
+    private static readonly InteriorMat olive = InteriorMat.Hex(0x5a6648);
 
     public static void WeaponRack(PixelCanvas c, RandomNumberGenerator r)
     {
@@ -58,11 +58,11 @@ internal static partial class DistrictDecor
 
     public static void Footlocker(PixelCanvas c, RandomNumberGenerator r)
     {
-        c.Part(0, 3, 36, 16, Olive);
-        c.Rect(1, 8, 34, 1, Olive.Deep);
+        c.Part(0, 3, 36, 16, olive);
+        c.Rect(1, 8, 34, 1, olive.Deep);
         c.Part(15, 7, 6, 4, InteriorPalette.Brass);
         c.Rect(17, 9, 2, 1, InteriorPalette.Steel.Deep);
-        c.Rect(0, 12, 36, 1, Olive.Dark);
+        c.Rect(0, 12, 36, 1, olive.Dark);
         c.Rect(3, 14, 6, 2, InteriorPalette.Hex(0xd8d0b0));
         c.Rect(26, 14, 6, 2, InteriorPalette.Hex(0xd8d0b0));
         c.Rect(0, 5, 3, 4, InteriorPalette.DarkSteel.Mid);
@@ -73,9 +73,9 @@ internal static partial class DistrictDecor
 
     public static void AmmoCrates(PixelCanvas c, RandomNumberGenerator r)
     {
-        c.Part(0, 14, 24, 16, Olive);
+        c.Part(0, 14, 24, 16, olive);
         c.Part(14, 0, 24, 16, PickMat(r, 0x5a6648, 0x6a6a4a));
-        c.Part(2, 17, 20, 10, Olive);
+        c.Part(2, 17, 20, 10, olive);
         c.Rect(4, 21, 12, 1, InteriorPalette.Hex(0xe0d070));
         c.Rect(4, 24, 8, 1, InteriorPalette.Hex(0xe0d070));
         c.Rect(18, 4, 14, 1, InteriorPalette.Hex(0xe0d070));

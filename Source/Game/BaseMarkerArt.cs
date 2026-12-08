@@ -300,14 +300,14 @@ public static class BaseMarkerArt
         c.Rect(3, 10, 20, 3, metalDark);
         foreach (int x in new[] { 1, 14 })
         {
-            c.Polygon([new Vector2I(x, 4), new Vector2I(x + 11, 1), new Vector2I(x + 11, 15), new Vector2I(x, 11)], steelHorn());
+            c.Polygon([new Vector2I(x, 4), new Vector2I(x + 11, 1), new Vector2I(x + 11, 15), new Vector2I(x, 11)], SteelHorn());
             c.Polygon([new Vector2I(x + 8, 2), new Vector2I(x + 11, 1), new Vector2I(x + 11, 15), new Vector2I(x + 8, 14)], metalDark);
         }
 
         return c;
     }
 
-    private static Color steelHorn()
+    private static Color SteelHorn()
         => new(0.55f, 0.56f, 0.6f);
 
     private static PixelCanvas PaintCrossSign()

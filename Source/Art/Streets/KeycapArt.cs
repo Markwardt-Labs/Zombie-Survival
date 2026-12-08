@@ -6,7 +6,7 @@ public static class KeycapArt
     /// <summary>The height of every cap in pixels.</summary>
     public static readonly int Height = 9;
 
-    private static readonly int MaxLetters = 5;
+    private static readonly int maxLetters = 5;
 
     private static readonly Dictionary<string, string> shortNames = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -25,7 +25,7 @@ public static class KeycapArt
     {
         string text = shortNames.TryGetValue(label, out string? shortName) ? shortName : label;
         text = text.ToUpperInvariant();
-        return text.Length > MaxLetters ? text[..MaxLetters] : text.Length == 0 ? "-" : text;
+        return text.Length > maxLetters ? text[..maxLetters] : text.Length == 0 ? "-" : text;
     }
 
     /// <summary>Returns the width of the cap for a key name: 9 pixels for a single letter, wider for names such as Space or Shift.</summary>

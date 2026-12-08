@@ -2,6 +2,7 @@ Third-party components
 
 Chickensoft.GoDotTest (Debug builds only) - MIT License
 Shouldly (Debug builds only) - BSD-3-Clause License
+Chickensoft.Collections, Chickensoft.Log, DiffEngine, EmptyFiles, JetBrains.Annotations, System.CodeDom, System.Management (Debug builds only, pulled in by the two test packages) - MIT License
 Godot Engine - MIT License
 
 Fonts in Assets/Interface/Fonts keep the licenses shipped alongside them.

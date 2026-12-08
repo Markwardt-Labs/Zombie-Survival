@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class AutoPilot
 {
-    /// <summary>Teleports the player to many places and shoots named screenshots for a visual audit. `--only=streets,tunnels,yard,rooms,partitions,stairs,actors,light,ui,marker,aspect,dialogue,night,effects,animations` picks groups (default all).</summary>
+    /// <summary>Teleports the player to many places and shoots named screenshots for a visual audit. `--only=streets,tunnels,yard,rooms,partitions,stairs,actors,light,ui,marker,aspect,dialogue,night,effects,animations,weapons` picks groups (default all).</summary>
     private async Task VisualTour(GameWorld world)
     {
         HashSet<string> only = arguments.GetValueOrDefault("only", string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
@@ -87,6 +87,11 @@ public partial class AutoPilot
         if (Wants("animations"))
         {
             TourAnimations();
+        }
+
+        if (Wants("weapons"))
+        {
+            TourWeapons();
         }
 
         GD.Print($"visualtour done in {city.Zones.Count} zones");

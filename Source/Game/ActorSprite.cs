@@ -59,8 +59,8 @@ public sealed partial class ActorSprite : Node2D
         => ShowWhenReady(() => ArtLibrary.PrepareZombie(kind, variant), () => ArtLibrary.ZombieReady(kind, variant), () => ArtLibrary.Zombie(kind, variant), shadowWidth);
 
     /// <summary>Shows an enemy survivor, like <see cref="ShowSurvivor"/>.</summary>
-    public void ShowHostile(HostileKind kind, int variant, int shadowWidth = 22)
-        => ShowWhenReady(() => ArtLibrary.PrepareHostile(kind, variant), () => ArtLibrary.HostileReady(kind, variant), () => ArtLibrary.Hostile(kind, variant), shadowWidth);
+    public void ShowHostile(HostileKind kind, int variant, int shadowWidth = 22, District? district = null)
+        => ShowWhenReady(() => ArtLibrary.PrepareHostile(kind, variant, district), () => ArtLibrary.HostileReady(kind, variant, district), () => ArtLibrary.Hostile(kind, variant, district), shadowWidth);
 
     public override void _Process(double delta)
     {

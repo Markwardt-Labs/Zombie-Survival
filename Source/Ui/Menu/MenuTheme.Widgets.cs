@@ -190,13 +190,38 @@ public static partial class MenuTheme
         return button;
     }
 
-    /// <summary>Marks a button as the selected choice of a row of choices.</summary>
+    /// <summary>Marks a button as the selected choice of a row of choices, or clears the mark. A selected choice stays enabled and looks lit, so it never reads as unavailable.</summary>
     public static Button Selected(Button button, bool selected)
     {
-        if (selected)
+        button.Disabled = false;
+        if (!selected && !button.HasMeta("lit"))
         {
-            button.AddThemeStyleboxOverride("normal", ButtonBox(ButtonLook.Selected));
-            button.AddThemeColorOverride("font_color", Brass);
+            return button;
+        }
+
+        button.SetMeta("lit", selected);
+        foreach (string state in new[] { "normal", "hover", "pressed" })
+        {
+            if (selected)
+            {
+                button.AddThemeStyleboxOverride(state, ButtonBox(ButtonLook.Selected));
+            }
+            else
+            {
+                button.RemoveThemeStyleboxOverride(state);
+            }
+        }
+
+        foreach (string state in new[] { "font_color", "font_hover_color", "font_pressed_color" })
+        {
+            if (selected)
+            {
+                button.AddThemeColorOverride(state, Brass);
+            }
+            else
+            {
+                button.RemoveThemeColorOverride(state);
+            }
         }
 
         return button;

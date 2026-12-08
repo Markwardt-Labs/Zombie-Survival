@@ -5,8 +5,11 @@ public sealed partial class SkyView : Node2D
 {
     private readonly List<SkyBand> bands = [];
 
-    public SkyView(float width)
+    private readonly District district;
+
+    public SkyView(float width, District district = District.Downtown)
     {
+        this.district = district;
         ZIndex = -3;
         Add(new SkyBand(width, ParallaxFactors.Backdrop, layers => layers.Backdrop));
         Add(new SkyBand(width, ParallaxFactors.Clouds, layers => layers.Clouds));
@@ -21,10 +24,10 @@ public sealed partial class SkyView : Node2D
     public void Apply(DayCycle cycle, Color ambient)
     {
         (SkyPhase a, SkyPhase b, float t) = cycle.Sky;
-        GroundSet ground = ArtLibrary.Ground;
+        SkyLayers[] skies = ArtLibrary.Skies(district);
         foreach (SkyBand band in bands)
         {
-            band.Show(ground.Skies[(int)a], ground.Skies[(int)b], t);
+            band.Show(skies[(int)a], skies[(int)b], t);
         }
 
         Modulate = new Color(1f / Math.Max(0.05f, ambient.R), 1f / Math.Max(0.05f, ambient.G), 1f / Math.Max(0.05f, ambient.B));

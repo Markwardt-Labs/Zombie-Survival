@@ -10,6 +10,12 @@ internal sealed partial class FigureRenderer
             return;
         }
 
+        if (IsGarment(look.Vest))
+        {
+            DrawGarmentTorso(b, l);
+            return;
+        }
+
         (Color main, Color trim) = look.Vest switch
         {
             8 => (new Color(0.92f, 0.5f, 0.08f), new Color(0.82f, 0.84f, 0.68f)),
@@ -102,6 +108,13 @@ internal sealed partial class FigureRenderer
     // Jackets have sleeves: the near arm is drawn again down to the wrist in the jacket's color.
     private void DrawWornSleeve(FigureBuffer b, FigureLayout l)
     {
+        if (IsGarment(look.Vest) && !(zombie && look.Outfit == 0))
+        {
+            DrawGarmentSkirt(b, l);
+            DrawGarmentSleeves(b, l);
+            return;
+        }
+
         if (look.Vest is not (1 or 3 or 11 or 12) || (zombie && look.Outfit == 0))
         {
             return;

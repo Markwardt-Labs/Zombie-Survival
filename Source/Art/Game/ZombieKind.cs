@@ -45,4 +45,10 @@ public enum ZombieKind : byte
 
     /// <summary>The huge armored guardian of Old Town with a lantern; only ever the elite of the alarm hardware source.</summary>
     Warden = 15,
+
+    /// <summary>A gaunt zombie in scrubs that keeps its distance and spits acid, which pools on the ground where its target stood.</summary>
+    Spitter = 16,
+
+    /// <summary>A zombie in a hard hat and hi-vis vest with a sledge: it hammers doors and barricades far faster than any other and never tires of it.</summary>
+    Sapper = 17,
 }

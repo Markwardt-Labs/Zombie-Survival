@@ -227,6 +227,20 @@ public partial class AutoPilot
         world.DebugClearZombies(survivor.Home);
         await Mark("survivor", survivor.Zone, survivor.Position + new Vector2(-24f, 4f), 1.0);
         world.DebugTeleport(survivor.Zone, survivor.Position + new Vector2(-24f, 4f));
+        if (world.Marker.GetParent() is Node2D entities)
+        {
+            Node2D speaker = new() { Position = survivor.Position, Name = "TourSpeaker" };
+            entities.AddChild(speaker);
+            world.DebugBark(speaker, BarkSituation.Zombie);
+            await Wait(0.8);
+            Rect2 marker = world.Marker.Bounds;
+            Rect2 bubble = speaker.GetNodeOrNull<SpeechBubble>("Bubble")?.Bounds ?? new Rect2();
+            bool apart = bubble.Size.X <= 0f || marker.Size.X <= 0f || !marker.Intersects(bubble);
+            GD.Print($"TOUR {(apart ? "ok" : "FAIL")}: bubble {bubble} clear of marker {marker}");
+            Shot("marker_bubble_stack");
+            speaker.QueueFree();
+        }
+
         int zone = city.StartZone;
         world.DebugClearZone(zone);
         world.DebugTeleport(zone, new Vector2(700f, CityMap.LaneY));

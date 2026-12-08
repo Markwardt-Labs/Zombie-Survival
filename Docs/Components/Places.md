@@ -16,6 +16,10 @@ Seventeen shops, clinics and halls that each hold one unique character with a se
 - Services are `Fx` effects (`Use`, `Cure`, `Repair`, `Mend`, `Mod`, `Rest`, `Buff`, `Wager`, `Care`) on top of give, take and reveal. Daily limits are `DialogueState.Used(key, day)`, host owned like trust. A wager is decided by `PlaceRules.WagerWon` (world, person, day and count), so reloading changes nothing. A buff (`PlaceBuffs`, steady: 15 percent more health, hearty: faster stamina, 5 minutes) is local to the machine, is not saved and has no HUD of its own.
 - Services never give campaign progress: no project, source connection or beacon part, and no item from the economy milestones. The marshal turns radio parts into contract reputation once a day; the librarian only gives skill experience and hints already in the game; the oracle only talks about the beacon.
 
+## Greetings
+
+`PlaceGreetings` gives each place four more lines on top of the voice of its person: another first greeting, another welcome back, and one for trust 2 and one for trust 3 (a friend). They carry a loose story of the old neighbourhood watch, the sirens that failed on the first night and the tower by the river, which the notes of `NoteTexts.Field` echo.
+
 ## Discovery and journal
 
 A place is hidden until the player is told of it (an NPC rumour of the `special` kind names it with its district), sees the person, or meets them. It is kept as a `HeardRumor` with the label told, seen or met, which never goes back: the Notes page shows `Word is that NAME, a NOUN, is in BUILDING (DISTRICT).`, `Found NAME ...` and `Met CHARACTER at NAME, in ...`. The first one raises `DiscoveryFlag.SpecialPlace`, which unlocks the Map tab, where a Places list shows those lines without any total. Nothing about a place shows in the interface before then.
@@ -27,3 +31,5 @@ Talk and effects run through `RpcDialogueEffect`, so the host owns costs, items 
 ## Debug
 
 `-- --auto=places` visits three locations, logs the zombies in each building (none), opens the dialogue and a service and shoots the room, the talk, the service and the Map tab.
+
+The 17 place characters use the garment vests and accessories of `SurvivorLook` (apron, lab coat, cardigan, robe, uniform, trench coat, shawl, hood, headset and so on).

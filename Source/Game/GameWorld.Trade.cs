@@ -152,7 +152,7 @@ public partial class GameWorld
     }
 
     // Starts a visit in the street of a random player standing in one, or in the given zone at the given x. Without a street occupied the host looks again soon.
-    private void HostStartVisit(int forcedZone, float forcedX)
+    private void HostStartVisit(int forcedZone, float forcedX, bool caravan = false)
     {
         ZoneInfo? zone = null;
         float playerX = forcedX;
@@ -183,7 +183,7 @@ public partial class GameWorld
             avoid.Add(((City.Manor.SpanX0 + City.Manor.SpanX1) / 2f, ((City.Manor.SpanX1 - City.Manor.SpanX0) / 2f) + 140f));
         }
 
-        float x = forcedZone >= 0 ? forcedX : TradeRules.PickSpot(random, playerX, zone.Width, avoid);
+        float x = forcedZone >= 0 && !caravan ? forcedX : TradeRules.PickSpot(random, playerX, zone.Width, avoid);
         SurvivorLook look = TradeRules.LookOf(Seed, visit);
         trader = new TradeVisit
         {
@@ -194,7 +194,7 @@ public partial class GameWorld
             District = zone.District,
             Name = TradeRules.NameOf(Seed, visit, look.Female),
             LookCode = (look with { Accessory = 0 }).Encode(),
-            Left = TradeRules.VisitSeconds,
+            Left = WorldEventPlan.TraderStay(caravan),
             Offers = ContractRules.Discount(TradePlan.Offers(Seed, visit, zone.District), Contracts.Level),
         };
         BroadcastTrader();

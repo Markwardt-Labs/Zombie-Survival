@@ -3,103 +3,7 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Painters for the 32 x 96 back wall tiles of every room type.</summary>
 internal static class InteriorWalls
 {
-    public static PixelCanvas Wall(RoomType room, int seed)
-    {
-        PixelCanvas c = new(32, 96);
-        RandomNumberGenerator r = InteriorPalette.Random(seed, (int)room + 1);
-        Color paint = InteriorPalette.Pick(r, InteriorPalette.PaintColors);
-        switch (room)
-        {
-            case RoomType.Kitchen:
-                Plain(c, paint.Highlighted(0.1f), r);
-                Tiles(c, 50, 90, 8, InteriorPalette.Pick(r, [InteriorPalette.Hex(0xb8b4a0), InteriorPalette.Hex(0x9ab0a4), InteriorPalette.Hex(0xb0a090)]), r, 0.07f);
-                Trim(c, InteriorMat.Hex(0x8a6a48), 48, 2);
-                break;
-            case RoomType.Laundry:
-                Plain(c, InteriorPalette.Hex(0xa8b4b8), r);
-                Tiles(c, 46, 90, 8, InteriorPalette.Hex(0x8aa4b8), r, 0.06f);
-                Trim(c, InteriorMat.Hex(0xb8bcb8), 44, 2);
-                break;
-            case RoomType.Bathroom:
-                Tiles(c, 6, 90, 8, InteriorPalette.Pick(r, [InteriorPalette.Hex(0x9ab4b0), InteriorPalette.Hex(0xb4b4a0), InteriorPalette.Hex(0xa4a8bc)]), r, 0.06f);
-                Band(c, 30, 4, InteriorPalette.Hex(0x4a6a7a));
-                break;
-            case RoomType.Medical:
-                Plain(c, InteriorPalette.Hex(0xb4c4b8), r);
-                Tiles(c, 52, 90, 8, InteriorPalette.Hex(0xc4c8c4), r, 0.05f);
-                Band(c, 50, 2, InteriorPalette.Hex(0x4a8a6a));
-                break;
-            case RoomType.Classroom:
-                Plain(c, InteriorPalette.Hex(0x9ab09a), r);
-                Panels(c, 58, InteriorMat.Hex(0x8a6a48), r);
-                break;
-            case RoomType.Sanctuary:
-            case RoomType.Manor:
-                Stone(c, r);
-                break;
-            case RoomType.Storage:
-                Blocks(c, 6, 90, InteriorPalette.Hex(0x8a8a88), r);
-                break;
-            case RoomType.Garage:
-                Blocks(c, 48, 90, InteriorPalette.Hex(0x84847f), r);
-                Corrugated(c, 6, 48, InteriorPalette.Hex(0x7a8088), r);
-                break;
-            case RoomType.Workshop:
-                Corrugated(c, 6, 90, InteriorPalette.Hex(0x78807a), r);
-                Band(c, 60, 2, InteriorPalette.Hex(0xa87a38));
-                break;
-            case RoomType.Cell:
-                Blocks(c, 6, 90, InteriorPalette.Hex(0x8a8e94), r);
-                Band(c, 62, 3, InteriorPalette.Hex(0x4a5260));
-                break;
-            case RoomType.Vault:
-                Plates(c, r);
-                break;
-            case RoomType.Bar:
-                Brick(c, 6, 54, InteriorPalette.Hex(0x7a4a40), r);
-                Planks(c, 54, 90, InteriorMat.Hex(0x4a3226), r);
-                Trim(c, InteriorMat.Hex(0x5a3a28), 52, 3);
-                break;
-            case RoomType.Library:
-                Wallpaper(c, InteriorPalette.Hex(0x3e5a4a), InteriorPalette.Hex(0x4a6a58), r, 1);
-                Panels(c, 62, InteriorMat.Hex(0x5a4030), r);
-                break;
-            case RoomType.Shop:
-                Plain(c, InteriorPalette.Pick(r, [InteriorPalette.Hex(0x7aa8a4), InteriorPalette.Hex(0xc0a860), InteriorPalette.Hex(0xb88a6a)]), r);
-                Band(c, 40, 5, InteriorPalette.Hex(0xe0d8c0));
-                Band(c, 46, 1, InteriorPalette.Hex(0x4a4a58));
-                break;
-            case RoomType.Office:
-                Plain(c, paint, r);
-                Trim(c, InteriorMat.Hex(0xb0a890), 60, 2);
-                break;
-            case RoomType.Lobby:
-                Plain(c, paint.Highlighted(0.05f), r);
-                Panels(c, 56, InteriorMat.Hex(0x7a6a58), r);
-                break;
-            case RoomType.Hall:
-                Plain(c, paint, r);
-                Panels(c, 62, InteriorMat.From(paint.Shadowed(0.25f)), r);
-                break;
-            case RoomType.Dining:
-                Wallpaper(c, InteriorPalette.Pick(r, [InteriorPalette.Hex(0x8a5a58), InteriorPalette.Hex(0x7a8a6a)]), InteriorPalette.Hex(0xb09878), r, 2);
-                Panels(c, 62, InteriorMat.Hex(0x6a4a34), r);
-                break;
-            default:
-                Wallpaper(c, paint.Shadowed(0.05f), paint.Highlighted(0.12f), r, r.RandiRange(0, 2));
-                if (room == RoomType.Living && r.Randf() < 0.5f)
-                {
-                    Panels(c, 66, InteriorMat.From(paint.Shadowed(0.2f)), r);
-                }
-
-                break;
-        }
-
-        Finish(c, r, room);
-        return c;
-    }
-
-    private static void Plain(PixelCanvas c, Color color, RandomNumberGenerator r)
+    internal static void Plain(PixelCanvas c, Color color, RandomNumberGenerator r)
     {
         c.Rect(0, 6, 32, 84, color);
         c.Rect(0, 6, 32, 1, color.Shadowed(0.2f));
@@ -109,7 +13,7 @@ internal static class InteriorWalls
         }
     }
 
-    private static void Wallpaper(PixelCanvas c, Color a, Color b, RandomNumberGenerator r, int pattern)
+    internal static void Wallpaper(PixelCanvas c, Color a, Color b, RandomNumberGenerator r, int pattern)
     {
         c.Rect(0, 6, 32, 84, a);
         if (pattern == 0)
@@ -165,7 +69,7 @@ internal static class InteriorWalls
         }
     }
 
-    private static void Tiles(PixelCanvas c, int top, int bottom, int size, Color color, RandomNumberGenerator r, float vary)
+    internal static void Tiles(PixelCanvas c, int top, int bottom, int size, Color color, RandomNumberGenerator r, float vary)
     {
         for (int y = top; y < bottom; y += size)
         {
@@ -184,7 +88,7 @@ internal static class InteriorWalls
         c.Rect(0, top, 32, 1, color.Shadowed(0.4f));
     }
 
-    private static void Band(PixelCanvas c, int y, int h, Color color)
+    internal static void Band(PixelCanvas c, int y, int h, Color color)
     {
         c.Rect(0, y, 32, h, color);
         c.Rect(0, y, 32, 1, color.Highlighted(0.2f));
@@ -194,7 +98,7 @@ internal static class InteriorWalls
         }
     }
 
-    private static void Trim(PixelCanvas c, InteriorMat m, int y, int h)
+    internal static void Trim(PixelCanvas c, InteriorMat m, int y, int h)
     {
         c.Rect(0, y, 32, h, m.Mid);
         c.Rect(0, y, 32, 1, m.Hi);
@@ -202,7 +106,7 @@ internal static class InteriorWalls
         c.Rect(0, y + h, 32, 1, m.Deep.Mixed(m.Dark, 0.5f));
     }
 
-    private static void Panels(PixelCanvas c, int top, InteriorMat m, RandomNumberGenerator r)
+    internal static void Panels(PixelCanvas c, int top, InteriorMat m, RandomNumberGenerator r)
     {
         c.Rect(0, top, 32, 90 - top, m.Mid);
         c.Rect(0, top, 32, 2, m.Light);
@@ -223,7 +127,7 @@ internal static class InteriorWalls
         }
     }
 
-    private static void Planks(PixelCanvas c, int top, int bottom, InteriorMat m, RandomNumberGenerator r)
+    internal static void Planks(PixelCanvas c, int top, int bottom, InteriorMat m, RandomNumberGenerator r)
     {
         for (int x = 0; x < 32; x += 4)
         {
@@ -237,7 +141,7 @@ internal static class InteriorWalls
         }
     }
 
-    private static void Blocks(PixelCanvas c, int top, int bottom, Color color, RandomNumberGenerator r)
+    internal static void Blocks(PixelCanvas c, int top, int bottom, Color color, RandomNumberGenerator r)
     {
         for (int y = top; y < bottom; y += 8)
         {
@@ -270,7 +174,7 @@ internal static class InteriorWalls
         }
     }
 
-    private static void Brick(PixelCanvas c, int top, int bottom, Color color, RandomNumberGenerator r)
+    internal static void Brick(PixelCanvas c, int top, int bottom, Color color, RandomNumberGenerator r)
     {
         Color mortar = color.Mixed(InteriorPalette.Hex(0x9a9088), 0.55f).Shadowed(0.15f);
         c.Rect(0, top, 32, bottom - top, mortar);
@@ -291,7 +195,7 @@ internal static class InteriorWalls
         }
     }
 
-    private static void Stone(PixelCanvas c, RandomNumberGenerator r)
+    internal static void Stone(PixelCanvas c, RandomNumberGenerator r)
     {
         Color color = InteriorPalette.Hex(0x7a7678);
         Color mortar = InteriorPalette.Hex(0x4a4650);
@@ -339,7 +243,7 @@ internal static class InteriorWalls
         }
     }
 
-    private static void Corrugated(PixelCanvas c, int top, int bottom, Color color, RandomNumberGenerator r)
+    internal static void Corrugated(PixelCanvas c, int top, int bottom, Color color, RandomNumberGenerator r)
     {
         for (int x = 0; x < 32; x += 4)
         {
@@ -359,7 +263,7 @@ internal static class InteriorWalls
         c.Rect(0, top + 24 - ((top + 24) % 1), 32, 1, color.Shadowed(0.3f));
     }
 
-    private static void Plates(PixelCanvas c, RandomNumberGenerator r)
+    internal static void Plates(PixelCanvas c, RandomNumberGenerator r)
     {
         Color color = InteriorPalette.Hex(0x5a6068);
         c.Rect(0, 6, 32, 84, color);
@@ -384,91 +288,6 @@ internal static class InteriorWalls
         for (int i = 0; i < 40; i++)
         {
             c.Set(r.RandiRange(0, 31), r.RandiRange(7, 89), color.Shadowed(0.15f));
-        }
-    }
-
-    private static void Finish(PixelCanvas c, RandomNumberGenerator r, RoomType room)
-    {
-        for (int i = 0; i < 3; i++)
-        {
-            int x = r.RandiRange(2, 29);
-            int len = r.RandiRange(10, 40);
-            int top = r.RandiRange(6, 40);
-            for (int y = top; y < Math.Min(88, top + len); y++)
-            {
-                Color color = c.Get(x, y);
-                c.Put(x, y, color.Shadowed(y < top + 4 ? 0.1f : 0.06f));
-            }
-        }
-
-        if (r.Randf() < 0.35f)
-        {
-            int cx = r.RandiRange(4, 26);
-            int cy = r.RandiRange(20, 70);
-            for (int i = 0; i < 7; i++)
-            {
-                c.Set(cx, cy, c.Get(cx, cy).Shadowed(0.4f));
-                cx += r.RandiRange(-1, 1);
-                cy += 1;
-            }
-        }
-
-        for (int y = 7; y < 14; y++)
-        {
-            for (int x = 0; x < 32; x++)
-            {
-                if (((x + y) & 1) == 0 || y < 9)
-                {
-                    c.Put(x, y, c.Get(x, y).Shadowed(0.14f - ((y - 7) * 0.015f)));
-                }
-            }
-        }
-
-        for (int y = 76; y < 90; y++)
-        {
-            if (y % 2 == 0)
-            {
-                for (int x = 0; x < 32; x++)
-                {
-                    c.Put(x, y, c.Get(x, y).Shadowed(0.09f));
-                }
-            }
-        }
-
-        // dim the whole tile toward a dusk indoor look
-        for (int y = 6; y < 90; y++)
-        {
-            for (int x = 0; x < 32; x++)
-            {
-                Color color = c.Get(x, y);
-                float grey = (color.R + color.G + color.B) / 3f;
-                c.Put(x, y, new Color(color.R + ((grey - color.R) * 0.12f), color.G + ((grey - color.G) * 0.12f), color.B + ((grey - color.B) * 0.1f), 1f).Shadowed(0.1f));
-            }
-        }
-
-        bool dark = room is RoomType.Sanctuary or RoomType.Vault or RoomType.Bar or RoomType.Library;
-        InteriorMat crown = InteriorMat.From(dark ? InteriorPalette.Hex(0x4a3a30) : InteriorPalette.Hex(0xb4aa94));
-        c.Rect(0, 0, 32, 6, crown.Mid);
-        c.Rect(0, 0, 32, 1, crown.Hi);
-        c.Rect(0, 1, 32, 1, crown.Light);
-        c.Rect(0, 3, 32, 1, crown.Dark);
-        c.Rect(0, 4, 32, 1, crown.Deep);
-        for (int x = 0; x < 32; x += 4)
-        {
-            c.Set(x, 2, crown.Dark);
-            c.Set(x + 1, 2, crown.Dark.Shadowed(0.1f));
-        }
-
-        c.Rect(0, 5, 32, 1, crown.Deep.Shadowed(0.2f));
-        InteriorMat baseboard = InteriorMat.From(dark ? InteriorPalette.Hex(0x3a2c26) : InteriorPalette.Hex(0xa09680));
-        c.Rect(0, 90, 32, 6, baseboard.Mid);
-        c.Rect(0, 90, 32, 1, baseboard.Hi);
-        c.Rect(0, 91, 32, 1, baseboard.Light);
-        c.Rect(0, 94, 32, 1, baseboard.Dark);
-        c.Rect(0, 95, 32, 1, baseboard.Deep);
-        for (int i = 0; i < 10; i++)
-        {
-            c.Set(r.RandiRange(0, 31), r.RandiRange(91, 94), baseboard.Dark);
         }
     }
 

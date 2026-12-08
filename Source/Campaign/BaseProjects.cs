@@ -75,6 +75,15 @@ public static class BaseProjects
     /// <summary>Gets the id of the recovery ward: beds for the medics, who heal half as fast again.</summary>
     public static readonly string RecoveryWard = "recoveryward";
 
+    /// <summary>Gets the id of the repair rack: repairs at the bench cost one scrap and repair kits restore a quarter more.</summary>
+    public static readonly string RepairRack = "repairrack";
+
+    /// <summary>Gets the id of the kennel: every guard dog counts for twice the raid defense.</summary>
+    public static readonly string Kennel = "kennel";
+
+    /// <summary>Gets the id of the bunk room: two more survivors fit in the base.</summary>
+    public static readonly string BunkRoom = "bunkroom";
+
     public static readonly string BeaconTower = "beacontower";
 
     public static readonly string SirenArray = "sirenarray";
@@ -111,6 +120,9 @@ public static class BaseProjects
         new() { Id = RainCollector, Name = "Rain Collector", Requires = SourceKind.Water, Optional = true, Description = "Gutters and barrels. Fills the storage with clean water, twice as fast in the rain.", Cost = new() { ["planks"] = 3, ["scrap"] = 4, ["cloth"] = 3, ["fittings"] = 2 } },
         new() { Id = ToolWall, Name = "Tool Wall", Requires = SourceKind.Parts, NeedsProject = Workbench, Optional = true, Description = "Pegboards and labelled bins. Crafting keeps the materials 8 percent more often.", Cost = new() { ["planks"] = 4, ["scrap"] = 6, ["nails"] = 4, ["gears"] = 2 } },
         new() { Id = RecoveryWard, Name = "Recovery Ward", Requires = SourceKind.Medicine, NeedsProject = Infirmary, Optional = true, Description = "Real beds for the hurt: medics heal half as fast again.", Cost = new() { ["planks"] = 6, ["cloth"] = 8, ["sheet"] = 2, ["bandage"] = 6, ["antiseptic"] = 3 } },
+        new() { Id = RepairRack, Name = "Repair Rack", Requires = SourceKind.Parts, NeedsProject = Workbench, Optional = true, Description = "Vises, files and a rack of spare grips. Repairs at the bench cost one scrap, and repair kits restore a quarter more.", Cost = new() { ["planks"] = 4, ["scrap"] = 5, ["nails"] = 4, ["tape"] = 2 } },
+        new() { Id = Kennel, Name = "Kennel", Requires = SourceKind.Food, NeedsProject = Kitchen, Optional = true, Description = "Straw, a roof and a water bowl by the gate. Every fed guard dog counts for twice the raid defense.", Cost = new() { ["planks"] = 5, ["nails"] = 4, ["scrap"] = 2, ["rope"] = 2 } },
+        new() { Id = BunkRoom, Name = "Bunk Room", Requires = SourceKind.Materials, NeedsProject = Windows, Optional = true, Description = "Stacked bunks in a back room. Two more survivors fit in the base.", Cost = new() { ["planks"] = 6, ["cloth"] = 8, ["nails"] = 4, ["rope"] = 2 } },
         new() { Id = BeaconTower, Name = "Beacon Tower", Requires = SourceKind.HeavyConstruction, Description = "The tower of the beacon. A huge project that draws raiders.", Cost = new() { ["bricks"] = 12, ["sheet"] = 7, ["scrap"] = 14, ["gears"] = 6 }, Threat = 4 },
         new() { Id = SirenArray, Name = "Siren Array", Requires = SourceKind.AlarmHardware, Description = "The siren and signal of the beacon. A huge project that draws raiders.", Cost = new() { ["electronics"] = 8, ["wire"] = 8, ["gears"] = 5, ["sheet"] = 3 }, Threat = 4 },
         new() { Id = BeaconLink, Name = "Beacon Power Link", Requires = SourceKind.BeaconPower, Description = "Feeds the beacon its power. A huge project that draws raiders.", Cost = new() { ["electronics"] = 8, ["wire"] = 8, ["battery"] = 8, ["fittings"] = 5 }, Threat = 4 },

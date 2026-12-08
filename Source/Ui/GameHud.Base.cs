@@ -53,19 +53,19 @@ public partial class GameHud
             HBoxContainer tabs = new();
             tabs.AddThemeConstantOverride("separation", 6);
             Button build = UiKit.Button("Build and craft", () => SelectBaseTab(0), 110, 22);
-            build.Disabled = baseTab == 0;
+            MenuTheme.Selected(build, baseTab == 0);
             tabs.AddChild(build);
             if (researchShown)
             {
                 Button research = UiKit.Button("Research", () => SelectBaseTab(1), 80, 22);
-                research.Disabled = baseTab == 1;
+                MenuTheme.Selected(research, baseTab == 1);
                 tabs.AddChild(research);
             }
 
             if (modsShown)
             {
                 Button modify = UiKit.Button("Modify", () => SelectBaseTab(2), 70, 22);
-                modify.Disabled = baseTab == 2;
+                MenuTheme.Selected(modify, baseTab == 2);
                 tabs.AddChild(modify);
             }
 

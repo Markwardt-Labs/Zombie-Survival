@@ -33,6 +33,27 @@ public static class ZombieRules
 
     public static readonly float BlastSlow = 3f;
 
+    /// <summary>The seconds between two spits of a spitter.</summary>
+    public static readonly float SpitInterval = 3.6f;
+
+    /// <summary>Gets the door damage from which a hit sounds like a sledge instead of a fist.</summary>
+    public static readonly float SledgeDamage = 25f;
+
+    /// <summary>The nearest and the furthest distance along the street from which a spitter with a standoff of the given size spits.</summary>
+    public static (float Min, float Max) SpitRange(float standoff)
+        => (60f, standoff + 110f);
+
+    /// <summary>Returns whether a spitter may spit now: it is ready, the target is neither too close nor too far, roughly in its lane and in clear sight.</summary>
+    public static bool MaySpit(float cooldownLeft, float dx, float dy, float standoff, bool clear)
+    {
+        (float min, float max) = SpitRange(standoff);
+        return cooldownLeft <= 0f && clear && dx >= min && dx <= max && dy <= 70f;
+    }
+
+    /// <summary>Returns whether a kind never gives up hammering at a door or barricade.</summary>
+    public static bool NeverTiresOfDoors(ZombieKind kind)
+        => kind == ZombieKind.Sapper;
+
     /// <summary>Returns whether a kind heals itself when left alone.</summary>
     public static bool Regenerates(ZombieKind kind)
         => kind == ZombieKind.Revenant;

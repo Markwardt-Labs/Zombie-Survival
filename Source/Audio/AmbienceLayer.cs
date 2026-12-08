@@ -29,4 +29,7 @@ public enum AmbienceLayer
 
     /// <summary>The chug of a sewer boat.</summary>
     Boat,
+
+    /// <summary>Rain on the roof, heard from inside a building during a storm.</summary>
+    RoofRain,
 }

@@ -151,7 +151,7 @@ public partial class GameWorld
             }
         }
 
-        if (fenceTimer <= 0f && Campaign.HasProject(BaseProjects.ElectricFence))
+        if (fenceTimer <= 0f && Campaign.HasProject(BaseProjects.ElectricFence) && FenceHasPower)
         {
             fenceTimer = 0.3f;
             ZombieActor? target = Zombies.Values.Where(z => z.Zone == zone && z.Alive && z.Position.X > left - 70f && z.Position.X < right + 70f).OrderBy(z => Math.Abs(z.Position.Y - FenceY)).FirstOrDefault();
@@ -217,7 +217,7 @@ public partial class GameWorld
             FireTurret(zone, target, front.Left, front.Right, front.RoofY);
         }
 
-        if (Campaign.HasProject(BaseProjects.ElectricFence) && Math.Abs(target.X - front.DoorX) < ((front.Right - front.Left) / 2f) + 120f)
+        if (Campaign.HasProject(BaseProjects.ElectricFence) && FenceHasPower && Math.Abs(target.X - front.DoorX) < ((front.Right - front.Left) / 2f) + 120f)
         {
             SparkFence(zone, Math.Clamp(target.X, front.Left + 10f, front.Right - 10f));
         }

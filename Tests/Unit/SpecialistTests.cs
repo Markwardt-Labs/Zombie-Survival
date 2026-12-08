@@ -376,11 +376,11 @@ public class SpecialistTests(Node testScene) : TestClass(testScene)
     public void SpecialistAndResearchCountersUnlockTheirAchievements()
     {
         Dictionary<PlayStat, int> stats = new() { [PlayStat.Specialists] = 3, [PlayStat.Powers] = 4 };
-        AchievementCatalog.Unlockable(new HashSet<string>(), stats).Select(a => a.Id).ShouldBeEmpty();
+        AchievementCatalog.Unlockable(new HashSet<string>(), stats).Select(a => a.Id).ShouldBe(["right_hand"]);
         stats[PlayStat.Specialists] = 4;
-        AchievementCatalog.Unlockable(new HashSet<string>(), stats).Select(a => a.Id).ShouldBe(["full_roster"]);
+        AchievementCatalog.Unlockable(new HashSet<string>(["right_hand"]), stats).Select(a => a.Id).ShouldBe(["full_roster"]);
         stats[PlayStat.Powers] = 8;
-        AchievementCatalog.Unlockable(new HashSet<string>(["full_roster"]), stats).Select(a => a.Id).ShouldBe(["mad_scientist"]);
+        AchievementCatalog.Unlockable(new HashSet<string>(["right_hand", "full_roster"]), stats).Select(a => a.Id).ShouldBe(["mad_scientist"]);
     }
 
     [Test]

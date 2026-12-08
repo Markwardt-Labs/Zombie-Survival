@@ -11,11 +11,21 @@ internal static partial class DialogueModules
         DialogueCondition open = Req.Open(location.Rule);
         (string giftItem, int giftCount, string giftHint) = PlaceOffers.Gift(location.Service);
         DialogueCondition welcome = Req.Not(Req.SpeakerFlag("welcome.{id}"));
-        b.Node("start")
+        PlaceGreetings.Lines? extra = PlaceGreetings.Of(location.Key);
+        NodeBuilder start = b.Node("start")
             .Say(Req.ZombiesNear, "Keep your voice down, something is moving out there. What do you need?", 4)
             .Say(Req.FirstMeeting, voice.First, 3)
             .Say(Req.Met, voice.Back, 2)
-            .Say(voice.Back)
+            .Say(voice.Back);
+        if (extra != null)
+        {
+            start.Say(Req.FirstMeeting, extra.First, 3)
+                .Say(Req.Met, extra.Return, 2)
+                .Say(Req.All(Req.Met, Req.Trust(2), Req.Not(Req.Trust(3))), extra.Trusting, 2)
+                .Say(Req.All(Req.Met, Req.Trust(3)), extra.Friend, 2);
+        }
+
+        start
             .Choice("What do you do here?", "svc")
             .Choice("Take the welcome gift", "welcome", when: welcome, effects: [Fx.Flag("welcome.{id}")])
             .Choice("Who are you?", "about")

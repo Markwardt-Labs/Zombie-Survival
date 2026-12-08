@@ -19,6 +19,9 @@ The host waits 200 s after a world starts, then 240 to 540 s after each event (`
 - Heatwave (240 s, day only): stamina recovers at 70 percent speed and the light is warm.
 - Thunderstorm (150 s): rain like a storm, 40 percent darker, detect range 60 percent, stamina at 80 percent, lightning flashes and thunder every 5 to 16 s outdoors, and the interior light boost is off. A rain poncho cancels its stamina penalty, a winter coat softens a cold snap and a canteen a heatwave (`GearRules.WeatherRelief`).
 - Airdrop: a plane flies over and one of four crates (medicine, arms, food, tools; `LootTable.Airdrop`) lands near the anchor with a flare.
+- Dog pack (from group 2, instant): two or three hungry strays turn up in a street near the anchor with a couple of the dead drawn by the barking (`GameWorld.EventsMore.cs`). They are temporary `DogSpot`s (ids from 1000, synced with `RpcDogPack`) that follow the normal befriend path with any dog food and wander off after 10 minutes; only one pack is out at a time.
+- Power outage (from group 2, 270 s): the light is slightly darker and cool, and the electric fence is dead (`WorldEventPlan.FencePowered`, `GameWorld.FenceHasPower`) unless the base has a Generator. Saved like other weather.
+- Traders caravan (from group 3, by day, instant): a trader visit starts near the anchor and stays 1.5 times as long (`WorldEventPlan.TraderStay`), with a bell and a crowd murmur and a few of the dead drawn to the noise. It does nothing while a trader is already out.
 - Refugees: three abandoned duffel bags or suitcases lie along the street with zombies behind them (`LootTable.Belongings`, held E for 1.8 s).
 
 Fog, Heatwave and Thunderstorm are timed weather (`WorldEventPlan.IsWeather`), saved like Storm; rain barrels fill during any rain (`WorldEventPlan.Rains`).

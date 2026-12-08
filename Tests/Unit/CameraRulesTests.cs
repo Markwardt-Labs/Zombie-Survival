@@ -74,4 +74,27 @@ public class CameraRulesTests(Node testScene) : TestClass(testScene)
             map.Zones[id].Width.ShouldBeGreaterThan(view.X);
         }
     }
+
+    [Test]
+    public void TheFollowSettlesOnItsTargetInsteadOfStallingShort()
+    {
+        Vector2 target = new(300f, 180f);
+        Vector2 at = new(296f, 180f);
+        for (int i = 0; i < 240; i++)
+        {
+            at = CameraRules.Step(at, target, 1f / 60f);
+        }
+
+        at.ShouldBe(target);
+    }
+
+    [Test]
+    public void TheFollowJumpsAcrossLongDistancesAndEasesShortOnes()
+    {
+        Vector2 target = new(1000f, 180f);
+        CameraRules.Step(new Vector2(0f, 180f), target, 0.016f).ShouldBe(target);
+        Vector2 step = CameraRules.Step(new Vector2(900f, 180f), target, 0.016f);
+        step.X.ShouldBeGreaterThan(900f);
+        step.X.ShouldBeLessThan(1000f);
+    }
 }

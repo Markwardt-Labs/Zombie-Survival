@@ -18,6 +18,7 @@ public static class AmbiencePlan
             AmbienceLayer.Catacomb => "bed_catacomb",
             AmbienceLayer.Engine => "bed_engine",
             AmbienceLayer.Handcar => "bed_handcar",
+            AmbienceLayer.RoofRain => "bed_roof",
             _ => "bed_boat",
         };
 
@@ -67,7 +68,8 @@ public static class AmbiencePlan
             case ZoneKind.Room:
                 levels[(int)AmbienceLayer.Wind] = 0.12f;
                 levels[(int)AmbienceLayer.Hum] = hum > 0f ? 0.1f : 0f;
-                levels[(int)AmbienceLayer.Rain] = scene.Storm ? 0.3f : 0f;
+                levels[(int)AmbienceLayer.Rain] = scene.Storm ? 0.12f : 0f;
+                levels[(int)AmbienceLayer.RoofRain] = scene.Storm ? 0.8f : 0f;
                 break;
             case ZoneKind.Tunnel:
                 Tunnel(scene.Access, levels, pitches);

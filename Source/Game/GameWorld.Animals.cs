@@ -28,7 +28,7 @@ public partial class GameWorld
     public IReadOnlyDictionary<int, DogActor> DogFigures => dogActors;
 
     /// <summary>Gets the defense the dogs at the base add to the raid defense: one for each fed dog on its feet.</summary>
-    public int DogDefense => DogRules.Defense(Dogs.Guards);
+    public int DogDefense => DogRules.Defense(Dogs.Guards, Campaign.HasProject(BaseProjects.Kennel));
 
     /// <summary>Returns the dog food in the bag of the local player, or null.</summary>
     public string? DogFoodInBag()
@@ -507,6 +507,7 @@ public partial class GameWorld
     private void HostSendNatureState(int peer)
     {
         RpcId(peer, nameof(RpcDogRoster), JsonSerializer.Serialize(Dogs.ToData()));
+        RpcId(peer, nameof(RpcDogPack), PackToSync());
         RpcId(peer, nameof(RpcForageState), JsonSerializer.Serialize(Forage.ToData()));
     }
 

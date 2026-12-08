@@ -18,6 +18,10 @@ Up to 3 jobs can be active, each lasting 2 days (3 for a defense). Kinds that th
 - Survey: walk to 3 flagged street spots (`ContractSites`, away from doors, gates, rubble and encounters).
 - Defend: the next raid on the base ends without a breach (`HostContractRaidHeld`).
 - Salvage: hold E 4 s (7 s without a tool) at a wreck.
+- Recover: hold E 2 s at a flagged spot to pick up a lost satchel (a few bandages or cloth on the spot).
+- Hold: stand within about 90 px of a flagged spot for 30 to 90 s (the count is kept when leaving); the dead are lured every 12 s.
+- Sweep: put down N zombies inside the buildings of a district (`HostContractKill`, room zones only).
+- Rush: a fetch (medicine, food or water) with a deadline of three quarters of a day instead of two days.
 
 Finished jobs are handed in at any board. Rewards scale with the campaign group and difficulty and go to the player who hands in. Time that runs out fails the job.
 

@@ -52,6 +52,10 @@ public partial class GameWorld
 
     private bool heatStarted;
 
+    private bool outageStarted;
+
+    private bool barkOutage;
+
     private bool barkFog;
 
     private bool barkHeat;
@@ -321,8 +325,11 @@ public partial class GameWorld
         bool heat = eventKind == WorldEventKind.Heatwave;
         fogStarted = barkReadyToWatch && fog && !barkFog;
         heatStarted = barkReadyToWatch && heat && !barkHeat;
+        bool outage = eventKind == WorldEventKind.PowerOutage;
+        outageStarted = barkReadyToWatch && outage && !barkOutage;
         barkFog = fog;
         barkHeat = heat;
+        barkOutage = outage;
         barkNight = night;
         barkStorm = storm;
         barkReadyToWatch = true;
@@ -407,6 +414,10 @@ public partial class GameWorld
         {
             situation = BarkSituation.Heat;
         }
+        else if (outageStarted && Chance(0.6f))
+        {
+            situation = BarkSituation.Outage;
+        }
         else if (LootNear(member.Zone, member.Position) && Chance(0.12f))
         {
             situation = BarkSituation.Loot;
@@ -475,6 +486,10 @@ public partial class GameWorld
         else if (heatStarted && Chance(0.5f))
         {
             situation = BarkSituation.Heat;
+        }
+        else if (outageStarted && Chance(0.5f))
+        {
+            situation = BarkSituation.Outage;
         }
         else if (ZombieNear(crew.Zone, crew.Position, 300f) && Chance(0.5f))
         {

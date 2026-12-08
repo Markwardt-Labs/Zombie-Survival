@@ -40,20 +40,27 @@ public partial class GameHud
             return;
         }
 
-        CloseModal();
+        CloseModal(false);
         MenuMemory.Remember(tab);
-        menu = new MenuShell(world, this, tab, CloseMenu);
+        menu = new MenuShell(world, this, tab, () => CloseMenu());
         root.AddChild(menu);
+        PlayMenuSound("menu_open");
     }
 
     /// <summary>Closes the game menu.</summary>
     public void CloseMenu()
+        => CloseMenu(true);
+
+    private void CloseMenu(bool sound)
     {
         if (menu != null)
         {
-            root.RemoveChild(menu);
-            menu.QueueFree();
+            UiKit.FadeOut(menu);
             menu = null;
+            if (sound)
+            {
+                PlayMenuSound("menu_close");
+            }
         }
     }
 

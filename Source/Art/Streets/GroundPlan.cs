@@ -1,0 +1,216 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>A stretch of street with one sidewalk style and one curb style.</summary>
+/// <param name="X0">Left edge, a multiple of 32.</param>
+/// <param name="X1">Right edge, a multiple of 32 or the chunk end.</param>
+/// <param name="Sidewalk">The sidewalk style from <see cref="GroundDetail.SidewalkStyles"/>.</param>
+/// <param name="Curb">The curb style from <see cref="GroundDetail.CurbStyles"/>.</param>
+public readonly record struct GroundSegment(float X0, float X1, int Sidewalk, int Curb);
+
+/// <summary>A flat mark placed on the ground, by its top left corner.</summary>
+/// <param name="Mark">Which mark.</param>
+/// <param name="X">Left edge.</param>
+/// <param name="Y">Top edge.</param>
+/// <param name="Flip">Whether it is mirrored.</param>
+public readonly record struct GroundMarkAt(GroundMark Mark, float X, float Y, bool Flip);
+
+/// <summary>A strip of grass along the edge of a sidewalk.</summary>
+/// <param name="X0">Left edge.</param>
+/// <param name="X1">Right edge.</param>
+/// <param name="Y">Top edge.</param>
+/// <param name="Height">Height of the strip.</param>
+public readonly record struct GrassStrip(float X0, float X1, float Y, float Height);
+
+/// <summary>Plans the ground detail of a street chunk from the zone seed and the district: sidewalk and curb styles, painted marks and grass edges. Pure and seeded, so every peer paints the same street, and it paints nothing itself.</summary>
+public static class GroundPlan
+{
+    private static readonly float[][] sidewalkWeights =
+    [
+        [4, 1, 1, 3, 0, 0, 0],
+        [4, 3, 2, 1, 0, 0, 0],
+        [2, 3, 0, 1, 0, 0, 3],
+        [3, 4, 0, 2, 0, 0, 0],
+        [1, 0, 0, 5, 0, 0, 0],
+        [2, 0, 0, 5, 0, 0, 0],
+        [1, 0, 0, 0, 4, 0, 3],
+        [1, 0, 4, 0, 0, 4, 0],
+    ];
+
+    private static readonly float[][] curbWeights =
+    [
+        [6, 0, 0, 0, 1],
+        [4, 2, 0, 1, 2],
+        [3, 2, 0, 1, 2],
+        [4, 1, 0, 2, 1],
+        [3, 3, 0, 0, 0],
+        [3, 3, 0, 0, 2],
+        [2, 0, 4, 0, 2],
+        [1, 0, 6, 0, 1],
+    ];
+
+    /// <summary>Returns whether the district marks its lane with a solid double yellow line instead of a worn dash.</summary>
+    public static bool SolidLane(District district)
+        => district is District.Midtown or District.Downtown or District.Medical;
+
+    /// <summary>Returns the styles that can be chosen in a district, for tests and for painting ahead.</summary>
+    public static (IReadOnlyList<int> Sidewalks, IReadOnlyList<int> Curbs) StylesOf(District district)
+        => ([.. Enumerable.Range(0, GroundDetail.SidewalkStyles).Where(i => sidewalkWeights[(int)district][i] > 0)], [.. Enumerable.Range(0, GroundDetail.CurbStyles).Where(i => curbWeights[(int)district][i] > 0)]);
+
+    /// <summary>Splits a chunk into stretches of 128 to 320 px with their own sidewalk and curb styles.</summary>
+    public static List<GroundSegment> Segments(int zoneSeed, int chunk, float x0, float x1, District district)
+    {
+        SeededRandom random = SeededRandom.From(zoneSeed, 46, chunk);
+        List<GroundSegment> segments = [];
+        float x = x0;
+        while (x < x1 - 0.5f)
+        {
+            float end = Math.Min(x1, x + (32f * random.Int(4, 10)));
+            if (x1 - end < 96f)
+            {
+                end = x1;
+            }
+
+            segments.Add(new GroundSegment(x, end, random.Weighted(sidewalkWeights[(int)district]), random.Weighted(curbWeights[(int)district])));
+            x = end;
+        }
+
+        return segments;
+    }
+
+    /// <summary>Plans the flat marks of a chunk: crosswalks with stop lines, lane arrows, parking bays, drains, covers, patches, puddles, leaves, litter and weeds.</summary>
+    public static List<GroundMarkAt> Marks(int zoneSeed, int chunk, float x0, float x1, float zoneWidth, District district)
+    {
+        SeededRandom random = SeededRandom.From(zoneSeed, 47, chunk);
+        List<GroundMarkAt> marks = [];
+        float baseY = CityMap.BaseY;
+        float low = Math.Max(x0, 60f) + 40f;
+        float high = Math.Min(x1, zoneWidth - 60f) - 70f;
+        if (high <= low)
+        {
+            return marks;
+        }
+
+        float X()
+            => random.Range(low, high);
+
+        float BackWalk()
+            => baseY + random.Range(6f, 26f);
+
+        float FrontWalk()
+            => baseY + random.Range(126f, 142f);
+
+        float Walk()
+            => random.Chance(0.5f) ? BackWalk() : FrontWalk();
+
+        bool paved = district != District.OldTown;
+        float crosswalk = district switch { District.Suburbs or District.Medical => 0.5f, District.Midtown => 0.65f, District.Downtown => 0.5f, District.Military => 0.3f, District.Industrial => 0.2f, District.Waterfront => 0.3f, _ => 0f };
+        float crossX = -1000f;
+        if (random.Chance(crosswalk))
+        {
+            crossX = X();
+            marks.Add(new GroundMarkAt(GroundMark.Crosswalk, crossX, baseY + 49f, false));
+            marks.Add(new GroundMarkAt(GroundMark.StopLine, crossX + 38f, baseY + 50f, false));
+            marks.Add(new GroundMarkAt(GroundMark.StopLine, crossX - 10f, baseY + 82f, false));
+        }
+
+        bool Clear(float x, float width)
+            => x + width < crossX - 14f || x > crossX + 48f;
+
+        if (paved)
+        {
+            if (random.Chance(0.7f))
+            {
+                float ax = X();
+                if (Clear(ax, 28f))
+                {
+                    marks.Add(new GroundMarkAt(GroundMark.Arrow, ax, baseY + 58f, true));
+                }
+            }
+
+            if (random.Chance(0.6f))
+            {
+                float ax = X();
+                if (Clear(ax, 28f))
+                {
+                    marks.Add(new GroundMarkAt(GroundMark.Arrow, ax, baseY + 90f, false));
+                }
+            }
+
+            float bays = district switch { District.Suburbs or District.Midtown or District.Medical => 0.55f, District.Downtown => 0.3f, _ => 0.1f };
+            if (random.Chance(bays))
+            {
+                float bx = X();
+                if (Clear(bx, 58f))
+                {
+                    marks.Add(new GroundMarkAt(GroundMark.ParkingBays, bx, random.Chance(0.5f) ? baseY + 49f : baseY + 91f, false));
+                }
+            }
+
+            for (int i = random.Int(0, 2); i > 0; i--)
+            {
+                marks.Add(new GroundMarkAt(GroundMark.DrainGrate, X(), random.Chance(0.5f) ? baseY + 49f : baseY + 105f, false));
+            }
+
+            if (random.Chance(0.6f))
+            {
+                marks.Add(new GroundMarkAt(random.Chance(0.7f) ? GroundMark.ManholeRound : GroundMark.ManholeUtility, X(), baseY + random.Range(56f, 98f), false));
+            }
+
+            float damage = district is District.Industrial or District.Military or District.Downtown or District.Medical ? 0.6f : 0.25f;
+            if (random.Chance(damage))
+            {
+                marks.Add(new GroundMarkAt(random.Chance(0.5f) ? GroundMark.TarPatch : GroundMark.Pothole, X(), baseY + random.Range(54f, 98f), false));
+            }
+
+            if (random.Chance(damage))
+            {
+                marks.Add(new GroundMarkAt(GroundMark.LongCrack, X(), baseY + random.Range(54f, 100f), random.Chance(0.5f)));
+            }
+        }
+
+        int puddles = district switch { District.Waterfront => random.Int(3, 5), District.Suburbs or District.Midtown or District.OldTown => random.Int(0, 2), _ => random.Int(0, 1) };
+        for (int i = 0; i < puddles; i++)
+        {
+            bool wide = random.Chance(0.5f);
+            marks.Add(new GroundMarkAt(wide ? GroundMark.PuddleWide : GroundMark.PuddleSmall, X(), random.Chance(0.4f) ? Walk() : baseY + random.Range(54f, 100f), false));
+        }
+
+        int leaves = district switch { District.Suburbs or District.OldTown => random.Int(2, 4), District.Midtown or District.Medical => random.Int(0, 2), _ => random.Int(0, 1) };
+        for (int i = 0; i < leaves; i++)
+        {
+            marks.Add(new GroundMarkAt(random.Chance(0.3f) ? GroundMark.LeafPile : GroundMark.Leaves, X(), random.Chance(0.3f) ? baseY + (random.Chance(0.5f) ? 28f : 104f) : Walk(), random.Chance(0.5f)));
+        }
+
+        int litter = district switch { District.Downtown => random.Int(2, 5), District.Midtown or District.Industrial => random.Int(1, 3), District.Waterfront => random.Int(1, 2), _ => random.Int(0, 1) };
+        for (int i = 0; i < litter; i++)
+        {
+            marks.Add(new GroundMarkAt(random.Chance(0.35f) ? GroundMark.Cup : GroundMark.Litter, X(), random.Chance(0.6f) ? Walk() : baseY + random.Range(54f, 100f), random.Chance(0.5f)));
+        }
+
+        int weeds = district switch { District.Industrial or District.OldTown => random.Int(2, 4), District.Medical or District.Waterfront or District.Suburbs => random.Int(0, 2), _ => random.Int(0, 1) };
+        for (int i = 0; i < weeds; i++)
+        {
+            marks.Add(new GroundMarkAt(GroundMark.Weeds, X(), Walk(), random.Chance(0.5f)));
+        }
+
+        return marks;
+    }
+
+    /// <summary>Plans the grass edges of a chunk: flat green along the curb side of the sidewalks of the Suburbs and the Medical District, a few in Midtown.</summary>
+    public static List<GrassStrip> Grass(int zoneSeed, int chunk, float x0, float x1, District district)
+    {
+        SeededRandom random = SeededRandom.From(zoneSeed, 48, chunk);
+        List<GrassStrip> strips = [];
+        int count = district switch { District.Suburbs => random.Int(2, 4), District.Medical => random.Int(1, 2), District.Midtown => random.Int(0, 1), _ => 0 };
+        float baseY = CityMap.BaseY;
+        for (int i = 0; i < count; i++)
+        {
+            float length = random.Range(48f, 190f);
+            float start = random.Range(x0, Math.Max(x0, x1 - length));
+            bool back = random.Chance(0.5f);
+            strips.Add(new GrassStrip(start, Math.Min(x1, start + length), back ? baseY + 29f : baseY + 124f, back ? 7f : 6f));
+        }
+
+        return strips;
+    }
+}

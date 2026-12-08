@@ -53,9 +53,9 @@ public static class ZombieRoster
         {
             District.Suburbs or District.Midtown => Pool(group).Where(IsSpecial).Select(k => (k, SpecialWeight(k))).Where(p => p.Item2 > 0f).ToList(),
             District.Downtown => [(ZombieKind.Stalker, 3f), (ZombieKind.Screamer, 2f)],
-            District.Medical => [(ZombieKind.Crawler, 3f), (ZombieKind.Bloater, 2f), (ZombieKind.Burned, 2f)],
-            District.Military => [(ZombieKind.Soldier, 3f), (ZombieKind.Drowned, 2f)],
-            District.Industrial => [(ZombieKind.Brute, 3f), (ZombieKind.HiveMother, 0.6f)],
+            District.Medical => [(ZombieKind.Crawler, 3f), (ZombieKind.Bloater, 2f), (ZombieKind.Burned, 2f), (ZombieKind.Spitter, 1.6f)],
+            District.Military => [(ZombieKind.Soldier, 3f), (ZombieKind.Drowned, 2f), (ZombieKind.Sapper, 1f)],
+            District.Industrial => [(ZombieKind.Brute, 3f), (ZombieKind.HiveMother, 0.6f), (ZombieKind.Sapper, 1.8f), (ZombieKind.Spitter, 1f)],
             District.Waterfront => [(ZombieKind.Swimmer, 3f), (ZombieKind.Grinder, 1f)],
             _ => [(ZombieKind.Revenant, 1f)],
         };
@@ -68,7 +68,8 @@ public static class ZombieRoster
             ZombieKind.Screamer or ZombieKind.Bloater => 3,
             ZombieKind.Crawler or ZombieKind.Burned => 4,
             ZombieKind.Stalker => 3,
-            ZombieKind.Soldier or ZombieKind.Drowned or ZombieKind.HiveMother => 4,
+            ZombieKind.Soldier or ZombieKind.Drowned or ZombieKind.HiveMother or ZombieKind.Sapper => 4,
+            ZombieKind.Spitter => 3,
             ZombieKind.Swimmer or ZombieKind.Grinder or ZombieKind.Revenant or ZombieKind.Warden => 5,
             _ => 1,
         };
@@ -230,6 +231,28 @@ public static class ZombieRoster
             ZombieKind.Swimmer => 84f,
             ZombieKind.Crawler => 52f,
             _ => hidden ? 40f : 48f,
+        };
+
+    /// <summary>Returns the kind whose figure is painted for a kind: the spitter and the sapper reuse the walker's frames and differ in outfit and tint.</summary>
+    public static ZombieKind LookKind(ZombieKind kind)
+        => kind is ZombieKind.Spitter or ZombieKind.Sapper ? ZombieKind.Walker : kind;
+
+    /// <summary>Returns the outfit a kind always wears (scrubs for a spitter, hi-vis for a sapper), or null when its district decides.</summary>
+    public static int? OutfitOf(ZombieKind kind)
+        => kind switch
+        {
+            ZombieKind.Spitter => 1,
+            ZombieKind.Sapper => 3,
+            _ => null,
+        };
+
+    /// <summary>Returns the color the figure of a kind is multiplied by: a sickly green for a spitter, a dusty orange for a sapper, white for the rest.</summary>
+    public static Color Tint(ZombieKind kind)
+        => kind switch
+        {
+            ZombieKind.Spitter => new Color(0.74f, 1f, 0.58f),
+            ZombieKind.Sapper => new Color(1f, 0.82f, 0.62f),
+            _ => Colors.White,
         };
 
     /// <summary>Returns the factor on how far a zombie notices a player: a stalker sees a flashlight twice as far.</summary>

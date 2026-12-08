@@ -9,6 +9,9 @@ public static partial class StreetPropCatalog
         "plaza_fountain", "statue_bust", "lobster_traps", "buoy_cluster", "tank_trap", "sandbag_nest", "crane_base", "medical_tent", "gurney_st", "generator_st",
         "tent_dome", "cafe_set", "police_barrier", "arrow_board", "luggage_heap", "taxi", "police_car", "ambulance", "mail_truck", "ice_cream_truck",
         "overturned_car", "tow_truck", "pickup", "motorcycle",
+        "mailbox_row", "picket_fence", "kid_toys", "wheelie_bins", "for_sale_sign", "bus_shelter", "hotdog_cart", "atm_kiosk", "billboard_ads", "wheelchair_st",
+        "hazard_drums", "jerry_cans", "razor_wire", "ammo_pallet", "big_spool", "pipe_pile", "forklift", "rowboat_hull", "net_pile", "fish_crates",
+        "stone_well", "hay_cart",
     ];
 
     private static IEnumerable<StreetPropDef> Variety()
@@ -48,5 +51,27 @@ public static partial class StreetPropCatalog
             New("tow_truck", 120, 58, 118, 20, road: true),
             New("pickup", 100, 46, 100, 18, road: true),
             New("motorcycle", 40, 26, 40, 6, any: true),
+            New("mailbox_row", 36, 26, 34, 6),
+            New("picket_fence", 60, 20, 60, 6),
+            New("kid_toys", 28, 20, 28, 8, any: true),
+            New("wheelie_bins", 38, 32, 38, 10),
+            New("for_sale_sign", 16, 30, 14, 6),
+            New("bus_shelter", 76, 64, 74, 10),
+            New("hotdog_cart", 44, 46, 42, 10),
+            New("atm_kiosk", 28, 52, 28, 8),
+            New("billboard_ads", 90, 80, 80, 8),
+            New("wheelchair_st", 22, 32, 22, 8, any: true),
+            New("hazard_drums", 34, 26, 34, 8),
+            New("jerry_cans", 28, 26, 28, 8, any: true),
+            New("razor_wire", 66, 24, 64, 6),
+            New("ammo_pallet", 46, 32, 46, 10),
+            New("big_spool", 34, 34, 30, 8),
+            New("pipe_pile", 56, 32, 56, 8),
+            New("forklift", 62, 56, 60, 12),
+            New("rowboat_hull", 72, 30, 72, 10),
+            New("net_pile", 36, 22, 36, 8, any: true),
+            New("fish_crates", 40, 36, 40, 10),
+            New("stone_well", 40, 48, 38, 12),
+            New("hay_cart", 64, 40, 58, 10),
         ];
 }

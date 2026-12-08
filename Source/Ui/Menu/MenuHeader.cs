@@ -74,6 +74,7 @@ public static class MenuHeader
             WorldEventKind.Fog => "Fog",
             WorldEventKind.Heatwave => "Heatwave",
             WorldEventKind.Thunderstorm => "Thunderstorm",
+            WorldEventKind.PowerOutage => "Power outage",
             _ => string.Empty,
         };
 }

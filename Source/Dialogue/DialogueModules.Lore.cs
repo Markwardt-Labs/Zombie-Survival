@@ -28,6 +28,7 @@ internal static partial class DialogueModules
             .Choice("The nights.", "lore.night")
             .Choice("Making the base comfortable.", "lore.comforts", when: Req.BaseSet)
             .Choice("What is coming for the base.", "lore.raid", when: Req.All(Req.BaseSet, Req.Group(3)))
+            .Choice("More subjects.", "lore.more")
             .Choice("Back", "advice");
         AddLoreNode(b, "lore.weather", "Fog hides you as well as them, a heatwave eats your stamina and in a thunderstorm the power goes and the rain hides the sound. A poncho, a winter coat and a canteen are not luxuries.", [
             (Req.Trade(SurvivorTrade.Farmer), "Rain after a dry week is the best thing there is. Put a rain barrel by the fence and the beds love it. Heat is the real enemy, and it comes with no warning."),
@@ -67,6 +68,7 @@ internal static partial class DialogueModules
             (Req.Outposts(2), "With two outposts you want the lookout and the yard first. Raiders go for the ones with no one watching.")]);
         AddLoreNode(b, "lore.raid", "When the beacon sounds, the whole city turns toward the base. Bring every wall, every gun, every guard. Defense counts for more than loot at the end. Do not start it half ready.", [
             (Req.Beacon(BeaconPhase.Raid), "It has started. Do not stand in the open. Hold the doors and make them come to you.")]);
+        AddLoreMore(b);
     }
 
     private static void AddLoreNode(DialogueBuilder b, string id, string text, (DialogueCondition When, string Text)[] extras)

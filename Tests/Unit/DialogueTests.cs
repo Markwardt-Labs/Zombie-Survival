@@ -24,6 +24,7 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
             Trust = 5,
             Bag = new Dictionary<string, int> { ["beans"] = 9, ["water"] = 9, ["bandage"] = 9, ["bar"] = 9, ["soda"] = 9, ["scrap"] = 9, ["planks"] = 9 },
             Discovered = Everything(),
+            HintsShown = new HashSet<string> { "spitter", "sapper" },
             BaseSet = true,
             Groups = 3,
             Outposts = 1,
@@ -123,11 +124,11 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void MajorKindsHaveBetweenTwentyFiveAndSeventyNodes()
+    public void MajorKindsHaveBetweenTwentyFiveAndNinetyNodes()
     {
         foreach (string key in new[] { "trader", "member", "party" }.Concat(Enum.GetValues<SurvivorTrade>().Select(t => $"survivor.{t.ToString().ToLowerInvariant()}")).Concat(Enum.GetValues<Specialist>().Select(s => $"specialist.{s.ToString().ToLowerInvariant()}")))
         {
-            DialogueCatalog.All[key].Nodes.Count.ShouldBeInRange(25, 70, key);
+            DialogueCatalog.All[key].Nodes.Count.ShouldBeInRange(25, 90, key);
         }
 
         foreach (DialogueTone tone in Enum.GetValues<DialogueTone>())

@@ -9,6 +9,15 @@ public static class GearRules
     /// <summary>The share of step noise the boots take away.</summary>
     public static readonly float BootsNoise = 0.08f;
 
+    /// <summary>The factor on the stamina of a cold snap that a thermos gives back: a quarter of the lost recovery.</summary>
+    public static readonly float ThermosCold = 1.25f;
+
+    /// <summary>The extra share of health hot food gives with a cooking pot in the bag.</summary>
+    public static readonly float PotHeal = 0.2f;
+
+    /// <summary>The share of weapon wear the whetstone saves.</summary>
+    public static readonly float WhetstoneWear = 0.15f;
+
     /// <summary>Returns the multiplier on the time a search takes with the gear carried.</summary>
     public static float SearchTime(Func<string, int> have)
         => have("workgloves") > 0 ? 1f - GlovesSearch : 1f;
@@ -22,7 +31,8 @@ public static class GearRules
         => kind switch
         {
             WorldEventKind.Thunderstorm when have("poncho") > 0 => 1f / WorldEventPlan.StaminaMultiplier(kind),
-            WorldEventKind.ColdSnap when have("wintercoat") > 0 => 1.5f,
+            WorldEventKind.ColdSnap when have("wintercoat") > 0 => 1.5f * (have("thermos") > 0 ? ThermosCold : 1f),
+            WorldEventKind.ColdSnap when have("thermos") > 0 => ThermosCold,
             WorldEventKind.Heatwave when have("canteen") > 0 => 0.85f / WorldEventPlan.StaminaMultiplier(kind),
             _ => 1f,
         };
@@ -31,7 +41,15 @@ public static class GearRules
     public static float GasProtection(IEnumerable<string?> worn)
         => worn.Any(id => id is "gasmask" or "hazmat") ? 0.5f : 0f;
 
+    /// <summary>Returns the multiplier on the health a food gives: hot food heals a fifth more with a cooking pot carried.</summary>
+    public static float FoodHeal(string food, Func<string, int> have)
+        => have("cookpot") > 0 && Array.IndexOf(ItemCatalogField.HotFood, food) >= 0 ? 1f + PotHeal : 1f;
+
+    /// <summary>Returns the chance that a blow does not wear the weapon: the whetstone saves a share of the wear.</summary>
+    public static float WearSaved(Func<string, int> have)
+        => have("whetstone") > 0 ? WhetstoneWear : 0f;
+
     /// <summary>Returns whether an item is bag gear.</summary>
     public static bool IsGear(string id)
-        => Array.IndexOf(ItemCatalogExpanded.GearIds, id) >= 0;
+        => Array.IndexOf(ItemCatalogExpanded.GearIds, id) >= 0 || Array.IndexOf(ItemCatalogField.GearIds, id) >= 0;
 }

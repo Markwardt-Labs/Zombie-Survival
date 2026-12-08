@@ -25,41 +25,38 @@ public class EncounterTests(Node testScene) : TestClass(testScene)
 
     private static EncounterPlan? gasLeak;
 
-    // Roadblocks are rare, so look past the shared seeds until one is planned, once for the whole class.
+    // Rare kinds come from the shared seeds when one is planned there and are laid out by hand when not, once for the whole class.
+    private static EncounterPlan Rare(EncounterKind kind)
+    {
+        foreach (int seed in new[] { 4, 15, 12345 })
+        {
+            if (EncounterPlanner.Plan(TestCities.Get(seed)).FirstOrDefault(p => p.Kind == kind) is { } planned)
+            {
+                return planned;
+            }
+        }
+
+        CityMap city = TestCities.Get(4);
+        foreach (ZoneInfo zone in city.Zones.Where(z => z.Kind == ZoneKind.Street))
+        {
+            Lazy<NavGrid> grid = new(() => new NavGrid(zone));
+            for (float x = 600f; x < zone.Width - 600f; x += 130f)
+            {
+                if (EncounterRegistry.Of(kind).Plan(new EncounterSite(city, zone, 0, x, [], grid), SeededRandom.From(4, 77, (int)x)) is { } laid)
+                {
+                    return laid;
+                }
+            }
+        }
+
+        throw new InvalidOperationException($"no {kind} could be laid out");
+    }
+
     private static EncounterPlan RoadblockPlan()
-    {
-        if (roadblock == null)
-        {
-            foreach (int seed in new[] { 4, 15, 12345, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 13 })
-            {
-                roadblock = EncounterPlanner.Plan(TestCities.Get(seed)).FirstOrDefault(p => p.Kind == EncounterKind.Roadblock);
-                if (roadblock != null)
-                {
-                    break;
-                }
-            }
-        }
+        => roadblock ??= Rare(EncounterKind.Roadblock);
 
-        return roadblock!;
-    }
-
-    // Which kinds the shared seeds happen to plan changes with the props placed, so look past them for a gas leak.
     private static EncounterPlan GasLeakPlan()
-    {
-        if (gasLeak == null)
-        {
-            foreach (int seed in new[] { 4, 15, 12345, 1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 13 })
-            {
-                gasLeak = EncounterPlanner.Plan(TestCities.Get(seed)).FirstOrDefault(p => p.Kind == EncounterKind.GasLeak);
-                if (gasLeak != null)
-                {
-                    break;
-                }
-            }
-        }
-
-        return gasLeak!;
-    }
+        => gasLeak ??= Rare(EncounterKind.GasLeak);
 
     private static EncounterWho Who(EncounterPlan plan, string spot, Dictionary<string, int>? bag = null, string? held = null)
         => new(plan.Spots.First(s => s.Id == spot).Point, id => bag?.GetValueOrDefault(id) ?? 0, held);

@@ -64,7 +64,7 @@ public sealed partial class HostileActor : Node2D
         Health = MaxHealth;
         Weapon = HostileStats.WeaponItem(kind, variant);
         AddChild(sprite);
-        sprite.ShowHostile(kind, variant);
+        sprite.ShowHostile(kind, variant, 22, zone >= 0 && zone < world.City.Zones.Count ? world.City.Zones[zone].District : null);
         sprite.Hit += OnAttackHit;
         sprite.Face(random.Chance(0.5f));
         lastPosition = Position;

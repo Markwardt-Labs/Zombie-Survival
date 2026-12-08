@@ -108,7 +108,7 @@ public partial class GameHud
     private Control ContractRow(Contract job, ContractState state, bool taken)
     {
         PanelContainer frame = new();
-        bool ready = taken && (job.Kind == ContractKind.Fetch ? world.Local.Bag.CountOf(job.Item) >= job.Count : job.Ready);
+        bool ready = taken && (ContractRules.CarriesItems(job.Kind) ? world.Local.Bag.CountOf(job.Item) >= job.Count : job.Ready);
         frame.AddThemeStyleboxOverride("panel", UiKit.Box(new Color(0.11f, 0.095f, 0.11f), ready ? perkColor : new Color(0.38f, 0.27f, 0.18f), 1, 6, 2));
         VBoxContainer rows = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(480), 0) };
         rows.AddThemeConstantOverride("separation", 2);
@@ -139,7 +139,7 @@ public partial class GameHud
         {
             if (!ready)
             {
-                string progress = job.Kind == ContractKind.Fetch ? $"{Math.Min(job.Count, world.Local.Bag.CountOf(job.Item))} / {job.Count}" : job.Goal > 1 ? $"{job.Progress} / {job.Goal}" : "in progress";
+                string progress = ContractRules.CarriesItems(job.Kind) ? $"{Math.Min(job.Count, world.Local.Bag.CountOf(job.Item))} / {job.Count}" : job.Goal > 1 ? $"{job.Progress} / {job.Goal}" : "in progress";
                 foot.AddChild(UiKit.Label(progress, 11, UiKit.Muted));
             }
 

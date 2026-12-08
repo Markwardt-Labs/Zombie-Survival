@@ -6,6 +6,8 @@ public partial class GameWorld
 
     private readonly Dictionary<int, int> hunted = [];
 
+    private readonly Dictionary<int, float> holdTime = [];
+
     private Dictionary<District, IReadOnlyList<ContractSpot>> contractSites = [];
 
     private float? baseBoardX;
@@ -65,7 +67,7 @@ public partial class GameWorld
         Contract? job = Contracts.Find(id);
         string item = string.Empty;
         int count = 0;
-        if (action == "turnin" && job is { Kind: ContractKind.Fetch })
+        if (action == "turnin" && job != null && ContractRules.CarriesItems(job.Kind))
         {
             if (Local.Bag.CountOf(job.Item) < job.Count)
             {
@@ -188,6 +190,7 @@ public partial class GameWorld
             {
                 ContractKind.Survey => CheckSurvey(job),
                 ContractKind.Hunt => CheckHunt(job),
+                ContractKind.Hold => CheckHold(job),
                 ContractKind.Escort => CheckEscort(job),
                 _ => false,
             };
@@ -214,6 +217,32 @@ public partial class GameWorld
         }
 
         return changed;
+    }
+
+    private bool CheckHold(Contract job)
+    {
+        ContractSpot spot = job.Spots[0];
+        PlayerActor? holder = Players.Values.FirstOrDefault(p => !p.Dead && p.Zone == spot.Zone && Math.Abs(p.Position.X - spot.X) < 90f && Math.Abs(p.Position.Y - spot.Y) < 60f);
+        if (holder == null)
+        {
+            return false;
+        }
+
+        float before = holdTime.GetValueOrDefault(job.Id, job.Progress);
+        float after = before + 0.5f;
+        holdTime[job.Id] = after;
+        if ((int)(after / 12f) > (int)(before / 12f))
+        {
+            LureZombies(spot.Zone, spot.Point, 520f, spot.Point, 4f);
+        }
+
+        if ((int)after == job.Progress)
+        {
+            return false;
+        }
+
+        job.Progress = Math.Min(job.Goal, (int)after);
+        return true;
     }
 
     private bool CheckHunt(Contract job)
@@ -284,6 +313,11 @@ public partial class GameWorld
                 job.Progress++;
                 contractsDirty = true;
             }
+            else if (job.Kind == ContractKind.Sweep && job.District == district && City.Zones[zombie.Zone].IsRoom)
+            {
+                job.Progress++;
+                contractsDirty = true;
+            }
             else if (job.Kind == ContractKind.Hunt && hunted.TryGetValue(job.Id, out int id) && id == zombie.Id)
             {
                 job.Progress = 1;
@@ -313,6 +347,7 @@ public partial class GameWorld
                 break;
             case "abandon" when job != null:
                 Contracts.Abandon(id);
+                holdTime.Remove(id);
                 if (escortJob == id)
                 {
                     escortJob = -1;
@@ -320,11 +355,17 @@ public partial class GameWorld
 
                 done = true;
                 break;
-            case "turnin" when job != null && (job.Kind == ContractKind.Fetch ? payItem == job.Item && payCount >= job.Count : job.Ready):
+            case "turnin" when job != null && (ContractRules.CarriesItems(job.Kind) ? payItem == job.Item && payCount >= job.Count : job.Ready):
                 done = TurnInContract(peer, job);
                 break;
             case "deliver" when job is { Kind: ContractKind.Deliver, Ready: false } && payItem == job.Item && payCount >= job.Count:
                 job.Progress = 1;
+                done = true;
+                break;
+            case "recover" when job is { Kind: ContractKind.Recover, Ready: false }:
+                job.Spots[0].Done = true;
+                job.Progress = 1;
+                SendLoot(peer, [(ZombieGroup >= 2 ? "bandage" : "cloth", 2)]);
                 done = true;
                 break;
             case "salvage" when job is { Kind: ContractKind.Salvage, Ready: false }:
@@ -376,6 +417,7 @@ public partial class GameWorld
         SendLoot(peer, paid.Select(p => (p.Key, p.Value)).ToList());
         BroadcastCue("objective", 0.7f);
         hunted.Remove(job.Id);
+        holdTime.Remove(job.Id);
         return true;
     }
 
@@ -410,6 +452,16 @@ public partial class GameWorld
         if (zone.Kind != ZoneKind.Street)
         {
             return null;
+        }
+
+        foreach (Contract job in Contracts.Active.Where(c => c.Kind == ContractKind.Recover && !c.Ready))
+        {
+            ContractSpot spot = job.Spots[0];
+            if (spot.Zone == zone.Id && Math.Abs(position.X - spot.X) <= 50f && Math.Abs(position.Y - (spot.Y + 9f)) <= 24f)
+            {
+                int id = job.Id;
+                return new Interaction { Prompt = "E  Hold to pick up the satchel", Primary = () => BeginHold(() => SendContractAction("recover", id, string.Empty, 0), 2f), Icon = ActionIcon.Take, Anchor = new ActionAnchor(new Vector2(spot.X, spot.Y), 24f) };
+            }
         }
 
         foreach (Contract job in Contracts.Active.Where(c => c.Kind == ContractKind.Salvage && !c.Ready))
@@ -502,7 +554,7 @@ public partial class GameWorld
         List<(Contract Job, ContractSpot Spot)> wanted = [];
         if (zone.Kind == ZoneKind.Street)
         {
-            foreach (Contract job in Contracts.Active.Where(c => c.Kind is ContractKind.Survey or ContractKind.Salvage && !c.Ready))
+            foreach (Contract job in Contracts.Active.Where(c => c.Kind is ContractKind.Survey or ContractKind.Salvage or ContractKind.Recover or ContractKind.Hold && !c.Ready))
             {
                 wanted.AddRange(job.Spots.Where(s => s.Zone == zone.Id && (!s.Done || job.Kind == ContractKind.Salvage)).Select(s => (job, s)));
             }
@@ -527,7 +579,7 @@ public partial class GameWorld
         foreach ((Contract job, ContractSpot spot) in wanted)
         {
             Node2D holder = new() { Position = spot.Point, Name = $"Contract{job.Id}" };
-            if (job.Kind == ContractKind.Survey)
+            if (job.Kind is ContractKind.Survey or ContractKind.Recover or ContractKind.Hold)
             {
                 Texture2D flag = ContractArt.SurveyFlag().ToTexture();
                 holder.AddChild(new Sprite2D { Texture = flag, Centered = false, Position = new Vector2(-(flag.GetWidth() / 2), -flag.GetHeight()) });

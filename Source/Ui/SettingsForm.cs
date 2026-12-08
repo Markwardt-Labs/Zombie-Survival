@@ -187,10 +187,10 @@ public sealed partial class SettingsForm : VBoxContainer
                 settings.Save();
                 for (int i = 0; i < buttons.Count; i++)
                 {
-                    buttons[i].Disabled = (DialogueSpeed)i == chosen;
+                    MenuTheme.Selected(buttons[i], (DialogueSpeed)i == chosen);
                 }
             }, 56, 22);
-            button.Disabled = speed == settings.DialogueSpeed;
+            MenuTheme.Selected(button, speed == settings.DialogueSpeed);
             buttons.Add(button);
             row.AddChild(button);
         }
@@ -203,7 +203,7 @@ public sealed partial class SettingsForm : VBoxContainer
         int current = UiScale.Normalize(settings.UiScalePercent);
         for (int i = 0; i < scaleButtons.Count; i++)
         {
-            scaleButtons[i].Disabled = UiScale.Steps[i] == current;
+            MenuTheme.Selected(scaleButtons[i], UiScale.Steps[i] == current);
         }
     }
 

@@ -8,6 +8,9 @@ public enum HazardKind : byte
 
     /// <summary>Flames left by a burned zombie.</summary>
     Fire = 1,
+
+    /// <summary>A short lived puddle of acid spat by a spitter.</summary>
+    Acid = 2,
 }
 
 /// <summary>A cloud of gas or a patch of fire that lasts a few seconds. Every machine draws it; only the host uses it to hurt players.</summary>
@@ -30,19 +33,19 @@ public sealed partial class HazardPatch : Node2D
 
     /// <summary>Gets the radius of the patch along the ground.</summary>
     public static float RadiusOf(HazardKind kind)
-        => kind == HazardKind.Gas ? 54f : 30f;
+        => kind switch { HazardKind.Gas => 54f, HazardKind.Acid => 26f, _ => 30f };
 
     /// <summary>Gets how many seconds the patch lasts.</summary>
     public static float LifeOf(HazardKind kind)
-        => kind == HazardKind.Gas ? 7f : 5f;
+        => kind switch { HazardKind.Gas => 7f, HazardKind.Acid => 6f, _ => 5f };
 
     /// <summary>Gets the damage a player inside takes at each tick.</summary>
     public static float DamageOf(HazardKind kind)
-        => kind == HazardKind.Gas ? 4f : 6f;
+        => kind switch { HazardKind.Gas => 4f, HazardKind.Acid => 3f, _ => 6f };
 
     /// <summary>Gets the seconds between two ticks of damage.</summary>
     public static float TickOf(HazardKind kind)
-        => kind == HazardKind.Gas ? 0.8f : 0.6f;
+        => kind switch { HazardKind.Gas => 0.8f, HazardKind.Acid => 0.7f, _ => 0.6f };
 
     public HazardKind Kind { get; }
 
@@ -95,6 +98,10 @@ public sealed partial class HazardPatch : Node2D
         {
             DrawGas(fade);
         }
+        else if (Kind == HazardKind.Acid)
+        {
+            DrawAcid(fade);
+        }
         else
         {
             DrawFire(fade);
@@ -118,6 +125,22 @@ public sealed partial class HazardPatch : Node2D
 
         Color ground = new(0.3f, 0.5f, 0.15f, 0.22f * fade);
         DrawRect(new Rect2(-Radius * 0.8f, -Radius * 0.2f, Radius * 1.6f, Radius * 0.4f), ground);
+    }
+
+    private void DrawAcid(float fade)
+    {
+        float swell = Math.Min(1f, 0.4f + (age * 2f));
+        Color rim = new(0.36f, 0.5f, 0.1f, 0.55f * fade);
+        Color pool = new(0.62f, 0.86f, 0.16f, 0.7f * fade);
+        DrawRect(new Rect2(-Radius * swell, -Radius * 0.22f * swell, Radius * 2f * swell, Radius * 0.44f * swell), rim);
+        DrawRect(new Rect2(-Radius * 0.8f * swell, -Radius * 0.16f * swell, Radius * 1.6f * swell, Radius * 0.32f * swell), pool);
+        for (int i = 0; i < 7; i++)
+        {
+            float x = (FigureMath.Hash(seed, i, 8) - 0.5f) * Radius * 1.4f;
+            float y = (FigureMath.Hash(seed, i, 9) - 0.5f) * Radius * 0.28f;
+            float rise = ((age * 6f) + (i * 2.1f)) % 9f;
+            DrawRect(new Rect2((int)x, (int)(y - rise), 2, 2), new Color(0.86f, 1f, 0.4f, 0.8f * fade * (1f - (rise / 9f))));
+        }
     }
 
     private void DrawFire(float fade)

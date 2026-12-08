@@ -255,7 +255,7 @@ public partial class GameWorld
     {
         int id = nextZombieId++;
         int look = SeededRandom.From(id, 4).Int(0, 5);
-        int outfit = ZombieOutfits.Roll(City.Zones[zone].District, kind, SeededRandom.From(id, 41).Float());
+        int outfit = ZombieRoster.OutfitOf(kind) ?? ZombieOutfits.Roll(City.Zones[zone].District, kind, SeededRandom.From(id, 41).Float());
         ZombieActor zombie = new(this, id, kind, ZombieOutfits.Variant(outfit, look), zone, false, ZombieGroup) { Position = position };
         Zombies[id] = zombie;
         EntityParent(zone).AddChild(zombie);
@@ -516,7 +516,7 @@ public partial class GameWorld
         if (willHit)
         {
             PlaySound("hit", player.Position, player.Zone);
-            if (GD.Randf() >= SkillRules.WearSaved(Skills.Level(SkillKind.Melee)) && player.Bag.Wear(1))
+            if (GD.Randf() >= SkillRules.WearSaved(Skills.Level(SkillKind.Melee)) + GearRules.WearSaved(player.Bag.CountOf) && player.Bag.Wear(1))
             {
                 PlaySound("break", player.Position, player.Zone);
             }
@@ -565,7 +565,7 @@ public partial class GameWorld
         bool broke = door.Hit(damage);
         SyncBrace(doorId);
         BroadcastDoor(doorId);
-        BroadcastSound("bash", zone, position);
+        BroadcastSound(damage >= ZombieRules.SledgeDamage ? "sledge" : "bash", zone, position);
         BroadcastFx(zone, position + new Vector2(0, -16), FxKind.Wood);
         if (broke)
         {

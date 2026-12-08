@@ -132,7 +132,7 @@ public partial class GameWorld
 
         CampaignAction("crafted");
         BagChanged();
-        PlaySound("hammer", Local.Position, Local.Zone);
+        PlaySound(recipe.Station == BaseProjects.Kitchen ? "sizzle" : "hammer", Local.Position, Local.Zone);
         Hud.RefreshSurvey();
     }
 

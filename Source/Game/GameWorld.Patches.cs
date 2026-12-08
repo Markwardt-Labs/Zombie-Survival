@@ -18,6 +18,10 @@ public sealed partial class GameWorld
         BroadcastSound(fire ? "fireburst" : "smokepuff", zone, point);
         if (fire)
         {
+            BroadcastSound("glassbreak", zone, point);
+        }
+        if (fire)
+        {
             LureZombies(zone, point, GadgetRules.FireRadius * 4f, point, 6f);
         }
     }

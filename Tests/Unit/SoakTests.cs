@@ -21,15 +21,17 @@ public class SoakTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void APanelTallerThanTheScreenIsShrunkToFitAndOneThatFitsIsLeftAlone()
+    public void ATallPanelKeepsAReadableScaleAndScrollsWhileOneThatFitsIsLeftAlone()
     {
         Vector2 screen = new(640f, 360f);
         ModalPanel.FitScale(new Vector2(400f, 200f), screen).ShouldBe(1f);
         float tall = ModalPanel.FitScale(new Vector2(500f, 450f), screen);
-        tall.ShouldBeLessThan(1f);
-        (450f * tall).ShouldBeLessThanOrEqualTo(360f);
-        float wide = ModalPanel.FitScale(new Vector2(900f, 300f), screen);
-        (900f * wide).ShouldBeLessThanOrEqualTo(640f);
+        tall.ShouldBeGreaterThanOrEqualTo(ModalPanel.MinimumScale);
+        tall.ShouldBeLessThanOrEqualTo(1f);
+        float wide = ModalPanel.FitScale(new Vector2(700f, 300f), screen);
+        wide.ShouldBeLessThan(1f);
+        (700f * wide).ShouldBeLessThanOrEqualTo(640f);
+        ModalPanel.FitScale(new Vector2(900f, 300f), screen).ShouldBe(ModalPanel.MinimumScale);
         ModalPanel.FitScale(Vector2.Zero, screen).ShouldBe(1f);
     }
 

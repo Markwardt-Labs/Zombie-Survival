@@ -24,3 +24,5 @@ Hostile survivors, camps, ambushes and raiders do not scale with the number of p
 ## Network
 
 The host runs all of it (`GameWorld.HostHostileTick`). Hostiles are sent to the other machines 15 times a second on the zombie channel (`RpcHostiles`: id, rank, look, zone, position, state, facing, health or corpse fade), and clients show them as puppets.
+
+A band dresses after the district it roams (`HostileArt.Look` with a district: bandanas and leather in Midtown, glasses Downtown, scrubs and hockey masks in the Medical District, surplus in the Military Reserve, hi-vis in the Industrial Zone, waistcoats on the Waterfront, hooded coats in Old Town; the Suburbs stay plain). Variant numbers and stats are unchanged.

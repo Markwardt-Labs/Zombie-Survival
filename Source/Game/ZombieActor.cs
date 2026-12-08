@@ -74,6 +74,8 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
 
     private bool screaming;
 
+    private bool spitting;
+
     private float sinceDamage;
 
     private bool crippled;
@@ -108,6 +110,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         Health = MaxHealth;
         AddChild(sprite);
         sprite.ShowZombie(kind, variant, kind switch { ZombieKind.Brute => 30, ZombieKind.Bloater => 32, ZombieKind.Crawler => 28, ZombieKind.Grinder => 38, ZombieKind.HiveMother => 44, ZombieKind.Warden => 34, ZombieKind.Soldier or ZombieKind.Revenant => 24, _ => 22 });
+        sprite.Modulate = ZombieRoster.Tint(kind);
         sprite.Hit += OnAttackHit;
         sprite.Face(random.Chance(0.5f));
         wanderDirection = Vector2.Zero;
@@ -541,6 +544,11 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
 
         State = state;
         stateTime = 0;
+        if (state != ZombieState.Attack)
+        {
+            spitting = false;
+        }
+
         switch (state)
         {
             case ZombieState.Attack:
@@ -709,6 +717,17 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         sprite.AttackDuration = 0.95f;
     }
 
+    /// <summary>Rears back and spits; the acid lands where the target stands when the blow of the animation lands.</summary>
+    private void BeginSpit(Vector2 goal)
+    {
+        Face(goal.X - Position.X);
+        pendingBash = -1;
+        attackTimer = ZombieRules.SpitInterval;
+        SetState(ZombieState.Attack);
+        spitting = true;
+        sprite.AttackDuration = 0.9f;
+    }
+
     /// <summary>Weighs whether the chase is still worth it; the world decides whether enough others keep going for this zombie to quit.</summary>
     private void ReconsiderPursuit()
     {
@@ -752,7 +771,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
     {
         bashClock += Stats.Cooldown;
         sinceBash = 0f;
-        if (Elite)
+        if (Elite || ZombieRules.NeverTiresOfDoors(Kind))
         {
             return;
         }
@@ -806,6 +825,12 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         Vector2 goal = target.Position;
         float dx = Math.Abs(goal.X - Position.X);
         float dy = Math.Abs(goal.Y - Position.Y);
+        if (Kind == ZombieKind.Spitter && ZombieRules.MaySpit(attackTimer, dx, dy, Stats.Standoff, world.City.Zones[Zone].LineClear(Position, goal)))
+        {
+            BeginSpit(goal);
+            return;
+        }
+
         if (Stats.Standoff > 0f && dx < Stats.Standoff - 25f && BackAway(goal, dt))
         {
             return;
@@ -1130,6 +1155,18 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         }
 
         float damage = Stats.Damage * damageFactor * random.Range(0.85f, 1.2f);
+        if (spitting)
+        {
+            spitting = false;
+            PlayerActor? victim = targetPeer >= 0 ? world.GetPlayer(targetPeer) : null;
+            if (victim != null && !victim.Dead && victim.Zone == Zone)
+            {
+                world.SpitAcid(this, victim.Position);
+            }
+
+            return;
+        }
+
         if (screaming)
         {
             screaming = false;

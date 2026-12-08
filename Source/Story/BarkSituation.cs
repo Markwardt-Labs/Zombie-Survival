@@ -44,4 +44,7 @@ public enum BarkSituation
 
     /// <summary>A heatwave has started.</summary>
     Heat,
+
+    /// <summary>The power has gone out.</summary>
+    Outage,
 }

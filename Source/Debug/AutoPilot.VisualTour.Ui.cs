@@ -8,7 +8,9 @@ public partial class AutoPilot
         Rect2 shown = world.Hud.PanelRect;
         Vector2 view = GetViewport().GetVisibleRect().Size;
         bool inside = shown.Size.X > 0f && shown.Position.X >= -0.5f && shown.Position.Y >= -0.5f && shown.End.X <= view.X + 0.5f && shown.End.Y <= view.Y + 0.5f;
-        GD.Print($"TOUR {(inside ? "ok" : "FAIL")}: {label} rect={shown.Position}..{shown.End} view={view} window={GetWindow().Size}");
+        bool readable = world.Hud.PanelScale >= ModalPanel.MinimumScale - 0.001f;
+        inside &= readable;
+        GD.Print($"TOUR {(inside ? "ok" : "FAIL")}: {label} scale={world.Hud.PanelScale:0.00} rect={shown.Position}..{shown.End} view={view} window={GetWindow().Size}");
         return inside;
     }
 

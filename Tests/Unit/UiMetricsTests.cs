@@ -107,7 +107,7 @@ public class UiMetricsTests(Node testScene) : TestClass(testScene)
     {
         Vector2 logical = new(512f, 288f);
         ModalPanel.FitScale(new Vector2(300f, 200f), logical).ShouldBe(1f);
-        ModalPanel.FitScale(new Vector2(500f, 450f), logical).ShouldBeLessThan(0.65f);
+        ModalPanel.FitScale(new Vector2(500f, 450f), logical).ShouldBe(ModalPanel.MinimumScale);
         ModalPanel.FitScale(new Vector2(500f, 450f), baseSize).ShouldBeGreaterThan(0.75f);
     }
 }

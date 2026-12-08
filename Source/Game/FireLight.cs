@@ -21,6 +21,8 @@ public sealed partial class FireLight : Node2D
 
     private float redraw;
 
+    private float strength = 1f;
+
     private float[] tongues = [8f, 11f, 7f];
 
     public FireLight(float radius, float scale = 1f, bool bowl = false, int seed = 0, float energy = 1f)
@@ -41,18 +43,29 @@ public sealed partial class FireLight : Node2D
         AddChild(flame);
     }
 
+    /// <summary>Gets or sets how much of its light and flame the fire shows, from zero to one, so a fire that burns out can fade instead of vanishing.</summary>
+    public float Strength
+    {
+        get => strength;
+        set
+        {
+            strength = Math.Clamp(value, 0f, 1f);
+            flame.Modulate = flame.Modulate with { A = strength };
+        }
+    }
+
     /// <summary>Keeps the flame bright against the scene tint.</summary>
     public void Apply(LightRig rig)
     {
         Color ambient = rig.Ambient;
-        flame.Modulate = new Color(1f / Math.Max(0.05f, ambient.R), 1f / Math.Max(0.05f, ambient.G), 1f / Math.Max(0.05f, ambient.B));
+        flame.Modulate = new Color(1f / Math.Max(0.05f, ambient.R), 1f / Math.Max(0.05f, ambient.G), 1f / Math.Max(0.05f, ambient.B), strength);
     }
 
     public override void _Process(double delta)
     {
         time += (float)delta;
         redraw -= (float)delta;
-        light.Energy = energy * (1f + (0.16f * MathF.Sin((time * 13f) + phase)) + (0.1f * MathF.Sin((time * 31f) + (phase * 2f))) + (0.05f * MathF.Sin(time * 47f)));
+        light.Energy = energy * strength * (1f + (0.16f * MathF.Sin((time * 13f) + phase)) + (0.1f * MathF.Sin((time * 31f) + (phase * 2f))) + (0.05f * MathF.Sin(time * 47f)));
         if (redraw <= 0f)
         {
             redraw = 0.09f;

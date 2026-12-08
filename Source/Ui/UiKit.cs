@@ -128,7 +128,52 @@ public static class UiKit
     public static void FadeIn(Control panel, float seconds = 0.1f)
     {
         panel.Modulate = panel.Modulate with { A = 0f };
-        panel.CreateTween().TweenProperty(panel, "modulate:a", 1f, seconds);
+        Fade(panel, 1f, seconds, null);
+    }
+
+    /// <summary>Fades a panel out over a short time and frees it. It stops taking the mouse at once and the caller can forget it, so the next panel can open on top while it dims.</summary>
+    public static void FadeOut(Control panel, float seconds = 0.08f)
+    {
+        IgnoreMouse(panel);
+        panel.SetProcess(false);
+        Fade(panel, 0f, seconds, () =>
+        {
+            if (GodotObject.IsInstanceValid(panel))
+            {
+                panel.GetParent()?.RemoveChild(panel);
+                panel.QueueFree();
+            }
+        });
+    }
+
+    private static void Fade(Control panel, float alpha, float seconds, Action? done)
+    {
+        if (panel.HasMeta("fade") && panel.GetMeta("fade").AsGodotObject() is Tween old && GodotObject.IsInstanceValid(old))
+        {
+            old.Kill();
+        }
+
+        Tween tween = panel.CreateTween();
+        tween.TweenProperty(panel, "modulate:a", alpha, seconds);
+        if (done != null)
+        {
+            tween.TweenCallback(Callable.From(done));
+        }
+
+        panel.SetMeta("fade", tween);
+    }
+
+    private static void IgnoreMouse(Node node)
+    {
+        if (node is Control control)
+        {
+            control.MouseFilter = Control.MouseFilterEnum.Ignore;
+        }
+
+        foreach (Node child in node.GetChildren())
+        {
+            IgnoreMouse(child);
+        }
     }
 
     /// <summary>Creates a button that calls an action when pressed.</summary>

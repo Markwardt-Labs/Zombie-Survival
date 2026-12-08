@@ -30,6 +30,11 @@ Keys are `enc:zone:index` (done) and `enc:zone:index:flag` (steps such as `open`
 - Campfire: share one food item with two travelers for the location of an unconnected source and a better mood at the base.
 - Graffiti: read it for 1.5 s to point at the nearest unconnected source.
 - Shopkeeper: barricaded on the road, swaps one fixed trade (such as 4 scrap for 3 gauze) once.
+- Flooded underpass (Waterfront, Industrial): a boat hull in standing water; unbolting the engine part takes 4 s on a rope and 8 s without, gives fittings, fuel and scrap and draws a few zombies.
+- School bus (Suburbs): a painted yellow bus (`EncounterPaint.SchoolBus`); searching 3.5 s gives a children's drawing note (the first notes of `NoteTexts.Field`), snacks, bandages and cloth.
+- Musician (towns): a bench player who plays for a bite (a can or bar); a song lifts the mood of the base, points at a source (like a radio signal) and gives a small stack.
+- Mechanic under a car: pinned on the road; levering with a bar takes 3.5 s (8 s by hand), pays a repair kit and parts, and draws a zombie or two.
+- Bake sale (towns): a table that swaps one fixed trade (such as 3 nails for 2 porridge) once.
 
 The simple finds share `OneShotEncounter` (one spot, one held action, one reward and a done flag). The planner always checks that spots and doors stay connected once the pieces are placed.
 

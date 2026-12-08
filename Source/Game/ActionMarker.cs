@@ -30,11 +30,30 @@ public sealed partial class ActionMarker : Node2D
     public ActionMarker()
     {
         Name = "ActionMarker";
+        AddToGroup(GroupName);
         ZAsRelative = false;
         ZIndex = 3500;
         LightMask = 2;
         TextureFilter = TextureFilterEnum.Nearest;
         Visible = false;
+    }
+
+    /// <summary>The group the marker is in, so speech bubbles can keep clear of it.</summary>
+    public static readonly string GroupName = "action_marker";
+
+    /// <summary>Gets the area the shown marker covers (plate, pointer and labels) in global coordinates, at its resting height with a pixel of margin for its bob, or an empty rectangle while it is hidden.</summary>
+    public Rect2 Bounds
+    {
+        get
+        {
+            if (!Visible || chips.Count == 0)
+            {
+                return new Rect2();
+            }
+
+            Vector2 rest = GlobalPosition - new Vector2(0f, ActionMarkerLayout.Bob(time));
+            return new Rect2(rest + new Vector2(-MathF.Floor(size.X / 2f), -size.Y - 1f), size + new Vector2(0f, 4f));
+        }
     }
 
     /// <summary>Gets whether the marker is shown.</summary>

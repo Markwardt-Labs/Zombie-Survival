@@ -31,6 +31,10 @@ public static class AccentPlan
             _ => district == District.Suburbs ? "step_grass" : "step_concrete",
         };
 
+    /// <summary>Returns whether a step kicks up a puff of dust: only a sprinting step on dry concrete, never in a storm.</summary>
+    public static bool StepDust(bool running, string stepSound, bool storm)
+        => running && !storm && stepSound == "step_concrete";
+
     /// <summary>Returns how loud a step is, from 0 to 1: running is louder, and sprinting and the stealth skill are folded in by the noise multiplier.</summary>
     public static float StepVolume(bool running, float noise)
         => Math.Clamp((running ? 0.34f : 0.2f) * noise, 0.04f, 0.5f);
@@ -52,7 +56,7 @@ public static class AccentPlan
 
                 if (night)
                 {
-                    options.AddRange(district <= District.Midtown ? ["crickets", "crickets", "dog_far"] : ["dog_far", "siren_far", "gust"]);
+                    options.AddRange(district <= District.Midtown ? ["crickets", "crickets", "dog_far", "gunshot_far"] : ["dog_far", "siren_far", "gust", "gunshot_far"]);
                 }
                 else if (morning)
                 {

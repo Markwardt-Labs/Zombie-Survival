@@ -26,4 +26,16 @@ public enum ContractKind : byte
 
     /// <summary>Strip a vehicle wreck for parts.</summary>
     Salvage = 7,
+
+    /// <summary>Find a lost satchel on a street of a district.</summary>
+    Recover = 8,
+
+    /// <summary>Stay at a flagged spot of a street for a while.</summary>
+    Hold = 9,
+
+    /// <summary>Put down zombies inside the buildings of a district.</summary>
+    Sweep = 10,
+
+    /// <summary>Bring medicine or food to a board before a short deadline.</summary>
+    Rush = 11,
 }

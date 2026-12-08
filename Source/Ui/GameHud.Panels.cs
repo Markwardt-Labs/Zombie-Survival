@@ -5,6 +5,9 @@ public partial class GameHud
     /// <summary>Gets how many pixels taller the open panel wants to be than the screen, or zero.</summary>
     public float PanelOverflow => menu != null ? 0f : openPanel?.Overflow ?? 0f;
 
+    /// <summary>Gets the scale the open modal panel is drawn at, or one when there is none.</summary>
+    public float PanelScale => menu != null ? 1f : openPanel?.FrameScale ?? 1f;
+
     /// <summary>Gets where the open panel is drawn on the screen, or an empty rectangle.</summary>
     public Rect2 PanelRect => menu?.ShownRect ?? openPanel?.ShownRect ?? new Rect2();
 
@@ -42,9 +45,11 @@ public partial class GameHud
             return;
         }
 
-        ClosePanel();
+        CloseModal(false);
+        CloseMenu(false);
         openPanel = panel;
         root.AddChild(panel);
+        PlayMenuSound("menu_open");
     }
 
     private void ClosePanel()
@@ -53,15 +58,22 @@ public partial class GameHud
         CloseMenu();
     }
 
-    private void CloseModal()
+    // Panels fade out instead of vanishing; the sound plays only when the player closes one, not when one replaces another.
+    private void CloseModal(bool sound = true)
     {
         if (openPanel != null)
         {
-            root.RemoveChild(openPanel);
-            openPanel.QueueFree();
+            UiKit.FadeOut(openPanel);
             openPanel = null;
+            if (sound)
+            {
+                PlayMenuSound("menu_close");
+            }
         }
     }
+
+    private void PlayMenuSound(string name)
+        => world.PlaySound(name, Vector2.Zero, 0, 0.8f, true);
 
     private Control BuildPause(ModalPanel panel)
     {

@@ -5,7 +5,7 @@ namespace Markwardt.ZombieSurvival;
 /// rooftop fittings (air conditioners, vents, antennas, dishes, water tanks), flyers and posters on plain wall, graffiti tags, hanging banners, window boxes and window air conditioners.
 /// Every piece goes only where the wall is plain and nothing else was painted, so neighbours of the same kind differ in their details.
 /// </summary>
-internal static class FacadeVariety
+internal static partial class FacadeVariety
 {
     private static readonly Color[] paperColors = [new(0.86f, 0.84f, 0.74f), new(0.88f, 0.8f, 0.4f), new(0.84f, 0.56f, 0.5f), new(0.6f, 0.76f, 0.86f), new(0.8f, 0.8f, 0.82f)];
 
@@ -28,6 +28,13 @@ internal static class FacadeVariety
         Graffiti(f, r);
         Banner(f, r);
         WindowDetails(f, r);
+        RandomNumberGenerator more = new() { Seed = ((ulong)(uint)f.Seed * 3266489917UL) + 7UL };
+        more.Randi();
+        Silhouette(f, more);
+        Pipes(f, more);
+        Awnings(f, more);
+        Shutters(f, more);
+        WallLamp(f, more);
     }
 
     private static bool Plain(FacadeContext f, int x, int y, int w, int h)

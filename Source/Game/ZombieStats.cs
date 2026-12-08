@@ -49,6 +49,8 @@ public sealed record ZombieStats
             ZombieKind.Swimmer => new ZombieStats { Health = 44, Speed = 90, Damage = 8, Cooldown = 1.1f, Detect = 240, Reach = 17, DoorDamage = 3, Resist = 0f, Tenacity = 1.1f },
             ZombieKind.Grinder => new ZombieStats { Health = 260, Speed = 50, Damage = 34, Cooldown = 2.3f, Detect = 190, Reach = 26, DoorDamage = 8, Resist = 0.85f, Tenacity = 3f, Armor = 0.2f },
             ZombieKind.Revenant => new ZombieStats { Health = 120, Speed = 66, Damage = 15, Cooldown = 1.2f, Detect = 230, Reach = 17, DoorDamage = 6, Resist = 0.5f, Tenacity = 2.5f, Armor = 0.3f },
+            ZombieKind.Spitter => new ZombieStats { Health = 30, Speed = 64, Damage = 6, Cooldown = 1.4f, Detect = 280, Reach = 15, DoorDamage = 3, Resist = 0f, Tenacity = 0.9f, Standoff = 190f },
+            ZombieKind.Sapper => new ZombieStats { Health = 72, Speed = 70, Damage = 11, Cooldown = 1.5f, Detect = 210, Reach = 18, DoorDamage = 30, Resist = 0.4f, Tenacity = 1.8f },
             ZombieKind.Warden => new ZombieStats { Health = 430, Speed = 56, Damage = 36, Cooldown = 2.2f, Detect = 230, Reach = 28, DoorDamage = 8, Resist = 0.9f, Tenacity = 4f, Armor = 0.4f },
             _ => new ZombieStats { Health = 42, Speed = 70, Damage = 9, Cooldown = 1.4f, Detect = 200, Reach = 16, DoorDamage = 6, Resist = 0.1f, Tenacity = 1f },
         };

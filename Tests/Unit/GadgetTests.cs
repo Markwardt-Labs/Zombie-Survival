@@ -111,4 +111,13 @@ public class GadgetTests(Node testScene) : TestClass(testScene)
             ItemIcons.Icon(def.Id).Image.GetData().Any(b => b != 0).ShouldBeTrue(def.Id);
         }
     }
+
+    [Test]
+    public void SmokeThickensAtFirstAndThinsOutAtTheEnd()
+    {
+        PatchVisual.SmokeFade(0f, 10f).ShouldBe(0f);
+        PatchVisual.SmokeFade(0.2f, 10f).ShouldBeGreaterThan(0f);
+        PatchVisual.SmokeFade(2f, 10f).ShouldBeGreaterThan(PatchVisual.SmokeFade(9f, 10f));
+        PatchVisual.SmokeFade(10f, 10f).ShouldBe(0f);
+    }
 }

@@ -103,7 +103,7 @@ internal static class GroundSky
         }
 
         byte[][] skyline = [new byte[w * h * 4], new byte[w * h * 4], new byte[w * h * 4]];
-        Skyline(skyline, w, h, StreetPalette.Random(seed + 7070), style);
+        Skyline(skyline, w, h, StreetPalette.Random(seed + 7070), style, District.Downtown);
         return new SkyPaint(
             backdrop,
             Image.CreateFromData(w, h, false, Image.Format.Rgba8, cloudData),
@@ -178,11 +178,58 @@ internal static class GroundSky
         }
     }
 
-    private static void Skyline(byte[][] layers, int w, int h, RandomNumberGenerator random, SkyStyle sky)
+    /// <summary>Paints only the three skyline ranks of a district for a time of day, with the same layout of images as <see cref="Layers"/>; the districts after Downtown have their own shapes (low houses, hospital blocks, hangars, stacks, cranes and masts, spires).</summary>
+    public static Image[] SkylineLayers(int seed, SkyPhase phase, District district)
+    {
+        int w = 640;
+        int h = 200;
+        byte[][] skyline = [new byte[w * h * 4], new byte[w * h * 4], new byte[w * h * 4]];
+        Skyline(skyline, w, h, StreetPalette.Random(seed + 7070 + (int)district), SkyStyle.For(phase), district);
+        return [.. skyline.Select(layer => Image.CreateFromData(w, h, false, Image.Format.Rgba8, layer))];
+    }
+
+    private static readonly float[][] styleWeights =
+    [
+        // 0 plain, 1 step, 2 slope, 3 ragged, 4 antenna, 5 vent, 6 mast, 7 dome, 8 crane, 9 tank, 10 setback, 11 stack, 12 gable, 13 spire, 14 ship masts, 15 hangar, 16 hospital cross, 17 tall stack
+        [1f, 1f, 2f, 0.5f, 0.4f, 0, 0, 0, 0, 0.6f, 0, 0, 6f, 1.2f, 0, 0, 0, 0],
+        [],
+        [],
+        [2f, 1f, 0, 0, 0.3f, 1f, 0, 0.4f, 0, 0.5f, 1.5f, 0, 0, 0, 0, 0, 2.5f, 0],
+        [1.5f, 1f, 0, 0, 1.5f, 1.5f, 1f, 0, 0, 2f, 0, 0, 0, 0, 0, 3f, 0, 0],
+        [1f, 0, 0, 1.5f, 0, 1f, 0, 0, 1.5f, 0.6f, 0, 2.5f, 0, 0, 0, 0, 0, 2.5f],
+        [1f, 0, 0, 0, 0, 0.5f, 0, 0, 3f, 1f, 0, 0.6f, 0, 0, 3f, 0, 0, 0],
+        [0.6f, 0, 1.5f, 1f, 0.3f, 0, 0, 2f, 0, 0, 1f, 0, 2f, 3f, 0, 0, 0, 0],
+    ];
+
+    private static readonly float[] heightScale = [0.8f, 1f, 1f, 0.95f, 0.82f, 0.95f, 0.9f, 0.9f];
+
+    private static int PickStyle(RandomNumberGenerator random, District district)
+    {
+        float[] weights = styleWeights[(int)district];
+        if (weights.Length == 0)
+        {
+            return random.RandiRange(0, 11);
+        }
+
+        float roll = random.Randf() * weights.Sum();
+        for (int i = 0; i < weights.Length; i++)
+        {
+            roll -= weights[i];
+            if (roll < 0f)
+            {
+                return i;
+            }
+        }
+
+        return 0;
+    }
+
+    private static void Skyline(byte[][] layers, int w, int h, RandomNumberGenerator random, SkyStyle sky, District district)
     {
         Color[] bodies = sky.Skyline;
-        int[] minHeight = [135, 118, 104];
-        int[] maxHeight = [185, 160, 138];
+        float scale = heightScale[(int)district];
+        int[] minHeight = [.. new[] { 135, 118, 104 }.Select(v => (int)(v * scale))];
+        int[] maxHeight = [.. new[] { 185, 160, 138 }.Select(v => (int)(v * scale))];
         for (int layer = 0; layer < 3; layer++)
         {
             byte[] data = layers[layer];
@@ -197,7 +244,18 @@ internal static class GroundSky
                 int bw = random.RandiRange(12, 34);
                 int bh = random.RandiRange(minHeight[layer], maxHeight[layer]);
                 int top = h - bh;
-                int style = random.RandiRange(0, 11);
+                int style = PickStyle(random, district);
+                if (style is 15 or 14)
+                {
+                    bw = random.RandiRange(40, 64);
+                    bh = (int)(random.RandiRange(minHeight[layer], maxHeight[layer]) * 0.5f);
+                    top = h - bh;
+                }
+
+                if (style == 12)
+                {
+                    bw = random.RandiRange(18, 34);
+                }
                 for (int px = x; px < x + bw; px++)
                 {
                     int localTop = top;
@@ -212,6 +270,19 @@ internal static class GroundSky
                     else if (style == 3 && random.Randf() < 0.25f)
                     {
                         localTop += random.RandiRange(1, 5);
+                    }
+                    else if (style == 12)
+                    {
+                        localTop += Math.Abs((px - x) - (bw / 2)) * 2 / 3;
+                    }
+                    else if (style == 15)
+                    {
+                        float f = ((px - x) - (bw / 2f)) / (bw / 2f);
+                        localTop += (int)((1f - MathF.Sqrt(Math.Max(0f, 1f - (f * f)))) * 12f);
+                    }
+                    else if (style == 14)
+                    {
+                        localTop += px - x < 4 || px - x > bw - 5 ? 4 : 8;
                     }
 
                     for (int py = localTop; py < h; py++)
@@ -360,6 +431,78 @@ internal static class GroundSky
                         }
 
                         break;
+                    case 13:
+                        for (int py = top - random.RandiRange(18, 30); py < top; py++)
+                        {
+                            int taper = Math.Max(0, (top - py) / 6);
+                            for (int px = mid - taper; px <= mid + taper; px++)
+                            {
+                                Put(px, py, body);
+                            }
+                        }
+
+                        break;
+                    case 14:
+                        for (int m = 0; m < 2; m++)
+                        {
+                            int mx = x + (bw * (m + 1) / 3);
+                            int mh = random.RandiRange(22, 34);
+                            for (int py = top + 4 - mh; py < top + 4; py++)
+                            {
+                                Put(mx, py, body);
+                            }
+
+                            for (int px = mx - 5; px <= mx + 5; px++)
+                            {
+                                Put(px, top + 4 - mh + 5, body);
+                                Put(px, top + 4 - mh + 12, body);
+                            }
+                        }
+
+                        break;
+                    case 16:
+                        for (int py = top - 14; py < top - 6; py++)
+                        {
+                            for (int px = mid - 4; px <= mid + 4; px++)
+                            {
+                                Put(px, py, body.Lightened(0.12f));
+                            }
+                        }
+
+                        for (int py = top - 13; py < top - 7; py++)
+                        {
+                            Put(mid, py, StreetPalette.Hex(0xd04040));
+                        }
+
+                        Put(mid - 2, top - 10, StreetPalette.Hex(0xd04040));
+                        Put(mid - 1, top - 10, StreetPalette.Hex(0xd04040));
+                        Put(mid + 1, top - 10, StreetPalette.Hex(0xd04040));
+                        Put(mid + 2, top - 10, StreetPalette.Hex(0xd04040));
+                        break;
+                    case 17:
+                        int tall = x + 3 + random.RandiRange(0, Math.Max(0, bw - 9));
+                        int tallH = random.RandiRange(34, 56);
+                        for (int py = top - tallH; py < top; py++)
+                        {
+                            for (int px = tall; px < tall + 3; px++)
+                            {
+                                Put(px, py, py % 9 < 2 ? rim : body);
+                            }
+                        }
+
+                        for (int puff = 0; puff < 5; puff++)
+                        {
+                            Color smoke = body.Lightened(0.15f).WithAlpha(0.45f - (puff * 0.07f));
+                            for (int dy = 0; dy < 2 + puff; dy++)
+                            {
+                                for (int dx = 0; dx < 3 + puff; dx++)
+                                {
+                                    Put(tall + dx + (puff * 3), top - tallH - 3 - (puff * 5) + dy, smoke);
+                                }
+                            }
+                        }
+
+                        break;
                     default:
                         break;
                 }
@@ -372,8 +515,15 @@ internal static class GroundSky
                         {
                             if (random.Randf() < 0.3f)
                             {
-                                Put(wx, wy, body.Lightened(layer == 2 ? 0.07f : 0.05f));
-                                Put(wx + 1, wy, body.Lightened(layer == 2 ? 0.07f : 0.05f));
+                                Color pane = body.Lightened(layer == 2 ? 0.07f : 0.05f);
+                                int hash = (((wx * 73856093) ^ (wy * 19349663) ^ (layer * 83492791)) & 0x7fffffff) % 100;
+                                if (sky.Moon && hash < 35)
+                                {
+                                    pane = hash < 25 ? StreetPalette.Hex(0xd8b060) : StreetPalette.Hex(0x9ab4d8);
+                                }
+
+                                Put(wx, wy, pane);
+                                Put(wx + 1, wy, pane);
                             }
                         }
                     }

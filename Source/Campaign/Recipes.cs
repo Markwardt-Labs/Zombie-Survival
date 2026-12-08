@@ -66,6 +66,7 @@ public static class Recipes
         .. ItemCatalogCombat.Made,
         .. ItemCatalogForage.Made,
         .. ItemCatalogExpanded.Made,
+        .. ItemCatalogField.Made,
     ];
 
     /// <summary>Returns a recipe by id, or null.</summary>

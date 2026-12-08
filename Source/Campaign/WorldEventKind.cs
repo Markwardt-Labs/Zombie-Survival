@@ -26,4 +26,13 @@ public enum WorldEventKind : byte
 
     /// <summary>A trail of belongings dropped by refugees running from the dead.</summary>
     Refugees = 12,
+
+    /// <summary>A pack of hungry strays turns up in a street; food wins a dog over.</summary>
+    DogPack = 13,
+
+    /// <summary>The grid goes down for a while: the electric fence is dead unless the base has a generator.</summary>
+    PowerOutage = 14,
+
+    /// <summary>A trading caravan stops in a street for longer than a lone trader does.</summary>
+    TradersCaravan = 15,
 }

@@ -33,7 +33,7 @@ public sealed partial class ArtPrewarm : Node
                     {
                         if (info.IsRoom)
                         {
-                            ArtLibrary.PrepareRoom(info);
+                            ArtLibrary.PrepareRoom(info, world.City);
                         }
                         else if (info.IsStreetLike)
                         {

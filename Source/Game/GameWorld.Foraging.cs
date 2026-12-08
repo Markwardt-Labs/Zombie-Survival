@@ -181,7 +181,7 @@ public partial class GameWorld
 
         Local.Bag.TakeOne(slot);
         BagChanged();
-        PlaySound("equip", Local.Position, Local.Zone, 0.7f);
+        PlaySound("twang", Local.Position, Local.Zone, 0.7f);
         SendForage("snare_set", 0, Local.Position);
         return true;
     }

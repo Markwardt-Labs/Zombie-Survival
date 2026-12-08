@@ -95,4 +95,13 @@ public enum PlayStat
 
     /// <summary>Stray dogs befriended.</summary>
     DogsBefriended,
+
+    /// <summary>Spitters put down.</summary>
+    SpittersKilled,
+
+    /// <summary>Sappers put down.</summary>
+    SappersKilled,
+
+    /// <summary>Contract jobs handed in.</summary>
+    ContractsDone,
 }

@@ -12,7 +12,7 @@ The Journal tab (J) has up to seven pages: Requests, Notes, Stats (`StatsRows`: 
 
 ## Achievements
 
-`AchievementCatalog` holds 56 achievements, each a counter and a target checked against the stats snapshot (`Achievement.IsMet`). The host checks every two seconds, adds new ones to the unlocked set, plays the objective chime and tells the clients (`RpcAchievement`). An achievement gives no item or reward. The unlocked set is saved in `SaveData.Achievements`, so it belongs to the save slot.
+`AchievementCatalog` holds 71 achievements, each a counter and a target checked against the stats snapshot (`Achievement.IsMet`). The host checks every two seconds, adds new ones to the unlocked set, plays the objective chime and tells the clients (`RpcAchievement`). An achievement gives no item or reward. The unlocked set is saved in `SaveData.Achievements`, so it belongs to the save slot.
 
 ## Difficulty
 
@@ -20,7 +20,7 @@ The Start dialog has Easy, Normal, Hard and Nightmare buttons with a tooltip and
 
 ## Hints
 
-`HintPlan` holds 45 hints (`HintPlan.More` adds the later ones, gated by items seen, weather or stats) in the order they are offered. Each has a condition over a `HintContext` (play minutes, night, a weapon in the bag and the stats). The local machine checks every five seconds, adds the first one whose condition holds to the Hints tab of the journal with no pop-up, at most one every four minutes of play and none in the first minute. Shown hints are saved with `SaveData.Progress`.
+`HintPlan` holds 60 hints (`HintPlan.More` adds the later ones, gated by items seen, weather or stats) in the order they are offered. Each has a condition over a `HintContext` (play minutes, night, a weapon in the bag and the stats). The local machine checks every five seconds, adds the first one whose condition holds to the Hints tab of the journal with no pop-up, at most one every four minutes of play and none in the first minute. Shown hints are saved with `SaveData.Progress`.
 
 ## Base markers
 

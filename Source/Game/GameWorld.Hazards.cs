@@ -111,7 +111,7 @@ public partial class GameWorld
         }
 
         Local.Damage(damage * (1f - GearRules.GasProtection(Local.Bag.Worn.Select(w => w?.Id))));
-        Hud.Flash(kind == (int)HazardKind.Gas ? new Color(0.3f, 0.7f, 0.1f, 0.3f) : new Color(1f, 0.4f, 0.05f, 0.3f));
+        Hud.Flash(kind is (int)HazardKind.Gas or (int)HazardKind.Acid ? new Color(0.3f, 0.7f, 0.1f, 0.3f) : new Color(1f, 0.4f, 0.05f, 0.3f));
         PlaySound("hurt", Local.Position, Local.Zone, 0.5f);
     }
 
@@ -126,6 +126,14 @@ public partial class GameWorld
         {
             RpcId(player.PeerId, nameof(RpcSlow), seconds);
         }
+    }
+
+    /// <summary>A spitter's glob lands: the sound goes out and a puddle of acid is left where the target stood.</summary>
+    public void SpitAcid(ZombieActor spitter, Vector2 target)
+    {
+        BroadcastSound("spit", spitter.Zone, spitter.Position);
+        SpawnHazard(HazardKind.Acid, spitter.Zone, target);
+        BroadcastSound("acid", spitter.Zone, target);
     }
 
     /// <summary>Calls every zombie close to a screamer to hunt a player; returns how many it called.</summary>

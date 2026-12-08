@@ -38,7 +38,7 @@ public sealed partial class DogActor : Node2D
         IsPuppet = puppet;
         Wild = wild;
         random = SeededRandom.From(id, 8020);
-        frames = DogArt.Frames(breed);
+        frames = DogArt.Frames(breed, DogRules.CoatFor(id));
         Health = DogRules.MaxHealth;
         Name = $"Dog{id}";
         shadow.Texture = ArtLibrary.Shadow(20);

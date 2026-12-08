@@ -21,6 +21,10 @@ Flares are replicated with their remaining seconds and each machine counts them 
 
 A container that can still be searched wins over a staircase prompt where their reach overlaps (`ContainerReach.BeatsStairs`); once searched the stairs show again.
 
+## Field items
+
+`ItemCatalogField` (22 items, 18 recipes, `FieldRules`, `GameWorld.FieldItems.cs`): a repair kit mends the held weapon by 45 percent of its full condition (more at a Repair Rack) and an armor patch kit does the same for worn armor; binoculars report roughly how many of the dead stand at each end of the street and a compass the bearing of the tracked place, both as a speech bubble with no HUD; a bedroll heals 35 percent and restores stamina where no awake zombie is within 320 px, once every 3 minutes. A cooking pot makes hot food heal more, a thermos eases the cold snap, a whetstone saves weapon wear, a poultice heals 34 and a tonic cures sickness, and a dog biscuit is the cheapest dog food. New loot replaces weights in minor entries of the same table (`ItemCatalogField.Swaps`), so container totals do not change.
+
 ## Traps
 
 Bear trap, spike trap, wind-up alarm and tripwire are placed at the player's feet from the bag in streets and rooms, six per player (`TrapRules`, `TrapRoster`). The host owns the roster, tells every machine on placement, spring and removal, and sends it to joining players; traps are not saved. They only affect zombies. A bear trap roots the zombie for 5 seconds and bites for 25, then is spent; a spike trap deals 40 once and breaks; the alarm rings 20 seconds and draws wanderers within 450 px every 2.5 seconds; a tripwire clatters when anything walks over it and rearms after 8 seconds. The owner picks an unsprung trap up with E.

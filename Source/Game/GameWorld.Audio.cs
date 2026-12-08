@@ -54,7 +54,7 @@ public partial class GameWorld
     }
 
     /// <summary>The sounds the first minutes of a game play, which are synthesized in the background while the city is built so playing them costs no frame.</summary>
-    private static readonly string[] startSounds = ["calm", "danger", "bed_wind", "bed_hum", "bed_rain", "swing", "hit", "hurt", "pickup", "door", "click", "groan", "die", "bash", "equip", "search", "step_concrete", "step_grass", "step_wood"];
+    private static readonly string[] startSounds = ["calm", "danger", "bed_wind", "bed_hum", "bed_rain", "swing", "hit", "hurt", "pickup", "door", "click", "groan", "die", "bash", "equip", "search", "step_concrete", "step_grass", "step_wood", "menu_open", "menu_close"];
 
     private static void PrepareSounds()
         => SoundBank.Prepare(startSounds);

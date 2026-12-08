@@ -8,6 +8,8 @@ Stray dogs that become companions or gate guards. Pure rules and data live in `S
 
 ## Companion rules
 
+The dog pack event (`Docs/Components/Events.md`) adds two or three temporary strays with ids from 1000 for ten minutes; they use the same befriend path. A Kennel project doubles the defense of the guard dogs at the base.
+
 `DogRoster` holds the befriended dogs (`DogMember`): at most one per player walking along, up to three guarding the base gate. A dog joins its befriender first; with a companion already, it goes to the base if there is one. A guard dog can be taken along again at the base with E, and a companion is sent to guard with E inside the base.
 
 - Following: the host simulates each dog (`DogActor.HostThink`). It trails the owner, follows through gates a moment after the owner, and sits at the base post just inside the front door.

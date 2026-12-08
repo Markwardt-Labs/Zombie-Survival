@@ -87,6 +87,11 @@ public static partial class BarkPlan
             lines.AddRange(later);
         }
 
+        if (fieldGeneral.TryGetValue(situation, out string[]? field))
+        {
+            lines.AddRange(field);
+        }
+
         if (trade is { } t && byTrade.TryGetValue((situation, t), out string[]? own))
         {
             lines.AddRange(own);
@@ -102,7 +107,7 @@ public static partial class BarkPlan
 
     /// <summary>Returns the number of different lines there are in all.</summary>
     public static int Count
-        => general.Values.Sum(l => l.Length) + byTrade.Values.Sum(l => l.Length) + jobs.Values.Sum(l => l.Length) + moreGeneral.Values.Sum(l => l.Length) + moreByTrade.Values.Sum(l => l.Length);
+        => general.Values.Sum(l => l.Length) + byTrade.Values.Sum(l => l.Length) + jobs.Values.Sum(l => l.Length) + moreGeneral.Values.Sum(l => l.Length) + fieldGeneral.Values.Sum(l => l.Length) + moreByTrade.Values.Sum(l => l.Length);
 
     /// <summary>Picks a line for a situation, the same one for the same seed, or null when there is none.</summary>
     public static string? Pick(BarkSituation situation, SurvivorTrade? trade, Specialist? specialist, int seed)

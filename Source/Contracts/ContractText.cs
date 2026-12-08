@@ -23,6 +23,10 @@ public static class ContractText
             ContractKind.Hunt => "Hunt",
             ContractKind.Survey => "Survey",
             ContractKind.Defend => "Defend the base",
+            ContractKind.Recover => "Recover",
+            ContractKind.Hold => "Hold a spot",
+            ContractKind.Sweep => "Sweep",
+            ContractKind.Rush => "Rush order",
             _ => "Salvage",
         };
 
@@ -37,6 +41,10 @@ public static class ContractText
             ContractKind.Hunt => $"Hunt the marked brute in {DistrictName(job.District)}",
             ContractKind.Survey => $"Survey {job.Spots.Count} spots in {DistrictName(job.District)}",
             ContractKind.Defend => "Hold the base through the next raid",
+            ContractKind.Recover => $"Recover a lost satchel in {DistrictName(job.District)}",
+            ContractKind.Hold => $"Hold a street corner in {DistrictName(job.District)} for {job.Count} seconds",
+            ContractKind.Sweep => $"Sweep the buildings of {DistrictName(job.District)}: {job.Count} zombies indoors",
+            ContractKind.Rush => $"Rush {job.Count} {Plural(job.Item, job.Count)} to a board",
             _ => $"Salvage the wreck in {DistrictName(job.District)}",
         };
 
@@ -51,6 +59,10 @@ public static class ContractText
             ContractKind.Hunt => "A marked brute walks the streets of the district. Kill it, then report at a board.",
             ContractKind.Survey => "Walk to each flagged spot in the streets of the district, then report at a board.",
             ContractKind.Defend => "A raid on the base has to end without the base being breached. Report at a board afterwards.",
+            ContractKind.Recover => "Someone dropped their satchel running from the dead. It lies at the flagged spot in the streets of the district. Hold E there to pick it up, then report at a board.",
+            ContractKind.Hold => "Someone wants eyes on a corner. Stand at the flagged spot in the streets of the district until the time runs out. Walking off stops the count but keeps it. Report at a board afterwards.",
+            ContractKind.Sweep => "Only zombies put down inside the buildings of the district count. Hand the job in at a board.",
+            ContractKind.Rush => "Someone needs it today, so the job is short. Carry the items to a board and hand them in from your bag.",
             _ => "A wreck stands on a street of the district. Hold E at it to strip it, then report at a board.",
         };
 
@@ -65,10 +77,11 @@ public static class ContractText
     /// <summary>Returns the line the HUD shows for a taken job. A fetch counts what the local bag holds.</summary>
     public static string Tracker(Contract job, Func<int, string> placeName, Func<string, int> bagCount)
     {
-        if (job.Kind == ContractKind.Fetch)
+        if (ContractRules.CarriesItems(job.Kind))
         {
             int have = Math.Min(job.Count, bagCount(job.Item));
-            return have >= job.Count ? $"Contract: {job.Count} {Plural(job.Item, job.Count)} ready, hand in at a board" : $"Contract: fetch {Plural(job.Item, job.Count)}  {have} / {job.Count}";
+            string verb = job.Kind == ContractKind.Rush ? "rush" : "fetch";
+            return have >= job.Count ? $"Contract: {job.Count} {Plural(job.Item, job.Count)} ready, hand in at a board" : $"Contract: {verb} {Plural(job.Item, job.Count)}  {have} / {job.Count}";
         }
 
         if (job.Ready)
@@ -84,6 +97,9 @@ public static class ContractText
             ContractKind.Escort => $"Contract: escort {job.Person} to {placeName(job.Building)}",
             ContractKind.Hunt => $"Contract: hunt the brute in {DistrictName(job.District)}",
             ContractKind.Defend => "Contract: hold the base through a raid",
+            ContractKind.Recover => $"Contract: find the satchel in {DistrictName(job.District)}",
+            ContractKind.Hold => $"Contract: hold the flagged spot in {DistrictName(job.District)}  {job.Progress} / {job.Count} s",
+            ContractKind.Sweep => $"Contract: sweep {DistrictName(job.District)}  {job.Progress} / {job.Count}",
             _ => $"Contract: salvage the wreck in {DistrictName(job.District)}",
         };
     }
@@ -99,6 +115,10 @@ public static class ContractText
             ContractKind.Hunt => "hunt",
             ContractKind.Survey => $"survey of {DistrictName(job.District)}",
             ContractKind.Defend => "defense",
+            ContractKind.Recover => "recovery",
+            ContractKind.Hold => "watch",
+            ContractKind.Sweep => $"sweep of {DistrictName(job.District)}",
+            ContractKind.Rush => $"rush of {Plural(job.Item, job.Count)}",
             _ => "salvage",
         };
 

@@ -119,7 +119,7 @@ public class VarietyTests(Node testScene) : TestClass(testScene)
     public void RandomSurvivorsWearGlassesJacketsAndPacksAndTheLookEncodesThem()
     {
         List<SurvivorLook> looks = Enumerable.Range(0, 300).Select(i => SurvivorLook.Random(new SeededRandom(i))).ToList();
-        looks.Count(l => l.Accessory == 5).ShouldBeGreaterThan(10);
+        looks.Count(l => l.Accessory == SurvivorLook.GlassesAccessory).ShouldBeGreaterThan(10);
         looks.Count(l => l.Vest > 0).ShouldBeGreaterThan(30);
         looks.Count(l => l.Pack > 0).ShouldBeGreaterThan(20);
         foreach (SurvivorLook look in looks.Take(60))
@@ -130,7 +130,7 @@ public class VarietyTests(Node testScene) : TestClass(testScene)
         SurvivorLook plain = new();
         SurvivorLook.Decode(plain.Encode()).ShouldBe(plain);
         SurvivorLook.Decode((plain with { Pack = 2 }).Encode()).Pack.ShouldBe(2);
-        foreach (SurvivorLook look in looks.Where(l => l.Pack > 0 || l.Accessory == 5).Take(6))
+        foreach (SurvivorLook look in looks.Where(l => l.Pack > 0 || l.Accessory == SurvivorLook.GlassesAccessory).Take(6))
         {
             ArtLibrary.Survivor(look, WeaponStyle.None).Idle.Length.ShouldBeGreaterThan(0);
         }

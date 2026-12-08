@@ -40,6 +40,20 @@ public sealed record DogPalette
             _ => new DogPalette { Coat = Hex(0x8a5a36), Light = Hex(0xa87650), Dark = Hex(0x5e3c24), Belly = Hex(0xe0d6c4), Ear = Hex(0x4e3220), Muzzle = Hex(0xb89c80), Patch = Hex(0xe0d6c4), TailTip = Hex(0x5e3c24) },
         };
 
+    /// <summary>Returns the palette of a breed in one of <see cref="DogArt.Coats"/> colourings: 0 is the breed's own, then a dark coat, a pale one, a spotted one with a white patch and a grey one.</summary>
+    public static DogPalette Of(DogBreed breed, int coat)
+    {
+        DogPalette p = Of(breed);
+        return (coat % DogArt.Coats) switch
+        {
+            1 => p with { Coat = p.Coat.Darkened(0.5f), Light = p.Light.Darkened(0.45f), Dark = p.Dark.Darkened(0.5f), Patch = p.Patch.Darkened(0.45f), Belly = p.Belly.Darkened(0.35f) },
+            2 => p with { Coat = p.Coat.Lightened(0.35f), Light = p.Light.Lightened(0.35f), Dark = p.Dark.Lightened(0.25f), Patch = p.Patch.Lightened(0.3f), Belly = Hex(0xf0e8d8) },
+            3 => p with { Patch = Hex(0xece6d8), Muzzle = Hex(0xece6d8), Belly = Hex(0xece6d8), TailTip = Hex(0xece6d8) },
+            4 => p with { Coat = p.Coat.Mixed(Hex(0x808690), 0.7f), Light = p.Light.Mixed(Hex(0x9aa0aa), 0.7f), Dark = p.Dark.Mixed(Hex(0x585e68), 0.7f), Patch = Hex(0x6a707a) },
+            _ => p,
+        };
+    }
+
     private static Color Hex(int rgb)
         => StreetPalette.Hex(rgb);
 }

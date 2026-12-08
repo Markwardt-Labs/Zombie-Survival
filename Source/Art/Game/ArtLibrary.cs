@@ -19,6 +19,10 @@ public static class ArtLibrary
 
     private static readonly ConcurrentDictionary<int, Lazy<ManorArt>> manorExteriors = [];
 
+    private static readonly ConcurrentDictionary<District, Lazy<Image[][]>> skylineJobs = [];
+
+    private static readonly Dictionary<District, SkyLayers[]> districtSkies = [];
+
     private static GroundSet? ground;
 
     private static Task<GroundArt.Painted>? groundJob;
@@ -63,9 +67,44 @@ public static class ArtLibrary
         }
     }
 
+    /// <summary>Returns the four skies (night, dawn, day, dusk) behind a district: the shared backdrop and clouds with the skyline shapes of the district. Midtown and Downtown use the shared skyline. Main thread only.</summary>
+    public static SkyLayers[] Skies(District district)
+    {
+        if (district is District.Midtown or District.Downtown)
+        {
+            return Ground.Skies;
+        }
+
+        if (!districtSkies.TryGetValue(district, out SkyLayers[]? skies))
+        {
+            using (StartupTrace.Begin($"art skyline {district}"))
+            {
+                Image[][] images = SkylinePaint(district).Value;
+                skies = [.. Ground.Skies.Select((sky, i) => sky with { Skyline = [.. images[i].Select(image => (Texture2D)ImageTexture.CreateFromImage(image))] })];
+            }
+
+            districtSkies[district] = skies;
+        }
+
+        return skies;
+    }
+
+    /// <summary>Starts painting the skyline of a district in the background; <see cref="Skies"/> then waits for it. Safe on any thread.</summary>
+    public static void PrepareSkies(District district)
+    {
+        if (district is not (District.Midtown or District.Downtown))
+        {
+            Task.Run(() => SkylinePaint(district).Value);
+        }
+    }
+
+    private static Lazy<Image[][]> SkylinePaint(District district)
+        => skylineJobs.GetOrAdd(district, d => new Lazy<Image[][]>(() => [.. Enum.GetValues<SkyPhase>().Select(phase => GroundSky.SkylineLayers(1, phase, d))]));
+
     /// <summary>Starts painting the ground textures in the background.</summary>
     public static void PrepareGround()
     {
+        PrepareSkies(District.Suburbs);
         lock (gate)
         {
             if (ground == null && groundJob == null)
@@ -112,16 +151,16 @@ public static class ArtLibrary
         => FigureReady(ZombieArt(kind, variant).Key);
 
     /// <summary>Returns the frames of an enemy survivor, uploading them when they were painted in the background.</summary>
-    public static FigureFrames Hostile(HostileKind kind, int variant)
-        => Figure(HostileArt.Key(kind, variant), () => HostileArt.Paint(kind, variant));
+    public static FigureFrames Hostile(HostileKind kind, int variant, District? district = null)
+        => Figure(HostileArt.Key(kind, variant, district), () => HostileArt.Paint(kind, variant, district));
 
     /// <summary>Starts painting the frames of an enemy survivor in the background.</summary>
-    public static void PrepareHostile(HostileKind kind, int variant)
-        => PrepareFigure(HostileArt.Key(kind, variant), () => HostileArt.Paint(kind, variant));
+    public static void PrepareHostile(HostileKind kind, int variant, District? district = null)
+        => PrepareFigure(HostileArt.Key(kind, variant, district), () => HostileArt.Paint(kind, variant, district));
 
     /// <summary>Returns whether <see cref="Hostile"/> is cheap now.</summary>
-    public static bool HostileReady(HostileKind kind, int variant)
-        => FigureReady(HostileArt.Key(kind, variant));
+    public static bool HostileReady(HostileKind kind, int variant, District? district = null)
+        => FigureReady(HostileArt.Key(kind, variant, district));
 
     /// <summary>Returns the facade of a building, painting it the first time. It is safe on a worker thread: the pixels are painted there and the texture is made when it is first used on the main thread.</summary>
     public static FacadeInfo Facade(BuildingInfo building)
@@ -186,27 +225,29 @@ public static class ArtLibrary
     public static void PrepareStreetProp(string id, int seed)
         => Prepare(StreetPropArt(id, seed));
 
-    public static Texture2D Wall(RoomType room, int seed)
-        => room == RoomType.Manor ? ManorInside.WallTile : Cached(WallArt(room, seed));
+    /// <summary>Returns the back wall tile of a room; a look has a bounded number of variants (<see cref="InteriorSurfaces"/>), so the cache stays small.</summary>
+    public static Texture2D Wall(RoomType room, SurfaceLook look)
+        => room == RoomType.Manor ? ManorInside.WallTile : Cached(WallArt(room, look));
 
     /// <summary>Starts painting a room wall in the background.</summary>
-    public static void PrepareWall(RoomType room, int seed)
+    public static void PrepareWall(RoomType room, SurfaceLook look)
     {
         if (room != RoomType.Manor)
         {
-            Prepare(WallArt(room, seed));
+            Prepare(WallArt(room, look));
         }
     }
 
-    public static Texture2D Floor(RoomType room, int seed)
-        => room == RoomType.Manor ? ManorInside.FloorTile : Cached(FloorArt(room, seed));
+    /// <summary>Returns the floor tile of a room.</summary>
+    public static Texture2D Floor(RoomType room, SurfaceLook look)
+        => room == RoomType.Manor ? ManorInside.FloorTile : Cached(FloorArt(room, look));
 
     /// <summary>Starts painting a room floor in the background.</summary>
-    public static void PrepareFloor(RoomType room, int seed)
+    public static void PrepareFloor(RoomType room, SurfaceLook look)
     {
         if (room != RoomType.Manor)
         {
-            Prepare(FloorArt(room, seed));
+            Prepare(FloorArt(room, look));
         }
     }
 
@@ -225,6 +266,38 @@ public static class ArtLibrary
 
     public static Texture2D ItemIcon(string id)
         => Cached(($"i{id}", () => ItemIcons.Icon(id)));
+
+    /// <summary>Returns the sidewalk tile of a style, where 0 is the original slabs.</summary>
+    public static Texture2D GroundSidewalk(int style)
+        => style == 0 ? Ground.Sidewalk : Cached(($"gs{style}", () => GroundDetail.Sidewalk(style)));
+
+    /// <summary>Returns the curb tile of a style, where 0 is the original curb.</summary>
+    public static Texture2D GroundCurb(int style)
+        => style == 0 ? Ground.Curb : Cached(($"gc{style}", () => GroundDetail.Curb(style)));
+
+    /// <summary>Returns the picture of a flat ground mark.</summary>
+    public static Texture2D GroundMarkTexture(GroundMark mark)
+        => Cached(($"gm{mark}", () => GroundDetail.Mark(mark)));
+
+    /// <summary>Starts painting the sidewalk and curb styles and the marks a district can use in the background.</summary>
+    public static void PrepareGroundDetail(District district)
+    {
+        (IReadOnlyList<int> sidewalks, IReadOnlyList<int> curbs) = GroundPlan.StylesOf(district);
+        foreach (int style in sidewalks.Where(s => s > 0))
+        {
+            Prepare(($"gs{style}", () => GroundDetail.Sidewalk(style)));
+        }
+
+        foreach (int style in curbs.Where(s => s > 0))
+        {
+            Prepare(($"gc{style}", () => GroundDetail.Curb(style)));
+        }
+
+        foreach (GroundMark mark in Enum.GetValues<GroundMark>())
+        {
+            Prepare(($"gm{mark}", () => GroundDetail.Mark(mark)));
+        }
+    }
 
     /// <summary>Returns the icon of an action marker; a blocked one is dimmed with a crossed circle in its corner.</summary>
     public static Texture2D ActionGlyph(ActionIcon icon, bool blocked)
@@ -270,11 +343,11 @@ public static class ArtLibrary
     private static (string Key, Func<PixelCanvas> Paint) StreetPropArt(string id, int seed)
         => ($"sp{id}:{seed % StreetArt.Variants(id)}", () => StreetArt.Prop(id, seed % StreetArt.Variants(id)));
 
-    private static (string Key, Func<PixelCanvas> Paint) WallArt(RoomType room, int seed)
-        => ($"w{room}:{seed % 4}", () => InteriorArt.Wall(room, seed % 4));
+    private static (string Key, Func<PixelCanvas> Paint) WallArt(RoomType room, SurfaceLook look)
+        => ($"w{room}:{look.Group}:{look.Wall}:{look.Wear}", () => InteriorArt.Wall(room, look));
 
-    private static (string Key, Func<PixelCanvas> Paint) FloorArt(RoomType room, int seed)
-        => ($"f{room}:{seed % 4}", () => InteriorArt.Floor(room, seed % 4));
+    private static (string Key, Func<PixelCanvas> Paint) FloorArt(RoomType room, SurfaceLook look)
+        => ($"f{room}:{look.Group}:{look.Floor}:{look.Wear}", () => InteriorArt.Floor(room, look));
 
     private static (string Key, Func<PixelCanvas> Paint) ShadowArt(int width)
         => ($"sh{width}", () => InteriorArt.Shadow(width));
@@ -297,8 +370,9 @@ public static class ArtLibrary
     private static (string Key, Func<FigureSheet.Painted> Paint) ZombieArt(ZombieKind kind, int variant)
         => ($"z{kind}:{variant}", () =>
         {
-            FigureKind figureKind = Enum.Parse<FigureKind>(kind.ToString());
-            FigureLook look = ZombieOutfits.Dress(FigureLook.RandomZombie(figureKind, (ZombieOutfits.LookOf(variant) * 977) + 13), ZombieOutfits.Wears(kind) ? ZombieOutfits.OutfitOf(variant) : 0);
+            ZombieKind drawn = ZombieRoster.LookKind(kind);
+            FigureKind figureKind = Enum.Parse<FigureKind>(drawn.ToString());
+            FigureLook look = ZombieOutfits.Dress(FigureLook.RandomZombie(figureKind, (ZombieOutfits.LookOf(variant) * 977) + 13), ZombieOutfits.Wears(drawn) ? ZombieOutfits.OutfitOf(variant) : 0);
             return Traced($"art zombie {kind}", () => FigureSheet.Paint(look, FigureWeapon.None));
         }
     );
@@ -490,17 +564,18 @@ public static class ArtLibrary
     }
 
     /// <summary>Starts painting everything a room shows in the background: its props, walls, floors and the strip along its front.</summary>
-    public static void PrepareRoom(ZoneInfo room)
+    public static void PrepareRoom(ZoneInfo room, CityMap city)
     {
         foreach (PlacedProp prop in room.Props)
         {
             PrepareProp(prop.Def, prop.Seed);
         }
 
-        foreach (RoomSection section in room.Sections)
+        SurfaceLook[] looks = InteriorSurfaces.ForZone(room, city);
+        for (int i = 0; i < looks.Length; i++)
         {
-            PrepareWall(section.Type, section.Seed);
-            PrepareFloor(section.Type, section.Seed);
+            PrepareWall(room.Sections[i].Type, looks[i]);
+            PrepareFloor(room.Sections[i].Type, looks[i]);
         }
 
         PrepareFrontWallStrip(room.Seed);

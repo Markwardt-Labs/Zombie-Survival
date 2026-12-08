@@ -182,18 +182,22 @@ public sealed partial class ZoneView
         AddPiece(new CrossDoor(door, doorway.HalfWidth * 2f, doorway.Swing) { Position = new Vector2(gapLeft, y) }, index);
     }
 
+    private SurfaceLook[]? surfaces;
+
     private void PaintRoom(DrawLayer layer)
     {
         float width = Zone.Width;
-        foreach (RoomSection section in Zone.Sections)
+        surfaces ??= InteriorSurfaces.ForZone(Zone, world.City);
+        for (int i = 0; i < Zone.Sections.Count; i++)
         {
+            RoomSection section = Zone.Sections[i];
             bool front = section.Y1 >= Zone.Floor.End.Y - 0.5f;
             if (section.Row == 0)
             {
-                layer.DrawTextureRect(ArtLibrary.Wall(section.Type, section.Seed), new Rect2(section.X0, 0, section.Width, ZoneInfo.WallHeight), true);
+                layer.DrawTextureRect(ArtLibrary.Wall(section.Type, surfaces[i]), new Rect2(section.X0, 0, section.Width, ZoneInfo.WallHeight), true);
             }
 
-            layer.DrawTextureRect(ArtLibrary.Floor(section.Type, section.Seed), new Rect2(section.X0, section.Y0, section.Width, section.Y1 - section.Y0 + (front ? 4f : 0f)), true);
+            layer.DrawTextureRect(ArtLibrary.Floor(section.Type, surfaces[i]), new Rect2(section.X0, section.Y0, section.Width, section.Y1 - section.Y0 + (front ? 4f : 0f)), true);
         }
 
         // Depth: the ceiling darkens the top of the back wall, the wall shades the floor along its foot and the floor darkens toward the viewer.

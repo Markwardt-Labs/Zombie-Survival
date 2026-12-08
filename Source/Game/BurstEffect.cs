@@ -13,10 +13,14 @@ public sealed partial class BurstEffect : Node2D
 
     private readonly float life;
 
+    private readonly float gravity;
+
     public BurstEffect(FxKind kind, SeededRandom random)
     {
+        gravity = kind == FxKind.Puff ? 28f : 260f;
         (color, accent, int count, float speed, life) = kind switch
         {
+            FxKind.Puff => (new Color(0.62f, 0.59f, 0.54f, 0.7f), new Color(0.46f, 0.43f, 0.4f, 0.6f), 4, 16f, 0.45f),
             FxKind.Blood => (new Color(0.62f, 0.08f, 0.08f), new Color(0.38f, 0.04f, 0.06f), 9, 70f, 0.5f),
             FxKind.Wood => (new Color(0.55f, 0.38f, 0.2f), new Color(0.35f, 0.22f, 0.12f), 10, 80f, 0.55f),
             FxKind.Dust => (new Color(0.6f, 0.58f, 0.54f), new Color(0.4f, 0.38f, 0.36f), 12, 50f, 0.7f),
@@ -40,7 +44,7 @@ public sealed partial class BurstEffect : Node2D
         for (int i = 0; i < particles.Count; i++)
         {
             (Vector2 position, Vector2 velocity, float size) = particles[i];
-            velocity.Y += 260f * dt;
+            velocity.Y += gravity * dt;
             position += velocity * dt;
             particles[i] = (position, velocity, size);
         }
@@ -51,6 +55,7 @@ public sealed partial class BurstEffect : Node2D
             return;
         }
 
+        Modulate = new Color(1f, 1f, 1f, Math.Clamp((life - age) / (life * 0.4f), 0f, 1f));
         QueueRedraw();
     }
 

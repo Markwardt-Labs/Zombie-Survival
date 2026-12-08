@@ -34,6 +34,9 @@ public partial class GameWorld
     /// <summary>Gets the sites the world events left in the streets.</summary>
     public IReadOnlyList<EventSite> EventSites => eventSites;
 
+    /// <summary>Gets whether the electric fence of the base has power: a power outage kills it unless the base has a generator.</summary>
+    public bool FenceHasPower => WorldEventPlan.FencePowered(eventKind, Campaign.HasProject(BaseProjects.Generator));
+
     /// <summary>Gets how far the detect range of zombies is scaled by the weather.</summary>
     public float EventDetect => WorldEventPlan.DetectMultiplier(eventKind);
 
@@ -112,6 +115,7 @@ public partial class GameWorld
         UpdateWeather(dt);
         if (IsHost)
         {
+            TickDogPack();
             HostEventTick(dt);
         }
     }
@@ -206,6 +210,8 @@ public partial class GameWorld
             WorldEventKind.Migration => StartMigration(street, around, district),
             WorldEventKind.Airdrop => DropAirdrop(street, around, district),
             WorldEventKind.Refugees => LeaveRefugeeTrail(street, around, district),
+            WorldEventKind.DogPack => LeaveDogPack(street, around),
+            WorldEventKind.TradersCaravan => ParkCaravan(street, around, district),
             _ when WorldEventPlan.IsTimed(kind) => true,
             _ => false,
         };

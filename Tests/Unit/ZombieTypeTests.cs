@@ -97,10 +97,11 @@ public class ZombieTypeTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void OnlyBrutesBreakBarricadesFast()
+    public void OnlyBrutesAndSappersBreakBarricadesFast()
     {
         float brute = ZombieStats.For(ZombieKind.Brute).DoorDamage;
-        foreach (ZombieKind kind in Enum.GetValues<ZombieKind>().Where(k => k != ZombieKind.Brute))
+        ZombieStats.For(ZombieKind.Sapper).DoorDamage.ShouldBeGreaterThan(brute);
+        foreach (ZombieKind kind in Enum.GetValues<ZombieKind>().Where(k => k is not (ZombieKind.Brute or ZombieKind.Sapper)))
         {
             ZombieStats.For(kind).DoorDamage.ShouldBeLessThan(brute / 2f);
         }
@@ -144,20 +145,21 @@ public class ZombieTypeTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void OnlyTheScreamerKeepsItsDistanceAndEveryKindIsDefined()
+    public void OnlyTheScreamerAndTheSpitterKeepTheirDistanceAndEveryKindIsDefined()
     {
         ZombieStats.For(ZombieKind.Screamer).Standoff.ShouldBeGreaterThan(100f);
+        ZombieStats.For(ZombieKind.Spitter).Standoff.ShouldBeGreaterThan(100f);
         foreach (ZombieKind kind in Enum.GetValues<ZombieKind>())
         {
             ZombieStats stats = ZombieStats.For(kind);
             stats.Health.ShouldBeGreaterThan(0f);
             stats.Speed.ShouldBeGreaterThan(0f);
-            if (kind != ZombieKind.Screamer)
+            if (kind is not (ZombieKind.Screamer or ZombieKind.Spitter))
             {
                 stats.Standoff.ShouldBe(0f);
             }
 
-            Enum.IsDefined((FigureKind)Enum.Parse<FigureKind>(kind.ToString())).ShouldBeTrue();
+            Enum.IsDefined(Enum.Parse<FigureKind>(ZombieRoster.LookKind(kind).ToString())).ShouldBeTrue();
         }
     }
 
@@ -186,6 +188,8 @@ public class ZombieTypeTests(Node testScene) : TestClass(testScene)
     {
         ((byte)ZombieKind.Stalker).ShouldBe((byte)8);
         ((byte)ZombieKind.Warden).ShouldBe((byte)15);
+        ((byte)ZombieKind.Spitter).ShouldBe((byte)16);
+        ((byte)ZombieKind.Sapper).ShouldBe((byte)17);
         foreach (ZombieKind kind in Enum.GetValues<ZombieKind>())
         {
             ((byte)kind).ShouldBeLessThan((byte)0x80);
@@ -220,9 +224,9 @@ public class ZombieTypeTests(Node testScene) : TestClass(testScene)
     {
         static IEnumerable<ZombieKind> Kinds(District district) => ZombieRoster.DistrictPool(district, 5).Select(p => p.Kind);
         Kinds(District.Downtown).ShouldBe([ZombieKind.Stalker, ZombieKind.Screamer], ignoreOrder: true);
-        Kinds(District.Medical).ShouldBe([ZombieKind.Crawler, ZombieKind.Bloater, ZombieKind.Burned], ignoreOrder: true);
-        Kinds(District.Military).ShouldBe([ZombieKind.Soldier, ZombieKind.Drowned], ignoreOrder: true);
-        Kinds(District.Industrial).ShouldBe([ZombieKind.Brute, ZombieKind.HiveMother], ignoreOrder: true);
+        Kinds(District.Medical).ShouldBe([ZombieKind.Crawler, ZombieKind.Bloater, ZombieKind.Burned, ZombieKind.Spitter], ignoreOrder: true);
+        Kinds(District.Military).ShouldBe([ZombieKind.Soldier, ZombieKind.Drowned, ZombieKind.Sapper], ignoreOrder: true);
+        Kinds(District.Industrial).ShouldBe([ZombieKind.Brute, ZombieKind.HiveMother, ZombieKind.Sapper, ZombieKind.Spitter], ignoreOrder: true);
         Kinds(District.Waterfront).ShouldBe([ZombieKind.Swimmer, ZombieKind.Grinder], ignoreOrder: true);
         Kinds(District.OldTown).ShouldBe([ZombieKind.Revenant]);
         foreach (District district in Enum.GetValues<District>())
@@ -366,6 +370,46 @@ public class ZombieTypeTests(Node testScene) : TestClass(testScene)
         {
             BeaconPlan.Roll(roll).ShouldNotBe(ZombieKind.Warden);
         }
+    }
+
+    [Test]
+    public void TheSpitterSpitsFromAFairDistanceAndLeavesAShortPuddle()
+    {
+        float standoff = ZombieStats.For(ZombieKind.Spitter).Standoff;
+        ZombieRules.MaySpit(0f, 150f, 10f, standoff, true).ShouldBeTrue();
+        ZombieRules.MaySpit(0.5f, 150f, 10f, standoff, true).ShouldBeFalse();
+        ZombieRules.MaySpit(0f, 20f, 10f, standoff, true).ShouldBeFalse();
+        ZombieRules.MaySpit(0f, standoff + 400f, 10f, standoff, true).ShouldBeFalse();
+        ZombieRules.MaySpit(0f, 150f, 200f, standoff, true).ShouldBeFalse();
+        ZombieRules.MaySpit(0f, 150f, 10f, standoff, false).ShouldBeFalse();
+        HazardPatch.LifeOf(HazardKind.Acid).ShouldBeLessThan(HazardPatch.LifeOf(HazardKind.Gas));
+        HazardPatch.RadiusOf(HazardKind.Acid).ShouldBeLessThan(HazardPatch.RadiusOf(HazardKind.Gas));
+        HazardPatch.DamageOf(HazardKind.Acid).ShouldBeGreaterThan(0f);
+        HazardPatch.DamageOf(HazardKind.Acid).ShouldBeLessThan(HazardPatch.DamageOf(HazardKind.Fire));
+        ((byte)HazardKind.Acid).ShouldBe((byte)2);
+        ZombieStats.For(ZombieKind.Spitter).Health.ShouldBeLessThan(ZombieStats.For(ZombieKind.Walker).Health);
+    }
+
+    [Test]
+    public void TheSapperNeverTiresOfDoorsAndTheNewKindsReuseWalkerFigures()
+    {
+        ZombieRules.NeverTiresOfDoors(ZombieKind.Sapper).ShouldBeTrue();
+        ZombieRules.NeverTiresOfDoors(ZombieKind.Brute).ShouldBeFalse();
+        foreach (ZombieKind kind in new[] { ZombieKind.Spitter, ZombieKind.Sapper })
+        {
+            ZombieRoster.LookKind(kind).ShouldBe(ZombieKind.Walker);
+            ZombieRoster.OutfitOf(kind).ShouldNotBeNull();
+            ZombieRoster.Tint(kind).ShouldNotBe(Colors.White);
+            ZombieRoster.IsDistrictKind(kind).ShouldBeTrue();
+            ZombieRoster.IsSpecial(kind).ShouldBeTrue();
+        }
+
+        ZombieRoster.OutfitOf(ZombieKind.Walker).ShouldBeNull();
+        ZombieRoster.Tint(ZombieKind.Walker).ShouldBe(Colors.White);
+        ZombieRoster.LookKind(ZombieKind.Brute).ShouldBe(ZombieKind.Brute);
+        ZombieRoster.UnlockGroup(ZombieKind.Spitter).ShouldBe(3);
+        ZombieRoster.UnlockGroup(ZombieKind.Sapper).ShouldBe(4);
+        ZombieRoster.Ambushes(ZombieKind.Spitter).ShouldBeFalse();
     }
 
     [Test]

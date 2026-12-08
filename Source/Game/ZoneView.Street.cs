@@ -14,9 +14,9 @@ public sealed partial class ZoneView
 
     private void BuildStreet()
     {
-        sky = new SkyView(Zone.Width);
+        sky = new SkyView(Zone.Width, Zone.District);
         AddChild(sky);
-        skyline = new SkylineView(Zone.Width, Zone.Seed);
+        skyline = new SkylineView(Zone.Width, Zone.Seed, Zone.District);
         AddChild(skyline);
         AddChild(Entities);
         if (Zone.Id == world.City.Manor.StreetZone)
@@ -132,6 +132,8 @@ public sealed partial class ZoneView
             }
         }
 
+        ArtLibrary.PrepareGroundDetail(zone.District);
+        ArtLibrary.PrepareSkies(zone.District);
         (float x0, float x1) = StreetChunking.Span(index, zone.Width);
         for (float x = x0; x < x1; x += 32)
         {
@@ -300,21 +302,19 @@ public sealed partial class ZoneView
             x = end;
         }
 
-        layer.DrawTextureRect(ground.Sidewalk, new Rect2(x0, baseY, width, 36), true);
+        List<GroundSegment> segments = GroundPlan.Segments(Zone.Seed, index, x0, x1, Zone.District);
+        PaintSidewalks(layer, segments, baseY, 36f);
         // Shadow of the buildings across the pavement, fading with distance from the wall.
         Fade(layer, x0, baseY, width, 12, 0.5f, 0f);
-        layer.DrawTextureRect(ground.Curb, new Rect2(x0, baseY + 36, width, 12), true);
+        PaintCurbs(layer, segments, baseY + 36);
         layer.DrawTextureRect(ground.Asphalt, new Rect2(x0, baseY + 48, width, 64), true);
         // The curb shades the road beside it, and the road darkens toward the foreground fence.
         Fade(layer, x0, baseY + 50, width, 10, 0.34f, 0f);
         Fade(layer, x0, baseY + 80, width, 32, 0f, 0.2f);
         Fade(layer, x0, baseY + 124, width, 26, 0f, 0.14f);
-        layer.DrawTextureRect(ground.Curb, new Rect2(x0, baseY + 112, width, 12), true);
-        layer.DrawTextureRect(ground.Sidewalk, new Rect2(x0, baseY + 124, width, 26), true);
-        for (float dash = x0 + 20; dash < x1; dash += 64)
-        {
-            layer.DrawTextureRect(ground.RoadDash, new Rect2(dash, baseY + 78, 28, 3), false);
-        }
+        PaintCurbs(layer, segments, baseY + 112);
+        PaintSidewalks(layer, segments, baseY + 124, 26f);
+        PaintLane(layer, x0, x1);
 
         Texture2D[] decals = ground.Decals;
         SeededRandom scatter = SeededRandom.From(Zone.Seed, 44, index);
@@ -328,6 +328,7 @@ public sealed partial class ZoneView
             layer.DrawTexture(decal, at - (decal.GetSize() / 2f));
         }
 
+        PaintGroundDetail(layer, index, x0, x1);
         PaintDistrictGround(layer, index, x0, x1);
     }
 

@@ -99,7 +99,14 @@ public sealed partial class ZoneView
     {
         if (child is Node2D node)
         {
-            tracked.Add(new SightTracked(node));
+            SightTracked mover = new(node);
+            tracked.Add(mover);
+            if (sightApplied && !seen[Math.Max(0, sight!.SectionAt(node.Position.X, node.Position.Y))])
+            {
+                // Hidden the moment it enters, so a new figure in an unseen room never shows for the frame before the next sweep.
+                mover.Hidden = true;
+                SetMoverHidden(node, true);
+            }
         }
     }
 

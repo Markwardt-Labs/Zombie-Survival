@@ -7,6 +7,10 @@ public sealed partial class PatchVisual : Node2D
 
     private readonly float seconds;
 
+    private static readonly float fadeSeconds = 0.6f;
+
+    private readonly FireLight? flames;
+
     private float age;
 
     /// <summary>Creates the patch at a ground point.</summary>
@@ -18,7 +22,8 @@ public sealed partial class PatchVisual : Node2D
         ZIndex = 20;
         if (fire)
         {
-            AddChild(new FireLight(70f, 0.8f, false, (int)position.X, 0.9f));
+            flames = new FireLight(70f, 0.8f, false, (int)position.X, 0.9f);
+            AddChild(flames);
         }
     }
 
@@ -31,8 +36,17 @@ public sealed partial class PatchVisual : Node2D
             return;
         }
 
+        if (flames != null)
+        {
+            flames.Strength = Math.Clamp((seconds - age) / fadeSeconds, 0f, 1f);
+        }
+
         QueueRedraw();
     }
+
+    /// <summary>Returns how opaque a smoke cloud is: it thickens over its first moments and thins out over the whole time.</summary>
+    public static float SmokeFade(float age, float seconds)
+        => Math.Clamp(Math.Min(age / 0.4f, 1f - (age / Math.Max(0.01f, seconds))), 0f, 1f);
 
     public override void _Draw()
     {
@@ -41,7 +55,7 @@ public sealed partial class PatchVisual : Node2D
             return;
         }
 
-        float fade = Math.Clamp(1f - (age / seconds), 0f, 1f);
+        float fade = SmokeFade(age, seconds);
         float grow = Math.Min(age / 1.2f, 1f);
         for (int i = 0; i < 9; i++)
         {

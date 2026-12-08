@@ -156,6 +156,9 @@ public partial class GameWorld
         stats[PlayStat.FishCaught] = fish;
         stats[PlayStat.Gathered] = gathered;
         stats[PlayStat.DogsBefriended] = dogs;
+        stats[PlayStat.SpittersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Spitter);
+        stats[PlayStat.SappersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Sapper);
+        stats[PlayStat.ContractsDone] = Contracts.Completed;
         foreach (Achievement achievement in AchievementCatalog.Unlockable(achievements, stats))
         {
             achievements.Add(achievement.Id);

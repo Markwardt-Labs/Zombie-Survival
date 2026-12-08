@@ -54,12 +54,53 @@ internal sealed partial class FigureRenderer
                 Row(-2.6f, -4.8f, -3.8f, steel.Shadowed(0.25f));
                 Row(2.6f, -3.5f, -1.5f, steel.Shadowed(0.4f));
                 break;
-            case 5:
+            case 6:
                 Color rim = new(0.2f, 0.17f, 0.15f);
                 Row(-0.5f, 0.6f, 4.3f, rim);
                 b.Stamp(W(1.4f, 0.4f), new Color(0.78f, 0.9f, 0.94f));
                 b.Stamp(W(3.4f, 0.4f), new Color(0.78f, 0.9f, 0.94f));
                 b.Stamp(W(2.4f, 0.1f), rim);
+                break;
+            case 7:
+                Color straw = new(0.84f, 0.7f, 0.36f);
+                Row(-6.6f, -2f, 2f, straw.Lightened(0.15f));
+                Row(-5.8f, -3f, 3.4f, straw);
+                Row(-5f, -3.6f, 4f, new Color(0.7f, 0.22f, 0.18f));
+                Row(-4.2f, -8f, 8.6f, straw.Shadowed(0.15f));
+                Row(-3.5f, -7f, 7.6f, straw.Shadowed(0.35f));
+                break;
+            case 8:
+                Color cap = new(0.24f, 0.28f, 0.2f);
+                Row(-6.1f, -2.4f, 1.8f, cap.Lightened(0.12f));
+                Row(-5.2f, -4f, 3.8f, cap);
+                Row(-4.4f, -4.4f, 4.6f, cap.Darkened(0.15f));
+                Row(-3.7f, -4.6f, 4.6f, new Color(0.86f, 0.7f, 0.22f));
+                Row(-3.0f, 1.5f, 8.4f, new Color(0.1f, 0.1f, 0.12f));
+                b.Stamp(W(0.4f, -5.2f), new Color(0.86f, 0.7f, 0.22f));
+                break;
+            case 9:
+                Color hood = new(0.24f, 0.27f, 0.25f);
+                Row(-6.6f, -2.2f, 1.6f, hood.Lightened(0.1f));
+                Row(-5.6f, -4f, 3.8f, hood);
+                Row(-4.6f, -5f, 4.4f, hood);
+                Row(-3.6f, -5.6f, -2f, hood.Darkened(0.15f));
+                Row(-2.6f, -5.6f, -3f, hood.Darkened(0.2f));
+                Row(-1.6f, -5.6f, -3.6f, hood.Darkened(0.25f));
+                Row(-0.6f, -5.4f, -4f, hood.Darkened(0.3f));
+                Row(-3.8f, 3.4f, 4.8f, hood.Darkened(0.35f));
+                break;
+            case 10:
+                Color band = new(0.16f, 0.17f, 0.2f);
+                Row(-6.2f, -3f, 3f, band);
+                b.Stamp(W(-4.4f, -3f), band);
+                b.Stamp(W(-4.4f, -2.2f), band);
+                b.Stamp(W(-4.8f, -1.4f), new Color(0.3f, 0.32f, 0.38f));
+                b.Stamp(W(-4.8f, -0.6f), new Color(0.3f, 0.32f, 0.38f));
+                b.Stamp(W(-4.8f, 0.2f), band);
+                b.Stamp(W(-3.8f, 1.2f), band);
+                b.Stamp(W(-2.8f, 2.2f), band);
+                b.Stamp(W(-1.6f, 3f), band);
+                b.Stamp(W(-0.4f, 3.4f), new Color(0.7f, 0.2f, 0.18f));
                 break;
             default:
                 Color red = new(0.78f, 0.2f, 0.16f);

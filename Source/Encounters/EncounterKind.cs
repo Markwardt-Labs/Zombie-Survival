@@ -34,4 +34,19 @@ public enum EncounterKind : byte
 
     /// <summary>A barricaded shopkeeper who swaps goods.</summary>
     Shopkeeper = 16,
+
+    /// <summary>A flooded underpass with a boat engine part in the water.</summary>
+    FloodedUnderpass = 17,
+
+    /// <summary>A school bus left on the road with children's drawings and a few supplies.</summary>
+    SchoolBus = 18,
+
+    /// <summary>A lone musician who plays for food.</summary>
+    Musician = 19,
+
+    /// <summary>A mechanic pinned under a car.</summary>
+    Mechanic = 20,
+
+    /// <summary>A bake sale table kept up by someone who has not stopped.</summary>
+    BakeSale = 21,
 }

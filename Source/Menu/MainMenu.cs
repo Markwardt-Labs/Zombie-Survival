@@ -102,8 +102,7 @@ public sealed partial class MainMenu : Control
     {
         if (dialog != null)
         {
-            ui.Root.RemoveChild(dialog);
-            dialog.QueueFree();
+            UiKit.FadeOut(dialog);
             dialog = null;
         }
     }

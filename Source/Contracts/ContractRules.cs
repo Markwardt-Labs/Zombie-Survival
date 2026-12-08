@@ -25,6 +25,10 @@ public static class ContractRules
     public static int ShownLevels(int level)
         => Math.Min(MaxLevel, Math.Max(1, level) + 1);
 
+    /// <summary>Returns whether a job of the kind is finished by handing items in from the bag (fetch and rush).</summary>
+    public static bool CarriesItems(ContractKind kind)
+        => kind is ContractKind.Fetch or ContractKind.Rush;
+
     /// <summary>Returns the level of an amount of reputation.</summary>
     public static int LevelOf(int reputation)
     {

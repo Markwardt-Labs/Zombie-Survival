@@ -117,12 +117,12 @@ public static class InteriorArt
     }
 
     /// <summary>Paints a 32 x 96 back wall tile that repeats horizontally.</summary>
-    public static PixelCanvas Wall(RoomType room, int seed)
-        => InteriorWalls.Wall(room, seed);
+    public static PixelCanvas Wall(RoomType room, SurfaceLook look)
+        => InteriorWallStyles.Wall(room, look);
 
     /// <summary>Paints a 32 x 32 floor tile that repeats both ways.</summary>
-    public static PixelCanvas Floor(RoomType room, int seed)
-        => InteriorFloors.Floor(room, seed);
+    public static PixelCanvas Floor(RoomType room, SurfaceLook look)
+        => InteriorFloorStyles.Floor(room, look);
 
     /// <summary>Paints an interior door, 36 x 56 including its frame, closed or open.</summary>
     public static PixelCanvas Door(int seed, bool open)

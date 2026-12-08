@@ -11,8 +11,15 @@ public sealed partial class SkylineRank : Node2D
 
     private readonly int rank;
 
-    public SkylineRank(float width, int seed, int rank, float factor)
+    private readonly District district;
+
+    private readonly List<(Rect2 Rect, bool Warm)> lit = [];
+
+    private LitWindowLayer? lights;
+
+    public SkylineRank(float width, int seed, int rank, float factor, District district)
     {
+        this.district = district;
         this.rank = rank;
         this.factor = factor;
         LightMask = 2;
@@ -22,13 +29,32 @@ public sealed partial class SkylineRank : Node2D
         TowerKind last = TowerKind.Slab;
         while (x < end)
         {
-            TowerKind kind = Choose(random, last);
+            TowerKind kind = Choose(random, last, district);
             last = kind;
             float w = Math.Max(MinWidth(kind), random.Range(rank == 0 ? 40f : 36f, rank == 0 ? 90f : 84f));
-            float height = random.Range(rank == 0 ? 56f : 84f, rank == 0 ? 92f : 118f);
+            float height = random.Range(rank == 0 ? 56f : 84f, rank == 0 ? 92f : 118f) * SkylineStyle.HeightScale(district);
             if (kind == TowerKind.Factory)
             {
                 height *= 0.55f;
+            }
+            else if (kind is TowerKind.House or TowerKind.Masts or TowerKind.Hangar)
+            {
+                height = random.Range(rank == 0 ? 22f : 30f, rank == 0 ? 34f : 46f);
+                w = Math.Max(w, kind == TowerKind.Hangar ? 80f : 56f);
+            }
+            else if (kind == TowerKind.Stack)
+            {
+                w = random.Range(14f, 20f);
+                height = random.Range(rank == 0 ? 60f : 84f, rank == 0 ? 90f : 120f);
+            }
+            else if (kind == TowerKind.Crane)
+            {
+                w = Math.Max(w, 60f);
+                height = random.Range(rank == 0 ? 52f : 70f, rank == 0 ? 78f : 104f);
+            }
+            else if (kind is TowerKind.Spire or TowerKind.Hospital or TowerKind.Dome)
+            {
+                w = Math.Max(w, kind == TowerKind.Spire ? 34f : 50f);
             }
             else if (kind == TowerKind.Clock)
             {
@@ -46,9 +72,30 @@ public sealed partial class SkylineRank : Node2D
 
     public override void _Draw()
     {
+        lit.Clear();
         foreach (Tower tower in towers)
         {
             DrawTower(tower);
+        }
+
+        if (lights == null)
+        {
+            lights = new LitWindowLayer(lit) { LightMask = 2 };
+            AddChild(lights);
+        }
+        else
+        {
+            lights.QueueRedraw();
+        }
+    }
+
+    /// <summary>Sets how strongly the windows are lit, from 0 by day to 1 at night, and undoes the tint of the parent so they keep their own colours.</summary>
+    public void SetNight(float weight, Color tint)
+    {
+        if (lights != null)
+        {
+            lights.Visible = weight > 0.02f;
+            lights.Modulate = new Color(1f / Math.Max(0.05f, tint.R), 1f / Math.Max(0.05f, tint.G), 1f / Math.Max(0.05f, tint.B), weight);
         }
     }
 
@@ -60,14 +107,13 @@ public sealed partial class SkylineRank : Node2D
             _ => 0f,
         };
 
-    private static TowerKind Choose(SeededRandom random, TowerKind last)
+    private static TowerKind Choose(SeededRandom random, TowerKind last, District district)
     {
-        float[] weights = [3f, 2f, 1.4f, 1.1f, 1.1f, 0.6f, 1.5f, 0.8f, 0.7f];
-        TowerKind kind = kinds[random.Weighted(weights)];
+        TowerKind kind = kinds[random.Weighted(SkylineStyle.Weights(district))];
         return kind == last && kind != TowerKind.Slab ? TowerKind.Slab : kind;
     }
 
-    private static Color Grey(float value)
+    internal static Color Grey(float value)
         => new(value, value, value);
 
     private void Block(float x, float top, float w, float height, float shade)
@@ -92,13 +138,12 @@ public sealed partial class SkylineRank : Node2D
                 }
 
                 float tone = shade * (random.Chance(0.12f) ? 0.95f : 0.62f);
-                if (style == 1)
+                Rect2 pane = style == 1 ? new Rect2(wx, wy, 2, 7) : new Rect2(wx, wy, 3, 4);
+                DrawRect(pane, Grey(tone));
+                int hash = ((int)wx * 73856093) ^ ((int)wy * 19349663) ^ (rank * 83492791);
+                if ((hash & 0x7fffffff) % 100 < SkylineStyle.LitPercent(district))
                 {
-                    DrawRect(new Rect2(wx, wy, 2, 7), Grey(tone));
-                }
-                else
-                {
-                    DrawRect(new Rect2(wx, wy, 3, 4), Grey(tone));
+                    lit.Add((pane, ((hash >> 8) & 3) != 0));
                 }
             }
         }
@@ -215,6 +260,9 @@ public sealed partial class SkylineRank : Node2D
                 DrawRect(new Rect2(mid, top + 20, 1, 5), Grey(shade * 0.5f));
                 DrawRect(new Rect2(mid, top + 24, 3, 1), Grey(shade * 0.5f));
                 Windows(random, x, top + 36, w, shade, 0);
+                break;
+            case TowerKind.House or TowerKind.Spire or TowerKind.Crane or TowerKind.Masts or TowerKind.Hangar or TowerKind.Hospital or TowerKind.Dome or TowerKind.Stack:
+                DrawCustom(tower, random, shade, x, w, top, height, mid);
                 break;
             default:
                 Block(x, top, w, height, shade);

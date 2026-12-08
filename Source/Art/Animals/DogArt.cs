@@ -15,25 +15,28 @@ public static class DogArt
     /// <summary>The y of the point that stands on the ground.</summary>
     public static readonly int FeetY = 30;
 
-    private static readonly Dictionary<DogBreed, DogFrames> cache = [];
+    private static readonly Dictionary<(DogBreed, int), DogFrames> cache = [];
+
+    /// <summary>The number of coat colourings a breed comes in, from <see cref="DogPalette.Of(DogBreed, int)"/>.</summary>
+    public static readonly int Coats = 5;
 
     /// <summary>Returns the frames of a breed, painted the first time.</summary>
-    public static DogFrames Frames(DogBreed breed)
+    public static DogFrames Frames(DogBreed breed, int coat = 0)
     {
-        if (!cache.TryGetValue(breed, out DogFrames? frames))
+        if (!cache.TryGetValue((breed, coat), out DogFrames? frames))
         {
-            frames = Build(breed);
-            cache[breed] = frames;
+            frames = Build(breed, coat);
+            cache[(breed, coat)] = frames;
         }
 
         return frames;
     }
 
     /// <summary>Paints one frame.</summary>
-    public static PixelCanvas Paint(DogBreed breed, DogPose pose)
+    public static PixelCanvas Paint(DogBreed breed, DogPose pose, int coat = 0)
     {
         PixelCanvas c = new(Width, Height);
-        DogPalette p = DogPalette.Of(breed);
+        DogPalette p = DogPalette.Of(breed, coat);
         if (pose.Lie)
         {
             Lying(c, p);
@@ -51,10 +54,10 @@ public static class DogArt
         return c;
     }
 
-    private static DogFrames Build(DogBreed breed)
+    private static DogFrames Build(DogBreed breed, int coat)
     {
         Texture2D Make(DogPose pose)
-            => Paint(breed, pose).ToTexture();
+            => Paint(breed, pose, coat).ToTexture();
 
         return new DogFrames
         {

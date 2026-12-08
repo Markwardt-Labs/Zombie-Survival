@@ -36,6 +36,9 @@ public sealed class SurvivorRoster(CampaignState campaign)
     /// <summary>The extra survivors the base holds once the food source is connected.</summary>
     public static readonly int FoodCapacity = 3;
 
+    /// <summary>The extra survivors the Bunk Room holds.</summary>
+    public static readonly int BunkCapacity = 2;
+
     private static readonly string[] mealOrder = ["beans", "bar", "soda", "water"];
 
     private readonly List<SurvivorMember> members = [];
@@ -59,7 +62,7 @@ public sealed class SurvivorRoster(CampaignState campaign)
     public int SpecialistCount => members.Count(m => m.Specialist != null);
 
     /// <summary>Gets how many survivors the base can feed: a few to begin with, more with the food source and one per claimed outpost.</summary>
-    public int Capacity => BaseCapacity + (campaign.IsConnected(SourceKind.Food) ? FoodCapacity : 0) + campaign.Outposts.Count;
+    public int Capacity => BaseCapacity + (campaign.IsConnected(SourceKind.Food) ? FoodCapacity : 0) + campaign.Outposts.Count + (campaign.HasProject(BaseProjects.BunkRoom) ? BunkCapacity : 0);
 
     public bool IsFull => RegularCount >= Capacity;
 

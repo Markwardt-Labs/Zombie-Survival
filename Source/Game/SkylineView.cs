@@ -13,13 +13,13 @@ public sealed partial class SkylineView : Node2D
 
     private readonly List<SkylineRank> ranks = [];
 
-    public SkylineView(float width, int seed)
+    public SkylineView(float width, int seed, District district)
     {
         ZIndex = -3;
         TextureFilter = TextureFilterEnum.Nearest;
         for (int rank = ParallaxFactors.Towers.Length - 1; rank >= 0; rank--)
         {
-            SkylineRank node = new(width, seed, rank, ParallaxFactors.Towers[rank]);
+            SkylineRank node = new(width, seed, rank, ParallaxFactors.Towers[rank], district);
             ranks.Add(node);
             AddChild(node);
         }
@@ -31,6 +31,12 @@ public sealed partial class SkylineView : Node2D
         (SkyPhase a, SkyPhase b, float t) = cycle.Sky;
         Color tint = haze[(int)a].Lerp(haze[(int)b], t);
         Modulate = new Color(tint.R / Math.Max(0.05f, ambient.R), tint.G / Math.Max(0.05f, ambient.G), tint.B / Math.Max(0.05f, ambient.B));
+        float[] dark = [1f, 0.3f, 0f, 0.65f];
+        float night = Mathf.Lerp(dark[(int)a], dark[(int)b], t);
+        foreach (SkylineRank rank in ranks)
+        {
+            rank.SetNight(night, tint);
+        }
     }
 
     /// <summary>Scrolls every rank for the camera's centre x.</summary>

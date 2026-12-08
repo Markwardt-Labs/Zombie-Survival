@@ -50,13 +50,22 @@ public sealed record SurvivorLook
 
     public int Headwear { get; init; }
 
-    /// <summary>Gets the worn extra: 0 none, 1 goggles, 2 hard hat, 3 helmet, 4 bandana, 5 glasses. It is not part of the character editor.</summary>
+    /// <summary>The accessory id of glasses; 5 is the trader's hat, so glasses use their own id.</summary>
+    public static readonly int GlassesAccessory = 6;
+
+    /// <summary>The highest accessory id: 6 glasses, 7 straw hat, 8 peaked cap, 9 hood, 10 headset.</summary>
+    public static readonly int MaxAccessory = 10;
+
+    /// <summary>The highest vest id: 1 to 7 armor, 8 to 12 zombie district wear, 13 to 26 character garments (apron, leather apron, lab coat, cardigan, coveralls, robe, uniform, tracksuit, trench coat, hooded coat, shawl, scarf, tailor's tape, bar apron).</summary>
+    public static readonly int MaxVest = 26;
+
+    /// <summary>Gets the worn extra: 0 none, 1 goggles, 2 hard hat, 3 helmet, 4 bandana, 5 the trader's hat, 6 glasses, 7 straw hat, 8 peaked cap, 9 hood, 10 headset. It is not part of the character editor.</summary>
     public int Accessory { get; init; }
 
     /// <summary>Gets the helmet worn over the head, from the worn armor: 0 none, 1 bike helmet, 2 hockey mask, 3 riot helmet. It is not part of the character editor or the saved appearance.</summary>
     public int Helmet { get; init; }
 
-    /// <summary>Gets the vest or jacket worn over the body, from the worn armor: 0 none, 1 to 7 as in <see cref="ArmorRules"/>. It is not part of the character editor or the saved appearance.</summary>
+    /// <summary>Gets the vest, jacket or garment worn over the body: 0 none, 1 to 7 as in <see cref="ArmorRules"/>, 13 and up the garments of characters (see <see cref="MaxVest"/>). It is not part of the character editor or the saved appearance, and ids only ever grow so old saved looks stay valid.</summary>
     public int Vest { get; init; }
 
     /// <summary>Gets the pack carried on the back: 0 none, 1 backpack, 2 satchel with a bedroll. It is not part of the character editor.</summary>
@@ -82,12 +91,16 @@ public sealed record SurvivorLook
     private SurvivorLook WithExtras()
     {
         SeededRandom extra = SeededRandom.From((Shirt * 31) + (Pant * 17) + (HairStyle * 7) + (HairColor * 3) + Skin + 1, 18);
-        return this with
+        int accessory = extra.Chance(0.16f) ? GlassesAccessory : 0;
+        int vest = extra.Chance(0.26f) ? new[] { 1, 3, 2, 5 }[extra.Int(0, 4)] : 0;
+        int pack = extra.Chance(0.22f) ? extra.Int(1, 3) : 0;
+        int garment = new[] { 16, 17, 20, 21, 22, 15, 19 }[extra.Int(0, 7)];
+        if (extra.Chance(vest > 0 ? 0.3f : 0.1f))
         {
-            Accessory = extra.Chance(0.16f) ? 5 : 0,
-            Vest = extra.Chance(0.26f) ? new[] { 1, 3, 2, 5 }[extra.Int(0, 4)] : 0,
-            Pack = extra.Chance(0.22f) ? extra.Int(1, 3) : 0,
-        };
+            vest = garment;
+        }
+
+        return this with { Accessory = accessory, Vest = vest, Pack = pack };
     }
 
     /// <summary>Returns the look with every choice brought into its valid range.</summary>
@@ -124,9 +137,9 @@ public sealed record SurvivorLook
             Skin = parts[4],
             Headwear = parts[5],
             Female = parts.Length > 6 && parts[6] == 1,
-            Accessory = parts.Length > 7 ? Math.Clamp(parts[7], 0, 5) : 0,
+            Accessory = parts.Length > 7 ? Math.Clamp(parts[7], 0, MaxAccessory) : 0,
             Helmet = parts.Length > 9 ? Math.Clamp(parts[8], 0, 3) : 0,
-            Vest = parts.Length > 9 ? Math.Clamp(parts[9], 0, 7) : 0,
+            Vest = parts.Length > 9 ? Math.Clamp(parts[9], 0, MaxVest) : 0,
             Pack = parts.Length > 10 ? Math.Clamp(parts[10], 0, 2) : 0,
         }.Normalized();
     }

@@ -13,6 +13,8 @@ public sealed partial class GameWorld : Node2D
 
     private readonly Camera2D camera = new();
 
+    private Vector2 cameraSmooth;
+
     private readonly List<ZombieActor> emptyZombies = [];
 
     private bool built;
@@ -166,6 +168,7 @@ public sealed partial class GameWorld : Node2D
         TickWorldEvents(dt);
         TickEncounters(dt);
         TickContracts(dt);
+        TickFieldItems(dt);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -367,8 +370,10 @@ public sealed partial class GameWorld : Node2D
             _ => CameraRules.Target(zone.Width, zone.Height, Local.Position, CameraRules.ViewSize, CameraRules.RoomLift),
         };
 
-        Vector2 current = camera.Position;
-        Vector2 next = current.DistanceTo(target) > 400 ? target : current.Lerp(target, Math.Min(1f, dt * 9f));
+        // Anything that moved the camera itself (a zone change) wins over the smoothed centre.
+        Vector2 current = camera.Position.DistanceTo(cameraSmooth.Round()) > 1f ? camera.Position : cameraSmooth;
+        Vector2 next = CameraRules.Step(current, target, dt);
+        cameraSmooth = next;
         Vector2 shake = Vector2.Zero;
         if (shakeTime > 0f)
         {

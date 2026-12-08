@@ -458,7 +458,7 @@ public partial class GameWorld
         }
 
         ItemDef def = stack.Def;
-        if (TryUseTradeItem(def, slot) || TryUseCombatItem(def, slot) || TryUseForageItem(def, slot))
+        if (TryUseTradeItem(def, slot) || TryUseCombatItem(def, slot) || TryUseForageItem(def, slot) || TryUseFieldItem(def, slot))
         {
             return;
         }
@@ -483,9 +483,9 @@ public partial class GameWorld
             Local.Bag.TakeOne(slot);
             ApplyUseEffects(def.Id);
             int medicine = Skills.Level(SkillKind.Medicine);
-            Local.Heal(def.Heal * Campaign.HealMultiplier * Illness.HealFactor * SkillRules.Heal(medicine));
+            Local.Heal(def.Heal * Campaign.HealMultiplier * Illness.HealFactor * SkillRules.Heal(medicine) * GearRules.FoodHeal(def.Id, Local.Bag.CountOf));
             Local.Stamina = Math.Min(PlayerActor.MaxStamina, Local.Stamina + def.Stamina + (def.Kind == ItemKind.Medicine ? SkillRules.MedicineStamina(medicine) : 0f));
-            PlaySound("pickup", Local.Position, Local.Zone, 0.6f);
+            PlaySound(def.Kind == ItemKind.Medicine ? "bandage" : "pickup", Local.Position, Local.Zone, 0.6f);
             if (def.Kind == ItemKind.Medicine)
             {
                 GrantXp(SkillKind.Medicine, SkillRules.MedicineXp);
@@ -572,7 +572,7 @@ public partial class GameWorld
             return;
         }
 
-        if (!Local.Bag.Remove("scrap", 2))
+        if (!Local.Bag.Remove("scrap", FieldRules.BenchScrap(HasRepairRack)))
         {
             return;
         }

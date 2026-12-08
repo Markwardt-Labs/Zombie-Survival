@@ -37,7 +37,7 @@ public partial class GameWorld
             return;
         }
 
-        if (job.Kind == ContractKind.Fetch)
+        if (ContractRules.CarriesItems(job.Kind))
         {
             DebugGive(job.Item, job.Count);
         }

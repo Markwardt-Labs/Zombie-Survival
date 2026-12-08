@@ -27,7 +27,7 @@ public sealed class Contract
     /// <summary>Gets or sets the encoded look of the survivor an escort walks.</summary>
     public string Look { get; set; } = string.Empty;
 
-    /// <summary>Gets or sets the places of a survey or the wreck of a salvage.</summary>
+    /// <summary>Gets or sets the places of a survey, the wreck of a salvage, the satchel of a recovery or the spot of a hold.</summary>
     public List<ContractSpot> Spots { get; set; } = [];
 
     /// <summary>Gets or sets the seconds left to finish a taken job.</summary>
@@ -48,14 +48,14 @@ public sealed class Contract
     [JsonIgnore]
     public int Goal => Kind switch
     {
-        ContractKind.Clear or ContractKind.Fetch => Math.Max(1, Count),
+        ContractKind.Clear or ContractKind.Fetch or ContractKind.Rush or ContractKind.Hold or ContractKind.Sweep => Math.Max(1, Count),
         ContractKind.Survey => Math.Max(1, Spots.Count),
         _ => 1,
     };
 
     /// <summary>Gets whether the job is done as far as the world can tell. A fetch is never ready by itself: the bag of whoever hands it in is counted.</summary>
     [JsonIgnore]
-    public bool Ready => Kind != ContractKind.Fetch && Progress >= Goal;
+    public bool Ready => !ContractRules.CarriesItems(Kind) && Progress >= Goal;
 
     /// <summary>Returns a copy.</summary>
     public Contract Copy()

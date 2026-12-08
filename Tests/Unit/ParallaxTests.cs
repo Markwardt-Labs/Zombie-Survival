@@ -21,8 +21,8 @@ public class ParallaxTests(Node testScene) : TestClass(testScene)
     [Test]
     public void LayersSlideAtTheirFractionOfTheCameraSpeed()
     {
-        SkylineRank near = new(6000f, 3, 0, ParallaxFactors.Towers[0]);
-        SkylineRank far = new(6000f, 3, 1, ParallaxFactors.Towers[1]);
+        SkylineRank near = new(6000f, 3, 0, ParallaxFactors.Towers[0], District.Downtown);
+        SkylineRank far = new(6000f, 3, 1, ParallaxFactors.Towers[1], District.Downtown);
         near.Follow(1000f);
         far.Follow(1000f);
         float nearScreen = near.Position.X - 1000f;

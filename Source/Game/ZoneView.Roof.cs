@@ -9,9 +9,9 @@ public sealed partial class ZoneView
 
     private void BuildRoof()
     {
-        sky = new SkyView(Zone.Width);
+        sky = new SkyView(Zone.Width, Zone.District);
         AddChild(sky);
-        skyline = new SkylineView(Zone.Width, Zone.Seed) { Position = new Vector2(0f, -roofSkylineLift) };
+        skyline = new SkylineView(Zone.Width, Zone.Seed, Zone.District) { Position = new Vector2(0f, -roofSkylineLift) };
         AddChild(skyline);
         AddChild(new DrawLayer(PaintRoof, -2));
         AddChild(Entities);

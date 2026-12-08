@@ -19,4 +19,16 @@ public static class CameraRules
     /// <summary>Returns the camera centre for a player in a zone, following on both axes. The lift moves the centre above the player before the edges are applied.</summary>
     public static Vector2 Target(float zoneWidth, float zoneHeight, Vector2 player, Vector2 viewSize, float lift = 0f)
         => new(Axis(zoneWidth, player.X, viewSize.X), Axis(zoneHeight, player.Y - lift, viewSize.Y));
+
+    /// <summary>Returns the next camera centre: it jumps to a target farther than 400 pixels away and otherwise eases toward it, settling on it once it is within a quarter pixel. The centre is kept as a float and only the shown position is rounded, so a slow follow never stalls a few pixels short of its target.</summary>
+    public static Vector2 Step(Vector2 current, Vector2 target, float dt)
+    {
+        float distance = current.DistanceTo(target);
+        if (distance > 400f || distance < 0.25f)
+        {
+            return target;
+        }
+
+        return current.Lerp(target, Math.Min(1f, dt * 9f));
+    }
 }

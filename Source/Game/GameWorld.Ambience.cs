@@ -134,7 +134,12 @@ public partial class GameWorld
 
         bool running = Local.Sprinting;
         stepTimer = running ? AccentPlan.RunStep : AccentPlan.WalkStep;
-        PlaySound(AccentPlan.Step(zone.Kind, zone.Access, zone.District), Local.Position, Local.Zone, AccentPlan.StepVolume(running, SkillNoise));
+        string step = AccentPlan.Step(zone.Kind, zone.Access, zone.District);
+        PlaySound(step, Local.Position, Local.Zone, AccentPlan.StepVolume(running, SkillNoise));
+        if (AccentPlan.StepDust(running, step, WorldEventPlan.Rains(eventKind)))
+        {
+            SpawnFxLocal(Local.Zone, Local.Position + new Vector2(Local.FacingRight ? -4f : 4f, -1f), FxKind.Puff);
+        }
     }
 
     private void TickAccents(float dt, ZoneInfo zone, bool storm)
@@ -186,7 +191,7 @@ public partial class GameWorld
                 lightningFlash = 0.2f;
             }
             float volume = kind switch { ZoneKind.Street or ZoneKind.Yard or ZoneKind.Roof => 0.8f, ZoneKind.Room => 0.4f, _ => 0.15f };
-            PlayCue("thunder", volume);
+            PlayCue(ambienceRandom.Int(0, 3) switch { 0 => "thunder", 1 => "thunder_b", _ => "thunder_c" }, volume);
         }
     }
 }

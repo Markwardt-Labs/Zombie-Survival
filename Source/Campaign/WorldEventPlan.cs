@@ -23,6 +23,14 @@ public static class WorldEventPlan
 
     public static readonly float ThunderstormSeconds = 150f;
 
+    public static readonly float PowerOutageSeconds = 270f;
+
+    /// <summary>The most strays a dog pack leaves in the streets at once.</summary>
+    public static readonly int MaxPackDogs = 3;
+
+    /// <summary>The seconds the strays of a dog pack stay before they wander off.</summary>
+    public static readonly float PackSeconds = 600f;
+
     /// <summary>Returns the seconds to wait after an event, between four and nine minutes, from a roll between zero and one.</summary>
     public static float Cooldown(float roll)
         => Mathf.Lerp(MinCooldown, MaxCooldown, Math.Clamp(roll, 0f, 1f));
@@ -38,6 +46,7 @@ public static class WorldEventPlan
             WorldEventKind.Fog => FogSeconds,
             WorldEventKind.Heatwave => HeatwaveSeconds,
             WorldEventKind.Thunderstorm => ThunderstormSeconds,
+            WorldEventKind.PowerOutage => PowerOutageSeconds,
             _ => 0f,
         };
 
@@ -85,6 +94,13 @@ public static class WorldEventPlan
             list.Add((WorldEventKind.Thunderstorm, 1.4f));
             list.Add((WorldEventKind.Airdrop, 1.6f * (district == District.Military ? 1.8f : 1f)));
             list.Add((WorldEventKind.Refugees, district <= District.Midtown ? 1.8f : 0.9f));
+            list.Add((WorldEventKind.DogPack, district >= District.Midtown ? 1.5f : 0.7f));
+            list.Add((WorldEventKind.PowerOutage, district >= District.Downtown ? 1.6f : 1f));
+        }
+
+        if (group >= 3 && !night)
+        {
+            list.Add((WorldEventKind.TradersCaravan, 1.2f));
         }
 
         return list;
@@ -141,6 +157,7 @@ public static class WorldEventPlan
             WorldEventKind.ColdSnap => 0.08f,
             WorldEventKind.Fog => 0.14f,
             WorldEventKind.Thunderstorm => 0.4f,
+            WorldEventKind.PowerOutage => 0.2f,
             _ => 0f,
         };
 
@@ -154,6 +171,7 @@ public static class WorldEventPlan
             WorldEventKind.Fog => new Color(0.84f, 0.87f, 0.9f),
             WorldEventKind.Heatwave => new Color(1f, 0.92f, 0.8f),
             WorldEventKind.Thunderstorm => new Color(0.68f, 0.74f, 0.9f),
+            WorldEventKind.PowerOutage => new Color(0.84f, 0.86f, 0.96f),
             _ => Colors.White,
         };
 
@@ -163,7 +181,15 @@ public static class WorldEventPlan
 
     /// <summary>Returns whether a kind is weather that tints and darkens the light.</summary>
     public static bool IsWeather(WorldEventKind kind)
-        => kind is WorldEventKind.Storm or WorldEventKind.Blackout or WorldEventKind.ColdSnap or WorldEventKind.Fog or WorldEventKind.Heatwave or WorldEventKind.Thunderstorm;
+        => kind is WorldEventKind.Storm or WorldEventKind.Blackout or WorldEventKind.ColdSnap or WorldEventKind.Fog or WorldEventKind.Heatwave or WorldEventKind.Thunderstorm or WorldEventKind.PowerOutage;
+
+    /// <summary>Returns whether the electric fence has power: always, but during a power outage only with a generator at the base.</summary>
+    public static bool FencePowered(WorldEventKind kind, bool generator)
+        => kind != WorldEventKind.PowerOutage || generator;
+
+    /// <summary>Returns the seconds a trader stays: a caravan stays half as long again.</summary>
+    public static float TraderStay(bool caravan)
+        => TradeRules.VisitSeconds * (caravan ? 1.5f : 1f);
 
     /// <summary>Returns how the stuff an airdrop holds depends on its variant: 0 medicine, 1 arms, 2 food and water, 3 tools and parts.</summary>
     public static string AirdropName(int variant)

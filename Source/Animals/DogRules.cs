@@ -80,7 +80,7 @@ public static class DogRules
     /// <summary>The defense a dog at the base adds to the raid defense while it is fed and on its feet.</summary>
     public static readonly int GuardDefense = 1;
 
-    private static readonly string[] food = ["fish", "rabbit", "beans", "fruit", "jerky", "soup", "cookedfish", "cookedrabbit", "meal"];
+    private static readonly string[] food = ["dogbiscuit", "fish", "rabbit", "beans", "fruit", "jerky", "soup", "cookedfish", "cookedrabbit", "meal"];
 
     private static readonly string[] names = ["Rex", "Scout", "Duke", "Bella", "Ghost", "Biscuit", "Tank", "Pepper", "Ranger", "Juno", "Moose", "Ash", "Sarge", "Maple", "Bandit", "Clover"];
 
@@ -131,6 +131,10 @@ public static class DogRules
     public static int Defense(int guards)
         => Math.Clamp(guards, 0, MaxAtBase) * GuardDefense;
 
+    /// <summary>Returns the defense that the dogs at the base add; with a kennel every guard dog counts for twice as much.</summary>
+    public static int Defense(int guards, bool kennel)
+        => Defense(guards) * (kennel ? 2 : 1);
+
     /// <summary>Returns whether a dog may bark now: not while the cooldown runs, and never when hungry, put down or running from a fight.</summary>
     public static bool MayBark(float cooldownLeft, bool hungry, bool down, bool fleeing)
         => cooldownLeft <= 0f && !hungry && !down && !fleeing;
@@ -142,6 +146,10 @@ public static class DogRules
     /// <summary>Returns the breed of a stray from its seed.</summary>
     public static DogBreed BreedFor(int seed)
         => (DogBreed)SeededRandom.From(seed, 8001).Int(0, Enum.GetValues<DogBreed>().Length);
+
+    /// <summary>Returns the coat colouring of a dog from its id, so every peer paints the same dog.</summary>
+    public static int CoatFor(int id)
+        => SeededRandom.From(id, 8002).Int(0, DogArt.Coats);
 
     /// <summary>Returns the name a stray gets, from its seed.</summary>
     public static string NameFor(int seed)

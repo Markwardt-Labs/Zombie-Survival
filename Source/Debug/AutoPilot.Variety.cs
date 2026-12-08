@@ -44,8 +44,13 @@ public partial class AutoPilot
 
                 break;
             default:
-                GD.Print($"variety gallery: unknown part {part}");
-                return;
+                if (!AddSurfaceItems(part, items) && !AddWorldItems(part, items))
+                {
+                    GD.Print($"variety gallery: unknown part {part}");
+                    return;
+                }
+
+                break;
         }
 
         int width = int.Parse(arguments.GetValueOrDefault("width", "1600"), System.Globalization.CultureInfo.InvariantCulture);

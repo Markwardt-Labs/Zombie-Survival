@@ -5,6 +5,11 @@ public sealed partial class ModalPanel : Control
 {
     private static readonly float screenMargin = 8f;
 
+    /// <summary>The smallest scale a panel is shrunk to for width. Taller content scrolls instead of shrinking, and wider content scrolls sideways below this.</summary>
+    public static readonly float MinimumScale = 0.85f;
+
+    private static readonly float minimumScrollHeight = 80f;
+
     private readonly Func<ModalPanel, Control> build;
 
     private readonly string title;
@@ -12,6 +17,8 @@ public sealed partial class ModalPanel : Control
     private readonly PanelContainer frame = UiKit.Frame(16);
 
     private readonly VBoxContainer layout = new();
+
+    private readonly ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Auto, VerticalScrollMode = ScrollContainer.ScrollMode.Auto };
 
     private Control? content;
 
@@ -38,6 +45,8 @@ public sealed partial class ModalPanel : Control
         header.AddChild(UiKit.Button("Close", close, 56, 22));
         layout.AddChild(header);
         layout.AddChild(new HSeparator());
+        scroll.FollowFocus = true;
+        layout.AddChild(scroll);
         Refresh();
     }
 
@@ -49,6 +58,12 @@ public sealed partial class ModalPanel : Control
 
     /// <summary>Gets how many pixels taller the panel wants to be than the screen allows at its own size, or zero when it fits; the panel is drawn smaller than the interface scale when it does not.</summary>
     public float Overflow => Math.Max(0f, frame.GetCombinedMinimumSize().Y - (Size.Y - screenMargin));
+
+    /// <summary>Gets the scale the frame is drawn at inside the interface, between <see cref="MinimumScale"/> and one.</summary>
+    public float FrameScale => frame.Scale.X;
+
+    /// <summary>Gets whether the content is taller than the room it has, so it scrolls.</summary>
+    public bool Scrolls => content != null && content.GetCombinedMinimumSize().Y > scroll.CustomMinimumSize.Y + 0.5f;
 
     /// <summary>Gets where the frame is drawn in the view, in base canvas units, after scaling.</summary>
     public Rect2 ShownRect
@@ -62,9 +77,16 @@ public sealed partial class ModalPanel : Control
         }
     }
 
-    /// <summary>Returns the scale that makes a panel of a size fit an interface of a size (<see cref="InterfaceLayer.Logical"/>), never above one. The interface size setting is applied to the whole interface layer, so a panel only shrinks below it.</summary>
+    /// <summary>Returns the scale that makes a panel of a size fit an interface of a size (<see cref="InterfaceLayer.Logical"/>), never above one and never below <see cref="MinimumScale"/>. The interface size setting is applied to the whole interface layer, so a panel only shrinks below it.</summary>
     public static float FitScale(Vector2 panel, Vector2 screen)
-        => UiScale.PanelScale(panel, screen, 1f, screenMargin);
+        => Math.Max(MinimumScale, UiScale.PanelScale(panel, screen, 1f, screenMargin));
+
+    /// <summary>Returns the height the scrolling content area gets: all it wants when the panel fits, otherwise what is left of the interface height under the header, never under a small minimum.</summary>
+    public static float ScrollRoom(float contentHeight, float chromeHeight, float screenHeight, float scale)
+    {
+        float room = ((screenHeight - screenMargin) / Math.Max(0.01f, scale)) - chromeHeight;
+        return room >= contentHeight ? contentHeight : Math.Max(room, Math.Min(contentHeight, minimumScrollHeight));
+    }
 
     public override void _Process(double delta)
     {
@@ -75,7 +97,7 @@ public sealed partial class ModalPanel : Control
         }
 
         Vector2 size = frame.GetCombinedMinimumSize();
-        float scale = FitScale(size, screen);
+        float scale = FitContent(screen) ?? FitScale(size, screen);
         frame.Scale = new Vector2(scale, scale);
         if (!Mathf.IsEqualApprox(scale, 1f))
         {
@@ -84,16 +106,39 @@ public sealed partial class ModalPanel : Control
         }
     }
 
-    /// <summary>Rebuilds the content from current state.</summary>
+    /// <summary>Rebuilds the content from current state, keeping the scroll position.</summary>
     public void Refresh()
     {
+        int position = scroll.ScrollVertical;
         if (content != null)
         {
-            layout.RemoveChild(content);
+            scroll.RemoveChild(content);
             content.QueueFree();
         }
 
         content = build(this);
-        layout.AddChild(content);
+        content.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        scroll.AddChild(content);
+        scroll.CustomMinimumSize = new Vector2(0f, scroll.CustomMinimumSize.Y);
+        Callable.From(() => scroll.ScrollVertical = position).CallDeferred();
+    }
+
+    // Tall content scrolls inside the frame at the chosen scale instead of shrinking the whole panel; only width shrinks it, down to the minimum scale.
+    private float? FitContent(Vector2 screen)
+    {
+        if (content == null)
+        {
+            return null;
+        }
+
+        Vector2 want = content.GetCombinedMinimumSize();
+        float chromeY = frame.GetCombinedMinimumSize().Y - scroll.GetCombinedMinimumSize().Y;
+        float chromeX = frame.GetCombinedMinimumSize().X - scroll.GetCombinedMinimumSize().X;
+        float scale = FitScale(new Vector2(want.X + chromeX, 1f), screen);
+        float room = ScrollRoom(want.Y, chromeY, screen.Y, scale);
+        float roomX = Math.Max(120f, ((screen.X - screenMargin) / scale) - chromeX);
+        // Whole pixels, so the measured chrome cannot drift from frame to frame.
+        scroll.CustomMinimumSize = new Vector2(MathF.Floor(Math.Min(want.X + (room < want.Y ? 10f : 0f), roomX)), MathF.Floor(room));
+        return scale;
     }
 }

@@ -76,7 +76,7 @@ public static partial class ItemIcons
                 Flashlight(c);
                 break;
             default:
-                if (!Extended(c, itemId) && !Heavy(c, itemId) && !DistrictItem(c, itemId) && !PaperItem(c, itemId) && !TradeItem(c, itemId) && !TrapItem(c, itemId) && !CombatItem(c, itemId) && !ForageItem(c, itemId) && !VarietyItem(c, itemId))
+                if (!Extended(c, itemId) && !Heavy(c, itemId) && !DistrictItem(c, itemId) && !PaperItem(c, itemId) && !TradeItem(c, itemId) && !TrapItem(c, itemId) && !CombatItem(c, itemId) && !ForageItem(c, itemId) && !VarietyItem(c, itemId) && !FieldItem(c, itemId))
                 {
                     Unknown(c);
                 }

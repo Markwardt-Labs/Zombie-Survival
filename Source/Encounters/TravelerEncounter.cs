@@ -14,6 +14,9 @@ public sealed class TravelerEncounter : EncounterBase
     public override string Name => "Stranded traveler";
 
     /// <inheritdoc />
+    protected override bool OnRoad => true;
+
+    /// <inheritdoc />
     public override float Weight(District district)
         => district switch
         {

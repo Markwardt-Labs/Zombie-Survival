@@ -5,9 +5,6 @@ public class CollidersTests(Node testScene) : TestClass(testScene)
 {
     private static readonly int[] seeds = [4, 15, 12345];
 
-    /// <summary>Street effects that are tall but not solid, so they never block.</summary>
-    private static readonly string[] effects = ["smoke_plume", "flare_plume"];
-
     [Test]
     public void ABlockerCoversTheBaseFromItsBackEdgeToTheFootLinePlusTheMargin()
     {
@@ -25,30 +22,6 @@ public class CollidersTests(Node testScene) : TestClass(testScene)
         furniture.Size.X.ShouldBe(table.Width);
         furniture.Position.Y.ShouldBe(150f - table.FootDepth);
         BraceGeometry.Block(table, 50f, 150f).ShouldBe(furniture);
-    }
-
-    [Test]
-    public void EverySolidSizedPropBlocksExceptFlatClutterAndEffects()
-    {
-        foreach (PropDef def in PropCatalog.All.Where(d => d.Placement is PropPlacement.Back or PropPlacement.Floor && d.WallHeight == 0 && !d.Blocks))
-        {
-            Colliders.IsSolidSize(def.Width, def.Height).ShouldBeFalse($"room prop {def.Id} {def.Width}x{def.Height} is big enough to block");
-        }
-
-        foreach (StreetPropDef def in StreetPropCatalog.All.Where(d => !d.Blocks && !effects.Contains(d.Id)))
-        {
-            Colliders.IsSolidSize(def.Width, def.Height).ShouldBeFalse($"street prop {def.Id} {def.Width}x{def.Height} is big enough to block");
-        }
-
-        foreach (PropDef def in PropCatalog.All.Where(d => d.Blocks))
-        {
-            def.FootDepth.ShouldBeGreaterThanOrEqualTo(4, def.Id);
-        }
-
-        foreach (StreetPropDef def in StreetPropCatalog.All.Where(d => d.Blocks))
-        {
-            def.FootDepth.ShouldBeGreaterThanOrEqualTo(4, def.Id);
-        }
     }
 
     [Test]

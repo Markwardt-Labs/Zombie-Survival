@@ -358,7 +358,6 @@ public partial class GameWorld
     private void MarkSearched(int zoneId, int containerId)
     {
         searchedSet.Add(ContainerKey(zoneId, containerId));
-        RefreshSearchedLook(zoneId, containerId);
     }
 
     /// <summary>Uses or equips the item in a bag slot.</summary>

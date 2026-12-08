@@ -30,6 +30,7 @@ public partial class GameWorld
             return;
         }
 
+        RefreshEncounterBlocks();
         if (IsHost && encounterServices != null)
         {
             foreach (int zone in Players.Values.Where(p => !p.Dead).Select(p => p.Zone).Distinct().ToList())

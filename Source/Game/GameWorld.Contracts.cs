@@ -516,6 +516,7 @@ public partial class GameWorld
         }
 
         contractNodeStamp = stamp;
+        SetWorldBlocks("contract", zone.Id, wanted.Where(w => w.Job.Kind == ContractKind.Salvage).Select(w => Colliders.Of(StreetPropCatalog.Get(WreckProp(w.Job.District, w.Job.Seed)), w.Spot.Point)).ToList());
         foreach (Node2D node in contractNodes.Where(IsInstanceValid))
         {
             node.GetParent()?.RemoveChild(node);
@@ -536,7 +537,7 @@ public partial class GameWorld
                 string prop = WreckProp(job.District, job.Seed);
                 holder.AddChild(new Sprite2D { Texture = ArtLibrary.Shadow(70), Position = new Vector2(0, -2), ZIndex = -1, Modulate = new Color(1, 1, 1, 0.8f) });
                 Texture2D wreck = ArtLibrary.StreetProp(prop, job.Seed);
-                holder.AddChild(new Sprite2D { Texture = wreck, Centered = false, Position = new Vector2(-(wreck.GetWidth() / 2), -wreck.GetHeight()), Modulate = spot.Done ? new Color(0.55f, 0.55f, 0.55f) : Colors.White });
+                holder.AddChild(new Sprite2D { Texture = wreck, Centered = false, Position = new Vector2(-(wreck.GetWidth() / 2), -wreck.GetHeight()),  });
             }
 
             EntityParent(zone.Id).AddChild(holder);

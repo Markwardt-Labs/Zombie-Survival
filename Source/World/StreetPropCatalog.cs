@@ -24,26 +24,23 @@ public static partial class StreetPropCatalog
             New("bench", 44, 26, 40, 10),
             New("hydrant", 14, 22, 10, 8),
             New("trash_can", 16, 24, 12, 8),
-            New("dumpster", 56, 40, 52, 14),
+            New("dumpster", 56, 40, 52, 14, any: true),
             New("mailbox", 16, 30, 12, 8),
             New("bus_stop", 80, 62, 70, 10),
-            New("tree_dead", 60, 110, 10, 8),
-            New("tree_oak", 84, 124, 12, 8),
-            New("bush", 36, 24, 30, 8),
             New("car_sedan", 92, 42, 86, 18, road: true),
             New("car_van", 104, 54, 98, 20, road: true),
             New("car_wreck", 92, 38, 86, 18, road: true),
             New("truck", 128, 64, 122, 22, road: true),
             New("barricade_wood", 60, 34, 56, 10, road: true),
-            New("barricade_sandbags", 56, 28, 52, 12, road: true),
-            New("cone", 12, 16, 8, 6, blocks: false, road: true),
-            New("debris", 36, 14, 30, 8, blocks: false, road: true),
+            New("barricade_sandbags", 56, 28, 52, 12, any: true),
+            New("cone", 12, 16, 8, 6, any: true),
+            New("debris", 36, 14, 30, 8, any: true),
             New("stop_sign", 14, 56, 6, 6),
             New("news_box", 16, 28, 12, 8),
             New("phone_booth", 22, 56, 18, 10),
             New("planter", 28, 26, 24, 10),
             New("fence_chain", 48, 36, 44, 6),
-            New("crate_pile", 40, 30, 36, 12),
+            New("crate_pile", 40, 30, 36, 12, any: true),
 
             // Shelters and large structures.
             New("porta_potty", 26, 56, 22, 12),
@@ -66,34 +63,34 @@ public static partial class StreetPropCatalog
             New("utility_box", 24, 34, 20, 10),
             New("cable_spool", 30, 30, 26, 10),
             New("bollard", 10, 20, 8, 6),
-            New("road_sign", 30, 56, 8, 6),
+            New("road_sign", 30, 56, 8, 6, road: true),
             New("ladder_st", 20, 60, 12, 4),
-            New("fire_barrel", 22, 34, 16, 8),
-            New("barrels_st", 34, 30, 28, 10),
-            New("tire_pile", 34, 22, 30, 10),
-            New("pallets_st", 48, 22, 44, 8),
+            New("fire_barrel", 22, 34, 16, 8, any: true),
+            New("barrels_st", 34, 30, 28, 10, any: true),
+            New("tire_pile", 34, 22, 30, 10, any: true),
+            New("pallets_st", 48, 22, 44, 8, any: true),
             New("trash_heap", 56, 28, 50, 10),
 
             // Litter and clutter that never blocks the way.
             New("bike_rack", 40, 22, 36, 6),
             New("bicycle", 36, 24, 30, 4),
-            New("bike_wreck", 34, 14, 30, 4, blocks: false, road: true),
-            New("cart_street", 30, 28, 24, 6),
+            New("bike_wreck", 34, 14, 30, 4, any: true),
+            New("cart_street", 30, 28, 24, 6, any: true),
             New("scooter", 26, 26, 20, 4),
-            New("trash_bags", 28, 18, 22, 6, blocks: false),
-            New("boxes_st", 36, 22, 30, 8),
-            New("suitcase_st", 22, 16, 18, 4, blocks: false),
-            New("stroller", 24, 30, 20, 4),
-            New("mattress_st", 52, 14, 48, 4, blocks: false),
+            New("trash_bags", 28, 18, 22, 6, any: true),
+            New("boxes_st", 36, 22, 30, 8, any: true),
+            New("suitcase_st", 22, 16, 18, 4, any: true),
+            New("stroller", 24, 30, 20, 4, any: true),
+            New("mattress_st", 52, 14, 48, 4, blocks: false, any: true),
 
             // Flat decals on the ground.
-            New("puddle", 44, 10, 10, 0, blocks: false, road: true),
+            New("puddle", 44, 10, 10, 0, blocks: false, any: true),
             New("manhole", 30, 12, 10, 0, blocks: false, road: true),
-            New("blood_pool", 36, 10, 10, 0, blocks: false, road: true),
+            New("blood_pool", 36, 10, 10, 0, blocks: false, any: true),
             New("skid_marks", 60, 8, 10, 0, blocks: false, road: true),
 
             // Props of the planned districts and their tunnels.
-            New("rubble_heap", 150, 112, 120, 12),
+            New("rubble_heap", 150, 112, 120, 12, any: true),
             New("collapsed_front", 96, 70, 88, 10),
             New("pipe_run", 130, 44, 120, 8),
             New("razor_fence", 110, 38, 106, 6),
@@ -101,11 +98,11 @@ public static partial class StreetPropCatalog
             New("statue_stone", 30, 84, 22, 8),
             New("gas_lamp", 14, 84, 8, 6),
             New("smoke_plume", 44, 110, 10, 4, blocks: false),
-            New("tunnel_pillar", 22, 100, 18, 8),
-            New("train_wreck", 190, 70, 180, 14),
-            New("sewer_nest", 50, 36, 42, 10),
-            New("bone_pile", 40, 22, 34, 6),
-            New("flood_water", 80, 12, 10, 0, blocks: false, road: true),
+            New("tunnel_pillar", 22, 100, 18, 8, any: true),
+            New("train_wreck", 190, 70, 180, 14, any: true),
+            New("sewer_nest", 50, 36, 42, 10, any: true),
+            New("bone_pile", 40, 22, 34, 6, any: true),
+            New("flood_water", 80, 12, 10, 0, blocks: false, any: true),
         ];
         list.AddRange(Districts());
         list.AddRange(Containers());
@@ -114,6 +111,6 @@ public static partial class StreetPropCatalog
         return list.ToDictionary(p => p.Id);
     }
 
-    private static StreetPropDef New(string id, int width, int height, int footWidth, int footDepth, bool blocks = true, bool road = false)
-        => new() { Id = id, Width = width, Height = height, FootWidth = footWidth, FootDepth = footDepth, Blocks = blocks, Road = road };
+    private static StreetPropDef New(string id, int width, int height, int footWidth, int footDepth, bool blocks = true, bool road = false, bool any = false)
+        => new() { Id = id, Width = width, Height = height, FootWidth = footWidth, FootDepth = footDepth, Blocks = blocks, Placement = any ? StreetPlacement.Any : road ? StreetPlacement.Road : StreetPlacement.Sidewalk };
 }

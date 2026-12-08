@@ -34,6 +34,10 @@ public partial class GameWorld
     {
         ForageSites = ForagePlan.Plan(City, Seed);
         sitesByZone = ForageSites.GroupBy(s => s.Zone).ToDictionary(g => g.Key, g => g.ToList());
+        foreach ((int zone, List<ForageSite> sites) in sitesByZone)
+        {
+            SetWorldBlocks($"forage:{zone}", zone, sites.Select(ForageRules.Block).OfType<Rect2>().ToList());
+        }
     }
 
     /// <summary>Returns the foraging places of a zone.</summary>
@@ -351,7 +355,7 @@ public partial class GameWorld
                 EntityParent(site.Zone).AddChild(node);
             }
 
-            node.Refresh(site.Kind != ForageKind.Plant || Forage.PlantReady(site.Id, now), Forage.Water(site.Id));
+            node.Refresh();
         }
 
         foreach (int id in snareNodes.Keys.Where(id => Forage.FindSnare(id) == null).ToList())

@@ -28,8 +28,6 @@ public sealed partial class ZoneView
             {
                 AddShadowed(texture, prop.Position, def.FootWidth, prop.Flip);
             }
-
-            TagStreetContainer(Entities, prop);
         }
 
         foreach (GateInfo gate in Zone.Gates.Where(g => g.IsStairs))

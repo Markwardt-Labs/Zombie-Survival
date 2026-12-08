@@ -15,7 +15,7 @@ public static class DistrictStyles
     {
         [District.Downtown] = new()
         {
-            Back = ["news_box", "phone_booth", "bus_stop", "newsstand", "utility_box", "bench", "bench_wood", "planter", "planter", "trash_can", "hydrant", "mailbox", "bollard", "parking_meter", "bicycle", "trash_bags", "fire_barrel", "tree_dead"],
+            Back = ["news_box", "phone_booth", "bus_stop", "newsstand", "utility_box", "bench", "bench_wood", "planter", "planter", "trash_can", "hydrant", "mailbox", "bollard", "parking_meter", "bicycle", "trash_bags", "fire_barrel"],
             Front = ["hydrant", "trash_can", "parking_meter", "bollard", "bike_rack", "bicycle", "trash_bags", "boxes_st", "suitcase_st", "stroller", "cart_street", "debris", "debris", "cone", "bike_wreck", "mattress_st"],
             Road = ["dumpster", "debris", "debris", "concrete_barrier", "cone", "tire_pile", "trash_bags", "boxes_st"],
             Decals = ["puddle", "manhole", "blood_pool", "skid_marks", "blood_pool"],
@@ -24,7 +24,7 @@ public static class DistrictStyles
         },
         [District.Medical] = new()
         {
-            Back = ["collapsed_front", "collapsed_front", "fence_chain", "tent", "trash_heap", "trash_heap", "fire_barrel", "crate_pile", "utility_box", "tree_dead", "bench", "trash_bags", "boxes_st", "scaffolding"],
+            Back = ["collapsed_front", "collapsed_front", "fence_chain", "tent", "trash_heap", "trash_heap", "fire_barrel", "crate_pile", "utility_box", "bench", "trash_bags", "boxes_st", "scaffolding"],
             Front = ["debris", "debris", "trash_bags", "boxes_st", "mattress_st", "cone", "tire_pile", "stroller", "suitcase_st", "fire_barrel", "cart_street", "bike_wreck"],
             Road = ["car_wreck", "burned_car", "burned_car", "debris", "debris", "concrete_barrier", "barricade_wood", "truck", "tire_pile", "dumpster", "car_van"],
             Decals = ["blood_pool", "blood_pool", "skid_marks", "puddle", "manhole", "blood_pool"],
@@ -48,7 +48,7 @@ public static class DistrictStyles
         },
         [District.Waterfront] = new()
         {
-            Back = ["bollard", "bench", "bench_wood", "crate_pile", "barrels_st", "fence_chain", "utility_box", "trash_bags", "newsstand", "street_vending", "tree_dead", "fire_barrel", "cable_spool"],
+            Back = ["bollard", "bench", "bench_wood", "crate_pile", "barrels_st", "fence_chain", "utility_box", "trash_bags", "newsstand", "street_vending", "fire_barrel", "cable_spool"],
             Front = ["bollard", "bollard", "barrels_st", "crate_pile", "boxes_st", "debris", "trash_bags", "bicycle", "cart_street", "suitcase_st", "tire_pile"],
             Road = ["boat_hull", "boat_hull", "car_wreck", "truck", "shipping_container", "dumpster", "concrete_barrier", "debris", "pallets_st"],
             Decals = ["flood_water", "flood_water", "flood_water", "puddle", "puddle", "skid_marks"],
@@ -57,8 +57,8 @@ public static class DistrictStyles
         [District.OldTown] = new()
         {
             Lamp = "gas_lamp",
-            Back = ["statue_stone", "bench_wood", "bench_wood", "planter", "planter", "flower_pots", "tree_dead", "tree_oak", "bush", "bush", "fence_chain", "newsstand", "trash_can", "utility_box", "stall_abandoned"],
-            Front = ["bollard", "bench_wood", "flower_pots", "bush", "planter", "bicycle", "debris", "trash_bags", "parking_meter", "cart_street", "hydrant"],
+            Back = ["statue_stone", "bench_wood", "bench_wood", "planter", "planter", "flower_pots", "fence_chain", "newsstand", "trash_can", "trash_can", "utility_box", "stall_abandoned", "hydrant", "bollard", "mailbox"],
+            Front = ["bollard", "bench_wood", "flower_pots", "mailbox", "planter", "bicycle", "debris", "trash_bags", "parking_meter", "cart_street", "hydrant"],
             Road = ["car_sedan", "car_wreck", "burned_car", "car_van", "debris", "barricade_wood", "cone", "dumpster"],
             Decals = ["puddle", "blood_pool", "manhole", "skid_marks"],
             Clusters = [.. StreetPropPlacer.Named("market", "bus", "shops"), new("square", [new("statue_stone", 0, back), new("bench_wood", -76, front), new("bench_wood", 76, front), new("planter", 44, back), new("flower_pots", -50, back)])],

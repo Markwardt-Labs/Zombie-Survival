@@ -23,8 +23,8 @@ public sealed class EncounterSite(CityMap city, ZoneInfo zone, int index, float 
 
     public float X { get; } = x;
 
-    /// <summary>Creates the empty plan of a kind at this site, standing on the sidewalk above the lane.</summary>
-    public EncounterPlan NewPlan(EncounterKind kind, SeededRandom random)
+    /// <summary>Creates the empty plan of a kind at this site, standing on the sidewalk above the lane, or on the near edge of the road above the lane for a kind with vehicles.</summary>
+    public EncounterPlan NewPlan(EncounterKind kind, SeededRandom random, bool onRoad = false)
         => new()
         {
             Key = EncounterKeys.Of(Zone.Id, Index),
@@ -32,7 +32,7 @@ public sealed class EncounterSite(CityMap city, ZoneInfo zone, int index, float 
             Zone = Zone.Id,
             Index = Index,
             District = Zone.District,
-            Anchor = new Vector2(MathF.Round(X), MathF.Round(random.Range(CityMap.FloorTop + 22f, CityMap.FloorTop + 38f))),
+            Anchor = new Vector2(MathF.Round(X), MathF.Round(onRoad ? random.Range(StreetPlacements.RoadTop, StreetPlacements.RoadTop + 1f) : random.Range(CityMap.FloorTop + 22f, CityMap.FloorTop + 38f))),
             Seed = random.Int(1, 1000000),
         };
 
@@ -67,6 +67,20 @@ public sealed class EncounterSite(CityMap city, ZoneInfo zone, int index, float 
             {
                 return false;
             }
+        }
+
+        List<Rect2> blocks = EncounterBlockers.Of(plan, new EncounterState(plan, []));
+        foreach (EncounterSpot spot in plan.Spots)
+        {
+            if (blocks.Any(b => b.Grow(4f).HasPoint(spot.Point)))
+            {
+                return false;
+            }
+        }
+
+        if (blocks.Any(b => Zone.Gates.Any(g => b.Grow(6f).HasPoint(Zone.Arrival(g)))))
+        {
+            return false;
         }
 
         return plan.Spots.Count > 0;

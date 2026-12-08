@@ -12,6 +12,9 @@ public abstract class EncounterBase : IEncounter
     /// <inheritdoc />
     public abstract float Weight(District district);
 
+    /// <summary>Gets whether the encounter has vehicles, which stand on the road above the lane instead of the sidewalk.</summary>
+    protected virtual bool OnRoad => false;
+
     /// <inheritdoc />
     public abstract EncounterPicture Draw(EncounterPlan plan, EncounterState state);
 
@@ -20,7 +23,7 @@ public abstract class EncounterBase : IEncounter
     {
         for (int attempt = 0; attempt < 6; attempt++)
         {
-            EncounterPlan plan = site.NewPlan(Kind, random);
+            EncounterPlan plan = site.NewPlan(Kind, random, OnRoad);
             Layout(plan, random);
             if (site.Accepts(plan))
             {

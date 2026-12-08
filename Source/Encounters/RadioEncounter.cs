@@ -10,6 +10,9 @@ public sealed class RadioEncounter : EncounterBase
     public override string Name => "Radio signal";
 
     /// <inheritdoc />
+    protected override bool OnRoad => true;
+
+    /// <inheritdoc />
     public override float Weight(District district)
         => district switch
         {

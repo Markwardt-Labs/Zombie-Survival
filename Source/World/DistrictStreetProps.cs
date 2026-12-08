@@ -90,7 +90,9 @@ public static class DistrictStreetProps
         {
             foreach (GateInfo stairs in street.Gates.Where(g => g.Kind == GateKind.StationStairs))
             {
-                street.StreetProps.Add(new StreetProp { Id = "subway_sign", Position = new Vector2(MathF.Round(stairs.Position + 52f), CityMap.FloorBottom - 6f), Seed = random.Int(1, 1000000), Flip = false });
+                Vector2 foot = new(MathF.Round(stairs.Position + 52f), CityMap.FloorBottom - 6f);
+                street.StreetProps.Add(new StreetProp { Id = "subway_sign", Position = foot, Seed = random.Int(1, 1000000), Flip = false });
+                street.Blockers.Add(Colliders.Of(StreetPropCatalog.Get("subway_sign"), foot));
             }
         }
 
@@ -121,6 +123,11 @@ public static class DistrictStreetProps
         float half = def.Width / 2f;
         float x = random.Range(180f + half, street.Width - 180f - half);
         float y = YOf(random, def, plan.Row);
+        if (!StreetPlacements.Allows(def.Placement, y))
+        {
+            return false;
+        }
+
         if (def.Blocks)
         {
             bool crossesLane = y > laneTop && y - def.FootDepth < laneBottom;

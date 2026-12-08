@@ -31,16 +31,16 @@ public static class StreetPropPlacer
     private static readonly string[] backPool =
     [
         "lamp_post", "street_sign", "stop_sign", "mailbox", "news_box", "phone_booth", "bus_stop", "newsstand", "porta_potty", "utility_box",
-        "tree_dead", "tree_oak", "tree_oak", "fence_chain", "bench", "bench", "bench_wood", "planter", "planter", "awning_table", "ladder_st",
-        "street_vending", "trash_heap", "bush", "bush", "bush", "flower_pots", "crate_pile", "fire_barrel", "graffiti_wall", "stall_abandoned",
-        "tent", "scaffolding", "bicycle", "bike_rack", "boxes_st", "trash_bags", "trash_can", "hydrant",
+        "fence_chain", "bench", "bench", "bench_wood", "planter", "planter", "awning_table", "ladder_st", "street_vending", "trash_heap",
+        "flower_pots", "crate_pile", "fire_barrel", "graffiti_wall", "stall_abandoned", "tent", "scaffolding", "bicycle", "bike_rack", "boxes_st",
+        "trash_bags", "trash_can", "trash_can", "hydrant", "mailbox", "bike_rack", "bench_wood", "planter", "hydrant",
     ];
 
     private static readonly string[] frontPool =
     [
         "hydrant", "trash_can", "trash_can", "parking_meter", "parking_meter", "bollard", "bollard", "bike_rack", "bicycle", "bicycle", "scooter",
         "cart_street", "cart_street", "trash_bags", "trash_bags", "boxes_st", "suitcase_st", "stroller", "mattress_st", "fire_barrel", "barrels_st",
-        "tire_pile", "pallets_st", "bush", "flower_pots", "cable_spool", "cone", "cone", "debris", "debris", "crate_pile", "bike_wreck", "planter",
+        "tire_pile", "pallets_st", "trash_can", "flower_pots", "cable_spool", "cone", "cone", "debris", "debris", "crate_pile", "bike_wreck", "planter",
         "bench_wood", "mailbox", "news_box",
     ];
 
@@ -74,6 +74,9 @@ public static class StreetPropPlacer
     /// <summary>Returns the ids of every prop the placer can choose, so tests can check they exist and have painters.</summary>
     public static IEnumerable<string> Ids()
         => backPool.Concat(frontPool).Concat(roadPool).Concat(decalPool).Concat(clusters.SelectMany(c => c.Pieces.Select(p => p.Id))).Concat(DistrictStyles.Ids()).Distinct();
+
+    /// <summary>Gets the pools and clusters of an ordinary (suburb or midtown) street, so tests can check them like a district style.</summary>
+    public static StreetStyle Standard { get; } = new() { Back = backPool, Front = frontPool, Road = roadPool, Decals = decalPool, Clusters = clusters };
 
     /// <summary>Returns the standard clusters with the given names.</summary>
     public static Cluster[] Named(params string[] names)
@@ -163,6 +166,11 @@ public static class StreetPropPlacer
         StreetPropDef def = StreetPropCatalog.Get(id);
         float half = def.Width / 2f;
         if (x - half < firstX - 60f || x + half > end)
+        {
+            return false;
+        }
+
+        if (!StreetPlacements.Allows(def.Placement, row))
         {
             return false;
         }

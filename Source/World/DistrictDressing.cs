@@ -154,6 +154,11 @@ public static class DistrictDressing
             return false;
         }
 
+        if (zone.Kind == ZoneKind.Street && !StreetPlacements.Allows(def.Placement, y))
+        {
+            return false;
+        }
+
         bool flat = def.FootDepth == 0 && !def.Blocks;
         float reach = def.Blocks ? (def.FootWidth / 2f) + 56f : half;
         if (!flat && zone.Gates.Any(g => Math.Abs(g.Position - x) < reach))

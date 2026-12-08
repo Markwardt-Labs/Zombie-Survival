@@ -1,25 +1,17 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Paints the overlay of a secret on the furniture that hides it: before it is found only a few pixels of a different colour and some scuff marks, after it a dark compartment with something glinting in it. Both are drawn only where the furniture itself is opaque.</summary>
+/// <summary>Paints the overlay of a secret on the furniture that hides it: a few pixels of a different colour and some scuff marks, drawn only where the furniture itself is opaque. It looks the same before and after the stash is found.</summary>
 public static class SecretArt
 {
     private static readonly Dictionary<string, Texture2D> cache = [];
 
-    private static readonly Color cavity = new(0.08f, 0.065f, 0.1f);
-
-    private static readonly Color cavityEdge = new(0.2f, 0.16f, 0.2f);
-
-    private static readonly Color gold = new(0.92f, 0.78f, 0.28f);
-
-    private static readonly Color paper = new(0.9f, 0.86f, 0.74f);
-
-    /// <summary>Returns the overlay of a prop that hides a secret, in the size of the prop, found or not.</summary>
-    public static Texture2D Overlay(PropDef def, int propSeed, SecretKind kind, bool found)
+    /// <summary>Returns the overlay of a prop that hides a secret, in the size of the prop.</summary>
+    public static Texture2D Overlay(PropDef def, int propSeed, SecretKind kind)
     {
-        string key = $"{def.Id}:{propSeed % 3}:{kind}:{found}";
+        string key = $"{def.Id}:{propSeed % 3}:{kind}";
         if (!cache.TryGetValue(key, out Texture2D? texture))
         {
-            texture = Paint(def, propSeed, kind, found).ToTexture();
+            texture = Paint(def, propSeed, kind).ToTexture();
             cache[key] = texture;
         }
 
@@ -27,20 +19,12 @@ public static class SecretArt
     }
 
     /// <summary>Paints the overlay of a prop that hides a secret.</summary>
-    public static PixelCanvas Paint(PropDef def, int propSeed, SecretKind kind, bool found)
+    public static PixelCanvas Paint(PropDef def, int propSeed, SecretKind kind)
     {
         PixelCanvas baseArt = InteriorArt.Prop(def.Id, propSeed % 3);
         PixelCanvas canvas = new(def.Width, def.Height);
         RandomNumberGenerator random = new() { Seed = (ulong)(((def.Id.GetHashCode(StringComparison.Ordinal) & 0xffffff) * 31) + (int)kind + (propSeed % 3)) };
-        if (found)
-        {
-            Open(canvas, baseArt, kind, def.Placement, random);
-        }
-        else
-        {
-            Hint(canvas, baseArt, kind, def.Placement, random);
-        }
-
+        Hint(canvas, baseArt, kind, def.Placement, random);
         return canvas;
     }
 
@@ -106,86 +90,6 @@ public static class SecretArt
             {
                 Mark(canvas, art, sx + 3 + i, h - 3 + (i / 2), scuff);
             }
-        }
-    }
-
-    private static void Open(PixelCanvas canvas, PixelCanvas art, SecretKind kind, PropPlacement placement, RandomNumberGenerator random)
-    {
-        int w = canvas.Width;
-        int h = canvas.Height;
-        switch (kind)
-        {
-            case SecretKind.Rug or SecretKind.Hatch:
-                int hw = Math.Max(10, (int)(w * 0.42f));
-                int hh = Math.Max(6, (int)(h * 0.6f));
-                int hx = (w - hw) / 2;
-                int hy = (h - hh) / 2;
-                Fill(canvas, art, hx, hy, hw, hh, new Color(0.17f, 0.12f, 0.09f));
-                for (int px = hx + 3; px < hx + hw - 1; px += 4)
-                {
-                    Fill(canvas, art, px, hy, 1, hh, new Color(0.3f, 0.22f, 0.15f));
-                }
-
-                Fill(canvas, art, hx, hy, hw, 1, new Color(0.45f, 0.34f, 0.22f));
-                Mark(canvas, art, hx + (hw / 2), hy + (hh / 2), new Color(0.75f, 0.7f, 0.6f));
-                Fill(canvas, art, hx + hw, hy, Math.Max(1, w / 12), hh, new Color(0.78f, 0.7f, 0.52f));
-                if (kind == SecretKind.Hatch)
-                {
-                    Fill(canvas, art, hx + 2, hy + 2, hw - 4, hh - 4, cavity);
-                    Mark(canvas, art, hx + (hw / 2), hy + (hh / 2), gold);
-                }
-
-                break;
-            case SecretKind.Morgue:
-                int dw = (int)(w * 0.72f);
-                int dh = Math.Max(5, (int)(h * 0.22f));
-                int dx = (w - dw) / 2;
-                int dy = (int)(h * 0.45f);
-                Fill(canvas, art, dx, dy - 2, dw, 2, cavity);
-                Fill(canvas, art, dx, dy, dw, dh, new Color(0.66f, 0.7f, 0.74f));
-                Fill(canvas, art, dx, dy, dw, 1, new Color(0.9f, 0.93f, 0.96f));
-                Fill(canvas, art, dx + 2, dy + 2, dw - 4, dh - 3, new Color(0.84f, 0.84f, 0.88f));
-                Mark(canvas, art, dx + (dw / 2), dy + 2, gold);
-                Mark(canvas, art, dx + (dw / 2) + 2, dy + 3, paper);
-                break;
-            default:
-                int cw = kind == SecretKind.Bookcase ? Math.Max(6, w / 5) : Math.Max(8, (int)(w * 0.5f));
-                int ch = placement == PropPlacement.Wall ? Math.Max(6, (int)(h * 0.6f)) : Math.Max(10, (int)(h * 0.72f));
-                int cx = kind == SecretKind.Bookcase ? w - cw - 2 : (w - cw) / 2;
-                int cy = placement == PropPlacement.Wall ? (h - ch) / 2 : Math.Max(2, (int)(h * 0.12f));
-                Fill(canvas, art, cx - 1, cy - 1, cw + 2, ch + 2, cavityEdge);
-                Fill(canvas, art, cx, cy, cw, ch, cavity);
-                for (int py = cy + 3; py < cy + ch - 1; py += 5)
-                {
-                    Fill(canvas, art, cx + 1, py, cw - 2, 1, new Color(0.16f, 0.13f, 0.17f));
-                }
-
-                switch (kind)
-                {
-                    case SecretKind.Server:
-                        for (int i = 0; i < 3; i++)
-                        {
-                            Mark(canvas, art, cx + 2 + (i * 2), cy + 2, i == 1 ? new Color(0.62f, 0.2f, 0.18f) : new Color(0.24f, 0.5f, 0.3f));
-                        }
-
-                        break;
-                    case SecretKind.Locker:
-                        Fill(canvas, art, cx - 3, cy, 2, ch, new Color(0.36f, 0.4f, 0.28f));
-                        break;
-                    case SecretKind.Safe:
-                        Fill(canvas, art, cx + cw, cy, 3, ch, new Color(0.62f, 0.66f, 0.7f));
-                        Mark(canvas, art, cx + cw + 1, cy + (ch / 2), new Color(0.9f, 0.9f, 0.92f));
-                        break;
-                    case SecretKind.Reliquary:
-                        Fill(canvas, art, cx + (cw / 2) - 1, cy + 2, 2, ch - 6, new Color(0.34f, 0.26f, 0.12f));
-                        break;
-                }
-
-                Mark(canvas, art, cx + 2, cy + ch - 3, gold);
-                Mark(canvas, art, cx + 3, cy + ch - 3, gold);
-                Mark(canvas, art, cx + cw - 3, cy + ch - 2, paper);
-                Mark(canvas, art, cx + (cw / 2), cy + ch - 4, random.Randf() < 0.5f ? gold : paper);
-                break;
         }
     }
 }

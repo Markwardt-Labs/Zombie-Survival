@@ -301,14 +301,64 @@ public class ForagingTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void PlantBedsAndBarrelsBlockButPondsAndWrecksAddNothingAndNothingIsWalledOff()
+    {
+        int blocked = 0;
+        foreach (int seed in seeds)
+        {
+            CityMap city = TestCities.Get(seed);
+            HashSet<int> split = city.Rubble.Select(r => r.Zone).ToHashSet();
+            foreach (IGrouping<int, ForageSite> group in ForagePlan.Plan(city, seed).Where(s => !split.Contains(s.Zone)).GroupBy(s => s.Zone))
+            {
+                ZoneInfo zone = city.Zones[group.Key];
+                List<Rect2> rects = group.Select(ForageRules.Block).OfType<Rect2>().ToList();
+                group.Where(s => s.Kind is ForageKind.Pond or ForageKind.Wreck).ShouldAllBe(s => ForageRules.Block(s) == null);
+                zone.Blockers.AddRange(rects);
+                city.ResetNavigation(zone.Id);
+                try
+                {
+                    NavGrid grid = city.Navigation(zone.Id);
+                    int first = grid.Region(zone.Standing(zone.Gates[0]) + (zone.Gates[0].Side.Inward * 6f));
+                    foreach (ForageSite site in group.Where(s => ForageRules.Block(s) != null))
+                    {
+                        rects.Any(r => r.HasPoint(site.Position + new Vector2(0f, 12f))).ShouldBeFalse($"seed {seed} site {site.Id}");
+                        grid.Region(site.Position + new Vector2(0f, 12f)).ShouldBe(first, $"seed {seed} site {site.Id} ({site.Kind}) is walled off");
+                        blocked++;
+                    }
+                }
+                finally
+                {
+                    foreach (Rect2 rect in rects)
+                    {
+                        zone.Blockers.Remove(rect);
+                    }
+
+                    city.ResetNavigation(zone.Id);
+                }
+            }
+        }
+
+        blocked.ShouldBeGreaterThan(20);
+    }
+
+    [Test]
+    public void OnlyTheWaterfrontHasPonds()
+    {
+        foreach (District district in Enum.GetValues<District>())
+        {
+            ForagePlan.Ponds(district).ShouldBe(district == District.Waterfront ? 3 : 0, district.ToString());
+        }
+    }
+
+    [Test]
     public void ThePondsPlantsBarrelsAndSnaresAreAllPainted()
     {
         foreach (PlantKind kind in Enum.GetValues<PlantKind>())
         {
-            ForageArt.Plant(kind, true, 0).ShouldNotBeSameAs(ForageArt.Plant(kind, false, 0));
+            ForageArt.Plant(kind, 0).ShouldBeSameAs(ForageArt.Plant(kind, 4));
         }
 
-        ForageArt.Barrel(0).ShouldNotBeSameAs(ForageArt.Barrel(3));
+        ForageArt.Barrel().ShouldBeSameAs(ForageArt.Barrel());
         ForageArt.SnareSet(true).ShouldNotBeSameAs(ForageArt.SnareSet(false));
         ForageArt.Pond(1).GetWidth().ShouldBe(ForageArt.PondWidth);
     }

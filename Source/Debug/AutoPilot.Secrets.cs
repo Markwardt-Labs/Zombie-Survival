@@ -128,10 +128,10 @@ public partial class AutoPilot
             PixelCanvas baseArt = InteriorArt.Prop(prop.Def.Id, prop.Seed % 3);
             int w = prop.Def.Width;
             int h = prop.Def.Height;
-            PixelCanvas sheet = new((w * 3) + 8, h);
-            for (int state = 0; state < 3; state++)
+            PixelCanvas sheet = new((w * 2) + 4, h);
+            for (int state = 0; state < 2; state++)
             {
-                PixelCanvas overlay = state == 0 ? new PixelCanvas(w, h) : SecretArt.Paint(prop.Def, prop.Seed, plan.Kind, state == 2);
+                PixelCanvas overlay = state == 0 ? new PixelCanvas(w, h) : SecretArt.Paint(prop.Def, prop.Seed, plan.Kind);
                 for (int y = 0; y < h; y++)
                 {
                     for (int x = 0; x < w; x++)

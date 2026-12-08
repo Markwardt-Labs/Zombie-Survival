@@ -312,7 +312,7 @@ public partial class GameWorld
 
         ZoneInfo zone = City.Zones[street];
         float dir = start.Value.X > around.X ? 1f : -1f;
-        float y = Math.Clamp(CityMap.LaneY + 6f, zone.Floor.Position.Y + 24f, zone.Floor.End.Y - 8f);
+        float y = zone.Floor.End.Y - 8f;
         IReadOnlyList<string> props = WorldEventPlan.ConvoyProps(district);
         float x = Math.Clamp(start.Value.X, zone.Floor.Position.X + 260f, zone.Floor.End.X - 260f);
         for (int i = 0; i < props.Count; i++)
@@ -322,7 +322,7 @@ public partial class GameWorld
 
         for (int i = 0; i < 2; i++)
         {
-            AddSite(EventSiteKind.Cargo, street, new Vector2(x + (dir * (75f + (150f * i))), Math.Min(zone.Floor.End.Y - 6f, y + 24f)), "supply_crate");
+            AddSite(EventSiteKind.Cargo, street, new Vector2(x + (dir * (75f + (150f * i))), zone.Floor.End.Y - 6f), "supply_crate");
         }
 
         Vector2 middle = new(x + (dir * 150f), y);
@@ -436,6 +436,11 @@ public partial class GameWorld
         view.Position = position;
         site.View = view;
         eventSites.Add(site);
+        if (kind != EventSiteKind.Signal && StreetPropCatalog.TryGet(prop, out StreetPropDef? def) && ColliderRule.MustBlock(def))
+        {
+            SetWorldBlocks($"site:{id}", zone, [Colliders.Of(def, position)]);
+        }
+
         return site;
     }
 
@@ -443,6 +448,7 @@ public partial class GameWorld
     {
         site.View?.QueueFree();
         eventSites.Remove(site);
+        SetWorldBlocks($"site:{site.Id}", site.Zone, []);
     }
 
     private void MarkSiteOpened(int id)
@@ -454,12 +460,6 @@ public partial class GameWorld
         }
 
         site.Opened = true;
-        if (site.View is EventSiteView view)
-        {
-            view.Modulate = new Color(0.72f, 0.72f, 0.72f);
-            view.Quench();
-        }
-
         PlaySound("pickup", site.Position, site.Zone, 0.8f);
     }
 

@@ -40,6 +40,15 @@ public static class ForageRules
     public static readonly float SnareSpacing = 50f;
 
     /// <summary>How close the player must be to a snare to check it.</summary>
+    /// <summary>Returns the ground a site blocks: a plant bed or a rain barrel stops people like any prop of its size, a pond and a wreck (a street prop with its own blocker) add nothing.</summary>
+    public static Rect2? Block(ForageSite site)
+        => site.Kind switch
+        {
+            ForageKind.Plant => Colliders.Foot(site.Position.X, site.Position.Y, 28f, 8f),
+            ForageKind.Barrel => Colliders.Foot(site.Position.X, site.Position.Y, 14f, 6f),
+            _ => null,
+        };
+
     public static readonly float SnareReach = 26f;
 
     private static readonly (string Name, string Item, int Count, float Weight)[] fish =

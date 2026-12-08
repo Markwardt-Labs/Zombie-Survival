@@ -2,8 +2,8 @@ namespace Markwardt.ZombieSurvival;
 
 public static partial class EncounterPaint
 {
-    /// <summary>Paints a shop front on the pavement: an awning, a window and a roller shutter that hangs crooked and stuck, rolled up into its box once forced, with bare shelves once it is looted. The colors follow the district.</summary>
-    public static PixelCanvas Storefront(District district, int seed, bool opened, bool looted)
+    /// <summary>Paints a shop front on the pavement: an awning, a window and a roller shutter that hangs crooked and stuck, rolled up into its box once forced. The colors follow the district.</summary>
+    public static PixelCanvas Storefront(District district, int seed, bool opened)
     {
         (Color wall, Color awning) = district switch
         {
@@ -37,13 +37,10 @@ public static partial class EncounterPaint
             {
                 int y = 28 + (shelf * 9);
                 canvas.Rect(10, y, 60, 2, new Color(0.35f, 0.26f, 0.18f));
-                if (!looted)
+                for (int i = 0; i < 9; i++)
                 {
-                    for (int i = 0; i < 9; i++)
-                    {
-                        Color[] goods = [new Color(0.7f, 0.3f, 0.25f), new Color(0.3f, 0.5f, 0.7f), new Color(0.8f, 0.7f, 0.3f), new Color(0.4f, 0.65f, 0.4f)];
-                        canvas.Rect(12 + (i * 6), y - 5, 4, 5, goods[(Math.Abs(seed) + i + shelf) % goods.Length]);
-                    }
+                    Color[] goods = [new Color(0.7f, 0.3f, 0.25f), new Color(0.3f, 0.5f, 0.7f), new Color(0.8f, 0.7f, 0.3f), new Color(0.4f, 0.65f, 0.4f)];
+                    canvas.Rect(12 + (i * 6), y - 5, 4, 5, goods[(Math.Abs(seed) + i + shelf) % goods.Length]);
                 }
             }
 

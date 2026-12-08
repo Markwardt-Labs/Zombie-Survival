@@ -4,11 +4,12 @@ Activities for food, scrap and water in the streets. Pure rules and data live in
 
 ## Sites
 
-`ForagePlan` seeds the sites of every street (`ForageSite`, numbered from one, the same on every machine so only their state is sent): ponds (three at the Waterfront, one in Old Town, a park pond in the suburbs and midtown now and then), plant sites (berry bushes, herb patches and mushroom logs, weighted by district), rain barrels along the back of the street and up to five car wrecks per street taken from the existing car props.
+`ForagePlan` seeds the sites of every street (`ForageSite`, numbered from one, the same on every machine so only their state is sent): ponds (three at the Waterfront and none anywhere else), plant sites (berry bushes, herb patches and mushroom logs along the sidewalk, weighted by district), rain barrels along the back of the street and up to five car wrecks per street taken from the existing car props.
 
 ## Actions
 
 - Fishing: with a fishing rod in the bag, hold E at the near edge of a pond. A bobber drops in the water and a line runs from the rod; after 6 to 14 seconds something bites. `ForageRules.RollCatch` gives a perch, carp, trout or catfish (more catfish at the Waterfront) or junk (about one cast in five). Walking away cancels the cast.
+- A plant, pond or barrel is painted the same whatever was taken from it (picked, fished, emptied); plant beds and rain barrels block movement (`ForageRules.Block`).
 - Plants: hold E for 2.5 s (shorter with Scavenging) to pick 2 to 4 berries, herbs or unknown mushrooms, now and then a second plant. A picked site regrows after one game day (720 s of `PlayedSeconds`).
 - Wrecks: R strips a wreck for scrap, nails and sometimes springs and gears, once per wreck. A crowbar, tire iron or halligan makes it take 3 s instead of 6.5 s. E still searches the car's glove box where there is one.
 - Rain barrels: a storm adds one unit every 20 s (13 s with the Purifier) up to 4. Holding E empties a barrel into clean water, or purified water with the Purifier.

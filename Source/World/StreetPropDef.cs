@@ -15,5 +15,6 @@ public sealed record StreetPropDef
 
     public bool Blocks { get; init; } = true;
 
-    public bool Road { get; init; }
+    /// <summary>Gets where on a street the prop may stand.</summary>
+    public StreetPlacement Placement { get; init; } = StreetPlacement.Sidewalk;
 }

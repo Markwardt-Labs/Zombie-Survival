@@ -10,6 +10,9 @@ public sealed class RoadblockEncounter : EncounterBase
     public override string Name => "Roadblock";
 
     /// <inheritdoc />
+    protected override bool OnRoad => true;
+
+    /// <inheritdoc />
     public override float Weight(District district)
         => district switch
         {
@@ -34,7 +37,7 @@ public sealed class RoadblockEncounter : EncounterBase
         ];
         if (open)
         {
-            sprites.Add(Prop(plan, "cache", state.Done ? "boxes_st" : "supply_crate", false, 30));
+            sprites.Add(Prop(plan, "cache", "supply_crate", false, 30));
         }
 
         return new EncounterPicture(sprites, []);

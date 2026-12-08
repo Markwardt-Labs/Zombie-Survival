@@ -489,6 +489,8 @@ public sealed partial class InteriorGenerator
         }
     }
 
+    private static readonly float useClearance = 8f;
+
     private bool PlaceFloorAt(Plan p, PropDef def, float cx, float depth, bool chairs, float clearance = 6f)
     {
         float lowY = p.LowY;
@@ -502,7 +504,7 @@ public sealed partial class InteriorGenerator
             float footY = Math.Clamp(footBase + dy, lowY, Math.Max(lowY, p.HighY));
             Rect2 rect = Colliders.Of(def, x, footY);
             Rect2 grown = rect.Grow(def.Blocks ? clearance : 1);
-            if (p.Used.Any(u => u.Intersects(grown)) || p.Room.Blockers.Any(b => b.Intersects(grown)))
+            if (p.Used.Any(u => u.Intersects(grown)) || p.Room.Blockers.Any(b => b.Intersects(grown)) || CoversUsePoint(p.Room, def, rect, x, footY))
             {
                 continue;
             }
@@ -522,8 +524,18 @@ public sealed partial class InteriorGenerator
             if (chairs)
             {
                 PropDef chair = PropCatalog.Get("chair");
-                AddProp(p.Room, chair, x - (def.Width / 2f) - 8, footY + 4, false);
-                AddProp(p.Room, chair, x + (def.Width / 2f) + 8, footY + 4, true);
+                foreach (float seat in new[] { x - (def.Width / 2f) - 8, x + (def.Width / 2f) + 8 })
+                {
+                    Rect2 seatRect = Colliders.Of(chair, seat, footY + 4);
+                    if (p.Used.Any(u => u != rect && u.Intersects(seatRect)) || p.Room.Blockers.Any(b => b != rect && b.Intersects(seatRect)))
+                    {
+                        continue;
+                    }
+
+                    AddProp(p.Room, chair, seat, footY + 4, seat > x);
+                    p.Room.Blockers.Add(seatRect);
+                    p.Used.Add(seatRect);
+                }
             }
 
             p.Anchors.TryAdd(def.Id, x);
@@ -531,6 +543,17 @@ public sealed partial class InteriorGenerator
         }
 
         return false;
+    }
+
+    /// <summary>Returns whether a blocker would cover the place a searchable piece is used from, or the piece's own use point would land in a blocker, so nothing ever walls a container off.</summary>
+    private static bool CoversUsePoint(ZoneInfo room, PropDef def, Rect2 rect, float x, float footY)
+    {
+        if (def.Container != ContainerKind.None && room.Blockers.Any(b => b.Grow(useClearance).HasPoint(new Vector2(x, footY + 12f))))
+        {
+            return true;
+        }
+
+        return def.Blocks && room.Props.Any(q => q.Def.Container != ContainerKind.None && rect.Grow(useClearance).HasPoint(q.UsePoint));
     }
 
     private static bool SeatsFit(Plan p, PropDef table, float x, float footY)

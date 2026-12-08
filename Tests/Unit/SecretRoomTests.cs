@@ -173,17 +173,15 @@ public class SecretRoomTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void TheOverlayHintsAreSmallAndTheOpenedStashShowsACompartment()
+    public void TheOverlayHintsAreSmallAndStayTheSameOnceTheStashIsFound()
     {
         foreach ((string prop, SecretKind kind) in new[] { ("bookcase", SecretKind.Bookcase), ("rug", SecretKind.Rug), ("picture", SecretKind.Panel), ("specimen_fridge", SecretKind.Morgue), ("poster", SecretKind.Locker), ("breaker_cabinet", SecretKind.Safe), ("doormat", SecretKind.Hatch), ("altar", SecretKind.Reliquary), ("server_rack", SecretKind.Server) })
         {
             PropDef def = PropCatalog.Get(prop);
-            int hint = Opaque(SecretArt.Paint(def, 1, kind, false));
-            int open = Opaque(SecretArt.Paint(def, 1, kind, true));
+            int hint = Opaque(SecretArt.Paint(def, 1, kind));
             hint.ShouldBeGreaterThanOrEqualTo(2, prop);
             hint.ShouldBeLessThanOrEqualTo(26, prop);
-            open.ShouldBeGreaterThan(hint, prop);
-            Opaque(SecretArt.Paint(def, 1, kind, false)).ShouldBe(hint);
+            Opaque(SecretArt.Paint(def, 1, kind)).ShouldBe(hint);
         }
     }
 

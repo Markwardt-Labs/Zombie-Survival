@@ -8,10 +8,10 @@ public static partial class StreetPropCatalog
     private static IEnumerable<StreetPropDef> Ends()
         =>
         [
-            New("crashed_bus", 150, 62, 142, 30, road: true),
-            New("container_stack", 150, 112, 144, 26, road: true),
-            New("rubble_heap_large", 140, 100, 132, 44),
-            New("jersey_wall_row", 130, 34, 124, 16, road: true),
-            New("construction_hoarding", 112, 72, 108, 12),
+            New("crashed_bus", 150, 62, 142, 30, any: true),
+            New("container_stack", 150, 112, 144, 26, any: true),
+            New("rubble_heap_large", 140, 100, 132, 44, any: true),
+            New("jersey_wall_row", 130, 34, 124, 16, any: true),
+            New("construction_hoarding", 112, 72, 108, 12, any: true),
         ];
 }

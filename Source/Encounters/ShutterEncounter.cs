@@ -26,7 +26,7 @@ public sealed class ShutterEncounter : EncounterBase
 
     /// <inheritdoc />
     public override EncounterPicture Draw(EncounterPlan plan, EncounterState state)
-        => new([Painted(plan, "shop", EncounterPaint.Storefront(plan.District, plan.Seed, state.Has("open"), state.Done), 60)], []);
+        => new([Painted(plan, "shop", EncounterPaint.Storefront(plan.District, plan.Seed, state.Has("open")), 60)], []);
 
     /// <inheritdoc />
     protected override void Layout(EncounterPlan plan, SeededRandom random)

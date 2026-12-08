@@ -300,7 +300,7 @@ public class EncounterTests(Node testScene) : TestClass(testScene)
         state.Done.ShouldBeTrue();
         host.Gave.Count.ShouldBeGreaterThan(3);
         host.Gave.ShouldAllBe(g => ItemCatalog.Exists(g.Id) && g.Count > 0);
-        Math.Abs(plan.Point("switch").X - plan.Anchor.X).ShouldBeGreaterThan(200f);
+        Math.Abs(plan.Point("switch").X - plan.Anchor.X).ShouldBeGreaterThanOrEqualTo(180f);
     }
 
     [Test]

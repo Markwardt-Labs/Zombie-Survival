@@ -86,11 +86,6 @@ public partial class GameWorld
     private void MarkSecret(int building)
     {
         searchedSet.Add(SecretRooms.Key(building));
-        SecretPlan? plan = Secrets.FirstOrDefault(s => s.Building == building);
-        if (plan != null && views.TryGetValue(plan.Zone, out ZoneView? view))
-        {
-            view.RefreshSecret(plan.PropIndex);
-        }
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

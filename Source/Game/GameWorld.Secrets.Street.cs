@@ -117,12 +117,4 @@ public partial class GameWorld
             RpcId(peer, nameof(RpcLoot), json);
         }
     }
-
-    private void RefreshSearchedLook(int zoneId, int containerId)
-    {
-        if (views.TryGetValue(zoneId, out ZoneView? view))
-        {
-            view.RefreshStreetContainer(containerId);
-        }
-    }
 }

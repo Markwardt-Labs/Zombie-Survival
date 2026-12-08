@@ -9,12 +9,6 @@ public static class Colliders
     /// <summary>How far past the sort foot line a blocker reaches toward the camera.</summary>
     public static readonly float FrontMargin = 3f;
 
-    /// <summary>The narrowest sprite that is big enough to stop a character; a wider solid prop must block.</summary>
-    public static readonly int MinBlockingWidth = 24;
-
-    /// <summary>The lowest sprite that is big enough to stop a character; a lower prop is litter that can be stepped over.</summary>
-    public static readonly int MinBlockingHeight = 20;
-
     /// <summary>Returns the blocker of a base of a width and depth whose foot middle is at a point.</summary>
     public static Rect2 Foot(float centerX, float footY, float width, float depth)
         => new(centerX - (width / 2f), footY - depth, width, depth + FrontMargin);
@@ -26,8 +20,4 @@ public static class Colliders
     /// <summary>Returns the blocker of a piece of furniture with its foot middle at an x and y.</summary>
     public static Rect2 Of(PropDef def, float x, float footY)
         => Foot(x, footY, def.Width, def.FootDepth);
-
-    /// <summary>Returns whether a sprite of a size is big enough that it must block unless it is flat ground clutter.</summary>
-    public static bool IsSolidSize(int width, int height)
-        => width >= MinBlockingWidth && height >= MinBlockingHeight;
 }

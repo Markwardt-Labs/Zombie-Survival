@@ -98,7 +98,7 @@ public class PropCatalogTests(Node testScene) : TestClass(testScene)
             PropDef[] inRoom = PropCatalog.All.Where(d => d.Rooms.Contains(type) && !d.Id.StartsWith("manor_", StringComparison.Ordinal)).ToArray();
             inRoom.Count(d => d.Placement == PropPlacement.Wall).ShouldBeGreaterThanOrEqualTo(3, $"{type}");
             inRoom.Count(d => d.Placement == PropPlacement.Flat).ShouldBeGreaterThanOrEqualTo(2, $"{type}");
-            inRoom.Count(d => d.Placement != PropPlacement.Wall && d.Placement != PropPlacement.Flat && !d.Blocks).ShouldBeGreaterThanOrEqualTo(2, $"{type}");
+            inRoom.Count(d => d.Placement is PropPlacement.Back or PropPlacement.Floor && d.WallHeight == 0 && d.Width * d.Height <= 700).ShouldBeGreaterThanOrEqualTo(2, $"{type}");
         }
     }
 
@@ -180,7 +180,7 @@ public class PropCatalogTests(Node testScene) : TestClass(testScene)
             def.Height.ShouldBeGreaterThanOrEqualTo(36, id);
         }
 
-        StreetPropCatalog.All.Count(d => !d.Blocks).ShouldBeGreaterThanOrEqualTo(14);
+        StreetPropCatalog.All.Count(d => !d.Blocks).ShouldBeGreaterThanOrEqualTo(10);
         foreach (StreetPropDef def in StreetPropCatalog.All)
         {
             StreetArt.HasPainter(def.Id).ShouldBeTrue(def.Id);

@@ -32,7 +32,7 @@ public sealed class PowerLineEncounter : EncounterBase
         => new(
             [
                 Prop(plan, "pole", "lamp_post", plan.Seed % 2 == 0),
-                Prop(plan, "box", state.Done ? "boxes_st" : "toolbox_st", false, 20),
+                Prop(plan, "box", "toolbox_st", false, 20),
                 Painted(plan, "cable", EncounterPaint.Cable(state.Has("off"), plan.Seed), 0),
             ],
             []);

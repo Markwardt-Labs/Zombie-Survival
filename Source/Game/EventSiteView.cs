@@ -30,10 +30,6 @@ public sealed partial class EventSiteView : Node2D
         }
     }
 
-    /// <summary>Takes the plume away, as when the crate has been emptied.</summary>
-    public void Quench()
-        => plume?.QueueFree();
-
     public override void _Process(double delta)
     {
         clock += (float)delta;

@@ -103,11 +103,10 @@ public partial class AutoPilot
         List<Texture2D> row2 = [];
         foreach (PlantKind kind in Enum.GetValues<PlantKind>())
         {
-            row2.Add(ForageArt.Plant(kind, true, 0));
-            row2.Add(ForageArt.Plant(kind, false, 0));
+            row2.Add(ForageArt.Plant(kind, 0));
         }
 
-        List<Texture2D> row3 = [ForageArt.Barrel(0), ForageArt.Barrel(1), ForageArt.Barrel(2), ForageArt.Barrel(4), ForageArt.SnareSet(false), ForageArt.SnareSet(true), ForageArt.Bobber()];
+        List<Texture2D> row3 = [ForageArt.Barrel(), ForageArt.SnareSet(false), ForageArt.SnareSet(true), ForageArt.Bobber()];
         Image sheet = Image.CreateEmpty(640 * scale, 220 * scale, false, Image.Format.Rgba8);
         sheet.Fill(new Color(0.45f, 0.5f, 0.45f));
         int y = 0;

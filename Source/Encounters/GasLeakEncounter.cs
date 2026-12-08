@@ -46,7 +46,7 @@ public sealed class GasLeakEncounter : EncounterBase
                 Prop(plan, "pipe", "pipe_run"),
                 Painted(plan, "valve", EncounterPaint.Valve(state.Has("sealed")), 12),
                 Prop(plan, "barrel", "hazard_barrel", false, 14),
-                Prop(plan, "crate", state.Done ? "boxes_st" : "cargo_crate", false, 34),
+                Prop(plan, "crate", "cargo_crate", false, 34),
             ],
             []);
 

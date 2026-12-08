@@ -17,7 +17,7 @@ public static class ForagePlan
         {
             SeededRandom random = SeededRandom.From(seed, 8300, zone.Id);
             List<Vector2> taken = strays.Where(d => d.Zone == zone.Id).Select(d => d.Position).ToList();
-            int ponds = Ponds(zone.District, random);
+            int ponds = Ponds(zone.District);
             for (int i = 0; i < ponds; i++)
             {
                 Add(sites, zone, taken, random, ForageKind.Pond, 36f, CityMap.FloorTop + 12, CityMap.FloorTop + 60, 70f);
@@ -26,7 +26,7 @@ public static class ForagePlan
             int plants = Plants(zone.District);
             for (int i = 0; i < plants; i++)
             {
-                Add(sites, zone, taken, random, ForageKind.Plant, 18f, CityMap.FloorTop + 14, CityMap.FloorBottom - 30, 80f);
+                Add(sites, zone, taken, random, ForageKind.Plant, 18f, CityMap.FloorTop + 14, StreetPlacements.RoadTop - 4f, 80f);
             }
 
             int barrels = zone.District is District.Suburbs or District.Midtown ? 2 : 1;
@@ -54,16 +54,9 @@ public static class ForagePlan
         return sites;
     }
 
-    /// <summary>Returns how many ponds a street has: a park pond in the suburbs and midtown now and then, a few at the water and one in Old Town.</summary>
-    public static int Ponds(District district, SeededRandom random)
-        => district switch
-        {
-            District.Waterfront => 3,
-            District.OldTown => 1,
-            District.Suburbs => random.Chance(0.75f) ? 1 : 0,
-            District.Midtown => random.Chance(0.55f) ? 1 : 0,
-            _ => 0,
-        };
+    /// <summary>Returns how many ponds a street has: a few at the water of the Waterfront and none anywhere else, where a pond would not make sense on a street.</summary>
+    public static int Ponds(District district)
+        => district == District.Waterfront ? 3 : 0;
 
     /// <summary>Returns how many plant sites a street has.</summary>
     public static int Plants(District district)

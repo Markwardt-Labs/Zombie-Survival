@@ -10,6 +10,9 @@ public sealed class LootersEncounter : EncounterBase
     public override string Name => "Looter ambush";
 
     /// <inheritdoc />
+    protected override bool OnRoad => true;
+
+    /// <inheritdoc />
     public override float Weight(District district)
         => district switch
         {
@@ -25,7 +28,7 @@ public sealed class LootersEncounter : EncounterBase
             [
                 Prop(plan, "coverA", "car_wreck", false, 70),
                 Prop(plan, "coverB", plan.Seed % 2 == 0 ? "dumpster" : "crate_pile", false, 50),
-                Prop(plan, "bait", state.Done ? "boxes_st" : "supply_crate", false, 30),
+                Prop(plan, "bait", "supply_crate", false, 30),
             ],
             []);
 

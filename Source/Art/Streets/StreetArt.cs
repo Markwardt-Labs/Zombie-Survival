@@ -5,9 +5,6 @@ public static class StreetArt
 {
     private static readonly Dictionary<string, Action<PixelCanvas, RandomNumberGenerator, int>> painters = new()
     {
-        ["tree_oak"] = (c, r, s) => StreetTrees.Oak(c, r, s),
-        ["tree_dead"] = (c, r, _) => StreetTrees.Dead(c, r),
-        ["bush"] = (c, r, s) => StreetTrees.Bush(c, r, s),
         ["lamp_post"] = (c, r, s) => StreetPoles.Lamp(c, r, s),
         ["stop_sign"] = (c, r, _) => StreetPoles.StopSign(c, r),
         ["car_sedan"] = (c, r, s) => StreetVehicles.Sedan(c, r, s, false),

@@ -12,6 +12,9 @@ public sealed class SoldierEncounter : EncounterBase
     public override string Name => "Wounded soldier";
 
     /// <inheritdoc />
+    protected override bool OnRoad => true;
+
+    /// <inheritdoc />
     public override float Weight(District district)
         => district switch
         {

@@ -75,23 +75,23 @@ public sealed class PowerLineEncounter : EncounterBase
         {
             if (who.FirstOf(axes) != null)
             {
-                return new EncounterAction("E  Hold to chop the live cable with your axe", "cut", 3f);
+                return new EncounterAction("E  Hold to chop the live cable with your axe", ActionIcon.Smash, "cut", 3f);
             }
 
             if (who.Count("tape") >= 2)
             {
-                return new EncounterAction("E  Hold to wrap the cable in tape", "insulate", 3f, "tape", 2);
+                return new EncounterAction("E  Hold to wrap the cable in tape", ActionIcon.Repair, "insulate", 3f, "tape", 2);
             }
 
             if (!state.Done && who.Has("waders"))
             {
-                return new EncounterAction("E  Hold to search the toolbox in your waders", "loot", 3f);
+                return new EncounterAction("E  Hold to search the toolbox in your waders", ActionIcon.Search, "loot", 3f);
             }
 
-            return new EncounterAction("Live cable: an axe cuts it, tape or waders insulate");
+            return new EncounterAction("Live cable: an axe cuts it, tape or waders insulate", ActionIcon.Smash);
         }
 
-        return state.Done ? null : new EncounterAction("E  Hold to search the toolbox", "loot", 2.5f);
+        return state.Done ? null : new EncounterAction("E  Hold to search the toolbox", ActionIcon.Search, "loot", 2.5f);
     }
 
     /// <inheritdoc />

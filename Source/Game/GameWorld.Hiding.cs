@@ -54,6 +54,7 @@ public partial class GameWorld
     private Interaction? ShelterInteraction(ZoneInfo zone)
     {
         string? name = null;
+        ActionAnchor anchor = SelfAnchor;
         Vector2 position = Local.Position;
         if (zone.IsRoom)
         {
@@ -68,6 +69,7 @@ public partial class GameWorld
                 if (Math.Abs(use.X - position.X) <= (prop.Def.Width / 2f) + 8f && Math.Abs(use.Y - position.Y) <= 16f)
                 {
                     name = prop.Def.Name.ToLowerInvariant();
+                    anchor = PropAnchor(prop);
                     break;
                 }
             }
@@ -85,6 +87,7 @@ public partial class GameWorld
                 if (Math.Abs(prop.Position.X - position.X) <= (def.FootWidth / 2f) + 12f && Math.Abs(prop.Position.Y + 10f - position.Y) <= 22f)
                 {
                     name = prop.Id.Replace('_', ' ');
+                    anchor = StreetAnchor(prop);
                     break;
                 }
             }
@@ -97,9 +100,9 @@ public partial class GameWorld
 
         if (ZombieTooClose())
         {
-            return new Interaction { Prompt = "Zombies are too close to hide", Primary = static () => { } };
+            return Interaction.Refused("Zombies are too close to hide", ActionIcon.Hide, anchor);
         }
 
-        return new Interaction { Prompt = $"E  Hide in the {name}", Primary = HideAway };
+        return new Interaction { Prompt = $"E  Hide in the {name}", Primary = HideAway, Icon = ActionIcon.Hide, Anchor = anchor };
     }
 }

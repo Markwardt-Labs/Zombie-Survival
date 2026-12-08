@@ -134,17 +134,17 @@ public partial class GameWorld
             Discover(DiscoveryFlag.People);
             if (BuildingHeld(encounter.Home))
             {
-                return Interaction.Refused($"{chosen.Name} is hiding: clear the building first");
+                return Interaction.Refused($"{chosen.Name} is hiding: clear the building first", ActionIcon.Talk, ActionAnchor.Person(spot));
             }
 
             if (encounter.Specialist == null && Survivors.IsFull)
             {
-                return Interaction.Refused($"{encounter.Name}: the base cannot feed more people");
+                return Interaction.Refused($"{encounter.Name}: the base cannot feed more people", ActionIcon.Recruit, ActionAnchor.Person(spot));
             }
 
             string who = encounter.Specialist is { } kind ? $"{encounter.Name}, the {SpecialistCatalog.Noun(kind)}" : encounter.Name;
             string prompt = encounter.Cost.Count == 0 ? $"E  Talk to {who}" : $"E  Recruit {who} ({SurvivorCost.Describe(encounter.Cost)})";
-            return new Interaction { Prompt = prompt, Primary = () => Recruit(chosen) };
+            return new Interaction { Prompt = prompt, Primary = () => Recruit(chosen), Icon = encounter.Cost.Count == 0 ? ActionIcon.Talk : ActionIcon.Recruit, Anchor = ActionAnchor.Person(spot) };
         }
 
         return null;

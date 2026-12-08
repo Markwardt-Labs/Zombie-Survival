@@ -84,10 +84,10 @@ public partial class GameWorld
         string? zombies = TradeZombieBlocker();
         if (zombies != null)
         {
-            return Interaction.Refused(zombies);
+            return Interaction.Refused(zombies, ActionIcon.Trade, new ActionAnchor(trader.Position, 46f));
         }
 
-        return new Interaction { Prompt = $"E  Trade with {trader.Name}", Primary = Hud.OpenTrade };
+        return new Interaction { Prompt = $"E  Trade with {trader.Name}", Primary = Hud.OpenTrade, Icon = ActionIcon.Trade, Anchor = new ActionAnchor(trader.Position, 46f) };
     }
 
     // Runs the trader, the campfires and the supply caches of the safehouses every frame: the host owns their clocks, every machine draws them.

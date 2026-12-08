@@ -84,27 +84,32 @@ public partial class GameWorld
 
     private Interaction? GateInteraction(GateInfo gate)
     {
+        ZoneInfo gateZone = City.Zones[gate.ZoneId];
+        ZoneKind zoneKind = gateZone.Kind;
+        ActionAnchor anchor = ActionAnchor.ForGate(gateZone, gate);
+        ActionIcon icon = ActionIcons.ForGate(gate.Kind, zoneKind, gate.Side);
         if (AccessBlocker(gate) is { } blocked)
         {
-            return new Interaction { Prompt = blocked, Primary = () => { } };
+            return Interaction.Refused(blocked, ActionIcons.ForGate(gate.Kind, zoneKind, gate.Side), anchor);
         }
 
         string verb = GateVerb(gate);
         if (gate.Kind == GateKind.ManorGate)
         {
             bool repair = Manor.GateBroken && Local.Bag.CountOf("planks") >= 4;
-            return new Interaction { Prompt = $"E  {verb}", Primary = () => TryUseGate(gate), SecondaryPrompt = repair ? "R  Repair gate (4 planks)" : null, Secondary = repair ? RepairGate : null };
+            return new Interaction { Prompt = $"E  {verb}", Primary = () => TryUseGate(gate), SecondaryPrompt = repair ? "R  Repair gate (4 planks)" : null, Secondary = repair ? RepairGate : null, Icon = icon, SecondaryIcon = ActionIcon.Repair, Anchor = anchor };
         }
 
         if (!gate.HasDoor)
         {
-            return new Interaction { Prompt = $"E  {verb}", Primary = () => TryUseGate(gate) };
+            return new Interaction { Prompt = $"E  {verb}", Primary = () => TryUseGate(gate), Icon = icon, Anchor = anchor };
         }
 
         DoorState door = Door(gate.DoorId);
         int doorId = gate.DoorId;
         string? second = null;
         Action? secondAction = null;
+        ActionIcon secondIcon = ActionIcon.Repair;
         if (door.Broken)
         {
             if (Local.Bag.CountOf("planks") >= 3)
@@ -116,6 +121,7 @@ public partial class GameWorld
         else if (door.Open)
         {
             second = "R  Close door";
+            secondIcon = ActionIcon.Close;
             secondAction = () =>
             {
                 RequestDoor(doorId, DoorAction.Close);
@@ -125,6 +131,7 @@ public partial class GameWorld
         else if (door.Barricade < DoorState.MaxBarricade && Local.Bag.CountOf("planks") >= 2)
         {
             second = $"R  Barricade door (2 planks) [{door.Barricade}/{DoorState.MaxBarricade}]";
+            secondIcon = ActionIcon.Barricade;
             secondAction = () => SpendPlanks(doorId, 2, DoorAction.Barricade);
         }
 
@@ -145,6 +152,10 @@ public partial class GameWorld
         return new Interaction
         {
             Prompt = prompt,
+            Icon = door.Passable ? icon : ActionIcon.Open,
+            IsRefused = !door.Passable && door.Braced,
+            SecondaryIcon = secondIcon,
+            Anchor = anchor,
             Primary = () =>
             {
                 if (InputBlocked || Local.Busy || searching)

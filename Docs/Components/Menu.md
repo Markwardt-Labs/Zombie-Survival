@@ -30,7 +30,7 @@ The menu is laid out in the logical size of the interface (the whole window in i
 
 ## Testing
 
-`Tests/Unit/MenuTests.cs` covers the pure parts. `-- --auto=uiscale` (run with `--resolution WxH`) captures the main menu, the HUD with prompts and the Character, Inventory, Settings and Map pages, and clicks the main menu, a slider, the tabs, a key binding button, the scroll wheel and the interface size buttons with real mouse events, printing `UISCALE ok` or `UISCALE FAIL` lines. `-- --auto=gamemenu` opens every tab in several districts and states, at 125 and 150 percent, with larger text, high contrast and no hints, edits and applies the look, checks the key navigation and the death close, and writes screenshots. It restores `user://settings.json` when it ends.
+`Tests/Unit/MenuTests.cs` covers the pure parts. `-- --auto=uiscale` (run with `--resolution WxH`) captures the main menu, the HUD and the Character, Inventory, Settings and Map pages, and clicks the main menu, a slider, the tabs, a key binding button, the scroll wheel and the interface size buttons with real mouse events, printing `UISCALE ok` or `UISCALE FAIL` lines. `-- --auto=gamemenu` opens every tab in several districts and states, at 125 and 150 percent, with larger text, high contrast and no hints, edits and applies the look, checks the key navigation and the death close, and writes screenshots. It restores `user://settings.json` when it ends.
 
 ## Loading
 

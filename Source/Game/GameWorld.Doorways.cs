@@ -83,10 +83,13 @@ public partial class GameWorld
         bool planks3 = Local.Bag.CountOf("planks") >= 3;
         string? prompt = null;
         Action action = static () => { };
+        ActionIcon icon = ActionIcon.Open;
+        bool refused = false;
         if (door.Broken)
         {
             if (planks3)
             {
+                icon = ActionIcon.Repair;
                 prompt = "E  Repair door (3 planks)";
                 action = () => SpendPlanks(doorId, 3, DoorAction.Repair);
             }
@@ -94,6 +97,7 @@ public partial class GameWorld
         else if (door.Braced)
         {
             prompt = "Blocked by furniture";
+            refused = true;
         }
         else if (!door.Open)
         {
@@ -102,12 +106,14 @@ public partial class GameWorld
         }
         else if (!occupied)
         {
+            icon = ActionIcon.Close;
             prompt = "E  Close door";
             action = () => ToggleDoorway(doorId, DoorAction.Close);
         }
 
         string? second = null;
         Action? secondAction = null;
+        ActionIcon secondIcon = ActionIcon.Barricade;
         if (!door.Broken && !occupied && door.Barricade < DoorState.MaxBarricade && Local.Bag.CountOf("planks") >= 2)
         {
             second = $"R  Barricade door (2 planks) [{door.Barricade}/{DoorState.MaxBarricade}]";
@@ -134,13 +140,19 @@ public partial class GameWorld
                 return null;
             }
 
-            prompt = second;
-            second = null;
+            string[] parts = second.Split("    ");
+            prompt = parts[0];
+            second = parts.Length > 1 ? string.Join("    ", parts.Skip(1)) : null;
+            icon = ActionIcons.ForToken(prompt[0], secondIcon);
         }
 
         return new Interaction
         {
             Prompt = prompt,
+            Icon = icon,
+            IsRefused = refused,
+            SecondaryIcon = secondIcon,
+            Anchor = ActionAnchor.ForDoorway(doorway),
             Primary = action,
             SecondaryPrompt = second,
             Secondary = secondAction,

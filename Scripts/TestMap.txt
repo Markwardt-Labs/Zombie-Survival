@@ -36,3 +36,7 @@ Source/Game/GameWorld.Discovery.cs=DiscoveryTests
 Source/Game/GameWorld.Survivors.cs=SurvivorDefenseTests,SurvivorTests,NetworkSyncTests
 Source/Game/GameWorld.SurvivorDefense.cs=SurvivorDefenseTests,NetworkSyncTests
 Source/Debug/=
+Source/Game/Action=ActionIconsTests,ActionMarkerTests,KeyBindingTests
+Source/Game/Interaction.cs=ActionIconsTests
+Source/Art/Streets/ActionIconArt.cs=ActionIconsTests
+Source/Art/Streets/KeycapArt.cs=ActionIconsTests

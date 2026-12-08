@@ -401,7 +401,7 @@ public partial class GameWorld
         {
             if (BoardX(zone) is { } x && Math.Abs(position.X - x) <= 30f && position.Y - zone.Floor.Position.Y <= 46f)
             {
-                return new Interaction { Prompt = "E  Read the contract board", Primary = Hud.OpenContracts };
+                return new Interaction { Prompt = "E  Read the contract board", Primary = Hud.OpenContracts, Icon = ActionIcon.Contract, Anchor = new ActionAnchor(new Vector2(x, zone.Floor.Position.Y + 4f), 56f) };
             }
 
             return DeliveryInteraction(zone, position);
@@ -419,7 +419,7 @@ public partial class GameWorld
             {
                 int id = job.Id;
                 float seconds = Local.Bag.CountOf("wrench") + Local.Bag.CountOf("crowbar") + Local.Bag.CountOf("tireiron") > 0 ? 4f : 7f;
-                return new Interaction { Prompt = "E  Hold to strip the wreck for parts", Primary = () => BeginHold(() => SendContractAction("salvage", id, string.Empty, 0), seconds) };
+                return new Interaction { Prompt = "E  Hold to strip the wreck for parts", Primary = () => BeginHold(() => SendContractAction("salvage", id, string.Empty, 0), seconds), Icon = ActionIcon.Smash, Anchor = new ActionAnchor(new Vector2(spot.X, spot.Y), 36f) };
             }
         }
 
@@ -440,12 +440,14 @@ public partial class GameWorld
             int count = job.Count;
             if (Local.Bag.CountOf(item) < count)
             {
-                return Interaction.Refused($"The outpost waits for {count} {ItemCatalog.Get(item).Name}: bring the parcel you took with the job");
+                return Interaction.Refused($"The outpost waits for {count} {ItemCatalog.Get(item).Name}: bring the parcel you took with the job", ActionIcon.Give, new ActionAnchor(DeliverySpot(zone).Point, ActionAnchor.PersonHeight));
             }
 
             return new Interaction
             {
                 Prompt = "E  Hand over the parcel",
+                Icon = ActionIcon.Give,
+                Anchor = new ActionAnchor(DeliverySpot(zone).Point, ActionAnchor.PersonHeight),
                 Primary = () => BeginHold(
                     () =>
                     {

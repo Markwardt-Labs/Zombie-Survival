@@ -16,7 +16,7 @@ public partial class GameWorld
 
     private Vector2 searchStart;
 
-    /// <summary>Gets the prompt of what the local player can do right now, or null.</summary>
+    /// <summary>Gets the words of what the local player can do right now, or null. They are drawn as an icon marker, and as text only with the action labels option.</summary>
     public string? PromptText => current?.Prompt;
 
     private static string ContainerKey(int zone, int container)
@@ -33,13 +33,11 @@ public partial class GameWorld
         if (Local.Dead || Hud.AnyPanelOpen || transitioning)
         {
             current = null;
-            Hud.SetPrompt(null, null);
             return;
         }
 
         CheckManorReached();
         current = FindInteraction();
-        Hud.SetPrompt(current?.Prompt, current?.SecondaryPrompt);
         if (current == null)
         {
             return;
@@ -99,7 +97,7 @@ public partial class GameWorld
     {
         if (Local.IsHiding)
         {
-            return new Interaction { Prompt = "E  Come out", Primary = LeaveShelter };
+            return new Interaction { Prompt = "E  Come out", Primary = LeaveShelter, Icon = ActionIcon.Leave, Anchor = SelfAnchor };
         }
 
         Vector2 position = Local.Position;
@@ -198,7 +196,7 @@ public partial class GameWorld
                 Vector2 use = prop.UsePoint;
                 if (Math.Abs(use.X - position.X) <= (prop.Def.Width / 2f) + 8 && Math.Abs(use.Y - position.Y) <= 16 && PointSeen(zone.Id, use))
                 {
-                    return ManorInteraction((ManorSpecial)prop.Special);
+                    return ManorInteraction((ManorSpecial)prop.Special, PropAnchor(prop));
                 }
             }
         }
@@ -206,14 +204,14 @@ public partial class GameWorld
         return ContainerInteraction(zone, position) ?? SecretInteraction(zone, position);
     }
 
-    private Interaction ManorInteraction(ManorSpecial special)
+    private Interaction ManorInteraction(ManorSpecial special, ActionAnchor anchor)
         => special switch
         {
-            ManorSpecial.Stash => new Interaction { Prompt = "E  Open stash", Primary = Hud.OpenStash },
-            ManorSpecial.Ledger => new Interaction { Prompt = "E  Plan upgrades", Primary = Hud.OpenLedger },
-            ManorSpecial.Bed => new Interaction { Prompt = "E  Rest and save", Primary = Rest },
-            ManorSpecial.Workbench => new Interaction { Prompt = "E  Repair weapon (2 scrap)", Primary = RepairWeapon },
-            _ => new Interaction { Prompt = "E  Eat a meal (1 beans from stash)", Primary = EatMeal },
+            ManorSpecial.Stash => new Interaction { Prompt = "E  Open stash", Primary = Hud.OpenStash, Icon = ActionIcons.ForSpecial(special), Anchor = anchor },
+            ManorSpecial.Ledger => new Interaction { Prompt = "E  Plan upgrades", Primary = Hud.OpenLedger, Icon = ActionIcons.ForSpecial(special), Anchor = anchor },
+            ManorSpecial.Bed => new Interaction { Prompt = "E  Rest and save", Primary = Rest, Icon = ActionIcons.ForSpecial(special), Anchor = anchor },
+            ManorSpecial.Workbench => new Interaction { Prompt = "E  Repair weapon (2 scrap)", Primary = RepairWeapon, Icon = ActionIcons.ForSpecial(special), Anchor = anchor },
+            _ => new Interaction { Prompt = "E  Eat a meal (1 beans from stash)", Primary = EatMeal, Icon = ActionIcons.ForSpecial(ManorSpecial.Kitchen), Anchor = anchor },
         };
 
     private void RepairGate()
@@ -621,6 +619,7 @@ public partial class GameWorld
         UpdateCompass();
         UpdateSkills((float)GetProcessDeltaTime());
         UpdateProgress((float)GetProcessDeltaTime());
+        UpdateActionMarker((float)GetProcessDeltaTime());
         UpdateDiscovery((float)GetProcessDeltaTime());
         UpdateRequests((float)GetProcessDeltaTime());
         UpdateStory((float)GetProcessDeltaTime());

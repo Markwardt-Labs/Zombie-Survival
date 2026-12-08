@@ -49,8 +49,8 @@ public sealed class SoldierEncounter : EncounterBase
         }
 
         return who.FirstOf(bandages) is { } item
-            ? new EncounterAction($"E  Dress the soldier's wound ({NameOf(item)})", "dress", 3f, item, 1)
-            : new EncounterAction("Wounded soldier: needs a bandage");
+            ? new EncounterAction($"E  Dress the soldier's wound ({NameOf(item)})", ActionIcon.Heal, "dress", 3f, item, 1)
+            : new EncounterAction("Wounded soldier: needs a bandage", ActionIcon.Heal);
     }
 
     /// <inheritdoc />

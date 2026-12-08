@@ -75,7 +75,8 @@ public sealed partial class SettingsForm : VBoxContainer
             Change(settings, () => settings.LargeText = value);
             UiKit.ApplyTextSize();
         }));
-        body.AddChild(UiKit.Check("Dark box behind prompts", settings.HighContrastPrompts, value => Change(settings, () => settings.HighContrastPrompts = value)));
+        body.AddChild(UiKit.Check("Solid plate behind action icons", settings.HighContrastPrompts, value => Change(settings, () => settings.HighContrastPrompts = value)));
+        body.AddChild(UiKit.Check("Action labels", settings.ActionLabels, value => Change(settings, () => settings.ActionLabels = value)));
         body.AddChild(UiKit.Check("Colorblind friendly markers", settings.ColorblindMarkers, value => Change(settings, () => settings.ColorblindMarkers = value)));
         Heading("Gameplay");
         body.AddChild(UiKit.Check("Show key hints", settings.ShowKeyHints, value => Change(settings, () => settings.ShowKeyHints = value)));

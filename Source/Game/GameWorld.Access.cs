@@ -42,8 +42,8 @@ public partial class GameWorld
 
             int id = site.Id;
             return HasSpecialist(Specialist.Demolitions)
-                ? new Interaction { Prompt = "E  Clear the rubble", Primary = () => RequestClearRubble(id) }
-                : new Interaction { Prompt = "A demolitions specialist is needed", Primary = () => { } };
+                ? new Interaction { Prompt = "E  Clear the rubble", Primary = () => RequestClearRubble(id), Icon = ActionIcon.Smash, Anchor = new ActionAnchor(new Vector2(site.X, position.Y), 30f) }
+                : Interaction.Refused("A demolitions specialist is needed", ActionIcon.Smash, new ActionAnchor(new Vector2(site.X, position.Y), 30f));
         }
 
         return null;

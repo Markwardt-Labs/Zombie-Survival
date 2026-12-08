@@ -148,6 +148,8 @@ public partial class GameWorld
                 return new Interaction
                 {
                     Prompt = $"E  Hold to clear the blockage at {OutpostName(outpost)}",
+                    Icon = ActionIcon.Smash,
+                    Anchor = new ActionAnchor(new Vector2(x, position.Y), 30f),
                     Primary = () =>
                     {
                         if (!InputBlocked && !Local.Busy && !searching)
@@ -164,6 +166,8 @@ public partial class GameWorld
             return new Interaction
             {
                 Prompt = $"E  Survey {node.Name}: claim it as an outpost",
+                Icon = ActionIcon.Map,
+                Anchor = new ActionAnchor(new Vector2(node.X, position.Y), 40f),
                 Primary = () =>
                 {
                     Discover(DiscoveryFlag.Map);

@@ -3,7 +3,7 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>The key bindings in use: the catalog of actions, the player's table, applying it to the input map and naming keys for prompts.</summary>
 public static class KeyBindings
 {
-    /// <summary>The prompt tokens that stand for an action: a prompt starting with the letter and two spaces shows that action's key.</summary>
+    /// <summary>The prompt tokens that stand for an action: a prompt starting with the letter and two spaces is done with that action's key.</summary>
     private static readonly Dictionary<char, string> tokens = new()
     {
         ['E'] = "interact",
@@ -115,26 +115,17 @@ public static class KeyBindings
         Touch();
     }
 
-    /// <summary>Rewrites a prompt that starts with a default key token such as "E  Open door": the token becomes the key bound to that action, or is removed when key hints are off. Other text is returned as it is.</summary>
-    public static string Rewrite(string? text, Func<string, string> labelOf, bool hints)
-    {
-        if (string.IsNullOrEmpty(text) || text.Length < 4 || text[1] != ' ' || text[2] != ' ' || !tokens.TryGetValue(text[0], out string? action))
-        {
-            return text ?? string.Empty;
-        }
+    /// <summary>Returns whether a prompt starts with a key token such as "E  ".</summary>
+    public static bool HasToken(string? text)
+        => ActionOfToken(text) != null;
 
-        if (!hints)
-        {
-            return text[3..];
-        }
+    /// <summary>Returns the action name of the key token a prompt starts with, or null when it has none.</summary>
+    public static string? ActionOfToken(string? text)
+        => text is { Length: >= 4 } && text[1] == ' ' && text[2] == ' ' && tokens.TryGetValue(text[0], out string? action) ? action : null;
 
-        string label = labelOf(action);
-        return label == text[..1] ? text : $"{label}  {text[3..]}";
-    }
-
-    /// <summary>Rewrites a prompt with the player's bindings and key hint setting.</summary>
-    public static string Rewrite(string? text)
-        => Rewrite(text, name => KeyName(Table.Get(name, 0)), GameSettings.Current.ShowKeyHints);
+    /// <summary>Returns a prompt without its leading key token.</summary>
+    public static string WithoutToken(string? text)
+        => HasToken(text) ? text![3..] : text ?? string.Empty;
 
     /// <summary>Builds the lines of the key reminder in the pause menu from the bindings. With a test of which actions are unlocked, only the keys of mechanics the player found are listed; without one, every key is.</summary>
     public static IReadOnlyList<string> PauseHints(Func<string, string> labelOf, Func<string, bool>? unlocked = null)

@@ -1,0 +1,67 @@
+namespace Markwardt.ZombieSurvival;
+
+public class ActionMarkerTests(Node testScene) : TestClass(testScene)
+{
+    private static readonly Rect2 View = new(0f, 0f, 640f, 360f);
+
+    private static readonly Vector2 Size = new(40f, 16f);
+
+    [Test]
+    public void TheMarkerHoversAboveTheTopOfTheTarget()
+    {
+        Vector2 spot = ActionMarkerLayout.Place(new ActionAnchor(new Vector2(300f, 200f), 40f), Size, View);
+        spot.X.ShouldBe(300f);
+        spot.Y.ShouldBe(200f - 40f - ActionMarkerLayout.Gap);
+        ActionMarkerLayout.Place(new ActionAnchor(new Vector2(300f, 200f), 80f), Size, View).Y.ShouldBeLessThan(spot.Y);
+    }
+
+    [Test]
+    public void TheMarkerIsKeptInsideTheView()
+    {
+        float half = Size.X / 2f;
+        ActionMarkerLayout.Place(new ActionAnchor(new Vector2(-50f, 200f), 30f), Size, View).X.ShouldBe(ActionMarkerLayout.Margin + half);
+        ActionMarkerLayout.Place(new ActionAnchor(new Vector2(900f, 200f), 30f), Size, View).X.ShouldBe(640f - ActionMarkerLayout.Margin - half);
+        ActionMarkerLayout.Place(new ActionAnchor(new Vector2(300f, 10f), 60f), Size, View).Y.ShouldBe(ActionMarkerLayout.TopMargin + Size.Y);
+        ActionMarkerLayout.Place(new ActionAnchor(new Vector2(300f, 900f), 0f), Size, View).Y.ShouldBe(360f - ActionMarkerLayout.Margin);
+    }
+
+    [Test]
+    public void AMovedViewMovesTheLimits()
+    {
+        Rect2 view = ActionMarkerLayout.ViewOf(new Vector2(1000f, 180f), new Vector2(640f, 360f), Vector2.One);
+        view.Position.ShouldBe(new Vector2(680f, 0f));
+        Vector2 spot = ActionMarkerLayout.Place(new ActionAnchor(new Vector2(600f, 200f), 30f), Size, view);
+        spot.X.ShouldBe(680f + ActionMarkerLayout.Margin + (Size.X / 2f));
+        ActionMarkerLayout.ViewOf(Vector2.Zero, new Vector2(640f, 360f), new Vector2(2f, 2f)).Size.ShouldBe(new Vector2(320f, 180f));
+    }
+
+    [Test]
+    public void AMarkerLargerThanTheViewIsCentred()
+    {
+        Vector2 spot = ActionMarkerLayout.Place(new ActionAnchor(new Vector2(10f, 10f), 5f), new Vector2(700f, 16f), View);
+        spot.X.ShouldBe(320f);
+    }
+
+    [Test]
+    public void PlateWidthAddsChipsKeycapsAndGaps()
+    {
+        int one = ActionMarkerLayout.ChipWidth(9);
+        one.ShouldBe(ActionIconArt.Size + ActionMarkerLayout.KeyGap + 9);
+        ActionMarkerLayout.ChipWidth(0).ShouldBe(ActionIconArt.Size);
+        ActionMarkerLayout.PlateWidth([one]).ShouldBe(one + (2 * ActionMarkerLayout.Pad));
+        ActionMarkerLayout.PlateWidth([one, one]).ShouldBe((2 * one) + ActionMarkerLayout.ChipGap + (2 * ActionMarkerLayout.Pad));
+        ActionMarkerLayout.PlateHeight.ShouldBe(ActionIconArt.Size + (2 * ActionMarkerLayout.Pad));
+    }
+
+    [Test]
+    public void TheMarkerFadesInQuicklyAndBobsOnePixel()
+    {
+        ActionMarkerLayout.Opacity(0f).ShouldBe(0f);
+        ActionMarkerLayout.Opacity(ActionMarkerLayout.FadeSeconds / 2f).ShouldBe(0.5f, 0.001f);
+        ActionMarkerLayout.Opacity(5f).ShouldBe(1f);
+        for (float t = 0f; t < 10f; t += 0.1f)
+        {
+            ActionMarkerLayout.Bob(t).ShouldBeOneOf(0f, -1f);
+        }
+    }
+}

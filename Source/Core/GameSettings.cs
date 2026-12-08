@@ -40,13 +40,16 @@ public sealed class GameSettings
     /// <summary>Gets or sets whether interface text is two sizes larger.</summary>
     public bool LargeText { get; set; }
 
-    /// <summary>Gets or sets whether interaction prompts get a dark box behind them.</summary>
+    /// <summary>Gets or sets whether the action marker over an interaction target gets a bordered, near solid plate.</summary>
     public bool HighContrastPrompts { get; set; }
+
+    /// <summary>Gets or sets whether the action marker also names the actions in small text above its icons.</summary>
+    public bool ActionLabels { get; set; }
 
     /// <summary>Gets or sets whether markers that tell manned and unmanned apart by color also use a shape and a color that red-green color blindness keeps apart.</summary>
     public bool ColorblindMarkers { get; set; }
 
-    /// <summary>Gets or sets whether key names are shown in prompts and the pause menu.</summary>
+    /// <summary>Gets or sets whether key names are shown on the action marker and in the pause menu.</summary>
     public bool ShowKeyHints { get; set; } = true;
 
     /// <summary>Gets or sets the changed key bindings by action name, as key names; actions left at their defaults are not listed.</summary>

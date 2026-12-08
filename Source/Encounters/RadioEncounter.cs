@@ -44,7 +44,7 @@ public sealed class RadioEncounter : EncounterBase
 
     /// <inheritdoc />
     protected override EncounterAction? ActionAt(EncounterPlan plan, EncounterState state, EncounterWho who, string spot)
-        => state.Done ? null : new EncounterAction("E  Hold to tune the car radio", "tune", 4f);
+        => state.Done ? null : new EncounterAction("E  Hold to tune the car radio", ActionIcon.Radio, "tune", 4f);
 
     /// <inheritdoc />
     protected override bool Apply(IEncounterHost host, EncounterPlan plan, EncounterState state, int peer, string step)

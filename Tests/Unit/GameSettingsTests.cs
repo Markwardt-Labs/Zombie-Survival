@@ -34,6 +34,7 @@ public class GameSettingsTests(Node testScene) : TestClass(testScene)
         settings.ReduceFlashing.ShouldBeFalse();
         settings.LargeText.ShouldBeFalse();
         settings.HighContrastPrompts.ShouldBeFalse();
+        settings.ActionLabels.ShouldBeFalse();
         settings.ColorblindMarkers.ShouldBeFalse();
         settings.WindowWidth.ShouldBe(0);
         settings.Keys.ShouldNotBeNull();
@@ -60,6 +61,7 @@ public class GameSettingsTests(Node testScene) : TestClass(testScene)
             ReduceFlashing = true,
             LargeText = true,
             HighContrastPrompts = true,
+            ActionLabels = true,
             ColorblindMarkers = true,
             ShowKeyHints = false,
             Vsync = false,
@@ -72,6 +74,7 @@ public class GameSettingsTests(Node testScene) : TestClass(testScene)
         loaded.ReduceFlashing.ShouldBeTrue();
         loaded.LargeText.ShouldBeTrue();
         loaded.HighContrastPrompts.ShouldBeTrue();
+        loaded.ActionLabels.ShouldBeTrue();
         loaded.ColorblindMarkers.ShouldBeTrue();
         loaded.ShowKeyHints.ShouldBeFalse();
         loaded.Vsync.ShouldBeFalse();

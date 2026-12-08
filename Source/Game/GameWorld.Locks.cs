@@ -49,7 +49,7 @@ public partial class GameWorld
         LockKind kind = LockOf(zone, chosen);
         if (kind == LockKind.None)
         {
-            return new Interaction { Prompt = $"E  Search {chosen.Name}", Primary = () => BeginSearch(zone, chosen) };
+            return new Interaction { Prompt = $"E  Search {chosen.Name}", Primary = () => BeginSearch(zone, chosen), Icon = ActionIcon.Search, Anchor = ContainerAnchor(zone, chosen) };
         }
 
         string keyId = kind == LockKind.Key ? LockPlan.KeyFor(Seed, zone.Id, chosen.Id) : string.Empty;
@@ -58,10 +58,10 @@ public partial class GameWorld
         string prompt = LockRules.Prompt(kind, method, keyId, chosen.Name, held?.Def.Name);
         if (method == LockMethod.None)
         {
-            return new Interaction { Prompt = prompt, Primary = () => PlaySound("click", Local.Position, Local.Zone, 0.6f) };
+            return new Interaction { Prompt = prompt, Primary = () => PlaySound("click", Local.Position, Local.Zone, 0.6f), Icon = ActionIcon.Unlock, Anchor = ContainerAnchor(zone, chosen), IsRefused = true };
         }
 
-        return new Interaction { Prompt = prompt, Primary = () => BeginHold(() => FinishLock(zone, chosen, kind, keyId, method), LockRules.SecondsOf(method)) };
+        return new Interaction { Prompt = prompt, Primary = () => BeginHold(() => FinishLock(zone, chosen, kind, keyId, method), LockRules.SecondsOf(method)), Icon = ActionIcons.ForLock(method), Anchor = ContainerAnchor(zone, chosen) };
     }
 
     private void FinishLock(ZoneInfo zone, ContainerInfo container, LockKind kind, string keyId, LockMethod method)

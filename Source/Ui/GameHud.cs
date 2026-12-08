@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The in game interface: hotbar, blood overlay, prompts and the modal panels.</summary>
+/// <summary>The in game interface: hotbar, blood overlay and the modal panels.</summary>
 public partial class GameHud : InterfaceLayer
 {
     private readonly GameWorld world;
@@ -24,10 +24,6 @@ public partial class GameHud : InterfaceLayer
     private Vector2 pictureWindow;
 
     private float pictureScale;
-
-    private readonly Label promptLabel = UiKit.Label(string.Empty, 13, UiKit.Text, false, HorizontalAlignment.Center);
-
-    private readonly Label promptSecondary = UiKit.Label(string.Empty, 11, UiKit.Muted, false, HorizontalAlignment.Center);
 
     private readonly VBoxContainer roster = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
 
@@ -225,12 +221,6 @@ public partial class GameHud : InterfaceLayer
         }
     }
 
-    /// <summary>Shows the interaction prompt.</summary>
-    public void SetPrompt(string? text, string? secondary)
-    {
-        ShowPrompts(text, secondary);
-    }
-
     /// <summary>Shows search progress, or hides it with null.</summary>
     public void SetSearch(float? progress)
     {
@@ -298,16 +288,6 @@ public partial class GameHud : InterfaceLayer
 
     private void BuildBottom()
     {
-        promptLabel.Position = new Vector2(120, 296);
-        promptLabel.Size = new Vector2(400, 18);
-        promptLabel.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.9f));
-        promptLabel.AddThemeConstantOverride("outline_size", 4);
-        bottomCenter.AddChild(promptLabel);
-        promptSecondary.Position = new Vector2(40, 312);
-        promptSecondary.Size = new Vector2(560, 14);
-        promptSecondary.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.9f));
-        promptSecondary.AddThemeConstantOverride("outline_size", 3);
-        bottomCenter.AddChild(promptSecondary);
         searchBar.Position = new Vector2(280, 282);
         searchBar.Visible = false;
         bottomCenter.AddChild(searchBar);

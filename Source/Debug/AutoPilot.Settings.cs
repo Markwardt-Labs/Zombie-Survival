@@ -82,7 +82,7 @@ public partial class AutoPilot
             world.DebugTeleport(floor.Id, new Vector2(doorway.X + 20, doorway.Y));
             await Wait(0.8);
             Shot("settings_prompt_rebound");
-            GD.Print($"prompt shown='{world.Hud.PromptShown}' / '{world.Hud.PromptSecondaryShown}' (source '{world.PromptText}')");
+            GD.Print($"marker shown='{world.MarkerSummary}' (source '{world.PromptText}')");
             settings.HighContrastPrompts = true;
             KeyBindings.Touch();
             await Wait(0.4);
@@ -90,7 +90,7 @@ public partial class AutoPilot
             settings.ShowKeyHints = false;
             KeyBindings.Touch();
             await Wait(0.4);
-            GD.Print($"hints off: '{world.Hud.PromptShown}' / '{world.Hud.PromptSecondaryShown}'");
+            GD.Print($"hints off: '{world.MarkerSummary}'");
             Shot("settings_prompt_nohints");
             settings.ShowKeyHints = true;
             settings.HighContrastPrompts = false;

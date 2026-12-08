@@ -180,6 +180,8 @@ public partial class GameWorld
         return new Interaction
         {
             Prompt = $"E  Pick up the {name}",
+            Icon = ActionIcon.PickUp,
+            Anchor = new ActionAnchor(trap.Position, 10f),
             Primary = () =>
             {
                 if (IsHost)

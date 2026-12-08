@@ -51,8 +51,8 @@ public sealed class ShrineEncounter : EncounterBase
         }
 
         return who.FirstOf(offerings) is { } item
-            ? new EncounterAction($"E  Leave a {NameOf(item)} at the shrine", "offer", 1.5f, item, 1)
-            : new EncounterAction("Memorial shrine: leave a small offering");
+            ? new EncounterAction($"E  Leave a {NameOf(item)} at the shrine", ActionIcon.Give, "offer", 1.5f, item, 1)
+            : new EncounterAction("Memorial shrine: leave a small offering", ActionIcon.Give);
     }
 
     /// <inheritdoc />

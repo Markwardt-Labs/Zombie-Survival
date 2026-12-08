@@ -113,11 +113,17 @@ public partial class GameWorld
             EncounterAction? action = EncounterRegistry.Of(plan.Kind).Interact(plan, StreetEncounters.State(plan), who);
             if (action != null)
             {
-                return new Interaction { Prompt = action.Prompt, Primary = () => UseEncounter(plan, action) };
+                return new Interaction { Prompt = action.Prompt, Primary = () => UseEncounter(plan, action), Icon = action.Icon, IsRefused = action.Step.Length == 0, Anchor = EncounterAnchor(plan, position) };
             }
         }
 
         return null;
+    }
+
+    private static ActionAnchor EncounterAnchor(EncounterPlan plan, Vector2 position)
+    {
+        EncounterSpot? spot = plan.Spots.OrderBy(s => s.Point.DistanceSquaredTo(position)).FirstOrDefault();
+        return new ActionAnchor(spot?.Point ?? plan.Anchor, 26f);
     }
 
     private void UseEncounter(EncounterPlan plan, EncounterAction action)

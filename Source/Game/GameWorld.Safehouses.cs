@@ -60,10 +60,10 @@ public partial class GameWorld
 
         if (BuildingHeld(plan.Building))
         {
-            return Interaction.Refused("Zombies still hold this building: clear it first");
+            return Interaction.Refused("Zombies still hold this building: clear it first", ActionIcon.Rest, new ActionAnchor(plan.Bed, 24f));
         }
 
-        return new Interaction { Prompt = "E  Rest here (set respawn)", Primary = () => RestAtSafehouse(plan) };
+        return new Interaction { Prompt = "E  Rest here (set respawn)", Primary = () => RestAtSafehouse(plan), Icon = ActionIcon.Rest, Anchor = new ActionAnchor(plan.Bed, 24f) };
     }
 
     private void RestAtSafehouse(SafehousePlan plan)

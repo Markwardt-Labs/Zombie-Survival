@@ -216,33 +216,25 @@ public class KeyBindingTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void PromptTokensBecomeTheBoundKeys()
+    public void PromptTokensNameTheirAction()
     {
-        string Label(string action) => action == "interact" ? "G" : action == "secondary" ? "Space" : action == "brace" ? "C" : "H";
-        KeyBindings.Rewrite("E  Open door", Label, true).ShouldBe("G  Open door");
-        KeyBindings.Rewrite("R  Close door", Label, true).ShouldBe("Space  Close door");
-        KeyBindings.Rewrite("X  Remove barricade (+2 planks)", Label, true).ShouldBe("H  Remove barricade (+2 planks)");
-        KeyBindings.Rewrite("C  Hold to push", Label, true).ShouldBe("C  Hold to push");
+        KeyBindings.ActionOfToken("E  Open door").ShouldBe("interact");
+        KeyBindings.ActionOfToken("R  Close door").ShouldBe("secondary");
+        KeyBindings.ActionOfToken("X  Remove barricade (+2 planks)").ShouldBe("unbarricade");
+        KeyBindings.ActionOfToken("C  Hold to push").ShouldBe("brace");
+        KeyBindings.WithoutToken("R  Barricade door (2 planks) [1/5]").ShouldBe("Barricade door (2 planks) [1/5]");
     }
 
     [Test]
-    public void PromptsWithoutATokenAreLeftAlone()
+    public void PromptsWithoutATokenHaveNoAction()
     {
-        string Label(string action) => "G";
-        KeyBindings.Rewrite("Blocked by furniture", Label, true).ShouldBe("Blocked by furniture");
-        KeyBindings.Rewrite("Escape the area", Label, true).ShouldBe("Escape the area");
-        KeyBindings.Rewrite("E Open", Label, true).ShouldBe("E Open");
-        KeyBindings.Rewrite(null, Label, true).ShouldBe(string.Empty);
-        KeyBindings.Rewrite(string.Empty, Label, false).ShouldBe(string.Empty);
-    }
-
-    [Test]
-    public void HidingKeyHintsDropsTheToken()
-    {
-        string Label(string action) => "G";
-        KeyBindings.Rewrite("E  Open door", Label, false).ShouldBe("Open door");
-        KeyBindings.Rewrite("R  Barricade door (2 planks) [1/5]", Label, false).ShouldBe("Barricade door (2 planks) [1/5]");
-        KeyBindings.Rewrite("Blocked by furniture", Label, false).ShouldBe("Blocked by furniture");
+        KeyBindings.ActionOfToken("Blocked by furniture").ShouldBeNull();
+        KeyBindings.ActionOfToken("Escape the area").ShouldBeNull();
+        KeyBindings.ActionOfToken("E Open").ShouldBeNull();
+        KeyBindings.ActionOfToken(null).ShouldBeNull();
+        KeyBindings.HasToken(string.Empty).ShouldBeFalse();
+        KeyBindings.WithoutToken("Blocked by furniture").ShouldBe("Blocked by furniture");
+        KeyBindings.WithoutToken(null).ShouldBe(string.Empty);
     }
 
     [Test]

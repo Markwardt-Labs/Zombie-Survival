@@ -18,12 +18,13 @@ How it works: the window still stretches the 640x360 base canvas for the world (
 
 - Screen shake, reduce screen flashing (`GameHud.Flash` drops white flashes and weakens colored ones to 40 percent, `Accessibility.Flash`).
 - Larger text: font sizes of `UiKit.Label`, check boxes and the theme grow by 2, live (`UiKit.SetSize`, `UiKit.ApplyTextSize`).
-- Dark box behind prompts: the interaction prompt lines get a dark bordered box sized to the text.
+- Solid plate behind action icons (`HighContrastPrompts`): the action marker plate gets a border and is nearly opaque instead of translucent.
+- Action labels (off by default, `ActionLabels`): the marker also names the actions in small text above its icons.
 - Colorblind friendly markers: the manned flag is blue with a white tick instead of green (`BaseMarkerArt`); it shows on markers drawn after the change.
-- Show key hints: when off, prompts lose their leading key and the pause menu its key reminder.
+- Show key hints: when off, the action marker loses its key caps and the pause menu its key reminder.
 
 ## Controls
 
 `KeyBindings.Catalog` lists every action with its default keys; `BindingTable` (no engine state) holds up to two keyboard keys per action. Pause (Esc) and the item keys 1 to 8 are fixed and reserved; the game menu is the `menu` action (Tab) and Inventory defaults to I. `KeyBindingsForm` shows a button per key slot: click, press a key, Esc cancels. Binding a key another action has swaps the two when the slot being replaced had a key; the second key slot may take a spare key of another action but never its only key (it warns instead), and the first key of an action cannot be cleared. Reset to defaults restores everything. Only changed actions are saved, as key names in `GameSettings.Keys`; unknown or duplicate saved keys are ignored. `KeyBindings.Apply` rewrites the keyboard events of the input map (mouse and gamepad events are untouched), at startup (`GameInput.Register`) and after each change. Keys are physical keycodes; names shown follow the keyboard layout (`KeyBindings.KeyName`).
 
-Prompts are written with the default key as a leading token (`E  `, `R  `, `C  `, `X  `); `GameHud.SetPrompt` rewrites it with the bound key through `KeyBindings.Rewrite`. The pause menu key reminder is built from the bindings (`KeyBindings.PauseHints`). Hints inside item and note texts (hint cards, "hold E") still name the default keys.
+Prompts are written with the default key as a leading token (`E  `, `R  `, `C  `, `X  `); `KeyBindings.ActionOfToken` maps it to the action whose bound key `ActionMarker` shows on a key cap. The pause menu key reminder is built from the bindings (`KeyBindings.PauseHints`). Hints inside item and note texts (hint cards, "hold E") still name the default keys.

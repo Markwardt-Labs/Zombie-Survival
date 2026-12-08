@@ -32,7 +32,7 @@ public partial class GameWorld
             return null;
         }
 
-        return new Interaction { Prompt = SecretRooms.VariantOf(plan.Kind).Prompt, Primary = () => BeginSecretSearch(plan) };
+        return new Interaction { Prompt = SecretRooms.VariantOf(plan.Kind).Prompt, Primary = () => BeginSecretSearch(plan), Icon = ActionIcon.Search, Anchor = PropAnchor(zone.Props[plan.PropIndex]) };
     }
 
     private void BeginSecretSearch(SecretPlan plan)

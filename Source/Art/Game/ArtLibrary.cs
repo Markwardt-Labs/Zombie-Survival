@@ -241,6 +241,14 @@ public static class ArtLibrary
     public static Texture2D UiIcon(string name)
         => Cached(($"u{name}", () => UiIcons.Icon(name)));
 
+    /// <summary>Returns the icon of an action marker; a blocked one is dimmed with a crossed circle in its corner.</summary>
+    public static Texture2D ActionGlyph(ActionIcon icon, bool blocked)
+        => Cached(($"ai{icon}:{blocked}", () => ActionIconArt.Paint(icon, blocked)));
+
+    /// <summary>Returns the keycap of an action marker for a key name such as "E" or "Space".</summary>
+    public static Texture2D Keycap(string label)
+        => Cached(($"kc{label}", () => KeycapArt.Paint(label)));
+
     private static Texture2D ManorProp(string id)
         => id switch
         {

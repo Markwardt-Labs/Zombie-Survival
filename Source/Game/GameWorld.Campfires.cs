@@ -178,15 +178,16 @@ public partial class GameWorld
     {
         if (sitting)
         {
-            return new Interaction { Prompt = "E  Get up", Primary = StandUp };
+            return new Interaction { Prompt = "E  Get up", Primary = StandUp, Icon = ActionIcon.Rest, Anchor = SelfAnchor };
         }
 
-        if (zone.Kind != ZoneKind.Street || !campfires.Any(f => f.Zone == zone.Id && CampfireRules.CanSit(position, f.Position)))
+        Campfire? fire = zone.Kind == ZoneKind.Street ? campfires.FirstOrDefault(f => f.Zone == zone.Id && CampfireRules.CanSit(position, f.Position)) : null;
+        if (fire == null)
         {
             return null;
         }
 
-        return new Interaction { Prompt = "E  Sit by the fire", Primary = SitDown };
+        return new Interaction { Prompt = "E  Sit by the fire", Primary = SitDown, Icon = ActionIcon.Fire, Anchor = new ActionAnchor(fire.Position, 22f) };
     }
 
     private void SitDown()

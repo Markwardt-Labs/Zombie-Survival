@@ -44,7 +44,7 @@ public sealed class LootersEncounter : EncounterBase
 
     /// <inheritdoc />
     protected override EncounterAction? ActionAt(EncounterPlan plan, EncounterState state, EncounterWho who, string spot)
-        => state.Done ? null : new EncounterAction("E  Hold to open the supply crate", "take", 2.5f);
+        => state.Done ? null : new EncounterAction("E  Hold to open the supply crate", ActionIcon.Open, "take", 2.5f);
 
     /// <inheritdoc />
     protected override bool Apply(IEncounterHost host, EncounterPlan plan, EncounterState state, int peer, string step)

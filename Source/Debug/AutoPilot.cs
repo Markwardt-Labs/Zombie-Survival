@@ -293,6 +293,9 @@ public partial class AutoPilot : Node
             case "roofs":
                 await Roofs(world);
                 break;
+            case "prompts":
+                await Prompts(world);
+                break;
             case "streetends":
                 await StreetEndsTour(world);
                 break;

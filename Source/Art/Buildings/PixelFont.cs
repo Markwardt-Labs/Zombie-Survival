@@ -18,6 +18,10 @@ internal static class PixelFont
         return Math.Max(0, width - scale);
     }
 
+    /// <summary>Returns the rows of a glyph, each a string of # and . characters, or null when the font has none.</summary>
+    public static string[]? Rows(char c)
+        => glyphs.GetValueOrDefault(char.ToUpperInvariant(c));
+
     public static int GlyphWidth(char c)
         => glyphs.TryGetValue(char.ToUpperInvariant(c), out string[]? rows) ? rows[0].Length : 3;
 

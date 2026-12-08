@@ -112,19 +112,15 @@ public static class MechanicVisuals
         list.Add(Vis(a, "char.armor.worn", "Worn helmet and vest", "Helmet and vest drawn on the figure and sent to other players", 'A', "FigureRenderer,FigureLook"));
         list.Add(Vis(a, "char.weapon.held", "Held weapon", "Weapon sprite by style in the hand with a lit slot border", 'A', "FigureWeaponArt,FigureWeapon"));
         list.Add(Vis(a, "char.ranged.pose", "Gun pose", "Aim and recoil clip with a gun look per weapon", 'A', "FigureAnimator,FigureWeaponArt"));
-        list.Add(Vis(a, "char.reload", "Reloading", "Crouch reload animation with a progress bar", 'A', "FigureAnimator"));
+        list.Add(Vis(a, "char.reload", "Reloading", "Crouch reload animation", 'A', "FigureAnimator"));
         list.Add(Vis(a, "char.search.clip", "Searching", "Crouched search clip while holding E", 'A', "FigureAnimator"));
         list.Add(Vis(a, "char.stamina", "Stamina and winded", "Bent over with breath puffs while the sprint gate is closed", 'A', "FigureTells,FigureTellRules"));
         list.Add(Part(a, "char.armor.look", "Distinct armor pieces", "Only head and body slots draw and several pieces share one look", 'B', 1, "Give each armor id its own tint or plate so a riot helmet differs from a hard hat", "FigureRenderer"));
         list.Add(Vis(a, "char.weapon.remote", "Other players' weapons", "The held weapon style travels in the player snapshot and is drawn on remote players", 'A', "PlayerActor"));
         list.Add(Vis(a, "char.hide.spot", "Hiding place occupied", "A door ajar, a propped lid, a lumpy blanket or a loose car door shows on a hiding place while someone is inside it; an empty one shows nothing", 'B', "ZoneView,SocialArt,SocialVisualRules"));
         list.Add(Vis(a, "char.flashlight.battery", "Flashlight battery", "The beam dims and flickers in the last 20 seconds of a battery (only dims with reduced flashing) and clicks off with a spark", 'A', "PlayerActor,FigureTellRules"));
-        list.Add(Vis(a, "char.skills.levels", "Skill levels", "A ring of light in the color of the skill on every level up, and a belt pip in that color for every skill with an unlocked perk", 'A', "FigureTells,SkillBadgeRules"));
-        list.Add(Vis(a, "char.skills.levelup", "Level up", "A gold ring of light at the feet and rising sparkles on every level", 'A', "FigureTells"));
-        list.Add(Vis(a, "char.skills.perks", "Skill perks", "A belt pip per trained skill that grows taller and brighter with each perk, and a second wider ring in the skill color when a level unlocks a perk", 'A', "FigureTells,SkillBadgeRules"));
         list.Add(Vis(a, "char.stealth.crouch", "Crouch stealth", "Crouch key (Ctrl) lowers and slows the figure, drops the flashlight, widens the shadow and cuts noise; the pose and weapon sync to other players", 'A', "PlayerActor,FigureTellRules,StealthRules"));
         list.Add(Vis(a, "char.stealth.dark", "Dark and light stealth", "A crouch on dark ground with no light on dims the figure and puts a shade under it with dark motes; a lit flashlight or fire removes it", 'A', "FigureTells,FigureTellRules"));
-        list.Add(Vis(a, "char.noise.radius", "Noise radius", "A faint ground ring spreads as far as a step, sprint, swing, shot, whistle, firecracker or alarm is heard; a crouched step makes none", 'A', "NoiseRing,FigureTellRules"));
         list.Add(Part(a, "char.difficulty", "Difficulty", "Chosen in the start dialog and shown as a journal stats line", 'A', 1, "Nightmare keeps a darker red vignette edge and a redder moon; Easy lightens it", "GameHud"));
     }
 
@@ -133,10 +129,7 @@ public static class MechanicVisuals
         VisualArea a = VisualArea.Character;
         list.Add(Vis(a, "cond.bleed", "Bleeding", "Blood drips from the figure and a red vignette beats once a second; the text label is gone", 'A', "FigureTells,FigureTellRules,GameHud"));
         list.Add(Vis(a, "cond.sick", "Illness", "A green tinted, slumped figure that retches now and then, with a pale green screen edge wash", 'A', "FigureTells,FigureTellRules,ActorSprite"));
-        list.Add(Vis(a, "cond.mending", "Mending", "Green crosses rise off the figure while health comes back", 'A', "FigureTells,FigureTellRules"));
-        list.Add(Vis(a, "cond.rested", "Rested", "A burst of bright sparkles when the rest starts and a few more while it lasts", 'A', "FigureTells,FigureTellRules"));
-        list.Add(Vis(a, "cond.warm", "Warm", "A faint orange glow round the figure and no cold breath", 'A', "FigureTells,FigureTellRules"));
-        list.Add(Vis(a, "cond.steady", "Steady", "A thin blue shimmer ellipse round the figure while it lasts", 'A', "FigureTells,FigureTellRules"));
+        list.Add(Vis(a, "cond.warm", "Warm", "A slightly warm tinted figure and no cold breath", 'A', "FigureTells,FigureTellRules"));
         list.Add(Vis(a, "cond.clotted", "Clotted", "A bandage patch on the figure's arm while the clot holds", 'A', "FigureTells,FigureTellRules"));
         list.Add(Vis(a, "cond.numb", "Numb", "A washed out grey figure and a grey screen edge", 'A', "FigureTells,FigureTellRules,GameHud"));
         list.Add(Vis(a, "cond.jittery", "Jittery", "A shaking figure with motion lines at the hands", 'A', "FigureTells,FigureTellRules,ActorSprite"));
@@ -165,24 +158,22 @@ public static class MechanicVisuals
         list.Add(Vis(a, "combat.dog.bite", "Dog bite", "Dog figure bites and barks near zombies", 'A', "DogActor"));
         list.Add(Vis(a, "combat.party.down", "Party member down", "Party member lies down and stands up again", 'A', "PartyActor"));
         list.Add(Vis(a, "combat.hostile", "Hostile survivors", "Dark jacket figures with maroon beanies and melee weapons", 'A', "HostileActor,HostileArt"));
-        list.Add(Vis(a, "combat.stagger", "Weapon stagger", "A reeling wobble with yellow sparks over the head during a hurt state, a head snap back on the hit", 'A', "FigureTells,ZombieActor"));
+        list.Add(Vis(a, "combat.stagger", "Weapon stagger", "A reeling wobble during a hurt state and a head snap back on the hit", 'A', "FigureTells,ZombieActor"));
         list.Add(Vis(a, "combat.root", "Rooting traps, bolas and nets", "Rope wraps the held zombie and it struggles", 'A', "FigureTells,ZombieActor"));
         list.Add(Vis(a, "combat.weapon.wear", "Weapon durability", "Chips and splinters fly off a worn weapon at each blow, more as it nears breaking, and a snap burst when it breaks", 'A', "FigureTells,FigureTellRules"));
         list.Add(Vis(a, "combat.armor.wear", "Armor wear", "Flakes fly off worn armor at each hit, more as it wears, and a snap burst when a piece breaks", 'A', "FigureTells,FigureTellRules"));
-        list.Add(Vis(a, "combat.mods", "Weapon mods", "A glint in the color of the fitted mod sparkles at the front of the held weapon", 'A', "FigureTells,FigureTellRules"));
-        list.Add(Vis(a, "combat.noise.gunshot", "Gunshot noise and attraction", "A ground ring at the shooter sized by the shot's noise, seen by everyone in the zone; the lured dead turn to the spot", 'A', "NoiseRing,ShotEffect"));
-        list.Add(Vis(a, "combat.noise.alarm", "Wind-up alarm and noise traps", "Blinking lamps over an alarm trap twice a second (steady when flashing is reduced) and a sound ring", 'A', "AlarmLamp,NoiseRing"));
-        list.Add(Vis(a, "combat.whistle", "Whistle", "A sound ring spreads from the blower and the dead turn toward it", 'A', "NoiseRing,FigureTellRules"));
+        list.Add(Vis(a, "combat.noise.gunshot", "Gunshot noise and attraction", "The shot is heard by the dead, which turn their heads to the spot; the shooter shows a muzzle flash", 'A', "ShotEffect,ZombieActor"));
+        list.Add(Vis(a, "combat.noise.alarm", "Wind-up alarm and noise traps", "Blinking lamps over an alarm trap twice a second (steady when flashing is reduced) while the dead turn toward it", 'A', "AlarmLamp,ZombieActor"));
+        list.Add(Vis(a, "combat.whistle", "Whistle", "The dead turn toward the blower", 'A', "ZombieActor,FigureTellRules"));
         list.Add(Vis(a, "combat.smoke", "Smoke bomb", "Zombies in the cloud lose track and sigh with a lowered head", 'A', "FigureTells,ZombieActor"));
         list.Add(Vis(a, "combat.recovery", "Arrow and bolt recovery", "A hit arrow, bolt, stone or blade stands in the ground at the target, then lifts toward the shooter and fades if it is picked up, or snaps and fades if it is lost", 'A', "StuckAmmo,FxKind"));
-        list.Add(Vis(a, "combat.caltrops", "Caltrops", "A scatter of spikes on the ground that shows blood stains once sprung, and a zombie held by them limps forward with red drops and steel glints", 'A', "TrapArt,FigureTells"));
+        list.Add(Vis(a, "combat.caltrops", "Caltrops", "A scatter of spikes on the ground that shows blood stains once sprung, and a zombie held by them limps forward with red drops", 'A', "TrapArt,FigureTells"));
     }
 
     private static void ZombiesEntries(List<MechanicVisual> list)
     {
         VisualArea a = VisualArea.Combat;
         list.Add(Vis(a, "zombie.kinds", "Zombie kinds and outfits", "Every kind has its own body, builds, outfits and mutations", 'A', "FigureRenderer,ZombieOutfits"));
-        list.Add(Vis(a, "zombie.elite", "Elite zombies", "A pulsing red aura and a crown", 'A', "EliteMark"));
         list.Add(Vis(a, "zombie.wounds", "Zombie wounds", "Up to three blood marks as health falls", 'A', "WoundArt"));
         list.Add(Vis(a, "zombie.corpse", "Corpses", "The body lies for five minutes then disappears", 'A', "ZombieActor"));
         list.Add(Vis(a, "zombie.riot", "Riot shield", "Sparks where light hits glance off", 'A', "FxKind"));
@@ -195,15 +186,15 @@ public static class MechanicVisuals
         list.Add(Vis(a, "zombie.migration", "Migration", "A line of zombies marching down the street", 'A', "ZombieActor"));
         list.Add(Vis(a, "zombie.horde.warning", "Horde warning", "Screen shake and a flash with the roar chorus", 'A', "GameHud"));
         list.Add(Vis(a, "zombie.stalker", "Stalker", "A pair of pale eyes glints now and then where a stalker lies hidden in the dark, close to the player", 'A', "DarkEyes,ZombieActor"));
-        list.Add(Vis(a, "zombie.grinder", "Grinder shock wave", "Two rings of dust spread over the ground to the blast radius when a grinder dies, with the boom and the shake", 'A', "NoiseRing,FxKind"));
-        list.Add(Vis(a, "zombie.revenant", "Revenant regeneration", "Green sparkles knit while it heals; a crippled one sags, lists and drips", 'A', "FigureTells,ZombieActor"));
-        list.Add(Vis(a, "zombie.drowned", "Drowned and swimmers", "A pale blue figure with rings of ripples at its feet while it swims fast in water, and green droplets on a poisoned player", 'A', "FigureTells,ZombieActor"));
-        list.Add(Vis(a, "zombie.howler", "Howler", "A far sound ring spreads from the howl", 'A', "NoiseRing,FigureTellRules"));
+        list.Add(Vis(a, "zombie.grinder", "Grinder shock wave", "Dust bursts at the feet and a white flash when a grinder dies, with the boom and the shake", 'A', "FxKind,BurstEffect"));
+        list.Add(Vis(a, "zombie.revenant", "Revenant regeneration", "A crippled revenant sags, lists and drips", 'A', "FigureTells,ZombieActor"));
+        list.Add(Vis(a, "zombie.drowned", "Drowned and swimmers", "A pale blue figure that leaves a wake in the water while it swims fast, and green droplets on a poisoned player", 'A', "FigureTells,ZombieActor"));
+        list.Add(Vis(a, "zombie.howler", "Howler", "The howler throws its head back and cries", 'A', "FigureTells,FigureTellRules"));
         list.Add(Vis(a, "zombie.alert", "Zombie noticing a player", "Head snap back, a small hop, red glowing eyes and kicked up dust when a zombie notices", 'A', "FigureTells,ZombieActor"));
         list.Add(Vis(a, "zombie.giveup", "Pursuit doubt and giving up", "Doubt keeps the head low and shows from the stage on every peer; giving up lowers the head with a grey sigh", 'A', "FigureTells,ZombieActor"));
         list.Add(Vis(a, "zombie.detect", "Detect range modifiers", "Zombies at the edge of notice halt and sway in three stages (idle, uneasy, noticing), shrunk by fog and storm, and the stage is synced to every player", 'C', "ZombieAlertRules,ZombieActor"));
-        list.Add(Vis(a, "zombie.lure", "Lured zombies", "The lured zombie turns its head to the noise and pauses before it walks", 'A', "ZombieActor,NoiseRing"));
-        list.Add(Vis(a, "zombie.gas.protection", "Gas mask and hazmat", "A gas mask with round lenses and a canister and a yellow hazmat suit drawn on the figure, a filter glint in the gas and a weaker screen flash", 'A', "FigureRenderer,FigureTells"));
+        list.Add(Vis(a, "zombie.lure", "Lured zombies", "The lured zombie turns its head to the noise and pauses before it walks", 'A', "ZombieActor,FigureTellRules"));
+        list.Add(Vis(a, "zombie.gas.protection", "Gas mask and hazmat", "A gas mask with round lenses and a canister and a yellow hazmat suit drawn on the figure and a weaker screen flash", 'A', "FigureRenderer,FigureTells"));
     }
 
     private static void BaseProjectsEntries(List<MechanicVisual> list)
@@ -305,16 +296,14 @@ public static class MechanicVisuals
         list.Add(Vis(a, "base.outpost.keeper", "Outpost keeper", "A keeper figure stands by the flag of a manned outpost", 'B', "BaseMarkerArt,BaseMarkerPlan"));
         list.Add(Vis(a, "base.outpost.fortify", "Outpost fortification level", "The sandbags of a claimed station or junction outpost carry crossed planks at level 2 and a coil of wire on top at level 3 (building outposts keep their door barricade)", 'B', "BaseMarkerPlan,BaseMarkerArt,MarkerGround"));
         list.Add(Vis(a, "base.source.connected", "Connected source", "A lit green sign by the door of a source building once it is on the network, and a pennant when its group is complete", 'B', "BaseMarkerArt,BaseMarkerPlan"));
-        list.Add(Vis(a, "base.source.group", "Group revealed or complete", "A column of light rises on the horizon when a group of sources is complete", 'C', "CuePop,CueKind,CueArt"));
         list.Add(Vis(a, "base.stash", "Base stash", "A crate and sack pile in the first room that grows with the stock", 'B', "BasePropArt,BaseLayoutPlan"));
         list.Add(Vis(a, "base.stash.spoil", "Spoilage and cold storage", "Flies buzz over the stash when perishable food is left out and the crates turn green for a pile of it; the cold larder shows frost, and warm with flies while the power is out and no generator runs it", 'B', "BaseStages,BasePropFx,ZoneView"));
         list.Add(Vis(a, "base.farm.growth", "Crop growth and harvest", "Beds show bare soil, sprouts, leaves and ripe crops through the day", 'B', "BasePropArt,BaseLayoutPlan,BaseStages"));
-        list.Add(Vis(a, "base.farm.yield", "Farmers and harvest deposits", "The icon of each good rises from the stash as a harvest is deposited", 'C', "CuePop,CueKind"));
         list.Add(Vis(a, "base.cook", "Cooking and stoves", "A stove that steams while a cook works and the cook stands at it", 'B', "BasePropArt,BaseLayoutPlan,BaseStages"));
         list.Add(Vis(a, "base.craft.progress", "Crafting in progress", "Crafters swing a hammer and engineers a wrench at the bench in the workshop hours, with sparks at each blow", 'A', "BaseCrewRules,CrewActor,BasePropFx"));
         list.Add(Vis(a, "base.research", "Research and zombie powers", "Lab bench flasks bubble with a green light only while research runs", 'B', "BasePropArt,BaseLayoutPlan,BasePropFx"));
         list.Add(Miss(a, "base.repair", "Bench repair of weapons", 'A', 2, "Hammer clip and spark at the bench with the weapon sprite returning mended"));
-        list.Add(Miss(a, "base.mods.fit", "Fitting a mod", 'A', 2, "Short work clip and a glint on the weapon"));
+        list.Add(Miss(a, "base.mods.fit", "Fitting a mod", 'A', 2, "Short work clip at the bench"));
         list.Add(Vis(a, "base.survivors.sleep", "Survivors sleeping", "Bunks hold sleeping lumps with a Z by night, in step with the routine", 'B', "BasePropArt,BaseLayoutPlan,BaseStages"));
         list.Add(Vis(a, "base.survivors.eat", "Survivors eating", "At the noon and evening meals the long table is laid and the survivors sit at it with a bowl in hand", 'B', "BaseCrewRules,CrewActor,BaseStages"));
         list.Add(Vis(a, "base.survivors.roles", "Farm, craft, heal, engineer and cook roles", "Farmers bend over the beds with a hoe, crafters hammer, engineers swing a wrench, medics bend over the dressing table with a bandage and cooks stir with a ladle, each at their station", 'A', "BaseCrewRules,CrewActor,BaseDetailArt"));
@@ -359,13 +348,12 @@ public static class MechanicVisuals
         list.Add(Vis(a, "world.stranger", "Strangers", "A lone survivor or party in the street", 'B', "StrangerActor"));
         list.Add(Vis(a, "world.trader", "Trader", "A trader figure at a stall", 'B', "TraderActor,TraderArt"));
         list.Add(Vis(a, "world.pets", "Pets", "A cosmetic pet trails the player or waits at the base", 'B', "PetActor,PetArt"));
-        list.Add(Vis(a, "world.dogs", "Dogs and commands", "A dog figure with a mark over its head for stay, guard or fetch", 'A', "DogActor,DogMarker"));
+        list.Add(Vis(a, "world.dogs", "Dogs and commands", "A dog figure that barks toward zombies it sees and sits where its nose found something; its command shows in how it follows, waits or guards", 'A', "DogActor"));
         list.Add(Vis(a, "world.dog.sniff", "Dog finds a stash", "The dog sits and wags with a yellow mark", 'A', "DogSniff,DogActor"));
         list.Add(Vis(a, "world.snares", "Snares", "A set snare and a caught snare texture", 'B', "SnareNode,ForageArt"));
         list.Add(Vis(a, "world.forage.nodes", "Forage sites", "Ponds, bushes, herb patches and rain barrels as props", 'B', "ForageNode,ForageArt"));
         list.Add(Vis(a, "world.contracts.markers", "Contract markers", "A survey flag, a dropped bag or a sandbag nest at the job site", 'B', "ContractMarkers,ContractArt"));
         list.Add(Vis(a, "world.contracts.board", "Contract board", "A board prop at the base and some safehouses", 'B', "ContractBoardView"));
-        list.Add(Vis(a, "world.elites", "Source guard elites", "An elite with aura waits inside the source building", 'A', "EliteMark"));
         list.Add(Vis(a, "world.source.landmark", "Landmark source buildings", "Landmark facades for the power plant, radio tower, hospital, armory and others", 'B', "FacadePainter"));
         list.Add(Vis(a, "world.compass", "Compass", "A needle at the top right toward the tracked location", 'A', "CompassView"));
         list.Add(Vis(a, "world.escort", "Escort", "The escorted survivor follows the player", 'A', "SurvivorActor"));
@@ -430,14 +418,14 @@ public static class MechanicVisuals
         list.Add(Vis(a, "event.howler", "Howler call", "A howler zombie stands in the street", 'A', "ZombieActor"));
         list.Add(Vis(a, "event.carrion", "Carrion crows", "Crows circle over the dropped bag for two and a half minutes", 'B', "WorldScene"));
         list.Add(Vis(a, "event.wallcollapse", "Wall collapse", "A rubble heap in a dust cloud at the spot where the wall came down", 'B', "WorldScene,WorldMarkArt"));
-        list.Add(Vis(a, "event.caralarm", "Car alarm", "A parked car that blinks its lamps twice a second and shudders while the alarm rings, with sound rings", 'B', "AlarmLamp,NoiseRing"));
-        list.Add(Vis(a, "event.gunfire", "Gunfire afar", "A faint muzzle flicker at the screen edge toward far gunfire and a sound ring", 'B', "GameHud,NoiseRing"));
-        list.Add(Vis(a, "event.bells", "Bells toll", "A church bell swings on a facade bracket at each toll with sound rings", 'B', "WorldScene,WorldSceneArt"));
+        list.Add(Vis(a, "event.caralarm", "Car alarm", "A parked car that blinks its lamps twice a second and shudders while the alarm rings", 'B', "AlarmLamp"));
+        list.Add(Vis(a, "event.gunfire", "Gunfire afar", "A faint muzzle flicker at the screen edge toward far gunfire", 'B', "GameHud"));
+        list.Add(Vis(a, "event.bells", "Bells toll", "A church bell swings on a facade bracket at each toll", 'B', "WorldScene,WorldSceneArt"));
         list.Add(Vis(a, "event.generator.hum", "Generator hum", "A shaking generator with exhaust puffs under a lit window", 'B', "WorldScene,WorldSceneArt"));
         list.Add(Vis(a, "event.cues.sixth", "Sixth wave cues", "Flare streak, train light along the skyline, shutter drop, glass shards, siren lamp, dog flock and pipe spray at the spot of each cue", 'B', "WorldScene,WorldSceneRules"));
-        list.Add(Vis(a, "event.cues.seventh", "Seventh wave cues", "Hymn notes, whistle steam, cracker pops and smoke, scaffold dust, radio glow, dropped pack, roof dust and a rattling cart at the spot of each cue", 'B', "WorldScene,WorldSceneRules"));
+        list.Add(Vis(a, "event.cues.seventh", "Seventh wave cues", "A warm lit window at a hymn, whistle steam, cracker pops and smoke, scaffold dust, radio glow, dropped pack, roof dust and a rattling cart at the spot of each cue", 'B', "WorldScene,WorldSceneRules"));
         list.Add(Vis(a, "event.cues.ninth", "Ninth wave cues", "Buoy and bell swing, gate shake, fiddle notes, tower sway, chimney dust, pigeon flock, horn lamp, can sway and an owl on a roof at the spot of each cue", 'B', "WorldScene,WorldSceneRules"));
-        list.Add(Vis(a, "event.cues.tenth", "Tenth wave cues", "A lit window with curling steam, rolling bottles, a clock face with sound rings, a manhole lid jumping on steam, a spinning weathervane, a cracking tarp, a barrel fire throwing sparks and a flickering street lamp with moths at the spot of each cue", 'C', "WorldScene,WorldSceneRules,WorldCues"));
+        list.Add(Vis(a, "event.cues.tenth", "Tenth wave cues", "A lit window with curling steam, rolling bottles, a clock face, a manhole lid jumping on steam, a spinning weathervane, a cracking tarp, a barrel fire throwing sparks and a flickering street lamp with moths at the spot of each cue", 'C', "WorldScene,WorldSceneRules,WorldCues"));
         list.Add(Vis(a, "event.quiet", "Quiet director spells", "Street critters and birds go still and calm during a quiet spell", 'C', "CritterRules,AmbientLife"));
     }
 
@@ -448,18 +436,14 @@ public static class MechanicVisuals
         list.Add(Vis(a, "econ.supply.crate", "Supply crates", "Event crates open and give loot to the bag", 'B', "EventSiteView"));
         list.Add(Vis(a, "econ.trader.stall", "Trader stall", "A stall with the trader figure and their gear", 'B', "TraderArt,TraderActor"));
         list.Add(Part(a, "econ.barter", "Barter deals", "A dialogue panel list; items move between bags", 'B', 1, "The traded goods appear on the stall counter and a hand-off clip", "TradeMarket"));
-        list.Add(Vis(a, "econ.price.wobble", "Daily price wobble", "A chalkboard by the stall shows an arrow up when the day's prices are dear and down when they are kind, with the same reading as the arrow over the stall", 'C', "TraderActor,SocialArt,SocialVisualRules"));
+        list.Add(Vis(a, "econ.price.wobble", "Daily price wobble", "A chalkboard by the stall shows an arrow up when the day's prices are dear and down when they are kind", 'C', "TraderActor,SocialArt,SocialVisualRules"));
         list.Add(Vis(a, "econ.rep.prices", "Reputation price breaks", "The stall gains bunting, then a flower pot, then a banner as standing grows, and rank pennants hang above it", 'C', "TraderActor,SocialArt,SocialVisualRules"));
         list.Add(Part(a, "econ.contract.payout", "Contract payout", "Items appear in the bag", 'B', 1, "A small crate handed over at the board", "ContractBoardView"));
         list.Add(Miss(a, "econ.stash.deposit", "Depositing into the stash", 'B', 2, "A crate lid animation and an item arc into the stash prop"));
         list.Add(Miss(a, "econ.stash.loss", "Stash loss in raids and theft", 'B', 3, "Gaps on the stash shelves"));
-        list.Add(Vis(a, "econ.upkeep", "Meal upkeep", "A plate with the eaten dish rises from the base table at each meal", 'C', "CuePop,CueKind"));
         list.Add(Miss(a, "econ.recipes", "Recipes by station tier", 'C', 3, "Recipes grouped by visible station props in the base"));
-        list.Add(Vis(a, "econ.craft.savings", "Crafting saving materials", "A small spark pops over the crafter when a craft keeps a material", 'C', "CuePop,CueKind"));
         list.Add(Miss(a, "econ.food.raw", "Raw food and cooked dishes", 'A', 2, "A plain dish sprite versus a cooked one; raw sickness gives the green tint"));
         list.Add(Miss(a, "econ.fuel", "Fuel cans and rail oil", 'B', 2, "Cans at the fuel store and the vehicle"));
-        list.Add(Vis(a, "econ.projectgoods", "Project goods (water, herbs, honey, eggs, cider)", "The good rises from the stash as a project deposits it", 'C', "CuePop,CueKind"));
-        list.Add(Vis(a, "econ.bonus.stats", "Project bonuses (wear, healing, trap count, detection)", "The prop of a project pulses with a spark each time its bonus takes part in a use", 'C', "CuePop,CueKind"));
     }
 
     private static void SocialEntries(List<MechanicVisual> list)
@@ -472,11 +456,11 @@ public static class MechanicVisuals
         list.Add(Vis(a, "social.crew", "Story crew figures", "Crew figures in the epilogue and story beats", 'A', "CrewActor"));
         list.Add(Vis(a, "social.pets", "Pet befriending", "A pet follows the player and a journal page lists it", 'B', "PetActor,PetTrail"));
         list.Add(Vis(a, "social.recruit", "Recruiting", "A recruit wears an armband in the colour of their role at work in the base and in the party; the building no longer holds them", 'B', "ActorSprite,CrewActor,PartyActor,SocialArt"));
-        list.Add(Part(a, "social.party.command", "Party hold or follow", "The party stops or follows with no mark", 'A', 1, "A small hold marker over party members like the dog command marker", "PartyActor"));
-        list.Add(Vis(a, "social.requests", "Survivor requests", "A paper bubble with the good asked for, or a sign for clearing, scouting or defending, floats over the survivor while a player is near and the goal is open", 'B', "CrewActor,SocialArt,SocialVisualRules"));
+        list.Add(Part(a, "social.party.command", "Party hold or follow", "The party stops or follows with no mark", 'A', 1, "Party members stand and wait in a visible pose when told to hold", "PartyActor"));
+        list.Add(Vis(a, "social.requests", "Survivor requests", "The survivor says what they want out loud in a speech bubble while a player is near and the goal is open", 'B', "CrewActor,SocialVisualRules,SpeechBubble"));
         list.Add(Vis(a, "social.bonds", "Friends and rivals", "Friends stand a gap apart facing each other and leaning in, rivals keep their distance facing away and leaning back", 'A', "CrewActor,SocialStanceRules"));
         list.Add(Vis(a, "social.temperament", "Temperaments", "Loners stand apart facing away from the others and sit to rest; early risers are at their bench before seven and night owls chat into the evening", 'A', "CrewActor,SocialStanceRules"));
-        list.Add(Vis(a, "social.standing", "Standing and reputation", "A row of gold stars over the base door grows with the standing tier, and the trader stall is dressed by tier", 'B', "ZoneView,SocialArt,SocialVisualRules"));
+        list.Add(Vis(a, "social.standing", "Standing and reputation", "The trader stall is dressed by tier: bunting, a flower pot, then a banner", 'B', "TraderActor,SocialArt,SocialVisualRules"));
         list.Add(Vis(a, "social.factions", "Faction ranks", "Strings of gold, blue and red pennants over the base door and above the trader stall, one pennant for each rank; Ashen camps fly the red skull flag", 'B', "ZoneView,TraderActor,SocialArt"));
         list.Add(Vis(a, "social.warden", "Warden rank effects", "Warden figures patrol the base street at high rank and hold a board on inspection days", 'C', "WardenActor,WardenPatrolRules"));
         list.Add(Vis(a, "social.contract.state", "Contract job state", "The site marker turns done or late as the job state changes", 'C', "ContractMarkers"));
@@ -490,15 +474,11 @@ public static class MechanicVisuals
         VisualArea a = VisualArea.Progress;
         list.Add(Vis(a, "progress.beacon", "Beacon tower lit", "A lit beacon on the roof", 'B', "BaseMarkerArt,MarkerGlow"));
         list.Add(Vis(a, "progress.epilogue", "Ending", "A full screen epilogue", 'A', "EndingScreen"));
-        list.Add(Vis(a, "progress.achievements", "Achievements", "A short gold glint and ring at the player when an achievement unlocks", 'A', "FigureTells"));
         list.Add(Miss(a, "progress.stats", "Stats", 'C', 1, "A tally of days and kills as chalk marks on the base wall"));
         list.Add(Miss(a, "progress.hints", "Hints", 'C', 1, "Hints stay in the journal by design; add only an unread dot"));
         list.Add(Miss(a, "progress.discovery", "Discovery of tabs", 'C', 1, "Menu tabs appear as found; no world change needed"));
         list.Add(Vis(a, "progress.days", "Day count and escalation", "Chalk tally groups, pasted and later torn posters, boards over windows and soot above them appear on building fronts as the days pass and the escalation tier rises", 'B', "ZoneView,SocialArt,SocialVisualRules"));
         list.Add(Miss(a, "progress.notes", "Notes read", 'C', 1, "A read note drops as paper litter in the bag only; leave as is"));
-        list.Add(Vis(a, "progress.locations", "Locations discovery", "A ring spreads from the compass and a gold glint shows on the player when a location is found", 'A', "CompassView,FigureTells"));
-        list.Add(Vis(a, "progress.research.powers", "Zombie powers", "A small colored dot per researched zombie power orbits the feet", 'A', "FigureTells"));
-        list.Add(Vis(a, "progress.skills.xp", "Skill experience", "A tiny gold star glints over the figure on each gain of experience", 'C', "CuePop,CueKind"));
-        list.Add(Vis(a, "progress.respawn", "Respawn point", "A warm ring glows at the bed or bedroll when the respawn is set and where the player gets up, with a short get-up clip", 'A', "FxKind,NoiseRing"));
+        list.Add(Vis(a, "progress.respawn", "Respawn point", "The player rises with a short get-up clip at the bed, bedroll or infirmary where the respawn is set", 'A', "PlayerActor,AnimClip"));
     }
 }

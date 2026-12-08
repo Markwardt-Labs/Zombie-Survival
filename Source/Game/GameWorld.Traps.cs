@@ -22,11 +22,6 @@ public partial class GameWorld
             return;
         }
 
-        if (kind != TrapKind.Bedroll && Campaign.HasProject(BaseProjects.TrapShed) && traps.CountOf(Local.PeerId) >= ProjectGoods.TrapLimit(false))
-        {
-            ShowStation(BaseProjects.TrapShed);
-        }
-
         Local.Bag.TakeOne(slot);
         BagChanged();
         PlaySound("equip", Local.Position, Local.Zone, 0.7f);

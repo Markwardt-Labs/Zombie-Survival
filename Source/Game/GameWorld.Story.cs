@@ -694,6 +694,18 @@ public partial class GameWorld
             return false;
         }
 
+        return Say(speakerId, speaker, text);
+    }
+
+    /// <summary>Makes a figure say a line in a speech bubble, unless barks are off, too many bubbles are up or the speaker spoke a moment ago. Returns whether the bubble was shown.</summary>
+    public bool Say(int speakerId, Node2D speaker, string text)
+    {
+        if (!BarkPlan.MayShow(GameSettings.Current.Barks, bubbles.Count(b => GodotObject.IsInstanceValid(b) && !b.Done), playTime, barkReady.GetValueOrDefault(speakerId)))
+        {
+            return false;
+        }
+
+        barkCount++;
         barkReady[speakerId] = playTime + BarkPlan.Cooldown((speakerId * 104729) + barkCount);
         SpeechBubble bubble = new(text, bubbleHeight);
         speaker.AddChild(bubble);

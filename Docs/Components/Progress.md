@@ -12,7 +12,7 @@ The Journal tab (J) has up to seven pages: Requests, Notes, Stats (`StatsRows`: 
 
 ## Achievements
 
-`AchievementCatalog` holds 71 achievements, each a counter and a target checked against the stats snapshot (`Achievement.IsMet`). The host checks every two seconds, adds new ones to the unlocked set, plays the objective chime and tells the clients (`RpcAchievement`). An achievement gives no item or reward. The unlocked set is saved in `SaveData.Achievements`, so it belongs to the save slot.
+`AchievementCatalog` holds 71 achievements, each a counter and a target checked against the stats snapshot (`Achievement.IsMet`). The host checks every two seconds, adds new ones to the unlocked set, plays the objective chime and tells the clients (`RpcAchievement`). An achievement gives no item or reward and shows nothing in the world. The unlocked set is saved in `SaveData.Achievements`, so it belongs to the save slot.
 
 ## Difficulty
 

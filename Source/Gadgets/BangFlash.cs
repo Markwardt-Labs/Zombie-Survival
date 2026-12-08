@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>A quick bright flash and ring where a firecracker or an alarm goes off.</summary>
+/// <summary>A quick bright flash where a firecracker or an alarm goes off.</summary>
 public sealed partial class BangFlash : Node2D
 {
     private static readonly float life = 0.28f;
@@ -30,7 +30,6 @@ public sealed partial class BangFlash : Node2D
         float fade = 1f - t;
         float radius = 5f + (22f * t);
         DrawCircle(Vector2.Zero, radius * 0.55f, new Color(1f, 0.95f, 0.7f, 0.8f * fade));
-        DrawArc(Vector2.Zero, radius, 0f, MathF.Tau, 20, new Color(1f, 0.6f, 0.2f, fade), 2f);
         for (int i = 0; i < 6; i++)
         {
             float angle = i * MathF.Tau / 6f;

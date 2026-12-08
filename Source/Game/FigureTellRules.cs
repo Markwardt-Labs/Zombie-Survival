@@ -30,12 +30,6 @@ public static class FigureTellRules
     /// <summary>The most dips a flickering beam makes in a second, so it never flashes more than the comfort limit.</summary>
     public static readonly float MaxFlickerHz = 2f;
 
-    /// <summary>The distance in pixels at which a quiet footstep is felt, which the noise rings are drawn from: the same width the dead use to notice (a noise of 70 is the unit).</summary>
-    public static readonly float NoiseUnit = 140f;
-
-    /// <summary>The share of the ring's height to its width, because the dead measure the depth of the street 5.5 times heavier than its width.</summary>
-    public static readonly float RingFlatten = 0.43f;
-
     /// <summary>Returns the posture a set of tells adds up to.</summary>
     public static FigurePosture Posture(FigureTell tells)
     {
@@ -204,19 +198,12 @@ public static class FigureTellRules
         return phase < 0.25f ? level * 0.45f : level;
     }
 
-    /// <summary>Returns the radius in pixels of the ring that shows how far a noise carries to the dead.</summary>
-    public static float RingRadius(float noise)
-        => NoiseUnit * Math.Clamp(noise / 70f, 0.55f, 2.8f);
-
-    /// <summary>Returns the tell that shows a short condition on the figure.</summary>
+    /// <summary>Returns the tell that shows a short condition on the figure, or none for a condition that has no look of its own.</summary>
     public static FigureTell ForVital(VitalKind kind)
         => kind switch
         {
             VitalKind.Bleeding => FigureTell.Bleeding,
-            VitalKind.Mending => FigureTell.Mending,
-            VitalKind.Rested => FigureTell.Rested,
             VitalKind.Warm => FigureTell.Warm,
-            VitalKind.Steady => FigureTell.Steady,
             VitalKind.Clotted => FigureTell.Clotted,
             VitalKind.Numb => FigureTell.Numb,
             VitalKind.Jittery => FigureTell.Jittery,
@@ -224,65 +211,9 @@ public static class FigureTellRules
             _ => FigureTell.None,
         };
 
-    /// <summary>Returns the color of the glint a weapon with these mods shows at its front: white for a sharpened edge, grey for spikes, yellow for reinforcing rivets, pale blue for a scope or an extended barrel, a dim green for a suppressor or null for none.</summary>
-    public static Color? ModGlint(string? mods)
-    {
-        if (string.IsNullOrEmpty(mods))
-        {
-            return null;
-        }
-
-        if (ModRules.Has(mods, ModRules.Scope) || ModRules.Has(mods, ModRules.Extended))
-        {
-            return new Color(0.6f, 0.9f, 1f);
-        }
-
-        if (ModRules.Has(mods, ModRules.Suppressor))
-        {
-            return new Color(0.55f, 0.8f, 0.6f);
-        }
-
-        if (ModRules.Has(mods, ModRules.Sharpened))
-        {
-            return new Color(1f, 1f, 1f);
-        }
-
-        if (ModRules.Has(mods, ModRules.Spiked))
-        {
-            return new Color(0.78f, 0.78f, 0.82f);
-        }
-
-        return ModRules.Has(mods, ModRules.Reinforced) || ModRules.Has(mods, ModRules.Weighted) ? new Color(1f, 0.85f, 0.4f) : null;
-    }
-
     /// <summary>Returns whether a crouched player is hidden in the shade: the factor on how far the dead notice them is below the plain crouch, which only dark ground with no light on gives.</summary>
     public static bool InShade(bool crouched, float noticeFactor)
         => crouched && noticeFactor < StealthRules.Crouched - 0.001f;
-
-    /// <summary>Returns the ring that fits how far a noise carries: near under 170 pixels, mid under 340 and far beyond.</summary>
-    public static FxKind RingFor(float radius)
-        => radius < 170f ? FxKind.RingNear : radius < 340f ? FxKind.RingMid : FxKind.RingFar;
-
-    /// <summary>Returns whether a noise is loud enough to draw a ring for: a walk, a sprint or a swing, never a crouched step or standing still.</summary>
-    public static bool RingWorthy(float noise)
-        => noise >= 60f;
-
-    /// <summary>Returns the seconds between the rings of a loud step: a sprint or a swing rings twice as often as a walk.</summary>
-    public static float RingInterval(float noise)
-        => noise >= 100f ? 0.55f : 1.1f;
-
-    /// <summary>Returns how strong the ring of a step is, from faint for a walk to clear for a swing.</summary>
-    public static float RingAlpha(float noise)
-        => Math.Clamp(noise / 150f, 0.5f, 1f) * 0.5f;
-
-    /// <summary>Returns the ring that a sound of this name makes for everyone in the zone, or null for a sound that is not a noise to the dead: a whistle, a firecracker, an alarm, a howl, a scream, a shot, an explosion or a crash.</summary>
-    public static FxKind? SoundRing(string sound)
-        => sound switch
-        {
-            "whistle" or "bang" or "alarm" or "howl" or "scream" or "shot_rifle" => FxKind.RingFar,
-            "shot_pistol" or "boom" or "crash" or "wallcrash" or "glassbreak" => FxKind.RingMid,
-            _ => null,
-        };
 
     /// <summary>The seconds a lured zombie stands with its head turned to the noise before it starts to walk.</summary>
     public static readonly float LureTurnSeconds = 0.45f;

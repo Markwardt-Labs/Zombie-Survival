@@ -71,7 +71,6 @@ public partial class GameWorld
         Local.Health = MaxHealthNow;
         Local.Stamina = PlayerActor.MaxStamina;
         localRespawn = plan.Building;
-        SpawnFxLocal(Local.Zone, plan.Bed, FxKind.RestGlow);
         PlaySound("pickup", Local.Position, Local.Zone);
         if (IsHost)
         {

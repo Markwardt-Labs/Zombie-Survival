@@ -36,14 +36,9 @@ public partial class GameWorld
             bedrollLeft = FieldRules.BedrollCooldown;
             Local.Heal(MaxHealthNow * FieldRules.BedrollHealth * Campaign.HealMultiplier * ProjectGoods.RestHeal(Campaign.HasProject(BaseProjects.RestCots)));
             Local.Stamina = PlayerActor.MaxStamina;
-            if (Campaign.HasProject(BaseProjects.RestCots))
-            {
-                ShowStation(BaseProjects.RestCots);
-            }
         }
 
         localRespawn = BedrollRules.RespawnMarker;
-        SpawnFxLocal(Local.Zone, bedroll.Position, FxKind.RestGlow);
         PlaySound("rustle", Local.Position, Local.Zone, 0.7f);
         if (IsHost)
         {

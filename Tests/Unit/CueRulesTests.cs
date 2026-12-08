@@ -1,35 +1,11 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The rules behind the pops, the status the host sends, the alert of the dead, the wardens, contract markers and the camps that wear the enemy thin.</summary>
+/// <summary>The rules behind the price wobble, the status the host sends, the alert of the dead, the wardens, contract markers and the camps that wear the enemy thin.</summary>
 public class CueRulesTests(Node testScene) : TestClass(testScene)
 {
     [Test]
-    public void PopsAreSpacedAndBoundedAndEveryKindHasAGlyph()
+    public void TheDaysPriceWobbleIsBoundedAndRepeats()
     {
-        CueRules.May(CueKind.Glint, 0.1, 0).ShouldBeFalse();
-        CueRules.May(CueKind.Glint, 0.5, 0).ShouldBeTrue();
-        CueRules.May(CueKind.Deposit, 5.0, CueRules.MostAlive).ShouldBeFalse();
-        foreach (CueKind kind in Enum.GetValues<CueKind>())
-        {
-            CueRules.Life(kind).ShouldBeGreaterThan(0f);
-            CueRules.GlyphKey(kind, string.Empty).ShouldNotBeNullOrEmpty();
-            CueRules.Spacing(kind).ShouldBeGreaterThan(0f);
-        }
-
-        CueRules.GlyphKey(CueKind.Deposit, "beans").ShouldBe("item:beans");
-        CueRules.GlyphKey(CueKind.Deposit, string.Empty).ShouldBe("crate");
-        CueRules.IsPrivate(CueKind.Glint).ShouldBeTrue();
-        CueRules.IsPrivate(CueKind.Deposit).ShouldBeFalse();
-    }
-
-    [Test]
-    public void ATraderShowsAnArrowForADearOrCheapDayAndAHeartForGoodStanding()
-    {
-        CueRules.PriceMood(0.08f).ShouldBe(CueKind.PriceUp);
-        CueRules.PriceMood(-0.08f).ShouldBe(CueKind.PriceDown);
-        CueRules.PriceMood(0.01f).ShouldBeNull();
-        CueRules.TraderFond(1).ShouldBeFalse();
-        CueRules.TraderFond(2).ShouldBeTrue();
         float mood = TradeMarket.DayMood(4, 7, ["beans", "water", "bandage"]);
         mood.ShouldBeInRange(-TradeMarket.WobbleCap, TradeMarket.WobbleCap);
         TradeMarket.DayMood(4, 7, ["beans", "water", "bandage"]).ShouldBe(mood);

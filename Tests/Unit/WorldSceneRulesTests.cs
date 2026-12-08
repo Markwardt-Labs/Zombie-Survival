@@ -124,7 +124,7 @@ public class WorldSceneRulesTests(Node testScene) : TestClass(testScene)
             HasInk(image).ShouldBeTrue(key);
         }
 
-        string[] scenes = [WorldSceneArt.Bell(0), WorldSceneArt.Bell(1), WorldSceneArt.Buoy, WorldSceneArt.Generator, WorldSceneArt.Gate, WorldSceneArt.Cart, WorldSceneArt.Tower, WorldSceneArt.Shutter, WorldSceneArt.Dog(0), WorldSceneArt.Dog(1), WorldSceneArt.Owl, WorldSceneArt.Can, WorldSceneArt.Note(0), WorldSceneArt.Note(1)];
+        string[] scenes = [WorldSceneArt.Bell(0), WorldSceneArt.Bell(1), WorldSceneArt.Buoy, WorldSceneArt.Generator, WorldSceneArt.Gate, WorldSceneArt.Cart, WorldSceneArt.Tower, WorldSceneArt.Shutter, WorldSceneArt.Dog(0), WorldSceneArt.Dog(1), WorldSceneArt.Owl, WorldSceneArt.Can];
         foreach (string key in scenes)
         {
             Image image = WorldSceneArt.ImageOf(key);

@@ -22,24 +22,6 @@ public class LeftoverVisualTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void SkillPipsFollowTheUnlockedPerks()
-    {
-        SkillBadgeRules.Tier(SkillKind.Melee, 2).ShouldBe(0);
-        SkillBadgeRules.Tier(SkillKind.Melee, 3).ShouldBe(1);
-        SkillBadgeRules.Tier(SkillKind.Melee, 10).ShouldBe(4);
-        SkillBadgeRules.Tier(SkillKind.Scavenging, 10).ShouldBe(4);
-        SkillBadgeRules.UnlocksPerk(SkillKind.Melee, 5).ShouldBeTrue();
-        SkillBadgeRules.UnlocksPerk(SkillKind.Melee, 4).ShouldBeFalse();
-        SkillSet skills = new();
-        SkillBadgeRules.Pack(skills).ShouldBe(0);
-        skills.Add(SkillKind.Stealth, SkillRules.XpFor(5));
-        int packed = SkillBadgeRules.Pack(skills);
-        SkillBadgeRules.TierOf(packed, (int)SkillKind.Stealth).ShouldBe(2);
-        SkillBadgeRules.TierOf(packed, (int)SkillKind.Melee).ShouldBe(0);
-        Enum.GetValues<SkillKind>().Select(k => SkillBadgeRules.ColorOf((int)k)).Distinct().Count().ShouldBe(Enum.GetValues<SkillKind>().Length);
-    }
-
-    [Test]
     public void FriendsStandTogetherAndRivalsApart()
     {
         SocialStanceRules.MoodOf(Bond.Friends, Temperament.Loner).ShouldBe(CrewMood.Friendly);

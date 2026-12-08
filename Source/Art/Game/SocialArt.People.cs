@@ -37,61 +37,6 @@ public static partial class SocialArt
         return c;
     }
 
-    // The bubble is a pale rounded box with a tail and a glyph inside: the good that is asked for, or a sign for the job.
-    private static PixelCanvas PaintBubble(string glyph)
-    {
-        PixelCanvas c = new(20, 22);
-        Color paper = StreetPalette.Hex(0xf2ecd8);
-        Color shade = StreetPalette.Hex(0xcfc6a8);
-        c.Rect(1, 1, 18, 16, paper);
-        c.Rect(1, 15, 18, 2, shade);
-        c.Set(1, 1, new Color(0, 0, 0, 0));
-        c.Set(18, 1, new Color(0, 0, 0, 0));
-        c.Set(1, 16, new Color(0, 0, 0, 0));
-        c.Set(18, 16, new Color(0, 0, 0, 0));
-        c.Rect(8, 17, 4, 2, paper);
-        c.Set(9, 19, paper);
-        c.Set(10, 19, paper);
-        c.Set(9, 18, shade);
-        c.Outline(StreetPalette.Outline);
-        if (glyph.StartsWith("item:", StringComparison.Ordinal) && ItemCatalog.Exists(glyph[5..]))
-        {
-            Image icon = (Image)ItemIcons.Icon(glyph[5..]).Image.Duplicate();
-            icon.Resize(14, 14, Image.Interpolation.Nearest);
-            PixelCanvas holder = new(14, 14);
-            holder.Image.BlitRect(icon, new Rect2I(0, 0, 14, 14), Vector2I.Zero);
-            c.Blit(holder, 3, 2);
-            return c;
-        }
-
-        switch (glyph)
-        {
-            case "clear":
-                c.Ellipse(5, 3, 10, 10, StreetPalette.Hex(0x7a9a68));
-                c.Rect(7, 6, 2, 2, StreetPalette.Outline);
-                c.Rect(11, 6, 2, 2, StreetPalette.Outline);
-                c.Rect(8, 10, 4, 1, StreetPalette.Outline);
-                break;
-            case "scout":
-                c.Ellipse(4, 5, 12, 7, Colors.White);
-                c.Frame(4, 5, 12, 7, StreetPalette.Outline);
-                c.Ellipse(8, 5, 4, 7, StreetPalette.Hex(0x3a6ea5));
-                c.Rect(9, 7, 2, 3, StreetPalette.Outline);
-                break;
-            case "defend":
-                c.Polygon([new Vector2I(5, 3), new Vector2I(14, 3), new Vector2I(14, 9), new Vector2I(10, 14), new Vector2I(5, 9)], StreetPalette.Hex(0x3a6ea5));
-                c.Rect(9, 4, 2, 8, StreetPalette.Hex(0xe8dca0));
-                c.Rect(6, 6, 8, 2, StreetPalette.Hex(0xe8dca0));
-                break;
-            default:
-                c.Rect(8, 3, 4, 7, StreetPalette.Hex(0xc03a34));
-                c.Rect(8, 12, 4, 2, StreetPalette.Hex(0xc03a34));
-                break;
-        }
-
-        return c;
-    }
-
     // A small work prop that stands by each specialist: what they work with, on a crate or a stand.
     private static PixelCanvas PaintTool(int specialist)
     {

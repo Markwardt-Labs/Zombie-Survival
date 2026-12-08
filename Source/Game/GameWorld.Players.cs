@@ -252,7 +252,6 @@ public partial class GameWorld
         Hud.ShowDeath(false, false);
         BagChanged();
         ApplyLocalZone();
-        SpawnFxLocal(zone, point, FxKind.RestGlow);
         snapCamera = true;
     }
 

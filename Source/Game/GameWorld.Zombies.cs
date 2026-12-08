@@ -559,10 +559,6 @@ public partial class GameWorld
                 PlaySound("break", player.Position, player.Zone);
                 player.Pulse(TellPulse.Snap);
             }
-            else if (benchSave > 0f && wearRoll >= ownSave && wearRoll < ownSave + benchSave && player.IsLocal)
-            {
-                ShowStation(BaseProjects.WhetstoneBench);
-            }
             else if (held != null && held.Durability > 0 && FigureTellRules.WearStage(held.Durability / (float)Math.Max(1, ModRules.MaxDurability(held))) is int stage and > 0)
             {
                 player.Pulse(TellPulse.Chip, stage * 2);
@@ -747,27 +743,6 @@ public partial class GameWorld
         if (kind is FxKind.CarAlarm or FxKind.AlarmLamp)
         {
             ShowAlarmLamp(zone, position, kind == FxKind.CarAlarm);
-            return;
-        }
-
-        if (kind is FxKind.RingNear or FxKind.RingMid or FxKind.RingFar)
-        {
-            float radius = kind switch { FxKind.RingNear => 110f, FxKind.RingMid => 240f, _ => 480f };
-            EntityParent(zone).AddChild(new NoiseRing(position, radius, new Color(0.92f, 0.9f, 0.8f, 0.5f)));
-            return;
-        }
-
-        if (kind == FxKind.Shock)
-        {
-            EntityParent(zone).AddChild(new NoiseRing(position, ZombieRules.BlastRadius, new Color(0.78f, 0.68f, 0.52f, 0.85f)));
-            EntityParent(zone).AddChild(new NoiseRing(position, ZombieRules.BlastRadius * 0.6f, new Color(0.62f, 0.55f, 0.45f, 0.7f)));
-            return;
-        }
-
-        if (kind == FxKind.RestGlow)
-        {
-            EntityParent(zone).AddChild(new NoiseRing(position, 38f, new Color(1f, 0.85f, 0.5f, 0.9f)));
-            EntityParent(zone).AddChild(new NoiseRing(position, 22f, new Color(1f, 0.92f, 0.65f, 0.8f)));
             return;
         }
 

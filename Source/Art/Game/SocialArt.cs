@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The small painted pieces that show who people are and what they want in the world: the request bubble over a survivor, the armband of a recruit, the work prop of a specialist, faction pennants, the dressing of a hostile camp, the tell of an occupied hiding place, the chalkboard and crates of a trader stall, the marks the days leave on a street, the sparks of a live fence and the light of a won beacon. Painting is plain CPU work cached per key behind a <see cref="Lazy{T}"/>, so it can run on a worker; the texture is only made, on the main thread, by <see cref="Texture"/>.</summary>
+/// <summary>The small painted pieces that show who people are and what they want in the world: the armband of a recruit, the work prop of a specialist, faction pennants, the dressing of a hostile camp, the tell of an occupied hiding place, the chalkboard and crates of a trader stall, the marks the days leave on a street, the sparks of a live fence and the light of a won beacon. Painting is plain CPU work cached per key behind a <see cref="Lazy{T}"/>, so it can run on a worker; the texture is only made, on the main thread, by <see cref="Texture"/>.</summary>
 public static partial class SocialArt
 {
     private static readonly int mostTextures = 160;
@@ -12,10 +12,6 @@ public static partial class SocialArt
     /// <summary>Returns the key of the cloth band a recruit wears on the arm; the look is the colour of the role.</summary>
     public static string Band(int look)
         => $"band:{Math.Clamp(look, 0, BandColors.Length - 1)}";
-
-    /// <summary>Returns the key of a bubble over a survivor who wants help: the good they ask for, or a sign for the job.</summary>
-    public static string Bubble(string glyph)
-        => $"bubble:{glyph}";
 
     /// <summary>Returns the key of the work prop that stands by a specialist: 0 scientist, 1 engineer, 2 demolitions, 3 scout.</summary>
     public static string Tool(int specialist)
@@ -119,11 +115,6 @@ public static partial class SocialArt
     private static Image Paint(string key)
     {
         string[] parts = key.Split(':');
-        if (parts[0] == "bubble")
-        {
-            return PaintBubble(key[7..]).Image;
-        }
-
         PixelCanvas canvas = parts[0] switch
         {
             "band" => PaintBand(Number(parts, 1)),

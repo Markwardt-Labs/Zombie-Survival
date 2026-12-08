@@ -255,7 +255,7 @@ public partial class GameWorld
             bool stored = false;
             if (yield > 0)
             {
-                DepositGood("beans", yield);
+                Manor.Deposit("beans", yield);
                 stored = true;
             }
 
@@ -291,7 +291,6 @@ public partial class GameWorld
     private void HostMeals()
     {
         MealResult meal = Survivors.Feed(Manor.Stash, IllnessRules.MealChance(SafeWater), spawnRandom.Float);
-        BroadcastMeal(meal.Eaten.Keys);
         BroadcastManor();
         BroadcastSurvivors();
     }

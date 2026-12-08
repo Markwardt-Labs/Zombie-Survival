@@ -47,10 +47,6 @@ public static class WorldSceneArt
     public static string Can
         => "can";
 
-    /// <summary>Returns the key of a music note: 0 or 1.</summary>
-    public static string Note(int look)
-        => $"note:{look % 2}";
-
     /// <summary>Starts painting an image in the background. Safe on any thread.</summary>
     public static void Prepare(string key)
         => WorkerPool.Art.Run(() => Painted(key).Value);
@@ -90,7 +86,6 @@ public static class WorldSceneArt
             "dog" => PaintDog(look),
             "owl" => PaintOwl(),
             "can" => PaintCan(),
-            "note" => PaintNote(look),
             _ => new PixelCanvas(1, 1),
         };
         return canvas.Image;
@@ -287,33 +282,6 @@ public static class WorldSceneArt
         c.Rect(2, 9, 3, 6, StreetPalette.Steel.Mid);
         c.Rect(2, 9, 1, 6, StreetPalette.Steel.Light);
         c.Rect(2, 11, 3, 1, new Color(0.7f, 0.2f, 0.18f));
-        return c;
-    }
-
-    private static PixelCanvas PaintNote(int look)
-    {
-        PixelCanvas c = new(7, 9);
-        Color ink = new(0.96f, 0.94f, 0.86f);
-        Color edge = new(0.1f, 0.08f, 0.12f, 0.8f);
-        if (look == 0)
-        {
-            c.Rect(1, 6, 3, 2, edge);
-            c.Rect(2, 6, 2, 1, ink);
-            c.Rect(3, 1, 1, 6, ink);
-            c.Rect(4, 1, 2, 1, ink);
-            c.Set(5, 2, ink);
-        }
-        else
-        {
-            c.Rect(0, 6, 3, 2, edge);
-            c.Rect(1, 6, 2, 1, ink);
-            c.Rect(4, 7, 3, 2, edge);
-            c.Rect(5, 7, 2, 1, ink);
-            c.Rect(2, 1, 1, 6, ink);
-            c.Rect(6, 2, 1, 6, ink);
-            c.Rect(2, 1, 5, 1, ink);
-        }
-
         return c;
     }
 }

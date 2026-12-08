@@ -75,7 +75,7 @@ public sealed partial class CrewActor : Node2D
     {
         float dt = (float)delta;
         sprite.Step(dt);
-        UpdateBubble(dt);
+        UpdateRequestSpeech(dt);
         UpdateWork(dt);
         if (actionLeft > 0f)
         {

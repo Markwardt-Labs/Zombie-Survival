@@ -232,10 +232,6 @@ public partial class GameWorld
         {
             PlaySound("slice", Local.Position, Local.Zone, 0.6f);
             Vitals.Bleed(rate, VitalRules.BleedFor(seconds, Skills.Level(SkillKind.Medicine)) * ProjectGoods.BleedFactor(Campaign.HasProject(BaseProjects.DressingStation)));
-            if (Campaign.HasProject(BaseProjects.DressingStation))
-            {
-                ShowStation(BaseProjects.DressingStation);
-            }
         }
     }
 

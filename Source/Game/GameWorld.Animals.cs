@@ -364,12 +364,12 @@ public partial class GameWorld
             Action? feedAction = food != null ? () => FeedDog(member.Id, food) : null;
             if (mine && inBase && DogRules.CanGuard(Dogs.BaseCount, Campaign.Base >= 0))
             {
-                return new Interaction { Prompt = $"E  Send {member.Name} to guard the gate", Primary = () => SendDogAction("guard", member.Id, string.Empty), SecondaryPrompt = feed, Secondary = feedAction, Icon = ActionIcon.Talk, SecondaryIcon = ActionIcon.Pet, Anchor = new ActionAnchor(dog.Position, 24f + dog.MarkClearance) };
+                return new Interaction { Prompt = $"E  Send {member.Name} to guard the gate", Primary = () => SendDogAction("guard", member.Id, string.Empty), SecondaryPrompt = feed, Secondary = feedAction, Icon = ActionIcon.Talk, SecondaryIcon = ActionIcon.Pet, Anchor = new ActionAnchor(dog.Position, 24f) };
             }
 
             if (member.AtBase && inBase && DogRules.CanTakeAlong(Dogs.CountFor(Local.DisplayName)))
             {
-                return new Interaction { Prompt = $"E  Take {member.Name} along", Primary = () => SendDogAction("along", member.Id, string.Empty), SecondaryPrompt = feed, Secondary = feedAction, Icon = ActionIcon.Talk, SecondaryIcon = ActionIcon.Pet, Anchor = new ActionAnchor(dog.Position, 24f + dog.MarkClearance) };
+                return new Interaction { Prompt = $"E  Take {member.Name} along", Primary = () => SendDogAction("along", member.Id, string.Empty), SecondaryPrompt = feed, Secondary = feedAction, Icon = ActionIcon.Talk, SecondaryIcon = ActionIcon.Pet, Anchor = new ActionAnchor(dog.Position, 24f) };
             }
 
             if (mine && !member.AtBase)
@@ -378,18 +378,18 @@ public partial class GameWorld
                 Action command = () => SendDogAction("command", member.Id, next.ToString());
                 if (feedAction != null && member.Hungry)
                 {
-                    return new Interaction { Prompt = $"E  Feed {member.Name} ({ItemCatalog.Get(food!).Name})", Primary = feedAction, SecondaryPrompt = DogCommandRules.SecondPrompt(member.Name, next), Secondary = command, Icon = ActionIcon.Pet, SecondaryIcon = ActionIcon.Talk, Anchor = new ActionAnchor(dog.Position, 24f + dog.MarkClearance) };
+                    return new Interaction { Prompt = $"E  Feed {member.Name} ({ItemCatalog.Get(food!).Name})", Primary = feedAction, SecondaryPrompt = DogCommandRules.SecondPrompt(member.Name, next), Secondary = command, Icon = ActionIcon.Pet, SecondaryIcon = ActionIcon.Talk, Anchor = new ActionAnchor(dog.Position, 24f) };
                 }
 
-                return new Interaction { Prompt = DogCommandRules.Prompt(member.Name, next), Primary = command, SecondaryPrompt = feed, Secondary = feedAction, Icon = ActionIcon.Talk, SecondaryIcon = ActionIcon.Pet, Anchor = new ActionAnchor(dog.Position, 24f + dog.MarkClearance) };
+                return new Interaction { Prompt = DogCommandRules.Prompt(member.Name, next), Primary = command, SecondaryPrompt = feed, Secondary = feedAction, Icon = ActionIcon.Talk, SecondaryIcon = ActionIcon.Pet, Anchor = new ActionAnchor(dog.Position, 24f) };
             }
 
             if (feedAction != null)
             {
-                return new Interaction { Prompt = $"E  Feed {member.Name} ({ItemCatalog.Get(food!).Name})", Primary = feedAction, Icon = ActionIcon.Pet, Anchor = new ActionAnchor(dog.Position, 24f + dog.MarkClearance) };
+                return new Interaction { Prompt = $"E  Feed {member.Name} ({ItemCatalog.Get(food!).Name})", Primary = feedAction, Icon = ActionIcon.Pet, Anchor = new ActionAnchor(dog.Position, 24f) };
             }
 
-            return new Interaction { Prompt = $"{member.Name}{(member.Hungry ? " is hungry" : mine ? " wags its tail" : string.Empty)}", Primary = () => PlaySound("whine", dog.Position, zone.Id, 0.4f), Icon = ActionIcon.Pet, Anchor = new ActionAnchor(dog.Position, 24f + dog.MarkClearance) };
+            return new Interaction { Prompt = $"{member.Name}{(member.Hungry ? " is hungry" : mine ? " wags its tail" : string.Empty)}", Primary = () => PlaySound("whine", dog.Position, zone.Id, 0.4f), Icon = ActionIcon.Pet, Anchor = new ActionAnchor(dog.Position, 24f) };
         }
 
         return null;

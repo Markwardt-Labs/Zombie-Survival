@@ -86,7 +86,6 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
 
     private readonly float baseSpeed;
 
-    private EliteMark? mark;
 
     /// <summary>How far a screamer's cry carries, in pixels.</summary>
     public static readonly float ScreamRadius = 500f;
@@ -223,18 +222,10 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         ShowElite();
     }
 
-    /// <summary>Shows the sign of an elite on this zombie; the other machines do this when the snapshot says so.</summary>
+    /// <summary>Marks this zombie as an elite on the machines that follow the snapshot. An elite has no sign of its own: it only hits harder and lasts longer.</summary>
     public void ShowElite()
     {
-        if (mark != null)
-        {
-            return;
-        }
-
         Elite = true;
-        float height = Kind switch { ZombieKind.HiveMother => 34f, ZombieKind.Crawler => 18f, ZombieKind.Grinder or ZombieKind.Warden => 56f, ZombieKind.Brute => 50f, _ => 38f };
-        mark = new EliteMark(height, 22f);
-        AddChild(mark);
     }
 
     /// <summary>Gets the snapshot code of the current animation.</summary>

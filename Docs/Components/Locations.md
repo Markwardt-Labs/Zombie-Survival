@@ -37,4 +37,4 @@ Sections appear when they hold something: Sources, Specialists, Places, Survivor
 
 `-- --auto=locations` starts a new game with nothing unlocked and checks (`LOCATIONS ok` or `LOCATIONS FAIL` lines): nothing known at the start, a find by searching papers through the real host path, the new marker, maps, entering a building, the gate on every route, tracking and untracking of a source, the base, a place and a station with the compass, and that the page text has no totals and names nothing unfound. It shoots every state. `GameWorld.DebugLearnAll` learns what the tier allows and `DebugUnlockAll` calls it.
 
-The compass needle takes a color and a small sign under the dial from the kind of the tracked location (`CompassView.NeedleOf`); a newly found location spreads a ring from the compass and glints on the player.
+The compass needle takes a color and a small sign under the dial from the kind of the tracked location (`CompassView.NeedleOf`); a newly found location has no effect in the world: the new marker on the tab is the only sign.

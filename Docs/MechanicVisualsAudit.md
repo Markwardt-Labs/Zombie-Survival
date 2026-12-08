@@ -7,11 +7,12 @@ Status: Partial 13, Missing 18, every other entry Visible (the registry in `Sour
 
 Findings that cut across entries:
 
-- Gameplay logic now has visuals (Owner C): small pops show experience, saved materials, deposited goods, station use, meal plates and the trader's mood (`CuePop`); zombies show three notice stages synced in the snapshot (`ZombieAlertRules`); the day kind, raid type, tier and wardens ride one status packet (`WorldStatus`); horizon smoke, a source beam, patrolling wardens, worn hostile gear, calm critters and contract done or late markers show the rest. The tenth content wave adds eight cue scenes (`event.cues.tenth`).
+- Gameplay logic shows through the world, not through overlays: zombies show three notice stages synced in the snapshot (`ZombieAlertRules`); the day kind, raid type, tier and wardens ride one status packet (`WorldStatus`); horizon smoke, patrolling wardens, worn hostile gear, calm critters and contract done or late markers show the rest. The tenth content wave adds eight cue scenes (`event.cues.tenth`).
 
+- Policy: the game is immersive, so the registry holds only what a person in the fiction could see. Mechanics whose only look was an interface effect (noise rings, level-up and perk rings and pips, found-location and respawn glows, zombie power dots, experience, saved material, deposit, station and meal pops, group beams, elite auras and crowns, standing stars, dog command marks) were dropped from the registry and removed from the world. Skills, discovery, noise and stealth still work; the sound, the chime or the journal carries them.
 - Every base project except windows (sandbags) and the transport projects now draws a prop in the base (`BaseLayoutPlan`, `BasePropArt`): rooms and the yard of the manor, rooms and the roof of a building.
 - Conditions now show on the figure and the screen edges (`FigureTells`); there is no status text.
-- Noise, stealth and zombie noticing now show as ground rings, a crouch pose and zombie head snaps; the dark and light notice range still has no tell.
+- Noise, stealth and zombie noticing show as a crouch pose and zombie head snaps; noise itself is heard, never drawn, and the dark and light notice range has no tell.
 - Raid warnings, base days (feast, funeral, wedding, fight, inspection), events of the sixth, seventh and ninth wave cues and bells are sound only; the car alarm and far gunfire now show.
 - Containers, forage sites and sources keep one look whatever happened to them (searched, picked, connected, cleared).
 - There is no hunger, thirst, fatigue or morale meter for the player, so nothing to draw; base survivors miss meals unseen.
@@ -21,7 +22,7 @@ Worst first (most conceptual today, most felt in play):
 1. Zombie noticing, doubt and giving up (`zombie.alert`, `zombie.giveup`): a head snap and exclamation burst, then a visible slow down.
 2. Raid warning (`base.raid.telegraph`, `base.raid.types`): dust and torch glow at the street end, silhouettes and a tint per type, not only a horn.
 3. The eight silent conditions (`cond.mending` to `cond.drowsy`) plus bleeding and sickness as text only.
-4. Noise and stealth (`char.noise.radius`, `char.stealth.crouch`, `combat.noise.gunshot`): a faint ring and zombie head turns; crouch needs an input and a pose.
+4. Noise and stealth (`char.stealth.crouch`, `combat.noise.gunshot`): zombie head turns and a crouch pose; nothing is drawn for a noise by design.
 5. About 58 base projects with no prop (Kitchen, Workbench, Armory, Laboratory, Forge, Loom, Apiary and the rest): one small prop per project in the base zone.
 6. Connected sources and group completion (`base.source.connected`, `base.source.group`): a lit lamp on the source building.
 7. Crafting, repair, research (`base.craft.progress`, `base.repair`, `base.research`): a work clip at a station with sparks.
@@ -29,11 +30,10 @@ Worst first (most conceptual today, most felt in play):
 10. Base days (`base.day.*`): table, grave, flowers, scuffle and warden figures.
 11. Survivor life (`base.survivors.meals`, `base.survivors.sleep`, `base.survivors.roles`, `social.bonds`, `social.temperament`): bunks, tools in hand, seats together.
 12. Standing, factions, garrison and escalation (`social.standing`, `social.factions`, `proj.garrison`, `base.escalation`): banner emblem, guard stripes and soot.
-14. Weapon mods and wear (`combat.mods`, `combat.weapon.wear`, `combat.armor.wear`): glints, cracks and dents on the sprites.
+14. Weapon wear (`combat.weapon.wear`, `combat.armor.wear`): cracks and dents on the sprites.
 15. Flashlight battery and clothing against weather (`char.flashlight.battery`, `cond.cold`, `cond.hot`, `cond.wet`).
 16. Survivor requests and the outpost network (`social.requests`, `base.outpost.linked`, `base.outpost.keeper`).
 17. Noise events with no prop reaction (`event.caralarm`, `event.gunfire`, `event.bells`, `event.cues.sixth`, `event.cues.seventh`, `event.cues.ninth`).
-18. Skills and perks (`char.skills.levels`, `char.skills.perks`, `progress.research.powers`).
 20. Manor base gaps: palisade, fence, turret, watch post, antenna, beacon and siren are not drawn when the manor is the base.
 
 Recommended minimal visual per gap, grouped by owner and ordered by how conceptual the mechanic is today (3 is a number or rule with nothing to see, 2 is menu, text or sound only, 1 is a small gap). Partial entries say what shows now.
@@ -48,17 +48,15 @@ Concept 3:
 - Missed meals (`base.survivors.meals`, Base, Missing): Hungry survivors slump and show an empty bowl; one that leaves walks out of the gate.
 - Floodlights (`proj.floodlights`, Base, Visible now): Lit lamp cones in the base zone and a darker raid at night.
 - Lantern Rack (`proj.lanternrack`, Base, Visible now): A rack of small lanterns glowing by the door at night.
-- Skill levels (`char.skills.levels`, Character, Visible, resolved): Small insignia on the figure or a ring burst at level up, with the melee grip changing at level 5. Now: A ring of light and sparkles on every level up.
-- Skill perks (`char.skills.perks`, Character, Visible, resolved): Perk icon in the journal plus a visible effect per perk (quiet step dust, steadier swing).
 - Friends and rivals (`social.bonds`, Social, Visible, resolved): Friends sit together in the idle hours and rivals face away.
 - Temperaments (`social.temperament`, Social, Visible, resolved): Early risers at work at dawn, owls awake at night, a loner apart from the group.
 - Raid warning (`base.raid.telegraph`, Base, Partial): Dust and torch glow at the street end, silhouettes at the screen edge and the guards turning. Now: A horn, howl or siren sound for 20 seconds.
-- Farm, craft, heal, engineer and cook roles (`base.survivors.roles`, Base, Visible now): Role props in hand (hoe, hammer, bandage, wrench, ladle) and a station icon.
+- Farm, craft, heal, engineer and cook roles (`base.survivors.roles`, Base, Visible now): Role props in hand (hoe, hammer, bandage, wrench, ladle).
 - Vehicle fuel (`world.vehicles.fuel`, World, Visible, resolved): Exhaust puff while driving that stops when fuel runs out. Now: A fuel can is burned unseen every 400 seconds.
 
 Concept 2:
 
-- Fitting a mod (`base.mods.fit`, Base, Missing): Short work clip and a glint on the weapon.
+- Fitting a mod (`base.mods.fit`, Base, Missing): Short work clip at the bench.
 - Raid type look (`base.raid.types`, Base, Missing): A different glow or banner per type, such as green mist for spitters and red for a night raid.
 - Bench repair of weapons (`base.repair`, Base, Missing): Hammer clip and spark at the bench with the weapon sprite returning mended.
 - Raw food and cooked dishes (`econ.food.raw`, Economy, Missing): A plain dish sprite versus a cooked one; raw sickness gives the green tint.
@@ -66,8 +64,7 @@ Concept 2:
 - Guard role (`base.survivors.guard`, Base, Visible now): Guard posted at the gate in the base street while on watch, with a lamp at night.
 - Dark and light stealth (`char.stealth.dark`, Character, Visible, resolved): Zombie head turn and pause when the player is in shadow, snap toward a lit flashlight. Now: The lighting itself shows but not its effect on notice range.
 - Drowned and swimmers (`zombie.drowned`, Combat, Visible, resolved): Wake ripples when fast in water and green droplets on a poisoning hit. Now: Pale blue figure that speeds up in water.
-- Grinder shock wave (`zombie.grinder`, Combat, Visible, resolved): Expanding dust ring on death. Now: Boom sound and damage within 130 px.
-- Locations discovery (`progress.locations`, Progress, Visible, resolved): A found location glows briefly in the street the first time it is found. Now: A list in the menu and a compass needle.
+- Grinder shock wave (`zombie.grinder`, Combat, Visible, resolved): Dust bursts and a white flash on death. Now: Dust, a flash, the boom and the shake.
 - Dog hunger and feeding (`social.relationship.dogs`, Social, Partial): A dog sits and eats at the base. Now: Dogs eat unseen from the stash.
 
 Concept 1:
@@ -78,10 +75,9 @@ Concept 1:
 - Caltrops (`combat.caltrops`, Combat, Visible, resolved): Zombie limps or hops for the 2.5 seconds it is held. Now: A trap sprite on the ground.
 - Gas mask and hazmat (`zombie.gas.protection`, Combat, Visible, resolved): Mask drawn on the figure and fewer hit flashes in gas. Now: Worn pieces may draw but halved gas damage does not show.
 - Stalker (`zombie.stalker`, Combat, Visible, resolved): Pale eyes glint in the dark before the lunge. Now: Lies unseen in the dark by design with a hiss sound.
-- Respawn point (`progress.respawn`, Progress, Visible, resolved): A brief glow at the bed or bedroll when set. Now: A bed or bedroll prop sets it with no tell.
-- Party hold or follow (`social.party.command`, Social, Partial): A small hold marker over party members like the dog command marker. Now: The party stops or follows with no mark.
+- Party hold or follow (`social.party.command`, Social, Partial): Party members stand and wait in a visible pose when told to hold. Now: The party stops or follows with no mark.
 - Bright moon (`weather.moon.bright`, Weather, Partial): A larger full moon with a bright halo and sharper shadows. Now: A cool tint only.
-- Tracked location (`world.locations.track`, World, Visible, resolved): A faint pulsing light on the tracked building within 400 px. Now: The compass needle only.
+- Tracked location (`world.locations.track`, World, Visible, resolved): The compass needle only; nothing marks the building.
 
 ## Owner B: art, props, base buildings and world dressing
 
@@ -154,7 +150,7 @@ Concept 3:
 - Workbench and Advanced Workbench (`proj.workbench`, Base, Visible now): A bench prop with tools; the advanced tier adds a vise and a lamp.
 - Stash loss in raids and theft (`econ.stash.loss`, Economy, Missing): Gaps on the stash shelves.
 - Faction ranks (`social.factions`, Social, Visible now): A trader, warden or Ashen emblem on the base banner by rank.
-- Survivor requests (`social.requests`, Social, Visible now): A speech icon or lantern over the survivor who wants help and a marker at the job place.
+- Survivor requests (`social.requests`, Social, Visible now): The survivor says what they want out loud in a speech bubble while a player is near.
 - Standing and reputation (`social.standing`, Social, Visible now): The base banner and the gate guards change with the standing tier.
 - Outpost linked to the network (`base.outpost.linked`, Base, Visible now): Flag turns amber when the outpost is manned but cut off from the base. Now: The flag shows manned only; a broken chain looks the same.
 - Base stash (`base.stash`, Base, Visible now): A crate in a base room whose pile grows with stock and shows low food. Now: Opened through the Locations panel with no prop of its own.

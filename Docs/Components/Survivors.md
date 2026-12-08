@@ -65,10 +65,10 @@ Pairs of survivors are friends (about 12 percent, more for two social ones) or r
 
 ## Signs of people in the base
 
-A recruit wears a cloth armband in the colour of their role (`SocialVisualRules.BandOf`, drawn by `ActorSprite.ShowBand` on crew figures and party members; specialists wear none). A specialist works beside a prop of their job (`SocialArt.Tool`: lab bench, tool box, fuse crate, map table). A survivor with an open request shows a paper bubble over their head with the good asked for or a sign for clearing, scouting or defending, only while the local player is within `SocialVisualRules.BubbleRange` and the goal is not reached (`CrewActor.Social`).
+A recruit wears a cloth armband in the colour of their role (`SocialVisualRules.BandOf`, drawn by `ActorSprite.ShowBand` on crew figures and party members; specialists wear none). A specialist works beside a prop of their job (`SocialArt.Tool`: lab bench, tool box, fuse crate, map table). A survivor with an open request says it out loud in a speech bubble (`SocialVisualRules.RequestLine`, through `GameWorld.Say` so the barks setting, the bubble cap and the speaker cooldown apply), only while the local player is within `SocialVisualRules.BubbleRange` and the goal is not reached, and again after `RequestRepeat` seconds (`CrewActor.Social`); there is no icon over their head.
 
 In the base rooms friends stand a gap apart facing each other and leaning in, rivals keep to the rival gap facing away, loners face away from the others and a resting survivor sits (`SocialStanceRules`, `GameWorld.SettleCrew`, `CrewActor.SetStance`).
 
 ## Wardens and base state
 
-`WardenPatrolRules` and `WardenActor` put one warden figure on patrol in the base street from warden rank 3 and two from rank 4 (two on every inspection day, holding a board). Farm, project and meal deposits call `DepositGood`, which raises the good's icon from the stash (`CuePop`). `ProjectStage.Of` gives the five visible stages (hidden, staked, stocked, built, working) of a project for the base art.
+`WardenPatrolRules` and `WardenActor` put one warden figure on patrol in the base street from warden rank 3 and two from rank 4 (two on every inspection day, holding a board). Farm and project deposits go straight into the base storage with no pop or icon. `ProjectStage.Of` gives the five visible stages (hidden, staked, stocked, built, working) of a project for the base art.

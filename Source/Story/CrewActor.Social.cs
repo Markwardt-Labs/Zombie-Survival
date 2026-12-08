@@ -2,19 +2,9 @@ namespace Markwardt.ZombieSurvival;
 
 public sealed partial class CrewActor
 {
-    private Sprite2D? bubble;
+    private float requestCheck;
 
-    private string bubbleGlyph = string.Empty;
-
-    private float bubbleCheck;
-
-    private float bubbleClock;
-
-    /// <summary>Gets whether the survivor shows the bubble of a request now.</summary>
-    public bool BubbleShown => bubble is { Visible: true };
-
-    /// <summary>Gets the glyph of the bubble now shown, or empty.</summary>
-    public string BubbleGlyph => BubbleShown ? bubbleGlyph : string.Empty;
+    private float requestQuiet;
 
     /// <summary>Gets whether the figure wears the armband of a recruit.</summary>
     public bool HasBand => sprite.HasBand;
@@ -39,47 +29,22 @@ public sealed partial class CrewActor
         sprite.ShowBand(SocialVisualRules.BandOf(member.Role));
     }
 
-    // Shows the request of the survivor as a small bubble over their head, only while a player stands near, and takes it away once the goal is reached.
-    private void UpdateBubble(float dt)
+    // A survivor with an open request says it out loud in a speech bubble while a player stands near, then stays quiet for a while.
+    private void UpdateRequestSpeech(float dt)
     {
-        bubbleClock += dt;
-        bubbleCheck -= dt;
-        if (bubbleCheck <= 0f)
+        requestQuiet -= dt;
+        requestCheck -= dt;
+        if (requestCheck > 0f || requestQuiet > 0f)
         {
-            bubbleCheck = 0.4f;
-            SurvivorRequest? request = world.Requests.Active.FirstOrDefault(r => r.Member == MemberId);
-            float distance = world.Local.Zone == Zone ? world.Local.Position.DistanceTo(Position) : float.MaxValue;
-            bool show = request != null && SocialVisualRules.BubbleShows(true, request.Met, distance);
-            if (!show)
-            {
-                if (bubble != null)
-                {
-                    bubble.Visible = false;
-                }
-            }
-            else
-            {
-                string glyph = SocialVisualRules.GlyphOf(request!);
-                if (bubble == null)
-                {
-                    bubble = new Sprite2D { Centered = false, ZIndex = 6 };
-                    AddChild(bubble);
-                }
-
-                if (glyph != bubbleGlyph || bubble.Texture == null)
-                {
-                    bubbleGlyph = glyph;
-                    bubble.Texture = SocialArt.Texture(SocialArt.Bubble(glyph));
-                }
-
-                bubble.Visible = true;
-            }
+            return;
         }
 
-        if (bubble is { Visible: true, Texture: { } texture })
+        requestCheck = 0.4f;
+        SurvivorRequest? request = world.Requests.Active.FirstOrDefault(r => r.Member == MemberId);
+        float distance = world.Local.Zone == Zone ? world.Local.Position.DistanceTo(Position) : float.MaxValue;
+        if (request != null && SocialVisualRules.BubbleShows(true, request.Met, distance) && world.Say(MemberId, this, SocialVisualRules.RequestLine(request)))
         {
-            float lift = MathF.Round(MathF.Sin(bubbleClock * 2.2f) * 1f);
-            bubble.Position = new Vector2(-(texture.GetWidth() / 2f), -sprite.BodyHeight - texture.GetHeight() - 6f + lift);
+            requestQuiet = SocialVisualRules.RequestRepeat;
         }
     }
 }

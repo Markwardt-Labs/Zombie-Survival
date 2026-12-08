@@ -9,14 +9,6 @@ public partial class GameWorld
         statusTimer = 3600f;
     }
 
-    /// <summary>Makes a good rise from the stash, for automated runs.</summary>
-    public void DebugDeposit(string item)
-        => BroadcastDeposit(item);
-
-    /// <summary>Shows the meal of the base, for automated runs.</summary>
-    public void DebugMeal(params string[] eaten)
-        => BroadcastMeal(eaten);
-
     /// <summary>Returns the zone and the top of a prop of a project, or null when it is not placed.</summary>
     public (int Zone, Vector2 Foot)? DebugProjectSpot(string project)
         => BaseSpots.FirstOrDefault(s => s.Project == project) is { } spot ? (spot.Zone, spot.Foot) : null;
@@ -41,10 +33,6 @@ public partial class GameWorld
     /// <summary>Returns where the wardens stand, for automated runs.</summary>
     public string DebugWardens()
         => string.Join(" ", wardens.Where(IsInstanceValid).Select(w => $"{w.Index}:{w.Position.X:0},{w.Position.Y:0}:{w.Visible}"));
-
-    /// <summary>Returns how many pops are alive, for automated runs.</summary>
-    public int DebugPops()
-        => GetTree().GetNodesInGroup(CuePop.CueGroup).Count;
 
     /// <summary>Returns the horizon smoke of the street the player is in, for automated runs.</summary>
     public HorizonSmoke? DebugSmoke()

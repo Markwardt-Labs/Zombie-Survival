@@ -69,7 +69,6 @@ public partial class GameWorld
         }
 
         UpdateIllness(dt);
-        UpdateNoiseRings(dt);
     }
 
     // A vehicle with fuel in the tank coughs a puff of exhaust behind it while it moves; the puffs stop when the fuel runs out, with one last dark cough.

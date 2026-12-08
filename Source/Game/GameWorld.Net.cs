@@ -263,7 +263,7 @@ public partial class GameWorld
     private void BroadcastSound(string name, int zone, Vector2 position)
     {
         PlaySound(name, position, zone);
-        ShowSoundRing(name, zone, position);
+        ShowFarGunfire(name, zone, position);
         if (HasPeers)
         {
             Rpc(nameof(RpcSound), name, zone, position);
@@ -601,7 +601,7 @@ public partial class GameWorld
         if (built)
         {
             PlaySound(name, position, zone);
-            ShowSoundRing(name, zone, position);
+            ShowFarGunfire(name, zone, position);
         }
     }
 

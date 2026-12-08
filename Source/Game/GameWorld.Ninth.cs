@@ -172,7 +172,7 @@ public partial class GameWorld
         {
             if (amount > 0)
             {
-                DepositGood(item, amount);
+                Manor.Deposit(item, amount);
                 stored = true;
             }
         }

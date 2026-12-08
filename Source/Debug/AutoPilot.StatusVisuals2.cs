@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class AutoPilot
 {
-    /// <summary>Shows the leftover mechanics on figures and in the world: the skill pips and a perk ring, a crouch in the shade, the gas mask and the hazmat suit with a gas patch, zombies that howl, limp on caltrops, wade, lie in wait with pale eyes or die in a shock ring, arrows stuck and picked up, fire in rain, a vehicle's exhaust, the compass needle of each kind of location, the get-up after a respawn and the body language of friends, rivals and loners. Writes screenshots `status2_*.png`.</summary>
+    /// <summary>Shows the leftover mechanics on figures and in the world: a crouch in the shade, the gas mask and the hazmat suit with a gas patch, zombies that howl, limp on caltrops, wade or lie in wait with pale eyes, arrows stuck and picked up, fire in rain, a vehicle's exhaust, the compass needle of each kind of location, the get-up after a respawn and the body language of friends, rivals and loners. Writes screenshots `status2_*.png`.</summary>
     private async Task StatusVisuals2(GameWorld world)
     {
         world.Lighting.DebugFreezeClock = true;
@@ -12,17 +12,6 @@ public partial class AutoPilot
         world.DebugTeleport(street.Id, origin + new Vector2(-880f, 34f));
         world.Hud.Visible = false;
         await Wait(2.5);
-
-        // Skill pips on the belt from trained skills, then a perk ring in the color of the skill.
-        foreach (SkillKind kind in Enum.GetValues<SkillKind>())
-        {
-            world.Skills.Add(kind, SkillRules.XpFor(3 + ((int)kind * 1)));
-        }
-
-        await Wait(1.3);
-        world.Local.SkillRing(SkillKind.Melee, true);
-        await Wait(0.25);
-        Shot("status2_perks");
 
         // A crouch in the dark with no light is cover: the figure dims and a ground shade shows.
         world.Lighting.Cycle.Set(23f);
@@ -101,10 +90,6 @@ public partial class AutoPilot
         Shot("status2_zombie_moments");
         world.Lighting.Cycle.Set(12f);
 
-        // A grinder dies in a shock ring of dust.
-        world.SpawnFxPublic(street.Id, spot, FxKind.Shock);
-        await Wait(0.3);
-        Shot("status2_grinder_ring");
         foreach (ZombieActor zombie in zombies)
         {
             zombie.QueueFree();
@@ -206,12 +191,7 @@ public partial class AutoPilot
         foreach (IGrouping<LocationKind, LocationId> group in world.Locations.Known.GroupBy(i => i.Kind))
         {
             world.Track(group.First());
-            if (shot == 0)
-            {
-                world.Hud.PingCompass();
-            }
-
-            await Wait(shot == 0 ? 0.3 : 0.2);
+            await Wait(0.2);
             Shot($"status2_compass_{group.Key}".ToLowerInvariant());
             shot++;
         }
@@ -219,7 +199,7 @@ public partial class AutoPilot
         world.Track(null);
         world.Hud.Visible = false;
 
-        // The player dies and gets up with a glow.
+        // The player dies and gets up.
         world.Local.Damage(1000f);
         await Wait(3.0);
         world.RespawnLocal();

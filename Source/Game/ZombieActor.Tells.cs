@@ -8,7 +8,7 @@ public sealed partial class ZombieActor
 
     private DarkEyes? eyes;
 
-    /// <summary>Gets the tells the host sends with the snapshot: the stage of doubt in two bits, then a noise it follows, a grip on it, a wound too deep to heal, a wound it knits shut, a cry in the throat and caltrop spikes in the feet.</summary>
+    /// <summary>Gets the tells the host sends with the snapshot: the stage of doubt in two bits, then a noise it follows, a grip on it, a wound too deep to heal, a cry in the throat and caltrop spikes in the feet.</summary>
     public byte TellBits
     {
         get
@@ -19,7 +19,6 @@ public sealed partial class ZombieActor
             bits |= Rooted && !Pricked ? 8 : 0;
             bits |= Pricked ? 128 : 0;
             bits |= crippled ? 16 : 0;
-            bits |= ZombieRules.Regenerates(Kind) && !crippled && Alive && Health < MaxHealth && sinceDamage > 1f ? 32 : 0;
             bits |= screaming && State == ZombieState.Attack ? 64 : 0;
             bits |= (alertStage & 3) << 6;
             return (byte)bits;
@@ -42,7 +41,6 @@ public sealed partial class ZombieActor
             shown |= (bits & 4) != 0 ? FigureTell.Lured : FigureTell.None;
             shown |= (bits & 8) != 0 ? FigureTell.Rooted : FigureTell.None;
             shown |= (bits & 16) != 0 ? FigureTell.Crippled : FigureTell.None;
-            shown |= (bits & 32) != 0 ? FigureTell.Regrowing : FigureTell.None;
             shown |= State == ZombieState.Hurt ? FigureTell.Stunned : FigureTell.None;
             shown |= (bits & 64) != 0 ? FigureTell.Howling : FigureTell.None;
             shown |= (bits & 128) != 0 ? FigureTell.Pricked : FigureTell.None;

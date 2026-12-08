@@ -31,7 +31,7 @@ public partial class GameWorld
         UpdateConditionTells(dt);
     }
 
-    /// <summary>Returns the tells of the local player's conditions, the weather it is dressed for and its powers, which show on the figure and at the screen edges.</summary>
+    /// <summary>Returns the tells of the local player's conditions, the weather it is dressed for, which show on the figure and at the screen edges.</summary>
     public FigureTell ConditionTells()
     {
         if (Local == null || Local.Dead)
@@ -81,28 +81,12 @@ public partial class GameWorld
 
     private float rattleTimer;
 
-    private float badgeTimer;
-
     private void UpdateConditionTells(float dt)
     {
         tellClock += dt;
         filterLeft = Math.Max(0f, filterLeft - dt);
         FigureTell tells = ConditionTells();
         Local.SetConditionTells(tells);
-        int powerMask = 0;
-        foreach (ZombiePower power in Campaign.Powers)
-        {
-            powerMask |= 1 << (int)power;
-        }
-
-        Local.SetPowers(powerMask);
-        badgeTimer -= dt;
-        if (badgeTimer <= 0f)
-        {
-            badgeTimer = 1f;
-            Local.Tells.SetBadges(SkillBadgeRules.Pack(Skills));
-        }
-
         foreach (PlayerActor other in Players.Values)
         {
             if (!other.IsLocal && IsHost)
@@ -111,7 +95,6 @@ public partial class GameWorld
             }
         }
 
-        Local.Tells.SetGlint(FigureTellRules.ModGlint(Local.Bag.Equipped?.Mods));
         (Color tint, float strength, float dark) = FigureTellRules.ScreenTint(tells, tellClock, GameSettings.Current.ReduceFlashing);
         if (Local.IsHiding)
         {

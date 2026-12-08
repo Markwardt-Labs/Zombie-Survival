@@ -265,7 +265,6 @@ public partial class GameWorld
         if (radius > 0f)
         {
             LureZombies(zone, position, radius, position, RangedRules.LureSeconds);
-            BroadcastFx(zone, position, FigureTellRules.RingFor(radius));
         }
 
         return hits.Count;

@@ -45,12 +45,6 @@ public sealed partial class WorldScene
                 float minute = age * 0.9f;
                 layer.DrawLine(new Vector2(0f, -84f), new Vector2(MathF.Sin(minute) * 7f, -84f - (MathF.Cos(minute) * 7f)), new Color(0.12f, 0.1f, 0.1f), 1f);
                 layer.DrawLine(new Vector2(0f, -84f), new Vector2(MathF.Sin(minute / 12f) * 4f, -84f - (MathF.Cos(minute / 12f) * 4f)), new Color(0.12f, 0.1f, 0.1f), 2f);
-                for (int i = 0; i < 2; i++)
-                {
-                    float ring = ((age * 0.7f) + (i * 0.5f)) % 1f;
-                    layer.DrawArc(new Vector2(0f, -84f), 12f + (ring * 22f), -2.4f, -0.74f, 10, WithAlpha(new Color(1f, 0.95f, 0.75f), (1f - ring) * 0.5f), 1f);
-                }
-
                 return true;
             case WorldSceneKind.ManholeSteam:
                 float decay = Math.Clamp(1f - (age / 2.2f), 0f, 1f);

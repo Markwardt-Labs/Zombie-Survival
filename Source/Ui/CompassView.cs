@@ -9,15 +9,12 @@ public sealed partial class CompassView : Control
 
     private LocationKind? kind;
 
-    private float ping;
-
     public CompassView()
     {
         CustomMinimumSize = new Vector2(40, 40);
         Size = new Vector2(40, 40);
         MouseFilter = MouseFilterEnum.Ignore;
         Visible = false;
-        SetProcess(false);
     }
 
     /// <summary>Gets the angle of the needle in radians on the city plane, or null while nothing is tracked.</summary>
@@ -49,25 +46,6 @@ public sealed partial class CompassView : Control
         QueueRedraw();
     }
 
-    /// <summary>Spreads a ring from the compass, as when a new location is found.</summary>
-    public void Ping()
-    {
-        ping = 1f;
-        SetProcess(true);
-        QueueRedraw();
-    }
-
-    public override void _Process(double delta)
-    {
-        ping = Math.Max(0f, ping - ((float)delta * 0.9f));
-        if (ping <= 0f)
-        {
-            SetProcess(false);
-        }
-
-        QueueRedraw();
-    }
-
     public override void _Draw()
     {
         if (angle is not { } theta)
@@ -85,10 +63,6 @@ public sealed partial class CompassView : Control
         DrawColoredPolygon([tip, center + (side * 4f) - (dir * 4f), center - (dir * 7f), center - (side * 4f) - (dir * 4f)], needle);
         DrawCircle(center, 2f, new Color(0.1f, 0.08f, 0.06f));
         DrawGlyph(kind, new Vector2(center.X - 2f, 33f), needle);
-        if (ping > 0f)
-        {
-            DrawArc(center, 19f + ((1f - ping) * 12f), 0f, Mathf.Tau, 32, new Color(needle.R, needle.G, needle.B, ping), 2f);
-        }
     }
 
     // A five pixel sign of the kind under the dial: a diamond for a source, a plus for a specialist, a house for a place, a person for a survivor, a flag for the base, a square for an outpost, a dot for a station.

@@ -33,23 +33,12 @@ public sealed partial class PlayerActor
         set => beamSeconds = value;
     }
 
-    /// <summary>Plays a one off tell on the figure, such as the ring of a level up.</summary>
+    /// <summary>Plays a one off tell on the figure, such as the flakes of broken armor.</summary>
     public void Pulse(TellPulse pulse, int amount = 1)
     {
         tells.Height = sprite.BodyHeight;
         tells.Pulse(pulse, amount);
     }
-
-    /// <summary>Shows a skill level in the color of its skill, with a second ring when it unlocked a perk.</summary>
-    public void SkillRing(SkillKind kind, bool perk)
-    {
-        tells.Height = sprite.BodyHeight;
-        tells.SkillRing(SkillBadgeRules.ColorOf((int)kind), perk);
-    }
-
-    /// <summary>Shows the zombie powers the base has researched as dots round the feet.</summary>
-    public void SetPowers(int mask)
-        => tells.SetPowers(mask);
 
     private void UpdateTells()
     {

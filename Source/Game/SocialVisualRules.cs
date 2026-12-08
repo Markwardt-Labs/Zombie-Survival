@@ -29,10 +29,10 @@ public enum StallTrend : sbyte
     Up = 1,
 }
 
-/// <summary>The pure rules of the small signs of people and days in the world: which cue a hiding place gives, how far a request bubble shows, the armband of a role, the dressing of a trader stall, the marks the days leave on building fronts and how a contract site is marked. Everything is cosmetic and seeded, so every machine draws the same.</summary>
+/// <summary>The pure rules of the small signs of people and days in the world: which cue a hiding place gives, how far a survivor speaks up about a request, the armband of a role, the dressing of a trader stall, the marks the days leave on building fronts and how a contract site is marked. Everything is cosmetic and seeded, so every machine draws the same.</summary>
 public static class SocialVisualRules
 {
-    /// <summary>The distance in pixels within which the bubble of a request shows over a survivor, so nobody is nagged from across the base.</summary>
+    /// <summary>The distance in pixels within which a survivor speaks up about a request, so nobody is nagged from across the base.</summary>
     public static readonly float BubbleRange = 200f;
 
     /// <summary>The most crates a stall shows.</summary>
@@ -55,18 +55,26 @@ public static class SocialVisualRules
     public static int BandOf(SurvivorRole role)
         => Math.Clamp((int)role, 0, SocialArt.BandColors.Length - 1);
 
-    /// <summary>Returns the glyph of the bubble over a survivor who has a request: the item asked for, or a sign for clearing, scouting and holding the base.</summary>
-    public static string GlyphOf(SurvivorRequest request)
-        => request.Kind switch
-        {
-            RequestKind.Fetch or RequestKind.Medicine or RequestKind.Recover => ItemCatalog.Exists(request.Item) ? $"item:{request.Item}" : "ask",
-            RequestKind.Clear => "clear",
-            RequestKind.Scout => "scout",
-            RequestKind.Defend => "defend",
-            _ => "ask",
-        };
+    /// <summary>The seconds a survivor waits before saying a request out loud again.</summary>
+    public static readonly float RequestRepeat = 45f;
 
-    /// <summary>Returns whether a request still shows its bubble: it is open, its goal is not reached yet and the player stands close.</summary>
+    /// <summary>Returns the short line a survivor says out loud for a request: the good they ask for, or what they want cleared, scouted or held.</summary>
+    public static string RequestLine(SurvivorRequest request)
+    {
+        string good = ItemCatalog.Exists(request.Item) ? ItemCatalog.Get(request.Item).Name.ToLowerInvariant() : "something";
+        return request.Kind switch
+        {
+            RequestKind.Fetch => $"I could really use some {good}. Can you spare it?",
+            RequestKind.Medicine => $"I need {good}, and soon. Can you help?",
+            RequestKind.Recover => $"I left something behind. Could you fetch my {good}?",
+            RequestKind.Clear => "Somebody has to clear that place out. Could you?",
+            RequestKind.Scout => "I wonder what is out there. Someone should scout it.",
+            RequestKind.Defend => "We need someone to hold the base. Will you?",
+            _ => "Could you do something for me?",
+        };
+    }
+
+    /// <summary>Returns whether a survivor speaks up about a request: it is open, its goal is not reached yet and the player stands close.</summary>
     public static bool BubbleShows(bool open, bool met, float distance)
         => open && !met && distance <= BubbleRange;
 
@@ -102,14 +110,13 @@ public static class SocialVisualRules
             _ => new Color(1f, 0.92f, 0.82f),
         };
 
-    /// <summary>Returns which way the day's prices lean for the goods a stall offers, read the same way as the arrow over the stall: the mean wobble of the goods, with a dead zone so a quiet day reads level.</summary>
+    /// <summary>Returns which way the day's prices lean for the goods a stall offers, shown on the chalkboard of the stall: the mean wobble of the goods, with a dead zone so a quiet day reads level.</summary>
     public static StallTrend TrendOf(int seed, int day, IEnumerable<TradeOffer> offers)
-        => CueRules.PriceMood(TradeMarket.DayMood(seed, day, offers.Where(o => !o.Special).Select(o => o.Give.Item))) switch
-        {
-            CueKind.PriceUp => StallTrend.Up,
-            CueKind.PriceDown => StallTrend.Down,
-            _ => StallTrend.Level,
-        };
+        => Lean(TradeMarket.DayMood(seed, day, offers.Where(o => !o.Special).Select(o => o.Give.Item)));
+
+    /// <summary>Returns the lean of a day's price wobble: up when goods are at least 4 percent dearer than the base price, down when at least 4 percent cheaper, else level.</summary>
+    public static StallTrend Lean(float wobble)
+        => wobble >= 0.04f ? StallTrend.Up : wobble <= -0.04f ? StallTrend.Down : StallTrend.Level;
 
     /// <summary>Returns how many crates stand by a stall: the mean stock of its deals, one more for a glut and one fewer for scarcity.</summary>
     public static int CratesOf(IEnumerable<TradeOffer> offers, int pressure)

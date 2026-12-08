@@ -65,7 +65,7 @@ public partial class AutoPilot
             world.DebugClearZombies(plan.Building);
             world.DebugTeleport(plan.Zone, plan.Use + new Vector2(-60f, 4f));
             await Wait(3.5);
-            GD.Print($"sniff at {plan.Kind} {plan.Use}: {world.DebugDogSummary()} me='{world.Local.DisplayName}' marker={world.DogFigures.Values.FirstOrDefault()?.GetNodeOrNull<DogMarker>("DogMarker")?.Visible}");
+            GD.Print($"sniff at {plan.Kind} {plan.Use}: {world.DebugDogSummary()} me='{world.Local.DisplayName}' sniffing={world.DogFigures.Values.FirstOrDefault()?.Sniffing}");
             Shot("animals_sniff");
             await Wait(1.0);
             Shot("animals_sniff_2");

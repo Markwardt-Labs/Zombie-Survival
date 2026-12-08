@@ -4,12 +4,12 @@ public partial class AutoPilot
 {
     private static readonly FigureTell[][] conditionRows =
     [
-        [FigureTell.Bleeding, FigureTell.Mending, FigureTell.Rested, FigureTell.Warm, FigureTell.Steady, FigureTell.Clotted],
-        [FigureTell.Numb, FigureTell.Jittery, FigureTell.Drowsy, FigureTell.Sick, FigureTell.Slowed, FigureTell.Poisoned],
-        [FigureTell.ColdBreath | FigureTell.Shiver, FigureTell.Sweat, FigureTell.Wet, FigureTell.Winded, FigureTell.Crouched, FigureTell.None],
+        [FigureTell.Bleeding, FigureTell.Warm, FigureTell.Clotted, FigureTell.Numb, FigureTell.Jittery, FigureTell.Drowsy],
+        [FigureTell.Sick, FigureTell.Slowed, FigureTell.Poisoned, FigureTell.ColdBreath | FigureTell.Shiver, FigureTell.Sweat, FigureTell.Wet],
+        [FigureTell.Winded, FigureTell.Crouched, FigureTell.None, FigureTell.None, FigureTell.None, FigureTell.None],
     ];
 
-    /// <summary>Shows every condition on figures: the rows of survivors that carry the body tells of each (bleeding, mending, rested, warm, steady, clotted, numb, jittery, drowsy, sick, slowed, poisoned, cold, hot, wet, winded, crouched), then the local player under the screen edge tint of a bleed, sickness, numbness and drowsiness, then zombies that notice, doubt, give up, are lured, rooted, regrowing, crippled or stunned, the noise rings of a walk, a sprint and a crouch, the flashlight at low charge, a gunshot ring and a level up. Writes screenshots.</summary>
+    /// <summary>Shows every condition on figures: the rows of survivors that carry the body tells of each (bleeding, warm, clotted, numb, jittery, drowsy, sick, slowed, poisoned, cold, hot, wet, winded, crouched), then the local player under the screen edge tint of a bleed, sickness, numbness and drowsiness, then zombies that notice, doubt, give up, are lured, rooted, crippled or stunned, a sprint and a crouch, the flashlight at low charge and the alarm lamps. Writes screenshots.</summary>
     private async Task StatusVisuals(GameWorld world)
     {
         world.Lighting.DebugFreezeClock = true;
@@ -65,7 +65,7 @@ public partial class AutoPilot
 
         world.Local.SetConditionTells(FigureTell.None);
         await ZombieTells(world, street, origin + new Vector2(-1000f, 0f));
-        await NoiseTells(world, street, origin + new Vector2(1000f, 0f));
+        await StanceTells(world, street, origin + new Vector2(1000f, 0f));
     }
 
     private async Task ZombieTells(GameWorld world, ZoneInfo street, Vector2 origin)
@@ -79,7 +79,6 @@ public partial class AutoPilot
             (ZombieKind.Walker, ZombieState.Chase, 3),
             (ZombieKind.Walker, ZombieState.Wander, 4),
             (ZombieKind.Walker, ZombieState.Chase, 8),
-            (ZombieKind.Revenant, ZombieState.Chase, 32),
             (ZombieKind.Revenant, ZombieState.Chase, 16),
             (ZombieKind.Walker, ZombieState.Hurt, 0),
         ];
@@ -111,7 +110,7 @@ public partial class AutoPilot
         }
     }
 
-    private async Task NoiseTells(GameWorld world, ZoneInfo street, Vector2 origin)
+    private async Task StanceTells(GameWorld world, ZoneInfo street, Vector2 origin)
     {
         world.Hud.Visible = true;
         world.DebugTeleport(street.Id, origin + new Vector2(0f, 24f));
@@ -123,7 +122,7 @@ public partial class AutoPilot
         Input.ActionRelease(GameInput.Sprint);
         Input.ActionPress(GameInput.Crouch);
         await Wait(1.5);
-        GD.Print($"crouch: crouched={world.Local.Crouched} noise={world.Local.Noise:0} speed ring worthy={FigureTellRules.RingWorthy(world.Local.Noise)}");
+        GD.Print($"crouch: crouched={world.Local.Crouched} noise={world.Local.Noise:0}");
         Shot("status_crouch_walk");
         Input.ActionRelease(GameInput.Right);
         await Wait(0.6);
@@ -144,25 +143,17 @@ public partial class AutoPilot
         world.ToggleFlashlight();
         world.Lighting.Cycle.Set(12f);
 
-        // A gunshot ring and a level up ring.
-        world.SpawnFxPublic(street.Id, world.Local.Position, FxKind.RingFar);
-        world.Local.Pulse(TellPulse.LevelUp);
-        await Wait(0.35);
-        Shot("status_gunshot_ring");
-
-        // Car alarm lamps (lit half of every half second), worn weapon chips, armor flakes and a mod glint.
+        // Car alarm lamps (lit half of every half second), worn weapon chips and armor flakes.
         world.SpawnFxPublic(street.Id, world.Local.Position + new Vector2(90f, 6f), FxKind.CarAlarm);
         world.SpawnFxPublic(street.Id, world.Local.Position + new Vector2(-70f, 6f), FxKind.AlarmLamp);
         world.Local.Pulse(TellPulse.Chip, 6);
         world.Local.Pulse(TellPulse.Flake, 5);
         world.Local.Pulse(TellPulse.Rattle);
-        world.Local.Tells.SetGlint(new Color(1f, 1f, 1f));
         await Wait(0.12);
         Shot("status_alarm_lamps");
         await Wait(0.25);
         world.Local.Pulse(TellPulse.Snap);
         await Wait(0.1);
         Shot("status_weapon_snap");
-        world.Local.Tells.SetGlint(null);
     }
 }

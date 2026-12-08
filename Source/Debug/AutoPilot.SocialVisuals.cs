@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class AutoPilot
 {
-    /// <summary>Sets up and shoots every sign of people and days the world shows for the mechanics of the audit: survivor request bubbles and recruit armbands, specialist work props, hiding places with someone inside, hostile camps held and freed, the stall chalkboard and dressing by standing, stock and market pressure, the faction pennants and standing stars on the base, the live fence and an outage, the beacon column and victory flags, and the marks the days leave on building fronts. `--part=crew,hide,camps,days,stall,base` picks parts (all by default); prints `SOCIAL FAIL` lines for states that did not appear.</summary>
+    /// <summary>Sets up and shoots every sign of people and days the world shows for the mechanics of the audit: recruit armbands, specialist work props, hiding places with someone inside, hostile camps held and freed, the stall chalkboard and dressing by standing, stock and market pressure, the faction pennants on the base, the live fence and an outage, the beacon column and victory flags, and the marks the days leave on building fronts. `--part=crew,hide,camps,days,stall,base` picks parts (all by default); prints `SOCIAL FAIL` lines for states that did not appear.</summary>
     private async Task SocialVisuals(GameWorld world)
     {
         CityMap city = world.City;
@@ -298,7 +298,6 @@ public partial class AutoPilot
         world.DebugCrewRoles(SurvivorRole.Guard, SurvivorRole.Crafter, SurvivorRole.Medic, SurvivorRole.Farmer, SurvivorRole.Engineer, SurvivorRole.Idle);
         GD.Print($"crew recruited {joined}");
         bool anyBand = false;
-        bool anyBubble = false;
         RequestKind[] kinds = [RequestKind.Fetch, RequestKind.Clear, RequestKind.Scout, RequestKind.Defend];
         foreach (int roomId in baseBuilding.Rooms.OrderBy(r => r))
         {
@@ -307,7 +306,7 @@ public partial class AutoPilot
             world.DebugTeleport(roomId, room.Floor.GetCenter());
             await Wait(1.6);
             List<CrewActor> here = [.. world.DebugCrew.Where(c => c.Zone == roomId)];
-            GD.Print($"crew room {roomId}: {here.Count} figures, bubbles={here.Count(c => c.BubbleShown)}, bands={here.Count(c => c.HasBand)}, tools={here.Count(c => c.HasTool)}");
+            GD.Print($"crew room {roomId}: {here.Count} figures, bands={here.Count(c => c.HasBand)}, tools={here.Count(c => c.HasTool)}");
             if (here.Count == 0)
             {
                 continue;
@@ -319,9 +318,8 @@ public partial class AutoPilot
             }
 
             await Wait(1.2);
-            anyBubble |= here.Any(c => c.BubbleShown);
             anyBand |= here.Any(c => c.HasBand);
-            GD.Print($"crew room {roomId} after requests: bubbles={here.Count(c => c.BubbleShown)} glyphs={string.Join(',', here.Select(c => c.BubbleGlyph))}");
+            GD.Print($"crew room {roomId} after requests");
             foreach (CrewActor crew in here)
             {
                 check(crew.HasBand || crew.HasTool, $"crew: figure {crew.MemberId} has no band or tool");
@@ -337,6 +335,5 @@ public partial class AutoPilot
         }
 
         check(anyBand, "crew: no recruit wears a band");
-        check(anyBubble, "crew: no request bubble showed");
     }
 }

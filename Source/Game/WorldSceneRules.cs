@@ -32,7 +32,7 @@ public enum WorldSceneKind : byte
     /// <summary>A burst pipe spraying water.</summary>
     PipeSpray,
 
-    /// <summary>Notes drifting from a window: a hymn.</summary>
+    /// <summary>A window lit warm while a hymn is sung.</summary>
     HymnNotes,
 
     /// <summary>A puff of steam from a roof pipe: a shift whistle.</summary>
@@ -44,7 +44,7 @@ public enum WorldSceneKind : byte
     /// <summary>A scaffold falling in dust.</summary>
     ScaffoldDust,
 
-    /// <summary>A radio glowing in a window with notes over it.</summary>
+    /// <summary>A radio glowing in a window.</summary>
     RadioGlow,
 
     /// <summary>A pack dropped in the street.</summary>
@@ -62,7 +62,7 @@ public enum WorldSceneKind : byte
     /// <summary>An iron gate shaking.</summary>
     GateShake,
 
-    /// <summary>Notes of a fiddle drifting up.</summary>
+    /// <summary>A window lit warm while a fiddle plays.</summary>
     FiddleNotes,
 
     /// <summary>A tower of scaffolding swaying.</summary>
@@ -77,7 +77,7 @@ public enum WorldSceneKind : byte
     /// <summary>A school bell swinging on its bracket.</summary>
     SchoolBell,
 
-    /// <summary>A stuck horn: an amber lamp pulsing with sound rings.</summary>
+    /// <summary>A stuck horn: an amber lamp blinking.</summary>
     HornLamp,
 
     /// <summary>A tin can on a string swaying.</summary>
@@ -107,7 +107,7 @@ public enum WorldSceneKind : byte
     /// <summary>Bottles rolling along the gutter.</summary>
     BottleRoll,
 
-    /// <summary>A clock face on a facade with its hands turning and sound rings.</summary>
+    /// <summary>A clock face on a facade with its hands turning.</summary>
     ClockFace,
 
     /// <summary>A manhole lid jumping on a plume of steam.</summary>

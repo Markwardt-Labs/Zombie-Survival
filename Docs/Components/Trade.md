@@ -32,7 +32,7 @@ The campfire kit (`ItemCatalogTrade`, made at a base from 3 planks, 2 cloth and 
 
 ## Stall dressing
 
-`TraderActor` dresses the stall from what the world knows (`SocialVisualRules`, `SocialArt`), redone every two seconds: a chalkboard by the stall with an arrow up or down when the day's prices are dear or kind (same reading as the arrow over the stall, `TradeMarket.DayMood`), bunting then a flower pot then a banner for the standing tiers (`StallTier`), a string of rank pennants over the awning for the trader rank, a stack of crates that follows the mean stock (one more for a glut of what is asked, one fewer when goods were bought up lately, a tipped empty crate when scarce, sacks for a glut), the regional special set out on the counter, and an awning tint per district. All of it is cosmetic and derived from the visit, the market memory and the standing, so every machine draws the same.
+`TraderActor` dresses the stall from what the world knows (`SocialVisualRules`, `SocialArt`), redone every two seconds: a chalkboard by the stall with an arrow up or down when the day's prices are dear or kind (`TradeMarket.DayMood`, `SocialVisualRules.Lean`; nothing floats over the stall), bunting then a flower pot then a banner for the standing tiers (`StallTier`), a string of rank pennants over the awning for the trader rank, a stack of crates that follows the mean stock (one more for a glut of what is asked, one fewer when goods were bought up lately, a tipped empty crate when scarce, sacks for a glut), the regional special set out on the counter, and an awning tint per district. All of it is cosmetic and derived from the visit, the market memory and the standing, so every machine draws the same.
 
 ## Trader mood
 

@@ -487,10 +487,6 @@ public partial class GameWorld
             if (def.Kind == ItemKind.Medicine)
             {
                 GrantXp(SkillKind.Medicine, SkillRules.MedicineXp);
-                if (Campaign.HasProject(BaseProjects.ApothecaryShelf))
-                {
-                    ShowStation(BaseProjects.ApothecaryShelf);
-                }
             }
         }
         else if (NoteCatalog.IsNote(def.Id))

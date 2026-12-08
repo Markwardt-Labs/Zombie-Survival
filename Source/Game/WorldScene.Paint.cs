@@ -95,15 +95,6 @@ public sealed partial class WorldScene
                 }
 
                 break;
-            case WorldSceneKind.ChurchBell or WorldSceneKind.SchoolBell or WorldSceneKind.BuoySwing:
-                for (int i = 0; i < 2; i++)
-                {
-                    float ring = ((age * 1.1f) + (i * 0.5f)) % 1f;
-                    float height = kind == WorldSceneKind.SchoolBell ? 62f : 82f;
-                    layer.DrawArc(new Vector2(0f, -height), 12f + (ring * 22f), -0.9f, 0.9f, 8, WithAlpha(new Color(1f, 0.95f, 0.75f), (1f - ring) * (age < 5f ? 0.55f : 0.2f)), 1f);
-                }
-
-                break;
             case WorldSceneKind.FlareArc:
                 if (age > 2.6f)
                 {
@@ -144,17 +135,6 @@ public sealed partial class WorldScene
 
                 float wet = Math.Clamp(age / 4f, 0f, 1f);
                 layer.DrawRect(new Rect2(-4f, 0f, 16f + (wet * 26f), 2f), new Color(0.2f, 0.3f, 0.42f, 0.5f));
-                break;
-            case WorldSceneKind.HymnNotes or WorldSceneKind.FiddleNotes or WorldSceneKind.RadioGlow:
-                for (int i = 0; i < 5; i++)
-                {
-                    float phase = ((age * 0.42f) + (i * 0.2f)) % 1f;
-                    Texture2D note = WorldSceneArt.Texture(WorldSceneArt.Note(i + seed));
-                    float fade = phase < 0.15f ? phase / 0.15f : 1f - ((phase - 0.15f) / 0.85f);
-                    Vector2 at = new(MathF.Round(-4f + (MathF.Sin((age * 2.2f) + (i * 1.7f)) * 7f) + (phase * 12f)), MathF.Round(-52f - (phase * 40f)));
-                    layer.DrawTexture(note, at, new Color(1f, 1f, 1f, Math.Clamp(fade, 0f, 1f)));
-                }
-
                 break;
             case WorldSceneKind.WhistleSteam:
                 layer.DrawRect(new Rect2(-2, -10, 4, 10), new Color(0.2f, 0.2f, 0.24f));
@@ -300,12 +280,6 @@ public sealed partial class WorldScene
                 layer.DrawRect(new Rect2(-9, 0, 18, 2), StreetPalette.Concrete.Dark);
                 break;
             case WorldSceneKind.HornLamp:
-                for (int i = 0; i < 3; i++)
-                {
-                    float ring = ((age * 1.2f) + (i / 3f)) % 1f;
-                    layer.DrawArc(new Vector2(0f, -8f), 6f + (ring * 22f), -0.8f, 0.8f, 8, WithAlpha(new Color(1f, 0.86f, 0.5f), (1f - ring) * 0.6f), 1f);
-                }
-
                 layer.DrawRect(new Rect2(-4, -4, 8, 4), new Color(0.2f, 0.2f, 0.24f));
                 layer.DrawRect(new Rect2(-3, -8, 6, 4), new Color(0.9f, 0.62f, 0.2f));
                 break;
@@ -356,7 +330,7 @@ public sealed partial class WorldScene
                 layer.DrawRect(new Rect2(-8, -66, 16, 13), new Color(1f, 0.78f, 0.38f, 0.8f * flicker));
                 Halo(layer, new Vector2(0f, -60f), 30f, new Color(1f, 0.7f, 0.3f), 0.55f * flicker);
                 break;
-            case WorldSceneKind.HymnNotes:
+            case WorldSceneKind.HymnNotes or WorldSceneKind.FiddleNotes:
                 layer.DrawRect(new Rect2(-5, -66, 10, 14), new Color(1f, 0.8f, 0.45f, 0.55f));
                 layer.DrawRect(new Rect2(-3, -70, 6, 4), new Color(1f, 0.8f, 0.45f, 0.55f));
                 break;

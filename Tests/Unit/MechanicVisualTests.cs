@@ -90,4 +90,29 @@ public class MechanicVisualTests(Node testScene) : TestClass(testScene)
             $"{entry.Name}{entry.Representation}{entry.Fix}".Contains((char)0x2014).ShouldBeFalse(entry.Id);
         }
     }
+
+    [Test]
+    public void TheWorldShowsNoNonDiegeticEffects()
+    {
+        // The game is immersive: no rings or waves for sounds, level up or discovery effects, floating icons or numbers, auras or rank markers in the world.
+        string[] removedTypes = ["NoiseRing", "CuePop", "CueKind", "EliteMark", "DogMarker", "SkillBadgeRules"];
+        HashSet<string> types = typeof(MechanicVisuals).Assembly.GetTypes().Select(t => t.Name).ToHashSet();
+        foreach (string type in removedTypes)
+        {
+            types.Contains(type).ShouldBeFalse(type);
+        }
+
+        string[] bannedNames = ["Ring", "Glint", "Sparkle", "LevelUp", "Glow", "Ping", "Halo", "Aura", "Empowered"];
+        foreach (string name in Enum.GetNames<FxKind>().Concat(Enum.GetNames<TellPulse>()).Concat(Enum.GetNames<FigureTell>()))
+        {
+            bannedNames.Any(b => name.Contains(b, StringComparison.OrdinalIgnoreCase)).ShouldBeFalse(name);
+        }
+
+        string[] bannedWords = ["sound ring", "ground ring", "ring of light", "sparkle", "aura", "pip ", "gold star", "level up ring"];
+        foreach (MechanicVisual entry in MechanicVisuals.All)
+        {
+            bannedWords.Any(w => entry.Representation.Contains(w, StringComparison.OrdinalIgnoreCase)).ShouldBeFalse(entry.Id);
+            entry.Proof.Split(',', StringSplitOptions.TrimEntries).Intersect(removedTypes).ShouldBeEmpty(entry.Id);
+        }
+    }
 }

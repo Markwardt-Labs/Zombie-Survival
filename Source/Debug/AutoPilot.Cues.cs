@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class AutoPilot
 {
-    /// <summary>Shoots the small pops of the economy and base (goods rising from the stash, a plate at a meal, a station that works, a glint of experience, a spark of a saved material, a beam on the horizon), the day looks of the base, the wardens on the street, the horizon smoke, the alert stages of the dead, the trader's arrow and heart and the enemy worn thin by freed camps. Prints `CUES FAIL` lines for what does not show.</summary>
+    /// <summary>Shoots the day looks of the base, the wardens on the street, the horizon smoke, the alert stages of the dead, the trader stall and the enemy worn thin by freed camps. Prints `CUES FAIL` lines for what does not show.</summary>
     private async Task Cues(GameWorld world)
     {
         CityMap city = world.City;
@@ -23,42 +23,6 @@ public partial class AutoPilot
         await Wait(1.0);
         int failures = 0;
 
-        // Goods rising from the stash, a plate at the meal, a station at work.
-        (int Zone, Vector2 Foot)? stash = world.BaseSpots.Where(s => s.Prop == BaseProp.Stash).Select(s => ((int Zone, Vector2 Foot)?)(s.Zone, s.Foot)).FirstOrDefault();
-        if (stash is { } at)
-        {
-            world.DebugTeleport(at.Zone, at.Foot + new Vector2(0f, 46f));
-            await Wait(0.8);
-            world.EndTalk(null);
-            world.DebugDeposit("beans");
-            world.DebugDeposit("honey");
-            world.DebugMeal("beans", "cannedsoup");
-            await Wait(0.45);
-            failures += CueCheck("deposit pops", world.DebugPops() >= 2);
-            Shot("cues_deposit");
-        }
-        else
-        {
-            GD.Print("CUES FAIL no stash placed");
-            failures++;
-        }
-
-        (int Zone, Vector2 Foot)? bench = world.DebugProjectSpot(BaseProjects.Workbench);
-        if (bench is { } where)
-        {
-            world.DebugTeleport(where.Zone, where.Foot + new Vector2(0f, 46f));
-            await Wait(0.8);
-            world.EndTalk(null);
-            world.ShowStation(BaseProjects.Workbench);
-            await Wait(0.25);
-            Shot("cues_station");
-            world.ShowPop(CueKind.Glint);
-            await Wait(0.5);
-            world.ShowPop(CueKind.Saved);
-            await Wait(0.2);
-            Shot("cues_glint");
-        }
-
         // Day looks: laundry on a quiet day, wardens on an inspection day.
         world.DebugStatus(s => s with { Day = BaseDayKind.Quiet });
         await Wait(1.0);
@@ -77,9 +41,6 @@ public partial class AutoPilot
         await Wait(4.5);
         failures += CueCheck("smoke on", world.DebugSmoke() is { Strength: > 0.5f });
         Shot("cues_smoke");
-        world.ShowPop(CueKind.Beam);
-        await Wait(0.8);
-        Shot("cues_beam");
         world.DebugStatus(s => s with { Smoke = false });
 
         // The alert of the dead: calm, wary, searching and giving up in a row.

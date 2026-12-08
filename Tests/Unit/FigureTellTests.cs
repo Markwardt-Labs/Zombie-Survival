@@ -3,11 +3,16 @@ namespace Markwardt.ZombieSurvival;
 public class FigureTellTests(Node testScene) : TestClass(testScene)
 {
     [Test]
-    public void EveryVitalConditionHasATell()
+    public void BodyConditionsHaveATellAndBuffsShowNothing()
     {
-        foreach (VitalKind kind in Enum.GetValues<VitalKind>())
+        foreach (VitalKind kind in new[] { VitalKind.Bleeding, VitalKind.Warm, VitalKind.Clotted, VitalKind.Numb, VitalKind.Jittery, VitalKind.Drowsy })
         {
             FigureTellRules.ForVital(kind).ShouldNotBe(FigureTell.None, kind.ToString());
+        }
+
+        foreach (VitalKind kind in new[] { VitalKind.Mending, VitalKind.Rested, VitalKind.Steady })
+        {
+            FigureTellRules.ForVital(kind).ShouldBe(FigureTell.None, kind.ToString());
         }
     }
 
@@ -29,8 +34,6 @@ public class FigureTellTests(Node testScene) : TestClass(testScene)
         FigureTellRules.Posture(FigureTell.Crouched).Squash.ShouldBeLessThan(0.85f);
         FigureTellRules.SpeedFactor(true).ShouldBeLessThan(FigureTellRules.SpeedFactor(false));
         FigureTellRules.CrouchedNoise(80f).ShouldBeLessThan(80f);
-        FigureTellRules.RingWorthy(FigureTellRules.CrouchedNoise(80f)).ShouldBeFalse();
-        FigureTellRules.RingWorthy(80f).ShouldBeTrue();
         StealthRules.NoticeFactor(true, true, false, false, true, true).ShouldBeLessThan(StealthRules.NoticeFactor(true, true, false, false, false, true));
     }
 
@@ -41,7 +44,7 @@ public class FigureTellTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void WarmGlowAndColdShiverDoNotMix()
+    public void WarmClothesAndColdShiverDoNotMix()
     {
         FigureTellRules.Posture(FigureTell.Shiver | FigureTell.Warm).Shake.ShouldBe(0f);
         FigureTellRules.Posture(FigureTell.Shiver).Shake.ShouldBeGreaterThan(0f);
@@ -107,33 +110,10 @@ public class FigureTellTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void RingsFitTheNoise()
-    {
-        FigureTellRules.RingRadius(150f).ShouldBeGreaterThan(FigureTellRules.RingRadius(80f));
-        FigureTellRules.RingRadius(0f).ShouldBeGreaterThan(0f);
-        FigureTellRules.RingFor(100f).ShouldBe(FxKind.RingNear);
-        FigureTellRules.RingFor(300f).ShouldBe(FxKind.RingMid);
-        FigureTellRules.RingFor(600f).ShouldBe(FxKind.RingFar);
-        FigureTellRules.SoundRing("whistle").ShouldBe(FxKind.RingFar);
-        FigureTellRules.SoundRing("shot_pistol").ShouldBe(FxKind.RingMid);
-        FigureTellRules.SoundRing("hit").ShouldBeNull();
-    }
-
-    [Test]
-    public void ModsGlintInTheirOwnColor()
-    {
-        FigureTellRules.ModGlint(null).ShouldBeNull();
-        FigureTellRules.ModGlint(string.Empty).ShouldBeNull();
-        FigureTellRules.ModGlint(ModRules.Sharpened).ShouldNotBeNull();
-        FigureTellRules.ModGlint(ModRules.Scope).ShouldNotBe(FigureTellRules.ModGlint(ModRules.Sharpened));
-    }
-
-    [Test]
     public void TellParticlesStayBounded()
     {
         FigureTells tells = new(3) { Height = 36f };
-        tells.Set(FigureTell.Bleeding | FigureTell.Mending | FigureTell.Rested | FigureTell.Jittery | FigureTell.Drowsy | FigureTell.Sick | FigureTell.Slowed | FigureTell.Poisoned | FigureTell.ColdBreath | FigureTell.Sweat | FigureTell.Wet | FigureTell.Winded | FigureTell.Regrowing | FigureTell.Stunned | FigureTell.Crippled);
-        tells.SetGlint(new Color(1f, 1f, 1f));
+        tells.Set(FigureTell.Bleeding | FigureTell.Jittery | FigureTell.Drowsy | FigureTell.Sick | FigureTell.Slowed | FigureTell.Poisoned | FigureTell.ColdBreath | FigureTell.Sweat | FigureTell.Wet | FigureTell.Winded | FigureTell.Stunned | FigureTell.Crippled);
         for (int i = 0; i < 400; i++)
         {
             if (i % 40 == 0)

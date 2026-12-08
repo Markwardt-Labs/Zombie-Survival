@@ -116,7 +116,7 @@ public sealed partial class ZoneView
         campNodes.Add(holder);
     }
 
-    // The base front carries the faction ranks as strings of pennants over the door, one string for each faction with a rank, and a row of gold stars for the standing. After the win the victory flags fly and a column of light rises from the beacon.
+    // The base front carries the faction ranks as strings of pennants over the door, one string for each faction with a rank. After the win the victory flags fly and a column of light rises from the beacon.
     private void RefreshStanding()
     {
         CampaignState campaign = world.Campaign;
@@ -150,12 +150,6 @@ public sealed partial class ZoneView
                 Texture2D strip = SocialArt.Texture(SocialArt.Pennants(faction, SocialVisualRules.Pennants(rank)));
                 AddStanding(strip, new Vector2(x + (faction * 26f), y + (faction * 3f)));
             }
-        }
-
-        for (int i = 0; i < tier; i++)
-        {
-            Texture2D star = CueArt.Texture("glint");
-            AddStanding(star, new Vector2(frame.DoorX - 14f + (i * 9f), frame.DoorTopY - 10f), true);
         }
 
         if (hasBeacon && beacon != BeaconPhase.Idle)

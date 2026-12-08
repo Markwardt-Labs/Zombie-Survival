@@ -234,7 +234,7 @@ public sealed partial class AutoPilot
 
 public sealed partial class AutoPilot
 {
-    /// <summary>Befriends the first stray and shoots it under each command (follow, stay, guard, fetch) and hurt, to check the dog sprite states and any command marks over it. Shots land on a contact sheet.</summary>
+    /// <summary>Befriends the first stray and shoots it under each command (follow, stay, guard, fetch) and hurt, to check the dog sprite states. Shots land on a contact sheet.</summary>
     private async Task TourDogs(GameWorld world)
     {
         world.Lighting.Cycle.Set(12f);

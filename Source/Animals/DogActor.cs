@@ -9,8 +9,6 @@ public sealed partial class DogActor : Node2D
 
     private readonly Sprite2D shadow = new() { Centered = true };
 
-    private readonly DogMarker marker = new();
-
     private readonly SeededRandom random;
 
     private readonly DogFrames frames;
@@ -46,7 +44,6 @@ public sealed partial class DogActor : Node2D
         shadow.Texture = ArtLibrary.Shadow(20);
         AddChild(shadow);
         AddChild(body);
-        AddChild(marker);
         time = id * 0.37f;
         if (wild)
         {
@@ -82,12 +79,6 @@ public sealed partial class DogActor : Node2D
     public int Zone { get; set; }
 
     public float Health { get; set; }
-
-    /// <summary>Gets the command whose mark shows over the dog (follow when none does).</summary>
-    public DogCommand ShownCommand => Down || Wild ? DogCommand.Follow : IsPuppet ? puppetCommand : Command;
-
-    /// <summary>Gets the height an action marker over this dog is lifted by, so it never covers the command mark.</summary>
-    public float MarkClearance => ShownCommand == DogCommand.Follow ? 0f : 16f;
 
     /// <summary>Gets whether the dog lies hurt.</summary>
     public bool Down { get; private set; }
@@ -125,9 +116,6 @@ public sealed partial class DogActor : Node2D
 
         body.SelfModulate = FigureLift.Current;
         Show(dt);
-        bool mine = OwnerName.Length > 0 && world.Local != null && OwnerName == world.Local.DisplayName;
-        marker.Set(AlertDirection, Sniffing && mine, ShownCommand);
-        marker.Modulate = world.City.Zones[Zone].IsStreetLike ? Colors.White : new Color(3.2f, 3.2f, 3.2f);
     }
 
     /// <summary>Sets what a puppet shows from a snapshot of the host.</summary>

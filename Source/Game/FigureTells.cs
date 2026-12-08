@@ -9,17 +9,8 @@ public enum TellPulse : byte
     /// <summary>A zombie gives up the chase: a grey sigh.</summary>
     GaveUp,
 
-    /// <summary>A skill gains a level: a ring of light at the feet.</summary>
-    LevelUp,
-
     /// <summary>A flake of worn armor breaks off.</summary>
     Flake,
-
-    /// <summary>A small gold glint, as for an achievement.</summary>
-    Glint,
-
-    /// <summary>A short sparkle, as after a good rest.</summary>
-    Sparkle,
 
     /// <summary>Splinters and chips fly off a worn weapon as it lands a blow.</summary>
     Chip,
@@ -31,16 +22,10 @@ public enum TellPulse : byte
     Rattle,
 }
 
-/// <summary>The small effects that sit on one figure and show what is going on with it: blood drips, breath, sweat, Z puffs, sparkles, a bandage patch, a shimmer, a net. A bounded handful of square particles and a few flat shapes, drawn on top of the figure and sorted with it. It only wakes while a tell is on.</summary>
+/// <summary>The small effects that sit on one figure and show what is going on with it: blood drips, breath, sweat, Z puffs, a bandage patch, a net. A bounded handful of square particles and a few flat shapes, drawn on top of the figure and sorted with it. It only wakes while a tell is on.</summary>
 public sealed partial class FigureTells : Node2D
 {
     private static readonly int mostParticles = 40;
-
-    private static readonly Color[] powerColors =
-    [
-        new(0.9f, 0.45f, 0.35f), new(0.45f, 0.8f, 1f), new(0.7f, 0.9f, 0.5f), new(1f, 0.7f, 0.3f),
-        new(0.9f, 0.9f, 0.55f), new(0.85f, 0.65f, 1f), new(0.55f, 0.95f, 0.75f), new(1f, 0.55f, 0.7f),
-    ];
 
     private readonly List<Particle> particles = [];
 
@@ -53,18 +38,6 @@ public sealed partial class FigureTells : Node2D
     private float clock;
 
     private float eyesLeft;
-
-    private float ringLeft;
-
-    private Color ringColor = new(1f, 0.85f, 0.4f);
-
-    private int powers;
-
-    private Color? glint;
-
-    private int badges;
-
-    private float sheen;
 
     /// <summary>Creates the tells of one figure; the seed keeps its drips and puffs from falling in step with its neighbours.</summary>
     public FigureTells(int seed)
@@ -93,55 +66,6 @@ public sealed partial class FigureTells : Node2D
     /// <summary>Gets whether the red eyes of a zombie that just noticed someone are on.</summary>
     public bool EyesOn => eyesLeft > 0f;
 
-    /// <summary>Sets the glint of a fitted weapon mod at the front of the figure, or none with null: a sparkle every second or two in the color of the mod.</summary>
-    public void SetGlint(Color? color)
-    {
-        if (glint == color)
-        {
-            return;
-        }
-
-        glint = color;
-        Wake();
-    }
-
-    /// <summary>Sets which of the zombie powers have been researched, as a bit for each, shown as dots round the feet.</summary>
-    public void SetPowers(int mask)
-    {
-        if (powers == (mask & 0xFF))
-        {
-            return;
-        }
-
-        powers = mask & 0xFF;
-        Wake();
-    }
-
-    /// <summary>Sets the skill pips on the belt: three bits for each skill, the number of perks unlocked from zero to four, so a trained figure wears a row of colored pips.</summary>
-    public void SetBadges(int packed)
-    {
-        if (badges == packed)
-        {
-            return;
-        }
-
-        badges = packed;
-        Wake();
-    }
-
-    /// <summary>Shows a skill level in the color of its skill: a ring of light and sparks, a second wider ring when the level unlocked a perk.</summary>
-    public void SkillRing(Color color, bool perk)
-    {
-        ringLeft = perk ? 1.3f : 0.9f;
-        ringColor = color;
-        for (int i = 0; i < (perk ? 9 : 5); i++)
-        {
-            Emit(new Vector2(Rand(-9f, 9f), -Rand(2f, 10f)), new Vector2(0f, -Rand(18f, 30f)), 0.9f, color.Lightened(0.35f), 3, 0, 2);
-        }
-
-        Wake();
-    }
-
     /// <summary>Sets the tells that are on.</summary>
     public void Set(FigureTell value)
     {
@@ -150,18 +74,7 @@ public sealed partial class FigureTells : Node2D
             return;
         }
 
-        FigureTell started = value & ~tells;
         tells = value;
-        if (started.HasFlag(FigureTell.Rested))
-        {
-            Pulse(TellPulse.Sparkle);
-        }
-
-        if (started.HasFlag(FigureTell.Steady))
-        {
-            clock = 0f;
-        }
-
         Wake();
     }
 
@@ -178,15 +91,6 @@ public sealed partial class FigureTells : Node2D
             case TellPulse.GaveUp:
                 Emit(new Vector2(Facing * 4f, -Height + 8f), new Vector2(Facing * 6f, 4f), 1.1f, new Color(0.7f, 0.7f, 0.68f, 0.7f), 5, 0, 3);
                 Emit(new Vector2(Facing * 4f, -Height + 9f), new Vector2(Facing * 9f, 6f), 0.9f, new Color(0.7f, 0.7f, 0.68f, 0.6f), 5, 0, 2);
-                break;
-            case TellPulse.LevelUp:
-                ringLeft = 0.9f;
-                ringColor = new Color(1f, 0.85f, 0.4f);
-                for (int i = 0; i < 5; i++)
-                {
-                    Emit(new Vector2(Rand(-9f, 9f), -Rand(2f, 10f)), new Vector2(0f, -Rand(18f, 30f)), 0.9f, new Color(1f, 0.92f, 0.55f), 3, 0, 2);
-                }
-
                 break;
             case TellPulse.Rattle:
                 Emit(new Vector2(Rand(-5f, 5f), -Rand(6f, 14f)), new Vector2(Rand(-14f, 14f), -Rand(4f, 12f)), 0.3f, new Color(1f, 0.82f, 0.45f), 3, 0, 2);
@@ -213,18 +117,6 @@ public sealed partial class FigureTells : Node2D
                 }
 
                 break;
-            case TellPulse.Glint:
-                ringLeft = 0.7f;
-                ringColor = new Color(1f, 0.9f, 0.4f);
-                Emit(new Vector2(0f, -Height - 4f), new Vector2(0f, -8f), 0.8f, new Color(1f, 0.95f, 0.5f), 3, 0, 3);
-                break;
-            case TellPulse.Sparkle:
-                for (int i = 0; i < 6; i++)
-                {
-                    Emit(new Vector2(Rand(-8f, 8f), -Rand(4f, Height)), new Vector2(Rand(-4f, 4f), -Rand(6f, 14f)), 0.9f, new Color(1f, 0.97f, 0.65f), 3, 0, 2);
-                }
-
-                break;
         }
 
         Wake();
@@ -236,7 +128,6 @@ public sealed partial class FigureTells : Node2D
         tells = FigureTell.None;
         particles.Clear();
         eyesLeft = 0f;
-        ringLeft = 0f;
         Wake();
     }
 
@@ -245,7 +136,7 @@ public sealed partial class FigureTells : Node2D
 
     private void Wake()
     {
-        bool active = glint != null || badges != 0 || tells != FigureTell.None || particles.Count > 0 || eyesLeft > 0f || ringLeft > 0f || powers != 0;
+        bool active = tells != FigureTell.None || particles.Count > 0 || eyesLeft > 0f;
         SetProcess(active);
         QueueRedraw();
     }
@@ -265,8 +156,6 @@ public sealed partial class FigureTells : Node2D
         float dt = (float)delta;
         clock += dt;
         eyesLeft = Math.Max(0f, eyesLeft - dt);
-        ringLeft = Math.Max(0f, ringLeft - dt);
-        sheen = Math.Max(0f, sheen - dt);
         for (int i = particles.Count - 1; i >= 0; i--)
         {
             Particle p = particles[i];
@@ -284,7 +173,7 @@ public sealed partial class FigureTells : Node2D
 
         Spawn(dt);
         QueueRedraw();
-        if (glint == null && badges == 0 && tells == FigureTell.None && particles.Count == 0 && eyesLeft <= 0f && ringLeft <= 0f && powers == 0)
+        if (tells == FigureTell.None && particles.Count == 0 && eyesLeft <= 0f)
         {
             SetProcess(false);
         }
@@ -304,11 +193,6 @@ public sealed partial class FigureTells : Node2D
 
     private void Spawn(float dt)
     {
-        if (glint is { } mark && Every(15, dt, 1.8f))
-        {
-            Emit(new Vector2(Facing * Rand(12f, 20f), -Height * Rand(0.4f, 0.65f)), new Vector2(0f, -4f), 0.5f, mark, 3, 0, 2);
-        }
-
         if (tells == FigureTell.None)
         {
             return;
@@ -319,16 +203,6 @@ public sealed partial class FigureTells : Node2D
         if (tells.HasFlag(FigureTell.Bleeding) && Every(0, dt, 0.42f))
         {
             Emit(new Vector2(Rand(-3f, 3f) - (Facing * 2f), -h * 0.5f), new Vector2(0f, 4f), 1f, new Color(0.62f, 0.07f, 0.07f), 0, 230f, 2);
-        }
-
-        if (tells.HasFlag(FigureTell.Mending) && Every(1, dt, 0.4f))
-        {
-            Emit(new Vector2(Rand(-7f, 7f), -Rand(4f, h * 0.7f)), new Vector2(0f, -15f), 1.1f, new Color(0.45f, 0.95f, 0.5f), 1, 0, 3);
-        }
-
-        if (tells.HasFlag(FigureTell.Rested) && Every(2, dt, 1.1f))
-        {
-            Emit(new Vector2(Rand(-8f, 8f), -Rand(4f, h)), new Vector2(0f, -8f), 0.8f, new Color(1f, 0.97f, 0.65f), 3, 0, 2);
         }
 
         if (tells.HasFlag(FigureTell.Jittery) && Every(3, dt, 0.22f))
@@ -380,16 +254,6 @@ public sealed partial class FigureTells : Node2D
             Emit(mouth, new Vector2(Facing * 10f, -3f), 0.9f, new Color(0.95f, 0.95f, 0.95f, 0.65f), 5, 0, 3);
         }
 
-        if (tells.HasFlag(FigureTell.Regrowing) && Every(12, dt, 0.22f))
-        {
-            Emit(new Vector2(Rand(-7f, 7f), -Rand(2f, h * 0.8f)), new Vector2(0f, -12f), 0.9f, new Color(0.5f, 1f, 0.55f), 3, 0, 2);
-        }
-
-        if (tells.HasFlag(FigureTell.Stunned) && Every(13, dt, 0.16f))
-        {
-            Emit(new Vector2(Rand(-5f, 5f), -h - 1f), new Vector2(Rand(-14f, 14f), -Rand(6f, 14f)), 0.35f, new Color(1f, 0.9f, 0.4f), 3, 0, 2);
-        }
-
         if (tells.HasFlag(FigureTell.Pricked) && Every(19, dt, 0.28f))
         {
             Emit(new Vector2(Rand(-5f, 5f), -1f), new Vector2(Rand(-8f, 8f), -Rand(8f, 16f)), 0.45f, new Color(0.62f, 0.07f, 0.07f), 0, 230f, 2);
@@ -398,17 +262,6 @@ public sealed partial class FigureTells : Node2D
         if (tells.HasFlag(FigureTell.Shadowed) && Every(16, dt, 1.4f))
         {
             Emit(new Vector2(Rand(-8f, 8f), -Rand(2f, h * 0.9f)), new Vector2(Rand(-3f, 3f), -Rand(2f, 5f)), 1.6f, new Color(0.05f, 0.06f, 0.1f, 0.55f), 4, 0, 2);
-        }
-
-        if (tells.HasFlag(FigureTell.Howling) && Every(17, dt, 0.5f))
-        {
-            Emit(mouth + new Vector2(Facing * 2f, -2f), new Vector2(Facing * 26f, -6f), 0.5f, new Color(0.95f, 0.9f, 0.8f, 0.75f), 5, 0, 3);
-            Emit(mouth + new Vector2(Facing * 2f, 0f), new Vector2(Facing * 20f, 1f), 0.6f, new Color(0.95f, 0.9f, 0.8f, 0.6f), 5, 0, 4);
-        }
-
-        if (tells.HasFlag(FigureTell.Filtered) && Every(18, dt, 2.4f))
-        {
-            sheen = 0.6f;
         }
 
         if (tells.HasFlag(FigureTell.Crippled) && Every(14, dt, 1.1f))
@@ -426,36 +279,6 @@ public sealed partial class FigureTells : Node2D
             DrawParticle(p);
         }
 
-        if (ringLeft > 0f)
-        {
-            float t = 1f - (ringLeft / 0.9f);
-            DrawEllipse(Vector2.Zero, 6f + (t * 22f), (6f + (t * 22f)) * 0.4f, new Color(ringColor.R, ringColor.G, ringColor.B, 0.8f * (1f - t)));
-        }
-
-        if (powers != 0)
-        {
-            int index = 0;
-            int count = BitOps(powers);
-            for (int bit = 0; bit < 8; bit++)
-            {
-                if ((powers & (1 << bit)) == 0)
-                {
-                    continue;
-                }
-
-                float angle = (clock * 0.6f) + (index * MathF.Tau / Math.Max(1, count));
-                Vector2 at = new(MathF.Round(MathF.Cos(angle) * 13f), MathF.Round(MathF.Sin(angle) * 5f));
-                Color c = powerColors[bit];
-                DrawRect(new Rect2(at, new Vector2(1f, 1f)), new Color(c.R, c.G, c.B, 0.8f));
-                index++;
-            }
-        }
-
-        if (badges != 0)
-        {
-            DrawBadges(h);
-        }
-
         if (tells.HasFlag(FigureTell.Shadowed))
         {
             DrawEllipse(new Vector2(0f, 1f), 14f, 5f, new Color(0f, 0f, 0.04f, 0.28f), true);
@@ -469,7 +292,6 @@ public sealed partial class FigureTells : Node2D
             {
                 float x = -5f + (i * 5f);
                 DrawLine(new Vector2(x, 0f), new Vector2(x + 1f, -3f), steel, 1f);
-                DrawRect(new Rect2(new Vector2(x + 1f, -4f), new Vector2(1f, 1f)), new Color(1f, 1f, 1f, 0.9f));
             }
         }
 
@@ -486,24 +308,6 @@ public sealed partial class FigureTells : Node2D
         {
             Vector2 filter = new(MathF.Round((flip * 5f) - 1f), MathF.Round(-h + 11f));
             DrawRect(new Rect2(filter, new Vector2(2f, 2f)), new Color(0.4f, 0.45f, 0.4f, 0.9f));
-            if (sheen > 0f)
-            {
-                DrawRect(new Rect2(filter + new Vector2(0f, -1f), new Vector2(1f, 1f)), new Color(0.85f, 1f, 0.8f, Math.Clamp(sheen * 1.6f, 0f, 1f)));
-            }
-        }
-
-        if (tells.HasFlag(FigureTell.Warm))
-        {
-            float pulse = 0.5f + (0.5f * MathF.Sin(clock * 2f));
-            DrawEllipse(new Vector2(0f, -h * 0.5f), 12f, (h * 0.5f) + 3f, new Color(1f, 0.6f, 0.2f, 0.12f + (0.04f * pulse)), true);
-            DrawEllipse(new Vector2(0f, -h * 0.5f), 8f, h * 0.5f, new Color(1f, 0.7f, 0.3f, 0.14f + (0.04f * pulse)), true);
-        }
-
-        if (tells.HasFlag(FigureTell.Steady))
-        {
-            float shimmer = 0.38f + (0.17f * MathF.Sin(clock * 3.2f));
-            DrawEllipse(new Vector2(0f, -h * 0.5f), 11f, (h * 0.5f) + 3f, new Color(0.45f, 0.7f, 1f, shimmer));
-            DrawEllipse(new Vector2(0f, -h * 0.5f), 12f, (h * 0.5f) + 4f, new Color(0.45f, 0.7f, 1f, shimmer * 0.4f));
         }
 
         if (tells.HasFlag(FigureTell.Clotted))
@@ -536,38 +340,6 @@ public sealed partial class FigureTells : Node2D
         }
     }
 
-    private void DrawBadges(float h)
-    {
-        int count = 0;
-        for (int skill = 0; skill < SkillBadgeRules.Skills; skill++)
-        {
-            count += SkillBadgeRules.TierOf(badges, skill) > 0 ? 1 : 0;
-        }
-
-        float x = -count;
-        float y = MathF.Round(-h * 0.36f);
-        for (int skill = 0; skill < SkillBadgeRules.Skills; skill++)
-        {
-            int tier = SkillBadgeRules.TierOf(badges, skill);
-            if (tier == 0)
-            {
-                continue;
-            }
-
-            Color c = SkillBadgeRules.ColorOf(skill);
-            DrawRect(new Rect2(new Vector2(x, y), new Vector2(1f, tier >= 3 ? 2f : 1f)), new Color(c.R, c.G, c.B, 0.55f + (tier * 0.11f)));
-            if (tier >= 4)
-            {
-                DrawRect(new Rect2(new Vector2(x, y - 1f), new Vector2(1f, 1f)), new Color(1f, 1f, 0.85f, 0.85f));
-            }
-
-            x += 2f;
-        }
-    }
-
-    private static int BitOps(int mask)
-        => System.Numerics.BitOperations.PopCount((uint)mask);
-
     private void DrawEllipse(Vector2 center, float rx, float ry, Color color, bool filled = false)
     {
         Vector2[] points = new Vector2[17];
@@ -595,10 +367,6 @@ public sealed partial class FigureTells : Node2D
         float size = p.Size;
         switch (p.Shape)
         {
-            case 1:
-                DrawRect(new Rect2(at + new Vector2(-1f, 0f), new Vector2(3f, 1f)), color);
-                DrawRect(new Rect2(at + new Vector2(0f, -1f), new Vector2(1f, 3f)), color);
-                break;
             case 2:
                 DrawRect(new Rect2(at, new Vector2(size, 1f)), color);
                 DrawRect(new Rect2(at + new Vector2(size - 2f, 1f), new Vector2(1f, 1f)), color);

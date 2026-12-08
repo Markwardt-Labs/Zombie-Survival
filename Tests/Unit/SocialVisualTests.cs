@@ -51,22 +51,21 @@ public class SocialVisualTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void ARequestShowsTheGoodItAsksFor()
+    public void ARequestIsSaidAloudInWordsNotShownAsAnIcon()
     {
-        SocialVisualRules.GlyphOf(new SurvivorRequest { Kind = RequestKind.Fetch, Item = "beans" }).ShouldBe("item:beans");
-        SocialVisualRules.GlyphOf(new SurvivorRequest { Kind = RequestKind.Medicine, Item = "bandage" }).ShouldBe("item:bandage");
-        SocialVisualRules.GlyphOf(new SurvivorRequest { Kind = RequestKind.Clear }).ShouldBe("clear");
-        SocialVisualRules.GlyphOf(new SurvivorRequest { Kind = RequestKind.Scout }).ShouldBe("scout");
-        SocialVisualRules.GlyphOf(new SurvivorRequest { Kind = RequestKind.Defend }).ShouldBe("defend");
-        SocialVisualRules.GlyphOf(new SurvivorRequest { Kind = RequestKind.Fetch, Item = "nosuchthing" }).ShouldBe("ask");
-        foreach (string glyph in new[] { "clear", "scout", "defend", "ask", "item:beans" })
+        SocialVisualRules.RequestLine(new SurvivorRequest { Kind = RequestKind.Fetch, Item = "beans" }).ShouldContain(ItemCatalog.Get("beans").Name.ToLowerInvariant());
+        SocialVisualRules.RequestLine(new SurvivorRequest { Kind = RequestKind.Medicine, Item = "bandage" }).ShouldContain(ItemCatalog.Get("bandage").Name.ToLowerInvariant());
+        foreach (RequestKind kind in Enum.GetValues<RequestKind>())
         {
-            SocialArt.ImageOf(SocialArt.Bubble(glyph)).GetHeight().ShouldBe(22);
+            string line = SocialVisualRules.RequestLine(new SurvivorRequest { Kind = kind, Item = "nosuchthing" });
+            line.ShouldNotBeNullOrWhiteSpace();
+            line.Length.ShouldBeLessThan(70);
+            line.ShouldNotContain("\u2014");
         }
     }
 
     [Test]
-    public void TheBubbleOnlyShowsNearAndWhileOpen()
+    public void ASurvivorOnlySpeaksUpNearAndWhileOpen()
     {
         SocialVisualRules.BubbleShows(true, false, 80f).ShouldBeTrue();
         SocialVisualRules.BubbleShows(true, false, SocialVisualRules.BubbleRange + 1f).ShouldBeFalse();
@@ -100,16 +99,18 @@ public class SocialVisualTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void TheChalkboardAgreesWithTheArrowOverTheStall()
+    public void TheChalkboardLeansWithTheDaysPrices()
     {
         List<TradeOffer> offers = [Offer("beans", 2), Offer("bandage", 3, false, "scrap")];
         for (int day = 1; day < 60; day++)
         {
-            CueKind? arrow = CueRules.PriceMood(TradeMarket.DayMood(7, day, offers.Select(o => o.Give.Item)));
-            StallTrend trend = SocialVisualRules.TrendOf(7, day, offers);
-            (arrow == CueKind.PriceUp).ShouldBe(trend == StallTrend.Up);
-            (arrow == CueKind.PriceDown).ShouldBe(trend == StallTrend.Down);
+            float wobble = TradeMarket.DayMood(7, day, offers.Select(o => o.Give.Item));
+            SocialVisualRules.TrendOf(7, day, offers).ShouldBe(SocialVisualRules.Lean(wobble));
         }
+
+        SocialVisualRules.Lean(0.08f).ShouldBe(StallTrend.Up);
+        SocialVisualRules.Lean(-0.08f).ShouldBe(StallTrend.Down);
+        SocialVisualRules.Lean(0.01f).ShouldBe(StallTrend.Level);
 
         Enumerable.Range(1, 60).Select(d => SocialVisualRules.TrendOf(7, d, offers)).Distinct().Count().ShouldBe(3);
         SocialVisualRules.TrendOf(7, 3, []).ShouldBe(StallTrend.Level);

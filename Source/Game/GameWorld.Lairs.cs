@@ -131,7 +131,6 @@ public partial class GameWorld
         BroadcastFx(zone, center + new Vector2(-20f, -8f), FxKind.Dust);
         BroadcastFx(zone, center + new Vector2(20f, -8f), FxKind.Dust);
         BroadcastFx(zone, center, FxKind.Scare);
-        BroadcastFx(zone, center, FxKind.Shock);
         foreach (PlayerActor player in PlayersInZone(zone).Where(p => !p.Dead).ToList())
         {
             Vector2 delta = player.Position - center;

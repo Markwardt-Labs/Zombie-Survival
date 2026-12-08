@@ -1,0 +1,91 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>Fills the variables of dialogue text and picks among lines, the same way for the same inputs.</summary>
+public static partial class DialogueText
+{
+    /// <summary>The variables lines may use. Those written <c>place.x</c>, <c>district.x</c> and <c>label.x</c> belong to a rumour of the same key.</summary>
+    public static readonly IReadOnlySet<string> Known = new HashSet<string>
+    {
+        "name", "trade", "title", "player", "time", "day", "district", "place", "item", "cost", "base", "request", "sells", "buys", "street", "role",
+        "place.survivor", "place.loot", "place.safehouse", "district.hostile", "street.trader", "place.source", "label.source", "label.special", "district.special", "weapon",
+    };
+
+    [GeneratedRegex(@"\{([a-z.]+)\}")]
+    private static partial Regex Variable();
+
+    /// <summary>Returns the names of the variables a text uses.</summary>
+    public static IEnumerable<string> Used(string text)
+        => Variable().Matches(text).Select(m => m.Groups[1].Value);
+
+    /// <summary>Replaces every variable of a text. The speaker and the time of day are known to every context; the rest come from <see cref="DialogueContext.Vars"/>. A variable with no value becomes empty.</summary>
+    public static string Fill(string text, DialogueContext context)
+        => text.Contains('{', StringComparison.Ordinal) ? Variable().Replace(text, m => Value(m.Groups[1].Value, context)) : text;
+
+    /// <summary>Returns the name of the part of the day: morning, afternoon, evening or night.</summary>
+    public static string TimeOfDay(float hour)
+        => hour switch
+        {
+            >= 5f and < 12f => "morning",
+            >= 12f and < 17.5f => "afternoon",
+            >= 17.5f and < 21f => "evening",
+            _ => "night",
+        };
+
+    /// <summary>Picks one of the lines that may be said now: the highest priority among the conditional lines that hold, or else one of the unconditional lines. The same seed gives the same line. Returns null when there is none.</summary>
+    public static DialogueLine? Pick(IReadOnlyList<DialogueLine> lines, DialogueContext context, int seed)
+    {
+        List<DialogueLine> matching = lines.Where(l => l.When != null && l.When(context)).ToList();
+        if (matching.Count > 0)
+        {
+            int top = matching.Max(l => l.Priority);
+            matching = matching.Where(l => l.Priority == top).ToList();
+        }
+        else
+        {
+            matching = lines.Where(l => l.When == null).ToList();
+        }
+
+        return matching.Count == 0 ? null : matching[(int)((uint)Mix(seed) % (uint)matching.Count)];
+    }
+
+    /// <summary>Mixes numbers into one well spread number.</summary>
+    public static int Mix(params int[] values)
+    {
+        uint x = 2166136261;
+        foreach (int value in values)
+        {
+            x ^= (uint)value;
+            x *= 16777619;
+            x ^= x >> 15;
+            x *= 0x2c1b3c6d;
+            x ^= x >> 12;
+        }
+
+        return (int)x;
+    }
+
+    /// <summary>Returns the hash of text, the same every run.</summary>
+    public static int Hash(string text)
+    {
+        uint x = 2166136261;
+        foreach (char c in text)
+        {
+            x = (x ^ c) * 16777619;
+        }
+
+        return (int)x;
+    }
+
+    private static string Value(string name, DialogueContext context)
+        => name switch
+        {
+            "name" => context.Speaker.Name,
+            "trade" => context.Speaker.Noun,
+            "title" => context.Speaker.Title,
+            "time" => TimeOfDay(context.Hour),
+            "day" => context.Day.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            "cost" when !context.Vars.ContainsKey("cost") => SurvivorCost.Describe(context.Speaker.Cost),
+            "item" when !context.Vars.ContainsKey("item") => context.Speaker.Cost.FirstOrDefault()?.Item ?? string.Empty,
+            _ => context.Vars.GetValueOrDefault(name) ?? string.Empty,
+        };
+}

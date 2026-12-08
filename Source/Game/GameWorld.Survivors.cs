@@ -37,28 +37,34 @@ public partial class GameWorld
 
     /// <summary>Returns why a survivor cannot be recruited now, or null when they can. Specialists do not count against the capacity.</summary>
     public string? RecruitBlocker(SurvivorEncounter encounter)
-    {
-        if (Survivors.HasRecruited(encounter.Id))
+        => RecruitBlock(encounter) switch
         {
-            return "Already with you";
-        }
+            DialogueBlock.Gone => Survivors.IsLost(encounter.Id) ? "They did not make it" : "Already with you",
+            DialogueBlock.Locked => "Connect the Communications source to find specialists",
+            DialogueBlock.Held => "Clear the building first",
+            DialogueBlock.Full => "The base cannot feed more people",
+            _ => null,
+        };
 
-        if (Survivors.IsLost(encounter.Id))
+    /// <summary>Returns what keeps a survivor from joining now, which the dialogue says in their own words.</summary>
+    public DialogueBlock RecruitBlock(SurvivorEncounter encounter)
+    {
+        if (Survivors.IsGone(encounter.Id))
         {
-            return "They did not make it";
+            return DialogueBlock.Gone;
         }
 
         if (!EncounterVisible(encounter))
         {
-            return "Connect the Communications source to find specialists";
+            return DialogueBlock.Locked;
         }
 
         if (BuildingHeld(encounter.Home))
         {
-            return "Clear the building first";
+            return DialogueBlock.Held;
         }
 
-        return encounter.Specialist == null && Survivors.IsFull ? "The base cannot feed more people" : null;
+        return encounter.Specialist == null && Survivors.IsFull ? DialogueBlock.Full : DialogueBlock.None;
     }
 
     /// <summary>Asks a survivor in the room to join: pays what they ask for out of the local bag and tells the host.</summary>
@@ -79,7 +85,6 @@ public partial class GameWorld
         {
             if (Local.Bag.CountOf(cost.Item) < cost.Count)
             {
-                TalkWants(encounter);
                 return;
             }
         }
@@ -94,7 +99,6 @@ public partial class GameWorld
             BagChanged();
         }
 
-        TalkRecruit(encounter);
         if (IsHost)
         {
             HostRecruit(Local.PeerId, encounter.Id);
@@ -137,14 +141,8 @@ public partial class GameWorld
                 return Interaction.Refused($"{chosen.Name} is hiding: clear the building first", ActionIcon.Talk, ActionAnchor.Person(spot));
             }
 
-            if (encounter.Specialist == null && Survivors.IsFull)
-            {
-                return Interaction.Refused($"{encounter.Name}: the base cannot feed more people", ActionIcon.Recruit, ActionAnchor.Person(spot));
-            }
-
             string who = encounter.Specialist is { } kind ? $"{encounter.Name}, the {SpecialistCatalog.Noun(kind)}" : encounter.Name;
-            string prompt = encounter.Cost.Count == 0 ? $"E  Talk to {who}" : $"E  Recruit {who} ({SurvivorCost.Describe(encounter.Cost)})";
-            return new Interaction { Prompt = prompt, Primary = () => Recruit(chosen), Icon = encounter.Cost.Count == 0 ? ActionIcon.Talk : ActionIcon.Recruit, Anchor = ActionAnchor.Person(spot) };
+            return new Interaction { Prompt = $"E  Talk to {who}", Primary = () => StartTalk(SpeakerOf(chosen), spot, figure), Icon = ActionIcon.Talk, Anchor = ActionAnchor.Person(spot) };
         }
 
         return null;

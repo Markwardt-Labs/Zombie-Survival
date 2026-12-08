@@ -296,7 +296,7 @@ public partial class GameWorld
     /// <summary>Places the zombies of a building the first time someone goes inside.</summary>
     public void HostEnsureSpawned(BuildingInfo building)
     {
-        if (building.IsManor)
+        if (building.IsManor || IsPlaceBuilding(building.Id))
         {
             return;
         }

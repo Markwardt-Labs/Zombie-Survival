@@ -108,6 +108,10 @@ public sealed class ContractState
         return Level > before;
     }
 
+    /// <summary>Adds reputation points that did not come from a job, such as a favour told in a talk.</summary>
+    public void AddReputation(int points)
+        => Reputation = Math.Max(0, Reputation + points);
+
     /// <summary>Counts the time down on every taken job.</summary>
     public void Tick(float dt)
     {

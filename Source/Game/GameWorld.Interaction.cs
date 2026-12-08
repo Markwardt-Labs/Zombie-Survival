@@ -218,9 +218,19 @@ public partial class GameWorld
             return null;
         }
 
+        if (MemberInteraction(zone, position) is { } member)
+        {
+            return member;
+        }
+
         if (SurvivorInteraction(zone, position) is { } survivor)
         {
             return survivor;
+        }
+
+        if (PlaceInteraction(zone, position) is { } place)
+        {
+            return place;
         }
 
         (Doorway? doorway, Interaction? door) = NearestDoorway(zone, position);

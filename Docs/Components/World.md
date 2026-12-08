@@ -78,7 +78,7 @@ A roof keeps its scenery and searchable pieces as street props (`StreetProps`, `
 
 ## Zombies in buildings
 
-A building holds none, a few (two to five), hidden ones (two to five, in hiding places) or a horde on the first visit. `InfestationRules.Crowd` multiplies the few and hidden counts by the square root of the building's total floor area over 700,000 px2, between 1 and 1.8, so a hospital has up to nine and a small house still two to five; hordes hold one zombie per 12,920 px2 of floor, between 11 and 20. Each zombie picks a floor weighted by its area.
+A building holds none, a few (two to five), hidden ones (two to five, in hiding places) or a horde on the first visit. `InfestationRules.Crowd` multiplies the few and hidden counts by the square root of the building's total floor area over 700,000 px2, between 1 and 1.8, so a hospital has up to nine and a small house still two to five; hordes hold one zombie per 12,920 px2 of floor, between 11 and 20. Each zombie picks a floor weighted by its area. Special location buildings (`Docs/Components/Places.md`) hold none and count as cleared.
 
 ## Camera
 

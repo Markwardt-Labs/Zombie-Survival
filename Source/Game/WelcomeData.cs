@@ -40,6 +40,8 @@ public sealed class WelcomeData
 
     public ContractData Contracts { get; init; } = new();
 
+    public DialogueData Dialogue { get; init; } = new();
+
     public int Difficulty { get; init; } = 1;
 
     public ProgressSync? Progress { get; init; }

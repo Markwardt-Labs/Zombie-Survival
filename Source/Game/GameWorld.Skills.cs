@@ -8,6 +8,8 @@ public partial class GameWorld
 
     private readonly Dictionary<int, List<NoteRead>> remoteNotes = [];
 
+    private readonly Dictionary<int, List<HeardRumor>> remoteHeard = [];
+
     private float profileTimer;
 
     private bool profileDirty;
@@ -69,6 +71,7 @@ public partial class GameWorld
     {
         Skills.Load(saved?.Skills);
         Journal.Load(saved?.Notes);
+        Rumors.Load(saved?.Heard);
         profileDirty = false;
     }
 
@@ -78,10 +81,14 @@ public partial class GameWorld
         set.Load(saved?.Skills);
         remoteSkills[peer] = set;
         remoteNotes[peer] = saved?.Notes.ToList() ?? [];
+        remoteHeard[peer] = saved?.Heard.ToList() ?? [];
     }
 
     private Dictionary<string, int> SavedSkills(PlayerActor player)
         => player.IsLocal ? Skills.ToData() : remoteSkills.TryGetValue(player.PeerId, out SkillSet? set) ? set.ToData() : savedPlayers.GetValueOrDefault(player.DisplayName)?.Skills ?? [];
+
+    private List<HeardRumor> SavedHeard(PlayerActor player)
+        => player.IsLocal ? Rumors.ToData() : remoteHeard.GetValueOrDefault(player.PeerId) ?? savedPlayers.GetValueOrDefault(player.DisplayName)?.Heard ?? [];
 
     private List<NoteRead> SavedNotes(PlayerActor player)
         => player.IsLocal ? Journal.ToData() : remoteNotes.GetValueOrDefault(player.PeerId) ?? savedPlayers.GetValueOrDefault(player.DisplayName)?.Notes ?? [];
@@ -100,7 +107,7 @@ public partial class GameWorld
         {
             profileTimer = 3f;
             profileDirty = false;
-            RpcId(1, nameof(RpcProfile), JsonSerializer.Serialize(new ProfileData { Skills = Skills.ToData(), Notes = Journal.ToData() }));
+            RpcId(1, nameof(RpcProfile), JsonSerializer.Serialize(new ProfileData { Skills = Skills.ToData(), Notes = Journal.ToData(), Heard = Rumors.ToData() }));
         }
     }
 
@@ -187,6 +194,7 @@ public partial class GameWorld
         set.Load(data.Skills);
         remoteSkills[peer] = set;
         remoteNotes[peer] = data.Notes;
+        remoteHeard[peer] = data.Heard;
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -203,5 +211,7 @@ public partial class GameWorld
         public Dictionary<string, int> Skills { get; init; } = [];
 
         public List<NoteRead> Notes { get; init; } = [];
+
+        public List<HeardRumor> Heard { get; init; } = [];
     }
 }

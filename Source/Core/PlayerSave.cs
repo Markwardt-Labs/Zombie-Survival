@@ -18,6 +18,9 @@ public sealed record PlayerSave
     /// <summary>Gets the notes the player has read.</summary>
     public List<NoteRead> Notes { get; init; } = [];
 
+    /// <summary>Gets the rumours the player heard in talks.</summary>
+    public List<HeardRumor> Heard { get; init; } = [];
+
     /// <summary>Gets what the player has found out, or null in a save from before discoveries existed, which then derives it from the state of the game.</summary>
     public DiscoveryData? Discovery { get; init; }
 
@@ -31,6 +34,6 @@ public sealed record PlayerSave
     public float Y { get; init; }
 
     /// <summary>Returns the profile the host keeps for a client who left: the latest bag it knows (or the one they joined with), their skills, notes, health, spot and respawn, and the illness and tracking they joined with, which only their own machine could change.</summary>
-    public static PlayerSave Departed(PlayerSave? before, InventoryData? bag, Dictionary<string, int> skills, List<NoteRead> notes, float health, int zone, Vector2 spot, int respawn)
-        => new() { Inventory = bag ?? before?.Inventory ?? new InventoryData(), Tracking = before?.Tracking ?? string.Empty, Sick = before?.Sick ?? 0f, Skills = skills, Notes = notes, Health = Math.Max(40f, health), Zone = zone, X = spot.X, Y = spot.Y, Respawn = respawn, Discovery = before?.Discovery };
+    public static PlayerSave Departed(PlayerSave? before, InventoryData? bag, Dictionary<string, int> skills, List<NoteRead> notes, float health, int zone, Vector2 spot, int respawn, List<HeardRumor>? heard = null)
+        => new() { Inventory = bag ?? before?.Inventory ?? new InventoryData(), Tracking = before?.Tracking ?? string.Empty, Sick = before?.Sick ?? 0f, Skills = skills, Notes = notes, Health = Math.Max(40f, health), Zone = zone, X = spot.X, Y = spot.Y, Respawn = respawn, Heard = heard ?? before?.Heard ?? [], Discovery = before?.Discovery };
 }

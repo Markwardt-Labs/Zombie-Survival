@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The short lines survivors, enemies and traders say in a speech bubble, and the rules for when one may show.</summary>
+/// <summary>The short ambient lines survivors, enemies and traders say in a speech bubble without being talked to, and the rules for when one may show. Conversations are in <see cref="DialogueCatalog"/>.</summary>
 public static class BarkPlan
 {
     /// <summary>The seconds a bubble stays up.</summary>
@@ -63,25 +63,6 @@ public static class BarkPlan
         [Specialist.Scout] = ["Catacombs are not that bad.", "Follow my chalk marks.", "I hear footsteps below."],
     };
 
-    private static readonly Dictionary<SurvivorTrade, string> tradeGreetings = new()
-    {
-        [SurvivorTrade.Cook] = "I can make a meal out of almost nothing.",
-        [SurvivorTrade.Nurse] = "I can patch you up, if you will have me.",
-        [SurvivorTrade.Mechanic] = "Give me a wrench and I will keep things running.",
-        [SurvivorTrade.Carpenter] = "I build walls that last. Want me?",
-        [SurvivorTrade.Scout] = "I know the roads. I can watch your back.",
-        [SurvivorTrade.Soldier] = "Point me at a door and I will hold it.",
-        [SurvivorTrade.Farmer] = "Give me soil and I will feed us all.",
-    };
-
-    private static readonly Dictionary<Specialist, string> specialistGreetings = new()
-    {
-        [Specialist.Scientist] = "A scientist. There is still work to do.",
-        [Specialist.Engineer] = "Engineer. Bring parts and I make anything run.",
-        [Specialist.Demolitions] = "Demolitions. Roads are closed until I arrive.",
-        [Specialist.Scout] = "Scout. I know the way through the catacombs.",
-    };
-
     /// <summary>Returns every line a speaker can say in a situation: the general lines plus the ones of their trade, or for a specialist at work their job lines.</summary>
     public static IReadOnlyList<string> Lines(BarkSituation situation, SurvivorTrade? trade = null, Specialist? specialist = null)
     {
@@ -111,7 +92,7 @@ public static class BarkPlan
 
     /// <summary>Returns the number of different lines there are in all.</summary>
     public static int Count
-        => general.Values.Sum(l => l.Length) + byTrade.Values.Sum(l => l.Length) + jobs.Values.Sum(l => l.Length) + tradeGreetings.Count + specialistGreetings.Count;
+        => general.Values.Sum(l => l.Length) + byTrade.Values.Sum(l => l.Length) + jobs.Values.Sum(l => l.Length);
 
     /// <summary>Picks a line for a situation, the same one for the same seed, or null when there is none.</summary>
     public static string? Pick(BarkSituation situation, SurvivorTrade? trade, Specialist? specialist, int seed)
@@ -119,10 +100,6 @@ public static class BarkPlan
         IReadOnlyList<string> lines = Lines(situation, trade, specialist);
         return lines.Count == 0 ? null : lines[(int)((uint)Mix(seed) % (uint)lines.Count)];
     }
-
-    /// <summary>Returns the greeting a survivor gives the first time they are talked to, from their trade or, for a specialist, their kind.</summary>
-    public static string Greeting(SurvivorTrade trade, Specialist? specialist)
-        => specialist is { } kind ? specialistGreetings[kind] : tradeGreetings[trade];
 
     /// <summary>Returns how long a speaker stays quiet after speaking, between <see cref="CooldownMin"/> and <see cref="CooldownMax"/>, the same for the same seed.</summary>
     public static float Cooldown(int seed)

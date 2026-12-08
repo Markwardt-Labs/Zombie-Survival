@@ -15,7 +15,7 @@ public static class DiscoveryRules
             MenuTab.Crafting => found.Has(DiscoveryFlag.Crafting),
             MenuTab.Skills => found.Has(DiscoveryFlag.Skills),
             MenuTab.Journal => journalFlags.Any(found.Has),
-            MenuTab.Map => found.Has(DiscoveryFlag.Map),
+            MenuTab.Map => found.Has(DiscoveryFlag.Map) || found.Has(DiscoveryFlag.SpecialPlace),
             MenuTab.People => found.Has(DiscoveryFlag.People),
             MenuTab.Base => found.Has(DiscoveryFlag.Base),
             _ => true,
@@ -31,7 +31,7 @@ public static class DiscoveryRules
         {
             DiscoveryFlag.Crafting => MenuTab.Crafting,
             DiscoveryFlag.Skills => MenuTab.Skills,
-            DiscoveryFlag.Map => MenuTab.Map,
+            DiscoveryFlag.Map or DiscoveryFlag.SpecialPlace => MenuTab.Map,
             DiscoveryFlag.People => MenuTab.People,
             DiscoveryFlag.Base => MenuTab.Base,
             DiscoveryFlag.Notes or DiscoveryFlag.Requests or DiscoveryFlag.Awards or DiscoveryFlag.Hints or DiscoveryFlag.Radio or DiscoveryFlag.Jobs => MenuTab.Journal,

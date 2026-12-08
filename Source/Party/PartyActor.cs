@@ -114,6 +114,10 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         }
     }
 
+    /// <summary>Turns the member toward a point on the x axis, as when the player talks to them.</summary>
+    public void FaceToward(float x)
+        => sprite.Face(x >= Position.X);
+
     /// <summary>Shows a handcar or boat under the member, or nothing.</summary>
     public void SetRide(RideKind ride)
         => mount.Set(ride);

@@ -60,7 +60,17 @@ public partial class GameWorld
             return;
         }
 
-        bool hold = !party.Any(m => m.Holding);
+        SetPartyHold(!party.Any(m => m.Holding));
+    }
+
+    /// <summary>Tells the local player's party to hold its ground (true) or follow (false).</summary>
+    public void SetPartyHold(bool hold)
+    {
+        if (LocalParty().Count == 0)
+        {
+            return;
+        }
+
         PlayCue("call", 0.6f);
         if (IsHost)
         {

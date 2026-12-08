@@ -65,7 +65,7 @@ public partial class GameHud
         row.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
         VBoxContainer list = new() { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         list.AddThemeConstantOverride("separation", 2);
-        if (world.Journal.Read.Count == 0)
+        if (world.Journal.Read.Count == 0 && world.Rumors.Heard.Count == 0 && world.MapFragmentFinds.Count == 0)
         {
             list.AddChild(WrappedLabel("No note read yet. Use a note from the bag to read it.", 11, UiKit.Muted, 176));
         }
@@ -88,6 +88,11 @@ public partial class GameHud
         foreach (int building in world.MapFragmentFinds)
         {
             list.AddChild(WrappedLabel($"Map fragment: {world.PlaceName(building)}", 11, UiKit.Accent, 176));
+        }
+
+        foreach (HeardRumor heard in world.Rumors.Heard)
+        {
+            list.AddChild(WrappedLabel(RumorCatalog.IsPlace(heard.Key) ? world.RumorText(heard) : $"Heard: {world.RumorText(heard)}", 11, UiKit.Accent, 176));
         }
 
         ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(MenuMetrics.Compact ? 0 : 150, MenuMetrics.Compact ? 70 : 0), SizeFlagsStretchRatio = 0.9f };

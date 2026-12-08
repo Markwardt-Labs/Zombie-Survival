@@ -29,7 +29,7 @@ public partial class GameWorld
         {
             InventoryData bag = player.IsLocal ? Local.Bag.ToData() : remoteBags.GetValueOrDefault(player.PeerId) ?? new InventoryData();
             (int zone, Vector2 where) = SavedSpot(player);
-            players[player.DisplayName] = new PlayerSave { Tracking = player.IsLocal ? Tracked?.ToString() ?? string.Empty : savedPlayers.GetValueOrDefault(player.DisplayName)?.Tracking ?? string.Empty, Inventory = bag, Skills = SavedSkills(player), Notes = SavedNotes(player), Health = Math.Max(40f, player.Health), Sick = player.IsLocal ? Illness.SickLeft : savedPlayers.GetValueOrDefault(player.DisplayName)?.Sick ?? 0f, Zone = zone, X = where.X, Y = where.Y, Respawn = SavedRespawn(player), Discovery = player.IsLocal ? Discoveries.ToData() : savedPlayers.GetValueOrDefault(player.DisplayName)?.Discovery };
+            players[player.DisplayName] = new PlayerSave { Tracking = player.IsLocal ? Tracked?.ToString() ?? string.Empty : savedPlayers.GetValueOrDefault(player.DisplayName)?.Tracking ?? string.Empty, Inventory = bag, Skills = SavedSkills(player), Notes = SavedNotes(player), Health = Math.Max(40f, player.Health), Sick = player.IsLocal ? Illness.SickLeft : savedPlayers.GetValueOrDefault(player.DisplayName)?.Sick ?? 0f, Zone = zone, X = where.X, Y = where.Y, Respawn = SavedRespawn(player), Heard = SavedHeard(player), Discovery = player.IsLocal ? Discoveries.ToData() : savedPlayers.GetValueOrDefault(player.DisplayName)?.Discovery };
         }
 
         return new SaveData
@@ -52,6 +52,7 @@ public partial class GameWorld
             Events = EventsToData(),
             Requests = Requests.ToData(),
             Contracts = Contracts.ToData(),
+            Dialogue = Dialogue.ToData(),
             GateHealth = Manor.GateHealth,
             DirectorCycle = director.Cycle,
             HordesSurvived = director.HordesSurvived,
@@ -97,6 +98,7 @@ public partial class GameWorld
         LoadEvents(save.Events);
         Requests.Load(save.Requests);
         Contracts.Load(save.Contracts);
+        Dialogue.Load(save.Dialogue);
         LoadProgressSave(save);
         LoadStorySave(save);
         Manor.GateHealth = save.GateHealth >= 0 ? save.GateHealth : Manor.MaxGateHealth;

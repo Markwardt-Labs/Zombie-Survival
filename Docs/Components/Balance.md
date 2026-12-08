@@ -22,6 +22,10 @@
 
 `UpkeepModel` runs the real `SurvivorRoster` (harvests every 90 s, meals every 180 s, one item per two survivors, a survivor leaves after three missed meals) with farmers, the Garden Beds project and a steady flow of food loot, for every way trades can line up with the places in the roster, and reports the worst. A full roster of 15 (11 regular and 4 specialists) eats 2.7 items a minute, a farmer brings in 0.67 (1.33 with a farmer or cook trade, two trades in seven), and the garden 0.33, so 4 farmers with the garden feed it with room to spare and 3 are needed on average. A third of the regular survivors farming therefore always feeds everyone. With no farmer a full roster eats the 12 item starting stash in two meals and misses meals from minute 6 even with a quarter of the search time going to food, and a roster of five lasts about half an hour: unfarmed rosters drain, the small ones slowly.
 
+## Special locations
+
+Special location deals (`Docs/Components/Places.md`) keep the trader margin, are capped per day, give no project, source or beacon part, and only turn loot into other loot or short buffs, so the economy model is unchanged; their price, margin and item checks are in `PlaceTests`.
+
 ## Raids
 
 `RaidModel` plays one raid with the real rules: `RaidPlan.Count` raiders, `RaidPlan.Kills` per 6 s tick for 100 s. The reasonable build (guards on half the survivors, a soldier counting double, half the projects built in buying order) holds every raid from group 1 to 5, with nobody at the base and with players there at half rate, with at least a 10 percent margin at the weakest point and about 2.7 times capacity late. The bare build, with every project that adds no defense and no guards, never holds. The final raid is played tick by tick with `BeaconPlan`: waves every 30 s, the defense of projects, guards, 2 per source and 1 per manned outpost, and the time limit. A fully developed base (defense 73, 160 zombies) wins at 270 s with nobody at the base and 400 s with players, a base with only the beacon parts and every source (defense 34, 134 zombies) loses with 26 and 80 zombies left at 540 s.

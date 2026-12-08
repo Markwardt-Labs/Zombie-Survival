@@ -1,0 +1,56 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>What a special location does for the players: the one function that makes it worth finding.</summary>
+public enum SpecialService
+{
+    /// <summary>Fits weapon mods and repairs weapons, sells ammunition.</summary>
+    Gunsmith,
+
+    /// <summary>Heals injuries, cures sickness, sells medicine.</summary>
+    Doctor,
+
+    /// <summary>Sells intel: where the survivors, caches, sources and other places are.</summary>
+    Radio,
+
+    /// <summary>Buys valuables and keeps a short rare stock.</summary>
+    Fence,
+
+    /// <summary>Repairs weapons and sells scrap, fuel and machine parts.</summary>
+    Mechanic,
+
+    /// <summary>Gives rest, a blessing and a quiet place.</summary>
+    Chaplain,
+
+    /// <summary>Tells rumours, serves drinks and plays dice.</summary>
+    Barkeep,
+
+    /// <summary>Trains skills and lends books that explain the game.</summary>
+    Librarian,
+
+    /// <summary>Trains melee and stealth and drills stamina.</summary>
+    Coach,
+
+    /// <summary>Sells food and foraging gear and teaches foraging.</summary>
+    Farmer,
+
+    /// <summary>Sells hand drawn maps and tells where nobody has searched.</summary>
+    Cartographer,
+
+    /// <summary>Heals and feeds the companion dog, sells dog food.</summary>
+    Vet,
+
+    /// <summary>Knows the ways under the city and trades smuggled goods.</summary>
+    Smuggler,
+
+    /// <summary>Mends worn armor and sells light armor.</summary>
+    Tailor,
+
+    /// <summary>Cooks meals that give strength for a while and sells meal kits.</summary>
+    Cook,
+
+    /// <summary>Speaks cryptically about the beacon and the final raid, and barters for odd things.</summary>
+    Oracle,
+
+    /// <summary>Opens the contract board and turns evidence into reputation.</summary>
+    Marshal,
+}

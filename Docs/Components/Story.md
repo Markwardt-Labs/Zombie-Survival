@@ -16,7 +16,7 @@ A broadcast plays the `tune` cue, shows a `SubtitleBox` in the lower third (dim 
 
 The crew (`CrewActor`) are the recruited survivors who are not in a party, shown at work in the rooms of the base while the local player is inside it. They are only figures, chosen by roster id and room, and they chatter, react to night and storms, and guards call out when a raid horn or the beacon siren cue is heard (`OnCueHeard`).
 
-Talking to a waiting survivor makes them say the greeting of their trade (or specialist kind) in a speech bubble (when speech bubbles are on) and, 3.5 seconds later, their personality line; a priced survivor only greets the first time, and what they want is in the recruit prompt.
+Talking to people is the dialogue system (`Docs/Components/Dialogue.md`), the one source of what a person says when spoken to; `BarkPlan` keeps only ambient barks (its greeting lines are the trader's stall call).
 
 ## Ending
 

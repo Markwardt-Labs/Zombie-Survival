@@ -22,6 +22,37 @@ public partial class GameHud
         compassLabel.Text = angle == null ? string.Empty : name ?? string.Empty;
     }
 
+    // Special places the player has been told about, found or met. It only exists once one is known, and it carries no totals.
+    private void AddPlaces(VBoxContainer box)
+    {
+        List<(SpecialLocation Location, string Stage)> places = world.KnownPlaces().ToList();
+        if (places.Count == 0)
+        {
+            return;
+        }
+
+        box.AddChild(new HSeparator());
+        box.AddChild(UiKit.Label("Places", 13, UiKit.Muted));
+        VBoxContainer list = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(420), 0) };
+        list.AddThemeConstantOverride("separation", 2);
+        foreach ((SpecialLocation location, string stage) in places)
+        {
+            Label line = UiKit.Label(world.PlaceLine(location), 11, stage == RumorCatalog.Met ? UiKit.Text : UiKit.Accent, false);
+            line.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            line.CustomMinimumSize = new Vector2(MenuMetrics.Fit(400), 0);
+            if (stage != RumorCatalog.Told)
+            {
+                line.TooltipText = location.Summary;
+            }
+
+            list.AddChild(line);
+        }
+
+        ScrollContainer scroll = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(420), Math.Min((places.Count * 28) + 4, 70)), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        scroll.AddChild(list);
+        box.AddChild(scroll);
+    }
+
     internal Control BuildSurvey()
     {
         CampaignState campaign = world.Campaign;
@@ -96,6 +127,7 @@ public partial class GameHud
             box.AddChild(postScroll);
         }
 
+        AddPlaces(box);
         if (world.NodeHere is { } node)
         {
             return BuildNodeActions(box, node);

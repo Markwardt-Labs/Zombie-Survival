@@ -274,6 +274,11 @@ public partial class GameWorld
     {
         GateInfo target = City.Other(gate);
         ZoneInfo zone = City.Zones[target.ZoneId];
+        if (zone.IsRoom && IsSanctuary(zone.BuildingId))
+        {
+            return;
+        }
+
         EnsureView(zone.Id);
         Vector2 arrival = zone.Arrival(target) + (target.Side.Inward * random.Range(0, 10)) + new Vector2(random.Range(-8, 8) * Math.Abs(target.Side.Inward.Y), random.Range(-8, 8) * Math.Abs(target.Side.Inward.X));
         if (!zone.CanStand(arrival))

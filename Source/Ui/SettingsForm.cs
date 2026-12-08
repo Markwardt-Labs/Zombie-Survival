@@ -81,6 +81,7 @@ public sealed partial class SettingsForm : VBoxContainer
         Heading("Gameplay");
         body.AddChild(UiKit.Check("Show key hints", settings.ShowKeyHints, value => Change(settings, () => settings.ShowKeyHints = value)));
         body.AddChild(UiKit.Check("Speech bubbles", settings.Barks, value => Change(settings, () => settings.Barks = value)));
+        body.AddChild(DialogueSpeedRow(settings));
         controlsHeading = Heading("Controls");
         body.AddChild(new KeyBindingsForm());
     }
@@ -166,6 +167,34 @@ public sealed partial class SettingsForm : VBoxContainer
         }
 
         MarkScale(settings);
+        return row;
+    }
+
+    private static Control DialogueSpeedRow(GameSettings settings)
+    {
+        HBoxContainer row = new();
+        row.AddThemeConstantOverride("separation", 4);
+        Label label = UiKit.Label("Dialogue text speed", 13);
+        label.CustomMinimumSize = new Vector2(130, 0);
+        row.AddChild(label);
+        List<Button> buttons = [];
+        foreach (DialogueSpeed speed in Enum.GetValues<DialogueSpeed>())
+        {
+            DialogueSpeed chosen = speed;
+            Button button = UiKit.Button(speed.ToString(), () =>
+            {
+                settings.DialogueSpeed = chosen;
+                settings.Save();
+                for (int i = 0; i < buttons.Count; i++)
+                {
+                    buttons[i].Disabled = (DialogueSpeed)i == chosen;
+                }
+            }, 56, 22);
+            button.Disabled = speed == settings.DialogueSpeed;
+            buttons.Add(button);
+            row.AddChild(button);
+        }
+
         return row;
     }
 

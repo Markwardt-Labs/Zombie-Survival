@@ -7,6 +7,7 @@ Tab opens one themed game menu (`MenuShell`, held by `GameHud`) with up to nine 
 - Tab opens the menu on the tab used last (`MenuMemory`, Character the first time in a session); Tab or Esc closes it. A and D, the arrow keys or the mouse wheel over the tab strip change tab (wrapping, skipping tabs not yet found); the tabs can be clicked.
 - I, K, J, B and N (the `inventory`, `skills`, `journal`, `survey` and `people` actions) open the matching tab and close the menu when it is already shown (`MenuTabs.Hotkey`); the key of a tab that is not found does nothing. The `menu` action is Tab; the gamepad Y button opens the menu too. `inventory` is bound to I only.
 - The public `GameHud` calls (`ToggleInventory`, `TogglePeople`, `ToggleSkills`, `ToggleJournal`, `ToggleSurvey`, `OpenCharacter`, `OpenSettings`, `OpenJournalTab`, `OpenJournalNote`, `OpenJournalRequests`, `OpenJournalRadio`, `OpenJournalContracts`, `CloseOpenPanel`) route to the tabs. Opening a context modal (trade, stash, base projects or research, mods bench, contract board, story, ending, ledger) closes the menu, and opening the menu closes the modal. The modals share the menu palette (`UiKit` and `ModalPanel` use `MenuTheme`).
+- While a conversation is open (`DialoguePanel`, `Docs/Components/Dialogue.md`) the menu, the trade and board panels and the map do not open; Esc ends the talk first.
 - Tab labels and the footer hints come from `KeyBindings.Label`; the footer hides with the Show key hints setting.
 
 ## Header

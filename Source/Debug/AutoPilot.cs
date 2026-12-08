@@ -410,6 +410,12 @@ public sealed partial class AutoPilot : Node
             case "trade":
                 await Trade(world);
                 break;
+            case "talk":
+                await Talk(world);
+                break;
+            case "places":
+                await Places(world);
+                break;
             case "safehouse":
                 await Safehouse(world);
                 break;

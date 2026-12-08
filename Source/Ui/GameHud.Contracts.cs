@@ -31,7 +31,7 @@ public partial class GameHud
     /// <summary>Opens the contract board panel.</summary>
     public void OpenContracts()
     {
-        if (openPanel == null)
+        if (openPanel == null && dialogue == null)
         {
             world.Discover(DiscoveryFlag.Jobs);
             Open(new ModalPanel("Contracts", BuildContracts, ClosePanel));

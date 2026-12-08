@@ -11,6 +11,12 @@ public partial class GameHud
     /// <summary>Opens or closes the pause menu, or closes whatever panel is open.</summary>
     public void TogglePause()
     {
+        if (dialogue != null)
+        {
+            world.EndTalk(null);
+            return;
+        }
+
         if (openPanel != null || menu != null)
         {
             ClosePanel();
@@ -30,6 +36,12 @@ public partial class GameHud
 
     private void Open(ModalPanel panel)
     {
+        if (dialogue != null)
+        {
+            panel.QueueFree();
+            return;
+        }
+
         ClosePanel();
         openPanel = panel;
         root.AddChild(panel);

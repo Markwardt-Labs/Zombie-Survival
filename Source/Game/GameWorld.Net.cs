@@ -83,7 +83,7 @@ public partial class GameWorld
         if (IsHost && Players.TryGetValue(peer, out PlayerActor? player))
         {
             (int zone, Vector2 spot) = SavedSpot(player);
-            savedPlayers[player.DisplayName] = PlayerSave.Departed(savedPlayers.GetValueOrDefault(player.DisplayName), remoteBags.GetValueOrDefault(peer), SavedSkills(player), SavedNotes(player), player.Health, zone, spot, SavedRespawn(player));
+            savedPlayers[player.DisplayName] = PlayerSave.Departed(savedPlayers.GetValueOrDefault(player.DisplayName), remoteBags.GetValueOrDefault(peer), SavedSkills(player), SavedNotes(player), player.Health, zone, spot, SavedRespawn(player), SavedHeard(player));
             Rpc(nameof(RpcPlayerLeft), peer);
         }
 
@@ -315,6 +315,7 @@ public partial class GameWorld
             Sites = EventSitesToSync(),
             Requests = Requests.ToData(),
             Contracts = Contracts.ToData(),
+            Dialogue = Dialogue.ToData(),
             Difficulty = (int)Difficulty.Level,
             Progress = ProgressToSync(),
         };
@@ -354,6 +355,7 @@ public partial class GameWorld
         LoadEventSites(welcome.Sites);
         Requests.Load(welcome.Requests);
         Contracts.Load(welcome.Contracts);
+        Dialogue.Load(welcome.Dialogue);
         LoadProgressSync(welcome.Progress);
         foreach (string key in welcome.Searched)
         {

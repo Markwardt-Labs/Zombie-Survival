@@ -1,0 +1,29 @@
+# Special locations
+
+Seventeen shops, clinics and halls that each hold one unique character with a service. They are fixed by the seed, are always peaceful and use the dialogue system for every deal.
+
+## Data (`Source/Places/`, no engine state)
+
+- `SpecialCatalog` lists the `SpecialLocation`s: id, key, name, district, the building kinds that suit it, the `SpecialService`, a short noun and summary, a `SpecialRule` (the day, contract reputation and trust that open the service; most are open from day 1) and a `SpecialCharacter` (name, role title, personality, tone, look and a `PlaceVoice` of lines and ambient barks). The suburbs hold the Kitchen (cook), Seeds (farmer) and the Round (barkeep); midtown the Arms (gunsmith), the Clinic (doctor), Seams (tailor) and the Reading Room (librarian); downtown Sparks (radio), Charts (cartographer) and the Backroom (fence); the medical district Paws (vet); military the Post (marshal, needs reputation 1) and the Hall (coach); industrial the Salvage yard (mechanic); the waterfront the Ferry (smuggler, trust 1); old town the Sanctuary (chaplain) and the Hollow (oracle, from day 2, at the end of a street). There is none in the manor.
+- `SpecialPlanner.Plan(buildings, zones, seed, districtOf, excluded)` gives each location one building of its district with its own `SeededRandom` stream (731, per location), so nothing generated before changes and every peer plans the same. `excluded` holds survivor, specialist, source, safehouse and secret buildings, which are never taken; the manor is skipped. It prefers a free building of an accepted kind at least `PlaceRules.MinGap` (400 px) from another special building on the same street, then any such building, then the same without the spacing. The character stands on the entry floor (`Rooms[0]`) beside a counter, bar, workbench, desk or stove, or on any free spot.
+- `PlaceOffers` holds each service's stock, what it buys and its first visit gift. `PlaceRules.Ask` prices a deal from `ItemValues` with the trader margin (25 percent, 10 percent for a friend at trust 3), at most 20 of the payment, and tests check every deal keeps it. Deals have a daily cap and a trust they need.
+
+## In the world (`GameWorld.Places.cs`)
+
+- `SpecialActor` stands still with an idle animation, turns to a player within 200 px and cannot be hurt, recruited or moved. It is only built while the local player is in its room. `BarkPlaces` gives it ambient speech bubbles from its voice.
+- The building spawns no zombies and counts as cleared (`IsPlaceBuilding`; `SpecialPlanner.Buildings`).
+- The marker shows the talk icon over the person; E starts `StartTalk` with `DialogueKind.Place`, which uses the tree `place.<key>` (`DialogueModules.Place`, `DialogueModules.Services`).
+- Services are `Fx` effects (`Use`, `Cure`, `Repair`, `Mend`, `Mod`, `Rest`, `Buff`, `Wager`, `Care`) on top of give, take and reveal. Daily limits are `DialogueState.Used(key, day)`, host owned like trust. A wager is decided by `PlaceRules.WagerWon` (world, person, day and count), so reloading changes nothing. A buff (`PlaceBuffs`, steady: 15 percent more health, hearty: faster stamina, 5 minutes) is local to the machine, is not saved and has no HUD of its own.
+- Services never give campaign progress: no project, source connection or beacon part, and no item from the economy milestones. The marshal turns radio parts into contract reputation once a day; the librarian only gives skill experience and hints already in the game; the oracle only talks about the beacon.
+
+## Discovery and journal
+
+A place is hidden until the player is told of it (an NPC rumour of the `special` kind names it with its district), sees the person, or meets them. It is kept as a `HeardRumor` with the label told, seen or met, which never goes back: the Notes page shows `Word is that NAME, a NOUN, is in BUILDING (DISTRICT).`, `Found NAME ...` and `Met CHARACTER at NAME, in ...`. The first one raises `DiscoveryFlag.SpecialPlace`, which unlocks the Map tab, where a Places list shows those lines without any total. Nothing about a place shows in the interface before then.
+
+## Multiplayer and saving
+
+Talk and effects run through `RpcDialogueEffect`, so the host owns costs, items and daily uses and sends `DialogueState` to clients. Uses are in `DialogueData.Uses` (`SaveData.Dialogue`, `WelcomeData`); known places are in `PlayerSave.Heard`. An old save has no uses and no places and loads with defaults.
+
+## Debug
+
+`-- --auto=places` visits three locations, logs the zombies in each building (none), opens the dialogue and a service and shoots the room, the talk, the service and the Map tab.

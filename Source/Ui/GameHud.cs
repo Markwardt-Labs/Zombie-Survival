@@ -90,7 +90,7 @@ public sealed partial class GameHud : InterfaceLayer
     }
 
     /// <summary>Gets whether a modal panel is showing.</summary>
-    public bool AnyPanelOpen => openPanel != null || menu != null || endingScreen != null;
+    public bool AnyPanelOpen => openPanel != null || menu != null || endingScreen != null || dialogue != null;
 
     public override void _Process(double delta)
     {

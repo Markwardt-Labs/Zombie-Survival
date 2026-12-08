@@ -9,7 +9,7 @@ public partial class GameHud
     /// <summary>Opens the trade panel of the trader who is in the street, if there is one.</summary>
     public void OpenTrade()
     {
-        if (openPanel == null && world.Trader != null)
+        if (openPanel == null && dialogue == null && world.Trader != null)
         {
             Open(new ModalPanel("Trade", BuildTrade, ClosePanel));
         }

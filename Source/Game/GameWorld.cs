@@ -120,12 +120,14 @@ public sealed partial class GameWorld : Node2D
         UpdateManorGate();
         UpdateSurvivors(dt);
         UpdateTradeSystems(dt);
+        UpdatePlaces(dt);
         UpdateTransport();
         UpdateParty(dt);
         UpdateAnimals(dt);
         UpdateForaging(dt);
         UpdateDefenders(dt);
         UpdateRanged(dt);
+        UpdateDialogue();
         UpdateInteraction(dt);
         bool screenReady;
         using (StartupTrace.Begin("EnsureView+UpdateChunks"))

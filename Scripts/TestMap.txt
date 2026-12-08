@@ -1,6 +1,9 @@
 # Path prefix = test classes that cover it, used by Scripts/Check.cs to pick tests for a change.
 # A source file Foo.cs also selects FooTests when that class exists, and a changed test file selects itself.
-Source/Ui/=MenuTests,KeyBindingTests,GameSettingsTests,UiMetricsTests
+Source/Ui/=MenuTests,KeyBindingTests,GameSettingsTests,UiMetricsTests,DialogueTests
+Source/Dialogue/=DialogueTests,StoryTests,PlaceTests
+Source/Places/=PlaceTests,DialogueTests
+Source/Game/GameWorld.Dialogue.cs=DialogueTests,NetworkSyncTests
 Source/Ui/Menu/=MenuTests,DiscoveryTests
 Source/Menu/=MenuTests
 Source/Animals/=AnimalTests,MoveIntoAuditTests

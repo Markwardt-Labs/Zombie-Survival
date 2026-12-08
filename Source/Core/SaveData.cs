@@ -69,6 +69,9 @@ public sealed record SaveData
     /// <summary>Gets whether the ending was shown after the final raid was won.</summary>
     public bool EndingSeen { get; init; }
 
+    /// <summary>Gets how often each person was talked to, how much they trust the players and the flags set in talks.</summary>
+    public DialogueData Dialogue { get; init; } = new();
+
     /// <summary>Gets the befriended dogs.</summary>
     public DogData Dogs { get; init; } = new();
 

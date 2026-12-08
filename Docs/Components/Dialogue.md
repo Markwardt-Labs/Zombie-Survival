@@ -1,0 +1,35 @@
+# Dialogue
+
+One data driven system for every conversation with a person. Special locations (`Docs/Components/Places.md`) are speakers of kind `Place` with a tree each.
+
+## Model (`Source/Dialogue/`, no engine state)
+
+- `DialogueTree` is a set of `DialogueNode`s built with `DialogueBuilder`. A node has `DialogueLine`s (text, an optional condition, a priority), `DialogueChoice`s (text, next node or the end, a condition that hides it, a `Needs` condition that dims it with a short `Why`, an optional `Known` condition that keeps the reason hidden until the player knows the mechanic, and effects) and enter effects. Conditions are `Req` functions of a `DialogueContext`.
+- `DialogueContext` is a snapshot the world fills before every node: speaker, seed, hour, trust, bag, skills, reputation, base, groups, outposts, discovery flags, shown hints, heard rumours, flags, roster, request and party state, zombies near, and the `{variable}` values (`Vars`).
+- `DialogueEffect` is data (`Fx`: give, take, swap, xp, heal, trust, reputation, flag, recruit, open trade, open board, ask request, reveal, hint, role, hold, and for places use, cure, repair, mend, mod, rest, buff, wager, care). `DialogueEffects.Apply` sends one to an `IDialogueHost`, which the world implements. Open trade and open board end the talk first.
+- `DialogueText.Fill` replaces `{name}`, `{trade}`, `{title}`, `{time}`, `{day}`, `{cost}`, `{item}` and the context variables; unknown names become empty. A node line is the best matching one: lines with a condition beat plain ones, then the highest priority, then a seeded pick from world seed, speaker id and how often the player has talked to them (`DialogueText.Pick`), so the same person says the same thing in the same state.
+- `DialogueSession` runs a tree: `Begin`, `Choose`, `Refresh` (re-evaluates conditions after effects), `Options` (hidden choices dropped, unmet `Needs` dimmed with the reason, at most 4 choices a page plus "More..." for the rest) and `Ended`.
+- `DialogueTree.Validate` reports missing targets, unreachable nodes, nodes without an always sayable line, dead ends and nodes from which the talk cannot end. Tests run it on every tree.
+
+## Content (`DialogueCatalog`)
+
+`DialogueCatalog.For(speaker)` picks a tree by `DialogueSpeaker.TreeKey`: `survivor.<trade>` (7 trades), `specialist.<kind>` (4), `place.<key>` (17 special locations), `trader`, `member` (recruited survivor in the base), `party` (survivor travelling with the player), else `Fallback(tone)`. Dogs and hostiles do not talk. A line of personality text maps to a `DialogueTone` (friendly, grim, jumpy, practical, funny, gentle) that changes wording through conditional lines. Trees are composed from shared modules (`DialogueModules*`): greeting, who they are, area and rumours, advice, recruit, gifts, small talk, goodbye, crew status, needs, orders and trading.
+
+- Area hints and rumours are real: the nearest building, safehouse, hostile district, trader street and nearest unconnected source come from the seeded city (`GameWorld.RumorPlaces`). A rumour is told once per player (`RumorBook`), is added to the Journal Notes page and is hidden when it has no place.
+- Advice only lists what the player has already met (`DiscoveryFlag`) and gives the matching hint through a `Hint` effect.
+- Recruit: `Pay ... and ask them to join` is dimmed with the cost when the player cannot pay; a held building, a full roster, an unconnected radio (specialists) and an already recruited survivor are said in the speaker's words. The `Recruit` effect uses the normal payment and `RpcRecruit` path.
+- Gifts raise trust (0 to 5, `DialogueState.MaxTrust`); a trusted speaker gives something back once.
+- The trader opens the Trade panel from the talk and offers fixed swaps (`DialogueModules.Trader`) that stay above the trade margin.
+- Members ask for a request (`AskRequest`) and take orders (role, hold and follow) through the existing paths; party members take hold and follow orders.
+
+## Interaction and UI
+
+E on a waiting survivor, specialist, trader stall, base member or party member calls `GameWorld.StartTalk` (prompt `E  Talk to NAME`). The camera stays, the world runs, the local player is busy, and the speaker turns to the player (`PartyActor.FaceToward` for travelling members). Talking is refused during other panels.
+
+`DialoguePanel` (in the HUD interface layer, scales with `UiScale`, only exists during a talk) shows the portrait, name and role, the text typed out (`Label.VisibleCharacters`) and numbered choices. E, Space or a click completes the typing; 1 to 5, W/S or the arrows plus E or Enter, or the mouse, pick a choice; Esc or Leave ends the talk. Typing speed follows `GameSettings.DialogueSpeed` (`DialogueRules.CharsShown`: instant, normal 40, fast 90 characters a second).
+
+The talk breaks off when a zombie that targets the local player is within `DialogueRules.SafeDistance`, when the player is hurt, or when they leave `ReachDistance` of the speaker (`DialogueRules.Interrupted`, `InReach`). With speech bubbles on the speaker shouts "Behind you!".
+
+## Multiplayer and saving
+
+Local checks run first and each effect that changes shared state goes to the host with `RpcDialogueEffect(npcId, effectId, arg)` (give, recruit, trust, flags, request, role, hold); the host applies it with the same checks as the normal actions and broadcasts talk counts, trust and flags (`RpcDialogueState`). Trust and flags apply locally at once so the panel stays consistent. `DialogueState` (talk counts, trust, flags, daily service uses) is in `SaveData.Dialogue` and `WelcomeData`; heard rumours are per player (`PlayerSave.Heard`). Old saves load with empty values.

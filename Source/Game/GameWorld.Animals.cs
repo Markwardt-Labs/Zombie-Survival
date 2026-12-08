@@ -410,6 +410,16 @@ public partial class GameWorld
                 }
 
                 break;
+            case "care" when Dogs.Find(id) is { } patient && patient.Owner == player.DisplayName && !patient.AtBase && PlaceOfPlayer(player)?.Location.Service == SpecialService.Vet:
+                patient.Health = DogRules.MaxHealth;
+                patient.FedLeft = DogRules.MealInterval(kitchen);
+                patient.Retry = 0f;
+                if (dogActors.TryGetValue(id, out DogActor? treated))
+                {
+                    treated.Health = DogRules.MaxHealth;
+                }
+
+                break;
             case "guard" when Dogs.Find(id) is { } mine && mine.Owner == player.DisplayName && AtBase(player.Zone):
                 Dogs.SendToBase(id, Campaign.Base >= 0);
                 break;

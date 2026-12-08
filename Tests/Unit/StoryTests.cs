@@ -199,13 +199,11 @@ public class StoryTests(Node testScene) : TestClass(testScene)
             BarkPlan.Lines(BarkSituation.Idle, trade).Count.ShouldBeGreaterThan(BarkPlan.Lines(BarkSituation.Idle).Count);
             BarkPlan.Lines(BarkSituation.Zombie, trade).Count.ShouldBeGreaterThan(BarkPlan.Lines(BarkSituation.Zombie).Count);
             BarkPlan.Lines(BarkSituation.Loot, trade).Count.ShouldBeGreaterThan(BarkPlan.Lines(BarkSituation.Loot).Count);
-            BarkPlan.Greeting(trade, null).ShouldNotBeNullOrWhiteSpace();
         }
 
         foreach (Specialist specialist in Enum.GetValues<Specialist>())
         {
             BarkPlan.Lines(BarkSituation.Job, null, specialist).Count.ShouldBe(3);
-            BarkPlan.Greeting(SurvivorTrade.Cook, specialist).ShouldNotBe(BarkPlan.Greeting(SurvivorTrade.Cook, null));
         }
     }
 

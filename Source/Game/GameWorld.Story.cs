@@ -14,8 +14,6 @@ public partial class GameWorld
 
     private readonly Dictionary<int, float> barkHealth = [];
 
-    private readonly HashSet<int> talkedTo = [];
-
     private double storyLastAt = double.NegativeInfinity;
 
     private double endingDueAt = -1.0;
@@ -532,44 +530,6 @@ public partial class GameWorld
     /// <summary>Makes the guards of the base react to a raid horn, for automated runs.</summary>
     public void DebugRaidWarning()
         => raidBarkUntil = playTime + 12.0;
-
-    /// <summary>Makes a survivor say the greeting of their trade when talked to, then their personality line a moment later, in speech bubbles.</summary>
-    private void TalkRecruit(SurvivorEncounter encounter)
-    {
-        talkedTo.Add(encounter.Id);
-        SayTo(encounter, BarkPlan.Greeting(encounter.Trade, encounter.Specialist));
-        AfterDelay(() => SayTo(encounter, encounter.Personality));
-    }
-
-    /// <summary>Makes a survivor greet the first time they are talked to when the player cannot pay yet; what they want is in the recruit prompt.</summary>
-    private void TalkWants(SurvivorEncounter encounter)
-    {
-        if (talkedTo.Add(encounter.Id))
-        {
-            SayTo(encounter, BarkPlan.Greeting(encounter.Trade, encounter.Specialist));
-        }
-    }
-
-    private void SayTo(SurvivorEncounter encounter, string text)
-    {
-        if (!GameSettings.Current.Barks || !survivorActors.TryGetValue(encounter.Id, out SurvivorActor? figure))
-        {
-            return;
-        }
-
-        SpeechBubble bubble = new(text, bubbleHeight);
-        figure.AddChild(bubble);
-        bubbles.Add(bubble);
-    }
-
-    private void AfterDelay(Action show)
-        => GetTree().CreateTimer(3.5).Timeout += () =>
-        {
-            if (GodotObject.IsInstanceValid(this) && built)
-            {
-                show();
-            }
-        };
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void RpcStoryBeat(string id)

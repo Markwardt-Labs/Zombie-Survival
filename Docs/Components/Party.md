@@ -14,7 +14,7 @@ Following (`PartyRules`): the members of a party take slots in the order they jo
 
 Fighting: every quarter second a member picks the nearest zombie or hostile survivor in its zone within 230 px of itself (46 px while holding) and within 460 px of the leader, walks up and swings every second or so for 8 to 14 damage (`GameWorld.PartyStrike`, up to two targets). Kills count like any other; a hostile killed gives its loot to the leader.
 
-Hold and follow: the Y key (`GameInput.Party`) toggles all of the player's party between holding position (they still fight what comes in reach) and following; the host keeps the flag per leader and it is shown in the snapshot.
+Talking: E next to a party member opens a conversation (`Docs/Components/Dialogue.md`) with status, needs and hold, follow and go home orders. Hold and follow: the Y key (`GameInput.Party`) toggles all of the player's party between holding position (they still fight what comes in reach) and following; the host keeps the flag per leader and it is shown in the snapshot.
 
 ## Zombies and going down
 

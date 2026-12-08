@@ -74,8 +74,8 @@ public partial class GameWorld
     public bool HasSpecialist(Specialist specialist)
         => Survivors != null && Survivors.HasSpecialist(specialist);
 
-    /// <summary>Gets the maximum health of a player, raised by the Thick Skin power.</summary>
-    public float MaxHealthNow => PlayerActor.MaxHealth * (Campaign?.HealthMultiplier ?? 1f);
+    /// <summary>Gets the maximum health of a player, raised by the Thick Skin power and a blessing.</summary>
+    public float MaxHealthNow => PlayerActor.MaxHealth * (Campaign?.HealthMultiplier ?? 1f) * Buffs.Health;
 
     /// <summary>Gets how much brighter the inside of the base building is while a generator runs and the local player is in it.</summary>
     public float InteriorBoost => Campaign.Base >= 0 && Campaign.HasProject(BaseProjects.Generator) && CurrentBuilding == Campaign.Base ? 0.22f : 0f;

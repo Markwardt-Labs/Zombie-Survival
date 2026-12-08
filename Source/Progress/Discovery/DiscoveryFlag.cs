@@ -63,6 +63,9 @@ public enum DiscoveryFlag
     /// <summary>Anything was held, so the number keys matter.</summary>
     Items,
 
+    /// <summary>A special place was found or told about, which shows the list of places on the map page.</summary>
+    SpecialPlace,
+
     /// <summary>Debug: everything is unlocked and every item counts as seen.</summary>
     Everything,
 }

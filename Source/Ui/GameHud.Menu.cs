@@ -20,7 +20,7 @@ public partial class GameHud
         {
             CloseMenu();
         }
-        else if (openPanel == null && !world.Local.Dead)
+        else if (openPanel == null && dialogue == null && !world.Local.Dead)
         {
             OpenMenu(MenuMemory.Opening(DiscoveryRules.VisibleTabs(world.Discoveries)));
         }
@@ -29,7 +29,7 @@ public partial class GameHud
     /// <summary>Opens the game menu on a tab, closing any other panel; when it is open already it switches tab. The world does not pause.</summary>
     public void OpenMenu(MenuTab tab)
     {
-        if (!world.IsUnlocked(tab))
+        if (!world.IsUnlocked(tab) || dialogue != null)
         {
             return;
         }

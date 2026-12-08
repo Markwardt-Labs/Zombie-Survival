@@ -11,6 +11,8 @@ public static class WeatherRules
             WorldEventKind.Thunderstorm => 0.5f,
             WorldEventKind.Fog => 0.9f,
             WorldEventKind.Hail => 0.75f,
+            WorldEventKind.Windstorm => 0.8f,
+            WorldEventKind.DustStorm => 0.85f,
             _ => 1f,
         };
 
@@ -22,6 +24,9 @@ public static class WeatherRules
             WorldEventKind.Thunderstorm => 0.75f,
             WorldEventKind.Fog => 0.9f,
             WorldEventKind.Hail => 0.8f,
+            WorldEventKind.SmokePall => 0.95f,
+            WorldEventKind.Windstorm => 0.7f,
+            WorldEventKind.DustStorm => 0.8f,
             _ => 1f,
         };
 
@@ -30,7 +35,7 @@ public static class WeatherRules
         => kind switch
         {
             WorldEventKind.Heatwave when item is "water" or "cleanwater" or "purified" or "treatedwater" or "puritabs" => 1.33f,
-            WorldEventKind.ColdSnap when Array.IndexOf(ItemCatalogField.HotFood, item) >= 0 || Array.IndexOf(ItemCatalogFourth.HotFood, item) >= 0 => 1.25f,
+            WorldEventKind.ColdSnap when GearRules.IsHot(item) => 1.25f,
             _ => 1f,
         };
 }

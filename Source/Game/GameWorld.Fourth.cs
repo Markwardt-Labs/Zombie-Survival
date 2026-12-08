@@ -43,15 +43,17 @@ public partial class GameWorld
         return true;
     }
 
-    /// <summary>Resolves a thrown weapon on the host: it flies along the lane, hits the first zombie or hostile survivor ahead (and one more for a javelin or bolas), and leaves its cut, stagger or knot.</summary>
-    private void HostThrowWeapon(int peer, string id)
+    /// <summary>Resolves a thrown weapon on the host: it flies along the lane in the direction the thrower faces, hits the first zombie or hostile survivor ahead (and one more for a javelin or bolas), and leaves its cut, stagger or knot. A weapon that hit may be picked up again from the body. Returns how many targets it hit.</summary>
+    private int HostThrowWeapon(int peer, string id)
     {
         PlayerActor? player = GetPlayer(peer);
         double now = Time.GetTicksMsec() / 1000.0;
         if (ThrowRules.Of(id) is not { } spec || player == null || player.Dead || player.IsHiding || now - lastThrows.GetValueOrDefault(peer) < ThrowRules.Cooldown * 0.6)
         {
-            return;
+            return 0;
         }
+
+        int marksmanship = SkillsOf(peer).Level(SkillKind.Marksmanship);
 
         lastThrows[peer] = now;
         CountLiving("throws");
@@ -71,9 +73,10 @@ public partial class GameWorld
         }
 
         Vector2 landing = player.Position + new Vector2(facing * spec.Range * 0.6f, 0f);
-        foreach (ShotHit hit in RangedRules.Resolve(spec.AsRanged(), spec.Range, 1f, targets, spawnRandom))
+        List<ShotHit> hits = RangedRules.Resolve(spec.AsRanged(), spec.Range, 1f, targets, spawnRandom);
+        foreach (ShotHit hit in hits)
         {
-            float dealt = hit.Damage * spawnRandom.Range(0.9f, 1.1f);
+            float dealt = hit.Damage * spawnRandom.Range(0.9f, 1.1f) * SkillRules.RangedDamage(marksmanship);
             if (hit.Id < zombies.Count)
             {
                 ZombieActor zombie = zombies[hit.Id];
@@ -108,15 +111,27 @@ public partial class GameWorld
             }
         }
 
+        if (hits.Count > 0)
+        {
+            HostGrantXp(peer, SkillKind.Marksmanship, SkillRules.ThrowXp * hits.Count);
+            if (ThrowRules.Recovered(id, SkillRules.RecoveryBonus(marksmanship), spawnRandom.Float()))
+            {
+                SendGrant(peer, id, 1);
+                CountLiving("recovered");
+            }
+        }
+
         ShowThrow(zone, player.Position + new Vector2(0f, -18f), landing, GadgetRules.ThrowFirecracker);
         if (HasPeers)
         {
             Rpc(nameof(RpcThrown), zone, player.Position + new Vector2(0f, -18f), landing, GadgetRules.ThrowFirecracker);
         }
+
+        return hits.Count;
     }
 
     /// <summary>Applies the cut and the stagger of a weapon to a zombie that survived the blow (host only).</summary>
-    private void ApplyWeaponEffect(ZombieActor zombie, MeleeEffect effect, int attacker)
+    private void ApplyWeaponEffect(ZombieActor zombie, MeleeEffect effect, int attacker, string staggerSound = "thud")
     {
         if (WeaponEffectRules.Cuts(effect, spawnRandom.Float()))
         {
@@ -127,7 +142,7 @@ public partial class GameWorld
         if (stagger > 0f)
         {
             zombie.Stagger(stagger);
-            BroadcastSound("thud", zombie.Zone, zombie.Position);
+            BroadcastSound(staggerSound, zombie.Zone, zombie.Position);
         }
     }
 
@@ -239,8 +254,8 @@ public partial class GameWorld
     private static string UseSound(ItemDef def)
         => def.Id switch
         {
-            "water" or "cleanwater" or "purified" or "treatedwater" or "soda" or "energydrink" or "tea" or "coffee" or "willowtea" or "hotcocoa" or "gingertea" or "moonshine" or "broth" => "gulp",
-            "painkillers" or "vitamins" or "salttabs" or "puritabs" or "glucose" => "pills",
+            "water" or "cleanwater" or "purified" or "treatedwater" or "soda" or "energydrink" or "tea" or "coffee" or "willowtea" or "hotcocoa" or "gingertea" or "moonshine" or "broth" or "bonebroth" or "campcoffee" or "elderberrycordial" or "fishchowder" => "gulp",
+            "painkillers" or "vitamins" or "salttabs" or "puritabs" or "glucose" or "charcoaltabs" or "rehydration" or "peppermint" => "pills",
             "tourniquet" or "pressuredressing" => "strap",
             _ => def.Kind == ItemKind.Medicine ? "bandage" : "pickup",
         };
@@ -253,7 +268,7 @@ public partial class GameWorld
             Vitals.Bind();
         }
 
-        bool hot = Array.IndexOf(ItemCatalogFourth.HotFood, item) >= 0 || Array.IndexOf(ItemCatalogField.HotFood, item) >= 0;
+        bool hot = GearRules.IsHot(item);
         float factor = hot ? ProjectGoods.HearthFactor(Campaign.HasProject(BaseProjects.HearthRoom)) : 1f;
         foreach (VitalEffect effect in VitalRules.Of(item))
         {

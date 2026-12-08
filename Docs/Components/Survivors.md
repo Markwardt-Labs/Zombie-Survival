@@ -54,3 +54,7 @@ An outpost keeper keeps the route alive: see Network in the Campaign doc. The in
 ## Daily routine
 
 `RoutinePlan` gives every survivor an hour by hour activity from their id, role and trade: cooks at the stove at dawn, farmers, crafters and medics at work through the morning, a meal at noon, an evening of rest and talk, and bed from 21:00 to 5:30 (only half the guards stay up, the others sleep). `GameWorld.RoutineRoom` puts a survivor in the base room of their activity and nobody in a room while they sleep, so the figures in a base room change with the hour. Working figures play the search animation and a work sound now and then (hammering, sewing, cooking, a pail, chopping) while the player is within 360 px. Barks follow the hour (`BarkSituation.Morning`, `Meal`, `Evening`, `NightWatch`) and, from standing Known, the deeds of the players (`Deeds`).
+
+## Temperaments
+
+`TemperamentRules.Of(personality)` gives every survivor a stable leaning from their personality line: early riser (works before seven), night owl (talks into the evening), social (idle chat, speaks 1.6 times as often, forgives two missed meals at a morale moment) and loner (rests, speaks half as often). Sleep hours and guard shifts never change.

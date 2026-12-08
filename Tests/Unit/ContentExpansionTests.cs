@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public class ContentExpansionTests(Node testScene) : TestClass(testScene)
 {
-    private static readonly int[] seeds = [4, 15, 12345, 1, 2, 3, 5, 6, 7, 8, 9, 10];
+    private static readonly int[] seeds = [4, 15, 12345, 1, 2, 3, 5, 6, 7, 8, 9, 10, .. Enumerable.Range(11, 30)];
 
     private static readonly Dictionary<EncounterKind, EncounterPlan> found = [];
 
@@ -78,12 +78,12 @@ public class ContentExpansionTests(Node testScene) : TestClass(testScene)
     public void OptionalProjectsStayOutOfPacingAndAreCostedFromItemValues()
     {
         List<BaseProject> optional = BaseProjects.All.Where(p => p.Optional).ToList();
-        optional.Count.ShouldBeInRange(6, 20);
+        optional.Count.ShouldBeInRange(6, 40);
         foreach (BaseProject project in optional)
         {
             project.Cost.Keys.ShouldAllBe(id => ItemCatalog.Exists(id), project.Id);
             int value = project.Cost.Sum(c => ItemValues.Of(c.Key) * c.Value);
-            value.ShouldBeInRange(15, 110, project.Id);
+            value.ShouldBeInRange(15, 140, project.Id);
             (project.NeedsProject == null || BaseProjects.All.Any(p => p.Id == project.NeedsProject)).ShouldBeTrue(project.Id);
         }
 
@@ -220,7 +220,7 @@ public class ContentExpansionTests(Node testScene) : TestClass(testScene)
         LockRules.CanForceWith("pickaxe").ShouldBeTrue();
         LockRules.CanForceWith("rebarclub").ShouldBeTrue();
         IllnessRules.Cures("herbalsalve").ShouldBeTrue();
-        RangedRules.All.Where(s => s.Silent).Select(s => s.Id).ShouldBe(["crossbow", "pistolcrossbow", "bow", "compoundbow"], true);
+        RangedRules.All.Where(s => s.Silent).Select(s => s.Id).ShouldBe(["crossbow", "pistolcrossbow", "bow", "compoundbow", "slingshot"], true);
         RangedRules.All.First(s => s.Id == "sawedoff").Pellets.ShouldBeGreaterThan(1);
         RangedRules.All.First(s => s.Id == "smg").Cooldown.ShouldBeLessThan(RangedRules.All.First(s => s.Id == "pistol").Cooldown);
     }
@@ -228,7 +228,7 @@ public class ContentExpansionTests(Node testScene) : TestClass(testScene)
     [Test]
     public void SevenMoreEncounterKindsExistAndStandInTheSharedCities()
     {
-        Enum.GetValues<EncounterKind>().Length.ShouldBe(28);
+        Enum.GetValues<EncounterKind>().Length.ShouldBe(42);
         foreach (EncounterKind kind in new[] { EncounterKind.Courier, EncounterKind.HunterCamp, EncounterKind.Checkpoint, EncounterKind.StuckSurvivor, EncounterKind.Campfire, EncounterKind.Graffiti, EncounterKind.Shopkeeper })
         {
             IEncounter rules = EncounterRegistry.Of(kind);

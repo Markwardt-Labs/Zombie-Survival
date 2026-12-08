@@ -60,6 +60,7 @@ public partial class AutoPilot
                 foreach (District district in Enum.GetValues<District>())
                 {
                     List<Image> row = [];
+                    long began = System.Diagnostics.Stopwatch.GetTimestamp();
                     foreach (SkyPhase phase in new[] { SkyPhase.Day, SkyPhase.Dusk, SkyPhase.Night, SkyPhase.Dawn })
                     {
                         Image sky = (Image)GroundSky.Layers(1, phase).Backdrop.Duplicate();
@@ -72,6 +73,7 @@ public partial class AutoPilot
                         row.Add(sky);
                     }
 
+                    GD.Print($"SKYPAINT {district} {System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds:0} ms for four phases");
                     items.Add((district.ToString(), row));
                 }
 
@@ -87,6 +89,47 @@ public partial class AutoPilot
                 {
                     Vector2I range = FacadePainter.WidthRange(kind);
                     items.Add(($"{kind} more", Enumerable.Range(10, 10).Select(i => FacadePainter.Paint(new FacadeSpec { Kind = kind, Seed = 3 + (i * 41), Width = (range.X + range.Y) / 2, Ruin = i % 2, District = District.OldTown }).Texture.GetImage()).ToList()));
+                }
+
+                return true;
+            case "styles":
+                foreach (FacadeStyle style in FacadeStyles.All)
+                {
+                    BuildingKind kind = FacadeStyles.KindOf(style);
+                    Vector2I range = FacadePainter.WidthRange(kind);
+                    List<Image> row = [];
+                    for (int seed = 1; seed < 600 && row.Count < 8; seed++)
+                    {
+                        if (FacadeStyles.Of(kind, seed, District.Suburbs) == style)
+                        {
+                            int width = row.Count % 3 == 0 ? range.X : row.Count % 3 == 1 ? range.Y : (range.X + range.Y) / 2;
+                            row.Add(FacadePainter.Paint(new FacadeSpec { Kind = kind, Seed = seed, Width = width, Ruin = row.Count < 4 ? 0 : row.Count - 3, District = District.Suburbs }).Texture.GetImage());
+                        }
+                    }
+
+                    items.Add((style.ToString(), row));
+                }
+
+                return true;
+            case "roofs":
+                foreach (int shape in Enumerable.Range(0, FacadeRoofShapes.Count))
+                {
+                    List<Image> row = [];
+                    foreach (BuildingKind kind in Enum.GetValues<BuildingKind>().Where(k => !Markwardt.ZombieSurvival.Landmarks.Is(k) && FacadeVariety.RoofShapesOf(k).Contains(shape)))
+                    {
+                        Vector2I range = FacadePainter.WidthRange(kind);
+                        int found = 0;
+                        for (int seed = 1; seed < 400 && found < 3; seed++)
+                        {
+                            if (FacadeVariety.PlanRoof(kind, FacadeVariety.RoofRandom(seed)) is { } plan && plan.Shape == shape)
+                            {
+                                row.Add(FacadePainter.Paint(new FacadeSpec { Kind = kind, Seed = seed, Width = (range.X + range.Y) / 2, Ruin = 0, District = District.Industrial }).Texture.GetImage());
+                                found++;
+                            }
+                        }
+                    }
+
+                    items.Add(($"roof shape {shape}", row));
                 }
 
                 return true;

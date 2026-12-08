@@ -31,6 +31,7 @@ internal static partial class DialogueModules
             .Choice("What the rain changes.", "lore.rain", when: Req.Group(2))
             .Choice("Cans with no labels.", "lore.cans", when: Req.Any(Req.Has("dentedcan"), Req.Sick, Req.Group(3)))
             .Choice("Salt and sugar.", "lore.salt", when: Req.Discovered(DiscoveryFlag.Stats))
+            .Choice("Beyond that.", "lore.wild", when: Req.Group(2))
             .Choice("Back", "lore.life");
         AddLoreNode(b, "lore.throwing", "A thrown blade is a courtesy from a distance. It flies down your lane at the first one ahead and it is gone when it leaves your hand. A knife bleeds them, an axe knocks them back, a javelin goes through the first and into the next, and bolas tie legs. Spend them on the ones that matter.", [
             (Req.Skill(SkillKind.Melee, 3), "You hold a blade like someone who has used one. Throwing is the same wrist, with letting go."),

@@ -51,11 +51,14 @@ public readonly record struct SurfaceLook(SurfaceGroup Group, int Wall, int Floo
 /// <summary>Chooses the wall and floor variants of rooms. Pure and seeded, so every peer sees the same rooms, and the number of distinct looks is bounded: a room type has at most <see cref="WallVariants"/> wall and <see cref="FloorVariants"/> floor variants in each of five groups and six kinds of wear.</summary>
 public static class InteriorSurfaces
 {
+    /// <summary>The number of wall and floor variants from the first rounds: variants at or above it are the later treatments (plaid, trellis, beadboard, raised panels, herringbone, terrazzo, hexagons and more).</summary>
+    public static readonly int BaseVariants = 12;
+
     /// <summary>The number of wall variants of a room type in one group.</summary>
-    public static readonly int WallVariants = 12;
+    public static readonly int WallVariants = 24;
 
     /// <summary>The number of floor variants of a room type in one group.</summary>
-    public static readonly int FloorVariants = 12;
+    public static readonly int FloorVariants = 24;
 
     /// <summary>Returns the material family of a building kind.</summary>
     public static SurfaceGroup GroupOf(BuildingType kind)
@@ -87,7 +90,15 @@ public static class InteriorSurfaces
 
     /// <summary>Chooses the look of one room from its section seed.</summary>
     public static SurfaceLook Choose(RoomType room, BuildingType kind, District district, int seed)
-        => new(GroupOf(kind), Mix(seed, 1) % WallVariants, Mix(seed, 2) % FloorVariants, WearOf(district, room, seed));
+        => new(GroupOf(kind), Variant(seed, 1, WallVariants, district, 6), Variant(seed, 2, FloorVariants, district, 7), WearOf(district, room, seed));
+
+    // Half the rooms keep the draw of the first rounds from the first twelve variants; the rest take one of the later treatments, more of them in Downtown and Midtown and fewer in the Industrial Zone.
+    private static int Variant(int seed, int salt, int count, District district, int roll)
+    {
+        int draw = Mix(seed, salt);
+        int later = district switch { District.Industrial or District.Military => 38, District.Suburbs or District.OldTown => 52, _ => 48 };
+        return Mix(seed, roll) % 100 < later ? BaseVariants + (draw % (count - BaseVariants)) : draw % BaseVariants;
+    }
 
     /// <summary>Chooses the looks of a floor of a city; see <see cref="ForZone(ZoneInfo, BuildingType)"/>.</summary>
     public static SurfaceLook[] ForZone(ZoneInfo zone, CityMap city)

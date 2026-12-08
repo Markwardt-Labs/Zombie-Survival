@@ -26,7 +26,7 @@ public static class LockRules
 
     /// <summary>Returns whether a held item can pry a lock open.</summary>
     public static bool CanForceWith(string? heldId)
-        => heldId is "crowbar" or "hammer" or "screwdriver" or "tireiron" or "halligan" or "pickaxe" or "rebarclub";
+        => heldId is "boltcutters" or "crowbar" or "hammer" or "screwdriver" or "tireiron" or "halligan" or "pickaxe" or "rebarclub";
 
     /// <summary>Picks the method a bag allows for a lock. A key is used first, then the lockpick, then forcing; a safe only takes its own key.</summary>
     public static LockMethod MethodFor(LockKind kind, string keyId, Func<string, int> have, string? heldId)
@@ -63,6 +63,20 @@ public static class LockRules
             LockMethod.Force => ForceSeconds,
             _ => 0f,
         };
+
+    /// <summary>The durability bolt cutters lose forcing a lock, less than a prying tool because they cut instead of bend.</summary>
+    public static readonly int CuttersWear = 8;
+
+    /// <summary>Returns the durability the held tool loses forcing a lock.</summary>
+    public static int WearWith(string? heldId)
+        => heldId == "boltcutters" ? CuttersWear : ForceWear;
+
+    /// <summary>The share of the forcing time bolt cutters take.</summary>
+    public static readonly float CuttersShare = 0.5f;
+
+    /// <summary>Returns how many seconds of holding a method takes with an item in hand: bolt cutters take half the time to force a lock.</summary>
+    public static float SecondsWith(LockMethod method, string? heldId)
+        => method == LockMethod.Force && heldId == "boltcutters" ? SecondsOf(method) * CuttersShare : SecondsOf(method);
 
     /// <summary>Returns the id of the item a method uses up, or null when it only wears the tool.</summary>
     public static string? ConsumedBy(LockMethod method, string keyId, bool ordinaryLock)

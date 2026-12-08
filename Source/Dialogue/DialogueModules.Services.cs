@@ -60,6 +60,12 @@ internal static partial class DialogueModules
             case SpecialService.Bowyer or SpecialService.Herbalist or SpecialService.Cutler or SpecialService.Brewer or SpecialService.Trapper:
                 AddFourthService(b, location.Service, open);
                 break;
+            case SpecialService.Quartermaster or SpecialService.Chandler or SpecialService.Locksmith or SpecialService.Lamplighter:
+                AddFifthService(b, location.Service, open);
+                break;
+            case SpecialService.Beekeeper or SpecialService.Cobbler or SpecialService.Miller or SpecialService.Tinsmith:
+                AddSixthService(b, location.Service, open);
+                break;
             default:
                 AddMarshal(b, open);
                 break;

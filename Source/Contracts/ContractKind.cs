@@ -38,4 +38,34 @@ public enum ContractKind : byte
 
     /// <summary>Bring medicine or food to a board before a short deadline.</summary>
     Rush = 11,
+
+    /// <summary>Walk a route and look at two far apart spots; plays like a survey.</summary>
+    Scout = 12,
+
+    /// <summary>Put down the dead of a nest inside the buildings of a district; plays like a sweep.</summary>
+    Nest = 13,
+
+    /// <summary>Strip a wrecked vehicle for parts; plays like a salvage.</summary>
+    Strip = 14,
+
+    /// <summary>Carry medicine to an outpost before the time runs out; plays like a delivery.</summary>
+    Medevac = 15,
+
+    /// <summary>Walk a stranger to the door of a safehouse; plays like an escort.</summary>
+    Chaperone = 16,
+
+    /// <summary>Walk the beat of a district: visit three spots along its streets; plays like a survey.</summary>
+    Patrol = 17,
+
+    /// <summary>Put down a marked lurker, rotter or mauler of a district; plays like a hunt.</summary>
+    Bounty = 18,
+
+    /// <summary>Bring a stack of food or medicine to a board; plays like a fetch.</summary>
+    Resupply = 19,
+
+    /// <summary>Stay a long while at a flagged spot, watching the street; plays like a hold.</summary>
+    Stakeout = 20,
+
+    /// <summary>Dig a cache out of the streets of a district; plays like a recovery.</summary>
+    Cache = 21,
 }

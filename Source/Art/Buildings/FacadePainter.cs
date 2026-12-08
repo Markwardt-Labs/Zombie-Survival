@@ -46,10 +46,10 @@ public static class FacadePainter
     };
 
     /// <summary>Returns the height the painter uses for the given kind, width and seed.</summary>
-    public static int HeightFor(BuildingKind kind, int width, int seed)
+    public static int HeightFor(BuildingKind kind, int width, int seed, District? district = null)
     {
         int w = ClampWidth(kind, width);
-        int height = kind switch
+        int height = FacadeStyles.Of(kind, seed, district) is { } style and not FacadeStyle.Plain ? StyledHeight(style, seed) : kind switch
         {
             BuildingKind.House => HousePainter.Height(w, seed),
             BuildingKind.Cottage => CottagePainter.Height(w, seed),
@@ -92,16 +92,35 @@ public static class FacadePainter
     public static FacadeResult Paint(FacadeSpec spec)
     {
         FacadeContext f = Render(spec);
-        return new FacadeResult(f.C.ToImage(), f.DoorX, f.DoorW, f.Name, f.SignY, f.Openings, f.Floors, f.DoorOpening);
+        return new FacadeResult(f.C.ToImage(), f.DoorX, f.DoorW, f.Name, f.SignY, f.Openings, f.Floors, f.DoorOpening, f.SignArea);
     }
 
     internal static FacadeContext Render(FacadeSpec spec)
     {
         int width = ClampWidth(spec.Kind, spec.Width);
-        int height = HeightFor(spec.Kind, width, spec.Seed);
+        int height = HeightFor(spec.Kind, width, spec.Seed, spec.District);
         FacadeContext f = new(spec, width, height);
         f.SignY = height / 2;
-        switch (spec.Kind)
+        if (f.Style == FacadeStyle.Plain)
+        {
+            PaintKind(f);
+        }
+        else
+        {
+            PaintStyled(f);
+        }
+
+        FacadeVariety.MakeRoom(f);
+        FacadeVariety.Apply(f);
+        f.C.Outline(f.Ink);
+        f.Finish();
+        Shade(f.C);
+        return f;
+    }
+
+    private static void PaintKind(FacadeContext f)
+    {
+        switch (f.Kind)
         {
             case BuildingKind.House:
                 HousePainter.Paint(f);
@@ -182,13 +201,40 @@ public static class FacadePainter
                 LibraryPainter.Paint(f);
                 break;
         }
+    }
 
-        FacadeVariety.MakeRoom(f);
-        FacadeVariety.Apply(f);
-        f.C.Outline(f.Ink);
-        f.Finish();
-        Shade(f.C);
-        return f;
+    private static int StyledHeight(FacadeStyle style, int seed)
+        => style switch
+        {
+            FacadeStyle.Motel => MotelPainter.Height(seed),
+            FacadeStyle.Chapel => ChapelPainter.Height(seed),
+            >= FacadeStyle.Patisserie => StorefrontPainter.Height(style, seed),
+            _ => RoadsidePainter.Height(style, seed),
+        };
+
+    private static void PaintStyled(FacadeContext f)
+    {
+        switch (f.Style)
+        {
+            case FacadeStyle.GasStation:
+                RoadsidePainter.GasStation(f);
+                break;
+            case FacadeStyle.GarageRow:
+                RoadsidePainter.GarageRow(f);
+                break;
+            case FacadeStyle.DriveThrough:
+                RoadsidePainter.DriveThrough(f);
+                break;
+            case FacadeStyle.Motel:
+                MotelPainter.Paint(f);
+                break;
+            case FacadeStyle.Chapel:
+                ChapelPainter.Paint(f);
+                break;
+            default:
+                StorefrontPainter.Paint(f);
+                break;
+        }
     }
 
     /// <summary>Adds depth to a finished facade: a soft shadow where the wall meets the ground, a faint fall off toward the foot and a shaded edge on the right side so neighbours read as separate volumes.</summary>

@@ -52,7 +52,7 @@ public partial class GameWorld
         => Local.Bag.Slots.Any(s => s != null && ForageRules.IsPryTool(s.Id));
 
     private Interaction? NatureInteraction(ZoneInfo zone, Vector2 position)
-        => AnimalInteraction(zone, position) ?? SnareInteraction(zone, position) ?? ForageInteraction(zone, position);
+        => StrayInteraction(zone, position) ?? SnareInteraction(zone, position) ?? ForageInteraction(zone, position);
 
     private Interaction? ForageInteraction(ZoneInfo zone, Vector2 position)
     {

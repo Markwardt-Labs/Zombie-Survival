@@ -34,7 +34,7 @@ public partial class GameWorld
     /// <summary>Gets whether a raid is on, from the warning to its end.</summary>
     public bool RaidActive => raidWarned || raiders.Count > 0 || raidSize > 0;
 
-    private int Defense => Campaign.Defense() + Survivors.GuardStrength + DogDefense;
+    private int Defense => Campaign.Defense() + Survivors.GuardStrength + DogDefense + SpecialistEffects.Defense(HasSpecialist(Specialist.Demolitions)) + GarrisonRules.Defense(Campaign.HasProject(BaseProjects.Garrison), Progress.Raids);
 
     /// <summary>Runs the raid timer, the raid itself and its outcome (host only).</summary>
     private void HostRaidTick(float dt)
@@ -57,6 +57,11 @@ public partial class GameWorld
                 if (bell)
                 {
                     BroadcastCue("alarmbell", 0.8f);
+                }
+
+                if (Campaign.HasProject(BaseProjects.Garrison))
+                {
+                    BroadcastCue("garrisonhorn", 0.6f);
                 }
 
                 foreach ((string sound, float volume) in RaidTypeRules.Telegraph(raidType))
@@ -133,7 +138,7 @@ public partial class GameWorld
         raidWarned = false;
         BuildingInfo building = City.Buildings[Campaign.Base];
         RaidType type = raidType;
-        int count = RaidTypeRules.Count(type, Difficulty.Raiders(RaidPlan.Count(Campaign.Threat(), ZombieGroup, Players.Count)));
+        int count = NightRules.Raiders(RaidTypeRules.Count(type, Difficulty.Raiders(RaidPlan.Count(Campaign.Threat(), ZombieGroup, Players.Count))), CampfireRules.IsNight(lighting.Cycle.Hour), Defense, Campaign.HasProject(BaseProjects.Floodlights));
         raiders.Clear();
         raidCallers.Clear();
         raidWaves.Clear();

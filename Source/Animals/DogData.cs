@@ -26,4 +26,7 @@ public sealed record DogSave
     public float FedLeft { get; init; } = DogRules.MealSeconds;
 
     public float Health { get; init; } = DogRules.MaxHealth;
+
+    /// <summary>Gets the name of the <see cref="DogCommand"/>; saves without it follow.</summary>
+    public string Command { get; init; } = nameof(DogCommand.Follow);
 }

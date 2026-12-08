@@ -20,7 +20,22 @@ internal static class InteriorFloorStyles
         Painted,
         Slabs,
         Marble,
+        Herringbone,
+        Diamond,
+        Hexagons,
+        Terrazzo,
+        BorderCarpet,
+        PlaidCarpet,
+        Pavers,
+        Octagons,
+        DiagonalPlanks,
+        BasketWeave,
+        Studs,
     }
+
+    private static readonly int[] pavers = [0x8a5a48, 0x7a4a40, 0x9a6a50, 0x6a5a52, 0x7a6a5a];
+
+    private static readonly int[] terrazzoChips = [0x6a5a50, 0x8a7a6a, 0x4a5a60, 0x9a4a40, 0x5a6a52, 0xb0a490];
 
     private static readonly int[] woods = [0x8a6a48, 0x9a7a56, 0x7a5a40, 0xa88a60, 0x5a3e2c, 0x6a4a34, 0x4a3426, 0x76503a];
 
@@ -72,7 +87,7 @@ internal static class InteriorFloorStyles
         int key = InteriorSurfaces.Mix((int)room, InteriorSurfaces.Mix(look.Floor, ((int)look.Group * 8) + (int)look.Wear));
         RandomNumberGenerator r = InteriorPalette.Random(key, 53);
         Treatment[] options = Options(room, look.Group);
-        Treatment treatment = options[look.Floor % options.Length];
+        Treatment treatment = TreatmentOf(room, look.Group, look.Floor);
         int pal = ((look.Floor / options.Length) + look.Floor + (int)look.Group) % 16;
         bool dark = room is RoomType.Bar or RoomType.Library or RoomType.Sanctuary;
         switch (treatment)
@@ -120,6 +135,36 @@ internal static class InteriorFloorStyles
             case Treatment.Slabs:
                 Slabs(c, r, InteriorPalette.Hex(slabs[pal % slabs.Length]));
                 break;
+            case Treatment.Herringbone:
+                InteriorFloorExtras.Herringbone(c, r, Wood(pal, dark));
+                break;
+            case Treatment.Diamond:
+                InteriorFloorExtras.Diamond(c, r, InteriorPalette.Hex(checkers[pal % checkers.Length][0]), InteriorPalette.Hex(checkers[pal % checkers.Length][1]));
+                break;
+            case Treatment.Hexagons:
+                InteriorFloorExtras.Hexagons(c, r, InteriorPalette.Hex(tiles[pal % tiles.Length]));
+                break;
+            case Treatment.Terrazzo:
+                InteriorFloorExtras.Terrazzo(c, r, InteriorPalette.Hex(tiles[pal % tiles.Length]).Highlighted(0.1f), [InteriorPalette.Hex(terrazzoChips[pal % terrazzoChips.Length]), InteriorPalette.Hex(terrazzoChips[(pal + 2) % terrazzoChips.Length]), InteriorPalette.Hex(terrazzoChips[(pal + 3) % terrazzoChips.Length])]);
+                break;
+            case Treatment.BorderCarpet or Treatment.PlaidCarpet:
+                InteriorFloorExtras.BorderCarpet(c, r, InteriorPalette.Hex(carpets[pal % carpets.Length]), InteriorPalette.Hex(carpets[(pal + 4) % carpets.Length]).Highlighted(0.22f), treatment == Treatment.PlaidCarpet);
+                break;
+            case Treatment.Pavers:
+                InteriorFloorExtras.Pavers(c, r, InteriorPalette.Hex(pavers[pal % pavers.Length]));
+                break;
+            case Treatment.Octagons:
+                InteriorFloorExtras.Octagons(c, r, InteriorPalette.Hex(tiles[pal % tiles.Length]), InteriorPalette.Hex(checkers[pal % checkers.Length][1]));
+                break;
+            case Treatment.DiagonalPlanks:
+                InteriorFloorExtras.DiagonalPlanks(c, r, Wood(pal, dark));
+                break;
+            case Treatment.BasketWeave:
+                InteriorFloorExtras.BasketWeave(c, r, Wood(pal, dark));
+                break;
+            case Treatment.Studs:
+                InteriorFloorExtras.Studs(c, r, InteriorPalette.Hex(0x3e4046).Mixed(InteriorPalette.Hex(paints[pal % paints.Length]), 0.25f));
+                break;
             default:
                 Marble(c, r, marbles[pal % marbles.Length]);
                 break;
@@ -134,8 +179,47 @@ internal static class InteriorFloorStyles
     internal static string Describe(RoomType room, SurfaceGroup group, int variant)
     {
         Treatment[] options = Options(room, group);
-        return $"{options[variant % options.Length]}:{((variant / options.Length) + variant + (int)group) % 16}";
+        return $"{TreatmentOf(room, group, variant)}:{((variant / options.Length) + variant + (int)group) % 16}";
     }
+
+    private static Treatment TreatmentOf(RoomType room, SurfaceGroup group, int variant)
+    {
+        if (variant < InteriorSurfaces.BaseVariants)
+        {
+            Treatment[] options = Options(room, group);
+            return options[variant % options.Length];
+        }
+
+        Treatment[] extra = ExtraOptions(room, group);
+        return extra[(variant - InteriorSurfaces.BaseVariants) % extra.Length];
+    }
+
+    private static Treatment[] ExtraOptions(RoomType room, SurfaceGroup group)
+        => room switch
+        {
+            RoomType.Kitchen => [Treatment.Hexagons, Treatment.Diamond, Treatment.Pavers, Treatment.Terrazzo, Treatment.Octagons, Treatment.Herringbone],
+            RoomType.Laundry => [Treatment.Hexagons, Treatment.Studs, Treatment.Terrazzo, Treatment.Diamond],
+            RoomType.Bathroom => [Treatment.Hexagons, Treatment.Octagons, Treatment.Diamond, Treatment.Terrazzo],
+            RoomType.Medical => [Treatment.Terrazzo, Treatment.Diamond, Treatment.Hexagons, Treatment.Studs],
+            RoomType.Classroom => [Treatment.Herringbone, Treatment.Terrazzo, Treatment.DiagonalPlanks, Treatment.BasketWeave],
+            RoomType.Sanctuary or RoomType.Manor => [Treatment.Diamond, Treatment.Herringbone, Treatment.Octagons, Treatment.Terrazzo, Treatment.BasketWeave],
+            RoomType.Storage or RoomType.Garage or RoomType.Cell or RoomType.Vault => [Treatment.Studs, Treatment.Pavers, Treatment.Terrazzo, Treatment.DiagonalPlanks],
+            RoomType.Workshop => [Treatment.Studs, Treatment.DiagonalPlanks, Treatment.Pavers, Treatment.BasketWeave],
+            RoomType.Bar => [Treatment.Herringbone, Treatment.DiagonalPlanks, Treatment.Pavers, Treatment.BasketWeave, Treatment.Diamond],
+            RoomType.Library => [Treatment.Herringbone, Treatment.BorderCarpet, Treatment.BasketWeave, Treatment.DiagonalPlanks],
+            RoomType.Lobby => [Treatment.Diamond, Treatment.Terrazzo, Treatment.Octagons, Treatment.BorderCarpet, Treatment.Herringbone],
+            RoomType.Office => [Treatment.BorderCarpet, Treatment.PlaidCarpet, Treatment.Terrazzo, Treatment.Diamond],
+            RoomType.Shop => [Treatment.Diamond, Treatment.Terrazzo, Treatment.Pavers, Treatment.Hexagons, Treatment.DiagonalPlanks],
+            RoomType.Dining => [Treatment.Herringbone, Treatment.BasketWeave, Treatment.DiagonalPlanks, Treatment.BorderCarpet, Treatment.Diamond],
+            _ => group switch
+            {
+                SurfaceGroup.Shop => [Treatment.Diamond, Treatment.Terrazzo, Treatment.Pavers, Treatment.Hexagons],
+                SurfaceGroup.Work => [Treatment.BorderCarpet, Treatment.PlaidCarpet, Treatment.Terrazzo, Treatment.Diamond, Treatment.Herringbone],
+                SurfaceGroup.Industry => [Treatment.Studs, Treatment.Pavers, Treatment.Terrazzo, Treatment.DiagonalPlanks],
+                SurfaceGroup.Civic => [Treatment.Terrazzo, Treatment.Hexagons, Treatment.Diamond, Treatment.Herringbone, Treatment.BorderCarpet],
+                _ => [Treatment.Herringbone, Treatment.DiagonalPlanks, Treatment.BorderCarpet, Treatment.PlaidCarpet, Treatment.BasketWeave, Treatment.Terrazzo, Treatment.Pavers],
+            },
+        };
 
     private static Color Wood(int pal, bool dark)
         => InteriorPalette.Hex(woods[(dark ? 4 + (pal % 4) : pal % 5) % woods.Length]);

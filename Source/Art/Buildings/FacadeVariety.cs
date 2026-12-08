@@ -16,14 +16,18 @@ internal static partial class FacadeVariety
     /// <summary>Adds the variety pieces to a facade that has just been painted.</summary>
     public static void Apply(FacadeContext f)
     {
-        if (f.Kind == BuildingKind.Church || Landmarks.Is(f.Kind))
+        if (f.Kind == BuildingKind.Church || Landmarks.Is(f.Kind) || f.Style == FacadeStyle.GasStation)
         {
             return;
         }
 
         RandomNumberGenerator r = new() { Seed = ((ulong)(uint)f.Seed * 2246822519UL) + 99UL };
         r.Randi();
-        RoofShape(f);
+        if (f.Style == FacadeStyle.Plain)
+        {
+            RoofShape(f);
+        }
+
         Rooftop(f, r);
         Posters(f, r);
         Graffiti(f, r);
@@ -39,6 +43,7 @@ internal static partial class FacadeVariety
         FourthPass(f);
         ThirdPass(f);
         FifthPass(f);
+        SeventhPass(f);
     }
 
     private static bool Plain(FacadeContext f, int x, int y, int w, int h)

@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>The pure numbers of the player skills: the experience each level needs, what a level gives and the perks at levels 5 and 10.</summary>
-public static class SkillRules
+public static partial class SkillRules
 {
     /// <summary>The highest level of a skill.</summary>
     public static readonly int MaxLevel = 10;
@@ -54,6 +54,14 @@ public static class SkillRules
         new(SkillKind.Crafting, 5, "Salvager", "5% more chance to keep materials"),
         new(SkillKind.Crafting, 8, "Careful Cuts", "6% more chance to keep materials"),
         new(SkillKind.Crafting, 10, "Master Crafter", "10% more chance to keep materials"),
+        new(SkillKind.Marksmanship, 3, "Steady Draw", "Reloads take 15% less time"),
+        new(SkillKind.Marksmanship, 5, "Retriever", "Arrows and thrown blades come back more often"),
+        new(SkillKind.Marksmanship, 8, "Long Eye", "Bows and guns reach 10% farther"),
+        new(SkillKind.Marksmanship, 10, "Deadeye", "Another 10% damage from bows, guns and throws"),
+        new(SkillKind.Mechanics, 3, "Spare Wire", "Set one more trap at a time"),
+        new(SkillKind.Mechanics, 5, "Tight Springs", "Traps hold a zombie 25% longer"),
+        new(SkillKind.Mechanics, 8, "Salvager's Eye", "A broken trap gives back some scrap"),
+        new(SkillKind.Mechanics, 10, "Field Engineer", "Repair kits mend 15% more"),
     ];
 
     /// <summary>Returns the experience needed in total to reach a level.</summary>
@@ -91,6 +99,8 @@ public static class SkillRules
             SkillKind.Scavenging => "Faster searches and more loot. Trained by searching.",
             SkillKind.Stealth => "Quieter steps and easier hiding. Trained by slipping past unaware zombies.",
             SkillKind.Medicine => "Healing items heal more and gas, fire and poison hurt less. Trained by healing.",
+            SkillKind.Marksmanship => "Harder bows, guns and throws, and faster reloads. Trained by hitting with them.",
+            SkillKind.Mechanics => "Stronger traps and repairs. Trained by setting traps, catching zombies and mending gear.",
             _ => "A chance to keep materials when crafting. Trained by crafting.",
         };
 
@@ -211,6 +221,8 @@ public static class SkillRules
             SkillKind.Scavenging => $"{Percent(1f - SearchTime(level))} faster searches, {Percent(ExtraItemChance(level))} chance of an extra item",
             SkillKind.Stealth => $"{Percent(1f - Noise(level))} less noise, hide with zombies {Percent(1f - HideDistance(level))} closer",
             SkillKind.Medicine => $"{Percent(Heal(level) - 1f)} more healing, {Percent(1f - DamageOverTime(level))} less gas, fire and poison",
+            SkillKind.Marksmanship => $"{Percent(RangedDamage(level) - 1f)} ranged damage, {Percent(1f - ReloadTime(level))} faster reloads",
+            SkillKind.Mechanics => $"{Percent(TrapDamage(level) - 1f)} trap damage, {Percent(KitBonus(level))} stronger repairs",
             _ => $"{Percent(SaveChance(level))} chance to keep the materials",
         };
 

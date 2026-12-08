@@ -46,7 +46,11 @@ public sealed partial class LightRig : Node2D
         }
 
         modulate.Color = snap ? target : modulate.Color.Lerp(target, Math.Min(1f, dt * 5f));
+        FigureLift.Update(modulate.Color, indoors && !underground);
     }
+
+    public override void _ExitTree()
+        => FigureLift.Reset();
 
     /// <summary>Sets the tint and the share of light a world event's weather takes away.</summary>
     public void SetWeather(Color tint, float gloom)

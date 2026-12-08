@@ -25,9 +25,26 @@ public static class ContractRules
     public static int ShownLevels(int level)
         => Math.Min(MaxLevel, Math.Max(1, level) + 1);
 
+    /// <summary>Returns the older kind of job whose rules a kind plays by: the fifth round kinds Scout, Nest, Strip, Medevac and Chaperone reuse the survey, sweep, salvage, deliver and escort handling, and every older kind is its own.</summary>
+    public static ContractKind Mechanic(ContractKind kind)
+        => kind switch
+        {
+            ContractKind.Scout => ContractKind.Survey,
+            ContractKind.Nest => ContractKind.Sweep,
+            ContractKind.Strip => ContractKind.Salvage,
+            ContractKind.Medevac => ContractKind.Deliver,
+            ContractKind.Chaperone => ContractKind.Escort,
+            ContractKind.Patrol => ContractKind.Survey,
+            ContractKind.Bounty => ContractKind.Hunt,
+            ContractKind.Resupply => ContractKind.Fetch,
+            ContractKind.Stakeout => ContractKind.Hold,
+            ContractKind.Cache => ContractKind.Recover,
+            _ => kind,
+        };
+
     /// <summary>Returns whether a job of the kind is finished by handing items in from the bag (fetch and rush).</summary>
     public static bool CarriesItems(ContractKind kind)
-        => kind is ContractKind.Fetch or ContractKind.Rush;
+        => Mechanic(kind) is ContractKind.Fetch or ContractKind.Rush;
 
     /// <summary>Returns the level of an amount of reputation.</summary>
     public static int LevelOf(int reputation)

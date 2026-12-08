@@ -29,6 +29,8 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
 
     private readonly PointLight2D beam;
 
+    private readonly Sprite2D? nameTag;
+
     private bool moving;
 
     private bool sprinting;
@@ -53,8 +55,19 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         beam = new PointLight2D { Texture = LightTextures.Cone, TextureScale = 1.25f, Energy = 1.1f, Color = new Color(1f, 0.96f, 0.84f), Enabled = false };
         AddChild(beam);
         sprite.Hit += OnHit;
+        if (!isLocal)
+        {
+            nameTag = new Sprite2D { Texture = ArtLibrary.NameTag(displayName), LightMask = 2, Position = new Vector2(0f, nameTagHeight) };
+            AddChild(nameTag);
+        }
+
         RefreshFrames();
     }
+
+    /// <summary>The height over the feet at which another player's name plate is centred, and the lower one while they lie dead.</summary>
+    private static readonly float nameTagHeight = -52f;
+
+    private static readonly float nameTagDeadHeight = -16f;
 
     public int PeerId { get; }
 
@@ -98,6 +111,10 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
 
     public bool FacingRight => sprite.FacingRight;
 
+    /// <summary>Turns the figure to face right or left, as a script of the automated runs needs.</summary>
+    public void FaceRight(bool right)
+        => sprite.Face(right);
+
     public bool Busy { get; set; }
 
     /// <summary>Gets whether the flashlight is switched on.</summary>
@@ -123,6 +140,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         sprite.Step(dt);
         UpdateBeam();
         ZIndex = world.ActorLayer(Zone, Position);
+        UpdateNameTag();
         if (IsLocal)
         {
             UpdateLocal(dt);
@@ -138,6 +156,18 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     {
         WeaponStyle style = Bag.Equipped?.Def.Style ?? WeaponStyle.None;
         SetWeapon(style);
+    }
+
+    private void UpdateNameTag()
+    {
+        if (nameTag == null)
+        {
+            return;
+        }
+
+        Color ambient = world.Lighting.Ambient;
+        nameTag.Modulate = new Color(Math.Clamp(1f / Math.Max(0.25f, ambient.R), 1f, 3f), Math.Clamp(1f / Math.Max(0.25f, ambient.G), 1f, 3f), Math.Clamp(1f / Math.Max(0.25f, ambient.B), 1f, 3f));
+        nameTag.Position = new Vector2(0f, Dead ? nameTagDeadHeight : nameTagHeight);
     }
 
     private void UpdateBeam()

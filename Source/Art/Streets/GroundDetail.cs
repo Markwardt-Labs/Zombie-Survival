@@ -56,16 +56,37 @@ public enum GroundMark
 
     /// <summary>A long crack.</summary>
     LongCrack,
+
+    /// <summary>A crosswalk drawn as two rails with rungs.</summary>
+    LadderCrosswalk,
+
+    /// <summary>A dark scar of fresh asphalt over a repair.</summary>
+    AsphaltPatch,
+
+    /// <summary>A shiny oil stain.</summary>
+    OilStain,
+
+    /// <summary>Two curved tire marks.</summary>
+    SkidMarks,
+
+    /// <summary>A striped speed hump across a lane.</summary>
+    SpeedHump,
+
+    /// <summary>Hopscotch squares in chalk.</summary>
+    ChalkHopscotch,
+
+    /// <summary>Broken glass on the ground.</summary>
+    BrokenGlass,
 }
 
 /// <summary>Painters of the street detail layered on the ground: sidewalk and curb styles and the flat marks. Plain CPU painting that touches no texture, so it can run on a worker thread.</summary>
 public static class GroundDetail
 {
     /// <summary>The number of sidewalk styles, style 0 being the original slabs.</summary>
-    public static readonly int SidewalkStyles = 7;
+    public static readonly int SidewalkStyles = 12;
 
     /// <summary>The number of curb styles, style 0 being the original grey curb.</summary>
-    public static readonly int CurbStyles = 5;
+    public static readonly int CurbStyles = 8;
 
     /// <summary>Gets the name of a sidewalk style, for galleries.</summary>
     public static string SidewalkName(int style)
@@ -77,12 +98,22 @@ public static class GroundDetail
             3 => "poured",
             4 => "boardwalk",
             5 => "cobbles",
-            _ => "wet",
+            6 => "wet",
+            7 => "herringbone",
+            8 => "flagstone",
+            9 => "mossy slabs",
+            10 => "cracked",
+            _ => "checker",
         };
 
     /// <summary>Paints a 32 x 32 tiling sidewalk of a style from 1 to <see cref="SidewalkStyles"/> minus one.</summary>
     public static PixelCanvas Sidewalk(int style)
     {
+        if (style >= 7)
+        {
+            return GroundDetailMore.Sidewalk(style);
+        }
+
         RandomNumberGenerator r = StreetPalette.Random(900 + style);
         PixelCanvas c = new(32, 32);
         switch (style)
@@ -121,6 +152,9 @@ public static class GroundDetail
             1 => (StreetPalette.Hex(0xd8b830), StreetPalette.Hex(0xb89a20), 16),
             2 => (StreetPalette.Hex(0x9a9aa2), StreetPalette.Hex(0x6e6c72), 11),
             3 => (StreetPalette.Hex(0xb83a30), StreetPalette.Hex(0x962a26), 16),
+            5 => (StreetPalette.Hex(0xc4a478), StreetPalette.Hex(0x9a7e58), 16),
+            6 => (StreetPalette.Hex(0x8a8a8c), StreetPalette.Hex(0x5e5c60), 13),
+            7 => (StreetPalette.Hex(0x8e9a8a), StreetPalette.Hex(0x66705f), 16),
             _ => (StreetPalette.Hex(0xa8a8b0), StreetPalette.Hex(0x7a7a84), 16),
         };
         for (int x = 0; x < 32; x++)
@@ -148,13 +182,21 @@ public static class GroundDetail
             c.Put(joint % 32, y, StreetPalette.Hex(0x4a4a54));
         }
 
-        if (style == 4)
+        if (style is 4 or 6)
         {
             for (int i = 0; i < 3; i++)
             {
                 int x = r.RandiRange(3, 26);
                 c.Rect(x, 4, r.RandiRange(3, 5), 4, StreetPalette.Hex(0x2c2c36));
                 c.Rect(x + 1, 3, 2, 1, StreetPalette.Hex(0x9a9aa2));
+            }
+        }
+
+        if (style == 7)
+        {
+            for (int i = 0; i < 18; i++)
+            {
+                c.Put(r.RandiRange(1, 31), r.RandiRange(1, 5), r.Randf() < 0.5f ? StreetPalette.Hex(0x4a6a3a) : StreetPalette.Hex(0x5a7a42));
             }
         }
 
@@ -172,6 +214,11 @@ public static class GroundDetail
     /// <summary>Paints one flat mark; the painted size differs per mark.</summary>
     public static PixelCanvas Mark(GroundMark mark)
     {
+        if (mark >= GroundMark.LadderCrosswalk)
+        {
+            return GroundDetailMore.Mark(mark);
+        }
+
         RandomNumberGenerator r = StreetPalette.Random(1200 + (int)mark);
         Color white = new(0.84f, 0.82f, 0.76f);
         Color yellow = new(0.82f, 0.68f, 0.16f);

@@ -57,7 +57,7 @@ public partial class GameWorld
 
         reloading = true;
         reloadProgress = 0f;
-        reloadSeconds = spec.Reload;
+        reloadSeconds = spec.Reload * SkillRules.ReloadTime(Skills.Level(SkillKind.Marksmanship));
         reloadSlot = Local.Bag.HeldSlot;
         reloadMidSounded = false;
         Local.Busy = true;
@@ -183,7 +183,8 @@ public partial class GameWorld
 
         lastShots[attacker] = now;
         float facing = right ? 1f : -1f;
-        float range = spec.Range * ModRules.Range(mods);
+        int marksmanship = SkillsOf(attacker).Level(SkillKind.Marksmanship);
+        float range = spec.Range * ModRules.Range(mods) * SkillRules.RangeFactor(marksmanship);
         List<ZombieActor> zombies = ZombieList(zone).Where(z => z.Targetable).ToList();
         List<HostileActor> hostiles = HostilesInZone(zone).Where(h => h.Alive && Hostiles.ContainsKey(h.Id)).ToList();
         List<ShotTarget> targets = [];
@@ -203,7 +204,7 @@ public partial class GameWorld
         Vector2 end = new(position.X + (facing * range), muzzle.Y);
         foreach (ShotHit hit in hits)
         {
-            float dealt = hit.Damage * spawnRandom.Range(0.9f, 1.1f);
+            float dealt = hit.Damage * spawnRandom.Range(0.9f, 1.1f) * SkillRules.RangedDamage(marksmanship);
             Vector2 impulse = new(facing * knock, 0f);
             if (hit.Id < zombies.Count)
             {
@@ -238,6 +239,19 @@ public partial class GameWorld
         if ((end.X - muzzle.X) * facing < 0f)
         {
             end = muzzle;
+        }
+
+        if (hits.Count > 0)
+        {
+            HostGrantXp(attacker, SkillKind.Marksmanship, SkillRules.ShotXp * hits.Count);
+            for (int i = 0; i < hits.Count; i++)
+            {
+                if (RangedRules.Recovered(spec.Ammo, SkillRules.RecoveryBonus(marksmanship), spawnRandom.Float()))
+                {
+                    SendGrant(attacker, spec.Ammo, 1);
+                    CountLiving("recovered");
+                }
+            }
         }
 
         BroadcastShot(attacker, zone, muzzle, end, spec.Id);

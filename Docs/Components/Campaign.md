@@ -69,3 +69,11 @@ Watchtower (`WatchRules`: the journal map lists, as words only, how thick the de
 ## Fourth wave
 
 `ItemCatalogFourth` adds 29 items (4 thrown weapons, 2 bows and arrows, 2 traps, 4 melee weapons, 3 kits, 13 remedies, drinks and meals) and 28 recipes. Loot takes weight from older minor entries at the same place in the table (`LootTable.InPlace`), never materials. Three optional projects (outside `EconomyPlan` pacing): Trap Shed (needs the Workbench; two more traps per player), Hearth Room (needs the Kitchen; hot cups and meals last half again as long, `ProjectGoods.HearthFactor`) and Dressing Station (needs the Infirmary; a cut bleeds a third less time). `WeatherRules` holds what weather does to fire, noise and a hot or cold drink.
+
+## Fifth wave
+
+Three more optional projects: Forge (Parts; recipes for heavy melee and armor), Loom (Materials; quilted and fire coats) and Courier Post (Communications; one more job slot and a day longer on jobs). `Forge` and `Loom` recipes play their own crafting sounds.
+
+## Optional projects of the sixth wave
+
+Ten comfort projects each change one number through `ProjectGoods`: Apiary (honey), Root Cellar (beans), Whetstone Bench (melee wear), Armor Rack (armor wear), Apothecary Shelf (medicine heals a tenth more), Training Dummy (skill experience), Lantern Rack (flashlight burn), Floodlights (defense +2 and smaller night raids), Market Stall (strangers stay longer) and Rest Cots (bedroll heals more). Three more have `PostVictory` set and stay hidden and blocked until the beacon is won: Farm Expansion (more beans and herbs), Radio Network (strangers and traders come more often and a radio blip announces them) and Garrison (`GarrisonRules`: a rank for every four raids held, up to Marshal, each rank adds one defense). `NightRules` makes a night raid up to 12 percent bigger against a bare base and 12 percent smaller against a defense of 20, a tenth smaller again with floodlights. `SpecialistEffects`: a scientist adds 8 percent to medicine, a demolitions expert one defense and a scout a quarter longer stranger visits.

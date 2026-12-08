@@ -23,6 +23,7 @@ public sealed partial class ZoneView
             glow.Apply(rig);
         }
 
+        UpdateWindowLights(rig);
     }
 
     /// <summary>Scrolls the sky and skyline layers for the camera's centre x, so the farther layers move slower than the street.</summary>

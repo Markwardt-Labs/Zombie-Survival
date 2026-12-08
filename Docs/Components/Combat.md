@@ -59,3 +59,14 @@ Melee mods travel with an attack as `bat+sharpened` (`ModRules.Encode`).
 - Melee effects (`WeaponEffectRules`): boning knife and bicycle chain cut (the zombie bleeds, sometimes to death), quarterstaff and iron mace stagger (less often for tough zombies, half as long for an elite, never for a hive mother). A cut and a bleed stack by the stronger rate and the longer time, at most 4 a second.
 - Bleeding (`VitalState`, `VitalRules`): rippers, stalkers and a few others leave a bleed on the player (1.4 a second for 7 s, 4 percent shorter per Medicine level). A bandage, gauze, pressure dressing, tourniquet, iodine or medkit stops it, clotting powder keeps a wound from starting one for 90 s. Hot cocoa warms, chicken soup and moonshine steady (12 percent less damage), willow tea mends, salt tablets and glucose give a second wind. Only a bleed shows in the interface; the rest are felt. The state is local to a machine and not saved.
 - Kits: quick patch, repair kit and master kit repair weapons by 20, the usual and 80 percent; patch kit and tailor kit mend armor (`FieldRules.KitShare`).
+
+## Fifth wave
+
+- Recovery: after a hit an arrow, bolt, sling stone or thrown blade can return to the shooter's bag (`ThrowRules.RecoveryChance`, `RangedRules.RecoveryChance`; knife 50 percent, axe 60, javelin 45, darts 35, arrow 40, bolt 30, stone 50, plus Marksmanship). The host grants it with the usual item grant, so it is the same on every peer.
+- Slingshot (11 damage, range 190, silent, one stone, ammo `slingstone`), darts (7, bleed) and cast net (roots up to two for 3 s) join the ranged and thrown lists.
+- Melee: billhook (bleeds), stun prod (staggers, "zap"), sap (short stagger), falchion (bleeds), felling axe (staggers). Armor: quilted coat, welding mask (head), scrap cuirass and fire coat (body). Warpick, stun prod, scrap cuirass and slingstone are made at the base only.
+- Stealth by night (`StealthRules`, `GameWorld.StealthFactor`): the range the dead notice a player scales by crouching (0.6), standing still (0.9), outdoor darkness (0.9), a lit flashlight (1.25) and a fire or lamp (1.15).
+
+## Sixth wave kit
+
+Scythe (wide, slow, bleeding), pick handle (quick, staggers) and bolt cutters (open locks faster than a crowbar) as melee kit; leather apron (body 0.11), pot helm (head 0.13) and ring vest (body 0.21) as armor. A Whetstone Bench spares melee wear and an Armor Rack scales armor wear through `ArmorRules.Absorb`.

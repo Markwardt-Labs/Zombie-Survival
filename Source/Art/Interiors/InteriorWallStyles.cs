@@ -25,6 +25,18 @@ internal static class InteriorWallStyles
         Stone,
         Plates,
         Planks,
+        Plaid,
+        Trellis,
+        Zigzag,
+        Scallop,
+        Beadboard,
+        Shiplap,
+        RaisedPanel,
+        ChairRail,
+        TileBorder,
+        Stucco,
+        Herringbone,
+        Frieze,
     }
 
     private static readonly int[][] walls =
@@ -69,7 +81,7 @@ internal static class InteriorWallStyles
         int key = InteriorSurfaces.Mix((int)room, InteriorSurfaces.Mix(look.Wall, ((int)look.Group * 8) + (int)look.Wear));
         RandomNumberGenerator r = InteriorPalette.Random(key, 17);
         Treatment[] options = Options(room, look.Group);
-        Treatment treatment = options[look.Wall % options.Length];
+        Treatment treatment = TreatmentOf(room, look.Group, look.Wall);
         int pal = ((look.Wall / options.Length) + look.Wall + (int)look.Group) % walls.Length;
         int[] colors = walls[pal];
         Color wall = InteriorPalette.Hex(colors[0]);
@@ -151,6 +163,42 @@ internal static class InteriorWallStyles
             case Treatment.Plates:
                 InteriorWalls.Plates(c, r);
                 break;
+            case Treatment.Plaid:
+                InteriorWallExtras.Plaid(c, wall.Shadowed(0.04f), accent, r);
+                break;
+            case Treatment.Trellis:
+                InteriorWallExtras.Trellis(c, wall, accent.Highlighted(0.08f), r);
+                break;
+            case Treatment.Zigzag:
+                InteriorWallExtras.Zigzag(c, wall.Shadowed(0.06f), accent.Highlighted(0.12f), r);
+                break;
+            case Treatment.Scallop:
+                InteriorWallExtras.Scallop(c, wall, accent, r);
+                break;
+            case Treatment.Beadboard:
+                InteriorWallExtras.Beadboard(c, wall.Highlighted(0.1f), r);
+                break;
+            case Treatment.Shiplap:
+                InteriorWallExtras.Shiplap(c, wall.Mixed(grey, 0.3f), r);
+                break;
+            case Treatment.RaisedPanel:
+                InteriorWallExtras.RaisedPanel(c, wall, wood.Mid, r);
+                break;
+            case Treatment.ChairRail:
+                InteriorWallExtras.ChairRail(c, wall.Highlighted(0.1f), dado.Mid.Mixed(accent, 0.4f), r);
+                break;
+            case Treatment.TileBorder:
+                InteriorWallExtras.TileBorder(c, wall.Highlighted(0.06f), tile, accent.Shadowed(0.1f), r);
+                break;
+            case Treatment.Stucco:
+                InteriorWallExtras.Stucco(c, wall.Mixed(grey, 0.2f), r);
+                break;
+            case Treatment.Herringbone:
+                InteriorWallExtras.Herringbone(c, InteriorPalette.Hex(bricks[pal % bricks.Length]), r);
+                break;
+            case Treatment.Frieze:
+                InteriorWallExtras.Frieze(c, wall, accent.Shadowed(0.15f), r);
+                break;
             default:
                 InteriorWalls.Planks(c, 6, 90, wood, r);
                 break;
@@ -170,8 +218,43 @@ internal static class InteriorWallStyles
     internal static string Describe(RoomType room, SurfaceGroup group, int variant)
     {
         Treatment[] options = Options(room, group);
-        return $"{options[variant % options.Length]}:{((variant / options.Length) + variant + (int)group) % walls.Length}";
+        return $"{TreatmentOf(room, group, variant)}:{((variant / options.Length) + variant + (int)group) % walls.Length}";
     }
+
+    private static Treatment TreatmentOf(RoomType room, SurfaceGroup group, int variant)
+    {
+        if (variant < InteriorSurfaces.BaseVariants)
+        {
+            Treatment[] options = Options(room, group);
+            return options[variant % options.Length];
+        }
+
+        Treatment[] extra = ExtraOptions(room, group);
+        return extra[(variant - InteriorSurfaces.BaseVariants) % extra.Length];
+    }
+
+    private static Treatment[] ExtraOptions(RoomType room, SurfaceGroup group)
+        => room switch
+        {
+            RoomType.Kitchen => [Treatment.TileBorder, Treatment.Beadboard, Treatment.Shiplap, Treatment.Herringbone, Treatment.ChairRail, Treatment.Frieze],
+            RoomType.Laundry => [Treatment.TileBorder, Treatment.Shiplap, Treatment.Stucco, Treatment.Beadboard],
+            RoomType.Bathroom => [Treatment.TileBorder, Treatment.Beadboard, Treatment.Scallop, Treatment.ChairRail],
+            RoomType.Medical => [Treatment.TileBorder, Treatment.ChairRail, Treatment.Stucco, Treatment.Frieze],
+            RoomType.Classroom => [Treatment.ChairRail, Treatment.Frieze, Treatment.Beadboard, Treatment.RaisedPanel],
+            RoomType.Sanctuary or RoomType.Manor => [Treatment.RaisedPanel, Treatment.Trellis, Treatment.Stucco, Treatment.Zigzag, Treatment.ChairRail],
+            RoomType.Storage or RoomType.Garage or RoomType.Workshop or RoomType.Cell or RoomType.Vault => [Treatment.Shiplap, Treatment.Stucco, Treatment.Herringbone, Treatment.Beadboard],
+            RoomType.Bar => [Treatment.Herringbone, Treatment.RaisedPanel, Treatment.Zigzag, Treatment.Plaid, Treatment.Shiplap],
+            RoomType.Library => [Treatment.RaisedPanel, Treatment.Trellis, Treatment.Plaid, Treatment.ChairRail, Treatment.Scallop],
+            RoomType.Dining => [Treatment.RaisedPanel, Treatment.Trellis, Treatment.Scallop, Treatment.ChairRail, Treatment.Zigzag],
+            _ => group switch
+            {
+                SurfaceGroup.Shop => [Treatment.Zigzag, Treatment.Stucco, Treatment.Herringbone, Treatment.Frieze, Treatment.Beadboard, Treatment.ChairRail],
+                SurfaceGroup.Work => [Treatment.RaisedPanel, Treatment.Zigzag, Treatment.ChairRail, Treatment.Frieze, Treatment.Stucco],
+                SurfaceGroup.Industry => [Treatment.Shiplap, Treatment.Stucco, Treatment.Herringbone, Treatment.Frieze],
+                SurfaceGroup.Civic => [Treatment.ChairRail, Treatment.Beadboard, Treatment.Frieze, Treatment.RaisedPanel, Treatment.Stucco],
+                _ => [Treatment.Plaid, Treatment.Trellis, Treatment.Scallop, Treatment.Beadboard, Treatment.ChairRail, Treatment.RaisedPanel, Treatment.Zigzag, Treatment.Shiplap],
+            },
+        };
 
     private static Treatment[] Options(RoomType room, SurfaceGroup group)
         => room switch
@@ -203,8 +286,8 @@ internal static class InteriorWallStyles
     private static (int Crown, int Base, Color CrownColor, Color BaseColor) TrimFor(Treatment treatment, int pal, int variant)
     {
         bool industrial = treatment is Treatment.Concrete or Treatment.Block or Treatment.Corrugated or Treatment.Plates or Treatment.Stone;
-        bool dark = treatment is Treatment.WoodPanel or Treatment.BrickBoard or Treatment.Damask or Treatment.Planks;
-        bool tiled = treatment is Treatment.TileFull or Treatment.TileHalf;
+        bool dark = treatment is Treatment.WoodPanel or Treatment.BrickBoard or Treatment.Damask or Treatment.Planks or Treatment.RaisedPanel;
+        bool tiled = treatment is Treatment.TileFull or Treatment.TileHalf or Treatment.TileBorder;
         if (industrial)
         {
             return (3, 3, InteriorPalette.Hex(0x4a4e56), InteriorPalette.Hex(0x5a5e62));

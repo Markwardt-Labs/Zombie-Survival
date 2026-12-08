@@ -33,7 +33,7 @@ public static class EncounterRegistry
         new CyclistEncounter(),
         new NightWatcherEncounter(),
         new BleedingEncounter(),
-    }.ToDictionary(e => e.Kind);
+    }.Concat(FoundEncounter.Fifth()).Concat(FoundEncounter.Sixth()).ToDictionary(e => e.Kind);
 
     /// <summary>Gets every kind of encounter.</summary>
     public static IReadOnlyCollection<IEncounter> All => all.Values;

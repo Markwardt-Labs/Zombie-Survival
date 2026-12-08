@@ -269,6 +269,36 @@ public class ArtRoundThreeTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void WoundMarksFollowTheTorsoOfEveryFrameWithinTheDriftLimit()
+    {
+        ActorSprite sprite = new();
+        sprite.SetFrames(ArtLibrary.Zombie(ZombieKind.Brute, 0));
+        sprite.SetWounds(0.1f, 11);
+        List<Sprite2D> marks = sprite.GetChildren().OfType<Sprite2D>().Where(s => s.Centered && s.Texture?.GetWidth() is > 0 and < 10 && s.Position.Y < -4).ToList();
+        marks.Count.ShouldBe(3);
+        Vector2[] idle = marks.Select(m => m.Position).ToArray();
+        bool moved = false;
+        foreach (AnimClip clip in new[] { AnimClip.Walk, AnimClip.Attack, AnimClip.Hurt })
+        {
+            for (int step = 0; step < 8; step++)
+            {
+                sprite.Play(clip, true);
+                sprite.Step(step * 0.07f);
+                for (int i = 0; i < marks.Count; i++)
+                {
+                    Vector2 shift = marks[i].Position - idle[i];
+                    MathF.Abs(shift.X).ShouldBeLessThanOrEqualTo(WoundArt.MaxDrift + 1f);
+                    MathF.Abs(shift.Y).ShouldBeLessThanOrEqualTo(WoundArt.MaxDrift + 1f);
+                    moved |= shift != Vector2.Zero;
+                }
+            }
+        }
+
+        moved.ShouldBeTrue();
+        sprite.Free();
+    }
+
+    [Test]
     public void TwoWheelersHaveSixLooksInEveryPaint()
     {
         foreach (string id in new[] { "bicycle", "bike_wreck", "scooter", "motorcycle" })

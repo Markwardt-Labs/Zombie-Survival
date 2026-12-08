@@ -5,6 +5,9 @@ public static class ArtLibrary
 {
     private static readonly object gate = new();
 
+    /// <summary>Gets the pool all background painting runs on.</summary>
+    public static WorkerPool Workers => WorkerPool.Art;
+
     private static readonly Dictionary<string, FigureFrames> figures = [];
 
     private static readonly ConcurrentDictionary<string, Lazy<FacadeInfo>> facades = [];
@@ -47,7 +50,7 @@ public static class ArtLibrary
                         groundJob = null;
                     }
 
-                    ground = BuildGround((job?.GetAwaiter().GetResult() ?? GroundArt.Paint(1)).Upload());
+                    ground = BuildGround((WorkerPool.Taken(job) ?? GroundArt.Paint(1)).Upload());
                 }
             }
 
@@ -80,6 +83,7 @@ public static class ArtLibrary
                     Skyline = [.. images[i].Take(3).Select(image => (Texture2D)ImageTexture.CreateFromImage(image))],
                     Horizon = ImageTexture.CreateFromImage(images[i][3]),
                     Clouds = ImageTexture.CreateFromImage(images[i][4]),
+                    Backdrop = images[i].Length > 5 ? ImageTexture.CreateFromImage(images[i][5]) : sky.Backdrop,
                 })];
             }
 
@@ -89,12 +93,16 @@ public static class ArtLibrary
         return skies;
     }
 
+    /// <summary>Returns whether <see cref="Skies"/> is cheap now: the district's skies are built or their background paint has finished. Main thread only.</summary>
+    public static bool SkiesReady(District district)
+        => districtSkies.ContainsKey(district) || (skylineJobs.TryGetValue(district, out Lazy<Image[][]>? job) && job.IsValueCreated);
+
     /// <summary>Starts painting the skyline, horizon and clouds of a district in the background; <see cref="Skies"/> then waits for it. Safe on any thread.</summary>
     public static void PrepareSkies(District district)
-        => Task.Run(() => SkylinePaint(district).Value);
+        => Workers.Run(() => SkylinePaint(district).Value);
 
     private static Lazy<Image[][]> SkylinePaint(District district)
-        => skylineJobs.GetOrAdd(district, d => new Lazy<Image[][]>(() => [.. Enum.GetValues<SkyPhase>().Select(phase => GroundSky.DistrictSky(1, phase, d))]));
+        => skylineJobs.GetOrAdd(district, d => new Lazy<Image[][]>(() => [.. Enum.GetValues<SkyPhase>().Select(phase => (Image[])[.. GroundSky.DistrictSky(1, phase, d), .. GroundSky.DistrictBackdrop(1, phase, d)])]));
 
     /// <summary>Starts painting the ground textures in the background.</summary>
     public static void PrepareGround()
@@ -104,7 +112,7 @@ public static class ArtLibrary
         {
             if (ground == null && groundJob == null)
             {
-                groundJob = Task.Run(() => Traced("art ground paint", () => GroundArt.Paint(1)));
+                groundJob = Workers.Run(() => Traced("art ground paint", () => GroundArt.Paint(1)));
             }
         }
     }
@@ -168,11 +176,11 @@ public static class ArtLibrary
 
     /// <summary>Starts painting the facade of a building on a worker thread; <see cref="Facade"/> then waits for it. Safe on any thread.</summary>
     public static void PrepareFacade(BuildingInfo building)
-        => Task.Run(() => Facade(building));
+        => Workers.Run(() => Facade(building));
 
     /// <summary>Starts painting the manor exterior on a worker thread; <see cref="ManorExterior"/> then waits for it. Safe on any thread.</summary>
     public static void PrepareManorExterior(int seed)
-        => Task.Run(() => ManorExterior(seed));
+        => Workers.Run(() => ManorExterior(seed));
 
     /// <summary>Returns the manor exterior; the painting is safe on a worker thread and its textures are made on the main thread as they are used.</summary>
     public static ManorArt ManorExterior(int seed)
@@ -202,12 +210,12 @@ public static class ArtLibrary
     }
 
     public static Texture2D Prop(PropDef def, int seed)
-        => def.Id.StartsWith("manor_", StringComparison.Ordinal) ? ManorProp(def.Id) : Cached(PropArt(def, seed));
+        => IsFixedManorProp(def.Id) ? ManorProp(def.Id) : Cached(PropArt(def, seed));
 
     /// <summary>Starts painting a room prop in the background.</summary>
     public static void PrepareProp(PropDef def, int seed)
     {
-        if (!def.Id.StartsWith("manor_", StringComparison.Ordinal))
+        if (!IsFixedManorProp(def.Id))
         {
             Prepare(PropArt(def, seed));
         }
@@ -306,6 +314,14 @@ public static class ArtLibrary
     public static Texture2D Keycap(string label)
         => Cached(($"kc{label}", () => KeycapArt.Paint(label)));
 
+    /// <summary>Returns the name plate that floats over another player (see <see cref="NameTagArt"/>).</summary>
+    public static Texture2D NameTag(string name)
+        => Cached(($"nt{NameTagArt.TextOf(name)}:{NameTagArt.AccentOf(name).ToHtml()}", () => NameTagArt.Paint(name)));
+
+    // The older manor pieces are painted by ManorInside, the fifth round manor pieces go through the ordinary prop painters.
+    private static bool IsFixedManorProp(string id)
+        => id.StartsWith("manor_", StringComparison.Ordinal) && !SixthDecor.Painters.ContainsKey(id);
+
     private static Texture2D ManorProp(string id)
         => id switch
         {
@@ -371,7 +387,7 @@ public static class ArtLibrary
         {
             ZombieKind drawn = ZombieRoster.LookKind(kind);
             FigureKind figureKind = Enum.Parse<FigureKind>(drawn.ToString());
-            FigureLook look = ZombieOutfits.Dress(FigureLook.RandomZombie(figureKind, (ZombieOutfits.LookOf(variant) * 977) + 13), ZombieOutfits.Wears(drawn) ? ZombieOutfits.OutfitOf(variant) : 0);
+            FigureLook look = ZombieOutfits.Dress(FigureLook.RandomZombie(figureKind, (ZombieOutfits.LookOf(variant) * 977) + 13), ZombieOutfits.Wears(drawn) ? ZombieOutfits.OutfitOf(variant) : 0) with { Build = ZombieOutfits.BuildOf(variant, drawn), Torn = ZombieOutfits.TornOf(variant, drawn) };
             return Traced($"art zombie {kind}", () => FigureSheet.Paint(look, FigureWeapon.None));
         }
     );
@@ -402,7 +418,7 @@ public static class ArtLibrary
             });
         }
 
-        return new FacadeInfo { Painted = result, DoorCenterX = result.DoorCenterX, DoorWidth = result.DoorWidth, Name = result.Name, Openings = result.Openings, Floors = result.Floors, DoorOpening = result.DoorOpening };
+        return new FacadeInfo { Painted = result, DoorCenterX = result.DoorCenterX, DoorWidth = result.DoorWidth, Name = result.Name, Openings = result.Openings, Floors = result.Floors, DoorOpening = result.DoorOpening, SignArea = result.SignArea };
     }
 
     private static FigureFrames Figure(string key, Func<FigureSheet.Painted> paint)
@@ -418,7 +434,7 @@ public static class ArtLibrary
             figureJobs.Remove(key, out job);
         }
 
-        FigureSheet.Painted painted = job?.GetAwaiter().GetResult() ?? paint();
+        FigureSheet.Painted painted = WorkerPool.Taken(job) ?? paint();
         using (StartupTrace.Begin("art upload figure"))
         {
             frames = Convert(painted.Upload());
@@ -434,7 +450,7 @@ public static class ArtLibrary
         {
             if (!figures.ContainsKey(key) && !figureJobs.ContainsKey(key))
             {
-                figureJobs[key] = Task.Run(paint);
+                figureJobs[key] = Workers.Run(paint);
             }
         }
     }
@@ -463,7 +479,7 @@ public static class ArtLibrary
         PixelCanvas canvas;
         using (StartupTrace.Begin($"art {art.Key}"))
         {
-            canvas = job?.GetAwaiter().GetResult() ?? art.Paint();
+            canvas = WorkerPool.Taken(job) ?? art.Paint();
             texture = canvas.ToTexture();
         }
 
@@ -479,7 +495,7 @@ public static class ArtLibrary
         {
             if (!textures.ContainsKey(art.Key) && !canvasJobs.ContainsKey(art.Key))
             {
-                canvasJobs[art.Key] = Task.Run(art.Paint);
+                canvasJobs[art.Key] = Workers.Run(art.Paint);
             }
         }
     }
@@ -601,7 +617,7 @@ public static class ArtLibrary
 
     /// <summary>Starts painting the building at the end of a street on a worker thread. Safe on any thread.</summary>
     public static void PrepareStreetEndBuilding(StreetEndSpec spec)
-        => Task.Run(() => StreetEndBuilding(spec));
+        => Workers.Run(() => StreetEndBuilding(spec));
 
     /// <summary>Starts painting a back wall tile of a street in the background.</summary>
     public static void PrepareAlleyWall(int seed)

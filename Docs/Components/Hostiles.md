@@ -34,3 +34,13 @@ The Looter band world event (group 3, Midtown on) leaves a wrecked vehicle and a
 ## Howler and Ripper
 
 Zombie kinds 18 and 19 reuse the Screamer and Walker figures with a tint and an outfit (`ZombieRoster.LookKind`, `Tint`, `OutfitOf`). The Howler keeps its distance (standoff 170) and howls again and again while it sees a player; each howl calls the zombies around it (`ZombieActor`). The Howler appears in Downtown and Old Town, rarely, and as a hunt target. The Ripper (Waterfront and Old Town, rarely) is fast, wears an apron and its blows leave a bleed (80 percent). Both are counted by `PlayStat.HowlersKilled` and `RippersKilled` and join the complete collection feat.
+
+## Prowler and Sludge
+
+Zombie kinds 20 and 21 reuse the Runner and Walker figures with a tint and an outfit. The Prowler (health 30, speed 112, detect 250, group 3 and later in Downtown, Waterfront and Old Town) sees much farther at night and is dull by day, and its claws bleed. The Sludge (health 84, speed 46, 40 percent resist, group 3 and later in Medical and Industrial) poisons like the Drowned and leaves an acid puddle when it dies.
+
+Behaviours that apply to every kind (`ZombieBehaviorRules`): zombies lured by a noise pull in neighbours within 110 px (pack follow, 55 percent each); they shy from fires within 90 px while wandering; they wander more and faster at night; a zombie below 40 percent health is noticed up to 35 percent farther (wound scent); a hammered door alerts the dead within 240 px for 6 s (at most once in 4 s); and each kind has its own notice factor (`KindNotice`).
+
+## Lurker, rotter and mauler
+
+Lurker (40 health, fast, waits motionless in the dark until a player comes close), rotter (58 health, slow, its blows leave sickness) and mauler (105 health, hard slow swings, resists half). They are appended to `ZombieKind` and join the district pools (Downtown, Waterfront and Old Town lurkers, Medical and Industrial rotters, Military and Industrial maulers). Kills count in `PlayStat` for the achievements.

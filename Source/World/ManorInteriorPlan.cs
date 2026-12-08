@@ -30,6 +30,11 @@ public static class ManorInteriorPlan
         Furnish(upper, random, 0, [("manor_map", 140, 14, (int)ManorSpecial.Ledger, false), ("manor_bookcase", 60, 12, 0, false), ("manor_bookcase", 230, 12, 0, false), ("manor_bookcase", 290, 12, 0, false), ("picture", 190, 0, 0, false)]);
         Furnish(upper, random, 420, [("manor_bed", 120, 18, (int)ManorSpecial.Bed, false), ("manor_bed", 420, 18, (int)ManorSpecial.Bed, true), ("manor_armchair", 270, 80, 0, false), ("rug", 270, 100, 0, false), ("picture", 190, 0, 0, false)]);
         Furnish(upper, random, 940, [("manor_workbench", 270, 14, (int)ManorSpecial.Workbench, false), ("crate_stack", 360, 70, 0, false), ("picture", 330, 0, 0, false)]);
+        // The fifth round furnishing uses a random of its own so the rooms above are placed as before.
+        SeededRandom extra = SeededRandom.From(building.Seed, 20);
+        Furnish(ground, extra, 980, [("manor_grand_piano", 110, 14, 0, false), ("manor_palm_stand", 440, 22, 0, false)]);
+        Furnish(ground, extra, 0, [("manor_wine_cask", 340, 14, 0, true)]);
+        Furnish(upper, extra, 0, [("manor_globe_stand", 365, 20, 0, false)]);
         AddWindows(ground, (GateSide.South, 530, WindowKind.Wide), (GateSide.South, 870, WindowKind.Wide), (GateSide.South, 110, WindowKind.Medium), (GateSide.West, ZoneInfo.FloorTop + 90, WindowKind.Medium), (GateSide.South, 1210, WindowKind.Medium), (GateSide.East, ZoneInfo.FloorTop + 90, WindowKind.Medium));
         AddWindows(upper, (GateSide.North, 110, WindowKind.Tall), (GateSide.West, ZoneInfo.FloorTop + 90, WindowKind.Medium), (GateSide.North, 690, WindowKind.Wide), (GateSide.North, 1090, WindowKind.Medium), (GateSide.East, ZoneInfo.FloorTop + 90, WindowKind.Medium));
     }

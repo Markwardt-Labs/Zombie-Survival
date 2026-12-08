@@ -105,7 +105,7 @@ internal static class SkyClouds
                     continue;
                 }
 
-                Put(data, cx - (rowLength / 2) + x + offset, cy + row, Lit(style, cy + row, row == thick - 1 ? 1f : 0f, smog));
+                Put(data, cx - (rowLength / 2) + x + offset, cy + row, Lit(style, cy + row, row == thick - 1 ? 0.55f : row >= thick / 2 ? 0.25f : 0f, smog));
             }
         }
     }

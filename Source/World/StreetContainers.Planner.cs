@@ -333,7 +333,14 @@ public static partial class StreetContainers
                 {
                     int x = cx + dx;
                     int y = cy + dy;
-                    if (x >= 0 && y >= 0 && x < columns && y < rows && large.Contains(label[(y * columns) + x]))
+                    if (x < 0 || y < 0 || x >= columns || y >= rows || !large.Contains(label[(y * columns) + x]))
+                    {
+                        continue;
+                    }
+
+                    // Beside a large area only counts when a body can step from the point to that cell, not across a wall of props.
+                    Vector2 centre = zone.Floor.Position + new Vector2((x + 0.5f) * cell, (y + 0.5f) * cell);
+                    if ((dx == 0 && dy == 0) || Clear(zone, (point + centre) / 2f))
                     {
                         return true;
                     }

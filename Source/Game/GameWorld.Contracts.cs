@@ -122,6 +122,7 @@ public partial class GameWorld
             Outposts = outposts,
             Destinations = destinations,
             CanDefend = Campaign.Base >= 0 && Campaign.Threat() > 0,
+            ExtraDays = ProjectGoods.CourierDays(Campaign.HasProject(BaseProjects.CourierPost)),
         };
     }
 
@@ -186,7 +187,7 @@ public partial class GameWorld
                 continue;
             }
 
-            changed |= job.Kind switch
+            changed |= job.Mechanic switch
             {
                 ContractKind.Survey => CheckSurvey(job),
                 ContractKind.Hunt => CheckHunt(job),
@@ -308,17 +309,17 @@ public partial class GameWorld
                 continue;
             }
 
-            if (job.Kind == ContractKind.Clear && job.District == district)
+            if (job.Mechanic == ContractKind.Clear && job.District == district)
             {
                 job.Progress++;
                 contractsDirty = true;
             }
-            else if (job.Kind == ContractKind.Sweep && job.District == district && City.Zones[zombie.Zone].IsRoom)
+            else if (job.Mechanic == ContractKind.Sweep && job.District == district && City.Zones[zombie.Zone].IsRoom)
             {
                 job.Progress++;
                 contractsDirty = true;
             }
-            else if (job.Kind == ContractKind.Hunt && hunted.TryGetValue(job.Id, out int id) && id == zombie.Id)
+            else if (job.Mechanic == ContractKind.Hunt && hunted.TryGetValue(job.Id, out int id) && id == zombie.Id)
             {
                 job.Progress = 1;
                 contractsDirty = true;
@@ -329,7 +330,7 @@ public partial class GameWorld
     /// <summary>Tells the contracts that a raid ended without the base being breached (host only).</summary>
     private void HostContractRaidHeld()
     {
-        foreach (Contract job in Contracts.Active.Where(c => c.Kind == ContractKind.Defend && !c.Ready))
+        foreach (Contract job in Contracts.Active.Where(c => c.Mechanic == ContractKind.Defend && !c.Ready))
         {
             job.Progress = 1;
             contractsDirty = true;
@@ -338,6 +339,7 @@ public partial class GameWorld
 
     private void HostContractAction(int peer, string action, int id, string payItem, int payCount)
     {
+        Contracts.Slots = ProjectGoods.JobSlots(Campaign.HasProject(BaseProjects.CourierPost));
         Contract? job = action == "accept" ? Contracts.Find(id) : Contracts.FindActive(id);
         bool done = false;
         switch (action)
@@ -358,17 +360,17 @@ public partial class GameWorld
             case "turnin" when job != null && (ContractRules.CarriesItems(job.Kind) ? payItem == job.Item && payCount >= job.Count : job.Ready):
                 done = TurnInContract(peer, job);
                 break;
-            case "deliver" when job is { Kind: ContractKind.Deliver, Ready: false } && payItem == job.Item && payCount >= job.Count:
+            case "deliver" when job is { Mechanic: ContractKind.Deliver, Ready: false } && payItem == job.Item && payCount >= job.Count:
                 job.Progress = 1;
                 done = true;
                 break;
-            case "recover" when job is { Kind: ContractKind.Recover, Ready: false }:
+            case "recover" when job is { Mechanic: ContractKind.Recover, Ready: false }:
                 job.Spots[0].Done = true;
                 job.Progress = 1;
                 SendLoot(peer, [(ZombieGroup >= 2 ? "bandage" : "cloth", 2)]);
                 done = true;
                 break;
-            case "salvage" when job is { Kind: ContractKind.Salvage, Ready: false }:
+            case "salvage" when job is { Mechanic: ContractKind.Salvage, Ready: false }:
                 job.Spots[0].Done = true;
                 job.Progress = 1;
                 SendLoot(peer, [("scrap", 3), (ZombieGroup >= 2 ? "gears" : "nails", 2)]);
@@ -396,11 +398,11 @@ public partial class GameWorld
         }
 
         job.Left = job.Total;
-        if (job.Kind == ContractKind.Deliver)
+        if (job.Mechanic == ContractKind.Deliver)
         {
             SendLoot(peer, [(job.Item, job.Count)]);
         }
-        else if (job.Kind == ContractKind.Escort && GetPlayer(peer) is { } leader)
+        else if (job.Mechanic == ContractKind.Escort && GetPlayer(peer) is { } leader)
         {
             StartEscort(job, leader);
         }
@@ -414,6 +416,11 @@ public partial class GameWorld
         int before = Contracts.Level;
         Dictionary<string, int> paid = ContractPlan.PaidReward(job, before);
         Contracts.Complete(job);
+        if (job.Kind is ContractKind.Scout or ContractKind.Nest or ContractKind.Strip or ContractKind.Medevac or ContractKind.Chaperone or ContractKind.Patrol or ContractKind.Bounty or ContractKind.Resupply or ContractKind.Stakeout or ContractKind.Cache)
+        {
+            CountLiving("newjobs");
+        }
+
         SendLoot(peer, paid.Select(p => (p.Key, p.Value)).ToList());
         BroadcastCue("objective", 0.7f);
         hunted.Remove(job.Id);
@@ -454,7 +461,7 @@ public partial class GameWorld
             return null;
         }
 
-        foreach (Contract job in Contracts.Active.Where(c => c.Kind == ContractKind.Recover && !c.Ready))
+        foreach (Contract job in Contracts.Active.Where(c => c.Mechanic == ContractKind.Recover && !c.Ready))
         {
             ContractSpot spot = job.Spots[0];
             if (spot.Zone == zone.Id && Math.Abs(position.X - spot.X) <= 50f && Math.Abs(position.Y - (spot.Y + 9f)) <= 24f)
@@ -464,7 +471,7 @@ public partial class GameWorld
             }
         }
 
-        foreach (Contract job in Contracts.Active.Where(c => c.Kind == ContractKind.Salvage && !c.Ready))
+        foreach (Contract job in Contracts.Active.Where(c => c.Mechanic == ContractKind.Salvage && !c.Ready))
         {
             ContractSpot spot = job.Spots[0];
             if (spot.Zone == zone.Id && Math.Abs(position.X - spot.X) <= 50f && Math.Abs(position.Y - (spot.Y + 9f)) <= 24f)
@@ -480,7 +487,7 @@ public partial class GameWorld
 
     private Interaction? DeliveryInteraction(ZoneInfo zone, Vector2 position)
     {
-        foreach (Contract job in Contracts.Active.Where(c => c.Kind == ContractKind.Deliver && !c.Ready))
+        foreach (Contract job in Contracts.Active.Where(c => c.Mechanic == ContractKind.Deliver && !c.Ready))
         {
             if (City.Zones[zone.Id].BuildingId != job.Building || !DeliverySpot(zone).Reaches(position))
             {
@@ -554,9 +561,9 @@ public partial class GameWorld
         List<(Contract Job, ContractSpot Spot)> wanted = [];
         if (zone.Kind == ZoneKind.Street)
         {
-            foreach (Contract job in Contracts.Active.Where(c => c.Kind is ContractKind.Survey or ContractKind.Salvage or ContractKind.Recover or ContractKind.Hold && !c.Ready))
+            foreach (Contract job in Contracts.Active.Where(c => c.Mechanic is ContractKind.Survey or ContractKind.Salvage or ContractKind.Recover or ContractKind.Hold && !c.Ready))
             {
-                wanted.AddRange(job.Spots.Where(s => s.Zone == zone.Id && (!s.Done || job.Kind == ContractKind.Salvage)).Select(s => (job, s)));
+                wanted.AddRange(job.Spots.Where(s => s.Zone == zone.Id && (!s.Done || job.Mechanic == ContractKind.Salvage)).Select(s => (job, s)));
             }
 
             stamp = $"{zone.Id}|{string.Join(",", wanted.Select(w => $"{w.Job.Id}:{w.Spot.X}:{w.Spot.Done}"))}";
@@ -568,7 +575,7 @@ public partial class GameWorld
         }
 
         contractNodeStamp = stamp;
-        SetWorldBlocks("contract", zone.Id, wanted.Where(w => w.Job.Kind == ContractKind.Salvage).Select(w => Colliders.Of(StreetPropCatalog.Get(WreckProp(w.Job.District, w.Job.Seed)), w.Spot.Point)).ToList());
+        SetWorldBlocks("contract", zone.Id, wanted.Where(w => w.Job.Mechanic == ContractKind.Salvage).Select(w => Colliders.Of(StreetPropCatalog.Get(WreckProp(w.Job.District, w.Job.Seed)), w.Spot.Point)).ToList());
         foreach (Node2D node in contractNodes.Where(IsInstanceValid))
         {
             node.GetParent()?.RemoveChild(node);
@@ -579,13 +586,13 @@ public partial class GameWorld
         foreach ((Contract job, ContractSpot spot) in wanted)
         {
             Node2D holder = new() { Position = spot.Point, Name = $"Contract{job.Id}" };
-            if (ContractMarkers.PropFor(job.Kind) is { } markerProp)
+            if (ContractMarkers.PropFor(job.Mechanic) is { } markerProp)
             {
                 holder.AddChild(new Sprite2D { Texture = ArtLibrary.Shadow(60), Position = new Vector2(0, -2), ZIndex = -1, Modulate = new Color(1, 1, 1, 0.8f) });
                 Texture2D marker = ArtLibrary.StreetProp(markerProp, job.Seed);
                 holder.AddChild(new Sprite2D { Texture = marker, Centered = false, Position = new Vector2(-(marker.GetWidth() / 2), -marker.GetHeight()) });
             }
-            else if (job.Kind is ContractKind.Survey)
+            else if (job.Mechanic is ContractKind.Survey)
             {
                 Texture2D flag = ContractArt.SurveyFlag().ToTexture();
                 holder.AddChild(new Sprite2D { Texture = flag, Centered = false, Position = new Vector2(-(flag.GetWidth() / 2), -flag.GetHeight()) });

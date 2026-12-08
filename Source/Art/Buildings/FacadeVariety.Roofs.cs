@@ -39,7 +39,7 @@ internal static partial class FacadeVariety
     /// <summary>Adds the empty rows above the picture that a planned roof shape needs when the painted roof reaches almost to the top, before the variety pass runs.</summary>
     internal static void MakeRoom(FacadeContext f)
     {
-        if (f.Kind == BuildingKind.Church || Landmarks.Is(f.Kind) || PlanRoof(f.Kind, RoofRandom(f.Seed)) is not { } plan)
+        if (f.Kind == BuildingKind.Church || f.Style != FacadeStyle.Plain || Landmarks.Is(f.Kind) || PlanRoof(f.Kind, RoofRandom(f.Seed)) is not { } plan)
         {
             return;
         }

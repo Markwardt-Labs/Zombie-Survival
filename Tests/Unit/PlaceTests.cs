@@ -51,7 +51,7 @@ public class PlaceTests(Node testScene) : TestClass(testScene)
     [Test]
     public void CatalogHasTheRightShape()
     {
-        SpecialCatalog.All.Count.ShouldBeInRange(14, 22);
+        SpecialCatalog.All.Count.ShouldBeInRange(14, 30);
         SpecialCatalog.All.Select(l => l.Id).ShouldBe(Enumerable.Range(0, SpecialCatalog.All.Count));
         SpecialCatalog.All.Select(l => l.Key).Distinct().Count().ShouldBe(SpecialCatalog.All.Count);
         SpecialCatalog.All.Select(l => l.Character.Name).Distinct().Count().ShouldBe(SpecialCatalog.All.Count);
@@ -113,7 +113,7 @@ public class PlaceTests(Node testScene) : TestClass(testScene)
         {
             CityMap city = TestCities.Get(seed);
             List<SpecialPlan> plans = Planned(seed).Plans;
-            plans.Count.ShouldBeInRange(14, 22);
+            plans.Count.ShouldBeInRange(14, 30);
             plans.Select(p => p.Location.Id).Distinct().Count().ShouldBe(plans.Count);
             foreach (District district in Enum.GetValues<District>())
             {
@@ -507,5 +507,32 @@ public class PlaceTests(Node testScene) : TestClass(testScene)
         public void Wager(int speaker, string item, int count) => Calls.Add($"wager {speaker} {item} {count}");
 
         public void CareForDog() => Calls.Add("care");
+    }
+
+    [Test]
+    public void TheFifthWaveAddsFourPlacesWithTheirOwnServicesGreetingsAndVests()
+    {
+        (string Key, int Id, District District, SpecialService Service)[] wave =
+        [
+            ("surplus", 22, District.Military, SpecialService.Quartermaster),
+            ("chandlery", 23, District.Waterfront, SpecialService.Chandler),
+            ("locksmith", 24, District.Midtown, SpecialService.Locksmith),
+            ("lamps", 25, District.OldTown, SpecialService.Lamplighter),
+        ];
+        foreach ((string key, int id, District district, SpecialService service) in wave)
+        {
+            SpecialLocation location = SpecialCatalog.Find(key)!;
+            location.Id.ShouldBe(id);
+            location.District.ShouldBe(district);
+            location.Service.ShouldBe(service);
+            location.Character.Look.Vest.ShouldBeGreaterThan(0, key);
+            PlaceGreetings.Of(key).ShouldNotBeNull(key);
+            PlaceOffers.Stock(service).Count.ShouldBeGreaterThan(0, key);
+            PlaceOffers.Gift(service).Item.ShouldNotBeEmpty(key);
+            DialogueCatalog.All[location.TreeKey].Nodes.ShouldContain(n => n.Id == "svc.stock", key);
+        }
+
+        Enum.GetValues<SpecialService>().Take(22).Last().ShouldBe(SpecialService.Trapper, "earlier services keep their numbers");
+        SpecialCatalog.All.Count.ShouldBe(30);
     }
 }

@@ -1,8 +1,17 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The animated night street behind the main menu: dim buildings and zombies that shamble across the whole screen. It covers the whole view, which is wider or taller than the 640x360 it is drawn for on other window shapes.</summary>
+/// <summary>How the street behind the menu looks at a time of day: the sky it shows, the tints of the buildings and the ground and how dark the shade over the picture is (the day is shaded more so the menu stays readable).</summary>
+/// <param name="Phase">The sky.</param>
+/// <param name="Buildings">The tint of the facades.</param>
+/// <param name="Ground">The tint of the pavement and road.</param>
+/// <param name="Shade">The opacity of the dark shade over everything.</param>
+public readonly record struct MenuLook(SkyPhase Phase, Color Buildings, Color Ground, float Shade);
+
+/// <summary>The animated street behind the main menu: buildings and zombies that shamble across the whole screen under a sky that follows the time of day of the player's clock (dawn, day, dusk or night). It covers the whole view, which is wider or taller than the 640x360 it is drawn for on other window shapes.</summary>
 public sealed partial class MenuBackdrop : Control
 {
+    private readonly MenuLook look = LookAt(HourOverride ?? DateTime.Now.Hour + (DateTime.Now.Minute / 60f));
+
     private readonly List<(Texture2D Texture, Vector2 Position)> buildings = [];
 
     private readonly List<(ActorSprite Sprite, float Speed)> walkers = [];
@@ -18,6 +27,22 @@ public sealed partial class MenuBackdrop : Control
     private static readonly float screenWidth = 640f;
 
     private static readonly int zombieLooks = 5;
+
+    /// <summary>Gets or sets an hour to show instead of the clock, for automated screenshots.</summary>
+    public static float? HourOverride { get; set; }
+
+    /// <summary>Returns the look of the backdrop at an hour of the day: dawn from 5 to 8, day to 17, dusk to 20 and night otherwise. Dusk is the look the menu always had.</summary>
+    public static MenuLook LookAt(float hour)
+    {
+        float h = ((hour % 24f) + 24f) % 24f;
+        return h switch
+        {
+            >= 5f and < 8f => new MenuLook(SkyPhase.Dawn, new Color(0.74f, 0.68f, 0.76f), new Color(0.78f, 0.74f, 0.82f), 0.3f),
+            >= 8f and < 17f => new MenuLook(SkyPhase.Day, new Color(0.78f, 0.8f, 0.9f), new Color(0.84f, 0.84f, 0.9f), 0.5f),
+            >= 17f and < 20f => new MenuLook(SkyPhase.Dusk, new Color(0.62f, 0.6f, 0.75f), new Color(0.7f, 0.7f, 0.8f), 0.35f),
+            _ => new MenuLook(SkyPhase.Night, new Color(0.4f, 0.42f, 0.6f), new Color(0.5f, 0.52f, 0.68f), 0.3f),
+        };
+    }
 
     public MenuBackdrop()
     {
@@ -45,7 +70,7 @@ public sealed partial class MenuBackdrop : Control
 
         // The art is painted on worker threads while the menu is already usable, and put together a piece per frame, then faded in.
         ArtLibrary.PrepareGround();
-        facades = Task.Run(() => infos.Select(ArtLibrary.Facade).ToArray());
+        facades = WorkerPool.Art.Run(() => infos.Select(ArtLibrary.Facade).ToArray());
         for (int i = 0; i < zombieLooks; i++)
         {
             ArtLibrary.PrepareZombie(KindOf(i), i);
@@ -116,7 +141,7 @@ public sealed partial class MenuBackdrop : Control
             int i = stage - 2;
             if (ArtLibrary.ZombieReady(KindOf(i), i))
             {
-                ActorSprite zombie = new();
+                ActorSprite zombie = new() { NightLift = false };
                 zombie.SetFrames(ArtLibrary.Zombie(KindOf(i), i));
                 zombie.Position = new Vector2(i * 130f, 296 + ((i * 17) % 40));
                 zombie.Play(AnimClip.Walk);
@@ -152,7 +177,7 @@ public sealed partial class MenuBackdrop : Control
 
         GroundSet ground = ArtLibrary.Ground;
         DrawRect(new Rect2(0, 0, 640, 360), new Color(0.07f, 0.06f, 0.11f));
-        SkyLayers sky = ground.Skies[(int)SkyPhase.Dusk];
+        SkyLayers sky = ground.Skies[(int)look.Phase];
         DrawTextureRect(sky.Backdrop, new Rect2(0, 0, 640, 200), false);
         DrawTextureRect(sky.Clouds, new Rect2(0, 0, 640, 200), false);
         foreach (Texture2D layer in sky.Skyline)
@@ -162,12 +187,12 @@ public sealed partial class MenuBackdrop : Control
 
         foreach ((Texture2D texture, Vector2 position) in buildings)
         {
-            DrawTexture(texture, position, new Color(0.62f, 0.6f, 0.75f));
+            DrawTexture(texture, position, look.Buildings);
         }
 
-        DrawTextureRect(ground.Sidewalk, new Rect2(0, 262, 640, 30), true, new Color(0.7f, 0.7f, 0.8f));
-        DrawTextureRect(ground.Curb, new Rect2(0, 292, 640, 12), true, new Color(0.7f, 0.7f, 0.8f));
-        DrawTextureRect(ground.Asphalt, new Rect2(0, 304, 640, 56), true, new Color(0.75f, 0.75f, 0.85f));
-        DrawRect(new Rect2(0, 0, 640, 360), new Color(0.02f, 0.01f, 0.05f, 0.35f));
+        DrawTextureRect(ground.Sidewalk, new Rect2(0, 262, 640, 30), true, look.Ground);
+        DrawTextureRect(ground.Curb, new Rect2(0, 292, 640, 12), true, look.Ground);
+        DrawTextureRect(ground.Asphalt, new Rect2(0, 304, 640, 56), true, look.Ground * new Color(1.07f, 1.07f, 1.06f));
+        DrawRect(new Rect2(0, 0, 640, 360), new Color(0.02f, 0.01f, 0.05f, look.Shade));
     }
 }

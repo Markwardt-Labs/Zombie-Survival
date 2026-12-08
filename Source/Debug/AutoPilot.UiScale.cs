@@ -10,6 +10,17 @@ public partial class AutoPilot
         return view * UiMetrics.Stretch(new Vector2(window.Size.X, window.Size.Y), UiMetrics.BaseSize);
     }
 
+    // The page switch takes a few frames, and more on a loaded machine, so wait for it instead of a fixed time.
+    private async Task WaitTab(MenuShell menu, MenuTab tab)
+    {
+        for (int i = 0; i < 30 && menu.Tab != tab; i++)
+        {
+            await Wait(0.1);
+        }
+
+        await Wait(0.3);
+    }
+
     private async Task MouseTo(Vector2 pixel)
     {
         Input.ParseInputEvent(new InputEventMouseMotion { Position = pixel, GlobalPosition = pixel });
@@ -85,12 +96,12 @@ public partial class AutoPilot
             MenuShell menu = hud.Menu!;
             Button inventory = menu.TabButtons.ElementAt(MenuTabs.Order.ToList().IndexOf(MenuTab.Inventory));
             await Click(inventory);
-            await Wait(0.4);
+            await WaitTab(menu, MenuTab.Inventory);
             UiReport("tab click switches the page", menu.Tab == MenuTab.Inventory, menu.Tab.ToString());
             Shot("ui_inventory");
             Button settingsTab = menu.TabButtons.ElementAt(MenuTabs.Order.ToList().IndexOf(MenuTab.Settings));
             await Click(settingsTab);
-            await Wait(0.5);
+            await WaitTab(menu, MenuTab.Settings);
             UiReport("settings tab opens", menu.Tab == MenuTab.Settings, menu.Tab.ToString());
             SettingsForm form = Find<SettingsForm>(menu, _ => true)!;
             form.ScrollToControls();

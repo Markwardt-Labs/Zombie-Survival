@@ -62,4 +62,46 @@ public enum WorldEventKind : byte
 
     /// <summary>A howler turns up at the edge of a street and calls for the dead.</summary>
     HowlerCall = 24,
+
+    /// <summary>Smoke from far off fires hangs over the streets: the light is browner and the dead notice less.</summary>
+    SmokePall = 25,
+
+    /// <summary>A hard wind: sound is carried away, fires gutter and the dead notice a little less.</summary>
+    Windstorm = 26,
+
+    /// <summary>A church bell tolls again and again far off and draws the dead of a street toward it.</summary>
+    BellsToll = 27,
+
+    /// <summary>A wall comes down a street away: one great crash, a few of the dead drawn to it and a few buried under the dust.</summary>
+    WallCollapse = 28,
+
+    /// <summary>Someone starts a generator far off and the dead follow the hum until it stops.</summary>
+    GeneratorHum = 29,
+
+    /// <summary>Crows wheel over a place where the dead have gathered around a dropped bag.</summary>
+    CarrionCrows = 30,
+
+    /// <summary>A red flare climbs far off and the dead of a street drift toward the light.</summary>
+    FlareArc = 31,
+
+    /// <summary>A train horn sounds from the rails and carries a long way.</summary>
+    TrainHorn = 32,
+
+    /// <summary>A shutter slams in the wind, close enough to draw a few of the dead.</summary>
+    ShutterSlam = 33,
+
+    /// <summary>A window comes down somewhere near: glass, and then whoever was inside.</summary>
+    GlassCrash = 34,
+
+    /// <summary>A dust storm rolls through: the light browns, sound is carried off and the dead notice less.</summary>
+    DustStorm = 35,
+
+    /// <summary>An old warning siren winds up and wails across the district.</summary>
+    SirenWail = 36,
+
+    /// <summary>Every dog in the district starts barking at once.</summary>
+    DogChorus = 37,
+
+    /// <summary>A water main bursts with a crack and a roar.</summary>
+    PipeBurst = 38,
 }

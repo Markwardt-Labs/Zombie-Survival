@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>A painted facade with the anchors the game needs. The pixels are plain data, so a facade can be painted on a worker thread; its texture is made the first time it is asked for, on the main thread.</summary>
-public sealed class FacadeResult(Image image, int doorCenterX, int doorWidth, string name, int signY, IReadOnlyList<FacadeOpening> openings, int floors, Rect2I doorOpening)
+public sealed class FacadeResult(Image image, int doorCenterX, int doorWidth, string name, int signY, IReadOnlyList<FacadeOpening> openings, int floors, Rect2I doorOpening, Rect2I signArea = default)
 {
     private Image? pixels = image;
 
@@ -39,6 +39,9 @@ public sealed class FacadeResult(Image image, int doorCenterX, int doorWidth, st
 
     /// <summary>Gets the y of the sign in the texture.</summary>
     public int SignY { get; } = signY;
+
+    /// <summary>Gets the sign board of the name in the texture, or an empty rectangle when there is none.</summary>
+    public Rect2I SignArea { get; } = signArea;
 
     /// <summary>Gets the windows of the facade with the storey each is on.</summary>
     public IReadOnlyList<FacadeOpening> Openings { get; } = openings;

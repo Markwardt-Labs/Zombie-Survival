@@ -109,7 +109,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         MaxHealth = Stats.Health * world.Difficulty.ZombieHealth;
         Health = MaxHealth;
         AddChild(sprite);
-        sprite.ShowZombie(kind, variant, kind switch { ZombieKind.Brute => 30, ZombieKind.Bloater => 32, ZombieKind.Crawler => 28, ZombieKind.Grinder => 38, ZombieKind.HiveMother => 44, ZombieKind.Warden => 34, ZombieKind.Soldier or ZombieKind.Revenant => 24, _ => 22 });
+        sprite.ShowZombie(kind, variant, kind switch { ZombieKind.Brute => 30, ZombieKind.Mauler => 27, ZombieKind.Rotter => 27, ZombieKind.Bloater => 32, ZombieKind.Crawler => 28, ZombieKind.Grinder => 38, ZombieKind.HiveMother => 44, ZombieKind.Warden => 34, ZombieKind.Soldier or ZombieKind.Revenant => 24, _ => 22 });
         sprite.Modulate = ZombieRoster.Tint(kind);
         sprite.Hit += OnAttackHit;
         sprite.Face(random.Chance(0.5f));
@@ -470,7 +470,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         InHiding = false;
         Visible = !sightHidden;
         SetState(ZombieState.Rising);
-        world.PlaySound("groan", Position, Zone);
+        world.PlaySound(Kind == ZombieKind.Lurker ? "lurkerrise" : "groan", Position, Zone);
     }
 
     /// <summary>Puts a zombie to rest in a place, either hidden in furniture or lying on the floor.</summary>
@@ -643,6 +643,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
                 distance = MathF.Sqrt((delta.X * delta.X) + (delta.Y * delta.Y * 5.5f));
                 float noise = Math.Clamp(world.NoiseOf(player) / 70f, 0.55f, 2.8f);
                 float range = Stats.Detect * noise * (world.City.Zones[Zone].IsOutdoors ? 1f : 0.8f) * world.Campaign.DetectMultiplier * world.EventDetect * world.Difficulty.DetectRange * ZombieRoster.DetectFactor(Kind, player.FlashlightOn);
+                range *= world.StealthFactor(player) * ZombieBehaviorRules.WoundScent(player.Health, PlayerActor.MaxHealth) * ZombieBehaviorRules.KindNotice(Kind, world.IsNightNow);
                 if (world.Floodlit(player, this))
                 {
                     range *= 0.3f;
@@ -700,7 +701,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
             {
                 if (State == ZombieState.Wander && random.Chance(0.5f))
                 {
-                    world.PlaySound("groan", Position, Zone);
+                    world.PlaySound(Kind switch { ZombieKind.Prowler => "prowlsnarl", ZombieKind.Sludge => "sludgesquelch", ZombieKind.Mauler => "maulerroar", _ => "groan" }, Position, Zone);
                 }
 
                 world.OnZombieNotice(this);
@@ -1001,10 +1002,11 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         if (wanderTimer <= 0f)
         {
             wanderTimer = random.Range(1.2f, 4f);
-            wanderDirection = random.Chance(0.4f) ? Vector2.Zero : new Vector2(random.Range(-1, 1), random.Range(-0.5f, 0.5f)).Normalized();
+            wanderDirection = random.Chance(ZombieBehaviorRules.IdleChance(world.IsNightNow, world.City.Zones[Zone].IsOutdoors)) ? Vector2.Zero : new Vector2(random.Range(-1, 1), random.Range(-0.5f, 0.5f)).Normalized();
         }
 
         wanderDirection = world.CampfireDeflect(Zone, Position, wanderDirection);
+        wanderDirection = ZombieBehaviorRules.FireShy(Position, wanderDirection, world.FirePoints(Zone));
 
         if (wanderDirection == Vector2.Zero)
         {
@@ -1013,7 +1015,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         }
 
         Vector2 before = Position;
-        Slide(wanderDirection * Speed * 0.3f * dt);
+        Slide(wanderDirection * Speed * 0.3f * ZombieBehaviorRules.WanderPace(world.IsNightNow, world.City.Zones[Zone].IsOutdoors) * dt);
         if (Position.DistanceTo(before) < 0.01f)
         {
             wanderTimer = 0;
@@ -1222,7 +1224,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
             {
                 world.SlowPlayer(target, GrabSeconds);
             }
-            else if (Kind == ZombieKind.Drowned)
+            else if (Kind is ZombieKind.Drowned or ZombieKind.Sludge)
             {
                 world.PoisonPlayer(target, ZombieRules.PoisonPerSecond, ZombieRules.PoisonSeconds);
             }

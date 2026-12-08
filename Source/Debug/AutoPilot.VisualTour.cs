@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class AutoPilot
 {
-    /// <summary>Teleports the player to many places and shoots named screenshots for a visual audit. `--only=streets,tunnels,yard,rooms,partitions,stairs,actors,light,facades,ui,lists,marker,aspect,dialogue,night,effects,weather,seams,animations,weapons` picks groups (default all).</summary>
+    /// <summary>Teleports the player to many places and shoots named screenshots for a visual audit. `--only=streets,tunnels,yard,rooms,partitions,stairs,actors,light,facades,ui,lists,marker,aspect,dialogue,night,effects,weather,seams,animations,weapons`; the opt in groups `loops,skysmoke,nightfigures,buildings,dogs,places` run only when named picks groups (default all).</summary>
     private async Task VisualTour(GameWorld world)
     {
         HashSet<string> only = arguments.GetValueOrDefault("only", string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
@@ -12,6 +12,36 @@ public partial class AutoPilot
         world.Lighting.Cycle.Set(12f);
         world.Lighting.DebugFreezeClock = true;
         world.Lighting.DebugBrightInteriors = !arguments.ContainsKey("dim");
+        if (only.Count > 0 && only.Contains("loops"))
+        {
+            await TourLoops(world);
+        }
+
+        if (only.Count > 0 && only.Contains("buildings"))
+        {
+            await TourBuildings(world);
+        }
+
+        if (only.Count > 0 && only.Contains("dogs"))
+        {
+            await TourDogs(world);
+        }
+
+        if (only.Count > 0 && only.Contains("places"))
+        {
+            await TourPlaces(world);
+        }
+
+        if (only.Count > 0 && only.Contains("skysmoke"))
+        {
+            await TourSkySmoke(world);
+        }
+
+        if (only.Count > 0 && only.Contains("nightfigures"))
+        {
+            await TourNightFigures(world);
+        }
+
         if (Wants("streets"))
         {
             await TourStreets(world);

@@ -18,7 +18,7 @@ internal static class FacadeRoofShapes
     public static (int Width, int Height) Size(int shape, float roll) => shape switch
     {
         0 => (36 + (int)(roll * 34), 12),
-        1 => (48 + (int)(roll * 48), 13),
+        1 => (54 + (int)(roll * 42), 19),
         2 => (24 + (int)(roll * 10), 18),
         _ => (14, 30),
     };
@@ -87,38 +87,44 @@ internal static class FacadeRoofShapes
         }
     }
 
-    /// <summary>A row of factory roof teeth, each a slope with a glazed upright face.</summary>
+    /// <summary>A row of tall factory roof teeth, each a ridged metal slope with a bright glazed upright face and a dark outline, so the saw edge reads against the sky.</summary>
     public static void Sawtooth(FacadeContext f, int x, int y, int width, int height, int variant)
     {
         FacadeCanvas c = f.C;
-        Ramp metal = Ramp.Of(slateColors[(variant + 2) % slateColors.Length].Shadowed(0.15f));
-        Color skylight = new(0.42f, 0.56f, 0.68f);
-        int tooth = Math.Max(10, width / Math.Max(2, width / 14));
-        int teeth = Math.Max(2, width / tooth);
+        Ramp metal = Ramp.Of(slateColors[(variant + 2) % slateColors.Length].Shadowed(0.3f));
+        Color skylight = new(0.6f, 0.78f, 0.9f);
+        int teeth = Math.Max(2, width / 18);
         int span = width / teeth;
+        int faceW = Math.Clamp(span / 3, 4, 6);
         for (int t = 0; t < teeth; t++)
         {
             int tx = x + (t * span);
             int w = t == teeth - 1 ? x + width - tx : span;
-            for (int px = 0; px < w; px++)
+            for (int px = 0; px < w - faceW; px++)
             {
-                int top = y - 1 - ((px + 1) * (height - 1) / w);
+                int top = y - 1 - ((px + 1) * (height - 1) / Math.Max(1, w - faceW));
                 for (int row = top; row < y; row++)
                 {
                     bool edge = row == top;
                     c.Set(tx + px, row, edge ? metal.High : (row - top) % 3 == 2 ? metal.Shade : metal.Base);
                 }
+
+                c.Set(tx + px, top - 1, f.Ink);
             }
 
-            int faceH = height - 2;
-            c.Rect(tx + w - 4, y - 1 - faceH, 4, faceH, skylight);
-            c.Rect(tx + w - 4, y - 1 - faceH, 1, faceH, skylight.Highlighted(0.3f));
-            c.Rect(tx + w - 2, y - faceH, 1, faceH - 1, skylight.Shadowed(0.25f));
-            c.Rect(tx + w - 1, y - 1 - faceH, 1, faceH, f.Ink);
-            if (t > 0)
+            int faceH = height - 1;
+            int fx = tx + w - faceW;
+            c.Rect(fx, y - 1 - faceH, faceW, faceH, skylight);
+            c.Rect(fx, y - 1 - faceH, 1, faceH, skylight.Highlighted(0.35f));
+            c.Rect(fx + faceW - 2, y - faceH, 1, faceH - 1, skylight.Shadowed(0.25f));
+            for (int row = y - faceH + 2; row < y - 1; row += 5)
             {
-                c.Rect(tx, y - 2, 1, 2, metal.Dark);
+                c.Rect(fx, row, faceW, 1, skylight.Shadowed(0.4f));
             }
+
+            c.Rect(fx - 1, y - 2 - faceH, faceW + 2, 1, f.Ink);
+            c.Rect(fx + faceW, y - 1 - faceH, 1, faceH, f.Ink);
+            c.Rect(fx - 1, y - 1 - faceH, 1, faceH, metal.Dark);
         }
 
         FacadeWalls.Band(c, x - 1, y - 1, width + 2, 1, metal);

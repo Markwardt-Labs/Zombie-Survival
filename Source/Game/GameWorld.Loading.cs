@@ -37,9 +37,9 @@ public partial class GameWorld
             Engine.MaxFps = loadingFps;
         }
 
-        LoadProgress progress = new();
+        LoadProgress progress = new() { Cooperative = true };
         cityProgress = progress;
-        cityTask = Task.Run(() =>
+        cityTask = WorkerPool.Art.Run(() =>
         {
             CityMap generated = CityMap.Generate(seed, progress);
             return (generated, EncounterPlanner.Plan(generated));

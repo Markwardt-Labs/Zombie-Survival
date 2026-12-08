@@ -260,6 +260,11 @@ public partial class GameWorld
         Zombies[id] = zombie;
         EntityParent(zone).AddChild(zombie);
         zombie.Position = position;
+        if (kind == ZombieKind.Lurker && City.Zones[zone].IsStreetLike)
+        {
+            zombie.MakeDormant(false);
+        }
+
         return zombie;
     }
 
@@ -273,7 +278,7 @@ public partial class GameWorld
     {
         foreach (ZombieActor zombie in Zombies.Values.ToList())
         {
-            if (!City.Zones[zombie.Zone].IsStreetLike || zombie.Horde || zombie.Aggro || zombie.Elite || migrants.Contains(zombie.Id) || zombie.State is ZombieState.Dormant or ZombieState.Dead)
+            if (!City.Zones[zombie.Zone].IsStreetLike || zombie.Horde || zombie.Aggro || zombie.Elite || migrants.Contains(zombie.Id) || (zombie.State == ZombieState.Dormant && zombie.Kind != ZombieKind.Lurker) || zombie.State == ZombieState.Dead)
             {
                 continue;
             }
@@ -445,7 +450,7 @@ public partial class GameWorld
             }
             else if (effect is { } edge)
             {
-                ApplyWeaponEffect(zombie, edge, attacker);
+                ApplyWeaponEffect(zombie, edge, attacker, itemId == "stunprod" ? "zap" : itemId == "scythe" ? "scythecut" : "thud");
             }
 
             if (hits >= maxHits)
@@ -474,9 +479,18 @@ public partial class GameWorld
         kills++;
         NoteKill(zombie.Kind);
         BroadcastSound("die", zombie.Zone, zombie.Position);
-        if (zombie.Kind == ZombieKind.Bloater)
+        if (zombie.Kind is ZombieKind.Bloater or ZombieKind.Rotter)
         {
             SpawnHazard(HazardKind.Gas, zombie.Zone, zombie.Position);
+            if (zombie.Kind == ZombieKind.Rotter)
+            {
+                BroadcastSound("rotterburst", zombie.Zone, zombie.Position);
+            }
+        }
+        else if (zombie.Kind == ZombieKind.Sludge)
+        {
+            SpawnHazard(HazardKind.Acid, zombie.Zone, zombie.Position);
+            BroadcastSound("sludgesquelch", zombie.Zone, zombie.Position);
         }
         else if (zombie.Kind == ZombieKind.Burned)
         {
@@ -521,7 +535,7 @@ public partial class GameWorld
         if (willHit)
         {
             PlaySound("hit", player.Position, player.Zone);
-            if (GD.Randf() >= SkillRules.WearSaved(Skills.Level(SkillKind.Melee)) + GearRules.WearSaved(player.Bag.CountOf) && player.Bag.Wear(1))
+            if (GD.Randf() >= SkillRules.WearSaved(Skills.Level(SkillKind.Melee)) + GearRules.WearSaved(player.Bag.CountOf) + ProjectGoods.WhetstoneWearSaved(Campaign.HasProject(BaseProjects.WhetstoneBench)) && player.Bag.Wear(1))
             {
                 PlaySound("break", player.Position, player.Zone);
             }
@@ -568,6 +582,7 @@ public partial class GameWorld
     {
         DoorState door = Door(doorId);
         bool broke = door.Hit(damage);
+        CallFromBash(doorId, zone, position);
         SyncBrace(doorId);
         BroadcastDoor(doorId);
         BroadcastSound(damage >= ZombieRules.SledgeDamage ? "sledge" : "bash", zone, position);

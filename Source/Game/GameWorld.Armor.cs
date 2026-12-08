@@ -50,7 +50,7 @@ public partial class GameWorld
             return;
         }
 
-        (ItemStack?[] after, List<string> broken) = ArmorRules.Absorb(Local.Bag.Worn, damage);
+        (ItemStack?[] after, List<string> broken) = ArmorRules.Absorb(Local.Bag.Worn, damage, ProjectGoods.ArmorWear(Campaign.HasProject(BaseProjects.ArmorRack)));
         for (int i = 0; i < after.Length; i++)
         {
             Local.Bag.Worn[i] = after[i];

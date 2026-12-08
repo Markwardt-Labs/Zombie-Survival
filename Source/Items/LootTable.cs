@@ -15,12 +15,12 @@ public static partial class LootTable
             rolls++;
         }
 
+        List<(string Id, float Weight)> weighted = Weighted(table, extras, building);
         for (int i = 0; i < rolls; i++)
         {
-            List<(string Id, float Weight)> weighted = table.Select(entry => (entry.Id, entry.Weight * BuildingBoost(building, entry.Id))).Concat(extras).ToList();
             string id = weighted[random.Weighted(weighted.Select(w => w.Weight).ToList())].Id;
             ItemDef def = ItemCatalog.Get(id);
-            int count = def.MaxStack > 1 ? random.Int(1, Math.Min(def.MaxStack, id is "nails" ? 9 : id is "battery" ? 2 : 4) + 1) : 1;
+            int count = def.MaxStack > 1 ? random.Int(1, StackCap(def) + 1) : 1;
             if (def.Kind == ItemKind.Material && kind != ContainerKind.Crate)
             {
                 count = Math.Max(1, count / 2);
@@ -36,6 +36,12 @@ public static partial class LootTable
 
         return found;
     }
+
+    private static List<(string Id, float Weight)> Weighted((string Id, float Weight)[] table, (string Id, float Weight)[] extras, BuildingType building)
+        => table.Select(entry => (entry.Id, entry.Weight * BuildingBoost(building, entry.Id))).Concat(extras).ToList();
+
+    private static int StackCap(ItemDef def)
+        => Math.Min(def.MaxStack, def.Id is "nails" ? 9 : def.Id is "battery" ? 2 : 4);
 
     /// <summary>Lists the items a container kind can hold with their relative weights, before building boosts, including the items of the districts that favour the kind.</summary>
     public static IReadOnlyList<(string Id, float Weight)> Entries(ContainerKind kind)
@@ -73,7 +79,7 @@ public static partial class LootTable
     }
 
     private static (string Id, float Weight)[] Table(ContainerKind kind)
-        => InPlace(Swapped(Swapped([.. BaseTable(kind), .. ItemCatalogCombat.Loot(kind), .. ItemCatalogForage.Loot(kind)], ItemCatalogExpanded.Swaps(kind)), ItemCatalogField.Swaps(kind)), ItemCatalogFourth.Swaps(kind));
+        => Shifted(InPlace(InPlace(InPlace(Swapped(Swapped([.. BaseTable(kind), .. ItemCatalogCombat.Loot(kind), .. ItemCatalogForage.Loot(kind)], ItemCatalogExpanded.Swaps(kind)), ItemCatalogField.Swaps(kind)), ItemCatalogFourth.Swaps(kind)), ItemCatalogFifth.Swaps(kind)), ItemCatalogSixth.Swaps(kind)), ItemCatalogSixth.Shifts(kind));
 
     /// <summary>Adds the new items of a table, each taking its weight from an older entry, so the total weight does not change.</summary>
     private static (string Id, float Weight)[] Swapped((string Id, float Weight)[] table, IReadOnlyList<(string Id, float Weight, string Takes)> swaps)
@@ -119,6 +125,29 @@ public static partial class LootTable
         return list.Where(e => e.Weight > 0.0001f).ToArray();
     }
 
+    /// <summary>Moves weight between entries that already exist in a table, in place, so each keeps its position on the roll line and the total does not change. An entry that is missing or too light is skipped.</summary>
+    private static (string Id, float Weight)[] Shifted((string Id, float Weight)[] table, IReadOnlyList<(string Id, float Weight, string Takes)> shifts)
+    {
+        if (shifts.Count == 0)
+        {
+            return table;
+        }
+
+        List<(string Id, float Weight)> list = [.. table];
+        foreach ((string id, float weight, string takes) in shifts)
+        {
+            int to = list.FindIndex(e => e.Id == id);
+            int from = list.FindIndex(e => e.Id == takes);
+            if (to >= 0 && from >= 0 && list[from].Weight >= weight)
+            {
+                list[from] = (takes, list[from].Weight - weight);
+                list[to] = (id, list[to].Weight + weight);
+            }
+        }
+
+        return list.Where(e => e.Weight > 0.0001f).ToArray();
+    }
+
     private static (string Id, float Weight)[] BaseTable(ContainerKind kind)
         => kind switch
         {
@@ -128,7 +157,7 @@ public static partial class LootTable
             ContainerKind.Shelf => [("battery", 0.8f), ("beans", 4), ("water", 3), ("soda", 3), ("bar", 3), ("bandage", 1), ("nails", 1), ("soup", 2), ("fruit", 2), ("jerky", 1.5f), ("energydrink", 1.2f), ("cleanwater", 1.5f), ("tea", 1), ("tape", 0.6f), ("glue", 0.5f), ("antiseptic", 0.5f), ("bottle", 0.5f)],
             ContainerKind.Desk => [("battery", 1f), ("flashlight", 0.3f), ("bar", 2), ("painkillers", 1), ("nails", 1), ("scrap", 1.5f), ("cleaver", 0.3f), ("tape", 1), ("wire", 1.2f), ("electronics", 1.8f), ("energydrink", 0.6f), ("tea", 0.5f), ("screwdriver", 0.5f), ("mapfragment", 0.4f), ("lockpick", 0.3f), ("radiopart", 0.3f), ("golfclub", 0.15f)],
             ContainerKind.Medical => [("bandage", 5), ("painkillers", 3), ("medkit", 1.6f), ("water", 1), ("antiseptic", 3), ("splint", 1.5f), ("tape", 0.5f), ("purified", 0.5f), ("adrenaline", 0.7f)],
-            ContainerKind.Tools => [("battery", 1.5f), ("flashlight", 0.7f), ("scrap", 7), ("nails", 6), ("planks", 10), ("crowbar", 1.2f), ("pipe", 1.2f), ("axe", 0.5f), ("machete", 3), ("wire", 4), ("tape", 2), ("rope", 1.5f), ("glue", 1), ("gears", 12.5f), ("springs", 5), ("fittings", 5), ("electronics", 3), ("fuel", 3), ("chemicals", 3.5f), ("sheet", 11), ("bricks", 8.5f), ("sandbags", 0.4f), ("screwdriver", 1.2f), ("wrench", 1), ("tireiron", 1), ("hammer", 1), ("shovel", 0.6f), ("hatchet", 0.5f), ("sledge", 0.3f), ("lockpick", 0.4f), ("radiopart", 0.3f)],
+            ContainerKind.Tools => [("battery", 1.5f), ("flashlight", 0.7f), ("scrap", 7), ("nails", 6), ("planks", 10), ("crowbar", 1.2f), ("pipe", 1.2f), ("axe", 0.5f), ("machete", 3), ("wire", 4), ("tape", 2), ("rope", 1.5f), ("glue", 1), ("gears", 12.5f), ("springs", 5), ("fittings", 5), ("electronics", 3), ("fuel", 3.5f), ("chemicals", 3.5f), ("sheet", 11), ("bricks", 8.5f), ("sandbags", 0.4f), ("screwdriver", 1.2f), ("wrench", 1), ("tireiron", 1), ("hammer", 1), ("shovel", 0.6f), ("hatchet", 0.5f), ("sledge", 0.3f), ("lockpick", 0.4f), ("radiopart", 0.3f)],
             ContainerKind.Crate => [("planks", 12), ("scrap", 5.5f), ("nails", 4.5f), ("cloth", 1), ("beans", 1), ("pipe", 0.6f), ("crowbar", 0.5f), ("rope", 1.5f), ("tape", 1), ("wire", 2), ("sheet", 8.5f), ("bricks", 10.5f), ("sandbags", 1), ("fittings", 3), ("gears", 6.5f), ("glue", 0.5f), ("bottle", 1), ("fuel", 0.4f), ("firecracker", 0.3f), ("flare", 0.3f), ("shovel", 0.3f), ("sledge", 0.15f)],
             ContainerKind.Locker => [("battery", 0.8f), ("flashlight", 0.5f), ("hockey", 1), ("bat", 1), ("bar", 2), ("water", 2), ("cloth", 1), ("pipe", 0.6f), ("axe", 0.5f), ("bandage", 1), ("golfclub", 0.7f), ("baton", 0.5f), ("policebaton", 0.4f), ("whistle", 0.7f), ("energydrink", 1), ("cleanwater", 1), ("jerky", 0.8f), ("tape", 0.5f), ("antiseptic", 0.6f), ("rope", 0.3f), ("adrenaline", 0.2f), ("flare", 0.2f), ("spikedbat", 0.15f), ("riotshield", 0.15f)],
             ContainerKind.Register => [("battery", 0.6f), ("bar", 2), ("scrap", 1), ("nails", 1), ("painkillers", 1), ("energydrink", 0.8f), ("jerky", 0.6f), ("firecracker", 0.4f), ("mapfragment", 0.3f), ("whistle", 0.2f), ("lockpick", 0.2f)],
@@ -138,7 +167,7 @@ public static partial class LootTable
             ContainerKind.Counter => [("battery", 0.7f), ("beans", 2), ("bar", 2), ("water", 2), ("knife", 1), ("cleaver", 0.8f), ("pan", 1), ("soda", 2), ("soup", 1.5f), ("fruit", 1.5f), ("jerky", 1.5f), ("meal", 0.8f), ("tea", 1.2f), ("cleanwater", 1), ("energydrink", 1), ("purified", 0.4f), ("alcohol", 0.4f), ("firecracker", 0.2f), ("hatchet", 0.2f)],
             ContainerKind.Armory => [("scrap", 3), ("battery", 1.2f), ("flashlight", 0.6f), ("baton", 0.8f), ("policebaton", 0.6f), ("flare", 1), ("firecracker", 1), ("sandbags", 1.2f), ("tape", 1), ("bandage", 1), ("whistle", 0.4f), ("hatchet", 0.4f), ("riotshield", 0.2f), ("spikedbat", 0.2f), ("radiopart", 0.4f), ("rope", 0.6f)],
             ContainerKind.Lab => [("antiseptic", 2), ("bandage", 1.5f), ("painkillers", 1.5f), ("chemicals", 4.5f), ("bottle", 3), ("glue", 0.6f), ("electronics", 0.8f), ("adrenaline", 0.8f), ("medkit", 0.8f), ("purified", 1), ("alcohol", 1), ("tape", 0.5f), ("splint", 0.5f), ("wire", 0.5f)],
-            ContainerKind.Trunk => [("battery", 1f), ("flashlight", 0.5f), ("planks", 6), ("scrap", 4), ("crowbar", 1.5f), ("bandage", 1), ("pipe", 1), ("water", 1), ("rope", 1), ("tape", 1), ("wire", 1.5f), ("fuel", 5), ("tireiron", 1.5f), ("wrench", 0.8f), ("hammer", 0.5f), ("shovel", 0.6f), ("flare", 0.8f), ("splint", 0.5f), ("antiseptic", 0.5f), ("jerky", 0.6f), ("cleanwater", 0.6f), ("springs", 1.5f), ("fittings", 1.5f), ("bottle", 1), ("sandbags", 0.3f)],
+            ContainerKind.Trunk => [("battery", 1f), ("flashlight", 0.5f), ("planks", 6), ("scrap", 4), ("crowbar", 1.5f), ("bandage", 1), ("pipe", 1), ("water", 1), ("rope", 1), ("tape", 1), ("wire", 1.5f), ("fuel", 5.8f), ("tireiron", 1.5f), ("wrench", 0.8f), ("hammer", 0.5f), ("shovel", 0.6f), ("flare", 0.8f), ("splint", 0.5f), ("antiseptic", 0.5f), ("jerky", 0.6f), ("cleanwater", 0.6f), ("springs", 1.5f), ("fittings", 1.5f), ("bottle", 1), ("sandbags", 0.3f)],
             _ => StreetTable(kind),
         };
 
@@ -170,7 +199,7 @@ public static partial class LootTable
 
     /// <summary>Returns the items a district adds to what its containers hold, with their weights relative to each other.</summary>
     public static IReadOnlyList<(string Id, float Weight)> DistrictPool(District district)
-        => InPlace(Swapped(Swapped([.. (district == District.Military ? [.. BaseDistrictPool(district), .. ItemCatalogCombat.MilitaryLoot] : BaseDistrictPool(district))], ItemCatalogExpanded.DistrictSwaps(district)), ItemCatalogField.DistrictSwaps(district)), ItemCatalogFourth.DistrictSwaps(district)).ToArray();
+        => InPlace(InPlace(InPlace(Swapped(Swapped([.. (district == District.Military ? [.. BaseDistrictPool(district), .. ItemCatalogCombat.MilitaryLoot] : BaseDistrictPool(district))], ItemCatalogExpanded.DistrictSwaps(district)), ItemCatalogField.DistrictSwaps(district)), ItemCatalogFourth.DistrictSwaps(district)), ItemCatalogFifth.DistrictSwaps(district)), ItemCatalogSixth.DistrictSwaps(district)).ToArray();
 
     private static IReadOnlyList<(string Id, float Weight)> BaseDistrictPool(District district)
         => district switch

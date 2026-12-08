@@ -143,4 +143,46 @@ public enum PlayStat
 
     /// <summary>Traps that went off on a zombie.</summary>
     TrapsSprung,
+
+    /// <summary>Thrown weapons and arrows picked back up after a hit.</summary>
+    Recovered,
+
+    /// <summary>Prowlers put down.</summary>
+    ProwlersKilled,
+
+    /// <summary>Sludge walkers put down.</summary>
+    SludgeKilled,
+
+    /// <summary>Marksmanship level of the best player.</summary>
+    MarksLevel,
+
+    /// <summary>Mechanics level of the best player.</summary>
+    MechLevel,
+
+    /// <summary>Contract jobs of the fifth wave kinds handed in.</summary>
+    NewJobs,
+
+    /// <summary>Quiet world cues of the fifth wave seen.</summary>
+    NewCues,
+
+    /// <summary>Lurkers put down.</summary>
+    LurkersKilled,
+
+    /// <summary>Rotters put down.</summary>
+    RottersKilled,
+
+    /// <summary>Maulers put down.</summary>
+    MaulersKilled,
+
+    /// <summary>Noises of the sixth wave heard: flares, horns, shutters, glass, sirens, dogs and pipes.</summary>
+    SixthCues,
+
+    /// <summary>Foods and remedies of the sixth wave held at some time.</summary>
+    Remedies,
+
+    /// <summary>Projects built that are only offered after the beacon.</summary>
+    PostProjects,
+
+    /// <summary>The rank of the garrison.</summary>
+    GarrisonRank,
 }

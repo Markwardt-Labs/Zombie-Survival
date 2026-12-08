@@ -39,6 +39,8 @@ public static class HintPlan
         .. HintPlanMore.All,
         .. HintPlanLiving.All,
         .. HintPlanFourth.All,
+        .. HintPlanFifth.All,
+        .. HintPlanSixth.All,
     ];
 
     /// <summary>Returns the first hint, in plan order, that was not shown and whose condition holds, or null.</summary>

@@ -131,7 +131,7 @@ internal sealed partial class FigureRenderer
 
     private void DrawWornHelmet(FigureBuffer b, FigurePose pose, FigureLayout l)
     {
-        if (look.Helmet == 0 || zombie)
+        if (look.Helmet == 0 || (zombie && look.Outfit == 0))
         {
             return;
         }

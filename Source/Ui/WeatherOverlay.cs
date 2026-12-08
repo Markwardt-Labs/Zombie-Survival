@@ -1,11 +1,9 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The sky and air of the weather events, drawn over the picture under the vignette: fog that thickens toward the screen edges and drifts, the shimmer and warm wash of a heatwave, the dark lid of storm clouds and the pale wash of a cold snap. The scene tint of <see cref="LightRig"/> does the rest.</summary>
+/// <summary>The sky and air of the weather events, drawn over the picture under the vignette: banks of fog that thicken toward the screen edges and drift, the shimmer, rising wisps, dust devils and warm wash of a heatwave, the dark lid of storm clouds, the pale wash and flakes of a cold snap, leaves and paper in a windstorm, blown dust and a dust devil in a dust storm and ash under a smoke pall (<see cref="WeatherParticles"/>). Everything moves smoothly and nothing flashes. The scene tint of <see cref="LightRig"/> does the rest.</summary>
 public sealed partial class WeatherOverlay : Control
 {
     private static readonly Vector2 picture = new(640f, 360f);
-
-    private static readonly int blobCount = 9;
 
     private WorldEventKind kind;
 
@@ -37,6 +35,7 @@ public sealed partial class WeatherOverlay : Control
         {
             kind = weather;
             level = 0f;
+            WeatherArt.Prepare(kind);
         }
 
         target = strength;
@@ -80,13 +79,64 @@ public sealed partial class WeatherOverlay : Control
                 break;
             case WorldEventKind.Heatwave:
                 DrawHeat();
+                DrawDevil(0.6f);
+                DrawSprites(0.5f);
                 break;
-            case WorldEventKind.Storm or WorldEventKind.Thunderstorm:
-                DrawClouds(kind == WorldEventKind.Thunderstorm ? 0.34f : 0.22f);
+            case WorldEventKind.Storm or WorldEventKind.Thunderstorm or WorldEventKind.Hail:
+                DrawClouds(kind == WorldEventKind.Thunderstorm ? 0.34f : kind == WorldEventKind.Hail ? 0.2f : 0.22f);
                 break;
             case WorldEventKind.ColdSnap:
                 DrawRect(new Rect2(Vector2.Zero, picture), new Color(0.8f, 0.9f, 1f, 0.07f * level));
+                DrawSprites(0.9f);
                 break;
+            case WorldEventKind.Windstorm:
+                DrawSprites(1f);
+                break;
+            case WorldEventKind.DustStorm:
+                DrawRect(new Rect2(Vector2.Zero, picture), new Color(0.78f, 0.6f, 0.34f, 0.1f * level));
+                DrawSprites(0.8f);
+                DrawDevil(1f);
+                break;
+            case WorldEventKind.SmokePall:
+                DrawRect(new Rect2(Vector2.Zero, picture), new Color(0.42f, 0.3f, 0.2f, 0.1f * level));
+                DrawSprites(0.8f);
+                break;
+        }
+    }
+
+    // The plain sprites of the weather: each is a pure function of the clock, so a frame only places a few dozen textures.
+    private void DrawSprites(float alpha)
+    {
+        float keep = FogLight(light);
+        foreach (ParticleSpec spec in WeatherParticles.Of(kind))
+        {
+            if (spec.Sprite is WeatherSprite.Bank)
+            {
+                continue;
+            }
+
+            int frame = WeatherParticles.Frames(spec.Sprite) > 1 ? (int)((time * 4f) + (spec.Phase * 2f)) % 2 : 0;
+            Vector2 at = WeatherParticles.PositionAt(spec, time);
+            float fade = spec.Sprite == WeatherSprite.Wisp ? 0.5f + (0.5f * MathF.Sin((time * 0.8f) + spec.Phase)) : 1f;
+            float a = spec.Sprite == WeatherSprite.Wisp ? 0.28f : 0.9f;
+            DrawTexture(WeatherArt.Texture(WeatherArt.Key(spec.Sprite, spec.Variant, frame)), at, new Color(keep, keep, keep, a * fade * alpha * level));
+        }
+    }
+
+    // A dust devil: grains turning around a column that crosses the picture and fades in and out over its life.
+    private void DrawDevil(float weight)
+    {
+        float strength = DustDevil.Strength(time) * weight;
+        if (strength <= 0.02f)
+        {
+            return;
+        }
+
+        float keep = FogLight(light);
+        for (int i = 0; i < DustDevil.Grains; i++)
+        {
+            Texture2D grain = WeatherArt.Texture(WeatherArt.Key(WeatherSprite.Mote, i % 2));
+            DrawTexture(grain, DustDevil.Grain(i, time), new Color(keep, keep, keep, strength * 0.9f * level));
         }
     }
 
@@ -104,19 +154,13 @@ public sealed partial class WeatherOverlay : Control
         Color lid = fog with { A = 0.2f * level };
         DrawPolygon([new Vector2(0f, 0f), new Vector2(picture.X, 0f), new Vector2(picture.X, top), new Vector2(0f, top)], [lid, lid, clear, clear]);
         DrawPolygon([new Vector2(0f, picture.Y - top), new Vector2(picture.X, picture.Y - top), new Vector2(picture.X, picture.Y), new Vector2(0f, picture.Y)], [clear, clear, lid, lid]);
-        for (int i = 0; i < blobCount; i++)
+        foreach (ParticleSpec bank in WeatherParticles.Of(WorldEventKind.Fog))
         {
-            float speed = 4f + ((i % 3) * 3f);
-            float x = ((((i * 97f) + (time * speed)) % 760f) - 60f);
-            float y = 150f + ((i * 41f) % 190f);
-            DrawSetTransform(new Vector2(x, y), 0f, new Vector2(1f, 0.22f));
-            for (int ring = 0; ring < 14; ring++)
-            {
-                DrawCircle(Vector2.Zero, 130f - (ring * 8f), fog with { A = 0.012f * level });
-            }
+            Vector2 at = WeatherParticles.PositionAt(bank, time);
+            float width = 190f + ((bank.Variant + 1) * 60f);
+            Texture2D texture = WeatherArt.Texture(WeatherArt.Key(WeatherSprite.Bank, bank.Variant));
+            DrawTextureRect(texture, new Rect2(at - new Vector2(width / 2f, 0f), new Vector2(width, 54f)), false, fog with { A = 0.34f * level });
         }
-
-        DrawSetTransform(Vector2.Zero, 0f, Vector2.One);
     }
 
     private void DrawHeat()

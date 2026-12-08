@@ -251,4 +251,121 @@ public class AnimalTests(Node testScene) : TestClass(testScene)
             SoundBank.Samples(name).Length.ShouldBeGreaterThan(1000, name);
         }
     }
+
+    [Test]
+    public void CommandsCycleFollowStayGuardFetchAndBackAndUnknownNamesFollow()
+    {
+        DogCommand command = DogCommand.Follow;
+        List<DogCommand> seen = [];
+        for (int i = 0; i < 4; i++)
+        {
+            command = DogCommandRules.Next(command);
+            seen.Add(command);
+        }
+
+        seen.ShouldBe([DogCommand.Stay, DogCommand.Guard, DogCommand.Fetch, DogCommand.Follow]);
+        DogCommandRules.Parse("Guard").ShouldBe(DogCommand.Guard);
+        DogCommandRules.Parse("Sit").ShouldBe(DogCommand.Follow);
+        DogCommandRules.Parse("99").ShouldBe(DogCommand.Follow);
+        DogCommandRules.Parse(null).ShouldBe(DogCommand.Follow);
+        DogCommandRules.HoldsSpot(DogCommand.Stay).ShouldBeTrue();
+        DogCommandRules.HoldsSpot(DogCommand.Guard).ShouldBeTrue();
+        DogCommandRules.HoldsSpot(DogCommand.Follow).ShouldBeFalse();
+        DogCommandRules.HoldsSpot(DogCommand.Fetch).ShouldBeFalse();
+        DogCommandRules.LeashFor(DogCommand.Stay).ShouldBeLessThan(DogCommandRules.LeashFor(DogCommand.Guard));
+    }
+
+    [Test]
+    public void EveryCommandHasItsOwnPromptKeyedToEAndACueThatExists()
+    {
+        HashSet<string> prompts = [];
+        foreach (DogCommand command in Enum.GetValues<DogCommand>())
+        {
+            string prompt = DogCommandRules.Prompt("Rex", command);
+            prompt.ShouldStartWith("E  ");
+            prompt.ShouldContain("Rex");
+            prompts.Add(prompt).ShouldBeTrue(prompt);
+            DogCommandRules.SecondPrompt("Rex", command).ShouldStartWith("R  ");
+            SoundBank.Animals.ShouldContain(DogCommandRules.Cue(command));
+        }
+    }
+
+    [Test]
+    public void OnlyTheOwnerOfAWalkingDogGivesItACommandAndTheBaseResetsIt()
+    {
+        DogRoster roster = new();
+        roster.Adopt(1, DogBreed.Husky, "Ghost", "Ann", true);
+        roster.Adopt(2, DogBreed.Mutt, "Ash", "Ann", true);
+        roster.Command(1, "Bob", DogCommand.Stay).ShouldBeFalse();
+        roster.Command(2, "Ann", DogCommand.Stay).ShouldBeFalse("a dog at the base follows nobody");
+        roster.Command(9, "Ann", DogCommand.Stay).ShouldBeFalse();
+        roster.Command(1, "Ann", (DogCommand)77).ShouldBeFalse();
+        roster.Command(1, "Ann", DogCommand.Guard).ShouldBeTrue();
+        roster.Find(1)!.Command.ShouldBe(DogCommand.Guard);
+    }
+
+    [Test]
+    public void SendingADogToTheBaseOrTakingItAlongMakesItFollow()
+    {
+        DogRoster roster = new();
+        roster.Adopt(1, DogBreed.Husky, "Ghost", "Ann", true);
+        roster.Command(1, "Ann", DogCommand.Stay);
+        roster.SendToBase(1, true).ShouldBeTrue();
+        roster.Find(1)!.Command.ShouldBe(DogCommand.Follow);
+        roster.TakeAlong(1, "Bob").ShouldBeTrue();
+        roster.Command(1, "Bob", DogCommand.Fetch).ShouldBeTrue();
+        roster.Find(1)!.Command.ShouldBe(DogCommand.Fetch);
+    }
+
+    [Test]
+    public void FetchRunsToTheNearestSpotBetweenSeventyAndAbout380PixelsFromTheOwner()
+    {
+        Vector2 owner = new(1000f, 200f);
+        DogCommandRules.FetchTarget(owner, []).ShouldBeNull();
+        DogCommandRules.FetchTarget(owner, [new Vector2(1020f, 200f)]).ShouldBeNull();
+        DogCommandRules.FetchTarget(owner, [new Vector2(1500f, 200f)]).ShouldBeNull();
+        DogCommandRules.FetchTarget(owner, [new Vector2(1500f, 200f), new Vector2(700f, 200f), new Vector2(1250f, 200f)]).ShouldBe(new Vector2(1250f, 200f));
+    }
+
+    [Test]
+    public void AFetchEndsWhenTheTimeRunsOutTheOwnerArrivesOrTheSpotWasSearched()
+    {
+        DogCommandRules.FetchDone(10f, 200f, true).ShouldBeFalse();
+        DogCommandRules.FetchDone(0f, 200f, true).ShouldBeTrue();
+        DogCommandRules.FetchDone(10f, DogCommandRules.FetchArrive, true).ShouldBeTrue();
+        DogCommandRules.FetchDone(10f, 200f, false).ShouldBeTrue();
+    }
+
+    [Test]
+    public void ACommandSurvivesASaveAndOldSavesAndBadNamesFollow()
+    {
+        DogRoster roster = new();
+        roster.Adopt(2, DogBreed.Husky, "Ghost", "Ann", true);
+        roster.Command(2, "Ann", DogCommand.Guard);
+        DogData back = JsonSerializer.Deserialize<DogData>(JsonSerializer.Serialize(roster.ToData()))!;
+        DogRoster loaded = new();
+        loaded.Load(back);
+        loaded.Find(2)!.Command.ShouldBe(DogCommand.Guard);
+        DogData old = JsonSerializer.Deserialize<DogData>("{\"Members\":[{\"Id\":3,\"Name\":\"Old\",\"Owner\":\"Ann\"}]}")!;
+        DogRoster fromOld = new();
+        fromOld.Load(old);
+        fromOld.Find(3)!.Command.ShouldBe(DogCommand.Follow);
+        DogRoster odd = new();
+        odd.Load(new DogData { Members = [new DogSave { Id = 4, Name = "Odd", Owner = "Ann", Command = "Dance" }, new DogSave { Id = 5, Name = "Base", AtBase = true, Command = "Stay" }] });
+        odd.Find(4)!.Command.ShouldBe(DogCommand.Follow);
+        odd.Find(5)!.Command.ShouldBe(DogCommand.Follow);
+    }
+
+    [Test]
+    public void TheCommandTravelsInTheSnapshotFlagsWithoutTouchingTheOtherBits()
+    {
+        foreach (DogCommand command in Enum.GetValues<DogCommand>())
+        {
+            DogCommandRules.FromFlags(DogCommandRules.ToFlags(command) | 31).ShouldBe(command);
+            (DogCommandRules.ToFlags(command) & 31).ShouldBe(0);
+        }
+
+        DogCommandRules.ToFlags(DogCommand.Follow).ShouldBe(0);
+        DogCommandRules.ToFlags(DogCommand.Guard).ShouldBeLessThan(256);
+    }
 }

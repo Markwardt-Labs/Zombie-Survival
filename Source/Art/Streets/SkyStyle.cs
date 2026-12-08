@@ -29,6 +29,13 @@ internal sealed record SkyStyle
 
     public float CloudShadeAmount { get; init; } = 0.5f;
 
+    /// <summary>Gets whether the gradient is blended smoothly between bands instead of being dithered in steps; dawn and dusk are smooth.</summary>
+    public bool Smooth { get; init; }
+
+    /// <summary>Returns the style of a phase in a district: dawn and dusk take the district's palette (<see cref="SkyPalettes"/>), night and day are shared.</summary>
+    public static SkyStyle For(SkyPhase phase, District district)
+        => SkyPalettes.Apply(For(phase), phase, district);
+
     public static SkyStyle For(SkyPhase phase)
         => phase switch
         {
@@ -47,6 +54,7 @@ internal sealed record SkyStyle
             },
             SkyPhase.Dawn => new SkyStyle
             {
+                Smooth = true,
                 Bands = Hexes(0x26346a, 0x34447c, 0x4a5a8c, 0x6a6c9a, 0x8a7ca0, 0xb08aa0, 0xd0969a, 0xe8a894, 0xf4bc94, 0xfad0a0),
                 Skyline = Hexes(0x7a6a8c, 0x5a4e74, 0x3a3258),
                 Rim = StreetPalette.Hex(0xffc890),
@@ -75,6 +83,7 @@ internal sealed record SkyStyle
             },
             _ => new SkyStyle
             {
+                Smooth = true,
                 Bands = Hexes(0x120f2c, 0x1c1740, 0x2c1f54, 0x442a64, 0x62306a, 0x8a3a68, 0xb04a62, 0xd06a52, 0xe8884a, 0xf0a85a),
                 Skyline = Hexes(0x5e3458, 0x3a2446, 0x1e1828),
                 Rim = StreetPalette.Hex(0xf0905a),

@@ -28,7 +28,7 @@ public partial class GameWorld
 
     /// <summary>Returns whether a base project is shown: built, or its source is known and what it follows is built.</summary>
     public bool ProjectRevealed(BaseProject project)
-        => Discoveries.Has(DiscoveryFlag.Everything) || DiscoveryRules.ProjectRevealed(project, SourceKnown, Campaign.HasProject);
+        => Discoveries.Has(DiscoveryFlag.Everything) || (DiscoveryRules.ProjectRevealed(project, SourceKnown, Campaign.HasProject) && (!project.PostVictory || Campaign.Beacon == BeaconPhase.Won || Campaign.HasProject(project.Id)));
 
     /// <summary>Returns whether a weapon mod is listed in the base panel.</summary>
     public bool ModKnown(WeaponMod mod)

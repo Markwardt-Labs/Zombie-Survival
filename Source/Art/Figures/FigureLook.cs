@@ -6,7 +6,7 @@ public sealed record FigureLook
     private static readonly Color[] zombieSkins =
     [
         new(0.52f, 0.60f, 0.46f), new(0.72f, 0.72f, 0.64f), new(0.56f, 0.48f, 0.56f), new(0.64f, 0.66f, 0.42f),
-        new(0.58f, 0.60f, 0.58f), new(0.50f, 0.58f, 0.62f), new(0.62f, 0.56f, 0.46f),
+        new(0.58f, 0.60f, 0.58f), new(0.50f, 0.58f, 0.62f), new(0.62f, 0.56f, 0.46f), new(0.66f, 0.52f, 0.44f), new(0.46f, 0.52f, 0.44f), new(0.7f, 0.64f, 0.6f), new(0.42f, 0.46f, 0.52f),
     ];
 
     private static readonly Color[] zombieShirts =
@@ -22,7 +22,7 @@ public sealed record FigureLook
 
     private static readonly Color[] zombieHair =
     [
-        new(0.12f, 0.10f, 0.10f), new(0.32f, 0.2f, 0.12f), new(0.55f, 0.46f, 0.26f), new(0.6f, 0.6f, 0.58f), new(0.5f, 0.24f, 0.12f),
+        new(0.12f, 0.10f, 0.10f), new(0.32f, 0.2f, 0.12f), new(0.55f, 0.46f, 0.26f), new(0.6f, 0.6f, 0.58f), new(0.5f, 0.24f, 0.12f), new(0.82f, 0.8f, 0.76f), new(0.2f, 0.14f, 0.22f), new(0.42f, 0.34f, 0.2f),
     ];
 
     /// <summary>The highest hair style id a survivor can have; zombies keep to the first eight.</summary>
@@ -66,6 +66,15 @@ public sealed record FigureLook
 
     /// <summary>Gets the district outfit of a zombie (see <see cref="ZombieOutfits"/>): 0 is the ordinary random clothes, the others are scrubs, uniforms, hi-vis workwear, wet suits, old fashioned clothes and suits.</summary>
     public int Outfit { get; init; }
+
+    /// <summary>Gets the body build of a zombie: 0 ordinary, 1 lanky, 2 stout, 3 broad shouldered, 4 hunched (stooped spine, short neck, head low and forward), 5 small adult (shorter torso, arms and head). The legs and poses are the same, so the feet stay where they are.</summary>
+    public int Build { get; init; }
+
+    /// <summary>Gets how torn a zombie's clothes are: 0 as drawn, 1 extra rips, 2 shredded.</summary>
+    public int Torn { get; init; }
+
+    /// <summary>Gets whether a zombie wears a lanyard with an identity badge.</summary>
+    public bool Lanyard { get; init; }
 
     public int Seed { get; init; }
 

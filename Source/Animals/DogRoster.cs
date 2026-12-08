@@ -64,6 +64,7 @@ public sealed class DogRoster
 
         dog.AtBase = true;
         dog.Owner = string.Empty;
+        dog.Command = DogCommand.Follow;
         return true;
     }
 
@@ -78,6 +79,20 @@ public sealed class DogRoster
 
         dog.AtBase = false;
         dog.Owner = owner;
+        dog.Command = DogCommand.Follow;
+        return true;
+    }
+
+    /// <summary>Gives the dog of a player a command. Returns whether it took it: only the owner may tell a dog that walks with them.</summary>
+    public bool Command(int id, string owner, DogCommand command)
+    {
+        DogMember? dog = Find(id);
+        if (dog == null || dog.AtBase || dog.Owner != owner || !Enum.IsDefined(command))
+        {
+            return false;
+        }
+
+        dog.Command = command;
         return true;
     }
 
@@ -137,7 +152,7 @@ public sealed class DogRoster
     public DogData ToData()
         => new()
         {
-            Members = members.Select(m => new DogSave { Id = m.Id, Breed = m.Breed.ToString(), Name = m.Name, Owner = m.Owner, AtBase = m.AtBase, FedLeft = m.FedLeft, Health = m.Health }).ToList(),
+            Members = members.Select(m => new DogSave { Id = m.Id, Breed = m.Breed.ToString(), Name = m.Name, Owner = m.Owner, AtBase = m.AtBase, FedLeft = m.FedLeft, Health = m.Health, Command = m.Command.ToString() }).ToList(),
             Adopted = adopted.Order().ToList(),
         };
 
@@ -155,7 +170,7 @@ public sealed class DogRoster
             }
 
             DogBreed breed = Enum.TryParse(save.Breed, out DogBreed parsed) ? parsed : DogBreed.Mutt;
-            members.Add(new DogMember { Id = save.Id, Breed = breed, Name = save.Name, Owner = save.AtBase ? string.Empty : save.Owner, AtBase = save.AtBase, FedLeft = Math.Min(save.FedLeft, DogRules.KitchenMealSeconds), Health = Math.Clamp(save.Health, 1f, DogRules.MaxHealth) });
+            members.Add(new DogMember { Id = save.Id, Breed = breed, Name = save.Name, Owner = save.AtBase ? string.Empty : save.Owner, AtBase = save.AtBase, FedLeft = Math.Min(save.FedLeft, DogRules.KitchenMealSeconds), Health = Math.Clamp(save.Health, 1f, DogRules.MaxHealth), Command = save.AtBase ? DogCommand.Follow : DogCommandRules.Parse(save.Command) });
             adopted.Add(save.Id);
         }
     }

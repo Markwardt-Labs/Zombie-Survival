@@ -104,7 +104,7 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
     [Test]
     public void EveryTreeIsSound()
     {
-        DialogueCatalog.All.Count.ShouldBe(43);
+        DialogueCatalog.All.Count.ShouldBe(51);
         foreach (DialogueTree tree in DialogueCatalog.All.Values)
         {
             tree.Validate().ShouldBeEmpty(tree.Id);
@@ -132,7 +132,7 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
     {
         foreach (string key in new[] { "trader", "member", "party" }.Concat(Enum.GetValues<SurvivorTrade>().Select(t => $"survivor.{t.ToString().ToLowerInvariant()}")).Concat(Enum.GetValues<Specialist>().Select(s => $"specialist.{s.ToString().ToLowerInvariant()}")))
         {
-            DialogueCatalog.All[key].Nodes.Count.ShouldBeInRange(25, 120, key);
+            DialogueCatalog.All[key].Nodes.Count.ShouldBeInRange(25, 160, key);
         }
 
         foreach (DialogueTone tone in Enum.GetValues<DialogueTone>())

@@ -261,7 +261,7 @@ public partial class GameWorld
         }
 
         float routineHour = lighting.Cycle.Hour;
-        int signature = HashCode.Combine(zone.Id, wanted.Count, string.Join(',', wanted.Select(m => $"{m.Id}{m.Role}{RoutinePlan.Activity(m.Id, m.Role, m.Trade, routineHour)}")));
+        int signature = HashCode.Combine(zone.Id, wanted.Count, string.Join(',', wanted.Select(m => $"{m.Id}{m.Role}{RoutinePlan.Activity(m.Id, m.Role, m.Trade, routineHour, TemperamentRules.Of(m.Personality))}")));
         if (signature == crewSignature && crewZone == zone.Id)
         {
             return;
@@ -278,7 +278,7 @@ public partial class GameWorld
         crewActors.Clear();
         foreach (SurvivorMember member in wanted)
         {
-            CrewActor actor = new(this, member, zone.Id, CrewSpot(zone, member), RoutinePlan.Activity(member.Id, member.Role, member.Trade, routineHour));
+            CrewActor actor = new(this, member, zone.Id, CrewSpot(zone, member), RoutinePlan.Activity(member.Id, member.Role, member.Trade, routineHour, TemperamentRules.Of(member.Personality)));
             crewActors[member.Id] = actor;
             EntityParent(zone.Id).AddChild(actor);
         }
@@ -287,7 +287,7 @@ public partial class GameWorld
     // The room a survivor is in at an hour: nobody while they sleep, otherwise the room of what they are doing, shifted by who they are so the base does not crowd one room.
     private int RoutineRoom(SurvivorMember member, List<int> rooms, float hour)
     {
-        RoutineActivity activity = RoutinePlan.Activity(member.Id, member.Role, member.Trade, hour);
+        RoutineActivity activity = RoutinePlan.Activity(member.Id, member.Role, member.Trade, hour, TemperamentRules.Of(member.Personality));
         return RoutinePlan.Visible(activity) ? rooms[(RoutinePlan.RoomSlot(activity, rooms.Count) + (Math.Abs(member.Id) % 2 == 0 || activity == RoutineActivity.Guarding ? 0 : 1)) % rooms.Count] : -1;
     }
 
@@ -508,7 +508,7 @@ public partial class GameWorld
         {
             situation = raidBarkSituation;
         }
-        else if (RoutinePlan.Bark(RoutinePlan.Activity(member.Id, member.Role, member.Trade, lighting.Cycle.Hour), lighting.Cycle.Hour) is { } routine && Chance(0.18f))
+        else if (RoutinePlan.Bark(RoutinePlan.Activity(member.Id, member.Role, member.Trade, lighting.Cycle.Hour, TemperamentRules.Of(member.Personality)), lighting.Cycle.Hour) is { } routine && Chance(0.18f * TemperamentRules.BarkFactor(TemperamentRules.Of(member.Personality))))
         {
             situation = routine;
         }

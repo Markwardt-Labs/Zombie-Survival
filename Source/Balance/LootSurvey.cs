@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>What the containers of a few sample cities hold, district by district, worked out by rolling the real loot table for every container kind, building kind and district that occurs.</summary>
+/// <summary>What the containers of a few sample cities hold, district by district, worked out from the real loot table (its exact averages, with no random draw) for every container kind, building kind and district that occurs.</summary>
 public sealed class LootSurvey
 {
     private LootSurvey(IReadOnlyDictionary<District, DistrictSupply> districts, int cities)
@@ -23,8 +23,8 @@ public sealed class LootSurvey
     public float CityTotal(string item)
         => Districts.Values.Sum(d => d.Total.GetValueOrDefault(item));
 
-    /// <summary>Surveys the cities of some seeds, rolling about the given number of searches spread over the kinds of container that occur.</summary>
-    public static LootSurvey Build(IReadOnlyList<int> seeds, int rolls)
+    /// <summary>Surveys the cities of some seeds: counts every container kind in every building kind and district, and weights the exact average loot of a search of each by how often it occurs.</summary>
+    public static LootSurvey Build(IReadOnlyList<int> seeds)
     {
         Dictionary<(District District, BuildingType Building, ContainerKind Kind), int> groups = [];
         Dictionary<District, (int Buildings, int Streets)> shape = [];
@@ -77,10 +77,8 @@ public sealed class LootSurvey
             }
         }
 
-        int total = groups.Values.Sum();
         Dictionary<District, DistrictSupply> result = [];
-        int index = 0;
-        foreach (IGrouping<District, KeyValuePair<(District District, BuildingType Building, ContainerKind Kind), int>> district in groups.OrderBy(g => g.Key.District).ThenBy(g => g.Key.Building).ThenBy(g => g.Key.Kind).GroupBy(g => g.Key.District))
+        foreach (IGrouping<District, KeyValuePair<(District District, BuildingType Building, ContainerKind Kind), int>> district in groups.GroupBy(g => g.Key.District))
         {
             Dictionary<string, float> perSearchSum = [];
             float searches = 0f;
@@ -88,31 +86,18 @@ public sealed class LootSurvey
             float items = 0f;
             foreach (KeyValuePair<(District District, BuildingType Building, ContainerKind Kind), int> group in district)
             {
-                int samples = Math.Max(6, (int)((long)rolls * group.Value / Math.Max(1, total)));
-                float weight = group.Value / (float)samples;
-                for (int i = 0; i < samples; i++)
+                foreach ((string id, float count) in LootTable.Expected(group.Key.Kind, group.Key.Building, group.Key.District))
                 {
-                    SeededRandom random = SeededRandom.From(seeds[0], 4100, index, i);
-                    foreach ((string id, int count) in LootTable.Roll(random, group.Key.Kind, group.Key.Building, group.Key.District))
-                    {
-                        if (NoteCatalog.IsNote(id))
-                        {
-                            notes += weight;
-                            continue;
-                        }
-
-                        perSearchSum[id] = perSearchSum.GetValueOrDefault(id) + (count * weight);
-                        items += count * weight;
-                    }
-
-                    searches += weight;
+                    perSearchSum[id] = perSearchSum.GetValueOrDefault(id) + (count * group.Value);
+                    items += count * group.Value;
                 }
 
-                index++;
+                notes += NoteCatalog.Chance(group.Key.Kind, group.Key.Building) * group.Value;
+                searches += group.Value;
             }
 
             (int Buildings, int Streets) layout = shape.GetValueOrDefault(district.Key);
-            Dictionary<string, float> crate = EventRolls(seeds[0], district.Key);
+            Dictionary<string, float> crate = LootTable.ExpectedEvent(district.Key, 9);
             result[district.Key] = new DistrictSupply
             {
                 District = district.Key,
@@ -131,22 +116,5 @@ public sealed class LootSurvey
         }
 
         return new LootSurvey(result, seeds.Count);
-    }
-
-    private static Dictionary<string, float> EventRolls(int seed, District district)
-    {
-        Dictionary<string, float> sum = [];
-        int events = 240;
-        int rolls = 9;
-        for (int i = 0; i < events; i++)
-        {
-            SeededRandom random = SeededRandom.From(seed, 4200, (int)district, i);
-            foreach ((string id, int count) in LootTable.Event(random, district, rolls))
-            {
-                sum[id] = sum.GetValueOrDefault(id) + count;
-            }
-        }
-
-        return sum.ToDictionary(p => p.Key, p => p.Value / (events * rolls));
     }
 }

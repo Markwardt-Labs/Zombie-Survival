@@ -24,12 +24,20 @@ public sealed partial class SkyView : Node2D
 
         birds = new SkyBirds(district);
         AddChild(birds);
+        ArtLibrary.PrepareSkies(district);
     }
 
-    /// <summary>Shows the sky of a time of day; the ambient color is divided out so the scene tint does not dim the sky, and the weather (<see cref="LightRig.SkyWeather"/>) is applied on top so a storm or fog greys it.</summary>
+    /// <summary>Shows the sky of a time of day (the sky stays hidden until its background paint is done, so a district entered cold never stalls a frame); the ambient color is divided out so the scene tint does not dim the sky, and the weather (<see cref="LightRig.SkyWeather"/>) is applied on top so a storm or fog greys it.</summary>
     public void Apply(DayCycle cycle, Color ambient, Color weather)
     {
         (SkyPhase a, SkyPhase b, float t) = cycle.Sky;
+        if (!ArtLibrary.SkiesReady(district))
+        {
+            Visible = false;
+            return;
+        }
+
+        Visible = true;
         SkyLayers[] skies = ArtLibrary.Skies(district);
         foreach (SkyBand band in bands)
         {

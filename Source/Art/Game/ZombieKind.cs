@@ -57,4 +57,19 @@ public enum ZombieKind : byte
 
     /// <summary>A zombie in old butcher's clothes with hooks for hands: fast on its feet, and its wounds keep bleeding.</summary>
     Ripper = 19,
+
+    /// <summary>A thin dark runner that comes out at night: it sees much farther in the dark and its claws leave a bleed.</summary>
+    Prowler = 20,
+
+    /// <summary>A bloated walker soaked in refuse: slow, and its blows poison; it bursts into a puddle of acid when it dies.</summary>
+    Sludge = 21,
+
+    /// <summary>A walker that lies in the street or a room like a corpse and rises when someone comes close; fast once it is up.</summary>
+    Lurker = 22,
+
+    /// <summary>A swollen walker, rotten through: slow, and it bursts into a cloud of gas when it dies.</summary>
+    Rotter = 23,
+
+    /// <summary>A brute gone lean and angry: not as tough, much faster, and each blow hits hard.</summary>
+    Mauler = 24,
 }

@@ -76,6 +76,29 @@ public partial class GameWorld
         stats[PlayStat.TrapsSprung] = LivingCount("trapssprung");
         stats[PlayStat.HowlersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Howler);
         stats[PlayStat.RippersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Ripper);
+        stats[PlayStat.Recovered] = LivingCount("recovered");
+        stats[PlayStat.ProwlersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Prowler);
+        stats[PlayStat.SludgeKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Sludge);
+        stats[PlayStat.NewJobs] = LivingCount("newjobs");
+        stats[PlayStat.NewCues] = LivingCount("newcues");
+        stats[PlayStat.LurkersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Lurker);
+        stats[PlayStat.RottersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Rotter);
+        stats[PlayStat.MaulersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Mauler);
+        stats[PlayStat.SixthCues] = LivingCount("sixthcues");
+        stats[PlayStat.Remedies] = ItemCatalogSixth.RemedyIds.Count(Discoveries.HasSeen);
+        stats[PlayStat.PostProjects] = BaseProjects.All.Count(p => p.PostVictory && Campaign.HasProject(p.Id));
+        stats[PlayStat.GarrisonRank] = GarrisonRules.Rank(Campaign.HasProject(BaseProjects.Garrison), Progress.Raids);
+        int marks = 0;
+        int mech = 0;
+        foreach (PlayerActor player in Players.Values)
+        {
+            SkillSet set = SkillsOf(player.PeerId);
+            marks = Math.Max(marks, set.Level(SkillKind.Marksmanship));
+            mech = Math.Max(mech, set.Level(SkillKind.Mechanics));
+        }
+
+        stats[PlayStat.MarksLevel] = marks;
+        stats[PlayStat.MechLevel] = mech;
     }
 
     // Notes the end of a raid for the feats that count the types.

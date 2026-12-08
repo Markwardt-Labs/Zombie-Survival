@@ -44,6 +44,14 @@ public sealed partial class DogActor
 
     private bool fleeing;
 
+    private DogCommand appliedCommand = DogCommand.Follow;
+
+    private Vector2 holdSpot;
+
+    private Vector2? fetchSpot;
+
+    private float fetchLeft;
+
     /// <summary>Runs one tick of host side behavior. A companion follows its owner and a guard dog stays at its post.</summary>
     public void HostThink(float dt, PlayerActor? owner, (int Zone, Vector2 Position)? post)
     {
@@ -53,6 +61,16 @@ public sealed partial class DogActor
         ignoreLeft = Math.Max(0f, ignoreLeft - dt);
         pathTimer -= dt;
         thinkTimer -= dt;
+        if (AtBase && Command != DogCommand.Follow)
+        {
+            Command = DogCommand.Follow;
+        }
+
+        if (Command != appliedCommand)
+        {
+            BeginCommand(owner);
+        }
+
         if (Down)
         {
             downTimer += dt;
@@ -86,6 +104,7 @@ public sealed partial class DogActor
 
         Vector2 anchor;
         float leash;
+        bool holding = !AtBase && DogCommandRules.HoldsSpot(Command);
         if (AtBase)
         {
             if (post == null)
@@ -102,6 +121,11 @@ public sealed partial class DogActor
             anchor = post.Value.Position;
             leash = 130f;
         }
+        else if (holding)
+        {
+            anchor = holdSpot;
+            leash = DogCommandRules.LeashFor(Command);
+        }
         else
         {
             if (owner == null)
@@ -113,6 +137,7 @@ public sealed partial class DogActor
             if (owner.Zone != Zone)
             {
                 Sniffing = false;
+                EndFetch();
                 crossTimer += dt;
                 SetClip(DogClip.Idle);
                 if (crossTimer >= 1.3f)
@@ -138,7 +163,7 @@ public sealed partial class DogActor
         if (thinkTimer <= 0f)
         {
             thinkTimer = 0.2f + (random.Float() * 0.08f);
-            Scan(anchor, leash);
+            Scan(anchor, leash, holding ? DogCommandRules.LeashFor(Command) : AtBase ? 90f : DogRules.EngageRadius);
         }
 
         if (target != null && (!IsInstanceValid(target) || !target.Targetable || !world.Zombies.ContainsKey(target.Id)))
@@ -166,12 +191,83 @@ public sealed partial class DogActor
             return;
         }
 
+        if (holding)
+        {
+            Sniffing = false;
+            SitAt(anchor, dt);
+            return;
+        }
+
+        if (Command == DogCommand.Fetch && Fetching(owner!, dt))
+        {
+            return;
+        }
+
         if (SniffAround(owner!, dt))
         {
             return;
         }
 
         Follow(owner!, dt);
+    }
+
+    private void BeginCommand(PlayerActor? owner)
+    {
+        appliedCommand = Command;
+        holdSpot = Position;
+        fetchSpot = null;
+        fetchLeft = 0f;
+        ignoredSpot = null;
+        sniffSpot = null;
+        if (Command == DogCommand.Fetch && owner != null && owner.Zone == Zone)
+        {
+            fetchSpot = world.DogFetchTarget(this, owner.Position);
+            fetchLeft = DogCommandRules.FetchSeconds;
+        }
+
+        if (Command == DogCommand.Fetch && fetchSpot == null)
+        {
+            world.DogCommandDone(this, false);
+        }
+    }
+
+    private void EndFetch()
+    {
+        if (Command == DogCommand.Fetch)
+        {
+            fetchSpot = null;
+            world.DogCommandDone(this, false);
+        }
+    }
+
+    // Runs to the container the owner has not searched and sits there marking it; the dog follows again when the owner arrives, the time is up or someone else searched it.
+    private bool Fetching(PlayerActor owner, float dt)
+    {
+        if (fetchSpot == null)
+        {
+            return false;
+        }
+
+        fetchLeft -= dt;
+        if (DogCommandRules.FetchDone(fetchLeft, owner.Position.DistanceTo(fetchSpot.Value), world.DogFetchWanted(this, fetchSpot.Value)))
+        {
+            Sniffing = false;
+            fetchSpot = null;
+            world.DogCommandDone(this, true);
+            return false;
+        }
+
+        if (Position.DistanceTo(fetchSpot.Value) > 16f)
+        {
+            Sniffing = false;
+            WalkTo(fetchSpot.Value, 175f * world.RideFactor(Zone), dt);
+            return true;
+        }
+
+        Sniffing = true;
+        Face(fetchSpot.Value.X - Position.X);
+        SetClip(DogClip.Sit);
+        return true;
     }
 
     private void Scratched(float dt)
@@ -196,7 +292,7 @@ public sealed partial class DogActor
         scratchTimer = 0.2f;
     }
 
-    private void Scan(Vector2 anchor, float leash)
+    private void Scan(Vector2 anchor, float leash, float engageRange)
     {
         ZombieActor? nearest = null;
         float best = float.MaxValue;
@@ -216,7 +312,6 @@ public sealed partial class DogActor
                 nearest = zombie;
             }
 
-            float engageRange = AtBase ? 90f : DogRules.EngageRadius;
             if (distance <= engageRange && Math.Abs(zombie.Position.X - anchor.X) <= leash && distance < bestEngage)
             {
                 bestEngage = distance;

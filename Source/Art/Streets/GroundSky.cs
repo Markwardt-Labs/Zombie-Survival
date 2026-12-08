@@ -9,13 +9,74 @@ internal static class GroundSky
     public static SkyPaint Layers(int seed, SkyPhase phase)
     {
         SkyStyle style = SkyStyle.For(phase);
+        int w = 640;
+        int h = 200;
+        byte[] data = BackdropData(seed, style);
+        Image backdrop = Image.CreateFromData(w, h, false, Image.Format.Rgba8, data);
+        byte[] cloudData = new byte[w * h * 4];
+        RandomNumberGenerator random = StreetPalette.Random(seed + 5050);
+
+        // Cloud streaks that take the color of the sky behind them.
+        for (int i = 0; i < style.Clouds; i++)
+        {
+            int cy = random.RandiRange(18, 126);
+            int cx = random.RandiRange(0, w);
+            int length = random.RandiRange(70, 190);
+            int thick = random.RandiRange(5, 8);
+            float warm = Math.Clamp((cy - 50) / 80f, 0f, 1f);
+            for (int row = 0; row < thick; row++)
+            {
+                float f = 1f - (Math.Abs(row - ((thick - 1) / 2f)) / thick);
+                int rowLength = (int)(length * f);
+                int offset = random.RandiRange(-6, 6);
+                for (int x = 0; x < rowLength; x++)
+                {
+                    float edge = Math.Min(x, rowLength - 1 - x);
+                    if (edge < 5f && random.Randf() > (edge + 1f) / 6f)
+                    {
+                        continue;
+                    }
+
+                    int px = ((cx - (rowLength / 2) + x + offset) % w + w) % w;
+                    int py = cy + row;
+                    Color below = Get(data, w, px, py);
+                    Color col = row == thick - 1
+                        ? below.Mixed(style.CloudLight, style.CloudLightAmount + (warm * 0.2f))
+                        : below.Mixed(style.CloudShade, style.CloudShadeAmount - (warm * 0.1f));
+                    Set(cloudData, w, px, py, col);
+                }
+            }
+        }
+
+        byte[][] skyline = [new byte[w * h * 4], new byte[w * h * 4], new byte[w * h * 4]];
+        Skyline(skyline, w, h, StreetPalette.Random(seed + 7070), style, District.Downtown);
+        return new SkyPaint(
+            backdrop,
+            Image.CreateFromData(w, h, false, Image.Format.Rgba8, cloudData),
+            skyline.Select(layer => Image.CreateFromData(w, h, false, Image.Format.Rgba8, layer)).ToArray());
+    }
+
+    /// <summary>Paints the backdrop of a sky for a style: the gradient (smooth for dawn and dusk), stars, moon and sun, as 640 x 200 RGBA bytes.</summary>
+    private static byte[] BackdropData(int seed, SkyStyle style)
+    {
         RandomNumberGenerator random = StreetPalette.Random(seed + 909);
         int w = 640;
         int h = 200;
         byte[] data = new byte[w * h * 4];
         Color[] bands = style.Bands;
         int[] ends = [20, 42, 64, 84, 102, 118, 132, 144, 156, 200];
-        for (int y = 0; y < h; y++)
+        for (int y = 0; style.Smooth && y < h; y++)
+        {
+            Color row = SmoothBand(bands, ends, y);
+            for (int x = 0; x < w; x++)
+            {
+                // A touch of ordered noise under one level of 8 bits keeps the long ramp free of steps.
+                float noise = (((bayer[((y & 3) * 4) + (x & 3)] + 0.5f) / 16f) - 0.5f) / 255f;
+                Set(data, w, x, y, new Color(Math.Clamp(row.R + noise, 0f, 1f), Math.Clamp(row.G + noise, 0f, 1f), Math.Clamp(row.B + noise, 0f, 1f)));
+            }
+        }
+
+        for (int y = 0; !style.Smooth && y < h; y++)
         {
             int band = 0;
             while (y >= ends[band])
@@ -58,7 +119,7 @@ internal static class GroundSky
 
         if (style.Moon)
         {
-            Moon(data, w, 508, 42);
+            Moon(data, w, 508, 42, MoonPhase(seed));
         }
 
         if (style.SunY > 0)
@@ -66,53 +127,58 @@ internal static class GroundSky
             Sun(data, w, style.SunX, style.SunY, style.SunColor);
         }
 
-        Image backdrop = Image.CreateFromData(w, h, false, Image.Format.Rgba8, data);
-        byte[] cloudData = new byte[w * h * 4];
-        random = StreetPalette.Random(seed + 5050);
+        return data;
+    }
 
-        // Cloud streaks that take the color of the sky behind them.
-        for (int i = 0; i < style.Clouds; i++)
+    /// <summary>Returns the color of a sky gradient at a row by blending linearly between the centres of the bands, so the ramp has no steps.</summary>
+    internal static Color SmoothBand(Color[] bands, int[] ends, int y)
+    {
+        float[] centers = new float[bands.Length];
+        int start = 0;
+        for (int i = 0; i < bands.Length; i++)
         {
-            int cy = random.RandiRange(18, 126);
-            int cx = random.RandiRange(0, w);
-            int length = random.RandiRange(70, 190);
-            int thick = random.RandiRange(5, 8);
-            float warm = Math.Clamp((cy - 50) / 80f, 0f, 1f);
-            for (int row = 0; row < thick; row++)
-            {
-                float f = 1f - (Math.Abs(row - ((thick - 1) / 2f)) / thick);
-                int rowLength = (int)(length * f);
-                int offset = random.RandiRange(-6, 6);
-                for (int x = 0; x < rowLength; x++)
-                {
-                    float edge = Math.Min(x, rowLength - 1 - x);
-                    if (edge < 5f && random.Randf() > (edge + 1f) / 6f)
-                    {
-                        continue;
-                    }
+            centers[i] = (start + ends[i]) / 2f;
+            start = ends[i];
+        }
 
-                    int px = ((cx - (rowLength / 2) + x + offset) % w + w) % w;
-                    int py = cy + row;
-                    Color below = Get(data, w, px, py);
-                    Color col = row == thick - 1
-                        ? below.Mixed(style.CloudLight, style.CloudLightAmount + (warm * 0.2f))
-                        : below.Mixed(style.CloudShade, style.CloudShadeAmount - (warm * 0.1f));
-                    Set(cloudData, w, px, py, col);
-                }
+        if (y <= centers[0])
+        {
+            return bands[0];
+        }
+
+        for (int i = 1; i < bands.Length; i++)
+        {
+            if (y <= centers[i])
+            {
+                float t = (y - centers[i - 1]) / (centers[i] - centers[i - 1]);
+                t = t * t * (3f - (2f * t));
+                return bands[i - 1].Lerp(bands[i], t);
             }
         }
 
-        byte[][] skyline = [new byte[w * h * 4], new byte[w * h * 4], new byte[w * h * 4]];
-        Skyline(skyline, w, h, StreetPalette.Random(seed + 7070), style, District.Downtown);
-        return new SkyPaint(
-            backdrop,
-            Image.CreateFromData(w, h, false, Image.Format.Rgba8, cloudData),
-            skyline.Select(layer => Image.CreateFromData(w, h, false, Image.Format.Rgba8, layer)).ToArray());
+        return bands[^1];
     }
 
-    private static void Moon(byte[] data, int w, int mx, int my)
+    /// <summary>Returns the moon phase of a night sky from its seed, from a hash so no random draw moves: 0 full, 1 and 7 gibbous, 2 and 6 half, 3 and 5 crescent, (4 is not used). Phases 1 to 3 are waxing (lit on the right).</summary>
+    internal static int MoonPhase(int seed)
+        => (int)(((uint)seed * 2654435761u) >> 29) switch { 0 or 1 => 0, 2 => 1, 3 => 2, 4 => 3, 5 => 5, 6 => 6, _ => 7 };
+
+    private static bool MoonLit(int phase, int dx, int dy)
     {
-        Glow(data, w, mx, my, 13f, 34f, StreetPalette.Hex(0xc8b8e0), 0.2f);
+        if (phase == 0)
+        {
+            return true;
+        }
+
+        float t = phase switch { 1 or 7 => 0.55f, 2 or 6 => 0f, 3 or 5 => -0.6f, _ => -1f };
+        float edge = MathF.Sqrt(MathF.Max(0f, (12.5f * 12.5f) - (dy * dy)));
+        float side = phase < 4 ? 1f : -1f;
+        return side * dx >= -t * edge;
+    }
+
+    private static void Moon(byte[] data, int w, int mx, int my, int phase = 0)
+    {
+        Glow(data, w, mx, my, 13f, 34f, StreetPalette.Hex(0xc8b8e0), phase == 0 ? 0.2f : phase is 1 or 7 ? 0.16f : 0.1f);
         for (int y = my - 14; y <= my + 14; y++)
         {
             for (int x = mx - 14; x <= mx + 14; x++)
@@ -120,6 +186,17 @@ internal static class GroundSky
                 float d = MathF.Sqrt(((x - mx) * (x - mx)) + ((y - my) * (y - my)));
                 if (d > 12.5f)
                 {
+                    continue;
+                }
+
+                if (!MoonLit(phase, x - mx, y - my))
+                {
+                    // The dark part of the disc shows as a faint earthshine ring only.
+                    if (d > 11.2f)
+                    {
+                        Set(data, w, x, y, StreetPalette.Hex(0x1c2038));
+                    }
+
                     continue;
                 }
 
@@ -136,7 +213,7 @@ internal static class GroundSky
             {
                 for (int x = -craters[i, 2]; x <= craters[i, 2]; x++)
                 {
-                    if ((x * x) + (y * y) <= craters[i, 2] * craters[i, 2])
+                    if ((x * x) + (y * y) <= craters[i, 2] * craters[i, 2] && MoonLit(phase, craters[i, 0] + x, craters[i, 1] + y))
                     {
                         Set(data, w, mx + craters[i, 0] + x, my + craters[i, 1] + y, StreetPalette.Hex(0xb8b4a0));
                     }
@@ -184,14 +261,18 @@ internal static class GroundSky
         int w = 640;
         int h = 200;
         byte[][] skyline = [new byte[w * h * 4], new byte[w * h * 4], new byte[w * h * 4]];
-        Skyline(skyline, w, h, StreetPalette.Random(seed + 7070 + (int)district), SkyStyle.For(phase), district);
+        Skyline(skyline, w, h, StreetPalette.Random(seed + 7070 + (int)district), SkyStyle.For(phase, district), district);
         return [.. skyline.Select(layer => Image.CreateFromData(w, h, false, Image.Format.Rgba8, layer))];
     }
+
+    /// <summary>Paints the backdrop of a district for a time of day when the district has its own: dawn and dusk take the palette of the district (<see cref="SkyPalettes"/>), so the result has one image, and the other times of day share the common backdrop and give none.</summary>
+    public static Image[] DistrictBackdrop(int seed, SkyPhase phase, District district)
+        => phase is SkyPhase.Dawn or SkyPhase.Dusk ? [Image.CreateFromData(640, 200, false, Image.Format.Rgba8, BackdropData(seed, SkyStyle.For(phase, district)))] : [];
 
     /// <summary>Paints everything a district adds to the shared sky for a time of day: the three skyline ranks, then the far horizon with its smoke and the cloud layer with the clouds of the district.</summary>
     public static Image[] DistrictSky(int seed, SkyPhase phase, District district)
     {
-        SkyStyle style = SkyStyle.For(phase);
+        SkyStyle style = SkyStyle.For(phase, district);
         return [.. SkylineLayers(seed, phase, district), SkyHorizon.Paint(seed, style, district), SkyClouds.Paint(seed, style, district)];
     }
 

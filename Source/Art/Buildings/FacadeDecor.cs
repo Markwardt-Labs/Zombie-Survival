@@ -112,6 +112,7 @@ internal static class FacadeDecor
 
         f.Use(x - 1, y - 1, w + 2, h + 2);
         f.SignY = y;
+        f.SignArea = new Rect2I(x - 1, y - 1, w + 2, h + 2);
     }
 
     /// <summary>A dead neon sign: dark backing with dull, unlit tubes. The city has no power, so nothing glows.</summary>
@@ -127,6 +128,7 @@ internal static class FacadeDecor
         PixelFont.DrawFit(c, name, x + 2, y + 2, w - 4, h - 4, tube, 2, broken ? SignDamage.Skip(name, 3, f.Seed) : null);
         f.Use(x - 1, y - 1, w + 2, h + 2);
         f.SignY = y;
+        f.SignArea = new Rect2I(x - 1, y - 1, w + 2, h + 2);
     }
 
     /// <summary>A bracket with a board hanging from chains; sags to one side when ruined.</summary>

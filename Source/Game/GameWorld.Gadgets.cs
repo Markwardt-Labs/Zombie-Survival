@@ -168,6 +168,13 @@ public partial class GameWorld
         List<ZombieActor> zombies = ZombiesInZone(zone).ToList();
         List<LureCandidate> candidates = zombies.Select(Candidate).ToList();
         List<int> picked = GadgetRules.Lured(candidates, source, radius);
+        List<int> followers = ZombieBehaviorRules.PackFollowers(candidates, picked, spawnRandom.Float);
+        picked.AddRange(followers);
+        if (followers.Count > 0)
+        {
+            BroadcastSound("packmoan", zone, zombies[followers[0]].Position);
+        }
+
         foreach (int index in picked)
         {
             zombies[index].Lure(point, seconds);

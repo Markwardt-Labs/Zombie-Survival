@@ -19,11 +19,15 @@ internal sealed class FacadeContext
         // No power: windows are never lit. The roll is kept so later random draws stay stable.
         Rng.Randf();
         LitChance = 0f;
-        Name = spec.Name ?? FacadePainter.BusinessName(spec.Kind, spec.Seed, spec.District, spec.NameRotation, spec.NameSlot);
+        Style = FacadeStyles.Of(spec.Kind, spec.Seed, spec.District);
+        Name = spec.Name ?? FacadeNames.Make(spec.Kind, spec.Seed, spec.District, spec.NameRotation, spec.NameSlot, Style);
         DoorW = 28;
     }
 
     public BuildingKind Kind { get; }
+
+    /// <summary>Gets the look the building has besides the ordinary painter of its kind.</summary>
+    public FacadeStyle Style { get; }
 
     public int Seed { get; }
 
@@ -56,6 +60,9 @@ internal sealed class FacadeContext
     public Rect2I DoorOpening { get; set; }
 
     public int SignY { get; set; }
+
+    /// <summary>Gets or sets the board or neon sign of the name, or an empty rectangle when the facade has none, which the street redraws over a ladder that hangs across it.</summary>
+    public Rect2I SignArea { get; set; }
 
     /// <summary>Gets the windows painted so far, in the order they were painted.</summary>
     public List<FacadeOpening> Openings { get; } = [];
@@ -93,6 +100,7 @@ internal sealed class FacadeContext
 
         DoorOpening = new Rect2I(DoorOpening.Position + new Vector2I(0, extra), DoorOpening.Size);
         SignY += extra;
+        SignArea = new Rect2I(SignArea.Position + new Vector2I(0, extra), SignArea.Size);
         for (int i = 0; i < Used.Count; i++)
         {
             Used[i] = new Rect2I(Used[i].Position + new Vector2I(0, extra), Used[i].Size);

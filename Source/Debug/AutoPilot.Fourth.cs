@@ -22,9 +22,10 @@ public sealed partial class AutoPilot
         Shot("fourth_kinds");
         foreach (string id in new[] { "throwingknife", "throwingaxe", "javelin", "bolas" })
         {
-            world.DebugThrow(id);
+            world.DebugFaceNearestZombie();
+            int hit = world.DebugThrow(id);
             await Wait(0.5);
-            GD.Print($"fourth: threw {id} bleeding zombies={world.BleedingZombies}");
+            GD.Print($"fourth: threw {id} hit={hit} bleeding zombies={world.BleedingZombies}");
         }
 
         Shot("fourth_throws");

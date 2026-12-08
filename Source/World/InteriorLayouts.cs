@@ -291,7 +291,7 @@ public sealed partial class InteriorGenerator
         return ids.Distinct();
     }
 
-    private Recipe PickRecipe(RoomType type)
+    private Recipe PickBaseRecipe(RoomType type)
     {
         if (PickDistrictRecipe(type) is { } district)
         {
@@ -358,6 +358,7 @@ public sealed partial class InteriorGenerator
         Decals(plan);
         VarietyDress(plan);
         FourthDress(plan);
+        SixthDress(plan);
     }
 
     private float AnchorX(Plan p, string anchor)

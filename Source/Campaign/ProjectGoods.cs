@@ -42,4 +42,78 @@ public static class ProjectGoods
     /// <summary>Returns how many traps a player may keep out with or without a trap shed.</summary>
     public static int TrapLimit(bool shed)
         => TrapRules.MaxPerPlayer + (shed ? 2 : 0);
+
+    /// <summary>Returns how many jobs can be kept at once: one more with a courier post.</summary>
+    public static int JobSlots(bool courierPost)
+        => ContractRules.MaxActive + (courierPost ? 1 : 0);
+
+    /// <summary>Returns the days a courier post adds to the long jobs of the board.</summary>
+    public static float CourierDays(bool courierPost)
+        => courierPost ? 1f : 0f;
+
+    /// <summary>The honey of the apiary for each harvest.</summary>
+    public static readonly float ApiaryHoney = 0.15f;
+
+    /// <summary>The beans of the root cellar for each harvest.</summary>
+    public static readonly float CellarBeans = 0.2f;
+
+    /// <summary>The beans of the farm expansion for each harvest.</summary>
+    public static readonly float FarmBeans = 0.5f;
+
+    /// <summary>The herbs of the farm expansion for each harvest.</summary>
+    public static readonly float FarmHerbs = 0.2f;
+
+    /// <summary>The extra chance that a blow does not wear a melee weapon with a whetstone bench.</summary>
+    public static readonly float WhetstoneSave = 0.14f;
+
+    /// <summary>The share of the armor wear that is left with an armor rack.</summary>
+    public static readonly float RackWear = 0.8f;
+
+    /// <summary>The factor on how long a flashlight lasts with a lantern rack.</summary>
+    public static readonly float LanternLife = 1.33f;
+
+    /// <summary>Returns the honey the apiary makes in a harvest.</summary>
+    public static float Honey(bool apiary)
+        => apiary ? ApiaryHoney : 0f;
+
+    /// <summary>Returns the beans the root cellar and the farm expansion add to a harvest.</summary>
+    public static float ExtraBeans(bool cellar, bool expansion)
+        => (cellar ? CellarBeans : 0f) + (expansion ? FarmBeans : 0f);
+
+    /// <summary>Returns the herbs the farm expansion adds to a harvest.</summary>
+    public static float ExpansionHerbs(bool expansion)
+        => expansion ? FarmHerbs : 0f;
+
+    /// <summary>Returns the extra chance that a blow spares the weapon, from the whetstone bench.</summary>
+    public static float WhetstoneWearSaved(bool bench)
+        => bench ? WhetstoneSave : 0f;
+
+    /// <summary>Returns the factor on the wear of worn armor: a fifth less with an armor rack.</summary>
+    public static float ArmorWear(bool rack)
+        => rack ? RackWear : 1f;
+
+    /// <summary>Returns the factor on the health that medicine gives with an apothecary shelf.</summary>
+    public static float MedicineHeal(bool shelf)
+        => shelf ? 1.1f : 1f;
+
+    /// <summary>Returns the factor on the experience of every skill with a training dummy.</summary>
+    public static float SkillXp(bool dummy)
+        => dummy ? 1.1f : 1f;
+
+    /// <summary>Returns the factor on how fast a flashlight burns: a quarter longer with a lantern rack.</summary>
+    public static float FlashlightDrain(bool rack)
+        => rack ? 1f / LanternLife : 1f;
+
+    /// <summary>Returns the factor on how long a bedroll rest heals: a quarter more with rest cots.</summary>
+    public static float RestHeal(bool cots)
+        => cots ? 1.25f : 1f;
+
+    /// <summary>Returns the factor on how long strangers and traders stay: half again with a market stall.</summary>
+    public static float StayFactor(bool stall)
+        => stall ? 1.5f : 1f;
+
+    /// <summary>Returns the factor on the weight of the events that bring strangers and traders: much more with the radio network.</summary>
+    public static float VisitorWeight(WorldEventKind kind, bool network)
+        => network && kind is WorldEventKind.Strangers or WorldEventKind.TradersCaravan or WorldEventKind.Refugees ? 1.8f : 1f;
+
 }

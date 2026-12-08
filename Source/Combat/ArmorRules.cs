@@ -27,6 +27,13 @@ public static class ArmorRules
         new("armyhelmet", ArmorSlot.Head, 0.16f, 100, 3),
         new("hivis", ArmorSlot.Body, 0.06f, 50, 1),
         new("hazmat", ArmorSlot.Body, 0.14f, 120, 2),
+        new("quiltedcoat", ArmorSlot.Body, 0.12f, 80, 1),
+        new("weldingmask", ArmorSlot.Head, 0.15f, 85, 2),
+        new("scrapcuirass", ArmorSlot.Body, 0.24f, 130, 6),
+        new("firecoat", ArmorSlot.Body, 0.16f, 105, 4),
+        new("leatherapron", ArmorSlot.Body, 0.11f, 75, 1),
+        new("pothelm", ArmorSlot.Head, 0.13f, 90, 1),
+        new("ringvest", ArmorSlot.Body, 0.21f, 120, 4),
     ];
 
     /// <summary>Returns the armor definition of an item, or null when it cannot be worn.</summary>
@@ -54,7 +61,7 @@ public static class ArmorRules
         => Math.Max(1, (int)MathF.Ceiling(damage * reduction * 0.8f));
 
     /// <summary>Wears down every worn piece for a hit of the given raw damage; returns the pieces after the hit with broken ones as null, and the ids of the ones that broke.</summary>
-    public static (ItemStack?[] Worn, List<string> Broken) Absorb(IReadOnlyList<ItemStack?> worn, float damage)
+    public static (ItemStack?[] Worn, List<string> Broken) Absorb(IReadOnlyList<ItemStack?> worn, float damage, float wearFactor = 1f)
     {
         ItemStack?[] after = new ItemStack?[worn.Count];
         List<string> broken = [];
@@ -67,7 +74,7 @@ public static class ArmorRules
                 continue;
             }
 
-            int left = piece.Durability - WearFor(damage, def.Reduction);
+            int left = piece.Durability - Math.Max(1, (int)MathF.Round(WearFor(damage, def.Reduction) * wearFactor));
             if (left <= 0)
             {
                 broken.Add(piece.Id);

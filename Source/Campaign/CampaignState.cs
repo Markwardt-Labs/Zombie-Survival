@@ -126,6 +126,11 @@ public sealed partial class CampaignState
             return "Pick a base first";
         }
 
+        if (project.PostVictory && Beacon != BeaconPhase.Won)
+        {
+            return "Win the final raid first";
+        }
+
         if (!IsConnected(project.Requires))
         {
             return $"Connect the {SourceCatalog.Of(project.Requires).Name} source first";

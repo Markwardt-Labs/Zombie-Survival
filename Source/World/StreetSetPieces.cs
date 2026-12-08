@@ -43,7 +43,7 @@ public static partial class StreetSetPieces
     private static readonly HashSet<string> clutter = ["debris", "trash_bags", "trash_heap", "boxes_st", "cone", "tire_pile", "crate_pile", "barrels_st", "pallets_st", "fire_barrel", "cart_street", "bike_wreck", "mattress_st", "suitcase_st", "stroller", "bicycle", "trash_can", "car_wreck", "burned_car", "boat_hull", "truck", "car_van", "bench_wood", "bench", "planter", "flower_pots"];
 
     /// <summary>Props that carry painted text, which would read backwards if flipped.</summary>
-    private static readonly HashSet<string> lettered = ["garage_sale_table", "lemonade_stand", "factory_gate", "sandwich_board", "delivery_van", "city_bus", "billboard_ads", "drive_in_sign"];
+    private static readonly HashSet<string> lettered = ["garage_sale_table", "lemonade_stand", "factory_gate", "sandwich_board", "delivery_van", "city_bus", "billboard_ads", "drive_in_sign", "subway_entrance", "stock_ticker", "parking_gate", "coffee_cart", "field_kitchen"];
 
     private static readonly string[] jamWrecks = ["car_wreck", "car_sedan", "car_van", "truck", "burned_car"];
 
@@ -124,15 +124,19 @@ public static partial class StreetSetPieces
 
     /// <summary>Returns every prop id the pass can place, so tests can check they exist and have painters.</summary>
     public static IEnumerable<string> Ids()
-        => pieces.Values.Concat(morePieces.Values).SelectMany(p => p).SelectMany(p => p.Parts.Select(x => x.Id)).Concat(extras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(moreExtras.Values.SelectMany(e => e.Select(x => x.Id))).Distinct();
+        => pieces.Values.Concat(morePieces.Values).Concat(sixthPieces.Values).SelectMany(p => p).SelectMany(p => p.Parts.Select(x => x.Id)).Concat(extras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(moreExtras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(sixthExtras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(SeventhPieceProps()).Concat(seventhExtras.Values.SelectMany(e => e.Select(x => x.Id))).Distinct();
 
     /// <summary>Returns the pieces of a district.</summary>
     public static IReadOnlyList<Piece> PiecesOf(District district)
-        => [.. pieces.GetValueOrDefault(district) ?? [], .. morePieces.GetValueOrDefault(district) ?? []];
+        => [.. pieces.GetValueOrDefault(district) ?? [], .. morePieces.GetValueOrDefault(district) ?? [], .. sixthPieces.GetValueOrDefault(district) ?? []];
 
     /// <summary>Returns the names of every set piece of every district.</summary>
     public static IEnumerable<string> Names()
-        => pieces.Values.Concat(morePieces.Values).SelectMany(p => p.Select(x => x.Name)).Distinct();
+        => pieces.Values.Concat(morePieces.Values).Concat(sixthPieces.Values).Concat(seventhPieces.Values).SelectMany(p => p.Select(x => x.Name)).Distinct();
+
+    /// <summary>Returns every piece of a district, the sixth round ones included (the plain list of a district stays as the guarantee pass saw it).</summary>
+    public static IReadOnlyList<Piece> AllPiecesOf(District district)
+        => [.. PiecesOf(district), .. seventhPieces.GetValueOrDefault(district) ?? []];
 
     /// <summary>Places one or two set pieces of the district of a street and its single extra props.</summary>
     public static void Apply(ZoneInfo street, SeededRandom random, IReadOnlyCollection<float> keepClear, float limit)

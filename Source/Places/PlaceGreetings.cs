@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>The extra greeting lines of the special places: a second way to meet a stranger, a second way to welcome someone back, and what the person says once they trust the player (trust 2) and once they are a friend (trust 3). They tell a loose story of the old neighbourhood watch, the sirens that failed on the first night and the tower by the river, one piece at a time.</summary>
-public static class PlaceGreetings
+public static partial class PlaceGreetings
 {
     /// <summary>The lines of one place.</summary>
     /// <param name="First">An alternative first greeting.</param>
@@ -122,12 +122,32 @@ public static class PlaceGreetings
             "Back with your feet still on the ground. Good. Most do not come back, or come back with someone else's boots.",
             "You walk lightly, {player}. The watch hired me once to string a net across the harbor road on the night the sirens failed. It held the first ones for an hour.",
             "I will tell you where the net went, {player}. It went to the tower, to catch what the sirens could not. They say it is still there. I say nobody has gone to look."),
+        ["surplus"] = new(
+            "Stand easy. I am Dunn. If you are here to ask where the army went, take a number.",
+            "Back again. Good. Come in and mind the crates, they are all signed for.",
+            "You carry yourself like someone on the old watch, {player}. I issued their armbands. Plain white, no ribbon.",
+            "I will tell you, {player}. The night the sirens failed, the watch captain drew every spare lamp and blanket I had. He said it was a drill. He did not sign for any of it."),
+        ["chandlery"] = new(
+            "Careful, the coils are damp. I am Harlow. Anything a boat needs, I sell, and so for a person.",
+            "There you are. The tide has been odd lately, and so have you. Come in.",
+            "You listen like a sailor, {player}. The old watch kept a rope of mine at the tower, in case the sirens failed. I wonder who it caught.",
+            "I will say it, {player}. On the night the sirens failed the captain bought every rope I had. He said it was for a drill. He paid in silver, and he never counted."),
+        ["locksmith"] = new(
+            "Do not mind the jingling, it is not a trap. I am Pim. If it clicks, I can open it.",
+            "Hello again! The door opened by itself when it saw you. All right, it was me.",
+            "You are good with doors, {player}. The old watch gave me the master list for the tower, in a sealed tin. I never opened the tin. I know how it would end.",
+            "I should tell you, {player}. On the night the sirens failed, the captain asked me to cut one last key. It was for the tower. He wore it round his neck. I think I know where it is now."),
+        ["lamps"] = new(
+            "Oh, mind the light, it is a small one. I am Verity. Come and sit by the flame.",
+            "You came back. The lamp did not flicker, which is its way of saying welcome.",
+            "You are one of the few who sits quietly, {player}. The old watch used to meet by my lamp before a night shift.",
+            "I will tell you what I saw, {player}. On the night the sirens failed, the watch lit every lamp in the quarter, one after another, all the way to the river. It was not a drill. It was a signal."),
     };
 
     /// <summary>Gets the keys of the places that have extra greetings.</summary>
-    public static IReadOnlyCollection<string> Keys => all.Keys;
+    public static IReadOnlyCollection<string> Keys => [.. all.Keys, .. sixth.Keys];
 
     /// <summary>Returns the extra lines of a place by its key, or null.</summary>
     public static Lines? Of(string key)
-        => all.GetValueOrDefault(key);
+        => all.GetValueOrDefault(key) ?? sixth.GetValueOrDefault(key);
 }

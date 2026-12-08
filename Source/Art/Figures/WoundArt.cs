@@ -9,6 +9,11 @@ public static class WoundArt
     /// <summary>The most wounds shown at once, reached at the last stage.</summary>
     public static readonly int MostMarks = 3;
 
+    /// <summary>The most pixels a mark follows the torso away from where it sits on the idle pose, so a wild frame never throws a mark off the body.</summary>
+    public static readonly float MaxDrift = 3f;
+
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Texture2D, BodyBox> boxes = [];
+
     private static readonly Color blood = new(0.62f, 0.08f, 0.1f);
 
     private static readonly Color dark = new(0.32f, 0.04f, 0.07f);
@@ -86,6 +91,20 @@ public static class WoundArt
 
         return (left, Math.Max(4, right - left + 1), top, bottom + 1);
     }
+
+    /// <summary>Measures a figure frame like <see cref="BodyOf"/> and remembers it per texture, so a walk or attack frame is read from its pixels once. Main thread only.</summary>
+    public static (float Left, float Span, float Top, float Bottom) BodyOfFrame(Texture2D frame)
+    {
+        if (!boxes.TryGetValue(frame, out BodyBox? box))
+        {
+            box = new BodyBox(BodyOf(frame.GetImage()));
+            boxes.Add(frame, box);
+        }
+
+        return box.Value;
+    }
+
+    private sealed record BodyBox((float Left, float Span, float Top, float Bottom) Value);
 
     /// <summary>Returns the size of a wound texture.</summary>
     public static Vector2I SizeOf(int variant)

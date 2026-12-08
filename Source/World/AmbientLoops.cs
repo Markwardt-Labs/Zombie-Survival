@@ -1,0 +1,235 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>The kinds of cheap looping ambient sprites of the streets and tunnels.</summary>
+public enum AmbientLoopKind
+{
+    /// <summary>A flag fluttering on a pole on a roof.</summary>
+    Flag,
+
+    /// <summary>The flame of a burning barrel.</summary>
+    Flame,
+
+    /// <summary>Steam rising from a manhole.</summary>
+    Steam,
+
+    /// <summary>A drop falling from a pipe.</summary>
+    Drip,
+
+    /// <summary>A spinning turbine vent on a roof.</summary>
+    Vent,
+
+    /// <summary>A shop sign swaying on its bracket.</summary>
+    HangingSign,
+
+    /// <summary>Smoke rising from a wreck or a ruin.</summary>
+    Smoke,
+
+    /// <summary>A red light that blinks on a mast or pole.</summary>
+    RadioBlink,
+
+    /// <summary>A neon sign in a shop window that flickers, in three words and colors.</summary>
+    NeonFlicker,
+
+    /// <summary>A rooftop fan whose blades turn.</summary>
+    SpinFan,
+
+    /// <summary>The jets of a fountain splashing.</summary>
+    FountainSplash,
+
+    /// <summary>A campfire beside a tent.</summary>
+    Campfire,
+
+    /// <summary>A windsock on a pole that swings in the wind.</summary>
+    Windsock,
+
+    /// <summary>Laundry strung across a wall that sways.</summary>
+    Clothesline,
+
+    /// <summary>A rat under a bin whose tail twitches.</summary>
+    RatTail,
+
+    /// <summary>Birds on a wire that bob their heads.</summary>
+    WireBirds,
+
+    /// <summary>The warning light of a crane that cycles off, amber and white.</summary>
+    CraneLight,
+
+    /// <summary>The lamps of a traffic light cycling red, green and yellow once every few seconds.</summary>
+    TrafficCycle,
+}
+
+/// <summary>One looping ambient sprite, by its top left corner.</summary>
+/// <param name="Kind">Which loop.</param>
+/// <param name="Position">Top left corner in the zone.</param>
+/// <param name="Seed">Seed that offsets the animation so neighbours do not move together.</param>
+/// <param name="Flip">Whether the sprite is mirrored.</param>
+/// <param name="Variant">Which look of the kind, such as the symbol of a sign.</param>
+public sealed record AmbientLoop(AmbientLoopKind Kind, Vector2 Position, int Seed, bool Flip, int Variant);
+
+/// <summary>
+/// The pure, seeded plan and timing of the looping ambient sprites, made from the props and buildings of a street or tunnel with its own random stream (6101, zone, 5) so nothing of the city moves. Every loop has two to four frames
+/// that change at a fixed pace (never more than about seven times a second, and the blinking light at most twice every 1.6 s), the plan holds a bounded number per zone and the view only builds the ones near the camera.
+/// </summary>
+public static partial class AmbientLoops
+{
+    /// <summary>The most loops a zone plans.</summary>
+    public static readonly int MaxPerZone = 120;
+
+    private static readonly int basePerZone = 90;
+
+    private static readonly Dictionary<BuildingType, int> signSymbols = new()
+    {
+        [BuildingType.Bakery] = 0,
+        [BuildingType.Hardware] = 1,
+        [BuildingType.Library] = 2,
+        [BuildingType.CornerShop] = 3,
+    };
+
+    private static readonly BuildingType[] flagKinds = [BuildingType.PoliceStation, BuildingType.School, BuildingType.Armory, BuildingType.Barracks, BuildingType.CivilDefense, BuildingType.Library, BuildingType.Bank, BuildingType.Hospital];
+
+    private static readonly BuildingType[] ventKinds = [BuildingType.Warehouse, BuildingType.Garage, BuildingType.Supermarket, BuildingType.Hardware, BuildingType.Foundry, BuildingType.PumpStation, BuildingType.ConstructionYard, BuildingType.PowerPlant, BuildingType.Laundromat];
+
+    /// <summary>Returns how many frames a loop has.</summary>
+    public static int Frames(AmbientLoopKind kind)
+        => kind switch
+        {
+            AmbientLoopKind.Steam or AmbientLoopKind.Vent or AmbientLoopKind.HangingSign or AmbientLoopKind.Smoke => 4,
+            AmbientLoopKind.RadioBlink => 2,
+            AmbientLoopKind.SpinFan or AmbientLoopKind.FountainSplash => 4,
+            _ => 3,
+        };
+
+    /// <summary>Returns how many looks a kind has.</summary>
+    public static int Variants(AmbientLoopKind kind)
+        => kind switch
+        {
+            AmbientLoopKind.HangingSign => 4,
+            AmbientLoopKind.NeonFlicker => 3,
+            AmbientLoopKind.FountainSplash => 2,
+            _ => 1,
+        };
+
+    /// <summary>Returns the seconds one frame of a loop lasts.</summary>
+    public static float Pace(AmbientLoopKind kind)
+        => kind switch
+        {
+            AmbientLoopKind.Flag => 0.2f,
+            AmbientLoopKind.Flame => 0.16f,
+            AmbientLoopKind.Steam => 0.22f,
+            AmbientLoopKind.Drip => 0.4f,
+            AmbientLoopKind.Vent => 0.14f,
+            AmbientLoopKind.HangingSign => 0.4f,
+            AmbientLoopKind.Smoke => 0.28f,
+            AmbientLoopKind.NeonFlicker => 0.14f,
+            AmbientLoopKind.SpinFan => 0.14f,
+            AmbientLoopKind.FountainSplash => 0.18f,
+            AmbientLoopKind.Campfire => 0.15f,
+            AmbientLoopKind.Windsock => 0.35f,
+            AmbientLoopKind.Clothesline => 0.45f,
+            AmbientLoopKind.RatTail => 0.5f,
+            AmbientLoopKind.WireBirds => 0.6f,
+            AmbientLoopKind.CraneLight => 0.6f,
+            AmbientLoopKind.TrafficCycle => 2.4f,
+            _ => 0.8f,
+        };
+
+    /// <summary>Returns the frame a loop shows at a time. The blinking light is on for the first 0.3 s of every 1.6 s.</summary>
+    public static int Frame(AmbientLoopKind kind, float time, int seed)
+    {
+        if (kind == AmbientLoopKind.RadioBlink)
+        {
+            return (time + ((seed % 16) * 0.1f)) % 1.6f < 0.3f ? 1 : 0;
+        }
+
+        if (kind == AmbientLoopKind.NeonFlicker)
+        {
+            return NeonFrame(time, seed);
+        }
+
+        return (int)((MathF.Floor(time / Pace(kind)) + (seed % 7)) % Frames(kind));
+    }
+
+    /// <summary>Returns whether a loop is a glow that is drawn unaffected by the night ambient.</summary>
+    public static bool Glows(AmbientLoopKind kind)
+        => kind is AmbientLoopKind.Flame or AmbientLoopKind.RadioBlink or AmbientLoopKind.NeonFlicker or AmbientLoopKind.Campfire or AmbientLoopKind.CraneLight or AmbientLoopKind.TrafficCycle;
+
+    /// <summary>Returns how strongly a glowing loop shines: lamps and signs are dim in daylight and full at night, fire always.</summary>
+    public static float GlowStrength(AmbientLoopKind kind, float night)
+        => kind is AmbientLoopKind.RadioBlink or AmbientLoopKind.NeonFlicker or AmbientLoopKind.TrafficCycle or AmbientLoopKind.CraneLight ? 0.55f + (0.45f * night) : 1f;
+
+    /// <summary>Plans the loops of a street or tunnel: flames in the barrel camps, steam from manholes, drips from pipes, smoke over wrecks and ruins, blinking lights on poles and towers, and on the roofs of buildings flags, vents and swaying signs.</summary>
+    public static IReadOnlyList<AmbientLoop> Plan(CityMap city, ZoneInfo zone)
+    {
+        List<AmbientLoop> loops = [];
+        if (zone.Kind is not (ZoneKind.Street or ZoneKind.Tunnel))
+        {
+            return loops;
+        }
+
+        SeededRandom random = SeededRandom.From(city.Seed, 6101, zone.Id, 5);
+        foreach (StreetProp prop in zone.StreetProps)
+        {
+            Vector2 foot = prop.Position;
+            switch (prop.Id)
+            {
+                case "barrel_camp":
+                    foreach (int barrel in new[] { 4, 22 })
+                    {
+                        float left = prop.Flip ? foot.X + 33f - (barrel + 2f) - 10f : foot.X - 33f + barrel + 2f;
+                        loops.Add(new AmbientLoop(AmbientLoopKind.Flame, new Vector2(MathF.Round(left), MathF.Round(foot.Y - 31f)), random.Int(1, 1000), prop.Flip, 0));
+                    }
+
+                    break;
+                case "manhole" when zone.Kind == ZoneKind.Street && random.Chance(0.5f):
+                    loops.Add(new AmbientLoop(AmbientLoopKind.Steam, new Vector2(MathF.Round(foot.X - 7f), MathF.Round(foot.Y - 29f)), random.Int(1, 1000), random.Chance(0.5f), 0));
+                    break;
+                case "pipe_bundle" or "valve_manifold" or "pipe_run" or "drip_decal" when random.Chance(0.6f):
+                    float spread = Math.Max(4f, StreetPropCatalog.Get(prop.Id).Width / 3f);
+                    loops.Add(new AmbientLoop(AmbientLoopKind.Drip, new Vector2(MathF.Round(foot.X + random.Range(-spread, spread)), MathF.Round(foot.Y - 21f)), random.Int(1, 1000), false, 0));
+                    break;
+                case "burned_car" or "collapsed_front" or "rubble_heap" or "burned_food_truck" when random.Chance(0.6f):
+                    loops.Add(new AmbientLoop(AmbientLoopKind.Smoke, new Vector2(MathF.Round(foot.X - 8f + random.Range(-10f, 10f)), MathF.Round(foot.Y - StreetPropCatalog.Get(prop.Id).Height - 20f)), random.Int(1, 1000), random.Chance(0.5f), 0));
+                    break;
+                case "utility_pole" when random.Chance(0.3f):
+                    loops.Add(new AmbientLoop(AmbientLoopKind.RadioBlink, new Vector2(MathF.Round(foot.X - 3f), MathF.Round(foot.Y - AmbientPlan.PoleHeight - 3f)), random.Int(1, 1000), false, 0));
+                    break;
+                case "watch_tower":
+                    loops.Add(new AmbientLoop(AmbientLoopKind.RadioBlink, new Vector2(MathF.Round(foot.X - 3f), MathF.Round(foot.Y - 106f)), random.Int(1, 1000), false, 0));
+                    break;
+            }
+        }
+
+        if (zone.Kind == ZoneKind.Street)
+        {
+            foreach (BuildingInfo building in city.Buildings.Where(b => b.Street == zone.Id && !b.IsManor))
+            {
+                SeededRandom own = SeededRandom.From(building.Seed, 6101, 5);
+                float roof = CityMap.BaseY - building.Height;
+                float half = (building.Width / 2f) - 16f;
+                if (building.Type == BuildingType.RadioTower)
+                {
+                    loops.Add(new AmbientLoop(AmbientLoopKind.RadioBlink, new Vector2(MathF.Round(building.CenterX - 3f), MathF.Round(roof - 2f)), own.Int(1, 1000), false, 0));
+                }
+
+                if (building.Height >= 70 && flagKinds.Contains(building.Type) && own.Chance(0.45f))
+                {
+                    loops.Add(new AmbientLoop(AmbientLoopKind.Flag, new Vector2(MathF.Round(building.CenterX + own.Range(-half, half)), MathF.Round(roof - 29f)), own.Int(1, 1000), own.Chance(0.5f), 0));
+                }
+
+                if (building.Height >= 70 && ventKinds.Contains(building.Type) && own.Chance(0.5f))
+                {
+                    loops.Add(new AmbientLoop(AmbientLoopKind.Vent, new Vector2(MathF.Round(building.CenterX + own.Range(-half, half)), MathF.Round(roof - 13f)), own.Int(1, 1000), false, 0));
+                }
+
+                if (building.Height >= 80 && signSymbols.TryGetValue(building.Type, out int symbol) && own.Chance(0.4f))
+                {
+                    bool right = own.Chance(0.5f);
+                    float edge = building.CenterX + ((right ? 1f : -1f) * ((building.Width / 2f) - 4f));
+                    loops.Add(new AmbientLoop(AmbientLoopKind.HangingSign, new Vector2(MathF.Round(right ? edge - 18f : edge), MathF.Round(CityMap.BaseY - own.Range(52f, Math.Min(78f, building.Height - 30f)))), own.Int(1, 1000), right, symbol));
+                }
+            }
+        }
+
+        return [.. loops.Take(basePerZone), .. PlanMore(city, zone).Take(MaxPerZone - Math.Min(basePerZone, loops.Count))];
+    }
+}

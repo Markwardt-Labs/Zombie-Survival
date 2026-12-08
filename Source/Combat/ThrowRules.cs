@@ -13,11 +13,28 @@ public static class ThrowRules
         new("throwingaxe", 36f, 190f, 0, new MeleeEffect(0f, 0f, 0f, 0.8f, 1f), 0f),
         new("javelin", 32f, 280f, 1, default, 0f),
         new("bolas", 3f, 210f, 1, default, 3.5f),
+        new("darts", 7f, 200f, 0, new MeleeEffect(1.5f, 3f, 0.5f, 0f, 0f), 0f),
+        new("castnet", 1f, 170f, 2, default, 3f),
     ];
 
     /// <summary>Returns the spec of a thrown weapon, or null when the item is not one.</summary>
     public static ThrowSpec? Of(string itemId)
         => All.FirstOrDefault(s => s.Id == itemId);
+
+    /// <summary>Returns the chance that a thrown weapon that hit can be picked up again from the body: a knife or a javelin about half of the time, an axe more often, bolas rarely since the cord is torn.</summary>
+    public static float RecoveryChance(string itemId)
+        => itemId switch
+        {
+            "throwingknife" => 0.5f,
+            "throwingaxe" => 0.6f,
+            "javelin" => 0.45f,
+            "darts" => 0.35f,
+            _ => 0.25f,
+        };
+
+    /// <summary>Returns whether a thrown weapon that hit comes back to its thrower, given the marksmanship bonus on the chance and a roll from 0 to 1.</summary>
+    public static bool Recovered(string itemId, float bonus, float roll)
+        => roll < Math.Clamp(RecoveryChance(itemId) + bonus, 0f, 0.9f);
 
     /// <summary>Returns the name of the sound of a throw.</summary>
     public static string SoundOf(string itemId)
@@ -26,6 +43,8 @@ public static class ThrowRules
             "throwingknife" => "knifethrow",
             "throwingaxe" => "axethrow",
             "javelin" => "javelinthrow",
+            "darts" => "dartthrow",
+            "castnet" => "netthrow",
             _ => "bolasthrow",
         };
 

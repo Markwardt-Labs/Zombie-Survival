@@ -4,9 +4,9 @@ namespace Markwardt.ZombieSurvival;
 public static class ZombieOutfits
 {
     /// <summary>The number of outfits, the ordinary clothes included.</summary>
-    public static readonly int Count = 15;
+    public static readonly int Count = 23;
 
-    private static readonly string[] names = ["Civilian", "Scrubs", "Uniform", "HiVis", "Wetsuit", "OldTime", "Suit", "Police", "Chef", "Mechanic", "Hazmat", "Janitor", "Tourist", "Athlete", "Nurse"];
+    private static readonly string[] names = ["Civilian", "Scrubs", "Uniform", "HiVis", "Wetsuit", "OldTime", "Suit", "Police", "Chef", "Mechanic", "Hazmat", "Janitor", "Tourist", "Athlete", "Nurse", "Guard", "Courier", "Student", "Cyclist", "Firefighter", "Clerk", "Baker", "Hiker"];
 
     /// <summary>Gets the name of an outfit.</summary>
     public static string Name(int outfit)
@@ -53,7 +53,67 @@ public static class ZombieOutfits
             return outfit;
         }
 
+        // The sixth round band sits above the older ones, so every roll that gave an outfit before gives the same one.
+        if (roll >= share + extra && roll < share + extra + (district == District.Suburbs ? 0.14f : 0.1f))
+        {
+            int[] added = AddedPool(district);
+            return added[Math.Clamp((int)((roll - share - extra) / (district == District.Suburbs ? 0.14f : 0.1f) * added.Length), 0, added.Length - 1)];
+        }
+
         return roll >= share && roll < share + extra ? pool[Math.Clamp((int)((roll - share) / extra * pool.Length), 0, pool.Length - 1)] : 0;
+    }
+
+    private static int[] AddedPool(District district)
+        => district switch
+        {
+            District.Midtown => [15, 16, 20, 17, 21],
+            District.Downtown => [15, 20, 16, 21],
+            District.Medical => [20, 15],
+            District.Military => [15, 22],
+            District.Industrial => [16, 19, 15],
+            District.Waterfront => [21, 22, 16],
+            District.OldTown => [21, 22, 20],
+            _ => [17, 22, 16, 18],
+        };
+
+    private static int Mix(int variant, ZombieKind kind, int salt)
+    {
+        uint h = ((uint)variant * 2654435761u) ^ ((uint)(((int)kind * 7) + salt) * 2246822519u);
+        h ^= h >> 15;
+        h *= 2654435769u;
+        h ^= h >> 13;
+        return (int)(h % 100u);
+    }
+
+    /// <summary>Returns the body build of a zombie from its variant and kind (see <see cref="FigureLook.Build"/>): about two in five walkers, runners and crawlers are lanky, stout or broad, one in eight of the rest is hunched (not crawlers) and one in eight small, and the others keep the ordinary body. The same for every peer.</summary>
+    public static int BuildOf(int variant, ZombieKind kind)
+    {
+        if (kind is not (ZombieKind.Walker or ZombieKind.Runner or ZombieKind.Crawler))
+        {
+            return 0;
+        }
+
+        int roll = Mix(variant, kind, 3);
+        if (roll < 58)
+        {
+            // Hunched and small bodies come out of the ordinary share from a second hash, so the lanky, stout and broad zombies stay as they were.
+            int extra = Mix(variant, kind, 19);
+            return extra < 14 && kind != ZombieKind.Crawler ? 4 : extra is >= 14 and < 26 ? 5 : 0;
+        }
+
+        return roll < 72 ? 1 : roll < 86 ? 2 : 3;
+    }
+
+    /// <summary>Returns how torn the clothes of a zombie are from its variant and kind: half are as drawn, a third have extra rips and the rest are shredded.</summary>
+    public static int TornOf(int variant, ZombieKind kind)
+    {
+        if (!Wears(kind))
+        {
+            return 0;
+        }
+
+        int roll = Mix(variant, kind, 11);
+        return roll < 50 ? 0 : roll < 82 ? 1 : 2;
     }
 
     /// <summary>Dresses a random zombie look in an outfit: clothes colors, vest or coat, hat or hard hat. The hair and skin stay.</summary>
@@ -76,6 +136,14 @@ public static class ZombieOutfits
             12 => look with { Outfit = 12, Shirt = new Color(0.2f, 0.62f, 0.6f), Pants = new Color(0.78f, 0.7f, 0.5f), Vest = 32, Accessory = flavor == 0 ? 7 : flavor == 1 ? 6 : 0, Headwear = 0 },
             13 => look with { Outfit = 13, Shirt = new Color(0.72f, 0.16f, 0.18f), Pants = new Color(0.18f, 0.2f, 0.3f), Vest = 33, Accessory = flavor == 2 ? 0 : 14, Headwear = 0 },
             14 => look with { Outfit = 14, Shirt = new Color(0.9f, 0.92f, 0.94f), Pants = new Color(0.86f, 0.88f, 0.9f), Vest = 34, Accessory = flavor == 1 ? 0 : 15, Headwear = 0 },
+            15 => look with { Outfit = 15, Shirt = new Color(0.2f, 0.24f, 0.3f), Pants = new Color(0.12f, 0.14f, 0.18f), Vest = 27, Accessory = 0, Headwear = flavor == 0 ? 0 : 1, Lanyard = true },
+            16 => look with { Outfit = 16, Shirt = new Color(0.5f, 0.34f, 0.2f), Pants = new Color(0.2f, 0.2f, 0.24f), Vest = 0, Accessory = 0, Headwear = flavor == 2 ? 0 : 1, Pack = 1 },
+            17 => look with { Outfit = 17, Shirt = flavor == 0 ? new Color(0.5f, 0.2f, 0.46f) : new Color(0.24f, 0.46f, 0.56f), Pants = new Color(0.28f, 0.34f, 0.5f), Vest = 0, Accessory = 0, Headwear = flavor == 1 ? 2 : 0, Pack = 1 },
+            18 => look with { Outfit = 18, Shirt = new Color(0.2f, 0.62f, 0.7f), Pants = new Color(0.1f, 0.1f, 0.12f), Vest = 0, Accessory = flavor == 0 ? 1 : 0, Headwear = 0, Helmet = 1 },
+            19 => look with { Outfit = 19, Shirt = new Color(0.14f, 0.14f, 0.16f), Pants = new Color(0.16f, 0.16f, 0.18f), Vest = 39, Accessory = 0, Headwear = 0, Helmet = 3 },
+            20 => look with { Outfit = 20, Shirt = new Color(0.9f, 0.9f, 0.92f), Pants = new Color(0.4f, 0.42f, 0.46f), Vest = 0, Accessory = flavor == 2 ? 0 : 6, Headwear = 0, Lanyard = true },
+            21 => look with { Outfit = 21, Shirt = new Color(0.9f, 0.86f, 0.78f), Pants = new Color(0.3f, 0.26f, 0.22f), Vest = 36, Accessory = 0, Headwear = flavor == 1 ? 1 : 0 },
+            22 => look with { Outfit = 22, Shirt = new Color(0.86f, 0.5f, 0.2f), Pants = new Color(0.4f, 0.36f, 0.26f), Vest = flavor == 0 ? 35 : 0, Accessory = 0, Headwear = flavor == 2 ? 0 : 1, Pack = 1 },
             _ => look,
         };
     }

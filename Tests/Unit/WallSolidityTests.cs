@@ -97,7 +97,8 @@ public class WallSolidityTests(Node testScene) : TestClass(testScene)
                                 bool inWall = Math.Abs(at.X - door.X) < WallSlice.HalfWidth && Math.Abs(at.Y - door.Y) > door.HalfWidth && at.Y >= door.From && at.Y <= door.To;
                                 inWall.ShouldBeFalse($"seed {seed} {zone.Name} foot {at} entered the wall at {door.X}");
                                 atGap |= Math.Abs(at.Y - door.Y) < door.HalfWidth + 2f;
-                                if (!atGap)
+                                // Past either end of the wall (a partition only spans its own row) nothing is left to cross.
+                                if (!atGap && at.Y >= door.From && at.Y <= door.To)
                                 {
                                     (Math.Sign(at.X - door.X) == Math.Sign(startX - door.X)).ShouldBeTrue($"seed {seed} {zone.Name} foot {at} crossed the wall at {door.X} away from the gap");
                                 }

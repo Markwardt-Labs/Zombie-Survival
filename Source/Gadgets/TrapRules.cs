@@ -85,8 +85,8 @@ public static class TrapRules
         };
 
     /// <summary>Returns whether a player with a number of traps out can set another.</summary>
-    public static bool CanPlace(int active, bool shed = false)
-        => active < ProjectGoods.TrapLimit(shed);
+    public static bool CanPlace(int active, bool shed = false, int extra = 0)
+        => active < ProjectGoods.TrapLimit(shed) + extra;
 
     /// <summary>Returns whether traps can be set in a kind of zone: the street and the rooms.</summary>
     public static bool CanPlaceIn(ZoneKind zone)

@@ -68,4 +68,28 @@ public enum SpecialService
 
     /// <summary>Sells traps, bolas and snares and tells how to set them.</summary>
     Trapper,
+
+    /// <summary>Sells field rations and plain gear and heats a ration that keeps the wind up.</summary>
+    Quartermaster,
+
+    /// <summary>Sells rope, lamps, tarps and waders.</summary>
+    Chandler,
+
+    /// <summary>Sells lockpicks and small tools and files burrs off weapons.</summary>
+    Locksmith,
+
+    /// <summary>Sells lamps and oil and keeps a chair by the flame that steadies a visitor.</summary>
+    Lamplighter,
+
+    /// <summary>Sells honey and wax and gives a spoon of honey for a little strength.</summary>
+    Beekeeper,
+
+    /// <summary>Sells boots, gloves and leather aprons and resoles a worn pair.</summary>
+    Cobbler,
+
+    /// <summary>Sells flour goods and serves a hot bowl of porridge.</summary>
+    Miller,
+
+    /// <summary>Mends weapons with cut sheet and sells canteens and bottles.</summary>
+    Tinsmith,
 }

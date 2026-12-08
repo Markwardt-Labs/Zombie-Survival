@@ -5,7 +5,7 @@ public static class ContractMarkers
 {
     /// <summary>Returns the id of the street prop that marks a job of the kind, or null when it uses the survey flag.</summary>
     public static string? PropFor(ContractKind kind)
-        => kind switch
+        => ContractRules.Mechanic(kind) switch
         {
             ContractKind.Recover => "duffel_st",
             ContractKind.Hold => "sandbag_nest",

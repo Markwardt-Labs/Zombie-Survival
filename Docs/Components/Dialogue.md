@@ -13,7 +13,7 @@ One data driven system for every conversation with a person. Special locations (
 
 ## Content (`DialogueCatalog`)
 
-`DialogueCatalog.For(speaker)` picks a tree by `DialogueSpeaker.TreeKey`: `survivor.<trade>` (7 trades), `specialist.<kind>` (4), `place.<key>` (17 special locations), `trader`, `member` (recruited survivor in the base), `party` (survivor travelling with the player), else `Fallback(tone)`. Dogs and hostiles do not talk. A line of personality text maps to a `DialogueTone` (friendly, grim, jumpy, practical, funny, gentle) that changes wording through conditional lines. Trees are composed from shared modules (`DialogueModules*`): greeting, who they are, area and rumours, advice, recruit, gifts, small talk, goodbye, crew status, needs, orders and trading.
+`DialogueCatalog.For(speaker)` picks a tree by `DialogueSpeaker.TreeKey`: `survivor.<trade>` (7 trades), `specialist.<kind>` (4), `place.<key>` (26 special locations), `trader`, `member` (recruited survivor in the base), `party` (survivor travelling with the player), else `Fallback(tone)`. Dogs and hostiles do not talk. A line of personality text maps to a `DialogueTone` (friendly, grim, jumpy, practical, funny, gentle) that changes wording through conditional lines. Trees are composed from shared modules (`DialogueModules*`): greeting, who they are, area and rumours, advice, recruit, gifts, small talk, goodbye, crew status, needs, orders and trading.
 
 - Area hints and rumours are real: the nearest building, safehouse, hostile district, trader street and nearest unconnected source come from the seeded city (`GameWorld.RumorPlaces`). A rumour is told once per player (`RumorBook`), is added to the Journal Notes page and is hidden when it has no place.
 - A "Tell me something else" choice in the advice node opens `AddLore` (`DialogueModules.Lore.cs`): 14 topics (weather, family, district news, a tip for each skill, haggling, gear, food, the nights, base comforts and the final raid) with lines by trade, district, skill and item. A second page (`lore.more`, `DialogueModules.LoreMore.cs`) adds 15 topics: what people say in each district, trader feuds, cooking, how the dead behave (after a first kill), spitters and sappers (after their hint was shown), omens, dogs, repairs, jobs, caravans, power cuts, morale, the tide and the old sirens. Major trees may hold up to 90 nodes.
@@ -42,3 +42,11 @@ Local checks run first and each effect that changes shared state goes to the hos
 ## Fourth lore page
 
 A "Still more." choice on the third page leads to `lore.deep` with 15 topics (`DialogueModules.DeepTopics`: thrown weapons, bows, bleeding, edges, stagger, howlers, rippers, the glass and fire traps, kits, cups, soup, rain, unlabeled cans, salt). Each waits for something the speaker could see (an item in the bag, a hint shown, night, hurt, sick) or the third group, and has extra lines for a trade or a skill.
+
+## Fifth lore page
+
+`lore.wild`, reached from `lore.deep` ("Beyond that."), holds 15 topics: slings, darts, nets, the forge, the loom, prowlers, sludge, night stealth, packs, smoke, wind, bells, crows, humming generators and the board's odd jobs. Each waits for an item, a hint seen or a group, like the earlier pages.
+
+## Sixth wave lore
+
+`lore.late` (reached from the fifth page with "Beyond that") holds 15 topics: the three new dead, honey, boots, oats, tin, flares, horns, sirens, floodlights, the garrison, the radio network, farmland and the medic's bag. Four places (apiary, cobbler, mill, tinsmith) add counters through `AddSixthService`.

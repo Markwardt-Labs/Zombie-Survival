@@ -59,7 +59,8 @@ public partial class GameWorld
             return;
         }
 
-        Local.Bag.Slots[held] = weapon with { Durability = FieldRules.Restored(weapon.Durability, full, FieldRules.KitShare(kit), HasRepairRack) };
+        Local.Bag.Slots[held] = weapon with { Durability = FieldRules.Restored(weapon.Durability, full, FieldRules.KitShare(kit) + SkillRules.KitBonus(Skills.Level(SkillKind.Mechanics)), HasRepairRack) };
+        GrantXp(SkillKind.Mechanics, SkillRules.MendXp);
         Local.Bag.TakeOne(slot);
         PlaySound(kit is "quickpatch" ? "taperip" : "repair", Local.Position, Local.Zone, 0.7f);
         BagChanged();
@@ -67,7 +68,7 @@ public partial class GameWorld
 
     private void UsePatchKit(int slot)
     {
-        float share = FieldRules.KitShare(Local.Bag.Slots[slot]!.Id);
+        float share = FieldRules.KitShare(Local.Bag.Slots[slot]!.Id) + SkillRules.KitBonus(Skills.Level(SkillKind.Mechanics));
         bool mended = false;
         for (int i = 0; i < Local.Bag.Worn.Length; i++)
         {

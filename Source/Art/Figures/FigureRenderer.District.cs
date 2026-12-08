@@ -286,6 +286,11 @@ internal sealed partial class FigureRenderer
             case FigureKind.Survivor when look.Pack >= 3:
                 DrawSpecialPack(b, l, At);
                 break;
+            case FigureKind.Walker or FigureKind.Runner or FigureKind.Brute or FigureKind.Crawler when look.Pack > 0 && look.Outfit != 0:
+                Color zpack = look.Pants.Mixed(new Color(0.45f, 0.38f, 0.26f), 0.5f).Mixed(dirt, 0.25f);
+                b.Capsule(At(0.25f, spec.PelvisR + 1.2f), At(0.88f, spec.ChestR + 1.4f), 3.6f, 3.3f, (t, w) => w > 0.55f ? zpack.Lightened(0.12f) : t > 0.78f ? zpack.Shadowed(0.25f) : zpack);
+                b.Capsule(At(0.95f, spec.ChestR + 1.2f), At(0.55f, spec.ChestR + 0.4f), 0.9f, 0.9f, (t, w) => zpack.Shadowed(0.4f));
+                break;
             case FigureKind.Survivor when look.Pack > 0:
                 Color pack = look.Pack == 1 ? look.Pants.Mixed(new Color(0.45f, 0.38f, 0.26f), 0.5f) : new Color(0.5f, 0.38f, 0.24f);
                 bool bag = look.Pack == 1;

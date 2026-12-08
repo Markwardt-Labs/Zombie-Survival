@@ -59,13 +59,13 @@ public partial class GameWorld
             return false;
         }
 
-        AddStrangers(spots, PlayedSeconds + StrangerPlan.StaySeconds);
+        AddStrangers(spots, PlayedSeconds + (StrangerPlan.StaySeconds * ProjectGoods.StayFactor(Campaign.HasProject(BaseProjects.MarketStall)) * SpecialistEffects.StayFactor(HasSpecialist(Specialist.Scout))));
         if (HasPeers)
         {
             Rpc(nameof(RpcStrangers), StrangerPlan.Encode(spots));
         }
 
-        BroadcastSound("murmur", street, lead.Value);
+        BroadcastSound(Campaign.HasProject(BaseProjects.RadioNetwork) ? "radioblip" : "murmur", street, lead.Value);
         return true;
     }
 

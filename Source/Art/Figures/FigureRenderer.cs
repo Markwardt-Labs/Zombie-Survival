@@ -50,6 +50,11 @@ internal sealed partial class FigureRenderer
         this.weapon = look.Kind == FigureKind.Survivor ? weapon : FigureWeapon.None;
         spec = FigureSpec.For(look.Kind, look.Female);
         zombie = look.Kind != FigureKind.Survivor;
+        if (zombie && look.Build != 0)
+        {
+            spec = spec.Built(look.Build);
+        }
+
         brute = look.Kind == FigureKind.Brute;
         riot = look.Kind == FigureKind.Riot;
         screamer = look.Kind == FigureKind.Screamer;
@@ -159,10 +164,34 @@ internal sealed partial class FigureRenderer
         legBlobsN = Blobs(r.RandiRange(0, 1), r.Randf() < 0.35f ? 1 : 0, r.Randf() < 0.3f ? 1 : 0, 0.3f, 1.9f, -0.4f, 0.4f, 1.0f * big, 1.8f * big);
         legBlobsF = Blobs(r.RandiRange(0, 1), r.Randf() < 0.35f ? 1 : 0, r.Randf() < 0.3f ? 1 : 0, 0.3f, 1.9f, -0.4f, 0.4f, 1.0f * big, 1.8f * big);
         headBlobs = Blobs(0, r.Randf() < 0.55f ? 1 : 0, 0, -0.4f, 0.5f, -3.5f, 0.5f, 1.4f, 2.2f);
+        if (look.Torn > 0)
+        {
+            // Extra rips from a stream of their own, so the other marks of the zombie stay where they were.
+            RandomNumberGenerator rips = new() { Seed = ((ulong)(uint)look.Seed * 2246822519UL) + 29UL };
+            List<FigureBlob> more = [.. torsoBlobs];
+            for (int i = 0; i < 2 + (look.Torn * 2); i++)
+            {
+                more.Add(new FigureBlob(rips.RandfRange(0.2f, 0.95f), rips.RandfRange(-0.6f, 0.9f), rips.RandfRange(1.3f, 2.4f) * big, 2));
+            }
+
+            torsoBlobs = [.. more];
+            if (look.Torn > 1)
+            {
+                legBlobsN = [.. legBlobsN, new FigureBlob(rips.RandfRange(0.4f, 1.6f), rips.RandfRange(-0.3f, 0.3f), 1.6f * big, 2)];
+                armBlobsF = [.. armBlobsF, new FigureBlob(rips.RandfRange(0.4f, 1.6f), rips.RandfRange(-0.3f, 0.3f), 1.3f * big, 2)];
+            }
+        }
     }
 
     public FigureLayout Layout(FigurePose p)
     {
+        // The stoop fades out as the pose leans over (a lunge, a fall, a crawl), so a body lying down is not bent through the floor.
+        float stoop = zombie ? FigureSpec.StoopOf(look.Build) * Math.Clamp(1f - (MathF.Abs(p.Lean) / 0.9f), 0f, 1f) : 0f;
+        if (stoop > 0f)
+        {
+            p = p with { Lean = p.Lean + stoop, HeadFwd = p.HeadFwd + 1.5f, HeadTilt = p.HeadTilt - (stoop * 0.5f) };
+        }
+
         Vector2 hip = new(p.HipX, p.HipY);
         Vector2 tdir = new(MathF.Sin(p.Lean), -MathF.Cos(p.Lean));
         float torso = spec.Torso + (p.Breath * 0.8f);
@@ -203,6 +232,7 @@ internal sealed partial class FigureRenderer
         DrawBackGear(b, l);
         DrawTorso(b, l);
         DrawWornVest(b, l);
+        DrawLanyard(b, l);
         DrawHead(b, pose, l);
         DrawWornHelmet(b, pose, l);
         DrawLeg(b, pose, l, true);

@@ -33,3 +33,11 @@ Fifteen achievements (bedroll rests, strangers, deals, named weapons, raid kinds
 ## Fourth wave
 
 21 more achievements (`complete_collection` now counts every zombie kind), 15 hints (`HintPlanFourth`, each waits for the thing it explains), and the counters `Throws`, `BleedKills`, `HowlersKilled`, `RippersKilled` and `TrapsSprung`. 60 barks (`BarkPlan.Fourth`) and 15 synthesized sounds (`SoundBank.Fourth`: throws, bow, thunk, shatter, whoomp, howl, slice, thud, gulp, pills, strap, tape).
+
+## Fifth wave
+
+Twenty achievements count recoveries, prowlers and sludge put down, trap catches, bleed kills, howlers and rippers, Marksmanship and Mechanics levels, the five new contract kinds and the quiet world cues, through new `PlayStat` members read in `AddLivingStats`. Fifteen hints and thirty notes are added; the bark pool gains sixty lines.
+
+## Sixth wave feats
+
+19 achievements on new counters (`LurkersKilled`, `RottersKilled`, `MaulersKilled`, `SixthCues`, `Remedies`, `PostProjects`, `GarrisonRank`) and on older ones with higher targets.

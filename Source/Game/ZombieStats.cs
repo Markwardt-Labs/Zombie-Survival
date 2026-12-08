@@ -53,6 +53,11 @@ public sealed record ZombieStats
             ZombieKind.Sapper => new ZombieStats { Health = 72, Speed = 70, Damage = 11, Cooldown = 1.5f, Detect = 210, Reach = 18, DoorDamage = 30, Resist = 0.4f, Tenacity = 1.8f },
             ZombieKind.Howler => new ZombieStats { Health = 34, Speed = 58, Damage = 6, Cooldown = 1.4f, Detect = 340, Reach = 15, DoorDamage = 3, Resist = 0f, Tenacity = 0.9f, Standoff = 170f },
             ZombieKind.Ripper => new ZombieStats { Health = 52, Speed = 98, Damage = 9, Cooldown = 0.85f, Detect = 240, Reach = 17, DoorDamage = 4, Resist = 0.15f, Tenacity = 1.3f },
+            ZombieKind.Prowler => new ZombieStats { Health = 30, Speed = 112, Damage = 8, Cooldown = 0.9f, Detect = 250, Reach = 15, DoorDamage = 3, Resist = 0f, Tenacity = 1.0f },
+            ZombieKind.Sludge => new ZombieStats { Health = 84, Speed = 46, Damage = 9, Cooldown = 1.7f, Detect = 180, Reach = 18, DoorDamage = 6, Resist = 0.4f, Tenacity = 1.4f },
+            ZombieKind.Lurker => new ZombieStats { Health = 40, Speed = 98, Damage = 12, Cooldown = 1.0f, Detect = 140, Reach = 15, DoorDamage = 4, Resist = 0f, Tenacity = 1.1f },
+            ZombieKind.Rotter => new ZombieStats { Health = 58, Speed = 40, Damage = 7, Cooldown = 1.6f, Detect = 170, Reach = 18, DoorDamage = 5, Resist = 0.3f, Tenacity = 1.2f },
+            ZombieKind.Mauler => new ZombieStats { Health = 105, Speed = 78, Damage = 21, Cooldown = 1.3f, Detect = 220, Reach = 20, DoorDamage = 14, Resist = 0.5f, Tenacity = 2f },
             ZombieKind.Warden => new ZombieStats { Health = 430, Speed = 56, Damage = 36, Cooldown = 2.2f, Detect = 230, Reach = 28, DoorDamage = 8, Resist = 0.9f, Tenacity = 4f, Armor = 0.4f },
             _ => new ZombieStats { Health = 42, Speed = 70, Damage = 9, Cooldown = 1.4f, Detect = 200, Reach = 16, DoorDamage = 6, Resist = 0.1f, Tenacity = 1f },
         };

@@ -127,7 +127,7 @@ public partial class GameWorld
 
     private void SyncEscortNode()
     {
-        Contract? job = Contracts.Active.FirstOrDefault(c => c.Kind == ContractKind.Escort && !c.Ready);
+        Contract? job = Contracts.Active.FirstOrDefault(c => c.Mechanic == ContractKind.Escort && !c.Ready);
         if (job == null || escortZone < 0)
         {
             if (escortNode != null && IsInstanceValid(escortNode))

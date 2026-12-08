@@ -26,3 +26,7 @@ The Notes page also lists the last deals made with traders (`BarterLog`), and th
 ## Fourth wave notes
 
 30 more notes (the first 176 keep their numbers, now 206 in all): archery club sheets, ledgers, receipts and diary pages as lore, and five hints (throwing, bows, bleeding, howlers, rippers).
+
+## Sixth wave notes and hints
+
+30 notes (22 lore and 8 hints) and 15 hints, each shown once the player has met what it explains.

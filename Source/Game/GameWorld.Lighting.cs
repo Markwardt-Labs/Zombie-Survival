@@ -148,7 +148,7 @@ public partial class GameWorld
             return;
         }
 
-        flashlightDrain += dt;
+        flashlightDrain += dt * ProjectGoods.FlashlightDrain(Campaign.HasProject(BaseProjects.LanternRack));
         if (flashlightDrain < 1f)
         {
             return;

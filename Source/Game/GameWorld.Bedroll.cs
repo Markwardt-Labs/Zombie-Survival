@@ -34,7 +34,7 @@ public partial class GameWorld
         if (bedrollLeft <= 0f && (Local.Health < MaxHealthNow || Local.Stamina < PlayerActor.MaxStamina))
         {
             bedrollLeft = FieldRules.BedrollCooldown;
-            Local.Heal(MaxHealthNow * FieldRules.BedrollHealth * Campaign.HealMultiplier);
+            Local.Heal(MaxHealthNow * FieldRules.BedrollHealth * Campaign.HealMultiplier * ProjectGoods.RestHeal(Campaign.HasProject(BaseProjects.RestCots)));
             Local.Stamina = PlayerActor.MaxStamina;
         }
 

@@ -42,6 +42,14 @@ public static class PlaceOffers
             SpecialService.Cutler => ("whetstone", 1, string.Empty),
             SpecialService.Brewer => ("hotcocoa", 1, string.Empty),
             SpecialService.Trapper => ("rope", 2, string.Empty),
+            SpecialService.Quartermaster => ("rationpack", 1, string.Empty),
+            SpecialService.Chandler => ("rope", 2, string.Empty),
+            SpecialService.Locksmith => ("lockpick", 1, string.Empty),
+            SpecialService.Lamplighter => ("kerosene", 1, string.Empty),
+            SpecialService.Beekeeper => ("honey", 1, string.Empty),
+            SpecialService.Cobbler => ("leather", 2, string.Empty),
+            SpecialService.Miller => ("oatcake", 2, string.Empty),
+            SpecialService.Tinsmith => ("bottle", 2, string.Empty),
             _ => (string.Empty, 0, "beacon"),
         };
 
@@ -66,6 +74,14 @@ public static class PlaceOffers
             SpecialService.Cutler => [new("knife", "throwingknife", 3, "scrap", 3), new("boning", "boningknife", 1, "scrap", 1), new("whetstone", "whetstone", 1, "scrap", 2)],
             SpecialService.Brewer => [new("cocoa", "hotcocoa", 2, "scrap", 3), new("ginger", "gingertea", 2, "scrap", 3), new("soup", "chickensoup", 1, "beans", 2, 1)],
             SpecialService.Trapper => [new("bolas", "bolas", 2, "rope", 2), new("glass", "glasstrap", 1, "scrap", 2), new("snare", "snare", 1, "planks", 2), new("caltrops", "caltrops", 2, "scrap", 2, 1)],
+            SpecialService.Quartermaster => [new("ration", "rationpack", 1, "scrap", 2), new("canteen", "canteen", 1, "scrap", 1), new("gloves", "workgloves", 1, "cloth", 1), new("boots", "boots", 1, "cloth", 1, 2)],
+            SpecialService.Chandler => [new("rope", "rope", 3, "scrap", 2), new("tarp", "tarp", 1, "cloth", 1), new("lantern", "oillantern", 1, "scrap", 1), new("fuel", "fuel", 1, "planks", 2), new("waders", "waders", 1, "cloth", 1, 2)],
+            SpecialService.Locksmith => [new("pick", "lockpick", 1, "scrap", 2), new("driver", "screwdriver", 1, "scrap", 1), new("wire", "wire", 3, "scrap", 2)],
+            SpecialService.Lamplighter => [new("lantern", "oillantern", 1, "scrap", 1), new("oil", "kerosene", 2, "scrap", 2), new("bottle", "bottle", 2, "scrap", 2)],
+            SpecialService.Beekeeper => [new("honey", "honey", 2, "scrap", 3), new("cake", "honeycake", 1, "cloth", 1), new("herbs", "herbs", 2, "scrap", 2), new("balm", "resinbalm", 1, "herbs", 2, 2)],
+            SpecialService.Cobbler => [new("boots", "boots", 1, "cloth", 2), new("gloves", "workgloves", 1, "cloth", 1), new("apron", "leatherapron", 1, "scrap", 3, 1), new("leather", "leather", 2, "scrap", 2)],
+            SpecialService.Miller => [new("oat", "oatcake", 3, "scrap", 3), new("bread", "bread", 2, "scrap", 2), new("porridge", "porridge", 2, "scrap", 3), new("hardtack", "hardtack", 3, "scrap", 2, 1)],
+            SpecialService.Tinsmith => [new("canteen", "canteen", 1, "scrap", 2), new("bottle", "bottle", 3, "scrap", 2), new("pothelm", "pothelm", 1, "scrap", 3, 1), new("sheet", "sheet", 1, "planks", 2, 2)],
             _ => [],
         };
 

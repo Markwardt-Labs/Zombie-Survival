@@ -10,8 +10,15 @@ public sealed record BladeSign(Vector2 Position, bool RightEdge, string Text, in
     public bool Neon => Lit > 0;
 }
 
-/// <summary>A glow halo around a street lamp that still burns.</summary>
-public sealed record LampGlow(Vector2 Position, bool Warm, bool Flicker, int Seed);
+/// <summary>A glow halo around a street lamp that still burns. <see cref="Warm"/> marks a gas lamp, which burns without power.</summary>
+public sealed record LampGlow(Vector2 Position, bool Warm, bool Flicker, int Seed)
+{
+    /// <summary>Gets how the lamp burns (see <see cref="LampPlan"/>).</summary>
+    public LampKind Kind { get; init; } = Flicker ? LampKind.Flicker : LampKind.Steady;
+
+    /// <summary>Gets the color of its light.</summary>
+    public LampTone Tone { get; init; } = Warm ? LampTone.Warm : LampTone.Cool;
+}
 
 /// <summary>A wire strung between two utility poles.</summary>
 public sealed record Wire(Vector2 From, Vector2 To, float Sag);
@@ -158,23 +165,9 @@ public static class AmbientPlan
         return signs;
     }
 
-    /// <summary>Returns the lamps of a street that still glow at night: every gas lamp of Old Town and one in three of the electric lamps (emergency batteries), some of them flickering.</summary>
+    /// <summary>Returns the lamps of a street that still glow at night: every gas lamp of Old Town and one in three of the electric lamps (emergency batteries), each steady, flickering, failing, bright or tinted (<see cref="LampPlan"/>). Dead lamps are left out.</summary>
     public static IReadOnlyList<LampGlow> Lamps(ZoneInfo street)
-    {
-        List<LampGlow> glows = [];
-        foreach (StreetProp prop in street.StreetProps.Where(p => p.Id is "gas_lamp" or "lamp_post"))
-        {
-            bool gas = prop.Id == "gas_lamp";
-            if (!gas && prop.Seed % 3 != 0)
-            {
-                continue;
-            }
-
-            glows.Add(new LampGlow(new Vector2(prop.Position.X, prop.Position.Y - 74f), gas, gas || prop.Seed % 2 == 0, prop.Seed));
-        }
-
-        return glows;
-    }
+        => LampPlan.Burning(street);
 
     /// <summary>Returns the rat spots of a zone: the mouths of the alleys and the dumpsters of a street, and along the floor of a sewer or catacomb.</summary>
     public static IReadOnlyList<RatSpot> Rats(CityMap city, ZoneInfo zone)
@@ -244,7 +237,7 @@ public static class AmbientPlan
         };
     }
 
-    /// <summary>Returns how strongly a halo burns: gentle wavering for a flicker, steady otherwise.</summary>
+    /// <summary>Returns how strongly a halo burns: gentle wavering for a flicker, steady otherwise (see <see cref="LampPlan.Level"/> for all kinds).</summary>
     public static float LampLevel(bool flicker, float time, int seed)
         => flicker ? 0.82f + (0.1f * MathF.Sin((time * 5.3f) + seed)) + (0.06f * MathF.Sin((time * 11.1f) + (seed * 0.7f))) : 1f;
 

@@ -6,7 +6,7 @@ internal static class FacadeNames
     private static readonly string[] shortened = ["Street", "St.", "Supermarket", "Market", "Apartments", "Apts.", "Elementary", "Elem.", "Medical", "Med.", "Insurance", "Ins.", "Financial", "Fin.", "Laundromat", "Laundry", "Hardware", "Hdwe.", "Restaurant", "Cafe"];
 
     /// <summary>Makes the name of a building. With a district its words come from that district. With a slot (the count of earlier buildings of the same kind on the street) and a rotation (the same for the whole street) the words step along their lists in order, so buildings of one kind on one street never share a name; the seed then only picks the template.</summary>
-    public static string Make(BuildingKind kind, int seed, District? district = null, int rotation = 0, int slot = -1)
+    public static string Make(BuildingKind kind, int seed, District? district = null, int rotation = 0, int slot = -1, FacadeStyle style = FacadeStyle.Plain)
     {
         RandomNumberGenerator rng = new() { Seed = (ulong)(((long)seed * 31337L) + ((int)kind * 977L) + 5L) };
         rng.Randi();
@@ -20,6 +20,12 @@ internal static class FacadeNames
         string other = pool.Surnames[(int)(rng.Randi() % (uint)pool.Surnames.Length)];
         int number = (int)(rng.Randi() % 90) + 10;
         int variant = (int)(rng.Randi() % 3);
+        string? styled = FacadeStyles.NameOf(style, variant, surname, first, street);
+        if (styled != null)
+        {
+            return styled;
+        }
+
         string? local = district is { } d ? Flavoured(d, kind, variant, surname, first, street, adjective, noun) : null;
         if (local != null)
         {

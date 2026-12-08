@@ -3,7 +3,7 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>A framed, enlarged and animated view of a survivor, used wherever the player picks or sees their character.</summary>
 public sealed partial class CharacterPreview : Control
 {
-    private readonly ActorSprite actor = new();
+    private readonly ActorSprite actor = new() { NightLift = false };
 
     private readonly float zoom;
 

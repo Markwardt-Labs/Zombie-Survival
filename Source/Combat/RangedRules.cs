@@ -36,6 +36,7 @@ public static class RangedRules
         new() { Id = "callowayrifle", Ammo = "ammo_rifle", Damage = 68f, Range = 360f, Cooldown = 1f, Magazine = 5, Reload = 2f, Noise = 400f, Sound = "shot_rifle", Pierce = 1 },
         new() { Id = "bow", Ammo = "arrow", Damage = 26f, Range = 280f, Cooldown = 0.8f, Magazine = 1, Reload = 0.9f, Noise = 0f, Sound = "shot_bow" },
         new() { Id = "compoundbow", Ammo = "arrow", Damage = 34f, Range = 330f, Cooldown = 0.95f, Magazine = 1, Reload = 1.1f, Noise = 0f, Sound = "shot_bow", Pierce = 1 },
+        new() { Id = "slingshot", Ammo = "slingstone", Damage = 11f, Range = 190f, Cooldown = 0.5f, Magazine = 1, Reload = 0.6f, Noise = 0f, Sound = "shot_sling" },
         new() { Id = "smg", Ammo = "ammo_9mm", Damage = 13f, Range = 200f, Cooldown = 0.08f, Magazine = 25, Reload = 2f, Noise = 360f, Sound = "shot_smg" },
     ];
 
@@ -112,6 +113,20 @@ public static class RangedRules
             .OrderBy(h => h.Ahead)
             .ToList();
     }
+
+    /// <summary>Returns the chance that the ammunition of a weapon that hit can be picked up again: arrows more often than bolts, and no cartridge ever.</summary>
+    public static float RecoveryChance(string ammo)
+        => ammo switch
+        {
+            "arrow" => 0.4f,
+            "bolt" => 0.3f,
+            "slingstone" => 0.5f,
+            _ => 0f,
+        };
+
+    /// <summary>Returns whether the ammunition of a hit comes back, given the marksmanship bonus on the chance and a roll from 0 to 1.</summary>
+    public static bool Recovered(string ammo, float bonus, float roll)
+        => RecoveryChance(ammo) > 0f && roll < Math.Clamp(RecoveryChance(ammo) + bonus, 0f, 0.9f);
 
     /// <summary>Returns how many rounds a reload moves from the bag into the weapon: as many as fit, never more than the bag holds.</summary>
     public static int ReloadAmount(int loaded, int magazine, int reserve)

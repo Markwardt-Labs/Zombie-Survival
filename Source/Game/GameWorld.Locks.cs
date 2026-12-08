@@ -61,7 +61,7 @@ public partial class GameWorld
             return new Interaction { Prompt = prompt, Primary = () => PlaySound("click", Local.Position, Local.Zone, 0.6f), Icon = ActionIcon.Unlock, Anchor = ContainerAnchor(zone, chosen), IsRefused = true };
         }
 
-        return new Interaction { Prompt = prompt, Primary = () => BeginHold(() => FinishLock(zone, chosen, kind, keyId, method), LockRules.SecondsOf(method)), Icon = ActionIcons.ForLock(method), Anchor = ContainerAnchor(zone, chosen) };
+        return new Interaction { Prompt = prompt, Primary = () => BeginHold(() => FinishLock(zone, chosen, kind, keyId, method), LockRules.SecondsWith(method, held?.Id)), Icon = ActionIcons.ForLock(method), Anchor = ContainerAnchor(zone, chosen) };
     }
 
     private void FinishLock(ZoneInfo zone, ContainerInfo container, LockKind kind, string keyId, LockMethod method)
@@ -89,7 +89,13 @@ public partial class GameWorld
 
                 break;
             case LockMethod.Force:
-                if (Local.Bag.Wear(LockRules.ForceWear))
+                string? forcing = Local.Bag.Equipped?.Id;
+                if (forcing == "boltcutters")
+                {
+                    PlaySound("cuttersnap", Local.Position, Local.Zone, 0.8f);
+                }
+
+                if (Local.Bag.Wear(LockRules.WearWith(forcing)))
                 {
                     PlaySound("break", Local.Position, Local.Zone, 0.8f);
                 }

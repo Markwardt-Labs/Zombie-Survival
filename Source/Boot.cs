@@ -7,6 +7,29 @@ public sealed partial class Boot : Node
 
     private GameWorld? world;
 
+    /// <summary>Stops the art workers and waits for them, so none is still painting images while the engine shuts down.</summary>
+    public override void _ExitTree()
+    {
+        WorkerPool.Art.Stop();
+        StopPlayers(GetTree() is { } tree ? tree.Root : this);
+        SoundBank.Release();
+    }
+
+    // A playing player holds a playback of its stream, which would keep the stream alive at exit.
+    private static void StopPlayers(Node node)
+    {
+        if (node is AudioStreamPlayer player)
+        {
+            player.Stop();
+            player.Stream = null;
+        }
+
+        foreach (Node child in node.GetChildren())
+        {
+            StopPlayers(child);
+        }
+    }
+
     public override void _Ready()
     {
         string[] arguments = [.. OS.GetCmdlineArgs(), .. OS.GetCmdlineUserArgs()];

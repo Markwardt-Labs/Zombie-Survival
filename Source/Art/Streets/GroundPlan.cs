@@ -26,26 +26,26 @@ public static class GroundPlan
 {
     private static readonly float[][] sidewalkWeights =
     [
-        [4, 1, 1, 3, 0, 0, 0],
-        [4, 3, 2, 1, 0, 0, 0],
-        [2, 3, 0, 1, 0, 0, 3],
-        [3, 4, 0, 2, 0, 0, 0],
-        [1, 0, 0, 5, 0, 0, 0],
-        [2, 0, 0, 5, 0, 0, 0],
-        [1, 0, 0, 0, 4, 0, 3],
-        [1, 0, 4, 0, 0, 4, 0],
+        [4, 1, 1, 3, 0, 0, 0, 2, 1, 0, 2, 1],
+        [4, 3, 2, 1, 0, 0, 0, 3, 0, 0, 0, 2],
+        [2, 3, 0, 1, 0, 0, 3, 1, 0, 3, 0, 0],
+        [3, 4, 0, 2, 0, 0, 0, 1, 0, 1, 2, 2],
+        [1, 0, 0, 5, 0, 0, 0, 0, 0, 3, 0, 0],
+        [2, 0, 0, 5, 0, 0, 0, 0, 0, 4, 0, 0],
+        [1, 0, 0, 0, 4, 0, 3, 1, 2, 0, 3, 0],
+        [1, 0, 4, 0, 0, 4, 0, 3, 5, 0, 2, 1],
     ];
 
     private static readonly float[][] curbWeights =
     [
-        [6, 0, 0, 0, 1],
-        [4, 2, 0, 1, 2],
-        [3, 2, 0, 1, 2],
-        [4, 1, 0, 2, 1],
-        [3, 3, 0, 0, 0],
-        [3, 3, 0, 0, 2],
-        [2, 0, 4, 0, 2],
-        [1, 0, 6, 0, 1],
+        [6, 0, 0, 0, 1, 1, 0, 0],
+        [4, 2, 0, 1, 2, 0, 0, 0],
+        [3, 2, 0, 1, 2, 0, 2, 0],
+        [4, 1, 0, 2, 1, 0, 0, 0],
+        [3, 3, 0, 0, 0, 0, 2, 0],
+        [3, 3, 0, 0, 2, 0, 2, 0],
+        [2, 0, 4, 0, 2, 0, 0, 2],
+        [1, 0, 6, 0, 1, 2, 0, 1],
     ];
 
     /// <summary>Returns whether the district marks its lane with a solid double yellow line instead of a worn dash.</summary>
@@ -191,6 +191,60 @@ public static class GroundPlan
         for (int i = 0; i < weeds; i++)
         {
             marks.Add(new GroundMarkAt(GroundMark.Weeds, X(), Walk(), random.Chance(0.5f)));
+        }
+
+        // The fifth round marks come last from the same stream, so every mark above is where it was.
+        if (paved)
+        {
+            float wear = district is District.Industrial or District.Military or District.Downtown or District.Medical ? 0.55f : 0.25f;
+            if (crossX < -900f && random.Chance(crosswalk * 0.6f))
+            {
+                float lx = X();
+                marks.Add(new GroundMarkAt(GroundMark.LadderCrosswalk, lx, baseY + 49f, false));
+                marks.Add(new GroundMarkAt(GroundMark.StopLine, lx + 38f, baseY + 50f, false));
+            }
+
+            if (random.Chance(wear))
+            {
+                float px = X();
+                if (Clear(px, 46f))
+                {
+                    marks.Add(new GroundMarkAt(GroundMark.AsphaltPatch, px, baseY + random.Range(54f, 90f), random.Chance(0.5f)));
+                }
+            }
+
+            if (random.Chance(district is District.Industrial or District.Downtown or District.Military ? 0.6f : 0.3f))
+            {
+                marks.Add(new GroundMarkAt(GroundMark.OilStain, X(), baseY + random.Range(54f, 100f), random.Chance(0.5f)));
+            }
+
+            if (random.Chance(0.3f))
+            {
+                float sx = X();
+                if (Clear(sx, 56f))
+                {
+                    marks.Add(new GroundMarkAt(GroundMark.SkidMarks, sx, baseY + random.Range(54f, 96f), random.Chance(0.5f)));
+                }
+            }
+
+            if (district is District.Suburbs or District.Medical or District.Midtown && random.Chance(0.3f))
+            {
+                float hx = X();
+                if (Clear(hx, 14f))
+                {
+                    marks.Add(new GroundMarkAt(GroundMark.SpeedHump, hx, baseY + 52f, false));
+                }
+            }
+
+            if (district is District.Downtown or District.Military or District.Industrial && random.Chance(0.5f))
+            {
+                marks.Add(new GroundMarkAt(GroundMark.BrokenGlass, X(), random.Chance(0.5f) ? Walk() : baseY + random.Range(54f, 100f), random.Chance(0.5f)));
+            }
+        }
+
+        if (district is District.Suburbs or District.OldTown && random.Chance(0.45f))
+        {
+            marks.Add(new GroundMarkAt(GroundMark.ChalkHopscotch, X(), Walk(), false));
         }
 
         return marks;

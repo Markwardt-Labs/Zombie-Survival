@@ -41,3 +41,11 @@ Weather eases in and out over 4 s. `LightRig.SetWeather` carries the tint and gl
 ## Fourth wave
 
 Six more events (ids 19 to 24, group 2 and later). Timed weather: Hail (120 s, day only, rain overlay, zombies notice 35 percent less, fires burn a quarter shorter, noise carries a fifth less, a little darker) and Bright Moon (240 s, night only, a cool tint, zombies notice 15 percent more). One shot: Car Alarm (Midtown and later; an alarm sounds every 4 s for 24 s and draws the dead within 700 px toward it, `GameWorld.EventsFourth.cs`), Gunfire Afar (3 to 5 shots 520 to 900 px away draw the dead of the street for 14 s, twice as often in the Military district, rarer by day), Roadside Stash (a wreck, a dropped bag of belongings and the dead that chased the traveler) and Howler Call (Downtown and later; a howler stands 380 to 700 px away, more often at night). There is no banner: the sounds, the weather and the barks are the cue. Rain muffles noise through `WeatherRules.NoiseFactor`.
+
+## Fifth wave
+
+Smoke pall and windstorm are timed weather (the dead notice less, fires burn lower, shots carry less). Bells toll and generator hum are noise beacons that lure the dead near them for 30 and 40 s (`StartBeacon`, `TickBeacon`). A wall collapse drops rubble and a small cache, and carrion crows mark a spot with a dropped bag. All run on the host and ride the usual `RpcWorldEvent` and sound broadcasts.
+
+## Sixth wave cues
+
+Seven world cues (`WorldCues`: flare arc, train horn, shutter slam, glass crash, far siren, dog chorus and pipe burst) sound in a street near the player, pull the dead of the street toward the spot for a few seconds and may leave one to four standing there. The dust storm is a timed weather event. With the Radio Network the events that bring strangers and traders weigh 1.8 times as much.

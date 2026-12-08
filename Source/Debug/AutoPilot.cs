@@ -357,6 +357,9 @@ public sealed partial class AutoPilot : Node
             case "streetsweep":
                 await StreetSweep(world);
                 break;
+            case "leftovers":
+                await Leftovers(world);
+                break;
             case "setpieces":
                 await SetPieces(world);
                 break;
@@ -444,6 +447,9 @@ public sealed partial class AutoPilot : Node
             case "places":
                 await Places(world);
                 break;
+            case "coop":
+                await Coop(world);
+                break;
             case "safehouse":
                 await Safehouse(world);
                 break;
@@ -470,6 +476,9 @@ public sealed partial class AutoPilot : Node
                 break;
             case "fourth":
                 await Fourth(world);
+                break;
+            case "fifth":
+                await Fifth(world);
                 break;
             case "encounters":
                 await Encounters(world);

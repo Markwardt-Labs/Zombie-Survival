@@ -27,17 +27,21 @@ public sealed partial class DogMarker : Node2D
     /// <summary>Gets whether the exclamation mark of the nose shows.</summary>
     public bool Sniff { get; private set; }
 
+    /// <summary>Gets the command whose small mark shows while the dog has nothing to warn about: a pin for stay, a shield for guard and an arrow for fetch.</summary>
+    public DogCommand Command { get; private set; }
+
     /// <summary>Sets what the marker shows.</summary>
-    public void Set(int alert, bool sniff)
+    public void Set(int alert, bool sniff, DogCommand command = DogCommand.Follow)
     {
-        if (alert == Alert && sniff == Sniff)
+        if (alert == Alert && sniff == Sniff && command == Command)
         {
             return;
         }
 
         Alert = alert;
         Sniff = sniff;
-        Visible = alert != 0 || sniff;
+        Command = command;
+        Visible = alert != 0 || sniff || command != DogCommand.Follow;
         QueueRedraw();
     }
 
@@ -65,6 +69,32 @@ public sealed partial class DogMarker : Node2D
         else if (Sniff)
         {
             Bang(Vector2.Zero, sniffColor);
+        }
+        else if (Command != DogCommand.Follow)
+        {
+            CommandMark();
+        }
+    }
+
+    // A 7 pixel glyph on a dark plate, kept small and dim so a dog that waits does not shout.
+    private void CommandMark()
+    {
+        (string[] rows, Color color) = Command switch
+        {
+            DogCommand.Stay => (new[] { "#######", ".#####.", "..###..", "...#..." }, new Color(0.7f, 0.82f, 0.95f)),
+            DogCommand.Guard => (new[] { "#######", "#######", "#######", ".#####.", "..###..", "...#..." }, new Color(0.95f, 0.75f, 0.3f)),
+            _ => (new[] { "...#...", "....#..", "#######", "....#..", "...#..." }, new Color(0.55f, 0.85f, 0.5f)),
+        };
+        DrawRect(new Rect2(-5f, -5f, 10f, rows.Length + 3f), ink);
+        for (int y = 0; y < rows.Length; y++)
+        {
+            for (int x = 0; x < 7; x++)
+            {
+                if (rows[y][x] == '#')
+                {
+                    DrawRect(new Rect2(-3f + x, -3f + y, 1f, 1f), color);
+                }
+            }
         }
     }
 

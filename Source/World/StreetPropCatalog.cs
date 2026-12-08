@@ -111,6 +111,8 @@ public static partial class StreetPropCatalog
         list.AddRange(Variety());
         list.AddRange(Third());
         list.AddRange(Fourth());
+        list.AddRange(Sixth());
+        list.AddRange(Seventh());
         return list.ToDictionary(p => p.Id);
     }
 

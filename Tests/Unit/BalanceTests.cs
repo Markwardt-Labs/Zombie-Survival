@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public class BalanceTests(Node testScene) : TestClass(testScene)
 {
-    private static readonly Lazy<LootSurvey> survey = new(() => LootSurvey.Build(BalanceReport.Seeds, 9000));
+    private static readonly Lazy<LootSurvey> survey = new(() => LootSurvey.Build(BalanceReport.Seeds));
 
     private static readonly float slack = 0.12f;
 
@@ -158,5 +158,52 @@ public class BalanceTests(Node testScene) : TestClass(testScene)
         first.ShouldContain("FINAL RAID");
         first.ShouldNotContain("\u2014");
         EconomyModel.Run(survey.Value).Milestones.Select(m => m.Minute).ShouldBe(EconomyModel.Run(survey.Value).Milestones.Select(m => m.Minute));
+    }
+
+    [Test]
+    public void TheExactAveragesMatchWhatTheRealRollsGive()
+    {
+        (ContainerKind Kind, BuildingType Building, District District)[] cases = [(ContainerKind.Tools, BuildingType.Hardware, District.Industrial), (ContainerKind.Trunk, BuildingType.Garage, District.Suburbs), (ContainerKind.Crate, BuildingType.Warehouse, District.Waterfront), (ContainerKind.Safe, BuildingType.Bank, District.OldTown)];
+        foreach ((ContainerKind kind, BuildingType building, District district) in cases)
+        {
+            int searches = 20000;
+            Dictionary<string, float> sampled = [];
+            for (int i = 0; i < searches; i++)
+            {
+                foreach ((string id, int count) in LootTable.Roll(SeededRandom.From(77, (int)kind, i), kind, building, district))
+                {
+                    if (!NoteCatalog.IsNote(id))
+                    {
+                        sampled[id] = sampled.GetValueOrDefault(id) + count;
+                    }
+                }
+            }
+
+            Dictionary<string, float> expected = LootTable.Expected(kind, building, district);
+            expected.Values.Sum().ShouldBe(sampled.Values.Sum() / searches, 0.05f, kind.ToString());
+            foreach ((string id, float each) in expected.Where(e => e.Value > 0.08f))
+            {
+                (sampled.GetValueOrDefault(id) / searches).ShouldBe(each, each * 0.2f, $"{kind} {id}");
+            }
+        }
+    }
+
+    [Test]
+    public void TheExactEventAveragesMatchTheRealEventRolls()
+    {
+        int events = 4000;
+        Dictionary<string, float> sampled = [];
+        for (int i = 0; i < events; i++)
+        {
+            foreach ((string id, int count) in LootTable.Event(SeededRandom.From(78, i), District.Industrial, 9))
+            {
+                sampled[id] = sampled.GetValueOrDefault(id) + count;
+            }
+        }
+
+        foreach ((string id, float each) in LootTable.ExpectedEvent(District.Industrial, 9).Where(e => e.Value > 0.05f))
+        {
+            (sampled.GetValueOrDefault(id) / (events * 9f)).ShouldBe(each, each * 0.1f, id);
+        }
     }
 }

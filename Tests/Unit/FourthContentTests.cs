@@ -61,7 +61,7 @@ public class FourthContentTests(Node testScene) : TestClass(testScene)
     [Test]
     public void ThrownWeaponsAndBowsHaveSpecsThatMatchTheirItems()
     {
-        ThrowRules.All.Count.ShouldBe(4);
+        ThrowRules.All.Count.ShouldBe(6);
         foreach (ThrowSpec spec in ThrowRules.All)
         {
             ItemCatalog.Exists(spec.Id).ShouldBeTrue(spec.Id);
@@ -244,7 +244,7 @@ public class FourthContentTests(Node testScene) : TestClass(testScene)
     public void TheNewPlacesAreCompleteAndTheirDealsKeepTheirMargin()
     {
         string[] keys = ["fletcher", "bitterleaf", "cutlery", "teahouse", "netloft"];
-        SpecialCatalog.All.Count.ShouldBe(22);
+        SpecialCatalog.All.Count.ShouldBe(30);
         foreach (string key in keys)
         {
             SpecialLocation location = SpecialCatalog.Find(key)!;

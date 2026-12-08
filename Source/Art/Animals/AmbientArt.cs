@@ -29,13 +29,25 @@ public static class AmbientArt
     public static string Halo(bool warm)
         => warm ? "halo:warm" : "halo:cool";
 
+    /// <summary>Returns the key of the halo of a lamp tone, standard or wide (the halo of a bright lamp).</summary>
+    public static string Halo(LampTone tone, bool wide)
+        => $"halo:{tone.ToString().ToLowerInvariant()}:{(wide ? "wide" : "std")}";
+
     /// <summary>Returns the key of a vertical blade sign: the text reads downward, in one of the neon colors; lit gives the tubes alone for the additive night layer.</summary>
     public static string Blade(string text, int color, bool lit)
         => $"blade:{text}:{color % NeonColors.Length}:{(lit ? 1 : 0)}";
 
+    /// <summary>Returns the key of a frame of a looping ambient sprite (flag, flame, steam, drip, vent, hanging sign, smoke or blinking light).</summary>
+    public static string Loop(AmbientLoopKind kind, int frame, int variant = 0)
+        => $"loop:{kind}:{frame}:{variant}";
+
+    /// <summary>Returns how many frames a looping ambient sprite has.</summary>
+    public static int LoopFrames(AmbientLoopKind kind)
+        => AmbientLoops.Frames(kind);
+
     /// <summary>Starts painting an image in the background. Safe on any thread.</summary>
     public static void Prepare(string key)
-        => Task.Run(() => Painted(key).Value);
+        => WorkerPool.Art.Run(() => Painted(key).Value);
 
     /// <summary>Returns the image of a key, painting it on the spot unless a background job has it.</summary>
     public static Image ImageOf(string key)
@@ -64,7 +76,8 @@ public static class AmbientArt
             "crow" => PaintCrow(int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture)),
             "bat" => PaintBat(int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture)),
             "rat" => PaintRat(int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture)),
-            "halo" => PaintHalo(parts[1] == "warm"),
+            "halo" => parts.Length > 2 ? PaintHalo(Enum.Parse<LampTone>(parts[1], true), parts[2] == "wide") : PaintHalo(parts[1] == "warm" ? LampTone.Warm : LampTone.Cool, false),
+            "loop" => AmbientLoopArt.Paint(Enum.Parse<AmbientLoopKind>(parts[1]), int.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture), int.Parse(parts[3], System.Globalization.CultureInfo.InvariantCulture)),
             _ => PaintBlade(parts[1], int.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture), parts[3] == "1"),
         };
         return canvas.Image;
@@ -142,18 +155,28 @@ public static class AmbientArt
         return c;
     }
 
-    private static PixelCanvas PaintHalo(bool warm)
+    private static PixelCanvas PaintHalo(LampTone lampTone, bool wide)
     {
-        PixelCanvas c = new(48, 48);
-        Color tint = warm ? StreetPalette.Hex(0xffb868) : StreetPalette.Hex(0xb8d8ff);
-        for (int y = 0; y < 48; y++)
+        int size = (wide ? LampPlan.WideHaloRadius : LampPlan.HaloRadius) * 2;
+        float half = (size - 1) / 2f;
+        PixelCanvas c = new(size, size);
+        Color tint = lampTone switch
         {
-            for (int x = 0; x < 48; x++)
+            LampTone.Warm => StreetPalette.Hex(0xffb868),
+            LampTone.Sodium => StreetPalette.Hex(0xffa238),
+            LampTone.Green => StreetPalette.Hex(0xa0f0a8),
+            LampTone.Rose => StreetPalette.Hex(0xff90b8),
+            _ => StreetPalette.Hex(0xb8d8ff),
+        };
+        float strength = wide ? 0.5f : 0.55f;
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
             {
-                float d = MathF.Sqrt(((x - 23.5f) * (x - 23.5f)) + ((y - 23.5f) * (y - 23.5f))) / 24f;
+                float d = MathF.Sqrt(((x - half) * (x - half)) + ((y - half) * (y - half))) / (size / 2f);
                 if (d < 1f)
                 {
-                    float a = MathF.Pow(1f - d, 2f) * 0.55f;
+                    float a = MathF.Pow(1f - d, 2f) * strength;
                     c.Image.SetPixel(x, y, new Color(tint.R, tint.G, tint.B, a));
                 }
             }

@@ -354,7 +354,7 @@ public partial class GameWorld
             bool any = false;
             foreach (SurvivorMember member in world.Survivors.Members.Where(m => m.Missed > 0))
             {
-                member.Missed--;
+                member.Missed = Math.Max(0, member.Missed - TemperamentRules.MoraleRelief(TemperamentRules.Of(member.Personality)));
                 any = true;
             }
 

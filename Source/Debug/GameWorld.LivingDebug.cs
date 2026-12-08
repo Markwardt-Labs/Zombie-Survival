@@ -14,10 +14,25 @@ public partial class GameWorld
         }
     }
 
-    /// <summary>Sets the type of the next raid and starts its warning now, for automated runs.</summary>
+    /// <summary>Starts a raid of a type now with half a second of warning, for automated runs. The warning picks its own type, so the type is set after it. Does nothing without a base that draws raids.</summary>
     public void DebugStartRaid(RaidType type)
     {
+        if (RaidActive)
+        {
+            return;
+        }
+
         raidType = type;
-        raidTimer = 0f;
+        raidWarned = true;
+        raidClock = 0.5f;
+    }
+
+    /// <summary>Ends a raid that is on the way the end of the wave does, for automated runs.</summary>
+    public void DebugEndRaid()
+    {
+        if (RaidActive)
+        {
+            EndRaid();
+        }
     }
 }

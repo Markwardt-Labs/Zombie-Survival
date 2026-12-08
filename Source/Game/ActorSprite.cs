@@ -23,6 +23,8 @@ public sealed partial class ActorSprite : Node2D
 
     private (float Left, float Span, float Top, float Bottom)? woundBody;
 
+    private Texture2D? woundFrame;
+
     private bool woundsShown = true;
 
     private bool woundsRight = true;
@@ -35,6 +37,9 @@ public sealed partial class ActorSprite : Node2D
         shadow.Texture = ArtLibrary.Shadow(22);
         shadow.Position = new Vector2(0, 0);
     }
+
+    /// <summary>Gets or sets whether the figure takes the faint night lift of the world (off for previews and menus that have no scene ambient).</summary>
+    public bool NightLift { get; set; } = true;
 
     /// <summary>Gets the clip now playing.</summary>
     public AnimClip Clip { get; private set; } = AnimClip.Idle;
@@ -215,12 +220,13 @@ public sealed partial class ActorSprite : Node2D
 
         Frame = frame;
         bool shown = clip is not (AnimClip.Die or AnimClip.Rise);
-        if (woundStage > 0 && (shown != woundsShown || FacingRight != woundsRight))
+        body.Texture = list[frame];
+        if (woundStage > 0 && (shown != woundsShown || FacingRight != woundsRight || list[frame] != woundFrame))
         {
             LayoutWounds();
         }
 
-        body.Texture = list[frame];
+        body.SelfModulate = NightLift ? FigureLift.Current : Colors.White;
         body.FlipH = !FacingRight;
         float feetX = FacingRight ? frames.Feet.X : list[frame].GetWidth() - frames.Feet.X;
         body.Position = new Vector2(-feetX, -frames.Feet.Y);
@@ -234,6 +240,16 @@ public sealed partial class ActorSprite : Node2D
         Vector2 feet = frames == null ? new Vector2(left + (span / 2f), bottom) : new Vector2(frames.Feet.X, frames.Feet.Y);
         woundsShown = Clip is not (AnimClip.Die or AnimClip.Rise);
         woundsRight = FacingRight;
+        woundFrame = body.Texture;
+        Vector2 shift = Vector2.Zero;
+        if (woundFrame != null && frames != null)
+        {
+            (float frameLeft, float frameSpan, float frameTop, float frameBottom) = WoundArt.BodyOfFrame(woundFrame);
+            shift = new Vector2(
+                Math.Clamp((frameLeft + (frameSpan / 2f)) - (left + (span / 2f)), -WoundArt.MaxDrift, WoundArt.MaxDrift),
+                Math.Clamp(((frameTop + frameBottom) / 2f) - ((top + bottom) / 2f), -WoundArt.MaxDrift, WoundArt.MaxDrift));
+        }
+
         for (int i = 0; i < WoundArt.MostMarks; i++)
         {
             if (i >= marks.Count)
@@ -257,7 +273,7 @@ public sealed partial class ActorSprite : Node2D
             sprite.Texture = ArtLibrary.Wound(marks[i].Variant);
             float markX = left + (marks[i].X * span) - feet.X;
             float markY = bottom - (marks[i].Y * (bottom - top)) - feet.Y;
-            sprite.Position = new Vector2(MathF.Round(markX * direction), MathF.Round(markY));
+            sprite.Position = new Vector2(MathF.Round((markX + shift.X) * direction), MathF.Round(markY + shift.Y));
             sprite.Visible = woundsShown;
         }
     }

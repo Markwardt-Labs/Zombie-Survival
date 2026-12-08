@@ -42,8 +42,19 @@ public static class GearRules
         => worn.Any(id => id is "gasmask" or "hazmat") ? 0.5f : 0f;
 
     /// <summary>Returns the multiplier on the health a food gives: hot food heals a fifth more with a cooking pot carried.</summary>
-    public static float FoodHeal(string food, Func<string, int> have)
-        => have("cookpot") > 0 && (Array.IndexOf(ItemCatalogField.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogFourth.HotFood, food) >= 0) ? 1f + PotHeal : 1f;
+    public static float FoodHeal(string food, Func<string, int> have, bool shelf = false)
+        => ProjectGoods.MedicineHeal(shelf && ItemCatalog.Get(food).Kind == ItemKind.Medicine) * (have("cookpot") > 0 && IsHot(food) ? 1f + PotHeal : 1f) * (have("medbag") > 0 && ItemCatalog.Get(food).Kind == ItemKind.Medicine ? ItemCatalogSixth.MedbagHeal : 1f);
+
+    /// <summary>Returns whether a food or drink is served hot, which the cooking pot and the cold weather care about.</summary>
+    public static bool IsHot(string food)
+        => Array.IndexOf(ItemCatalogField.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogFourth.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogSixth.HotFood, food) >= 0;
+
+    /// <summary>The extra chance that crafting keeps its materials while a tool roll is carried.</summary>
+    public static readonly float ToolRollSave = 0.05f;
+
+    /// <summary>Returns the extra chance that a craft keeps its materials from the gear carried.</summary>
+    public static float CraftSave(Func<string, int> have)
+        => have("toolroll") > 0 ? ToolRollSave : 0f;
 
     /// <summary>Returns the chance that a blow does not wear the weapon: the whetstone saves a share of the wear.</summary>
     public static float WearSaved(Func<string, int> have)
@@ -51,5 +62,5 @@ public static class GearRules
 
     /// <summary>Returns whether an item is bag gear.</summary>
     public static bool IsGear(string id)
-        => Array.IndexOf(ItemCatalogExpanded.GearIds, id) >= 0 || Array.IndexOf(ItemCatalogField.GearIds, id) >= 0;
+        => Array.IndexOf(ItemCatalogExpanded.GearIds, id) >= 0 || Array.IndexOf(ItemCatalogField.GearIds, id) >= 0 || Array.IndexOf(ItemCatalogSixth.GearIds, id) >= 0;
 }

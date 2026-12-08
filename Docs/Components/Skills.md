@@ -1,6 +1,6 @@
 # Skills
 
-Every player has five skills, levels 0 to 10, trained by doing. `SkillRules` holds the pure numbers and `SkillSet` the experience of one player; `GameWorld.Skills.cs` applies them. The K key opens the Skills tab of the game menu (`SkillsPage`): level, an experience bar, what the level gives and the perks (lit once unlocked, then only the next one) of each skill that has experience; the first experience unlocks the tab. A level up plays a chime; the Skills tab shows the level and the perk.
+Every player has seven skills, levels 0 to 10, trained by doing. `SkillRules` holds the pure numbers and `SkillSet` the experience of one player; `GameWorld.Skills.cs` applies them. The K key opens the Skills tab of the game menu (`SkillsPage`): level, an experience bar, what the level gives and the perks (lit once unlocked, then only the next one) of each skill that has experience; the first experience unlocks the tab. A level up plays a chime; the Skills tab shows the level and the perk.
 
 The experience for level n is the cumulative table 0, 40, 100, 180, 290, 430, 610, 840, 1130, 1500, 1950, so every level costs more than the last. Each level gives a small stacking bonus; levels 3, 5, 8 and 10 each unlock a perk.
 
@@ -17,3 +17,13 @@ Bag gear adds to this: work gloves make searches 10 percent faster and boots mak
 Each machine owns its player's experience and applies it to its own actions: swing speed, search time, healing, noise taken, crafting. The host needs levels it cannot see, so a client sends its experience and read notes to the host (`RpcProfile`, every 3 s after a change) and the host keeps them per peer (`SkillsOf`). The host applies melee damage, extra targets, whirlwind, search loot and the noise of remote players, and tells a client the experience for hits it resolved (`RpcSkillXp`). Skills and read notes are stored in `PlayerSave.Skills` and `PlayerSave.Notes` by player name, sent in the welcome message and written to the host save for remote players.
 
 Players can no longer attack with J, which opens the Journal; Space and the mouse still attack.
+
+## Fifth wave
+
+- Marksmanship (2 xp per hit with a bow, sling or gun, 3 per thrown hit): 3 percent more ranged damage and 2 percent faster reloads a level (`SkillRules.RangedDamage`, `ReloadTime`). Steady Draw (3): reloads 15 percent faster. Retriever (5): 15 percent more chance that an arrow, stone or thrown blade that hit comes back. Long Eye (8): 10 percent more reach. Deadeye (10): 10 percent more damage.
+- Mechanics (6 xp per trap set, 4 per catch, 12 per weapon repair): 4 percent more trap damage a level. Spare Wire (3): one more trap out. Tight Springs (5): traps hold 25 percent longer. Salvager's Eye (8): 30 percent chance a sprung trap gives back scrap. Field Engineer (10): repair kits mend 15 percent more.
+- Both skills use the usual `RpcProfile` and `RpcSkillXp` flow; the host applies ranged damage, recovery and trap numbers with the shooter's levels, and the saved experience reads old saves as zero.
+
+## Sixth wave
+
+A Training Dummy at the base adds a tenth to every skill experience gain, with the rounding decided by chance so small gains still count.

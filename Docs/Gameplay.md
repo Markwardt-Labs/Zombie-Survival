@@ -108,7 +108,7 @@ Exploration loot: street and tunnel props such as car trunks, mailboxes, dumpste
 
 ## Dogs and foraging
 
-A hungry stray waits in a street of every district after the suburbs. Holding E with canned or cooked food in the bag wins it over: one dog walks with each player (it barks a warning at zombies within 260 px, bites for a little damage and sits and wags with a yellow mark when its nose finds a hidden stash) and up to three guard the base gate, each adding 1 to raid defense. Dogs eat one meal per 40 minutes from the stash and stop fighting when hungry; see `Docs/Components/Animals.md`. Ponds, berry bushes, herb patches, mushroom logs, car wrecks, rain barrels and snares give food, scrap and clean water without searching buildings; see `Docs/Components/Foraging.md`.
+A hungry stray waits in a street of every district after the suburbs. Holding E with canned or cooked food in the bag wins it over: one dog walks with each player (it barks a warning at zombies within 260 px, bites for a little damage and sits and wags with a yellow mark when its nose finds a hidden stash) and up to three guard the base gate, each adding 1 to raid defense. Its owner tells it to follow, stay, guard its spot or fetch (run to an unsearched container) with E on the dog. Dogs eat one meal per 40 minutes from the stash and stop fighting when hungry; see `Docs/Components/Animals.md`. Ponds, berry bushes, herb patches, mushroom logs, car wrecks, rain barrels and snares give food, scrap and clean water without searching buildings; see `Docs/Components/Foraging.md`.
 
 ## Sound
 
@@ -119,3 +119,7 @@ All sounds are synthesized by `SoundBank` at run time. The campaign systems anno
 Raids come in kinds that announce themselves by sound, the base keeps hours, strangers pass through the streets by day, prices wobble a little each day and the people of the city treat the players by what they have done. See Campaign, Survivors, Trade, Events and Dialogue.
 
 Streets now have a character of their own: bus stops with sheeted bodies, burned food trucks, checkpoints with tents, a crashed helicopter in the Military district, a collapsed overpass in Downtown, a barge in the Waterfront, a chapel yard in Old Town and suburban garage sales, lemonade stands and playgrounds. Crows scatter when you run past, bats come out at dusk, rats scurry in alleys and sewers, neon signs glow at night and rain leaves puddles. All of it is scenery with no new prompts.
+
+## Sixth content wave
+
+Twenty items (a scythe, a pick handle, bolt cutters, three armor pieces, a medic's bag, a tool roll and twelve foods and remedies that start short conditions) and 20 recipes; three zombies (lurker, rotter, mauler); five job kinds; seven noise events and a dust storm; eight street finds; four places (apiary, cobbler, mill, tinsmith); 13 optional projects, three of them offered only after the beacon is won; temperaments that shape the idle day of survivors; and small effects of the specialists and of the night.

@@ -67,4 +67,46 @@ public enum EncounterKind : byte
 
     /// <summary>A wounded traveler bleeding by the road who needs a dressing.</summary>
     Bleeding = 27,
+
+    /// <summary>A smith's cart with scrap, nails and sometimes a billhook.</summary>
+    ForgeCart = 28,
+
+    /// <summary>A seamstress's trunk of cloth, leather and thread.</summary>
+    SeamstressTrunk = 29,
+
+    /// <summary>A children's fort of stones, snacks and a sling.</summary>
+    KidsFort = 30,
+
+    /// <summary>A locked box left for someone by someone else; a map fragment and the goods of the district.</summary>
+    DeadDrop = 31,
+
+    /// <summary>A fisherman's bucket and nets by a hull on the waterfront.</summary>
+    FishermansBucket = 32,
+
+    /// <summary>A herbalist's cart with herbs, tea and salve.</summary>
+    HerbalistCart = 33,
+
+    /// <summary>A scrapper's handcart of salvage, bolt cutters now and then.</summary>
+    ScrapperCart = 34,
+
+    /// <summary>A torn medic's bag by the curb, with dressings and now and then the bag itself.</summary>
+    MedicBag = 35,
+
+    /// <summary>A hunter's drying rack with sausage and rope.</summary>
+    DryingRack = 36,
+
+    /// <summary>A row of bee boxes with honey and wax.</summary>
+    BeeBoxes = 37,
+
+    /// <summary>A garden shed with tools and a scythe leaning in the corner.</summary>
+    GardenShed = 38,
+
+    /// <summary>A coal bin with charcoal and leather.</summary>
+    CoalBin = 39,
+
+    /// <summary>A radio crate with batteries, parts and a map.</summary>
+    RadioCrate = 40,
+
+    /// <summary>A picnic blanket left under a tree with oat cakes and sweets.</summary>
+    PicnicBlanket = 41,
 }

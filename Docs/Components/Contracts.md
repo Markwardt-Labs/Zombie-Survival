@@ -40,3 +40,11 @@ A Recover job shows a dropped duffel bag in the world and a Hold job a sandbag n
 ## Fourth wave
 
 A hunt can mark a howler (group 3 and later) or a ripper (group 4 and later) instead of a brute: `ContractPlan.HuntTarget` picks from the job seed, so the board stays the same on every peer, and the kind rides in `Contract.Item` (empty means a brute). Fetch and rush jobs and parcels can now name arrows, quick patches, pressure dressings, iodine, tourniquets, chicken soup and hot cocoa.
+
+## Fifth wave
+
+Five kinds reuse old mechanics through `ContractRules.Mechanic`: Scout (survey, group 1 with two or more sites), Nest (sweep, group 2), Strip (salvage), Medevac (deliver, short clock, needs an outpost) and Chaperone (escort, group 2 with a destination). All runtime code compares `Contract.Mechanic`, so the world markers, journal entries and sync of the old kinds apply unchanged. The Courier Post project adds a job slot (`ProjectGoods.JobSlots`, `ContractState.Slots`) and a day on the clock (`ContractContext.ExtraDays`).
+
+## Sixth wave jobs
+
+Patrol, Bounty, Resupply, Stakeout and Cache play by the survey, hunt, fetch, hold and recover rules through `ContractRules.Mechanic`, with their own text and markers.

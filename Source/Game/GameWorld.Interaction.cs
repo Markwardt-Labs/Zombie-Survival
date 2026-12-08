@@ -142,6 +142,12 @@ public partial class GameWorld
 
     private Interaction? FindInteractionAt(ZoneInfo zone, Vector2 position, out bool isDoor)
     {
+        Interaction? found = FindTargetAt(zone, position, out isDoor);
+        return InteractionPriority.CompanionWins(found != null) ? CompanionInteraction(zone, position) : found;
+    }
+
+    private Interaction? FindTargetAt(ZoneInfo zone, Vector2 position, out bool isDoor)
+    {
         isDoor = false;
         foreach (GateInfo gate in zone.Gates)
         {
@@ -163,59 +169,9 @@ public partial class GameWorld
             }
         }
 
-        if (StrangerInteraction(zone, position) is { } stranger)
+        if (OpenGroundInteraction(zone, position) is { } ground)
         {
-            return stranger;
-        }
-
-        if (EventInteraction(zone, position) is { } eventSite)
-        {
-            return eventSite;
-        }
-
-        if (EncounterInteraction(zone, position) is { } encounter)
-        {
-            return encounter;
-        }
-
-        if (ContractInteraction(zone, position) is { } contract)
-        {
-            return contract;
-        }
-
-        if (NatureInteraction(zone, position) is { } nature)
-        {
-            return nature;
-        }
-
-        if (StreetSearchInteraction(zone, position) is { } streetSearch)
-        {
-            return streetSearch;
-        }
-
-        if (ShelterInteraction(zone) is { } shelter)
-        {
-            return shelter;
-        }
-
-        if (RubbleInteraction(zone, position) is { } rubble)
-        {
-            return rubble;
-        }
-
-        if (RouteInteraction(zone, position) is { } route)
-        {
-            return route;
-        }
-
-        if (TradeSystemsInteraction(zone, position) is { } tradeSystem)
-        {
-            return tradeSystem;
-        }
-
-        if (TrapInteraction(zone, position) is { } trapPickup)
-        {
-            return trapPickup;
+            return ground;
         }
 
         if (!zone.IsRoom)
@@ -252,6 +208,35 @@ public partial class GameWorld
         }
 
         return PreferNearest(ContainerInteraction(zone, position) ?? SecretInteraction(zone, position), doorway, door, position, out isDoor);
+    }
+
+    /// <summary>Returns the target that owns the marker among the people, sites, finds and traps in reach: the nearest, and the more important action when they are about as near.</summary>
+    private Interaction? OpenGroundInteraction(ZoneInfo zone, Vector2 position)
+    {
+        List<Interaction> found = [];
+        List<InteractionCandidate> candidates = [];
+        void Offer(Interaction? interaction, InteractionImportance importance)
+        {
+            if (interaction != null)
+            {
+                found.Add(interaction);
+                candidates.Add(new InteractionCandidate(position.DistanceTo(interaction.Anchor.Foot), importance));
+            }
+        }
+
+        Offer(StrangerInteraction(zone, position), InteractionImportance.Stranger);
+        Offer(EventInteraction(zone, position), InteractionImportance.Event);
+        Offer(EncounterInteraction(zone, position), InteractionImportance.Encounter);
+        Offer(ContractInteraction(zone, position), InteractionImportance.Contract);
+        Offer(NatureInteraction(zone, position), InteractionImportance.Nature);
+        Offer(StreetSearchInteraction(zone, position), InteractionImportance.StreetSearch);
+        Offer(ShelterInteraction(zone), InteractionImportance.Shelter);
+        Offer(RubbleInteraction(zone, position), InteractionImportance.Rubble);
+        Offer(RouteInteraction(zone, position), InteractionImportance.Route);
+        Offer(TradeSystemsInteraction(zone, position), InteractionImportance.TradeSystem);
+        Offer(TrapInteraction(zone, position), InteractionImportance.Trap);
+        int index = InteractionPriority.Pick(candidates);
+        return index < 0 ? null : found[index];
     }
 
     /// <summary>Returns the doorway of a room nearest to a point that is within reach and has something to offer, with its interaction.</summary>
@@ -488,7 +473,7 @@ public partial class GameWorld
             Local.Bag.TakeOne(slot);
             ApplyUseEffects(def.Id);
             int medicine = Skills.Level(SkillKind.Medicine);
-            Local.Heal(def.Heal * Campaign.HealMultiplier * Illness.HealFactor * SkillRules.Heal(medicine) * GearRules.FoodHeal(def.Id, Local.Bag.CountOf));
+            Local.Heal(def.Heal * Campaign.HealMultiplier * Illness.HealFactor * SkillRules.Heal(medicine) * GearRules.FoodHeal(def.Id, Local.Bag.CountOf, Campaign.HasProject(BaseProjects.ApothecaryShelf)) * SpecialistEffects.MedicineHeal(HasSpecialist(Specialist.Scientist), def.Kind == ItemKind.Medicine));
             Local.Stamina = Math.Min(PlayerActor.MaxStamina, Local.Stamina + (def.Stamina * WeatherRules.StaminaUse(eventKind, def.Id)) + (def.Kind == ItemKind.Medicine ? SkillRules.MedicineStamina(medicine) : 0f));
             PlaySound(UseSound(def), Local.Position, Local.Zone, 0.6f);
             if (def.Kind == ItemKind.Medicine)

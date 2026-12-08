@@ -63,8 +63,33 @@ public partial class GameWorld
 
     /// <summary>Returns the nearest unfound stash or unsearched container within a dog's sniffing radius, or null (host only).</summary>
     public Vector2? DogSniffTarget(DogActor dog)
+        => DogSniff.Nearest(dog.Position, UnfoundSpots(dog.Zone));
+
+    /// <summary>Returns the spot a dog sent to fetch runs to: the nearest unfound stash or unsearched container to its owner, or null (host only).</summary>
+    public Vector2? DogFetchTarget(DogActor dog, Vector2 owner)
+        => DogCommandRules.FetchTarget(owner, UnfoundSpots(dog.Zone));
+
+    /// <summary>Returns whether a spot a dog was sent to is still unsearched (host only).</summary>
+    public bool DogFetchWanted(DogActor dog, Vector2 spot)
+        => UnfoundSpots(dog.Zone).Any(s => s.DistanceTo(spot) < 2f);
+
+    /// <summary>Ends the command of a dog that is done or could not do it and has it follow again (host only). A dog that finished says so with a bark.</summary>
+    public void DogCommandDone(DogActor dog, bool found)
     {
-        ZoneInfo zone = City.Zones[dog.Zone];
+        if (Dogs.Find(dog.Id) is not { } member || member.Command == DogCommand.Follow)
+        {
+            return;
+        }
+
+        member.Command = DogCommand.Follow;
+        dog.Command = DogCommand.Follow;
+        BroadcastSound(found ? "yip" : "whine", dog.Zone, dog.Position);
+        BroadcastDogs();
+    }
+
+    private List<Vector2> UnfoundSpots(int zoneId)
+    {
+        ZoneInfo zone = City.Zones[zoneId];
         List<Vector2> spots = [];
         if (zone.IsRoom && secretsByZone.TryGetValue(zone.Id, out SecretPlan? plan) && !IsSecretFound(plan.Building))
         {
@@ -79,7 +104,7 @@ public partial class GameWorld
             }
         }
 
-        return DogSniff.Nearest(dog.Position, spots);
+        return spots;
     }
 
     /// <summary>Makes a dog's warning heard and seen on every machine (host only).</summary>
@@ -169,6 +194,7 @@ public partial class GameWorld
             actor.Hungry = member.Hungry;
             actor.OwnerName = member.Owner;
             actor.AtBase = member.AtBase;
+            actor.Command = member.Command;
             actor.HostThink(dt, member.AtBase ? null : PartyLeader(member.Owner), member.AtBase ? DogPost(slot) : null);
             member.Health = Math.Max(1f, actor.Health);
             if (member.AtBase)
@@ -292,7 +318,8 @@ public partial class GameWorld
         }
     }
 
-    private Interaction? AnimalInteraction(ZoneInfo zone, Vector2 position)
+    // The hungry stray waiting to be fed: a place of its own, so it competes like any other target.
+    private Interaction? StrayInteraction(ZoneInfo zone, Vector2 position)
     {
         foreach (DogActor stray in wildDogs.Values)
         {
@@ -310,6 +337,12 @@ public partial class GameWorld
             return new Interaction { Prompt = $"E  Hold out {ItemCatalog.Get(food).Name} to the hungry dog", Primary = () => BeginHold(() => OfferFood(stray, food), DogRules.BefriendSeconds), Icon = ActionIcon.Pet, Anchor = new ActionAnchor(stray.Position, 24f) };
         }
 
+        return null;
+    }
+
+    // A befriended dog trails the player, so it is always in reach: it only gets the marker when nothing else is (see InteractionPriority).
+    private Interaction? CompanionInteraction(ZoneInfo zone, Vector2 position)
+    {
         foreach (DogActor dog in dogActors.Values)
         {
             if (dog.Zone != zone.Id || Math.Abs(dog.Position.X - position.X) > 46f || Math.Abs(dog.Position.Y - position.Y) > 30f || Dogs.Find(dog.Id) is not { } member)
@@ -324,20 +357,32 @@ public partial class GameWorld
             Action? feedAction = food != null ? () => FeedDog(member.Id, food) : null;
             if (mine && inBase && DogRules.CanGuard(Dogs.BaseCount, Campaign.Base >= 0))
             {
-                return new Interaction { Prompt = $"E  Send {member.Name} to guard the gate", Primary = () => SendDogAction("guard", member.Id, string.Empty), SecondaryPrompt = feed, Secondary = feedAction, Icon = ActionIcon.Talk, SecondaryIcon = ActionIcon.Pet, Anchor = new ActionAnchor(dog.Position, 24f) };
+                return new Interaction { Prompt = $"E  Send {member.Name} to guard the gate", Primary = () => SendDogAction("guard", member.Id, string.Empty), SecondaryPrompt = feed, Secondary = feedAction, Icon = ActionIcon.Talk, SecondaryIcon = ActionIcon.Pet, Anchor = new ActionAnchor(dog.Position, 24f + dog.MarkClearance) };
             }
 
             if (member.AtBase && inBase && DogRules.CanTakeAlong(Dogs.CountFor(Local.DisplayName)))
             {
-                return new Interaction { Prompt = $"E  Take {member.Name} along", Primary = () => SendDogAction("along", member.Id, string.Empty), SecondaryPrompt = feed, Secondary = feedAction, Icon = ActionIcon.Talk, SecondaryIcon = ActionIcon.Pet, Anchor = new ActionAnchor(dog.Position, 24f) };
+                return new Interaction { Prompt = $"E  Take {member.Name} along", Primary = () => SendDogAction("along", member.Id, string.Empty), SecondaryPrompt = feed, Secondary = feedAction, Icon = ActionIcon.Talk, SecondaryIcon = ActionIcon.Pet, Anchor = new ActionAnchor(dog.Position, 24f + dog.MarkClearance) };
+            }
+
+            if (mine && !member.AtBase)
+            {
+                DogCommand next = DogCommandRules.Next(member.Command);
+                Action command = () => SendDogAction("command", member.Id, next.ToString());
+                if (feedAction != null && member.Hungry)
+                {
+                    return new Interaction { Prompt = $"E  Feed {member.Name} ({ItemCatalog.Get(food!).Name})", Primary = feedAction, SecondaryPrompt = DogCommandRules.SecondPrompt(member.Name, next), Secondary = command, Icon = ActionIcon.Pet, SecondaryIcon = ActionIcon.Talk, Anchor = new ActionAnchor(dog.Position, 24f + dog.MarkClearance) };
+                }
+
+                return new Interaction { Prompt = DogCommandRules.Prompt(member.Name, next), Primary = command, SecondaryPrompt = feed, Secondary = feedAction, Icon = ActionIcon.Talk, SecondaryIcon = ActionIcon.Pet, Anchor = new ActionAnchor(dog.Position, 24f + dog.MarkClearance) };
             }
 
             if (feedAction != null)
             {
-                return new Interaction { Prompt = $"E  Feed {member.Name} ({ItemCatalog.Get(food!).Name})", Primary = feedAction, Icon = ActionIcon.Pet, Anchor = new ActionAnchor(dog.Position, 24f) };
+                return new Interaction { Prompt = $"E  Feed {member.Name} ({ItemCatalog.Get(food!).Name})", Primary = feedAction, Icon = ActionIcon.Pet, Anchor = new ActionAnchor(dog.Position, 24f + dog.MarkClearance) };
             }
 
-            return new Interaction { Prompt = $"{member.Name}{(member.Hungry ? " is hungry" : mine ? " wags its tail" : string.Empty)}", Primary = () => PlaySound("whine", dog.Position, zone.Id, 0.4f), Icon = ActionIcon.Pet, Anchor = new ActionAnchor(dog.Position, 24f) };
+            return new Interaction { Prompt = $"{member.Name}{(member.Hungry ? " is hungry" : mine ? " wags its tail" : string.Empty)}", Primary = () => PlaySound("whine", dog.Position, zone.Id, 0.4f), Icon = ActionIcon.Pet, Anchor = new ActionAnchor(dog.Position, 24f + dog.MarkClearance) };
         }
 
         return null;
@@ -422,6 +467,16 @@ public partial class GameWorld
                 break;
             case "guard" when Dogs.Find(id) is { } mine && mine.Owner == player.DisplayName && AtBase(player.Zone):
                 Dogs.SendToBase(id, Campaign.Base >= 0);
+                break;
+            case "command" when Dogs.Find(id) is { } told && dogActors.TryGetValue(id, out DogActor? figure) && figure.Zone == player.Zone && Math.Abs(figure.Position.X - player.Position.X) <= DogCommandRules.Reach + 40f && Math.Abs(figure.Position.Y - player.Position.Y) <= 70f:
+                DogCommand order = DogCommandRules.Parse(argument);
+                if (!Dogs.Command(id, player.DisplayName, order))
+                {
+                    return;
+                }
+
+                figure.Command = order;
+                BroadcastSound(DogCommandRules.Cue(order), figure.Zone, figure.Position);
                 break;
             case "along" when AtBase(player.Zone):
                 Dogs.TakeAlong(id, player.DisplayName);

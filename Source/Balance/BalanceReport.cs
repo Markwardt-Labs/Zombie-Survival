@@ -6,9 +6,6 @@ public static class BalanceReport
     /// <summary>The city seeds of the default survey.</summary>
     public static readonly int[] Seeds = [12345, 7, 99];
 
-    /// <summary>The searches rolled over all container kinds of the default survey.</summary>
-    public static readonly int Rolls = 14000;
-
     private static readonly string[] keyItems = ["planks", "scrap", "nails", "wire", "fuel", "fittings", "gears", "springs", "sheet", "bricks", "electronics", "chemicals", "battery", "cloth"];
 
     private static readonly System.Globalization.CultureInfo culture = System.Globalization.CultureInfo.InvariantCulture;
@@ -16,7 +13,7 @@ public static class BalanceReport
     private static LootSurvey? shared;
 
     /// <summary>Gets the survey of the default seeds, built once and shared.</summary>
-    public static LootSurvey Survey => shared ??= LootSurvey.Build(Seeds, Rolls);
+    public static LootSurvey Survey => shared ??= LootSurvey.Build(Seeds);
 
     /// <summary>Builds the report for a survey.</summary>
     public static string Build(LootSurvey survey)

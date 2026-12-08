@@ -27,7 +27,7 @@ Everything below is host authoritative: the host applies a change and tells ever
 - Searching: `RpcSearch(zone, container)` (client to host, rooms and streets) rolls the loot on the host, `RpcSearched` marks the key on everyone and `RpcLoot` gives the items to the searcher only. A hidden stash is `RpcSecret(building)` to the host and `RpcSecretFound(building)` to everyone. The host puts an emptied supply cache back after 20 minutes with `RpcCacheRefilled`.
 - Ranged: `RpcShoot(zone, position, right, item)` goes to the host after the shooter's machine has spent the round and the wear, so ammunition is only ever taken from the shooter's own bag; the host finds the hits once (`HostResolveShot`), hurts zombies and hostiles and broadcasts the tracer with `RpcShotFx`.
 - Gadgets: `RpcWhistle`, `RpcThrowGadget(flare)`, `RpcPlaceTrap(kind)` and `RpcPickupTrap(id)` go to the host (the item has already left the bag and is given back when refused); the host answers with `RpcThrown`, `RpcBang`, `RpcFlareLit`, `RpcTrapPlaced`, `RpcTrapSprung` and `RpcTrapRemoved`. Traps only act on the host.
-- Animals: `RpcDogAction(action, id, argument)` (client to host: befriend, feed, guard, along; the food has already left the bag and is given back on refusal), `RpcDogRoster(json)` (host to all, also sent right behind the welcome) and `RpcDogs(bytes)` (unreliable on channel 2, ten times a second) with the figures of the dogs. Strays are drawn locally from the seeded plan.
+- Animals: `RpcDogAction(action, id, argument)` (client to host: befriend, feed, guard, along, command; the food has already left the bag and is given back on refusal), `RpcDogRoster(json)` (host to all, also sent right behind the welcome) and `RpcDogs(bytes)` (unreliable on channel 2, ten times a second) with the figures of the dogs. Strays are drawn locally from the seeded plan.
 - Foraging: `RpcForageAct(action, id, point)` (client to host: fish, plant, scrap, barrel, snare_set, snare_check, snare_take) and `RpcForageState(json)` (host to all, also sent right behind the welcome) with picked times, stripped wrecks, barrel water and snares.
 - Story: `RpcStoryBeat(id)` to everyone and `RpcStoryState(done, ending)` to a joiner. Speech bubbles, subtitles' timing, the crew and the ending screen are decided locally from replicated state.
 - Settings and key bindings are client local and never sent; no host rule reads them.
@@ -45,3 +45,11 @@ Verified with two peers: street container, two room containers and a hidden stas
 
 Not verified with two peers: the key rebinding screen (client local by design), hostile camps and scouts, routes (ambush, theft, blockage), illness and vehicles on a client, requests and specialists acting on a client's behalf, three or more clients at once, a poor connection (loss, reordering of the unreliable snapshots) and a host that saves while a client is in a building.
 
+
+## Fifth wave state
+
+Ammo and thrown-weapon recovery, Marksmanship and Mechanics experience, trap salvage and contract slots are decided on the host and reach clients through item grants, `RpcSkillXp` and the contract mirror. Bleed, stealth factors and the new conditions stay local to each machine and are not saved. The new events and zombie kinds are host-run and ride the existing event, spawn and sound broadcasts; the new counters are saved in the living-world counters.
+
+## Sixth wave
+
+Everything new is derived from shared seeds or from state that already travels: finds come from the shared encounter plan, cues and events are chosen on the host and heard through `BroadcastSound`, built projects travel with the campaign, and the local effects (experience, healing, wear, flashlight, bedroll) read `Campaign.HasProject` on each peer. Night raids, the garrison rank and the specialists are host only.

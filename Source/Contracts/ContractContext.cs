@@ -26,4 +26,7 @@ public sealed record ContractContext
 
     /// <summary>Gets whether a raid on the base can come, so a defend job makes sense.</summary>
     public bool CanDefend { get; init; }
+
+    /// <summary>Gets the days the long jobs last longer, one with a courier post.</summary>
+    public float ExtraDays { get; init; }
 }

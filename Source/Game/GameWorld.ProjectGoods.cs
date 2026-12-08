@@ -8,13 +8,19 @@ public partial class GameWorld
 
     private float scrapCarry;
 
+    private float honeyCarry;
+
+    private float beanCarry;
+
     /// <summary>Puts what the rain collector and the greenhouse made in this harvest into the storage (host only) and returns whether anything went in.</summary>
     private bool DepositProjectGoods()
     {
         bool raining = eventKind is WorldEventKind.Storm or WorldEventKind.Thunderstorm;
         waterCarry += ProjectGoods.Water(Campaign.HasProject(BaseProjects.RainCollector), raining, Campaign.HasProject(BaseProjects.RainNetwork));
         scrapCarry += ProjectGoods.Scrap(Campaign.HasProject(BaseProjects.SalvageYard));
-        herbCarry += ProjectGoods.Herbs(Campaign.HasProject(BaseProjects.Greenhouse));
+        herbCarry += ProjectGoods.Herbs(Campaign.HasProject(BaseProjects.Greenhouse)) + ProjectGoods.ExpansionHerbs(Campaign.HasProject(BaseProjects.FarmExpansion));
+        honeyCarry += ProjectGoods.Honey(Campaign.HasProject(BaseProjects.Apiary));
+        beanCarry += ProjectGoods.ExtraBeans(Campaign.HasProject(BaseProjects.RootCellar), Campaign.HasProject(BaseProjects.FarmExpansion));
         bool stored = false;
         int water = (int)waterCarry;
         if (water > 0)
@@ -43,6 +49,27 @@ public partial class GameWorld
             herbCarry -= herbs;
             Manor.Deposit("herbs", herbs);
             stored = true;
+        }
+
+        int honey = (int)honeyCarry;
+        if (honey > 0)
+        {
+            honeyCarry -= honey;
+            Manor.Deposit("honey", honey);
+            stored = true;
+        }
+
+        int beans = (int)beanCarry;
+        if (beans > 0)
+        {
+            beanCarry -= beans;
+            Manor.Deposit("beans", beans);
+            stored = true;
+        }
+
+        if (stored && Campaign.HasProject(BaseProjects.FarmExpansion))
+        {
+            BroadcastCue("harvestbell", 0.4f);
         }
 
         return stored;

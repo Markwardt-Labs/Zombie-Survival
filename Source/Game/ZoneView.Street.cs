@@ -172,6 +172,11 @@ public sealed partial class ZoneView
             fires.Remove(fire);
         }
 
+        foreach (FacadeGlow glow in chunk.Glows)
+        {
+            facadeGlows.Remove(glow);
+        }
+
         chunk.Ground.QueueFree();
         chunk.Items.QueueFree();
         chunks.Remove(index);
@@ -199,7 +204,8 @@ public sealed partial class ZoneView
         foreach (BuildingInfo building in world.City.Buildings.Where(b => b.Street == Zone.Id && !b.IsManor && Inside(b.CenterX)))
         {
             FacadeInfo facade = ArtLibrary.Facade(building);
-            AddSprite(facade.Texture, new Vector2(building.CenterX, CityMap.BaseY), false, items);
+            Sprite2D facadeSprite = AddSprite(facade.Texture, new Vector2(building.CenterX, CityMap.BaseY), false, items);
+            AddFacadeGlow(facadeSprite, building, facade, chunk);
         }
 
         foreach (GateInfo gate in Zone.Gates.Where(g => Inside(g.Position)))
@@ -225,6 +231,7 @@ public sealed partial class ZoneView
                     break;
                 case GateKind.RoofLadder:
                     AddSprite(ArtLibrary.RoofLadder(RoofArt.FacadeLadderHeight, false), new Vector2(gate.Position, CityMap.BaseY + 1), false, items);
+                    AddSignOverLadder(world.City.Buildings[gate.BuildingId], gate.Position, items);
                     break;
                 case GateKind.SubwayEntrance or GateKind.StationStairs or GateKind.RubbleEdge or GateKind.Manhole or GateKind.LargeSewer or GateKind.Catacomb:
                     AddAccessGate(gate, items);
@@ -375,5 +382,7 @@ public sealed partial class ZoneView
         public required Node2D Items { get; init; }
 
         public List<FireLight> Fires { get; } = [];
+
+        public List<FacadeGlow> Glows { get; } = [];
     }
 }

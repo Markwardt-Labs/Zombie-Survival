@@ -25,6 +25,9 @@ public sealed class DogMember
     /// <summary>Gets or sets the seconds left before it is tried to feed a hungry dog from the stash again.</summary>
     public float Retry { get; set; }
 
+    /// <summary>Gets or sets what the dog does while its owner walks on. A dog at the base always follows.</summary>
+    public DogCommand Command { get; set; } = DogCommand.Follow;
+
     /// <summary>Gets whether the dog is too hungry to fight, bark or guard.</summary>
     public bool Hungry => DogRules.IsHungry(FedLeft);
 }

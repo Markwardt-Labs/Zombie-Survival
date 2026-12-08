@@ -1,6 +1,6 @@
 # Special locations
 
-Twenty-two shops, clinics and halls that each hold one unique character with a service. They are fixed by the seed, are always peaceful and use the dialogue system for every deal.
+Twenty-six shops, clinics and halls that each hold one unique character with a service. They are fixed by the seed, are always peaceful and use the dialogue system for every deal.
 
 ## Data (`Source/Places/`, no engine state)
 
@@ -38,6 +38,14 @@ The 17 place characters use the garment vests and accessories of `SurvivorLook` 
 
 Eleven named weapons (`ItemCatalogLegendary`, `LegendaryRules`) are found only in five keepers' gifts (The Marshal's Revolver at the post, Dolores at the hall, Calloway's Deer Rifle at the arms dealer, Odessa's Cleaver at the kitchen, Ferryman's Hook at the ferry), in a hidden stash of Downtown or Old Town (half the time, once per world), or as the drop of a guardian brute, soldier, warden or revenant (once per world, `LivingData.Legendary`). They are better than the plain weapon they grew from by a little and are not in loot or trade.
 
+## Fifth wave
+
+Four more places (ids 22 to 25, 26 in all, each with its own `SpecialService` appended after the earlier ones): Dunn's Surplus (military, quartermaster: rations, a canteen, gloves, boots for a friend, and a hot ration for a can of beans twice a day that heals a little and keeps the wind up), Harlow Chandlery (waterfront, chandler: rope, a tarp, a lantern, fuel, waders for a friend), Pim's Keys and Locks (midtown, locksmith: picks, a driver, wire, and burrs filed off a weapon twice a day for scrap and wire) and Marrow Lamp and Oil (old town, lamplighter: lamps, oil, bottles, and a chair by the flame once a day that heals a little and steadies). They reuse building kinds, interior rooms and the garment vests of the earlier places. `DialogueModules.AddFifthService` holds their counters, `PlaceGreetings` their extra lines; planner stream, margins and daily caps are the same.
+
 ## Fourth wave
 
 Five more places (ids 17 to 21, 22 in all, each with its own `SpecialService`): Wren's Fletching Shed (suburbs, bowyer: arrows, throwing knives, a bow for a friend, mends weapons with rope), Odalys Bitterleaf Apothecary (medical, herbalist: a cup against sickness for two herbs once a day, teas, iodine, clotting powder for a friend), Ferro and Daughter Cutlery (industrial, cutler: knives, a whetstone, three repairs a day), The Warm Cup (midtown, tea seller: a hot cup for a water, heals a little and steadies the hands, cocoa and soup to go) and The Net Loft (waterfront, trapper: bolas, glass traps, snares, caltrops for a friend). `DialogueModules.AddFourthService` holds their counters; they use the same planner stream, greetings, margins and daily caps as the others.
+
+## Sixth wave places
+
+Four places: Rook's Apiary (Suburbs, honey and a daily spoon), Tully's Boot Repair (Old Town, boots and a daily resole for cloth), Nell's Granary (Industrial, oats and a daily bowl for scrap) and Tinsley's Tin Shop (Medical, canteens, helms and a repair for sheet), ids 26 to 29.

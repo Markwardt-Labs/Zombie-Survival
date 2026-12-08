@@ -45,7 +45,7 @@ public static class RoutinePlan
         => hour >= SleepHour || hour < WakeHour;
 
     /// <summary>Returns what a survivor does at an hour.</summary>
-    public static RoutineActivity Activity(int id, SurvivorRole role, SurvivorTrade trade, float hour)
+    public static RoutineActivity Activity(int id, SurvivorRole role, SurvivorTrade trade, float hour, Temperament temperament = Temperament.Even)
     {
         bool watch = role == SurvivorRole.Guard;
         if (IsSleepHour(hour))
@@ -64,14 +64,14 @@ public static class RoutinePlan
             return trade == SurvivorTrade.Cook ? RoutineActivity.Cooking : RoutineActivity.Eating;
         }
 
-        if (hour < 7f)
+        if (hour < 7f && !(TemperamentRules.WorksEarly(temperament, hour) && role is SurvivorRole.Farmer or SurvivorRole.Crafter or SurvivorRole.Engineer or SurvivorRole.Medic))
         {
             return trade == SurvivorTrade.Cook ? RoutineActivity.Cooking : RoutineActivity.Chatting;
         }
 
         if (hour >= 18f)
         {
-            return trade == SurvivorTrade.Cook && hour < 19.5f ? RoutineActivity.Cooking : id % 3 == 0 ? RoutineActivity.Resting : RoutineActivity.Chatting;
+            return trade == SurvivorTrade.Cook && hour < 19.5f ? RoutineActivity.Cooking : TemperamentRules.Idle(temperament, id, hour);
         }
 
         return role switch
@@ -79,7 +79,7 @@ public static class RoutinePlan
             SurvivorRole.Farmer => RoutineActivity.Farming,
             SurvivorRole.Crafter or SurvivorRole.Engineer => RoutineActivity.Crafting,
             SurvivorRole.Medic => RoutineActivity.Tending,
-            _ => trade == SurvivorTrade.Cook ? RoutineActivity.Cooking : id % 3 == 0 ? RoutineActivity.Resting : RoutineActivity.Chatting,
+            _ => trade == SurvivorTrade.Cook ? RoutineActivity.Cooking : TemperamentRules.Idle(temperament, id, hour),
         };
     }
 

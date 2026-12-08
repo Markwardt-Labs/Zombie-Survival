@@ -18,10 +18,10 @@ public sealed class TrapRoster
     public TrapState? BedrollOf(int owner)
         => traps.FirstOrDefault(t => t.Owner == owner && t.Kind == TrapKind.Bedroll);
 
-    /// <summary>Sets a new trap with a fresh id (host side), or returns null when the owner has too many out.</summary>
-    public TrapState? Place(TrapKind kind, int zone, Vector2 position, int owner)
+    /// <summary>Sets a new trap with a fresh id (host side), or returns null when the owner has too many out. The limit grows with a Trap Shed (<paramref name="shed"/>) and the mechanics skill (<paramref name="extra"/>), the same as the check on the machine of the player.</summary>
+    public TrapState? Place(TrapKind kind, int zone, Vector2 position, int owner, bool shed = false, int extra = 0)
     {
-        if (kind == TrapKind.Bedroll ? BedrollOf(owner) != null : !TrapRules.CanPlace(CountOf(owner)))
+        if (kind == TrapKind.Bedroll ? BedrollOf(owner) != null : !TrapRules.CanPlace(CountOf(owner), shed, extra))
         {
             return null;
         }

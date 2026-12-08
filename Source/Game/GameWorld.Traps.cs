@@ -17,7 +17,7 @@ public partial class GameWorld
             return;
         }
 
-        if (kind == TrapKind.Bedroll ? !BedrollRules.CanLayIn(zone.Kind) || traps.BedrollOf(Local.PeerId) != null || !BedrollRules.Quiet(NearestAwakeZombie()) : !TrapRules.CanPlace(traps.CountOf(Local.PeerId), Campaign.HasProject(BaseProjects.TrapShed)))
+        if (kind == TrapKind.Bedroll ? !BedrollRules.CanLayIn(zone.Kind) || traps.BedrollOf(Local.PeerId) != null || !BedrollRules.Quiet(NearestAwakeZombie()) : !TrapRules.CanPlace(traps.CountOf(Local.PeerId), Campaign.HasProject(BaseProjects.TrapShed), SkillRules.TrapAllowance(Skills.Level(SkillKind.Mechanics))))
         {
             return;
         }
@@ -43,7 +43,7 @@ public partial class GameWorld
             return;
         }
 
-        TrapState? trap = TrapRules.CanPlaceIn(City.Zones[player.Zone].Kind) ? traps.Place(kind, player.Zone, player.Position + new Vector2(0f, 2f), peer) : null;
+        TrapState? trap = TrapRules.CanPlaceIn(City.Zones[player.Zone].Kind) ? traps.Place(kind, player.Zone, player.Position + new Vector2(0f, 2f), peer, Campaign.HasProject(BaseProjects.TrapShed), SkillRules.TrapAllowance(SkillsOf(peer).Level(SkillKind.Mechanics))) : null;
         if (trap == null)
         {
             SendGrant(peer, TrapRules.ItemOf(kind), 1);
@@ -53,6 +53,11 @@ public partial class GameWorld
         if (HasPeers)
         {
             Rpc(nameof(RpcTrapPlaced), trap.Id, (int)kind, trap.Zone, trap.Position, peer, trap.Timer);
+        }
+
+        if (kind != TrapKind.Bedroll)
+        {
+            HostGrantXp(peer, SkillKind.Mechanics, SkillRules.TrapSetXp);
         }
 
         if (kind == TrapKind.Noise)
@@ -141,12 +146,20 @@ public partial class GameWorld
 
         BroadcastSound(trap.Kind switch { TrapKind.Caltrops => "caltrops", TrapKind.Glass => "shatter", TrapKind.Fire => "whoomp", _ => "snap" }, trap.Zone, trap.Position);
         BroadcastFx(trap.Zone, zombie.Position + new Vector2(0f, -8f), FxKind.Blood);
-        if (effect.RootSeconds > 0f)
+        int mechanics = SkillsOf(trap.Owner).Level(SkillKind.Mechanics);
+        HostGrantXp(trap.Owner, SkillKind.Mechanics, SkillRules.TrapCatchXp);
+        if (effect.Breaks && spawnRandom.Chance(SkillRules.TrapSalvage(mechanics)))
         {
-            zombie.Root(effect.RootSeconds);
+            SendGrant(trap.Owner, "scrap", 1);
+            BroadcastSound("wirecut", trap.Zone, trap.Position);
         }
 
-        if (zombie.TakeHit(effect.Damage, Vector2.Zero, -1))
+        if (effect.RootSeconds > 0f)
+        {
+            zombie.Root(effect.RootSeconds * SkillRules.TrapHold(mechanics));
+        }
+
+        if (zombie.TakeHit(effect.Damage * SkillRules.TrapDamage(mechanics), Vector2.Zero, -1))
         {
             OnZombieKilled(zombie);
             return;

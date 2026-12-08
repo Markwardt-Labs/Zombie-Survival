@@ -44,9 +44,13 @@ public sealed class Contract
 
     public int Seed { get; set; }
 
+    /// <summary>Gets the older kind of job whose rules this job plays by in the world: a scout walks like a survey, a nest is swept, a vehicle is salvaged, a medevac is delivered and a chaperoned stranger is escorted.</summary>
+    [JsonIgnore]
+    public ContractKind Mechanic => ContractRules.Mechanic(Kind);
+
     /// <summary>Gets how much has to be done: zombies, items, spots, or one.</summary>
     [JsonIgnore]
-    public int Goal => Kind switch
+    public int Goal => Mechanic switch
     {
         ContractKind.Clear or ContractKind.Fetch or ContractKind.Rush or ContractKind.Hold or ContractKind.Sweep => Math.Max(1, Count),
         ContractKind.Survey => Math.Max(1, Spots.Count),

@@ -105,6 +105,54 @@ public static class BaseProjects
     /// <summary>Gets the id of the dressing station: a cut bleeds for a third less time.</summary>
     public static readonly string DressingStation = "dressingstation";
 
+    /// <summary>Gets the id of the forge: hot metal for blades, axes and plate.</summary>
+    public static readonly string Forge = "forge";
+
+    /// <summary>Gets the id of the loom: cloth work for coats, nets and padding.</summary>
+    public static readonly string Loom = "loom";
+
+    /// <summary>Gets the id of the courier post: jobs from the board last a day longer and one more can be kept.</summary>
+    public static readonly string CourierPost = "courierpost";
+
+    /// <summary>Gets the id of the apiary: a little honey with every harvest.</summary>
+    public static readonly string Apiary = "apiary";
+
+    /// <summary>Gets the id of the root cellar: a few more beans with every harvest.</summary>
+    public static readonly string RootCellar = "rootcellar";
+
+    /// <summary>Gets the id of the whetstone bench: melee weapons wear slower.</summary>
+    public static readonly string WhetstoneBench = "whetstonebench";
+
+    /// <summary>Gets the id of the armor rack: worn armor wears slower.</summary>
+    public static readonly string ArmorRack = "armorrack";
+
+    /// <summary>Gets the id of the apothecary shelf: medicine heals a tenth more.</summary>
+    public static readonly string ApothecaryShelf = "apothecaryshelf";
+
+    /// <summary>Gets the id of the training dummy: skills grow a tenth faster.</summary>
+    public static readonly string TrainingDummy = "trainingdummy";
+
+    /// <summary>Gets the id of the lantern rack: flashlights burn a quarter longer.</summary>
+    public static readonly string LanternRack = "lanternrack";
+
+    /// <summary>Gets the id of the floodlights: a lit yard that adds to the defense and quiets the night.</summary>
+    public static readonly string Floodlights = "floodlights";
+
+    /// <summary>Gets the id of the market stall: strangers and traders stay longer.</summary>
+    public static readonly string MarketStall = "marketstall";
+
+    /// <summary>Gets the id of the rest cots: a bedroll rest heals a quarter more.</summary>
+    public static readonly string RestCots = "restcots";
+
+    /// <summary>Gets the id of the farm expansion, a project for after the beacon: much more food and herbs with every harvest.</summary>
+    public static readonly string FarmExpansion = "farmexpansion";
+
+    /// <summary>Gets the id of the radio network, a project for after the beacon: traders and strangers come more often.</summary>
+    public static readonly string RadioNetwork = "radionetwork";
+
+    /// <summary>Gets the id of the garrison, a project for after the beacon: guards earn ranks from the raids they hold.</summary>
+    public static readonly string Garrison = "garrison";
+
     public static readonly string BeaconTower = "beacontower";
 
     public static readonly string SirenArray = "sirenarray";
@@ -151,6 +199,22 @@ public static class BaseProjects
         new() { Id = TrapShed, Name = "Trap Shed", Requires = SourceKind.Parts, NeedsProject = Workbench, Optional = true, Description = "A bench for wire, glass and springs. Every player can keep eight traps out instead of six.", Cost = new() { ["planks"] = 4, ["scrap"] = 5, ["wire"] = 3, ["nails"] = 4 } },
         new() { Id = HearthRoom, Name = "Hearth Room", Requires = SourceKind.Food, NeedsProject = Kitchen, Optional = true, Description = "A stove and a few chairs. Hot cups and meals keep their warmth and their effect half again as long.", Cost = new() { ["planks"] = 4, ["bricks"] = 3, ["cloth"] = 4, ["scrap"] = 3 } },
         new() { Id = DressingStation, Name = "Dressing Station", Requires = SourceKind.Medicine, NeedsProject = Infirmary, Optional = true, Description = "A clean table, a lamp and a basin by the door. A cut from the dead bleeds for a third less time.", Cost = new() { ["planks"] = 3, ["cloth"] = 6, ["antiseptic"] = 3, ["bandage"] = 4 } },
+        new() { Id = Forge, Name = "Forge", Requires = SourceKind.Parts, NeedsProject = Workbench, AlsoNeedsProject = FuelStore, Optional = true, Description = "A brick hearth, bellows and an anvil. Blades, axes and plate can be made here.", Cost = new() { ["bricks"] = 5, ["scrap"] = 7, ["gears"] = 2, ["fuel"] = 2 } },
+        new() { Id = Loom, Name = "Loom", Requires = SourceKind.Materials, NeedsProject = Workbench, Optional = true, Description = "A frame loom and a sewing table. Coats, nets and padding can be made here.", Cost = new() { ["planks"] = 5, ["rope"] = 3, ["cloth"] = 6, ["nails"] = 3, ["gears"] = 1 } },
+        new() { Id = CourierPost, Name = "Courier Post", Requires = SourceKind.Communications, NeedsProject = RadioRoom, Optional = true, Description = "Pigeonholes and a map table by the radio. Jobs from the contract board last a day longer, and one more can be kept at a time.", Cost = new() { ["planks"] = 3, ["wire"] = 3, ["electronics"] = 1, ["tape"] = 2 } },
+        new() { Id = Apiary, Name = "Apiary", Requires = SourceKind.Food, NeedsProject = Garden, Optional = true, Description = "Hives along the fence. A little honey with every harvest.", Cost = new() { ["planks"] = 4, ["cloth"] = 3, ["nails"] = 3, ["tape"] = 1 } },
+        new() { Id = RootCellar, Name = "Root Cellar", Requires = SourceKind.Food, NeedsProject = Kitchen, Optional = true, Description = "A cool pit under the kitchen. Beans keep and a few more come in with every harvest.", Cost = new() { ["planks"] = 5, ["bricks"] = 3, ["nails"] = 3, ["rope"] = 1 } },
+        new() { Id = WhetstoneBench, Name = "Whetstone Bench", Requires = SourceKind.Parts, NeedsProject = Workbench, Optional = true, Description = "A wet stone and a leather strop by the door. Melee weapons wear a seventh slower.", Cost = new() { ["planks"] = 3, ["scrap"] = 4, ["cloth"] = 2, ["nails"] = 2 } },
+        new() { Id = ArmorRack, Name = "Armor Rack", Requires = SourceKind.LightWeapons, NeedsProject = Armory, Optional = true, Description = "Padded stands that keep plates dry and straps oiled. Worn armor wears a fifth slower.", Cost = new() { ["planks"] = 4, ["scrap"] = 3, ["cloth"] = 3, ["rope"] = 1 } },
+        new() { Id = ApothecaryShelf, Name = "Apothecary Shelf", Requires = SourceKind.Medicine, NeedsProject = Infirmary, Optional = true, Description = "Labelled jars and a ledger. Medicine heals a tenth more.", Cost = new() { ["planks"] = 3, ["glass"] = 3, ["cloth"] = 3, ["tape"] = 2 } },
+        new() { Id = TrainingDummy, Name = "Training Dummy", Requires = SourceKind.LightWeapons, NeedsProject = TrainingYard, Optional = true, Description = "A stuffed post with a painted target. Every skill grows a tenth faster.", Cost = new() { ["planks"] = 4, ["cloth"] = 5, ["rope"] = 2, ["nails"] = 2 } },
+        new() { Id = LanternRack, Name = "Lantern Rack", Requires = SourceKind.Fuel, NeedsProject = FuelStore, Optional = true, Description = "Trimmed wicks and a tin of oil by the door. Flashlights burn a quarter longer.", Cost = new() { ["planks"] = 3, ["scrap"] = 3, ["tape"] = 2, ["cloth"] = 2 } },
+        new() { Id = Floodlights, Name = "Floodlights", Requires = SourceKind.Power, NeedsProject = Generator, Optional = true, Description = "Lamps on poles around the yard. The base defends a little better (defense +2) and the night around it is quieter.", Cost = new() { ["planks"] = 3, ["wire"] = 3, ["scrap"] = 3, ["glass"] = 2 }, Defense = 2 },
+        new() { Id = MarketStall, Name = "Market Stall", Requires = SourceKind.Communications, NeedsProject = RadioRoom, Optional = true, Description = "A trestle table and a painted sign by the gate. Strangers and traders stay half again as long.", Cost = new() { ["planks"] = 3, ["cloth"] = 4, ["rope"] = 1, ["nails"] = 2 } },
+        new() { Id = RestCots, Name = "Rest Cots", Requires = SourceKind.Materials, NeedsProject = BunkRoom, Optional = true, Description = "Real cots and clean sheets. A rest on a bedroll heals a quarter more.", Cost = new() { ["planks"] = 4, ["cloth"] = 6, ["sheet"] = 1, ["rope"] = 1 } },
+        new() { Id = FarmExpansion, Name = "Farm Expansion", Requires = SourceKind.Food, NeedsProject = Greenhouse, Optional = true, PostVictory = true, Description = "The neighbouring lots turned over and fenced. After the beacon: a good deal more beans and herbs with every harvest.", Cost = new() { ["planks"] = 6, ["nails"] = 4, ["rope"] = 3, ["fittings"] = 2, ["scrap"] = 3 } },
+        new() { Id = RadioNetwork, Name = "Radio Network", Requires = SourceKind.Communications, NeedsProject = CourierPost, Optional = true, PostVictory = true, Description = "Repeaters on the roofs and a nightly broadcast. After the beacon: traders and strangers come more often.", Cost = new() { ["wire"] = 4, ["electronics"] = 2, ["planks"] = 3, ["tape"] = 2 } },
+        new() { Id = Garrison, Name = "Garrison", Requires = SourceKind.LightWeapons, NeedsProject = TrainingYard, Optional = true, PostVictory = true, Description = "A roll, a board of ranks and a bell for the changing of the guard. After the beacon: every few raids held earn the guards a rank, and each rank adds one to the defense.", Cost = new() { ["planks"] = 4, ["cloth"] = 4, ["scrap"] = 3, ["rope"] = 2 } },
         new() { Id = BeaconTower, Name = "Beacon Tower", Requires = SourceKind.HeavyConstruction, Description = "The tower of the beacon. A huge project that draws raiders.", Cost = new() { ["bricks"] = 12, ["sheet"] = 7, ["scrap"] = 14, ["gears"] = 6 }, Threat = 4 },
         new() { Id = SirenArray, Name = "Siren Array", Requires = SourceKind.AlarmHardware, Description = "The siren and signal of the beacon. A huge project that draws raiders.", Cost = new() { ["electronics"] = 8, ["wire"] = 8, ["gears"] = 5, ["sheet"] = 3 }, Threat = 4 },
         new() { Id = BeaconLink, Name = "Beacon Power Link", Requires = SourceKind.BeaconPower, Description = "Feeds the beacon its power. A huge project that draws raiders.", Cost = new() { ["electronics"] = 8, ["wire"] = 8, ["battery"] = 8, ["fittings"] = 5 }, Threat = 4 },

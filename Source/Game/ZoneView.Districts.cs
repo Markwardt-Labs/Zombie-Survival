@@ -69,6 +69,22 @@ public sealed partial class ZoneView
         }
     }
 
+    /// <summary>Hangs the sign board of a building over a ladder that crosses it, so the name stays readable: the part of the facade picture that holds the sign is drawn again just above the ladder.</summary>
+    private void AddSignOverLadder(BuildingInfo building, float ladderX, Node2D items)
+    {
+        FacadeInfo facade = ArtLibrary.Facade(building);
+        Rect2I sign = facade.SignArea;
+        float left = building.CenterX - (facade.Width / 2f) + sign.Position.X;
+        if (sign.Size.X <= 0 || ladderX + InteriorGenerator.LadderHalfWidth < left || ladderX - InteriorGenerator.LadderHalfWidth > left + sign.Size.X)
+        {
+            return;
+        }
+
+        AtlasTexture patch = new() { Atlas = facade.Texture, Region = new Rect2(sign.Position, sign.Size) };
+        Sprite2D cover = AddSprite(patch, new Vector2(left + (sign.Size.X / 2f), CityMap.BaseY + 1), false, items);
+        cover.Position = new Vector2(-(sign.Size.X / 2f), sign.Position.Y - facade.Height - 1);
+    }
+
     private void AddRubble(Node2D items, Func<float, bool> inside)
     {
         foreach (RubbleSite site in world.City.Rubble.Where(r => r.Zone == Zone.Id && inside(r.X) && !world.RubbleCleared(r.Id)))

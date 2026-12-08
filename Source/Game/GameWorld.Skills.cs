@@ -44,7 +44,8 @@ public partial class GameWorld
     /// <summary>Adds experience to a skill of the local player, announcing a new level.</summary>
     public void GrantXp(SkillKind kind, int amount)
     {
-        int level = Skills.Add(kind, amount);
+        float scaled = amount * ProjectGoods.SkillXp(Campaign.HasProject(BaseProjects.TrainingDummy));
+        int level = Skills.Add(kind, (int)scaled + (GD.Randf() < scaled - (int)scaled ? 1 : 0));
         profileDirty = true;
         Discover(DiscoveryFlag.Skills);
         Hud.RefreshSkills();
@@ -160,8 +161,13 @@ public partial class GameWorld
 
         Dictionary<string, int> before = recipe.Inputs.Keys.ToDictionary(k => k, k => Local.Bag.CountOf(k));
         Craft(recipeId);
+        if (recipe.Station is { } station && (station == BaseProjects.Forge || station == BaseProjects.Loom))
+        {
+            PlaySound(station == BaseProjects.Forge ? "anvil" : "loomclack", Local.Position, Local.Zone, 0.8f);
+        }
+
         int level = Skills.Level(SkillKind.Crafting);
-        if (GD.Randf() < SkillRules.SaveChance(level) + ProjectGoods.ToolWallSave(Campaign.HasProject(BaseProjects.ToolWall)))
+        if (GD.Randf() < SkillRules.SaveChance(level) + ProjectGoods.ToolWallSave(Campaign.HasProject(BaseProjects.ToolWall)) + GearRules.CraftSave(Local.Bag.CountOf))
         {
             bool kept = false;
             foreach (string input in before.Keys.Where(k => Local.Bag.CountOf(k) < before[k]))

@@ -29,6 +29,8 @@ public sealed partial class DogActor : Node2D
 
     private DogClip clip = DogClip.Idle;
 
+    private DogCommand puppetCommand = DogCommand.Follow;
+
     public DogActor(GameWorld world, int id, DogBreed breed, string dogName, bool puppet, bool wild)
     {
         this.world = world;
@@ -74,9 +76,18 @@ public sealed partial class DogActor : Node2D
     /// <summary>Gets or sets whether the dog guards the base gate.</summary>
     public bool AtBase { get; set; }
 
+    /// <summary>Gets or sets what the dog was told to do while its owner walks on (host only).</summary>
+    public DogCommand Command { get; set; } = DogCommand.Follow;
+
     public int Zone { get; set; }
 
     public float Health { get; set; }
+
+    /// <summary>Gets the command whose mark shows over the dog (follow when none does).</summary>
+    public DogCommand ShownCommand => Down || Wild ? DogCommand.Follow : IsPuppet ? puppetCommand : Command;
+
+    /// <summary>Gets the height an action marker over this dog is lifted by, so it never covers the command mark.</summary>
+    public float MarkClearance => ShownCommand == DogCommand.Follow ? 0f : 16f;
 
     /// <summary>Gets whether the dog lies hurt.</summary>
     public bool Down { get; private set; }
@@ -112,9 +123,10 @@ public sealed partial class DogActor : Node2D
             clipLeft -= dt;
         }
 
+        body.SelfModulate = FigureLift.Current;
         Show(dt);
         bool mine = OwnerName.Length > 0 && world.Local != null && OwnerName == world.Local.DisplayName;
-        marker.Set(AlertDirection, Sniffing && mine);
+        marker.Set(AlertDirection, Sniffing && mine, ShownCommand);
         marker.Modulate = world.City.Zones[Zone].IsStreetLike ? Colors.White : new Color(3.2f, 3.2f, 3.2f);
     }
 
@@ -138,6 +150,7 @@ public sealed partial class DogActor : Node2D
 
         faceRight = right;
         Health = health;
+        puppetCommand = DogCommandRules.FromFlags(flags);
         Down = (flags & 16) != 0;
         Hungry = (flags & 8) != 0;
         Sniffing = (flags & 4) != 0;
@@ -159,9 +172,9 @@ public sealed partial class DogActor : Node2D
         }
     }
 
-    /// <summary>Returns the flags of the snapshot: alert, alert side, sniffing, hungry and down.</summary>
+    /// <summary>Returns the flags of the snapshot: alert, alert side, sniffing, hungry, down and the command.</summary>
     public int Flags()
-        => (AlertDirection != 0 ? 1 : 0) | (AlertDirection > 0 ? 2 : 0) | (Sniffing ? 4 : 0) | (Hungry ? 8 : 0) | (Down ? 16 : 0);
+        => (AlertDirection != 0 ? 1 : 0) | (AlertDirection > 0 ? 2 : 0) | (Sniffing ? 4 : 0) | (Hungry ? 8 : 0) | (Down ? 16 : 0) | DogCommandRules.ToFlags(Command);
 
     /// <summary>Puts the dog in a place of a zone at once.</summary>
     public void Teleport(int zone, Vector2 position)

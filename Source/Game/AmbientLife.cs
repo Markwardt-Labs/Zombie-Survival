@@ -108,8 +108,10 @@ public sealed partial class AmbientLife : Node2D
         Color counter = new(1f / Math.Max(0.05f, ambient.R), 1f / Math.Max(0.05f, ambient.G), 1f / Math.Max(0.05f, ambient.B));
         UpdateCrows(dt, cycle.Hour);
         UpdateRats(dt);
+        UpdateCritters(dt, cycle.Hour);
         UpdateBats(dt, cycle.Hour, counter);
         UpdateGlows(counter, power);
+        UpdateLoops(counter, night);
         if (wetness > 0.005f || rain > 0.005f)
         {
             wet.QueueRedraw();
@@ -161,7 +163,8 @@ public sealed partial class AmbientLife : Node2D
             Sync(blades, s => s.Position.X, signs, low, top, ref budget, (s, _) => new SignNode(s, high));
             Sync(lamps, l => l.Position.X, halos, low, top, ref budget, (l, _) =>
             {
-                Sprite2D halo = Glow(AmbientArt.Texture(AmbientArt.Halo(l.Warm)), new Vector2(-24f, -24f) + l.Position);
+                int radius = LampPlan.Radius(l.Kind);
+                Sprite2D halo = Glow(AmbientArt.Texture(AmbientArt.Halo(l.Tone, LampPlan.Wide(l.Kind))), new Vector2(-radius, -radius) + l.Position);
                 high.AddChild(halo);
                 return halo;
             });
@@ -175,11 +178,14 @@ public sealed partial class AmbientLife : Node2D
             }
         }
 
+        RefreshLoops(low, top);
         ratSpots ??= AmbientPlan.Rats(world.City, zone);
         if (ratSpots.Count > 0)
         {
             Sync(ratSpots, r => r.Position.X, rats, low, top, ref budget, (r, _) => new AmbientRat(r, view.Entities));
         }
+
+        RefreshCritters(low, top, ref budget);
     }
 
     private static Sprite2D Glow(Texture2D texture, Vector2 position)
@@ -267,7 +273,7 @@ public sealed partial class AmbientLife : Node2D
         foreach ((int i, Sprite2D halo) in halos)
         {
             LampGlow lamp = lamps[i];
-            float strength = night * (lamp.Warm || power ? 1f : 0f) * AmbientPlan.LampLevel(lamp.Flicker, time, lamp.Seed);
+            float strength = night * (lamp.Warm || power ? 1f : 0f) * LampPlan.Level(lamp.Kind, time, lamp.Seed);
             halo.Modulate = new Color(counter.R, counter.G, counter.B, strength * 0.9f);
         }
     }

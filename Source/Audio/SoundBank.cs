@@ -31,6 +31,17 @@ public static partial class SoundBank
         return stream;
     }
 
+    /// <summary>Frees the cached streams when the game exits, so the engine does not report them as leaked. Stop every player that uses them first; call it on the main thread.</summary>
+    public static void Release()
+    {
+        foreach (AudioStreamWav stream in cache.Values)
+        {
+            stream.Dispose();
+        }
+
+        cache.Clear();
+    }
+
     /// <summary>Starts synthesizing sounds on worker threads, so the first time one is played it only has to be wrapped in a stream instead of costing a frame of synthesis. Call it on the main thread.</summary>
     public static void Prepare(IEnumerable<string> names)
     {
@@ -100,7 +111,7 @@ public static partial class SoundBank
             case "danger":
                 return Danger();
             default:
-                return BuildCue(name, random) ?? BuildBed(name, random) ?? BuildGadget(name, random) ?? BuildCombat(name, random) ?? BuildStory(name, random) ?? BuildAnimal(name, random) ?? BuildVariety(name, random) ?? BuildField(name, random) ?? BuildLife(name, random) ?? BuildFourth(name, random) ?? Mix(Tone(0.1f, 440f, 440f, 2, 0.3f, 0.002f, 0.09f));
+                return BuildCue(name, random) ?? BuildBed(name, random) ?? BuildGadget(name, random) ?? BuildCombat(name, random) ?? BuildStory(name, random) ?? BuildAnimal(name, random) ?? BuildVariety(name, random) ?? BuildField(name, random) ?? BuildLife(name, random) ?? BuildFourth(name, random) ?? BuildFifth(name, random) ?? BuildSixth(name, random) ?? Mix(Tone(0.1f, 440f, 440f, 2, 0.3f, 0.002f, 0.09f));
         }
     }
 

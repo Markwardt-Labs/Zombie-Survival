@@ -11,11 +11,18 @@ internal static partial class FacadeVariety
     {
         RandomNumberGenerator r = new() { Seed = ((ulong)(uint)f.Seed * 668265263UL) + 131UL };
         r.Randi();
-        FireEscapes(f, r);
+        if (f.Style == FacadeStyle.Plain)
+        {
+            FireEscapes(f, r);
+        }
+
         DoorCanopy(f, r);
         ShopAwnings(f, r);
         UpperAwnings(f, r);
-        SidePassage(f, r);
+        if (f.Style == FacadeStyle.Plain)
+        {
+            SidePassage(f, r);
+        }
     }
 
     private static bool EscapeKind(BuildingKind kind)

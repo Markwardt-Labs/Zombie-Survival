@@ -26,6 +26,13 @@ public static class WeaponEffectRules
         ["impacthammer"] = new(0f, 0f, 0f, 1.2f, 0.6f),
         ["halligan"] = new(0f, 0f, 0f, 0.6f, 0.3f),
         ["pan"] = new(0f, 0f, 0f, 0.5f, 0.35f),
+        ["billhook"] = new(2.5f, 5f, 0.5f, 0f, 0f),
+        ["stunprod"] = new(0f, 0f, 0f, 0.9f, 0.75f),
+        ["sap"] = new(0f, 0f, 0f, 0.5f, 0.4f),
+        ["falchion"] = new(2.5f, 4f, 0.3f, 0f, 0f),
+        ["fellingaxe"] = new(0f, 0f, 0f, 0.7f, 0.4f),
+        ["scythe"] = new(3f, 5f, 0.55f, 0f, 0f),
+        ["pickhandle"] = new(0f, 0f, 0f, 0.45f, 0.5f),
     };
 
     /// <summary>Returns the effect of a weapon, or null when it has none.</summary>

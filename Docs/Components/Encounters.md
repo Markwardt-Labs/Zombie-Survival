@@ -45,3 +45,11 @@ District flavour comes from the weights (Military and Industrial favour Soldier,
 ## Fourth wave
 
 Six more kinds (ids 22 to 27, all `OneShotEncounter`s on existing street props): Archer's Blind (arrows and maybe a throwing knife; at night the rummaging draws the dead), Well (fills an empty bottle with two waters), Soup Cart (swaps goods for hot food by day, shuttered at night), Cyclist's Saddlebag (tape, a quick patch, a chain or rope), Night Watcher (a barrel fire; a hot cup buys a source reveal, only at night) and Bleeding Traveler (needs a dressing or tourniquet; pays with district loot and morale, the blood draws the dead at night). `EncounterWho.Night` and `IEncounterHost.Night` carry the time of day.
+
+## Fifth wave
+
+Six one-shot encounters, built from data in `FoundEncounter`: forge cart, seamstress trunk, kids' fort, dead drop (needs a tool), fisherman's bucket and herbalist cart. They reuse existing prop sprites and give items by weight.
+
+## Sixth wave finds
+
+Eight one shot finds in `FoundEncounter.Sixth`: scrapper's handcart, torn medic bag, drying rack, bee boxes, garden shed, coal bin, radio crate (needs a prying tool) and picnic blanket. Each is planned from the shared seeded plan, so every peer sees the same ones, and loot is rolled with the opener's skills.

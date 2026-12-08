@@ -638,6 +638,11 @@ public partial class GameWorld
 
         public void Use(int speaker, string key)
         {
+            if (key == "bowl")
+            {
+                world.PlayCue("ladlestir", 0.7f);
+            }
+
             if (!world.IsHost)
             {
                 world.Dialogue.Use(PlaceRules.UseKey(speaker, key), world.DayNumber);

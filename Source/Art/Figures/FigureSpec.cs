@@ -52,6 +52,22 @@ internal sealed record FigureSpec
 
     public float AnkleY => 62f - AnkleH;
 
+    /// <summary>Returns how far a build bends the spine forward on top of the pose, in radians: only the hunched build (4) stoops, and its head hangs lower and forward.</summary>
+    public static float StoopOf(int build)
+        => build == 4 ? 0.34f : 0f;
+
+    /// <summary>Returns the proportions of a body build (see <see cref="FigureLook.Build"/>): lanky is thin everywhere, stout is wide at the waist and legs, broad is wide at the chest and arms, hunched has a short neck and heavy shoulders (the renderer also stoops its spine, see <see cref="StoopOf"/>) and small is a short, slight adult with a shorter torso and arms. The legs keep their length, so the rig and the feet are the same.</summary>
+    public FigureSpec Built(int build)
+        => build switch
+        {
+            1 => this with { PelvisR = PelvisR * 0.8f, ChestR = ChestR * 0.8f, WaistR = WaistR * 0.8f, ThighR = ThighR * 0.82f, ShinR = ShinR * 0.86f, ArmR = ArmR * 0.82f, ForeR = ForeR * 0.86f, HeadRx = HeadRx * 0.95f },
+            2 => this with { PelvisR = PelvisR * 1.22f, ChestR = ChestR * 1.12f, WaistR = WaistR > 0f ? WaistR * 1.2f : (PelvisR + ChestR) / 2f * 1.3f, ThighR = ThighR * 1.14f, ArmR = ArmR * 1.1f },
+            3 => this with { ChestR = ChestR * 1.24f, ArmR = ArmR * 1.2f, ForeR = ForeR * 1.16f, HandR = HandR * 1.1f, PelvisR = PelvisR * 0.96f },
+            4 => this with { Torso = Torso * 0.92f, Neck = Neck * 0.6f, ChestR = ChestR * 1.1f, ArmR = ArmR * 1.05f, HeadRx = HeadRx * 1.04f, PelvisR = PelvisR * 0.94f },
+            5 => this with { Torso = Torso * 0.86f, Neck = Neck * 0.8f, UpperArm = UpperArm * 0.9f, ForeArm = ForeArm * 0.9f, PelvisR = PelvisR * 0.9f, ChestR = ChestR * 0.88f, WaistR = WaistR * 0.9f, ThighR = ThighR * 0.92f, ShinR = ShinR * 0.94f, ArmR = ArmR * 0.9f, ForeR = ForeR * 0.92f, HandR = HandR * 0.92f, HeadRx = HeadRx * 0.9f, HeadRy = HeadRy * 0.9f },
+            _ => this,
+        };
+
     public static FigureSpec For(FigureKind kind, bool female = false)
         => kind switch
         {

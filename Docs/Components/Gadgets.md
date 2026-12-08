@@ -36,3 +36,11 @@ Bear trap, spike trap, wind-up alarm and tripwire are placed at the player's fee
 ## Fourth wave traps
 
 Glass trap (kind 6: 8 damage, holds a zombie 1.5 s and leaves a cut that bleeds 2.5 a second for 6 s) and fire trap (kind 7: a jar of fuel breaks into a short fire patch, shorter in rain). The Trap Shed project raises the limit from six to eight traps per player (`ProjectGoods.TrapLimit`).
+
+## Fifth wave
+
+The Trap Shed limit is now enforced on the host as well as the client (`TrapRoster.Place(..., shed, extra)`), and Mechanics (Spare Wire) adds one more. Sprung traps give Mechanics experience, hold longer with Tight Springs and may give back scrap.
+
+## Sixth wave gear
+
+Medic's bag (medicine heals 15 percent more while carried) and tool roll (crafting keeps materials 5 percent more often) are bag gear in `GearRules`. Twelve foods and remedies start `VitalState` conditions through `ItemCatalogSixth.Vitals`.

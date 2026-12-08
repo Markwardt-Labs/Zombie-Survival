@@ -602,6 +602,8 @@ public sealed partial class CityMap
         StreetSetPieces.Apply(street, SeededRandom.From(Seed, 6100, street.Id), KeepClear(street), limit);
         StreetSetPieces.ApplyMore(street, SeededRandom.From(Seed, 6200, street.Id), KeepClear(street), limit);
         StreetSetPieces.Guarantee(street, SeededRandom.From(Seed, 6300, street.Id), KeepClear(street), limit);
+        StreetSetPieces.ApplySixth(street, SeededRandom.From(Seed, 6400, street.Id), KeepClear(street), limit);
+        StreetSetPieces.ApplySeventh(street, SeededRandom.From(Seed, 6500, street.Id), KeepClear(street), limit);
     }
 
     private void PlaceProps(SeededRandom random, ZoneInfo street)

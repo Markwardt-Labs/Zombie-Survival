@@ -19,7 +19,7 @@ public class RangedTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheBallisticsTableMatchesTheDesign()
     {
-        RangedRules.All.Count.ShouldBe(13);
+        RangedRules.All.Count.ShouldBe(14);
         Spec("pistol").Damage.ShouldBe(22f);
         Spec("revolver").Damage.ShouldBe(38f);
         Spec("huntingrifle").Damage.ShouldBe(60f);

@@ -121,6 +121,7 @@ public partial class GameWorld
             TickDogPack();
             TickStrangers();
             TickCarAlarm(dt);
+            TickBeacon(dt);
             HostEventTick(dt);
         }
     }
@@ -165,6 +166,10 @@ public partial class GameWorld
         skyOverlay.SetLight((lighting.Cycle.Ambient.R + lighting.Cycle.Ambient.G + lighting.Cycle.Ambient.B) / 3f);
         skyOverlay.Set(shownWeather, where is ZoneKind.Street or ZoneKind.Yard or ZoneKind.Roof ? eventBlend : 0f);
         rain.Target = WorldEventPlan.Rains(eventKind) && where is ZoneKind.Street or ZoneKind.Yard ? 1f : 0f;
+        if (WorldEventPlan.Rains(eventKind))
+        {
+            rain.Weather = eventKind;
+        }
     }
 
     private void HostEventTick(float dt)
@@ -214,7 +219,7 @@ public partial class GameWorld
         }
 
         District district = City.Zones[street].District;
-        WorldEventKind kind = forced != WorldEventKind.None ? forced : WorldEventPlan.Pick(WorldEventPlan.Weights(ZombieGroup, district, lighting.Cycle.Daylight < 0.2f, district is District.Suburbs or District.Industrial), spawnRandom.Float());
+        WorldEventKind kind = forced != WorldEventKind.None ? forced : WorldEventPlan.Pick(WithVisitors(WorldEventPlan.Weights(ZombieGroup, district, lighting.Cycle.Daylight < 0.2f, district is District.Suburbs or District.Industrial)), spawnRandom.Float());
         bool began = kind switch
         {
             WorldEventKind.SupplyDrop => DropSupplies(street, around, district),
@@ -232,6 +237,11 @@ public partial class GameWorld
             WorldEventKind.GunfireAfar => HearGunfire(street, around, district),
             WorldEventKind.RoadsideStash => LeaveRoadsideStash(street, around, district),
             WorldEventKind.HowlerCall => LeaveHowler(street, around, district),
+            WorldEventKind.BellsToll => StartBeacon("bell", WorldEventPlan.BellSeconds, 5f, 800f, street, around),
+            WorldEventKind.GeneratorHum => StartBeacon("genhum", WorldEventPlan.HumSeconds, 4f, 700f, street, around),
+            WorldEventKind.WallCollapse => CollapseWall(street, around, district),
+            WorldEventKind.CarrionCrows => LeaveCrows(street, around, district),
+            _ when WorldCues.Of(kind) is { } cue => HearCue(cue, street, around, district),
             _ when WorldEventPlan.IsTimed(kind) => true,
             _ => false,
         };
@@ -241,8 +251,24 @@ public partial class GameWorld
             return false;
         }
 
+        if (kind is WorldEventKind.SmokePall or WorldEventKind.Windstorm or WorldEventKind.BellsToll or WorldEventKind.WallCollapse or WorldEventKind.GeneratorHum or WorldEventKind.CarrionCrows)
+        {
+            CountLiving("newcues");
+        }
+
+        if (WorldCues.IsSixth(kind))
+        {
+            CountLiving("newcues");
+            CountLiving("sixthcues");
+        }
+
         if (WorldEventPlan.IsTimed(kind))
         {
+            if (kind is WorldEventKind.Windstorm or WorldEventKind.DustStorm)
+            {
+                BroadcastSound("wind", street, around);
+            }
+
             eventKind = kind;
             eventLeft = WorldEventPlan.Duration(kind);
             BroadcastEvent();

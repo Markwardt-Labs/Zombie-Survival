@@ -18,5 +18,16 @@ public partial class AutoPilot
             world.DebugClearZone(building.Street);
             await TourShot(world, building.Street, new Vector2(building.CenterX, CityMap.LaneY + 6f), $"facade_tallest_{shot++}_{building.Type}_{height}");
         }
+
+        foreach (FacadeStyle style in FacadeStyles.All)
+        {
+            List<BuildingInfo> styled = [.. city.Buildings.Where(b => !b.IsManor && b.Street >= 0 && FacadeStyles.Of(b.Type, b.Seed, b.District) == style)];
+            GD.Print($"facade style {style}: {styled.Count} buildings");
+            foreach (BuildingInfo building in styled.Take(2))
+            {
+                world.DebugClearZone(building.Street);
+                await TourShot(world, building.Street, new Vector2(building.CenterX, CityMap.LaneY + 6f), $"facade_style_{style}_{building.Id}");
+            }
+        }
     }
 }

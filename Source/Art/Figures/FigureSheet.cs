@@ -71,7 +71,11 @@ public sealed class FigureSheet
         FigureRenderer renderer = new(look, weapon);
         FigureWeapon held = look.Kind == FigureKind.Survivor ? weapon : FigureWeapon.None;
         Image[] Frames(FigurePose[] poses, bool swoosh = false, int settle = -1)
-            => poses.Select((pose, i) => Settled(renderer, pose, swoosh && i is 2 or 3 or 4 ? poses[i - 1] : null, settle >= 0 && i >= settle).ToImage()).ToArray();
+        {
+            WorkerPool.Art.Check();
+            return poses.Select((pose, i) => Settled(renderer, pose, swoosh && i is 2 or 3 or 4 ? poses[i - 1] : null, settle >= 0 && i >= settle).ToImage()).ToArray();
+        }
+
         FigurePose[] attack = FigureAnimator.Attack(look.Kind, held);
         Image[] idle = Frames(FigureAnimator.Idle(look.Kind, held));
         Image[] walk = Frames(FigureAnimator.Walk(look.Kind, held));

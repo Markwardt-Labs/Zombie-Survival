@@ -35,7 +35,10 @@ public sealed class ContractState
     public int Level => ContractRules.LevelOf(Reputation);
 
     /// <summary>Gets whether no more jobs may be taken.</summary>
-    public bool Full => active.Count >= ContractRules.MaxActive;
+    public bool Full => active.Count >= Slots;
+
+    /// <summary>Gets or sets how many jobs may be taken at once; the host raises it with a courier post.</summary>
+    public int Slots { get; set; } = ContractRules.MaxActive;
 
     /// <summary>Returns the job with an id, taken or on the board.</summary>
     public Contract? Find(int id)

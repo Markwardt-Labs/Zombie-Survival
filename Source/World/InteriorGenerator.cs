@@ -92,7 +92,10 @@ public sealed partial class InteriorGenerator
         building.Floors = floors;
         float footprint = Footprint(facade.Width);
         float ratio = footprint / facade.Width;
-        RoomType[] program = random.Pick(Programs(building.Type));
+        FacadeStyle style = FacadeStyles.Of(building.Type, building.Seed, building.District);
+        RoomType[][] pool = FacadeStyles.Programs(style) ?? Programs(building.Type);
+        RoomType[] program = random.Pick(pool);
+        program = style == FacadeStyle.Plain ? SixthProgram(program) : program;
 
         // Most buildings have a back row of rooms and a front row, joined by doorways in the wall between them, and large ones a middle row as well.
         rows = ChooseRows(footprint);
@@ -116,6 +119,7 @@ public sealed partial class InteriorGenerator
         int entryCell = ((rows - 1) * columns) + entryColumn;
         bool[] windowless = Enumerable.Range(0, columns * rows).Select(cell => cell != entryCell && ((rows > 1 && cell < columns * (rows - 1)) || !facade.Openings.Any(o => o.Floor == 0 && (o.CenterX * ratio) >= bounds[cell % columns] && (o.CenterX * ratio) < bounds[(cell % columns) + 1]))).ToArray();
         RoomType[][] types = AssignTypes(program, floors, columns, entryCell, windowless);
+        SixthAttic(types);
         for (int level = 0; level < floors; level++)
         {
             floorZones.Add(CreateFloor(types[level], level, floors, footprint));

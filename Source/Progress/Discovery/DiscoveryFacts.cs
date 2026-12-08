@@ -9,8 +9,11 @@ public sealed record DiscoveryFacts
     /// <summary>Gets whether the player is inside a building.</summary>
     public bool InBuilding { get; init; }
 
-    /// <summary>Gets whether the player tracks a source with the compass.</summary>
+    /// <summary>Gets whether the player tracks a location with the compass.</summary>
     public bool Tracking { get; init; }
+
+    /// <summary>Gets whether the player knows any location that had to be found.</summary>
+    public bool Located { get; init; }
 
     /// <summary>Gets whether any outpost is held.</summary>
     public bool Outposts { get; init; }

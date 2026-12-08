@@ -16,7 +16,7 @@ public sealed class BasePage(MenuContext context) : MenuPage(context)
         if (campaign.Base < 0)
         {
             page.AddChild(MenuTheme.SectionHeader("Base"));
-            page.AddChild(MenuTheme.Paragraph("You have no base yet. Go inside a building you have cleared and make it your base from the Map page.", 12, MenuTheme.Muted));
+            page.AddChild(MenuTheme.Paragraph("You have no base yet. Go inside a building you have cleared and make it your base from the Locations page.", 12, MenuTheme.Muted));
             return page;
         }
 
@@ -106,7 +106,7 @@ public sealed class BasePage(MenuContext context) : MenuPage(context)
 
         if (campaign.Outposts.Count == 0 && campaign.Lost.Count == 0)
         {
-            page.AddChild(MenuTheme.Paragraph("No outposts yet. Claim a cleared building or a station from the Map page.", 11, idle));
+            page.AddChild(MenuTheme.Paragraph("No outposts yet. Claim a cleared building or a station from the Locations page.", 11, idle));
         }
     }
 }

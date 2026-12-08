@@ -9,7 +9,7 @@ public class CampaignTests(Node testScene) : TestClass(testScene)
     public void SourcesOfAGroupAreListedAndOnlyGroupOneIsKnownAtTheStart()
     {
         CampaignState campaign = Make(new() { [SourceKind.Food] = 0, [SourceKind.Fuel] = 1, [SourceKind.Materials] = 2, [SourceKind.LightWeapons] = 3 }, new Vector2(0, 0), new Vector2(100, 0), new Vector2(200, 0), new Vector2(300, 0));
-        campaign.Known().Select(d => d.Kind).ShouldBe([SourceKind.Food, SourceKind.Fuel, SourceKind.Materials]);
+        campaign.Revealed().Select(d => d.Kind).ShouldBe([SourceKind.Food, SourceKind.Fuel, SourceKind.Materials]);
         campaign.RevealedGroups().ShouldBe(1);
     }
 
@@ -59,7 +59,7 @@ public class CampaignTests(Node testScene) : TestClass(testScene)
         campaign.SetBase(0);
         campaign.IsComplete(1).ShouldBeTrue();
         campaign.RevealedGroups().ShouldBe(2);
-        campaign.Known().Select(d => d.Kind).ShouldContain(SourceKind.LightWeapons);
+        campaign.Revealed().Select(d => d.Kind).ShouldContain(SourceKind.LightWeapons);
     }
 
     [Test]

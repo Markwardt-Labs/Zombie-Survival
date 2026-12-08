@@ -31,7 +31,7 @@ public partial class AutoPilot
         }
 
         world.Campaign.SetBase(home.Id);
-        world.Hud.RefreshSurvey();
+        world.Hud.RefreshLocations();
         await Wait(0.3);
         GD.Print($"communications connected={world.Campaign.IsConnected(SourceKind.Communications)} known={world.Campaign.SpecialistsKnown()}");
 
@@ -90,16 +90,16 @@ public partial class AutoPilot
 
         BuildingInfo post = city.Buildings.First(b => !b.IsManor && b.Id != home.Id && b.Id != first.Building);
         world.Campaign.AddOutpost(post.Id);
-        world.Hud.ToggleSurvey();
+        world.Hud.ToggleLocations();
         await Wait(0.4);
-        Shot("specialists_survey_unmanned");
-        world.Hud.ToggleSurvey();
+        Shot("specialists_locations_unmanned");
+        world.Hud.ToggleLocations();
         world.LoseOutpost(post.Id);
         await Wait(0.3);
-        world.Hud.ToggleSurvey();
+        world.Hud.ToggleLocations();
         await Wait(0.4);
-        Shot("specialists_survey_lost");
+        Shot("specialists_locations_lost");
         GD.Print($"lost={string.Join(",", world.Campaign.Lost)} outposts={world.Campaign.Outposts.Count}");
-        world.Hud.ToggleSurvey();
+        world.Hud.ToggleLocations();
     }
 }

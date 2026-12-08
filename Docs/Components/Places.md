@@ -22,7 +22,7 @@ Twenty-six shops, clinics and halls that each hold one unique character with a s
 
 ## Discovery and journal
 
-A place is hidden until the player is told of it (an NPC rumour of the `special` kind names it with its district), sees the person, or meets them. It is kept as a `HeardRumor` with the label told, seen or met, which never goes back: the Notes page shows `Word is that NAME, a NOUN, is in BUILDING (DISTRICT).`, `Found NAME ...` and `Met CHARACTER at NAME, in ...`. The first one raises `DiscoveryFlag.SpecialPlace`, which unlocks the Map tab, where a Places list shows those lines without any total. Nothing about a place shows in the interface before then.
+A place is hidden until the player is told of it (an NPC rumour of the `special` kind names it with its district), sees the person, or meets them. It is kept as a `HeardRumor` with the label told, seen or met, which never goes back: the Notes page shows `Word is that NAME, a NOUN, is in BUILDING (DISTRICT).`, `Found NAME ...` and `Met CHARACTER at NAME, in ...`. A place is also a location (`Docs/Components/Locations.md`) and can be found by searching papers, a map or an outpost report within the district rule. Each way adds it to the Locations tab (`DiscoveryFlag.SpecialPlace` unlocks the tab) with a Track button, and the first raises `DiscoveryFlag.Locations`; there is no total. Nothing about a place shows in the interface before then.
 
 ## Multiplayer and saving
 
@@ -30,7 +30,7 @@ Talk and effects run through `RpcDialogueEffect`, so the host owns costs, items 
 
 ## Debug
 
-`-- --auto=places` visits three locations, logs the zombies in each building (none), opens the dialogue and a service and shoots the room, the talk, the service and the Map tab.
+`-- --auto=places` visits three locations, logs the zombies in each building (none), opens the dialogue and a service and shoots the room, the talk, the service and the Locations tab.
 
 The 17 place characters use the garment vests and accessories of `SurvivorLook` (apron, lab coat, cardigan, robe, uniform, trench coat, shawl, hood, headset and so on).
 

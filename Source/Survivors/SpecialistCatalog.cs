@@ -6,6 +6,9 @@ public static class SpecialistCatalog
     /// <summary>The first id of a specialist encounter. Regular encounters use the id of their building, which is always lower.</summary>
     public static readonly int IdBase = 1_000_000;
 
+    /// <summary>Gets the source group that gates finding specialists: the group of the Communications source.</summary>
+    public static int Group => SourceCatalog.Of(SourceKind.Communications).Group;
+
     /// <summary>The engineering level a working engineer specialist adds for recipes.</summary>
     public static readonly int EngineerLevel = 2;
 

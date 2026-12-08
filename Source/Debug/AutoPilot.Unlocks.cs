@@ -14,7 +14,7 @@ public partial class AutoPilot
         Report("start tabs", ShownTabs(world) == "Character,Inventory,Settings", ShownTabs(world));
         world.Hud.ToggleSkills();
         world.Hud.ToggleJournal();
-        world.Hud.ToggleSurvey();
+        world.Hud.ToggleLocations();
         world.Hud.TogglePeople();
         await Wait(0.2);
         Report("locked hotkeys do nothing", world.Hud.Menu?.Tab == MenuTab.Character, $"{world.Hud.Menu?.Tab}");
@@ -62,9 +62,9 @@ public partial class AutoPilot
         world.Hud.OpenMenu(MenuTab.People);
         await Wait(0.4);
         Shot("unlocks_4d_people");
-        world.Hud.OpenMenu(MenuTab.Map);
+        world.Hud.OpenMenu(MenuTab.Locations);
         await Wait(0.4);
-        Shot("unlocks_4e_map");
+        Shot("unlocks_4e_locations");
         Report("all tabs", ShownTabs(world).Split(',').Length == MenuTabs.Order.Count, ShownTabs(world));
         world.Hud.CloseMenu();
     }

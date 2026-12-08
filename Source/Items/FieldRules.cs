@@ -77,5 +77,5 @@ public static class FieldRules
 
     /// <summary>Returns what the player says after reading the compass; with nothing tracked the needle just wanders.</summary>
     public static string Reading(float? radians, string? place)
-        => radians == null ? "The needle wanders. Nothing is marked on the map." : $"The needle points {Direction(radians.Value)}, toward the {place ?? "place"} I marked.";
+        => radians == null ? "The needle wanders. Nothing is tracked." : $"The needle points {Direction(radians.Value)}, toward the {place ?? "place"} I marked.";
 }

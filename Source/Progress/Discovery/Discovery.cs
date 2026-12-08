@@ -53,6 +53,15 @@ public sealed class Discovery
     public bool IsFresh(MenuTab tab)
         => fresh.Contains(tab);
 
+    /// <summary>Marks a tab that is shown as new again, as when something was added to its page. It stays marked until the tab is visited.</summary>
+    public void Mark(MenuTab tab)
+    {
+        if (DiscoveryRules.TabUnlocked(tab, this) && fresh.Add(tab))
+        {
+            Version++;
+        }
+    }
+
     /// <summary>Marks a tab as seen.</summary>
     public void Visit(MenuTab tab)
         => fresh.Remove(tab);
@@ -86,7 +95,7 @@ public sealed class Discovery
         fresh.Clear();
         foreach (string name in data?.Flags ?? [])
         {
-            if (Enum.TryParse(name, out DiscoveryFlag flag) && flag != DiscoveryFlag.Everything)
+            if (Enum.TryParse(name == "Map" ? nameof(DiscoveryFlag.Locations) : name, out DiscoveryFlag flag) && flag != DiscoveryFlag.Everything)
             {
                 flags.Add(flag);
             }
@@ -138,7 +147,7 @@ public sealed class Discovery
         }
 
         When(facts.BaseSet, DiscoveryFlag.Base, quiet);
-        When(facts.BaseSet || facts.InBuilding || facts.Tracking || facts.Outposts, DiscoveryFlag.Map, quiet);
+        When(facts.BaseSet || facts.InBuilding || facts.Tracking || facts.Outposts || facts.Located, DiscoveryFlag.Locations, quiet);
         When(facts.Roster > 0, DiscoveryFlag.People, quiet);
         When(facts.Party, DiscoveryFlag.Party, quiet);
         When(facts.SkillXp > 0, DiscoveryFlag.Skills, quiet);

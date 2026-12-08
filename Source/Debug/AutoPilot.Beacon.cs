@@ -16,10 +16,10 @@ public partial class AutoPilot
         world.Campaign.AddProject(BaseProjects.SirenArray);
         world.Campaign.AddProject(BaseProjects.BeaconLink);
         GD.Print($"blocker with parts: {world.BeaconBlocker()}");
-        world.Hud.ToggleSurvey();
+        world.Hud.ToggleLocations();
         await Wait(0.4);
         Shot("beacon_survey");
-        world.Hud.ToggleSurvey();
+        world.Hud.ToggleLocations();
         world.ActivateBeacon();
         await Wait(1.0);
         GD.Print($"phase={world.Campaign.Beacon} raiders={world.DebugFinalRaiders}");

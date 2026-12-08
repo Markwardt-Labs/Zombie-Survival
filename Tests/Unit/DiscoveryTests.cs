@@ -33,8 +33,9 @@ public class DiscoveryTests(Node testScene) : TestClass(testScene)
             (MenuTab.Journal, new DiscoveryFacts { Awards = 1 }),
             (MenuTab.Journal, new DiscoveryFacts { Hints = 1 }),
             (MenuTab.Journal, new DiscoveryFacts { Contracts = true }),
-            (MenuTab.Map, new DiscoveryFacts { InBuilding = true }),
-            (MenuTab.Map, new DiscoveryFacts { Tracking = true }),
+            (MenuTab.Locations, new DiscoveryFacts { InBuilding = true }),
+            (MenuTab.Locations, new DiscoveryFacts { Tracking = true }),
+            (MenuTab.Locations, new DiscoveryFacts { Located = true }),
             (MenuTab.People, new DiscoveryFacts { Roster = 1 }),
             (MenuTab.Base, new DiscoveryFacts { BaseSet = true }),
         ];
@@ -183,6 +184,33 @@ public class DiscoveryTests(Node testScene) : TestClass(testScene)
         Discovery unknown = new();
         unknown.Load(new DiscoveryData { Flags = ["Skills", "Nonsense", "Everything"] });
         unknown.Flags.Count.ShouldBe(1);
+    }
+
+    [Test]
+    public void TheLocationsTabIsNamedWithoutACountAndComesBackAsNewWhenSomethingIsFoundUntilItIsOpened()
+    {
+        MenuTabs.Title(MenuTab.Locations).ShouldBe("Locations");
+        MenuTabs.Hotkey(MenuTab.Locations).ShouldBe("survey");
+        Discovery found = new();
+        found.Mark(MenuTab.Locations);
+        found.IsFresh(MenuTab.Locations).ShouldBeFalse();
+        found.Observe(new DiscoveryFacts { Located = true });
+        found.IsFresh(MenuTab.Locations).ShouldBeTrue();
+        found.Visit(MenuTab.Locations);
+        found.IsFresh(MenuTab.Locations).ShouldBeFalse();
+        found.Mark(MenuTab.Locations);
+        found.IsFresh(MenuTab.Locations).ShouldBeTrue();
+    }
+
+    [Test]
+    public void AnOldSaveWithTheMapFlagStillShowsTheLocationsTab()
+    {
+        Discovery found = new();
+        found.Load(new DiscoveryData { Flags = ["Map", "Skills"] });
+        found.Has(DiscoveryFlag.Locations).ShouldBeTrue();
+        DiscoveryRules.TabUnlocked(MenuTab.Locations, found).ShouldBeTrue();
+        found.ToData().Flags.ShouldContain("Locations");
+        found.ToData().Flags.ShouldNotContain("Map");
     }
 
     [Test]

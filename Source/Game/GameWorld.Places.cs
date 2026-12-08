@@ -151,6 +151,18 @@ public partial class GameWorld
     // Moves a place up in the journal: told about, found, met. It never goes back down.
     private void MarkPlace(SpecialPlan plan, string stage)
     {
+        LocationId id = LocationId.OfPlace(plan.Location.Id);
+        if (!Locations.Has(id) && !Learn(id))
+        {
+            return;
+        }
+
+        NotePlace(plan, stage);
+    }
+
+    // Writes what is known of a place into the journal.
+    private void NotePlace(SpecialPlan plan, string stage)
+    {
         string key = plan.Location.RumorKey;
         HeardRumor? known = Rumors.Heard.FirstOrDefault(h => h.Key == key);
         bool changed = known == null ? Rumors.Add(key, plan.Building, stage) : RumorCatalog.Rank(stage) > RumorCatalog.Rank(known.Label) && Rumors.Relabel(key, stage);

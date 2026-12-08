@@ -17,6 +17,10 @@ Activities for food, scrap and water in the streets. Pure rules and data live in
 
 Eating an item raw can make the eater sick through the existing illness rules (`ForageRules.SicknessChance`: unknown mushrooms 60 percent, small game 50, fish 35). Cooking at the base (recipes `cookedfish`, `cookedrabbit`, and `mushroomstew` at the Kitchen) removes the risk. Fish, small game and cooked food are also dog food.
 
+## Papers in the streets
+
+Mailboxes, kiosks, vehicles and the other street containers that can hold papers roll a chance to name a location when searched, like furniture does (`Docs/Components/Secrets.md`, `Docs/Components/Locations.md`).
+
 ## Items
 
 Ten items in `ItemCatalogForage`: fishing rod, snare, berries, herbs, unknown mushroom, fresh fish, grilled fish, small game, roast rabbit and mushroom stew. The rod and snare turn up in tool, trunk and crate loot.

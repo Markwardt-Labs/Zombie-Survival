@@ -390,6 +390,7 @@ public partial class GameWorld
         loot = SafehouseCacheLoot(zoneId, containerId, loot);
         loot = Difficulty.Loot(loot, random);
         BroadcastSearched(zoneId, containerId);
+        HostInformationRoll(peer, zone, container, building.Type);
         HostSearchTriggers(zone, container, peer);
         string json = JsonSerializer.Serialize(loot.Select(l => new[] { l.Id, l.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) }).ToList());
         if (peer == Multiplayer.GetUniqueId())

@@ -20,7 +20,7 @@ public class NetworkSyncTests(Node testScene) : TestClass(testScene)
             Searched = ["3:0", "3:1", "12:4", SecretRooms.Key(9), SecretRooms.Key(31), SafehouseRules.CacheKey(7, 2)],
             Doors = new Dictionary<int, DoorSave> { [5] = new() { Health = 33f, Barricade = 2, Open = true, BraceProp = 4, BraceSide = 1, WreckedProp = 6 } },
             Roster = [["12", "Other", "look", "1"]],
-            Player = new PlayerSave { Respawn = 17, Zone = 3, X = 40f, Y = 280f, Inventory = new InventoryData { Slots = [new ItemStack { Id = "pistol", Loaded = 7 }, null, new ItemStack { Id = "ammo_9mm", Count = 20 }] } },
+            Player = new PlayerSave { Locations = new LocationData { Known = ["Source:Food", "Place:3"], Pity = 2f, Tracked = "Place:3" }, Respawn = 17, Zone = 3, X = 40f, Y = 280f, Inventory = new InventoryData { Slots = [new ItemStack { Id = "pistol", Loaded = 7 }, null, new ItemStack { Id = "ammo_9mm", Count = 20 }] } },
             Phase = 2,
             Hour = 13.5f,
             Cleared = [4, 8],
@@ -90,6 +90,9 @@ public class NetworkSyncTests(Node testScene) : TestClass(testScene)
         save.Inventory.Slots[0]!.Loaded.ShouldBe(7);
         save.Inventory.Slots[1].ShouldBeNull();
         save.Inventory.Slots[2]!.Count.ShouldBe(20);
+        save.Locations!.Known.ShouldBe(["Source:Food", "Place:3"]);
+        save.Locations.Tracked.ShouldBe("Place:3");
+        save.Locations.Pity.ShouldBe(2f);
     }
 
     [Test]

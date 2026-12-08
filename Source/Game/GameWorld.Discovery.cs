@@ -22,9 +22,9 @@ public partial class GameWorld
     public bool IsUnlocked(MenuTab tab)
         => DiscoveryRules.TabUnlocked(tab, Discoveries);
 
-    /// <summary>Returns whether a source is known to the player: it lies in a revealed group.</summary>
+    /// <summary>Returns whether a source is known to the local player: its location was found, or it is connected to the network.</summary>
     public bool SourceKnown(SourceKind kind)
-        => Campaign.Known().Any(d => d.Kind == kind);
+        => Discoveries.Has(DiscoveryFlag.Everything) || Locations.Has(LocationId.Of(kind)) || (Campaign.Sites.ContainsKey(kind) && Campaign.IsConnected(kind));
 
     /// <summary>Returns whether a base project is shown: built, or its source is known and what it follows is built.</summary>
     public bool ProjectRevealed(BaseProject project)
@@ -46,7 +46,7 @@ public partial class GameWorld
             return Recipes.All;
         }
 
-        HashSet<SourceKind> known = Campaign.Known().Select(d => d.Kind).ToHashSet();
+        HashSet<SourceKind> known = Campaign.Sites.Keys.Where(SourceKnown).ToHashSet();
         return DiscoveryRules.KnownRecipes(Recipes.All, Discoveries.HasSeen, id => BaseProjects.Find(id) is not { } project || DiscoveryRules.ProjectRevealed(project, known.Contains, Campaign.HasProject), known.Contains);
     }
 
@@ -54,6 +54,7 @@ public partial class GameWorld
     public void DebugUnlockAll()
     {
         Discoveries.UnlockAll();
+        DebugLearnAll();
         Hud.RefreshJournal();
     }
 
@@ -112,6 +113,7 @@ public partial class GameWorld
             BaseSet = Campaign.Base >= 0,
             InBuilding = CurrentBuilding >= 0,
             Tracking = Tracked != null,
+            Located = Locations.Known.Count > 0,
             Outposts = Campaign.Outposts.Count > 0,
             NotesRead = Journal.Read.Count + Math.Min(1, Barter.Total),
             Roster = Survivors.Count,

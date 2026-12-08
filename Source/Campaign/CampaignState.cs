@@ -364,8 +364,8 @@ public sealed partial class CampaignState
         return groups;
     }
 
-    /// <summary>Returns the placed sources the player knows the location of.</summary>
-    public IEnumerable<SourceDef> Known()
+    /// <summary>Returns the placed sources of the groups revealed so far. They may be found now, which is not the same as being found: what a player knows is their <see cref="LocationBook"/>.</summary>
+    public IEnumerable<SourceDef> Revealed()
     {
         int groups = RevealedGroups();
         return SourceCatalog.All.Where(d => d.Group <= groups && sites.ContainsKey(d.Kind));
@@ -379,7 +379,13 @@ public sealed partial class CampaignState
             return null;
         }
 
-        Vector2 delta = position(building) - from;
+        return Bearing(from, position(building));
+    }
+
+    /// <summary>Returns the direction from one point of the city plane to another as an angle in radians.</summary>
+    public static float Bearing(Vector2 from, Vector2 to)
+    {
+        Vector2 delta = to - from;
         return delta.LengthSquared() < 1f ? 0f : delta.Angle();
     }
 

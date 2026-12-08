@@ -67,6 +67,23 @@ public class UiFitTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void ALocationRowFitsEveryPageWidthAtEveryScale()
+    {
+        foreach (Vector2 window in windows)
+        {
+            foreach (float setting in settings)
+            {
+                MenuFit fit = MenuLayout.Fit(LogicalOf(window, setting), 1f);
+                float room = MenuLayout.PageWidth(fit.Size.X);
+                (LocationsLayout.RowMinimum + MenuMetrics.ScrollBarWidth).ShouldBeLessThanOrEqualTo(room, $"{window} {setting}");
+                LocationsLayout.StatusBeside(fit.Compact).ShouldBe(!fit.Compact);
+            }
+        }
+
+        LocationsLayout.TextMinimum.ShouldBeGreaterThan(0f);
+    }
+
+    [Test]
     public void FixedWidthsShrinkToWhatThePageHas()
     {
         MenuMetrics.PageWidth = 300f;

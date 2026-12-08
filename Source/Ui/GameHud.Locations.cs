@@ -14,6 +14,12 @@ public partial class GameHud
         StackRightColumn();
     }
 
+    /// <summary>Gets the angle of the compass needle, or null while it is hidden, for automated runs.</summary>
+    public float? CompassAngle => compass.Angle;
+
+    /// <summary>Gets the name shown under the compass, for automated runs.</summary>
+    public string CompassText => compassLabel.Text;
+
     /// <summary>Points the compass at a direction with the name of the tracked source, or hides it with null.</summary>
     public void SetCompass(float? angle, string? name)
     {
@@ -21,35 +27,96 @@ public partial class GameHud
         compassLabel.Text = angle == null ? string.Empty : name ?? string.Empty;
     }
 
-    // Special places the player has been told about, found or met. It only exists once one is known, and it carries no totals.
-    private void AddPlaces(VBoxContainer box)
+    // One known location: its kind icon, name and where it is, what is going on there, and the button that puts it on the compass or takes it off.
+    private Control LocationRow(LocationInfo info, string? status = null, Color? statusColor = null, string? detail = null, Color? nameColor = null, string? tooltip = null)
     {
-        List<(SpecialLocation Location, string Stage)> places = world.KnownPlaces().ToList();
-        if (places.Count == 0)
+        bool tracking = world.Tracked == info.Id;
+        HBoxContainer line = new();
+        line.AddThemeConstantOverride("separation", (int)LocationsLayout.Gap);
+        TextureRect icon = new() { Texture = MenuIcons.Named(LocationIcon(info.Id.Kind)), CustomMinimumSize = new Vector2(LocationsLayout.IconWidth, 16), StretchMode = TextureRect.StretchModeEnum.KeepCentered, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
+        line.AddChild(icon);
+        VBoxContainer text = new() { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(LocationsLayout.TextMinimum, 0) };
+        text.AddThemeConstantOverride("separation", -1);
+        Label name = UiKit.Label(info.Name, 13, nameColor ?? UiKit.Text);
+        name.ClipText = true;
+        name.TooltipText = tooltip ?? string.Empty;
+        name.MouseFilter = Control.MouseFilterEnum.Pass;
+        text.AddChild(name);
+        Label where = UiKit.Label(detail ?? world.LocationWhere(info), 10, UiKit.Muted);
+        where.ClipText = true;
+        text.AddChild(where);
+        line.AddChild(text);
+        if (status != null)
+        {
+            Label state = UiKit.Label(status, 11, statusColor ?? UiKit.Muted);
+            if (LocationsLayout.StatusBeside(MenuMetrics.Compact))
+            {
+                line.AddChild(state);
+            }
+            else
+            {
+                text.AddChild(state);
+            }
+        }
+
+        Button track = UiKit.Button(tracking ? "Untrack" : "Track", () => world.Track(tracking ? null : info.Id), (int)LocationsLayout.ButtonWidth, 20);
+        track.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        track.TooltipText = tracking ? "Stop pointing the compass here" : "Point the compass here";
+        line.AddChild(track);
+        return line;
+    }
+
+    private static string LocationIcon(LocationKind kind)
+        => kind.ToString().ToLowerInvariant();
+
+    private void AddLocationSection(VBoxContainer box, string title, IEnumerable<Control> rows)
+    {
+        List<Control> list = rows.ToList();
+        if (list.Count == 0)
         {
             return;
         }
 
-        box.AddChild(new HSeparator());
-        box.AddChild(UiKit.Label("Places", 13, UiKit.Muted));
-        VBoxContainer list = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(420), 0) };
-        list.AddThemeConstantOverride("separation", 2);
-        foreach ((SpecialLocation location, string stage) in places)
+        if (box.GetChildCount() > 0)
         {
-            Label line = UiKit.Label(world.PlaceLine(location), 11, stage == RumorCatalog.Met ? UiKit.Text : UiKit.Accent, false);
-            line.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            line.CustomMinimumSize = new Vector2(MenuMetrics.Fit(400), 0);
-            if (stage != RumorCatalog.Told)
-            {
-                line.TooltipText = location.Summary;
-            }
-
-            list.AddChild(line);
+            box.AddChild(new HSeparator());
         }
 
-        ScrollContainer scroll = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(420), Math.Min((places.Count * 28) + 4, 70)), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        scroll.AddChild(list);
-        box.AddChild(scroll);
+        box.AddChild(UiKit.Label(title, 13, UiKit.Muted));
+        VBoxContainer rowsBox = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(420), 0) };
+        rowsBox.AddThemeConstantOverride("separation", 4);
+        foreach (Control row in list)
+        {
+            rowsBox.AddChild(row);
+        }
+
+        box.AddChild(rowsBox);
+    }
+
+    private IEnumerable<Control> SourceRows(List<LocationInfo> known)
+    {
+        CampaignState campaign = world.Campaign;
+        foreach (LocationInfo info in known.Where(i => i.Id.Kind == LocationKind.Source).OrderBy(i => i.Group))
+        {
+            SourceDef def = SourceCatalog.Of((SourceKind)info.Id.Value);
+            bool connected = campaign.IsConnected(def.Kind);
+            bool guarded = world.Elites.Guarded(def.Kind);
+            bool held = world.HostileCamps.Control(def.District);
+            string status = connected ? "Connected" : guarded ? "Guarded by an elite" : held ? "Held by enemy survivors" : "Not connected";
+            yield return LocationRow(info, status, connected ? new Color(0.6f, 0.95f, 0.6f) : guarded || held ? UiKit.Danger : UiKit.Muted, null, connected ? new Color(0.6f, 0.95f, 0.6f) : UiKit.Text, def.Unlocks);
+        }
+    }
+
+    private IEnumerable<Control> PlaceRows(List<LocationInfo> known)
+    {
+        Dictionary<int, string> stages = world.KnownPlaces().ToDictionary(p => p.Location.Id, p => p.Stage);
+        foreach (LocationInfo info in known.Where(i => i.Id.Kind == LocationKind.Place))
+        {
+            string stage = stages.GetValueOrDefault(info.Id.Value, RumorCatalog.Told);
+            SpecialLocation? location = SpecialCatalog.All.FirstOrDefault(l => l.Id == info.Id.Value);
+            string noun = info.Noun.Length > 0 ? char.ToUpperInvariant(info.Noun[0]) + info.Noun[1..] : string.Empty;
+            yield return LocationRow(info, null, null, $"{noun}, {world.LocationWhere(info)}", stage == RumorCatalog.Met ? UiKit.Text : UiKit.Accent, stage != RumorCatalog.Told ? location?.Summary : null);
+        }
     }
 
     // What the watchtower of the base reports of the districts walked. It only exists once the tower is built and carries no counts.
@@ -72,48 +139,35 @@ public partial class GameHud
         }
     }
 
-    internal Control BuildSurvey()
+    internal Control BuildLocations()
     {
         CampaignState campaign = world.Campaign;
         VBoxContainer box = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(420), 0) };
         box.AddThemeConstantOverride("separation", 4);
-        box.AddChild(UiKit.Label("Known sources", 13, UiKit.Muted));
-        HashSet<int> network = campaign.Network();
-        VBoxContainer sources = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(420), 0) };
-        sources.AddThemeConstantOverride("separation", 4);
-        List<SourceDef> known = campaign.Known().ToList();
-        foreach (SourceDef def in known)
+        List<LocationInfo> known = world.KnownLocations().ToList();
+        if (known.Count == 0)
         {
-            SourceKind kind = def.Kind;
-            bool connected = campaign.IsConnected(kind);
-            bool tracking = world.Tracked == kind;
-            HBoxContainer line = new();
-            line.AddThemeConstantOverride("separation", 8);
-            Label name = UiKit.Label($"{def.Name}  (group {def.Group})", 13, connected ? new Color(0.6f, 0.95f, 0.6f) : UiKit.Text);
-            name.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-            name.TooltipText = def.Unlocks;
-            line.AddChild(name);
-            bool guarded = world.Elites.Guarded(kind);
-            bool held = world.HostileCamps.Control(def.District);
-            string status = connected ? "Connected" : guarded ? "Guarded by an elite" : held ? "Held by enemy survivors" : "Not connected";
-            line.AddChild(UiKit.Label(status, 11, connected ? new Color(0.6f, 0.95f, 0.6f) : guarded || held ? UiKit.Danger : UiKit.Muted));
-            line.AddChild(UiKit.Button(tracking ? "Tracking" : "Track", () => world.Track(tracking ? null : kind), 64, 20));
-            sources.AddChild(line);
+            box.AddChild(WrappedLabel("Papers in desks, shelves and cabinets, maps and the people you meet tell where things are. What you find is listed here.", 11, UiKit.Muted, 420));
         }
 
-        ScrollContainer sourceScroll = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(420), Math.Min((known.Count * 24) + 2, 50)), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        sourceScroll.AddChild(sources);
-        box.AddChild(sourceScroll);
+        AddLocationSection(box, "Sources", SourceRows(known));
+        AddLocationSection(box, "Specialists", known.Where(i => i.Id.Kind == LocationKind.Specialist).Select(i => LocationRow(i, null, null, $"{SpecialistCatalog.Job((Specialist)i.Id.Value)}. {world.LocationWhere(i)}")));
+        AddLocationSection(box, "Places", PlaceRows(known));
+        AddLocationSection(box, "Survivors in hiding", known.Where(i => i.Id.Kind == LocationKind.Survivor).Select(i => LocationRow(i)));
 
-        box.AddChild(new HSeparator());
+        HashSet<int> network = campaign.Network();
+        List<Control> posts = [];
         if (campaign.Base >= 0)
         {
-            box.AddChild(WrappedLabel($"Base: {world.City.Buildings[campaign.Base].Name}    Outposts: {campaign.Outposts.Count}    Linked to base: {Math.Max(0, network.Count - 1)}", 12, UiKit.Text, 420));
-            box.AddChild(RouteRatingLine(campaign));
+            posts.Add(WrappedLabel($"Base: {world.City.Buildings[campaign.Base].Name}    Outposts: {campaign.Outposts.Count}    Linked to base: {Math.Max(0, network.Count - 1)}", 12, UiKit.Text, 420));
+            posts.Add(RouteRatingLine(campaign));
         }
 
-        VBoxContainer posts = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(420), 0) };
-        posts.AddThemeConstantOverride("separation", 2);
+        foreach (LocationInfo info in known.Where(i => i.Id.Kind == LocationKind.Base))
+        {
+            posts.Add(LocationRow(info, null, null, "Your base"));
+        }
+
         foreach (int outpost in campaign.Outposts.OrderBy(o => campaign.Blocked.Contains(o) ? 0 : world.Survivors.Keeper(o) == null ? 1 : 2).ThenBy(o => o))
         {
             SurvivorMember? keeper = world.Survivors.Keeper(outpost);
@@ -122,31 +176,23 @@ public partial class GameHud
             string state = cut ? "BLOCKED: go there and clear the blockage" : keeper != null ? $"manned by {keeper.Name}" : "Unmanned, not linked";
             string suffix = CampaignState.IsRouteNode(outpost) ? $", fortified {world.FortifiedLevel}" : string.Empty;
             string rating = risk >= 0 ? $"  (risk {RoutePlan.Rate(risk).ToString().ToLowerInvariant()})" : string.Empty;
-            posts.AddChild(UiKit.Label($"  {world.OutpostName(outpost)}: {state}{suffix}{rating}", 11, cut || keeper == null ? UiKit.Danger : workColor));
+            if (known.FirstOrDefault(i => i.Id.Kind is LocationKind.Outpost or LocationKind.Node && i.Id.Value == outpost) is { } info)
+            {
+                posts.Add(LocationRow(info, null, null, $"{state}{suffix}{rating}", cut || keeper == null ? UiKit.Danger : workColor));
+            }
         }
 
         foreach (int outpost in campaign.Lost.Order())
         {
-            posts.AddChild(UiKit.Label($"  {world.OutpostName(outpost)}: lost to the enemy", 11, UiKit.Danger));
+            posts.Add(UiKit.Label($"  {world.OutpostName(outpost)}: lost to the enemy", 11, UiKit.Danger));
         }
 
-        List<string> free = world.City.Nodes.Where(n => !campaign.Outposts.Contains(n.Id) && !campaign.Lost.Contains(n.Id) && world.Progress.Districts.Contains((int)world.City.Zones[n.Zone].District)).Select(n => n.Name).ToList();
-        if (free.Count > 0)
+        foreach (LocationInfo info in known.Where(i => i.Id.Kind == LocationKind.Node && !campaign.Outposts.Contains(i.Id.Value) && !campaign.Lost.Contains(i.Id.Value)))
         {
-            Label unclaimed = UiKit.Label($"  Unclaimed: {string.Join(", ", free)}", 10, UiKit.Muted);
-            unclaimed.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            unclaimed.CustomMinimumSize = new Vector2(MenuMetrics.Fit(400), 0);
-            posts.AddChild(unclaimed);
+            posts.Add(LocationRow(info, null, null, $"Unclaimed, {world.LocationWhere(info)}"));
         }
 
-        if (posts.GetChildCount() > 0)
-        {
-            ScrollContainer postScroll = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(420), Math.Min((posts.GetChildCount() * 14) + 4, 46)), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-            postScroll.AddChild(posts);
-            box.AddChild(postScroll);
-        }
-
-        AddPlaces(box);
+        AddLocationSection(box, "Base and outposts", posts);
         AddWatch(box);
         if (world.NodeHere is { } node)
         {

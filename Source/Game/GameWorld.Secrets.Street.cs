@@ -102,6 +102,7 @@ public partial class GameWorld
         SkillRules.ImproveLoot(loot, SkillsOf(peer).Level(SkillKind.Scavenging), random, () => LootTable.Roll(random, container.Kind, BuildingType.Manor, zone.District)[0]);
         loot = Difficulty.Loot(loot, random);
         BroadcastSearched(zone.Id, containerId);
+        HostInformationRoll(peer, zone, container, BuildingType.Manor);
         SendLoot(peer, loot);
     }
 

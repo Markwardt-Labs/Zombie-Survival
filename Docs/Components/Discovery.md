@@ -12,7 +12,7 @@ The learning curve of the menus. A player sees only what they have found: tabs, 
 - Crafting: the first recipe becomes known.
 - Skills: the first skill experience.
 - Journal: any page below except Stats.
-- Map: inside a building (or a base, outpost, tracked source, or a station reached), or a special location told of, seen or met (`DiscoveryFlag.SpecialPlace`).
+- Locations: inside a building (or a base, outpost, tracked location, or a station reached), any location found (`DiscoveryFlag.Locations`, called Map in older saves), or a special location told of, seen or met (`DiscoveryFlag.SpecialPlace`). A new find marks the tab with the new dot again until it is opened.
 - People: a survivor or specialist met (standing at them) or recruited.
 - Base: the base building chosen.
 
@@ -22,11 +22,11 @@ Journal pages: Notes (a note held or read), Requests (first request), Stats (fir
 
 - Recipes are listed when every ingredient was ever held, the station project is revealed and the source is known. A listed recipe that cannot be made shows greyed with what is missing. Filters appear only above `DiscoveryRules.FilterThreshold` recipes.
 - Projects show when built, or when their source is known and the projects they follow are built. The base panel's Research tab needs the Laboratory revealed, Modify needs a known mod; mods need their cost items held.
-- Awards list only earned ones. Notes list only read ones. Stats list only non zero rows. A skill shows from its first xp, with the unlocked perks and only the next one. The People page lists only recruited people and shows capacity only once a base is set. The Map lists known sources and, once a base exists, the base and outposts; unclaimed stations are listed only in visited districts. A Places list appears once a special location is known, with no total. The Jobs page lists the titles reached and the next one.
+- Awards list only earned ones. Notes list only read ones. Stats list only non zero rows. A skill shows from its first xp, with the unlocked perks and only the next one. The People page lists only recruited people and shows capacity only once a base is set. The Locations tab lists only the locations found (sources, specialists, places, survivors in hiding) in sections that appear when they hold something, and, once a base exists, the base and outposts; unclaimed stations are listed only in visited districts. Sources, specialists and places are found by searching papers, maps, rumours and visits and only up to the tier reached (`Docs/Components/Locations.md`); recipes and projects that name a source wait until the source is found or connected. The Jobs page lists the titles reached and the next one.
 - Key reminders in the pause menu (`KeyBindings.PauseHints`): move, attack, interact, open or close door, menu, inventory and pause always; sprint after sprinting; flashlight, barricade, heal, reload and the item keys after such an item was held; push furniture after pushing; party after a party; the others with their tab. The Controls list in Settings still shows every action.
 
 ## HUD and debug
 
 The game shows no pop-up notices at all: no banners, toasts or hint messages. Journal pages, action markers, sounds and what the world looks like carry every change. Trader visits, enemy scouting, link and route bookkeeping and events announce nothing.
 
-Nothing was added to the HUD. The compass shows only once the Map is unlocked; the other players' health, the party box and the Sick label already appear only when they exist. `world.DebugUnlockAll()` raises every flag and makes every item seen; automated scenarios call it after starting, except `-- --auto=unlocks`, which screenshots the Tab menu at the start, after a first note and ingredients, and with everything unlocked.
+Nothing was added to the HUD. The compass shows only once the Locations tab is unlocked; the other players' health, the party box and the Sick label already appear only when they exist. `world.DebugUnlockAll()` raises every flag and makes every item seen; automated scenarios call it after starting, except `-- --auto=unlocks`, which screenshots the Tab menu at the start, after a first note and ingredients, and with everything unlocked.

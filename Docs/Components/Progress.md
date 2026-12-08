@@ -8,7 +8,7 @@ Every counter is a `PlayStat`. The host fills them every two seconds in `GameWor
 
 ## Journal tabs
 
-The Journal tab (J) has up to seven pages: Requests, Notes, Stats (`StatsRows`: play time and the difficulty, then only the counters above zero, such as distance, days, deaths, kills by kind, buildings, containers, crafts, survivors, requests, notes, districts, tunnels, hordes and raids, none with a total), Awards (only the earned ones), Hints (no count), Radio and Jobs, each shown once it has content. The Survey lists the known sources, the base and the outposts only.
+The Journal tab (J) has up to seven pages: Requests, Notes, Stats (`StatsRows`: play time and the difficulty, then only the counters above zero, such as distance, days, deaths, kills by kind, buildings, containers, crafts, survivors, requests, notes, districts, tunnels, hordes and raids, none with a total), Awards (only the earned ones), Hints (no count), Radio and Jobs, each shown once it has content. The Locations page lists only the locations found, the base and the outposts.
 
 ## Achievements
 

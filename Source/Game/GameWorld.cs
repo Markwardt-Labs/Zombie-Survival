@@ -123,6 +123,7 @@ public sealed partial class GameWorld : Node2D
         UpdateSurvivors(dt);
         UpdateTradeSystems(dt);
         UpdatePlaces(dt);
+        UpdateLocations(dt);
         UpdateTransport();
         UpdateParty(dt);
         UpdateAnimals(dt);
@@ -196,7 +197,7 @@ public sealed partial class GameWorld : Node2D
         }
         else if (@event.IsActionPressed(GameInput.Survey) && !Local.Dead)
         {
-            Hud.ToggleSurvey();
+            Hud.ToggleLocations();
             GetViewport().SetInputAsHandled();
         }
         else if (@event.IsActionPressed(GameInput.People) && !Local.Dead)

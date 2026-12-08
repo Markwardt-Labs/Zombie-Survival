@@ -5,7 +5,11 @@ public sealed record PlayerSave
 {
     public InventoryData Inventory { get; init; } = new();
 
+    /// <summary>Gets the source the compass pointed at in a save from before locations. It is only read, to migrate it into <see cref="Locations"/>.</summary>
     public string Tracking { get; init; } = string.Empty;
+
+    /// <summary>Gets the locations the player knows, the pity of their searches and the tracked location, or null in a save from before locations had to be found, which then derives them from what the player had.</summary>
+    public LocationData? Locations { get; init; }
 
     public float Health { get; init; } = 100;
 
@@ -40,6 +44,6 @@ public sealed record PlayerSave
     public float Y { get; init; }
 
     /// <summary>Returns the profile the host keeps for a client who left: the latest bag it knows (or the one they joined with), their skills, notes, health, spot and respawn, and the illness and tracking they joined with, which only their own machine could change.</summary>
-    public static PlayerSave Departed(PlayerSave? before, InventoryData? bag, Dictionary<string, int> skills, List<NoteRead> notes, float health, int zone, Vector2 spot, int respawn, List<HeardRumor>? heard = null, BedrollSave? bedroll = null)
-        => new() { Inventory = bag ?? before?.Inventory ?? new InventoryData(), Tracking = before?.Tracking ?? string.Empty, Sick = before?.Sick ?? 0f, Skills = skills, Notes = notes, Health = Math.Max(40f, health), Zone = zone, X = spot.X, Y = spot.Y, Respawn = respawn, Heard = heard ?? before?.Heard ?? [], Bedroll = bedroll, Barter = before?.Barter, Discovery = before?.Discovery };
+    public static PlayerSave Departed(PlayerSave? before, InventoryData? bag, Dictionary<string, int> skills, List<NoteRead> notes, float health, int zone, Vector2 spot, int respawn, List<HeardRumor>? heard = null, BedrollSave? bedroll = null, LocationData? locations = null)
+        => new() { Inventory = bag ?? before?.Inventory ?? new InventoryData(), Tracking = before?.Tracking ?? string.Empty, Sick = before?.Sick ?? 0f, Skills = skills, Notes = notes, Health = Math.Max(40f, health), Zone = zone, X = spot.X, Y = spot.Y, Respawn = respawn, Heard = heard ?? before?.Heard ?? [], Bedroll = bedroll, Barter = before?.Barter, Discovery = before?.Discovery, Locations = locations ?? before?.Locations };
 }

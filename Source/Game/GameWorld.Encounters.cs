@@ -211,12 +211,19 @@ public partial class GameWorld
 
     private void ApplyReveal(string kind)
     {
-        if (!Enum.TryParse(kind, out SourceKind source) || !Campaign.Known().Any(d => d.Kind == source) || !City.Sources.ContainsKey(source))
+        if (!Enum.TryParse(kind, out SourceKind source) || !City.Sources.ContainsKey(source))
         {
             return;
         }
 
-        Track(source);
+        LocationId id = LocationId.Of(source);
+        Learn(id);
+        if (!Locations.Has(id))
+        {
+            return;
+        }
+
+        Track(id);
         PlaySound("click", Local.Position, Local.Zone, 0.8f);
     }
 
@@ -225,7 +232,7 @@ public partial class GameWorld
     {
         SourceKind? best = null;
         float bestScore = float.MaxValue;
-        foreach (SourceDef def in Campaign.Known().Where(d => !Campaign.IsConnected(d.Kind)))
+        foreach (SourceDef def in Campaign.Revealed().Where(d => !Campaign.IsConnected(d.Kind)))
         {
             if (!City.Sources.TryGetValue(def.Kind, out int id))
             {

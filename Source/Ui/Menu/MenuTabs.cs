@@ -8,11 +8,7 @@ public static class MenuTabs
 
     /// <summary>Returns the name shown on a tab.</summary>
     public static string Title(MenuTab tab)
-        => tab switch
-        {
-            MenuTab.Map => "Map",
-            _ => tab.ToString(),
-        };
+        => tab.ToString();
 
     /// <summary>Returns the input action that opens a tab directly, or null when it has none.</summary>
     public static string? Hotkey(MenuTab tab)
@@ -21,7 +17,7 @@ public static class MenuTabs
             MenuTab.Inventory => "inventory",
             MenuTab.Skills => "skills",
             MenuTab.Journal => "journal",
-            MenuTab.Map => "survey",
+            MenuTab.Locations => "survey",
             MenuTab.People => "people",
             _ => null,
         };

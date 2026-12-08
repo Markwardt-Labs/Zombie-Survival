@@ -261,7 +261,7 @@ public sealed partial class MenuShell : Control
             MenuTab.Crafting => new CraftingPage(context),
             MenuTab.Skills => new SkillsPage(context),
             MenuTab.Journal => new JournalPage(context),
-            MenuTab.Map => new MapPage(context),
+            MenuTab.Locations => new LocationsPage(context),
             MenuTab.People => new PeoplePage(context),
             MenuTab.Base => new BasePage(context),
             _ => new SettingsPage(context),

@@ -266,7 +266,7 @@ internal static partial class DialogueModules
         (string Hint, string Title, DialogueCondition When)[] shelf =
         [
             ("search", "A book on searching rooms", Req.Always), ("hide", "A book on hiding", Req.Always), ("night", "A book on the dark hours", Req.FromDay(2)), ("craft", "A book on making things", Req.Discovered(DiscoveryFlag.Crafting)),
-            ("skills", "A book on practice", Req.Discovered(DiscoveryFlag.Skills)), ("survey", "A book on bases", Req.All(Req.Discovered(DiscoveryFlag.Map), Req.Not(Req.BaseSet))), ("projects", "A book on base projects", Req.BaseSet), ("people", "A book on people", Req.Discovered(DiscoveryFlag.People)),
+            ("skills", "A book on practice", Req.Discovered(DiscoveryFlag.Skills)), ("survey", "A book on bases", Req.All(Req.Discovered(DiscoveryFlag.Locations), Req.Not(Req.BaseSet))), ("projects", "A book on base projects", Req.BaseSet), ("people", "A book on people", Req.Discovered(DiscoveryFlag.People)),
         ];
         foreach ((string hint, string title, DialogueCondition when) in shelf)
         {

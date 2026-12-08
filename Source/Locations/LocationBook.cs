@@ -1,0 +1,90 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>What one player knows of the locations that have to be found (sources, specialists, special places and survivors in hiding), the pity of their searches and the location the compass points at. It is local to the player and saved with them. The base, outposts and stations are never stored: the campaign state is what makes them known.</summary>
+public sealed class LocationBook
+{
+    private readonly List<LocationId> known = [];
+
+    private readonly HashSet<LocationId> set = [];
+
+    /// <summary>Gets a number that changes whenever something was found or tracked, so menus can redraw.</summary>
+    public int Version { get; private set; }
+
+    /// <summary>Gets the known locations in the order they were found.</summary>
+    public IReadOnlyList<LocationId> Known => known;
+
+    /// <summary>Gets or sets the pity: how many fruitless information searches in a row the player has made, weighted by how promising they were.</summary>
+    public float Pity { get; set; }
+
+    /// <summary>Gets the location the compass points at, or null.</summary>
+    public LocationId? Tracked { get; private set; }
+
+    /// <summary>Returns whether a location is known.</summary>
+    public bool Has(LocationId id)
+        => set.Contains(id);
+
+    /// <summary>Learns a location. Returns false when it was known already or is a kind that is not stored.</summary>
+    public bool Add(LocationId id)
+    {
+        if (id.Kind is LocationKind.Base or LocationKind.Outpost or LocationKind.Node || !set.Add(id))
+        {
+            return false;
+        }
+
+        known.Add(id);
+        Version++;
+        return true;
+    }
+
+    /// <summary>Points the compass at a location, or at nothing with null.</summary>
+    public void Track(LocationId? id)
+    {
+        if (Tracked != id)
+        {
+            Tracked = id;
+            Version++;
+        }
+    }
+
+    /// <summary>Returns the saved form.</summary>
+    public LocationData ToData()
+        => new() { Known = known.Select(k => k.Key).ToList(), Pity = Pity, Tracked = Tracked?.Key ?? string.Empty };
+
+    /// <summary>Replaces what is known with a saved form; entries that are not locations are dropped.</summary>
+    public void Load(LocationData? data)
+    {
+        known.Clear();
+        set.Clear();
+        Tracked = null;
+        Pity = data == null ? 0f : Math.Clamp(data.Pity, 0f, 1000f);
+        foreach (string key in data?.Known ?? [])
+        {
+            if (LocationId.TryParse(key, out LocationId id))
+            {
+                Add(id);
+            }
+        }
+
+        Tracked = LocationId.TryParse(data?.Tracked, out LocationId tracked) ? tracked : null;
+        Version++;
+    }
+
+    /// <summary>Adds what a data form knows to what is known now and takes the tracked location of the form, which only its own machine can change. The pity stays: the host owns it. A machine that was told of a find the other side has not seen yet loses nothing this way.</summary>
+    public void Merge(LocationData? data)
+    {
+        if (data == null)
+        {
+            return;
+        }
+
+        foreach (string key in data.Known)
+        {
+            if (LocationId.TryParse(key, out LocationId id))
+            {
+                Add(id);
+            }
+        }
+
+        Track(LocationId.TryParse(data.Tracked, out LocationId tracked) && set.Contains(tracked) ? tracked : null);
+    }
+}

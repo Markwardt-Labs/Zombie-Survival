@@ -10,7 +10,7 @@ Pressing the slot key of a gadget uses it (`GameWorld.UseGadget`, rules in `Gadg
 - Molotov: thrown like a flare, it burns 6 s on the ground in a 46 px patch (`GroundPatch`, `PatchVisual`, `GameWorld.Patches.cs`), 7 damage to each zombie in it every half second, and draws wanderers.
 - Smoke bomb: a 110 px cloud for 14 s in which zombies lose track of players every half second.
 - Caltrops: a trap (`TrapKind.Caltrops`) placed like the others; the zombie that steps on them is held 2.5 s and takes 6 damage.
-- Map fragment: adds the nearest building with 6 or more unsearched containers and its street to the notes page of the journal (`GameWorld.MapFragmentFinds`, not saved) and is used up; with none it is kept.
+- Map fragment and parchment map: name one location (now and then two) the player has not found yet and the tier allows, from the pool and weights of a search of papers, and are used up; with none left to name they are kept (`GameWorld.ReadMap`, `Docs/Components/Locations.md`). A rumour of untouched rooms still names the nearest building with 6 or more unsearched containers (`GadgetRules.NearestRich`).
 - Radio parts, keys, lockpicks and armor (worn from the inventory panel, see `Docs/Components/Combat.md`) have no bag use (radio parts are an ingredient of the field radio).
 
 Flares are replicated with their remaining seconds and each machine counts them down; players joining get the current flares and traps in `RpcGadgetState`.

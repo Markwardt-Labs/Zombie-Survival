@@ -136,7 +136,7 @@ public partial class AutoPilot
             await Click(hundred);
             await Wait(0.4);
             UiReport("interface size back to 100", GameSettings.Current.UiScalePercent == 100);
-            await Click(menu.TabButtons.ElementAt(MenuTabs.Order.ToList().IndexOf(MenuTab.Map)));
+            await Click(menu.TabButtons.ElementAt(MenuTabs.Order.ToList().IndexOf(MenuTab.Locations)));
             await Wait(0.5);
             Control? tip = Find<Control>(menu, c => c.TooltipText.Length > 0 && c.IsVisibleInTree());
             if (tip != null)

@@ -44,6 +44,6 @@ public partial class AutoPilot
         GD.Print($"known places: {string.Join("; ", world.KnownPlaces().Select(k => world.PlaceLine(k.Location)))}");
         await Tap(GameInput.Survey);
         await Wait(0.6);
-        Shot("places_map");
+        Shot("places_locations");
     }
 }

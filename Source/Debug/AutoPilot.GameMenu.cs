@@ -111,7 +111,7 @@ public partial class AutoPilot
                 await GameMenuShot($"10_journal_{section}");
             }
 
-            await GameMenuTab(world, MenuTab.Map, "11_map");
+            await GameMenuTab(world, MenuTab.Locations, "11_map");
             await GameMenuTab(world, MenuTab.People, "12_people");
             await GameMenuTab(world, MenuTab.Base, "13_base");
             await GameMenuTab(world, MenuTab.Settings, "14_settings");
@@ -194,7 +194,7 @@ public partial class AutoPilot
             world.Hud.CloseMenu();
             world.DebugTeleport(city.TunnelInto(District.Downtown), new Vector2(600, 270));
             await Wait(1.0);
-            world.Hud.OpenMenu(MenuTab.Map);
+            world.Hud.OpenMenu(MenuTab.Locations);
             await GameMenuShot("22_subway_map", 0.5);
             GameMenuCheck(world, "subway");
             world.Hud.OpenMenu(MenuTab.Character);

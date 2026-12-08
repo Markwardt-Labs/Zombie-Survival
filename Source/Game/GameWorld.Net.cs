@@ -83,7 +83,7 @@ public partial class GameWorld
         if (IsHost && Players.TryGetValue(peer, out PlayerActor? player))
         {
             (int zone, Vector2 spot) = SavedSpot(player);
-            savedPlayers[player.DisplayName] = PlayerSave.Departed(savedPlayers.GetValueOrDefault(player.DisplayName), remoteBags.GetValueOrDefault(peer), SavedSkills(player), SavedNotes(player), player.Health, zone, spot, SavedRespawn(player), SavedHeard(player), BedrollRules.ToSave(traps.BedrollOf(peer)));
+            savedPlayers[player.DisplayName] = PlayerSave.Departed(savedPlayers.GetValueOrDefault(player.DisplayName), remoteBags.GetValueOrDefault(peer), SavedSkills(player), SavedNotes(player), player.Health, zone, spot, SavedRespawn(player), SavedHeard(player), BedrollRules.ToSave(traps.BedrollOf(peer)), SavedLocations(player));
             Rpc(nameof(RpcPlayerLeft), peer);
         }
 

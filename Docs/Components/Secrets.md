@@ -12,6 +12,10 @@ Exploration loot outside the ordinary furniture of buildings: searchable props o
 - Searching holds E for the container's own 2 to 4 seconds (`StreetContainerDef.Seconds`, shortened by the scavenging skill like other searches) instead of the usual quick search. Vending machines and ticket machines are smashed ("E  Smash the vending machine"). The street search prompt comes before hiding, so a searched car or dumpster can be hidden in again. `GameWorld.HostStreetSearch` is the street branch of `HostSearch`.
 - A searched container looks exactly like an unsearched one: no dimming, open lid, emptied variant or glint. The searched set only changes what the prompt offers, so the player has to remember what was searched.
 
+## Papers
+
+Searching is also how locations are found: a container that plausibly holds papers (bookcase, desk, drawers, cabinet, lab, kiosk, mailbox, locker and the like, more in libraries, offices and police stations) rolls a chance to name one location nobody has told the player of (`Docs/Components/Locations.md`). Furniture and street containers use the same roll (`GameWorld.HostInformationRoll`); nothing is attached to a particular container, and a container looks and loots the same either way.
+
 ## Secret rooms
 
 About one building in 14 (`SecretRooms.OneIn`) hides a stash, never the manor, a source building, a safehouse, a survivor or specialist building. `SecretRooms.Plan` runs in `GameWorld.InitSecrets` after the safehouses, with one random stream per building, and only picks existing furniture of the ground floor (plain pieces that are not hiding places, containers or pushable), so no prop of any building changes. `SecretRooms.Enabled` is a test only switch.

@@ -175,6 +175,7 @@ public partial class GameWorld
             ("contracts", InitContracts),
             ("secrets", InitSecrets),
             ("places", InitPlaces),
+            ("locations", InitLocations),
             ("requests", InitRequests),
             ("hostiles", InitHostiles),
             ("elites", InitElites),

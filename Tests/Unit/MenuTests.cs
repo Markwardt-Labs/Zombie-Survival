@@ -97,8 +97,8 @@ public class MenuTests(Node testScene) : TestClass(testScene)
         MenuMemory.Opening().ShouldBe(MenuTab.Character);
         MenuMemory.Remember(MenuTab.Crafting);
         MenuMemory.Opening().ShouldBe(MenuTab.Crafting);
-        MenuMemory.Remember(MenuTab.Map);
-        MenuMemory.Last.ShouldBe(MenuTab.Map);
+        MenuMemory.Remember(MenuTab.Locations);
+        MenuMemory.Last.ShouldBe(MenuTab.Locations);
         MenuMemory.Reset();
         MenuMemory.Last.ShouldBeNull();
     }
@@ -111,7 +111,7 @@ public class MenuTests(Node testScene) : TestClass(testScene)
         MenuTabs.Hint(MenuTab.Skills, labels, true).ShouldBe("SKILLS");
         MenuTabs.Hint(MenuTab.Inventory, labels, false).ShouldBe(string.Empty);
         MenuTabs.Hint(MenuTab.Crafting, labels, true).ShouldBe(string.Empty);
-        MenuTabs.Hotkey(MenuTab.Map).ShouldBe("survey");
+        MenuTabs.Hotkey(MenuTab.Locations).ShouldBe("survey");
         foreach (string action in MenuTabs.Order.Select(MenuTabs.Hotkey).OfType<string>())
         {
             KeyBindings.Catalog.ShouldContain(a => a.Name == action);

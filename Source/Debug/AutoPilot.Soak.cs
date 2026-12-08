@@ -476,10 +476,10 @@ public partial class AutoPilot
             world.Hud.TogglePause();
         }
 
-        world.Hud.ToggleSurvey();
+        world.Hud.ToggleLocations();
         await Wait(0.4);
-        SoakPanelShot(world, "soak_survey_built");
-        world.Hud.ToggleSurvey();
+        SoakPanelShot(world, "soak_locations_built");
+        world.Hud.ToggleLocations();
         world.DebugTeleport(home.Street, new Vector2(home.DoorX, CityMap.LaneY));
         await Wait(0.5);
     }
@@ -620,10 +620,10 @@ public partial class AutoPilot
 
         await Wait(3.0);
         GD.Print($"SOAK routes {world.DebugRouteSummary()}");
-        world.Hud.ToggleSurvey();
+        world.Hud.ToggleLocations();
         await Wait(0.4);
-        SoakPanelShot(world, "soak_survey_routes");
-        world.Hud.ToggleSurvey();
+        SoakPanelShot(world, "soak_locations_routes");
+        world.Hud.ToggleLocations();
     }
 
     private async Task SoakIllness(GameWorld world)
@@ -722,10 +722,10 @@ public partial class AutoPilot
         GD.Print($"SOAK loaded summary {world.DebugSummary()}");
         Shot("soak_loaded");
         await Wait(10.0);
-        world.Hud.ToggleSurvey();
+        world.Hud.ToggleLocations();
         await Wait(0.3);
         Shot("soak_loaded_survey");
-        world.Hud.ToggleSurvey();
+        world.Hud.ToggleLocations();
         world.SaveGame();
         await Wait(1.0);
         GD.Print($"SOAK reloaded again {world.DebugFingerprint()}");

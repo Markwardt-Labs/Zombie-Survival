@@ -31,7 +31,7 @@ public static class ActionIcons
         (Words("feed|dog|stray|wags|pet|hold out"), ActionIcon.Pet),
         (Words("dress|bandage"), ActionIcon.Heal),
         (Words("eat|meal"), ActionIcon.Eat),
-        (Words("tune|radio|survey|map|outpost|switch|lever|breaker|throw|use"), ActionIcon.Use),
+        (Words("tune|radio|survey|locations|map|outpost|switch|lever|breaker|throw|use"), ActionIcon.Use),
     ];
 
     private static readonly Regex refusal = Words("too close|clear (it|the building) first|cannot|can't|needed|needs|rusted|blocked|waits for|locked|dead|hungry stray");

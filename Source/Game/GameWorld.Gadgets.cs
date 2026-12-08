@@ -127,7 +127,10 @@ public partial class GameWorld
                 ThrowGadget(slot, GadgetRules.ThrowKindOf(def.Id));
                 break;
             case "mapfragment":
-                ReadMapFragment(slot);
+                ReadMap(slot, false);
+                break;
+            case "parchmentmap":
+                ReadMap(slot, true);
                 break;
         }
     }
@@ -331,39 +334,6 @@ public partial class GameWorld
                 }
             }
         }
-    }
-
-    /// <summary>Gets the buildings the map fragments read in this session pointed at, shown in the notes page of the journal.</summary>
-    public IReadOnlyList<int> MapFragmentFinds => mapFragmentFinds;
-
-    private void ReadMapFragment(int slot)
-    {
-        int street = City.OuterStreet(Local.Zone);
-        List<MapCandidate> candidates = [];
-        foreach (BuildingInfo building in City.Buildings.Where(b => !b.IsManor && b.Rooms.Count > 0))
-        {
-            int unsearched = building.Rooms.Sum(room => City.Zones[room].Containers.Count(c => !searchedSet.Contains(ContainerKey(room, c.Id))));
-            int hops = City.Distance(street, building.Street);
-            float sideways = building.Street == street ? Math.Abs(building.CenterX - Local.Position.X) : 0f;
-            candidates.Add(new MapCandidate(building.Id, unsearched, ((hops < 0 ? 99 : hops) * 10000f) + sideways));
-        }
-
-        int found = GadgetRules.NearestRich(candidates);
-        if (found < 0)
-        {
-            return;
-        }
-
-        Local.Bag.TakeOne(slot);
-        BagChanged();
-        if (!mapFragmentFinds.Contains(found))
-        {
-            mapFragmentFinds.Add(found);
-        }
-
-        Discover(DiscoveryFlag.Notes);
-        Hud.RefreshJournal();
-        PlaySound("pickup", Local.Position, Local.Zone, 0.6f);
     }
 
     /// <summary>Tells a player who has just joined about the flares and traps that are out (host only).</summary>

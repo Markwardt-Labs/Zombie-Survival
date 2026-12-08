@@ -74,7 +74,7 @@ public static class GadgetRules
     /// <summary>How far away the stalkers are that come to a flare, since they are drawn to light.</summary>
     public static readonly float FlareStalkerRadius = 480f;
 
-    /// <summary>How many unsearched containers make a building rich enough for a map fragment to point at.</summary>
+    /// <summary>How many unsearched containers make a building rich enough for a rumour of untouched rooms to name.</summary>
     public static readonly int RichContainers = 6;
 
     /// <summary>Gets the most flares that can burn at once in the whole world.</summary>
@@ -129,9 +129,9 @@ public static class GadgetRules
 
     /// <summary>Returns whether an item id is a gadget that can be used from the bag.</summary>
     public static bool IsBagGadget(string id)
-        => id is "whistle" or "firecracker" or "flare" or "mapfragment" or "molotov" or "smokebomb" or "caltrops";
+        => id is "whistle" or "firecracker" or "flare" or "mapfragment" or "parchmentmap" or "molotov" or "smokebomb" or "caltrops";
 
-    /// <summary>Picks the building a map fragment points at: the nearest with enough unsearched containers, or minus one when none qualifies. The distance of a candidate is made by the caller.</summary>
+    /// <summary>Picks the building a rumour of untouched rooms points at: the nearest with enough unsearched containers, or minus one when none qualifies. The distance of a candidate is made by the caller.</summary>
     public static int NearestRich(IEnumerable<MapCandidate> buildings)
     {
         MapCandidate? best = null;

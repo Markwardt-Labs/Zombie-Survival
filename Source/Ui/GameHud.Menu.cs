@@ -101,8 +101,8 @@ public partial class GameHud
         => ToggleTab(MenuTab.Journal);
 
     /// <summary>Opens or closes the map page: the survey of sources, the base and the outposts.</summary>
-    public void ToggleSurvey()
-        => ToggleTab(MenuTab.Map);
+    public void ToggleLocations()
+        => ToggleTab(MenuTab.Locations);
 
     /// <summary>Opens or closes the page of recruited survivors and their roles.</summary>
     public void TogglePeople()
@@ -145,8 +145,8 @@ public partial class GameHud
         => menu?.RefreshIf(MenuTab.People);
 
     /// <summary>Redraws the map page if it is showing.</summary>
-    public void RefreshSurvey()
-        => menu?.RefreshIf(MenuTab.Map);
+    public void RefreshLocations()
+        => menu?.RefreshIf(MenuTab.Locations);
 
     internal void SetJournalPage(int tab)
     {

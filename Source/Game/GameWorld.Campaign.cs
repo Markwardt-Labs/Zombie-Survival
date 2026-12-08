@@ -5,9 +5,6 @@ public partial class GameWorld
     /// <summary>Gets the shared campaign state: sources, base, outposts and connections.</summary>
     public CampaignState Campaign { get; private set; } = null!;
 
-    /// <summary>Gets or sets the source the compass points at, if any. Each player tracks their own.</summary>
-    public SourceKind? Tracked { get; private set; }
-
     /// <summary>Gets the building the local player is inside, or minus one in the street and the yard.</summary>
     public int CurrentBuilding
     {
@@ -16,13 +13,6 @@ public partial class GameWorld
             ZoneInfo zone = City.Zones[Local.Zone];
             return zone.IsRoom ? zone.BuildingId : -1;
         }
-    }
-
-    /// <summary>Starts tracking a known source with the compass, or stops with null.</summary>
-    public void Track(SourceKind? kind)
-    {
-        Tracked = kind != null && Campaign.Known().Any(d => d.Kind == kind) ? kind : null;
-        UpdateCompass();
     }
 
     /// <summary>Returns why the building the local player is in cannot become an outpost, or null when it can.</summary>
@@ -133,7 +123,7 @@ public partial class GameWorld
         CampaignAction("crafted");
         BagChanged();
         PlaySound(recipe.Station == BaseProjects.Kitchen ? "sizzle" : "hammer", Local.Position, Local.Zone);
-        Hud.RefreshSurvey();
+        Hud.RefreshLocations();
     }
 
     /// <summary>Opens the base storage, only inside the base.</summary>
@@ -257,9 +247,9 @@ public partial class GameWorld
 
     private void UpdateCompass()
     {
-        if (Tracked is { } kind && Local != null && Discoveries.Has(DiscoveryFlag.Map) && Campaign.Bearing(City.ZonePoint(Local.Zone, Local.Position.X), kind) is { } angle)
+        if (Tracked is { } id && Local != null && Discoveries.Has(DiscoveryFlag.Locations) && KnownInfo(id) is { } info)
         {
-            Hud.SetCompass(angle, SourceCatalog.Of(kind).Name);
+            Hud.SetCompass(CampaignState.Bearing(City.ZonePoint(Local.Zone, Local.Position.X), info.Point), info.Name);
         }
         else
         {
@@ -375,12 +365,12 @@ public partial class GameWorld
 
     private void OnCampaignChanged()
     {
-        if (Tracked != null && !Campaign.Known().Any(d => d.Kind == Tracked))
+        if (Tracked is { } id && KnownInfo(id) == null)
         {
-            Tracked = null;
+            Locations.Track(null);
         }
 
-        Hud.RefreshSurvey();
+        Hud.RefreshLocations();
         Hud.RefreshBasePanel();
         UpdateCompass();
         RefreshBaseMarkers();

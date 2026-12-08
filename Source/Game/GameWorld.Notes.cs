@@ -2,8 +2,6 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
-    private readonly List<int> mapFragmentFinds = [];
-
     /// <summary>Gets the notes the local player has read.</summary>
     public NoteBook Journal { get; } = new();
 
@@ -34,6 +32,12 @@ public partial class GameWorld
         if (Journal.Add(index, building))
         {
             profileDirty = true;
+            RollNote(index);
+        }
+
+        if (building >= 0 && LocationIndex.All.FirstOrDefault(l => l.Id.Kind == LocationKind.Survivor && l.Building == building) is { } hiding)
+        {
+            Learn(hiding.Id);
         }
 
         Discover(DiscoveryFlag.Notes);

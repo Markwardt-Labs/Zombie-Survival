@@ -74,7 +74,7 @@ public static class MenuIcons
                 c.Rect(6, 8, 4, 1, mid);
                 c.Rect(10, 11, 2, 4, light);
                 break;
-            case "map":
+            case "map" or "locations":
                 c.Polygon([new Vector2I(1, 3), new Vector2I(5, 2), new Vector2I(5, 14), new Vector2I(1, 15)], mid);
                 c.Polygon([new Vector2I(5, 2), new Vector2I(10, 4), new Vector2I(10, 15), new Vector2I(5, 14)], light);
                 c.Polygon([new Vector2I(10, 4), new Vector2I(15, 2), new Vector2I(15, 13), new Vector2I(10, 15)], mid);
@@ -92,6 +92,45 @@ public static class MenuIcons
                 c.Rect(3, 8, 10, 7, light);
                 c.Rect(7, 10, 3, 5, shade);
                 c.Rect(11, 3, 2, 3, mid);
+                break;
+            case "source":
+                c.Rect(2, 7, 12, 8, mid);
+                c.Rect(2, 7, 12, 3, light);
+                c.Rect(7, 9, 2, 2, rusty);
+                c.Polygon([new Vector2I(8, 0), new Vector2I(12, 4), new Vector2I(8, 7), new Vector2I(4, 4)], rusty);
+                c.Rect(7, 2, 2, 2, light);
+                break;
+            case "specialist":
+                c.Ellipse(5, 1, 6, 6, light);
+                c.Rect(4, 3, 8, 2, shade);
+                c.Rect(5, 3, 2, 2, rusty);
+                c.Rect(9, 3, 2, 2, rusty);
+                c.Ellipse(2, 8, 12, 12, mid);
+                c.Rect(7, 8, 2, 7, light);
+                break;
+            case "place":
+                c.Polygon([new Vector2I(1, 6), new Vector2I(3, 1), new Vector2I(13, 1), new Vector2I(15, 6)], rusty);
+                c.Rect(1, 5, 14, 2, light);
+                c.Rect(2, 7, 12, 8, mid);
+                c.Rect(4, 9, 4, 6, shade);
+                c.Rect(9, 9, 3, 3, light);
+                break;
+            case "survivor":
+                c.Ellipse(5, 1, 6, 6, light);
+                c.Ellipse(3, 8, 10, 10, mid);
+                c.Rect(1, 14, 14, 2, shade);
+                c.Rect(6, 3, 1, 1, line);
+                c.Rect(9, 3, 1, 1, line);
+                break;
+            case "outpost":
+                c.Rect(3, 1, 2, 14, shade);
+                c.Polygon([new Vector2I(5, 2), new Vector2I(14, 4), new Vector2I(5, 8)], rusty);
+                c.Rect(1, 13, 8, 2, mid);
+                break;
+            case "node":
+                c.Polygon([new Vector2I(8, 1), new Vector2I(14, 8), new Vector2I(8, 15), new Vector2I(2, 8)], mid);
+                c.Polygon([new Vector2I(8, 4), new Vector2I(11, 8), new Vector2I(8, 12), new Vector2I(5, 8)], light);
+                c.Rect(7, 7, 2, 2, rusty);
                 break;
             case "settings":
                 c.Ellipse(3, 3, 10, 10, mid);

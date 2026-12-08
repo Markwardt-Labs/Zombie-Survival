@@ -114,3 +114,5 @@ Source/Art/Figures/WoundArt.cs=VisualBugTests,ArtRoundThreeTests
 Source/Art/Buildings/PolicePainter.cs=VisualBugTests
 Source/Art/Buildings/HighrisePainter.cs=VisualBugTests
 Source/Ui/Menu/MenuLayout.cs=MenuTests,UiFitTests,UiMetricsTests
+Source/Locations/=LocationTests,DiscoveryTests,SaveRoundTripTests,NetworkSyncTests,CampaignTests,PlaceTests,NoteTests,SpecialistTests
+Source/Game/GameWorld.Locations.cs=LocationTests,DiscoveryTests,NetworkSyncTests

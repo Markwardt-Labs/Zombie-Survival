@@ -67,7 +67,7 @@ public class GadgetTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void AMapFragmentPointsAtTheNearestBuildingWithSixUnsearchedContainers()
+    public void ARumourOfUntouchedRoomsNamesTheNearestBuildingWithSixUnsearchedContainers()
     {
         GadgetRules.NearestRich([new MapCandidate(1, 8, 500f), new MapCandidate(2, 5, 10f), new MapCandidate(3, 6, 300f), new MapCandidate(4, 9, 900f)]).ShouldBe(3);
         GadgetRules.NearestRich([new MapCandidate(1, 5, 10f), new MapCandidate(2, 2, 10f)]).ShouldBe(-1);

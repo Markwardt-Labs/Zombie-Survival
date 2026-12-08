@@ -410,12 +410,14 @@ public partial class GameWorld
             vars["street.trader"] = City.Zones[trader.Zone].Name;
         }
 
-        foreach (SourceDef def in Campaign.Known().Where(d => !Campaign.IsConnected(d.Kind)))
+        // A rumour of a source names one the player has not found and the tier allows, drawn with the weights of a search; it is one more way to learn it, never the only one.
+        List<LocationInfo> unfound = LocationDiscoveryRules.Pool(LocationIndex, Locations.Has, LocationTier).Where(l => l.Id.Kind == LocationKind.Source).ToList();
+        if (unfound.Count > 0)
         {
-            places["source"] = Campaign.Sites[def.Kind];
-            vars["place.source"] = PlaceName(Campaign.Sites[def.Kind]);
-            vars["label.source"] = def.Name;
-            break;
+            LocationInfo told = InformationRules.Pick(SeededRandom.From(Seed, 8802, speaker.Id), unfound, City.Zones[Local.Zone].District);
+            places["source"] = told.Building;
+            vars["place.source"] = PlaceName(told.Building);
+            vars["label.source"] = told.Name;
         }
 
         if (NextPlaceToTellOf(speaker) is { } next)
@@ -432,8 +434,7 @@ public partial class GameWorld
     // The next special location a rumour can name: one the local player has not heard of or found, in a district they have reached or the one after, nearest to the start first. A person never tells about their own place.
     private SpecialPlan? NextPlaceToTellOf(DialogueSpeaker speaker)
     {
-        int reached = Progress.Districts.DefaultIfEmpty(0).Max();
-        return Places.Where(p => p.Speaker != speaker.Id && !Rumors.Has(p.Location.RumorKey) && (int)p.Location.District <= reached + 1).OrderBy(p => p.Location.District).ThenBy(p => p.Location.Id).Cast<SpecialPlan?>().FirstOrDefault();
+        return Places.Where(p => p.Speaker != speaker.Id && !Rumors.Has(p.Location.RumorKey) && LocationIndex.Find(LocationId.OfPlace(p.Location.Id)) is { } info && LocationDiscoveryRules.IsEligible(info, LocationTier)).OrderBy(p => p.Location.District).ThenBy(p => p.Location.Id).Cast<SpecialPlan?>().FirstOrDefault();
     }
 
     private int NearestBuilding(IEnumerable<int> buildings)
@@ -725,6 +726,14 @@ public partial class GameWorld
         Discover(DiscoveryFlag.Notes);
         Hud.RefreshJournal();
         PlaySound("rustle", Local.Position, Local.Zone, 0.7f);
+        if (key == "source" && LocationIndex.All.FirstOrDefault(l => l.Id.Kind == LocationKind.Source && l.Building == place) is { } source)
+        {
+            Learn(source.Id);
+        }
+        else if (key == "survivor" && LocationIndex.All.FirstOrDefault(l => l.Id.Kind == LocationKind.Survivor && l.Building == place) is { } survivor)
+        {
+            Learn(survivor.Id);
+        }
     }
 
     /// <summary>Returns the journal line of a heard rumour with the name of its place.</summary>

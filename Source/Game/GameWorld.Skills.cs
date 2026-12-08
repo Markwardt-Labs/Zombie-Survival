@@ -76,6 +76,7 @@ public partial class GameWorld
         Skills.Load(saved?.Skills);
         Journal.Load(saved?.Notes);
         Rumors.Load(saved?.Heard);
+        LoadLocations(saved);
         profileDirty = false;
     }
 
@@ -86,6 +87,7 @@ public partial class GameWorld
         remoteSkills[peer] = set;
         remoteNotes[peer] = saved?.Notes.ToList() ?? [];
         remoteHeard[peer] = saved?.Heard.ToList() ?? [];
+        HostLocationsJoined(peer, saved);
     }
 
     private Dictionary<string, int> SavedSkills(PlayerActor player)
@@ -111,7 +113,7 @@ public partial class GameWorld
         {
             profileTimer = 3f;
             profileDirty = false;
-            RpcId(1, nameof(RpcProfile), JsonSerializer.Serialize(new ProfileData { Skills = Skills.ToData(), Notes = Journal.ToData(), Heard = Rumors.ToData() }));
+            RpcId(1, nameof(RpcProfile), JsonSerializer.Serialize(new ProfileData { Skills = Skills.ToData(), Notes = Journal.ToData(), Heard = Rumors.ToData(), Locations = Locations.ToData() }));
         }
     }
 
@@ -209,6 +211,7 @@ public partial class GameWorld
         remoteSkills[peer] = set;
         remoteNotes[peer] = data.Notes;
         remoteHeard[peer] = data.Heard;
+        BookOf(peer).Merge(data.Locations);
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -227,5 +230,7 @@ public partial class GameWorld
         public List<NoteRead> Notes { get; init; } = [];
 
         public List<HeardRumor> Heard { get; init; } = [];
+
+        public LocationData? Locations { get; init; }
     }
 }

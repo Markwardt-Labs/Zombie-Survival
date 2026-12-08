@@ -92,7 +92,7 @@ public sealed partial class AutoPilot : Node
             world.DebugShowBlockers();
         }
 
-        if (scenario != "unlocks")
+        if (scenario is not ("unlocks" or "locations"))
         {
             world.DebugUnlockAll();
         }
@@ -548,6 +548,9 @@ public sealed partial class AutoPilot : Node
                 break;
             case "unlocks":
                 await UnlocksTour(world);
+                break;
+            case "locations":
+                await LocationsTour(world);
                 break;
             case "gamemenu":
                 await GameMenuTour(world);
@@ -1274,9 +1277,9 @@ public sealed partial class AutoPilot : Node
         Shot("base_panel_crafted");
         world.Hud.TogglePause();
         await Wait(0.3);
-        world.Hud.ToggleSurvey();
+        world.Hud.ToggleLocations();
         await Wait(0.4);
-        Shot("survey_base");
+        Shot("locations_base");
     }
 
     private async Task CampaignTour(GameWorld world)
@@ -1288,7 +1291,8 @@ public sealed partial class AutoPilot : Node
         }
 
         BuildingInfo food = city.Buildings[city.Sources[SourceKind.Food]];
-        world.Track(SourceKind.Food);
+        world.Learn(LocationId.Of(SourceKind.Food));
+        world.Track(LocationId.Of(SourceKind.Food));
         await Wait(0.5);
         Shot("campaign_compass");
         ZoneInfo room = city.Zones[food.Rooms[0]];
@@ -1296,20 +1300,20 @@ public sealed partial class AutoPilot : Node
         await Wait(0.5);
         world.CampaignAction("base");
         await Wait(0.3);
-        world.Hud.ToggleSurvey();
+        world.Hud.ToggleLocations();
         await Wait(0.4);
-        Shot("campaign_survey_base");
+        Shot("campaign_locations_base");
         GD.Print($"base={world.Campaign.Base} connected food={world.Campaign.IsConnected(SourceKind.Food)} tracked={world.Tracked}");
-        world.Hud.ToggleSurvey();
+        world.Hud.ToggleLocations();
         BuildingInfo other = city.Buildings.First(b => !b.IsManor && b.Id != food.Id && b.Street == food.Street);
         ZoneInfo otherRoom = city.Zones[other.Rooms[0]];
         world.DebugTeleport(otherRoom.Id, otherRoom.Floor.GetCenter());
         await Wait(0.5);
         world.CampaignAction("outpost");
         GD.Print($"outpost without a barricade: {world.Campaign.Outposts.Count} blocker={world.OutpostBlocker(other.Id)}");
-        world.Hud.ToggleSurvey();
+        world.Hud.ToggleLocations();
         await Wait(0.4);
-        Shot("campaign_survey_outpost");
+        Shot("campaign_locations_outpost");
     }
 
     private async Task Hide(GameWorld world)

@@ -134,9 +134,10 @@ public partial class GameWorld
 
     private void UseCompass()
     {
-        float? angle = Tracked is { } kind ? Campaign.Bearing(City.ZonePoint(Local.Zone, Local.Position.X), kind) : null;
+        LocationInfo? target = Tracked is { } id ? KnownInfo(id) : null;
+        float? angle = target != null ? CampaignState.Bearing(City.ZonePoint(Local.Zone, Local.Position.X), target.Point) : null;
         PlaySound("click", Local.Position, Local.Zone, 0.5f);
-        LocalSay(FieldRules.Reading(angle, Tracked is { } source ? SourceCatalog.Of(source).Name : null));
+        LocalSay(FieldRules.Reading(angle, target?.Name));
     }
 
     private void TickFieldItems(float dt)

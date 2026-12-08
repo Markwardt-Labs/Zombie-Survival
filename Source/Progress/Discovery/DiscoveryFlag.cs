@@ -9,8 +9,8 @@ public enum DiscoveryFlag
     /// <summary>The first skill experience was earned.</summary>
     Skills,
 
-    /// <summary>A building was entered, a base or outpost was set, a source was tracked or a station was reached.</summary>
-    Map,
+    /// <summary>A building was entered, a base or outpost was set, a location was found or tracked or a station was reached, which shows the Locations tab. It was called Map in older saves.</summary>
+    Locations,
 
     /// <summary>A survivor or specialist was met or recruited.</summary>
     People,
@@ -63,7 +63,7 @@ public enum DiscoveryFlag
     /// <summary>Anything was held, so the number keys matter.</summary>
     Items,
 
-    /// <summary>A special place was found or told about, which shows the list of places on the map page.</summary>
+    /// <summary>A special place was found or told about, which shows the Locations page.</summary>
     SpecialPlace,
 
     /// <summary>A stray pet was befriended, which shows the Pets page of the journal.</summary>

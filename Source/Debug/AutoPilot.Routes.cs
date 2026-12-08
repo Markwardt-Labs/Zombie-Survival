@@ -17,14 +17,14 @@ public partial class AutoPilot
         GD.Print($"base={city.Buildings[start].Name} nodes={string.Join(", ", city.Nodes.Select(n => $"{n.Name}@{n.Zone}:{n.X:0}"))}");
         Shot("routes_station_prompt");
         GD.Print($"prompt={world.PromptText} here={world.NodeHere?.Name} blocker={world.NodeBlocker(station)}");
-        world.Hud.ToggleSurvey();
+        world.Hud.ToggleLocations();
         await Wait(0.5);
         Shot("routes_station_survey");
         world.ClaimNode(station.Id);
         await Wait(0.6);
         GD.Print($"claimed station={world.Campaign.Outposts.Contains(station.Id)} planks={world.Local.Bag.CountOf("planks")} nails={world.Local.Bag.CountOf("nails")} sandbags={world.Local.Bag.CountOf("sandbags")} scrap={world.Local.Bag.CountOf("scrap")}");
         Shot("routes_station_claimed");
-        world.Hud.ToggleSurvey();
+        world.Hud.ToggleLocations();
 
         RouteNode checkpoint = city.Nodes.First(n => n.Kind == RouteNodeKind.Checkpoint);
         RouteNode junction = city.Nodes.First(n => n.Kind == RouteNodeKind.Junction);
@@ -36,15 +36,15 @@ public partial class AutoPilot
         GD.Print($"chain={string.Join(',', chain.Select(world.OutpostName))} keepers={kept} {world.DebugRouteSummary()}");
 
         world.Campaign.Block(junction.Id);
-        world.Hud.RefreshSurvey();
+        world.Hud.RefreshLocations();
         world.DebugTeleport(junction.Zone, new Vector2(junction.X - 90f, CityMap.LaneY));
         await Wait(1.0);
         GD.Print($"blocked: {world.DebugRouteSummary()} prompt={world.PromptText}");
         Shot("routes_blocked_prompt");
-        world.Hud.ToggleSurvey();
+        world.Hud.ToggleLocations();
         await Wait(0.5);
-        Shot("routes_survey_blocked");
-        world.Hud.ToggleSurvey();
+        Shot("routes_locations_blocked");
+        world.Hud.ToggleLocations();
         await Tap(GameInput.Interact);
         await Wait(4.0);
         Shot("routes_clearing");

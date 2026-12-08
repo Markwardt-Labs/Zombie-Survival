@@ -110,7 +110,7 @@ public partial class GameWorld
     private ContractContext ContractContextNow(int day)
     {
         List<int> outposts = Campaign.Outposts.Where(o => !CampaignState.IsRouteNode(o) && o >= 0 && o < City.Buildings.Count && City.Buildings[o].Rooms.Count > 0).Order().ToList();
-        List<int> destinations = Campaign.Known().Select(d => City.Sources.GetValueOrDefault(d.Kind, -1)).Where(b => b >= 0 && b != Campaign.Base && City.Buildings[b].Rooms.Count > 0).Distinct().Order().ToList();
+        List<int> destinations = Campaign.Revealed().Select(d => City.Sources.GetValueOrDefault(d.Kind, -1)).Where(b => b >= 0 && b != Campaign.Base && City.Buildings[b].Rooms.Count > 0).Distinct().Order().ToList();
         return new ContractContext
         {
             Seed = Seed,

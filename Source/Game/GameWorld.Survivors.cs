@@ -379,7 +379,7 @@ public partial class GameWorld
     {
         survivorsDirty = true;
         Hud.RefreshPeople();
-        Hud.RefreshSurvey();
+        Hud.RefreshLocations();
         Hud.RefreshBasePanel();
     }
 

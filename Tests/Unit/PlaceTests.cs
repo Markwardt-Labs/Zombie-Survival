@@ -451,9 +451,9 @@ public class PlaceTests(Node testScene) : TestClass(testScene)
     public void DiscoveryUnlocksTheMapThroughAPlace()
     {
         Discovery found = new();
-        DiscoveryRules.TabUnlocked(MenuTab.Map, found).ShouldBeFalse();
+        DiscoveryRules.TabUnlocked(MenuTab.Locations, found).ShouldBeFalse();
         found.Raise(DiscoveryFlag.SpecialPlace);
-        DiscoveryRules.TabUnlocked(MenuTab.Map, found).ShouldBeTrue();
+        DiscoveryRules.TabUnlocked(MenuTab.Locations, found).ShouldBeTrue();
     }
 
     private sealed class RecordingHost : IDialogueHost

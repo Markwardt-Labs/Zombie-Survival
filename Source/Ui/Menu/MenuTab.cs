@@ -8,7 +8,7 @@ public enum MenuTab
     Crafting,
     Skills,
     Journal,
-    Map,
+    Locations,
     People,
     Base,
     Settings,

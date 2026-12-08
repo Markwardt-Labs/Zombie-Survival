@@ -25,6 +25,9 @@ public sealed record FigureLook
         new(0.12f, 0.10f, 0.10f), new(0.32f, 0.2f, 0.12f), new(0.55f, 0.46f, 0.26f), new(0.6f, 0.6f, 0.58f), new(0.5f, 0.24f, 0.12f),
     ];
 
+    /// <summary>The highest hair style id a survivor can have; zombies keep to the first eight.</summary>
+    public static readonly int MaxHairStyle = 13;
+
     public FigureKind Kind { get; init; } = FigureKind.Survivor;
 
     public Color Skin { get; init; } = new(0.86f, 0.66f, 0.54f);
@@ -40,7 +43,7 @@ public sealed record FigureLook
     /// <summary>Gets whether the figure has the female body build.</summary>
     public bool Female { get; init; }
 
-    /// <summary>Gets the hair style: 0 bald, 1 short, 2 long, 3 ponytail, 4 mohawk, 5 curly, 6 bob, 7 bun.</summary>
+    /// <summary>Gets the hair style: 0 bald, 1 short, 2 long, 3 ponytail, 4 mohawk, 5 curly, 6 bob, 7 bun, 8 buzz cut, 9 pompadour, 10 afro, 11 pigtails, 12 braid, 13 mullet.</summary>
     public int HairStyle { get; init; } = 1;
 
     /// <summary>Gets the headwear: 0 none, 1 cap, 2 beanie.</summary>
@@ -57,6 +60,9 @@ public sealed record FigureLook
 
     /// <summary>Gets the pack a survivor carries on their back: 0 none, 1 backpack, 2 satchel and bedroll.</summary>
     public int Pack { get; init; }
+
+    /// <summary>Gets the facial hair of a survivor: 0 none, 1 stubble, 2 goatee, 3 mustache, 4 short beard, 5 full beard.</summary>
+    public int Beard { get; init; }
 
     /// <summary>Gets the district outfit of a zombie (see <see cref="ZombieOutfits"/>): 0 is the ordinary random clothes, the others are scrubs, uniforms, hi-vis workwear, wet suits, old fashioned clothes and suits.</summary>
     public int Outfit { get; init; }
@@ -106,6 +112,6 @@ public sealed record FigureLook
             Hair = hair,
             Shirt = shirt,
             Pants = pants,
-            HairStyle = Math.Clamp(hairStyle, 0, 7),
+            HairStyle = Math.Clamp(hairStyle, 0, MaxHairStyle),
         };
 }

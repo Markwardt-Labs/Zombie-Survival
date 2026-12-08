@@ -260,6 +260,12 @@ public sealed partial class AutoPilot : Node
             return;
         }
 
+        if (scenario == "wounds")
+        {
+            await Wounds();
+            return;
+        }
+
         if (scenario == "alleygallery")
         {
             AlleyGallery();
@@ -347,6 +353,9 @@ public sealed partial class AutoPilot : Node
                 break;
             case "visualtour":
                 await VisualTour(world);
+                break;
+            case "streetsweep":
+                await StreetSweep(world);
                 break;
             case "setpieces":
                 await SetPieces(world);
@@ -458,6 +467,9 @@ public sealed partial class AutoPilot : Node
                 break;
             case "living":
                 await Living(world);
+                break;
+            case "fourth":
+                await Fourth(world);
                 break;
             case "encounters":
                 await Encounters(world);
@@ -1220,6 +1232,11 @@ public sealed partial class AutoPilot : Node
         world.Hud.OpenBase();
         await Wait(0.4);
         Shot("base_panel");
+        if (arguments.ContainsKey("dump"))
+        {
+            DumpLayout(world.Hud);
+        }
+
         world.DebugGive("cloth", 6);
         world.Craft("bandage");
         await Wait(0.3);

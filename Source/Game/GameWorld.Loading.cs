@@ -4,11 +4,14 @@ public partial class GameWorld
 {
     private readonly LoadSequence load = new();
 
-    private Task<CityMap>? cityTask;
+    private Task<(CityMap City, List<EncounterPlan> Plans)>? cityTask;
 
     private LoadProgress? cityProgress;
 
     private CityMap? readyCity;
+
+    /// <summary>The encounters planned on the worker thread beside the city, for the city in <see cref="readyCity"/>.</summary>
+    private List<EncounterPlan>? readyPlans;
 
     private Queue<(string Name, Action Run)>? buildSteps;
 
@@ -36,7 +39,11 @@ public partial class GameWorld
 
         LoadProgress progress = new();
         cityProgress = progress;
-        cityTask = Task.Run(() => CityMap.Generate(seed, progress));
+        cityTask = Task.Run(() =>
+        {
+            CityMap generated = CityMap.Generate(seed, progress);
+            return (generated, EncounterPlanner.Plan(generated));
+        });
         ArtLibrary.PrepareGround();
         ArtLibrary.PrepareSurvivor(session.Look, WeaponStyle.None);
         PrepareSounds();
@@ -51,7 +58,7 @@ public partial class GameWorld
             load.ReportGeneration(cityProgress?.Fraction ?? 0f);
             if (cityTask.IsCompleted)
             {
-                readyCity = cityTask.GetAwaiter().GetResult();
+                (readyCity, readyPlans) = cityTask.GetAwaiter().GetResult();
                 cityTask = null;
                 load.CityReady();
                 StartupTrace.Mark("city generated");
@@ -126,6 +133,7 @@ public partial class GameWorld
     private CityMap TakeCity(int seed)
     {
         CityMap city = readyCity is { } ready && ready.Seed == seed ? ready : CityMap.Generate(seed);
+        readyPlans = ReferenceEquals(city, readyCity) ? readyPlans : null;
         readyCity = null;
         return city;
     }

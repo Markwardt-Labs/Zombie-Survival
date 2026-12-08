@@ -16,7 +16,7 @@ public static partial class SpecialCatalog
             Service = SpecialService.Vet,
             Noun = "veterinarian",
             Summary = "Heals and feeds your dog and sells dog food.",
-            Character = new SpecialCharacter("Dr. Priya", "Veterinarian", "Talks to a stuffed rabbit and pretends not to.", DialogueTone.Gentle, Look(true, 4, 3, 0, 8, 0, vest: 15), new PlaceVoice
+            Character = new SpecialCharacter("Dr. Priya", "Veterinarian", "Talks to a stuffed rabbit and pretends not to.", DialogueTone.Gentle, Look(true, 4, 3, 0, 8, 0, accessory: 18, vest: 15, pack: 4), new PlaceVoice
             {
                 First = "Careful with the cages, there are no animals in them now. I am Doctor Priya Nandakumar. Do you have a dog? Dogs come first, I am sorry, it is the rule.",
                 Back = "{player}. Is the dog with you? Dogs are always more honest than people about how they feel.",
@@ -42,7 +42,7 @@ public static partial class SpecialCatalog
             Noun = "marshal",
             Summary = "Opens the contract board and turns evidence into reputation.",
             Rule = new SpecialRule(FromDay: 1, Reputation: 1),
-            Character = new SpecialCharacter("Marshal Cobb", "Marshal", "Always the first to volunteer, the last to complain.", DialogueTone.Practical, Look(false, 5, 0, 5, 6, 2, accessory: 8, vest: 19), new PlaceVoice
+            Character = new SpecialCharacter("Marshal Cobb", "Marshal", "Always the first to volunteer, the last to complain.", DialogueTone.Practical, Look(false, 5, 8, 5, 6, 2, accessory: 8, vest: 19, beard: 3), new PlaceVoice
             {
                 First = "State your business, and keep it short. I am Marshal Cobb, the nearest thing to a law in this district. There are rules here, and I enforce them.",
                 Back = "{player}. Good. There is work and there are people who need it done. Read the board.",
@@ -92,7 +92,7 @@ public static partial class SpecialCatalog
             Service = SpecialService.Mechanic,
             Noun = "mechanic",
             Summary = "Repairs weapons and sells scrap, fuel and machine parts.",
-            Character = new SpecialCharacter("Mabel", "Mechanic", "Dry sense of humor, even now.", DialogueTone.Funny, Look(true, 2, 3, 6, 1, 3, accessory: 2, vest: 17), new PlaceVoice
+            Character = new SpecialCharacter("Mabel", "Mechanic", "Dry sense of humor, even now.", DialogueTone.Funny, Look(true, 2, 3, 6, 1, 3, accessory: 2, vest: 17, pack: 4), new PlaceVoice
             {
                 First = "Do not touch that, it is warm and I have no idea why. I am Mabel Torres. If it has a motor, a gear or a rust problem, you have come to the right oily woman.",
                 Back = "{player}! Grab a rag, you are standing on a spring. What are we fixing today?",
@@ -118,7 +118,7 @@ public static partial class SpecialCatalog
             Noun = "smuggler",
             Summary = "Knows the ways under the city and trades smuggled goods.",
             Rule = new SpecialRule(FromDay: 1, Trust: 1),
-            Character = new SpecialCharacter("Quill", "Ferryman", "Won't say where they came from.", DialogueTone.Grim, Look(false, 7, 0, 5, 9, 7, accessory: 9, vest: 22), new PlaceVoice
+            Character = new SpecialCharacter("Quill", "Ferryman", "Won't say where they came from.", DialogueTone.Grim, Look(false, 7, 0, 5, 9, 7, accessory: 19, vest: 39, beard: 5), new PlaceVoice
             {
                 First = "Tide is out. That means you walked, which means you are either brave or lost. They call me Quill. I move things the long way round.",
                 Back = "{player}. You found me again. Few people do it twice. Sit, do not touch the lamp.",
@@ -143,7 +143,7 @@ public static partial class SpecialCatalog
             Service = SpecialService.Chaplain,
             Noun = "chaplain",
             Summary = "A quiet place to rest, a blessing and a listening ear.",
-            Character = new SpecialCharacter("Sister Agnes", "Chaplain", "Prays before every meal.", DialogueTone.Gentle, Look(true, 1, 7, 5, 5, 3, vest: 18), new PlaceVoice
+            Character = new SpecialCharacter("Sister Agnes", "Chaplain", "Prays before every meal.", DialogueTone.Gentle, Look(true, 1, 7, 5, 5, 3, accessory: 18, vest: 18), new PlaceVoice
             {
                 First = "Peace be with you, child. Come in out of the dark. I am Sister Agnes, and this house is open to anyone who brings no violence into it.",
                 Back = "{player}. Welcome back. I lit a candle. I always do, in case.",
@@ -170,7 +170,7 @@ public static partial class SpecialCatalog
             Noun = "hermit",
             Summary = "Speaks cryptically about the beacon and the final raid, and swaps odd things.",
             Rule = new SpecialRule(FromDay: 2, Trust: 0),
-            Character = new SpecialCharacter("Maren", "Hermit", "Mutters plans under their breath.", DialogueTone.Gentle, Look(true, 2, 5, 5, 10, 6, vest: 23), new PlaceVoice
+            Character = new SpecialCharacter("Maren", "Hermit", "Mutters plans under their breath.", DialogueTone.Gentle, Look(true, 2, 5, 5, 10, 6, accessory: 20, vest: 23, pack: 5), new PlaceVoice
             {
                 First = "Ah. You. I wondered when you would come up the stairs. I am Maren. Do not look at the cats, they will not look back.",
                 Back = "{player}. The wind said you would come. The wind says many things, and some are even true.",

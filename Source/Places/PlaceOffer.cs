@@ -37,6 +37,11 @@ public static class PlaceOffers
             SpecialService.Mechanic => ("scrap", 4, string.Empty),
             SpecialService.Smuggler => ("rope", 1, string.Empty),
             SpecialService.Chaplain => ("tea", 2, string.Empty),
+            SpecialService.Bowyer => ("arrow", 3, string.Empty),
+            SpecialService.Herbalist => ("willowtea", 1, string.Empty),
+            SpecialService.Cutler => ("whetstone", 1, string.Empty),
+            SpecialService.Brewer => ("hotcocoa", 1, string.Empty),
+            SpecialService.Trapper => ("rope", 2, string.Empty),
             _ => (string.Empty, 0, "beacon"),
         };
 
@@ -56,6 +61,11 @@ public static class PlaceOffers
             SpecialService.Tailor => [new("helmet", "bikehelmet", 1, "cloth", 1), new("jacket", "leatherjacket", 1, "cloth", 1), new("moto", "motojacket", 1, "sheet", 1, PlaceRules.FriendTrust), new("cloth", "cloth", 4, "scrap", 3)],
             SpecialService.Cook => [new("meal", "meal", 1, "beans", 3), new("soup", "soup", 2, "scrap", 3), new("jerky", "jerky", 2, "scrap", 3)],
             SpecialService.Cartographer => [new("map", "mapfragment", 1, "scrap", 2)],
+            SpecialService.Bowyer => [new("arrow", "arrow", 6, "scrap", 3), new("knife", "throwingknife", 2, "scrap", 2), new("bow", "bow", 1, "planks", 1, 1)],
+            SpecialService.Herbalist => [new("willow", "willowtea", 2, "herbs", 3), new("ginger", "gingertea", 1, "herbs", 2), new("iodine", "iodine", 1, "herbs", 2), new("powder", "clottingpowder", 1, "herbs", 1, 2)],
+            SpecialService.Cutler => [new("knife", "throwingknife", 3, "scrap", 3), new("boning", "boningknife", 1, "scrap", 1), new("whetstone", "whetstone", 1, "scrap", 2)],
+            SpecialService.Brewer => [new("cocoa", "hotcocoa", 2, "scrap", 3), new("ginger", "gingertea", 2, "scrap", 3), new("soup", "chickensoup", 1, "beans", 2, 1)],
+            SpecialService.Trapper => [new("bolas", "bolas", 2, "rope", 2), new("glass", "glasstrap", 1, "scrap", 2), new("snare", "snare", 1, "planks", 2), new("caltrops", "caltrops", 2, "scrap", 2, 1)],
             _ => [],
         };
 

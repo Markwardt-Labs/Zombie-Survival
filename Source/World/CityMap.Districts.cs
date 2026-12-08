@@ -230,6 +230,7 @@ public sealed partial class CityMap
         {
             ZoneInfo tunnel = Zones[TunnelBase + i];
             DistrictDressing.Tunnel(this, tunnel, SeededRandom.From(Seed, 9, tunnel.Id));
+            DistrictDressing.TunnelMore(tunnel, SeededRandom.From(Seed, 9100, tunnel.Id));
         }
     }
 

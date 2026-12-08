@@ -104,7 +104,7 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
     [Test]
     public void EveryTreeIsSound()
     {
-        DialogueCatalog.All.Count.ShouldBe(38);
+        DialogueCatalog.All.Count.ShouldBe(43);
         foreach (DialogueTree tree in DialogueCatalog.All.Values)
         {
             tree.Validate().ShouldBeEmpty(tree.Id);

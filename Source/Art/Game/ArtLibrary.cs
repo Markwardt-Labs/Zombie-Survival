@@ -67,20 +67,20 @@ public static class ArtLibrary
         }
     }
 
-    /// <summary>Returns the four skies (night, dawn, day, dusk) behind a district: the shared backdrop and clouds with the skyline shapes of the district. Midtown and Downtown use the shared skyline. Main thread only.</summary>
+    /// <summary>Returns the four skies (night, dawn, day, dusk) behind a district: the shared backdrop (gradient, stars, sun and moon) with the skyline shapes, far horizon with smoke and cloud forms of the district. Main thread only.</summary>
     public static SkyLayers[] Skies(District district)
     {
-        if (district is District.Midtown or District.Downtown)
-        {
-            return Ground.Skies;
-        }
-
         if (!districtSkies.TryGetValue(district, out SkyLayers[]? skies))
         {
             using (StartupTrace.Begin($"art skyline {district}"))
             {
                 Image[][] images = SkylinePaint(district).Value;
-                skies = [.. Ground.Skies.Select((sky, i) => sky with { Skyline = [.. images[i].Select(image => (Texture2D)ImageTexture.CreateFromImage(image))] })];
+                skies = [.. Ground.Skies.Select((sky, i) => sky with
+                {
+                    Skyline = [.. images[i].Take(3).Select(image => (Texture2D)ImageTexture.CreateFromImage(image))],
+                    Horizon = ImageTexture.CreateFromImage(images[i][3]),
+                    Clouds = ImageTexture.CreateFromImage(images[i][4]),
+                })];
             }
 
             districtSkies[district] = skies;
@@ -89,17 +89,12 @@ public static class ArtLibrary
         return skies;
     }
 
-    /// <summary>Starts painting the skyline of a district in the background; <see cref="Skies"/> then waits for it. Safe on any thread.</summary>
+    /// <summary>Starts painting the skyline, horizon and clouds of a district in the background; <see cref="Skies"/> then waits for it. Safe on any thread.</summary>
     public static void PrepareSkies(District district)
-    {
-        if (district is not (District.Midtown or District.Downtown))
-        {
-            Task.Run(() => SkylinePaint(district).Value);
-        }
-    }
+        => Task.Run(() => SkylinePaint(district).Value);
 
     private static Lazy<Image[][]> SkylinePaint(District district)
-        => skylineJobs.GetOrAdd(district, d => new Lazy<Image[][]>(() => [.. Enum.GetValues<SkyPhase>().Select(phase => GroundSky.SkylineLayers(1, phase, d))]));
+        => skylineJobs.GetOrAdd(district, d => new Lazy<Image[][]>(() => [.. Enum.GetValues<SkyPhase>().Select(phase => GroundSky.DistrictSky(1, phase, d))]));
 
     /// <summary>Starts painting the ground textures in the background.</summary>
     public static void PrepareGround()
@@ -366,7 +361,7 @@ public static class ArtLibrary
                 SurvivorLook.HairColors[look.HairColor % SurvivorLook.HairColors.Length],
                 SurvivorLook.Skins[look.Skin % SurvivorLook.Skins.Length],
                 look.Female) with
-            { Headwear = look.Headwear, Accessory = look.Accessory, Helmet = look.Helmet, Vest = look.Vest, Pack = look.Pack, Seed = look.Shirt * 31 + look.Pant };
+            { Headwear = look.Headwear, Accessory = look.Accessory, Helmet = look.Helmet, Vest = look.Vest, Pack = look.Pack, Beard = look.Beard, Seed = look.Shirt * 31 + look.Pant };
             return Traced($"art survivor {weapon}", () => FigureSheet.Paint(figure, Enum.Parse<FigureWeapon>(weapon.ToString())));
         }
     );

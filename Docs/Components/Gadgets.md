@@ -32,3 +32,7 @@ Bear trap, spike trap, wind-up alarm and tripwire are placed at the player's fee
 ## Prewarm
 
 `ArtPrewarm` has the zombie sprite sheets (every kind and look), the survivor sheets per weapon style and the views of nearby zones ready after the loading screen is gone. The sheets and the art of a room are painted on worker threads, three pieces at a time (`PrewarmQueue`); the main thread only makes textures and builds views, within 4 ms per frame, and leaves a frame alone when the last one was over 50 ms. Actors that need a sheet that is not ready (`ActorSprite.ShowSurvivor`, `ShowZombie`, `ShowHostile`) paint it in the background and show it when it arrives instead of stalling a frame. `--noprewarm` turns it off and `-- --auto=prewarm` prints the worst frame times with and without it.
+
+## Fourth wave traps
+
+Glass trap (kind 6: 8 damage, holds a zombie 1.5 s and leaves a cut that bleeds 2.5 a second for 6 s) and fire trap (kind 7: a jar of fuel breaks into a short fire patch, shorter in rain). The Trap Shed project raises the limit from six to eight traps per player (`ProjectGoods.TrapLimit`).

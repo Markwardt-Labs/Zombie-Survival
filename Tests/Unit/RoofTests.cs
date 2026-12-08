@@ -256,4 +256,16 @@ public class RoofTests(Node testScene) : TestClass(testScene)
 
     private static string Signature(CityMap map)
         => string.Join("|", map.Buildings.Where(b => b.HasRoof).Select(b => $"{b.Id}:{b.Roof}:{b.RoofAccess}:{string.Join(",", map.Zones[b.Roof].StreetProps.Select(p => $"{p.Id}@{p.Position.X:0},{p.Position.Y:0}"))}:{string.Join(",", map.Zones[b.Roof].Gates.Select(g => $"{g.Kind}{g.Position:0}"))}"));
+
+    [Test]
+    public void NoFacadeIsTallerThanTheZoneShowsAboveTheBuildingLine()
+    {
+        foreach (BuildingKind kind in Enum.GetValues<BuildingKind>().Where(k => !Landmarks.Is(k) && (FacadeVariety.RoofShapesOf(k).Length > 0 || k is BuildingKind.Highrise or BuildingKind.Tenement)))
+        {
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                FacadePainter.Render(new FacadeSpec { Kind = kind, Seed = seed * 977, Width = FacadePainter.WidthRange(kind).Y, Ruin = seed % 4 }).H.ShouldBeLessThanOrEqualTo(CityMap.BaseY, $"{kind} {seed}");
+            }
+        }
+    }
 }

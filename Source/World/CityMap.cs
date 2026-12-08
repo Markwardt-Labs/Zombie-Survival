@@ -600,6 +600,8 @@ public sealed partial class CityMap
         float limit = street.Id == 0 ? Manor.SpanX0 - 40 : street.Width;
         StreetVariety.Apply(street, SeededRandom.From(Seed, 14, street.Id), KeepClear(street), limit);
         StreetSetPieces.Apply(street, SeededRandom.From(Seed, 6100, street.Id), KeepClear(street), limit);
+        StreetSetPieces.ApplyMore(street, SeededRandom.From(Seed, 6200, street.Id), KeepClear(street), limit);
+        StreetSetPieces.Guarantee(street, SeededRandom.From(Seed, 6300, street.Id), KeepClear(street), limit);
     }
 
     private void PlaceProps(SeededRandom random, ZoneInfo street)

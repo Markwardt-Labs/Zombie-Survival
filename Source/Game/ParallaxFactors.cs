@@ -9,6 +9,9 @@ public static class ParallaxFactors
     /// <summary>Gets the factor of the clouds, which drift very slightly.</summary>
     public static readonly float Clouds = 0.03f;
 
+    /// <summary>Gets the factor of the far horizon (hills, ridge, sea line, far towers and smoke columns), between the clouds and the nearest painted skyline rank.</summary>
+    public static readonly float Horizon = 0.045f;
+
     /// <summary>Gets the factors of the painted distant skyline ranks, far to near.</summary>
     public static readonly float[] Skyline = [0.06f, 0.12f, 0.18f];
 

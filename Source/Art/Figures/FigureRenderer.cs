@@ -585,7 +585,7 @@ internal sealed partial class FigureRenderer
     private void DrawHairBack(FigureBuffer b, FigurePose pose, FigureLayout l)
     {
         int style = look.HairStyle;
-        if (style is not (2 or 3 or 6 or 7))
+        if (style is not (2 or 3 or 6 or 7 or 10 or 11 or 12 or 13))
         {
             return;
         }
@@ -604,6 +604,33 @@ internal sealed partial class FigureRenderer
         {
             Vector2 bun = W(-3.6f * s, -5.6f * s);
             b.Capsule(bun, bun, 2.2f * s, 2.2f * s, (t, w) => (w < -0.3f) ? hair.Shadowed(0.15f) : hair);
+        }
+        else if (style == 10)
+        {
+            Vector2 puff = W(-3.4f * s, -1.4f * s);
+            b.Capsule(puff, puff, 3.1f * s, 3.1f * s, (t, w) => w < -0.3f ? hair.Shadowed(0.18f) : hair);
+        }
+        else if (style == 11)
+        {
+            Vector2 near = W(-3.6f * s, -1.2f * s);
+            Vector2 far = W(-1.4f * s, -2.4f * s);
+            Color tie = new(0.86f, 0.3f, 0.36f);
+            b.Capsule(far, W((-3.2f - (pose.HairSwing * 0.8f)) * s, 7f * s), 1.9f * s, 1.1f * s, (t, w) => hair.Shadowed(0.14f));
+            b.Capsule(near, W((-7.2f - (pose.HairSwing * 1.4f)) * s, 5.2f * s), 1.9f * s, 1.1f * s, (t, w) => hair);
+            b.Capsule(near, near, 0.9f, 0.9f, (t, w) => tie);
+            b.Capsule(far, far, 0.9f, 0.9f, (t, w) => tie);
+        }
+        else if (style == 12)
+        {
+            Vector2 tie = W(-3.4f * s, -1.4f * s);
+            Vector2 end = W((-5.2f - (pose.HairSwing * 1.4f)) * s, 8.6f * s);
+            Color band = look.Shirt.Shadowed(0.1f).Lightened(0.2f);
+            b.Capsule(tie, end, 1.7f * s, 1.3f * s, (t, w) => t > 0.9f ? band : ((int)(t * 13f) & 1) == 0 ? hair.Shadowed(0.22f) : hair.Lightened(0.06f));
+        }
+        else if (style == 13)
+        {
+            Vector2 end = W((-4.6f - (pose.HairSwing * 1.2f)) * s, 5.4f * s);
+            b.Capsule(W(-3f * s, -2f * s), end, 2.6f * s, 1.9f * s, (t, w) => t > 0.6f && ((int)((t * 14f) + (w * 4f)) % 3 == 0) ? hair.Shadowed(0.22f) : hair);
         }
         else if (style == 2)
         {
@@ -690,6 +717,7 @@ internal sealed partial class FigureRenderer
 
         b.End(0.3f);
 
+        DrawBeard(b, tilt, c, hs);
         Vector2 eye = W(2.1f, -0.1f);
         Vector2 ear = W(-1.1f, 0.6f);
         b.Stamp(ear, SkinShadow(0.3f));
@@ -783,9 +811,16 @@ internal sealed partial class FigureRenderer
 
     private static float Sq(float v) => v * v;
 
+    // Hair that stands up from the head (pompadour, afro) is flattened to short or curly hair under a hat, so the crown never pokes through it.
+    private bool HatWorn
+        => look.Headwear > 0 || look.Helmet > 0 || look.Accessory is 2 or 3 or 5 or 7 or 8 or 9 or 11 or 12 or 13 or 15 or 16 or 17 or 18 or 19 or 20;
+
+    private int FrontStyle()
+        => HatWorn ? look.HairStyle switch { 9 => 1, 10 => 5, _ => look.HairStyle } : look.HairStyle;
+
     private void DrawHairFront(FigureBuffer b, float tilt, Vector2 c, float hs, Func<float, float, Vector2> w)
     {
-        int style = look.HairStyle;
+        int style = FrontStyle();
         if (style == 0)
         {
             return;
@@ -833,7 +868,8 @@ internal sealed partial class FigureRenderer
     private bool HairCovers(int style, float u, float v, out bool shaved)
     {
         shaved = false;
-        float expand = style == 5 ? 1.9f : 0.9f;
+        bool round = style is 5 or 10;
+        float expand = style switch { 5 => 1.9f, 10 => 2.7f, 8 => 0.3f, _ => 0.9f };
         float cx = -0.6f;
         float cy = -0.7f;
         float rx = 4.5f + expand;
@@ -841,10 +877,10 @@ internal sealed partial class FigureRenderer
         float dx = u - cx;
         float dy = v - cy;
         bool inside;
-        if (style == 5)
+        if (round)
         {
             float theta = MathF.Atan2(dy, dx);
-            float bump = 1f + (0.1f * MathF.Sin(theta * 6f));
+            float bump = 1f + ((style == 10 ? 0.07f : 0.1f) * MathF.Sin(theta * 6f));
             inside = Sq(dx / (rx * bump)) + Sq(dy / (ry * bump)) <= 1f;
         }
         else
@@ -852,8 +888,20 @@ internal sealed partial class FigureRenderer
             inside = Sq(dx / rx) + Sq(dy / ry) <= 1f;
         }
 
-        float bottom = u > 0.9f ? (style == 5 ? -1.9f : -2.5f) : u > -1.2f ? (style == 5 ? -0.2f : -0.8f) : (style == 5 ? 2.6f : 2.2f);
+        float bottom = u > 0.9f ? (round ? -1.9f : -2.5f) : u > -1.2f ? (round ? -0.2f : -0.8f) : (round ? 2.6f : 2.2f);
+        if (style == 8)
+        {
+            bottom -= 0.5f;
+        }
+
         bool cap = inside && v < bottom;
+        if (style == 9)
+        {
+            bool quiff = Sq((u - 1.2f) / 3.4f) + Sq((v + 7f) / 2.9f) <= 1f;
+            bool curl = Sq((u - 3.8f) / 2.1f) + Sq((v + 4.6f) / 1.5f) <= 1f;
+            return cap || ((quiff || curl) && v < -2.6f);
+        }
+
         if (style == 4)
         {
             bool crestZone = u > -3.9f && u < 2.7f;

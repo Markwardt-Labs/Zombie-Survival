@@ -9,7 +9,7 @@ public partial class AutoPilot
         world.Lighting.Cycle.Set(float.Parse(arguments.GetValueOrDefault("hour", "12"), System.Globalization.CultureInfo.InvariantCulture));
         world.Lighting.DebugFreezeClock = true;
         int per = int.Parse(arguments.GetValueOrDefault("per", "3"), System.Globalization.CultureInfo.InvariantCulture);
-        HashSet<string> mine = [.. StreetPropCatalog.ThirdIds.Except(["utility_pole", "sandwich_board", "shopping_carts", "vending_pair", "water_fountain"])];
+        HashSet<string> mine = [.. StreetPropCatalog.FourthIds.Except(["fallen_cables", "drip_decal", "tunnel_graffiti", "pipe_bundle", "subway_car", "subway_car_open", "underpass_flood"]).Concat(StreetPropCatalog.ThirdIds.Except(["utility_pole", "sandwich_board", "shopping_carts", "vending_pair", "water_fountain"]))];
         foreach (District district in Enum.GetValues<District>())
         {
             int shots = 0;
@@ -24,7 +24,7 @@ public partial class AutoPilot
                     }
                 }
 
-                GD.Print($"setpieces {district} street {street.Id}: {centers.Count} clusters");
+                GD.Print($"setpieces {district} street {street.Id}: {centers.Count} clusters ({string.Join(", ", street.SetPieces)})");
                 world.DebugClearZone(street.Id);
                 foreach (float x in centers)
                 {

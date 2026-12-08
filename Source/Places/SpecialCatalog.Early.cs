@@ -16,7 +16,7 @@ public static partial class SpecialCatalog
             Service = SpecialService.Cook,
             Noun = "cook",
             Summary = "Cooks hot meals that keep you going for a while.",
-            Character = new SpecialCharacter("Odessa", "Cook", "Feeds everyone who comes in, and counts the spoons afterwards.", DialogueTone.Friendly, Look(true, 5, 7, 0, 2, 1, vest: 13), new PlaceVoice
+            Character = new SpecialCharacter("Odessa", "Cook", "Feeds everyone who comes in, and counts the spoons afterwards.", DialogueTone.Friendly, Look(true, 5, 7, 0, 2, 1, accessory: 18, vest: 13), new PlaceVoice
             {
                 First = "Come in, come in, wipe your boots. I am Odessa and this is my kitchen. Nobody leaves it hungry, and nobody leaves it for free.",
                 Back = "{player}! Sit. I kept the pot warm, which in this economy is a kind of miracle.",
@@ -41,7 +41,7 @@ public static partial class SpecialCatalog
             Service = SpecialService.Farmer,
             Noun = "seed keeper",
             Summary = "Sells food and foraging gear and teaches what grows wild.",
-            Character = new SpecialCharacter("Tobias", "Seed keeper", "Talks to plants more kindly than to people.", DialogueTone.Gentle, Look(false, 1, 1, 5, 11, 4, accessory: 7, vest: 17), new PlaceVoice
+            Character = new SpecialCharacter("Tobias", "Seed keeper", "Talks to plants more kindly than to people.", DialogueTone.Gentle, Look(false, 1, 1, 5, 11, 4, accessory: 7, vest: 17, pack: 5, beard: 4), new PlaceVoice
             {
                 First = "Oh. Visitors. Mind the sacks, there are seeds in them and I have counted every one. I am Tobias Reed. What can I grow for you?",
                 Back = "Back again, {player}. The beans came up, I will have you know. Against all odds.",
@@ -66,7 +66,7 @@ public static partial class SpecialCatalog
             Service = SpecialService.Barkeep,
             Noun = "barkeep",
             Summary = "Rumours, a cheap drink and dice that cost a tenth of the stake.",
-            Character = new SpecialCharacter("Dutch", "Barkeep", "Laughs loudest when it is most dangerous.", DialogueTone.Funny, Look(false, 2, 0, 5, 4, 3, vest: 26), new PlaceVoice
+            Character = new SpecialCharacter("Dutch", "Barkeep", "Laughs loudest when it is most dangerous.", DialogueTone.Funny, Look(false, 2, 8, 5, 4, 3, vest: 26, beard: 5), new PlaceVoice
             {
                 First = "Well, look who walked in with a pulse. I am Dutch, this is the Last Round, and the last round is still on the house if you bring a story.",
                 Back = "{player}! My favourite living customer. Pull up a stool, it is the only furniture I have not burned.",
@@ -91,7 +91,7 @@ public static partial class SpecialCatalog
             Service = SpecialService.Gunsmith,
             Noun = "gunsmith",
             Summary = "Fits weapon mods without a base, repairs weapons, sells ammunition.",
-            Character = new SpecialCharacter("Ines", "Gunsmith", "Never sits with their back to a door.", DialogueTone.Practical, Look(true, 3, 3, 0, 6, 3, accessory: 1, vest: 14), new PlaceVoice
+            Character = new SpecialCharacter("Ines", "Gunsmith", "Never sits with their back to a door.", DialogueTone.Practical, Look(true, 3, 11, 0, 6, 3, accessory: 1, vest: 14, pack: 4), new PlaceVoice
             {
                 First = "Hands where I can see them, and not on the stock. I am Ines Calloway. If it shoots, swings or breaks, I can fix it, fit it or tell you to throw it away.",
                 Back = "{player}. Good. Put the weapon on the bench, not on the floor, and tell me what is wrong with it.",
@@ -116,7 +116,7 @@ public static partial class SpecialCatalog
             Service = SpecialService.Doctor,
             Noun = "doctor",
             Summary = "Heals injuries, cures sickness, sells medicine.",
-            Character = new SpecialCharacter("Dr. Okafor", "Street doctor", "Hasn't slept properly in weeks.", DialogueTone.Grim, Look(false, 6, 0, 0, 5, 3, accessory: 6, vest: 15), new PlaceVoice
+            Character = new SpecialCharacter("Dr. Okafor", "Street doctor", "Hasn't slept properly in weeks.", DialogueTone.Grim, Look(false, 6, 0, 0, 5, 3, accessory: 6, vest: 15, pack: 4, beard: 1), new PlaceVoice
             {
                 First = "Sit down. No, there. Let me see the arm. I am Doctor Okafor and this clinic is free, which is a polite way of saying I have no way to charge you.",
                 Back = "{player}. Good, you are upright. That is half my day's work done already. What hurts?",
@@ -141,7 +141,7 @@ public static partial class SpecialCatalog
             Service = SpecialService.Tailor,
             Noun = "tailor",
             Summary = "Mends worn armor and sells light armor.",
-            Character = new SpecialCharacter("Lucille", "Tailor", "Keeps a notebook of every street they have crossed.", DialogueTone.Practical, Look(true, 1, 2, 5, 12, 5, vest: 25), new PlaceVoice
+            Character = new SpecialCharacter("Lucille", "Tailor", "Keeps a notebook of every street they have crossed.", DialogueTone.Practical, Look(true, 1, 12, 5, 12, 5, accessory: 17, vest: 25), new PlaceVoice
             {
                 First = "Stand still, I need your shoulders. I am Lucille Marchetti, and I can see from here that your jacket has had a hard life.",
                 Back = "{player}. Turn around. Hm. Somebody tried to bite you again. I will fix it.",
@@ -166,7 +166,7 @@ public static partial class SpecialCatalog
             Service = SpecialService.Librarian,
             Noun = "librarian",
             Summary = "Gives lessons in the skills and lends books that explain the game.",
-            Character = new SpecialCharacter("Edmund", "Professor", "Whistles old songs and gets shushed for it.", DialogueTone.Funny, Look(false, 3, 1, 5, 10, 1, accessory: 6, vest: 16), new PlaceVoice
+            Character = new SpecialCharacter("Edmund", "Professor", "Whistles old songs and gets shushed for it.", DialogueTone.Funny, Look(false, 3, 1, 5, 10, 1, accessory: 6, vest: 16, pack: 4, beard: 2), new PlaceVoice
             {
                 First = "Ah, a reader! Or at least a person. I am Professor Edmund Hale, and this is the last functioning institution of learning within, oh, I would say a mile.",
                 Back = "{player}, welcome back. I saved you the good chair. It has only one broken leg.",
@@ -192,7 +192,7 @@ public static partial class SpecialCatalog
             Noun = "radio operator",
             Summary = "Sells intel: where the survivors, caches and sources are.",
             Rule = new SpecialRule(FromDay: 1, Trust: 0),
-            Character = new SpecialCharacter("Sparks", "Radio operator", "Hums quietly when nervous.", DialogueTone.Jumpy, Look(true, 4, 5, 2, 8, 7, accessory: 10), new PlaceVoice
+            Character = new SpecialCharacter("Sparks", "Radio operator", "Hums quietly when nervous.", DialogueTone.Jumpy, Look(true, 4, 10, 2, 8, 7, accessory: 10, vest: 40), new PlaceVoice
             {
                 First = "Keep your voice down, the mic is hot. Sparks. That is the name on the frequency, anyway. I listen so you do not have to.",
                 Back = "{player}, copy that. You came back. Channel four is quiet today, which means somebody is thinking.",
@@ -217,7 +217,7 @@ public static partial class SpecialCatalog
             Service = SpecialService.Cartographer,
             Noun = "cartographer",
             Summary = "Sells hand drawn map fragments and points to rooms nobody searched.",
-            Character = new SpecialCharacter("Yasmin", "Cartographer", "Keeps a notebook of every street they have crossed.", DialogueTone.Practical, Look(true, 3, 6, 1, 1, 0, vest: 24), new PlaceVoice
+            Character = new SpecialCharacter("Yasmin", "Cartographer", "Keeps a notebook of every street they have crossed.", DialogueTone.Practical, Look(true, 3, 6, 1, 1, 0, vest: 24, pack: 4), new PlaceVoice
             {
                 First = "Do not step on the floor, it is the Third Avenue block. I am Yasmin. I draw what is here, as it is now, not as it was on the tourist map.",
                 Back = "{player}, you are back, and you are in one piece. Good. Your last route is on the wall, if you want to see how you looked from above.",
@@ -243,7 +243,7 @@ public static partial class SpecialCatalog
             Noun = "fence",
             Summary = "Buys valuables and keeps a short stock of odd gear.",
             Rule = new SpecialRule(FromDay: 1, Trust: 0),
-            Character = new SpecialCharacter("Slim", "Fence", "Distrusts strangers, but not for long.", DialogueTone.Grim, Look(false, 0, 4, 1, 6, 3, headwear: 2, vest: 21), new PlaceVoice
+            Character = new SpecialCharacter("Slim", "Fence", "Distrusts strangers, but not for long.", DialogueTone.Grim, Look(false, 0, 4, 1, 6, 3, accessory: 16, vest: 21, pack: 3, beard: 1), new PlaceVoice
             {
                 First = "Door. Shut it. Quietly. They call me Slim. I buy things people should not have found, and I sell things they should not need.",
                 Back = "{player}. You are still breathing. That is good for business. Show me what you carry.",

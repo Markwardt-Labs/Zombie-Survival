@@ -32,7 +32,9 @@ internal static partial class DialogueModules
             .Choice("Strangers on the road.", "lore.strangers")
             .Choice("How the base keeps its hours.", "lore.hours", when: Req.BaseSet)
             .Choice("What people say about us.", "lore.renown", when: Req.StandingAtLeast(StandingTier.Known))
+            .Choice("Still more.", "lore.deep")
             .Choice("Back", "lore.more");
+        AddLoreDeep(b);
         AddLoreNode(b, "lore.bedroll", "A bedroll is a bed you carry. Roll it out where nothing awake is near, rest on it for a third of your health and your breath, and you wake there after the next time you fall. A zombie that finds it tears it apart, so lay it in a corner of a room, not in the open.", [
             (Req.Has("bedroll"), "Good, you carry one. Lay it in a room with a door you can brace. The street is a poor place to sleep."),
             (Req.Night, "Rolled out at night it is a rest and a hiding place in one. Just keep the lamp low.")]);

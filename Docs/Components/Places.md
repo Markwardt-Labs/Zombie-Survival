@@ -1,6 +1,6 @@
 # Special locations
 
-Seventeen shops, clinics and halls that each hold one unique character with a service. They are fixed by the seed, are always peaceful and use the dialogue system for every deal.
+Twenty-two shops, clinics and halls that each hold one unique character with a service. They are fixed by the seed, are always peaceful and use the dialogue system for every deal.
 
 ## Data (`Source/Places/`, no engine state)
 
@@ -37,3 +37,7 @@ The 17 place characters use the garment vests and accessories of `SurvivorLook` 
 ## Named weapons
 
 Eleven named weapons (`ItemCatalogLegendary`, `LegendaryRules`) are found only in five keepers' gifts (The Marshal's Revolver at the post, Dolores at the hall, Calloway's Deer Rifle at the arms dealer, Odessa's Cleaver at the kitchen, Ferryman's Hook at the ferry), in a hidden stash of Downtown or Old Town (half the time, once per world), or as the drop of a guardian brute, soldier, warden or revenant (once per world, `LivingData.Legendary`). They are better than the plain weapon they grew from by a little and are not in loot or trade.
+
+## Fourth wave
+
+Five more places (ids 17 to 21, 22 in all, each with its own `SpecialService`): Wren's Fletching Shed (suburbs, bowyer: arrows, throwing knives, a bow for a friend, mends weapons with rope), Odalys Bitterleaf Apothecary (medical, herbalist: a cup against sickness for two herbs once a day, teas, iodine, clotting powder for a friend), Ferro and Daughter Cutlery (industrial, cutler: knives, a whetstone, three repairs a day), The Warm Cup (midtown, tea seller: a hot cup for a water, heals a little and steadies the hands, cocoa and soup to go) and The Net Loft (waterfront, trapper: bolas, glass traps, snares, caltrops for a friend). `DialogueModules.AddFourthService` holds their counters; they use the same planner stream, greetings, margins and daily caps as the others.

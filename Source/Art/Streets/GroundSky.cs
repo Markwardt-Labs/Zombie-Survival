@@ -188,6 +188,13 @@ internal static class GroundSky
         return [.. skyline.Select(layer => Image.CreateFromData(w, h, false, Image.Format.Rgba8, layer))];
     }
 
+    /// <summary>Paints everything a district adds to the shared sky for a time of day: the three skyline ranks, then the far horizon with its smoke and the cloud layer with the clouds of the district.</summary>
+    public static Image[] DistrictSky(int seed, SkyPhase phase, District district)
+    {
+        SkyStyle style = SkyStyle.For(phase);
+        return [.. SkylineLayers(seed, phase, district), SkyHorizon.Paint(seed, style, district), SkyClouds.Paint(seed, style, district)];
+    }
+
     private static readonly float[][] styleWeights =
     [
         // 0 plain, 1 step, 2 slope, 3 ragged, 4 antenna, 5 vent, 6 mast, 7 dome, 8 crane, 9 tank, 10 setback, 11 stack, 12 gable, 13 spire, 14 ship masts, 15 hangar, 16 hospital cross, 17 tall stack

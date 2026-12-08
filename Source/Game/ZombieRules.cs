@@ -36,6 +36,20 @@ public static class ZombieRules
     /// <summary>The seconds between two spits of a spitter.</summary>
     public static readonly float SpitInterval = 3.6f;
 
+    /// <summary>The seconds between two howls of a howler that is hunting someone.</summary>
+    public static readonly float HowlInterval = 11f;
+
+    /// <summary>How far a howler's cry carries, in pixels.</summary>
+    public static readonly float HowlRadius = 780f;
+
+    /// <summary>Returns how far the cry of a kind carries: a screamer's cry, a howler's much further.</summary>
+    public static float CryRadius(ZombieKind kind)
+        => kind == ZombieKind.Howler ? HowlRadius : ZombieActor.ScreamRadius;
+
+    /// <summary>Returns whether a kind cries out again and again while it hunts.</summary>
+    public static bool Howls(ZombieKind kind)
+        => kind == ZombieKind.Howler;
+
     /// <summary>Gets the door damage from which a hit sounds like a sledge instead of a fist.</summary>
     public static readonly float SledgeDamage = 25f;
 

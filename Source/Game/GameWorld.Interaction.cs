@@ -463,7 +463,7 @@ public partial class GameWorld
         }
 
         ItemDef def = stack.Def;
-        if (TryUseTradeItem(def, slot) || TryUseCombatItem(def, slot) || TryUseForageItem(def, slot) || TryUseFieldItem(def, slot))
+        if (TryUseTradeItem(def, slot) || TryUseCombatItem(def, slot) || TryUseForageItem(def, slot) || TryUseFieldItem(def, slot) || TryUseFourthItem(def, slot))
         {
             return;
         }
@@ -480,7 +480,7 @@ public partial class GameWorld
         }
         else if (def.IsUsable)
         {
-            if (def.Heal > 0 && Local.Health >= MaxHealthNow && def.Stamina <= 0)
+            if (def.Heal > 0 && Local.Health >= MaxHealthNow && def.Stamina <= 0 && !(Vitals.Bleeding && VitalRules.StopsBleeding(def.Id)))
             {
                 return;
             }
@@ -489,8 +489,8 @@ public partial class GameWorld
             ApplyUseEffects(def.Id);
             int medicine = Skills.Level(SkillKind.Medicine);
             Local.Heal(def.Heal * Campaign.HealMultiplier * Illness.HealFactor * SkillRules.Heal(medicine) * GearRules.FoodHeal(def.Id, Local.Bag.CountOf));
-            Local.Stamina = Math.Min(PlayerActor.MaxStamina, Local.Stamina + def.Stamina + (def.Kind == ItemKind.Medicine ? SkillRules.MedicineStamina(medicine) : 0f));
-            PlaySound(def.Kind == ItemKind.Medicine ? "bandage" : "pickup", Local.Position, Local.Zone, 0.6f);
+            Local.Stamina = Math.Min(PlayerActor.MaxStamina, Local.Stamina + (def.Stamina * WeatherRules.StaminaUse(eventKind, def.Id)) + (def.Kind == ItemKind.Medicine ? SkillRules.MedicineStamina(medicine) : 0f));
+            PlaySound(UseSound(def), Local.Position, Local.Zone, 0.6f);
             if (def.Kind == ItemKind.Medicine)
             {
                 GrantXp(SkillKind.Medicine, SkillRules.MedicineXp);

@@ -97,6 +97,31 @@ public static class PlaceGreetings
             "You are back. The strings told me, but only a little.",
             "You are one of the threads now, {player}. Careful where you pull.",
             "The sirens will sound once more, {player}. When they do, the whole district will turn toward the tower. I have seen it, and I have not seen what happens after."),
+        ["fletcher"] = new(
+            "Quiet, please, the shafts are drying. I am Wren, and I will not shoot at anyone who knocks first.",
+            "Back again? The string is yours when you want it. I only ask that you bring the shaft home.",
+            "You hold a bow like you mean it, {player}. The old watch used to run its drills on this lane, you know.",
+            "I kept the watch's last roster behind the quiver, {player}. Eleven names. I read them at dusk and I draw a line under whoever did not come back."),
+        ["bitterleaf"] = new(
+            "Come in, mind the drying rack. I am Odalys. You look like you slept badly, and I do not mean that as an insult.",
+            "You again. Good. Let me see your tongue. Hm. Drink more water, eat something green.",
+            "You listen to me more than most, {player}. The watch doctor used to buy willow from me before the sirens went quiet.",
+            "I will tell you something, {player}. The night the sirens failed, the watch doctor came here for the last of the bark. He said it was a drill. He cried while he said it."),
+        ["cutlery"] = new(
+            "Do not touch the wheel. I am Ferro, and I am not in a mood to be charming.",
+            "Back? Show me the edge. Hm. Better than last time. Do not make me say it twice.",
+            "You treat a blade well, {player}. The old watch had its knives ground here, every autumn, without being asked twice.",
+            "The watch captain wore one of mine, {player}. I made it on the night the sirens failed. He never drew it. I think he was the only one who did not need to."),
+        ["teahouse"] = new(
+            "Welcome, welcome, shake off the cold. I am Juno, and the kettle is on, and so is the lamp, as you can see.",
+            "Look who is back! Sit, I put the good cup by for you. It has a chip, but it keeps the heat.",
+            "You feel like a regular, {player}. The old watch used to take its tea here, standing, before the night shift.",
+            "I will tell you what I have never told anyone, {player}. On the night the sirens failed, the whole watch came here and drank in silence. One of them left a cup full. I have never poured it out."),
+        ["netloft"] = new(
+            "Step over the line, not on it. I am Tam. You look like you have never set a trap in your life.",
+            "Back with your feet still on the ground. Good. Most do not come back, or come back with someone else's boots.",
+            "You walk lightly, {player}. The watch hired me once to string a net across the harbor road on the night the sirens failed. It held the first ones for an hour.",
+            "I will tell you where the net went, {player}. It went to the tower, to catch what the sirens could not. They say it is still there. I say nobody has gone to look."),
     };
 
     /// <summary>Gets the keys of the places that have extra greetings.</summary>

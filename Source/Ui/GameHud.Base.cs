@@ -85,7 +85,7 @@ public partial class GameHud
     private Control BuildResearch()
     {
         CampaignState campaign = world.Campaign;
-        VBoxContainer box = new() { CustomMinimumSize = new Vector2(610, 0) };
+        VBoxContainer box = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(610), 0) };
         box.AddThemeConstantOverride("separation", 4);
         box.AddChild(UiKit.Label(campaign.Powers.Count > 0 ? $"Zombie powers  ({campaign.Powers.Count} researched)" : "Zombie powers", 13, UiKit.Muted));
         string? status = campaign.HasProject(BaseProjects.Laboratory) ? (world.HasSpecialist(Specialist.Scientist) ? (campaign.IsConnected(SourceKind.Labs) ? null : "The Labs source is not connected") : SpecialistCatalog.Needs(Specialist.Scientist)) : "Build the Laboratory first";
@@ -94,7 +94,7 @@ public partial class GameHud
             box.AddChild(UiKit.Label($"Research is not running: {status}.", 11, UiKit.Danger));
         }
 
-        VBoxContainer rows = new() { CustomMinimumSize = new Vector2(590, 0) };
+        VBoxContainer rows = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(590), 0) };
         rows.AddThemeConstantOverride("separation", 3);
         foreach (ZombiePowerDef def in ZombiePowers.All)
         {
@@ -105,11 +105,12 @@ public partial class GameHud
             HBoxContainer line = new();
             line.AddThemeConstantOverride("separation", 6);
             Label name = UiKit.Label(def.Name, 12, known ? new Color(0.6f, 0.95f, 0.6f) : active ? UiKit.Accent : UiKit.Text);
-            name.CustomMinimumSize = new Vector2(150, 0);
+            name.CustomMinimumSize = new Vector2(MenuMetrics.Fit(150), 0);
             name.TooltipText = $"{def.Description}\n{cost}";
             line.AddChild(name);
             Label effect = UiKit.Label(def.Description, 11, UiKit.Muted);
             effect.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+            effect.AutowrapMode = TextServer.AutowrapMode.WordSmart;
             line.AddChild(effect);
             if (known)
             {
@@ -131,11 +132,11 @@ public partial class GameHud
             rows.AddChild(line);
             Label detail = UiKit.Label(known ? "Active for every player." : active ? $"Working: {def.Seconds:0} s of lab time in all." : blocker == null || blocker == "Not enough in the storage" ? $"{cost}. {def.Seconds:0} s of lab time.{(blocker != null ? " " + blocker + "." : string.Empty)}" : $"{blocker}. {cost}", 10, UiKit.Muted);
             detail.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            detail.CustomMinimumSize = new Vector2(580, 0);
+            detail.CustomMinimumSize = new Vector2(MenuMetrics.Fit(570), 0);
             rows.AddChild(detail);
         }
 
-        ScrollContainer scroll = new() { CustomMinimumSize = new Vector2(610, 220), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        ScrollContainer scroll = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(610), 220), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         scroll.AddChild(rows);
         box.AddChild(scroll);
         return box;
@@ -144,9 +145,13 @@ public partial class GameHud
     private Control BuildProjectsAndRecipes()
     {
         CampaignState campaign = world.Campaign;
-        HBoxContainer row = new();
+        bool stacked = MenuMetrics.PageWidth > 0f && MenuMetrics.PageWidth < 620f;
+        float projectWidth = MenuMetrics.Fit(300);
+        float recipeWidth = MenuMetrics.Fit(260);
+        float columnHeight = stacked ? 150f : 230f;
+        BoxContainer row = stacked ? new VBoxContainer() : new HBoxContainer();
         row.AddThemeConstantOverride("separation", 16);
-        VBoxContainer projects = new() { CustomMinimumSize = new Vector2(300, 0) };
+        VBoxContainer projects = new() { CustomMinimumSize = new Vector2(projectWidth, 0) };
         projects.AddThemeConstantOverride("separation", 3);
         projects.AddChild(UiKit.Label("Projects (paid from the storage)", 13, UiKit.Muted));
         foreach (BaseProject project in world.KnownProjects())
@@ -176,12 +181,12 @@ public partial class GameHud
             projects.AddChild(line);
             Label detail = UiKit.Label(built ? project.Description : blocker == null ? cost : $"{blocker}. {cost}", 10, UiKit.Muted);
             detail.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            detail.CustomMinimumSize = new Vector2(300, 0);
+            detail.CustomMinimumSize = new Vector2(projectWidth, 0);
             projects.AddChild(detail);
         }
 
         row.AddChild(projects);
-        VBoxContainer recipes = new() { CustomMinimumSize = new Vector2(260, 0) };
+        VBoxContainer recipes = new() { CustomMinimumSize = new Vector2(recipeWidth, 0) };
         recipes.AddThemeConstantOverride("separation", 3);
         recipes.AddChild(UiKit.Label("Recipes (made from your bag)", 13, UiKit.Muted));
         if (world.IsUnlocked(MenuTab.Crafting))
@@ -208,13 +213,13 @@ public partial class GameHud
             recipes.AddChild(line);
             Label detail = UiKit.Label(blocker == null || blocker == "Missing materials" ? inputs : $"{blocker}. {inputs}", 10, UiKit.Muted);
             detail.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            detail.CustomMinimumSize = new Vector2(260, 0);
+            detail.CustomMinimumSize = new Vector2(recipeWidth, 0);
             recipes.AddChild(detail);
         }
 
-        ScrollContainer scroll = new() { CustomMinimumSize = new Vector2(270, 230), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        ScrollContainer scroll = new() { CustomMinimumSize = new Vector2(recipeWidth + 10f, columnHeight), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         scroll.AddChild(recipes);
-        ScrollContainer projectScroll = new() { CustomMinimumSize = new Vector2(310, 230), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        ScrollContainer projectScroll = new() { CustomMinimumSize = new Vector2(projectWidth + 10f, columnHeight), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         row.RemoveChild(projects);
         projectScroll.AddChild(projects);
         row.AddChild(projectScroll);

@@ -93,7 +93,8 @@ public class ItemCatalogTests(Node testScene) : TestClass(testScene)
         HashSet<string> seen = [];
         foreach (ItemDef def in ItemCatalog.All)
         {
-            PixelCanvas icon = ItemIcons.Icon(def.Id);
+            string iconId = LegendaryRules.IconOf(def.Id);
+            PixelCanvas icon = ItemIcons.Icon(iconId);
             int opaque = 0;
             for (int y = 0; y < icon.Height; y++)
             {
@@ -107,8 +108,11 @@ public class ItemCatalogTests(Node testScene) : TestClass(testScene)
             }
 
             opaque.ShouldBeGreaterThan(30, def.Id);
-            Pixels(def.Id).SequenceEqual(fallback).ShouldBeFalse(def.Id);
-            seen.Add(Convert.ToHexString(Pixels(def.Id))).ShouldBeTrue($"{def.Id} duplicates another icon");
+            Pixels(iconId).SequenceEqual(fallback).ShouldBeFalse(def.Id);
+            if (iconId == def.Id)
+            {
+                seen.Add(Convert.ToHexString(Pixels(def.Id))).ShouldBeTrue($"{def.Id} duplicates another icon");
+            }
         }
     }
 
@@ -140,7 +144,7 @@ public class ItemCatalogTests(Node testScene) : TestClass(testScene)
         }
 
         List<string> missing = [];
-        foreach (ItemDef def in ItemCatalog.All.Where(i => ItemCatalogHeavy.All.All(h => h.Id != i.Id) && ItemCatalogGadgets.All.All(g => g.Id != i.Id) && ItemCatalogTrade.All.All(t => t.Id != i.Id) && ItemCatalogForage.All.All(f => f.Id != i.Id) && !ItemCatalogExpanded.CraftOnly.Contains(i.Id) && !ItemCatalogField.CraftOnly.Contains(i.Id)))
+        foreach (ItemDef def in ItemCatalog.All.Where(i => ItemCatalogHeavy.All.All(h => h.Id != i.Id) && ItemCatalogGadgets.All.All(g => g.Id != i.Id) && ItemCatalogTrade.All.All(t => t.Id != i.Id) && ItemCatalogForage.All.All(f => f.Id != i.Id) && !ItemCatalogExpanded.CraftOnly.Contains(i.Id) && !ItemCatalogField.CraftOnly.Contains(i.Id) && !ItemCatalogFourth.CraftOnly.Contains(i.Id)))
         {
             if (!droppable.Contains(def.Id))
             {

@@ -7,7 +7,7 @@ public sealed partial class SkyBand : Node2D
 
     private readonly float factor;
 
-    private readonly Func<SkyLayers, Texture2D> pick;
+    private readonly Func<SkyLayers, Texture2D?> pick;
 
     private SkyLayers? from;
 
@@ -15,7 +15,7 @@ public sealed partial class SkyBand : Node2D
 
     private float blend;
 
-    public SkyBand(float width, float factor, Func<SkyLayers, Texture2D> pick)
+    public SkyBand(float width, float factor, Func<SkyLayers, Texture2D?> pick)
     {
         this.width = width;
         this.factor = factor;
@@ -48,10 +48,16 @@ public sealed partial class SkyBand : Node2D
 
         // The visible part of the layer is 640 px centred on factor * cameraX; the backdrop origin sits one tile left of the screen so its middle tile is exactly the screen.
         Rect2 area = factor <= 0f ? new Rect2(-960, 0, 1920, 200) : new Rect2(-400, 0, (factor * width) + 800, 200);
-        DrawTextureRect(pick(from), area, true);
-        if (blend > 0.01f && to != from)
+        Texture2D? first = pick(from);
+        if (first != null)
         {
-            DrawTextureRect(pick(to), area, true, new Color(1, 1, 1, blend));
+            DrawTextureRect(first, area, true);
+        }
+
+        Texture2D? second = pick(to);
+        if (blend > 0.01f && to != from && second != null)
+        {
+            DrawTextureRect(second, area, true, new Color(1, 1, 1, blend));
         }
     }
 }

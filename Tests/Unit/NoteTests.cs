@@ -7,12 +7,12 @@ public class NoteTests(Node testScene) : TestClass(testScene)
     private static readonly char enDash = '–';
 
     [Test]
-    public void HundredAndSeventySixDistinctNotesInThreeKinds()
+    public void TwoHundredAndSixDistinctNotesInThreeKinds()
     {
-        NoteCatalog.Count.ShouldBe(176);
-        NoteCatalog.All.Select(n => n.Text).Distinct().Count().ShouldBe(176);
-        NoteCatalog.All.Select(n => n.Title).Distinct().Count().ShouldBe(176);
-        NoteCatalog.All.Select(n => n.Id).Distinct().Count().ShouldBe(176);
+        NoteCatalog.Count.ShouldBe(206);
+        NoteCatalog.All.Select(n => n.Text).Distinct().Count().ShouldBe(206);
+        NoteCatalog.All.Select(n => n.Title).Distinct().Count().ShouldBe(206);
+        NoteCatalog.All.Select(n => n.Id).Distinct().Count().ShouldBe(206);
         NoteCatalog.All.Count(n => n.Kind == NoteKind.Map).ShouldBe(12);
         NoteCatalog.All.Count(n => n.Kind == NoteKind.Hint).ShouldBeGreaterThanOrEqualTo(15);
         NoteCatalog.All.Count(n => n.Kind == NoteKind.Lore).ShouldBeGreaterThanOrEqualTo(25);
@@ -40,7 +40,7 @@ public class NoteTests(Node testScene) : TestClass(testScene)
         NoteCatalog.IdOf(175).ShouldBe("note176");
         NoteCatalog.IndexOf("note01").ShouldBe(0);
         NoteCatalog.IndexOf("note176").ShouldBe(175);
-        NoteCatalog.IndexOf("note177").ShouldBe(-1);
+        NoteCatalog.IndexOf("note207").ShouldBe(-1);
         NoteCatalog.IndexOf("note00").ShouldBe(-1);
         NoteCatalog.IndexOf("notes1").ShouldBe(-1);
         NoteCatalog.IndexOf("bandage").ShouldBe(-1);
@@ -108,9 +108,9 @@ public class NoteTests(Node testScene) : TestClass(testScene)
         book.Add(5);
         NoteCatalog.Fresh(5, book).ShouldBe(6);
         book.Add(6);
-        NoteCatalog.Fresh(175, book).ShouldBe(175);
-        book.Add(175);
-        NoteCatalog.Fresh(175, book).ShouldBe(0);
+        NoteCatalog.Fresh(205, book).ShouldBe(205);
+        book.Add(205);
+        NoteCatalog.Fresh(205, book).ShouldBe(0);
         for (int i = 0; i < NoteCatalog.Count; i++)
         {
             book.Add(i);
@@ -127,7 +127,7 @@ public class NoteTests(Node testScene) : TestClass(testScene)
         book.Add(3).ShouldBeFalse();
         book.Add(50, 17).ShouldBeTrue();
         book.Add(-1).ShouldBeFalse();
-        book.Add(176).ShouldBeFalse();
+        book.Add(206).ShouldBeFalse();
         book.Has(3).ShouldBeTrue();
         book.Has(4).ShouldBeFalse();
         book.Find(50)!.Building.ShouldBe(17);

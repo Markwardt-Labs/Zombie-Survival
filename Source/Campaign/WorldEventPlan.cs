@@ -25,6 +25,23 @@ public static class WorldEventPlan
 
     public static readonly float PowerOutageSeconds = 270f;
 
+    public static readonly float HailSeconds = 120f;
+
+    public static readonly float BrightMoonSeconds = 240f;
+
+    /// <summary>The seconds a car alarm keeps ringing, and how often it rings.</summary>
+    public static readonly float AlarmSeconds = 24f;
+
+    public static readonly float AlarmPulse = 4f;
+
+    /// <summary>How far a car alarm carries, in pixels.</summary>
+    public static readonly float AlarmRadius = 700f;
+
+    /// <summary>How far distant gunfire carries and how long the dead stay drawn to it.</summary>
+    public static readonly float GunfireRadius = 900f;
+
+    public static readonly float GunfireSeconds = 14f;
+
     /// <summary>The most strays a dog pack leaves in the streets at once.</summary>
     public static readonly int MaxPackDogs = 3;
 
@@ -47,6 +64,8 @@ public static class WorldEventPlan
             WorldEventKind.Heatwave => HeatwaveSeconds,
             WorldEventKind.Thunderstorm => ThunderstormSeconds,
             WorldEventKind.PowerOutage => PowerOutageSeconds,
+            WorldEventKind.Hail => HailSeconds,
+            WorldEventKind.BrightMoon => BrightMoonSeconds,
             _ => 0f,
         };
 
@@ -118,7 +137,37 @@ public static class WorldEventPlan
             list.Add((WorldEventKind.LooterBand, 1.3f));
         }
 
+        AddFourth(list, group, district, night);
         return list;
+    }
+
+    private static void AddFourth(List<(WorldEventKind, float)> list, int group, District district, bool night)
+    {
+        if (group < 2)
+        {
+            return;
+        }
+
+        if (!night)
+        {
+            list.Add((WorldEventKind.Hail, 1.1f));
+        }
+        else
+        {
+            list.Add((WorldEventKind.BrightMoon, 1.6f));
+        }
+
+        if (district >= District.Midtown)
+        {
+            list.Add((WorldEventKind.CarAlarm, 1.2f));
+        }
+
+        list.Add((WorldEventKind.GunfireAfar, (night ? 1f : 0.6f) * (district == District.Military ? 2f : 1f)));
+        list.Add((WorldEventKind.RoadsideStash, 1f));
+        if (district >= District.Downtown)
+        {
+            list.Add((WorldEventKind.HowlerCall, night ? 1.6f : 0.9f));
+        }
     }
 
     /// <summary>Picks an event from a list of weights with a roll between zero and one.</summary>
@@ -150,6 +199,8 @@ public static class WorldEventPlan
             WorldEventKind.Storm => 0.7f,
             WorldEventKind.Thunderstorm => 0.6f,
             WorldEventKind.Fog => 0.75f,
+            WorldEventKind.Hail => 0.65f,
+            WorldEventKind.BrightMoon => 1.15f,
             _ => 1f,
         };
 
@@ -173,6 +224,7 @@ public static class WorldEventPlan
             WorldEventKind.Fog => 0.14f,
             WorldEventKind.Thunderstorm => 0.4f,
             WorldEventKind.PowerOutage => 0.2f,
+            WorldEventKind.Hail => 0.2f,
             _ => 0f,
         };
 
@@ -187,16 +239,18 @@ public static class WorldEventPlan
             WorldEventKind.Heatwave => new Color(1f, 0.92f, 0.8f),
             WorldEventKind.Thunderstorm => new Color(0.68f, 0.74f, 0.9f),
             WorldEventKind.PowerOutage => new Color(0.84f, 0.86f, 0.96f),
+            WorldEventKind.Hail => new Color(0.8f, 0.86f, 0.94f),
+            WorldEventKind.BrightMoon => new Color(0.88f, 0.94f, 1f),
             _ => Colors.White,
         };
 
     /// <summary>Returns whether a kind of weather rains.</summary>
     public static bool Rains(WorldEventKind kind)
-        => kind is WorldEventKind.Storm or WorldEventKind.Thunderstorm;
+        => kind is WorldEventKind.Storm or WorldEventKind.Thunderstorm or WorldEventKind.Hail;
 
     /// <summary>Returns whether a kind is weather that tints and darkens the light.</summary>
     public static bool IsWeather(WorldEventKind kind)
-        => kind is WorldEventKind.Storm or WorldEventKind.Blackout or WorldEventKind.ColdSnap or WorldEventKind.Fog or WorldEventKind.Heatwave or WorldEventKind.Thunderstorm or WorldEventKind.PowerOutage;
+        => kind is WorldEventKind.Storm or WorldEventKind.Blackout or WorldEventKind.ColdSnap or WorldEventKind.Fog or WorldEventKind.Heatwave or WorldEventKind.Thunderstorm or WorldEventKind.PowerOutage or WorldEventKind.Hail or WorldEventKind.BrightMoon;
 
     /// <summary>Returns whether the electric fence has power: always, but during a power outage only with a generator at the base.</summary>
     public static bool FencePowered(WorldEventKind kind, bool generator)

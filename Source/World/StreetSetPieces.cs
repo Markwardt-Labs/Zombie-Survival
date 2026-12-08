@@ -5,7 +5,7 @@ namespace Markwardt.ZombieSurvival;
 /// placed after every other prop from their own seeded random so nothing placed earlier moves. A piece is placed whole or not at all: every part must fit the same rules as the variety pass (a free spot off the doors, gates and the walking lane, no overlap with a blocker),
 /// and in Downtown the parts of a piece that stand in the wreck jam replace the wrecks under them and rely on the jam's own blocker.
 /// </summary>
-public static class StreetSetPieces
+public static partial class StreetSetPieces
 {
     /// <summary>The row a part of a set piece stands in.</summary>
     public enum Row
@@ -43,7 +43,7 @@ public static class StreetSetPieces
     private static readonly HashSet<string> clutter = ["debris", "trash_bags", "trash_heap", "boxes_st", "cone", "tire_pile", "crate_pile", "barrels_st", "pallets_st", "fire_barrel", "cart_street", "bike_wreck", "mattress_st", "suitcase_st", "stroller", "bicycle", "trash_can", "car_wreck", "burned_car", "boat_hull", "truck", "car_van", "bench_wood", "bench", "planter", "flower_pots"];
 
     /// <summary>Props that carry painted text, which would read backwards if flipped.</summary>
-    private static readonly HashSet<string> lettered = ["garage_sale_table", "lemonade_stand", "factory_gate", "sandwich_board", "delivery_van", "city_bus", "billboard_ads"];
+    private static readonly HashSet<string> lettered = ["garage_sale_table", "lemonade_stand", "factory_gate", "sandwich_board", "delivery_van", "city_bus", "billboard_ads", "drive_in_sign"];
 
     private static readonly string[] jamWrecks = ["car_wreck", "car_sedan", "car_van", "truck", "burned_car"];
 
@@ -124,15 +124,15 @@ public static class StreetSetPieces
 
     /// <summary>Returns every prop id the pass can place, so tests can check they exist and have painters.</summary>
     public static IEnumerable<string> Ids()
-        => pieces.Values.SelectMany(p => p).SelectMany(p => p.Parts.Select(x => x.Id)).Concat(extras.Values.SelectMany(e => e.Select(x => x.Id))).Distinct();
+        => pieces.Values.Concat(morePieces.Values).SelectMany(p => p).SelectMany(p => p.Parts.Select(x => x.Id)).Concat(extras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(moreExtras.Values.SelectMany(e => e.Select(x => x.Id))).Distinct();
 
     /// <summary>Returns the pieces of a district.</summary>
     public static IReadOnlyList<Piece> PiecesOf(District district)
-        => pieces.GetValueOrDefault(district) ?? [];
+        => [.. pieces.GetValueOrDefault(district) ?? [], .. morePieces.GetValueOrDefault(district) ?? []];
 
     /// <summary>Returns the names of every set piece of every district.</summary>
     public static IEnumerable<string> Names()
-        => pieces.Values.SelectMany(p => p.Select(x => x.Name)).Distinct();
+        => pieces.Values.Concat(morePieces.Values).SelectMany(p => p.Select(x => x.Name)).Distinct();
 
     /// <summary>Places one or two set pieces of the district of a street and its single extra props.</summary>
     public static void Apply(ZoneInfo street, SeededRandom random, IReadOnlyCollection<float> keepClear, float limit)
@@ -153,6 +153,7 @@ public static class StreetSetPieces
                     if (TryPlace(street, piece, random, keepClear, band, end))
                     {
                         made++;
+                        street.SetPieces.Add(piece.Name);
                         break;
                     }
                 }
@@ -202,10 +203,38 @@ public static class StreetSetPieces
         };
     }
 
-    private static bool TryPlace(ZoneInfo street, Piece piece, SeededRandom random, IReadOnlyCollection<float> keepClear, (float Top, float Bottom)? band, float end)
+    /// <summary>Places a set piece in a street the random passes left without one, by trying every piece of the district at positions swept along the whole street instead of drawn at random, so a crowded street still gets its tableau. It does nothing for a street that has a piece, so no other street changes.</summary>
+    public static void Guarantee(ZoneInfo street, SeededRandom random, IReadOnlyCollection<float> keepClear, float limit)
+    {
+        if (street.SetPieces.Count > 0)
+        {
+            return;
+        }
+
+        (float Top, float Bottom)? band = DistrictStyles.Of(street.District)?.FreeBand;
+        float end = Math.Min(street.Width - 180f, limit);
+        List<Piece> bag = [.. PiecesOf(street.District)];
+        while (bag.Count > 0)
+        {
+            Piece piece = random.Pick(bag);
+            bag.Remove(piece);
+            float from = 170f + (piece.Width / 2f) - piece.Shift;
+            float to = end - (piece.Width / 2f) - piece.Shift;
+            for (float x = from; x <= to; x += 16f)
+            {
+                if (TryPlace(street, piece, random, keepClear, band, end, x))
+                {
+                    street.SetPieces.Add(piece.Name);
+                    return;
+                }
+            }
+        }
+    }
+
+    private static bool TryPlace(ZoneInfo street, Piece piece, SeededRandom random, IReadOnlyCollection<float> keepClear, (float Top, float Bottom)? band, float end, float? at = null)
     {
         float width = piece.Width;
-        float x = random.Range(170f + (width / 2f), Math.Max(171f + (width / 2f), end - (width / 2f))) - piece.Shift;
+        float x = at ?? (random.Range(170f + (width / 2f), Math.Max(171f + (width / 2f), end - (width / 2f))) - piece.Shift);
         List<(Part Part, Vector2 Foot, Rect2? Blocker)> placed = [];
         List<Rect2> taken = [];
         List<StreetProp> sweep = [];

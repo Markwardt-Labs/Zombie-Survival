@@ -18,7 +18,7 @@ public static class DogArt
     private static readonly Dictionary<(DogBreed, int), DogFrames> cache = [];
 
     /// <summary>The number of coat colourings a breed comes in, from <see cref="DogPalette.Of(DogBreed, int)"/>.</summary>
-    public static readonly int Coats = 5;
+    public static readonly int Coats = 9;
 
     /// <summary>Returns the frames of a breed, painted the first time.</summary>
     public static DogFrames Frames(DogBreed breed, int coat = 0)

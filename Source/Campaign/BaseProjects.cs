@@ -96,6 +96,15 @@ public static class BaseProjects
     /// <summary>Gets the id of the sentry bell: the base hears a raid coming ten seconds earlier.</summary>
     public static readonly string SentryBell = "sentrybell";
 
+    /// <summary>Gets the id of the trap shed: two more traps can be kept out by every player.</summary>
+    public static readonly string TrapShed = "trapshed";
+
+    /// <summary>Gets the id of the hearth room: hot cups and meals last half again as long.</summary>
+    public static readonly string HearthRoom = "hearthroom";
+
+    /// <summary>Gets the id of the dressing station: a cut bleeds for a third less time.</summary>
+    public static readonly string DressingStation = "dressingstation";
+
     public static readonly string BeaconTower = "beacontower";
 
     public static readonly string SirenArray = "sirenarray";
@@ -139,6 +148,9 @@ public static class BaseProjects
         new() { Id = RainNetwork, Name = "Rain Barrel Network", Requires = SourceKind.Water, NeedsProject = RainCollector, Optional = true, Description = "Barrels at every downspout joined by hose. Clean water comes in with every harvest, three times as fast in the rain.", Cost = new() { ["planks"] = 4, ["fittings"] = 4, ["scrap"] = 4, ["tape"] = 3 } },
         new() { Id = SalvageYard, Name = "Salvage Yard", Requires = SourceKind.Parts, NeedsProject = Workbench, Optional = true, Description = "A fenced corner where wrecks are stripped. A little scrap with every harvest, and now and then a gear or a fitting.", Cost = new() { ["planks"] = 5, ["scrap"] = 6, ["nails"] = 4, ["rope"] = 2, ["sheet"] = 1 } },
         new() { Id = SentryBell, Name = "Sentry Bell", Requires = SourceKind.Materials, NeedsProject = WatchPost, Optional = true, Description = "A ship's bell on the roof, rung by whoever sees them first. Everyone hears a raid coming ten seconds sooner.", Cost = new() { ["planks"] = 3, ["scrap"] = 4, ["rope"] = 2, ["nails"] = 3 } },
+        new() { Id = TrapShed, Name = "Trap Shed", Requires = SourceKind.Parts, NeedsProject = Workbench, Optional = true, Description = "A bench for wire, glass and springs. Every player can keep eight traps out instead of six.", Cost = new() { ["planks"] = 4, ["scrap"] = 5, ["wire"] = 3, ["nails"] = 4 } },
+        new() { Id = HearthRoom, Name = "Hearth Room", Requires = SourceKind.Food, NeedsProject = Kitchen, Optional = true, Description = "A stove and a few chairs. Hot cups and meals keep their warmth and their effect half again as long.", Cost = new() { ["planks"] = 4, ["bricks"] = 3, ["cloth"] = 4, ["scrap"] = 3 } },
+        new() { Id = DressingStation, Name = "Dressing Station", Requires = SourceKind.Medicine, NeedsProject = Infirmary, Optional = true, Description = "A clean table, a lamp and a basin by the door. A cut from the dead bleeds for a third less time.", Cost = new() { ["planks"] = 3, ["cloth"] = 6, ["antiseptic"] = 3, ["bandage"] = 4 } },
         new() { Id = BeaconTower, Name = "Beacon Tower", Requires = SourceKind.HeavyConstruction, Description = "The tower of the beacon. A huge project that draws raiders.", Cost = new() { ["bricks"] = 12, ["sheet"] = 7, ["scrap"] = 14, ["gears"] = 6 }, Threat = 4 },
         new() { Id = SirenArray, Name = "Siren Array", Requires = SourceKind.AlarmHardware, Description = "The siren and signal of the beacon. A huge project that draws raiders.", Cost = new() { ["electronics"] = 8, ["wire"] = 8, ["gears"] = 5, ["sheet"] = 3 }, Threat = 4 },
         new() { Id = BeaconLink, Name = "Beacon Power Link", Requires = SourceKind.BeaconPower, Description = "Feeds the beacon its power. A huge project that draws raiders.", Cost = new() { ["electronics"] = 8, ["wire"] = 8, ["battery"] = 8, ["fittings"] = 5 }, Threat = 4 },

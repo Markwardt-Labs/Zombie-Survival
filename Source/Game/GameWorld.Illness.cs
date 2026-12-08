@@ -4,6 +4,8 @@ public partial class GameWorld
 {
     private static readonly Color sickColor = new(0.85f, 0.9f, 0.35f);
 
+    private static readonly Color bleedColor = new(0.95f, 0.35f, 0.3f);
+
     /// <summary>Gets the water sickness of the local player. Each machine keeps its own player's illness.</summary>
     public IllnessState Illness { get; } = new();
 
@@ -29,7 +31,9 @@ public partial class GameWorld
             Illness.Tick(dt);
         }
 
-        Hud.SetStatus(Illness.Sick ? $"Sick {Illness.SickLeft:0}s" : string.Empty, sickColor);
+        UpdateVitals(dt);
+        string status = string.Join("  ", new[] { Illness.Sick ? $"Sick {Illness.SickLeft:0}s" : string.Empty, Vitals.Words() }.Where(w => w.Length > 0));
+        Hud.SetStatus(status, Vitals.Bleeding ? bleedColor : sickColor);
     }
 
     /// <summary>Applies what eating or drinking an item does to the illness of the local player: cures of sickness and the chance of sickness from dirty water.</summary>
@@ -39,6 +43,8 @@ public partial class GameWorld
         {
             Illness.Cure();
         }
+
+        ApplyVitalUse(item);
 
         if (ProgressRules.IsSafeDrink(item, SafeWater))
         {

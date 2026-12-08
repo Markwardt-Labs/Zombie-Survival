@@ -43,7 +43,7 @@ public partial class GameWorld
     public float EventDetect => WorldEventPlan.DetectMultiplier(eventKind);
 
     /// <summary>Gets how fast stamina comes back with the weather.</summary>
-    public float EventStamina => WorldEventPlan.StaminaMultiplier(eventKind) * GearRules.WeatherRelief(eventKind, Local.Bag.CountOf);
+    public float EventStamina => WorldEventPlan.StaminaMultiplier(eventKind) * VitalRules.Relief(eventKind, GearRules.WeatherRelief(eventKind, Local.Bag.CountOf), Vitals.Cold);
 
     /// <summary>Starts an event now on the host, ending a running one first; returns whether it began.</summary>
     public bool ForceEvent(WorldEventKind kind)
@@ -120,6 +120,7 @@ public partial class GameWorld
         {
             TickDogPack();
             TickStrangers();
+            TickCarAlarm(dt);
             HostEventTick(dt);
         }
     }
@@ -227,6 +228,10 @@ public partial class GameWorld
             WorldEventKind.LightningStrike => StrikeLightning(street, around),
             WorldEventKind.LooterBand => LeaveLooterBand(street, around, district),
             WorldEventKind.Strangers => LeaveStrangers(street, around),
+            WorldEventKind.CarAlarm => StartCarAlarm(street, around),
+            WorldEventKind.GunfireAfar => HearGunfire(street, around, district),
+            WorldEventKind.RoadsideStash => LeaveRoadsideStash(street, around, district),
+            WorldEventKind.HowlerCall => LeaveHowler(street, around, district),
             _ when WorldEventPlan.IsTimed(kind) => true,
             _ => false,
         };

@@ -27,6 +27,9 @@ public static class SpecialistCatalog
 
     private static readonly (int Shirt, int Pant)[] outfits = [(5, 5), (7, 0), (6, 2), (2, 4)];
 
+    // Worn over the outfit so each kind reads at a glance: a lab coat, coveralls and a tool bag, a hi-vis vest and a poncho with a satchel.
+    private static readonly (int Vest, int Pack)[] gear = [(15, 0), (17, 4), (8, 0), (35, 2)];
+
     /// <summary>Returns the encounter id of a specialist.</summary>
     public static int IdOf(Specialist specialist)
         => IdBase + (int)specialist;
@@ -89,5 +92,7 @@ public static class SpecialistCatalog
             Pant = outfits[(int)specialist].Pant,
             Headwear = 0,
             Accessory = Accessory(specialist),
+            Vest = gear[(int)specialist].Vest,
+            Pack = gear[(int)specialist].Pack,
         };
 }

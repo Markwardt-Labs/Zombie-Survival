@@ -52,12 +52,12 @@ public static class ZombieRoster
         => district switch
         {
             District.Suburbs or District.Midtown => Pool(group).Where(IsSpecial).Select(k => (k, SpecialWeight(k))).Where(p => p.Item2 > 0f).ToList(),
-            District.Downtown => [(ZombieKind.Stalker, 3f), (ZombieKind.Screamer, 2f)],
+            District.Downtown => [(ZombieKind.Stalker, 3f), (ZombieKind.Screamer, 2f), (ZombieKind.Howler, 0.8f)],
             District.Medical => [(ZombieKind.Crawler, 3f), (ZombieKind.Bloater, 2f), (ZombieKind.Burned, 2f), (ZombieKind.Spitter, 1.6f)],
             District.Military => [(ZombieKind.Soldier, 3f), (ZombieKind.Drowned, 2f), (ZombieKind.Sapper, 1f)],
             District.Industrial => [(ZombieKind.Brute, 3f), (ZombieKind.HiveMother, 0.6f), (ZombieKind.Sapper, 1.8f), (ZombieKind.Spitter, 1f)],
-            District.Waterfront => [(ZombieKind.Swimmer, 3f), (ZombieKind.Grinder, 1f)],
-            _ => [(ZombieKind.Revenant, 1f)],
+            District.Waterfront => [(ZombieKind.Swimmer, 3f), (ZombieKind.Grinder, 1f), (ZombieKind.Ripper, 0.9f)],
+            _ => [(ZombieKind.Revenant, 1f), (ZombieKind.Ripper, 0.7f), (ZombieKind.Howler, 0.6f)],
         };
 
     /// <summary>Returns the first group at which a kind shows up.</summary>
@@ -70,6 +70,8 @@ public static class ZombieRoster
             ZombieKind.Stalker => 3,
             ZombieKind.Soldier or ZombieKind.Drowned or ZombieKind.HiveMother or ZombieKind.Sapper => 4,
             ZombieKind.Spitter => 3,
+            ZombieKind.Howler => 3,
+            ZombieKind.Ripper => 4,
             ZombieKind.Swimmer or ZombieKind.Grinder or ZombieKind.Revenant or ZombieKind.Warden => 5,
             _ => 1,
         };
@@ -235,7 +237,7 @@ public static class ZombieRoster
 
     /// <summary>Returns the kind whose figure is painted for a kind: the spitter and the sapper reuse the walker's frames and differ in outfit and tint.</summary>
     public static ZombieKind LookKind(ZombieKind kind)
-        => kind is ZombieKind.Spitter or ZombieKind.Sapper ? ZombieKind.Walker : kind;
+        => kind switch { ZombieKind.Spitter or ZombieKind.Sapper or ZombieKind.Ripper => ZombieKind.Walker, ZombieKind.Howler => ZombieKind.Screamer, _ => kind };
 
     /// <summary>Returns the outfit a kind always wears (scrubs for a spitter, hi-vis for a sapper), or null when its district decides.</summary>
     public static int? OutfitOf(ZombieKind kind)
@@ -243,6 +245,7 @@ public static class ZombieRoster
         {
             ZombieKind.Spitter => 1,
             ZombieKind.Sapper => 3,
+            ZombieKind.Ripper => 5,
             _ => null,
         };
 
@@ -252,6 +255,8 @@ public static class ZombieRoster
         {
             ZombieKind.Spitter => new Color(0.74f, 1f, 0.58f),
             ZombieKind.Sapper => new Color(1f, 0.82f, 0.62f),
+            ZombieKind.Howler => new Color(0.78f, 0.74f, 1f),
+            ZombieKind.Ripper => new Color(1f, 0.7f, 0.66f),
             _ => Colors.White,
         };
 

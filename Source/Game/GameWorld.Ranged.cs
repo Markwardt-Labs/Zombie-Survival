@@ -241,7 +241,7 @@ public partial class GameWorld
         }
 
         BroadcastShot(attacker, zone, muzzle, end, spec.Id);
-        float radius = RangedRules.LureRadius(ModRules.ShotNoise(spec, mods));
+        float radius = RangedRules.LureRadius(ModRules.ShotNoise(spec, mods)) * WeatherRules.NoiseFactor(eventKind);
         if (radius > 0f)
         {
             LureZombies(zone, position, radius, position, RangedRules.LureSeconds);
@@ -280,7 +280,7 @@ public partial class GameWorld
             return;
         }
 
-        EntityParent(zone).AddChild(new ShotEffect(from, tracerEnd, facing, flash, flash, weaponId is "shotgun" or "sawedoff", weaponId is "crossbow" or "pistolcrossbow", from.Y + 26f));
+        EntityParent(zone).AddChild(new ShotEffect(from, tracerEnd, facing, flash, flash, weaponId is "shotgun" or "sawedoff", weaponId is "crossbow" or "pistolcrossbow" or "bow" or "compoundbow", from.Y + 26f));
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

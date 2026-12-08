@@ -50,7 +50,7 @@ internal static partial class FacadeVariety
             highest = Math.Min(highest, Top(f, x));
         }
 
-        f.Grow(Math.Clamp(FacadeRoofShapes.Size(plan.Shape, plan.Roll).Height + 8 - highest, 0, 40));
+        f.Grow(Math.Clamp(FacadeRoofShapes.Size(plan.Shape, plan.Roll).Height + 8 - highest, 0, Math.Clamp(FacadePainter.MaxHeight - f.H, 0, 40)));
     }
 
     /// <summary>Puts a mansard, a sawtooth, a dome or a bell tower on a flat stretch of the roof line of some buildings, from a random of its own so no other piece moves. It skips a roof with no flat stretch wide and clear enough, so shaped roofs stay as painted.</summary>

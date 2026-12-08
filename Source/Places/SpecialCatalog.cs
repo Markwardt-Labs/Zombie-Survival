@@ -1,9 +1,9 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The special locations of the city: seventeen named places with a unique person and a function each, in every district. Where they stand is decided by <see cref="SpecialPlanner"/> from the seed; who they are and what they do is fixed here.</summary>
+/// <summary>The special locations of the city: twenty-two named places with a unique person and a function each, in every district. Where they stand is decided by <see cref="SpecialPlanner"/> from the seed; who they are and what they do is fixed here.</summary>
 public static partial class SpecialCatalog
 {
-    private static readonly Lazy<IReadOnlyList<SpecialLocation>> all = new(() => [.. Early(), .. Late()]);
+    private static readonly Lazy<IReadOnlyList<SpecialLocation>> all = new(() => [.. Early(), .. Late(), .. Fourth()]);
 
     /// <summary>Gets every location in order of its id.</summary>
     public static IReadOnlyList<SpecialLocation> All => all.Value;
@@ -24,6 +24,6 @@ public static partial class SpecialCatalog
     public static IEnumerable<SpecialLocation> In(District district)
         => All.Where(l => l.District == district);
 
-    private static SurvivorLook Look(bool female, int skin, int hairStyle, int hairColor, int shirt, int pant, int headwear = 0, int accessory = 0, int vest = 0)
-        => new SurvivorLook { Female = female, Skin = skin, HairStyle = hairStyle, HairColor = hairColor, Shirt = shirt, Pant = pant, Headwear = headwear, Accessory = accessory, Vest = vest }.Normalized();
+    private static SurvivorLook Look(bool female, int skin, int hairStyle, int hairColor, int shirt, int pant, int headwear = 0, int accessory = 0, int vest = 0, int pack = 0, int beard = 0)
+        => new SurvivorLook { Female = female, Skin = skin, HairStyle = hairStyle, HairColor = hairColor, Shirt = shirt, Pant = pant, Headwear = headwear, Accessory = accessory, Vest = vest, Pack = pack, Beard = beard }.Normalized();
 }

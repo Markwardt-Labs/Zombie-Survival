@@ -41,3 +41,7 @@ The simple finds share `OneShotEncounter` (one spot, one held action, one reward
 District flavour comes from the weights (Military and Industrial favour Soldier, Roadblock and Gas Leak, Old Town the Shrine, Suburbs the Dog) and from `EncounterLoot`. Art is painted at run time in `Source/Art/Encounters/`.
 
 `-- --auto=encounters` visits one of each kind and plays several through, with screenshots.
+
+## Fourth wave
+
+Six more kinds (ids 22 to 27, all `OneShotEncounter`s on existing street props): Archer's Blind (arrows and maybe a throwing knife; at night the rummaging draws the dead), Well (fills an empty bottle with two waters), Soup Cart (swaps goods for hot food by day, shuttered at night), Cyclist's Saddlebag (tape, a quick patch, a chain or rope), Night Watcher (a barrel fire; a hot cup buys a source reveal, only at night) and Bleeding Traveler (needs a dressing or tourniquet; pays with district loot and morale, the blood draws the dead at night). `EncounterWho.Night` and `IEncounterHost.Night` carry the time of day.

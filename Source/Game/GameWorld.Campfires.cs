@@ -108,7 +108,7 @@ public partial class GameWorld
 
         foreach (Campfire fire in campfires)
         {
-            fire.Left -= dt;
+            fire.Left -= dt * (1f / WeatherRules.FireFactor(eventKind));
         }
 
         if (campfires.RemoveAll(f => f.Left <= 0f) > 0)

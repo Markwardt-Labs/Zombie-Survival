@@ -36,3 +36,7 @@ The HUD shows one tracker line for the first taken job, and the Journal has a Jo
 `-- --auto=contracts` builds a base with a board and screenshots the panel, tracker and a hand in.
 
 A Recover job shows a dropped duffel bag in the world and a Hold job a sandbag nest (`ContractMarkers`); other jobs keep the survey flag.
+
+## Fourth wave
+
+A hunt can mark a howler (group 3 and later) or a ripper (group 4 and later) instead of a brute: `ContractPlan.HuntTarget` picks from the job seed, so the board stays the same on every peer, and the kind rides in `Contract.Item` (empty means a brute). Fetch and rush jobs and parcels can now name arrows, quick patches, pressure dressings, iodine, tourniquets, chicken soup and hot cocoa.

@@ -265,7 +265,7 @@ public partial class GameWorld
             return false;
         }
 
-        ZombieActor brute = SpawnZombie(ZombieKind.Brute, target.Zone, point.Value);
+        ZombieActor brute = SpawnZombie(ContractPlan.HuntKind(job), target.Zone, point.Value);
         brute.MakeHunted(ZombieGroup);
         hunted[job.Id] = brute.Id;
         BroadcastSound("groan", target.Zone, point.Value);

@@ -78,8 +78,11 @@ public static class FacadePainter
             _ when Landmarks.Is(kind) => Landmarks.Height(kind, seed),
             _ => LibraryPainter.Height(w, seed),
         };
-        return Math.Clamp(height, 110, 224);
+        return Math.Clamp(height, 110, MaxHeight);
     }
+
+    /// <summary>The tallest a facade picture may be: the street's building line stands <see cref="CityMap.BaseY"/> below the top of the zone, which the camera never shows past, so anything taller would lose its roof.</summary>
+    public static readonly int MaxHeight = CityMap.BaseY;
 
     /// <summary>Returns the business or family name for a kind and seed.</summary>
     public static string BusinessName(BuildingKind kind, int seed, District? district = null, int rotation = 0, int slot = -1)

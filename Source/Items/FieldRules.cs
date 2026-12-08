@@ -12,6 +12,17 @@ public static class FieldRules
     /// <summary>The share of an armor piece's full condition a patch kit gives back.</summary>
     public static readonly float PatchShare = 0.4f;
 
+    /// <summary>Returns the share of full condition a repair kit gives back: a tape patch 20 percent, the repair kit 45, the armorer's kit 80 for a weapon, and for worn armor the patch kit 40 and the tailor's kit 75.</summary>
+    public static float KitShare(string kit)
+        => kit switch
+        {
+            "quickpatch" => 0.2f,
+            "masterkit" => 0.8f,
+            "tailorkit" => 0.75f,
+            "patchkit" => PatchShare,
+            _ => RepairShare,
+        };
+
     /// <summary>The share of maximum health a night on a bedroll restores.</summary>
     public static readonly float BedrollHealth = 0.35f;
 

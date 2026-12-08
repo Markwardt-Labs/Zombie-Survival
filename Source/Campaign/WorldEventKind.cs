@@ -44,4 +44,22 @@ public enum WorldEventKind : byte
 
     /// <summary>A lone survivor or a scavenger party stands in a street for a while, ready to talk.</summary>
     Strangers = 18,
+
+    /// <summary>A short, hard fall of hail: the dead notice less, fires and noise are muffled.</summary>
+    Hail = 19,
+
+    /// <summary>A bright, cold, clear night: the dead see and hear farther.</summary>
+    BrightMoon = 20,
+
+    /// <summary>A car alarm goes off in a street and keeps calling the dead for a while.</summary>
+    CarAlarm = 21,
+
+    /// <summary>Distant gunfire pulls the dead of a street toward it and leaves them milling there.</summary>
+    GunfireAfar = 22,
+
+    /// <summary>A hidden stash of a traveler lies by a wreck, with the dead who followed them close behind.</summary>
+    RoadsideStash = 23,
+
+    /// <summary>A howler turns up at the edge of a street and calls for the dead.</summary>
+    HowlerCall = 24,
 }

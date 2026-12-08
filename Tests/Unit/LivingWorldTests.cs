@@ -322,7 +322,7 @@ public class LivingWorldTests(Node testScene) : TestClass(testScene)
     public void AThirdWaveOfNotesBarksHintsAndFeatsIsAppendedAndAllDistinct()
     {
         NoteTextsLiving.All.Length.ShouldBe(30);
-        NoteCatalog.All.Skip(146).Select(n => n.Title).Distinct().Count().ShouldBe(30);
+        NoteCatalog.All.Skip(146).Take(30).Select(n => n.Title).Distinct().Count().ShouldBe(30);
         HintPlanLiving.All.Count.ShouldBe(15);
         HintPlan.All.Select(h => h.Id).Distinct().Count().ShouldBe(HintPlan.All.Count);
         HintPlanLiving.All.ShouldAllBe(h => !h.Text.Contains(emDash));

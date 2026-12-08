@@ -51,4 +51,10 @@ public enum ZombieKind : byte
 
     /// <summary>A zombie in a hard hat and hi-vis vest with a sledge: it hammers doors and barricades far faster than any other and never tires of it.</summary>
     Sapper = 17,
+
+    /// <summary>A hollow chested zombie that keeps its distance and howls again and again, calling every zombie within a long way after whoever it has found.</summary>
+    Howler = 18,
+
+    /// <summary>A zombie in old butcher's clothes with hooks for hands: fast on its feet, and its wounds keep bleeding.</summary>
+    Ripper = 19,
 }

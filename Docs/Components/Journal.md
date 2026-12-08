@@ -22,3 +22,7 @@ There are 146 hand written notes (`NoteCatalog`, texts in `NoteTexts`, `NoteText
 Rumours learned in conversation (`RumorBook`, per player, saved with the player) are listed on the Notes page as "Heard: ..." lines with the real place name. A special location (`Docs/Components/Places.md`) is listed without "Heard:" as `Word is that ...`, `Found ...` or `Met X at Y`, moving up as the player is told, finds and meets it, and also in the Places list of the Map tab. Using a note from the bag (`GameWorld.ReadNote`) consumes it, adds it to the journal and opens the Notes tab at it. A map note also picks a building that holds a survivor who is not recruited yet (`NoteRules.MapTarget`, the same for a seed and a note), shows `The note mentions a survivor hiding in NAME on STREET` and keeps the building in the journal entry, marked as a map. The read notes are saved in `PlayerSave.Notes`. Only read notes are listed, with no total.
 
 The Notes page also lists the last deals made with traders (`BarterLog`), and the map lists the lines of a Watchtower, if the base has one.
+
+## Fourth wave notes
+
+30 more notes (the first 176 keep their numbers, now 206 in all): archery club sheets, ledgers, receipts and diary pages as lore, and five hints (throwing, bows, bleeding, howlers, rippers).

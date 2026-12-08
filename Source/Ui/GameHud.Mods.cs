@@ -9,7 +9,7 @@ public partial class GameHud
     // The Modify tab: the held weapon, the mods it carries and the mods that can be fitted, paid from the bag.
     private Control BuildMods()
     {
-        VBoxContainer box = new() { CustomMinimumSize = new Vector2(610, 0) };
+        VBoxContainer box = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(610), 0) };
         box.AddThemeConstantOverride("separation", 4);
         ItemStack? held = world.Local.Bag.Equipped;
         if (held == null)
@@ -26,7 +26,7 @@ public partial class GameHud
             box.AddChild(title);
         }
 
-        VBoxContainer rows = new() { CustomMinimumSize = new Vector2(590, 0) };
+        VBoxContainer rows = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(590), 0) };
         rows.AddThemeConstantOverride("separation", 3);
         foreach (WeaponMod mod in ModRules.All.Where(world.ModKnown))
         {

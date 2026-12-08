@@ -36,7 +36,9 @@ internal static partial class FacadeVariety
         Awnings(f, more);
         Shutters(f, more);
         WallLamp(f, more);
+        FourthPass(f);
         ThirdPass(f);
+        FifthPass(f);
     }
 
     private static bool Plain(FacadeContext f, int x, int y, int w, int h)

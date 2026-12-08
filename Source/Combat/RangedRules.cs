@@ -34,6 +34,8 @@ public static class RangedRules
         new() { Id = "sawedoff", Ammo = "ammo_shell", Damage = 9f, Range = 140f, Cooldown = 0.7f, Magazine = 2, Reload = 2.2f, Noise = 420f, Sound = "shot_sawedoff", Pellets = 5, Cone = 0.4f, MaxTargets = 3 },
         new() { Id = "marshalrevolver", Ammo = "ammo_9mm", Damage = 46f, Range = 280f, Cooldown = 0.5f, Magazine = 6, Reload = 2f, Noise = 360f, Sound = "shot_revolver" },
         new() { Id = "callowayrifle", Ammo = "ammo_rifle", Damage = 68f, Range = 360f, Cooldown = 1f, Magazine = 5, Reload = 2f, Noise = 400f, Sound = "shot_rifle", Pierce = 1 },
+        new() { Id = "bow", Ammo = "arrow", Damage = 26f, Range = 280f, Cooldown = 0.8f, Magazine = 1, Reload = 0.9f, Noise = 0f, Sound = "shot_bow" },
+        new() { Id = "compoundbow", Ammo = "arrow", Damage = 34f, Range = 330f, Cooldown = 0.95f, Magazine = 1, Reload = 1.1f, Noise = 0f, Sound = "shot_bow", Pierce = 1 },
         new() { Id = "smg", Ammo = "ammo_9mm", Damage = 13f, Range = 200f, Cooldown = 0.08f, Magazine = 25, Reload = 2f, Noise = 360f, Sound = "shot_smg" },
     ];
 

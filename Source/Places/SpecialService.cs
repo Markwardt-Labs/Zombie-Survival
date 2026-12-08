@@ -53,4 +53,19 @@ public enum SpecialService
 
     /// <summary>Opens the contract board and turns evidence into reputation.</summary>
     Marshal,
+
+    /// <summary>Sells arrows, bows and throwing knives and mends bows.</summary>
+    Bowyer,
+
+    /// <summary>Brews bitter teas that help against sickness and sells herbal remedies.</summary>
+    Herbalist,
+
+    /// <summary>Sharpens and mends blades and sells knives and axes to throw.</summary>
+    Cutler,
+
+    /// <summary>Pours a hot cup that warms and steadies and sells hot drinks and soup.</summary>
+    Brewer,
+
+    /// <summary>Sells traps, bolas and snares and tells how to set them.</summary>
+    Trapper,
 }

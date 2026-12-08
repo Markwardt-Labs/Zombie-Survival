@@ -149,7 +149,7 @@ public partial class GameWorld
             }
         }
 
-        BroadcastSound("scream", source.Zone, source.Position);
+        BroadcastSound(source.Kind == ZombieKind.Howler ? "howl" : "scream", source.Zone, source.Position);
         BroadcastFx(source.Zone, source.Position + new Vector2(0, -30), FxKind.Scare);
         return alerted;
     }

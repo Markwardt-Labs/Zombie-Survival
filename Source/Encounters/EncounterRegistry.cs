@@ -27,6 +27,12 @@ public static class EncounterRegistry
         new MusicianEncounter(),
         new MechanicEncounter(),
         new BakeSaleEncounter(),
+        new ArcherBlindEncounter(),
+        new WellEncounter(),
+        new SoupCartEncounter(),
+        new CyclistEncounter(),
+        new NightWatcherEncounter(),
+        new BleedingEncounter(),
     }.ToDictionary(e => e.Kind);
 
     /// <summary>Gets every kind of encounter.</summary>

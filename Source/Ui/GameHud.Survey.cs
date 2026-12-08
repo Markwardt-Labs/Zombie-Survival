@@ -108,7 +108,7 @@ public partial class GameHud
         box.AddChild(new HSeparator());
         if (campaign.Base >= 0)
         {
-            box.AddChild(UiKit.Label($"Base: {world.City.Buildings[campaign.Base].Name}    Outposts: {campaign.Outposts.Count}    Linked to base: {Math.Max(0, network.Count - 1)}", 12, UiKit.Text));
+            box.AddChild(WrappedLabel($"Base: {world.City.Buildings[campaign.Base].Name}    Outposts: {campaign.Outposts.Count}    Linked to base: {Math.Max(0, network.Count - 1)}", 12, UiKit.Text, 420));
             box.AddChild(RouteRatingLine(campaign));
         }
 
@@ -156,7 +156,7 @@ public partial class GameHud
         int here = world.CurrentBuilding;
         if (here < 0)
         {
-            box.AddChild(UiKit.Label("Go inside a building to make it your base or claim it as an outpost, or stand at a station or tunnel junction.", 11, UiKit.Muted));
+            box.AddChild(WrappedLabel("Go inside a building to make it your base or claim it as an outpost, or stand at a station or tunnel junction.", 11, UiKit.Muted, 420));
             return box;
         }
 

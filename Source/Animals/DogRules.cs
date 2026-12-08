@@ -149,7 +149,11 @@ public static class DogRules
 
     /// <summary>Returns the coat colouring of a dog from its id, so every peer paints the same dog.</summary>
     public static int CoatFor(int id)
-        => SeededRandom.From(id, 8002).Int(0, DogArt.Coats);
+    {
+        // The first five coats keep their old draw; about a third of the dogs wear one of the later coats, chosen from a stream of its own.
+        SeededRandom later = SeededRandom.From(id, 8003);
+        return later.Chance(0.3f) ? 5 + later.Int(0, DogArt.Coats - 5) : SeededRandom.From(id, 8002).Int(0, 5);
+    }
 
     /// <summary>Returns the name a stray gets, from its seed.</summary>
     public static string NameFor(int seed)

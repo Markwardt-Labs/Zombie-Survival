@@ -22,21 +22,21 @@ public static class ContractPlan
         [ContractKind.Rush] = 14,
     };
 
-    private static readonly string[] rushItems = ["bandage", "painkillers", "antiseptic", "beans", "water", "meal"];
+    private static readonly string[] rushItems = ["bandage", "painkillers", "antiseptic", "beans", "water", "meal", "tourniquet", "chickensoup", "hotcocoa"];
 
     private static readonly string[][] fetchTiers =
     [
         ["planks", "nails", "scrap", "cloth"],
-        ["planks", "nails", "scrap", "wire", "tape", "rope"],
-        ["gears", "wire", "electronics", "sheet", "fittings", "battery"],
-        ["electronics", "sheet", "gears", "bricks", "battery", "chemicals"],
+        ["planks", "nails", "scrap", "wire", "tape", "rope", "quickpatch"],
+        ["gears", "wire", "electronics", "sheet", "fittings", "battery", "arrow"],
+        ["electronics", "sheet", "gears", "bricks", "battery", "chemicals", "arrow", "pressuredressing"],
     ];
 
     private static readonly string[][] parcels =
     [
         ["bandage", "beans", "water", "painkillers"],
-        ["bandage", "antiseptic", "soup", "battery"],
-        ["antiseptic", "medkit", "meal", "battery"],
+        ["bandage", "antiseptic", "soup", "battery", "iodine"],
+        ["antiseptic", "medkit", "meal", "battery", "chickensoup"],
     ];
 
     /// <summary>Returns the job kinds the world can offer now.</summary>
@@ -132,6 +132,9 @@ public static class ContractPlan
                 job.Look = SurvivorLook.Random(random).Encode();
                 job.Building = random.Pick(context.Destinations);
                 break;
+            case ContractKind.Hunt:
+                job.Item = HuntTarget(job.Seed, group);
+                break;
             case ContractKind.Survey:
                 job.Spots = PickSpots(context, job.District, random, 3);
                 break;
@@ -155,6 +158,17 @@ public static class ContractPlan
         SetReward(job, group, pay, random);
         return job;
     }
+
+    /// <summary>Returns the kind a hunt marks, from the seed of the job: a brute, and from the third group sometimes a howler or a ripper. It is empty for a brute.</summary>
+    public static string HuntTarget(int seed, int group)
+    {
+        int roll = Math.Abs(seed) % 6;
+        return group >= 4 && roll == 0 ? "ripper" : group >= 3 && roll is 1 or 2 ? "howler" : string.Empty;
+    }
+
+    /// <summary>Returns the zombie kind a hunt marks.</summary>
+    public static ZombieKind HuntKind(Contract job)
+        => job.Item switch { "ripper" => ZombieKind.Ripper, "howler" => ZombieKind.Howler, _ => ZombieKind.Brute };
 
     /// <summary>Returns the reward of a job. It grows with the group and the difficulty, and the reputation level of the players adds more at hand in.</summary>
     public static void SetReward(Contract job, int group, float pay, SeededRandom random)

@@ -78,7 +78,7 @@ public class ContentExpansionTests(Node testScene) : TestClass(testScene)
     public void OptionalProjectsStayOutOfPacingAndAreCostedFromItemValues()
     {
         List<BaseProject> optional = BaseProjects.All.Where(p => p.Optional).ToList();
-        optional.Count.ShouldBeInRange(6, 14);
+        optional.Count.ShouldBeInRange(6, 20);
         foreach (BaseProject project in optional)
         {
             project.Cost.Keys.ShouldAllBe(id => ItemCatalog.Exists(id), project.Id);
@@ -220,7 +220,7 @@ public class ContentExpansionTests(Node testScene) : TestClass(testScene)
         LockRules.CanForceWith("pickaxe").ShouldBeTrue();
         LockRules.CanForceWith("rebarclub").ShouldBeTrue();
         IllnessRules.Cures("herbalsalve").ShouldBeTrue();
-        RangedRules.All.Where(s => s.Silent).Select(s => s.Id).ShouldBe(["crossbow", "pistolcrossbow"], true);
+        RangedRules.All.Where(s => s.Silent).Select(s => s.Id).ShouldBe(["crossbow", "pistolcrossbow", "bow", "compoundbow"], true);
         RangedRules.All.First(s => s.Id == "sawedoff").Pellets.ShouldBeGreaterThan(1);
         RangedRules.All.First(s => s.Id == "smg").Cooldown.ShouldBeLessThan(RangedRules.All.First(s => s.Id == "pistol").Cooldown);
     }
@@ -228,7 +228,7 @@ public class ContentExpansionTests(Node testScene) : TestClass(testScene)
     [Test]
     public void SevenMoreEncounterKindsExistAndStandInTheSharedCities()
     {
-        Enum.GetValues<EncounterKind>().Length.ShouldBe(22);
+        Enum.GetValues<EncounterKind>().Length.ShouldBe(28);
         foreach (EncounterKind kind in new[] { EncounterKind.Courier, EncounterKind.HunterCamp, EncounterKind.Checkpoint, EncounterKind.StuckSurvivor, EncounterKind.Campfire, EncounterKind.Graffiti, EncounterKind.Shopkeeper })
         {
             IEncounter rules = EncounterRegistry.Of(kind);

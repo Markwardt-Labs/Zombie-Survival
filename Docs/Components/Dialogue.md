@@ -38,3 +38,7 @@ Local checks run first and each effect that changes shared state goes to the hos
 ## Third lore page and strangers
 
 `lore.life` (from `lore.more`, `DialogueModules.LoreLife.cs`) holds 16 more topics (sleeping rough, the kinds of raid, crawlers, armor, screamers, tunnels, prices, named weapons, the watchtower, rain barrels, the salvage yard, lightning, looters, strangers, the base's hours, what people say), each with extra lines for trade, skill, standing (`Req.StandingAtLeast`) and deeds (`Req.Deed`). Traders and place keepers greet differently from standing Respected. The `stranger` tree is for the people of the Strangers event. A keeper who trusts the players at level 3 hands over a named weapon once (`named` node in `about.past`).
+
+## Fourth lore page
+
+A "Still more." choice on the third page leads to `lore.deep` with 15 topics (`DialogueModules.DeepTopics`: thrown weapons, bows, bleeding, edges, stagger, howlers, rippers, the glass and fire traps, kits, cups, soup, rain, unlabeled cans, salt). Each waits for something the speaker could see (an item in the bag, a hint shown, night, hurt, sick) or the third group, and has extra lines for a trade or a skill.

@@ -69,6 +69,21 @@ public class StreetSetPieceTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void EveryStreetOfEveryDistrictGetsASetPieceAcrossTwelveSeedsAndTheTestSeeds()
+    {
+        int[] all = [.. Enumerable.Range(1, 12), 4, 15, 12345];
+        string[] misses = new string[all.Length];
+        Parallel.For(0, all.Length, i =>
+        {
+            CityMap city = CityMap.Generate(all[i]);
+            misses[i] = string.Join(", ", city.Zones.Where(z => z.Kind == ZoneKind.Street && z.StreetIndex >= 0 && z.SetPieces.Count == 0).Select(z => $"{z.District} street {z.Id} (width {z.Width})"));
+        });
+
+        string report = string.Join("; ", all.Select((seed, i) => misses[i].Length == 0 ? "" : $"seed {seed}: {misses[i]}").Where(m => m.Length > 0));
+        report.ShouldBeEmpty("streets without a set piece");
+    }
+
+    [Test]
     public void SetPiecePlacementRepeatsForTheSameSeed()
     {
         CityMap a = CityMap.Generate(15);

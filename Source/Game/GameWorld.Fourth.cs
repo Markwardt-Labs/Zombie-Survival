@@ -1,0 +1,287 @@
+namespace Markwardt.ZombieSurvival;
+
+public partial class GameWorld
+{
+    private readonly Dictionary<int, ZombieBleed> zombieBleeds = [];
+
+    private readonly Dictionary<int, double> lastThrows = [];
+
+    private float throwCooldown;
+
+    /// <summary>Gets the short conditions of the local player: a bleed, a slow mend, rested breath, warmth and steady nerves.</summary>
+    public VitalState Vitals { get; } = new();
+
+    /// <summary>Gets the zombies that are bleeding now, for the tests of the host.</summary>
+    public int BleedingZombies => zombieBleeds.Count;
+
+    // Uses the thrown weapons of the fourth wave from the bag; returns true when the item is one of them.
+    private bool TryUseFourthItem(ItemDef def, int slot)
+    {
+        if (ThrowRules.Of(def.Id) is not { } spec)
+        {
+            return false;
+        }
+
+        if (Local.Busy || Local.IsHiding || searching || throwCooldown > 0f)
+        {
+            return true;
+        }
+
+        throwCooldown = ThrowRules.Cooldown;
+        Local.Bag.TakeOne(slot);
+        BagChanged();
+        PlaySound(ThrowRules.SoundOf(spec.Id), Local.Position, Local.Zone, 0.6f);
+        if (IsHost)
+        {
+            HostThrowWeapon(Local.PeerId, spec.Id);
+        }
+        else
+        {
+            RpcId(1, nameof(RpcThrowWeapon), spec.Id);
+        }
+
+        return true;
+    }
+
+    /// <summary>Resolves a thrown weapon on the host: it flies along the lane, hits the first zombie or hostile survivor ahead (and one more for a javelin or bolas), and leaves its cut, stagger or knot.</summary>
+    private void HostThrowWeapon(int peer, string id)
+    {
+        PlayerActor? player = GetPlayer(peer);
+        double now = Time.GetTicksMsec() / 1000.0;
+        if (ThrowRules.Of(id) is not { } spec || player == null || player.Dead || player.IsHiding || now - lastThrows.GetValueOrDefault(peer) < ThrowRules.Cooldown * 0.6)
+        {
+            return;
+        }
+
+        lastThrows[peer] = now;
+        CountLiving("throws");
+        float facing = player.FacingRight ? 1f : -1f;
+        int zone = player.Zone;
+        List<ZombieActor> zombies = ZombieList(zone).Where(z => z.Targetable).ToList();
+        List<HostileActor> hostiles = HostilesInZone(zone).Where(h => h.Alive && Hostiles.ContainsKey(h.Id)).ToList();
+        List<ShotTarget> targets = [];
+        for (int i = 0; i < zombies.Count; i++)
+        {
+            targets.Add(new ShotTarget(i, (zombies[i].Position.X - player.Position.X) * facing, zombies[i].Position.Y - player.Position.Y));
+        }
+
+        for (int i = 0; i < hostiles.Count; i++)
+        {
+            targets.Add(new ShotTarget(zombies.Count + i, (hostiles[i].Position.X - player.Position.X) * facing, hostiles[i].Position.Y - player.Position.Y));
+        }
+
+        Vector2 landing = player.Position + new Vector2(facing * spec.Range * 0.6f, 0f);
+        foreach (ShotHit hit in RangedRules.Resolve(spec.AsRanged(), spec.Range, 1f, targets, spawnRandom))
+        {
+            float dealt = hit.Damage * spawnRandom.Range(0.9f, 1.1f);
+            if (hit.Id < zombies.Count)
+            {
+                ZombieActor zombie = zombies[hit.Id];
+                bool killed = zombie.TakeHit(dealt, new Vector2(facing * 30f, 0f), peer);
+                BroadcastFx(zone, zombie.Position + new Vector2(-facing * 4f, -22f), FxKind.Blood);
+                BroadcastSound("thunk", zone, zombie.Position);
+                if (killed)
+                {
+                    OnZombieKilled(zombie);
+                }
+                else
+                {
+                    ApplyWeaponEffect(zombie, spec.Effect, peer);
+                    if (spec.RootSeconds > 0f)
+                    {
+                        zombie.Root(spec.RootSeconds);
+                    }
+                }
+
+                landing = zombie.Position + new Vector2(0f, -18f);
+            }
+            else
+            {
+                HostileActor hostile = hostiles[hit.Id - zombies.Count];
+                if (hostile.TakeHit(dealt, new Vector2(facing * 30f, 0f), peer))
+                {
+                    OnHostileKilled(hostile, peer);
+                }
+
+                BroadcastFx(zone, hostile.Position + new Vector2(-facing * 4f, -22f), FxKind.Blood);
+                landing = hostile.Position + new Vector2(0f, -18f);
+            }
+        }
+
+        ShowThrow(zone, player.Position + new Vector2(0f, -18f), landing, GadgetRules.ThrowFirecracker);
+        if (HasPeers)
+        {
+            Rpc(nameof(RpcThrown), zone, player.Position + new Vector2(0f, -18f), landing, GadgetRules.ThrowFirecracker);
+        }
+    }
+
+    /// <summary>Applies the cut and the stagger of a weapon to a zombie that survived the blow (host only).</summary>
+    private void ApplyWeaponEffect(ZombieActor zombie, MeleeEffect effect, int attacker)
+    {
+        if (WeaponEffectRules.Cuts(effect, spawnRandom.Float()))
+        {
+            AddZombieBleed(zombie, effect.BleedRate, effect.BleedSeconds, attacker);
+        }
+
+        float stagger = WeaponEffectRules.Stagger(effect, zombie.Stats.Resist, zombie.Elite, zombie.Kind == ZombieKind.HiveMother, spawnRandom.Float());
+        if (stagger > 0f)
+        {
+            zombie.Stagger(stagger);
+            BroadcastSound("thud", zombie.Zone, zombie.Position);
+        }
+    }
+
+    private void AddZombieBleed(ZombieActor zombie, float rate, float seconds, int attacker)
+    {
+        if (zombieBleeds.TryGetValue(zombie.Id, out ZombieBleed? current))
+        {
+            (current.Rate, current.Left) = WeaponEffectRules.Merge(current.Rate, current.Left, rate, seconds);
+            current.Attacker = attacker;
+            return;
+        }
+
+        zombieBleeds[zombie.Id] = new ZombieBleed { Rate = rate, Left = seconds, Attacker = attacker, Pulse = 1f };
+    }
+
+    // Bleeding zombies lose a little health every second until the cut closes; the host decides.
+    private void TickWounds(float dt)
+    {
+        if (zombieBleeds.Count == 0)
+        {
+            return;
+        }
+
+        foreach (int id in zombieBleeds.Keys.ToList())
+        {
+            ZombieBleed bleed = zombieBleeds[id];
+            if (!Zombies.TryGetValue(id, out ZombieActor? zombie) || !zombie.Alive || zombie.State == ZombieState.Dormant)
+            {
+                zombieBleeds.Remove(id);
+                continue;
+            }
+
+            bleed.Left -= dt;
+            bleed.Pulse -= dt;
+            if (bleed.Pulse <= 0f)
+            {
+                bleed.Pulse = 1f;
+                bool killed = zombie.TakeHit(bleed.Rate, Vector2.Zero, bleed.Attacker, true);
+                BroadcastFx(zombie.Zone, zombie.Position + new Vector2(0f, -14f), FxKind.Blood);
+                if (killed)
+                {
+                    CountLiving("bleedkills");
+                    OnZombieKilled(zombie);
+                    zombieBleeds.Remove(id);
+                    continue;
+                }
+            }
+
+            if (bleed.Left <= 0f)
+            {
+                zombieBleeds.Remove(id);
+            }
+        }
+    }
+
+    /// <summary>Starts a bleed on a player now and then when a zombie that cuts hits them (host only).</summary>
+    public void MaybeBleed(PlayerActor player, ZombieKind kind, float roll)
+    {
+        if (roll < VitalRules.BleedChance(kind) && !player.Dead)
+        {
+            BleedPlayer(player, VitalRules.BleedRate, VitalRules.BleedSeconds);
+        }
+    }
+
+    /// <summary>Makes a player bleed for some seconds, wherever their machine is.</summary>
+    public void BleedPlayer(PlayerActor player, float rate, float seconds)
+    {
+        if (player.IsLocal)
+        {
+            ApplyLocalBleed(rate, seconds);
+        }
+        else
+        {
+            RpcId(player.PeerId, nameof(RpcBleed), rate, seconds);
+        }
+    }
+
+    private void ApplyLocalBleed(float rate, float seconds)
+    {
+        if (!Local.Dead)
+        {
+            PlaySound("slice", Local.Position, Local.Zone, 0.6f);
+            Vitals.Bleed(rate, VitalRules.BleedFor(seconds, Skills.Level(SkillKind.Medicine)) * ProjectGoods.BleedFactor(Campaign.HasProject(BaseProjects.DressingStation)));
+        }
+    }
+
+    // Runs on the machine of the local player: the conditions tick, a bleed hurts and a mend heals.
+    private void UpdateVitals(float dt)
+    {
+        throwCooldown = Math.Max(0f, throwCooldown - dt);
+        if (Local.Dead)
+        {
+            Vitals.Clear();
+            return;
+        }
+
+        float change = Vitals.Tick(dt);
+        if (change < 0f)
+        {
+            Local.Damage(-change);
+        }
+        else if (change > 0f)
+        {
+            Local.Heal(change * Campaign.HealMultiplier);
+        }
+    }
+
+    /// <summary>Returns the name of the sound of using a food, drink or medicine from the bag.</summary>
+    private static string UseSound(ItemDef def)
+        => def.Id switch
+        {
+            "water" or "cleanwater" or "purified" or "treatedwater" or "soda" or "energydrink" or "tea" or "coffee" or "willowtea" or "hotcocoa" or "gingertea" or "moonshine" or "broth" => "gulp",
+            "painkillers" or "vitamins" or "salttabs" or "puritabs" or "glucose" => "pills",
+            "tourniquet" or "pressuredressing" => "strap",
+            _ => def.Kind == ItemKind.Medicine ? "bandage" : "pickup",
+        };
+
+    // Eating, drinking or binding something starts or stops conditions of the local player.
+    private void ApplyVitalUse(string item)
+    {
+        if (VitalRules.StopsBleeding(item))
+        {
+            Vitals.Bind();
+        }
+
+        bool hot = Array.IndexOf(ItemCatalogFourth.HotFood, item) >= 0 || Array.IndexOf(ItemCatalogField.HotFood, item) >= 0;
+        float factor = hot ? ProjectGoods.HearthFactor(Campaign.HasProject(BaseProjects.HearthRoom)) : 1f;
+        foreach (VitalEffect effect in VitalRules.Of(item))
+        {
+            Vitals.Start(effect with { Seconds = effect.Seconds * factor });
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcThrowWeapon(string id)
+    {
+        if (IsHost && built)
+        {
+            HostThrowWeapon(Multiplayer.GetRemoteSenderId(), id);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcBleed(float rate, float seconds)
+        => ApplyLocalBleed(Math.Clamp(rate, 0f, 6f), Math.Clamp(seconds, 0f, 30f));
+
+    private sealed class ZombieBleed
+    {
+        public float Rate { get; set; }
+
+        public float Left { get; set; }
+
+        public float Pulse { get; set; }
+
+        public int Attacker { get; set; }
+    }
+}

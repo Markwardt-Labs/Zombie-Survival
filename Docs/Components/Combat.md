@@ -51,3 +51,11 @@ Melee mods travel with an attack as `bat+sharpened` (`ModRules.Encode`).
 ## Tests
 
 `RangedTests`, `ArmorTests` and `ModTests`. The `ranged` auto scenario (`--auto=ranged`) fires every weapon, checks armor and mods and writes screenshots.
+
+## Fourth wave
+
+- Bows: Bow (26 damage, range 280, one arrow per load, silent) and Compound Bow (34 damage, range 330, pierces one more). Ammo is `arrow`. Both use `RangedRules`.
+- Thrown weapons (`ThrowRules`, `GameWorld.HostThrowWeapon`): throwing knife (18, bleeds), throwing axe (36, staggers), javelin (32, range 280, pierces one) and bolas (3, roots up to two for 3.5 s). They are used from the bag, fly down the lane, are quiet and are spent.
+- Melee effects (`WeaponEffectRules`): boning knife and bicycle chain cut (the zombie bleeds, sometimes to death), quarterstaff and iron mace stagger (less often for tough zombies, half as long for an elite, never for a hive mother). A cut and a bleed stack by the stronger rate and the longer time, at most 4 a second.
+- Bleeding (`VitalState`, `VitalRules`): rippers, stalkers and a few others leave a bleed on the player (1.4 a second for 7 s, 4 percent shorter per Medicine level). A bandage, gauze, pressure dressing, tourniquet, iodine or medkit stops it, clotting powder keeps a wound from starting one for 90 s. Hot cocoa warms, chicken soup and moonshine steady (12 percent less damage), willow tea mends, salt tablets and glucose give a second wind. Only a bleed shows in the interface; the rest are felt. The state is local to a machine and not saved.
+- Kits: quick patch, repair kit and master kit repair weapons by 20, the usual and 80 percent; patch kit and tailor kit mend armor (`FieldRules.KitShare`).

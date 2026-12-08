@@ -17,7 +17,7 @@ public partial class GameWorld
             return;
         }
 
-        if (kind == TrapKind.Bedroll ? !BedrollRules.CanLayIn(zone.Kind) || traps.BedrollOf(Local.PeerId) != null || !BedrollRules.Quiet(NearestAwakeZombie()) : !TrapRules.CanPlace(traps.CountOf(Local.PeerId)))
+        if (kind == TrapKind.Bedroll ? !BedrollRules.CanLayIn(zone.Kind) || traps.BedrollOf(Local.PeerId) != null || !BedrollRules.Quiet(NearestAwakeZombie()) : !TrapRules.CanPlace(traps.CountOf(Local.PeerId), Campaign.HasProject(BaseProjects.TrapShed)))
         {
             return;
         }
@@ -131,6 +131,7 @@ public partial class GameWorld
             return;
         }
 
+        CountLiving("trapssprung");
         trap.Sprung = effect.Breaks;
         trap.Timer = trap.Kind == TrapKind.Bear ? effect.RootSeconds : 1.2f;
         if (HasPeers)
@@ -138,7 +139,7 @@ public partial class GameWorld
             Rpc(nameof(RpcTrapSprung), trap.Id);
         }
 
-        BroadcastSound(trap.Kind == TrapKind.Caltrops ? "caltrops" : "snap", trap.Zone, trap.Position);
+        BroadcastSound(trap.Kind switch { TrapKind.Caltrops => "caltrops", TrapKind.Glass => "shatter", TrapKind.Fire => "whoomp", _ => "snap" }, trap.Zone, trap.Position);
         BroadcastFx(trap.Zone, zombie.Position + new Vector2(0f, -8f), FxKind.Blood);
         if (effect.RootSeconds > 0f)
         {
@@ -148,6 +149,16 @@ public partial class GameWorld
         if (zombie.TakeHit(effect.Damage, Vector2.Zero, -1))
         {
             OnZombieKilled(zombie);
+            return;
+        }
+
+        if (trap.Kind == TrapKind.Glass)
+        {
+            AddZombieBleed(zombie, TrapRules.GlassBleedRate, TrapRules.GlassBleedSeconds, trap.Owner);
+        }
+        else if (trap.Kind == TrapKind.Fire)
+        {
+            HostStartPatch(trap.Zone, trap.Position, GadgetRules.ThrowMolotov);
         }
     }
 

@@ -41,6 +41,7 @@ public partial class GameWorld
         }
 
         TickThrows(dt);
+        TickWounds(dt);
         TickPatches(dt);
         TickGlare(dt);
         TickTraps(dt);

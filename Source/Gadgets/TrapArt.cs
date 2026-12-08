@@ -34,6 +34,12 @@ public static class TrapArt
                 case TrapKind.Bedroll:
                     Bedroll(canvas);
                     break;
+                case TrapKind.Glass:
+                    Glass(canvas, sprung);
+                    break;
+                case TrapKind.Fire:
+                    FireJar(canvas, sprung);
+                    break;
                 default:
                     Wire(canvas);
                     break;
@@ -105,6 +111,39 @@ public static class TrapArt
             c.Line(x + 2, y - 3, x + 2, y, steel.Dark);
             c.Set(x + 2, y - 3, steel.Glint);
         }
+    }
+
+    private static void Glass(PixelCanvas c, bool sprung)
+    {
+        StreetRamp glass = StreetRamp.Hex(0x9ad0d8);
+        StreetRamp wood = StreetRamp.Hex(0x7a5436);
+        StreetPaint.Slab(c, 3, 10, 22, 3, wood);
+        int shards = sprung ? 3 : 7;
+        for (int i = 0; i < shards; i++)
+        {
+            int x = 4 + (i * 3);
+            int top = sprung ? 8 : 3 + ((i * 5) % 4);
+            c.Polygon([new(x, 10), new(x + 1, top), new(x + 3, 10)], glass.Mid);
+            c.Set(x + 1, top, glass.Glint);
+        }
+    }
+
+    private static void FireJar(PixelCanvas c, bool sprung)
+    {
+        StreetRamp jar = StreetRamp.Hex(0xa8b8a0);
+        StreetRamp wire = StreetRamp.Hex(0x8a8f9a);
+        c.Line(2, 11, 26, 11, wire.Mid);
+        if (sprung)
+        {
+            c.Polygon([new(10, 11), new(12, 6), new(14, 9), new(16, 4), new(18, 11)], StreetPalette.Hex(0xe0602a));
+            c.Set(14, 8, StreetPalette.Hex(0xf5d060));
+            return;
+        }
+
+        StreetPaint.Slab(c, 10, 4, 8, 7, jar);
+        c.Rect(12, 2, 4, 2, jar.Dark);
+        c.Rect(11, 6, 6, 3, StreetPalette.Hex(0xd49a38));
+        c.Set(13, 1, StreetPalette.Hex(0xe0602a));
     }
 
     private static void Bedroll(PixelCanvas c)

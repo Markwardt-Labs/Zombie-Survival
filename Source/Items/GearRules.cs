@@ -43,7 +43,7 @@ public static class GearRules
 
     /// <summary>Returns the multiplier on the health a food gives: hot food heals a fifth more with a cooking pot carried.</summary>
     public static float FoodHeal(string food, Func<string, int> have)
-        => have("cookpot") > 0 && Array.IndexOf(ItemCatalogField.HotFood, food) >= 0 ? 1f + PotHeal : 1f;
+        => have("cookpot") > 0 && (Array.IndexOf(ItemCatalogField.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogFourth.HotFood, food) >= 0) ? 1f + PotHeal : 1f;
 
     /// <summary>Returns the chance that a blow does not wear the weapon: the whetstone saves a share of the wear.</summary>
     public static float WearSaved(Func<string, int> have)

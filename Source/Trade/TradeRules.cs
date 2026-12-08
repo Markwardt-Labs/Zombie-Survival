@@ -65,7 +65,10 @@ public static class TradeRules
     {
         SeededRandom random = SeededRandom.From(seed, 722, visit);
         SurvivorLook look = SurvivorLook.Random(random);
-        return look with { Shirt = random.Pick([10, 3, 7, 11]), Pant = random.Pick([1, 4, 2]), Headwear = 0, Accessory = HatAccessory };
+        look = look with { Shirt = random.Pick([10, 3, 7, 11]), Pant = random.Pick([1, 4, 2]), Headwear = 0, Accessory = HatAccessory };
+
+        // A traveler wears a long coat or a poncho and carries a peddler's frame; these draws come after the old ones, so the colors above are unchanged.
+        return look with { Vest = random.Pick([37, 35, 38, 37, 21]), Pack = 3, Beard = look.Female ? 0 : random.Pick([0, 3, 4, 5, 1]) };
     }
 
     /// <summary>Returns whether a bag holds everything a deal asks for.</summary>

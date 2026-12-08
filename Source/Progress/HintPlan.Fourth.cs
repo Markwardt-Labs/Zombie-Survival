@@ -1,0 +1,24 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>The hints of the fourth wave: each waits until the player has met the thing it explains, whether an item in the bag, a kind of zombie put down or a kind of weather.</summary>
+internal static class HintPlanFourth
+{
+    public static IReadOnlyList<Hint> All { get; } =
+    [
+        new() { Id = "throwing", Title = "Throw, then it is gone", Text = "A throwing knife, axe or javelin is used from the bag and flies along your lane at the first zombie ahead. Each is spent when thrown, so count them like cartridges.", When = c => c.Seen("throwingknife") || c.Seen("throwingaxe") || c.Seen("javelin") },
+        new() { Id = "bolas", Title = "Tie their legs", Text = "Bolas barely hurt, but up to two zombies stand tangled for a few seconds. Use the time to hit them, or to leave.", When = c => c.Seen("bolas") },
+        new() { Id = "bows", Title = "A bow is quiet", Text = "A bow fires one arrow and needs a reload, but nothing hears it. Shots from a gun call every wanderer near, and an arrow does not. Pick the arrow up from the base and stock a few.", When = c => c.Seen("bow") || c.Seen("compoundbow") },
+        new() { Id = "edges", Title = "Blades that keep cutting", Text = "A boning knife or a bicycle chain leaves a cut that keeps bleeding for a few seconds, and a bleeding zombie may die after you have walked away. It does less to armored kinds.", When = c => c.Seen("boningknife") || c.Seen("bicyclechain") || c.Get(PlayStat.BleedKills) >= 1 },
+        new() { Id = "staggering", Title = "Knock them off balance", Text = "A quarterstaff, a mace, a riot shield or a sledge staggers the dead for a moment after a hit. The bigger they are, the less often it works, so use the pause on the small ones first.", When = c => c.Seen("quarterstaff") || c.Seen("ironmace") },
+        new() { Id = "bleeding", Title = "A wound that does not close", Text = "Claws and hooks can leave you bleeding for several seconds. A bandage, a pressure dressing, a tourniquet, gauze or iodine stops it at once, and clotting powder keeps it from starting again for a while.", When = c => c.Seen("tourniquet") || c.Seen("pressuredressing") || c.Seen("clottingpowder") || c.Get(PlayStat.RippersKilled) >= 1 },
+        new() { Id = "howler", Title = "Things that howl", Text = "A howler keeps its distance and cries out again every few seconds, which draws every zombie within a long way. Put it down first, or break its sight and leave the street.", When = c => c.Get(PlayStat.HowlersKilled) >= 1 },
+        new() { Id = "ripper", Title = "Things with hooks", Text = "A ripper is fast and its blows leave you bleeding. Stay armored, keep a tourniquet in the bag and do not try to outrun it.", When = c => c.Get(PlayStat.RippersKilled) >= 1 },
+        new() { Id = "glasstrap", Title = "Glass on a rack", Text = "A glass trap is set like any other and cuts a zombie that steps on it, so it bleeds while it chases you. Pick it up again before it goes off if you change your mind.", When = c => c.Seen("glasstrap") },
+        new() { Id = "firetrap", Title = "A jar on a wire", Text = "A fire trap bursts into flame when a zombie trips it. Do not set it in a doorway you need, and not in the rain, where the fire dies sooner.", When = c => c.Seen("firetrap") },
+        new() { Id = "kitladder", Title = "Patch, kit, master", Text = "A tape patch gives a fifth of a weapon's condition back, a repair kit nearly half and an armorer's kit most of it. A tailor's kit does the same for worn armor. Save the best for the weapon you trust.", When = c => c.Seen("quickpatch") || c.Seen("masterkit") || c.Seen("tailorkit") },
+        new() { Id = "warmdrinks", Title = "Hot and cold", Text = "A cup of cocoa keeps the cold off for three minutes and a cup of willow bark tea mends you slowly. Hot food is worth a quarter more stamina in a cold snap, and water a third more in a heatwave.", When = c => c.Seen("hotcocoa") || c.Seen("willowtea") },
+        new() { Id = "steady", Title = "Steady hands", Text = "A bowl of chicken soup steadies the nerves for a minute and a half, and moonshine for two. Hits hurt about an eighth less. The moonshine is not always clean.", When = c => c.Seen("chickensoup") || c.Seen("moonshine") },
+        new() { Id = "dentedcan", Title = "Dented cans", Text = "A can with a swollen seam still feeds you, but about a third of them make you sick. Eat them when you are well, with ginger tea or iodine in the bag.", When = c => c.Seen("dentedcan") },
+        new() { Id = "rainfire", Title = "Rain puts fires down", Text = "In rain a campfire burns half again as fast, a molotov dies sooner, and the sound of a gunshot does not carry as far. The dead notice you less, and so do you.", When = c => c.PlayMinutes >= 15 && c.Weather is WorldEventKind.Storm or WorldEventKind.Thunderstorm },
+    ];
+}

@@ -75,6 +75,18 @@ public class EncounterTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void ThePlanMadeOnAWorkerThreadIsTheSameAsOnTheMainThread()
+    {
+        foreach (int seed in seeds)
+        {
+            CityMap city = TestCities.Get(seed);
+            string onWorker = Task.Run(() => Describe(city)).GetAwaiter().GetResult();
+            onWorker.ShouldNotBeEmpty();
+            onWorker.ShouldBe(Describe(city), $"seed {seed}");
+        }
+    }
+
+    [Test]
     public void AboutOneEncounterStandsInEveryTwelveHundredPixelsOfStreet()
     {
         foreach (int seed in seeds)

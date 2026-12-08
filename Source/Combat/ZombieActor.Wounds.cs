@@ -1,0 +1,34 @@
+namespace Markwardt.ZombieSurvival;
+
+public partial class ZombieActor
+{
+    private float howlLeft = ZombieRules.HowlInterval;
+
+    /// <summary>Rocks the zombie back on its heels for some seconds, as a heavy blow does. Zombies that lie in wait, are rising or are dead are not moved.</summary>
+    public void Stagger(float seconds)
+    {
+        if (!Alive || State is ZombieState.Dormant or ZombieState.Rising || seconds <= 0f)
+        {
+            return;
+        }
+
+        stunTimer = Math.Max(State == ZombieState.Hurt ? stunTimer : 0f, seconds);
+        SetState(ZombieState.Hurt);
+    }
+
+    // A howler that is hunting someone cries out again every few seconds, calling the dead from far away.
+    private void TickHowl(float dt)
+    {
+        if (!ZombieRules.Howls(Kind) || State != ZombieState.Chase || targetPeer < 0)
+        {
+            return;
+        }
+
+        howlLeft -= dt;
+        if (howlLeft <= 0f)
+        {
+            howlLeft = ZombieRules.HowlInterval;
+            BeginScream();
+        }
+    }
+}

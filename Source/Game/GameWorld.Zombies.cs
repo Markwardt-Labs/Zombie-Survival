@@ -420,6 +420,7 @@ public partial class GameWorld
         float knock = (def?.Knockback ?? Unarmed.Knockback) * ModRules.Knockback(mods);
         int maxHits = def == null ? Unarmed.MaxHits : def.Style is WeaponStyle.FireAxe or WeaponStyle.Machete or WeaponStyle.Bat or WeaponStyle.HockeyStick ? 3 : 2;
         maxHits += SkillRules.ExtraTargets(melee);
+        MeleeEffect? effect = WeaponEffectRules.Of(itemId);
         float facing = right ? 1f : -1f;
         float behind = SkillRules.Whirlwind(melee) ? -(reach + 8f) : -10f;
         int hits = 0;
@@ -441,6 +442,10 @@ public partial class GameWorld
             if (killed)
             {
                 OnZombieKilled(zombie);
+            }
+            else if (effect is { } edge)
+            {
+                ApplyWeaponEffect(zombie, edge, attacker);
             }
 
             if (hits >= maxHits)
@@ -551,7 +556,7 @@ public partial class GameWorld
             return;
         }
 
-        Local.Hurt(Difficulty.Damage(damage * (1f - ArmorReduction())), directionX);
+        Local.Hurt(Difficulty.Damage(damage * (1f - ArmorReduction()) * Vitals.Damage), directionX);
         AbsorbWithArmor(damage);
         Hud.Flash(new Color(0.8f, 0.05f, 0.05f, 0.35f));
         PlaySound("hurt", Local.Position, Local.Zone, 0.8f);

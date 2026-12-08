@@ -18,7 +18,8 @@ public partial class GameWorld
 
     private void InitEncounters()
     {
-        StreetEncounters = new EncounterBook(EncounterPlanner.Plan(City), searchedSet);
+        StreetEncounters = new EncounterBook(readyPlans ?? EncounterPlanner.Plan(City), searchedSet);
+        readyPlans = null;
         encounterServices = new EncounterServices(this);
     }
 
@@ -62,7 +63,7 @@ public partial class GameWorld
     }
 
     private EncounterWho EncounterWhoOf(Vector2 position)
-        => new(position, Local.Bag.CountOf, Local.Bag.Equipped?.Id);
+        => new(position, Local.Bag.CountOf, Local.Bag.Equipped?.Id, CampfireRules.IsNight(lighting.Cycle.Hour));
 
     private void SyncEncounterViews()
     {
@@ -279,6 +280,8 @@ public partial class GameWorld
     private sealed class EncounterServices(GameWorld world) : IEncounterHost
     {
         public int Group => world.ZombieGroup;
+
+        public bool Night => CampfireRules.IsNight(world.lighting.Cycle.Hour);
 
         public void Give(int peer, IReadOnlyList<(string Id, int Count)> loot)
             => world.SendLoot(peer, loot.ToList());

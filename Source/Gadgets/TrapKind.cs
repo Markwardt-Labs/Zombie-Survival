@@ -20,4 +20,10 @@ public enum TrapKind : byte
 
     /// <summary>A rolled out bedroll: a rest spot and respawn point for its owner that never goes off, until a zombie finds it.</summary>
     Bedroll = 5,
+
+    /// <summary>A rack of broken glass: the zombie that steps on it bleeds and stumbles.</summary>
+    Glass = 6,
+
+    /// <summary>A jar of fuel on a tripwire: the zombie that trips it is caught in a burst of flame.</summary>
+    Fire = 7,
 }

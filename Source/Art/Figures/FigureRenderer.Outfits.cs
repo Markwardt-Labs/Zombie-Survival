@@ -9,6 +9,9 @@ internal sealed partial class FigureRenderer
             1 => (0.4f, 0.4f, 2.1f, 2.1f, false),
             2 or 4 or 5 or 6 => (2.1f, 2.1f, 2.1f, 2.1f, false),
             3 => (1.0f, 1.0f, 2.1f, 2.1f, false),
+            7 or 8 or 9 or 10 or 11 or 14 => (2.1f, 2.1f, 2.1f, 2.1f, false),
+            12 => (0.5f, 0.5f, 1.1f, 1.1f, false),
+            13 => (0.1f, 0.1f, 1.0f, 1.0f, false),
             _ => (sleeveN, sleeveF, legN, legF, barefoot),
         };
 
@@ -21,6 +24,14 @@ internal sealed partial class FigureRenderer
             4 => new Color(0.1f, 0.1f, 0.14f),
             5 => new Color(0.2f, 0.14f, 0.1f),
             6 => new Color(0.07f, 0.07f, 0.08f),
+            7 => new Color(0.05f, 0.05f, 0.06f),
+            8 => new Color(0.9f, 0.9f, 0.88f),
+            9 => new Color(0.26f, 0.2f, 0.14f),
+            10 => new Color(0.12f, 0.12f, 0.12f),
+            11 => new Color(0.18f, 0.18f, 0.2f),
+            12 => new Color(0.82f, 0.74f, 0.56f),
+            13 => new Color(0.92f, 0.92f, 0.94f),
+            14 => new Color(0.92f, 0.92f, 0.9f),
             _ => shoes,
         };
 }

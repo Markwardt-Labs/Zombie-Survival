@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public class SignDamageTests(Node testScene) : TestClass(testScene)
 {
-    private static readonly string[] names = ["Prescott Savings Bank", "Park Trust", "Moretti Inn", "Tanaka Diner", "DINER", "Lindqvist Playhouse", "Public Library", "PUB", "First Union Bank"];
+    private static readonly string[] names = ["Prescott Savings Bank", "Park Trust", "Moretti Inn", "Tanaka Diner", "DINER", "Lindqvist Playhouse", "Public Library", "PUB", "First Union Bank", "Marty's Auto", "Gulick Bait & Tackle"];
 
     [Test]
     public void AFreshSignLosesNoLetters()
@@ -32,10 +32,12 @@ public class SignDamageTests(Node testScene) : TestClass(testScene)
                     foreach (int i in dropped)
                     {
                         i.ShouldBeGreaterThanOrEqualTo(2);
-                        i.ShouldBeLessThanOrEqualTo(name.Length - 2);
-                        name[i].ShouldNotBe(' ');
+                        i.ShouldBeLessThanOrEqualTo(name.Length - 3);
+                        char.IsLetterOrDigit(name[i]).ShouldBeTrue();
                         name[i - 1].ShouldNotBe(' ');
                         name[i + 1].ShouldNotBe(' ');
+                        name[i - 2].ShouldNotBe(' ');
+                        name[i + 2].ShouldNotBe(' ');
                         dropped.ShouldNotContain(i + 1);
                     }
                 }

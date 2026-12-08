@@ -7,17 +7,23 @@ public sealed partial class SkyView : Node2D
 
     private readonly District district;
 
+    private readonly SkyBirds birds;
+
     public SkyView(float width, District district = District.Downtown)
     {
         this.district = district;
         ZIndex = -3;
         Add(new SkyBand(width, ParallaxFactors.Backdrop, layers => layers.Backdrop));
         Add(new SkyBand(width, ParallaxFactors.Clouds, layers => layers.Clouds));
+        Add(new SkyBand(width, ParallaxFactors.Horizon, layers => layers.Horizon));
         for (int i = 0; i < ParallaxFactors.Skyline.Length; i++)
         {
             int rank = i;
             Add(new SkyBand(width, ParallaxFactors.Skyline[i], layers => layers.Skyline[rank]));
         }
+
+        birds = new SkyBirds(district);
+        AddChild(birds);
     }
 
     /// <summary>Shows the sky of a time of day; the ambient color is divided out so the scene tint does not dim the sky, and the weather (<see cref="LightRig.SkyWeather"/>) is applied on top so a storm or fog greys it.</summary>
@@ -30,6 +36,9 @@ public sealed partial class SkyView : Node2D
             band.Show(skies[(int)a], skies[(int)b], t);
         }
 
+        float daylight = (SkyDetail.BirdLight(a) * (1f - t)) + (SkyDetail.BirdLight(b) * t);
+        float fair = Math.Clamp((((weather.R + weather.G + weather.B) / 3f) - 0.55f) / 0.35f, 0f, 1f);
+        birds.Apply(daylight, fair);
         Modulate = new Color(weather.R / Math.Max(0.05f, ambient.R), weather.G / Math.Max(0.05f, ambient.G), weather.B / Math.Max(0.05f, ambient.B));
     }
 
@@ -40,6 +49,8 @@ public sealed partial class SkyView : Node2D
         {
             band.Follow(cameraX);
         }
+
+        birds.Follow(cameraX);
     }
 
     private void Add(SkyBand band)

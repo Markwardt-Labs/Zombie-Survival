@@ -357,6 +357,7 @@ public sealed partial class InteriorGenerator
         Rug(plan);
         Decals(plan);
         VarietyDress(plan);
+        FourthDress(plan);
     }
 
     private float AnchorX(Plan p, string anchor)

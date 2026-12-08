@@ -128,4 +128,19 @@ public enum PlayStat
 
     /// <summary>Optional base projects built.</summary>
     OptionalProjects,
+
+    /// <summary>Thrown weapons thrown.</summary>
+    Throws,
+
+    /// <summary>Zombies that bled to death.</summary>
+    BleedKills,
+
+    /// <summary>Howlers put down.</summary>
+    HowlersKilled,
+
+    /// <summary>Rippers put down.</summary>
+    RippersKilled,
+
+    /// <summary>Traps that went off on a zombie.</summary>
+    TrapsSprung,
 }

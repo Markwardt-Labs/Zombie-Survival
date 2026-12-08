@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Places the set pieces that make each district's streets and tunnels what they are: the wrecked jam of Downtown, the fires of the collapsed streets, and the props of every tunnel.</summary>
-public static class DistrictDressing
+public static partial class DistrictDressing
 {
     private static readonly float laneTop = CityMap.LaneY - 8f - Colliders.FrontMargin;
 

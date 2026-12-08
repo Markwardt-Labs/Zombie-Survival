@@ -24,9 +24,12 @@ public partial class GameWorld
         switch (def.Id)
         {
             case "repairkit":
+            case "quickpatch":
+            case "masterkit":
                 UseRepairKit(slot);
                 return true;
             case "patchkit":
+            case "tailorkit":
                 UsePatchKit(slot);
                 return true;
             case "binoculars":
@@ -48,6 +51,7 @@ public partial class GameWorld
             return;
         }
 
+        string kit = Local.Bag.Slots[slot]!.Id;
         ItemStack weapon = Local.Bag.Slots[held]!;
         int full = ModRules.MaxDurability(weapon);
         if (weapon.Durability >= full)
@@ -55,14 +59,15 @@ public partial class GameWorld
             return;
         }
 
-        Local.Bag.Slots[held] = weapon with { Durability = FieldRules.Restored(weapon.Durability, full, FieldRules.RepairShare, HasRepairRack) };
+        Local.Bag.Slots[held] = weapon with { Durability = FieldRules.Restored(weapon.Durability, full, FieldRules.KitShare(kit), HasRepairRack) };
         Local.Bag.TakeOne(slot);
-        PlaySound("repair", Local.Position, Local.Zone, 0.7f);
+        PlaySound(kit is "quickpatch" ? "taperip" : "repair", Local.Position, Local.Zone, 0.7f);
         BagChanged();
     }
 
     private void UsePatchKit(int slot)
     {
+        float share = FieldRules.KitShare(Local.Bag.Slots[slot]!.Id);
         bool mended = false;
         for (int i = 0; i < Local.Bag.Worn.Length; i++)
         {
@@ -75,7 +80,7 @@ public partial class GameWorld
             int full = ArmorRules.StartDurability(piece.Id);
             if (piece.Durability < full)
             {
-                Local.Bag.Worn[i] = piece with { Durability = FieldRules.Restored(piece.Durability, full, FieldRules.PatchShare, false) };
+                Local.Bag.Worn[i] = piece with { Durability = FieldRules.Restored(piece.Durability, full, share, false) };
                 mended = true;
             }
         }

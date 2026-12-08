@@ -7,7 +7,7 @@ public sealed partial class GameWorld
     private void HostStartPatch(int zone, Vector2 point, int kind)
     {
         bool fire = kind == GadgetRules.ThrowMolotov;
-        float seconds = fire ? GadgetRules.FireSeconds : GadgetRules.SmokeSeconds;
+        float seconds = fire ? GadgetRules.FireSeconds * WeatherRules.FireFactor(eventKind) : GadgetRules.SmokeSeconds;
         patches.Add(new GroundPatch { Zone = zone, Position = point, Kind = kind, Left = seconds });
         ShowPatch(zone, point, kind, seconds);
         if (HasPeers)

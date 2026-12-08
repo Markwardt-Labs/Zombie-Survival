@@ -272,6 +272,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
             }
         }
 
+        TickHowl(dt);
         giveUpTimer = Math.Max(0f, giveUpTimer - dt);
         sinceBash += dt;
         if (sinceBash > 8f)
@@ -373,7 +374,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
     }
 
     /// <summary>Applies a hit; returns true if it killed the zombie.</summary>
-    public bool TakeHit(float damage, Vector2 impulse, int attackerPeer)
+    public bool TakeHit(float damage, Vector2 impulse, int attackerPeer, bool quiet = false)
     {
         if (!Alive || State == ZombieState.Dormant)
         {
@@ -391,6 +392,18 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         Health -= taken;
         ShowWounds();
         knock = impulse * (1f - Stats.Resist);
+        if (quiet)
+        {
+            if (Health <= 0f)
+            {
+                Health = 0f;
+                SetState(ZombieState.Dead);
+                return true;
+            }
+
+            return false;
+        }
+
         if (targetPeer < 0 || State == ZombieState.Wander)
         {
             targetPeer = attackerPeer;
@@ -408,7 +421,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         {
             screaming = false;
             screamed = true;
-            world.AlertZombies(this, targetPeer, ScreamRadius);
+            world.AlertZombies(this, targetPeer, ZombieRules.CryRadius(Kind));
         }
 
         if (random.Float() > Stats.Resist)
@@ -705,7 +718,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
             if (State == ZombieState.Wander)
             {
                 SetState(ZombieState.Chase);
-                if (Kind == ZombieKind.Screamer && !screamed)
+                if (Kind is ZombieKind.Screamer or ZombieKind.Howler && !screamed)
                 {
                     BeginScream();
                 }
@@ -718,6 +731,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
     {
         screamed = true;
         screaming = true;
+        howlLeft = ZombieRules.HowlInterval;
         pendingBash = -1;
         attackTimer = Stats.Cooldown;
         SetState(ZombieState.Attack);
@@ -1179,7 +1193,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
             screaming = false;
             if (targetPeer >= 0)
             {
-                world.AlertZombies(this, targetPeer, ScreamRadius);
+                world.AlertZombies(this, targetPeer, ZombieRules.CryRadius(Kind));
             }
 
             return;
@@ -1203,6 +1217,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         if (target != null && !target.Dead && target.Zone == Zone && Math.Abs(target.Position.X - Position.X) < Stats.Reach + 12f && Math.Abs(target.Position.Y - Position.Y) < 16f)
         {
             world.HurtPlayer(target, damage, target.Position.X > Position.X ? 1f : -1f);
+            world.MaybeBleed(target, Kind, random.Float());
             if (Kind is ZombieKind.Crawler or ZombieKind.Swimmer)
             {
                 world.SlowPlayer(target, GrabSeconds);

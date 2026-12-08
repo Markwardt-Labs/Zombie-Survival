@@ -30,3 +30,7 @@ A band dresses after the district it roams (`HostileArt.Look` with a district: b
 ## Looter bands
 
 The Looter band world event (group 3, Midtown on) leaves a wrecked vehicle and a cargo crate with a leader and two to four raiders (a `HostileBandKind.Caravan` band) that fight anyone who walks up; they are ordinary hostiles on the network.
+
+## Howler and Ripper
+
+Zombie kinds 18 and 19 reuse the Screamer and Walker figures with a tint and an outfit (`ZombieRoster.LookKind`, `Tint`, `OutfitOf`). The Howler keeps its distance (standoff 170) and howls again and again while it sees a player; each howl calls the zombies around it (`ZombieActor`). The Howler appears in Downtown and Old Town, rarely, and as a hunt target. The Ripper (Waterfront and Old Town, rarely) is fast, wears an apron and its blows leave a bleed (80 percent). Both are counted by `PlayStat.HowlersKilled` and `RippersKilled` and join the complete collection feat.

@@ -6,6 +6,9 @@ public interface IEncounterHost
     /// <summary>Gets how many groups of the campaign are revealed, which scales what spawns and what is given.</summary>
     int Group { get; }
 
+    /// <summary>Gets whether it is night in the world, which some encounters answer in their own way.</summary>
+    bool Night => false;
+
     /// <summary>Hands items to a player, wherever their machine is.</summary>
     void Give(int peer, IReadOnlyList<(string Id, int Count)> loot);
 

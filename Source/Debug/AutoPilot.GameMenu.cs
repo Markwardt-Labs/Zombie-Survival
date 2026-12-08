@@ -232,6 +232,11 @@ public partial class AutoPilot
 
                 world.Hud.OpenCharacter();
                 await GameMenuShot($"31_scale{percent}_appearance", 0.4);
+                if (arguments.ContainsKey("dump") && percent == 150)
+                {
+                    DumpLayout(world.Hud);
+                }
+
                 GameMenuCheck(world, $"appearance {percent}");
                 world.Hud.OpenMenu(MenuTab.Journal);
                 world.Hud.OpenJournalTab(1);

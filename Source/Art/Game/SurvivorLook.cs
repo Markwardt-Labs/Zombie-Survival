@@ -9,6 +9,7 @@ public sealed record SurvivorLook
         new(0.55f, 0.3f, 0.62f), new(0.85f, 0.85f, 0.8f), new(0.3f, 0.3f, 0.34f), new(0.82f, 0.45f, 0.2f),
         new(0.2f, 0.58f, 0.6f), new(0.88f, 0.5f, 0.6f), new(0.45f, 0.32f, 0.22f), new(0.55f, 0.62f, 0.3f),
         new(0.9f, 0.85f, 0.5f), new(0.35f, 0.5f, 0.75f), new(0.15f, 0.15f, 0.2f), new(0.6f, 0.4f, 0.3f), new(0.4f, 0.6f, 0.5f), new(0.78f, 0.3f, 0.5f),
+        new(0.9f, 0.9f, 0.62f), new(0.22f, 0.3f, 0.5f), new(0.62f, 0.18f, 0.3f), new(0.3f, 0.45f, 0.3f), new(0.95f, 0.75f, 0.6f), new(0.5f, 0.5f, 0.56f),
     ];
 
     public static readonly Color[] Pants =
@@ -16,6 +17,7 @@ public sealed record SurvivorLook
         new(0.2f, 0.26f, 0.42f), new(0.25f, 0.22f, 0.2f), new(0.34f, 0.36f, 0.3f), new(0.15f, 0.15f, 0.18f),
         new(0.45f, 0.38f, 0.28f), new(0.5f, 0.52f, 0.56f), new(0.36f, 0.2f, 0.22f), new(0.18f, 0.32f, 0.3f),
         new(0.3f, 0.3f, 0.45f), new(0.55f, 0.45f, 0.3f), new(0.12f, 0.2f, 0.14f), new(0.6f, 0.6f, 0.62f),
+        new(0.7f, 0.62f, 0.45f), new(0.28f, 0.22f, 0.3f), new(0.4f, 0.45f, 0.5f), new(0.62f, 0.3f, 0.22f),
     ];
 
     public static readonly Color[] HairColors =
@@ -23,15 +25,32 @@ public sealed record SurvivorLook
         new(0.12f, 0.09f, 0.08f), new(0.35f, 0.2f, 0.1f), new(0.7f, 0.5f, 0.2f), new(0.8f, 0.76f, 0.6f),
         new(0.6f, 0.2f, 0.12f), new(0.55f, 0.55f, 0.58f), new(0.22f, 0.14f, 0.1f), new(0.5f, 0.28f, 0.5f),
         new(0.9f, 0.85f, 0.7f), new(0.4f, 0.25f, 0.15f), new(0.15f, 0.25f, 0.45f),
+        new(0.95f, 0.94f, 0.9f), new(0.45f, 0.1f, 0.1f), new(0.2f, 0.45f, 0.4f), new(0.85f, 0.4f, 0.55f),
     ];
 
     public static readonly Color[] Skins =
     [
         new(0.96f, 0.78f, 0.66f), new(0.88f, 0.68f, 0.5f), new(0.8f, 0.58f, 0.4f), new(0.72f, 0.5f, 0.34f),
         new(0.6f, 0.42f, 0.28f), new(0.5f, 0.34f, 0.24f), new(0.42f, 0.28f, 0.2f), new(0.36f, 0.24f, 0.17f),
+        new(0.99f, 0.86f, 0.76f), new(0.3f, 0.2f, 0.15f), new(0.78f, 0.62f, 0.5f),
     ];
 
-    public static readonly string[] HairStyleNames = ["Bald", "Short", "Long", "Ponytail", "Mohawk", "Curly", "Bob", "Bun"];
+    /// <summary>The counts of the first colors, which random survivors still draw from, so a seeded look stays what it was; the later colors are only reached by the editor and by the extras stream.</summary>
+    private static readonly int firstShirts = 18;
+
+    private static readonly int firstPants = 12;
+
+    private static readonly int firstHairColors = 11;
+
+    private static readonly int firstSkins = 8;
+
+    /// <summary>The first hair styles, which random survivors still draw from, so a seeded look stays what it was; the later styles (buzz cut, pompadour, afro, pigtails, braid, mullet) are reached by the editor and by the extras stream.</summary>
+    private static readonly int firstHairStyles = 8;
+
+    public static readonly string[] HairStyleNames = ["Bald", "Short", "Long", "Ponytail", "Mohawk", "Curly", "Bob", "Bun", "Buzz cut", "Pompadour", "Afro", "Pigtails", "Braid", "Mullet"];
+
+    /// <summary>The facial hair choices: none, stubble, goatee, mustache, short beard and full beard.</summary>
+    public static readonly string[] BeardNames = ["None", "Stubble", "Goatee", "Mustache", "Short beard", "Full beard"];
 
     public static readonly string[] HeadwearNames = ["None", "Cap", "Beanie", "Bowler"];
 
@@ -53,13 +72,16 @@ public sealed record SurvivorLook
     /// <summary>The accessory id of glasses; 5 is the trader's hat, so glasses use their own id.</summary>
     public static readonly int GlassesAccessory = 6;
 
-    /// <summary>The highest accessory id: 6 glasses, 7 straw hat, 8 peaked cap, 9 hood, 10 headset.</summary>
-    public static readonly int MaxAccessory = 10;
+    /// <summary>The highest accessory id: 6 glasses, 7 straw hat, 8 peaked cap, 9 hood, 10 headset, 11 police cap, 12 chef toque, 13 hazmat hood, 14 headband, 15 nurse cap, 16 flat cap, 17 beret, 18 headscarf, 19 mariner cap, 20 knit watch cap.</summary>
+    public static readonly int MaxAccessory = 20;
 
-    /// <summary>The highest vest id: 1 to 7 armor, 8 to 12 zombie district wear, 13 to 26 character garments (apron, leather apron, lab coat, cardigan, coveralls, robe, uniform, tracksuit, trench coat, hooded coat, shawl, scarf, tailor's tape, bar apron).</summary>
-    public static readonly int MaxVest = 26;
+    /// <summary>The highest vest id: 1 to 7 armor, 8 to 12 zombie district wear, 13 to 26 character garments (apron, leather apron, lab coat, cardigan, coveralls, robe, uniform, tracksuit, trench coat, hooded coat, shawl, scarf, tailor's tape, bar apron), 27 to 34 more (police shirt, chef jacket, mechanic coveralls, hazmat suit, janitor apron, tourist shirt, jersey, nurse tunic), 35 to 40 more (poncho, butcher apron, duster, waistcoat, oilskin slicker, knit scarf).</summary>
+    public static readonly int MaxVest = 40;
 
-    /// <summary>Gets the worn extra: 0 none, 1 goggles, 2 hard hat, 3 helmet, 4 bandana, 5 the trader's hat, 6 glasses, 7 straw hat, 8 peaked cap, 9 hood, 10 headset. It is not part of the character editor.</summary>
+    /// <summary>The highest pack id: 1 backpack, 2 satchel with a bedroll, 3 peddler's frame, 4 courier bag, 5 wicker basket.</summary>
+    public static readonly int MaxPack = 5;
+
+    /// <summary>Gets the worn extra: 0 none, 1 goggles, 2 hard hat, 3 helmet, 4 bandana, 5 the trader's hat, 6 glasses, 7 straw hat, 8 peaked cap, 9 hood, 10 headset, 11 to 15 the work hats of zombie outfits, 16 to 20 flat cap, beret, headscarf, mariner cap and knit watch cap. It is not part of the character editor.</summary>
     public int Accessory { get; init; }
 
     /// <summary>Gets the helmet worn over the head, from the worn armor: 0 none, 1 bike helmet, 2 hockey mask, 3 riot helmet. It is not part of the character editor or the saved appearance.</summary>
@@ -68,8 +90,11 @@ public sealed record SurvivorLook
     /// <summary>Gets the vest, jacket or garment worn over the body: 0 none, 1 to 7 as in <see cref="ArmorRules"/>, 13 and up the garments of characters (see <see cref="MaxVest"/>). It is not part of the character editor or the saved appearance, and ids only ever grow so old saved looks stay valid.</summary>
     public int Vest { get; init; }
 
-    /// <summary>Gets the pack carried on the back: 0 none, 1 backpack, 2 satchel with a bedroll. It is not part of the character editor.</summary>
+    /// <summary>Gets the pack carried on the back: 0 none, 1 backpack, 2 satchel with a bedroll, 3 peddler's frame, 4 courier bag, 5 wicker basket. It is not part of the character editor.</summary>
     public int Pack { get; init; }
+
+    /// <summary>Gets the facial hair (see <see cref="BeardNames"/>), drawn in the hair color. It is part of the character editor and the saved appearance, appended last so older looks decode with none.</summary>
+    public int Beard { get; init; }
 
     /// <summary>Gets a handful of varied looks (clothes, hair, hats, glasses, jackets and packs) that the gallery scenario draws.</summary>
     public static SurvivorLook[] Gallery { get; } = Enumerable.Range(0, 16).Select(i => Random(new SeededRandom(1000 + i))).ToArray();
@@ -79,11 +104,11 @@ public sealed record SurvivorLook
         => new SurvivorLook
         {
             Female = random.Chance(0.5f),
-            Skin = random.Int(0, Skins.Length),
-            HairStyle = random.Int(0, HairStyleNames.Length),
-            HairColor = random.Int(0, HairColors.Length),
-            Shirt = random.Int(0, Shirts.Length),
-            Pant = random.Int(0, Pants.Length),
+            Skin = random.Int(0, firstSkins),
+            HairStyle = random.Int(0, firstHairStyles),
+            HairColor = random.Int(0, firstHairColors),
+            Shirt = random.Int(0, firstShirts),
+            Pant = random.Int(0, firstPants),
             Headwear = random.Chance(0.2f) ? random.Int(1, HeadwearNames.Length) : 0,
         }.Normalized().WithExtras();
 
@@ -100,7 +125,45 @@ public sealed record SurvivorLook
             vest = garment;
         }
 
-        return this with { Accessory = accessory, Vest = vest, Pack = pack };
+        // The fourth round draws come last, so the choices above never shift: later colors, workwear and hats.
+        int skin = extra.Chance(0.12f) ? firstSkins + extra.Int(0, Skins.Length - firstSkins) : Skin;
+        int hair = extra.Chance(0.12f) ? firstHairColors + extra.Int(0, HairColors.Length - firstHairColors) : HairColor;
+        int shirt = extra.Chance(0.15f) ? firstShirts + extra.Int(0, Shirts.Length - firstShirts) : Shirt;
+        int pants = extra.Chance(0.12f) ? firstPants + extra.Int(0, Pants.Length - firstPants) : Pant;
+        if (extra.Chance(0.1f))
+        {
+            vest = 27 + extra.Int(0, 8);
+        }
+
+        if (accessory == 0 && extra.Chance(0.1f))
+        {
+            accessory = extra.Chance(0.5f) ? 7 : 11 + extra.Int(0, 5);
+        }
+
+        // The later hair styles, facial hair and wardrobe come last of all, again so nothing above shifts.
+        int style = HairStyle;
+        if (extra.Chance(0.3f))
+        {
+            style = firstHairStyles + extra.Int(0, HairStyleNames.Length - firstHairStyles);
+        }
+
+        int beard = !Female && extra.Chance(0.22f) ? 1 + extra.Int(0, BeardNames.Length - 1) : 0;
+        if (accessory == 0 && Headwear == 0 && extra.Chance(0.08f))
+        {
+            accessory = 16 + extra.Int(0, 5);
+        }
+
+        if (vest == 0 && extra.Chance(0.07f))
+        {
+            vest = 35 + extra.Int(0, 6);
+        }
+
+        if (pack == 0 && extra.Chance(0.08f))
+        {
+            pack = 3 + extra.Int(0, 3);
+        }
+
+        return this with { Accessory = accessory, Vest = vest, Pack = pack, Skin = skin, HairColor = hair, Shirt = shirt, Pant = pants, HairStyle = style, Beard = beard };
     }
 
     /// <summary>Returns the look with every choice brought into its valid range.</summary>
@@ -113,11 +176,12 @@ public sealed record SurvivorLook
             Shirt = Wrap(Shirt, Shirts.Length),
             Pant = Wrap(Pant, Pants.Length),
             Headwear = Wrap(Headwear, HeadwearNames.Length),
+            Beard = Wrap(Beard, BeardNames.Length),
         };
 
     /// <summary>Encodes the look as a short string for storing and sending to other players.</summary>
     public string Encode()
-        => $"{Shirt},{Pant},{HairStyle},{HairColor},{Skin},{Headwear},{(Female ? 1 : 0)}{(Accessory > 0 || Helmet > 0 || Vest > 0 || Pack > 0 ? $",{Accessory}" : string.Empty)}{(Helmet > 0 || Vest > 0 || Pack > 0 ? $",{Helmet},{Vest}" : string.Empty)}{(Pack > 0 ? $",{Pack}" : string.Empty)}";
+        => $"{Shirt},{Pant},{HairStyle},{HairColor},{Skin},{Headwear},{(Female ? 1 : 0)}{(Accessory > 0 || Helmet > 0 || Vest > 0 || Pack > 0 || Beard > 0 ? $",{Accessory}" : string.Empty)}{(Helmet > 0 || Vest > 0 || Pack > 0 || Beard > 0 ? $",{Helmet},{Vest}" : string.Empty)}{(Pack > 0 || Beard > 0 ? $",{Pack}" : string.Empty)}{(Beard > 0 ? $",{Beard}" : string.Empty)}";
 
     /// <summary>Decodes a look from <see cref="Encode"/>, falling back to the default for bad text.</summary>
     public static SurvivorLook Decode(string text)
@@ -140,7 +204,8 @@ public sealed record SurvivorLook
             Accessory = parts.Length > 7 ? Math.Clamp(parts[7], 0, MaxAccessory) : 0,
             Helmet = parts.Length > 9 ? Math.Clamp(parts[8], 0, 3) : 0,
             Vest = parts.Length > 9 ? Math.Clamp(parts[9], 0, MaxVest) : 0,
-            Pack = parts.Length > 10 ? Math.Clamp(parts[10], 0, 2) : 0,
+            Pack = parts.Length > 10 ? Math.Clamp(parts[10], 0, MaxPack) : 0,
+            Beard = parts.Length > 11 ? Math.Clamp(parts[11], 0, BeardNames.Length - 1) : 0,
         }.Normalized();
     }
 

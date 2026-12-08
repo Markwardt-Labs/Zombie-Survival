@@ -8,6 +8,7 @@ internal sealed class FacadeContext
         Kind = spec.Kind;
         Seed = spec.Seed;
         Ruin = Math.Clamp(spec.Ruin, 0, 3);
+        District = spec.District;
         W = width;
         H = height;
         C = new FacadeCanvas(width, height);
@@ -27,6 +28,9 @@ internal sealed class FacadeContext
     public int Seed { get; }
 
     public int Ruin { get; }
+
+    /// <summary>Gets the district the building stands in, when the city says.</summary>
+    public District? District { get; }
 
     public int W { get; }
 
@@ -61,6 +65,9 @@ internal sealed class FacadeContext
 
     /// <summary>Gets the number of storeys the facade shows, known after <see cref="Finish"/>.</summary>
     public int Floors { get; private set; } = 1;
+
+    /// <summary>Gets the names of the extras the variety passes drew (fire escape, door canopy, shop awning, upper awning), which tests and the gallery read.</summary>
+    public HashSet<string> Features { get; } = [];
 
     /// <summary>Gets the rectangles taken by windows, doors and signs, which overlays avoid.</summary>
     public List<Rect2I> Used { get; } = [];

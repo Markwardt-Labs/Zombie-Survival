@@ -71,6 +71,11 @@ public partial class GameWorld
         stats[PlayStat.Legendary] = LegendaryRules.All.Count(Discoveries.HasSeen);
         stats[PlayStat.Standing] = (int)CurrentStanding.Tier;
         stats[PlayStat.OptionalProjects] = BaseProjects.All.Count(p => p.Optional && Campaign.HasProject(p.Id));
+        stats[PlayStat.Throws] = LivingCount("throws");
+        stats[PlayStat.BleedKills] = LivingCount("bleedkills");
+        stats[PlayStat.TrapsSprung] = LivingCount("trapssprung");
+        stats[PlayStat.HowlersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Howler);
+        stats[PlayStat.RippersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Ripper);
     }
 
     // Notes the end of a raid for the feats that count the types.

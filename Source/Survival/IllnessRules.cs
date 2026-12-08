@@ -9,16 +9,22 @@ public static class IllnessRules
     /// <summary>The share of drinks of dirty water that make the player sick.</summary>
     public static readonly float DirtyWaterChance = 0.35f;
 
+    /// <summary>The share of dented cans that make the player sick.</summary>
+    public static readonly float DentedCanChance = 0.3f;
+
+    /// <summary>The share of moonshine that makes the player sick.</summary>
+    public static readonly float MoonshineChance = 0.12f;
+
     /// <summary>The share of survivors that miss a meal when the base has no safe water.</summary>
     public static readonly float MealSickChance = 0.2f;
 
     /// <summary>Returns whether an item cures sickness: antiseptic, medkits and antibiotics.</summary>
     public static bool Cures(string item)
-        => item is "antiseptic" or "medkit" or "antibiotics" or "herbalsalve" or "tonic";
+        => item is "antiseptic" or "medkit" or "antibiotics" or "herbalsalve" or "tonic" or "gingertea" or "iodine" or "chickensoup";
 
     /// <summary>Returns the odds that drinking an item makes the player sick: dirty water and soda unless the base has safe water, and never the clean kinds.</summary>
     public static float SicknessChance(string item, bool safeWater)
-        => (item is "water" or "soda") && !safeWater ? DirtyWaterChance : 0f;
+        => (item is "water" or "soda") && !safeWater ? DirtyWaterChance : item == "dentedcan" ? DentedCanChance : item == "moonshine" ? MoonshineChance : 0f;
 
     /// <summary>Returns whether the base has safe water: the Water source is connected and the purifier is built.</summary>
     public static bool SafeWater(bool waterConnected, bool purifier)

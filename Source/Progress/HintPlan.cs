@@ -38,6 +38,7 @@ public static class HintPlan
         new() { Id = "beacon", Title = "The alarm beacon", Text = "The tower, siren array and power link together make the beacon. Sounding it draws every zombie in the city to the base for the final raid.", When = c => c.Get(PlayStat.BeaconParts) >= 1 },
         .. HintPlanMore.All,
         .. HintPlanLiving.All,
+        .. HintPlanFourth.All,
     ];
 
     /// <summary>Returns the first hint, in plan order, that was not shown and whose condition holds, or null.</summary>

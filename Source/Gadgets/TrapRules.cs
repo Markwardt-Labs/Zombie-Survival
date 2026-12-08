@@ -21,6 +21,19 @@ public static class TrapRules
     /// <summary>How many seconds caltrops hold a zombie.</summary>
     public static readonly float CaltropRootSeconds = 2.5f;
 
+    /// <summary>How much damage a glass trap does, once, and how many seconds it holds a zombie.</summary>
+    public static readonly float GlassDamage = 8f;
+
+    public static readonly float GlassRootSeconds = 1.5f;
+
+    /// <summary>The damage, in damage a second, and the seconds of the cut a glass trap leaves.</summary>
+    public static readonly float GlassBleedRate = 2.5f;
+
+    public static readonly float GlassBleedSeconds = 6f;
+
+    /// <summary>How much damage the jar of a fire trap does when it breaks, before the flames.</summary>
+    public static readonly float FireDamage = 10f;
+
     /// <summary>How many seconds a wind-up alarm rings.</summary>
     public static readonly float NoiseSeconds = 20f;
 
@@ -51,6 +64,8 @@ public static class TrapRules
             TrapKind.Noise => "noisetrap",
             TrapKind.Caltrops => "caltrops",
             TrapKind.Bedroll => "bedroll",
+            TrapKind.Glass => "glasstrap",
+            TrapKind.Fire => "firetrap",
             _ => "tripwire",
         };
 
@@ -64,12 +79,14 @@ public static class TrapRules
             "tripwire" => TrapKind.Tripwire,
             "caltrops" => TrapKind.Caltrops,
             "bedroll" => TrapKind.Bedroll,
+            "glasstrap" => TrapKind.Glass,
+            "firetrap" => TrapKind.Fire,
             _ => null,
         };
 
     /// <summary>Returns whether a player with a number of traps out can set another.</summary>
-    public static bool CanPlace(int active)
-        => active < MaxPerPlayer;
+    public static bool CanPlace(int active, bool shed = false)
+        => active < ProjectGoods.TrapLimit(shed);
 
     /// <summary>Returns whether traps can be set in a kind of zone: the street and the rooms.</summary>
     public static bool CanPlaceIn(ZoneKind zone)
@@ -82,6 +99,8 @@ public static class TrapRules
             TrapKind.Bear => new TrapEffect(BearDamage, BearRootSeconds, true),
             TrapKind.Spike => new TrapEffect(SpikeDamage, 0f, true),
             TrapKind.Caltrops => new TrapEffect(CaltropDamage, CaltropRootSeconds, true),
+            TrapKind.Glass => new TrapEffect(GlassDamage, GlassRootSeconds, true),
+            TrapKind.Fire => new TrapEffect(FireDamage, 0f, true),
             _ => new TrapEffect(0f, 0f, false),
         };
 

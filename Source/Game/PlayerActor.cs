@@ -304,7 +304,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
             staminaDelay = Math.Max(0, staminaDelay - dt);
             if (staminaDelay <= 0f)
             {
-                Stamina = Math.Min(MaxStamina, Stamina + (22f * dt * world.Campaign.StaminaMultiplier * world.EventStamina * world.IllnessStamina * world.Buffs.Stamina));
+                Stamina = Math.Min(MaxStamina, Stamina + (22f * dt * world.Campaign.StaminaMultiplier * world.EventStamina * world.IllnessStamina * world.Buffs.Stamina * world.Vitals.Stamina));
             }
         }
 

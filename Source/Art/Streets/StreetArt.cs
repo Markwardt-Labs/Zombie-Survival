@@ -99,7 +99,7 @@ public static class StreetArt
             painters[id] = painter;
         }
 
-        foreach ((string id, Action<PixelCanvas, RandomNumberGenerator, int> painter) in StreetVarietyProps.Painters.Concat(StreetVarietyVehicles.Painters).Concat(StreetVarietyMore.Painters).Concat(StreetThirdSets.Painters).Concat(StreetThirdMore.Painters).Concat(StreetBikes.Painters))
+        foreach ((string id, Action<PixelCanvas, RandomNumberGenerator, int> painter) in StreetVarietyProps.Painters.Concat(StreetVarietyVehicles.Painters).Concat(StreetVarietyMore.Painters).Concat(StreetThirdSets.Painters).Concat(StreetThirdMore.Painters).Concat(StreetBikes.Painters).Concat(StreetFourthProps.Painters))
         {
             painters[id] = painter;
         }

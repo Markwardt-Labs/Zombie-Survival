@@ -73,7 +73,7 @@ public static partial class LootTable
     }
 
     private static (string Id, float Weight)[] Table(ContainerKind kind)
-        => Swapped(Swapped([.. BaseTable(kind), .. ItemCatalogCombat.Loot(kind), .. ItemCatalogForage.Loot(kind)], ItemCatalogExpanded.Swaps(kind)), ItemCatalogField.Swaps(kind));
+        => InPlace(Swapped(Swapped([.. BaseTable(kind), .. ItemCatalogCombat.Loot(kind), .. ItemCatalogForage.Loot(kind)], ItemCatalogExpanded.Swaps(kind)), ItemCatalogField.Swaps(kind)), ItemCatalogFourth.Swaps(kind));
 
     /// <summary>Adds the new items of a table, each taking its weight from an older entry, so the total weight does not change.</summary>
     private static (string Id, float Weight)[] Swapped((string Id, float Weight)[] table, IReadOnlyList<(string Id, float Weight, string Takes)> swaps)
@@ -91,6 +91,28 @@ public static partial class LootTable
             {
                 list[at] = (takes, list[at].Weight - weight);
                 list.Add((id, weight));
+            }
+        }
+
+        return list.Where(e => e.Weight > 0.0001f).ToArray();
+    }
+
+    /// <summary>Moves weight to new items like <see cref="Swapped"/>, but sets each new item right after the entry it takes from, so every other entry keeps exactly the place it had on the roll line and the loot of the rest of the game does not shift.</summary>
+    private static (string Id, float Weight)[] InPlace((string Id, float Weight)[] table, IReadOnlyList<(string Id, float Weight, string Takes)> swaps)
+    {
+        if (swaps.Count == 0)
+        {
+            return table;
+        }
+
+        List<(string Id, float Weight)> list = [.. table];
+        foreach ((string id, float weight, string takes) in swaps)
+        {
+            int at = list.FindIndex(e => e.Id == takes);
+            if (at >= 0 && list[at].Weight >= weight && list.All(e => e.Id != id))
+            {
+                list[at] = (takes, list[at].Weight - weight);
+                list.Insert(at + 1, (id, weight));
             }
         }
 
@@ -148,7 +170,7 @@ public static partial class LootTable
 
     /// <summary>Returns the items a district adds to what its containers hold, with their weights relative to each other.</summary>
     public static IReadOnlyList<(string Id, float Weight)> DistrictPool(District district)
-        => Swapped(Swapped([.. (district == District.Military ? [.. BaseDistrictPool(district), .. ItemCatalogCombat.MilitaryLoot] : BaseDistrictPool(district))], ItemCatalogExpanded.DistrictSwaps(district)), ItemCatalogField.DistrictSwaps(district));
+        => InPlace(Swapped(Swapped([.. (district == District.Military ? [.. BaseDistrictPool(district), .. ItemCatalogCombat.MilitaryLoot] : BaseDistrictPool(district))], ItemCatalogExpanded.DistrictSwaps(district)), ItemCatalogField.DistrictSwaps(district)), ItemCatalogFourth.DistrictSwaps(district)).ToArray();
 
     private static IReadOnlyList<(string Id, float Weight)> BaseDistrictPool(District district)
         => district switch

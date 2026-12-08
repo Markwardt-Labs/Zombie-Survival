@@ -65,3 +65,7 @@ Seven optional projects (`BaseProject.Optional`, left out of `EconomyPlan` pacin
 ## Optional projects of the third wave
 
 Watchtower (`WatchRules`: the journal map lists, as words only, how thick the dead are in each district the players have walked; defense 1), Rain Barrel Network (`ProjectGoods.Water`: 1.5 times a harvest's rain water in a dry spell, 3 times in rain), Salvage Yard (a fifth of a scrap per harvest and now and then a gear, fitting or spring) and Sentry Bell (ten more seconds of raid warning). All are optional, so they stay out of `EconomyPlan`.
+
+## Fourth wave
+
+`ItemCatalogFourth` adds 29 items (4 thrown weapons, 2 bows and arrows, 2 traps, 4 melee weapons, 3 kits, 13 remedies, drinks and meals) and 28 recipes. Loot takes weight from older minor entries at the same place in the table (`LootTable.InPlace`), never materials. Three optional projects (outside `EconomyPlan` pacing): Trap Shed (needs the Workbench; two more traps per player), Hearth Room (needs the Kitchen; hot cups and meals last half again as long, `ProjectGoods.HearthFactor`) and Dressing Station (needs the Infirmary; a cut bleeds a third less time). `WeatherRules` holds what weather does to fire, noise and a hot or cold drink.

@@ -57,6 +57,9 @@ internal static partial class DialogueModules
             case SpecialService.Oracle:
                 AddOracle(b, open);
                 break;
+            case SpecialService.Bowyer or SpecialService.Herbalist or SpecialService.Cutler or SpecialService.Brewer or SpecialService.Trapper:
+                AddFourthService(b, location.Service, open);
+                break;
             default:
                 AddMarshal(b, open);
                 break;

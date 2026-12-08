@@ -29,3 +29,7 @@ The Start dialog has Easy, Normal, Hard and Nightmare buttons with a tooltip and
 ## Third wave
 
 Fifteen achievements (bedroll rests, strangers, deals, named weapons, raid kinds, standing, optional projects) read the counters `PlayStat.Rests` to `OptionalProjects`, added by `GameWorld.AddLivingStats` from `SaveData.Living` (appended, old saves load as zero). Fifteen hints (one per raid type and seven systems) and 30 more notes (176 in all) were appended.
+
+## Fourth wave
+
+21 more achievements (`complete_collection` now counts every zombie kind), 15 hints (`HintPlanFourth`, each waits for the thing it explains), and the counters `Throws`, `BleedKills`, `HowlersKilled`, `RippersKilled` and `TrapsSprung`. 60 barks (`BarkPlan.Fourth`) and 15 synthesized sounds (`SoundBank.Fourth`: throws, bow, thunk, shatter, whoomp, howl, slice, thud, gulp, pills, strap, tape).

@@ -283,6 +283,9 @@ internal sealed partial class FigureRenderer
         b.Begin();
         switch (look.Kind)
         {
+            case FigureKind.Survivor when look.Pack >= 3:
+                DrawSpecialPack(b, l, At);
+                break;
             case FigureKind.Survivor when look.Pack > 0:
                 Color pack = look.Pack == 1 ? look.Pants.Mixed(new Color(0.45f, 0.38f, 0.26f), 0.5f) : new Color(0.5f, 0.38f, 0.24f);
                 bool bag = look.Pack == 1;

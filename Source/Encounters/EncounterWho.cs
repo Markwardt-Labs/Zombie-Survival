@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>A player as the encounter rules see them: where they stand and what the bag holds.</summary>
-public sealed record EncounterWho(Vector2 Position, Func<string, int> Count, string? Held = null)
+/// <summary>A player as the encounter rules see them: where they stand, what the bag holds and whether it is night.</summary>
+public sealed record EncounterWho(Vector2 Position, Func<string, int> Count, string? Held = null, bool Night = false)
 {
     /// <summary>Returns whether the bag holds at least one of an item.</summary>
     public bool Has(string id)

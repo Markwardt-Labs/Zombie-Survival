@@ -44,7 +44,7 @@ public partial class AutoPilot
 
                 break;
             default:
-                if (!AddSurfaceItems(part, items) && !AddWorldItems(part, items) && !AddThirdItems(part, items))
+                if (!AddSurfaceItems(part, items) && !AddWorldItems(part, items) && !AddThirdItems(part, items) && !AddFourthItems(part, items) && !AddFifthItems(part, items))
                 {
                     GD.Print($"variety gallery: unknown part {part}");
                     return;

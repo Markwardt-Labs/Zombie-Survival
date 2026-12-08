@@ -40,7 +40,7 @@ public sealed record DogPalette
             _ => new DogPalette { Coat = Hex(0x8a5a36), Light = Hex(0xa87650), Dark = Hex(0x5e3c24), Belly = Hex(0xe0d6c4), Ear = Hex(0x4e3220), Muzzle = Hex(0xb89c80), Patch = Hex(0xe0d6c4), TailTip = Hex(0x5e3c24) },
         };
 
-    /// <summary>Returns the palette of a breed in one of <see cref="DogArt.Coats"/> colourings: 0 is the breed's own, then a dark coat, a pale one, a spotted one with a white patch and a grey one.</summary>
+    /// <summary>Returns the palette of a breed in one of <see cref="DogArt.Coats"/> colourings: 0 is the breed's own, then a dark coat, a pale one, a spotted one with a white patch, a grey one, black and tan, brindle, ginger and slate with a white chest.</summary>
     public static DogPalette Of(DogBreed breed, int coat)
     {
         DogPalette p = Of(breed);
@@ -50,6 +50,10 @@ public sealed record DogPalette
             2 => p with { Coat = p.Coat.Lightened(0.35f), Light = p.Light.Lightened(0.35f), Dark = p.Dark.Lightened(0.25f), Patch = p.Patch.Lightened(0.3f), Belly = Hex(0xf0e8d8) },
             3 => p with { Patch = Hex(0xece6d8), Muzzle = Hex(0xece6d8), Belly = Hex(0xece6d8), TailTip = Hex(0xece6d8) },
             4 => p with { Coat = p.Coat.Mixed(Hex(0x808690), 0.7f), Light = p.Light.Mixed(Hex(0x9aa0aa), 0.7f), Dark = p.Dark.Mixed(Hex(0x585e68), 0.7f), Patch = Hex(0x6a707a) },
+            5 => p with { Coat = Hex(0x2c2a2e), Light = Hex(0x46423e), Dark = Hex(0x1a181c), Belly = Hex(0xa8743c), Muzzle = Hex(0xa8743c), Patch = Hex(0x1c1a1e), Ear = Hex(0x1a181c), TailTip = Hex(0x1a181c) },
+            6 => p with { Coat = Hex(0x8a6a40), Light = Hex(0xa88858), Dark = Hex(0x4a3624), Belly = Hex(0xc8b088), Patch = Hex(0x3a2a1e), Ear = Hex(0x3a2a1e), TailTip = Hex(0x3a2a1e) },
+            7 => p with { Coat = Hex(0xc8662e), Light = Hex(0xe08a4a), Dark = Hex(0x8a4220), Belly = Hex(0xf0d8b8), Patch = Hex(0xc8662e), Ear = Hex(0x8a4220), TailTip = Hex(0xf0d8b8) },
+            8 => p with { Coat = Hex(0x6a7a90), Light = Hex(0x8a9ab0), Dark = Hex(0x424a5c), Belly = Hex(0xe8e8f0), Muzzle = Hex(0xe8e8f0), Patch = Hex(0x3a4252), Ear = Hex(0x424a5c), TailTip = Hex(0xe8e8f0) },
             _ => p,
         };
     }

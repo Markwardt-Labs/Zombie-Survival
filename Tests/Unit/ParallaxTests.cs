@@ -7,7 +7,8 @@ public class ParallaxTests(Node testScene) : TestClass(testScene)
     {
         ParallaxFactors.Backdrop.ShouldBe(0f);
         ParallaxFactors.Clouds.ShouldBeGreaterThan(0f);
-        ParallaxFactors.Clouds.ShouldBeLessThan(ParallaxFactors.Skyline[0]);
+        ParallaxFactors.Clouds.ShouldBeLessThan(ParallaxFactors.Horizon);
+        ParallaxFactors.Horizon.ShouldBeLessThan(ParallaxFactors.Skyline[0]);
         for (int i = 1; i < ParallaxFactors.Skyline.Length; i++)
         {
             ParallaxFactors.Skyline[i].ShouldBeGreaterThan(ParallaxFactors.Skyline[i - 1]);

@@ -110,6 +110,7 @@ public sealed partial class CharacterEditor : BoxContainer
         options.AddChild(Swatches("Skin", SurvivorLook.Skins, look.Skin, i => Apply(look with { Skin = i })));
         options.AddChild(Stepper("Hair", SurvivorLook.HairStyleNames, look.HairStyle, i => Apply(look with { HairStyle = i })));
         options.AddChild(Swatches("Hair color", SurvivorLook.HairColors, look.HairColor, i => Apply(look with { HairColor = i })));
+        options.AddChild(Stepper("Beard", SurvivorLook.BeardNames, look.Beard, i => Apply(look with { Beard = i })));
         options.AddChild(Stepper("Headwear", SurvivorLook.HeadwearNames, look.Headwear, i => Apply(look with { Headwear = i })));
         options.AddChild(Swatches("Shirt", SurvivorLook.Shirts, look.Shirt, i => Apply(look with { Shirt = i })));
         options.AddChild(Swatches("Pants", SurvivorLook.Pants, look.Pant, i => Apply(look with { Pant = i })));
@@ -138,6 +139,11 @@ public sealed partial class CharacterEditor : BoxContainer
         HBoxContainer row = new();
         row.AddThemeConstantOverride("separation", 3);
         row.AddChild(Caption(label, compact));
+        // The colours wrap onto more lines instead of widening the editor, since there are more than twenty of some.
+        HFlowContainer flow = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        flow.AddThemeConstantOverride("h_separation", 3);
+        flow.AddThemeConstantOverride("v_separation", 3);
+        row.AddChild(flow);
         for (int i = 0; i < colors.Length; i++)
         {
             int index = i;
@@ -147,7 +153,7 @@ public sealed partial class CharacterEditor : BoxContainer
             swatch.AddThemeStyleboxOverride("hover", UiKit.Box(colors[i], UiKit.Accent, 2, 0, 0));
             swatch.AddThemeStyleboxOverride("pressed", UiKit.Box(colors[i], UiKit.Accent, 2, 0, 0));
             swatch.Pressed += () => pick(index);
-            row.AddChild(swatch);
+            flow.AddChild(swatch);
         }
 
         return row;

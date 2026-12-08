@@ -10,10 +10,10 @@ internal sealed partial class FigureRenderer
         => vest >= FirstGarment;
 
     private static bool HasSkirt(int vest)
-        => vest is 13 or 14 or 15 or 18 or 21 or 22 or 26;
+        => vest is 13 or 14 or 15 or 18 or 21 or 22 or 26 or 28 or 30 or 34 or 35 or 36 or 37 or 39;
 
     private static bool HasSleeves(int vest)
-        => vest is 15 or 16 or 17 or 18 or 19 or 20 or 21 or 22;
+        => vest is 15 or 16 or 17 or 18 or 19 or 20 or 21 or 22 or 27 or 28 or 29 or 30 or 31 or 34 or 37 or 39;
 
     private Color GarmentColor(int vest)
     {
@@ -32,6 +32,20 @@ internal sealed partial class FigureRenderer
             23 => new Color(0.5f, 0.16f, 0.2f),
             24 => new Color(0.2f, 0.56f, 0.56f),
             25 => new Color(0.92f, 0.8f, 0.32f),
+            27 => new Color(0.14f, 0.2f, 0.36f),
+            28 => new Color(0.94f, 0.94f, 0.9f),
+            29 => new Color(0.28f, 0.4f, 0.58f),
+            30 => new Color(0.88f, 0.8f, 0.18f),
+            31 => new Color(0.4f, 0.46f, 0.4f),
+            32 => new Color(0.2f, 0.62f, 0.6f),
+            33 => new Color(0.72f, 0.16f, 0.18f),
+            34 => new Color(0.9f, 0.92f, 0.94f),
+            35 => new Color(0.36f, 0.44f, 0.3f),
+            36 => new Color(0.92f, 0.9f, 0.86f),
+            37 => new Color(0.62f, 0.5f, 0.34f),
+            38 => new Color(0.2f, 0.2f, 0.24f),
+            39 => new Color(0.92f, 0.66f, 0.14f),
+            40 => new Color(0.7f, 0.2f, 0.22f),
             _ => new Color(0.12f, 0.12f, 0.15f),
         };
         return zombie ? color.Mixed(dirt, 0.28f) : color;
@@ -79,6 +93,34 @@ internal sealed partial class FigureRenderer
                     return (int)(t * 9f) % 3 == 0 ? white.Darkened(0.15f) : main;
                 case 25:
                     return (w > 0.3f && w < 0.5f) || (w < -0.3f && w > -0.5f) ? ((int)(t * 20f) % 3 == 0 ? dark : main) : default;
+                case 27:
+                    return t > 0.84f && w > -0.1f ? new Color(0.55f, 0.65f, 0.8f) : (t > 0.1f && t < 0.17f ? new Color(0.08f, 0.08f, 0.1f) : (w > 0.3f && w < 0.46f && t > 0.55f && t < 0.68f ? gold : main));
+                case 28:
+                    return t > 0.88f ? main.Darkened(0.1f) : (w > 0.2f && w < 0.5f ? (((int)(t * 11f) & 1) == 0 && w > 0.3f && w < 0.4f ? dark : main.Darkened(0.1f)) : main);
+                case 29:
+                    return w > 0.3f && w < 0.4f ? dark : (w > -0.3f && w < 0.1f && t > 0.3f && t < 0.46f ? new Color(0.12f, 0.12f, 0.14f) : (t > 0.1f && t < 0.16f ? dark : main));
+                case 30:
+                    return t > 0.42f && t < 0.5f ? new Color(0.78f, 0.8f, 0.78f) : (w > 0.28f && w < 0.4f ? dark : (t > 0.9f ? main.Darkened(0.2f) : main));
+                case 31:
+                    return w > -0.05f && t > 0.04f && t < 0.78f ? new Color(0.3f, 0.4f, 0.5f) : (t > 0.86f && w > -0.1f ? white.Darkened(0.2f) : main);
+                case 32:
+                    return ((int)(t * 9f) + (int)((w + 1f) * 5f)) % 3 == 0 ? new Color(0.92f, 0.45f, 0.58f) : (t > 0.88f ? main.Lightened(0.2f) : main);
+                case 33:
+                    return (w > 0.4f || w < -0.4f) ? white : (t > 0.46f && t < 0.58f ? white : main);
+                case 34:
+                    return t > 0.88f ? new Color(0.9f, 0.5f, 0.6f) : (w > 0.28f && w < 0.46f && t > 0.52f && t < 0.7f ? new Color(0.8f, 0.2f, 0.2f) : main);
+                case 35:
+                    return t > 0.9f ? main.Darkened(0.2f) : (w > -0.3f && t > 0.82f ? main.Lightened(0.2f) : (int)(t * 12f) % 4 == 0 && w > 0f ? main.Darkened(0.12f) : main);
+                case 36:
+                    return w > -0.2f && t > 0.05f && t < 0.92f ? ((((int)(t * 13f) * 7) + ((int)((w + 1f) * 6f) * 3)) % 11 == 0 ? new Color(0.68f, 0.14f, 0.14f) : (t > 0.84f ? white.Darkened(0.2f) : main)) : (w < -0.55f && t > 0.42f && t < 0.5f ? dark : default);
+                case 37:
+                    return t < 0.1f ? dark : (w > 0.24f && w < 0.36f ? dark.Lightened(0.1f) : (t > 0.9f ? main.Darkened(0.12f) : main));
+                case 38:
+                    return w > -0.2f && t > 0.06f && t < 0.9f ? (w > 0.24f && w < 0.34f && (int)(t * 10f) % 3 == 0 ? gold : (t > 0.84f ? white : main)) : default;
+                case 39:
+                    return t < 0.12f ? dark : (w > 0.3f && w < 0.44f ? main.Darkened(0.28f) : (t > 0.48f && t < 0.58f && w > -0.2f ? main.Darkened(0.14f) : main));
+                case 40:
+                    return t > 0.8f ? (((int)(w * 6f) & 1) == 0 ? main : main.Darkened(0.22f)) : (w > 0.2f && w < 0.5f && t > 0.38f ? (t > 0.45f && (int)(t * 16f) % 3 == 0 ? main.Darkened(0.25f) : main) : default);
                 default:
                     return w > -0.15f && t > 0.04f && t < 0.9f ? (t > 0.82f ? white : main) : default;
             }
@@ -105,15 +147,15 @@ internal sealed partial class FigureRenderer
         Vector2 ankle = (l.AnkleN + l.AnkleF) / 2f;
         Vector2 end = g switch
         {
-            18 => l.Hip.Lerp(ankle, 0.82f),
-            15 or 21 => l.Hip.Lerp(knee, 1.15f),
+            18 or 37 => l.Hip.Lerp(ankle, 0.82f),
+            15 or 21 or 39 => l.Hip.Lerp(knee, 1.15f),
             _ => l.Hip.Lerp(knee, 0.7f),
         };
-        float width = g is 13 or 14 or 26 ? spec.ThighR * 1.1f : spec.ThighR * 1.9f;
+        float width = g is 13 or 14 or 26 or 36 ? spec.ThighR * 1.1f : spec.ThighR * 1.9f;
         b.Begin();
         b.Capsule(l.Hip, end, spec.Waist + 0.9f, width, (t, w) =>
         {
-            if (g is 13 or 14 or 26)
+            if (g is 13 or 14 or 26 or 36)
             {
                 return w > -0.2f ? (t > 0.9f ? main.Darkened(0.2f) : main) : default;
             }
@@ -126,6 +168,11 @@ internal sealed partial class FigureRenderer
             if (g == 18 && t > 0.92f)
             {
                 return main.Lightened(0.1f);
+            }
+
+            if (g is 35 or 37 && t > 0.9f)
+            {
+                return main.Darkened(0.22f);
             }
 
             return g == 21 && t < 0.12f ? main.Darkened(0.4f) : main;

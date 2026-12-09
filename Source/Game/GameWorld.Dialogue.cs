@@ -102,6 +102,7 @@ public partial class GameWorld
         Local.Busy = true;
         RunDialogueEffects(talk.Begin());
         talk.Refresh(BuildDialogueContext(speaker));
+        CountNamed();
         Hud.ShowDialogue(talk, speaker, ChooseDialogue, () => EndTalk(null));
     }
 
@@ -113,7 +114,9 @@ public partial class GameWorld
             return;
         }
 
-        bool closes = RunDialogueEffects(talk.Choose(index));
+        IReadOnlyList<DialogueEffect> effects = talk.Choose(index);
+        CountNamed();
+        bool closes = RunDialogueEffects(effects);
         if (talk.Ended || closes)
         {
             EndTalk(null);
@@ -121,7 +124,34 @@ public partial class GameWorld
         }
 
         talk.Refresh(BuildDialogueContext(talkSpeaker));
+        CountNamed();
         Hud.RefreshDialogue();
+    }
+
+    // Every place the speaker's words name counts against the few they know.
+    private void CountNamed()
+    {
+        foreach (string place in talk?.Naming ?? [])
+        {
+            CountTold(place);
+        }
+    }
+
+    private void CountTold(string place)
+    {
+        if (talkSpeaker == null || !Dialogue.Tell(talkSpeaker.Teller, place))
+        {
+            return;
+        }
+
+        if (IsHost)
+        {
+            BroadcastDialogue();
+        }
+        else
+        {
+            SendDialogueEffect(0, "told", $"{talkSpeaker.Teller}|{place}");
+        }
     }
 
     /// <summary>Ends the conversation. A line is shown over the speaker when speech bubbles are on, as when a zombie breaks the talk off.</summary>
@@ -330,6 +360,7 @@ public partial class GameWorld
             Discovered = Discoveries.Flags,
             HintsShown = Progress.HintsShown,
             Heard = Rumors.Keys,
+            Told = Dialogue.Told(speaker.Teller),
             Places = places,
             Vars = vars,
             Held = Local.Bag.Equipped,
@@ -490,6 +521,16 @@ public partial class GameWorld
 
             Dialogue.Talk(npc);
             BroadcastDialogue();
+            return;
+        }
+
+        if (effect == "told")
+        {
+            if (argument.Split('|') is [{ Length: <= 60 } person, { Length: <= 30 } place] && Dialogue.Tell(person, place))
+            {
+                BroadcastDialogue();
+            }
+
             return;
         }
 
@@ -713,8 +754,10 @@ public partial class GameWorld
 
         if (key == "special")
         {
-            if (NextPlaceToTellOf(talkSpeaker) is { } told)
+            string teller = talkSpeaker.Teller;
+            if (NextPlaceToTellOf(talkSpeaker) is { } told && CanTellOf(teller, RumorCatalog.PlaceKey(key, told.Building)))
             {
+                CountTold(RumorCatalog.PlaceKey(key, told.Building));
                 MarkPlace(told, RumorCatalog.Told);
                 PlaySound("rustle", Local.Position, Local.Zone, 0.7f);
             }
@@ -723,11 +766,12 @@ public partial class GameWorld
         }
 
         (Dictionary<string, int> places, Dictionary<string, string> vars) = RumorPlaces(talkSpeaker);
-        if (!places.TryGetValue(key, out int place) || !Rumors.Add(key, place, vars.GetValueOrDefault("label.source") is { } label && key == "source" ? label : string.Empty))
+        if (!places.TryGetValue(key, out int place) || !CanTellOf(talkSpeaker.Teller, RumorCatalog.PlaceKey(key, place)) || !Rumors.Add(key, place, vars.GetValueOrDefault("label.source") is { } label && key == "source" ? label : string.Empty))
         {
             return;
         }
 
+        CountTold(RumorCatalog.PlaceKey(key, place));
         profileDirty = true;
         Discover(DiscoveryFlag.Notes);
         Hud.RefreshJournal();
@@ -741,6 +785,9 @@ public partial class GameWorld
             Learn(survivor.Id);
         }
     }
+
+    private bool CanTellOf(string teller, string place)
+        => Dialogue.Told(teller) is { } told && (told.Count < RumorCatalog.PlacesPerPerson || told.Contains(place));
 
     /// <summary>Returns the journal line of a heard rumour with the name of its place.</summary>
     public string RumorText(HeardRumor heard)

@@ -28,6 +28,8 @@ public sealed class DialogueSession
 
     private DialogueContext context;
 
+    private (DialogueNode Node, DialogueLine? Line)? said;
+
     /// <summary>Starts a conversation at the first node of a tree.</summary>
     public DialogueSession(DialogueTree tree, DialogueContext context)
     {
@@ -59,6 +61,9 @@ public sealed class DialogueSession
 
     /// <summary>Gets what the speaker says at the node.</summary>
     public string Text { get; private set; } = string.Empty;
+
+    /// <summary>Gets the places the words name, as <see cref="RumorCatalog.PlaceKey"/> names them, which count against what the speaker knows.</summary>
+    public IReadOnlyList<string> Naming { get; private set; } = [];
 
     /// <summary>Gets all the choices shown at the node.</summary>
     public IReadOnlyList<DialogueOption> Options { get; private set; } = [];
@@ -110,7 +115,14 @@ public sealed class DialogueSession
     private void Rebuild()
     {
         DialogueLine? line = DialogueText.Pick(Node.Lines, context, DialogueText.Mix(Variation, DialogueText.Hash(Node.Id)));
-        Text = line == null ? string.Empty : DialogueText.Fill(line.Text, context);
+        // Words once said stay: what the speaker told changes what a place variable stands for next.
+        if (said != (Node, line))
+        {
+            said = (Node, line);
+            Text = line == null ? string.Empty : DialogueText.Fill(line.Text, context);
+            Naming = line == null ? [] : DialogueText.PlacesNamed(line.Text, context);
+        }
+
         visible.Clear();
         foreach (DialogueChoice choice in Node.Choices)
         {

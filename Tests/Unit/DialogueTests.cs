@@ -785,6 +785,58 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void APersonCountsOnlyThreeDifferentPlaces()
+    {
+        DialogueState state = new();
+        state.Tell("7", "Building:1").ShouldBeTrue();
+        state.Tell("7", "Building:1").ShouldBeFalse();
+        state.Tell("7", "District:1").ShouldBeTrue();
+        state.Tell("7", "Street:1").ShouldBeTrue();
+        state.Tell("7", "Building:2").ShouldBeFalse();
+        state.Tell("8", "Building:2").ShouldBeTrue();
+        state.Told("7").Count.ShouldBe(RumorCatalog.PlacesPerPerson);
+        DialogueState loaded = new();
+        loaded.Load(JsonSerializer.Deserialize<DialogueData>(JsonSerializer.Serialize(state.ToData())));
+        loaded.Told("7").SetEquals(state.Told("7")).ShouldBeTrue();
+        loaded.Told("8").ShouldBe(["Building:2"]);
+        loaded.Tell("7", "Building:3").ShouldBeFalse();
+    }
+
+    [Test]
+    public void EachNamedTraderIsATellerOfTheirOwn()
+    {
+        DialogueSpeaker trader = Speaker() with { Kind = DialogueKind.Trader, Id = DialogueSpeaker.TraderKey, Name = "Maeve" };
+        trader.Teller.ShouldNotBe((trader with { Name = "Rafe" }).Teller);
+    }
+
+    [Test]
+    public void SomebodyWhoToldThreePlacesNamesNoOtherOne()
+    {
+        DialogueContext fresh = Context() with { Places = new Dictionary<string, int> { ["loot"] = 2, ["survivor"] = 4, ["source"] = 2 } };
+        fresh.CanTell("loot").ShouldBeTrue();
+        DialogueContext spent = fresh with { Told = new HashSet<string> { RumorCatalog.PlaceKey("loot", 2), "Building:90", "Building:91" } };
+        spent.CanTell("survivor").ShouldBeFalse();
+        spent.CanName("survivor").ShouldBeFalse();
+        spent.CanTell("loot").ShouldBeTrue();
+        spent.CanTell("source").ShouldBeTrue("the same building is not another place");
+        (spent with { Heard = new HashSet<string> { "loot" } }).CanTell("loot").ShouldBeFalse();
+        Req.AnyRumor(("survivor", 0))(spent).ShouldBeFalse();
+    }
+
+    [Test]
+    public void TheWordsNameTheirPlacesAndStayAsSaid()
+    {
+        DialogueBuilder b = new("t");
+        b.Node("start").Say("Try {place.loot}, and mind the {district.hostile}.").Choice("Leave", null);
+        DialogueContext first = Context() with { Places = new Dictionary<string, int> { ["loot"] = 2, ["hostile"] = 3 }, Vars = new Dictionary<string, string> { ["place.loot"] = "the shop", ["district.hostile"] = "Docks" } };
+        DialogueSession session = new(b.Build(), first);
+        session.Text.ShouldBe("Try the shop, and mind the Docks.");
+        session.Naming.ShouldBe([RumorCatalog.PlaceKey("loot", 2), RumorCatalog.PlaceKey("hostile", 3)]);
+        session.Refresh(first with { Vars = new Dictionary<string, string> { ["place.loot"] = "the school", ["district.hostile"] = "Hills" } });
+        session.Text.ShouldBe("Try the shop, and mind the Docks.");
+    }
+
+    [Test]
     public void TextTypesOutAtTheSpeedOfTheSetting()
     {
         DialogueRules.CharsShown(100, 0f, DialogueSpeed.Normal).ShouldBe(0);

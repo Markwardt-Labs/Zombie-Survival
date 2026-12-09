@@ -24,7 +24,7 @@ internal static partial class DialogueModules
             .Say(Req.All(Req.ZombiesNear, Req.Night), "Right now? Very. It is dark and they are close. Do not stay out here.", 6)
             .Say(Req.ZombiesNear, "Right now? There are some close. Keep your voice down and your back to a wall.", 5)
             .Say(Req.Night, "After dark everything gets worse. Stay in, keep the light low, and do not run if you can walk.", 4)
-            .Say(c => c.Places.ContainsKey("hostile"), "The worst is the {district.hostile}. People call them the Ashen. Walk into their camps and they will walk you right out. Feet first.", 3)
+            .Say(c => c.CanName("hostile"), "The worst is the {district.hostile}. People call them the Ashen. Walk into their camps and they will walk you right out. Feet first.", 3)
             .Say(Req.InDistrict(District.Downtown), "Downtown is bad for stalkers and screamers. You hear a scream and then they all come at once.", 2)
             .Say(Req.InDistrict(District.Medical), "The medical district is full of crawlers, bloaters, and burned ones. Watch the floor as well as the doors.", 2)
             .Say(Req.InDistrict(District.Military), "Soldiers who did not make it out, and worse in the water. They hit hard and they keep coming.", 2)
@@ -35,7 +35,7 @@ internal static partial class DialogueModules
             .Choice("Anything else about the area?", "area")
             .Choice("Back", "hub");
         b.Node("area.loot")
-            .Say(c => c.Places.ContainsKey("loot"), "{place.loot} looks untouched. If nobody got there first, there might be something worth taking.", 3)
+            .Say(c => c.CanName("loot"), "{place.loot} looks untouched. If nobody got there first, there might be something worth taking.", 3)
             .Say(Req.Trade(SurvivorTrade.Cook, SurvivorTrade.Farmer), "Kitchens and shops with food in the back. People hoard in the strangest drawers.", 2)
             .Say(Req.Trade(SurvivorTrade.Nurse), "Clinics, pharmacies, even a bathroom cabinet. Bandages and antiseptic hide in the back rooms.", 2)
             .Say(Req.Trade(SurvivorTrade.Mechanic, SurvivorTrade.Carpenter), "Garages, hardware stores, workshops. Tools and parts keep better than anything else.", 2)
@@ -44,20 +44,20 @@ internal static partial class DialogueModules
             .Choice("Anything else about the area?", "area")
             .Choice("Back", "hub");
         b.Node("area.people")
-            .Say(Req.TraderHere, "A trader has set up on {street.trader}. Barter only, and they know the worth of everything.", 3)
-            .Say(c => c.Trust >= 1 && c.Places.ContainsKey("survivor"), "I heard somebody is hiding in {place.survivor}. I cannot swear to it.", 2)
+            .Say(Req.All(Req.TraderHere, c => c.CanName("trader")), "A trader has set up on {street.trader}. Barter only, and they know the worth of everything.", 3)
+            .Say(c => c.Trust >= 1 && c.CanName("survivor"), "I heard somebody is hiding in {place.survivor}. I cannot swear to it.", 2)
             .Say("Nobody I can vouch for. People keep their heads down and their doors shut.")
             .Choice("Anything else about the area?", "area")
             .Choice("Back", "hub");
         b.Node("area.safe")
-            .Say(c => c.Trust >= trustLoot && c.Places.ContainsKey("safehouse"), "There is a safe bed in {place.safehouse}, with a stash of bandages beside it. Few people know.", 3)
+            .Say(c => c.Trust >= trustLoot && c.CanName("safehouse"), "There is a safe bed in {place.safehouse}, with a stash of bandages beside it. Few people know.", 3)
             .Say(Req.BaseSet, "You have a base. Keep the doors braced and the stash full. That is half of staying alive.", 2)
             .Say("Pick a building with one door and a solid wall. Clear it, board it up, and sleep in the back.")
             .Choice("Anything else about the area?", "area")
             .Choice("Back", "hub");
     }
 
-    /// <summary>Adds the rumours topic: real information from this world, each told once and written into the journal.</summary>
+    /// <summary>Adds the rumours topic: real information from this world, each told once and written into the journal, and no more than <see cref="RumorCatalog.PlacesPerPerson"/> places from one person.</summary>
     internal static void AddRumors(DialogueBuilder b, int survivorTrust, int lootTrust, int safeTrust, bool includeTrader)
     {
         (string Key, int Trust)[] told = RumorList(survivorTrust, lootTrust, safeTrust, includeTrader);
@@ -68,7 +68,8 @@ internal static partial class DialogueModules
                 "Quiet. Voices carry. What do you want to know?",
                 "Facts, or rumours? I have both. What do you want?",
                 "I have the best gossip in a hundred yards. Ask.",
-                "People talk, even now. What would you like to hear?");
+                "People talk, even now. What would you like to hear?")
+            .Say(c => c.ToldOut, "That is about as far as my knowledge goes. Ask somebody else for the rest.", 5);
         AddRumorChoice(hub, told, "survivor", "Is anyone hiding nearby?");
         AddRumorChoice(hub, told, "loot", "Anywhere nobody has searched?");
         AddRumorChoice(hub, told, "safehouse", "A safe place to rest?");

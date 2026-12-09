@@ -13,6 +13,9 @@ public static partial class DialogueText
     [GeneratedRegex(@"\{([a-z.]+)\}")]
     private static partial Regex Variable();
 
+    [GeneratedRegex(@"\{(?:place|street|district|label)\.([a-z]+)\}")]
+    private static partial Regex PlaceVariable();
+
     /// <summary>Returns the names of the variables a text uses.</summary>
     public static IEnumerable<string> Used(string text)
         => Variable().Matches(text).Select(m => m.Groups[1].Value);
@@ -20,6 +23,10 @@ public static partial class DialogueText
     /// <summary>Replaces every variable of a text. The speaker and the time of day are known to every context; the rest come from <see cref="DialogueContext.Vars"/>. A variable with no value becomes empty.</summary>
     public static string Fill(string text, DialogueContext context)
         => text.Contains('{', StringComparison.Ordinal) ? Variable().Replace(text, m => Value(m.Groups[1].Value, context)) : text;
+
+    /// <summary>Returns the places a text names to a speaker's listener, from its variables such as {place.loot}, as <see cref="RumorCatalog.PlaceKey"/> names them.</summary>
+    public static IReadOnlyList<string> PlacesNamed(string text, DialogueContext context)
+        => [.. PlaceVariable().Matches(text).Select(m => m.Groups[1].Value).Where(context.Places.ContainsKey).Select(r => RumorCatalog.PlaceKey(r, context.Places[r])).Distinct()];
 
     /// <summary>Returns the name of the part of the day: morning, afternoon, evening or night.</summary>
     public static string TimeOfDay(float hour)

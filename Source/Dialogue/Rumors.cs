@@ -19,9 +19,12 @@ public enum RumorPlace
 /// <param name="Entry">The journal text, with {place} and {label} for the place and an extra name.</param>
 public sealed record Rumor(string Key, RumorPlace Kind, string Entry);
 
-/// <summary>The rumours people can tell. Each has at most one place in a world at a time, and a player hears each only once.</summary>
+/// <summary>The rumours people can tell. Each has at most one place in a world at a time, a player hears each only once and one person knows only <see cref="PlacesPerPerson"/> places.</summary>
 public static class RumorCatalog
 {
+    /// <summary>The most different places one person can tell of, over the whole game.</summary>
+    public static readonly int PlacesPerPerson = 3;
+
     /// <summary>Gets every rumour.</summary>
     public static IReadOnlyList<Rumor> All { get; } =
     [
@@ -59,6 +62,10 @@ public static class RumorCatalog
     /// <summary>Returns whether a key is the rumour of a special location.</summary>
     public static bool IsPlace(string key)
         => key.StartsWith(PlacePrefix, StringComparison.Ordinal) && SpecialCatalog.Find(key[PlacePrefix.Length..]) != null;
+
+    /// <summary>Returns the name of the place a rumour points at, the same for two rumours about one place, as counted against what a person knows.</summary>
+    public static string PlaceKey(string rumor, int place)
+        => $"{Find(rumor)?.Kind ?? RumorPlace.Building}:{place}";
 
     /// <summary>Returns the journal text of a heard rumour given the name of its place.</summary>
     public static string Entry(HeardRumor heard, string place)

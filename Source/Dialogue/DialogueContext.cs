@@ -154,6 +154,9 @@ public sealed record DialogueContext
     /// <summary>Gets the keys of the rumours the local player has heard.</summary>
     public IReadOnlySet<string> Heard { get; init; } = noStrings;
 
+    /// <summary>Gets the places the speaker already told of, as <see cref="RumorCatalog.PlaceKey"/> names them.</summary>
+    public IReadOnlySet<string> Told { get; init; } = noStrings;
+
     /// <summary>Gets the places rumours can be about right now, by rumour key. A rumour with no place cannot be told.</summary>
     public IReadOnlyDictionary<string, int> Places { get; init; } = noItems;
 
@@ -208,7 +211,15 @@ public sealed record DialogueContext
     public int Level(SkillKind kind)
         => Skills.GetValueOrDefault(kind);
 
-    /// <summary>Returns whether a rumour can be told now: it has a place and the local player has not heard it.</summary>
+    /// <summary>Gets whether the speaker has told of as many places as one person knows.</summary>
+    public bool ToldOut
+        => Told.Count >= RumorCatalog.PlacesPerPerson;
+
+    /// <summary>Returns whether the speaker can name the place of a rumour: it has one, and it is among those they told or they know of one more.</summary>
+    public bool CanName(string rumor)
+        => Places.TryGetValue(rumor, out int place) && (!ToldOut || Told.Contains(RumorCatalog.PlaceKey(rumor, place)));
+
+    /// <summary>Returns whether a rumour can be told now: the speaker can name its place and the local player has not heard it.</summary>
     public bool CanTell(string rumor)
-        => Places.ContainsKey(rumor) && !Heard.Contains(rumor);
+        => CanName(rumor) && !Heard.Contains(rumor);
 }

@@ -34,6 +34,10 @@ public sealed record DialogueSpeaker
     /// <summary>Gets the id talk counts and trust are kept under: the encounter or roster id, or <see cref="TraderKey"/>.</summary>
     public required int Id { get; init; }
 
+    /// <summary>Gets the name the places this person told of are kept under. Trust is shared by every trader, but each named trader knows places of their own.</summary>
+    public string Teller
+        => Kind == DialogueKind.Trader ? $"trader.{Name}" : Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
     /// <summary>Gets which sort of person this is.</summary>
     public required DialogueKind Kind { get; init; }
 

@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>What the host remembers of the talks: how often each person was talked to, how much they trust the players, and the flags set. It is saved with the game and sent to joining players.</summary>
+/// <summary>What the host remembers of the talks: how often each person was talked to, how much they trust the players, the places each told of and the flags set. It is saved with the game and sent to joining players.</summary>
 public sealed class DialogueState
 {
     /// <summary>The most trust a person can have.</summary>
@@ -15,6 +15,8 @@ public sealed class DialogueState
     private readonly HashSet<string> flags = [];
 
     private readonly Dictionary<string, int> uses = [];
+
+    private readonly Dictionary<string, HashSet<string>> told = [];
 
     /// <summary>Gets the flags set in talks.</summary>
     public IReadOnlySet<string> Flags => flags;
@@ -44,6 +46,27 @@ public sealed class DialogueState
         return after != before;
     }
 
+    /// <summary>Returns the places a person told of, as <see cref="RumorCatalog.PlaceKey"/> names them.</summary>
+    public IReadOnlySet<string> Told(string person)
+        => told.TryGetValue(person, out HashSet<string>? places) ? places : new HashSet<string>();
+
+    /// <summary>Counts a place a person told of, up to <see cref="RumorCatalog.PlacesPerPerson"/> different ones. Returns whether it was new to what they told.</summary>
+    public bool Tell(string person, string place)
+    {
+        if (person.Length == 0 || place.Length == 0)
+        {
+            return false;
+        }
+
+        if (!told.TryGetValue(person, out HashSet<string>? places))
+        {
+            places = [];
+            told[person] = places;
+        }
+
+        return places.Count < RumorCatalog.PlacesPerPerson && places.Add(place);
+    }
+
     /// <summary>Sets a flag. Returns whether it was new.</summary>
     public bool SetFlag(string flag)
         => flag.Length > 0 && flags.Add(flag);
@@ -69,7 +92,7 @@ public sealed class DialogueState
 
     /// <summary>Returns the saved form.</summary>
     public DialogueData ToData()
-        => new() { Talked = new Dictionary<int, int>(talked), Trust = trust.Where(t => t.Value > 0).ToDictionary(t => t.Key, t => t.Value), Flags = flags.Order().ToList(), Uses = new Dictionary<string, int>(uses) };
+        => new() { Talked = new Dictionary<int, int>(talked), Trust = trust.Where(t => t.Value > 0).ToDictionary(t => t.Key, t => t.Value), Flags = flags.Order().ToList(), Uses = new Dictionary<string, int>(uses), Told = told.ToDictionary(t => t.Key, t => t.Value.Order().ToList()) };
 
     /// <summary>Replaces everything with a saved state; a save from before talks existed is empty.</summary>
     public void Load(DialogueData? data)
@@ -78,6 +101,7 @@ public sealed class DialogueState
         trust.Clear();
         flags.Clear();
         uses.Clear();
+        told.Clear();
         if (data == null)
         {
             return;
@@ -102,6 +126,14 @@ public sealed class DialogueState
         {
             uses[pair.Key] = pair.Value;
         }
+
+        foreach (KeyValuePair<string, List<string>> pair in data.Told)
+        {
+            foreach (string place in pair.Value)
+            {
+                Tell(pair.Key, place);
+            }
+        }
     }
 }
 
@@ -119,4 +151,7 @@ public sealed record DialogueData
 
     /// <summary>Gets the uses of limited services, as the day times a hundred plus the uses that day, by key.</summary>
     public Dictionary<string, int> Uses { get; init; } = [];
+
+    /// <summary>Gets the places each person told of, by <see cref="DialogueSpeaker.Teller"/>.</summary>
+    public Dictionary<string, List<string>> Told { get; init; } = [];
 }

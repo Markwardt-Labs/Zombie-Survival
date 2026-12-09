@@ -155,7 +155,7 @@ internal static partial class DialogueModules
             .Choice("Buy intel", "svc.intel", when: open)
             .Choice("Buy radio parts", "svc.stock", when: open);
         NodeBuilder intel = b.Node("svc.intel")
-            .Say("One line of intel costs one battery. I write it into your journal, and I do not repeat myself. Three lines a day, the tower can only listen so much.");
+            .Say("One line of intel costs one battery. I write it into your journal, and I do not repeat myself. Three places is all I have worth a battery, ever.");
         (string Key, string Text)[] topics =
         [
             ("survivor", "Who is hiding nearby?"), ("loot", "Which rooms are untouched?"), ("safehouse", "Where is a safe bed?"), ("source", "Where could a base get supplies?"), ("hostile", "Who holds the far districts?"), ("trader", "Where is the trader?"), ("special", "Who offers a service?"),
@@ -311,7 +311,7 @@ internal static partial class DialogueModules
             .Choice("Consult the charts", "svc.charts", when: open);
         AddDeals(b, "svc.stock", "A fragment of my map, torn from the sheet and drawn by hand. Hold it and a room nobody has searched lights up in the mind. Two a day, my pencil gets tired.", PlaceOffers.Stock(SpecialService.Cartographer), false);
         b.Node("svc.charts")
-            .Say("I mark what changed: rooms nobody has opened, doors that now stay shut, who has put up a sign. A line on the chart costs a roll of tape. Three lines a day, the tape runs out.")
+            .Say("I mark what changed: rooms nobody has opened, doors that now stay shut, who has put up a sign. A line on the chart costs a roll of tape. I have walked far enough to vouch for three places, no more.")
             .Choice("Which room nobody has searched? (1 duct tape)", "svc.drawn", when: Req.CanTell("loot"), needs: Req.All(Req.Has("tape"), Req.Left("chart", 3)), why: "You need tape, or I have drawn enough today", effects: [Fx.Use("chart"), Fx.Take("tape"), Fx.Reveal("loot")])
             .Choice("Who else has set up shop? (1 duct tape)", "svc.drawn", when: Req.CanTell("special"), needs: Req.All(Req.Has("tape"), Req.Left("chart", 3)), why: "You need tape, or I have drawn enough today", effects: [Fx.Use("chart"), Fx.Take("tape"), Fx.Reveal("special")])
             .Choice("Back", "svc");

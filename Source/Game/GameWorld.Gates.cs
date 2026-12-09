@@ -57,6 +57,8 @@ public partial class GameWorld
             GateKind.StairsDown => "Go down the stairs",
             GateKind.RoofLadder when zone.IsRoof => "Go down to the street",
             GateKind.RoofLadder => "Climb the ladder",
+            GateKind.BackLadder when zone.IsRoof => "Climb down the back ladder",
+            GateKind.BackLadder => "Climb the back ladder",
             GateKind.SubwayEntrance when !zone.IsStreetLike || zone.Kind == ZoneKind.Street => "Go down into the subway",
             GateKind.SubwayEntrance => "Climb up to the street",
             GateKind.StationStairs when zone.Kind == ZoneKind.Tunnel => "Climb up to the station exit",

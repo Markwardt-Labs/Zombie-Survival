@@ -35,4 +35,7 @@ public enum GateKind
 
     /// <summary>A fixed steel ladder between a street and the roof of a building, with no door.</summary>
     RoofLadder,
+
+    /// <summary>A caged steel ladder down the back wall of a building, between its roof and the bottom edge of the street above, with no door.</summary>
+    BackLadder,
 }

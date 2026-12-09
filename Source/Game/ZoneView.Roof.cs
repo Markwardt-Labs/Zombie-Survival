@@ -111,6 +111,12 @@ public sealed partial class ZoneView
             layer.DrawTexture(hut, new Vector2(gate.Position - (hut.GetWidth() / 2f), RoofLayout.Top + 4f - hut.GetHeight()));
         }
 
+        foreach (GateInfo gate in Zone.Gates.Where(g => g.IsBackLadder))
+        {
+            Texture2D ladder = ArtLibrary.LadderOverParapet();
+            layer.DrawTexture(ladder, new Vector2(gate.Position - (ladder.GetWidth() / 2f), RoofLayout.Top + 8f - ladder.GetHeight()));
+        }
+
         Color cap = StreetPalette.Concrete.Mid;
         layer.DrawRect(new Rect2(0, RoofLayout.Top - 30f, RoofLayout.SideMargin, height - RoofLayout.Top + 30f), cap);
         layer.DrawRect(new Rect2(width - RoofLayout.SideMargin, RoofLayout.Top - 30f, RoofLayout.SideMargin, height - RoofLayout.Top + 30f), cap);

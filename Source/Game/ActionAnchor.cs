@@ -21,7 +21,7 @@ public readonly record struct ActionAnchor(Vector2 Foot, float Height)
         => new(zone.Standing(gate), gate.Kind switch
         {
             GateKind.StairsUp or GateKind.StairsDown => 58f,
-            GateKind.RoofLadder => 64f,
+            GateKind.RoofLadder or GateKind.BackLadder => 64f,
             GateKind.Manhole => 16f,
             GateKind.SubwayEntrance or GateKind.StationStairs => 40f,
             GateKind.LargeSewer or GateKind.Catacomb => 30f,

@@ -31,6 +31,9 @@ public sealed class GateInfo
     /// <summary>Gets whether the gate is the ladder between a street and a roof.</summary>
     public bool IsLadder => Kind == GateKind.RoofLadder;
 
+    /// <summary>Gets whether the gate is the ladder down the back of a building, between its roof and the street above.</summary>
+    public bool IsBackLadder => Kind == GateKind.BackLadder;
+
     /// <summary>Gets whether the gate is an opening between two buildings of a street, which keeps a gap in the building line like an alley.</summary>
     public bool OpensBuildingLine => Side == GateSide.North && Kind is GateKind.Alley or GateKind.RubbleEdge;
 }

@@ -174,4 +174,64 @@ public static class RoofArt
         c.Outline(StreetPalette.Outline);
         return c;
     }
+
+    /// <summary>Paints the 34 by 96 ladder on the back of a building as seen from the street above: two rails with rungs, the hoops of a safety cage and a striped foot.</summary>
+    public static PixelCanvas BackLadder()
+    {
+        PixelCanvas c = new(34, 96);
+        StreetRamp steel = StreetPalette.Steel;
+        c.Rect(10, 4, 2, 88, steel.Light);
+        c.Rect(22, 4, 2, 88, steel.Mid);
+        for (int y = 12; y < 86; y += 8)
+        {
+            c.Rect(12, y, 10, 2, steel.Mid);
+            c.Rect(12, y, 10, 1, steel.Glint);
+        }
+
+        // The hoops of the cage ring the climber, joined by straps, from head height up.
+        for (int y = 6; y <= 54; y += 16)
+        {
+            c.Line(3, y, 8, y + 5, steel.Mid);
+            c.Rect(8, y + 5, 18, 2, steel.Mid);
+            c.Rect(8, y + 5, 18, 1, steel.Light);
+            c.Line(26, y + 5, 30, y, steel.Dark);
+        }
+
+        c.Rect(3, 6, 1, 49, steel.Mid);
+        c.Rect(30, 6, 1, 49, steel.Dark);
+        c.Rect(10, 2, 3, 2, steel.Glint);
+        c.Rect(21, 2, 3, 2, steel.Light);
+
+        // A striped foot plate marks where it can be climbed from.
+        for (int x = 6; x < 28; x++)
+        {
+            c.Rect(x, 91, 1, 4, ((x / 3) % 2) == 0 ? StreetPalette.Hex(0xc8a830) : StreetPalette.Hex(0x24242a));
+        }
+
+        c.Outline(StreetPalette.Outline);
+        return c;
+    }
+
+    /// <summary>Paints the 30 by 52 top of a back ladder: the handrails hooked over a parapet and the first rungs going down the other side.</summary>
+    public static PixelCanvas LadderOverParapet()
+    {
+        PixelCanvas c = new(30, 52);
+        StreetRamp steel = StreetPalette.Steel;
+        foreach ((int rail, int hook) in new[] { (8, 3), (20, 25) })
+        {
+            c.Rect(rail, 6, 2, 45, steel.Mid);
+            c.Rect(rail, 6, 1, 45, steel.Light);
+            c.Rect(Math.Min(rail, hook), 3, Math.Abs(rail - hook) + 2, 2, steel.Light);
+            c.Rect(hook, 5, 2, 12, steel.Mid);
+        }
+
+        for (int y = 22; y < 50; y += 8)
+        {
+            c.Rect(10, y, 10, 2, steel.Mid);
+            c.Rect(10, y, 10, 1, steel.Glint);
+        }
+
+        c.Outline(StreetPalette.Outline);
+        return c;
+    }
 }

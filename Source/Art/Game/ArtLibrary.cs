@@ -653,6 +653,14 @@ public static class ArtLibrary
     public static Texture2D RoofLadder(int height, bool above)
         => Cached(($"rl{height}:{above}", () => RoofArt.Ladder(height, above)));
 
+    /// <summary>Returns the caged ladder that stands at the bottom edge of a street and leads to the roof of the building behind it.</summary>
+    public static Texture2D BackLadder()
+        => Cached(("rlback", RoofArt.BackLadder));
+
+    /// <summary>Returns the top of a back ladder, hooked over the back parapet of a roof.</summary>
+    public static Texture2D LadderOverParapet()
+        => Cached(("rlover", RoofArt.LadderOverParapet));
+
     /// <summary>Runs calls to the Prepare methods and returns a check that says when everything they started is painted, so the textures can be had without waiting. Call it on the main thread.</summary>
     public static Func<bool> Batch(Action prepare)
     {

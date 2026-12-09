@@ -371,6 +371,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "world.districts", "District identity", "Skyline, ground, props and zombie outfits per district", 'B', "SkylineView,DistrictProfiles"));
         list.Add(Vis(a, "world.rooms.dressing", "Room dressing by building type", "Clinics, schools, offices, apartment halls, warehouses, churches and bars each get their own props (crutch rack, fax table, mailboxes, hymnal cart, shuffleboard table and more) from a layout stream of their own", 'B', "TenthDecor,InteriorGenerator,PropCatalog"));
         list.Add(Vis(a, "world.stairs", "Stairs and ladders", "Staircase and roof ladder visuals", 'B', "StairsVisual"));
+        list.Add(Vis(a, "world.ladder.back", "Back ladders", "A caged steel ladder with a striped foot stands at the edge of the street behind a building, and its handrails hook over the back parapet of the roof", 'B', "RoofArt,ZoneView"));
         list.Add(Vis(a, "world.roofs", "Roofs", "Open air roofs with a parapet, units and camps", 'B', "RoofLayout"));
         list.Add(Vis(a, "world.gates", "Alleys, tunnels and gates", "Access gates with their own art per kind", 'B', "AccessGateVisual,GateVisual"));
         list.Add(Vis(a, "world.secret", "Secret rooms", "A bookcase, wall piece, rug or fixture over the hidden stash", 'B', "SecretRooms,ZoneView"));

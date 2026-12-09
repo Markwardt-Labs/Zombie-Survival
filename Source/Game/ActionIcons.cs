@@ -42,7 +42,7 @@ public static class ActionIcons
         {
             GateKind.StairsUp => ActionIcon.TravelUp,
             GateKind.StairsDown => ActionIcon.TravelDown,
-            GateKind.RoofLadder => zone == ZoneKind.Roof ? ActionIcon.TravelDown : ActionIcon.TravelUp,
+            GateKind.RoofLadder or GateKind.BackLadder => zone == ZoneKind.Roof ? ActionIcon.TravelDown : ActionIcon.TravelUp,
             GateKind.SubwayEntrance or GateKind.StationStairs => zone == ZoneKind.Tunnel ? ActionIcon.TravelUp : ActionIcon.TravelDown,
             GateKind.Manhole or GateKind.Catacomb => zone == ZoneKind.Street && side == GateSide.North ? ActionIcon.TravelDown : ActionIcon.TravelUp,
             _ => ActionIcon.Travel,

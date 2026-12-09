@@ -141,6 +141,39 @@ public class RoofTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void BackLaddersJoinARoofToTheStreetBehindTheBuilding()
+    {
+        foreach (int seed in seeds)
+        {
+            CityMap map = TestCities.Get(seed);
+            int ladders = 0;
+            foreach (GateInfo foot in map.Gates.Where(g => g.IsBackLadder && g.Side == GateSide.South))
+            {
+                GateInfo top = map.Other(foot);
+                BuildingInfo building = map.Buildings[foot.BuildingId];
+                ZoneInfo street = map.Zones[foot.ZoneId];
+                ZoneInfo roof = map.Zones[top.ZoneId];
+                top.Kind.ShouldBe(GateKind.BackLadder);
+                top.Side.ShouldBe(GateSide.North);
+                roof.Id.ShouldBe(building.Roof);
+                street.Id.ShouldBe(building.Street - 1);
+                foot.HasDoor.ShouldBeFalse();
+                top.HasDoor.ShouldBeFalse();
+                foot.Position.ShouldBeInRange(building.CenterX - (building.WallWidth / 2f), building.CenterX + (building.WallWidth / 2f));
+                street.Gates.Where(g => g.Id != foot.Id && g.Side == GateSide.South).ShouldAllBe(g => Math.Abs(g.Position - foot.Position) > 100f, $"seed {seed} gate {foot.Id}");
+                roof.Gates.Where(g => g.Id != top.Id && g.Side == GateSide.North).ShouldAllBe(g => Math.Abs(g.Position - top.Position) >= 96f, $"seed {seed} gate {top.Id}");
+                street.CanStandBody(street.Arrival(foot), true).ShouldBeTrue($"seed {seed} foot {foot.Id}");
+                roof.CanStandBody(roof.Arrival(top), true).ShouldBeTrue($"seed {seed} top {top.Id}");
+                map.Distance(street.Id, roof.Id).ShouldBe(1);
+                map.Distance(roof.Id, street.Id).ShouldBe(1);
+                ladders++;
+            }
+
+            ladders.ShouldBeGreaterThanOrEqualTo(4, $"seed {seed}");
+        }
+    }
+
+    [Test]
     public void RoofsAreReachableByRouteAndEveryGateAndContainerIsConnected()
     {
         int containers = 0;

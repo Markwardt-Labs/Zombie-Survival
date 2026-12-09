@@ -368,6 +368,8 @@ public sealed partial class CityMap
             ApplyUnderground();
         }
 
+        AddBackLadders();
+
         NumberDoorways();
     }
 

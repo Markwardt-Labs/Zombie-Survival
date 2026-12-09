@@ -271,6 +271,10 @@ public sealed partial class ZoneView
                     AddGateVisual(gate, GateStyle.Flush, new Vector2(gate.Position, fenceFoot), new Rect2(-18, -24, 36, 14), Vector2.Zero, false, items);
                     items.GetChild(items.GetChildCount() - 1).Set("z_index", -1);
                     break;
+                case GateKind.BackLadder:
+                    // The wall it is fixed to is behind the viewer, so only the ladder and its cage stand up from the edge of the street.
+                    AddSprite(ArtLibrary.BackLadder(), new Vector2(gate.Position, fenceFoot), false, items).GetParent().SetMeta(seeThroughMeta, true);
+                    break;
                 case GateKind.RoofLadder:
                     AddSprite(ArtLibrary.RoofLadder(RoofArt.FacadeLadderHeight, false), new Vector2(gate.Position, CityMap.BaseY + 1), false, items);
                     AddSignOverLadder(world.City.Buildings[gate.BuildingId], gate.Position, items);
@@ -320,11 +324,11 @@ public sealed partial class ZoneView
             }
         }
 
-        float[] gaps = Zone.Gates.Where(g => g.Side == GateSide.South).Select(g => g.Position).ToArray();
+        (float Position, float Half)[] gaps = Zone.Gates.Where(g => g.Side == GateSide.South).Select(g => (g.Position, g.IsBackLadder ? 30f : 56f)).ToArray();
         for (float x = x0; x < x1; x += 32)
         {
             float center = x + 16;
-            if (gaps.Any(g => Math.Abs(g - center) < 56))
+            if (gaps.Any(g => Math.Abs(g.Position - center) < g.Half))
             {
                 continue;
             }

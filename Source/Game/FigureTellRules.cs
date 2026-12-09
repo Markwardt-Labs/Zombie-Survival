@@ -253,7 +253,7 @@ public static class FigureTellRules
     }
 
     /// <summary>The tells a player's machine tells the other peers: conditions, weather and gear, but not the crouch (its own flag) or zombie only states.</summary>
-    public static readonly FigureTell WireMask = FigureTell.Bleeding | FigureTell.Warm | FigureTell.Clotted | FigureTell.Numb | FigureTell.Jittery | FigureTell.Drowsy | FigureTell.Sick | FigureTell.Slowed | FigureTell.Poisoned | FigureTell.ColdBreath | FigureTell.Sweat | FigureTell.Wet | FigureTell.Winded | FigureTell.Shiver | FigureTell.Filtered;
+    public static readonly FigureTell WireMask = FigureTell.Bleeding | FigureTell.Warm | FigureTell.Clotted | FigureTell.Numb | FigureTell.Jittery | FigureTell.Drowsy | FigureTell.Sick | FigureTell.Slowed | FigureTell.Poisoned | FigureTell.ColdBreath | FigureTell.Sweat | FigureTell.Wet | FigureTell.Winded | FigureTell.Shiver | FigureTell.Filtered | FigureTell.WeaponWear1 | FigureTell.WeaponWear2 | FigureTell.WeaponBloody;
 
     /// <summary>The bit of the tell wire that says the flashlight of the player is on its last seconds of charge.</summary>
     public static readonly uint LowBatteryBit = 1u << 31;
@@ -268,6 +268,14 @@ public static class FigureTellRules
     /// <summary>Returns the tells of a wire word; bits outside the mask are dropped so an odd packet cannot show a zombie state on a player.</summary>
     public static FigureTell FromWire(uint wire)
         => (FigureTell)(wire & ~LowBatteryBit) & WireMask;
+
+    /// <summary>Returns the tells that carry the condition of the weapon of a look code to the other peers: the wear stage in two bits and the blood.</summary>
+    public static FigureTell WeaponTells(int look)
+        => (FigureTell)((uint)(ModLook.WearOf(look) & 1) << 1 | (uint)((ModLook.WearOf(look) >> 1) & 1) << 2) | (ModLook.BloodyOf(look) ? FigureTell.WeaponBloody : FigureTell.None);
+
+    /// <summary>Returns the wear stage, from 0 to 3, that weapon tells carry.</summary>
+    public static int WeaponWearOf(FigureTell tells)
+        => ((tells & FigureTell.WeaponWear1) != 0 ? 1 : 0) | ((tells & FigureTell.WeaponWear2) != 0 ? 2 : 0);
 
     /// <summary>Returns whether a wire word carries the low battery flag.</summary>
     public static bool LowBatteryOf(uint wire)

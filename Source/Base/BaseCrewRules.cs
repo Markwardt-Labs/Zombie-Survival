@@ -78,6 +78,33 @@ public enum CrewTool : byte
 
     /// <summary>A small brass compass held in the palm.</summary>
     Compass = 14,
+
+    /// <summary>A bottle tipped to the mouth.</summary>
+    Bottle = 15,
+
+    /// <summary>A tin or jar opened and eaten from.</summary>
+    Tin = 16,
+
+    /// <summary>A wrapped snack or a handful of dry food lifted to the mouth.</summary>
+    Snack = 17,
+
+    /// <summary>A few pills in the palm.</summary>
+    Pills = 18,
+
+    /// <summary>A syringe held up.</summary>
+    Syringe = 19,
+
+    /// <summary>A whistle at the lips.</summary>
+    Whistle = 20,
+
+    /// <summary>A lit flare or a fuse held up before the throw.</summary>
+    Flare = 21,
+
+    /// <summary>A fishing rod held out over the water.</summary>
+    Rod = 22,
+
+    /// <summary>A coil of cord or wire, for setting a snare or a trap at the feet.</summary>
+    Coil = 23,
 }
 
 /// <summary>The pure rules of what the crew of the base do with their hands: the pose and tool of each activity, the beat of a swing, the short patrol of a guard by day and the meal hours. Cosmetic only; derived from the routine and the clock, which every peer holds.</summary>

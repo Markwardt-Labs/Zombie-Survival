@@ -1,13 +1,40 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The pure rules of what the figure does with its hands when it uses a field item: a kit is worked with a tool, a medicine is wound on, a map or note is held up to read, binoculars and the compass are lifted. Cosmetic only.</summary>
+/// <summary>The pure rules of what the figure does with its hands when it uses an item: a kit is worked with a tool, a medicine is wound on, a drink is tipped to the mouth, a tin is eaten from, a map or note is held up to read, binoculars and the compass are lifted. Cosmetic only; the tool travels to peers as the work byte.</summary>
 public static class FieldUseLook
 {
+    private static readonly HashSet<string> drinks =
+    [
+        "water", "cleanwater", "purified", "treatedwater", "soda", "energydrink", "tea", "coffee", "willowtea", "hotcocoa", "gingertea", "moonshine", "broth", "bonebroth", "campcoffee", "elderberrycordial", "cordial",
+        "mulledcider", "hardcider", "chamomile", "ginsengtea", "eyewash", "tonic", "coughsyrup", "mintoil", "rehydration", "antiseptic", "iodine", "springwater", "fizzcola", "gingerale",
+    ];
+
+    private static readonly HashSet<string> pills =
+    [
+        "painkillers", "vitamins", "salttabs", "charcoaltabs", "caffeinepills", "ibuprofen", "peppermint", "honeylozenge", "valerianroot", "glucose", "aspirin",
+    ];
+
+    private static readonly HashSet<string> syringes = ["adrenaline", "antibiotics"];
+
+    private static readonly HashSet<string> tins =
+    [
+        "beans", "soup", "fruit", "sardines", "tuna", "dentedcan", "stew", "chili", "chickensoup", "jamjar", "picklejar", "pickledeggs", "peanutbutter", "rationpack", "honey", "saltpork", "venisonstew", "farmersoup", "fishchowder", "harborbeans", "orchardpeaches", "chowdertin",
+    ];
+
     /// <summary>The seconds a kit is worked on.</summary>
     public static readonly float KitSeconds = 1.2f;
 
     /// <summary>The seconds a map, note, compass or pair of binoculars is held up.</summary>
     public static readonly float HeldSeconds = 1.5f;
+
+    /// <summary>The seconds a drink, a bite or a dose takes.</summary>
+    public static readonly float EatSeconds = 1.2f;
+
+    /// <summary>The seconds a whistle or a flare is held before it is used.</summary>
+    public static readonly float BriefSeconds = 0.7f;
+
+    /// <summary>The seconds a snare, trap or camp is set at the feet.</summary>
+    public static readonly float SetSeconds = 0.8f;
 
     /// <summary>Returns the tool the figure holds while it works a repair kit on a weapon.</summary>
     public static CrewTool RepairKit => CrewTool.Wrench;
@@ -19,9 +46,69 @@ public static class FieldUseLook
     public static CrewTool Medicine(ItemKind kind)
         => kind == ItemKind.Medicine ? CrewTool.Bandage : CrewTool.None;
 
-    /// <summary>Returns whether a tool is held up and kept still instead of swung: a plate at the mouth, binoculars at the eyes, a map or note to read, a compass in the palm.</summary>
+    /// <summary>Returns what the figure holds while it uses a food or a medicine: a steaming or raw dish, a bottle, a tin, a few pills, a syringe, a wrapped snack or a roll of bandage; none for anything that is not used this way.</summary>
+    public static CrewTool Using(string id, ItemKind kind)
+    {
+        if (kind is not (ItemKind.Food or ItemKind.Medicine))
+        {
+            return CrewTool.None;
+        }
+
+        if (BaseCrewRules.PlateFor(id) is var plate && plate != CrewTool.None)
+        {
+            return plate;
+        }
+
+        if (drinks.Contains(id))
+        {
+            return CrewTool.Bottle;
+        }
+
+        if (pills.Contains(id))
+        {
+            return CrewTool.Pills;
+        }
+
+        if (syringes.Contains(id))
+        {
+            return CrewTool.Syringe;
+        }
+
+        if (tins.Contains(id))
+        {
+            return CrewTool.Tin;
+        }
+
+        return kind == ItemKind.Food ? CrewTool.Snack : CrewTool.Bandage;
+    }
+
+    /// <summary>Returns the tool held for a moment before a gadget is used, or none when the gadget shows nothing in the hands: the whistle at the lips, a flare or firecracker lit and held up, a trap or kit set from a coil.</summary>
+    public static CrewTool Gadget(string id)
+        => id switch
+        {
+            "whistle" => CrewTool.Whistle,
+            "flare" or "firecracker" => CrewTool.Flare,
+            _ => CrewTool.None,
+        };
+
+    /// <summary>Returns the seconds a tool is held for a use.</summary>
+    public static float Seconds(CrewTool tool)
+        => tool switch
+        {
+            CrewTool.Whistle or CrewTool.Flare => BriefSeconds,
+            CrewTool.Coil => SetSeconds,
+            CrewTool.Syringe => 0.9f,
+            CrewTool.Binoculars or CrewTool.Paper or CrewTool.Compass => HeldSeconds,
+            _ => EatSeconds,
+        };
+
+    /// <summary>Returns whether a tool is brought up to the mouth and back down: a plate, a bottle, a tin, a snack or a few pills.</summary>
+    public static bool ToMouth(CrewTool tool)
+        => tool is CrewTool.Plate or CrewTool.RawPlate or CrewTool.Bottle or CrewTool.Tin or CrewTool.Snack or CrewTool.Pills;
+
+    /// <summary>Returns whether a tool is held up and kept still instead of swung: a plate at the mouth, binoculars at the eyes, a map or note to read, a compass in the palm, a bottle, a syringe, a whistle, a flare or a rod.</summary>
     public static bool Raised(CrewTool tool)
-        => tool is CrewTool.Plate or CrewTool.RawPlate or CrewTool.Binoculars or CrewTool.Paper or CrewTool.Compass;
+        => ToMouth(tool) || tool is CrewTool.Binoculars or CrewTool.Paper or CrewTool.Compass or CrewTool.Syringe or CrewTool.Whistle or CrewTool.Flare or CrewTool.Rod;
 
     /// <summary>Returns how high up the body a raised tool is held, as a share of the figure's height.</summary>
     public static float Height(CrewTool tool)
@@ -30,6 +117,11 @@ public static class FieldUseLook
             CrewTool.Binoculars => 0.84f,
             CrewTool.Paper => 0.6f,
             CrewTool.Compass => 0.5f,
+            CrewTool.Whistle => 0.8f,
+            CrewTool.Flare => 0.72f,
+            CrewTool.Rod => 0.6f,
+            CrewTool.Syringe => 0.6f,
+            CrewTool.Bottle or CrewTool.Tin or CrewTool.Snack or CrewTool.Pills => 0.58f,
             _ => 0.52f,
         };
 
@@ -39,15 +131,34 @@ public static class FieldUseLook
         {
             CrewTool.Binoculars => 5f,
             CrewTool.Paper => 8f,
+            CrewTool.Whistle => 3f,
+            CrewTool.Rod => 9f,
+            CrewTool.Flare => 7f,
             _ => 6f,
         };
+
+    /// <summary>Returns how far, in pixels, a tool that goes to the mouth is lifted at a moment of the use: it rises, stays a moment and sinks again, once a use.</summary>
+    public static float Lift(CrewTool tool, float clock)
+    {
+        if (!ToMouth(tool))
+        {
+            return 0f;
+        }
+
+        float size = tool is CrewTool.Pills or CrewTool.Snack ? 8f : 5f;
+        return MathF.Round(MathF.Max(0f, MathF.Sin(clock * 3.2f) * size));
+    }
+
+    /// <summary>Returns the tilt, in radians, of a bottle at a moment of the use: it is tipped toward the mouth as it rises; other tools stay upright.</summary>
+    public static float Tilt(CrewTool tool, float clock)
+        => tool == CrewTool.Bottle ? MathF.Max(0f, MathF.Sin(clock * 3.2f)) * 0.9f : 0f;
 
     /// <summary>Returns the pose whose swing a tool that is not raised follows.</summary>
     public static CrewPose Swing(CrewTool tool)
         => tool switch
         {
             CrewTool.Hammer or CrewTool.Wrench => CrewPose.Hammer,
-            CrewTool.Bandage => CrewPose.Dress,
+            CrewTool.Bandage or CrewTool.Coil => CrewPose.Dress,
             _ => CrewPose.Stir,
         };
 }

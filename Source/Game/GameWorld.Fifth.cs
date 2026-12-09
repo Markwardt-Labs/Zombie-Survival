@@ -9,6 +9,18 @@ public partial class GameWorld
 
     /// <summary>Lists the points of open fire in a zone, which wandering zombies shy from: the burning ground patches.</summary>
     public IEnumerable<Vector2> FirePoints(int zone)
+    {
+        if (!IsHost)
+        {
+            double now = Time.GetTicksMsec() / 1000.0;
+            seenFires.RemoveAll(f => f.Until <= now);
+            return seenFires.Count == 0 ? [] : seenFires.Where(f => f.Zone == zone).Select(f => f.Point).ToList();
+        }
+
+        return HostFirePoints(zone);
+    }
+
+    private IEnumerable<Vector2> HostFirePoints(int zone)
         => patches.Count == 0 ? [] : patches.Where(p => p.Zone == zone && p.Kind == GadgetRules.ThrowMolotov && p.Left > 0f).Select(p => p.Position);
 
     /// <summary>Returns the factor on how far a zombie notices a player from the light, the dark and the movement of the moment: a flashlight or a fire lights them up at night, dark ground is cover, standing still is quieter (host only, for the zombie's own zone).</summary>

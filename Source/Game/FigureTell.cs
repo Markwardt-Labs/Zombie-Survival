@@ -10,8 +10,17 @@ public enum FigureTell : uint
     /// <summary>Blood drips from the figure.</summary>
     Bleeding = 1u << 0,
 
+    /// <summary>The low bit of the wear stage of the weapon in hand: nicks and rust on the head.</summary>
+    WeaponWear1 = 1u << 1,
+
+    /// <summary>The high bit of the wear stage of the weapon in hand: a crack in the head. With the low bit it is nearly broken.</summary>
+    WeaponWear2 = 1u << 2,
+
     /// <summary>A slightly warm tint and no cold breath.</summary>
     Warm = 1u << 3,
+
+    /// <summary>The weapon in hand is smeared with fresh blood.</summary>
+    WeaponBloody = 1u << 4,
 
     /// <summary>A bandage patch on the arm.</summary>
     Clotted = 1u << 5,

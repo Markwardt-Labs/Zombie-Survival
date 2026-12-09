@@ -89,6 +89,9 @@ internal sealed class FacadeContext
     /// <summary>Gets or sets the roof line of the finished picture, outline and all, which birds and the animated roof sprites stand on.</summary>
     public RoofLine Silhouette { get; set; } = null!;
 
+    /// <summary>Gets the area of each round fifteen wall detail that was painted, by name, so a sheet can crop to it.</summary>
+    public Dictionary<string, Rect2I> DetailSpots { get; } = [];
+
     /// <summary>Gets the things standing on the roof, in the order they were painted.</summary>
     public List<RoofItem> RoofItems { get; } = [];
 

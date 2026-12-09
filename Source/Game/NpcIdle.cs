@@ -19,6 +19,8 @@ public sealed class NpcIdle
 
     private readonly (Vector2 Foot, string Id)? bed;
 
+    private readonly (Vector2 Foot, string Id)? seat;
+
     private readonly int wall;
 
     private float checkTimer;
@@ -43,9 +45,15 @@ public sealed class NpcIdle
         {
             bed = BedIn(info, post);
             wall = NpcIdleRules.WallSide(post.X, info.Floor.Position.X, info.Floor.End.X);
+            RoomSection? own = info.SectionAt(post.X, post.Y);
+            seat = NpcIdleRules.FindSeat(info.Props.Where(p => info.SectionAt(p.X, p.FootY) == own).Select(p => (p.Def.Id, p.X, p.FootY)), post);
+        }
+        else
+        {
+            seat = NpcIdleRules.FindSeat(info.StreetProps.Where(p => Math.Abs(p.Position.X - post.X) <= NpcIdleRules.SeatReach).Select(p => (p.Id, p.Position.X, p.Position.Y)), post);
         }
 
-        this.context = context with { Bed = context.Indoors && bed != null, Wall = context.Indoors && wall != 0 };
+        this.context = context with { Bed = context.Indoors && bed != null, Wall = context.Indoors && wall != 0, Seat = seat != null };
     }
 
     /// <summary>Returns the bed a person at a post lies on: the nearest one of the same section of the room, so a sleeper never lies in a section behind a wall.</summary>
@@ -113,6 +121,11 @@ public sealed class NpcIdle
             Stop();
         }
 
+        if (pose == NpcIdlePose.Sit && seat == null)
+        {
+            return;
+        }
+
         if (pose == NpcIdlePose.Pace)
         {
             Current = pose;
@@ -130,6 +143,17 @@ public sealed class NpcIdle
         Current = pose;
         sprite.SetPose(frames, NpcIdleRules.Rate(pose));
         SetBed(pose == NpcIdlePose.Sleep);
+        SetSeat(pose == NpcIdlePose.Sit);
+    }
+
+    // A seated figure moves onto the seat beside the post; the seat stands behind the post, so the figure is drawn over it.
+    private void SetSeat(bool sitting)
+    {
+        if (sitting && seat is { } at)
+        {
+            sprite.Position = at.Foot - post - new Vector2(0f, NpcIdleRules.SeatLift(at.Id));
+            offsetHeld = true;
+        }
     }
 
     // A sleeper lies on the bed beside the post and keeps a faint night light, so the figure shows in a dark room.

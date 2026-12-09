@@ -88,6 +88,6 @@ public static class ItemCatalog
             new() { Id = "flare", Name = "Flare", Kind = ItemKind.Gadget, MaxStack = 4, Description = "Burns bright red and draws attention." },
             new() { Id = "firecracker", Name = "Firecrackers", Kind = ItemKind.Gadget, MaxStack = 8, Description = "Loud bangs to lure the dead away." },
         ];
-        return list.Concat(ItemCatalogHeavy.All).Concat(ItemCatalogDistricts.All).Concat(ItemCatalogGadgets.All).Concat(ItemCatalogTrade.All).Concat(ItemCatalogCombat.All).Concat(ItemCatalogForage.All).Concat(ItemCatalogExpanded.All).Concat(ItemCatalogField.All).Concat(ItemCatalogFourth.All).Concat(ItemCatalogFifth.All).Concat(ItemCatalogSixth.All).Concat(ItemCatalogSeventh.All).Concat(ItemCatalogNinth.All).Concat(ItemCatalogTenth.All).Concat(ItemCatalogEleventh.All).ToDictionary(i => i.Id);
+        return list.Concat(ItemCatalogHeavy.All).Concat(ItemCatalogDistricts.All).Concat(ItemCatalogGadgets.All).Concat(ItemCatalogTrade.All).Concat(ItemCatalogCombat.All).Concat(ItemCatalogForage.All).Concat(ItemCatalogExpanded.All).Concat(ItemCatalogField.All).Concat(ItemCatalogFourth.All).Concat(ItemCatalogFifth.All).Concat(ItemCatalogSixth.All).Concat(ItemCatalogSeventh.All).Concat(ItemCatalogNinth.All).Concat(ItemCatalogTenth.All).Concat(ItemCatalogEleventh.All).Concat(ItemCatalogTwelfth.All).ToDictionary(i => i.Id);
     }
 }

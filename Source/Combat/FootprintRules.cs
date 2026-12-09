@@ -6,7 +6,7 @@ public enum PrintSurface : byte
     /// <summary>Nothing worth a print.</summary>
     None,
 
-    /// <summary>Snow of a cold snap: pressed, grey prints.</summary>
+    /// <summary>Snow of a cold snap: soft bluish pressed prints in the dusting on the road.</summary>
     Snow,
 
     /// <summary>Rain soaked earth: dark brown prints that dry slowly.</summary>
@@ -31,8 +31,11 @@ public static class FootprintRules
     /// <summary>The steps a foot keeps leaving blood after stepping in a stain.</summary>
     public static readonly int BloodSteps = 6;
 
-    /// <summary>Returns the surface of a step. Blood on the boots wins anywhere; outdoors the weather decides: snow in a cold snap, mud or wet paving in rain (earth districts get mud) and dust in a dust storm. Indoors without blood a step leaves nothing.</summary>
-    public static PrintSurface Choose(bool outdoors, WorldEventKind weather, District district, int bloodLeft)
+    /// <summary>The snow cover under which a step leaves no snow print: bare asphalt shows nothing until the dusting has settled.</summary>
+    public static readonly float MinSnowCover = 0.35f;
+
+    /// <summary>Returns the surface of a step. Blood on the boots wins anywhere; outdoors the weather decides: snow in a cold snap once the road is dusted (<paramref name="snowCover"/> from zero to one), mud or wet paving in rain (earth districts get mud) and dust in a dust storm. Indoors without blood a step leaves nothing.</summary>
+    public static PrintSurface Choose(bool outdoors, WorldEventKind weather, District district, int bloodLeft, float snowCover = 1f)
     {
         if (bloodLeft > 0)
         {
@@ -46,7 +49,7 @@ public static class FootprintRules
 
         if (weather == WorldEventKind.ColdSnap)
         {
-            return PrintSurface.Snow;
+            return snowCover >= MinSnowCover ? PrintSurface.Snow : PrintSurface.None;
         }
 
         if (WorldEventPlan.Rains(weather))
@@ -77,7 +80,7 @@ public static class FootprintRules
     public static Color ColorOf(PrintSurface surface)
         => surface switch
         {
-            PrintSurface.Snow => new Color(0.2f, 0.26f, 0.38f),
+            PrintSurface.Snow => new Color(0.36f, 0.46f, 0.66f),
             PrintSurface.Mud => new Color(0.11f, 0.06f, 0.03f),
             PrintSurface.Wet => new Color(0.04f, 0.06f, 0.1f),
             PrintSurface.Blood => new Color(0.5f, 0.05f, 0.06f),
@@ -89,7 +92,7 @@ public static class FootprintRules
     public static Color RimOf(PrintSurface surface)
         => surface switch
         {
-            PrintSurface.Snow => new Color(0.82f, 0.88f, 0.96f, 0.6f),
+            PrintSurface.Snow => new Color(0.97f, 0.99f, 1f, 0.7f),
             PrintSurface.Mud => new Color(0.46f, 0.34f, 0.22f, 0.45f),
             PrintSurface.Wet => new Color(0.5f, 0.6f, 0.78f, 0.35f),
             PrintSurface.Dust => new Color(0.3f, 0.25f, 0.17f, 0.3f),
@@ -105,7 +108,7 @@ public static class FootprintRules
             return 0f;
         }
 
-        float start = surface == PrintSurface.Blood ? 0.25f + (0.5f * Math.Clamp(bloodLeft / (float)BloodSteps, 0f, 1f)) : surface == PrintSurface.Wet ? 0.6f : 0.85f;
+        float start = surface == PrintSurface.Snow ? 0.7f : surface == PrintSurface.Blood ? 0.25f + (0.5f * Math.Clamp(bloodLeft / (float)BloodSteps, 0f, 1f)) : surface == PrintSurface.Wet ? 0.6f : 0.85f;
         return start * Math.Min(1f, (1f - (age / life)) / 0.5f);
     }
 }

@@ -218,7 +218,7 @@ public class WorldContentTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheThreeNewGroundMarksAreDistinctAndStayInTheirDistricts()
     {
-        GroundMark[] added = [.. Enum.GetValues<GroundMark>().Where(m => m >= GroundMark.ChalkTally)];
+        GroundMark[] added = [.. Enum.GetValues<GroundMark>().Where(m => m >= GroundMark.ChalkTally && m <= GroundMark.DebrisScatter)];
         added.Length.ShouldBe(3);
         HashSet<string> hashes = [];
         foreach (GroundMark mark in added)
@@ -240,7 +240,7 @@ public class WorldContentTests(Node testScene) : TestClass(testScene)
                     marks.Skip(first).All(m => m.Mark >= GroundMark.ChalkTally).ShouldBeTrue("older marks stay in front");
                 }
 
-                foreach (GroundMarkAt mark in marks.Where(m => m.Mark >= GroundMark.ChalkTally))
+                foreach (GroundMarkAt mark in marks.Where(m => m.Mark >= GroundMark.ChalkTally && m.Mark <= GroundMark.DebrisScatter))
                 {
                     planned.Add(mark.Mark);
                     StreetPropContext.AllowsMark(mark.Mark, district).ShouldBeTrue($"{mark.Mark} in {district}");

@@ -27,8 +27,16 @@ public sealed partial class GameWorld
         }
     }
 
+    // The burning patches a client was told about, so the dead it sees huddle round a fire the host owns; the host reads its own patches.
+    private readonly List<(int Zone, Vector2 Point, double Until)> seenFires = [];
+
     private void ShowPatch(int zone, Vector2 point, int kind, float seconds)
     {
+        if (!IsHost && kind == GadgetRules.ThrowMolotov)
+        {
+            seenFires.Add((zone, point, (Time.GetTicksMsec() / 1000.0) + seconds));
+        }
+
         if (zone == Local.Zone)
         {
             EntityParent(zone).AddChild(new PatchVisual(point, kind == GadgetRules.ThrowMolotov, seconds));

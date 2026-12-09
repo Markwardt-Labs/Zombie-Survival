@@ -24,6 +24,8 @@ public partial class GameWorld
                 HostEnsureLairs(zone);
             }
         }
+
+        HostTickLairSites();
     }
 
     /// <summary>Lays the ambushers of a street or tunnel to rest, out of sight: stalkers in the dark of the subway and the station exits, crawlers under the rubble of the medical district and swimmers in the water of the large sewer. They rise when a player comes close.</summary>

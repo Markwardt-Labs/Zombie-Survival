@@ -111,6 +111,7 @@ public partial class GameWorld
             channel.Update(dt, ambienceLevels[(int)channel.Layer], ambiencePitches[(int)channel.Layer], master);
         }
 
+        groundSnow = WeatherRules.Ease(groundSnow, WeatherRules.SnowCover(eventKind), dt);
         TickThunder(dt, zone.Kind, storm);
         TickSteps(dt, zone, Local, localStride, moved, Local.Sprinting, SkillNoise);
         TickBreath(dt, zone, Local, localStride, Local.Sprinting);
@@ -119,6 +120,11 @@ public partial class GameWorld
     }
 
     private readonly Dictionary<int, FootprintTrail> trails = [];
+
+    private float groundSnow;
+
+    /// <summary>Gets how much snow lies on the streets now, from zero to one: a cold snap dusts them and the dusting melts away afterwards.</summary>
+    public float GroundSnow => groundSnow;
 
     private readonly Stride localStride = new();
 
@@ -132,7 +138,7 @@ public partial class GameWorld
     {
         Node2D holder = EntityParent(zone.Id);
         stride.BloodOnBoots = FootprintRules.Carry(stride.BloodOnBoots, BurstEffect.StainNear(holder, walker.Position));
-        PrintSurface surface = FootprintRules.Choose(zone.Kind == ZoneKind.Street, eventKind, zone.District, stride.BloodOnBoots);
+        PrintSurface surface = FootprintRules.Choose(zone.Kind == ZoneKind.Street, eventKind, zone.District, stride.BloodOnBoots, groundSnow);
         if (surface == PrintSurface.None)
         {
             return;

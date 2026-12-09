@@ -43,6 +43,7 @@ public sealed partial class DoorFace : DoorwayPiece
         this.depth = depth;
         this.seed = seed;
         ZIndex = 1;
+        AddChild(new BarricadeArms(door, count => BarricadeArmRules.SideBoards(depth, count), true, seed));
     }
 
     /// <summary>Gets the rows, from the top row to the bottom row relative to the origin, of the floor footprint of a gap of a depth: the part of the slab where feet go, painted as a threshold plate.</summary>

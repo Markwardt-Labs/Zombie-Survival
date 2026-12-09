@@ -479,13 +479,9 @@ public partial class GameWorld
             Local.Heal(def.Heal * Campaign.HealMultiplier * Illness.HealFactor * SkillRules.Heal(medicine) * GearRules.FoodHeal(def.Id, Local.Bag.CountOf, Campaign.HasProject(BaseProjects.ApothecaryShelf)) * (GearRules.IsHot(def.Id) ? SkillRules.HomeCook(Skills.Level(SkillKind.Crafting)) : 1f) * SpecialistEffects.MedicineHeal(HasSpecialist(Specialist.Scientist), def.Kind == ItemKind.Medicine));
             Local.Stamina = Math.Min(PlayerActor.MaxStamina, Local.Stamina + (def.Stamina * WeatherRules.StaminaUse(eventKind, def.Id)) + (def.Kind == ItemKind.Medicine ? SkillRules.MedicineStamina(medicine) : 0f));
             PlayOwn(UseSound(def), 0.6f);
-            if (def.Kind == ItemKind.Food && BaseCrewRules.PlateFor(def.Id) is var plate && plate != CrewTool.None)
+            if (FieldUseLook.Using(def.Id, def.Kind) is var handled && handled != CrewTool.None)
             {
-                Local.StartWork(plate, 1.2f, false);
-            }
-            else if (FieldUseLook.Medicine(def.Kind) is var dressing && dressing != CrewTool.None)
-            {
-                Local.StartWork(dressing, FieldUseLook.KitSeconds, false);
+                Local.StartWork(handled, FieldUseLook.Seconds(handled), false);
             }
 
             if (ItemCatalogTenth.Ids.Contains(def.Id))

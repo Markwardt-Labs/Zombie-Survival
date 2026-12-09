@@ -26,7 +26,7 @@ A player standing within 150 px of a node (the prompt reads `Locations at ...: c
 
 ## Vehicles
 
-The Vehicle Bay (Fuel source, scrap, planks, nails and 4 fuel cans) gives a vehicle on the open street zones of the Suburbs and Midtown: the local player and the party move 1.5 times as fast, 1.8 with the Vehicle Upgrade (Parts source, the Vehicle Bay and the Advanced Workbench), shown by a car under the figure like the handcar (`RideKind.Car`, `UpgradedCar`, `VehicleRules`). It never works in rooms, tunnels, other districts or on a street with uncleared rubble. Driving burns one `fuel` item from the bag at the start and then every 400 seconds spent moving; with none the bonus stops and nothing says so. The party shares the speed while the leader has fuel.
+The Vehicle Bay (Fuel source, scrap, planks, nails and 4 fuel cans) gives a vehicle on the open street zones of the Suburbs and Midtown: the local player and the party move 1.5 times as fast, 1.8 with the Vehicle Upgrade (Parts source, the Vehicle Bay and the Advanced Workbench), shown by a car drawn in front of the figure so the rider sits behind its body, facing where the figure faces (`RideKind.Car`, `UpgradedCar`, `RideMount`, `VehicleRules`). It never works in rooms, tunnels, other districts or on a street with uncleared rubble. Driving burns one `fuel` item from the bag at the start and then every 400 seconds spent moving; with none the bonus stops and nothing says so. The party shares the speed while the leader has fuel.
 
 ## Illness
 

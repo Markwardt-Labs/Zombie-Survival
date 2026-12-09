@@ -205,23 +205,26 @@ public static class SceneArt
         }
 
         // Watchtower with a lantern.
-        Fill(c, 70, 150, 4, 120, wood);
-        Fill(c, 100, 150, 4, 120, wood);
-        c.Line(72, 270, 102, 190, wood);
-        c.Line(102, 270, 72, 190, wood);
-        Fill(c, 62, 140, 50, 12, wood.Lightened(0.06f));
-        Fill(c, 66, 118, 42, 22, wood.Darkened(0.1f));
-        c.Polygon([new Vector2I(60, 120), new Vector2I(87, 102), new Vector2I(114, 120)], roof);
-        Fill(c, 80, 124, 14, 8, warm);
-        Glow(c, 87, 128, 34, warm, 0.5f);
+        Fill(c, 540, 150, 4, 120, wood);
+        Fill(c, 570, 150, 4, 120, wood);
+        c.Line(542, 270, 572, 190, wood);
+        c.Line(572, 270, 542, 190, wood);
+        Fill(c, 532, 140, 50, 12, wood.Lightened(0.06f));
+        Fill(c, 536, 118, 42, 22, wood.Darkened(0.1f));
+        c.Polygon([new Vector2I(530, 120), new Vector2I(557, 102), new Vector2I(584, 120)], roof);
+        Fill(c, 550, 124, 14, 8, warm);
+        Glow(c, 557, 128, 34, warm, 0.5f);
 
-        // The fire in the yard.
-        Fill(c, 232, 280, 36, 4, wood);
-        c.Polygon([new Vector2I(240, 280), new Vector2I(250, 262), new Vector2I(260, 280)], Rgb(255, 150, 40));
-        c.Polygon([new Vector2I(244, 280), new Vector2I(250, 270), new Vector2I(256, 280)], Rgb(255, 226, 120));
+        // The fire in the yard: a halo, then a few logs around three tongues of flame.
         Glow(c, 250, 276, 70, Rgb(255, 150, 60), 0.6f);
+        Fill(c, 232, 280, 36, 4, wood);
+        c.Line(236, 280, 250, 270, wood.Lightened(0.1f));
+        c.Line(264, 280, 250, 270, wood.Lightened(0.05f));
+        c.Polygon([new Vector2I(239, 280), new Vector2I(241, 268), new Vector2I(246, 262), new Vector2I(248, 252), new Vector2I(252, 262), new Vector2I(256, 258), new Vector2I(259, 268), new Vector2I(261, 280)], Rgb(238, 110, 30));
+        c.Polygon([new Vector2I(243, 280), new Vector2I(245, 271), new Vector2I(250, 262), new Vector2I(255, 271), new Vector2I(257, 280)], Rgb(255, 190, 70));
+        c.Polygon([new Vector2I(247, 280), new Vector2I(250, 270), new Vector2I(253, 280)], Rgb(255, 236, 150));
 
-        List<(Vector2, float, Color)> lights = [(new Vector2(250, 274), 62f, Rgb(255, 150, 60)), (new Vector2(87, 128), 34f, warm)];
+        List<(Vector2, float, Color)> lights = [(new Vector2(250, 274), 62f, Rgb(255, 150, 60)), (new Vector2(557, 128), 34f, warm)];
         if (dawn)
         {
             Color ink = Rgb(30, 22, 30);

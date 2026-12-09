@@ -514,6 +514,9 @@ public sealed partial class AutoPilot : Node
             case "landmarks":
                 await Landmarks(world);
                 break;
+            case "world15":
+                await World15(world);
+                break;
             case "defenders":
                 await Defenders(world);
                 break;
@@ -577,6 +580,9 @@ public sealed partial class AutoPilot : Node
             case "audit2":
                 await Audit2(world);
                 break;
+            case "items":
+                await Items(world);
+                break;
             case "weatherwalk":
                 await WeatherWalk(world);
                 break;
@@ -618,6 +624,9 @@ public sealed partial class AutoPilot : Node
                 break;
             case "bosses":
                 await Bosses(world);
+                break;
+            case "lairs":
+                await Lairs(world);
                 break;
             case "worldvisuals":
                 await WorldVisuals(world);

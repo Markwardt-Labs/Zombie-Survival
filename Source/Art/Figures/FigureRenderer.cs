@@ -856,12 +856,19 @@ internal sealed partial class FigureRenderer
 
     private static float Sq(float v) => v * v;
 
-    // Hair that stands up from the head (pompadour, afro) is flattened to short or curly hair under a hat, so the crown never pokes through it.
+    // Hair that stands up from the head (mohawk, pompadour, afro) is flattened to short or curly hair under a hat, so the crown never pokes through it.
     private bool HatWorn
         => look.Headwear > 0 || look.Helmet > 0 || look.Accessory is 2 or 3 or 5 or 7 or 8 or 9 or 11 or 12 or 13 or 15 or 16 or 17 or 18 or 19 or 20 or 21 or 23 or 24 or 26;
 
+    // A worn helmet sits where a hat would, so a hat or cap the figure also wears is not drawn under it (the brim used to stick out around the shell).
+    private bool HelmetCoversHat
+        => look.Helmet > 0 && !(zombie && look.Outfit == 0);
+
+    private static bool IsHatAccessory(int accessory)
+        => accessory is 2 or 3 or 5 or 7 or 8 or 9 or 11 or 12 or 13 or 15 or 16 or 17 or 18 or 19 or 20 or 21 or 22 or 23 or 24 or 26 || accessory >= 27;
+
     private int FrontStyle()
-        => HatWorn ? look.HairStyle switch { 9 => 1, 10 => 5, 16 => 1, 17 => 1, 21 => 1, _ => look.HairStyle } : look.HairStyle;
+        => HatWorn ? look.HairStyle switch { 4 => 1, 9 => 1, 10 => 5, 16 => 1, 17 => 1, 21 => 1, _ => look.HairStyle } : look.HairStyle;
 
     private void DrawHairFront(FigureBuffer b, float tilt, Vector2 c, float hs, Func<float, float, Vector2> w)
     {
@@ -977,7 +984,7 @@ internal sealed partial class FigureRenderer
 
     private void DrawHeadwear(FigureBuffer b, float tilt, Vector2 c, float hs)
     {
-        if (look.Headwear == 0)
+        if (look.Headwear == 0 || HelmetCoversHat)
         {
             return;
         }

@@ -2,6 +2,8 @@ namespace Markwardt.ZombieSurvival;
 
 public sealed partial class WorldScene
 {
+    private static readonly float[] pyreHeights = [10f, 17f, 26f, 21f, 15f, 9f];
+
     // The shapes of the twelfth wave scenes, drawn from rects and lines like the tenth. Returns whether the kind is one of them.
     private bool PaintTwelfth(DrawLayer layer)
     {
@@ -17,31 +19,70 @@ public sealed partial class WorldScene
 
             case WorldSceneKind.TannoyHorn:
                 {
-                    layer.DrawRect(new Rect2(-2, -34, 4, 34), new Color(0.2f, 0.2f, 0.22f));
-                    layer.DrawRect(new Rect2(-6, -44, 6, 10), new Color(0.35f, 0.36f, 0.4f));
-                    layer.DrawRect(new Rect2(0, -48, 5, 18), new Color(0.42f, 0.43f, 0.47f));
-                    layer.DrawRect(new Rect2(5, -52, 5, 26), new Color(0.5f, 0.51f, 0.55f));
-                    layer.DrawRect(new Rect2(4, -50, 1, 22), new Color(0.2f, 0.2f, 0.22f));
-                    int tick = (int)(age * (reduced ? 1.5f : 3f));
-                    for (int i = 0; i < 5; i++)
+                    // A pole with two flared loudspeaker horns on a crossbar and a beacon lamp on top that blinks while the horns blare; the horns shudder a pixel with the sound. Nothing is drawn in the air.
+                    Color steel = new(0.74f, 0.76f, 0.8f);
+                    Color dark = new(0.1f, 0.1f, 0.12f);
+                    float shudder = reduced ? 0f : (((int)(age * 6f) & 1) == 0 ? 0f : 1f);
+                    layer.DrawRect(new Rect2(-3, -66, 6, 66), dark);
+                    layer.DrawRect(new Rect2(-2, -66, 4, 66), new Color(0.5f, 0.52f, 0.56f));
+                    layer.DrawRect(new Rect2(-2, -66, 1, 66), new Color(0.7f, 0.72f, 0.76f));
+                    layer.DrawRect(new Rect2(-8, -57, 16, 4), dark);
+                    layer.DrawRect(new Rect2(-7, -56, 14, 2), new Color(0.5f, 0.52f, 0.56f));
+                    for (int side = -1; side <= 1; side += 2)
                     {
-                        if (Noise(seed + tick, i) > 0.45f)
+                        float x0 = side * 7f;
+                        layer.DrawRect(new Rect2(side > 0 ? x0 : x0 - 7f, -64f + shudder, 7, 12), dark);
+                        layer.DrawRect(new Rect2(side > 0 ? x0 + 1f : x0 - 6f, -63f + shudder, 5, 10), new Color(0.36f, 0.38f, 0.42f));
+                        for (int step = 0; step < 4; step++)
                         {
-                            layer.DrawRect(new Rect2(MathF.Round(12f + (Noise(seed + tick, i + 9) * 8f)), MathF.Round(-54f + (Noise(seed + tick, i + 19) * 30f)), 1, 1), new Color(0.9f, 0.9f, 0.8f));
+                            float h = 14f + (step * 6f);
+                            float x = side > 0 ? x0 + 7f + (step * 4f) : x0 - 7f - ((step + 1) * 4f);
+                            layer.DrawRect(new Rect2(x, -58f - (h / 2f) + shudder, 4, h), dark);
+                            layer.DrawRect(new Rect2(x + (side > 0 ? 0f : 1f), -57f - (h / 2f) + shudder, 3, h - 2f), steel.Darkened(0.08f * (3 - step)));
                         }
+
+                        float mouth = side > 0 ? x0 + 7f + 15f : x0 - 7f - 16f;
+                        layer.DrawRect(new Rect2(mouth, -69f + shudder, 1, 22), new Color(0.06f, 0.06f, 0.08f));
                     }
 
+                    layer.DrawRect(new Rect2(-4, -72, 8, 6), dark);
+                    float lamp = WorldSceneRules.Flash(age, 1.5f, reduced);
+                    layer.DrawRect(new Rect2(-3, -71, 6, 4), lamp > 0.5f ? new Color(1f, 0.32f, 0.22f) : new Color(0.5f, 0.12f, 0.1f));
                     return true;
                 }
 
             case WorldSceneKind.PyrePlume:
                 {
+                    // A pyre of stacked planks and logs with tongues of flame on top, burning from a bed of embers; the flames keep a slow, small flicker when flashing is reduced.
+                    Color log = new(0.2f, 0.13f, 0.08f);
+                    Color logEnd = new(0.38f, 0.26f, 0.16f);
+                    layer.DrawRect(new Rect2(-18, -6, 36, 6), log);
+                    layer.DrawRect(new Rect2(-18, -6, 4, 6), logEnd);
+                    layer.DrawRect(new Rect2(14, -6, 4, 6), logEnd);
+                    layer.DrawRect(new Rect2(-14, -12, 28, 6), log.Lightened(0.08f));
+                    layer.DrawRect(new Rect2(-14, -12, 4, 6), logEnd);
+                    layer.DrawRect(new Rect2(10, -12, 4, 6), logEnd);
+                    layer.DrawLine(new Vector2(-16f, -14f), new Vector2(6f, -4f), log.Darkened(0.2f), 3f);
+                    layer.DrawLine(new Vector2(16f, -14f), new Vector2(-6f, -4f), log.Lightened(0.15f), 3f);
+                    layer.DrawRect(new Rect2(-12, -14, 24, 3), new Color(0.95f, 0.38f, 0.1f));
+                    float rate = reduced ? 1.2f : 5f;
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float x = MathF.Round(-12f + (i * 4.8f));
+                        float wave = 0.5f + (0.5f * MathF.Sin((age * rate) + (i * 1.9f) + seed));
+                        float h = MathF.Round(pyreHeights[i] + (wave * (reduced ? 2f : 7f)));
+                        layer.DrawRect(new Rect2(x - 3f, -14f - h, 6, h), new Color(0.82f, 0.2f, 0.06f));
+                        layer.DrawRect(new Rect2(x - 2f, -14f - (h * 0.72f), 4, h * 0.72f), new Color(1f, 0.52f, 0.1f));
+                        layer.DrawRect(new Rect2(x - 1f, -14f - (h * 0.42f), 2, h * 0.42f), new Color(1f, 0.9f, 0.45f));
+                        layer.DrawRect(new Rect2(x - 1f, -14f - h - 3f, 2, 3), new Color(0.82f, 0.2f, 0.06f));
+                    }
+
                     for (int i = 0; i < 12; i++)
                     {
                         float phase = ((age * 0.18f) + (i / 12f)) % 1f;
                         float drift = (phase * 26f) + (MathF.Sin((age * 0.7f) + i) * 5f);
                         Color smoke = i % 3 == 0 ? new Color(0.12f, 0.1f, 0.1f) : new Color(0.28f, 0.25f, 0.24f);
-                        Puff(layer, new Vector2(drift, -phase * 130f), 6f + (phase * 14f), smoke, 0.7f * (1f - (phase * 0.75f)));
+                        Puff(layer, new Vector2(drift, -30f - (phase * 130f)), 6f + (phase * 14f), smoke, 0.7f * (1f - (phase * 0.75f)));
                     }
 
                     return true;
@@ -69,13 +110,35 @@ public sealed partial class WorldScene
                     layer.DrawRect(new Rect2(-5, -66, 10, 14), new Color(0.34f, 0.36f, 0.34f));
                     layer.DrawRect(new Rect2(-5, -66, 10, 2), new Color(0.5f, 0.52f, 0.5f));
                     layer.DrawRect(new Rect2(-5, -54, 10, 2), new Color(0.2f, 0.2f, 0.2f));
-                    float decay = Math.Clamp(1f - (age / 5f), 0f, 1f);
-                    int tick = (int)(age * 3f);
-                    for (int i = 0; i < 8; i++)
+                    // A transformer arcing on the pole and a snapped line hanging from the crossarm that spits sparks where it lies on the street, in bursts that thin out over the seconds.
+                    float decay = Math.Clamp(1f - (age / 9f), 0.25f, 1f);
+                    int tick = (int)(age * (reduced ? 1.5f : 3f));
+                    Color wire = new(0.12f, 0.12f, 0.13f);
+                    layer.DrawLine(new Vector2(12f, -71f), new Vector2(20f, -34f), wire, 1f);
+                    layer.DrawLine(new Vector2(20f, -34f), new Vector2(26f, -3f), wire, 1f);
+                    layer.DrawLine(new Vector2(26f, -3f), new Vector2(36f, -2f), wire, 1f);
+                    if (reduced || Noise(seed + tick, 33) > 0.3f)
+                    {
+                        Vector2 from = new(5f, -60f);
+                        Vector2 to = new(12f, -71f);
+                        Vector2 mid = new(MathF.Round(9f + ((Noise(seed + tick, 3) - 0.5f) * 8f)), MathF.Round(-64f + ((Noise(seed + tick, 4) - 0.5f) * 6f)));
+                        layer.DrawLine(from, mid, new Color(0.75f, 0.9f, 1f), 2f);
+                        layer.DrawLine(mid, to, new Color(0.75f, 0.9f, 1f), 2f);
+                    }
+
+                    for (int i = 0; i < 10; i++)
                     {
                         float a = Noise(seed + tick, i) * MathF.Tau;
-                        float d = (0.3f + Noise(seed + tick, i + 7)) * 12f;
-                        layer.DrawRect(new Rect2(MathF.Round(MathF.Cos(a) * d), MathF.Round(-60f + (MathF.Sin(a) * d) + ((age % 0.33f) * 20f)), 1, 1), WithAlpha(i % 2 == 0 ? new Color(1f, 0.9f, 0.5f) : new Color(0.6f, 0.8f, 1f), decay));
+                        float d = (0.3f + Noise(seed + tick, i + 7)) * 11f;
+                        Color tint = i % 2 == 0 ? new Color(1f, 0.9f, 0.5f) : new Color(0.7f, 0.85f, 1f);
+                        layer.DrawRect(new Rect2(MathF.Round(36f + (MathF.Cos(a) * d)), MathF.Round(-4f - (MathF.Abs(MathF.Sin(a)) * d)), 2, 2), WithAlpha(tint, decay));
+                    }
+
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float a = Noise(seed + tick, i + 40) * MathF.Tau;
+                        float d = (0.4f + Noise(seed + tick, i + 50)) * 8f;
+                        layer.DrawRect(new Rect2(MathF.Round(MathF.Cos(a) * d), MathF.Round(-60f + (MathF.Sin(a) * d)), 2, 2), WithAlpha(new Color(1f, 0.95f, 0.7f), decay));
                     }
 
                     if (age < 3f)
@@ -150,7 +213,11 @@ public sealed partial class WorldScene
                 }
 
             case WorldSceneKind.SparkPole:
-                Halo(layer, new Vector2(0f, -60f) + shift, 34f, new Color(0.7f, 0.85f, 1f), 0.6f * Math.Clamp(1.2f - (age / 4f), 0f, 1f) * edgeShare);
+                Halo(layer, new Vector2(8f, -64f) + shift, 34f, new Color(0.7f, 0.85f, 1f), 0.6f * Math.Clamp(1.2f - (age / 9f), 0.3f, 1f) * edgeShare);
+                Halo(layer, new Vector2(36f, -4f) + shift, 22f, new Color(1f, 0.8f, 0.4f), 0.5f * Math.Clamp(1.2f - (age / 9f), 0.25f, 1f) * edgeShare);
+                return true;
+            case WorldSceneKind.TannoyHorn:
+                Halo(layer, new Vector2(0f, -69f) + shift, 24f, new Color(1f, 0.25f, 0.18f), 0.55f * WorldSceneRules.Flash(age, 1.5f, reduced) * edgeShare);
                 return true;
             default:
                 return false;

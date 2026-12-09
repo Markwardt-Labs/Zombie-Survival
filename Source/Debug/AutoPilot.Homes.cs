@@ -150,6 +150,12 @@ public partial class AutoPilot
             chosen.Add(plan);
         }
 
+        if (arguments.TryGetValue("only", out string? only))
+        {
+            HashSet<string> wanted = [.. only.Split(',', StringSplitOptions.RemoveEmptyEntries)];
+            chosen = [.. world.Places.Where(p => wanted.Contains(p.Location.Key) && world.City.Buildings[p.Building].Street >= 0)];
+        }
+
         float worst = 0f;
         foreach ((string label, float hour, bool bright) in new[] { ("day", 12f, true), ("night", 22.5f, false) })
         {

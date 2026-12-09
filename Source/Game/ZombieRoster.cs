@@ -53,10 +53,10 @@ public static class ZombieRoster
         {
             District.Suburbs or District.Midtown => Pool(group).Where(IsSpecial).Select(k => (k, SpecialWeight(k))).Where(p => p.Item2 > 0f).ToList(),
             District.Downtown => [(ZombieKind.Stalker, 3f), (ZombieKind.Screamer, 2f), (ZombieKind.Howler, 0.8f), (ZombieKind.Prowler, 1f), (ZombieKind.Lurker, 1.2f), (ZombieKind.Swarmer, 1.2f), (ZombieKind.Bellringer, 0.8f)],
-            District.Medical => [(ZombieKind.Crawler, 3f), (ZombieKind.Bloater, 2f), (ZombieKind.Burned, 2f), (ZombieKind.Spitter, 1.6f), (ZombieKind.Sludge, 0.8f), (ZombieKind.Rotter, 1.2f), (ZombieKind.Miasma, 1f), (ZombieKind.Shroud, 1f)],
-            District.Military => [(ZombieKind.Soldier, 3f), (ZombieKind.Drowned, 2f), (ZombieKind.Sapper, 1f), (ZombieKind.Mauler, 0.8f), (ZombieKind.Juggernaut, 0.5f), (ZombieKind.Shroud, 0.7f), (ZombieKind.Pitcher, 0.7f)],
-            District.Industrial => [(ZombieKind.Brute, 3f), (ZombieKind.HiveMother, 0.6f), (ZombieKind.Sapper, 1.8f), (ZombieKind.Spitter, 1f), (ZombieKind.Sludge, 1f), (ZombieKind.Mauler, 1.2f), (ZombieKind.Rotter, 0.8f), (ZombieKind.Miasma, 0.8f), (ZombieKind.Juggernaut, 0.5f), (ZombieKind.Pitcher, 1f), (ZombieKind.Gnawer, 1f)],
-            District.Waterfront => [(ZombieKind.Swimmer, 3f), (ZombieKind.Grinder, 1f), (ZombieKind.Ripper, 0.9f), (ZombieKind.Prowler, 0.8f), (ZombieKind.Lurker, 0.8f), (ZombieKind.Swarmer, 1f), (ZombieKind.Gnawer, 0.8f)],
+            District.Medical => [(ZombieKind.Crawler, 3f), (ZombieKind.Bloater, 2f), (ZombieKind.Burned, 2f), (ZombieKind.Spitter, 1.6f), (ZombieKind.Sludge, 0.8f), (ZombieKind.Rotter, 1.2f), (ZombieKind.Miasma, 1f), (ZombieKind.Shroud, 1f), (ZombieKind.Orderly, 1.2f)],
+            District.Military => [(ZombieKind.Soldier, 3f), (ZombieKind.Drowned, 2f), (ZombieKind.Sapper, 1f), (ZombieKind.Mauler, 0.8f), (ZombieKind.Juggernaut, 0.5f), (ZombieKind.Shroud, 0.7f), (ZombieKind.Pitcher, 0.7f), (ZombieKind.Welder, 0.6f)],
+            District.Industrial => [(ZombieKind.Brute, 3f), (ZombieKind.HiveMother, 0.6f), (ZombieKind.Sapper, 1.8f), (ZombieKind.Spitter, 1f), (ZombieKind.Sludge, 1f), (ZombieKind.Mauler, 1.2f), (ZombieKind.Rotter, 0.8f), (ZombieKind.Miasma, 0.8f), (ZombieKind.Juggernaut, 0.5f), (ZombieKind.Pitcher, 1f), (ZombieKind.Gnawer, 1f), (ZombieKind.Welder, 1.2f)],
+            District.Waterfront => [(ZombieKind.Swimmer, 3f), (ZombieKind.Grinder, 1f), (ZombieKind.Ripper, 0.9f), (ZombieKind.Prowler, 0.8f), (ZombieKind.Lurker, 0.8f), (ZombieKind.Swarmer, 1f), (ZombieKind.Gnawer, 0.8f), (ZombieKind.Angler, 1.2f)],
             _ => [(ZombieKind.Revenant, 1f), (ZombieKind.Ripper, 0.7f), (ZombieKind.Howler, 0.6f), (ZombieKind.Prowler, 0.8f), (ZombieKind.Lurker, 1f), (ZombieKind.Swarmer, 1.2f), (ZombieKind.Juggernaut, 0.4f), (ZombieKind.Bellringer, 1f)],
         };
 
@@ -77,7 +77,8 @@ public static class ZombieRoster
             ZombieKind.Swarmer => 3,
             ZombieKind.Juggernaut => 5,
             ZombieKind.Pitcher => 3,
-            ZombieKind.Bellringer or ZombieKind.Shroud or ZombieKind.Gnawer => 4,
+            ZombieKind.Bellringer or ZombieKind.Shroud or ZombieKind.Gnawer or ZombieKind.Welder => 4,
+            ZombieKind.Angler or ZombieKind.Orderly => 3,
             ZombieKind.Swimmer or ZombieKind.Grinder or ZombieKind.Revenant or ZombieKind.Warden => 5,
             _ => 1,
         };
@@ -245,7 +246,7 @@ public static class ZombieRoster
 
     /// <summary>Returns the kind whose figure is painted for a kind: the spitter and the sapper reuse the walker's frames and differ in outfit and tint.</summary>
     public static ZombieKind LookKind(ZombieKind kind)
-        => kind switch { ZombieKind.Spitter or ZombieKind.Sapper or ZombieKind.Ripper or ZombieKind.Sludge or ZombieKind.Lurker => ZombieKind.Walker, ZombieKind.Rotter => ZombieKind.Bloater, ZombieKind.Mauler => ZombieKind.Brute, ZombieKind.Howler => ZombieKind.Screamer, ZombieKind.Prowler or ZombieKind.Swarmer => ZombieKind.Runner, ZombieKind.Miasma => ZombieKind.Bloater, ZombieKind.Juggernaut => ZombieKind.Brute, ZombieKind.Pitcher or ZombieKind.Bellringer or ZombieKind.Shroud or ZombieKind.Gnawer => ZombieKind.Walker, _ => kind };
+        => kind switch { ZombieKind.Spitter or ZombieKind.Sapper or ZombieKind.Ripper or ZombieKind.Sludge or ZombieKind.Lurker => ZombieKind.Walker, ZombieKind.Rotter => ZombieKind.Bloater, ZombieKind.Mauler => ZombieKind.Brute, ZombieKind.Howler => ZombieKind.Screamer, ZombieKind.Prowler or ZombieKind.Swarmer => ZombieKind.Runner, ZombieKind.Miasma => ZombieKind.Bloater, ZombieKind.Juggernaut => ZombieKind.Brute, ZombieKind.Pitcher or ZombieKind.Bellringer or ZombieKind.Shroud or ZombieKind.Gnawer or ZombieKind.Welder or ZombieKind.Angler or ZombieKind.Orderly => ZombieKind.Walker, _ => kind };
 
     /// <summary>The kinds that are drawn on a figure they share with another kind, each with anatomy or gear of its own.</summary>
     public static readonly ZombieKind[] MutatedKinds = [ZombieKind.Spitter, ZombieKind.Sapper, ZombieKind.Ripper, ZombieKind.Sludge, ZombieKind.Lurker, ZombieKind.Rotter, ZombieKind.Mauler, ZombieKind.Howler, ZombieKind.Prowler];
@@ -268,11 +269,17 @@ public static class ZombieRoster
             ZombieKind.Shroud => 12,
             ZombieKind.Gnawer => 13,
             ZombieKind.Juggernaut => 14,
+            ZombieKind.Welder => 15,
+            ZombieKind.Angler => 16,
+            ZombieKind.Orderly => 17,
             _ => 0,
         };
 
     /// <summary>The four kinds of the bosses round, each drawn on the walker with a mutation of its own (<see cref="MutationOf"/>): the pitcher with a sack of rubble, the bellringer with a hand bell, the shroud wrapped in plastic sheeting and the gnawer with worn claws and a coat of dust.</summary>
     public static readonly ZombieKind[] BossMutatedKinds = [ZombieKind.Pitcher, ZombieKind.Bellringer, ZombieKind.Shroud, ZombieKind.Gnawer];
+
+    /// <summary>The three kinds of round fifteen, each drawn on the walker with a mutation of its own: the welder with a mask, apron, gas bottle and torch, the angler with waders, a sou'wester and a long boat hook, and the orderly with a smock, a cap and an IV stand.</summary>
+    public static readonly ZombieKind[] DistrictMutatedKinds = [ZombieKind.Welder, ZombieKind.Angler, ZombieKind.Orderly];
 
     /// <summary>Returns the body build a kind always has (the lurker is long limbed), or null when its variant decides.</summary>
     public static int? BuildOf(ZombieKind kind)
@@ -287,6 +294,7 @@ public static class ZombieRoster
             ZombieKind.Ripper => 5,
             ZombieKind.Sludge => 11,
             ZombieKind.Lurker => 12,
+            ZombieKind.Orderly => 1,
             _ => null,
         };
 
@@ -310,6 +318,9 @@ public static class ZombieRoster
             ZombieKind.Bellringer => new Color(0.84f, 0.8f, 0.92f),
             ZombieKind.Shroud => new Color(0.82f, 0.9f, 0.92f),
             ZombieKind.Gnawer => new Color(0.72f, 0.7f, 0.66f),
+            ZombieKind.Welder => new Color(0.92f, 0.86f, 0.78f),
+            ZombieKind.Angler => new Color(0.78f, 0.9f, 0.92f),
+            ZombieKind.Orderly => new Color(0.9f, 0.96f, 0.96f),
             _ => Colors.White,
         };
 

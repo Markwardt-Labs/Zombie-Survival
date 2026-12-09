@@ -321,7 +321,8 @@ internal static partial class NinthFronts
         f.DoorX = mid;
         f.DoorW = doorW;
         int boardW = Math.Min(wallW - 20, Math.Max(60, PixelFont.Measure(f.Name) + 16));
-        FacadeDecor.SignBoard(f, mid - (boardW / 2), top + 13, boardW, 11, Ramp.Of(new Color(0.12f, 0.14f, 0.2f)), gold.High, f.Name);
+        // The board sits on the cornice above the top row of windows, whose blinds and curtains would cover it.
+        FacadeDecor.SignBoard(f, mid - (boardW / 2), top + 8, boardW, 9, Ramp.Of(new Color(0.12f, 0.14f, 0.2f)), gold.High, f.Name, false);
         FacadeWeather.Apply(f, new Rect2I(x0, top + 26, wallW, f.H - top - 26), stone);
     }
 

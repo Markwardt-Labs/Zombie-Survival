@@ -25,6 +25,7 @@ public partial class GameWorld
         Local.Bag.TakeOne(slot);
         BagChanged();
         PlayOwn("equip", 0.7f);
+        Local.StartWork(CrewTool.Coil, FieldUseLook.SetSeconds);
         if (IsHost)
         {
             HostPlaceTrap(Local.PeerId, kind);

@@ -360,6 +360,7 @@ public sealed partial class InteriorGenerator
         FourthDress(plan);
         SixthDress(plan);
         EleventhDress(plan);
+        FifteenthDress(plan);
     }
 
     private float AnchorX(Plan p, string anchor)

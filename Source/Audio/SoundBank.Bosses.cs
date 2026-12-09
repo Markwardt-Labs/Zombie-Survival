@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public static partial class SoundBank
 {
-    private static readonly string[] bossNames = ["brickthrow", "brickland", "bellring", "plasticrustle", "gnawscrape", "gnawburst", "wardenclank", "grinderheave", "platecreak", "bosscollapse"];
+    private static readonly string[] bossNames = ["brickthrow", "brickland", "bellring", "plasticrustle", "gnawscrape", "gnawburst", "wardenclank", "grinderheave", "platecreak", "bosscollapse", "torchhiss", "hookswish", "ivdrip"];
 
     /// <summary>Gets the names of the sounds of the elites and bosses: a brick thrown and landing, a hand bell rung, plastic sheeting rustling, a gnawer scraping and bursting out of rubble, the clank of a warden's lantern chain, the heave of a grinder, the creak of heavy plate and the fall of a big zombie.</summary>
     public static IReadOnlyList<string> Bosses => bossNames;
@@ -57,6 +57,12 @@ public static partial class SoundBank
                 return Finish(0.55f, Tone(0.7f, 70f, 52f, 1, 0.8f, 0.2f, 0.45f, 3f), Noise(random, 0.65f, 0.35f, 0.25f, 0.4f, 700f, 200f), Place(Tone(0.35f, 110f, 80f, 1, 0.3f, 0.1f, 0.3f, 4f), 0.1f));
             case "platecreak":
                 return Finish(0.4f, Tone(0.5f, 380f, 520f, 1, 0.3f, 0.05f, 0.4f, 28f), Tone(0.5f, 760f, 1000f, 2, 0.12f, 0.05f, 0.4f, 33f), Place(Noise(random, 0.08f, 0.5f, 0.001f, 0.06f, 4000f, 1500f), 0.3f));
+            case "torchhiss":
+                return Finish(0.32f, HighPass(Noise(random, 0.7f, 0.5f, 0.03f, 0.6f, 6500f, 3500f), 0.2f), Place(Noise(random, 0.05f, 0.7f, 0.001f, 0.04f, 5000f, 2000f), 0.18f), Place(Noise(random, 0.04f, 0.6f, 0.001f, 0.03f, 5200f, 2200f), 0.46f));
+            case "hookswish":
+                return Finish(0.4f, Noise(random, 0.35f, 0.5f, 0.1f, 0.25f, 500f, 3800f), Place(Tone(0.12f, 260f, 150f, 0, 0.3f, 0.002f, 0.1f), 0.22f));
+            case "ivdrip":
+                return Finish(0.3f, Tone(0.06f, 1650f, 1100f, 0, 0.6f, 0.001f, 0.05f), Place(Tone(0.05f, 1900f, 1300f, 0, 0.4f, 0.001f, 0.04f), 0.5f), Place(Noise(random, 0.03f, 0.2f, 0.001f, 0.02f, 3000f, 1500f), 0.01f));
             case "bosscollapse":
                 return Finish(0.85f, Tone(0.4f, 80f, 30f, 0, 1f, 0.001f, 0.38f), Noise(random, 0.5f, 0.7f, 0.001f, 0.45f, 2500f, 250f), Place(Tone(0.25f, 60f, 28f, 0, 0.7f, 0.001f, 0.22f), 0.25f), Place(Noise(random, 0.3f, 0.4f, 0.01f, 0.28f, 1800f, 300f), 0.28f));
             default:

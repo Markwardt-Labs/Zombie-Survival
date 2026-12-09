@@ -13,7 +13,7 @@ public partial class AutoPilot
         }
     }
 
-    /// <summary>Checks the loose ends of round eleven (`--part=mods|work|party|idle|crew`, default all): `mods` shows fitted weapon mods on the local figure and on remote peers and shoots crops, `work` makes remote peers work with a tool and sparks, `party` fills the HUD with twelve debug players and a party, `idle` watches the calm poses of place keepers over a day and a sleeper on a bed at night (`--nightonly` skips the day, `--places=N`), `crew` watches the idle poses of the base crew and of waiting survivors. Prints `LOOSEENDS FAIL` lines.</summary>
+    /// <summary>Checks the loose ends of round eleven (`--part=mods|work|party|idle|crew`, default all): `mods` shows fitted weapon mods on the local figure and on remote peers and shoots crops, `work` makes remote peers work with a tool and sparks, `party` fills the HUD with twelve debug players and a party, `idle` watches the calm poses of place keepers over a day and a sleeper on a bed at night (`--nightonly` skips the day, `--places=N`, `--only=key` for one place), `crew` watches the idle poses of the base crew and of waiting survivors. Prints `LOOSEENDS FAIL` lines.</summary>
     private async Task LooseEnds(GameWorld world)
     {
         string[] parts = arguments.GetValueOrDefault("part", "mods,work,party,idle,crew").Split(',');
@@ -83,16 +83,16 @@ public partial class AutoPilot
         for (int i = 0; i < peers.Length; i++)
         {
             ItemDef def = ItemCatalog.Get(peers[i].Item);
-            PlayerActor peer = world.DebugAddRemotePlayer(200 + i, $"Peer{i}", SurvivorLook.Gallery[3 + i], street.Id, spot + new Vector2(-150f + (i * 55f), 4f - (i * 3f)), WeaponStyle.None);
+            PlayerActor peer = world.DebugAddRemotePlayer(200 + i, $"Peer{i}", SurvivorLook.Gallery[3 + i], street.Id, spot + new Vector2(-250f + (i * 60f), 4f - (i * 3f)), WeaponStyle.None);
             int wire = ModLook.ToWire(ModLook.Combine(WeaponLooks.Code(peers[i].Item), ModLook.Mask(peers[i].Mods)));
             peer.ApplyState(street.Id, peer.Position, i % 2 == 0, AnimClip.Idle, PlayerActor.MaxHealth, false, false, def.Style, ModLook.FromWire(wire));
             LooseCheck(ModLook.MaskOf(peer.WeaponCode) == ModLook.Mask(peers[i].Mods) && ModLook.CodeOf(peer.WeaponCode) == WeaponLooks.Code(peers[i].Item), $"a peer's {peers[i].Item} lost its mods on the wire");
         }
 
-        await Wait(1.0);
+        await Wait(2.5);
         Shot("looseends_mods_street");
         Crop(world, "looseends_mods_local", local.Position + new Vector2(10f, -24f), 40f, 34f, 5);
-        Crop(world, "looseends_mods_peers", spot + new Vector2(-70f, -20f), 100f, 40f, 4);
+        Crop(world, "looseends_mods_peers", spot + new Vector2(-160f, -20f), 110f, 40f, 4);
         for (int i = 0; i < peers.Length; i++)
         {
             world.DebugRemovePlayer(200 + i);
@@ -190,6 +190,11 @@ public partial class AutoPilot
                 break;
             }
 
+            if (arguments.TryGetValue("only", out string? wanted) && plan.Location.Key != wanted)
+            {
+                continue;
+            }
+
             ZoneInfo zone = world.City.Zones[plan.Zone];
             if (!zone.IsRoom)
             {
@@ -232,7 +237,7 @@ public partial class AutoPilot
             }
 
             world.Lighting.Cycle.Set(13f);
-            foreach (NpcIdlePose forced in arguments.ContainsKey("nightonly") ? [] : new[] { NpcIdlePose.Hammer, NpcIdlePose.Stir, NpcIdlePose.Lean, NpcIdlePose.Read, NpcIdlePose.Write })
+            foreach (NpcIdlePose forced in arguments.ContainsKey("nightonly") ? [] : new[] { NpcIdlePose.Hammer, NpcIdlePose.Stir, NpcIdlePose.Lean, NpcIdlePose.Read, NpcIdlePose.Write, NpcIdlePose.Sit })
             {
                 SpecialActor? held = world.DebugPlaceFigure(plan.Location.Id);
                 if (held is null || !heldShown.Add(forced))

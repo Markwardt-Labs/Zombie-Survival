@@ -8,8 +8,9 @@ namespace Markwardt.ZombieSurvival;
 /// <param name="Clerk">Whether they have papers to write.</param>
 /// <param name="Bed">Whether a cot or bed stands beside their post to sleep on.</param>
 /// <param name="Wall">Whether a wall stands close enough to lean on.</param>
+/// <param name="Seat">Whether a chair, stool, bench or sofa stands close behind the post to sit on, so a seated figure never sits on thin air.</param>
 /// <param name="Pace">Whether they may walk a short beat; waiting survivors and the crew of a base only take poses and stay on their post.</param>
-public readonly record struct NpcIdleContext(bool Indoors, bool Guard, bool Craft, bool Cook, bool Clerk, bool Bed = true, bool Wall = true, bool Pace = true);
+public readonly record struct NpcIdleContext(bool Indoors, bool Guard, bool Craft, bool Cook, bool Clerk, bool Bed = true, bool Wall = true, bool Pace = true, bool Seat = true);
 
 /// <summary>Picks the idle pose of a calm person from their key and the time, and says when they must drop it. Pure and the same for everyone who asks.</summary>
 public static class NpcIdleRules
@@ -41,6 +42,45 @@ public static class NpcIdleRules
 
     /// <summary>The ids of the props a person can sleep on.</summary>
     public static readonly string[] BedIds = ["cot", "folding_cot", "bedroll", "bed", "bunk_bed", "hospital_bed", "gurney"];
+
+    /// <summary>The ids of the props a person can sit on.</summary>
+    public static readonly string[] SeatIds = ["chair", "armchair", "manor_armchair", "office_chair", "stool", "bar_stools", "bench", "bench_wood", "bench_pair", "bus_bench", "long_bench", "sofa", "sofa_large", "waiting_chairs", "lawn_chairs", "roof_chair"];
+
+    /// <summary>The farthest a seat may stand from a post sideways, in pixels.</summary>
+    public static readonly float SeatReach = 150f;
+
+    /// <summary>The farthest a seat may stand behind a post, in pixels.</summary>
+    public static readonly float SeatDepth = 60f;
+
+    /// <summary>Returns how high the sitting surface of a seat is above its foot, in pixels: the seated figure is lifted by it, as the sit pose rests on the ground.</summary>
+    public static float SeatLift(string id)
+        => id switch
+        {
+            "sofa" or "sofa_large" or "armchair" or "manor_armchair" => 8f,
+            "bar_stools" or "stool" => 12f,
+            _ => 10f,
+        };
+
+    /// <summary>Returns where a person at a post sits: the nearest seat that is not in front of the post (so the figure is drawn over the seat), with the id of the seat, or null when there is none.</summary>
+    public static (Vector2 Foot, string Id)? FindSeat(IEnumerable<(string Id, float X, float FootY)> props, Vector2 post)
+    {
+        (Vector2, string)? best = null;
+        float bestDistance = float.MaxValue;
+        foreach ((string id, float x, float footY) in props)
+        {
+            float across = Math.Abs(x - post.X);
+            float score = across + ((post.Y - footY) * 0.5f);
+            if (Array.IndexOf(SeatIds, id) < 0 || across > SeatReach || footY > post.Y + 4f || footY < post.Y - SeatDepth || score >= bestDistance)
+            {
+                continue;
+            }
+
+            best = (new Vector2(x, footY), id);
+            bestDistance = score;
+        }
+
+        return best;
+    }
 
     /// <summary>Returns where the sleeper of a post lies down: the nearest bed in the room that is not in front of the post (so the figure is drawn over the bed), or null when there is none, with the id of the bed.</summary>
     public static (Vector2 Foot, string Id)? FindBed(IEnumerable<(string Id, float X, float FootY)> props, Vector2 post)
@@ -92,7 +132,11 @@ public static class NpcIdleRules
 
         if (!context.Guard)
         {
-            list.Add(NpcIdlePose.Sit);
+            if (context.Seat)
+            {
+                list.Add(NpcIdlePose.Sit);
+            }
+
             list.Add(NpcIdlePose.Read);
         }
 

@@ -292,6 +292,7 @@ public static class GroundPlan
         PlanEighth(random, marks, district, baseY, low, high, crossX);
         PlanNinth(SeededRandom.From(zoneSeed, 49, chunk), marks, district, baseY, low, high, crossX);
         PlanEleventh(SeededRandom.From(zoneSeed, 51, chunk), marks, district, baseY, low, high, crossX);
+        PlanFifteenth(SeededRandom.From(zoneSeed, 53, chunk), marks, district, baseY, low, high, crossX);
         return marks;
     }
 
@@ -552,6 +553,64 @@ public static class GroundPlan
                 break;
             default:
                 Add(GroundMark.DebrisScatter, 0.2f, road, 56f);
+                break;
+        }
+    }
+
+    // Round fifteen marks come from a stream of their own after every older mark: dropped masks and lime lines where a cordon stood, spent flares where the army held a road, and the gutter litter of an ordinary street.
+    private static void PlanFifteenth(SeededRandom random, List<GroundMarkAt> marks, District district, float baseY, float low, float high, float crossX)
+    {
+        void Add(GroundMark mark, float chance, float y, float width)
+        {
+            if (!random.Chance(chance))
+            {
+                return;
+            }
+
+            float x = random.Range(low, high);
+            if (x + width < crossX - 14f || x > crossX + 48f)
+            {
+                marks.Add(new GroundMarkAt(mark, x, y, random.Chance(0.5f)));
+            }
+        }
+
+        float road = baseY + random.Range(54f, 92f);
+        float walk = baseY + (random.Chance(0.5f) ? random.Range(8f, 20f) : random.Range(128f, 138f));
+        float gutter = baseY + random.Range(120f, 130f);
+        switch (district)
+        {
+            case District.Medical:
+                Add(GroundMark.DroppedMasks, 0.5f, gutter, 56f);
+                Add(GroundMark.LimeLine, 0.3f, road, 112f);
+                break;
+            case District.Military:
+                Add(GroundMark.SpentFlares, 0.45f, road, 48f);
+                Add(GroundMark.LimeLine, 0.25f, road, 112f);
+                break;
+            case District.Downtown:
+                Add(GroundMark.DroppedMasks, 0.3f, gutter, 56f);
+                Add(GroundMark.SpentFlares, 0.2f, road, 48f);
+                Add(GroundMark.GutterLitter, 0.4f, gutter, 64f);
+                break;
+            case District.Midtown:
+                Add(GroundMark.DroppedMasks, 0.25f, gutter, 56f);
+                Add(GroundMark.GutterLitter, 0.5f, gutter, 64f);
+                break;
+            case District.Industrial:
+                Add(GroundMark.SpentFlares, 0.2f, road, 48f);
+                Add(GroundMark.GutterLitter, 0.45f, gutter, 64f);
+                break;
+            case District.Waterfront:
+                Add(GroundMark.GutterLitter, 0.45f, gutter, 64f);
+                Add(GroundMark.SpentFlares, 0.15f, road, 48f);
+                break;
+            case District.OldTown:
+                Add(GroundMark.LimeLine, 0.3f, road, 112f);
+                Add(GroundMark.GutterLitter, 0.3f, gutter, 64f);
+                break;
+            default:
+                Add(GroundMark.GutterLitter, 0.5f, gutter, 64f);
+                Add(GroundMark.DroppedMasks, 0.2f, gutter, 56f);
                 break;
         }
     }

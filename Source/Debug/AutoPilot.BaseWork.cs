@@ -377,7 +377,7 @@ public partial class AutoPilot
         world.Lighting.Cycle.Set(12f);
         world.DebugTeleport(city.Manor.StreetZone, new Vector2(city.Manor.StreetGateX, CityMap.LaneY));
         await Wait(0.8);
-        world.DebugSpawnRow(world.Local.Position.X + 60f, 40f, false);
+        world.DebugSpawnRow(40f, 30f, false);
         await Wait(1.2);
         GD.Print($"BASEWORK difficulty {world.Difficulty.Name}: tint {world.Difficulty.ZombieTint}");
         Shot($"basework_zombies_{world.Difficulty.Name}");

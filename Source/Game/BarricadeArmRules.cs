@@ -1,0 +1,79 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>The pure rules of the dead pressing at a barricaded door: when the arms reach through the planks, how many, how worn the planks look and where the boards lie in each kind of door.</summary>
+public static class BarricadeArmRules
+{
+    /// <summary>How long arms stay out after the last blow on the door, in seconds.</summary>
+    public static readonly float Hold = 1.8f;
+
+    /// <summary>The most arms that reach through one door at once.</summary>
+    public static readonly int MaxArms = 6;
+
+    /// <summary>Returns whether arms reach through a door: it is barricaded and was struck within <see cref="Hold"/> seconds.</summary>
+    public static bool Reaching(int barricade, bool broken, double now, double lastStruck)
+        => barricade > 0 && !broken && now - lastStruck < Hold;
+
+    /// <summary>Returns how many arms reach through after a number of blows since the dead began pressing: two at first, one more for every three blows.</summary>
+    public static int Arms(int presses)
+        => Math.Clamp(2 + (Math.Max(0, presses - 1) / 3), 2, MaxArms);
+
+    /// <summary>Returns how worn the planks look from the health of the door: 0 whole, 1 cracked, 2 splintered, 3 hanging by their nails.</summary>
+    public static int DamageStage(float health, float maxHealth)
+    {
+        float fraction = maxHealth <= 0f ? 0f : health / maxHealth;
+        return fraction > 0.75f ? 0 : fraction > 0.5f ? 1 : fraction > 0.25f ? 2 : 3;
+    }
+
+    /// <summary>Returns the boards of a door seen from the front over an opening: horizontal planks from the bottom up, as <see cref="GateVisual"/> nails them.</summary>
+    public static List<(Vector2 From, Vector2 To)> FacadeBoards(Rect2 hole, int barricade)
+    {
+        List<(Vector2, Vector2)> boards = [];
+        for (int i = 0; i < Math.Min(DoorState.MaxBarricade, barricade); i++)
+        {
+            float y = hole.End.Y - 10f - (i * Math.Max(7f, hole.Size.Y / 4f)) - ((i % 2) * 2f) + 3f;
+            boards.Add((new Vector2(hole.Position.X - 4f, y), new Vector2(hole.End.X + 4f, y)));
+        }
+
+        return boards;
+    }
+
+    /// <summary>Returns the braces of a door in a low partition wall seen face on, as <see cref="CrossDoor"/> nails them.</summary>
+    public static List<(Vector2 From, Vector2 To)> CrossBoards(float width, int barricade)
+    {
+        float low = -9f;
+        float high = -CrossDoor.DoorHeight + 9f;
+        List<(Vector2, Vector2)> boards = [];
+        if (barricade >= 1)
+        {
+            boards.Add((new Vector2(-4f, low), new Vector2(width + 4f, high)));
+        }
+
+        if (barricade >= 2)
+        {
+            boards.Add((new Vector2(-4f, high), new Vector2(width + 4f, low)));
+        }
+
+        if (barricade >= 3)
+        {
+            boards.Add((new Vector2(-6f, -CrossDoor.DoorHeight / 2f), new Vector2(width + 6f, -CrossDoor.DoorHeight / 2f)));
+        }
+
+        return boards;
+    }
+
+    /// <summary>Returns the boards of a door in a wall seen edge on, as <see cref="DoorFace"/> nails them across the leaf.</summary>
+    public static List<(Vector2 From, Vector2 To)> SideBoards(float depth, int barricade)
+    {
+        float reach = DoorFace.Half + 3f;
+        float[] places = [0.2f, 0.5f, 0.8f];
+        List<(Vector2, Vector2)> boards = [];
+        for (int i = 0; i < Math.Min(3, barricade); i++)
+        {
+            float y = -depth + (depth * places[i]);
+            int lean = i % 2 == 0 ? -1 : 1;
+            boards.Add((new Vector2(-reach, y + (4f * lean)), new Vector2(reach, y - (4f * lean))));
+        }
+
+        return boards;
+    }
+}

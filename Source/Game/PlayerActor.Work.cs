@@ -51,6 +51,20 @@ public sealed partial class PlayerActor
         }
     }
 
+    /// <summary>Gets where the tip of a held rod is in the world, so the fishing line can leave it.</summary>
+    public Vector2 RodTip
+        => Position + new Vector2((sprite.FacingRight ? 1f : -1f) * (FieldUseLook.Reach(CrewTool.Rod) + 11f), -MathF.Round(sprite.BodyHeight * FieldUseLook.Height(CrewTool.Rod)) - 17f);
+
+    /// <summary>Puts the tool of the work away at once, as when a cast is given up.</summary>
+    public void StopWork()
+    {
+        workLeft = 0f;
+        if (workPivot != null)
+        {
+            workPivot.Visible = false;
+        }
+    }
+
     /// <summary>Starts a short piece of work: the figure bends to the job with the tool in hand, and a hammer throws sparks at each blow.</summary>
     public void StartWork(CrewTool tool, float seconds, bool bends = true)
     {
@@ -100,13 +114,12 @@ public sealed partial class PlayerActor
         float side = sprite.FacingRight ? 1f : -1f;
         float height = sprite.BodyHeight;
         bool raised = FieldUseLook.Raised(workTool);
-        bool eating = workTool is CrewTool.Plate or CrewTool.RawPlate;
         CrewPose pose = FieldUseLook.Swing(workTool);
         workPivot.Visible = workLeft > 0f;
-        float lift = eating ? MathF.Round(MathF.Max(0f, MathF.Sin(workClock * 3.2f) * 5f)) : 0f;
+        float lift = FieldUseLook.Lift(workTool, workClock);
         workPivot.Position = new Vector2(MathF.Round(side * (raised ? FieldUseLook.Reach(workTool) : 7f)), -MathF.Round(height * (raised ? FieldUseLook.Height(workTool) : 0.4f)) - lift);
         workPivot.Scale = new Vector2(side, 1f);
-        workPivot.Rotation = raised ? 0f : side * BaseCrewRules.Swing(pose, workClock);
+        workPivot.Rotation = raised ? -side * FieldUseLook.Tilt(workTool, workClock) : side * BaseCrewRules.Swing(pose, workClock);
         if (workSparks != null)
         {
             workSparks.Position = new Vector2(MathF.Round(side * 14f), -MathF.Round(height * 0.2f));

@@ -570,6 +570,11 @@ internal static class GroundSky
 
                         break;
                     case 16:
+                        for (int py = top - 6; py < top; py++)
+                        {
+                            Put(mid, py, body);
+                        }
+
                         for (int py = top - 14; py < top - 6; py++)
                         {
                             for (int px = mid - 4; px <= mid + 4; px++)

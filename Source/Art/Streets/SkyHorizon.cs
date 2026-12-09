@@ -49,7 +49,55 @@ internal static class SkyHorizon
             Smoke(data, tops[x], r, x, body, style);
         }
 
+        Landmark(data, tops, StreetPalette.Random(seed + 8282 + ((int)district * 97)), district, body, rim);
         return Image.CreateFromData(width, height, false, Image.Format.Rgba8, data);
+    }
+
+    /// <summary>Adds the one far landmark a district can be told by from its street, from a random of its own so nothing painted before it moves: a water tower on the suburban hills (every other district already has a landmark building or a far shape that shows over its skyline).</summary>
+    private static void Landmark(byte[] data, int[] tops, RandomNumberGenerator r, District district, Color body, Color rim)
+    {
+        if (district != District.Suburbs)
+        {
+            return;
+        }
+
+        int x = r.RandiRange(60, width - 60);
+        int top = tops[x];
+        switch (district)
+        {
+            case District.Suburbs:
+                for (int dx = -6; dx <= 6; dx++)
+                {
+                    for (int y = top - 23; y < top - 15; y++)
+                    {
+                        Put(data, x + dx, y, y == top - 23 ? rim : body);
+                    }
+                }
+
+                for (int dy = 0; dy < 4; dy++)
+                {
+                    for (int dx = -(6 - (dy * 2)); dx <= 6 - (dy * 2); dx++)
+                    {
+                        Put(data, x + dx, top - 24 - dy, dy == 3 ? rim : body);
+                    }
+                }
+
+                foreach (int leg in new[] { -5, -2, 2, 5 })
+                {
+                    for (int y = top - 15; y < top; y++)
+                    {
+                        Put(data, x + leg, y, body);
+                    }
+                }
+
+                for (int i = 0; i < 12; i++)
+                {
+                    Put(data, x - 5 + i, top - 14 + (i / 2), body);
+                    Put(data, x + 5 - i, top - 14 + (i / 2), body);
+                }
+
+                break;
+        }
     }
 
     private static void Put(byte[] data, int x, int y, Color color)

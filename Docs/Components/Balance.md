@@ -90,3 +90,7 @@ Six goods (`ItemCatalogTenth`: jam, pickles, ginger snaps, cordial, chalk, signa
 
 
 Twenty five goods of round eleven (`ItemCatalogEleventh`: six pantry foods, three small medicines, four craft scraps, twelve keepsakes, small clothes and a spoon) take their loot weight in place from an older entry of the same table (`LootTable.InPlace`), so no container total changes; the scraps and keepsakes are Gadgets so the unused material check stays as it was.
+
+## Twelfth content wave
+
+Ten branded twins (`ItemCatalogTwelfth`: harbor beans, orchard peaches, spring water, fizz cola, ginger ale, granola bar, clam chowder, beef stick, pocket aid tin, aspirin tub) copy the stats, stack size and barter value (`ItemValues`) of their plain twin and take their loot weight from it in place (`Swaps`, `LootTable.InPlace`), so no container total or pace moves. They have their own icons (`ItemIcons.Twelfth`) and show the same tin, bottle, snack or pills in the hand as their twin (`FieldUseLook`).

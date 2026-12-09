@@ -54,6 +54,15 @@ public enum WeaponParts
 
     /// <summary>A claw hammer head on a short haft instead of the crowbar shape.</summary>
     ClawHead = 32768,
+
+    /// <summary>Nicks and rust specks along the head and edge of a weapon worn below half its condition.</summary>
+    Worn = 65536,
+
+    /// <summary>A crack and a gouged notch in the head of a weapon close to breaking.</summary>
+    Battered = 131072,
+
+    /// <summary>A dark red smear and drips on the head of a weapon that has just struck the dead.</summary>
+    Bloodied = 262144,
 }
 
 /// <summary>How one weapon item looks in the hand: colours, proportions and extra pieces, worked out from the item alone so every peer paints the same.</summary>

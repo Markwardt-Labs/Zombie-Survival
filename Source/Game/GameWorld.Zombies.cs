@@ -555,6 +555,11 @@ public partial class GameWorld
             WeaponStyle blow = def?.Style ?? WeaponStyle.None;
             PlaySound(HitSoundRules.Hit(blow), player.Position, player.Zone, HitSoundRules.Volume(blow));
             ItemStack? held = player.Bag.Equipped;
+            if (def != null && !RangedRules.IsRanged(def.Id))
+            {
+                player.Bloody(45f);
+            }
+
             float ownSave = SkillRules.WearSaved(Skills.Level(SkillKind.Melee)) + GearRules.WearSaved(player.Bag.CountOf);
             float benchSave = ProjectGoods.WhetstoneWearSaved(Campaign.HasProject(BaseProjects.WhetstoneBench));
             float wearRoll = GD.Randf();
@@ -611,6 +616,7 @@ public partial class GameWorld
     {
         DoorState door = Door(doorId);
         bool broke = door.Hit(damage);
+        door.Press(Time.GetTicksMsec() / 1000.0);
         CallFromBash(doorId, zone, position);
         SyncBrace(doorId);
         BroadcastDoor(doorId);

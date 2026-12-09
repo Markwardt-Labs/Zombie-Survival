@@ -135,6 +135,7 @@ public static class ZombieTellRules
             ZombieKind.Juggernaut or ZombieKind.Riot or ZombieKind.Soldier => new AttackTell(0.5f, 0.2f, 0.9f, 0f, Heft.Shoulder),
             ZombieKind.HiveMother => new AttackTell(0.55f, -0.18f, 1.1f, 0.5f, Heft.Rear),
             ZombieKind.Pitcher => new AttackTell(0.55f, -0.34f, 1.03f, 0f, Heft.Brick),
+            ZombieKind.Angler => new AttackTell(0.5f, -0.3f, 1.02f, 0f, Heft.None),
             _ => null,
         };
 
@@ -149,8 +150,17 @@ public static class ZombieTellRules
             ZombieKind.Warden => "wardenclank",
             ZombieKind.Grinder => "grinderheave",
             ZombieKind.Juggernaut or ZombieKind.Riot or ZombieKind.Soldier => "platecreak",
+            ZombieKind.Angler => "hookswish",
             _ => null,
         };
+
+    /// <summary>Returns the sound a kind makes now and then as it goes about, or null for a kind with none: the sputter of a welder's torch and the drip of an orderly's IV stand.</summary>
+    public static string? WalkNoiseSound(ZombieKind kind)
+        => kind switch { ZombieKind.Welder => "torchhiss", ZombieKind.Orderly => "ivdrip", _ => null };
+
+    /// <summary>Returns the seconds between two of the sounds of <see cref="WalkNoiseSound"/>.</summary>
+    public static float WalkNoiseEvery(ZombieKind kind)
+        => kind == ZombieKind.Welder ? 2.2f : 3.4f;
 
     /// <summary>Returns whether a kind goes down with a heavy fall that shakes the ground.</summary>
     public static bool FallsHeavily(ZombieKind kind)

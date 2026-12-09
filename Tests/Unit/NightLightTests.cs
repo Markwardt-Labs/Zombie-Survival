@@ -117,6 +117,8 @@ public class NightLightTests(Node testScene) : TestClass(testScene)
     public void FootprintsFollowTheSurfaceUnderTheFoot()
     {
         FootprintRules.Choose(true, WorldEventKind.ColdSnap, District.Downtown, 0).ShouldBe(PrintSurface.Snow);
+        FootprintRules.Choose(true, WorldEventKind.ColdSnap, District.Downtown, 0, 0f).ShouldBe(PrintSurface.None);
+        FootprintRules.Choose(true, WorldEventKind.ColdSnap, District.Downtown, 0, FootprintRules.MinSnowCover).ShouldBe(PrintSurface.Snow);
         FootprintRules.Choose(true, WorldEventKind.Storm, District.Suburbs, 0).ShouldBe(PrintSurface.Mud);
         FootprintRules.Choose(true, WorldEventKind.Storm, District.Downtown, 0).ShouldBe(PrintSurface.Wet);
         FootprintRules.Choose(true, WorldEventKind.DustStorm, District.Downtown, 0).ShouldBe(PrintSurface.Dust);

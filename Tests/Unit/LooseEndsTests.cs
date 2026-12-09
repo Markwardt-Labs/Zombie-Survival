@@ -102,6 +102,21 @@ public class LooseEndsTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void ASitterNeedsASeatBehindOrBesideThePostAndSitsOnItNotInFrontOfIt()
+    {
+        Vector2 post = new(200f, 300f);
+        NpcIdleRules.FindSeat([("bench", 240f, 296f)], post).ShouldBe((new Vector2(240f, 296f), "bench"));
+        NpcIdleRules.FindSeat([("table", 240f, 296f)], post).ShouldBeNull();
+        NpcIdleRules.FindSeat([("chair", 240f, 320f)], post).ShouldBeNull();
+        NpcIdleRules.FindSeat([("chair", 600f, 296f)], post).ShouldBeNull();
+        NpcIdleRules.FindSeat([("chair", 240f, 200f)], post).ShouldBeNull();
+        NpcIdleRules.FindSeat([("chair", 340f, 296f), ("stool", 230f, 298f)], post).ShouldBe((new Vector2(230f, 298f), "stool"));
+        NpcIdleRules.Allowed(new NpcIdleContext(true, false, false, false, false, Seat: false)).ShouldNotContain(NpcIdlePose.Sit);
+        NpcIdleRules.Allowed(new NpcIdleContext(true, false, false, false, false, Seat: true)).ShouldContain(NpcIdlePose.Sit);
+        NpcIdleRules.SeatLift("stool").ShouldBeGreaterThan(NpcIdleRules.SeatLift("sofa"));
+    }
+
+    [Test]
     public void ASleeperNeedsABedBesideThePostAndALeanerNeedsAWall()
     {
         Vector2 post = new(200f, 300f);

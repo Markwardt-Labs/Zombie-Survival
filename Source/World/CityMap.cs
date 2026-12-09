@@ -634,6 +634,7 @@ public sealed partial class CityMap
         StreetSetPieces.ApplyNinth(street, SeededRandom.From(Seed, 6700, street.Id), KeepClear(street), limit);
         StreetSetPieces.GuaranteeLoopCarriers(street, SeededRandom.From(Seed, 6800, street.Id), KeepClear(street), limit);
         StreetSetPieces.ApplyEleventh(street, SeededRandom.From(Seed, 6900, street.Id), KeepClear(street), limit);
+        StreetSetPieces.ApplyLairs(street, SeededRandom.From(Seed, 7000, street.Id), KeepClear(street), limit);
     }
 
     private void PlaceProps(SeededRandom random, ZoneInfo street)

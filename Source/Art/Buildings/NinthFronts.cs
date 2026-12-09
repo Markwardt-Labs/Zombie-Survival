@@ -289,7 +289,7 @@ internal static partial class NinthFronts
         c.Rect(dockX - 3, f.H - 6, 52, 1, new Color(0.7f, 0.7f, 0.72f));
         c.Rect(dockX - 2, f.H - 22, 3, 6, f.Ink);
         c.Rect(dockX + 43, f.H - 22, 3, 6, f.Ink);
-        // The man door, painted with a stencilled bay number above it.
+        // The man door, with the stencilled bay number on the big door so the name board never covers it.
         int doorX = doorLeft ? bigX + bigW + 22 : bigX - 22;
         int bottom = FacadeOpenings.Stoop(f, doorX, 24, 1, Ramp.Of(new Color(0.5f, 0.5f, 0.54f)));
         FacadeOpenings.Door(f, doorX, bottom, 24, 42, Ramp.Of(new Color(0.34f, 0.36f, 0.42f)), trim, DoorStyle.Steel);
@@ -297,7 +297,7 @@ internal static partial class NinthFronts
         f.DoorW = 24;
         int boardW = Math.Min(wallW - 20, Math.Max(40, PixelFont.Measure(f.Name) + 14));
         FacadeDecor.SignBoard(f, ((x0 + x1) / 2) - (boardW / 2), top + 24, boardW, 11, Ramp.Of(new Color(0.9f, 0.76f, 0.2f)), new Color(0.16f, 0.14f, 0.12f), f.Name);
-        PixelFont.Draw(c, "BAY " + (1 + (f.Seed % 9)), bigX + 4, f.H - 70 + 4, new Color(0.9f, 0.9f, 0.4f));
+        PixelFont.Draw(c, "BAY " + (1 + (f.Seed % 9)), bigX + 4, f.H - 54, new Color(0.9f, 0.9f, 0.4f));
         FacadeWeather.Apply(f, new Rect2I(x0, top + 6, wallW, f.H - top - 14), metal);
     }
 

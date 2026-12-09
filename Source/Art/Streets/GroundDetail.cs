@@ -161,6 +161,18 @@ public enum GroundMark
 
     /// <summary>Bricks, plaster and glass thrown over the road by a collapse.</summary>
     DebrisScatter,
+
+    /// <summary>Face masks and gloves dropped in the gutter.</summary>
+    DroppedMasks,
+
+    /// <summary>Burnt out signal flares and the scorch and ash around them.</summary>
+    SpentFlares,
+
+    /// <summary>A ragged line of white lime powder, as laid along a cordon.</summary>
+    LimeLine,
+
+    /// <summary>Crushed cans, bottle caps, wrappers and cigarette ends along the curb.</summary>
+    GutterLitter,
 }
 
 /// <summary>Painters of the street detail layered on the ground: sidewalk and curb styles and the flat marks. Plain CPU painting that touches no texture, so it can run on a worker thread.</summary>

@@ -76,6 +76,10 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         RefreshFrames();
     }
 
+    private float bloodyLeft;
+
+    private float weaponLookCheck;
+
     /// <summary>The height over the feet at which another player's name plate is centred, and the lower one while they lie dead.</summary>
     private static readonly float nameTagHeight = -52f;
 
@@ -162,6 +166,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         if (IsLocal)
         {
             UpdateLocal(dt);
+            UpdateWeaponLook(dt);
         }
         else
         {
@@ -173,7 +178,32 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     public void RefreshFrames()
     {
         WeaponStyle style = Bag.Equipped?.Def.Style ?? WeaponStyle.None;
-        SetWeapon(style, style == WeaponStyle.None ? 0 : ModLook.Of(Bag.Equipped));
+        SetWeapon(style, style == WeaponStyle.None ? 0 : ModLook.Of(Bag.Equipped, bloodyLeft > 0f));
+    }
+
+    /// <summary>Smears the weapon in hand with fresh blood for some seconds after it struck the dead; zero or less wipes it clean.</summary>
+    public void Bloody(float seconds)
+    {
+        bloodyLeft = seconds <= 0f ? 0f : Math.Max(bloodyLeft, seconds);
+    }
+
+    // Keeps the weapon in hand showing its condition: the wear stage and fresh blood change the painted weapon, so look again now and then.
+    private void UpdateWeaponLook(float dt)
+    {
+        bloodyLeft = Math.Max(0f, bloodyLeft - dt);
+        weaponLookCheck -= dt;
+        if (weaponLookCheck > 0f)
+        {
+            return;
+        }
+
+        weaponLookCheck = 0.4f;
+        WeaponStyle style = Bag.Equipped?.Def.Style ?? WeaponStyle.None;
+        int code = style == WeaponStyle.None ? 0 : ModLook.Of(Bag.Equipped, bloodyLeft > 0f);
+        if (style != Weapon || code != WeaponCode)
+        {
+            SetWeapon(style, code);
+        }
     }
 
     private void UpdateNameTag()
@@ -288,6 +318,10 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         SyncWork(work);
         SyncTells(tells);
         crouched = crouch;
+        if (heldCode > 0)
+        {
+            heldCode = ModLook.WithCondition(heldCode, FigureTellRules.WeaponWearOf(conditionTells), (conditionTells & FigureTell.WeaponBloody) != 0);
+        }
         if (held is { } style && (style != Weapon || heldCode != WeaponCode) && !IsLocal)
         {
             SetWeapon(style, heldCode);

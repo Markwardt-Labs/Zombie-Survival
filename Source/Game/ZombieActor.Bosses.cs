@@ -25,6 +25,9 @@ public sealed partial class ZombieActor
 
     private RubbleMound? mound;
 
+    /// <summary>Gets or sets the lair the zombie guards (host only): it wanders no further than <see cref="LairPlan.Leash"/> from it until it hunts someone.</summary>
+    public Vector2? Tether { get; set; }
+
     private NestDressing? nest;
 
     private ZombieIdle idle;
@@ -96,6 +99,15 @@ public sealed partial class ZombieActor
                 {
                     rustleTimer = ZombieTellRules.RustleEvery * random.Range(0.8f, 1.25f);
                     world.Rustle(this);
+                }
+
+                break;
+            case ZombieKind.Welder or ZombieKind.Orderly when State is ZombieState.Chase or ZombieState.Wander or ZombieState.Attack:
+                rustleTimer -= dt;
+                if (rustleTimer <= 0f)
+                {
+                    rustleTimer = ZombieTellRules.WalkNoiseEvery(Kind) * random.Range(0.85f, 1.2f);
+                    world.WalkNoise(this, ZombieTellRules.WalkNoiseSound(Kind) ?? "torchhiss", 300f);
                 }
 
                 break;

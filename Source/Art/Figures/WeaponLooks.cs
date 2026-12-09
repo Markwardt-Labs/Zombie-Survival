@@ -131,6 +131,11 @@ public static class WeaponLooks
             made = Modded(made, code);
         }
 
+        if (ModLook.ConditionParts(code) != WeaponParts.None && made.Style is not (WeaponStyle.Pistol or WeaponStyle.Rifle or WeaponStyle.Shotgun or WeaponStyle.Crossbow))
+        {
+            made = made with { Code = code, Parts = made.Parts | ModLook.ConditionParts(code) };
+        }
+
         lock (gate)
         {
             looks[code] = made;

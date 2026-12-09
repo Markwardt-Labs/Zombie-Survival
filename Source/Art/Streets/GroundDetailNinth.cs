@@ -6,6 +6,11 @@ internal static class GroundDetailNinth
     /// <summary>Paints one of the round eight marks.</summary>
     public static PixelCanvas Mark(GroundMark mark)
     {
+        if (mark >= GroundMark.DroppedMasks)
+        {
+            return GroundDetailFifteenth.Mark(mark);
+        }
+
         if (mark >= GroundMark.ChalkTally)
         {
             return GroundDetailEleventh.Mark(mark);

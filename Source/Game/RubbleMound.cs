@@ -11,6 +11,7 @@ public sealed partial class RubbleMound : Node2D
     public RubbleMound(int seed)
     {
         SeededRandom random = SeededRandom.From(seed, 61);
+        Scale = new Vector2(1.4f, 1.4f);
         clawX = random.Range(-5f, 5f);
         Color[] greys = [new(0.36f, 0.35f, 0.34f), new(0.45f, 0.44f, 0.42f), new(0.28f, 0.27f, 0.27f), new(0.52f, 0.5f, 0.47f)];
         for (int row = 0; row < 3; row++)

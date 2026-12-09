@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class AutoPilot
 {
-    private static readonly ZombieKind[] bossKinds = [ZombieKind.Brute, ZombieKind.Mauler, ZombieKind.Riot, ZombieKind.Soldier, ZombieKind.Juggernaut, ZombieKind.Grinder, ZombieKind.Sapper, ZombieKind.Revenant, ZombieKind.HiveMother, ZombieKind.Warden, ZombieKind.Pitcher, ZombieKind.Bellringer, ZombieKind.Shroud, ZombieKind.Gnawer];
+    private static readonly ZombieKind[] bossKinds = [ZombieKind.Brute, ZombieKind.Mauler, ZombieKind.Riot, ZombieKind.Soldier, ZombieKind.Juggernaut, ZombieKind.Grinder, ZombieKind.Sapper, ZombieKind.Revenant, ZombieKind.HiveMother, ZombieKind.Warden, ZombieKind.Pitcher, ZombieKind.Bellringer, ZombieKind.Shroud, ZombieKind.Gnawer, ZombieKind.Welder, ZombieKind.Angler, ZombieKind.Orderly];
 
     /// <summary>Shows the elites, the bosses and the four kinds of the bosses round, and the behaviours of the dead that make them read: every clip of every one on contact sheets (`bosses_clips_N.png`, --part=sheet), the wind-up and the strike of each heavy blow (`bosses_windup.png`, `bosses_strike.png`, --part=windup), a pitcher's brick in the air and landing with the damage it does to a player who stands and one who moves (--part=throw), a bellringer's ring and the dead it draws (--part=bell), a shroud by day and by night (--part=shroud), a gnawer buried and bursting out (--part=gnawer), the idles of the dead (--part=idle), the three deaths (--part=death), flames and a charred body (--part=burn), a crowd out of step (--part=crowd) and the nest of a hive mother (--part=nest). Prints `BOSSES FAIL` lines.</summary>
     private async Task Bosses(GameWorld world)

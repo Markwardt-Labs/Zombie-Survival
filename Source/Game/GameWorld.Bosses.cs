@@ -84,6 +84,15 @@ public partial class GameWorld
         }
     }
 
+    /// <summary>Plays a sound that goes with a zombie as it walks (the welder's torch, the drip of an orderly's stand) for the players near it (host only).</summary>
+    public void WalkNoise(ZombieActor zombie, string sound, float range)
+    {
+        if (PlayersInZone(zombie.Zone).Any(p => !p.Dead && p.Position.DistanceTo(zombie.Position) < range))
+        {
+            BroadcastSound(sound, zombie.Zone, zombie.Position);
+        }
+    }
+
     /// <summary>Plays the scraping of a gnawer buried in rubble when a player is near enough to hear it, and shakes a little dust off the heap (host only).</summary>
     public void Scrape(ZombieActor gnawer)
     {

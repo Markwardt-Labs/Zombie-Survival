@@ -61,7 +61,8 @@ public partial class AutoPilot
         CityMap city = world.City;
         world.Lighting.Cycle.Set(11f);
         world.Lighting.DebugBrightInteriors = !arguments.ContainsKey("dim");
-        foreach (string id in PropCatalog.TenthIds)
+        HashSet<string> only = [.. arguments.GetValueOrDefault("only", string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries)];
+        foreach (string id in PropCatalog.TenthIds.Where(i => only.Count == 0 || only.Contains(i)))
         {
             ZoneInfo? zone = city.Zones.FirstOrDefault(z => z.IsRoom && !city.Buildings[z.BuildingId].IsManor && z.Props.Any(p => p.Def.Id == id));
             if (zone is null)
@@ -73,7 +74,9 @@ public partial class AutoPilot
             PlacedProp prop = zone.Props.First(p => p.Def.Id == id);
             world.DebugClearZombies(zone.BuildingId);
             float y = prop.Def.Placement == PropPlacement.Wall ? zone.Floor.Position.Y + 40f : prop.FootY + 26f;
-            await TourShot(world, zone.Id, OpenSpot(zone, new Vector2(prop.X, Math.Min(y, zone.Floor.End.Y - 14f))), $"variety_room_{id}", 1.0);
+            Vector2 spot = OpenSpot(zone, new Vector2(prop.X, Math.Min(y, zone.Floor.End.Y - 14f)));
+            await TourShot(world, zone.Id, spot, $"variety_room_{id}", 1.0);
+            GD.Print($"variety: {id} at x {prop.X:0} foot {prop.FootY:0} in zone {zone.Id}, stood at {spot}, camera {world.DebugCameraCenter}");
         }
     }
 }

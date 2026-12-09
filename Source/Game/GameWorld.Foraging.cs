@@ -129,6 +129,7 @@ public partial class GameWorld
         fishingRig = new FishingRig(new Vector2(x, site.Position.Y - 8f));
         EntityParent(Local.Zone).AddChild(fishingRig);
         PlayOwn("splash", 0.5f);
+        Local.StartWork(CrewTool.Rod, wait + 0.3f, false);
         BeginHold(() => FinishFishing(site), wait);
     }
 
@@ -137,6 +138,7 @@ public partial class GameWorld
         fishingSite = null;
         fishingRig?.QueueFree();
         fishingRig = null;
+        Local.StopWork();
         PlayOwn("splash", 0.8f);
         GrantXp(SkillKind.Scavenging, 6);
         SendForage("fish", site.Id, Vector2.Zero);
@@ -189,6 +191,7 @@ public partial class GameWorld
         Local.Bag.TakeOne(slot);
         BagChanged();
         PlayOwn("twang", 0.7f);
+        Local.StartWork(CrewTool.Coil, FieldUseLook.SetSeconds);
         SendForage("snare_set", 0, Local.Position);
         return true;
     }
@@ -335,12 +338,13 @@ public partial class GameWorld
             fishingSite = null;
             fishingRig?.QueueFree();
             fishingRig = null;
+            Local.StopWork();
         }
 
         if (fishingRig != null && GodotObject.IsInstanceValid(fishingRig))
         {
             fishingRig.Progress = searchProgress;
-            fishingRig.RodTip = Local.Position + new Vector2(Local.FacingRight ? 12f : -12f, -26f);
+            fishingRig.RodTip = Local.RodTip;
         }
 
         forageTimer -= dt;

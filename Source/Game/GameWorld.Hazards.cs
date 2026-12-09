@@ -9,7 +9,7 @@ public partial class GameWorld
     private readonly Dictionary<int, (float Left, float Tick, float Rate)> poisoned = [];
 
     /// <summary>Gets how far the campaign has come in zombie terms: the number of revealed source groups.</summary>
-    public int ZombieGroup => Campaign?.RevealedGroups() ?? 1;
+    public int ZombieGroup => DebugGroup ?? Campaign?.RevealedGroups() ?? 1;
 
     /// <summary>Leaves a patch of gas or fire on the ground for every player to see; the host also uses it to hurt players standing in it.</summary>
     public void SpawnHazard(HazardKind kind, int zone, Vector2 position)

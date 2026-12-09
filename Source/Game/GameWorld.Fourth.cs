@@ -265,8 +265,8 @@ public partial class GameWorld
     private static string UseSound(ItemDef def)
         => def.Id switch
         {
-            "water" or "cleanwater" or "purified" or "treatedwater" or "soda" or "energydrink" or "tea" or "coffee" or "willowtea" or "hotcocoa" or "gingertea" or "moonshine" or "broth" or "bonebroth" or "campcoffee" or "elderberrycordial" or "fishchowder" => "gulp",
-            "painkillers" or "vitamins" or "salttabs" or "puritabs" or "glucose" or "charcoaltabs" or "rehydration" or "peppermint" => "pills",
+            "springwater" or "fizzcola" or "gingerale" or "water" or "cleanwater" or "purified" or "treatedwater" or "soda" or "energydrink" or "tea" or "coffee" or "willowtea" or "hotcocoa" or "gingertea" or "moonshine" or "broth" or "bonebroth" or "campcoffee" or "elderberrycordial" or "fishchowder" => "gulp",
+            "aspirin" or "painkillers" or "vitamins" or "salttabs" or "puritabs" or "glucose" or "charcoaltabs" or "rehydration" or "peppermint" => "pills",
             "tourniquet" or "pressuredressing" => "strap",
             "caffeinepills" or "ibuprofen" or "smellingsalts" => "pillshake",
             "coughsyrup" => "coughfit",

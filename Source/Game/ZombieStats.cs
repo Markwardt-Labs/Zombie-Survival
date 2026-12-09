@@ -65,6 +65,9 @@ public sealed record ZombieStats
             ZombieKind.Bellringer => new ZombieStats { Health = 64, Speed = 44, Damage = 7, Cooldown = 1.8f, Detect = 230, Reach = 17, DoorDamage = 4, Resist = 0.25f, Tenacity = 1.4f },
             ZombieKind.Shroud => new ZombieStats { Health = 82, Speed = 40, Damage = 10, Cooldown = 1.8f, Detect = 140, Reach = 17, DoorDamage = 4, Resist = 0.4f, Tenacity = 1.5f },
             ZombieKind.Gnawer => new ZombieStats { Health = 40, Speed = 98, Damage = 12, Cooldown = 1.0f, Detect = 150, Reach = 15, DoorDamage = 5, Resist = 0f, Tenacity = 1.1f },
+            ZombieKind.Welder => new ZombieStats { Health = 78, Speed = 56, Damage = 13, Cooldown = 1.5f, Detect = 190, Reach = 18, DoorDamage = 22, Resist = 0.35f, Tenacity = 1.6f },
+            ZombieKind.Angler => new ZombieStats { Health = 52, Speed = 52, Damage = 8, Cooldown = 1.7f, Detect = 220, Reach = 36, DoorDamage = 3, Resist = 0f, Tenacity = 1.1f },
+            ZombieKind.Orderly => new ZombieStats { Health = 70, Speed = 46, Damage = 8, Cooldown = 1.5f, Detect = 200, Reach = 17, DoorDamage = 4, Resist = 0.25f, Tenacity = 1.4f },
             ZombieKind.Warden => new ZombieStats { Health = 430, Speed = 56, Damage = 36, Cooldown = 2.2f, Detect = 230, Reach = 28, DoorDamage = 8, Resist = 0.9f, Tenacity = 4f, Armor = 0.4f },
             _ => new ZombieStats { Health = 42, Speed = 70, Damage = 9, Cooldown = 1.4f, Detect = 200, Reach = 16, DoorDamage = 6, Resist = 0.1f, Tenacity = 1f },
         };

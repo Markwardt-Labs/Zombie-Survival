@@ -252,10 +252,48 @@ internal static partial class FigureWeaponArt
             }
         }
 
+        DecorateCondition(b, f, parts, bare);
         DecorateMods(b, f, parts, bare, grip);
         if (look.Unique is { } named)
         {
             DecorateNamed(b, weapon, f, look, named);
+        }
+    }
+
+    /// <summary>Paints the condition of a melee weapon on its head: rust nicks when worn, a crack and a gouge when battered, and a dark red smear with drips when it has just struck the dead.</summary>
+    private static void DecorateCondition(FigureBuffer b, Frame f, WeaponParts parts, float bare)
+    {
+        if ((parts & (WeaponParts.Worn | WeaponParts.Battered | WeaponParts.Bloodied)) == 0)
+        {
+            return;
+        }
+
+        float scale = f.Scale;
+        float g = f.Girth;
+        Vector2 P(float s, float p = 0f) => f.P(s, p);
+        void Dot(float s, float p, float r, Color color)
+            => b.Capsule(P(s, p), P(s, p), r * scale, r * scale, (t, w) => color);
+        Color rust = new(0.42f, 0.24f, 0.14f);
+        if ((parts & WeaponParts.Worn) != 0)
+        {
+            Dot(bare - 1.3f, 1.5f * g, 0.6f, rust);
+            Dot(bare - 3.6f, -1.5f * g, 0.55f, rust.Darkened(0.2f));
+            Dot(bare - 6f, 1.3f * g, 0.5f, rust);
+        }
+
+        if ((parts & WeaponParts.Battered) != 0)
+        {
+            Color dark = new(0.1f, 0.08f, 0.07f);
+            b.Capsule(P(bare - 7.5f, -0.9f * g), P(bare - 2.4f, 0.8f * g), 0.32f * scale, 0.32f * scale, (t, w) => dark);
+            Dot(bare - 0.6f, -1.4f * g, 0.8f, dark);
+        }
+
+        if ((parts & WeaponParts.Bloodied) != 0)
+        {
+            Color blood = new(0.5f, 0.05f, 0.05f);
+            b.Capsule(P(bare - 6f), P(bare - 0.4f), 1f * scale * g, 0.8f * scale * g, (t, w) => w > 0.3f ? blood.Darkened(0.25f) : blood);
+            Dot(bare - 7.3f, 1f * g, 0.5f, blood);
+            Dot(bare - 8.4f, -0.9f * g, 0.4f, blood.Darkened(0.2f));
         }
     }
 

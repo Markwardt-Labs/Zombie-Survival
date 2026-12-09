@@ -75,3 +75,12 @@ Unhunting zombies pick an idle (`ZombieTellRules.PickIdle`, every few seconds on
 
 Murmur: outdoors a bed of low groaning (`bed_murmur`, `AmbiencePlan.CrowdLevel`) swells from four to about twenty four awake dead within 600 px of the player.
 
+## Lairs, gnawer sites and the district kinds
+
+Three street props (`lair_pen`, `lair_cage`, `lair_nest`, painted by `StreetLairProps`, placed by `StreetSetPieces.ApplyLairs` from a seeded stream of its own after every older pass, so city generation changes but earlier draws do not move) are the lairs of the big dead: a pen of chain posts on bloodied bare road with a heap of bones (military and industrial streets, a juggernaut, a grinder on the waterfront), an iron cage with bent bars (industrial streets, a mauler; Old Town, a revenant) and a crater of flesh with egg sacs (industrial streets, a hive mother). The pen and the nest are flat decals that are walked over; the cage blocks. `LairPlan.Sites` turns the finished street into sites (the guard of each lair prop, and up to two gnawers per Medical, Industrial or Waterfront street beside the rubble heaps and rubble props, on open ground with nothing tall in front). `GameWorld.HostTickLairSites` fills a site once its kind has unlocked and a player is within `LairPlan.WakeRange`; a guard wanders no further than `LairPlan.Leash` from its lair until it hunts (`ZombieActor.Tether`), a zombie removed for being far is replaced when someone returns, and one that died (or a gnawer that burst out) is spent for good.
+
+`BarricadeArms` sits over the planks of every door visual: while the dead hammer at a barricaded door (`DoorState.Press` on the host's bash and on a client when the door health drops) grey arms reach out between the boards, two at first and more as the blows go on (`BarricadeArmRules`), and withdraw 1.8 s after the last blow; the planks crack, splinter and hang as the door health falls through four stages. Hammered unbarricaded doors show no arms.
+
+Welder (Industrial and Military from group 4: mask, apron, gas bottle and a blue flame torch, door damage 22, torch sputter), angler (Waterfront from group 3: waders, sou'wester, creel and a boat hook, reach 36, a wind-up swish) and orderly (Medical from group 3: smock, cap and an IV stand, heals itself when left alone, drip tick) are appended to `ZombieKind` as 32 to 34 and drawn as the walker with mutations 15 to 17.
+
+A client that was told of a burning molotov patch remembers it (`GameWorld.FirePoints`), so the dead it sees huddle round fires too.

@@ -10,6 +10,13 @@ internal sealed partial class FigureRenderer
     private static readonly Color sheeting = new(0.8f, 0.9f, 0.94f);
     private static readonly Color dust = new(0.62f, 0.6f, 0.56f);
     private static readonly Color plate = new(0.5f, 0.52f, 0.58f);
+    private static readonly Color leather = new(0.42f, 0.28f, 0.16f);
+    private static readonly Color tankGreen = new(0.34f, 0.44f, 0.3f);
+    private static readonly Color waders = new(0.46f, 0.44f, 0.2f);
+    private static readonly Color slicker = new(0.9f, 0.76f, 0.2f);
+    private static readonly Color smock = new(0.7f, 0.82f, 0.8f);
+    private static readonly Color flame = new(0.7f, 0.88f, 1f);
+    private static readonly Color drip = new(0.9f, 0.84f, 0.5f);
 
     private bool BossKind => zombie && look.Mutation >= 10;
 
@@ -42,6 +49,24 @@ internal sealed partial class FigureRenderer
             case 12:
                 Vector2[] fold = [At(1.0f, spec.ChestR + 0.4f), At(1.05f, spec.ChestR + 3.4f), At(0.5f, spec.ChestR + 4.2f), At(0.05f, spec.PelvisR + 3.4f), At(0.02f, spec.PelvisR + 0.2f)];
                 b.Polygon(fold, (x, y) => ((x * 7) + (y * 3)) % 5 < 2 ? default : (x + y) % 4 == 0 ? sheeting.Lightened(0.2f) : sheeting.Shadowed(0.12f));
+                break;
+            case 15:
+                b.Capsule(At(0.1f, spec.PelvisR + 2.2f), At(0.78f, spec.ChestR + 2.6f), 2.3f, 2.2f, (t, w) => w < -0.3f ? tankGreen.Lightened(0.22f) : t > 0.9f ? tankGreen.Shadowed(0.3f) : tankGreen);
+                b.Stamp(At(0.86f, spec.ChestR + 2.6f), brass);
+                b.Capsule(At(0.84f, spec.ChestR + 1.2f), At(0.4f, spec.ChestR * 0.6f), 0.5f, 0.5f, (t, w) => new Color(0.16f, 0.12f, 0.1f));
+                break;
+            case 16:
+                Vector2 creel = At(0.42f, spec.ChestR + 3f);
+                b.Ellipse(creel.X, creel.Y, 3.8f, 3.4f, (u, v) => ((int)((u * 6f) + (v * 6f)) & 1) == 0 ? burlap : burlap.Shadowed(0.2f));
+                b.Polygon([creel + new Vector2(-1.2f, -2.8f), creel + new Vector2(0.6f, -6.2f), creel + new Vector2(2.4f, -2.8f)], (x, y) => new Color(0.6f, 0.68f, 0.7f));
+                break;
+            case 17:
+                Vector2 foot = At(0.02f, spec.PelvisR + 4.2f);
+                Vector2 top = l.Head + (back * (spec.ChestR + 4.2f)) + new Vector2(0f, -spec.HeadRx * 1.5f);
+                b.Capsule(foot, top, 0.55f, 0.55f, (t, w) => new Color(0.74f, 0.76f, 0.8f));
+                b.Capsule(foot + new Vector2(-3f, 0.6f), foot + new Vector2(3f, 0.6f), 0.5f, 0.5f, (t, w) => new Color(0.6f, 0.62f, 0.66f));
+                b.Ellipse(top.X, top.Y + 2.2f, 1.9f, 2.6f, (u, v) => v > 0.1f ? drip : drip.Lightened(0.3f));
+                b.Capsule(top + new Vector2(0f, 4.6f), l.ElbowN, 0.3f, 0.3f, (t, w) => new Color(0.85f, 0.9f, 0.92f));
                 break;
         }
 
@@ -92,6 +117,22 @@ internal sealed partial class FigureRenderer
                 }
 
                 break;
+            case 15:
+                Vector2[] apron = [At(0.96f, spec.ChestR * 0.1f), At(0.94f, spec.ChestR + 1.1f), At(0.06f, spec.PelvisR + 1.2f), At(0.04f, spec.PelvisR * 0.1f)];
+                b.Polygon(apron, (x, y) => (x + y) % 6 == 0 ? leather.Lightened(0.18f) : y % 5 == 0 ? leather.Shadowed(0.2f) : leather);
+                b.Stamp(At(0.5f, spec.ChestR + 0.8f), new Color(0.2f, 0.14f, 0.1f));
+                break;
+            case 16:
+                Vector2[] overalls = [At(0.9f, spec.ChestR * 0.1f), At(0.88f, spec.ChestR + 1f), At(0.02f, spec.PelvisR + 1.1f), At(0.0f, spec.PelvisR * 0.1f)];
+                b.Polygon(overalls, (x, y) => (x + (y * 2)) % 7 == 0 ? waders.Lightened(0.2f) : y % 6 == 0 ? waders.Shadowed(0.3f) : waders);
+                b.Capsule(At(0.92f, spec.ChestR * 0.2f), At(0.86f, spec.ChestR + 0.8f), 0.6f, 0.6f, (t, w) => new Color(0.24f, 0.2f, 0.1f));
+                break;
+            case 17:
+                Vector2[] gown = [At(0.98f, spec.ChestR * 0.1f), At(0.96f, spec.ChestR + 1.1f), At(0.12f, spec.PelvisR + 1.5f), At(0.1f, spec.PelvisR * 0.1f)];
+                b.Polygon(gown, (x, y) => (x + y) % 8 == 0 ? smock.Lightened(0.2f) : y % 7 == 0 ? smock.Shadowed(0.12f) : smock);
+                b.Stamp(At(0.6f, spec.ChestR * 0.7f), new Color(0.5f, 0.2f, 0.18f));
+                b.Stamp(At(0.4f, spec.ChestR * 0.4f), new Color(0.55f, 0.36f, 0.18f));
+                break;
         }
 
         b.End(0.26f);
@@ -139,6 +180,19 @@ internal sealed partial class FigureRenderer
                 b.Polygon([W(2.2f, 3.4f), W(2.6f, 5.2f), W(3.4f, 3.6f)], (x, y) => bone);
                 b.Polygon([W(0.8f, 3.6f), W(1.2f, 5.4f), W(1.9f, 3.7f)], (x, y) => bone.Shadowed(0.1f));
                 break;
+            case 15:
+                b.Ellipse(c.X, c.Y - (0.4f * hs), 5.7f * hs, 5.2f * hs, (u, v) => v > 0.55f ? default : v < -0.5f ? plate.Lightened(0.22f) : plate.Shadowed(0.1f));
+                b.Capsule(W(-0.5f, 0.2f), W(5.2f, 0.2f), 1.1f * hs, 1.1f * hs, (t, w) => new Color(0.08f, 0.1f, 0.12f));
+                b.Stamp(W(3.4f, 0.1f), flame.Shadowed(0.4f));
+                break;
+            case 16:
+                b.Ellipse(c.X, c.Y - (1.6f * hs), 5.6f * hs, 3.4f * hs, (u, v) => v < -0.3f ? slicker.Lightened(0.2f) : slicker);
+                b.Capsule(W(-4.6f, -2f), W(5.8f, -2.2f), 0.9f * hs, 0.9f * hs, (t, w) => slicker.Shadowed(0.2f));
+                break;
+            case 17:
+                b.Ellipse(c.X, c.Y - (1.6f * hs), 5.3f * hs, 3.4f * hs, (u, v) => v > 0.4f ? default : new Color(0.6f, 0.78f, 0.88f));
+                b.Polygon([W(-1f, 1.4f), W(5f, 1.2f), W(5f, 4.4f), W(-1f, 4.6f)], (x, y) => y % 3 == 0 ? new Color(0.78f, 0.9f, 0.94f) : new Color(0.62f, 0.8f, 0.9f));
+                break;
         }
 
         b.End(0.26f);
@@ -177,6 +231,24 @@ internal sealed partial class FigureRenderer
                     break;
                 case 14:
                     b.Capsule(elbow.Lerp(hand, 0.1f), elbow.Lerp(hand, 0.75f), 2.6f, 2.3f, (t, w) => w < -0.2f ? plate.Lightened(0.2f) : plate.Shadowed(0.1f));
+                    break;
+                case 15 when near:
+                    Vector2 torch = hand + (dir * 0.8f);
+                    b.Capsule(torch, torch + (dir * 3.6f), 0.7f, 0.7f, (t, w) => new Color(0.28f, 0.2f, 0.14f));
+                    b.Capsule(torch + (dir * 3.4f), torch + (dir * 5.8f), 0.5f, 0.4f, (t, w) => brass);
+                    b.Polygon([torch + (dir * 5.8f) + (side * 0.9f), torch + (dir * 9.2f), torch + (dir * 5.8f) - (side * 0.9f)], (x, y) => flame);
+                    b.Stamp(torch + (dir * 6.6f), Colors.White);
+                    break;
+                case 16 when near:
+                    Vector2 grip2 = hand + (dir * 0.4f);
+                    Vector2 buttEnd = grip2 - (dir * 7f);
+                    Vector2 tipEnd = grip2 + (dir * 15f) + new Vector2(0f, -6f);
+                    b.Capsule(buttEnd, tipEnd, 0.6f, 0.5f, (t, w) => new Color(0.5f, 0.38f, 0.22f));
+                    b.Capsule(tipEnd, tipEnd + new Vector2(1.6f, -2.6f), 0.4f, 0.4f, (t, w) => new Color(0.7f, 0.72f, 0.76f));
+                    b.Capsule(tipEnd + new Vector2(1.6f, -2.6f), tipEnd + new Vector2(-0.6f, -3.6f), 0.35f, 0.35f, (t, w) => new Color(0.7f, 0.72f, 0.76f));
+                    break;
+                case 17 when !near:
+                    b.Capsule(hand, hand + (dir * 1.8f), 0.9f, 0.7f, (t, w) => new Color(0.74f, 0.76f, 0.8f));
                     break;
                 case 13:
                     Vector2 start = hand + (dir * 1.2f);

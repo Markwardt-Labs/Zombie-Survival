@@ -31,6 +31,19 @@ public sealed class DoorState
     /// <summary>Gets or sets the index of a prop that was pushed against the door and smashed when the door broke, or minus one.</summary>
     public int WreckedProp { get; set; } = -1;
 
+    /// <summary>Gets or sets the clock time in seconds of the last blow on the door, which is not saved: it drives the arms that reach through the planks, on every machine.</summary>
+    public double PressedAt { get; set; } = -1000.0;
+
+    /// <summary>Gets how many blows the door took since the dead began pressing at it.</summary>
+    public int Presses { get; private set; }
+
+    /// <summary>Notes a blow on the door at a clock time: a new press starts counting again once the last one is long past.</summary>
+    public void Press(double now)
+    {
+        Presses = now - PressedAt > BarricadeArmRules.Hold ? 1 : Presses + 1;
+        PressedAt = now;
+    }
+
     /// <summary>Gets whether a heavy piece of furniture is pushed against the door.</summary>
     public bool Braced => BraceProp >= 0;
 

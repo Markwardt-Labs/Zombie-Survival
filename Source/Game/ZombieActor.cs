@@ -1076,6 +1076,11 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         }
 
         wanderDirection = world.CampfireDeflect(Zone, Position, wanderDirection);
+        if (Tether is { } lair && wanderDirection != Vector2.Zero)
+        {
+            wanderDirection = LairPlan.Pull(Position, lair, wanderDirection);
+        }
+
         wanderDirection = ZombieBehaviorRules.FireShy(Position, wanderDirection, world.FirePoints(Zone));
 
         if (wanderDirection == Vector2.Zero)

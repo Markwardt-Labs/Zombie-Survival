@@ -93,4 +93,13 @@ public enum ZombieKind : byte
 
     /// <summary>A gaunt, dust grey zombie with worn down claws that lies buried in a pile of rubble and bursts out of it when someone comes close.</summary>
     Gnawer = 31,
+
+    /// <summary>A zombie in a welder's mask and leather apron with a hissing blowtorch: it burns through doors and barricades far faster than most, and the torch sputters as it comes.</summary>
+    Welder = 32,
+
+    /// <summary>A gaunt zombie in waders and a sou'wester with a long boat hook: it strikes from far beyond the reach of any other zombie.</summary>
+    Angler = 33,
+
+    /// <summary>A zombie in a stained smock that drags an IV stand along: the drip heals it when it is left alone, until a heavy blow cripples it.</summary>
+    Orderly = 34,
 }

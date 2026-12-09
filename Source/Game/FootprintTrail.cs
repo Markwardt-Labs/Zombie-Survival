@@ -68,6 +68,18 @@ public sealed partial class FootprintTrail : Node2D
             float y = print.Position.Y;
             Rect2 sole = new(dir > 0f ? x : x - 4f, y - 1f, 4f, 3f);
             Rect2 heel = new(dir > 0f ? x - 3f : x, y - 0.5f, 3f, 2f);
+            if (print.Surface == PrintSurface.Snow)
+            {
+                // Pressed snow: a soft dent with a pale lip, the corners left out so it reads as a boot and not a block.
+                DrawRect(new Rect2(sole.Position.X - 1f, y - 1f, 6f, 3f), rim with { A = rim.A * 0.6f });
+                DrawRect(new Rect2(sole.Position.X, y - 2f, 4f, 5f), rim with { A = rim.A * 0.6f });
+                DrawRect(new Rect2(heel.Position.X - 1f, y - 1f, 5f, 3f), rim with { A = rim.A * 0.5f });
+                DrawRect(new Rect2(sole.Position.X, y, 4f, 1f), color);
+                DrawRect(new Rect2(sole.Position.X + 1f, y - 1f, 2f, 3f), color);
+                DrawRect(new Rect2(heel.Position.X, y, 3f, 1f), color with { A = alpha * 0.8f });
+                continue;
+            }
+
             if (rim.A > 0f)
             {
                 DrawRect(sole.Grow(1f), rim);

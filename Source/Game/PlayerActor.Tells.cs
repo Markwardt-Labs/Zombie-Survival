@@ -33,6 +33,7 @@ public sealed partial class PlayerActor
                 shown |= (Slowed ? FigureTell.Slowed : FigureTell.None) | (Winded ? FigureTell.Winded : FigureTell.None);
             }
 
+            shown |= FigureTellRules.WeaponTells(WeaponCode);
             return FigureTellRules.ToWire(shown, FlashlightOn && beamSeconds < FigureTellRules.BatteryWarning);
         }
     }

@@ -11,7 +11,7 @@ public partial class AutoPilot
         {
             arguments["part"] = part;
             arguments["scale"] = part.StartsWith("weaponlook_", StringComparison.Ordinal) ? "2" : "3";
-            arguments["width"] = part.StartsWith("weaponlook_", StringComparison.Ordinal) ? "1700" : "1600";
+            arguments["width"] = part.StartsWith("weaponlook_", StringComparison.Ordinal) ? "1700" : part == "dogbreeds" ? "1900" : "1600";
             VarietyGallery();
         }
     }

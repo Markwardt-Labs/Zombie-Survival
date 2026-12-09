@@ -99,7 +99,7 @@ public static class StreetArt
             painters[id] = painter;
         }
 
-        foreach ((string id, Action<PixelCanvas, RandomNumberGenerator, int> painter) in StreetVarietyProps.Painters.Concat(StreetVarietyVehicles.Painters).Concat(StreetVarietyMore.Painters).Concat(StreetThirdSets.Painters).Concat(StreetThirdMore.Painters).Concat(StreetBikes.Painters).Concat(StreetFourthProps.Painters).Concat(StreetSixthProps.Painters).Concat(StreetSeventhProps.Painters).Concat(StreetEighthProps.Painters).Concat(StreetEighthNature.Painters).Concat(StreetNinthVehicles.Painters).Concat(StreetNinthProps.Painters).Concat(StreetSeventhFarProps.Painters).Concat(StreetEleventhProps.Painters).Concat(StreetEleventhVehicles.Painters).Concat(StreetUndergroundProps.Painters).Concat(RoofWorkProps.Painters))
+        foreach ((string id, Action<PixelCanvas, RandomNumberGenerator, int> painter) in StreetVarietyProps.Painters.Concat(StreetVarietyVehicles.Painters).Concat(StreetVarietyMore.Painters).Concat(StreetThirdSets.Painters).Concat(StreetThirdMore.Painters).Concat(StreetBikes.Painters).Concat(StreetFourthProps.Painters).Concat(StreetSixthProps.Painters).Concat(StreetSeventhProps.Painters).Concat(StreetEighthProps.Painters).Concat(StreetEighthNature.Painters).Concat(StreetNinthVehicles.Painters).Concat(StreetNinthProps.Painters).Concat(StreetSeventhFarProps.Painters).Concat(StreetEleventhProps.Painters).Concat(StreetLairProps.Painters).Concat(StreetEleventhVehicles.Painters).Concat(StreetUndergroundProps.Painters).Concat(RoofWorkProps.Painters))
         {
             painters[id] = painter;
         }

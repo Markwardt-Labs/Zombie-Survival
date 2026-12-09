@@ -549,6 +549,11 @@ public partial class GameWorld
         door.BraceProp = braceProp;
         door.BraceSide = braceSide;
         door.WreckedProp = wreckedProp;
+        if (health < door.Health && barricade > 0)
+        {
+            door.Press(Time.GetTicksMsec() / 1000.0);
+        }
+
         door.Health = health;
         door.Open = open;
         SyncBrace(doorId);

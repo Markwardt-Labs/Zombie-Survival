@@ -19,6 +19,8 @@ public sealed partial class AmbientLife : Node2D
 
     private readonly DrawLayer wet;
 
+    private readonly DrawLayer snow;
+
     private readonly Dictionary<int, AmbientCrow> crows = [];
 
     private readonly Dictionary<int, AmbientRat> rats = [];
@@ -77,6 +79,8 @@ public sealed partial class AmbientLife : Node2D
         AddChild(floor);
         wet = new DrawLayer(PaintWet, -4);
         AddChild(wet);
+        snow = new DrawLayer(PaintSnow, -3);
+        AddChild(snow);
         if (zone.Kind == ZoneKind.Street)
         {
             high.AddChild(new DrawLayer(PaintWires, 1));
@@ -138,7 +142,15 @@ public sealed partial class AmbientLife : Node2D
         {
             wet.QueueRedraw();
         }
+
+        if (zone.Kind == ZoneKind.Street && (world.GroundSnow > 0.005f || snowShown))
+        {
+            snowShown = world.GroundSnow > 0.005f;
+            snow.QueueRedraw();
+        }
     }
+
+    private bool snowShown;
 
     private void TrackPlayers(float dt)
     {
@@ -383,6 +395,39 @@ public sealed partial class AmbientLife : Node2D
                 Vector2 next = new(Mathf.Lerp(wire.From.X, wire.To.X, t), AmbientPlan.WireY(wire, t));
                 layer.DrawLine(previous.Round(), next.Round(), color, 1f);
                 previous = next;
+            }
+        }
+    }
+
+    // A cold snap dusts the road: a pale bluish wash, a drift along the curb and scattered thin patches, laid from the camera cell so they hold still as the street scrolls. It melts away after the weather ends.
+    private void PaintSnow(DrawLayer layer)
+    {
+        float cover = world.GroundSnow;
+        if (zone.Kind != ZoneKind.Street || cover <= 0.005f)
+        {
+            return;
+        }
+
+        float left = cameraX - 340f;
+        float right = cameraX + 340f;
+        float top = CityMap.BaseY + 4;
+        layer.DrawRect(new Rect2(left, top, right - left, CityMap.FloorBottom - CityMap.BaseY + 6), new Color(0.84f, 0.9f, 0.98f, 0.3f * cover));
+        layer.DrawRect(new Rect2(left, top, right - left, 3f), new Color(0.95f, 0.97f, 1f, 0.55f * cover));
+        int first = (int)MathF.Floor(left / 40f);
+        int last = (int)MathF.Floor(right / 40f);
+        for (int cell = first; cell <= last; cell++)
+        {
+            SeededRandom random = SeededRandom.From(zone.Seed, 7100 + cell);
+            for (int i = 0; i < 3; i++)
+            {
+                float width = random.Range(8f, 30f);
+                float x = (cell * 40f) + random.Range(0f, 40f);
+                float y = random.Range(top + 3f, CityMap.FloorBottom + 2f);
+                float height = random.Range(2f, 5f);
+                if (random.Chance(0.6f))
+                {
+                    layer.DrawRect(new Rect2(x, y, width, height), new Color(0.94f, 0.97f, 1f, random.Range(0.25f, 0.5f) * cover));
+                }
             }
         }
     }

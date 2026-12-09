@@ -5,7 +5,7 @@ internal sealed partial class FigureRenderer
     // Cheap specialist extras drawn as a few stamped rows over the head: goggles, hard hat, helmet and bandana.
     private void DrawAccessory(FigureBuffer b, float tilt, Vector2 c, float hs)
     {
-        if (look.Accessory == 0 || (zombie && look.Outfit == 0))
+        if (look.Accessory == 0 || (zombie && look.Outfit == 0) || (HelmetCoversHat && IsHatAccessory(look.Accessory)))
         {
             return;
         }

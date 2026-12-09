@@ -83,6 +83,10 @@ public static class StreetPropContext
         [GroundMark.StallLines] = [District.Midtown, District.Downtown, District.Medical],
         [GroundMark.ChalkTally] = [District.Medical, District.Military, District.Downtown, District.Midtown],
         [GroundMark.TireTracks] = [District.Industrial, District.Military, District.Waterfront, District.Downtown],
+        [GroundMark.DroppedMasks] = [District.Suburbs, District.Midtown, District.Downtown, District.Medical],
+        [GroundMark.SpentFlares] = [District.Military, District.Downtown, District.Industrial, District.Waterfront],
+        [GroundMark.LimeLine] = [District.Medical, District.Military, District.OldTown],
+        [GroundMark.GutterLitter] = [District.Suburbs, District.Midtown, District.Downtown, District.Industrial, District.Waterfront, District.OldTown],
     };
 
     private static readonly Dictionary<string, StreetPropRule> rules = Build();
@@ -191,6 +195,9 @@ public static class StreetPropContext
         Add([wat, ind], [], "rope_coil");
         Add([old, mid], [], "shuttered_stall");
         Add([old], [], "produce_rack");
+        Add([mil, ind, wat], [], "lair_pen");
+        Add([ind, old], [], "lair_cage");
+        Add([ind], [], "lair_nest");
         Add([sub, mid], [], "family_minivan station_wagon");
         Add([sub, wat], [], "camper_pickup");
         Add([mid, dwn, old], [], "hearse");

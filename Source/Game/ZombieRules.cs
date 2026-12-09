@@ -70,7 +70,7 @@ public static class ZombieRules
 
     /// <summary>Returns whether a kind heals itself when left alone.</summary>
     public static bool Regenerates(ZombieKind kind)
-        => kind == ZombieKind.Revenant;
+        => kind is ZombieKind.Revenant or ZombieKind.Orderly;
 
     /// <summary>Returns whether a blow ends the healing of a revenant: a heavy hit, or one blow that takes it from above to below the crippling point.</summary>
     public static bool Cripples(float damage, float before, float max)

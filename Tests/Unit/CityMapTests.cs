@@ -257,7 +257,7 @@ public class CityMapTests(Node testScene) : TestClass(testScene)
             int[] keys = map.Gates.Where(g => g.Kind == GateKind.Alley && g.Side == GateSide.North).Select(g => AlleyStyle.Of((seed * 31) + (g.Id / 2)).Key).ToArray();
             keys.Length.ShouldBeGreaterThanOrEqualTo(4);
             keys.Distinct().Count().ShouldBe(keys.Length);
-            keys.Select(k => AlleyStyle.FromKey(k).Wall).Distinct().Count().ShouldBeGreaterThan(1);
+            keys.Select(k => AlleyStyle.FromKey(k).Left).Distinct().Count().ShouldBeGreaterThan(1);
         }
 
         for (int key = 0; key < AlleyStyle.Count; key += 97)

@@ -132,7 +132,8 @@ internal static partial class BackdropAlleys
     private static void LaundryLines(PixelCanvas c, RandomNumberGenerator r)
     {
         Color[] cloth = [BackdropPalette.Hex(0x8a5a5a), BackdropPalette.Hex(0x5a7a9a), BackdropPalette.Hex(0xa09a7a), BackdropPalette.Hex(0x6a8a6a), BackdropPalette.Hex(0x9a8aa8)];
-        int[] lineY = [38, 54];
+        // Low enough to be tied off on the shortest neighbour: nothing else holds the ends.
+        int[] lineY = [106, 120];
         for (int row = 0; row < 2; row++)
         {
             int ya = lineY[row] + (row * 2);

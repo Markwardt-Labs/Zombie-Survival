@@ -1,27 +1,9 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The look of one alley: the material of its back wall, the junk on each side, how the far end closes, the light beyond and the ground. Every combination of the choices has its own key.</summary>
-internal readonly record struct AlleyStyle(int Wall, int Left, int Right, int Far, int Tint, int Floor)
+/// <summary>The look of one alley: the junk on each side, how the far end closes, the light beyond and the ground. Every combination of the choices has its own key.</summary>
+internal readonly record struct AlleyStyle(int Left, int Right, int Far, int Tint, int Floor)
 {
-    public static readonly int Count = 5 * 4 * 4 * 4 * 4 * 3;
-
-    private static readonly Color[][] tones =
-    [
-        BackdropPalette.BrickTones,
-        [BackdropPalette.Hex(0x34282e), BackdropPalette.Hex(0x3a2c32), BackdropPalette.Hex(0x2e2429), BackdropPalette.Hex(0x40322e)],
-        [BackdropPalette.Hex(0x5c5e66), BackdropPalette.Hex(0x52545c), BackdropPalette.Hex(0x666870), BackdropPalette.Hex(0x4a4c54)],
-        [BackdropPalette.Hex(0x7a6a58), BackdropPalette.Hex(0x72624f), BackdropPalette.Hex(0x827260), BackdropPalette.Hex(0x6a5c4c)],
-        [BackdropPalette.Hex(0x3e4c64), BackdropPalette.Hex(0x384560), BackdropPalette.Hex(0x46546c), BackdropPalette.Hex(0x344058)],
-    ];
-
-    private static readonly Color[] joints =
-    [
-        BackdropPalette.Mortar,
-        BackdropPalette.Hex(0x1c171c),
-        BackdropPalette.Hex(0x34353c),
-        BackdropPalette.Hex(0x5a4c3e),
-        BackdropPalette.Hex(0x222a3a),
-    ];
+    public static readonly int Count = 4 * 4 * 4 * 4 * 3;
 
     private static readonly (int Glow, int Deep)[] tints =
     [
@@ -32,13 +14,7 @@ internal readonly record struct AlleyStyle(int Wall, int Left, int Right, int Fa
     ];
 
     /// <summary>Gets a number below <see cref="Count"/> that identifies the style.</summary>
-    public int Key => Wall + (5 * (Left + (4 * (Right + (4 * (Far + (4 * (Tint + (4 * Floor)))))))));
-
-    /// <summary>Gets the brick, block or paint tones of the walls.</summary>
-    public Color[] Tones => tones[Wall];
-
-    /// <summary>Gets the color of the joints between bricks or blocks.</summary>
-    public Color Joint => joints[Wall];
+    public int Key => Left + (4 * (Right + (4 * (Far + (4 * (Tint + (4 * Floor)))))));
 
     /// <summary>Gets the daylight color beyond the far end.</summary>
     public Color Glow => BackdropPalette.Hex(tints[Tint].Glow);
@@ -54,8 +30,6 @@ internal readonly record struct AlleyStyle(int Wall, int Left, int Right, int Fa
     public static AlleyStyle FromKey(int key)
     {
         int k = key;
-        int wall = k % 5;
-        k /= 5;
         int left = k % 4;
         k /= 4;
         int right = k % 4;
@@ -64,10 +38,6 @@ internal readonly record struct AlleyStyle(int Wall, int Left, int Right, int Fa
         k /= 4;
         int tint = k % 4;
         k /= 4;
-        return new AlleyStyle(wall, left, right, far, tint, k % 3);
+        return new AlleyStyle(left, right, far, tint, k % 3);
     }
-
-    /// <summary>Picks a wall tone for a noise value.</summary>
-    public Color Tone(float noise)
-        => Tones[Math.Min(Tones.Length - 1, (int)(noise * Tones.Length))];
 }

@@ -158,15 +158,12 @@ public partial class AutoPilot
     /// <summary>Paints alleys that between them show every wall and floor fixture of round thirteen, six to a row, to <c>ug_alleys.png</c>.</summary>
     private void AlleyFixtureSheet()
     {
-        HashSet<(int, int)> seenLeft = [];
-        HashSet<(int, int)> seenRight = [];
-        HashSet<(int, int)> seenFloor = [];
+        HashSet<(int, int, int)> seen = [];
         List<int> seeds = [];
         for (int seed = 0; seed < 400 && seeds.Count < 24; seed++)
         {
-            int key = AlleyStyle.Of(seed).Key;
-            bool fresh = seenLeft.Add((BackdropAlleys.LeftFixture(key), 0)) | seenRight.Add((BackdropAlleys.RightFixture(key), 0)) | seenFloor.Add((BackdropAlleys.FloorFixture(key), 0));
-            if (fresh)
+            AlleyStyle style = AlleyStyle.Of(seed);
+            if (seen.Add((style.Left, style.Right, BackdropAlleys.FloorFixture(style.Key))))
             {
                 seeds.Add(seed);
             }
@@ -184,6 +181,6 @@ public partial class AutoPilot
 
         sheet.Resize(sheet.GetWidth() * 3, sheet.GetHeight() * 3, Image.Interpolation.Nearest);
         sheet.SavePng($"{output}/ug_alleys.png");
-        GD.Print($"shot ug_alleys ({seeds.Count}): left {string.Join("", seenLeft.Select(s => s.Item1).Order())} right {string.Join("", seenRight.Select(s => s.Item1).Order())} floor {string.Join("", seenFloor.Select(s => s.Item1).Order())}");
+        GD.Print($"shot ug_alleys: {seeds.Count} mixes of junk and ground");
     }
 }

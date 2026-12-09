@@ -21,7 +21,7 @@ public partial class AutoPilot
         for (int step = 0; step < 3 && world.Talking; step++)
         {
             DialogueSession session = world.Conversation!;
-            int pick = session.Options.ToList().FindIndex(o => o.Enabled && !o.IsMore);
+            int pick = session.Options.ToList().FindIndex(o => o.Enabled);
             GD.Print($"  options: {string.Join(" | ", session.Options.Select(o => o.Text))}");
             world.ChooseDialogue(Math.Max(0, pick));
             await Wait(2.0);

@@ -63,14 +63,14 @@ public static class PanelParts
         return chip;
     }
 
-    /// <summary>Returns the number badge of a row: a small plate with the key that takes it.</summary>
+    /// <summary>Returns the number badge of a row: a small plate with the key that takes it, or a dot past the ninth row, which has no key.</summary>
     public static Control Badge(int number, bool lit, bool enabled)
     {
         PanelContainer plate = new() { CustomMinimumSize = new Vector2(14f, 14f), MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
         Color fill = lit && enabled ? MenuTheme.Brass : MenuTheme.Ink;
         StyleBoxFlat box = UiKit.Box(fill, enabled ? MenuTheme.Rust : MenuTheme.Faint.Darkened(0.4f), 1, 0, 2);
         plate.AddThemeStyleboxOverride("panel", box);
-        Label label = UiKit.Label(number.ToString(System.Globalization.CultureInfo.InvariantCulture), 10, lit && enabled ? MenuTheme.Ink : enabled ? MenuTheme.Brass : MenuTheme.Faint, false, HorizontalAlignment.Center);
+        Label label = UiKit.Label(number <= 9 ? number.ToString(System.Globalization.CultureInfo.InvariantCulture) : "·", 10, lit && enabled ? MenuTheme.Ink : enabled ? MenuTheme.Brass : MenuTheme.Faint, false, HorizontalAlignment.Center);
         label.VerticalAlignment = VerticalAlignment.Center;
         plate.AddChild(label);
         return plate;

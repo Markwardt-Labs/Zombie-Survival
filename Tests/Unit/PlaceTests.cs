@@ -223,7 +223,7 @@ public class PlaceTests(Node testScene) : TestClass(testScene)
                 int steps = 0;
                 while (!session.Ended && steps++ < 40)
                 {
-                    int next = session.Options.ToList().FindIndex(o => o.Enabled && !o.IsMore);
+                    int next = session.Options.ToList().FindIndex(o => o.Enabled);
                     next.ShouldBeGreaterThanOrEqualTo(0);
                     session.Choose(session.Options.Count - 1 >= 0 && session.Options[^1].Enabled && steps > 6 ? session.Options.Count - 1 : next);
                 }

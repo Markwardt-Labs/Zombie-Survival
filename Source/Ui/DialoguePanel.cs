@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The conversation box in the lower part of the screen: a framed portrait of the speaker with a Leave button, a nameplate, the words typed out on a page, and numbered choices as a list with their costs shown as items. It exists only while a talk runs, sits in the interface layer so it scales with the interface size, slides and fades in, and leaves the world visible and running behind it. While a panel of the speaker is open over the talk the box hides and takes no keys.</summary>
+/// <summary>The conversation box in the lower part of the screen: a framed portrait of the speaker with a Leave button, a nameplate, the words typed out on a page, and numbered choices as a list with their costs shown as items; a long list scrolls. It exists only while a talk runs, sits in the interface layer so it scales with the interface size, slides and fades in, and leaves the world visible and running behind it. While a panel of the speaker is open over the talk the box hides and takes no keys.</summary>
 public sealed partial class DialoguePanel : Control
 {
     private static readonly float margin = 6f;
@@ -10,6 +10,10 @@ public sealed partial class DialoguePanel : Control
     private static readonly float narrowestText = 200f;
 
     private static readonly float slideStart = 10f;
+
+    private static readonly int shownRows = 5;
+
+    private static readonly float leastList = 48f;
 
     private readonly DialogueSession session;
 
@@ -37,7 +41,13 @@ public sealed partial class DialoguePanel : Control
 
     private float hintWidth;
 
-    private readonly VBoxContainer options = new() { MouseFilter = MouseFilterEnum.Ignore };
+    private readonly ScrollContainer list = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+
+    private readonly VBoxContainer options = new() { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+
+    private readonly List<(PickRow Row, HBoxContainer Line, Label Words)> rows = [];
+
+    private Vector2? keyedMouse;
 
     private string shownText = string.Empty;
 
@@ -92,7 +102,7 @@ public sealed partial class DialoguePanel : Control
         if (GameSettings.Current.ShowKeyHints)
         {
             // The hint takes the spare room and is drawn whole or not at all (it keeps its place so the header never changes height) when the box is too narrow for it, so it never widens the box or shows half of itself.
-            hint = UiKit.Label($"{KeyBindings.Label(GameInput.Interact)} next    1 to 5 choose    Esc leave", 10, MenuTheme.Faint, false, HorizontalAlignment.Right);
+            hint = UiKit.Label($"{KeyBindings.Label(GameInput.Interact)} next    1 to 9 choose    Esc leave", 10, MenuTheme.Faint, false, HorizontalAlignment.Right);
             hint.ClipText = true;
             hint.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
             hint.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -114,7 +124,8 @@ public sealed partial class DialoguePanel : Control
         caret.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
         caret.SizeFlagsVertical = SizeFlags.ShrinkEnd;
         options.AddThemeConstantOverride("separation", 0);
-        column.AddChild(options);
+        list.AddChild(options);
+        column.AddChild(list);
         Refresh();
     }
 
@@ -129,6 +140,12 @@ public sealed partial class DialoguePanel : Control
 
     /// <summary>Gets the frame, for audits.</summary>
     public Control Frame => frame;
+
+    /// <summary>Gets the scrolling list of choices, for audits.</summary>
+    public ScrollContainer Choices => list;
+
+    /// <summary>Gets the choice the keys are on.</summary>
+    public int Selected => highlight;
 
     /// <summary>Gets where the box is drawn on the screen, in base canvas units.</summary>
     public Rect2 ShownRect
@@ -161,6 +178,7 @@ public sealed partial class DialoguePanel : Control
             shownText = session.Text;
             typed = 0f;
             highlight = 0;
+            list.ScrollVertical = 0;
         }
 
         text.Text = session.Text;
@@ -213,6 +231,7 @@ public sealed partial class DialoguePanel : Control
         }
 
         Vector2 screen = parent.Size;
+        SizeList(screen.Y);
         Vector2 size = frame.GetCombinedMinimumSize();
         float width = DialogueLayout.TextWidth(screen.X - (margin * 2f), size.X - text.CustomMinimumSize.X, widestText, narrowestText);
         if (!Mathf.IsEqualApprox(width, text.CustomMinimumSize.X))
@@ -273,8 +292,9 @@ public sealed partial class DialoguePanel : Control
             int count = session.Options.Count;
             if (count > 0 && !Typing)
             {
-                highlight = (highlight + step + count) % count;
-                BuildOptions();
+                Highlight((highlight + step + count) % count);
+                keyedMouse = GetGlobalMousePosition();
+                list.EnsureControlVisible(rows[highlight].Row);
             }
         }
         else if (@event.IsActionPressed(GameInput.Menu) || @event.IsActionPressed(GameInput.Inventory) || @event.IsActionPressed(GameInput.Journal))
@@ -296,13 +316,14 @@ public sealed partial class DialoguePanel : Control
         if (wait != hidden)
         {
             hidden = wait;
-            options.Modulate = new Color(1, 1, 1, wait ? 0f : 1f);
+            list.Modulate = new Color(1, 1, 1, wait ? 0f : 1f);
             BuildOptions();
         }
     }
 
     private void BuildOptions()
     {
+        rows.Clear();
         foreach (Node child in options.GetChildren())
         {
             options.RemoveChild(child);
@@ -328,23 +349,22 @@ public sealed partial class DialoguePanel : Control
             MouseFilter = hidden ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop,
             Hovered = () =>
             {
-                if (highlight != position && !Typing)
+                // A row the keys scrolled under a resting mouse does not take the selection back.
+                if (highlight != position && !Typing && GetGlobalMousePosition() != keyedMouse)
                 {
-                    highlight = position;
-                    BuildOptions();
+                    Highlight(position);
                 }
             },
         };
         HBoxContainer line = new() { MouseFilter = MouseFilterEnum.Ignore };
         line.AddThemeConstantOverride("separation", 5);
         row.AddChild(line);
-        line.AddChild(option.IsMore ? PanelParts.Glyph("star", 14f) : PanelParts.Badge(index + 1, lit, option.Enabled));
+        line.AddChild(PanelParts.Badge(index + 1, lit, option.Enabled));
         // A wrapping label measures its height at the width it has, which for a new one is its least width: it is given about the width it will get, or the box jumps for the frame before the containers lay it out.
         float wide = Math.Max(40f, text.CustomMinimumSize.X - 60f - (option.Price.Count * 48f));
         VBoxContainer words = new() { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(wide, 0f) };
         words.AddThemeConstantOverride("separation", 0);
-        string label = option.IsMore ? $"More...  ({session.Page + 1} of {session.Pages})" : option.Display;
-        Label choice = UiKit.Label(label, 12, option.IsMore ? MenuTheme.Muted : !option.Enabled ? MenuTheme.Faint : lit ? UiKit.Accent : UiKit.Text);
+        Label choice = UiKit.Label(option.Display, 12, WordColor(option.Enabled, lit));
         choice.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         choice.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         choice.CustomMinimumSize = new Vector2(wide, 0f);
@@ -370,6 +390,57 @@ public sealed partial class DialoguePanel : Control
             line.AddChild(chips);
         }
 
+        rows.Add((row, line, choice));
         return row;
+    }
+
+    private static Color WordColor(bool enabled, bool lit)
+        => !enabled ? MenuTheme.Faint : lit ? UiKit.Accent : UiKit.Text;
+
+    // Restyles the two rows in place: rebuilt rows have no position until the next layout, so the list could not scroll to them.
+    private void Highlight(int index)
+    {
+        int old = highlight;
+        highlight = index;
+        Restyle(old);
+        Restyle(index);
+    }
+
+    private void Restyle(int index)
+    {
+        if (index < 0 || index >= rows.Count)
+        {
+            return;
+        }
+
+        (PickRow row, HBoxContainer line, Label words) = rows[index];
+        DialogueOption option = session.Options[index];
+        bool lit = index == highlight && !hidden;
+        row.Lit = lit;
+        words.AddThemeColorOverride("font_color", WordColor(option.Enabled, lit));
+        Node badge = line.GetChild(0);
+        line.RemoveChild(badge);
+        badge.QueueFree();
+        Control fresh = PanelParts.Badge(index + 1, lit, option.Enabled);
+        line.AddChild(fresh);
+        line.MoveChild(fresh, 0);
+    }
+
+    // The list is as tall as its first rows, less when the screen is too low for that; the rest scrolls.
+    private void SizeList(float screenHeight)
+    {
+        float leading = 0f;
+        for (int i = 0; i < Math.Min(shownRows, rows.Count); i++)
+        {
+            leading += rows[i].Row.GetCombinedMinimumSize().Y;
+        }
+
+        float chrome = header.GetCombinedMinimumSize().Y + speech.GetCombinedMinimumSize().Y + 6f + frame.GetThemeStylebox("panel").GetMinimumSize().Y;
+        float height = DialogueLayout.ListHeight(options.GetCombinedMinimumSize().Y, leading, (screenHeight * 0.66f) - chrome, leastList);
+        if (!Mathf.IsEqualApprox(height, list.CustomMinimumSize.Y))
+        {
+            list.CustomMinimumSize = new Vector2(0f, height);
+            frame.ResetSize();
+        }
     }
 }

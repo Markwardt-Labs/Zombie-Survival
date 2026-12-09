@@ -31,7 +31,7 @@ public partial class AutoPilot
             Shot($"places_{plan.Location.Key}_talk");
             if (world.Conversation is { } session)
             {
-                int service = session.Options.ToList().FindIndex(o => o.Enabled && !o.IsMore && o.Text.Contains("service", StringComparison.OrdinalIgnoreCase));
+                int service = session.Options.ToList().FindIndex(o => o.Enabled && o.Text.Contains("service", StringComparison.OrdinalIgnoreCase));
                 world.ChooseDialogue(Math.Max(0, service));
                 await Wait(2.5);
                 GD.Print($"  {world.Conversation?.Node.Id}: {world.Conversation?.Text} | {string.Join(" | ", world.Conversation?.Options.Select(o => o.Text) ?? [])}");

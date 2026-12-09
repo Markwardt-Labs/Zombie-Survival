@@ -4,9 +4,8 @@ namespace Markwardt.ZombieSurvival;
 /// <param name="Text">The words with the variables filled in.</param>
 /// <param name="Enabled">Whether the choice can be taken.</param>
 /// <param name="Reason">The short reason shown beside a dimmed choice, or null.</param>
-/// <param name="IsMore">Whether the choice only shows the next page of choices.</param>
 /// <param name="Costs">What taking the choice takes from the bag, to show as items.</param>
-public sealed record DialogueOption(string Text, bool Enabled, string? Reason, bool IsMore = false, IReadOnlyList<ItemAmount>? Costs = null)
+public sealed record DialogueOption(string Text, bool Enabled, string? Reason, IReadOnlyList<ItemAmount>? Costs = null)
 {
     /// <summary>Gets what the choice takes from the bag, empty when it takes nothing.</summary>
     public IReadOnlyList<ItemAmount> Price { get; } = Costs ?? [];
@@ -25,14 +24,9 @@ public sealed record DialogueOption(string Text, bool Enabled, string? Reason, b
 /// <summary>A running conversation: the tree, the node the talk is at, what is said there and which choices are shown. It has no engine state; the game feeds it a context and runs the effects it returns.</summary>
 public sealed class DialogueSession
 {
-    /// <summary>The most choices shown at once; a longer list gets a More choice that turns the page.</summary>
-    public static readonly int PageSize = 5;
-
     private readonly List<DialogueChoice> visible = [];
 
     private DialogueContext context;
-
-    private int page;
 
     /// <summary>Starts a conversation at the first node of a tree.</summary>
     public DialogueSession(DialogueTree tree, DialogueContext context)
@@ -59,12 +53,6 @@ public sealed class DialogueSession
     /// <summary>Gets how many times the players talked to the speaker before this talk.</summary>
     public int Visits => context.Visits;
 
-    /// <summary>Gets the page of choices that is showing, from zero.</summary>
-    public int Page => page;
-
-    /// <summary>Gets how many pages of choices the node has.</summary>
-    public int Pages => PageCount;
-
     /// <summary>Returns how many of an item the player holds, for the costs shown beside choices.</summary>
     public int Count(string item)
         => context.Count(item);
@@ -72,7 +60,7 @@ public sealed class DialogueSession
     /// <summary>Gets what the speaker says at the node.</summary>
     public string Text { get; private set; } = string.Empty;
 
-    /// <summary>Gets the choices on the page that is showing.</summary>
+    /// <summary>Gets all the choices shown at the node.</summary>
     public IReadOnlyList<DialogueOption> Options { get; private set; } = [];
 
     /// <summary>Gets whether the talk is over.</summary>
@@ -89,7 +77,7 @@ public sealed class DialogueSession
         Rebuild();
     }
 
-    /// <summary>Takes the choice at an index of <see cref="Options"/>. Returns the effects to run: those of the choice and then those of the node it leads to. A dimmed choice, a bad index and the More choice return none.</summary>
+    /// <summary>Takes the choice at an index of <see cref="Options"/>. Returns the effects to run: those of the choice and then those of the node it leads to. A dimmed choice and a bad index return none.</summary>
     public IReadOnlyList<DialogueEffect> Choose(int index)
     {
         if (Ended || index < 0 || index >= Options.Count || !Options[index].Enabled)
@@ -97,14 +85,7 @@ public sealed class DialogueSession
             return [];
         }
 
-        if (Options[index].IsMore)
-        {
-            page = (page + 1) % PageCount;
-            Rebuild();
-            return [];
-        }
-
-        DialogueChoice choice = visible[(page * PageCapacity) + index];
+        DialogueChoice choice = visible[index];
         List<DialogueEffect> effects = [.. choice.Effects];
         if (choice.Next == null)
         {
@@ -114,7 +95,6 @@ public sealed class DialogueSession
         }
 
         Node = Tree.Find(choice.Next) ?? Node;
-        page = 0;
         effects.AddRange(Node.Enter);
         Rebuild();
         return effects;
@@ -126,10 +106,6 @@ public sealed class DialogueSession
         Ended = true;
         Options = [];
     }
-
-    private int PageCapacity => visible.Count > PageSize ? PageSize - 1 : PageSize;
-
-    private int PageCount => Math.Max(1, (int)MathF.Ceiling(visible.Count / (float)PageCapacity));
 
     private void Rebuild()
     {
@@ -152,17 +128,11 @@ public sealed class DialogueSession
             visible.Add(choice);
         }
 
-        page = Math.Min(page, PageCount - 1);
         List<DialogueOption> options = [];
-        foreach (DialogueChoice choice in visible.Skip(page * PageCapacity).Take(PageCapacity))
+        foreach (DialogueChoice choice in visible)
         {
             bool open = choice.Needs == null || choice.Needs(context);
-            options.Add(new DialogueOption(DialogueText.Fill(choice.Text, context), open, open || choice.Why == null ? null : DialogueText.Fill(choice.Why, context), false, ServiceBoard.CostsOf(choice.Effects.Where(e => e.Kind is DialogueEffectKind.Take or DialogueEffectKind.Swap))));
-        }
-
-        if (visible.Count > PageSize)
-        {
-            options.Add(new DialogueOption("More...", true, null, true));
+            options.Add(new DialogueOption(DialogueText.Fill(choice.Text, context), open, open || choice.Why == null ? null : DialogueText.Fill(choice.Why, context), ServiceBoard.CostsOf(choice.Effects.Where(e => e.Kind is DialogueEffectKind.Take or DialogueEffectKind.Swap))));
         }
 
         Options = options;

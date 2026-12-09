@@ -88,20 +88,9 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
 
     private static IReadOnlyList<DialogueEffect> Go(DialogueSession session, string text)
     {
-        for (int page = 0; page < 8; page++)
-        {
-            int index = session.Options.ToList().FindIndex(o => o.Text == text);
-            if (index >= 0)
-            {
-                return session.Choose(index);
-            }
-
-            int more = session.Options.ToList().FindIndex(o => o.IsMore);
-            more.ShouldBeGreaterThanOrEqualTo(0, $"no option '{text}' at {session.Node.Id}");
-            session.Choose(more);
-        }
-
-        throw new ShouldAssertException($"no option '{text}' at {session.Node.Id}");
+        int index = session.Options.ToList().FindIndex(o => o.Text == text);
+        index.ShouldBeGreaterThanOrEqualTo(0, $"no option '{text}' at {session.Node.Id}");
+        return session.Choose(index);
     }
 
     [Test]
@@ -529,7 +518,7 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
         DialogueSession session = new(tree, context);
         Go(session, "What is it like around here?");
         session.Node.Id.ShouldBe("area");
-        Cycle(session).ShouldContain("Heard anything useful?");
+        session.Options.Select(o => o.Text).ShouldContain("Heard anything useful?");
         Go(session, "Heard anything useful?");
         session.Node.Id.ShouldBe("rumor");
         session.Options.Select(o => o.Text).ShouldBe(["Anywhere nobody has searched?", "Back"]);
@@ -539,7 +528,7 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
         session.Options.Select(o => o.Text).ShouldBe(["Anything else I should know?", "Thank you."]);
         DialogueSession none = new(tree, context with { Places = new Dictionary<string, int>() });
         Go(none, "What is it like around here?");
-        Cycle(none).ShouldNotContain("Heard anything useful?");
+        none.Options.Select(o => o.Text).ShouldNotContain("Heard anything useful?");
         RumorBook book = new();
         book.Add("loot", 4).ShouldBeTrue();
         book.Add("loot", 9).ShouldBeFalse();
@@ -585,15 +574,10 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
         }
 
         node.Choice("Leave", null);
-        DialogueSession paged = new(many.Build(), Context());
-        paged.Options.Select(o => o.Text).ShouldBe(["Option 1", "Option 2", "Option 3", "Option 4", "More..."]);
-        paged.Options[4].IsMore.ShouldBeTrue();
-        paged.Choose(4).ShouldBeEmpty();
-        paged.Options.Select(o => o.Text).ShouldBe(["Option 5", "Option 6", "Option 7", "Option 8", "More..."]);
-        paged.Choose(4);
-        paged.Options.Select(o => o.Text).ShouldBe(["Leave", "More..."]);
-        paged.Choose(1);
-        paged.Options[0].Text.ShouldBe("Option 1");
+        DialogueSession longList = new(many.Build(), Context());
+        longList.Options.Select(o => o.Text).ShouldBe([.. Enumerable.Range(1, 8).Select(i => $"Option {i}"), "Leave"]);
+        longList.Choose(8);
+        longList.Ended.ShouldBeTrue();
     }
 
     [Test]
@@ -783,7 +767,7 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
         DialogueTree tree = DialogueCatalog.For(speaker);
         DialogueSession fresh = new(tree, Context(speaker));
         Go(fresh, "Any advice for me?");
-        IEnumerable<string> all = Enumerable.Range(0, 3).SelectMany(_ => Cycle(fresh)).Distinct().ToList();
+        IEnumerable<string> all = fresh.Options.Select(o => o.Text).ToList();
         all.ShouldContain("How do I search better?");
         all.ShouldNotContain("How do I heal?");
         all.ShouldNotContain("How do I keep doors shut?");
@@ -791,31 +775,13 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
         all.ShouldNotContain("How does a party work?");
         DialogueSession met = new(tree, Context(speaker) with { Discovered = new HashSet<DiscoveryFlag> { DiscoveryFlag.Heal, DiscoveryFlag.Barricade }, BaseSet = true });
         Go(met, "Any advice for me?");
-        IEnumerable<string> more = Enumerable.Range(0, 3).SelectMany(_ => Cycle(met)).Distinct().ToList();
+        IEnumerable<string> more = met.Options.Select(o => o.Text).ToList();
         more.ShouldContain("How do I heal?");
         more.ShouldContain("How do I keep doors shut?");
         more.ShouldContain("How do I use my base?");
         DialogueSession search = new(tree, Context(speaker));
         Go(search, "Any advice for me?");
         search.Choose(0).ShouldBe([Fx.Hint("search")]);
-    }
-
-    private static IEnumerable<string> Cycle(DialogueSession session)
-    {
-        List<string> texts = [];
-        for (int page = 0; page < 5; page++)
-        {
-            texts.AddRange(session.Options.Where(o => !o.IsMore).Select(o => o.Text));
-            int more = session.Options.ToList().FindIndex(o => o.IsMore);
-            if (more < 0)
-            {
-                break;
-            }
-
-            session.Choose(more);
-        }
-
-        return texts;
     }
 
     [Test]

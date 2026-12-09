@@ -194,9 +194,9 @@ public class ServiceBoardTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void TheMoreChoiceAndCostsOfAChoiceShowAsItems()
+    public void TheCostsOfAChoiceShowAsItems()
     {
-        DialogueOption option = new("Pay for the dressing (3 cloth)", true, null, false, [new ItemAmount("cloth", 3)]);
+        DialogueOption option = new("Pay for the dressing (3 cloth)", true, null, [new ItemAmount("cloth", 3)]);
         option.Display.ShouldBe("Pay for the dressing");
         option.Price.ShouldBe([new ItemAmount("cloth", 3)]);
         new DialogueOption("Plain (not a cost)", true, null).Display.ShouldBe("Plain (not a cost)");

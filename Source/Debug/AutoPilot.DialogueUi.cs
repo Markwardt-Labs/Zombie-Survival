@@ -89,22 +89,7 @@ public partial class AutoPilot
         foreach (string step in steps)
         {
             DialogueSession session = world.Conversation!;
-            int pick = -1;
-            for (int page = 0; page < 4 && pick < 0; page++)
-            {
-                pick = session.Options.ToList().FindIndex(o => o.Text.Contains(step, StringComparison.Ordinal) && o.Enabled);
-                if (pick < 0)
-                {
-                    int more = session.Options.ToList().FindIndex(o => o.IsMore);
-                    if (more < 0)
-                    {
-                        break;
-                    }
-
-                    world.ChooseDialogue(more);
-                }
-            }
-
+            int pick = session.Options.ToList().FindIndex(o => o.Text.Contains(step, StringComparison.Ordinal) && o.Enabled);
             if (pick < 0)
             {
                 GD.Print($"DIALOGUEUI FAIL: {service} has no choice '{step}': {string.Join(" | ", session.Options.Select(o => o.Text))}");

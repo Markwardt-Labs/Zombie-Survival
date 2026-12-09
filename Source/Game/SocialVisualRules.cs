@@ -45,9 +45,11 @@ public static class SocialVisualRules
     public static HideCue CueOf(string propId)
         => propId switch
         {
-            "bed" or "bunk_bed" or "hospital_bed" => HideCue.Bed,
-            "big_crate" or "dumpster" or "shipping_container" => HideCue.Lid,
-            "car" or "car_wreck" or "car_van" or "truck" => HideCue.Vehicle,
+            "bed" or "bunk_bed" or "hospital_bed" or "ward_bed" or "barracks_bunk" or "cell_bunk" or "tent" or "tent_dome" or "field_tent_small" or "army_tent_big" => HideCue.Bed,
+            "big_crate" or "dumpster" or "shipping_container" or "container_stack" or "casket_stand" => HideCue.Lid,
+            "car" or "car_wreck" or "car_van" or "truck" or "car_sedan" or "burned_car" or "taxi" or "police_car" or "police_cruiser_suv" or "paramedic_suv" or "scout_car" or "limo_wreck" or "overturned_car" or "armored_carrier"
+                or "delivery_van" or "police_van" or "ambulance" or "ambulance_boxy" or "ambulance_wreck" or "mail_truck" or "ice_cream_truck" or "box_truck" or "fire_engine" or "school_bus" or "city_bus" or "crashed_bus" or "army_truck" or "rv_camper" or "burned_food_truck"
+                or "boxcar" or "subway_car" or "subway_car_open" or "tram_car" or "lifeboat" or "sailboat_dry" or "tarped_boat" or "boat_hull" or "trawler_hull" => HideCue.Vehicle,
             _ => HideCue.Door,
         };
 

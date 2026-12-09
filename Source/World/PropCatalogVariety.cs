@@ -59,7 +59,7 @@ public static partial class PropCatalog
             Floor("globe_stand", "Globe", 22, 34, 8, [RoomType.Classroom, RoomType.Library, RoomType.Office]),
             Back("teacher_desk", "Teacher's Desk", 56, 36, 12, [RoomType.Classroom, RoomType.Office]),
             Floor("votive_stand", "Candle Stand", 14, 50, 6, [RoomType.Sanctuary]),
-            Back("confessional", "Confessional", 40, 72, 12, [RoomType.Sanctuary]),
+            Back("confessional", "Confessional", 40, 72, 12, [RoomType.Sanctuary], hiding: true),
             Floor("kneeling_bench", "Kneeler", 28, 20, 8, [RoomType.Sanctuary]),
 
             // Garages, workshops, laundries and storage.

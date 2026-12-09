@@ -60,7 +60,7 @@ public partial class GameWorld
         {
             foreach (PlacedProp prop in zone.Props)
             {
-                if (!prop.Def.Shelter || zone.Containers.Any(c => c.PropIndex == prop.Index))
+                if (!Shelters.CanHideIn(zone, prop))
                 {
                     continue;
                 }

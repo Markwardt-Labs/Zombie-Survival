@@ -258,7 +258,7 @@ public partial class AutoPilot
             await Mark($"place_{plan.Location.Key}", plan.Zone, plan.Position + new Vector2(-30f, 6f), 1.0);
         }
 
-        (ZoneInfo Room, PlacedProp Prop) shelter = city.Zones.Where(z => z.IsRoom && !city.Buildings[z.BuildingId].IsManor).SelectMany(z => z.Props.Where(p => p.Def.Shelter && z.Containers.All(c => c.PropIndex != p.Index)).Select(p => (Room: z, Prop: p))).First();
+        (ZoneInfo Room, PlacedProp Prop) shelter = city.Zones.Where(z => z.IsRoom && !city.Buildings[z.BuildingId].IsManor).SelectMany(z => z.Props.Where(p => Shelters.CanHideIn(z, p)).Select(p => (Room: z, Prop: p))).First();
         world.DebugClearZombies(shelter.Room.BuildingId);
         await Mark("hide", shelter.Room.Id, shelter.Prop.UsePoint);
         GameSettings.Current.ActionLabels = true;

@@ -19,6 +19,7 @@ public sealed record PropDef
 
     public ContainerKind Container { get; init; }
 
+    /// <summary>Gets whether a person fits inside or under this piece and can hide in it (a closet, locker, bed, booth or big crate), unless the generator made this very piece searchable. It is the only source of <see cref="Shelters.IsInterior"/>.</summary>
     public bool Hiding { get; init; }
 
     public bool Blocks { get; init; } = true;
@@ -26,8 +27,8 @@ public sealed record PropDef
     public int WallHeight { get; init; }
 
     /// <summary>Gets whether a player can hide in this prop.</summary>
-    public bool Shelter => Shelters.IsInterior(Id);
+    public bool Shelter => Hiding;
 
     /// <summary>Gets whether this is a heavy piece of plain furniture that a player can slowly push against a door: large, blocking, not searchable and not a hiding place.</summary>
-    public bool Pushable => Blocks && Container == ContainerKind.None && !Hiding && !Shelter && Placement is PropPlacement.Back or PropPlacement.Floor && Width >= 30 && Height >= 26 && !Id.StartsWith("manor_", StringComparison.Ordinal);
+    public bool Pushable => Blocks && Container == ContainerKind.None && !Hiding && Placement is PropPlacement.Back or PropPlacement.Floor && Width >= 30 && Height >= 26 && !Id.StartsWith("manor_", StringComparison.Ordinal);
 }

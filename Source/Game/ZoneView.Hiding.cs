@@ -41,7 +41,7 @@ public sealed partial class ZoneView
         {
             foreach (PlacedProp prop in Zone.Props)
             {
-                if (!prop.Def.Shelter || Zone.Containers.Any(c => c.PropIndex == prop.Index) || !propHolders.TryGetValue(prop.Index, out Node2D? holder))
+                if (!Shelters.CanHideIn(Zone, prop) || !propHolders.TryGetValue(prop.Index, out Node2D? holder))
                 {
                     continue;
                 }

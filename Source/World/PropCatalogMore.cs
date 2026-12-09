@@ -9,9 +9,9 @@ public static partial class PropCatalog
         return
         [
             // Closets and big crates, tall or large enough to hide in.
-            Back("closet", "Closet", 44, 74, 12, [RoomType.Bedroom, RoomType.Hall, RoomType.Storage, RoomType.Laundry]),
-            Back("supply_closet", "Supply Closet", 42, 72, 12, [RoomType.Storage, RoomType.Workshop, RoomType.Office, RoomType.Classroom, RoomType.Medical]),
-            Floor("big_crate", "Big Crate", 50, 48, 18, [RoomType.Storage, RoomType.Garage, RoomType.Workshop]),
+            Back("closet", "Closet", 44, 74, 12, [RoomType.Bedroom, RoomType.Hall, RoomType.Storage, RoomType.Laundry], hiding: true),
+            Back("supply_closet", "Supply Closet", 42, 72, 12, [RoomType.Storage, RoomType.Workshop, RoomType.Office, RoomType.Classroom, RoomType.Medical], hiding: true),
+            Floor("big_crate", "Big Crate", 50, 48, 18, [RoomType.Storage, RoomType.Garage, RoomType.Workshop], hiding: true),
 
             // Heavy plain furniture: large, blocking and not searchable.
             Back("heavy_dresser", "Heavy Dresser", 48, 40, 14, [RoomType.Bedroom, RoomType.Hall, RoomType.Living, RoomType.Dining, RoomType.Cell]),
@@ -22,7 +22,7 @@ public static partial class PropCatalog
             Back("snack_machine", "Snack Machine", 32, 62, 12, [RoomType.Hall, RoomType.Lobby, RoomType.Office, RoomType.Medical, RoomType.Laundry, RoomType.Classroom, RoomType.Garage, RoomType.Shop]),
             Back("soda_machine", "Soda Machine", 32, 62, 12, [RoomType.Hall, RoomType.Lobby, RoomType.Office, RoomType.Medical, RoomType.Laundry, RoomType.Classroom, RoomType.Garage, RoomType.Bar, RoomType.Shop]),
             Back("sofa_large", "Large Sofa", 84, 36, 14, [RoomType.Living, RoomType.Lobby, RoomType.Office, RoomType.Bar]),
-            Back("armoire_empty", "Armoire", 46, 72, 14, [RoomType.Bedroom, RoomType.Hall, RoomType.Shop, RoomType.Dining, RoomType.Laundry]),
+            Back("armoire_empty", "Armoire", 46, 72, 14, [RoomType.Bedroom, RoomType.Hall, RoomType.Shop, RoomType.Dining, RoomType.Laundry], hiding: true),
             Back("cabinet_heavy", "Steel Cabinet", 44, 56, 12, [RoomType.Office, RoomType.Storage, RoomType.Cell, RoomType.Workshop, RoomType.Garage, RoomType.Medical, RoomType.Library, RoomType.Kitchen]),
             Back("heavy_desk", "Heavy Desk", 72, 38, 14, [RoomType.Office, RoomType.Classroom, RoomType.Library, RoomType.Cell, RoomType.Lobby, RoomType.Vault]),
             Back("dining_hutch", "Hutch", 52, 66, 12, [RoomType.Dining, RoomType.Living, RoomType.Kitchen]),

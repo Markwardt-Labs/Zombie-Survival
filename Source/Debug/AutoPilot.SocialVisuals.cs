@@ -79,7 +79,7 @@ public partial class AutoPilot
         CityMap city = world.City;
         foreach (ZoneInfo room in city.Zones.Where(z => z.IsRoom))
         {
-            List<PlacedProp> shelters = [.. room.Props.Where(p => p.Def.Shelter && room.Containers.All(c => c.PropIndex != p.Index))];
+            List<PlacedProp> shelters = [.. room.Props.Where(p => Shelters.CanHideIn(room, p))];
             if (shelters.Count == 0)
             {
                 continue;

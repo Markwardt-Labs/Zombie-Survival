@@ -1352,7 +1352,7 @@ public sealed partial class AutoPilot : Node
     private async Task Hide(GameWorld world)
     {
         CityMap city = world.City;
-        (ZoneInfo Room, PlacedProp Prop)? found = city.Zones.Where(z => z.IsRoom && !city.Buildings[z.BuildingId].IsManor).SelectMany(z => z.Props.Where(p => p.Def.Shelter && z.Containers.All(c => c.PropIndex != p.Index)).Select(p => (Room: z, Prop: p))).Cast<(ZoneInfo, PlacedProp)?>().FirstOrDefault()!.Value;
+        (ZoneInfo Room, PlacedProp Prop)? found = city.Zones.Where(z => z.IsRoom && !city.Buildings[z.BuildingId].IsManor).SelectMany(z => z.Props.Where(p => Shelters.CanHideIn(z, p)).Select(p => (Room: z, Prop: p))).Cast<(ZoneInfo, PlacedProp)?>().FirstOrDefault()!.Value;
         ZoneInfo room = found!.Value.Room;
         PlacedProp prop = found.Value.Prop;
         GD.Print($"shelter {prop.Def.Id} in zone {room.Id}");

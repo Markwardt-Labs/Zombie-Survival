@@ -17,7 +17,7 @@ public static partial class PropCatalog
         return
         [
             Floor("copier_machine", "Copier", 32, 34, 10, [RoomType.Office, RoomType.Lobby, RoomType.Library, RoomType.Classroom]),
-            Back("toilet_stalls", "Toilet Stalls", 48, 56, 12, [RoomType.Bathroom, RoomType.Hall]),
+            Back("toilet_stalls", "Toilet Stalls", 48, 56, 12, [RoomType.Bathroom, RoomType.Hall], hiding: true),
             Back("bakery_oven", "Bakery Oven", 52, 60, 14, [RoomType.Kitchen, RoomType.Shop]),
             Floor("butcher_block", "Butcher Block", 36, 30, 10, [RoomType.Kitchen, RoomType.Shop]),
             Floor("deli_case", "Deli Case", 60, 38, 12, [RoomType.Shop]),

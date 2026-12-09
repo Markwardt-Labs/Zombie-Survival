@@ -35,7 +35,7 @@ internal static class NoteTexts
         (NoteKind.Lore, "Rooftop signal", "If you see this smoke, come to the manor on the hill. The gate is strong, the yard is walled, and there is room for everyone who carries their share."),
         (NoteKind.Hint, "Barricade scribble", "Planks on a shut door buy you minutes. Stand at it from inside and press R, and press X if you need the planks back."),
         (NoteKind.Hint, "Furniture trick", "A heavy wardrobe slides against a door if you hold C for a few seconds. It holds longer than two sets of planks, but when the door breaks the furniture goes with it."),
-        (NoteKind.Hint, "Hiding spot list", "Wardrobes, lockers, beds and big crates make decent hiding places, and so do dumpsters and vans outside. You cannot get in while a zombie is close, so break away first."),
+        (NoteKind.Hint, "Hiding spot list", "Wardrobes, closets, lockers, beds and big crates make decent hiding places, and so do dumpsters, vans, buses and tents outside. You cannot get in while a zombie is close, so break away first."),
         (NoteKind.Hint, "Chase advice", "A zombie that loses sight of you for long enough gives up. Go through a door or an alley and keep moving, and do not go back the way you came."),
         (NoteKind.Hint, "Riot gear warning", "The ones in riot gear shrug off light hits. Use an axe, a sledgehammer or anything heavy and the armor stops mattering."),
         (NoteKind.Hint, "Screamer warning", "If something cries out instead of attacking, run. Every zombie nearby hears it and comes for you, so kill it fast or stay out of sight."),

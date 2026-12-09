@@ -41,7 +41,7 @@ public partial class AutoPilot
         GD.Print($"prompts stairs: marker='{world.MarkerSummary}' prompt='{world.PromptText}'");
         Shot("prompts_stairs");
 
-        (ZoneInfo Room, PlacedProp Prop) shelter = city.Zones.Where(z => z.IsRoom && !city.Buildings[z.BuildingId].IsManor).SelectMany(z => z.Props.Where(p => p.Def.Shelter && z.Containers.All(c => c.PropIndex != p.Index)).Select(p => (Room: z, Prop: p))).First();
+        (ZoneInfo Room, PlacedProp Prop) shelter = city.Zones.Where(z => z.IsRoom && !city.Buildings[z.BuildingId].IsManor).SelectMany(z => z.Props.Where(p => Shelters.CanHideIn(z, p)).Select(p => (Room: z, Prop: p))).First();
         world.DebugClearZombies(shelter.Room.BuildingId);
         world.DebugTeleport(shelter.Room.Id, shelter.Prop.UsePoint);
         await Wait(1.0);

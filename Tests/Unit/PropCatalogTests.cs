@@ -2,10 +2,8 @@ namespace Markwardt.ZombieSurvival;
 
 public class PropCatalogTests(Node testScene) : TestClass(testScene)
 {
-    private static readonly string[] shelters = ["wardrobe", "lockers", "bed", "bunk_bed", "hospital_bed", "shower_stall", "car", "closet", "supply_closet", "big_crate"];
-
     private static bool IsHeavyPlain(PropDef def)
-        => def.Blocks && def.Container == ContainerKind.None && !def.Hiding && !shelters.Contains(def.Id) && def.Placement is PropPlacement.Back or PropPlacement.Floor && def.Width >= 30 && def.Height >= 26 && !def.Id.StartsWith("manor_", StringComparison.Ordinal);
+        => def.Blocks && def.Container == ContainerKind.None && !def.Hiding && def.Placement is PropPlacement.Back or PropPlacement.Floor && def.Width >= 30 && def.Height >= 26 && !def.Id.StartsWith("manor_", StringComparison.Ordinal);
 
     [Test]
     public void InteriorIdsAreUniqueAndEveryPropHasItsOwnPainterOfTheRightSize()
@@ -79,7 +77,7 @@ public class PropCatalogTests(Node testScene) : TestClass(testScene)
     public void ManyHeavyPlainPiecesExistForPushing()
     {
         PropCatalog.All.Count(IsHeavyPlain).ShouldBeGreaterThanOrEqualTo(40);
-        foreach (string id in new[] { "heavy_dresser", "heavy_bookcase", "heavy_table", "workbench_empty", "long_bench", "snack_machine", "sofa_large", "armoire_empty", "cabinet_heavy" })
+        foreach (string id in new[] { "heavy_dresser", "heavy_bookcase", "heavy_table", "workbench_empty", "long_bench", "snack_machine", "sofa_large", "cabinet_heavy" })
         {
             IsHeavyPlain(PropCatalog.Get(id)).ShouldBeTrue(id);
         }

@@ -32,17 +32,17 @@ public static partial class PropCatalog
             Floor("centrifuge", "Centrifuge", 28, 30, 10, [RoomType.Medical]),
             Back("specimen_fridge", "Specimen Fridge", 36, 66, 14, [RoomType.Medical, RoomType.Storage], ContainerKind.Lab),
             Floor("xray_machine", "X-ray Machine", 48, 60, 16, [RoomType.Medical]),
-            Floor("ward_bed", "Ward Bed", 68, 38, 16, [RoomType.Medical, RoomType.Hall]),
+            Floor("ward_bed", "Ward Bed", 68, 38, 16, [RoomType.Medical, RoomType.Hall], hiding: true),
             Back("cryo_tank", "Cryo Tank", 32, 68, 12, [RoomType.Medical, RoomType.Storage]),
             Floor("defib_cart", "Crash Cart", 26, 40, 8, [RoomType.Medical, RoomType.Lobby, RoomType.Hall]),
 
             // The Military Reserve: armories and barracks.
             Back("weapon_rack", "Weapon Rack", 66, 58, 12, [RoomType.Storage, RoomType.Workshop, RoomType.Cell, RoomType.Lobby], ContainerKind.Armory),
-            Back("barracks_bunk", "Bunk", 74, 58, 16, [RoomType.Bedroom, RoomType.Hall, RoomType.Cell, RoomType.Storage]),
+            Back("barracks_bunk", "Bunk", 74, 58, 16, [RoomType.Bedroom, RoomType.Hall, RoomType.Cell, RoomType.Storage], hiding: true),
             Floor("footlocker", "Footlocker", 36, 20, 8, [RoomType.Bedroom, RoomType.Storage, RoomType.Cell, RoomType.Hall, RoomType.Office], ContainerKind.Locker),
             Floor("ammo_crates", "Ammo Crates", 38, 30, 12, [RoomType.Storage, RoomType.Workshop, RoomType.Garage, RoomType.Cell], ContainerKind.Armory),
             Floor("map_table", "Map Table", 78, 32, 14, [RoomType.Office, RoomType.Library, RoomType.Lobby, RoomType.Hall]),
-            Back("gear_locker", "Gear Locker", 42, 66, 12, [RoomType.Storage, RoomType.Hall, RoomType.Cell, RoomType.Bedroom, RoomType.Garage], ContainerKind.Locker),
+            Back("gear_locker", "Gear Locker", 42, 66, 12, [RoomType.Storage, RoomType.Hall, RoomType.Cell, RoomType.Bedroom, RoomType.Garage], ContainerKind.Locker, hiding: true),
             Floor("sandbag_stack", "Sandbags", 46, 26, 10, [RoomType.Storage, RoomType.Lobby, RoomType.Hall, RoomType.Garage, RoomType.Workshop, RoomType.Cell]),
             Back("rifle_rack_wall", "Rifle Rack", 54, 24, 0, [RoomType.Storage, RoomType.Workshop, RoomType.Office, RoomType.Cell, RoomType.Lobby], blocks: false, wallHeight: 52),
 

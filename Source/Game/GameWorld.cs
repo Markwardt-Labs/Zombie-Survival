@@ -172,6 +172,7 @@ public sealed partial class GameWorld : Node2D
                 HostHostileTick(dt);
                 HostPartyTick(dt);
                 HostSurvivorFigureTick(dt);
+                HostNpcTick(dt);
                 HostAnimalTick(dt);
                 HostForageTick(dt);
             }

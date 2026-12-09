@@ -10,7 +10,7 @@ Twenty-six shops, clinics and halls that each hold one unique character with a s
 
 ## In the world (`GameWorld.Places.cs`)
 
-- `SpecialActor` stands still with an idle animation, turns to a player within 200 px and cannot be hurt, recruited or moved. It is only built while the local player is in its room. `BarkPlaces` gives it ambient speech bubbles from its voice.
+- `SpecialActor` stands still with an idle animation, turns to a player within 200 px and cannot be recruited. Zombies hunt the person like any human; they fight or run and return to their post (`Docs/Components/Npcs.md`), and one who dies is gone for good and the place offers nothing. It is only built while the local player is in its room; the host holds a `NpcBody` for it while any player is. `BarkPlaces` gives it ambient speech bubbles from its voice.
 - The building spawns no zombies and counts as cleared (`IsPlaceBuilding`; `SpecialPlanner.Buildings`).
 - The marker shows the talk icon over the person; E starts `StartTalk` with `DialogueKind.Place`, which uses the tree `place.<key>` (`DialogueModules.Place`, `DialogueModules.Services`).
 - Services are `Fx` effects (`Use`, `Cure`, `Repair`, `Mend`, `Mod`, `Rest`, `Buff`, `Wager`, `Care`) on top of give, take and reveal. Daily limits are `DialogueState.Used(key, day)`, host owned like trust. A wager is decided by `PlaceRules.WagerWon` (world, person, day and count), so reloading changes nothing. A buff (`PlaceBuffs`, steady: 15 percent more health, hearty: faster stamina, 5 minutes) is local to the machine, is not saved and has no HUD of its own.

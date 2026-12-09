@@ -47,6 +47,8 @@ public sealed class SurvivorRoster(CampaignState campaign)
 
     private readonly HashSet<int> lost = [];
 
+    private readonly HashSet<int> fallen = [];
+
     public IReadOnlyList<SurvivorMember> Members => members;
 
     /// <summary>Gets everyone recruited, specialists included. They all eat.</summary>
@@ -115,6 +117,17 @@ public sealed class SurvivorRoster(CampaignState campaign)
     /// <summary>Records that a waiting survivor died. Returns false when they were already recruited or dead. They never return and cannot be recruited.</summary>
     public bool Lose(int id)
         => !recruited.Contains(id) && lost.Add(id);
+
+    /// <summary>Returns whether a person (<see cref="NpcKeys.Of"/>) died.</summary>
+    public bool HasFallen(int key)
+        => fallen.Contains(key);
+
+    /// <summary>Gets how many people died.</summary>
+    public int FallenCount => fallen.Count;
+
+    /// <summary>Records that a person died. Returns false when they were already dead.</summary>
+    public bool Fall(int key)
+        => fallen.Add(key);
 
     /// <summary>Returns the survivor with an id, if on the roster.</summary>
     public SurvivorMember? Find(int id)
@@ -299,7 +312,7 @@ public sealed class SurvivorRoster(CampaignState campaign)
 
     /// <summary>Returns the saved form.</summary>
     public SurvivorData ToData()
-        => new() { Members = members.Select(Copy).ToList(), Recruited = recruited.Order().ToList(), Lost = lost.Order().ToList() };
+        => new() { Members = members.Select(Copy).ToList(), Recruited = recruited.Order().ToList(), Lost = lost.Order().ToList(), Fallen = fallen.Order().ToList() };
 
     /// <summary>Replaces the roster with a saved one.</summary>
     public void Load(SurvivorData data)
@@ -307,6 +320,7 @@ public sealed class SurvivorRoster(CampaignState campaign)
         members.Clear();
         recruited.Clear();
         lost.Clear();
+        fallen.Clear();
         foreach (SurvivorMember member in data.Members)
         {
             members.Add(Copy(member));
@@ -321,6 +335,11 @@ public sealed class SurvivorRoster(CampaignState campaign)
         foreach (int id in data.Lost)
         {
             lost.Add(id);
+        }
+
+        foreach (int key in data.Fallen)
+        {
+            fallen.Add(key);
         }
     }
 

@@ -186,6 +186,11 @@ public partial class GameWorld
 
         foreach (SpecialPlan plan in here)
         {
+            if (NpcDead(NpcKeys.Of(NpcKind.Resident, plan.Location.Id)))
+            {
+                continue;
+            }
+
             placeActors.TryGetValue(plan.Location.Id, out SpecialActor? figure);
             Vector2 spot = figure?.Position ?? plan.Position;
             if (!PointSeen(zone.Id, spot) || Math.Abs(spot.X - position.X) > 36f || Math.Abs(spot.Y - position.Y) > 22f)

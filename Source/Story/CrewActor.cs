@@ -1,11 +1,13 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>A recruited survivor shown at work inside the base: idles, turns toward a player who comes near and now and then searches or rests. Only a figure, so it has no effect on the game.</summary>
+/// <summary>A recruited survivor shown at work inside the base: idles, turns toward a player who comes near and now and then searches or rests. While a zombie threatens them the host simulates them (<see cref="NpcBody"/>) and the figure follows.</summary>
 public sealed partial class CrewActor : Node2D
 {
     private readonly ActorSprite sprite = new();
 
     private readonly GameWorld world;
+
+    private readonly NpcLink link;
 
     private float checkTimer;
 
@@ -34,6 +36,7 @@ public sealed partial class CrewActor : Node2D
         sprite.Face(member.Id % 2 == 0);
         sprite.Step(member.Id * 0.29f);
         actionTimer = 4f + (member.Id % 7);
+        link = new NpcLink(world, this, sprite, NpcKeys.Of(NpcKind.Crew, member.Id));
         ZIndex = world.ActorLayer(zone, position);
         DressSocial(member);
         DressWork(member);
@@ -75,6 +78,12 @@ public sealed partial class CrewActor : Node2D
     {
         float dt = (float)delta;
         sprite.Step(dt);
+        if (link.Follow(dt))
+        {
+            HideTool(link.Dead);
+            return;
+        }
+
         UpdateRequestSpeech(dt);
         UpdateWork(dt);
         if (actionLeft > 0f)

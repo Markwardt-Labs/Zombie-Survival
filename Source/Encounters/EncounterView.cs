@@ -50,9 +50,10 @@ public sealed class EncounterView
             nodes.Add(holder);
         }
 
+        int person = 0;
         foreach (EncounterFigure figure in picture.Figures)
         {
-            EncounterFigureNode node = new(world, plan.Zone, figure) { Name = $"Enc{plan.Index}{figure.Name}" };
+            EncounterFigureNode node = new(world, plan.Zone, figure, NpcKeys.OfEncounter(plan.Zone, plan.Index, person++)) { Name = $"Enc{plan.Index}{figure.Name}" };
             parent.AddChild(node);
             node.Position = figure.Foot;
             nodes.Add(node);
@@ -114,9 +115,12 @@ public sealed partial class EncounterFigureNode : Node2D
 {
     private readonly ActorSprite sprite = new();
 
-    public EncounterFigureNode(GameWorld world, int zone, EncounterFigure figure)
+    private readonly NpcLink link;
+
+    public EncounterFigureNode(GameWorld world, int zone, EncounterFigure figure, int key)
     {
         AddChild(sprite);
+        link = new NpcLink(world, this, sprite, key, figure.Clip);
         sprite.ShowSurvivor(figure.Look, WeaponStyle.None);
         sprite.Face(figure.FaceRight);
         sprite.Play(figure.Clip);
@@ -125,5 +129,8 @@ public sealed partial class EncounterFigureNode : Node2D
     }
 
     public override void _Process(double delta)
-        => sprite.Step((float)delta);
+    {
+        sprite.Step((float)delta);
+        link.Follow((float)delta);
+    }
 }

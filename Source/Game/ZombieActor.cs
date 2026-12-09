@@ -276,6 +276,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         pursuitClock += dt;
         attackTimer = Math.Max(0, attackTimer - dt);
         thinkTimer -= dt;
+        retargetTimer -= dt;
         pathTimer -= dt;
         if (knock.LengthSquared() > 1f)
         {
@@ -327,12 +328,19 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
             {
                 AcquireTarget();
                 ReconsiderPursuit();
-                AcquirePartyTarget();
+                ChooseHuman();
             }
         }
 
         PlayerActor? target = targetPeer >= 0 ? world.GetPlayer(targetPeer) : null;
-        bool huntingParty = (target == null || target.Dead) && HuntingParty();
+        bool huntingParty = HuntingParty();
+        if (huntingParty && target is { Dead: false } && !target.IsHiding && target.Zone == Zone && Math.Abs(target.Position.X - Position.X) <= Stats.Reach && Math.Abs(target.Position.Y - Position.Y) <= 9f)
+        {
+            // A player within reach is hit first.
+            partyTarget = null;
+            huntingParty = false;
+        }
+
         if (huntingParty)
         {
             target = null;
@@ -625,6 +633,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
 
     private void AcquireTarget()
     {
+        noticedPlayers.Clear();
         float best = float.MaxValue;
         int bestPeer = -1;
         bool edge = false;
@@ -696,6 +705,11 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
             else
             {
                 continue;
+            }
+
+            if (player.Zone == Zone)
+            {
+                NotePlayer(player, distance);
             }
 
             if (distance < best)
@@ -882,6 +896,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
             {
                 pendingBash = -1;
                 attackTimer = Stats.Cooldown;
+                strikingQuarry = false;
                 SetState(ZombieState.Attack);
             }
             else
@@ -1242,6 +1257,13 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
             return;
         }
 
+        if (strikingQuarry)
+        {
+            strikingQuarry = false;
+            HitParty(damage);
+            return;
+        }
+
         PlayerActor? target = targetPeer >= 0 ? world.GetPlayer(targetPeer) : null;
         if (target != null && !target.Dead && target.Zone == Zone && Math.Abs(target.Position.X - Position.X) < Stats.Reach + 12f && Math.Abs(target.Position.Y - Position.Y) < 16f)
         {
@@ -1255,10 +1277,6 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
             {
                 world.PoisonPlayer(target, ZombieRules.PoisonPerSecond, ZombieRules.PoisonSeconds);
             }
-        }
-        else if (target == null)
-        {
-            HitParty(damage);
         }
     }
 }

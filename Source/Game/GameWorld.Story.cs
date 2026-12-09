@@ -252,20 +252,7 @@ public partial class GameWorld
 
         crewTimer = 0.8f;
         ZoneInfo zone = City.Zones[Local.Zone];
-        List<SurvivorMember> wanted = [];
-        if (Campaign.Base >= 0 && !zone.IsRoom)
-        {
-            // The garden and the watch are worked in the open of the base: the yard of the manor or the roof of a building.
-            float outdoorHour = lighting.Cycle.Hour;
-            wanted = [.. Survivors.Members.Where(m => m.Role != SurvivorRole.Party && OutdoorStationZone(m, RoutineOf(m, outdoorHour)) == zone.Id)];
-        }
-        else if (Campaign.Base >= 0 && zone.IsRoom && zone.BuildingId == Campaign.Base)
-        {
-            List<int> rooms = City.Buildings[Campaign.Base].Rooms.OrderBy(r => r).ToList();
-            float hour = lighting.Cycle.Hour;
-            wanted = Survivors.Members.Where(m => m.Role != SurvivorRole.Party && rooms.Count > 0 && RoutineRoom(m, rooms, hour) == zone.Id).ToList();
-        }
-
+        List<SurvivorMember> wanted = CrewWanted(zone);
         float routineHour = lighting.Cycle.Hour;
         int signature = HashCode.Combine(zone.Id, wanted.Count, string.Join(',', wanted.Select(m => $"{m.Id}{m.Role}{RoutineOf(m, routineHour)}")));
         if (signature == crewSignature && crewZone == zone.Id)
@@ -294,6 +281,26 @@ public partial class GameWorld
         }
 
         SettleCrew(zone, wanted);
+    }
+
+    /// <summary>Returns the recruited survivors who are at work in a zone of the base at the hour of the day: the rooms of the base building, the yard or the roof.</summary>
+    private List<SurvivorMember> CrewWanted(ZoneInfo zone)
+    {
+        if (Campaign.Base >= 0 && !zone.IsRoom)
+        {
+            // The garden and the watch are worked in the open of the base: the yard of the manor or the roof of a building.
+            float outdoorHour = lighting.Cycle.Hour;
+            return [.. Survivors.Members.Where(m => m.Role != SurvivorRole.Party && OutdoorStationZone(m, RoutineOf(m, outdoorHour)) == zone.Id)];
+        }
+
+        if (Campaign.Base >= 0 && zone.IsRoom && zone.BuildingId == Campaign.Base)
+        {
+            List<int> rooms = City.Buildings[Campaign.Base].Rooms.OrderBy(r => r).ToList();
+            float hour = lighting.Cycle.Hour;
+            return Survivors.Members.Where(m => m.Role != SurvivorRole.Party && rooms.Count > 0 && RoutineRoom(m, rooms, hour) == zone.Id).ToList();
+        }
+
+        return [];
     }
 
     // Friends of the base stand together in the idle hours and face each other, rivals keep clear and face away, loners keep to themselves.

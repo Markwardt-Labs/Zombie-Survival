@@ -1,11 +1,13 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The wandering trader at a stall: an immobile, friendly figure that idles, now and then rummages through the goods and turns toward a player who comes near. It cannot be hurt.</summary>
+/// <summary>The wandering trader at a stall: an immobile, friendly figure that idles, now and then rummages through the goods and turns toward a player who comes near. Zombies can kill them.</summary>
 public sealed partial class TraderActor : Node2D
 {
     private readonly ActorSprite sprite = new();
 
     private readonly GameWorld world;
+
+    private readonly NpcLink link;
 
     private float checkTimer;
 
@@ -29,17 +31,26 @@ public sealed partial class TraderActor : Node2D
         Sprite2D counter = new() { Texture = TraderArt.Counter(), Centered = false, Position = new Vector2(-TraderArt.CounterWidth / 2f, 3f - TraderArt.CounterHeight) };
         AddChild(counter);
         nextRummage = 3f + (visit.Id % 5);
+        link = new NpcLink(world, this, sprite, NpcKeys.Of(NpcKind.Trader, visit.Id));
         DressStall(true);
     }
 
     /// <summary>Gets the visit this stall shows.</summary>
     public TradeVisit Visit { get; }
 
+    /// <summary>Gets whether the trader was killed.</summary>
+    public bool Dead => link.Dead;
+
     public override void _Process(double delta)
     {
         float dt = (float)delta;
         sprite.Step(dt);
         KeepDressing(dt);
+        if (link.Follow(dt))
+        {
+            return;
+        }
+
         nextRummage -= dt;
         if (rummage > 0f)
         {

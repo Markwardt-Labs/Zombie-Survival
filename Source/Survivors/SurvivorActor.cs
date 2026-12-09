@@ -93,6 +93,12 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
     /// <summary>Gets whether zombies may go after the survivor: only once discovered, and not while down or dead.</summary>
     public bool Targetable => !Retired && Discovered && !Dead && !Down;
 
+    /// <inheritdoc />
+    public int QuarryKey => NpcKeys.OfSurvivor(Encounter.Id);
+
+    /// <inheritdoc />
+    public float Power => SurvivorDefenseRules.Strength(Encounter.Trade) / NpcRules.FleeFactor;
+
     /// <summary>Gets how far the survivor's noise carries; zero until discovered.</summary>
     public float Noise => !Targetable ? 0f : SurvivorDefenseRules.Noise(sprite.Clip == AnimClip.Attack, sprite.Clip == AnimClip.Walk);
 
@@ -321,7 +327,8 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
 
         threatX = count > 0 ? sumX / count : Position.X;
         bool cornered = stuckTime >= SurvivorDefenseRules.CorneredSeconds;
-        Stance = SurvivorDefenseRules.Decide(threatTotal, SurvivorDefenseRules.Strength(Encounter.Trade), Stance == SurvivorStance.Flee, cornered);
+        float allies = count > 0 ? world.AllyPower(Zone, Position, QuarryKey) : 0f;
+        Stance = NpcRules.Decide(threatTotal, Power, allies, Stance == SurvivorStance.Flee, cornered);
     }
 
     private float Reach(Vector2 point)

@@ -1,11 +1,13 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The person of a special location: a friendly, immobile figure that stays beside their counter, works now and then, and turns toward a player who comes near. Zombies never go after them and they cannot be hurt, since they never leave. Every machine builds its own copy from the plan, which is the same everywhere, so nothing about the figure is sent.</summary>
+/// <summary>The person of a special location: a friendly, immobile figure that stays beside their counter, works now and then, and turns toward a player who comes near. Calm, it only idles; zombies hunt them like any survivor, and then the host decides (<see cref="NpcBody"/>) and the figure follows. Every machine builds its own copy from the plan, which is the same everywhere.</summary>
 public sealed partial class SpecialActor : Node2D
 {
     private readonly ActorSprite sprite = new();
 
     private readonly GameWorld world;
+
+    private readonly NpcLink link;
 
     private float checkTimer;
 
@@ -25,16 +27,25 @@ public sealed partial class SpecialActor : Node2D
         sprite.Face(plan.Location.Id % 2 == 0);
         sprite.Step(plan.Location.Id * 0.43f);
         nextWork = 2f + (plan.Location.Id % 6);
+        link = new NpcLink(world, this, sprite, NpcKeys.Of(NpcKind.Resident, plan.Location.Id));
         ZIndex = world.ActorLayer(plan.Zone, Position);
     }
 
     /// <summary>Gets the plan of the place this figure stands in.</summary>
     public SpecialPlan Plan { get; }
 
+    /// <summary>Gets whether the person was killed.</summary>
+    public bool Dead => link.Dead;
+
     public override void _Process(double delta)
     {
         float dt = (float)delta;
         sprite.Step(dt);
+        if (link.Follow(dt))
+        {
+            return;
+        }
+
         nextWork -= dt;
         if (work > 0f)
         {

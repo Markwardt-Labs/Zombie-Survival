@@ -1,6 +1,6 @@
 # Hostile survivors
 
-One organized rival group of human survivors, separate from the zombies. Zombies ignore them and they ignore zombies. They are drawn with the normal figure art (`HostileArt`) in their own gear: a dark jacket, maroon trousers and a maroon beanie, and for a leader a dark red jacket and a cap, each with a bat, pipe, machete or crowbar in hand (`HostileStats.WeaponItem`). `HostileArt.Gear` adds vests, masks, packs and helmets per district and variant, leaders keep their cap and dark red jacket.
+One organized rival group of human survivors, separate from the zombies. Zombies ignore them and they ignore zombies (they do not hunt or fight the other people of the world either, `Docs/Components/Npcs.md`). They are drawn with the normal figure art (`HostileArt`) in their own gear: a dark jacket, maroon trousers and a maroon beanie, and for a leader a dark red jacket and a cap, each with a bat, pipe, machete or crowbar in hand (`HostileStats.WeaponItem`). `HostileArt.Gear` adds vests, masks, packs and helmets per district and variant, leaders keep their cap and dark red jacket.
 
 ## Ranks and stats
 

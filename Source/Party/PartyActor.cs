@@ -97,15 +97,24 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
     /// <summary>Gets or sets the place in the order of the party, which sets how far behind the leader the member walks.</summary>
     public int Slot { get; set; }
 
-    /// <summary>Gets whether zombies may go after the member.</summary>
-    public bool Targetable => !Down && Health > 0f;
+    /// <summary>Gets whether the member was killed: a downed member that a zombie reaches is finished off.</summary>
+    public bool Dead { get; private set; }
+
+    /// <summary>Gets whether zombies may go after the member. A downed member can still be hunted and finished off.</summary>
+    public bool Targetable => !Dead && (Down || Health > 0f);
+
+    /// <inheritdoc />
+    public int QuarryKey => NpcKeys.OfParty(Id);
+
+    /// <inheritdoc />
+    public float Power => NpcRules.PowerOf(PartyRules.MaxHealth, 1f, (PartyRules.DamageMin + PartyRules.DamageMax) / 2f, PartyRules.AttackCooldown);
 
     public bool FacingRight => sprite.FacingRight;
 
     public AnimClip Clip => sprite.Clip;
 
     /// <summary>Gets how far the member's noise carries, like a player's.</summary>
-    public float Noise => Down ? 0f : sprite.Clip == AnimClip.Attack ? 240f : sprite.Clip == AnimClip.Walk ? 80f : 36f;
+    public float Noise => Down ? 20f : sprite.Clip == AnimClip.Attack ? 240f : sprite.Clip == AnimClip.Walk ? 80f : 36f;
 
     public override void _Process(double delta)
     {
@@ -193,11 +202,18 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         Follow(leader, dt);
     }
 
-    /// <summary>Takes damage; returns true when the blow put the member down.</summary>
+    /// <summary>Takes damage; returns true when the blow put the member down. A blow that lands on a downed member kills them.</summary>
     public bool Hurt(float damage, float directionX)
     {
-        if (Down || invulnerable > 0f)
+        if (Dead || invulnerable > 0f)
         {
+            return false;
+        }
+
+        if (Down)
+        {
+            Dead = true;
+            sprite.Play(AnimClip.Die, true);
             return false;
         }
 
@@ -214,6 +230,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         Health = 0f;
         Down = true;
         downTimer = 0f;
+        invulnerable = 2f;
         sprite.Play(AnimClip.Die, true);
         return true;
     }

@@ -1,11 +1,13 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>A stranger shown in a street: stands, turns toward a player who comes near and, in a party, now and then searches. Only a figure that can be talked to, so it has no effect on the game.</summary>
+/// <summary>A stranger shown in a street: stands, turns toward a player who comes near and, in a party, now and then searches. Zombies can kill them; only a living one can be talked to.</summary>
 public sealed partial class StrangerActor : Node2D
 {
     private readonly ActorSprite sprite = new();
 
     private readonly GameWorld world;
+
+    private readonly NpcLink link;
 
     private float checkTimer;
 
@@ -25,16 +27,26 @@ public sealed partial class StrangerActor : Node2D
         sprite.Face(spot.Id % 2 == 0);
         sprite.Step(spot.Id * 0.31f);
         actionTimer = 3f + (spot.Id % 5);
+        link = new NpcLink(world, this, sprite, NpcKeys.Of(NpcKind.Stranger, spot.Id));
         ZIndex = world.ActorLayer(spot.Zone, spot.Position);
     }
 
     /// <summary>Gets who they are.</summary>
     public StrangerSpot Spot { get; }
 
+    /// <summary>Gets whether the stranger was killed.</summary>
+    public bool Dead => link.Dead;
+
     /// <inheritdoc />
     public override void _Process(double delta)
     {
         float dt = (float)delta;
+        if (link.Follow(dt))
+        {
+            sprite.Step(dt);
+            return;
+        }
+
         if (actionLeft > 0f)
         {
             actionLeft -= dt;

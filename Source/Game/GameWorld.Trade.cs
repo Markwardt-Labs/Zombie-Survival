@@ -77,7 +77,7 @@ public partial class GameWorld
 
     private Interaction? TraderInteraction(ZoneInfo zone, Vector2 position)
     {
-        if (trader == null || trader.Zone != zone.Id || !TradeRules.InReach(position, trader.Position))
+        if (trader == null || trader.Zone != zone.Id || !TradeRules.InReach(position, trader.Position) || NpcDead(NpcKeys.Of(NpcKind.Trader, trader.Id)))
         {
             return null;
         }

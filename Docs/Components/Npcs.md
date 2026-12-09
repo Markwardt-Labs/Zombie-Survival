@@ -1,0 +1,39 @@
+# People under attack
+
+Every human figure except hostile survivors can be hunted by zombies, fights back or runs, and can die. The pure rules are `NpcRules`, `NpcTargeting` and `NpcKeys` (`Source/Npcs/`).
+
+## Who
+
+- Waiting survivors (`SurvivorActor`) and party members (`PartyActor`): own actors, see `Docs/Components/Survivors.md` and `Docs/Components/Party.md`.
+- Everyone else is a `NpcBody` on the host (`GameWorld.Npcs.cs`): the person of a special location, the trader at a stall, a stranger, the people of a street encounter and recruits at work in the base rooms, yard or roof. The host makes a body for each one in every zone a player is in (`NpcSpecsIn`, once a second) and drops it 10 s after the last player left. Their figures (`SpecialActor`, `TraderActor`, `StrangerActor`, `EncounterFigureNode`, `CrewActor`) idle as before and follow the body only while it is fighting, running, walking back or dead (`NpcLink`).
+- Not simulated: wardens (scenery of the base street, no body), dogs and pets, hostile survivors, the raid guards in front of the base (a number, see `Docs/Components/Survivors.md`).
+- Hostile survivors and zombies ignore each other, and hostiles do not attack these people either.
+
+## Choosing a target
+
+A zombie looks every 0.5 to 1 s (`NpcTargeting.RetargetDelay`) at every human it has noticed in its zone: the players it senses (the usual notice rules, stealth and hiding included), party members, discovered survivors and bodies (range from their noise like a player's, any distance for an aggressive zombie). `NpcTargeting.Pick`: one it can hit without moving is taken first (a player wins a tie, and it keeps the one it hits); otherwise it keeps its last pick while that one is among the nearest (within 170 px of the nearest, at most 6); otherwise it takes the one the fewest other zombies already go after (`GameWorld.CountHunters`), a hash of its id and theirs breaking ties. A player counts as 10 percent closer. So a pack splits over a player and the people around them, and a zombie never swings at someone else while a player is in reach. A zombie hunts only people in its own zone and finishes a swing before it looks again.
+
+## Fight or run
+
+Every 0.25 s a person adds up the threat of every zombie within 260 px (`ZombieActor.Threat`, weighted 1 to 0.4 by distance) and compares it with the limit `1.3 x (own power + friends' power)` (`NpcRules.Decide`). Power comes from health, damage taken and weapon (`NpcRules.PowerOf`; a civilian 1.3, a survivor 2.3, a soldier 2.8, a player 2.3); friends are players, party members, survivors and bodies within 220 px, counting less the farther they stand. At or below the limit they swing at the nearest zombie (7 to 12 for a recruit, 4 to 8 for a civilian) and step up to it within 90 px. Above it they run away along the street or room for at least 2.5 s and until the threat is below 70 percent of the limit; one that cannot get farther away for half a second fights. They never leave their zone. When the threat is gone they walk back to their post and their figure idles again. A person lying hurt in an encounter neither fights nor runs.
+
+## Dying
+
+Civilians have 100 health (a trader 110, a recruit 150), take 30 percent less per blow (40 percent for a recruit), are safe for 0.8 s after a blow and heal 0.8 per second after 5 s of calm. A downed party member that is hit again dies (2 s of protection after going down). At 0 health the body lies 20 s and the key goes into `SurvivorRoster` `Fallen` (saved in `SurvivorData.Fallen`, sent in the welcome message and by `RpcSurvivors`; older saves have none). A dead person cannot be talked to, their figure is gone once the body is, and they do not return. Per kind:
+
+- Person of a place: the place has no one to serve any more. The journal still knows the place; nothing else depends on them.
+- Trader: the stall packs up 20 s later; the next trader comes after the usual wait.
+- Stranger: gone; their id is skipped when new strangers are made.
+- Person of an encounter: the encounter offers nothing any more (`EncounterHasFallen`).
+- Recruit at work: leaves the roster, so the role, the outpost they kept and the guard strength they gave are free at once.
+- Party member: the same, and the figure disappears.
+- Waiting survivor: as in the Survivors doc.
+- Specialists (waiting or recruited) are the exception: they are only knocked down for 20 s and get up with half health, so a campaign cannot lose one.
+
+## Network
+
+The host decides; every 0.1 s `RpcNpcFigures` sends position, clip, facing, health and dead for the bodies that are engaged or dead (unreliable channel 2). Other machines move the figure from it.
+
+## Check
+
+`-- --auto=npcfight --part=street|flee|place|survivor|crew` (default all) puts people among zombies and prints `NPCFIGHT` lines every second: what the zombies hunt, how the people stand, frame times; `NPCFIGHT FAIL` when every zombie keeps to the player, a runner stands still, someone is not back at their post or a frame takes over 60 ms.

@@ -543,6 +543,9 @@ public sealed partial class AutoPilot : Node
             case "party":
                 await PartyTour(world);
                 break;
+            case "npcfight":
+                await NpcFightTour(world);
+                break;
             case "story":
                 await StoryTour(world);
                 break;

@@ -52,6 +52,10 @@ public partial class GameWorld
 
             spots.Add(StrangerPlan.Make(Seed, nextStrangerId, street, new Vector2(point.Value.X, CityMap.LaneY + (spots.Count % 2 * 8f)), size > 1));
             nextStrangerId = StrangerPlan.NextId(nextStrangerId);
+            for (int guard = 0; guard < StrangerPlan.IdRange && Survivors.HasFallen(NpcKeys.Of(NpcKind.Stranger, nextStrangerId)); guard++)
+            {
+                nextStrangerId = StrangerPlan.NextId(nextStrangerId);
+            }
         }
 
         if (spots.Count == 0)
@@ -133,7 +137,7 @@ public partial class GameWorld
     {
         foreach (StrangerActor actor in strangerNodes.Values.Where(a => a.Spot.Zone == zone.Id))
         {
-            if (Math.Abs(actor.Position.X - position.X) <= 34f && Math.Abs(actor.Position.Y - position.Y) <= 24f)
+            if (!NpcDead(NpcKeys.Of(NpcKind.Stranger, actor.Spot.Id)) && Math.Abs(actor.Position.X - position.X) <= 34f && Math.Abs(actor.Position.Y - position.Y) <= 24f)
             {
                 StrangerActor figure = actor;
                 return new Interaction { Prompt = $"E  Talk to {actor.Spot.Name}", Primary = () => StartTalk(SpeakerOf(figure.Spot), figure.Position, figure), Icon = ActionIcon.Talk, Anchor = ActionAnchor.Person(actor.Position) };

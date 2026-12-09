@@ -42,7 +42,7 @@ public partial class GameWorld
         foreach (PartyActor member in partyActors.Values)
         {
             PlayerActor? leader = players.FirstOrDefault(p => p.DisplayName == member.Leader);
-            if (member.Targetable && leader != null && leader.Zone == member.Zone && Math.Abs(leader.Position.X - member.Position.X) <= 500f)
+            if (!member.Down && member.Targetable && leader != null && leader.Zone == member.Zone && Math.Abs(leader.Position.X - member.Position.X) <= 500f)
             {
                 guard += PartyRules.GuardValue(member.Trade);
             }
@@ -279,7 +279,11 @@ public partial class GameWorld
         bool downed = actor.Hurt(damage, directionX);
         BroadcastFx(actor.Zone, actor.Position + new Vector2(0f, -22f), FxKind.Blood);
         BroadcastSound("hurt", actor.Zone, actor.Position);
-        if (downed)
+        if (actor.Dead)
+        {
+            PartyDied(actor);
+        }
+        else if (downed)
         {
             BroadcastSound("call", actor.Zone, actor.Position);
         }

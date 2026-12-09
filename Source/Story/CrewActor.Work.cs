@@ -33,6 +33,15 @@ public sealed partial class CrewActor
     /// <summary>Gets where the survivor stands guard or walks the beat from, once placed.</summary>
     public Vector2? Anchor => anchor;
 
+    // A dead survivor lets go of the tool.
+    private void HideTool(bool dead)
+    {
+        if (dead && toolPivot != null)
+        {
+            toolPivot.Visible = false;
+        }
+    }
+
     /// <summary>Tells the figure where its station stands, so it faces its work.</summary>
     public void SetStation(float x)
         => stationX = x;

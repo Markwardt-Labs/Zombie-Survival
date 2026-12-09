@@ -107,7 +107,7 @@ public partial class GameWorld
         EncounterWho who = EncounterWhoOf(position);
         foreach (EncounterPlan plan in StreetEncounters.InZone(zone.Id))
         {
-            if (Math.Abs(plan.Anchor.X - position.X) > 460f)
+            if (Math.Abs(plan.Anchor.X - position.X) > 460f || EncounterHasFallen(plan))
             {
                 continue;
             }

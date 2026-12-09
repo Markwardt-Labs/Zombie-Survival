@@ -152,7 +152,7 @@ public partial class GameWorld
     /// <summary>Returns the interaction of a recruited survivor close to the local player, in the base or in the party, or null.</summary>
     private Interaction? MemberInteraction(ZoneInfo zone, Vector2 position)
     {
-        foreach (PartyActor actor in partyActors.Values.Where(a => a.Zone == zone.Id && a.Targetable))
+        foreach (PartyActor actor in partyActors.Values.Where(a => a.Zone == zone.Id && !a.Down && a.Targetable))
         {
             if (Survivors.Find(actor.Id) is { } member && Math.Abs(actor.Position.X - position.X) <= 34f && Math.Abs(actor.Position.Y - position.Y) <= 22f)
             {
@@ -163,7 +163,7 @@ public partial class GameWorld
 
         foreach (CrewActor crew in crewActors.Values.Where(c => c.Zone == zone.Id))
         {
-            if (Survivors.Find(crew.MemberId) is { } member && Math.Abs(crew.Position.X - position.X) <= 34f && Math.Abs(crew.Position.Y - position.Y) <= 22f)
+            if (!NpcDead(NpcKeys.Of(NpcKind.Crew, crew.MemberId)) && Survivors.Find(crew.MemberId) is { } member && Math.Abs(crew.Position.X - position.X) <= 34f && Math.Abs(crew.Position.Y - position.Y) <= 22f)
             {
                 CrewActor figure = crew;
                 return new Interaction { Prompt = $"E  Talk to {member.Name}", Primary = () => StartTalk(SpeakerOf(member, false), figure.Position, figure), Icon = ActionIcon.Talk, Anchor = ActionAnchor.Person(crew.Position) };

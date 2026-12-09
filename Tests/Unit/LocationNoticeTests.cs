@@ -82,6 +82,14 @@ public class LocationNoticeTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void ALargePanelSendsTheNoteToTheBottomEdge()
+    {
+        HudNoteLayout.Y(false, 360f, 31f).ShouldBe(HudNoteLayout.Top);
+        HudNoteLayout.Y(true, 360f, 31f).ShouldBe(360f - 31f - HudNoteLayout.BottomGap);
+        HudNoteLayout.Y(true, 40f, 31f).ShouldBe(HudNoteLayout.Top);
+    }
+
+    [Test]
     public void ClearingForgetsWhatWaits()
     {
         LocationNoticeQueue queue = new();

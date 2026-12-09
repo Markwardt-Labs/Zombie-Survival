@@ -8,6 +8,8 @@ public partial class GameHud
 
     private readonly HudNoteView locationNotice = new();
 
+    private readonly DesignDock noticeDock = new(DockAlign.Start, DockAlign.Start);
+
     private float noticeTime = -1f;
 
     /// <summary>Gets whether a small note is showing, for automated runs.</summary>
@@ -34,7 +36,7 @@ public partial class GameHud
         }
     }
 
-    /// <summary>Tells the player something with a short note of a line of text, unless the setting is off. It shows after the notes already waiting, in the same place and with the same timing and waits for open panels in the same way. The same text is never queued twice.</summary>
+    /// <summary>Tells the player something with a short note of a line of text, unless the setting is off. It shows after the notes already waiting, in the same place and with the same timing. The same text is never queued twice.</summary>
     public void AnnounceNote(HudNote note)
     {
         if (GameSettings.Current.LocationNotices && plainNotes.All(n => n.Text != note.Text))
@@ -58,15 +60,20 @@ public partial class GameHud
     }
 
     private void BuildNotices()
-        => topLeft.AddChild(locationNotice);
+    {
+        noticeDock.AddChild(locationNotice);
+        root.AddChild(noticeDock);
+    }
 
     private HudNote? NextNote()
         => plainNotes.Count > 0 ? plainNotes.Dequeue() : locationNotices.Next()?.ToNote();
 
-    // The note waits while a panel, the death screen or the loading screen is up, then carries on where it was.
+    // What a conversation, a shop or the menu teaches is said at once, over them. The note waits only for the screens that
+    // take over the view (pause, ending, death and loading), then carries on where it was.
     private void UpdateNotices(float dt)
     {
-        bool blocked = AnyPanelOpen || death.Visible || connecting.Visible;
+        LayerNotice();
+        bool blocked = pauseMenu != null || endingScreen != null || death.Visible || connecting.Visible;
         if (noticeTime < 0f)
         {
             if (blocked || NextNote() is not { } next)
@@ -84,6 +91,8 @@ public partial class GameHud
             return;
         }
 
+        bool covered = npcPanel != null || menu != null || openPanel != null;
+        locationNotice.Position = new Vector2(HudNoteLayout.Left, HudNoteLayout.Y(covered, root.Size.Y, locationNotice.Size.Y));
         noticeTime += dt;
         if (noticeTime >= HudNoteTiming.Total)
         {
@@ -93,5 +102,21 @@ public partial class GameHud
         }
 
         locationNotice.SetAlpha(HudNoteTiming.Alpha(noticeTime));
+    }
+
+    // Panels are added above the screen effects, so the note is raised over an open panel and put back under the fades after.
+    private void LayerNotice()
+    {
+        if (dialogue != null || npcPanel != null || menu != null || openPanel != null)
+        {
+            if (noticeDock.GetIndex() < root.GetChildCount() - 1)
+            {
+                noticeDock.MoveToFront();
+            }
+        }
+        else if (noticeDock.GetIndex() > flash.GetIndex())
+        {
+            root.MoveChild(noticeDock, flash.GetIndex());
+        }
     }
 }

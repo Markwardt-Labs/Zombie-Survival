@@ -25,10 +25,10 @@ public enum WeatherSprite
     Bank,
 }
 
-/// <summary>One weather sprite: what it is, where it starts and how it moves. Positions are a pure function of the clock (<see cref="WeatherParticles.PositionAt"/>), so nothing is stored per frame and every peer sees the same air.</summary>
+/// <summary>One weather sprite: what it is, where it starts and how it moves. It lives in the world, in a field that repeats across the zone, and its place on screen is a pure function of the clock and the camera (<see cref="WeatherParticles.PositionAt"/>), so nothing is stored per frame and every peer sees the same air.</summary>
 /// <param name="Sprite">The sprite kind.</param>
 /// <param name="Variant">Which look of the kind (leaf color, paper, flake size or bank shape).</param>
-/// <param name="Origin">The start inside the wrap field.</param>
+/// <param name="Origin">The start inside the world field.</param>
 /// <param name="Velocity">The drift in pixels a second.</param>
 /// <param name="Phase">The phase of its sway.</param>
 /// <param name="Sway">How far it wavers across its path, in pixels.</param>
@@ -75,7 +75,7 @@ public readonly record struct RainStyle(int Count, float MinSpeed, float MaxSpee
         => new((int)MathF.Round(Mathf.Lerp(a.Count, b.Count, t)), Mathf.Lerp(a.MinSpeed, b.MinSpeed, t), Mathf.Lerp(a.MaxSpeed, b.MaxSpeed, t), Mathf.Lerp(a.Slant, b.Slant, t), Mathf.Lerp(a.Length, b.Length, t), Mathf.Lerp(a.Alpha, b.Alpha, t), Mathf.Lerp(a.Splash, b.Splash, t), false, Mathf.Lerp(a.Wash, b.Wash, t));
 }
 
-/// <summary>A whirl of dust crossing the picture: where it stands, how strong it is and where each of its grains is.</summary>
+/// <summary>A whirl of dust crossing the world: where it stands, how strong it is and where each of its grains is. It stands in the world, repeating every <see cref="Span"/> pixels along the zone, so the camera passes it as it passes the ground.</summary>
 public static class DustDevil
 {
     /// <summary>The seconds from one dust devil to the next.</summary>
@@ -94,21 +94,24 @@ public static class DustDevil
         return u is < 0f or > 1f ? 0f : MathF.Sin(u * MathF.PI);
     }
 
-    /// <summary>Returns where the foot of the dust devil is: it crosses the picture left to right or right to left (every other one) and wanders a little in depth.</summary>
-    public static Vector2 Foot(float time)
+    /// <summary>The distance in pixels after which the dust devils repeat along the zone, wider than the picture with room for the column, so at most one is on screen.</summary>
+    public static readonly float Span = 800f;
+
+    /// <summary>Returns where the foot of the dust devil is on screen for a camera whose top left is at <paramref name="view"/> in the zone: it crosses the world left to right or right to left (every other one) by its own motion and wanders a little in depth.</summary>
+    public static Vector2 Foot(float time, Vector2 view)
     {
         int index = (int)(time / Period);
         float u = Math.Clamp((time % Period) / Life, 0f, 1f);
-        bool leftToRight = index % 2 == 0;
-        float x = Mathf.Lerp(leftToRight ? -30f : 670f, leftToRight ? 670f : -30f, u);
+        float direction = index % 2 == 0 ? 1f : -1f;
+        float x = (index * 397 % (int)Span) + (direction * Mathf.Lerp(-350f, 350f, u));
         float y = 262f + (((index * 37) % 5) * 12f) + (MathF.Sin(u * 5f) * 6f);
-        return new Vector2(MathF.Round(x), MathF.Round(y));
+        return new Vector2(WeatherParticles.WrapInto(MathF.Round(x) - view.X, Span, 60f), MathF.Round(y) - view.Y);
     }
 
-    /// <summary>Returns where one grain is: it turns around the axis and rises with the column, which widens toward the top.</summary>
-    public static Vector2 Grain(int index, float time)
+    /// <summary>Returns where one grain is on screen: it turns around the axis and rises with the column, which widens toward the top.</summary>
+    public static Vector2 Grain(int index, float time, Vector2 view)
     {
-        Vector2 foot = Foot(time);
+        Vector2 foot = Foot(time, view);
         float h = (index + 0.5f) / Grains;
         float radius = 3f + (22f * h * h) + (index % 3);
         float angle = (time * (3.4f - (h * 1.6f))) + (index * 2.399f);
@@ -116,13 +119,74 @@ public static class DustDevil
     }
 }
 
-/// <summary>The pure plan of the small things the weather blows through the picture: leaves and paper in a windstorm, dust in a dust storm, ash under a smoke pall, snow in a cold snap, rising heat in a heatwave and banks of fog. Seeded streams of their own, so nothing else moves; the counts are small and fixed so drawing them is cheap.</summary>
+/// <summary>How far the falling rain has fallen and been blown by the weather so far. The drops of a storm speed up and slow down as it swells, so where a drop is comes from the whole history of the speed, which this keeps as four running sums; each drop adds its own share of the spread between the slowest and fastest fall.</summary>
+/// <param name="Down">The distance the slowest drops have fallen.</param>
+/// <param name="DownSpread">The extra distance the fastest drops have fallen over the slowest.</param>
+/// <param name="Side">The distance the slowest drops have been blown to the left.</param>
+/// <param name="SideSpread">The extra distance the fastest drops have been blown over the slowest.</param>
+public readonly record struct RainFall(double Down, double DownSpread, double Side, double SideSpread)
+{
+    /// <summary>Returns the fall after a step of seconds in a style.</summary>
+    public RainFall Advance(RainStyle style, float seconds)
+    {
+        double spread = style.MaxSpeed - style.MinSpeed;
+        return new RainFall(Down + (style.MinSpeed * seconds), DownSpread + (spread * seconds), Side + (style.MinSpeed * style.Slant * seconds), SideSpread + (spread * style.Slant * seconds));
+    }
+}
+
+/// <summary>The streaks of rain as a field in the world. Each drop has a place in a field that repeats across the zone and falls with the weather, so a walking camera passes the rain as it passes the ground, and the field wraps off screen so the density is the same everywhere.</summary>
+public static class RainField
+{
+    /// <summary>The size of the world field the drops repeat in: the picture with room for the longest streak on every side.</summary>
+    public static readonly Vector2 Field = new(700f, 400f);
+
+    /// <summary>The width after which the splashes on the ground repeat.</summary>
+    public static readonly float SplashSpan = 720f;
+
+    private static readonly Vector2[] origins = new Vector2[RainStyle.MostDrops];
+
+    private static readonly float[] shares = new float[RainStyle.MostDrops];
+
+    static RainField()
+    {
+        SeededRandom random = new(77);
+        for (int i = 0; i < RainStyle.MostDrops; i++)
+        {
+            origins[i] = new Vector2(random.Range(0f, Field.X), random.Range(0f, Field.Y));
+            shares[i] = random.Float();
+        }
+    }
+
+    /// <summary>Returns where a drop between the slowest (zero) and fastest (one) is on its fall: its share of the speed spread.</summary>
+    public static float Share(int index)
+        => shares[index];
+
+    /// <summary>Returns the top of a drop on screen for a camera whose top left is at <paramref name="view"/> in the zone, from 30 pixels left of and above the picture.</summary>
+    public static Vector2 PositionAt(int index, RainFall fall, Vector2 view)
+    {
+        float x = origins[index].X - (float)(fall.Side + (shares[index] * fall.SideSpread));
+        float y = origins[index].Y + (float)(fall.Down + (shares[index] * fall.DownSpread));
+        return new Vector2(WeatherParticles.WrapInto(x - view.X, Field.X, 30f), WeatherParticles.WrapInto(y - view.Y, Field.Y, 30f));
+    }
+
+    /// <summary>Returns where a splash spot is on screen at a cycle of its bounce: it stays on the ground at one place of the world for a cycle and hops to the next place with the next, and repeats across the zone.</summary>
+    public static Vector2 SplashAt(int spot, int cycle, Vector2 view)
+    {
+        float x = ((spot * 97f) % 700f) + 10f + ((cycle * 53f) % 40f);
+        float y = 214f + ((spot * 53f) % 130f);
+        return new Vector2(MathF.Round(WeatherParticles.WrapInto(x - view.X, SplashSpan, 20f)), MathF.Round(WeatherParticles.WrapInto(y - view.Y, Field.Y, 20f)));
+    }
+}
+
+/// <summary>The pure plan of the small things the weather blows through the world, which the picture looks at through the camera: leaves and paper in a windstorm, dust in a dust storm, ash under a smoke pall, snow in a cold snap, rising heat in a heatwave and banks of fog. Seeded streams of their own, so nothing else moves; the counts are small and fixed so drawing them is cheap.</summary>
 public static class WeatherParticles
 {
-    /// <summary>The size of the field the sprites wrap around: the 640 x 360 picture with room on every side, so they enter and leave off screen.</summary>
+    /// <summary>The size of the world field the sprites repeat in: the 640 x 360 picture with room on every side, so they enter and leave off screen.</summary>
     public static readonly Vector2 Field = new(720f, 400f);
 
     private static readonly float bankField = 1120f;
+
+    private static readonly float bankHeight = 480f;
 
     private static readonly Lock gate = new();
 
@@ -143,13 +207,13 @@ public static class WeatherParticles
         }
     }
 
-    /// <summary>Returns where a sprite is at a time, in picture pixels. It wraps around <see cref="Field"/> (which starts 40 pixels left of and 20 above the picture; fog banks use a wider one) and wavers across its path.</summary>
-    public static Vector2 PositionAt(ParticleSpec spec, float time)
+    /// <summary>Returns where a sprite is on screen at a time for a camera whose top left is at <paramref name="view"/> in the zone, in picture pixels. The sprite has a place in the world that repeats every <see cref="Field"/> (fog banks use a wider one) and moves by its own drift and sway, so a walking camera passes it exactly as it passes the ground: moving the view by some distance moves the sprite by the opposite distance. Of the repeats the one inside the picture and its margin (40 pixels left and right and 20 above and below the picture; banks more) is shown, so a sprite wraps off screen and the density never changes with the camera.</summary>
+    public static Vector2 PositionAt(ParticleSpec spec, float time, Vector2 view)
     {
         // Banks of fog are wider than the picture's margin, so they wrap around a wider field and are wholly off screen when they jump.
-        float fieldX = spec.Sprite == WeatherSprite.Bank ? bankField : Field.X;
-        float x = Wrap(spec.Origin.X + (spec.Velocity.X * time), fieldX) - (spec.Sprite == WeatherSprite.Bank ? 240f : 40f);
-        float y = Wrap(spec.Origin.Y + (spec.Velocity.Y * time), Field.Y) - 20f;
+        bool bank = spec.Sprite == WeatherSprite.Bank;
+        float x = spec.Origin.X + (spec.Velocity.X * time);
+        float y = spec.Origin.Y + (spec.Velocity.Y * time);
         float wave = MathF.Sin((time * spec.Rate) + spec.Phase) * spec.Sway;
         if (MathF.Abs(spec.Velocity.X) >= MathF.Abs(spec.Velocity.Y))
         {
@@ -160,8 +224,13 @@ public static class WeatherParticles
             x += wave;
         }
 
-        return new Vector2(MathF.Round(x), MathF.Round(y));
+        // The world place is rounded before the camera is taken off, so a whole pixel walk is a whole pixel shift.
+        return new Vector2(WrapInto(MathF.Round(x) - view.X, bank ? bankField : Field.X, bank ? 240f : 40f), WrapInto(MathF.Round(y) - view.Y, bank ? bankHeight : Field.Y, bank ? 60f : 20f));
     }
+
+    /// <summary>Returns a value wrapped into the range from minus <paramref name="margin"/> up to <paramref name="size"/> minus the margin.</summary>
+    public static float WrapInto(float value, float size, float margin)
+        => Wrap(value + margin, size) - margin;
 
     /// <summary>Returns how many frames a sprite kind cycles through, which a leaf or paper scrap shows as it tumbles (at most six changes a second).</summary>
     public static int Frames(WeatherSprite sprite)
@@ -215,7 +284,7 @@ public static class WeatherParticles
             case WorldEventKind.Fog:
                 for (int i = 0; i < 6; i++)
                 {
-                    list.Add(new ParticleSpec(WeatherSprite.Bank, i % 2, new Vector2(i * 130f, 170f + ((i * 41f) % 150f)), new Vector2(3f + ((i % 3) * 2.5f), 0f), random.Range(0f, 6.28f), random.Range(2f, 6f), random.Range(0.1f, 0.3f)));
+                    list.Add(new ParticleSpec(WeatherSprite.Bank, i % 2, new Vector2(i * 130f, 150f + ((i * 41f) % 150f)), new Vector2(3f + ((i % 3) * 2.5f), 0f), random.Range(0f, 6.28f), random.Range(2f, 6f), random.Range(0.1f, 0.3f)));
                 }
 
                 break;

@@ -27,6 +27,10 @@ public static class CameraRules
     private static float ClampShakeAxis(float center, float shake, float zoneSize, float viewSize)
         => zoneSize <= viewSize ? 0f : Math.Clamp(center + shake, viewSize / 2f, zoneSize - (viewSize / 2f)) - center;
 
+    /// <summary>Returns the top left corner of the picture in zone coordinates for a camera at a position with a shake offset, which the weather is drawn relative to so it stays in the world and moves with the view, shake included.</summary>
+    public static Vector2 TopLeft(Vector2 position, Vector2 offset)
+        => position + offset - (ViewSize / 2f);
+
     /// <summary>Returns the next camera centre: it jumps to a target farther than 400 pixels away and otherwise eases toward it, settling on it once it is within a quarter pixel. The centre is kept as a float and only the shown position is rounded, so a slow follow never stalls a few pixels short of its target.</summary>
     public static Vector2 Step(Vector2 current, Vector2 target, float dt)
     {

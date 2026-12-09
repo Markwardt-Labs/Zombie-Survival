@@ -510,6 +510,9 @@ public sealed partial class AutoPilot : Node
             case "fifth":
                 await Fifth(world);
                 break;
+            case "weatherwalk":
+                await WeatherWalk(world);
+                break;
             case "cues":
                 await Cues(world);
                 break;

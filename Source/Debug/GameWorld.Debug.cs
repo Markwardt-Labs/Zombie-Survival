@@ -28,6 +28,20 @@ public partial class GameWorld
         snapCamera = true;
     }
 
+    /// <summary>Stops the weather sprites and rain from falling and drifting, so a screenshot before and after a walk differs only by the camera, for automated runs.</summary>
+    public void DebugFreezeWeather(bool frozen)
+    {
+        if (skyOverlay != null)
+        {
+            skyOverlay.DebugFreeze = frozen;
+        }
+
+        if (rain != null)
+        {
+            rain.DebugFreeze = frozen;
+        }
+    }
+
     /// <summary>Gets where the camera looks, for automated runs.</summary>
     public Vector2 DebugCameraCenter => camera.Position;
 

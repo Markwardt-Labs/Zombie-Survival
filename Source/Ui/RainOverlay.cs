@@ -1,21 +1,17 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Streaks of rain that fall over the screen while a storm rages outdoors, drawn under the vignette. A storm swells between a drizzle and steady rain, a thunderstorm is a downpour of long steep streaks that splash on the ground, and hail falls as short white pellets (<see cref="RainStyle"/>).</summary>
+/// <summary>Streaks of rain that fall through the world while a storm rages outdoors, drawn under the vignette. The drops and the splashes on the ground stay where they are in the world and the camera passes them as it passes the ground (<see cref="RainField"/>); only the dark wash is on the screen. A storm swells between a drizzle and steady rain, a thunderstorm is a downpour of long steep streaks that splash on the ground, and hail falls as short white pellets (<see cref="RainStyle"/>).</summary>
 public sealed partial class RainOverlay : Control
 {
     private static readonly Color dropColor = new(0.72f, 0.8f, 0.95f);
 
     private static readonly int splashSpots = 34;
 
-    private readonly Vector2[] drops = new Vector2[RainStyle.MostDrops];
-
-    private readonly float[] speeds = new float[RainStyle.MostDrops];
-
-    private readonly SeededRandom random = new(77);
-
     private float level;
 
     private float time;
+
+    private RainFall fall;
 
     private WorldEventKind weather = WorldEventKind.Storm;
 
@@ -26,12 +22,13 @@ public sealed partial class RainOverlay : Control
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsPreset(LayoutPreset.FullRect);
         Visible = false;
-        for (int i = 0; i < RainStyle.MostDrops; i++)
-        {
-            drops[i] = new Vector2(random.Range(0f, 660f), random.Range(0f, 380f));
-            speeds[i] = random.Float();
-        }
     }
+
+    /// <summary>Gets or sets the top left of the camera in the zone, which the rain is drawn relative to so it stays in place in the world while the player walks.</summary>
+    public Vector2 View { get; set; }
+
+    /// <summary>Gets or sets whether the rain stands still in time, for automated runs.</summary>
+    public bool DebugFreeze { get; set; }
 
     /// <summary>Gets or sets how hard it rains, from zero for none to one for a storm; it eases toward this value.</summary>
     public float Target { get; set; }
@@ -66,20 +63,11 @@ public sealed partial class RainOverlay : Control
             return;
         }
 
-        time += dt;
-        style = RainStyle.For(weather, RainStyle.Swell(time));
-        for (int i = 0; i < RainStyle.MostDrops; i++)
+        if (!DebugFreeze)
         {
-            float speed = Mathf.Lerp(style.MinSpeed, style.MaxSpeed, speeds[i]);
-            Vector2 drop = drops[i];
-            drop.Y += speed * dt;
-            drop.X -= speed * dt * style.Slant;
-            if (drop.Y > 370f || drop.X < -10f)
-            {
-                drop = new Vector2(random.Range(0f, 700f), random.Range(-30f, 0f));
-            }
-
-            drops[i] = drop;
+            time += dt;
+            style = RainStyle.For(weather, RainStyle.Swell(time));
+            fall = fall.Advance(style, dt);
         }
 
         QueueRedraw();
@@ -97,8 +85,9 @@ public sealed partial class RainOverlay : Control
         Color color = dropColor with { A = style.Alpha * Math.Min(1f, level + 0.2f) };
         for (int i = 0; i < count; i++)
         {
-            Vector2 drop = drops[i];
-            float speed = Mathf.Lerp(style.MinSpeed, style.MaxSpeed, speeds[i]);
+            float share = RainField.Share(i);
+            Vector2 drop = RainField.PositionAt(i, fall, View);
+            float speed = Mathf.Lerp(style.MinSpeed, style.MaxSpeed, share);
             if (style.Pellets)
             {
                 DrawTexture(WeatherArt.Texture(WeatherArt.Splash(0, true)), drop.Round());
@@ -106,7 +95,7 @@ public sealed partial class RainOverlay : Control
             }
 
             float length = (4f + ((speed - 190f) / 40f)) * style.Length;
-            DrawLine(drop.Round(), (drop + new Vector2(-length * style.Slant, length)).Round(), color, speeds[i] > 0.8f && style.Count > 200 ? 2f : 1f);
+            DrawLine(drop.Round(), (drop + new Vector2(-length * style.Slant, length)).Round(), color, share > 0.8f && style.Count > 200 ? 2f : 1f);
         }
 
         DrawSplashes();
@@ -126,10 +115,8 @@ public sealed partial class RainOverlay : Control
                 continue;
             }
 
-            float x = (i * 97f % 620f) + 10f + ((int)((time / cycle) + (i * 0.37f)) * 53f % 40f);
-            float y = 214f + (i * 53f % 130f);
             Texture2D splash = WeatherArt.Texture(WeatherArt.Splash(t < 0.17f ? 0 : 1, style.Pellets));
-            DrawTexture(splash, new Vector2(MathF.Round(x), MathF.Round(y)), new Color(1f, 1f, 1f, 0.7f * share));
+            DrawTexture(splash, RainField.SplashAt(i, (int)((time / cycle) + (i * 0.37f)), View), new Color(1f, 1f, 1f, 0.7f * share));
         }
     }
 }

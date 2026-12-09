@@ -395,6 +395,22 @@ public sealed partial class GameWorld : Node2D
         camera.ForceUpdateScroll();
         lastCameraZone = Local.Zone;
         snapCamera = false;
+        SetWeatherView();
+    }
+
+    // The weather lives in the world, so its overlays are told where the picture looks: the camera as it is drawn, shake included.
+    private void SetWeatherView()
+    {
+        Vector2 topLeft = CameraRules.TopLeft(camera.Position, camera.Offset);
+        if (skyOverlay != null)
+        {
+            skyOverlay.View = topLeft;
+        }
+
+        if (rain != null)
+        {
+            rain.View = topLeft;
+        }
     }
 
     private void UpdateCamera(float dt)
@@ -421,6 +437,7 @@ public sealed partial class GameWorld : Node2D
         shake = CameraRules.ClampShake(shown, shake, new Vector2(zone.Width, zone.Height), CameraRules.ViewSize);
         camera.Position = shown;
         camera.Offset = new Vector2(MathF.Round(shake.X), MathF.Round(shake.Y));
+        SetWeatherView();
     }
 
     private void ApplyLocalZone()

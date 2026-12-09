@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The sky and air of the weather events, drawn over the picture under the vignette: banks of fog that thicken toward the screen edges and drift, the shimmer, rising wisps, dust devils and warm wash of a heatwave, the dark lid of storm clouds, the pale wash and flakes of a cold snap, leaves and paper in a windstorm, blown dust and a dust devil in a dust storm and ash under a smoke pall (<see cref="WeatherParticles"/>). Everything moves smoothly and nothing flashes. The scene tint of <see cref="LightRig"/> does the rest.</summary>
+/// <summary>The sky and air of the weather events, drawn over the picture under the vignette. The washes, the shimmer lines, the storm lid and the fog that thickens toward the screen edges belong to the screen; the flakes, leaves, paper, dust, ash, wisps, fog banks and dust devils stay in the world where they drift and the camera passes them as it passes the ground (<see cref="WeatherParticles"/>). Weather: banks of fog that drift, the shimmer, rising wisps, dust devils and warm wash of a heatwave, the dark lid of storm clouds, the pale wash and flakes of a cold snap, leaves and paper in a windstorm, blown dust and a dust devil in a dust storm and ash under a smoke pall (<see cref="WeatherParticles"/>). Everything moves smoothly and nothing flashes. The scene tint of <see cref="LightRig"/> does the rest.</summary>
 public sealed partial class WeatherOverlay : Control
 {
     private static readonly Vector2 picture = new(640f, 360f);
@@ -21,6 +21,12 @@ public sealed partial class WeatherOverlay : Control
         SetAnchorsPreset(LayoutPreset.FullRect);
         Visible = false;
     }
+
+    /// <summary>Gets or sets the top left of the camera in the zone, which the sprites of the weather are drawn relative to so they stay in place in the world while the player walks.</summary>
+    public Vector2 View { get; set; }
+
+    /// <summary>Gets or sets whether the sprites stand still in time, for automated runs.</summary>
+    public bool DebugFreeze { get; set; }
 
     /// <summary>Gets how strongly the weather shows now, from zero to one.</summary>
     public float Level => level;
@@ -66,7 +72,11 @@ public sealed partial class WeatherOverlay : Control
             return;
         }
 
-        time += dt;
+        if (!DebugFreeze)
+        {
+            time += dt;
+        }
+
         QueueRedraw();
     }
 
@@ -116,14 +126,14 @@ public sealed partial class WeatherOverlay : Control
             }
 
             int frame = WeatherParticles.Frames(spec.Sprite) > 1 ? (int)((time * 4f) + (spec.Phase * 2f)) % 2 : 0;
-            Vector2 at = WeatherParticles.PositionAt(spec, time);
+            Vector2 at = WeatherParticles.PositionAt(spec, time, View);
             float fade = spec.Sprite == WeatherSprite.Wisp ? 0.5f + (0.5f * MathF.Sin((time * 0.8f) + spec.Phase)) : 1f;
             float a = spec.Sprite == WeatherSprite.Wisp ? 0.28f : 0.9f;
             DrawTexture(WeatherArt.Texture(WeatherArt.Key(spec.Sprite, spec.Variant, frame)), at, new Color(keep, keep, keep, a * fade * alpha * level));
         }
     }
 
-    // A dust devil: grains turning around a column that crosses the picture and fades in and out over its life.
+    // A dust devil: grains turning around a column that crosses the world and fades in and out over its life.
     private void DrawDevil(float weight)
     {
         float strength = DustDevil.Strength(time) * weight;
@@ -136,7 +146,7 @@ public sealed partial class WeatherOverlay : Control
         for (int i = 0; i < DustDevil.Grains; i++)
         {
             Texture2D grain = WeatherArt.Texture(WeatherArt.Key(WeatherSprite.Mote, i % 2));
-            DrawTexture(grain, DustDevil.Grain(i, time), new Color(keep, keep, keep, strength * 0.9f * level));
+            DrawTexture(grain, DustDevil.Grain(i, time, View), new Color(keep, keep, keep, strength * 0.9f * level));
         }
     }
 
@@ -156,7 +166,7 @@ public sealed partial class WeatherOverlay : Control
         DrawPolygon([new Vector2(0f, picture.Y - top), new Vector2(picture.X, picture.Y - top), new Vector2(picture.X, picture.Y), new Vector2(0f, picture.Y)], [clear, clear, lid, lid]);
         foreach (ParticleSpec bank in WeatherParticles.Of(WorldEventKind.Fog))
         {
-            Vector2 at = WeatherParticles.PositionAt(bank, time);
+            Vector2 at = WeatherParticles.PositionAt(bank, time, View);
             float width = 190f + ((bank.Variant + 1) * 60f);
             Texture2D texture = WeatherArt.Texture(WeatherArt.Key(WeatherSprite.Bank, bank.Variant));
             DrawTextureRect(texture, new Rect2(at - new Vector2(width / 2f, 0f), new Vector2(width, 54f)), false, fog with { A = 0.34f * level });

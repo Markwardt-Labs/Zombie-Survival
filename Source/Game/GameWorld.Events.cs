@@ -174,6 +174,7 @@ public partial class GameWorld
             Hud.AddToPicture(skyOverlay);
         }
 
+        SetWeatherView();
         skyOverlay.SetLight((lighting.Cycle.Ambient.R + lighting.Cycle.Ambient.G + lighting.Cycle.Ambient.B) / 3f);
         skyOverlay.Set(shownWeather, where is ZoneKind.Street or ZoneKind.Yard or ZoneKind.Roof ? eventBlend : 0f);
         rain.Target = WorldEventPlan.Rains(eventKind) && where is ZoneKind.Street or ZoneKind.Yard ? 1f : 0f;

@@ -22,9 +22,9 @@ public class LeftoverArtTests(Node testScene) : TestClass(testScene)
             {
                 for (float t = 0f; t < 120f; t += 7.3f)
                 {
-                    Vector2 at = WeatherParticles.PositionAt(spec, t);
+                    Vector2 at = WeatherParticles.PositionAt(spec, t, Vector2.Zero);
                     at.X.ShouldBeInRange(-250f, 900f, kind.ToString());
-                    at.Y.ShouldBeInRange(-25f, 385f, kind.ToString());
+                    at.Y.ShouldBeInRange(-65f, 425f, kind.ToString());
                 }
 
                 spec.Rate.ShouldBeLessThan(3.4f, "a sway under about half a turn a second");
@@ -44,6 +44,188 @@ public class LeftoverArtTests(Node testScene) : TestClass(testScene)
         }
     }
 
+    private static float Period(ParticleSpec spec, bool horizontal)
+        => spec.Sprite == WeatherSprite.Bank ? (horizontal ? 1120f : 480f) : (horizontal ? WeatherParticles.Field.X : WeatherParticles.Field.Y);
+
+    // The signed distance between two places on a repeating axis, from minus half the period to half.
+    private static float Gap(float a, float b, float period)
+        => ((((a - b) % period) + (period * 1.5f)) % period) - (period / 2f);
+
+    [Test]
+    public void WorldSpritesShiftOppositeToTheCameraAndStayInsideTheirField()
+    {
+        float[] steps = [1f, 37f, 120f, 333f, -200f, 719f, 1121f];
+        foreach (WorldEventKind kind in airs)
+        {
+            foreach (ParticleSpec spec in WeatherParticles.Of(kind))
+            {
+                foreach (float t in new[] { 0f, 3.7f, 41.3f })
+                {
+                    Vector2 view = new(412f, 20f);
+                    Vector2 at = WeatherParticles.PositionAt(spec, t, view);
+                    foreach (float dx in steps)
+                    {
+                        Vector2 moved = WeatherParticles.PositionAt(spec, t, view + new Vector2(dx, 0f));
+                        Gap(moved.X, at.X - dx, Period(spec, true)).ShouldBe(0f, 0.01f, $"{kind} x by {dx}");
+                        moved.Y.ShouldBe(at.Y, 0.01f, $"{kind} y unchanged by {dx}");
+                        float dy = dx / 3f;
+                        Vector2 lifted = WeatherParticles.PositionAt(spec, t, view + new Vector2(0f, dy));
+                        Gap(lifted.Y, at.Y - dy, Period(spec, false)).ShouldBe(0f, 0.01f, $"{kind} y by {dy}");
+                        lifted.X.ShouldBe(at.X, 0.01f, $"{kind} x unchanged by {dy}");
+                    }
+
+                    // Without a wrap in between, a walk is an exact shift.
+                    Vector2 near = WeatherParticles.PositionAt(spec, t, view + new Vector2(1f, 0f));
+                    if (at.X - 1f >= (spec.Sprite == WeatherSprite.Bank ? -240f : -40f))
+                    {
+                        near.X.ShouldBe(at.X - 1f, 0.01f, kind.ToString());
+                    }
+                }
+            }
+        }
+    }
+
+    [Test]
+    public void WorldSpritesKeepTheirDensityAcrossTheZoneAndTheWrapSeams()
+    {
+        foreach (WorldEventKind kind in airs.Where(k => k != WorldEventKind.Fog))
+        {
+            IReadOnlyList<ParticleSpec> plan = WeatherParticles.Of(kind);
+            foreach (float t in new[] { 0f, 17.3f, 90f })
+            {
+                List<int> counts = [];
+                int last = -1;
+                for (float x = -1500f; x < 3500f; x += 1f)
+                {
+                    int shown = plan.Count(s => InPicture(WeatherParticles.PositionAt(s, t, new Vector2(x, 0f))));
+                    if (last >= 0)
+                    {
+                        Math.Abs(shown - last).ShouldBeLessThanOrEqualTo(2, $"{kind} no pop at {x}");
+                    }
+
+                    last = shown;
+                    counts.Add(shown);
+                }
+
+                double mean = counts.Average();
+                mean.ShouldBeGreaterThan(plan.Count * 0.3, kind.ToString());
+                counts.Min().ShouldBeGreaterThanOrEqualTo((int)(mean * 0.5) - 1, kind.ToString());
+                counts.Max().ShouldBeLessThanOrEqualTo((int)(mean * 1.5) + 1, kind.ToString());
+                // One whole repeat further along looks exactly the same.
+                int here = plan.Count(s => InPicture(WeatherParticles.PositionAt(s, t, new Vector2(100f, 0f))));
+                plan.Count(s => InPicture(WeatherParticles.PositionAt(s, t, new Vector2(100f + (WeatherParticles.Field.X * 3f), 0f)))).ShouldBe(here, kind.ToString());
+            }
+        }
+    }
+
+    private static bool InPicture(Vector2 at)
+        => at.X is >= 0f and < 640f && at.Y is >= 0f and < 360f;
+
+    [Test]
+    public void FogBanksAreWorldBanksThatTheCameraPasses()
+    {
+        foreach (ParticleSpec bank in WeatherParticles.Of(WorldEventKind.Fog))
+        {
+            Vector2 at = WeatherParticles.PositionAt(bank, 12f, Vector2.Zero);
+            Vector2 walked = WeatherParticles.PositionAt(bank, 12f, new Vector2(150f, 0f));
+            Gap(walked.X, at.X - 150f, 1120f).ShouldBe(0f, 0.01f);
+            walked.Y.ShouldBe(at.Y, 0.01f);
+            at.Y.ShouldBeInRange(100f, 330f, "banks sit low over the street");
+        }
+    }
+
+    [Test]
+    public void TheDustDevilStandsInTheWorldAndWrapsOffScreenAsOneColumn()
+    {
+        for (float t = 0f; t < 80f; t += 0.9f)
+        {
+            Vector2 foot = DustDevil.Foot(t, new Vector2(300f, 0f));
+            foreach (float dx in new[] { 1f, 90f, 250f, -400f })
+            {
+                Vector2 walked = DustDevil.Foot(t, new Vector2(300f + dx, 0f));
+                Gap(walked.X, foot.X - dx, DustDevil.Span).ShouldBe(0f, 0.01f);
+                walked.Y.ShouldBe(foot.Y, 0.01f);
+                for (int i = 0; i < DustDevil.Grains; i += 7)
+                {
+                    Vector2 grain = DustDevil.Grain(i, t, new Vector2(300f + dx, 0f));
+                    Math.Abs(grain.X - walked.X).ShouldBeLessThan(40f);
+                }
+            }
+
+            foot.X.ShouldBeInRange(-60f, 740f);
+        }
+    }
+
+    [Test]
+    public void RainDropsAndSplashesStayInTheWorldWhileTheCameraWalks()
+    {
+        RainFall fall = default;
+        RainStyle style = RainStyle.For(WorldEventKind.Thunderstorm, 0.5f);
+        fall = fall.Advance(style, 3.3f);
+        foreach (float dx in new[] { 1f, 60f, 120f, 699f, -350f })
+        {
+            for (int i = 0; i < RainStyle.MostDrops; i += 5)
+            {
+                Vector2 at = RainField.PositionAt(i, fall, new Vector2(80f, 0f));
+                at.X.ShouldBeInRange(-30f, 670f);
+                at.Y.ShouldBeInRange(-30f, 370f);
+                Vector2 walked = RainField.PositionAt(i, fall, new Vector2(80f + dx, 0f));
+                Gap(walked.X, at.X - dx, RainField.Field.X).ShouldBe(0f, 0.01f);
+                walked.Y.ShouldBe(at.Y, 0.01f);
+            }
+
+            for (int spot = 0; spot < 34; spot++)
+            {
+                Vector2 at = RainField.SplashAt(spot, 3, new Vector2(80f, 0f));
+                Vector2 walked = RainField.SplashAt(spot, 3, new Vector2(80f + dx, 0f));
+                Gap(walked.X, at.X - dx, RainField.SplashSpan).ShouldBe(0f, 1.01f);
+                walked.Y.ShouldBe(at.Y, 0.01f);
+                at.Y.ShouldBeInRange(190f, 360f, "splashes stay on the ground of the street");
+            }
+        }
+    }
+
+    [Test]
+    public void RainFallsContinuouslyAsTheStormSwellsAndKeepsItsDensityAcrossSeams()
+    {
+        RainFall fall = default;
+        Vector2[] last = new Vector2[RainStyle.MostDrops];
+        float dt = 1f / 60f;
+        for (float t = 0f; t < 140f; t += dt)
+        {
+            fall = fall.Advance(RainStyle.For(WorldEventKind.Storm, RainStyle.Swell(t)), dt);
+            for (int i = 0; i < RainStyle.MostDrops; i += 9)
+            {
+                Vector2 at = RainField.PositionAt(i, fall, new Vector2(40f, 0f));
+                if (t > 0f)
+                {
+                    Math.Abs(Gap(at.Y, last[i].Y, RainField.Field.Y)).ShouldBeLessThan(12f, "a drop never jumps");
+                    Math.Abs(Gap(at.X, last[i].X, RainField.Field.X)).ShouldBeLessThan(6f);
+                }
+
+                last[i] = at;
+            }
+        }
+
+        List<int> counts = [];
+        for (float x = -800f; x < 2400f; x += 3f)
+        {
+            counts.Add(Enumerable.Range(0, RainStyle.MostDrops).Count(i => InPicture(RainField.PositionAt(i, fall, new Vector2(x, 0f)))));
+        }
+
+        double mean = counts.Average();
+        mean.ShouldBeGreaterThan(RainStyle.MostDrops * 0.7);
+        counts.Min().ShouldBeGreaterThan((int)(mean * 0.85));
+        counts.Max().ShouldBeLessThan((int)(mean * 1.15));
+    }
+
+    [Test]
+    public void TheWeatherViewIsTheCameraAsDrawnShakeIncluded()
+    {
+        CameraRules.TopLeft(new Vector2(320f, 180f), Vector2.Zero).ShouldBe(Vector2.Zero);
+        CameraRules.TopLeft(new Vector2(1000f, 500f), new Vector2(-3f, 2f)).ShouldBe(new Vector2(677f, 322f));
+    }
+
     [Test]
     public void FogBanksEnterAndLeaveWhollyOffScreen()
     {
@@ -52,8 +234,8 @@ public class LeftoverArtTests(Node testScene) : TestClass(testScene)
             float width = 190f + ((bank.Variant + 1) * 60f);
             for (float t = 0f; t < 600f; t += 0.5f)
             {
-                float x = WeatherParticles.PositionAt(bank, t).X;
-                float next = WeatherParticles.PositionAt(bank, t + 0.5f).X;
+                float x = WeatherParticles.PositionAt(bank, t, Vector2.Zero).X;
+                float next = WeatherParticles.PositionAt(bank, t + 0.5f, Vector2.Zero).X;
                 if (next < x - 100f)
                 {
                     (x - (width / 2f)).ShouldBeGreaterThanOrEqualTo(640f - 4f, "a bank only jumps once it has left the right edge");
@@ -97,10 +279,10 @@ public class LeftoverArtTests(Node testScene) : TestClass(testScene)
         DustDevil.Strength(DustDevil.Life + 2f).ShouldBe(0f);
         for (float t = 0f; t < 100f; t += 0.37f)
         {
-            Vector2 foot = DustDevil.Foot(t);
+            Vector2 foot = DustDevil.Foot(t, Vector2.Zero);
             for (int i = 0; i < DustDevil.Grains; i++)
             {
-                Vector2 grain = DustDevil.Grain(i, t);
+                Vector2 grain = DustDevil.Grain(i, t, Vector2.Zero);
                 Math.Abs(grain.X - foot.X).ShouldBeLessThan(40f);
                 (foot.Y - grain.Y).ShouldBeInRange(-12f, 90f);
             }

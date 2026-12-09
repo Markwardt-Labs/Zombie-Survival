@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>The person of a special location: a friendly, immobile figure that stays beside their counter, works now and then, and turns toward a player who comes near. Calm, it only idles; zombies hunt them like any survivor, and then the host decides (<see cref="NpcBody"/>) and the figure follows. Every machine builds its own copy from the plan, which is the same everywhere.</summary>
-public sealed partial class SpecialActor : Node2D
+public sealed partial class SpecialActor : Node2D, IPostedFigure
 {
     private readonly ActorSprite sprite = new();
 
@@ -53,8 +53,11 @@ public sealed partial class SpecialActor : Node2D
     public void DebugForceIdle(NpcIdlePose? pose)
         => idle.Forced = pose;
 
-    /// <summary>Gets how far the figure is drawn from the post of the person, for checks.</summary>
+    /// <inheritdoc />
     public Vector2 FigureOffset => sprite.Position;
+
+    /// <inheritdoc />
+    public Vector2 FigureSpot => Position + link.Offset;
 
     /// <summary>Gets the plan of the extra resident this figure is, or null for the keeper.</summary>
     public HandPlan? Hand { get; }

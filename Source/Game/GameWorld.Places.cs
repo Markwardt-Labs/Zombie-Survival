@@ -243,7 +243,7 @@ public partial class GameWorld
             }
 
             placeActors.TryGetValue(plan.Location.Id, out SpecialActor? figure);
-            Vector2 spot = figure?.Position ?? plan.Position;
+            Vector2 spot = figure?.FigureSpot ?? plan.Position;
             if (!PointSeen(zone.Id, spot) || Math.Abs(spot.X - position.X) > 36f || Math.Abs(spot.Y - position.Y) > 22f)
             {
                 continue;
@@ -263,7 +263,7 @@ public partial class GameWorld
                 }
 
                 handActors.TryGetValue(hand.Hand.NpcKey, out SpecialActor? figure);
-                Vector2 spot = figure?.Position ?? hand.Position;
+                Vector2 spot = figure?.FigureSpot ?? hand.Position;
                 if (!PointSeen(zone.Id, spot) || Math.Abs(spot.X - position.X) > 36f || Math.Abs(spot.Y - position.Y) > 22f)
                 {
                     continue;

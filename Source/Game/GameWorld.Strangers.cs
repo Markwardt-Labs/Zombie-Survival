@@ -134,10 +134,11 @@ public partial class GameWorld
     {
         foreach (StrangerActor actor in strangerNodes.Values.Where(a => a.Spot.Zone == zone.Id))
         {
-            if (!NpcDead(NpcKeys.Of(NpcKind.Stranger, actor.Spot.Id)) && Math.Abs(actor.Position.X - position.X) <= 34f && Math.Abs(actor.Position.Y - position.Y) <= 24f)
+            Vector2 spot = actor.FigureSpot;
+            if (!NpcDead(NpcKeys.Of(NpcKind.Stranger, actor.Spot.Id)) && Math.Abs(spot.X - position.X) <= 34f && Math.Abs(spot.Y - position.Y) <= 24f)
             {
                 StrangerActor figure = actor;
-                return new Interaction { Prompt = $"E  Talk to {actor.Spot.Name}", Primary = () => StartTalk(SpeakerOf(figure.Spot), figure.Position, figure), Icon = ActionIcon.Talk, Anchor = ActionAnchor.Person(actor.Position) };
+                return new Interaction { Prompt = $"E  Talk to {actor.Spot.Name}", Primary = () => StartTalk(SpeakerOf(figure.Spot), spot, figure), Icon = ActionIcon.Talk, Anchor = ActionAnchor.Person(spot) };
             }
         }
 

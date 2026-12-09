@@ -112,7 +112,7 @@ public sealed partial class EncounterEffect : Node2D
 }
 
 /// <summary>A person standing in an encounter, idling or lying hurt.</summary>
-public sealed partial class EncounterFigureNode : Node2D
+public sealed partial class EncounterFigureNode : Node2D, IPostedFigure
 {
     private readonly ActorSprite sprite = new();
 
@@ -128,6 +128,12 @@ public sealed partial class EncounterFigureNode : Node2D
         sprite.Step(figure.Name.Length * 0.37f);
         ZIndex = world.ActorLayer(zone, figure.Foot);
     }
+
+    /// <inheritdoc />
+    public Vector2 FigureOffset => sprite.Position;
+
+    /// <inheritdoc />
+    public Vector2 FigureSpot => Position + link.Offset;
 
     public override void _Process(double delta)
     {

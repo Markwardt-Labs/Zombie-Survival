@@ -232,6 +232,18 @@ public class NpcFightTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void EveryFigureThatCanLeaveItsPostSaysWhereItIs()
+    {
+        // The talk key and the words of a person have to go with them when their body drives the figure away from its node.
+        List<Type> linked = [.. typeof(NpcLink).Assembly.GetTypes().Where(t => t.GetFields(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Any(f => f.FieldType == typeof(NpcLink)))];
+        linked.Count.ShouldBeGreaterThanOrEqualTo(5);
+        foreach (Type type in linked)
+        {
+            typeof(IPostedFigure).IsAssignableFrom(type).ShouldBeTrue(type.Name);
+        }
+    }
+
+    [Test]
     public void RetargetingHappensEveryHalfSecondToSecond()
     {
         for (int zombie = 0; zombie < 50; zombie++)

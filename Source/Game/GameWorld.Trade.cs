@@ -77,7 +77,9 @@ public partial class GameWorld
 
     private Interaction? TraderInteraction(ZoneInfo zone, Vector2 position)
     {
-        if (trader == null || trader.Zone != zone.Id || !TradeRules.InReach(position, trader.Position) || NpcDead(NpcKeys.Of(NpcKind.Trader, trader.Id)))
+        // The trader is where their figure is: away from the stall while they fight or run.
+        Vector2 spot = trader == null ? Vector2.Zero : traderActor != null && traderActor.Visit.Id == trader.Id ? traderActor.FigureSpot : trader.Position;
+        if (trader == null || trader.Zone != zone.Id || !TradeRules.InReach(position, spot) || NpcDead(NpcKeys.Of(NpcKind.Trader, trader.Id)))
         {
             return null;
         }
@@ -85,11 +87,11 @@ public partial class GameWorld
         string? zombies = TradeZombieBlocker();
         if (zombies != null)
         {
-            return Interaction.Refused(zombies, ActionIcon.Trade, new ActionAnchor(trader.Position, 46f));
+            return Interaction.Refused(zombies, ActionIcon.Trade, new ActionAnchor(spot, 46f));
         }
 
         TradeVisit visit = trader;
-        return new Interaction { Prompt = $"E  Talk to {trader.Name}", Primary = () => StartTalk(SpeakerOf(visit), visit.Position, traderActor), Icon = ActionIcon.Trade, Anchor = new ActionAnchor(trader.Position, 46f) };
+        return new Interaction { Prompt = $"E  Talk to {trader.Name}", Primary = () => StartTalk(SpeakerOf(visit), spot, traderActor), Icon = ActionIcon.Trade, Anchor = new ActionAnchor(spot, 46f) };
     }
 
     // Runs the trader, the campfires and the supply caches of the safehouses every frame: the host owns their clocks, every machine draws them.

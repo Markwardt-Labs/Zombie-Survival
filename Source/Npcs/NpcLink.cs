@@ -20,6 +20,9 @@ public sealed class NpcLink(GameWorld world, Node2D owner, ActorSprite sprite, i
     /// <summary>Gets whether the person is dead and the figure only lies there.</summary>
     public bool Dead => lying;
 
+    /// <summary>Gets how far from the owner the person is while their body drives the figure, and nothing while they are at their post.</summary>
+    public Vector2 Offset => followed ? sprite.Position : Vector2.Zero;
+
     /// <summary>Follows the person for a frame. Returns true when the figure is driven by them and must not idle by itself.</summary>
     public bool Follow(float dt)
     {

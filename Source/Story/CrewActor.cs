@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>A recruited survivor shown at work inside the base: idles, turns toward a player who comes near and now and then searches or rests. While a zombie threatens them the host simulates them (<see cref="NpcBody"/>) and the figure follows.</summary>
-public sealed partial class CrewActor : Node2D
+public sealed partial class CrewActor : Node2D, IPostedFigure
 {
     private readonly ActorSprite sprite = new();
 
@@ -48,6 +48,12 @@ public sealed partial class CrewActor : Node2D
         DressSocial(member);
         DressWork(member);
     }
+
+    /// <inheritdoc />
+    public Vector2 FigureOffset => sprite.Position;
+
+    /// <inheritdoc />
+    public Vector2 FigureSpot => Position + link.Offset;
 
     /// <summary>Gets the calm idle pose the figure shows now, for checks.</summary>
     public NpcIdlePose IdlePose => idle.Current;

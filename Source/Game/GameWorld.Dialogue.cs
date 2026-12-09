@@ -165,10 +165,11 @@ public partial class GameWorld
 
         foreach (CrewActor crew in crewActors.Values.Where(c => c.Zone == zone.Id))
         {
-            if (!NpcDead(NpcKeys.Of(NpcKind.Crew, crew.MemberId)) && Survivors.Find(crew.MemberId) is { } member && Math.Abs(crew.Position.X - position.X) <= 34f && Math.Abs(crew.Position.Y - position.Y) <= 22f)
+            Vector2 spot = crew.FigureSpot;
+            if (!NpcDead(NpcKeys.Of(NpcKind.Crew, crew.MemberId)) && Survivors.Find(crew.MemberId) is { } member && Math.Abs(spot.X - position.X) <= 34f && Math.Abs(spot.Y - position.Y) <= 22f)
             {
                 CrewActor figure = crew;
-                return new Interaction { Prompt = $"E  Talk to {member.Name}", Primary = () => StartTalk(SpeakerOf(member, false), figure.Position, figure), Icon = ActionIcon.Talk, Anchor = ActionAnchor.Person(crew.Position) };
+                return new Interaction { Prompt = $"E  Talk to {member.Name}", Primary = () => StartTalk(SpeakerOf(member, false), spot, figure), Icon = ActionIcon.Talk, Anchor = ActionAnchor.Person(spot) };
             }
         }
 

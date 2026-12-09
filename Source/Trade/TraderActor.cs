@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>The wandering trader at a stall: an immobile, friendly figure that idles, now and then rummages through the goods and turns toward a player who comes near. Zombies can kill them.</summary>
-public sealed partial class TraderActor : Node2D
+public sealed partial class TraderActor : Node2D, IPostedFigure
 {
     private readonly ActorSprite sprite = new();
 
@@ -43,6 +43,12 @@ public sealed partial class TraderActor : Node2D
 
     /// <summary>Gets whether the trader was killed.</summary>
     public bool Dead => link.Dead;
+
+    /// <inheritdoc />
+    public Vector2 FigureOffset => sprite.Position;
+
+    /// <inheritdoc />
+    public Vector2 FigureSpot => Position + link.Offset;
 
     public override void _Process(double delta)
     {

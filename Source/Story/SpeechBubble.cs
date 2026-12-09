@@ -23,6 +23,8 @@ public sealed partial class SpeechBubble : Node2D
 
     private float shift;
 
+    private Vector2 offset;
+
     public SpeechBubble(string text, float height)
     {
         this.text = text;
@@ -48,6 +50,7 @@ public sealed partial class SpeechBubble : Node2D
     public override void _Process(double delta)
     {
         age += (float)delta;
+        Follow();
         Avoid();
         float alpha = Math.Min(Math.Min(1f, age / fadeSeconds), Math.Clamp((BarkPlan.BubbleSeconds - age) / fadeSeconds, 0f, 1f));
         // The ambient tint of the scene is undone, so words stay readable at night as the name plates and the action marker do.
@@ -56,6 +59,17 @@ public sealed partial class SpeechBubble : Node2D
         if (Done)
         {
             QueueFree();
+        }
+    }
+
+    // A speaker with a post can be drawn away from it, and their words go with them.
+    private void Follow()
+    {
+        Vector2 next = GetParent() is IPostedFigure figure ? figure.FigureOffset : Vector2.Zero;
+        if (next != offset)
+        {
+            offset = next;
+            Position = offset + new Vector2(0, -height - lift);
         }
     }
 
@@ -135,7 +149,7 @@ public sealed partial class SpeechBubble : Node2D
         {
             lift = nextLift;
             shift = nextShift;
-            Position = new Vector2(0, -height - lift);
+            Position = offset + new Vector2(0, -height - lift);
             QueueRedraw();
         }
     }

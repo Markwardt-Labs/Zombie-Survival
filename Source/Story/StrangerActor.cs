@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>A stranger shown in a street: stands, turns toward a player who comes near and, in a party, now and then searches. Zombies can kill them; only a living one can be talked to.</summary>
-public sealed partial class StrangerActor : Node2D
+public sealed partial class StrangerActor : Node2D, IPostedFigure
 {
     private readonly ActorSprite sprite = new();
 
@@ -42,6 +42,12 @@ public sealed partial class StrangerActor : Node2D
     public bool Dead => link.Dead;
 
     /// <inheritdoc />
+    /// <inheritdoc />
+    public Vector2 FigureOffset => sprite.Position;
+
+    /// <inheritdoc />
+    public Vector2 FigureSpot => Position + link.Offset;
+
     public override void _Process(double delta)
     {
         float dt = (float)delta;

@@ -1,6 +1,6 @@
 # Locations
 
-The Locations tab (B, `LocationsPage`, built by `GameHud.BuildLocations`) lists every location the player has found, and the compass points at one of them. Sources, specialists and special places are not known from the start: the player finds them by searching papers, by maps, by rumours and by visiting. Nothing is announced and nothing counts what is left.
+The Locations tab (B, `LocationsPage`, built by `GameHud.BuildLocations`) lists every location the player has found, and the compass points at one of them. Sources, specialists and special places are not known from the start: the player finds them by searching papers, by maps, by rumours and by visiting. Each new find gets a brief note (below); nothing counts what is left.
 
 ## Locations and ids
 
@@ -19,7 +19,13 @@ The Locations tab (B, `LocationsPage`, built by `GameHud.BuildLocations`) lists 
 - A manned outpost reports every eligible source, specialist and place within one outpost reach (`Neighbours`, every five seconds). A connected source is known.
 - Additional routes that stay: rumours in conversation (`source` names an unfound source of the tier drawn with the weights of a search, `survivor`, `special`), the radio encounter that points at a source, and gifts. Each goes through `Learn`. None is needed: the search route alone suffices.
 
-The sound of paper and a short line in a speech bubble (`InformationRules.Murmurs`, which names nothing) are the only cues. The Locations tab takes the new marker again (`Discovery.Mark`) until it is opened.
+The sound of paper and a short line in a speech bubble (`InformationRules.Murmurs`, which names nothing) come with a find on paper. The Locations tab takes the new marker again (`Discovery.Mark`) until it is opened.
+
+## The new location note
+
+Every route above ends in `GameWorld.Remember`, which calls `LocationBook.Discover`: it raises `Discovered` once, only when the location was not known (never for `Load`, `Merge` or `Add`, so saves, the host's copies of other players' books and the profile sync stay silent, and never for the base, outposts or stations, which the campaign makes known). `GameWorld.AnnounceLocation` hands it to `GameHud.AnnounceLocation`, which does nothing when the Location notices setting is off; `DebugLearnAll` is quiet. A client hears of a host roll through `RpcLocationFound`, which ends in the same place, so each find gives one note on the machine of the player who found it.
+
+`LocationNoticeQueue` keeps the finds in order without repeats; the HUD (`GameHud.Notices`, `LocationNoticeView`) shows them one after another. After three in a row the rest become one note, "New locations / and N more" (a single waiting location is named). A note is a small framed panel in the top left corner under the toolbar row (`LocationNoticeLayout`: 8 units from the left, 30 from the top, at most 170 wide and never into the right column; names clip): the kind icon of the Locations page, the caption "New location" in the muted color and the name. `LocationNoticeTiming`: it fades in over 0.2 s, stays 4 s and fades out over 0.5 s. It takes no input. While a panel, the menu, a dialogue, the death screen or the loading screen is up the note waits and carries on after. A soft `ping` plays when a note appears. Nothing appears in the world.
 
 ## The page
 
@@ -35,6 +41,6 @@ Sections appear when they hold something: Sources, Specialists, Places, Survivor
 
 ## Debug
 
-`-- --auto=locations` starts a new game with nothing unlocked and checks (`LOCATIONS ok` or `LOCATIONS FAIL` lines): nothing known at the start, a find by searching papers through the real host path, the new marker, maps, entering a building, the gate on every route, tracking and untracking of a source, the base, a place and a station with the compass, and that the page text has no totals and names nothing unfound. It shoots every state. `GameWorld.DebugLearnAll` learns what the tier allows and `DebugUnlockAll` calls it.
+`-- --auto=locations` starts a new game with nothing unlocked and checks (`LOCATIONS ok` or `LOCATIONS FAIL` lines): nothing known at the start, a find by searching papers through the real host path, its note (shot `locations_0_notice`), the new marker, maps, entering a building, the gate on every route, tracking and untracking of a source, the base, a place and a station with the compass, and that the page text has no totals and names nothing unfound. It shoots every state. `GameWorld.DebugLearnAll` learns what the tier allows and `DebugUnlockAll` calls it.
 
-The compass needle takes a color and a small sign under the dial from the kind of the tracked location (`CompassView.NeedleOf`); a newly found location has no effect in the world: the new marker on the tab is the only sign.
+The compass needle takes a color and a small sign under the dial from the kind of the tracked location (`CompassView.NeedleOf`); a newly found location has no effect in the world: the new marker on the tab and the note are the only signs.

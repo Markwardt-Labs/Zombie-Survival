@@ -21,6 +21,11 @@ public partial class AutoPilot
         LocationReport("a search of papers names a location", world.Locations.Known.Count == 1, $"known {world.Locations.Known.Count} after {searches} searches, pity {world.DebugPity:0.0}");
         LocationReport("the tab shows once something is found", world.IsUnlocked(MenuTab.Locations), ShownTabs(world));
         LocationReport("the tab is marked new", world.Discoveries.IsFresh(MenuTab.Locations), "fresh");
+        LocationInfo firstFound = world.LocationIndex.Find(world.Locations.Known[0])!;
+        LocationReport("the find shows one note with its name", world.Hud.LocationNoticeShowing && world.Hud.LocationNoticeCaption == LocationNotice.One && world.Hud.LocationNoticeTitle == firstFound.Name && world.Hud.LocationNoticesPending == 0, $"{world.Hud.LocationNoticeCaption} / {world.Hud.LocationNoticeTitle} / pending {world.Hud.LocationNoticesPending}");
+        Shot("locations_0_notice");
+        await Wait(LocationNoticeTiming.Total);
+        LocationReport("the note goes away by itself", !world.Hud.LocationNoticeShowing, $"{world.Hud.LocationNoticeShowing}");
         world.Hud.OpenMenu(MenuTab.Character);
         await Wait(0.4);
         Shot("locations_1_first_find_dot");

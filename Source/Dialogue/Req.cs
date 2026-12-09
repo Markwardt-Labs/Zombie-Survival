@@ -6,6 +6,8 @@ public delegate bool DialogueCondition(DialogueContext context);
 /// <summary>Short ways to write the conditions of a dialogue. Every one is a pure function of the context.</summary>
 public static class Req
 {
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<DialogueCondition, Limit> limits = [];
+
     /// <summary>Holds when nothing is asked.</summary>
     public static DialogueCondition Always { get; } = _ => true;
 
@@ -15,7 +17,15 @@ public static class Req
 
     /// <summary>Holds when every condition holds.</summary>
     public static DialogueCondition All(params DialogueCondition[] conditions)
-        => c => conditions.All(t => t(c));
+    {
+        DialogueCondition all = c => conditions.All(t => t(c));
+        if (conditions.Select(t => LimitOf(t)).FirstOrDefault(l => l != null) is { } limit)
+        {
+            limits.Add(all, limit);
+        }
+
+        return all;
+    }
 
     /// <summary>Holds when any condition holds.</summary>
     public static DialogueCondition Any(params DialogueCondition[] conditions)
@@ -183,7 +193,15 @@ public static class Req
 
     /// <summary>Holds when a limited service of the speaker was used fewer than a limit of times today.</summary>
     public static DialogueCondition Left(string service, int limit)
-        => c => c.UsedToday(service) < limit;
+    {
+        DialogueCondition left = c => c.UsedToday(service) < limit;
+        limits.Add(left, new Limit(service, limit));
+        return left;
+    }
+
+    /// <summary>Returns the daily limit a condition built with <see cref="Left"/> (alone or inside <see cref="All"/>) checks, so a panel can show the uses of a day as pips, or null when it has none.</summary>
+    public static Limit? LimitOf(DialogueCondition? condition)
+        => condition != null && limits.TryGetValue(condition, out Limit? limit) ? limit : null;
 
     /// <summary>Holds when the speaker's service is open: the day, the contract reputation and the trust a location asks for are reached.</summary>
     public static DialogueCondition Open(SpecialRule rule)
@@ -229,3 +247,8 @@ public static class Req
     /// <summary>Holds when the latest wager of the speaker today was won: the dice are fixed by the world, the person, the day and the number of wagers before it.</summary>
     public static DialogueCondition WagerWon { get; } = c => PlaceRules.WagerWon(c.Seed, c.Speaker.Id, c.Day, Math.Max(0, c.UsedToday("wager") - 1));
 }
+
+/// <summary>A limited service and how many times a day it can be used.</summary>
+/// <param name="Service">The key the uses are counted under.</param>
+/// <param name="PerDay">The most uses a day.</param>
+public sealed record Limit(string Service, int PerDay);

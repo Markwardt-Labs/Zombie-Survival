@@ -1,13 +1,15 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The conversation box in the lower part of the screen: a portrait of the speaker, their name and role, the words typed out, and numbered choices. It exists only while a talk runs, sits in the interface layer so it scales with the interface size, and leaves the world visible and running behind it.</summary>
+/// <summary>The conversation box in the lower part of the screen: a framed portrait of the speaker with a Leave button, a nameplate, the words typed out on a page, and numbered choices as a list with their costs shown as items. It exists only while a talk runs, sits in the interface layer so it scales with the interface size, slides and fades in, and leaves the world visible and running behind it. While a panel of the speaker is open over the talk the box hides and takes no keys.</summary>
 public sealed partial class DialoguePanel : Control
 {
     private static readonly float margin = 6f;
 
-    private static readonly float widestText = 430f;
+    private static readonly float widestText = 420f;
 
     private static readonly float narrowestText = 200f;
+
+    private static readonly float slideStart = 10f;
 
     private readonly DialogueSession session;
 
@@ -25,6 +27,12 @@ public sealed partial class DialoguePanel : Control
 
     private readonly Button leaveButton;
 
+    private readonly Control caret = new() { CustomMinimumSize = new Vector2(8f, 6f), MouseFilter = MouseFilterEnum.Ignore };
+
+    private readonly PanelContainer speech = new() { MouseFilter = MouseFilterEnum.Ignore };
+
+    private readonly HBoxContainer header = new() { MouseFilter = MouseFilterEnum.Ignore };
+
     private Label? hint;
 
     private float hintWidth;
@@ -35,9 +43,15 @@ public sealed partial class DialoguePanel : Control
 
     private float typed;
 
+    private float clock;
+
+    private float slide = slideStart;
+
     private int highlight;
 
     private bool hidden;
+
+    private bool covered;
 
     /// <summary>Creates the panel for a running conversation. The two actions are called with the index of a taken choice and when the player leaves.</summary>
     public DialoguePanel(DialogueSession session, DialogueSpeaker speaker, Action<int> choose, Action leave)
@@ -51,40 +65,50 @@ public sealed partial class DialoguePanel : Control
         AddChild(frame);
         frame.MouseFilter = MouseFilterEnum.Stop;
         HBoxContainer row = new() { MouseFilter = MouseFilterEnum.Ignore };
-        row.AddThemeConstantOverride("separation", 10);
+        row.AddThemeConstantOverride("separation", 8);
         frame.AddChild(row);
-        VBoxContainer portrait = new() { MouseFilter = MouseFilterEnum.Ignore };
-        portrait.AddChild(new CharacterPreview(speaker.Look, 1f));
-        row.AddChild(portrait);
+        VBoxContainer side = new() { MouseFilter = MouseFilterEnum.Ignore };
+        side.AddThemeConstantOverride("separation", 4);
+        side.AddChild(new PanelPortrait(speaker.Look, new Vector2(NpcPanelLayout.PortraitWidth, 66f), 1.5f));
+        side.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
+        leaveButton = UiKit.Button("Leave", () => this.leave(), (int)NpcPanelLayout.PortraitWidth, 20);
+        UiKit.SetSize(leaveButton, 11);
+        side.AddChild(leaveButton);
+        row.AddChild(side);
         VBoxContainer column = new() { MouseFilter = MouseFilterEnum.Ignore };
         column.AddThemeConstantOverride("separation", 3);
         row.AddChild(column);
-        HBoxContainer header = new() { MouseFilter = MouseFilterEnum.Ignore };
         header.AddThemeConstantOverride("separation", 6);
         name = UiKit.Label(speaker.Name, 14, UiKit.Accent, true);
-        title = UiKit.Label(speaker.Title, 11, UiKit.Muted);
+        title = UiKit.Label(speaker.Title, 10, UiKit.Muted);
         header.AddChild(name);
         header.AddChild(title);
+        string cue = PanelText.Cue(session.Visits, session.Trust);
+        if (cue.Length > 0)
+        {
+            header.AddChild(UiKit.Label(cue, 9, MenuTheme.Faint));
+        }
+
         if (GameSettings.Current.ShowKeyHints)
         {
-            // The hint takes the spare room and is drawn whole or not at all (it keeps its place so the Leave button stays at the right) when the box is too narrow for it, so it never widens the box or shows half of itself.
+            // The hint takes the spare room and is drawn whole or not at all (it keeps its place so the header never changes height) when the box is too narrow for it, so it never widens the box or shows half of itself.
             hint = UiKit.Label($"{KeyBindings.Label(GameInput.Interact)} next    1 to 5 choose    Esc leave", 10, MenuTheme.Faint, false, HorizontalAlignment.Right);
             hint.ClipText = true;
             hint.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             hintWidth = hint.GetThemeFont("font").GetStringSize(hint.Text, HorizontalAlignment.Left, -1, hint.GetThemeFontSize("font_size")).X;
             header.AddChild(hint);
         }
-        else
-        {
-            header.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill, MouseFilter = MouseFilterEnum.Ignore });
-        }
 
-        leaveButton = UiKit.Button("Leave", () => this.leave(), 48, 18);
-        header.AddChild(leaveButton);
         column.AddChild(header);
+        speech.AddThemeStyleboxOverride("panel", MenuTheme.PaperBox(6));
         text.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         text.CustomMinimumSize = new Vector2(widestText, 46);
-        column.AddChild(text);
+        speech.AddChild(text);
+        column.AddChild(speech);
+        caret.Draw += () => caret.DrawColoredPolygon([new Vector2(0f, 0f), new Vector2(8f, 0f), new Vector2(4f, 6f)], MenuTheme.Brass);
+        speech.AddChild(caret);
+        caret.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+        caret.SizeFlagsVertical = SizeFlags.ShrinkEnd;
         options.AddThemeConstantOverride("separation", 0);
         column.AddChild(options);
         Refresh();
@@ -102,6 +126,9 @@ public sealed partial class DialoguePanel : Control
     /// <summary>Gets the index of the highlighted choice.</summary>
     public int Highlight => highlight;
 
+    /// <summary>Gets the frame, for audits.</summary>
+    public Control Frame => frame;
+
     /// <summary>Gets where the box is drawn on the screen, in base canvas units.</summary>
     public Rect2 ShownRect
     {
@@ -111,6 +138,17 @@ public sealed partial class DialoguePanel : Control
             Vector2 a = transform * Vector2.Zero;
             Vector2 b = transform * frame.Size;
             return new Rect2(a, b - a);
+        }
+    }
+
+    /// <summary>Hides the box while a panel of the speaker is open over the talk, or shows it again.</summary>
+    public void Cover(bool on)
+    {
+        covered = on;
+        Visible = !on;
+        if (!on)
+        {
+            Refresh();
         }
     }
 
@@ -154,12 +192,19 @@ public sealed partial class DialoguePanel : Control
 
     public override void _Process(double delta)
     {
+        if (covered)
+        {
+            return;
+        }
+
+        clock += (float)delta;
         if (Typing)
         {
             typed += (float)delta;
             Apply();
         }
 
+        caret.Modulate = new Color(1f, 1f, 1f, Typing ? 0f : 0.5f + (0.5f * MathF.Sin(clock * 5f)));
         Control? parent = GetParentOrNull<Control>();
         if (parent == null || parent.Size.X <= 0f)
         {
@@ -179,18 +224,24 @@ public sealed partial class DialoguePanel : Control
 
         if (hint != null)
         {
-            float spare = text.CustomMinimumSize.X - name.GetMinimumSize().X - title.GetMinimumSize().X - leaveButton.GetCombinedMinimumSize().X - 18f;
+            float spare = text.CustomMinimumSize.X - name.GetMinimumSize().X - title.GetMinimumSize().X - 24f;
             hint.Modulate = new Color(1f, 1f, 1f, spare >= hintWidth + 4f ? 1f : 0f);
         }
 
-        float scale = Math.Clamp(Math.Min((screen.X - (margin * 2f)) / size.X, screen.Y * 0.66f / size.Y), 0.5f, 1f);
+        float scale = DialogueLayout.BoxScale(screen, size, margin);
+        slide = Mathf.MoveToward(slide, 0f, (float)delta * 90f);
         frame.Size = size;
         frame.Scale = new Vector2(scale, scale);
-        frame.Position = new Vector2(MathF.Round((screen.X - (size.X * scale)) / 2f), MathF.Round(screen.Y - (size.Y * scale) - margin));
+        frame.Position = DialogueLayout.BoxPosition(screen, size * scale, margin) + new Vector2(0f, MathF.Round(slide));
     }
 
     public override void _Input(InputEvent @event)
     {
+        if (covered)
+        {
+            return;
+        }
+
         if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click && Typing && ShownRect.HasPoint(click.GlobalPosition))
         {
             Skip();
@@ -263,49 +314,59 @@ public sealed partial class DialoguePanel : Control
         }
     }
 
-    private Button OptionRow(int index, DialogueOption option)
+    private PickRow OptionRow(int index, DialogueOption option)
     {
-        string label = option.IsMore ? $"{index + 1}  More..." : $"{index + 1}  {option.Text}";
-        if (option.Reason != null)
+        bool lit = index == highlight && !hidden;
+        int position = index;
+        PickRow row = new(false, 2)
         {
-            label += $"  ({option.Reason})";
+            Enabled = option.Enabled && !hidden,
+            Lit = lit,
+            Clicked = () => Pick(position),
+            Use = () => Pick(position),
+            MouseFilter = hidden ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop,
+            Hovered = () =>
+            {
+                if (highlight != position && !Typing)
+                {
+                    highlight = position;
+                    BuildOptions();
+                }
+            },
+        };
+        HBoxContainer line = new() { MouseFilter = MouseFilterEnum.Ignore };
+        line.AddThemeConstantOverride("separation", 5);
+        row.AddChild(line);
+        line.AddChild(option.IsMore ? PanelParts.Glyph("star", 14f) : PanelParts.Badge(index + 1, lit, option.Enabled));
+        VBoxContainer words = new() { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(40f, 0f) };
+        words.AddThemeConstantOverride("separation", 0);
+        string label = option.IsMore ? $"More...  ({session.Page + 1} of {session.Pages})" : option.Display;
+        Label choice = UiKit.Label(label, 12, option.IsMore ? MenuTheme.Muted : !option.Enabled ? MenuTheme.Faint : lit ? UiKit.Accent : UiKit.Text);
+        choice.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        choice.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        choice.CustomMinimumSize = new Vector2(40f, 0f);
+        words.AddChild(choice);
+        if (option.Reason != null && !option.Enabled)
+        {
+            Label reason = UiKit.Label(option.Reason, 9, MenuTheme.Faint);
+            reason.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            reason.CustomMinimumSize = new Vector2(40f, 0f);
+            words.AddChild(reason);
         }
 
-        Button row = new()
+        line.AddChild(words);
+        if (option.Price.Count > 0)
         {
-            Text = label,
-            Flat = true,
-            Alignment = HorizontalAlignment.Left,
-            FocusMode = FocusModeEnum.None,
-            Disabled = !option.Enabled,
-            AutowrapMode = TextServer.AutowrapMode.WordSmart,
-            CustomMinimumSize = new Vector2(0, 15),
-            MouseFilter = hidden ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop,
-            MouseDefaultCursorShape = CursorShape.PointingHand,
-        };
-        UiKit.SetSize(row, 12);
-        bool lit = index == highlight && !hidden;
-        row.AddThemeColorOverride("font_color", lit ? UiKit.Accent : UiKit.Text);
-        row.AddThemeColorOverride("font_hover_color", UiKit.Accent);
-        row.AddThemeColorOverride("font_pressed_color", UiKit.Accent);
-        row.AddThemeColorOverride("font_disabled_color", MenuTheme.Faint);
-        StyleBoxFlat shade = UiKit.Box(new Color(0.95f, 0.76f, 0.43f, 0.14f), new Color(0, 0, 0, 0), 0, 2, 2);
-        StyleBoxEmpty none = new();
-        row.AddThemeStyleboxOverride("normal", lit ? shade : none);
-        row.AddThemeStyleboxOverride("hover", shade);
-        row.AddThemeStyleboxOverride("pressed", shade);
-        row.AddThemeStyleboxOverride("disabled", none);
-        row.AddThemeStyleboxOverride("focus", none);
-        int position = index;
-        row.Pressed += () => Pick(position);
-        row.MouseEntered += () =>
-        {
-            if (highlight != position && !Typing)
+            HBoxContainer chips = new() { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsVertical = SizeFlags.ShrinkCenter };
+            chips.AddThemeConstantOverride("separation", 4);
+            foreach (ItemAmount cost in option.Price)
             {
-                highlight = position;
-                BuildOptions();
+                chips.AddChild(PanelParts.Chip(cost.Item, cost.Count, session.Count(cost.Item), true));
             }
-        };
+
+            line.AddChild(chips);
+        }
+
         return row;
     }
 }

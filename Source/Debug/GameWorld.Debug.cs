@@ -123,6 +123,16 @@ public partial class GameWorld
         }
     }
 
+    /// <summary>Sets the health of the local player to a share of the most, and makes them sick when asked, for automated runs.</summary>
+    public void DebugWound(float fraction, bool sick)
+    {
+        Local.Health = MaxHealthNow * Math.Clamp(fraction, 0.05f, 1f);
+        if (sick)
+        {
+            Illness.Sicken(IllnessRules.SickSeconds);
+        }
+    }
+
     /// <summary>Gives the local player items, for automated runs.</summary>
     public void DebugGive(string id, int count)
     {

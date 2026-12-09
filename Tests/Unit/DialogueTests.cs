@@ -392,6 +392,8 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
 
         public void OpenTrade() => Calls.Add("trade");
 
+        public void OpenPanel(PanelKind kind, IReadOnlyList<string> nodes) => Calls.Add($"panel {kind} {string.Join(',', nodes)}");
+
         public void OpenBoard() => Calls.Add("board");
 
         public void AskRequest(int speaker) => Calls.Add($"ask {speaker}");
@@ -437,8 +439,8 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
         [
             "give 7 bar 2", "take beans 1", "take scrap 4", "give 7 bandage 1", "xp Medicine 5", "heal 10", "trust 7 1", "rep 1", "flag friend.7", "recruit 7", "trade", "board", "ask 7", "reveal loot", "hint search", "role 7 Guard", "hold True",
         ]);
-        closes.Count(c => c).ShouldBe(2);
-        closes[9].ShouldBeTrue();
+        closes.Count(c => c).ShouldBe(1);
+        closes[9].ShouldBeFalse();
         closes[10].ShouldBeTrue();
     }
 
@@ -636,7 +638,10 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
                 }
             }
 
-            tree.Nodes.Select(n => n.Id).Except(visited.Select(v => v.Split(':')[0])).ShouldBeEmpty($"{tree.Id} nodes never reached in play with everything unlocked");
+            // A panel lists the choices of its nodes instead of the talk walking through them.
+            HashSet<string> listed = [.. tree.Nodes.SelectMany(n => n.Choices).SelectMany(c => c.Effects).Where(e => e.Kind is DialogueEffectKind.OpenPanel or DialogueEffectKind.OpenTrade).SelectMany(e => e.Arg2.Split(',', StringSplitOptions.RemoveEmptyEntries))];
+            listed.UnionWith(listed.SelectMany(id => tree.Find(id)!.Choices).Where(c => c.Next != null).Select(c => c.Next!).ToList());
+            tree.Nodes.Select(n => n.Id).Except(visited.Select(v => v.Split(':')[0])).Except(listed).ShouldBeEmpty($"{tree.Id} nodes never reached in play with everything unlocked");
         }
     }
 
@@ -704,13 +709,14 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
         session.Begin().ShouldBe([Fx.Flag("trader.met")]);
         session.Options[0].Text.ShouldBe("Show me your goods.");
         session.Choose(0).ShouldBe([Fx.OpenTrade()]);
-        session.Ended.ShouldBeTrue();
-        DialogueSession haggle = new(tree, Context(trader) with { Bag = new Dictionary<string, int> { ["scrap"] = 4 } });
-        Go(haggle, "Can we haggle?");
-        haggle.Options[0].Enabled.ShouldBeTrue();
-        haggle.Options[1].Enabled.ShouldBeFalse();
-        haggle.Options[1].Reason.ShouldNotBeNullOrEmpty();
-        haggle.Choose(0).ShouldBe([Fx.Swap("scrap", 4, "bandage", 1)]);
+        session.Ended.ShouldBeFalse("the trade panel opens over the talk, which goes on at the hub");
+        session.Node.Id.ShouldBe("hub");
+        ServiceBoard swaps = new(tree, PanelKind.Shop, [Fx.TradeSwapsNode], Context(trader) with { Bag = new Dictionary<string, int> { ["scrap"] = 4 } });
+        swaps.Entries[0].Enabled.ShouldBeTrue();
+        swaps.Entries[1].Enabled.ShouldBeFalse();
+        swaps.Entries[1].Reason.ShouldNotBeNullOrEmpty();
+        swaps.Take(1).ShouldBeEmpty();
+        swaps.Take(0).ShouldBe([Fx.Swap("scrap", 4, "bandage", 1)]);
         DialogueSession stock = new(tree, Context(trader) with { Vars = new Dictionary<string, string> { ["sells"] = "food", ["buys"] = "materials" } });
         Go(stock, "What are you buying and selling?");
         stock.Text.ShouldContain("food");

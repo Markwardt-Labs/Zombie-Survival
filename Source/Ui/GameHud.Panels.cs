@@ -3,17 +3,23 @@ namespace Markwardt.ZombieSurvival;
 public partial class GameHud
 {
     /// <summary>Gets how many pixels taller the open panel wants to be than the screen, or zero.</summary>
-    public float PanelOverflow => menu != null ? 0f : openPanel?.Overflow ?? 0f;
+    public float PanelOverflow => menu != null || npcPanel != null ? 0f : openPanel?.Overflow ?? 0f;
 
     /// <summary>Gets the scale the open modal panel is drawn at, or one when there is none.</summary>
-    public float PanelScale => menu != null ? 1f : openPanel?.FrameScale ?? 1f;
+    public float PanelScale => menu != null ? 1f : npcPanel?.FrameScale ?? openPanel?.FrameScale ?? 1f;
 
     /// <summary>Gets where the open panel is drawn on the screen, or an empty rectangle.</summary>
-    public Rect2 PanelRect => menu?.ShownRect ?? openPanel?.ShownRect ?? new Rect2();
+    public Rect2 PanelRect => menu?.ShownRect ?? npcPanel?.ShownRect ?? openPanel?.ShownRect ?? new Rect2();
 
     /// <summary>Opens or closes the pause menu, or closes whatever panel is open.</summary>
     public void TogglePause()
     {
+        if (npcPanel != null)
+        {
+            world.CloseNpcPanel();
+            return;
+        }
+
         if (dialogue != null)
         {
             world.EndTalk(null);

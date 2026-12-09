@@ -6,6 +6,8 @@ public partial class GameWorld
 
     private float locationTimer;
 
+    private bool quietLearning;
+
     private float neighbourTimer;
 
     /// <summary>Gets what the local player knows of the locations that have to be found, the pity of their searches and the location the compass points at.</summary>
@@ -95,7 +97,7 @@ public partial class GameWorld
     /// <summary>Tells the local player a location the host already checked and drew for them.</summary>
     private bool Remember(LocationId id)
     {
-        if (!Locations.Add(id))
+        if (!Locations.Discover(id))
         {
             return false;
         }
@@ -114,7 +116,20 @@ public partial class GameWorld
     }
 
     private void InitLocations()
-        => LocationIndex = new LocationDirectory(City, Encounters, SpecialistEncounters, Places);
+    {
+        LocationIndex = new LocationDirectory(City, Encounters, SpecialistEncounters, Places);
+        Locations.Discovered -= AnnounceLocation;
+        Locations.Discovered += AnnounceLocation;
+    }
+
+    // The one place where a location becomes newly known for the local player: the interface says so once. Nothing is said for what is loaded, for automated runs that learn everything, or for what other players find.
+    private void AnnounceLocation(LocationId id)
+    {
+        if (!quietLearning && LocationIndex.Find(id) is { } info)
+        {
+            Hud.AnnounceLocation(info);
+        }
+    }
 
     private void LoadLocations(PlayerSave? saved)
         => Locations.Load(saved == null ? null : saved.Locations ?? MigratedLocations(saved));
@@ -286,10 +301,13 @@ public partial class GameWorld
     /// <summary>Learns every location the tier allows for the local player, for automated runs. Nothing past the tier is learned.</summary>
     public void DebugLearnAll()
     {
+        quietLearning = true;
         foreach (LocationInfo info in LocationIndex.All.Where(i => i.Id.Kind != LocationKind.Survivor))
         {
             Learn(info.Id);
         }
+
+        quietLearning = false;
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

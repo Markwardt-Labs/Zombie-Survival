@@ -7,6 +7,9 @@ public sealed class LocationBook
 
     private readonly HashSet<LocationId> set = [];
 
+    /// <summary>Raised once for every location the player comes across in play with <see cref="Discover"/>, never for one that is loaded, merged or known already. It is how the interface tells the player.</summary>
+    public event Action<LocationId>? Discovered;
+
     /// <summary>Gets a number that changes whenever something was found or tracked, so menus can redraw.</summary>
     public int Version { get; private set; }
 
@@ -33,6 +36,18 @@ public sealed class LocationBook
 
         known.Add(id);
         Version++;
+        return true;
+    }
+
+    /// <summary>Learns a location the player came across in play and raises <see cref="Discovered"/> when it was new. Returns false when it was known already or is a kind that is not stored.</summary>
+    public bool Discover(LocationId id)
+    {
+        if (!Add(id))
+        {
+            return false;
+        }
+
+        Discovered?.Invoke(id);
         return true;
     }
 

@@ -30,7 +30,7 @@ public enum DialogueEffectKind
     /// <summary>Recruits the speaker, paying what they ask for.</summary>
     Recruit,
 
-    /// <summary>Opens the trade panel of the trader and ends the talk.</summary>
+    /// <summary>Opens the trade panel of the trader over the talk.</summary>
     OpenTrade,
 
     /// <summary>Opens the contract board and ends the talk.</summary>
@@ -77,6 +77,9 @@ public enum DialogueEffectKind
 
     /// <summary>Heals and feeds the dog that walks with the player.</summary>
     Care,
+
+    /// <summary>Opens a shop, craft or services panel over the talk, listing the choices of some nodes of the tree as rows.</summary>
+    OpenPanel,
 }
 
 /// <summary>One effect of a choice or a node: what it is and its arguments.</summary>
@@ -93,7 +96,7 @@ public sealed record DialogueEffect(DialogueEffectKind Kind, string Arg = "", in
 
     /// <summary>Gets whether the effect ends the talk.</summary>
     public bool Closes
-        => Kind is DialogueEffectKind.OpenTrade or DialogueEffectKind.OpenBoard;
+        => Kind is DialogueEffectKind.OpenBoard;
 
     /// <summary>Writes the arguments as the text sent with the effect name.</summary>
     public string Encode()
@@ -116,6 +119,9 @@ public sealed record DialogueEffect(DialogueEffectKind Kind, string Arg = "", in
 /// <summary>Short ways to write the effects of a dialogue.</summary>
 public static class Fx
 {
+    /// <summary>The node of the trader tree whose swaps the trade panel lists beside the deals of the stall.</summary>
+    public static readonly string TradeSwapsNode = "swaps";
+
     /// <summary>Gives items.</summary>
     public static DialogueEffect Give(string item, int count = 1)
         => new(DialogueEffectKind.Give, item, count);
@@ -152,9 +158,10 @@ public static class Fx
     public static DialogueEffect Recruit()
         => new(DialogueEffectKind.Recruit);
 
-    /// <summary>Opens the trade panel.</summary>
+    /// <summary>Opens the trade panel over the talk.</summary>
     public static DialogueEffect OpenTrade()
-        => new(DialogueEffectKind.OpenTrade);
+        => new(DialogueEffectKind.OpenTrade, string.Empty, 0, TradeSwapsNode);
+
 
     /// <summary>Opens the contract board.</summary>
     public static DialogueEffect OpenBoard()
@@ -215,6 +222,10 @@ public static class Fx
     /// <summary>Heals and feeds the dog of the player.</summary>
     public static DialogueEffect Care()
         => new(DialogueEffectKind.Care);
+
+    /// <summary>Opens a panel over the talk that lists the action choices of the given nodes as rows.</summary>
+    public static DialogueEffect OpenPanel(PanelKind kind, params string[] nodes)
+        => new(DialogueEffectKind.OpenPanel, kind.ToString(), 0, string.Join(',', nodes));
 }
 
 /// <summary>What the dialogue effects act on. The game implements it with the host authoritative paths, tests with a recording fake.</summary>
@@ -291,6 +302,9 @@ public interface IDialogueHost
 
     /// <summary>Heals and feeds the dog of the local player.</summary>
     void CareForDog();
+
+    /// <summary>Opens a panel over the talk for the action choices of some nodes of the tree.</summary>
+    void OpenPanel(PanelKind kind, IReadOnlyList<string> nodes);
 }
 
 /// <summary>Runs dialogue effects on a host.</summary>
@@ -388,6 +402,13 @@ public static class DialogueEffects
                 break;
             case DialogueEffectKind.Care:
                 host.CareForDog();
+                break;
+            case DialogueEffectKind.OpenPanel:
+                if (Enum.TryParse(effect.Arg, out PanelKind panel))
+                {
+                    host.OpenPanel(panel, effect.Arg2.Split(',', StringSplitOptions.RemoveEmptyEntries));
+                }
+
                 break;
         }
 

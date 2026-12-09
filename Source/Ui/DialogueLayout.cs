@@ -6,4 +6,12 @@ public static class DialogueLayout
     /// <summary>Returns the width of the text column: as wide as the room allows once the portrait and borders (<paramref name="chrome"/>) are taken out, never above the widest or below the narrowest.</summary>
     public static float TextWidth(float room, float chrome, float widest, float narrowest)
         => MathF.Floor(Math.Clamp(room - chrome, narrowest, widest));
+
+    /// <summary>Returns the scale a conversation box is drawn at so it fits the interface: one when it fits, otherwise the smaller of what the width and two thirds of the height allow, never under half.</summary>
+    public static float BoxScale(Vector2 screen, Vector2 size, float margin)
+        => Math.Clamp(Math.Min((screen.X - (margin * 2f)) / Math.Max(1f, size.X), screen.Y * 0.66f / Math.Max(1f, size.Y)), 0.5f, 1f);
+
+    /// <summary>Returns where the box of a scaled size sits: centred at the bottom of the interface, a margin above its edge, in whole pixels.</summary>
+    public static Vector2 BoxPosition(Vector2 screen, Vector2 shown, float margin)
+        => new(MathF.Round((screen.X - shown.X) / 2f), MathF.Round(screen.Y - shown.Y - margin));
 }

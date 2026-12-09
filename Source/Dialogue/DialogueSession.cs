@@ -5,7 +5,22 @@ namespace Markwardt.ZombieSurvival;
 /// <param name="Enabled">Whether the choice can be taken.</param>
 /// <param name="Reason">The short reason shown beside a dimmed choice, or null.</param>
 /// <param name="IsMore">Whether the choice only shows the next page of choices.</param>
-public sealed record DialogueOption(string Text, bool Enabled, string? Reason, bool IsMore = false);
+/// <param name="Costs">What taking the choice takes from the bag, to show as items.</param>
+public sealed record DialogueOption(string Text, bool Enabled, string? Reason, bool IsMore = false, IReadOnlyList<ItemAmount>? Costs = null)
+{
+    /// <summary>Gets what the choice takes from the bag, empty when it takes nothing.</summary>
+    public IReadOnlyList<ItemAmount> Price { get; } = Costs ?? [];
+
+    /// <summary>Gets the words to show: the text without the cost in brackets when the cost is shown as items.</summary>
+    public string Display
+    {
+        get
+        {
+            int open = Text.LastIndexOf(" (", StringComparison.Ordinal);
+            return Price.Count > 0 && open > 0 && Text.EndsWith(')') ? Text[..open] : Text;
+        }
+    }
+}
 
 /// <summary>A running conversation: the tree, the node the talk is at, what is said there and which choices are shown. It has no engine state; the game feeds it a context and runs the effects it returns.</summary>
 public sealed class DialogueSession
@@ -37,6 +52,22 @@ public sealed class DialogueSession
 
     /// <summary>Gets the number that picks among alternative lines; it is fixed for the whole talk.</summary>
     public int Variation { get; }
+
+    /// <summary>Gets how much the speaker trusts the players now, from 0 to <see cref="DialogueState.MaxTrust"/>.</summary>
+    public int Trust => context.Trust;
+
+    /// <summary>Gets how many times the players talked to the speaker before this talk.</summary>
+    public int Visits => context.Visits;
+
+    /// <summary>Gets the page of choices that is showing, from zero.</summary>
+    public int Page => page;
+
+    /// <summary>Gets how many pages of choices the node has.</summary>
+    public int Pages => PageCount;
+
+    /// <summary>Returns how many of an item the player holds, for the costs shown beside choices.</summary>
+    public int Count(string item)
+        => context.Count(item);
 
     /// <summary>Gets what the speaker says at the node.</summary>
     public string Text { get; private set; } = string.Empty;
@@ -126,7 +157,7 @@ public sealed class DialogueSession
         foreach (DialogueChoice choice in visible.Skip(page * PageCapacity).Take(PageCapacity))
         {
             bool open = choice.Needs == null || choice.Needs(context);
-            options.Add(new DialogueOption(DialogueText.Fill(choice.Text, context), open, open || choice.Why == null ? null : DialogueText.Fill(choice.Why, context)));
+            options.Add(new DialogueOption(DialogueText.Fill(choice.Text, context), open, open || choice.Why == null ? null : DialogueText.Fill(choice.Why, context), false, ServiceBoard.CostsOf(choice.Effects.Where(e => e.Kind is DialogueEffectKind.Take or DialogueEffectKind.Swap))));
         }
 
         if (visible.Count > PageSize)

@@ -84,6 +84,46 @@ public class UiFitTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void TheLocationNoteStaysClearOfTheToolbarAndTheRightColumnAtEveryShapeAndScale()
+    {
+        foreach (Vector2 window in windows)
+        {
+            foreach (float setting in settings)
+            {
+                Vector2 logical = LogicalOf(window, setting);
+                float width = LocationNoticeLayout.Width(logical.X);
+                width.ShouldBeGreaterThanOrEqualTo(LocationNoticeLayout.MinWidth, $"{window} {setting}");
+                (LocationNoticeLayout.Left + width).ShouldBeLessThanOrEqualTo(logical.X - LocationNoticeLayout.RightColumn, $"{window} {setting}");
+                LocationNoticeLayout.Top.ShouldBeGreaterThanOrEqualTo(HudLayout.CompassTop, $"{window} {setting}");
+                LocationNoticeLayout.NameWidth(width).ShouldBeGreaterThan(60f, $"{window} {setting}");
+            }
+        }
+    }
+
+    [Test]
+    public void ALongLocationNameClipsInsteadOfWideningTheNote()
+    {
+        LocationNoticeView view = new();
+        try
+        {
+            foreach (Vector2 window in windows)
+            {
+                foreach (float setting in settings)
+                {
+                    float interfaceWidth = LogicalOf(window, setting).X;
+                    view.Present(new LocationNotice(LocationKind.Place, LocationNotice.One, "The Reverend Mother Josephine Memorial Hospital Annex"), interfaceWidth);
+                    view.GetCombinedMinimumSize().X.ShouldBeLessThanOrEqualTo(LocationNoticeLayout.Width(interfaceWidth) + 0.5f, $"{window} {setting}");
+                    view.MouseFilter.ShouldBe(Control.MouseFilterEnum.Ignore);
+                }
+            }
+        }
+        finally
+        {
+            view.Free();
+        }
+    }
+
+    [Test]
     public void FixedWidthsShrinkToWhatThePageHas()
     {
         MenuMetrics.PageWidth = 300f;

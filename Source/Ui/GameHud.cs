@@ -90,17 +90,19 @@ public sealed partial class GameHud : InterfaceLayer
         BuildBottom();
         BuildCompass();
         BuildStory();
+        BuildNotices();
         BuildOverlays();
     }
 
     /// <summary>Gets whether a modal panel is showing.</summary>
-    public bool AnyPanelOpen => openPanel != null || menu != null || endingScreen != null || dialogue != null;
+    public bool AnyPanelOpen => openPanel != null || menu != null || endingScreen != null || dialogue != null || npcPanel != null;
 
     public override void _Process(double delta)
     {
         base._Process(delta);
         float dt = (float)delta;
         FitPicture();
+        UpdateNotices(dt);
         if (bloodMaterial != null && !Mathf.IsEqualApprox(bloodAmount, bloodTarget))
         {
             bloodAmount = Mathf.MoveToward(bloodAmount, bloodTarget, dt * 0.6f);
@@ -271,6 +273,12 @@ public sealed partial class GameHud : InterfaceLayer
     {
         RefreshHotbar(bag);
         openPanel?.Refresh();
+        if (npcPanel != null)
+        {
+            world.RefreshService();
+            npcPanel.Refresh();
+        }
+
         RefreshMenuForBag();
     }
 

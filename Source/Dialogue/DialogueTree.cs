@@ -75,7 +75,7 @@ public sealed class DialogueTree
     public DialogueNode? Find(string id)
         => nodes.GetValueOrDefault(id);
 
-    /// <summary>Returns the ids of the nodes that can be reached from the start.</summary>
+    /// <summary>Returns the ids of the nodes that can be reached from the start, through choices and through the nodes a panel lists.</summary>
     public HashSet<string> Reachable()
     {
         HashSet<string> seen = [];
@@ -91,14 +91,34 @@ public sealed class DialogueTree
         {
             foreach (DialogueChoice choice in nodes[open.Dequeue()].Choices)
             {
-                if (choice.Next != null && nodes.ContainsKey(choice.Next) && seen.Add(choice.Next))
+                foreach (string target in Targets(choice))
                 {
-                    open.Enqueue(choice.Next);
+                    if (nodes.ContainsKey(target) && seen.Add(target))
+                    {
+                        open.Enqueue(target);
+                    }
                 }
             }
         }
 
         return seen;
+    }
+
+    private static IEnumerable<string> Targets(DialogueChoice choice)
+    {
+        if (choice.Next != null)
+        {
+            yield return choice.Next;
+        }
+
+        // A panel lists the choices of its nodes, so they are reached through the choice that opens it.
+        foreach (DialogueEffect effect in choice.Effects.Where(e => e.Kind is DialogueEffectKind.OpenPanel or DialogueEffectKind.OpenTrade))
+        {
+            foreach (string node in effect.Arg2.Split(',', StringSplitOptions.RemoveEmptyEntries))
+            {
+                yield return node;
+            }
+        }
     }
 
     /// <summary>Returns what is wrong with the tree, or an empty list when it is sound: a missing start, a choice that leads nowhere, a node nobody can reach, a node with no line that is always sayable, a node with no choice that is always listed (a dead end), or no way to end the talk.</summary>
@@ -125,9 +145,9 @@ public sealed class DialogueTree
 
             foreach (DialogueChoice choice in node.Choices)
             {
-                if (choice.Next != null && !nodes.ContainsKey(choice.Next))
+                foreach (string target in Targets(choice).Where(t => !nodes.ContainsKey(t)))
                 {
-                    problems.Add($"{Id}/{node.Id}: choice '{choice.Text}' leads to missing node {choice.Next}");
+                    problems.Add($"{Id}/{node.Id}: choice '{choice.Text}' leads to missing node {target}");
                 }
             }
         }

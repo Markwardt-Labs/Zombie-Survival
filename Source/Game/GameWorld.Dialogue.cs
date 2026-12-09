@@ -134,6 +134,8 @@ public partial class GameWorld
 
         talk.End();
         talk = null;
+        serviceBoard = null;
+        serviceReply = string.Empty;
         Local.Busy = false;
         Hud.CloseDialogue();
         if (line != null && talkFigure != null && GodotObject.IsInstanceValid(talkFigure) && GameSettings.Current.Barks)
@@ -632,7 +634,10 @@ public partial class GameWorld
         }
 
         public void OpenTrade()
-            => world.afterTalk = world.Hud.OpenTrade;
+            => world.OpenTradePanel();
+
+        public void OpenPanel(PanelKind kind, IReadOnlyList<string> nodes)
+            => world.OpenServicePanel(kind, nodes);
 
         public void OpenBoard()
             => world.afterTalk = world.Hud.OpenContracts;

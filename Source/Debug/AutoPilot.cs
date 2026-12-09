@@ -474,6 +474,9 @@ public sealed partial class AutoPilot : Node
             case "talk":
                 await Talk(world);
                 break;
+            case "dialogueui":
+                await DialogueUi(world);
+                break;
             case "places":
                 await Places(world);
                 break;

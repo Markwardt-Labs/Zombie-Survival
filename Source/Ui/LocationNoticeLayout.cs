@@ -1,0 +1,37 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>Pure placement of the note about a new location: top left, under the toolbar and clear of the right column with the compass.</summary>
+public static class LocationNoticeLayout
+{
+    /// <summary>The left edge of the note.</summary>
+    public static readonly float Left = 8f;
+
+    /// <summary>The top of the note, which is under the toolbar and its row.</summary>
+    public static readonly float Top = 30f;
+
+    /// <summary>The widest the note gets.</summary>
+    public static readonly float MaxWidth = 170f;
+
+    /// <summary>The narrowest the note gets, below which names clip.</summary>
+    public static readonly float MinWidth = 110f;
+
+    /// <summary>The width at the right edge of the interface that the other players, the party and the compass use.</summary>
+    public static readonly float RightColumn = 160f;
+
+    /// <summary>The space inside the frame on each side.</summary>
+    public static readonly float Margin = 5f;
+
+    /// <summary>The width of the kind icon.</summary>
+    public static readonly float IconWidth = 16f;
+
+    /// <summary>The space between the icon and the text.</summary>
+    public static readonly float Gap = 5f;
+
+    /// <summary>Returns the width of the note for an interface of a given width in its own units, so it never reaches the right column.</summary>
+    public static float Width(float interfaceWidth)
+        => Math.Clamp(interfaceWidth - Left - RightColumn, MinWidth, MaxWidth);
+
+    /// <summary>Returns the width the name has: what is left of the note after the frame, the icon and the gap. Longer names clip.</summary>
+    public static float NameWidth(float width)
+        => width - (2f * Margin) - IconWidth - Gap;
+}

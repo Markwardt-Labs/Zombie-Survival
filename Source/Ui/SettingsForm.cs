@@ -81,6 +81,7 @@ public sealed partial class SettingsForm : VBoxContainer
         Heading("Gameplay");
         body.AddChild(UiKit.Check("Show key hints", settings.ShowKeyHints, value => Change(settings, () => settings.ShowKeyHints = value)));
         body.AddChild(UiKit.Check("Speech bubbles", settings.Barks, value => Change(settings, () => settings.Barks = value)));
+        body.AddChild(UiKit.Check("Location notices", settings.LocationNotices, value => Change(settings, () => settings.LocationNotices = value)));
         body.AddChild(DialogueSpeedRow(settings));
         controlsHeading = Heading("Controls");
         body.AddChild(new KeyBindingsForm());

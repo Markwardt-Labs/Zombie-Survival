@@ -105,7 +105,7 @@ internal static partial class DialogueModules
         b.Node("bye")
             .Say(voice.Bye)
             .Choice("Leave", null);
-        return b.Build();
+        return PanelLinks.Apply(b.Build());
     }
 
     private static string ClosedLine(SpecialLocation location)

@@ -478,6 +478,8 @@ public class PlaceTests(Node testScene) : TestClass(testScene)
 
         public void OpenTrade() => Calls.Add("trade");
 
+        public void OpenPanel(PanelKind kind, IReadOnlyList<string> nodes) => Calls.Add($"panel {kind} {string.Join(',', nodes)}");
+
         public void OpenBoard() => Calls.Add("board");
 
         public void AskRequest(int speaker) => Calls.Add($"ask {speaker}");

@@ -40,7 +40,7 @@ internal static partial class DialogueModules
                 "Welcome back. I hoped you would come by.",
                 Req.Met,
                 2)
-            .Choice("Show me your goods.", null, effects: [Fx.OpenTrade()])
+            .Choice("Show me your goods.", "hub", effects: [Fx.OpenTrade()])
             .Choice("What are you buying and selling?", "stock")
             .Choice("Can we haggle?", "haggle")
             .Choice("Heard anything useful?", "rumor", when: rumors)
@@ -54,7 +54,7 @@ internal static partial class DialogueModules
                 "What next?",
                 "Anything else? Business is booming, as you can see.",
                 "Is there something else you would like?")
-            .Choice("Show me your goods.", null, effects: [Fx.OpenTrade()])
+            .Choice("Show me your goods.", "hub", effects: [Fx.OpenTrade()])
             .Choice("What are you buying and selling?", "stock")
             .Choice("Can we haggle?", "haggle")
             .Choice("Heard anything useful?", "rumor", when: rumors)
@@ -73,11 +73,14 @@ internal static partial class DialogueModules
                 "Stall prices are fixed. I swap small goods for a fair margin.",
                 "Haggling is a sport here. I always win, but I let you play.",
                 "I cannot change the stall prices, but a few small swaps I can do.");
+        NodeBuilder swaps = b.Node("swaps").Say("Small things on the side, quietly. Every swap still asks a little more than it gives.");
         foreach ((string take, int takeCount, string give, int giveCount) in Swaps)
         {
-            haggle.Choice($"Swap {takeCount} {ItemCatalog.Get(take).Name.ToLowerInvariant()} for {giveCount} {ItemCatalog.Get(give).Name.ToLowerInvariant()}", "haggle.done", needs: Req.Has(take, takeCount), why: $"You need {takeCount} {ItemCatalog.Get(take).Name.ToLowerInvariant()}", effects: [Fx.Swap(take, takeCount, give, giveCount)]);
+            swaps.Choice($"Swap {takeCount} {ItemCatalog.Get(take).Name.ToLowerInvariant()} for {giveCount} {ItemCatalog.Get(give).Name.ToLowerInvariant()}", "haggle.done", needs: Req.Has(take, takeCount), why: $"You need {takeCount} {ItemCatalog.Get(take).Name.ToLowerInvariant()}", effects: [Fx.Swap(take, takeCount, give, giveCount)]);
         }
 
+        swaps.Choice("Back", "hub");
+        haggle.Choice("Show me the small swaps", "hub", effects: [Fx.OpenTrade()]);
         haggle.Choice("A little something for a friend?", "haggle.friend", when: Req.All(Req.Trust(2), Req.Not(Req.SpeakerFlag("bonus.{id}"))), effects: [Fx.Give("scrap", 2), Fx.Flag("bonus.{id}")])
             .Choice("Back", "hub");
         b.Node("haggle.done")
@@ -88,7 +91,7 @@ internal static partial class DialogueModules
                 "Done. A fair swap is a good swap.",
                 "Sold! I should write that down. I will not.",
                 "There you are. Thank you.")
-            .Choice("Another swap.", "haggle")
+            .Choice("Another swap.", "swaps")
             .Choice("Back", "hub");
         b.Node("haggle.friend")
             .Say("Here, take it. Do not tell the others. They will all want one.")

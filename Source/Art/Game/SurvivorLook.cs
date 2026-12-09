@@ -47,7 +47,7 @@ public sealed record SurvivorLook
     /// <summary>The first hair styles, which random survivors still draw from, so a seeded look stays what it was; the later styles (buzz cut, pompadour, afro, pigtails, braid, mullet) are reached by the editor and by the extras stream.</summary>
     private static readonly int firstHairStyles = 8;
 
-    public static readonly string[] HairStyleNames = ["Bald", "Short", "Long", "Ponytail", "Mohawk", "Curly", "Bob", "Bun", "Buzz cut", "Pompadour", "Afro", "Pigtails", "Braid", "Mullet", "Twin buns", "Dreadlocks", "Side swept", "Undercut", "Top knot", "Shag"];
+    public static readonly string[] HairStyleNames = ["Bald", "Short", "Long", "Ponytail", "Mohawk", "Curly", "Bob", "Bun", "Buzz cut", "Pompadour", "Afro", "Pigtails", "Braid", "Mullet", "Twin buns", "Dreadlocks", "Side swept", "Undercut", "Top knot", "Shag", "Pixie", "Flat top", "Bangs", "Low bun"];
 
     /// <summary>The facial hair choices: none, stubble, goatee, mustache, short beard and full beard.</summary>
     public static readonly string[] BeardNames = ["None", "Stubble", "Goatee", "Mustache", "Short beard", "Full beard"];
@@ -78,13 +78,16 @@ public sealed record SurvivorLook
     /// <summary>The highest vest id: 1 to 7 armor, 8 to 12 zombie district wear, 13 to 26 character garments (apron, leather apron, lab coat, cardigan, coveralls, robe, uniform, tracksuit, trench coat, hooded coat, shawl, scarf, tailor's tape, bar apron), 27 to 34 more (police shirt, chef jacket, mechanic coveralls, hazmat suit, janitor apron, tourist shirt, jersey, nurse tunic), 35 to 40 more (poncho, butcher apron, duster, waistcoat, oilskin slicker, knit scarf).</summary>
     public static readonly int MaxVest = 40;
 
+    /// <summary>The highest helmet id: 1 bike helmet, 2 hockey mask, 3 riot helmet, 4 gas mask, 5 hard hat, 6 pot helm, 7 wool cap, 8 sun hat, 9 bandana, 10 balaclava, 11 leather hood, 12 sallet, 13 moto helmet, 14 welding mask, 15 army helmet.</summary>
+    public static readonly int MaxHelmet = 15;
+
     /// <summary>The highest pack id: 1 backpack, 2 satchel with a bedroll, 3 peddler's frame, 4 courier bag, 5 wicker basket.</summary>
     public static readonly int MaxPack = 5;
 
     /// <summary>Gets the worn extra: 0 none, 1 goggles, 2 hard hat, 3 helmet, 4 bandana, 5 the trader's hat, 6 glasses, 7 straw hat, 8 peaked cap, 9 hood, 10 headset, 11 to 15 the work hats of zombie outfits, 16 to 20 flat cap, beret, headscarf, mariner cap and knit watch cap. It is not part of the character editor.</summary>
     public int Accessory { get; init; }
 
-    /// <summary>Gets the helmet worn over the head, from the worn armor: 0 none, 1 bike helmet, 2 hockey mask, 3 riot helmet. It is not part of the character editor or the saved appearance.</summary>
+    /// <summary>Gets the helmet worn over the head, from the worn armor: 0 none, 1 to 15 as in <see cref="MaxHelmet"/>. It is not part of the character editor or the saved appearance.</summary>
     public int Helmet { get; init; }
 
     /// <summary>Gets the vest, jacket or garment worn over the body: 0 none, 1 to 7 as in <see cref="ArmorRules"/>, 13 and up the garments of characters (see <see cref="MaxVest"/>). It is not part of the character editor or the saved appearance, and ids only ever grow so old saved looks stay valid.</summary>
@@ -181,6 +184,12 @@ public sealed record SurvivorLook
             accessory = 21 + extra.Int(0, MaxAccessory - 20);
         }
 
+        // Round ten styles come last of all, again from the same stream.
+        if (extra.Chance(0.12f))
+        {
+            style = 20 + extra.Int(0, HairStyleNames.Length - 20);
+        }
+
         return this with { Accessory = accessory, Vest = vest, Pack = pack, Skin = skin, HairColor = hair, Shirt = shirt, Pant = pants, HairStyle = style, Beard = beard };
     }
 
@@ -220,7 +229,7 @@ public sealed record SurvivorLook
             Headwear = parts[5],
             Female = parts.Length > 6 && parts[6] == 1,
             Accessory = parts.Length > 7 ? Math.Clamp(parts[7], 0, MaxAccessory) : 0,
-            Helmet = parts.Length > 9 ? Math.Clamp(parts[8], 0, 4) : 0,
+            Helmet = parts.Length > 9 ? Math.Clamp(parts[8], 0, MaxHelmet) : 0,
             Vest = parts.Length > 9 ? Math.Clamp(parts[9], 0, MaxVest) : 0,
             Pack = parts.Length > 10 ? Math.Clamp(parts[10], 0, MaxPack) : 0,
             Beard = parts.Length > 11 ? Math.Clamp(parts[11], 0, BeardNames.Length - 1) : 0,

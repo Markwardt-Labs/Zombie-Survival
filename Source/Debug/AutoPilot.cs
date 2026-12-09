@@ -242,6 +242,12 @@ public sealed partial class AutoPilot : Node
             return;
         }
 
+        if (scenario == "variety" && arguments.GetValueOrDefault("part", "gallery") != "rooms")
+        {
+            VarietyDump();
+            return;
+        }
+
         if (scenario == "landmarkgallery")
         {
             LandmarkGallery();
@@ -317,6 +323,9 @@ public sealed partial class AutoPilot : Node
                     await BaseProjectsTour(world);
                 }
 
+                break;
+            case "variety":
+                await VarietyRooms(world);
                 break;
             case "street":
                 await Street(world);
@@ -516,11 +525,17 @@ public sealed partial class AutoPilot : Node
             case "fifth":
                 await Fifth(world);
                 break;
+            case "worldobjects":
+                await WorldObjects(world);
+                break;
             case "weatherwalk":
                 await WeatherWalk(world);
                 break;
             case "cues":
                 await Cues(world);
+                break;
+            case "newsystems":
+                await NewSystems(world);
                 break;
             case "statusvisuals":
                 await StatusVisuals(world);
@@ -536,6 +551,9 @@ public sealed partial class AutoPilot : Node
                 break;
             case "basecrew":
                 await BaseCrewTour(world);
+                break;
+            case "basework":
+                await BaseWorkTour(world);
                 break;
             case "playthrough":
                 await Playthrough(world);

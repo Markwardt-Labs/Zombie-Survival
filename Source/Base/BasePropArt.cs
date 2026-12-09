@@ -124,10 +124,12 @@ public static partial class BasePropArt
     public static int Stages(BaseProp prop)
         => prop switch
         {
-            BaseProp.Stash => BaseStages.StashStages,
+            BaseProp.Stash => BaseStages.StashStages + 1,
+            BaseProp.FuelStore => BaseStages.FuelStages,
             BaseProp.Planters or BaseProp.PotatoBed or BaseProp.FarmField => BaseStages.CropStages,
             BaseProp.RainBarrel or BaseProp.RainNetwork => BaseStages.BarrelStages,
-            BaseProp.FeastTable or BaseProp.WatchPost or BaseProp.SentryBell or BaseProp.BeaconCable or BaseProp.Cot or BaseProp.Memorial or BaseProp.ColdLarder or BaseProp.Vehicle => 2,
+            BaseProp.FeastTable or BaseProp.WatchPost or BaseProp.SentryBell or BaseProp.BeaconCable or BaseProp.Cot or BaseProp.Memorial or BaseProp.ColdLarder => 2,
+            BaseProp.Vehicle => 4,
             BaseProp.GarrisonBanner => 4,
             BaseProp.Bunk => 3,
             _ => 1,
@@ -143,7 +145,15 @@ public static partial class BasePropArt
         switch (prop)
         {
             case BaseProp.Stash:
-                Stash(c, stage);
+                if (stage == BaseStages.RansackedStash)
+                {
+                    Ransacked(c);
+                }
+                else
+                {
+                    Stash(c, stage >= 4 ? stage - 3 : stage, stage >= 4);
+                }
+
                 break;
             case BaseProp.Stove:
                 Block(c, 4, h - 28, w - 8, 28, ironDark, iron);
@@ -281,12 +291,7 @@ public static partial class BasePropArt
                 c.Rect(4, h - 7, 4, 4, new Color(0.3f, 0.55f, 0.75f));
                 break;
             case BaseProp.FuelStore:
-                Block(c, 2, 6, 14, h - 6, red, red.Lightened(0.15f));
-                Block(c, 18, 8, 14, h - 8, red.Darkened(0.1f), red.Lightened(0.1f));
-                c.Rect(4, 2, 4, 5, ironDark);
-                c.Rect(20, 4, 4, 5, ironDark);
-                c.Ellipse(w - 12, 4, 12, h - 4, ironDark);
-                c.Rect(w - 12, 8, 12, 4, new Color(0.85f, 0.75f, 0.2f));
+                FuelRack(c, stage);
                 break;
             case BaseProp.DryingRack:
                 c.Rect(2, 4, 3, h - 4, woodDark);
@@ -485,7 +490,8 @@ public static partial class BasePropArt
         c.Line(x + 1, y + 1, x + w - 2, y + h - 2, woodDark, 1);
     }
 
-    private static void Stash(PixelCanvas c, int stage)
+    // With gaps the stash shows where stock was taken: the top crates are gone, the sack is slumped and a crate lies on its side with splinters and straw about.
+    private static void Stash(PixelCanvas c, int stage, bool gaps = false)
     {
         int w = c.Width;
         int h = c.Height;
@@ -498,20 +504,94 @@ public static partial class BasePropArt
         }
 
         Crate(c, 2, h - 14, 16, 14);
-        c.Ellipse(20, h - 12, 12, 12, new Color(0.62f, 0.54f, 0.38f));
-        c.Rect(23, h - 14, 6, 3, new Color(0.5f, 0.42f, 0.3f));
-        if (stage >= 2)
+        c.Ellipse(20, h - 12, 12, gaps ? 7 : 12, new Color(0.62f, 0.54f, 0.38f));
+        c.Rect(23, gaps ? h - 8 : h - 14, 6, 3, new Color(0.5f, 0.42f, 0.3f));
+        if (stage >= 2 && !gaps)
         {
             Crate(c, 8, h - 26, 16, 12);
             Crate(c, 18, h - 22, 14, 10);
         }
 
-        if (stage >= 3)
+        if (stage >= 3 && !gaps)
         {
             Barrel(c, w - 14, 2, 12, 16);
             Crate(c, 2, h - 38 > 0 ? h - 38 : 2, 14, 10);
             c.Rect(8, 2, 10, 5, cloth);
         }
+
+        if (gaps && stage >= 2)
+        {
+            Crate(c, 8, h - 26, 16, 12);
+        }
+
+        if (gaps && stage >= 3)
+        {
+            c.Rect(8, h - 29, 10, 3, cloth);
+        }
+
+        if (gaps)
+        {
+            Color straw = new(0.72f, 0.62f, 0.34f);
+            c.Rect(w - 14, h - 5, 12, 5, wood);
+            c.Rect(w - 14, h - 5, 12, 1, woodLight);
+            c.Rect(w - 12, h - 4, 5, 3, new Color(0.1f, 0.07f, 0.05f));
+            c.Line(w - 16, h - 1, w - 22, h - 3, woodDark, 1);
+            c.Line(4, h - 15, 0, h - 19, woodDark, 1);
+            c.Rect(3, h - 15, 3, 1, straw);
+            c.Rect(14, h - 1, 4, 1, straw);
+            c.Rect(19, h - 2, 3, 1, straw);
+            c.Rect(9, h - 16, 6, 1, woodDark);
+        }
+    }
+
+    // The fuel store: a drum and a rack of red cans that fills with the fuel in the stash.
+    private static void FuelRack(PixelCanvas c, int stage)
+    {
+        int w = c.Width;
+        int h = c.Height;
+        c.Rect(0, h - 2, w - 12, 2, woodDark);
+        if (stage >= 1)
+        {
+            Block(c, 2, 6, 14, h - 8, red, red.Lightened(0.15f));
+            c.Rect(4, 2, 4, 5, ironDark);
+        }
+
+        if (stage >= 2)
+        {
+            Block(c, 18, 8, 14, h - 10, red.Darkened(0.1f), red.Lightened(0.1f));
+            c.Rect(20, 4, 4, 5, ironDark);
+        }
+
+        if (stage == 0)
+        {
+            c.Rect(4, h - 6, 10, 4, new Color(0.12f, 0.09f, 0.07f, 0.8f));
+            c.Rect(20, h - 5, 6, 3, new Color(0.12f, 0.09f, 0.07f, 0.8f));
+        }
+
+        c.Ellipse(w - 12, 4, 12, h - 4, ironDark);
+        c.Rect(w - 12, 8, 12, 4, new Color(0.85f, 0.75f, 0.2f));
+    }
+
+    // A stash that raiders went through: a crate on its side with the lid off, a split sack with grain on the floor, boards and cans strewn about.
+    private static void Ransacked(PixelCanvas c)
+    {
+        int w = c.Width;
+        int h = c.Height;
+        Block(c, 1, h - 10, 18, 10, wood, woodLight);
+        c.Rect(1, h - 10, 18, 2, woodDark);
+        c.Rect(3, h - 7, 14, 5, new Color(0.1f, 0.07f, 0.05f));
+        c.Line(18, h - 11, 26, h - 4, woodLight, 2);
+        c.Line(22, h - 14, 30, h - 8, woodDark, 1);
+        c.Ellipse(20, h - 9, 13, 8, new Color(0.55f, 0.48f, 0.34f));
+        c.Rect(23, h - 6, 8, 2, new Color(0.4f, 0.34f, 0.24f));
+        for (int i = 0; i < 9; i++)
+        {
+            c.Set(Math.Min(w - 1, 8 + (i * 3)), h - 1 - (i % 2), new Color(0.78f, 0.7f, 0.46f));
+        }
+
+        c.Rect(w - 9, h - 4, 5, 4, new Color(0.5f, 0.5f, 0.52f));
+        c.Rect(w - 9, h - 4, 5, 1, new Color(0.7f, 0.7f, 0.72f));
+        c.Line(5, h - 14, 9, h - 18, woodLight, 1);
     }
 
     private static void Cot(PixelCanvas c, int variant, int stage)

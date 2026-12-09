@@ -26,6 +26,10 @@ public partial class GameWorld
     /// <summary>Gets whether a raid or the final raid is on, as far as this machine knows (the host knows by itself, others are told).</summary>
     public bool RaidVisible => FinalRaidActive || (IsHost ? RaidActive : raidOnClient);
 
+    /// <summary>Returns the street zone and door position of the base front, or null without a base.</summary>
+    public (int Zone, float DoorX)? BaseStreetFront
+        => BaseFront() is { } front ? (front.Zone, front.DoorX) : null;
+
     /// <summary>Returns where the street front of the base is: its zone, door, ends and roofline, or null without a base.</summary>
     private (int Zone, float DoorX, float Left, float Right, float RoofY)? BaseFront()
     {
@@ -68,11 +72,19 @@ public partial class GameWorld
             ZombieActor? nearest = NearestRaider(place.Zone, place.DoorX);
             foreach (DefenderActor defender in defenders.Values)
             {
-                defender.LookAt(nearest?.Position.X ?? place.DoorX + (defender.Position.X < place.DoorX ? -200f : 200f));
+                defender.LookAt(nearest?.Position.X ?? WatchX(place.DoorX, defender.Position.X));
             }
         }
 
         TickDefenseVisuals(dt, place.Zone, place.DoorX, place.Left, place.Right, place.RoofY);
+    }
+
+    // Before the raiders are in the street the guards face the side the torches come from.
+    private float WatchX(float doorX, float own)
+    {
+        int side = RaidLook.Side(status.Raid, DayNumber, Seed);
+        int dir = side == 2 ? (own < doorX ? -1 : 1) : (side == 0 ? -1 : 1);
+        return doorX + (dir * 200f);
     }
 
     private void TellRaidState(float dt)

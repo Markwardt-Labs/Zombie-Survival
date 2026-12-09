@@ -47,14 +47,19 @@ public sealed partial class CrewActor
         => stationX = x;
 
     /// <summary>Returns the weapon look a survivor of an activity at an hour is drawn with: guards carry a rifle.</summary>
-    public static WeaponStyle WeaponOf(RoutineActivity activity, float hour)
-        => BaseCrewRules.Armed(BaseCrewRules.PoseOf(activity, hour)) ? WeaponStyle.Rifle : WeaponStyle.None;
+    public static WeaponStyle WeaponOf(RoutineActivity activity, float hour, Specialist? specialist = null)
+        => BaseCrewRules.Armed(BaseCrewRules.PoseOf(activity, hour, specialist)) ? WeaponStyle.Rifle : WeaponStyle.None;
 
     // The pose and tool follow the activity of the routine; the figure of a guard is made with its rifle by the caller.
     private void DressWork(SurvivorMember member)
     {
-        Pose = BaseCrewRules.PoseOf(Activity, world.BaseHour);
-        Tool = BaseCrewRules.ToolOf(Pose, member.Role);
+        Pose = BaseCrewRules.PoseOf(Activity, world.BaseHour, member.Specialist);
+        Tool = BaseCrewRules.ToolOf(Pose, member.Role, member.Specialist);
+        if (Tool == CrewTool.Bowl)
+        {
+            Tool = BaseCrewRules.BowlFor(member.Missed);
+        }
+
         if (Tool == CrewTool.None)
         {
             return;
@@ -115,7 +120,7 @@ public sealed partial class CrewActor
         }
 
         soundTimer -= dt;
-        if (soundTimer <= 0f && BaseCrewRules.SwingRate(Pose) > 0f && Pose != CrewPose.Eat)
+        if (soundTimer <= 0f && BaseCrewRules.SwingRate(Pose) > 0f && Pose is not (CrewPose.Eat or CrewPose.Study))
         {
             soundTimer = 4f + (MemberId % 3);
             string? sound = RoutinePlan.WorkSound(Activity, Role, Trade, beat++);
@@ -141,7 +146,7 @@ public sealed partial class CrewActor
         float swing = BaseCrewRules.Swing(Pose, workClock + (MemberId * 0.37f));
         float side = right ? 1f : -1f;
         float hand = Pose == CrewPose.Eat ? 0.52f : bent ? 0.32f : 0.46f;
-        float bob = Pose == CrewPose.Eat ? MathF.Round(MathF.Max(0f, swing * 5f)) : 0f;
+        float bob = Pose == CrewPose.Eat && Tool == CrewTool.Bowl ? MathF.Round(MathF.Max(0f, swing * 5f)) : 0f;
         toolPivot.Position = new Vector2(MathF.Round(side * (Pose == CrewPose.Eat ? 6f : 7f)), -MathF.Round(height * hand) - bob);
         toolPivot.Scale = new Vector2(side, 1f);
         toolPivot.Rotation = Pose == CrewPose.Eat ? 0f : side * swing;

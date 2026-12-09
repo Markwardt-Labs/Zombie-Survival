@@ -45,6 +45,7 @@ public sealed partial class ZombieActor
             shown |= (bits & 64) != 0 ? FigureTell.Howling : FigureTell.None;
             shown |= (bits & 128) != 0 ? FigureTell.Pricked : FigureTell.None;
             shown |= Swimming ? FigureTell.Wading : FigureTell.None;
+            shown |= HordeLeader ? FigureTell.Leader : FigureTell.None;
             return shown;
         }
     }

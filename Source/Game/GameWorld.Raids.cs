@@ -28,6 +28,13 @@ public partial class GameWorld
 
     private readonly HashSet<int> raidCallers = [];
 
+    private RaidStage raidOutcome;
+
+    private double raidOutcomeAt;
+
+    /// <summary>Gets where the raid stands for the world status: the warning, the raid, or the flag or smoke of one that just ended (cosmetic, from state the host already has).</summary>
+    private RaidStage CurrentRaidStage => RaidLook.StageOf(raidWarned, raiders.Count > 0 || raidSize > 0, raidOutcome, (float)(playTime - raidOutcomeAt));
+
     /// <summary>Gets the type of the raid that is on or was last, for the journal and for debugging.</summary>
     public RaidType CurrentRaidType => raidType;
 
@@ -292,6 +299,7 @@ public partial class GameWorld
             Manor.Deposit("scrap", Math.Max(1, total / 3));
             BroadcastManor();
             BroadcastCue("repelled");
+            MarkRaidOutcome(RaidStage.Held);
             NoteProgress(ProgressEvent.RaidRepelled);
             NoteRaidRepelled(raidType);
             if (Campaign.Beacon == BeaconPhase.Won)
@@ -307,6 +315,7 @@ public partial class GameWorld
         if (share <= 0f)
         {
             BroadcastCue("repelled", 0.7f);
+            MarkRaidOutcome(RaidStage.Held);
             NoteProgress(ProgressEvent.RaidRepelled);
             NoteRaidRepelled(raidType);
             HostRaidHeld();
@@ -322,5 +331,12 @@ public partial class GameWorld
 
         BroadcastManor();
         BroadcastCue("overrun");
+        MarkRaidOutcome(RaidStage.Overrun);
+    }
+
+    private void MarkRaidOutcome(RaidStage outcome)
+    {
+        raidOutcome = outcome;
+        raidOutcomeAt = playTime;
     }
 }

@@ -91,6 +91,11 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
     /// <summary>Gets whether the member lies downed.</summary>
     public bool Down { get; private set; }
 
+    private bool wasBraced;
+
+    /// <summary>Gets whether the member stands in the braced stance of one told to hold.</summary>
+    public bool Braced => wasBraced;
+
     /// <summary>Gets or sets whether the member stands its ground instead of following.</summary>
     public bool Holding { get; set; }
 
@@ -124,6 +129,13 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         if (IsPuppet)
         {
             UpdatePuppet(dt);
+        }
+
+        bool braced = PartyRules.Braced(Holding, Down, Dead, sprite.Clip is AnimClip.Idle);
+        if (braced != wasBraced)
+        {
+            wasBraced = braced;
+            sprite.SetPosture(braced ? PartyRules.HoldPosture : FigurePosture.Plain);
         }
     }
 

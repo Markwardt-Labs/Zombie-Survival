@@ -12,6 +12,9 @@ internal sealed partial class FigureRenderer
             7 or 8 or 9 or 10 or 11 or 14 => (2.1f, 2.1f, 2.1f, 2.1f, false),
             12 => (0.5f, 0.5f, 1.1f, 1.1f, false),
             13 => (0.1f, 0.1f, 1.0f, 1.0f, false),
+            23 => (0.1f, 0.1f, 1.0f, 1.0f, true),
+            24 => (0.0f, 0.0f, 0.9f, 0.9f, true),
+            25 => (0.6f, 0.6f, 1.4f, 1.4f, false),
             _ => (sleeveN, sleeveF, legN, legF, barefoot),
         };
 

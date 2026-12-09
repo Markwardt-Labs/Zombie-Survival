@@ -6,6 +6,10 @@ public static class ContractRules
     /// <summary>Gets how many jobs can be taken at once.</summary>
     public static readonly int MaxActive = 3;
 
+    /// <summary>Returns how many pay crates stand at the board after some jobs were handed in: one for each, up to three.</summary>
+    public static int PayoutCrates(int completed)
+        => Math.Clamp(completed, 0, 3);
+
     /// <summary>Gets how many jobs the board lists a day.</summary>
     public static readonly int BoardSize = 3;
 

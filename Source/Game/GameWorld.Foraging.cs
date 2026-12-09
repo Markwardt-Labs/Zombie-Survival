@@ -355,7 +355,7 @@ public partial class GameWorld
                 EntityParent(site.Zone).AddChild(node);
             }
 
-            node.Refresh();
+            node.Refresh(Forage, now);
         }
 
         foreach (int id in snareNodes.Keys.Where(id => Forage.FindSnare(id) == null).ToList())

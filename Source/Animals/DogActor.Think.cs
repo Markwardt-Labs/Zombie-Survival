@@ -102,6 +102,12 @@ public sealed partial class DogActor
             return;
         }
 
+        if (Eating)
+        {
+            SetClip(DogClip.Sit);
+            return;
+        }
+
         Vector2 anchor;
         float leash;
         bool holding = !AtBase && DogCommandRules.HoldsSpot(Command);

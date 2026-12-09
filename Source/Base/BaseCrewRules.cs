@@ -26,6 +26,9 @@ public enum CrewPose : byte
 
     /// <summary>Walking a short beat with a rifle.</summary>
     Patrol = 7,
+
+    /// <summary>Holding a flask up to the light at the lab bench.</summary>
+    Study = 8,
 }
 
 /// <summary>What a survivor holds at work.</summary>
@@ -54,6 +57,18 @@ public enum CrewTool : byte
 
     /// <summary>A clipboard.</summary>
     Clipboard = 7,
+
+    /// <summary>A flask of green liquid.</summary>
+    Flask = 8,
+
+    /// <summary>A bowl with nothing in it, for a survivor who missed the meal.</summary>
+    EmptyBowl = 9,
+
+    /// <summary>A bowl of a cooked dish, browned and steaming.</summary>
+    Plate = 10,
+
+    /// <summary>A bowl of something raw: pale and cold, such as eggs or bacon.</summary>
+    RawPlate = 11,
 }
 
 /// <summary>The pure rules of what the crew of the base do with their hands: the pose and tool of each activity, the beat of a swing, the short patrol of a guard by day and the meal hours. Cosmetic only; derived from the routine and the clock, which every peer holds.</summary>
@@ -69,9 +84,11 @@ public static class BaseCrewRules
     public static readonly float PatrolPause = 3.5f;
 
     /// <summary>Returns the pose of an activity at an hour: guards stand the watch at night and walk a beat by day.</summary>
-    public static CrewPose PoseOf(RoutineActivity activity, float hour)
+    public static CrewPose PoseOf(RoutineActivity activity, float hour, Specialist? specialist = null)
         => activity switch
         {
+            RoutineActivity.Tending when specialist == Specialist.Scientist => CrewPose.Study,
+            RoutineActivity.Guarding when specialist == Specialist.Scout => CrewPose.Watch,
             RoutineActivity.Farming => CrewPose.Hoe,
             RoutineActivity.Crafting => CrewPose.Hammer,
             RoutineActivity.Tending => CrewPose.Dress,
@@ -82,11 +99,12 @@ public static class BaseCrewRules
         };
 
     /// <summary>Returns what a survivor holds in a pose: an engineer swings a wrench where a crafter swings a hammer.</summary>
-    public static CrewTool ToolOf(CrewPose pose, SurvivorRole role)
+    public static CrewTool ToolOf(CrewPose pose, SurvivorRole role, Specialist? specialist = null)
         => pose switch
         {
             CrewPose.Hoe => CrewTool.Hoe,
-            CrewPose.Hammer => role == SurvivorRole.Engineer ? CrewTool.Wrench : CrewTool.Hammer,
+            CrewPose.Hammer => role == SurvivorRole.Engineer || specialist == Specialist.Engineer ? CrewTool.Wrench : CrewTool.Hammer,
+            CrewPose.Study => CrewTool.Flask,
             CrewPose.Dress => CrewTool.Bandage,
             CrewPose.Stir => CrewTool.Ladle,
             CrewPose.Eat => CrewTool.Bowl,
@@ -96,6 +114,49 @@ public static class BaseCrewRules
     /// <summary>Returns whether a pose bends the body over the work, which is the search clip.</summary>
     public static bool Bends(CrewPose pose)
         => pose is CrewPose.Hoe or CrewPose.Dress;
+
+    /// <summary>Returns the work a specialist does in the working hours instead of the routine of the others: the scientist tends the lab, the engineer works the bench and the scout keeps the watch. Sleep and the meals stay as they are, and the demolitions expert has no post.</summary>
+    public static RoutineActivity SpecialistActivity(Specialist? specialist, RoutineActivity routine, float hour)
+    {
+        if (specialist == null || routine is RoutineActivity.Sleeping or RoutineActivity.Eating or RoutineActivity.Cooking || hour is < 7f or >= 18f)
+        {
+            return routine;
+        }
+
+        return specialist switch
+        {
+            Specialist.Scientist => RoutineActivity.Tending,
+            Specialist.Engineer => RoutineActivity.Crafting,
+            Specialist.Scout => RoutineActivity.Guarding,
+            _ => routine,
+        };
+    }
+
+    /// <summary>Returns the props a specialist works at, in the order of preference, or nothing when they have no post: the lab bench, the workshop and the lookout or watch post.</summary>
+    public static IReadOnlyList<BaseProp> SpecialistStations(Specialist? specialist, RoutineActivity activity)
+        => (specialist, activity) switch
+        {
+            (Specialist.Scientist, RoutineActivity.Tending) => [BaseProp.LabBench, BaseProp.ApothecaryShelf, BaseProp.DressingTable],
+            (Specialist.Engineer, RoutineActivity.Crafting) => [BaseProp.Generator, BaseProp.Workbench, BaseProp.Forge],
+            (Specialist.Scout, RoutineActivity.Guarding) => [BaseProp.Lookout, BaseProp.WatchPost, BaseProp.Gatehouse],
+            _ => [],
+        };
+
+    /// <summary>Returns what the eater holds for a food: a steaming dish for something cooked, a pale cold bowl for something raw, or nothing for the rest.</summary>
+    public static CrewTool PlateFor(string item)
+        => ItemCatalogNinth.RawIds.Contains(item) && item != "flour" ? CrewTool.RawPlate : ItemCatalogNinth.DishIds.Contains(item) || ItemCatalogNinth.HotFood.Contains(item) ? CrewTool.Plate : CrewTool.None;
+
+    /// <summary>Returns the lean forward, in radians, of a survivor who missed meals: none when fed, a stoop after one missed meal and a slump after two.</summary>
+    public static float HungerLean(int missed)
+        => Math.Clamp(missed, 0, 2) * 0.09f;
+
+    /// <summary>Returns the height factor of a survivor who missed meals: they sag a little more with each one.</summary>
+    public static float HungerSquash(int missed)
+        => 1f - (Math.Clamp(missed, 0, 2) * 0.03f);
+
+    /// <summary>Returns the tool a survivor holds at a meal: an empty bowl when they went without.</summary>
+    public static CrewTool BowlFor(int missed)
+        => missed > 0 ? CrewTool.EmptyBowl : CrewTool.Bowl;
 
     /// <summary>Returns whether a pose carries a rifle: the guards.</summary>
     public static bool Armed(CrewPose pose)
@@ -109,6 +170,7 @@ public static class BaseCrewRules
             CrewPose.Hammer => 1.8f,
             CrewPose.Dress => 0.9f,
             CrewPose.Stir => 1.1f,
+            CrewPose.Study => 0.3f,
             CrewPose.Eat => 0.45f,
             _ => 0f,
         };
@@ -121,6 +183,7 @@ public static class BaseCrewRules
             CrewPose.Hammer => 0.8f,
             CrewPose.Dress => 0.25f,
             CrewPose.Stir => 0.35f,
+            CrewPose.Study => 0.22f,
             CrewPose.Eat => 0.3f,
             _ => 0f,
         };

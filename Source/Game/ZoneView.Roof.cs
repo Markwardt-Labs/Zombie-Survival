@@ -26,7 +26,7 @@ public sealed partial class ZoneView
             }
             else
             {
-                AddShadowed(texture, prop.Position, def.FootWidth, prop.Flip);
+                RegisterContainer(i, AddShadowed(texture, prop.Position, def.FootWidth, prop.Flip), $"{prop.Id}:{prop.Seed % StreetArt.Variants(prop.Id)}");
             }
         }
 

@@ -198,6 +198,12 @@ public partial class GameWorld
                 continue;
             }
 
+            if (dogFed.TryGetValue(member.Id, out float lastFed) && member.FedLeft > lastFed + 30f)
+            {
+                actor.Eat();
+            }
+
+            dogFed[member.Id] = member.FedLeft;
             actor.Hungry = member.Hungry;
             actor.OwnerName = member.Owner;
             actor.AtBase = member.AtBase;
@@ -217,6 +223,8 @@ public partial class GameWorld
             Rpc(nameof(RpcDogs), EncodeDogs());
         }
     }
+
+    private readonly Dictionary<int, float> dogFed = [];
 
     private bool TakeDogMeal()
     {

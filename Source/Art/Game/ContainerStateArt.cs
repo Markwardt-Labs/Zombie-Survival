@@ -1,0 +1,279 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>Paints the states of containers over their own sprites: the opened door, drawer or lid of one that was searched, the padlock of a locked one, the full and empty safehouse cache. Overlays are made from the opaque pixels of the prop's own picture, so they fit every furniture and street prop, and are cached by a bounded key.</summary>
+public static class ContainerStateArt
+{
+    private static readonly int cacheLimit = 192;
+
+    private static readonly Dictionary<string, Texture2D> cache = [];
+
+    private static readonly Color dark = new(0.06f, 0.05f, 0.07f);
+
+    /// <summary>Returns the overlay of an opened container, the size of its prop plus the lift above it and the pad on both sides; the prop's top left sits at (pad, lift) in it.</summary>
+    public static Texture2D Opened(string key, ContainerKind kind, Texture2D prop)
+        => Cached($"o{key}:{kind}", () => PaintOpened(kind, prop));
+
+    /// <summary>Returns the picture of a padlock, shut or hanging open on its hasp.</summary>
+    public static Texture2D Padlock(bool open)
+        => Cached($"lock{open}", () => PaintPadlock(open));
+
+    /// <summary>Returns the dark gap left on the floor and the wall where a piece of furniture that hid a stash was slid aside.</summary>
+    public static Texture2D SecretGap(int width, int height)
+        => Cached($"gap{width}x{height}", () => PaintGap(width, height));
+
+    /// <summary>Returns the picture of the safehouse supply cache after it was emptied: the lid propped over a dark, bare inside.</summary>
+    public static Texture2D EmptyCache()
+        => Cached("cacheEmpty", PaintEmptyCache);
+
+    private static Texture2D Cached(string key, Func<PixelCanvas> paint)
+    {
+        if (!cache.TryGetValue(key, out Texture2D? texture))
+        {
+            if (cache.Count >= cacheLimit)
+            {
+                cache.Clear();
+            }
+
+            texture = paint().ToTexture();
+            cache[key] = texture;
+        }
+
+        return texture;
+    }
+
+    private static PixelCanvas PaintOpened(ContainerKind kind, Texture2D prop)
+    {
+        ContainerOpening opening = ContainerLooks.OpeningOf(kind);
+        int lift = ContainerLooks.Lift(opening);
+        int pad = ContainerLooks.Pad(opening);
+        Image image = prop.GetImage();
+        int w = image.GetWidth();
+        int h = image.GetHeight();
+        PixelCanvas c = new(w + (pad * 2), h + lift);
+        bool Solid(int x, int y)
+            => x >= 0 && y >= 0 && x < w && y < h && image.GetPixel(x, y).A > 0.5f;
+
+        Color body = BodyColor(image, w, h);
+        int top = 0;
+        while (top < h && !Enumerable.Range(0, w).Any(x => Solid(x, top)))
+        {
+            top++;
+        }
+
+        int bodyHeight = Math.Max(4, h - top);
+        void Dark(int x, int y, int width, int height, Color color)
+        {
+            for (int py = y; py < y + height; py++)
+            {
+                for (int px = x; px < x + width; px++)
+                {
+                    if (Solid(px, py))
+                    {
+                        c.Put(px + pad, py + lift, color);
+                    }
+                }
+            }
+        }
+
+        switch (opening)
+        {
+            case ContainerOpening.Door or ContainerOpening.Safe:
+                DoorOpen(c, w, top, bodyHeight, pad, lift, body, opening == ContainerOpening.Safe, Dark);
+                break;
+            case ContainerOpening.Drawer:
+                DrawerOpen(c, w, top, bodyHeight, pad, lift, body, Dark);
+                break;
+            case ContainerOpening.Gap:
+                GapOpen(w, top, bodyHeight, Dark);
+                break;
+            case ContainerOpening.Lid:
+                LidOpen(c, w, top, pad, lift, body, Dark);
+                break;
+            default:
+                SmashOpen(c, w, top, bodyHeight, pad, lift, Dark);
+                break;
+        }
+
+        return c;
+    }
+
+    private static Color BodyColor(Image image, int w, int h)
+    {
+        float r = 0f;
+        float g = 0f;
+        float b = 0f;
+        int count = 0;
+        for (int y = h / 3; y < h; y++)
+        {
+            for (int x = w / 4; x < w - (w / 4); x++)
+            {
+                Color pixel = image.GetPixel(x, y);
+                if (pixel.A > 0.5f)
+                {
+                    r += pixel.R;
+                    g += pixel.G;
+                    b += pixel.B;
+                    count++;
+                }
+            }
+        }
+
+        return count == 0 ? new Color(0.5f, 0.45f, 0.4f) : new Color(r / count, g / count, b / count);
+    }
+
+    private static void DoorOpen(PixelCanvas c, int w, int top, int bodyHeight, int pad, int lift, Color body, bool safe, Action<int, int, int, int, Color> darken)
+    {
+        // A wide sprite is a vehicle or a truck: only one door of it cracks open.
+        bool wide = w > 56;
+        int openX = wide ? (int)(w * 0.4f) : (int)(w * (safe ? 0.28f : 0.34f));
+        int openW = wide ? Math.Max(5, (int)(w * 0.1f)) : Math.Max(4, (int)(w * (safe ? 0.5f : 0.4f)));
+        int openY = top + (int)(bodyHeight * (wide ? 0.34f : 0.2f));
+        int openH = wide ? Math.Max(6, (int)(bodyHeight * 0.4f)) : Math.Max(4, (int)(bodyHeight * (safe ? 0.6f : 0.62f)));
+        darken(openX, openY, openW, openH, dark);
+        darken(openX, openY + (openH / 2), openW, 1, new Color(0.2f, 0.18f, 0.2f));
+        darken(openX + 1, openY + 1, 1, openH - 2, new Color(0.14f, 0.12f, 0.14f));
+
+        // The door swings out to the left of the opening, seen nearly edge on.
+        int doorW = safe ? 5 : 3;
+        int doorX = pad + openX - doorW;
+        Color slab = safe ? body.Darkened(0.2f) : body.Lightened(0.08f);
+        c.Rect(doorX, lift + openY - 1, doorW, openH + 2, slab);
+        c.Rect(doorX, lift + openY - 1, doorW, 1, slab.Lightened(0.3f));
+        c.Rect(doorX, lift + openY - 1, 1, openH + 2, slab.Lightened(0.2f));
+        c.Rect(doorX + doorW - 1, lift + openY, 1, openH, slab.Darkened(0.35f));
+        if (safe)
+        {
+            c.Rect(doorX + 1, lift + openY + (openH / 2) - 1, 3, 3, new Color(0.66f, 0.58f, 0.3f));
+            c.Set(doorX + 2, lift + openY + (openH / 2), new Color(0.3f, 0.26f, 0.12f));
+        }
+    }
+
+    private static void DrawerOpen(PixelCanvas c, int w, int top, int bodyHeight, int pad, int lift, Color body, Action<int, int, int, int, Color> darken)
+    {
+        int y = top + (int)(bodyHeight * 0.38f);
+        int x = Math.Max(1, (int)(w * 0.2f));
+        int width = Math.Max(6, (int)(w * 0.6f));
+        darken(x, y - 1, width, 2, dark);
+        // The drawer front slides out toward the viewer and drops a little, showing the lighter inside as a strip over it.
+        Color front = body.Lightened(0.1f);
+        c.Rect(pad + x - 1, lift + y + 1, width + 2, 4, front);
+        c.Rect(pad + x - 1, lift + y + 1, width + 2, 1, front.Lightened(0.35f));
+        c.Rect(pad + x - 1, lift + y + 4, width + 2, 1, front.Darkened(0.4f));
+        c.Rect(pad + x + (width / 2) - 1, lift + y + 2, 3, 1, new Color(0.62f, 0.56f, 0.4f));
+        c.Rect(pad + x + 1, lift + y + 5, width - 2, 1, new Color(0f, 0f, 0f, 0.35f));
+    }
+
+    private static void GapOpen(int w, int top, int bodyHeight, Action<int, int, int, int, Color> darken)
+    {
+        // Three slots where a box or a book was taken out, one on each third of the unit.
+        for (int i = 0; i < 3; i++)
+        {
+            int x = (int)(w * (0.14f + (i * 0.28f)));
+            int y = top + (int)(bodyHeight * (0.12f + ((i * 2 % 3) * 0.22f)));
+            darken(x, y, Math.Max(3, w / 9), Math.Max(4, bodyHeight / 7), dark);
+        }
+    }
+
+    private static void LidOpen(PixelCanvas c, int w, int top, int pad, int lift, Color body, Action<int, int, int, int, Color> darken)
+    {
+        int x = Math.Max(1, (int)(w * 0.08f));
+        int width = Math.Max(6, w - (x * 2));
+        darken(x, top, width, 2, dark);
+        darken(x + 1, top + 2, width - 2, 1, new Color(0.18f, 0.16f, 0.18f));
+        // The lid is propped at the back, a thin slab above the top edge slanting up to the right.
+        Color lid = body.Lightened(0.12f);
+        int topY = lift + top;
+        for (int i = 0; i < width; i++)
+        {
+            int rise = 1 + (i * 3 / width);
+            c.Rect(pad + x + i, topY - rise - 1, 1, 2, lid);
+            c.Put(pad + x + i, topY - rise - 2, lid.Lightened(0.35f));
+        }
+
+        c.Rect(pad + x, topY - 2, 1, 2, lid.Darkened(0.4f));
+    }
+
+    private static void SmashOpen(PixelCanvas c, int w, int top, int bodyHeight, int pad, int lift, Action<int, int, int, int, Color> darken)
+    {
+        int x = (int)(w * 0.18f);
+        int width = Math.Max(5, (int)(w * 0.55f));
+        int y = top + (int)(bodyHeight * 0.2f);
+        int height = Math.Max(5, (int)(bodyHeight * 0.45f));
+        darken(x, y, width, height, new Color(0.04f, 0.05f, 0.07f));
+        Color glass = new(0.82f, 0.9f, 0.94f);
+        // Cracks radiate from the hole and a few shards lie on the ground in front.
+        int cx = pad + x + (width / 2);
+        int cy = lift + y + (height / 2);
+        c.Line(cx, cy, cx - (width / 2) - 1, cy - (height / 2) - 1, glass);
+        c.Line(cx, cy, cx + (width / 2), cy - (height / 2) - 1, glass);
+        c.Line(cx, cy, cx + (width / 2), cy + (height / 2), glass.Darkened(0.2f));
+        c.Set(cx - 2, lift + top + bodyHeight - 1, glass);
+        c.Set(cx + 3, lift + top + bodyHeight - 2, glass.Darkened(0.2f));
+    }
+
+    private static PixelCanvas PaintPadlock(bool open)
+    {
+        PixelCanvas c = new(8, 11);
+        Color steel = new(0.72f, 0.74f, 0.78f);
+        Color brass = new(0.82f, 0.66f, 0.24f);
+        if (open)
+        {
+            // The shackle swings up and to the side, hanging from one post.
+            c.Rect(1, 0, 2, 5, steel);
+            c.Rect(1, 0, 4, 1, steel);
+            c.Rect(4, 0, 1, 2, steel);
+        }
+        else
+        {
+            c.Rect(1, 1, 1, 4, steel);
+            c.Rect(5, 1, 1, 4, steel);
+            c.Rect(2, 0, 3, 1, steel);
+        }
+
+        c.Rect(0, 5, 7, 5, brass);
+        c.Rect(0, 5, 7, 1, brass.Lightened(0.35f));
+        c.Rect(0, 9, 7, 1, brass.Darkened(0.4f));
+        c.Rect(3, 6, 1, 2, new Color(0.14f, 0.1f, 0.04f));
+        c.Outline(new Color(0.08f, 0.07f, 0.06f));
+        return c;
+    }
+
+    private static PixelCanvas PaintGap(int width, int height)
+    {
+        PixelCanvas c = new(Math.Max(1, width), Math.Max(1, height));
+        for (int y = 0; y < c.Height; y++)
+        {
+            float shade = 0.03f + (0.05f * y / Math.Max(1, c.Height));
+            c.Rect(0, y, c.Width, 1, new Color(shade, shade * 0.9f, shade * 1.1f));
+        }
+
+        c.Rect(0, 0, 1, c.Height, new Color(0.2f, 0.17f, 0.15f));
+        return c;
+    }
+
+    private static PixelCanvas PaintEmptyCache()
+    {
+        PixelCanvas c = new(34, 30);
+        Color olive = new(0.34f, 0.42f, 0.28f);
+        Color band = new(0.22f, 0.27f, 0.18f);
+        c.Rect(1, 6, 32, 22, olive);
+        c.Rect(1, 6, 32, 3, band);
+        c.Rect(1, 25, 32, 3, band);
+        c.Rect(0, 8, 2, 18, band);
+        c.Rect(32, 8, 2, 18, band);
+        c.Rect(1, 12, 32, 1, band);
+        c.Rect(1, 21, 32, 1, band);
+        c.Rect(14, 14, 6, 6, new Color(0.7f, 0.7f, 0.66f));
+        c.Rect(16, 13, 2, 8, new Color(0.7f, 0.7f, 0.66f));
+        c.Rect(15, 16, 4, 2, new Color(0.5f, 0.14f, 0.12f));
+        c.Rect(16, 15, 2, 4, new Color(0.5f, 0.14f, 0.12f));
+        // The lid stands open at the back over a bare, dark inside.
+        c.Rect(3, 3, 28, 4, new Color(0.04f, 0.04f, 0.05f));
+        c.Rect(4, 6, 26, 1, new Color(0.14f, 0.15f, 0.12f));
+        c.Rect(2, 0, 30, 3, olive.Lightened(0.12f));
+        c.Rect(2, 0, 30, 1, olive.Lightened(0.35f));
+        c.Rect(2, 2, 30, 1, band);
+        c.Outline(new Color(0.1f, 0.1f, 0.08f));
+        return c;
+    }
+}

@@ -161,6 +161,7 @@ public partial class GameWorld
 
         lighting.SetWeather(Colors.White.Lerp(WorldEventPlan.Tint(shownWeather), eventBlend), gloom);
         UpdateSkyEffects(dt);
+        lighting.SetMoon(shownWeather == WorldEventKind.BrightMoon ? eventBlend : 0f);
         if (rain == null)
         {
             rain = new RainOverlay();

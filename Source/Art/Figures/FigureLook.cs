@@ -26,7 +26,7 @@ public sealed record FigureLook
     ];
 
     /// <summary>The highest hair style id a survivor can have; zombies keep to the first eight.</summary>
-    public static readonly int MaxHairStyle = 19;
+    public static readonly int MaxHairStyle = 23;
 
     public FigureKind Kind { get; init; } = FigureKind.Survivor;
 

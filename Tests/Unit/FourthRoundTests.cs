@@ -227,7 +227,7 @@ public class FourthRoundTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheNewZombieOutfitsLookDifferentAndEarlierRollsAreUnchanged()
     {
-        ZombieOutfits.Count.ShouldBe(23);
+        ZombieOutfits.Count.ShouldBe(32);
         HashSet<string> sheets = [];
         for (int outfit = 0; outfit < ZombieOutfits.Count; outfit++)
         {

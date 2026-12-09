@@ -18,6 +18,10 @@ public partial class GameWorld
 
     private int baseDayLookDay = -1;
 
+    private float stashPeak;
+
+    private int stashSeen = -1;
+
     /// <summary>Gets the text that changes whenever the props of the base change, so views rebuild only then.</summary>
     public string BaseDressKey => baseLayoutKey;
 
@@ -79,7 +83,8 @@ public partial class GameWorld
     public int BaseStageOf(BaseSpot spot)
         => spot.Prop switch
         {
-            BaseProp.Stash => BaseStages.StashStage(StashTotal),
+            BaseProp.Stash => RaidLook.Ransacked(status.Stage) ? BaseStages.RansackedStash : BaseStages.StashLook(StashTotal, stashPeak),
+            BaseProp.FuelStore => BaseStages.FuelStage(Manor.Stash.GetValueOrDefault("fuel")),
             BaseProp.Planters or BaseProp.PotatoBed or BaseProp.FarmField => BaseStages.CropStage(lighting.Cycle.Hour),
             BaseProp.Bunk => BunkSleepers(spot),
             BaseProp.RainBarrel or BaseProp.RainNetwork => BaseStages.BarrelStage(rainSeconds),
@@ -88,7 +93,7 @@ public partial class GameWorld
             BaseProp.Memorial => BaseDay == BaseDayLook.Funeral ? 1 : 0,
             BaseProp.WatchPost => Survivors.Members.Any(m => m.Role == SurvivorRole.Guard) && lighting.Cycle.Daylight < 0.62f ? 1 : 0,
             BaseProp.SentryBell => RaidActive ? 1 : 0,
-            BaseProp.Vehicle => Campaign.HasProject(BaseProjects.VehicleUpgrade) ? 1 : 0,
+            BaseProp.Vehicle => (Campaign.HasProject(BaseProjects.VehicleUpgrade) ? 1 : 0) + (Manor.Stash.GetValueOrDefault("fuel") > 0 ? 2 : 0),
             BaseProp.BeaconCable => Campaign.HasProject(BaseProjects.Generator) && Campaign.HasProject(BaseProjects.BeaconTower) ? 1 : 0,
             BaseProp.Cot => spot.Variant == 0 && Players.Values.Any(p => p.Zone == spot.Zone && p.Health < MaxHealthNow) ? 1 : 0,
             BaseProp.GarrisonBanner => Math.Clamp(GarrisonRules.Rank(true, Progress.Raids) / 2, 0, 3),
@@ -175,6 +180,18 @@ public partial class GameWorld
 
     private void UpdateBaseDressing(float dt)
     {
+        int total = StashTotal;
+        stashPeak = BaseStages.StashPeak(stashPeak, total, dt);
+        if (total != stashSeen)
+        {
+            // The stash and fuel props show stock at once, not at the next marker refresh.
+            stashSeen = total;
+            foreach (ZoneView view in views.Values)
+            {
+                view.RefreshBaseDressing();
+            }
+        }
+
         bool raining = WorldEventPlan.Rains(eventKind);
         float fill = BaseStages.BarrelFill(raining, Campaign.HasProject(BaseProjects.RainNetwork));
         if (fill > 0f)

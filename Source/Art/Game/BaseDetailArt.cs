@@ -27,6 +27,14 @@ public static class BaseDetailArt
     public static string Produce(int kind)
         => $"produce:{Math.Abs(kind) % 3}";
 
+    /// <summary>Returns the key of the lid of a stash crate, which lifts when something is put in.</summary>
+    public static string Lid()
+        => "lid:0";
+
+    /// <summary>Returns the key of a small parcel that drops into the stash: 0 a tin, 1 a rolled cloth, 2 a box.</summary>
+    public static string Parcel(int kind)
+        => $"parcel:{Math.Abs(kind) % 3}";
+
     /// <summary>Returns the key of the produce crate of the garden at a fill from 0 (empty) to 3 (heaped).</summary>
     public static string YieldCrate(int fill)
         => $"yield:{Math.Clamp(fill, 0, BaseCrewRules.YieldLooks - 1)}";
@@ -39,6 +47,8 @@ public static class BaseDetailArt
             CrewTool.Hammer or CrewTool.Wrench => new Vector2(6f, 13f),
             CrewTool.Ladle => new Vector2(5f, 13f),
             CrewTool.Clipboard => new Vector2(5f, 11f),
+            CrewTool.Flask => new Vector2(5f, 12f),
+            CrewTool.Plate or CrewTool.RawPlate or CrewTool.Bowl or CrewTool.EmptyBowl => new Vector2(5f, 6f),
             _ => new Vector2(4f, 4f),
         };
 
@@ -62,6 +72,12 @@ public static class BaseDetailArt
         for (int fill = 0; fill < BaseCrewRules.YieldLooks; fill++)
         {
             Prepare(YieldCrate(fill));
+        }
+
+        Prepare(Lid());
+        for (int i = 0; i < 3; i++)
+        {
+            Prepare(Parcel(i));
         }
     }
 
@@ -95,6 +111,8 @@ public static class BaseDetailArt
         {
             "tool" => PaintTool((CrewTool)number),
             "produce" => PaintProduce(number),
+            "lid" => PaintLid(),
+            "parcel" => PaintParcel(number),
             _ => PaintCrate(number),
         };
     }
@@ -157,8 +175,75 @@ public static class BaseDetailArt
                 }
 
                 break;
+            case CrewTool.Flask:
+                c = new PixelCanvas(10, 14);
+                c.Rect(3, 1, 4, 4, new Color(0.7f, 0.78f, 0.8f, 0.9f));
+                c.Rect(1, 5, 8, 8, new Color(0.7f, 0.78f, 0.8f, 0.9f));
+                c.Rect(2, 8, 6, 5, new Color(0.35f, 0.85f, 0.45f));
+                c.Rect(3, 8, 2, 1, new Color(0.7f, 0.98f, 0.75f));
+                c.Rect(3, 0, 4, 1, woodDark);
+                break;
+            case CrewTool.Plate:
+                c = new PixelCanvas(11, 10);
+                c.Rect(1, 6, 9, 3, wood);
+                c.Rect(2, 9, 7, 1, woodDark);
+                c.Rect(2, 4, 7, 3, new Color(0.78f, 0.5f, 0.2f));
+                c.Rect(3, 3, 3, 1, new Color(0.9f, 0.7f, 0.3f));
+                c.Rect(6, 3, 2, 1, new Color(0.62f, 0.34f, 0.14f));
+                c.Rect(4, 0, 1, 2, new Color(0.9f, 0.92f, 0.94f, 0.7f));
+                c.Rect(6, 1, 1, 2, new Color(0.9f, 0.92f, 0.94f, 0.55f));
+                break;
+            case CrewTool.RawPlate:
+                c = new PixelCanvas(11, 8);
+                c.Rect(1, 4, 9, 3, wood);
+                c.Rect(2, 7, 7, 1, woodDark);
+                c.Rect(2, 3, 7, 2, new Color(0.84f, 0.62f, 0.6f));
+                c.Rect(3, 2, 2, 2, new Color(0.94f, 0.93f, 0.88f));
+                c.Rect(6, 2, 2, 2, new Color(0.94f, 0.93f, 0.88f));
+                c.Rect(3, 4, 5, 1, new Color(0.7f, 0.42f, 0.42f));
+                break;
+            case CrewTool.EmptyBowl:
+                c = new PixelCanvas(11, 8);
+                c.Rect(1, 4, 9, 3, wood);
+                c.Rect(2, 7, 7, 1, woodDark);
+                c.Rect(2, 3, 7, 2, woodDark.Darkened(0.2f));
+                break;
             default:
                 c = new PixelCanvas(2, 2);
+                break;
+        }
+
+        c.Outline(outline);
+        return c;
+    }
+
+    private static PixelCanvas PaintLid()
+    {
+        PixelCanvas c = new(18, 4);
+        c.Rect(0, 0, 18, 3, wood);
+        c.Rect(0, 0, 18, 1, new Color(0.62f, 0.45f, 0.28f));
+        c.Rect(5, 0, 1, 3, woodDark);
+        c.Rect(12, 0, 1, 3, woodDark);
+        c.Rect(0, 3, 18, 1, woodDark);
+        return c;
+    }
+
+    private static PixelCanvas PaintParcel(int kind)
+    {
+        PixelCanvas c = new(7, 7);
+        switch (kind)
+        {
+            case 0:
+                c.Rect(1, 1, 5, 5, new Color(0.72f, 0.72f, 0.74f));
+                c.Rect(1, 3, 5, 1, new Color(0.7f, 0.2f, 0.16f));
+                break;
+            case 1:
+                c.Ellipse(0, 1, 7, 5, new Color(0.78f, 0.74f, 0.66f));
+                c.Rect(3, 1, 1, 5, new Color(0.6f, 0.56f, 0.48f));
+                break;
+            default:
+                c.Rect(0, 1, 7, 5, new Color(0.62f, 0.46f, 0.28f));
+                c.Rect(3, 1, 1, 5, new Color(0.45f, 0.32f, 0.2f));
                 break;
         }
 

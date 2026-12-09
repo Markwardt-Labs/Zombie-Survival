@@ -29,6 +29,10 @@ public sealed partial class DogActor : Node2D
 
     private DogCommand puppetCommand = DogCommand.Follow;
 
+    private readonly Sprite2D bowl = new() { Centered = false, Visible = false };
+
+    private float eatLeft;
+
     public DogActor(GameWorld world, int id, DogBreed breed, string dogName, bool puppet, bool wild)
     {
         this.world = world;
@@ -44,6 +48,7 @@ public sealed partial class DogActor : Node2D
         shadow.Texture = ArtLibrary.Shadow(20);
         AddChild(shadow);
         AddChild(body);
+        AddChild(bowl);
         time = id * 0.37f;
         if (wild)
         {
@@ -96,6 +101,16 @@ public sealed partial class DogActor : Node2D
     /// <summary>Gets whether the dog sits at something its nose found.</summary>
     public bool Sniffing { get; private set; }
 
+    /// <summary>Gets whether the dog sits at its bowl and eats the meal it was given.</summary>
+    public bool Eating => eatLeft > 0f;
+
+    /// <summary>Sits the dog down with a bowl of the meal it was given for a few seconds (host).</summary>
+    public void Eat()
+    {
+        eatLeft = DogRules.EatSeconds;
+        bowl.Texture = BaseDetailArt.Texture(BaseDetailArt.Tool(CrewTool.Bowl));
+    }
+
     /// <summary>Gets whether a speech bubble of this dog is up.</summary>
     public bool HasBubble { get; set; }
 
@@ -112,6 +127,11 @@ public sealed partial class DogActor : Node2D
         if (clipLeft > 0f)
         {
             clipLeft -= dt;
+        }
+
+        if (eatLeft > 0f && !IsPuppet)
+        {
+            eatLeft -= dt;
         }
 
         body.SelfModulate = FigureLift.Current;
@@ -142,6 +162,20 @@ public sealed partial class DogActor : Node2D
         Down = (flags & 16) != 0;
         Hungry = (flags & 8) != 0;
         Sniffing = (flags & 4) != 0;
+        if ((flags & 128) != 0)
+        {
+            if (eatLeft <= 0f)
+            {
+                bowl.Texture = BaseDetailArt.Texture(BaseDetailArt.Tool(CrewTool.Bowl));
+            }
+
+            eatLeft = 1f;
+        }
+        else
+        {
+            eatLeft = 0f;
+        }
+
         alertLeft = (flags & 1) != 0 ? 0.5f : 0f;
         alertSide = (flags & 2) != 0 ? 1 : -1;
         if (newClip == DogClip.Bark && clip != DogClip.Bark)
@@ -162,7 +196,7 @@ public sealed partial class DogActor : Node2D
 
     /// <summary>Returns the flags of the snapshot: alert, alert side, sniffing, hungry, down and the command.</summary>
     public int Flags()
-        => (AlertDirection != 0 ? 1 : 0) | (AlertDirection > 0 ? 2 : 0) | (Sniffing ? 4 : 0) | (Hungry ? 8 : 0) | (Down ? 16 : 0) | DogCommandRules.ToFlags(Command);
+        => (AlertDirection != 0 ? 1 : 0) | (AlertDirection > 0 ? 2 : 0) | (Sniffing ? 4 : 0) | (Hungry ? 8 : 0) | (Down ? 16 : 0) | (Eating ? 128 : 0) | DogCommandRules.ToFlags(Command);
 
     /// <summary>Puts the dog in a place of a zone at once.</summary>
     public void Teleport(int zone, Vector2 position)
@@ -209,7 +243,7 @@ public sealed partial class DogActor : Node2D
                 break;
             case DogClip.Sit:
                 list = frames.Sit;
-                frame = (int)(time * (Sniffing || Wild ? 3.2f : 1.6f)) % list.Length;
+                frame = (int)(time * (Sniffing || Wild || Eating ? 3.2f : 1.6f)) % list.Length;
                 break;
             case DogClip.Bark:
                 list = frames.Bark;
@@ -233,5 +267,7 @@ public sealed partial class DogActor : Node2D
         body.FlipH = !faceRight;
         float feetX = faceRight ? frames.Feet.X : list[frame].GetWidth() - frames.Feet.X;
         body.Position = new Vector2(-feetX, -frames.Feet.Y);
+        bowl.Visible = Eating && clip == DogClip.Sit;
+        bowl.Position = new Vector2(faceRight ? 17f : -17f - 11f, -7f);
     }
 }

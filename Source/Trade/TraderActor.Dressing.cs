@@ -29,14 +29,17 @@ public sealed partial class TraderActor
     // The stall is dressed from what the world knows: a chalkboard with the day's price arrow, bunting and a flower pot for standing, crates that fill and empty with the stock, a crate tipped over for a scarce good and sacks for a glut, pennants for the trader rank and the regional good on the counter. The awning of every district is a little different.
     private void DressStall(bool force = false)
     {
+        // A client replaces the visit object on every broadcast, so the stall reads the current one of the same visit.
+        TradeVisit visit = world.Trader is { } current && current.Id == Visit.Id ? current : Visit;
         int day = world.DayNumber;
-        StallTrend trend = SocialVisualRules.TrendOf(world.Seed, day, Visit.Offers);
-        int pressure = SocialVisualRules.PressureOf(day, Visit.Offers, world.MarketNow);
-        int crates = SocialVisualRules.CratesOf(Visit.Offers, pressure);
+        StallTrend trend = SocialVisualRules.TrendOf(world.Seed, day, visit.Offers);
+        int pressure = SocialVisualRules.PressureOf(day, visit.Offers, world.MarketNow);
+        int crates = SocialVisualRules.CratesOf(visit.Offers, pressure);
         int tier = SocialVisualRules.StallTier(world.SocialRanks.Tier);
         int pennants = SocialVisualRules.Pennants(world.SocialRanks.Traders);
-        TradeOffer? special = Visit.Offers.FirstOrDefault(o => o.Special && o.Stock > 0);
-        string key = $"{(int)trend}|{pressure}|{crates}|{tier}|{pennants}|{special?.Give.Item}";
+        TradeOffer? special = visit.Offers.FirstOrDefault(o => o.Special && o.Stock > 0);
+        TradeOffer? taken = visit.LastOffer >= 0 && visit.LastOffer < visit.Offers.Count ? visit.Offers[visit.LastOffer] : null;
+        string key = $"{(int)trend}|{pressure}|{crates}|{tier}|{pennants}|{special?.Give.Item}|{visit.Deals}|{taken?.Give.Item}";
         if (key == dressKey && !force)
         {
             return;
@@ -75,6 +78,12 @@ public sealed partial class TraderActor
         if (special != null && ItemCatalog.Exists(special.Give.Item))
         {
             Place($"item:{special.Give.Item}", new Vector2(-7f, -TraderArt.CounterHeight - 8f), -1, true);
+        }
+
+        // What the last buyer paid lies on the counter, so a deal can be read off the stall: up to two kinds of goods.
+        foreach ((TradeStack stack, int slot) in (taken?.Ask ?? []).Where(a => ItemCatalog.Exists(a.Item)).Take(2).Select((a, i) => (a, i)))
+        {
+            Place($"item:{stack.Item}", new Vector2(-34f + (slot * 13f), -TraderArt.CounterHeight - 8f), -1, true);
         }
     }
 

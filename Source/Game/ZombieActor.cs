@@ -110,7 +110,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         AddChild(sprite);
         InitTells();
         sprite.ShowZombie(kind, variant, kind switch { ZombieKind.Brute => 30, ZombieKind.Mauler => 27, ZombieKind.Rotter => 27, ZombieKind.Bloater => 32, ZombieKind.Crawler => 28, ZombieKind.Grinder => 38, ZombieKind.HiveMother => 44, ZombieKind.Warden => 34, ZombieKind.Juggernaut => 32, ZombieKind.Miasma => 30, ZombieKind.Swarmer => 18, ZombieKind.Soldier or ZombieKind.Revenant => 24, _ => 22 });
-        sprite.Modulate = ZombieRoster.Tint(kind);
+        sprite.Modulate = ZombieRoster.Tint(kind) * world.Difficulty.ZombieTint;
         sprite.Hit += OnAttackHit;
         sprite.Face(random.Chance(0.5f));
         wanderDirection = Vector2.Zero;

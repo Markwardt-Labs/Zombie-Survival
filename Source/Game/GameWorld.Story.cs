@@ -261,9 +261,17 @@ public partial class GameWorld
         }
 
         crewSignature = signature;
+        int previousZone = crewZone;
         crewZone = zone.Id;
         foreach (CrewActor actor in crewActors.Values)
         {
+            // A survivor who left the roster while the player watched (too many missed meals, or sent off) walks out of the base.
+            if (previousZone == zone.Id && Survivors.Find(actor.MemberId) == null && !actor.IsDead)
+            {
+                actor.Depart(WayOut(zone, actor.Position));
+                continue;
+            }
+
             actor.GetParent()?.RemoveChild(actor);
             actor.QueueFree();
         }
@@ -281,6 +289,15 @@ public partial class GameWorld
         }
 
         SettleCrew(zone, wanted);
+        StartScuffle(crewActors);
+    }
+
+    // The nearest door, doorway or gate of a zone: where a leaver walks to.
+    private static Vector2 WayOut(ZoneInfo zone, Vector2 from)
+    {
+        IEnumerable<Vector2> exits = zone.Gates.Select(g => zone.Arrival(g)).Concat(zone.Doorways.Select(d => new Vector2(d.X, d.Y)));
+        Vector2? best = exits.OrderBy(e => e.DistanceTo(from)).Cast<Vector2?>().FirstOrDefault();
+        return best ?? new Vector2(from.X < zone.Width / 2f ? 0f : zone.Width, from.Y);
     }
 
     /// <summary>Returns the recruited survivors who are at work in a zone of the base at the hour of the day: the rooms of the base building, the yard or the roof.</summary>
@@ -373,13 +390,23 @@ public partial class GameWorld
             return -1;
         }
 
+        if (ScuffleHolds(member.Id, hour))
+        {
+            return rooms[0];
+        }
+
+        if (member.Specialist != null && BaseStages.StationsFor(activity, member.Role, member.Trade, member.Specialist) is { Count: > 0 } stations && BaseSpots.Where(s => stations.Contains(s.Prop) && rooms.Contains(s.Zone) && s.Info.Stand == BaseStand.Floor).OrderBy(s => stations.ToList().IndexOf(s.Prop)).Cast<BaseSpot?>().FirstOrDefault() is { } post)
+        {
+            return post.Zone;
+        }
+
         return RoutinePlan.Visible(activity) ? rooms[(RoutinePlan.RoomSlot(activity, rooms.Count) + (Math.Abs(member.Id) % 2 == 0 || activity == RoutineActivity.Guarding ? 0 : 1)) % rooms.Count] : -1;
     }
 
     // The prop a survivor works at in a zone: the first station of their activity, or nothing when the base has none there.
     private BaseSpot? CrewStation(ZoneInfo zone, SurvivorMember member, RoutineActivity activity)
     {
-        IReadOnlyList<BaseProp> stations = BaseStages.StationsFor(activity, member.Role, member.Trade);
+        IReadOnlyList<BaseProp> stations = BaseStages.StationsFor(activity, member.Role, member.Trade, member.Specialist);
         return BaseSpotsIn(zone.Id).Where(s => stations.Contains(s.Prop) && s.Info.Stand == BaseStand.Floor).OrderBy(s => stations.ToList().IndexOf(s.Prop)).ThenBy(s => s.Foot.X).Cast<BaseSpot?>().FirstOrDefault();
     }
 
@@ -391,7 +418,7 @@ public partial class GameWorld
             return -1;
         }
 
-        IReadOnlyList<BaseProp> stations = BaseStages.StationsFor(activity, member.Role, member.Trade);
+        IReadOnlyList<BaseProp> stations = BaseStages.StationsFor(activity, member.Role, member.Trade, member.Specialist);
         BaseSpot? spot = BaseSpots.Where(s => stations.Contains(s.Prop) && s.Info.Stand == BaseStand.Floor && !City.Zones[s.Zone].IsRoom).OrderBy(s => stations.ToList().IndexOf(s.Prop)).Cast<BaseSpot?>().FirstOrDefault();
         return spot?.Zone ?? -1;
     }
@@ -401,7 +428,7 @@ public partial class GameWorld
         // At their station when the base has one: a cook at the stove, a crafter at the bench, a medic at the dressing table.
         if (CrewStation(zone, member, activity) is { } station)
         {
-            Vector2 wanted = new(station.Foot.X + (((Math.Abs(member.Id) % 3) - 1) * 16f), station.Foot.Y + 14f);
+            Vector2 wanted = new(station.Foot.X + (((Math.Abs(member.Id) % 5) - 2) * 18f), station.Foot.Y + 14f);
             if (zone.NearestStandable(wanted, 24f) is { } stand)
             {
                 return new Vector2(MathF.Round(stand.X), MathF.Round(stand.Y));

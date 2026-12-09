@@ -29,10 +29,36 @@ internal sealed partial class FigureRenderer
                 Vector2 knot = w(-0.8f * s, -6.6f * s);
                 b.Capsule(knot, knot, 2.1f * s, 2f * s, (t, x) => x < -0.3f ? hair.Shadowed(0.15f) : hair);
                 break;
+            case 22:
+                Vector2 curtain = w((-4.6f - (pose.HairSwing * 1.3f)) * s, 7.4f * s);
+                b.Capsule(w(-3f * s, -1.4f * s), curtain, 2.6f * s, 2.2f * s, (t, x) => t > 0.55f && (int)((t * 14f) + (x * 4f)) % 4 == 0 ? hair.Shadowed(0.2f) : hair);
+                break;
+            case 23:
+                Vector2 low = w(-4.8f * s, 1.8f * s);
+                b.Capsule(low, low, 2.1f * s, 2.1f * s, (t, x) => x < -0.3f ? hair.Shadowed(0.16f) : hair);
+                break;
             default:
                 Vector2 end2 = w((-4.2f - (pose.HairSwing * 1.2f)) * s, 4.6f * s);
                 b.Capsule(w(-3f * s, -2f * s), end2, 2.7f * s, 2.3f * s, (t, x) => t > 0.5f && (int)((t * 12f) + (x * 4f)) % 3 == 0 ? hair.Shadowed(0.2f) : hair);
                 break;
+        }
+    }
+
+    // Round ten front hair: a cropped pixie with a short fringe (20), a flat top (21), long hair with full bangs (22) and a cap of hair over a low bun (23).
+    private static bool HairCoversTenth(int style, float u, float v, bool cap)
+    {
+        switch (style)
+        {
+            case 20:
+                bool pixie = Sq((u - 1.4f) / 2.6f) + Sq((v + 1.8f) / 1.3f) <= 1f && v < -0.9f;
+                return (cap && (u > -3.4f || v < -2.2f)) || pixie;
+            case 21:
+                return cap || (u > -3.6f && u < 3.4f && v < -2.4f && v > -8.1f);
+            case 22:
+                bool bangs = Sq((u - 1.2f) / 4.4f) + Sq((v + 0.6f) / 2.4f) <= 1f && v < 0.4f && u > -2f;
+                return cap || bangs;
+            default:
+                return cap;
         }
     }
 
@@ -43,6 +69,16 @@ internal sealed partial class FigureRenderer
         {
             bool fringe = Sq((u - 2.4f) / 3.2f) + Sq((v + 1.6f) / 1.7f) <= 1f && v < -0.6f;
             return cap || fringe;
+        }
+
+        if (style == 19)
+        {
+            return cap;
+        }
+
+        if (style >= 20)
+        {
+            return HairCoversTenth(style, u, v, cap);
         }
 
         if (cap && (u < -2.8f || v > -2.4f))

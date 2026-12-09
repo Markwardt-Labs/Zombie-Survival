@@ -11,7 +11,7 @@ public partial class AutoPilot
         int zone = world.City.StartZone;
         float lane = CityMap.LaneY;
         world.DebugTeleport(zone, new Vector2(700f, lane));
-        
+
         foreach ((string item, int count) in new[] { ("cloth", 8), ("scrap", 14), ("tape", 4), ("planks", 6), ("beans", 5), ("bar", 3), ("water", 2), ("soup", 1), ("nails", 9), ("battery", 2), ("bandage", 1) })
         {
             world.DebugGive(item, count);

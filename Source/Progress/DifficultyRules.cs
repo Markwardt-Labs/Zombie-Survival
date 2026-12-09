@@ -41,6 +41,7 @@ public sealed record DifficultyRules
             HordeFrequency = 1.25f,
             EventFrequency = 1.15f,
             HostileFrequency = 1.3f,
+            ZombieTint = new Color(0.93f, 0.9f, 0.9f),
         },
         new()
         {
@@ -57,6 +58,7 @@ public sealed record DifficultyRules
             HordeFrequency = 1.6f,
             EventFrequency = 1.3f,
             HostileFrequency = 1.7f,
+            ZombieTint = new Color(0.8f, 0.72f, 0.72f),
         },
     ];
 
@@ -93,6 +95,9 @@ public sealed record DifficultyRules
 
     /// <summary>Gets the factor on how often world events happen.</summary>
     public float EventFrequency { get; init; } = 1f;
+
+    /// <summary>Gets the color the figures of the dead are multiplied by: white on easy and normal, and a greyer, redder and more rotten look the harder it gets, so the tougher dead look the part.</summary>
+    public Color ZombieTint { get; init; } = Colors.White;
 
     /// <summary>Gets the factor on how often enemy survivors turn up.</summary>
     public float HostileFrequency { get; init; } = 1f;

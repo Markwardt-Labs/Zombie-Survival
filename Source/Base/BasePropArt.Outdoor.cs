@@ -390,17 +390,25 @@ public static partial class BasePropArt
                 break;
             case BaseProp.Vehicle:
                 c.Rect(0, h - 2, w, 2, new Color(0f, 0f, 0f, 0.3f));
-                c.Blit(TransportArt.Paint(stage == 1 ? RideKind.UpgradedCar : RideKind.Car), 2, h - 21);
-                if (stage == 1)
+                c.Blit(TransportArt.Paint((stage & 1) == 1 ? RideKind.UpgradedCar : RideKind.Car), 2, h - 21);
+                if ((stage & 1) == 1)
                 {
                     c.Rect(57, h - 15, 2, 8, ironDark);
                     c.Rect(55, h - 13, 4, 1, iron);
                     c.Rect(55, h - 10, 4, 1, iron);
                 }
 
-                Block(c, w - 16, h - 14, 6, 12, red, red.Lightened(0.15f));
-                Block(c, w - 9, h - 12, 6, 10, red.Darkened(0.1f), red.Lightened(0.1f));
-                c.Rect(w - 15, h - 16, 3, 3, ironDark);
+                if (stage >= 2)
+                {
+                    Block(c, w - 16, h - 14, 6, 12, red, red.Lightened(0.15f));
+                    Block(c, w - 9, h - 12, 6, 10, red.Darkened(0.1f), red.Lightened(0.1f));
+                    c.Rect(w - 15, h - 16, 3, 3, ironDark);
+                }
+                else
+                {
+                    c.Rect(w - 16, h - 3, 12, 2, new Color(0.12f, 0.09f, 0.07f, 0.7f));
+                }
+
                 break;
             case BaseProp.BoatStand:
                 c.Blit(TransportArt.Paint(RideKind.Boat), 4, 2);

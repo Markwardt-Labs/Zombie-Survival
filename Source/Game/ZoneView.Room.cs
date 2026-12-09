@@ -37,6 +37,7 @@ public sealed partial class ZoneView
 
             holder.AddChild(sprite);
             AddSecretOverlay(prop, holder, sprite);
+            RegisterContainer(prop.Index, sprite, $"{prop.Def.Id}:{prop.Seed % 3}");
             Entities.AddChild(holder);
             Bind(holder, holder.Position.X, holder.Position.Y, prop.Def.Placement is PropPlacement.Wall or PropPlacement.Flat ? null : prop);
             if (prop.Def.Id == "manor_fireplace")

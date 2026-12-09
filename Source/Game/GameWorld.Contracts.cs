@@ -562,6 +562,8 @@ public partial class GameWorld
                 EntityParent(Local.Zone).AddChild(boardView);
             }
         }
+
+        boardView?.ShowPayouts(Contracts.Completed);
     }
 
     private void SyncContractNodes()

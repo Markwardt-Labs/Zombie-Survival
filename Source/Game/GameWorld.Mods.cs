@@ -2,6 +2,9 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
+    /// <summary>The seconds the player works at the bench when repairing a weapon or fitting a mod.</summary>
+    public static readonly float BenchWorkSeconds = 1.3f;
+
     /// <summary>Gets the share of damage the local player's armor stops, for the inventory.</summary>
     public float ArmorStopped => WornReduction();
 
@@ -23,6 +26,7 @@ public partial class GameWorld
 
         Local.Bag.Slots[slot] = ModRules.Apply(held, mod);
         PlaySound("hammer", Local.Position, Local.Zone);
+        Local.StartWork(CrewTool.Wrench, BenchWorkSeconds);
         BagChanged();
         Hud.RefreshBasePanel();
     }

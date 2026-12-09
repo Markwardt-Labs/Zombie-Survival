@@ -249,6 +249,8 @@ public partial class GameWorld
         if (refusal == null && offer != null)
         {
             offer.Stock--;
+            source!.LastOffer = index;
+            source.Deals++;
             NoteDeal(offer);
             SendGrant(peer, offer.Give.Item, offer.Give.Count);
             BroadcastTrader();

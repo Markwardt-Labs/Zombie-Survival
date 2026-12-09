@@ -1,0 +1,92 @@
+namespace Markwardt.ZombieSurvival;
+
+public sealed partial class PlayerActor
+{
+    private float workLeft;
+
+    private float workClock;
+
+    private bool workStruck;
+
+    private Node2D? workPivot;
+
+    private BasePropFx? workSparks;
+
+    private CrewTool workTool;
+
+    private bool workBends = true;
+
+    /// <summary>Gets whether the player is at a short piece of work at the base: a bench repair, a fitted mod, a deposit into the stash.</summary>
+    public bool Working => workLeft > 0f && workBends;
+
+    /// <summary>Gets the tool the player holds for the work, or none.</summary>
+    public CrewTool WorkTool => workLeft > 0f ? workTool : CrewTool.None;
+
+    /// <summary>Starts a short piece of work: the figure bends to the job with the tool in hand, and a hammer throws sparks at each blow.</summary>
+    public void StartWork(CrewTool tool, float seconds, bool bends = true)
+    {
+        workBends = bends;
+        workLeft = Math.Max(workLeft, seconds);
+        workClock = 0f;
+        workStruck = false;
+        if (workTool != tool && workPivot != null)
+        {
+            workPivot.QueueFree();
+            workPivot = null;
+            workSparks?.QueueFree();
+            workSparks = null;
+        }
+
+        workTool = tool;
+        if (tool == CrewTool.None || workPivot != null)
+        {
+            return;
+        }
+
+        workPivot = new Node2D { ZIndex = 1 };
+        workPivot.AddChild(new Sprite2D { Texture = BaseDetailArt.Texture(BaseDetailArt.Tool(tool)), Centered = false, Position = -BaseDetailArt.Grip(tool) });
+        AddChild(workPivot);
+        if (tool is CrewTool.Hammer or CrewTool.Wrench)
+        {
+            workSparks = new BasePropFx(BaseFx.Sparks, PeerId + 5) { Active = false, ZIndex = 1 };
+            AddChild(workSparks);
+        }
+    }
+
+    // Swings the tool of the work and throws the sparks at the blow; the work ends and the tool goes when the time is up.
+    private void UpdateWork(float dt)
+    {
+        if (workLeft <= 0f)
+        {
+            return;
+        }
+
+        workLeft -= dt;
+        workClock += dt;
+        if (workPivot == null)
+        {
+            return;
+        }
+
+        float side = sprite.FacingRight ? 1f : -1f;
+        float height = sprite.BodyHeight;
+        bool eating = workTool is CrewTool.Plate or CrewTool.RawPlate;
+        CrewPose pose = workTool is CrewTool.Hammer or CrewTool.Wrench ? CrewPose.Hammer : eating ? CrewPose.Eat : CrewPose.Stir;
+        workPivot.Visible = workLeft > 0f;
+        float lift = eating ? MathF.Round(MathF.Max(0f, MathF.Sin(workClock * 3.2f) * 5f)) : 0f;
+        workPivot.Position = new Vector2(MathF.Round(side * (eating ? 6f : 7f)), -MathF.Round(height * (eating ? 0.52f : 0.4f)) - lift);
+        workPivot.Scale = new Vector2(side, 1f);
+        workPivot.Rotation = eating ? 0f : side * BaseCrewRules.Swing(pose, workClock);
+        if (workSparks != null)
+        {
+            workSparks.Position = new Vector2(MathF.Round(side * 14f), -MathF.Round(height * 0.2f));
+            bool strike = BaseCrewRules.Strikes(pose, workClock);
+            if (strike && !workStruck)
+            {
+                workSparks.Burst();
+            }
+
+            workStruck = strike;
+        }
+    }
+}

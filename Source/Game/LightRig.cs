@@ -39,6 +39,13 @@ public sealed partial class LightRig : Node2D
     /// <summary>Gets how visible the rainbow is, from zero (none) to one.</summary>
     public float Rainbow { get; private set; }
 
+    /// <summary>Gets how strongly the large bright moon shows in the night sky, from zero (none) to one.</summary>
+    public float Moon { get; private set; }
+
+    /// <summary>Sets how strongly the large bright moon shows.</summary>
+    public void SetMoon(float strength)
+        => Moon = strength;
+
     /// <summary>Sets the lightning bolt and the rainbow of the sky.</summary>
     public void SetSkyEffects(float bolt, int variant, float place, float rainbow)
     {

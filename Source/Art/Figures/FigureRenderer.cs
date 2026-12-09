@@ -619,7 +619,7 @@ internal sealed partial class FigureRenderer
     private void DrawHairBack(FigureBuffer b, FigurePose pose, FigureLayout l)
     {
         int style = look.HairStyle;
-        if (style is not (2 or 3 or 6 or 7 or 10 or 11 or 12 or 13 or 14 or 15 or 18 or 19) || (style == 18 && HatWorn))
+        if (style is not (2 or 3 or 6 or 7 or 10 or 11 or 12 or 13 or 14 or 15 or 18 or 19 or 22 or 23) || (style == 18 && HatWorn))
         {
             return;
         }
@@ -854,7 +854,7 @@ internal sealed partial class FigureRenderer
         => look.Headwear > 0 || look.Helmet > 0 || look.Accessory is 2 or 3 or 5 or 7 or 8 or 9 or 11 or 12 or 13 or 15 or 16 or 17 or 18 or 19 or 20 or 21 or 23 or 24 or 26;
 
     private int FrontStyle()
-        => HatWorn ? look.HairStyle switch { 9 => 1, 10 => 5, 16 => 1, 17 => 1, _ => look.HairStyle } : look.HairStyle;
+        => HatWorn ? look.HairStyle switch { 9 => 1, 10 => 5, 16 => 1, 17 => 1, 21 => 1, _ => look.HairStyle } : look.HairStyle;
 
     private void DrawHairFront(FigureBuffer b, float tilt, Vector2 c, float hs, Func<float, float, Vector2> w)
     {

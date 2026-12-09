@@ -137,6 +137,7 @@ public sealed partial class GameWorld : Node2D
             UpdateDialogue();
             UpdateInteraction(dt);
             UpdateSocialVisuals(dt);
+            UpdateWorldObjects(dt);
         }
 
         bool screenReady;

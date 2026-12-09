@@ -2,7 +2,7 @@
 
 Every mechanic is checked for what the player can see in the world (a sprite, prop, animation, effect, marker, light or figure change) as opposed to only a menu line, number, journal line, sound or invisible rule. The data is `Source/Core/MechanicVisuals.cs`; `MechanicVisualTests` keeps ids unique, Visible entries described and named types real, and the Missing count at or under `MechanicVisuals.ExpectedMissingCeiling`, which is lowered as gaps close. `MechanicVisuals.Missing` and `Partial` are the lists to drain.
 
-Status: Partial 13, Missing 18, every other entry Visible (the registry in `Source/Core/MechanicVisuals.cs` is the source of truth; `ExpectedMissingCeiling` caps the missing count).
+Status: Partial 0, Missing 5, every other entry Visible (the registry in `Source/Core/MechanicVisuals.cs` is the source of truth; `ExpectedMissingCeiling` caps the missing count).
 
 
 Findings that cut across entries:
@@ -20,7 +20,7 @@ Findings that cut across entries:
 Worst first (most conceptual today, most felt in play):
 
 1. Zombie noticing, doubt and giving up (`zombie.alert`, `zombie.giveup`): a head snap and exclamation burst, then a visible slow down.
-2. Raid warning (`base.raid.telegraph`, `base.raid.types`): dust and torch glow at the street end, silhouettes and a tint per type, not only a horn.
+2. Raid warning (`base.raid.telegraph`, `base.raid.types`): done, see the lists below.
 3. The eight silent conditions (`cond.mending` to `cond.drowsy`) plus bleeding and sickness as text only.
 4. Noise and stealth (`char.stealth.crouch`, `combat.noise.gunshot`): zombie head turns and a crouch pose; nothing is drawn for a noise by design.
 5. About 58 base projects with no prop (Kitchen, Workbench, Armory, Laboratory, Forge, Loom, Apiary and the rest): one small prop per project in the base zone.
@@ -43,40 +43,39 @@ Recommended minimal visual per gap, grouped by owner and ordered by how conceptu
 Concept 3:
 
 - Crafting in progress (`base.craft.progress`, Base, Visible now): The figure plays the work clip at the bench with sparks and the item appears at the end.
-- Scuffle (`base.day.fight`, Base, Missing): Two survivors trade the attack clip then separate.
-- Specialists at work (`base.specialist.work`, Base, Missing): Scientist at the lab bench, engineer at the workshop, scout on the wall.
-- Missed meals (`base.survivors.meals`, Base, Missing): Hungry survivors slump and show an empty bowl; one that leaves walks out of the gate.
+- Scuffle (`base.day.fight`, Base, Visible, resolved): Two survivors trade the attack clip then separate.
+- Specialists at work (`base.specialist.work`, Base, Visible, resolved): Scientist at the lab bench, engineer at the workshop, scout on the wall.
+- Missed meals (`base.survivors.meals`, Base, Visible, resolved): Hungry survivors slump and show an empty bowl; one that leaves walks out of the gate.
 - Floodlights (`proj.floodlights`, Base, Visible now): Lit lamp cones in the base zone and a darker raid at night.
 - Lantern Rack (`proj.lanternrack`, Base, Visible now): A rack of small lanterns glowing by the door at night.
 - Friends and rivals (`social.bonds`, Social, Visible, resolved): Friends sit together in the idle hours and rivals face away.
 - Temperaments (`social.temperament`, Social, Visible, resolved): Early risers at work at dawn, owls awake at night, a loner apart from the group.
-- Raid warning (`base.raid.telegraph`, Base, Partial): Dust and torch glow at the street end, silhouettes at the screen edge and the guards turning. Now: A horn, howl or siren sound for 20 seconds.
+- Raid warning (`base.raid.telegraph`, Base, Visible now): Torch lit raiders march along the skyline and wait in the lane at the edge of the view, the guards face them; with the horn.
 - Farm, craft, heal, engineer and cook roles (`base.survivors.roles`, Base, Visible now): Role props in hand (hoe, hammer, bandage, wrench, ladle).
 - Vehicle fuel (`world.vehicles.fuel`, World, Visible, resolved): Exhaust puff while driving that stops when fuel runs out. Now: A fuel can is burned unseen every 400 seconds.
 
 Concept 2:
 
-- Fitting a mod (`base.mods.fit`, Base, Missing): Short work clip at the bench.
-- Raid type look (`base.raid.types`, Base, Missing): A different glow or banner per type, such as green mist for spitters and red for a night raid.
-- Bench repair of weapons (`base.repair`, Base, Missing): Hammer clip and spark at the bench with the weapon sprite returning mended.
-- Raw food and cooked dishes (`econ.food.raw`, Economy, Missing): A plain dish sprite versus a cooked one; raw sickness gives the green tint.
+- Fitting a mod (`base.mods.fit`, Base, Visible, resolved): Short work clip at the bench.
+- Raid type look (`base.raid.types`, Base, Visible now): Figures and torch colour per type (green lanterns for spitters, red torches at night, shields and a banner, a caller with a ragged banner).
+- Bench repair of weapons (`base.repair`, Base, Visible, resolved): Hammer clip and spark at the bench with the weapon sprite returning mended.
+- Raw food and cooked dishes (`econ.food.raw`, Economy, Visible, resolved): A plain dish sprite versus a cooked one; raw sickness gives the green tint.
 - Rain on fire (`weather.fire.rain`, Weather, Visible, resolved): Fire patches and braziers burn lower and hiss in rain.
 - Guard role (`base.survivors.guard`, Base, Visible now): Guard posted at the gate in the base street while on watch, with a lamp at night.
 - Dark and light stealth (`char.stealth.dark`, Character, Visible, resolved): Zombie head turn and pause when the player is in shadow, snap toward a lit flashlight. Now: The lighting itself shows but not its effect on notice range.
 - Drowned and swimmers (`zombie.drowned`, Combat, Visible, resolved): Wake ripples when fast in water and green droplets on a poisoning hit. Now: Pale blue figure that speeds up in water.
 - Grinder shock wave (`zombie.grinder`, Combat, Visible, resolved): Dust bursts and a white flash on death. Now: Dust, a flash, the boom and the shake.
-- Dog hunger and feeding (`social.relationship.dogs`, Social, Partial): A dog sits and eats at the base. Now: Dogs eat unseen from the stash.
+- Dog hunger and feeding (`social.relationship.dogs`, Social, Visible, resolved): A dog sits and eats at the base.
 
 Concept 1:
 
 - Arrow and bolt recovery (`combat.recovery`, Combat, Visible, resolved): Spent arrows stick in the corpse and fly to the bag when recovered.
-- Difficulty (`char.difficulty`, Character, Partial): Nightmare keeps a darker red vignette edge and a redder moon; Easy lightens it. Now: Chosen in the start dialog and shown as a journal stats line.
+- Difficulty (`char.difficulty`, Character, Visible, resolved): Nightmare keeps a darker red vignette edge and a redder moon; Easy lightens it.
 - Gas, acid and poison (`cond.poison`, Character, Visible, resolved): Green droplets rising off the figure while poisoned by a drowned hit. Now: A green or orange screen flash and the hazard puddle itself.
 - Caltrops (`combat.caltrops`, Combat, Visible, resolved): Zombie limps or hops for the 2.5 seconds it is held. Now: A trap sprite on the ground.
 - Gas mask and hazmat (`zombie.gas.protection`, Combat, Visible, resolved): Mask drawn on the figure and fewer hit flashes in gas. Now: Worn pieces may draw but halved gas damage does not show.
 - Stalker (`zombie.stalker`, Combat, Visible, resolved): Pale eyes glint in the dark before the lunge. Now: Lies unseen in the dark by design with a hiss sound.
-- Party hold or follow (`social.party.command`, Social, Partial): Party members stand and wait in a visible pose when told to hold. Now: The party stops or follows with no mark.
-- Bright moon (`weather.moon.bright`, Weather, Partial): A larger full moon with a bright halo and sharper shadows. Now: A cool tint only.
+- Party hold or follow (`social.party.command`, Social, Visible, resolved): Party members stand and wait in a visible pose when told to hold.
 - Tracked location (`world.locations.track`, World, Visible, resolved): The compass needle only; nothing marks the building.
 
 ## Owner B: art, props, base buildings and world dressing
@@ -88,10 +87,10 @@ Concept 3:
 - Funeral (`base.day.funeral`, Base, Visible now): A grave marker with candles and the survivors standing.
 - Inspection (`base.day.inspection`, Base, Visible now): Two warden figures at the gate with clipboards.
 - Wedding (`base.day.wedding`, Base, Visible now): Two survivors facing each other with flowers.
-- Escalation tiers (`base.escalation`, Base, Missing): Torn banner and soot on the base walls as escalation rises.
+- Escalation tiers (`base.escalation`, Base, Visible now): A banner on the base front that frays and tears by tier, and soot from tier 3.
 - Crop growth and harvest (`base.farm.growth`, Base, Visible now): Planter plants in three growth stages and a harvest pop.
 - Garrison rank (`base.garrison.rank`, Base, Visible now): Guard stripes and a pennant that change with rank.
-- Raid repelled or overrun (`base.raid.outcome`, Base, Missing): Smoke and a ransacked stash prop when overrun; a raised flag when repelled.
+- Raid repelled or overrun (`base.raid.outcome`, Base, Visible now): A green flag after a held raid; smoke, soot and a ransacked stash after an overrun.
 - Research and zombie powers (`base.research`, Base, Visible now): Lab glow and bubbling while research runs and a trophy jar per finished power.
 - Connected source (`base.source.connected`, Base, Visible now): A lit lamp or green pennant on the source building once it is on the network.
 - Spoilage and cold storage (`base.stash.spoil`, Base, Visible now): Flies and green tint on spoiled crates, frost on the cold box.
@@ -148,7 +147,7 @@ Concept 3:
 - Watchtower project (`proj.watchtower`, Base, Visible now): A small tower prop in the base yard with a lamp at night.
 - Whetstone Bench (`proj.whetstonebench`, Base, Visible now): A grinding wheel with sparks when a weapon is used.
 - Workbench and Advanced Workbench (`proj.workbench`, Base, Visible now): A bench prop with tools; the advanced tier adds a vise and a lamp.
-- Stash loss in raids and theft (`econ.stash.loss`, Economy, Missing): Gaps on the stash shelves.
+- Stash loss in raids and theft (`econ.stash.loss`, Economy, Visible, resolved): Gaps on the stash shelves.
 - Faction ranks (`social.factions`, Social, Visible now): A trader, warden or Ashen emblem on the base banner by rank.
 - Survivor requests (`social.requests`, Social, Visible now): The survivor says what they want out loud in a speech bubble while a player is near.
 - Standing and reputation (`social.standing`, Social, Visible now): The base banner and the gate guards change with the standing tier.
@@ -162,10 +161,9 @@ Concept 2:
 
 - Beacon raid and win (`base.beacon.phases`, Base, Visible now): The beacon light beam and sirens flare during the raid and stay lit after the win.
 - Outpost fortification level (`base.outpost.fortify`, Base, Visible now): Barricade art of level 2 or 3 on claimed outposts and nodes.
-- Fuel cans and rail oil (`econ.fuel`, Economy, Missing): Cans at the fuel store and the vehicle.
-- Depositing into the stash (`econ.stash.deposit`, Economy, Missing): A crate lid animation and an item arc into the stash prop.
+- Fuel cans and rail oil (`econ.fuel`, Economy, Visible, resolved): Cans at the fuel store and the vehicle.
+- Depositing into the stash (`econ.stash.deposit`, Economy, Visible, resolved): A crate lid animation and an item arc into the stash prop.
 - Day count and escalation (`progress.days`, Progress, Visible now): Tally marks or a calendar prop at the base.
-- Searched containers (`world.container.searched`, World, Missing): Drawers open or lids ajar and a dimmer sprite after a container is searched.
 - Outpost keeper (`base.outpost.keeper`, Base, Visible now): The keeper figure stands or sits by the outpost door while manned. Now: A flag only; the keeper is never drawn at the post.
 - Survivors eating (`base.survivors.eat`, Base, Visible now): A bowl on the table and the eat clip at noon.
 - Beacon Tower (`proj.beacontower`, Base, Visible now): A beacon mast in the manor yard. Now: A lit beacon on the roof on non-manor bases only.
@@ -184,20 +182,13 @@ Concept 2:
 - Recruiting (`social.recruit`, Social, Visible now): The recruit walks to the base and appears in a base room. Now: The survivor vanishes from the building and shows as a roster row.
 - Specialist identity (`social.specialist.look`, Social, Visible now): Station prop for each specialist at the base. Now: A distinct accessory per specialist; their effect is unseen.
 - Power outage fence (`weather.power.fence`, Weather, Visible now): Fence bulbs and sparks go dark in an outage unless the generator runs. Now: The fence looks the same when dead.
-- Locked containers (`world.container.locked`, World, Partial): A padlock sprite on locked containers that opens when picked. Now: Only the lock icon on the action marker.
-- Forage depleted and regrown (`world.forage.depleted`, World, Partial): Picked bare variant until it regrows and a rain barrel that fills with water. Now: A pond, plant or barrel looks the same whatever was taken.
 - Hostile camps hold sources (`world.hostile.camps`, World, Visible now): A tent and a smoking fire at the camp that fade once it is cleared. Now: Camp figures stand in the district.
-- Safes and keys (`world.safe`, World, Partial): Safe door swings open after the key is used. Now: A safe prop with only the lock icon.
-- Safehouse supply cache (`world.safehouse.cache`, World, Partial): Full and empty variants of the cache crate. Now: A cache prop that refills every 20 minutes unseen.
 
 Concept 1:
 
 - Victory and epilogue (`base.ending`, Base, Visible now): The lit beacon remains in the world after the win. Now: A full screen epilogue and a journal replay.
 - Vehicle Upgrade (`proj.vehicleupgrade`, Base, Visible now): Tuned car parked at the base with a visible bull bar.
-- Distinct armor pieces (`char.armor.look`, Character, Partial): Give each armor id its own tint or plate so a riot helmet differs from a hard hat. Now: Only head and body slots draw and several pieces share one look.
-- Barter deals (`econ.barter`, Economy, Partial): The traded goods appear on the stall counter and a hand-off clip. Now: A dialogue panel list; items move between bags.
-- Contract payout (`econ.contract.payout`, Economy, Partial): A small crate handed over at the board. Now: Items appear in the bag.
-- Searched secret (`world.secret.found`, World, Partial): The hiding piece stays moved after the stash is found. Now: The stash is searched like a container.
+- Distinct armor pieces (`char.armor.look`, Character, Visible, resolved): Give each armor id its own tint or plate so a riot helmet differs from a hard hat.
 
 ## Owner C: gameplay logic and content hooks
 

@@ -5,7 +5,7 @@ public sealed partial class ForageNode : Node2D
 {
     private readonly Sprite2D sprite = new() { Centered = false };
 
-    private bool shown;
+    private int shown = -1;
 
     public ForageNode(ForageSite site)
     {
@@ -17,22 +17,21 @@ public sealed partial class ForageNode : Node2D
         {
             ZIndex = -1;
         }
-
-        Refresh();
     }
 
     /// <summary>Gets the site this node shows.</summary>
     public ForageSite Site { get; }
 
-    /// <summary>Draws the site. A pond, plant or barrel looks the same whatever was taken from it, so it is painted once.</summary>
-    public void Refresh()
+    /// <summary>Draws the site from the synced forage state: a plant is bare until it regrows and a barrel shows its water. A pond is painted once.</summary>
+    public void Refresh(ForageState state, double now)
     {
-        if (shown)
+        int key = ForageLook.Key(Site, state, now);
+        if (shown == key)
         {
             return;
         }
 
-        shown = true;
+        shown = key;
         switch (Site.Kind)
         {
             case ForageKind.Pond:
@@ -40,11 +39,11 @@ public sealed partial class ForageNode : Node2D
                 sprite.Position = new Vector2(-ForageArt.PondWidth / 2f, -ForageArt.PondHeight + 2f);
                 break;
             case ForageKind.Plant:
-                sprite.Texture = ForageArt.Plant(Site.Plant, Site.Id);
+                sprite.Texture = ForageArt.Plant(Site.Plant, Site.Id, key == 1);
                 sprite.Position = new Vector2(-20f, -33f);
                 break;
             case ForageKind.Barrel:
-                sprite.Texture = ForageArt.Barrel();
+                sprite.Texture = ForageArt.Barrel(key);
                 sprite.Position = new Vector2(-12f, -33f);
                 break;
         }

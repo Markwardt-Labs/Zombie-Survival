@@ -133,4 +133,11 @@ public static class PartyRules
     /// <summary>Returns the share of the ambush chance left for a total guard value.</summary>
     public static float AmbushFactor(float guard)
         => Math.Max(AmbushFloor, MathF.Pow(AmbushPerGuard, Math.Max(0f, guard)));
+
+    /// <summary>The stance of a member told to hold: planted low and leaning a little into the ground they keep, until they are told to follow again.</summary>
+    public static readonly FigurePosture HoldPosture = new(0.95f, 0.1f, 0f, 1f, Colors.White);
+
+    /// <summary>Returns whether a member stands braced: told to hold, on their feet and standing still.</summary>
+    public static bool Braced(bool holding, bool down, bool dead, bool idle)
+        => holding && !down && !dead && idle;
 }

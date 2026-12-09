@@ -70,7 +70,7 @@ public partial class GameWorld
     private RoutineActivity RoutineOf(SurvivorMember member, float hour)
     {
         (bool friend, bool rival) = BondsOf(member);
-        return RelationRules.Shape(RoutinePlan.Activity(member.Id, member.Role, member.Trade, hour, TemperamentRules.Of(member.Personality)), friend, rival);
+        return ScuffleHolds(member.Id, hour) ? RoutineActivity.Chatting : BaseCrewRules.SpecialistActivity(member.Specialist, RelationRules.Shape(RoutinePlan.Activity(member.Id, member.Role, member.Trade, hour, TemperamentRules.Of(member.Personality)), friend, rival), hour);
     }
 
     // Notes the sound of a base event, so the survivors in the room speak of it for a while.
@@ -88,6 +88,11 @@ public partial class GameWorld
         {
             baseEventBark = chosen;
             baseEventBarkUntil = playTime + 10.0;
+        }
+
+        if (name == "scuffle")
+        {
+            ArmScuffle();
         }
 
         BaseDayLook look = name switch

@@ -34,10 +34,11 @@ public sealed partial class ZoneView
             AddAccessGate(gate, items);
         }
 
-        foreach (StreetProp prop in Zone.StreetProps.Where(p => Inside(p.Position.X)))
+        foreach ((StreetProp prop, int propIndex) in Zone.StreetProps.Select((p, i) => (p, i)).Where(t => Inside(t.p.Position.X)))
         {
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
-            AddShadowed(ArtLibrary.StreetProp(prop.Id, prop.Seed), prop.Position, def.FootWidth, prop.Flip, items);
+            Sprite2D propSprite = AddShadowed(ArtLibrary.StreetProp(prop.Id, prop.Seed), prop.Position, def.FootWidth, prop.Flip, items);
+            RegisterStreetContainer(propIndex, prop, propSprite, chunk);
             if (prop.Id == "fire_barrel")
             {
                 AddBarrelFire(chunk, items, prop);

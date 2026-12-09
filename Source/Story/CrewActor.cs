@@ -19,6 +19,8 @@ public sealed partial class CrewActor : Node2D
 
     private CrewMood mood;
 
+    private int missed;
+
     private bool stanceRight;
 
     public CrewActor(GameWorld world, SurvivorMember member, int zone, Vector2 position, RoutineActivity activity = RoutineActivity.Chatting)
@@ -29,10 +31,12 @@ public sealed partial class CrewActor : Node2D
         MemberId = member.Id;
         Zone = zone;
         Role = member.Role;
+        Specialist = member.Specialist;
+        missed = member.Missed;
         Position = position;
         Name = $"Crew{member.Id}";
         AddChild(sprite);
-        sprite.ShowSurvivor(SurvivorLook.Decode(member.Look), WeaponOf(activity, world.BaseHour));
+        sprite.ShowSurvivor(SurvivorLook.Decode(member.Look), WeaponOf(activity, world.BaseHour, member.Specialist));
         sprite.Face(member.Id % 2 == 0);
         sprite.Step(member.Id * 0.29f);
         actionTimer = 4f + (member.Id % 7);
@@ -57,6 +61,15 @@ public sealed partial class CrewActor : Node2D
     /// <summary>Gets the role the survivor had when the figure was made.</summary>
     public SurvivorRole Role { get; }
 
+    /// <summary>Gets whether the survivor was killed.</summary>
+    public bool IsDead => link.Dead;
+
+    /// <summary>Gets the specialist the survivor is, if any.</summary>
+    public Specialist? Specialist { get; }
+
+    /// <summary>Gets how many meals in a row the survivor has missed.</summary>
+    public int Missed => missed;
+
     /// <summary>Gets how the survivor holds themselves toward the others.</summary>
     public CrewMood Mood => mood;
 
@@ -71,16 +84,26 @@ public sealed partial class CrewActor : Node2D
         }
 
         bool sits = SocialStanceRules.Sits(Activity) || Pose == CrewPose.Eat;
-        sprite.SetPosture(new FigurePosture(sits ? FigureTellRules.CrouchSquash : 1f, SocialStanceRules.Lean(value) + (sits ? 0.05f : 0f), 0f, 1f, Colors.White));
+        sprite.SetPosture(new FigurePosture((sits ? FigureTellRules.CrouchSquash : 1f) * BaseCrewRules.HungerSquash(missed), SocialStanceRules.Lean(value) + (sits ? 0.05f : 0f) + BaseCrewRules.HungerLean(missed), 0f, 1f, Colors.White));
     }
 
     public override void _Process(double delta)
     {
         float dt = (float)delta;
+        if (UpdateDeparture(dt))
+        {
+            return;
+        }
+
         sprite.Step(dt);
         if (link.Follow(dt))
         {
             HideTool(link.Dead);
+            return;
+        }
+
+        if (UpdateScuffle())
+        {
             return;
         }
 

@@ -149,6 +149,17 @@ internal sealed partial class FigureRenderer
             1 => new Color(0.22f, 0.5f, 0.78f),
             2 => new Color(0.9f, 0.88f, 0.8f),
             4 => new Color(0.3f, 0.34f, 0.28f),
+            5 => new Color(0.95f, 0.78f, 0.12f),
+            6 => new Color(0.46f, 0.48f, 0.52f),
+            7 => new Color(0.55f, 0.18f, 0.2f),
+            8 => new Color(0.82f, 0.7f, 0.38f),
+            9 => new Color(0.78f, 0.16f, 0.16f),
+            10 => new Color(0.16f, 0.17f, 0.19f),
+            11 => new Color(0.42f, 0.28f, 0.16f),
+            12 => new Color(0.62f, 0.64f, 0.68f),
+            13 => new Color(0.1f, 0.1f, 0.12f),
+            14 => new Color(0.36f, 0.28f, 0.2f),
+            15 => new Color(0.34f, 0.4f, 0.26f),
             _ => new Color(0.17f, 0.21f, 0.31f),
         };
         b.Begin();
@@ -165,6 +176,17 @@ internal sealed partial class FigureRenderer
                     1 => BikeHelmetPixel(u, v, shell),
                     2 => HockeyMaskPixel(u, v, shell),
                     4 => GasMaskPixel(u, v, shell),
+                    5 => HardHatPixel(u, v, shell),
+                    6 => PotHelmPixel(u, v, shell),
+                    7 => WoolCapPixel(u, v, shell),
+                    8 => SunHatPixel(u, v, shell),
+                    9 => BandanaPixel(u, v, shell),
+                    10 => BalaclavaPixel(u, v, shell),
+                    11 => LeatherHoodPixel(u, v, shell),
+                    12 => SalletPixel(u, v, shell),
+                    13 => MotoHelmetPixel(u, v, shell),
+                    14 => WeldingMaskPixel(u, v, shell),
+                    15 => ArmyHelmetPixel(u, v, shell),
                     _ => RiotHelmetPixel(u, v, shell),
                 };
                 if (pixel == null)
@@ -274,5 +296,179 @@ internal sealed partial class FigureRenderer
         }
 
         return v < -3.8f ? shell.Lightened(0.15f) : v > 0.8f ? shell.Darkened(0.25f) : shell;
+    }
+
+    // A yellow dome with a ridge down the middle and a brim that juts out in front.
+    private static Color? HardHatPixel(float u, float v, Color shell)
+    {
+        bool brim = v > -1.4f && v < -0.2f && u > -5.4f && u < 8f && Sq((u - 1.2f) / 7.2f) + Sq((v + 0.8f) / 0.9f) <= 1f;
+        if (brim)
+        {
+            return shell.Darkened(0.22f);
+        }
+
+        float dome = Sq((u + 0.4f) / 5.5f) + Sq((v + 0.9f) / 5f);
+        if (dome > 1f || v > -1.2f)
+        {
+            return null;
+        }
+
+        return u > -1.2f && u < 0.4f && v < -2.4f ? shell.Lightened(0.22f) : v > -2.3f ? shell.Darkened(0.1f) : shell;
+    }
+
+    // A round iron pot: a plain dome with a rim band and a rivet on the crown.
+    private static Color? PotHelmPixel(float u, float v, Color shell)
+    {
+        float dome = Sq((u + 0.4f) / 5.3f) + Sq((v + 0.8f) / 4.9f);
+        if (dome > 1f || v > -0.2f)
+        {
+            return null;
+        }
+
+        bool rivet = v < -4.2f && v > -4.8f && u > -1f && u < 0.2f;
+        return rivet ? new Color(0.78f, 0.78f, 0.8f) : v > -1.6f ? shell.Darkened(0.35f) : v < -3.4f ? shell.Lightened(0.12f) : shell;
+    }
+
+    // A knit cap with a ribbed cuff and a pom on the crown.
+    private static Color? WoolCapPixel(float u, float v, Color shell)
+    {
+        bool pom = Sq((u + 0.4f) / 1.5f) + Sq((v + 6.4f) / 1.4f) <= 1f;
+        if (pom)
+        {
+            return shell.Lightened(0.35f);
+        }
+
+        float dome = Sq((u + 0.4f) / 5.6f) + Sq((v + 0.8f) / 5.4f);
+        if (dome > 1f || v > -0.6f)
+        {
+            return null;
+        }
+
+        return v > -2f ? ((int)MathF.Floor(u * 1.4f) % 2 == 0 ? shell.Darkened(0.3f) : shell.Darkened(0.12f)) : ((int)MathF.Floor((u + v) * 1.2f) % 2 == 0 ? shell : shell.Darkened(0.1f));
+    }
+
+    // A straw hat: a wide flat brim with a low crown and a dark band.
+    private static Color? SunHatPixel(float u, float v, Color shell)
+    {
+        bool brim = Sq((u - 0.4f) / 8.4f) + Sq((v + 1.5f) / 1.9f) <= 1f;
+        bool crown = v < -1.4f && Sq((u + 0.2f) / 3.9f) + Sq((v + 3.2f) / 2.7f) <= 1f;
+        if (crown)
+        {
+            return v > -2.4f ? new Color(0.45f, 0.3f, 0.16f) : shell.Lightened(0.12f);
+        }
+
+        return brim ? ((int)MathF.Floor(u * 1.3f) % 2 == 0 ? shell : shell.Darkened(0.14f)) : null;
+    }
+
+    // A red cloth tied round the head, a knot behind and a few white dots.
+    private static Color? BandanaPixel(float u, float v, Color shell)
+    {
+        bool band = v > -3f && v < -0.9f && u > -5.4f && u < 5.5f && Sq((u + 0.4f) / 6f) + Sq((v + 0.8f) / 5.8f) <= 1.1f;
+        bool knot = u < -4.6f && u > -7.4f && v > -2.6f && v < -0.2f && (u + 7.4f) * 0.6f > MathF.Abs(v + 1.4f) - 0.1f;
+        if (knot)
+        {
+            return shell.Darkened(0.22f);
+        }
+
+        if (!band)
+        {
+            return null;
+        }
+
+        return (int)MathF.Floor(u * 1.2f) % 3 == 0 && (int)MathF.Floor(v) % 2 == 0 ? new Color(0.94f, 0.92f, 0.88f) : v > -1.5f ? shell.Darkened(0.22f) : shell;
+    }
+
+    // A knit mask over the whole head with only a slit for the eyes.
+    private static Color? BalaclavaPixel(float u, float v, Color shell)
+    {
+        float head = Sq((u - 0.3f) / 6.1f) + Sq((v - 0.2f) / 6.4f);
+        if (head > 1f || u < -5.4f)
+        {
+            return null;
+        }
+
+        bool slit = v > -0.9f && v < 0.5f && u > 0.4f && u < 5.2f;
+        if (slit)
+        {
+            return null;
+        }
+
+        return (int)MathF.Floor((u + v) * 1.6f) % 2 == 0 ? shell : shell.Lightened(0.1f);
+    }
+
+    // A boiled leather hood that drapes down the back of the neck and leaves the face open.
+    private static Color? LeatherHoodPixel(float u, float v, Color shell)
+    {
+        float dome = Sq((u + 0.2f) / 6.2f) + Sq((v + 0.4f) / 6.3f);
+        bool drape = u < -1.6f && v > 0f && v < 5.2f && Sq((u + 3.2f) / 3.4f) + Sq((v - 1.8f) / 3.6f) <= 1f;
+        bool face = u > 1.2f && Sq((u - 3.8f) / 3.2f) + Sq((v - 1.6f) / 3.8f) <= 1f;
+        if ((dome > 1f && !drape) || face)
+        {
+            return null;
+        }
+
+        return v < -3.6f ? shell.Lightened(0.14f) : u > 0.3f && u < 1.6f && v > -3f ? shell.Darkened(0.4f) : drape ? shell.Darkened(0.16f) : shell;
+    }
+
+    // A steel sallet: a bowl with a short peak, a slit for the eyes and a tail that guards the neck.
+    private static Color? SalletPixel(float u, float v, Color shell)
+    {
+        float dome = Sq((u + 0.4f) / 6f) + Sq((v + 0.8f) / 5.8f);
+        bool tail = u < -2.2f && v > 0.2f && v < 4.6f && Sq((u + 4f) / 2.6f) + Sq((v - 1.6f) / 3.2f) <= 1.1f;
+        if (tail)
+        {
+            return shell.Darkened(0.25f);
+        }
+
+        if (dome > 1f || v > (u > 0f ? 1.4f : 0.6f))
+        {
+            return null;
+        }
+
+        bool slit = u > 1.4f && v > -0.2f && v < 0.6f;
+        return slit ? new Color(0.06f, 0.06f, 0.08f) : v > -1.4f && u > 1f ? shell.Darkened(0.28f) : v < -3.8f ? shell.Lightened(0.2f) : shell;
+    }
+
+    // A black motorcycle helmet: the bike shape with a tall visor and a chin bar.
+    private static Color? MotoHelmetPixel(float u, float v, Color shell)
+    {
+        bool chin = u > 1.8f && u < 6.2f && v > 1.4f && v < 3.8f && Sq((u - 3.6f) / 2.8f) + Sq((v - 2f) / 2.2f) <= 1f;
+        if (chin)
+        {
+            return shell.Lightened(0.08f);
+        }
+
+        Color? pixel = BikeHelmetPixel(u, v, shell);
+        return pixel != null && u > 2f && v > -2.2f && v < -0.2f ? new Color(0.5f, 0.72f, 0.86f) : pixel;
+    }
+
+    // A rust brown welder's hood with a dark green lens held down over the eyes.
+    private static Color? WeldingMaskPixel(float u, float v, Color shell)
+    {
+        float dome = Sq((u + 0.4f) / 6f) + Sq((v + 0.7f) / 6f);
+        bool lens = u > 1.4f && u < 6f && v > -1.4f && v < 1.8f && Sq((u - 3.6f) / 2.6f) + Sq((v - 0.2f) / 1.9f) <= 1f;
+        if (lens)
+        {
+            return v < -0.4f ? new Color(0.3f, 0.62f, 0.4f) : new Color(0.08f, 0.2f, 0.12f);
+        }
+
+        if (dome > 1f || v > (u > 0f ? 3.6f : 1.2f))
+        {
+            return null;
+        }
+
+        return v < -3.8f ? shell.Lightened(0.16f) : u > 0.6f && v > 1.8f ? shell.Darkened(0.2f) : shell;
+    }
+
+    // An olive army helmet: a plain bowl with a dark net band and no visor.
+    private static Color? ArmyHelmetPixel(float u, float v, Color shell)
+    {
+        float dome = Sq((u + 0.4f) / 6f) + Sq((v + 0.7f) / 5.6f);
+        if (dome > 1f || v > (u > 0f ? 0.2f : 1.4f))
+        {
+            return null;
+        }
+
+        return v > -2.1f && v < -1.2f ? ((int)MathF.Floor(u * 1.5f) % 2 == 0 ? shell.Darkened(0.45f) : shell.Darkened(0.2f)) : v < -3.8f ? shell.Lightened(0.14f) : shell;
     }
 }

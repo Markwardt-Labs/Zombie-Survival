@@ -22,8 +22,8 @@ public class ArmorTests(Node testScene) : TestClass(testScene)
             def.Look.ShouldBeGreaterThan(0);
         }
 
-        ArmorRules.All.Where(a => a.Slot == ArmorSlot.Head).Select(a => a.Look).Distinct().Count().ShouldBe(4);
-        ArmorRules.All.Where(a => a.Slot == ArmorSlot.Body).Select(a => a.Look).Distinct().Count().ShouldBe(8);
+        ArmorRules.All.Where(a => a.Slot == ArmorSlot.Head).Select(a => a.Look).Distinct().Count().ShouldBe(ArmorRules.All.Count(a => a.Slot == ArmorSlot.Head));
+        ArmorRules.All.Where(a => a.Slot == ArmorSlot.Body).Select(a => a.Look).Distinct().Count().ShouldBe(ArmorRules.All.Count(a => a.Slot == ArmorSlot.Body));
     }
 
     [Test]
@@ -135,16 +135,16 @@ public class ArmorTests(Node testScene) : TestClass(testScene)
     public void EveryArmorLookDrawsADifferentFigure()
     {
         HashSet<string> seen = [];
-        for (int vest = 0; vest <= 7; vest++)
+        foreach (int vest in ArmorRules.All.Where(a => a.Slot == ArmorSlot.Body).Select(a => a.Look).Prepend(0))
         {
             FigureFrames frames = ArtLibrary.Survivor(new SurvivorLook { Vest = vest }, WeaponStyle.None);
-            seen.Add(Convert.ToHexString(frames.Idle[0].GetImage().GetData())).ShouldBeTrue();
+            seen.Add(Convert.ToHexString(frames.Idle[0].GetImage().GetData())).ShouldBeTrue($"vest {vest}");
         }
 
-        for (int helmet = 1; helmet <= 3; helmet++)
+        foreach (int helmet in ArmorRules.All.Where(a => a.Slot == ArmorSlot.Head).Select(a => a.Look))
         {
             FigureFrames frames = ArtLibrary.Survivor(new SurvivorLook { Helmet = helmet }, WeaponStyle.None);
-            seen.Add(Convert.ToHexString(frames.Idle[0].GetImage().GetData())).ShouldBeTrue();
+            seen.Add(Convert.ToHexString(frames.Idle[0].GetImage().GetData())).ShouldBeTrue($"helmet {helmet}");
         }
     }
 

@@ -270,6 +270,23 @@ public sealed partial class FigureTells : Node2D
         }
     }
 
+    // The rag of a horde leader: knotted at the neck and streaming back in a few torn strips that sway.
+    private void DrawLeaderCloth(float h, float flip)
+    {
+        Color cloth = new(0.72f, 0.12f, 0.1f);
+        Color dark = new(0.42f, 0.06f, 0.06f);
+        float neck = -h + 12f;
+        DrawRect(new Rect2(MathF.Round((-flip * 1f) - 3f), MathF.Round(neck), 6f, 2f), dark);
+        for (int i = 0; i < 3; i++)
+        {
+            float sway = MathF.Sin((clock * 4.5f) + (i * 1.3f)) * 1.5f;
+            float length = 7f + (i * 3f);
+            float x = (-flip * (3f + (i * 3f))) + (flip < 0f ? 0f : -1f);
+            DrawRect(new Rect2(MathF.Round(x), MathF.Round(neck + 1f + (i * 2f) + sway), 3f, 2f), i == 1 ? dark : cloth);
+            DrawRect(new Rect2(MathF.Round(x - (flip * (length - 3f))), MathF.Round(neck + 2f + (i * 2f) + (sway * 1.6f)), 3f, 1f), cloth);
+        }
+    }
+
     public override void _Draw()
     {
         float h = Height;
@@ -308,6 +325,11 @@ public sealed partial class FigureTells : Node2D
         {
             Vector2 filter = new(MathF.Round((flip * 5f) - 1f), MathF.Round(-h + 11f));
             DrawRect(new Rect2(filter, new Vector2(2f, 2f)), new Color(0.4f, 0.45f, 0.4f, 0.9f));
+        }
+
+        if (tells.HasFlag(FigureTell.Leader))
+        {
+            DrawLeaderCloth(h, flip);
         }
 
         if (tells.HasFlag(FigureTell.Clotted))

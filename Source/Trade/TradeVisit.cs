@@ -30,6 +30,12 @@ public sealed class TradeVisit
     /// <summary>Gets or sets the deals.</summary>
     public List<TradeOffer> Offers { get; set; } = [];
 
+    /// <summary>Gets or sets the index of the offer taken last at this visit, or minus one; the stall lays what was paid on its counter.</summary>
+    public int LastOffer { get; set; } = -1;
+
+    /// <summary>Gets or sets how many deals were made at this visit.</summary>
+    public int Deals { get; set; }
+
     /// <summary>Gets where the trader stands.</summary>
     [JsonIgnore]
     public Vector2 Position => new(X, Y);

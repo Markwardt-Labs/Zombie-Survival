@@ -81,4 +81,7 @@ public enum FigureTell : uint
 
     /// <summary>Caltrop spikes in the feet: the figure limps forward with a few red drops and spikes at the ground.</summary>
     Pricked = 1u << 29,
+
+    /// <summary>The leader of a horde: a ragged red cloth knotted at the neck that streams behind it.</summary>
+    Leader = 1u << 30,
 }

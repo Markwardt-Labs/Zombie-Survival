@@ -6,8 +6,23 @@ public static class BaseStages
     /// <summary>The number of looks of a crop bed: bare soil, sprouts, leaves and ripe.</summary>
     public static readonly int CropStages = 4;
 
-    /// <summary>The number of looks of the stash: empty, a few crates, a pile and a full stack.</summary>
-    public static readonly int StashStages = 4;
+    /// <summary>The number of looks of the stash: empty, a few crates, a pile and a full stack, then the last three again with gaps where stock was taken.</summary>
+    public static readonly int StashStages = 7;
+
+    /// <summary>The number of looks of the fuel store: no cans, a few and a full rack.</summary>
+    public static readonly int FuelStages = 3;
+
+    /// <summary>The share of its recent peak the stash must fall to for the shelves to show gaps.</summary>
+    public static readonly float GapShare = 0.7f;
+
+    /// <summary>The smallest peak the stash shows gaps from, so a nearly empty stash never looks ransacked.</summary>
+    public static readonly int GapPeakMin = 30;
+
+    /// <summary>The seconds in which the memory of a fuller stash fades.</summary>
+    public static readonly float GapMemory = 400f;
+
+    /// <summary>The stash look after a raid overran the base: crates tipped, sacks split and boards scattered.</summary>
+    public static readonly int RansackedStash = StashStages;
 
     /// <summary>The number of looks of a rain barrel: dry, a third, two thirds and brimming.</summary>
     public static readonly int BarrelStages = 4;
@@ -34,6 +49,21 @@ public static class BaseStages
             < 120 => 2,
             _ => 3,
         };
+
+    /// <summary>Returns the look of the stash: its fullness, and with gaps in the shelves (a toppled crate, bare boards) when the stock fell to under seven tenths of its recent peak, as after a raid or a theft.</summary>
+    public static int StashLook(int total, float peak)
+    {
+        int stage = StashStage(total);
+        return stage >= 1 && peak >= GapPeakMin && total <= peak * GapShare ? stage + 3 : stage;
+    }
+
+    /// <summary>Returns the recent peak of the stash after a step: it jumps up with the stock and fades down toward it slowly.</summary>
+    public static float StashPeak(float peak, int total, float dt)
+        => total >= peak ? total : MathF.Max(total, peak - ((peak - total) * dt / GapMemory));
+
+    /// <summary>Returns the look of the fuel store from the cans of fuel in the stash: none, a few or a full rack.</summary>
+    public static int FuelStage(int fuel)
+        => fuel <= 0 ? 0 : fuel < 4 ? 1 : 2;
 
     /// <summary>Returns whether any stock of a kind is low: the stash shows a lone crate when the food is nearly gone.</summary>
     public static bool FoodLow(int food, int survivors)
@@ -82,8 +112,8 @@ public static class BaseStages
         };
 
     /// <summary>Returns the props a survivor with an activity stands at, in the order of preference, so the crew gather at their stations.</summary>
-    public static IReadOnlyList<BaseProp> StationsFor(RoutineActivity activity, SurvivorRole role, SurvivorTrade trade)
-        => activity switch
+    public static IReadOnlyList<BaseProp> StationsFor(RoutineActivity activity, SurvivorRole role, SurvivorTrade trade, Specialist? specialist = null)
+        => BaseCrewRules.SpecialistStations(specialist, activity) is { Count: > 0 } post ? post : activity switch
         {
             RoutineActivity.Cooking => [BaseProp.Stove, BaseProp.BakeOven, BaseProp.Hearth],
             RoutineActivity.Crafting when role == SurvivorRole.Engineer => [BaseProp.Generator, BaseProp.Workbench, BaseProp.Forge],

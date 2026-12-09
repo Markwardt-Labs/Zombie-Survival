@@ -15,13 +15,13 @@ public static class ForageArt
     public static Texture2D Pond(int variant)
         => Cached($"pond{variant % 3}", () => PaintPond(variant % 3));
 
-    /// <summary>Returns the picture of a plant site with its fruit, the same whether it was picked or not; its foot is the bottom middle.</summary>
-    public static Texture2D Plant(PlantKind kind, int variant)
-        => Cached($"plant{kind}{variant % 2}", () => PaintPlant(kind, variant % 2));
+    /// <summary>Returns the picture of a plant site, with its fruit or picked bare until it regrows; its foot is the bottom middle.</summary>
+    public static Texture2D Plant(PlantKind kind, int variant, bool picked = false)
+        => Cached($"plant{kind}{variant % 2}{picked}", () => PaintPlant(kind, variant % 2, picked));
 
-    /// <summary>Returns the picture of a rain barrel, the same whatever it holds; its foot is the bottom middle.</summary>
-    public static Texture2D Barrel()
-        => Cached("barrel", PaintBarrel);
+    /// <summary>Returns the picture of a rain barrel holding a number of water units, from dry to full; its foot is the bottom middle.</summary>
+    public static Texture2D Barrel(int units = 0)
+        => Cached($"barrel{ForageLook.BarrelLevel(units)}", () => PaintBarrel(ForageLook.BarrelLevel(units)));
 
     /// <summary>Returns the picture of a snare with or without something in it.</summary>
     public static Texture2D SnareSet(bool caught)
@@ -86,19 +86,19 @@ public static class ForageArt
         return c;
     }
 
-    private static PixelCanvas PaintPlant(PlantKind kind, int variant)
+    private static PixelCanvas PaintPlant(PlantKind kind, int variant, bool picked)
     {
         PixelCanvas c = new(40, 34);
         switch (kind)
         {
             case PlantKind.Berries:
-                Bush(c, variant);
+                Bush(c, variant, picked);
                 break;
             case PlantKind.Herbs:
-                Herbs(c, variant);
+                Herbs(c, variant, picked);
                 break;
             default:
-                Mushrooms(c, variant);
+                Mushrooms(c, variant, picked);
                 break;
         }
 
@@ -106,7 +106,7 @@ public static class ForageArt
         return c;
     }
 
-    private static void Bush(PixelCanvas c, int variant)
+    private static void Bush(PixelCanvas c, int variant, bool picked)
     {
         StreetRamp leaf = StreetPalette.Leaf;
         c.Ellipse(4, 14, 32, 18, leaf.Dark);
@@ -123,6 +123,15 @@ public static class ForageArt
             c.Set(x + 1, y + 1, leaf.Glint);
         }
 
+        if (picked)
+        {
+            // Stripped canes: the leaves stay, a few torn stalks and one fallen berry on the ground remain.
+            c.Line(11, 20, 9, 25, leaf.Deep);
+            c.Line(24, 18, 27, 24, leaf.Deep);
+            c.Rect(30, 30, 2, 2, variant == 0 ? StreetPalette.Hex(0x8a2230) : StreetPalette.Hex(0x362a70));
+            return;
+        }
+
         Color berry = variant == 0 ? StreetPalette.Hex(0xc02a3a) : StreetPalette.Hex(0x4a3a9a);
         for (int i = 0; i < 9; i++)
         {
@@ -133,16 +142,21 @@ public static class ForageArt
         }
     }
 
-    private static void Herbs(PixelCanvas c, int variant)
+    private static void Herbs(PixelCanvas c, int variant, bool picked)
     {
         StreetRamp leaf = StreetRamp.Hex(0x5c8a46);
         c.Ellipse(8, 26, 24, 7, StreetPalette.Hex(0x5a4a30));
         for (int i = 0; i < 9; i++)
         {
             int x = 8 + (i * 3);
-            int height = 12 + ((i * 5 + variant * 2) % 11);
+            int height = picked ? 3 + (i % 3) : 12 + ((i * 5 + variant * 2) % 11);
             c.Line(x, 29, x + ((i % 3) - 1) * 2, 29 - height, i % 2 == 0 ? leaf.Mid : leaf.Light, 2);
             c.Ellipse(x - 2 + ((i % 3) - 1), 27 - height, 5, 4, i % 2 == 0 ? leaf.Light : leaf.Mid);
+        }
+
+        if (picked)
+        {
+            return;
         }
 
         Color flower = variant == 0 ? StreetPalette.Hex(0xe8e0f4) : StreetPalette.Hex(0xb48ad8);
@@ -152,7 +166,7 @@ public static class ForageArt
         }
     }
 
-    private static void Mushrooms(PixelCanvas c, int variant)
+    private static void Mushrooms(PixelCanvas c, int variant, bool picked)
     {
         StreetRamp wood = StreetRamp.Hex(0x6a4c36);
         c.Ellipse(2, 22, 36, 11, wood.Dark);
@@ -168,6 +182,13 @@ public static class ForageArt
         (int X, int Y, int W)[] heads = [(8, 14, 9), (20, 11, 11), (28, 17, 7), (14, 19, 6)];
         foreach ((int x, int y, int w) in heads)
         {
+            if (picked)
+            {
+                // Only the cut stumps stay in the bark.
+                c.Rect(x + (w / 2) - 1, 20, 3, 3, StreetPalette.Hex(0xe8dcc0));
+                continue;
+            }
+
             c.Rect(x + (w / 2) - 1, y + 4, 3, 22 - y - 2, StreetPalette.Hex(0xe8dcc0));
             c.Ellipse(x, y, w, 6, cap);
             c.Rect(x + 1, y + 1, w - 3, 1, cap.Lightened(0.35f));
@@ -175,7 +196,7 @@ public static class ForageArt
         }
     }
 
-    private static PixelCanvas PaintBarrel()
+    private static PixelCanvas PaintBarrel(int units)
     {
         PixelCanvas c = new(24, 34);
         StreetRamp wood = StreetRamp.Hex(0x7a5a3c);
@@ -193,13 +214,26 @@ public static class ForageArt
         c.Rect(3, 26, 18, 2, iron.Mid);
         c.Rect(3, 12, 18, 1, iron.Light);
         c.Ellipse(3, 4, 18, 8, wood.Dark);
-        Color water = StreetPalette.Hex(0x3a7aa0).Lightened(0.1f);
-        c.Ellipse(5, 5, 14, 5, water);
-        c.Line(8, 7, 13, 7, StreetPalette.Hex(0xc8e8f4));
+        if (units <= 0)
+        {
+            // Dry: the mouth shows the dark inside and a damp ring.
+            c.Ellipse(5, 5, 14, 5, StreetPalette.Hex(0x1c1410));
+            c.Line(7, 6, 11, 6, wood.Dark);
+        }
+        else
+        {
+            // The water climbs toward the rim as the barrel fills.
+            c.Ellipse(5, 5, 14, 5, StreetPalette.Hex(0x1c1410));
+            Color water = StreetPalette.Hex(0x3a7aa0).Lightened(0.05f + (units * 0.04f));
+            int rise = units * 2;
+            c.Ellipse(5, 9 - Math.Min(4, rise), 14, 1 + Math.Min(4, rise), water);
+            c.Line(8, 7, 13, 7, StreetPalette.Hex(0xc8e8f4));
+        }
 
+        // A gauge of four pips on the staves: one lights up per unit of water.
         for (int i = 0; i < ForageRules.BarrelCapacity; i++)
         {
-            c.Rect(8 + (i * 3), 19, 2, 3, i < 2 ? StreetPalette.Hex(0x5ab4e0) : StreetPalette.Hex(0x3a2e28));
+            c.Rect(8 + (i * 3), 19, 2, 3, i < units ? StreetPalette.Hex(0x5ab4e0) : StreetPalette.Hex(0x3a2e28));
         }
 
         c.Rect(4, 31, 3, 2, StreetPalette.Hex(0x1c1620));

@@ -230,6 +230,10 @@ public sealed partial class ZoneView
 
         public Sprite2D? Crate { get; set; }
 
+        public Sprite2D? Lid { get; set; }
+
+        public int Total { get; set; } = -1;
+
         public int Fill { get; set; } = -1;
 
         public bool Lamp { get; set; }

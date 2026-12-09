@@ -32,7 +32,7 @@ public partial class GameWorld
 
         statusTimer = 1f;
         BaseDayKind day = baseDayKindDay == DayNumber ? baseDayKind : BaseDayKind.Ordinary;
-        status = new WorldStatus(day, raidType, RaidActive, EscalationRules.Tier(DayNumber), TraderRank, WardenRank, AshenRank, AftermathRules.SmokeOn(Campaign.Beacon, RaidActive, raidTimer), HostileCamps.Camps.Select(c => c.District).Distinct().Count(HostileCamps.IsFreed));
+        status = new WorldStatus(day, raidType, RaidActive, EscalationRules.Tier(DayNumber), TraderRank, WardenRank, AshenRank, AftermathRules.SmokeOn(Campaign.Beacon, RaidActive, raidTimer), HostileCamps.Camps.Select(c => c.District).Distinct().Count(HostileCamps.IsFreed), CurrentRaidStage);
         byte[] bytes = status.Encode();
         if (HasPeers && (!bytes.AsSpan().SequenceEqual(statusBytes) || statusSent >= WorldStatus.RefreshSeconds))
         {

@@ -39,6 +39,7 @@ public sealed partial class ZoneView
             RefreshCamps();
             RefreshStanding();
             RefreshDayMarks();
+            RefreshRaids();
         }
     }
 

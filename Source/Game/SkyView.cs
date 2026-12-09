@@ -13,6 +13,10 @@ public sealed partial class SkyView : Node2D
 
     private readonly Sprite2D rainbow = new() { Centered = false, Visible = false };
 
+    private readonly Sprite2D brightMoon = new() { Visible = false, Position = new Vector2(188f, 42f) };
+
+    private static Texture2D? brightMoonTexture;
+
     private static readonly Dictionary<int, Texture2D> boltTextures = [];
 
     private static Texture2D? rainbowTexture;
@@ -22,6 +26,7 @@ public sealed partial class SkyView : Node2D
         this.district = district;
         ZIndex = -3;
         Add(new SkyBand(width, ParallaxFactors.Backdrop, layers => layers.Backdrop));
+        AddChild(brightMoon);
         Add(new SkyBand(width, ParallaxFactors.Clouds, layers => layers.Clouds));
         Add(new SkyBand(width, ParallaxFactors.Horizon, layers => layers.Horizon));
         for (int i = 0; i < ParallaxFactors.Skyline.Length; i++)
@@ -88,9 +93,25 @@ public sealed partial class SkyView : Node2D
         }
     }
 
+    /// <summary>Shows the large full moon of a bright moon night over the ordinary moon of the backdrop, fading in with the night sky and out toward dawn. It stays on the screen like the backdrop and is drawn under the clouds and the skyline.</summary>
+    public void ApplyMoon(float strength, DayCycle cycle)
+    {
+        (SkyPhase a, SkyPhase b, float t) = cycle.Sky;
+        float night = (a == SkyPhase.Night ? 1f - t : 0f) + (b == SkyPhase.Night ? t : 0f);
+        float alpha = Math.Clamp(strength, 0f, 1f) * Math.Clamp(night, 0f, 1f);
+        brightMoon.Visible = alpha > 0.01f;
+        if (brightMoon.Visible)
+        {
+            brightMoonTexture ??= ImageTexture.CreateFromImage(SkyMoonArt.Paint());
+            brightMoon.Texture = brightMoonTexture;
+            brightMoon.Modulate = new Color(1f, 1f, 1f, alpha);
+        }
+    }
+
     /// <summary>Scrolls every layer for the camera's centre x.</summary>
     public void Follow(float cameraX)
     {
+        brightMoon.Position = new Vector2(MathF.Round(cameraX) + 188f, 42f);
         foreach (SkyBand band in bands)
         {
             band.Follow(cameraX);

@@ -276,7 +276,7 @@ public class SeventhRoundTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheNewZombieOutfitsBuildsAndRipsAreDeterministicAndKeepEarlierRolls()
     {
-        ZombieOutfits.Count.ShouldBe(23);
+        ZombieOutfits.Count.ShouldBe(32);
         HashSet<int> builds = [];
         HashSet<int> torn = [];
         for (int variant = 0; variant < 200; variant++)

@@ -62,6 +62,9 @@ public static class DogRules
     /// <summary>The seconds one meal lasts at a base with a kitchen.</summary>
     public static readonly float KitchenMealSeconds = 3600f;
 
+    /// <summary>The seconds a dog sits at its bowl over a meal.</summary>
+    public static readonly float EatSeconds = 7f;
+
     /// <summary>The seconds between two tries to find a meal in the stash for a hungry dog.</summary>
     public static readonly float RetrySeconds = 5f;
 

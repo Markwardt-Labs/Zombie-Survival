@@ -5,6 +5,10 @@ public sealed partial class ContractBoardView : Node2D
 {
     private readonly Sprite2D sprite;
 
+    private readonly List<Sprite2D> crates = [];
+
+    private int shownCrates = -1;
+
     public ContractBoardView()
     {
         Texture2D texture = ContractArt.Board().ToTexture();
@@ -12,6 +16,35 @@ public sealed partial class ContractBoardView : Node2D
         AddChild(sprite);
         Name = "ContractBoard";
         ZIndex = 1;
+    }
+
+    /// <summary>Gets how many pay crates stand at the foot of the board.</summary>
+    public int CrateCount => crates.Count;
+
+    /// <summary>Sets the pay crates from the number of jobs handed in, which every machine mirrors: one crate for each of the last few jobs paid out, set down beside the board.</summary>
+    public void ShowPayouts(int completed)
+    {
+        int count = ContractRules.PayoutCrates(completed);
+        if (count == shownCrates)
+        {
+            return;
+        }
+
+        shownCrates = count;
+        foreach (Sprite2D crate in crates)
+        {
+            crate.QueueFree();
+        }
+
+        crates.Clear();
+        (float X, float Y)[] spots = [(-17f, 9f), (-2f, 11f), (13f, 8f)];
+        for (int i = 0; i < count; i++)
+        {
+            Texture2D texture = ContractArt.PayoutCrate((completed - i) % 3).ToTexture();
+            Sprite2D crate = new() { Texture = texture, Centered = false, Position = new Vector2(spots[i].X - (texture.GetWidth() / 2f), spots[i].Y - texture.GetHeight()) };
+            AddChild(crate);
+            crates.Add(crate);
+        }
     }
 }
 

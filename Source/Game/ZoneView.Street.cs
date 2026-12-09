@@ -182,6 +182,8 @@ public sealed partial class ZoneView
             facadeMarks.Remove(building);
         }
 
+        UnregisterContainers(chunk.Containers);
+
         foreach (HomeFront front in chunk.Homes)
         {
             homeFronts.Remove(front);
@@ -253,10 +255,11 @@ public sealed partial class ZoneView
 
         AddRubble(items, Inside);
 
-        foreach (StreetProp prop in Zone.StreetProps.Where(p => Inside(p.Position.X)))
+        foreach ((StreetProp prop, int propIndex) in Zone.StreetProps.Select((p, i) => (p, i)).Where(t => Inside(t.p.Position.X)))
         {
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
-            AddShadowed(ArtLibrary.StreetProp(prop.Id, prop.Seed), prop.Position, def.FootWidth, prop.Flip, items);
+            Sprite2D propSprite = AddShadowed(ArtLibrary.StreetProp(prop.Id, prop.Seed), prop.Position, def.FootWidth, prop.Flip, items);
+            RegisterStreetContainer(propIndex, prop, propSprite, chunk);
             if (prop.Id == "trash_can" && SeededRandom.From(prop.Seed, 77).Chance(0.4f))
             {
                 chunk.Fires.Add(AddFire(items, prop.Position, 100f, 1f, false, prop.Seed));
@@ -400,5 +403,7 @@ public sealed partial class ZoneView
         public List<int> Marked { get; } = [];
 
         public List<HomeFront> Homes { get; } = [];
+
+        public List<int> Containers { get; } = [];
     }
 }

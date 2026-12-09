@@ -155,6 +155,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         UpdateBeam();
         ZIndex = world.ActorLayer(Zone, Position);
         UpdateNameTag();
+        UpdateWork(dt);
         if (IsLocal)
         {
             UpdateLocal(dt);
@@ -406,7 +407,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
             return;
         }
 
-        sprite.Play(moving ? (sprinting ? AnimClip.Run : AnimClip.Walk) : Busy ? AnimClip.Search : AnimClip.Idle);
+        sprite.Play(moving ? (sprinting ? AnimClip.Run : AnimClip.Walk) : Busy || Working ? AnimClip.Search : AnimClip.Idle);
     }
 
     private void StartAttack()

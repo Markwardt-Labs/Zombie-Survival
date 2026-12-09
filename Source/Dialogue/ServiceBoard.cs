@@ -82,10 +82,32 @@ public sealed class ServiceBoard
 
     private static readonly Dictionary<string, string> titles = new()
     {
-        ["svc.stock"] = "For sale", ["svc.sell"] = "Buying", ["svc.odd"] = "Swaps", ["svc.mod"] = "Mods", ["svc.repair"] = "Repairs", ["svc.mend"] = "Mending", ["svc.heal"] = "Treatment", ["svc.cure"] = "Cure",
-        ["svc.rest"] = "Rest", ["svc.bless"] = "Blessing", ["svc.dice"] = "Dice", ["svc.train"] = "Training", ["svc.study"] = "Lessons", ["svc.books"] = "Books", ["svc.intel"] = "Intel", ["svc.charts"] = "Charts",
-        ["svc.care"] = "Care", ["svc.cook"] = "Kitchen", ["svc.report"] = "Report", ["svc.ration"] = "Rations", ["svc.cup"] = "A cup", ["svc.sit"] = "By the lamp", ["svc.honey"] = "Honey", ["svc.sole"] = "Resoling",
-        ["svc.bowl"] = "Porridge", ["svc.small"] = "Today",
+        ["svc.stock"] = "For sale",
+        ["svc.sell"] = "Buying",
+        ["svc.odd"] = "Swaps",
+        ["svc.mod"] = "Mods",
+        ["svc.repair"] = "Repairs",
+        ["svc.mend"] = "Mending",
+        ["svc.heal"] = "Treatment",
+        ["svc.cure"] = "Cure",
+        ["svc.rest"] = "Rest",
+        ["svc.bless"] = "Blessing",
+        ["svc.dice"] = "Dice",
+        ["svc.train"] = "Training",
+        ["svc.study"] = "Lessons",
+        ["svc.books"] = "Books",
+        ["svc.intel"] = "Intel",
+        ["svc.charts"] = "Charts",
+        ["svc.care"] = "Care",
+        ["svc.cook"] = "Kitchen",
+        ["svc.report"] = "Report",
+        ["svc.ration"] = "Rations",
+        ["svc.cup"] = "A cup",
+        ["svc.sit"] = "By the lamp",
+        ["svc.honey"] = "Honey",
+        ["svc.sole"] = "Resoling",
+        ["svc.bowl"] = "Porridge",
+        ["svc.small"] = "Today",
     };
 
     private readonly DialogueTree tree;

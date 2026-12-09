@@ -636,6 +636,8 @@ public partial class GameWorld
     /// <summary>The bit of the kind byte in a snapshot that marks an elite; the kinds only use the low seven bits.</summary>
     private static readonly int eliteBit = 0x80;
 
+    private static readonly int leaderBit = 0x40;
+
     private byte[] EncodeZombies()
     {
         using MemoryStream stream = new();
@@ -645,7 +647,7 @@ public partial class GameWorld
         foreach (ZombieActor zombie in visible)
         {
             writer.Write(zombie.Id);
-            writer.Write((byte)((byte)zombie.Kind | (zombie.Elite ? eliteBit : 0)));
+            writer.Write((byte)((byte)zombie.Kind | (zombie.Elite ? eliteBit : 0) | (zombie.HordeLeader ? leaderBit : 0)));
             writer.Write((byte)zombie.Variant);
             writer.Write((short)zombie.Zone);
             writer.Write(zombie.Position.X);
@@ -670,7 +672,8 @@ public partial class GameWorld
             int id = reader.ReadInt32();
             byte kindByte = reader.ReadByte();
             bool elite = (kindByte & eliteBit) != 0;
-            ZombieKind kind = (ZombieKind)(kindByte & ~eliteBit);
+            bool leader = (kindByte & leaderBit) != 0;
+            ZombieKind kind = (ZombieKind)(kindByte & ~(eliteBit | leaderBit));
             if (!Enum.IsDefined(kind))
             {
                 kind = ZombieKind.Walker;
@@ -702,6 +705,7 @@ public partial class GameWorld
                 zombie.ShowElite();
             }
 
+            zombie.HordeLeader = leader;
             zombie.ApplySnapshot(position, zone, state, right, health);
             zombie.ApplyTellBits(tellBits);
         }

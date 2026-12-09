@@ -13,6 +13,12 @@ public sealed partial class ZoneView
             holder.AddChild(item.Crate);
         }
 
+        if (spot.Prop == BaseProp.Stash)
+        {
+            item.Lid = new Sprite2D { Texture = BaseDetailArt.Texture(BaseDetailArt.Lid()), Centered = false, Visible = false, ZIndex = 1 };
+            holder.AddChild(item.Lid);
+        }
+
         if (spot.Prop is BaseProp.Stash or BaseProp.ColdLarder)
         {
             int seed = (int)(spot.Foot.X + (spot.Foot.Y * 5f)) + 17;
@@ -39,11 +45,58 @@ public sealed partial class ZoneView
             }
         }
 
+        if (item.Lid != null)
+        {
+            int total = world.StashTotal;
+            if (item.Total >= 0 && total > item.Total && world.Local.Zone == Zone.Id)
+            {
+                OpenStashLid(item, stage);
+            }
+
+            item.Total = total;
+        }
+
         if (item.Flies != null)
         {
             int spoil = world.BaseSpoilOf(item.Spot.Prop);
             item.Flies.Active = spoil >= 2;
             item.Sprite.Modulate = spoil >= 3 ? new Color(0.78f, 0.95f, 0.62f) : Colors.White;
+        }
+    }
+
+    // The lid of the top crate of the stash lifts and a parcel or two drop in when stock goes into it, only where the player can see it.
+    private void OpenStashLid(BaseDressed item, int stage)
+    {
+        if (item.Lid == null || item.Lid.Visible)
+        {
+            return;
+        }
+
+        BasePropInfo info = item.Spot.Info;
+        Node2D holder = item.Sprite.GetParent<Node2D>();
+        bool bare = stage == 0;
+        float left = (-info.Width / 2f) + (bare ? 8f : 2f);
+        float top = -14f - (item.Spot.SortY - item.Spot.Foot.Y);
+        item.Lid.Visible = true;
+        item.Lid.Position = new Vector2(left, top - 3f);
+        item.Lid.Rotation = 0f;
+        Tween lid = item.Lid.CreateTween();
+        lid.TweenProperty(item.Lid, "rotation", -1.0, 0.16);
+        lid.TweenInterval(0.5);
+        lid.TweenProperty(item.Lid, "rotation", 0.0, 0.2);
+        lid.TweenCallback(Callable.From(() => item.Lid.Visible = false));
+        SeededRandom random = SeededRandom.From(world.Seed, 8851, (int)item.Spot.Foot.X + item.Total);
+        for (int i = 0; i < 2; i++)
+        {
+            Sprite2D parcel = new() { Texture = BaseDetailArt.Texture(BaseDetailArt.Parcel(random.Int(0, 3))), Centered = true, ZIndex = 4 };
+            Vector2 from = new(left + (bare ? 30f : 26f) + (i * 5f), top - 20f);
+            Vector2 to = new(left + 8f + (i * 3f), top - 2f);
+            parcel.Position = from;
+            holder.AddChild(parcel);
+            Tween drop = parcel.CreateTween();
+            drop.TweenInterval(0.12 + (i * 0.16));
+            drop.TweenMethod(Callable.From<float>(t => parcel.Position = new Vector2(Mathf.Lerp(from.X, to.X, t), Mathf.Lerp(from.Y, to.Y, t) - (MathF.Sin(t * MathF.PI) * 9f))), 0f, 1f, 0.45);
+            drop.TweenCallback(Callable.From(parcel.QueueFree));
         }
     }
 

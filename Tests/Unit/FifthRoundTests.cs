@@ -21,7 +21,7 @@ public class FifthRoundTests(Node testScene) : TestClass(testScene)
         bearded.Encode().Split(',').Length.ShouldBe(12);
         SurvivorLook.Decode(bearded.Encode()).ShouldBe(bearded);
         SurvivorLook.Decode("1,1,99,1,1,0,0,0,0,0,9,40").Beard.ShouldBeInRange(0, SurvivorLook.BeardNames.Length - 1);
-        SurvivorLook.HairStyleNames.Length.ShouldBe(20);
+        SurvivorLook.HairStyleNames.Length.ShouldBe(24);
     }
 
     [Test]

@@ -9,7 +9,7 @@ Activities for food, scrap and water in the streets. Pure rules and data live in
 ## Actions
 
 - Fishing: with a fishing rod in the bag, hold E at the near edge of a pond. A bobber drops in the water and a line runs from the rod; after 6 to 14 seconds something bites. `ForageRules.RollCatch` gives a perch, carp, trout or catfish (more catfish at the Waterfront) or junk (about one cast in five). Walking away cancels the cast.
-- A plant, pond or barrel is painted the same whatever was taken from it (picked, fished, emptied); plant beds and rain barrels block movement (`ForageRules.Block`).
+- A picked plant shows bare (leaves without fruit, stalks, stumps) until it regrows, and a rain barrel shows its water in the mouth and as four gauge pips (`ForageLook`, `ForageNode.Refresh` reads the synced `ForageState`); a pond looks the same whatever was fished. Plant beds and rain barrels block movement (`ForageRules.Block`).
 - Plants: hold E for 2.5 s (shorter with Scavenging) to pick 2 to 4 berries, herbs or unknown mushrooms, now and then a second plant. A picked site regrows after one game day (720 s of `PlayedSeconds`).
 - Wrecks: R strips a wreck for scrap, nails and sometimes springs and gears, once per wreck. A crowbar, tire iron or halligan makes it take 3 s instead of 6.5 s. E still searches the car's glove box where there is one.
 - Rain barrels: a storm adds one unit every 20 s (13 s with the Purifier) up to 4. Holding E empties a barrel into clean water, or purified water with the Purifier.

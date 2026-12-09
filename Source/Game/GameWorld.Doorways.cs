@@ -44,11 +44,14 @@ public partial class GameWorld
         bool Free(Vector2 spot)
             => zone.CanStandBody(spot) && (keepClear is not { } avoid || spot.DistanceTo(avoid) > 10f);
 
+        int shoved = 0;
         void Move(Vector2 foot, Action<Vector2> set)
         {
             if (DoorPush.Inside(doorway, foot))
             {
                 set(DoorPush.Destination(doorway, foot, Free, tieSide));
+                shoved++;
+                BroadcastFx(zone.Id, foot, FxKind.Dust);
             }
         }
 
@@ -94,6 +97,12 @@ public partial class GameWorld
         foreach (PetActor pet in petActors.Values.Concat(wildPets.Values).Where(p => p.Zone == zone.Id))
         {
             Move(pet.Position, spot => pet.Position = spot);
+        }
+
+        // The door slams against whoever it shoves, with a puff of dust where they stood.
+        if (shoved > 0)
+        {
+            BroadcastSound("thud", zone.Id, new Vector2(doorway.X, doorway.Y));
         }
     }
 

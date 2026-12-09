@@ -8,6 +8,7 @@ public sealed partial class ZoneView
         UpdateAccess();
         sky?.Apply(rig.Cycle, rig.Ambient, rig.SkyWeather);
         sky?.ApplyEffects(rig.Bolt, rig.BoltVariant, rig.BoltPlace, rig.Rainbow, GameSettings.Current.ReduceFlashing);
+        sky?.ApplyMoon(rig.Moon, rig.Cycle);
         skyline?.Apply(rig.Cycle, rig.Ambient, rig.SkyWeather);
         foreach (RoomWindow window in roomWindows)
         {
@@ -33,6 +34,7 @@ public sealed partial class ZoneView
         sky?.Follow(cameraX);
         skyline?.Follow(cameraX);
         horizonSmoke?.Follow(cameraX);
+        raidHorizon?.Follow(cameraX);
     }
 
     private FireLight AddFire(Node2D parent, Vector2 position, float radius, float scale, bool bowl, int seed, float energy = 1f)

@@ -322,7 +322,10 @@ public static partial class StreetSetPieces
     private static bool IsContainer(ZoneInfo street, StreetProp prop)
         => street.Containers.Any(c => c.PropIndex >= 0 && c.PropIndex < street.StreetProps.Count && ReferenceEquals(street.StreetProps[c.PropIndex], prop));
 
-    private static bool Fits(ZoneInfo street, StreetPropDef def, Vector2 foot, IReadOnlyCollection<float> keepClear, (float Top, float Bottom)? band, float end, List<Rect2> taken, List<StreetProp> sweep, out Rect2? blocker, bool arrivalsOnly = false, bool onlyFree = false, float doorReach = 30f, bool sweepClutter = false)
+    /// <summary>The props and blockers of a street that can matter to a candidate at one foot y, in their original order: the coverage pass tries hundreds of x positions at each y, so it narrows the lists once.</summary>
+    private sealed record Near(List<StreetProp> Props, List<Rect2> Blockers);
+
+    private static bool Fits(ZoneInfo street, StreetPropDef def, Vector2 foot, IReadOnlyCollection<float> keepClear, (float Top, float Bottom)? band, float end, List<Rect2> taken, List<StreetProp> sweep, out Rect2? blocker, bool arrivalsOnly = false, bool onlyFree = false, float doorReach = 30f, bool sweepClutter = false, Near? near = null)
     {
         blocker = null;
         float half = def.Width / 2f;
@@ -339,7 +342,7 @@ public static partial class StreetSetPieces
 
         if (onlyFree)
         {
-            foreach (StreetProp o in street.StreetProps.Where(o => Math.Abs(o.Position.Y - foot.Y) < 10f && Math.Abs(o.Position.X - foot.X) < half + (StreetPropCatalog.Get(o.Id).Width / 2f) + 2f && StreetPropCatalog.Get(o.Id) is { FootDepth: > 0 } or { Blocks: true }))
+            foreach (StreetProp o in (near?.Props ?? street.StreetProps).Where(o => Math.Abs(o.Position.Y - foot.Y) < 10f && Math.Abs(o.Position.X - foot.X) < half + (StreetPropCatalog.Get(o.Id).Width / 2f) + 2f && StreetPropCatalog.Get(o.Id) is { FootDepth: > 0 } or { Blocks: true }))
             {
                 if (!clutter.Contains(o.Id) || IsContainer(street, o) || (!sweepClutter && (StreetPropCatalog.Get(o.Id).Blocks || street.StreetProps.Count(p => p.Id == o.Id) < 3)))
                 {
@@ -390,7 +393,7 @@ public static partial class StreetSetPieces
         }
 
         // Loose junk in the way is swept off the street for the piece; anything built or placed on purpose is not.
-        foreach (Rect2 hit in street.Blockers.Where(b => b.Grow(5f).Intersects(rect)))
+        foreach (Rect2 hit in (near?.Blockers ?? street.Blockers).Where(b => b.Grow(5f).Intersects(rect)))
         {
             if (onlyFree && !sweepClutter)
             {

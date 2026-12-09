@@ -149,6 +149,10 @@ public partial class GameWorld
         {
             zombie.Stagger(stagger);
             BroadcastSound(staggerSound, zombie.Zone, zombie.Position);
+            if (WeaponEffectRules.HeavyFall(stagger))
+            {
+                BroadcastFx(zombie.Zone, zombie.Position + new Vector2(0f, -2f), FxKind.Dust);
+            }
         }
     }
 

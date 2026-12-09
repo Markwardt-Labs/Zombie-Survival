@@ -98,7 +98,7 @@ public sealed class NavGrid
     private int[] LabelRegions()
     {
         int[] label = new int[walkable.Length];
-        Stack<int> open = new();
+        int[] open = new int[walkable.Length];
         int next = 0;
         for (int start = 0; start < walkable.Length; start++)
         {
@@ -108,28 +108,65 @@ public sealed class NavGrid
             }
 
             label[start] = ++next;
-            open.Push(start);
-            while (open.Count > 0)
+            int top = 0;
+            open[top++] = start;
+            while (top > 0)
             {
-                int current = open.Pop();
+                int current = open[--top];
                 int cx = current % columns;
                 int cy = current / columns;
-                foreach ((int dx, int dy, float _) in steps)
+                bool west = cx > 0;
+                bool east = cx < columns - 1;
+                bool north = cy > 0;
+                bool south = cy < rows - 1;
+
+                // The same eight steps as the search uses, a diagonal only past two open sides; the labels do not depend on the order they are visited in.
+                if (east && walkable[current + 1] && label[current + 1] == 0)
                 {
-                    int nx = cx + dx;
-                    int ny = cy + dy;
-                    if (nx < 0 || ny < 0 || nx >= columns || ny >= rows || !walkable[(ny * columns) + nx] || label[(ny * columns) + nx] != 0)
-                    {
-                        continue;
-                    }
+                    label[current + 1] = next;
+                    open[top++] = current + 1;
+                }
 
-                    if (dx != 0 && dy != 0 && (!walkable[(cy * columns) + nx] || !walkable[(ny * columns) + cx]))
-                    {
-                        continue;
-                    }
+                if (west && walkable[current - 1] && label[current - 1] == 0)
+                {
+                    label[current - 1] = next;
+                    open[top++] = current - 1;
+                }
 
-                    label[(ny * columns) + nx] = next;
-                    open.Push((ny * columns) + nx);
+                if (south && walkable[current + columns] && label[current + columns] == 0)
+                {
+                    label[current + columns] = next;
+                    open[top++] = current + columns;
+                }
+
+                if (north && walkable[current - columns] && label[current - columns] == 0)
+                {
+                    label[current - columns] = next;
+                    open[top++] = current - columns;
+                }
+
+                if (east && south && walkable[current + columns + 1] && label[current + columns + 1] == 0 && walkable[current + 1] && walkable[current + columns])
+                {
+                    label[current + columns + 1] = next;
+                    open[top++] = current + columns + 1;
+                }
+
+                if (east && north && walkable[current - columns + 1] && label[current - columns + 1] == 0 && walkable[current + 1] && walkable[current - columns])
+                {
+                    label[current - columns + 1] = next;
+                    open[top++] = current - columns + 1;
+                }
+
+                if (west && south && walkable[current + columns - 1] && label[current + columns - 1] == 0 && walkable[current - 1] && walkable[current + columns])
+                {
+                    label[current + columns - 1] = next;
+                    open[top++] = current + columns - 1;
+                }
+
+                if (west && north && walkable[current - columns - 1] && label[current - columns - 1] == 0 && walkable[current - 1] && walkable[current - columns])
+                {
+                    label[current - columns - 1] = next;
+                    open[top++] = current - columns - 1;
                 }
             }
         }
@@ -213,6 +250,25 @@ public sealed class NavGrid
         }
 
         return null;
+    }
+
+    /// <summary>Returns whether a route exists between two points, the same answer as <see cref="FindPath"/> with a search limit larger than the grid but from the connected areas of the grid instead of a search for every pair.</summary>
+    public bool CanReach(Vector2 from, Vector2 to)
+    {
+        if (zone.BodyLineClear(from, to, true))
+        {
+            return true;
+        }
+
+        int start = Nearest(from);
+        int goal = Nearest(to);
+        if (start < 0 || goal < 0)
+        {
+            return false;
+        }
+
+        regions ??= LabelRegions();
+        return start == goal || regions[start] == regions[goal];
     }
 
     private float Heuristic(int x, int y, int goal)

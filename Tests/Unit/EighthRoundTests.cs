@@ -383,8 +383,9 @@ public class EighthRoundTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheCityIsTheSameWhenGeneratedTwiceWithTheSeventhRoundContent()
     {
-        CityMap a = CityMap.Generate(15);
+        Task<CityMap> first = Task.Run(() => CityMap.Generate(15));
         CityMap b = CityMap.Generate(15);
+        CityMap a = first.GetAwaiter().GetResult();
         string Signature(CityMap map)
             => string.Join(";", map.Zones.Where(z => z.Kind is ZoneKind.Street or ZoneKind.Tunnel).SelectMany(z => z.StreetProps.Select(p => $"{z.Id}{p.Id}{p.Position}{p.Seed}{p.Flip}").Concat(z.SetPieces)).Concat(map.Buildings.SelectMany(x => x.Rooms.SelectMany(r => map.Zones[r].Props.Select(p => $"{r}{p.Def.Id}{p.X}{p.FootY}{p.Seed}")))));
         Signature(a).ShouldBe(Signature(b));

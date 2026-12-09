@@ -74,8 +74,9 @@ public class VarietyTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheVarietyPassIsDeterministicAndKeepsEveryOlderPropWhereItWas()
     {
-        CityMap a = CityMap.Generate(4);
+        Task<CityMap> first = Task.Run(() => CityMap.Generate(4));
         CityMap b = CityMap.Generate(4);
+        CityMap a = first.GetAwaiter().GetResult();
         for (int i = 0; i < a.Zones.Count; i++)
         {
             a.Zones[i].StreetProps.Select(p => (p.Id, p.Position, p.Seed)).ShouldBe(b.Zones[i].StreetProps.Select(p => (p.Id, p.Position, p.Seed)), $"zone {i}");

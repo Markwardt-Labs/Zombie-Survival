@@ -234,6 +234,12 @@ public partial class GameWorld
         Discover(DiscoveryFlag.Hints);
         hintShownAt = seconds;
         Hud.RefreshJournal();
+        // The survivor jots the thought in a notebook: the paper is lifted and held still until they move on.
+        if (!Local.Busy)
+        {
+            Local.StartWork(CrewTool.Paper, FieldUseLook.HeldSeconds, false);
+        }
+
         return true;
     }
 

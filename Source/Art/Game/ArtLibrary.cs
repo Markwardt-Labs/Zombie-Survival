@@ -16,6 +16,11 @@ public static class ArtLibrary
 
     private static readonly ConcurrentDictionary<string, Lazy<FacadeInfo>> facades = [];
 
+    /// <summary>How many facades the library keeps: about four cities, so starting new games in one session does not keep every old city's buildings.</summary>
+    public static readonly int MaxFacades = 800;
+
+    private static readonly RecentKeys<string> recentFacades = new(MaxFacades);
+
     private static readonly ConcurrentDictionary<StreetEndSpec, Lazy<FacadeResult>> endBuildings = [];
 
     private static readonly Dictionary<string, Texture2D> textures = [];
@@ -25,6 +30,8 @@ public static class ArtLibrary
     private static readonly Dictionary<string, Task<PixelCanvas>> canvasJobs = [];
 
     private static readonly ConcurrentDictionary<int, Lazy<ManorArt>> manorExteriors = [];
+
+    private static readonly RecentKeys<int> recentManors = new(4);
 
     private static readonly ConcurrentDictionary<District, Lazy<Image[][]>> skylineJobs = [];
 
@@ -174,6 +181,11 @@ public static class ArtLibrary
     {
         string key = $"{building.Type}:{building.Seed}:{building.Width}:{building.Ruin}:{building.CustomName}:{building.District}:{building.NameRotation}:{building.NameSlot}";
         FacadeInfo info = facades.GetOrAdd(key, _ => new Lazy<FacadeInfo>(() => PaintFacade(building))).Value;
+        foreach (string old in recentFacades.Add(key))
+        {
+            facades.TryRemove(old, out _);
+        }
+
         building.Height = info.Height;
         building.RoofProfile = info.Roof;
         return info;
@@ -189,13 +201,21 @@ public static class ArtLibrary
 
     /// <summary>Returns the manor exterior; the painting is safe on a worker thread and its textures are made on the main thread as they are used.</summary>
     public static ManorArt ManorExterior(int seed)
-        => manorExteriors.GetOrAdd(seed, s => new Lazy<ManorArt>(() =>
+    {
+        ManorArt art = manorExteriors.GetOrAdd(seed, s => new Lazy<ManorArt>(() =>
         {
             using (StartupTrace.Begin("art manor exterior"))
             {
                 return ManorArt.Build(s);
             }
         })).Value;
+        foreach (int old in recentManors.Add(seed))
+        {
+            manorExteriors.TryRemove(old, out _);
+        }
+
+        return art;
+    }
 
     /// <summary>Gets the manor interior art, built on first use on the main thread.</summary>
     public static ManorInterior ManorInside

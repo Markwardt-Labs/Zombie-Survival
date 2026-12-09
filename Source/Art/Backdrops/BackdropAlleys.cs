@@ -30,6 +30,7 @@ internal static partial class BackdropAlleys
         FarFeature(c, r, haze);
         LeftProps(c, r);
         RightProps(c, r);
+        Fixtures(c, r, styleKey);
         SideShade(c);
         Edges(c);
         return c;

@@ -10,13 +10,18 @@ public sealed partial class AutoPilot
 
         if (arguments.GetValueOrDefault("part") == "time")
         {
-            foreach (int seed in new[] { 12345, 4 })
+            StartupTrace.TakeTotals();
+            foreach (int seed in new[] { 12345, 4, 15, 12345, 4, 15 })
             {
                 System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
-                _ = CityMap.Generate(seed);
-                GD.Print($"TIME generate {seed}: {clock.ElapsedMilliseconds} ms");
-                CityMap again = CityMap.Generate(seed);
-                GD.Print($"TIME fallbacks {seed}: {again.CoverageFallbacks}");
+                long cpu = ThreadCpuNanoseconds();
+                CityMap built = CityMap.Generate(seed);
+                GD.Print($"TIME generate {seed}: {clock.ElapsedMilliseconds} ms wall, {(ThreadCpuNanoseconds() - cpu) / 1000000} ms main thread cpu (fallbacks {built.CoverageFallbacks})");
+            }
+
+            foreach ((string name, double total, int count, double worst) in StartupTrace.TakeTotals().OrderByDescending(t => t.Total).Take(30))
+            {
+                GD.Print($"TIME scope {total / 6.0,8:0.0} ms per city  x{count / 6.0,-6:0.#} {name}");
             }
 
             return;
@@ -44,6 +49,10 @@ public sealed partial class AutoPilot
 
         GD.Print(fails == 0 ? "coverage: ok" : $"coverage: {fails} FAIL");
     }
+
+    // The time this thread has spent on a processor, which stays near the same when other programs share the machine; zero where /proc has no such file.
+    private static long ThreadCpuNanoseconds()
+        => long.TryParse(System.IO.File.Exists("/proc/thread-self/schedstat") ? System.IO.File.ReadAllText("/proc/thread-self/schedstat").Split(' ')[0] : "0", out long value) ? value : 0;
 
     // Stands the player beside props the coverage pass added, a few of different kinds in every district of the tour city, and keeps a shot of each, so the new props can be checked for floating, overlap with doors and wrong scale.
     private async Task CoverageShots(GameWorld world)

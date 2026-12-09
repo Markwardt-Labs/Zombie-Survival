@@ -65,9 +65,9 @@ public static class FootprintRules
     public static float Life(PrintSurface surface)
         => surface switch
         {
-            PrintSurface.Snow => 24f,
+            PrintSurface.Snow => 30f,
             PrintSurface.Mud => 30f,
-            PrintSurface.Wet => 7f,
+            PrintSurface.Wet => 10f,
             PrintSurface.Blood => 20f,
             PrintSurface.Dust => 12f,
             _ => 0f,
@@ -77,15 +77,26 @@ public static class FootprintRules
     public static Color ColorOf(PrintSurface surface)
         => surface switch
         {
-            PrintSurface.Snow => new Color(0.3f, 0.36f, 0.48f),
-            PrintSurface.Mud => new Color(0.16f, 0.09f, 0.05f),
-            PrintSurface.Wet => new Color(0.08f, 0.1f, 0.16f),
+            PrintSurface.Snow => new Color(0.2f, 0.26f, 0.38f),
+            PrintSurface.Mud => new Color(0.11f, 0.06f, 0.03f),
+            PrintSurface.Wet => new Color(0.04f, 0.06f, 0.1f),
             PrintSurface.Blood => new Color(0.5f, 0.05f, 0.06f),
             PrintSurface.Dust => new Color(0.72f, 0.62f, 0.44f),
             _ => Colors.Transparent,
         };
 
-    /// <summary>Returns how opaque a print is at an age, from its strength down to nothing at the end of its life; a blood print starts lighter the further it is from the stain (<paramref name="bloodLeft"/> of <see cref="BloodSteps"/>).</summary>
+    /// <summary>Returns the thin lighter edge around a print, whose alpha is its strength: snow pushed up around a boot, the wet sheen of a mud print and a faint glint on wet paving, none for blood and dust. It makes a dark print read on any road.</summary>
+    public static Color RimOf(PrintSurface surface)
+        => surface switch
+        {
+            PrintSurface.Snow => new Color(0.82f, 0.88f, 0.96f, 0.6f),
+            PrintSurface.Mud => new Color(0.46f, 0.34f, 0.22f, 0.45f),
+            PrintSurface.Wet => new Color(0.5f, 0.6f, 0.78f, 0.35f),
+            PrintSurface.Dust => new Color(0.3f, 0.25f, 0.17f, 0.3f),
+            _ => Colors.Transparent,
+        };
+
+    /// <summary>Returns how opaque a print is at an age: it holds its strength for the first half of its life and then fades to nothing at the end; a blood print starts lighter the further it is from the stain (<paramref name="bloodLeft"/> of <see cref="BloodSteps"/>).</summary>
     public static float Alpha(PrintSurface surface, float age, int bloodLeft)
     {
         float life = Life(surface);
@@ -95,6 +106,6 @@ public static class FootprintRules
         }
 
         float start = surface == PrintSurface.Blood ? 0.25f + (0.5f * Math.Clamp(bloodLeft / (float)BloodSteps, 0f, 1f)) : surface == PrintSurface.Wet ? 0.6f : 0.85f;
-        return start * (1f - (age / life));
+        return start * Math.Min(1f, (1f - (age / life)) / 0.5f);
     }
 }

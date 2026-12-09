@@ -14,6 +14,10 @@ public static class FigureLift
     /// <summary>Gets the lift now applied to figures (white when nothing is lifted).</summary>
     public static Color Current { get; private set; } = Colors.White;
 
+    private static Color lift = Colors.White;
+
+    private static Color wetShade = Colors.White;
+
     /// <summary>Returns the multiplier of a figure under a scene ambient: white in daylight, and at night enough to bring the figure up by a faint cool rim of light.</summary>
     public static Color For(Color ambient, bool indoors)
     {
@@ -29,11 +33,25 @@ public static class FigureLift
 
     /// <summary>Sets the lift figures use, from the scene ambient.</summary>
     public static void Update(Color ambient, bool indoors)
-        => Current = For(ambient, indoors);
+    {
+        lift = For(ambient, indoors);
+        Current = lift * wetShade;
+    }
+
+    /// <summary>Sets how wet the street is, so figures in the rain darken a little and dry out with the ground.</summary>
+    public static void SetWet(float wetness, float daylight)
+    {
+        wetShade = WeatherRules.WetShade(wetness, daylight);
+        Current = lift * wetShade;
+    }
 
     /// <summary>Puts the lift back to white, such as when the world is left.</summary>
     public static void Reset()
-        => Current = Colors.White;
+    {
+        lift = Colors.White;
+        wetShade = Colors.White;
+        Current = Colors.White;
+    }
 
     private static float Channel(float ambient, float add, float night)
         => Math.Clamp((ambient + (add * night)) / Math.Max(0.04f, ambient), 1f, MostLift);

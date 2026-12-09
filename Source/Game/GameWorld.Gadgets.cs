@@ -27,6 +27,11 @@ public partial class GameWorld
             StartPrewarm();
         }
 
+        if (prewarmStarted)
+        {
+            UpdateZoneWarm(dt);
+        }
+
         whistleCooldown = Math.Max(0f, whistleCooldown - dt);
         foreach (FlareState flare in flares)
         {

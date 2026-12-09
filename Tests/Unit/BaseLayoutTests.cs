@@ -52,7 +52,7 @@ public class BaseLayoutTests(Node testScene) : TestClass(testScene)
     {
         CityMap city = TestCities.Get(4);
         BaseLayout layout = BaseLayoutPlan.ForCity(city, city.Manor.BuildingId, [], 4);
-        layout.Spots.Count.ShouldBe(1);
+        layout.Spots.Where(s => s.Project is not ("tally" or "pins")).Count().ShouldBe(1);
         layout.Spots[0].Prop.ShouldBe(BaseProp.Stash);
     }
 
@@ -61,7 +61,7 @@ public class BaseLayoutTests(Node testScene) : TestClass(testScene)
     {
         CityMap city = TestCities.Get(4);
         BaseLayout layout = BaseLayoutPlan.ForCity(city, city.Manor.BuildingId, [BaseProjects.Kitchen], 4);
-        layout.Spots.Where(s => !s.Project.StartsWith("decor:")).Select(s => s.Prop).Order().ShouldBe([BaseProp.Stash, BaseProp.Stove]);
+        layout.Spots.Where(s => !s.Project.StartsWith("decor:") && s.Project is not ("tally" or "pins")).Select(s => s.Prop).Order().ShouldBe([BaseProp.Stash, BaseProp.Stove]);
         layout.Spots.Where(s => s.Project.StartsWith("decor:")).Select(s => s.Prop).ShouldBe([BaseProp.PotRail]);
     }
 
@@ -81,7 +81,7 @@ public class BaseLayoutTests(Node testScene) : TestClass(testScene)
         List<string> some = [BaseProjects.Kitchen, BaseProjects.Garden, BaseProjects.Workbench];
         BaseLayout before = BaseLayoutPlan.ForCity(city, city.Manor.BuildingId, some, 12345);
         BaseLayout after = BaseLayoutPlan.ForCity(city, city.Manor.BuildingId, [.. some, BaseProjects.Armory], 12345);
-        foreach (BaseSpot spot in before.Spots.Where(s => !s.Project.StartsWith("decor:")).Where(s => s.Project.Length == 0 || BaseProjects.All.ToList().FindIndex(p => p.Id == s.Project) < BaseProjects.All.ToList().FindIndex(p => p.Id == BaseProjects.Armory)))
+        foreach (BaseSpot spot in before.Spots.Where(s => !s.Project.StartsWith("decor:") && !s.Project.StartsWith("dress:") && s.Project is not ("tally" or "pins")).Where(s => s.Project.Length == 0 || BaseProjects.All.ToList().FindIndex(p => p.Id == s.Project) < BaseProjects.All.ToList().FindIndex(p => p.Id == BaseProjects.Armory)))
         {
             after.Spots.ShouldContain(spot);
         }
@@ -184,7 +184,7 @@ public class BaseLayoutTests(Node testScene) : TestClass(testScene)
         wedding.Spots.Any(s => s.Prop == BaseProp.Bunting).ShouldBeTrue();
         foreach (BaseLayout dressed in new[] { feast, funeral, wedding })
         {
-            foreach (BaseSpot spot in basic.Spots)
+            foreach (BaseSpot spot in basic.Spots.Where(s => s.Project is not ("tally" or "pins")))
             {
                 dressed.Spots.ShouldContain(spot);
             }

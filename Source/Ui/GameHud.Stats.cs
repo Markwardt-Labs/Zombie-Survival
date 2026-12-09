@@ -41,7 +41,8 @@ public partial class GameHud
         columns.AddChild(left);
         if (progress.KindKills.Count > 0)
         {
-            VBoxContainer right = new() { CustomMinimumSize = new Vector2(narrow ? 0 : 190, 0) };
+            // Fixed width and pinned to the left, so a kill count sits beside its kind instead of at the far edge of a wide page.
+            VBoxContainer right = new() { CustomMinimumSize = new Vector2(190, 0), SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
             right.AddThemeConstantOverride("separation", 1);
             right.AddChild(UiKit.Label("Zombies by kind", 11, UiKit.Accent, true));
             foreach (KeyValuePair<ZombieKind, int> pair in progress.KindKills.OrderByDescending(k => k.Value))

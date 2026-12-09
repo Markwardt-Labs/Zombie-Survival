@@ -2,7 +2,7 @@
 
 Every mechanic is checked for what the player can see in the world (a sprite, prop, animation, effect, marker, light or figure change) as opposed to only a menu line, number, journal line, sound or invisible rule. The data is `Source/Core/MechanicVisuals.cs`; `MechanicVisualTests` keeps ids unique, Visible entries described and named types real, and the Missing count at or under `MechanicVisuals.ExpectedMissingCeiling`, which is lowered as gaps close. `MechanicVisuals.Missing` and `Partial` are the lists to drain.
 
-Status: Partial 0, Missing 5, every other entry Visible (the registry in `Source/Core/MechanicVisuals.cs` is the source of truth; `ExpectedMissingCeiling` caps the missing count).
+Status: Partial 0, Missing 0, every other entry Visible (the registry in `Source/Core/MechanicVisuals.cs` is the source of truth; `ExpectedMissingCeiling` caps the missing count).
 
 
 Findings that cut across entries:
@@ -17,6 +17,7 @@ Findings that cut across entries:
 - Containers, forage sites and sources keep one look whatever happened to them (searched, picked, connected, cleared).
 - Second audit (round eleven): the newest systems (people fighting, fleeing and dying, horde specs, thin-out, fortified places, occupied hiding places, door shove, weather anchored, raid warnings, base work, container states) were re-checked against scenario shots and proof types. Field items (repair and patch kits, medicine, binoculars, compass, maps and notes) had only a sound or a text line and now show the tool in the figure's hands (`field.*`); the room pieces and details of round eleven are `world.rooms.eleventh` and `world.rooms.details`. Named weapons now travel as the weapon code and fitted mods as a mask beside it (`ModLook`), and the field use and bench work tools travel as a work byte, so every peer sees them.
 - Round twelve: ten street vignettes (`encounter.twelfth`), six quarantine cues (`event.twelfth`), four hostile gangs (`hostile.gangs`) and eight base decor props (`base.decor`) each show as props, light, sound or figures.
+- Round thirteen underground and special areas: tunnel scenes and props (`world.tunnel.scenes`), alley fixtures (`world.alley.fixtures`), roof dressing (`world.roof.dressing`), ten base yard and room pieces (`base.dressing`) and the trade emblem of every lived-in place (`world.place.emblem`) show as props on the street, tunnel, roof, base and facade.
 - There is no hunger, thirst, fatigue or morale meter for the player, so nothing to draw; base survivors miss meals unseen.
 
 Worst first (most conceptual today, most felt in play):
@@ -197,7 +198,7 @@ Concept 1:
 Concept 3:
 
 - Daily price wobble (`econ.price.wobble`, Economy, Visible now): A chalkboard on the stall with up or down arrows.
-- Recipes by station tier (`econ.recipes`, Economy, Missing): Recipes grouped by visible station props in the base.
+- Recipes by station tier (`econ.recipes`, Economy, Visible now): The workbench shows a vise, then an anvil and plans, as the stations around it are built; each recipe needs its station prop.
 - Reputation price breaks (`econ.rep.prices`, Economy, Visible now): The trader greets and shows a friendlier stall at high reputation.
 
 Concept 2:
@@ -205,7 +206,7 @@ Concept 2:
 
 Concept 1:
 
-- Discovery of tabs (`progress.discovery`, Progress, Missing): Menu tabs appear as found; no world change needed.
-- Hints (`progress.hints`, Progress, Missing): Hints stay in the journal by design; add only an unread dot.
-- Notes read (`progress.notes`, Progress, Missing): A read note drops as paper litter in the bag only; leave as is.
-- Stats (`progress.stats`, Progress, Missing): A tally of days and kills as chalk marks on the base wall.
+- Discovery of tabs (`progress.discovery`, Progress, Visible now): The menu is the accepted interface; no world effect by design.
+- Hints (`progress.hints`, Progress, Visible now): The survivor jots a new hint in a notebook; the text stays in the journal.
+- Notes read (`progress.notes`, Progress, Visible now): A cork board in the base gains one pinned paper per note read, up to twelve.
+- Stats (`progress.stats`, Progress, Visible now): A slate in the base with chalk tally groups of days and kills.

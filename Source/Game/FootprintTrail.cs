@@ -60,10 +60,22 @@ public sealed partial class FootprintTrail : Node2D
     {
         foreach (Print print in prints)
         {
-            Color color = FootprintRules.ColorOf(print.Surface) with { A = FootprintRules.Alpha(print.Surface, print.Age, print.BloodLeft) };
+            float alpha = FootprintRules.Alpha(print.Surface, print.Age, print.BloodLeft);
+            Color color = FootprintRules.ColorOf(print.Surface) with { A = alpha };
+            Color rim = FootprintRules.RimOf(print.Surface) with { A = FootprintRules.RimOf(print.Surface).A * alpha };
             float dir = print.FacingRight ? 1f : -1f;
-            DrawRect(new Rect2(print.Position.X - (dir > 0f ? 1f : 3f), print.Position.Y, 4f, 2f), color);
-            DrawRect(new Rect2(print.Position.X + (dir * 2f) - 1f, print.Position.Y - 1f, 2f, 1f), color);
+            float x = print.Position.X;
+            float y = print.Position.Y;
+            Rect2 sole = new(dir > 0f ? x : x - 4f, y - 1f, 4f, 3f);
+            Rect2 heel = new(dir > 0f ? x - 3f : x, y - 0.5f, 3f, 2f);
+            if (rim.A > 0f)
+            {
+                DrawRect(sole.Grow(1f), rim);
+                DrawRect(heel.Grow(1f), rim);
+            }
+
+            DrawRect(sole, color);
+            DrawRect(heel, color);
         }
     }
 

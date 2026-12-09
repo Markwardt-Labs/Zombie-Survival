@@ -92,6 +92,9 @@ public sealed partial class AmbientLife : Node2D
     /// <summary>Gets how hard the wind blows here now, from zero to one; flags, banners and washing lines move faster with it.</summary>
     public float Wind => wind;
 
+    /// <summary>Gets the wind clock, which runs faster in a stronger wind.</summary>
+    public float WindTime => windTime;
+
     /// <summary>Gets how wet the ground is from zero to one: it rises quickly in rain and dries slowly.</summary>
     public float Wetness => wetness;
 
@@ -418,10 +421,11 @@ public sealed partial class AmbientLife : Node2D
                     continue;
                 }
 
-                float radius = puddle.Width / 2f * fill;
-                layer.DrawSetTransform(puddle.Position, 0f, new Vector2(1f, 0.32f));
-                layer.DrawCircle(Vector2.Zero, radius, new Color(0.08f, 0.12f, 0.22f, 0.5f * fill));
-                layer.DrawCircle(new Vector2(-radius * 0.15f, -radius * 0.2f), radius * 0.72f, new Color(0.52f, 0.64f, 0.8f, 0.22f * fill));
+                float radius = puddle.Width * 0.72f * fill;
+                layer.DrawSetTransform(puddle.Position, 0f, new Vector2(1f, 0.36f));
+                layer.DrawCircle(Vector2.Zero, radius + 1.2f, new Color(0.5f, 0.6f, 0.76f, 0.3f * fill));
+                layer.DrawCircle(Vector2.Zero, radius, new Color(0.04f, 0.07f, 0.15f, 0.72f * fill));
+                layer.DrawCircle(new Vector2(-radius * 0.18f, -radius * 0.25f), radius * 0.62f, new Color(0.55f, 0.68f, 0.86f, 0.3f * fill));
                 if (rain > 0.3f)
                 {
                     for (int ring = 0; ring < 2; ring++)

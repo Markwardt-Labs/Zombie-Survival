@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Places the scenery and the searchable pieces of a roof from its seed: air conditioners, vents, tanks and masts, a locker by the stair hut, and now and then a last stand of sandbags or the camp of a survivor. Props are outdoor street props, so a roof shares the colliders, containers, loot and locks of the streets.</summary>
-public static class RoofLayout
+public static partial class RoofLayout
 {
     /// <summary>The y where the walkable roof starts; the parapet and the sky are above it.</summary>
     public static readonly float Top = 112f;

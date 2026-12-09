@@ -16,6 +16,11 @@ internal static partial class FacadeVariety
     /// <summary>Adds the variety pieces to a facade that has just been painted.</summary>
     public static void Apply(FacadeContext f)
     {
+        if (f.Kind is BuildingKind.Hospital or BuildingKind.Armory or BuildingKind.Barracks or BuildingKind.CivilDefense)
+        {
+            RoofThirteenth(f);
+        }
+
         if (f.Kind == BuildingKind.Church || Landmarks.Is(f.Kind) || f.Style == FacadeStyle.GasStation)
         {
             return;
@@ -46,6 +51,7 @@ internal static partial class FacadeVariety
         FifthPass(f);
         SeventhPass(f);
         EleventhPass(f);
+        RoofThirteenth(f);
     }
 
     private static bool Plain(FacadeContext f, int x, int y, int w, int h)

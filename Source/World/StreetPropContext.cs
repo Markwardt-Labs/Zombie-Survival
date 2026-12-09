@@ -27,7 +27,7 @@ public static class StreetPropContext
     public static readonly float WhimsicalPerKilometre = 0.5f;
 
     /// <summary>Gets the ids that are only ever placed in tunnels and the subway, never on a street.</summary>
-    public static IReadOnlyList<string> TunnelOnly { get; } = ["tunnel_pillar", "train_wreck", "sewer_nest", "bone_pile", "subway_car", "subway_car_open", "tunnel_graffiti", "pipe_bundle", "drip_decal", "emergency_locker", "ticket_machine", "subway_kiosk"];
+    public static IReadOnlyList<string> TunnelOnly { get; } = ["tunnel_pillar", "train_wreck", "sewer_nest", "bone_pile", "subway_car", "subway_car_open", "tunnel_graffiti", "pipe_bundle", "drip_decal", "emergency_locker", "ticket_machine", "subway_kiosk", .. StreetPropCatalog.UndergroundIds];
 
     /// <summary>Gets the ids that exist (painters, tests and saves may name them) but are no longer placed on streets because they belong in a yard, a farm, a kitchen or a park.</summary>
     public static IReadOnlyList<string> Retired { get; } = ["scarecrow", "hay_cart", "tractor", "playhouse", "birdbath", "garden_shed", "clothesline_yard", "trampoline", "picnic_table", "rail_signal_dead"];

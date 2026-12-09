@@ -127,6 +127,18 @@ public static class BaseCatalog
         [BaseProp.Scarecrow] = new(22, 46, 4, BaseStand.Floor),
         [BaseProp.DogBowl] = new(16, 8, 0, BaseStand.Flat),
         [BaseProp.RosterBoard] = new(34, 28, 0, BaseStand.Wall, Hang: 30),
+        [BaseProp.TallyWall] = new(60, 40, 0, BaseStand.Wall, Hang: 26),
+        [BaseProp.PinBoard] = new(44, 32, 0, BaseStand.Wall, Hang: 28),
+        [BaseProp.Wheelbarrow] = new(36, 22, 6, BaseStand.Floor),
+        [BaseProp.SlagBucket] = new(22, 24, 6, BaseStand.Floor),
+        [BaseProp.ChopBlock] = new(24, 26, 6, BaseStand.Floor),
+        [BaseProp.StrawTarget] = new(28, 40, 6, BaseStand.Floor),
+        [BaseProp.WashTub] = new(32, 28, 8, BaseStand.Floor),
+        [BaseProp.GateBrazier] = new(22, 34, 6, BaseStand.Floor, BaseFx.Lamp, 11, 16),
+        [BaseProp.WaterJugs] = new(26, 24, 6, BaseStand.Floor),
+        [BaseProp.MopBucket] = new(20, 28, 4, BaseStand.Floor),
+        [BaseProp.AmmoTins] = new(28, 14, 6, BaseStand.Floor),
+        [BaseProp.BootRow] = new(30, 12, 6, BaseStand.Flat),
     };
 
     private static readonly Dictionary<string, BaseSite[]> decor = new()
@@ -139,6 +151,21 @@ public static class BaseCatalog
         [BaseProjects.Garden] = [new(BaseProp.Scarecrow, BaseArea.Outdoor)],
         [BaseProjects.Kennel] = [new(BaseProp.DogBowl, BaseArea.Gate)],
         [BaseProjects.BunkRoom] = [new(BaseProp.RosterBoard, BaseArea.Barracks)],
+    };
+
+    // Round thirteen: six yard props and four room details, each beside a project's own prop and only once the project is built, dressing only.
+    private static readonly Dictionary<string, BaseSite[]> dressing = new()
+    {
+        [BaseProjects.Garden] = [new(BaseProp.Wheelbarrow, BaseArea.Outdoor)],
+        [BaseProjects.Foundry] = [new(BaseProp.SlagBucket, BaseArea.Outdoor)],
+        [BaseProjects.Smokehouse] = [new(BaseProp.ChopBlock, BaseArea.Outdoor)],
+        [BaseProjects.TrainingYard] = [new(BaseProp.StrawTarget, BaseArea.Outdoor)],
+        [BaseProjects.RainCollector] = [new(BaseProp.WashTub, BaseArea.Outdoor)],
+        [BaseProjects.Gatehouse] = [new(BaseProp.GateBrazier, BaseArea.Gate)],
+        [BaseProjects.Purifier] = [new(BaseProp.WaterJugs, BaseArea.Mess)],
+        [BaseProjects.Infirmary] = [new(BaseProp.MopBucket, BaseArea.SickBay)],
+        [BaseProjects.Armory] = [new(BaseProp.AmmoTins, BaseArea.Store)],
+        [BaseProjects.BunkRoom] = [new(BaseProp.BootRow, BaseArea.Barracks)],
     };
 
     private static readonly Dictionary<string, BaseSite[]> sites = new()
@@ -227,6 +254,10 @@ public static class BaseCatalog
     /// <summary>Returns the small decoration a built project adds beside its main prop: pots on a rail, a coal bin, a stack of wood. It is only dressing: it takes a free place if there is one and is dropped quietly if not.</summary>
     public static IReadOnlyList<BaseSite> DecorOf(string project)
         => decor.GetValueOrDefault(project) ?? [];
+
+    /// <summary>Returns the round thirteen dressing a built project adds: a wheelbarrow in the garden, a slag bucket at the foundry, jugs by the purifier. Only dressing, dropped quietly when the room is full.</summary>
+    public static IReadOnlyList<BaseSite> DressingOf(string project)
+        => dressing.GetValueOrDefault(project) ?? [];
 
     /// <summary>Returns the ids of the projects that put a prop into the base.</summary>
     public static IEnumerable<string> ProjectsWithProps()

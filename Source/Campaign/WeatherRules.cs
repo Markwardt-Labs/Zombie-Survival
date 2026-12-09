@@ -86,4 +86,36 @@ public static class WeatherRules
     /// <summary>Returns how full a puddle is at a ground wetness, from zero to one: puddles with a later phase form later, and all shrink again as the ground dries.</summary>
     public static float PuddleFill(float wetness, float phase)
         => Math.Clamp((wetness * 1.4f) - (phase * 0.6f), 0f, 1f);
+
+    /// <summary>The wind strength below which no tree or bush sways, so a calm or only breezy street keeps still.</summary>
+    public static readonly float SwayThreshold = 0.2f;
+
+    /// <summary>Returns the multiplier that wet weather puts on figures and street props: damp cloth, bark and paint go darker and a little cooler as the ground wetness rises, and the effect is half as strong at night, where a darker figure would be lost. White when dry.</summary>
+    public static Color WetShade(float wetness, float daylight)
+    {
+        float w = Math.Clamp(wetness, 0f, 1f) * (0.5f + (0.5f * Math.Clamp(daylight, 0f, 1f)));
+        return new Color(1f - (0.2f * w), 1f - (0.16f * w), 1f - (0.09f * w));
+    }
+
+    /// <summary>Returns whether a street prop is a tree or a bush that the wind bends.</summary>
+    public static bool SwaysInWind(string propId)
+        => propId is "maple_tree" or "pine_pair" or "birch_clump" or "willow_tree" or "flowering_bush" or "hedge_row" or "planter_trees";
+
+    /// <summary>Returns how far the top of a tree or bush leans in radians for a wind strength, a wind clock and a seed: nothing below <see cref="SwayThreshold"/>, then up to a few degrees, a willow most and a hedge least, each prop on its own phase.</summary>
+    public static float SwayAngle(string propId, float wind, float windTime, int seed)
+    {
+        if (wind < SwayThreshold || !SwaysInWind(propId))
+        {
+            return 0f;
+        }
+
+        float strength = (wind - SwayThreshold) / (1f - SwayThreshold);
+        float size = propId switch { "willow_tree" => 1.4f, "pine_pair" => 0.6f, "hedge_row" or "flowering_bush" => 0.5f, _ => 1f };
+        float phase = (seed & 255) / 255f * MathF.Tau;
+        return MathF.Sin((windTime * 2.2f) + phase) * (0.02f + (0.06f * strength)) * size;
+    }
+
+    /// <summary>Returns the seconds between two visible breaths of a person outdoors, or zero when the air is not cold enough to show them: only a cold snap, and quicker when sprinting.</summary>
+    public static float BreathSeconds(WorldEventKind kind, bool outdoors, bool sprinting)
+        => kind == WorldEventKind.ColdSnap && outdoors ? (sprinting ? 1.1f : 2.6f) : 0f;
 }

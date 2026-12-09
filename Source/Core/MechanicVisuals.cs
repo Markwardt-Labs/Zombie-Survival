@@ -68,7 +68,7 @@ public static class MechanicVisuals
     public static readonly IReadOnlyList<MechanicVisual> Partial = All.Where(m => m.Status == VisualStatus.Partial).ToList();
 
     /// <summary>The most missing mechanics the registry may hold. Lower it as visuals are added so the count can only go down.</summary>
-    public static readonly int ExpectedMissingCeiling = 5;
+    public static readonly int ExpectedMissingCeiling = 0;
 
     private static MechanicVisual Vis(VisualArea area, string id, string name, string representation, char owner, string proof)
         => new(id, area, name, representation, VisualStatus.Visible, (VisualOwner)(owner - 'A'), 0, string.Empty, proof);
@@ -389,20 +389,21 @@ public static class MechanicVisuals
     private static void WeatherEntries(List<MechanicVisual> list)
     {
         VisualArea a = VisualArea.Weather;
-        list.Add(Vis(a, "weather.daynight", "Time of day", "Sky phases, sun and moon, ambient tint and dark interiors at night", 'A', "LightRig,DayCycle,SkyView"));
+        list.Add(Vis(a, "weather.daynight", "Time of day", "Sky phases, sun and moon, ambient tint and dark interiors at night; every night hour has its own mood (a purple blue dusk glow along the horizon until about 21, deep blue black at midnight, a grey blue glow before dawn) and a bright moon makes the night a little brighter and bluer while a new moon is darker", 'A', "LightRig,DayCycle,SkyView"));
         list.Add(Vis(a, "weather.moon", "Moon phase", "A moon sprite in the night sky walks through new, crescent, half, gibbous and full over a 30 day month by the day number, then back", 'B', "GroundSky,SkyView,LightRig"));
         list.Add(Vis(a, "weather.sound", "Weather sounds", "Each weather has its own wind and rain loop shaping and its own accent sounds (cicadas, hail on tin, creaking ice, blowing dust, a foghorn), and steps crunch in snow and splash on wet ground", 'A', "AccentPlan,AmbiencePlan,SoundBank"));
         list.Add(Vis(a, "combat.bloodstain", "Blood droplets and stains", "Blood from a hit falls as physical droplets and lies as small flat stains under the figures that dry brown, fade after about 50 seconds and are capped at 36 bursts", 'A', "BurstEffect,BloodStainRules"));
         list.Add(Vis(a, "combat.hitsound", "Blow sounds by weapon", "A blade slices, a pipe or pan rings, a bat thuds and a fist knocks on a landed blow", 'A', "HitSoundRules,SoundBank"));
-        list.Add(Vis(a, "weather.rain", "Rain and storm", "Rain streaks, darker light, dark storm cloud lid, and puddles that grow with the wetness of the ground and dry away slowly after the rain", 'A', "RainOverlay,RainStyle,WeatherOverlay,WeatherRules"));
+        list.Add(Vis(a, "weather.rain", "Rain and storm", "Rain streaks, darker light, dark storm cloud lid, and larger darker puddles with a pale rim that grow with the wetness of the ground and dry away slowly after the rain, and figures, props and facades go darker and cooler while wet", 'A', "RainOverlay,RainStyle,WeatherOverlay,WeatherRules,FigureLift"));
         list.Add(Vis(a, "weather.lightning", "Lightning", "A bolt flash in the sky and thunder", 'A', "SkyBoltArt,SkyView"));
         list.Add(Vis(a, "weather.hail", "Hail", "Falling pellets in the rain overlay", 'A', "RainStyle"));
         list.Add(Vis(a, "weather.fog", "Fog", "Edge heavy drifting fog and a grey light, thickest on the Waterfront and thinnest between the Downtown towers", 'A', "WeatherOverlay,WeatherParticles,WeatherRules"));
         list.Add(Vis(a, "weather.heat", "Heatwave", "Shimmer, heat wisps and warm light", 'A', "WeatherOverlay,WeatherParticles"));
-        list.Add(Vis(a, "weather.cold", "Cold snap", "Pale wash, cold tint, falling snow, white drifts on the roofs and snow prints under the feet", 'A', "WeatherOverlay,WeatherParticles,WeatherRules,FootprintTrail"));
+        list.Add(Vis(a, "weather.cold", "Cold snap", "Pale wash, cold tint, falling snow, white drifts on the roofs and snow prints under the feet with a pale rim of pushed up snow, and the breath of the player shows as a few tiny grains in front of the mouth outdoors", 'A', "WeatherOverlay,WeatherParticles,WeatherRules,FootprintTrail,BurstEffect"));
+        list.Add(Vis(a, "weather.treesway", "Wind in the trees", "Trees and bushes of a street lean a few degrees and back in a strong wind (a windstorm, dust storm or thunderstorm) and stand still in calm air", 'A', "WeatherRules,ZoneView,AmbientLife"));
         list.Add(Vis(a, "weather.wind", "Windstorm", "Leaves and paper blowing, and flags, bunting, banners, washing lines and hanging signs that move three times as fast", 'A', "WeatherParticles,WeatherArt,WeatherRules"));
         list.Add(Vis(a, "weather.dust", "Dust storm", "Dust sprites and a dust devil", 'A', "WeatherParticles"));
-        list.Add(Vis(a, "weather.smoke", "Smoke pall", "Falling ash", 'A', "WeatherParticles"));
+        list.Add(Vis(a, "weather.smoke", "Smoke pall", "Grey ash flakes drift down through the air over the street", 'A', "WeatherParticles"));
         list.Add(Vis(a, "weather.blackout", "Blackout", "A darker light and only candles in the windows", 'A', "LightRig,FacadeGlow"));
         list.Add(Vis(a, "weather.windows", "Lit windows and lamps", "Night window lights, and street lamp halos with warm pools on the pavement by lamp kind and district", 'A', "FacadeGlow,LampPlan,NightLights"));
         list.Add(Vis(a, "weather.night.lift", "Night figure lift", "Figures get a faint cool rim at night", 'A', "FigureLift"));
@@ -454,7 +455,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "econ.contract.payout", "Contract payout", "Up to three pay crates stand at the foot of the board, one for each of the last jobs handed in", 'B', "ContractBoardView,ContractArt"));
         list.Add(Vis(a, "econ.stash.deposit", "Depositing into the stash", "The lid of the top crate lifts and parcels drop in when stock is put in, for anyone in the room", 'B', "ZoneView,BaseDetailArt"));
         list.Add(Vis(a, "econ.stash.loss", "Stash loss in raids and theft", "The shelves show gaps after a loss: a crate toppled on its side, a slumped sack and straw on the boards", 'B', "BasePropArt,BaseStages"));
-        list.Add(Miss(a, "econ.recipes", "Recipes by station tier", 'C', 3, "Recipes grouped by visible station props in the base"));
+        list.Add(Vis(a, "econ.recipes", "Recipes by station tier", "Every recipe needs the prop of its station in the base (stove, bench, forge, loom, armory, lab), and the workbench grows with the stations built around it: a vise once the shop has a forge, loom or armory, then an anvil and a sheet of plans on the wall with the foundry or heavy armory", 'C', "BasePropArt,BaseTally,BaseCatalog"));
         list.Add(Vis(a, "econ.food.raw", "Raw food and cooked dishes", "A survivor eats from a plate: a cooked dish on a plate, raw food on a bare board, with the illness tint after a bad meal", 'A', "BaseCrewRules,BaseDetailArt"));
         list.Add(Vis(a, "econ.fuel", "Fuel cans and rail oil", "The red cans on the fuel store rack and on the car follow the fuel in the stash", 'B', "BasePropArt,BaseStages"));
     }
@@ -487,11 +488,11 @@ public static class MechanicVisuals
         VisualArea a = VisualArea.Progress;
         list.Add(Vis(a, "progress.beacon", "Beacon tower lit", "A lit beacon on the roof", 'B', "BaseMarkerArt,MarkerGlow"));
         list.Add(Vis(a, "progress.epilogue", "Ending", "A full screen epilogue", 'A', "EndingScreen"));
-        list.Add(Miss(a, "progress.stats", "Stats", 'C', 1, "A tally of days and kills as chalk marks on the base wall"));
-        list.Add(Miss(a, "progress.hints", "Hints", 'C', 1, "Hints stay in the journal by design; add only an unread dot"));
-        list.Add(Miss(a, "progress.discovery", "Discovery of tabs", 'C', 1, "Menu tabs appear as found; no world change needed"));
+        list.Add(Vis(a, "progress.stats", "Stats", "A slate on the base wall carries chalk tally marks in groups of five: one mark a day survived on the upper rows, one for every ten zombies put down on the lower rows, shown on every machine once the base is taken", 'C', "BaseChalkNode,BaseTally"));
+        list.Add(Vis(a, "progress.hints", "Hints", "When a new hint is added to the journal the survivor stops and jots it in a notebook: the paper is lifted and held still until they move on; the hint text itself stays in the Hints page by design", 'C', "PlayerActor,CrewTool,HintPlan"));
+        list.Add(Vis(a, "progress.discovery", "Discovery of tabs", "Menu tabs, recipes and projects appear in the menu only once the player has met what they hold, so the accepted interface is the menu itself and the world shows nothing extra by design (a discovery effect would break the immersive rule)", 'C', "DiscoveryRules,MenuShell"));
         list.Add(Vis(a, "progress.days", "Day count and escalation", "Chalk tally groups, pasted and later torn posters, boards over windows and soot above them appear on building fronts as the days pass and the escalation tier rises", 'B', "ZoneView,SocialArt,SocialVisualRules"));
-        list.Add(Miss(a, "progress.notes", "Notes read", 'C', 1, "A read note drops as paper litter in the bag only; leave as is"));
+        list.Add(Vis(a, "progress.notes", "Notes read", "Reading a note lifts the paper in the survivor's hands, and a cork board in the base gets one pinned paper for each different note read, up to twelve, with no readable text", 'C', "BaseChalkNode,BaseTally,PlayerActor"));
         list.Add(Vis(a, "progress.respawn", "Respawn point", "The player rises with a short get-up clip at the bed, bedroll or infirmary where the respawn is set", 'A', "PlayerActor,AnimClip"));
     }
 
@@ -539,6 +540,11 @@ public static class MechanicVisuals
         list.Add(Vis(a, "event.twelfth", "Quarantine cues", "A searchlight beam sweeps from a roof at night, a tannoy horn crackles on a pole, a burn pit sends smoke over the roofs, a drone crosses the sky with a blinking red light, a transformer sparks on its pole and a boarded door shakes under blows, each with its own sound and a small pull on the dead", 'C', "WorldCues,WorldSceneRules,WorldScene,SoundBank"));
         list.Add(Vis(VisualArea.Combat, "hostile.gangs", "Hostile gangs", "A toll crew in orange vests and hard hats, poachers in leather with hunting packs, burners with gas cans and wardens in riot helmets each look different from the plain raiders and fight their own way: the toll crew holds its stretch of road, poachers run when hurt, burners hit harder and wardens hold the block", 'C', "HostileGangs,HostileGang,HostileArt,HostileActor"));
         list.Add(Vis(VisualArea.Base, "base.decor", "Base decor", "A pot rail in the kitchen, a coal bin at the forge, a wood stack by the hearth, a pin map in the radio room, a medicine cabinet in the infirmary, a scarecrow in the garden, a dog bowl at the kennel and a roster board in the bunk room appear only once their project is built", 'C', "BaseCatalog,BasePropArt,BaseLayoutPlan"));
+        list.Add(Vis(VisualArea.Base, "base.dressing", "Base yard and room dressing", "A wheelbarrow in the garden, a slag bucket at the foundry, a chopping block at the smokehouse, a straw target at the training yard, a wash tub by the rain collector, a brazier at the gatehouse, water jugs by the purifier, a mop bucket in the infirmary, ammo tins in the armory and a row of boots in the bunk room appear only once their project is built", 'C', "BaseCatalog,BasePropArt,BaseLayoutPlan"));
+        list.Add(Vis(VisualArea.World, "world.tunnel.scenes", "Tunnel scenes and props", "Tunnels show a collapsed section, a flooded stretch, a refugee camp, a seat barricade stand and a maintenance siding, with carts, handcars, a broken escalator, fare gates, tents, sleeping bags, rat nests, hanging cables, drips, emergency lamps and station signs and posters", 'C', "StreetUndergroundProps,DistrictDressing,StreetPropCatalog"));
+        list.Add(Vis(VisualArea.World, "world.alley.fixtures", "Alley fixtures", "Alley openings hang fire escapes, a back door with a dead lamp, drainpipes, air conditioners or boarded windows on the walls and show a puddle, a cat, rats or a cardboard bed on the ground", 'C', "BackdropAlleys"));
+        list.Add(Vis(VisualArea.World, "world.roof.dressing", "Roof dressing", "Roofs carry a helipad and crashed helicopter, skylights, dish arrays, clotheslines, a hotel frame, a flagpole, radar, a sniper nest, rain barrels, a wind turbine or a brazier by building kind, on the facade roof line and on the walkable roof", 'C', "FacadeVariety,RoofLayout,RoofWorkProps"));
+        list.Add(Vis(VisualArea.World, "world.place.emblem", "Place emblems", "Each lived-in special place hangs a small board beside its door with the shape of its trade in its own paint color", 'C', "SocialArt,PlaceHomes,HomeFront"));
     }
 
     // Round twelve night, weather and hit feedback.

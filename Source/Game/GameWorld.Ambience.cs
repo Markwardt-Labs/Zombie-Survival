@@ -115,6 +115,7 @@ public partial class GameWorld
 
         TickThunder(dt, zone.Kind, storm);
         TickSteps(dt, zone, moved);
+        TickBreath(dt, zone);
         TickAccents(dt, zone, storm);
     }
 
@@ -147,6 +148,29 @@ public partial class GameWorld
 
         leftFoot = !leftFoot;
         trail.Add(Local.Position, leftFoot, Local.FacingRight, surface, bloodOnBoots);
+    }
+
+    private float breathTimer;
+
+    // In a cold snap the player's breath shows in the air outdoors: a few tiny grains ahead of the mouth, never a glow.
+    private void TickBreath(float dt, ZoneInfo zone)
+    {
+        float every = WeatherRules.BreathSeconds(eventKind, zone.Kind == ZoneKind.Street, Local.Sprinting);
+        if (every <= 0f || Local.Dead || Local.IsHiding)
+        {
+            breathTimer = 0f;
+            return;
+        }
+
+        breathTimer -= dt;
+        if (breathTimer > 0f)
+        {
+            return;
+        }
+
+        breathTimer = every;
+        Vector2 mouth = Local.Position + new Vector2(Local.FacingRight ? 6f : -6f, -31f);
+        SpawnFxLocal(Local.Zone, mouth, FxKind.Breath);
     }
 
     private void TickSteps(float dt, ZoneInfo zone, bool moved)

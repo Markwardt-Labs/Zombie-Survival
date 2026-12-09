@@ -273,18 +273,129 @@ public static partial class StreetSetPieces
             }
         }
 
+        float reachDoor = dedicated ? 24f : 15f;
+        List<Rect2> none = [];
+        List<StreetProp> sweep = [];
         foreach (Row row in rows)
         {
             foreach (float y in CoverageYs(def, row))
             {
                 Piece piece = new(id, [new Part(id, 0f, row)]);
-                foreach (float x in row == Row.Lower ? onRoad : byDoor)
+                IEnumerable<float> xs = row == Row.Lower ? onRoad : byDoor;
+                // Every candidate at this y fails the same row tests, so the row is skipped as a whole; the others only look at the props and blockers near this y. A candidate that fits is placed by the very call the old loop made.
+                float footY = MathF.Round(y);
+                if (!StreetPlacements.Allows(def.Placement, footY) || (street.District == District.Downtown && footY >= StreetPlacements.RoadTop))
                 {
-                    if (TryPlace(street, piece, random, keepClear, band, end, x, !dedicated, true, y, dedicated ? 24f : 15f, sweepClutter))
+                    continue;
+                }
+
+                if (def.Blocks && ((footY > laneTop && footY - def.FootDepth < laneBottom) || (band is { } free && footY > free.Top && footY - def.FootDepth < free.Bottom)))
+                {
+                    continue;
+                }
+
+                Near near = new([.. street.StreetProps.Where(o => Math.Abs(o.Position.Y - footY) < 10f)], def.Blocks ? NearBlockers(street, def, footY) : []);
+                List<(float Lo, float Hi)> forbidden = Forbidden(street, def, footY, near, sweepClutter, !dedicated, reachDoor);
+                foreach (float x in xs)
+                {
+                    if (IsForbidden(forbidden, x))
+                    {
+                        continue;
+                    }
+
+                    sweep.Clear();
+                    Vector2 foot = new(MathF.Round(x), footY);
+                    if (Fits(street, def, foot, keepClear, band, end, none, sweep, out Rect2? _, !dedicated, true, reachDoor, sweepClutter, near) && TryPlace(street, piece, random, keepClear, band, end, x, !dedicated, true, y, reachDoor, sweepClutter))
                     {
                         return true;
                     }
                 }
+            }
+        }
+
+        return false;
+    }
+
+    private static List<Rect2> NearBlockers(ZoneInfo street, StreetPropDef def, float footY)
+    {
+        Rect2 level = Colliders.Of(def, new Vector2(0f, footY));
+        return [.. street.Blockers.Where(b => b.Position.Y - 5f <= level.End.Y && b.End.Y + 5f >= level.Position.Y)];
+    }
+
+    // The x ranges at one foot y where a candidate certainly fails: beside a prop or blocker that is never swept away and, for props that the gates keep clear of, beside a gate. Every range is shrunk by a pixel so a candidate near its edge still gets the exact test.
+    private static List<(float Lo, float Hi)> Forbidden(ZoneInfo street, StreetPropDef def, float footY, Near near, bool sweepClutter, bool arrivalsOnly, float doorReach)
+    {
+        List<(float Lo, float Hi)> ranges = [];
+        float half = def.Width / 2f;
+        foreach (StreetProp o in near.Props)
+        {
+            StreetPropDef other = StreetPropCatalog.Get(o.Id);
+            if ((other.FootDepth > 0 || other.Blocks) && (!clutter.Contains(o.Id) || IsContainer(street, o) || (!sweepClutter && (other.Blocks || street.StreetProps.Count(p => p.Id == o.Id) < 3))))
+            {
+                float reach = half + (other.Width / 2f) + 2f - 1f;
+                ranges.Add((o.Position.X - reach, o.Position.X + reach));
+            }
+        }
+
+        if (def.Blocks)
+        {
+            Rect2 level = Colliders.Of(def, new Vector2(0f, footY));
+            float footHalf = def.FootWidth / 2f;
+            foreach (Rect2 blocker in near.Blockers)
+            {
+                Rect2 grown = blocker.Grow(5f);
+                bool hard = !sweepClutter || street.StreetProps.FirstOrDefault(p => clutter.Contains(p.Id) && Colliders.Of(StreetPropCatalog.Get(p.Id), p.Position) == blocker) is not { } owner || IsContainer(street, owner);
+                if (hard && grown.Position.Y < level.End.Y - 0.01f && grown.End.Y > level.Position.Y + 0.01f)
+                {
+                    ranges.Add((grown.Position.X - footHalf + 1f, grown.End.X + footHalf - 1f));
+                }
+            }
+
+            if (!arrivalsOnly)
+            {
+                float reach = footHalf + doorReach + 14f - 1f;
+                foreach (GateInfo gate in street.Gates)
+                {
+                    ranges.Add((gate.Position - reach, gate.Position + reach));
+                }
+            }
+        }
+
+        ranges.Sort();
+        List<(float Lo, float Hi)> merged = [];
+        foreach ((float lo, float hi) in ranges.Where(r => r.Hi > r.Lo))
+        {
+            if (merged.Count > 0 && lo <= merged[^1].Hi)
+            {
+                merged[^1] = (merged[^1].Lo, Math.Max(merged[^1].Hi, hi));
+            }
+            else
+            {
+                merged.Add((lo, hi));
+            }
+        }
+
+        return merged;
+    }
+
+    private static bool IsForbidden(List<(float Lo, float Hi)> ranges, float x)
+    {
+        int low = 0;
+        int high = ranges.Count - 1;
+        while (low <= high)
+        {
+            int middle = (low + high) / 2;
+            if (x <= ranges[middle].Lo)
+            {
+                high = middle - 1;
+            }
+            else if (x >= ranges[middle].Hi)
+            {
+                low = middle + 1;
+            }
+            else
+            {
+                return true;
             }
         }
 

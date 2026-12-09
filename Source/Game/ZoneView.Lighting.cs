@@ -6,6 +6,12 @@ public sealed partial class ZoneView
     public void UpdateLighting(LightRig rig)
     {
         UpdateAccess();
+        if (Zone.Kind == ZoneKind.Street)
+        {
+            UpdateWeatherLook(rig.Cycle.Daylight);
+        }
+
+        FigureLift.SetWet(Zone.Kind == ZoneKind.Street ? ambient?.Wetness ?? 0f : 0f, rig.Cycle.Daylight);
         sky?.Apply(rig.Cycle, rig.Ambient, rig.SkyWeather);
         sky?.ApplyEffects(rig.Bolt, rig.BoltVariant, rig.BoltPlace, rig.Rainbow, GameSettings.Current.ReduceFlashing);
         sky?.ApplyMoon(rig.Moon, rig.Cycle, rig.MoonPhase);

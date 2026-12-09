@@ -30,8 +30,8 @@ public static class NpcIdleRules
     public static double ClockSeconds(float hour)
         => hour / 24.0 * DayCycle.DayLength;
 
-    /// <summary>The farthest a bed may stand from the post of a sleeper sideways, in pixels.</summary>
-    public static readonly float BedReach = 90f;
+    /// <summary>The farthest a bed may stand from the post of a sleeper sideways, in pixels: a corner cot of a long room still serves, and only the figure lies there, the body stays at the post.</summary>
+    public static readonly float BedReach = 520f;
 
     /// <summary>The farthest a bed may stand behind the post of a sleeper, in pixels, so a bed against the back wall still serves.</summary>
     public static readonly float BedDepth = 130f;
@@ -42,7 +42,7 @@ public static class NpcIdleRules
     /// <summary>The ids of the props a person can sleep on.</summary>
     public static readonly string[] BedIds = ["cot", "folding_cot", "bedroll", "bed", "bunk_bed", "hospital_bed", "gurney"];
 
-    /// <summary>Returns where the sleeper of a post lies down: the nearest bed beside the post that is not in front of it (so the figure is drawn over the bed), or null when there is none, with the id of the bed.</summary>
+    /// <summary>Returns where the sleeper of a post lies down: the nearest bed in the room that is not in front of the post (so the figure is drawn over the bed), or null when there is none, with the id of the bed.</summary>
     public static (Vector2 Foot, string Id)? FindBed(IEnumerable<(string Id, float X, float FootY)> props, Vector2 post)
     {
         (Vector2, string)? best = null;
@@ -50,13 +50,14 @@ public static class NpcIdleRules
         foreach ((string id, float x, float footY) in props)
         {
             float across = Math.Abs(x - post.X);
-            if (Array.IndexOf(BedIds, id) < 0 || across > BedReach || footY > post.Y + 4f || footY < post.Y - BedDepth || across >= bestDistance)
+            float score = across + ((post.Y - footY) * 0.5f);
+            if (Array.IndexOf(BedIds, id) < 0 || across > BedReach || footY > post.Y + 4f || footY < post.Y - BedDepth || score >= bestDistance)
             {
                 continue;
             }
 
             best = (new Vector2(x, footY), id);
-            bestDistance = across;
+            bestDistance = score;
         }
 
         return best;

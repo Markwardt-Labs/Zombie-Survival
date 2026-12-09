@@ -25,11 +25,7 @@ public static class SpotFinder
     /// <summary>Returns whether a spot is free: walkable in front of and beside it, clear of gates, props and containers, and apart from the other spots.</summary>
     public static bool Free(ZoneInfo zone, Vector2 point, float halfWidth, IReadOnlyList<Vector2> others, float spacing, float gateClearance = 100f)
     {
-        if (!zone.CanStandBody(point) || !zone.CanStandBody(point + new Vector2(0f, 16f)) || !zone.CanStandBody(point + new Vector2(-halfWidth, 0f)) || !zone.CanStandBody(point + new Vector2(halfWidth, 0f)))
-        {
-            return false;
-        }
-
+        // The cheap tests come first: only a spot that is clear of gates, props, containers and the other spots is asked about the blockers of the zone.
         if (zone.Gates.Any(g => g.Side.IsHorizontalEdge && Math.Abs(g.Position - point.X) < gateClearance + halfWidth))
         {
             return false;
@@ -37,8 +33,7 @@ public static class SpotFinder
 
         foreach (StreetProp prop in zone.StreetProps)
         {
-            float half = StreetPropCatalog.TryGet(prop.Id, out StreetPropDef? def) ? def.Width / 2f : 20f;
-            if (Math.Abs(prop.Position.X - point.X) < half + halfWidth && Math.Abs(prop.Position.Y - point.Y) < 14f)
+            if (Math.Abs(prop.Position.Y - point.Y) < 14f && Math.Abs(prop.Position.X - point.X) < (StreetPropCatalog.TryGet(prop.Id, out StreetPropDef? def) ? def.Width / 2f : 20f) + halfWidth)
             {
                 return false;
             }
@@ -49,6 +44,11 @@ public static class SpotFinder
             return false;
         }
 
-        return others.All(o => Math.Abs(o.X - point.X) >= spacing || Math.Abs(o.Y - point.Y) >= 36f);
+        if (!others.All(o => Math.Abs(o.X - point.X) >= spacing || Math.Abs(o.Y - point.Y) >= 36f))
+        {
+            return false;
+        }
+
+        return zone.CanStandBody(point) && zone.CanStandBody(point + new Vector2(0f, 16f)) && zone.CanStandBody(point + new Vector2(-halfWidth, 0f)) && zone.CanStandBody(point + new Vector2(halfWidth, 0f));
     }
 }

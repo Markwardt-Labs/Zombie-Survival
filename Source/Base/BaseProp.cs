@@ -87,6 +87,18 @@ public enum BaseProp : byte
     Scarecrow,
     DogBowl,
     RosterBoard,
+    Wheelbarrow,
+    SlagBucket,
+    ChopBlock,
+    StrawTarget,
+    WashTub,
+    GateBrazier,
+    WaterJugs,
+    MopBucket,
+    AmmoTins,
+    BootRow,
+    TallyWall,
+    PinBoard,
 }
 
 /// <summary>How a base prop stands in its place.</summary>

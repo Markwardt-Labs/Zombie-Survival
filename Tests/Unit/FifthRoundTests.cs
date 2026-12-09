@@ -56,6 +56,18 @@ public class FifthRoundTests(Node testScene) : TestClass(testScene)
     {
         foreach (bool female in new[] { false, true })
         {
+            ArtLibrary.PrepareSurvivor(new SurvivorLook { Female = female, HairStyle = 1 }, WeaponStyle.None);
+            ArtLibrary.PrepareSurvivor(new SurvivorLook { Female = female }, WeaponStyle.None);
+            for (int style = 8; style < SurvivorLook.HairStyleNames.Length; style++)
+            {
+                ArtLibrary.PrepareSurvivor(new SurvivorLook { Female = female, HairStyle = style }, WeaponStyle.None);
+            }
+
+            for (int beard = 1; beard < SurvivorLook.BeardNames.Length; beard++)
+            {
+                ArtLibrary.PrepareSurvivor(new SurvivorLook { Female = female, Beard = beard }, WeaponStyle.None);
+            }
+
             string plain = Look(new SurvivorLook { Female = female, HairStyle = 1 });
             HashSet<string> seen = [];
             for (int style = 8; style < SurvivorLook.HairStyleNames.Length; style++)

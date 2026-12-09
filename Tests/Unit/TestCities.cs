@@ -1,19 +1,37 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Shares generated cities between tests: building one costs a second or more, and most tests only read it. A test that changes the city or checks that generation repeats must call <see cref="CityMap.Generate"/> itself.</summary>
+/// <summary>Shares generated cities between tests: building one costs a second or so, and most tests only read it. A test that changes the city or checks that generation repeats must call <see cref="CityMap.Generate"/> itself.</summary>
 public static class TestCities
 {
-    private static readonly Dictionary<int, CityMap> cache = [];
+    private static readonly int[] shared = [4, 15, 12345];
 
-    /// <summary>Returns the shared city of a seed, building it the first time. Do not change it.</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, Lazy<CityMap>> cache = [];
+
+    private static int started;
+
+    /// <summary>Returns the shared city of a seed, building it the first time. Do not change it. The first request for one of the three shared seeds also starts building the other two on the thread pool, so the tests that come later find them done.</summary>
     public static CityMap Get(int seed)
     {
-        if (!cache.TryGetValue(seed, out CityMap? city))
+        if (shared.Contains(seed) && Interlocked.Exchange(ref started, 1) == 0)
         {
-            city = CityMap.Generate(seed);
-            cache[seed] = city;
+            foreach (int other in shared.Where(s => s != seed))
+            {
+                Task.Run(() => For(other).Value);
+            }
         }
 
-        return city;
+        return For(seed).Value;
     }
+
+    /// <summary>Returns the shared cities of several seeds, building the missing ones side by side.</summary>
+    public static CityMap[] Get(IEnumerable<int> seeds)
+    {
+        int[] list = [.. seeds];
+        CityMap[] cities = new CityMap[list.Length];
+        Parallel.For(0, list.Length, i => cities[i] = For(list[i]).Value);
+        return cities;
+    }
+
+    private static Lazy<CityMap> For(int seed)
+        => cache.GetOrAdd(seed, s => new Lazy<CityMap>(() => CityMap.Generate(s), LazyThreadSafetyMode.ExecutionAndPublication));
 }

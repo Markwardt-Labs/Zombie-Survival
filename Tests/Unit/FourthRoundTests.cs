@@ -94,8 +94,9 @@ public class FourthRoundTests(Node testScene) : TestClass(testScene)
     [Test]
     public void InteriorsRepeatForTheSameSeedAndRuinedBuildingsGetStains()
     {
-        CityMap a = CityMap.Generate(15);
+        Task<CityMap> first = Task.Run(() => CityMap.Generate(15));
         CityMap b = CityMap.Generate(15);
+        CityMap a = first.GetAwaiter().GetResult();
         for (int i = 0; i < a.Zones.Count; i++)
         {
             a.Zones[i].Props.Select(p => (p.Def.Id, p.X, p.FootY, p.Flip)).ShouldBe(b.Zones[i].Props.Select(p => (p.Def.Id, p.X, p.FootY, p.Flip)), $"zone {i}");
@@ -216,8 +217,9 @@ public class FourthRoundTests(Node testScene) : TestClass(testScene)
         used.ShouldContain("drip_decal");
         used.ShouldContain("subway_car");
         used.Count.ShouldBeGreaterThanOrEqualTo(4);
-        CityMap a = CityMap.Generate(12345);
+        Task<CityMap> first = Task.Run(() => CityMap.Generate(12345));
         CityMap b = CityMap.Generate(12345);
+        CityMap a = first.GetAwaiter().GetResult();
         foreach (ZoneInfo tunnel in a.Zones.Where(z => z.Kind == ZoneKind.Tunnel))
         {
             tunnel.StreetProps.Select(p => (p.Id, p.Position, p.Seed)).ShouldBe(b.Zones[tunnel.Id].StreetProps.Select(p => (p.Id, p.Position, p.Seed)));

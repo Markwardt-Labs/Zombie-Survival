@@ -102,10 +102,8 @@ public class CoverageTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TwelveMoreCitiesPlaceEveryStreetPropLoopCritterGroundMarkAndInteriorPropAtLeastOnce()
     {
-        int[] all = [.. seeds, .. CoverageAudit.MoreSeeds];
-        CityMap[] cities = new CityMap[all.Length];
-        Parallel.For(0, all.Length, i => cities[i] = seeds.Contains(all[i]) ? TestCities.Get(all[i]) : CityMap.Generate(all[i]));
-        CoverageReport report = CoverageAudit.Of(cities);
+        // The cities are shared with the other tests that ask for the same seeds and are built side by side; the scenario `--auto=coverage` audits them all too.
+        CoverageReport report = CoverageAudit.Of(TestCities.Get([.. seeds, .. CoverageAudit.MoreSeeds]));
         string[] misses = [.. CoverageAudit.Describe(report).Where(l => l.Contains("COVERAGE FAIL", StringComparison.Ordinal))];
         string.Join("\n", misses).ShouldBeEmpty();
     }

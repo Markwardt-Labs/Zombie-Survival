@@ -66,4 +66,30 @@ public class NavGridTests(Node testScene) : TestClass(testScene)
 
         checkedRooms.ShouldBeGreaterThan(20);
     }
+
+    [Test]
+    public void CanReachAnswersLikeASearchWithNoLimitAndTheRegionsLabelEachAreaOnce()
+    {
+        ZoneInfo zone = Walled();
+        NavGrid open = new(zone);
+        NavGrid cut = open.WithBlockers([new Rect2(300, 96, 24, 90)]);
+        Vector2[] points = [new(40, 120), new(60, 170), new(150, 130), new(250, 110), new(280, 175), new(340, 130), new(360, 100), new(500, 500)];
+        foreach (NavGrid grid in new[] { open, cut })
+        {
+            foreach (Vector2 from in points)
+            {
+                foreach (Vector2 to in points)
+                {
+                    grid.CanReach(from, to).ShouldBe(grid.FindPath(from, to, 40000) != null, $"{from} to {to}");
+                }
+            }
+        }
+
+        cut.CanReach(new Vector2(60, 130), new Vector2(360, 130)).ShouldBeFalse();
+        open.CanReach(new Vector2(60, 130), new Vector2(360, 130)).ShouldBeTrue();
+        cut.Region(new Vector2(60, 130)).ShouldNotBe(cut.Region(new Vector2(360, 130)));
+        open.Region(new Vector2(60, 130)).ShouldBe(open.Region(new Vector2(360, 130)));
+        NavGrid street = TestCities.Get(4).Navigation(1);
+        street.Region(new Vector2(200, CityMap.LaneY)).ShouldBeGreaterThan(0);
+    }
 }

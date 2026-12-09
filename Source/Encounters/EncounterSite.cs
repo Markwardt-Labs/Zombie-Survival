@@ -1,8 +1,10 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>A place in a street where an encounter may be laid out, with the checks that keep it off doors, gates, props and the lane.</summary>
-public sealed class EncounterSite(CityMap city, ZoneInfo zone, int index, float x, IReadOnlyList<(float X, float Radius)> keepClear, Lazy<NavGrid> baseGrid)
+public sealed class EncounterSite(CityMap city, ZoneInfo zone, int index, float x, IReadOnlyList<(float X, float Radius)> keepClear, Lazy<NavGrid> baseGrid, Lazy<(float X, float Y, float Half)[]>? blockingProps = null)
 {
+    private readonly Lazy<(float X, float Y, float Half)[]> solid = blockingProps ?? Solid(zone);
+
     /// <summary>Gets how far an encounter stands along the street from the door of a building (which covers safehouses).</summary>
     public static readonly float DoorClearance = 44f;
 
@@ -14,6 +16,10 @@ public sealed class EncounterSite(CityMap city, ZoneInfo zone, int index, float 
 
     /// <summary>Gets the top of the band of the street an encounter may not stand in, the lane the players and zombies walk along.</summary>
     public static readonly float LaneTop = CityMap.LaneY - 10f;
+
+    /// <summary>Returns the props of a street that block or have a foot, as their place and half width, for the checks that every candidate site makes against all of them. The street does not change while a plan is made, so the list is made once for all its sites.</summary>
+    public static Lazy<(float X, float Y, float Half)[]> Solid(ZoneInfo zone)
+        => new(() => [.. zone.StreetProps.Select(o => (Def: StreetPropCatalog.Get(o.Id), Prop: o)).Where(p => p.Def.FootDepth > 0 || p.Def.Blocks).Select(p => (p.Prop.Position.X, p.Prop.Position.Y, p.Def.Width / 2f))]);
 
     public CityMap City { get; } = city;
 
@@ -39,9 +45,20 @@ public sealed class EncounterSite(CityMap city, ZoneInfo zone, int index, float 
     /// <summary>Returns whether a laid out plan fits: every piece stands on the ground above the lane, clear of rubble and other props, with the anchor and every spot clear of doors and gates, and every spot can be stood on with room around it.</summary>
     public bool Accepts(EncounterPlan plan)
     {
-        if (keepClear.Any(c => Math.Abs(c.X - plan.Anchor.X) < c.Radius || plan.Spots.Any(s => Math.Abs(c.X - s.Point.X) < c.Radius)))
+        foreach ((float clearX, float radius) in keepClear)
         {
-            return false;
+            if (Math.Abs(clearX - plan.Anchor.X) < radius)
+            {
+                return false;
+            }
+
+            foreach (EncounterSpot spot in plan.Spots)
+            {
+                if (Math.Abs(clearX - spot.Point.X) < radius)
+                {
+                    return false;
+                }
+            }
         }
 
         foreach (Vector2 foot in plan.Points.Values)
@@ -51,10 +68,9 @@ public sealed class EncounterSite(CityMap city, ZoneInfo zone, int index, float 
                 return false;
             }
 
-            foreach (StreetProp other in Zone.StreetProps)
+            foreach ((float otherX, float otherY, float half) in solid.Value)
             {
-                StreetPropDef def = StreetPropCatalog.Get(other.Id);
-                if ((def.FootDepth > 0 || def.Blocks) && Math.Abs(other.Position.X - foot.X) < (def.Width / 2f) + 3f && Math.Abs(other.Position.Y - foot.Y) < 9f)
+                if (Math.Abs(otherX - foot.X) < half + 3f && Math.Abs(otherY - foot.Y) < 9f)
                 {
                     return false;
                 }
@@ -63,7 +79,7 @@ public sealed class EncounterSite(CityMap city, ZoneInfo zone, int index, float 
 
         foreach (EncounterSpot spot in plan.Spots)
         {
-            if (!Clear(spot.Point) || spot.Point.Y > LaneTop || Zone.StreetProps.Any(o => Blocking(o, spot.Point, 12f, 12f)))
+            if (!Clear(spot.Point) || spot.Point.Y > LaneTop || Blocking(spot.Point, 12f, 12f))
             {
                 return false;
             }
@@ -103,10 +119,17 @@ public sealed class EncounterSite(CityMap city, ZoneInfo zone, int index, float 
         return Zone.Gates.Select(g => Zone.Standing(g) + (g.Side.Inward * 6f)).Where(p => baseGrid.Value.Region(p) == before).All(p => grid.Region(p) == first);
     }
 
-    private static bool Blocking(StreetProp other, Vector2 point, float marginX, float marginY)
+    private bool Blocking(Vector2 point, float marginX, float marginY)
     {
-        StreetPropDef def = StreetPropCatalog.Get(other.Id);
-        return (def.FootDepth > 0 || def.Blocks) && Math.Abs(other.Position.X - point.X) < (def.Width / 2f) + marginX && Math.Abs(other.Position.Y - point.Y) < marginY;
+        foreach ((float otherX, float otherY, float half) in solid.Value)
+        {
+            if (Math.Abs(otherX - point.X) < half + marginX && Math.Abs(otherY - point.Y) < marginY)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Returns whether a whole body can stand at a point with a few pixels of room around it, so it is never in a slot the navigation grid cannot route through.</summary>

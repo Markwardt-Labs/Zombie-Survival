@@ -752,6 +752,11 @@ public partial class GameWorld
         }
 
         BurstEffect burst = new(kind, new SeededRandom(System.Environment.TickCount + (int)position.X)) { Position = position };
+        if (kind == FxKind.Breath && Local != null && !Local.FacingRight)
+        {
+            burst.Scale = new Vector2(-1f, 1f);
+        }
+
         if (kind == FxKind.Puff)
         {
             float puff = ZombieAlertRules.PuffScale(WeatherRules.NoiseFactor(eventKind));

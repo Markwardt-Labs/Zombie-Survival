@@ -25,13 +25,17 @@ public sealed partial class BurstEffect : Node2D
 
     private readonly float gravity;
 
+    private readonly bool breath;
+
     public BurstEffect(FxKind kind, SeededRandom random)
     {
         blood = kind == FxKind.Blood;
         shards = kind == FxKind.Shards;
-        gravity = kind == FxKind.Puff ? 28f : 260f;
+        breath = kind == FxKind.Breath;
+        gravity = kind == FxKind.Puff ? 28f : breath ? -7f : 260f;
         (color, accent, int count, float speed, life) = kind switch
         {
+            FxKind.Breath => (new Color(0.86f, 0.9f, 0.96f, 0.5f), new Color(0.7f, 0.77f, 0.88f, 0.38f), 3, 11f, 1.1f),
             FxKind.Puff => (new Color(0.62f, 0.59f, 0.54f, 0.7f), new Color(0.46f, 0.43f, 0.4f, 0.6f), 4, 16f, 0.45f),
             FxKind.Shards => (new Color(0.8f, 0.92f, 0.96f, 0.9f), new Color(0.55f, 0.72f, 0.8f, 0.8f), 11, 70f, 2.4f),
             FxKind.Blood => (new Color(0.62f, 0.08f, 0.08f), new Color(0.38f, 0.04f, 0.06f), 9, 70f, 0.5f),
@@ -42,9 +46,9 @@ public sealed partial class BurstEffect : Node2D
         };
         for (int i = 0; i < count; i++)
         {
-            float angle = random.Range(-Mathf.Pi, 0f);
+            float angle = breath ? random.Range(-0.7f, 0.1f) : random.Range(-Mathf.Pi, 0f);
             float power = random.Range(0.3f, 1f) * speed;
-            particles.Add(new Drop(Vector2.Zero, new Vector2(MathF.Cos(angle) * power, MathF.Sin(angle) * power - 20), random.Chance(0.4f) ? 2 : 1, BloodStainRules.GroundDepth + random.Range(-3f, 4f)));
+            particles.Add(new Drop(Vector2.Zero, new Vector2(MathF.Cos(angle) * power, MathF.Sin(angle) * power - (breath ? 0f : 20f)), breath ? 1 : random.Chance(0.4f) ? 2 : 1, BloodStainRules.GroundDepth + random.Range(-3f, 4f)));
         }
 
         ZIndex = 20;

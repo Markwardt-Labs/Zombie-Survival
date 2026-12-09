@@ -343,4 +343,19 @@ public class PlaceHomesTests(Node testScene) : TestClass(testScene)
 
         dressed.Plans.Where(p => !PlaceHands.Places().Contains(p.Location.Key)).ShouldAllBe(p => p.Hands.Count == 0);
     }
+
+    [Test]
+    public void EveryHomeHangsItsOwnEmblemBesideTheDoor()
+    {
+        List<(string Shape, int Accent)> pairs = [];
+        foreach (string key in PlaceHomes.Keys)
+        {
+            (string Shape, int Accent)? emblem = SocialArt.HomeEmblemOf(key);
+            emblem.ShouldNotBeNull(key);
+            pairs.Add(emblem.Value);
+            SocialArt.Texture(SocialArt.HomeEmblem(key)).GetWidth().ShouldBe(14);
+        }
+
+        pairs.Distinct().Count().ShouldBe(pairs.Count);
+    }
 }

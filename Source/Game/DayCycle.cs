@@ -13,18 +13,23 @@ public sealed class DayCycle
 
     private static readonly Color interiorNight = new(0.05f, 0.05f, 0.075f);
 
+    // Each night hour has its own mood: purple blue dusk glow until about 21, a deep blue black at midnight and a grey blue pre dawn from 4.
     private static readonly (float Hour, Color Color)[] ambient =
     [
-        (0f, new Color(0.11f, 0.14f, 0.3f)),
-        (5f, new Color(0.12f, 0.15f, 0.32f)),
+        (0f, new Color(0.085f, 0.115f, 0.27f)),
+        (1.5f, new Color(0.075f, 0.105f, 0.25f)),
+        (3.2f, new Color(0.085f, 0.12f, 0.25f)),
+        (4.6f, new Color(0.17f, 0.2f, 0.33f)),
+        (5.5f, new Color(0.3f, 0.33f, 0.45f)),
         (6.3f, new Color(0.78f, 0.6f, 0.6f)),
         (8f, new Color(1f, 0.94f, 0.86f)),
         (12f, new Color(1.08f, 1.08f, 1.04f)),
         (16.5f, new Color(1.02f, 0.96f, 0.86f)),
         (18.7f, new Color(0.95f, 0.6f, 0.45f)),
-        (20.3f, new Color(0.3f, 0.28f, 0.44f)),
-        (22f, new Color(0.11f, 0.14f, 0.3f)),
-        (24f, new Color(0.11f, 0.14f, 0.3f)),
+        (20.3f, new Color(0.34f, 0.27f, 0.46f)),
+        (21.3f, new Color(0.2f, 0.18f, 0.39f)),
+        (22.6f, new Color(0.13f, 0.14f, 0.31f)),
+        (24f, new Color(0.085f, 0.115f, 0.27f)),
     ];
 
     private static readonly (float Hour, SkyPhase Phase)[] skies =
@@ -35,7 +40,7 @@ public sealed class DayCycle
         (9f, SkyPhase.Day),
         (16f, SkyPhase.Day),
         (18.7f, SkyPhase.Dusk),
-        (21f, SkyPhase.Night),
+        (21.5f, SkyPhase.Night),
         (24f, SkyPhase.Night),
     ];
 
@@ -45,8 +50,11 @@ public sealed class DayCycle
     /// <summary>Gets how bright the sun makes it, from 0 at night to 1 at midday.</summary>
     public float Daylight => DaylightAt(Hour);
 
+    /// <summary>Gets or sets how bright the moon is tonight, from 0 for a new moon to 1 for a full one; a half moon changes nothing.</summary>
+    public float Moonlight { get; set; } = 0.5f;
+
     /// <summary>Gets the tint of the outdoor light now.</summary>
-    public Color Ambient => AmbientAt(Hour);
+    public Color Ambient => AmbientAt(Hour, Moonlight);
 
     /// <summary>Gets how much light the outside sends in through windows, never fully zero because of the moon.</summary>
     public float OutsideLevel => 0.12f + (0.88f * Daylight);
@@ -84,8 +92,37 @@ public sealed class DayCycle
     public static Color InteriorAmbientAt(float hour)
         => interiorNight.Lerp(interiorDay, DaylightAt(hour));
 
-    /// <summary>Returns the outdoor light tint at an hour.</summary>
-    public static Color AmbientAt(float hour)
+    /// <summary>Returns how bright the moon is for a phase of <see cref="GroundSky.MoonPhaseOfDay"/> (0 full, 4 new), from 0 to 1.</summary>
+    public static float MoonlightOfPhase(int phase)
+        => phase switch { 0 => 1f, 1 or 7 => 0.75f, 2 or 6 => 0.5f, 3 or 5 => 0.25f, _ => 0f };
+
+    /// <summary>Returns how much the moon matters to the light at an hour, from 0 by day and at dusk to 1 in the deep of the night.</summary>
+    public static float MoonWeight(float hour)
+    {
+        float h = Wrap(hour);
+        return h >= 12f ? Smooth(20.5f, 22.5f, h) : 1f - Smooth(4f, 5.2f, h);
+    }
+
+    /// <summary>Returns the glow that lies along the horizon at an hour as a color whose alpha is its strength: a purple one while the dusk dies, a grey blue one before dawn and none otherwise.</summary>
+    public static Color HorizonGlowAt(float hour)
+    {
+        float h = Wrap(hour);
+        float dusk = Smooth(19.2f, 20.3f, h) * (1f - Smooth(21.2f, 22.8f, h));
+        float dawn = Smooth(3.8f, 4.8f, h) * (1f - Smooth(5.4f, 6.4f, h));
+        return dusk >= dawn
+            ? new Color(0.46f, 0.24f, 0.58f, dusk * 0.34f)
+            : new Color(0.36f, 0.44f, 0.58f, dawn * 0.3f);
+    }
+
+    /// <summary>Returns the outdoor light tint at an hour; at night a bright moon makes it a little brighter and bluer and a new moon darker.</summary>
+    public static Color AmbientAt(float hour, float moonlight = 0.5f)
+    {
+        Color baseColor = BaseAmbientAt(hour);
+        float k = (moonlight - 0.5f) * 0.44f * MoonWeight(hour);
+        return new Color(baseColor.R * (1f + (k * 0.5f)), baseColor.G * (1f + (k * 0.8f)), baseColor.B * (1f + k), baseColor.A);
+    }
+
+    private static Color BaseAmbientAt(float hour)
     {
         float h = Wrap(hour);
         for (int i = 1; i < ambient.Length; i++)

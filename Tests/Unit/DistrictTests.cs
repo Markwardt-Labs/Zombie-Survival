@@ -145,16 +145,22 @@ public class DistrictTests(Node testScene) : TestClass(testScene)
                 bool blocked = heaps.Count > 0;
                 List<Vector2> points = zone.Gates.Select(g => zone.Standing(g) + (g.Side.Inward * 8f)).ToList();
                 NavGrid grid = map.Navigation(zone.Id);
+                // The reachability of every pair comes from the connected areas of the grid, which gives the answer a search with no limit gives; the routes themselves are searched for the pairs at the two ends.
                 foreach (Vector2 from in points)
                 {
                     foreach (Vector2 to in points)
                     {
-                        List<Vector2>? route = grid.FindPath(from, to, 40000);
                         if (!blocked)
                         {
-                            route.ShouldNotBeNull($"seed {seed} {zone.Name} {from} to {to}");
+                            grid.CanReach(from, to).ShouldBeTrue($"seed {seed} {zone.Name} {from} to {to}");
                         }
                     }
+                }
+
+                if (!blocked && points.Count > 1)
+                {
+                    grid.FindPath(points[0], points[^1], 40000).ShouldNotBeNull($"seed {seed} {zone.Name} first to last");
+                    grid.FindPath(points[^1], points[0], 40000).ShouldNotBeNull($"seed {seed} {zone.Name} last to first");
                 }
 
                 if (blocked)

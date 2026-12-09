@@ -15,6 +15,9 @@ public enum FxKind : byte
     /// <summary>Pale glass shards from a bottle, a glass trap or a window that fall to the ground and lie there a few seconds.</summary>
     Shards = 6,
 
+    /// <summary>A few small grains of cold breath that drift ahead of a mouth and rise; local only, never sent to peers.</summary>
+    Breath = 11,
+
     /// <summary>A parked car that blinks its lamps while its alarm rings.</summary>
     CarAlarm = 9,
 

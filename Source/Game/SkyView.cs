@@ -17,6 +17,10 @@ public sealed partial class SkyView : Node2D
 
     private readonly Sprite2D moon = new() { Centered = false, Visible = false, Offset = new Vector2(-34f, -34f), Position = new Vector2(188f, 42f) };
 
+    private readonly Sprite2D horizonGlow = new() { Centered = false, Visible = false, Offset = new Vector2(-960f, 0f), Scale = new Vector2(1920f, 1f), LightMask = 2, Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add } };
+
+    private static Texture2D? horizonGlowTexture;
+
     private static readonly Dictionary<int, Texture2D> moonTextures = [];
 
     private static Texture2D? brightMoonTexture;
@@ -30,6 +34,7 @@ public sealed partial class SkyView : Node2D
         this.district = district;
         ZIndex = -3;
         Add(new SkyBand(width, ParallaxFactors.Backdrop, layers => layers.Backdrop));
+        AddChild(horizonGlow);
         AddChild(moon);
         AddChild(brightMoon);
         Add(new SkyBand(width, ParallaxFactors.Clouds, layers => layers.Clouds));
@@ -67,6 +72,15 @@ public sealed partial class SkyView : Node2D
         float daylight = (SkyDetail.BirdLight(a) * (1f - t)) + (SkyDetail.BirdLight(b) * t);
         float fair = Math.Clamp((((weather.R + weather.G + weather.B) / 3f) - 0.55f) / 0.35f, 0f, 1f);
         birds.Apply(daylight, fair);
+        Color glow = DayCycle.HorizonGlowAt(cycle.Hour);
+        horizonGlow.Visible = glow.A > 0.01f;
+        if (horizonGlow.Visible)
+        {
+            horizonGlowTexture ??= ImageTexture.CreateFromImage(HorizonGlowImage());
+            horizonGlow.Texture = horizonGlowTexture;
+            horizonGlow.Modulate = new Color(glow.R, glow.G, glow.B, glow.A * fair);
+        }
+
         Modulate = new Color(weather.R / Math.Max(0.05f, ambient.R), weather.G / Math.Max(0.05f, ambient.G), weather.B / Math.Max(0.05f, ambient.B));
     }
 
@@ -129,6 +143,7 @@ public sealed partial class SkyView : Node2D
     /// <summary>Scrolls every layer for the camera's centre x.</summary>
     public void Follow(float cameraX)
     {
+        horizonGlow.Position = new Vector2(MathF.Round(cameraX), 0f);
         brightMoon.Position = new Vector2(MathF.Round(cameraX) + 188f, 42f);
         moon.Position = brightMoon.Position;
         foreach (SkyBand band in bands)
@@ -137,6 +152,20 @@ public sealed partial class SkyView : Node2D
         }
 
         birds.Follow(cameraX);
+    }
+
+    // A one pixel wide ramp that is clear at the top and brightest low over the rooftops, stretched over the sky; no rows are banded because the ramp is smooth.
+    private static Image HorizonGlowImage()
+    {
+        int h = 140;
+        Image image = Image.CreateEmpty(1, h, false, Image.Format.Rgba8);
+        for (int y = 0; y < h; y++)
+        {
+            float t = Math.Clamp((y - 20f) / 90f, 0f, 1f);
+            image.SetPixel(0, y, new Color(1f, 1f, 1f, t * t * (3f - (2f * t))));
+        }
+
+        return image;
     }
 
     private void Add(SkyBand band)

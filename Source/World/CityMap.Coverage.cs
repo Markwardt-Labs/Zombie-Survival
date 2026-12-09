@@ -11,13 +11,21 @@ public sealed partial class CityMap
     /// <summary>Runs the last street pass from its own seeded stream (7000): plans the encounters, puts the props that no older pass placed in the district of each street into free room away from them, then plans again and, for a street whose encounters moved, takes its coverage props back and places them again keeping a wider distance, so nothing placed earlier moves and every encounter keeps its place.</summary>
     private void ApplyCoverage()
     {
-        List<EncounterPlan> before = EncounterPlanner.Plan(this);
+        List<EncounterPlan> before;
+        using (StartupTrace.Begin("Coverage.Plan(before)"))
+        {
+            before = EncounterPlanner.Plan(this);
+        }
+
         PlannedEncounters = before;
         List<ZoneInfo> streets = [.. Zones.Where(z => z.Kind == ZoneKind.Street)];
         Dictionary<int, (List<StreetProp> Props, List<Rect2> Blockers, List<string> Pieces, List<ContainerInfo> Containers)> snapshots = streets.ToDictionary(z => z.Id, z => (new List<StreetProp>(z.StreetProps), new List<Rect2>(z.Blockers), new List<string>(z.SetPieces), new List<ContainerInfo>(z.Containers)));
-        foreach (ZoneInfo street in streets)
+        using (StartupTrace.Begin("Coverage.Cover"))
         {
-            Cover(street, streets, before, StreetSetPieces.CoverageReserve);
+            foreach (ZoneInfo street in streets)
+            {
+                Cover(street, streets, before, StreetSetPieces.CoverageReserve);
+            }
         }
 
         // A street whose encounters moved takes its coverage props back and gets them again at a wider distance; one that still moves gets none.
@@ -25,7 +33,12 @@ public sealed partial class CityMap
         List<ZoneInfo> moved = streets;
         foreach (float reserve in reserves)
         {
-            List<EncounterPlan> after = EncounterPlanner.Plan(this);
+            List<EncounterPlan> after;
+            using (StartupTrace.Begin("Coverage.Plan(after)"))
+            {
+                after = EncounterPlanner.Plan(this);
+            }
+
             moved = [.. moved.Where(z => Signature(before, z.Id) != Signature(after, z.Id))];
             if (moved.Count == 0)
             {
@@ -44,13 +57,20 @@ public sealed partial class CityMap
             }
         }
 
-        Rescue(streets, before);
-        foreach (ZoneInfo street in streets)
+        using (StartupTrace.Begin("Coverage.Rescue"))
         {
-            HashSet<StreetProp> older = new(snapshots[street.Id].Props, ReferenceEqualityComparer.Instance);
-            street.CoverageProps.Clear();
-            street.CoverageProps.AddRange(street.StreetProps.Where(p => !older.Contains(p)));
-            KeepContainersReachable(street);
+            Rescue(streets, before);
+        }
+
+        using (StartupTrace.Begin("Coverage.KeepReachable"))
+        {
+            foreach (ZoneInfo street in streets)
+            {
+                HashSet<StreetProp> older = new(snapshots[street.Id].Props, ReferenceEqualityComparer.Instance);
+                street.CoverageProps.Clear();
+                street.CoverageProps.AddRange(street.StreetProps.Where(p => !older.Contains(p)));
+                KeepContainersReachable(street);
+            }
         }
     }
 
@@ -58,6 +78,7 @@ public sealed partial class CityMap
     private void Rescue(List<ZoneInfo> streets, List<EncounterPlan> before)
     {
         Dictionary<int, (List<StreetProp> Props, List<Rect2> Blockers, List<string> Pieces, List<ContainerInfo> Containers)> snapshots = [];
+        bool rescued = false;
         foreach (IGrouping<District, ZoneInfo> district in streets.GroupBy(z => z.District))
         {
             HashSet<string> seen = [.. district.SelectMany(z => z.StreetProps.Select(p => p.Id))];
@@ -70,13 +91,15 @@ public sealed partial class CityMap
                     IReadOnlyList<(float X0, float X1)> reserved = StreetSetPieces.CoverageReserved(before.Where(p => p.Zone == street.Id), StreetSetPieces.CoverageReserve);
                     if (StreetSetPieces.RescueCoverage(street, id, SeededRandom.From(Seed, 7001, street.Id), KeepClear(street), limit, reserved))
                     {
+                        rescued = true;
                         break;
                     }
                 }
             }
         }
 
-        if (snapshots.Count == 0)
+        // Nothing was put back on any street, so the encounters are the ones already planned.
+        if (snapshots.Count == 0 || !rescued)
         {
             return;
         }
@@ -109,7 +132,7 @@ public sealed partial class CityMap
         {
             NavGrid grid = new(street);
             Vector2[] anchors = [.. street.Gates.Where(g => g.Side.IsHorizontalEdge).Select(street.Arrival)];
-            ContainerInfo? stuck = street.Containers.FirstOrDefault(c => !street.CanStand(c.UsePoint) || !StreetContainers.Reaches(street, c, c.UsePoint) || (anchors.Length > 0 && !anchors.Any(a => grid.FindPath(a, c.UsePoint, 40000) != null)));
+            ContainerInfo? stuck = street.Containers.FirstOrDefault(c => !street.CanStand(c.UsePoint) || !StreetContainers.Reaches(street, c, c.UsePoint) || (anchors.Length > 0 && !anchors.Any(a => grid.CanReach(a, c.UsePoint))));
             if (stuck is null)
             {
                 return;

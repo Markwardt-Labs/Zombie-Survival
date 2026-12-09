@@ -107,7 +107,9 @@ public class LooseEndsTests(Node testScene) : TestClass(testScene)
         Vector2 post = new(200f, 300f);
         NpcIdleRules.FindBed([("cot", 240f, 296f)], post).ShouldBe((new Vector2(240f, 296f), "cot"));
         NpcIdleRules.FindBed([("table", 240f, 296f)], post).ShouldBeNull();
-        NpcIdleRules.FindBed([("cot", 400f, 296f)], post).ShouldBeNull();
+        NpcIdleRules.FindBed([("cot", 400f, 296f)], post).ShouldBe((new Vector2(400f, 296f), "cot"));
+        NpcIdleRules.FindBed([("cot", 900f, 296f)], post).ShouldBeNull();
+        NpcIdleRules.FindBed([("cot", 480f, 296f), ("folding_cot", 330f, 296f)], post).ShouldBe((new Vector2(330f, 296f), "folding_cot"));
         NpcIdleRules.FindBed([("cot", 240f, 320f)], post).ShouldBeNull();
         NpcIdleRules.FindBed([("cot", 240f, 100f)], post).ShouldBeNull();
         NpcIdleRules.FindBed([("cot", 240f, 190f)], post).ShouldBe((new Vector2(240f, 190f), "cot"));

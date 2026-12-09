@@ -320,18 +320,25 @@ public sealed partial class CityMap
         }
 
         progress?.Report(0.7f);
-        ConnectDistricts();
-        AssignDistricts();
+        using (StartupTrace.Begin("ConnectDistricts"))
+        {
+            ConnectDistricts();
+            AssignDistricts();
+        }
+
         foreach (BuildingInfo building in Buildings.Where(b => !b.IsManor))
         {
             Zones[building.Street].Frontage.Add((building.CenterX - (building.WallWidth / 2f), building.CenterX + (building.WallWidth / 2f), building.Type));
         }
 
         Sources = SourcePlanner.Plan(Buildings, Seed, DistrictOf);
-        for (int street = 0; street < StreetCount; street++)
+        using (StartupTrace.Begin("PlaceProps+AddVariety"))
         {
-            PlaceProps(SeededRandom.From(Seed, 3, street), Zones[street]);
-            AddVariety(Zones[street]);
+            for (int street = 0; street < StreetCount; street++)
+            {
+                PlaceProps(SeededRandom.From(Seed, 3, street), Zones[street]);
+                AddVariety(Zones[street]);
+            }
         }
 
         progress?.Report(0.78f);
@@ -340,7 +347,11 @@ public sealed partial class CityMap
             PlaceDistrictProps();
         }
 
-        PlaceYardScenery();
+        using (StartupTrace.Begin("PlaceYardScenery"))
+        {
+            PlaceYardScenery();
+        }
+
         progress?.Report(0.85f);
         using (StartupTrace.Begin("StreetContainers.Plan"))
         {
@@ -350,6 +361,11 @@ public sealed partial class CityMap
         using (StartupTrace.Begin("StreetCoverage"))
         {
             ApplyCoverage();
+        }
+
+        using (StartupTrace.Begin("Underground"))
+        {
+            ApplyUnderground();
         }
 
         NumberDoorways();

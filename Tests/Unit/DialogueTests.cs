@@ -217,10 +217,18 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
                 {
                     foreach (string variable in DialogueText.Used(text))
                     {
-                        DialogueText.Known.ShouldContain(variable, $"{tree.Id}/{node.Id}: {text}");
+                        // The assertion helpers are slow for the many thousand lines, so they only run for a line that is wrong.
+                        if (!DialogueText.Known.Contains(variable))
+                        {
+                            DialogueText.Known.ShouldContain(variable, $"{tree.Id}/{node.Id}: {text}");
+                        }
                     }
 
-                    dashes.ShouldAllBe(d => !text.Contains(d), text);
+                    if (dashes.Any(d => text.Contains(d, StringComparison.Ordinal)))
+                    {
+                        text.ShouldNotContain(dashes[0]);
+                        text.ShouldNotContain(dashes[1]);
+                    }
                 }
             }
         }

@@ -351,7 +351,8 @@ public class ContractTests(Node testScene) : TestClass(testScene)
             CityMap city = CityMap.Generate(seed);
             List<EncounterPlan> encounters = EncounterPlanner.Plan(city);
             Dictionary<District, IReadOnlyList<ContractSpot>> first = ContractSites.Plan(city, encounters);
-            Dictionary<District, IReadOnlyList<ContractSpot>> second = ContractSites.Plan(CityMap.Generate(seed), EncounterPlanner.Plan(CityMap.Generate(seed)));
+            CityMap again = CityMap.Generate(seed);
+            Dictionary<District, IReadOnlyList<ContractSpot>> second = ContractSites.Plan(again, EncounterPlanner.Plan(again));
             Describe(first.SelectMany(p => p.Value).Select(s => new Contract { Spots = [s] })).ShouldBe(Describe(second.SelectMany(p => p.Value).Select(s => new Contract { Spots = [s] })));
             first.Values.Sum(v => v.Count).ShouldBeGreaterThan(3);
             foreach (ContractSpot spot in first.Values.SelectMany(v => v))

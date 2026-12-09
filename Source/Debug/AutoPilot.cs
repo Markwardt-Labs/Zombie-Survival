@@ -248,6 +248,12 @@ public sealed partial class AutoPilot : Node
             return;
         }
 
+        if (UndergroundIsSheet())
+        {
+            UndergroundSheets();
+            return;
+        }
+
         if (scenario == "variety" && arguments.GetValueOrDefault("part", "gallery") != "rooms")
         {
             VarietyDump();
@@ -411,6 +417,9 @@ public sealed partial class AutoPilot : Node
             case "worldcontent":
                 await WorldContentScenes(world);
                 break;
+            case "underground":
+                await UndergroundScenes(world);
+                break;
             case "leftovers":
                 await Leftovers(world);
                 break;
@@ -558,6 +567,9 @@ public sealed partial class AutoPilot : Node
             case "nightlight":
                 await NightLight(world);
                 break;
+            case "visualqa":
+                await VisualQa(world);
+                break;
             case "lightsound":
                 await LightSound(world);
                 break;
@@ -575,6 +587,9 @@ public sealed partial class AutoPilot : Node
                 break;
             case "newsystems":
                 await NewSystems(world);
+                break;
+            case "mechanics3":
+                await Mechanics3(world);
                 break;
             case "statusvisuals":
                 await StatusVisuals(world);

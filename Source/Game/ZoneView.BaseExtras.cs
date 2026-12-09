@@ -13,6 +13,13 @@ public sealed partial class ZoneView
             holder.AddChild(item.Crate);
         }
 
+        if (spot.Prop is BaseProp.TallyWall or BaseProp.PinBoard)
+        {
+            item.Chalk = new BaseChalkNode(spot.Prop, (int)spot.Foot.X) { Position = new Vector2(-info.Width / 2f, -info.Height - info.Hang + 1) };
+            holder.AddChild(item.Chalk);
+            item.Chalk.Show(world.TallyDayMarks, world.TallyKillMarks, world.PinnedNotes);
+        }
+
         if (spot.Prop == BaseProp.Stash)
         {
             item.Lid = new Sprite2D { Texture = BaseDetailArt.Texture(BaseDetailArt.Lid()), Centered = false, Visible = false, ZIndex = 1 };
@@ -29,6 +36,7 @@ public sealed partial class ZoneView
 
     private void UpdateBaseExtras(BaseDressed item, int stage)
     {
+        item.Chalk?.Show(world.TallyDayMarks, world.TallyKillMarks, world.PinnedNotes);
         if (item.Crate != null)
         {
             int fill = BaseCrewRules.YieldFill(world.BaseHour);

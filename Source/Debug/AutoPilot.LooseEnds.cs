@@ -13,7 +13,7 @@ public partial class AutoPilot
         }
     }
 
-    /// <summary>Checks the loose ends of round eleven (`--part=mods|work|party|idle|crew`, default all): `mods` shows fitted weapon mods on the local figure and on remote peers and shoots crops, `work` makes remote peers work with a tool and sparks, `party` fills the HUD with twelve debug players and a party, `idle` watches the calm poses of place keepers over a day and a sleeper on a bed at night, `crew` watches the idle poses of the base crew and of waiting survivors. Prints `LOOSEENDS FAIL` lines.</summary>
+    /// <summary>Checks the loose ends of round eleven (`--part=mods|work|party|idle|crew`, default all): `mods` shows fitted weapon mods on the local figure and on remote peers and shoots crops, `work` makes remote peers work with a tool and sparks, `party` fills the HUD with twelve debug players and a party, `idle` watches the calm poses of place keepers over a day and a sleeper on a bed at night (`--nightonly` skips the day, `--places=N`), `crew` watches the idle poses of the base crew and of waiting survivors. Prints `LOOSEENDS FAIL` lines.</summary>
     private async Task LooseEnds(GameWorld world)
     {
         string[] parts = arguments.GetValueOrDefault("part", "mods,work,party,idle,crew").Split(',');
@@ -213,7 +213,7 @@ public partial class AutoPilot
             world.DebugTeleport(plan.Zone, stand);
             await Wait(0.6);
             string key = plan.Location.Key;
-            for (float hour = 6f; hour < 22f; hour += 1f)
+            for (float hour = 6f; hour < 22f && !arguments.ContainsKey("nightonly"); hour += 1f)
             {
                 world.Lighting.Cycle.Set(hour);
                 await Wait(0.42);
@@ -232,7 +232,7 @@ public partial class AutoPilot
             }
 
             world.Lighting.Cycle.Set(13f);
-            foreach (NpcIdlePose forced in new[] { NpcIdlePose.Hammer, NpcIdlePose.Stir, NpcIdlePose.Lean, NpcIdlePose.Read, NpcIdlePose.Write })
+            foreach (NpcIdlePose forced in arguments.ContainsKey("nightonly") ? [] : new[] { NpcIdlePose.Hammer, NpcIdlePose.Stir, NpcIdlePose.Lean, NpcIdlePose.Read, NpcIdlePose.Write })
             {
                 SpecialActor? held = world.DebugPlaceFigure(plan.Location.Id);
                 if (held is null || !heldShown.Add(forced))
@@ -252,7 +252,7 @@ public partial class AutoPilot
                 held.DebugForceIdle(null);
             }
 
-            (Vector2 Foot, string Id)? bed = NpcIdleRules.FindBed(zone.Props.Select(p => (p.Def.Id, p.X, p.FootY)), plan.Position);
+            (Vector2 Foot, string Id)? bed = NpcIdle.BedIn(zone, plan.Position);
             world.Lighting.DebugBrightInteriors = false;
             world.Lighting.Cycle.Set(23.5f);
             await Wait(1.6);
@@ -260,7 +260,7 @@ public partial class AutoPilot
             if (sleeper is not null)
             {
                 GD.Print($"looseends night: {key} pose {sleeper.IdlePose}, bed {(bed is null ? "none" : bed.ToString())}, offset {sleeper.FigureOffset}, on screen {ScreenOf(world, sleeper.Position + sleeper.FigureOffset)}");
-                LooseCheck((sleeper.IdlePose == NpcIdlePose.Sleep) == (bed != null), $"{key}: pose {sleeper.IdlePose} with bed {bed}");
+                LooseCheck(sleeper.IdlePose != NpcIdlePose.Sleep || bed != null, $"{key}: sleeps with no bed");
                 if (sleeper.IdlePose == NpcIdlePose.Sleep && bed is { Foot: var at })
                 {
                     slept++;

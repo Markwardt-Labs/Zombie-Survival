@@ -67,6 +67,10 @@ public static class WeaponEffectRules
         return roll < chance ? effect.StaggerSeconds * (elite ? 0.5f : 1f) : 0f;
     }
 
+    /// <summary>Returns whether a stagger is long enough to be a hard stagger, where the zombie reels and crashes and kicks up a burst of ground dust.</summary>
+    public static bool HeavyFall(float staggerSeconds)
+        => staggerSeconds >= 0.9f;
+
     /// <summary>Returns the bleed of a zombie after a new cut: the stronger rate and the longer time win, never above the cap.</summary>
     public static (float Rate, float Seconds) Merge(float rate, float seconds, float newRate, float newSeconds)
         => (Math.Min(MaxBleedRate, Math.Max(rate, newRate)), Math.Max(seconds, newSeconds));

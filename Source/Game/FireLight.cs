@@ -75,10 +75,14 @@ public sealed partial class FireLight : Node2D
     {
         time += (float)delta;
         redraw -= (float)delta;
-        light.Energy = energy * strength * RainShrink(Damp) * (1f + (0.16f * MathF.Sin((time * 13f) + phase)) + (0.1f * MathF.Sin((time * 31f) + (phase * 2f))) + (0.05f * MathF.Sin(time * 47f)));
+        // With reduced flashing the fire keeps only its slow sway: no fast light flutter and a flame that changes shape a few times a second at most.
+        bool calm = GameSettings.Current.ReduceFlashing;
+        light.Energy = calm
+            ? energy * strength * RainShrink(Damp) * (1f + (0.08f * MathF.Sin((time * 4f) + phase)))
+            : energy * strength * RainShrink(Damp) * (1f + (0.16f * MathF.Sin((time * 13f) + phase)) + (0.1f * MathF.Sin((time * 31f) + (phase * 2f))) + (0.05f * MathF.Sin(time * 47f)));
         if (redraw <= 0f)
         {
-            redraw = 0.09f;
+            redraw = calm ? 0.3f : 0.09f;
             for (int i = 0; i < tongues.Length; i++)
             {
                 tongues[i] = random.RandfRange(6f, 12f);

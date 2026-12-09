@@ -7,6 +7,8 @@ public static partial class StreetPropCatalog
     [
         "roof_ac", "roof_vent", "roof_skylight", "roof_water_tank", "roof_antenna", "roof_dish", "roof_chimney",
         "roof_cables", "roof_tarp", "roof_bedroll", "roof_chair", "roof_locker", "roof_crate",
+        "roof_helipad", "roof_heli_wreck", "roof_sniper_nest", "roof_clothesline", "roof_dish_array", "roof_flagpole", "roof_radar", "roof_hotel_frame",
+        "roof_skylight_row", "roof_brazier", "roof_barrels", "roof_turbine",
     ];
 
     private static IEnumerable<StreetPropDef> Roofs()
@@ -25,5 +27,17 @@ public static partial class StreetPropCatalog
             New("roof_chair", 26, 24, 22, 8),
             New("roof_locker", 24, 50, 24, 8),
             New("roof_crate", 38, 28, 36, 10),
+            New("roof_helipad", 96, 28, 10, 0, blocks: false),
+            New("roof_heli_wreck", 72, 44, 44, 14),
+            New("roof_sniper_nest", 64, 38, 64, 12),
+            New("roof_clothesline", 66, 34, 66, 6),
+            New("roof_dish_array", 42, 34, 28, 10),
+            New("roof_flagpole", 24, 36, 12, 6),
+            New("roof_radar", 50, 48, 36, 14),
+            New("roof_hotel_frame", 60, 50, 60, 8),
+            New("roof_skylight_row", 80, 28, 80, 12),
+            New("roof_brazier", 24, 34, 24, 8),
+            New("roof_barrels", 34, 30, 34, 10),
+            New("roof_turbine", 30, 36, 30, 8),
         ];
 }

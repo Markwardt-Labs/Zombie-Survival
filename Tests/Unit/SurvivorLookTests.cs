@@ -45,16 +45,27 @@ public class SurvivorLookTests(Node testScene) : TestClass(testScene)
     [Test]
     public void EveryHairStyleAndHeadwearCanBeDrawnOnBothBodies()
     {
+        // Every look is painted on the worker threads at once, then each is taken in turn.
+        List<SurvivorLook> looks = [];
         foreach (bool female in new[] { false, true })
         {
             for (int style = 0; style < SurvivorLook.HairStyleNames.Length; style++)
             {
                 for (int headwear = 0; headwear < SurvivorLook.HeadwearNames.Length; headwear++)
                 {
-                    FigureFrames frames = ArtLibrary.Survivor(new SurvivorLook { Female = female, HairStyle = style, Headwear = headwear }, WeaponStyle.None);
-                    frames.Walk.Length.ShouldBeGreaterThan(0);
+                    looks.Add(new SurvivorLook { Female = female, HairStyle = style, Headwear = headwear });
                 }
             }
+        }
+
+        foreach (SurvivorLook look in looks)
+        {
+            ArtLibrary.PrepareSurvivor(look, WeaponStyle.None);
+        }
+
+        foreach (SurvivorLook look in looks)
+        {
+            ArtLibrary.Survivor(look, WeaponStyle.None).Walk.Length.ShouldBeGreaterThan(0);
         }
     }
 

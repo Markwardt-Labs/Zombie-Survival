@@ -32,11 +32,18 @@ public partial class GameWorld
 
     private void InitForaging()
     {
-        ForageSites = ForagePlan.Plan(City, Seed);
-        sitesByZone = ForageSites.GroupBy(s => s.Zone).ToDictionary(g => g.Key, g => g.ToList());
-        foreach ((int zone, List<ForageSite> sites) in sitesByZone)
+        using (StartupTrace.Begin("ForagePlan"))
         {
-            SetWorldBlocks($"forage:{zone}", zone, sites.Select(ForageRules.Block).OfType<Rect2>().ToList());
+            ForageSites = ForagePlan.Plan(City, Seed);
+        }
+
+        sitesByZone = ForageSites.GroupBy(s => s.Zone).ToDictionary(g => g.Key, g => g.ToList());
+        using (StartupTrace.Begin("forage blocks"))
+        {
+            foreach ((int zone, List<ForageSite> sites) in sitesByZone)
+            {
+                SetWorldBlocks($"forage:{zone}", zone, sites.Select(ForageRules.Block).OfType<Rect2>().ToList());
+            }
         }
     }
 

@@ -245,8 +245,9 @@ public class PropCatalogTests(Node testScene) : TestClass(testScene)
     [Test]
     public void StreetPropsAreDeterministicForASeed()
     {
+        Task<CityMap> second = Task.Run(() => CityMap.Generate(33));
         CityMap a = CityMap.Generate(33);
-        CityMap b = CityMap.Generate(33);
+        CityMap b = second.GetAwaiter().GetResult();
         string Describe(CityMap map)
             => string.Join(";", map.Zones.Take(CityMap.StreetCount).SelectMany(z => z.StreetProps).Select(p => $"{p.Id}@{p.Position.X:0},{p.Position.Y:0}"));
         Describe(a).ShouldBe(Describe(b));

@@ -58,7 +58,7 @@ public sealed record DifficultyRules
             HordeFrequency = 1.6f,
             EventFrequency = 1.3f,
             HostileFrequency = 1.7f,
-            ZombieTint = new Color(0.8f, 0.72f, 0.72f),
+            ZombieTint = new Color(0.92f, 0.7f, 0.7f),
         },
     ];
 

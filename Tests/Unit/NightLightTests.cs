@@ -136,6 +136,7 @@ public class NightLightTests(Node testScene) : TestClass(testScene)
             FootprintRules.Alpha(surface, 0f, 6).ShouldBeGreaterThan(0.2f);
             FootprintRules.Alpha(surface, FootprintRules.Life(surface), 6).ShouldBe(0f);
             FootprintRules.Alpha(surface, 1f, 6).ShouldBeGreaterThan(FootprintRules.Alpha(surface, FootprintRules.Life(surface) * 0.9f, 6));
+            FootprintRules.Alpha(surface, FootprintRules.Life(surface) * 0.4f, 6).ShouldBe(FootprintRules.Alpha(surface, 0f, 6), 0.001f);
         }
 
         FootprintRules.Life(PrintSurface.Wet).ShouldBeLessThan(FootprintRules.Life(PrintSurface.Mud));
@@ -187,5 +188,59 @@ public class NightLightTests(Node testScene) : TestClass(testScene)
         shards.ZIndex.ShouldBeGreaterThan(0);
         shards.Modulate.A.ShouldBe(1f);
         shards.Free();
+    }
+
+    [Test]
+    public void WetWeatherDarkensFiguresAndPropsAndDriesOut()
+    {
+        WeatherRules.WetShade(0f, 1f).ShouldBe(Colors.White);
+        Color soaked = WeatherRules.WetShade(1f, 1f);
+        soaked.R.ShouldBeLessThan(0.9f);
+        soaked.R.ShouldBeLessThan(soaked.B);
+        soaked.R.ShouldBeGreaterThan(0.6f);
+        WeatherRules.WetShade(0.5f, 1f).R.ShouldBeGreaterThan(soaked.R);
+        WeatherRules.WetShade(1f, 0f).R.ShouldBeGreaterThan(soaked.R);
+        WeatherRules.WetShade(1f, 0f).R.ShouldBeGreaterThan(0.85f);
+        float wet = 1f;
+        for (int i = 0; i < 100; i++)
+        {
+            wet = WeatherRules.Ease(wet, 0f, 1f);
+        }
+
+        WeatherRules.WetShade(wet, 1f).ShouldBe(Colors.White);
+    }
+
+    [Test]
+    public void OnlyTreesAndBushesSwayAndOnlyInAStrongEnoughWind()
+    {
+        WeatherRules.SwaysInWind("maple_tree").ShouldBeTrue();
+        WeatherRules.SwaysInWind("willow_tree").ShouldBeTrue();
+        WeatherRules.SwaysInWind("trash_can").ShouldBeFalse();
+        WeatherRules.SwayAngle("maple_tree", WeatherRules.SwayThreshold - 0.01f, 3.3f, 5).ShouldBe(0f);
+        WeatherRules.SwayAngle("trash_can", 1f, 3.3f, 5).ShouldBe(0f);
+        float most = 0f;
+        float calm = 0f;
+        for (float t = 0f; t < 8f; t += 0.1f)
+        {
+            most = Math.Max(most, Math.Abs(WeatherRules.SwayAngle("willow_tree", 1f, t, 9)));
+            calm = Math.Max(calm, Math.Abs(WeatherRules.SwayAngle("willow_tree", 0.25f, t, 9)));
+        }
+
+        most.ShouldBeGreaterThan(calm);
+        calm.ShouldBeGreaterThan(0f);
+        most.ShouldBeLessThan(0.15f);
+        WeatherRules.SwayAngle("maple_tree", 0.6f, 1f, 1).ShouldNotBe(WeatherRules.SwayAngle("maple_tree", 0.6f, 1f, 130));
+    }
+
+    [Test]
+    public void BreathShowsOnlyOutdoorsInAColdSnapAndHardStaggersKickUpDust()
+    {
+        WeatherRules.BreathSeconds(WorldEventKind.ColdSnap, true, false).ShouldBeGreaterThan(0f);
+        WeatherRules.BreathSeconds(WorldEventKind.ColdSnap, true, true).ShouldBeLessThan(WeatherRules.BreathSeconds(WorldEventKind.ColdSnap, true, false));
+        WeatherRules.BreathSeconds(WorldEventKind.ColdSnap, false, false).ShouldBe(0f);
+        WeatherRules.BreathSeconds(WorldEventKind.Storm, true, false).ShouldBe(0f);
+        WeatherRules.BreathSeconds(WorldEventKind.None, true, true).ShouldBe(0f);
+        WeaponEffectRules.HeavyFall(1.2f).ShouldBeTrue();
+        WeaponEffectRules.HeavyFall(0.5f).ShouldBeFalse();
     }
 }

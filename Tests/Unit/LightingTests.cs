@@ -26,6 +26,66 @@ public class LightingTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void EveryNightHourHasItsOwnMood()
+    {
+        Color dusk = DayCycle.AmbientAt(21f);
+        Color evening = DayCycle.AmbientAt(23f);
+        Color deep = DayCycle.AmbientAt(3f);
+        Color before = DayCycle.AmbientAt(4.8f);
+        dusk.R.ShouldBeGreaterThan(evening.R + 0.05f);
+        dusk.R.ShouldBeGreaterThan(dusk.G);
+        evening.B.ShouldBeGreaterThan(evening.R * 2f);
+        before.R.ShouldBeGreaterThan(deep.R * 1.5f);
+        Brightness(before).ShouldBeGreaterThan(Brightness(deep) * 1.3f);
+        Brightness(DayCycle.AmbientAt(0f)).ShouldBe(Brightness(DayCycle.AmbientAt(24f)), 0.001f);
+        foreach (float hour in new[] { 22.5f, 0f, 1.5f, 3f })
+        {
+            DayCycle.AmbientAt(hour, 0f).B.ShouldBeGreaterThan(DayCycle.AmbientAt(hour, 0f).R * 2f, $"hour {hour} stays a blue night");
+            Brightness(DayCycle.AmbientAt(hour, 0f)).ShouldBeGreaterThan(0.1f, $"zombies stay visible at {hour} even with no moon");
+        }
+    }
+
+    [Test]
+    public void TheMoonBrightensAndBluesTheNightButNotTheDay()
+    {
+        DayCycle.MoonlightOfPhase(0).ShouldBe(1f);
+        DayCycle.MoonlightOfPhase(4).ShouldBe(0f);
+        DayCycle.MoonlightOfPhase(2).ShouldBe(DayCycle.MoonlightOfPhase(6));
+        DayCycle.MoonlightOfPhase(1).ShouldBeGreaterThan(DayCycle.MoonlightOfPhase(3));
+        Color full = DayCycle.AmbientAt(0f, 1f);
+        Color half = DayCycle.AmbientAt(0f, 0.5f);
+        Color none = DayCycle.AmbientAt(0f, 0f);
+        Brightness(full).ShouldBeGreaterThan(Brightness(half));
+        Brightness(half).ShouldBeGreaterThan(Brightness(none));
+        (full.B - full.R).ShouldBeGreaterThan(half.B - half.R);
+        half.ShouldBe(DayCycle.AmbientAt(0f));
+        DayCycle.AmbientAt(12f, 1f).ShouldBe(DayCycle.AmbientAt(12f, 0f));
+        DayCycle.AmbientAt(8f, 1f).ShouldBe(DayCycle.AmbientAt(8f, 0f));
+        DayCycle.MoonWeight(12f).ShouldBe(0f);
+        DayCycle.MoonWeight(0f).ShouldBe(1f);
+        DayCycle cycle = new();
+        cycle.Set(0f);
+        cycle.Moonlight = 1f;
+        cycle.Ambient.ShouldBe(full);
+    }
+
+    [Test]
+    public void ADuskGlowLiesOnTheHorizonAfterSunsetAndAGreyBlueOneBeforeDawn()
+    {
+        Color dusk = DayCycle.HorizonGlowAt(20.3f);
+        Color dawn = DayCycle.HorizonGlowAt(4.9f);
+        dusk.A.ShouldBeGreaterThan(0.2f);
+        dusk.R.ShouldBeGreaterThan(dusk.G);
+        dawn.A.ShouldBeGreaterThan(0.15f);
+        dawn.B.ShouldBeGreaterThan(dawn.R);
+        dawn.G.ShouldBeGreaterThan(dusk.G);
+        foreach (float hour in new[] { 0f, 1.5f, 12f, 16f, 23.5f })
+        {
+            DayCycle.HorizonGlowAt(hour).A.ShouldBe(0f, 0.01f);
+        }
+    }
+
+    [Test]
     public void TheClockWrapsAfterOneDay()
     {
         DayCycle cycle = new();

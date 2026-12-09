@@ -92,8 +92,16 @@ public partial class GameWorld
     private void InitPlaces()
     {
         HashSet<int> excluded = [.. Encounters.Select(e => e.Id), .. SpecialistEncounters.Select(e => e.Building), .. City.Sources.Values, .. Safehouses.Select(p => p.Building), .. Secrets.Select(s => s.Building)];
-        Places = SpecialPlanner.Plan(City.Buildings, City.Zones, Seed, City.DistrictOf, excluded);
-        PlaceDressing.Apply(Places, City.Zones, Seed);
+        using (StartupTrace.Begin("SpecialPlanner.Plan"))
+        {
+            Places = SpecialPlanner.Plan(City.Buildings, City.Zones, Seed, City.DistrictOf, excluded);
+        }
+
+        using (StartupTrace.Begin("PlaceDressing.Apply"))
+        {
+            PlaceDressing.Apply(Places, City.Zones, Seed);
+        }
+
         foreach (SpecialPlan plan in Places)
         {
             placeByBuilding[plan.Building] = plan;

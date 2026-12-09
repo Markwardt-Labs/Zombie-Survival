@@ -106,6 +106,22 @@ public static class BaseLayoutPlan
             }
         }
 
+        // Round thirteen dressing goes after the decor for the same reason.
+        foreach (BaseProject project in BaseProjects.All.Where(p => built.Contains(p.Id)))
+        {
+            foreach (BaseSite site in BaseCatalog.DressingOf(project.Id))
+            {
+                Place($"dress:{project.Id}", site, 0, false);
+            }
+        }
+
+        // Two readouts hang on the walls of every base once it is taken, after the project props and their decor and before the dressing of the day, so they never move a prop and drop quietly when no wall is free: the slate with the chalk tally of the days and the kills, and the cork board of the notes read.
+        if (stash && rooms.Count > 0)
+        {
+            Place("tally", new BaseSite(BaseProp.TallyWall, BaseArea.Barracks), 0, false);
+            Place("pins", new BaseSite(BaseProp.PinBoard, BaseArea.Mess), 0, false);
+        }
+
         // The dressing of the day goes last, so it never moves a project prop: a laid table, a grave marker with candles, bunting.
         switch (day)
         {
@@ -201,6 +217,11 @@ public static class BaseLayoutPlan
             foreach ((Vector2 foot, float sortY) in Candidates(space, site, info, copy, start))
             {
                 bool ridge = space.Ridge.Count > 0 && space.Kind == BaseSpaceKind.Yard && site.Area == BaseArea.Roofline;
+                if (project is "tally" or "pins" && WallCovered(space, mine, foot, info))
+                {
+                    continue;
+                }
+
                 if (ridge ? !RidgeFits(space, info, foot, walls[space.Zone]) : !Fits(space, info, foot, sortY, gap, mine, walls[space.Zone], space.Kind == BaseSpaceKind.Yard && site.Area == BaseArea.Fence))
                 {
                     continue;
@@ -227,6 +248,15 @@ public static class BaseLayoutPlan
         }
 
         return false;
+    }
+
+    // A readout on the wall must not hide behind tall furniture standing against the wall below it.
+    private static bool WallCovered(BaseSpace space, List<Rect2> placed, Vector2 foot, BasePropInfo info)
+    {
+        float x0 = foot.X - (info.Width / 2f) - 2f;
+        float x1 = foot.X + (info.Width / 2f) + 2f;
+        float near = ZoneInfo.FloorTop + 30f;
+        return space.Blockers.Concat(placed).Any(b => b.Position.Y <= near && b.End.X > x0 && b.Position.X < x1);
     }
 
     private static bool RidgeFits(BaseSpace space, BasePropInfo info, Vector2 foot, List<Vector2> taken)

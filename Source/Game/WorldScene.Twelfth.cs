@@ -9,18 +9,9 @@ public sealed partial class WorldScene
         {
             case WorldSceneKind.SearchBeam:
                 {
-                    float sweep = MathF.Sin(age * 0.8f) * 0.75f;
                     layer.DrawRect(new Rect2(-8, -8, 16, 8), new Color(0.22f, 0.23f, 0.26f));
                     layer.DrawRect(new Rect2(-6, -12, 12, 5), new Color(0.3f, 0.32f, 0.36f));
                     layer.DrawRect(new Rect2(-2, -1, 4, 6), new Color(0.18f, 0.18f, 0.2f));
-                    Vector2 from = new(0f, -6f);
-                    for (int i = -3; i <= 3; i++)
-                    {
-                        float angle = sweep + (i * 0.035f);
-                        Vector2 to = from + new Vector2(MathF.Sin(angle) * 320f, MathF.Cos(angle) * 320f);
-                        layer.DrawLine(from, to, WithAlpha(new Color(0.92f, 0.95f, 1f), 0.09f), 6f);
-                    }
-
                     return true;
                 }
 
@@ -31,7 +22,7 @@ public sealed partial class WorldScene
                     layer.DrawRect(new Rect2(0, -48, 5, 18), new Color(0.42f, 0.43f, 0.47f));
                     layer.DrawRect(new Rect2(5, -52, 5, 26), new Color(0.5f, 0.51f, 0.55f));
                     layer.DrawRect(new Rect2(4, -50, 1, 22), new Color(0.2f, 0.2f, 0.22f));
-                    int tick = (int)(age * 3f);
+                    int tick = (int)(age * (reduced ? 1.5f : 3f));
                     for (int i = 0; i < 5; i++)
                     {
                         if (Noise(seed + tick, i) > 0.45f)
@@ -97,20 +88,30 @@ public sealed partial class WorldScene
 
             case WorldSceneKind.PoundedDoor:
                 {
-                    layer.DrawRect(new Rect2(-10, -34, 20, 34), new Color(0.1f, 0.08f, 0.08f));
+                    // A shut door of dark planks held by two crossed boards that jolts on every blow, with dust and splinters shaken loose.
                     float blow = Math.Clamp(1f - (age / 8f), 0.15f, 1f);
-                    float hit = (age * 2.4f % 1f) < 0.15f ? 1f : 0f;
-                    for (int i = 0; i < 3; i++)
+                    float phase = age * 2.4f % 1f;
+                    float hit = phase < 0.15f ? 1f - (phase / 0.15f) : 0f;
+                    float shake = MathF.Round(hit * 2f * blow * (((int)(age * 2.4f) & 1) == 0 ? 1f : -1f));
+                    layer.DrawRect(new Rect2(-12, -38, 24, 40), new Color(0.12f, 0.1f, 0.1f));
+                    layer.DrawRect(new Rect2(-10f + shake, -36, 20, 36), new Color(0.26f, 0.19f, 0.13f));
+                    layer.DrawRect(new Rect2(-10f + shake, -36, 20, 2), new Color(0.36f, 0.27f, 0.18f));
+                    layer.DrawRect(new Rect2(-1f + shake, -34, 1, 34), new Color(0.14f, 0.1f, 0.07f));
+                    layer.DrawLine(new Vector2(-10f + shake, -30), new Vector2(10f + shake, -6), new Color(0.5f, 0.38f, 0.24f), 3f);
+                    layer.DrawLine(new Vector2(10f + shake, -30), new Vector2(-10f + shake, -6), new Color(0.44f, 0.33f, 0.21f), 3f);
+                    layer.DrawRect(new Rect2(5f + shake, -20, 2, 2), new Color(0.7f, 0.66f, 0.6f));
+                    for (int i = 0; i < 5; i++)
                     {
-                        float shake = hit * (i % 2 == 0 ? 1f : -1f) * blow;
-                        layer.DrawRect(new Rect2(-12f + shake, -30f + (i * 11f), 24, 4), new Color(0.46f, 0.34f, 0.22f));
-                        layer.DrawRect(new Rect2(-12f + shake, -30f + (i * 11f), 24, 1), new Color(0.6f, 0.46f, 0.3f));
+                        float fall = ((age * 0.8f) + (i * 0.2f)) % 1f;
+                        Puff(layer, new Vector2((Noise(seed, i) - 0.5f) * 24f, -30f + (fall * 32f)), 1.5f + (fall * 2f), new Color(0.62f, 0.57f, 0.52f), 0.5f * (1f - fall) * blow);
                     }
 
-                    for (int i = 0; i < 4; i++)
+                    if (hit > 0.5f)
                     {
-                        float phase = ((age * 0.7f) + (i * 0.25f)) % 1f;
-                        Puff(layer, new Vector2((Noise(seed, i) - 0.5f) * 20f, -2f - (phase * 8f)), 2f + (phase * 3f), new Color(0.6f, 0.55f, 0.5f), 0.5f * (1f - phase) * blow);
+                        for (int i = 0; i < 3; i++)
+                        {
+                            layer.DrawRect(new Rect2(MathF.Round((Noise(seed + 3, i) - 0.5f) * 30f), MathF.Round(-28f + (Noise(seed + 5, i) * 24f)), 1, 2), new Color(0.5f, 0.38f, 0.24f));
+                        }
                     }
 
                     return true;
@@ -127,8 +128,20 @@ public sealed partial class WorldScene
         switch (kind)
         {
             case WorldSceneKind.SearchBeam:
-                Halo(layer, new Vector2(0f, -6f) + shift, 40f, new Color(0.9f, 0.95f, 1f), 0.6f * edgeShare);
-                return true;
+                {
+                    // A cone of light from the lamp that widens along its length and thins out, swinging over the street.
+                    Vector2 lamp = new Vector2(0f, -6f) + shift;
+                    float sweep = MathF.Sin(age * 0.8f) * 0.75f;
+                    Vector2 along = new(MathF.Sin(sweep), MathF.Cos(sweep));
+                    Vector2 across = new(along.Y, -along.X);
+                    Vector2 far = lamp + (along * 300f);
+                    Color beam = new(0.9f, 0.95f, 1f);
+                    layer.DrawPolygon(
+                        [lamp - (across * 2f), lamp + (across * 2f), far + (across * 40f), far - (across * 40f)],
+                        [WithAlpha(beam, 0.3f * edgeShare), WithAlpha(beam, 0.3f * edgeShare), WithAlpha(beam, 0.04f * edgeShare), WithAlpha(beam, 0.04f * edgeShare)]);
+                    Halo(layer, lamp, 40f, beam, 0.6f * edgeShare);
+                    return true;
+                }
             case WorldSceneKind.PyrePlume:
                 {
                     float flame = reduced ? 0.7f : 0.7f + (0.3f * MathF.Sin(age * 2.2f));

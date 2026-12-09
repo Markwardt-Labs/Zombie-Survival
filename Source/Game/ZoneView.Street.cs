@@ -8,6 +8,8 @@ public sealed partial class ZoneView
 
     private readonly HashSet<int> prefetched = [];
 
+    private AmbientLife? ambient;
+
     private float lastFocus;
 
     private float heading = 1f;
@@ -19,10 +21,36 @@ public sealed partial class ZoneView
         skyline = new SkylineView(Zone.Width, Zone.Seed, Zone.District);
         AddChild(skyline);
         AddChild(Entities);
-        AddChild(new AmbientLife(world, this, Zone));
+        ambient = new AmbientLife(world, this, Zone);
+        AddChild(ambient);
         if (Zone.Id == world.City.Manor.StreetZone)
         {
             BuildManorFrontage();
+        }
+    }
+
+    /// <summary>Darkens the street props and facades with the ground wetness and bends the trees and bushes in a strong wind. Both ease with the weather already modelled, so a street dries out and stills by itself; chunks only do work while there is something to undo.</summary>
+    private void UpdateWeatherLook(float daylight)
+    {
+        float wet = ambient?.Wetness ?? 0f;
+        float wind = ambient?.Wind ?? 0f;
+        float windTime = ambient?.WindTime ?? 0f;
+        Color shade = WeatherRules.WetShade(wet, daylight);
+        foreach (StreetChunk chunk in chunks.Values)
+        {
+            chunk.Items.Modulate = shade;
+            bool sway = wind >= WeatherRules.SwayThreshold;
+            if (!sway && !chunk.Swaying)
+            {
+                continue;
+            }
+
+            foreach ((Node2D node, string id, int seed) in chunk.Swayers)
+            {
+                node.Skew = WeatherRules.SwayAngle(id, wind, windTime, seed);
+            }
+
+            chunk.Swaying = sway;
         }
     }
 
@@ -260,6 +288,16 @@ public sealed partial class ZoneView
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
             Sprite2D propSprite = AddShadowed(ArtLibrary.StreetProp(prop.Id, prop.Seed), prop.Position, def.FootWidth, prop.Flip, items);
             RegisterStreetContainer(propIndex, prop, propSprite, chunk);
+            if (WeatherRules.SwaysInWind(prop.Id) && propSprite.GetParent() is Node2D holder)
+            {
+                // The sprite hangs from a node at its foot, so a skew bends the crown and leaves the trunk where it stands.
+                Node2D swayer = new();
+                holder.RemoveChild(propSprite);
+                holder.AddChild(swayer);
+                swayer.AddChild(propSprite);
+                chunk.Swayers.Add((swayer, prop.Id, prop.Seed));
+            }
+
             if (prop.Id == "trash_can" && SeededRandom.From(prop.Seed, 77).Chance(0.4f))
             {
                 chunk.Fires.Add(AddFire(items, prop.Position, 100f, 1f, false, prop.Seed));
@@ -397,6 +435,10 @@ public sealed partial class ZoneView
         public required Node2D Items { get; init; }
 
         public List<FireLight> Fires { get; } = [];
+
+        public List<(Node2D Node, string Id, int Seed)> Swayers { get; } = [];
+
+        public bool Swaying { get; set; }
 
         public List<FacadeGlow> Glows { get; } = [];
 

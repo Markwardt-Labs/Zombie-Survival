@@ -57,6 +57,8 @@ public sealed partial class ZoneView
         Texture2D barrel = SocialArt.Texture(SocialArt.HomeBarrel());
         int barrelX = WorldMarkRules.BesideDoor(door.Position.X, door.End.X, facade.Width, barrel.GetWidth(), right, 8);
         front.AddPiece(barrel, new Vector2(barrelX, ground - barrel.GetHeight()));
+        Texture2D emblem = SocialArt.Texture(SocialArt.HomeEmblem(location.Key));
+        front.AddPiece(emblem, new Vector2(Math.Max(0, lampX + (lamp.GetWidth() / 2) - (emblem.GetWidth() / 2)), Math.Max(0, door.Position.Y - 20)));
         bool other = !right;
         switch (entrance)
         {

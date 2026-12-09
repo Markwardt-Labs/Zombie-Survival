@@ -229,6 +229,7 @@ public class ContentExpansionTests(Node testScene) : TestClass(testScene)
     public void SevenMoreEncounterKindsExistAndStandInTheSharedCities()
     {
         Enum.GetValues<EncounterKind>().Length.ShouldBe(82);
+        EncounterPlanner.Plan(TestCities.Get(4)).Select(p => $"{p.Key}{p.Kind}").ShouldBe(EncounterPlanner.Plan(TestCities.Get(4)).Select(p => $"{p.Key}{p.Kind}"));
         foreach (EncounterKind kind in new[] { EncounterKind.Courier, EncounterKind.HunterCamp, EncounterKind.Checkpoint, EncounterKind.StuckSurvivor, EncounterKind.Campfire, EncounterKind.Graffiti, EncounterKind.Shopkeeper })
         {
             IEncounter rules = EncounterRegistry.Of(kind);
@@ -236,7 +237,6 @@ public class ContentExpansionTests(Node testScene) : TestClass(testScene)
             Enum.GetValues<District>().Any(d => rules.Weight(d) > 0f).ShouldBeTrue($"{kind}");
             EncounterPlan plan = PlanOf(kind);
             plan.Spots.ShouldNotBeEmpty();
-            EncounterPlanner.Plan(TestCities.Get(4)).Select(p => $"{p.Key}{p.Kind}").ShouldBe(EncounterPlanner.Plan(TestCities.Get(4)).Select(p => $"{p.Key}{p.Kind}"));
         }
     }
 

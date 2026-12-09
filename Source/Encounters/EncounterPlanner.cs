@@ -40,6 +40,7 @@ public static class EncounterPlanner
         keepClear.AddRange(city.Buildings.Where(b => b.Street == zone.Id).Select(b => (b.DoorX, EncounterSite.DoorClearance)));
         keepClear.AddRange(city.Rubble.Where(r => r.Zone == zone.Id).Select(r => (r.X, EncounterSite.RubbleClearance)));
         Lazy<NavGrid> baseGrid = new(() => new NavGrid(zone));
+        Lazy<(float X, float Y, float Half)[]> solid = EncounterSite.Solid(zone);
         SeededRandom random = SeededRandom.From(city.Seed, 960, zone.Id);
         int count = Math.Max(1, (int)MathF.Round((end - start) / PerPixels));
         float step = (end - start) / count;
@@ -52,7 +53,7 @@ public static class EncounterPlanner
             bool placed = false;
             foreach (float offset in offsets)
             {
-                EncounterSite site = new(city, zone, index, start + (slot * step) + offset, keepClear, baseGrid);
+                EncounterSite site = new(city, zone, index, start + (slot * step) + offset, keepClear, baseGrid, solid);
                 List<IEncounter> options = EncounterRegistry.All.Where(e => e.Kind < EncounterKind.EggBasket && e.Weight(zone.District) > 0f).ToList();
                 while (options.Count > 0 && !placed)
                 {
@@ -76,13 +77,13 @@ public static class EncounterPlanner
             }
         }
 
-        PlanFinds(city, zone, plans, keepClear, baseGrid, start, end, index, EncounterKind.EggBasket, EncounterKind.MovingBoxes, 961);
-        PlanFinds(city, zone, plans, keepClear, baseGrid, start, end, index + plans.Count, EncounterKind.MovingBoxes, EncounterKind.QuarantineFamily, 9610);
-        PlanFinds(city, zone, plans, keepClear, baseGrid, start, end, index + plans.Count, EncounterKind.QuarantineFamily, (EncounterKind)255, 9620, 2f, 1);
+        PlanFinds(city, zone, plans, keepClear, baseGrid, solid, start, end, index, EncounterKind.EggBasket, EncounterKind.MovingBoxes, 961);
+        PlanFinds(city, zone, plans, keepClear, baseGrid, solid, start, end, index + plans.Count, EncounterKind.MovingBoxes, EncounterKind.QuarantineFamily, 9610);
+        PlanFinds(city, zone, plans, keepClear, baseGrid, solid, start, end, index + plans.Count, EncounterKind.QuarantineFamily, (EncounterKind)255, 9620, 2f, 1);
     }
 
     // Lays the finds of a round (the ninth, then the tenth, then the twelfth vignettes, at most one to a street) on top of the plan, one for every five usual slots, from a stream of their own and clear of what is already planned, so every older encounter keeps its place and its key.
-    private static void PlanFinds(CityMap city, ZoneInfo zone, List<EncounterPlan> plans, List<(float X, float Radius)> keepClear, Lazy<NavGrid> baseGrid, float start, float end, int index, EncounterKind first, EncounterKind past, int stream, float spacing = 1f, int cap = int.MaxValue)
+    private static void PlanFinds(CityMap city, ZoneInfo zone, List<EncounterPlan> plans, List<(float X, float Radius)> keepClear, Lazy<NavGrid> baseGrid, Lazy<(float X, float Y, float Half)[]> solid, float start, float end, int index, EncounterKind first, EncounterKind past, int stream, float spacing = 1f, int cap = int.MaxValue)
     {
         int count = Math.Min(cap, (int)MathF.Round((end - start) / (PerPixels * ExtraEvery * spacing)));
         if (count <= 0)
@@ -102,7 +103,7 @@ public static class EncounterPlanner
             bool placed = false;
             foreach (float offset in offsets)
             {
-                EncounterSite site = new(city, zone, index, start + (slot * step) + offset, clear, baseGrid);
+                EncounterSite site = new(city, zone, index, start + (slot * step) + offset, clear, baseGrid, solid);
                 List<IEncounter> options = EncounterRegistry.All.Where(e => e.Kind >= first && e.Kind < past && e.Weight(zone.District) > 0f).ToList();
                 while (options.Count > 0 && !placed)
                 {

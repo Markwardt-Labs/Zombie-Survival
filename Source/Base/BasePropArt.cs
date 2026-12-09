@@ -132,6 +132,7 @@ public static partial class BasePropArt
             BaseProp.Vehicle => 4,
             BaseProp.GarrisonBanner => 4,
             BaseProp.Bunk => 3,
+            BaseProp.Workbench => 3,
             _ => 1,
         };
 
@@ -174,6 +175,7 @@ public static partial class BasePropArt
                 c.Rect(18, h - 34, 8, 6, new Color(0.9f, 0.8f, 0.45f));
                 c.Rect(2, 2, w - 4, h - 34, woodDark.Darkened(0.2f));
                 Pegs(c, 4, 4, w - 8, h - 38);
+                BenchTierParts(c, w, h, stage);
                 break;
             case BaseProp.RepairRack:
                 Frame(c, 2, 4, w - 4, h - 4);

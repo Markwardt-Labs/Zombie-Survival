@@ -77,29 +77,37 @@ public class WorldContentTests(Node testScene) : TestClass(testScene)
     {
         HashSet<string> features = [];
         HashSet<string> roofs = [];
-        foreach (BuildingKind kind in Enum.GetValues<BuildingKind>().Where(k => !Landmarks.Is(k)))
+        object gate = new();
+        List<(BuildingKind Kind, int Seed)> specs = [.. Enum.GetValues<BuildingKind>().Where(k => !Landmarks.Is(k)).SelectMany(k => Enumerable.Range(1, 119).Select(seed => (k, seed)))];
+        Parallel.ForEach(specs, entry =>
         {
+            (BuildingKind kind, int seed) = entry;
             Vector2I range = FacadePainter.WidthRange(kind);
-            for (int seed = 1; seed < 120; seed++)
+            FacadeSpec spec = new() { Kind = kind, Seed = seed * 31, Width = seed % 2 == 0 ? range.X : range.Y, District = (District)(seed % 8), Ruin = seed % 4 };
+            FacadeContext f = FacadePainter.Compose(spec);
+            lock (gate)
             {
-                FacadeSpec spec = new() { Kind = kind, Seed = seed * 31, Width = seed % 2 == 0 ? range.X : range.Y, District = (District)(seed % 8), Ruin = seed % 4 };
-                FacadeContext f = FacadePainter.Compose(spec);
                 features.UnionWith(f.Features);
-                foreach (RoofItem item in f.RoofItems.Where(i => i.Name is "RoofGarden" or "WaterTank" or "Antenna" or "Lookout"))
+            }
+
+            foreach (RoofItem item in f.RoofItems.Where(i => i.Name is "RoofGarden" or "WaterTank" or "Antenna" or "Lookout"))
+            {
+                lock (gate)
                 {
                     roofs.Add(item.Name);
-                    if (!item.Measured)
-                    {
-                        continue;
-                    }
+                }
 
-                    for (int x = item.X; x < item.X + item.Width; x++)
-                    {
-                        Math.Abs(item.Bottom - f.Roof.TopAt(x)).ShouldBeLessThanOrEqualTo(1, $"{kind} {seed} {item.Name} column {x}");
-                    }
+                if (!item.Measured)
+                {
+                    continue;
+                }
+
+                for (int x = item.X; x < item.X + item.Width; x++)
+                {
+                    Math.Abs(item.Bottom - f.Roof.TopAt(x)).ShouldBeLessThanOrEqualTo(1, $"{kind} {seed} {item.Name} column {x}");
                 }
             }
-        }
+        });
 
         foreach (string name in new[] { "notice", "search", "tape", "aircon", "dish", "sandbags", "ghostsign", "washing" })
         {

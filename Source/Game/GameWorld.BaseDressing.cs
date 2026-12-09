@@ -79,6 +79,15 @@ public partial class GameWorld
     /// <summary>Gets whether the electric fence has power: always, but dead in a power outage unless the base has a generator.</summary>
     public bool BaseFencePowered => WorldEventPlan.FencePowered(eventKind, Campaign.HasProject(BaseProjects.Generator));
 
+    /// <summary>Gets the chalk marks on the tally slate for the days survived, the same on every machine.</summary>
+    public int TallyDayMarks => BaseTally.DayMarks(DayNumber);
+
+    /// <summary>Gets the chalk marks on the tally slate for the zombies put down, read from the shared counter.</summary>
+    public int TallyKillMarks => BaseTally.KillMarks(Campaign.Stats.GetValueOrDefault(PlayStat.Kills));
+
+    /// <summary>Gets how many notes are pinned on the cork board: one for each different note the players have read.</summary>
+    public int PinnedNotes => BaseTally.Pins(Campaign.Stats.GetValueOrDefault(PlayStat.Notes));
+
     /// <summary>Returns the look stage a base prop shows now.</summary>
     public int BaseStageOf(BaseSpot spot)
         => spot.Prop switch
@@ -97,6 +106,7 @@ public partial class GameWorld
             BaseProp.BeaconCable => Campaign.HasProject(BaseProjects.Generator) && Campaign.HasProject(BaseProjects.BeaconTower) ? 1 : 0,
             BaseProp.Cot => spot.Variant == 0 && Players.Values.Any(p => p.Zone == spot.Zone && p.Health < MaxHealthNow) ? 1 : 0,
             BaseProp.GarrisonBanner => Math.Clamp(GarrisonRules.Rank(true, Progress.Raids) / 2, 0, 3),
+            BaseProp.Workbench => BaseTally.BenchTier(Campaign.Projects),
             _ => 0,
         };
 

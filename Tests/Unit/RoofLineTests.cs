@@ -148,22 +148,23 @@ public class RoofLineTests(Node testScene) : TestClass(testScene)
     [Test]
     public void EveryRoofItemOfEveryFacadeStandsOnTheMeasuredRoofLineAndNothingFloats()
     {
-        List<string> bad = [];
+        // The facades are composed side by side on the thread pool; nothing they read changes.
+        System.Collections.Concurrent.ConcurrentBag<string> found = [];
+        System.Collections.Concurrent.ConcurrentDictionary<string, byte> names = [];
         int items = 0;
         int measured = 0;
-        HashSet<string> names = [];
-        foreach (FacadeSpec spec in Specs())
+        Parallel.ForEach(Specs().ToList(), spec =>
         {
             FacadeContext f = FacadePainter.Compose(spec);
             string who = $"{spec.Kind} {FacadeStyles.Of(spec.Kind, spec.Seed, spec.District)} seed {spec.Seed} ruin {spec.Ruin} width {spec.Width} district {(int)spec.District!}";
             foreach (RoofItem item in f.RoofItems)
             {
-                items++;
-                names.Add(item.Name);
+                Interlocked.Increment(ref items);
+                names[item.Name] = 0;
                 bool slope = item.Name.EndsWith("OnSlope", StringComparison.Ordinal);
                 if (item.Bottom >= f.H || item.Top < 0)
                 {
-                    bad.Add($"{who}: {item.Name} outside the picture");
+                    found.Add($"{who}: {item.Name} outside the picture");
                 }
 
                 if (!item.Measured)
@@ -171,13 +172,13 @@ public class RoofLineTests(Node testScene) : TestClass(testScene)
                     continue;
                 }
 
-                measured++;
+                Interlocked.Increment(ref measured);
                 for (int x = item.X; x < item.X + item.Width; x++)
                 {
                     int top = f.Roof.TopAt(x);
                     if (top == RoofLine.None || (slope ? item.Bottom < top - 1 : Math.Abs(item.Bottom - top) > 1))
                     {
-                        bad.Add($"{who}: {item.Name} feet row {item.Bottom} over column {x} whose roof is at {top}");
+                        found.Add($"{who}: {item.Name} feet row {item.Bottom} over column {x} whose roof is at {top}");
                         break;
                     }
                 }
@@ -187,13 +188,14 @@ public class RoofLineTests(Node testScene) : TestClass(testScene)
             bool apart = spec.Kind is BuildingKind.Foundry or BuildingKind.PowerPlant or BuildingKind.ConstructionYard;
             foreach (Rect2I piece in apart ? [] : Floating(f.C))
             {
-                bad.Add($"{who}: floating piece {piece} of {f.W}x{f.H}");
+                found.Add($"{who}: floating piece {piece} of {f.W}x{f.H}");
             }
-        }
+        });
 
+        List<string> bad = [.. found.Order(StringComparer.Ordinal)];
         items.ShouldBeGreaterThan(200);
         measured.ShouldBeGreaterThan(100);
-        names.Count.ShouldBeGreaterThan(14, string.Join(", ", names));
+        names.Count.ShouldBeGreaterThan(14, string.Join(", ", names.Keys));
         bad.Count.ShouldBe(0, $"{bad.Count} of {items}: {string.Join("; ", bad.Take(14))}");
     }
 

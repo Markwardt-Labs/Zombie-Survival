@@ -73,9 +73,10 @@ public class StreetSetPieceTests(Node testScene) : TestClass(testScene)
     {
         int[] all = [.. Enumerable.Range(1, 12), 4, 15, 12345];
         string[] misses = new string[all.Length];
+        CityMap[] cities = TestCities.Get(all);
         Parallel.For(0, all.Length, i =>
         {
-            CityMap city = CityMap.Generate(all[i]);
+            CityMap city = cities[i];
             misses[i] = string.Join(", ", city.Zones.Where(z => z.Kind == ZoneKind.Street && z.StreetIndex >= 0 && z.SetPieces.Count == 0).Select(z => $"{z.District} street {z.Id} (width {z.Width})"));
         });
 
@@ -86,8 +87,9 @@ public class StreetSetPieceTests(Node testScene) : TestClass(testScene)
     [Test]
     public void SetPiecePlacementRepeatsForTheSameSeed()
     {
-        CityMap a = CityMap.Generate(15);
+        Task<CityMap> first = Task.Run(() => CityMap.Generate(15));
         CityMap b = CityMap.Generate(15);
+        CityMap a = first.GetAwaiter().GetResult();
         foreach (ZoneInfo zone in a.Zones.Where(z => z.Kind == ZoneKind.Street))
         {
             ZoneInfo other = b.Zones[zone.Id];

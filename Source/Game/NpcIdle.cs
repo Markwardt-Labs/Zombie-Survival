@@ -41,11 +41,18 @@ public sealed class NpcIdle
         ZoneInfo info = world.City.Zones[zone];
         if (context.Indoors)
         {
-            bed = NpcIdleRules.FindBed(info.Props.Select(p => (p.Def.Id, p.X, p.FootY)), post);
+            bed = BedIn(info, post);
             wall = NpcIdleRules.WallSide(post.X, info.Floor.Position.X, info.Floor.End.X);
         }
 
         this.context = context with { Bed = context.Indoors && bed != null, Wall = context.Indoors && wall != 0 };
+    }
+
+    /// <summary>Returns the bed a person at a post lies on: the nearest one of the same section of the room, so a sleeper never lies in a section behind a wall.</summary>
+    public static (Vector2 Foot, string Id)? BedIn(ZoneInfo info, Vector2 post)
+    {
+        RoomSection? own = info.SectionAt(post.X, post.Y);
+        return NpcIdleRules.FindBed(info.Props.Where(p => info.SectionAt(p.X, p.FootY) == own).Select(p => (p.Def.Id, p.X, p.FootY)), post);
     }
 
     /// <summary>Gets or sets a pose to hold whatever the rules say, for automated runs; null leaves the choice to the rules.</summary>

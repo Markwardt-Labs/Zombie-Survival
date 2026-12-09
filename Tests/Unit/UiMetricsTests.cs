@@ -135,12 +135,10 @@ public class UiMetricsTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void TheCharacterEditorPicksItsLayoutFromTheRoomItHas()
+    public void TheCharacterEditorStacksItsColorsOnlyOnANarrowPage()
     {
-        CharacterEditor.LayoutFor(1000f).ShouldBe((false, false));
-        CharacterEditor.LayoutFor(560f).ShouldBe((true, false));
-        CharacterEditor.LayoutFor(432f).ShouldBe((true, true));
-        CharacterEditor.LayoutFor(ModalPanel.ContentRoom(new Vector2(640f, 360f))).Compact.ShouldBeTrue();
-        CharacterEditor.LayoutFor(ModalPanel.ContentRoom(new Vector2(1280f, 540f))).ShouldBe((false, false));
+        CharacterEditor.StacksIn(0f).ShouldBeFalse("a panel that scales to fit has no width limit");
+        CharacterEditor.StacksIn(CharacterEditor.FullWidth).ShouldBeFalse();
+        CharacterEditor.StacksIn(CharacterEditor.FullWidth - 1f).ShouldBeTrue();
     }
 }

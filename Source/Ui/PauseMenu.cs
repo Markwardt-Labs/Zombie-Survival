@@ -31,6 +31,8 @@ public sealed partial class PauseMenu : Control
 
     private bool confirming;
 
+    private bool hosting;
+
     private bool placed;
 
     private float savedFor;
@@ -80,6 +82,9 @@ public sealed partial class PauseMenu : Control
     /// <summary>Gets whether the leave confirmation is showing.</summary>
     public bool Confirming => confirming;
 
+    /// <summary>Gets whether the view that lets others join is showing.</summary>
+    public bool Hosting => hosting;
+
     /// <summary>Gets whether the key reminder is showing beside the buttons.</summary>
     public bool HintsShown => hints.Visible;
 
@@ -104,10 +109,10 @@ public sealed partial class PauseMenu : Control
     /// <summary>Gets how many pixels taller the frame wants to be than the interface allows, or zero.</summary>
     public float Overflow => Math.Max(0f, (frame.GetCombinedMinimumSize().Y * frame.Scale.Y) - (Size.Y - (PauseLayout.Margin * 2f)));
 
-    /// <summary>Steps back from the leave confirmation to the buttons. Returns false when there was nothing to step back from.</summary>
+    /// <summary>Steps back from the leave confirmation or the join view to the buttons. Returns false when there was nothing to step back from.</summary>
     public bool Back()
     {
-        if (!confirming)
+        if (!confirming && !hosting)
         {
             return false;
         }
@@ -133,6 +138,10 @@ public sealed partial class PauseMenu : Control
         appliedKey = int.MinValue;
     }
 
+    /// <summary>Opens the view that lets other players join this game, as its button does.</summary>
+    public void ShowHosting()
+        => ShowHosting(string.Empty);
+
     public override void _Ready()
     {
         UiKit.FadeIn(this);
@@ -145,7 +154,7 @@ public sealed partial class PauseMenu : Control
         Vector2 withHints = Measure(true);
         Vector2 without = Measure(false);
         (bool wantHints, float scale) = PauseLayout.Choose(logical, withHints, without);
-        wantHints &= !confirming && GameSettings.Current.ShowKeyHints;
+        wantHints &= !confirming && !hosting && GameSettings.Current.ShowKeyHints;
         if (!wantHints)
         {
             scale = UiScale.PanelScale(without, logical, 1f, PauseLayout.Margin * 2f);
@@ -203,7 +212,7 @@ public sealed partial class PauseMenu : Control
     private Vector2 Measure(bool withHints)
     {
         bool before = hints.Visible;
-        hints.Visible = withHints && GameSettings.Current.ShowKeyHints && !confirming;
+        hints.Visible = withHints && GameSettings.Current.ShowKeyHints && !confirming && !hosting;
         Vector2 size = frame.GetCombinedMinimumSize();
         hints.Visible = before;
         return size;
@@ -258,11 +267,13 @@ public sealed partial class PauseMenu : Control
     private void ShowButtons()
     {
         confirming = false;
+        hosting = false;
         ClearButtons();
         AddButton("Resume", close);
         if (world.IsHost)
         {
             save = AddButton(PauseLayout.SaveLabel(false), Save);
+            AddButton("Let others join", ShowHosting);
         }
 
         AddButton("Character", () => choose("Character"));
@@ -274,6 +285,66 @@ public sealed partial class PauseMenu : Control
         {
             FocusFirst();
         }
+    }
+
+    // The port field and the open button, or where to join and the button that closes the game again.
+    private void ShowHosting(string problem)
+    {
+        if (!world.IsHost)
+        {
+            return;
+        }
+
+        hosting = true;
+        ClearButtons();
+        buttons.AddChild(UiKit.Label("Let others join", 15, MenuTheme.Brass, true, HorizontalAlignment.Center));
+        bool open = world.AcceptingJoins;
+        string text = open ? PauseLayout.JoinText(world.HostPort, IP.GetLocalAddresses(), world.Multiplayer.GetPeers().Length) : problem.Length > 0 ? problem : "Others on your network can join this game while you play.";
+        Label info = MenuTheme.Paragraph(text, 12, problem.Length > 0 && !open ? MenuTheme.Blood.Lightened(0.3f) : MenuTheme.Muted);
+        info.HorizontalAlignment = HorizontalAlignment.Center;
+        info.CustomMinimumSize = new Vector2(buttonWidth, 0f);
+        buttons.AddChild(info);
+        Button first;
+        if (open)
+        {
+            first = AddButton("Stop new joins", () =>
+            {
+                world.StopJoining();
+                ShowHosting(string.Empty);
+            });
+        }
+        else
+        {
+            LineEdit? port = null;
+            if (world.HostPort == 0)
+            {
+                HBoxContainer line = new() { Alignment = BoxContainer.AlignmentMode.Center };
+                line.AddChild(UiKit.Label("Port", 12, MenuTheme.Muted));
+                port = new LineEdit { Text = GameSettings.Current.Port.ToString(System.Globalization.CultureInfo.InvariantCulture), MaxLength = 5, CustomMinimumSize = new Vector2(70f, 22f) };
+                line.AddChild(port);
+                buttons.AddChild(line);
+            }
+
+            first = AddButton("Open to others", () => Open(port?.Text));
+        }
+
+        AddButton("Back", () => Back());
+        first.CallDeferred(Control.MethodName.GrabFocus);
+        appliedKey = int.MinValue;
+    }
+
+    private void Open(string? typed)
+    {
+        GameSettings settings = GameSettings.Current;
+        int port = typed == null ? world.HostPort : PauseLayout.PortOf(typed, settings.Port);
+        bool opened = world.AllowJoining(port);
+        if (opened && typed != null)
+        {
+            settings.Port = port;
+            settings.Save();
+        }
+
+        ShowHosting(opened ? string.Empty : $"Port {port} cannot be used. Try another.");
     }
 
     private Button AddButton(string text, Action action, bool risky = false)

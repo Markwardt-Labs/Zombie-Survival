@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The appearance editor inside the menu: the character editor with a live preview, and Apply and Cancel. Nothing reaches the character until Apply; then the sprite changes at once, the choice is saved in the settings like the main menu's and the other players are told.</summary>
+/// <summary>The appearance editor inside the menu: the character editor with a live preview, and Apply and Cancel. Nothing reaches the character until Apply; then the sprite changes at once, the game's save keeps the choice and the other players are told.</summary>
 public sealed class AppearancePage(MenuContext context, Action done) : MenuPage(context)
 {
     private readonly AppearanceDraft draft = new(context.World.Local.Look);
@@ -41,14 +41,14 @@ public sealed class AppearancePage(MenuContext context, Action done) : MenuPage(
     {
         VBoxContainer page = Stack(6);
         page.AddChild(MenuTheme.SectionHeader("Change appearance"));
-        editor = new CharacterEditor(draft.Current, null, look =>
+        editor = new CharacterEditor(draft.Current, look =>
         {
             draft.Set(look);
             if (apply != null && GodotObject.IsInstanceValid(apply))
             {
                 apply.Disabled = !draft.Dirty;
             }
-        }, null, null, "Done", true);
+        }, stacked: CharacterEditor.StacksIn(MenuMetrics.PageWidth));
         ScrollContainer scroll = Scroller("editor", editor);
         page.AddChild(scroll);
         HBoxContainer buttons = Row(8);

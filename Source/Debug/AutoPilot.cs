@@ -358,6 +358,12 @@ public sealed partial class AutoPilot : Node
             return;
         }
 
+        if (scenario == "newgame")
+        {
+            await NewGameFlow();
+            return;
+        }
+
         GameWorld world = await Start();
         switch (scenario)
         {
@@ -1197,7 +1203,7 @@ public sealed partial class AutoPilot : Node
         world.DebugSpawn(4, ZombieKind.Walker, 70, true);
         await Wait(1.5);
         Shot("looks_world");
-        GD.Print($"look now {world.Local.Look.Encode()} saved {GameSettings.Current.Look}");
+        GD.Print($"look now {world.Local.Look.Encode()}");
     }
 
     private async Task CharacterScenario()
@@ -1211,7 +1217,6 @@ public sealed partial class AutoPilot : Node
         await Wait(0.5);
         Shot("character_male");
         editor.Apply(new SurvivorLook { Shirt = 1, HairStyle = 1, Skin = 1 });
-        editor.Preview.Loop(AnimClip.Idle);
         await Wait(0.4);
         Shot("character_same_male");
         editor.Apply(new SurvivorLook { Shirt = 1, HairStyle = 1, Skin = 1, Female = true });
@@ -1221,9 +1226,8 @@ public sealed partial class AutoPilot : Node
         await Wait(0.5);
         Shot("character_female");
         editor.Apply(editor.Look with { HairStyle = 7, Headwear = 0, Shirt = 1, HairColor = 2 });
-        editor.Preview.Loop(AnimClip.Walk);
         await Wait(0.5);
-        Shot("character_female_walk");
+        Shot("character_female_hair");
     }
 
     private async Task Rooms(GameWorld world)

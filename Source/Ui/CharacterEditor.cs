@@ -1,79 +1,57 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Character creation and customization: a live preview next to the choices of body, skin, hair, headwear and clothes.</summary>
+/// <summary>Character creation and customization in one compact block: the figure standing still next to the choices of body, hair and gear and the color swatches.</summary>
 public sealed partial class CharacterEditor : BoxContainer
 {
-    /// <summary>The content width below which the editor uses its smaller layout, which is a little less than the full layout needs.</summary>
-    public static readonly float CompactBelow = 690f;
+    /// <summary>The content width under which the color swatches go below the other choices instead of beside them.</summary>
+    public static readonly float FullWidth = 450f;
 
-    /// <summary>The content width below which the smaller layout also stacks the preview above the choices.</summary>
-    public static readonly float NarrowBelow = 460f;
+    private static readonly int swatchesPerRow = 12;
 
     private readonly Action<SurvivorLook> changed;
 
-    private readonly Action? done;
+    private readonly VBoxContainer choices = new();
 
-    private readonly string doneText;
-
-    private readonly bool compact;
-
-    private readonly VBoxContainer options = new();
+    private readonly VBoxContainer colors = new();
 
     private readonly CharacterPreview preview;
 
     private SurvivorLook look;
 
-    public CharacterEditor(SurvivorLook look, string? name, Action<SurvivorLook> changed, Action<string>? nameChanged = null, Action? done = null, string doneText = "Done", bool compact = false)
+    /// <summary>Creates the editor. With a name and <paramref name="nameChanged"/> it also holds the name field; <paramref name="stacked"/> puts the colors under the choices for a narrow page.</summary>
+    public CharacterEditor(SurvivorLook look, Action<SurvivorLook> changed, string? name = null, Action<string>? nameChanged = null, bool stacked = false)
     {
-        this.compact = compact;
         this.look = look;
         this.changed = changed;
-        this.done = done;
-        this.doneText = doneText;
-        AddThemeConstantOverride("separation", 12);
-        bool narrow = compact && MenuMetrics.Compact;
-        Vertical = narrow;
-        BoxContainer left = narrow ? new HBoxContainer() : new VBoxContainer();
-        left.AddThemeConstantOverride("separation", 4);
-        preview = new CharacterPreview(look, narrow ? 1.6f : compact ? 2.1f : 3.2f) { SizeFlagsVertical = SizeFlags.ShrinkBegin };
-        left.AddChild(preview);
-        GridContainer motions = new() { Columns = narrow ? 2 : compact ? 3 : 6, SizeFlagsVertical = narrow ? SizeFlags.ShrinkCenter : SizeFlags.Fill };
-        motions.AddThemeConstantOverride("h_separation", 3);
-        motions.AddThemeConstantOverride("v_separation", 3);
-        motions.AddChild(UiKit.Button("Idle", () => preview.Loop(AnimClip.Idle), 0, 22));
-        motions.AddChild(UiKit.Button("Walk", () => preview.Loop(AnimClip.Walk), 0, 22));
-        motions.AddChild(UiKit.Button("Sprint", () => preview.Loop(AnimClip.Run), 0, 22));
-        motions.AddChild(UiKit.Button("Search", () => preview.Loop(AnimClip.Search), 0, 22));
-        motions.AddChild(UiKit.Button("Swing", preview.Swing, 0, 22));
-        motions.AddChild(UiKit.Button("Turn", () =>
-        {
-            preview.AutoTurn = false;
-            preview.Turn();
-        }, 0, 22));
-        left.AddChild(motions);
-        AddChild(left);
-        options.AddThemeConstantOverride("separation", 3);
-        options.CustomMinimumSize = new Vector2(compact ? 0 : 300, 0);
-        VBoxContainer right = new();
-        right.AddThemeConstantOverride("separation", 3);
+        AddThemeConstantOverride("separation", 8);
+        VBoxContainer figure = new();
+        figure.AddThemeConstantOverride("separation", 4);
+        preview = new CharacterPreview(look, 1.4f) { AutoTurn = false, SizeFlagsHorizontal = SizeFlags.ShrinkCenter };
+        figure.AddChild(preview);
         if (name != null && nameChanged != null)
         {
-            HBoxContainer row = new();
-            row.AddChild(Caption("Name"));
-            LineEdit edit = new() { Text = name, CustomMinimumSize = new Vector2(220, 24), MaxLength = 24 };
+            figure.AddChild(UiKit.Label("Name", 10, UiKit.Muted, false, HorizontalAlignment.Center));
+            LineEdit edit = new() { Text = name, CustomMinimumSize = new Vector2(84, 22), MaxLength = 24, Alignment = HorizontalAlignment.Center };
+            edit.AddThemeFontSizeOverride("font_size", 12);
             edit.TextChanged += nameChanged.Invoke;
-            row.AddChild(edit);
-            right.AddChild(row);
+            figure.AddChild(edit);
         }
 
-        right.AddChild(options);
-        AddChild(right);
+        figure.AddChild(UiKit.Button("Randomize", () => Apply(SurvivorLook.Random(new SeededRandom((int)(Time.GetTicksUsec() & 0x7FFFFFFF)))), 84, 22));
+        AddChild(figure);
+        BoxContainer rest = stacked ? new VBoxContainer() : new HBoxContainer();
+        rest.AddThemeConstantOverride("separation", stacked ? 4 : 8);
+        choices.AddThemeConstantOverride("separation", 2);
+        colors.AddThemeConstantOverride("separation", 6);
+        rest.AddChild(choices);
+        rest.AddChild(colors);
+        AddChild(rest);
         Rebuild();
     }
 
-    /// <summary>Returns which layout fits a content width: the compact one (smaller preview and swatches) and, within it, the narrow one that stacks the preview above the choices.</summary>
-    public static (bool Compact, bool Narrow) LayoutFor(float room)
-        => (room < CompactBelow, room < NarrowBelow);
+    /// <summary>Returns whether a content width is too narrow for the colors beside the choices; zero means the width is not limited.</summary>
+    public static bool StacksIn(float room)
+        => room > 0f && room < FullWidth;
 
     /// <summary>Gets the look being edited.</summary>
     public SurvivorLook Look => look;
@@ -81,90 +59,82 @@ public sealed partial class CharacterEditor : BoxContainer
     /// <summary>Gets the preview.</summary>
     public CharacterPreview Preview => preview;
 
-    /// <summary>Applies a change to the look, updating the preview, the choices and the owner.</summary>
+    /// <summary>Applies a change to the look, updating the preview, the choices and the owner. Garments are dropped, since in the game the body slot shows the worn armor.</summary>
     public void Apply(SurvivorLook newLook)
     {
-        look = newLook.Normalized();
+        look = newLook.Normalized() with { Helmet = 0, Vest = 0 };
         preview.SetLook(look);
         changed(look);
         Rebuild();
     }
 
-    private static Label Caption(string text, bool compact = false)
+    private static Label Caption(string text, float width)
     {
-        Label label = UiKit.Label(text, 13);
-        label.CustomMinimumSize = new Vector2(compact ? 58 : 66, 0);
+        Label label = UiKit.Label(text, 12);
+        label.CustomMinimumSize = new Vector2(width, 0);
         return label;
+    }
+
+    private static void Empty(Node box)
+    {
+        foreach (Node child in box.GetChildren())
+        {
+            box.RemoveChild(child);
+            child.QueueFree();
+        }
     }
 
     private void Rebuild()
     {
-        foreach (Node child in options.GetChildren())
-        {
-            options.RemoveChild(child);
-            child.QueueFree();
-        }
-
+        Empty(choices);
+        Empty(colors);
         HBoxContainer body = new();
-        body.AddThemeConstantOverride("separation", 4);
-        body.AddChild(Caption("Body", compact));
+        body.AddThemeConstantOverride("separation", 3);
+        body.AddChild(Caption("Body", 52));
         body.AddChild(Choice("Male", !look.Female, () => Apply(look with { Female = false })));
         body.AddChild(Choice("Female", look.Female, () => Apply(look with { Female = true })));
-        options.AddChild(body);
-        options.AddChild(Swatches("Skin", SurvivorLook.Skins, look.Skin, i => Apply(look with { Skin = i })));
-        options.AddChild(Stepper("Hair", SurvivorLook.HairStyleNames, look.HairStyle, i => Apply(look with { HairStyle = i })));
-        options.AddChild(Swatches("Hair color", SurvivorLook.HairColors, look.HairColor, i => Apply(look with { HairColor = i })));
-        options.AddChild(Stepper("Beard", SurvivorLook.BeardNames, look.Beard, i => Apply(look with { Beard = i })));
-        options.AddChild(Stepper("Headwear", SurvivorLook.HeadwearNames, look.Headwear, i => Apply(look with { Headwear = i, Accessory = i == 0 || look.Accessory == 0 || look.Accessory == SurvivorLook.GlassesAccessory ? look.Accessory : 0 })));
-        options.AddChild(Stepper("Extra", SurvivorLook.ExtraChoices.Select(c => c.Name).ToArray(), SurvivorLook.ExtraIndex(look.Accessory), i =>
+        choices.AddChild(body);
+        choices.AddChild(Stepper("Hair", SurvivorLook.HairStyleNames, look.HairStyle, i => Apply(look with { HairStyle = i })));
+        choices.AddChild(Stepper("Beard", SurvivorLook.BeardNames, look.Beard, i => Apply(look with { Beard = i })));
+        choices.AddChild(Stepper("Headwear", SurvivorLook.HeadwearNames, look.Headwear, i => Apply(look with { Headwear = i, Accessory = i == 0 || look.Accessory == 0 || look.Accessory == SurvivorLook.GlassesAccessory ? look.Accessory : 0 })));
+        choices.AddChild(Stepper("Extra", SurvivorLook.ExtraChoices.Select(c => c.Name).ToArray(), SurvivorLook.ExtraIndex(look.Accessory), i =>
         {
             int accessory = SurvivorLook.ExtraChoices[i].Accessory;
             Apply(look with { Accessory = accessory, Headwear = accessory == 0 || accessory == SurvivorLook.GlassesAccessory ? look.Headwear : 0 });
         }));
-        options.AddChild(Stepper("Pack", SurvivorLook.PackChoices.Select(c => c.Name).ToArray(), SurvivorLook.PackIndex(look.Pack), i => Apply(look with { Pack = SurvivorLook.PackChoices[i].Pack })));
-        options.AddChild(Stepper("Build", SurvivorLook.BuildChoices.Select(c => c.Name).ToArray(), SurvivorLook.BuildIndex(look.Build), i => Apply(look with { Build = SurvivorLook.BuildChoices[i].Build })));
-        options.AddChild(Swatches("Shirt", SurvivorLook.Shirts, look.Shirt, i => Apply(look with { Shirt = i })));
-        options.AddChild(Swatches("Pants", SurvivorLook.Pants, look.Pant, i => Apply(look with { Pant = i })));
-        HBoxContainer buttons = new();
-        buttons.AddThemeConstantOverride("separation", 6);
-        Button randomize = UiKit.Button("Randomize", () => Apply(SurvivorLook.Random(new SeededRandom((int)(Time.GetTicksUsec() & 0x7FFFFFFF)))), 0, 24);
-        randomize.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        buttons.AddChild(randomize);
-        if (done != null)
-        {
-            Button finish = UiKit.Button(doneText, done, 0, 24);
-            finish.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-            buttons.AddChild(finish);
-        }
-
-        options.AddChild(buttons);
+        choices.AddChild(Stepper("Pack", SurvivorLook.PackChoices.Select(c => c.Name).ToArray(), SurvivorLook.PackIndex(look.Pack), i => Apply(look with { Pack = SurvivorLook.PackChoices[i].Pack })));
+        choices.AddChild(Stepper("Build", SurvivorLook.BuildChoices.Select(c => c.Name).ToArray(), SurvivorLook.BuildIndex(look.Build), i => Apply(look with { Build = SurvivorLook.BuildChoices[i].Build })));
+        colors.AddChild(Swatches("Skin", SurvivorLook.Skins, look.Skin, i => Apply(look with { Skin = i })));
+        colors.AddChild(Swatches("Hair", SurvivorLook.HairColors, look.HairColor, i => Apply(look with { HairColor = i })));
+        colors.AddChild(Swatches("Shirt", SurvivorLook.Shirts, look.Shirt, i => Apply(look with { Shirt = i })));
+        colors.AddChild(Swatches("Pants", SurvivorLook.Pants, look.Pant, i => Apply(look with { Pant = i })));
     }
 
     private static Button Choice(string text, bool selected, Action action)
-    {
-        return MenuTheme.Selected(UiKit.Button(text, action, 70, 22), selected);
-    }
+        => MenuTheme.Selected(UiKit.Button(text, action, 56, 20), selected);
 
-    private HBoxContainer Swatches(string label, Color[] colors, int selected, Action<int> pick)
+    private HBoxContainer Swatches(string label, Color[] palette, int selected, Action<int> pick)
     {
         HBoxContainer row = new();
         row.AddThemeConstantOverride("separation", 3);
-        row.AddChild(Caption(label, compact));
-        // The colours wrap onto more lines instead of widening the editor, since there are more than twenty of some.
-        HFlowContainer flow = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        flow.AddThemeConstantOverride("h_separation", 3);
-        flow.AddThemeConstantOverride("v_separation", 3);
-        row.AddChild(flow);
-        for (int i = 0; i < colors.Length; i++)
+        Label caption = Caption(label, 32);
+        caption.SizeFlagsVertical = SizeFlags.ShrinkBegin;
+        row.AddChild(caption);
+        // A fixed number to a row, since there are more than twenty of some colors.
+        GridContainer grid = new() { Columns = swatchesPerRow };
+        grid.AddThemeConstantOverride("h_separation", 2);
+        grid.AddThemeConstantOverride("v_separation", 2);
+        row.AddChild(grid);
+        for (int i = 0; i < palette.Length; i++)
         {
             int index = i;
             bool on = i == selected;
-            Button swatch = new() { CustomMinimumSize = new Vector2(compact ? 18 : 20, compact ? 18 : 20), FocusMode = UiKit.PageFocus(), TooltipText = label };
-            swatch.AddThemeStyleboxOverride("normal", UiKit.Box(colors[i], on ? UiKit.Accent : MenuTheme.Ink, on ? 2 : 1, 0, 0));
-            swatch.AddThemeStyleboxOverride("hover", UiKit.Box(colors[i], UiKit.Accent, 2, 0, 0));
-            swatch.AddThemeStyleboxOverride("pressed", UiKit.Box(colors[i], UiKit.Accent, 2, 0, 0));
+            Button swatch = new() { CustomMinimumSize = new Vector2(11, 13), FocusMode = UiKit.PageFocus(), TooltipText = label };
+            swatch.AddThemeStyleboxOverride("normal", UiKit.Box(palette[i], on ? UiKit.Accent : MenuTheme.Ink, on ? 2 : 1, 0, 0));
+            swatch.AddThemeStyleboxOverride("hover", UiKit.Box(palette[i], UiKit.Accent, 2, 0, 0));
+            swatch.AddThemeStyleboxOverride("pressed", UiKit.Box(palette[i], UiKit.Accent, 2, 0, 0));
             swatch.Pressed += () => pick(index);
-            flow.AddChild(swatch);
+            grid.AddChild(swatch);
         }
 
         return row;
@@ -173,13 +143,13 @@ public sealed partial class CharacterEditor : BoxContainer
     private HBoxContainer Stepper(string label, string[] names, int selected, Action<int> pick)
     {
         HBoxContainer row = new();
-        row.AddThemeConstantOverride("separation", 4);
-        row.AddChild(Caption(label, compact));
-        row.AddChild(UiKit.Button("<", () => pick((selected + names.Length - 1) % names.Length), 24, 22));
-        Label value = UiKit.Label(names[selected], 13, UiKit.Accent, false, HorizontalAlignment.Center);
-        value.CustomMinimumSize = new Vector2(compact ? 74 : 90, 0);
+        row.AddThemeConstantOverride("separation", 3);
+        row.AddChild(Caption(label, 52));
+        row.AddChild(UiKit.Button("<", () => pick((selected + names.Length - 1) % names.Length), 18, 20));
+        Label value = UiKit.Label(names[selected], 12, UiKit.Accent, false, HorizontalAlignment.Center);
+        value.CustomMinimumSize = new Vector2(74, 0);
         row.AddChild(value);
-        row.AddChild(UiKit.Button(">", () => pick((selected + 1) % names.Length), 24, 22));
+        row.AddChild(UiKit.Button(">", () => pick((selected + 1) % names.Length), 18, 20));
         return row;
     }
 }

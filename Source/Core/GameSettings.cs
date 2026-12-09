@@ -74,19 +74,8 @@ public sealed class GameSettings
 
     public int Port { get; set; } = 7777;
 
-    /// <summary>Gets or sets the character look, in the form <see cref="SurvivorLook.Encode"/> writes.</summary>
+    /// <summary>Gets or sets the one character older versions kept for every game, in the form <see cref="SurvivorLook.Encode"/> writes. Characters now belong to their game, so this is only read, for a save that has none of its own.</summary>
     public string Look { get; set; } = new SurvivorLook().Encode();
-
-    /// <summary>Gets or sets whether the player has been through character creation.</summary>
-    public bool CharacterCreated { get; set; }
-
-    /// <summary>Gets the saved character look.</summary>
-    [System.Text.Json.Serialization.JsonIgnore]
-    public SurvivorLook Appearance
-    {
-        get => SurvivorLook.Decode(Look);
-        set => Look = value.Encode();
-    }
 
     /// <summary>Applies volume and window settings to the engine. The saved window size is only applied the first time, so a window the player resized by hand is left alone afterwards.</summary>
     public void Apply()

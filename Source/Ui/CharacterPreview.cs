@@ -7,8 +7,6 @@ public sealed partial class CharacterPreview : Control
 
     private readonly float zoom;
 
-    private AnimClip resting = AnimClip.Idle;
-
     private float turnClock;
 
     private SurvivorLook look;
@@ -28,7 +26,7 @@ public sealed partial class CharacterPreview : Control
         actor.Play(AnimClip.Idle);
     }
 
-    /// <summary>Gets or sets whether the figure turns about by itself every few seconds so the whole outfit can be seen; the Turn button stops it.</summary>
+    /// <summary>Gets or sets whether the figure turns about by itself every few seconds so the whole outfit can be seen; the editor keeps it facing one way.</summary>
     public bool AutoTurn { get; set; } = true;
 
     /// <summary>Gets the weapon held in the preview.</summary>
@@ -47,21 +45,6 @@ public sealed partial class CharacterPreview : Control
         actor.SetFrames(ArtLibrary.Survivor(look, Weapon), 22);
     }
 
-    /// <summary>Loops a clip, such as idle or walk.</summary>
-    public void Loop(AnimClip clip)
-    {
-        resting = clip;
-        actor.Play(clip, true);
-    }
-
-    /// <summary>Plays the attack once, then goes back to the looping clip.</summary>
-    public void Swing()
-        => actor.Play(AnimClip.Attack, true);
-
-    /// <summary>Turns the figure around.</summary>
-    public void Turn()
-        => actor.Face(!actor.FacingRight);
-
     public override void _Process(double delta)
     {
         actor.Step((float)delta);
@@ -70,11 +53,6 @@ public sealed partial class CharacterPreview : Control
         {
             turnClock = 0f;
             actor.Face(!actor.FacingRight);
-        }
-
-        if (actor.Clip == AnimClip.Attack && actor.Finished)
-        {
-            actor.Play(resting, true);
         }
 
         actor.Position = new Vector2(Size.X / 2f, Size.Y - (6f * zoom));

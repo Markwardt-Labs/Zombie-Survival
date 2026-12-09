@@ -1,10 +1,10 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The main menu: Continue, Start, Load, Join, Settings and Quit.</summary>
+/// <summary>The main menu: Continue, Start, Load, Join, Settings and Quit. A character belongs to its game, so it is chosen in the Start and Join panels.</summary>
 public sealed partial class MainMenu : Control
 {
     /// <summary>The size of the title and button column, which shrinks to fit when a large interface size leaves less than that much room.</summary>
-    private static readonly Vector2 menuBlock = new(200f, 336f);
+    private static readonly Vector2 menuBlock = new(200f, 306f);
 
     private readonly Boot boot;
 
@@ -28,10 +28,6 @@ public sealed partial class MainMenu : Control
 
     private string startName;
 
-    private string startSeed = string.Empty;
-
-    private bool startOpen;
-
     private string startPort;
 
     private SurvivorLook look;
@@ -44,7 +40,8 @@ public sealed partial class MainMenu : Control
         GameSettings settings = GameSettings.Current;
         startName = settings.PlayerName;
         startPort = settings.Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        look = settings.Appearance;
+        // Every new game gets a character of its own, so the panel starts from a fresh one.
+        look = new AppearanceDraft(SurvivorLook.Random(new SeededRandom((int)(Time.GetTicksUsec() & 0x7FFFFFFF)))).Current;
         ArtLibrary.PrepareSurvivor(look, WeaponStyle.None);
         joinAddress = settings.LastAddress;
         using (StartupTrace.Begin("UiKit.Theme"))
@@ -88,7 +85,6 @@ public sealed partial class MainMenu : Control
         loadButton.Disabled = true;
         column.AddChild(loadButton);
         column.AddChild(UiKit.Button("Join", OpenJoin, 150, 26));
-        column.AddChild(UiKit.Button("Character", () => OpenCharacter(CloseDialog, false), 150, 26));
         column.AddChild(UiKit.Button("Settings", () => Open(new ModalPanel("Settings", _ => SettingsForm.Build(), CloseDialog)), 150, 26));
         column.AddChild(UiKit.Button("Quit", () => GetTree().Quit(), 150, 26));
         foreach (Button each in column.GetChildren().OfType<Button>())
@@ -156,131 +152,59 @@ public sealed partial class MainMenu : Control
     private void BeginLoad(string slot, SaveData data)
     {
         GameSettings settings = GameSettings.Current;
+        // The character and the name are the ones of this game. The shared look is what a save from before that was played with.
         boot.StartGame(new GameSession
         {
             Mode = SessionMode.Host,
-            PlayerName = settings.PlayerName,
+            PlayerName = data.Name.Length > 0 ? data.Name : settings.PlayerName,
             Seed = data.Seed,
             Save = data,
             SlotName = slot,
             OpenToNetwork = false,
-            Look = look,
+            Look = SurvivorLook.Decode(data.Players.GetValueOrDefault(data.Name)?.Look ?? settings.Look),
         });
     }
 
     private void OpenStart()
-    {
-        if (!GameSettings.Current.CharacterCreated)
-        {
-            OpenCharacter(OpenStart, true);
-            return;
-        }
+        => Open(new ModalPanel("Start", BuildStart, CloseDialog, true));
 
-        Open(new ModalPanel("Start", BuildStart, CloseDialog));
-    }
+    private CharacterEditor BuildCharacter()
+        => new(look, chosen => look = chosen, startName, value => startName = value);
 
-    private void OpenCharacter(Action back, bool creating)
-    {
-        Open(new ModalPanel(creating ? "Create your character" : "Character", _ => BuildCharacter(back, creating), back));
-    }
-
-    private Control BuildCharacter(Action back, bool creating)
-    {
-        // The editor is 672 wide at full size and has two smaller layouts for a small interface, like the character page in the game menu.
-        (bool compact, bool narrow) = CharacterEditor.LayoutFor(ModalPanel.ContentRoom());
-        bool previous = MenuMetrics.Compact;
-        MenuMetrics.Compact = narrow;
-        try
-        {
-            return new CharacterEditor(look, startName, ChooseLook, value => startName = value, () =>
-            {
-                CommitCharacter();
-                back();
-            }, creating ? "Continue" : "Done", compact);
-        }
-        finally
-        {
-            MenuMetrics.Compact = previous;
-        }
-    }
-
-    private void ChooseLook(SurvivorLook chosen)
-    {
-        look = chosen;
-        CommitCharacter();
-    }
-
-    private void CommitCharacter()
-    {
-        GameSettings settings = GameSettings.Current;
-        settings.Appearance = look;
-        settings.CharacterCreated = true;
-        string name = startName.Trim();
-        settings.PlayerName = name.Length == 0 ? "Survivor" : name;
-        settings.Save();
-    }
-
-    private void AddCharacterRow(VBoxContainer box, Action reopen)
-    {
-        HBoxContainer row = new();
-        row.AddThemeConstantOverride("separation", 10);
-        row.AddChild(new CharacterPreview(look, 1.3f));
-        VBoxContainer text = new() { SizeFlagsVertical = SizeFlags.ShrinkCenter };
-        text.AddThemeConstantOverride("separation", 4);
-        text.AddChild(UiKit.Label($"{(look.Female ? "Female" : "Male")}, {SurvivorLook.HairStyleNames[look.HairStyle].ToLowerInvariant()} hair", 13, UiKit.Accent));
-        text.AddChild(UiKit.Button("Customize", () => OpenCharacter(reopen, false), 110, 24));
-        row.AddChild(text);
-        box.AddChild(row);
-    }
+    private string ChosenName()
+        => startName.Trim().Length == 0 ? "Survivor" : startName.Trim();
 
     private Control BuildStart(ModalPanel panel)
     {
-        VBoxContainer box = new() { CustomMinimumSize = new Vector2(320, 0) };
-        box.AddThemeConstantOverride("separation", 7);
-        LineEdit name = Field(box, "Name", startName, value => startName = value);
-        _ = name;
-        Field(box, "Seed", startSeed, value => startSeed = value, "random");
-        AddDifficultyRow(box);
-        AddCharacterRow(box, OpenStart);
-        CheckBox open = new() { Text = "Allow others to join", ButtonPressed = startOpen, FocusMode = FocusModeEnum.All };
-        open.AddThemeFontSizeOverride("font_size", 13);
-        open.Toggled += pressed => startOpen = pressed;
-        box.AddChild(open);
-        Field(box, "Port", startPort, value => startPort = value);
-        box.AddChild(UiKit.Button("Begin", BeginStart, 0, 28));
+        VBoxContainer box = new();
+        box.AddThemeConstantOverride("separation", 4);
+        box.AddChild(BuildCharacter());
+        box.AddChild(new HSeparator());
+        AddDifficultyRow(box, UiKit.Button("Begin", BeginStart, 88, 24));
         return box;
     }
 
-    private static LineEdit Field(VBoxContainer box, string label, string value, Action<string> changed, string placeholder = "")
+    private static void Field(HBoxContainer row, string label, string value, float width, Action<string> changed)
     {
-        HBoxContainer row = new();
-        Label text = UiKit.Label(label, 13);
-        text.CustomMinimumSize = new Vector2(70, 0);
-        row.AddChild(text);
-        LineEdit edit = new() { Text = value, PlaceholderText = placeholder, CustomMinimumSize = new Vector2(230, 24), MaxLength = 40 };
+        row.AddChild(UiKit.Label(label, 12));
+        LineEdit edit = new() { Text = value, CustomMinimumSize = new Vector2(width, 22), MaxLength = 40 };
+        edit.AddThemeFontSizeOverride("font_size", 12);
         edit.TextChanged += changed.Invoke;
         row.AddChild(edit);
-        box.AddChild(row);
-        return edit;
     }
 
     private void BeginStart()
     {
         GameSettings settings = GameSettings.Current;
-        string name = startName.Trim().Length == 0 ? "Survivor" : startName.Trim();
-        int port = int.TryParse(startPort, out int parsed) && parsed is > 1023 and < 65536 ? parsed : 7777;
-        int seed = int.TryParse(startSeed, out int s) ? s : startSeed.Length > 0 ? startSeed.GetHashCode(StringComparison.Ordinal) & 0x7FFFFFFF : 0;
+        string name = ChosenName();
         settings.PlayerName = name;
-        settings.Port = port;
         settings.Save();
         boot.StartGame(new GameSession
         {
             Mode = SessionMode.Host,
             PlayerName = name,
-            Seed = seed,
             Difficulty = startDifficulty,
-            OpenToNetwork = startOpen,
-            Port = port,
+            Port = settings.Port,
             Look = look,
         });
     }
@@ -326,24 +250,29 @@ public sealed partial class MainMenu : Control
     }
 
     private void OpenJoin()
-        => Open(new ModalPanel("Join", BuildJoin, CloseDialog));
+        => Open(new ModalPanel("Join", BuildJoin, CloseDialog, true));
 
     private Control BuildJoin(ModalPanel panel)
     {
-        VBoxContainer box = new() { CustomMinimumSize = new Vector2(320, 0) };
-        box.AddThemeConstantOverride("separation", 7);
-        Field(box, "Name", startName, value => startName = value);
-        Field(box, "Address", joinAddress, value => joinAddress = value);
-        AddCharacterRow(box, OpenJoin);
-        Field(box, "Port", startPort, value => startPort = value);
-        box.AddChild(UiKit.Button("Connect", BeginJoin, 0, 28));
+        VBoxContainer box = new();
+        box.AddThemeConstantOverride("separation", 4);
+        box.AddChild(BuildCharacter());
+        box.AddChild(new HSeparator());
+        HBoxContainer row = new();
+        row.AddThemeConstantOverride("separation", 6);
+        Field(row, "Address", joinAddress, 150, value => joinAddress = value);
+        Field(row, "Port", startPort, 54, value => startPort = value);
+        row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        row.AddChild(UiKit.Button("Connect", BeginJoin, 88, 24));
+        box.AddChild(row);
+        box.AddChild(UiKit.Label("A game that already knows your name keeps the character you had in it.", 10, UiKit.Muted));
         return box;
     }
 
     private void BeginJoin()
     {
         GameSettings settings = GameSettings.Current;
-        string name = startName.Trim().Length == 0 ? "Survivor" : startName.Trim();
+        string name = ChosenName();
         int port = int.TryParse(startPort, out int parsed) && parsed is > 1023 and < 65536 ? parsed : 7777;
         settings.PlayerName = name;
         settings.Port = port;

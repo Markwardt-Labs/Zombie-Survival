@@ -21,7 +21,7 @@ public partial class AutoPilot
         GD.Print($"shot {prefix} x{snaps.Count}");
     }
 
-    /// <summary>Runs one part of the screens review (`--part=load|fade|character|keys`): the frames from a new game's first loading frame to the first game frame, the frames of a door fade, the character form and the key binding list.</summary>
+    /// <summary>Runs one part of the screens review (`--part=load|fade|character|keys`): the frames from a new game's first loading frame to the first game frame, the frames of a door fade, the Start panel with its character editor and the key binding list.</summary>
     private async Task Screens()
     {
         string part = arguments.GetValueOrDefault("part", "load");

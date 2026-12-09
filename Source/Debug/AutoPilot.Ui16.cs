@@ -55,7 +55,7 @@ public partial class AutoPilot
         GD.Print(fails == 0 ? "ui16: ok" : $"ui16: {fails} FAIL");
     }
 
-    /// <summary>Shoots the main menu dialogs (Start, Load with two throwaway saves, Join, Character, Settings) at 100, 125 and 150 percent and checks that each stays inside the window and that Delete asks twice. Runs before any world exists; the throwaway saves are removed and the settings file is put back.</summary>
+    /// <summary>Shoots the main menu dialogs (Start, Load with two throwaway saves, Join, Settings) at 100, 125 and 150 percent and checks that each stays inside the window and that Delete asks twice. Runs before any world exists; the throwaway saves are removed and the settings file is put back.</summary>
     private async Task Ui16Menus()
     {
         string saved = FileAccess.FileExists(UserFiles.Settings) ? FileAccess.GetFileAsString(UserFiles.Settings) : string.Empty;
@@ -70,7 +70,6 @@ public partial class AutoPilot
         string[] slots = ["ui16test-a", "ui16test-b"];
         try
         {
-            settings.CharacterCreated = true;
             long now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             for (int i = 0; i < slots.Length; i++)
             {
@@ -83,7 +82,7 @@ public partial class AutoPilot
                 boot.ShowMenu(null);
                 await Wait(1.0);
                 Shot($"ui16_menu_{percent}");
-                foreach ((string button, string dialog) in new[] { ("Start", "Start"), ("Load", "Load"), ("Join", "Join"), ("Character", "Character"), ("Settings", "Settings") })
+                foreach ((string button, string dialog) in new[] { ("Start", "Start"), ("Load", "Load"), ("Join", "Join"), ("Settings", "Settings") })
                 {
                     Button? open = Find<Button>(boot, b => b.Text == button);
                     if (open == null || open.Disabled)
@@ -108,6 +107,11 @@ public partial class AutoPilot
                     }
 
                     Shot($"ui16_{dialog.ToLowerInvariant()}_{percent}");
+                    GD.Print($"ui16 {dialog} {percent}: scale={panel.FrameScale:0.00}");
+                    if (dialog is "Start" or "Join" && (Find<ScrollBar>(panel, b => b.Visible) != null || Find<CharacterEditor>(panel, _ => true) == null))
+                    {
+                        Fail($"{percent}: {dialog} scrolls or has no character editor");
+                    }
                     Rect2 shown = panel.ShownRect;
                     Vector2 view = GetViewport().GetVisibleRect().Size;
                     if (shown.Position.X < -0.5f || shown.Position.Y < -0.5f || shown.End.X > view.X + 0.5f || shown.End.Y > view.Y + 0.5f)
@@ -309,6 +313,61 @@ public partial class AutoPilot
         }
     }
 
+    // Opening the game to others from the pause screen: the port view, the open game and closing it again.
+    private async Task Ui16Hosting(GameWorld world, GameSettings settings, Action<string> fail)
+    {
+        foreach (int percent in new[] { 100, 150 })
+        {
+            settings.UiScalePercent = percent;
+            await Wait(0.3);
+            world.Hud.TogglePause();
+            await Wait(0.4);
+            PauseMenu pause = world.Hud.Pause!;
+            pause.ShowHosting();
+            await Wait(0.4);
+            Shot($"ui16_pause_join_{percent}");
+            Ui16PanelFit(world, $"join view {percent}", fail);
+            Button? open = pause.Buttons.FirstOrDefault(b => b.Text == "Open to others");
+            if (open != null)
+            {
+                await Click(open);
+            }
+
+            await Wait(0.4);
+            if (!world.AcceptingJoins)
+            {
+                // The port stays open from the first size on, so the later one only turns joining back on.
+                fail($"join view {percent}: the game did not open");
+            }
+
+            Shot($"ui16_pause_joinopen_{percent}");
+            Ui16PanelFit(world, $"join open {percent}", fail);
+            Button? stop = pause.Buttons.FirstOrDefault(b => b.Text == "Stop new joins");
+            if (stop != null)
+            {
+                await Click(stop);
+            }
+
+            await Wait(0.3);
+            if (world.AcceptingJoins)
+            {
+                fail($"join view {percent}: new joins did not stop");
+            }
+
+            world.Hud.TogglePause();
+            await Wait(0.2);
+            if (world.Hud.Pause is not { Hosting: false })
+            {
+                fail($"join view {percent}: Esc did not step back");
+            }
+
+            world.Hud.TogglePause();
+            await Wait(0.2);
+        }
+
+        settings.UiScalePercent = 100;
+    }
+
     private async Task Ui16Pause(GameWorld world, GameSettings settings, Action<string> fail)
     {
         foreach (int percent in new[] { 100, 125, 150 })
@@ -380,6 +439,7 @@ public partial class AutoPilot
             fail("pause: Esc did not close the pause screen");
         }
 
+        await Ui16Hosting(world, settings, fail);
         settings.LargeText = true;
         UiKit.ApplyTextSize();
         foreach (int percent in new[] { 100, 150 })

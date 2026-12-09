@@ -25,6 +25,25 @@ public class InterfaceSixteenTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void TheJoinViewTellsTheHostWhereOthersJoin()
+    {
+        PauseLayout.PortOf(" 8123 ", 7777).ShouldBe(8123);
+        foreach (string typed in new[] { "", "abc", "80", "70000" })
+        {
+            PauseLayout.PortOf(typed, 7777).ShouldBe(7777);
+        }
+
+        string text = PauseLayout.JoinText(8123, ["127.0.0.1", "192.168.1.5", "172.32.0.1", "fe80::1"], 0);
+        text.ShouldContain("192.168.1.5");
+        text.ShouldContain("port 8123");
+        text.ShouldContain("Nobody");
+        text.ShouldNotContain("127.0.0.1");
+        text.ShouldNotContain("172.32");
+        PauseLayout.JoinText(8123, [], 1).ShouldContain("1 player has joined");
+        PauseLayout.JoinText(8123, [], 3).ShouldContain("3 players");
+    }
+
+    [Test]
     public void TheTitleLetteringCanPaintThePauseWord()
     {
         foreach (char letter in "PAUSEDYOU")

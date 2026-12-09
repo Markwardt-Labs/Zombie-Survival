@@ -19,16 +19,7 @@ public partial class GameWorld
         Multiplayer.ServerDisconnected += OnServerDisconnected;
         if (IsHost && session.OpenToNetwork)
         {
-            ENetMultiplayerPeer peer = new();
-            Error error = peer.CreateServer(session.Port, 7);
-            if (error == Error.Ok)
-            {
-                Multiplayer.MultiplayerPeer = peer;
-            }
-            else
-            {
-                GD.PrintErr($"Could not host on port {session.Port}");
-            }
+            AllowJoining(session.Port);
         }
         else if (!IsHost)
         {
@@ -83,7 +74,7 @@ public partial class GameWorld
         if (IsHost && Players.TryGetValue(peer, out PlayerActor? player))
         {
             (int zone, Vector2 spot) = SavedSpot(player);
-            savedPlayers[player.DisplayName] = PlayerSave.Departed(savedPlayers.GetValueOrDefault(player.DisplayName), remoteBags.GetValueOrDefault(peer), SavedSkills(player), SavedNotes(player), player.Health, zone, spot, SavedRespawn(player), SavedHeard(player), BedrollRules.ToSave(traps.BedrollOf(peer)), SavedLocations(player));
+            savedPlayers[player.DisplayName] = PlayerSave.Departed(savedPlayers.GetValueOrDefault(player.DisplayName), remoteBags.GetValueOrDefault(peer), SavedSkills(player), SavedNotes(player), player.Health, zone, spot, SavedRespawn(player), SavedHeard(player), BedrollRules.ToSave(traps.BedrollOf(peer)), SavedLocations(player), SavedLook(player));
             Rpc(nameof(RpcPlayerLeft), peer);
         }
 
@@ -308,9 +299,10 @@ public partial class GameWorld
 
     private void HostJoin(int peer, string name, string look)
     {
-        SurvivorLook parsed = SurvivorLook.Decode(look);
-        PlayerActor player = CreateRemotePlayer(peer, name, parsed);
         PlayerSave? saved = savedPlayers.GetValueOrDefault(name);
+        // A name this game already knows keeps the character it had here.
+        string shown = saved?.Look ?? look;
+        PlayerActor player = CreateRemotePlayer(peer, name, SurvivorLook.Decode(shown));
         HostProfileJoined(peer, saved);
         RestoreBedroll(peer, saved);
         remoteBags[peer] = saved?.Inventory ?? new InventoryData();
@@ -350,7 +342,7 @@ public partial class GameWorld
         {
             if (other != peer)
             {
-                RpcId(other, nameof(RpcPlayerJoined), peer, name, look);
+                RpcId(other, nameof(RpcPlayerJoined), peer, name, shown);
             }
         }
     }

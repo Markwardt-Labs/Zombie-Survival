@@ -164,6 +164,20 @@ public class SaveRoundTripTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void EachGameKeepsItsOwnCharacterForItsPlayers()
+    {
+        string look = new SurvivorLook { Female = true, HairStyle = 3, Shirt = 8, Beard = 0, Pack = 4 }.Encode();
+        SaveData save = new() { Name = "Ada", Players = new Dictionary<string, PlayerSave> { ["Ada"] = new() { Look = look } } };
+        SurvivorLook.Decode(Again(save).Players["Ada"].Look!).Encode().ShouldBe(look);
+        JsonSerializer.Deserialize<PlayerSave>("{\"Health\":80}", options)!.Look.ShouldBeNull();
+
+        PlayerSave before = save.Players["Ada"];
+        PlayerSave.Departed(before, null, [], [], 90f, -1, Vector2.Zero, -1).Look.ShouldBe(look);
+        string other = new SurvivorLook { Shirt = 2 }.Encode();
+        PlayerSave.Departed(before, null, [], [], 90f, -1, Vector2.Zero, -1, look: other).Look.ShouldBe(other);
+    }
+
+    [Test]
     public void StrangersCarryNoSavedStateAndTheirEncodingSurvivesAJoin()
     {
         StrangerSpot spot = StrangerPlan.Make(4, StrangerPlan.IdBase + 5, 1, new Vector2(100f, 200f), true);

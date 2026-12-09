@@ -4,26 +4,26 @@ public partial class MainMenu
 {
     private DifficultyLevel startDifficulty = DifficultyLevel.Normal;
 
-    /// <summary>Adds the difficulty choice of a new game: one button per level and the description of the chosen one, which is also the tooltip of every button.</summary>
-    private void AddDifficultyRow(VBoxContainer box)
+    /// <summary>Adds the difficulty choice of a new game: one button per level, the button that begins at the end of the row, and the description of the chosen level, which is also the tooltip of every button.</summary>
+    private void AddDifficultyRow(VBoxContainer box, Button begin)
     {
         HBoxContainer row = new();
         row.AddThemeConstantOverride("separation", 4);
-        Label text = UiKit.Label("Difficulty", 13);
-        text.CustomMinimumSize = new Vector2(70, 0);
-        row.AddChild(text);
+        row.AddChild(UiKit.Label("Difficulty", 12));
         Label description = UiKit.Label(DifficultyRules.For(startDifficulty).Description, 10, UiKit.Muted);
         description.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        description.CustomMinimumSize = new Vector2(320, 26);
+        description.CustomMinimumSize = new Vector2(CharacterEditor.FullWidth, 26);
         List<Button> buttons = [];
         foreach (DifficultyRules rules in DifficultyRules.All)
         {
-            Button button = UiKit.Button(rules.Name, () => ChooseDifficulty(rules.Level, buttons, description), 56, 22);
+            Button button = UiKit.Button(rules.Name, () => ChooseDifficulty(rules.Level, buttons, description), 54, 22);
             button.TooltipText = rules.Description;
             buttons.Add(button);
             row.AddChild(button);
         }
 
+        row.AddChild(new Control { SizeFlagsHorizontal = SizeFlags.ExpandFill });
+        row.AddChild(begin);
         box.AddChild(row);
         box.AddChild(description);
         ChooseDifficulty(startDifficulty, buttons, description);

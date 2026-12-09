@@ -31,11 +31,11 @@ public partial class GameWorld
     private void AddLocalPlayer()
     {
         int peer = Multiplayer.GetUniqueId();
-        SurvivorLook look = session.Look;
+        PlayerSave? saved = savedPlayers.GetValueOrDefault(session.PlayerName);
+        SurvivorLook look = saved?.Look is { } kept ? SurvivorLook.Decode(kept) : session.Look;
         Local = new PlayerActor(this, peer, session.PlayerName, look, true) { Zone = City.StartZone };
         Players[peer] = Local;
         peerNames[peer] = session.PlayerName;
-        PlayerSave? saved = savedPlayers.GetValueOrDefault(session.PlayerName);
         ApplyPlayerSave(saved);
         if (IsHost)
         {
@@ -74,17 +74,16 @@ public partial class GameWorld
         RefreshWornLook();
     }
 
-    /// <summary>Changes the local character's look at any time, remembers it and tells the other players.</summary>
+    // The character as saved with the game: what the editor chose, without the armor that comes from the bag.
+    private static string SavedLook(PlayerActor player)
+        => (player.Look with { Helmet = 0, Vest = 0 }).Encode();
+
+    /// <summary>Changes the local character's look at any time and tells the other players; the game's save remembers it.</summary>
     public void ChangeLook(SurvivorLook look)
     {
         look = look.Normalized();
-        SurvivorLook plain = look;
         look = look with { Helmet = Local.Look.Helmet, Vest = Local.Look.Vest };
         Local.SetLook(look);
-        GameSettings settings = GameSettings.Current;
-        settings.Appearance = plain;
-        settings.CharacterCreated = true;
-        settings.Save();
         if (IsHost)
         {
             HostLookChanged(Local.PeerId, look);

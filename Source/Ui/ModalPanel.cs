@@ -22,12 +22,22 @@ public sealed partial class ModalPanel : Control
 
     private readonly ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Auto, VerticalScrollMode = ScrollContainer.ScrollMode.Auto };
 
+    private readonly bool fit;
+
     private Control? content;
 
-    public ModalPanel(string title, Func<ModalPanel, Control> build, Action close)
+    /// <summary>Creates a panel. With <paramref name="fit"/> it never scrolls: the whole frame is drawn as small as the interface needs.</summary>
+    public ModalPanel(string title, Func<ModalPanel, Control> build, Action close, bool fit = false)
     {
         this.title = title;
         this.build = build;
+        this.fit = fit;
+        if (fit)
+        {
+            scroll.HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled;
+            scroll.VerticalScrollMode = ScrollContainer.ScrollMode.Disabled;
+        }
+
         SetAnchorsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
         ColorRect dim = new() { Color = new Color(0, 0, 0, 0.55f), MouseFilter = MouseFilterEnum.Ignore };
@@ -106,7 +116,7 @@ public sealed partial class ModalPanel : Control
         }
 
         Vector2 size = frame.GetCombinedMinimumSize();
-        float scale = FitContent(screen) ?? FitScale(size, screen);
+        float scale = fit ? UiScale.PanelScale(size, screen, 1f, screenMargin) : FitContent(screen) ?? FitScale(size, screen);
         frame.Scale = new Vector2(scale, scale);
         if (!Mathf.IsEqualApprox(scale, 1f))
         {

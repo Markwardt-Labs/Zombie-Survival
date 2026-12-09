@@ -116,7 +116,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "char.body", "Body and clothes", "Male or female figure with skin, hair, beard, hat, shirt, pants and pack", 'A', "FigureRenderer,SurvivorLook"));
         list.Add(Vis(a, "char.clips", "Animation clips", "Idle, walk, sprint, search, attack, hurt, die and rise frames", 'A', "FigureAnimator,AnimClip"));
         list.Add(Vis(a, "char.nameplate", "Co-op name plate", "Name plate over other players, dimmed when dead", 'A', "NameTagArt"));
-        list.Add(Vis(a, "char.flashlight", "Flashlight", "Cone PointLight2D from the player while on", 'A', "PlayerActor,LightRig"));
+        list.Add(Vis(a, "char.flashlight", "Flashlight", "A large round PointLight2D around the player while on", 'A', "PlayerActor,LightRig"));
         list.Add(Vis(a, "char.health", "Health", "Blood creeping in from the screen edges and a red tint below 25 percent", 'A', "GameHud"));
         list.Add(Vis(a, "char.hurt", "Taking damage", "Hurt clip, blood burst and a red flash", 'A', "GameHud,FxKind"));
         list.Add(Vis(a, "char.death", "Death", "Body lies where it fell under a dark red screen", 'A', "PlayerActor,GameHud"));

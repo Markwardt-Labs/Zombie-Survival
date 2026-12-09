@@ -62,7 +62,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         Health = MaxHealth;
         Stamina = MaxStamina;
         AddChild(sprite);
-        beam = new PointLight2D { Texture = LightTextures.Cone, TextureScale = 1.25f, Energy = 1.1f, Color = new Color(1f, 0.96f, 0.84f), Enabled = false };
+        beam = new PointLight2D { Texture = LightTextures.Aura, TextureScale = flashlightRadius * 2f / LightTextures.Aura.GetWidth(), Energy = flashlightEnergy, Color = new Color(1f, 0.96f, 0.84f), Enabled = false };
         AddChild(beam);
         tells = new FigureTells(unchecked((peerId * 31) + 7));
         AddChild(tells);
@@ -85,6 +85,11 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     private static readonly float nameTagHeight = -52f;
 
     private static readonly float nameTagDeadHeight = -16f;
+
+    /// <summary>How far the light of a flashlight reaches around its holder in pixels.</summary>
+    private static readonly float flashlightRadius = 190f;
+
+    private static readonly float flashlightEnergy = 0.85f;
 
     public int PeerId { get; }
 
@@ -233,10 +238,8 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         beam.Enabled = visible;
         if (visible)
         {
-            beam.Energy = 1.1f * FigureTellRules.BeamLevel(beamSeconds, beamClock, GameSettings.Current.ReduceFlashing);
-            float facing = sprite.FacingRight ? 1f : -1f;
-            beam.Scale = new Vector2(facing, 1f);
-            beam.Position = new Vector2(facing * 7f, crouched ? -18f : -26f);
+            beam.Energy = flashlightEnergy * FigureTellRules.BeamLevel(beamSeconds, beamClock, GameSettings.Current.ReduceFlashing);
+            beam.Position = new Vector2(0f, crouched ? -18f : -26f);
         }
     }
 

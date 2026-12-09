@@ -9,6 +9,7 @@ Source/Ui/HudLayout.cs=HudLayoutTests
 Source/Ui/DialogueLayout.cs=DialogueLayoutTests,DialogueTests
 Source/Game/GameWorld.Marker.cs=ActionMarkerTests,HudLayoutTests
 Source/Game/LightRig.cs=CameraRulesTests,StartupTests,ZoneArrivalTests
+Source/Game/LightTextures.cs=FlashlightTests
 Source/Game/GameWorld.Lighting.cs=ZoneArrivalTests,StartupTests
 Source/Ui/RainOverlay.cs=ZoneArrivalTests,UiFitTests
 Source/Ui/WeatherOverlay.cs=ZoneArrivalTests,UiFitTests

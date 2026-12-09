@@ -5,7 +5,7 @@ public static class LightTextures
 {
     private static ImageTexture? radial;
 
-    private static ImageTexture? cone;
+    private static ImageTexture? aura;
 
     /// <summary>Gets a round light that fades smoothly from the center to the edge of a 128 pixel square.</summary>
     public static Texture2D Radial => radial ??= Paint(128, (x, y) =>
@@ -14,16 +14,15 @@ public static class LightTextures
         return Falloff(d);
     });
 
-    /// <summary>Gets a flashlight beam that points right from the center of a 256 pixel square, with a faint glow around its source.</summary>
-    public static Texture2D Cone => cone ??= Paint(256, (x, y) =>
+    /// <summary>Gets the wide round light of a flashlight, bright around its holder and fading smoothly to the edge of a 256 pixel square.</summary>
+    public static Texture2D Aura => aura ??= Paint(256, (x, y) => AuraLevel(MathF.Sqrt((x * x) + (y * y))));
+
+    /// <summary>Returns how bright the flashlight is at a distance from the middle, where 1 is the edge: full over the inner quarter, then a long soft fade.</summary>
+    public static float AuraLevel(float distance)
     {
-        float d = MathF.Sqrt((x * x) + (y * y));
-        float angle = MathF.Abs(MathF.Atan2(y * 1.15f, x));
-        float beam = x > 0f ? Math.Clamp(1f - (angle / 0.62f), 0f, 1f) : 0f;
-        beam = beam * beam * (3f - (2f * beam));
-        float glow = Math.Clamp(1f - (d / 0.2f), 0f, 1f) * 0.8f;
-        return Math.Clamp((Falloff(d) * beam) + glow, 0f, 1f);
-    });
+        float t = Math.Clamp((1f - distance) / 0.75f, 0f, 1f);
+        return t * t * (3f - (2f * t));
+    }
 
     /// <summary>Returns how bright a round light is at a distance from the center, where 1 is the edge.</summary>
     public static float Falloff(float distance)

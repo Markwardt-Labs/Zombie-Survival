@@ -5,12 +5,12 @@ public class FigureTellTests(Node testScene) : TestClass(testScene)
     [Test]
     public void BodyConditionsHaveATellAndBuffsShowNothing()
     {
-        foreach (VitalKind kind in new[] { VitalKind.Bleeding, VitalKind.Warm, VitalKind.Clotted, VitalKind.Numb, VitalKind.Jittery, VitalKind.Drowsy })
+        foreach (VitalKind kind in new[] { VitalKind.Bleeding, VitalKind.Warm, VitalKind.Clotted, VitalKind.Numb, VitalKind.Jittery, VitalKind.Drowsy, VitalKind.Mending })
         {
             FigureTellRules.ForVital(kind).ShouldNotBe(FigureTell.None, kind.ToString());
         }
 
-        foreach (VitalKind kind in new[] { VitalKind.Mending, VitalKind.Rested, VitalKind.Steady })
+        foreach (VitalKind kind in new[] { VitalKind.Rested, VitalKind.Steady })
         {
             FigureTellRules.ForVital(kind).ShouldBe(FigureTell.None, kind.ToString());
         }

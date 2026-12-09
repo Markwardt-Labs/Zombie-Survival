@@ -13,6 +13,20 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
 
     private float pathTimer;
 
+    private bool wayClear;
+
+    private float wayAge;
+
+    private float wayEvery;
+
+    private float wayWait;
+
+    private float routeWait;
+
+    private Vector2 wayGoal;
+
+    private int wayZone = -1;
+
     private float thinkTimer;
 
     private float stateTime;
@@ -1134,24 +1148,68 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         sprite.Play(AnimClip.Walk);
     }
 
-    private void WalkTo(Vector2 goal, float dt, float factor)
+    // Looks along the way to a goal and, when it is blocked, picks the way round. Both cost much with a whole crowd, so each zombie looks only a few times a second and the looks of one tick are limited (CrowdBudget); in between it walks on the last answer.
+    private Vector2 Aim(Vector2 goal, float dt)
     {
-        Vector2 aim = goal;
         ZoneInfo zone = world.City.Zones[Zone];
-        bool clear;
-        using (StartupTrace.Begin("zombie line clear"))
+        wayAge += dt;
+        bool otherZone = wayZone != Zone;
+        if (CrowdRules.NeedsLook(otherZone, wayAge, wayEvery, wayGoal, goal))
         {
-            clear = zone.BodyLineClear(Position, goal);
+            if (world.CrowdLooks.Grant(wayWait))
+            {
+                Look(zone, goal);
+            }
+            else
+            {
+                wayWait += dt;
+                if (otherZone)
+                {
+                    return goal;
+                }
+            }
         }
 
-        if (clear)
+        if (wayClear)
+        {
+            return goal;
+        }
+
+        while (path.Count > 1 && Position.DistanceTo(path[0]) < 6f)
+        {
+            path.RemoveAt(0);
+        }
+
+        return path.Count > 0 ? path[0] : goal;
+    }
+
+    private void Look(ZoneInfo zone, Vector2 goal)
+    {
+        bool goalMoved = path.Count > 0 && path[^1].DistanceTo(goal) > CrowdRules.GoalMoved;
+        if (wayZone != Zone)
         {
             path.Clear();
         }
-        else
+
+        wayZone = Zone;
+        wayGoal = goal;
+        wayAge = 0f;
+        wayWait = 0f;
+        wayEvery = CrowdRules.NextLook(random.Float());
+        using (StartupTrace.Begin("zombie line clear"))
         {
-            bool goalMoved = path.Count > 0 && path[^1].DistanceTo(goal) > 24f;
-            if (pathTimer <= 0f || path.Count == 0 || goalMoved)
+            wayClear = zone.BodyLineClear(Position, goal);
+        }
+
+        if (wayClear)
+        {
+            path.Clear();
+            return;
+        }
+
+        if (pathTimer <= 0f || path.Count == 0 || goalMoved)
+        {
+            if (world.CrowdRoutes.Grant(routeWait))
             {
                 using (StartupTrace.Begin("zombie find path"))
                 {
@@ -1159,16 +1217,29 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
                 }
 
                 pathTimer = random.Range(0.6f, 1.2f);
+                routeWait = 0f;
             }
+            else
+            {
+                // Asks again soon, on the way it has.
+                wayEvery = CrowdRules.RouteRetry;
+                routeWait += wayEvery;
+            }
+        }
 
+        // Cuts the corner when the point after the next one is already in sight.
+        using (StartupTrace.Begin("zombie smooth"))
+        {
             while (path.Count > 1 && (Position.DistanceTo(path[0]) < 6f || zone.BodyLineClear(Position, path[1])))
             {
                 path.RemoveAt(0);
             }
-
-            aim = path.Count > 0 ? path[0] : goal;
         }
+    }
 
+    private void WalkTo(Vector2 goal, float dt, float factor)
+    {
+        Vector2 aim = Aim(goal, dt);
         if (detourTime > 0f)
         {
             detourTime -= dt;
@@ -1206,22 +1277,33 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         }
     }
 
+    // Pushes out of the others, in one step for the whole crowd around: a step per neighbour made a packed crowd the most costly thing in the game.
     private void Separate(float dt)
     {
+        Vector2 sum = Vector2.Zero;
         foreach (ZombieActor other in world.ZombiesInZone(Zone))
         {
-            if (other == this || !other.Targetable)
+            if (other == this)
             {
                 continue;
             }
 
             Vector2 delta = Position - other.Position;
+            if (Math.Abs(delta.X) >= 15f || Math.Abs(delta.Y) >= 15f || !other.Targetable)
+            {
+                continue;
+            }
+
             float distance = delta.Length();
             if (distance < 15f)
             {
-                Vector2 push = distance < 0.01f ? new Vector2(random.Range(-1, 1), random.Range(-1, 1)) : delta / distance;
-                Slide(push * 38f * dt);
+                sum += distance < 0.01f ? new Vector2(random.Range(-1, 1), random.Range(-1, 1)) : delta / distance;
             }
+        }
+
+        if (sum != Vector2.Zero)
+        {
+            Slide(sum.LimitLength(CrowdRules.MostPush) * 38f * dt);
         }
     }
 

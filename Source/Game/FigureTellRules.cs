@@ -108,8 +108,8 @@ public static class FigureTellRules
 
         if (tells.HasFlag(FigureTell.Doubt))
         {
-            lean = Math.Max(lean, 0.11f);
-            squash = Math.Min(squash, 0.97f);
+            lean = Math.Max(lean, 0.2f);
+            squash = Math.Min(squash, 0.93f);
         }
 
         if (tells.HasFlag(FigureTell.Crippled))
@@ -198,13 +198,13 @@ public static class FigureTellRules
         return phase < 0.25f ? level * 0.45f : level;
     }
 
-    /// <summary>Returns the tell that shows a short condition on the figure, or none for a condition that has no look of its own.</summary>
+    /// <summary>Returns the tell that shows a short condition on the figure, or none for a condition that has no look of its own. A wound that is kept clotted and one that is slowly mending wear the same dressing.</summary>
     public static FigureTell ForVital(VitalKind kind)
         => kind switch
         {
             VitalKind.Bleeding => FigureTell.Bleeding,
             VitalKind.Warm => FigureTell.Warm,
-            VitalKind.Clotted => FigureTell.Clotted,
+            VitalKind.Clotted or VitalKind.Mending => FigureTell.Clotted,
             VitalKind.Numb => FigureTell.Numb,
             VitalKind.Jittery => FigureTell.Jittery,
             VitalKind.Drowsy => FigureTell.Drowsy,

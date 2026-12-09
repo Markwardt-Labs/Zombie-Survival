@@ -288,6 +288,10 @@ public sealed partial class ZoneView
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
             Sprite2D propSprite = AddShadowed(ArtLibrary.StreetPropIn(prop.Id, prop.Seed, Zone.District), prop.Position, def.FootWidth, prop.Flip, items);
             RegisterStreetContainer(propIndex, prop, propSprite, chunk);
+            if (SocialVisualRules.CueOf(prop.Id) == HideCue.Vehicle)
+            {
+                chunk.Vehicles.Add((propSprite, prop));
+            }
             if (WeatherRules.SwaysInWind(prop.Id) && propSprite.GetParent() is Node2D holder)
             {
                 // The sprite hangs from a node at its foot, so a skew bends the crown and leaves the trunk where it stands.
@@ -325,8 +329,11 @@ public sealed partial class ZoneView
                 continue;
             }
 
-            AddSprite(ArtLibrary.FenceTile((int)(x / 32f)), new Vector2(center, fenceFoot), false, items);
+            // Chain link is see-through as it is.
+            AddSprite(ArtLibrary.FenceTile((int)(x / 32f)), new Vector2(center, fenceFoot), false, items).GetParent().SetMeta(seeThroughMeta, true);
         }
+
+        DressChunkForCampaign(index, chunk);
     }
 
     private static void Fade(DrawLayer layer, float x, float y, float width, int rows, float from, float to)
@@ -447,5 +454,19 @@ public sealed partial class ZoneView
         public List<HomeFront> Homes { get; } = [];
 
         public List<int> Containers { get; } = [];
+
+        public List<(Sprite2D Sprite, StreetProp Prop)> Vehicles { get; } = [];
+
+        public int VehicleStage { get; set; } = -1;
+
+        public DrawLayer? Decay { get; set; }
+
+        public string DecayKey { get; set; } = string.Empty;
+
+        public int Stage { get; set; }
+
+        public List<(float From, float To)> Swept { get; set; } = [];
+
+        public List<(float X, int Look)> Drags { get; set; } = [];
     }
 }

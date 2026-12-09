@@ -28,6 +28,12 @@ public partial class GameWorld
 
     private float despawnTimer;
 
+    /// <summary>Gets the looks along the way that the zombies of one tick share.</summary>
+    public CrowdBudget CrowdLooks { get; } = new(CrowdRules.LooksPerTick, 0.5f);
+
+    /// <summary>Gets the route searches that the zombies of one tick share.</summary>
+    public CrowdBudget CrowdRoutes { get; } = new(CrowdRules.RoutesPerTick, 1.5f);
+
     private int kills;
 
     /// <summary>Gets the current stage of the pacing cycle.</summary>
@@ -46,6 +52,8 @@ public partial class GameWorld
 
         using (StartupTrace.Begin("zombies think"))
         {
+            CrowdLooks.NewTick();
+            CrowdRoutes.NewTick();
             foreach (ZombieActor zombie in Zombies.Values.ToList())
             {
                 zombie.HostThink(dt);
@@ -718,7 +726,7 @@ public partial class GameWorld
             ZombieState state = (ZombieState)reader.ReadByte();
             bool right = reader.ReadBoolean();
             float health = reader.ReadByte() / 255f;
-            byte tellBits = reader.ReadByte();
+            ushort tellBits = reader.ReadUInt16();
             byte actBits = reader.ReadByte();
             seen.Add(id);
             if (zone < 0 || zone >= City.Zones.Count)

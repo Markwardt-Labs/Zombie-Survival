@@ -52,6 +52,17 @@ public class CueRulesTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void AlertStagesLeaveTheZombieTellBitsAlone()
+    {
+        foreach (int stage in new[] { ZombieAlertRules.Calm, ZombieAlertRules.Wary, ZombieAlertRules.Searching, ZombieAlertRules.GivingUp })
+        {
+            // The low eight bits are doubt, lured, rooted, crippled, howling and pricked.
+            (ZombieAlertRules.Pack(stage) & 0xFF).ShouldBe(0);
+            ZombieAlertRules.Unpack(ZombieAlertRules.Pack(stage) | 0xFF).ShouldBe(stage);
+        }
+    }
+
+    [Test]
     public void TheDeadAreWaryAtTheEdgeOfNoticeAndRestlessInBadWeather()
     {
         ZombieAlertRules.Stage(true, true, true, true).ShouldBe(ZombieAlertRules.Calm);

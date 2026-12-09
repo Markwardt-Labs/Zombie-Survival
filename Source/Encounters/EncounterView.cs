@@ -39,6 +39,7 @@ public sealed class EncounterView
         foreach (EncounterSprite sprite in picture.Sprites)
         {
             Node2D holder = new() { Position = sprite.Foot, Name = $"Enc{plan.Index}{sprite.Name}" };
+            holder.SetMeta(ZoneView.LookAtMeta, true);
             if (sprite.Shadow > 0)
             {
                 holder.AddChild(new Sprite2D { Texture = ArtLibrary.Shadow(sprite.Shadow), Position = new Vector2(0, -2), ZIndex = -1, Modulate = new Color(1, 1, 1, 0.8f) });

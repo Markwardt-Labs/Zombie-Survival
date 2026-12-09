@@ -12,6 +12,9 @@ public static class BaseStages
     /// <summary>The number of looks of the fuel store: no cans, a few and a full rack.</summary>
     public static readonly int FuelStages = 3;
 
+    /// <summary>The number of looks of the lab bench: a specimen jar for each of up to eight finished zombie powers.</summary>
+    public static readonly int JarStages = 9;
+
     /// <summary>The share of its recent peak the stash must fall to for the shelves to show gaps.</summary>
     public static readonly float GapShare = 0.7f;
 
@@ -65,6 +68,10 @@ public static class BaseStages
     /// <summary>Returns whether any stock of a kind is low: the stash shows a lone crate when the food is nearly gone.</summary>
     public static bool FoodLow(int food, int survivors)
         => survivors > 0 && food < survivors * 2;
+
+    /// <summary>Returns how many specimen jars stand over the lab bench for the zombie powers researched.</summary>
+    public static int JarStage(int powers)
+        => Math.Clamp(powers, 0, JarStages - 1);
 
     /// <summary>Returns how full a rain barrel is from the seconds of rain it has had since it was last empty, so the barrel fills in the wet and stays full until the base draws it down at dawn.</summary>
     public static int BarrelStage(float rainSeconds)

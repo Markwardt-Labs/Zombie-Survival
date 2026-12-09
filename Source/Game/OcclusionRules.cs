@@ -1,0 +1,77 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>Something drawn in front of the floor that can hide what stands behind it.</summary>
+public interface IOccluderShape
+{
+    /// <summary>Gets the y of the foot, which decides what is drawn in front of what.</summary>
+    float FootY { get; }
+
+    /// <summary>Gets the area of the drawing in zone coordinates.</summary>
+    Rect2 Bounds { get; }
+
+    /// <summary>Returns whether the drawing covers a point of the zone with something solid.</summary>
+    bool Opaque(Vector2 point);
+}
+
+/// <summary>When a tall prop turns see-through: whether it hides a figure or the aimed target from the camera, and how fast it fades. Rendering only, so every peer decides for itself.</summary>
+public static class OcclusionRules
+{
+    /// <summary>The opacity of a prop that hides something.</summary>
+    public static readonly float FadedAlpha = 0.34f;
+
+    /// <summary>The share of a figure that has to be covered before the cover fades.</summary>
+    public static readonly float FigureShare = 0.4f;
+
+    /// <summary>The share of the aimed target that has to be covered before the cover fades.</summary>
+    public static readonly float TargetShare = 0.3f;
+
+    /// <summary>The opacity change per second.</summary>
+    public static readonly float Rate = 3.5f;
+
+    /// <summary>How far from the local player, side to side, props are checked.</summary>
+    public static readonly float Range = 240f;
+
+    private static readonly int columns = 5;
+
+    private static readonly int rows = 8;
+
+    /// <summary>Returns the box of something standing on its foot.</summary>
+    public static Rect2 Box(Vector2 foot, float width, float height)
+        => new(foot.X - (width / 2f), foot.Y - height, width, height);
+
+    /// <summary>Returns whether a cover is drawn over something standing at a foot: its own foot is lower on the screen.</summary>
+    public static bool InFront(float coverFootY, float footY)
+        => coverFootY > footY + 0.5f;
+
+    /// <summary>Returns the share of a box that the covers in front of it hide together, and marks the covers that hide part of it.</summary>
+    public static float Covered<T>(Rect2 box, float footY, IReadOnlyList<T> covers, Span<bool> hides)
+        where T : IOccluderShape
+    {
+        hides.Clear();
+        int hidden = 0;
+        for (int row = 0; row < rows; row++)
+        {
+            for (int column = 0; column < columns; column++)
+            {
+                Vector2 point = box.Position + new Vector2(box.Size.X * (column + 0.5f) / columns, box.Size.Y * (row + 0.5f) / rows);
+                bool covered = false;
+                for (int i = 0; i < covers.Count; i++)
+                {
+                    if (InFront(covers[i].FootY, footY) && covers[i].Bounds.HasPoint(point) && covers[i].Opaque(point))
+                    {
+                        hides[i] = true;
+                        covered = true;
+                    }
+                }
+
+                hidden += covered ? 1 : 0;
+            }
+        }
+
+        return hidden / (float)(columns * rows);
+    }
+
+    /// <summary>Returns the next opacity factor of a cover, one for solid, moving toward faded while it hides something.</summary>
+    public static float Ease(float factor, bool hiding, float dt)
+        => Mathf.MoveToward(factor, hiding ? FadedAlpha : 1f, Rate * dt);
+}

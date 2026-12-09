@@ -174,6 +174,16 @@ public partial class GameWorld
     {
         if (partyActors.Remove(id, out PartyActor? actor))
         {
+            // Zombies read the zone lists before the next party tick rebuilds them, so a freed figure may not stay in them. The list is replaced, not changed, for whoever is walking it.
+            foreach ((int zone, List<PartyActor> list) in zoneParty)
+            {
+                if (list.Contains(actor))
+                {
+                    zoneParty[zone] = [.. list.Where(a => a != actor)];
+                    break;
+                }
+            }
+
             actor.GetParent()?.RemoveChild(actor);
             actor.QueueFree();
         }

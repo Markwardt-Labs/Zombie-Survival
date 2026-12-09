@@ -8,15 +8,15 @@ public static class ArtLibrary
     /// <summary>Gets the pool all background painting runs on.</summary>
     public static WorkerPool Workers => WorkerPool.Art;
 
-    private static readonly Dictionary<string, FigureFrames> figures = [];
-    private static readonly Queue<string> weaponSheets = new();
-    private static readonly Queue<string> styledSheets = new();
+    /// <summary>How many figure sheets stay cached: the sheets painted ahead (every zombie kind in five looks and the player with each weapon) and a good many more. The one used longest ago goes first and is painted again when asked for (<see cref="SheetCache{T}"/>).</summary>
+    public static readonly int MaxSheets = 260;
 
-    /// <summary>How many zombie sheets in another cosmetic style (<see cref="ZombieOutfits.Restyle"/>) stay cached; older ones are painted again when asked for.</summary>
-    public static readonly int MaxStyledSheets = 90;
+    private static readonly SheetCache<FigureFrames> figures = new(MaxSheets);
 
-    /// <summary>How many survivor sheets with an item's own weapon look stay cached; older ones are painted again when asked for.</summary>
-    public static readonly int MaxWeaponSheets = 40;
+    // Dropped textures are native memory the garbage collector does not see, so it is asked to look now and then.
+    private static readonly int sheetsPerSweep = 32;
+
+    private static int sheetsSwept;
 
     private static readonly ConcurrentDictionary<string, Lazy<FacadeInfo>> facades = [];
 
@@ -487,40 +487,38 @@ public static class ArtLibrary
 
     private static FigureFrames Figure(string key, Func<FigureSheet.Painted> paint)
     {
-        if (figures.TryGetValue(key, out FigureFrames? frames))
-        {
-            return frames;
-        }
-
         Task<FigureSheet.Painted>? job;
         lock (gate)
         {
+            if (figures.TryGet(key, out FigureFrames? cached))
+            {
+                return cached;
+            }
+
             figureJobs.Remove(key, out job);
         }
 
         FigureSheet.Painted painted = WorkerPool.Taken(job) ?? paint();
+        FigureFrames frames;
         using (StartupTrace.Begin("art upload figure"))
         {
             frames = Convert(painted.Upload());
         }
 
-        figures[key] = frames;
-        if (key.Contains(":w", StringComparison.Ordinal) && key.StartsWith('s'))
+        bool sweep = false;
+        lock (gate)
         {
-            weaponSheets.Enqueue(key);
-            while (weaponSheets.Count > MaxWeaponSheets)
+            figures.Add(key, frames);
+            if (figures.Dropped - sheetsSwept >= sheetsPerSweep)
             {
-                figures.Remove(weaponSheets.Dequeue());
+                sheetsSwept = figures.Dropped;
+                sweep = true;
             }
         }
 
-        if (key.Contains(":t", StringComparison.Ordinal) && key.StartsWith('z'))
+        if (sweep)
         {
-            styledSheets.Enqueue(key);
-            while (styledSheets.Count > MaxStyledSheets)
-            {
-                figures.Remove(styledSheets.Dequeue());
-            }
+            GC.Collect(2, GCCollectionMode.Forced, false);
         }
 
         return frames;
@@ -530,7 +528,7 @@ public static class ArtLibrary
     {
         lock (gate)
         {
-            if (!figures.ContainsKey(key) && !figureJobs.ContainsKey(key))
+            if (!figures.Contains(key) && !figureJobs.ContainsKey(key))
             {
                 figureJobs[key] = Workers.Run(paint);
             }
@@ -541,7 +539,7 @@ public static class ArtLibrary
     {
         lock (gate)
         {
-            return figures.ContainsKey(key) || (figureJobs.TryGetValue(key, out Task<FigureSheet.Painted>? job) && job.IsCompleted);
+            return figures.Contains(key) || (figureJobs.TryGetValue(key, out Task<FigureSheet.Painted>? job) && job.IsCompleted);
         }
     }
 
@@ -550,7 +548,7 @@ public static class ArtLibrary
     {
         lock (gate)
         {
-            return $"art caches: figures {figures.Count}, textures {textures.Count}, facades {facades.Count}, end buildings {endBuildings.Count}, figure jobs {figureJobs.Count}, canvas jobs {canvasJobs.Count}";
+            return $"art caches: figures {figures.Count} (dropped {figures.Dropped}), textures {textures.Count}, facades {facades.Count}, end buildings {endBuildings.Count}, figure jobs {figureJobs.Count}, canvas jobs {canvasJobs.Count}";
         }
     }
 

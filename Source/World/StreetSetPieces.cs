@@ -393,7 +393,7 @@ public static partial class StreetSetPieces
         }
 
         // Loose junk in the way is swept off the street for the piece; anything built or placed on purpose is not.
-        foreach (Rect2 hit in (near?.Blockers ?? street.Blockers).Where(b => b.Grow(5f).Intersects(rect)))
+        foreach (Rect2 hit in (near?.Blockers ?? (IEnumerable<Rect2>)street.Blockers).Where(b => b.Grow(5f).Intersects(rect)))
         {
             if (onlyFree && !sweepClutter)
             {

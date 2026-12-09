@@ -18,11 +18,11 @@ public sealed partial class ZoneView
 
     // Somebody lives behind the front: a fortified home or the player's base.
     private bool Occupied(int building)
-        => world.IsHomeFront(building) || world.Campaign.Base == building;
+        => world.IsHomeFront(building) || world.Campaign.Base == building || world.Campaign.Outposts.Contains(building);
 
     private void UpdateWindowLights(LightRig rig)
     {
-        if (facadeGlows.Count == 0 && homeFronts.Count == 0)
+        if (facadeGlows.Count == 0 && homeFronts.Count == 0 && careLights.Count == 0)
         {
             return;
         }
@@ -39,7 +39,7 @@ public sealed partial class ZoneView
             glow.Apply(night, power || (generator && glow.Building == world.Campaign.Base), time, counter);
         }
 
-        foreach (HomeFront front in homeFronts)
+        foreach (HomeFront front in homeFronts.Concat(careLights.Where(l => IsInstanceValid(l) && !l.IsQueuedForDeletion())))
         {
             front.Apply(night, counter);
         }

@@ -56,7 +56,7 @@ public static class BaseCatalog
         [BaseProp.HeavyCrate] = new(28, 24, 8, BaseStand.Floor),
         [BaseProp.ArmorStand] = new(24, 44, 6, BaseStand.Floor),
         [BaseProp.PikeRack] = new(38, 50, 6, BaseStand.Floor),
-        [BaseProp.LabBench] = new(58, 42, 10, BaseStand.Floor, BaseFx.Bubbles, -12, 30),
+        [BaseProp.LabBench] = new(58, 56, 10, BaseStand.Floor, BaseFx.Bubbles, -12, 30),
         [BaseProp.Purifier] = new(32, 46, 8, BaseStand.Floor, BaseFx.Drip, 6, 14),
         [BaseProp.FuelStore] = new(42, 32, 8, BaseStand.Floor),
         [BaseProp.DryingRack] = new(44, 40, 6, BaseStand.Floor),

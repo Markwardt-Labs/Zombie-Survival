@@ -48,4 +48,15 @@ public class SprintGateTests(Node testScene) : TestClass(testScene)
         gate.Allows(SprintGate.ResumeAt).ShouldBeTrue();
         gate.Allows(15f).ShouldBeTrue();
     }
+
+    [Test]
+    public void TheBreathComesBackWithTheSprintKeyUp()
+    {
+        SprintGate gate = new();
+        gate.Allows(1f).ShouldBeFalse();
+        gate.Recover(SprintGate.ResumeAt - 1f);
+        gate.Winded.ShouldBeTrue();
+        gate.Recover(SprintGate.ResumeAt);
+        gate.Winded.ShouldBeFalse();
+    }
 }

@@ -10,6 +10,9 @@ public partial class GameWorld
     /// <summary>Gets the action marker over the target of the current interaction.</summary>
     public ActionMarker Marker => marker;
 
+    /// <summary>Gets or sets whether tall props stay solid whatever they hide, so an automated run can show the difference.</summary>
+    public bool DebugNoFade { get; set; }
+
     // Puts the marker of the current interaction over its target in the zone the local player is in.
     private void UpdateActionMarker(float dt)
     {
@@ -24,6 +27,11 @@ public partial class GameWorld
         // The window can show more world than the picture; the bars hide it, so the marker stays inside the 640x360 picture.
         Rect2 visible = ActionMarkerLayout.ViewOf(camera.Position + camera.Offset, CameraRules.ViewSize, camera.Zoom);
         marker.Advance(dt, visible, lighting.Ambient);
+        if (!DebugNoFade)
+        {
+            // Someone hiding is not shown, so what they hide in stays solid.
+            view.UpdateOcclusion(dt, Local.Position, marker.Shown && !Local.IsHiding ? current?.Anchor : null);
+        }
     }
 
     private bool MarkerAllowed(Interaction? interaction)

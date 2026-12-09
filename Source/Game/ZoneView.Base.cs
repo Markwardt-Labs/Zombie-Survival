@@ -171,6 +171,12 @@ public sealed partial class ZoneView
                 AddBaseGlow(item, holder, at, 2, new Color(1f, 0.85f, 0.45f), 60f, 0.6f, room);
                 break;
         }
+
+        // A night light on the post of a bunk bed, lit only while somebody sleeps in it, so the sleepers can be seen in a dark room.
+        if (spot.Prop == BaseProp.Bunk)
+        {
+            AddBaseGlow(item, holder, new Vector2((-info.Width / 2f) + 3f, -34f), 3, new Color(1f, 0.78f, 0.4f), 70f, 0.8f, true);
+        }
     }
 
     private void AddBaseGlow(BaseDressed item, Node2D holder, Vector2 at, int size, Color color, float radius, float energy, bool always, bool lamp = false)
@@ -204,7 +210,7 @@ public sealed partial class ZoneView
 
             foreach (MarkerGlow glow in item.Glows)
             {
-                glow.Visible = item.Lamp ? lamps || Zone.IsRoom : active;
+                glow.Visible = item.Spot.Prop == BaseProp.Bunk ? stage > 0 : item.Lamp ? lamps || Zone.IsRoom : active;
             }
 
             foreach (FireLight fire in item.Fires)

@@ -27,6 +27,15 @@ public sealed class SprintGate
         return !Winded;
     }
 
+    /// <summary>Lets the breath come back while the sprint key is up, so the figure straightens once there is stamina for another burst.</summary>
+    public void Recover(float stamina)
+    {
+        if (stamina >= ResumeAt)
+        {
+            Winded = false;
+        }
+    }
+
     /// <summary>Clears being winded, such as after a revive.</summary>
     public void Reset()
         => Winded = false;

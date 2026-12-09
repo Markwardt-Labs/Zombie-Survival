@@ -28,6 +28,9 @@ public sealed partial class CrossWall : Node2D
         TextureFilter = TextureFilterEnum.Nearest;
     }
 
+    /// <summary>Gets the area of the wall piece in zone coordinates, which hides whatever stands just behind it.</summary>
+    public Rect2 Area => new(Position.X, Position.Y - Height, length, Height);
+
     public override void _Draw()
     {
         float top = -Height;

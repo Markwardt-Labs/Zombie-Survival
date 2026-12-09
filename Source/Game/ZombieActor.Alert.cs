@@ -9,7 +9,7 @@ public sealed partial class ZombieActor
     private bool alertLocked;
 
     /// <summary>Gets the alert stage of the zombie, as the host works it out and as clients get it in the snapshot.</summary>
-    public int AlertStage => IsPuppet ? (syncedBits >> 6) & 3 : alertStage;
+    public int AlertStage => IsPuppet ? ZombieAlertRules.Unpack(syncedBits) : alertStage;
 
     private bool Halted => ZombieAlertRules.Halts(alertStage, waryTime);
 

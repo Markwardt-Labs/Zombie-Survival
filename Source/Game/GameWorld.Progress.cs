@@ -362,6 +362,10 @@ public partial class GameWorld
         if (IsHost && built && kind is (int)ProgressEvent.Death or (int)ProgressEvent.SafeDrink)
         {
             ApplyProgress((ProgressEvent)kind);
+            if (kind == (int)ProgressEvent.Death && Players.TryGetValue(Multiplayer.GetRemoteSenderId(), out PlayerActor? fallen))
+            {
+                RememberFallen(fallen.Zone, fallen.Position, fallen.DisplayName);
+            }
         }
     }
 

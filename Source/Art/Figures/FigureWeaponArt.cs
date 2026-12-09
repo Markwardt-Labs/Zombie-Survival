@@ -276,16 +276,20 @@ internal static partial class FigureWeaponArt
         Color rust = new(0.42f, 0.24f, 0.14f);
         if ((parts & WeaponParts.Worn) != 0)
         {
-            Dot(bare - 1.3f, 1.5f * g, 0.6f, rust);
-            Dot(bare - 3.6f, -1.5f * g, 0.55f, rust.Darkened(0.2f));
-            Dot(bare - 6f, 1.3f * g, 0.5f, rust);
+            Dot(bare - 1.3f, 1.5f * g, 0.9f, rust);
+            Dot(bare - 3.6f, -1.5f * g, 0.85f, rust.Darkened(0.2f));
+            Dot(bare - 6f, 1.3f * g, 0.75f, rust);
         }
 
         if ((parts & WeaponParts.Battered) != 0)
         {
-            Color dark = new(0.1f, 0.08f, 0.07f);
-            b.Capsule(P(bare - 7.5f, -0.9f * g), P(bare - 2.4f, 0.8f * g), 0.32f * scale, 0.32f * scale, (t, w) => dark);
-            Dot(bare - 0.6f, -1.4f * g, 0.8f, dark);
+            // A jagged crack with a pale split edge beside it, and a bite out of the head.
+            Color dark = new(0.07f, 0.05f, 0.04f);
+            Color split = new(0.95f, 0.9f, 0.78f);
+            b.Capsule(P(bare - 8f, -1.1f * g), P(bare - 5f, 0.9f * g), 0.6f * scale, 0.6f * scale, (t, w) => dark);
+            b.Capsule(P(bare - 5f, 0.9f * g), P(bare - 1.8f, -0.4f * g), 0.6f * scale, 0.5f * scale, (t, w) => dark);
+            b.Capsule(P(bare - 7.2f, -0.1f * g), P(bare - 5.2f, 1.9f * g), 0.35f * scale, 0.35f * scale, (t, w) => split);
+            Dot(bare - 0.6f, -1.5f * g, 1.3f, dark);
         }
 
         if ((parts & WeaponParts.Bloodied) != 0)

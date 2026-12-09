@@ -75,6 +75,24 @@ public static class RoutePlan
     public static int ClearCount(float roll)
         => roll >= 0.5f ? 3 : 2;
 
+    /// <summary>Returns where the broken crates of a theft lie by an outpost: beside it, clear of any rubble heap on the street that would hide them.</summary>
+    public static float TheftCratesX(float outpost, IReadOnlyList<float> heaps, float width)
+    {
+        foreach (float offset in new[] { 70f, -70f, 170f, -170f })
+        {
+            float x = outpost + offset;
+            if (x > 40f && x < width - 40f && heaps.All(h => Math.Abs(h - x) > RubbleReach))
+            {
+                return x;
+            }
+        }
+
+        return Math.Clamp(outpost + 70f, 40f, width - 40f);
+    }
+
+    /// <summary>How far a rubble heap hides what lies beside it.</summary>
+    public static readonly float RubbleReach = 90f;
+
     /// <summary>Returns the share of each item in the base storage that thieves take: 6 to 12 percent.</summary>
     public static float TheftShare(float roll)
         => 0.06f + (0.06f * Math.Clamp(roll, 0f, 1f));

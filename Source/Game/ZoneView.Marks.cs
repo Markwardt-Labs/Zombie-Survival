@@ -17,9 +17,11 @@ public sealed partial class ZoneView
     // Gives a building front its holder for the mark: a child of the facade sprite, drawn in texture pixels, so it sorts with the front and goes when its chunk goes.
     private void AddFacadeMarks(Sprite2D facadeSprite, BuildingInfo building, FacadeInfo facade, StreetChunk chunk)
     {
+        Node2D care = new();
+        facadeSprite.AddChild(care);
         Node2D holder = new();
         facadeSprite.AddChild(holder);
-        FacadeMarkSlot slot = new(holder, building, facade);
+        FacadeMarkSlot slot = new(holder, care, building, facade);
         facadeMarks[building.Id] = slot;
         chunk.Marked.Add(building.Id);
         ApplyFacadeMark(slot);
@@ -163,9 +165,15 @@ public sealed partial class ZoneView
         Post,
     }
 
-    private sealed class FacadeMarkSlot(Node2D holder, BuildingInfo building, FacadeInfo facade)
+    private sealed class FacadeMarkSlot(Node2D holder, Node2D care, BuildingInfo building, FacadeInfo facade)
     {
         public Node2D Holder { get; } = holder;
+
+        public Node2D Care { get; } = care;
+
+        public FrontDressing? Dressed { get; set; }
+
+        public FrontCare DaysCare { get; set; }
 
         public BuildingInfo Building { get; } = building;
 

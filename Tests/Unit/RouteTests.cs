@@ -21,6 +21,14 @@ public class RouteTests(Node testScene) : TestClass(testScene)
         => new(new Dictionary<SourceKind, int>(), id => new Vector2(id * step, 0f));
 
     [Test]
+    public void TheftCratesLieClearOfRubble()
+    {
+        RoutePlan.TheftCratesX(500f, [], 2000f).ShouldBe(570f);
+        RoutePlan.TheftCratesX(500f, [580f], 2000f).ShouldBe(430f);
+        RoutePlan.TheftCratesX(500f, [570f, 430f], 2000f).ShouldBe(670f);
+    }
+
+    [Test]
     public void AccessSetsTheRiskOfALinkAndTheWatchAtBothEndsLowersIt()
     {
         RoutePlan.AccessRisk(AccessType.Street).ShouldBe(1);

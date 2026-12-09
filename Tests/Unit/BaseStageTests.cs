@@ -3,6 +3,15 @@ namespace Markwardt.ZombieSurvival;
 public class BaseStageTests(Node testScene) : TestClass(testScene)
 {
     [Test]
+    public void ASpecimenJarStandsForEachFinishedPower()
+    {
+        BaseStages.JarStage(0).ShouldBe(0);
+        BaseStages.JarStage(3).ShouldBe(3);
+        BaseStages.JarStage(40).ShouldBe(BaseStages.JarStages - 1);
+        Enum.GetValues<ZombiePower>().Length.ShouldBeLessThanOrEqualTo(BaseStages.JarStages - 1);
+    }
+
+    [Test]
     public void CropsGrowThroughTheDayAndAreRipeAtNight()
     {
         BaseStages.CropStage(7f).ShouldBe(0);

@@ -17,6 +17,11 @@ public sealed partial class ZoneView
     public void SetShown(bool shown)
     {
         Visible = shown;
+        if (!shown)
+        {
+            ResetOcclusion();
+        }
+
         if (shown)
         {
             foreach ((Node node, ProcessModeEnum mode) in asleep)

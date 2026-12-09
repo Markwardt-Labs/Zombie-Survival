@@ -106,6 +106,7 @@ public static class MechanicVisuals
         WorldFifteenthEntries(list);
         StorySeventeenEntries(list);
         VarietyEighteenEntries(list);
+        OcclusionEntries(list);
         return list;
     }
 
@@ -141,10 +142,11 @@ public static class MechanicVisuals
     private static void ConditionsEntries(List<MechanicVisual> list)
     {
         VisualArea a = VisualArea.Character;
-        list.Add(Vis(a, "cond.bleed", "Bleeding", "Blood drips from the figure and a red vignette beats once a second; the text label is gone", 'A', "FigureTells,FigureTellRules,GameHud"));
+        list.Add(Vis(a, "cond.bleed", "Bleeding", "A red patch soaks through the clothes, blood drips to spots at the feet and a red vignette beats once a second", 'A', "FigureTells,FigureTellRules,GameHud"));
         list.Add(Vis(a, "cond.sick", "Illness", "A green tinted, slumped figure that retches now and then, with a pale green screen edge wash", 'A', "FigureTells,FigureTellRules,ActorSprite"));
-        list.Add(Vis(a, "cond.warm", "Warm", "A slightly warm tinted figure and no cold breath", 'A', "FigureTells,FigureTellRules"));
-        list.Add(Vis(a, "cond.clotted", "Clotted", "A bandage patch on the figure's arm while the clot holds", 'A', "FigureTells,FigureTellRules"));
+        list.Add(Vis(a, "cond.warm", "Warm", "A knitted muffler wound round the neck of the figure, a slightly warm tint and no cold breath while a warm drink or dish lasts", 'A', "FigureTells,FigureTellRules"));
+        list.Add(Vis(a, "cond.clotted", "Clotted", "A bandage patch on the figure's side while the clot holds", 'A', "FigureTells,FigureTellRules"));
+        list.Add(Vis(a, "cond.mending", "Mending", "The same bandage patch on the figure while a dressed wound mends and health comes back", 'A', "FigureTells,FigureTellRules"));
         list.Add(Vis(a, "cond.numb", "Numb", "A washed out grey figure and a grey screen edge", 'A', "FigureTells,FigureTellRules,GameHud"));
         list.Add(Vis(a, "cond.jittery", "Jittery", "A shaking figure with motion lines at the hands", 'A', "FigureTells,FigureTellRules,ActorSprite"));
         list.Add(Vis(a, "cond.drowsy", "Drowsy", "A slumped, bluish figure with Z puffs and a slow dark blink at the screen edge, with a slower stride", 'A', "FigureTells,FigureTellRules,GameHud"));
@@ -152,7 +154,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "cond.poison", "Gas, acid and poison", "Green droplets rise off a poisoned figure on every machine (a flag in the player snapshot), the hazard puddle, and a screen flash that is weaker with a mask", 'A', "FigureTells,HazardPatch"));
         list.Add(Vis(a, "cond.cold", "Cold clothing", "Breath puffs in a cold snap and a shiver unless the worn clothes are warm", 'A', "FigureTells,FigureTellRules"));
         list.Add(Vis(a, "cond.hot", "Heat", "Sweat drops run down the face in a heatwave and the figure droops a little", 'A', "FigureTells,FigureTellRules"));
-        list.Add(Vis(a, "cond.wet", "Rain gear and wet", "A darker bluish figure that drips in rain without rain gear", 'A', "FigureTells,FigureTellRules"));
+        list.Add(Vis(a, "cond.wet", "Rain gear and wet", "A darker bluish figure that streams drips into a puddle at its feet in rain without rain gear", 'A', "FigureTells,FigureTellRules"));
         list.Add(Vis(a, "cond.clothing.noise", "Noisy armor", "Small sparks rattle off the feet at each step of heavy plate", 'A', "FigureTells,FigureTellRules"));
     }
 
@@ -298,7 +300,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "proj.bakeoven", "Bake Oven", "A brick oven with a glow and a chimney puff in the morning", 'B', "BasePropArt,BaseLayoutPlan,BasePropFx"));
         list.Add(Vis(a, "proj.coldlarder", "Cold Larder", "A pale cool box with a frosty edge", 'B', "BasePropArt,BaseLayoutPlan"));
         list.Add(Vis(a, "proj.feasttable", "Feast Table", "A long table that is laid with dishes and candles on a feast day", 'B', "BasePropArt,BaseLayoutPlan"));
-        list.Add(Vis(a, "proj.memorial", "Memorial", "A small stone with candles that burn on a funeral day", 'B', "BasePropArt,BaseLayoutPlan"));
+        list.Add(Vis(a, "proj.memorial", "Memorial", "A small stone with candles; on a funeral day a flower wreath hangs on it and a row of candles stands on the step", 'B', "BasePropArt,BaseLayoutPlan"));
         list.Add(Vis(a, "proj.bunkcurtains", "Bunk Curtains", "Curtains hung on a rail over the bunks", 'B', "BasePropArt,BaseLayoutPlan"));
         list.Add(Vis(a, "proj.tradeboard", "Trade Board", "A notice board with pinned cards on the first room wall", 'B', "BasePropArt,BaseLayoutPlan"));
         list.Add(Vis(a, "proj.dogrun", "Dog Run", "A fenced run with a bowl by the gate", 'B', "BasePropArt,BaseLayoutPlan"));
@@ -333,7 +335,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "base.farm.growth", "Crop growth and harvest", "Beds show bare soil, sprouts, leaves and ripe crops through the day", 'B', "BasePropArt,BaseLayoutPlan,BaseStages"));
         list.Add(Vis(a, "base.cook", "Cooking and stoves", "A stove that steams while a cook works and the cook stands at it", 'B', "BasePropArt,BaseLayoutPlan,BaseStages"));
         list.Add(Vis(a, "base.craft.progress", "Crafting in progress", "Crafters swing a hammer and engineers a wrench at the bench in the workshop hours, with sparks at each blow", 'A', "BaseCrewRules,CrewActor,BasePropFx"));
-        list.Add(Vis(a, "base.research", "Research and zombie powers", "Lab bench flasks bubble with a green light only while research runs", 'B', "BasePropArt,BaseLayoutPlan,BasePropFx"));
+        list.Add(Vis(a, "base.research", "Research and zombie powers", "Lab bench flasks bubble with a green light while research runs, and a specimen jar stands on the shelf above the bench for each finished power", 'B', "BasePropArt,BaseStages,BaseLayoutPlan,BasePropFx"));
         list.Add(Vis(a, "base.repair", "Bench repair of weapons", "The crafter bends over the bench with a hammer or wrench in hand, sparks at the strike and the bench worker clip, until the weapon is mended", 'A', "PlayerActor,BasePropFx,BaseDetailArt"));
         list.Add(Vis(a, "base.mods.fit", "Fitting a mod", "The player works the bench with a wrench for the fit time, the Search clip and a spark per turn", 'A', "PlayerActor,BaseDetailArt"));
         list.Add(Vis(a, "base.survivors.sleep", "Survivors sleeping", "Bunks hold sleeping lumps with a Z by night, in step with the routine", 'B', "BasePropArt,BaseLayoutPlan,BaseStages"));
@@ -400,7 +402,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "world.safehouse.cache", "Safehouse supply cache", "The cache crate shows supplies in its lid when full and a bare dark inside with the lid propped when emptied, until it refills", 'B', "ContainerStateArt,SafehouseDecor,ZoneView"));
         list.Add(Vis(a, "world.route.ambush", "Route ambush", "Dust and a toppled lit lantern at the node during the warning and after the drum", 'A', "WorldScene,WorldMarkArt"));
         list.Add(Vis(a, "world.route.blocked", "Blocked path", "A pile of rubble and broken planks on the road at the outpost until a player clears it", 'B', "ZoneView,WorldMarkArt"));
-        list.Add(Vis(a, "world.route.theft", "Route theft", "Empty crates and scattered boxes at the outpost after thieves empty the stash", 'B', "WorldScene,WorldMarkArt"));
+        list.Add(Vis(a, "world.route.theft", "Route theft", "Empty crates and scattered boxes on the pavement beside the outpost after thieves empty the stash", 'B', "WorldScene,WorldMarkArt,RoutePlan"));
         list.Add(Vis(a, "world.route.risk", "Route risk", "A post lantern by each linked outpost door, green for low, amber for medium and red for high risk", 'C', "ZoneView,WorldMarkArt,WorldMarkRules"));
         list.Add(Vis(a, "world.quiet.notice", "Quieter note", "After a long hide the same small framed note says the zombies sound quieter and later that it is very quiet, with a skull icon and no chime; the crowd itself walks out of view and is removed, with nothing added to the world", 'A', "HudNoteView"));
         list.Add(Vis(a, "world.locations.notice", "New location note", "A small framed note under the toolbar at the top left names a newly learned location with its kind icon for about four seconds, with a soft chime; nothing appears in the world", 'A', "HudNoteView"));
@@ -434,7 +436,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "weather.windows", "Lit windows and lamps", "Night window lights, and street lamp halos with warm pools on the pavement by lamp kind and district", 'A', "FacadeGlow,LampPlan,NightLights"));
         list.Add(Vis(a, "weather.night.lift", "Night figure lift", "Figures get a faint cool rim at night", 'A', "FigureLift"));
         list.Add(Vis(a, "weather.power", "Power outage light", "Light a little darker and cooler", 'A', "LightRig"));
-        list.Add(Vis(a, "weather.moon.bright", "Bright moon", "A large full moon with a pale halo hangs in the night sky behind the skyline during a bright moon night", 'A', "SkyMoonArt,SkyView,LightRig"));
+        list.Add(Vis(a, "weather.moon.bright", "Bright moon", "A large full moon hangs behind the skyline and the open street washes silver blue with its light during a bright moon night", 'A', "SkyMoonArt,SkyView,LightRig,DayCycle"));
         list.Add(Vis(a, "weather.gameplay", "Weather effect on detection and noise", "Zombies at the edge of notice halt and sway with the shrunk range, and the street critters stay calm while a storm or a cold snap blows", 'C', "ZombieAlertRules,CritterRules"));
         list.Add(Vis(a, "weather.fire.rain", "Rain on fire", "Fires and burning patches burn about four tenths lower with a dimmer light and give off rising steam in a downpour", 'A', "FireLight,HazardPatch"));
         list.Add(Vis(a, "weather.power.fence", "Power outage fence", "Warning lamps burn on every post of a live fence with a blue spark along the wires now and then; in an outage the lamps go dark and the sparks stop", 'B', "FenceSpark,SocialArt"));
@@ -519,6 +521,9 @@ public static class MechanicVisuals
         list.Add(Vis(a, "progress.hints", "Hints", "When a new hint is added to the journal the survivor stops and jots it in a notebook: the paper is lifted and held still until they move on; the hint text itself stays in the Hints page by design", 'C', "PlayerActor,CrewTool,HintPlan"));
         list.Add(Vis(a, "progress.discovery", "Discovery of tabs", "Menu tabs, recipes and projects appear in the menu only once the player has met what they hold, so the accepted interface is the menu itself and the world shows nothing extra by design (a discovery effect would break the immersive rule)", 'C', "DiscoveryRules,MenuShell"));
         list.Add(Vis(a, "progress.days", "Day count and escalation", "Chalk tally groups, pasted and later torn posters, boards over windows and soot above them appear on building fronts as the days pass and the escalation tier rises", 'B', "ZoneView,SocialArt,SocialVisualRules"));
+        list.Add(Vis(a, "progress.citydecay", "The city runs down with the days", "From day 4 and further on days 10, 20 and 35 walls darken and gather vines, damp, rust, broken panes, sprouting ledges and missing person notes, posters bleach, leaves, litter, weeds and moss drift on the ground and vehicles rust with grass at their wheels", 'B', "ZoneView,CampaignArt,CampaignLookRules"));
+        list.Add(Vis(a, "progress.recovery", "Cleared and held fronts recover, infested ones get worse", "A cleared building, an outpost and the neighbours of the base lose boards and weeds and gain a broom, planters, window boxes, washing and a lantern, with the pavement swept; a building with dead inside gains bloody hand marks, torn hangings, a nest high up and furniture heaped by the door", 'B', "ZoneView,CampaignArt,CampaignLookRules"));
+        list.Add(Vis(a, "progress.memorial", "Memorials of the dead", "Where a player or a crew member died a board with their name painted on it stands with flowers and a candle that glows at night; a death indoors is remembered by the front door", 'B', "ZoneView,CampaignArt,MemorialData"));
         list.Add(Vis(a, "progress.notes", "Notes read", "Reading a note lifts the paper in the survivor's hands, and a cork board in the base gets one pinned paper for each different note read, up to twelve, with no readable text", 'C', "BaseChalkNode,BaseTally,PlayerActor"));
         list.Add(Vis(a, "progress.respawn", "Respawn point", "The player rises with a short get-up clip at the bed, bedroll or infirmary where the respawn is set", 'A', "PlayerActor,AnimClip"));
     }
@@ -658,6 +663,12 @@ public static class MechanicVisuals
         list.Add(Vis(a, "transport.lamps", "Lamps of the rides", "A car shows headlights in the dark, a boat a bow lantern and a handcar a pole lamp, and they burn by day underground", 'B', "RideMount,TransportArt,MarkerGlow"));
         list.Add(Vis(a, "transport.tires", "Tyre tracks", "A car rolling over mud, wet paving, snow or dust draws twin tracks behind it that fade like footprints; dry asphalt keeps none", 'A', "FootprintTrail,FootprintRules,GameWorld"));
         list.Add(Vis(a, "weather.puddle.lamps", "Lamp light in puddles", "At night a lit street lamp shows in a nearby puddle as a short warm streak leaning toward it", 'A', "AmbientLife,LampPlan"));
+    }
+
+    // Cover that would hide what matters turns see-through.
+    private static void OcclusionEntries(List<MechanicVisual> list)
+    {
+        list.Add(Vis(VisualArea.World, "camera.occlusion", "Cover that hides turns see-through", "A parked vehicle, tall street prop, low partition wall or tall piece of furniture drawn over the player, a person or zombie nearby or the thing the action marker aims at fades smoothly to about a third and comes back once it hides nothing; only the player looking sees it", 'A', "OcclusionRules,ZoneView,CrossWall"));
     }
 
     // Round eighteen: more looks for what repeated most.

@@ -103,7 +103,7 @@ Concept 3:
 - Crop growth and harvest (`base.farm.growth`, Base, Visible now): Planter plants in three growth stages and a harvest pop.
 - Garrison rank (`base.garrison.rank`, Base, Visible now): Guard stripes and a pennant that change with rank.
 - Raid repelled or overrun (`base.raid.outcome`, Base, Visible now): A green flag after a held raid; smoke, soot and a ransacked stash after an overrun.
-- Research and zombie powers (`base.research`, Base, Visible now): Lab glow and bubbling while research runs and a trophy jar per finished power.
+- Research and zombie powers (`base.research`, Base, Visible now): Lab glow and bubbling while research runs and a specimen jar over the bench per finished power.
 - Connected source (`base.source.connected`, Base, Visible now): A lit lamp or green pennant on the source building once it is on the network.
 - Spoilage and cold storage (`base.stash.spoil`, Base, Visible now): Flies and green tint on spoiled crates, frost on the cold box.
 - Apiary (`proj.apiary`, Base, Visible now): Hive boxes with a few bees.
@@ -176,6 +176,7 @@ Concept 2:
 - Fuel cans and rail oil (`econ.fuel`, Economy, Visible, resolved): Cans at the fuel store and the vehicle.
 - Depositing into the stash (`econ.stash.deposit`, Economy, Visible, resolved): A crate lid animation and an item arc into the stash prop.
 - Day count and escalation (`progress.days`, Progress, Visible now): Tally marks or a calendar prop at the base.
+- The city over the campaign (`progress.citydecay`, `progress.recovery`, `progress.memorial`, Progress, Visible now): fronts, ground and vehicles run down with the days, cleared, held and base fronts recover, infested ones get worse and the dead of the group are remembered on a named board.
 - Outpost keeper (`base.outpost.keeper`, Base, Visible now): The keeper figure stands or sits by the outpost door while manned. Now: A flag only; the keeper is never drawn at the post.
 - Survivors eating (`base.survivors.eat`, Base, Visible now): A bowl on the table and the eat clip at noon.
 - Beacon Tower (`proj.beacontower`, Base, Visible now): A beacon mast in the manor yard. Now: A lit beacon on the roof on non-manor bases only.

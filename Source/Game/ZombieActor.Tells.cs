@@ -8,8 +8,8 @@ public sealed partial class ZombieActor
 
     private DarkEyes? eyes;
 
-    /// <summary>Gets the tells the host sends with the snapshot: the stage of doubt in two bits, then a noise it follows, a grip on it, a wound too deep to heal, a cry in the throat and caltrop spikes in the feet.</summary>
-    public byte TellBits
+    /// <summary>Gets the tells the host sends with the snapshot: the stage of doubt in two bits, then a noise it follows, a grip on it, a wound too deep to heal, a cry in the throat and caltrop spikes in the feet, and above them the alert stage.</summary>
+    public ushort TellBits
     {
         get
         {
@@ -20,8 +20,8 @@ public sealed partial class ZombieActor
             bits |= Pricked ? 128 : 0;
             bits |= crippled ? 16 : 0;
             bits |= screaming && State == ZombieState.Attack ? 64 : 0;
-            bits |= (alertStage & 3) << 6;
-            return (byte)bits;
+            bits |= ZombieAlertRules.Pack(alertStage);
+            return (ushort)bits;
         }
     }
 
@@ -70,7 +70,7 @@ public sealed partial class ZombieActor
     public FigureTells? Tells => tells;
 
     /// <summary>Takes the tells the host sent on a machine that only follows snapshots.</summary>
-    public void ApplyTellBits(byte bits)
+    public void ApplyTellBits(ushort bits)
         => syncedBits = bits;
 
     private void InitTells()

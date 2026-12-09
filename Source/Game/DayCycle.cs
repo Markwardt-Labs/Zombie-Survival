@@ -88,6 +88,9 @@ public sealed class DayCycle
     /// <summary>The ambient color in tunnels under the city, which no daylight reaches: a cold, dim blue that only fires and flashlights lift.</summary>
     public static readonly Color UndergroundAmbient = new(0.3f, 0.33f, 0.43f);
 
+    /// <summary>The ambient color of the open street under the large moon of a bright moon night: a silver blue well above an ordinary night.</summary>
+    public static readonly Color BrightMoonAmbient = new(0.5f, 0.6f, 0.86f);
+
     /// <summary>Returns the ambient color inside buildings at an hour, before any window or lamp adds light: dim by day and almost black at night.</summary>
     public static Color InteriorAmbientAt(float hour)
         => interiorNight.Lerp(interiorDay, DaylightAt(hour));

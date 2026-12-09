@@ -21,6 +21,14 @@ public static class ZombieAlertRules
     /// <summary>The seconds a wary zombie stands before it goes on its way.</summary>
     public static readonly float WaryHold = 1.5f;
 
+    /// <summary>Returns the bits of an alert stage in a zombie's synced tells, above the bits of the tells themselves.</summary>
+    public static int Pack(int stage)
+        => (stage & 3) << 8;
+
+    /// <summary>Returns the alert stage held in a zombie's synced tells.</summary>
+    public static int Unpack(int bits)
+        => (bits >> 8) & 3;
+
     /// <summary>Returns the stage: chasing zombies are not alert (the doubt tells show them), a followed noise is searching, a lost quarry is giving up, someone at the edge is wary.</summary>
     public static int Stage(bool chasing, bool lured, bool givingUp, bool edge)
         => chasing ? Calm : lured ? Searching : givingUp ? GivingUp : edge ? Wary : Calm;

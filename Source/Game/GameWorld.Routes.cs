@@ -321,7 +321,10 @@ public partial class GameWorld
                 {
                     BroadcastManor();
                     (int theftZone, float theftX) = City.OutpostSpot(node);
-                    BroadcastScene(WorldSceneKind.TheftCrates, theftZone, new Vector2(theftX + 70f, CityMap.LaneY));
+                    List<float> heaps = City.Rubble.Where(r => r.Zone == theftZone && !RubbleCleared(r.Id)).Select(r => r.X)
+                        .Concat(City.Zones[theftZone].StreetProps.Where(p => p.Id == "rubble_heap").Select(p => p.Position.X)).ToList();
+                    float cratesX = RoutePlan.TheftCratesX(theftX, heaps, City.Zones[theftZone].Width);
+                    BroadcastScene(WorldSceneKind.TheftCrates, theftZone, new Vector2(cratesX, WorldSceneRules.YOf(SceneAnchor.Facade)));
                 }
 
                 break;

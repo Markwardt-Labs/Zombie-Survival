@@ -197,20 +197,20 @@ public sealed class NavGrid
             return [to];
         }
 
-        Dictionary<int, float> cost = new() { [start] = 0f };
-        Dictionary<int, int> parent = [];
-        PriorityQueue<int, float> open = new();
+        Search search = scratch ??= new Search();
+        search.Begin(walkable.Length);
+        PriorityQueue<int, float> open = search.Open;
+        search.Reach(start, 0f, start);
         open.Enqueue(start, 0f);
-        HashSet<int> closed = [];
         int expanded = 0;
         while (open.TryDequeue(out int current, out _))
         {
             if (current == goal)
             {
-                return Smooth(from, to, Build(parent, start, goal));
+                return Smooth(from, to, Build(search.Parent, start, goal));
             }
 
-            if (!closed.Add(current) || ++expanded > maxNodes)
+            if (!search.Close(current) || ++expanded > maxNodes)
             {
                 if (expanded > maxNodes)
                 {
@@ -237,14 +237,13 @@ public sealed class NavGrid
                 }
 
                 int next = (ny * columns) + nx;
-                float total = cost[current] + stepCost;
-                if (cost.TryGetValue(next, out float known) && known <= total)
+                float total = search.Cost[current] + stepCost;
+                if (search.Reached(next) && search.Cost[next] <= total)
                 {
                     continue;
                 }
 
-                cost[next] = total;
-                parent[next] = current;
+                search.Reach(next, total, current);
                 open.Enqueue(next, total + Heuristic(nx, ny, goal));
             }
         }
@@ -333,7 +332,7 @@ public sealed class NavGrid
         return -1;
     }
 
-    private List<Vector2> Build(Dictionary<int, int> parent, int start, int goal)
+    private List<Vector2> Build(int[] parent, int start, int goal)
     {
         List<Vector2> cells = [];
         int node = goal;
@@ -375,5 +374,60 @@ public sealed class NavGrid
         }
 
         return result;
+    }
+
+    [ThreadStatic]
+    private static Search? scratch;
+
+    // The working arrays of a route search, kept per thread so a crowd looking for ways round does not allocate. A stamp per search tells which entries are of this one.
+    private sealed class Search
+    {
+        private int[] reached = [];
+
+        private int[] closed = [];
+
+        private int stamp;
+
+        public float[] Cost { get; private set; } = [];
+
+        public int[] Parent { get; private set; } = [];
+
+        public PriorityQueue<int, float> Open { get; } = new();
+
+        public void Begin(int size)
+        {
+            if (reached.Length < size)
+            {
+                reached = new int[size];
+                closed = new int[size];
+                Cost = new float[size];
+                Parent = new int[size];
+                stamp = 0;
+            }
+
+            stamp++;
+            Open.Clear();
+        }
+
+        public bool Reached(int node)
+            => reached[node] == stamp;
+
+        public void Reach(int node, float cost, int parent)
+        {
+            reached[node] = stamp;
+            Cost[node] = cost;
+            Parent[node] = parent;
+        }
+
+        public bool Close(int node)
+        {
+            if (closed[node] == stamp)
+            {
+                return false;
+            }
+
+            closed[node] = stamp;
+            return true;
+        }
     }
 }

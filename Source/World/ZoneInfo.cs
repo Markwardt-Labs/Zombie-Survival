@@ -66,7 +66,24 @@ public sealed class ZoneInfo
 
     public List<GateInfo> Gates { get; } = [];
 
-    public List<Rect2> Blockers { get; } = [];
+    public BlockerList Blockers { get; } = [];
+
+    private BlockerIndex? blockerIndex;
+
+    // The blockers sorted by x, rebuilt after any change of the list.
+    private BlockerIndex Index
+    {
+        get
+        {
+            BlockerIndex? index = blockerIndex;
+            if (index == null || index.Version != Blockers.Version)
+            {
+                blockerIndex = index = new BlockerIndex(Blockers, BodyReach);
+            }
+
+            return index;
+        }
+    }
 
     public List<StreetProp> StreetProps { get; } = [];
 
@@ -150,9 +167,9 @@ public sealed class ZoneInfo
     public float BodyPenetration(Vector2 point, bool ignoreDoors = false)
     {
         float worst = 0f;
-        foreach (Rect2 blocker in Blockers)
+        foreach (Rect2 reach in Index.Reach(point.X))
         {
-            worst = Math.Max(worst, Depth(BodyReach(blocker), point));
+            worst = Math.Max(worst, Depth(reach, point));
         }
 
         if (!ignoreDoors && DoorShut != null)
@@ -185,12 +202,12 @@ public sealed class ZoneInfo
         return after <= 0f || after <= BodyPenetration(from, ignoreDoors);
     }
 
-    /// <summary>Returns whether a straight walk of a body between two points is free. Only the blockers whose reach touches the box around the walk are looked at, so a long walk across a street with hundreds of props costs a handful of tests per step instead of hundreds.</summary>
+    /// <summary>Returns whether a straight walk of a body between two points is free. Each step only looks at the blockers of its column (<see cref="BlockerIndex"/>), so a long walk across a street with hundreds of props costs a handful of tests per step instead of hundreds.</summary>
     public bool BodyLineClear(Vector2 from, Vector2 to, bool ignoreDoors = false)
     {
         int steps = Math.Max(1, (int)(from.DistanceTo(to) / 5f));
-        List<Rect2> reaches = ReachNear(from, to, ignoreDoors);
-        Vector2 last = from;
+        BlockerIndex index = Index;
+        float last = BodyDepth(index, from, ignoreDoors);
         for (int i = 1; i <= steps; i++)
         {
             Vector2 next = from.Lerp(to, i / (float)steps);
@@ -199,64 +216,39 @@ public sealed class ZoneInfo
                 return false;
             }
 
-            float after = Penetration(reaches, next);
-            if (after > 0f && after > Penetration(reaches, last))
+            float after = BodyDepth(index, next, ignoreDoors);
+            if (after > 0f && after > last)
             {
                 return false;
             }
 
-            last = next;
+            last = after;
         }
 
         return true;
     }
 
-    // The body reach of every blocker, and of every shut door, that touches the box around a walk. The others cannot be touched by any step of it. The list is reused by the calling thread.
-    private List<Rect2> ReachNear(Vector2 from, Vector2 to, bool ignoreDoors)
+    private float BodyDepth(BlockerIndex index, Vector2 point, bool ignoreDoors)
     {
-        List<Rect2> reaches = nearReaches ??= [];
-        reaches.Clear();
-        Rect2 box = new(new Vector2(Math.Min(from.X, to.X), Math.Min(from.Y, to.Y)), Vector2.Zero);
-        box = box.Expand(new Vector2(Math.Max(from.X, to.X), Math.Max(from.Y, to.Y)));
-        foreach (Rect2 blocker in Blockers)
+        float worst = 0f;
+        foreach (Rect2 reach in index.Reach(point.X))
         {
-            Rect2 reach = BodyReach(blocker);
-            if (Touches(reach, box))
-            {
-                reaches.Add(reach);
-            }
+            worst = Math.Max(worst, Depth(reach, point));
         }
 
         if (!ignoreDoors && DoorShut != null)
         {
             foreach (Doorway doorway in Doorways)
             {
-                if (doorway.DoorId >= 0 && DoorShut(doorway.DoorId))
+                if (doorway.DoorId >= 0)
                 {
-                    Rect2 reach = BodyReach(doorway.Block);
-                    if (Touches(reach, box))
+                    float depth = Depth(BodyReach(doorway.Block), point);
+                    if (depth > worst && DoorShut(doorway.DoorId))
                     {
-                        reaches.Add(reach);
+                        worst = depth;
                     }
                 }
             }
-        }
-
-        return reaches;
-    }
-
-    [ThreadStatic]
-    private static List<Rect2>? nearReaches;
-
-    private static bool Touches(Rect2 a, Rect2 b)
-        => a.Position.X <= b.End.X && a.End.X >= b.Position.X && a.Position.Y <= b.End.Y && a.End.Y >= b.Position.Y;
-
-    private static float Penetration(List<Rect2> reaches, Vector2 point)
-    {
-        float worst = 0f;
-        foreach (Rect2 reach in reaches)
-        {
-            worst = Math.Max(worst, Depth(reach, point));
         }
 
         return worst;
@@ -287,7 +279,7 @@ public sealed class ZoneInfo
             }
         }
 
-        foreach (Rect2 rect in Blockers)
+        foreach (Rect2 rect in Index.Solid(point.X))
         {
             if (rect.HasPoint(point))
             {
@@ -298,11 +290,11 @@ public sealed class ZoneInfo
         return true;
     }
 
-    /// <summary>Returns whether a straight walk between two points is free. Only the blockers that touch the box around the walk are tested at each step.</summary>
+    /// <summary>Returns whether a straight walk between two points is free. Each step only tests the blockers of its column.</summary>
     public bool LineClear(Vector2 from, Vector2 to, bool ignoreDoors = false)
     {
         int steps = Math.Max(1, (int)(from.DistanceTo(to) / 5f));
-        List<Rect2> near = StandNear(from, to);
+        BlockerIndex index = Index;
         for (int i = 1; i <= steps; i++)
         {
             Vector2 point = from.Lerp(to, i / (float)steps);
@@ -316,7 +308,7 @@ public sealed class ZoneInfo
                 return false;
             }
 
-            foreach (Rect2 rect in near)
+            foreach (Rect2 rect in index.Solid(point.X))
             {
                 if (rect.HasPoint(point))
                 {
@@ -339,24 +331,6 @@ public sealed class ZoneInfo
         }
 
         return false;
-    }
-
-    // The blockers that touch the box around a walk.
-    private List<Rect2> StandNear(Vector2 from, Vector2 to)
-    {
-        List<Rect2> near = nearReaches ??= [];
-        near.Clear();
-        Rect2 box = new(new Vector2(Math.Min(from.X, to.X), Math.Min(from.Y, to.Y)), Vector2.Zero);
-        box = box.Expand(new Vector2(Math.Max(from.X, to.X), Math.Max(from.Y, to.Y)));
-        foreach (Rect2 blocker in Blockers)
-        {
-            if (Touches(blocker, box))
-            {
-                near.Add(blocker);
-            }
-        }
-
-        return near;
     }
 
     /// <summary>Gets the spot just inside the edge where a gate is.</summary>

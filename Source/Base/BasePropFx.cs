@@ -117,7 +117,12 @@ public sealed partial class BasePropFx : Node2D
                     DrawRect(new Rect2(at - new Vector2(size / 2f, size / 2f), new Vector2(size, size)), new Color(0.55f, 0.55f, 0.58f, 0.55f * (1f - t)));
                     break;
                 case BaseFx.Steam:
-                    DrawRect(new Rect2(at, new Vector2(2f + t, 2f + t)), new Color(0.92f, 0.94f, 0.96f, 0.6f * (1f - t)));
+                    // A cloud with its corners off that swells as it rises, big enough to read across a room.
+                    float cloud = MathF.Round(3f + (t * 4f));
+                    Color white = new(0.95f, 0.96f, 0.98f, 0.9f * (1f - (t * t)));
+                    Vector2 corner = at - new Vector2(MathF.Floor(cloud / 2f), MathF.Floor(cloud / 2f));
+                    DrawRect(new Rect2(corner + new Vector2(1f, 0f), new Vector2(cloud - 2f, cloud)), white);
+                    DrawRect(new Rect2(corner + new Vector2(0f, 1f), new Vector2(cloud, cloud - 2f)), white);
                     break;
                 case BaseFx.Sparks:
                     DrawRect(new Rect2(at, new Vector2(1f, 1f)), new Color(1f, 0.75f - (0.3f * t), 0.25f, 1f - t));
@@ -129,7 +134,9 @@ public sealed partial class BasePropFx : Node2D
                     DrawRect(new Rect2(at, new Vector2(1f, 2f)), new Color(0.5f, 0.75f, 1f, 0.9f));
                     break;
                 case BaseFx.Flies:
-                    DrawRect(new Rect2(at, new Vector2(1f, 1f)), new Color(0.08f, 0.08f, 0.07f, 1f));
+                    // A dark body with a pale wing over it, so a fly reads against dark boards and light ones.
+                    DrawRect(new Rect2(at, new Vector2(2f, 2f)), new Color(0.05f, 0.06f, 0.04f, 1f));
+                    DrawRect(new Rect2(at + new Vector2(0f, -1f), new Vector2(2f, 1f)), new Color(0.82f, 0.86f, 0.9f, 0.85f));
                     break;
             }
         }
@@ -156,8 +163,8 @@ public sealed partial class BasePropFx : Node2D
                 spawn = 0.45f;
                 break;
             case BaseFx.Steam:
-                Spawn(new Vector2(random.RandfRange(-3f, 3f), 0f), new Vector2(random.RandfRange(-2f, 2f), -random.RandfRange(8f, 12f)), 1.4f);
-                spawn = 0.35f;
+                Spawn(new Vector2(random.RandfRange(-3f, 3f), 0f), new Vector2(random.RandfRange(-2f, 2f), -random.RandfRange(10f, 15f)), 1.6f);
+                spawn = 0.3f;
                 break;
             case BaseFx.Sparks:
                 if (GameSettings.Current.ReduceFlashing)

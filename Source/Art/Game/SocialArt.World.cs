@@ -161,27 +161,30 @@ public static partial class SocialArt
     }
 
     // Days scratched in chalk, five to a group with a stroke through the four.
+    // Three groups of five to a row, so a long count reads as chalk on a wall and not as a fence.
     private static PixelCanvas PaintTally(int groups)
     {
-        PixelCanvas c = new(groups * 9, 10);
-        Color chalk = new(0.93f, 0.92f, 0.86f, 0.85f);
-        Color faint = new(0.93f, 0.92f, 0.86f, 0.4f);
+        int rows = (groups + 2) / 3;
+        PixelCanvas c = new(Math.Min(groups, 3) * 9, (rows * 9) - 1);
+        Color chalk = new(0.9f, 0.89f, 0.83f, 0.62f);
+        Color faint = new(0.9f, 0.89f, 0.83f, 0.28f);
         for (int g = 0; g < groups; g++)
         {
-            int x = g * 9;
+            int x = (g % 3) * 9;
+            int y = (g / 3) * 9;
             for (int i = 0; i < 4; i++)
             {
-                c.Line(x + (i * 2), 1, x + (i * 2), 8, chalk);
-                c.Set(x + (i * 2) + 1, 2, faint);
+                c.Line(x + (i * 2), y + 1, x + (i * 2), y + 6, chalk);
+                c.Set(x + (i * 2) + 1, y + 2, faint);
             }
 
-            c.Line(x - 1, 7, x + 7, 2, chalk);
+            c.Line(x - 1, y + 6, x + 7, y + 1, chalk);
         }
 
         return c;
     }
 
-    private static PixelCanvas PaintPoster(int look, bool torn)
+    private static PixelCanvas PaintPoster(int look, bool torn, bool faded)
     {
         PixelCanvas c = new(11, 15);
         Color[] papers = [StreetPalette.Hex(0xe0d0a0), StreetPalette.Hex(0xc8d8d0), StreetPalette.Hex(0xe8b8a0), StreetPalette.Hex(0xd8d8e8)];
@@ -206,6 +209,22 @@ public static partial class SocialArt
         }
 
         c.Outline(StreetPalette.OutlineWarm);
+        if (faded)
+        {
+            Color sun = StreetPalette.Hex(0xe8e0c8);
+            for (int y = 0; y < c.Height; y++)
+            {
+                for (int x = 0; x < c.Width; x++)
+                {
+                    Color at = c.Get(x, y);
+                    if (at.A > 0f)
+                    {
+                        c.Put(x, y, at.Lerp(sun, 0.6f) with { A = at.A });
+                    }
+                }
+            }
+        }
+
         return c;
     }
 

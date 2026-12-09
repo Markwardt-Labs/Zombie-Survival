@@ -392,6 +392,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         Vector2 input = blocked ? Vector2.Zero : Input.GetVector(GameInput.Left, GameInput.Right, GameInput.Up, GameInput.Down);
         bool attacking = sprite.Clip == AnimClip.Attack && !sprite.Finished;
         crouched = !blocked && !Busy && Input.IsActionPressed(GameInput.Crouch);
+        sprintGate.Recover(Stamina);
         bool wantSprint = !blocked && !crouched && Input.IsActionPressed(GameInput.Sprint) && sprintGate.Allows(Stamina) && input != Vector2.Zero && !attacking;
         sprinting = wantSprint;
         if (sprinting && !world.Discoveries.Has(DiscoveryFlag.Sprint))

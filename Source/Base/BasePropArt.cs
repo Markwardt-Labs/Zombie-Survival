@@ -130,6 +130,7 @@ public static partial class BasePropArt
         {
             BaseProp.Stash => BaseStages.StashStages + 1,
             BaseProp.FuelStore => BaseStages.FuelStages,
+            BaseProp.LabBench => BaseStages.JarStages,
             BaseProp.Planters or BaseProp.PotatoBed or BaseProp.FarmField => BaseStages.CropStages * 2,
             BaseProp.Stove or BaseProp.Forge or BaseProp.Armory or BaseProp.ToolWall or BaseProp.Generator => 3,
             BaseProp.RainBarrel or BaseProp.RainNetwork => BaseStages.BarrelStages,
@@ -290,7 +291,8 @@ public static partial class BasePropArt
                 c.Rect(38, h - 32, 10, 14, ironDark);
                 c.Rect(40, h - 36, 4, 6, iron);
                 c.Rect(w - 6, h - 34, 4, 4, new Color(0.3f, 0.9f, 0.4f));
-                c.Rect(2, 2, w - 4, 3, iron);
+                c.Rect(2, h - 40, w - 4, 3, iron);
+                SpecimenShelf(c, w, h, stage);
                 break;
             case BaseProp.Purifier:
                 Block(c, 4, 10, w - 8, h - 14, iron, iron.Lightened(0.15f));
@@ -485,6 +487,31 @@ public static partial class BasePropArt
         c.Ellipse(x + 1, y + 7, 6, 5, liquid);
     }
 
+    // One specimen jar for each zombie power the lab has finished, on a board above the bench.
+    private static void SpecimenShelf(PixelCanvas c, int w, int h, int jars)
+    {
+        if (jars <= 0)
+        {
+            return;
+        }
+
+        int board = h - 43;
+        c.Rect(1, board, w - 2, 3, wood);
+        c.Rect(1, board, w - 2, 1, woodLight);
+        Color[] fill = [new(0.45f, 0.85f, 0.4f), new(0.95f, 0.75f, 0.25f), new(0.85f, 0.35f, 0.35f), new(0.45f, 0.7f, 0.95f), new(0.8f, 0.45f, 0.85f), new(0.35f, 0.85f, 0.75f), new(0.95f, 0.55f, 0.25f), new(0.75f, 0.85f, 0.35f)];
+        for (int i = 0; i < Math.Min(jars, fill.Length); i++)
+        {
+            int x = 1 + (i * 7);
+            c.Rect(x, board - 9, 6, 9, new Color(0.12f, 0.14f, 0.18f));
+            c.Rect(x + 1, board - 7, 4, 6, fill[i]);
+            c.Rect(x + 1, board - 8, 4, 1, glass);
+            c.Rect(x + 1, board - 11, 4, 2, ironDark.Lightened(0.35f));
+
+            // A pale shape floats in each jar.
+            c.Rect(x + 2 + (i % 2), board - 5, 2, 3, new Color(0.93f, 0.88f, 0.78f));
+        }
+    }
+
     private static void Barrel(PixelCanvas c, int x, int y, int w, int h)
     {
         c.Ellipse(x, y, w, h, wood);
@@ -677,6 +704,30 @@ public static partial class BasePropArt
         {
             c.Rect(2 + (i * (w - 8)), h - 16, 4, 8, new Color(0.95f, 0.92f, 0.78f));
             c.Rect(3 + (i * (w - 8)), h - 18, 2, 2, stage == 1 ? new Color(1f, 0.9f, 0.4f) : glow);
+        }
+
+        if (stage != 1)
+        {
+            return;
+        }
+
+        // A funeral: a wreath of leaves and flowers hung on the stone and a row of candles on the step.
+        int cx = w / 2;
+        Color leaf = new(0.16f, 0.42f, 0.2f);
+        c.Ellipse(cx - 9, h - 28, 18, 16, leaf.Darkened(0.4f));
+        c.Ellipse(cx - 8, h - 27, 16, 14, leaf);
+        c.Ellipse(cx - 4, h - 24, 8, 8, new Color(0.62f, 0.62f, 0.64f));
+        foreach ((int x, int y, bool white) in new[] { (-6, -26, false), (1, -28, true), (5, -22, false), (-8, -20, true), (2, -16, false), (-3, -15, true) })
+        {
+            c.Rect(cx + x, h + y, 3, 3, white ? new Color(0.97f, 0.96f, 0.9f) : new Color(0.85f, 0.15f, 0.2f));
+        }
+
+        c.Rect(cx - 2, h - 15, 3, 6, new Color(0.35f, 0.1f, 0.4f));
+        for (int i = 0; i < 3; i++)
+        {
+            int x = 7 + (i * 6);
+            c.Rect(x, h - 8, 3, 6, new Color(0.95f, 0.92f, 0.78f));
+            c.Rect(x, h - 11, 3, 3, new Color(1f, 0.72f, 0.2f));
         }
     }
 }

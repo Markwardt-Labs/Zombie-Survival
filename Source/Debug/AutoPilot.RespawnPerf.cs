@@ -314,7 +314,13 @@ public partial class AutoPilot
     }
 
     private static string TopScopes(int frames)
-        => string.Join(", ", StartupTrace.TakeTotals().Where(t => t.Name.StartsWith("tick ", StringComparison.Ordinal) || t.Name.StartsWith("physics ", StringComparison.Ordinal) || t.Name.StartsWith("zombies ", StringComparison.Ordinal) || t.Name.StartsWith("zombie ", StringComparison.Ordinal)).OrderByDescending(t => t.Total).Take(6).Select(t => $"{t.Name} {t.Total / Math.Max(1, frames):0.00} (worst {t.Worst:0.0})"));
+    {
+        List<(string Name, double Total, int Count, double Worst)> totals = StartupTrace.TakeTotals();
+        int ticks = Math.Max(1, totals.FirstOrDefault(t => t.Name == "physics host").Count);
+        IEnumerable<string> top = totals.Where(t => t.Name.StartsWith("tick ", StringComparison.Ordinal) || t.Name.StartsWith("physics ", StringComparison.Ordinal) || t.Name.StartsWith("zombies ", StringComparison.Ordinal) || t.Name.StartsWith("zombie ", StringComparison.Ordinal))
+            .OrderByDescending(t => t.Total).Take(10).Select(t => $"{t.Name} {t.Total / ticks:0.00} (x{t.Count / (double)ticks:0.0}, worst {t.Worst:0.0})");
+        return $"[{ticks} ticks in {frames} frames, ms per tick] {string.Join(", ", top)}";
+    }
 
     private static string RespawnCounters()
         => $"nodes {Performance.GetMonitor(Performance.Monitor.ObjectNodeCount):0} orphans {Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount):0} objects {Performance.GetMonitor(Performance.Monitor.ObjectCount):0} resources {Performance.GetMonitor(Performance.Monitor.ObjectResourceCount):0} draws {Performance.GetMonitor(Performance.Monitor.RenderTotalDrawCallsInFrame):0} static {Performance.GetMonitor(Performance.Monitor.MemoryStatic) / 1048576.0:0} MB texmem {Performance.GetMonitor(Performance.Monitor.RenderTextureMemUsed) / 1048576.0:0} MB fps {Performance.GetMonitor(Performance.Monitor.TimeFps):0}";

@@ -216,6 +216,7 @@ public partial class GameWorld
     {
         ZoneInfo zone = City.Zones[player.Zone];
         deathBuilding = zone.IsRoom ? zone.BuildingId : -1;
+        RememberFallen(player.Zone, player.Position, player.DisplayName);
     }
 
     /// <summary>Returns whether the local player who just died in the base respawns there because of the infirmary.</summary>

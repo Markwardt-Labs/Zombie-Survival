@@ -34,6 +34,7 @@ public sealed partial class ZoneView
             return;
         }
 
+        RefreshCampaignLook();
         if (Zone.Kind == ZoneKind.Street)
         {
             RefreshCamps();

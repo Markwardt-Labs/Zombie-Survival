@@ -107,6 +107,13 @@ public partial class GameWorld
         }
     }
 
+    /// <summary>Gets where the interaction of the local player is aimed, for automated runs.</summary>
+    public ActionAnchor? DebugAimed => current?.Anchor;
+
+    /// <summary>Returns the view of a zone, building it when needed, for automated runs.</summary>
+    public ZoneView DebugView(int zone)
+        => EnsureView(zone);
+
     /// <summary>Spawns zombies near the local player, for automated runs.</summary>
     public void DebugSpawn(int count, ZombieKind kind, float distance, bool aggro)
     {

@@ -177,6 +177,7 @@ public partial class GameWorld : INpcWorld
         switch (body.Spec.Kind)
         {
             case NpcKind.Crew:
+                RememberFallen(body.Zone, body.Position, Survivors.Find(body.Spec.Member)?.Name ?? string.Empty);
                 Survivors.Remove(body.Spec.Member);
                 break;
             case NpcKind.Trader:
@@ -201,6 +202,7 @@ public partial class GameWorld : INpcWorld
         }
 
         Survivors.Fall(NpcKeys.Of(NpcKind.Crew, actor.Id));
+        RememberFallen(actor.Zone, actor.Position, actor.MemberName);
         Survivors.Remove(actor.Id);
         BroadcastFx(actor.Zone, actor.Position + new Vector2(0f, -22f), FxKind.Blood);
         BroadcastSound("die", actor.Zone, actor.Position);

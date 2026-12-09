@@ -90,6 +90,12 @@ public sealed partial class LightRig : Node2D
             target = new Color(target.R * weatherTint.R * keep, target.G * weatherTint.G * keep, target.B * weatherTint.B * keep, target.A);
         }
 
+        // The big moon of a bright moon night washes the open street silver blue, since the buildings often hide the moon itself.
+        if (!underground && !indoors && Moon > 0f)
+        {
+            target = target.Lerp(DayCycle.BrightMoonAmbient, Moon * DayCycle.MoonWeight(Cycle.Hour));
+        }
+
         modulate.Color = snap ? target : modulate.Color.Lerp(target, Math.Min(1f, dt * 5f));
         FigureLift.Update(modulate.Color, indoors && !underground);
     }

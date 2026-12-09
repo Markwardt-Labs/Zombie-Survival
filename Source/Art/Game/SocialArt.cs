@@ -53,9 +53,9 @@ public static partial class SocialArt
     public static string Tally(int groups)
         => $"tally:{Math.Clamp(groups, 1, 6)}";
 
-    /// <summary>Returns the key of a poster pasted on a facade, whole or torn, in one of four looks.</summary>
-    public static string Poster(int look, bool torn)
-        => $"poster:{Math.Abs(look) % 4}:{(torn ? 1 : 0)}";
+    /// <summary>Returns the key of a poster pasted on a facade, whole or torn, in one of four looks, fresh or bleached by the sun.</summary>
+    public static string Poster(int look, bool torn, bool faded = false)
+        => $"poster:{Math.Abs(look) % 4}:{(torn ? 1 : 0)}:{(faded ? 1 : 0)}";
 
     /// <summary>Returns the key of boards nailed across a window.</summary>
     public static string Boards(int look)
@@ -128,7 +128,7 @@ public static partial class SocialArt
             "stalldress" => PaintStallDress(Number(parts, 1)),
             "stock" => PaintStock(Number(parts, 1), Number(parts, 2)),
             "tally" => PaintTally(Number(parts, 1)),
-            "poster" => PaintPoster(Number(parts, 1), Number(parts, 2) == 1),
+            "poster" => PaintPoster(Number(parts, 1), Number(parts, 2) == 1, Number(parts, 3) == 1),
             "boards" => PaintBoards(Number(parts, 1)),
             "soot" => PaintSoot(Number(parts, 1)),
             "spark" => PaintSpark(Number(parts, 1)),

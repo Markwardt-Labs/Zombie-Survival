@@ -110,7 +110,8 @@ public sealed partial class PlayerActor
         }
 
         tells.Facing = sprite.FacingRight ? 1f : -1f;
-        tells.Height = sprite.BodyHeight;
+        // A crouch squashes the figure toward its feet, so the head and neck tells come down with it.
+        tells.Height = sprite.BodyHeight * FigureTellRules.Posture(shown).Squash;
 
         tells.Set(shown);
         sprite.SetPosture(FigureTellRules.Posture(shown));

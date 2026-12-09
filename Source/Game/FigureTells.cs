@@ -203,15 +203,19 @@ public sealed partial class FigureTells : Node2D
 
         float h = Height;
         Vector2 mouth = new(Facing * 4f, -h + 8f);
-        if (tells.HasFlag(FigureTell.Bleeding) && Every(0, dt, 0.42f))
+        if (tells.HasFlag(FigureTell.Bleeding) && Every(0, dt, 0.22f))
         {
-            Emit(new Vector2(Rand(-3f, 3f) - (Facing * 2f), -h * 0.5f), new Vector2(0f, 4f), 1f, new Color(0.62f, 0.07f, 0.07f), 0, 230f, 2);
+            Emit(new Vector2(Rand(-3f, 3f) - (Facing * 5f), -h * 0.5f), new Vector2(0f, 4f), 1f, new Color(0.86f, 0.08f, 0.08f), 4, 190f, 2);
         }
 
-        if (tells.HasFlag(FigureTell.Jittery) && Every(3, dt, 0.22f))
+        if (tells.HasFlag(FigureTell.Jittery) && Every(3, dt, 0.24f))
         {
-            float side = random.Next(2) == 0 ? -1f : 1f;
-            Emit(new Vector2(side * 7f, -h * 0.42f), new Vector2(side * 10f, 0f), 0.2f, new Color(1f, 1f, 1f, 0.6f), 4, 0, 3);
+            // Tremble lines on both sides of the hands.
+            for (int side = -1; side <= 1; side += 2)
+            {
+                Emit(new Vector2((side * 10f) - 3f, -h * 0.46f), new Vector2(side * 8f, 0f), 0.3f, new Color(1f, 1f, 1f, 0.95f), 4, 0, 5);
+                Emit(new Vector2((side * 11f) - 2f, (-h * 0.46f) + 4f), new Vector2(side * 8f, 0f), 0.3f, new Color(1f, 1f, 1f, 0.8f), 4, 0, 4);
+            }
         }
 
         if (tells.HasFlag(FigureTell.Drowsy) && Every(4, dt, 1.5f))
@@ -229,7 +233,7 @@ public sealed partial class FigureTells : Node2D
 
         if (tells.HasFlag(FigureTell.Slowed) && Every(6, dt, 0.13f))
         {
-            Emit(new Vector2(-Facing * 5f, -Rand(0f, 3f)), new Vector2(-Facing * 14f, 0f), 0.4f, new Color(0.62f, 0.58f, 0.5f, 0.75f), 4, 0, 4);
+            Emit(new Vector2(-Facing * Rand(6f, 11f), -Rand(0f, 3f)), new Vector2(-Facing * 14f, -3f), 0.55f, new Color(0.74f, 0.68f, 0.56f, 0.85f), 5, 0, 3);
         }
 
         if (tells.HasFlag(FigureTell.Poisoned) && Every(7, dt, 0.32f))
@@ -239,7 +243,9 @@ public sealed partial class FigureTells : Node2D
 
         if (tells.HasFlag(FigureTell.ColdBreath) && !tells.HasFlag(FigureTell.Warm) && Every(8, dt, 1.5f))
         {
-            Emit(mouth, new Vector2(Facing * 9f, -4f), 1.2f, new Color(0.92f, 0.95f, 1f, 0.7f), 5, 0, 2);
+            // A small cloud of two puffs, held clear of the face.
+            Emit(mouth + new Vector2(Facing * 3f, 2f), new Vector2(Facing * 5f, -2f), 1.1f, new Color(0.92f, 0.95f, 1f, 0.85f), 5, 0, 3);
+            Emit(mouth + new Vector2(Facing * 6f, 1f), new Vector2(Facing * 8f, -4f), 1.4f, new Color(0.92f, 0.95f, 1f, 0.65f), 5, 0, 4);
         }
 
         if (tells.HasFlag(FigureTell.Sweat) && Every(9, dt, 0.5f))
@@ -247,14 +253,15 @@ public sealed partial class FigureTells : Node2D
             Emit(new Vector2(Facing * 1f + Rand(-3f, 3f), -h + 6f), new Vector2(0f, 3f), 0.8f, new Color(0.6f, 0.85f, 1f), 0, 90f, 2);
         }
 
-        if (tells.HasFlag(FigureTell.Wet) && Every(10, dt, 0.38f))
+        if (tells.HasFlag(FigureTell.Wet) && Every(10, dt, 0.11f))
         {
-            Emit(new Vector2(Rand(-6f, 6f), -h * 0.3f), new Vector2(0f, 2f), 0.6f, new Color(0.5f, 0.72f, 0.95f), 0, 210f, 2);
+            Emit(new Vector2(Rand(-8f, 8f), -h * Rand(0.35f, 0.85f)), new Vector2(0f, 4f), 0.7f, new Color(0.72f, 0.88f, 1f), 0, 190f, 2);
         }
 
         if (tells.HasFlag(FigureTell.Winded) && Every(11, dt, 0.65f))
         {
-            Emit(mouth, new Vector2(Facing * 10f, -3f), 0.9f, new Color(0.95f, 0.95f, 0.95f, 0.65f), 5, 0, 3);
+            // The head hangs forward while winded, so the pant starts well out in front of it.
+            Emit(mouth + new Vector2(Facing * 8f, 3f), new Vector2(Facing * 10f, -2f), 0.9f, new Color(0.95f, 0.95f, 0.95f, 0.65f), 5, 0, 3);
         }
 
         if (tells.HasFlag(FigureTell.Pricked) && Every(19, dt, 0.28f))
@@ -302,6 +309,24 @@ public sealed partial class FigureTells : Node2D
             DrawRect(new Rect2(MathF.Round(x), MathF.Round(neck + 1f + (i * 2f) + sway), 3f, 2f), i == 1 ? dark : cloth);
             DrawRect(new Rect2(MathF.Round(x - (flip * (length - 3f))), MathF.Round(neck + 2f + (i * 2f) + (sway * 1.6f)), 3f, 1f), cloth);
         }
+    }
+
+    private void DrawMuffler(float h, float flip)
+    {
+        Color wool = new(0.93f, 0.72f, 0.2f);
+        Color stripe = new(0.2f, 0.45f, 0.42f);
+        Color edge = new(0.22f, 0.14f, 0.08f);
+        float neck = MathF.Round(-h + 12f);
+        DrawRect(new Rect2(-5f, neck - 1f, 10f, 5f), edge);
+        DrawRect(new Rect2(-4f, neck, 8f, 3f), wool);
+        DrawRect(new Rect2(MathF.Round((flip * 1f) - 1f), neck, 2f, 3f), stripe);
+
+        // The loose end hangs down the back.
+        float tail = MathF.Round(flip > 0f ? -6f : 3f);
+        DrawRect(new Rect2(tail, neck + 2f, 3f, 9f), edge);
+        DrawRect(new Rect2(tail, neck + 2f, 3f, 3f), wool);
+        DrawRect(new Rect2(tail, neck + 5f, 3f, 2f), stripe);
+        DrawRect(new Rect2(tail, neck + 7f, 3f, 3f), wool);
     }
 
     // The arm and what it holds while a heavy blow is gathered: a fist over the head, a hammer behind the shoulder, a brick at the ear, both arms spread to rear up.
@@ -386,6 +411,31 @@ public sealed partial class FigureTells : Node2D
         foreach (Particle p in particles)
         {
             DrawParticle(p);
+        }
+
+        // A wet red patch soaks through the clothes while a wound is open, with spots on the ground under it.
+        if (tells.HasFlag(FigureTell.Bleeding))
+        {
+            Color blood = new(0.5f, 0.02f, 0.03f);
+            Vector2 wound = new(MathF.Round((-flip * 3f) - 2f), MathF.Round(-h * 0.58f));
+            DrawRect(new Rect2(wound, new Vector2(4f, 4f)), blood);
+            DrawRect(new Rect2(wound + new Vector2(1f, 4f), new Vector2(2f, 4f)), blood);
+            DrawRect(new Rect2(wound + new Vector2(1f, 1f), new Vector2(2f, 2f)), new Color(0.86f, 0.08f, 0.08f));
+            DrawRect(new Rect2(MathF.Round(-flip * 9f), 0f, 3f, 1f), blood);
+            DrawRect(new Rect2(MathF.Round(-flip * 4f), 2f, 2f, 1f), blood);
+        }
+
+        // Water runs off soaked clothes into a small puddle around the feet.
+        if (tells.HasFlag(FigureTell.Wet))
+        {
+            DrawEllipse(new Vector2(0f, 1f), 13f, 4f, new Color(0.45f, 0.62f, 0.82f, 0.45f), true);
+            DrawEllipse(new Vector2(0f, 1f), 13f, 4f, new Color(0.78f, 0.9f, 1f, 0.55f));
+        }
+
+        // A knitted muffler wound round the neck while a warm drink or dish lasts.
+        if (tells.HasFlag(FigureTell.Warm))
+        {
+            DrawMuffler(h, flip);
         }
 
         if (tells.HasFlag(FigureTell.Shadowed))
@@ -508,11 +558,15 @@ public sealed partial class FigureTells : Node2D
                 DrawRect(new Rect2(at, new Vector2(1f, 1f)), new Color(1f, 1f, 1f, color.A));
                 break;
             case 4:
-                DrawRect(new Rect2(at, new Vector2(size, 1f)), color);
+                // A flat streak; a falling one (a drop of blood) is as tall as it is wide.
+                DrawRect(new Rect2(at, new Vector2(size, p.Gravity > 0f ? size : 1f)), color);
                 break;
             case 5:
-                float grown = size + (p.Age / p.Life * 2f);
-                DrawRect(new Rect2(at - new Vector2(MathF.Floor(grown / 2f), MathF.Floor(grown / 2f)), new Vector2(MathF.Round(grown), MathF.Round(grown))), color);
+                // A puff with its corners off, so breath and dust read as small clouds and not as squares.
+                float grown = MathF.Round(size + (p.Age / p.Life * 2f));
+                Vector2 corner = at - new Vector2(MathF.Floor(grown / 2f), MathF.Floor(grown / 2f));
+                DrawRect(new Rect2(corner + new Vector2(1f, 0f), new Vector2(Math.Max(1f, grown - 2f), grown)), color);
+                DrawRect(new Rect2(corner + new Vector2(0f, 1f), new Vector2(grown, Math.Max(1f, grown - 2f))), color);
                 break;
             default:
                 DrawRect(new Rect2(at, new Vector2(size > 1f ? 1f : size, size)), color);

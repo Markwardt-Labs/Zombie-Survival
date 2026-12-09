@@ -391,7 +391,7 @@ public sealed partial class CampaignState
 
     /// <summary>Returns the saved form.</summary>
     public CampaignData ToData()
-        => new() { Base = Base, Beacon = (int)Beacon, Outposts = outposts.Order().ToList(), Lost = lost.Order().ToList(), Blocked = blocked.Order().ToList(), Retaken = Retaken, Projects = projects.Order().ToList(), Powers = powers.Order().Select(p => p.ToString()).ToList(), Researching = Researching?.ToString(), ResearchProgress = ResearchProgress, Kills = Kills, Crafted = Crafted, Stats = stats.ToDictionary(s => s.Key.ToString(), s => s.Value) };
+        => new() { Base = Base, Beacon = (int)Beacon, Outposts = outposts.Order().ToList(), Lost = lost.Order().ToList(), Blocked = blocked.Order().ToList(), Retaken = Retaken, Projects = projects.Order().ToList(), Powers = powers.Order().Select(p => p.ToString()).ToList(), Researching = Researching?.ToString(), ResearchProgress = ResearchProgress, Kills = Kills, Crafted = Crafted, Stats = stats.ToDictionary(s => s.Key.ToString(), s => s.Value), Memorials = [.. memorials] };
 
     /// <summary>Replaces the state with a saved one, ignoring buildings that do not exist.</summary>
     public void Load(CampaignData data, int buildingCount)
@@ -405,6 +405,7 @@ public sealed partial class CampaignState
         Kills = data.Kills;
         Crafted = data.Crafted;
         Retaken = data.Retaken;
+        LoadMemorials(data.Memorials);
         foreach (string name in data.Powers)
         {
             if (Enum.TryParse(name, out ZombiePower power))

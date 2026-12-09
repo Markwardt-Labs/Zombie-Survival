@@ -35,4 +35,7 @@ public sealed record CampaignData
 
     /// <summary>Gets the play counters as the host last saw them.</summary>
     public Dictionary<string, int> Stats { get; init; } = [];
+
+    /// <summary>Gets the places where crew and players died.</summary>
+    public List<MemorialData> Memorials { get; init; } = [];
 }

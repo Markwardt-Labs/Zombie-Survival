@@ -32,12 +32,19 @@ public sealed partial class ZoneView
             }
 
             Node? existing = slot.Holder.GetNodeOrNull(daysName.ToString());
-            if (existing != null && !existing.IsQueuedForDeletion() && !changed)
+            FrontCare care = world.CareOf(slot.Building);
+            if (existing != null && !existing.IsQueuedForDeletion() && !changed && care == slot.DaysCare)
             {
                 continue;
             }
 
-            existing?.QueueFree();
+            slot.DaysCare = care;
+            if (existing != null)
+            {
+                // Taken out at once, so the new marks can have the same name.
+                slot.Holder.RemoveChild(existing);
+                existing.QueueFree();
+            }
             if (slot.Building.IsManor || world.IsPlaceBuilding(slot.Building.Id) || slot.Building.Id == world.Campaign.Base)
             {
                 continue;
@@ -45,11 +52,12 @@ public sealed partial class ZoneView
 
             Node2D holder = new() { Name = daysName };
             slot.Holder.AddChild(holder);
-            AddDayMarks(holder, slot.Building, slot.Facade, day, tier);
+            AddDayMarks(holder, slot.Building, slot.Facade, day, tier, CampaignLookRules.Tended(care));
         }
     }
 
-    private void AddDayMarks(Node2D holder, BuildingInfo building, FacadeInfo facade, int day, int tier)
+    // Where people look after a front again the boards come down and the torn posters are taken off.
+    private void AddDayMarks(Node2D holder, BuildingInfo building, FacadeInfo facade, int day, int tier, bool tended)
     {
         int seed = world.Seed;
         Rect2I door = facade.DoorOpening;
@@ -63,14 +71,14 @@ public sealed partial class ZoneView
         }
 
         (bool posted, bool torn) = SocialVisualRules.PosterOf(seed, building.Id, day);
-        if (posted)
+        if (posted && !(tended && torn))
         {
-            Texture2D poster = SocialArt.Texture(SocialArt.Poster(building.Id, torn));
+            Texture2D poster = SocialArt.Texture(SocialArt.Poster(building.Id, torn, day >= CampaignLookRules.FadeDay));
             int x = WorldMarkRules.BesideDoor(door.Position.X, door.End.X, facade.Width, poster.GetWidth(), right, 12);
             AddMark(holder, poster, new Vector2(x, door.Position.Y + 3 + (Math.Abs(building.Seed) % 4)));
         }
 
-        int boards = SocialVisualRules.BoardsOf(seed, building.Id, tier);
+        int boards = tended ? -1 : SocialVisualRules.BoardsOf(seed, building.Id, tier);
         if (boards >= 0 && PickWindow(facade, building.Seed + 5) is { } window)
         {
             Texture2D planks = SocialArt.Texture(SocialArt.Boards(boards));

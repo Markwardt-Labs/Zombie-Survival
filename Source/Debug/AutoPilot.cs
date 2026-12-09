@@ -595,6 +595,12 @@ public sealed partial class AutoPilot : Node
             case "interiors17":
                 await Interiors17(world);
                 break;
+            case "campaign19":
+                await Campaign19(world);
+                break;
+            case "audit19":
+                await Audit19(world);
+                break;
             case "audit2":
                 await Audit2(world);
                 break;
@@ -645,6 +651,9 @@ public sealed partial class AutoPilot : Node
                 break;
             case "bosses":
                 await Bosses(world);
+                break;
+            case "occlude":
+                await Occlude(world);
                 break;
             case "lairs":
                 await Lairs(world);

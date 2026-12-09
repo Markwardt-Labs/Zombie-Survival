@@ -117,11 +117,22 @@ public partial class AutoPilot
         }
 
         double nextNote = 0.0;
+        // The pitcher also throws on the marks of the script: where its own legs take it depends on frame times, and this part is about the brick being seen on both peers.
+        double nextThrow = coopZero + 61.0;
 
         int bricks = 0;
         bool shotBrick = false;
         while (Time.GetUnixTimeFromSystem() < coopZero + 69.0)
         {
+            if (host && Time.GetUnixTimeFromSystem() > nextThrow)
+            {
+                nextThrow += 1.5;
+                if (world.Zombies.Values.FirstOrDefault(z => z.Kind == ZombieKind.Pitcher && z.Alive) is { } thrower)
+                {
+                    world.DebugThrowBrick(thrower, world.Local.Position);
+                }
+            }
+
             int flying = GetTree().Root.FindChildren("*", "Node2D", true, false).Count(n => n is ThrownDebris);
             bricks = Math.Max(bricks, flying);
             if (host && Time.GetUnixTimeFromSystem() > nextNote)
@@ -205,6 +216,13 @@ public partial class AutoPilot
             LairSite site = LairPlan.Sites(gnawStreet, world.City.Rubble, world.Seed).First(s => s.Kind == ZombieKind.Gnawer);
             await CoopAt(87.0);
             world.DebugTeleport(gnawStreet.Id, new Vector2(Math.Max(60f, site.Spot.X - 100f), site.Spot.Y + (host ? 6f : 14f)));
+            // The sprints and the passes along lair streets before this may or may not have walked into this gnawer, which spends it, so the lairs of the street start over.
+            await CoopAt(90.0);
+            if (host)
+            {
+                world.DebugResetLairSites(gnawStreet.Id);
+            }
+
             await CoopAt(91.0);
             if (host)
             {

@@ -96,6 +96,7 @@ public partial class GameWorld
             BaseProp.FuelStore => BaseStages.FuelStage(Manor.Stash.GetValueOrDefault("fuel")),
             BaseProp.Planters or BaseProp.PotatoBed or BaseProp.FarmField => BaseStages.CropStage(lighting.Cycle.Hour) + (BaseTally.Wear(DayNumber) >= 1 ? BaseStages.CropStages : 0),
             BaseProp.Bunk => BunkSleepers(spot),
+            BaseProp.LabBench => BaseStages.JarStage(Campaign.Powers.Count),
             BaseProp.RainBarrel or BaseProp.RainNetwork => BaseStages.BarrelStage(rainSeconds),
             BaseProp.FeastTable => BaseDay == BaseDayLook.Feast || BaseCrewRules.MealTime(lighting.Cycle.Hour) ? 1 : 0,
             BaseProp.ColdLarder => BaseStages.LarderFrost(eventKind == WorldEventKind.PowerOutage, Campaign.HasProject(BaseProjects.Generator)) ? 1 : 0,

@@ -435,6 +435,9 @@ public sealed partial class AutoPilot : Node
             case "respawn":
                 await Respawn(world);
                 break;
+            case "respawnperf":
+                await RespawnPerf(world);
+                break;
             case "motions":
                 await Motions(world);
                 break;

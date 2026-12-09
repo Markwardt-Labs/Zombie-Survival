@@ -73,6 +73,17 @@ public static class StartupTrace
         }
     }
 
+    /// <summary>Returns the totals of every phase since the last call and starts them again, for comparing what a stretch of frames spent its time on.</summary>
+    public static List<(string Name, double Total, int Count, double Worst)> TakeTotals()
+    {
+        lock (gate)
+        {
+            List<(string, double, int, double)> copy = [.. totals.Select(t => (t.Key, t.Value.Total, t.Value.Count, t.Value.Worst))];
+            totals.Clear();
+            return copy;
+        }
+    }
+
     /// <summary>Takes the phases that ended since the last call, for naming what made a frame slow.</summary>
     public static List<(string Name, double Milliseconds)> TakeRecent()
     {

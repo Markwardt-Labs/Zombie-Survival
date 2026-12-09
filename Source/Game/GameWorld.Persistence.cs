@@ -19,7 +19,10 @@ public partial class GameWorld
             slot = session.SlotName.Length > 0 ? session.SlotName : SaveStore.NewSlot();
         }
 
-        SaveStore.Write(slot, BuildSave());
+        using (StartupTrace.Begin("save game"))
+        {
+            SaveStore.Write(slot, BuildSave());
+        }
     }
 
     private SaveData BuildSave()

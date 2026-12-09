@@ -323,9 +323,12 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         if (thinkTimer <= 0f)
         {
             thinkTimer = 0.22f + (random.Float() * 0.1f);
-            AcquireTarget();
-            ReconsiderPursuit();
-            AcquirePartyTarget();
+            using (StartupTrace.Begin("zombie acquire"))
+            {
+                AcquireTarget();
+                ReconsiderPursuit();
+                AcquirePartyTarget();
+            }
         }
 
         PlayerActor? target = targetPeer >= 0 ? world.GetPlayer(targetPeer) : null;
@@ -350,24 +353,30 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
             targetPeer = -1;
         }
 
-        if (State == ZombieState.Chase && target != null)
+        using (StartupTrace.Begin("zombie move"))
         {
-            Chase(target, dt);
-        }
-        else if (huntingParty)
-        {
-            ChasePartyMember(dt);
-        }
-        else if (Halted)
-        {
-            sprite.Play(AnimClip.Idle);
-        }
-        else
-        {
-            Wander(dt);
+            if (State == ZombieState.Chase && target != null)
+            {
+                Chase(target, dt);
+            }
+            else if (huntingParty)
+            {
+                ChasePartyMember(dt);
+            }
+            else if (Halted)
+            {
+                sprite.Play(AnimClip.Idle);
+            }
+            else
+            {
+                Wander(dt);
+            }
         }
 
-        Separate(dt);
+        using (StartupTrace.Begin("zombie separate"))
+        {
+            Separate(dt);
+        }
     }
 
     /// <summary>Applies a hit; returns true if it killed the zombie.</summary>
@@ -1065,7 +1074,13 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
     {
         Vector2 aim = goal;
         ZoneInfo zone = world.City.Zones[Zone];
-        if (zone.BodyLineClear(Position, goal))
+        bool clear;
+        using (StartupTrace.Begin("zombie line clear"))
+        {
+            clear = zone.BodyLineClear(Position, goal);
+        }
+
+        if (clear)
         {
             path.Clear();
         }
@@ -1074,7 +1089,11 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
             bool goalMoved = path.Count > 0 && path[^1].DistanceTo(goal) > 24f;
             if (pathTimer <= 0f || path.Count == 0 || goalMoved)
             {
-                path = world.City.Navigation(Zone).FindPath(Position, goal) ?? [new Vector2(Position.X, CityMap.LaneY), new Vector2(goal.X, CityMap.LaneY), goal];
+                using (StartupTrace.Begin("zombie find path"))
+                {
+                    path = world.City.Navigation(Zone).FindPath(Position, goal) ?? [new Vector2(Position.X, CityMap.LaneY), new Vector2(goal.X, CityMap.LaneY), goal];
+                }
+
                 pathTimer = random.Range(0.6f, 1.2f);
             }
 

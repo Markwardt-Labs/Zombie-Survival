@@ -42,25 +42,32 @@ public partial class GameWorld
 
     private void HostTick(float dt)
     {
-        zoneZombies.Clear();
-        foreach (ZombieActor zombie in Zombies.Values)
+        using (StartupTrace.Begin("zombies index"))
         {
-            if (!zoneZombies.TryGetValue(zombie.Zone, out List<ZombieActor>? list))
+            zoneZombies.Clear();
+            foreach (ZombieActor zombie in Zombies.Values)
             {
-                list = [];
-                zoneZombies[zombie.Zone] = list;
+                if (!zoneZombies.TryGetValue(zombie.Zone, out List<ZombieActor>? list))
+                {
+                    list = [];
+                    zoneZombies[zombie.Zone] = list;
+                }
+
+                list.Add(zombie);
             }
 
-            list.Add(zombie);
+            CountChasers(dt);
         }
 
-        CountChasers(dt);
-        foreach (ZombieActor zombie in Zombies.Values.ToList())
+        using (StartupTrace.Begin("zombies think"))
         {
-            zombie.HostThink(dt);
-            if (zombie.CorpseExpired)
+            foreach (ZombieActor zombie in Zombies.Values.ToList())
             {
-                RemoveZombie(zombie);
+                zombie.HostThink(dt);
+                if (zombie.CorpseExpired)
+                {
+                    RemoveZombie(zombie);
+                }
             }
         }
 
@@ -69,14 +76,25 @@ public partial class GameWorld
             hurtCooldowns[peer] = Math.Max(0, hurtCooldowns[peer] - dt);
         }
 
-        HandleDirector(dt);
-        TickHazards(dt);
-        TickLairs(dt);
+        using (StartupTrace.Begin("zombies director"))
+        {
+            HandleDirector(dt);
+        }
+
+        using (StartupTrace.Begin("zombies hazards and lairs"))
+        {
+            TickHazards(dt);
+            TickLairs(dt);
+        }
+
         despawnTimer -= dt;
         if (despawnTimer <= 0f)
         {
             despawnTimer = 3f;
-            DespawnFar();
+            using (StartupTrace.Begin("zombies despawn far"))
+            {
+                DespawnFar();
+            }
         }
 
         snapshotTimer -= dt;

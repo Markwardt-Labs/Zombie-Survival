@@ -148,4 +148,88 @@ public class BodyCollisionTests(Node testScene) : TestClass(testScene)
 
         routes.ShouldBeGreaterThan(40);
     }
+
+    private static bool SlowBodyLineClear(ZoneInfo zone, Vector2 from, Vector2 to, bool ignoreDoors)
+    {
+        int steps = Math.Max(1, (int)(from.DistanceTo(to) / 5f));
+        Vector2 last = from;
+        for (int i = 1; i <= steps; i++)
+        {
+            Vector2 next = from.Lerp(to, i / (float)steps);
+            if (!zone.CanMoveBody(last, next, ignoreDoors))
+            {
+                return false;
+            }
+
+            last = next;
+        }
+
+        return true;
+    }
+
+    private static bool SlowLineClear(ZoneInfo zone, Vector2 from, Vector2 to, bool ignoreDoors)
+    {
+        int steps = Math.Max(1, (int)(from.DistanceTo(to) / 5f));
+        for (int i = 1; i <= steps; i++)
+        {
+            if (!zone.CanStand(from.Lerp(to, i / (float)steps), ignoreDoors))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    [Test]
+    public void LineChecksThatLookOnlyAtNearBlockersAgreeWithCheckingEveryBlockerAtEveryStep()
+    {
+        SeededRandom random = new(77);
+        int clear = 0;
+        int blocked = 0;
+        foreach (int seed in seeds)
+        {
+            CityMap map = TestCities.Get(seed);
+            IEnumerable<ZoneInfo> zones = map.Zones.Where(z => z.IsStreetLike).Take(3).Concat(map.Zones.Where(z => z.IsRoom && z.Doorways.Count > 0).Take(6));
+            foreach (ZoneInfo zone in zones)
+            {
+                zone.DoorShut = id => id % 2 == 0;
+                for (int i = 0; i < 120; i++)
+                {
+                    Vector2 from = new(random.Range(zone.Floor.Position.X, zone.Floor.End.X), random.Range(zone.Floor.Position.Y, zone.Floor.End.Y));
+                    float reach = i % 3 == 0 ? 900f : 120f;
+                    Vector2 to = new(Math.Clamp(from.X + random.Range(-reach, reach), zone.Floor.Position.X - 20f, zone.Floor.End.X + 20f), random.Range(zone.Floor.Position.Y, zone.Floor.End.Y));
+                    foreach (bool ignoreDoors in new[] { false, true })
+                    {
+                        bool body = zone.BodyLineClear(from, to, ignoreDoors);
+                        body.ShouldBe(SlowBodyLineClear(zone, from, to, ignoreDoors), $"seed {seed} {zone.Name} body {from} to {to} doors ignored {ignoreDoors}");
+                        zone.LineClear(from, to, ignoreDoors).ShouldBe(SlowLineClear(zone, from, to, ignoreDoors), $"seed {seed} {zone.Name} line {from} to {to} doors ignored {ignoreDoors}");
+                        clear += body ? 1 : 0;
+                        blocked += body ? 0 : 1;
+                    }
+                }
+
+                zone.DoorShut = null;
+            }
+        }
+
+        clear.ShouldBeGreaterThan(50);
+        blocked.ShouldBeGreaterThan(50);
+    }
+
+    [Test]
+    public void ALongWalkAcrossAStreetOfBlockersIsCheapEnoughToAskEveryZombieEveryTick()
+    {
+        ZoneInfo street = TestCities.Get(12345).Zones.Where(z => z.IsStreetLike).OrderByDescending(z => z.Blockers.Count).First();
+        Vector2 from = new(street.Floor.Position.X + 20f, street.Floor.Position.Y + 20f);
+        Vector2 to = new(street.Floor.End.X - 20f, street.Floor.Position.Y + 24f);
+        System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+        for (int i = 0; i < 200; i++)
+        {
+            street.BodyLineClear(from, to);
+        }
+
+        watch.Stop();
+        (watch.Elapsed.TotalMilliseconds / 200.0).ShouldBeLessThan(0.5, $"{street.Blockers.Count} blockers");
+    }
 }

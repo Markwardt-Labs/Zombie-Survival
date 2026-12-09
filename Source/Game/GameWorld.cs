@@ -118,23 +118,27 @@ public sealed partial class GameWorld : Node2D
 
         float dt = (float)delta;
         playTime += delta;
-        UpdateMusic(dt);
-        UpdateManorGate();
-        UpdateSurvivors(dt);
-        UpdateTradeSystems(dt);
-        UpdatePlaces(dt);
-        UpdateLocations(dt);
-        UpdateTransport();
-        UpdateParty(dt);
-        UpdateAnimals(dt);
-        UpdatePets(dt);
-        UpdateForaging(dt);
-        UpdateDefenders(dt);
-        UpdateWardens(dt);
-        UpdateRanged(dt);
-        UpdateDialogue();
-        UpdateInteraction(dt);
-        UpdateSocialVisuals(dt);
+        using (StartupTrace.Begin("tick systems"))
+        {
+            UpdateMusic(dt);
+            UpdateManorGate();
+            UpdateSurvivors(dt);
+            UpdateTradeSystems(dt);
+            UpdatePlaces(dt);
+            UpdateLocations(dt);
+            UpdateTransport();
+            UpdateParty(dt);
+            UpdateAnimals(dt);
+            UpdatePets(dt);
+            UpdateForaging(dt);
+            UpdateDefenders(dt);
+            UpdateWardens(dt);
+            UpdateRanged(dt);
+            UpdateDialogue();
+            UpdateInteraction(dt);
+            UpdateSocialVisuals(dt);
+        }
+
         bool screenReady;
         using (StartupTrace.Begin("EnsureView+UpdateChunks"))
         {
@@ -143,10 +147,13 @@ public sealed partial class GameWorld : Node2D
 
         TickReveal(screenReady);
 
-        UpdateCamera(dt);
-        UpdateLighting(dt);
-        UpdateFlashlight(dt);
-        UpdateHud();
+        using (StartupTrace.Begin("tick camera light hud"))
+        {
+            UpdateCamera(dt);
+            UpdateLighting(dt);
+            UpdateFlashlight(dt);
+            UpdateHud();
+        }
     }
 
     public override void _PhysicsProcess(double delta)
@@ -159,20 +166,26 @@ public sealed partial class GameWorld : Node2D
         float dt = (float)delta;
         if (IsHost)
         {
-            HostTick(dt);
-            HostHostileTick(dt);
-            HostPartyTick(dt);
-            HostSurvivorFigureTick(dt);
-            HostAnimalTick(dt);
-            HostForageTick(dt);
+            using (StartupTrace.Begin("physics host"))
+            {
+                HostTick(dt);
+                HostHostileTick(dt);
+                HostPartyTick(dt);
+                HostSurvivorFigureTick(dt);
+                HostAnimalTick(dt);
+                HostForageTick(dt);
+            }
         }
 
-        ClientTick(dt);
-        TickGadgets(dt);
-        TickWorldEvents(dt);
-        TickEncounters(dt);
-        TickContracts(dt);
-        TickFieldItems(dt);
+        using (StartupTrace.Begin("physics client"))
+        {
+            ClientTick(dt);
+            TickGadgets(dt);
+            TickWorldEvents(dt);
+            TickEncounters(dt);
+            TickContracts(dt);
+            TickFieldItems(dt);
+        }
     }
 
     public override void _UnhandledInput(InputEvent @event)

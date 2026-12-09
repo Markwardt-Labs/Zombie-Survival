@@ -8,6 +8,7 @@ internal static partial class BackdropAlleys
     private static readonly int horizon = 122;
     private static readonly int floorTop = 146;
     private static readonly float farZ = 1.9f;
+    private static readonly int leastEdge = 12;
 
     [ThreadStatic]
     private static AlleyStyle style;
@@ -39,10 +40,16 @@ internal static partial class BackdropAlleys
     private static void FarBuildings(PixelCanvas c, RandomNumberGenerator r, Color haze)
     {
         Color sky = BackdropPalette.Hex(0xa8b8d8);
-        int x = -r.RandiRange(0, 8);
+        int x = -r.RandiRange(0, 4);
         while (x < width)
         {
             int w = r.RandiRange(16, 34);
+            // A building at the edge that showed only a few pixels, lower than the one before, would leave a thin slit of sky against the neighbouring facade.
+            if (width - (x + w) < leastEdge)
+            {
+                w = width - x;
+            }
+
             int h = r.RandiRange(34, 72);
             Color tone = BackdropPalette.Pick(r, farTones).Mixed(sky, 0.32f).Mixed(haze, 0.12f);
             int top = horizon - h;
@@ -93,13 +100,16 @@ internal static partial class BackdropAlleys
                 c.Rect(Math.Max(0, x + 2), shopTop + 6, Math.Max(0, Math.Min(width, x + w - 2) - Math.Max(0, x + 2)), 10, BackdropPalette.GlassDark.Mixed(sky, 0.2f));
             }
 
-            switch (r.RandiRange(0, 4))
+            // Thin roof things near an edge would cut the same kind of slit.
+            int roof = r.RandiRange(0, 4);
+            bool inner = x + (w / 2) - 2 >= leastEdge && x + (w / 2) + 2 < width - leastEdge;
+            switch (roof)
             {
-                case 0:
+                case 0 when inner:
                     c.Rect(x + (w / 2), top - 10, 1, 10, tone.Shadowed(0.3f));
                     c.Rect(x + (w / 2) - 2, top - 7, 5, 1, tone.Shadowed(0.3f));
                     break;
-                case 1:
+                case 1 when x + 2 >= leastEdge && x + 10 <= width - leastEdge:
                     c.Rect(x + 3, top - 5, 6, 5, tone.Shadowed(0.2f));
                     c.Rect(x + 2, top - 6, 8, 1, tone.Shadowed(0.3f));
                     break;
@@ -213,7 +223,8 @@ internal static partial class BackdropAlleys
                 // Trees growing along the far sidewalk.
                 for (int i = 0; i < 3; i++)
                 {
-                    int tx = 8 + (i * 24) + r.RandiRange(-4, 4);
+                    // The outer crowns run past the edges, so no strip of sky is left beside them.
+                    int tx = 4 + (i * 32) + r.RandiRange(-3, 3);
                     int th = r.RandiRange(34, 48);
                     Color leaf = BackdropPalette.Hex(0x3c6a44).Mixed(haze, 0.15f);
                     c.Rect(tx, horizon - 14, 2, 15, BackdropPalette.Hex(0x4a3a2c));

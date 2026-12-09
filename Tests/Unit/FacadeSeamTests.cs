@@ -51,4 +51,36 @@ public class FacadeSeamTests(Node testScene) : TestClass(testScene)
 
         gaps.Count.ShouldBe(0, string.Join("; ", gaps.Take(12)));
     }
+
+    [Test]
+    public void AlleysLeaveNoThinStripOfSkyBesideTheNeighbouringFacades()
+    {
+        // The facades are the sides of an alley, so a few clear columns at an edge of its painting, row after row, show as a line of sky.
+        List<string> strips = [];
+        for (int key = 0; key < AlleyStyle.Count; key++)
+        {
+            PixelCanvas alley = BackdropArt.AlleyNorth(key);
+            foreach (bool right in new[] { false, true })
+            {
+                int run = 0;
+                for (int y = 0; y < alley.Height && run < 8; y++)
+                {
+                    int clear = 0;
+                    while (clear < alley.Width && alley.Get(right ? alley.Width - 1 - clear : clear, y).A < 0.5f)
+                    {
+                        clear++;
+                    }
+
+                    run = clear is > 0 and < 12 ? run + 1 : 0;
+                }
+
+                if (run >= 8)
+                {
+                    strips.Add($"style {key} {(right ? "right" : "left")}");
+                }
+            }
+        }
+
+        strips.Count.ShouldBe(0, string.Join("; ", strips.Take(12)));
+    }
 }

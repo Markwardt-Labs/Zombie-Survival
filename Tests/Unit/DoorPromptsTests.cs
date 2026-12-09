@@ -57,14 +57,11 @@ public class DoorPromptsTests(Node testScene) : TestClass(testScene)
         {
             foreach (int planks in new[] { 0, 2, 5 })
             {
-                foreach (bool occupied in new[] { false, true })
+                DoorState door = Make(state);
+                DoorPrompt? prompt = DoorPrompts.Doorway(door, planks, door.Braced || door.Open ? null : braceChip);
+                if (prompt != null)
                 {
-                    DoorState door = Make(state);
-                    DoorPrompt? prompt = DoorPrompts.Doorway(door, planks, occupied, door.Braced || door.Open ? null : braceChip);
-                    if (prompt != null)
-                    {
-                        ActionChips.Build(Build(prompt)).Select(c => c.Icon).ShouldBeUnique($"{state} with {planks} planks, occupied {occupied}");
-                    }
+                    ActionChips.Build(Build(prompt)).Select(c => c.Icon).ShouldBeUnique($"{state} with {planks} planks");
                 }
             }
         }
@@ -103,36 +100,28 @@ public class DoorPromptsTests(Node testScene) : TestClass(testScene)
     [Test]
     public void ADoorwayOpensAndClosesOnEWithTheOpenAndCloseIcons()
     {
-        DoorPrompts.Doorway(Make("shut"), 0, false, null)!.Icon.ShouldBe(ActionIcon.Open);
-        DoorPrompts.Doorway(Make("open"), 0, false, null)!.Icon.ShouldBe(ActionIcon.Close);
-        DoorPrompts.Doorway(Make("barricaded"), 0, false, null)!.Icon.ShouldBe(ActionIcon.Open);
+        DoorPrompts.Doorway(Make("shut"), 0, null)!.Icon.ShouldBe(ActionIcon.Open);
+        DoorPrompts.Doorway(Make("open"), 0, null)!.Icon.ShouldBe(ActionIcon.Close);
+        DoorPrompts.Doorway(Make("barricaded"), 0, null)!.Icon.ShouldBe(ActionIcon.Open);
     }
 
     [Test]
-    public void SomeoneInTheDoorwayRefusesClosingButTheMarkerStillShows()
+    public void AnOpenDoorwayCanAlwaysBeClosedAndBarricadedNoMatterWhoStandsInTheGap()
     {
-        DoorPrompt? prompt = DoorPrompts.Doorway(Make("open"), 5, true, null);
+        DoorPrompt? prompt = DoorPrompts.Doorway(Make("open"), 5, null);
         prompt.ShouldNotBeNull();
-        prompt.Refused.ShouldBeTrue();
+        prompt.Refused.ShouldBeFalse();
+        prompt.Primary.ShouldBe(DoorPrimary.Close);
         prompt.Icon.ShouldBe(ActionIcon.Close);
-        prompt.Extra.ShouldBe(DoorExtra.None);
-        ActionChips.Build(Build(prompt)).Single().Blocked.ShouldBeTrue();
-    }
-
-    [Test]
-    public void ABarricadeCanStillBeAddedToAShutDoorWhileSomeoneStandsBesideIt()
-    {
-        DoorPrompt? prompt = DoorPrompts.Doorway(Make("shut"), 5, true, null);
-        prompt.ShouldNotBeNull();
         prompt.Extra.ShouldBe(DoorExtra.Barricade);
-        prompt.Primary.ShouldBe(DoorPrimary.Open);
+        ActionChips.Build(Build(prompt)).ShouldAllBe(c => !c.Blocked);
     }
 
     [Test]
     public void ABrokenDoorwayOffersRepairOnlyWithPlanks()
     {
-        DoorPrompts.Doorway(Make("broken"), 2, false, null).ShouldBeNull();
-        DoorPrompt? repair = DoorPrompts.Doorway(Make("broken"), 3, false, null);
+        DoorPrompts.Doorway(Make("broken"), 2, null).ShouldBeNull();
+        DoorPrompt? repair = DoorPrompts.Doorway(Make("broken"), 3, null);
         repair.ShouldNotBeNull();
         repair.Primary.ShouldBe(DoorPrimary.Repair);
         repair.Icon.ShouldBe(ActionIcon.Repair);

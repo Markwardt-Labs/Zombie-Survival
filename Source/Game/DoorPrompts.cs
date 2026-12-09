@@ -88,8 +88,8 @@ public static class DoorPrompts
         return new DoorPrompt(prompt, icon, !door.Passable && door.Braced ? DoorPrimary.Refused : DoorPrimary.Go, second, secondIcon, extra, removable);
     }
 
-    /// <summary>Returns the prompts of a doorway between two rooms, or null when nothing can be done. Its main key opens or closes the door, so it shows the open or close icon; someone standing in or beside the gap makes closing refused, shown crossed out, rather than hidden.</summary>
-    public static DoorPrompt? Doorway(DoorState door, int planks, bool occupied, string? bracePrompt)
+    /// <summary>Returns the prompts of a doorway between two rooms, or null when nothing can be done. Its main key opens or closes the door, so it shows the open or close icon; closing is never refused because someone stands in the gap, they are moved aside when the door shuts.</summary>
+    public static DoorPrompt? Doorway(DoorState door, int planks, string? bracePrompt)
     {
         string? prompt = null;
         DoorPrimary primary = DoorPrimary.None;
@@ -113,23 +113,17 @@ public static class DoorPrompts
             prompt = door.Barricade > 0 ? "E  Open barricaded door" : "E  Open door";
             primary = DoorPrimary.Open;
         }
-        else if (!occupied)
+        else
         {
             icon = ActionIcon.Close;
             prompt = "E  Close door";
             primary = DoorPrimary.Close;
         }
-        else
-        {
-            icon = ActionIcon.Close;
-            prompt = "Someone is in the doorway";
-            primary = DoorPrimary.Refused;
-        }
 
         string? second = null;
         DoorExtra extra = DoorExtra.None;
         ActionIcon secondIcon = ActionIcon.Barricade;
-        if (!door.Broken && !(door.Open && occupied) && door.Barricade < DoorState.MaxBarricade && planks >= 2)
+        if (!door.Broken && door.Barricade < DoorState.MaxBarricade && planks >= 2)
         {
             second = BarricadePrompt(door);
             extra = DoorExtra.Barricade;

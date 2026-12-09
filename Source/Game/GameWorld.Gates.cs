@@ -237,22 +237,24 @@ public partial class GameWorld
     private void HostDoorAction(int doorId, DoorAction action, PlayerActor? actor = null)
     {
         DoorState door = Door(doorId);
-        bool occupied = City.DoorwayOf(doorId) is { } doorway && DoorwayOccupied(doorway.Zone.Id, doorway.Doorway);
         switch (action)
         {
             case DoorAction.Open:
                 door.Open = !door.Braced;
                 break;
             case DoorAction.Close:
-                door.Open = door.Open && occupied;
+                door.Open = false;
+                PushFromDoorway(doorId, actor ?? Local);
                 break;
             case DoorAction.Barricade:
-                door.Open = door.Open && occupied;
+                door.Open = false;
                 door.AddBarricade();
+                PushFromDoorway(doorId, actor ?? Local);
                 break;
             case DoorAction.Repair:
-                door.Open = door.Open && occupied;
+                door.Open = false;
                 door.Repair();
+                PushFromDoorway(doorId, actor ?? Local);
                 break;
             case DoorAction.Unbarricade:
                 door.RemoveBarricade();

@@ -513,6 +513,15 @@ public partial class GameWorld
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcShove(int zone, Vector2 position)
+    {
+        if (built && !IsHost && Local != null && Local.Zone == zone)
+        {
+            Local.Position = position;
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void RpcDoor(int doorId, float health, int barricade, bool open, int braceProp, int braceSide, int wreckedProp)
     {
         if (!built || !City.HasDoor(doorId))

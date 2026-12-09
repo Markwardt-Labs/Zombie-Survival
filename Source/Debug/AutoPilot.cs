@@ -750,6 +750,7 @@ public sealed partial class AutoPilot : Node
         }
 
         await Doorway(world);
+        await DoorPushes(world);
     }
 
     private async Task Doorway(GameWorld world)

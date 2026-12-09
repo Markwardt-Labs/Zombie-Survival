@@ -29,28 +29,83 @@ public partial class GameWorld
         return 0;
     }
 
-    /// <summary>Returns whether anyone stands in or beside a doorway, so its door cannot be shut without trapping them.</summary>
-    public bool DoorwayOccupied(int zone, Doorway doorway)
+    /// <summary>Moves everyone standing in the footprint of a doorway door that has just been shut to the face of the door they are nearer to (host only; <see cref="DoorPush"/>), players, party members, survivors, dogs, pets, hostiles and zombies alike. The one who shut it moves first and a nearer face is never taken from them: nobody is moved onto them. A peer's own player is moved by telling their game.</summary>
+    private void PushFromDoorway(int doorId, PlayerActor? closer)
     {
-        Rect2 area = doorway.Block.Grow(12f);
+        if (!IsHost || Door(doorId).Passable || City.DoorwayOf(doorId) is not { } found)
+        {
+            return;
+        }
+
+        ZoneInfo zone = found.Zone;
+        Doorway doorway = found.Doorway;
+        int tieSide = closer != null && closer.Zone == zone.Id && DoorPush.SideOf(doorway, closer.Position) != 0 ? -DoorPush.SideOf(doorway, closer.Position) : 1;
+        Vector2? keepClear = null;
+        bool Free(Vector2 spot)
+            => zone.CanStandBody(spot) && (keepClear is not { } avoid || spot.DistanceTo(avoid) > 10f);
+
+        void Move(Vector2 foot, Action<Vector2> set)
+        {
+            if (DoorPush.Inside(doorway, foot))
+            {
+                set(DoorPush.Destination(doorway, foot, Free, tieSide));
+            }
+        }
+
+        if (closer != null && closer.Zone == zone.Id && !closer.Dead)
+        {
+            MovePlayer(closer, zone.Id, Move);
+            keepClear = closer.Position;
+        }
+
         foreach (PlayerActor player in Players.Values)
         {
-            if (player.Zone == zone && !player.Dead && area.HasPoint(player.Position))
+            if (player != closer && player.Zone == zone.Id && !player.Dead)
             {
-                return true;
+                MovePlayer(player, zone.Id, Move);
             }
         }
 
-        foreach (ZombieActor zombie in ZombiesInZone(zone))
+        foreach (ZombieActor zombie in ZombiesInZone(zone.Id).ToList())
         {
-            if (zombie.Targetable && area.HasPoint(zombie.Position))
-            {
-                return true;
-            }
+            Move(zombie.Position, spot => zombie.Position = spot);
         }
 
-        return false;
+        foreach (PartyActor member in PartyInZone(zone.Id).ToList())
+        {
+            Move(member.Position, spot => member.Position = spot);
+        }
+
+        foreach (SurvivorActor survivor in survivorActors.Values.Where(s => s.Zone == zone.Id))
+        {
+            Move(survivor.Position, spot => survivor.Position = spot);
+        }
+
+        foreach (HostileActor hostile in HostilesInZone(zone.Id).ToList())
+        {
+            Move(hostile.Position, spot => hostile.Position = spot);
+        }
+
+        foreach (DogActor dog in dogActors.Values.Concat(wildDogs.Values).Where(d => d.Zone == zone.Id))
+        {
+            Move(dog.Position, spot => dog.Position = spot);
+        }
+
+        foreach (PetActor pet in petActors.Values.Concat(wildPets.Values).Where(p => p.Zone == zone.Id))
+        {
+            Move(pet.Position, spot => pet.Position = spot);
+        }
     }
+
+    private void MovePlayer(PlayerActor player, int zone, Action<Vector2, Action<Vector2>> move)
+        => move(player.Position, spot =>
+        {
+            player.Position = spot;
+            if (!player.IsLocal)
+            {
+                RpcId(player.PeerId, nameof(RpcShove), zone, spot);
+            }
+        });
 
     /// <summary>Returns the id of a shut door in a doorway that stands between a zombie and its goal and is right in front of the zombie, or minus one.</summary>
     public int ShutDoorBetween(int zone, Vector2 from, Vector2 goal)
@@ -80,7 +135,7 @@ public partial class GameWorld
         int doorId = doorway.DoorId;
         DoorState door = Door(doorId);
         (string? bracePrompt, Action? brace) = BraceOption(doorId);
-        if (DoorPrompts.Doorway(door, Local.Bag.CountOf("planks"), DoorwayOccupied(Local.Zone, doorway), bracePrompt) is not { } prompt)
+        if (DoorPrompts.Doorway(door, Local.Bag.CountOf("planks"), bracePrompt) is not { } prompt)
         {
             return null;
         }

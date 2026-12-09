@@ -17,4 +17,7 @@ public enum NpcKind
 
     /// <summary>A recruited survivor at work in the base.</summary>
     Crew = 5,
+
+    /// <summary>A second or third resident of a special location who lives beside its keeper.</summary>
+    Hand = 6,
 }

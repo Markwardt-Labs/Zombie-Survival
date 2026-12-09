@@ -4,6 +4,8 @@ public partial class GameWorld
 {
     private readonly Dictionary<int, SpecialActor> placeActors = [];
 
+    private readonly Dictionary<int, SpecialActor> handActors = [];
+
     private readonly Dictionary<int, SpecialPlan> placeByBuilding = [];
 
     private readonly Dictionary<int, List<SpecialPlan>> placesByZone = [];
@@ -23,6 +25,14 @@ public partial class GameWorld
     /// <summary>Returns whether a building holds a special location: no zombies are placed inside and it counts as cleared.</summary>
     public bool IsPlaceBuilding(int building)
         => placeByBuilding.ContainsKey(building);
+
+    /// <summary>Returns whether a building is a special place whose front is fortified: someone lives there or did, so the boards and sandbags stay.</summary>
+    public bool IsHomeFront(int building)
+        => placeByBuilding.ContainsKey(building);
+
+    /// <summary>Returns the plan of the special place in a building, or null.</summary>
+    public SpecialPlan? PlaceOfBuilding(int building)
+        => placeByBuilding.GetValueOrDefault(building);
 
     /// <summary>Returns whether a building is the sanctuary, which zombies never enter.</summary>
     public bool IsSanctuary(int building)
@@ -49,6 +59,22 @@ public partial class GameWorld
             Cost = [],
         };
     }
+
+    /// <summary>Returns the speaker of an extra resident of a special location.</summary>
+    public static DialogueSpeaker SpeakerOf(SpecialPlan plan, PlaceHand hand)
+        => new()
+        {
+            Id = hand.SpeakerId,
+            Kind = DialogueKind.Place,
+            Name = hand.Name,
+            Personality = hand.Personality,
+            Tone = hand.Tone,
+            Look = hand.Look,
+            Home = plan.Building,
+            Place = plan.Location,
+            Hand = hand,
+            Cost = [],
+        };
 
     /// <summary>Returns the journal line of a special location the local player knows: told about, found or met. It names the building but gives no more than that.</summary>
     public string PlaceLine(SpecialLocation location)
@@ -121,6 +147,13 @@ public partial class GameWorld
             actor.QueueFree();
         }
 
+        foreach (KeyValuePair<int, SpecialActor> pair in handActors.Where(p => p.Value.Plan.Zone != Local.Zone).ToList())
+        {
+            handActors.Remove(pair.Key);
+            pair.Value.GetParent()?.RemoveChild(pair.Value);
+            pair.Value.QueueFree();
+        }
+
         if (!placesByZone.TryGetValue(Local.Zone, out List<SpecialPlan>? here))
         {
             return;
@@ -131,6 +164,16 @@ public partial class GameWorld
             SpecialActor actor = new(this, plan);
             placeActors[plan.Location.Id] = actor;
             EntityParent(plan.Zone).AddChild(actor);
+        }
+
+        foreach (SpecialPlan plan in here)
+        {
+            foreach (HandPlan hand in plan.Hands.Where(h => !handActors.ContainsKey(h.Hand.NpcKey)))
+            {
+                SpecialActor actor = new(this, plan, hand);
+                handActors[hand.Hand.NpcKey] = actor;
+                EntityParent(plan.Zone).AddChild(actor);
+            }
         }
     }
 
@@ -202,6 +245,28 @@ public partial class GameWorld
             return new Interaction { Prompt = $"E  Talk to {plan.Location.Character.Name}", Primary = () => StartTalk(SpeakerOf(chosen), spot, figure), Icon = ActionIcon.Talk, Anchor = ActionAnchor.Person(spot) };
         }
 
+        foreach (SpecialPlan plan in here)
+        {
+            foreach (HandPlan hand in plan.Hands)
+            {
+                if (NpcDead(hand.Hand.NpcKey))
+                {
+                    continue;
+                }
+
+                handActors.TryGetValue(hand.Hand.NpcKey, out SpecialActor? figure);
+                Vector2 spot = figure?.Position ?? hand.Position;
+                if (!PointSeen(zone.Id, spot) || Math.Abs(spot.X - position.X) > 36f || Math.Abs(spot.Y - position.Y) > 22f)
+                {
+                    continue;
+                }
+
+                SpecialPlan chosen = plan;
+                PlaceHand person = hand.Hand;
+                return new Interaction { Prompt = $"E  Talk to {person.Name}", Primary = () => StartTalk(SpeakerOf(chosen, person), spot, figure), Icon = ActionIcon.Talk, Anchor = ActionAnchor.Person(spot) };
+            }
+        }
+
         return null;
     }
 
@@ -232,11 +297,35 @@ public partial class GameWorld
             figure.AddChild(bubble);
             bubbles.Add(bubble);
         }
+
+        foreach (HandPlan hand in here.SelectMany(p => p.Hands))
+        {
+            if (NpcDead(hand.Hand.NpcKey) || !handActors.TryGetValue(hand.Hand.NpcKey, out SpecialActor? figure) || Math.Abs(figure.Position.X - Local.Position.X) > 260f || !PointSeen(figure.Plan.Zone, hand.Position) || !Chance(0.08f))
+            {
+                continue;
+            }
+
+            if (!BarkPlan.MayShow(GameSettings.Current.Barks, bubbles.Count(b => GodotObject.IsInstanceValid(b) && !b.Done), playTime, barkReady.GetValueOrDefault(hand.Hand.SpeakerId)))
+            {
+                continue;
+            }
+
+            placeBarks++;
+            string[] lines = hand.Hand.Voice.Barks;
+            barkReady[hand.Hand.SpeakerId] = playTime + BarkPlan.Cooldown((hand.Hand.SpeakerId * 104729) + placeBarks);
+            SpeechBubble bubble = new(lines[(int)((uint)DialogueText.Mix(hand.Hand.SpeakerId, placeBarks) % (uint)lines.Length)], bubbleHeight);
+            figure.AddChild(bubble);
+            bubbles.Add(bubble);
+        }
     }
 
     /// <summary>Gets the figure of a place the local player is in the room of, for automated runs.</summary>
     public SpecialActor? DebugPlaceFigure(int location)
         => placeActors.GetValueOrDefault(location);
+
+    /// <summary>Gets the figure of an extra resident the local player is in the room of, for automated runs.</summary>
+    public SpecialActor? DebugHandFigure(int npcKey)
+        => handActors.GetValueOrDefault(npcKey);
 
     /// <summary>Returns how many zombies live in or stand in a building, for automated runs.</summary>
     public int DebugZombiesIn(int building)

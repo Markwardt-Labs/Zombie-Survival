@@ -333,6 +333,11 @@ public sealed partial class GameWorld : Node2D
     /// <summary>Moves an actor into the node tree of a zone.</summary>
     public void OnActorZoneChanged(Node2D actor, int zone)
     {
+        if (actor is PlayerActor player)
+        {
+            NotePlaceEntry(player, zone);
+        }
+
         Vector2 position = actor.Position;
         Node2D parent = EntityParent(zone);
         if (actor.GetParent() == parent)

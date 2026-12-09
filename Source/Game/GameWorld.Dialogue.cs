@@ -93,7 +93,7 @@ public partial class GameWorld
         talkVisits = Dialogue.Talked(speaker.Id);
         SendDialogueEffect(speaker.Id, "talk", string.Empty);
         Discover(DiscoveryFlag.People);
-        if (speaker.Place != null && PlanOf(speaker.Place.Id) is { } plan)
+        if (speaker.Place != null && speaker.Hand == null && PlanOf(speaker.Place.Id) is { } plan)
         {
             MarkPlace(plan, RumorCatalog.Met);
         }

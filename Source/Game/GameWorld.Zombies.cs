@@ -61,6 +61,7 @@ public partial class GameWorld
         }
 
         TickThinOut(dt);
+        TickPlaceGuard(dt);
         foreach (int peer in hurtCooldowns.Keys.ToList())
         {
             hurtCooldowns[peer] = Math.Max(0, hurtCooldowns[peer] - dt);
@@ -291,6 +292,7 @@ public partial class GameWorld
     /// <summary>Creates a zombie on the host.</summary>
     public ZombieActor SpawnZombie(ZombieKind kind, int zone, Vector2 position)
     {
+        position = KeepFrontageClear(zone, position);
         int id = nextZombieId++;
         int look = SeededRandom.From(id, 4).Int(0, 5);
         int outfit = ZombieRoster.OutfitOf(kind) ?? ZombieOutfits.Roll(City.Zones[zone].District, kind, SeededRandom.From(id, 41).Float());

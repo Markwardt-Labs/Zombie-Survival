@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Gives each special place a few pieces of set dressing of its own on the back wall and floor of the room the character stands in: banners, maps, bundles of herbs, tools. Only wall pieces and rugs are added, so nothing here blocks a path, covers a window or a door, or moves any other prop.</summary>
+/// <summary>Gives each special place a few pieces of set dressing of its own on the back wall and floor of the room the character stands in: banners, maps, bundles of herbs, tools, a rug. Then <see cref="PlaceHomeFitter"/> adds the home of the survivors, so the place looks lived in and fortified, and plans where the extra residents stand. Nothing here covers a door or a gate, cuts the floor in two, or moves any other prop.</summary>
 public static class PlaceDressing
 {
     private static readonly Dictionary<string, string[]> walls = new()
@@ -68,31 +68,39 @@ public static class PlaceDressing
     {
         foreach (SpecialPlan plan in plans)
         {
-            if (plan.Zone < 0 || plan.Zone >= zones.Count || !walls.TryGetValue(plan.Location.Key, out string[]? ids))
+            if (plan.Zone < 0 || plan.Zone >= zones.Count)
             {
                 continue;
             }
 
             ZoneInfo room = zones[plan.Zone];
-            SeededRandom random = SeededRandom.From(seed, 6720, plan.Location.Id);
             RoomSection? section = room.SectionAt(plan.Position.X, plan.Position.Y);
-            if (section == null || section.Row != 0)
+            if (section == null)
             {
                 continue;
             }
 
-            foreach (string id in ids)
+            if (section.Row == 0 && walls.TryGetValue(plan.Location.Key, out string[]? ids))
             {
-                if (PropCatalog.TryGet(id, out PropDef? def))
+                SeededRandom random = SeededRandom.From(seed, 6720, plan.Location.Id);
+                foreach (string id in ids)
                 {
-                    AddWall(room, section, def, random);
+                    if (PropCatalog.TryGet(id, out PropDef? def))
+                    {
+                        AddWall(room, section, def, random);
+                    }
+                }
+
+                if (rugs.Contains(plan.Location.Key) && PropCatalog.TryGet("woven_rug", out PropDef? rug))
+                {
+                    AddRug(room, section, rug, plan.Position, random);
                 }
             }
 
-            if (rugs.Contains(plan.Location.Key) && PropCatalog.TryGet("woven_rug", out PropDef? rug))
-            {
-                AddRug(room, section, rug, plan.Position, random);
-            }
+            // The home comes last, so no piece of the older dressing or the furnishing moves.
+            PlaceHomeFitter.Fit(plan, room, seed);
+            plan.Hands.Clear();
+            plan.Hands.AddRange(PlaceHomeFitter.PlanHands(plan, room, seed));
         }
     }
 

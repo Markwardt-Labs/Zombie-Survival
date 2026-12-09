@@ -872,6 +872,12 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
             return;
         }
 
+        if (!world.MayCross(this, gate))
+        {
+            GiveUpAtPlace();
+            return;
+        }
+
         ApproachGate(gate, dt);
     }
 

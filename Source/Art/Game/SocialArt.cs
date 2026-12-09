@@ -135,7 +135,7 @@ public static partial class SocialArt
             "lamp" => PaintLamp(Number(parts, 1) == 1),
             "victory" => PaintVictory(Number(parts, 1)),
             "column" => PaintColumn(Number(parts, 1) == 1),
-            _ => new PixelCanvas(1, 1),
+            _ => PaintHome(parts),
         };
         return canvas.Image;
     }

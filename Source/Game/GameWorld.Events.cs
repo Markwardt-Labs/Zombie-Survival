@@ -351,7 +351,7 @@ public partial class GameWorld
     private bool CallDistress(int street, Vector2 around, District district)
     {
         List<BuildingInfo> options = City.Buildings
-            .Where(b => !b.IsManor && b.Id != Campaign.Base && b.Street == street && b.Rooms.Count > 0 && !clearedBuildings.Contains(b.Id) && Math.Abs(b.DoorX - around.X) > 220f)
+            .Where(b => !b.IsManor && b.Id != Campaign.Base && !IsPlaceBuilding(b.Id) && b.Street == street && b.Rooms.Count > 0 && !clearedBuildings.Contains(b.Id) && Math.Abs(b.DoorX - around.X) > 220f)
             .ToList();
         if (options.Count == 0)
         {

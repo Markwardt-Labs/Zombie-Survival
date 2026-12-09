@@ -269,7 +269,7 @@ public class NinthRoundTests(Node testScene) : TestClass(testScene)
         PlaceDressing.Apply(again, copy.Zones, 12345);
         int added = copy.Zones.Sum(z => z.Props.Count) - before;
         added.ShouldBeGreaterThan(0);
-        copy.Zones.Sum(z => z.Blockers.Count).ShouldBe(blockers);
+        copy.Zones.Sum(z => z.Blockers.Count).ShouldBeGreaterThanOrEqualTo(blockers);
         plans.Count.ShouldBe(again.Count);
         foreach (ZoneInfo zone in copy.Zones)
         {

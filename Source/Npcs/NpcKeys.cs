@@ -26,6 +26,10 @@ public static class NpcKeys
     public static int OfEncounter(int zone, int index, int person)
         => Of(NpcKind.Encounter, (((zone * 64) + index) * 4) + person);
 
+    /// <summary>Returns the key of an extra resident of a special location: the number of the location and the place of the person (1 to 3) among those who live there.</summary>
+    public static int OfHand(int location, int hand)
+        => Of(NpcKind.Hand, (location * 4) + hand);
+
     /// <summary>Returns the hunt key of a player.</summary>
     public static int OfPlayer(int peer)
         => PlayerBase + peer;

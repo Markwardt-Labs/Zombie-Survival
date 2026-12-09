@@ -5,7 +5,7 @@ Every human figure except hostile survivors can be hunted by zombies, fights bac
 ## Who
 
 - Waiting survivors (`SurvivorActor`) and party members (`PartyActor`): own actors, see `Docs/Components/Survivors.md` and `Docs/Components/Party.md`.
-- Everyone else is a `NpcBody` on the host (`GameWorld.Npcs.cs`): the person of a special location, the trader at a stall, a stranger, the people of a street encounter and recruits at work in the base rooms, yard or roof. The host makes a body for each one in every zone a player is in (`NpcSpecsIn`, once a second) and drops it 10 s after the last player left. Their figures (`SpecialActor`, `TraderActor`, `StrangerActor`, `EncounterFigureNode`, `CrewActor`) idle as before and follow the body only while it is fighting, running, walking back or dead (`NpcLink`).
+- Everyone else is a `NpcBody` on the host (`GameWorld.Npcs.cs`): the person of a special location and the extra residents of some places (kind `Hand`, `Docs/Components/Places.md`), the trader at a stall, a stranger, the people of a street encounter and recruits at work in the base rooms, yard or roof. The host makes a body for each one in every zone a player is in (`NpcSpecsIn`, once a second) and drops it 10 s after the last player left. Their figures (`SpecialActor`, `TraderActor`, `StrangerActor`, `EncounterFigureNode`, `CrewActor`) idle as before and follow the body only while it is fighting, running, walking back or dead (`NpcLink`).
 - Not simulated: wardens (scenery of the base street, no body), dogs and pets, hostile survivors, the raid guards in front of the base (a number, see `Docs/Components/Survivors.md`).
 - Hostile survivors and zombies ignore each other, and hostiles do not attack these people either.
 
@@ -21,6 +21,7 @@ Every 0.25 s a person adds up the threat of every zombie within 260 px (`ZombieA
 
 Civilians have 100 health (a trader 110, a recruit 150), take 30 percent less per blow (40 percent for a recruit), are safe for 0.8 s after a blow and heal 0.8 per second after 5 s of calm. A downed party member that is hit again dies (2 s of protection after going down). At 0 health the body lies 20 s and the key goes into `SurvivorRoster` `Fallen` (saved in `SurvivorData.Fallen`, sent in the welcome message and by `RpcSurvivors`; older saves have none). A dead person cannot be talked to, their figure is gone once the body is, and they do not return. Per kind:
 
+- Extra resident of a place: gone for good; the keeper stays. When the keeper and every extra resident are dead the place takes zombies again.
 - Person of a place: the place has no one to serve any more. The journal still knows the place; nothing else depends on them.
 - Trader: the stall packs up 20 s later; the next trader comes after the usual wait.
 - Stranger: gone; their id is skipped when new strangers are made.

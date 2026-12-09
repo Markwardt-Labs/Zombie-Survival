@@ -34,6 +34,11 @@ public static class DialogueCatalog
             built.Add(DialogueModules.Place(location));
         }
 
+        foreach (PlaceHand hand in PlaceHands.All)
+        {
+            built.Add(DialogueModules.Hand(hand));
+        }
+
         built.Add(DialogueModules.Trader());
         built.Add(DialogueModules.Stranger());
         built.Add(DialogueModules.Member());

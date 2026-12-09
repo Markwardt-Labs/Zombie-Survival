@@ -284,6 +284,10 @@ public partial class GameWorld : INpcWorld
             foreach (SpecialPlan plan in places)
             {
                 yield return new NpcSpec(NpcKeys.Of(NpcKind.Resident, plan.Location.Id), NpcKind.Resident, zone, plan.Position, NpcRules.ProfileOf(NpcKind.Resident));
+                foreach (HandPlan hand in plan.Hands)
+                {
+                    yield return new NpcSpec(hand.Hand.NpcKey, NpcKind.Hand, zone, hand.Position, NpcRules.ProfileOf(NpcKind.Hand));
+                }
             }
         }
 

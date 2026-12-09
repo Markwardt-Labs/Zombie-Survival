@@ -21,7 +21,7 @@ public sealed partial class ZoneView
 
     private void UpdateWindowLights(LightRig rig)
     {
-        if (facadeGlows.Count == 0)
+        if (facadeGlows.Count == 0 && homeFronts.Count == 0)
         {
             return;
         }
@@ -34,6 +34,11 @@ public sealed partial class ZoneView
         foreach (FacadeGlow glow in facadeGlows)
         {
             glow.Apply(night, power, time, counter);
+        }
+
+        foreach (HomeFront front in homeFronts)
+        {
+            front.Apply(night, counter);
         }
     }
 }

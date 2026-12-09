@@ -182,6 +182,11 @@ public sealed partial class ZoneView
             facadeMarks.Remove(building);
         }
 
+        foreach (HomeFront front in chunk.Homes)
+        {
+            homeFronts.Remove(front);
+        }
+
         chunk.Ground.QueueFree();
         chunk.Items.QueueFree();
         chunks.Remove(index);
@@ -212,6 +217,7 @@ public sealed partial class ZoneView
             Sprite2D facadeSprite = AddSprite(facade.Texture, new Vector2(building.CenterX, CityMap.BaseY), false, items);
             AddFacadeGlow(facadeSprite, building, facade, chunk);
             AddFacadeMarks(facadeSprite, building, facade, chunk);
+            AddHomeFront(facadeSprite, building, facade, chunk);
         }
 
         foreach (GateInfo gate in Zone.Gates.Where(g => Inside(g.Position)))
@@ -392,5 +398,7 @@ public sealed partial class ZoneView
         public List<FacadeGlow> Glows { get; } = [];
 
         public List<int> Marked { get; } = [];
+
+        public List<HomeFront> Homes { get; } = [];
     }
 }

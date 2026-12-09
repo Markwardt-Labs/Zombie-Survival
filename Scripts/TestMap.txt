@@ -2,7 +2,7 @@
 # A source file Foo.cs also selects FooTests when that class exists, and a changed test file selects itself.
 Source/Ui/=MenuTests,KeyBindingTests,GameSettingsTests,UiMetricsTests,DialogueTests,UiFitTests
 Source/Dialogue/=DialogueTests,StoryTests,PlaceTests,FourthContentTests,FifthGameplayTests,SixthWaveTests,SeventhWaveTests,NinthWaveTests,TenthWaveTests
-Source/Places/=PlaceTests,DialogueTests,FourthContentTests,SixthWaveTests,SeventhWaveTests,NinthWaveTests,TenthWaveTests
+Source/Places/=PlaceTests,PlaceHomesTests,DialogueTests,FourthContentTests,SixthWaveTests,SeventhWaveTests,NinthWaveTests,TenthWaveTests
 Source/Game/GameWorld.Dialogue.cs=DialogueTests,NetworkSyncTests
 Source/Ui/Menu/=MenuTests,DiscoveryTests
 Source/Ui/HudLayout.cs=HudLayoutTests
@@ -36,7 +36,7 @@ Source/Safehouse/=SafehouseTests
 Source/Skills/=SkillTests,ContentExpansionTests,FifthGameplayTests,NinthWaveTests,TenthWaveTests
 Source/Story/=StoryTests,FourthContentTests,FifthGameplayTests,SixthWaveTests,SeventhWaveTests,NinthWaveTests,TenthWaveTests
 Source/Survival/=IllnessTests,ContentExpansionTests,FourthContentTests,FifthGameplayTests,NinthWaveTests,TenthWaveTests
-Source/Npcs/=NpcFightTests,SurvivorDefenseTests,PartyTests,SurvivorTests,SaveRoundTripTests,NetworkSyncTests,SocialVisualTests,BaseCrewTests,EncounterTests,PlaceTests,TradeTests
+Source/Npcs/=PlaceHomesTests,NpcFightTests,SurvivorDefenseTests,PartyTests,SurvivorTests,SaveRoundTripTests,NetworkSyncTests,SocialVisualTests,BaseCrewTests,EncounterTests,PlaceTests,TradeTests
 Source/Survivors/=NpcFightTests,MoveIntoAuditTests,SurvivorTests,SurvivorLookTests,SpecialistTests,SurvivorDefenseTests,SixthWaveTests,SeventhWaveTests,NinthWaveTests,TenthWaveTests
 Source/Trade/=TradeTests,NinthWaveTests,TenthWaveTests
 Source/World/=StreetPropContextTests,MoveIntoAuditTests,BodyCollisionTests,WallSolidityTests,RoomSightTests,RoofTests,CollidersTests,ColliderRuleTests,StreetPlacementTests,StreetEndsTests,CityMapTests,StreetChunkingTests,InteriorGeneratorTests,NavGridTests,FloorPlanTests,PropCatalogTests,DistrictTests,InfestationRulesTests,DoorwayDoorTests,SecretRoomTests,StreetContainerTests,DistrictContentTests,VarietyTests,FourthRoundTests,FifthRoundTests,ShelterTests

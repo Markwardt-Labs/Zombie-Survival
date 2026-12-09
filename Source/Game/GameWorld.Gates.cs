@@ -276,8 +276,9 @@ public partial class GameWorld
     {
         GateInfo target = City.Other(gate);
         ZoneInfo zone = City.Zones[target.ZoneId];
-        if (zone.IsRoom && IsSanctuary(zone.BuildingId))
+        if (!MayCross(zombie, gate))
         {
+            zombie.GiveUpAtPlace();
             return;
         }
 

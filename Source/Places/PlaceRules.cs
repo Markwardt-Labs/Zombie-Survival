@@ -39,7 +39,18 @@ public static class PlaceRules
     /// <summary>The share of a damaged weapon or armor piece a repair brings back.</summary>
     public static readonly int RepairPercent = 100;
 
+    /// <summary>How near to the door a zombie must be, in pixels, when a player it hunts goes into a place, to be able to follow.</summary>
+    public static readonly float FollowRange = 300f;
+
+    /// <summary>How long after a player went in the zombies that were after them may still follow, in seconds.</summary>
+    public static readonly float FollowSeconds = 20f;
+
+    /// <summary>How far from the door of a lived-in place no zombie is put down in the street, in pixels.</summary>
+    public static readonly float FrontageClear = 140f;
+
     private static readonly int firstSpeaker = -100;
+
+    private static readonly int firstHandSpeaker = -1000;
 
     /// <summary>Returns the speaker id of a location: below the trader key, one for each location.</summary>
     public static int SpeakerId(int location)
@@ -48,6 +59,23 @@ public static class PlaceRules
     /// <summary>Returns the location of a speaker id, or minus one when it is not a place.</summary>
     public static int LocationOf(int speaker)
         => speaker <= firstSpeaker ? firstSpeaker - speaker : -1;
+
+    /// <summary>Returns the speaker id of an extra resident of a location, below every place keeper: the number of the location and of the person.</summary>
+    public static int HandSpeakerId(int location, int index)
+        => firstHandSpeaker - ((location * 4) + index);
+
+    /// <summary>Returns whether a zombie may go through a door into a building: it always may when nobody lives there any more or it is in the building already, and otherwise only when it hunts a player who went in, was no farther than <see cref="FollowRange"/> from the zombie when they did, and went in no more than <see cref="FollowSeconds"/> ago. A zombie that wanders, thins out or hunts someone who is not a player never may.</summary>
+    /// <param name="residentLives">Whether any resident of the building is alive.</param>
+    /// <param name="insideAlready">Whether the zombie is in the building already, going from room to room.</param>
+    /// <param name="huntsPlayer">Whether the zombie is after a player, and not a person of the city.</param>
+    /// <param name="distanceWhenEntered">The distance between the zombie and the player at the moment the player went in, in pixels, or a large number when it did not hunt them then.</param>
+    /// <param name="secondsSinceEntered">The seconds since that player went in.</param>
+    public static bool MayEnter(bool residentLives, bool insideAlready, bool huntsPlayer, float distanceWhenEntered, float secondsSinceEntered)
+        => !residentLives || insideAlready || (huntsPlayer && distanceWhenEntered <= FollowRange && secondsSinceEntered <= FollowSeconds);
+
+    /// <summary>Returns the x a zombie is put at in a street in front of a place: an x within <see cref="FrontageClear"/> of a door moves out to the edge of that stretch, on the side it was on.</summary>
+    public static float ClearFrontage(float x, float doorX)
+        => Math.Abs(x - doorX) >= FrontageClear ? x : doorX + (x >= doorX ? FrontageClear : -FrontageClear);
 
     /// <summary>Returns how many of a payment item a deal asks for goods: the goods are worth at most the payment divided by one plus the margin. Never fewer than one and capped at <see cref="MaxAsk"/>.</summary>
     public static int Ask(string give, int giveCount, string pay, bool friend)

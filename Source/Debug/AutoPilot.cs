@@ -480,6 +480,9 @@ public sealed partial class AutoPilot : Node
             case "places":
                 await Places(world);
                 break;
+            case "homes":
+                await Homes(world);
+                break;
             case "coop":
                 await Coop(world);
                 break;

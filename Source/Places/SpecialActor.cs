@@ -17,19 +17,30 @@ public sealed partial class SpecialActor : Node2D
 
     /// <summary>Creates the figure of a place.</summary>
     public SpecialActor(GameWorld world, SpecialPlan plan)
+        : this(world, plan, null)
+    {
+    }
+
+    /// <summary>Creates the figure of the keeper of a place, or of one of the extra residents when a plan of one is given.</summary>
+    public SpecialActor(GameWorld world, SpecialPlan plan, HandPlan? hand)
     {
         this.world = world;
         Plan = plan;
-        Name = $"Place{plan.Location.Id}";
-        Position = plan.Position;
+        Hand = hand;
+        int number = hand?.Hand.Index ?? 0;
+        Name = number == 0 ? $"Place{plan.Location.Id}" : $"Place{plan.Location.Id}x{number}";
+        Position = hand?.Position ?? plan.Position;
         AddChild(sprite);
-        sprite.ShowSurvivor(plan.Location.Character.Look, WeaponStyle.None);
-        sprite.Face(plan.Location.Id % 2 == 0);
-        sprite.Step(plan.Location.Id * 0.43f);
-        nextWork = 2f + (plan.Location.Id % 6);
-        link = new NpcLink(world, this, sprite, NpcKeys.Of(NpcKind.Resident, plan.Location.Id));
+        sprite.ShowSurvivor(hand?.Hand.Look ?? plan.Location.Character.Look, hand?.Hand.Weapon ?? WeaponStyle.None);
+        sprite.Face((plan.Location.Id + number) % 2 == 0);
+        sprite.Step((plan.Location.Id + number) * 0.43f);
+        nextWork = 2f + ((plan.Location.Id + (number * 3)) % 6);
+        link = new NpcLink(world, this, sprite, hand?.Hand.NpcKey ?? NpcKeys.Of(NpcKind.Resident, plan.Location.Id));
         ZIndex = world.ActorLayer(plan.Zone, Position);
     }
+
+    /// <summary>Gets the plan of the extra resident this figure is, or null for the keeper.</summary>
+    public HandPlan? Hand { get; }
 
     /// <summary>Gets the plan of the place this figure stands in.</summary>
     public SpecialPlan Plan { get; }
@@ -55,7 +66,7 @@ public sealed partial class SpecialActor : Node2D
                 sprite.Play(AnimClip.Idle);
             }
         }
-        else if (nextWork <= 0f && !world.Talking)
+        else if (nextWork <= 0f && !world.Talking && Hand?.Hand.Pose != HandPose.Guard)
         {
             nextWork = 7f + ((Plan.Location.Id * 5 % 7) * 1.1f);
             work = 1.4f;

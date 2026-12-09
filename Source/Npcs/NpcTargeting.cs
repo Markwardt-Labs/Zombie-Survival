@@ -19,6 +19,19 @@ public static class NpcTargeting
     /// <summary>The share of the distance a player seems to be at, so a loud or close player is chosen a little more often.</summary>
     public static readonly float PlayerBias = 0.9f;
 
+    /// <summary>One active horde zombie in about this many passes the players by for a person it can see who is not one.</summary>
+    public static readonly int PassShare = 3;
+
+    /// <summary>How far along the zone such a zombie sees a person to go after: about what is on screen around it.</summary>
+    public static readonly float SightDistance = 420f;
+
+    // Not the key of any human, so this draw of a zombie says nothing about whom it picks.
+    private static readonly int passKey = -7;
+
+    /// <summary>Returns whether a zombie, while it hunts with a horde, would rather go after people who are not players. It never changes for a zombie.</summary>
+    public static bool PassesPlayersBy(int zombie)
+        => Mix(zombie, passKey) % (uint)PassShare == 0;
+
     /// <summary>Returns a number from the zombie and a human that never changes, which orders the humans differently for each zombie.</summary>
     public static uint Mix(int zombie, int key)
     {

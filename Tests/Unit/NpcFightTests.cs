@@ -219,6 +219,19 @@ public class NpcFightTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void SomeZombiesOfAHordePassThePlayersByButNotMost()
+    {
+        List<int> zombies = [.. Enumerable.Range(1, 3000)];
+        float share = zombies.Count(NpcTargeting.PassesPlayersBy) / (float)zombies.Count;
+        share.ShouldBeInRange(0.28f, 0.39f);
+        // A horde of a few dozen has some of both.
+        foreach (int first in new[] { 1, 40, 500, 1234 })
+        {
+            Enumerable.Range(first, 24).Count(NpcTargeting.PassesPlayersBy).ShouldBeInRange(1, 16);
+        }
+    }
+
+    [Test]
     public void RetargetingHappensEveryHalfSecondToSecond()
     {
         for (int zombie = 0; zombie < 50; zombie++)

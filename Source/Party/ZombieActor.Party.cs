@@ -8,6 +8,8 @@ public partial class ZombieActor : IThreatSource
 
     private static readonly List<IZombieQuarry> quarryBuffer = [];
 
+    private static readonly List<TargetCandidate> sightBuffer = [];
+
     private IZombieQuarry? partyTarget;
 
     private float retargetTimer;
@@ -37,7 +39,7 @@ public partial class ZombieActor : IThreatSource
         noticedPlayers.Add(new TargetCandidate(NpcKeys.OfPlayer(player.PeerId), distance * NpcTargeting.PlayerBias, dx <= Stats.Reach && dy <= 9f, 0));
     }
 
-    /// <summary>Picks who to go after among every human it has noticed: the players found by <see cref="AcquireTarget"/>, party members, discovered survivors and the simulated people of the zone. The pick is repeated every half second to a second and stays with the same human while that one is still among the nearest, and a pack spreads over the humans near a player (<see cref="NpcTargeting.Pick"/>). A player in reach is always hit first.</summary>
+    /// <summary>Picks who to go after among every human it has noticed: the players found by <see cref="AcquireTarget"/>, party members, discovered survivors and the simulated people of the zone. The pick is repeated every half second to a second and stays with the same human while that one is still among the nearest, and a pack spreads over the humans near a player (<see cref="NpcTargeting.Pick"/>). Some zombies of a hunting horde choose among the others they can see and leave the players to the rest (<see cref="NpcTargeting.PassesPlayersBy"/>). A player in reach is always hit first.</summary>
     private void ChooseHuman()
     {
         if (Leaving || State is ZombieState.Hurt or ZombieState.Attack or ZombieState.Dead)
@@ -95,7 +97,7 @@ public partial class ZombieActor : IThreatSource
             }
         }
 
-        int pick = NpcTargeting.Pick(Id, chosenKey, pickBuffer);
+        int pick = NpcTargeting.Pick(Id, chosenKey, Choices(players));
         chosenKey = pick;
         partyTarget = null;
         foreach (IZombieQuarry quarry in quarryBuffer)
@@ -113,6 +115,27 @@ public partial class ZombieActor : IThreatSource
         }
 
         SyncHuntKey();
+    }
+
+    // Whom to pick among: everyone noticed, or, for a horde zombie that passes the players by, the others in its sight with no shut door between, when there are any.
+    private List<TargetCandidate> Choices(int players)
+    {
+        if (!Horde || !Aggro || !NpcTargeting.PassesPlayersBy(Id))
+        {
+            return pickBuffer;
+        }
+
+        sightBuffer.Clear();
+        for (int i = 0; i < quarryBuffer.Count; i++)
+        {
+            Vector2 at = quarryBuffer[i].Position;
+            if (Math.Abs(at.X - Position.X) <= NpcTargeting.SightDistance && world.ShutDoorBetween(Zone, Position, at) < 0)
+            {
+                sightBuffer.Add(pickBuffer[players + i]);
+            }
+        }
+
+        return sightBuffer.Count > 0 ? sightBuffer : pickBuffer;
     }
 
     private void SyncHuntKey()

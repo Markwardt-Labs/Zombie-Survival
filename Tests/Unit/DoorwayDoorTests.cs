@@ -63,4 +63,28 @@ public class DoorwayDoorTests(Node testScene) : TestClass(testScene)
         door.Passable.ShouldBeTrue();
         door.Barricade.ShouldBe(0);
     }
+
+    [Test]
+    public void TheDoorFaceFootprintIsTheGapAndTheHeaderStandsExactlyAboveIt()
+    {
+        CityMap map = CityMap.Generate(5);
+        foreach (Doorway doorway in map.Zones.SelectMany(z => z.Doorways).Where(d => !d.Horizontal))
+        {
+            float depth = doorway.HalfWidth * 2f;
+            (float footTop, float footBottom) = DoorFace.FootprintRows(depth);
+            (float headTop, float headBottom) = DoorFace.HeaderRows(depth);
+            (footBottom - footTop).ShouldBe(depth);
+            footBottom.ShouldBe(0f);
+            headBottom.ShouldBe(footTop);
+            (headBottom - headTop).ShouldBe(DoorFace.DoorHeight);
+        }
+    }
+
+    [Test]
+    public void TheThresholdPlateIsPaleAndTheHeaderAboveItIsDark()
+    {
+        float sill = (DoorFace.Sill.R * 0.3f) + (DoorFace.Sill.G * 0.59f) + (DoorFace.Sill.B * 0.11f);
+        float header = (DoorFace.Header.R * 0.3f) + (DoorFace.Header.G * 0.59f) + (DoorFace.Header.B * 0.11f);
+        (sill - header).ShouldBeGreaterThan(0.15f);
+    }
 }

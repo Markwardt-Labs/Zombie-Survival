@@ -71,7 +71,6 @@ public class ThinOutTests(Node testScene) : TestClass(testScene)
         ThinOutRules.Message(1).ShouldBe("The zombies sound quieter.");
         ThinOutRules.Message(2).ShouldBe("It is very quiet.");
         ThinOutRules.Message(0).ShouldBeEmpty();
-        ThinOutRules.Note(1).Chime.ShouldBeFalse();
         ThinOutRules.Note(1).Caption.ShouldBeNull();
     }
 

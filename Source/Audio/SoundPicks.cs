@@ -52,7 +52,7 @@ internal static class SoundPicks
         return order[best];
     }
 
-    /// <summary>Returns the sound of a front door from how it is painted: a bell and rattling pane for glass, a clang for steel, a creak for planks.</summary>
+    /// <summary>Returns the sound of a front door from how it is painted: a rattling pane for glass, a clang for steel, a creak for planks.</summary>
     public static string FrontDoor(DoorStyle style)
         => style switch
         {

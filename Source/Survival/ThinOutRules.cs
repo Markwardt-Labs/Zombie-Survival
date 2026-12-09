@@ -99,9 +99,9 @@ public static class ThinOutRules
     public static string Message(int stage)
         => stage switch { 1 => QuieterText, 2 => QuietText, _ => string.Empty };
 
-    /// <summary>Returns the note the HUD shows for a stage: a skull and the text, without a caption or a chime.</summary>
+    /// <summary>Returns the note the HUD shows for a stage: a skull and the text, without a caption.</summary>
     public static HudNote Note(int stage)
-        => new("skull", null, Message(stage), false);
+        => new("skull", null, Message(stage));
 
     /// <summary>Returns whether a kind of zombie can be thinned out: the bosses and the heavy guardians stay.</summary>
     public static bool Thins(ZombieKind kind)

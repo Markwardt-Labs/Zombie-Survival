@@ -29,7 +29,7 @@ Check boxes are a small painted box with a brass tick beside plain text (not a b
 - Show key hints: when off, the action marker loses its key caps and the pause menu its key reminder.
 - Dialogue text speed (`DialogueSpeed`): instant, normal (40 characters a second, the default also for old settings) or fast (90) for the typed text of conversations.
 - Speech bubbles (`Barks`): survivors, enemies, traders and dogs say short lines in a bubble; off hides the bubbles.
-- Notices (`LocationNotices`, on by default, saved by that name so old files get it): the brief corner notes, the soft chime when a location is learned and the notes that the dead sound quieter; off shows nothing (`Docs/Components/Locations.md`, `Docs/Components/Combat.md`).
+- Notices (`LocationNotices`, on by default, saved by that name so old files get it): the brief corner notes for a learned location and for the dead sounding quieter; off shows nothing (`Docs/Components/Locations.md`, `Docs/Components/Combat.md`).
 
 ## Controls
 

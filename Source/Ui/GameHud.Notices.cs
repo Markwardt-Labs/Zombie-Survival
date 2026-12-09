@@ -62,10 +62,6 @@ public partial class GameHud
 
             locationNotice.Present(next, Root.Size.X);
             noticeTime = 0f;
-            if (next.Chime)
-            {
-                world.PlaySound("ping", Vector2.Zero, 0, 0.25f, true);
-            }
         }
 
         if (blocked)

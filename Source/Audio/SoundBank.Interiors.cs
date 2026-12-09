@@ -73,7 +73,7 @@ public static partial class SoundBank
             case "pickup_tool":
                 return Finish(0.38f, Tone(0.05f, 700f, 620f, 2, 0.2f, 0.001f, 0.045f), Place(Chime(0f, 1500f, 0.12f, 0.35f), 0.06f), Place(Noise(random, 0.05f, 0.25f, 0.001f, 0.04f, 4000f, 1500f), 0.02f));
             case "door_glass":
-                return Finish(0.45f, Tone(0.2f, 190f, 130f, 0, 0.35f, 0.004f, 0.17f), Noise(random, 0.18f, 0.25f, 0.002f, 0.14f, 2200f, 600f), Chime(0.08f, 1760f, 0.5f, 0.28f), Chime(0.16f, 2350f, 0.45f, 0.22f), Place(Noise(random, 0.06f, 0.2f, 0.001f, 0.05f, 6000f, 3000f), 0.05f));
+                return Finish(0.45f, Tone(0.2f, 190f, 130f, 0, 0.35f, 0.004f, 0.17f), Noise(random, 0.18f, 0.25f, 0.002f, 0.14f, 2200f, 600f), Place(Noise(random, 0.06f, 0.2f, 0.001f, 0.05f, 6000f, 3000f), 0.05f));
             case "door_metal":
                 return Finish(0.45f, Tone(0.3f, 95f, 70f, 0, 0.6f, 0.002f, 0.27f), Chime(0.01f, 440f, 0.55f, 0.28f), Chime(0.01f, 1170f, 0.35f, 0.15f), Noise(random, 0.14f, 0.4f, 0.001f, 0.12f, 3000f, 800f));
             case "door_plank":

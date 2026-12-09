@@ -92,16 +92,23 @@ public class LocationNoticeTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void ALocationNoticeBecomesANoteWithItsKindIconAndCaption()
+    {
+        new LocationNotice(LocationKind.Place, LocationNotice.One, "Pharmacy").ToNote().ShouldBe(new HudNote("place", LocationNotice.One, "Pharmacy"));
+        new LocationNotice(null, LocationNotice.Many, "and 4 more").ToNote().ShouldBe(new HudNote("locations", LocationNotice.Many, "and 4 more"));
+    }
+
+    [Test]
     public void TheNoteFadesInHoldsAndFadesOut()
     {
-        LocationNoticeTiming.Alpha(0f).ShouldBe(0f);
-        LocationNoticeTiming.Alpha(LocationNoticeTiming.FadeIn / 2f).ShouldBe(0.5f, 0.001f);
-        LocationNoticeTiming.Alpha(LocationNoticeTiming.FadeIn).ShouldBe(1f, 0.001f);
-        LocationNoticeTiming.Alpha(LocationNoticeTiming.FadeIn + (LocationNoticeTiming.Hold / 2f)).ShouldBe(1f);
-        LocationNoticeTiming.Alpha(LocationNoticeTiming.Total - (LocationNoticeTiming.FadeOut / 2f)).ShouldBe(0.5f, 0.001f);
-        LocationNoticeTiming.Alpha(LocationNoticeTiming.Total).ShouldBe(0f);
-        LocationNoticeTiming.FadeIn.ShouldBe(0.2f);
-        LocationNoticeTiming.Hold.ShouldBeInRange(3.5f, 4.5f);
+        HudNoteTiming.Alpha(0f).ShouldBe(0f);
+        HudNoteTiming.Alpha(HudNoteTiming.FadeIn / 2f).ShouldBe(0.5f, 0.001f);
+        HudNoteTiming.Alpha(HudNoteTiming.FadeIn).ShouldBe(1f, 0.001f);
+        HudNoteTiming.Alpha(HudNoteTiming.FadeIn + (HudNoteTiming.Hold / 2f)).ShouldBe(1f);
+        HudNoteTiming.Alpha(HudNoteTiming.Total - (HudNoteTiming.FadeOut / 2f)).ShouldBe(0.5f, 0.001f);
+        HudNoteTiming.Alpha(HudNoteTiming.Total).ShouldBe(0f);
+        HudNoteTiming.FadeIn.ShouldBe(0.2f);
+        HudNoteTiming.Hold.ShouldBeInRange(3.5f, 4.5f);
     }
 
     [Test]

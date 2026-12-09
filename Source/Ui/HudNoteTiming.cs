@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>How long the note about a new location shows: it fades in, stays and fades out.</summary>
-public static class LocationNoticeTiming
+/// <summary>How long a small HUD note shows: it fades in, stays and fades out.</summary>
+public static class HudNoteTiming
 {
     /// <summary>The seconds the note takes to appear.</summary>
     public static readonly float FadeIn = 0.2f;

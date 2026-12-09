@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Pure placement of the note about a new location: top left, under the toolbar and clear of the right column with the compass.</summary>
-public static class LocationNoticeLayout
+/// <summary>Pure placement of the small HUD note (a newly learned location, a change in how loud the dead are): top left, under the toolbar and clear of the right column with the compass.</summary>
+public static class HudNoteLayout
 {
     /// <summary>The left edge of the note.</summary>
     public static readonly float Left = 8f;
@@ -31,7 +31,7 @@ public static class LocationNoticeLayout
     public static float Width(float interfaceWidth)
         => Math.Clamp(interfaceWidth - Left - RightColumn, MinWidth, MaxWidth);
 
-    /// <summary>Returns the width the name has: what is left of the note after the frame, the icon and the gap. Longer names clip.</summary>
+    /// <summary>Returns the width the text has: what is left of the note after the frame, the icon and the gap. Longer names clip and longer plain lines wrap.</summary>
     public static float NameWidth(float width)
         => width - (2f * Margin) - IconWidth - Gap;
 }

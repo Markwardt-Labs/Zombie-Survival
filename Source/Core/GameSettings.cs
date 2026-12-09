@@ -58,7 +58,7 @@ public sealed class GameSettings
     /// <summary>Gets or sets whether survivors, enemies and traders show short speech bubbles.</summary>
     public bool Barks { get; set; } = true;
 
-    /// <summary>Gets or sets whether a small note in the top left corner names a location the player has just learned.</summary>
+    /// <summary>Gets or sets whether the small notes in the top left corner show: a location the player has just learned, the dead growing quieter. The name stays as it was saved.</summary>
     public bool LocationNotices { get; set; } = true;
 
     /// <summary>Gets or sets how fast the words of a conversation are typed out. A settings file from before talks existed has none and gets normal speed.</summary>

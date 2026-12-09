@@ -24,7 +24,7 @@ public partial class AutoPilot
         LocationInfo firstFound = world.LocationIndex.Find(world.Locations.Known[0])!;
         LocationReport("the find shows one note with its name", world.Hud.LocationNoticeShowing && world.Hud.LocationNoticeCaption == LocationNotice.One && world.Hud.LocationNoticeTitle == firstFound.Name && world.Hud.LocationNoticesPending == 0, $"{world.Hud.LocationNoticeCaption} / {world.Hud.LocationNoticeTitle} / pending {world.Hud.LocationNoticesPending}");
         Shot("locations_0_notice");
-        await Wait(LocationNoticeTiming.Total);
+        await Wait(HudNoteTiming.Total);
         LocationReport("the note goes away by itself", !world.Hud.LocationNoticeShowing, $"{world.Hud.LocationNoticeShowing}");
         world.Hud.OpenMenu(MenuTab.Character);
         await Wait(0.4);

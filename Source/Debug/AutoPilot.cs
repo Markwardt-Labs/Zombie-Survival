@@ -591,6 +591,9 @@ public sealed partial class AutoPilot : Node
             case "locations":
                 await LocationsTour(world);
                 break;
+            case "thinout":
+                await ThinOutTour(world);
+                break;
             case "gamemenu":
                 await GameMenuTour(world);
                 break;

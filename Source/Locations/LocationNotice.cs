@@ -8,4 +8,8 @@ public sealed record LocationNotice(LocationKind? Kind, string Caption, string N
 
     /// <summary>The caption of a note that sums up several.</summary>
     public static readonly string Many = "New locations";
+
+    /// <summary>Returns the note the HUD shows: the kind icon of the Locations page (the map for a sum of several), the caption and the name.</summary>
+    public HudNote ToNote()
+        => new(Kind?.ToString().ToLowerInvariant() ?? "locations", Caption, Name);
 }

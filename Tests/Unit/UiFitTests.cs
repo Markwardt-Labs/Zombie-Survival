@@ -84,26 +84,26 @@ public class UiFitTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void TheLocationNoteStaysClearOfTheToolbarAndTheRightColumnAtEveryShapeAndScale()
+    public void TheHudNoteStaysClearOfTheToolbarAndTheRightColumnAtEveryShapeAndScale()
     {
         foreach (Vector2 window in windows)
         {
             foreach (float setting in settings)
             {
                 Vector2 logical = LogicalOf(window, setting);
-                float width = LocationNoticeLayout.Width(logical.X);
-                width.ShouldBeGreaterThanOrEqualTo(LocationNoticeLayout.MinWidth, $"{window} {setting}");
-                (LocationNoticeLayout.Left + width).ShouldBeLessThanOrEqualTo(logical.X - LocationNoticeLayout.RightColumn, $"{window} {setting}");
-                LocationNoticeLayout.Top.ShouldBeGreaterThanOrEqualTo(HudLayout.CompassTop, $"{window} {setting}");
-                LocationNoticeLayout.NameWidth(width).ShouldBeGreaterThan(60f, $"{window} {setting}");
+                float width = HudNoteLayout.Width(logical.X);
+                width.ShouldBeGreaterThanOrEqualTo(HudNoteLayout.MinWidth, $"{window} {setting}");
+                (HudNoteLayout.Left + width).ShouldBeLessThanOrEqualTo(logical.X - HudNoteLayout.RightColumn, $"{window} {setting}");
+                HudNoteLayout.Top.ShouldBeGreaterThanOrEqualTo(HudLayout.CompassTop, $"{window} {setting}");
+                HudNoteLayout.NameWidth(width).ShouldBeGreaterThan(60f, $"{window} {setting}");
             }
         }
     }
 
     [Test]
-    public void ALongLocationNameClipsInsteadOfWideningTheNote()
+    public void TheQuietNotesAreOneLineThatFitsOrWrapsInsideTheNoteAtEveryShapeAndScale()
     {
-        LocationNoticeView view = new();
+        HudNoteView view = new();
         try
         {
             foreach (Vector2 window in windows)
@@ -111,8 +111,36 @@ public class UiFitTests(Node testScene) : TestClass(testScene)
                 foreach (float setting in settings)
                 {
                     float interfaceWidth = LogicalOf(window, setting).X;
-                    view.Present(new LocationNotice(LocationKind.Place, LocationNotice.One, "The Reverend Mother Josephine Memorial Hospital Annex"), interfaceWidth);
-                    view.GetCombinedMinimumSize().X.ShouldBeLessThanOrEqualTo(LocationNoticeLayout.Width(interfaceWidth) + 0.5f, $"{window} {setting}");
+                    foreach (int stage in new[] { 1, 2 })
+                    {
+                        view.Present(ThinOutRules.Note(stage), interfaceWidth);
+                        view.Caption.ShouldBeEmpty();
+                        view.Title.ShouldBe(ThinOutRules.Message(stage));
+                        view.GetCombinedMinimumSize().X.ShouldBeLessThanOrEqualTo(HudNoteLayout.Width(interfaceWidth) + 0.5f, $"{window} {setting} {stage}");
+                        view.GetCombinedMinimumSize().Y.ShouldBeLessThan(60f, $"{window} {setting} {stage}");
+                    }
+                }
+            }
+        }
+        finally
+        {
+            view.Free();
+        }
+    }
+
+    [Test]
+    public void ALongLocationNameClipsInsteadOfWideningTheNote()
+    {
+        HudNoteView view = new();
+        try
+        {
+            foreach (Vector2 window in windows)
+            {
+                foreach (float setting in settings)
+                {
+                    float interfaceWidth = LogicalOf(window, setting).X;
+                    view.Present(new LocationNotice(LocationKind.Place, LocationNotice.One, "The Reverend Mother Josephine Memorial Hospital Annex").ToNote(), interfaceWidth);
+                    view.GetCombinedMinimumSize().X.ShouldBeLessThanOrEqualTo(HudNoteLayout.Width(interfaceWidth) + 0.5f, $"{window} {setting}");
                     view.MouseFilter.ShouldBe(Control.MouseFilterEnum.Ignore);
                 }
             }

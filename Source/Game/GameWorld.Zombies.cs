@@ -44,18 +44,7 @@ public partial class GameWorld
     {
         using (StartupTrace.Begin("zombies index"))
         {
-            zoneZombies.Clear();
-            foreach (ZombieActor zombie in Zombies.Values)
-            {
-                if (!zoneZombies.TryGetValue(zombie.Zone, out List<ZombieActor>? list))
-                {
-                    list = [];
-                    zoneZombies[zombie.Zone] = list;
-                }
-
-                list.Add(zombie);
-            }
-
+            IndexZombies();
             CountChasers(dt);
         }
 
@@ -71,6 +60,7 @@ public partial class GameWorld
             }
         }
 
+        TickThinOut(dt);
         foreach (int peer in hurtCooldowns.Keys.ToList())
         {
             hurtCooldowns[peer] = Math.Max(0, hurtCooldowns[peer] - dt);
@@ -109,6 +99,21 @@ public partial class GameWorld
         {
             saveTimer = 90f;
             SaveGame();
+        }
+    }
+
+    private void IndexZombies()
+    {
+        zoneZombies.Clear();
+        foreach (ZombieActor zombie in Zombies.Values)
+        {
+            if (!zoneZombies.TryGetValue(zombie.Zone, out List<ZombieActor>? list))
+            {
+                list = [];
+                zoneZombies[zombie.Zone] = list;
+            }
+
+            list.Add(zombie);
         }
     }
 

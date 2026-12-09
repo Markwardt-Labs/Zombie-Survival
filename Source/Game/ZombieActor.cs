@@ -456,6 +456,8 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
     {
         Aggro = true;
         Leaving = false;
+        leaveCommitted = false;
+        leaveGoal = null;
         giveUpTimer = 0f;
         retreat = 0f;
         targetPeer = peer;
@@ -1059,6 +1061,12 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
 
     private void WalkAway(float dt)
     {
+        if (leaveGoal is { } goal)
+        {
+            WalkTo(goal, dt, 0.4f);
+            return;
+        }
+
         if (leaveSign == 0f)
         {
             PlayerActor? nearest = world.PlayersInZone(Zone).Where(p => !p.Dead).OrderBy(p => p.Position.DistanceTo(Position)).FirstOrDefault();
@@ -1070,7 +1078,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         if (Position.DistanceTo(before) < 0.01f)
         {
             leaveBlocked += dt;
-            if (leaveBlocked > 1.5f)
+            if (leaveBlocked > 1.5f && !leaveCommitted)
             {
                 leaveBlocked = 0f;
                 leaveSign = -leaveSign;

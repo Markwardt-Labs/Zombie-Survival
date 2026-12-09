@@ -379,11 +379,15 @@ public sealed partial class GameWorld : Node2D
     }
 
     private Vector2 CameraTarget(ZoneInfo zone)
+        => CameraTarget(zone, Local.Position);
+
+    // Where a camera looks for a player at a position, which the host also uses to know what any player can see.
+    private static Vector2 CameraTarget(ZoneInfo zone, Vector2 position)
         => zone.Kind switch
         {
-            ZoneKind.Street or ZoneKind.Tunnel => new Vector2(CameraRules.Axis(zone.Width, Local.Position.X, CameraRules.ViewSize.X), CityMap.ZoneHeight / 2f),
-            ZoneKind.Yard or ZoneKind.Roof => CameraRules.Target(zone.Width, zone.Height, Local.Position, CameraRules.ViewSize, CameraRules.YardLift),
-            _ => CameraRules.Target(zone.Width, zone.Height, Local.Position, CameraRules.ViewSize, CameraRules.RoomLift),
+            ZoneKind.Street or ZoneKind.Tunnel => new Vector2(CameraRules.Axis(zone.Width, position.X, CameraRules.ViewSize.X), CityMap.ZoneHeight / 2f),
+            ZoneKind.Yard or ZoneKind.Roof => CameraRules.Target(zone.Width, zone.Height, position, CameraRules.ViewSize, CameraRules.YardLift),
+            _ => CameraRules.Target(zone.Width, zone.Height, position, CameraRules.ViewSize, CameraRules.RoomLift),
         };
 
     /// <summary>Puts the camera on the local player at once, so the next drawn frame already looks at the right place: the physics tick that snaps the camera after a zone change can run a frame later than the frame the swap shows in.</summary>

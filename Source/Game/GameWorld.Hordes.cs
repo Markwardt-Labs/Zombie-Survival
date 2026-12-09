@@ -18,6 +18,8 @@ public partial class GameWorld
 
     private bool hordeLureOver = true;
 
+    private bool hordeAnnounced;
+
     private (int Street, float X)? hordeLure;
 
     /// <summary>Gets the profile of hordes for the deepest district the players are in and the campaign group, with the difficulty on top.</summary>

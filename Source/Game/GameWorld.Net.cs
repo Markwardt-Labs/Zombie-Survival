@@ -217,6 +217,7 @@ public partial class GameWorld
 
     private void BroadcastScream(HordeSpec spec)
     {
+        hordeAnnounced = true;
         OnScream((int)spec.Kind, spec.Large);
         if (HasPeers)
         {
@@ -224,7 +225,23 @@ public partial class GameWorld
         }
     }
 
-    // The warning before a horde is only sound and a shake: a roar, by the kind of horde a rising howl, a deep groan or a pack's moan, and a low rumble from far off when it is large.
+    // Only a horde that was warned of is said to be gone: with the beacon won the director still turns its phases, but no horde comes.
+    private void BroadcastHordeGone()
+    {
+        if (!hordeAnnounced)
+        {
+            return;
+        }
+
+        hordeAnnounced = false;
+        Hud.AnnounceHorde(false);
+        if (HasPeers)
+        {
+            Rpc(nameof(RpcHordeGone));
+        }
+    }
+
+    // The warning before a horde is a corner note, sound and a shake: a roar, by the kind of horde a rising howl, a deep groan or a pack's moan, and a low rumble from far off when it is large.
     private void OnScream(int kind, bool large)
     {
         foreach (string sound in HordeSpec.WarningSounds(Enum.IsDefined((HordeKind)kind) ? (HordeKind)kind : HordeKind.Mixed, large))
@@ -233,6 +250,7 @@ public partial class GameWorld
         }
 
         Shake(3f, 1.4f);
+        Hud.AnnounceHorde(true);
     }
 
     private void BroadcastFx(int zone, Vector2 position, FxKind kind)
@@ -613,6 +631,15 @@ public partial class GameWorld
         if (built)
         {
             OnScream(kind, large);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcHordeGone()
+    {
+        if (built)
+        {
+            Hud.AnnounceHorde(false);
         }
     }
 

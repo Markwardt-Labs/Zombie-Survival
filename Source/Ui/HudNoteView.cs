@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The small framed note of the corner: an icon, an optional muted caption and a line of text, as for a location the player has just learned or a change in how loud the dead are. It takes no input.</summary>
+/// <summary>The small framed note of the corner: an icon, an optional muted caption and a line of text, as for a location the player has just learned a change in how loud the dead are or a horde. It takes no input.</summary>
 public sealed partial class HudNoteView : PanelContainer
 {
     private readonly TextureRect icon = new() { CustomMinimumSize = new Vector2(HudNoteLayout.IconWidth, 16), StretchMode = TextureRect.StretchModeEnum.KeepCentered, SizeFlagsVertical = SizeFlags.ShrinkCenter, TextureFilter = TextureFilterEnum.Nearest, MouseFilter = MouseFilterEnum.Ignore };
@@ -21,7 +21,6 @@ public sealed partial class HudNoteView : PanelContainer
         VBoxContainer text = new() { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         text.AddThemeConstantOverride("separation", -2);
         title.ClipText = true;
-        title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         text.AddChild(caption);
         text.AddChild(title);
         line.AddChild(text);
@@ -43,6 +42,8 @@ public sealed partial class HudNoteView : PanelContainer
         caption.Text = note.Caption ?? string.Empty;
         title.Text = note.Text;
         title.ClipText = note.Caption != null;
+        // Trimming holds a wrapping label to one line, so only a clipped name has it.
+        title.TextOverrunBehavior = note.Caption != null ? TextServer.OverrunBehavior.TrimEllipsis : TextServer.OverrunBehavior.NoTrimming;
         title.AutowrapMode = note.Caption != null ? TextServer.AutowrapMode.Off : TextServer.AutowrapMode.WordSmart;
         float width = HudNoteLayout.Width(interfaceWidth);
         float nameWidth = HudNoteLayout.NameWidth(width);

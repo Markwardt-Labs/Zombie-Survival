@@ -169,6 +169,9 @@ public class LooseEndsTests(Node testScene) : TestClass(testScene)
         HudNoteView view = new();
         view.Present(new HudNote("skull", null, "The zombies sound quieter."), 360f);
         FindChild<Label>(view, "The zombies sound quieter.").GetCombinedMinimumSize().Y.ShouldBeGreaterThan(8f);
+        view.Present(HordeNotes.Note(true), 360f);
+        // A long line wraps to a second one in full: trimming would hold it to the first.
+        FindChild<Label>(view, HordeNotes.ComingText).TextOverrunBehavior.ShouldBe(TextServer.OverrunBehavior.NoTrimming);
     }
 
     private static T FindChild<T>(Node root, string text) where T : Label

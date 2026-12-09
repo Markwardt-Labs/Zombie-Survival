@@ -43,6 +43,20 @@ public partial class GameHud
         }
     }
 
+    /// <summary>Tells the player that a horde can be heard coming, or that it has gone. A horde note of the other kind that still waits is dropped, because what it says is no longer so.</summary>
+    public void AnnounceHorde(bool coming)
+    {
+        string outdated = HordeNotes.Text(!coming);
+        HudNote[] waiting = [.. plainNotes.Where(n => n.Text != outdated)];
+        plainNotes.Clear();
+        foreach (HudNote note in waiting)
+        {
+            plainNotes.Enqueue(note);
+        }
+
+        AnnounceNote(HordeNotes.Note(coming));
+    }
+
     private void BuildNotices()
         => topLeft.AddChild(locationNotice);
 

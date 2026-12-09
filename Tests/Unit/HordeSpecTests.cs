@@ -316,4 +316,11 @@ public class HordeSpecTests(Node testScene) : TestClass(testScene)
         HordeSpawn.At(2, 0, 15f).ShouldBe(30f);
         HordeSpawn.At(0, 4, 15f).ShouldBeGreaterThan(HordeSpawn.At(0, 2, 15f));
     }
+
+    [Test]
+    public void AHordeIsToldAsFootstepsThatComeAndGo()
+    {
+        HordeNotes.Note(true).ShouldBe(new HudNote("skull", null, "There are many footsteps in the distance."));
+        HordeNotes.Note(false).ShouldBe(new HudNote("skull", null, "The footsteps in the distance are gone."));
+    }
 }

@@ -146,6 +146,7 @@ public partial class GameWorld
                     break;
                 case DirectorEventKind.HordeEnded:
                     DisperseHorde();
+                    BroadcastHordeGone();
                     break;
             }
         }

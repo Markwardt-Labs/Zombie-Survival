@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Pure placement of the small HUD note (a newly learned location, a change in how loud the dead are): top left, under the toolbar and clear of the right column with the compass.</summary>
+/// <summary>Pure placement of the small HUD note (a newly learned location, a change in how loud the dead are, a horde): top left, under the toolbar and clear of the right column with the compass.</summary>
 public static class HudNoteLayout
 {
     /// <summary>The left edge of the note.</summary>

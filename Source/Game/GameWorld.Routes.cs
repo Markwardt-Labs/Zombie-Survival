@@ -165,13 +165,13 @@ public partial class GameWorld
         {
             return new Interaction
             {
-                Prompt = $"E  Locations at {node.Name}: claim it as an outpost",
+                Prompt = $"E  Base at {node.Name}: claim it as an outpost",
                 Icon = ActionIcon.Use,
                 Anchor = new ActionAnchor(new Vector2(node.X, position.Y), 40f),
                 Primary = () =>
                 {
-                    Discover(DiscoveryFlag.Locations);
-                    Hud.ToggleLocations();
+                    Discover(DiscoveryFlag.Base);
+                    Hud.ToggleBase();
                 },
             };
         }

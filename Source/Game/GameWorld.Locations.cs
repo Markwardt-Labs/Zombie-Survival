@@ -87,6 +87,27 @@ public partial class GameWorld
         Hud.RefreshLocations();
     }
 
+    /// <summary>Moves a known location to the archive, which also stops the compass pointing at it when it did. The player's choice, kept in their save; nothing archives a location by itself.</summary>
+    public void ArchiveLocation(LocationId id)
+    {
+        if (Locations.Archive(id))
+        {
+            profileDirty = true;
+            UpdateCompass();
+            Hud.RefreshLocations();
+        }
+    }
+
+    /// <summary>Takes a location out of the archive.</summary>
+    public void RestoreLocation(LocationId id)
+    {
+        if (Locations.Restore(id))
+        {
+            profileDirty = true;
+            Hud.RefreshLocations();
+        }
+    }
+
     /// <summary>Learns a location for the local player. It does nothing for a location that is past the tier or known already, so every route of discovery goes through the same gate. Returns whether it was new.</summary>
     public bool Learn(LocationId id)
     {

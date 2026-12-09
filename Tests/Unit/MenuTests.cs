@@ -112,6 +112,9 @@ public class MenuTests(Node testScene) : TestClass(testScene)
         MenuTabs.Hint(MenuTab.Inventory, labels, false).ShouldBe(string.Empty);
         MenuTabs.Hint(MenuTab.Crafting, labels, true).ShouldBe(string.Empty);
         MenuTabs.Hotkey(MenuTab.Locations).ShouldBe("survey");
+        MenuTabs.Hotkey(MenuTab.Base).ShouldBe("base");
+        KeyBindings.Catalog.First(a => a.Name == "base").Defaults.ShouldBe(new[] { Key.H });
+        KeyBindings.Catalog.Select(a => a.Defaults.Where(k => k != Key.None)).SelectMany(k => k).Count(k => k == Key.H).ShouldBe(1, "no other action uses H");
         foreach (string action in MenuTabs.Order.Select(MenuTabs.Hotkey).OfType<string>())
         {
             KeyBindings.Catalog.ShouldContain(a => a.Name == action);

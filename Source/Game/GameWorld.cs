@@ -231,6 +231,11 @@ public sealed partial class GameWorld : Node2D
             Hud.ToggleJournal();
             GetViewport().SetInputAsHandled();
         }
+        else if (@event.IsActionPressed(GameInput.Base) && !Local.Dead)
+        {
+            Hud.ToggleBase();
+            GetViewport().SetInputAsHandled();
+        }
         else if (@event.IsActionPressed(GameInput.Party) && !InputBlocked)
         {
             TogglePartyHold();

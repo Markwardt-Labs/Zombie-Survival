@@ -146,7 +146,7 @@ public sealed class Discovery
             SeeItem(id, quiet);
         }
 
-        When(facts.BaseSet, DiscoveryFlag.Base, quiet);
+        When(facts.BaseSet || facts.InBuilding, DiscoveryFlag.Base, quiet);
         When(facts.BaseSet || facts.InBuilding || facts.Tracking || facts.Outposts || facts.Located, DiscoveryFlag.Locations, quiet);
         When(facts.Roster > 0, DiscoveryFlag.People, quiet);
         When(facts.Party, DiscoveryFlag.Party, quiet);

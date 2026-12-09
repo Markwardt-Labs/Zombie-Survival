@@ -129,7 +129,7 @@ internal static partial class DialogueModules
         AddAdviceNode(b, "advice.hide", "Wardrobes, lockers, beds and dumpsters hide you when you press E, as long as no zombie is already close. Wait until it passes before you come out.", "hide");
         AddAdviceNode(b, "advice.heal", "Food and medicine heal slowly, so use them out of a fight. Bandages mend a bite. Nobody ever regretted eating before the long walk.", null);
         AddAdviceNode(b, "advice.barricade", "From inside a shut door you can nail planks across it. Zombies take much longer to break it down. Pulling the planks off is quick, so a lived-in door is a good door.", "barricade");
-        AddAdviceNode(b, "advice.base", "Pick a building you have cleared, open the Locations page inside it and make it your base. Everything else, sources, outposts, projects, grows from that one place.", "survey");
+        AddAdviceNode(b, "advice.base", "Pick a building you have cleared, open the Base page inside it and make it your base. Everything else, sources, outposts, projects, grows from that one place.", "survey");
         AddAdviceNode(b, "advice.projects", "Every connected source opens projects at the base, paid from the stash. They raise your defence. Keep the stash full and the doors braced.", "projects");
         AddAdviceNode(b, "advice.people", "Give survivors jobs from the People tab. Farmers grow food, crafters save materials, medics heal, guards defend. The right trade for the job counts double.", "people");
         AddAdviceNode(b, "advice.party", "Give a survivor the Party role and they follow you, fight beside you and make ambushes less likely. A party tends to need food, so mind the stash.", "party");

@@ -107,9 +107,9 @@ public static partial class MenuTheme
     }
 
     /// <summary>Returns a button plate: riveted rust metal that lights up under the mouse and sinks when pressed.</summary>
-    public static StyleBoxTexture ButtonBox(ButtonLook look)
+    public static StyleBoxTexture ButtonBox(ButtonLook look, bool compact = false)
     {
-        string key = $"button{look}";
+        string key = compact ? $"buttonSmall{look}" : $"button{look}";
         if (cache.TryGetValue(key, out StyleBoxTexture? found))
         {
             return found;
@@ -138,10 +138,10 @@ public static partial class MenuTheme
         }
 
         StyleBoxTexture box = Make(canvas, 3);
-        box.SetContentMargin(Side.Left, 7);
-        box.SetContentMargin(Side.Right, 7);
-        box.SetContentMargin(Side.Top, look == ButtonLook.Pressed ? 4 : 3);
-        box.SetContentMargin(Side.Bottom, look == ButtonLook.Pressed ? 2 : 3);
+        box.SetContentMargin(Side.Left, compact ? 5 : 7);
+        box.SetContentMargin(Side.Right, compact ? 5 : 7);
+        box.SetContentMargin(Side.Top, compact ? (look == ButtonLook.Pressed ? 3 : 2) : (look == ButtonLook.Pressed ? 4 : 3));
+        box.SetContentMargin(Side.Bottom, compact ? (look == ButtonLook.Pressed ? 1 : 2) : (look == ButtonLook.Pressed ? 2 : 3));
         cache[key] = box;
         return box;
     }

@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The base page: a read only overview of the base, its projects, the outposts and the health of the network, with buttons that open the base panel and the storage when the player stands at the base.</summary>
+/// <summary>The Base page: the base, its projects, the outposts and the health of the network, and every base control. Where the player stands decides the buttons: make or move the base, claim, retake or give up an outpost, and at the base open the projects and the storage, rest or sound the beacon. The Locations page only lists and tracks.</summary>
 public sealed class BasePage(MenuContext context) : MenuPage(context)
 {
     private static readonly Color idle = new(0.62f, 0.58f, 0.55f);
@@ -13,37 +13,114 @@ public sealed class BasePage(MenuContext context) : MenuPage(context)
     {
         CampaignState campaign = World.Campaign;
         VBoxContainer page = Stack(5);
+        page.AddChild(MenuTheme.SectionHeader("Base"));
         if (campaign.Base < 0)
         {
-            page.AddChild(MenuTheme.SectionHeader("Base"));
-            page.AddChild(MenuTheme.Paragraph("You have no base yet. Go inside a building you have cleared and make it your base from the Locations page.", 12, MenuTheme.Muted));
-            return page;
+            page.AddChild(MenuTheme.Paragraph("You have no base yet. Go inside a building you have cleared and make it your base here. Sources, outposts and projects all start from the base.", 12, MenuTheme.Muted));
+        }
+        else
+        {
+            page.AddChild(MenuTheme.StatRow("Place", World.City.Buildings[campaign.Base].Name, MenuTheme.Brass));
+            page.AddChild(MenuTheme.StatRow("Guard strength", World.Survivors.GuardStrength.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            page.AddChild(MenuTheme.StatRow("Storage", $"{World.Manor.Stash.Values.Sum()} items"));
         }
 
-        bool atBase = World.CurrentBuilding == campaign.Base;
-        page.AddChild(MenuTheme.SectionHeader("Base"));
-        page.AddChild(MenuTheme.StatRow("Place", World.City.Buildings[campaign.Base].Name, MenuTheme.Brass));
-        page.AddChild(MenuTheme.StatRow("Guard strength", World.Survivors.GuardStrength.ToString(System.Globalization.CultureInfo.InvariantCulture)));
-        page.AddChild(MenuTheme.StatRow("Storage", $"{World.Manor.Stash.Values.Sum()} items"));
-        HFlowContainer buttons = new();
-        buttons.AddThemeConstantOverride("h_separation", 6);
-        buttons.AddThemeConstantOverride("v_separation", 4);
-        Button open = UiKit.Button("Open base panel", Hud.OpenBase, 0, 24);
-        open.Disabled = !atBase;
-        open.TooltipText = atBase ? "Projects, research and weapon mods" : "Stand inside the base to build and craft";
-        buttons.AddChild(open);
-        Button storage = UiKit.Button("Open storage", () => World.OpenBaseStorage(), 0, 24);
-        storage.Disabled = !atBase;
-        buttons.AddChild(storage);
-        page.AddChild(buttons);
-        if (!atBase)
+        AddHere(page, campaign);
+        if (campaign.Base < 0)
         {
-            page.AddChild(MenuTheme.Paragraph("You are away from the base. Projects, research and storage open when you stand inside it.", 10, MenuTheme.Muted));
+            return page;
         }
 
         AddProjects(page, campaign);
         AddNetwork(page, campaign);
+        AddWatch(page);
         return page;
+    }
+
+    // The actions of the place the player stands in: a node (station or junction), the base, or any other building.
+    private void AddHere(VBoxContainer page, CampaignState campaign)
+    {
+        if (World.NodeHere is { } node)
+        {
+            AddNodeActions(page, campaign, node);
+            return;
+        }
+
+        int here = World.CurrentBuilding;
+        if (here < 0)
+        {
+            page.AddChild(MenuTheme.Paragraph(campaign.Base < 0 ? "Go inside a building to make it your base, or stand at a station or tunnel junction." : "Go inside a building to make it your base or claim it as an outpost, or stand at a station or tunnel junction. Projects, research and storage open when you stand inside the base.", 10, MenuTheme.Muted));
+            return;
+        }
+
+        BuildingInfo building = World.City.Buildings[here];
+        page.AddChild(MenuTheme.SectionHeader("Here"));
+        page.AddChild(UiKit.Label($"You are in {building.Name}", 12, MenuTheme.Brass));
+        HFlowContainer actions = Buttons();
+        if (campaign.Base == here)
+        {
+            actions.AddChild(UiKit.Button("Projects and crafting", Hud.OpenBase, 0, 24));
+            actions.AddChild(UiKit.Button("Open storage", () => { World.OpenBaseStorage(); }, 0, 24));
+            actions.AddChild(UiKit.Button("Rest and save", World.RestAtBase, 0, 24));
+            if (BaseProjects.BeaconCount(campaign.Projects) > 0 || campaign.Beacon != BeaconPhase.Idle)
+            {
+                string? beaconBlocker = World.BeaconBlocker();
+                Button beacon = UiKit.Button("Sound the alarm beacon", World.ActivateBeacon, 0, 24);
+                beacon.Disabled = beaconBlocker != null;
+                beacon.TooltipText = beaconBlocker ?? "Draws every zombie in the city to the base";
+                actions.AddChild(beacon);
+                page.AddChild(MenuTheme.Paragraph(beaconBlocker ?? "The beacon is ready. Sounding it draws the whole city to the base.", 10, MenuTheme.Muted));
+            }
+        }
+        else
+        {
+            actions.AddChild(UiKit.Button(campaign.Base >= 0 ? "Move base here" : "Make this my base", () => World.CampaignAction("base"), 0, 24));
+            if (campaign.Outposts.Contains(here))
+            {
+                actions.AddChild(UiKit.Button("Give up outpost", () => World.CampaignAction("release"), 0, 24));
+            }
+            else
+            {
+                actions.AddChild(UiKit.Button(campaign.Lost.Contains(here) ? "Retake outpost" : "Claim as outpost", () => World.CampaignAction("outpost"), 0, 24));
+                string? blocker = World.OutpostBlocker(here);
+                if (blocker != null)
+                {
+                    page.AddChild(MenuTheme.Paragraph(blocker, 10, MenuTheme.Muted));
+                }
+            }
+        }
+
+        page.AddChild(actions);
+    }
+
+    private void AddNodeActions(VBoxContainer page, CampaignState campaign, RouteNode node)
+    {
+        page.AddChild(MenuTheme.SectionHeader("Here"));
+        page.AddChild(UiKit.Label($"You are at {node.Name}", 12, MenuTheme.Brass));
+        HFlowContainer actions = Buttons();
+        if (campaign.Outposts.Contains(node.Id))
+        {
+            actions.AddChild(UiKit.Button("Give up outpost", () => World.ReleaseNode(node.Id), 0, 24));
+        }
+        else
+        {
+            bool lost = campaign.Lost.Contains(node.Id);
+            string? blocker = World.NodeBlocker(node);
+            Button claim = UiKit.Button(lost ? "Retake outpost" : "Claim as outpost", () => World.ClaimNode(node.Id), 0, 24);
+            claim.Disabled = blocker != null;
+            actions.AddChild(claim);
+            page.AddChild(MenuTheme.Paragraph(blocker ?? (lost ? "Retaking needs no new barricade." : $"A barricade replacement takes {RoutePlan.ClaimText()}, fortified level {World.FortifiedLevel}. No clearing is needed."), 10, blocker != null ? MenuTheme.Blood : MenuTheme.Muted));
+        }
+
+        page.AddChild(actions);
+    }
+
+    private static HFlowContainer Buttons()
+    {
+        HFlowContainer buttons = new();
+        buttons.AddThemeConstantOverride("h_separation", 6);
+        buttons.AddThemeConstantOverride("v_separation", 4);
+        return buttons;
     }
 
     private void AddProjects(VBoxContainer page, CampaignState campaign)
@@ -86,17 +163,24 @@ public sealed class BasePage(MenuContext context) : MenuPage(context)
     private void AddNetwork(VBoxContainer page, CampaignState campaign)
     {
         HashSet<int> network = campaign.Network();
-        page.AddChild(MenuTheme.SectionHeader("Network"));
+        page.AddChild(MenuTheme.SectionHeader("Outposts and routes"));
         page.AddChild(MenuTheme.StatRow("Outposts", campaign.Outposts.Count.ToString(System.Globalization.CultureInfo.InvariantCulture)));
         page.AddChild(MenuTheme.StatRow("Linked to the base", Math.Max(0, network.Count - 1).ToString(System.Globalization.CultureInfo.InvariantCulture)));
         RouteRating rating = RoutePlan.Rate(World.WorstRisk());
-        page.AddChild(MenuTheme.StatRow("Route risk", campaign.Links().Count == 0 ? "no routes yet" : rating.ToString().ToLowerInvariant(), rating == RouteRating.High ? MenuTheme.Blood : rating == RouteRating.Medium ? MenuTheme.Warn : MenuTheme.Good));
+        Control risk = MenuTheme.StatRow("Route risk", campaign.Links().Count == 0 ? "no routes yet" : rating.ToString().ToLowerInvariant(), rating == RouteRating.High ? MenuTheme.Blood : rating == RouteRating.Medium ? MenuTheme.Warn : MenuTheme.Good);
+        risk.MouseFilter = Control.MouseFilterEnum.Pass;
+        risk.TooltipText = "Guards and keepers at both ends lower it. Ambushes, blockages and thefts strike the longest route.";
+        page.AddChild(risk);
         foreach (int outpost in campaign.Outposts.OrderBy(o => campaign.Blocked.Contains(o) ? 0 : World.Survivors.Keeper(o) == null ? 1 : 2).ThenBy(o => o))
         {
             SurvivorMember? keeper = World.Survivors.Keeper(outpost);
             bool cut = campaign.Blocked.Contains(outpost);
-            string state = cut ? "blocked" : keeper != null ? $"manned by {keeper.Name}" : "unmanned";
-            page.AddChild(MenuTheme.StatRow(World.OutpostName(outpost), state, cut || keeper == null ? MenuTheme.Blood : MenuTheme.Good));
+            int outpostRisk = World.RiskTo(outpost);
+            string state = cut ? "blocked: go there and clear the blockage" : keeper != null ? $"manned by {keeper.Name}" : "unmanned, not linked";
+            string suffix = CampaignState.IsRouteNode(outpost) ? $", fortified {World.FortifiedLevel}" : string.Empty;
+            string rated = outpostRisk >= 0 ? $", risk {RoutePlan.Rate(outpostRisk).ToString().ToLowerInvariant()}" : string.Empty;
+            page.AddChild(UiKit.Label(World.OutpostName(outpost), 12, MenuTheme.Text));
+            page.AddChild(MenuTheme.Paragraph($"{state}{suffix}{rated}", 10, cut || keeper == null ? MenuTheme.Blood : MenuTheme.Good));
         }
 
         foreach (int outpost in campaign.Lost.Order())
@@ -106,7 +190,23 @@ public sealed class BasePage(MenuContext context) : MenuPage(context)
 
         if (campaign.Outposts.Count == 0 && campaign.Lost.Count == 0)
         {
-            page.AddChild(MenuTheme.Paragraph("No outposts yet. Claim a cleared building or a station from the Locations page.", 11, idle));
+            page.AddChild(MenuTheme.Paragraph("No outposts yet. Claim a cleared building or a station here.", 11, idle));
+        }
+    }
+
+    // What the watchtower of the base reports of the districts walked. It only exists once the tower is built and carries no counts.
+    private void AddWatch(VBoxContainer page)
+    {
+        List<string> lines = World.WatchReport().ToList();
+        if (lines.Count == 0)
+        {
+            return;
+        }
+
+        page.AddChild(MenuTheme.SectionHeader("Watchtower"));
+        foreach (string line in lines)
+        {
+            page.AddChild(MenuTheme.Paragraph(line, 11, MenuTheme.Text));
         }
     }
 }

@@ -7,6 +7,12 @@ public partial class AutoPilot
     /// <summary>Walks the Locations tab through a new game: nothing shown at first, a find by searching papers, by a map fragment and by entering a building, the tier gate on every route, tracking and untracking of several kinds with the compass needle, the page text with no totals and no names of what is not found. Prints LOCATIONS ok or LOCATIONS FAIL lines and shoots every state.</summary>
     private async Task LocationsTour(GameWorld world)
     {
+        if (arguments.GetValueOrDefault("part", "tour") == "archive")
+        {
+            await LocationsArchive(world);
+            return;
+        }
+
         MenuMemory.Reset();
         locationFails = 0;
         CityMap city = world.City;
@@ -153,7 +159,7 @@ public partial class AutoPilot
             }
         }
 
-        Control page = world.Hud.BuildLocations();
+        Control page = world.Hud.Menu!.PageOf(MenuTab.Locations).Build();
         Walk(page);
         page.QueueFree();
         return lines;

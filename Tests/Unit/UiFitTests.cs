@@ -84,6 +84,37 @@ public class UiFitTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void ALongLocationListFitsEveryShapeAndScaleWithTheArchiveOpenAndShut()
+    {
+        foreach (Vector2 window in windows)
+        {
+            foreach (float setting in settings)
+            {
+                MenuFit fit = MenuLayout.Fit(LogicalOf(window, setting), 1f);
+                float width = MenuLayout.PageWidth(fit.Size.X) - MenuMetrics.ScrollBarWidth;
+                width.ShouldBeGreaterThanOrEqualTo(LocationsLayout.RowMinimum, $"{window} {setting}");
+                float pageHeight = fit.Size.Y - (fit.Short ? 70f : 130f);
+                int rows = LocationsLayout.VisibleRows(pageHeight, fit.Compact);
+                rows.ShouldBeGreaterThanOrEqualTo(fit.Compact ? 3 : 5, $"{window} {setting}: rows in view");
+                float shut = LocationsLayout.ListHeight(5, 60, 8, false, fit.Compact);
+                float open = LocationsLayout.ListHeight(5, 60, 8, true, fit.Compact);
+                open.ShouldBeGreaterThan(shut);
+                (open - shut).ShouldBe(8 * (LocationsLayout.RowHeight(fit.Compact) + LocationsLayout.RowPadding), 0.01f);
+            }
+        }
+    }
+
+    [Test]
+    public void ALocationRowIsMuchShorterThanItWas()
+    {
+        LocationsLayout.RowHeight(false).ShouldBeLessThanOrEqualTo(LocationsLayout.OldRowHeight / 2f);
+        LocationsLayout.RowHeight(true).ShouldBeLessThan(LocationsLayout.OldRowHeight);
+        LocationsLayout.VisibleRows(250f, false).ShouldBeGreaterThan(LocationsLayout.VisibleRows(250f, true));
+        LocationsLayout.VisibleRows(250f, false).ShouldBeGreaterThanOrEqualTo(2 * (int)(250f / (LocationsLayout.OldRowHeight + LocationsLayout.RowPadding)));
+        LocationsLayout.ListHeight(5, 40, 0, false, false).ShouldBeLessThan(40 * (LocationsLayout.OldRowHeight + LocationsLayout.RowPadding));
+    }
+
+    [Test]
     public void TheHudNoteStaysClearOfTheToolbarAndTheRightColumnAtEveryShapeAndScale()
     {
         foreach (Vector2 window in windows)

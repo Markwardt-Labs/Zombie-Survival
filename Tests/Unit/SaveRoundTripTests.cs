@@ -132,6 +132,7 @@ public class SaveRoundTripTests(Node testScene) : TestClass(testScene)
                     Skills = new Dictionary<string, int> { ["Mechanics"] = 40 },
                     Heard = [new HeardRumor { Key = "loot", Place = 4, Label = "x" }],
                     Discovery = new DiscoveryData { Flags = ["Crafting"], Items = ["bandage"] },
+                    Locations = new LocationData { Known = ["Source:Food", "Place:3"], Tracked = "Source:Food", Archived = ["Place:3"] },
                 },
             },
         };
@@ -142,6 +143,7 @@ public class SaveRoundTripTests(Node testScene) : TestClass(testScene)
         back.Players["Ann"].Bedroll!.X.ShouldBe(10f);
         back.Players["Ann"].Barter!.Entries[0].Paid[0].Count.ShouldBe(2);
         back.Players["Ann"].Respawn.ShouldBe(BedrollRules.RespawnMarker);
+        back.Players["Ann"].Locations!.Archived.ShouldBe(["Place:3"]);
         back.Dogs.Members[0].Command.ShouldBe(nameof(DogCommand.Guard));
     }
 
@@ -154,6 +156,8 @@ public class SaveRoundTripTests(Node testScene) : TestClass(testScene)
         old.Players["Old"].Bedroll.ShouldBeNull();
         old.Players["Old"].Barter.ShouldBeNull();
         old.Players["Old"].Discovery.ShouldBeNull();
+        old.Players["Old"].Locations.ShouldBeNull();
+        JsonSerializer.Deserialize<PlayerSave>("{\"Locations\":{\"Known\":[\"Place:3\"]}}", options)!.Locations!.Archived.ShouldBeEmpty();
         DogRoster roster = new();
         roster.Load(JsonSerializer.Deserialize<DogData>("{\"Members\":[{\"Id\":3,\"Name\":\"Rex\",\"Owner\":\"Ann\"}]}", options)!);
         roster.Find(3)!.Command.ShouldBe(DogCommand.Follow);

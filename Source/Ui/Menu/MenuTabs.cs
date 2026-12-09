@@ -19,6 +19,7 @@ public static class MenuTabs
             MenuTab.Journal => "journal",
             MenuTab.Locations => "survey",
             MenuTab.People => "people",
+            MenuTab.Base => "base",
             _ => null,
         };
 

@@ -410,14 +410,19 @@ public sealed partial class MenuShell : Control
         MenuMetrics.PageWidth = PageWidth;
         MenuMetrics.Compact = Compact;
         Control content;
-        try
+        using (UiText.Begin())
         {
-            content = page.Build();
-        }
-        finally
-        {
-            MenuMetrics.PageWidth = 0f;
-            MenuMetrics.Compact = false;
+            try
+            {
+                content = page.Build();
+            }
+            finally
+            {
+                MenuMetrics.PageWidth = 0f;
+                MenuMetrics.Compact = false;
+            }
+
+            UiText.Tighten(content);
         }
 
         if (page.OwnScroll)

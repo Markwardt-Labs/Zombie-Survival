@@ -104,6 +104,10 @@ public partial class GameHud
     public void ToggleLocations()
         => ToggleTab(MenuTab.Locations);
 
+    /// <summary>Opens or closes the Base page: the base, its projects, the outposts and the actions to make a base or claim an outpost where the player stands.</summary>
+    public void ToggleBase()
+        => ToggleTab(MenuTab.Base);
+
     /// <summary>Opens or closes the page of recruited survivors and their roles.</summary>
     public void TogglePeople()
         => ToggleTab(MenuTab.People);

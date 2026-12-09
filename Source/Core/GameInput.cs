@@ -50,6 +50,9 @@ public static class GameInput
 
     public static readonly StringName Journal = "journal";
 
+    /// <summary>The action that opens the Base page of the game menu.</summary>
+    public static readonly StringName Base = "base";
+
     /// <summary>The action that reloads the held firearm or bow.</summary>
     public static readonly StringName Reload = "reload";
 

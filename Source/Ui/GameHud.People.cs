@@ -79,13 +79,13 @@ public partial class GameHud
         HBoxContainer line = new();
         line.AddThemeConstantOverride("separation", 6);
         Label name = UiKit.Label($"{member.Name}  ({SpecialistCatalog.Noun(kind)})", 13, workColor);
-        name.CustomMinimumSize = new Vector2(150, 0);
+        name.CustomMinimumSize = new Vector2(UiText.ButtonWidth(150), 0);
         name.MouseFilter = Control.MouseFilterEnum.Pass;
         name.TooltipText = $"{member.Personality}{(member.Missed > 0 ? $"\nMissed {member.Missed} meals" : string.Empty)}";
         line.AddChild(name);
         Label job = UiKit.Label(SpecialistCatalog.Job(kind), 10, UiKit.Muted);
         job.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        job.CustomMinimumSize = new Vector2(230, 0);
+        job.CustomMinimumSize = new Vector2(UiText.ButtonWidth(230), 0);
         job.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         line.AddChild(job);
         line.AddChild(UiKit.Label(member.Missed > 0 ? "hungry" : string.Empty, 11, UiKit.Danger));
@@ -99,7 +99,7 @@ public partial class GameHud
         HBoxContainer line = new();
         line.AddThemeConstantOverride("separation", 6);
         Label name = UiKit.Label($"{member.Name}  ({member.Trade})", 13, working ? workColor : UiKit.Text);
-        name.CustomMinimumSize = new Vector2(150, 0);
+        name.CustomMinimumSize = new Vector2(UiText.ButtonWidth(150), 0);
         name.MouseFilter = Control.MouseFilterEnum.Pass;
         name.TooltipText = $"{member.Personality}\n{SurvivorNames.Skill(member.Trade)}{(member.Missed > 0 ? $"\nMissed {member.Missed} meals" : string.Empty)}";
         line.AddChild(name);
@@ -122,7 +122,7 @@ public partial class GameHud
         else
         {
             Label status = UiKit.Label(member.Missed > 0 ? "hungry" : string.Empty, 11, UiKit.Danger);
-            status.CustomMinimumSize = new Vector2(110, 0);
+            status.CustomMinimumSize = new Vector2(UiText.ButtonWidth(110), 0);
             line.AddChild(status);
         }
 

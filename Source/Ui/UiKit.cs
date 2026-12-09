@@ -51,6 +51,7 @@ public static class UiKit
     /// <summary>Sets the base font size of a control. The larger text setting adds to it, now and whenever <see cref="ApplyTextSize"/> runs.</summary>
     public static void SetSize(Control control, int size)
     {
+        size = UiText.Font(size);
         control.SetMeta("base_size", size);
         control.AddThemeFontSizeOverride("font_size", Accessibility.FontSize(size, GameSettings.Current.LargeText));
         sized.Add(new WeakReference<Control>(control));
@@ -76,7 +77,7 @@ public static class UiKit
         Theme.SetFontSize("font_size", "TooltipLabel", TooltipFont(large));
         Theme.DefaultFontSize = Accessibility.FontSize(14, large);
         Theme.SetFontSize("font_size", "Button", Accessibility.FontSize(15, large));
-        MenuButtons.SetFontSize("font_size", "Button", Accessibility.FontSize(13, large));
+        MenuButtons.SetFontSize("font_size", "Button", Accessibility.FontSize(UiText.Page(13), large));
     }
 
     /// <summary>Sizes tooltips for an interface layer scale. Tooltips are popup windows that the window stretches like the world, not the interface layer, so their font and margins are multiplied by the layer scale (interface pixels over stretch) to match the rest of the interface.</summary>
@@ -111,7 +112,13 @@ public static class UiKit
     private static Theme BuildMenuButtons()
     {
         Theme built = new();
-        built.SetFontSize("font_size", "Button", Accessibility.FontSize(13, GameSettings.Current.LargeText));
+        built.SetFontSize("font_size", "Button", Accessibility.FontSize(UiText.Page(13), GameSettings.Current.LargeText));
+        built.SetConstant("separation", "HSeparator", 4);
+        foreach (ButtonLook look in new[] { ButtonLook.Normal, ButtonLook.Hover, ButtonLook.Pressed, ButtonLook.Disabled })
+        {
+            built.SetStylebox(look.ToString().ToLowerInvariant(), "Button", MenuTheme.ButtonBox(look, true));
+        }
+
         return built;
     }
 
@@ -179,7 +186,7 @@ public static class UiKit
     /// <summary>Creates a button that calls an action when pressed.</summary>
     public static Button Button(string text, Action action, int width = 0, int height = 26)
     {
-        Button button = new() { Text = text, CustomMinimumSize = new Vector2(width, height), FocusMode = Control.FocusModeEnum.None };
+        Button button = new() { Text = text, CustomMinimumSize = new Vector2(UiText.ButtonWidth(width), UiText.ButtonHeight(height)), FocusMode = Control.FocusModeEnum.None };
         button.Pressed += action;
         return button;
     }

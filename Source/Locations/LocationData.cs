@@ -11,4 +11,7 @@ public sealed record LocationData
 
     /// <summary>Gets the key of the tracked location, or empty.</summary>
     public string Tracked { get; init; } = string.Empty;
+
+    /// <summary>Gets the keys of the locations the player moved to the archive. A save from before the archive has none.</summary>
+    public List<string> Archived { get; init; } = [];
 }

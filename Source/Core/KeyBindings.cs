@@ -40,6 +40,7 @@ public static class KeyBindings
         new("people", "People", "Menus", [Key.N]),
         new("skills", "Skills", "Menus", [Key.K]),
         new("journal", "Journal", "Menus", [Key.J]),
+        new("base", "Base", "Menus", [Key.H]),
         new("pause", "Pause", "Fixed", [Key.Escape], true),
         new("slot1", "Item 1", "Fixed", [Key.Key1], true),
         new("slot2", "Item 2", "Fixed", [Key.Key2], true),
@@ -144,7 +145,7 @@ public static class KeyBindings
         AddLine(lines, [$"Attack  {labelOf("attack")} / Click", $"Interact  {labelOf("interact")}", $"Open or close door  {labelOf("open_door")}", Has("flashlight") ? $"Flashlight  {labelOf("flashlight")}" : null]);
         AddLine(lines, [Has("secondary") ? $"Barricade  {labelOf("secondary")}" : null, Has("unbarricade") ? $"Unbarricade  {labelOf("unbarricade")}" : null, Has("brace") ? $"Push furniture  {labelOf("brace")}" : null, Has("quick_heal") ? $"Heal  {labelOf("quick_heal")}" : null, Has("slots") ? "Items  1 to 8" : null]);
         AddLine(lines, [$"Menu  {labelOf("menu")}  (A and D change page)", $"Inventory  {labelOf("inventory")}", Has("survey") ? $"Locations  {labelOf("survey")}" : null, Has("people") ? $"People  {labelOf("people")}" : null, "Pause  Esc"]);
-        AddLine(lines, [Has("skills") ? $"Skills  {labelOf("skills")}" : null, Has("journal") ? $"Journal  {labelOf("journal")}" : null]);
+        AddLine(lines, [Has("skills") ? $"Skills  {labelOf("skills")}" : null, Has("journal") ? $"Journal  {labelOf("journal")}" : null, Has("base") ? $"Base  {labelOf("base")}" : null]);
         AddLine(lines, [Has("reload") ? $"Reload gun or bow  {labelOf("reload")}" : null, Has("party") ? $"Party orders (hold)  {labelOf("party")}" : null]);
         return lines;
     }

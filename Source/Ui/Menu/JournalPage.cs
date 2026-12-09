@@ -36,7 +36,7 @@ public sealed class JournalPage(MenuContext context) : MenuPage(context)
         else
         {
             VBoxContainer column = Stack(2);
-            column.CustomMinimumSize = new Vector2(118, 0);
+            column.CustomMinimumSize = new Vector2(UiText.ButtonWidth(118), 0);
             side = column;
         }
 

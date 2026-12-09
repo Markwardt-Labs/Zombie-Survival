@@ -204,7 +204,7 @@ public static partial class MenuTheme
         {
             if (selected)
             {
-                button.AddThemeStyleboxOverride(state, ButtonBox(ButtonLook.Selected));
+                button.AddThemeStyleboxOverride(state, ButtonBox(ButtonLook.Selected, UiText.InPage));
             }
             else
             {
@@ -225,6 +225,26 @@ public static partial class MenuTheme
         }
 
         return button;
+    }
+
+    /// <summary>Creates the small brass arrow before the name of the location the compass points at, or an empty space of the same size so names line up.</summary>
+    public static Control TrackMark(bool on)
+    {
+        PixelCanvas canvas = new(5, 7);
+        if (on)
+        {
+            canvas.Polygon([new Vector2I(0, 0), new Vector2I(4, 3), new Vector2I(0, 6)], Brass);
+        }
+
+        return new TextureRect { Texture = canvas.ToTexture(), CustomMinimumSize = new Vector2(5, 7), MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
+    }
+
+    /// <summary>Returns the small triangle of a collapsible heading: pointing right when closed and down when open.</summary>
+    public static Texture2D Chevron(bool open)
+    {
+        PixelCanvas canvas = new(7, 7);
+        canvas.Polygon(open ? [new Vector2I(0, 1), new Vector2I(6, 1), new Vector2I(3, 5)] : [new Vector2I(1, 0), new Vector2I(5, 3), new Vector2I(1, 6)], Brass);
+        return canvas.ToTexture();
     }
 
     private static Control Diamond()

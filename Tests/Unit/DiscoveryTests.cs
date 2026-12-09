@@ -38,6 +38,7 @@ public class DiscoveryTests(Node testScene) : TestClass(testScene)
             (MenuTab.Locations, new DiscoveryFacts { Located = true }),
             (MenuTab.People, new DiscoveryFacts { Roster = 1 }),
             (MenuTab.Base, new DiscoveryFacts { BaseSet = true }),
+            (MenuTab.Base, new DiscoveryFacts { InBuilding = true }),
         ];
         foreach ((MenuTab tab, DiscoveryFacts facts) in cases)
         {

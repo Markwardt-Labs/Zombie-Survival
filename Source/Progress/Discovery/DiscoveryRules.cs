@@ -111,6 +111,7 @@ public static class DiscoveryRules
             "people" => TabUnlocked(MenuTab.People, found),
             "skills" => TabUnlocked(MenuTab.Skills, found),
             "journal" => TabUnlocked(MenuTab.Journal, found),
+            "base" => TabUnlocked(MenuTab.Base, found),
             _ => true,
         };
 

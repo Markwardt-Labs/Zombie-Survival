@@ -59,8 +59,8 @@ public class ArtVarietyTests(Node testScene) : TestClass(testScene)
             (IReadOnlyList<int> sidewalks, IReadOnlyList<int> curbs) = GroundPlan.StylesOf(district);
             sidewalks.Count.ShouldBeGreaterThanOrEqualTo(2, district.ToString());
             curbs.Count.ShouldBeGreaterThanOrEqualTo(2, district.ToString());
-            List<GroundSegment> a = GroundPlan.Segments(77, 3, 1536f, 2048f, district);
-            List<GroundSegment> b = GroundPlan.Segments(77, 3, 1536f, 2048f, district);
+            List<GroundSegment> a = GroundPlan.Segments(77, 1536f, 2048f, 6000f, district);
+            List<GroundSegment> b = GroundPlan.Segments(77, 1536f, 2048f, 6000f, district);
             a.ShouldBe(b);
             foreach (GroundSegment segment in a)
             {
@@ -79,6 +79,100 @@ public class ArtVarietyTests(Node testScene) : TestClass(testScene)
         for (int i = 0; i < GroundDetail.SidewalkStyles; i++)
         {
             GroundDetail.Sidewalk(i).Width.ShouldBeGreaterThan(0);
+        }
+    }
+
+    [Test]
+    public void SidewalkRunsAreLongCoverTheStreetAndNeverRepeatAStyleInARow()
+    {
+        foreach (District district in Enum.GetValues<District>())
+        {
+            (IReadOnlyList<int> sidewalks, IReadOnlyList<int> curbs) = GroundPlan.StylesOf(district);
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                foreach (float width in new[] { 3200f, 6000f, 9100f })
+                {
+                    List<GroundSegment> runs = GroundPlan.Runs(seed, width, district);
+                    runs.ShouldBe(GroundPlan.Runs(seed, width, district));
+                    runs[0].X0.ShouldBe(0f);
+                    runs[^1].X1.ShouldBe(width);
+                    for (int i = 0; i < runs.Count; i++)
+                    {
+                        GroundSegment run = runs[i];
+                        sidewalks.ShouldContain(run.Sidewalk);
+                        curbs.ShouldContain(run.Curb);
+                        run.Seam.ShouldBe(i > 0);
+                        if (i > 0)
+                        {
+                            run.X0.ShouldBe(runs[i - 1].X1);
+                            run.Sidewalk.ShouldNotBe(runs[i - 1].Sidewalk);
+                            (run.X0 % 32f).ShouldBe(0f);
+                        }
+
+                        float length = run.X1 - run.X0;
+                        if (i < runs.Count - 1)
+                        {
+                            length.ShouldBeInRange(GroundPlan.MinRun, GroundPlan.MaxRun);
+                        }
+                        else
+                        {
+                            length.ShouldBeGreaterThanOrEqualTo(runs.Count == 1 ? 0f : GroundPlan.MinRemainder);
+                            length.ShouldBeLessThan(GroundPlan.MaxRun + GroundPlan.MinRemainder);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    [Test]
+    public void ChunkSegmentsAreTheClippedRunsWhateverTheChunkSize()
+    {
+        foreach (District district in Enum.GetValues<District>())
+        {
+            int seed = 4242;
+            float width = 6000f;
+            List<GroundSegment> runs = GroundPlan.Runs(seed, width, district);
+            foreach (float size in new[] { 512f, 200f, 1000f })
+            {
+                for (float x0 = 0f; x0 < width; x0 += size)
+                {
+                    float x1 = Math.Min(width, x0 + size);
+                    List<GroundSegment> segments = GroundPlan.Segments(seed, x0, x1, width, district);
+                    segments[0].X0.ShouldBe(x0);
+                    segments[^1].X1.ShouldBe(x1);
+                    foreach (GroundSegment segment in segments)
+                    {
+                        float mid = (segment.X0 + segment.X1) / 2f;
+                        GroundSegment run = runs.Single(r => mid >= r.X0 && mid < r.X1);
+                        segment.Sidewalk.ShouldBe(run.Sidewalk);
+                        segment.Curb.ShouldBe(run.Curb);
+                        segment.X0.ShouldBeGreaterThanOrEqualTo(run.X0);
+                        segment.X1.ShouldBeLessThanOrEqualTo(run.X1);
+                        segment.Seam.ShouldBe(segment.X0 == run.X0 && run.X0 > 0f);
+                    }
+                }
+            }
+        }
+    }
+
+    [Test]
+    public void StreetsOfTheSharedCitiesChangeSidewalkRarely()
+    {
+        foreach (int seed in new[] { 4, 15, 12345 })
+        {
+            CityMap city = TestCities.Get(seed);
+            int changes = 0;
+            float length = 0f;
+            foreach (ZoneInfo zone in city.Zones.Where(z => z.Kind == ZoneKind.Street))
+            {
+                List<GroundSegment> runs = GroundPlan.Runs(zone.Seed, zone.Width, zone.District);
+                changes += runs.Count - 1;
+                length += zone.Width;
+                runs.Count.ShouldBeLessThanOrEqualTo(4, zone.Name);
+            }
+
+            (changes * 1000f / length).ShouldBeLessThan(0.6f, $"city {seed}");
         }
     }
 

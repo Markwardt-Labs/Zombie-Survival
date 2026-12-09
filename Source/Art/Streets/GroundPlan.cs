@@ -2,10 +2,11 @@ namespace Markwardt.ZombieSurvival;
 
 /// <summary>A stretch of street with one sidewalk style and one curb style.</summary>
 /// <param name="X0">Left edge, a multiple of 32.</param>
-/// <param name="X1">Right edge, a multiple of 32 or the chunk end.</param>
+/// <param name="X1">Right edge, a multiple of 32 or the end of the chunk or street.</param>
 /// <param name="Sidewalk">The sidewalk style from <see cref="GroundDetail.SidewalkStyles"/>.</param>
 /// <param name="Curb">The curb style from <see cref="GroundDetail.CurbStyles"/>.</param>
-public readonly record struct GroundSegment(float X0, float X1, int Sidewalk, int Curb);
+/// <param name="Seam">Whether the left edge is where a new run of styles begins, as opposed to a chunk edge inside a run.</param>
+public readonly record struct GroundSegment(float X0, float X1, int Sidewalk, int Curb, bool Seam = false);
 
 /// <summary>A flat mark placed on the ground, by its top left corner.</summary>
 /// <param name="Mark">Which mark.</param>
@@ -56,22 +57,62 @@ public static class GroundPlan
     public static (IReadOnlyList<int> Sidewalks, IReadOnlyList<int> Curbs) StylesOf(District district)
         => ([.. Enumerable.Range(0, GroundDetail.SidewalkStyles).Where(i => sidewalkWeights[(int)district][i] > 0)], [.. Enumerable.Range(0, GroundDetail.CurbStyles).Where(i => curbWeights[(int)district][i] > 0)]);
 
-    /// <summary>Splits a chunk into stretches of 128 to 320 px with their own sidewalk and curb styles.</summary>
-    public static List<GroundSegment> Segments(int zoneSeed, int chunk, float x0, float x1, District district)
+    /// <summary>Gets the shortest run of one sidewalk style, except for the last run of a street.</summary>
+    public static readonly float MinRun = 1792f;
+
+    /// <summary>Gets the longest run of one sidewalk style before a short remainder is merged into it.</summary>
+    public static readonly float MaxRun = 4000f;
+
+    /// <summary>Gets the shortest remainder at the end of a street that keeps a run of its own; a shorter one joins the run before it.</summary>
+    public static readonly float MinRemainder = 1024f;
+
+    /// <summary>Splits a whole street into long runs of 1792 to 4000 px that each keep one sidewalk and curb style, so a street holds the same pavement for a long way. Boundaries are multiples of 32, the sidewalk differs from the run before, and the curb stays or changes. It depends only on the zone seed, width and district, so every chunk and peer gets the same runs.</summary>
+    public static List<GroundSegment> Runs(int zoneSeed, float zoneWidth, District district)
     {
-        SeededRandom random = SeededRandom.From(zoneSeed, 46, chunk);
-        List<GroundSegment> segments = [];
-        float x = x0;
-        while (x < x1 - 0.5f)
+        SeededRandom random = SeededRandom.From(zoneSeed, 46, -1);
+        List<GroundSegment> runs = [];
+        float x = 0f;
+        int sidewalk = -1;
+        int curb = -1;
+        while (x < zoneWidth - 0.5f)
         {
-            float end = Math.Min(x1, x + (32f * random.Int(4, 10)));
-            if (x1 - end < 96f)
+            float end = Math.Min(zoneWidth, x + (32f * random.Int((int)(MinRun / 32f), (int)(MaxRun / 32f) + 1)));
+            if (zoneWidth - end < MinRemainder)
             {
-                end = x1;
+                end = zoneWidth;
             }
 
-            segments.Add(new GroundSegment(x, end, random.Weighted(sidewalkWeights[(int)district]), random.Weighted(curbWeights[(int)district])));
+            float[] weights = [.. sidewalkWeights[(int)district]];
+            if (sidewalk >= 0)
+            {
+                weights[sidewalk] = 0f;
+            }
+
+            sidewalk = random.Weighted(weights);
+            if (curb < 0 || random.Chance(0.5f))
+            {
+                curb = random.Weighted(curbWeights[(int)district]);
+            }
+
+            runs.Add(new GroundSegment(x, end, sidewalk, curb, x > 0f));
             x = end;
+        }
+
+        return runs;
+    }
+
+    /// <summary>Returns the part of the runs of a street inside the x range of one chunk, so the segments of neighbouring chunks join without a seam.</summary>
+    public static List<GroundSegment> Segments(int zoneSeed, float x0, float x1, float zoneWidth, District district)
+    {
+        List<GroundSegment> segments = [];
+        foreach (GroundSegment run in Runs(zoneSeed, zoneWidth, district))
+        {
+            float left = Math.Max(x0, run.X0);
+            float right = Math.Min(x1, run.X1);
+            if (right > left + 0.5f)
+            {
+                segments.Add(run with { X0 = left, X1 = right, Seam = run.Seam && left == run.X0 });
+            }
         }
 
         return segments;

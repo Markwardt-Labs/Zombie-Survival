@@ -7,7 +7,7 @@ public sealed partial class ZoneView
         foreach (GroundSegment segment in segments)
         {
             layer.DrawTextureRect(ArtLibrary.GroundSidewalk(segment.Sidewalk), new Rect2(segment.X0, y, segment.X1 - segment.X0, height), true);
-            if (segment.X0 > 0f)
+            if (segment.Seam)
             {
                 layer.DrawRect(new Rect2(segment.X0, y, 1, height), new Color(0.08f, 0.08f, 0.1f, 0.55f));
             }

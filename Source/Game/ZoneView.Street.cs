@@ -316,7 +316,7 @@ public sealed partial class ZoneView
             x = end;
         }
 
-        List<GroundSegment> segments = GroundPlan.Segments(Zone.Seed, index, x0, x1, Zone.District);
+        List<GroundSegment> segments = GroundPlan.Segments(Zone.Seed, x0, x1, Zone.Width, Zone.District);
         PaintSidewalks(layer, segments, baseY, 36f);
         // Shadow of the buildings across the pavement, fading with distance from the wall.
         Fade(layer, x0, baseY, width, 12, 0.5f, 0f);

@@ -296,6 +296,18 @@ public partial class GameWorld
             return;
         }
 
+        // Dragging it back is as much work as pushing it there.
+        BeginHold(() => FinishPullBrace(doorId), braceHoldSeconds);
+    }
+
+    private void FinishPullBrace(int doorId)
+    {
+        // The door may have broken, or someone else cleared it, during the pull.
+        if (!Door(doorId).Braced)
+        {
+            return;
+        }
+
         PlayOwn("bash", 0.6f);
         RequestDoor(doorId, DoorAction.Unbrace);
     }

@@ -203,7 +203,7 @@ public class ActionIconsTests(Node testScene) : TestClass(testScene)
     [Test]
     public void ChipsAreTheMainActionThenOneForEachSecondaryKey()
     {
-        IReadOnlyList<ActionChip> chips = ActionChips.Build(Make("E  Open door", ActionIcon.Open, "R  Barricade door (2 planks)    C  Hold to push the wardrobe    X  Pull the furniture away", ActionIcon.Barricade));
+        IReadOnlyList<ActionChip> chips = ActionChips.Build(Make("E  Open door", ActionIcon.Open, "R  Barricade door (2 planks)    C  Hold to push the wardrobe    X  Hold to pull the furniture away", ActionIcon.Barricade));
         chips.Select(c => (c.Icon, c.Action)).ShouldBe(
         [
             (ActionIcon.Open, "interact"),

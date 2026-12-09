@@ -159,7 +159,7 @@ public static class DoorPrompts
         => $"R  Barricade door (2 planks) [{door.Barricade}/{DoorState.MaxBarricade}]";
 
     private static string RemovePrompt(DoorState door)
-        => door.Braced ? "X  Pull the furniture away" : $"X  Remove barricade (+{GameWorld.BarricadeRefund} planks)";
+        => door.Braced ? "X  Hold to pull the furniture away" : $"X  Remove barricade (+{GameWorld.BarricadeRefund} planks)";
 
     private static string? Join(string? first, string? next)
         => first == null ? next : next == null ? first : $"{first}{separator}{next}";

@@ -153,7 +153,7 @@ public partial class GameWorld
             RemoveZombie(zombie);
         }
 
-        hordeQueue = 0;
+        ClearHordePlan();
     }
 
     /// <summary>Gets how many raiders of the final raid are alive, for automated runs.</summary>

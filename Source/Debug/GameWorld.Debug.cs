@@ -103,7 +103,7 @@ public partial class GameWorld
 
         if (phase == DirectorPhase.Warning)
         {
-            BroadcastScream();
+            BroadcastScream(RollHorde());
         }
     }
 
@@ -146,10 +146,6 @@ public partial class GameWorld
         Manor.Deposit(id, count);
         BroadcastManor();
     }
-
-    /// <summary>Queues horde zombies at once, for automated runs.</summary>
-    public void DebugHordeNow(int count)
-        => hordeQueue = count;
 
     /// <summary>Ends the current horde the way the director does, for automated runs.</summary>
     public void DebugEndHorde()

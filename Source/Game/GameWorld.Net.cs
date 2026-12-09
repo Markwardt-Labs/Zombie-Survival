@@ -236,18 +236,23 @@ public partial class GameWorld
         }
     }
 
-    private void BroadcastScream()
+    private void BroadcastScream(HordeSpec spec)
     {
-        OnScream();
+        OnScream((int)spec.Kind, spec.Large);
         if (HasPeers)
         {
-            Rpc(nameof(RpcScream));
+            Rpc(nameof(RpcScream), (int)spec.Kind, spec.Large);
         }
     }
 
-    private void OnScream()
+    // The warning before a horde is only sound and a shake: a roar, by the kind of horde a rising howl, a deep groan or a pack's moan, and a low rumble from far off when it is large.
+    private void OnScream(int kind, bool large)
     {
-        PlaySound("roar", Local.Position, Local.Zone, 1f, true);
+        foreach (string sound in HordeSpec.WarningSounds(Enum.IsDefined((HordeKind)kind) ? (HordeKind)kind : HordeKind.Mixed, large))
+        {
+            PlaySound(sound, Local.Position, Local.Zone, sound == "rumble" ? 0.8f : 1f, true);
+        }
+
         Shake(3f, 1.4f);
     }
 
@@ -587,11 +592,11 @@ public partial class GameWorld
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RpcScream()
+    private void RpcScream(int kind, bool large)
     {
         if (built)
         {
-            OnScream();
+            OnScream(kind, large);
         }
     }
 

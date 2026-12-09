@@ -22,10 +22,6 @@ public partial class GameWorld
 
     private readonly Dictionary<int, float> chaseIdle = [];
 
-    private int hordeQueue;
-
-    private float hordeSpawnTimer;
-
     private float snapshotTimer;
 
     private float saveTimer = 90f;
@@ -121,7 +117,7 @@ public partial class GameWorld
     private void HandleDirector(float dt)
     {
         int outdoors = Players.Values.Count(p => !p.Dead && City.Zones[p.Zone].IsStreetLike);
-        List<DirectorEvent> events = director.Update(dt, HordeAlive, outdoors, Players.Count);
+        List<DirectorEvent> events = director.Update(dt, HordeAlive + hordeEntries.Count(e => e.Active), outdoors, hordeProfile);
         foreach (DirectorEvent directorEvent in events)
         {
             switch (directorEvent.Kind)
@@ -134,10 +130,10 @@ public partial class GameWorld
                     SpawnSkirmish(Campaign.Beacon == BeaconPhase.Won ? Math.Max(1, directorEvent.Count / 3) : Difficulty.Zombies(ZombieRoster.Scale(directorEvent.Count, ZombieGroup, directorEvent.Count + 4, DeepestDistrict(), Players.Count)));
                     break;
                 case DirectorEventKind.Scream when Campaign.Beacon != BeaconPhase.Won:
-                    BroadcastScream();
+                    BroadcastScream(RollHorde());
                     break;
                 case DirectorEventKind.SpawnHorde when Campaign.Beacon != BeaconPhase.Won:
-                    hordeQueue = Difficulty.Zombies(ZombieRoster.Scale(directorEvent.Count, ZombieGroup, directorEvent.Count + 16, DeepestDistrict()));
+                    StartHorde(hordeSpec ?? RollHorde());
                     break;
                 case DirectorEventKind.HordeEnded:
                     DisperseHorde();
@@ -145,19 +141,7 @@ public partial class GameWorld
             }
         }
 
-        if (hordeQueue > 0)
-        {
-            hordeSpawnTimer -= dt;
-            if (hordeSpawnTimer <= 0f)
-            {
-                hordeSpawnTimer = 0.28f;
-                for (int i = 0; i < 2 && hordeQueue > 0; i++)
-                {
-                    hordeQueue--;
-                    SpawnHordeZombie();
-                }
-            }
-        }
+        TickHorde(dt);
     }
 
     /// <summary>Asks to let a zombie give up its chase; refused when too few of the group after the same player would be left.</summary>
@@ -209,6 +193,7 @@ public partial class GameWorld
     /// <summary>After a horde, a few of its zombies stay in the area and the rest drift away one by one.</summary>
     private void DisperseHorde()
     {
+        ClearHordePlan();
         List<ZombieActor> survivors = Zombies.Values.Where(z => z.Horde && z.Alive).ToList();
         int stay = Math.Min(survivors.Count, Math.Clamp(survivors.Count / 6, 2, 6));
         foreach (ZombieActor zombie in survivors)
@@ -252,28 +237,6 @@ public partial class GameWorld
             zombie.Aggro = true;
             SpawnPack(zombie, true);
         }
-    }
-
-    private void SpawnHordeZombie()
-    {
-        PlayerActor[] targets = Players.Values.Where(p => !p.Dead).ToArray();
-        if (targets.Length == 0)
-        {
-            return;
-        }
-
-        PlayerActor anchor = spawnRandom.Pick(targets);
-        (int street, Vector2 around) = SpawnAnchor(anchor);
-        Vector2? point = City.FindStreetPoint(spawnRandom, street, around, 480, 900);
-        if (point == null)
-        {
-            return;
-        }
-
-        ZombieActor zombie = SpawnZombie(RollKind(ZombieSetting.Horde, street), street, point.Value);
-        zombie.Aggro = true;
-        zombie.Horde = true;
-        SpawnPack(zombie, true);
     }
 
     // Brings the rest of a pack along with its lead, a few steps apart (host only).
@@ -543,6 +506,10 @@ public partial class GameWorld
 
         HostEliteKilled(zombie);
         HostContractKill(zombie);
+        if (zombie.HordeLeader)
+        {
+            BreakHorde();
+        }
 
         if (zombie.HomeBuilding >= 0 && !Zombies.Values.Any(z => z.HomeBuilding == zombie.HomeBuilding && z.Alive))
         {

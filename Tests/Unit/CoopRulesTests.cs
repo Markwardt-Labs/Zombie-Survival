@@ -35,22 +35,21 @@ public class CoopRulesTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void HordesMultiplyTheirBaseSize()
+    public void HordesMultiplyTheirBaseSizeUpToTheCap()
     {
-        foreach (bool large in new[] { false, true })
+        for (int tier = 0; tier < HordeScaling.Tiers; tier++)
         {
-            int single = PacingDirector.HordeSize(large, 3, 1);
-            PacingDirector.HordeSize(large, 3, 2).ShouldBe(CoopRules.Scale(single, 2));
-            PacingDirector.HordeSize(large, 3, 3).ShouldBe(single * 2);
-            PacingDirector.HordeSize(large, 3, 4).ShouldBe(CoopRules.Scale(single, 4));
+            HordeProfile profile = HordeScaling.For(tier, 5);
+            for (int index = 0; index < 6; index++)
+            {
+                HordeSpec single = HordeSpecs.Roll(7, index, 100, profile, (District)tier, 1, false, false, DifficultyRules.Normal);
+                foreach (int players in new[] { 2, 3, 4 })
+                {
+                    HordeSpec party = HordeSpecs.Roll(7, index, 100, profile, (District)tier, players, false, false, DifficultyRules.Normal);
+                    party.Count.ShouldBe(Math.Min(CoopRules.Scale(single.Count, players), CoopRules.ScaleCap(HordeScaling.MaxAlive, players)));
+                }
+            }
         }
-
-        PacingDirector.HordeSize(false, 0, 1).ShouldBe(8);
-        PacingDirector.HordeSize(false, 0, 2).ShouldBe(12);
-        PacingDirector.HordeSize(false, 0, 3).ShouldBe(16);
-        PacingDirector.HordeSize(true, 4, 1).ShouldBe(46);
-        PacingDirector.HordeSize(true, 4, 2).ShouldBe(69);
-        PacingDirector.HordeSize(true, 4, 3).ShouldBe(92);
     }
 
     [Test]

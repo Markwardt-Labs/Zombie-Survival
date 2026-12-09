@@ -21,6 +21,7 @@ public sealed record DifficultyRules
             LootAmount = 1.3f,
             RaidSize = 0.7f,
             RaidFrequency = 0.8f,
+            HordeFrequency = 0.8f,
             EventFrequency = 0.9f,
             HostileFrequency = 0.7f,
         },
@@ -37,6 +38,7 @@ public sealed record DifficultyRules
             LootAmount = 0.8f,
             RaidSize = 1.3f,
             RaidFrequency = 1.25f,
+            HordeFrequency = 1.25f,
             EventFrequency = 1.15f,
             HostileFrequency = 1.3f,
         },
@@ -52,6 +54,7 @@ public sealed record DifficultyRules
             LootAmount = 0.6f,
             RaidSize = 1.7f,
             RaidFrequency = 1.6f,
+            HordeFrequency = 1.6f,
             EventFrequency = 1.3f,
             HostileFrequency = 1.7f,
         },
@@ -84,6 +87,9 @@ public sealed record DifficultyRules
 
     /// <summary>Gets the factor on how often raids come: above one they come sooner.</summary>
     public float RaidFrequency { get; init; } = 1f;
+
+    /// <summary>Gets the factor on how often hordes come: above one they come sooner and more often (<see cref="HordeProfile.Frequent(float)"/>).</summary>
+    public float HordeFrequency { get; init; } = 1f;
 
     /// <summary>Gets the factor on how often world events happen.</summary>
     public float EventFrequency { get; init; } = 1f;

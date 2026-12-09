@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Decides when the streets are quiet, when small groups come, and when a scream calls a horde: usually a small one, rarely a large one.</summary>
+/// <summary>Decides when the streets are quiet, when small groups come, and when a scream calls a horde: how often, from when and for how long is set by the <see cref="HordeProfile"/> of the district tier the players are in. What the horde is made of is rolled by the world (<see cref="HordeSpecs"/>).</summary>
 public sealed class PacingDirector
 {
     private readonly SeededRandom random;
@@ -10,10 +10,6 @@ public sealed class PacingDirector
     private float waveTimer;
 
     private float sinceHorde;
-
-    private float sinceLarge;
-
-    private bool largeHorde;
 
     public PacingDirector(int seed, float grace = 55f)
     {
@@ -33,19 +29,15 @@ public sealed class PacingDirector
 
     public static float WarningSeconds { get; } = 7f;
 
-    /// <summary>Returns how many zombies a horde has: the size of the cycle, multiplied by the co-op factor for the players (<see cref="CoopRules.ZombieFactor(int)"/>).</summary>
-    public static int HordeSize(bool large, int cycle, int playerCount)
-        => CoopRules.Scale(large ? 30 + (Math.Min(cycle, 8) * 4) : 8 + (Math.Min(cycle, 6) * 2), playerCount);
-
-    /// <summary>Advances the cycle and returns what should happen now.</summary>
-    public List<DirectorEvent> Update(float delta, int hordeAlive, int playersOutdoors, int playerCount)
+    /// <summary>Advances the cycle and returns what should happen now. The profile (the first district's when null) says when hordes may come and how often; hordeAlive counts the active horde zombies alive and still to be put down.</summary>
+    public List<DirectorEvent> Update(float delta, int hordeAlive, int playersOutdoors, HordeProfile? profile = null)
     {
+        profile ??= HordeScaling.For(0, 1);
         List<DirectorEvent> events = [];
         timer -= delta;
         PhaseTime += delta;
         Elapsed += delta;
         sinceHorde += delta;
-        sinceLarge += delta;
         switch (Phase)
         {
             case DirectorPhase.Grace:
@@ -58,11 +50,9 @@ public sealed class PacingDirector
             case DirectorPhase.Quiet:
                 if (timer <= 0f)
                 {
-                    bool large = Cycle >= 4 && (random.Chance(0.04f) || sinceLarge > 2400f);
-                    bool horde = large || (Cycle >= 2 && (random.Chance(0.3f) || sinceHorde > 400f));
+                    bool horde = Cycle >= profile.MinCycle && Elapsed >= profile.FirstHordeSeconds && (random.Chance(profile.ChancePerCycle) || sinceHorde > profile.ForceAfterSeconds);
                     if (horde)
                     {
-                        largeHorde = large;
                         Enter(DirectorPhase.Warning, WarningSeconds, events);
                         events.Add(new DirectorEvent(DirectorEventKind.Scream));
                     }
@@ -96,8 +86,8 @@ public sealed class PacingDirector
             case DirectorPhase.Warning:
                 if (timer <= 0f)
                 {
-                    events.Add(new DirectorEvent(DirectorEventKind.SpawnHorde, HordeSize(largeHorde, Cycle, playerCount)));
-                    Enter(DirectorPhase.Horde, largeHorde ? 175f : 110f, events);
+                    events.Add(new DirectorEvent(DirectorEventKind.SpawnHorde));
+                    Enter(DirectorPhase.Horde, profile.DurationMax, events);
                 }
 
                 break;
@@ -107,12 +97,6 @@ public sealed class PacingDirector
                     HordesSurvived++;
                     Cycle++;
                     sinceHorde = 0;
-                    if (largeHorde)
-                    {
-                        sinceLarge = 0;
-                    }
-
-                    largeHorde = false;
                     events.Add(new DirectorEvent(DirectorEventKind.HordeEnded));
                     Enter(DirectorPhase.Quiet, random.Range(50f, 90f), events);
                 }
@@ -121,6 +105,15 @@ public sealed class PacingDirector
         }
 
         return events;
+    }
+
+    /// <summary>Sets how long the horde phase that has just begun lasts at most, from the horde that was rolled for it.</summary>
+    public void SetHordeLength(float seconds)
+    {
+        if (Phase == DirectorPhase.Horde)
+        {
+            timer = seconds - PhaseTime;
+        }
     }
 
     /// <summary>Forces a phase, for tests and debug.</summary>

@@ -346,7 +346,12 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
             target = null;
         }
 
-        if (!huntingParty && (target == null || target.Dead || (target.IsHiding && !StumblesOn(target))))
+        if (target is { IsHiding: true } && SeeksHidden && StumblesOn(target))
+        {
+            world.RevealPlayer(target);
+        }
+
+        if (!huntingParty && (target == null || target.Dead || (target.IsHiding && !StumblesOn(target) && !SeeksHidden)))
         {
             if (target != null && target.IsHiding)
             {
@@ -649,12 +654,14 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
 
             if (player.IsHiding)
             {
-                if (!StumblesOn(player))
+                if (StumblesOn(player))
+                {
+                    world.RevealPlayer(player);
+                }
+                else if (!(SeeksHidden && MayHunt(player)))
                 {
                     continue;
                 }
-
-                world.RevealPlayer(player);
             }
 
             float distance;
@@ -694,7 +701,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
                     continue;
                 }
             }
-            else if (Aggro && !(player.PeerId == giveUpPeer && giveUpTimer > 0f))
+            else if (Aggro && MayHunt(player) && !(player.PeerId == giveUpPeer && giveUpTimer > 0f))
             {
                 int hops = world.City.Distance(Zone, player.Zone);
                 if (hops < 0 || hops > 7)
@@ -803,6 +810,11 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         {
             pursuitZone = Zone;
             pursuit.Enter(Zone);
+        }
+
+        if (SeeksHidden)
+        {
+            return;
         }
 
         bool sameZone = target.Zone == Zone;

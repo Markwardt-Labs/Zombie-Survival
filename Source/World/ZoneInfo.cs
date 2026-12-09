@@ -70,6 +70,9 @@ public sealed class ZoneInfo
 
     public List<StreetProp> StreetProps { get; } = [];
 
+    /// <summary>Gets the x span and kind of every building along a street, which props that need a matching building behind them (graves, playgrounds) read.</summary>
+    public List<(float X0, float X1, BuildingType Type)> Frontage { get; } = [];
+
     /// <summary>Gets the names of the district set pieces placed in the street, in the order they were placed.</summary>
     public List<string> SetPieces { get; } = [];
 

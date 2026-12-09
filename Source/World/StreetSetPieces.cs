@@ -104,7 +104,7 @@ public static partial class StreetSetPieces
         [District.OldTown] =
         [
             new("chapel yard", [P("gravestones", -90, Row.Back), P("gravestones", -34, Row.Back), P("grave_cross", 12, Row.Back), P("crypt_small", 62, Row.Back), P("iron_fence_gate", -62, Row.Front), P("iron_fence_gate", 0, Row.Front), P("iron_fence_gate", 62, Row.Front)]),
-            new("market day", [P("market_stall", -40, Row.Back), P("market_stall", 44, Row.Back), P("hay_cart", 0, Row.Front), P("sandwich_board", 92, Row.Front)]),
+            new("market day", [P("market_stall", -40, Row.Back), P("market_stall", 44, Row.Back), P("flower_cart", 0, Row.Front), P("sandwich_board", 92, Row.Front)]),
             new("village well", [P("stone_well", 0, Row.Back), P("flower_box", -50, Row.Front), P("water_fountain", 46, Row.Front), P("bench_wood", 90, Row.Back)]),
         ],
     };
@@ -125,6 +125,10 @@ public static partial class StreetSetPieces
     /// <summary>Returns every prop id the pass can place, so tests can check they exist and have painters.</summary>
     public static IEnumerable<string> Ids()
         => pieces.Values.Concat(morePieces.Values).Concat(sixthPieces.Values).SelectMany(p => p).SelectMany(p => p.Parts.Select(x => x.Id)).Concat(extras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(moreExtras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(sixthExtras.Values.SelectMany(e => e.Select(x => x.Id))).Concat(SeventhPieceProps()).Concat(EighthPieceProps()).Concat(NinthPieceProps()).Concat(seventhExtras.Values.SelectMany(e => e.Select(x => x.Id))).Distinct();
+
+    /// <summary>Returns the ids of the single props every pass adds to a district on top of its set pieces.</summary>
+    public static IEnumerable<string> ExtraIdsOf(District district)
+        => new[] { extras, moreExtras, sixthExtras, seventhExtras, eighthExtras, ninthExtras }.SelectMany(d => d.GetValueOrDefault(district) ?? []).Select(e => e.Id).Distinct();
 
     /// <summary>Returns the pieces of a district.</summary>
     public static IReadOnlyList<Piece> PiecesOf(District district)
@@ -299,7 +303,7 @@ public static partial class StreetSetPieces
     {
         blocker = null;
         float half = def.Width / 2f;
-        if (foot.X - half < 150f || foot.X + half > end || !StreetPlacements.Allows(def.Placement, foot.Y))
+        if (foot.X - half < 150f || foot.X + half > end || !StreetPlacements.Allows(def.Placement, foot.Y) || !StreetPropContext.Fits(street, def.Id, foot.X))
         {
             return false;
         }

@@ -15,7 +15,7 @@ public static partial class StreetSetPieces
         [District.Midtown] =
         [
             new("fire call", [P("fire_engine", 0, Row.Lower), P("road_closed_sign", -110, Row.Upper), P("street_name_sign", 100, Row.Front)]),
-            new("tram stop", [P("tram_stop_shelter", 0, Row.Back), P("tram_car", 60, Row.Lower), P("bus_stop_pole", -70, Row.Front)]),
+            new("bus stop pole", [P("bus_shelter", 0, Row.Back), P("bus_stop_pole", -70, Row.Front), P("sandwich_board", 80, Row.Front)]),
         ],
         [District.Downtown] =
         [

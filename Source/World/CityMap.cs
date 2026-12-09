@@ -322,6 +322,11 @@ public sealed partial class CityMap
         progress?.Report(0.7f);
         ConnectDistricts();
         AssignDistricts();
+        foreach (BuildingInfo building in Buildings.Where(b => !b.IsManor))
+        {
+            Zones[building.Street].Frontage.Add((building.CenterX - (building.WallWidth / 2f), building.CenterX + (building.WallWidth / 2f), building.Type));
+        }
+
         Sources = SourcePlanner.Plan(Buildings, Seed, DistrictOf);
         for (int street = 0; street < StreetCount; street++)
         {

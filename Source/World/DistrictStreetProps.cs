@@ -83,6 +83,10 @@ public static class DistrictStreetProps
     public static IEnumerable<string> Ids()
         => plans.Values.SelectMany(p => p.Select(x => x.Id)).Append("subway_sign").Distinct();
 
+    /// <summary>Returns the ids the plan of a district places.</summary>
+    public static IEnumerable<string> IdsOf(District district)
+        => (plans.GetValueOrDefault(district) ?? []).Select(p => p.Id).Distinct();
+
     /// <summary>Dresses the street of a planned district after its ordinary props.</summary>
     public static void Dress(ZoneInfo street, SeededRandom random)
     {
@@ -123,7 +127,7 @@ public static class DistrictStreetProps
         float half = def.Width / 2f;
         float x = random.Range(180f + half, street.Width - 180f - half);
         float y = YOf(random, def, plan.Row);
-        if (!StreetPlacements.Allows(def.Placement, y))
+        if (!StreetPlacements.Allows(def.Placement, y) || !StreetPropContext.Fits(street, plan.Id, x))
         {
             return false;
         }

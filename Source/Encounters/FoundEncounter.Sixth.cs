@@ -34,7 +34,7 @@ public sealed partial class FoundEncounter
             List<(string Id, int Count)> found = [("smokedsausage", random.Int(1, 4)), ("jerky", random.Int(1, 3)), ("rope", random.Int(1, 3))];
             return found;
         });
-        yield return new FoundEncounter(EncounterKind.BeeBoxes, "Bee boxes", "boxes_st", "flower_pots", 30, d => d switch { District.Suburbs => 2.2f, District.OldTown => 1.2f, _ => 0.3f }, "Hold to lift the lids, slowly", 3f, [], (plan, random) =>
+        yield return new FoundEncounter(EncounterKind.BeeBoxes, "Bee boxes", "boxes_st", "flower_pots", 30, d => d switch { District.Suburbs => 2.2f, District.OldTown => 1.2f, _ => 0f }, "Hold to lift the lids, slowly", 3f, [], (plan, random) =>
         {
             List<(string Id, int Count)> found = [("honey", random.Int(2, 5)), ("herbs", random.Int(1, 3))];
             if (random.Chance(0.3f))
@@ -44,7 +44,7 @@ public sealed partial class FoundEncounter
 
             return found;
         });
-        yield return new FoundEncounter(EncounterKind.GardenShed, "Garden shed", "toolbox_st", "ladder_st", 24, d => d switch { District.Suburbs => 2.4f, District.Midtown => 0.8f, _ => 0.3f }, "Hold to look through the shed", 2.5f, [], (plan, random) =>
+        yield return new FoundEncounter(EncounterKind.GardenShed, "Garden shed", "toolbox_st", "ladder_st", 24, d => d switch { District.Suburbs => 2.4f, District.Midtown => 0.8f, _ => 0f }, "Hold to look through the shed", 2.5f, [], (plan, random) =>
         {
             List<(string Id, int Count)> found = [("nails", random.Int(3, 8)), ("rope", random.Int(1, 3)), ("herbs", random.Int(1, 3))];
             found.Add(random.Chance(0.3f) ? ("scythe", 1) : ("pickhandle", 1));
@@ -65,7 +65,7 @@ public sealed partial class FoundEncounter
 
             return found;
         }, "click");
-        yield return new FoundEncounter(EncounterKind.PicnicBlanket, "Picnic blanket", "mattress_st", "bench_wood", 40, d => d switch { District.Suburbs => 2f, District.Midtown or District.OldTown => 1f, _ => 0.3f }, "Hold to look through the picnic basket", 2f, [], (plan, random) =>
+        yield return new FoundEncounter(EncounterKind.PicnicBlanket, "Picnic blanket", "mattress_st", "bench_wood", 40, d => d switch { District.Suburbs => 2f, District.Midtown or District.OldTown => 1f, _ => 0f }, "Hold to look through the picnic basket", 2f, [], (plan, random) =>
         {
             List<(string Id, int Count)> found = [("oatcake", random.Int(2, 5)), ("peppermint", random.Int(1, 3)), ("soda", random.Int(1, 3))];
             return found;

@@ -23,9 +23,7 @@ public sealed class FloodedUnderpassEncounter : OneShotEncounter
         => district switch
         {
             District.Waterfront => 3f,
-            District.Industrial => 2f,
-            District.Midtown or District.OldTown => 1f,
-            _ => 0.3f,
+            _ => 0f,
         };
 
     /// <inheritdoc />

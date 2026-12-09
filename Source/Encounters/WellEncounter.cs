@@ -20,9 +20,7 @@ public sealed class WellEncounter : OneShotEncounter
         => district switch
         {
             District.OldTown => 2.4f,
-            District.Suburbs => 1.8f,
-            District.Waterfront or District.Midtown => 0.8f,
-            _ => 0.4f,
+            _ => 0f,
         };
 
     /// <inheritdoc />
@@ -33,7 +31,7 @@ public sealed class WellEncounter : OneShotEncounter
     protected override void Layout(EncounterPlan plan, SeededRandom random)
     {
         plan.Put("well", 0, 0);
-        plan.Put("flowers", -46, 8);
+        plan.Put("flowers", -46, 2);
         plan.Spot("well", 14, 44, 20);
     }
 

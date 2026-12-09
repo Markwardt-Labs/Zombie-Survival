@@ -2,13 +2,13 @@ namespace Markwardt.ZombieSurvival;
 
 public static partial class StreetSetPieces
 {
-    /// <summary>The fifth round tableaux for the thinner districts, placed from their own seeded random after every older pass: a camper and a playhouse yard, decontamination and oxygen depots, army watch posts and motor pools, tank farms and conveyor yards, crab docks and dry docks, a carter's yard and a ruined colonnade.</summary>
+    /// <summary>The fifth round tableaux for the thinner districts, placed from their own seeded random after every older pass: a camper camp and hedged fronts, decontamination and oxygen depots, army watch posts and motor pools, tank farms and conveyor yards, crab docks and dry docks, a carter's yard and a ruined colonnade.</summary>
     private static readonly Dictionary<District, Piece[]> sixthPieces = new()
     {
         [District.Suburbs] =
         [
             new("camper camp", [P("rv_camper", 0, Row.Lower), P("lawn_chairs", -50, Row.Front), P("bbq_grill", 30, Row.Front), P("hedge_row", 0, Row.Back)]),
-            new("playhouse yard", [P("playhouse", 0, Row.Back), P("hedge_row", -70, Row.Back), P("hedge_row", 70, Row.Back), P("kid_toys", 36, Row.Front), P("birdbath", -40, Row.Front)]),
+            new("hedged front", [P("hedge_row", -70, Row.Back), P("hedge_row", 70, Row.Back), P("mailbox_row", 0, Row.Front), P("kid_toys", 36, Row.Front)]),
         ],
         [District.Medical] =
         [
@@ -41,7 +41,7 @@ public static partial class StreetSetPieces
     /// <summary>The single props and ground debris the fifth round adds to every district.</summary>
     private static readonly Dictionary<District, (string Id, int Count, Row Row)[]> sixthExtras = new()
     {
-        [District.Suburbs] = [("leaf_drift", 2, Row.Front), ("paper_litter", 1, Row.Front), ("hedge_row", 1, Row.Back), ("birdbath", 1, Row.Front)],
+        [District.Suburbs] = [("leaf_drift", 2, Row.Front), ("paper_litter", 1, Row.Front), ("hedge_row", 1, Row.Back)],
         [District.Midtown] = [("glass_shards", 2, Row.Lower), ("paper_litter", 2, Row.Front), ("burn_mark", 1, Row.Lower), ("flower_cart", 1, Row.Front)],
         [District.Downtown] = [("burn_mark", 2, Row.Lower), ("glass_shards", 3, Row.Lower), ("drag_blood", 2, Row.Lower), ("rubble_scatter", 1, Row.Lower)],
         [District.Medical] = [("drag_blood", 2, Row.Front), ("glass_shards", 1, Row.Front), ("acid_pool", 1, Row.Front), ("hospital_pylon", 1, Row.Back), ("oxygen_tanks", 1, Row.Front)],

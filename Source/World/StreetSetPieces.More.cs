@@ -2,14 +2,12 @@ namespace Markwardt.ZombieSurvival;
 
 public static partial class StreetSetPieces
 {
-    /// <summary>The fourth round tableaux, placed from their own seeded random after the older ones so nothing placed before moves: cookouts and trampolines, markets and food drives, a broken signal, a police line, a tow yard, a barrel camp, a construction pit, boat yards and a flooded underpass.</summary>
+    /// <summary>The fourth round tableaux, placed from their own seeded random after the older ones so nothing placed before moves: curb pickets, markets and food drives, a broken signal, a police line, a tow yard, a barrel camp, a construction pit, boat yards and a flooded underpass.</summary>
     private static readonly Dictionary<District, Piece[]> morePieces = new()
     {
         [District.Suburbs] =
         [
-            new("backyard cookout", [P("picnic_table", 0, Row.Front), P("bbq_grill", -50, Row.Front), P("lawn_chairs", 54, Row.Front), P("picket_fence", 0, Row.Back)]),
-            new("trampoline yard", [P("trampoline", -30, Row.Back), P("bicycle", 38, Row.Front), P("kid_toys", 82, Row.Front), P("picket_fence", -20, Row.Front)]),
-            new("scarecrow patch", [P("scarecrow", 0, Row.Back), P("hay_cart", 56, Row.Front), P("lawn_chairs", -52, Row.Front)]),
+            new("curb picket", [P("picket_fence", -34, Row.Back), P("picket_fence", 30, Row.Back), P("bicycle", 84, Row.Front), P("trash_can", -80, Row.Front)]),
         ],
         [District.Midtown] =
         [
@@ -50,22 +48,21 @@ public static partial class StreetSetPieces
         ],
         [District.OldTown] =
         [
-            new("scarecrow field", [P("scarecrow", 0, Row.Back), P("hay_cart", 52, Row.Front), P("scarecrow", -60, Row.Back)]),
             new("market row", [P("market_row", 0, Row.Back), P("flower_box", 84, Row.Front), P("sandwich_board", -80, Row.Front)]),
-            new("drive in ruin", [P("drive_in_sign", 0, Row.Back), P("car_sedan", -70, Row.Lower), P("burned_car", 70, Row.Lower)]),
+            new("old town jam", [P("car_sedan", -70, Row.Lower), P("burned_car", 70, Row.Lower), P("police_barrier", 0, Row.Upper)]),
         ],
     };
 
     private static readonly Dictionary<District, (string Id, int Count, Row Row)[]> moreExtras = new()
     {
-        [District.Suburbs] = [("lawn_chairs", 1, Row.Front), ("bbq_grill", 1, Row.Front)],
+        [District.Suburbs] = [],
         [District.Midtown] = [("tagged_fence", 1, Row.Back), ("fallen_cables", 1, Row.Front)],
         [District.Downtown] = [("fallen_cables", 1, Row.Lower)],
         [District.Medical] = [("food_drive", 1, Row.Back)],
         [District.Military] = [("barrel_camp", 1, Row.Front)],
         [District.Industrial] = [("fallen_cables", 1, Row.Front)],
         [District.Waterfront] = [("kayak_rack", 1, Row.Front), ("lifeboat", 1, Row.Front)],
-        [District.OldTown] = [("picnic_table", 1, Row.Front), ("scarecrow", 1, Row.Back)],
+        [District.OldTown] = [],
     };
 
     /// <summary>Places one or two fourth round set pieces of the district of a street and its single extra props, from a random of its own.</summary>

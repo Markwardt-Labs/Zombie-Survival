@@ -32,7 +32,7 @@ public sealed class BakeSaleEncounter : OneShotEncounter
             District.Suburbs => 3f,
             District.Midtown or District.OldTown => 2f,
             District.Downtown or District.Medical => 1f,
-            _ => 0.3f,
+            _ => 0f,
         };
 
     /// <inheritdoc />

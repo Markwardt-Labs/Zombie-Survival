@@ -72,8 +72,10 @@ public static partial class StreetContainers
         float end = zone.Kind == ZoneKind.Tunnel ? zone.Width - 160f : Math.Min(zone.Width - CityMap.Margin - 100f, zone.Id == 0 ? city.Manor.SpanX0 - 40f : zone.Width);
         int target = (int)MathF.Round((end - start) / 1000f * random.Range(DensityPerThousand.Low, DensityPerThousand.High));
         List<float> keepClear = zone.Gates.Where(g => g.Side.IsHorizontalEdge).Select(g => g.Position).ToList();
+        List<float> roadClear = zone.Gates.Where(g => g.Side.IsHorizontalEdge && g.Kind is GateKind.Alley or GateKind.SubwayEntrance or GateKind.StationStairs or GateKind.RubbleEdge or GateKind.Manhole or GateKind.LargeSewer or GateKind.Catacomb).Select(g => g.Position).ToList();
         keepClear.AddRange(city.Buildings.Where(b => b.Street == zone.Id && !b.IsManor).Select(b => b.DoorX));
-        keepClear.AddRange(city.Rubble.Where(r => r.Zone == zone.Id).SelectMany(r => new[] { r.X - 50f, r.X, r.X + 50f }));
+        IEnumerable<float> rubble = city.Rubble.Where(r => r.Zone == zone.Id).SelectMany(r => new[] { r.X - 50f, r.X, r.X + 50f });
+        keepClear.AddRange(rubble);
         Reach reach = new(zone);
         List<int> chosen = [];
         foreach ((string prop, int count) in Signature(zone))
@@ -97,7 +99,9 @@ public static partial class StreetContainers
             }
 
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
-            if (keepClear.Any(c => Math.Abs(c - prop.Position.X) < (def.Width / 2f) + 30f) || FindUse(zone, def, prop.Position, reach) is not { } use)
+            // A vehicle in the roadway is searched from the lane, so the doors of the buildings behind the sidewalk and the rubble heaps on the sidewalk do not matter to it, only the ways down and alleys do.
+            List<float> clear = zone.Kind == ZoneKind.Street && prop.Position.Y >= StreetPlacements.RoadTop ? roadClear : keepClear;
+            if (clear.Any(c => Math.Abs(c - prop.Position.X) < (def.Width / 2f) + 30f) || FindUse(zone, def, prop.Position, reach) is not { } use)
             {
                 continue;
             }
@@ -141,7 +145,7 @@ public static partial class StreetContainers
         }
     }
 
-    /// <summary>Places a dedicated prop on a sidewalk row or a tunnel edge where it fits and can be reached, and returns its index, or null.</summary>
+    /// <summary>Places a dedicated prop on a sidewalk row or a tunnel edge where it fits and can be reached, and returns its index, or null. After random tries fail it sweeps the street for a free spot, so a crowded street still gets its container.</summary>
     private static int? AddDedicated(ZoneInfo zone, string id, SeededRandom random, float start, float end, List<float> keepClear, Reach reach)
     {
         StreetPropDef def = StreetPropCatalog.Get(id);
@@ -149,32 +153,57 @@ public static partial class StreetContainers
         {
             float x = MathF.Round(random.Range(start + 40f, end - 40f));
             float y = MathF.Round(RowY(zone, random));
-            if (!Fits(zone, def, x, y, keepClear))
+            if (TryAddDedicated(zone, def, id, x, y, random, keepClear, reach) is { } index)
             {
-                continue;
+                return index;
             }
+        }
 
-            Rect2 foot = Colliders.Of(def, new Vector2(x, y));
-            if (def.Blocks)
-            {
-                zone.Blockers.Add(foot);
-            }
+        if (zone.Kind == ZoneKind.Tunnel)
+        {
+            return null;
+        }
 
-            if (FindUse(zone, def, new Vector2(x, y), reach) is null)
+        float[] rows = [CityMap.FloorTop + 19f, CityMap.FloorTop + 35f, CityMap.FloorTop + 40f];
+        for (float x = start + 40f; x < end - 40f; x += 12f)
+        {
+            foreach (float y in rows)
             {
-                if (def.Blocks)
+                if (TryAddDedicated(zone, def, id, MathF.Round(x), MathF.Round(y), random, keepClear, reach) is { } index)
                 {
-                    zone.Blockers.Remove(foot);
+                    return index;
                 }
-
-                continue;
             }
-
-            zone.StreetProps.Add(new StreetProp { Id = id, Position = new Vector2(x, y), Seed = random.Int(1, 1000000), Flip = random.Chance(0.5f) });
-            return zone.StreetProps.Count - 1;
         }
 
         return null;
+    }
+
+    private static int? TryAddDedicated(ZoneInfo zone, StreetPropDef def, string id, float x, float y, SeededRandom random, List<float> keepClear, Reach reach)
+    {
+        if (!Fits(zone, def, x, y, keepClear) || (zone.Kind == ZoneKind.Street && !StreetPropContext.Fits(zone, id, x)))
+        {
+            return null;
+        }
+
+        Rect2 foot = Colliders.Of(def, new Vector2(x, y));
+        if (def.Blocks)
+        {
+            zone.Blockers.Add(foot);
+        }
+
+        if (FindUse(zone, def, new Vector2(x, y), reach) is null)
+        {
+            if (def.Blocks)
+            {
+                zone.Blockers.Remove(foot);
+            }
+
+            return null;
+        }
+
+        zone.StreetProps.Add(new StreetProp { Id = id, Position = new Vector2(x, y), Seed = random.Int(1, 1000000), Flip = random.Chance(0.5f) });
+        return zone.StreetProps.Count - 1;
     }
 
     private static float RowY(ZoneInfo zone, SeededRandom random)

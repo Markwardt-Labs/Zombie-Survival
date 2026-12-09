@@ -34,7 +34,7 @@ public sealed class NightWatcherEncounter : OneShotEncounter
     protected override void Layout(EncounterPlan plan, SeededRandom random)
     {
         plan.Put("fire", 0, 0);
-        plan.Put("bench", -56, 8);
+        plan.Put("bench", -56, 2);
         plan.Put("watcher", 36, -6);
         plan.Spot("watcher", 10, 70, 24);
     }

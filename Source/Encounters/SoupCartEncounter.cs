@@ -27,7 +27,8 @@ public sealed class SoupCartEncounter : OneShotEncounter
         {
             District.Midtown or District.Downtown => 1.8f,
             District.Suburbs or District.OldTown => 1.2f,
-            _ => 0.5f,
+            District.Waterfront => 0.5f,
+            _ => 0f,
         };
 
     /// <inheritdoc />

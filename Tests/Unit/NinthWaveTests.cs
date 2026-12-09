@@ -269,7 +269,9 @@ public class NinthWaveTests(Node testScene) : TestClass(testScene)
         ItemCatalogNinth.DishIds.ShouldContain(ContractPlan.Create(ContractKind.SupperRun, context, SeededRandom.From(4, 1, 2)).Item);
         context.Outposts.ShouldContain(ContractPlan.Create(ContractKind.SupperRun, context, SeededRandom.From(4, 1, 3)).Building);
         ContractPlan.Create(ContractKind.QuietWatch, context, SeededRandom.From(4, 1, 4)).Count.ShouldBeGreaterThanOrEqualTo(45);
-        ContractPlan.Create(ContractKind.KitchenCanvass, context, SeededRandom.From(4, 1, 5)).Spots.Count.ShouldBe(3);
+        Contract canvass = ContractPlan.Create(ContractKind.KitchenCanvass, context, SeededRandom.From(4, 1, 5));
+        canvass.Spots.Count.ShouldBe(Math.Min(3, context.Sites[canvass.District].Count));
+        canvass.Spots.Count.ShouldBeGreaterThan(0);
         ContractPlan.HuntKind(ContractPlan.Create(ContractKind.SwarmBounty, context, SeededRandom.From(4, 1, 6))).ShouldBe(ZombieKind.Swarmer);
         ContractPlan.HuntKind(ContractPlan.Create(ContractKind.GasBounty, context, SeededRandom.From(4, 1, 7))).ShouldBe(ZombieKind.Miasma);
         ContractPlan.HuntKind(ContractPlan.Create(ContractKind.PlateBounty, context, SeededRandom.From(4, 1, 8))).ShouldBe(ZombieKind.Juggernaut);

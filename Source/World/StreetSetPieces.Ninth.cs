@@ -8,7 +8,7 @@ public static partial class StreetSetPieces
         [District.Suburbs] =
         [
             new("yard sale lane", [P("yard_signs", -70, Row.Front), P("moving_pile", -20, Row.Front), P("lawn_mower", 30, Row.Front), P("garden_gnomes", 76, Row.Front), P("plastic_tub", 128, Row.Front)]),
-            new("farm hand", [P("tractor", 0, Row.Lower), P("garden_gnomes", -86, Row.Back), P("yard_signs", 80, Row.Front)]),
+            new("for sale row", [P("yard_signs", -60, Row.Front), P("for_sale_sign", 0, Row.Front), P("yard_signs", 60, Row.Front)]),
         ],
         [District.Midtown] =
         [
@@ -50,14 +50,14 @@ public static partial class StreetSetPieces
     /// <summary>The single props round eight adds to every district, so each new prop is also met alone.</summary>
     private static readonly Dictionary<District, (string Id, int Count, Row Row)[]> ninthExtras = new()
     {
-        [District.Suburbs] = [("yard_signs", 2, Row.Front), ("lawn_mower", 1, Row.Front), ("garden_gnomes", 2, Row.Front), ("moving_pile", 1, Row.Front), ("plastic_tub", 1, Row.Front), ("golf_cart", 1, Row.Lower), ("tractor", 1, Row.Upper)],
+        [District.Suburbs] = [("yard_signs", 2, Row.Front), ("moving_pile", 1, Row.Front), ("plastic_tub", 1, Row.Front), ("golf_cart", 1, Row.Lower)],
         [District.Midtown] = [("bike_share_dock", 1, Row.Front), ("patio_heater", 2, Row.Back), ("cafe_rail", 1, Row.Back), ("vendor_umbrella", 1, Row.Front), ("signal_pole", 2, Row.Front), ("golf_cart", 1, Row.Lower)],
         [District.Downtown] = [("glass_bus_shelter", 1, Row.Back), ("planter_wall", 2, Row.Front), ("garage_gate", 1, Row.Back), ("transit_map_board", 1, Row.Front), ("steel_sculpture", 1, Row.Back), ("signal_pole", 1, Row.Front), ("police_cruiser_suv", 1, Row.Lower), ("police_van", 1, Row.Upper), ("flatbed_tow", 1, Row.Lower)],
         [District.Medical] = [("triage_sign", 2, Row.Front), ("oxygen_cart", 2, Row.Front), ("hazmat_bins", 1, Row.Front), ("decon_shower", 1, Row.Back), ("ambulance_canopy", 1, Row.Back), ("ambulance_boxy", 1, Row.Lower), ("paramedic_suv", 1, Row.Upper)],
         [District.Military] = [("hesco_gate", 1, Row.Back), ("ammo_stack", 2, Row.Front), ("field_tent_small", 2, Row.Back), ("barracks_sign", 1, Row.Front), ("armored_carrier", 1, Row.Lower), ("landing_marker", 1, Row.Lower), ("police_van", 1, Row.Upper)],
         [District.Industrial] = [("gantry_leg", 2, Row.Back), ("coil_rack", 1, Row.Back), ("tank_row", 1, Row.Back), ("torch_cart", 2, Row.Front), ("hopper_bin", 1, Row.Back), ("cement_mixer", 1, Row.Lower), ("stake_pickup", 1, Row.Upper), ("flatbed_tow", 1, Row.Lower)],
         [District.Waterfront] = [("harbor_crane", 1, Row.Back), ("anchor_display", 1, Row.Back), ("boil_pot", 1, Row.Front), ("cleat_pile", 2, Row.Front), ("harbor_bell", 1, Row.Back), ("golf_cart", 1, Row.Lower)],
-        [District.OldTown] = [("wellhead", 1, Row.Back), ("cannon_display", 1, Row.Back), ("clock_pillar", 1, Row.Back), ("lantern_stand", 2, Row.Front), ("stone_bench_row", 1, Row.Front), ("tractor", 1, Row.Upper)],
+        [District.OldTown] = [("wellhead", 1, Row.Back), ("cannon_display", 1, Row.Back), ("clock_pillar", 1, Row.Back), ("lantern_stand", 2, Row.Front), ("stone_bench_row", 1, Row.Front)],
     };
 
     private static readonly string[] swappableVehicles = ["car_sedan", "car_wreck", "car_van", "truck", "burned_car"];
@@ -65,14 +65,14 @@ public static partial class StreetSetPieces
     /// <summary>The look-alikes each district swaps its plain cars, vans and trucks for, so a street no longer shows one car after another.</summary>
     private static readonly Dictionary<District, string[]> vehiclePools = new()
     {
-        [District.Suburbs] = ["golf_cart", "pickup", "stake_pickup", "school_bus", "mail_truck", "paramedic_suv", "police_cruiser_suv", "tractor"],
+        [District.Suburbs] = ["golf_cart", "pickup", "stake_pickup", "school_bus", "mail_truck", "paramedic_suv", "police_cruiser_suv"],
         [District.Midtown] = ["taxi", "police_cruiser_suv", "golf_cart", "delivery_van", "box_truck", "paramedic_suv", "mail_truck", "pickup"],
         [District.Downtown] = ["police_cruiser_suv", "police_van", "flatbed_tow", "paramedic_suv", "ambulance_boxy", "stake_pickup", "cement_mixer", "taxi", "police_car", "tow_truck", "delivery_van", "overturned_car", "mail_truck", "box_truck", "school_bus", "fire_engine"],
         [District.Medical] = ["ambulance_boxy", "paramedic_suv", "ambulance", "police_van", "golf_cart"],
         [District.Military] = ["armored_carrier", "police_van", "stake_pickup", "army_truck", "army_jeep", "golf_cart"],
         [District.Industrial] = ["cement_mixer", "flatbed_tow", "stake_pickup", "box_truck", "dump_truck", "pickup", "tow_truck"],
         [District.Waterfront] = ["stake_pickup", "golf_cart", "pickup", "trailered_boat", "box_truck", "tow_truck"],
-        [District.OldTown] = ["tractor", "stake_pickup", "golf_cart", "taxi", "pickup"],
+        [District.OldTown] = ["stake_pickup", "taxi", "pickup"],
     };
 
     // Swaps about half of the plain vehicles of a street for the look-alikes of its district. The Downtown wreck jam is one blocker, so a vehicle in it is swapped for one that stays inside the jam.

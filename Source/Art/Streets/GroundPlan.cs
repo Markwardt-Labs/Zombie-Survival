@@ -283,7 +283,7 @@ public static class GroundPlan
             }
         }
 
-        if (district is District.Suburbs or District.OldTown && random.Chance(0.45f))
+        if (district is District.Suburbs or District.OldTown && random.Chance(0.08f))
         {
             marks.Add(new GroundMarkAt(GroundMark.ChalkHopscotch, X(), Walk(), false));
         }
@@ -418,7 +418,7 @@ public static class GroundPlan
             Add(puddle, X(), random.Chance(0.4f) ? baseY + (random.Chance(0.5f) ? 14f : 132f) : Road(), 70f, random.Chance(0.5f));
         }
 
-        if (district is District.Suburbs or District.Midtown or District.OldTown && random.Chance(0.2f))
+        if (district is District.Suburbs or District.OldTown or District.Waterfront && random.Chance(0.08f))
         {
             Add(GroundMark.FeatherScatter, X(), baseY + random.Range(10f, 130f), 30f, random.Chance(0.5f));
         }

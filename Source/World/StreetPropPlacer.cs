@@ -32,14 +32,14 @@ public static class StreetPropPlacer
     [
         "lamp_post", "street_sign", "stop_sign", "mailbox", "news_box", "phone_booth", "bus_stop", "newsstand", "porta_potty", "utility_box",
         "fence_chain", "bench", "bench", "bench_wood", "planter", "planter", "awning_table", "ladder_st", "street_vending", "trash_heap",
-        "flower_pots", "crate_pile", "fire_barrel", "graffiti_wall", "stall_abandoned", "tent", "scaffolding", "bicycle", "bike_rack", "boxes_st",
+        "flower_pots", "crate_pile", "fire_barrel", "graffiti_wall", "stall_abandoned", "scaffolding", "bicycle", "bike_rack", "boxes_st",
         "trash_bags", "trash_can", "trash_can", "hydrant", "mailbox", "bike_rack", "bench_wood", "planter", "hydrant",
     ];
 
     private static readonly string[] frontPool =
     [
         "hydrant", "trash_can", "trash_can", "parking_meter", "parking_meter", "bollard", "bollard", "bike_rack", "bicycle", "bicycle", "scooter",
-        "cart_street", "cart_street", "trash_bags", "trash_bags", "boxes_st", "suitcase_st", "stroller", "mattress_st", "fire_barrel", "barrels_st",
+        "cart_street", "cart_street", "trash_bags", "trash_bags", "boxes_st", "suitcase_st", "stroller", "fire_barrel", "barrels_st",
         "tire_pile", "pallets_st", "trash_can", "flower_pots", "cable_spool", "cone", "cone", "debris", "debris", "crate_pile", "bike_wreck", "planter",
         "bench_wood", "mailbox", "news_box",
     ];
@@ -61,6 +61,7 @@ public static class StreetPropPlacer
         new("bus", [new("bus_stop", 0, Row.Back), new("bench_wood", 84, Row.Back), new("trash_can", -56, Row.Front), new("street_sign", -70, Row.Back), new("parking_meter", 60, Row.Front)]),
         new("construction", [new("scaffolding", 0, Row.Back), new("barrels_st", 62, Row.Front), new("barricade_wood", 0, Row.RoadUpper), new("cone", -50, Row.Front), new("cone", 90, Row.Front), new("concrete_barrier", 100, Row.RoadUpper), new("road_sign", -70, Row.RoadUpper)]),
         new("bikes", [new("bike_rack", 0, Row.Front), new("bicycle", 8, Row.Back), new("bicycle", -30, Row.Back), new("scooter", 50, Row.Front), new("bike_wreck", -64, Row.Front)]),
+        new("rubbish", [new("trash_heap", 0, Row.Back), new("trash_bags", 54, Row.Front), new("boxes_st", -48, Row.Front), new("cart_street", 90, Row.Front), new("debris", -100, Row.Front)]),
         new("junk", [new("trash_heap", 0, Row.Back), new("trash_bags", 54, Row.Front), new("boxes_st", -48, Row.Front), new("cart_street", 90, Row.Front), new("mattress_st", -100, Row.Front)]),
         new("roadblock", [new("truck", 0, Row.RoadUpper), new("barricade_sandbags", 112, Row.RoadUpper), new("cone", -90, Row.RoadUpper), new("concrete_barrier", 0, Row.RoadLower), new("debris", 100, Row.RoadLower)]),
         new("shops", [new("newsstand", 0, Row.Back), new("street_vending", 56, Row.Back), new("trash_can", 20, Row.Front), new("flower_pots", -54, Row.Front), new("bench", 110, Row.Front)]),
@@ -75,7 +76,7 @@ public static class StreetPropPlacer
     public static IEnumerable<string> Ids()
         => backPool.Concat(frontPool).Concat(roadPool).Concat(decalPool).Concat(clusters.SelectMany(c => c.Pieces.Select(p => p.Id))).Concat(DistrictStyles.Ids()).Distinct();
 
-    /// <summary>Gets the pools and clusters of an ordinary (suburb or midtown) street, so tests can check them like a district style.</summary>
+    /// <summary>Gets the pools and clusters of an ordinary midtown street, so tests can check them like a district style.</summary>
     public static StreetStyle Standard { get; } = new() { Back = backPool, Front = frontPool, Road = roadPool, Decals = decalPool, Clusters = clusters };
 
     /// <summary>Returns the standard clusters with the given names.</summary>
@@ -170,7 +171,7 @@ public static class StreetPropPlacer
             return false;
         }
 
-        if (!StreetPlacements.Allows(def.Placement, row))
+        if (!StreetPlacements.Allows(def.Placement, row) || !StreetPropContext.Fits(street, id, x))
         {
             return false;
         }

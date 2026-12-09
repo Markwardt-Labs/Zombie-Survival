@@ -65,7 +65,7 @@ public sealed partial class FoundEncounter : OneShotEncounter
 
     /// <inheritdoc />
     public override float Weight(District district)
-        => weight(district) * scale;
+        => StreetPropContext.Allows(prop, district) && StreetPropContext.Allows(extra, district) ? weight(district) * scale : 0f;
 
     /// <inheritdoc />
     public override EncounterPicture Draw(EncounterPlan plan, EncounterState state)
@@ -147,7 +147,7 @@ public sealed partial class FoundEncounter : OneShotEncounter
 
             return found;
         });
-        yield return new FoundEncounter(EncounterKind.KidsFort, "Kids' fort", "tent_dome", "crate_pile", 30, d => d switch { District.Suburbs => 2.4f, District.Midtown => 1f, _ => 0.3f }, "Hold to crawl in and look", 2.5f, [], (plan, random) =>
+        yield return new FoundEncounter(EncounterKind.KidsFort, "Kids' fort", "tent_dome", "crate_pile", 30, d => d switch { District.Suburbs => 2.4f, District.Midtown => 1f, _ => 0f }, "Hold to crawl in and look", 2.5f, [], (plan, random) =>
         {
             List<(string Id, int Count)> found = [("slingstone", random.Int(6, 13)), ("bar", random.Int(1, 3)), ("firecracker", random.Int(0, 2) + 1)];
             if (random.Chance(0.3f))

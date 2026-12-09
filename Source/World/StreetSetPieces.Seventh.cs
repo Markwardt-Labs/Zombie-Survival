@@ -43,7 +43,7 @@ public static partial class StreetSetPieces
     /// <summary>The single props the sixth round adds to every district, so each new prop is also met alone.</summary>
     private static readonly Dictionary<District, (string Id, int Count, Row Row)[]> seventhExtras = new()
     {
-        [District.Suburbs] = [("basketball_hoop", 1, Row.Front), ("garden_shed", 1, Row.Back), ("clothesline_yard", 1, Row.Back)],
+        [District.Suburbs] = [("basketball_hoop", 1, Row.Front)],
         [District.Midtown] = [("coffee_cart", 1, Row.Front), ("art_sculpture", 1, Row.Back), ("bike_rack_full", 1, Row.Front), ("notice_post", 1, Row.Front)],
         [District.Downtown] = [("steam_stack", 1, Row.Back), ("stock_ticker", 1, Row.Back), ("limo_wreck", 1, Row.Lower), ("art_sculpture", 1, Row.Back)],
         [District.Medical] = [("defib_post", 1, Row.Front), ("biohazard_bins", 1, Row.Front), ("triage_board", 1, Row.Back)],

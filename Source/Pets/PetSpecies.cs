@@ -44,6 +44,12 @@ public enum PetSpecies : byte
 
     /// <summary>A duckling.</summary>
     Duckling,
+
+    /// <summary>A hedgehog, found in gardens and on lawns.</summary>
+    Hedgehog,
+
+    /// <summary>A mouse, kept by someone in a room.</summary>
+    Mouse,
 }
 
 /// <summary>The family a pet moves like.</summary>

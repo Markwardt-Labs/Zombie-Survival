@@ -144,6 +144,7 @@ public sealed class CraftingPage(MenuContext context) : MenuPage(context)
         button.ExpandIcon = false;
         button.Alignment = HorizontalAlignment.Left;
         button.ClipText = true;
+        button.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         button.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         button.AddThemeConstantOverride("icon_max_width", 20);
         button.AddThemeColorOverride("font_color", entry.State switch { CraftState.Ready => MenuTheme.Text, CraftState.Missing => MenuTheme.Warn, _ => MenuTheme.Faint });
@@ -173,6 +174,7 @@ public sealed class CraftingPage(MenuContext context) : MenuPage(context)
         Label name = UiKit.Label(entry.Recipe.Count > 1 ? $"{entry.Output.Name} x{entry.Recipe.Count}" : entry.Output.Name, 15, MenuTheme.Brass, true);
         name.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         name.ClipText = true;
+        name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         title.AddChild(name);
         box.AddChild(title);
         box.AddChild(MenuTheme.Paragraph(entry.Output.Description, 11, MenuTheme.Text));
@@ -184,6 +186,7 @@ public sealed class CraftingPage(MenuContext context) : MenuPage(context)
             Label label = UiKit.Label(line.Name, 12, line.Enough ? MenuTheme.Text : MenuTheme.Muted);
             label.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             label.ClipText = true;
+            label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
             row.AddChild(label);
             row.AddChild(UiKit.Label($"{line.Have} / {line.Need}", 12, line.Enough ? MenuTheme.Good : MenuTheme.Blood, false, HorizontalAlignment.Right));
             box.AddChild(row);

@@ -65,14 +65,14 @@ public static partial class StreetSetPieces
     /// <summary>The look-alikes each district swaps its plain cars, vans and trucks for, so a street no longer shows one car after another.</summary>
     private static readonly Dictionary<District, string[]> vehiclePools = new()
     {
-        [District.Suburbs] = ["golf_cart", "pickup", "stake_pickup", "school_bus", "mail_truck", "paramedic_suv", "police_cruiser_suv"],
-        [District.Midtown] = ["taxi", "police_cruiser_suv", "golf_cart", "delivery_van", "box_truck", "paramedic_suv", "mail_truck", "pickup"],
-        [District.Downtown] = ["police_cruiser_suv", "police_van", "flatbed_tow", "paramedic_suv", "ambulance_boxy", "stake_pickup", "cement_mixer", "taxi", "police_car", "tow_truck", "delivery_van", "overturned_car", "mail_truck", "box_truck", "school_bus", "fire_engine"],
-        [District.Medical] = ["ambulance_boxy", "paramedic_suv", "ambulance", "police_van", "golf_cart"],
+        [District.Suburbs] = ["golf_cart", "pickup", "stake_pickup", "school_bus", "mail_truck", "paramedic_suv", "police_cruiser_suv", "station_wagon", "camper_pickup"],
+        [District.Midtown] = ["taxi", "police_cruiser_suv", "golf_cart", "delivery_van", "box_truck", "paramedic_suv", "mail_truck", "pickup", "station_wagon", "hearse", "shuttle_minibus", "street_sweeper"],
+        [District.Downtown] = ["police_cruiser_suv", "police_van", "flatbed_tow", "paramedic_suv", "ambulance_boxy", "stake_pickup", "cement_mixer", "taxi", "police_car", "tow_truck", "delivery_van", "overturned_car", "mail_truck", "box_truck", "school_bus", "fire_engine", "hearse", "shuttle_minibus", "street_sweeper"],
+        [District.Medical] = ["ambulance_boxy", "paramedic_suv", "ambulance", "police_van", "golf_cart", "shuttle_minibus"],
         [District.Military] = ["armored_carrier", "police_van", "stake_pickup", "army_truck", "army_jeep", "golf_cart"],
-        [District.Industrial] = ["cement_mixer", "flatbed_tow", "stake_pickup", "box_truck", "dump_truck", "pickup", "tow_truck"],
-        [District.Waterfront] = ["stake_pickup", "golf_cart", "pickup", "trailered_boat", "box_truck", "tow_truck"],
-        [District.OldTown] = ["stake_pickup", "taxi", "pickup"],
+        [District.Industrial] = ["cement_mixer", "flatbed_tow", "stake_pickup", "box_truck", "dump_truck", "pickup", "tow_truck", "reefer_truck", "street_sweeper"],
+        [District.Waterfront] = ["stake_pickup", "golf_cart", "pickup", "trailered_boat", "box_truck", "tow_truck", "reefer_truck", "camper_pickup"],
+        [District.OldTown] = ["stake_pickup", "taxi", "pickup", "hearse"],
     };
 
     // Swaps about half of the plain vehicles of a street for the look-alikes of its district. The Downtown wreck jam is one blocker, so a vehicle in it is swapped for one that stays inside the jam.

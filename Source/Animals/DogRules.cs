@@ -158,6 +158,10 @@ public static class DogRules
         return later.Chance(0.3f) ? 5 + later.Int(0, DogArt.Coats - 5) : SeededRandom.From(id, 8002).Int(0, 5);
     }
 
+    /// <summary>Returns the build of a dog (ear shape, tail, snout and body, see <see cref="DogArt.Traits"/>) from its id, from a stream of its own so every other draw of the dog stays as it was.</summary>
+    public static int TraitFor(int id)
+        => SeededRandom.From(id, 8007).Int(0, DogArt.Traits);
+
     /// <summary>Returns the name a stray gets, from its seed.</summary>
     public static string NameFor(int seed)
         => names[SeededRandom.From(seed, 8002).Int(0, names.Length)];

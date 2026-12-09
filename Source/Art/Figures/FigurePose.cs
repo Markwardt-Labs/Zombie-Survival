@@ -49,6 +49,9 @@ internal sealed record FigurePose
 
     public float HairSwing { get; init; }
 
+    /// <summary>Gets the small prop held or laid on the figure by a calm idle pose: 1 a book, 2 a book with a page turning, 3 a writing board, 4 a blanket over a sleeper, 0 none.</summary>
+    public int Prop { get; init; }
+
     public static FigurePose Lerp(FigurePose a, FigurePose b, float t)
     {
         float L(float x, float y) => FigureMath.Lerp(x, y, t);
@@ -78,6 +81,7 @@ internal sealed record FigurePose
             Pain = L(a.Pain, b.Pain),
             Claw = L(a.Claw, b.Claw),
             HairSwing = L(a.HairSwing, b.HairSwing),
+            Prop = t < 0.5f ? a.Prop : b.Prop,
         };
     }
 }

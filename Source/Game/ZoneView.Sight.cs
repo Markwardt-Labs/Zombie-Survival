@@ -200,6 +200,18 @@ public sealed partial class ZoneView
     }
 
     /// <summary>Ties a piece of a partition wall or its door to the two rooms of its doorway, so it is shown while either one is seen.</summary>
+    /// <summary>Binds the leaf of an open door to the room it swings into only, so it is not drawn floating over the black of a room that is out of sight.</summary>
+    private void BindDoorLeaf(Node2D node, int doorway, int swing)
+    {
+        if (sight == null)
+        {
+            return;
+        }
+
+        int room = swing < 0 ? sight.FirstSide(doorway) : sight.SecondSide(doorway);
+        sightItems.Add(room < 0 ? new SightItem(node, sight.FirstSide(doorway), sight.SecondSide(doorway), null) : new SightItem(node, room, room, null));
+    }
+
     private void BindDoorway(Node2D node, int doorway)
     {
         if (sight != null)

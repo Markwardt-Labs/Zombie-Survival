@@ -20,6 +20,10 @@ public partial class GameWorld : INpcWorld
 
     private float npcSnapshotTimer;
 
+    /// <summary>Returns whether a zombie that can hunt is within a range of a point in a zone; calm people drop their idle poses for it.</summary>
+    public bool ZombieNearPost(int zone, Vector2 position, float range)
+        => ZombieList(zone).Any(z => z.Targetable && z.Position.DistanceTo(position) < range);
+
     IReadOnlyList<IThreatSource> INpcWorld.Threats(int zone)
         => ZombieList(zone);
 

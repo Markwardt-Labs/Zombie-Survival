@@ -70,13 +70,14 @@ public sealed partial class PlayerActor
 
         float side = sprite.FacingRight ? 1f : -1f;
         float height = sprite.BodyHeight;
+        bool raised = FieldUseLook.Raised(workTool);
         bool eating = workTool is CrewTool.Plate or CrewTool.RawPlate;
-        CrewPose pose = workTool is CrewTool.Hammer or CrewTool.Wrench ? CrewPose.Hammer : eating ? CrewPose.Eat : CrewPose.Stir;
+        CrewPose pose = FieldUseLook.Swing(workTool);
         workPivot.Visible = workLeft > 0f;
         float lift = eating ? MathF.Round(MathF.Max(0f, MathF.Sin(workClock * 3.2f) * 5f)) : 0f;
-        workPivot.Position = new Vector2(MathF.Round(side * (eating ? 6f : 7f)), -MathF.Round(height * (eating ? 0.52f : 0.4f)) - lift);
+        workPivot.Position = new Vector2(MathF.Round(side * (raised ? FieldUseLook.Reach(workTool) : 7f)), -MathF.Round(height * (raised ? FieldUseLook.Height(workTool) : 0.4f)) - lift);
         workPivot.Scale = new Vector2(side, 1f);
-        workPivot.Rotation = eating ? 0f : side * BaseCrewRules.Swing(pose, workClock);
+        workPivot.Rotation = raised ? 0f : side * BaseCrewRules.Swing(pose, workClock);
         if (workSparks != null)
         {
             workSparks.Position = new Vector2(MathF.Round(side * 14f), -MathF.Round(height * 0.2f));

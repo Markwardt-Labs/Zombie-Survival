@@ -317,7 +317,9 @@ public sealed partial class MenuShell : Control
         VBoxContainer left = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         left.AddThemeConstantOverride("separation", -2);
         district.ClipText = true;
+        district.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         place.ClipText = true;
+        place.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         left.AddChild(district);
         left.AddChild(place);
         row.AddChild(left);
@@ -436,7 +438,12 @@ public sealed partial class MenuShell : Control
         content.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Auto };
         scroll.SetAnchorsPreset(LayoutPreset.FullRect);
-        scroll.AddChild(content);
+
+        // A little room on the right so values and buttons do not sit against the scroll bar.
+        MarginContainer inset = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+        inset.AddThemeConstantOverride("margin_right", 8);
+        inset.AddChild(content);
+        scroll.AddChild(inset);
         holder.AddChild(scroll);
         shellScroll = scroll;
         int restore = shellScrollValue;

@@ -63,6 +63,7 @@ public partial class GameWorld
         GrantXp(SkillKind.Mechanics, SkillRules.MendXp);
         Local.Bag.TakeOne(slot);
         PlaySound(kit is "quickpatch" ? "taperip" : "repair", Local.Position, Local.Zone, 0.7f);
+        Local.StartWork(FieldUseLook.RepairKit, FieldUseLook.KitSeconds, false);
         BagChanged();
     }
 
@@ -93,6 +94,7 @@ public partial class GameWorld
 
         Local.Bag.TakeOne(slot);
         PlaySound("repair", Local.Position, Local.Zone, 0.6f);
+        Local.StartWork(FieldUseLook.PatchKit, FieldUseLook.KitSeconds, false);
         BagChanged();
     }
 
@@ -129,6 +131,7 @@ public partial class GameWorld
         }
 
         PlaySound("binoculars", Local.Position, Local.Zone, 0.5f);
+        Local.StartWork(CrewTool.Binoculars, FieldUseLook.HeldSeconds, false);
         LocalSay(FieldRules.Scan(west, east));
     }
 
@@ -137,6 +140,7 @@ public partial class GameWorld
         LocationInfo? target = Tracked is { } id ? KnownInfo(id) : null;
         float? angle = target != null ? CampaignState.Bearing(City.ZonePoint(Local.Zone, Local.Position.X), target.Point) : null;
         PlaySound("click", Local.Position, Local.Zone, 0.5f);
+        Local.StartWork(CrewTool.Compass, FieldUseLook.HeldSeconds, false);
         LocalSay(FieldRules.Reading(angle, target?.Name));
     }
 

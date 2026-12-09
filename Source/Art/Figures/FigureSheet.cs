@@ -62,13 +62,13 @@ public sealed class FigureSheet
     }
 
     /// <summary>Paints and uploads a sheet on the calling thread, which must be the main one.</summary>
-    public static FigureSheet Build(FigureLook look, FigureWeapon weapon)
-        => Paint(look, weapon).Upload();
+    public static FigureSheet Build(FigureLook look, FigureWeapon weapon, WeaponLook? weaponLook = null)
+        => Paint(look, weapon, weaponLook).Upload();
 
     /// <summary>Paints every frame to plain images without touching a texture, so it can run on a worker thread. <see cref="Painted.Upload"/> turns the result into textures on the main thread.</summary>
-    public static Painted Paint(FigureLook look, FigureWeapon weapon)
+    public static Painted Paint(FigureLook look, FigureWeapon weapon, WeaponLook? weaponLook = null)
     {
-        FigureRenderer renderer = new(look, weapon);
+        FigureRenderer renderer = new(look, weapon, weaponLook);
         FigureWeapon held = look.Kind == FigureKind.Survivor ? weapon : FigureWeapon.None;
         Image[] Frames(FigurePose[] poses, bool swoosh = false, int settle = -1)
         {
@@ -88,6 +88,23 @@ public sealed class FigureSheet
             Frames(FigureAnimator.Die(look.Kind, held), false, 4),
             survivor ? Frames(FigureAnimator.Sprint(look.Kind, held)) : walk,
             survivor ? Frames(FigureAnimator.Search(look.Kind, held)) : idle);
+    }
+
+    /// <summary>Paints the calm idle poses of a survivor, indexed by <see cref="NpcIdlePose"/>; the none and pace entries are empty. It can run on a worker thread.</summary>
+    public static Image[][] PaintIdles(FigureLook look)
+    {
+        FigureLook survivor = look with { Kind = FigureKind.Survivor };
+        FigureRenderer plain = new(survivor, FigureWeapon.None);
+        FigureRenderer hammer = new(survivor, FigureWeapon.Crowbar, WeaponLooks.Of("hammer"));
+        Image[][] set = new Image[Enum.GetValues<NpcIdlePose>().Length][];
+        foreach (NpcIdlePose pose in Enum.GetValues<NpcIdlePose>())
+        {
+            WorkerPool.Art.Check();
+            FigureRenderer renderer = pose == NpcIdlePose.Hammer ? hammer : plain;
+            set[(int)pose] = [.. FigureAnimator.IdlePose(pose).Select(p => Settled(renderer, p, null, false).ToImage())];
+        }
+
+        return set;
     }
 
     /// <summary>The frames of a sheet as images, before they are uploaded as textures.</summary>

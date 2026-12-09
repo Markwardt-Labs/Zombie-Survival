@@ -57,9 +57,13 @@ public sealed partial class ZoneView
         }
     }
 
+    /// <summary>Gets how far below the foot of a burning barrel the position of its fire is put, so the flame starts at the rim of the barrel.</summary>
+    public static readonly float BarrelFireDrop = -1f;
+
     private void AddBarrelFire(StreetChunk chunk, Node2D items, StreetProp prop)
     {
-        FireLight fire = AddFire(items, prop.Position + new Vector2(0, -12), 140f, 1f, false, prop.Seed);
+        // The flame of a fire starts 22 px above its position, so this puts it on the rim of the barrel instead of floating above the painted fire.
+        FireLight fire = AddFire(items, prop.Position + new Vector2(0, BarrelFireDrop), 140f, 1f, false, prop.Seed);
         chunk.Fires.Add(fire);
     }
 

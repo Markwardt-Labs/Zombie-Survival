@@ -9,6 +9,10 @@ public static class ArtLibrary
     public static WorkerPool Workers => WorkerPool.Art;
 
     private static readonly Dictionary<string, FigureFrames> figures = [];
+    private static readonly Queue<string> weaponSheets = new();
+
+    /// <summary>How many survivor sheets with an item's own weapon look stay cached; older ones are painted again when asked for.</summary>
+    public static readonly int MaxWeaponSheets = 40;
 
     private static readonly ConcurrentDictionary<string, Lazy<FacadeInfo>> facades = [];
 
@@ -118,22 +122,22 @@ public static class ArtLibrary
     }
 
     /// <summary>Returns the frames of a survivor, uploading them when they were painted in the background.</summary>
-    public static FigureFrames Survivor(SurvivorLook look, WeaponStyle weapon)
+    public static FigureFrames Survivor(SurvivorLook look, WeaponStyle weapon, int weaponCode = 0)
     {
-        (string key, Func<FigureSheet.Painted> paint) = SurvivorArt(look, weapon);
+        (string key, Func<FigureSheet.Painted> paint) = SurvivorArt(look, weapon, weaponCode);
         return Figure(key, paint);
     }
 
     /// <summary>Starts painting the frames of a survivor in the background.</summary>
-    public static void PrepareSurvivor(SurvivorLook look, WeaponStyle weapon)
+    public static void PrepareSurvivor(SurvivorLook look, WeaponStyle weapon, int weaponCode = 0)
     {
-        (string key, Func<FigureSheet.Painted> paint) = SurvivorArt(look, weapon);
+        (string key, Func<FigureSheet.Painted> paint) = SurvivorArt(look, weapon, weaponCode);
         PrepareFigure(key, paint);
     }
 
     /// <summary>Returns whether <see cref="Survivor"/> is cheap now: the frames are built or painted and waiting for upload.</summary>
-    public static bool SurvivorReady(SurvivorLook look, WeaponStyle weapon)
-        => FigureReady(SurvivorArt(look, weapon).Key);
+    public static bool SurvivorReady(SurvivorLook look, WeaponStyle weapon, int weaponCode = 0)
+        => FigureReady(SurvivorArt(look, weapon, weaponCode).Key);
 
     /// <summary>Returns the frames of a zombie, uploading them when they were painted in the background.</summary>
     public static FigureFrames Zombie(ZombieKind kind, int variant)
@@ -368,20 +372,32 @@ public static class ArtLibrary
     private static (string Key, Func<PixelCanvas> Paint) ShadowArt(int width)
         => ($"sh{width}", () => InteriorArt.Shadow(width));
 
-    private static (string Key, Func<FigureSheet.Painted> Paint) SurvivorArt(SurvivorLook look, WeaponStyle weapon)
-        => ($"s{look.Encode()}:{weapon}", () =>
+    /// <summary>Returns the figure look that paints a survivor look.</summary>
+    internal static FigureLook FigureOf(SurvivorLook look)
+        => FigureLook.Survivor(
+            SurvivorLook.Shirts[look.Shirt % SurvivorLook.Shirts.Length],
+            SurvivorLook.Pants[look.Pant % SurvivorLook.Pants.Length],
+            look.HairStyle,
+            SurvivorLook.HairColors[look.HairColor % SurvivorLook.HairColors.Length],
+            SurvivorLook.Skins[look.Skin % SurvivorLook.Skins.Length],
+            look.Female) with
+        { Headwear = look.Headwear, Accessory = look.Accessory, Helmet = look.Helmet, Vest = look.Vest, Pack = look.Pack, Beard = look.Beard, Build = look.Build, Seed = look.Shirt * 31 + look.Pant };
+
+    private static (string Key, Func<FigureSheet.Painted> Paint) SurvivorArt(SurvivorLook look, WeaponStyle weapon, int weaponCode = 0)
+    {
+        WeaponLook? held = weapon == WeaponStyle.None ? null : WeaponLooks.Get(weaponCode);
+        if (held is not null && held.Style != weapon)
         {
-            FigureLook figure = FigureLook.Survivor(
-                SurvivorLook.Shirts[look.Shirt % SurvivorLook.Shirts.Length],
-                SurvivorLook.Pants[look.Pant % SurvivorLook.Pants.Length],
-                look.HairStyle,
-                SurvivorLook.HairColors[look.HairColor % SurvivorLook.HairColors.Length],
-                SurvivorLook.Skins[look.Skin % SurvivorLook.Skins.Length],
-                look.Female) with
-            { Headwear = look.Headwear, Accessory = look.Accessory, Helmet = look.Helmet, Vest = look.Vest, Pack = look.Pack, Beard = look.Beard, Seed = look.Shirt * 31 + look.Pant };
-            return Traced($"art survivor {weapon}", () => FigureSheet.Paint(figure, Enum.Parse<FigureWeapon>(weapon.ToString())));
+            held = null;
         }
-    );
+
+        return ($"s{look.Encode()}:{weapon}{(held is null ? string.Empty : $":w{held.Code}")}", () =>
+        {
+            FigureLook figure = FigureOf(look);
+            return Traced($"art survivor {weapon}", () => FigureSheet.Paint(figure, Enum.Parse<FigureWeapon>(weapon.ToString()), held));
+        }
+        );
+    }
 
     private static (string Key, Func<FigureSheet.Painted> Paint) ZombieArt(ZombieKind kind, int variant)
         => ($"z{kind}:{variant}", () =>
@@ -442,6 +458,15 @@ public static class ArtLibrary
         }
 
         figures[key] = frames;
+        if (key.Contains(":w", StringComparison.Ordinal) && key.StartsWith('s'))
+        {
+            weaponSheets.Enqueue(key);
+            while (weaponSheets.Count > MaxWeaponSheets)
+            {
+                figures.Remove(weaponSheets.Dequeue());
+            }
+        }
+
         return frames;
     }
 

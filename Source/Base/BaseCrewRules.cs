@@ -69,6 +69,15 @@ public enum CrewTool : byte
 
     /// <summary>A bowl of something raw: pale and cold, such as eggs or bacon.</summary>
     RawPlate = 11,
+
+    /// <summary>A pair of binoculars lifted to the eyes.</summary>
+    Binoculars = 12,
+
+    /// <summary>A folded map or note held up to read.</summary>
+    Paper = 13,
+
+    /// <summary>A small brass compass held in the palm.</summary>
+    Compass = 14,
 }
 
 /// <summary>The pure rules of what the crew of the base do with their hands: the pose and tool of each activity, the beat of a swing, the short patrol of a guard by day and the meal hours. Cosmetic only; derived from the routine and the clock, which every peer holds.</summary>

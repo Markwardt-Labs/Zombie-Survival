@@ -72,3 +72,7 @@ In the base rooms friends stand a gap apart facing each other and leaning in, ri
 ## Wardens and base state
 
 `WardenPatrolRules` and `WardenActor` put one warden figure on patrol in the base street from warden rank 3 and two from rank 4 (two on every inspection day, holding a board). Farm and project deposits go straight into the base storage with no pop or icon. `ProjectStage.Of` gives the five visible stages (hidden, staked, stocked, built, working) of a project for the base art.
+
+## People variety (round eleven)
+
+`PeopleOutfits` holds twenty complete civilians (an old fisherman, a knitting granny, skater and varsity teens, a patient, a farmer, a lumberjack, a monk, a sundress, a deckhand, a skier, a surgical nurse, a canteen worker, a birthday kid, a widow, a tall watchman, a busker, a baker's helper, a sailor and a colonel). Elders are stooped (`SurvivorLook.Build` 4, grey hair), teens small (5). `SurvivorLook.Build` is appended last to the saved look and reaches `FigureRenderer` for survivors as it always did for zombies. `PeopleOutfits.Vary` dresses about one stranger or recruitable survivor in five from the list, from a stream of its own. Garments 41 to 51 (fisherman's sweater, denim jacket, hospital gown, overalls, slicker, flannel, habit, varsity jacket, sundress, puffer, shawl) and hats 27 to 32 (bobble hat, bucket hat, sailor's cap, hair net, surgical cap, paper crown) are drawn in `FigureRenderer.Eleventh`. No two place residents (keepers and hands) share a look (`EleventhPeopleTests`).

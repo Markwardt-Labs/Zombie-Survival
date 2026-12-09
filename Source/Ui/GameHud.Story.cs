@@ -49,6 +49,7 @@ public partial class GameHud
             }, 0, 20);
             button.Alignment = HorizontalAlignment.Left;
             button.ClipText = true;
+            button.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
             MenuTheme.Selected(button, picked?.Id == id);
             list.AddChild(button);
         }

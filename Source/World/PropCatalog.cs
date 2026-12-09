@@ -113,6 +113,7 @@ public static partial class PropCatalog
         list.AddRange(Eighth());
         list.AddRange(Ninth());
         list.AddRange(Tenth());
+        list.AddRange(Eleventh());
         list.AddRange(Homes());
         return list.ToDictionary(p => p.Id);
     }

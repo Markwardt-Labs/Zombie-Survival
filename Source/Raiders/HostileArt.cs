@@ -103,8 +103,9 @@ public static class HostileArt
     public static FigureSheet.Painted Paint(HostileKind kind, int variant, District? district = null, int worn = 0)
     {
         int wrapped = Wrap(variant);
-        WeaponStyle style = ItemCatalog.Get(HostileStats.WeaponItem(kind, wrapped)).Style;
-        return FigureSheet.Paint(Look(kind, wrapped, district, worn), Enum.Parse<FigureWeapon>(style.ToString()));
+        string item = HostileStats.WeaponItem(kind, wrapped);
+        WeaponStyle style = ItemCatalog.Get(item).Style;
+        return FigureSheet.Paint(Look(kind, wrapped, district, worn), Enum.Parse<FigureWeapon>(style.ToString()), WeaponLooks.Of(item));
     }
 
     /// <summary>Returns the key the frames of a hostile are cached under.</summary>

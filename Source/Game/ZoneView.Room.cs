@@ -154,7 +154,9 @@ public sealed partial class ZoneView
         DoorState door = world.Door(doorway.DoorId);
         float back = doorway.Y - doorway.HalfWidth;
         AddPiece(new DoorFace(door, doorway.HalfWidth * 2f, doorway.DoorId) { Position = new Vector2(doorway.X, doorway.Y + doorway.HalfWidth) }, index);
-        AddPiece(new DoorLeaf(door, doorway.Swing, doorway.DoorId) { Position = new Vector2(doorway.X, back + DoorFace.FootOffset) }, index);
+        DoorLeaf leaf = new(door, doorway.Swing, doorway.DoorId) { Position = new Vector2(doorway.X, back + DoorFace.FootOffset) };
+        Entities.AddChild(leaf);
+        BindDoorLeaf(leaf, index, doorway.Swing);
     }
 
     private void AddCrossWall(Doorway doorway, int index)

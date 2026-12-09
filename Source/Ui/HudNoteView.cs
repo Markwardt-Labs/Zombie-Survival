@@ -21,6 +21,7 @@ public sealed partial class HudNoteView : PanelContainer
         VBoxContainer text = new() { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill };
         text.AddThemeConstantOverride("separation", -2);
         title.ClipText = true;
+        title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         text.AddChild(caption);
         text.AddChild(title);
         line.AddChild(text);

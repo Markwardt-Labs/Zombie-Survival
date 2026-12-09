@@ -32,4 +32,7 @@ public enum AmbienceLayer
 
     /// <summary>Rain on the roof, heard from inside a building during a storm.</summary>
     RoofRain,
+
+    /// <summary>Lapping water, the knock of hulls and the creak of ropes along the waterfront.</summary>
+    Harbor,
 }

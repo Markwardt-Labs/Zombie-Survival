@@ -153,6 +153,7 @@ public sealed class InventoryPage(MenuContext context) : MenuPage(context)
         VBoxContainer names = Stack(0);
         Label name = UiKit.Label(def.Name, 15, MenuTheme.Brass, true);
         name.ClipText = true;
+        name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         names.AddChild(name);
         HBoxContainer badges = Row(3);
         badges.AddChild(MenuTheme.Badge(KindName(def), MenuTheme.CategoryColor(def.Kind)));

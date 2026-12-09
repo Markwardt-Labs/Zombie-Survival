@@ -95,6 +95,7 @@ public static class MechanicVisuals
         SocialEntries(list);
         ProgressEntries(list);
         NewSystemsEntries(list);
+        AuditTwoEntries(list);
         return list;
     }
 
@@ -117,7 +118,9 @@ public static class MechanicVisuals
         list.Add(Vis(a, "char.search.clip", "Searching", "Crouched search clip while holding E", 'A', "FigureAnimator"));
         list.Add(Vis(a, "char.stamina", "Stamina and winded", "Bent over with breath puffs while the sprint gate is closed", 'A', "FigureTells,FigureTellRules"));
         list.Add(Vis(a, "char.armor.look", "Distinct armor pieces", "Every helmet and body armor id has its own look on the figure, from bike helmet to riot gear", 'B', "ArmorRules,FigureRenderer,SurvivorLook"));
-        list.Add(Vis(a, "char.weapon.remote", "Other players' weapons", "The held weapon style travels in the player snapshot and is drawn on remote players", 'A', "PlayerActor"));
+        list.Add(Vis(a, "char.weapon.remote", "Other players' weapons", "The held weapon style and the weapon code travel in the player snapshot and are drawn on remote players, look and all", 'A', "PlayerActor"));
+        list.Add(Vis(a, "char.weapon.look", "Every weapon looks its own", "Each of the ninety odd weapon items has its own colours (taken from its item icon), length, thickness and extras such as tape, wire, a bandage, nails, brass, a scope, a suppressor, a long magazine or a sling painted into the in-hand sprite of its style, and the eleven named weapons carry details of their own; hostile survivors show theirs too", 'A', "WeaponLook,WeaponLooks,FigureWeaponArt"));
+        list.Add(Vis(a, "char.npc.idle", "Calm people do something", "People of places, strangers and traders wait in changing poses: sitting on the floor, leaning back, reading, hammering, stirring, writing, looking out, stretching or pacing a short beat, and sleep under a blanket at night at home; any talk, fight, zombie or player coming up ends the pose at once", 'A', "NpcIdle,NpcIdleRules,IdleArt"));
         list.Add(Vis(a, "char.hide.spot", "Hiding place occupied", "A door ajar, a propped lid, a lumpy blanket or a loose car door shows on a hiding place while someone is inside it; an empty one shows nothing", 'B', "ZoneView,SocialArt,SocialVisualRules"));
         list.Add(Vis(a, "char.flashlight.battery", "Flashlight battery", "The beam dims and flickers in the last 20 seconds of a battery (only dims with reduced flashing) and clicks off with a spark", 'A', "PlayerActor,FigureTellRules"));
         list.Add(Vis(a, "char.stealth.crouch", "Crouch stealth", "Crouch key (Ctrl) lowers and slows the figure, drops the flashlight, widens the shadow and cuts noise; the pose and weapon sync to other players", 'A', "PlayerActor,FigureTellRules,StealthRules"));
@@ -351,6 +354,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "world.trader", "Trader", "A trader figure at a stall", 'B', "TraderActor,TraderArt"));
         list.Add(Vis(a, "world.pets", "Pets", "A cosmetic pet trails the player or waits at the base", 'B', "PetActor,PetArt"));
         list.Add(Vis(a, "world.dogs", "Dogs and commands", "A dog figure that barks toward zombies it sees and sits where its nose found something; its command shows in how it follows, waits or guards", 'A', "DogActor"));
+        list.Add(Vis(a, "world.dog.builds", "Dogs of every build", "Each dog has an ear shape, tail, snout and body of its own from its id on top of its breed and coat, so strays and companions seldom look alike", 'A', "DogArt,DogPalette,DogRules"));
         list.Add(Vis(a, "world.dog.sniff", "Dog finds a stash", "The dog sits and wags with a yellow mark", 'A', "DogSniff,DogActor"));
         list.Add(Vis(a, "world.snares", "Snares", "A set snare and a caught snare texture", 'B', "SnareNode,ForageArt"));
         list.Add(Vis(a, "world.forage.nodes", "Forage sites", "Ponds, bushes, herb patches and rain barrels as props", 'B', "ForageNode,ForageArt"));
@@ -505,5 +509,20 @@ public static class MechanicVisuals
         list.Add(Vis(a, "place.residents", "Extra place residents", "Seventeen extra residents stand at their work, a window or a guard post in fifteen places, each with a figure, name and talk tree, and fight, flee and fall like the keeper", 'B', "PlaceHands,SpecialActor,NpcBody"));
         list.Add(Vis(a, "hide.occupied.kinds", "Occupied hiding places of every kind", "Wardrobes, lockers, closets, booths, stalls and sheds show a door ajar, crates, dumpsters and containers a propped lid, beds and tents a lumpy blanket, vehicles and boats a door off the latch", 'B', "SocialVisualRules,SocialArt,Shelters"));
         list.Add(Vis(a, "weather.anchored", "Weather anchored to the world", "Rain, snow, dust and leaves shift against the walk of the player so the sprites slide left when the camera moves right (checked by the weather walk scenario)", 'A', "WeatherParticles,WeatherOverlay"));
+    }
+    // Found by the second audit: field items used with a tool in hand, and the room pieces and details of round eleven.
+    private static void AuditTwoEntries(List<MechanicVisual> list)
+    {
+        VisualArea a = VisualArea.Character;
+        list.Add(Vis(a, "field.repairkit", "Repair and patch kits", "The figure works a wrench with sparks over the weapon in hand for a repair kit, and winds a roll of cloth for a patch kit on worn armor, for a second or so", 'A', "FieldUseLook,PlayerActor,BaseDetailArt"));
+        list.Add(Vis(a, "field.binoculars", "Binoculars", "The figure lifts a pair of binoculars to the eyes and holds them still while it looks along the street", 'A', "FieldUseLook,PlayerActor,BaseDetailArt"));
+        list.Add(Vis(a, "field.compass", "Compass", "The figure holds a small brass compass with a red needle in the palm while it reads it", 'A', "FieldUseLook,PlayerActor,BaseDetailArt"));
+        list.Add(Vis(a, "field.paper", "Reading a map or note", "The figure holds a folded map or note up in front of the body while it reads", 'A', "FieldUseLook,PlayerActor,BaseDetailArt"));
+        list.Add(Vis(a, "field.medicine", "Using medicine", "The figure winds a roll of bandage while a medicine takes effect, as a food shows a plate at the mouth", 'A', "FieldUseLook,PlayerActor,BaseDetailArt"));
+        list.Add(Vis(VisualArea.Combat, "combat.weapon.named", "Named weapons", "A named weapon has its own icon, says its name in the bag and carries details of its own in the hand that every player sees through the weapon code: the marshal revolver a brass cylinder and trim, the nail bat spiralling nails and a burnt name, the Calloway rifle brass scope rings, the cleaver a hang loop, the ferryman hook a brass hook, the Governor sabre gold guard and a red tassel, the bull sledge belt bound grip, the sergeant knife a knuckle guard, the warden halberd a spearhead, the revenant edge dark nicks and the station axe a number plate", 'A', "LegendaryRules,WeaponLook,WeaponLooks,FigureWeaponArt"));
+        list.Add(Part(VisualArea.Combat, "combat.weapon.mods", "Fitted weapon mods", "The bench shows the fitting clip; the weapon in the hand looks the same with or without its mods", 'A', 1, "A wrapped grip or bolted part on the held weapon, which needs the mod list on the figure state that peers receive", "ModRules"));
+        a = VisualArea.World;
+        list.Add(Vis(a, "world.rooms.eleventh", "Room pieces of the least varied rooms", "Twenty props (hall tree, boot tray, drip pole, curtain screen, tool tray, folded cots, sandbags, plan table, rope stanchions, bier, memorial table, dryer chair, seedling bench, hat form, strip curtain, fitting step, gauge panel, coiled line, film viewer, ledger stand) in twenty one new layouts that keep the searchable furniture of the room they replace", 'B', "EleventhDecor,PropCatalog,InteriorGenerator"));
+        list.Add(Vis(a, "world.rooms.details", "Marks of the quarantine days in rooms", "A worn path, bloody handprints, a taped window, a mattress barricade, a body under a sheet and an abandoned camp appear in rooms more often the more ruined the building", 'B', "EleventhDecor,PropCatalog,InteriorGenerator"));
     }
 }

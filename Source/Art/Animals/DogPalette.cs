@@ -30,6 +30,39 @@ public sealed record DogPalette
     /// <summary>Gets whether the face has a pale mask.</summary>
     public bool Mask { get; init; }
 
+    /// <summary>Gets the ear shape that replaces the breed's: 0 keeps it, 1 big upright, 2 long floppy, 3 rose (folded over), 4 small pointed.</summary>
+    public int EarShape { get; init; }
+
+    /// <summary>Gets the tail shape that replaces the breed's: 0 keeps it, 1 bushy plume, 2 stub, 3 thin whip.</summary>
+    public int TailShape { get; init; }
+
+    /// <summary>Gets the snout: 0 keeps the breed's, 1 short and blunt, 2 long.</summary>
+    public int Snout { get; init; }
+
+    /// <summary>Gets whether the body is stocky, with a deeper chest and belly.</summary>
+    public bool Stocky { get; init; }
+
+    /// <summary>Returns the palette of a breed in a coat with one of <see cref="DogArt.Traits"/> builds that change the ears, tail, snout and body on top of the breed.</summary>
+    public static DogPalette Of(DogBreed breed, int coat, int trait)
+    {
+        DogPalette p = Of(breed, coat);
+        return (trait % DogArt.Traits) switch
+        {
+            1 => p with { EarShape = 1, Snout = 2 },
+            2 => p with { EarShape = 2, Snout = 1 },
+            3 => p with { EarShape = 3 },
+            4 => p with { TailShape = 1, EarShape = 4 },
+            5 => p with { TailShape = 2, EarShape = 2 },
+            6 => p with { TailShape = 3, Snout = 2, EarShape = 4 },
+            7 => p with { Stocky = true, Snout = 1, EarShape = 3 },
+            8 => p with { Snout = 2, EarShape = 1, TailShape = 3 },
+            9 => p with { TailShape = 1, EarShape = 2 },
+            10 => p with { Stocky = true, TailShape = 2 },
+            11 => p with { Curled = true, Snout = 2, EarShape = 4 },
+            _ => p,
+        };
+    }
+
     /// <summary>Returns the palette of a breed.</summary>
     public static DogPalette Of(DogBreed breed)
         => breed switch

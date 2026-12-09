@@ -2,7 +2,7 @@
 
 Every mechanic is checked for what the player can see in the world (a sprite, prop, animation, effect, marker, light or figure change) as opposed to only a menu line, number, journal line, sound or invisible rule. The data is `Source/Core/MechanicVisuals.cs`; `MechanicVisualTests` keeps ids unique, Visible entries described and named types real, and the Missing count at or under `MechanicVisuals.ExpectedMissingCeiling`, which is lowered as gaps close. `MechanicVisuals.Missing` and `Partial` are the lists to drain.
 
-Status: Partial 0, Missing 5, every other entry Visible (the registry in `Source/Core/MechanicVisuals.cs` is the source of truth; `ExpectedMissingCeiling` caps the missing count).
+Status: Partial 1 (fitted mods), Missing 5, every other entry Visible (the registry in `Source/Core/MechanicVisuals.cs` is the source of truth; `ExpectedMissingCeiling` caps the missing count).
 
 
 Findings that cut across entries:
@@ -15,6 +15,7 @@ Findings that cut across entries:
 - Noise, stealth and zombie noticing show as a crouch pose and zombie head snaps; noise itself is heard, never drawn, and the dark and light notice range has no tell.
 - Raid warnings, base days (feast, funeral, wedding, fight, inspection), events of the sixth, seventh and ninth wave cues and bells are sound only; the car alarm and far gunfire now show.
 - Containers, forage sites and sources keep one look whatever happened to them (searched, picked, connected, cleared).
+- Second audit (round eleven): the newest systems (people fighting, fleeing and dying, horde specs, thin-out, fortified places, occupied hiding places, door shove, weather anchored, raid warnings, base work, container states) were re-checked against scenario shots and proof types. Field items (repair and patch kits, medicine, binoculars, compass, maps and notes) had only a sound or a text line and now show the tool in the figure's hands (`field.*`); the room pieces and details of round eleven are `world.rooms.eleventh` and `world.rooms.details`. Named weapons and fitted mods still look like the plain weapon in the hand (the held weapon is only a style for other peers).
 - There is no hunger, thirst, fatigue or morale meter for the player, so nothing to draw; base survivors miss meals unseen.
 
 Worst first (most conceptual today, most felt in play):

@@ -45,6 +45,7 @@ internal static partial class FacadeVariety
         ThirdPass(f);
         FifthPass(f);
         SeventhPass(f);
+        EleventhPass(f);
     }
 
     private static bool Plain(FacadeContext f, int x, int y, int w, int h)

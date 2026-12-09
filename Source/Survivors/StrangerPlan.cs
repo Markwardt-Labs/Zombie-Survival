@@ -49,7 +49,7 @@ public static class StrangerPlan
         bool female = random.Chance(0.5f);
         IReadOnlyList<string> names = female ? SurvivorNames.Female : SurvivorNames.Male;
         SurvivorTrade trade = random.Pick(Enum.GetValues<SurvivorTrade>());
-        SurvivorLook look = SurvivorLook.Random(random);
+        SurvivorLook look = PeopleOutfits.Vary(SurvivorLook.Random(random), id);
         return new StrangerSpot(id, zone, position, random.Pick(names), trade, random.Pick(SurvivorNames.Personalities), look.Encode(), party);
     }
 

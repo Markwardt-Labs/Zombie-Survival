@@ -8,6 +8,9 @@ public sealed partial class FireLight : Node2D
     /// <summary>Gets or sets how hard it rains on the fires in the zone of the player, from zero to one: every fire burns lower and gives off steam.</summary>
     public static float Damp { get; set; }
 
+    /// <summary>Gets how far above the position of a fire (without a bowl, at a scale of one) the base of its flame is drawn.</summary>
+    public static readonly float FlameRise = 22f;
+
     private readonly Node2D flame;
 
     private readonly float energy;
@@ -104,7 +107,7 @@ public sealed partial class FireLight : Node2D
     private void PaintFlame(Node2D layer)
     {
         float shrink = RainShrink(Damp);
-        Vector2 baseAt = bowl ? new Vector2(0f, -14f) : new Vector2(0f, -22f * scale);
+        Vector2 baseAt = bowl ? new Vector2(0f, -14f) : new Vector2(0f, -FlameRise * scale);
         Color ember = new(0.95f, 0.35f, 0.08f);
         Color body = new(1f, 0.55f, 0.12f);
         Color inner = new(1f, 0.85f, 0.35f);

@@ -8,6 +8,8 @@ Pets (cats, birds and the like) are a separate cosmetic system, see `Docs/Compon
 
 `DogPlanner` seeds one hungry stray in a street of every district after the suburbs (seven in all), on free ground chosen by `SpotFinder`, with a breed (shepherd, husky, mutt, hound, drawn as palette variants by `DogPalette`) and a name from the dog's seed. A stray sits in its street until it is befriended. Holding E for 3 seconds next to it while any cooked food or canned item is in the bag (`DogRules.Food`) spends one item and asks the host (`RpcDogAction("befriend")`). The host checks distance and food, and refuses when nobody has room.
 
+Every dog also has a build from its id (`DogRules.TraitFor`, stream 8007): one of twelve combinations of ear shape (upright, floppy, rose, pointed), tail (plume, stub, whip, curl), snout (short, long) and body (stocky) painted on top of its breed and coat by `DogPalette.Of(breed, coat, trait)`; `DogArt.Frames(breed, coat, trait)` caches the frames.
+
 ## Companion rules
 
 The dog pack event (`Docs/Components/Events.md`) adds two or three temporary strays with ids from 1000 for ten minutes; they use the same befriend path. A Kennel project doubles the defense of the guard dogs at the base.

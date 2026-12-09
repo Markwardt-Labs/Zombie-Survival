@@ -19,7 +19,7 @@ public static class UiKit
 
     private static FontFile? titleFont;
 
-    private static FontFile? bodyFont;
+    private static Font? bodyFont;
 
     private static readonly List<WeakReference<Control>> sized = [];
 
@@ -29,7 +29,8 @@ public static class UiKit
 
     public static FontFile TitleFont => titleFont ??= GD.Load<FontFile>("res://Assets/Interface/Fonts/Cinzel.ttf");
 
-    public static FontFile BodyFont => bodyFont ??= GD.Load<FontFile>("res://Assets/Interface/Fonts/AlegreyaSans-Bold.ttf");
+    /// <summary>Gets the body font with its spaces widened by a pixel: at the small sizes of the interface its narrow spaces vanish after round letters ("kind ofzombie", "Connecta source").</summary>
+    public static Font BodyFont => bodyFont ??= new FontVariation { BaseFont = GD.Load<FontFile>("res://Assets/Interface/Fonts/AlegreyaSans-Bold.ttf"), SpacingSpace = 1 };
 
     /// <summary>Gets the shared theme.</summary>
     public static Theme Theme => theme ??= BuildTheme();

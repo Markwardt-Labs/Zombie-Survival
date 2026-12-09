@@ -62,6 +62,10 @@ public static class KeyBindings
     public static string Label(StringName action)
         => KeyName(Table.Get(action, 0));
 
+    /// <summary>Returns a text with every {action} token, such as {interact}, replaced by the current key of that action, so help text follows the player's own bindings.</summary>
+    public static string Fill(string text)
+        => text.Contains('{', StringComparison.Ordinal) ? System.Text.RegularExpressions.Regex.Replace(text, @"\{([a-z_0-9]+)\}", m => Catalog.Any(a => a.Name == m.Groups[1].Value) ? Label(m.Groups[1].Value) : m.Value) : text;
+
     /// <summary>Returns the printed name of a key as the player's keyboard layout labels it.</summary>
     public static string KeyName(Key key)
     {

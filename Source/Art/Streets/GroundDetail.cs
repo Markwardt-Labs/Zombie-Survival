@@ -152,6 +152,15 @@ public enum GroundMark
 
     /// <summary>Faded painted stall lines.</summary>
     StallLines,
+
+    /// <summary>Chalk marks of a quarantine line: a circled cross, tallies and a pointing arrow.</summary>
+    ChalkTally,
+
+    /// <summary>Two lines of tyre tracks of heavy vehicles.</summary>
+    TireTracks,
+
+    /// <summary>Bricks, plaster and glass thrown over the road by a collapse.</summary>
+    DebrisScatter,
 }
 
 /// <summary>Painters of the street detail layered on the ground: sidewalk and curb styles and the flat marks. Plain CPU painting that touches no texture, so it can run on a worker thread.</summary>

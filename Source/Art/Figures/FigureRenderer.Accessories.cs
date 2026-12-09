@@ -25,6 +25,12 @@ internal sealed partial class FigureRenderer
             }
         }
 
+        if (look.Accessory >= 27)
+        {
+            DrawEleventhAccessory(b, W, Row);
+            return;
+        }
+
         if (look.Accessory >= 21)
         {
             DrawNinthAccessory(b, W, Row);

@@ -38,7 +38,7 @@ public class ShelterTests(Node testScene) : TestClass(testScene)
         string[] words = ["closet", "locker", "wardrobe", "armoire", "bunk", "shower", "confess", "casket", "stalls"];
         foreach (PropDef def in PropCatalog.All.Where(p => !p.Id.StartsWith("manor_", StringComparison.Ordinal) && words.Any(w => p.Id.Contains(w, StringComparison.Ordinal))))
         {
-            bool excluded = def.Id is "locker_bench" or "choir_stalls" or "footlocker";
+            bool excluded = def.Id is "locker_bench" or "choir_stalls" or "footlocker" or "bunker_sandbags";
             def.Hiding.ShouldBe(!excluded, def.Id);
         }
     }

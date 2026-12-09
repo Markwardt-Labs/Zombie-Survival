@@ -15,6 +15,10 @@ public sealed partial class ActorSprite : Node2D
 
     private float time;
 
+    private Texture2D[]? poseFrames;
+
+    private float poseRate = 3f;
+
     private bool hitReported;
 
     private readonly List<Sprite2D> wounds = [];
@@ -80,6 +84,7 @@ public sealed partial class ActorSprite : Node2D
     public void SetFrames(FigureFrames set, int shadowWidth = 22)
     {
         frames = set;
+        poseFrames = null;
         woundBody = null;
         shadow.Texture = ArtLibrary.Shadow(shadowWidth);
         Show(Clip, time);
@@ -87,8 +92,8 @@ public sealed partial class ActorSprite : Node2D
     }
 
     /// <summary>Shows a survivor. If its frames are not painted yet they are painted in the background and the figure keeps what it shows until they are ready (nothing, for a new figure), so a look nobody has seen yet never costs a frame.</summary>
-    public void ShowSurvivor(SurvivorLook look, WeaponStyle weapon, int shadowWidth = 22)
-        => ShowWhenReady(() => ArtLibrary.PrepareSurvivor(look, weapon), () => ArtLibrary.SurvivorReady(look, weapon), () => ArtLibrary.Survivor(look, weapon), shadowWidth);
+    public void ShowSurvivor(SurvivorLook look, WeaponStyle weapon, int shadowWidth = 22, int weaponCode = 0)
+        => ShowWhenReady(() => ArtLibrary.PrepareSurvivor(look, weapon, weaponCode), () => ArtLibrary.SurvivorReady(look, weapon, weaponCode), () => ArtLibrary.Survivor(look, weapon, weaponCode), shadowWidth);
 
     /// <summary>Shows a zombie of a kind and variant, like <see cref="ShowSurvivor"/>.</summary>
     public void ShowZombie(ZombieKind kind, int variant, int shadowWidth = 22)
@@ -135,9 +140,30 @@ public sealed partial class ActorSprite : Node2D
         Show(Clip, time);
     }
 
+    /// <summary>Gets whether a calm idle pose replaces the standing idle.</summary>
+    public bool Posing => poseFrames != null;
+
+    /// <summary>Shows frames of a calm idle pose in place of the standing idle frames, or the standing idle again for null. Any other clip ends the pose by itself.</summary>
+    public void SetPose(Texture2D[]? list, float rate = 3f)
+    {
+        if (ReferenceEquals(list, poseFrames) && rate == poseRate)
+        {
+            return;
+        }
+
+        poseFrames = list is { Length: > 0 } ? list : null;
+        poseRate = rate;
+        Show(Clip, time);
+    }
+
     /// <summary>Starts a clip; asking for the one already playing does nothing unless restarting.</summary>
     public void Play(AnimClip clip, bool restart = false)
     {
+        if (clip != AnimClip.Idle)
+        {
+            poseFrames = null;
+        }
+
         if (clip == Clip && !restart)
         {
             return;
@@ -219,8 +245,8 @@ public sealed partial class ActorSprite : Node2D
                 Finished = frame <= 0;
                 break;
             default:
-                list = frames.Idle;
-                frame = (int)(at * 3.5f) % list.Length;
+                list = poseFrames ?? frames.Idle;
+                frame = (int)(at * (poseFrames != null ? poseRate : 3.5f)) % list.Length;
                 break;
         }
 

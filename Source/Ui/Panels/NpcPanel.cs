@@ -342,8 +342,8 @@ public sealed partial class NpcPanel : Control
         if (GameSettings.Current.ShowKeyHints)
         {
             Label hints = UiKit.Label($"{KeyBindings.Label(GameInput.Up)}/{KeyBindings.Label(GameInput.Down)} select   {KeyBindings.Label(GameInput.Interact)} take   Esc close", 9, MenuTheme.Faint, false, HorizontalAlignment.Right);
-            hints.ClipText = true;
-            hints.CustomMinimumSize = new Vector2(60f, 0f);
+            // Not clipped: the hint keeps its whole width and the summary beside it gives way.
+            hints.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
             foot.AddChild(hints);
         }
 

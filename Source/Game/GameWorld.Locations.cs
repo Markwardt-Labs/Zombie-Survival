@@ -261,6 +261,7 @@ public partial class GameWorld
         Local.Bag.TakeOne(slot);
         BagChanged();
         PlaySound("pickup", Local.Position, Local.Zone, 0.6f);
+        Local.StartWork(CrewTool.Paper, FieldUseLook.HeldSeconds, false);
     }
 
     private void UpdateLocations(float dt)

@@ -242,9 +242,27 @@ public sealed partial class AutoPilot : Node
             return;
         }
 
+        if (scenario == "worldcontent" && arguments.GetValueOrDefault("part", "all") != "scenes")
+        {
+            WorldContentSheets();
+            return;
+        }
+
         if (scenario == "variety" && arguments.GetValueOrDefault("part", "gallery") != "rooms")
         {
             VarietyDump();
+            return;
+        }
+
+        if (scenario == "peoplecontent")
+        {
+            PeopleContentDump();
+            return;
+        }
+
+        if (scenario == "weaponsidle")
+        {
+            WeaponsIdleDump();
             return;
         }
 
@@ -390,6 +408,9 @@ public sealed partial class AutoPilot : Node
             case "streetsweep":
                 await StreetSweep(world);
                 break;
+            case "worldcontent":
+                await WorldContentScenes(world);
+                break;
             case "leftovers":
                 await Leftovers(world);
                 break;
@@ -528,11 +549,17 @@ public sealed partial class AutoPilot : Node
             case "worldobjects":
                 await WorldObjects(world);
                 break;
+            case "audit2":
+                await Audit2(world);
+                break;
             case "weatherwalk":
                 await WeatherWalk(world);
                 break;
             case "cues":
                 await Cues(world);
+                break;
+            case "bugsweep":
+                await BugSweep(world);
                 break;
             case "newsystems":
                 await NewSystems(world);

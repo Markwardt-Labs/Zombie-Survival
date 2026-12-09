@@ -3,6 +3,12 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Draws text with the 3x5 pixel font of the signs onto a prop canvas: billboards, lemonade stands, gates and neon signs.</summary>
 internal static class PixelText
 {
+    [ThreadStatic]
+    private static int drawn;
+
+    /// <summary>Gets how many texts this thread has drawn so far, so a painter can be checked for lettering: a prop that draws text must never be mirrored.</summary>
+    public static int Drawn => drawn;
+
     /// <summary>Returns the width of a text in pixels.</summary>
     public static int Measure(string text, int scale = 1)
         => PixelFont.Measure(text, scale);
@@ -10,6 +16,7 @@ internal static class PixelText
     /// <summary>Draws a text with its top left corner at a point and returns the width drawn.</summary>
     public static int Draw(PixelCanvas canvas, string text, int x, int y, Color color, int scale = 1)
     {
+        drawn++;
         int cursor = x;
         foreach (char c in text)
         {

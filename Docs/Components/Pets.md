@@ -31,3 +31,5 @@ The host owns the roster (`PetRoster`) and sends it as json on change and right 
 ## Checking
 
 `-- --auto=pets` runs the scenario (strays, befriending, trail, gathering, perching, doors, the base, danger and the journal), `varietygallery --part=pets` shows every look and the `pets` group of `visualtour` is opt in.
+
+Round eleven adds the hedgehog (found on lawns, swapped in for some outdoor rabbits and turtles) and the mouse (swapped in for some indoor hamsters and guinea pigs), both with three coats, and two later patterns each for kittens (ginger tabby, tortoiseshell) and rabbits (black with white socks, fawn). `PetPlanner.Rarer` makes the swaps from a stream of its own, so the older strays keep their species and looks; `PetCatalog.BaseVariants` is what the older draw uses.

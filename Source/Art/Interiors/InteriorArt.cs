@@ -78,7 +78,7 @@ public static class InteriorArt
             ["bath_sink"] = BedBathProps.BathSink,
             ["medicine_cabinet"] = BedBathProps.MedicineCabinet,
         };
-        foreach (Dictionary<string, Action<PixelCanvas, RandomNumberGenerator>> group in new[] { ResidentialDecor.Painters, OfficeLobbyDecor.Painters, ShopBarDecor.Painters, InstitutionDecor.Painters, IndustrialDecor.Painters, StorageDecor.Painters, HomeDecor.Painters, PublicDecor.Painters, SurfaceDecor.Painters, DistrictDecor.Painters, SafehouseDecor.Painters, VarietyDecor.Painters, VarietyDecorPlace.Painters, ThirdDecor.Painters, FourthDecor.Painters, SixthDecor.Painters, SeventhDecor.Painters, EighthDecor.Painters, NinthDecor.Painters, TenthDecor.Painters, StationDecor.Painters })
+        foreach (Dictionary<string, Action<PixelCanvas, RandomNumberGenerator>> group in new[] { ResidentialDecor.Painters, OfficeLobbyDecor.Painters, ShopBarDecor.Painters, InstitutionDecor.Painters, IndustrialDecor.Painters, StorageDecor.Painters, HomeDecor.Painters, PublicDecor.Painters, SurfaceDecor.Painters, DistrictDecor.Painters, SafehouseDecor.Painters, VarietyDecor.Painters, VarietyDecorPlace.Painters, ThirdDecor.Painters, FourthDecor.Painters, SixthDecor.Painters, SeventhDecor.Painters, EighthDecor.Painters, NinthDecor.Painters, TenthDecor.Painters, EleventhDecor.Painters, StationDecor.Painters })
         {
             foreach ((string id, Action<PixelCanvas, RandomNumberGenerator> painter) in group)
             {
@@ -108,7 +108,7 @@ public static class InteriorArt
             canvas.Part(0, 0, def.Width, def.Height, InteriorPalette.Cardboard);
         }
 
-        if (!SurfaceDecor.Soft.Contains(propId) && !FourthDecor.Soft.Contains(propId) && !SixthDecor.Soft.Contains(propId) && !SeventhDecor.Soft.Contains(propId))
+        if (!SurfaceDecor.Soft.Contains(propId) && !FourthDecor.Soft.Contains(propId) && !SixthDecor.Soft.Contains(propId) && !SeventhDecor.Soft.Contains(propId) && !EleventhDecor.Soft.Contains(propId))
         {
             canvas.Seal();
         }

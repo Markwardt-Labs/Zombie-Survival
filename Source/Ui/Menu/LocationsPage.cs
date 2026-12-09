@@ -227,10 +227,12 @@ public sealed class LocationsPage(MenuContext context) : MenuPage(context)
         line.AddChild(icon);
         Label name = UiKit.Label(info.Name, 13, nameTint);
         name.ClipText = true;
+        name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         name.TooltipText = tooltip ?? string.Empty;
         name.MouseFilter = tooltip != null ? Control.MouseFilterEnum.Pass : Control.MouseFilterEnum.Ignore;
         Label where = UiKit.Label(place, 10, placeTint);
         where.ClipText = true;
+        where.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         where.TooltipText = place;
         where.MouseFilter = Control.MouseFilterEnum.Pass;
         if (LocationsLayout.StatusBeside(MenuMetrics.Compact))

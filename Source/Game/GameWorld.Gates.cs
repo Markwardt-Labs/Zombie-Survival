@@ -129,6 +129,7 @@ public partial class GameWorld
                     PlaySound("door", Local.Position, Local.Zone);
                     if (door.Barricade > 0)
                     {
+                        PlaySound("barricade_creak", Local.Position, Local.Zone, 0.6f);
                         return;
                     }
                 }
@@ -158,7 +159,7 @@ public partial class GameWorld
         }
 
         RequestDoor(doorId, door.Open ? DoorAction.Close : DoorAction.Open);
-        PlaySound("door", Local.Position, Local.Zone);
+        PlaySound(door.Open ? "door_shut" : "door", Local.Position, Local.Zone);
     }
 
     private void RemoveDoorExtra(int doorId)

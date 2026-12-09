@@ -1,0 +1,59 @@
+namespace Markwardt.ZombieSurvival;
+
+internal sealed partial class FigureRenderer
+{
+    private static readonly Color[] blankets = [new(0.55f, 0.2f, 0.2f), new(0.25f, 0.4f, 0.55f), new(0.4f, 0.5f, 0.3f), new(0.6f, 0.5f, 0.28f), new(0.4f, 0.32f, 0.45f)];
+
+    /// <summary>Paints what a calm idle pose holds: a book, a writing board or the blanket over a sleeper.</summary>
+    private void DrawIdleProp(FigureBuffer b, FigurePose pose, FigureLayout l)
+    {
+        if (pose.Prop == 0 || zombie)
+        {
+            return;
+        }
+
+        switch (pose.Prop)
+        {
+            case 1 or 2:
+                {
+                    Vector2 c = l.HandN + new Vector2(1.5f, -0.5f);
+                    Color cover = new(0.5f, 0.16f, 0.14f);
+                    b.Begin();
+                    b.Polygon([c + new Vector2(-4f, -2.5f), c + new Vector2(4f, -2.5f), c + new Vector2(4f, 2.5f), c + new Vector2(-4f, 2.5f)], (x, y) => x == (int)MathF.Floor(c.X) ? cover.Darkened(0.35f) : y > c.Y + 1.2f ? new Color(0.85f, 0.8f, 0.66f) : new Color(0.93f, 0.9f, 0.78f));
+                    if (pose.Prop == 2)
+                    {
+                        b.Stamp(c + new Vector2(2.5f, -3.5f), new Color(0.95f, 0.93f, 0.84f));
+                        b.Stamp(c + new Vector2(3.5f, -4.5f), new Color(0.95f, 0.93f, 0.84f));
+                    }
+
+                    b.End(0.3f);
+                    break;
+                }
+
+            case 3:
+                {
+                    Vector2 c = l.HandN + new Vector2(2f, 3f);
+                    b.Begin();
+                    b.Polygon([c + new Vector2(-4f, -2f), c + new Vector2(4f, -2.5f), c + new Vector2(4.5f, 2f), c + new Vector2(-3.5f, 2.5f)], (x, y) => ((x + y) & 3) == 0 ? new Color(0.78f, 0.76f, 0.7f) : new Color(0.93f, 0.92f, 0.86f));
+                    b.Stamp(l.HandN + new Vector2(1f, 1f), new Color(0.15f, 0.12f, 0.1f));
+                    b.End(0.3f);
+                    break;
+                }
+
+            case 4:
+                {
+                    Color blanket = blankets[Math.Abs(look.Seed) % blankets.Length];
+                    float left = l.AnkleN.X - 2f;
+                    float right = l.Hip.X + 5f;
+                    float top = l.Hip.Y - 5f;
+                    b.Begin();
+                    b.Polygon([new Vector2(left, top + 2f), new Vector2(left + 8f, top), new Vector2(right - 6f, top - 1f), new Vector2(right, top + 1f), new Vector2(right, 62f), new Vector2(left, 62f)], (x, y) => y < top + 2f ? blanket.Lightened(0.2f) : (x + (y / 3)) % 5 == 0 ? blanket.Darkened(0.18f) : blanket);
+                    b.End(0.3f);
+                    break;
+                }
+
+            default:
+                break;
+        }
+    }
+}

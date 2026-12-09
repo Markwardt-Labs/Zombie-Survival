@@ -19,6 +19,7 @@ public static class AmbiencePlan
             AmbienceLayer.Engine => "bed_engine",
             AmbienceLayer.Handcar => "bed_handcar",
             AmbienceLayer.RoofRain => "bed_roof",
+            AmbienceLayer.Harbor => "bed_harbor",
             _ => "bed_boat",
         };
 
@@ -54,6 +55,7 @@ public static class AmbiencePlan
                 levels[(int)AmbienceLayer.Wind] = wind;
                 levels[(int)AmbienceLayer.Hum] = hum;
                 levels[(int)AmbienceLayer.Rain] = scene.Storm ? 1f : 0f;
+                levels[(int)AmbienceLayer.Harbor] = scene.District == District.Waterfront ? 0.8f : 0f;
                 break;
             case ZoneKind.Yard:
                 levels[(int)AmbienceLayer.Wind] = wind * 0.8f;

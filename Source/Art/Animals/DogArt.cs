@@ -15,28 +15,31 @@ public static class DogArt
     /// <summary>The y of the point that stands on the ground.</summary>
     public static readonly int FeetY = 30;
 
-    private static readonly Dictionary<(DogBreed, int), DogFrames> cache = [];
+    private static readonly Dictionary<(DogBreed, int, int), DogFrames> cache = [];
+
+    /// <summary>The number of builds (ears, tail, snout and body, see <see cref="DogPalette.Of(DogBreed, int, int)"/>) on top of the breed and coat; build 0 is the plain breed.</summary>
+    public static readonly int Traits = 12;
 
     /// <summary>The number of coat colourings a breed comes in, from <see cref="DogPalette.Of(DogBreed, int)"/>.</summary>
     public static readonly int Coats = 9;
 
     /// <summary>Returns the frames of a breed, painted the first time.</summary>
-    public static DogFrames Frames(DogBreed breed, int coat = 0)
+    public static DogFrames Frames(DogBreed breed, int coat = 0, int trait = 0)
     {
-        if (!cache.TryGetValue((breed, coat), out DogFrames? frames))
+        if (!cache.TryGetValue((breed, coat, trait), out DogFrames? frames))
         {
-            frames = Build(breed, coat);
-            cache[(breed, coat)] = frames;
+            frames = Build(breed, coat, trait);
+            cache[(breed, coat, trait)] = frames;
         }
 
         return frames;
     }
 
     /// <summary>Paints one frame.</summary>
-    public static PixelCanvas Paint(DogBreed breed, DogPose pose, int coat = 0)
+    public static PixelCanvas Paint(DogBreed breed, DogPose pose, int coat = 0, int trait = 0)
     {
         PixelCanvas c = new(Width, Height);
-        DogPalette p = DogPalette.Of(breed, coat);
+        DogPalette p = DogPalette.Of(breed, coat, trait);
         if (pose.Lie)
         {
             Lying(c, p);
@@ -54,10 +57,10 @@ public static class DogArt
         return c;
     }
 
-    private static DogFrames Build(DogBreed breed, int coat)
+    private static DogFrames Build(DogBreed breed, int coat, int trait)
     {
         Texture2D Make(DogPose pose)
-            => Paint(breed, pose, coat).ToTexture();
+            => Paint(breed, pose, coat, trait).ToTexture();
 
         return new DogFrames
         {
@@ -80,10 +83,10 @@ public static class DogArt
         Tail(c, p, 9, bodyY + 1, pose.Tail, walk >= 0f);
 
         Legs(c, p, walk, lean, bodyY, true);
-        c.Ellipse(9, bodyY, 21, 10, p.Coat);
+        c.Ellipse(9, bodyY, 21, p.Stocky ? 12 : 10, p.Coat);
         c.Ellipse(11, bodyY, 17, 4, p.Light);
         c.Ellipse(11, bodyY + 4, 13, 6, p.Patch);
-        c.Ellipse(12, bodyY + 6, 19, 5, p.Belly);
+        c.Ellipse(12, bodyY + (p.Stocky ? 7 : 6), p.Stocky ? 21 : 19, 5, p.Belly);
         c.Rect(13, bodyY + 8, 14, 2, p.Dark);
         Legs(c, p, walk, lean, bodyY, false);
 
@@ -135,8 +138,9 @@ public static class DogArt
         }
 
         int snoutY = y + 4;
-        c.Rect(x + 8, snoutY, 5, 4, p.Muzzle);
-        c.Rect(x + 12, snoutY, 2, 2, StreetPalette.Outline);
+        int snout = p.Snout switch { 1 => -2, 2 => 2, _ => 0 };
+        c.Rect(x + 8, snoutY, 5 + snout, 4, p.Muzzle);
+        c.Rect(x + 12 + snout, snoutY, 2, 2, StreetPalette.Outline);
         if (mouth)
         {
             c.Rect(x + 8, snoutY + 3, 5, 1, StreetPalette.Hex(0x7a1c22));
@@ -151,10 +155,23 @@ public static class DogArt
 
         c.Rect(x + 6, y + 3, 1, 2, StreetPalette.Outline);
         c.Set(x + 6, y + 3, StreetPalette.Hex(0xf6f0e0));
-        if (p.Floppy)
+        int ears = p.EarShape == 0 ? (p.Floppy ? 2 : 4) : p.EarShape;
+        if (ears == 2)
         {
             c.Polygon([new(x + 1, y + 2), new(x + 6, y + 2), new(x + 5, y + 11), new(x, y + 9)], p.Ear);
             c.Rect(x + 1, y + 3, 1, 5, p.Ear.Lightened(0.12f));
+        }
+        else if (ears == 1)
+        {
+            c.Polygon([new(x, y + 2), new(x + 2, y - 7), new(x + 6, y + 2)], p.Ear);
+            c.Polygon([new(x + 5, y + 2), new(x + 8, y - 6), new(x + 10, y + 3)], p.Ear.Darkened(0.15f));
+            c.Set(x + 2, y - 3, p.Ear.Lightened(0.3f));
+        }
+        else if (ears == 3)
+        {
+            c.Polygon([new(x + 1, y + 2), new(x + 3, y - 3), new(x + 6, y + 2)], p.Ear);
+            c.Polygon([new(x + 2, y - 3), new(x + 7, y - 1), new(x + 6, y + 2)], p.Ear.Darkened(0.12f));
+            c.Set(x + 3, y - 1, p.Ear.Lightened(0.25f));
         }
         else
         {
@@ -170,6 +187,28 @@ public static class DogArt
         if (moving)
         {
             lift = 5;
+        }
+
+        if (p.TailShape == 2)
+        {
+            c.Rect(x - 3, y - 1, 5, 3, p.Coat);
+            c.Rect(x - 4, y - 1, 1, 2, p.TailTip);
+            return;
+        }
+
+        if (p.TailShape == 1)
+        {
+            c.Polygon([new(x + 2, y), new(x - 3, y - lift - 1), new(x - 7, y - lift - 3), new(x - 8, y - lift + 1), new(x - 4, y + 5), new(x + 2, y + 5)], p.Coat);
+            c.Rect(x - 8, y - lift - 2, 3, 3, p.TailTip);
+            c.Rect(x - 5, y - lift, 3, 1, p.Light);
+            return;
+        }
+
+        if (p.TailShape == 3)
+        {
+            c.Polygon([new(x + 2, y + 1), new(x - 5, y - lift - 2), new(x - 6, y - lift - 3), new(x - 6, y - lift - 1), new(x + 2, y + 3)], p.Coat);
+            c.Set(x - 6, y - lift - 3, p.TailTip);
+            return;
         }
 
         if (p.Curled)

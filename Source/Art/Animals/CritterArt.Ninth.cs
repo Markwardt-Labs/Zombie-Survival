@@ -15,7 +15,8 @@ public static partial class CritterArt
             CritterKind.Fox => Fox(variant, frame),
             CritterKind.Lizard => Lizard(variant, frame),
             CritterKind.Crab => Crab(variant, frame),
-            _ => Butterfly(variant, frame),
+            CritterKind.Butterfly => Butterfly(variant, frame),
+            _ => PaintEleventh(kind, variant, frame),
         };
 
     private static PixelCanvas Duck(int variant, int frame)

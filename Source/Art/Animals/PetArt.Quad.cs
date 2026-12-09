@@ -26,6 +26,7 @@ public static partial class PetArt
         Mask,
         Socks,
         Belly,
+        Quills,
     }
 
     private sealed record QuadLook(int BodyW, int BodyH, int Leg, int HeadW, int HeadH, int HeadRise, int Ear, EarShape Ears, int TailLen, TailShape Tail, Color Fur, Color Belly, Color Inner, Color Eye, Marks Marks, Color Accent);
@@ -40,8 +41,22 @@ public static partial class PetArt
         Color dark = Hex(0x14121a);
         return species switch
         {
+            PetSpecies.Hedgehog => v switch
+            {
+                1 => new QuadLook(8, 5, 1, 4, 3, 0, 1, EarShape.Round, 0, TailShape.None, Hex(0xeee4d0), Hex(0xfaf4e6), pink, Hex(0xb03a48), Marks.Quills, Hex(0xc8bca4)),
+                2 => new QuadLook(8, 5, 1, 4, 3, 0, 1, EarShape.Round, 0, TailShape.None, Hex(0x5a5048), Hex(0x8a7c6c), pink, dark, Marks.Quills, Hex(0x2a2622)),
+                _ => new QuadLook(8, 5, 1, 4, 3, 0, 1, EarShape.Round, 0, TailShape.None, Hex(0xb8956a), Hex(0xe8d8b8), pink, dark, Marks.Quills, Hex(0x5a4430)),
+            },
+            PetSpecies.Mouse => v switch
+            {
+                1 => new QuadLook(6, 3, 1, 3, 3, 0, 1, EarShape.Round, 5, TailShape.Long, Hex(0xf4f0ea), Hex(0xffffff), pink, Hex(0xd04a58), Marks.None, pink),
+                2 => new QuadLook(6, 3, 1, 3, 3, 0, 1, EarShape.Round, 5, TailShape.Long, Hex(0x7a5a3e), Hex(0xc8a888), pink, dark, Marks.Belly, Hex(0xe8d8c0)),
+                _ => new QuadLook(6, 3, 1, 3, 3, 0, 1, EarShape.Round, 5, TailShape.Long, Hex(0x9a9aa4), Hex(0xd8d4d0), pink, dark, Marks.None, Hex(0x6a6a74)),
+            },
             PetSpecies.Kitten => v switch
             {
+                4 => new QuadLook(8, 5, 2, 5, 5, 1, 2, EarShape.Point, 5, TailShape.Long, Hex(0xd88a3a), Hex(0xf0c890), pink, Hex(0x78c898), Marks.Stripes, Hex(0xa8602a)),
+                5 => new QuadLook(8, 5, 2, 5, 5, 1, 2, EarShape.Point, 5, TailShape.Long, Hex(0x2e2a30), Hex(0x4a3a30), pink, Hex(0xe0c030), Marks.Patches, Hex(0xd07a30)),
                 1 => new QuadLook(8, 5, 2, 5, 5, 1, 2, EarShape.Point, 5, TailShape.Long, Hex(0x2a2830), Hex(0x3a3842), pink, Hex(0xd8e060), Marks.None, Hex(0xe0dcd4)),
                 2 => new QuadLook(8, 5, 2, 5, 5, 1, 2, EarShape.Point, 5, TailShape.Long, Hex(0xf0e6d6), Hex(0xfaf4ea), pink, Hex(0x78b0d8), Marks.Patches, Hex(0xd88a3a)),
                 3 => new QuadLook(8, 5, 2, 5, 5, 1, 2, EarShape.Point, 5, TailShape.Long, Hex(0x7a808c), Hex(0x9aa0aa), pink, Hex(0xd8e060), Marks.Socks, Hex(0xe0dcd4)),
@@ -49,6 +64,8 @@ public static partial class PetArt
             },
             PetSpecies.Rabbit => v switch
             {
+                4 => new QuadLook(9, 6, 2, 5, 4, 2, 5, EarShape.Long, 2, TailShape.Puff, Hex(0x26242a), Hex(0x3e3c44), pink, Hex(0xd8c040), Marks.Socks, Hex(0xf0eee8)),
+                5 => new QuadLook(9, 6, 2, 5, 4, 2, 5, EarShape.Long, 2, TailShape.Puff, Hex(0xc89a62), Hex(0xf0dcb8), pink, dark, Marks.Mask, Hex(0x7a5a3a)),
                 1 => new QuadLook(9, 6, 2, 5, 4, 2, 5, EarShape.Long, 2, TailShape.Puff, Hex(0xf0eee8), Hex(0xffffff), pink, Hex(0xd04a58), Marks.None, Hex(0xffffff)),
                 2 => new QuadLook(9, 6, 2, 5, 4, 2, 5, EarShape.Long, 2, TailShape.Puff, Hex(0x8a8c92), Hex(0xb4b6bc), pink, dark, Marks.None, Hex(0xe8e8ec)),
                 3 => new QuadLook(9, 6, 2, 5, 4, 2, 5, EarShape.Long, 2, TailShape.Puff, Hex(0xeeeae2), Hex(0xffffff), pink, dark, Marks.Patches, Hex(0x2a2830)),
@@ -224,6 +241,9 @@ public static partial class PetArt
                         c.Put(x, y, look.Accent);
                         break;
                     case Marks.Mask when x >= headX + 2 && y >= headY && y < headY + look.HeadH - 1:
+                        c.Put(x, y, look.Accent);
+                        break;
+                    case Marks.Quills when y < bodyTop + bodyH - 1 && x < headX && (x + y) % 2 == 0:
                         c.Put(x, y, look.Accent);
                         break;
                     case Marks.Socks when y >= c.Height - 3:

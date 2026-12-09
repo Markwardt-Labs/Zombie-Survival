@@ -53,6 +53,18 @@ public enum CritterKind : byte
 
     /// <summary>A butterfly on a dry day.</summary>
     Butterfly,
+
+    /// <summary>A stray hen scratching about a yard or an old square.</summary>
+    Hen,
+
+    /// <summary>A heron standing at the water's edge of the waterfront.</summary>
+    Heron,
+
+    /// <summary>An opossum at the bins after dark.</summary>
+    Opossum,
+
+    /// <summary>A goose that grazes along a verge and never flies off.</summary>
+    Goose,
 }
 
 /// <summary>A place where a small animal lives: where it sits, which kind and look it is and how far it wanders.</summary>
@@ -81,8 +93,8 @@ public static class CritterRules
     public static int Frames(CritterKind kind)
         => kind switch
         {
-            CritterKind.Cat or CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull or CritterKind.Crow or CritterKind.Owl or CritterKind.Butterfly => 5,
-            CritterKind.Frog or CritterKind.Duck or CritterKind.Crab => 3,
+            CritterKind.Cat or CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull or CritterKind.Crow or CritterKind.Owl or CritterKind.Butterfly or CritterKind.Heron => 5,
+            CritterKind.Frog or CritterKind.Duck or CritterKind.Crab or CritterKind.Goose => 3,
             _ => 4,
         };
 
@@ -98,7 +110,7 @@ public static class CritterRules
 
     /// <summary>Returns whether an animal takes to the air when startled, as the birds do; the others run or hop away.</summary>
     public static bool Flies(CritterKind kind)
-        => kind is CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull or CritterKind.Crow or CritterKind.Owl or CritterKind.Butterfly;
+        => kind is CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull or CritterKind.Crow or CritterKind.Owl or CritterKind.Butterfly or CritterKind.Heron;
 
     /// <summary>Returns the frames an animal rests in: the first is standing or sitting, the second a small movement of the head or a paw.</summary>
     public static (int Still, int Move) Idle(CritterKind kind)
@@ -108,8 +120,8 @@ public static class CritterRules
     public static (int A, int B) Walk(CritterKind kind)
         => kind switch
         {
-            CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull or CritterKind.Crow or CritterKind.Owl or CritterKind.Butterfly => (0, 2),
-            CritterKind.Frog or CritterKind.Duck or CritterKind.Crab => (0, 2),
+            CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull or CritterKind.Crow or CritterKind.Owl or CritterKind.Butterfly or CritterKind.Heron => (0, 2),
+            CritterKind.Frog or CritterKind.Duck or CritterKind.Crab or CritterKind.Goose => (0, 2),
             _ => (2, 3),
         };
 
@@ -125,7 +137,7 @@ public static class CritterRules
             CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull => AmbientPlan.CrowsOut(hour),
             CritterKind.Squirrel => hour is >= 7f and <= 18f,
             CritterKind.Frog => wetness > 0.3f,
-            CritterKind.Crow or CritterKind.Duck => AmbientPlan.CrowsOut(hour),
+            CritterKind.Crow or CritterKind.Duck or CritterKind.Goose or CritterKind.Heron or CritterKind.Hen => AmbientPlan.CrowsOut(hour),
             CritterKind.Crab => true,
             CritterKind.Butterfly => hour is >= 8f and <= 18f && wetness < 0.2f,
             CritterKind.Lizard => hour is >= 9f and <= 17f && wetness < 0.3f,
@@ -145,6 +157,10 @@ public static class CritterRules
             CritterKind.Frog => (10f, 80f),
             CritterKind.Crow or CritterKind.Owl => (18f, 100f),
             CritterKind.Duck => (12f, 40f),
+            CritterKind.Goose => (14f, 50f),
+            CritterKind.Hen => (14f, 80f),
+            CritterKind.Heron => (9f, 90f),
+            CritterKind.Opossum => (14f, 90f),
             CritterKind.Rat or CritterKind.Lizard => (26f, 130f),
             CritterKind.Rabbit => (26f, 150f),
             CritterKind.Hedgehog or CritterKind.Crab => (8f, 30f),
@@ -162,7 +178,7 @@ public static class CritterRules
             CritterKind.Squirrel => (48f, 110f),
             CritterKind.Sparrow => (56f, 125f),
             CritterKind.Crab or CritterKind.Hedgehog or CritterKind.Lizard => (30f, 76f),
-            CritterKind.Fox or CritterKind.Rabbit or CritterKind.Owl => (66f, 135f),
+            CritterKind.Fox or CritterKind.Rabbit or CritterKind.Owl or CritterKind.Heron => (66f, 135f),
             _ => (52f, 120f),
         };
 }
@@ -266,6 +282,7 @@ public static class AmbientCritters
         }
 
         PlanNinth(city, street, spots, bins, Add);
+        PlanEleventh(city, street, spots, bins, Add);
         return spots;
     }
 
@@ -343,5 +360,84 @@ public static class AmbientCritters
         {
             Group(CritterKind.Lizard, 1, 1, 2, 36f);
         }
+    }
+
+    // The round eleven animals come last from a stream of their own: hens, geese, herons and opossums by district, and the animals that gather at the new props (crows at the sheeted bodies, cats at the fish and the produce, gulls at the drying line, pigeons under a shuttered stall).
+    private static void PlanEleventh(CityMap city, ZoneInfo street, List<CritterSpot> spots, List<float> bins, Action<CritterKind, float, float, float> add)
+    {
+        SeededRandom own = SeededRandom.From(city.Seed, 9301, street.Id, 1);
+        District district = street.District;
+        float AnyX()
+            => MathF.Round(own.Range(180f, Math.Max(200f, street.Width - 180f)));
+
+        float Ground()
+            => MathF.Round(own.Range(CityMap.FloorTop + 10f, CityMap.FloorBottom - 8f));
+
+        void Group(CritterKind kind, int low, int high, float reach)
+        {
+            float x = AnyX();
+            float y = Ground();
+            int size = own.Int(low, high + 1);
+            for (int i = 0; i < size; i++)
+            {
+                add(kind, MathF.Round(x + own.Range(-22f, 22f)), MathF.Round(Math.Clamp(y + own.Range(-8f, 8f), CityMap.FloorTop + 8f, CityMap.FloorBottom - 6f)), reach);
+            }
+        }
+
+        void At(string[] ids, CritterKind kind, int low, int high, float reach, float chance)
+        {
+            foreach (StreetProp prop in street.StreetProps.Where(p => ids.Contains(p.Id)).Take(2))
+            {
+                if (!own.Chance(chance))
+                {
+                    continue;
+                }
+
+                int size = own.Int(low, high + 1);
+                for (int i = 0; i < size; i++)
+                {
+                    add(kind, MathF.Round(prop.Position.X + own.Range(-26f, 26f)), MathF.Round(Math.Clamp(prop.Position.Y + own.Range(2f, 14f), CityMap.FloorTop + 8f, CityMap.FloorBottom - 6f)), reach);
+                }
+            }
+        }
+
+        switch (district)
+        {
+            case District.Suburbs:
+                Group(CritterKind.Hen, 2, 3, 40f);
+                if (own.Chance(0.5f))
+                {
+                    Group(CritterKind.Goose, 2, 3, 30f);
+                }
+
+                break;
+            case District.OldTown:
+                Group(CritterKind.Hen, 1, 3, 40f);
+                if (own.Chance(0.4f))
+                {
+                    Group(CritterKind.Goose, 2, 2, 30f);
+                }
+
+                break;
+            case District.Waterfront:
+                for (int i = own.Int(1, 3); i > 0; i--)
+                {
+                    add(CritterKind.Heron, AnyX(), Ground(), 26f);
+                }
+
+                Group(CritterKind.Goose, 2, 3, 30f);
+                break;
+        }
+
+        if (district is District.Suburbs or District.Midtown or District.Medical or District.OldTown)
+        {
+            add(CritterKind.Opossum, bins.Count > 0 ? MathF.Round(own.Pick(bins) + own.Range(-26f, 26f)) : AnyX(), MathF.Round(own.Range(CityMap.FloorBottom - 26f, CityMap.FloorBottom - 6f)), 40f);
+        }
+
+        At(["sheet_bodies"], CritterKind.Crow, 1, 3, 30f, 0.85f);
+        At(["fish_crates", "fish_rack", "fish_drying_line"], CritterKind.Cat, 1, 1, 36f, 0.7f);
+        At(["produce_rack"], CritterKind.Cat, 1, 1, 36f, 0.6f);
+        At(["fish_drying_line", "rod_rack"], CritterKind.Gull, 2, 3, 36f, 0.8f);
+        At(["shuttered_stall"], CritterKind.Pigeon, 2, 3, 36f, 0.7f);
     }
 }

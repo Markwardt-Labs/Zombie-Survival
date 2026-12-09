@@ -94,6 +94,7 @@ public sealed partial class DialoguePanel : Control
             // The hint takes the spare room and is drawn whole or not at all (it keeps its place so the header never changes height) when the box is too narrow for it, so it never widens the box or shows half of itself.
             hint = UiKit.Label($"{KeyBindings.Label(GameInput.Interact)} next    1 to 5 choose    Esc leave", 10, MenuTheme.Faint, false, HorizontalAlignment.Right);
             hint.ClipText = true;
+            hint.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
             hint.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             hintWidth = hint.GetThemeFont("font").GetStringSize(hint.Text, HorizontalAlignment.Left, -1, hint.GetThemeFontSize("font_size")).X;
             header.AddChild(hint);

@@ -7,7 +7,7 @@ internal sealed partial class FigureRenderer
     private static readonly Color riotCloth = new(0.2f, 0.27f, 0.42f);
 
     private static Color ZombieSkin(FigureLook look)
-        => look.Kind switch
+        => look.Outfit >= ZombieOutfits.Count && look.Kind is FigureKind.Walker or FigureKind.Runner or FigureKind.Crawler or FigureKind.Brute && ZombieOutfits.DecaySkin(look.Outfit) is Color decay ? decay : look.Kind switch
         {
             FigureKind.Riot => new Color(0.6f, 0.62f, 0.54f),
             FigureKind.Screamer => new Color(0.83f, 0.85f, 0.87f),

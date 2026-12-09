@@ -105,11 +105,36 @@ public static class PetPlanner
         return point == null ? [] : [Make(seed, zone, 0, point.Value, random, true)];
     }
 
+    /// <summary>Swaps some strays for the later species and patterns of round eleven (a hedgehog on a lawn, a mouse in a room, a ginger or tortie kitten, a black or fawn rabbit), from a stream of their own so no older draw shifts.</summary>
+    public static (PetSpecies Species, int Variant) Rarer(int seed, int id, PetSpecies species, int variant, bool indoor)
+    {
+        SeededRandom extra = SeededRandom.From(seed, 8311, id);
+        float roll = extra.Float();
+        int pattern = extra.Int(0, 2);
+        if (!indoor && species is PetSpecies.Rabbit or PetSpecies.Turtle && roll < 0.2f)
+        {
+            return (PetSpecies.Hedgehog, extra.Int(0, 3));
+        }
+
+        if (indoor && species is PetSpecies.Hamster or PetSpecies.GuineaPig && roll < 0.35f)
+        {
+            return (PetSpecies.Mouse, extra.Int(0, 3));
+        }
+
+        if (species is PetSpecies.Kitten or PetSpecies.Rabbit && roll is >= 0.2f and < 0.5f)
+        {
+            return (species, PetCatalog.BaseVariants(species) + pattern);
+        }
+
+        return (species, variant);
+    }
+
     private static PetSpot Make(int seed, ZoneInfo zone, int index, Vector2 point, SeededRandom random, bool indoor)
     {
         PetSpecies species = Pick(random, indoor);
-        int variant = random.Int(0, PetCatalog.Variants(species));
+        int variant = random.Int(0, PetCatalog.BaseVariants(species));
         int id = (zone.Id * IdsPerZone) + index;
+        (species, variant) = Rarer(seed, id, species, variant, indoor);
         return new PetSpot { Id = id, Zone = zone.Id, Position = point, Species = species, Variant = variant, Name = PetNames.For(species, SeededRandom.From(seed, 8303, id).Int(1, int.MaxValue)), Indoor = indoor };
     }
 }

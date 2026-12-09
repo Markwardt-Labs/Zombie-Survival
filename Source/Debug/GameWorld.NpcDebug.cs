@@ -18,6 +18,17 @@ public partial class GameWorld
         }
     }
 
+    /// <summary>Takes the simulated people of a zone out of play until the next refresh of the people, so zombies hunt only the players there, for automated runs that step the zombies by hand.</summary>
+    public void DebugDropNpcs(int zone)
+    {
+        foreach (NpcBody body in npcBodies.Values.Where(b => b.Zone == zone).ToList())
+        {
+            npcBodies.Remove(body.Key);
+        }
+
+        zoneNpcs.Remove(zone);
+    }
+
     /// <summary>Puts a stranger in a street, for automated runs. Returns the key of the person.</summary>
     public int DebugAddStranger(int zone, Vector2 position)
     {

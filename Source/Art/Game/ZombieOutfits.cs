@@ -3,22 +3,25 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>The clothes zombies of each district wear on top of their random look: scrubs and lab coats in the Medical District, camouflage and gear in the Military Reserve, hi-vis vests and hard hats in the Industrial Zone, wet suits on the Waterfront, waistcoats and bowlers in Old Town and office suits downtown. The fourth round adds police, chefs, mechanics, hazmat crews, janitors, tourists, athletes and nurses, rolled in a band of the roll above the district's own share so the first seven outfits come out exactly as before. A zombie variant is a base look 0 to 4 plus five times its outfit, so outfit 0 is exactly the ordinary look.</summary>
 public static class ZombieOutfits
 {
-    /// <summary>The number of outfits, the ordinary clothes included.</summary>
+    /// <summary>The number of outfits, the ordinary clothes included, before the decay looks of round eleven.</summary>
     public static readonly int Count = 32;
 
-    private static readonly string[] names = ["Civilian", "Scrubs", "Uniform", "HiVis", "Wetsuit", "OldTime", "Suit", "Police", "Chef", "Mechanic", "Hazmat", "Janitor", "Tourist", "Athlete", "Nurse", "Guard", "Courier", "Student", "Cyclist", "Firefighter", "Clerk", "Baker", "Hiker", "Lifeguard", "Swimmer", "Rags", "Cleric", "Welder", "Pajamas", "Dockhand", "Officer", "Dealer"];
+    /// <summary>The number of outfits with the decay looks (burnt, drowned, frozen, irradiated, quarryman and bride), which are the outfits from <see cref="Count"/> on. They change only how a zombie looks.</summary>
+    public static readonly int Total = 38;
+
+    private static readonly string[] names = ["Civilian", "Scrubs", "Uniform", "HiVis", "Wetsuit", "OldTime", "Suit", "Police", "Chef", "Mechanic", "Hazmat", "Janitor", "Tourist", "Athlete", "Nurse", "Guard", "Courier", "Student", "Cyclist", "Firefighter", "Clerk", "Baker", "Hiker", "Lifeguard", "Swimmer", "Rags", "Cleric", "Welder", "Pajamas", "Dockhand", "Officer", "Dealer", "Charred", "Waterlogged", "Frozen", "Irradiated", "Quarryman", "Bride"];
 
     /// <summary>Gets the name of an outfit.</summary>
     public static string Name(int outfit)
-        => names[Math.Clamp(outfit, 0, Count - 1)];
+        => names[Math.Clamp(outfit, 0, Total - 1)];
 
     /// <summary>Combines an outfit and one of the five base looks into a zombie variant.</summary>
     public static int Variant(int outfit, int look)
-        => (Math.Clamp(outfit, 0, Count - 1) * 5) + (((look % 5) + 5) % 5);
+        => (Math.Clamp(outfit, 0, Total - 1) * 5) + (((look % 5) + 5) % 5);
 
     /// <summary>Returns the outfit of a variant.</summary>
     public static int OutfitOf(int variant)
-        => Math.Clamp(variant / 5, 0, Count - 1);
+        => Math.Clamp(variant / 5, 0, Total - 1);
 
     /// <summary>Returns the base look of a variant.</summary>
     public static int LookOf(int variant)
@@ -30,6 +33,23 @@ public static class ZombieOutfits
 
     /// <summary>Picks the outfit of a new zombie of a district from a roll between 0 and 1: about half of a district's walkers wear its clothes.</summary>
     public static int Roll(District district, ZombieKind kind, float roll)
+    {
+        int outfit = RollEarlier(district, kind, roll);
+
+        // The decay looks of round eleven only ever replace the ordinary clothes (outfit 0), on one roll in ten picked from the fraction of the roll itself, so every older outfit comes out as before.
+        if (outfit == 0 && Wears(kind) && ((roll * 9973f) % 1f) < DecayShare)
+        {
+            int[] decayed = DecayPool(district);
+            return decayed[Math.Clamp((int)(((roll * 7919f) % 1f) * decayed.Length), 0, decayed.Length - 1)];
+        }
+
+        return outfit;
+    }
+
+    /// <summary>The share of the ordinary looking zombies that wear a decay look instead.</summary>
+    public static readonly float DecayShare = 0.12f;
+
+    private static int RollEarlier(District district, ZombieKind kind, float roll)
     {
         if (!Wears(kind))
         {
@@ -97,6 +117,34 @@ public static class ZombieOutfits
             _ => [28, 25, 24, 26],
         };
 
+    private static int[] DecayPool(District district)
+        => district switch
+        {
+            District.Midtown => [32, 37, 33],
+            District.Downtown => [32, 37, 36],
+            District.Medical => [35, 33, 37],
+            District.Military => [35, 34, 32],
+            District.Industrial => [36, 35, 32],
+            District.Waterfront => [33, 33, 34],
+            District.OldTown => [34, 37, 32],
+            _ => [37, 34, 32, 36],
+        };
+
+    /// <summary>Returns whether an outfit is one of the decay looks of round eleven.</summary>
+    public static bool IsDecay(int outfit)
+        => outfit >= Count && outfit < Total;
+
+    /// <summary>Returns the skin of a decay look, or null for the other outfits: charred black, waterlogged blue grey, frost white, a sickly glowing green or the plain skin of a quarryman and a bride.</summary>
+    public static Color? DecaySkin(int outfit)
+        => outfit switch
+        {
+            32 => new Color(0.17f, 0.13f, 0.11f),
+            33 => new Color(0.56f, 0.68f, 0.72f),
+            34 => new Color(0.84f, 0.9f, 0.95f),
+            35 => new Color(0.7f, 0.82f, 0.3f),
+            _ => null,
+        };
+
     private static int Mix(int variant, ZombieKind kind, int salt)
     {
         uint h = ((uint)variant * 2654435761u) ^ ((uint)(((int)kind * 7) + salt) * 2246822519u);
@@ -133,7 +181,7 @@ public static class ZombieOutfits
             return 0;
         }
 
-        if (OutfitOf(variant) == 25)
+        if (OutfitOf(variant) is 25 or 32)
         {
             return 2;
         }
@@ -179,6 +227,12 @@ public static class ZombieOutfits
             29 => look with { Outfit = 29, Shirt = new Color(0.3f, 0.36f, 0.44f), Pants = new Color(0.34f, 0.28f, 0.2f), Vest = flavor == 1 ? 39 : 40, Accessory = flavor == 2 ? 0 : 20, Headwear = 0 },
             30 => look with { Outfit = 30, Shirt = new Color(0.56f, 0.5f, 0.34f), Pants = new Color(0.3f, 0.28f, 0.2f), Vest = 27, Accessory = flavor == 2 ? 0 : 17, Headwear = 0, Lanyard = true },
             31 => look with { Outfit = 31, Shirt = new Color(0.86f, 0.84f, 0.78f), Pants = new Color(0.2f, 0.2f, 0.24f), Vest = 38, Accessory = flavor == 1 ? 0 : 23, Headwear = 0 },
+            32 => look with { Outfit = 32, Shirt = new Color(0.2f, 0.16f, 0.14f), Pants = new Color(0.14f, 0.12f, 0.11f), Vest = 0, Accessory = 0, Headwear = 0, Hair = new Color(0.1f, 0.08f, 0.08f) },
+            33 => look with { Outfit = 33, Shirt = new Color(0.22f, 0.36f, 0.36f), Pants = new Color(0.2f, 0.28f, 0.3f), Vest = flavor == 0 ? 45 : 0, Accessory = flavor == 1 ? 29 : 0, Headwear = 0, Hair = new Color(0.16f, 0.3f, 0.2f) },
+            34 => look with { Outfit = 34, Shirt = new Color(0.76f, 0.82f, 0.9f), Pants = new Color(0.46f, 0.52f, 0.62f), Vest = flavor == 2 ? 50 : 40, Accessory = flavor == 1 ? 21 : 27, Headwear = 0, Hair = new Color(0.86f, 0.9f, 0.95f) },
+            35 => look with { Outfit = 35, Shirt = new Color(0.58f, 0.66f, 0.26f), Pants = new Color(0.5f, 0.58f, 0.22f), Vest = 30, Accessory = flavor == 2 ? 0 : 13, Headwear = 0, Hair = new Color(0.4f, 0.5f, 0.18f) },
+            36 => look with { Outfit = 36, Shirt = new Color(0.4f, 0.36f, 0.3f), Pants = new Color(0.3f, 0.28f, 0.24f), Vest = flavor == 1 ? 44 : 8, Accessory = 2, Headwear = 0, Pack = 1 },
+            37 => look with { Outfit = 37, Shirt = new Color(0.9f, 0.88f, 0.84f), Pants = new Color(0.86f, 0.84f, 0.8f), Vest = 49, Accessory = 18, Headwear = 0, Female = true },
             _ => look,
         };
     }

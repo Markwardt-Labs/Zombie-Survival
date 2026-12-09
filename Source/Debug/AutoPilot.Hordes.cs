@@ -269,6 +269,7 @@ public partial class AutoPilot
                     player.SetHidden(true);
                 }
 
+                world.DebugDropNpcs(front.Id);
                 world.DebugHordeAt(10, aggression);
                 int zombiesSeen = 0;
                 int reachedZone = 0;
@@ -360,6 +361,7 @@ public partial class AutoPilot
             world.DebugTeleport(front.Id, new Vector2(tall.DoorX + 40f, CityMap.LaneY));
             await Wait(0.2);
             world.DebugHeal();
+            world.DebugDropNpcs(front.Id);
             world.DebugHordeAt(8, (HordeAggression)level);
             float waited = 0f;
             while (waited < 60f && !world.Zombies.Values.Any(z => z.Zone == front.Id && z.State == ZombieState.Chase && Math.Abs(z.Position.X - player.Position.X) < 200f))
@@ -380,7 +382,12 @@ public partial class AutoPilot
                 }
             }
 
-            GD.Print($"HORDES aggro {(HordeAggression)level} ({level}) chased in: {followed} zombies followed the player they were chasing into the building");
+            GD.Print($"HORDES aggro {(HordeAggression)level} ({level}) chased in: {followed} zombies followed the player they were chasing into the building, waited {waited:0.0} s");
+            if (followed == 0)
+            {
+                GD.Print($"HORDES   hunts in the street: {string.Join(", ", world.DebugHunts(front.Id).Select(h => $"{h.Key} {h.Value}"))}");
+            }
+
             HordeCheck(followed > 0, $"aggression {level}: zombies chasing a player did not follow them in");
         }
 

@@ -49,6 +49,9 @@ public static class BaseDetailArt
             CrewTool.Clipboard => new Vector2(5f, 11f),
             CrewTool.Flask => new Vector2(5f, 12f),
             CrewTool.Plate or CrewTool.RawPlate or CrewTool.Bowl or CrewTool.EmptyBowl => new Vector2(5f, 6f),
+            CrewTool.Binoculars => new Vector2(6f, 4f),
+            CrewTool.Paper => new Vector2(5f, 7f),
+            CrewTool.Compass => new Vector2(3f, 3f),
             _ => new Vector2(4f, 4f),
         };
 
@@ -207,6 +210,31 @@ public static class BaseDetailArt
                 c.Rect(1, 4, 9, 3, wood);
                 c.Rect(2, 7, 7, 1, woodDark);
                 c.Rect(2, 3, 7, 2, woodDark.Darkened(0.2f));
+                break;
+            case CrewTool.Binoculars:
+                c = new PixelCanvas(12, 8);
+                c.Rect(1, 1, 4, 6, ironDark);
+                c.Rect(7, 1, 4, 6, ironDark);
+                c.Rect(5, 3, 2, 2, iron);
+                c.Rect(1, 1, 4, 1, iron);
+                c.Rect(7, 1, 4, 1, iron);
+                c.Rect(2, 6, 2, 1, new Color(0.5f, 0.7f, 0.85f));
+                c.Rect(8, 6, 2, 1, new Color(0.5f, 0.7f, 0.85f));
+                break;
+            case CrewTool.Paper:
+                c = new PixelCanvas(11, 14);
+                c.Rect(1, 1, 9, 12, new Color(0.88f, 0.84f, 0.7f));
+                c.Rect(1, 6, 9, 1, new Color(0.7f, 0.64f, 0.5f));
+                c.Rect(3, 3, 4, 1, new Color(0.45f, 0.4f, 0.3f));
+                c.Rect(3, 9, 5, 1, new Color(0.45f, 0.4f, 0.3f));
+                c.Rect(6, 8, 2, 2, new Color(0.7f, 0.2f, 0.16f));
+                break;
+            case CrewTool.Compass:
+                c = new PixelCanvas(8, 8);
+                c.Ellipse(0, 0, 8, 8, new Color(0.78f, 0.62f, 0.24f));
+                c.Ellipse(1, 1, 6, 6, new Color(0.9f, 0.9f, 0.84f));
+                c.Rect(3, 1, 1, 3, new Color(0.78f, 0.16f, 0.12f));
+                c.Rect(3, 4, 1, 3, ironDark);
                 break;
             default:
                 c = new PixelCanvas(2, 2);

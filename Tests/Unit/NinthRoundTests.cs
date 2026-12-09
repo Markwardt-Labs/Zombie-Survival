@@ -296,7 +296,7 @@ public class NinthRoundTests(Node testScene) : TestClass(testScene)
         }
 
         SurvivorLook.HairStyleNames.Length.ShouldBe(24);
-        SurvivorLook.MaxAccessory.ShouldBe(26);
+        SurvivorLook.MaxAccessory.ShouldBeGreaterThanOrEqualTo(26);
         SurvivorLook.Decode("1,1,3,1,1,0,0,0").HairStyle.ShouldBe(3);
     }
 
@@ -340,7 +340,7 @@ public class NinthRoundTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheTenNewAmbientLoopsArePlannedAfterTheOldOnesBoundedSteadyAndDistinct()
     {
-        AmbientLoopKind[] added = [.. Enum.GetValues<AmbientLoopKind>().Where(k => k >= AmbientLoopKind.LampMoths)];
+        AmbientLoopKind[] added = [.. Enum.GetValues<AmbientLoopKind>().Where(k => k >= AmbientLoopKind.LampMoths && k <= AmbientLoopKind.StackPlume)];
         added.Length.ShouldBe(10);
         HashSet<AmbientLoopKind> kinds = [];
         foreach (int seed in seeds)
@@ -386,7 +386,7 @@ public class NinthRoundTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheTenNewGroundMarksAreDistinctPlannedByDistrictAndRepeatWithoutMovingTheOldOnes()
     {
-        GroundMark[] added = [.. Enum.GetValues<GroundMark>().Where(m => m >= GroundMark.ChalkArrows)];
+        GroundMark[] added = [.. Enum.GetValues<GroundMark>().Where(m => m >= GroundMark.ChalkArrows && m <= GroundMark.StallLines)];
         added.Length.ShouldBe(10);
         HashSet<string> hashes = [];
         foreach (GroundMark mark in added)
@@ -424,7 +424,7 @@ public class NinthRoundTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheTenNewCrittersHaveFramesLooksRulesAndAreDrawnDistinctAndPlannedByDistrict()
     {
-        CritterKind[] added = [.. Enum.GetValues<CritterKind>().Where(k => k >= CritterKind.Crow)];
+        CritterKind[] added = [.. Enum.GetValues<CritterKind>().Where(k => k >= CritterKind.Crow && k <= CritterKind.Butterfly)];
         added.Length.ShouldBe(10);
         foreach (CritterKind kind in added)
         {

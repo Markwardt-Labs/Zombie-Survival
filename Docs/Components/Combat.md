@@ -2,6 +2,10 @@
 
 Ranged weapons, ammunition, worn armor and weapon mods. The pure rules live in `Source/Combat` (`RangedRules`, `ArmorRules`, `ModRules`) and the game and UI code only apply them.
 
+## Weapon looks
+
+Every weapon item looks its own in the hand. `WeaponLooks.Of(itemId)` works out a `WeaponLook` from the item alone: head and handle colours sampled from its item icon, a length (0.8 up to a style limit that keeps the swing inside the frame) and thickness spread over the weapons of its style by reach and damage, extra parts (tape, wire, bandage, nails, brass, scope, suppressor, long magazine, sling, cylinder) and, for the eleven named weapons, details of their own. `FigureWeaponArt.Draw` paints it into the in-hand sprite of the style, so the swing arcs, the wear chips and the muzzle flash are unchanged. The look travels as the weapon code (`WeaponLooks.Code`: the position of the item id among all weapon ids in order, 16 bits), appended to the weapon style in both player snapshots, so remote players and hostile survivors show it too. `ArtLibrary.Survivor(look, style, code)` caches one sheet per weapon (the last 40 are kept).
+
 ## Ranged weapons
 
 `RangedRules.All` lists six weapons, each a normal weapon item with a `RangedSpec`:

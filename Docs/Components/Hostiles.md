@@ -56,3 +56,7 @@ While a camp holds its district (`HostileRoster.Control`) and its group is reach
 ## Notice stages and worn gear
 
 `ZombieAlertRules` turns the distance to the player against the shrunk detect range (fog, storm, crouch) and noises into stages that are synced in the snapshot: a zombie just outside its notice halts, turns and sways; one following a noise sweeps its head; one that lost its quarry slumps. `HostileArt.WearTier` dresses hostile bands in worn, patched gear as camps are freed and elites fall.
+
+## Decay looks
+
+Six outfits after the ordinary ones (`ZombieOutfits.Total`, 32 to 37) change only the look of walkers, runners, crawlers and brutes: charred black, waterlogged blue grey with kelp hair, frozen white with scarf and bobble hat, irradiated glowing green in a hazmat hood, a quarryman and a bride in a veil. `ZombieOutfits.Roll` swaps about one ordinary looking zombie in eight for one of them, from the fraction of the roll, by district (burnt downtown and old town, waterlogged on the waterfront, frozen in the military and old town, irradiated in the medical, military and industrial districts). Stats, sounds and behaviour are those of the kind.

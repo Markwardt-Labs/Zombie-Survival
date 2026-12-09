@@ -9,6 +9,8 @@ public sealed partial class SpecialActor : Node2D
 
     private readonly NpcLink link;
 
+    private readonly NpcIdle idle;
+
     private float checkTimer;
 
     private float work;
@@ -31,11 +33,16 @@ public sealed partial class SpecialActor : Node2D
         Name = number == 0 ? $"Place{plan.Location.Id}" : $"Place{plan.Location.Id}x{number}";
         Position = hand?.Position ?? plan.Position;
         AddChild(sprite);
-        sprite.ShowSurvivor(hand?.Hand.Look ?? plan.Location.Character.Look, hand?.Hand.Weapon ?? WeaponStyle.None);
+        SurvivorLook look = hand?.Hand.Look ?? plan.Location.Character.Look;
+        sprite.ShowSurvivor(look, hand?.Hand.Weapon ?? WeaponStyle.None);
         sprite.Face((plan.Location.Id + number) % 2 == 0);
         sprite.Step((plan.Location.Id + number) * 0.43f);
         nextWork = 2f + ((plan.Location.Id + (number * 3)) % 6);
-        link = new NpcLink(world, this, sprite, hand?.Hand.NpcKey ?? NpcKeys.Of(NpcKind.Resident, plan.Location.Id));
+        int npcKey = hand?.Hand.NpcKey ?? NpcKeys.Of(NpcKind.Resident, plan.Location.Id);
+        link = new NpcLink(world, this, sprite, npcKey);
+        WeaponStyle held = hand?.Hand.Weapon ?? WeaponStyle.None;
+        bool guard = hand?.Hand.Pose == HandPose.Guard;
+        idle = new NpcIdle(world, sprite, look, npcKey, plan.Zone, Position, new NpcIdleContext(world.City.Zones[plan.Zone].IsRoom, guard, held is WeaponStyle.Crowbar or WeaponStyle.Pipe, held is WeaponStyle.FryingPan or WeaponStyle.Cleaver, hand is null || (held == WeaponStyle.None && !guard)));
         ZIndex = world.ActorLayer(plan.Zone, Position);
     }
 
@@ -54,6 +61,7 @@ public sealed partial class SpecialActor : Node2D
         sprite.Step(dt);
         if (link.Follow(dt))
         {
+            idle.Update(dt, true);
             return;
         }
 
@@ -73,6 +81,7 @@ public sealed partial class SpecialActor : Node2D
             sprite.Play(AnimClip.Search);
         }
 
+        idle.Update(dt, work > 0f);
         checkTimer -= dt;
         if (checkTimer <= 0f)
         {

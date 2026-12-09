@@ -39,7 +39,7 @@ public class PetTests(Node testScene) : TestClass(testScene)
             info.Variants.ShouldBeGreaterThanOrEqualTo(3, info.Name);
             info.Name.ShouldNotBeNullOrWhiteSpace();
             SoundBank.Pets.ShouldContain(info.Voice, info.Name);
-            (info.StreetWeight + info.RoomWeight).ShouldBeGreaterThan(0f, info.Name);
+            PetCatalog.CanAppear(info.Species).ShouldBeTrue(info.Name);
             HashSet<string> looks = [];
             for (int variant = 0; variant < info.Variants; variant++)
             {
@@ -359,8 +359,8 @@ public class PetTests(Node testScene) : TestClass(testScene)
                 }
             }
 
-            first.Where(s => s.Indoor).ShouldAllBe(s => PetCatalog.Info(s.Species).RoomWeight > 0f);
-            first.Where(s => !s.Indoor).ShouldAllBe(s => PetCatalog.Info(s.Species).StreetWeight > 0f);
+            first.Where(s => s.Indoor).ShouldAllBe(s => PetCatalog.Info(s.Species).RoomWeight > 0f || s.Species == PetSpecies.Mouse);
+            first.Where(s => !s.Indoor).ShouldAllBe(s => PetCatalog.Info(s.Species).StreetWeight > 0f || s.Species == PetSpecies.Hedgehog);
             first.Select(s => s.Species).Distinct().Count().ShouldBeGreaterThanOrEqualTo(2);
         }
     }

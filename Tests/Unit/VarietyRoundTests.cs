@@ -110,7 +110,7 @@ public class VarietyRoundTests(Node testScene) : TestClass(testScene)
             for (float roll = 0f; roll < 1f; roll += 0.002f)
             {
                 int outfit = ZombieOutfits.Roll(district, ZombieKind.Walker, roll);
-                outfit.ShouldBeInRange(0, ZombieOutfits.Count - 1);
+                outfit.ShouldBeInRange(0, ZombieOutfits.Total - 1);
                 seen.Add(outfit);
             }
 

@@ -20,7 +20,7 @@ public static class SurvivorPlanner
         foreach (BuildingInfo building in candidates.Take(count).OrderBy(b => b.Id))
         {
             SeededRandom random = SeededRandom.From(seed, 98, building.Id);
-            SurvivorLook look = SurvivorLook.Random(random);
+            SurvivorLook look = PeopleOutfits.Vary(SurvivorLook.Random(random), building.Id);
             int gender = look.Female ? 0 : 1;
             string name = Name(seed, look.Female, used[gender]++);
             (ZoneInfo zone, Vector2 spot) = Place(building, zones, random);

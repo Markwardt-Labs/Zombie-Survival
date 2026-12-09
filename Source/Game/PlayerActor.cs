@@ -119,6 +119,9 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
 
     public WeaponStyle Weapon { get; private set; }
 
+    /// <summary>Gets the code of the weapon item in the hand (see <see cref="WeaponLooks"/>), zero for none, which gives the weapon its own colours and proportions on every peer.</summary>
+    public int WeaponCode { get; private set; }
+
     public AnimClip Clip => sprite.Clip;
 
     public bool FacingRight => sprite.FacingRight;
@@ -170,7 +173,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     public void RefreshFrames()
     {
         WeaponStyle style = Bag.Equipped?.Def.Style ?? WeaponStyle.None;
-        SetWeapon(style);
+        SetWeapon(style, style == WeaponStyle.None ? 0 : WeaponLooks.Code(Bag.Equipped?.Def.Id));
     }
 
     private void UpdateNameTag()
@@ -202,14 +205,15 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     public void SetLook(SurvivorLook look)
     {
         Look = look;
-        SetWeapon(Weapon);
+        SetWeapon(Weapon, WeaponCode);
     }
 
-    /// <summary>Sets the weapon shown in the hand.</summary>
-    public void SetWeapon(WeaponStyle style)
+    /// <summary>Sets the weapon shown in the hand; the code picks the look of one weapon item, zero shows the plain style.</summary>
+    public void SetWeapon(WeaponStyle style, int code = 0)
     {
         Weapon = style;
-        sprite.ShowSurvivor(Look, style);
+        WeaponCode = code;
+        sprite.ShowSurvivor(Look, style, 22, code);
     }
 
     /// <summary>Applies damage from a zombie; returns true if this was a killing blow.</summary>
@@ -278,13 +282,13 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     }
 
     /// <summary>Sets the remote state received from the network.</summary>
-    public void ApplyState(int zone, Vector2 position, bool faceRight, AnimClip clip, float health, bool hidden = false, bool crouch = false, WeaponStyle? held = null)
+    public void ApplyState(int zone, Vector2 position, bool faceRight, AnimClip clip, float health, bool hidden = false, bool crouch = false, WeaponStyle? held = null, int heldCode = 0)
     {
         SetHidden(hidden);
         crouched = crouch;
-        if (held is { } style && style != Weapon && !IsLocal)
+        if (held is { } style && (style != Weapon || heldCode != WeaponCode) && !IsLocal)
         {
-            SetWeapon(style);
+            SetWeapon(style, heldCode);
         }
 
         if (zone != Zone)

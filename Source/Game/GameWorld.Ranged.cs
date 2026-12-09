@@ -145,7 +145,7 @@ public partial class GameWorld
             PlaySound("break", player.Position, player.Zone);
         }
 
-        Vector2 muzzle = MuzzleOf(player.Position, facingRight, held.Def.Style);
+        Vector2 muzzle = MuzzleOf(player.Position, facingRight, held.Def.Style, held.Def.Id);
         SpawnShotLocal(Local.PeerId, player.Zone, muzzle, null, spec.Id, true);
         if (IsHost)
         {
@@ -159,9 +159,9 @@ public partial class GameWorld
         BagChanged();
     }
 
-    private static Vector2 MuzzleOf(Vector2 feet, bool right, WeaponStyle style)
+    private static Vector2 MuzzleOf(Vector2 feet, bool right, WeaponStyle style, string? itemId = null)
     {
-        Vector2 offset = ShotLook.Muzzle(style);
+        Vector2 offset = ShotLook.Muzzle(style, itemId);
         return feet + new Vector2((right ? 1f : -1f) * offset.X, -offset.Y);
     }
 
@@ -200,7 +200,7 @@ public partial class GameWorld
 
         float knock = ItemCatalog.Get(spec.Id).Knockback;
         List<ShotHit> hits = RangedRules.Resolve(spec, range, 1f, targets, spawnRandom);
-        Vector2 muzzle = MuzzleOf(position, right, ItemCatalog.Get(spec.Id).Style);
+        Vector2 muzzle = MuzzleOf(position, right, ItemCatalog.Get(spec.Id).Style, spec.Id);
         Vector2 end = new(position.X + (facing * range), muzzle.Y);
         foreach (ShotHit hit in hits)
         {

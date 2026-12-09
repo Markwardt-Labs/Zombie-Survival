@@ -28,6 +28,7 @@ public static partial class MenuTheme
         Label name = UiKit.Label(label, 12, Muted);
         name.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         name.ClipText = true;
+        name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         row.AddChild(name);
         row.AddChild(UiKit.Label(value, 12, valueColor ?? Text, false, HorizontalAlignment.Right));
         return row;

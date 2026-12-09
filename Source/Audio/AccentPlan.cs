@@ -68,6 +68,7 @@ public static class AccentPlan
                 if (night)
                 {
                     options.AddRange(district <= District.Midtown ? ["crickets", "crickets", "dog_far", "gunshot_far"] : ["dog_far", "siren_far", "gust", "gunshot_far"]);
+                    options.Add(district is District.Military or District.Downtown or District.Medical ? "gunburst_far" : "heli_far");
                 }
                 else if (morning)
                 {
@@ -77,12 +78,13 @@ public static class AccentPlan
                 {
                     options.AddRange(district switch
                     {
-                        District.Suburbs => ["birds_b", "gust", "dog_far"],
-                        District.Midtown or District.Downtown => ["siren_far", "gust", "clank"],
-                        District.Industrial => ["clank", "clank", "gust"],
-                        District.OldTown => ["churchbell", "gust", "birds_a"],
-                        District.Waterfront => ["gust", "clank", "birds_b"],
-                        _ => ["gust", "siren_far"],
+                        District.Suburbs => ["birds_b", "gust", "dog_far", "banner_flap"],
+                        District.Midtown or District.Downtown => ["siren_far", "gust", "clank", "heli_far", "vent_hiss"],
+                        District.Industrial => ["clank", "clank", "gust", "chain_rattle", "vent_hiss"],
+                        District.OldTown => ["churchbell", "gust", "birds_a", "banner_flap"],
+                        District.Waterfront => ["gust", "clank", "birds_b", "gull_cry", "rope_creak"],
+                        District.Military => ["gust", "siren_far", "heli_far", "chain_rattle"],
+                        _ => ["gust", "siren_far", "heli_far"],
                     });
                 }
 

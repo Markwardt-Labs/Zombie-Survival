@@ -33,7 +33,7 @@ internal static class NoteTexts
         (NoteKind.Lore, "Verger's note", "The wardens of the old gate still stand where we left them, pale and patient. They do not rest, and they do not fall easily."),
         (NoteKind.Lore, "Kitchen table note", "We boarded the doors and ate the last of the beans. Dad says the quiet lasts longer without a fire. We light one anyway, because it feels like home."),
         (NoteKind.Lore, "Rooftop signal", "If you see this smoke, come to the manor on the hill. The gate is strong, the yard is walled, and there is room for everyone who carries their share."),
-        (NoteKind.Hint, "Barricade scribble", "Planks on a shut door buy you minutes. Stand at it from inside and press R, and press X if you need the planks back."),
+        (NoteKind.Hint, "Barricade scribble", "Planks on a shut door buy you minutes. Stand at it from inside and press {secondary}, and press {unbarricade} if you need the planks back."),
         (NoteKind.Hint, "Furniture trick", "A heavy wardrobe slides against a door if you hold C for a few seconds. It holds longer than two sets of planks, but when the door breaks the furniture goes with it."),
         (NoteKind.Hint, "Hiding spot list", "Wardrobes, closets, lockers, beds and big crates make decent hiding places, and so do dumpsters, vans, buses and tents outside. You cannot get in while a zombie is close, so break away first."),
         (NoteKind.Hint, "Chase advice", "A zombie that loses sight of you for long enough gives up. Go through a door or an alley and keep moving, and do not go back the way you came."),

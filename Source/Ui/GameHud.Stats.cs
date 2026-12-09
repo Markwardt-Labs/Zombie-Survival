@@ -108,7 +108,7 @@ public partial class GameHud
             VBoxContainer entry = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(510), 0) };
             entry.AddThemeConstantOverride("separation", 0);
             entry.AddChild(UiKit.Label(hint.Title, 12, UiKit.Accent, true));
-            entry.AddChild(WrappedLabel(hint.Text, 11, UiKit.Text, 510));
+            entry.AddChild(WrappedLabel(KeyBindings.Fill(hint.Text), 11, UiKit.Text, 510));
             list.AddChild(entry);
         }
 

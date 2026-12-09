@@ -148,7 +148,9 @@ public partial class AutoPilot
         Sheet("base");
         PetBounds(world, "base");
         Shot("pets_base");
-        PetActor? friend = world.PetFigures.Values.FirstOrDefault();
+        // A pet asleep on the arrival point would stand in the prompt of the door, so the one farthest from it is taken.
+        Vector2 doorSpot = city.Zones[house.Rooms[0]].Arrival(city.Other(city.Gates[house.FrontGate]));
+        PetActor? friend = world.PetFigures.Values.OrderByDescending(p => p.Position.DistanceTo(doorSpot)).FirstOrDefault();
         if (friend != null)
         {
             world.DebugTeleport(friend.Zone, friend.Position + new Vector2(-20f, 2f));

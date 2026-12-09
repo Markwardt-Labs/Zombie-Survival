@@ -483,6 +483,10 @@ public partial class GameWorld
             {
                 Local.StartWork(plate, 1.2f, false);
             }
+            else if (FieldUseLook.Medicine(def.Kind) is var dressing && dressing != CrewTool.None)
+            {
+                Local.StartWork(dressing, FieldUseLook.KitSeconds, false);
+            }
 
             if (ItemCatalogTenth.Ids.Contains(def.Id))
             {

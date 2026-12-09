@@ -99,14 +99,14 @@ public static class StreetArt
             painters[id] = painter;
         }
 
-        foreach ((string id, Action<PixelCanvas, RandomNumberGenerator, int> painter) in StreetVarietyProps.Painters.Concat(StreetVarietyVehicles.Painters).Concat(StreetVarietyMore.Painters).Concat(StreetThirdSets.Painters).Concat(StreetThirdMore.Painters).Concat(StreetBikes.Painters).Concat(StreetFourthProps.Painters).Concat(StreetSixthProps.Painters).Concat(StreetSeventhProps.Painters).Concat(StreetEighthProps.Painters).Concat(StreetEighthNature.Painters).Concat(StreetNinthVehicles.Painters).Concat(StreetNinthProps.Painters).Concat(StreetSeventhFarProps.Painters))
+        foreach ((string id, Action<PixelCanvas, RandomNumberGenerator, int> painter) in StreetVarietyProps.Painters.Concat(StreetVarietyVehicles.Painters).Concat(StreetVarietyMore.Painters).Concat(StreetThirdSets.Painters).Concat(StreetThirdMore.Painters).Concat(StreetBikes.Painters).Concat(StreetFourthProps.Painters).Concat(StreetSixthProps.Painters).Concat(StreetSeventhProps.Painters).Concat(StreetEighthProps.Painters).Concat(StreetEighthNature.Painters).Concat(StreetNinthVehicles.Painters).Concat(StreetNinthProps.Painters).Concat(StreetSeventhFarProps.Painters).Concat(StreetEleventhProps.Painters).Concat(StreetEleventhVehicles.Painters))
         {
             painters[id] = painter;
         }
     }
 
     /// <summary>The ids of the vehicles, which get many looks (paints and doors) because they are big and common.</summary>
-    private static readonly HashSet<string> vehicles = ["car_sedan", "car_wreck", "car_van", "truck", "burned_car", "taxi", "police_car", "ambulance", "mail_truck", "ice_cream_truck", "overturned_car", "tow_truck", "pickup", "motorcycle", "bicycle", "bike_wreck", "scooter", "city_bus", "delivery_van", "burned_food_truck", "rv_camper", "scout_car", "dump_truck", "limo_wreck", "trailered_boat", "fire_engine", "school_bus", "box_truck", "tram_car", "ambulance_boxy", "paramedic_suv", "police_cruiser_suv", "police_van", "stake_pickup", "tractor", "golf_cart", "flatbed_tow", "cement_mixer", "armored_carrier"];
+    private static readonly HashSet<string> vehicles = ["car_sedan", "car_wreck", "car_van", "truck", "burned_car", "taxi", "police_car", "ambulance", "mail_truck", "ice_cream_truck", "overturned_car", "tow_truck", "pickup", "motorcycle", "bicycle", "bike_wreck", "scooter", "city_bus", "delivery_van", "burned_food_truck", "rv_camper", "scout_car", "dump_truck", "limo_wreck", "trailered_boat", "fire_engine", "school_bus", "box_truck", "tram_car", "ambulance_boxy", "paramedic_suv", "police_cruiser_suv", "police_van", "stake_pickup", "tractor", "golf_cart", "flatbed_tow", "cement_mixer", "armored_carrier", "family_minivan", "station_wagon", "hearse", "shuttle_minibus", "reefer_truck", "street_sweeper", "camper_pickup"];
 
     /// <summary>Returns how many looks a prop is painted in: vehicles and two wheelers get 6, everything else 3. <see cref="ArtLibrary"/> reduces a placed prop's seed to this range, so the number of cached textures stays bounded.</summary>
     public static int Variants(string propId)

@@ -83,6 +83,7 @@ public static class PanelParts
         box.AddThemeConstantOverride("separation", 1);
         Label label = UiKit.Label(text, 11, MenuTheme.Brass, true);
         label.ClipText = true;
+        label.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
         box.AddChild(label);
         box.AddChild(new ColorRect { Color = MenuTheme.Rust.WithAlpha(0.6f), CustomMinimumSize = new Vector2(0f, 1f), MouseFilter = Control.MouseFilterEnum.Ignore });
         return box;

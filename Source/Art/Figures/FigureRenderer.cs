@@ -13,6 +13,7 @@ internal sealed partial class FigureRenderer
 
     private readonly FigureLook look;
     private readonly FigureWeapon weapon;
+    private readonly WeaponLook? weaponLook;
     private readonly FigureSpec spec;
     private readonly bool zombie;
     private readonly bool brute;
@@ -44,13 +45,14 @@ internal sealed partial class FigureRenderer
     private readonly FigureBlob[] legBlobsF = [];
     private readonly FigureBlob[] headBlobs = [];
 
-    public FigureRenderer(FigureLook look, FigureWeapon weapon)
+    public FigureRenderer(FigureLook look, FigureWeapon weapon, WeaponLook? weaponLook = null)
     {
         this.look = look;
         this.weapon = look.Kind == FigureKind.Survivor ? weapon : FigureWeapon.None;
+        this.weaponLook = this.weapon == FigureWeapon.None ? null : weaponLook;
         spec = FigureSpec.For(look.Kind, look.Female);
         zombie = look.Kind != FigureKind.Survivor;
-        if (zombie && look.Build != 0)
+        if (look.Build != 0)
         {
             spec = spec.Built(look.Build);
         }
@@ -186,7 +188,7 @@ internal sealed partial class FigureRenderer
     public FigureLayout Layout(FigurePose p)
     {
         // The stoop fades out as the pose leans over (a lunge, a fall, a crawl), so a body lying down is not bent through the floor.
-        float stoop = zombie ? FigureSpec.StoopOf(look.Build) * Math.Clamp(1f - (MathF.Abs(p.Lean) / 0.9f), 0f, 1f) : 0f;
+        float stoop = FigureSpec.StoopOf(look.Build) * Math.Clamp(1f - (MathF.Abs(p.Lean) / 0.9f), 0f, 1f);
         if (stoop > 0f)
         {
             p = p with { Lean = p.Lean + stoop, HeadFwd = p.HeadFwd + 1.5f, HeadTilt = p.HeadTilt - (stoop * 0.5f) };
@@ -225,7 +227,7 @@ internal sealed partial class FigureRenderer
         DrawLeg(b, pose, l, false);
         if (free)
         {
-            FigureWeaponArt.Draw(b, weapon, pose.WeaponPos!.Value, pose.WeaponAngle);
+            FigureWeaponArt.Draw(b, weapon, pose.WeaponPos!.Value, pose.WeaponAngle, 1f, weaponLook);
         }
 
         DrawHairBack(b, pose, l);
@@ -249,12 +251,13 @@ internal sealed partial class FigureRenderer
 
         if (holding && !free)
         {
-            FigureWeaponArt.Draw(b, weapon, l.Grip, l.WeaponAngle);
+            FigureWeaponArt.Draw(b, weapon, l.Grip, l.WeaponAngle, 1f, weaponLook);
         }
 
         DrawHand(b, pose, l, false);
         DrawHand(b, pose, l, true);
         DrawHeld(b, pose, l);
+        DrawIdleProp(b, pose, l);
         b.Outline();
         if (holding && !free && previous is not null && !FigureWeaponArt.IsRanged(weapon))
         {
@@ -1048,7 +1051,7 @@ internal sealed partial class FigureRenderer
 
     private void DrawSwoosh(FigureBuffer b, FigureLayout now, FigureLayout before)
     {
-        (float tail, float tip) = FigureWeaponArt.Extent(weapon);
+        (float tail, float tip) = FigureWeaponArt.Extent(weapon, weaponLook);
         Color bright = new(0.93f, 0.95f, 0.97f);
         Color soft = new(0.68f, 0.74f, 0.82f);
         int samples = 22;

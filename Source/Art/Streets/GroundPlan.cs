@@ -291,6 +291,7 @@ public static class GroundPlan
         // The seventh round marks come after everything else from the same stream, so every mark above is where it was.
         PlanEighth(random, marks, district, baseY, low, high, crossX);
         PlanNinth(SeededRandom.From(zoneSeed, 49, chunk), marks, district, baseY, low, high, crossX);
+        PlanEleventh(SeededRandom.From(zoneSeed, 51, chunk), marks, district, baseY, low, high, crossX);
         return marks;
     }
 
@@ -495,6 +496,62 @@ public static class GroundPlan
                 Add(GroundMark.TarSeam, 0.3f, road, 96f);
                 Add(GroundMark.ChalkArrows, 0.2f, walk, 64f);
                 Add(GroundMark.PaperLitter, 0.2f, road, 52f);
+                break;
+        }
+    }
+
+    // Round eleven marks come from a stream of their own after every older mark: chalked quarantine lines where the cordons were, tracks of heavy vehicles and the debris of collapses.
+    private static void PlanEleventh(SeededRandom random, List<GroundMarkAt> marks, District district, float baseY, float low, float high, float crossX)
+    {
+        void Add(GroundMark mark, float chance, float y, float width)
+        {
+            if (!random.Chance(chance))
+            {
+                return;
+            }
+
+            float x = random.Range(low, high);
+            if (x + width < crossX - 14f || x > crossX + 48f)
+            {
+                marks.Add(new GroundMarkAt(mark, x, y, random.Chance(0.5f)));
+            }
+        }
+
+        float road = baseY + random.Range(54f, 92f);
+        float walk = baseY + (random.Chance(0.5f) ? random.Range(8f, 20f) : random.Range(128f, 138f));
+        switch (district)
+        {
+            case District.Medical:
+                Add(GroundMark.ChalkTally, 0.45f, walk, 64f);
+                Add(GroundMark.DebrisScatter, 0.15f, road, 56f);
+                break;
+            case District.Military:
+                Add(GroundMark.ChalkTally, 0.3f, walk, 64f);
+                Add(GroundMark.TireTracks, 0.45f, road, 112f);
+                Add(GroundMark.DebrisScatter, 0.25f, road, 56f);
+                break;
+            case District.Downtown:
+                Add(GroundMark.ChalkTally, 0.25f, walk, 64f);
+                Add(GroundMark.TireTracks, 0.25f, road, 112f);
+                Add(GroundMark.DebrisScatter, 0.5f, road, 56f);
+                break;
+            case District.Midtown:
+                Add(GroundMark.ChalkTally, 0.2f, walk, 64f);
+                Add(GroundMark.DebrisScatter, 0.3f, road, 56f);
+                break;
+            case District.Industrial:
+                Add(GroundMark.TireTracks, 0.5f, road, 112f);
+                Add(GroundMark.DebrisScatter, 0.35f, road, 56f);
+                break;
+            case District.Waterfront:
+                Add(GroundMark.TireTracks, 0.3f, road, 112f);
+                Add(GroundMark.DebrisScatter, 0.2f, walk, 56f);
+                break;
+            case District.OldTown:
+                Add(GroundMark.DebrisScatter, 0.35f, road, 56f);
+                break;
+            default:
+                Add(GroundMark.DebrisScatter, 0.2f, road, 56f);
                 break;
         }
     }

@@ -9,6 +9,8 @@ public sealed partial class TraderActor : Node2D
 
     private readonly NpcLink link;
 
+    private readonly NpcIdle idle;
+
     private float checkTimer;
 
     private float rummage;
@@ -32,6 +34,7 @@ public sealed partial class TraderActor : Node2D
         AddChild(counter);
         nextRummage = 3f + (visit.Id % 5);
         link = new NpcLink(world, this, sprite, NpcKeys.Of(NpcKind.Trader, visit.Id));
+        idle = new NpcIdle(world, sprite, visit.Look, link.Key, visit.Zone, visit.Position, new NpcIdleContext(world.City.Zones[visit.Zone].IsRoom, false, false, false, true));
         DressStall(true);
     }
 
@@ -48,9 +51,11 @@ public sealed partial class TraderActor : Node2D
         KeepDressing(dt);
         if (link.Follow(dt))
         {
+            idle.Update(dt, true);
             return;
         }
 
+        idle.Update(dt, rummage > 0f);
         nextRummage -= dt;
         if (rummage > 0f)
         {

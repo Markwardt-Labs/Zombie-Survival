@@ -9,6 +9,8 @@ public sealed partial class StrangerActor : Node2D
 
     private readonly NpcLink link;
 
+    private readonly NpcIdle idle;
+
     private float checkTimer;
 
     private float actionTimer;
@@ -23,11 +25,13 @@ public sealed partial class StrangerActor : Node2D
         Position = spot.Position;
         Name = $"Stranger{spot.Id}";
         AddChild(sprite);
-        sprite.ShowSurvivor(SurvivorLook.Decode(spot.LookCode), WeaponStyle.None);
+        SurvivorLook look = SurvivorLook.Decode(spot.LookCode);
+        sprite.ShowSurvivor(look, WeaponStyle.None);
         sprite.Face(spot.Id % 2 == 0);
         sprite.Step(spot.Id * 0.31f);
         actionTimer = 3f + (spot.Id % 5);
         link = new NpcLink(world, this, sprite, NpcKeys.Of(NpcKind.Stranger, spot.Id));
+        idle = new NpcIdle(world, sprite, look, link.Key, spot.Zone, spot.Position, new NpcIdleContext(world.City.Zones[spot.Zone].IsRoom, false, false, false, false));
         ZIndex = world.ActorLayer(spot.Zone, spot.Position);
     }
 
@@ -41,11 +45,14 @@ public sealed partial class StrangerActor : Node2D
     public override void _Process(double delta)
     {
         float dt = (float)delta;
+        sprite.Step(dt);
         if (link.Follow(dt))
         {
-            sprite.Step(dt);
+            idle.Update(dt, true);
             return;
         }
+
+        idle.Update(dt, actionLeft > 0f);
 
         if (actionLeft > 0f)
         {

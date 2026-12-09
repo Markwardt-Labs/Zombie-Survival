@@ -81,6 +81,8 @@ public static class StreetPropContext
         [GroundMark.TrampledGrass] = [District.Suburbs, District.Medical, District.OldTown, District.Waterfront],
         [GroundMark.ChalkArrows] = [District.Suburbs, District.Military, District.OldTown],
         [GroundMark.StallLines] = [District.Midtown, District.Downtown, District.Medical],
+        [GroundMark.ChalkTally] = [District.Medical, District.Military, District.Downtown, District.Midtown],
+        [GroundMark.TireTracks] = [District.Industrial, District.Military, District.Waterfront, District.Downtown],
     };
 
     private static readonly Dictionary<string, StreetPropRule> rules = Build();
@@ -174,6 +176,29 @@ public static class StreetPropContext
         // Old Town: stone, gas lamps, a tram and a smithy.
         Add([old], [], "statue_stone statue_bust stone_fountain stone_well wellhead cannon_display clock_pillar monument_obelisk broken_column iron_arch hitching_post water_trough anvil_forge lantern_stand gas_lamp stone_wall_low "
             + "stone_bench_row tram_car tram_stop_shelter");
+
+        // Round eleven: quarantine and relief gear of any street, then each district's own fittings.
+        Add(everywhere, [], "quarantine_board water_station");
+        Add([mid, dwn, med, mil], [], "queue_stanchions");
+        Add([med, mil], [], "quarantine_fence");
+        Add([med], [], "decon_tunnel triage_cots specimen_cooler");
+        Add([mil, ind], [], "fuel_bladder");
+        Add([mil], [], "airdrop_chute ration_pallet");
+        Add([ind, wat], [], "jib_crane");
+        Add([ind], [], "pallet_wall");
+        Add([ind, dwn, mid], [], "skip_bin");
+        Add([wat], [], "rod_rack fish_drying_line life_ring_post");
+        Add([wat, ind], [], "rope_coil");
+        Add([old, mid], [], "shuttered_stall");
+        Add([old], [], "produce_rack");
+        Add([sub, mid], [], "family_minivan station_wagon");
+        Add([sub, wat], [], "camper_pickup");
+        Add([mid, dwn, old], [], "hearse");
+        Add([mid, dwn, med], [], "shuttle_minibus");
+        Add([wat, ind], [], "reefer_truck");
+        Add([mid, dwn, ind], [], "street_sweeper");
+        Add([sub, old, mid, med, dwn], [], "flag_halfmast");
+        Add([mid, dwn], [], "kiosk_shuttered charging_post info_kiosk");
 
         // Tunnel pieces and retired props are known to the table but placed nowhere on a street.
         Add(none, [], string.Join(' ', TunnelOnly) + " " + string.Join(' ', Retired));

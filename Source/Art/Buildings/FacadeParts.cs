@@ -112,7 +112,7 @@ internal static class FacadeParts
         bool wrecked = f.Ruined(0.12f);
         bool broken = wrecked || f.Ruined(0.18f);
         bool lit = !wrecked && f.Chance(f.LitChance);
-        f.Record(x, y, w, h, true, false);
+        f.Record(x, y, w, h, true, false, broken: wrecked);
         c.Rect(x - 1, y - 1, w + 2, h + 2, f.Ink);
         c.Bevel(x, y, w, h, frame);
         int gx = x + 2;

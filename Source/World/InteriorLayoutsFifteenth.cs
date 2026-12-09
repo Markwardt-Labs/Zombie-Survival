@@ -27,12 +27,42 @@ public sealed partial class InteriorGenerator
         {
             if (random.Chance(fifteenthThin.Contains(p.Section.Type) ? 0.5f : 0.15f))
             {
-                PlaceUnlisted(p, random.Pick(fitting));
+                PropDef piece = random.Pick(fitting);
+                if (piece.WallHeight > 0 && !piece.Blocks)
+                {
+                    if (!PlaceWallAt(p, piece, AnchorX(p, "x")))
+                    {
+                        PlaceInWallGap(p, piece);
+                    }
+                }
+                else
+                {
+                    PlaceUnlisted(p, piece);
+                }
             }
         }
         finally
         {
             random = main;
+        }
+    }
+
+    // A wall piece that found the wall crowded by the generous spacing of the older passes goes into the first gap that is wide enough: as far from doors and windows as before, and clear by the real widths of what hangs on the wall or stands tall against it. It draws nothing.
+    private void PlaceInWallGap(Plan p, PropDef def)
+    {
+        float half = def.Width / 2f;
+        List<float> openings = [.. p.Room.Gates.Where(g => g.Side == GateSide.North).Select(g => g.Position), .. p.Room.Windows.Where(w => w.Side == GateSide.North).Select(w => w.Position), .. p.Room.Doorways.Where(d => !d.Horizontal).Select(d => d.X)];
+        List<PlacedProp> against = [.. p.Room.Props.Where(o => o.FootY < p.BackBase + 40f && (o.Def.WallHeight > 0 || o.Def.Height + 4 > def.WallHeight))];
+        for (float x = p.Section.X0 + 38f + half; x <= p.Section.X1 - 38f - half; x += 4f)
+        {
+            if (openings.Any(t => Math.Abs(t - x) < half + 30f) || against.Any(o => Math.Abs(o.X - x) < half + (o.Def.Width / 2f) + 4f))
+            {
+                continue;
+            }
+
+            p.Taken.Add(x);
+            AddProp(p.Room, def, x, ZoneInfo.FloorTop, false);
+            return;
         }
     }
 }

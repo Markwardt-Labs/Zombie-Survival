@@ -21,7 +21,7 @@ public partial class AutoPilot
     private async Task TourDialogue(GameWorld world)
     {
         GameSettings settings = GameSettings.Current;
-        string saved = FileAccess.FileExists("user://settings.json") ? FileAccess.GetFileAsString("user://settings.json") : string.Empty;
+        string saved = FileAccess.FileExists(UserFiles.Settings) ? FileAccess.GetFileAsString(UserFiles.Settings) : string.Empty;
         try
         {
             world.Lighting.Cycle.Set(15f);
@@ -84,12 +84,12 @@ public partial class AutoPilot
             UiKit.ApplyTextSize();
             if (saved.Length > 0)
             {
-                using FileAccess file = FileAccess.Open("user://settings.json", FileAccess.ModeFlags.Write);
+                using FileAccess file = FileAccess.Open(UserFiles.Settings, FileAccess.ModeFlags.Write);
                 file.StoreString(saved);
             }
             else
             {
-                DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath("user://settings.json"));
+                DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(UserFiles.Settings));
             }
         }
     }

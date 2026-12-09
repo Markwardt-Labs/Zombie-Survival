@@ -158,4 +158,11 @@ public partial class GameWorld
     /// <summary>Returns a snapshot of simulation counts, for automated runs.</summary>
     public string DebugSummary()
         => $"zone={Local.Zone} pos={Local.Position} hp={Local.Health:0} zombies={Zombies.Count} alive={Zombies.Values.Count(z => z.Alive)} phase={Phase} players={Players.Count} kills={kills}";
+
+    /// <summary>Returns how many zone views are built and the nodes under them by zone kind, for the leak check of automated runs.</summary>
+    public string DebugViewSummary()
+    {
+        static int Count(Node node) => 1 + node.GetChildren().Sum(Count);
+        return $"{views.Count}: {string.Join(", ", views.Values.GroupBy(v => v.Zone.Kind).Select(g => $"{g.Key} {g.Count()} views avg {g.Average(Count):0} nodes max {g.Max(Count)}"))}";
+    }
 }

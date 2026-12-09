@@ -7,7 +7,7 @@ public partial class AutoPilot
     {
         string part = arguments.GetValueOrDefault("part", "all");
         bool all = part == "all";
-        string saved = FileAccess.FileExists("user://settings.json") ? FileAccess.GetFileAsString("user://settings.json") : string.Empty;
+        string saved = FileAccess.FileExists(UserFiles.Settings) ? FileAccess.GetFileAsString(UserFiles.Settings) : string.Empty;
         try
         {
             if (all || part == "table")
@@ -52,12 +52,12 @@ public partial class AutoPilot
             MenuBackdrop.SceneOverride = null;
             if (saved.Length > 0)
             {
-                using FileAccess file = FileAccess.Open("user://settings.json", FileAccess.ModeFlags.Write);
+                using FileAccess file = FileAccess.Open(UserFiles.Settings, FileAccess.ModeFlags.Write);
                 file.StoreString(saved);
             }
             else
             {
-                DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath("user://settings.json"));
+                DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(UserFiles.Settings));
             }
         }
     }

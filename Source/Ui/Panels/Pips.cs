@@ -21,9 +21,6 @@ public sealed partial class Pips : Control
         CustomMinimumSize = new Vector2((this.total * cell) + Math.Max(0, this.total - 1) * 2f, cell);
     }
 
-    /// <summary>Gets how many pips are lit.</summary>
-    public int Filled => filled;
-
     public override void _Draw()
     {
         for (int i = 0; i < total; i++)

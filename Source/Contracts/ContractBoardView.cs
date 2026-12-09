@@ -9,6 +9,10 @@ public sealed partial class ContractBoardView : Node2D
 
     private int shownCrates = -1;
 
+    private readonly List<Sprite2D> wanted = [];
+
+    private string shownWanted = string.Empty;
+
     public ContractBoardView()
     {
         Texture2D texture = ContractArt.Board().ToTexture();
@@ -20,6 +24,34 @@ public sealed partial class ContractBoardView : Node2D
 
     /// <summary>Gets how many pay crates stand at the foot of the board.</summary>
     public int CrateCount => crates.Count;
+
+    /// <summary>Gets how many cards of wanted goods hang beside the board.</summary>
+    public int WantedCount => wanted.Count;
+
+    /// <summary>Pins a note of the goods each taken job asks for over the lower half of the board.</summary>
+    public void ShowWanted(IReadOnlyList<(string Item, int Count)> goods)
+    {
+        string key = string.Join(',', goods.Select(g => $"{g.Item}x{g.Count}"));
+        if (key == shownWanted)
+        {
+            return;
+        }
+
+        shownWanted = key;
+        foreach (Sprite2D card in wanted)
+        {
+            card.QueueFree();
+        }
+
+        wanted.Clear();
+        for (int i = 0; i < Math.Min(goods.Count, 2); i++)
+        {
+            Texture2D texture = DeliverableArt.PinnedWant(goods[i].Item, goods[i].Count);
+            Sprite2D card = new() { Texture = texture, Centered = false, Position = new Vector2((i == 0 ? -11f : 11f) - (texture.GetWidth() / 2f), -texture.GetHeight() - 3f) };
+            AddChild(card);
+            wanted.Add(card);
+        }
+    }
 
     /// <summary>Sets the pay crates from the number of jobs handed in, which every machine mirrors: one crate for each of the last few jobs paid out, set down beside the board.</summary>
     public void ShowPayouts(int completed)

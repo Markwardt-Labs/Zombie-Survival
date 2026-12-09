@@ -59,6 +59,23 @@ public static class ZombieBehaviorRules
         return followers;
     }
 
+    /// <summary>The distance within which a zombie at ease huddles round a fire. A campfire keeps wanderers out of its ring, so this reaches well past the ring or no zombie would ever be seen standing round one.</summary>
+    public static readonly float HuddleRadius = 200f;
+
+    /// <summary>Returns the fire a zombie at a position huddles round, the first within <see cref="HuddleRadius"/>, or null.</summary>
+    public static Vector2? HuddleAt(Vector2 position, IEnumerable<Vector2> fires)
+    {
+        foreach (Vector2 fire in fires)
+        {
+            if (fire.DistanceTo(position) < HuddleRadius)
+            {
+                return fire;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Turns a wandering heading away from the nearest open fire within <see cref="FireShyRadius"/>; with no fire near it is unchanged.</summary>
     public static Vector2 FireShy(Vector2 position, Vector2 direction, IEnumerable<Vector2> fires)
     {

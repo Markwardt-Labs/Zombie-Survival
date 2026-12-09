@@ -171,17 +171,6 @@ public sealed partial class AmbientLife : Node2D
     private IEnumerable<(Vector2 Position, float Speed)> People()
         => world.PlayersInZone(zone.Id).Where(p => !p.Dead).Select(p => (p.Position, speeds.GetValueOrDefault(p)));
 
-    private float NearestPlayer(Vector2 point)
-    {
-        float best = float.MaxValue;
-        foreach ((Vector2 position, float _) in People())
-        {
-            best = Math.Min(best, position.DistanceTo(point));
-        }
-
-        return best;
-    }
-
     private void Refresh(float hour)
     {
         float low = cameraX - window;

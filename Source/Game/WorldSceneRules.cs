@@ -142,6 +142,18 @@ public enum WorldSceneKind : byte
 
     /// <summary>A boarded door that shakes under pounding from inside.</summary>
     PoundedDoor,
+
+    /// <summary>An army column rolling along the road, leaving ruts and a dropped ration crate.</summary>
+    ConvoyPass,
+
+    /// <summary>A flare that hangs on a small canopy over the street and lights it red, then falls and leaves its casing smoking.</summary>
+    FlareHang,
+
+    /// <summary>Street lamps that swell brighter as a surge builds and burst one after another, leaving glass.</summary>
+    SurgeLamps,
+
+    /// <summary>A shop front with its shutter torn off and looters running out with crates, leaving a split crate and tins.</summary>
+    RaidSmash,
 }
 
 /// <summary>Where on the street a scene hangs.</summary>
@@ -168,6 +180,54 @@ public static class WorldSceneRules
 
     /// <summary>The seconds a scene lingers after its last pulse, for the ones the noise repeats.</summary>
     public static readonly float PulseSeconds = 6f;
+
+    /// <summary>Returns the y of the feet and the way (1 right, -1 left) the looters of a raided shop front at an x run: the first line from the pavement edge down into the road, then the first way, along which the fewest steps are hidden behind a sign, a car or anything else standing in front.</summary>
+    public static (float Y, int Way) LooterRun(IReadOnlyList<StreetProp> props, float x)
+    {
+        (float Y, int Way) best = (CityMap.LaneY - 14f, 1);
+        int fewest = int.MaxValue;
+        foreach (float y in looterLines)
+        {
+            foreach (int way in looterWays)
+            {
+                int hidden = HiddenSteps(props, x, y, way);
+                if (hidden < fewest)
+                {
+                    fewest = hidden;
+                    best = (y, way);
+                }
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>Returns how many steps of a looter's run along a line are hidden behind a prop that is drawn in front.</summary>
+    public static int HiddenSteps(IReadOnlyList<StreetProp> props, float x, float y, int way)
+    {
+        int hidden = 0;
+        for (float step = -10f; step <= looterRunSeen; step += 10f)
+        {
+            Vector2 foot = new(x + (way * step), y);
+            if (props.Any(p => StreetPropCatalog.TryGet(p.Id, out StreetPropDef? def) && LairPlan.Covers(p.Position, def.Width, def.Height, foot, looterWidth, looterHeight)))
+            {
+                hidden++;
+            }
+        }
+
+        return hidden;
+    }
+
+    private static readonly float[] looterLines = [CityMap.LaneY - 14f, CityMap.LaneY - 4f, CityMap.LaneY + 6f, CityMap.LaneY + 16f];
+
+    private static readonly int[] looterWays = [1, -1];
+
+    // The width and height of a looter with a crate, and how far of the run the camera at the spot sees.
+    private static readonly float looterWidth = 14f;
+
+    private static readonly float looterHeight = 42f;
+
+    private static readonly float looterRunSeen = 300f;
 
     /// <summary>Returns the scene an event kind shows, or none.</summary>
     public static WorldSceneKind OfEvent(WorldEventKind kind)
@@ -216,6 +276,10 @@ public static class WorldSceneRules
             WorldEventKind.DroneBuzz => WorldSceneKind.DroneFlyby,
             WorldEventKind.TransformerSpark => WorldSceneKind.SparkPole,
             WorldEventKind.DoorPounding => WorldSceneKind.PoundedDoor,
+            WorldEventKind.ConvoyPass => WorldSceneKind.ConvoyPass,
+            WorldEventKind.SignalFlare => WorldSceneKind.FlareHang,
+            WorldEventKind.BlockSurge => WorldSceneKind.SurgeLamps,
+            WorldEventKind.ShopRaid => WorldSceneKind.RaidSmash,
             _ => WorldSceneKind.None,
         };
 
@@ -223,8 +287,8 @@ public static class WorldSceneRules
     public static SceneAnchor AnchorOf(WorldSceneKind kind)
         => kind switch
         {
-            WorldSceneKind.PackDrop or WorldSceneKind.Crackers or WorldSceneKind.ScaffoldDust or WorldSceneKind.CartRattle or WorldSceneKind.Crows or WorldSceneKind.AmbushDust or WorldSceneKind.TheftCrates or WorldSceneKind.LootBag or WorldSceneKind.BottleRoll or WorldSceneKind.ManholeSteam or WorldSceneKind.BarrelFlare or WorldSceneKind.LampBuzz or WorldSceneKind.SparkPole => SceneAnchor.Lane,
-            WorldSceneKind.ChurchBell or WorldSceneKind.Generator or WorldSceneKind.RubbleHeap or WorldSceneKind.ShutterDrop or WorldSceneKind.GlassShards or WorldSceneKind.PipeSpray or WorldSceneKind.HymnNotes or WorldSceneKind.RadioGlow or WorldSceneKind.BuoySwing or WorldSceneKind.GateShake or WorldSceneKind.FiddleNotes or WorldSceneKind.TowerSway or WorldSceneKind.SchoolBell or WorldSceneKind.CanSway or WorldSceneKind.DogFlock or WorldSceneKind.KettleSteam or WorldSceneKind.ClockFace or WorldSceneKind.TarpFlap or WorldSceneKind.TannoyHorn or WorldSceneKind.PyrePlume or WorldSceneKind.PoundedDoor => SceneAnchor.Facade,
+            WorldSceneKind.PackDrop or WorldSceneKind.Crackers or WorldSceneKind.ScaffoldDust or WorldSceneKind.CartRattle or WorldSceneKind.Crows or WorldSceneKind.AmbushDust or WorldSceneKind.TheftCrates or WorldSceneKind.LootBag or WorldSceneKind.BottleRoll or WorldSceneKind.ManholeSteam or WorldSceneKind.BarrelFlare or WorldSceneKind.LampBuzz or WorldSceneKind.SparkPole or WorldSceneKind.ConvoyPass => SceneAnchor.Lane,
+            WorldSceneKind.ChurchBell or WorldSceneKind.Generator or WorldSceneKind.RubbleHeap or WorldSceneKind.ShutterDrop or WorldSceneKind.GlassShards or WorldSceneKind.PipeSpray or WorldSceneKind.HymnNotes or WorldSceneKind.RadioGlow or WorldSceneKind.BuoySwing or WorldSceneKind.GateShake or WorldSceneKind.FiddleNotes or WorldSceneKind.TowerSway or WorldSceneKind.SchoolBell or WorldSceneKind.CanSway or WorldSceneKind.DogFlock or WorldSceneKind.KettleSteam or WorldSceneKind.ClockFace or WorldSceneKind.TarpFlap or WorldSceneKind.TannoyHorn or WorldSceneKind.PyrePlume or WorldSceneKind.PoundedDoor or WorldSceneKind.SurgeLamps or WorldSceneKind.RaidSmash => SceneAnchor.Facade,
             WorldSceneKind.SirenLamp or WorldSceneKind.WhistleSteam or WorldSceneKind.RoofDust or WorldSceneKind.ChimneyDust or WorldSceneKind.WingFlap or WorldSceneKind.OwlRoof or WorldSceneKind.HornLamp or WorldSceneKind.VaneSpin or WorldSceneKind.SearchBeam => SceneAnchor.Roof,
             _ => SceneAnchor.Sky,
         };
@@ -254,14 +318,22 @@ public static class WorldSceneRules
             WorldSceneKind.SearchBeam => 14f,
             WorldSceneKind.PyrePlume => 20f,
             WorldSceneKind.DroneFlyby or WorldSceneKind.PoundedDoor => 10f,
+            WorldSceneKind.ConvoyPass => 40f,
+            WorldSceneKind.FlareHang => 38f,
+            WorldSceneKind.SurgeLamps => 30f,
+            WorldSceneKind.RaidSmash => 30f,
             WorldSceneKind.PackDrop or WorldSceneKind.ShutterDrop or WorldSceneKind.DogFlock => 12f,
             WorldSceneKind.SirenLamp or WorldSceneKind.HymnNotes or WorldSceneKind.RadioGlow or WorldSceneKind.FiddleNotes or WorldSceneKind.HornLamp or WorldSceneKind.KettleSteam or WorldSceneKind.ClockFace or WorldSceneKind.LampBuzz => 14f,
             _ => 8f,
         };
 
+    /// <summary>Returns whether a scene of an age is still worth building for someone who was not there when it started: a late joiner or a player who walks into the street afterwards.</summary>
+    public static bool Replays(WorldSceneKind kind, float age)
+        => kind is not (WorldSceneKind.None or WorldSceneKind.LootBag) && age >= 0f && age < SecondsOf(kind) - 1f;
+
     /// <summary>Returns whether a scene is a flashing or glowing light, which also shows at the edge of the screen when it is out of sight.</summary>
     public static bool IsLight(WorldSceneKind kind)
-        => kind is WorldSceneKind.FlareArc or WorldSceneKind.TrainGlow or WorldSceneKind.SirenLamp or WorldSceneKind.HornLamp or WorldSceneKind.BarrelFlare or WorldSceneKind.LampBuzz or WorldSceneKind.SearchBeam or WorldSceneKind.PyrePlume or WorldSceneKind.SparkPole or WorldSceneKind.TannoyHorn;
+        => kind is WorldSceneKind.FlareArc or WorldSceneKind.TrainGlow or WorldSceneKind.SirenLamp or WorldSceneKind.HornLamp or WorldSceneKind.BarrelFlare or WorldSceneKind.LampBuzz or WorldSceneKind.SearchBeam or WorldSceneKind.PyrePlume or WorldSceneKind.SparkPole or WorldSceneKind.TannoyHorn or WorldSceneKind.FlareHang or WorldSceneKind.SurgeLamps;
 
     /// <summary>Returns whether the noise of an event repeats so its scene is renewed at each pulse instead of starting again.</summary>
     public static bool Renewed(WorldSceneKind kind)

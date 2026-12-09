@@ -6,10 +6,6 @@ public sealed partial class ZoneView
 
     private readonly Dictionary<int, RouteMarkSlot> routeMarks = [];
 
-    /// <summary>Gets how many building fronts of the street carry a mark right now.</summary>
-    public int FacadeMarkCount
-        => facadeMarks.Values.Count(s => s.Shown != FacadeMark.None);
-
     /// <summary>Returns the mark a built building front shows, or none when its chunk is not built.</summary>
     public FacadeMark FacadeMarkShown(int building)
         => facadeMarks.TryGetValue(building, out FacadeMarkSlot? slot) ? slot.Shown : FacadeMark.None;

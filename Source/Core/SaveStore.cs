@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Reads and writes save files in user://saves.</summary>
+/// <summary>Reads and writes save files in <see cref="UserFiles.Saves"/>.</summary>
 public static class SaveStore
 {
     private static readonly JsonSerializerOptions options = new() { WriteIndented = false, IncludeFields = false };
@@ -9,8 +9,8 @@ public static class SaveStore
     public static List<(string Slot, SaveData Data)> List()
     {
         List<(string, SaveData)> saves = [];
-        DirAccess.MakeDirRecursiveAbsolute("user://saves");
-        foreach (string file in DirAccess.GetFilesAt("user://saves"))
+        DirAccess.MakeDirRecursiveAbsolute(UserFiles.Saves);
+        foreach (string file in DirAccess.GetFilesAt(UserFiles.Saves))
         {
             if (!file.EndsWith(".json", StringComparison.Ordinal))
             {
@@ -30,7 +30,7 @@ public static class SaveStore
     /// <summary>Reads one save, or null if it is missing or damaged.</summary>
     public static SaveData? Read(string slot)
     {
-        string path = $"user://saves/{slot}.json";
+        string path = $"{UserFiles.Saves}/{slot}.json";
         if (!FileAccess.FileExists(path))
         {
             return null;
@@ -50,14 +50,14 @@ public static class SaveStore
     /// <summary>Writes a save.</summary>
     public static void Write(string slot, SaveData data)
     {
-        DirAccess.MakeDirRecursiveAbsolute("user://saves");
-        using FileAccess? file = FileAccess.Open($"user://saves/{slot}.json", FileAccess.ModeFlags.Write);
+        DirAccess.MakeDirRecursiveAbsolute(UserFiles.Saves);
+        using FileAccess? file = FileAccess.Open($"{UserFiles.Saves}/{slot}.json", FileAccess.ModeFlags.Write);
         file?.StoreString(JsonSerializer.Serialize(data, options));
     }
 
     /// <summary>Deletes a save.</summary>
     public static void Delete(string slot)
-        => DirAccess.RemoveAbsolute($"user://saves/{slot}.json");
+        => DirAccess.RemoveAbsolute($"{UserFiles.Saves}/{slot}.json");
 
     /// <summary>Makes a slot name that is not used yet.</summary>
     public static string NewSlot()

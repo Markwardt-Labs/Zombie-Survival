@@ -24,6 +24,9 @@ public enum FxKind : byte
     /// <summary>A pair of blinking lamps over an alarm trap.</summary>
     AlarmLamp = 10,
 
+    /// <summary>A dark cough of exhaust from a car that is nearly out of fuel; local only, never sent to peers.</summary>
+    Soot = 43,
+
     /// <summary>A recoverable arrow, bolt or blade stuck where it hit, which lifts toward the shooter.</summary>
     AmmoKept = 41,
 

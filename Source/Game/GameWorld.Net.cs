@@ -333,6 +333,7 @@ public partial class GameWorld
             Elites = Elites.ToData(),
             Events = EventsToData(),
             Sites = EventSitesToSync(),
+            Scenes = ScenesToSync(),
             Requests = Requests.ToData(),
             Contracts = Contracts.ToData(),
             Dialogue = Dialogue.ToData(),
@@ -344,6 +345,7 @@ public partial class GameWorld
         HostSendNatureState(peer);
         HostSendGadgetState(peer);
         HostSendStoryState(peer);
+        HostSendStatus(peer);
         foreach (int other in Multiplayer.GetPeers())
         {
             if (other != peer)
@@ -373,6 +375,7 @@ public partial class GameWorld
         Elites.Load(welcome.Elites);
         LoadEvents(welcome.Events);
         LoadEventSites(welcome.Sites);
+        LoadScenes(welcome.Scenes);
         Requests.Load(welcome.Requests);
         Contracts.Load(welcome.Contracts);
         Dialogue.Load(welcome.Dialogue);
@@ -567,7 +570,13 @@ public partial class GameWorld
             return;
         }
 
+        float gateBefore = Manor.GateHealth;
         Manor.Apply(json);
+        if (Manor.GateHealth < gateBefore)
+        {
+            gatePress.Press(Time.GetTicksMsec() / 1000.0);
+        }
+
         Hud.RefreshManor();
         RefreshManorVisuals();
     }

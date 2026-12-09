@@ -11,9 +11,6 @@ public static partial class SoundBank
     /// <summary>Gets the footstep sounds, one for each kind of ground: concrete, grass, wood, metal and water.</summary>
     public static IReadOnlyList<string> Steps => stepNames;
 
-    /// <summary>Gets the sounds of the ambience that play now and then on top of the loops: birds, crickets, a far siren, a church bell, drips, clanks, a far dog and a gust.</summary>
-    public static IReadOnlyList<string> Accents => accentNames;
-
     /// <summary>Gets the names of the sounds of the content variety: steps, door creaks, new weapons and throwables, weather and event sounds and two menu sounds.</summary>
     public static IReadOnlyList<string> Variety => varietyNames;
 

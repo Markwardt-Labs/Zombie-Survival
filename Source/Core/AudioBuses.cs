@@ -35,6 +35,47 @@ public static class AudioBuses
         Add(Music);
     }
 
+    private static AudioEffectReverb? echo;
+
+    /// <summary>Sets the echo of the effects bus from the size of the room and the share of reflected sound; a share of zero switches the filter off, so open air costs nothing.</summary>
+    public static void SetEcho(float roomSize, float wet)
+    {
+        int index = AudioServer.GetBusIndex(Effects);
+        if (index < 0)
+        {
+            return;
+        }
+
+        int effect = -1;
+        for (int i = 0; i < AudioServer.GetBusEffectCount(index); i++)
+        {
+            if (AudioServer.GetBusEffect(index, i) is AudioEffectReverb)
+            {
+                effect = i;
+            }
+        }
+
+        if (effect < 0)
+        {
+            if (wet <= 0f)
+            {
+                return;
+            }
+
+            echo = new AudioEffectReverb { Dry = 1f, PredelayMsec = 20f, PredelayFeedback = 0f, Damping = 0.6f, Spread = 0.6f };
+            AudioServer.AddBusEffect(index, echo);
+            effect = AudioServer.GetBusEffectCount(index) - 1;
+        }
+
+        if (echo != null && wet > 0f)
+        {
+            echo.RoomSize = Math.Clamp(roomSize, 0f, 1f);
+            echo.Wet = Math.Clamp(wet, 0f, 1f);
+        }
+
+        AudioServer.SetBusEffectEnabled(index, effect, wet > 0f);
+    }
+
     private static void Add(string bus)
     {
         if (AudioServer.GetBusIndex(bus) >= 0)

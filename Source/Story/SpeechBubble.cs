@@ -33,7 +33,11 @@ public sealed partial class SpeechBubble : Node2D
         LightMask = 2;
         ZIndex = 3000;
         Name = "Bubble";
+        AddToGroup(GroupName);
     }
+
+    /// <summary>The group every bubble is in, so a new bubble can keep clear of the older ones.</summary>
+    public static readonly string GroupName = "speech_bubbles";
 
     /// <summary>Gets the seconds the bubble has been up.</summary>
     public float Age => age;
@@ -46,12 +50,17 @@ public sealed partial class SpeechBubble : Node2D
         age += (float)delta;
         Avoid();
         float alpha = Math.Min(Math.Min(1f, age / fadeSeconds), Math.Clamp((BarkPlan.BubbleSeconds - age) / fadeSeconds, 0f, 1f));
-        Modulate = new Color(1, 1, 1, alpha);
+        // The ambient tint of the scene is undone, so words stay readable at night as the name plates and the action marker do.
+        Color ambient = GetTree()?.GetFirstNodeInGroup(LightRig.GroupName) is LightRig rig ? rig.Ambient : Colors.White;
+        Modulate = new Color(Lit(ambient.R), Lit(ambient.G), Lit(ambient.B), alpha);
         if (Done)
         {
             QueueFree();
         }
     }
+
+    private static float Lit(float ambient)
+        => Math.Clamp(1f / Math.Max(0.25f, ambient), 1f, 3f);
 
     public override void _Draw()
     {
@@ -86,20 +95,40 @@ public sealed partial class SpeechBubble : Node2D
         }
     }
 
-    // Keeps the bubble above the action marker of the same figure and inside the view; the pose is a function of the unshifted spot, so it cannot flicker.
+    // Keeps the bubble above the action marker, name plates and any older bubble it would cover, and inside the view; the pose is a function of the unshifted spot, so it cannot flicker.
     private void Avoid()
     {
-        float nextLift = 0f;
         float nextShift = 0f;
         Rect2 spot = Footprint;
+        List<Rect2> obstacles = [];
         if (GetTree()?.GetFirstNodeInGroup(ActionMarker.GroupName) is ActionMarker { Visible: true } marker)
         {
-            nextLift = OverheadStack.Lift(spot, marker.Bounds);
+            obstacles.Add(marker.Bounds);
         }
 
+        foreach (Node node in GetTree()?.GetNodesInGroup(GroupName) ?? [])
+        {
+            if (node is SpeechBubble other && other != this && other.IsVisibleInTree() && (other.Age > age || (other.Age == age && other.GetInstanceId() < GetInstanceId())))
+            {
+                obstacles.Add(other.Bounds);
+            }
+        }
+
+        foreach (Node node in GetTree()?.GetNodesInGroup(NameTagRules.GroupName) ?? [])
+        {
+            if (node is Sprite2D { Texture: { } texture } tag && tag.IsVisibleInTree())
+            {
+                obstacles.Add(new Rect2(tag.GlobalPosition - (texture.GetSize() / 2f), texture.GetSize()));
+            }
+        }
+
+        float nextLift = OverheadStack.Stack(spot, obstacles);
         if (GetViewport()?.GetCamera2D() is { } camera)
         {
-            nextShift = OverheadStack.Shift(GlobalPosition.X, spot.Size.X, ActionMarkerLayout.ViewOf(camera.GetScreenCenterPosition(), CameraRules.ViewSize, camera.Zoom));
+            Rect2 view = ActionMarkerLayout.ViewOf(camera.GetScreenCenterPosition(), CameraRules.ViewSize, camera.Zoom);
+            nextShift = OverheadStack.Shift(GlobalPosition.X, spot.Size.X, view);
+            // A tall pile of talk stops under the toolbar instead of climbing behind it.
+            nextLift = Math.Min(nextLift, Math.Max(0f, spot.Position.Y - (view.Position.Y + ActionMarkerLayout.TopMargin)));
         }
 
         if (nextLift != lift || nextShift != shift)

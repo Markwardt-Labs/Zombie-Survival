@@ -20,6 +20,10 @@ public partial class GameWorld
         return HostFirePoints(zone);
     }
 
+    /// <summary>Lists the fires the dead huddle round in a zone: the burning ground patches and the campfires, which the host announced to every machine, so a joined player sees the same huddle.</summary>
+    public IEnumerable<Vector2> HuddlePoints(int zone)
+        => campfires.Count == 0 ? FirePoints(zone) : FirePoints(zone).Concat(campfires.Where(f => f.Zone == zone).Select(f => f.Position));
+
     private IEnumerable<Vector2> HostFirePoints(int zone)
         => patches.Count == 0 ? [] : patches.Where(p => p.Zone == zone && p.Kind == GadgetRules.ThrowMolotov && p.Left > 0f).Select(p => p.Position);
 

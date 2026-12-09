@@ -32,6 +32,7 @@ public sealed partial class ZoneView
         }
 
         UpdateWindowLights(rig);
+        UpdateRoomLights(rig);
         UpdateRoofSnow();
     }
 

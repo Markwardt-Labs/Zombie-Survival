@@ -294,7 +294,7 @@ public partial class GameWorld
             CountLiving("tenthcues");
         }
 
-        if (WorldCues.IsTwelfth(kind))
+        if (WorldCues.IsTwelfth(kind) || WorldCues.IsRound17(kind))
         {
             CountLiving("newcues");
         }

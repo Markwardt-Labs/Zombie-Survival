@@ -33,7 +33,7 @@ public sealed partial class WorldScene : Node2D
 
     private Color counter = Colors.White;
 
-    public WorldScene(GameWorld world, WorldSceneKind kind, Vector2 foot, int seed, Vector2 target = default)
+    public WorldScene(GameWorld world, WorldSceneKind kind, Vector2 foot, int seed, Vector2 target = default, (float Y, int Way)? run = null)
     {
         this.world = world;
         this.kind = kind;
@@ -47,6 +47,11 @@ public sealed partial class WorldScene : Node2D
         AddChild(dust);
         glow = new DrawLayer(PaintGlow, 3) { Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add }, LightMask = 2 };
         AddChild(glow);
+        if (kind == WorldSceneKind.RaidSmash)
+        {
+            AddFront(run ?? (CityMap.LaneY - 14f, 1));
+        }
+
         switch (kind)
         {
             case WorldSceneKind.ChurchBell:
@@ -109,6 +114,10 @@ public sealed partial class WorldScene : Node2D
     /// <summary>Gets the seconds since the scene started or last pulsed.</summary>
     public float Age => age;
 
+    /// <summary>Moves a new scene on to an age, for one that started before this machine could show it.</summary>
+    public void Skip(float seconds)
+        => age += Math.Max(0f, seconds);
+
     /// <summary>Starts the scene over, for a noise that repeats.</summary>
     public void Renew()
     {
@@ -137,6 +146,7 @@ public sealed partial class WorldScene : Node2D
                 body.Visible = false;
                 glow.Visible = false;
                 dust.Visible = false;
+                ShowFront(false);
             }
 
             return;
@@ -144,6 +154,7 @@ public sealed partial class WorldScene : Node2D
 
         body.Visible = near;
         dust.Visible = near;
+        ShowFront(near);
         glow.Visible = true;
         onScreen = near;
         reduced = GameSettings.Current.ReduceFlashing;
@@ -154,6 +165,7 @@ public sealed partial class WorldScene : Node2D
             Animate();
             body.Modulate = new Color(1f, 1f, 1f, Math.Clamp((seconds - age) / 0.8f, 0f, 1f));
             dust.QueueRedraw();
+            front?.QueueRedraw();
         }
 
         glow.QueueRedraw();

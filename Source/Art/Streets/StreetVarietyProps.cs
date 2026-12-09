@@ -307,12 +307,8 @@ internal static class StreetVarietyProps
         StreetPaint.Slab(c, 2, 4, 74, gy - 3, StreetPalette.Concrete);
         c.Rect(0, 2, 78, 3, StreetPalette.Concrete.Light);
         c.Rect(0, 4, 78, 1, StreetPalette.Concrete.Dark);
-        Color[] sky = seed switch
-        {
-            0 => [StreetPalette.Hex(0x3a5a8a), StreetPalette.Hex(0x7a7aa8), StreetPalette.Hex(0xd88a5a)],
-            1 => [StreetPalette.Hex(0x2a6a6a), StreetPalette.Hex(0x5aa08a), StreetPalette.Hex(0xe0c870)],
-            _ => [StreetPalette.Hex(0x6a3a6a), StreetPalette.Hex(0xb85a7a), StreetPalette.Hex(0xe8a85a)],
-        };
+        int[][] skies = [[0x3a5a8a, 0x7a7aa8, 0xd88a5a], [0x2a6a6a, 0x5aa08a, 0xe0c870], [0x6a3a6a, 0xb85a7a, 0xe8a85a], [0x2a3a5a, 0x4a6a9a, 0x9ac0d0], [0x7a3a30, 0xc86a3a, 0xe8c060], [0x3a6a4a, 0x7aa060, 0xd0d888], [0x4a3a7a, 0x7a6ab0, 0xd0a0c0], [0x506070, 0x8a9aa8, 0xd0d4d0]];
+        Color[] sky = [.. skies[seed % skies.Length].Select(StreetPalette.Hex)];
         int top = 8;
         int bottom = gy - 4;
         int band = (bottom - top) / 3;
@@ -322,13 +318,20 @@ internal static class StreetVarietyProps
         }
 
         c.Ellipse(44, bottom - 24, 18, 18, sky[2].Highlighted(0.35f));
-        c.Polygon([new(5, bottom), new(5, bottom - 10), new(16, bottom - 20), new(26, bottom - 12), new(34, bottom - 17), new(46, bottom - 8), new(60, bottom - 14), new(73, bottom - 6), new(73, bottom)], StreetPalette.Hex(0x2a3038));
-        for (int i = 0; i < 4; i++)
+        if (seed % 4 == 0 || seed % 4 == 3)
         {
-            int x = 12 + (i * 15) + r.RandiRange(-2, 2);
-            c.Ellipse(x, bottom - 14, 4, 4, StreetPalette.Hex(0x16181e));
-            c.Rect(x, bottom - 10, 4, 10, StreetPalette.Hex(0x16181e));
-            c.Rect(x - 2, bottom - 9, 2, 5, StreetPalette.Hex(0x16181e));
+            c.Polygon([new(5, bottom), new(5, bottom - 10), new(16, bottom - 20), new(26, bottom - 12), new(34, bottom - 17), new(46, bottom - 8), new(60, bottom - 14), new(73, bottom - 6), new(73, bottom)], StreetPalette.Hex(0x2a3038));
+            for (int i = 0; i < 4; i++)
+            {
+                int x = 12 + (i * 15) + r.RandiRange(-2, 2);
+                c.Ellipse(x, bottom - 14, 4, 4, StreetPalette.Hex(0x16181e));
+                c.Rect(x, bottom - 10, 4, 10, StreetPalette.Hex(0x16181e));
+                c.Rect(x - 2, bottom - 9, 2, 5, StreetPalette.Hex(0x16181e));
+            }
+        }
+        else
+        {
+            MuralScene(c, seed % 4, bottom);
         }
 
         c.Frame(4, 7, 70, bottom - 6, StreetPalette.Hex(0xd8d0b8));
@@ -336,6 +339,32 @@ internal static class StreetVarietyProps
         StreetPaint.Crack(c, 30, 8, 12, StreetPalette.Concrete.Deep, r, 1, 1);
         c.Rect(2, gy - 2, 74, 3, StreetPalette.Concrete.Dark);
         c.Outline(StreetPalette.Outline);
+    }
+
+    // A town along the water, or a tree with hands raised to it.
+    private static void MuralScene(PixelCanvas c, int scene, int bottom)
+    {
+        Color dark = StreetPalette.Hex(0x2a3038);
+        if (scene == 1)
+        {
+            int[] heights = [14, 22, 12, 28, 18, 10, 24, 16];
+            for (int i = 0; i < heights.Length; i++)
+            {
+                c.Rect(5 + (i * 9), bottom - heights[i], 8, heights[i], dark);
+                c.Rect(7 + (i * 9), bottom - heights[i] + 3, 2, 2, StreetPalette.Hex(0xe0c870));
+            }
+
+            return;
+        }
+
+        c.Rect(36, bottom - 22, 6, 22, StreetPalette.Hex(0x5a3a2a));
+        c.Ellipse(24, bottom - 38, 30, 22, StreetPalette.Hex(0x3a6a3a));
+        c.Ellipse(30, bottom - 36, 14, 10, StreetPalette.Hex(0x5a8a48));
+        foreach (int x in new[] { 10, 20, 54, 64 })
+        {
+            c.Rect(x, bottom - 12, 3, 12, dark);
+            c.Rect(x - 1, bottom - 16, 5, 5, StreetPalette.Hex(0xc09070));
+        }
     }
 
     public static void PlazaFountain(PixelCanvas c, RandomNumberGenerator r, int seed)

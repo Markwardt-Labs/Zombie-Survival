@@ -18,9 +18,6 @@ public static class UiText
     /// <summary>The smallest height of a button of a tab page.</summary>
     public static readonly int MinimumButton = 15;
 
-    /// <summary>The gap between the stacked rows of a tab page.</summary>
-    public static readonly int RowGap = 3;
-
     /// <summary>The share of a design gap between rows a tab page uses.</summary>
     public static readonly float GapFactor = 0.65f;
 

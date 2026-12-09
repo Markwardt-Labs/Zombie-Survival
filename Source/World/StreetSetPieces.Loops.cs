@@ -12,13 +12,9 @@ public static partial class StreetSetPieces
         [District.OldTown] = [("tram_car", Row.Lower)],
     };
 
-    /// <summary>Gets the ids of the props that carry an animated loop (crane light, engine lights, tram spark, buoy lamp, traffic light) and are guaranteed in the districts named by <see cref="LoopCarrierDistricts"/>.</summary>
+    /// <summary>Gets the ids of the props that carry an animated loop (crane light, engine lights, tram spark, buoy lamp, traffic light) and are guaranteed in the districts that have one.</summary>
     public static IEnumerable<string> LoopCarriers()
         => loopCarriers.Values.SelectMany(c => c.Select(x => x.Id)).Distinct();
-
-    /// <summary>Gets the districts whose street is guaranteed a prop that carries a loop.</summary>
-    public static IEnumerable<District> LoopCarrierDistricts()
-        => loopCarriers.Keys;
 
     /// <summary>Places the loop carrying props of a district (portal crane, fire engine, tram car, buoy pile, traffic light) the random passes left out, by trying positions swept along the whole street, so every city shows its crane, tram, engine and buoy loops. Only the arrival points of the gates are kept clear, not the whole x range around a door, which no wide road prop could satisfy on a street with a door every 150 px. A street that already has the prop changes nothing.</summary>
     public static void GuaranteeLoopCarriers(ZoneInfo street, SeededRandom random, IReadOnlyCollection<float> keepClear, float limit)

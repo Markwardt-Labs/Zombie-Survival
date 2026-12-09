@@ -31,7 +31,7 @@ public sealed partial class SettingsForm : VBoxContainer
             scroll.CustomMinimumSize = new Vector2(0, 60);
         }
 
-        body.AddThemeConstantOverride("separation", 6);
+        body.AddThemeConstantOverride("separation", 3);
         scroll.AddChild(body);
         AddChild(scroll);
         Heading("Sound");
@@ -59,13 +59,14 @@ public sealed partial class SettingsForm : VBoxContainer
             settings.Save();
         }));
         Heading("Display");
-        body.AddChild(UiKit.Check("Fullscreen", settings.Fullscreen, value =>
+        HFlowContainer screen = Toggles();
+        screen.AddChild(UiKit.Check("Fullscreen", settings.Fullscreen, value =>
         {
             settings.Fullscreen = value;
             settings.Apply();
             settings.Save();
         }));
-        body.AddChild(UiKit.Check("Vsync", settings.Vsync, value =>
+        screen.AddChild(UiKit.Check("Vsync", settings.Vsync, value =>
         {
             settings.Vsync = value;
             settings.Apply();
@@ -74,20 +75,22 @@ public sealed partial class SettingsForm : VBoxContainer
         body.AddChild(WindowSizeRow(settings));
         body.AddChild(ScaleRow(settings));
         Heading("Accessibility");
-        body.AddChild(UiKit.Check("Screen shake", settings.ScreenShake, value => Change(settings, () => settings.ScreenShake = value)));
-        body.AddChild(UiKit.Check("Reduce screen flashing", settings.ReduceFlashing, value => Change(settings, () => settings.ReduceFlashing = value)));
-        body.AddChild(UiKit.Check("Larger text", settings.LargeText, value =>
+        HFlowContainer access = Toggles();
+        access.AddChild(UiKit.Check("Screen shake", settings.ScreenShake, value => Change(settings, () => settings.ScreenShake = value)));
+        access.AddChild(UiKit.Check("Reduce screen flashing", settings.ReduceFlashing, value => Change(settings, () => settings.ReduceFlashing = value)));
+        access.AddChild(UiKit.Check("Larger text", settings.LargeText, value =>
         {
             Change(settings, () => settings.LargeText = value);
             UiKit.ApplyTextSize();
         }));
-        body.AddChild(UiKit.Check("Solid plate behind action icons", settings.HighContrastPrompts, value => Change(settings, () => settings.HighContrastPrompts = value)));
-        body.AddChild(UiKit.Check("Action labels", settings.ActionLabels, value => Change(settings, () => settings.ActionLabels = value)));
-        body.AddChild(UiKit.Check("Colorblind friendly markers", settings.ColorblindMarkers, value => Change(settings, () => settings.ColorblindMarkers = value)));
+        access.AddChild(UiKit.Check("Solid plate behind action icons", settings.HighContrastPrompts, value => Change(settings, () => settings.HighContrastPrompts = value)));
+        access.AddChild(UiKit.Check("Action labels", settings.ActionLabels, value => Change(settings, () => settings.ActionLabels = value)));
+        access.AddChild(UiKit.Check("Colorblind friendly markers", settings.ColorblindMarkers, value => Change(settings, () => settings.ColorblindMarkers = value)));
         Heading("Gameplay");
-        body.AddChild(UiKit.Check("Show key hints", settings.ShowKeyHints, value => Change(settings, () => settings.ShowKeyHints = value)));
-        body.AddChild(UiKit.Check("Speech bubbles", settings.Barks, value => Change(settings, () => settings.Barks = value)));
-        body.AddChild(UiKit.Check("Notices", settings.LocationNotices, value => Change(settings, () => settings.LocationNotices = value)));
+        HFlowContainer play = Toggles();
+        play.AddChild(UiKit.Check("Show key hints", settings.ShowKeyHints, value => Change(settings, () => settings.ShowKeyHints = value)));
+        play.AddChild(UiKit.Check("Speech bubbles", settings.Barks, value => Change(settings, () => settings.Barks = value)));
+        play.AddChild(UiKit.Check("Notices", settings.LocationNotices, value => Change(settings, () => settings.LocationNotices = value)));
         body.AddChild(DialogueSpeedRow(settings));
         controlsHeading = Heading("Controls");
         body.AddChild(new KeyBindingsForm());
@@ -126,16 +129,23 @@ public sealed partial class SettingsForm : VBoxContainer
         settings.Save();
     }
 
+    // Switches sit side by side where there is room, so the list stays short, and wrap to one a line where there is not.
+    private HFlowContainer Toggles()
+    {
+        HFlowContainer row = new();
+        row.AddThemeConstantOverride("h_separation", 8);
+        row.AddThemeConstantOverride("v_separation", 2);
+        body.AddChild(row);
+        return row;
+    }
+
     private Label Heading(string text)
     {
-        Label label = UiKit.Label(text, 13, UiKit.Accent, true);
-        if (body.GetChildCount() > 0)
-        {
-            body.AddChild(new Control { CustomMinimumSize = new Vector2(0, 4) });
-        }
-
+        Label label = UiKit.Label(text, 12, UiKit.Accent, true);
         body.AddChild(label);
-        body.AddChild(new HSeparator());
+        HSeparator line = new();
+        line.AddThemeConstantOverride("separation", 3);
+        body.AddChild(line);
         return label;
     }
 

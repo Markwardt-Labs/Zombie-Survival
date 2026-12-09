@@ -2,9 +2,10 @@ namespace Markwardt.ZombieSurvival;
 
 public sealed partial class GameWorld
 {
-    /// <summary>Returns whether every zombie that lived in a building has been killed, so its front carries the cleared mark.</summary>
-    public bool BuildingCleared(int building)
-        => clearedBuildings.Contains(building);
+    // Every prop reaction still running anywhere, so a machine that was not in the street (or not yet in the game) can show it with its age.
+    private readonly List<LiveScene> liveScenes = [];
+
+    private int sceneZone = -1;
 
     /// <summary>Returns the mark a building shows on its front: scratches while its dead are inside, a chalk cross once they are gone.</summary>
     public FacadeMark MarkOf(BuildingInfo building)
@@ -27,12 +28,58 @@ public sealed partial class GameWorld
 
     private void ShowSceneLocal(int zone, WorldSceneKind kind, Vector2 position, Vector2 target)
     {
-        if (Local == null || zone != Local.Zone || !City.Zones[zone].IsStreetLike)
+        if (zone < 0 || zone >= City.Zones.Count || !City.Zones[zone].IsStreetLike)
         {
             return;
         }
 
-        EnsureView(zone).ShowScene(kind, position, target);
+        liveScenes.RemoveAll(s => Over(s) || (WorldSceneRules.Renewed(kind) && s.Kind == kind && s.Zone == zone && Math.Abs(s.Position.X - position.X) < WorldSceneRules.SameSpot));
+        LiveScene scene = new() { Zone = zone, Kind = kind, Position = position, Target = target, Started = SceneClock };
+        liveScenes.Add(scene);
+        if (Local != null && zone == Local.Zone)
+        {
+            ShowLiveScene(scene);
+        }
+    }
+
+    private static double SceneClock => Time.GetTicksMsec() / 1000.0;
+
+    private static bool Over(LiveScene scene)
+        => !WorldSceneRules.Replays(scene.Kind, (float)(SceneClock - scene.Started));
+
+    private void ShowLiveScene(LiveScene scene)
+    {
+        scene.Shown = true;
+        WorldScene? shown = EnsureView(scene.Zone).ShowScene(scene.Kind, scene.Position, scene.Target);
+        shown?.Skip((float)(SceneClock - scene.Started));
+    }
+
+    // Builds the reactions of a street the local player has just walked or joined into that this machine has not built yet.
+    private void TickLiveScenes()
+    {
+        if (Local == null || Local.Zone == sceneZone)
+        {
+            return;
+        }
+
+        sceneZone = Local.Zone;
+        liveScenes.RemoveAll(Over);
+        foreach (LiveScene scene in liveScenes.Where(s => s.Zone == sceneZone && !s.Shown))
+        {
+            ShowLiveScene(scene);
+        }
+    }
+
+    // The reactions still running, for a client who joins (host side).
+    private List<SceneSync> ScenesToSync()
+        => liveScenes.Where(s => !Over(s)).Select(s => new SceneSync { Zone = s.Zone, Kind = (int)s.Kind, X = s.Position.X, Y = s.Position.Y, TargetX = s.Target.X, TargetY = s.Target.Y, Age = (float)(SceneClock - s.Started) }).ToList();
+
+    private void LoadScenes(IEnumerable<SceneSync> scenes)
+    {
+        foreach (SceneSync sync in scenes.Where(s => s.Zone >= 0 && s.Zone < City.Zones.Count && Enum.IsDefined((WorldSceneKind)s.Kind)))
+        {
+            liveScenes.Add(new LiveScene { Zone = sync.Zone, Kind = (WorldSceneKind)sync.Kind, Position = new Vector2(sync.X, sync.Y), Target = new Vector2(sync.TargetX, sync.TargetY), Started = SceneClock - Math.Max(0f, sync.Age) });
+        }
     }
 
     // Records that a building's dead are all gone and tells the other machines, so every front shows the chalk cross.
@@ -75,5 +122,20 @@ public sealed partial class GameWorld
         {
             ShowSceneLocal(zone, (WorldSceneKind)kind, position, target);
         }
+    }
+
+    private sealed class LiveScene
+    {
+        public int Zone { get; init; }
+
+        public WorldSceneKind Kind { get; init; }
+
+        public Vector2 Position { get; init; }
+
+        public Vector2 Target { get; init; }
+
+        public double Started { get; init; }
+
+        public bool Shown { get; set; }
     }
 }

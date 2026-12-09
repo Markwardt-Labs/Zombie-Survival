@@ -36,6 +36,9 @@ public sealed class WelcomeData
     /// <summary>Gets the sites the world events left in the streets, with how old they are.</summary>
     public List<EventSiteSync> Sites { get; init; } = [];
 
+    /// <summary>Gets the prop reactions still running in the streets, with how old they are.</summary>
+    public List<SceneSync> Scenes { get; init; } = [];
+
     public RequestData Requests { get; init; } = new();
 
     public ContractData Contracts { get; init; } = new();
@@ -83,4 +86,22 @@ public sealed class EventSiteSync
     public float Age { get; init; }
 
     public bool Opened { get; init; }
+}
+
+/// <summary>One prop reaction of a street as a joining client receives it.</summary>
+public sealed class SceneSync
+{
+    public int Zone { get; init; }
+
+    public int Kind { get; init; }
+
+    public float X { get; init; }
+
+    public float Y { get; init; }
+
+    public float TargetX { get; init; }
+
+    public float TargetY { get; init; }
+
+    public float Age { get; init; }
 }

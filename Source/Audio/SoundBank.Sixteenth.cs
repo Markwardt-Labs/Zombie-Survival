@@ -4,9 +4,6 @@ public static partial class SoundBank
 {
     private static readonly string[] sixteenthNames = ["wingflap", "flybuzz", "cormorant_croak", "rooster_crow", "skitter"];
 
-    /// <summary>Gets the names of the sounds of the round sixteen street life: birds bursting into the air, a swarm of flies, a cormorant's croak, a rooster's crow and a roach scuttling. They are quiet and only ever played for the player to hear.</summary>
-    public static IReadOnlyList<string> Sixteenth => sixteenthNames;
-
     /// <summary>Builds one of the round sixteen sounds, or returns null when the name is not one of them.</summary>
     private static float[]? BuildSixteenth(string name, SeededRandom random)
     {

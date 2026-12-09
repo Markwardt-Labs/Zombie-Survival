@@ -76,17 +76,15 @@ public partial class AutoPilot
     /// <summary>Shows the HUD, opens the game menu and clicks a tab, the key binding button and the settings list with real mouse events, then hovers a tooltip.</summary>
     private async Task UiScaleTour(GameWorld world)
     {
-        string saved = FileAccess.FileExists("user://settings.json") ? FileAccess.GetFileAsString("user://settings.json") : string.Empty;
+        string saved = FileAccess.FileExists(UserFiles.Settings) ? FileAccess.GetFileAsString(UserFiles.Settings) : string.Empty;
         try
         {
             GameHud hud = world.Hud;
             hud.SetRoster([("Mara", 0.8f, false), ("Joss", 0.4f, false)]);
-            hud.SetStatus("Sick", new Color(0.7f, 0.9f, 0.4f));
             hud.SetCompass(1f, "Food depot");
             hud.SetBloodNow(0.6f);
             await Wait(0.05);
             hud.SetRoster([("Mara", 0.8f, false), ("Joss", 0.4f, false)]);
-            hud.SetStatus("Sick", new Color(0.7f, 0.9f, 0.4f));
             hud.SetCompass(1f, "Food depot");
             await Frames(1);
             Shot("ui_hud");
@@ -152,12 +150,12 @@ public partial class AutoPilot
         {
             if (saved.Length > 0)
             {
-                using FileAccess file = FileAccess.Open("user://settings.json", FileAccess.ModeFlags.Write);
+                using FileAccess file = FileAccess.Open(UserFiles.Settings, FileAccess.ModeFlags.Write);
                 file.StoreString(saved);
             }
             else
             {
-                DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath("user://settings.json"));
+                DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(UserFiles.Settings));
             }
         }
     }

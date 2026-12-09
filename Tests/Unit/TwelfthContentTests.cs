@@ -31,7 +31,7 @@ public class TwelfthContentTests(Node testScene) : TestClass(testScene)
             ((int)kinds[i]).ShouldBe(first + i);
         }
 
-        Enum.GetValues<EncounterKind>().Max().ShouldBe(EncounterKind.MemorialWall);
+        Enum.GetValues<EncounterKind>().Count(k => k is >= EncounterKind.QuarantineFamily and <= EncounterKind.MemorialWall).ShouldBe(kinds.Length);
         EncounterRegistry.All.Select(e => e.Kind).Intersect(kinds).Count().ShouldBe(kinds.Length);
         foreach (EncounterKind kind in kinds)
         {
@@ -48,7 +48,7 @@ public class TwelfthContentTests(Node testScene) : TestClass(testScene)
             foreach (IGrouping<int, EncounterPlan> street in plans.GroupBy(p => p.Zone))
             {
                 street.Count(p => kinds.Contains(p.Kind)).ShouldBeLessThanOrEqualTo(kinds.Length, $"seed {seed}");
-                street.Count(p => p.Kind >= EncounterKind.QuarantineFamily && p.Kind != EncounterKind.QuarantineFamily).ShouldBeLessThanOrEqualTo(1, $"seed {seed} zone {street.Key}");
+                street.Count(p => p.Kind is > EncounterKind.QuarantineFamily and <= EncounterKind.MemorialWall).ShouldBeLessThanOrEqualTo(1, $"seed {seed} zone {street.Key}");
             }
         }
     }

@@ -69,7 +69,8 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         sprite.Hit += OnHit;
         if (!isLocal)
         {
-            nameTag = new Sprite2D { Texture = ArtLibrary.NameTag(displayName), LightMask = 2, Position = new Vector2(0f, nameTagHeight) };
+            nameTag = new Sprite2D { Texture = ArtLibrary.NameTag(displayName), LightMask = 2, Position = new Vector2(0f, nameTagHeight), ZIndex = 2000, ZAsRelative = false };
+            nameTag.AddToGroup(NameTagRules.GroupName);
             AddChild(nameTag);
         }
 
@@ -215,7 +216,15 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
 
         Color ambient = world.Lighting.Ambient;
         nameTag.Modulate = new Color(Math.Clamp(1f / Math.Max(0.25f, ambient.R), 1f, 3f), Math.Clamp(1f / Math.Max(0.25f, ambient.G), 1f, 3f), Math.Clamp(1f / Math.Max(0.25f, ambient.B), 1f, 3f));
-        nameTag.Position = new Vector2(0f, Dead ? nameTagDeadHeight : nameTagHeight);
+        nameTag.Position = new Vector2(0f, (Dead ? nameTagDeadHeight : nameTagHeight) - (NameTagRow() * (nameTag.Texture.GetHeight() + 1f)));
+    }
+
+    // Players who stand together stack their plates, in the order of their peer ids, so every name can be read.
+    private int NameTagRow()
+    {
+        List<PlayerActor> close = [.. world.Players.Values.Where(p => p.nameTag != null && p.Zone == Zone && Math.Abs(p.Position.Y - Position.Y) < 40f).OrderBy(p => p.PeerId)];
+        int index = close.IndexOf(this);
+        return index <= 0 ? 0 : NameTagRules.Level([.. close.Select(p => (p.Position.X, (float)p.nameTag!.Texture.GetWidth()))], index);
     }
 
     private void UpdateBeam()
@@ -352,7 +361,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
             sprite.AttackDuration = 0.45f;
             if (!IsLocal && Weapon is not (WeaponStyle.Pistol or WeaponStyle.Rifle or WeaponStyle.Shotgun or WeaponStyle.Crossbow))
             {
-                world.PlaySound("swing", Position, Zone);
+                world.PlaySound(SoundPicks.Swing(Weapon), Position, Zone);
             }
         }
 
@@ -467,7 +476,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         attackCooldown = cooldown;
         sprite.AttackDuration = Math.Max(0.32f, cooldown * 0.92f);
         sprite.Play(AnimClip.Attack, true);
-        world.PlaySound("swing", Position, Zone);
+        world.PlaySound(SoundPicks.Swing(Weapon), Position, Zone);
     }
 
     private void OnHit()

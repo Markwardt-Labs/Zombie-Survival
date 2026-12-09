@@ -86,7 +86,7 @@ public static class AccentPlan
 
                 if (night)
                 {
-                    options.AddRange(district <= District.Midtown ? ["crickets", "crickets", "dog_far", "gunshot_far"] : ["dog_far", "siren_far", "gust", "gunshot_far"]);
+                    options.AddRange(district <= District.Midtown ? ["crickets", "crickets", "dog_far", SoundPicks.Gunshot(district)] : ["dog_far", "siren_far", "gust", SoundPicks.Gunshot(district)]);
                     options.Add(district is District.Military or District.Downtown or District.Medical ? "gunburst_far" : "heli_far");
                 }
                 else if (morning)

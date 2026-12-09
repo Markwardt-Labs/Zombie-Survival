@@ -2,8 +2,6 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
-    private float edgeFlashLeft;
-
     private readonly Dictionary<(int Zone, int X, int Y), AlarmLamp> alarmLamps = [];
 
     /// <summary>Shows the lamps of a ringing alarm at a point, or keeps the ones already there ringing a little longer.</summary>

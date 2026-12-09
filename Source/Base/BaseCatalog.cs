@@ -258,8 +258,4 @@ public static class BaseCatalog
     /// <summary>Returns the round thirteen dressing a built project adds: a wheelbarrow in the garden, a slag bucket at the foundry, jugs by the purifier. Only dressing, dropped quietly when the room is full.</summary>
     public static IReadOnlyList<BaseSite> DressingOf(string project)
         => dressing.GetValueOrDefault(project) ?? [];
-
-    /// <summary>Returns the ids of the projects that put a prop into the base.</summary>
-    public static IEnumerable<string> ProjectsWithProps()
-        => sites.Keys;
 }

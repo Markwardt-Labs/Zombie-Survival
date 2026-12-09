@@ -161,7 +161,8 @@ public static partial class MenuTheme
         button.AddThemeStyleboxOverride("normal", SlotBox(rim, style.Selected, false, style.Held));
         button.AddThemeStyleboxOverride("hover", SlotBox(rim, style.Selected, true, style.Held));
         button.AddThemeStyleboxOverride("pressed", SlotBox(rim, true, true, style.Held));
-        button.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
+        // The keys show where they are with a pale frame around the slot, unlike the brass of a chosen one.
+        button.AddThemeStyleboxOverride("focus", new StyleBoxFlat { DrawCenter = false, BorderColor = new Color(1f, 0.95f, 0.75f), BorderWidthLeft = 2, BorderWidthTop = 2, BorderWidthRight = 2, BorderWidthBottom = 2, ExpandMarginLeft = 1f, ExpandMarginTop = 1f, ExpandMarginRight = 1f, ExpandMarginBottom = 1f });
         float inner = (style.Size - 24f) / 2f;
         if (stack != null)
         {

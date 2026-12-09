@@ -42,9 +42,6 @@ public sealed partial class ZoneView
 
     private float roofSnow;
 
-    /// <summary>Gets how much snow lies on this roof now, from zero to one.</summary>
-    public float RoofSnow => roofSnow;
-
     // A cold snap dusts the roof: white drifts along the parapet foot and a scatter of thin patches that melt away when the weather ends.
     private void UpdateRoofSnow()
     {

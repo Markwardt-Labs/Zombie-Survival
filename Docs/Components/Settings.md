@@ -1,6 +1,6 @@
 # Settings
 
-`GameSettings` (user://settings.json) holds the preferences; `SettingsForm` is the one form shared by the main menu and the Settings tab of the game menu (`Docs/Components/Menu.md`). It is a scrolling list (its height follows the interface height so the panel always fits) with Sound, Display, Accessibility, Gameplay and Controls sections. Every change applies and saves at once. Old settings files load: missing fields take their defaults.
+`GameSettings` (`user://settings.json`) holds the preferences; `SettingsForm` is the one form shared by the main menu and the Settings tab of the game menu (`Docs/Components/Menu.md`). Scripted (`--auto`) and test runs keep settings and saves under `user://automation/` instead (`UserFiles`), so they never touch the player's own. It is a scrolling list (its height follows the interface height so the panel always fits) with Sound, Display, Accessibility, Gameplay and Controls sections. Every change applies and saves at once. Old settings files load: missing fields take their defaults.
 
 ## Sound
 

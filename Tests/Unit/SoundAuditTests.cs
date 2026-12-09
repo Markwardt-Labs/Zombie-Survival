@@ -91,6 +91,56 @@ public class SoundAuditTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void TheInteriorSoundsAreShortAndNotHarsh()
+    {
+        foreach (string name in SoundBank.Interiors)
+        {
+            short[] samples = SoundBank.Samples(name);
+            samples.Length.ShouldBeLessThan(SoundBank.SampleRate * 3);
+            samples.Max(s => Math.Abs((int)s)).ShouldBeLessThan(21000, name);
+            samples.Max(s => Math.Abs((int)s)).ShouldBeGreaterThan(2000, name);
+        }
+    }
+
+    [Test]
+    public void SwingsContainersPickupsDoorsAndVoicesFollowWhatIsThere()
+    {
+        SoundPicks.Swing(WeaponStyle.None).ShouldBe("swing_fist");
+        SoundPicks.Swing(WeaponStyle.Knife).ShouldBe("swing_blade");
+        SoundPicks.Swing(WeaponStyle.FireAxe).ShouldBe("swing_heavy");
+        SoundPicks.Swing(WeaponStyle.Pipe).ShouldBe("swing_long");
+        SoundPicks.Swing(WeaponStyle.Bat).ShouldBe("swing");
+        SoundPicks.Open(ContainerKind.Drawers).ShouldBe("open_wood");
+        SoundPicks.Open(ContainerKind.Locker).ShouldBe("open_metal");
+        SoundPicks.Open(ContainerKind.Luggage).ShouldBe("open_cloth");
+        SoundPicks.PickupOf([("beans", ItemKind.Food), ("pistolammo", ItemKind.Material), ("scrap", ItemKind.Material)]).ShouldBe("pickup_ammo");
+        SoundPicks.PickupOf([]).ShouldBe("pickup");
+        SoundPicks.FrontDoor(DoorStyle.Steel).ShouldBe("door_metal");
+        SoundPicks.Doorway(RoomType.Hall, RoomType.Cell).ShouldBe("door_metal");
+        SoundPicks.Doorway(RoomType.Living, RoomType.Bedroom).ShouldBe("door");
+        SoundPicks.Voice(ZombieKind.Brute).ShouldBe("groan_deep");
+        SoundPicks.Voice(ZombieKind.Walker).ShouldBe("groan");
+        SoundPicks.Gunshot(District.Downtown).ShouldBe("gunshot_echo");
+
+        List<string> picked = [.. Enum.GetValues<WeaponStyle>().Select(SoundPicks.Swing)];
+        picked.AddRange(Enum.GetValues<ContainerKind>().Select(SoundPicks.Open));
+        picked.AddRange(Enum.GetValues<ItemKind>().Select(k => SoundPicks.Pickup("scrap", k)));
+        picked.AddRange(Enum.GetValues<DoorStyle>().Select(SoundPicks.FrontDoor));
+        picked.AddRange(Enum.GetValues<ZombieKind>().Select(SoundPicks.Voice));
+        picked.AddRange(Enum.GetValues<District>().Select(SoundPicks.Gunshot));
+        picked.Where(n => !SoundBank.Has(n)).ShouldBeEmpty();
+    }
+
+    [Test]
+    public void OnlyRoomsAndTunnelsEcho()
+    {
+        SoundPicks.Echo(ZoneKind.Street, RoomType.Living, 90000f).Wet.ShouldBe(0f);
+        SoundPicks.Echo(ZoneKind.Tunnel, RoomType.Living, 0f).Wet.ShouldBeGreaterThan(0.1f);
+        SoundPicks.Echo(ZoneKind.Room, RoomType.Sanctuary, 60000f).Wet.ShouldBeGreaterThan(SoundPicks.Echo(ZoneKind.Room, RoomType.Bedroom, 60000f).Wet);
+        SoundPicks.Echo(ZoneKind.Room, RoomType.Storage, 120000f).RoomSize.ShouldBeGreaterThan(SoundPicks.Echo(ZoneKind.Room, RoomType.Storage, 30000f).RoomSize);
+    }
+
+    [Test]
     public void AMeleeBlowSoundsLikeWhatIsInTheHand()
     {
         HitSoundRules.Hit(WeaponStyle.None).ShouldBe("thud");

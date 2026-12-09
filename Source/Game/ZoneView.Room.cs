@@ -8,6 +8,7 @@ public sealed partial class ZoneView
         floorLayer = new DrawLayer(PaintRoom, -2);
         AddChild(floorLayer);
         AddChild(Entities);
+        PlanRoomLights();
         foreach (PlacedProp prop in Zone.Props)
         {
             Texture2D texture = ArtLibrary.Prop(prop.Def, prop.Seed);
@@ -36,8 +37,9 @@ public sealed partial class ZoneView
             }
 
             holder.AddChild(sprite);
+            AttachRoomLight(prop, holder, sprite);
             AddSecretOverlay(prop, holder, sprite);
-            RegisterContainer(prop.Index, sprite, $"{prop.Def.Id}:{prop.Seed % 3}");
+            RegisterContainer(prop.Index, sprite, $"{prop.Def.Id}:{prop.Seed % InteriorArt.Variants(prop.Def.Id)}");
             Entities.AddChild(holder);
             Bind(holder, holder.Position.X, holder.Position.Y, prop.Def.Placement is PropPlacement.Wall or PropPlacement.Flat ? null : prop);
             if (prop.Def.Id == "manor_fireplace")
@@ -48,6 +50,8 @@ public sealed partial class ZoneView
             }
         }
 
+        BuildRoomFixtures();
+        AddPlaceStations();
         foreach (WindowInfo info in Zone.Windows)
         {
             RoomWindow window = new(Zone, info);
@@ -216,6 +220,12 @@ public sealed partial class ZoneView
             layer.DrawRect(threshold, new Color(0.42f, 0.3f, 0.18f, 0.55f));
             layer.DrawRect(new Rect2(threshold.Position.X, threshold.Position.Y, 18, 1), new Color(0.2f, 0.13f, 0.08f, 0.7f));
             layer.DrawRect(new Rect2(threshold.Position.X, threshold.End.Y - 1, 18, 1), new Color(0.2f, 0.13f, 0.08f, 0.7f));
+        }
+
+        foreach (RoomTrace trace in roomTraces)
+        {
+            (Texture2D texture, Vector2 corner) = RoomTraceArt.Get(trace);
+            layer.DrawTexture(texture, corner);
         }
 
         Texture2D strip = ArtLibrary.FrontWallStrip(Zone.Seed);

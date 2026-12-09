@@ -125,7 +125,7 @@ public partial class AutoPilot
         foreach (SecretPlan plan in picks)
         {
             PlacedProp prop = city.Zones[plan.Zone].Props[plan.PropIndex];
-            PixelCanvas baseArt = InteriorArt.Prop(prop.Def.Id, prop.Seed % 3);
+            PixelCanvas baseArt = InteriorArt.Prop(prop.Def.Id, prop.Seed % InteriorArt.Variants(prop.Def.Id));
             int w = prop.Def.Width;
             int h = prop.Def.Height;
             PixelCanvas sheet = new((w * 2) + 4, h);

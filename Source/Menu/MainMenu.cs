@@ -290,7 +290,7 @@ public sealed partial class MainMenu : Control
 
     private Control BuildLoad(ModalPanel panel)
     {
-        VBoxContainer box = new() { CustomMinimumSize = new Vector2(420, 0) };
+        VBoxContainer box = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(420), 0) };
         box.AddThemeConstantOverride("separation", 5);
         List<(string Slot, SaveData Data)> saves = Saves;
         if (saves.Count == 0)
@@ -304,7 +304,10 @@ public sealed partial class MainMenu : Control
             row.AddThemeConstantOverride("separation", 8);
             VBoxContainer text = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
             string when = DateTimeOffset.FromUnixTimeSeconds(data.SavedAt).ToLocalTime().ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture);
-            text.AddChild(UiKit.Label($"{data.Name}   {when}", 13, UiKit.Accent));
+            Label title = UiKit.Label($"{data.Name}   {when}", 13, UiKit.Accent);
+            // A long name must shorten, or the row grows past a small interface and scrolls its buttons out of view.
+            title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            text.AddChild(title);
             text.AddChild(UiKit.Label(SaveSummary.Line(data), 11, UiKit.Muted));
             row.AddChild(text);
             string slotName = slot;

@@ -6,9 +6,6 @@ public static partial class EncounterPaint
 
     private static readonly Color[] keypadColors = [new Color(0.85f, 0.2f, 0.18f), new Color(0.3f, 0.78f, 0.35f), new Color(0.3f, 0.5f, 0.92f)];
 
-    /// <summary>Gets the colors of the three buttons of the keypad drop: red, green and blue.</summary>
-    public static IReadOnlyList<Color> KeypadColors => keypadColors;
-
     // The painted pieces of the twelfth round are kept by key, bounded, since the rules draw a picture again whenever a piece of the encounter is asked for.
     private static PixelCanvas Cached(string key, Func<PixelCanvas> paint)
     {

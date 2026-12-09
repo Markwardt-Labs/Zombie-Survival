@@ -204,6 +204,7 @@ public partial class GameWorld
         Hud.ShowBroadcast(beat);
         Hud.RefreshJournal();
         float end = StoryPlan.TotalSeconds(beat) - StoryPlan.Linger;
+        OpenContact(end);
         GetTree().CreateTimer(end).Timeout += () =>
         {
             if (GodotObject.IsInstanceValid(this) && built)

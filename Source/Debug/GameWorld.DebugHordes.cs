@@ -56,10 +56,6 @@ public partial class GameWorld
         }
     }
 
-    /// <summary>Returns where the horde zombies put down next would be centred, the street and x of each anchor of the wave in progress, for automated runs.</summary>
-    public IReadOnlyList<(int Street, float X)> DebugWaveAnchors()
-        => [.. waveAnchors.Select(a => (a.Street, a.X))];
-
     /// <summary>Returns the street and x of the point lured hordes walk to, or null, for automated runs.</summary>
     public (int Street, float X)? DebugHordeLure => hordeLure;
 

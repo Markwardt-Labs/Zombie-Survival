@@ -144,6 +144,7 @@ public partial class ZombieActor : IThreatSource
     /// <summary>Returns whether the zombie is going after a human other than a player now.</summary>
     private bool HuntingParty()
     {
+        ForgetRemoved();
         if (partyTarget == null)
         {
             return false;
@@ -191,8 +192,18 @@ public partial class ZombieActor : IThreatSource
         WalkTo(goal, dt, 1f);
     }
 
+    // A hunted figure can leave the world between two looks (a party member sent home or lost), and its freed node must not be read.
+    private void ForgetRemoved()
+    {
+        if (partyTarget is Node node && (!GodotObject.IsInstanceValid(node) || node.IsQueuedForDeletion()))
+        {
+            partyTarget = null;
+        }
+    }
+
     private void HitParty(float damage)
     {
+        ForgetRemoved();
         IZombieQuarry? member = partyTarget;
         if (member != null && member.Targetable && member.Zone == Zone && Math.Abs(member.Position.X - Position.X) < Stats.Reach + 12f && Math.Abs(member.Position.Y - Position.Y) < 16f)
         {

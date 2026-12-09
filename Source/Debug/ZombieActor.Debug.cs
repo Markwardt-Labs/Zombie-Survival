@@ -25,19 +25,6 @@ public sealed partial class ZombieActor
         sprite.Step(share * 600f);
     }
 
-    /// <summary>Puts the zombie on fire or out, for automated runs.</summary>
-    public void DebugBurn(bool burning, bool charredBody = false)
-    {
-        burnLeft = burning ? 600f : 0f;
-        charred = charredBody;
-    }
-
-    /// <summary>Starts the ring of a bell now, for automated runs.</summary>
-    public void DebugRing()
-    {
-        sinceRing = 0f;
-    }
-
     /// <summary>Turns the figure to face left or right, for automated runs.</summary>
     public void DebugFace(bool right)
         => sprite.Face(right);

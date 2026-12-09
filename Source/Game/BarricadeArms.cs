@@ -21,6 +21,8 @@ public sealed partial class BarricadeArms : Node2D
 
     private readonly bool sideOn;
 
+    private readonly float outward;
+
     private readonly int seed;
 
     private int stage;
@@ -29,12 +31,13 @@ public sealed partial class BarricadeArms : Node2D
 
     private bool reaching;
 
-    /// <summary>Creates the overlay of a door: how its boards lie for a number of barricades, whether it is seen edge on (arms reach sideways) and a seed for the look of the arms.</summary>
-    public BarricadeArms(DoorState door, Func<int, List<(Vector2 From, Vector2 To)>> boards, bool sideOn, int seed)
+    /// <summary>Creates the overlay of a door: how its boards lie for a number of barricades, whether it is seen edge on (arms reach sideways), a seed for the look of the arms and whether they reach up instead of down (a door in the paving, with the dead standing above it on screen).</summary>
+    public BarricadeArms(DoorState door, Func<int, List<(Vector2 From, Vector2 To)>> boards, bool sideOn, int seed, bool upward = false)
     {
         this.door = door;
         this.boards = boards;
         this.sideOn = sideOn;
+        outward = upward ? -1f : 1f;
         this.seed = seed;
         ZIndex = 1;
         TextureFilter = TextureFilterEnum.Nearest;
@@ -135,7 +138,7 @@ public sealed partial class BarricadeArms : Node2D
             Vector2 root = from + ((to - from) * t);
             root.Y -= i < planks.Count ? 3f : -3f;
             float side = i % 2 == 0 ? -1f : 1f;
-            Vector2 direction = sideOn ? new Vector2(side, 0.15f * sway) : new Vector2(side * 0.45f * (0.6f + (0.4f * sway)), 1f);
+            Vector2 direction = sideOn ? new Vector2(side, 0.15f * sway) : new Vector2(side * 0.45f * (0.6f + (0.4f * sway)), outward);
             float length = 7f + (i % 3 * 2f) + (sway * 1.5f);
             DrawArm(root, direction.Normalized(), length, i);
         }

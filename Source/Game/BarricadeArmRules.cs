@@ -37,6 +37,32 @@ public static class BarricadeArmRules
         return boards;
     }
 
+    /// <summary>Returns the planks of a door drawn as a flat patch (the back door of a room wall or of the paving), where <see cref="GateVisual"/> nails them across the patch from its top down.</summary>
+    public static List<(Vector2 From, Vector2 To)> PatchBoards(Rect2 hole, int barricade)
+    {
+        List<(Vector2, Vector2)> boards = [];
+        for (int i = 0; i < Math.Min(DoorState.MaxBarricade, barricade); i++)
+        {
+            float y = hole.Position.Y + 2f + (i * Math.Max(3f, hole.Size.Y / 3f));
+            boards.Add((new Vector2(hole.Position.X - 2f, y), new Vector2(hole.End.X + 2f, y)));
+        }
+
+        return boards;
+    }
+
+    /// <summary>Returns the rails the dead reach between on a manor gate seen from the front, from the foot of its sprite: three bars across the leaf, whatever its level.</summary>
+    public static List<(Vector2 From, Vector2 To)> GateRails(float width, float height)
+    {
+        float margin = Math.Min(10f, width / 4f);
+        List<(Vector2, Vector2)> rails = [];
+        foreach (float share in new[] { 0.28f, 0.5f, 0.72f })
+        {
+            rails.Add((new Vector2((-width / 2f) + margin, -height * share), new Vector2((width / 2f) - margin, -height * share)));
+        }
+
+        return rails;
+    }
+
     /// <summary>Returns the braces of a door in a low partition wall seen face on, as <see cref="CrossDoor"/> nails them.</summary>
     public static List<(Vector2 From, Vector2 To)> CrossBoards(float width, int barricade)
     {

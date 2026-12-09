@@ -20,12 +20,6 @@ public partial class GameWorld
 
     private (int Street, float X)? hordeLure;
 
-    /// <summary>Gets the horde that was rolled last, or null before the first; for automated runs.</summary>
-    public HordeSpec? CurrentHorde => hordeSpec;
-
-    /// <summary>Gets how many zombies of the horde are still to be put down.</summary>
-    public int HordePending => hordeEntries.Count;
-
     /// <summary>Gets the profile of hordes for the deepest district the players are in and the campaign group, with the difficulty on top.</summary>
     public HordeProfile HordeProfileNow()
         => HordeScaling.For(HordeScaling.TierOf(DeepestDistrict()), ZombieGroup).Frequent(Difficulty.HordeFrequency);

@@ -43,6 +43,7 @@ public sealed partial class ZoneView : Node2D
         RefreshBaseMarkers();
         RefreshBaseDressing();
         RefreshRouteMarks();
+        RememberBuilt();
     }
 
     public ZoneInfo Zone { get; }

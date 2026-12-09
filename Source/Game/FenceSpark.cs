@@ -44,9 +44,6 @@ public sealed partial class FenceSpark : Node2D
     /// <summary>Gets whether the fence section is live.</summary>
     public bool Powered => powered;
 
-    /// <summary>Gets whether a spark is showing now.</summary>
-    public bool Sparking => spark.Visible;
-
     public override void _Process(double delta)
     {
         float dt = (float)delta;

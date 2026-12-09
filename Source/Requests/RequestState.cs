@@ -7,6 +7,8 @@ public sealed class RequestState
 
     private readonly Dictionary<int, int> done = [];
 
+    private readonly Dictionary<int, string> delivered = [];
+
     /// <summary>Gets the open requests.</summary>
     public IReadOnlyList<SurvivorRequest> Active => active;
 
@@ -28,6 +30,10 @@ public sealed class RequestState
     /// <summary>Returns how many requests a survivor has seen finished.</summary>
     public int Loyalty(int member)
         => done.GetValueOrDefault(member);
+
+    /// <summary>Returns the item of the last request a survivor saw finished, empty for one that asked for no item, or null when they have finished none.</summary>
+    public string? Delivered(int member)
+        => delivered.GetValueOrDefault(member);
 
     /// <summary>Returns the share of extra work a survivor does for their loyalty.</summary>
     public float Bonus(int member)
@@ -51,6 +57,7 @@ public sealed class RequestState
         active.Remove(request);
         Completed++;
         done[request.Member] = Loyalty(request.Member) + 1;
+        delivered[request.Member] = RequestRules.Delivery(request)?.Item ?? string.Empty;
         return done[request.Member];
     }
 
@@ -76,7 +83,7 @@ public sealed class RequestState
 
     /// <summary>Returns the saved form.</summary>
     public RequestData ToData()
-        => new() { Active = active.Select(r => r.Copy()).ToList(), Done = new Dictionary<int, int>(done), NextId = NextId, Next = Next, Completed = Completed, Failed = Failed };
+        => new() { Active = active.Select(r => r.Copy()).ToList(), Done = new Dictionary<int, int>(done), NextId = NextId, Next = Next, Completed = Completed, Failed = Failed, Delivered = new Dictionary<int, string>(delivered) };
 
     /// <summary>Replaces everything with a saved state.</summary>
     public void Load(RequestData data)
@@ -87,6 +94,12 @@ public sealed class RequestState
         foreach (KeyValuePair<int, int> pair in data.Done)
         {
             done[pair.Key] = pair.Value;
+        }
+
+        delivered.Clear();
+        foreach (KeyValuePair<int, string> pair in data.Delivered)
+        {
+            delivered[pair.Key] = pair.Value;
         }
 
         NextId = Math.Max(data.NextId, active.Select(r => r.Id + 1).DefaultIfEmpty(1).Max());

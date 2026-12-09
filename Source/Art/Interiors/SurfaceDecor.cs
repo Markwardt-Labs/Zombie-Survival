@@ -259,14 +259,7 @@ internal static class SurfaceDecor
         Color glow = InteriorPalette.Pick(r, [InteriorPalette.Hex(0x7a3a4a), InteriorPalette.Hex(0x3a6a7a), InteriorPalette.Hex(0x7a6a3a)]);
         c.Part(0, 0, 36, 18, InteriorPalette.Plastic);
         c.Rect(3, 3, 30, 12, InteriorPalette.Hex(0x14121a));
-        c.Line(6, 12, 10, 5, glow, 1);
-        c.Line(10, 5, 14, 12, glow, 1);
-        c.Line(8, 9, 12, 9, glow, 1);
-        c.Rect(17, 5, 1, 8, glow);
-        c.Rect(17, 5, 4, 1, glow);
-        c.Rect(17, 9, 3, 1, glow);
-        c.Ellipse(23, 5, 7, 8, glow.Shadowed(0.1f));
-        c.Ellipse(25, 7, 3, 4, InteriorPalette.Hex(0x14121a));
+        RoomLightArt.Letters(c, 8, 6, glow);
         c.Dust(0, 0, 36, 18, r, 0.3f);
     }
 

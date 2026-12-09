@@ -36,6 +36,39 @@ public static class SpecialPlanner
     public static bool Spaced(BuildingInfo building, IEnumerable<BuildingInfo> taken)
         => taken.All(t => t.Street != building.Street || Math.Abs(t.CenterX - building.CenterX) >= PlaceRules.MinGap);
 
+    /// <summary>Returns the counter or workbench a keeper stands beside, or null when they stand in the open.</summary>
+    public static PlacedProp? CounterOf(ZoneInfo room, Vector2 keeper)
+        => room.Props
+            .Where(p => p.Def.Placement == PropPlacement.Back && counters.Contains(p.Def.Id) && Math.Abs(p.X - keeper.X) <= (p.Def.Width / 2f) + 40f && Math.Abs(p.FootY + 18f - keeper.Y) <= 14f)
+            .OrderBy(p => Math.Abs(Math.Abs(p.X - keeper.X) - (p.Def.Width / 2f) - 26f) + Math.Abs(p.FootY + 18f - keeper.Y))
+            .FirstOrDefault();
+
+    /// <summary>Returns the row of the work surface of a counter image: the first row from the top that is solid across the middle of the piece.</summary>
+    public static int SurfaceOf(Image image)
+    {
+        int width = image.GetWidth();
+        int from = width / 5;
+        int to = width - from;
+        for (int y = 0; y < image.GetHeight(); y++)
+        {
+            int solid = 0;
+            for (int x = from; x < to; x++)
+            {
+                if (image.GetPixel(x, y).A > 0.5f)
+                {
+                    solid++;
+                }
+            }
+
+            if (solid * 10 >= (to - from) * 9)
+            {
+                return y;
+            }
+        }
+
+        return 0;
+    }
+
     private static BuildingInfo? Choose(SpecialLocation location, List<BuildingInfo> pool, List<BuildingInfo> taken, IReadOnlyList<ZoneInfo> zones, SeededRandom random)
     {
         List<BuildingInfo> spaced = pool.Where(b => Spaced(b, taken)).ToList();

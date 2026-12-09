@@ -59,10 +59,6 @@ public static class PlaceDressing
     public static IReadOnlyList<string> WallsOf(string key)
         => walls.GetValueOrDefault(key) ?? [];
 
-    /// <summary>Returns whether a place gets a rug.</summary>
-    public static bool HasRug(string key)
-        => rugs.Contains(key);
-
     /// <summary>Adds the dressing of every plan to the room its character stands in, at the end of the room's props, from a stream of its own so the same world gets the same pieces on every peer.</summary>
     public static void Apply(IEnumerable<SpecialPlan> plans, IReadOnlyList<ZoneInfo> zones, int seed)
     {

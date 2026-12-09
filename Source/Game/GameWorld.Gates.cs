@@ -12,7 +12,7 @@ public partial class GameWorld
         {
             EnsureView(zone.Id);
             MoveActor(Local, zone.Id, zone.Arrival(target));
-            PlayOwn("door");
+            PlayOwn(GateSound(gate));
             if (zone.IsRoom)
             {
                 if (IsHost)
@@ -126,7 +126,7 @@ public partial class GameWorld
                 if (!door.Passable)
                 {
                     RequestDoor(doorId, DoorAction.Open);
-                    PlayOwn("door");
+                    PlayOwn(GateSound(gate));
                     if (door.Barricade > 0)
                     {
                         PlayOwn("barricade_creak", 0.6f);
@@ -143,14 +143,14 @@ public partial class GameWorld
                 DoorExtra.Barricade => () => SpendPlanks(doorId, 2, DoorAction.Barricade),
                 _ => null,
             },
-            Toggle = DoorToggle.Available(door) ? () => ToggleDoor(doorId) : null,
+            Toggle = DoorToggle.Available(door) ? () => ToggleDoor(doorId, gate) : null,
             Brace = brace,
             Remove = prompt.Removable ? () => RemoveDoorExtra(doorId) : null,
         };
     }
 
     /// <summary>Opens a shut door or closes an open one without going through it, with the same request and refusal as the open part of the main key.</summary>
-    private void ToggleDoor(int doorId)
+    private void ToggleDoor(int doorId, GateInfo gate)
     {
         DoorState door = Door(doorId);
         if (InputBlocked || Local.Busy || searching || !DoorToggle.Available(door))
@@ -159,7 +159,7 @@ public partial class GameWorld
         }
 
         RequestDoor(doorId, door.Open ? DoorAction.Close : DoorAction.Open);
-        PlayOwn(door.Open ? "door_shut" : "door");
+        PlayOwn(door.Open ? "door_shut" : GateSound(gate));
     }
 
     private void RemoveDoorExtra(int doorId)
@@ -291,7 +291,7 @@ public partial class GameWorld
         }
 
         MoveActor(zombie, zone.Id, arrival);
-        BroadcastSound("door", zone.Id, arrival);
+        BroadcastSound(GateSound(gate), zone.Id, arrival);
         if (zone.IsRoom || zone.IsRoof)
         {
             zombie.HomeBuilding = -1;

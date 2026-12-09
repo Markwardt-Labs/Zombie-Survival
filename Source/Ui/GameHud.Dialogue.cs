@@ -16,9 +16,6 @@ public partial class GameHud
 
     private string panelNote = string.Empty;
 
-    /// <summary>Gets whether a conversation box is showing.</summary>
-    public bool DialogueOpen => dialogue != null;
-
     /// <summary>Gets the conversation box while it is open, for automated runs.</summary>
     public DialoguePanel? DialogueBox => dialogue;
 

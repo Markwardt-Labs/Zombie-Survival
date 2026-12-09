@@ -34,6 +34,9 @@ public sealed class FacadeResult(Image image, int doorCenterX, int doorWidth, st
     /// <summary>Gets the leaf of the front door in the texture, the part that is empty when the door is open.</summary>
     public Rect2I DoorOpening { get; } = doorOpening;
 
+    /// <summary>Gets how the front door is made.</summary>
+    internal DoorStyle FrontDoor { get; init; }
+
     /// <summary>Gets the business or family name.</summary>
     public string Name { get; } = name;
 

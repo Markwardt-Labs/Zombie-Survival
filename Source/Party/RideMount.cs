@@ -9,6 +9,14 @@ public sealed partial class RideMount : Node2D
 
     private MarkerGlow? lamp;
 
+    private Sprite2D? dial;
+
+    private Sprite2D? can;
+
+    private int fuelStage = FuelGauge.MaxStage;
+
+    private bool spareCan;
+
     /// <summary>Creates a mount that lifts a figure while it is shown.</summary>
     public RideMount(ActorSprite figure)
     {
@@ -45,6 +53,46 @@ public sealed partial class RideMount : Node2D
         }
 
         figure.Position = new Vector2(0f, ride == RideKind.None ? 0f : -TransportArt.Lift);
+        body.Offset = Vector2.Zero;
+        SetFuel(fuelStage, spareCan);
+    }
+
+    /// <summary>Gets whether the engine of a car coughs now: the tank is in the red and no spare can waits in the bed.</summary>
+    public bool Sputtering => Visible && VehicleRules.BurnsFuel(Ride) && FuelGauge.Sputters(fuelStage, spareCan);
+
+    /// <summary>Sets what a car shows of its fuel: the dial seen through the windshield and the jerry can on the rear deck. Other rides ignore it.</summary>
+    public void SetFuel(int stage, bool spare)
+    {
+        fuelStage = Math.Clamp(stage, 0, FuelGauge.MaxStage);
+        spareCan = spare;
+        bool car = VehicleRules.BurnsFuel(Ride);
+        if (!car)
+        {
+            if (dial != null)
+            {
+                dial.Visible = false;
+            }
+
+            if (can != null)
+            {
+                can.Visible = false;
+            }
+
+            return;
+        }
+
+        if (dial == null)
+        {
+            dial = new Sprite2D { Centered = true };
+            can = new Sprite2D { Centered = true, Texture = FuelGaugeArt.Can() };
+            AddChild(dial);
+            AddChild(can);
+        }
+
+        dial.Texture = FuelGaugeArt.Dial(fuelStage);
+        dial.Visible = true;
+        can!.Visible = spareCan;
+        PlaceFuelParts();
     }
 
     /// <summary>Lights the lamp of the ride in the dark: the headlights of a car, the lantern on the bow of a boat or the pole of a handcar. It burns by day too underground. The light is made on the first ride and only switched after.</summary>
@@ -75,9 +123,34 @@ public sealed partial class RideMount : Node2D
 
     public override void _Process(double delta)
     {
-        if (Visible)
+        if (!Visible)
         {
-            body.FlipH = !figure.FacingRight;
+            return;
         }
+
+        body.FlipH = !figure.FacingRight;
+        if (dial != null && dial.Visible)
+        {
+            PlaceFuelParts();
+        }
+    }
+
+    // The parts sit at fixed pixels of the car sprite and swap sides with its facing; a coughing engine shakes the body by a pixel on each puff.
+    private void PlaceFuelParts()
+    {
+        if (dial == null || can == null)
+        {
+            return;
+        }
+
+        float side = figure.FacingRight ? 1f : -1f;
+        Vector2 origin = body.Position;
+        float shake = Sputtering && FuelGauge.CoughAt((long)(Time.GetTicksMsec() / 200UL)) ? 1f : 0f;
+        body.Offset = new Vector2(0f, shake);
+        Vector2 half = new(body.Texture.GetWidth() / 2f, body.Texture.GetHeight() / 2f);
+        dial.Position = origin + new Vector2((FuelGaugeArt.DialSpot.X - half.X) * side, FuelGaugeArt.DialSpot.Y - half.Y + shake);
+        can.Position = origin + new Vector2((FuelGaugeArt.CanSpot.X - half.X + 0.5f) * side, FuelGaugeArt.CanSpot.Y - half.Y + 0.5f + shake);
+        dial.FlipH = side < 0f;
+        can.FlipH = side < 0f;
     }
 }

@@ -13,9 +13,13 @@ public sealed partial class LightRig : Node2D
 
     public LightRig()
     {
+        AddToGroup(GroupName);
         AddChild(modulate);
         modulate.Color = Cycle.Ambient;
     }
+
+    /// <summary>The group of the light rig, so a floating sign can undo the ambient tint.</summary>
+    public static readonly string GroupName = "light_rig";
 
     /// <summary>Gets the clock of the city.</summary>
     public DayCycle Cycle { get; } = new();
@@ -91,7 +95,10 @@ public sealed partial class LightRig : Node2D
     }
 
     public override void _ExitTree()
-        => FigureLift.Reset();
+    {
+        FigureLift.Reset();
+        AudioBuses.SetEcho(0f, 0f);
+    }
 
     /// <summary>Sets the tint and the share of light a world event's weather takes away.</summary>
     public void SetWeather(Color tint, float gloom)

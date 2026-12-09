@@ -289,6 +289,32 @@ public static class UiKit
         built.SetIcon("checked_disabled", "CheckBox", CheckIcon(true, true));
     }
 
+    // A slider is a recessed groove, the part below the value filled in rust and a brass knob, like the other painted controls.
+    private static void StyleSliders(Theme built)
+    {
+        StyleBoxFlat groove = new() { BgColor = new Color(0.04f, 0.035f, 0.03f), BorderColor = new Color(0.38f, 0.27f, 0.18f), BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1, ContentMarginTop = 3f, ContentMarginBottom = 3f };
+        StyleBoxFlat filled = new() { BgColor = new Color(0.72f, 0.4f, 0.18f), ContentMarginTop = 3f, ContentMarginBottom = 3f };
+        StyleBoxFlat lit = new() { BgColor = new Color(0.86f, 0.55f, 0.24f), ContentMarginTop = 3f, ContentMarginBottom = 3f };
+        built.SetStylebox("slider", "HSlider", groove);
+        built.SetStylebox("grabber_area", "HSlider", filled);
+        built.SetStylebox("grabber_area_highlight", "HSlider", lit);
+        built.SetIcon("grabber", "HSlider", KnobIcon(MenuTheme.Brass));
+        built.SetIcon("grabber_highlight", "HSlider", KnobIcon(new Color(1f, 0.9f, 0.6f)));
+        built.SetIcon("grabber_disabled", "HSlider", KnobIcon(MenuTheme.Faint));
+    }
+
+    /// <summary>Paints the knob of a slider: a small bolted plate with a dark edge and a pale top.</summary>
+    private static Texture2D KnobIcon(Color color)
+    {
+        PixelCanvas canvas = new(9, 13);
+        canvas.Rect(0, 0, 9, 13, new Color(0.05f, 0.04f, 0.03f));
+        canvas.Rect(1, 1, 7, 11, color);
+        canvas.Rect(1, 1, 7, 2, color.Lightened(0.25f));
+        canvas.Rect(1, 10, 7, 2, color.Darkened(0.3f));
+        canvas.Rect(4, 4, 1, 5, color.Darkened(0.45f));
+        return canvas.ToTexture();
+    }
+
     /// <summary>Paints the box of a check box: a recessed square with a brass rim and, when checked, a brass tick.</summary>
     private static Texture2D CheckIcon(bool on, bool disabled)
     {
@@ -359,6 +385,7 @@ public static class UiKit
         built.SetColor("font_color", "CheckBox", Text);
         built.SetColor("font_color", "CheckButton", Text);
         StyleCheckBoxes(built);
+        StyleSliders(built);
         built.SetStylebox("panel", "PanelContainer", Box(Background, new Color(0.38f, 0.27f, 0.18f), 2, 10));
         return built;
     }

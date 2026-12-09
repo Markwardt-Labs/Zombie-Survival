@@ -53,9 +53,9 @@ public sealed partial class GameHud : InterfaceLayer
 
     private readonly Label connectingLabel = UiKit.Label("Connecting...", 18, UiKit.Text, true, HorizontalAlignment.Center);
 
-    private readonly ColorRect loadingTrack = new() { Color = new Color(0.12f, 0.11f, 0.15f), Position = new Vector2(220, 196), Size = new Vector2(200, 4), Visible = false };
+    private readonly ColorRect loadingTrack = new() { Color = new Color(0.12f, 0.11f, 0.15f), CustomMinimumSize = new Vector2(200, 4), SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter, Visible = false };
 
-    private readonly ColorRect loadingFill = new() { Color = UiKit.Accent, Position = new Vector2(220, 196), Size = new Vector2(0, 4), Visible = false };
+    private readonly ColorRect loadingFill = new() { Color = UiKit.Accent, Size = new Vector2(0, 4), Visible = false };
 
     private Tween? loadingFade;
 
@@ -132,6 +132,7 @@ public sealed partial class GameHud : InterfaceLayer
     public void ShowConnecting(string text)
     {
         connectingLabel.Text = text;
+        ShowBackdrop();
         connecting.Visible = true;
     }
 
@@ -142,6 +143,7 @@ public sealed partial class GameHud : InterfaceLayer
         loadingFade = null;
         connecting.Modulate = Colors.White;
         connectingLabel.Text = text;
+        ShowBackdrop();
         connecting.Visible = true;
         loadingTrack.Visible = true;
         loadingFill.Visible = true;
@@ -158,9 +160,10 @@ public sealed partial class GameHud : InterfaceLayer
 
         loadingFade?.Kill();
         loadingFade = CreateTween();
-        loadingFade.TweenProperty(connecting, "modulate:a", 0f, 0.3);
+        loadingFade.TweenProperty(connecting, "modulate:a", 0f, LoadingBackdrop.FadeSeconds(GameSettings.Current.ReduceFlashing));
         loadingFade.TweenCallback(Callable.From(() =>
         {
+            DropBackdrop();
             connecting.Visible = false;
             loadingTrack.Visible = false;
             loadingFill.Visible = false;
@@ -375,18 +378,22 @@ public sealed partial class GameHud : InterfaceLayer
         ColorRect back = new() { Color = new Color(0.03f, 0.03f, 0.04f) };
         back.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         connecting.AddChild(back);
-        DesignDock connectStage = new(DockAlign.Center, DockAlign.Center) { MouseFilter = Control.MouseFilterEnum.Ignore };
-        connecting.AddChild(connectStage);
-        connectingLabel.Position = new Vector2(0, 160);
-        connectingLabel.Size = new Vector2(640, 30);
-        connectStage.AddChild(connectingLabel);
-        connectingLine.Position = new Vector2(80, 216);
-        connectingLine.Size = new Vector2(480, 40);
+        // The words sit on the bottom edge of the window whatever its shape and interface size, over the painted picture.
+        VBoxContainer words = new() { MouseFilter = Control.MouseFilterEnum.Ignore, GrowVertical = Control.GrowDirection.Begin };
+        words.SetAnchorsPreset(Control.LayoutPreset.BottomWide);
+        words.OffsetLeft = 16f;
+        words.OffsetRight = -16f;
+        words.OffsetBottom = -12f;
+        words.AddThemeConstantOverride("separation", 6);
+        connecting.AddChild(words);
         connectingLine.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         connectingLine.Text = LoadingLines.Pick(System.Environment.TickCount);
-        connectStage.AddChild(connectingLine);
-        connectStage.AddChild(loadingTrack);
-        connectStage.AddChild(loadingFill);
+        Outline(connectingLabel);
+        Outline(connectingLine);
+        words.AddChild(connectingLabel);
+        loadingTrack.AddChild(loadingFill);
+        words.AddChild(loadingTrack);
+        words.AddChild(connectingLine);
         root.AddChild(connecting);
     }
 

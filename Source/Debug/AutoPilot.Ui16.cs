@@ -6,7 +6,7 @@ public partial class AutoPilot
     private async Task Ui16(GameWorld world)
     {
         string part = arguments.GetValueOrDefault("part", "all");
-        string saved = FileAccess.FileExists("user://settings.json") ? FileAccess.GetFileAsString("user://settings.json") : string.Empty;
+        string saved = FileAccess.FileExists(UserFiles.Settings) ? FileAccess.GetFileAsString(UserFiles.Settings) : string.Empty;
         GameSettings settings = GameSettings.Current;
         int fails = 0;
         void Fail(string text)
@@ -47,7 +47,7 @@ public partial class AutoPilot
             UiKit.ApplyTextSize();
             if (saved.Length > 0)
             {
-                using FileAccess file = FileAccess.Open("user://settings.json", FileAccess.ModeFlags.Write);
+                using FileAccess file = FileAccess.Open(UserFiles.Settings, FileAccess.ModeFlags.Write);
                 file.StoreString(saved);
             }
         }
@@ -58,7 +58,7 @@ public partial class AutoPilot
     /// <summary>Shoots the main menu dialogs (Start, Load with two throwaway saves, Join, Character, Settings) at 100, 125 and 150 percent and checks that each stays inside the window and that Delete asks twice. Runs before any world exists; the throwaway saves are removed and the settings file is put back.</summary>
     private async Task Ui16Menus()
     {
-        string saved = FileAccess.FileExists("user://settings.json") ? FileAccess.GetFileAsString("user://settings.json") : string.Empty;
+        string saved = FileAccess.FileExists(UserFiles.Settings) ? FileAccess.GetFileAsString(UserFiles.Settings) : string.Empty;
         GameSettings settings = GameSettings.Current;
         int fails = 0;
         void Fail(string text)
@@ -153,7 +153,7 @@ public partial class AutoPilot
             settings.UiScalePercent = 100;
             if (saved.Length > 0)
             {
-                using FileAccess file = FileAccess.Open("user://settings.json", FileAccess.ModeFlags.Write);
+                using FileAccess file = FileAccess.Open(UserFiles.Settings, FileAccess.ModeFlags.Write);
                 file.StoreString(saved);
             }
         }

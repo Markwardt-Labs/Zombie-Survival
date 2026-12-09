@@ -39,7 +39,7 @@ public partial class AutoPilot
     /// <summary>Shows the settings form, a rebinding in progress, a conflict, a prompt with rebound keys, a dark prompt box, and the interface at 125 and 150 percent with larger text, with screenshots. The settings file is put back afterwards.</summary>
     private async Task SettingsTour(GameWorld world)
     {
-        string saved = FileAccess.FileExists("user://settings.json") ? FileAccess.GetFileAsString("user://settings.json") : string.Empty;
+        string saved = FileAccess.FileExists(UserFiles.Settings) ? FileAccess.GetFileAsString(UserFiles.Settings) : string.Empty;
         GameSettings settings = GameSettings.Current;
         try
         {
@@ -150,12 +150,12 @@ public partial class AutoPilot
         {
             if (saved.Length > 0)
             {
-                using FileAccess file = FileAccess.Open("user://settings.json", FileAccess.ModeFlags.Write);
+                using FileAccess file = FileAccess.Open(UserFiles.Settings, FileAccess.ModeFlags.Write);
                 file.StoreString(saved);
             }
             else
             {
-                DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath("user://settings.json"));
+                DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(UserFiles.Settings));
             }
         }
     }

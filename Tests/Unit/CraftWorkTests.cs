@@ -81,4 +81,18 @@ public class CraftWorkTests(Node testScene) : TestClass(testScene)
 
         BasePropArt.HasRoofLook(BaseProp.Stash).ShouldBeFalse();
     }
+
+    [Test]
+    public void AReportedPieceOfWorkIsCheckedBeforeItIsShown()
+    {
+        CraftWork.ToolFromWire((int)CrewTool.Ladle).ShouldBe(CrewTool.Ladle);
+        CraftWork.ToolFromWire((int)CrewTool.Flask).ShouldBe(CrewTool.Flask);
+        CraftWork.ToolFromWire((int)CrewTool.Hoe).ShouldBe(CrewTool.Hammer);
+        CraftWork.ToolFromWire(250).ShouldBe(CrewTool.Hammer);
+        CraftWork.ToolFromWire(-3).ShouldBe(CrewTool.Hammer);
+        CraftWork.Accepts(BaseProjects.Kitchen, "bandage").ShouldBe(ItemCatalog.Exists("bandage"));
+        CraftWork.Accepts(BaseProjects.Kitchen, "no_such_item_x").ShouldBeFalse();
+        CraftWork.Accepts("", "bandage").ShouldBeFalse();
+        CraftWork.Accepts(new string('x', 200), "bandage").ShouldBeFalse();
+    }
 }

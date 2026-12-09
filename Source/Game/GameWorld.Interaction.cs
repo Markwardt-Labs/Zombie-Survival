@@ -310,7 +310,7 @@ public partial class GameWorld
         searchContainer = container;
         searchStart = Local.Position;
         Local.Busy = true;
-        PlayOwn("search", 0.7f);
+        PlayOwn(SoundPicks.Open(container.Kind), 0.7f);
     }
 
     private void UpdateSearch(float dt)
@@ -417,7 +417,7 @@ public partial class GameWorld
             return;
         }
 
-        bool pickedUp = false;
+        List<(string Id, ItemKind Kind)> taken = [];
         foreach (string[] entry in items)
         {
             if (!ItemCatalog.Exists(entry[0]) || !int.TryParse(entry[1], out int count))
@@ -426,12 +426,15 @@ public partial class GameWorld
             }
 
             int left = Local.Bag.Add(NoteCatalog.IsNote(entry[0]) ? NoteCatalog.IdOf(NoteCatalog.Fresh(NoteCatalog.IndexOf(entry[0]), Journal)) : entry[0], count);
-            pickedUp |= left < count;
+            if (left < count)
+            {
+                taken.Add((entry[0], ItemCatalog.Get(entry[0]).Kind));
+            }
         }
 
-        if (pickedUp)
+        if (taken.Count > 0)
         {
-            PlayOwn("pickup");
+            PlayOwn(SoundPicks.PickupOf(taken));
         }
 
         BagChanged();

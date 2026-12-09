@@ -10,6 +10,10 @@ public static class ArtLibrary
 
     private static readonly Dictionary<string, FigureFrames> figures = [];
     private static readonly Queue<string> weaponSheets = new();
+    private static readonly Queue<string> styledSheets = new();
+
+    /// <summary>How many zombie sheets in another cosmetic style (<see cref="ZombieOutfits.Restyle"/>) stay cached; older ones are painted again when asked for.</summary>
+    public static readonly int MaxStyledSheets = 90;
 
     /// <summary>How many survivor sheets with an item's own weapon look stay cached; older ones are painted again when asked for.</summary>
     public static readonly int MaxWeaponSheets = 40;
@@ -147,22 +151,22 @@ public static class ArtLibrary
         => FigureReady(SurvivorArt(look, weapon, weaponCode).Key);
 
     /// <summary>Returns the frames of a zombie, uploading them when they were painted in the background.</summary>
-    public static FigureFrames Zombie(ZombieKind kind, int variant)
+    public static FigureFrames Zombie(ZombieKind kind, int variant, int style = 0)
     {
-        (string key, Func<FigureSheet.Painted> paint) = ZombieArt(kind, variant);
+        (string key, Func<FigureSheet.Painted> paint) = ZombieArt(kind, variant, style);
         return Figure(key, paint);
     }
 
     /// <summary>Starts painting the frames of a zombie in the background.</summary>
-    public static void PrepareZombie(ZombieKind kind, int variant)
+    public static void PrepareZombie(ZombieKind kind, int variant, int style = 0)
     {
-        (string key, Func<FigureSheet.Painted> paint) = ZombieArt(kind, variant);
+        (string key, Func<FigureSheet.Painted> paint) = ZombieArt(kind, variant, style);
         PrepareFigure(key, paint);
     }
 
     /// <summary>Returns whether <see cref="Zombie"/> is cheap now: the frames are built or painted and waiting for upload.</summary>
-    public static bool ZombieReady(ZombieKind kind, int variant)
-        => FigureReady(ZombieArt(kind, variant).Key);
+    public static bool ZombieReady(ZombieKind kind, int variant, int style = 0)
+        => FigureReady(ZombieArt(kind, variant, style).Key);
 
     /// <summary>Returns the frames of an enemy survivor, uploading them when they were painted in the background.</summary>
     public static FigureFrames Hostile(HostileKind kind, int variant, District? district = null, int worn = 0)
@@ -252,6 +256,14 @@ public static class ArtLibrary
     /// <summary>Starts painting a street prop in the background.</summary>
     public static void PrepareStreetProp(string id, int seed)
         => Prepare(StreetPropArt(id, seed));
+
+    /// <summary>Returns a placed prop of a district's street, which may wear the district's livery (<see cref="StreetLivery"/>).</summary>
+    public static Texture2D StreetPropIn(string id, int seed, District district)
+        => Cached(StreetLookArt(id, StreetLivery.Look(id, seed, district)));
+
+    /// <summary>Starts painting <see cref="StreetPropIn"/> in the background.</summary>
+    public static void PrepareStreetPropIn(string id, int seed, District district)
+        => Prepare(StreetLookArt(id, StreetLivery.Look(id, seed, district)));
 
     /// <summary>Returns the back wall tile of a room; a look has a bounded number of variants (<see cref="InteriorSurfaces"/>), so the cache stays small.</summary>
     public static Texture2D Wall(RoomType room, SurfaceLook look)
@@ -385,10 +397,13 @@ public static class ArtLibrary
         };
 
     private static (string Key, Func<PixelCanvas> Paint) PropArt(PropDef def, int seed)
-        => ($"p{def.Id}:{seed % 3}", () => InteriorArt.Prop(def.Id, seed % 3));
+        => ($"p{def.Id}:{seed % InteriorArt.Variants(def.Id)}", () => InteriorArt.Prop(def.Id, seed % InteriorArt.Variants(def.Id)));
 
     private static (string Key, Func<PixelCanvas> Paint) StreetPropArt(string id, int seed)
-        => ($"sp{id}:{seed % StreetArt.Variants(id)}", () => StreetArt.Prop(id, seed % StreetArt.Variants(id)));
+        => StreetLookArt(id, seed % StreetArt.Variants(id));
+
+    private static (string Key, Func<PixelCanvas> Paint) StreetLookArt(string id, int look)
+        => ($"sp{id}:{look}", () => StreetArt.Prop(id, look));
 
     private static (string Key, Func<PixelCanvas> Paint) WallArt(RoomType room, SurfaceLook look)
         => ($"w{room}:{look.Group}:{look.Wall}:{look.Wear}", () => InteriorArt.Wall(room, look));
@@ -426,12 +441,17 @@ public static class ArtLibrary
         );
     }
 
-    private static (string Key, Func<FigureSheet.Painted> Paint) ZombieArt(ZombieKind kind, int variant)
-        => ($"z{kind}:{variant}", () =>
+    private static (string Key, Func<FigureSheet.Painted> Paint) ZombieArt(ZombieKind kind, int variant, int style)
+        => (style > 0 ? $"z{kind}:{variant}:t{style}" : $"z{kind}:{variant}", () =>
         {
             ZombieKind drawn = ZombieRoster.LookKind(kind);
             FigureKind figureKind = Enum.Parse<FigureKind>(drawn.ToString());
             FigureLook look = ZombieOutfits.Dress(FigureLook.RandomZombie(figureKind, (ZombieOutfits.LookOf(variant) * 977) + 13), ZombieOutfits.Wears(drawn) ? ZombieOutfits.OutfitOf(variant) : 0) with { Build = ZombieRoster.BuildOf(kind) ?? ZombieOutfits.BuildOf(variant, drawn), Torn = ZombieOutfits.TornOf(variant, drawn), Mutation = ZombieRoster.MutationOf(kind) };
+            if (ZombieOutfits.Wears(drawn))
+            {
+                look = ZombieOutfits.Restyle(look, ZombieOutfits.OutfitOf(variant), style);
+            }
+
             return Traced($"art zombie {kind}", () => FigureSheet.Paint(look, FigureWeapon.None));
         }
     );
@@ -494,6 +514,15 @@ public static class ArtLibrary
             }
         }
 
+        if (key.Contains(":t", StringComparison.Ordinal) && key.StartsWith('z'))
+        {
+            styledSheets.Enqueue(key);
+            while (styledSheets.Count > MaxStyledSheets)
+            {
+                figures.Remove(styledSheets.Dequeue());
+            }
+        }
+
         return frames;
     }
 
@@ -513,6 +542,15 @@ public static class ArtLibrary
         lock (gate)
         {
             return figures.ContainsKey(key) || (figureJobs.TryGetValue(key, out Task<FigureSheet.Painted>? job) && job.IsCompleted);
+        }
+    }
+
+    /// <summary>Returns the entry counts of the art caches, for the leak check of automated runs.</summary>
+    internal static string CacheSizes()
+    {
+        lock (gate)
+        {
+            return $"art caches: figures {figures.Count}, textures {textures.Count}, facades {facades.Count}, end buildings {endBuildings.Count}, figure jobs {figureJobs.Count}, canvas jobs {canvasJobs.Count}";
         }
     }
 

@@ -40,9 +40,6 @@ public partial class GameWorld
     /// <summary>Gets the figures of the pets that follow someone or live at the base, in the zone of the local player.</summary>
     public IReadOnlyDictionary<int, PetActor> PetFigures => petActors;
 
-    /// <summary>Gets the figures of the strays in the zone of the local player.</summary>
-    public IReadOnlyDictionary<int, PetActor> StrayPetFigures => wildPets;
-
     /// <summary>Returns the strays of a zone, planned the first time they are asked for.</summary>
     public IReadOnlyList<PetSpot> StraysIn(int zoneId)
     {

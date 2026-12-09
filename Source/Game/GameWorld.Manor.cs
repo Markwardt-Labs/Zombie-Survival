@@ -24,9 +24,18 @@ public partial class GameWorld
     public void RegisterFence(Sprite2D sprite)
         => fenceSprites.Add(sprite);
 
-    /// <summary>Remembers a sprite of the manor gate so it can show open, shut or broken.</summary>
+    /// <summary>Remembers a sprite of the manor gate so it can show open, shut or broken, and hangs the arms of the dead that press at its bars over it.</summary>
     public void RegisterGate(Sprite2D sprite)
-        => gateSprites.Add(sprite);
+    {
+        gateSprites.Add(sprite);
+        if (sprite.GetParent() is Node2D holder)
+        {
+            holder.AddChild(new BarricadeArms(gatePress, _ => BarricadeArmRules.GateRails(sprite.Texture?.GetWidth() ?? 0f, sprite.Texture?.GetHeight() ?? 0f), false, 7));
+        }
+    }
+
+    // The bars of the manor gate stand for a barricade of one plank row, so the arms that reach through planks reach through the bars; it holds only the blows and never loses health.
+    private readonly DoorState gatePress = new(1000f) { Barricade = 1 };
 
     /// <summary>Remembers the node holding the braziers of the manor yard.</summary>
     public void RegisterBraziers(Node2D holder)
@@ -98,6 +107,8 @@ public partial class GameWorld
             ? art.GateBroken
             : (open ? art.GateOpen : art.GateClosed)[Math.Clamp(Manor.GateLevel, 0, 2)];
         int damage = BaseStages.DamageStage(Manor.GateHealth, Manor.MaxGateHealth);
+        gatePress.Open = open;
+        gatePress.Health = Manor.GateBroken ? 0f : gatePress.MaxHealth;
         foreach (Sprite2D sprite in gateSprites)
         {
             sprite.Texture = texture;

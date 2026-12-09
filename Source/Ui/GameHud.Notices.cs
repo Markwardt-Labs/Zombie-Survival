@@ -25,9 +25,6 @@ public partial class GameHud
     /// <summary>Gets how many other notes wait to be shown, for automated runs.</summary>
     public int PlainNotesPending => plainNotes.Count;
 
-    /// <summary>Gets the note, for automated runs.</summary>
-    public HudNoteView LocationNoticeNode => locationNotice;
-
     /// <summary>Tells the player of a location they have just learned with a short note, unless the setting is off. Notes of locations learned together wait for one another.</summary>
     public void AnnounceLocation(LocationInfo info)
     {

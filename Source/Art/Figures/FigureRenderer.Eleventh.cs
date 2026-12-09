@@ -5,13 +5,6 @@ internal sealed partial class FigureRenderer
     /// <summary>The first garment id of round eleven.</summary>
     public static readonly int FirstEleventhGarment = 41;
 
-    // Round eleven garments: 41 fisherman's sweater, 42 denim jacket, 43 hospital gown, 44 overalls, 45 rain slicker, 46 flannel shirt, 47 monk's habit, 48 varsity jacket, 49 sundress, 50 puffer jacket, 51 tartan blanket shawl.
-    private static bool EleventhSkirt(int vest)
-        => vest is 43 or 45 or 47 or 49;
-
-    private static bool EleventhSleeves(int vest)
-        => vest is 41 or 42 or 45 or 46 or 47 or 48 or 50;
-
     private static Color EleventhColor(int vest)
         => vest switch
         {

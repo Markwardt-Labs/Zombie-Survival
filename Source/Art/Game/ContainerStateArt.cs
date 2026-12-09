@@ -11,7 +11,7 @@ public static class ContainerStateArt
 
     /// <summary>Returns the overlay of an opened container, the size of its prop plus the lift above it and the pad on both sides; the prop's top left sits at (pad, lift) in it.</summary>
     public static Texture2D Opened(string key, ContainerKind kind, Texture2D prop)
-        => Cached($"o{key}:{kind}", () => PaintOpened(kind, prop));
+        => Cached($"o{key}:{kind}", () => PaintOpened(key, kind, prop));
 
     /// <summary>Returns the picture of a padlock, shut or hanging open on its hasp.</summary>
     public static Texture2D Padlock(bool open)
@@ -41,7 +41,7 @@ public static class ContainerStateArt
         return texture;
     }
 
-    private static PixelCanvas PaintOpened(ContainerKind kind, Texture2D prop)
+    private static PixelCanvas PaintOpened(string key, ContainerKind kind, Texture2D prop)
     {
         ContainerOpening opening = ContainerLooks.OpeningOf(kind);
         int lift = ContainerLooks.Lift(opening);
@@ -85,6 +85,13 @@ public static class ContainerStateArt
                 break;
             case ContainerOpening.Gap:
                 GapOpen(w, top, bodyHeight, Dark);
+                break;
+            // A lid across the whole top of a car or a bed would float over it: a car has a door ajar, a bed a drawer pulled from under it.
+            case ContainerOpening.Lid when w > 56 && key.StartsWith("car:", StringComparison.Ordinal):
+                DoorOpen(c, w, top, bodyHeight, pad, lift, body, false, Dark);
+                break;
+            case ContainerOpening.Lid when w > 56:
+                DrawerOpen(c, w, top, bodyHeight, pad, lift, body, Dark, 0.68f, 0.36f);
                 break;
             case ContainerOpening.Lid:
                 LidOpen(c, w, top, pad, lift, body, Dark);
@@ -148,11 +155,11 @@ public static class ContainerStateArt
         }
     }
 
-    private static void DrawerOpen(PixelCanvas c, int w, int top, int bodyHeight, int pad, int lift, Color body, Action<int, int, int, int, Color> darken)
+    private static void DrawerOpen(PixelCanvas c, int w, int top, int bodyHeight, int pad, int lift, Color body, Action<int, int, int, int, Color> darken, float at = 0.38f, float span = 0.6f)
     {
-        int y = top + (int)(bodyHeight * 0.38f);
-        int x = Math.Max(1, (int)(w * 0.2f));
-        int width = Math.Max(6, (int)(w * 0.6f));
+        int y = top + (int)(bodyHeight * at);
+        int x = Math.Max(1, (int)(w * (1f - span) / 2f));
+        int width = Math.Max(6, (int)(w * span));
         darken(x, y - 1, width, 2, dark);
         // The drawer front slides out toward the viewer and drops a little, showing the lighter inside as a strip over it.
         Color front = body.Lightened(0.1f);

@@ -38,6 +38,16 @@ internal static class StreetEighthNature
     private static StreetRamp Foliage(int s)
         => s switch { 0 => StreetPalette.Leaf, 1 => StreetRamp.Hex(0x7a7a34), _ => StreetRamp.Hex(0x5a4a3a) };
 
+    // Boughs left bare, for a tree that died with nobody to water it.
+    private static void Boughs(PixelCanvas c, int x, int y, int reach)
+    {
+        foreach ((int dx, int dy) in new[] { (-reach, -18), (reach, -22), (-reach / 2, -30), (reach / 2, -34), (0, -38) })
+        {
+            c.Line(x, y, x + dx, y + dy, StreetPalette.Bark.Mid, 2);
+            c.Line(x + (dx / 2), y + (dy / 2), x + (dx / 2) + (dx > 0 ? 8 : -8), y + (dy / 2) - 8, StreetPalette.Bark.Dark, 1);
+        }
+    }
+
     private static void Trunk(PixelCanvas c, int x, int gy, int w, int h, StreetRamp bark)
     {
         StreetPaint.Cyl(c, x, gy - h, w, h, bark);
@@ -51,14 +61,30 @@ internal static class StreetEighthNature
         Trunk(c, 35, gy, 6, 40, StreetPalette.Bark);
         c.Line(38, gy - 36, 20, gy - 54, StreetPalette.Bark.Mid, 2);
         c.Line(38, gy - 36, 58, gy - 56, StreetPalette.Bark.Mid, 2);
-        foreach ((int x, int y, int rx, int ry) in new[] { (38, 24, 26, 18), (20, 40, 18, 14), (58, 40, 18, 14), (38, 50, 22, 12), (38, 12, 14, 10) })
+        if (s is 3 or 4)
+        {
+            Boughs(c, 38, gy - 38, 26);
+        }
+
+        if (s == 5)
+        {
+            leaf = StreetRamp.Hex(0x7a9a3a);
+        }
+
+        (int, int, int, int)[] crown = s switch
+        {
+            3 => [],
+            4 => [(20, 40, 18, 14), (38, 50, 22, 12)],
+            _ => [(38, 24, 26, 18), (20, 40, 18, 14), (58, 40, 18, 14), (38, 50, 22, 12), (38, 12, 14, 10)],
+        };
+        foreach ((int x, int y, int rx, int ry) in crown)
         {
             StreetPaint.Puff(c, x, y, rx, ry, leaf);
         }
 
-        for (int i = 0; i < 10; i++)
+        for (int i = 0; i < 10 && s != 3; i++)
         {
-            c.Set(r.RandiRange(14, 62), r.RandiRange(8, 56), leaf.Glint);
+            c.Set(r.RandiRange(14, 62), r.RandiRange(s == 4 ? 40 : 8, 56), leaf.Glint);
         }
 
         c.Outline(StreetPalette.OutlineLeaf);
@@ -107,10 +133,10 @@ internal static class StreetEighthNature
     public static void FloweringBush(PixelCanvas c, RandomNumberGenerator r, int s)
     {
         int gy = Ground(c);
-        StreetPaint.Puff(c, 20, gy - 12, 19, 11, StreetPalette.Leaf);
+        StreetPaint.Puff(c, 20, gy - 12, 19, 11, s switch { 3 => StreetRamp.Hex(0x6a5236), 4 => StreetRamp.Hex(0x7a7a34), _ => StreetPalette.Leaf });
         Color[] blooms = [StreetPalette.Hex(0xe85a8a), StreetPalette.Hex(0xf0e0e8), StreetPalette.Hex(0xe8c040), StreetPalette.Hex(0xb04ad0)];
-        Color bloom = blooms[(s + 1) % blooms.Length];
-        for (int i = 0; i < 14; i++)
+        Color bloom = s == 5 ? StreetPalette.Hex(0xc02a40) : blooms[(s + 1) % blooms.Length];
+        for (int i = 0; i < (s == 3 ? 0 : 14); i++)
         {
             int x = r.RandiRange(5, 34);
             int y = gy - r.RandiRange(6, 20);
@@ -156,13 +182,21 @@ internal static class StreetEighthNature
     public static void WillowTree(PixelCanvas c, RandomNumberGenerator r, int s)
     {
         int gy = Ground(c);
-        StreetRamp leaf = s == 2 ? StreetRamp.Hex(0x8a8a44) : StreetRamp.Hex(0x6a8a48);
+        StreetRamp leaf = StreetRamp.Hex(s switch { 2 => 0x8a8a44, 3 => 0x7a6a4a, 4 => 0xb89a40, 5 => 0x3e6a44, _ => 0x6a8a48 });
         Trunk(c, 38, gy, 8, 44, StreetPalette.Bark);
-        StreetPaint.Puff(c, 42, 20, 30, 16, leaf);
-        for (int x = 14; x < 72; x += 3)
+        if (s == 3)
+        {
+            Boughs(c, 42, gy - 40, 28);
+        }
+        else
+        {
+            StreetPaint.Puff(c, 42, 20, 30, 16, leaf);
+        }
+
+        for (int x = 14; x < 72; x += s == 3 ? 7 : 3)
         {
             int len = 26 + r.RandiRange(0, 24);
-            c.Rect(x, 24, 2, len, (x / 3) % 2 == 0 ? leaf.Mid : leaf.Dark);
+            c.Rect(x, 24, s == 3 ? 1 : 2, len, (x / 3) % 2 == 0 ? leaf.Mid : leaf.Dark);
             c.Set(x, 24 + len - 1, leaf.Light);
         }
 

@@ -4,6 +4,9 @@ public sealed partial class ZoneView
 {
     private Node2D? made;
 
+    /// <summary>Gets whether a made item lies on a station of this view now, for automated runs.</summary>
+    public bool MadeLaid => made != null && IsInstanceValid(made) && made.GetChildCount() > 1;
+
     /// <summary>Shows the work of making an item at the station of a project in this zone: steam or sparks while the maker works, then the item lying on the station for a few seconds. Does nothing when the station is not in this zone; one piece lies out at a time.</summary>
     public void ShowMade(string project, string itemId, CrewTool tool)
     {

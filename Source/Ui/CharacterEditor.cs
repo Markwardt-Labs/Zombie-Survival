@@ -35,7 +35,7 @@ public sealed partial class CharacterEditor : BoxContainer
         Vertical = narrow;
         BoxContainer left = narrow ? new HBoxContainer() : new VBoxContainer();
         left.AddThemeConstantOverride("separation", 4);
-        preview = new CharacterPreview(look, narrow ? 1.6f : compact ? 2.1f : 3.2f) { SizeFlagsVertical = narrow ? SizeFlags.ShrinkBegin : SizeFlags.ExpandFill };
+        preview = new CharacterPreview(look, narrow ? 1.6f : compact ? 2.1f : 3.2f) { SizeFlagsVertical = SizeFlags.ShrinkBegin };
         left.AddChild(preview);
         GridContainer motions = new() { Columns = narrow ? 2 : compact ? 3 : 6, SizeFlagsVertical = narrow ? SizeFlags.ShrinkCenter : SizeFlags.Fill };
         motions.AddThemeConstantOverride("h_separation", 3);

@@ -12,12 +12,6 @@ public static class ItemCatalogFourth
     /// <summary>The ids of the foods and drinks that count as hot for the cooking pot.</summary>
     public static readonly string[] HotFood = ["chickensoup", "hotcocoa", "willowtea", "gingertea"];
 
-    /// <summary>The ids of the repair kits, from the weakest to the strongest, for the weapon in hand.</summary>
-    public static readonly string[] WeaponKits = ["quickpatch", "repairkit", "masterkit"];
-
-    /// <summary>The ids of the kits that mend worn armor, from the weakest to the strongest.</summary>
-    public static readonly string[] ArmorKits = ["patchkit", "tailorkit"];
-
     /// <summary>Gets every item of this group.</summary>
     public static IReadOnlyList<ItemDef> All { get; } =
     [

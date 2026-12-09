@@ -145,6 +145,76 @@ public static class ZombieOutfits
             _ => null,
         };
 
+    /// <summary>How many cosmetic styles each variant of an ordinary zombie is drawn in; style 0 is the variant's own look.</summary>
+    public static readonly int Styles = 3;
+
+    private static readonly Color[] styleShirts =
+    [
+        new(0.72f, 0.7f, 0.62f), new(0.2f, 0.22f, 0.26f), new(0.66f, 0.2f, 0.18f), new(0.16f, 0.4f, 0.62f), new(0.74f, 0.56f, 0.2f), new(0.22f, 0.46f, 0.28f),
+        new(0.58f, 0.36f, 0.56f), new(0.78f, 0.44f, 0.24f), new(0.42f, 0.6f, 0.68f), new(0.5f, 0.12f, 0.2f), new(0.34f, 0.4f, 0.2f), new(0.82f, 0.62f, 0.62f),
+    ];
+
+    private static readonly Color[] stylePants =
+    [
+        new(0.2f, 0.3f, 0.5f), new(0.14f, 0.14f, 0.16f), new(0.62f, 0.54f, 0.36f), new(0.36f, 0.24f, 0.18f), new(0.5f, 0.52f, 0.54f), new(0.24f, 0.32f, 0.22f), new(0.44f, 0.18f, 0.18f),
+    ];
+
+    private static readonly Color[] styleHair =
+    [
+        new(0.12f, 0.1f, 0.1f), new(0.34f, 0.22f, 0.12f), new(0.66f, 0.54f, 0.28f), new(0.64f, 0.64f, 0.62f), new(0.56f, 0.24f, 0.1f), new(0.22f, 0.18f, 0.16f),
+    ];
+
+    /// <summary>Returns the cosmetic style of a zombie from its id, which every peer has, so a crowd of one variant does not look cloned. Only the ordinary people (<see cref="Wears"/>) have more than one.</summary>
+    public static int StyleOf(int id, ZombieKind kind)
+        => Wears(kind) ? Mix(id, kind, 29) % Styles : 0;
+
+    /// <summary>Gives a dressed zombie look another head of hair and, for ordinary clothes, other colors; the clothes of a district keep their cut and hue but are grimier or faded and may have lost their hat.</summary>
+    public static FigureLook Restyle(FigureLook look, int outfit, int style)
+    {
+        if (style <= 0)
+        {
+            return look;
+        }
+
+        SeededRandom random = SeededRandom.From(look.Seed, outfit, style, 91);
+        FigureLook styled = look with
+        {
+            Hair = IsDecay(outfit) ? look.Hair : styleHair[random.Int(0, styleHair.Length)],
+            HairStyle = random.Int(0, 8),
+            Female = outfit == 37 || (look.Kind != FigureKind.Brute && random.Chance(0.5f)),
+            Seed = look.Seed + (style * 311),
+            Torn = Math.Min(2, look.Torn + (random.Chance(0.5f) ? 1 : 0)),
+        };
+        if (outfit == 0)
+        {
+            return styled with
+            {
+                Shirt = styleShirts[random.Int(0, styleShirts.Length)],
+                Pants = stylePants[random.Int(0, stylePants.Length)],
+                Headwear = look.Kind != FigureKind.Brute && random.Chance(0.25f) ? random.Int(1, 3) : 0,
+                Pack = random.Chance(0.2f) ? 1 : 0,
+            };
+        }
+
+        Color wash = style == 1 ? new Color(0.24f, 0.18f, 0.13f) : new Color(0.7f, 0.68f, 0.62f);
+        float amount = style == 1 ? 0.34f : 0.26f;
+        // Scrubs came in several colors and the army drew from more than one store.
+        (Color shirt, Color pants) = (outfit, style) switch
+        {
+            (1, 1) => (new Color(0.24f, 0.42f, 0.7f), new Color(0.2f, 0.36f, 0.62f)),
+            (1, _) => (new Color(0.56f, 0.34f, 0.5f), new Color(0.5f, 0.3f, 0.44f)),
+            (2, 1) => (new Color(0.62f, 0.52f, 0.34f), new Color(0.54f, 0.45f, 0.3f)),
+            (2, _) => (new Color(0.26f, 0.32f, 0.3f), new Color(0.2f, 0.25f, 0.24f)),
+            _ => (look.Shirt, look.Pants),
+        };
+        return styled with
+        {
+            Shirt = look.Shirt == look.Skin ? look.Shirt : shirt.Lerp(wash, amount),
+            Pants = pants.Lerp(wash, amount * 0.7f),
+            Headwear = random.Chance(0.5f) ? 0 : look.Headwear,
+        };
+    }
+
     private static int Mix(int variant, ZombieKind kind, int salt)
     {
         uint h = ((uint)variant * 2654435761u) ^ ((uint)(((int)kind * 7) + salt) * 2246822519u);

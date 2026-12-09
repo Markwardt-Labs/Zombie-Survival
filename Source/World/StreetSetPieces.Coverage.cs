@@ -53,10 +53,6 @@ public static partial class StreetSetPieces
         return ids;
     }
 
-    /// <summary>Returns the ids of the props the coverage pass puts in the first street of a district to carry the loops.</summary>
-    public static IEnumerable<string> CoverageCarrierIds()
-        => coverageCarriers.Values.SelectMany(c => c.Select(x => x.Id)).Distinct();
-
     /// <summary>Returns the x ranges of a street the coverage pass must leave alone because an encounter planned before it stands there: from the left of its leftmost piece, spot or blocker to the right of its rightmost, widened by a reserve.</summary>
     public static IReadOnlyList<(float X0, float X1)> CoverageReserved(IEnumerable<EncounterPlan> plans, float reserve)
     {

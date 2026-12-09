@@ -342,6 +342,32 @@ public class ForagingTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void NoPondPlantOrBarrelHidesBehindAVehicleOrATallProp()
+    {
+        ZoneInfo zone = TestCities.Get(4).Zones.First(z => z.Kind == ZoneKind.Street);
+        Vector2 foot = new(900f, CityMap.FloorTop + 30f);
+        StreetProp truck = new() { Id = "truck", Position = foot + new Vector2(0f, 24f), Seed = 1 };
+        zone.StreetProps.Add(truck);
+        try
+        {
+            ForagePlan.Hidden(ForagePlan.Fronts(zone, []), ForageKind.Plant, truck.Position - new Vector2(0f, 24f)).ShouldBeTrue();
+        }
+        finally
+        {
+            zone.StreetProps.Remove(truck);
+        }
+
+        foreach (int seed in seeds)
+        {
+            CityMap city = TestCities.Get(seed);
+            foreach (ForageSite site in ForagePlan.Plan(city, seed).Where(s => s.Kind != ForageKind.Wreck))
+            {
+                ForagePlan.Hidden(ForagePlan.Fronts(city.Zones[site.Zone], city.PlannedEncounters.Where(p => p.Zone == site.Zone)), site.Kind, site.Position).ShouldBeFalse($"seed {seed} {site.Kind} {site.Id} at {site.Position}");
+            }
+        }
+    }
+
+    [Test]
     public void OnlyTheWaterfrontHasPonds()
     {
         foreach (District district in Enum.GetValues<District>())

@@ -16,4 +16,7 @@ public sealed record RequestData
     public int Completed { get; init; }
 
     public int Failed { get; init; }
+
+    /// <summary>Gets the item of the last finished request of each survivor, by roster id; empty for a request that asked for none.</summary>
+    public Dictionary<int, string> Delivered { get; init; } = [];
 }

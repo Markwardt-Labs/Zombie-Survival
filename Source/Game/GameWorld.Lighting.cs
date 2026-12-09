@@ -35,6 +35,7 @@ public partial class GameWorld
         ZoneInfo zone = City.Zones[Local.Zone];
         lighting.Update(dt, zone.IsRoom, lightingSnap, InteriorBoost, zone.Kind == ZoneKind.Tunnel);
         lightingSnap = false;
+        UpdateEcho(zone);
         lighting.MoonPhase = GroundSky.MoonPhaseOfDay(DebugMoonDay ?? DayNumber);
         ZoneView view = EnsureView(Local.Zone);
         view.UpdateLighting(lighting);

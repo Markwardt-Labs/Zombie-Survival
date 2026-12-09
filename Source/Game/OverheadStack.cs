@@ -22,6 +22,25 @@ public static class OverheadStack
         return apartSideways || apartUp ? 0f : MathF.Ceiling(bubble.End.Y - marker.Position.Y + Gap);
     }
 
+    /// <summary>Returns how far up a bubble has to move so it clears every one of the things in its way (the marker and the older bubbles), moving past one and then checking the others again.</summary>
+    public static float Stack(Rect2 bubble, IReadOnlyList<Rect2> obstacles)
+    {
+        float total = 0f;
+        for (int pass = 0; pass <= obstacles.Count; pass++)
+        {
+            Rect2 raised = new(bubble.Position - new Vector2(0f, total), bubble.Size);
+            float step = obstacles.Count == 0 ? 0f : obstacles.Max(o => Lift(raised, o));
+            if (step <= 0f)
+            {
+                break;
+            }
+
+            total += step;
+        }
+
+        return total;
+    }
+
     /// <summary>Returns how far a bubble of a width centred on a point has to move sideways to lie inside the view with a margin, limited to the part of the bubble that keeps its tail on the speaker.</summary>
     public static float Shift(float centre, float width, Rect2 view)
     {

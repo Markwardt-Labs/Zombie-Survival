@@ -44,7 +44,8 @@ public sealed partial class ZoneView
         SceneAnchor anchor = WorldSceneRules.AnchorOf(kind);
         Vector2 foot = kind == WorldSceneKind.LootBag ? new Vector2(spot.X, spot.Y) : anchor == SceneAnchor.Roof ? RoofFoot(spot.X) : new Vector2(spot.X, WorldSceneRules.YOf(anchor));
         int seed = (int)MathF.Abs(spot.X) % 9973;
-        WorldScene scene = new(world, kind, foot, seed, target: target);
+        (float Y, int Way)? run = kind == WorldSceneKind.RaidSmash ? WorldSceneRules.LooterRun(Zone.StreetProps, spot.X) : null;
+        WorldScene scene = new(world, kind, foot, seed, target: target, run: run);
 
         if (anchor is SceneAnchor.Roof or SceneAnchor.Sky)
         {

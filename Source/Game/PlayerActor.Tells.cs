@@ -34,7 +34,8 @@ public sealed partial class PlayerActor
             }
 
             shown |= FigureTellRules.WeaponTells(WeaponCode);
-            return FigureTellRules.ToWire(shown, FlashlightOn && beamSeconds < FigureTellRules.BatteryWarning);
+            // The tank goes along even on foot: a dry driver has no ride here, and the others must still hear why.
+            return FigureTellRules.ToWire(shown, FlashlightOn && beamSeconds < FigureTellRules.BatteryWarning) | FuelGauge.ToWire(FuelStage, SpareFuel);
         }
     }
 
@@ -50,6 +51,7 @@ public sealed partial class PlayerActor
         }
 
         conditionTells = FigureTellRules.FromWire(wire);
+        SetFuel(FuelGauge.StageOf(wire), FuelGauge.SpareOf(wire));
         beamSeconds = FigureTellRules.LowBatteryOf(wire) ? FigureTellRules.RemoteLowSeconds : 999f;
     }
 

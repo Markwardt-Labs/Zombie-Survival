@@ -10,6 +10,8 @@ A tired operator at Harbor Watch tells the story over the old emergency band. `S
 
 A broadcast plays the `tune` cue, shows a `SubtitleBox` in the lower third (dim box, speaker in the accent color, lines appearing one by one, each held longer when longer) and ends with the `static` cue. Both sounds are synthesized in `SoundBank.Story.cs`. The Journal has a seventh tab, Radio, listing the broadcasts heard with their lines and a Play again button (local only).
 
+A contact radio stands on a shelf in the first room of the base (`ContactRadioView`): while a broadcast is on the air on this machine its handset hangs from the cord, the dial is lit and a lamp winks once a second.
+
 ## Barks
 
 `BarkPlan` holds about 210 short lines (`BarkPlan.More` adds trade lines and fog and heat) by `BarkSituation` (idle, zombie, hurt, low health, loot, night, rain, raid, job, taunt, greeting, cower) and trade or specialist. Speech bubbles (`SpeechBubble`: 9 px text on a dim rounded box, 3 seconds) are purely local: every machine decides from replicated state in `GameWorld.UpdateBarks` (every 0.5 s) and nothing is sent. A speaker waits 20 to 40 seconds between lines, at most 2 bubbles show at once, and `GameSettings.Barks` (the Speech bubbles checkbox in settings) turns them off. Speakers: party members (zombie close, hurt, low health, loot near, night, storm, specialist jobs), waiting survivors (cowering while zombies hold the building), hostile survivors (taunts), the trader (greeting) and the crew.

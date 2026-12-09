@@ -10,9 +10,16 @@ public sealed class SkillsPage(MenuContext context) : MenuPage(context)
     public override Control Build()
     {
         VBoxContainer page = Stack(5);
-        foreach (SkillKind kind in Enum.GetValues<SkillKind>().Where(k => SkillRules.Shown(World.Skills.Xp(k))))
+        List<SkillKind> shown = [.. Enum.GetValues<SkillKind>().Where(k => SkillRules.Shown(World.Skills.Xp(k)))];
+        foreach (SkillKind kind in shown)
         {
-            page.AddChild(BuildCard(kind));
+            page.AddChild(new FocusPane(BuildCard(kind)));
+        }
+
+        if (shown.Count == 0)
+        {
+            page.AddChild(new FocusPane(MenuTheme.EmptyState("skills", "Nothing practised yet. A skill shows here once you start doing it.")));
+            return page;
         }
 
         page.AddChild(MenuTheme.Paragraph("Skills grow by doing. Each level gives a small bonus, and levels 5 and 10 unlock a perk.", 10, MenuTheme.Muted));

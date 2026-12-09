@@ -13,27 +13,40 @@ public sealed class BasePage(MenuContext context) : MenuPage(context)
     {
         CampaignState campaign = World.Campaign;
         VBoxContainer page = Stack(5);
-        page.AddChild(MenuTheme.SectionHeader("Base"));
+        VBoxContainer head = Stack(5);
+        head.AddChild(MenuTheme.SectionHeader("Base"));
         if (campaign.Base < 0)
         {
-            page.AddChild(MenuTheme.Paragraph("You have no base yet. Go inside a building you have cleared and make it your base here. Sources, outposts and projects all start from the base.", 12, MenuTheme.Muted));
+            head.AddChild(MenuTheme.Paragraph("You have no base yet. Go inside a building you have cleared and make it your base here. Sources, outposts and projects all start from the base.", 12, MenuTheme.Muted));
         }
         else
         {
-            page.AddChild(MenuTheme.StatRow("Place", World.City.Buildings[campaign.Base].Name, MenuTheme.Brass));
-            page.AddChild(MenuTheme.StatRow("Guard strength", World.Survivors.GuardStrength.ToString(System.Globalization.CultureInfo.InvariantCulture)));
-            page.AddChild(MenuTheme.StatRow("Storage", $"{World.Manor.Stash.Values.Sum()} items"));
+            head.AddChild(MenuTheme.StatRow("Place", World.City.Buildings[campaign.Base].Name, MenuTheme.Brass));
+            head.AddChild(MenuTheme.StatRow("Guard strength", World.Survivors.GuardStrength.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            head.AddChild(MenuTheme.StatRow("Storage", $"{World.Manor.Stash.Values.Sum()} items"));
         }
 
+        // Blocks with nothing to press can still be reached with the keys, so a page away from the base scrolls too.
+        page.AddChild(new FocusPane(head));
         AddHere(page, campaign);
         if (campaign.Base < 0)
         {
             return page;
         }
 
-        AddProjects(page, campaign);
-        AddNetwork(page, campaign);
-        AddWatch(page);
+        VBoxContainer projects = Stack(5);
+        AddProjects(projects, campaign);
+        page.AddChild(new FocusPane(projects));
+        VBoxContainer network = Stack(5);
+        AddNetwork(network, campaign);
+        page.AddChild(new FocusPane(network));
+        VBoxContainer watch = Stack(5);
+        AddWatch(watch);
+        if (watch.GetChildCount() > 0)
+        {
+            page.AddChild(new FocusPane(watch));
+        }
+
         return page;
     }
 

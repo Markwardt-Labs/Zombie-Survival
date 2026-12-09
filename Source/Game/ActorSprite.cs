@@ -105,8 +105,16 @@ public sealed partial class ActorSprite : Node2D
         => ShowWhenReady(() => ArtLibrary.PrepareSurvivor(look, weapon, weaponCode), () => ArtLibrary.SurvivorReady(look, weapon, weaponCode), () => ArtLibrary.Survivor(look, weapon, weaponCode), shadowWidth);
 
     /// <summary>Shows a zombie of a kind and variant, like <see cref="ShowSurvivor"/>.</summary>
-    public void ShowZombie(ZombieKind kind, int variant, int shadowWidth = 22)
-        => ShowWhenReady(() => ArtLibrary.PrepareZombie(kind, variant), () => ArtLibrary.ZombieReady(kind, variant), () => ArtLibrary.Zombie(kind, variant), shadowWidth);
+    public void ShowZombie(ZombieKind kind, int variant, int shadowWidth = 22, int style = 0)
+    {
+        // A style still being painted borrows the plain sheet of its variant, so the zombie is never missing.
+        if (style > 0 && !ArtLibrary.ZombieReady(kind, variant, style) && ArtLibrary.ZombieReady(kind, variant))
+        {
+            SetFrames(ArtLibrary.Zombie(kind, variant), shadowWidth);
+        }
+
+        ShowWhenReady(() => ArtLibrary.PrepareZombie(kind, variant, style), () => ArtLibrary.ZombieReady(kind, variant, style), () => ArtLibrary.Zombie(kind, variant, style), shadowWidth);
+    }
 
     /// <summary>Shows an enemy survivor, like <see cref="ShowSurvivor"/>.</summary>
     public void ShowHostile(HostileKind kind, int variant, int shadowWidth = 22, District? district = null, int worn = 0)

@@ -155,6 +155,11 @@ public static class DistrictStreetProps
             return false;
         }
 
+        if (LairPlan.Hides(street, def, foot))
+        {
+            return false;
+        }
+
         if (!def.Blocks && def.FootDepth > 0 && street.StreetProps.Any(p => StreetPropCatalog.Get(p.Id).Blocks == false && Math.Abs(p.Position.X - x) < half && Math.Abs(p.Position.Y - y) < 8f))
         {
             return false;

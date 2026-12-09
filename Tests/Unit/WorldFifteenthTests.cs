@@ -52,7 +52,8 @@ public class WorldFifteenthTests(Node testScene) : TestClass(testScene)
             }
         }
 
-        used.Count.ShouldBeGreaterThanOrEqualTo(8, string.Join(",", used));
+        // Every one of them turns up somewhere, the hymn board and the cash trolley of the rare rooms too.
+        used.ShouldBe(PropCatalog.FifteenthIds, ignoreOrder: true);
     }
 
     [Test]

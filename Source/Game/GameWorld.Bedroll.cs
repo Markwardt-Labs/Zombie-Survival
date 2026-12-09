@@ -2,9 +2,6 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
-    /// <summary>Gets the seconds until the local player can get the health of a rest on a bedroll again.</summary>
-    public float BedrollCooldownLeft => bedrollLeft;
-
     /// <summary>Returns the bedroll the local player has rolled out, or null.</summary>
     public TrapState? LocalBedroll => Local == null ? null : traps.BedrollOf(Local.PeerId);
 

@@ -238,7 +238,7 @@ public partial class GameWorld
     }
 
     /// <summary>Starts a slow action that the player must hold still for, such as pushing furniture. Moving or being hurt cancels it. A tool shows in the hands of the figure to every peer while it lasts.</summary>
-    private void BeginHold(Action done, float seconds, CrewTool tool = CrewTool.None)
+    private void BeginHold(Action done, float seconds, CrewTool tool = CrewTool.None, string sound = "search")
     {
         holdAction = done;
         holdSeconds = seconds;
@@ -247,7 +247,7 @@ public partial class GameWorld
         searchContainer = null;
         searchStart = Local.Position;
         Local.Busy = true;
-        PlayOwn("search", 0.7f);
+        PlayOwn(sound, 0.7f);
         if (tool != CrewTool.None)
         {
             Local.StartWork(tool, seconds + 0.25f);

@@ -51,7 +51,7 @@ public partial class GameWorld
     private void BeginStreetSearch(ZoneInfo zone, ContainerInfo container)
     {
         float seconds = StreetContainers.Seconds(zone, container) * Campaign.SearchMultiplier * SearchTimeFactor;
-        BeginHold(() => FinishStreetSearch(zone, container), seconds);
+        BeginHold(() => FinishStreetSearch(zone, container), seconds, sound: SoundPicks.Open(container.Kind));
     }
 
     private void FinishStreetSearch(ZoneInfo zone, ContainerInfo container)

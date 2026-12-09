@@ -17,9 +17,6 @@ public partial class GameWorld
     /// <summary>Gets the facts of the world every machine draws from: live on the host, as last sent by the host elsewhere.</summary>
     public WorldStatus Status => status;
 
-    /// <summary>Gets the kind of day the base has today, as rolled at dawn and sent to every machine.</summary>
-    public BaseDayKind BaseDayToday => status.Day;
-
     // Works the status out on the host once a second and sends it when it changed or now and then, so clients can show a quiet day, a raid type, a rank or the smoke of an aftermath raid.
     private void HostStatusTick(float dt)
     {
@@ -41,6 +38,15 @@ public partial class GameWorld
         }
 
         statusBytes = bytes;
+    }
+
+    // The facts as they stand, for a client who joins between two sendings (host side).
+    private void HostSendStatus(int peer)
+    {
+        if (statusBytes.Length > 0)
+        {
+            RpcId(peer, nameof(RpcStatus), statusBytes);
+        }
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

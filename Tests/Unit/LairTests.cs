@@ -84,4 +84,42 @@ public class LairTests(Node testScene) : TestClass(testScene)
         LairPlan.Pull(home + new Vector2(LairPlan.Leash - 5f, 0f), home, away).ShouldBe(away);
         LairPlan.Pull(home + new Vector2(LairPlan.Leash + 20f, 0f), home, away).X.ShouldBeLessThan(0f);
     }
+
+    [Test]
+    public void ACoverHidesABodyOnlyWhenItIsTallInFrontAndOverlapsEnough()
+    {
+        Vector2 pen = new(500f, 300f);
+        LairPlan.Covers(new Vector2(500f, 330f), 100f, 60f, pen, 120f, 56f).ShouldBeTrue();
+        LairPlan.Covers(new Vector2(500f, 270f), 100f, 60f, pen, 120f, 56f).ShouldBeFalse("behind the pen");
+        LairPlan.Covers(new Vector2(500f, 330f), 100f, 10f, pen, 120f, 56f).ShouldBeFalse("flat on the ground");
+        LairPlan.Covers(new Vector2(500f, 400f), 100f, 60f, pen, 120f, 56f).ShouldBeFalse("too far in front to reach it");
+        LairPlan.Covers(new Vector2(700f, 330f), 100f, 60f, pen, 120f, 56f).ShouldBeFalse("beside it");
+        LairPlan.Covers(new Vector2(500f, 330f), 10f, 90f, pen, 120f, 56f).ShouldBeFalse("a thin pole");
+    }
+
+    [Test]
+    public void NoLairOrGuardInTheSharedCitiesStandsBehindATallPropOrVehicle()
+    {
+        int checkedLairs = 0;
+        foreach (int seed in seeds)
+        {
+            foreach (ZoneInfo street in TestCities.Get(seed).Zones.Where(z => z.Kind == ZoneKind.Street))
+            {
+                foreach (StreetProp lair in street.StreetProps.Where(p => LairPlan.IsLair(p.Id)))
+                {
+                    checkedLairs++;
+                    Vector2 spot = LairPlan.GuardSpot(lair);
+                    StreetPropDef def = StreetPropCatalog.Get(lair.Id);
+                    foreach (StreetProp other in street.StreetProps.Where(p => !ReferenceEquals(p, lair)))
+                    {
+                        StreetPropDef cover = StreetPropCatalog.Get(other.Id);
+                        LairPlan.Covers(other.Position, cover.Width, cover.Height, lair.Position, def.Width, def.Height).ShouldBeFalse($"{other.Id} hides {lair.Id} in street {street.Id} (seed {seed})");
+                        LairPlan.Covers(other.Position, cover.Width, cover.Height, spot, 44f, 84f).ShouldBeFalse($"{other.Id} hides the guard of {lair.Id} in street {street.Id} (seed {seed})");
+                    }
+                }
+            }
+        }
+
+        checkedLairs.ShouldBeGreaterThan(0);
+    }
 }

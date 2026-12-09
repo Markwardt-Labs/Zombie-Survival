@@ -24,6 +24,18 @@ public static class LairPlan
     /// <summary>The most gnawers one street buries.</summary>
     private static readonly int gnawersPerStreet = 2;
 
+    /// <summary>The width of the body of a guard that must stay in view, in px.</summary>
+    private static readonly float guardWidth = 44f;
+
+    /// <summary>The height of the body of a guard that must stay in view, in px.</summary>
+    private static readonly float guardHeight = 84f;
+
+    /// <summary>The height up to which a prop lies low enough to hide nothing.</summary>
+    private static readonly float lowHeight = 14f;
+
+    /// <summary>How much of a lair, or of its guard, a prop in front may cover before it counts as hiding it: the share of the height and of the width.</summary>
+    private static readonly float hiddenShare = 0.3f;
+
     /// <summary>Returns the districts a lair prop may stand in.</summary>
     public static IReadOnlyList<District> Districts(string prop)
         => prop switch
@@ -65,7 +77,7 @@ public static class LairPlan
         {
             if (GuardOf(prop.Id, street.District) is { } kind)
             {
-                sites.Add(new LairSite(street.Id, sites.Count, prop.Position + new Vector2(0f, prop.Id == "lair_cage" ? 14f : -6f), kind, prop.Id));
+                sites.Add(new LairSite(street.Id, sites.Count, GuardSpot(prop), kind, prop.Id));
             }
         }
 
@@ -100,6 +112,45 @@ public static class LairPlan
         }
 
         return sites;
+    }
+
+    /// <summary>Returns where the guard of a lair prop stands.</summary>
+    public static Vector2 GuardSpot(StreetProp lair)
+        => lair.Position + new Vector2(0f, lair.Id == "lair_cage" ? 14f : -6f);
+
+    /// <summary>Returns whether a body of one size standing at a foot is hidden by a sprite in front of it: the cover is drawn after it (its foot is lower), and covers a share of its height and of its width.</summary>
+    public static bool Covers(Vector2 coverFoot, float coverWidth, float coverHeight, Vector2 foot, float width, float height)
+    {
+        if (coverHeight <= lowHeight || coverFoot.Y <= foot.Y)
+        {
+            return false;
+        }
+
+        float overlapY = foot.Y - Math.Max(coverFoot.Y - coverHeight, foot.Y - height);
+        float overlapX = Math.Min(coverFoot.X + (coverWidth / 2f), foot.X + (width / 2f)) - Math.Max(coverFoot.X - (coverWidth / 2f), foot.X - (width / 2f));
+        return overlapY > height * hiddenShare && overlapX > width * hiddenShare;
+    }
+
+    /// <summary>Returns whether standing a prop at a foot in a street breaks the view of a lair: a lair prop must not stand behind a tall prop or a vehicle that is already there, and no tall prop or vehicle may be put in front of a lair or its guard. Streets of other districts have no lairs and are never refused.</summary>
+    public static bool Hides(ZoneInfo street, StreetPropDef def, Vector2 foot)
+    {
+        if (!PropIds.Any(id => Districts(id).Contains(street.District)))
+        {
+            return false;
+        }
+
+        if (IsLair(def.Id))
+        {
+            Vector2 spot = GuardSpot(new StreetProp { Id = def.Id, Position = foot, Seed = 0 });
+            return street.StreetProps.Any(p => Covers(p.Position, StreetPropCatalog.Get(p.Id).Width, StreetPropCatalog.Get(p.Id).Height, foot, def.Width, def.Height) || Covers(p.Position, StreetPropCatalog.Get(p.Id).Width, StreetPropCatalog.Get(p.Id).Height, spot, guardWidth, guardHeight));
+        }
+
+        if (def.Height <= lowHeight)
+        {
+            return false;
+        }
+
+        return street.StreetProps.Any(p => IsLair(p.Id) && (Covers(foot, def.Width, def.Height, p.Position, StreetPropCatalog.Get(p.Id).Width, StreetPropCatalog.Get(p.Id).Height) || Covers(foot, def.Width, def.Height, GuardSpot(p), guardWidth, guardHeight)));
     }
 
     /// <summary>Returns whether a site is occupied at a campaign group: the kind has to have unlocked.</summary>

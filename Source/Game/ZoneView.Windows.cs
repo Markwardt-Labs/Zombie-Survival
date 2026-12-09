@@ -7,17 +7,18 @@ public sealed partial class ZoneView
     // Gives a facade its lit windows for the night, planned from its own seed so every peer sees the same ones; nothing is painted until the first night.
     private void AddFacadeGlow(Sprite2D facadeSprite, BuildingInfo building, FacadeInfo facade, StreetChunk chunk)
     {
-        IReadOnlyList<LitWindow> lit = WindowLights.Plan(building.Seed, building.Type, building.District ?? Zone.District, building.Ruin, facade.Openings);
-        if (lit.Count == 0)
-        {
-            return;
-        }
-
-        FacadeGlow glow = new(lit, new Vector2I(facade.Width, facade.Height));
+        District district = building.District ?? Zone.District;
+        IReadOnlyList<LitWindow> Planned(bool occupied)
+            => WindowLights.Plan(building.Seed, building.Type, district, building.Ruin, facade.Openings, occupied);
+        FacadeGlow glow = new(Planned, Occupied(building.Id), new Vector2I(facade.Width, facade.Height), building.Id);
         facadeSprite.AddChild(glow);
         facadeGlows.Add(glow);
         chunk.Glows.Add(glow);
     }
+
+    // Somebody lives behind the front: a fortified home or the player's base.
+    private bool Occupied(int building)
+        => world.IsHomeFront(building) || world.Campaign.Base == building;
 
     private void UpdateWindowLights(LightRig rig)
     {
@@ -31,9 +32,11 @@ public sealed partial class ZoneView
         Color counter = new(1f / Math.Max(0.05f, ambient.R), 1f / Math.Max(0.05f, ambient.G), 1f / Math.Max(0.05f, ambient.B));
         bool power = world.ActiveEvent is not (WorldEventKind.Blackout or WorldEventKind.PowerOutage);
         float time = Time.GetTicksMsec() / 1000f;
+        bool generator = world.Campaign.HasProject(BaseProjects.Generator);
         foreach (FacadeGlow glow in facadeGlows)
         {
-            glow.Apply(night, power, time, counter);
+            glow.SetOccupied(Occupied(glow.Building));
+            glow.Apply(night, power || (generator && glow.Building == world.Campaign.Base), time, counter);
         }
 
         foreach (HomeFront front in homeFronts)

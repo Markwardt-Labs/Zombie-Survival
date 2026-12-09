@@ -195,4 +195,11 @@ public class SaveRoundTripTests(Node testScene) : TestClass(testScene)
         roster.Find(3)!.Missed.ShouldBe(2);
         RelationRules.Between(4, 3, TemperamentRules.Of("Sociable"), 4, Temperament.Even).ShouldBe(RelationRules.Between(4, 4, Temperament.Even, 3, TemperamentRules.Of("Sociable")));
     }
+
+    [Test]
+    public void TestRunsKeepTheirSavesAndSettingsApartFromThePlayers()
+    {
+        UserFiles.Saves.ShouldBe("user://automation/saves");
+        UserFiles.Settings.ShouldBe("user://automation/settings.json");
+    }
 }

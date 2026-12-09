@@ -100,9 +100,12 @@ public static class MechanicVisuals
         NightLightEntries(list);
         MusicMenuEntries(list);
         BaseSixteenEntries(list);
+        InteriorsSeventeenEntries(list);
         InterfaceSixteenEntries(list);
         LifeSixteenEntries(list);
         WorldFifteenthEntries(list);
+        StorySeventeenEntries(list);
+        VarietyEighteenEntries(list);
         return list;
     }
 
@@ -216,8 +219,8 @@ public static class MechanicVisuals
         list.Add(Vis(a, "boss.welder", "Welder", "A zombie in a welder's mask and leather apron with a gas bottle on its back and a blowtorch with a blue flame in its hand; the torch sputters as it comes and it burns through doors far faster than most", 'C', "ZombieTellRules,FigureRenderer,ZombieStats"));
         list.Add(Vis(a, "boss.angler", "Angler", "A gaunt zombie in waders and a yellow sou'wester with a creel on its back and a long boat hook: it draws the pole back with a swish and strikes from far beyond the reach of any other zombie", 'C', "ZombieTellRules,FigureRenderer,ZombieStats"));
         list.Add(Vis(a, "boss.orderly", "Orderly", "A zombie in a stained smock and a blue cap that drags an IV stand with a bag of drip beside it; the drip ticks as it goes and heals it when it is left alone, until a heavy blow cripples it", 'C', "ZombieTellRules,FigureRenderer,ZombieRules"));
-        list.Add(Vis(a, "base.barricade.arms", "Arms through the planks", "While the dead hammer at a barricaded door, grey arms with open hands reach out between the boards, more of them as the blows go on, and withdraw when the blows stop; the boards crack, splinter and hang by their nails as the door loses health, the same on every machine", 'B', "BarricadeArms,BarricadeArmRules,DoorState"));
-        list.Add(Vis(a, "zombie.huddle.peers", "Huddle round a fire on every machine", "The dead that stand round a burning patch show the huddle on a joined player's screen too, from the fires the host announced", 'C', "GameWorld,ZombieTellRules"));
+        list.Add(Vis(a, "base.barricade.arms", "Arms through the planks", "While the dead hammer at a barricaded door, grey arms with open hands reach out between the boards, more of them as the blows go on, and withdraw when the blows stop; the boards crack, splinter and hang by their nails as the door loses health, the same on every machine; the back doors drawn as a patch of paving or room wall and the bars of the manor gate get the same arms (zombies never attack windows, so those stay unboarded)", 'B', "BarricadeArms,BarricadeArmRules,DoorState,GateVisual"));
+        list.Add(Vis(a, "zombie.huddle.peers", "Huddle round a fire on every machine", "The dead that stand round a burning patch or a campfire show the huddle on a joined player's screen too, from the fires and campfires the host announced (HuddlePoints)", 'C', "GameWorld,ZombieTellRules,ZombieBehaviorRules"));
         list.Add(Vis(a, "boss.juggernaut.plate", "Juggernaut plate", "The juggernaut wears welded slabs on chest, head and forearm over the brute figure", 'C', "FigureRenderer,ZombieRoster"));
         list.Add(Vis(a, "zombie.idle", "Idle dead", "Zombies that nothing hunts sway from foot to foot, stand with a low head facing a wall, paw at it, kneel over a body on the ground or stand swaying round a fire, changing every few seconds on the shared day clock", 'C', "ZombieTellRules,ZombieActor"));
         list.Add(Vis(a, "zombie.death.style", "Ways of dying", "A zombie pitches forward, sags to its knees before it falls (always for the big ones, with a heavy thud) or is thrown back by the last blow", 'C', "ZombieTellRules,ActorSprite,ZombieActor"));
@@ -403,7 +406,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "world.locations.notice", "New location note", "A small framed note under the toolbar at the top left names a newly learned location with its kind icon for about four seconds, with a soft chime; nothing appears in the world", 'A', "HudNoteView"));
         list.Add(Vis(a, "world.locations.track", "Tracked location", "The compass needle takes the color of the kind of location with a small sign under the dial (diamond, plus, house, person, flag, square, dot)", 'A', "CompassView"));
         list.Add(Vis(a, "world.infestation", "Infested buildings", "Claw scratches beside the door of buildings holding a few dead, heavy scratches, blood and a cracked window for a horde; hidden dead stay hidden by design", 'B', "ZoneView,WorldMarkArt,WorldMarkRules"));
-        list.Add(Vis(a, "world.vehicles.fuel", "Vehicle fuel", "Exhaust puffs behind a moving vehicle that has fuel, and one last cough of puffs with a sigh when the tank runs dry", 'A', "GameWorld,FxKind"));
+        list.Add(Vis(a, "world.vehicles.fuel", "Vehicle fuel", "A dial behind the windshield falls with the tank, a red jerry can rides on the rear deck while a spare is carried, a nearly dry engine coughs dark puffs and shudders, and one last cough comes when it runs out. Other machines read the same tank off the wire, so a dry driver is on foot there too", 'A', "GameWorld,FxKind,FuelGauge,FuelGaugeArt,RideMount"));
         list.Add(Vis(a, "world.hostile.camps", "Hostile camps hold sources", "A tent, a skull flag and a lit fire stand at the camp while it holds the district; the tent and flag fade when it is freed and only the cold fire stones stay", 'B', "ZoneView,SocialArt,FireLight"));
         list.Add(Vis(a, "world.hiding", "Hiding", "The screen edges darken while hidden and the marker shows hide or leave", 'A', "GameHud,FigureTellRules"));
         list.Add(Vis(a, "world.secret.found", "Searched secret", "The hiding piece stays slid aside with a dark gap where it stood once the stash is found", 'B', "SecretMoves,ContainerStateArt,ZoneView"));
@@ -463,6 +466,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "event.cues.seventh", "Seventh wave cues", "A warm lit window at a hymn, whistle steam, cracker pops and smoke, scaffold dust, radio glow, dropped pack, roof dust and a rattling cart at the spot of each cue", 'B', "WorldScene,WorldSceneRules"));
         list.Add(Vis(a, "event.cues.ninth", "Ninth wave cues", "Buoy and bell swing, gate shake, fiddle notes, tower sway, chimney dust, pigeon flock, horn lamp, can sway and an owl on a roof at the spot of each cue", 'B', "WorldScene,WorldSceneRules"));
         list.Add(Vis(a, "event.cues.tenth", "Tenth wave cues", "A lit window with curling steam, rolling bottles, a clock face, a manhole lid jumping on steam, a spinning weathervane, a cracking tarp, a barrel fire throwing sparks and a flickering street lamp with moths at the spot of each cue", 'C', "WorldScene,WorldSceneRules,WorldCues"));
+        list.Add(Vis(a, "event.cues.late", "Cue reactions for late arrivals", "A reaction still playing shows to a player who joins or walks into its street, picked up where it stands rather than from the start", 'B', "WorldScene,WorldSceneRules,GameWorld"));
         list.Add(Vis(a, "event.quiet", "Quiet director spells", "Street critters and birds go still and calm during a quiet spell", 'C', "CritterRules,AmbientLife"));
     }
 
@@ -633,15 +637,47 @@ public static class MechanicVisuals
         list.Add(Vis(a, "menu.death.title", "The death title", "The death screen shows YOU DIED in the painted blood red lettering of the title with drips, and the Respawn button takes the key focus once it can be used", 'A', "TitleArt,GameHud,DeathLines"));
     }
 
+    // Round seventeen: lights of rooms, light from windows, what searching and living leave behind, sounds that follow what is there.
+    private static void InteriorsSeventeenEntries(List<MechanicVisual> list)
+    {
+        VisualArea a = VisualArea.World;
+        list.Add(Vis(a, "interior.lights", "What burns in a room", "Rooms that still have light show it from a thing in the room (candles on altars and stands, an oil lantern, a shaded floor lamp, a stuttering fluorescent tube, monitor and television screens, a neon sign, a red emergency lamp); homes and the base keep nearly every room lit, mains lights go out in a blackout and all of them are faint by day", 'A', "RoomLights,RoomLamp,RoomLightArt,ZoneView"));
+        list.Add(Vis(a, "facade.window.spill", "Light out of the windows", "At night a lit window low on a front throws a warm patch on the pavement below it, a building somebody holds always has lit windows (also through a blackout with a generator) and smashed glass shows at most a candle through the ragged hole", 'A', "WindowLights,FacadeGlow,ZoneView"));
+        list.Add(Vis(a, "container.search.litter", "A searched piece leaves a mess", "A searched container in a room has what it held pulled onto the floor in front of it (papers, clothes, tins, packing, dressings, tools or glass by its kind), seen by every peer", 'A', "LitterArt,ZoneView"));
+        list.Add(Vis(a, "interior.traces", "Signs of who was in a room", "A bedroll and a cooking pot, both varying, lie where somebody has been living, and a trail of blood runs from a doorway into some rooms of buildings nobody holds", 'B', "RoomTraces,RoomTraceArt,ZoneView"));
+        list.Add(Vis(a, "sound.follows.world", "Sounds follow what is there", "A swing sounds by the weapon, a search by the kind of container, loot by what goes into the bag, a door by what it is made of, a zombie by its kind, far gunfire by the district, and rooms and tunnels echo by their size and furnishing", 'A', "SoundPicks,SoundBank,AudioBuses,GameWorld"));
+    }
+
     // Round sixteen: worn stations, roof bases, the work of making things, car lamps and tracks, lamp light in puddles.
     private static void BaseSixteenEntries(List<MechanicVisual> list)
     {
         VisualArea a = VisualArea.World;
         list.Add(Vis(a, "base.wear", "Stations wear with the days", "From day 8 and again from day 25 the stove, forge, workbench and armory show soot, oil stains, scratches, spare tins and clutter, the same on every machine from the day count; stakes and twine stand over the garden beds, the tool wall fills with tools as the shop gains stations and the generator gains a cable coil, a spare can and a solar panel as more power users hang on it", 'B', "BaseTally,BasePropArt,GameWorld"));
         list.Add(Vis(a, "base.roof.variants", "A roof base looks like a roof", "A base on a roof grows its beds in plastic tubs on pallets, keeps its rain in blue drums and fences with tin sheets over sandbags where the manor yard has wooden beds, barrels and a stake palisade", 'B', "BasePropArt,BaseLayoutPlan"));
-        list.Add(Vis(a, "base.craft.work", "Making a thing at a station", "Making a recipe bends the maker to the tool of the station (ladle, flask, cloth, wrench or hammer) while the station steams or throws sparks, then the finished item lies on the station for a few seconds, a different icon for every recipe", 'B', "CraftWork,ZoneView,GameWorld"));
+        list.Add(Vis(a, "base.craft.work", "Making a thing at a station", "Making a recipe bends the maker to the tool of the station (ladle, flask, cloth, wrench or hammer) while the station steams or throws sparks, then the finished item lies on the station for a few seconds, a different icon for every recipe, and a peer in the zone sees the same through the host (RpcMadeAsk, RpcMadeShown)", 'B', "CraftWork,ZoneView,GameWorld"));
         list.Add(Vis(a, "transport.lamps", "Lamps of the rides", "A car shows headlights in the dark, a boat a bow lantern and a handcar a pole lamp, and they burn by day underground", 'B', "RideMount,TransportArt,MarkerGlow"));
         list.Add(Vis(a, "transport.tires", "Tyre tracks", "A car rolling over mud, wet paving, snow or dust draws twin tracks behind it that fade like footprints; dry asphalt keeps none", 'A', "FootprintTrail,FootprintRules,GameWorld"));
         list.Add(Vis(a, "weather.puddle.lamps", "Lamp light in puddles", "At night a lit street lamp shows in a nearby puddle as a short warm streak leaning toward it", 'A', "AmbientLife,LampPlan"));
+    }
+
+    // Round eighteen: more looks for what repeated most.
+    private static void VarietyEighteenEntries(List<MechanicVisual> list)
+    {
+        VisualArea a = VisualArea.World;
+        list.Add(Vis(a, "variety.vehicle.liveries", "Vehicles of the districts", "Parked cars, vans and trucks come in twelve plain looks each and part of them wear a livery of their district (olive army trucks, medical vans, fish reefers, bakery vans, courier and drum trucks), burned wrecks are crushed, half burned or on blocks, all within the same size", 'A', "StreetLivery,VehicleLiveries,VehicleExtras,StreetVehicles,ZoneView"));
+        list.Add(Vis(a, "variety.zombie.styles", "The dead do not look cloned", "Each ordinary zombie is drawn in one of three styles picked from its id on every peer: other hair, build of hair and sex, other civilian clothes, or the district clothes grimier, faded or in another colorway", 'A', "ZombieOutfits,ArtLibrary,ZombieActor"));
+        list.Add(Vis(a, "variety.walls.trees", "Walls, trees and bins vary", "Graffiti walls carry eight different tags, billboards are torn, boarded or pasted over, murals show different scenes, trees stand bare or turned and bins and dumpsters come in six colors", 'A', "StreetTags,StreetArt,StreetStructures,StreetEighthNature,StreetFurniture"));
+        list.Add(Vis(a, "variety.wall.decor", "Eight of each wall decoration", "Room pictures, posters, calendars and clocks each come in eight designs, so neighbouring rooms rarely repeat", 'A', "WallVariety,InteriorArt,ArtLibrary"));
+    }
+
+    // Round seventeen, people and stories: new vignettes and cues, the wares of places, what is asked and brought, and the contact radio.
+    private static void StorySeventeenEntries(List<MechanicVisual> list)
+    {
+        list.Add(Vis(VisualArea.World, "encounter.seventeenth", "Street vignettes of round seventeen", "A triage tent with a nurse, a basket on a rope from a rooftop, a humming drinks machine, a stalled car with a parent beside it, a pigeon loft cart, a tarp filling rain jugs, a pedal charger with its lamps, a ferryman at a deck, a disinfection arch and a postman's cart each stand in the street and look different before, during and after the choice made there", 'C', "EncounterPlanner,EncounterPaint,TriageTentEncounter,RopeBasketEncounter,VendingMachineEncounter,StalledCarEncounter,PigeonLoftEncounter,RainCatcherEncounter,PedalChargerEncounter,FerryDockEncounter,DisinfectionArchEncounter,PostalCartEncounter"));
+        list.Add(Vis(VisualArea.World, "event.seventeenth", "Convoy, flare, surge and raid", "A convoy of trucks rolls down the lane and drops a ration crate, a flare climbs and hangs over the roofs lighting the street red and leaves a smoking casing, street lamps swell and burst in a power surge and leave glass and embers, and looters break a shopfront and leave the shutter hanging, each with its own sound and pull on the dead", 'C', "WorldCues,WorldSceneRules,WorldScene,SoundBank"));
+        list.Add(Vis(VisualArea.Social, "places.station", "Work stations and wares", "The counter of every special place carries the tool of its trade and a tray of the very goods it deals in; a keeper with no counter has a small trestle beside them", 'C', "PlaceStationArt,PlaceWares,DeliverableArt,ZoneView"));
+        list.Add(Vis(VisualArea.Social, "social.request.deliverable", "What a survivor asks for", "A survivor with a request has the wanted item chalked on a card beside an empty crate, or a slate for a task; once it is done a full crate tied with a ribbon, or a slate with a tick, stands there", 'C', "CrewActor,RequestState,DeliverableArt"));
+        list.Add(Vis(VisualArea.Economy, "econ.job.wanted", "Goods wanted by taken jobs", "A note of the item a taken fetch or rush job asks for is pinned to the job board with a stroke for each one, beside the pay crates of finished jobs", 'C', "ContractBoardView,DeliverableArt"));
+        list.Add(Vis(VisualArea.Base, "base.radio.contact", "The contact radio", "A field radio stands on a shelf in the base; while a broadcast is on the air its handset swings from the cord, the dial is lit and a lamp winks once a second", 'C', "ContactRadioView,ContactRadioArt,GameWorld"));
     }
 }

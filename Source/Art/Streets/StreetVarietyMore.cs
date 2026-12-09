@@ -248,6 +248,7 @@ internal static class StreetVarietyMore
                 break;
         }
 
+        StreetTags.Weather(c, seed % 8);
         c.Outline(StreetPalette.Outline);
     }
 

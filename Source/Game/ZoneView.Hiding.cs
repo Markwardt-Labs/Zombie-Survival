@@ -66,7 +66,7 @@ public sealed partial class ZoneView
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
             if (Math.Abs(prop.Position.X - at.X) <= (def.FootWidth / 2f) + 12f && Math.Abs(prop.Position.Y + 10f - at.Y) <= 22f)
             {
-                return ($"s{(int)prop.Position.X}", prop.Id, ArtLibrary.StreetProp(prop.Id, prop.Seed), null, prop.Position, prop.Flip);
+                return ($"s{(int)prop.Position.X}", prop.Id, ArtLibrary.StreetPropIn(prop.Id, prop.Seed, Zone.District), null, prop.Position, prop.Flip);
             }
         }
 

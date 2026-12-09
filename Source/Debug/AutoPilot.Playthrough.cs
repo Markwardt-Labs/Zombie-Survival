@@ -374,6 +374,7 @@ public partial class AutoPilot
         {
             Warp(world, street, new Vector2(1500f, lane));
             world.DebugClearZone(street);
+            world.DebugHeal();
             await Wait(0.5);
             float hour = 17.5f;
             for (int i = 0; i < 40; i++)
@@ -398,6 +399,8 @@ public partial class AutoPilot
 
         if (Wanted("rain"))
         {
+            world.DebugClearZone(street);
+            world.DebugHeal();
             world.Lighting.Cycle.Set(13f);
             world.ForceEvent(WorldEventKind.Storm);
             await Reel("rain", 6.0, 1.0);
@@ -408,10 +411,13 @@ public partial class AutoPilot
         {
             world.Lighting.Cycle.Set(10f);
             Warp(world, street, new Vector2(1500f, lane));
+            world.DebugClearZone(street);
+            world.DebugHeal();
             world.DebugPhase(DirectorPhase.Warning);
             await Reel("warning", 3.0, 1.0);
             await Wait(5.5);
             await Reel("horde", 8.0, 1.0);
+            world.DebugHeal();
             world.UseSlot(SlotOf(world, "bat"));
             Input.ActionPress(GameInput.Attack);
             await Reel("horde fight", 5.0, 1.0);

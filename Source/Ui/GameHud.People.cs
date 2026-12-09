@@ -12,7 +12,7 @@ public partial class GameHud
         bool baseSet = world.Campaign.Base >= 0;
         if (roster.Count == 0)
         {
-            box.AddChild(MenuTheme.EmptyState("people", "Nobody has joined you yet."));
+            box.AddChild(new FocusPane(MenuTheme.EmptyState("people", "Nobody has joined you yet.")));
         }
 
         if (roster.RegularCount > 0)

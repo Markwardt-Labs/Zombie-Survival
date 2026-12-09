@@ -12,8 +12,9 @@ public sealed partial class ZoneView
     public int ContainerStateCount
         => containerNodes.Values.Count(n => n.Key > 0);
 
-    /// <summary>Gets how many containers of this view are registered for state drawing.</summary>
-    public int ContainerCount => containerNodes.Count;
+    /// <summary>Gets how many searched containers of this floor have left their contents on the floor.</summary>
+    public int LitterCount
+        => containerNodes.Values.Count(n => n.Litter is { Visible: true });
 
     /// <summary>Returns the look key of a registered container (see <see cref="ContainerLook.Key"/>), or minus two when it is not drawn by this view now.</summary>
     public int ContainerLookKey(int containerId)
@@ -40,7 +41,7 @@ public sealed partial class ZoneView
 
     private void RegisterStreetContainer(int propIndex, StreetProp prop, Sprite2D sprite, StreetChunk chunk)
     {
-        int id = RegisterContainer(propIndex, sprite, $"{prop.Id}:{prop.Seed % StreetArt.Variants(prop.Id)}");
+        int id = RegisterContainer(propIndex, sprite, $"{prop.Id}:{StreetLivery.Look(prop.Id, prop.Seed, Zone.District)}");
         if (id >= 0)
         {
             chunk.Containers.Add(id);
@@ -87,6 +88,18 @@ public sealed partial class ZoneView
             node.Sprite.Texture = look.Opened ? ContainerStateArt.EmptyCache() : node.Original;
         }
 
+        // Going through something indoors leaves a mess in front of it, so a room shows that it has been turned over.
+        bool litter = look.Opened && !node.IsCache && Zone.IsRoom;
+        if (litter && node.Litter == null)
+        {
+            node.Litter = LitterOf(node, holder);
+        }
+
+        if (node.Litter != null)
+        {
+            node.Litter.Visible = litter;
+        }
+
         if (look.Opened && !node.IsCache)
         {
             ContainerOpening opening = ContainerLooks.OpeningOf(node.Info.Kind);
@@ -117,6 +130,23 @@ public sealed partial class ZoneView
         node.Padlock.Texture = lockTexture;
         node.Padlock.Position = node.Sprite.Position + new Vector2(MathF.Round((node.Original.GetWidth() * 0.22f) - 4f), MathF.Round(node.Original.GetHeight() * 0.42f));
         node.Padlock.Visible = true;
+    }
+
+    private Sprite2D LitterOf(ContainerNode node, Node2D holder)
+    {
+        PlacedProp prop = Zone.Props[node.Info.PropIndex];
+        SeededRandom random = SeededRandom.From(prop.Seed, 9727);
+        float side = random.Range(-0.35f, 0.35f) * node.Original.GetWidth();
+        float drop = prop.Def.Placement == PropPlacement.Wall ? random.Range(9f, 14f) : random.Range(2f, 6f);
+        Sprite2D sprite = new()
+        {
+            Texture = LitterArt.Get(LitterArt.Of(node.Info.Kind, prop.Def.Id), prop.Seed),
+            Position = new Vector2(MathF.Round(side), MathF.Round(drop)),
+            FlipH = random.Chance(0.5f),
+            ZIndex = -1,
+        };
+        holder.AddChild(sprite);
+        return sprite;
     }
 
     private static Sprite2D NewOverlay(Node2D holder)
@@ -166,5 +196,7 @@ public sealed partial class ZoneView
         public Sprite2D? Overlay { get; set; }
 
         public Sprite2D? Padlock { get; set; }
+
+        public Sprite2D? Litter { get; set; }
     }
 }

@@ -275,6 +275,16 @@ public partial class GameWorld
     private void RemoveZombie(ZombieActor zombie)
     {
         Zombies.Remove(zombie.Id);
+        // Drawing code reads the zone lists between two indexings, so a freed body may not stay in them. The list is replaced, not changed, for whoever is walking it.
+        foreach ((int zone, List<ZombieActor> list) in zoneZombies)
+        {
+            if (list.Contains(zombie))
+            {
+                zoneZombies[zone] = [.. list.Where(z => z != zombie)];
+                break;
+            }
+        }
+
         zombie.QueueFree();
     }
 
@@ -634,6 +644,7 @@ public partial class GameWorld
     public void BashGate(int zone, float damage, Vector2 position)
     {
         bool broke = Manor.HitGate(damage);
+        gatePress.Press(Time.GetTicksMsec() / 1000.0);
         BroadcastSound("bash", zone, position);
         if (Manor.WallLevel >= 1)
         {

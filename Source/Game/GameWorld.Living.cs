@@ -17,9 +17,6 @@ public partial class GameWorld
     public Standing CurrentStanding
         => Contracts == null || Survivors == null || Campaign == null || Elites == null ? Standing.None : new Standing(Contracts.Level, Survivors.Count, Elites.Killed.Count, Progress.Raids, Campaign.Outposts.Count);
 
-    /// <summary>Gets the raid types the base has held against.</summary>
-    public IReadOnlySet<RaidType> RaidTypesRepelled => raidTypesRepelled;
-
     /// <summary>Returns the lines the watchtower reports on the map, or nothing while there is none.</summary>
     public IEnumerable<string> WatchReport()
         => Campaign.HasProject(BaseProjects.Watchtower) ? WatchRules.Report(Progress.Districts, ZombieGroup) : [];

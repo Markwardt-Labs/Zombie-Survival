@@ -78,6 +78,15 @@ public class WorldSceneRulesTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void AJoinerSeesOnlyTheReactionsStillRunning()
+    {
+        WorldSceneRules.Replays(WorldSceneKind.ChurchBell, 0f).ShouldBeTrue();
+        WorldSceneRules.Replays(WorldSceneKind.ChurchBell, WorldSceneRules.SecondsOf(WorldSceneKind.ChurchBell)).ShouldBeFalse();
+        WorldSceneRules.Replays(WorldSceneKind.LootBag, 0f).ShouldBeFalse();
+        WorldSceneRules.Replays(WorldSceneKind.None, 0f).ShouldBeFalse();
+    }
+
+    [Test]
     public void FlashingNeverExceedsThreePerSecondAndSteadiesWhenReduced()
     {
         float lastChange = -1f;
@@ -131,6 +140,22 @@ public class WorldSceneRulesTests(Node testScene) : TestClass(testScene)
             image.GetWidth().ShouldBeGreaterThan(4, key);
             HasInk(image).ShouldBeTrue(key);
         }
+    }
+
+    [Test]
+    public void TheLootersRunWhereNothingInFrontHidesThem()
+    {
+        WorldSceneRules.LooterRun([], 900f).ShouldBe((CityMap.LaneY - 14f, 1));
+
+        // A sign standing just in front of the first line moves them down into the road.
+        List<StreetProp> sign = [new StreetProp { Id = "street_name_sign", Position = new Vector2(980f, CityMap.LaneY - 10f), Seed = 1 }];
+        WorldSceneRules.HiddenSteps(sign, 900f, CityMap.LaneY - 14f, 1).ShouldBeGreaterThan(0);
+        (float y, int way) = WorldSceneRules.LooterRun(sign, 900f);
+        WorldSceneRules.HiddenSteps(sign, 900f, y, way).ShouldBe(0);
+
+        // A wall of trucks on every line to the right sends them the other way.
+        List<StreetProp> trucks = [.. Enumerable.Range(0, 4).Select(i => new StreetProp { Id = "truck", Position = new Vector2(1000f + (i * 90f), CityMap.LaneY + 30f), Seed = 1 })];
+        WorldSceneRules.LooterRun(trucks, 900f).Way.ShouldBe(-1);
     }
 
     private static bool HasInk(Image image)

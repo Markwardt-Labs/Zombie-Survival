@@ -331,10 +331,6 @@ public partial class GameWorld
     public SpecialActor? DebugPlaceFigure(int location)
         => placeActors.GetValueOrDefault(location);
 
-    /// <summary>Gets the figure of an extra resident the local player is in the room of, for automated runs.</summary>
-    public SpecialActor? DebugHandFigure(int npcKey)
-        => handActors.GetValueOrDefault(npcKey);
-
     /// <summary>Returns how many zombies live in or stand in a building, for automated runs.</summary>
     public int DebugZombiesIn(int building)
         => Zombies.Values.Count(z => z.HomeBuilding == building || City.Buildings[building].Rooms.Contains(z.Zone));

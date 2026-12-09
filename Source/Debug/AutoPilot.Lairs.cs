@@ -42,6 +42,11 @@ public partial class AutoPilot
             await LairArms(world, Fail);
         }
 
+        if (part is "all" or "more")
+        {
+            await LairMoreArms(world, Fail);
+        }
+
         GD.Print(fails == 0 ? "lairs: ok" : $"lairs: {fails} FAIL");
     }
 
@@ -206,6 +211,65 @@ public partial class AutoPilot
         }
 
         Shot("lairs_arms_street_idle");
+    }
+
+    // The manor gate pressed at by the dead (arms between its bars), and the back doors drawn as a patch of paving and as a patch of room wall, barricaded and hammered.
+    private async Task LairMoreArms(GameWorld world, Action<string> fail)
+    {
+        ManorGrounds manor = world.City.Manor;
+        world.DebugTeleport(manor.StreetZone, new Vector2(manor.StreetGateX - 110f, CityMap.LaneY + 30f));
+        await Wait(1.5);
+        for (int hit = 0; hit < 8; hit++)
+        {
+            world.BashGate(manor.StreetZone, 0f, new Vector2(manor.StreetGateX, CityMap.BaseY + 20f));
+            await Wait(0.2);
+        }
+
+        int reaching = GetTree().Root.FindChildren("*", "Node2D", true, false).Count(n => n is BarricadeArms { ReachingNow: true, Door.MaxHealth: > 1000f } && ((BarricadeArms)n).IsVisibleInTree());
+        GD.Print($"gate arms reaching={reaching}");
+        if (reaching == 0)
+        {
+            fail("the manor gate shows no arms while it is hammered");
+        }
+
+        Shot("lairs_arms_gate");
+        await Wait(2.4);
+
+        foreach (bool room in new[] { false, true })
+        {
+            GateInfo? back = world.City.Gates.FirstOrDefault(g => g.Kind == GateKind.BackDoor && g.HasDoor && world.City.Zones[g.ZoneId].IsRoom == room);
+            if (back == null)
+            {
+                GD.Print($"no back door in a {(room ? "room" : "street")}");
+                continue;
+            }
+
+            DoorState door = world.Door(back.DoorId);
+            door.Open = false;
+            while (door.AddBarricade())
+            {
+            }
+
+            ZoneInfo zone = world.City.Zones[back.ZoneId];
+            Vector2 arrival = zone.Arrival(back);
+            world.DebugTeleport(zone.Id, new Vector2(Math.Max(60f, arrival.X - 60f), arrival.Y));
+            await Wait(1.5);
+            for (int hit = 0; hit < 6; hit++)
+            {
+                world.BashDoor(back.DoorId, zone.Id, 0f, new Vector2(back.Position, arrival.Y));
+                await Wait(0.2);
+            }
+
+            BarricadeArms? arms = FindArms(world.EntityParent(zone.Id), door);
+            GD.Print($"back door room={room} zone={zone.Id} reaching={arms?.ReachingNow}");
+            if (arms == null || !arms.ReachingNow)
+            {
+                fail($"the back door of a {(room ? "room" : "street")} shows no arms while it is hammered");
+            }
+
+            Shot($"lairs_arms_back_{(room ? "room" : "street")}");
+            await Wait(2.4);
+        }
     }
 
     private BarricadeArms? FindArms(Node root, DoorState door)

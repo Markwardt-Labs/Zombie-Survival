@@ -66,9 +66,6 @@ public sealed partial class ModalPanel : Control
     /// <summary>Gets the scale the frame is drawn at inside the interface, between <see cref="MinimumScale"/> and one.</summary>
     public float FrameScale => frame.Scale.X;
 
-    /// <summary>Gets whether the content is taller than the room it has, so it scrolls.</summary>
-    public bool Scrolls => content != null && content.GetCombinedMinimumSize().Y > scroll.CustomMinimumSize.Y + 0.5f;
-
     /// <summary>Gets where the frame is drawn in the view, in base canvas units, after scaling.</summary>
     public Rect2 ShownRect
     {

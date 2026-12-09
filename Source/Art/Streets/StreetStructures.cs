@@ -136,14 +136,22 @@ internal static class StreetStructures
         Color[] paints = [StreetPalette.Hex(0xc03a4a), StreetPalette.Hex(0x3a9ac0), StreetPalette.Hex(0xd0c040), StreetPalette.Hex(0x58c070), StreetPalette.Hex(0xc050c0)];
         Color first = paints[seed % paints.Length];
         Color second = paints[(seed + 2) % paints.Length];
-        c.Line(10, 30, 18, 14, first, 3);
-        c.Line(18, 14, 26, 30, first, 3);
-        c.Line(13, 25, 23, 25, first, 2);
-        c.Ellipse(32, 14, 14, 16, second);
-        c.Ellipse(36, 18, 6, 8, StreetPalette.Concrete.Mid);
-        c.Line(50, 12, 62, 32, first.Shadowed(0.1f), 2);
-        c.Line(62, 12, 50, 32, second, 2);
-        c.Rect(8, 36, 40, 2, StreetPalette.Soot);
+        if (seed % 8 == 0)
+        {
+            c.Line(10, 30, 18, 14, first, 3);
+            c.Line(18, 14, 26, 30, first, 3);
+            c.Line(13, 25, 23, 25, first, 2);
+            c.Ellipse(32, 14, 14, 16, second);
+            c.Ellipse(36, 18, 6, 8, StreetPalette.Concrete.Mid);
+            c.Line(50, 12, 62, 32, first.Shadowed(0.1f), 2);
+            c.Line(62, 12, 50, 32, second, 2);
+            c.Rect(8, 36, 40, 2, StreetPalette.Soot);
+        }
+        else
+        {
+            StreetTags.Paint(c, seed % 8, first, second);
+        }
+
         for (int i = 0; i < 6; i++)
         {
             c.Rect(random.RandiRange(10, 60), random.RandiRange(32, gy - 4), 1, random.RandiRange(3, 8), (i % 2 == 0 ? first : second).WithAlpha(0.8f));

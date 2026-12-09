@@ -109,7 +109,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         Health = MaxHealth;
         AddChild(sprite);
         InitTells();
-        sprite.ShowZombie(kind, variant, kind switch { ZombieKind.Brute => 30, ZombieKind.Mauler => 27, ZombieKind.Rotter => 27, ZombieKind.Bloater => 32, ZombieKind.Crawler => 28, ZombieKind.Grinder => 38, ZombieKind.HiveMother => 44, ZombieKind.Warden => 34, ZombieKind.Juggernaut => 32, ZombieKind.Miasma => 30, ZombieKind.Swarmer => 18, ZombieKind.Soldier or ZombieKind.Revenant => 24, _ => 22 });
+        sprite.ShowZombie(kind, variant, kind switch { ZombieKind.Brute => 30, ZombieKind.Mauler => 27, ZombieKind.Rotter => 27, ZombieKind.Bloater => 32, ZombieKind.Crawler => 28, ZombieKind.Grinder => 38, ZombieKind.HiveMother => 44, ZombieKind.Warden => 34, ZombieKind.Juggernaut => 32, ZombieKind.Miasma => 30, ZombieKind.Swarmer => 18, ZombieKind.Soldier or ZombieKind.Revenant => 24, _ => 22 }, ZombieOutfits.StyleOf(id, kind));
         sprite.Modulate = ZombieRoster.Tint(kind) * world.Difficulty.ZombieTint;
         sprite.Hit += OnAttackHit;
         sprite.Phase = ZombieTellRules.PhaseOffset(id);
@@ -499,7 +499,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         }
         else
         {
-            world.PlaySound(Kind == ZombieKind.Lurker ? "lurkerrise" : "groan", Position, Zone);
+            world.PlaySound(SoundPicks.Voice(Kind), Position, Zone);
         }
     }
 
@@ -751,7 +751,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
             {
                 if (State == ZombieState.Wander && random.Chance(0.5f))
                 {
-                    world.PlaySound(Kind switch { ZombieKind.Prowler => "prowlsnarl", ZombieKind.Sludge => "sludgesquelch", ZombieKind.Mauler => "maulerroar", _ => "groan" }, Position, Zone);
+                    world.PlaySound(SoundPicks.Voice(Kind), Position, Zone);
                 }
 
                 world.OnZombieNotice(this);

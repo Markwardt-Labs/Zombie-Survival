@@ -98,6 +98,9 @@ public sealed partial class DialoguePanel : Control
             hint.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             hintWidth = hint.GetThemeFont("font").GetStringSize(hint.Text, HorizontalAlignment.Left, -1, hint.GetThemeFontSize("font_size")).X;
             header.AddChild(hint);
+
+            // Keeps the end of the hint off the stitched edge of the frame.
+            header.AddChild(new Control { CustomMinimumSize = new Vector2(1f, 0f), MouseFilter = MouseFilterEnum.Ignore });
         }
 
         column.AddChild(header);
@@ -123,9 +126,6 @@ public sealed partial class DialoguePanel : Control
 
     /// <summary>Gets how many characters of the words show.</summary>
     public int Shown => DialogueRules.CharsShown(text.Text.Length, typed, GameSettings.Current.DialogueSpeed);
-
-    /// <summary>Gets the index of the highlighted choice.</summary>
-    public int Highlight => highlight;
 
     /// <summary>Gets the frame, for audits.</summary>
     public Control Frame => frame;
@@ -225,7 +225,7 @@ public sealed partial class DialoguePanel : Control
 
         if (hint != null)
         {
-            float spare = text.CustomMinimumSize.X - name.GetMinimumSize().X - title.GetMinimumSize().X - 24f;
+            float spare = text.CustomMinimumSize.X - name.GetMinimumSize().X - title.GetMinimumSize().X - 31f;
             hint.Modulate = new Color(1f, 1f, 1f, spare >= hintWidth + 4f ? 1f : 0f);
         }
 
@@ -339,19 +339,21 @@ public sealed partial class DialoguePanel : Control
         line.AddThemeConstantOverride("separation", 5);
         row.AddChild(line);
         line.AddChild(option.IsMore ? PanelParts.Glyph("star", 14f) : PanelParts.Badge(index + 1, lit, option.Enabled));
-        VBoxContainer words = new() { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(40f, 0f) };
+        // A wrapping label measures its height at the width it has, which for a new one is its least width: it is given about the width it will get, or the box jumps for the frame before the containers lay it out.
+        float wide = Math.Max(40f, text.CustomMinimumSize.X - 60f - (option.Price.Count * 48f));
+        VBoxContainer words = new() { MouseFilter = MouseFilterEnum.Ignore, SizeFlagsHorizontal = SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(wide, 0f) };
         words.AddThemeConstantOverride("separation", 0);
         string label = option.IsMore ? $"More...  ({session.Page + 1} of {session.Pages})" : option.Display;
         Label choice = UiKit.Label(label, 12, option.IsMore ? MenuTheme.Muted : !option.Enabled ? MenuTheme.Faint : lit ? UiKit.Accent : UiKit.Text);
         choice.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         choice.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        choice.CustomMinimumSize = new Vector2(40f, 0f);
+        choice.CustomMinimumSize = new Vector2(wide, 0f);
         words.AddChild(choice);
         if (option.Reason != null && !option.Enabled)
         {
             Label reason = UiKit.Label(option.Reason, 9, MenuTheme.Faint);
             reason.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-            reason.CustomMinimumSize = new Vector2(40f, 0f);
+            reason.CustomMinimumSize = new Vector2(wide, 0f);
             words.AddChild(reason);
         }
 

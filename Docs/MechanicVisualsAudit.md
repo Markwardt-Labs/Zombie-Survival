@@ -22,9 +22,12 @@ Findings that cut across entries:
 - Round fourteen multiplayer parity (`char.peer.parity`): the tells of a player (conditions, weather, grip, breath, low flashlight), their one off pulses, the sounds of their deeds and blows, their footprints, step dust and cold breath all reach every peer; see `Docs/Components/Networking.md`.
 - Round fourteen bosses and zombie behaviour (`boss.*`, `zombie.idle`, `zombie.death.style`, `zombie.burning`, `zombie.gait`, `zombie.nest`): heavy blows are telegraphed through the figure, four new kinds (pitcher, bellringer, shroud, gnawer) each have their own silhouette, sound and tell, and idle, dying, burning and crowded zombies differ one from another; a crowd murmur bed follows the count of the dead nearby.
 - Round fifteen lairs and barricades (`boss.lairs`, `boss.gnawer.sites`, `boss.welder`, `boss.angler`, `boss.orderly`, `base.barricade.arms`, `zombie.huddle.peers`): lair props with a guard, buried gnawers by rubble, three district kinds, arms through pressed planks with wear stages and the fire huddle on every machine.
+- Round eighteen co-op parity (`event.cues.late`, `world.vehicles.fuel`): cue reactions still playing reach late arrivals, and a dry driver is on foot on every machine.
 - Round fifteen world polish (`world.facades.fifteenth`, `world.rooms.fifteenth`, `world.ground.fifteenth`, `world.sky.landmarks`): two wall details per district and five roof pieces, seventeen props for the thinnest rooms, four gutter and cordon ground marks, a suburban water tower on the skyline and posts under the hospital crosses; the grand hotel sign now clears its window row.
+- Round seventeen people and stories: ten street vignettes (`encounter.seventeenth`), four cues (`event.seventeenth`), a work station and wares at every special place (`places.station`), the asked and delivered state of survivor requests (`social.request.deliverable`), pinned notes of taken fetch jobs (`econ.job.wanted`) and a contact radio in the base (`base.radio.contact`).
 - Round fourteen music and menus (`audio.score`, `menu.backdrop`, `menu.endings`, `menu.flavour`, `menu.achievement.icons`, `char.creator.options`): a quiet adaptive score, five menu pictures and a painted title, four ending pictures, loading and death lines, an icon for every achievement and more character creator choices.
 - There is no hunger, thirst, fatigue or morale meter for the player, so nothing to draw; base survivors miss meals unseen.
+- Round eighteen variety (`variety.*`): district vehicle liveries and more plain vehicle and wreck looks, three cosmetic styles per ordinary zombie, more graffiti, billboard, mural, tree and bin looks, and eight designs of each wall decoration.
 
 Worst first (most conceptual today, most felt in play):
 
@@ -61,7 +64,7 @@ Concept 3:
 - Temperaments (`social.temperament`, Social, Visible, resolved): Early risers at work at dawn, owls awake at night, a loner apart from the group.
 - Raid warning (`base.raid.telegraph`, Base, Visible now): Torch lit raiders march along the skyline and wait in the lane at the edge of the view, the guards face them; with the horn.
 - Farm, craft, heal, engineer and cook roles (`base.survivors.roles`, Base, Visible now): Role props in hand (hoe, hammer, bandage, wrench, ladle).
-- Vehicle fuel (`world.vehicles.fuel`, World, Visible, resolved): Exhaust puff while driving that stops when fuel runs out. Now: A fuel can is burned unseen every 400 seconds.
+- Vehicle fuel (`world.vehicles.fuel`, World, Visible, resolved): A dash dial, a jerry can on the rear deck and a coughing, shuddering exhaust when nearly dry, drawn by peers too. Was: A fuel can burned unseen every 400 seconds.
 
 Concept 2:
 

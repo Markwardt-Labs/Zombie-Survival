@@ -10,9 +10,6 @@ public partial class GameWorld
 
     private float strangerTimer;
 
-    /// <summary>Gets how many strangers are out in the streets.</summary>
-    public int StrangerCount => strangers.Count;
-
     /// <summary>Returns the speaker of a stranger.</summary>
     public static DialogueSpeaker SpeakerOf(StrangerSpot spot)
         => new()

@@ -8,14 +8,25 @@ internal static class StreetVehicles
     public static void Sedan(PixelCanvas c, RandomNumberGenerator random, int seed, bool burned, StreetRamp? paintOverride = null, Action<PixelCanvas>? decorate = null)
     {
         int gy = c.Height - 2;
-        StreetRamp paint = burned ? StreetRamp.Hex(0x3c3638) : paintOverride ?? PaintFor(seed);
+        StreetRamp paint = burned ? StreetRamp.Hex(wreckPaints[Math.Abs(seed / 4) % wreckPaints.Length]) : paintOverride ?? PaintFor(seed);
+        bool crushed = burned && seed % 4 == 2;
         List<Vector2I> body = [new(2, 33), new(1, 26), new(3, 21), new(8, 20), new(26, 20), new(33, 7), new(35, 6), new(57, 6), new(60, 7), new(69, 20), new(84, 21), new(88, 24), new(90, 28), new(90, 33)];
+        if (crushed)
+        {
+            body = [new(2, 33), new(1, 26), new(3, 21), new(8, 20), new(26, 20), new(33, 12), new(40, 10), new(46, 14), new(52, 11), new(62, 13), new(69, 20), new(84, 21), new(88, 24), new(90, 28), new(90, 33)];
+        }
+
         c.Polygon(body, paint.Mid);
         Shade(c, paint, 6, 33, 30);
         List<Vector2I> rearWindow = [new(31, 19), new(35, 8), new(44, 8), new(44, 19)];
         List<Vector2I> frontWindow = [new(47, 19), new(47, 8), new(56, 8), new(59, 9), new(66, 19)];
         bool openDoor = !burned && seed % 3 == 0;
-        if (burned)
+        if (crushed)
+        {
+            c.Polygon([new(33, 19), new(36, 13), new(44, 14), new(44, 19)], StreetPalette.Soot);
+            c.Polygon([new(47, 19), new(48, 15), new(60, 15), new(66, 19)], StreetPalette.Soot);
+        }
+        else if (burned)
         {
             Hollow(c, rearWindow, random);
             Hollow(c, frontWindow, random);
@@ -33,8 +44,11 @@ internal static class StreetVehicles
             }
         }
 
-        c.Rect(45, 7, 2, 12, paint.Dark);
-        c.Rect(44, 7, 1, 12, paint.Deep);
+        if (!crushed)
+        {
+            c.Rect(45, 7, 2, 12, paint.Dark);
+            c.Rect(44, 7, 1, 12, paint.Deep);
+        }
         if (!openDoor)
         {
             c.Rect(66, 21, 1, 10, paint.Deep);
@@ -60,13 +74,37 @@ internal static class StreetVehicles
         else
         {
             Burn(c, random, 3, 6, 89, 33);
-            StreetPaint.Stroke(c, 68, 20, 86, 8, 3, StreetRamp.Of(paint.Mid.Shadowed(0.15f)));
-            StreetPaint.Stroke(c, 70, 22, 86, 11, 2, StreetPalette.IronDark);
+            if (seed % 4 == 1)
+            {
+                Unburnt(c, paint, PaintFor(seed / 3));
+            }
+
+            if (seed % 4 != 2)
+            {
+                StreetPaint.Stroke(c, 68, 20, 86, 8, 3, StreetRamp.Of(paint.Mid.Shadowed(0.15f)));
+                StreetPaint.Stroke(c, 70, 22, 86, 11, 2, StreetPalette.IronDark);
+            }
+
+            if (seed % 4 == 3)
+            {
+                // The front wheel is gone and the hub rests on a block.
+                c.Rect(62, 29, 18, 5, StreetPalette.Soot);
+                StreetPaint.Slab(c, 64, gy - 6, 12, 7, StreetPalette.Concrete);
+            }
         }
 
         bool flat = seed % 5 == 2 || burned;
         Wheel(c, 20, gy, 7, flat && !burned, burned, paint, 33);
-        Wheel(c, 70, gy, 7, seed % 5 == 3, burned, paint, 33);
+        if (!burned || seed % 4 != 3)
+        {
+            Wheel(c, 70, gy, 7, seed % 5 == 3, burned, paint, 33);
+        }
+
+        if (!burned && paintOverride == null)
+        {
+            Extras(c, seed, openDoor);
+        }
+
         decorate?.Invoke(c);
         c.Outline(StreetPalette.Outline);
     }
@@ -74,7 +112,8 @@ internal static class StreetVehicles
     public static void Van(PixelCanvas c, RandomNumberGenerator random, int seed, StreetRamp? paintOverride = null, Action<PixelCanvas>? decorate = null)
     {
         int gy = c.Height - 2;
-        StreetRamp paint = paintOverride ?? (seed % 4) switch { 0 => StreetRamp.Hex(0xb4b0a4), 1 => StreetRamp.Hex(0x4a6a8a), 2 => StreetRamp.Hex(0x8a3a34), _ => StreetRamp.Hex(0xb89a40) };
+        StreetRamp paint = paintOverride ?? StreetRamp.Hex(vanPaints[Math.Abs(seed) % vanPaints.Length]);
+        int trim = paintOverride == null ? Math.Abs(seed) % 5 : 0;
         List<Vector2I> body = [new(2, 45), new(2, 8), new(5, 5), new(78, 5), new(94, 22), new(100, 26), new(102, 31), new(102, 45)];
         c.Polygon(body, paint.Mid);
         Shade(c, paint, 5, 45, 40);
@@ -95,14 +134,43 @@ internal static class StreetVehicles
         c.Rect(8, 8, 1, 36, paint.Dark);
         c.Rect(41, 8, 1, 36, paint.Light);
         c.Rect(15, 8, 1, 36, paint.Light);
-        StreetRamp stripe = StreetRamp.Hex(0x9a3a34);
-        c.Rect(3, 27, 60, 4, stripe.Mid);
-        c.Rect(3, 27, 60, 1, stripe.Light);
-        c.Rect(3, 30, 60, 1, stripe.Dark);
+        StreetRamp stripe = StreetRamp.Hex(stripePaints[Math.Abs(seed / 2) % stripePaints.Length]);
+        if (trim is 0 or 3)
+        {
+            c.Rect(3, 27, 60, 4, stripe.Mid);
+            c.Rect(3, 27, 60, 1, stripe.Light);
+            c.Rect(3, 30, 60, 1, stripe.Dark);
+        }
+        else if (trim == 1)
+        {
+            c.Rect(3, 25, 60, 2, stripe.Mid);
+            c.Rect(3, 30, 60, 2, stripe.Light);
+        }
+        else if (trim == 2)
+        {
+            c.Rect(3, 31, 60, 12, paint.Dark);
+            c.Rect(3, 31, 60, 1, stripe.Light);
+        }
+
         for (int x = 18; x < 58; x += 5)
         {
-            c.Rect(x, 15, random.RandiRange(2, 4), 6, Color.FromHtml("d8d0c0"));
-            c.Rect(x, 22, 3, 1, Color.FromHtml("c0b8a4"));
+            int block = random.RandiRange(2, 4);
+            if (trim == 0)
+            {
+                c.Rect(x, 15, block, 6, Color.FromHtml("d8d0c0"));
+                c.Rect(x, 22, 3, 1, Color.FromHtml("c0b8a4"));
+            }
+        }
+
+        if (trim == 3)
+        {
+            VehicleExtras.Ladder(c, 10, 1, 54);
+        }
+        else if (trim == 4)
+        {
+            VehicleExtras.Plywood(c, 18, 13, 20, 13);
+            c.Rect(44, 12, 16, 28, StreetPalette.Hex(0x8c8c8a));
+            c.Rect(44, 12, 16, 1, StreetPalette.Hex(0xacacaa));
         }
 
         c.Rect(46, 36, 3, 1, paint.Glint);
@@ -115,17 +183,21 @@ internal static class StreetVehicles
         StreetPaint.Slab(c, 98, 38, 6, 7, StreetPalette.Iron);
         c.Rect(100, 33, 2, 5, StreetPalette.Soot);
         Wear(c, random, seed, paint, 3, 8, 100, 45);
+        if (paintOverride == null && seed % 6 == 5)
+        {
+            VehicleExtras.SprayCross(c, 28, 33, StreetPalette.Hex(0xc87028));
+        }
         Wheel(c, 22, gy, 8, seed % 4 == 1, false, paint, 45);
         Wheel(c, 82, gy, 8, false, false, paint, 45);
         decorate?.Invoke(c);
         c.Outline(StreetPalette.Outline);
     }
 
-    public static void Truck(PixelCanvas c, RandomNumberGenerator random, int seed)
+    public static void Truck(PixelCanvas c, RandomNumberGenerator random, int seed, StreetRamp? boxOverride = null, StreetRamp? cabOverride = null, Action<PixelCanvas>? load = null)
     {
         int gy = c.Height - 2;
-        StreetRamp cab = PaintFor(seed + 1);
-        StreetRamp box = (seed % 3) switch { 0 => StreetRamp.Hex(0xb0aca0), 1 => StreetRamp.Hex(0x6a7a8a), _ => StreetRamp.Hex(0x9a8a6a) };
+        StreetRamp cab = cabOverride ?? PaintFor(seed + 1);
+        StreetRamp box = boxOverride ?? StreetRamp.Hex(boxPaints[Math.Abs(seed) % boxPaints.Length]);
         c.Rect(2, 4, 86, 46, box.Mid);
         c.Rect(2, 4, 86, 1, box.Light);
         c.Rect(2, 4, 1, 46, box.Light);
@@ -139,18 +211,15 @@ internal static class StreetVehicles
 
         c.Rect(2, 8, 86, 1, box.Dark);
         c.Rect(2, 44, 86, 1, box.Deep);
-        StreetRamp band = StreetRamp.Hex(0x2e5a56);
-        c.Rect(2, 26, 86, 7, band.Mid);
-        c.Rect(2, 26, 86, 1, band.Light);
-        c.Rect(2, 32, 86, 1, band.Dark);
-        for (int x = 10; x < 70; x += 9)
+        if (load == null)
         {
-            c.Rect(x, 28, random.RandiRange(3, 6), 3, Color.FromHtml("d8d0c0"));
+            BoxArt(c, random, seed, box);
+        }
+        else
+        {
+            load(c);
         }
 
-        c.Rect(60, 12, 20, 8, Color.FromHtml("c4bca8"));
-        c.Rect(62, 14, 16, 1, band.Dark);
-        c.Rect(62, 17, 12, 1, band.Dark);
         StreetPaint.Slab(c, 2, 50, 124, 4, StreetPalette.IronDark);
         StreetPaint.HCyl(c, 56, 52, 22, 7, StreetPalette.Steel);
         c.Rect(60, 53, 1, 5, StreetPalette.Iron.Deep);
@@ -185,6 +254,120 @@ internal static class StreetVehicles
         Wheel(c, 46, gy, 9, seed % 4 == 3, false, box, 50);
         Wheel(c, 106, gy, 9, seed % 4 == 0, false, cab, 50);
         c.Outline(StreetPalette.Outline);
+    }
+
+    private static readonly int[] vanPaints = [0xb4b0a4, 0x4a6a8a, 0x8a3a34, 0xb89a40, 0x4a6e4a, 0x6c6e76, 0x2e3a52, 0x9a6030, 0xc8c4b8, 0x3e7478, 0x7a4a5a, 0x8a8660];
+
+    private static readonly int[] stripePaints = [0x9a3a34, 0x2e5a86, 0xc08a30, 0x3a6a46, 0x40404c, 0xd0c8b0];
+
+    private static readonly int[] boxPaints = [0xb0aca0, 0x6a7a8a, 0x9a8a6a, 0x8a4a3a, 0x4a6a58, 0xc8c4b4, 0x44506a, 0xa8863c, 0x6e6a70, 0x7a8a6a, 0x9a6a46, 0x5a7a96];
+
+    private static readonly int[] bandPaints = [0x2e5a56, 0x8a3a34, 0x2e4a7a, 0xc08a30, 0x3e3e4a, 0x4a7040];
+
+    private static readonly int[] wreckPaints = [0x3c3638, 0x5a3e32, 0x54565a];
+
+    // The side of a plain box: a band with a sign, a stripe of chevrons, a round badge or a tarp patched over a tear.
+    private static void BoxArt(PixelCanvas c, RandomNumberGenerator random, int seed, StreetRamp box)
+    {
+        StreetRamp band = StreetRamp.Hex(bandPaints[Math.Abs(seed / 2) % bandPaints.Length]);
+        switch (Math.Abs(seed) % 4)
+        {
+            case 0:
+                c.Rect(2, 26, 86, 7, band.Mid);
+                c.Rect(2, 26, 86, 1, band.Light);
+                c.Rect(2, 32, 86, 1, band.Dark);
+                for (int x = 10; x < 70; x += 9)
+                {
+                    c.Rect(x, 28, random.RandiRange(3, 6), 3, Color.FromHtml("d8d0c0"));
+                }
+
+                c.Rect(60, 12, 20, 8, Color.FromHtml("c4bca8"));
+                c.Rect(62, 14, 16, 1, band.Dark);
+                c.Rect(62, 17, 12, 1, band.Dark);
+                break;
+            case 1:
+                c.Polygon([new(2, 40), new(30, 20), new(88, 20), new(88, 28), new(33, 28), new(8, 46), new(2, 46)], band.Mid);
+                c.Line(2, 40, 30, 20, band.Light, 1);
+                c.Line(30, 20, 87, 20, band.Light, 1);
+                break;
+            case 2:
+                c.Rect(2, 38, 86, 4, band.Mid);
+                c.Ellipse(30, 10, 28, 28, band.Mid);
+                c.Ellipse(33, 13, 22, 22, box.Light);
+                c.Polygon([new(44, 15), new(52, 31), new(36, 31)], band.Dark);
+                break;
+            default:
+                StreetRamp tarp = StreetRamp.Hex(0x4a6070);
+                c.Polygon([new(40, 10), new(70, 12), new(68, 38), new(42, 34)], tarp.Mid);
+                c.Line(40, 10, 70, 12, tarp.Light, 2);
+                c.Line(46, 11, 48, 34, tarp.Dark, 1);
+                c.Line(60, 12, 58, 36, tarp.Dark, 1);
+                c.Rect(2, 22, 36, 3, band.Mid);
+                break;
+        }
+    }
+
+    // Things a family strapped to the car, or what was done to it since.
+    private static void Extras(PixelCanvas c, int seed, bool openDoor)
+    {
+        switch (Math.Abs(seed) % 12)
+        {
+            case 6:
+                VehicleExtras.RoofRack(c, 36, 22);
+                VehicleExtras.Luggage(c, 37);
+                break;
+            case 7:
+                c.Rect(32, 21, 13, 10, StreetPalette.Hex(0x8c8c8a));
+                c.Rect(32, 21, 13, 1, StreetPalette.Hex(0xacacaa));
+                break;
+            case 8:
+                VehicleExtras.SprayCross(c, 18, 22, StreetPalette.Hex(0xd07a28));
+                break;
+            case 9:
+                VehicleExtras.TapedPlastic(c, 33, 10, 11, 9);
+                break;
+            case 10:
+                c.Rect(4, 25, 84, 5, StreetPalette.Hex(0xc4bca4));
+                c.Rect(4, 25, 84, 1, StreetPalette.Hex(0xdcd4bc));
+                if (openDoor)
+                {
+                    c.Rect(48, 25, 18, 5, StreetPalette.Soot);
+                }
+
+                break;
+            case 11:
+                VehicleExtras.RoofRack(c, 34, 28);
+                VehicleExtras.Mattress(c, 28, 40);
+                break;
+        }
+    }
+
+    // The back half a fire never reached keeps its old paint.
+    private static void Unburnt(PixelCanvas c, StreetRamp burnt, StreetRamp paint)
+    {
+        for (int y = 0; y < c.Height; y++)
+        {
+            for (int x = 0; x < 38 + (y / 3); x++)
+            {
+                Color at = c.Get(x, y);
+                if (at == burnt.Mid)
+                {
+                    c.Put(x, y, paint.Mid);
+                }
+                else if (at == burnt.Light || at == burnt.Glint)
+                {
+                    c.Put(x, y, paint.Light);
+                }
+                else if (at == burnt.Dark)
+                {
+                    c.Put(x, y, paint.Dark);
+                }
+                else if (at == burnt.Deep)
+                {
+                    c.Put(x, y, paint.Deep);
+                }
+            }
+        }
     }
 
     private static StreetRamp PaintFor(int seed)

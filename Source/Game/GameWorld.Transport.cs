@@ -12,7 +12,10 @@ public partial class GameWorld
 
     private float exhaustTimer;
 
-    private bool wasFueled = true;
+    // The players whose car was last seen with something to burn, so the cough of running dry shows once on every machine.
+    private readonly HashSet<int> fueled = [];
+
+    private long lastCough;
 
     /// <summary>Returns the ride a zone gives now: a handcar in the subway with the Handcar Line built, a boat in the large sewers with the Boatyard built, the vehicle on the streets of the suburbs and midtown with the Vehicle Bay built. It does not know about fuel.</summary>
     public RideKind RideAt(int zone)
@@ -52,6 +55,11 @@ public partial class GameWorld
             if (player.IsLocal)
             {
                 ride = DriveLocal(ride, dt);
+                player.SetFuel(FuelGauge.Stage(fuelLeft), HasSpareFuel());
+            }
+            else
+            {
+                ride = FuelGauge.Shown(ride, player.FuelStage, player.SpareFuel);
             }
 
             ShowExhaust(player, ride, puff);
@@ -66,7 +74,12 @@ public partial class GameWorld
 
         foreach (PartyActor member in partyActors.Values)
         {
-            member.SetRide(RideAt(member.Zone));
+            // A party shares the tank of whoever leads it.
+            PlayerActor? leader = PartyLeader(member.Leader);
+            int stage = leader?.FuelStage ?? FuelGauge.MaxStage;
+            bool spare = leader?.SpareFuel ?? false;
+            member.SetRide(FuelGauge.Shown(RideAt(member.Zone), stage, spare));
+            member.SetFuel(stage, spare);
             member.LightRide(Lighting, City.Zones[member.Zone].Kind == ZoneKind.Tunnel);
         }
 
@@ -76,26 +89,49 @@ public partial class GameWorld
     // A vehicle with fuel in the tank coughs a puff of exhaust behind it while it moves; the puffs stop when the fuel runs out, with one last dark cough.
     private void ShowExhaust(PlayerActor player, RideKind ride, bool puff)
     {
-        if (player.IsLocal)
+        bool dry = player.IsLocal ? !carFueled : FuelGauge.Dry(player.FuelStage, player.SpareFuel);
+        if (!dry && VehicleRules.BurnsFuel(ride))
         {
-            if (wasFueled && !carFueled && VehicleRules.BurnsFuel(RideAt(player.Zone)))
+            fueled.Add(player.PeerId);
+        }
+        else if (dry && fueled.Remove(player.PeerId) && VehicleRules.BurnsFuel(RideAt(player.Zone)))
+        {
+            for (int i = 0; i < 3; i++)
             {
-                for (int i = 0; i < 3; i++)
-                {
-                    SpawnFxLocal(player.Zone, player.Position + new Vector2((player.FacingRight ? -1f : 1f) * (18f + (i * 5f)), -8f - (i * 3f)), FxKind.Puff);
-                }
-
-                player.Pulse(TellPulse.GaveUp);
+                SpawnFxLocal(player.Zone, player.Position + new Vector2((player.FacingRight ? -1f : 1f) * (18f + (i * 5f)), -8f - (i * 3f)), FxKind.Puff);
             }
 
-            wasFueled = carFueled;
+            if (player.IsLocal)
+            {
+                player.Pulse(TellPulse.GaveUp);
+            }
         }
 
-        if (puff && VehicleRules.BurnsFuel(ride) && player.Zone == Local.Zone && player.Clip is AnimClip.Walk or AnimClip.Run)
+        if (!VehicleRules.BurnsFuel(ride) || player.Zone != Local.Zone || player.Clip is not (AnimClip.Walk or AnimClip.Run))
         {
-            SpawnFxLocal(player.Zone, player.Position + new Vector2(player.FacingRight ? -20f : 20f, -6f), FxKind.Puff);
+            return;
+        }
+
+        Vector2 pipe = player.Position + new Vector2(player.FacingRight ? -20f : 20f, -6f);
+        if (player.Sputtering)
+        {
+            // A nearly empty tank coughs dark puffs in uneven bursts instead of the steady grey ones.
+            long tick = (long)(Time.GetTicksMsec() / 200UL);
+            if (tick != lastCough && FuelGauge.CoughAt(tick))
+            {
+                SpawnFxLocal(player.Zone, pipe, FxKind.Soot);
+            }
+
+            lastCough = tick;
+        }
+        else if (puff)
+        {
+            SpawnFxLocal(player.Zone, pipe, FxKind.Puff);
         }
     }
+
+    private bool HasSpareFuel()
+        => Array.Exists(Local.Bag.Slots, s => s != null && s.Id == "fuel");
 
     /// <summary>Burns fuel for the local player while driving and drops the ride when the bag has none.</summary>
     private RideKind DriveLocal(RideKind ride, float dt)

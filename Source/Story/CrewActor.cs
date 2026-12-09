@@ -105,6 +105,7 @@ public sealed partial class CrewActor : Node2D
         if (link.Follow(dt))
         {
             HideTool(link.Dead);
+            HideDeliverable(link.Dead);
             return;
         }
 
@@ -114,6 +115,7 @@ public sealed partial class CrewActor : Node2D
         }
 
         UpdateRequestSpeech(dt);
+        UpdateDeliverable(dt);
         UpdateWork(dt);
         idle.Update(dt, Pose != CrewPose.Stand || actionLeft > 0f || RoutinePlan.IsWork(Activity) || mood != CrewMood.Plain || SocialStanceRules.Sits(Activity) || Activity is RoutineActivity.Eating or RoutineActivity.Sleeping);
         if (actionLeft > 0f)

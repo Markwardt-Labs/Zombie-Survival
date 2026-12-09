@@ -3,6 +3,10 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Benches, hydrants, bins, boxes and shelters.</summary>
 internal static class StreetFurniture
 {
+    private static readonly int[] canPaints = [0x586a60, 0x6a6c74, 0x586a60, 0x3a527a, 0x2e2e36, 0x7a5a42];
+
+    private static readonly int[] dumpsterPaints = [0x3e5c4c, 0x3e4a64, 0x6a4034, 0x4c5054, 0x8a6a28, 0x34605e];
+
     public static void Bench(PixelCanvas c, RandomNumberGenerator random)
     {
         int gy = c.Height - 2;
@@ -75,7 +79,7 @@ internal static class StreetFurniture
     public static void TrashCan(PixelCanvas c, RandomNumberGenerator random, int seed)
     {
         int gy = c.Height - 2;
-        StreetRamp metal = seed % 2 == 0 ? StreetRamp.Hex(0x586a60) : StreetRamp.Hex(0x6a6c74);
+        StreetRamp metal = StreetRamp.Hex(canPaints[Math.Abs(seed) % canPaints.Length]);
         bool tipped = seed % 3 == 0;
         for (int y = 7; y <= gy; y++)
         {
@@ -118,7 +122,7 @@ internal static class StreetFurniture
     public static void Dumpster(PixelCanvas c, RandomNumberGenerator random, int seed)
     {
         int gy = c.Height - 2;
-        StreetRamp body = seed % 2 == 0 ? StreetRamp.Hex(0x3e5c4c) : StreetRamp.Hex(0x3e4a64);
+        StreetRamp body = StreetRamp.Hex(dumpsterPaints[Math.Abs(seed) % dumpsterPaints.Length]);
         StreetRamp bag = StreetRamp.Hex(0x30343e);
         StreetPaint.Slab(c, 4, 1, 48, 8, StreetRamp.Of(body.Mid.Shadowed(0.2f)));
         for (int x = 8; x < 50; x += 8)
@@ -158,6 +162,21 @@ internal static class StreetFurniture
         for (int i = 0; i < 4; i++)
         {
             c.Rect(8 + (i * 3), 18 + (i % 2), 2, 1, Color.FromHtml("d8d0c0"));
+        }
+
+        if (seed % 6 == 3)
+        {
+            StreetPaint.Slab(c, 1, 9, 54, 5, StreetRamp.Of(body.Mid.Shadowed(0.1f)));
+        }
+        else if (seed % 6 == 4)
+        {
+            c.Line(31, 20, 39, 29, StreetPalette.Hex(0xd07a28), 2);
+            c.Line(39, 20, 31, 29, StreetPalette.Hex(0xd07a28), 2);
+        }
+        else if (seed % 6 == 5)
+        {
+            c.Ellipse(8, 18, 11, 11, StreetPalette.Hex(0xc8c0a8));
+            c.Ellipse(11, 21, 5, 5, body.Mid);
         }
 
         StreetPaint.Disc(c, 6, gy - 5, 7, 7, StreetPalette.Rubber);

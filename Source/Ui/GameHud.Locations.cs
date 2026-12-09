@@ -10,6 +10,7 @@ public partial class GameHud
     {
         topRight.AddChild(compass);
         compassLabel.Size = new Vector2(154, 14);
+        Outline(compassLabel);
         topRight.AddChild(compassLabel);
         StackRightColumn();
     }

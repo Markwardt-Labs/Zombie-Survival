@@ -9,6 +9,13 @@ public static class MenuScenes
     /// <summary>The pictures an ending picks from.</summary>
     public static readonly SceneKind[] Endings = [SceneKind.DawnBase, SceneKind.BeaconLit, SceneKind.EmptyStreet, SceneKind.Candles];
 
+    /// <summary>The pictures the loading screen picks from: views of the city that tell nothing of what waits in it.</summary>
+    public static readonly SceneKind[] Loading = [SceneKind.Rooftop, SceneKind.Harbour, SceneKind.Overpass, SceneKind.LitWindow];
+
+    /// <summary>Picks the picture of a loading screen from a seed.</summary>
+    public static SceneKind PickLoading(int seed)
+        => Loading[SeededRandom.From(seed, 7703).Int(0, Loading.Length)];
+
     /// <summary>Picks the picture behind the menu from the hour of the clock and a seed: the base is mostly seen after dark, the rooftop and the harbour at the turn of the day and the street and the rain at any hour.</summary>
     public static SceneKind Pick(float hour, int seed)
     {

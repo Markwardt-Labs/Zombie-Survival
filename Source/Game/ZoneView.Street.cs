@@ -146,7 +146,7 @@ public sealed partial class ZoneView
         {
             if (StreetChunking.IndexOf(prop.Position.X, zone.Width) == index)
             {
-                ArtLibrary.PrepareStreetProp(prop.Id, prop.Seed);
+                ArtLibrary.PrepareStreetPropIn(prop.Id, prop.Seed, zone.District);
                 ArtLibrary.PrepareShadow(Math.Max(10, StreetPropCatalog.Get(prop.Id).FootWidth));
             }
         }
@@ -286,7 +286,7 @@ public sealed partial class ZoneView
         foreach ((StreetProp prop, int propIndex) in Zone.StreetProps.Select((p, i) => (p, i)).Where(t => Inside(t.p.Position.X)))
         {
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
-            Sprite2D propSprite = AddShadowed(ArtLibrary.StreetProp(prop.Id, prop.Seed), prop.Position, def.FootWidth, prop.Flip, items);
+            Sprite2D propSprite = AddShadowed(ArtLibrary.StreetPropIn(prop.Id, prop.Seed, Zone.District), prop.Position, def.FootWidth, prop.Flip, items);
             RegisterStreetContainer(propIndex, prop, propSprite, chunk);
             if (WeatherRules.SwaysInWind(prop.Id) && propSprite.GetParent() is Node2D holder)
             {

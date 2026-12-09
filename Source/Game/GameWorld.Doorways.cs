@@ -179,7 +179,7 @@ public partial class GameWorld
         }
 
         RequestDoor(doorId, action);
-        PlayOwn(action == DoorAction.Close ? "door_shut" : "door");
+        PlayOwn(action == DoorAction.Close ? "door_shut" : DoorwaySound(Local.Zone, doorId));
         if (ambienceRandom.Range(0f, 1f) < 0.4f)
         {
             PlayOwn(ambienceRandom.Range(0f, 1f) < 0.5f ? "creak_a" : "creak_b", 0.5f);

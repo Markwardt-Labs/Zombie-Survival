@@ -104,6 +104,9 @@ public sealed partial class RoomWindow : Node2D
 
         light.Color = tint;
         light.Energy = info.Strength * cycle.OutsideLevel * 1.05f;
+
+        // A window with nothing to pour in is switched off, so it does not use up one of the few lights a surface can take.
+        light.Visible = light.Energy > 0.01f;
         if (shaft != null)
         {
             float sun = Math.Clamp((cycle.Daylight - 0.25f) / 0.75f, 0f, 1f);

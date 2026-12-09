@@ -59,7 +59,7 @@ public static partial class WorldCues
 
     /// <summary>Returns the cue of an event kind, or null when it is not a noise cue.</summary>
     public static WorldCue? Of(WorldEventKind kind)
-        => All.FirstOrDefault(c => c.Kind == kind) ?? Seventh.FirstOrDefault(c => c.Kind == kind) ?? Ninth.FirstOrDefault(c => c.Kind == kind) ?? Tenth.FirstOrDefault(c => c.Kind == kind) ?? Twelfth.FirstOrDefault(c => c.Kind == kind);
+        => All.FirstOrDefault(c => c.Kind == kind) ?? Seventh.FirstOrDefault(c => c.Kind == kind) ?? Ninth.FirstOrDefault(c => c.Kind == kind) ?? Tenth.FirstOrDefault(c => c.Kind == kind) ?? Twelfth.FirstOrDefault(c => c.Kind == kind) ?? Round17.FirstOrDefault(c => c.Kind == kind);
 
     /// <summary>Returns whether a kind is one of the noise cues of the ninth wave.</summary>
     public static bool IsNinth(WorldEventKind kind)

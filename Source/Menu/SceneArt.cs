@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Paints the pictures behind the main menu and at the end of the game through <see cref="PixelCanvas"/>, 640 by 360 pixels each, from a seed. Painting touches no node, so it runs on a worker.</summary>
-public static class SceneArt
+public static partial class SceneArt
 {
     /// <summary>The width of every picture.</summary>
     public static readonly int Width = 640;
@@ -23,6 +23,8 @@ public static class SceneArt
             SceneKind.BeaconLit => Beacon(c, random),
             SceneKind.EmptyStreet => EmptyStreet(c, random),
             SceneKind.Candles => Candles(c, random),
+            SceneKind.Overpass => Overpass(c, random),
+            SceneKind.LitWindow => LitWindow(c, random),
             _ => new SceneLife([], [], 0, false),
         };
         return (c, life);

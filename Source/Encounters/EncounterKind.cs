@@ -208,4 +208,34 @@ public enum EncounterKind : byte
 
     /// <summary>A memorial wall of photographs with a mourner.</summary>
     MemorialWall = 81,
+
+    /// <summary>A field triage tent whose nurse needs medicine, with a supply crate at the back.</summary>
+    TriageTent = 82,
+
+    /// <summary>A basket on a rope under a high window that is hauled up with a gift and comes back with a return.</summary>
+    RopeBasket = 83,
+
+    /// <summary>A drinks machine that takes scrap in the slot or the butt of a weapon on the glass.</summary>
+    VendingMachine = 84,
+
+    /// <summary>A family car with its hood up on the road: siphon it or push it clear.</summary>
+    StalledCar = 85,
+
+    /// <summary>A pigeon coop on a handcart: feed the birds or take the eggs.</summary>
+    PigeonLoft = 86,
+
+    /// <summary>A tarp that funnels rain into three jugs with a boy guarding them.</summary>
+    RainCatcher = 87,
+
+    /// <summary>A bicycle on a stand that charges a battery crate in two long spells.</summary>
+    PedalCharger = 88,
+
+    /// <summary>A ferryman at a flooded landing who casts off with his skiff for a can of fuel.</summary>
+    FerryDock = 89,
+
+    /// <summary>A decontamination arch whose nozzles spray once the worker has been paid with water.</summary>
+    DisinfectionArch = 90,
+
+    /// <summary>A postman's handcart of undelivered mail: take the letters to deliver or tear open the parcels.</summary>
+    PostalCart = 91,
 }

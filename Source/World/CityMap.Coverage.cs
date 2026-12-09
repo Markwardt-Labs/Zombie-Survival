@@ -12,19 +12,23 @@ public sealed partial class CityMap
     private void ApplyCoverage()
     {
         List<EncounterPlan> before;
+        List<EncounterPlan> held = [];
         using (StartupTrace.Begin("Coverage.Plan(before)"))
         {
-            before = EncounterPlanner.Plan(this);
+            before = EncounterPlanner.Plan(this, held);
         }
 
         PlannedEncounters = before;
+
+        // The ground of an encounter a vignette replaced stays as free as that of the vignette.
+        held.AddRange(before);
         List<ZoneInfo> streets = [.. Zones.Where(z => z.Kind == ZoneKind.Street)];
         Dictionary<int, (List<StreetProp> Props, List<Rect2> Blockers, List<string> Pieces, List<ContainerInfo> Containers)> snapshots = streets.ToDictionary(z => z.Id, z => (new List<StreetProp>(z.StreetProps), new List<Rect2>(z.Blockers), new List<string>(z.SetPieces), new List<ContainerInfo>(z.Containers)));
         using (StartupTrace.Begin("Coverage.Cover"))
         {
             foreach (ZoneInfo street in streets)
             {
-                Cover(street, streets, before, StreetSetPieces.CoverageReserve);
+                Cover(street, streets, held, StreetSetPieces.CoverageReserve);
             }
         }
 
@@ -52,14 +56,14 @@ public sealed partial class CityMap
                 Restore(street, snapshots[street.Id]);
                 if (reserve > 0f)
                 {
-                    Cover(street, streets, before, reserve);
+                    Cover(street, streets, held, reserve);
                 }
             }
         }
 
         using (StartupTrace.Begin("Coverage.Rescue"))
         {
-            Rescue(streets, before);
+            Rescue(streets, before, held);
         }
 
         using (StartupTrace.Begin("Coverage.KeepReachable"))
@@ -75,7 +79,7 @@ public sealed partial class CityMap
     }
 
     // A prop with a frontage rule that still stands in no street of its district (a playground at the school) is tried once more with the loose junk of a street swept off its spot, all at once and kept only for the streets whose encounters stay as planned.
-    private void Rescue(List<ZoneInfo> streets, List<EncounterPlan> before)
+    private void Rescue(List<ZoneInfo> streets, List<EncounterPlan> before, List<EncounterPlan> held)
     {
         Dictionary<int, (List<StreetProp> Props, List<Rect2> Blockers, List<string> Pieces, List<ContainerInfo> Containers)> snapshots = [];
         bool rescued = false;
@@ -88,7 +92,7 @@ public sealed partial class CityMap
                 {
                     snapshots.TryAdd(street.Id, (new(street.StreetProps), new(street.Blockers), new(street.SetPieces), new(street.Containers)));
                     float limit = street.Id == 0 ? Manor.SpanX0 - 40 : street.Width;
-                    IReadOnlyList<(float X0, float X1)> reserved = StreetSetPieces.CoverageReserved(before.Where(p => p.Zone == street.Id), StreetSetPieces.CoverageReserve);
+                    IReadOnlyList<(float X0, float X1)> reserved = StreetSetPieces.CoverageReserved(held.Where(p => p.Zone == street.Id), StreetSetPieces.CoverageReserve);
                     if (StreetSetPieces.RescueCoverage(street, id, SeededRandom.From(Seed, 7001, street.Id), KeepClear(street), limit, reserved))
                     {
                         rescued = true;
@@ -132,7 +136,7 @@ public sealed partial class CityMap
         {
             NavGrid grid = new(street);
             Vector2[] anchors = [.. street.Gates.Where(g => g.Side.IsHorizontalEdge).Select(street.Arrival)];
-            ContainerInfo? stuck = street.Containers.FirstOrDefault(c => !street.CanStand(c.UsePoint) || !StreetContainers.Reaches(street, c, c.UsePoint) || (anchors.Length > 0 && !anchors.Any(a => grid.CanReach(a, c.UsePoint))));
+            ContainerInfo? stuck = street.Containers.FirstOrDefault(c => !street.CanStand(c.UsePoint) || !StreetContainers.Reaches(street, c, c.UsePoint) || (anchors.Length > 0 && !anchors.Any(a => grid.Region(a) == grid.Region(c.UsePoint))));
             if (stuck is null)
             {
                 return;

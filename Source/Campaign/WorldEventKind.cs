@@ -199,4 +199,16 @@ public enum WorldEventKind : byte
 
     /// <summary>Something pounds on a boarded door from the inside.</summary>
     DoorPounding = 70,
+
+    /// <summary>An army column rolls along the road and the dead of the street follow the engines.</summary>
+    ConvoyPass = 71,
+
+    /// <summary>A flare is launched from a roof and hangs over the street in red light.</summary>
+    SignalFlare = 72,
+
+    /// <summary>A surge runs down a block of street lamps and bursts them one after another.</summary>
+    BlockSurge = 73,
+
+    /// <summary>Looters tear the shutter off a shop and run with what they can carry.</summary>
+    ShopRaid = 74,
 }

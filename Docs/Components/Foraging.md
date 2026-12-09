@@ -4,7 +4,7 @@ Activities for food, scrap and water in the streets. Pure rules and data live in
 
 ## Sites
 
-`ForagePlan` seeds the sites of every street (`ForageSite`, numbered from one, the same on every machine so only their state is sent): ponds (three at the Waterfront and none anywhere else), plant sites (berry bushes, herb patches and mushroom logs along the sidewalk, weighted by district), rain barrels along the back of the street and up to five car wrecks per street taken from the existing car props.
+`ForagePlan` seeds the sites of every street (`ForageSite`, numbered from one, the same on every machine so only their state is sent): ponds (three at the Waterfront and none anywhere else), plant sites (berry bushes, herb patches and mushroom logs along the sidewalk, weighted by district), rain barrels along the back of the street and up to five car wrecks per street taken from the existing car props. A pond, plant site or barrel that would stand hidden behind a parked vehicle, stall, sign or encounter piece such as a stopped bus (`ForagePlan.Hidden`) moves along the street to the nearest free spot in view, without changing any other site.
 
 ## Actions
 

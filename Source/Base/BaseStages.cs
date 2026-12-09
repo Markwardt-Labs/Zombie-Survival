@@ -27,9 +27,6 @@ public static class BaseStages
     /// <summary>The number of looks of a rain barrel: dry, a third, two thirds and brimming.</summary>
     public static readonly int BarrelStages = 4;
 
-    /// <summary>The hour the beds are cleared and sown again.</summary>
-    public static readonly float HarvestHour = 6f;
-
     /// <summary>Returns how grown the crops are at an hour: bare after the morning harvest, ripe by the evening and through the night.</summary>
     public static int CropStage(float hour)
         => hour switch

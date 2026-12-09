@@ -268,7 +268,7 @@ public static partial class StreetSetPieces
             }
         }
 
-        if (placed.Count < (piece.Parts.Length + 1) / 2)
+        if (placed.Count < (piece.Parts.Length + 1) / 2 || placed.Any(p => LairPlan.Hides(street, StreetPropCatalog.Get(p.Part.Id), p.Foot)))
         {
             return false;
         }

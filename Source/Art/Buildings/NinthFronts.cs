@@ -68,7 +68,7 @@ internal static partial class NinthFronts
     {
         FacadeCanvas c = f.C;
         bool broken = f.Ruined(0.12f);
-        f.Record(x, y, w, h, shop, false);
+        f.Record(x, y, w, h, shop, false, broken: broken);
         c.Rect(x - 1, y - 1, w + 2, h + 2, f.Ink);
         c.Rect(x, y, w, h, frame);
         c.Rect(x + 1, y + 1, w - 2, h - 2, broken ? FacadeColors.GlassDeep : tint);
@@ -380,7 +380,7 @@ internal static partial class NinthFronts
                 int x = x0 + gap + (col * (cell + gap));
                 Color shade = tint.Lightened(0.04f * ((col + row) % 3));
                 bool broken = f.Ruined(0.06f);
-                f.Record(x, y, cell, 18, false, false);
+                f.Record(x, y, cell, 18, false, false, broken: broken);
                 c.Rect(x, y, cell, 18, broken ? FacadeColors.GlassDeep : shade);
                 if (!broken)
                 {

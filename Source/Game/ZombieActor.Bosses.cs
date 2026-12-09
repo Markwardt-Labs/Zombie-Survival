@@ -38,8 +38,6 @@ public sealed partial class ZombieActor
 
     private float idleFaceX;
 
-    private float deathTime;
-
     /// <summary>Gets the act byte the host sends with the snapshot: flames on the body, a bell ringing, a charred body.</summary>
     public byte ActBits => ZombieTellRules.ActBits(burnLeft > 0f && Alive, ZombieTellRules.BellRinging(sinceRing) && Alive, charred);
 
@@ -275,17 +273,12 @@ public sealed partial class ZombieActor
         }
 
         bool fire = false;
-        foreach (Vector2 point in world.FirePoints(Zone))
+        if (ZombieBehaviorRules.HuddleAt(Position, world.HuddlePoints(Zone)) is { } point)
         {
-            if (point.DistanceTo(Position) < 150f)
+            fire = true;
+            if (!corpse)
             {
-                fire = true;
-                if (!corpse)
-                {
-                    faceX = point.X;
-                }
-
-                break;
+                faceX = point.X;
             }
         }
 

@@ -84,10 +84,6 @@ public static class FacadePainter
     /// <summary>The tallest a facade picture may be: the street's building line stands <see cref="CityMap.BaseY"/> below the top of the zone, which the camera never shows past, so anything taller would lose its roof.</summary>
     public static readonly int MaxHeight = CityMap.BaseY;
 
-    /// <summary>Returns the business or family name for a kind and seed.</summary>
-    public static string BusinessName(BuildingKind kind, int seed, District? district = null, int rotation = 0, int slot = -1)
-        => FacadeNames.Make(kind, seed, district, rotation, slot);
-
     /// <summary>Paints one facade. It touches no texture, so it can run on a worker thread.</summary>
     public static FacadeResult Paint(FacadeSpec spec)
     {
@@ -97,6 +93,7 @@ public static class FacadePainter
             Roof = f.Silhouette,
             BaseRoof = f.Roof,
             RoofItems = f.RoofItems,
+            FrontDoor = f.FrontDoor,
         };
     }
 

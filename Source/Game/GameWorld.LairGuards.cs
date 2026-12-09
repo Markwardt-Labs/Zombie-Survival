@@ -63,7 +63,4 @@ public partial class GameWorld
             }
         }
     }
-
-    /// <summary>Returns how many lair sites are occupied now.</summary>
-    internal int LairsOccupied => lairOccupants.Count;
 }

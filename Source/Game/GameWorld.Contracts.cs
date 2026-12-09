@@ -153,6 +153,7 @@ public partial class GameWorld
         }
 
         SyncBoardView();
+        SyncContactRadio(dt);
         SyncContractNodes();
         SyncEscortNode();
         contractTrack -= dt;
@@ -564,6 +565,7 @@ public partial class GameWorld
         }
 
         boardView?.ShowPayouts(Contracts.Completed);
+        boardView?.ShowWanted([.. Contracts.Active.Where(c => ContractRules.CarriesItems(c.Kind)).OrderBy(c => c.Id).Take(2).Select(c => (c.Item, c.Count))]);
     }
 
     private void SyncContractNodes()

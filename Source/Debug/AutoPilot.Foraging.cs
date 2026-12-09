@@ -67,7 +67,8 @@ public partial class AutoPilot
         GD.Print($"barrel after: water={world.Forage.Water(barrel.Id)}");
 
         world.DebugGive("snare", 1);
-        world.DebugTeleport(pond.Zone, pond.Position + new Vector2(120f, 14f));
+        // A snare is only taken near the back of the street or its far side, so the pond's own line will not do.
+        world.DebugTeleport(pond.Zone, new Vector2(pond.Position.X + 120f, CityMap.FloorTop + 40f));
         await Wait(0.8);
         int slot = Array.FindIndex(world.Local.Bag.Slots, s => s != null && s.Id == "snare");
         world.UseSlot(slot);

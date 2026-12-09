@@ -14,10 +14,6 @@ public partial class GameWorld
     public void DebugNights(int nights)
         => Progress.Nights = nights;
 
-    /// <summary>Returns the planned camp members of the street of a zone, for automated runs.</summary>
-    public IReadOnlyList<HostileSpawn> DebugCampsIn(int zone)
-        => [.. HostileCamps.Camps.Where(c => c.Street == zone)];
-
     /// <summary>Wipes out a camp district so its tent comes down, for automated runs.</summary>
     public void DebugFreeCamp(District district)
     {

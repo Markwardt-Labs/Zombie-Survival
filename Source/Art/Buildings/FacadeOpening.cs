@@ -18,6 +18,9 @@ public sealed record FacadeOpening
 
     public bool Barred { get; init; }
 
+    /// <summary>Gets whether its glass is smashed, so no lamp shows through it whole.</summary>
+    public bool Broken { get; init; }
+
     public bool Stained { get; set; }
 
     /// <summary>Gets or sets the storey the window is on, with 0 for the ground floor.</summary>

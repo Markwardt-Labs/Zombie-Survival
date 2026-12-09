@@ -138,6 +138,7 @@ public sealed partial class GameWorld : Node2D
             UpdateInteraction(dt);
             UpdateSocialVisuals(dt);
             UpdateWorldObjects(dt);
+            TickLiveScenes();
         }
 
         bool screenReady;
@@ -181,6 +182,12 @@ public sealed partial class GameWorld : Node2D
 
         using (StartupTrace.Begin("physics client"))
         {
+            // The host indexes as it thinks; a joined machine has to as well, or nothing there knows which dead share a zone.
+            if (!IsHost)
+            {
+                IndexZombies();
+            }
+
             ClientTick(dt);
             TickGadgets(dt);
             TickWorldEvents(dt);
@@ -257,9 +264,9 @@ public sealed partial class GameWorld : Node2D
         }
     }
 
-    /// <summary>Returns the entity parent that draws in front or behind by y for a zone.</summary>
+    /// <summary>Returns the entity parent that draws in front or behind by y for a zone. A zone whose view was dropped gets a hidden stand-in, so something moving far away does not build a room nobody looks at.</summary>
     public Node2D EntityParent(int zone)
-        => EnsureView(zone).Entities;
+        => dropped.Contains(zone) ? Waiting(zone) : EnsureView(zone).Entities;
 
     /// <summary>Returns whether something standing at a place in a zone is allowed there.</summary>
     public bool CanStand(int zone, Vector2 point, bool zombie)
@@ -327,6 +334,8 @@ public sealed partial class GameWorld : Node2D
 
             AddChild(view);
             views[zone] = view;
+            view.SetShown(view.Visible);
+            BringBackWaiting(view);
             if (blockerOverlay)
             {
                 view.AddChild(new BlockerOverlay(info));
@@ -462,12 +471,14 @@ public sealed partial class GameWorld : Node2D
         EnsureView(zone);
         foreach ((int id, ZoneView view) in views)
         {
-            view.Visible = id == zone;
+            view.SetShown(id == zone);
             if (id != zone)
             {
                 view.UnloadChunks();
             }
         }
+
+        DropFarViews(zone);
 
         Hud.SetIndoors(City.Zones[zone].IsRoom || City.Zones[zone].Kind == ZoneKind.Tunnel);
         camera.ForceUpdateScroll();

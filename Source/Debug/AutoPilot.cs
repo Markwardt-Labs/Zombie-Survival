@@ -276,6 +276,12 @@ public sealed partial class AutoPilot : Node
             return;
         }
 
+        if (scenario == "variety18" && arguments.GetValueOrDefault("part", "sheet") == "sheet")
+        {
+            Variety18Sheets();
+            return;
+        }
+
         if (scenario == "peoplecontent")
         {
             PeopleContentDump();
@@ -346,7 +352,7 @@ public sealed partial class AutoPilot : Node
             await UiScaleMenu();
         }
 
-        if (scenario == "ui16" && arguments.GetValueOrDefault("part", "all") is "menus")
+        if ((scenario == "ui16" && arguments.GetValueOrDefault("part", "all") is "menus") || (scenario == "hud17" && arguments.GetValueOrDefault("part", "all") is "settings"))
         {
             await Ui16Menus();
             return;
@@ -432,6 +438,9 @@ public sealed partial class AutoPilot : Node
                 break;
             case "visualtour":
                 await VisualTour(world);
+                break;
+            case "variety18":
+                await Variety18Game(world);
                 break;
             case "streetsweep":
                 await StreetSweep(world);
@@ -583,6 +592,9 @@ public sealed partial class AutoPilot : Node
             case "worldobjects":
                 await WorldObjects(world);
                 break;
+            case "interiors17":
+                await Interiors17(world);
+                break;
             case "audit2":
                 await Audit2(world);
                 break;
@@ -640,6 +652,9 @@ public sealed partial class AutoPilot : Node
             case "ui16":
                 await Ui16(world);
                 break;
+            case "hud17":
+                await Hud17(world);
+                break;
             case "worldvisuals":
                 await WorldVisuals(world);
                 break;
@@ -663,6 +678,9 @@ public sealed partial class AutoPilot : Node
                 break;
             case "encounters2":
                 await Encounters2(world);
+                break;
+            case "encounters3":
+                await Encounters3(world);
                 break;
             case "contracts":
                 await Contracts(world);
@@ -735,6 +753,9 @@ public sealed partial class AutoPilot : Node
                 break;
             case "soakload":
                 await SoakLoad(world);
+                break;
+            case "zoneloop":
+                await ZoneLoop(world);
                 break;
             case "netsmokehost":
                 await NetSmokeHost(world);

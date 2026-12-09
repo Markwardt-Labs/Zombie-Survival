@@ -119,6 +119,28 @@ public sealed class EncounterSite(CityMap city, ZoneInfo zone, int index, float 
         return Zone.Gates.Select(g => Zone.Standing(g) + (g.Side.Inward * 6f)).Where(p => baseGrid.Value.Region(p) == before).All(p => grid.Region(p) == first);
     }
 
+    /// <summary>Returns whether every searchable container of the street that the gates reach is still reached with a plan standing among the other encounters of the street, closed and opened, and no piece covers the spot it is searched from.</summary>
+    public bool LeavesContainersReachable(EncounterPlan plan, IEnumerable<EncounterPlan> others)
+    {
+        if (Zone.Containers.Count == 0 || Zone.Gates.Count == 0)
+        {
+            return true;
+        }
+
+        // Only what the new plan takes away counts: a container the older encounters already cover is not its doing.
+        List<Rect2> older = [.. others.SelectMany(BlocksOf)];
+        List<Rect2> own = [.. BlocksOf(plan)];
+        NavGrid before = older.Count == 0 ? baseGrid.Value : baseGrid.Value.WithBlockers(older);
+        NavGrid after = baseGrid.Value.WithBlockers([.. older, .. own]);
+        Vector2 gate = Zone.Arrival(Zone.Gates[0]);
+        int homeBefore = before.Region(gate);
+        int homeAfter = after.Region(gate);
+        return Zone.Containers.Where(c => before.Region(c.UsePoint) == homeBefore && !older.Any(b => b.Grow(4f).HasPoint(c.UsePoint))).All(c => after.Region(c.UsePoint) == homeAfter && !own.Any(b => b.Grow(4f).HasPoint(c.UsePoint)));
+    }
+
+    private static List<Rect2> BlocksOf(EncounterPlan plan)
+        => [.. EncounterBlockers.Of(plan, new EncounterState(plan, [])), .. EncounterBlockers.Of(plan, new EncounterState(plan, [$"{plan.Key}:open", $"{plan.Key}:switch", plan.Key]))];
+
     private bool Blocking(Vector2 point, float marginX, float marginY)
     {
         foreach ((float otherX, float otherY, float half) in solid.Value)
@@ -135,4 +157,22 @@ public sealed class EncounterSite(CityMap city, ZoneInfo zone, int index, float 
     /// <summary>Returns whether a whole body can stand at a point with a few pixels of room around it, so it is never in a slot the navigation grid cannot route through.</summary>
     public bool Clear(Vector2 point)
         => Zone.CanStandBody(point, true) && Zone.CanStandBody(point + new Vector2(3f, 0f), true) && Zone.CanStandBody(point - new Vector2(3f, 0f), true) && Zone.CanStandBody(point + new Vector2(0f, 3f), true) && Zone.CanStandBody(point - new Vector2(0f, 3f), true);
+
+    /// <summary>Returns whether nothing on the street would hide an accepted plan or sit in the middle of it: no searchable container within reach of its pieces, and no tall prop standing just in front of them.</summary>
+    public bool Roomy(EncounterPlan plan)
+    {
+        float left = plan.Points.Values.Min(p => p.X) - 14f;
+        float right = plan.Points.Values.Max(p => p.X) + 14f;
+        if (Zone.Containers.Any(c => c.UsePoint.X > left && c.UsePoint.X < right && Math.Abs(c.UsePoint.Y - plan.Anchor.Y) < 30f))
+        {
+            return false;
+        }
+
+        return !Zone.StreetProps.Any(p =>
+        {
+            StreetPropDef def = StreetPropCatalog.Get(p.Id);
+            float half = def.Width / 2f;
+            return def.Height >= 28 && p.Position.Y > plan.Anchor.Y - 4f && p.Position.Y < plan.Anchor.Y + 28f && p.Position.X + half > left + 10f && p.Position.X - half < right - 10f;
+        });
+    }
 }

@@ -8,7 +8,7 @@ public static class SecretArt
     /// <summary>Returns the overlay of a prop that hides a secret, in the size of the prop.</summary>
     public static Texture2D Overlay(PropDef def, int propSeed, SecretKind kind)
     {
-        string key = $"{def.Id}:{propSeed % 3}:{kind}";
+        string key = $"{def.Id}:{propSeed % InteriorArt.Variants(def.Id)}:{kind}";
         if (!cache.TryGetValue(key, out Texture2D? texture))
         {
             texture = Paint(def, propSeed, kind).ToTexture();
@@ -21,7 +21,7 @@ public static class SecretArt
     /// <summary>Paints the overlay of a prop that hides a secret.</summary>
     public static PixelCanvas Paint(PropDef def, int propSeed, SecretKind kind)
     {
-        PixelCanvas baseArt = InteriorArt.Prop(def.Id, propSeed % 3);
+        PixelCanvas baseArt = InteriorArt.Prop(def.Id, propSeed % InteriorArt.Variants(def.Id));
         PixelCanvas canvas = new(def.Width, def.Height);
         RandomNumberGenerator random = new() { Seed = (ulong)(((def.Id.GetHashCode(StringComparison.Ordinal) & 0xffffff) * 31) + (int)kind + (propSeed % 3)) };
         Hint(canvas, baseArt, kind, def.Placement, random);

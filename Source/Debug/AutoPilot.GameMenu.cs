@@ -26,7 +26,7 @@ public partial class AutoPilot
     /// <summary>Opens the unified game menu with the Tab key, walks every page in two districts and states at 100 percent, shows the character and inventory pages at 125 and 150 percent, with larger text and with dark prompt boxes, in the subway and in an interior, edits the appearance and checks the keys and the automatic closing on death. The settings file is put back afterwards.</summary>
     private async Task GameMenuTour(GameWorld world)
     {
-        string saved = FileAccess.FileExists("user://settings.json") ? FileAccess.GetFileAsString("user://settings.json") : string.Empty;
+        string saved = FileAccess.FileExists(UserFiles.Settings) ? FileAccess.GetFileAsString(UserFiles.Settings) : string.Empty;
         GameSettings settings = GameSettings.Current;
         try
         {
@@ -290,12 +290,12 @@ public partial class AutoPilot
         {
             if (saved.Length > 0)
             {
-                using FileAccess file = FileAccess.Open("user://settings.json", FileAccess.ModeFlags.Write);
+                using FileAccess file = FileAccess.Open(UserFiles.Settings, FileAccess.ModeFlags.Write);
                 file.StoreString(saved);
             }
             else
             {
-                DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath("user://settings.json"));
+                DirAccess.RemoveAbsolute(ProjectSettings.GlobalizePath(UserFiles.Settings));
             }
         }
     }

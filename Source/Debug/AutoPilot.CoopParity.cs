@@ -2,6 +2,9 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class AutoPilot
 {
+    // The first two parts take this long from the start; the third starts after it.
+    private static readonly double secondsOfFirstParts = 112.0;
+
     private int coopFails;
 
     private double coopZero;
@@ -25,7 +28,7 @@ public partial class AutoPilot
         GD.Print($"COOPPARITY {(ok ? "ok" : "FAIL")} {role} {text}");
     }
 
-    /// <summary>Two peer parity run on a virtual display: the host (`--part=host --host --port=N`) and one client (`--part=client --join=127.0.0.1 --port=N`) run the same timed script and take a screenshot of the same moment, `cp_ROLE_LABEL.png` with the other peer's figure also cropped as `cp_ROLE_LABEL_peer.png`. The host sprints in a cold snap, bleeds, swings a fitted bat at a zombie, searches, brings a horde and hides, the client sprints, bleeds and is hurt, so what each peer sees of the other (footprints, breath, tells, weapon look, hidden, opened lids) can be compared; <see cref="CoopParity2"/> then covers hand tools, weapon wear, the newer zombie kinds, bricks, a burning body, lairs and barricade arms. Prints `COOPPARITY` lines and `COOPPARITY FAIL` for a mismatch.</summary>
+    /// <summary>Two peer parity run on a virtual display: the host (`--part=host --host --port=N`) and one client (`--part=client --join=127.0.0.1 --port=N`) run the same timed script and take a screenshot of the same moment, `cp_ROLE_LABEL.png` with the other peer's figure also cropped as `cp_ROLE_LABEL_peer.png`. The host sprints in a cold snap, bleeds, swings a fitted bat at a zombie, searches, brings a horde and hides, the client sprints, bleeds and is hurt, so what each peer sees of the other (footprints, breath, tells, weapon look, hidden, opened lids) can be compared; <see cref="CoopParity2"/> then covers hand tools, weapon wear, the newer zombie kinds, bricks, a burning body, lairs and barricade arms, and <see cref="CoopParity3"/> the states of rounds 16 and 17, also for a late joiner (`--only=third`, `--late`). Prints `COOPPARITY` lines and `COOPPARITY FAIL` for a mismatch.</summary>
     private async Task CoopParity(GameWorld world)
     {
         bool host = arguments.GetValueOrDefault("part", "host") == "host";
@@ -33,15 +36,28 @@ public partial class AutoPilot
         world.Hud.Visible = false;
         world.Lighting.DebugFreezeClock = true;
         world.Lighting.Cycle.Set(12f);
-        for (int i = 0; i < 600 && world.Players.Count < 2; i++)
+        bool late = arguments.ContainsKey("late");
+        bool thirdOnly = late || arguments.GetValueOrDefault("only", string.Empty) == "third";
+        if (!(late && host))
         {
-            await Wait(0.1);
+            for (int i = 0; i < 600 && world.Players.Count < 2; i++)
+            {
+                await Wait(0.1);
+            }
+
+            CoopCheck(role, world.Players.Count >= 2, $"both peers present: {world.Players.Count}");
         }
 
-        CoopCheck(role, world.Players.Count >= 2, $"both peers present: {world.Players.Count}");
         // Both processes run on one machine, so the shared wall clock keeps the two scripts on the same marks: --t0 is the unix second the script starts at.
         double zero = arguments.TryGetValue("t0", out string? t0) ? double.Parse(t0, System.Globalization.CultureInfo.InvariantCulture) : Time.GetUnixTimeFromSystem();
         coopZero = zero;
+        if (thirdOnly)
+        {
+            await CoopParity3(world, role, host, late);
+            GD.Print($"COOPPARITY done {role} fails={coopFails}");
+            return;
+        }
+
         world.DebugFreezeWeather(false);
         await Wait(1.0);
         PlayerActor other = world.Players.Values.First(p => !p.IsLocal);
@@ -197,6 +213,8 @@ public partial class AutoPilot
 
         await CoopParity2(world, role, other, street, host, home);
         netFinished = true;
+        coopZero += secondsOfFirstParts;
+        await CoopParity3(world, role, host, false);
         GD.Print($"COOPPARITY done {role} fails={coopFails}");
     }
 

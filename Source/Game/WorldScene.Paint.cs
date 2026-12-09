@@ -80,7 +80,7 @@ public sealed partial class WorldScene
     // The particles and small shapes of the kinds that need them, in the ordinary blend.
     private void PaintDust(DrawLayer layer)
     {
-        if (PaintTenth(layer) || PaintTwelfth(layer))
+        if (PaintTenth(layer) || PaintTwelfth(layer) || PaintSeventeenth(layer))
         {
             return;
         }
@@ -317,7 +317,7 @@ public sealed partial class WorldScene
             edgeShare = 0.5f;
         }
 
-        if (GlowTenth(layer, shift, edgeShare) || GlowTwelfth(layer, shift, edgeShare))
+        if (GlowTenth(layer, shift, edgeShare) || GlowTwelfth(layer, shift, edgeShare) || GlowSeventeenth(layer, shift, edgeShare))
         {
             return;
         }

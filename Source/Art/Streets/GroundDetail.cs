@@ -184,24 +184,6 @@ public static class GroundDetail
     /// <summary>The number of curb styles, style 0 being the original grey curb.</summary>
     public static readonly int CurbStyles = 8;
 
-    /// <summary>Gets the name of a sidewalk style, for galleries.</summary>
-    public static string SidewalkName(int style)
-        => style switch
-        {
-            0 => "slabs",
-            1 => "big slabs",
-            2 => "pavers",
-            3 => "poured",
-            4 => "boardwalk",
-            5 => "cobbles",
-            6 => "wet",
-            7 => "herringbone",
-            8 => "flagstone",
-            9 => "mossy slabs",
-            10 => "cracked",
-            _ => "checker",
-        };
-
     /// <summary>Paints a 32 x 32 tiling sidewalk of a style from 1 to <see cref="SidewalkStyles"/> minus one.</summary>
     public static PixelCanvas Sidewalk(int style)
     {

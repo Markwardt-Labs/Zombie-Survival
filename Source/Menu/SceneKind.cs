@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>A painted picture used behind the main menu and at the end of the game. The menu shows the first five (a street, the base at night, a rooftop, the harbour and the rain, of which the street and the rain are the live street of <see cref="MenuBackdrop"/>); the ending shows the last four, one for how the game ended.</summary>
+/// <summary>A painted picture used behind the main menu, on the loading screen and at the end of the game. The menu shows the first five (a street, the base at night, a rooftop, the harbour and the rain, of which the street and the rain are the live street of <see cref="MenuBackdrop"/>); the ending shows the next four, one for how the game ended; the loading screen shows the rooftop, the harbour and the last two.</summary>
 public enum SceneKind
 {
     /// <summary>The shambling street under the sky of the hour.</summary>
@@ -29,6 +29,12 @@ public enum SceneKind
 
     /// <summary>The ending after many deaths: a hill of small candles at dawn.</summary>
     Candles,
+
+    /// <summary>A loading picture: a broken highway overpass with abandoned cars at dusk.</summary>
+    Overpass,
+
+    /// <summary>A loading picture: a lamp lit room at night with rain on its window.</summary>
+    LitWindow,
 }
 
 /// <summary>The moving parts of a painted picture, drawn over it every frame: smoke columns, warm lights that flicker, birds, and rain.</summary>

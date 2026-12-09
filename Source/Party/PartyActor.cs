@@ -147,6 +147,10 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
     public void SetRide(RideKind ride)
         => mount.Set(ride);
 
+    /// <summary>Shows the fuel of the car under the member, which shares the tank of the leader.</summary>
+    public void SetFuel(int stage, bool spare)
+        => mount.SetFuel(stage, spare);
+
     /// <summary>Switches the lamp of the ride under the member: lit in the dark, and always underground.</summary>
     public void LightRide(LightRig rig, bool underground)
         => mount.Light(rig, underground);

@@ -66,7 +66,13 @@ public partial class GameHud
         {
             VBoxContainer row = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
             row.AddThemeConstantOverride("separation", 0);
-            row.AddChild(UiKit.Label(string.Empty, 10, UiKit.Text, false, HorizontalAlignment.Right));
+            Label name = UiKit.Label(string.Empty, 10, UiKit.Text, false, HorizontalAlignment.Right);
+            // A long name is cut with dots at the width of the column instead of pushing the rows off the edge of the screen.
+            name.ClipText = true;
+            name.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            name.CustomMinimumSize = new Vector2(76, 0);
+            Outline(name);
+            row.AddChild(name);
             row.AddChild(new StatBar(bar, new Vector2(70, 5)));
             box.AddChild(row);
             if (more != null)
@@ -90,7 +96,9 @@ public partial class GameHud
 
         if (plan.Hidden > 0 && more == null)
         {
-            box.AddChild(UiKit.Label(moreText, 8, UiKit.Muted, false, HorizontalAlignment.Right));
+            Label rest = UiKit.Label(moreText, 8, UiKit.Muted, false, HorizontalAlignment.Right);
+            Outline(rest);
+            box.AddChild(rest);
         }
 
         if (plan.Shown > 0)

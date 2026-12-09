@@ -14,7 +14,7 @@ internal static class FacadeOpenings
         bool wrecked = f.Ruined(0.1f) && !arch;
         bool broken = wrecked || f.Ruined(0.13f);
         bool lit = !broken && f.Chance(f.LitChance);
-        f.Record(x, y, w, h, false, bars);
+        f.Record(x, y, w, h, false, bars, broken: broken);
         if (shutters && shutterRamp is Ramp sr)
         {
             Shutters(f, x, y, w, h, sr);
@@ -183,6 +183,7 @@ internal static class FacadeOpenings
         f.DoorX = cx;
         f.DoorW = w;
         f.DoorOpening = new Rect2I(lx, ly, lw, lh);
+        f.FrontDoor = style;
 
         f.EndPart(rngState);
     }

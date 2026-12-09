@@ -278,6 +278,18 @@ public sealed partial class MenuShell : Control
             return;
         }
 
+        // Inside a grid of slots the left and right keys walk the row; at its end they turn the page as everywhere else.
+        if (@event is InputEventKey && keyFocus && focus?.GetParent() is GridContainer grid && (@event.IsActionPressed(GameInput.Left) || @event.IsActionPressed(GameInput.Right)))
+        {
+            Control? next = focus.FindValidFocusNeighbor(@event.IsActionPressed(GameInput.Left) ? Side.Left : Side.Right);
+            if (next != null && next.GetParent() == grid && Math.Abs(next.GlobalPosition.Y - focus.GlobalPosition.Y) < 1f)
+            {
+                GetViewport().SetInputAsHandled();
+                next.GrabFocus();
+                return;
+            }
+        }
+
         if (@event is InputEventKey && @event.IsActionPressed(GameInput.Left))
         {
             GetViewport().SetInputAsHandled();

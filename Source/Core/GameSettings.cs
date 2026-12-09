@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>User preferences, stored in user://settings.json.</summary>
+/// <summary>User preferences, stored in <see cref="UserFiles.Settings"/>.</summary>
 public sealed class GameSettings
 {
     private static GameSettings? current;
@@ -144,17 +144,18 @@ public sealed class GameSettings
     /// <summary>Writes the settings to disk.</summary>
     public void Save()
     {
-        using FileAccess? file = FileAccess.Open("user://settings.json", FileAccess.ModeFlags.Write);
+        DirAccess.MakeDirRecursiveAbsolute(UserFiles.Folder);
+        using FileAccess? file = FileAccess.Open(UserFiles.Settings, FileAccess.ModeFlags.Write);
         file?.StoreString(JsonSerializer.Serialize(this));
     }
 
     private static GameSettings Load()
     {
-        if (FileAccess.FileExists("user://settings.json"))
+        if (FileAccess.FileExists(UserFiles.Settings))
         {
             try
             {
-                using FileAccess file = FileAccess.Open("user://settings.json", FileAccess.ModeFlags.Read);
+                using FileAccess file = FileAccess.Open(UserFiles.Settings, FileAccess.ModeFlags.Read);
                 return JsonSerializer.Deserialize<GameSettings>(file.GetAsText()) ?? new GameSettings();
             }
             catch (JsonException)

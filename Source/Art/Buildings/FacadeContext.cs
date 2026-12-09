@@ -59,6 +59,9 @@ internal sealed class FacadeContext
     /// <summary>Gets or sets the leaf of the front door in the facade texture, which the game covers when the door is open or barricaded.</summary>
     public Rect2I DoorOpening { get; set; }
 
+    /// <summary>Gets or sets how the front door is made.</summary>
+    public DoorStyle FrontDoor { get; set; }
+
     public int SignY { get; set; }
 
     /// <summary>Gets or sets the board or neon sign of the name, or an empty rectangle when the facade has none, which the street redraws over a ladder that hangs across it.</summary>
@@ -167,11 +170,11 @@ internal sealed class FacadeContext
         => Used.Add(new Rect2I(x, y, width, height));
 
     /// <summary>Remembers a painted window.</summary>
-    public void Record(int x, int y, int width, int height, bool shop, bool barred, bool stained = false)
+    public void Record(int x, int y, int width, int height, bool shop, bool barred, bool stained = false, bool broken = false)
     {
         if (!Attic)
         {
-            Openings.Add(new FacadeOpening { CenterX = x + (width / 2), Top = y, Width = width, Height = height, Shop = shop, Barred = barred, Stained = stained });
+            Openings.Add(new FacadeOpening { CenterX = x + (width / 2), Top = y, Width = width, Height = height, Shop = shop, Barred = barred, Stained = stained, Broken = broken });
         }
     }
 

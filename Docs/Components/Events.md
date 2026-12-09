@@ -60,7 +60,7 @@ Ten noises in `WorldCues.Ninth` (a buoy bell, a gate clang, a fiddle, a creaking
 
 ## Prop reactions
 
-Every noise cue, bells, generator hum, wall collapse and carrion crows also show a small prop reaction at their spot on every machine (`WorldScene`, see `Docs/Components/World.md`), so the sound has something to look at.
+Every noise cue, bells, generator hum, wall collapse and carrion crows also show a small prop reaction at their spot on every machine (`WorldScene`, see `Docs/Components/World.md`), so the sound has something to look at. A reaction still playing is also shown to a player who joins or walks into that street later (`WorldSceneRules.Replays`), already that far along.
 
 ## Tenth wave cues
 
@@ -69,3 +69,7 @@ Eight noises in `WorldCues.Tenth` (`kettlewhistle`, `bottleroll`, `clockchime`, 
 ## Twelfth wave cues
 
 Six noises in `WorldCues.Twelfth` (`beamhum`, `tannoy`, `pyrecrackle`, `dronebuzz`, `transformerpop`, `doorpound`) come from `WorldCues.AddTwelfthWeights` from the second group on: the searchlight by night over the army and the hospital, the drone by day, the loudspeaker and the burn pit where the quarantine is hardest, the transformer and the pounded door in the built up and quiet districts. Each has a scene at its spot (a sweeping beam from a roof, a pole with two flared horns and a blinking red beacon lamp, a burning pyre of logs on the pavement with smoke over the roofs, a drone with a slow red light, a transformer arcing on a pole above a snapped line that spits sparks on the street, a boarded door shaking) and the tannoy, transformer and door also pull one or two stragglers. They never fire during a horde or a raid.
+
+## Seventeenth wave cues
+
+Four noises in `WorldCues.Round17` (`convoyrumble`, `flarelaunch`, `surgebuzz`, `raidrush`) come from `WorldCues.AddRound17Weights` from the second group on, the convoy and the raid from the third. `WorldScene.Seventeenth.cs` stages them: a jeep and two trucks pass down the lane and leave ruts and a dropped ration crate; a flare climbs and hangs on its canopy, washes the street red and leaves a smoking casing; three street lamps swell and burst, leaving glass, glowing filaments and short falls of sparks; looters break a shopfront, run down the line of the road the street's props hide least (`WorldSceneRules.LooterRun`) and leave the shutter hanging over spilled tins. They never fire during a horde or a raid.

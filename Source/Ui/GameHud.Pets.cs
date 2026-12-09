@@ -10,7 +10,7 @@ public partial class GameHud
         IReadOnlyList<PetMember> pets = world.Pets.KeptBy(world.Local.DisplayName);
         if (pets.Count == 0)
         {
-            list.AddChild(WrappedLabel("No pets are with you right now.", 12, UiKit.Muted, 530));
+            list.AddChild(MenuTheme.EmptyState("paw", "No pets are with you right now.", 400));
         }
 
         foreach (PetMember pet in pets.OrderBy(p => p.AtBase).ThenBy(p => p.Name, StringComparer.Ordinal))

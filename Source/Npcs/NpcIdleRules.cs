@@ -121,10 +121,45 @@ public static class NpcIdleRules
     public static bool IsSleepHour(float hour)
         => hour >= 22f || hour < 5.5f;
 
-    /// <summary>Returns the poses a person may take.</summary>
-    public static IReadOnlyList<NpcIdlePose> Allowed(NpcIdleContext context)
+    /// <summary>Returns whether the hour is a meal time, when people eat from a bowl or a tin: the noon table and the evening one.</summary>
+    public static bool IsMealHour(float hour)
+        => hour is (>= 11.5f and < 14f) or (>= 17.5f and < 20.5f);
+
+    /// <summary>Returns whether the hour is the cold dark of the night, when people rub their hands and read by a candle.</summary>
+    public static bool IsNightHour(float hour)
+        => hour >= 19.5f || hour < 6.5f;
+
+    /// <summary>Returns whether a pose is done by the light of a candle or a lamp after dark: reading, mending, writing and the map.</summary>
+    public static bool NeedsLight(NpcIdlePose pose, float hour)
+        => IsNightHour(hour) && pose is NpcIdlePose.Read or NpcIdlePose.Mend or NpcIdlePose.Write or NpcIdlePose.ReadMap;
+
+    /// <summary>Returns the poses a person may take at an hour: the calm chores of the quarantine, with eating at the meal hours, mending in the day and evening, rubbing the hands against the cold at night, and a guard cleaning a rifle at any hour.</summary>
+    public static IReadOnlyList<NpcIdlePose> Allowed(NpcIdleContext context, float hour = 12f)
     {
-        List<NpcIdlePose> list = [NpcIdlePose.Stretch, NpcIdlePose.LookOut];
+        List<NpcIdlePose> list = [NpcIdlePose.Stretch, NpcIdlePose.LookOut, NpcIdlePose.ReadMap, NpcIdlePose.Clean];
+        if (context.Guard)
+        {
+            list.Add(NpcIdlePose.Clean);
+            list.Add(NpcIdlePose.Clean);
+        }
+
+        if (IsMealHour(hour))
+        {
+            list.Add(NpcIdlePose.Eat);
+            list.Add(NpcIdlePose.Eat);
+        }
+
+        if (IsNightHour(hour))
+        {
+            list.Add(NpcIdlePose.Warm);
+            list.Add(NpcIdlePose.Warm);
+            list.Remove(NpcIdlePose.Stretch);
+        }
+        else if (!context.Guard && hour >= 7f)
+        {
+            list.Add(NpcIdlePose.Mend);
+        }
+
         if (context.Wall)
         {
             list.Add(NpcIdlePose.Lean);
@@ -182,7 +217,7 @@ public static class NpcIdleRules
             return NpcIdlePose.None;
         }
 
-        IReadOnlyList<NpcIdlePose> allowed = Allowed(context);
+        IReadOnlyList<NpcIdlePose> allowed = Allowed(context, hour);
         return allowed[(int)(FigureMath.Hash(key, slot, 4) * allowed.Count) % allowed.Count];
     }
 
@@ -208,7 +243,11 @@ public static class NpcIdleRules
             NpcIdlePose.Write => 3.5f,
             NpcIdlePose.Stretch => 1.4f,
             NpcIdlePose.Sleep => 0.8f,
-            NpcIdlePose.Read => 0.5f,
+            NpcIdlePose.Read or NpcIdlePose.ReadMap => 0.5f,
+            NpcIdlePose.Eat => 1.2f,
+            NpcIdlePose.Mend => 2.4f,
+            NpcIdlePose.Clean => 2f,
+            NpcIdlePose.Warm => 3f,
             _ => 1.6f,
         };
 }

@@ -13,6 +13,8 @@ public sealed partial class EndingScreen : Control
 
     private readonly ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, VerticalScrollMode = ScrollContainer.ScrollMode.ShowNever };
 
+    private readonly Button keepButton;
+
     private float position;
 
     private float fade;
@@ -42,9 +44,12 @@ public sealed partial class EndingScreen : Control
         stage.AddChild(Edge(viewTop + viewHeight - 28f, true));
         Button keep = UiKit.Button("Keep playing", keepPlaying, 150, 30);
         keep.Position = new Vector2(150, 312);
+        keep.FocusMode = FocusModeEnum.All;
+        keepButton = keep;
         stage.AddChild(keep);
         Button menu = UiKit.Button("Return to menu", toMenu, 150, 30);
         menu.Position = new Vector2(340, 312);
+        menu.FocusMode = FocusModeEnum.All;
         stage.AddChild(menu);
     }
 
@@ -61,6 +66,9 @@ public sealed partial class EndingScreen : Control
         fade = 1f;
         Modulate = Colors.White;
     }
+
+    public override void _Ready()
+        => keepButton.CallDeferred(Control.MethodName.GrabFocus);
 
     public override void _Process(double delta)
     {

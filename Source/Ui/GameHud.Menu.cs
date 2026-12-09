@@ -20,7 +20,7 @@ public partial class GameHud
         {
             CloseMenu();
         }
-        else if (openPanel == null && dialogue == null && !world.Local.Dead)
+        else if (openPanel == null && pauseMenu == null && dialogue == null && !world.Local.Dead)
         {
             OpenMenu(MenuMemory.Opening(DiscoveryRules.VisibleTabs(world.Discoveries)));
         }
@@ -183,7 +183,7 @@ public partial class GameHud
                 menu.Select(tab);
             }
         }
-        else if (openPanel == null && !world.Local.Dead)
+        else if (openPanel == null && pauseMenu == null && !world.Local.Dead)
         {
             OpenMenu(tab);
         }

@@ -44,7 +44,7 @@ public sealed class CharacterPage(MenuContext context) : MenuPage(context)
         right.AddChild(MenuTheme.BarRow(MenuIcons.Named("heart"), "Health", health, health < 0.25f ? MenuTheme.Blood : new Color(0.8f, 0.3f, 0.25f), $"{local.Health:0} / {World.MaxHealthNow:0}  {CharacterModel.HealthWord(health)}", 12, Compact ? 58 : 110));
         right.AddChild(MenuTheme.BarRow(MenuIcons.Named("bolt"), "Stamina", Math.Clamp(local.Stamina / PlayerActor.MaxStamina, 0f, 1f), new Color(0.85f, 0.7f, 0.25f), $"{local.Stamina:0} / {PlayerActor.MaxStamina:0}", 12, Compact ? 58 : 110));
         right.AddChild(MenuTheme.BarRow(MenuIcons.Named("shield"), "Armor", World.ArmorStopped / ArmorRules.MaxReduction, new Color(0.55f, 0.7f, 0.85f), $"stops {World.ArmorStopped * 100f:0}% of hits", 12, Compact ? 58 : 110));
-        foreach (StatusLine status in CharacterModel.Statuses(World.Illness.Sick, World.Illness.SickLeft, health))
+        foreach (StatusLine status in CharacterModel.Statuses(World.Illness.Sick, World.Illness.SickLeft, health).Concat(CharacterModel.Conditions(World.Vitals)))
         {
             right.AddChild(StatusCard(status));
         }
@@ -96,7 +96,19 @@ public sealed class CharacterPage(MenuContext context) : MenuPage(context)
         VBoxContainer lines = Stack(1);
         lines.AddChild(UiKit.Label(status.Name, 12, color, true));
         lines.AddChild(MenuTheme.Paragraph(status.Text, 11, MenuTheme.Text));
-        return MenuTheme.Card(lines, color.Darkened(0.2f));
+        if (status.Icon.Length == 0)
+        {
+            return MenuTheme.Card(lines, color.Darkened(0.2f));
+        }
+
+        HBoxContainer row = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
+        row.AddThemeConstantOverride("separation", 6);
+        TextureRect icon = MenuTheme.IconRect(MenuIcons.Named(status.Icon), 16);
+        icon.SizeFlagsVertical = Control.SizeFlags.ShrinkBegin;
+        row.AddChild(icon);
+        lines.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+        row.AddChild(lines);
+        return MenuTheme.Card(row, color.Darkened(0.2f));
     }
 
     private Control BuildGear(PlayerActor local)

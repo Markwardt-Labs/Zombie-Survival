@@ -56,6 +56,7 @@ public partial class GameWorld
             return;
         }
 
+        Local.StartWork(CrewTool.Shovel, 1.2f);
         if (IsHost)
         {
             HostClearRubble(id);

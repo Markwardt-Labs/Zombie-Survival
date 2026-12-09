@@ -579,7 +579,7 @@ public partial class GameWorld
             string prompt = bags ? "E  Search the dropped bags" : crate ? "E  Open supply crate" : picks ? "E  Pick the cargo lock" : "E  Pry open locked cargo";
             float seconds = bags ? 1.8f : crate ? 2.4f : picks ? 3f : 6f;
             int id = site.Id;
-            return new Interaction { Prompt = prompt, Primary = () => BeginHold(() => RequestOpenSite(id), seconds), Icon = crate ? ActionIcon.Search : picks ? ActionIcon.Unlock : ActionIcon.Smash, Anchor = new ActionAnchor(site.Position, 26f) };
+            return new Interaction { Prompt = prompt, Primary = () => BeginHold(() => RequestOpenSite(id), seconds, bags ? CrewTool.Hand : crate ? CrewTool.Crowbar : picks ? CrewTool.Lockpick : CrewTool.Crowbar), Icon = crate ? ActionIcon.Search : picks ? ActionIcon.Unlock : ActionIcon.Smash, Anchor = new ActionAnchor(site.Position, 26f) };
         }
 
         return null;

@@ -82,6 +82,25 @@ public static partial class MenuTheme
             SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
         };
 
+    /// <summary>Creates the picture of an empty page: a dim painted icon over one quiet line, centered, so a page with nothing on it still looks like part of the journal.</summary>
+    public static Control EmptyState(string icon, string text, int width = 320)
+    {
+        VBoxContainer box = new() { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        box.AddThemeConstantOverride("separation", 6);
+        TextureRect picture = IconRect(MenuIcons.Named(icon), 32);
+        picture.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
+        picture.Modulate = new Color(1f, 1f, 1f, 0.45f);
+        box.AddChild(picture);
+        Label line = Paragraph(text, 12, Muted);
+        line.HorizontalAlignment = HorizontalAlignment.Center;
+        line.CustomMinimumSize = new Vector2(Math.Min(width, MenuMetrics.Fit(width)), 0);
+        box.AddChild(line);
+        MarginContainer margin = new() { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        margin.AddThemeConstantOverride("margin_top", 18);
+        margin.AddChild(box);
+        return margin;
+    }
+
     /// <summary>Creates a wrapping label that is as wide as the space it gets.</summary>
     public static Label Paragraph(string text, int size = 12, Color? color = null)
     {
@@ -138,7 +157,7 @@ public static partial class MenuTheme
     public static Button SlotButton(ItemStack? stack, SlotStyle style, Action pressed, Action? secondary = null)
     {
         Color rim = stack == null ? new Color(0.33f, 0.26f, 0.2f) : CategoryColor(stack.Def.Kind);
-        Button button = new() { CustomMinimumSize = new Vector2(style.Size, style.Size), FocusMode = Control.FocusModeEnum.None, TooltipText = style.Tooltip };
+        Button button = new() { CustomMinimumSize = new Vector2(style.Size, style.Size), FocusMode = UiKit.PageFocus(), TooltipText = style.Tooltip };
         button.AddThemeStyleboxOverride("normal", SlotBox(rim, style.Selected, false, style.Held));
         button.AddThemeStyleboxOverride("hover", SlotBox(rim, style.Selected, true, style.Held));
         button.AddThemeStyleboxOverride("pressed", SlotBox(rim, true, true, style.Held));

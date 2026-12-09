@@ -159,7 +159,7 @@ public sealed partial class CharacterEditor : BoxContainer
         {
             int index = i;
             bool on = i == selected;
-            Button swatch = new() { CustomMinimumSize = new Vector2(compact ? 18 : 20, compact ? 18 : 20), FocusMode = FocusModeEnum.None, TooltipText = label };
+            Button swatch = new() { CustomMinimumSize = new Vector2(compact ? 18 : 20, compact ? 18 : 20), FocusMode = UiKit.PageFocus(), TooltipText = label };
             swatch.AddThemeStyleboxOverride("normal", UiKit.Box(colors[i], on ? UiKit.Accent : MenuTheme.Ink, on ? 2 : 1, 0, 0));
             swatch.AddThemeStyleboxOverride("hover", UiKit.Box(colors[i], UiKit.Accent, 2, 0, 0));
             swatch.AddThemeStyleboxOverride("pressed", UiKit.Box(colors[i], UiKit.Accent, 2, 0, 0));

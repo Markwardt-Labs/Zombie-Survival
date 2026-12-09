@@ -22,6 +22,8 @@ How it works: the window still stretches the 640x360 base canvas for the world (
 - Action labels (off by default, `ActionLabels`): the marker also names the actions in small text above its icons.
 - Colorblind friendly markers: the manned flag is blue with a white tick instead of green (`BaseMarkerArt`); it shows on markers drawn after the change.
 
+Check boxes are a small painted box with a brass tick beside plain text (not a button plate), and a button that cannot be undone (Delete a save, Leave to menu) needs two presses: the first reads Sure? or Leave? Press again for three seconds.
+
 ## Gameplay
 
 - Show key hints: when off, the action marker loses its key caps and the pause menu its key reminder.

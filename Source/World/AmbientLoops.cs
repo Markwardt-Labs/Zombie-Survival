@@ -131,6 +131,15 @@ public enum AmbientLoopKind
 
     /// <summary>A thin trail of smoke leaning in the wind, from a flare canister or a smoking rack.</summary>
     DriftSmoke,
+
+    /// <summary>A cloud of flies circling over a sheeted body or a heap of rubbish in the warm hours, with a faint buzz.</summary>
+    FlySwarm,
+
+    /// <summary>Moths round the head of a street lamp after dark.</summary>
+    StreetMoths,
+
+    /// <summary>A cat sitting on a roof ridge, its tail flicking and its head turning now and then.</summary>
+    RoofCat,
 }
 
 /// <summary>One looping ambient sprite, by its top left corner.</summary>
@@ -170,7 +179,7 @@ public static partial class AmbientLoops
         {
             AmbientLoopKind.Steam or AmbientLoopKind.Vent or AmbientLoopKind.HangingSign or AmbientLoopKind.Smoke => 4,
             AmbientLoopKind.RadioBlink => 2,
-            AmbientLoopKind.SpinFan or AmbientLoopKind.FountainSplash or AmbientLoopKind.ChimneySmoke or AmbientLoopKind.RadarSweep or AmbientLoopKind.RoofSteam or AmbientLoopKind.BoilSteam or AmbientLoopKind.TankVent or AmbientLoopKind.StackPlume or AmbientLoopKind.HopperDust or AmbientLoopKind.VentHiss or AmbientLoopKind.BannerSwing or AmbientLoopKind.DriftSmoke => 4,
+            AmbientLoopKind.SpinFan or AmbientLoopKind.FountainSplash or AmbientLoopKind.ChimneySmoke or AmbientLoopKind.RadarSweep or AmbientLoopKind.RoofSteam or AmbientLoopKind.BoilSteam or AmbientLoopKind.TankVent or AmbientLoopKind.StackPlume or AmbientLoopKind.HopperDust or AmbientLoopKind.VentHiss or AmbientLoopKind.BannerSwing or AmbientLoopKind.DriftSmoke or AmbientLoopKind.FlySwarm => 4,
             _ => 3,
         };
 
@@ -229,6 +238,9 @@ public static partial class AmbientLoops
             AmbientLoopKind.BannerSwing => 0.35f,
             AmbientLoopKind.TapDrip => 0.3f,
             AmbientLoopKind.DriftSmoke => 0.3f,
+            AmbientLoopKind.FlySwarm => 0.16f,
+            AmbientLoopKind.StreetMoths => 0.18f,
+            AmbientLoopKind.RoofCat => 0.9f,
             _ => 0.8f,
         };
 
@@ -250,7 +262,7 @@ public static partial class AmbientLoops
 
     /// <summary>Returns whether a loop is a glow that is drawn unaffected by the night ambient.</summary>
     public static bool Glows(AmbientLoopKind kind)
-        => kind is AmbientLoopKind.Flame or AmbientLoopKind.RadioBlink or AmbientLoopKind.NeonFlicker or AmbientLoopKind.Campfire or AmbientLoopKind.CraneLight or AmbientLoopKind.TrafficCycle or AmbientLoopKind.EngineLights or AmbientLoopKind.TramSpark or AmbientLoopKind.GasFlare or AmbientLoopKind.HangingLantern or AmbientLoopKind.BuoyLight or AmbientLoopKind.SignalBlink or AmbientLoopKind.TorchFlame or AmbientLoopKind.PatioGlow or AmbientLoopKind.RoofBeacon or AmbientLoopKind.ScreenFlicker;
+        => kind is AmbientLoopKind.Flame or AmbientLoopKind.RadioBlink or AmbientLoopKind.NeonFlicker or AmbientLoopKind.Campfire or AmbientLoopKind.CraneLight or AmbientLoopKind.TrafficCycle or AmbientLoopKind.EngineLights or AmbientLoopKind.TramSpark or AmbientLoopKind.GasFlare or AmbientLoopKind.HangingLantern or AmbientLoopKind.BuoyLight or AmbientLoopKind.SignalBlink or AmbientLoopKind.TorchFlame or AmbientLoopKind.PatioGlow or AmbientLoopKind.RoofBeacon or AmbientLoopKind.ScreenFlicker or AmbientLoopKind.StreetMoths;
 
     /// <summary>Returns how strongly a glowing loop shines: lamps and signs are dim in daylight and full at night, fire always.</summary>
     public static float GlowStrength(AmbientLoopKind kind, float night)
@@ -338,6 +350,7 @@ public static partial class AmbientLoops
         int used = Math.Min(basePerZone, loops.Count) + more.Count;
         IReadOnlyList<AmbientLoop> eighth = [.. PlanEighth(city, zone).Take(Math.Max(0, MaxPerZone - used))];
         IReadOnlyList<AmbientLoop> ninth = [.. PlanNinth(city, zone).Take(Math.Max(0, MaxPerZone - used - eighth.Count))];
-        return [.. loops.Take(basePerZone), .. more, .. eighth, .. ninth, .. PlanEleventh(city, zone).Take(Math.Max(0, MaxPerZone - used - eighth.Count - ninth.Count))];
+        IReadOnlyList<AmbientLoop> eleventh = [.. PlanEleventh(city, zone).Take(Math.Max(0, MaxPerZone - used - eighth.Count - ninth.Count))];
+        return [.. loops.Take(basePerZone), .. more, .. eighth, .. ninth, .. eleventh, .. PlanSixteenth(city, zone).Take(Math.Max(0, MaxPerZone - used - eighth.Count - ninth.Count - eleventh.Count))];
     }
 }

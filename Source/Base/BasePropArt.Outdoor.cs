@@ -13,6 +13,7 @@ public static partial class BasePropArt
                 c.Rect(8, h - 14, 14, 8, iron);
                 c.Rect(26, h - 18, 12, 4, woodLight);
                 c.Rect(30, 6, 12, 5, ironDark);
+                ToolWallParts(c, w, h, stage);
                 break;
             case BaseProp.HerbLoft:
                 c.Rect(0, 0, w, 3, woodDark);
@@ -98,10 +99,12 @@ public static partial class BasePropArt
                 c.Rect((w / 2) + 2, 11, 3, 3, iron);
                 break;
             case BaseProp.Planters:
-                Crops(c, stage, 3, w, h);
+                Crops(c, stage % BaseStages.CropStages, 3, w, h, false, variant);
+                GrownBeds(c, w, h, stage / BaseStages.CropStages, 3);
                 break;
             case BaseProp.PotatoBed:
-                Crops(c, stage, 2, w, h, true);
+                Crops(c, stage % BaseStages.CropStages, 2, w, h, true, variant);
+                GrownBeds(c, w, h, stage / BaseStages.CropStages, 2);
                 break;
             case BaseProp.Greenhouse:
                 c.Rect(2, h - 6, w - 4, 6, woodDark);
@@ -121,8 +124,9 @@ public static partial class BasePropArt
                 for (int row = 0; row < 3; row++)
                 {
                     c.Rect(2, h - 14 - (row * 12), 46, 8, soil);
-                    CropRow(c, 4, h - 22 - (row * 12), 42, stage);
+                    CropRow(c, 4, h - 22 - (row * 12), 42, stage % BaseStages.CropStages);
                 }
+                GrownBeds(c, w, h, stage / BaseStages.CropStages, 3);
 
                 c.Rect(w - 18, 14, 3, h - 14, woodDark);
                 c.Rect(w - 26, 20, 19, 3, woodDark);
@@ -177,10 +181,10 @@ public static partial class BasePropArt
 
                 break;
             case BaseProp.RainBarrel:
-                Rain(c, w, h, stage, 1);
+                Rain(c, w, h, stage, 1, variant);
                 break;
             case BaseProp.RainNetwork:
-                Rain(c, w, h, stage, 3);
+                Rain(c, w, h, stage, 3, variant);
                 break;
             case BaseProp.SalvageYard:
                 c.Polygon([new Vector2I(2, h), new Vector2I(14, 10), new Vector2I(26, 18), new Vector2I(34, h)], iron.Darkened(0.2f));
@@ -322,6 +326,9 @@ public static partial class BasePropArt
                     c.Rect(x, y0 - 2, 4, 5, iron.Lightened(0.2f));
                 }
 
+                break;
+            case BaseProp.Palisade when variant == 1:
+                RoofBarrier(c, w, h);
                 break;
             case BaseProp.Palisade:
                 int[] heights = [32, 36, 30, 38, 34, 36, 31];
@@ -509,13 +516,21 @@ public static partial class BasePropArt
         }
     }
 
-    private static void Crops(PixelCanvas c, int stage, int beds, int w, int h, bool potato = false)
+    private static void Crops(PixelCanvas c, int stage, int beds, int w, int h, bool potato = false, int variant = 0)
     {
         int bw = (w - 2) / beds;
         for (int i = 0; i < beds; i++)
         {
             int x = 1 + (i * bw);
-            Block(c, x, h - 10, bw - 2, 10, wood, woodLight);
+            if (variant == 1)
+            {
+                RoofBed(c, x, h, bw - 2);
+            }
+            else
+            {
+                Block(c, x, h - 10, bw - 2, 10, wood, woodLight);
+            }
+
             c.Rect(x + 1, h - 12, bw - 4, 4, potato ? soil.Darkened(0.1f) : soil);
             CropRow(c, x + 1, h - 12, bw - 4, stage);
             if (potato && stage > 0)
@@ -525,13 +540,21 @@ public static partial class BasePropArt
         }
     }
 
-    private static void Rain(PixelCanvas c, int w, int h, int stage, int count)
+    private static void Rain(PixelCanvas c, int w, int h, int stage, int count, int variant = 0)
     {
         c.Rect(0, 0, 3, h - 2, iron);
         for (int i = 0; i < count; i++)
         {
             int x = count == 1 ? (w - 22) / 2 : 6 + (i * 26);
-            Barrel(c, x, h - 26, 22, 26);
+            if (variant == 1)
+            {
+                Drum(c, x, h - 26, 22, 26);
+            }
+            else
+            {
+                Barrel(c, x, h - 26, 22, 26);
+            }
+
             int fill = stage * 5;
             if (fill > 0)
             {

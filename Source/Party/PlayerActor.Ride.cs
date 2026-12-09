@@ -10,6 +10,10 @@ public partial class PlayerActor
     /// <summary>Gets what the player rides now.</summary>
     public RideKind Ride => mount?.Ride ?? RideKind.None;
 
+    /// <summary>Switches the lamp of the ride under the player: lit in the dark, and always underground.</summary>
+    public void LightRide(LightRig rig, bool underground)
+        => mount?.Light(rig, underground);
+
     /// <summary>Shows a handcar or boat under the player, or nothing.</summary>
     public void SetRide(RideKind ride)
     {

@@ -346,6 +346,12 @@ public sealed partial class AutoPilot : Node
             await UiScaleMenu();
         }
 
+        if (scenario == "ui16" && arguments.GetValueOrDefault("part", "all") is "menus")
+        {
+            await Ui16Menus();
+            return;
+        }
+
         GameWorld world = await Start();
         switch (scenario)
         {
@@ -604,6 +610,9 @@ public sealed partial class AutoPilot : Node
             case "looseends":
                 await LooseEnds(world);
                 break;
+            case "life16":
+                await Life16(world);
+                break;
             case "coverage":
                 await Coverage(world);
                 break;
@@ -628,6 +637,9 @@ public sealed partial class AutoPilot : Node
             case "lairs":
                 await Lairs(world);
                 break;
+            case "ui16":
+                await Ui16(world);
+                break;
             case "worldvisuals":
                 await WorldVisuals(world);
                 break;
@@ -639,6 +651,9 @@ public sealed partial class AutoPilot : Node
                 break;
             case "basework":
                 await BaseWorkTour(world);
+                break;
+            case "base16":
+                await Base16(world);
                 break;
             case "playthrough":
                 await Playthrough(world);

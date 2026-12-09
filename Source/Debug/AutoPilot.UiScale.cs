@@ -99,6 +99,8 @@ public partial class AutoPilot
             await WaitTab(menu, MenuTab.Inventory);
             UiReport("tab click switches the page", menu.Tab == MenuTab.Inventory, menu.Tab.ToString());
             Shot("ui_inventory");
+            // The strip may rebuild itself once (a wider active tab can tip it into the overflow layout), which frees the buttons.
+            await Wait(0.3);
             Button settingsTab = menu.TabButtons.ElementAt(MenuTabs.Order.ToList().IndexOf(MenuTab.Settings));
             await Click(settingsTab);
             await WaitTab(menu, MenuTab.Settings);

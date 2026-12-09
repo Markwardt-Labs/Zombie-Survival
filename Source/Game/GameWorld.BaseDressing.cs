@@ -94,7 +94,7 @@ public partial class GameWorld
         {
             BaseProp.Stash => RaidLook.Ransacked(status.Stage) ? BaseStages.RansackedStash : BaseStages.StashLook(StashTotal, stashPeak),
             BaseProp.FuelStore => BaseStages.FuelStage(Manor.Stash.GetValueOrDefault("fuel")),
-            BaseProp.Planters or BaseProp.PotatoBed or BaseProp.FarmField => BaseStages.CropStage(lighting.Cycle.Hour),
+            BaseProp.Planters or BaseProp.PotatoBed or BaseProp.FarmField => BaseStages.CropStage(lighting.Cycle.Hour) + (BaseTally.Wear(DayNumber) >= 1 ? BaseStages.CropStages : 0),
             BaseProp.Bunk => BunkSleepers(spot),
             BaseProp.RainBarrel or BaseProp.RainNetwork => BaseStages.BarrelStage(rainSeconds),
             BaseProp.FeastTable => BaseDay == BaseDayLook.Feast || BaseCrewRules.MealTime(lighting.Cycle.Hour) ? 1 : 0,
@@ -106,7 +106,10 @@ public partial class GameWorld
             BaseProp.BeaconCable => Campaign.HasProject(BaseProjects.Generator) && Campaign.HasProject(BaseProjects.BeaconTower) ? 1 : 0,
             BaseProp.Cot => spot.Variant == 0 && Players.Values.Any(p => p.Zone == spot.Zone && p.Health < MaxHealthNow) ? 1 : 0,
             BaseProp.GarrisonBanner => Math.Clamp(GarrisonRules.Rank(true, Progress.Raids) / 2, 0, 3),
-            BaseProp.Workbench => BaseTally.BenchTier(Campaign.Projects),
+            BaseProp.Workbench => BaseTally.BenchTier(Campaign.Projects) + (3 * BaseTally.Wear(DayNumber)),
+            BaseProp.Stove or BaseProp.Forge or BaseProp.Armory => BaseTally.Wear(DayNumber),
+            BaseProp.ToolWall => BaseTally.BenchTier(Campaign.Projects),
+            BaseProp.Generator => BaseTally.PowerTier(Campaign.Projects),
             _ => 0,
         };
 

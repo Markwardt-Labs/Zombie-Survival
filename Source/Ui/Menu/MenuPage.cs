@@ -55,7 +55,7 @@ public abstract class MenuPage(MenuContext context)
     /// <summary>Creates a vertical scroll area that fills the space it is given and remembers how far it was scrolled when the page is redrawn.</summary>
     protected ScrollContainer Scroller(string key, Control content, int minimumHeight = 40)
     {
-        ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, minimumHeight) };
+        ScrollContainer scroll = new() { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, minimumHeight) };
         content.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         scroll.AddChild(content);
         scroll.GetVScrollBar().ValueChanged += value => scrolls[key] = (int)value;

@@ -9,12 +9,11 @@ public sealed partial class MarkerGlow : Node2D
 
     private readonly float energy;
 
-    private readonly bool always;
 
     public MarkerGlow(Texture2D bulbTexture, Color color, float radius, float energy, bool always)
     {
         this.energy = energy;
-        this.always = always;
+        Always = always;
         light.Texture = LightTextures.Radial;
         light.TextureScale = radius / 64f;
         light.Color = color;
@@ -25,12 +24,15 @@ public sealed partial class MarkerGlow : Node2D
         AddChild(bulb);
     }
 
+    /// <summary>Gets or sets whether the light burns by day as well, as underground.</summary>
+    public bool Always { get; set; }
+
     /// <summary>Keeps the bulb bright against the scene tint and switches the light on in the dark.</summary>
     public void Apply(LightRig rig)
     {
         Color ambient = rig.Ambient;
         bulb.Modulate = new Color(Math.Min(7f, 1f / Math.Max(0.14f, ambient.R)), Math.Min(7f, 1f / Math.Max(0.14f, ambient.G)), Math.Min(7f, 1f / Math.Max(0.14f, ambient.B)));
-        float dark = always ? 1f : 1f - Math.Clamp(rig.Cycle.Daylight * 1.6f, 0f, 1f);
+        float dark = Always ? 1f : 1f - Math.Clamp(rig.Cycle.Daylight * 1.6f, 0f, 1f);
         light.Energy = energy * dark;
         light.Enabled = dark > 0.02f;
     }

@@ -96,4 +96,21 @@ public static class BaseTally
         string[] second = [BaseProjects.Forge, BaseProjects.Loom, BaseProjects.Armory, BaseProjects.WhetstoneBench, BaseProjects.TrapShed, BaseProjects.RepairRack, BaseProjects.ToolWall];
         return second.Any(built.Contains) ? 1 : 0;
     }
+
+    /// <summary>The day from which the stations of the base look used: soot, stains and a second layer of clutter.</summary>
+    public static readonly int WornDay = 8;
+
+    /// <summary>The day from which the stations of the base look old and heavily used.</summary>
+    public static readonly int OldDay = 25;
+
+    /// <summary>Returns how used the stations of the base look on a day: 0 new, 1 worn from day 8 and 2 old from day 25.</summary>
+    public static int Wear(int day)
+        => day >= OldDay ? 2 : day >= WornDay ? 1 : 0;
+
+    /// <summary>Returns the look of the generator from the power users built around it: 0 alone, 1 with a cable coil and a spare can once two users hang on it, 2 with a solar panel on top once five do.</summary>
+    public static int PowerTier(IEnumerable<string> projects)
+    {
+        int users = projects.Count(p => p != BaseProjects.Generator && ProjectStage.NeedsPower(p));
+        return users >= 5 ? 2 : users >= 2 ? 1 : 0;
+    }
 }

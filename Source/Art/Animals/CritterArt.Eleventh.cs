@@ -9,7 +9,8 @@ public static partial class CritterArt
             CritterKind.Hen => Hen(variant, frame),
             CritterKind.Heron => Heron(variant, frame),
             CritterKind.Opossum => Opossum(variant, frame),
-            _ => Goose(variant, frame),
+            CritterKind.Goose => Goose(variant, frame),
+            _ => PaintSixteenth(kind, variant, frame),
         };
 
     private static PixelCanvas Hen(int variant, int frame)

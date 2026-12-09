@@ -9,6 +9,7 @@ internal static partial class AmbientLoopArt
     public static PixelCanvas Paint(AmbientLoopKind kind, int frame, int variant)
         => kind switch
         {
+            >= AmbientLoopKind.FlySwarm => PaintSixteenth(kind, frame),
             >= AmbientLoopKind.ScreenFlicker => PaintEleventh(kind, frame, variant),
             AmbientLoopKind.Flag => Flag(frame),
             AmbientLoopKind.Flame => Flame(frame),

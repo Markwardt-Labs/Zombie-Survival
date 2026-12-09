@@ -35,4 +35,19 @@ public enum NpcIdlePose
 
     /// <summary>Walking a short beat back and forth; it uses the walk frames and moves only the figure, never the person.</summary>
     Pace = 10,
+
+    /// <summary>Eating from a bowl or a tin, at the meal hours.</summary>
+    Eat = 11,
+
+    /// <summary>Mending a garment with a needle and thread.</summary>
+    Mend = 12,
+
+    /// <summary>Cleaning a rifle with a rag, a guard's chore.</summary>
+    Clean = 13,
+
+    /// <summary>Reading a folded street map, a finger on the route.</summary>
+    ReadMap = 14,
+
+    /// <summary>Rubbing the hands together against the cold, in the small hours.</summary>
+    Warm = 15,
 }

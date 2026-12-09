@@ -75,7 +75,7 @@ public class BaseTallyTests(Node testScene) : TestClass(testScene)
         BaseTally.BenchTier([BaseProjects.Workbench, BaseProjects.Forge]).ShouldBe(1);
         BaseTally.BenchTier([BaseProjects.Workbench, BaseProjects.Forge, BaseProjects.Foundry]).ShouldBe(2);
         BaseTally.BenchTier([BaseProjects.HeavyArmory]).ShouldBe(2);
-        BasePropArt.Stages(BaseProp.Workbench).ShouldBe(3);
+        BasePropArt.Stages(BaseProp.Workbench).ShouldBe(9);
     }
 
     [Test]

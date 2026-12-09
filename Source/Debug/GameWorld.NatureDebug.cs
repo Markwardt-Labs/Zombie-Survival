@@ -2,6 +2,13 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
+    /// <summary>Counts a shot fired at a point of the zone of the local player, which makes the street birds break cover, for automated runs.</summary>
+    public void DebugFireShot(Vector2 at)
+    {
+        ShotStamp++;
+        LastShotAt = at;
+    }
+
     /// <summary>Starts a storm, for automated runs.</summary>
     public void DebugStorm()
     {

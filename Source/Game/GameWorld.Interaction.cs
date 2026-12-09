@@ -298,6 +298,7 @@ public partial class GameWorld
 
         BagChanged();
         PlaySound("hammer", Local.Position, 0);
+        Local.StartWork(CrewTool.Hammer, BenchWorkSeconds);
         SendManorAction("repair_gate", string.Empty, 0);
     }
 
@@ -317,6 +318,11 @@ public partial class GameWorld
         bool cancel = Local.Dead || Local.Protected || Hud.AnyPanelOpen || Input.GetVector(GameInput.Left, GameInput.Right, GameInput.Up, GameInput.Down).LengthSquared() > 0.04f || Local.Position.DistanceTo(searchStart) > 3f;
         if (cancel)
         {
+            if (holdAction != null)
+            {
+                Local.StopWork();
+            }
+
             holdAction = null;
             searching = false;
             Local.Busy = false;
@@ -594,6 +600,7 @@ public partial class GameWorld
             return;
         }
 
+        Local.StartWork(CrewTool.Plate, FieldUseLook.EatSeconds, false);
         SendManorAction("eat", string.Empty, 0);
     }
 

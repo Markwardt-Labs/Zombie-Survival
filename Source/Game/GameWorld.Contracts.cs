@@ -477,7 +477,7 @@ public partial class GameWorld
             if (spot.Zone == zone.Id && Math.Abs(position.X - spot.X) <= 50f && Math.Abs(position.Y - (spot.Y + 9f)) <= 24f)
             {
                 int id = job.Id;
-                return new Interaction { Prompt = "E  Hold to pick up the satchel", Primary = () => BeginHold(() => SendContractAction("recover", id, string.Empty, 0), 2f), Icon = ActionIcon.Take, Anchor = new ActionAnchor(new Vector2(spot.X, spot.Y), 24f) };
+                return new Interaction { Prompt = "E  Hold to pick up the satchel", Primary = () => BeginHold(() => SendContractAction("recover", id, string.Empty, 0), 2f, CrewTool.Hand), Icon = ActionIcon.Take, Anchor = new ActionAnchor(new Vector2(spot.X, spot.Y), 24f) };
             }
         }
 
@@ -488,7 +488,7 @@ public partial class GameWorld
             {
                 int id = job.Id;
                 float seconds = Local.Bag.CountOf("wrench") + Local.Bag.CountOf("crowbar") + Local.Bag.CountOf("tireiron") > 0 ? 4f : 7f;
-                return new Interaction { Prompt = "E  Hold to strip the wreck for parts", Primary = () => BeginHold(() => SendContractAction("salvage", id, string.Empty, 0), seconds), Icon = ActionIcon.Smash, Anchor = new ActionAnchor(new Vector2(spot.X, spot.Y), 36f) };
+                return new Interaction { Prompt = "E  Hold to strip the wreck for parts", Primary = () => BeginHold(() => SendContractAction("salvage", id, string.Empty, 0), seconds, seconds < 5f ? CrewTool.Crowbar : CrewTool.Hand), Icon = ActionIcon.Smash, Anchor = new ActionAnchor(new Vector2(spot.X, spot.Y), 36f) };
             }
         }
 

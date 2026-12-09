@@ -20,11 +20,15 @@ public sealed partial class AmbientLife
     }
 
     // Steps the frames of the loops the screen shows; the rest sit hidden and cost nothing.
-    private void UpdateLoops(Color counter, float night)
+    private void UpdateLoops(Color counter, float night, float dt)
     {
         foreach (LoopNode node in loopNodes.Values)
         {
-            node.Step(WeatherRules.WindMoves(node.Loop.Kind) ? windTime : time, cameraX, counter, night);
+            node.Step(WeatherRules.WindMoves(node.Loop.Kind) ? windTime : time, cameraX, counter, night, dt);
+            if (node.TakeCall() is { } call)
+            {
+                world.PlaySound(call.Sound, node.Loop.Position, zone.Id, call.Volume);
+            }
         }
     }
 }
@@ -38,14 +42,32 @@ internal sealed partial class LoopNode : Sprite2D
 
     private readonly Texture2D[] frames;
 
+    private readonly CritterCall? call;
+
+    private float callTimer;
+
+    private int calls;
+
+    private CritterCall? pending;
+
     private int shown = -1;
 
     /// <summary>Gets the planned loop this node shows.</summary>
     public AmbientLoop Loop => loop;
 
+    /// <summary>Returns the sound the loop made since the last ask, or null.</summary>
+    public CritterCall? TakeCall()
+    {
+        CritterCall? made = pending;
+        pending = null;
+        return made;
+    }
+
     public LoopNode(AmbientLoop loop, Node2D parent)
     {
         this.loop = loop;
+        call = AmbientLoops.Call(loop.Kind);
+        callTimer = call == null ? 0f : call.MinGap * ((loop.Seed % 7) / 7f);
         frames = [.. Enumerable.Range(0, AmbientLoops.Frames(loop.Kind)).Select(f => AmbientArt.Texture(AmbientArt.Loop(loop.Kind, f, loop.Variant)))];
         Centered = false;
         FlipH = loop.Flip;
@@ -60,9 +82,9 @@ internal sealed partial class LoopNode : Sprite2D
     }
 
     /// <summary>Shows the frame of the time, and for glowing kinds sets the color that cancels the scene ambient.</summary>
-    public void Step(float time, float cameraX, Color counter, float night)
+    public void Step(float time, float cameraX, Color counter, float night, float dt = 0f)
     {
-        bool near = Math.Abs(loop.Position.X - cameraX) < showRange;
+        bool near = Math.Abs(loop.Position.X - cameraX) < showRange && AmbientLoops.ShownAt(loop.Kind, night);
         if (Visible != near)
         {
             Visible = near;
@@ -71,6 +93,16 @@ internal sealed partial class LoopNode : Sprite2D
         if (!near)
         {
             return;
+        }
+
+        if (call != null)
+        {
+            callTimer -= dt;
+            if (callTimer <= 0f)
+            {
+                pending = call;
+                callTimer = call.MinGap + ((call.MaxGap - call.MinGap) * FigureMath.Hash(loop.Seed, calls++));
+            }
         }
 
         int frame = AmbientLoops.Frame(loop.Kind, time, loop.Seed);

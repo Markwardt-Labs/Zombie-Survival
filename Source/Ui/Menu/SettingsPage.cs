@@ -19,10 +19,23 @@ public sealed class SettingsPage(MenuContext context) : MenuPage(context)
         actions.AddChild(UiKit.Button("Resume", Hud.CloseMenu, 80, 24));
         if (World.IsHost)
         {
-            actions.AddChild(UiKit.Button("Save game", World.SaveGame, 90, 24));
+            Button save = UiKit.Button(PauseLayout.SaveLabel(false), () => { }, 90, 24);
+            save.Pressed += () =>
+            {
+                World.SaveGame();
+                save.Text = PauseLayout.SaveLabel(true);
+                save.GetTree().CreateTimer(2.0).Timeout += () =>
+                {
+                    if (GodotObject.IsInstanceValid(save))
+                    {
+                        save.Text = PauseLayout.SaveLabel(false);
+                    }
+                };
+            };
+            actions.AddChild(save);
         }
 
-        actions.AddChild(UiKit.Button("Leave to menu", () => World.LeaveToMenu(), 110, 24));
+        actions.AddChild(UiKit.ConfirmButton("Leave to menu", "Leave? Press again", () => World.LeaveToMenu(), 110, 24));
         if (!Context.Shell.Short)
         {
             actions.AddChild(UiKit.Label("The world keeps running while this menu is open.", 10, MenuTheme.Muted));

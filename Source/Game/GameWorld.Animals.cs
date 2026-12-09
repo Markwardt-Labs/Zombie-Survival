@@ -349,7 +349,7 @@ public partial class GameWorld
                 return new Interaction { Prompt = $"A hungry stray. It would take a can or cooked food", Primary = () => PlaySound("whine", stray.Position, zone.Id, 0.6f), Icon = ActionIcon.Pet, Anchor = new ActionAnchor(stray.Position, 24f), IsRefused = true };
             }
 
-            return new Interaction { Prompt = $"E  Hold out {ItemCatalog.Get(food).Name} to the hungry dog", Primary = () => BeginHold(() => OfferFood(stray, food), DogRules.BefriendSeconds), Icon = ActionIcon.Pet, Anchor = new ActionAnchor(stray.Position, 24f) };
+            return new Interaction { Prompt = $"E  Hold out {ItemCatalog.Get(food).Name} to the hungry dog", Primary = () => BeginHold(() => OfferFood(stray, food), DogRules.BefriendSeconds, CrewTool.Hand), Icon = ActionIcon.Pet, Anchor = new ActionAnchor(stray.Position, 24f) };
         }
 
         return null;
@@ -423,6 +423,7 @@ public partial class GameWorld
         }
 
         BagChanged();
+        Local.StartWork(CrewTool.Bowl, 1f);
         SendDogAction("feed", id, food);
     }
 

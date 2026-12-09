@@ -105,6 +105,24 @@ public enum CrewTool : byte
 
     /// <summary>A coil of cord or wire, for setting a snare or a trap at the feet.</summary>
     Coil = 23,
+
+    /// <summary>A small wicker basket held low under a plant to catch what is picked.</summary>
+    Basket = 24,
+
+    /// <summary>A tin bucket dipped into a barrel.</summary>
+    Bucket = 25,
+
+    /// <summary>A crowbar worked into a gap: a wreck, a crate, a lid, a blockage.</summary>
+    Crowbar = 26,
+
+    /// <summary>A pair of thin picks worked into a lock.</summary>
+    Lockpick = 27,
+
+    /// <summary>An open hand held out low: to a dog, a stray or a pet.</summary>
+    Hand = 28,
+
+    /// <summary>A short shovel for clearing rubble.</summary>
+    Shovel = 29,
 }
 
 /// <summary>The pure rules of what the crew of the base do with their hands: the pose and tool of each activity, the beat of a swing, the short patrol of a guard by day and the meal hours. Cosmetic only; derived from the routine and the clock, which every peer holds.</summary>

@@ -79,6 +79,8 @@ public sealed partial class GameHud : InterfaceLayer
 
     private ModalPanel? openPanel;
 
+    private PauseMenu? pauseMenu;
+
     public GameHud(GameWorld world)
     {
         this.world = world;
@@ -99,7 +101,7 @@ public sealed partial class GameHud : InterfaceLayer
     }
 
     /// <summary>Gets whether a modal panel is showing.</summary>
-    public bool AnyPanelOpen => openPanel != null || menu != null || endingScreen != null || dialogue != null || npcPanel != null;
+    public bool AnyPanelOpen => openPanel != null || pauseMenu != null || menu != null || endingScreen != null || dialogue != null || npcPanel != null;
 
     public override void _Process(double delta)
     {
@@ -264,7 +266,13 @@ public sealed partial class GameHud : InterfaceLayer
         deathCount.Text = !ready ? string.Empty : GameSettings.Current.ShowKeyHints ? $"Press {KeyBindings.Label(GameInput.Interact)} or click Respawn" : "Click Respawn";
         if (respawnButton != null)
         {
+            bool wasDisabled = respawnButton.Disabled;
             respawnButton.Disabled = !ready;
+            if (ready && wasDisabled && visible)
+            {
+                // The keys and a gamepad reach the button once it can be used.
+                respawnButton.GrabFocus();
+            }
         }
     }
 
@@ -335,9 +343,17 @@ public sealed partial class GameHud : InterfaceLayer
         death.AddChild(vignette);
         DesignDock deathStage = new(DockAlign.Center, DockAlign.Center);
         death.AddChild(deathStage);
-        Label title = UiKit.Label("YOU DIED", 30, new Color(0.62f, 0.12f, 0.1f), true, HorizontalAlignment.Center);
-        title.Position = new Vector2(0, 112);
-        title.Size = new Vector2(640, 40);
+        PixelCanvas deathWord = TitleArt.PaintWord("YOU DIED", 4, new Color(0.72f, 0.14f, 0.12f), 11);
+        TextureRect title = new()
+        {
+            Texture = deathWord.ToTexture(),
+            Position = new Vector2((640f - deathWord.Width) / 2f, 100f),
+            Size = new Vector2(deathWord.Width, deathWord.Height),
+            StretchMode = TextureRect.StretchModeEnum.Scale,
+            TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
+            MouseFilter = Control.MouseFilterEnum.Ignore,
+            TooltipText = "You died",
+        };
         deathStage.AddChild(title);
         deathLine.Position = new Vector2(80, 152);
         deathLine.Size = new Vector2(480, 24);
@@ -346,6 +362,7 @@ public sealed partial class GameHud : InterfaceLayer
         deathCount.Size = new Vector2(640, 20);
         deathStage.AddChild(deathCount);
         respawnButton = UiKit.Button("Respawn", world.RespawnLocal, 140, 30);
+        respawnButton.FocusMode = Control.FocusModeEnum.All;
         respawnButton.Position = new Vector2(250, 214);
         respawnButton.Size = new Vector2(140, 30);
         deathStage.AddChild(respawnButton);

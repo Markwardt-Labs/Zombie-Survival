@@ -9,7 +9,7 @@ public enum StatusSeverity
 }
 
 /// <summary>One status of the survivor with a plain description.</summary>
-public sealed record StatusLine(string Name, string Text, StatusSeverity Severity);
+public sealed record StatusLine(string Name, string Text, StatusSeverity Severity, string Icon = "");
 
 /// <summary>Pure text and numbers of the character page.</summary>
 public static class CharacterModel
@@ -20,21 +20,51 @@ public static class CharacterModel
         List<StatusLine> lines = [];
         if (sick)
         {
-            lines.Add(new StatusLine("Sick", $"Slower walking, half healing and slower stamina for {Math.Ceiling(sickLeft):0} more seconds. It passes with time, or antiseptic, a medkit or antibiotics cure it.", StatusSeverity.Warning));
+            lines.Add(new StatusLine("Sick", $"Slower walking, half healing and slower stamina for {Math.Ceiling(sickLeft):0} more seconds. It passes with time, or antiseptic, a medkit or antibiotics cure it.", StatusSeverity.Warning, "sick"));
         }
 
         if (healthFraction < 0.25f)
         {
-            lines.Add(new StatusLine("Badly hurt", "Blood fills the edge of your sight. Use a bandage or a medkit and find cover.", StatusSeverity.Serious));
+            lines.Add(new StatusLine("Badly hurt", "Blood fills the edge of your sight. Use a bandage or a medkit and find cover.", StatusSeverity.Serious, "badlyhurt"));
         }
         else if (healthFraction < 0.6f)
         {
-            lines.Add(new StatusLine("Wounded", "Not in danger yet, but another bad fight could be the last.", StatusSeverity.Warning));
+            lines.Add(new StatusLine("Wounded", "Not in danger yet, but another bad fight could be the last.", StatusSeverity.Warning, "wounded"));
         }
 
         if (lines.Count == 0)
         {
-            lines.Add(new StatusLine("In good shape", "No wounds and no illness.", StatusSeverity.Good));
+            lines.Add(new StatusLine("In good shape", "No wounds and no illness.", StatusSeverity.Good, "healthy"));
+        }
+
+        return lines;
+    }
+
+    /// <summary>Returns the short conditions that are on, each with its own icon and what it does, bleeding first. Nothing is listed for a condition that is not on, so the page tells nothing the player has not met.</summary>
+    public static IReadOnlyList<StatusLine> Conditions(VitalState vitals)
+    {
+        List<StatusLine> lines = [];
+        foreach (VitalKind kind in new[] { VitalKind.Bleeding, VitalKind.Mending, VitalKind.Clotted, VitalKind.Rested, VitalKind.Warm, VitalKind.Steady, VitalKind.Numb, VitalKind.Jittery, VitalKind.Drowsy })
+        {
+            if (!vitals.Has(kind))
+            {
+                continue;
+            }
+
+            string seconds = $"{Math.Ceiling(vitals.Left(kind)):0}";
+            (string name, string text, StatusSeverity severity) = kind switch
+            {
+                VitalKind.Bleeding => ("Bleeding", $"You lose blood for {seconds} more seconds. A bandage stops it.", StatusSeverity.Serious),
+                VitalKind.Mending => ("Mending", $"Health comes back slowly for {seconds} more seconds.", StatusSeverity.Good),
+                VitalKind.Clotted => ("Clotted", $"The wound has closed and will not bleed again for {seconds} seconds.", StatusSeverity.Good),
+                VitalKind.Rested => ("Rested", $"Breath comes back faster for {seconds} more seconds.", StatusSeverity.Good),
+                VitalKind.Warm => ("Warm", $"The cold bites less for {seconds} more seconds.", StatusSeverity.Good),
+                VitalKind.Steady => ("Steady", $"Hits hurt a little less for {seconds} more seconds.", StatusSeverity.Good),
+                VitalKind.Numb => ("Numb", $"Pain is dulled and hits hurt less for {seconds} more seconds.", StatusSeverity.Good),
+                VitalKind.Jittery => ("Jittery", $"Breath comes back faster for {seconds} more seconds, then a crash follows.", StatusSeverity.Warning),
+                _ => ("Drowsy", $"Breath comes back slower for {seconds} more seconds.", StatusSeverity.Warning),
+            };
+            lines.Add(new StatusLine(name, text, severity, kind.ToString().ToLowerInvariant()));
         }
 
         return lines;

@@ -36,7 +36,7 @@ public partial class GameHud
         list.AddThemeConstantOverride("separation", 2);
         if (played.Count == 0)
         {
-            list.AddChild(WrappedLabel("Nothing on the air yet. Pick a base and a voice on the old emergency band will start to talk.", 11, UiKit.Muted, 176));
+            list.AddChild(MenuTheme.EmptyState("radio", "Nothing on the air yet. Pick a base and a voice on the old emergency band will start to talk.", 240));
         }
 
         foreach (StoryBeat beat in played)

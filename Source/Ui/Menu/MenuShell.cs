@@ -35,6 +35,8 @@ public sealed partial class MenuShell : Control
 
     private MenuTab tab;
 
+    private bool keyFocus;
+
     private bool tabsCompact;
 
     private bool tabsOverflow;
@@ -145,6 +147,7 @@ public sealed partial class MenuShell : Control
         {
             tab = next;
             shellScrollValue = 0;
+            keyFocus = false;
         }
 
         MenuMemory.Remember(tab);
@@ -229,6 +232,11 @@ public sealed partial class MenuShell : Control
 
     public override void _Input(InputEvent @event)
     {
+        if (@event is InputEventMouseButton or InputEventMouseMotion)
+        {
+            keyFocus = false;
+        }
+
         if (@event.IsActionPressed(GameInput.Menu))
         {
             GetViewport().SetInputAsHandled();
@@ -236,7 +244,36 @@ public sealed partial class MenuShell : Control
             return;
         }
 
-        if (GetViewport().GuiGetFocusOwner() is LineEdit)
+        Control? focus = GetViewport().GuiGetFocusOwner();
+        if (focus is LineEdit)
+        {
+            return;
+        }
+
+        if (@event.IsActionPressed(GameInput.Up) || @event.IsActionPressed(GameInput.Down) || @event.IsActionPressed("ui_up") || @event.IsActionPressed("ui_down"))
+        {
+            bool down = @event.IsActionPressed(GameInput.Down) || @event.IsActionPressed("ui_down");
+            keyFocus = true;
+            if (focus == null || !holder.IsAncestorOf(focus))
+            {
+                // The page is reachable without a mouse: the first press of an up or down key lands on its first control.
+                if (FirstFocusable(holder) is { } first)
+                {
+                    GetViewport().SetInputAsHandled();
+                    first.GrabFocus();
+                }
+            }
+            else
+            {
+                GetViewport().SetInputAsHandled();
+                (focus.FindValidFocusNeighbor(down ? Side.Bottom : Side.Top) ?? (down ? focus.FindNextValidFocus() : focus.FindPrevValidFocus()))?.GrabFocus();
+            }
+
+            return;
+        }
+
+        // A focused slider keeps the left and right keys to change its value.
+        if (focus is HSlider)
         {
             return;
         }
@@ -266,6 +303,29 @@ public sealed partial class MenuShell : Control
             MenuTab.Base => new BasePage(context),
             _ => new SettingsPage(context),
         };
+
+    private static List<Control> Focusables(Node root)
+        => root.FindChildren("*", "Control", true, false).OfType<Control>().Where(c => c.FocusMode == FocusModeEnum.All && c.IsVisibleInTree() && !(c is BaseButton { Disabled: true })).ToList();
+
+    private static Control? FirstFocusable(Node root)
+        => Focusables(root).FirstOrDefault();
+
+    // A page redraws when something it shows changes, which frees the control the keys were on; the same place is focused again once the new page has its layout.
+    private async void RestoreFocus(int index)
+    {
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if (!GodotObject.IsInstanceValid(this) || !keyFocus || GetViewport().GuiGetFocusOwner() != null)
+        {
+            return;
+        }
+
+        List<Control> list = Focusables(holder);
+        if (list.Count > 0)
+        {
+            list[Math.Min(index, list.Count - 1)].GrabFocus();
+        }
+    }
 
     private IReadOnlyList<MenuTab> Shown()
         => DiscoveryRules.VisibleTabs(world.Discoveries);
@@ -401,6 +461,9 @@ public sealed partial class MenuShell : Control
             shellScrollValue = shellScroll.ScrollVertical;
         }
 
+        Control? owner = IsInsideTree() ? GetViewport().GuiGetFocusOwner() : null;
+        int focusIndex = keyFocus && owner != null && holder.IsAncestorOf(owner) ? Focusables(holder).IndexOf(owner) : -1;
+
         foreach (Node child in holder.GetChildren())
         {
             holder.RemoveChild(child);
@@ -431,12 +494,17 @@ public sealed partial class MenuShell : Control
         {
             content.SetAnchorsPreset(LayoutPreset.FullRect);
             holder.AddChild(content);
+            if (focusIndex >= 0)
+            {
+                RestoreFocus(focusIndex);
+            }
+
             return;
         }
 
         content.CustomMinimumSize = new Vector2(Math.Max(content.CustomMinimumSize.X, 0f), content.CustomMinimumSize.Y);
         content.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Auto };
+        ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Auto, FollowFocus = true };
         scroll.SetAnchorsPreset(LayoutPreset.FullRect);
 
         // A little room on the right so values and buttons do not sit against the scroll bar.
@@ -446,6 +514,11 @@ public sealed partial class MenuShell : Control
         scroll.AddChild(inset);
         holder.AddChild(scroll);
         shellScroll = scroll;
+        if (focusIndex >= 0)
+        {
+            RestoreFocus(focusIndex);
+        }
+
         int restore = shellScrollValue;
         if (restore > 0)
         {

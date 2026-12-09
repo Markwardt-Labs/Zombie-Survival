@@ -5,7 +5,7 @@ public sealed partial class SettingsForm : VBoxContainer
 {
     private static readonly float chromeHeight = 84f;
 
-    private readonly ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+    private readonly ScrollContainer scroll = new() { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, FollowFocus = true };
 
     private readonly VBoxContainer body = new();
 

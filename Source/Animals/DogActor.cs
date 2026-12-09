@@ -111,6 +111,9 @@ public sealed partial class DogActor : Node2D
         bowl.Texture = BaseDetailArt.Texture(BaseDetailArt.Tool(CrewTool.Bowl));
     }
 
+    /// <summary>Gets whether the dog is hurt enough to limp: it has lost more than half its health and is not lying down.</summary>
+    public bool Limps => !Down && DogRules.Limps(Health);
+
     /// <summary>Gets whether a speech bubble of this dog is up.</summary>
     public bool HasBubble { get; set; }
 
@@ -239,7 +242,7 @@ public sealed partial class DogActor : Node2D
         {
             case DogClip.Walk:
                 list = frames.Walk;
-                frame = (int)(time * 10f) % list.Length;
+                frame = (int)(time * (Limps ? 6f : 10f)) % list.Length;
                 break;
             case DogClip.Sit:
                 list = frames.Sit;
@@ -266,7 +269,9 @@ public sealed partial class DogActor : Node2D
         body.Texture = list[frame];
         body.FlipH = !faceRight;
         float feetX = faceRight ? frames.Feet.X : list[frame].GetWidth() - frames.Feet.X;
-        body.Position = new Vector2(-feetX, -frames.Feet.Y);
+        // A hurt dog limps: its stride slows and its body drops a pixel on every other step.
+        float sink = Limps && clip == DogClip.Walk ? MathF.Round(MathF.Max(0f, MathF.Sin(time * 6f * MathF.PI))) : 0f;
+        body.Position = new Vector2(-feetX, -frames.Feet.Y + sink);
         bowl.Visible = Eating && clip == DogClip.Sit;
         bowl.Position = new Vector2(faceRight ? 17f : -17f - 11f, -7f);
     }

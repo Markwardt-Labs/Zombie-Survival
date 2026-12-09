@@ -6,6 +6,8 @@ public sealed partial class AmbientLife
 
     private IReadOnlyList<CritterSpot>? critterSpots;
 
+    private int shotSeen;
+
     // Builds the animals near the camera, a few per refresh, and frees the ones far behind it.
     private void RefreshCritters(float low, float top, ref int budget)
     {
@@ -30,9 +32,20 @@ public sealed partial class AmbientLife
 
         List<(Vector2 Position, float Speed)> people = [.. People()];
         float calm = CritterRules.Calm(world.Phase, world.Status.Day);
+        bool shot = world.ShotStamp != shotSeen;
+        shotSeen = world.ShotStamp;
         foreach (AmbientCritter critter in critters.Values)
         {
+            if (shot)
+            {
+                critter.Flush(world.LastShotAt);
+            }
+
             critter.Step(dt, hour, night, wetness, cameraX, people, calm);
+            if (critter.TakeCall() is { } call)
+            {
+                world.PlaySound(call.Sound, critter.Position, zone.Id, call.Volume);
+            }
         }
     }
 }
@@ -74,6 +87,12 @@ internal sealed partial class AmbientCritter : Node2D
 
     private int shown = -1;
 
+    private float callTimer;
+
+    private CritterCall? call;
+
+    private CritterCall? pending;
+
     public AmbientCritter(CritterSpot spot, Node2D parent)
     {
         this.spot = spot;
@@ -88,7 +107,32 @@ internal sealed partial class AmbientCritter : Node2D
         Modulate = new Color(1f, 1f, 1f, 0f);
         direction = random.Randf() < 0.5f ? -1f : 1f;
         timer = random.RandfRange(0.5f, 4f);
+        call = CritterRules.Call(spot.Kind);
+        callTimer = call == null ? 0f : random.RandfRange(call.MinGap * 0.3f, call.MaxGap);
         parent.AddChild(this);
+    }
+
+    /// <summary>Returns the call the animal made since the last ask (its voice, or the flurry of a bird breaking cover), or null.</summary>
+    public CritterCall? TakeCall()
+    {
+        CritterCall? made = pending;
+        pending = null;
+        return made;
+    }
+
+    /// <summary>Sends a bird into the air at a gunshot nearby: it bolts away from the muzzle like a startled bird, whatever the hour of its calm, and the flurry of wings is heard.</summary>
+    public void Flush(Vector2 from)
+    {
+        if (state is State.Away or State.Fleeing || !Visible || !CritterRules.Flushes(spot.Kind, Position.DistanceTo(from)))
+        {
+            return;
+        }
+
+        direction = Position.X >= from.X ? 1f : -1f;
+        state = State.Fleeing;
+        timer = random.RandfRange(1.6f, 2.6f);
+        ZIndex = 2;
+        pending = new CritterCall(CritterRules.FlushSound, 0.5f, 0f, 0f);
     }
 
     /// <summary>Gets the planned spot this animal lives at.</summary>
@@ -136,6 +180,16 @@ internal sealed partial class AmbientCritter : Node2D
         }
 
         timer -= dt;
+        if (call != null && state is State.Idle or State.Walking)
+        {
+            callTimer -= dt;
+            if (callTimer <= 0f)
+            {
+                pending = call;
+                callTimer = random.RandfRange(call.MinGap, call.MaxGap);
+            }
+        }
+
         switch (state)
         {
             case State.Fleeing:
@@ -170,6 +224,10 @@ internal sealed partial class AmbientCritter : Node2D
         state = State.Fleeing;
         timer = random.RandfRange(0.9f, 1.8f);
         ZIndex = CritterRules.Flies(spot.Kind) ? 2 : 0;
+        if (CritterRules.Flies(spot.Kind) && spot.Kind != CritterKind.Butterfly)
+        {
+            pending = new CritterCall(CritterRules.FlushSound, 0.3f, 0f, 0f);
+        }
     }
 
     private void Flee(float dt)

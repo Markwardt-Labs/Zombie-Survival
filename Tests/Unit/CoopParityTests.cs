@@ -51,6 +51,62 @@ public class CoopParityTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void TheWearAndBloodOfAWeaponReachPeersThroughTheTellsAndTheModsThroughTheCode()
+    {
+        int look = ModLook.Combine(WeaponLooks.Code("axe"), ModLook.Mask("sharpened,reinforced"));
+        for (int wear = 0; wear <= 3; wear++)
+        {
+            foreach (bool bloody in new[] { false, true })
+            {
+                int sent = ModLook.WithCondition(look, wear, bloody);
+                int received = ModLook.FromWire(ModLook.ToWire(sent));
+                ModLook.WearOf(received).ShouldBe(0, "the code on the wire carries no condition");
+                FigureTell tells = FigureTellRules.FromWire(FigureTellRules.ToWire(FigureTellRules.WeaponTells(sent), false));
+                int rebuilt = ModLook.WithCondition(received, FigureTellRules.WeaponWearOf(tells), (tells & FigureTell.WeaponBloody) != 0);
+                ModLook.WearOf(rebuilt).ShouldBe(wear);
+                ModLook.BloodyOf(rebuilt).ShouldBe(bloody);
+                ModLook.MaskOf(rebuilt).ShouldBe(ModLook.Mask("sharpened,reinforced"));
+                ModLook.ConditionParts(rebuilt).ShouldBe(ModLook.ConditionParts(sent));
+            }
+        }
+    }
+
+    [Test]
+    public void EveryZombieKindFitsBesideTheEliteAndLeaderBitsOfTheSnapshot()
+    {
+        foreach (ZombieKind kind in Enum.GetValues<ZombieKind>())
+        {
+            ((byte)kind & 0xC0).ShouldBe(0, $"{kind} would collide with the elite or leader bit");
+            ((byte)((byte)kind | 0x80 | 0x40) & ~0xC0).ShouldBe((byte)kind);
+        }
+    }
+
+    [Test]
+    public void EveryHandToolFitsTheSevenBitsOfTheWorkByte()
+    {
+        foreach (CrewTool tool in Enum.GetValues<CrewTool>())
+        {
+            ((int)tool & ~0x7F).ShouldBe(0, $"{tool} does not fit in the work byte");
+            ((CrewTool)(((int)tool | 0x80) & 0x7F)).ShouldBe(tool);
+        }
+
+        foreach (ItemDef def in ItemCatalog.All.Where(i => i.IsUsable))
+        {
+            FieldUseLook.Using(def.Id, def.Kind).ShouldBeOneOf(Enum.GetValues<CrewTool>());
+        }
+    }
+
+    [Test]
+    public void TheActBitsOfAZombieKeepBurningRingingAndCharredApart()
+    {
+        for (int bits = 0; bits < 8; bits++)
+        {
+            byte sent = ZombieTellRules.ActBits((bits & 1) != 0, (bits & 2) != 0, (bits & 4) != 0);
+            ((int)sent).ShouldBe(bits);
+        }
+    }
+
+    [Test]
     public void OnlyShortKnownSoundsOfDeedsAreSharedWithPeers()
     {
         foreach (string name in new[] { "search", "hammer", "door", "door_shut", "unlock", "pickup", "equip", "rustle", "splash" })

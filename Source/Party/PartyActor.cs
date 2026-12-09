@@ -147,6 +147,10 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
     public void SetRide(RideKind ride)
         => mount.Set(ride);
 
+    /// <summary>Switches the lamp of the ride under the member: lit in the dark, and always underground.</summary>
+    public void LightRide(LightRig rig, bool underground)
+        => mount.Light(rig, underground);
+
     /// <summary>Runs one tick of host side behavior.</summary>
     public void HostThink(float dt)
     {

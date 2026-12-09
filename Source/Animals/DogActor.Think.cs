@@ -193,14 +193,14 @@ public sealed partial class DogActor
 
         if (AtBase)
         {
-            SitAt(anchor + new Vector2((Id % 3) * 24f, 0f), dt);
+            SitAt(anchor + new Vector2((Id % 3) * 24f, 0f), dt, true);
             return;
         }
 
         if (holding)
         {
             Sniffing = false;
-            SitAt(anchor, dt);
+            SitAt(anchor, dt, Command == DogCommand.Guard);
             return;
         }
 
@@ -452,7 +452,8 @@ public sealed partial class DogActor
         return true;
     }
 
-    private void SitAt(Vector2 spot, float dt)
+    // A dog told to stay sits at its spot; a dog on guard (at the gate or on a spot) stands with its head up instead, so the two orders look different.
+    private void SitAt(Vector2 spot, float dt, bool stands = false)
     {
         if (Position.DistanceTo(spot) > 12f)
         {
@@ -460,7 +461,7 @@ public sealed partial class DogActor
             return;
         }
 
-        SetClip(DogClip.Sit);
+        SetClip(stands ? DogClip.Idle : DogClip.Sit);
     }
 
     private void Follow(PlayerActor owner, float dt)

@@ -44,7 +44,9 @@ public sealed partial class ModalPanel : Control
         header.AddChild(UiKit.Label(title, 16, UiKit.Accent, true));
         Control spacer = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
         header.AddChild(spacer);
-        header.AddChild(UiKit.Button("Close", close, 56, 22));
+        Button closeButton = UiKit.Button("Close", close, 56, 22);
+        closeButton.FocusMode = FocusModeEnum.All;
+        header.AddChild(closeButton);
         layout.AddChild(header);
         layout.AddChild(new HSeparator());
         scroll.FollowFocus = true;

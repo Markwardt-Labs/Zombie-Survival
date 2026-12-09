@@ -65,6 +65,15 @@ public enum CritterKind : byte
 
     /// <summary>A goose that grazes along a verge and never flies off.</summary>
     Goose,
+
+    /// <summary>A cormorant on the waterfront that stands with its wings spread to dry.</summary>
+    Cormorant,
+
+    /// <summary>A rooster that crows at first light about the yards and old streets.</summary>
+    Rooster,
+
+    /// <summary>A cockroach that scuttles about the bins in the dark.</summary>
+    Roach,
 }
 
 /// <summary>A place where a small animal lives: where it sits, which kind and look it is and how far it wanders.</summary>
@@ -76,7 +85,7 @@ public enum CritterKind : byte
 public sealed record CritterSpot(Vector2 Position, CritterKind Kind, int Variant, int Seed, float Reach);
 
 /// <summary>What each small animal does and when: how many frames and looks it has, when it is about, how fast it moves, how close a person may come before it bolts and whether it flies off or runs.</summary>
-public static class CritterRules
+public static partial class CritterRules
 {
     /// <summary>The share the alarm distances of the street animals shrink to in a quiet spell.</summary>
     public static readonly float CalmAlarm = 0.55f;
@@ -93,7 +102,7 @@ public static class CritterRules
     public static int Frames(CritterKind kind)
         => kind switch
         {
-            CritterKind.Cat or CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull or CritterKind.Crow or CritterKind.Owl or CritterKind.Butterfly or CritterKind.Heron => 5,
+            CritterKind.Cat or CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull or CritterKind.Crow or CritterKind.Owl or CritterKind.Butterfly or CritterKind.Heron or CritterKind.Cormorant => 5,
             CritterKind.Frog or CritterKind.Duck or CritterKind.Crab or CritterKind.Goose => 3,
             _ => 4,
         };
@@ -110,7 +119,7 @@ public static class CritterRules
 
     /// <summary>Returns whether an animal takes to the air when startled, as the birds do; the others run or hop away.</summary>
     public static bool Flies(CritterKind kind)
-        => kind is CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull or CritterKind.Crow or CritterKind.Owl or CritterKind.Butterfly or CritterKind.Heron;
+        => kind is CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull or CritterKind.Crow or CritterKind.Owl or CritterKind.Butterfly or CritterKind.Heron or CritterKind.Cormorant;
 
     /// <summary>Returns the frames an animal rests in: the first is standing or sitting, the second a small movement of the head or a paw.</summary>
     public static (int Still, int Move) Idle(CritterKind kind)
@@ -120,7 +129,7 @@ public static class CritterRules
     public static (int A, int B) Walk(CritterKind kind)
         => kind switch
         {
-            CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull or CritterKind.Crow or CritterKind.Owl or CritterKind.Butterfly or CritterKind.Heron => (0, 2),
+            CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull or CritterKind.Crow or CritterKind.Owl or CritterKind.Butterfly or CritterKind.Heron or CritterKind.Cormorant => (0, 2),
             CritterKind.Frog or CritterKind.Duck or CritterKind.Crab or CritterKind.Goose => (0, 2),
             _ => (2, 3),
         };
@@ -137,7 +146,9 @@ public static class CritterRules
             CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull => AmbientPlan.CrowsOut(hour),
             CritterKind.Squirrel => hour is >= 7f and <= 18f,
             CritterKind.Frog => wetness > 0.3f,
-            CritterKind.Crow or CritterKind.Duck or CritterKind.Goose or CritterKind.Heron or CritterKind.Hen => AmbientPlan.CrowsOut(hour),
+            CritterKind.Crow or CritterKind.Duck or CritterKind.Goose or CritterKind.Heron or CritterKind.Hen or CritterKind.Cormorant => AmbientPlan.CrowsOut(hour),
+            CritterKind.Rooster => Crows(hour),
+            CritterKind.Roach => night > 0.3f,
             CritterKind.Crab => true,
             CritterKind.Butterfly => hour is >= 8f and <= 18f && wetness < 0.2f,
             CritterKind.Lizard => hour is >= 9f and <= 17f && wetness < 0.3f,
@@ -164,6 +175,9 @@ public static class CritterRules
             CritterKind.Rat or CritterKind.Lizard => (26f, 130f),
             CritterKind.Rabbit => (26f, 150f),
             CritterKind.Hedgehog or CritterKind.Crab => (8f, 30f),
+            CritterKind.Cormorant => (10f, 90f),
+            CritterKind.Rooster => (16f, 85f),
+            CritterKind.Roach => (34f, 150f),
             CritterKind.Fox => (26f, 150f),
             CritterKind.Butterfly => (14f, 60f),
             _ => (24f, 110f),
@@ -178,13 +192,15 @@ public static class CritterRules
             CritterKind.Squirrel => (48f, 110f),
             CritterKind.Sparrow => (56f, 125f),
             CritterKind.Crab or CritterKind.Hedgehog or CritterKind.Lizard => (30f, 76f),
+            CritterKind.Roach => (36f, 90f),
+            CritterKind.Cormorant => (60f, 125f),
             CritterKind.Fox or CritterKind.Rabbit or CritterKind.Owl or CritterKind.Heron => (66f, 135f),
             _ => (52f, 120f),
         };
 }
 
 /// <summary>The pure, seeded plan of the small animals of a street, from its own stream (6102) so nothing else moves: cats near bins and alleys, flocks of pigeons, sparrows or gulls by district, squirrels in the leafy districts, frogs by the water and raccoons at the bins. Same for every peer.</summary>
-public static class AmbientCritters
+public static partial class AmbientCritters
 {
     /// <summary>Returns the animals of a street, empty for other zones.</summary>
     public static IReadOnlyList<CritterSpot> Plan(CityMap city, ZoneInfo street)
@@ -283,6 +299,7 @@ public static class AmbientCritters
 
         PlanNinth(city, street, spots, bins, Add);
         PlanEleventh(city, street, spots, bins, Add);
+        PlanSixteenth(city, street, spots, bins, Add);
         return spots;
     }
 

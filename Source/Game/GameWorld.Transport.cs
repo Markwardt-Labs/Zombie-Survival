@@ -57,6 +57,7 @@ public partial class GameWorld
             ShowExhaust(player, ride, puff);
 
             player.SetRide(ride);
+            player.LightRide(Lighting, City.Zones[player.Zone].Kind == ZoneKind.Tunnel);
             if (player.IsLocal)
             {
                 player.SpeedFactor = TransportRules.Factor(ride) * IllnessRules.SpeedFactor(Illness.Sick);
@@ -66,6 +67,7 @@ public partial class GameWorld
         foreach (PartyActor member in partyActors.Values)
         {
             member.SetRide(RideAt(member.Zone));
+            member.LightRide(Lighting, City.Zones[member.Zone].Kind == ZoneKind.Tunnel);
         }
 
         UpdateIllness(dt);

@@ -25,7 +25,7 @@ public partial class AutoPilot
         GD.Print($"COOPPARITY {(ok ? "ok" : "FAIL")} {role} {text}");
     }
 
-    /// <summary>Two peer parity run on a virtual display: the host (`--part=host --host --port=N`) and one client (`--part=client --join=127.0.0.1 --port=N`) run the same timed script and take a screenshot of the same moment, `cp_ROLE_LABEL.png` with the other peer's figure also cropped as `cp_ROLE_LABEL_peer.png`. The host sprints in a cold snap, bleeds, swings a fitted bat at a zombie, searches, brings a horde and hides, the client sprints, bleeds and is hurt, so what each peer sees of the other (footprints, breath, tells, weapon look, hidden, opened lids) can be compared. Prints `COOPPARITY` lines and `COOPPARITY FAIL` for a mismatch.</summary>
+    /// <summary>Two peer parity run on a virtual display: the host (`--part=host --host --port=N`) and one client (`--part=client --join=127.0.0.1 --port=N`) run the same timed script and take a screenshot of the same moment, `cp_ROLE_LABEL.png` with the other peer's figure also cropped as `cp_ROLE_LABEL_peer.png`. The host sprints in a cold snap, bleeds, swings a fitted bat at a zombie, searches, brings a horde and hides, the client sprints, bleeds and is hurt, so what each peer sees of the other (footprints, breath, tells, weapon look, hidden, opened lids) can be compared; <see cref="CoopParity2"/> then covers hand tools, weapon wear, the newer zombie kinds, bricks, a burning body, lairs and barricade arms. Prints `COOPPARITY` lines and `COOPPARITY FAIL` for a mismatch.</summary>
     private async Task CoopParity(GameWorld world)
     {
         bool host = arguments.GetValueOrDefault("part", "host") == "host";
@@ -190,6 +190,12 @@ public partial class AutoPilot
         }
 
         await CoopAt(25.0);
+        if (host)
+        {
+            world.DebugClearZone(street.Id);
+        }
+
+        await CoopParity2(world, role, other, street, host, home);
         netFinished = true;
         GD.Print($"COOPPARITY done {role} fails={coopFails}");
     }

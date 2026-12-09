@@ -135,7 +135,7 @@ public partial class GameWorld
             return;
         }
 
-        BeginHold(() => FinishEncounter(plan, action), action.Seconds);
+        BeginHold(() => FinishEncounter(plan, action), action.Seconds, FieldUseLook.ForIcon(action.Icon));
     }
 
     private void FinishEncounter(EncounterPlan plan, EncounterAction action)

@@ -154,7 +154,7 @@ public partial class GameWorld
                     {
                         if (!InputBlocked && !Local.Busy && !searching)
                         {
-                            BeginHold(() => RequestClearBlock(outpost), RoutePlan.ClearSeconds);
+                            BeginHold(() => RequestClearBlock(outpost), RoutePlan.ClearSeconds, CrewTool.Shovel);
                         }
                     },
                 };

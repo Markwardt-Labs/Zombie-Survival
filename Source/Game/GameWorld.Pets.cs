@@ -306,7 +306,7 @@ public partial class GameWorld
 
             string? food = PetRules.LikedFood(stray.Species, id => Local.Bag.CountOf(id));
             int id = stray.Id;
-            return new Interaction { Prompt = $"E  Hold out a hand to the {PetCatalog.Info(stray.Species).Name}", Primary = () => BeginHold(() => SendPetAction("tame", id), PetRules.TameTime(food != null)), Icon = ActionIcon.Pet, Anchor = anchor };
+            return new Interaction { Prompt = $"E  Hold out a hand to the {PetCatalog.Info(stray.Species).Name}", Primary = () => BeginHold(() => SendPetAction("tame", id), PetRules.TameTime(food != null), CrewTool.Hand), Icon = ActionIcon.Pet, Anchor = anchor };
         }
 
         return null;
@@ -343,7 +343,11 @@ public partial class GameWorld
         int id = best.Id;
         string name = pet2.Name;
         bool inBase = AtBase(zone.Id);
-        Action pat = () => PlaySound(PetCatalog.Info(best.Species).Kind == PetKind.Feline && best.Id % 2 == 0 ? "pet_purr" : PetRules.Voice(best.Species), best.Position, zone.Id, 0.45f);
+        Action pat = () =>
+        {
+            Local.StartWork(CrewTool.Hand, 0.9f);
+            PlaySound(PetCatalog.Info(best.Species).Kind == PetKind.Feline && best.Id % 2 == 0 ? "pet_purr" : PetRules.Voice(best.Species), best.Position, zone.Id, 0.45f);
+        };
         bool mine = pet2.Owner == Local.DisplayName;
         if (pet2.AtBase && inBase && PetRules.CanTakeAlong(Pets.FollowingCount(Local.DisplayName)))
         {

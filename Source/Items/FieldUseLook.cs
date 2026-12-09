@@ -157,8 +157,42 @@ public static class FieldUseLook
     public static CrewPose Swing(CrewTool tool)
         => tool switch
         {
-            CrewTool.Hammer or CrewTool.Wrench => CrewPose.Hammer,
-            CrewTool.Bandage or CrewTool.Coil => CrewPose.Dress,
+            CrewTool.Hammer or CrewTool.Wrench or CrewTool.Crowbar => CrewPose.Hammer,
+            CrewTool.Bandage or CrewTool.Coil or CrewTool.Basket or CrewTool.Bucket => CrewPose.Dress,
+            CrewTool.Shovel => CrewPose.Hoe,
             _ => CrewPose.Stir,
         };
+
+    /// <summary>Returns the tool held while a plant is picked: a basket under the leaves.</summary>
+    public static CrewTool Picking => CrewTool.Basket;
+
+    /// <summary>Returns the tool held while rain water is drawn from a barrel: a bucket dipped in.</summary>
+    public static CrewTool Drawing => CrewTool.Bucket;
+
+    /// <summary>Returns the tool held while a wreck, crate or blockage is worked: a crowbar with a pry tool, otherwise bare hands at the metal.</summary>
+    public static CrewTool Prying(bool crowbar)
+        => crowbar ? CrewTool.Crowbar : CrewTool.Hand;
+
+    /// <summary>Returns the tool held while a lock is worked: thin picks for a lockpick set, a crowbar for forcing, an open hand for a key.</summary>
+    public static CrewTool ForLock(LockMethod method)
+        => method switch
+        {
+            LockMethod.Lockpick => CrewTool.Lockpick,
+            LockMethod.Force => CrewTool.Crowbar,
+            _ => CrewTool.Hand,
+        };
+
+    /// <summary>Returns the tool held for a held action by the icon of its marker: a crowbar to smash or pry, picks to unlock, a hand to take or pet, nothing otherwise.</summary>
+    public static CrewTool ForIcon(ActionIcon icon)
+        => icon switch
+        {
+            ActionIcon.Smash => CrewTool.Crowbar,
+            ActionIcon.Unlock => CrewTool.Lockpick,
+            ActionIcon.Take or ActionIcon.Pet => CrewTool.Hand,
+            _ => CrewTool.None,
+        };
+
+    /// <summary>Returns whether a tool throws sparks where it strikes: a hammer, a wrench or a crowbar.</summary>
+    public static bool Sparks(CrewTool tool)
+        => tool is CrewTool.Hammer or CrewTool.Wrench or CrewTool.Crowbar;
 }

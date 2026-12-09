@@ -89,7 +89,7 @@ public sealed partial class PlayerActor
         workPivot = new Node2D { ZIndex = 1 };
         workPivot.AddChild(new Sprite2D { Texture = BaseDetailArt.Texture(BaseDetailArt.Tool(tool)), Centered = false, Position = -BaseDetailArt.Grip(tool) });
         AddChild(workPivot);
-        if (tool is CrewTool.Hammer or CrewTool.Wrench)
+        if (FieldUseLook.Sparks(tool))
         {
             workSparks = new BasePropFx(BaseFx.Sparks, PeerId + 5) { Active = false, ZIndex = 1 };
             AddChild(workSparks);

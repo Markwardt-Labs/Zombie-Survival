@@ -7,6 +7,8 @@ public sealed partial class RideMount : Node2D
 
     private readonly ActorSprite figure;
 
+    private MarkerGlow? lamp;
+
     /// <summary>Creates a mount that lifts a figure while it is shown.</summary>
     public RideMount(ActorSprite figure)
     {
@@ -43,6 +45,32 @@ public sealed partial class RideMount : Node2D
         }
 
         figure.Position = new Vector2(0f, ride == RideKind.None ? 0f : -TransportArt.Lift);
+    }
+
+    /// <summary>Lights the lamp of the ride in the dark: the headlights of a car, the lantern on the bow of a boat or the pole of a handcar. It burns by day too underground. The light is made on the first ride and only switched after.</summary>
+    public void Light(LightRig rig, bool underground)
+    {
+        if (!Visible)
+        {
+            if (lamp != null)
+            {
+                lamp.Visible = false;
+            }
+
+            return;
+        }
+
+        if (lamp == null)
+        {
+            lamp = new MarkerGlow(BaseMarkerArt.Bulb(2, new Color(1f, 0.92f, 0.65f)), new Color(1f, 0.9f, 0.62f), 120f, 0.9f, false);
+            AddChild(lamp);
+        }
+
+        (float x, float y) = TransportArt.LampSpot(Ride);
+        lamp.Position = new Vector2(figure.FacingRight ? x : -x, y);
+        lamp.Always = underground;
+        lamp.Visible = true;
+        lamp.Apply(rig);
     }
 
     public override void _Process(double delta)

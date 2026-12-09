@@ -63,6 +63,8 @@ public sealed partial class AmbientLife : Node2D
 
     private float wetness;
 
+    private Color lampCounter = Colors.White;
+
     private float wind;
 
     private float windTime;
@@ -132,12 +134,13 @@ public sealed partial class AmbientLife : Node2D
 
         Color ambient = world.Lighting.Ambient;
         Color counter = new(1f / Math.Max(0.05f, ambient.R), 1f / Math.Max(0.05f, ambient.G), 1f / Math.Max(0.05f, ambient.B));
+        lampCounter = counter;
         UpdateCrows(dt, cycle.Hour);
         UpdateRats(dt);
         UpdateCritters(dt, cycle.Hour);
         UpdateBats(dt, cycle.Hour, counter);
         UpdateGlows(counter, power);
-        UpdateLoops(counter, night);
+        UpdateLoops(counter, night, dt);
         if (wetness > 0.005f || rain > 0.005f)
         {
             wet.QueueRedraw();
@@ -471,6 +474,11 @@ public sealed partial class AmbientLife : Node2D
                 layer.DrawCircle(Vector2.Zero, radius + 1.2f, new Color(0.5f, 0.6f, 0.76f, 0.3f * fill));
                 layer.DrawCircle(Vector2.Zero, radius, new Color(0.04f, 0.07f, 0.15f, 0.72f * fill));
                 layer.DrawCircle(new Vector2(-radius * 0.18f, -radius * 0.25f), radius * 0.62f, new Color(0.55f, 0.68f, 0.86f, 0.3f * fill));
+                if (night > 0.35f && lamps != null)
+                {
+                    PaintLampReflections(layer, puddle, radius, fill);
+                }
+
                 if (rain > 0.3f)
                 {
                     for (int ring = 0; ring < 2; ring++)
@@ -482,6 +490,28 @@ public sealed partial class AmbientLife : Node2D
 
                 layer.DrawSetTransform(Vector2.Zero);
             }
+        }
+    }
+
+    // A lit street lamp near a puddle shows in it at night as a short warm streak, leaning toward the lamp: the light of the lamp on the water, not an effect.
+    private void PaintLampReflections(DrawLayer layer, RainPuddle puddle, float radius, float fill)
+    {
+        bool power = world.ActiveEvent is not (WorldEventKind.Blackout or WorldEventKind.PowerOutage);
+        foreach (LampGlow lamp in lamps!)
+        {
+            float gap = lamp.Position.X - puddle.Position.X;
+            if (MathF.Abs(gap) > 90f || !(lamp.Warm || power))
+            {
+                continue;
+            }
+
+            float lean = Math.Clamp(gap * 0.3f, -radius * 0.6f, radius * 0.6f);
+            float alpha = 0.95f * fill * Math.Clamp((night - 0.35f) * 2f, 0f, 1f) * (1f - (MathF.Abs(gap) / 120f));
+            float glow = 0.4f;
+            Color warm = new(Math.Min(2.2f, lampCounter.R * glow), Math.Min(2.2f, lampCounter.G * glow * 0.8f), Math.Min(2.2f, lampCounter.B * glow * 0.45f), alpha * 0.7f);
+            layer.DrawRect(new Rect2(lean - 2f, -radius * 0.4f, 4f, radius * 0.8f), warm);
+            layer.DrawRect(new Rect2(lean - 0.5f, -radius * 0.4f, 1f, radius * 0.8f), warm with { A = alpha * 0.9f });
+            return;
         }
     }
 }

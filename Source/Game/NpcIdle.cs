@@ -144,6 +144,10 @@ public sealed class NpcIdle
         sprite.SetPose(frames, NpcIdleRules.Rate(pose));
         SetBed(pose == NpcIdlePose.Sleep);
         SetSeat(pose == NpcIdlePose.Sit);
+        if (pose != NpcIdlePose.Sleep)
+        {
+            SetCandle(NpcIdleRules.NeedsLight(pose, world.BaseHour));
+        }
     }
 
     // A seated figure moves onto the seat beside the post; the seat stands behind the post, so the figure is drawn over it.
@@ -179,6 +183,21 @@ public sealed class NpcIdle
         if (glow != null)
         {
             glow.Enabled = sleeping;
+        }
+    }
+
+    // A person reading, mending or writing after dark works by the light of a candle: a small warm light at the hands.
+    private void SetCandle(bool lit)
+    {
+        if (lit && glow == null)
+        {
+            glow = new PointLight2D { Texture = LightTextures.Radial, TextureScale = 0.45f, Color = new Color(1f, 0.74f, 0.45f), Energy = 0.45f, Position = new Vector2(0f, -8f) };
+            sprite.AddChild(glow);
+        }
+
+        if (glow != null)
+        {
+            glow.Enabled = lit;
         }
     }
 

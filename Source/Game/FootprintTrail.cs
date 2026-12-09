@@ -23,7 +23,28 @@ public sealed partial class FootprintTrail : Node2D
         }
 
         Vector2 at = foot + new Vector2(0f, left ? -2f : 2f);
-        prints.Add(new Print(at.Round(), facingRight, surface, bloodLeft, 0f));
+        prints.Add(new Print(at.Round(), facingRight, surface, bloodLeft, 0f, false));
+        while (prints.Count > FootprintRules.MaxPrints)
+        {
+            prints.RemoveAt(0);
+        }
+
+        QueueRedraw();
+    }
+
+    /// <summary>Lays one length of a car's twin tracks at a floor point: two parallel dashes along the way the car drives, in the surface it rolled over.</summary>
+    public void AddTire(Vector2 at, bool facingRight, PrintSurface surface)
+    {
+        if (surface == PrintSurface.None)
+        {
+            return;
+        }
+
+        foreach (float side in new[] { -4f, 3f })
+        {
+            prints.Add(new Print((at + new Vector2(0f, side)).Round(), facingRight, surface, 0, 0f, true));
+        }
+
         while (prints.Count > FootprintRules.MaxPrints)
         {
             prints.RemoveAt(0);
@@ -66,6 +87,18 @@ public sealed partial class FootprintTrail : Node2D
             float dir = print.FacingRight ? 1f : -1f;
             float x = print.Position.X;
             float y = print.Position.Y;
+            if (print.Tire)
+            {
+                // A tyre track is a long thin dash with a darker core, not a boot.
+                if (rim.A > 0f)
+                {
+                    DrawRect(new Rect2(x - 5f, y - 1f, 11f, 3f), rim with { A = rim.A * 0.5f });
+                }
+
+                DrawRect(new Rect2(x - 5f, y, 10f, 1f), color);
+                continue;
+            }
+
             Rect2 sole = new(dir > 0f ? x : x - 4f, y - 1f, 4f, 3f);
             Rect2 heel = new(dir > 0f ? x - 3f : x, y - 0.5f, 3f, 2f);
             if (print.Surface == PrintSurface.Snow)
@@ -91,5 +124,5 @@ public sealed partial class FootprintTrail : Node2D
         }
     }
 
-    private readonly record struct Print(Vector2 Position, bool FacingRight, PrintSurface Surface, int BloodLeft, float Age);
+    private readonly record struct Print(Vector2 Position, bool FacingRight, PrintSurface Surface, int BloodLeft, float Age, bool Tire);
 }

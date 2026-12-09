@@ -10,7 +10,7 @@ internal static partial class FigureAnimator
         float ground = spec.AnkleY;
         int frames = kind switch
         {
-            NpcIdlePose.Hammer or NpcIdlePose.Stir or NpcIdlePose.Write or NpcIdlePose.Stretch => 4,
+            NpcIdlePose.Hammer or NpcIdlePose.Stir or NpcIdlePose.Write or NpcIdlePose.Stretch or NpcIdlePose.Eat or NpcIdlePose.Mend or NpcIdlePose.Clean or NpcIdlePose.Warm => 4,
             NpcIdlePose.Sleep or NpcIdlePose.Lean => 2,
             NpcIdlePose.None or NpcIdlePose.Pace => 0,
             _ => 3,
@@ -73,6 +73,25 @@ internal static partial class FigureAnimator
                         break;
                     }
 
+                case NpcIdlePose.Eat:
+                    {
+                        float[] arm = [55f, 85f, 118f, 85f];
+                        p = p with { Lean = 0.06f, HeadTilt = i == 2 ? -0.08f : 0.12f, HeadFwd = 0.5f, ArmNAngle = R(arm[i]), ArmNReach = 0.62f, ArmFAngle = R(40f), ArmFReach = 0.6f, Prop = 6 };
+                        break;
+                    }
+
+                case NpcIdlePose.Mend:
+                    p = p with { Lean = 0.17f, HeadTilt = 0.28f, HeadFwd = 1f, ArmNAngle = R(66f + (12f * MathF.Sin(theta * 2f))), ArmNReach = 0.56f, ArmFAngle = R(56f), ArmFReach = 0.55f, Prop = 7 };
+                    break;
+                case NpcIdlePose.Clean:
+                    p = p with { Lean = 0.08f, HeadTilt = 0.16f, HeadFwd = 0.6f, ArmNAngle = R(68f), ArmNReach = 0.72f, ArmFAngle = R(40f + (14f * MathF.Sin(theta))), ArmFReach = 0.7f, Prop = i % 2 == 0 ? 8 : 9 };
+                    break;
+                case NpcIdlePose.ReadMap:
+                    p = p with { Lean = 0.06f, HeadTilt = 0.24f, HeadFwd = 1f, ArmNAngle = R(80f), ArmNReach = 0.62f, ArmFAngle = R(84f), ArmFReach = 0.6f, Prop = i == 2 ? 11 : 10 };
+                    break;
+                case NpcIdlePose.Warm:
+                    p = p with { Lean = 0.1f, HeadTilt = 0.14f, HeadFwd = 0.4f, ArmNAngle = R(92f + (8f * MathF.Sin(theta * 2f))), ArmNReach = 0.52f, ArmFAngle = R(96f - (8f * MathF.Sin(theta * 2f))), ArmFReach = 0.52f };
+                    break;
                 default:
                     break;
             }

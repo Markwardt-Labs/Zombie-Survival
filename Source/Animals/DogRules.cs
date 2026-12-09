@@ -114,6 +114,13 @@ public static class DogRules
     public static bool ShouldFlee(float health)
         => health > 0f && health < MaxHealth * FleeFraction;
 
+    /// <summary>The share of its health under which a dog limps.</summary>
+    public static readonly float LimpFraction = 0.5f;
+
+    /// <summary>Returns whether a dog with this health limps: it is hurt but still on its feet.</summary>
+    public static bool Limps(float health)
+        => health > 0f && health < MaxHealth * LimpFraction;
+
     /// <summary>Returns the health a dog regains in a second: quicker at the base than out in the street.</summary>
     public static float Regen(bool atBase)
         => atBase ? 1.5f : 0.4f;

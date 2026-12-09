@@ -3,13 +3,13 @@ namespace Markwardt.ZombieSurvival;
 public partial class GameHud
 {
     /// <summary>Gets how many pixels taller the open panel wants to be than the screen, or zero.</summary>
-    public float PanelOverflow => menu != null || npcPanel != null ? 0f : openPanel?.Overflow ?? 0f;
+    public float PanelOverflow => menu != null || npcPanel != null ? 0f : openPanel?.Overflow ?? pauseMenu?.Overflow ?? 0f;
 
     /// <summary>Gets the scale the open modal panel is drawn at, or one when there is none.</summary>
-    public float PanelScale => menu != null ? 1f : npcPanel?.FrameScale ?? openPanel?.FrameScale ?? 1f;
+    public float PanelScale => menu != null ? 1f : npcPanel?.FrameScale ?? openPanel?.FrameScale ?? pauseMenu?.FrameScale ?? 1f;
 
     /// <summary>Gets where the open panel is drawn on the screen, or an empty rectangle.</summary>
-    public Rect2 PanelRect => menu?.ShownRect ?? npcPanel?.ShownRect ?? openPanel?.ShownRect ?? new Rect2();
+    public Rect2 PanelRect => menu?.ShownRect ?? npcPanel?.ShownRect ?? openPanel?.ShownRect ?? pauseMenu?.ShownRect ?? new Rect2();
 
     /// <summary>Opens or closes the pause menu, or closes whatever panel is open.</summary>
     public void TogglePause()
@@ -26,13 +26,46 @@ public partial class GameHud
             return;
         }
 
-        if (openPanel != null || menu != null)
+        if (pauseMenu != null && pauseMenu.Back())
+        {
+            return;
+        }
+
+        if (openPanel != null || pauseMenu != null || menu != null)
         {
             ClosePanel();
             return;
         }
 
-        Open(new ModalPanel("Paused", BuildPause, ClosePanel));
+        OpenPause();
+    }
+
+    /// <summary>Gets the pause screen while it is open, for automated runs.</summary>
+    public PauseMenu? Pause => pauseMenu;
+
+    private void OpenPause()
+    {
+        CloseModal(false);
+        CloseMenu(false);
+        pauseMenu = new PauseMenu(world, ClosePanel, ChoosePause);
+        root.AddChild(pauseMenu);
+        PlayMenuSound("menu_open");
+    }
+
+    private void ChoosePause(string page)
+    {
+        switch (page)
+        {
+            case "Character":
+                OpenCharacter();
+                break;
+            case "Settings":
+                OpenSettings();
+                break;
+            default:
+                OpenMenu(MenuMemory.Opening(DiscoveryRules.VisibleTabs(world.Discoveries)));
+                break;
+        }
     }
 
     /// <summary>Opens the manor stash.</summary>
@@ -76,36 +109,20 @@ public partial class GameHud
                 PlayMenuSound("menu_close");
             }
         }
+
+        if (pauseMenu != null)
+        {
+            UiKit.FadeOut(pauseMenu);
+            pauseMenu = null;
+            if (sound)
+            {
+                PlayMenuSound("menu_close");
+            }
+        }
     }
 
     private void PlayMenuSound(string name)
         => world.PlaySound(name, Vector2.Zero, 0, 0.8f, true);
-
-    private Control BuildPause(ModalPanel panel)
-    {
-        VBoxContainer box = new() { CustomMinimumSize = new Vector2(240, 0) };
-        box.AddThemeConstantOverride("separation", 6);
-        box.AddChild(UiKit.Button("Resume", ClosePanel, 0, 28));
-        if (world.IsHost)
-        {
-            box.AddChild(UiKit.Button("Save game", world.SaveGame, 0, 28));
-        }
-
-        box.AddChild(UiKit.Button("Character", OpenCharacter, 0, 28));
-        box.AddChild(UiKit.Button("Game menu", ToggleMenu, 0, 28));
-        box.AddChild(UiKit.Button("Settings", OpenSettings, 0, 28));
-        box.AddChild(UiKit.Button("Leave to menu", () => world.LeaveToMenu(), 0, 28));
-        if (GameSettings.Current.ShowKeyHints)
-        {
-            box.AddChild(new HSeparator());
-            foreach (string line in KeyBindings.PauseHints(name => KeyBindings.KeyName(KeyBindings.Table.Get(name, 0)), name => DiscoveryRules.ActionUnlocked(name, world.Discoveries)))
-            {
-                box.AddChild(UiKit.Label(line, 11, UiKit.Muted));
-            }
-        }
-
-        return box;
-    }
 
     private Control BuildStash(ModalPanel panel)
     {

@@ -120,19 +120,24 @@ public static partial class BasePropArt
         }
     }
 
+    /// <summary>Returns whether a prop has a second look for a roof base: tubs for the beds, a painted drum for the barrel, sandbags and tin for the fence.</summary>
+    public static bool HasRoofLook(BaseProp prop)
+        => prop is BaseProp.Planters or BaseProp.PotatoBed or BaseProp.RainBarrel or BaseProp.RainNetwork or BaseProp.Palisade;
+
     /// <summary>Returns the number of looks a stage prop has, so a gallery can walk them.</summary>
     public static int Stages(BaseProp prop)
         => prop switch
         {
             BaseProp.Stash => BaseStages.StashStages + 1,
             BaseProp.FuelStore => BaseStages.FuelStages,
-            BaseProp.Planters or BaseProp.PotatoBed or BaseProp.FarmField => BaseStages.CropStages,
+            BaseProp.Planters or BaseProp.PotatoBed or BaseProp.FarmField => BaseStages.CropStages * 2,
+            BaseProp.Stove or BaseProp.Forge or BaseProp.Armory or BaseProp.ToolWall or BaseProp.Generator => 3,
             BaseProp.RainBarrel or BaseProp.RainNetwork => BaseStages.BarrelStages,
             BaseProp.FeastTable or BaseProp.WatchPost or BaseProp.SentryBell or BaseProp.BeaconCable or BaseProp.Cot or BaseProp.Memorial or BaseProp.ColdLarder => 2,
             BaseProp.Vehicle => 4,
             BaseProp.GarrisonBanner => 4,
             BaseProp.Bunk => 3,
-            BaseProp.Workbench => 3,
+            BaseProp.Workbench => 9,
             _ => 1,
         };
 
@@ -164,6 +169,7 @@ public static partial class BasePropArt
                 c.Rect(8, h - 20, 12, 10, new Color(0.08f, 0.04f, 0.02f));
                 c.Rect(10, h - 16, 8, 4, glow);
                 c.Rect(24, h - 22, 8, 2, ironDark.Lightened(0.2f));
+                WearStove(c, w, h, stage);
                 break;
             case BaseProp.Workbench:
                 Bench(c, 0, h - 16, w, 16);
@@ -175,7 +181,8 @@ public static partial class BasePropArt
                 c.Rect(18, h - 34, 8, 6, new Color(0.9f, 0.8f, 0.45f));
                 c.Rect(2, 2, w - 4, h - 34, woodDark.Darkened(0.2f));
                 Pegs(c, 4, 4, w - 8, h - 38);
-                BenchTierParts(c, w, h, stage);
+                BenchTierParts(c, w, h, stage % 3);
+                WearBench(c, w, h, stage / 3);
                 break;
             case BaseProp.RepairRack:
                 Frame(c, 2, 4, w - 4, h - 4);
@@ -204,6 +211,7 @@ public static partial class BasePropArt
                 c.Rect(w - 10, h - 12, 7, 12, iron);
                 c.Rect(w - 12, h - 20, 12, 3, iron.Lightened(0.2f));
                 c.Rect(2, h - 12, 8, 12, wood);
+                WearForge(c, w, h, stage);
                 break;
             case BaseProp.Foundry:
                 Block(c, 2, h - 40, w - 4, 40, brick, brickDark);
@@ -237,6 +245,7 @@ public static partial class BasePropArt
                 c.Rect(2, h - 12, w - 4, 10, wood);
                 c.Rect(8, h - 10, 10, 6, ironDark);
                 c.Rect(24, h - 10, 12, 6, new Color(0.35f, 0.4f, 0.25f));
+                WearArmory(c, w, h, stage);
                 break;
             case BaseProp.HeavyArmory:
                 Block(c, 0, 4, w, h - 4, iron.Darkened(0.2f), iron);
@@ -417,6 +426,7 @@ public static partial class BasePropArt
                 c.Rect(w - 12, 0, 4, 10, iron);
                 c.Rect(24, 10, 6, 6, new Color(0.85f, 0.8f, 0.3f));
                 c.Rect(2, h - 4, w - 4, 4, ironDark);
+                PowerParts(c, w, h, stage);
                 break;
             default:
                 PaintMore(c, prop, variant, stage, w, h);

@@ -20,6 +20,15 @@ public static class TransportArt
         return texture;
     }
 
+    /// <summary>Returns where the lamp of a ride sits from its centre when it faces right: the headlight of a car, the bow lantern of a boat, the pole lamp of a handcar.</summary>
+    public static (float X, float Y) LampSpot(RideKind ride)
+        => ride switch
+        {
+            RideKind.Boat => (25f, -8f),
+            RideKind.Handcar => (21f, -9f),
+            _ => (25f, -5f),
+        };
+
     /// <summary>Returns a canvas painted for a ride, for the props of the base that show the same vehicles parked.</summary>
     public static PixelCanvas Paint(RideKind ride)
         => ride switch { RideKind.Boat => Boat(), RideKind.Car => Car(false), RideKind.UpgradedCar => Car(true), _ => Handcar() };

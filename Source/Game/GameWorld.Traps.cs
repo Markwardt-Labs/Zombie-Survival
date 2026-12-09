@@ -235,6 +235,7 @@ public partial class GameWorld
 
     private void PickUpTrap(int id)
     {
+        Local.StartWork(CrewTool.Coil, 0.6f);
         if (IsHost)
         {
             HostPickupTrap(Local.PeerId, id);

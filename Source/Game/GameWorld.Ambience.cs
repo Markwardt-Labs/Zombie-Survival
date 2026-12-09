@@ -176,8 +176,40 @@ public partial class GameWorld
         SpawnFxLocal(who.Zone, mouth, FxKind.Breath, who.FacingRight);
     }
 
+    // A car rolling over mud, wet paving, snow or dust draws its twin tracks behind it, a length every tenth of a second; dry asphalt keeps none.
+    private void LeaveTires(ZoneInfo zone, PlayerActor driver, Stride stride, float dt)
+    {
+        stride.TireTimer -= dt;
+        if (stride.TireTimer > 0f)
+        {
+            return;
+        }
+
+        stride.TireTimer = 0.1f;
+        PrintSurface surface = FootprintRules.Choose(zone.Kind == ZoneKind.Street, eventKind, zone.District, 0, groundSnow);
+        if (surface == PrintSurface.None)
+        {
+            return;
+        }
+
+        Node2D holder = EntityParent(zone.Id);
+        if (!trails.TryGetValue(zone.Id, out FootprintTrail? trail) || !GodotObject.IsInstanceValid(trail))
+        {
+            trail = new FootprintTrail();
+            holder.AddChild(trail);
+            trails[zone.Id] = trail;
+        }
+
+        trail.AddTire(driver.Position + new Vector2(driver.FacingRight ? -14f : 14f, 0f), driver.FacingRight, surface);
+    }
+
     private void TickSteps(float dt, ZoneInfo zone, PlayerActor who, Stride stride, bool moved, bool running, float noise)
     {
+        if (moved && who.Ride is RideKind.Car or RideKind.UpgradedCar && !who.Dead)
+        {
+            LeaveTires(zone, who, stride, dt);
+        }
+
         if (!moved || who.Dead || who.IsHiding || who.Ride != RideKind.None)
         {
             stride.StepTimer = 0f;
@@ -240,6 +272,8 @@ public partial class GameWorld
         public float StepTimer { get; set; }
 
         public float BreathTimer { get; set; }
+
+        public float TireTimer { get; set; }
 
         public int BloodOnBoots { get; set; }
 

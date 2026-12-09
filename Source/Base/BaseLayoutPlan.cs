@@ -227,7 +227,7 @@ public static class BaseLayoutPlan
                     continue;
                 }
 
-                BaseSpot spot = new(project, site.Prop, site.Variant, space.Zone, new Vector2(MathF.Round(foot.X), MathF.Round(foot.Y)), MathF.Round(sortY), flip, ridge);
+                BaseSpot spot = new(project, site.Prop, space.Kind == BaseSpaceKind.Roof && BasePropArt.HasRoofLook(site.Prop) ? site.Variant + 1 : site.Variant, space.Zone, new Vector2(MathF.Round(foot.X), MathF.Round(foot.Y)), MathF.Round(sortY), flip, ridge);
                 spots.Add(spot);
                 if (spot.Blocker is { } blocker)
                 {

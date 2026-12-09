@@ -184,7 +184,7 @@ public sealed class LocationsPage(MenuContext context) : MenuPage(context)
 
     private Control ArchiveHeader(int count)
     {
-        Button header = new() { Text = LocationListModel.ArchiveTitle(count), Icon = MenuTheme.Chevron(archiveOpen), Flat = true, Alignment = HorizontalAlignment.Left, FocusMode = Control.FocusModeEnum.None, CustomMinimumSize = new Vector2(0, UiText.ButtonHeight(20)), TooltipText = archiveOpen ? "Hide the archived locations" : "Show the archived locations" };
+        Button header = new() { Text = LocationListModel.ArchiveTitle(count), Icon = MenuTheme.Chevron(archiveOpen), Flat = true, Alignment = HorizontalAlignment.Left, FocusMode = UiKit.PageFocus(), CustomMinimumSize = new Vector2(0, UiText.ButtonHeight(20)), TooltipText = archiveOpen ? "Hide the archived locations" : "Show the archived locations" };
         UiKit.SetSize(header, 13);
         header.AddThemeColorOverride("font_color", MenuTheme.Muted);
         header.AddThemeColorOverride("font_hover_color", MenuTheme.Brass);

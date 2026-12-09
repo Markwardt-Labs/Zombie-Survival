@@ -23,6 +23,10 @@ public static class TitleArt
         ['V'] = ["10001", "10001", "10001", "10001", "10001", "01010", "00100"],
         ['A'] = ["01110", "10001", "10001", "11111", "10001", "10001", "10001"],
         ['L'] = ["10000", "10000", "10000", "10000", "10000", "10000", "11111"],
+        ['P'] = ["11110", "10001", "10001", "11110", "10000", "10000", "10000"],
+        [' '] = ["00000", "00000", "00000", "00000", "00000", "00000", "00000"],
+        ['Y'] = ["10001", "10001", "01010", "00100", "00100", "00100", "00100"],
+        ['D'] = ["11110", "10001", "10001", "10001", "10001", "10001", "11110"],
     };
 
     /// <summary>Gets the letters the lettering can paint.</summary>
@@ -51,6 +55,22 @@ public static class TitleArt
             c.Line(x + 1, 0, x + 39, 76, new Color(0.7f, 0.1f, 0.1f, 0.35f));
         }
 
+        return c;
+    }
+
+    /// <summary>Returns the height in pixels of a painted single word at a scale, with room for its outline and drips.</summary>
+    public static int WordHeight(int scale)
+        => (7 * scale) + 18;
+
+    /// <summary>Paints one word in the lettering of the title, for the titles of other screens: an outline, a worn fill, a few drips and one claw scratch. The same seed gives the same marks.</summary>
+    public static PixelCanvas PaintWord(string word, int scale, Color fill, int seed)
+    {
+        PixelCanvas c = new(WordWidth(word, scale) + 6, WordHeight(scale));
+        SeededRandom random = SeededRandom.From(seed, 7704);
+        Word(c, word, 3, 2, scale, fill, new Color(0.08f, 0.03f, 0.02f), random);
+        Drips(c, 3, 2, scale, word, fill, random);
+        int x = 8 + random.Int(0, Math.Max(1, c.Width - 24));
+        c.Line(x, 0, x + (scale * 4), 7 * scale, new Color(0.05f, 0.03f, 0.04f, 0.8f));
         return c;
     }
 

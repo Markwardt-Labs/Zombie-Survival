@@ -46,7 +46,7 @@ public sealed partial class ZoneView
                 item.Crate.Texture = BaseDetailArt.Texture(BaseDetailArt.YieldCrate(fill));
             }
 
-            if (BaseStages.HarvestPop(item.Previous, stage))
+            if (BaseStages.HarvestPop(item.Previous % BaseStages.CropStages, stage % BaseStages.CropStages))
             {
                 item.Previous = stage;
                 PopHarvest(item);

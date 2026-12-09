@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>The small icons of the menu, painted in code: one per tab and a few for statuses. Icons are 16 pixels wide, drawn light on dark so they can be tinted.</summary>
-public static class MenuIcons
+public static partial class MenuIcons
 {
     private static readonly Color line = new(0.05f, 0.04f, 0.035f);
 
@@ -188,9 +188,13 @@ public static class MenuIcons
                 c.Ellipse(7, 3, 6, 6, mid);
                 break;
             default:
-                c.Ellipse(1, 5, 14, 8, mid);
-                c.Ellipse(3, 2, 8, 8, light);
-                c.Ellipse(8, 4, 7, 7, light);
+                if (!PaintCondition(c, name))
+                {
+                    c.Ellipse(1, 5, 14, 8, mid);
+                    c.Ellipse(3, 2, 8, 8, light);
+                    c.Ellipse(8, 4, 7, 7, light);
+                }
+
                 break;
         }
     }

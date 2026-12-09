@@ -127,6 +127,7 @@ public partial class GameWorld
         CampaignAction("crafted");
         BagChanged();
         PlayOwn(recipe.Station == BaseProjects.Kitchen ? "sizzle" : "hammer");
+        ShowCrafted(recipe);
         Hud.RefreshLocations();
     }
 

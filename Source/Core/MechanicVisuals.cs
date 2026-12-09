@@ -99,6 +99,9 @@ public static class MechanicVisuals
         TwelfthEntries(list);
         NightLightEntries(list);
         MusicMenuEntries(list);
+        BaseSixteenEntries(list);
+        InterfaceSixteenEntries(list);
+        LifeSixteenEntries(list);
         WorldFifteenthEntries(list);
         return list;
     }
@@ -385,7 +388,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "world.source.landmark", "Landmark source buildings", "Landmark facades for the power plant, radio tower, hospital, armory and others", 'B', "FacadePainter"));
         list.Add(Vis(a, "world.compass", "Compass", "A needle at the top right toward the tracked location", 'A', "CompassView"));
         list.Add(Vis(a, "world.escort", "Escort", "The escorted survivor follows the player", 'A', "SurvivorActor"));
-        list.Add(Vis(a, "world.forage.depleted", "Forage depleted and regrown", "A picked bush, herb patch or log shows bare until it regrows a day later, and the rain barrel shows its water in the mouth and four gauge pips", 'B', "ForageNode,ForageArt,ForageLook"));
+        list.Add(Vis(a, "world.forage.depleted", "Forage depleted and regrown", "A picked bush, herb patch or log shows bare until it regrows a day later, shows new green growth over the last share of the wait, and the rain barrel shows its water in the mouth and four gauge pips", 'B', "ForageNode,ForageArt,ForageLook"));
         list.Add(Vis(a, "world.container.searched", "Searched containers", "A searched piece of furniture or street prop has its door ajar, a drawer out, a lid propped, shelf gaps or a smashed front, and is a little dimmer; read from the synced searched set", 'B', "ContainerStateArt,ContainerLooks,ZoneView"));
         list.Add(Vis(a, "world.container.locked", "Locked containers", "A brass padlock on the container that hangs open on its hasp once picked", 'B', "ContainerStateArt,ContainerLooks,ZoneView"));
         list.Add(Vis(a, "world.safe", "Safes and keys", "The safe door swings wide with a brass dial after the key is used", 'B', "ContainerStateArt,ContainerLooks"));
@@ -605,5 +608,40 @@ public static class MechanicVisuals
         list.Add(Vis(VisualArea.Progress, "menu.flavour", "Loading lines and death screen", "The loading screen shows a quiet line of world flavour under its bar and the death screen fades the picture to near black under a vignette with one quiet line", 'A', "LoadingLines,DeathLines,HudVignette"));
         list.Add(Vis(VisualArea.Progress, "menu.achievement.icons", "Achievement icons", "Every earned achievement shows its own small icon, a painted motif in one of six frames and eight metals, and the feats still to earn are dark blank plates", 'A', "AchievementIcons,AchievementCatalog"));
         list.Add(Vis(VisualArea.Character, "char.creator.options", "Character creator options", "The character preview turns about by itself and the editor offers glasses and hats, a pack and a lanky, stout or broad build that show on the figure and on other players", 'A', "CharacterEditor,CharacterPreview,AppearanceDraft"));
+    }
+
+    // Round sixteen, people and animals: hands at the plant and the barrel, a tool for every held action, new calm chores, new street animals and loops, birds that break cover at a shot, and a guard dog that stands.
+    private static void LifeSixteenEntries(List<MechanicVisual> list)
+    {
+        VisualArea a = VisualArea.World;
+        list.Add(Vis(a, "world.forage.hands", "Hands at the plant and the barrel", "Picking a plant holds a wicker basket under the leaves while the plant sways and a few leaves drift down into it, and drawing rain water dips a tin bucket into the barrel, for the player and for every peer through the work byte; a barrel holding water has its tin bucket standing beside it, a rusted downpipe ends over its mouth and a drop falls off it into the water while it rains", 'B', "ForageNode,ForageLook,ForageArt,PlayerActor,BaseDetailArt"));
+        list.Add(Vis(a, "action.heldtools", "A tool in the hands for every held action", "Stripping a wreck or prying a crate works a crowbar that throws sparks, a lock is worked with thin picks or a crowbar, a blockage is cleared with a shovel, a snare or trap is handled with a coil of cord, a stray or a pet is met with an open hand, a dog is fed from a bowl, a manor meal is eaten from a steaming dish and the gate is mended with a hammer, each shown to peers through the work byte and dropped at once when the hold is broken", 'B', "FieldUseLook,BaseDetailArt,PlayerActor,GameWorld"));
+        list.Add(Vis(VisualArea.Social, "npc.idle.chores", "Calm chores of the quarantine", "Waiting people eat from a bowl at the noon and evening tables, mend a garment with needle and thread by day, clean a rifle with a rag (guards most), read a folded street map with a finger on the route and rub their hands against the cold in the small hours; after dark the readers and menders work by the light of a candle", 'B', "NpcIdleRules,NpcIdle,FigureAnimator,FigureRenderer"));
+        list.Add(Vis(a, "world.critters.sixteen", "Cormorants, roosters and roaches", "Cormorants stand with their wings spread to dry along the waterfront by day and croak now and then, a rooster crows among the hens of the yards and old streets at first light, and cockroaches scuttle about the bins after dark with a faint skitter, each culled by distance and placed from a stream of its own", 'B', "AmbientCritters,CritterRules,CritterArt,AmbientLife"));
+        list.Add(Vis(a, "world.loops.sixteen", "Flies, moths and a cat on the roof", "A cloud of flies circles a sheeted body or a heap of rubbish in the daylight with a faint buzz, moths flutter round the head of a street lamp that still burns after dark, and a cat sits on the ridge of a house or a shop and mews now and then", 'B', "AmbientLoops,AmbientLoopArt,LoopNode,AmbientLife"));
+        list.Add(Vis(a, "world.critters.flush", "Birds break cover at a shot", "A gunshot in the street sends the pigeons, sparrows, gulls, crows and cormorants within five hundred pixels into the air at once, away from the muzzle, with a flurry of wings, and they come back when it is quiet again", 'B', "AmbientCritter,CritterRules,AmbientLife,GameWorld"));
+        list.Add(Vis(a, "world.critters.voices", "Street animals call", "Cats mew, pigeons coo, crows caw, gulls cry, rats squeak, hens cluck and sparrows chirp now and then while they are about, fading with the distance and never loud enough for the dead to follow", 'B', "CritterRules,CritterCall,AmbientCritter,SoundBank"));
+        list.Add(Vis(a, "pet.dog.guard.stand", "A dog on guard stands, a hurt dog limps", "A dog told to guard a spot, and the dogs at the base gate, stand with their heads up where a dog told to stay sits; a dog that has lost over half its health limps with a slower stride and a dip on every other step, and lies down when it falls", 'B', "DogActor,DogRules,DogCommandRules"));
+    }
+
+    // Round sixteen interface: the pause screen, condition icons and the death title.
+    private static void InterfaceSixteenEntries(List<MechanicVisual> list)
+    {
+        VisualArea a = VisualArea.Progress;
+        list.Add(Vis(a, "menu.pause.screen", "The pause screen", "Esc dims the world behind a painted gold title over six plain buttons (Resume, Save game, Character, Game menu, Settings, Leave to menu) with a brass lit focus the keys and a gamepad move, a key list beside them when the interface has room, Save game saying Game saved and Leave to menu asking once before it leaves", 'A', "PauseMenu,PauseLayout,TitleArt,GameHud"));
+        list.Add(Vis(VisualArea.Character, "menu.condition.icons", "Condition icons on the character page", "Each condition that is on (sick, wounded, badly hurt, bleeding, mending, clotted, rested, warm, steady, numb, jittery, drowsy) has its own painted icon and plain line on the Character page, and a condition that is not on is not listed", 'A', "MenuIcons,CharacterModel,CharacterPage"));
+        list.Add(Vis(a, "menu.death.title", "The death title", "The death screen shows YOU DIED in the painted blood red lettering of the title with drips, and the Respawn button takes the key focus once it can be used", 'A', "TitleArt,GameHud,DeathLines"));
+    }
+
+    // Round sixteen: worn stations, roof bases, the work of making things, car lamps and tracks, lamp light in puddles.
+    private static void BaseSixteenEntries(List<MechanicVisual> list)
+    {
+        VisualArea a = VisualArea.World;
+        list.Add(Vis(a, "base.wear", "Stations wear with the days", "From day 8 and again from day 25 the stove, forge, workbench and armory show soot, oil stains, scratches, spare tins and clutter, the same on every machine from the day count; stakes and twine stand over the garden beds, the tool wall fills with tools as the shop gains stations and the generator gains a cable coil, a spare can and a solar panel as more power users hang on it", 'B', "BaseTally,BasePropArt,GameWorld"));
+        list.Add(Vis(a, "base.roof.variants", "A roof base looks like a roof", "A base on a roof grows its beds in plastic tubs on pallets, keeps its rain in blue drums and fences with tin sheets over sandbags where the manor yard has wooden beds, barrels and a stake palisade", 'B', "BasePropArt,BaseLayoutPlan"));
+        list.Add(Vis(a, "base.craft.work", "Making a thing at a station", "Making a recipe bends the maker to the tool of the station (ladle, flask, cloth, wrench or hammer) while the station steams or throws sparks, then the finished item lies on the station for a few seconds, a different icon for every recipe", 'B', "CraftWork,ZoneView,GameWorld"));
+        list.Add(Vis(a, "transport.lamps", "Lamps of the rides", "A car shows headlights in the dark, a boat a bow lantern and a handcar a pole lamp, and they burn by day underground", 'B', "RideMount,TransportArt,MarkerGlow"));
+        list.Add(Vis(a, "transport.tires", "Tyre tracks", "A car rolling over mud, wet paving, snow or dust draws twin tracks behind it that fade like footprints; dry asphalt keeps none", 'A', "FootprintTrail,FootprintRules,GameWorld"));
+        list.Add(Vis(a, "weather.puddle.lamps", "Lamp light in puddles", "At night a lit street lamp shows in a nearby puddle as a short warm streak leaning toward it", 'A', "AmbientLife,LampPlan"));
     }
 }

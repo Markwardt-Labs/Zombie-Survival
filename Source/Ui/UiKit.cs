@@ -120,13 +120,15 @@ public static class UiKit
             built.SetStylebox(look.ToString().ToLowerInvariant(), "Button", MenuTheme.ButtonBox(look, true));
         }
 
+        // This theme is nearer to the check boxes of a page than the shared one, so it carries their plain look too.
+        StyleCheckBoxes(built);
         return built;
     }
 
     /// <summary>Creates a check box with the shared small text.</summary>
     public static CheckBox Check(string text, bool value, Action<bool> changed)
     {
-        CheckBox check = new() { Text = text, ButtonPressed = value, FocusMode = Control.FocusModeEnum.None };
+        CheckBox check = new() { Text = text, ButtonPressed = value, FocusMode = PageFocus() };
         SetSize(check, 13);
         check.Toggled += pressed => changed(pressed);
         return check;
@@ -184,11 +186,44 @@ public static class UiKit
         }
     }
 
+    /// <summary>Returns the focus mode of a control made now: the controls of a menu page or a modal panel (built while <see cref="MenuMetrics.PageWidth"/> is set) can be reached with the keys and a gamepad; the controls of the world interface never take focus, so the attack key cannot press one.</summary>
+    public static Control.FocusModeEnum PageFocus()
+        => MenuMetrics.PageWidth > 0f ? Control.FocusModeEnum.All : Control.FocusModeEnum.None;
+
     /// <summary>Creates a button that calls an action when pressed.</summary>
     public static Button Button(string text, Action action, int width = 0, int height = 26)
     {
-        Button button = new() { Text = text, CustomMinimumSize = new Vector2(UiText.ButtonWidth(width), UiText.ButtonHeight(height)), FocusMode = Control.FocusModeEnum.None };
+        Button button = new() { Text = text, CustomMinimumSize = new Vector2(UiText.ButtonWidth(width), UiText.ButtonHeight(height)), FocusMode = PageFocus() };
         button.Pressed += action;
+        return button;
+    }
+
+    /// <summary>Creates a button that needs two presses: the first changes its text to <paramref name="ask"/> and lights it red, the second calls the action, and it goes back to its text after three seconds, so a click that cannot be undone is never one slip.</summary>
+    public static Button ConfirmButton(string text, string ask, Action action, int width = 0, int height = 26)
+    {
+        Button button = Button(text, () => { }, width, height);
+        bool armed = false;
+        button.Pressed += () =>
+        {
+            if (armed)
+            {
+                action();
+                return;
+            }
+
+            armed = true;
+            button.Text = ask;
+            button.AddThemeColorOverride("font_color", Danger.Lightened(0.35f));
+            button.GetTree().CreateTimer(3.0).Timeout += () =>
+            {
+                if (GodotObject.IsInstanceValid(button))
+                {
+                    armed = false;
+                    button.Text = text;
+                    button.RemoveThemeColorOverride("font_color");
+                }
+            };
+        };
         return button;
     }
 
@@ -223,6 +258,58 @@ public static class UiKit
     /// <summary>The outline a control with keyboard focus gets (a brass frame, no fill), so a button reached with the keys shows where it is.</summary>
     private static StyleBoxFlat FocusRing()
         => new() { DrawCenter = false, BorderColor = MenuTheme.Brass, BorderWidthLeft = 1, BorderWidthTop = 1, BorderWidthRight = 1, BorderWidthBottom = 1 };
+
+    // A check box is a small painted box and its label on a plain row; without its own styles it would take the plates of buttons and light up whole when checked.
+    private static void StyleCheckBoxes(Theme built)
+    {
+        StyleBoxFlat row = new() { BgColor = new Color(0f, 0f, 0f, 0f), ContentMarginLeft = 3f, ContentMarginRight = 3f, ContentMarginTop = 2f, ContentMarginBottom = 2f };
+        StyleBoxFlat lit = new() { BgColor = MenuTheme.Rust.WithAlpha(0.18f), ContentMarginLeft = 3f, ContentMarginRight = 3f, ContentMarginTop = 2f, ContentMarginBottom = 2f };
+        foreach (string type in new[] { "CheckBox", "CheckButton" })
+        {
+            foreach (string name in new[] { "normal", "pressed", "disabled" })
+            {
+                built.SetStylebox(name, type, row);
+            }
+
+            built.SetStylebox("hover", type, lit);
+            built.SetStylebox("hover_pressed", type, lit);
+            built.SetStylebox("focus", type, FocusRing());
+            built.SetColor("font_hover_color", type, Text);
+            built.SetColor("font_pressed_color", type, Text);
+            built.SetColor("font_hover_pressed_color", type, Text);
+            built.SetColor("font_focus_color", type, Text);
+            built.SetConstant("h_separation", type, 6);
+        }
+
+        Texture2D off = CheckIcon(false, false);
+        Texture2D on = CheckIcon(true, false);
+        built.SetIcon("unchecked", "CheckBox", off);
+        built.SetIcon("checked", "CheckBox", on);
+        built.SetIcon("unchecked_disabled", "CheckBox", CheckIcon(false, true));
+        built.SetIcon("checked_disabled", "CheckBox", CheckIcon(true, true));
+    }
+
+    /// <summary>Paints the box of a check box: a recessed square with a brass rim and, when checked, a brass tick.</summary>
+    private static Texture2D CheckIcon(bool on, bool disabled)
+    {
+        PixelCanvas canvas = new(12, 12);
+        Color rim = disabled ? MenuTheme.Faint : MenuTheme.Thread;
+        canvas.Rect(0, 0, 12, 12, rim.Darkened(0.6f));
+        canvas.Rect(1, 1, 10, 10, rim);
+        canvas.Rect(2, 2, 8, 8, MenuTheme.Ink);
+        canvas.Rect(2, 2, 8, 1, new Color(0.03f, 0.028f, 0.026f));
+        if (on)
+        {
+            Color tick = disabled ? MenuTheme.Faint : MenuTheme.Brass;
+            foreach ((int x, int y) in new[] { (3, 6), (4, 7), (5, 8), (6, 7), (7, 6), (8, 5), (9, 4) })
+            {
+                canvas.Put(x, y, tick);
+                canvas.Put(x, y - 1, tick);
+            }
+        }
+
+        return canvas.ToTexture();
+    }
 
     private static Theme BuildTheme()
     {
@@ -271,6 +358,7 @@ public static class UiKit
         built.SetColor("caret_color", "LineEdit", Accent);
         built.SetColor("font_color", "CheckBox", Text);
         built.SetColor("font_color", "CheckButton", Text);
+        StyleCheckBoxes(built);
         built.SetStylebox("panel", "PanelContainer", Box(Background, new Color(0.38f, 0.27f, 0.18f), 2, 10));
         return built;
     }

@@ -45,7 +45,7 @@ public partial class GameWorld
             return new Interaction { Prompt = prompt, Primary = () => PlaySound("click", Local.Position, Local.Zone, 0.6f), Icon = ActionIcon.Unlock, Anchor = ContainerAnchor(zone, target), IsRefused = true };
         }
 
-        return new Interaction { Prompt = prompt, Primary = () => BeginHold(() => FinishLock(zone, target, kind, string.Empty, method), LockRules.SecondsWith(method, held?.Id)), Icon = ActionIcons.ForLock(method), Anchor = ContainerAnchor(zone, target) };
+        return new Interaction { Prompt = prompt, Primary = () => BeginHold(() => FinishLock(zone, target, kind, string.Empty, method), LockRules.SecondsWith(method, held?.Id), FieldUseLook.ForLock(method)), Icon = ActionIcons.ForLock(method), Anchor = ContainerAnchor(zone, target) };
     }
 
     private void BeginStreetSearch(ZoneInfo zone, ContainerInfo container)

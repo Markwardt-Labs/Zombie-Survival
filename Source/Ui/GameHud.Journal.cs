@@ -13,7 +13,7 @@ public partial class GameHud
         RequestFacts facts = world.RequestFactsNow();
         if (world.Requests.Active.Count == 0)
         {
-            list.AddChild(WrappedLabel("Nobody is asking for anything right now.", 12, UiKit.Muted, 530));
+            list.AddChild(MenuTheme.EmptyState("journal", "Nobody is asking for anything right now.", 400));
         }
 
         foreach (SurvivorRequest request in world.Requests.Active)

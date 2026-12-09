@@ -91,6 +91,11 @@ public sealed partial class MainMenu : Control
         column.AddChild(UiKit.Button("Character", () => OpenCharacter(CloseDialog, false), 150, 26));
         column.AddChild(UiKit.Button("Settings", () => Open(new ModalPanel("Settings", _ => SettingsForm.Build(), CloseDialog)), 150, 26));
         column.AddChild(UiKit.Button("Quit", () => GetTree().Quit(), 150, 26));
+        foreach (Button each in column.GetChildren().OfType<Button>())
+        {
+            each.FocusMode = FocusModeEnum.All;
+        }
+
         left.AddChild(column);
         ui.Root.Resized += FitColumn;
         notice.Position = new Vector2(40, 338);
@@ -237,7 +242,7 @@ public sealed partial class MainMenu : Control
         Field(box, "Seed", startSeed, value => startSeed = value, "random");
         AddDifficultyRow(box);
         AddCharacterRow(box, OpenStart);
-        CheckBox open = new() { Text = "Allow others to join", ButtonPressed = startOpen, FocusMode = FocusModeEnum.None };
+        CheckBox open = new() { Text = "Allow others to join", ButtonPressed = startOpen, FocusMode = FocusModeEnum.All };
         open.AddThemeFontSizeOverride("font_size", 13);
         open.Toggled += pressed => startOpen = pressed;
         box.AddChild(open);
@@ -305,7 +310,7 @@ public sealed partial class MainMenu : Control
             string slotName = slot;
             SaveData saveData = data;
             row.AddChild(UiKit.Button("Play", () => BeginLoad(slotName, saveData), 50, 24));
-            row.AddChild(UiKit.Button("Delete", () =>
+            row.AddChild(UiKit.ConfirmButton("Delete", "Sure?", () =>
             {
                 SaveStore.Delete(slotName);
                 Saves.RemoveAll(s => s.Slot == slotName);

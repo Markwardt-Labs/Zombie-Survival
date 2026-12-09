@@ -120,7 +120,7 @@ public class WorldContentTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheFiveNewLoopsAreDistinctSlowPlannedOnTheirPropsAfterTheOldOnesAndMirrorWithThem()
     {
-        AmbientLoopKind[] added = [.. Enum.GetValues<AmbientLoopKind>().Where(k => k >= AmbientLoopKind.ScreenFlicker)];
+        AmbientLoopKind[] added = [.. Enum.GetValues<AmbientLoopKind>().Where(k => k >= AmbientLoopKind.ScreenFlicker && k <= AmbientLoopKind.DriftSmoke)];
         added.Length.ShouldBe(5);
         foreach (AmbientLoopKind kind in added)
         {
@@ -149,13 +149,13 @@ public class WorldContentTests(Node testScene) : TestClass(testScene)
                 IReadOnlyList<AmbientLoop> loops = AmbientLoops.Plan(city, zone);
                 loops.Count.ShouldBeLessThanOrEqualTo(AmbientLoops.MaxPerZone);
                 loops.Select(l => $"{l.Kind}{l.Position}{l.Seed}").ShouldBe(AmbientLoops.Plan(city, zone).Select(l => $"{l.Kind}{l.Position}{l.Seed}"));
-                int first = loops.ToList().FindIndex(l => l.Kind >= AmbientLoopKind.ScreenFlicker);
+                int first = loops.ToList().FindIndex(l => l.Kind >= AmbientLoopKind.ScreenFlicker && l.Kind <= AmbientLoopKind.DriftSmoke);
                 if (first >= 0)
                 {
                     loops.Skip(first).All(l => l.Kind >= AmbientLoopKind.ScreenFlicker).ShouldBeTrue("older loops stay in front");
                 }
 
-                foreach (AmbientLoop loop in loops.Where(l => l.Kind >= AmbientLoopKind.ScreenFlicker))
+                foreach (AmbientLoop loop in loops.Where(l => l.Kind >= AmbientLoopKind.ScreenFlicker && l.Kind <= AmbientLoopKind.DriftSmoke))
                 {
                     seen.Add(loop.Kind);
                     zone.StreetProps.Any(p => Math.Abs(p.Position.X - loop.Position.X) < 90f && StreetPropCatalog.EleventhIds.Contains(p.Id)).ShouldBeTrue($"{loop.Kind} at {loop.Position}");
@@ -169,7 +169,7 @@ public class WorldContentTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheFourNewAnimalsHaveFramesLooksAndRulesAndAreFoundInTheirDistricts()
     {
-        CritterKind[] added = [.. Enum.GetValues<CritterKind>().Where(k => k >= CritterKind.Hen)];
+        CritterKind[] added = [.. Enum.GetValues<CritterKind>().Where(k => k >= CritterKind.Hen && k <= CritterKind.Goose)];
         added.Length.ShouldBe(4);
         foreach (CritterKind kind in added)
         {
@@ -203,7 +203,7 @@ public class WorldContentTests(Node testScene) : TestClass(testScene)
             {
                 IReadOnlyList<CritterSpot> spots = AmbientCritters.Plan(city, street);
                 spots.Select(s => $"{s.Kind}{s.Position}{s.Seed}").ShouldBe(AmbientCritters.Plan(city, street).Select(s => $"{s.Kind}{s.Position}{s.Seed}"));
-                foreach (CritterSpot spot in spots.Where(s => s.Kind >= CritterKind.Hen))
+                foreach (CritterSpot spot in spots.Where(s => s.Kind >= CritterKind.Hen && s.Kind <= CritterKind.Goose))
                 {
                     where.TryAdd(spot.Kind, []);
                     where[spot.Kind].Add(street.District);

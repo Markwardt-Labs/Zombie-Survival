@@ -5,7 +5,7 @@ public partial class GameHud
     /// <summary>Opens the trade panel of the trader who is in the street, if there is one. During a talk it opens over the conversation and closing it goes back to the talk.</summary>
     public void OpenTrade()
     {
-        if (npcPanel != null || world.Trader == null || (openPanel != null && dialogue == null))
+        if (npcPanel != null || world.Trader == null || ((openPanel != null || pauseMenu != null) && dialogue == null))
         {
             return;
         }

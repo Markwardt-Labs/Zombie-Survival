@@ -2,14 +2,14 @@ namespace Markwardt.ZombieSurvival;
 
 public static partial class SoundBank
 {
-    private static readonly string[] bedNames = ["bed_wind", "bed_hum", "bed_rain", "bed_subway", "bed_sewer", "bed_catacomb", "bed_engine", "bed_handcar", "bed_boat", "bed_roof", "bed_harbor"];
+    private static readonly string[] bedNames = ["bed_wind", "bed_hum", "bed_rain", "bed_subway", "bed_sewer", "bed_catacomb", "bed_engine", "bed_handcar", "bed_boat", "bed_roof", "bed_harbor", "bed_murmur"];
 
     /// <summary>Gets the names of the looping ambience beds.</summary>
     public static IReadOnlyList<string> Beds => bedNames;
 
     /// <summary>Returns whether a sound is one of the looping music tracks or ambience beds.</summary>
     public static bool IsLoop(string name)
-        => name is "calm" or "danger" || bedNames.Contains(name);
+        => name is "calm" || bedNames.Contains(name);
 
     /// <summary>Builds a looping ambience bed, or returns null when the name is not one.</summary>
     private static float[]? BuildBed(string name, SeededRandom random)
@@ -38,6 +38,8 @@ public static partial class SoundBank
                 return RoofRain(random);
             case "bed_harbor":
                 return Harbor(random);
+            case "bed_murmur":
+                return Murmur(random);
             default:
                 return null;
         }

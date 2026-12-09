@@ -25,7 +25,7 @@ public partial class GameWorld
         }
 
         Local.Bag.Slots[slot] = ModRules.Apply(held, mod);
-        PlaySound("hammer", Local.Position, Local.Zone);
+        PlayOwn("hammer");
         Local.StartWork(CrewTool.Wrench, BenchWorkSeconds);
         BagChanged();
         Hud.RefreshBasePanel();

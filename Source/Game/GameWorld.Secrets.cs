@@ -48,7 +48,7 @@ public partial class GameWorld
             return;
         }
 
-        PlaySound("unlock", Local.Position, Local.Zone, 0.8f);
+        PlayOwn("unlock", 0.8f);
         GrantXp(SkillKind.Scavenging, SkillRules.SearchXp);
         if (IsHost)
         {

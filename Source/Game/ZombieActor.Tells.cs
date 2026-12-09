@@ -46,6 +46,7 @@ public sealed partial class ZombieActor
             shown |= (bits & 128) != 0 ? FigureTell.Pricked : FigureTell.None;
             shown |= Swimming ? FigureTell.Wading : FigureTell.None;
             shown |= HordeLeader ? FigureTell.Leader : FigureTell.None;
+            shown |= BossTells();
             return shown;
         }
     }
@@ -93,8 +94,10 @@ public sealed partial class ZombieActor
             tells.Height = sprite.BodyHeight;
         }
 
+        tells.Heft = ZombieTellRules.HeftNow(Kind, BlowStage);
         tells.Set(shown);
-        sprite.SetPosture(AlertPosture(FigureTellRules.Posture(shown)));
+        UpdateSetPieces();
+        sprite.SetPosture(ActingPosture(AlertPosture(FigureTellRules.Posture(shown))));
     }
 
     // A stalker that lies hidden in the dark glints its eyes for a player who comes near; the eyes are a node of their own, since the hidden zombie is not drawn.

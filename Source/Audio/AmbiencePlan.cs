@@ -20,6 +20,7 @@ public static class AmbiencePlan
             AmbienceLayer.Handcar => "bed_handcar",
             AmbienceLayer.RoofRain => "bed_roof",
             AmbienceLayer.Harbor => "bed_harbor",
+            AmbienceLayer.Murmur => "bed_murmur",
             _ => "bed_boat",
         };
 
@@ -31,6 +32,7 @@ public static class AmbiencePlan
             AmbienceLayer.Hum => 0.3f,
             AmbienceLayer.Rain => 0.45f,
             AmbienceLayer.Subway or AmbienceLayer.Sewer or AmbienceLayer.Catacomb => 0.5f,
+            AmbienceLayer.Murmur => 0.4f,
             _ => 0.45f,
         };
 
@@ -39,9 +41,17 @@ public static class AmbiencePlan
         => layer switch
         {
             AmbienceLayer.Rain => 3f,
+            AmbienceLayer.Murmur => 3.5f,
             AmbienceLayer.Engine or AmbienceLayer.Handcar or AmbienceLayer.Boat => 0.8f,
             _ => 2f,
         };
+
+    /// <summary>How far from the player the dead are counted for the murmur of a crowd, in pixels.</summary>
+    public static readonly float CrowdRadius = 600f;
+
+    /// <summary>Returns how loud the murmur of a crowd of the dead is for how many are awake within <see cref="CrowdRadius"/>: nothing below four, then a steady swell up to a full murmur at about twenty four.</summary>
+    public static float CrowdLevel(int count)
+        => count < 4 ? 0f : Math.Clamp((count - 3) / 21f, 0.12f, 1f);
 
     /// <summary>Fills the target level and the pitch of every layer for a scene. Both arrays must hold <see cref="LayerCount"/> values.</summary>
     public static void Fill(in AmbienceScene scene, float[] levels, float[] pitches)
@@ -76,6 +86,12 @@ public static class AmbiencePlan
             case ZoneKind.Tunnel:
                 Tunnel(scene.Access, levels, pitches);
                 break;
+        }
+
+        if (scene.Kind is ZoneKind.Street or ZoneKind.Yard or ZoneKind.Roof)
+        {
+            levels[(int)AmbienceLayer.Murmur] = CrowdLevel(scene.Crowd);
+            pitches[(int)AmbienceLayer.Murmur] = 1f - Math.Min(0.12f, scene.Crowd * 0.004f);
         }
 
         pitches[(int)AmbienceLayer.Wind] = windPitch;

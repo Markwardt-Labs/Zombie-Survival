@@ -26,10 +26,17 @@ public sealed class AppearanceDraft
     public void Revert()
         => Current = original;
 
-    /// <summary>Returns the look to give the character, or null when nothing changed. Worn armor and specialist extras are not part of the draft.</summary>
+    /// <summary>Returns the look to give the character, or null when nothing changed. Worn armor is not part of the draft; the glasses or hat, the pack and the build are.</summary>
     public SurvivorLook? Result()
         => Dirty ? Current : null;
 
     private static SurvivorLook Editable(SurvivorLook look)
-        => look.Normalized() with { Accessory = 0, Helmet = 0, Vest = 0, Pack = 0 };
+        => look.Normalized() with
+        {
+            Accessory = SurvivorLook.ExtraChoices[SurvivorLook.ExtraIndex(look.Accessory)].Accessory,
+            Helmet = 0,
+            Vest = 0,
+            Pack = SurvivorLook.PackChoices[SurvivorLook.PackIndex(look.Pack)].Pack,
+            Build = SurvivorLook.BuildChoices[SurvivorLook.BuildIndex(look.Build)].Build,
+        };
 }

@@ -17,6 +17,41 @@ public sealed partial class PlayerActor
     /// <summary>Gets the tells of the player now showing, from conditions and the crouch.</summary>
     public FigureTell ShownTells => Dead || IsHiding ? FigureTell.None : conditionTells | (crouched ? FigureTell.Crouched : FigureTell.None);
 
+    /// <summary>Gets the tells of this player that the other peers see, packed for the wire with <see cref="FigureTellRules.ToWire"/>: the conditions, the grip and the lost breath of the local player, or what a remote player's machine last told.</summary>
+    public uint WireTells
+    {
+        get
+        {
+            if (Dead || IsHiding)
+            {
+                return 0u;
+            }
+
+            FigureTell shown = conditionTells;
+            if (IsLocal)
+            {
+                shown |= (Slowed ? FigureTell.Slowed : FigureTell.None) | (Winded ? FigureTell.Winded : FigureTell.None);
+            }
+
+            return FigureTellRules.ToWire(shown, FlashlightOn && beamSeconds < FigureTellRules.BatteryWarning);
+        }
+    }
+
+    /// <summary>Gets the condition tells now set on the figure, without the crouch.</summary>
+    public FigureTell ConditionTells => conditionTells;
+
+    /// <summary>Takes the tells a remote player's machine sent; the flashlight of a remote player dims and flickers when its battery is nearly out.</summary>
+    public void SyncTells(uint wire)
+    {
+        if (IsLocal)
+        {
+            return;
+        }
+
+        conditionTells = FigureTellRules.FromWire(wire);
+        beamSeconds = FigureTellRules.LowBatteryOf(wire) ? FigureTellRules.RemoteLowSeconds : 999f;
+    }
+
     /// <summary>Gets the figure tells that sit on this player.</summary>
     public FigureTells Tells => tells;
 
@@ -35,6 +70,16 @@ public sealed partial class PlayerActor
 
     /// <summary>Plays a one off tell on the figure, such as the flakes of broken armor.</summary>
     public void Pulse(TellPulse pulse, int amount = 1)
+    {
+        ShowPulse(pulse, amount);
+        if (IsLocal)
+        {
+            world.SharePulse(pulse, amount);
+        }
+    }
+
+    /// <summary>Plays a one off tell on the figure without telling the other peers, for a pulse that came from the player's own machine.</summary>
+    public void ShowPulse(TellPulse pulse, int amount = 1)
     {
         tells.Height = sprite.BodyHeight;
         tells.Pulse(pulse, amount);

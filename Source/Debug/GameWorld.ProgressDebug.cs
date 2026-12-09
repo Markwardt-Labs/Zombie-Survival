@@ -58,6 +58,14 @@ public partial class GameWorld
         Hud.RefreshJournal();
     }
 
+    /// <summary>Unlocks only the first achievements of the catalog and clears the rest, so the awards page shows both icons and dark plates, for automated runs.</summary>
+    public void DebugSomeAchievements(int count)
+    {
+        achievements.Clear();
+        achievements.UnionWith(AchievementCatalog.All.Take(count).Select(a => a.Id));
+        Hud.RefreshJournal();
+    }
+
     /// <summary>Marks the first hints as shown and offers the next, for automated runs. Returns whether one was offered.</summary>
     public bool DebugHints(int shown)
     {

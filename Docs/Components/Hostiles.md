@@ -64,3 +64,14 @@ Six outfits after the ordinary ones (`ZombieOutfits.Total`, 32 to 37) change onl
 ## Gangs
 
 Four crews (`HostileGang`: toll crew, poachers, burners, rogue wardens) ride in the high bits of the variant of a hostile, so they reach every machine with no new field (`HostileGangs.Join`, `Of`, `Plain`). Camps are held by the same crew every time (burners in the Industrial Zone, poachers in Old Town); other bands are a gang of their district for 45 in 100 of the bands from a stable roll of the world seed and the band, scouts never. Each has its own look (`HostileArt`: orange vests and hard hats, leather and packs, gas cans, riot helmets) and way of fighting (`HostileGangs.Scale`): toll crews and wardens hold their post, poachers are quick and thin and run at 65 in 100 health, burners hit harder and never run, wardens shout down the street when hit.
+
+## Elites, bosses and zombie behaviour
+
+Four kinds were appended to `ZombieKind`: pitcher (lobs a brick, `GameWorld.HostThrowBrick`, an arc with a shadow that lands where the target stood, `ThrownDebris`; keeps a 200 px standoff), bellringer (swings a bell for 1.6 s every 7 s and lures the idle dead within 460 px for 5 s), shroud (plastic sheeting that rustles; drawn at 42 percent at night) and gnawer (buried under a `RubbleMound` with a claw out, scrapes now and then, bursts out when someone is within 58 px; never rolled into hordes). Pools: pitcher in Industrial and Military, bellringer in Downtown and OldTown, shroud in Medical and Military, gnawer in Industrial and Waterfront. District rolls change, city generation does not.
+
+`ZombieTellRules` holds the pure rules. Heavy blows (brute, mauler, grinder, sapper, warden, juggernaut, riot, soldier, hive mother, revenant) wind up through the figure (`FigureTell.Winding`: a raised fist, a lean back or a crouch) over the first part of the attack, then lunge; each has a windup sound. The bell shows as `FigureTell.Tolling` and flames as `FigureTell.Burning`. Mutations 10 to 14 (`FigureRenderer.Bosses`) draw the new kinds and the welded juggernaut plates. A hive mother sits in a `NestDressing` of stain, egg sacs and veins.
+
+Unhunting zombies pick an idle (`ZombieTellRules.PickIdle`, every few seconds on the shared day clock): sway, face a wall low headed, paw at it, kneel over a body or stand round a fire. Death has three styles (pitch forward, sag to the knees, thrown back; heavy kinds always sag with a thud). A zombie standing in fire burns for 2.5 s and lies charred. Every zombie has its own gait phase and pace, and chasers faster than a walking player use the Run clip. Burning, bell and charred ride a second snapshot byte (`ActBits`).
+
+Murmur: outdoors a bed of low groaning (`bed_murmur`, `AmbiencePlan.CrowdLevel`) swells from four to about twenty four awake dead within 600 px of the player.
+

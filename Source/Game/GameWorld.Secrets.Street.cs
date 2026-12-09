@@ -63,7 +63,7 @@ public partial class GameWorld
 
         if (container.Kind == ContainerKind.Vending)
         {
-            PlaySound("break", Local.Position, Local.Zone, 0.8f);
+            PlayOwn("break", 0.8f);
         }
 
         GrantXp(SkillKind.Scavenging, SkillRules.SearchXp);

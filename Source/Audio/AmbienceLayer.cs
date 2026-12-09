@@ -35,4 +35,7 @@ public enum AmbienceLayer
 
     /// <summary>Lapping water, the knock of hulls and the creak of ropes along the waterfront.</summary>
     Harbor,
+
+    /// <summary>The low groaning of a crowd of the dead heard from a way off outdoors; it swells with how many are within a few hundred pixels.</summary>
+    Murmur,
 }

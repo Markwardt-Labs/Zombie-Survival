@@ -39,7 +39,7 @@ public partial class GameWorld
         }
 
         localRespawn = BedrollRules.RespawnMarker;
-        PlaySound("rustle", Local.Position, Local.Zone, 0.7f);
+        PlayOwn("rustle", 0.7f);
         if (IsHost)
         {
             CountLiving("rests");

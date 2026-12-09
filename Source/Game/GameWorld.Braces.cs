@@ -247,7 +247,7 @@ public partial class GameWorld
         searchContainer = null;
         searchStart = Local.Position;
         Local.Busy = true;
-        PlaySound("search", Local.Position, Local.Zone, 0.7f);
+        PlayOwn("search", 0.7f);
     }
 
     private void HostBrace(int doorId, PlayerActor actor)
@@ -292,7 +292,7 @@ public partial class GameWorld
             return;
         }
 
-        PlaySound("bash", Local.Position, Local.Zone, 0.6f);
+        PlayOwn("bash", 0.6f);
         RequestDoor(doorId, DoorAction.Unbrace);
     }
 

@@ -112,6 +112,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         sprite.ShowZombie(kind, variant, kind switch { ZombieKind.Brute => 30, ZombieKind.Mauler => 27, ZombieKind.Rotter => 27, ZombieKind.Bloater => 32, ZombieKind.Crawler => 28, ZombieKind.Grinder => 38, ZombieKind.HiveMother => 44, ZombieKind.Warden => 34, ZombieKind.Juggernaut => 32, ZombieKind.Miasma => 30, ZombieKind.Swarmer => 18, ZombieKind.Soldier or ZombieKind.Revenant => 24, _ => 22 });
         sprite.Modulate = ZombieRoster.Tint(kind) * world.Difficulty.ZombieTint;
         sprite.Hit += OnAttackHit;
+        sprite.Phase = ZombieTellRules.PhaseOffset(id);
         sprite.Face(random.Chance(0.5f));
         wanderDirection = Vector2.Zero;
         lastPosition = Position;
@@ -266,6 +267,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         }
 
         TickHowl(dt);
+        TickBosses(dt);
         giveUpTimer = Math.Max(0f, giveUpTimer - dt);
         sinceBash += dt;
         if (sinceBash > 8f)
@@ -491,7 +493,14 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         InHiding = false;
         Visible = !sightHidden;
         SetState(ZombieState.Rising);
-        world.PlaySound(Kind == ZombieKind.Lurker ? "lurkerrise" : "groan", Position, Zone);
+        if (Kind == ZombieKind.Gnawer)
+        {
+            world.GnawerBurst(this);
+        }
+        else
+        {
+            world.PlaySound(Kind == ZombieKind.Lurker ? "lurkerrise" : "groan", Position, Zone);
+        }
     }
 
     /// <summary>Puts a zombie to rest in a place, either hidden in furniture or lying on the floor.</summary>
@@ -532,14 +541,14 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
             switch (state)
             {
                 case ZombieState.Attack:
-                    sprite.AttackDuration = 0.6f;
+                    sprite.AttackDuration = Kind == ZombieKind.Pitcher ? 1f : 0.6f;
                     sprite.Play(AnimClip.Attack, true);
                     break;
                 case ZombieState.Hurt:
                     sprite.Play(AnimClip.Hurt, true);
                     break;
                 case ZombieState.Dead:
-                    sprite.Play(AnimClip.Die, true);
+                    BeginDeath();
                     break;
                 case ZombieState.Rising:
                     sprite.Play(AnimClip.Rise, true);
@@ -566,7 +575,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         if (State is ZombieState.Wander or ZombieState.Chase)
         {
             bool moved = Position.DistanceTo(lastPosition) > 0.15f;
-            sprite.Play(moved ? AnimClip.Walk : AnimClip.Idle);
+            sprite.Play(moved ? MoveClip() : State == ZombieState.Wander ? IdleClip() : AnimClip.Idle);
         }
 
         lastPosition = Position;
@@ -590,19 +599,20 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         if (state != ZombieState.Attack)
         {
             spitting = false;
+            pitching = false;
         }
 
         switch (state)
         {
             case ZombieState.Attack:
-                sprite.AttackDuration = 0.6f;
+                sprite.AttackDuration = Kind == ZombieKind.Pitcher ? 1f : 0.6f;
                 sprite.Play(AnimClip.Attack, true);
                 break;
             case ZombieState.Hurt:
                 sprite.Play(AnimClip.Hurt, true);
                 break;
             case ZombieState.Dead:
-                sprite.Play(AnimClip.Die, true);
+                BeginDeath();
                 break;
             case ZombieState.Rising:
                 sprite.Play(AnimClip.Rise, true);
@@ -904,6 +914,13 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
             return;
         }
 
+        if (Kind == ZombieKind.Pitcher && ZombieRules.MaySpit(attackTimer, dx, dy, Stats.Standoff, world.City.Zones[Zone].LineClear(Position, goal)))
+        {
+            Face(goal.X - Position.X);
+            BeginPitch();
+            return;
+        }
+
         if (Stats.Standoff > 0f && dx < Stats.Standoff - 25f && BackAway(goal, dt))
         {
             return;
@@ -918,6 +935,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
                 attackTimer = Stats.Cooldown;
                 strikingQuarry = false;
                 SetState(ZombieState.Attack);
+                world.WindupSound(Kind, Zone, Position);
             }
             else
             {
@@ -1062,7 +1080,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
 
         if (wanderDirection == Vector2.Zero)
         {
-            sprite.Play(AnimClip.Idle);
+            sprite.Play(IdleClip());
             return;
         }
 
@@ -1165,7 +1183,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         Slide(step);
         Face(direction.X);
         bool moved = Position.DistanceTo(before) > 0.01f;
-        sprite.Play(moved ? AnimClip.Walk : AnimClip.Idle);
+        sprite.Play(moved ? MoveClip() : AnimClip.Idle);
         if (moved)
         {
             stuckTime = 0f;
@@ -1241,6 +1259,11 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
     private void OnAttackHit()
     {
         if (IsPuppet || State != ZombieState.Attack)
+        {
+            return;
+        }
+
+        if (ReleaseBrick())
         {
             return;
         }

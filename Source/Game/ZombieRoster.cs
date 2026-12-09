@@ -52,12 +52,12 @@ public static class ZombieRoster
         => district switch
         {
             District.Suburbs or District.Midtown => Pool(group).Where(IsSpecial).Select(k => (k, SpecialWeight(k))).Where(p => p.Item2 > 0f).ToList(),
-            District.Downtown => [(ZombieKind.Stalker, 3f), (ZombieKind.Screamer, 2f), (ZombieKind.Howler, 0.8f), (ZombieKind.Prowler, 1f), (ZombieKind.Lurker, 1.2f), (ZombieKind.Swarmer, 1.2f)],
-            District.Medical => [(ZombieKind.Crawler, 3f), (ZombieKind.Bloater, 2f), (ZombieKind.Burned, 2f), (ZombieKind.Spitter, 1.6f), (ZombieKind.Sludge, 0.8f), (ZombieKind.Rotter, 1.2f), (ZombieKind.Miasma, 1f)],
-            District.Military => [(ZombieKind.Soldier, 3f), (ZombieKind.Drowned, 2f), (ZombieKind.Sapper, 1f), (ZombieKind.Mauler, 0.8f), (ZombieKind.Juggernaut, 0.5f)],
-            District.Industrial => [(ZombieKind.Brute, 3f), (ZombieKind.HiveMother, 0.6f), (ZombieKind.Sapper, 1.8f), (ZombieKind.Spitter, 1f), (ZombieKind.Sludge, 1f), (ZombieKind.Mauler, 1.2f), (ZombieKind.Rotter, 0.8f), (ZombieKind.Miasma, 0.8f), (ZombieKind.Juggernaut, 0.5f)],
-            District.Waterfront => [(ZombieKind.Swimmer, 3f), (ZombieKind.Grinder, 1f), (ZombieKind.Ripper, 0.9f), (ZombieKind.Prowler, 0.8f), (ZombieKind.Lurker, 0.8f), (ZombieKind.Swarmer, 1f)],
-            _ => [(ZombieKind.Revenant, 1f), (ZombieKind.Ripper, 0.7f), (ZombieKind.Howler, 0.6f), (ZombieKind.Prowler, 0.8f), (ZombieKind.Lurker, 1f), (ZombieKind.Swarmer, 1.2f), (ZombieKind.Juggernaut, 0.4f)],
+            District.Downtown => [(ZombieKind.Stalker, 3f), (ZombieKind.Screamer, 2f), (ZombieKind.Howler, 0.8f), (ZombieKind.Prowler, 1f), (ZombieKind.Lurker, 1.2f), (ZombieKind.Swarmer, 1.2f), (ZombieKind.Bellringer, 0.8f)],
+            District.Medical => [(ZombieKind.Crawler, 3f), (ZombieKind.Bloater, 2f), (ZombieKind.Burned, 2f), (ZombieKind.Spitter, 1.6f), (ZombieKind.Sludge, 0.8f), (ZombieKind.Rotter, 1.2f), (ZombieKind.Miasma, 1f), (ZombieKind.Shroud, 1f)],
+            District.Military => [(ZombieKind.Soldier, 3f), (ZombieKind.Drowned, 2f), (ZombieKind.Sapper, 1f), (ZombieKind.Mauler, 0.8f), (ZombieKind.Juggernaut, 0.5f), (ZombieKind.Shroud, 0.7f), (ZombieKind.Pitcher, 0.7f)],
+            District.Industrial => [(ZombieKind.Brute, 3f), (ZombieKind.HiveMother, 0.6f), (ZombieKind.Sapper, 1.8f), (ZombieKind.Spitter, 1f), (ZombieKind.Sludge, 1f), (ZombieKind.Mauler, 1.2f), (ZombieKind.Rotter, 0.8f), (ZombieKind.Miasma, 0.8f), (ZombieKind.Juggernaut, 0.5f), (ZombieKind.Pitcher, 1f), (ZombieKind.Gnawer, 1f)],
+            District.Waterfront => [(ZombieKind.Swimmer, 3f), (ZombieKind.Grinder, 1f), (ZombieKind.Ripper, 0.9f), (ZombieKind.Prowler, 0.8f), (ZombieKind.Lurker, 0.8f), (ZombieKind.Swarmer, 1f), (ZombieKind.Gnawer, 0.8f)],
+            _ => [(ZombieKind.Revenant, 1f), (ZombieKind.Ripper, 0.7f), (ZombieKind.Howler, 0.6f), (ZombieKind.Prowler, 0.8f), (ZombieKind.Lurker, 1f), (ZombieKind.Swarmer, 1.2f), (ZombieKind.Juggernaut, 0.4f), (ZombieKind.Bellringer, 1f)],
         };
 
     /// <summary>Returns the first group at which a kind shows up.</summary>
@@ -76,6 +76,8 @@ public static class ZombieRoster
             ZombieKind.Mauler or ZombieKind.Miasma => 4,
             ZombieKind.Swarmer => 3,
             ZombieKind.Juggernaut => 5,
+            ZombieKind.Pitcher => 3,
+            ZombieKind.Bellringer or ZombieKind.Shroud or ZombieKind.Gnawer => 4,
             ZombieKind.Swimmer or ZombieKind.Grinder or ZombieKind.Revenant or ZombieKind.Warden => 5,
             _ => 1,
         };
@@ -198,7 +200,7 @@ public static class ZombieRoster
         float clamped = Math.Clamp(roll, 0f, 0.99999f);
         if (clamped < share)
         {
-            List<(ZombieKind Kind, float Weight)> pool = DistrictPool(district, group).Where(p => setting != ZombieSetting.Horde || p.Kind is not (ZombieKind.HiveMother or ZombieKind.Lurker)).ToList();
+            List<(ZombieKind Kind, float Weight)> pool = DistrictPool(district, group).Where(p => setting != ZombieSetting.Horde || p.Kind is not (ZombieKind.HiveMother or ZombieKind.Lurker or ZombieKind.Gnawer)).ToList();
             float point = clamped / share * pool.Sum(p => p.Weight);
             foreach ((ZombieKind kind, float weight) in pool)
             {
@@ -223,7 +225,7 @@ public static class ZombieRoster
 
     /// <summary>Returns whether a kind of zombie wakes up from lying or hiding rather than walking in the open.</summary>
     public static bool Ambushes(ZombieKind kind)
-        => kind is ZombieKind.Crawler or ZombieKind.Stalker or ZombieKind.Swimmer or ZombieKind.Lurker;
+        => kind is ZombieKind.Crawler or ZombieKind.Stalker or ZombieKind.Swimmer or ZombieKind.Lurker or ZombieKind.Gnawer;
 
     /// <summary>Returns whether an ambusher waits out of sight, as a stalker does in the dark, instead of lying where it can be seen.</summary>
     public static bool HidesInDark(ZombieKind kind)
@@ -236,13 +238,14 @@ public static class ZombieRoster
             ZombieKind.Stalker => flashlight ? 150f : 72f,
             ZombieKind.Swimmer => 84f,
             ZombieKind.Lurker => 44f,
+            ZombieKind.Gnawer => 58f,
             ZombieKind.Crawler => 52f,
             _ => hidden ? 40f : 48f,
         };
 
     /// <summary>Returns the kind whose figure is painted for a kind: the spitter and the sapper reuse the walker's frames and differ in outfit and tint.</summary>
     public static ZombieKind LookKind(ZombieKind kind)
-        => kind switch { ZombieKind.Spitter or ZombieKind.Sapper or ZombieKind.Ripper or ZombieKind.Sludge or ZombieKind.Lurker => ZombieKind.Walker, ZombieKind.Rotter => ZombieKind.Bloater, ZombieKind.Mauler => ZombieKind.Brute, ZombieKind.Howler => ZombieKind.Screamer, ZombieKind.Prowler or ZombieKind.Swarmer => ZombieKind.Runner, ZombieKind.Miasma => ZombieKind.Bloater, ZombieKind.Juggernaut => ZombieKind.Brute, _ => kind };
+        => kind switch { ZombieKind.Spitter or ZombieKind.Sapper or ZombieKind.Ripper or ZombieKind.Sludge or ZombieKind.Lurker => ZombieKind.Walker, ZombieKind.Rotter => ZombieKind.Bloater, ZombieKind.Mauler => ZombieKind.Brute, ZombieKind.Howler => ZombieKind.Screamer, ZombieKind.Prowler or ZombieKind.Swarmer => ZombieKind.Runner, ZombieKind.Miasma => ZombieKind.Bloater, ZombieKind.Juggernaut => ZombieKind.Brute, ZombieKind.Pitcher or ZombieKind.Bellringer or ZombieKind.Shroud or ZombieKind.Gnawer => ZombieKind.Walker, _ => kind };
 
     /// <summary>The kinds that are drawn on a figure they share with another kind, each with anatomy or gear of its own.</summary>
     public static readonly ZombieKind[] MutatedKinds = [ZombieKind.Spitter, ZombieKind.Sapper, ZombieKind.Ripper, ZombieKind.Sludge, ZombieKind.Lurker, ZombieKind.Rotter, ZombieKind.Mauler, ZombieKind.Howler, ZombieKind.Prowler];
@@ -260,8 +263,16 @@ public static class ZombieRoster
             ZombieKind.Mauler => 7,
             ZombieKind.Howler => 8,
             ZombieKind.Prowler => 9,
+            ZombieKind.Pitcher => 10,
+            ZombieKind.Bellringer => 11,
+            ZombieKind.Shroud => 12,
+            ZombieKind.Gnawer => 13,
+            ZombieKind.Juggernaut => 14,
             _ => 0,
         };
+
+    /// <summary>The four kinds of the bosses round, each drawn on the walker with a mutation of its own (<see cref="MutationOf"/>): the pitcher with a sack of rubble, the bellringer with a hand bell, the shroud wrapped in plastic sheeting and the gnawer with worn claws and a coat of dust.</summary>
+    public static readonly ZombieKind[] BossMutatedKinds = [ZombieKind.Pitcher, ZombieKind.Bellringer, ZombieKind.Shroud, ZombieKind.Gnawer];
 
     /// <summary>Returns the body build a kind always has (the lurker is long limbed), or null when its variant decides.</summary>
     public static int? BuildOf(ZombieKind kind)
@@ -295,6 +306,10 @@ public static class ZombieRoster
             ZombieKind.Swarmer => new Color(0.86f, 0.78f, 0.6f),
             ZombieKind.Miasma => new Color(0.9f, 0.92f, 0.46f),
             ZombieKind.Juggernaut => new Color(0.62f, 0.64f, 0.7f),
+            ZombieKind.Pitcher => new Color(0.94f, 0.86f, 0.76f),
+            ZombieKind.Bellringer => new Color(0.84f, 0.8f, 0.92f),
+            ZombieKind.Shroud => new Color(0.82f, 0.9f, 0.92f),
+            ZombieKind.Gnawer => new Color(0.72f, 0.7f, 0.66f),
             _ => Colors.White,
         };
 

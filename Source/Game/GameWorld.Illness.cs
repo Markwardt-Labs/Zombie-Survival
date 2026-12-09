@@ -91,7 +91,7 @@ public partial class GameWorld
         {
             if (!other.IsLocal && IsHost)
             {
-                other.SetConditionTells(poisoned.ContainsKey(other.PeerId) ? FigureTell.Poisoned : FigureTell.None);
+                other.SetConditionTells(poisoned.ContainsKey(other.PeerId) ? other.ConditionTells | FigureTell.Poisoned : other.ConditionTells);
             }
         }
 

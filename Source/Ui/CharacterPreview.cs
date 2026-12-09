@@ -9,6 +9,8 @@ public sealed partial class CharacterPreview : Control
 
     private AnimClip resting = AnimClip.Idle;
 
+    private float turnClock;
+
     private SurvivorLook look;
 
     public CharacterPreview(SurvivorLook look, float zoom, WeaponStyle weapon = WeaponStyle.None)
@@ -25,6 +27,9 @@ public sealed partial class CharacterPreview : Control
         actor.SetFrames(ArtLibrary.Survivor(look, weapon), 22);
         actor.Play(AnimClip.Idle);
     }
+
+    /// <summary>Gets or sets whether the figure turns about by itself every few seconds so the whole outfit can be seen; the Turn button stops it.</summary>
+    public bool AutoTurn { get; set; } = true;
 
     /// <summary>Gets the weapon held in the preview.</summary>
     public WeaponStyle Weapon { get; }
@@ -60,6 +65,13 @@ public sealed partial class CharacterPreview : Control
     public override void _Process(double delta)
     {
         actor.Step((float)delta);
+        turnClock += (float)delta;
+        if (AutoTurn && turnClock > 3.2f)
+        {
+            turnClock = 0f;
+            actor.Face(!actor.FacingRight);
+        }
+
         if (actor.Clip == AnimClip.Attack && actor.Finished)
         {
             actor.Play(resting, true);

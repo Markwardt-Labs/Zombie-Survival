@@ -51,7 +51,7 @@ public partial class GameWorld
 
         if (Local.Bag.CountOf(spec.Ammo) <= 0)
         {
-            PlaySound("dryfire", Local.Position, Local.Zone, 0.6f);
+            PlayOwn("dryfire", 0.6f);
             return;
         }
 
@@ -61,7 +61,7 @@ public partial class GameWorld
         reloadSlot = Local.Bag.HeldSlot;
         reloadMidSounded = false;
         Local.Busy = true;
-        PlaySound("reload_out", Local.Position, Local.Zone, 0.8f);
+        PlayOwn("reload_out", 0.8f);
     }
 
     private void TickReload(float dt)
@@ -78,7 +78,7 @@ public partial class GameWorld
         if (!reloadMidSounded && reloadProgress >= 0.55f)
         {
             reloadMidSounded = true;
-            PlaySound("reload_in", Local.Position, Local.Zone, 0.8f);
+            PlayOwn("reload_in", 0.8f);
         }
 
         if (reloadProgress < 1f)
@@ -97,7 +97,7 @@ public partial class GameWorld
 
         // Removing from the bag never moves the weapon, so the slot is still the one that was held.
         Local.Bag.Slots[reloadSlot] = held with { Loaded = held.Loaded + moved };
-        PlaySound("reload_done", Local.Position, Local.Zone, 0.8f);
+        PlayOwn("reload_done", 0.8f);
         BagChanged();
     }
 

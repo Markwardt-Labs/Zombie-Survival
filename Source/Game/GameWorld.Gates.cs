@@ -12,7 +12,7 @@ public partial class GameWorld
         {
             EnsureView(zone.Id);
             MoveActor(Local, zone.Id, zone.Arrival(target));
-            PlaySound("door", Local.Position, Local.Zone);
+            PlayOwn("door");
             if (zone.IsRoom)
             {
                 if (IsHost)
@@ -126,10 +126,10 @@ public partial class GameWorld
                 if (!door.Passable)
                 {
                     RequestDoor(doorId, DoorAction.Open);
-                    PlaySound("door", Local.Position, Local.Zone);
+                    PlayOwn("door");
                     if (door.Barricade > 0)
                     {
-                        PlaySound("barricade_creak", Local.Position, Local.Zone, 0.6f);
+                        PlayOwn("barricade_creak", 0.6f);
                         return;
                     }
                 }
@@ -159,7 +159,7 @@ public partial class GameWorld
         }
 
         RequestDoor(doorId, door.Open ? DoorAction.Close : DoorAction.Open);
-        PlaySound(door.Open ? "door_shut" : "door", Local.Position, Local.Zone);
+        PlayOwn(door.Open ? "door_shut" : "door");
     }
 
     private void RemoveDoorExtra(int doorId)
@@ -190,7 +190,7 @@ public partial class GameWorld
         }
 
         BagChanged();
-        PlaySound("hammer", Local.Position, Local.Zone);
+        PlayOwn("hammer");
         if (IsHost)
         {
             HostDoorAction(doorId, DoorAction.Unbarricade);
@@ -209,7 +209,7 @@ public partial class GameWorld
         }
 
         BagChanged();
-        PlaySound("hammer", Local.Position, Local.Zone);
+        PlayOwn("hammer");
         RequestDoor(doorId, action);
     }
 

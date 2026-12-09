@@ -65,16 +65,17 @@ public sealed partial class MainMenu : Control
         ui.Root.AddChild(left);
         DesignDock bottomLeft = new(DockAlign.Start, DockAlign.End);
         ui.Root.AddChild(bottomLeft);
-        Label title = UiKit.Label("ZOMBIE", 44, new Color(0.85f, 0.18f, 0.15f), true);
-        title.Position = new Vector2(34, 22);
-        title.AddThemeConstantOverride("outline_size", 6);
-        title.AddThemeColorOverride("font_outline_color", new Color(0.1f, 0.02f, 0.02f));
+        TextureRect title = new()
+        {
+            Texture = TitleArt.Paint(1).ToTexture(),
+            Position = new Vector2(34, 16),
+            Size = new Vector2(TitleArt.Width, TitleArt.Height),
+            StretchMode = TextureRect.StretchModeEnum.Scale,
+            TextureFilter = TextureFilterEnum.Nearest,
+            MouseFilter = MouseFilterEnum.Ignore,
+            TooltipText = "Zombie Survival",
+        };
         left.AddChild(title);
-        Label subtitle = UiKit.Label("SURVIVAL", 30, UiKit.Accent, true);
-        subtitle.Position = new Vector2(36, 70);
-        subtitle.AddThemeConstantOverride("outline_size", 5);
-        subtitle.AddThemeColorOverride("font_outline_color", new Color(0.1f, 0.05f, 0.02f));
-        left.AddChild(subtitle);
         VBoxContainer column = new() { Position = new Vector2(40, 118) };
         column.AddThemeConstantOverride("separation", 5);
         // Reading and parsing every save takes a noticeable moment, so the saves are read on a worker thread and Continue and Load are enabled when they are in.

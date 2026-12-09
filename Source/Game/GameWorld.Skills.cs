@@ -170,7 +170,7 @@ public partial class GameWorld
 
         if (recipe.Station is { } station && (station == BaseProjects.Forge || station == BaseProjects.Loom))
         {
-            PlaySound(station == BaseProjects.Forge ? "anvil" : "loomclack", Local.Position, Local.Zone, 0.8f);
+            PlayOwn(station == BaseProjects.Forge ? "anvil" : "loomclack", 0.8f);
         }
 
         int level = Skills.Level(SkillKind.Crafting);

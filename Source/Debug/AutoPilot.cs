@@ -218,9 +218,25 @@ public sealed partial class AutoPilot : Node
 
         if (scenario == "menu")
         {
+            if (arguments.TryGetValue("scene", out string? sceneName) && Enum.TryParse(sceneName, true, out SceneKind picked))
+            {
+                MenuBackdrop.SceneOverride = picked;
+            }
+
+            if (arguments.TryGetValue("hour", out string? hourText) && float.TryParse(hourText, System.Globalization.CultureInfo.InvariantCulture, out float hour))
+            {
+                MenuBackdrop.HourOverride = hour;
+            }
+
             boot.ShowMenu(null);
             await Wait(3.0);
-            Shot("menu");
+            Shot(MenuBackdrop.SceneOverride is { } shown ? $"menu_{shown}" : "menu");
+            return;
+        }
+
+        if (scenario == "musicmenus")
+        {
+            await MusicMenus();
             return;
         }
 
@@ -567,6 +583,9 @@ public sealed partial class AutoPilot : Node
             case "nightlight":
                 await NightLight(world);
                 break;
+            case "backlog":
+                await Backlog(world);
+                break;
             case "visualqa":
                 await VisualQa(world);
                 break;
@@ -596,6 +615,9 @@ public sealed partial class AutoPilot : Node
                 break;
             case "statusvisuals2":
                 await StatusVisuals2(world);
+                break;
+            case "bosses":
+                await Bosses(world);
                 break;
             case "worldvisuals":
                 await WorldVisuals(world);
@@ -695,6 +717,9 @@ public sealed partial class AutoPilot : Node
                 break;
             case "netsmokeclient":
                 await NetSmokeClient(world);
+                break;
+            case "coopparity":
+                await CoopParity(world);
                 break;
             case "netsynchost":
                 await NetSyncHost(world);

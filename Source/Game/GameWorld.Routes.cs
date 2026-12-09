@@ -86,7 +86,7 @@ public partial class GameWorld
             }
 
             BagChanged();
-            PlaySound("hammer", Local.Position, Local.Zone);
+            PlayOwn("hammer");
         }
 
         CampaignAction($"claimnode:{id}");

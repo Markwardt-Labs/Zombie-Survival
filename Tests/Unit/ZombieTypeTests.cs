@@ -154,7 +154,7 @@ public class ZombieTypeTests(Node testScene) : TestClass(testScene)
             ZombieStats stats = ZombieStats.For(kind);
             stats.Health.ShouldBeGreaterThan(0f);
             stats.Speed.ShouldBeGreaterThan(0f);
-            if (kind is not (ZombieKind.Screamer or ZombieKind.Spitter or ZombieKind.Howler))
+            if (kind is not (ZombieKind.Screamer or ZombieKind.Spitter or ZombieKind.Howler or ZombieKind.Pitcher))
             {
                 stats.Standoff.ShouldBe(0f);
             }
@@ -223,12 +223,12 @@ public class ZombieTypeTests(Node testScene) : TestClass(testScene)
     public void EachLaterDistrictHasItsOwnKinds()
     {
         static IEnumerable<ZombieKind> Kinds(District district) => ZombieRoster.DistrictPool(district, 5).Select(p => p.Kind);
-        Kinds(District.Downtown).ShouldBe([ZombieKind.Stalker, ZombieKind.Screamer, ZombieKind.Howler, ZombieKind.Prowler, ZombieKind.Lurker, ZombieKind.Swarmer], ignoreOrder: true);
-        Kinds(District.Medical).ShouldBe([ZombieKind.Crawler, ZombieKind.Bloater, ZombieKind.Burned, ZombieKind.Spitter, ZombieKind.Sludge, ZombieKind.Rotter, ZombieKind.Miasma], ignoreOrder: true);
-        Kinds(District.Military).ShouldBe([ZombieKind.Soldier, ZombieKind.Drowned, ZombieKind.Sapper, ZombieKind.Mauler, ZombieKind.Juggernaut], ignoreOrder: true);
-        Kinds(District.Industrial).ShouldBe([ZombieKind.Brute, ZombieKind.HiveMother, ZombieKind.Sapper, ZombieKind.Spitter, ZombieKind.Sludge, ZombieKind.Mauler, ZombieKind.Rotter, ZombieKind.Miasma, ZombieKind.Juggernaut], ignoreOrder: true);
-        Kinds(District.Waterfront).ShouldBe([ZombieKind.Swimmer, ZombieKind.Grinder, ZombieKind.Ripper, ZombieKind.Prowler, ZombieKind.Lurker, ZombieKind.Swarmer], ignoreOrder: true);
-        Kinds(District.OldTown).ShouldBe([ZombieKind.Revenant, ZombieKind.Ripper, ZombieKind.Howler, ZombieKind.Prowler, ZombieKind.Lurker, ZombieKind.Swarmer, ZombieKind.Juggernaut], ignoreOrder: true);
+        Kinds(District.Downtown).ShouldBe([ZombieKind.Stalker, ZombieKind.Screamer, ZombieKind.Howler, ZombieKind.Prowler, ZombieKind.Lurker, ZombieKind.Swarmer, ZombieKind.Bellringer], ignoreOrder: true);
+        Kinds(District.Medical).ShouldBe([ZombieKind.Crawler, ZombieKind.Bloater, ZombieKind.Burned, ZombieKind.Spitter, ZombieKind.Sludge, ZombieKind.Rotter, ZombieKind.Miasma, ZombieKind.Shroud], ignoreOrder: true);
+        Kinds(District.Military).ShouldBe([ZombieKind.Soldier, ZombieKind.Drowned, ZombieKind.Sapper, ZombieKind.Mauler, ZombieKind.Juggernaut, ZombieKind.Shroud, ZombieKind.Pitcher], ignoreOrder: true);
+        Kinds(District.Industrial).ShouldBe([ZombieKind.Brute, ZombieKind.HiveMother, ZombieKind.Sapper, ZombieKind.Spitter, ZombieKind.Sludge, ZombieKind.Mauler, ZombieKind.Rotter, ZombieKind.Miasma, ZombieKind.Juggernaut, ZombieKind.Pitcher, ZombieKind.Gnawer], ignoreOrder: true);
+        Kinds(District.Waterfront).ShouldBe([ZombieKind.Swimmer, ZombieKind.Grinder, ZombieKind.Ripper, ZombieKind.Prowler, ZombieKind.Lurker, ZombieKind.Swarmer, ZombieKind.Gnawer], ignoreOrder: true);
+        Kinds(District.OldTown).ShouldBe([ZombieKind.Revenant, ZombieKind.Ripper, ZombieKind.Howler, ZombieKind.Prowler, ZombieKind.Lurker, ZombieKind.Swarmer, ZombieKind.Juggernaut, ZombieKind.Bellringer], ignoreOrder: true);
         foreach (District district in Enum.GetValues<District>())
         {
             Kinds(district).ShouldNotContain(ZombieKind.Warden);

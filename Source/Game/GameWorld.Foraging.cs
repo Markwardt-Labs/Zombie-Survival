@@ -128,7 +128,7 @@ public partial class GameWorld
         fishingRig?.QueueFree();
         fishingRig = new FishingRig(new Vector2(x, site.Position.Y - 8f));
         EntityParent(Local.Zone).AddChild(fishingRig);
-        PlaySound("splash", Local.Position, Local.Zone, 0.5f);
+        PlayOwn("splash", 0.5f);
         BeginHold(() => FinishFishing(site), wait);
     }
 
@@ -137,28 +137,28 @@ public partial class GameWorld
         fishingSite = null;
         fishingRig?.QueueFree();
         fishingRig = null;
-        PlaySound("splash", Local.Position, Local.Zone, 0.8f);
+        PlayOwn("splash", 0.8f);
         GrantXp(SkillKind.Scavenging, 6);
         SendForage("fish", site.Id, Vector2.Zero);
     }
 
     private void FinishPlant(ForageSite site)
     {
-        PlaySound("rustle", Local.Position, Local.Zone, 0.7f);
+        PlayOwn("rustle", 0.7f);
         GrantXp(SkillKind.Scavenging, 4);
         SendForage("plant", site.Id, Vector2.Zero);
     }
 
     private void FinishWreck(ForageSite site)
     {
-        PlaySound("hammer", Local.Position, Local.Zone, 0.8f);
+        PlayOwn("hammer", 0.8f);
         GrantXp(SkillKind.Scavenging, 8);
         SendForage("scrap", site.Id, Vector2.Zero);
     }
 
     private void FinishBarrel(ForageSite site)
     {
-        PlaySound("splash", Local.Position, Local.Zone, 0.5f);
+        PlayOwn("splash", 0.5f);
         SendForage("barrel", site.Id, Vector2.Zero);
     }
 
@@ -188,7 +188,7 @@ public partial class GameWorld
 
         Local.Bag.TakeOne(slot);
         BagChanged();
-        PlaySound("twang", Local.Position, Local.Zone, 0.7f);
+        PlayOwn("twang", 0.7f);
         SendForage("snare_set", 0, Local.Position);
         return true;
     }

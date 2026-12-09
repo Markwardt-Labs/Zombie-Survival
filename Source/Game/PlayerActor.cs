@@ -282,10 +282,11 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     }
 
     /// <summary>Sets the remote state received from the network.</summary>
-    public void ApplyState(int zone, Vector2 position, bool faceRight, AnimClip clip, float health, bool hidden = false, bool crouch = false, WeaponStyle? held = null, int heldCode = 0, int work = 0)
+    public void ApplyState(int zone, Vector2 position, bool faceRight, AnimClip clip, float health, bool hidden = false, bool crouch = false, WeaponStyle? held = null, int heldCode = 0, int work = 0, uint tells = 0)
     {
         SetHidden(hidden);
         SyncWork(work);
+        SyncTells(tells);
         crouched = crouch;
         if (held is { } style && (style != Weapon || heldCode != WeaponCode) && !IsLocal)
         {
@@ -315,6 +316,10 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         if (clip == AnimClip.Attack && sprite.Clip != AnimClip.Attack)
         {
             sprite.AttackDuration = 0.45f;
+            if (!IsLocal && Weapon is not (WeaponStyle.Pistol or WeaponStyle.Rifle or WeaponStyle.Shotgun or WeaponStyle.Crossbow))
+            {
+                world.PlaySound("swing", Position, Zone);
+            }
         }
 
         sprite.Play(clip);

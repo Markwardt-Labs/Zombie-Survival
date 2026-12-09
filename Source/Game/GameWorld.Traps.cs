@@ -24,7 +24,7 @@ public partial class GameWorld
 
         Local.Bag.TakeOne(slot);
         BagChanged();
-        PlaySound("equip", Local.Position, Local.Zone, 0.7f);
+        PlayOwn("equip", 0.7f);
         if (IsHost)
         {
             HostPlaceTrap(Local.PeerId, kind);

@@ -13,7 +13,11 @@ public sealed class GameSettings
 
     public float MasterVolume { get; set; } = 0.8f;
 
+    /// <summary>Gets or sets the volume of the ambience beds, from 0 to 1.</summary>
     public float MusicVolume { get; set; } = 0.6f;
+
+    /// <summary>Gets or sets the volume of the adaptive score on the Music bus, from 0 to 1. A settings file from before the score existed gets the default.</summary>
+    public float ScoreVolume { get; set; } = 0.5f;
 
     /// <summary>Gets or sets the volume of sound effects, from 0 to 1.</summary>
     public float EffectsVolume { get; set; } = 0.8f;
@@ -90,6 +94,7 @@ public sealed class GameSettings
         AudioBuses.Ensure();
         AudioBuses.SetVolume("Master", MasterVolume);
         AudioBuses.SetVolume(AudioBuses.Effects, EffectsVolume);
+        AudioBuses.SetVolume(AudioBuses.Music, ScoreVolume);
         DisplayServer.WindowSetVsyncMode(Vsync ? DisplayServer.VSyncMode.Enabled : DisplayServer.VSyncMode.Disabled);
         DisplayServer.WindowMode? mode = WindowModeToApply(Fullscreen, DisplayServer.WindowGetMode());
         if (mode != null)

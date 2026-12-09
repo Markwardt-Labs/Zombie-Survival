@@ -17,4 +17,10 @@ public sealed record Epilogue
 
     /// <summary>Gets the credits, one line each.</summary>
     public required IReadOnlyList<string> Credits { get; init; }
+
+    /// <summary>Gets the picture shown behind the ending, chosen from how the game went (see <see cref="MenuScenes.Ending"/>).</summary>
+    public SceneKind Scene { get; init; } = SceneKind.BeaconLit;
+
+    /// <summary>Gets the seed that paints the picture.</summary>
+    public int SceneSeed { get; init; }
 }

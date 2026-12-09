@@ -359,7 +359,7 @@ public partial class GameWorld
         }
 
         Local.Bag.Slots[slot] = held with { Durability = PlaceRules.Repaired(held.Durability, max, percent) };
-        PlaySound("hammer", Local.Position, Local.Zone);
+        PlayOwn("hammer");
         BagChanged();
     }
 
@@ -400,7 +400,7 @@ public partial class GameWorld
         }
 
         Local.Bag.Slots[slot] = ModRules.Apply(held, mod);
-        PlaySound("hammer", Local.Position, Local.Zone);
+        PlayOwn("hammer");
         BagChanged();
     }
 

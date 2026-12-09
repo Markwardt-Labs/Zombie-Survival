@@ -127,6 +127,7 @@ public partial class GameWorld
 
     private void RemovePlayer(int peer)
     {
+        strides.Remove(peer);
         if (Players.Remove(peer, out PlayerActor? player))
         {
             player.QueueFree();

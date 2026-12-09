@@ -55,6 +55,9 @@ public enum FigureTell : uint
     /// <summary>Rope or net wraps the figure and it struggles.</summary>
     Rooted = 1u << 18,
 
+    /// <summary>A heavy blow is being gathered: a raised fist or hammer, a dropped shoulder or a brick held back at the ear.</summary>
+    Winding = 1u << 19,
+
     /// <summary>A zombie follows a noise: it keeps its head turned toward it.</summary>
     Lured = 1u << 20,
 
@@ -63,6 +66,9 @@ public enum FigureTell : uint
 
     /// <summary>A trap or weapon has it reeling: a wobble and a head thrown back.</summary>
     Stunned = 1u << 22,
+
+    /// <summary>A hand bell swings on its cord and rings.</summary>
+    Tolling = 1u << 23,
 
     /// <summary>The figure shivers in cold clothes: a small shake.</summary>
     Shiver = 1u << 24,
@@ -84,4 +90,7 @@ public enum FigureTell : uint
 
     /// <summary>The leader of a horde: a ragged red cloth knotted at the neck that streams behind it.</summary>
     Leader = 1u << 30,
+
+    /// <summary>Flames lick up the figure and a thin smoke rises off it.</summary>
+    Burning = 1u << 31,
 }

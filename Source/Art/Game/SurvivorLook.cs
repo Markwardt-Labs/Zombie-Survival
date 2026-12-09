@@ -54,6 +54,27 @@ public sealed record SurvivorLook
 
     public static readonly string[] HeadwearNames = ["None", "Cap", "Beanie", "Bowler"];
 
+    /// <summary>The body builds the character editor offers, as (name, <see cref="Build"/>): the elder's stoop and the teen's small body belong to other people.</summary>
+    public static readonly (string Name, int Build)[] BuildChoices = [("Ordinary", 0), ("Lanky", 1), ("Stout", 2), ("Broad", 3)];
+
+    /// <summary>The extras the character editor offers, as (name, <see cref="Accessory"/> id): glasses and hats.</summary>
+    public static readonly (string Name, int Accessory)[] ExtraChoices = [("None", 0), ("Glasses", 6), ("Straw hat", 7), ("Flat cap", 16), ("Beret", 17), ("Headscarf", 18), ("Mariner cap", 19), ("Watch cap", 20), ("Ushanka", 21), ("Sun visor", 22), ("Fedora", 23), ("Cowboy hat", 26), ("Bucket hat", 28)];
+
+    /// <summary>The packs the character editor offers, as (name, <see cref="Pack"/> id).</summary>
+    public static readonly (string Name, int Pack)[] PackChoices = [("None", 0), ("Backpack", 1), ("Satchel", 2), ("Courier bag", 4), ("Basket", 5)];
+
+    /// <summary>Returns the place of an accessory among <see cref="ExtraChoices"/>, or 0 when the editor does not offer it.</summary>
+    public static int ExtraIndex(int accessory)
+        => Math.Max(0, Array.FindIndex(ExtraChoices, c => c.Accessory == accessory));
+
+    /// <summary>Returns the place of a pack among <see cref="PackChoices"/>, or 0 when the editor does not offer it.</summary>
+    public static int PackIndex(int pack)
+        => Math.Max(0, Array.FindIndex(PackChoices, c => c.Pack == pack));
+
+    /// <summary>Returns the place of a build among <see cref="BuildChoices"/>, or 0 when the editor does not offer it.</summary>
+    public static int BuildIndex(int build)
+        => Math.Max(0, Array.FindIndex(BuildChoices, c => c.Build == build));
+
     /// <summary>Gets whether the character has the female body build.</summary>
     public bool Female { get; init; }
 

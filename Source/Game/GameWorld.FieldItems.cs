@@ -62,7 +62,7 @@ public partial class GameWorld
         Local.Bag.Slots[held] = weapon with { Durability = FieldRules.Restored(weapon.Durability, full, FieldRules.KitShare(kit) + SkillRules.KitBonus(Skills.Level(SkillKind.Mechanics)), HasRepairRack) };
         GrantXp(SkillKind.Mechanics, SkillRules.MendXp);
         Local.Bag.TakeOne(slot);
-        PlaySound(kit is "quickpatch" ? "taperip" : "repair", Local.Position, Local.Zone, 0.7f);
+        PlayOwn(kit is "quickpatch" ? "taperip" : "repair", 0.7f);
         Local.StartWork(FieldUseLook.RepairKit, FieldUseLook.KitSeconds, false);
         BagChanged();
     }
@@ -93,7 +93,7 @@ public partial class GameWorld
         }
 
         Local.Bag.TakeOne(slot);
-        PlaySound("repair", Local.Position, Local.Zone, 0.6f);
+        PlayOwn("repair", 0.6f);
         Local.StartWork(FieldUseLook.PatchKit, FieldUseLook.KitSeconds, false);
         BagChanged();
     }
@@ -130,7 +130,7 @@ public partial class GameWorld
             }
         }
 
-        PlaySound("binoculars", Local.Position, Local.Zone, 0.5f);
+        PlayOwn("binoculars", 0.5f);
         Local.StartWork(CrewTool.Binoculars, FieldUseLook.HeldSeconds, false);
         LocalSay(FieldRules.Scan(west, east));
     }

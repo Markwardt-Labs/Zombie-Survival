@@ -198,7 +198,7 @@ public partial class GameWorld
     {
         Local.Bag.TakeOne(slot);
         BagChanged();
-        PlaySound("swing", Local.Position, Local.Zone, 0.5f);
+        PlayOwn("swing", 0.5f);
         if (IsHost)
         {
             HostThrow(Local.PeerId, kind);

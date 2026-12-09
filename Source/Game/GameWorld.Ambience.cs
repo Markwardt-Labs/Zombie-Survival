@@ -20,8 +20,6 @@ public partial class GameWorld
 
     private float thunderTimer = -1f;
 
-    private float stepTimer;
-
     private float accentTimer = -1f;
 
     /// <summary>Plays a sound for the local player alone at the same loudness wherever it came from, such as the chime of an achievement.</summary>
@@ -105,7 +103,7 @@ public partial class GameWorld
         ambienceMoveClock = moved ? 0.3f : Math.Max(0f, ambienceMoveClock - dt);
         ZoneInfo zone = City.Zones[Local.Zone];
         bool storm = WorldEventPlan.Rains(eventKind);
-        AmbienceScene scene = new(zone.Kind, zone.Access, zone.District, storm, Local.Dead ? RideKind.None : Local.Ride, ambienceMoveClock > 0f, WorldEventPlan.IsWeather(eventKind) ? eventKind : WorldEventKind.None);
+        AmbienceScene scene = new(zone.Kind, zone.Access, zone.District, storm, Local.Dead ? RideKind.None : Local.Ride, ambienceMoveClock > 0f, WorldEventPlan.IsWeather(eventKind) ? eventKind : WorldEventKind.None, CrowdNear());
         AmbiencePlan.Fill(scene, ambienceLevels, ambiencePitches);
         float master = GameSettings.Current.MusicVolume;
         foreach (AmbienceChannel channel in ambience)
@@ -114,26 +112,27 @@ public partial class GameWorld
         }
 
         TickThunder(dt, zone.Kind, storm);
-        TickSteps(dt, zone, moved);
-        TickBreath(dt, zone);
+        TickSteps(dt, zone, Local, localStride, moved, Local.Sprinting, SkillNoise);
+        TickBreath(dt, zone, Local, localStride, Local.Sprinting);
+        TickPeerStrides(dt, zone);
         TickAccents(dt, zone, storm);
     }
 
     private readonly Dictionary<int, FootprintTrail> trails = [];
 
-    private int bloodOnBoots;
+    private readonly Stride localStride = new();
 
-    private bool leftFoot;
+    private readonly Dictionary<int, Stride> strides = [];
 
-    /// <summary>Gets the footprint trail of the local player in the zone they are in, or none before the first print.</summary>
+    /// <summary>Gets the footprint trail of the zone the local player is in, or none before the first print.</summary>
     public FootprintTrail? Trail => trails.GetValueOrDefault(Local.Zone) is { } trail && GodotObject.IsInstanceValid(trail) ? trail : null;
 
     // A step leaves a flat print of what is under the foot: blood from a stain stepped in, snow, mud, wet paving or dust by weather.
-    private void LeavePrint(ZoneInfo zone)
+    private void LeavePrint(ZoneInfo zone, PlayerActor walker, Stride stride)
     {
         Node2D holder = EntityParent(zone.Id);
-        bloodOnBoots = FootprintRules.Carry(bloodOnBoots, BurstEffect.StainNear(holder, Local.Position));
-        PrintSurface surface = FootprintRules.Choose(zone.Kind == ZoneKind.Street, eventKind, zone.District, bloodOnBoots);
+        stride.BloodOnBoots = FootprintRules.Carry(stride.BloodOnBoots, BurstEffect.StainNear(holder, walker.Position));
+        PrintSurface surface = FootprintRules.Choose(zone.Kind == ZoneKind.Street, eventKind, zone.District, stride.BloodOnBoots);
         if (surface == PrintSurface.None)
         {
             return;
@@ -146,56 +145,99 @@ public partial class GameWorld
             trails[zone.Id] = trail;
         }
 
-        leftFoot = !leftFoot;
-        trail.Add(Local.Position, leftFoot, Local.FacingRight, surface, bloodOnBoots);
+        stride.LeftFoot = !stride.LeftFoot;
+        trail.Add(walker.Position, stride.LeftFoot, walker.FacingRight, surface, stride.BloodOnBoots);
     }
 
-    private float breathTimer;
-
-    // In a cold snap the player's breath shows in the air outdoors: a few tiny grains ahead of the mouth, never a glow.
-    private void TickBreath(float dt, ZoneInfo zone)
+    // In a cold snap a player's breath shows in the air outdoors: a few tiny grains ahead of the mouth, never a glow. Every player in the zone shows it, from their own sprint or walk.
+    private void TickBreath(float dt, ZoneInfo zone, PlayerActor who, Stride stride, bool sprinting)
     {
-        float every = WeatherRules.BreathSeconds(eventKind, zone.Kind == ZoneKind.Street, Local.Sprinting);
-        if (every <= 0f || Local.Dead || Local.IsHiding)
+        float every = WeatherRules.BreathSeconds(eventKind, zone.Kind == ZoneKind.Street, sprinting);
+        if (every <= 0f || who.Dead || who.IsHiding)
         {
-            breathTimer = 0f;
+            stride.BreathTimer = 0f;
             return;
         }
 
-        breathTimer -= dt;
-        if (breathTimer > 0f)
+        stride.BreathTimer -= dt;
+        if (stride.BreathTimer > 0f)
         {
             return;
         }
 
-        breathTimer = every;
-        Vector2 mouth = Local.Position + new Vector2(Local.FacingRight ? 6f : -6f, -31f);
-        SpawnFxLocal(Local.Zone, mouth, FxKind.Breath);
+        stride.BreathTimer = every;
+        Vector2 mouth = who.Position + new Vector2(who.FacingRight ? 6f : -6f, -31f);
+        SpawnFxLocal(who.Zone, mouth, FxKind.Breath, who.FacingRight);
     }
 
-    private void TickSteps(float dt, ZoneInfo zone, bool moved)
+    private void TickSteps(float dt, ZoneInfo zone, PlayerActor who, Stride stride, bool moved, bool running, float noise)
     {
-        if (!moved || Local.Dead || Local.IsHiding || Local.Ride != RideKind.None)
+        if (!moved || who.Dead || who.IsHiding || who.Ride != RideKind.None)
         {
-            stepTimer = 0f;
+            stride.StepTimer = 0f;
             return;
         }
 
-        stepTimer -= dt;
-        if (stepTimer > 0f)
+        stride.StepTimer -= dt;
+        if (stride.StepTimer > 0f)
         {
             return;
         }
 
-        bool running = Local.Sprinting;
-        stepTimer = running ? AccentPlan.RunStep : AccentPlan.WalkStep;
+        stride.StepTimer = running ? AccentPlan.RunStep : AccentPlan.WalkStep;
         string step = AccentPlan.Step(zone.Kind, zone.Access, zone.District, zone.IsRoom ? zone.RoomType : null, eventKind);
-        PlaySound(step, Local.Position, Local.Zone, AccentPlan.StepVolume(running, SkillNoise));
-        LeavePrint(zone);
+        PlaySound(step, who.Position, who.Zone, AccentPlan.StepVolume(running, noise));
+        LeavePrint(zone, who, stride);
         if (AccentPlan.StepDust(running, step, WorldEventPlan.Rains(eventKind)))
         {
-            SpawnFxLocal(Local.Zone, Local.Position + new Vector2(Local.FacingRight ? -4f : 4f, -1f), FxKind.Puff);
+            SpawnFxLocal(who.Zone, who.Position + new Vector2(who.FacingRight ? -4f : 4f, -1f), FxKind.Puff);
         }
+    }
+
+    // The other players in the zone of the local player walk, leave prints, kick up dust and breathe in the cold exactly as the local player does; their stride is read from the position and clip their machine sent.
+    private void TickPeerStrides(float dt, ZoneInfo zone)
+    {
+        foreach (PlayerActor peer in Players.Values)
+        {
+            if (peer.IsLocal)
+            {
+                continue;
+            }
+
+            if (!strides.TryGetValue(peer.PeerId, out Stride? stride))
+            {
+                stride = new Stride { Last = peer.Position, Zone = peer.Zone };
+                strides[peer.PeerId] = stride;
+            }
+
+            bool moved = stride.Zone == peer.Zone && peer.Position.DistanceTo(stride.Last) > 0.05f;
+            stride.Last = peer.Position;
+            stride.Zone = peer.Zone;
+            if (peer.Zone != Local.Zone)
+            {
+                stride.StepTimer = 0f;
+                continue;
+            }
+
+            bool running = peer.Clip == AnimClip.Run;
+            TickSteps(dt, zone, peer, stride, moved && peer.Clip is AnimClip.Walk or AnimClip.Run, running, 1f);
+            TickBreath(dt, zone, peer, stride, running);
+        }
+    }
+
+    private sealed class Stride
+    {
+        public Vector2 Last { get; set; }
+
+        public int Zone { get; set; } = -1;
+
+        public float StepTimer { get; set; }
+
+        public float BreathTimer { get; set; }
+
+        public int BloodOnBoots { get; set; }
+
+        public bool LeftFoot { get; set; }
     }
 
     private void TickAccents(float dt, ZoneInfo zone, bool storm)

@@ -57,6 +57,15 @@ public sealed partial class ActorSprite : Node2D
     /// <summary>Gets whether the figure faces right.</summary>
     public bool FacingRight { get; private set; } = true;
 
+    /// <summary>Gets or sets the seconds a looping clip (idle, walk, sprint, search) starts into its cycle, so a crowd of figures never steps in time.</summary>
+    public float Phase { get; set; }
+
+    /// <summary>Gets how far through the attack clip the figure is, from zero to one, or zero while another clip plays.</summary>
+    public float AttackProgress => Clip == AnimClip.Attack ? Math.Clamp(time / Math.Max(0.05f, AttackDuration), 0f, 1f) : 0f;
+
+    /// <summary>Gets whether the clip is still held at its first frame by a pause (<see cref="PlayAfter"/>).</summary>
+    public bool Waiting => time < 0f;
+
     /// <summary>Gets whether a non looping clip has played to its end.</summary>
     public bool Finished { get; private set; }
 
@@ -176,6 +185,14 @@ public sealed partial class ActorSprite : Node2D
         Show(clip, 0);
     }
 
+    /// <summary>Starts a clip after a pause, holding its first frame until then: a dying figure sags before it falls.</summary>
+    public void PlayAfter(AnimClip clip, float delay)
+    {
+        Play(clip, true);
+        time = -Math.Max(0f, delay);
+        Show(clip, time);
+    }
+
     /// <summary>Advances the animation.</summary>
     public void Step(float delta)
     {
@@ -203,15 +220,15 @@ public sealed partial class ActorSprite : Node2D
         {
             case AnimClip.Walk:
                 list = frames.Walk;
-                frame = (int)(at * 9f) % list.Length;
+                frame = (int)((at + Phase) * 9f) % list.Length;
                 break;
             case AnimClip.Run:
                 list = frames.Sprint;
-                frame = (int)(at * 12f) % list.Length;
+                frame = (int)((at + Phase) * 12f) % list.Length;
                 break;
             case AnimClip.Search:
                 list = frames.Search;
-                frame = (int)(at * 6.5f) % list.Length;
+                frame = (int)((at + Phase) * 6.5f) % list.Length;
                 break;
             case AnimClip.Attack:
                 list = frames.Attack;
@@ -231,13 +248,13 @@ public sealed partial class ActorSprite : Node2D
                 break;
             case AnimClip.Hurt:
                 list = frames.Hurt;
-                frame = Math.Min(list.Length - 1, (int)(at * 8f));
+                frame = Math.Clamp((int)(at * 8f), 0, list.Length - 1);
                 Finished = at > 0.28f;
                 break;
             case AnimClip.Die:
                 list = frames.Die;
-                frame = Math.Min(list.Length - 1, (int)(at * 9f));
-                Finished = frame >= list.Length - 1;
+                frame = Math.Clamp((int)(at * 9f), 0, list.Length - 1);
+                Finished = at > 0f && frame >= list.Length - 1;
                 break;
             case AnimClip.Rise:
                 list = frames.Die;
@@ -246,7 +263,7 @@ public sealed partial class ActorSprite : Node2D
                 break;
             default:
                 list = poseFrames ?? frames.Idle;
-                frame = (int)(at * (poseFrames != null ? poseRate : 3.5f)) % list.Length;
+                frame = (int)((at + Phase) * (poseFrames != null ? poseRate : 3.5f)) % list.Length;
                 break;
         }
 

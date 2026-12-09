@@ -23,7 +23,6 @@ public partial class AutoPilot
         string only = arguments.GetValueOrDefault("only", string.Empty);
         world.Lighting.Cycle.Set(12f);
         List<ZoneInfo> streets = [.. world.City.Zones.Where(z => z.Kind == ZoneKind.Street && z.Width > 5000f).OrderByDescending(z => z.Width).Take(2)];
-        ZoneInfo street = streets[0];
         List<(EncounterKind Kind, EncounterPlan Plan, string[] Middle, string[] After)> staged = [];
         int index = 0;
         foreach ((EncounterKind kind, string[] middle, string[] after) in twelfth.Where(t => only.Length == 0 || t.Kind.ToString() == only))
@@ -62,7 +61,7 @@ public partial class AutoPilot
 
         if (parts.Contains("play"))
         {
-            await PlayTwelfth(world, street);
+            await PlayTwelfth(world, [.. staged.Select(s => s.Plan)]);
         }
 
         if (parts.Contains("hostiles"))
@@ -81,9 +80,8 @@ public partial class AutoPilot
         }
     }
 
-    private async Task PlayTwelfth(GameWorld world, ZoneInfo street)
+    private async Task PlayTwelfth(GameWorld world, List<EncounterPlan> plans)
     {
-        List<EncounterPlan> plans = [.. world.StreetEncounters.Plans.Where(p => p.Index >= 900)];
         foreach ((EncounterKind kind, string item) in new[] { (EncounterKind.QuarantineFamily, "water"), (EncounterKind.MemorialWall, string.Empty), (EncounterKind.WallDog, string.Empty), (EncounterKind.SniperPerch, string.Empty), (EncounterKind.BurningCar, "water") })
         {
             EncounterPlan? plan = plans.FirstOrDefault(p => p.Kind == kind && !world.StreetEncounters.State(p).Done);

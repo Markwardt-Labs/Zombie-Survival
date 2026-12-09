@@ -1,0 +1,50 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>One player as the host sends them to everyone at 20 Hz: where they are, what they do and hold, their health, their work and the tells other peers see. New fields are only ever appended.</summary>
+/// <param name="Peer">The network id.</param>
+/// <param name="Zone">The zone the player is in.</param>
+/// <param name="Position">The foot position.</param>
+/// <param name="FacingRight">Whether the player faces right.</param>
+/// <param name="Clip">The animation clip, die for a dead player.</param>
+/// <param name="Flags">Bit 0 hiding, bit 1 crouched, bit 2 poisoned.</param>
+/// <param name="Weapon">The style of the weapon in the hand.</param>
+/// <param name="WeaponWire">The look code of the weapon with its mods, see <see cref="ModLook"/>.</param>
+/// <param name="Health">The health.</param>
+/// <param name="Work">The work byte, see <see cref="PlayerActor.WorkWire"/>.</param>
+/// <param name="Tells">The tells word, see <see cref="FigureTellRules.ToWire"/>.</param>
+public readonly record struct PlayerWire(int Peer, int Zone, Vector2 Position, bool FacingRight, AnimClip Clip, int Flags, WeaponStyle Weapon, int WeaponWire, float Health, byte Work, uint Tells)
+{
+    /// <summary>Writes one player to a snapshot.</summary>
+    public void Write(BinaryWriter writer)
+    {
+        writer.Write(Peer);
+        writer.Write((short)Zone);
+        writer.Write(Position.X);
+        writer.Write(Position.Y);
+        writer.Write(FacingRight);
+        writer.Write((byte)Clip);
+        writer.Write((byte)Flags);
+        writer.Write((byte)Weapon);
+        writer.Write((ushort)WeaponWire);
+        writer.Write(Health);
+        writer.Write(Work);
+        writer.Write(Tells);
+    }
+
+    /// <summary>Reads one player from a snapshot.</summary>
+    public static PlayerWire Read(BinaryReader reader)
+    {
+        int peer = reader.ReadInt32();
+        int zone = reader.ReadInt16();
+        Vector2 position = new(reader.ReadSingle(), reader.ReadSingle());
+        bool right = reader.ReadBoolean();
+        AnimClip clip = (AnimClip)reader.ReadByte();
+        int flags = reader.ReadByte();
+        WeaponStyle held = (WeaponStyle)reader.ReadByte();
+        int heldWire = reader.ReadUInt16();
+        float health = reader.ReadSingle();
+        byte work = reader.ReadByte();
+        uint tells = reader.ReadUInt32();
+        return new PlayerWire(peer, zone, position, right, clip, flags, held, heldWire, health, work, tells);
+    }
+}

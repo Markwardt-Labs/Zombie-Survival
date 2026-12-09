@@ -57,6 +57,9 @@ public sealed partial class FigureTells : Node2D
     /// <summary>Gets or sets the side the figure faces: 1 for right, -1 for left.</summary>
     public float Facing { get; set; } = 1f;
 
+    /// <summary>Gets or sets what the figure lifts while a blow is gathered (<see cref="FigureTell.Winding"/>).</summary>
+    public Heft Heft { get; set; }
+
     /// <summary>Gets the tells that are on.</summary>
     public FigureTell Active => tells;
 
@@ -264,6 +267,20 @@ public sealed partial class FigureTells : Node2D
             Emit(new Vector2(Rand(-8f, 8f), -Rand(2f, h * 0.9f)), new Vector2(Rand(-3f, 3f), -Rand(2f, 5f)), 1.6f, new Color(0.05f, 0.06f, 0.1f, 0.55f), 4, 0, 2);
         }
 
+        if (tells.HasFlag(FigureTell.Burning) && Every(20, dt, 0.16f))
+        {
+            Emit(new Vector2(Rand(-6f, 6f), -Rand(4f, h * 0.8f)), new Vector2(Rand(-4f, 4f), -Rand(14f, 26f)), 0.7f, Rand(0f, 1f) < 0.5f ? new Color(1f, 0.55f, 0.1f) : new Color(1f, 0.82f, 0.25f), 0, 0, 2);
+            if (Every(21, dt, 0.5f))
+            {
+                Emit(new Vector2(Rand(-3f, 3f), -h - 2f), new Vector2(Facing * 3f, -9f), 1.4f, new Color(0.3f, 0.3f, 0.3f, 0.55f), 5, 0, 3);
+            }
+        }
+
+        if (tells.HasFlag(FigureTell.Winding) && Heft == Heft.Shoulder && Every(22, dt, 0.2f))
+        {
+            Emit(new Vector2(-Facing * 3f, -1f), new Vector2(-Facing * 10f, -3f), 0.4f, new Color(0.62f, 0.58f, 0.5f, 0.7f), 4, 0, 3);
+        }
+
         if (tells.HasFlag(FigureTell.Crippled) && Every(14, dt, 1.1f))
         {
             Emit(new Vector2(Rand(-3f, 3f), -h * 0.4f), new Vector2(0f, 3f), 0.8f, new Color(0.3f, 0.06f, 0.06f), 0, 160f, 2);
@@ -284,6 +301,81 @@ public sealed partial class FigureTells : Node2D
             float x = (-flip * (3f + (i * 3f))) + (flip < 0f ? 0f : -1f);
             DrawRect(new Rect2(MathF.Round(x), MathF.Round(neck + 1f + (i * 2f) + sway), 3f, 2f), i == 1 ? dark : cloth);
             DrawRect(new Rect2(MathF.Round(x - (flip * (length - 3f))), MathF.Round(neck + 2f + (i * 2f) + (sway * 1.6f)), 3f, 1f), cloth);
+        }
+    }
+
+    // The arm and what it holds while a heavy blow is gathered: a fist over the head, a hammer behind the shoulder, a brick at the ear, both arms spread to rear up.
+    private void DrawWindup(float h, float flip)
+    {
+        Color skin = new(0.6f, 0.54f, 0.48f);
+        Color edge = new(0.18f, 0.12f, 0.1f);
+        Vector2 shoulder = new(MathF.Round(-flip * 2f), MathF.Round(-h * 0.7f));
+        switch (Heft)
+        {
+            case Heft.Fist:
+            case Heft.Hammer:
+            case Heft.Brick:
+                Vector2 hand = new(MathF.Round(-flip * 6f), MathF.Round(-h - 7f));
+                DrawLine(shoulder, hand, edge, 4f);
+                DrawLine(shoulder, hand, skin, 2f);
+                if (Heft == Heft.Hammer)
+                {
+                    Vector2 head = hand + new Vector2(flip * -2f, -2f);
+                    DrawRect(new Rect2(head + new Vector2(-4f, -3f), new Vector2(8f, 6f)), edge);
+                    DrawRect(new Rect2(head + new Vector2(-3f, -2f), new Vector2(6f, 4f)), new Color(0.46f, 0.48f, 0.54f));
+                }
+                else if (Heft == Heft.Brick)
+                {
+                    DrawRect(new Rect2(hand + new Vector2(-3f, -4f), new Vector2(7f, 5f)), edge);
+                    DrawRect(new Rect2(hand + new Vector2(-2f, -3f), new Vector2(5f, 3f)), new Color(0.62f, 0.34f, 0.26f));
+                }
+                else
+                {
+                    DrawRect(new Rect2(hand + new Vector2(-2f, -3f), new Vector2(5f, 4f)), edge);
+                    DrawRect(new Rect2(hand + new Vector2(-1f, -2f), new Vector2(3f, 2f)), skin);
+                }
+
+                break;
+            case Heft.Rear:
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Vector2 tip = new(MathF.Round(side * 13f), MathF.Round(-h - 4f));
+                    DrawLine(new Vector2(side * 4f, -h * 0.7f), tip, edge, 4f);
+                    DrawLine(new Vector2(side * 4f, -h * 0.7f), tip, skin, 2f);
+                }
+
+                break;
+        }
+    }
+
+    // A brass hand bell on a cord from a raised hand; it swings while it rings.
+    private void DrawBell(float h, float flip)
+    {
+        float swing = MathF.Sin(clock * 16f) * 4f;
+        Vector2 hand = new(MathF.Round(flip * 9f), MathF.Round(-h * 0.8f));
+        Vector2 bell = hand + new Vector2(MathF.Round(swing), 6f);
+        Color brass = new(0.86f, 0.68f, 0.24f);
+        Color edge = new(0.3f, 0.2f, 0.08f);
+        DrawLine(new Vector2(flip * 3f, -h * 0.6f), hand, new Color(0.18f, 0.12f, 0.1f), 3f);
+        DrawLine(hand, bell, new Color(0.2f, 0.16f, 0.12f), 1f);
+        DrawRect(new Rect2(bell + new Vector2(-3f, -1f), new Vector2(6f, 5f)), edge);
+        DrawRect(new Rect2(bell + new Vector2(-2f, 0f), new Vector2(4f, 3f)), brass);
+        DrawRect(new Rect2(bell + new Vector2(-1f, 4f), new Vector2(2f, 2f)), edge);
+    }
+
+    // Flames up the body: a few tongues of differing height that sway; they move slowly and never blink.
+    private void DrawFlames(float h)
+    {
+        Color outer = new(0.95f, 0.38f, 0.06f, 0.9f);
+        Color inner = new(1f, 0.82f, 0.28f, 0.95f);
+        for (int i = 0; i < 5; i++)
+        {
+            float x = -8f + (i * 4f);
+            float top = h * (0.28f + (0.1f * (i % 3))) + (2f * MathF.Sin((clock * 3.2f) + (i * 1.7f)));
+            float baseY = -h * (0.18f + (0.1f * (i % 2)));
+            Vector2[] tongue = [new(x - 2f, baseY), new(x + (MathF.Sin((clock * 2.6f) + i) * 1.5f), baseY - top), new(x + 2f, baseY)];
+            DrawColoredPolygon(tongue, outer);
+            DrawColoredPolygon([new Vector2(x - 1f, baseY), new Vector2(x, baseY - (top * 0.55f)), new Vector2(x + 1f, baseY)], inner);
         }
     }
 
@@ -330,6 +422,21 @@ public sealed partial class FigureTells : Node2D
         if (tells.HasFlag(FigureTell.Leader))
         {
             DrawLeaderCloth(h, flip);
+        }
+
+        if (tells.HasFlag(FigureTell.Winding))
+        {
+            DrawWindup(h, flip);
+        }
+
+        if (tells.HasFlag(FigureTell.Tolling))
+        {
+            DrawBell(h, flip);
+        }
+
+        if (tells.HasFlag(FigureTell.Burning))
+        {
+            DrawFlames(h);
         }
 
         if (tells.HasFlag(FigureTell.Clotted))

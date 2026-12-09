@@ -196,6 +196,19 @@ public class AmbienceTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void ACrowdOfTheDeadMurmursOutdoorsInStepsAndNeverIndoors()
+    {
+        AmbiencePlan.CrowdLevel(0).ShouldBe(0f);
+        AmbiencePlan.CrowdLevel(3).ShouldBe(0f);
+        AmbiencePlan.CrowdLevel(8).ShouldBeLessThan(AmbiencePlan.CrowdLevel(16));
+        AmbiencePlan.CrowdLevel(60).ShouldBe(1f);
+        Levels(Scene(ZoneKind.Street) with { Crowd = 20 })[(int)AmbienceLayer.Murmur].ShouldBeGreaterThan(0.5f);
+        Levels(Scene(ZoneKind.Street))[(int)AmbienceLayer.Murmur].ShouldBe(0f);
+        Levels(Scene(ZoneKind.Room) with { Crowd = 20 })[(int)AmbienceLayer.Murmur].ShouldBe(0f);
+        Levels(Scene(ZoneKind.Tunnel, AccessType.Subway) with { Crowd = 20 })[(int)AmbienceLayer.Murmur].ShouldBe(0f);
+    }
+
+    [Test]
     public void RainPlaysOutsideInAStormAndMutedInsideButNotInTunnels()
     {
         Levels(Scene(ZoneKind.Street, storm: true))[(int)AmbienceLayer.Rain].ShouldBe(1f);

@@ -4,13 +4,7 @@ public partial class GameWorld
 {
     private readonly List<AudioStreamPlayer> soundPool = [];
 
-    private AudioStreamPlayer? calmMusic;
-
-    private AudioStreamPlayer? dangerMusic;
-
     private int soundIndex;
-
-    private float dangerLevel;
 
     /// <summary>Plays a sound effect, quieter the farther it is from the local player and silent from another zone.</summary>
     public void PlaySound(string name, Vector2 position, int zone, float volume = 1f, bool global = false)
@@ -43,35 +37,9 @@ public partial class GameWorld
         player.Play();
     }
 
-    private void StartMusic()
-    {
-        calmMusic = new AudioStreamPlayer { Stream = SoundBank.Get("calm"), VolumeDb = -80f };
-        dangerMusic = new AudioStreamPlayer { Stream = SoundBank.Get("danger"), VolumeDb = -80f };
-        AddChild(calmMusic);
-        AddChild(dangerMusic);
-        calmMusic.Play();
-        dangerMusic.Play();
-    }
-
     /// <summary>The sounds the first minutes of a game play, which are synthesized in the background while the city is built so playing them costs no frame.</summary>
-    private static readonly string[] startSounds = ["calm", "danger", "bed_wind", "bed_hum", "bed_rain", "swing", "hit", "hurt", "pickup", "door", "click", "groan", "die", "bash", "equip", "search", "step_concrete", "step_grass", "step_wood", "menu_open", "menu_close"];
+    private static readonly string[] startSounds = ["bed_wind", "bed_hum", "bed_rain", "swing", "hit", "hurt", "pickup", "door", "click", "groan", "die", "bash", "equip", "search", "step_concrete", "step_grass", "step_wood", "menu_open", "menu_close"];
 
     private static void PrepareSounds()
         => SoundBank.Prepare(startSounds);
-
-    private void UpdateMusic(float dt)
-    {
-        if (calmMusic == null || dangerMusic == null)
-        {
-            StartMusic();
-            return;
-        }
-
-        float target = Phase is DirectorPhase.Warning or DirectorPhase.Horde ? 1f : 0f;
-        dangerLevel = Mathf.MoveToward(dangerLevel, target, dt * 0.35f);
-        float volume = GameSettings.Current.MusicVolume;
-        calmMusic.VolumeDb = Mathf.LinearToDb(Math.Max(0.0001f, volume * 0.5f * (1f - dangerLevel)));
-        dangerMusic.VolumeDb = Mathf.LinearToDb(Math.Max(0.0001f, volume * 0.6f * dangerLevel));
-        UpdateAmbience(dt);
-    }
 }

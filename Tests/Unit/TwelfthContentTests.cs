@@ -278,4 +278,16 @@ public class TwelfthContentTests(Node testScene) : TestClass(testScene)
             entry.Proof.ShouldNotBeNullOrEmpty();
         }
     }
+
+    [Test]
+    public void TheShopWindowLetsTheKeeperShowAboveTheHatch()
+    {
+        PixelCanvas front = EncounterPaint.ShopFront(3, 0);
+        // The keeper stands behind the front with the head and chest in the window: the glass above the hatch must stay see through.
+        for (int y = 20; y < 44; y += 4)
+        {
+            front.Get(39, y).A.ShouldBeLessThan(0.5f);
+            front.Get(47, y).A.ShouldBeLessThan(0.5f);
+        }
+    }
 }

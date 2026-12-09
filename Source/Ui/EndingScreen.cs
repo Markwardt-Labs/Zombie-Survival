@@ -22,7 +22,10 @@ public sealed partial class EndingScreen : Control
         SetAnchorsPreset(LayoutPreset.FullRect);
         MouseFilter = MouseFilterEnum.Stop;
         Modulate = new Color(1, 1, 1, 0);
-        ColorRect dim = new() { Color = new Color(0.02f, 0.015f, 0.03f, 0.95f), MouseFilter = MouseFilterEnum.Ignore };
+        SceneView picture = new(epilogue.Scene, epilogue.SceneSeed);
+        picture.SetAnchorsPreset(LayoutPreset.FullRect);
+        AddChild(picture);
+        ColorRect dim = new() { Color = new Color(0.02f, 0.015f, 0.03f, 0.6f), MouseFilter = MouseFilterEnum.Ignore };
         dim.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(dim);
         DesignDock stage = new(DockAlign.Center, DockAlign.Center) { ShrinkToFit = true };
@@ -81,8 +84,8 @@ public sealed partial class EndingScreen : Control
     private static Control Edge(float top, bool bottom)
     {
         Gradient gradient = new();
-        gradient.SetColor(0, new Color(0.02f, 0.015f, 0.03f, bottom ? 0f : 1f));
-        gradient.SetColor(1, new Color(0.02f, 0.015f, 0.03f, bottom ? 1f : 0f));
+        gradient.SetColor(0, new Color(0.02f, 0.015f, 0.03f, bottom ? 0f : 0.35f));
+        gradient.SetColor(1, new Color(0.02f, 0.015f, 0.03f, bottom ? 0.35f : 0f));
         TextureRect edge = new()
         {
             Texture = new GradientTexture2D { Gradient = gradient, FillFrom = new Vector2(0, 0), FillTo = new Vector2(0, 1), Width = 4, Height = 28 },

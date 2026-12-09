@@ -251,4 +251,25 @@ public static class FigureTellRules
 
         return (tint, strength, dark);
     }
+
+    /// <summary>The tells a player's machine tells the other peers: conditions, weather and gear, but not the crouch (its own flag) or zombie only states.</summary>
+    public static readonly FigureTell WireMask = FigureTell.Bleeding | FigureTell.Warm | FigureTell.Clotted | FigureTell.Numb | FigureTell.Jittery | FigureTell.Drowsy | FigureTell.Sick | FigureTell.Slowed | FigureTell.Poisoned | FigureTell.ColdBreath | FigureTell.Sweat | FigureTell.Wet | FigureTell.Winded | FigureTell.Shiver | FigureTell.Filtered;
+
+    /// <summary>The bit of the tell wire that says the flashlight of the player is on its last seconds of charge.</summary>
+    public static readonly uint LowBatteryBit = 1u << 31;
+
+    /// <summary>The seconds of charge a remote flashlight shows when its owner's wire says the battery is nearly out.</summary>
+    public static readonly float RemoteLowSeconds = 8f;
+
+    /// <summary>Packs the tells that peers see and the low battery flag into the wire word.</summary>
+    public static uint ToWire(FigureTell tells, bool lowBattery)
+        => (uint)(tells & WireMask) | (lowBattery ? LowBatteryBit : 0u);
+
+    /// <summary>Returns the tells of a wire word; bits outside the mask are dropped so an odd packet cannot show a zombie state on a player.</summary>
+    public static FigureTell FromWire(uint wire)
+        => (FigureTell)(wire & ~LowBatteryBit) & WireMask;
+
+    /// <summary>Returns whether a wire word carries the low battery flag.</summary>
+    public static bool LowBatteryOf(uint wire)
+        => (wire & LowBatteryBit) != 0;
 }

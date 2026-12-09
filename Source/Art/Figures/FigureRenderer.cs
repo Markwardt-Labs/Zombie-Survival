@@ -233,17 +233,21 @@ internal sealed partial class FigureRenderer
         DrawHairBack(b, pose, l);
         DrawBackGear(b, l);
         DrawMutationBack(b, l);
+        DrawBossBack(b, l);
         DrawTorso(b, l);
         DrawWornVest(b, l);
         DrawLanyard(b, l);
         DrawMutationBody(b, l);
+        DrawBossBody(b, l);
         DrawHead(b, pose, l);
         DrawMutationHead(b, pose, l);
+        DrawBossHead(b, pose, l);
         DrawWornHelmet(b, pose, l);
         DrawLeg(b, pose, l, true);
         DrawArm(b, l, true);
         DrawWornSleeve(b, l);
         DrawMutationArms(b, l);
+        DrawBossArms(b, l);
         if (riot)
         {
             DrawShield(b, l);

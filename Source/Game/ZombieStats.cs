@@ -61,6 +61,10 @@ public sealed record ZombieStats
             ZombieKind.Swarmer => new ZombieStats { Health = 16, Speed = 102, Damage = 5, Cooldown = 0.8f, Detect = 230, Reach = 14, DoorDamage = 2, Resist = 0f, Tenacity = 0.6f },
             ZombieKind.Miasma => new ZombieStats { Health = 76, Speed = 38, Damage = 6, Cooldown = 1.8f, Detect = 170, Reach = 19, DoorDamage = 5, Resist = 0.35f, Tenacity = 1.4f },
             ZombieKind.Juggernaut => new ZombieStats { Health = 190, Speed = 52, Damage = 26, Cooldown = 1.9f, Detect = 200, Reach = 24, DoorDamage = 8, Resist = 0.8f, Tenacity = 3f, Armor = 0.3f },
+            ZombieKind.Pitcher => new ZombieStats { Health = 46, Speed = 58, Damage = 12, Cooldown = 3.2f, Detect = 270, Reach = 15, DoorDamage = 3, Resist = 0f, Tenacity = 1.1f, Standoff = 200f },
+            ZombieKind.Bellringer => new ZombieStats { Health = 64, Speed = 44, Damage = 7, Cooldown = 1.8f, Detect = 230, Reach = 17, DoorDamage = 4, Resist = 0.25f, Tenacity = 1.4f },
+            ZombieKind.Shroud => new ZombieStats { Health = 82, Speed = 40, Damage = 10, Cooldown = 1.8f, Detect = 140, Reach = 17, DoorDamage = 4, Resist = 0.4f, Tenacity = 1.5f },
+            ZombieKind.Gnawer => new ZombieStats { Health = 40, Speed = 98, Damage = 12, Cooldown = 1.0f, Detect = 150, Reach = 15, DoorDamage = 5, Resist = 0f, Tenacity = 1.1f },
             ZombieKind.Warden => new ZombieStats { Health = 430, Speed = 56, Damage = 36, Cooldown = 2.2f, Detect = 230, Reach = 28, DoorDamage = 8, Resist = 0.9f, Tenacity = 4f, Armor = 0.4f },
             _ => new ZombieStats { Health = 42, Speed = 70, Damage = 9, Cooldown = 1.4f, Detect = 200, Reach = 16, DoorDamage = 6, Resist = 0.1f, Tenacity = 1f },
         };

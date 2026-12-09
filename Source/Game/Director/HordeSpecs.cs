@@ -3,12 +3,12 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Rolls the <see cref="HordeSpec"/> of a horde from the world seed, the number of the horde and the time it is called, so a world gives the same hordes for the same play and every one differs from the last.</summary>
 public static class HordeSpecs
 {
-    /// <summary>The kinds that never come in a horde: a hive mother cannot walk and a lurker lies in wait.</summary>
-    private static readonly ZombieKind[] never = [ZombieKind.HiveMother, ZombieKind.Lurker, ZombieKind.Warden];
+    /// <summary>The kinds that never come in a horde: a hive mother cannot walk and a lurker or a gnawer lies in wait.</summary>
+    private static readonly ZombieKind[] never = [ZombieKind.HiveMother, ZombieKind.Lurker, ZombieKind.Warden, ZombieKind.Gnawer];
 
     private static readonly ZombieKind[] packKinds = [ZombieKind.Swarmer, ZombieKind.Prowler, ZombieKind.Crawler, ZombieKind.Runner, ZombieKind.Burned, ZombieKind.Stalker, ZombieKind.Swimmer, ZombieKind.Ripper];
 
-    private static readonly ZombieKind[] leaderKinds = [ZombieKind.Brute, ZombieKind.Riot, ZombieKind.Soldier, ZombieKind.Revenant, ZombieKind.Mauler, ZombieKind.Bloater, ZombieKind.Screamer, ZombieKind.Howler];
+    private static readonly ZombieKind[] leaderKinds = [ZombieKind.Brute, ZombieKind.Riot, ZombieKind.Soldier, ZombieKind.Revenant, ZombieKind.Mauler, ZombieKind.Bloater, ZombieKind.Screamer, ZombieKind.Howler, ZombieKind.Bellringer];
 
     /// <summary>Returns the kinds a horde of a district may hold at a group: the group pool and the pool of the district, without the ones that cannot join a horde.</summary>
     public static List<ZombieKind> Allowed(District district, int group)

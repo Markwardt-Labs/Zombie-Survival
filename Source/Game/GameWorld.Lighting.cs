@@ -94,7 +94,7 @@ public partial class GameWorld
     private void SetFlashlight(bool on)
     {
         Local.SetFlashlight(on);
-        PlaySound("equip", Local.Position, Local.Zone, 0.5f);
+        PlayOwn("equip", 0.5f);
         if (IsHost)
         {
             HostFlashlightChanged(Local.PeerId, on);

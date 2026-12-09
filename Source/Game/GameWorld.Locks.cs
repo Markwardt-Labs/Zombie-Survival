@@ -84,7 +84,7 @@ public partial class GameWorld
                 if (GD.Randf() < LockRules.PickBreakChance)
                 {
                     Local.Bag.Remove("lockpick", 1);
-                    PlaySound("break", Local.Position, Local.Zone, 0.6f);
+                    PlayOwn("break", 0.6f);
                 }
 
                 break;
@@ -92,19 +92,19 @@ public partial class GameWorld
                 string? forcing = Local.Bag.Equipped?.Id;
                 if (forcing == "boltcutters")
                 {
-                    PlaySound("cuttersnap", Local.Position, Local.Zone, 0.8f);
+                    PlayOwn("cuttersnap", 0.8f);
                 }
 
                 if (Local.Bag.Wear(LockRules.WearWith(forcing)))
                 {
-                    PlaySound("break", Local.Position, Local.Zone, 0.8f);
+                    PlayOwn("break", 0.8f);
                 }
 
                 break;
         }
 
         BagChanged();
-        PlaySound("unlock", Local.Position, Local.Zone, 0.8f);
+        PlayOwn("unlock", 0.8f);
         GrantXp(SkillKind.Scavenging, SkillRules.SearchXp);
         if (IsHost)
         {

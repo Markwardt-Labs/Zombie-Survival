@@ -17,6 +17,10 @@ public partial class GameWorld
         return EnsureView(Local.Zone).ShowScene(kind, new Vector2(Local.Position.X + dx, CityMap.LaneY), Local.Position);
     }
 
+    /// <summary>Sets the difficulty of this game, which colors the zombies spawned after it, for automated runs.</summary>
+    public void DebugSetDifficulty(DifficultyLevel level)
+        => Difficulty = DifficultyRules.For(level);
+
     /// <summary>Gets the view of the zone of the local player, for automated runs.</summary>
     public ZoneView DebugLocalView
         => EnsureView(Local.Zone);

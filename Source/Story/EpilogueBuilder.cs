@@ -41,6 +41,8 @@ public static class EpilogueBuilder
             Stats = Stats(input),
             Achievements = $"Achievements unlocked: {input.Achievements}",
             Credits = Credits,
+            Scene = MenuScenes.Ending(input),
+            SceneSeed = input.Seed,
         };
     }
 

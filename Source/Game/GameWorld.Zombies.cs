@@ -72,6 +72,7 @@ public partial class GameWorld
         {
             TickHazards(dt);
             TickLairs(dt);
+            TickBricks(dt);
         }
 
         despawnTimer -= dt;
@@ -263,7 +264,7 @@ public partial class GameWorld
         Zombies[id] = zombie;
         EntityParent(zone).AddChild(zombie);
         zombie.Position = position;
-        if (kind == ZombieKind.Lurker && City.Zones[zone].IsStreetLike)
+        if (kind is ZombieKind.Lurker or ZombieKind.Gnawer && City.Zones[zone].IsStreetLike)
         {
             zombie.MakeDormant(false);
         }
@@ -281,7 +282,7 @@ public partial class GameWorld
     {
         foreach (ZombieActor zombie in Zombies.Values.ToList())
         {
-            if (!City.Zones[zombie.Zone].IsStreetLike || zombie.Horde || zombie.Aggro || zombie.Elite || migrants.Contains(zombie.Id) || (zombie.State == ZombieState.Dormant && zombie.Kind != ZombieKind.Lurker) || zombie.State == ZombieState.Dead)
+            if (!City.Zones[zombie.Zone].IsStreetLike || zombie.Horde || zombie.Aggro || zombie.Elite || migrants.Contains(zombie.Id) || (zombie.State == ZombieState.Dormant && zombie.Kind is not (ZombieKind.Lurker or ZombieKind.Gnawer)) || zombie.State == ZombieState.Dead)
             {
                 continue;
             }
@@ -469,6 +470,11 @@ public partial class GameWorld
             xp += hostile * SkillRules.HitXp;
         }
 
+        if (hits > 0)
+        {
+            ShareSound(HitSoundRules.Hit(def?.Style ?? WeaponStyle.None), zone, position + new Vector2(facing * reach * 0.5f, 0f), attacker);
+        }
+
         if (xp > 0)
         {
             HostGrantXp(attacker, SkillKind.Melee, xp);
@@ -482,6 +488,11 @@ public partial class GameWorld
         kills++;
         NoteKill(zombie.Kind);
         BroadcastSound("die", zombie.Zone, zombie.Position);
+        if (ZombieTellRules.FallsHeavily(zombie.Kind))
+        {
+            BroadcastSound("bosscollapse", zombie.Zone, zombie.Position);
+        }
+
         if (zombie.Kind is ZombieKind.Bloater or ZombieKind.Rotter or ZombieKind.Miasma)
         {
             SpawnHazard(HazardKind.Gas, zombie.Zone, zombie.Position);
@@ -570,6 +581,7 @@ public partial class GameWorld
         }
 
         hurtCooldowns[player.PeerId] = 0.5f;
+        ShareSound("hurt", player.Zone, player.Position, player.PeerId);
         if (player.IsLocal)
         {
             ApplyLocalHurt(damage, directionX);
@@ -659,6 +671,7 @@ public partial class GameWorld
             writer.Write(zombie.FacingRight);
             writer.Write((byte)Math.Clamp((int)(zombie.Health / zombie.MaxHealth * 255f), 0, 255));
             writer.Write(zombie.TellBits);
+            writer.Write(zombie.ActBits);
         }
 
         return stream.ToArray();
@@ -689,6 +702,7 @@ public partial class GameWorld
             bool right = reader.ReadBoolean();
             float health = reader.ReadByte() / 255f;
             byte tellBits = reader.ReadByte();
+            byte actBits = reader.ReadByte();
             seen.Add(id);
             if (zone < 0 || zone >= City.Zones.Count)
             {
@@ -711,6 +725,7 @@ public partial class GameWorld
             zombie.HordeLeader = leader;
             zombie.ApplySnapshot(position, zone, state, right, health);
             zombie.ApplyTellBits(tellBits);
+            zombie.ApplyActBits(actBits);
         }
 
         foreach (ZombieActor gone in Zombies.Values.Where(z => !seen.Contains(z.Id)).ToList())
@@ -719,7 +734,11 @@ public partial class GameWorld
         }
     }
 
-    private void SpawnFxLocal(int zone, Vector2 position, FxKind kind)
+    // The same blow shows the same spray of drops and the same stain on every peer.
+    private static int FxSeed(int zone, Vector2 position, FxKind kind)
+        => unchecked((zone * 73856093) ^ ((int)(position.X * 4f) * 19349663) ^ ((int)(position.Y * 4f) * 83492791) ^ ((int)kind * 2654435));
+
+    private void SpawnFxLocal(int zone, Vector2 position, FxKind kind, bool facingRight = true)
     {
         if (zone != Local.Zone && kind != FxKind.Scare)
         {
@@ -751,8 +770,8 @@ public partial class GameWorld
             return;
         }
 
-        BurstEffect burst = new(kind, new SeededRandom(System.Environment.TickCount + (int)position.X)) { Position = position };
-        if (kind == FxKind.Breath && Local != null && !Local.FacingRight)
+        BurstEffect burst = new(kind, new SeededRandom(FxSeed(zone, position, kind))) { Position = position };
+        if (kind == FxKind.Breath && !facingRight)
         {
             burst.Scale = new Vector2(-1f, 1f);
         }

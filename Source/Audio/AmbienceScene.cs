@@ -8,4 +8,5 @@ namespace Markwardt.ZombieSurvival;
 /// <param name="Ride">What the player rides, if anything.</param>
 /// <param name="Moving">Whether the player is moving.</param>
 /// <param name="Weather">The weather event that is on, which shapes the wind and the rain loops.</param>
-public readonly record struct AmbienceScene(ZoneKind Kind, AccessType Access, District District, bool Storm, RideKind Ride, bool Moving, WorldEventKind Weather = WorldEventKind.None);
+/// <param name="Crowd">How many of the dead stand awake within <see cref="AmbiencePlan.CrowdRadius"/> of the player.</param>
+public readonly record struct AmbienceScene(ZoneKind Kind, AccessType Access, District District, bool Storm, RideKind Ride, bool Moving, WorldEventKind Weather = WorldEventKind.None, int Crowd = 0);

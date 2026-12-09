@@ -4,7 +4,7 @@
 
 ## Sound
 
-Master is the Master bus. Effects is the `Sfx` bus (`AudioBuses`, created in `GameSettings.Apply`, sent to Master), which the pooled cue players of `GameWorld.PlaySound` play on. Music is applied in code to the calm and danger music and the ambience beds (their players stay on Master).
+Master is the Master bus. Effects is the `Sfx` bus (`AudioBuses`, created in `GameSettings.Apply`, sent to Master), which the pooled cue players of `GameWorld.PlaySound` play on. Music is the `Music` bus (`ScoreVolume`, default 0.5, an old file gets the default) that the adaptive score plays on (`Docs/Components/Music.md`); Ambience (`MusicVolume`) is applied in code to the ambience beds (their players stay on Master).
 
 ## Display
 

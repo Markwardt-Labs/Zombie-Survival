@@ -48,7 +48,7 @@ public partial class GameWorld
         }
 
         Local.SetHidden(true);
-        PlaySound("door", Local.Position, Local.Zone, 0.5f);
+        PlayOwn("door", 0.5f);
     }
 
     private Interaction? ShelterInteraction(ZoneInfo zone)

@@ -71,7 +71,7 @@ public partial class GameWorld
         Local.Health = MaxHealthNow;
         Local.Stamina = PlayerActor.MaxStamina;
         localRespawn = plan.Building;
-        PlaySound("pickup", Local.Position, Local.Zone);
+        PlayOwn("pickup");
         if (IsHost)
         {
             respawnPoints[Local.DisplayName] = plan.Building;

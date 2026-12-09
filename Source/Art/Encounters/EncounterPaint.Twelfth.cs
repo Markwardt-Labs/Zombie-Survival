@@ -175,11 +175,11 @@ public static partial class EncounterPaint
             Color[] walls = [new Color(0.52f, 0.34f, 0.28f), new Color(0.4f, 0.44f, 0.4f), new Color(0.5f, 0.46f, 0.36f)];
             Color wall = walls[Math.Abs(seed) % walls.Length];
             canvas.Rect(2, 61, 82, 2, new Color(0f, 0f, 0f, 0.3f));
-            canvas.Bevel(2, 6, 82, 55, wall);
-            canvas.Frame(2, 6, 82, 55, ink);
-            canvas.Rect(8, 10, 70, 8, new Color(0.2f, 0.18f, 0.16f));
-            canvas.Rect(10, 12, 66, 4, trades >= 2 ? new Color(0.5f, 0.42f, 0.34f) : new Color(0.92f, 0.82f, 0.5f));
-            for (int py = 24; py < 52; py++)
+            canvas.Bevel(2, 1, 82, 60, wall);
+            canvas.Frame(2, 1, 82, 60, ink);
+            canvas.Rect(8, 4, 70, 6, new Color(0.2f, 0.18f, 0.16f));
+            canvas.Rect(10, 6, 66, 2, trades >= 2 ? new Color(0.5f, 0.42f, 0.34f) : new Color(0.92f, 0.82f, 0.5f));
+            for (int py = 13; py < 52; py++)
             {
                 for (int px = 8; px < 78; px++)
                 {
@@ -187,21 +187,21 @@ public static partial class EncounterPaint
                 }
             }
 
-            canvas.Rect(8, 24, 70, 28, new Color(0.04f, 0.05f, 0.07f, 0.28f));
-            canvas.Frame(8, 24, 70, 28, ink);
+            canvas.Rect(8, 13, 70, 39, new Color(0.04f, 0.05f, 0.07f, 0.28f));
+            canvas.Frame(8, 13, 70, 39, ink);
             for (int i = 0; i < 9; i++)
             {
-                canvas.Rect(11 + (i * 8), 24, 1, 28, steel.Darkened(0.2f));
+                canvas.Rect(11 + (i * 8), 13, 1, 39, steel.Darkened(0.2f));
             }
 
-            canvas.Rect(8, 36, 70, 2, steel);
-            canvas.Rect(30, 38, 26, 12, new Color(0.12f, 0.13f, 0.15f));
-            canvas.Frame(30, 38, 26, 12, ink);
+            canvas.Rect(8, 45, 70, 2, steel);
+            canvas.Rect(30, 46, 26, 6, new Color(0.12f, 0.13f, 0.15f));
+            canvas.Frame(30, 46, 26, 6, ink);
             canvas.Rect(26, 50, 34, 4, new Color(0.45f, 0.34f, 0.22f));
-            canvas.Rect(8, 24, 70, 5, new Color(0.38f, 0.4f, 0.42f));
+            canvas.Rect(8, 13, 70, 3, new Color(0.38f, 0.4f, 0.42f));
             for (int i = 0; i < 7; i++)
             {
-                canvas.Rect(9 + (i * 10), 25, 8, 1, new Color(0.5f, 0.52f, 0.54f));
+                canvas.Rect(9 + (i * 10), 14, 8, 1, new Color(0.5f, 0.52f, 0.54f));
             }
 
             canvas.Rect(34, 54, 18, 6, new Color(0.9f, 0.88f, 0.8f));

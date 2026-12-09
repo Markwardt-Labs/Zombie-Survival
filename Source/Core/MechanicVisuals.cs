@@ -98,6 +98,7 @@ public static class MechanicVisuals
         AuditTwoEntries(list);
         TwelfthEntries(list);
         NightLightEntries(list);
+        MusicMenuEntries(list);
         return list;
     }
 
@@ -201,6 +202,17 @@ public static class MechanicVisuals
         list.Add(Vis(a, "zombie.detect", "Detect range modifiers", "Zombies at the edge of notice halt and sway in three stages (idle, uneasy, noticing), shrunk by fog and storm, and the stage is synced to every player", 'C', "ZombieAlertRules,ZombieActor"));
         list.Add(Vis(a, "zombie.lure", "Lured zombies", "The lured zombie turns its head to the noise and pauses before it walks", 'A', "ZombieActor,FigureTellRules"));
         list.Add(Vis(a, "zombie.gas.protection", "Gas mask and hazmat", "A gas mask with round lenses and a canister and a yellow hazmat suit drawn on the figure and a weaker screen flash", 'A', "FigureRenderer,FigureTells"));
+        list.Add(Vis(a, "boss.windup", "Telegraphed heavy blows", "A brute, mauler, grinder, sapper, warden, juggernaut, riot or soldier zombie, a hive mother and a revenant gather every blow through the figure: a raised fist, a hammer lifted behind the shoulder, a dropped shoulder or a reared up body for the first half of the swing, then a lunge, each with its own sound (lantern chain, heave, creaking plate)", 'C', "ZombieTellRules,FigureTells,ZombieActor"));
+        list.Add(Vis(a, "boss.pitcher", "Pitcher", "A gaunt zombie with a sack of rubble keeps its distance, draws a brick back at the ear and lobs it in an arc with a shadow on the ground; the brick lands where the target stood and a player who moves away is not hurt", 'C', "ZombieTellRules,ThrownDebris,ZombieActor"));
+        list.Add(Vis(a, "boss.bellringer", "Bellringer", "A robed zombie swings a brass hand bell on a cord while it rings, and the idle dead of the street turn and walk to the sound", 'C', "ZombieTellRules,FigureTells,ZombieActor"));
+        list.Add(Vis(a, "boss.shroud", "Shroud", "A slow zombie wrapped in plastic sheeting that rustles as it walks and is dimmed to a faint shape at night", 'C', "ZombieTellRules,ZombieActor,FigureRenderer"));
+        list.Add(Vis(a, "boss.gnawer", "Gnawer", "A zombie lies buried under a heap of rubble with a clawed hand out of it, scrapes now and then and bursts out with dust and falling stone when someone comes close", 'C', "RubbleMound,ZombieTellRules,ZombieActor"));
+        list.Add(Vis(a, "boss.juggernaut.plate", "Juggernaut plate", "The juggernaut wears welded slabs on chest, head and forearm over the brute figure", 'C', "FigureRenderer,ZombieRoster"));
+        list.Add(Vis(a, "zombie.idle", "Idle dead", "Zombies that nothing hunts sway from foot to foot, stand with a low head facing a wall, paw at it, kneel over a body on the ground or stand swaying round a fire, changing every few seconds on the shared day clock", 'C', "ZombieTellRules,ZombieActor"));
+        list.Add(Vis(a, "zombie.death.style", "Ways of dying", "A zombie pitches forward, sags to its knees before it falls (always for the big ones, with a heavy thud) or is thrown back by the last blow", 'C', "ZombieTellRules,ActorSprite,ZombieActor"));
+        list.Add(Vis(a, "zombie.burning", "Burning zombie", "A zombie standing in flames has fire licking up its body and smoke rising off it, and its body lies charred after it dies there, for every player", 'C', "FigureTells,ZombieActor,ZombieTellRules"));
+        list.Add(Vis(a, "zombie.gait", "Crowd out of step", "Every zombie has its own start into the walking cycle and a slightly different pace, and the ones faster than a walking player use the sprint stride when they chase, so a horde never moves in lockstep", 'C', "ZombieTellRules,ActorSprite"));
+        list.Add(Vis(a, "zombie.nest", "Hive nest", "A hive mother sits in a nest: a wet dark stain, swollen egg sacs heaped around her and veins over the ground that swell slowly with her", 'C', "NestDressing,ZombieActor"));
     }
 
     private static void BaseProjectsEntries(List<MechanicVisual> list)
@@ -555,7 +567,20 @@ public static class MechanicVisuals
         list.Add(Vis(a, "world.neon.spill", "Neon sign spill", "A lit neon blade sign throws a pool of its own colour on the pavement below that flickers with the tube", 'A', "AmbientLife,AmbientPlan"));
         list.Add(Vis(a, "world.emergency.lamps", "Emergency lamps", "A red lamp that swells slowly under once a second and stays steady when flashing is reduced", 'A', "NightLights,LampPlan"));
         list.Add(Vis(VisualArea.Character, "char.footprints", "Footprints", "Each step leaves a flat print of the surface under the foot: snow, mud, wet paving, dust or blood from a stain stepped in, fading by surface and never more than 28 at a time", 'A', "FootprintRules,FootprintTrail"));
+        list.Add(Vis(VisualArea.Character, "char.peer.parity", "Other players show what the local player shows", "Every other player in the zone leaves footprints, kicks up step dust, breathes in the cold, bleeds, shivers, drips and sweats, bends to the same work, flakes armor, swings with a sound, and their blows, deeds, doors and cries are heard, from the tells, position and clip their machine sends and the host relays", 'B', "PlayerWire,FigureTellRules,OwnSoundRules,FootprintTrail,PlayerActor"));
         list.Add(Vis(VisualArea.Combat, "combat.glass.shards", "Glass shards", "Pale shards fall and lie on the ground when a bottle breaks or a glass trap springs, and splinters of wood fly twice more when a door breaks", 'A', "FxKind,BurstEffect"));
         list.Add(Vis(a, "weather.snow.roofs", "Snow on roofs", "A cold snap dusts the roofs with white drifts along the parapet and thin patches that melt away after the weather ends", 'A', "ZoneView,WeatherRules"));
+    }
+
+    // Round fourteen: the adaptive score and the menu presentation.
+    private static void MusicMenuEntries(List<MechanicVisual> list)
+    {
+        VisualArea a = VisualArea.World;
+        list.Add(Vis(a, "audio.score", "Adaptive score", "A quiet synthesized score on its own Music bus: a low drone and slow bell plucks in a minor key that changes with the district, a low pulse that rises with the zombies hunting the player, a dissonant swell for a horde or a raid, a soft heartbeat at low health or while hiding, a warm pad at the base at night and resolved chords at the ending, three layers at most with fades of three to six seconds and long silences between", 'A', "MusicPlan,MusicBank,MusicDirector"));
+        list.Add(Vis(VisualArea.Progress, "menu.backdrop", "Menu pictures and title", "The main menu shows a street, the base at night, a rooftop at dusk, the harbour at dawn or a rainy street by the hour and the launch, each with drifting smoke, birds or flickering windows, under a painted blood red title with drips and claw scratches", 'A', "MenuScenes,SceneArt,SceneView,TitleArt,MenuBackdrop"));
+        list.Add(Vis(VisualArea.Progress, "menu.endings", "Ending pictures", "The epilogue stands over a painted picture chosen by how the game went: the base at dawn with its people on the roof, the beacon alight over the dark city, an empty street with one figure walking away or a hill of small candles", 'A', "EndingScreen,SceneArt,EpilogueBuilder"));
+        list.Add(Vis(VisualArea.Progress, "menu.flavour", "Loading lines and death screen", "The loading screen shows a quiet line of world flavour under its bar and the death screen fades the picture to near black under a vignette with one quiet line", 'A', "LoadingLines,DeathLines,HudVignette"));
+        list.Add(Vis(VisualArea.Progress, "menu.achievement.icons", "Achievement icons", "Every earned achievement shows its own small icon, a painted motif in one of six frames and eight metals, and the feats still to earn are dark blank plates", 'A', "AchievementIcons,AchievementCatalog"));
+        list.Add(Vis(VisualArea.Character, "char.creator.options", "Character creator options", "The character preview turns about by itself and the editor offers glasses and hats, a pack and a lanky, stout or broad build that show on the figure and on other players", 'A', "CharacterEditor,CharacterPreview,AppearanceDraft"));
     }
 }

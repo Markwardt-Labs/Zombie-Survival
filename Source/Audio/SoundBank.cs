@@ -108,10 +108,8 @@ public static partial class SoundBank
                 return Mix(Tone(0.05f, 520f, 480f, 2, 0.3f, 0.001f, 0.045f));
             case "calm":
                 return Calm();
-            case "danger":
-                return Danger();
             default:
-                return BuildCue(name, random) ?? BuildBed(name, random) ?? BuildGadget(name, random) ?? BuildCombat(name, random) ?? BuildStory(name, random) ?? BuildAnimal(name, random) ?? BuildPet(name, random) ?? BuildVariety(name, random) ?? BuildField(name, random) ?? BuildLife(name, random) ?? BuildFourth(name, random) ?? BuildFifth(name, random) ?? BuildSixth(name, random) ?? BuildSeventh(name, random) ?? BuildNinth(name, random) ?? BuildTenth(name, random) ?? BuildEleventh(name, random) ?? BuildTwelfth(name, random) ?? BuildPolish(name, random) ?? Mix(Tone(0.1f, 440f, 440f, 2, 0.3f, 0.002f, 0.09f));
+                return BuildCue(name, random) ?? BuildBed(name, random) ?? BuildGadget(name, random) ?? BuildCombat(name, random) ?? BuildStory(name, random) ?? BuildAnimal(name, random) ?? BuildPet(name, random) ?? BuildVariety(name, random) ?? BuildField(name, random) ?? BuildLife(name, random) ?? BuildFourth(name, random) ?? BuildFifth(name, random) ?? BuildSixth(name, random) ?? BuildSeventh(name, random) ?? BuildNinth(name, random) ?? BuildTenth(name, random) ?? BuildEleventh(name, random) ?? BuildTwelfth(name, random) ?? BuildBosses(name, random) ?? BuildPolish(name, random) ?? Mix(Tone(0.1f, 440f, 440f, 2, 0.3f, 0.002f, 0.09f));
         }
     }
 
@@ -195,23 +193,6 @@ public static partial class SoundBank
             float pad = MathF.Sin(t * Mathf.Tau * 220f) * 0.05f * (0.5f + (0.5f * MathF.Sin(t * Mathf.Tau / 8f)));
             float wind = MathF.Sin(t * Mathf.Tau * 330f + (MathF.Sin(t * 0.7f) * 4f)) * 0.025f * lfo;
             data[i] = (drone + pad + wind) * 0.3f;
-        }
-
-        return data;
-    }
-
-    private static float[] Danger()
-    {
-        int count = rate * 16;
-        float[] data = new float[count];
-        for (int i = 0; i < count; i++)
-        {
-            float t = i / (float)rate;
-            float beat = t % 0.8f;
-            float pulse = MathF.Exp(-beat * 12f) * MathF.Sin(beat * Mathf.Tau * 48f) + (MathF.Exp(-Math.Max(0, beat - 0.22f) * 14f) * (beat > 0.22f ? 0.7f : 0f) * MathF.Sin(beat * Mathf.Tau * 44f));
-            float drone = MathF.Sin(t * Mathf.Tau * 58f) * 0.4f + (MathF.Sin(t * Mathf.Tau * 61.7f) * 0.4f) + (MathF.Sin(t * Mathf.Tau * 87f) * 0.25f);
-            float shriek = MathF.Sin(t * Mathf.Tau * (880f + (40f * MathF.Sin(t * 0.9f)))) * 0.04f * (0.5f + (0.5f * MathF.Sin(t * Mathf.Tau / 4f)));
-            data[i] = ((pulse * 0.8f) + (drone * 0.35f) + shriek) * 0.35f;
         }
 
         return data;

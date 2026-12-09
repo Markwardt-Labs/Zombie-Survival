@@ -15,7 +15,7 @@ public partial class GameWorld
         ItemStack piece = stack.Durability > 0 ? stack : stack with { Durability = ArmorRules.StartDurability(stack.Id) };
         Local.Bag.Slots[slot] = Local.Bag.Worn[index];
         Local.Bag.Worn[index] = piece;
-        PlaySound(ClothingRules.Of(stack.Id).Noise >= 1.15f ? "armorclank" : "equip", Local.Position, Local.Zone, 0.7f);
+        PlayOwn(ClothingRules.Of(stack.Id).Noise >= 1.15f ? "armorclank" : "equip", 0.7f);
         BagChanged();
         return true;
     }
@@ -33,7 +33,7 @@ public partial class GameWorld
 
         Local.Bag.Slots[free] = piece;
         Local.Bag.Worn[index] = null;
-        PlaySound("equip", Local.Position, Local.Zone, 0.5f);
+        PlayOwn("equip", 0.5f);
         BagChanged();
         return true;
     }
@@ -58,7 +58,7 @@ public partial class GameWorld
 
         foreach (string id in broken)
         {
-            PlaySound("break", Local.Position, Local.Zone);
+            PlayOwn("break");
             Local.Pulse(TellPulse.Snap);
         }
 

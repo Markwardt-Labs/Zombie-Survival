@@ -81,4 +81,16 @@ public enum ZombieKind : byte
 
     /// <summary>A heavy, slow zombie in welded plate: it shrugs off most weapons and hits like a truck.</summary>
     Juggernaut = 27,
+
+    /// <summary>A gaunt zombie with a sack of rubble that keeps its distance and lobs bricks and chunks of concrete after a slow wind-up; the brick lands where the target stood.</summary>
+    Pitcher = 28,
+
+    /// <summary>A hunched zombie in a robe that rings a hand bell on a cord: the dead of the street follow the sound to wherever it is rung.</summary>
+    Bellringer = 29,
+
+    /// <summary>A slow zombie wrapped in plastic sheeting from a quarantine tent: it rustles as it walks and is hard to make out at night.</summary>
+    Shroud = 30,
+
+    /// <summary>A gaunt, dust grey zombie with worn down claws that lies buried in a pile of rubble and bursts out of it when someone comes close.</summary>
+    Gnawer = 31,
 }

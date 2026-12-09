@@ -30,7 +30,7 @@ public partial class GameWorld
         throwCooldown = ThrowRules.Cooldown;
         Local.Bag.TakeOne(slot);
         BagChanged();
-        PlaySound(ThrowRules.SoundOf(spec.Id), Local.Position, Local.Zone, 0.6f);
+        PlayOwn(ThrowRules.SoundOf(spec.Id), 0.6f);
         if (IsHost)
         {
             HostThrowWeapon(Local.PeerId, spec.Id);
@@ -234,7 +234,7 @@ public partial class GameWorld
     {
         if (!Local.Dead)
         {
-            PlaySound("slice", Local.Position, Local.Zone, 0.6f);
+            PlayOwn("slice", 0.6f);
             Vitals.Bleed(rate, VitalRules.BleedFor(seconds, Skills.Level(SkillKind.Medicine)) * ProjectGoods.BleedFactor(Campaign.HasProject(BaseProjects.DressingStation)));
         }
     }

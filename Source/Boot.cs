@@ -15,6 +15,7 @@ public sealed partial class Boot : Node
         // The mixer drops a stopped playback on its next passes, so give it a few before the streams are freed.
         Thread.Sleep(80);
         SoundBank.Release();
+        MusicBank.Release();
     }
 
     // A playing player holds a playback of its stream, which would keep the stream alive at exit.
@@ -109,6 +110,18 @@ public sealed partial class Boot : Node
             menu = new MainMenu(this, message);
             AddChild(menu);
         }
+    }
+
+    /// <summary>Replaces the main menu with a fresh one, which picks its backdrop again; used by the scenarios that look at every picture.</summary>
+    public void ReopenMenu(string? message)
+    {
+        if (menu != null)
+        {
+            menu.QueueFree();
+            menu = null;
+        }
+
+        ShowMenu(message);
     }
 
     /// <summary>Starts a game and removes the menu.</summary>

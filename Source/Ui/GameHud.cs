@@ -41,6 +41,10 @@ public sealed partial class GameHud : InterfaceLayer
 
     private readonly Control death = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
 
+    private readonly Label connectingLine = UiKit.Label(string.Empty, 12, UiKit.Muted, false, HorizontalAlignment.Center);
+
+    private readonly Label deathLine = UiKit.Label(string.Empty, 13, UiKit.Muted, false, HorizontalAlignment.Center);
+
     private readonly Label deathCount = UiKit.Label(string.Empty, 14, UiKit.Text, false, HorizontalAlignment.Center);
 
     private Button? respawnButton;
@@ -243,6 +247,14 @@ public sealed partial class GameHud : InterfaceLayer
     /// <summary>Shows or hides the death screen. The respawn button stays disabled until the death has had a moment to sink in.</summary>
     public void ShowDeath(bool visible, bool ready)
     {
+        if (visible && !death.Visible)
+        {
+            // The picture goes dark slowly, like losing consciousness, with one quiet line.
+            deathLine.Text = DeathLines.Pick(System.Environment.TickCount);
+            death.Modulate = new Color(1, 1, 1, 0);
+            CreateTween().TweenProperty(death, "modulate:a", 1f, GameSettings.Current.ReduceFlashing ? 2.4 : 1.4);
+        }
+
         death.Visible = visible;
         if (visible)
         {
@@ -315,15 +327,21 @@ public sealed partial class GameHud : InterfaceLayer
         root.AddChild(flash);
         death.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         death.Visible = false;
-        ColorRect dim = new() { Color = new Color(0.2f, 0f, 0f, 0.5f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        ColorRect dim = new() { Color = new Color(0.03f, 0f, 0.02f, 0.78f), MouseFilter = Control.MouseFilterEnum.Ignore };
         dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         death.AddChild(dim);
+        TextureRect vignette = new() { Texture = HudVignette.Texture(), StretchMode = TextureRect.StretchModeEnum.Scale, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, MouseFilter = Control.MouseFilterEnum.Ignore };
+        vignette.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        death.AddChild(vignette);
         DesignDock deathStage = new(DockAlign.Center, DockAlign.Center);
         death.AddChild(deathStage);
-        Label title = UiKit.Label("YOU DIED", 34, UiKit.Danger, true, HorizontalAlignment.Center);
-        title.Position = new Vector2(0, 130);
-        title.Size = new Vector2(640, 44);
+        Label title = UiKit.Label("YOU DIED", 30, new Color(0.62f, 0.12f, 0.1f), true, HorizontalAlignment.Center);
+        title.Position = new Vector2(0, 112);
+        title.Size = new Vector2(640, 40);
         deathStage.AddChild(title);
+        deathLine.Position = new Vector2(80, 152);
+        deathLine.Size = new Vector2(480, 24);
+        deathStage.AddChild(deathLine);
         deathCount.Position = new Vector2(0, 182);
         deathCount.Size = new Vector2(640, 20);
         deathStage.AddChild(deathCount);
@@ -345,6 +363,11 @@ public sealed partial class GameHud : InterfaceLayer
         connectingLabel.Position = new Vector2(0, 160);
         connectingLabel.Size = new Vector2(640, 30);
         connectStage.AddChild(connectingLabel);
+        connectingLine.Position = new Vector2(80, 216);
+        connectingLine.Size = new Vector2(480, 40);
+        connectingLine.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        connectingLine.Text = LoadingLines.Pick(System.Environment.TickCount);
+        connectStage.AddChild(connectingLine);
         connectStage.AddChild(loadingTrack);
         connectStage.AddChild(loadingFill);
         root.AddChild(connecting);

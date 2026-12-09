@@ -67,8 +67,12 @@ public partial class GameWorld
     /// <summary>Gets the maximum health of a player, raised by the Thick Skin power and a blessing.</summary>
     public float MaxHealthNow => PlayerActor.MaxHealth * (Campaign?.HealthMultiplier ?? 1f) * Buffs.Health;
 
-    /// <summary>Gets how much brighter the inside of the base building is while a generator runs and the local player is in it.</summary>
-    public float InteriorBoost => Campaign.Base >= 0 && Campaign.HasProject(BaseProjects.Generator) && eventKind != WorldEventKind.Thunderstorm && CurrentBuilding == Campaign.Base ? 0.22f : 0f;
+    /// <summary>Gets how much brighter the inside is while a generator runs in the base building the local player is in, or a little for the lamp the keeper of a special place keeps lit, so the keeper and the residents can be seen at night.</summary>
+    public float InteriorBoost
+        => Campaign.Base >= 0 && Campaign.HasProject(BaseProjects.Generator) && eventKind != WorldEventKind.Thunderstorm && CurrentBuilding == Campaign.Base ? 0.22f : CurrentBuilding >= 0 && PlaceLives(CurrentBuilding) ? PlaceLampBoost : 0f;
+
+    /// <summary>Gets the share of warm lamp light a special place keeps indoors.</summary>
+    public static float PlaceLampBoost { get; } = 0.2f;
 
     /// <summary>Returns the share of damage the local player's armor stops.</summary>
     public float ArmorReduction()
@@ -122,7 +126,7 @@ public partial class GameWorld
 
         CampaignAction("crafted");
         BagChanged();
-        PlaySound(recipe.Station == BaseProjects.Kitchen ? "sizzle" : "hammer", Local.Position, Local.Zone);
+        PlayOwn(recipe.Station == BaseProjects.Kitchen ? "sizzle" : "hammer");
         Hud.RefreshLocations();
     }
 

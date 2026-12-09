@@ -66,7 +66,7 @@ public sealed class BurningCarEncounter : EncounterBase
         }
 
         return who.FirstWith(2, waters) is { } water
-            ? new EncounterAction($"E  Hold to put the fire out with two bottles of {NameOf(water)}", ActionIcon.Use, "douse", 4f, water, 2)
+            ? new EncounterAction($"E  Hold to put the fire out with two {NameOf(water)}s", ActionIcon.Use, "douse", 4f, water, 2)
             : new EncounterAction("The car is still burning. Two bottles of water would put it out", ActionIcon.Use);
     }
 

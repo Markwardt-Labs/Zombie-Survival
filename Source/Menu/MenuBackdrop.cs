@@ -10,7 +10,15 @@ public readonly record struct MenuLook(SkyPhase Phase, Color Buildings, Color Gr
 /// <summary>The animated street behind the main menu: buildings and zombies that shamble across the whole screen under a sky that follows the time of day of the player's clock (dawn, day, dusk or night). It covers the whole view, which is wider or taller than the 640x360 it is drawn for on other window shapes.</summary>
 public sealed partial class MenuBackdrop : Control
 {
-    private readonly MenuLook look = LookAt(HourOverride ?? DateTime.Now.Hour + (DateTime.Now.Minute / 60f));
+    private readonly MenuLook look;
+
+    private readonly SceneKind scene;
+
+    private readonly SceneView? view;
+
+    private bool shown;
+
+    private double clock;
 
     private readonly List<(Texture2D Texture, Vector2 Position)> buildings = [];
 
@@ -31,6 +39,12 @@ public sealed partial class MenuBackdrop : Control
     /// <summary>Gets or sets an hour to show instead of the clock, for automated screenshots.</summary>
     public static float? HourOverride { get; set; }
 
+    /// <summary>Gets or sets a picture to show instead of the one the hour and the seed pick, for automated screenshots.</summary>
+    public static SceneKind? SceneOverride { get; set; }
+
+    /// <summary>Gets the picture the backdrop shows.</summary>
+    public SceneKind Scene => scene;
+
     /// <summary>Returns the look of the backdrop at an hour of the day: dawn from 5 to 8, day to 17, dusk to 20 and night otherwise. Dusk is the look the menu always had.</summary>
     public static MenuLook LookAt(float hour)
     {
@@ -46,6 +60,10 @@ public sealed partial class MenuBackdrop : Control
 
     public MenuBackdrop()
     {
+        float hour = HourOverride ?? DateTime.Now.Hour + (DateTime.Now.Minute / 60f);
+        scene = SceneOverride ?? MenuScenes.Pick(hour, System.Environment.TickCount);
+        MenuLook day = LookAt(hour);
+        look = scene == SceneKind.Rain ? day with { Buildings = day.Buildings * new Color(0.82f, 0.86f, 1f), Ground = day.Ground * new Color(0.8f, 0.84f, 0.95f), Shade = Math.Min(0.7f, day.Shade + 0.16f) } : day;
         SetAnchorsPreset(LayoutPreset.TopLeft);
         Size = new Vector2(screenWidth, 360f);
         PivotOffset = new Vector2(screenWidth / 2f, 360f);
@@ -68,6 +86,15 @@ public sealed partial class MenuBackdrop : Control
             });
         }
 
+        if (!MenuScenes.IsStreet(scene))
+        {
+            // A painted picture: one worker job, no street to put together.
+            view = new SceneView(scene, System.Environment.TickCount, true);
+            AddChild(view);
+            view.Size = new Vector2(screenWidth, 360f);
+            return;
+        }
+
         // The art is painted on worker threads while the menu is already usable, and put together a piece per frame, then faded in.
         ArtLibrary.PrepareGround();
         facades = WorkerPool.Art.Run(() => infos.Select(ArtLibrary.Facade).ToArray());
@@ -78,7 +105,7 @@ public sealed partial class MenuBackdrop : Control
     }
 
     /// <summary>Gets whether the backdrop has all its art and is shown.</summary>
-    public bool IsAssembled => stage > zombieLooks + 1;
+    public bool IsAssembled => view != null ? view.Painted : stage > zombieLooks + 1;
 
     private static ZombieKind KindOf(int i)
         => i == 3 ? ZombieKind.Brute : i == 1 ? ZombieKind.Runner : ZombieKind.Walker;
@@ -86,11 +113,28 @@ public sealed partial class MenuBackdrop : Control
     public override void _Process(double delta)
     {
         float dt = (float)delta;
+        clock += delta;
         Cover();
+        if (view != null)
+        {
+            if (view.Painted && !shown)
+            {
+                shown = true;
+                CreateTween().TweenProperty(this, "modulate:a", 1f, 0.6);
+            }
+
+            return;
+        }
+
         if (!IsAssembled)
         {
             Assemble();
             return;
+        }
+
+        if (scene == SceneKind.Rain)
+        {
+            QueueRedraw();
         }
 
         for (int i = 0; i < walkers.Count; i++)
@@ -169,6 +213,11 @@ public sealed partial class MenuBackdrop : Control
 
     public override void _Draw()
     {
+        if (view != null)
+        {
+            return;
+        }
+
         if (!IsAssembled)
         {
             DrawRect(new Rect2(0, 0, 640, 360), new Color(0.04f, 0.03f, 0.07f));
@@ -194,5 +243,9 @@ public sealed partial class MenuBackdrop : Control
         DrawTextureRect(ground.Curb, new Rect2(0, 292, 640, 12), true, look.Ground);
         DrawTextureRect(ground.Asphalt, new Rect2(0, 304, 640, 56), true, look.Ground * new Color(1.07f, 1.07f, 1.06f));
         DrawRect(new Rect2(0, 0, 640, 360), new Color(0.02f, 0.01f, 0.05f, look.Shade));
+        if (scene == SceneKind.Rain)
+        {
+            SceneView.DrawRain(this, (float)clock, new Vector2(640f, 360f));
+        }
     }
 }

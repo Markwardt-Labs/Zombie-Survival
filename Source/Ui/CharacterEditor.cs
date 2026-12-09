@@ -45,7 +45,11 @@ public sealed partial class CharacterEditor : BoxContainer
         motions.AddChild(UiKit.Button("Sprint", () => preview.Loop(AnimClip.Run), 0, 22));
         motions.AddChild(UiKit.Button("Search", () => preview.Loop(AnimClip.Search), 0, 22));
         motions.AddChild(UiKit.Button("Swing", preview.Swing, 0, 22));
-        motions.AddChild(UiKit.Button("Turn", preview.Turn, 0, 22));
+        motions.AddChild(UiKit.Button("Turn", () =>
+        {
+            preview.AutoTurn = false;
+            preview.Turn();
+        }, 0, 22));
         left.AddChild(motions);
         AddChild(left);
         options.AddThemeConstantOverride("separation", 3);
@@ -111,7 +115,14 @@ public sealed partial class CharacterEditor : BoxContainer
         options.AddChild(Stepper("Hair", SurvivorLook.HairStyleNames, look.HairStyle, i => Apply(look with { HairStyle = i })));
         options.AddChild(Swatches("Hair color", SurvivorLook.HairColors, look.HairColor, i => Apply(look with { HairColor = i })));
         options.AddChild(Stepper("Beard", SurvivorLook.BeardNames, look.Beard, i => Apply(look with { Beard = i })));
-        options.AddChild(Stepper("Headwear", SurvivorLook.HeadwearNames, look.Headwear, i => Apply(look with { Headwear = i })));
+        options.AddChild(Stepper("Headwear", SurvivorLook.HeadwearNames, look.Headwear, i => Apply(look with { Headwear = i, Accessory = i == 0 || look.Accessory == 0 || look.Accessory == SurvivorLook.GlassesAccessory ? look.Accessory : 0 })));
+        options.AddChild(Stepper("Extra", SurvivorLook.ExtraChoices.Select(c => c.Name).ToArray(), SurvivorLook.ExtraIndex(look.Accessory), i =>
+        {
+            int accessory = SurvivorLook.ExtraChoices[i].Accessory;
+            Apply(look with { Accessory = accessory, Headwear = accessory == 0 || accessory == SurvivorLook.GlassesAccessory ? look.Headwear : 0 });
+        }));
+        options.AddChild(Stepper("Pack", SurvivorLook.PackChoices.Select(c => c.Name).ToArray(), SurvivorLook.PackIndex(look.Pack), i => Apply(look with { Pack = SurvivorLook.PackChoices[i].Pack })));
+        options.AddChild(Stepper("Build", SurvivorLook.BuildChoices.Select(c => c.Name).ToArray(), SurvivorLook.BuildIndex(look.Build), i => Apply(look with { Build = SurvivorLook.BuildChoices[i].Build })));
         options.AddChild(Swatches("Shirt", SurvivorLook.Shirts, look.Shirt, i => Apply(look with { Shirt = i })));
         options.AddChild(Swatches("Pants", SurvivorLook.Pants, look.Pant, i => Apply(look with { Pant = i })));
         HBoxContainer buttons = new();

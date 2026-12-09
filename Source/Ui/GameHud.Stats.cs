@@ -79,8 +79,7 @@ public partial class GameHud
         {
             HBoxContainer line = new();
             line.AddThemeConstantOverride("separation", 8);
-            Label mark = UiKit.Label("*", 12, goldColor);
-            mark.CustomMinimumSize = new Vector2(10, 0);
+            TextureRect mark = new() { Texture = AchievementIcons.Texture(achievement.Id), CustomMinimumSize = new Vector2(20, 20), StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, TextureFilter = CanvasItem.TextureFilterEnum.Nearest, SizeFlagsVertical = Control.SizeFlags.ShrinkBegin };
             line.AddChild(mark);
             Label name = UiKit.Label(achievement.Name, 12, goldColor, true);
             // A long name wraps inside its column instead of pushing the description of its line out of line with the others.
@@ -93,6 +92,21 @@ public partial class GameHud
             description.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
             line.AddChild(description);
             list.AddChild(line);
+        }
+
+        int locked = AchievementCatalog.All.Count - earned.Count;
+        if (locked > 0)
+        {
+            // Feats not earned are only dark plates, so nothing about them is given away.
+            HFlowContainer plates = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(510), 0) };
+            plates.AddThemeConstantOverride("h_separation", 2);
+            plates.AddThemeConstantOverride("v_separation", 2);
+            for (int i = 0; i < locked; i++)
+            {
+                plates.AddChild(new TextureRect { Texture = AchievementIcons.Silhouette(), CustomMinimumSize = new Vector2(12, 12), StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, TextureFilter = CanvasItem.TextureFilterEnum.Nearest });
+            }
+
+            list.AddChild(plates);
         }
 
         return ScrollBox(list);

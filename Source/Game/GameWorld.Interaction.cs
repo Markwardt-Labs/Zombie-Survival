@@ -309,7 +309,7 @@ public partial class GameWorld
         searchContainer = container;
         searchStart = Local.Position;
         Local.Busy = true;
-        PlaySound("search", Local.Position, Local.Zone, 0.7f);
+        PlayOwn("search", 0.7f);
     }
 
     private void UpdateSearch(float dt)
@@ -425,7 +425,7 @@ public partial class GameWorld
 
         if (pickedUp)
         {
-            PlaySound("pickup", Local.Position, Local.Zone);
+            PlayOwn("pickup");
         }
 
         BagChanged();
@@ -459,7 +459,7 @@ public partial class GameWorld
         if (def.IsWeapon)
         {
             Local.Bag.Equip(slot);
-            PlaySound("equip", Local.Position, Local.Zone, 0.6f);
+            PlayOwn("equip", 0.6f);
         }
         else if (def.IsTool)
         {
@@ -478,7 +478,7 @@ public partial class GameWorld
             int medicine = Skills.Level(SkillKind.Medicine);
             Local.Heal(def.Heal * Campaign.HealMultiplier * Illness.HealFactor * SkillRules.Heal(medicine) * GearRules.FoodHeal(def.Id, Local.Bag.CountOf, Campaign.HasProject(BaseProjects.ApothecaryShelf)) * (GearRules.IsHot(def.Id) ? SkillRules.HomeCook(Skills.Level(SkillKind.Crafting)) : 1f) * SpecialistEffects.MedicineHeal(HasSpecialist(Specialist.Scientist), def.Kind == ItemKind.Medicine));
             Local.Stamina = Math.Min(PlayerActor.MaxStamina, Local.Stamina + (def.Stamina * WeatherRules.StaminaUse(eventKind, def.Id)) + (def.Kind == ItemKind.Medicine ? SkillRules.MedicineStamina(medicine) : 0f));
-            PlaySound(UseSound(def), Local.Position, Local.Zone, 0.6f);
+            PlayOwn(UseSound(def), 0.6f);
             if (def.Kind == ItemKind.Food && BaseCrewRules.PlateFor(def.Id) is var plate && plate != CrewTool.None)
             {
                 Local.StartWork(plate, 1.2f, false);
@@ -522,7 +522,7 @@ public partial class GameWorld
         if (Local.Bag.Slots[slot] != null)
         {
             Local.Bag.Slots[slot] = null;
-            PlaySound("thud", Local.Position, Local.Zone, 0.35f);
+            PlayOwn("thud", 0.35f);
             BagChanged();
         }
     }
@@ -551,7 +551,7 @@ public partial class GameWorld
     {
         Local.Health = MaxHealthNow;
         Local.Stamina = PlayerActor.MaxStamina;
-        PlaySound("pickup", Local.Position, Local.Zone);
+        PlayOwn("pickup");
         if (IsHost)
         {
             SaveGame();
@@ -586,7 +586,7 @@ public partial class GameWorld
         }
 
         Local.Bag.RepairHeld();
-        PlaySound("hammer", Local.Position, Local.Zone);
+        PlayOwn("hammer");
         Local.StartWork(CrewTool.Hammer, BenchWorkSeconds);
         BagChanged();
     }

@@ -41,7 +41,13 @@ public sealed partial class SettingsForm : VBoxContainer
             settings.Apply();
             settings.Save();
         }));
-        body.AddChild(Slider("Music volume", settings.MusicVolume, value =>
+        body.AddChild(Slider("Music volume", settings.ScoreVolume, value =>
+        {
+            settings.ScoreVolume = value;
+            settings.Apply();
+            settings.Save();
+        }));
+        body.AddChild(Slider("Ambience volume", settings.MusicVolume, value =>
         {
             settings.MusicVolume = value;
             settings.Save();

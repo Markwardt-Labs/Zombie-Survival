@@ -45,6 +45,12 @@ internal static class RoadsidePainter
         int cw = cx1 - cx0 + 1;
         int farColumn = kioskLeft ? x1 - 4 : x0;
         int nearColumn = kioskLeft ? cx0 + 4 : cx1 - 9;
+        int areaX0 = kioskLeft ? kx1 + 4 : x0 + 6;
+        int areaX1 = kioskLeft ? x1 - 6 : kx0 - 4;
+        int lotX0 = kioskLeft ? kx1 + 1 : x0;
+        int lotX1 = kioskLeft ? x1 : kx0 - 1;
+        int pumps = areaX1 - areaX0 > 70 ? 2 : 1;
+        BackWall(f, lotX0, lotX1 - lotX0 + 1, cy + 9, areaX0 + ((areaX1 - areaX0) / 2), pumps == 2, wallR, brandR);
         foreach (int colX in new[] { farColumn, nearColumn })
         {
             c.Rect(colX - 1, cy + 9, 7, g - cy - 9, f.Ink);
@@ -56,14 +62,9 @@ internal static class RoadsidePainter
         }
 
         // The island and the pumps stand between the columns, in front of a low block wall around the lot, so the building line has no gap at its foot.
-        int areaX0 = kioskLeft ? kx1 + 4 : x0 + 6;
-        int areaX1 = kioskLeft ? x1 - 6 : kx0 - 4;
-        int lotX0 = kioskLeft ? kx1 + 1 : x0;
-        int lotX1 = kioskLeft ? x1 : kx0 - 1;
         LotWall(f, lotX0, lotX1 - lotX0 + 1, f.H - 40, wallR, stoneR);
         c.Rect(areaX0, g - 3, areaX1 - areaX0 + 1, 3, stoneR.Light);
         c.Rect(areaX0, g - 3, areaX1 - areaX0 + 1, 1, stoneR.High);
-        int pumps = areaX1 - areaX0 > 70 ? 2 : 1;
         Color body = f.Pick(new Color(0.84f, 0.84f, 0.82f), brand.Mixed(Colors.White, 0.35f), new Color(0.3f, 0.34f, 0.4f));
         for (int i = 0; i < pumps; i++)
         {
@@ -104,6 +105,36 @@ internal static class RoadsidePainter
         int boardW = Math.Min(kw - 10, PixelFont.Measure(f.Name) + 12);
         FacadeDecor.SignBoard(f, kx0 + ((kw - boardW) / 2), wallTop + 6, boardW, 12, Ramp.Of(new Color(0.16f, 0.18f, 0.24f)), new Color(0.94f, 0.88f, 0.5f), f.Name, true, 1);
         FacadeDecor.Tires(f, kioskLeft ? kx0 + 1 : kx1 - 14, f.Int(2, 4));
+    }
+
+    // The service wall under the canopy, in its shade, so the sky never shows through the station: a shutter to the workshop between the pumps (or beside a lone one) and a stripe in the brand color.
+    private static void BackWall(FacadeContext f, int x, int w, int top, int middle, bool twoPumps, Ramp wallR, Ramp brand)
+    {
+        FacadeCanvas c = f.C;
+        int bottom = f.H - 40;
+        Ramp shade = Ramp.Of(wallR.Base.Mixed(new Color(0.24f, 0.25f, 0.32f), 0.55f));
+        c.Rect(x, top, w, bottom - top, shade.Base);
+        for (int px = x + 5; px < x + w - 1; px += 6)
+        {
+            c.Rect(px, top, 1, bottom - top, shade.Shade);
+            c.Rect(px + 1, top, 1, bottom - top, shade.Light);
+        }
+
+        c.Rect(x, top + 8, w, 3, brand.Shade);
+        int sw = Math.Min(22, w - 24);
+        if (sw >= 12)
+        {
+            int sx = Math.Clamp(twoPumps ? middle - (sw / 2) : middle + 10, x + 3, x + w - sw - 3);
+            c.Rect(sx - 1, top + 15, sw + 2, bottom - top - 15, f.Ink);
+            for (int row = top + 16; row < bottom; row += 4)
+            {
+                c.Rect(sx, row, sw, Math.Min(3, bottom - row), shade.Base.Darkened(0.18f));
+                c.Rect(sx, row, sw, 1, shade.Light);
+            }
+        }
+
+        c.Rect(x, top, w, 5, new Color(0.05f, 0.04f, 0.08f, 0.4f));
+        c.Rect(x, top, 1, bottom - top, f.Ink);
     }
 
     private static void LotWall(FacadeContext f, int x, int w, int top, Ramp wallR, Ramp stoneR)

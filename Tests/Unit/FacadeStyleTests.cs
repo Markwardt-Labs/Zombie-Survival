@@ -134,6 +134,52 @@ public class FacadeStyleTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void AGasStationShowsNoSkyUnderItsCanopy()
+    {
+        foreach (int seed in Enumerable.Range(1, 600).Where(s => FacadeStyles.Of(BuildingKind.Garage, s, District.Suburbs) == FacadeStyle.GasStation).Take(8))
+        {
+            Vector2I range = FacadePainter.WidthRange(BuildingKind.Garage);
+            FacadeContext f = FacadePainter.Render(new() { Kind = BuildingKind.Garage, Seed = seed, Width = range.X + (seed % (range.Y - range.X + 1)), District = District.Suburbs });
+            EnclosedSky(f).ShouldBeLessThan(150, $"seed {seed}");
+        }
+    }
+
+    // The clear pixels of a facade that the sky around it cannot be reached from: holes through the building.
+    private static int EnclosedSky(FacadeContext f)
+    {
+        HashSet<Vector2I> outside = [];
+        Stack<Vector2I> open = new();
+        void Reach(int x, int y)
+        {
+            if (x >= 0 && y >= 0 && x < f.W && y < f.H && !f.C.Solid(x, y) && outside.Add(new Vector2I(x, y)))
+            {
+                open.Push(new Vector2I(x, y));
+            }
+        }
+
+        for (int x = 0; x < f.W; x++)
+        {
+            Reach(x, 0);
+        }
+
+        for (int y = 0; y < f.H; y++)
+        {
+            Reach(0, y);
+            Reach(f.W - 1, y);
+        }
+
+        while (open.TryPop(out Vector2I at))
+        {
+            Reach(at.X - 1, at.Y);
+            Reach(at.X + 1, at.Y);
+            Reach(at.X, at.Y - 1);
+            Reach(at.X, at.Y + 1);
+        }
+
+        return Enumerable.Range(0, f.W).Sum(x => Enumerable.Range(0, f.H).Count(y => !f.C.Solid(x, y))) - outside.Count;
+    }
+
+    [Test]
     public void StyledNamesSayWhatTheBuildingIsAndNeighboursNeverShareOne()
     {
         string[] words = ["Gas", "Fuel", "Bays", "Storage", "Repair", "Drive", "Burgers", "Motel", "Lodge", "Chapel", "Patisserie", "Cakes", "Sweets", "Pawn", "Loan", "Laundromat", "Wash", "Suds", "Ink", "Tattoo", "Savings", "Branch", "Trust", "Post", "Fire", "Engine", "Gym", "Field House", "Hardware", "Tools", "Thrift", "Second Hand", "Resale", "Flowers", "Florist", "Blooms", "Barber", "Cuts", "Meats", "Butchers", "Arms", "Tavern", "Inn", "Cafe", "Web Stop", "Funeral", "Sons", "Memorial", "Fitness", "Strength", "Hall", "Auto", "Garage", "Tyre", "Tailors", "Alterations", "Bespoke", "Gardens", "Court", "Village", "Lodgings", "Fabrication", "Metalworks", "Cold Store", "Medical", "Clinic", "Care", "Financial", "Plaza", "Partners", "Bunker", "Post", "Precinct", "Bay House", "Captain", "Inn", "Corner", "Block", "Library", "Reading", "Shops", "Mall", "Diner", "Grand", "Palace", "Cinema", "Cineplex", "Picture House", "Row House", "Terrace", "Townhouse"];

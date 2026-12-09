@@ -53,6 +53,14 @@ public sealed partial class RainOverlay : Control
     /// <summary>Gets the style the rain is drawn in now.</summary>
     public RainStyle Style => style;
 
+    /// <summary>Rains as hard as <see cref="Target"/> says at once, as when the player arrives in another zone.</summary>
+    public void Snap()
+    {
+        level = Target;
+        Visible = level > 0.01f;
+        QueueRedraw();
+    }
+
     public override void _Process(double delta)
     {
         float dt = (float)delta;

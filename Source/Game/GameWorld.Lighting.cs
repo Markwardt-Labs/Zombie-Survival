@@ -30,6 +30,17 @@ public partial class GameWorld
         lighting.Cycle.Set(session.Save?.Hour ?? session.StartHour ?? DayCycle.StartHour);
     }
 
+    // A zone is entered already lit: only changes while the player stays in it are eased.
+    private void LightArrival()
+    {
+        ZoneInfo zone = City.Zones[Local.Zone];
+        lighting.Update(0f, zone.IsRoom, true, InteriorBoost, zone.Kind == ZoneKind.Tunnel);
+        EnsureView(Local.Zone).UpdateLighting(lighting);
+        ShowWeatherIn(zone);
+        skyOverlay?.Snap();
+        rain?.Snap();
+    }
+
     private void UpdateLighting(float dt)
     {
         ZoneInfo zone = City.Zones[Local.Zone];

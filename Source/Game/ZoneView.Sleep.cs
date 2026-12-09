@@ -24,6 +24,7 @@ public sealed partial class ZoneView
 
         if (shown)
         {
+            ambient?.Arrive();
             foreach ((Node node, ProcessModeEnum mode) in asleep)
             {
                 if (IsInstanceValid(node))

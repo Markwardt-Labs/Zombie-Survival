@@ -482,6 +482,10 @@ public sealed partial class GameWorld : Node2D
 
         Hud.SetIndoors(City.Zones[zone].IsRoom || City.Zones[zone].Kind == ZoneKind.Tunnel);
         camera.ForceUpdateScroll();
+        if (built)
+        {
+            LightArrival();
+        }
     }
 
     private IReadOnlyList<ZombieActor> ZombieList(int zone)

@@ -168,7 +168,6 @@ public partial class GameWorld
             Hud.AddToPicture(rain);
         }
 
-        ZoneKind where = City.Zones[Local.Zone].Kind;
         if (skyOverlay == null)
         {
             skyOverlay = new WeatherOverlay();
@@ -176,10 +175,25 @@ public partial class GameWorld
         }
 
         SetWeatherView();
-        skyOverlay.FogScale = WeatherRules.FogDensity(City.Zones[Local.Zone].District);
-        skyOverlay.SetLight((lighting.Cycle.Ambient.R + lighting.Cycle.Ambient.G + lighting.Cycle.Ambient.B) / 3f);
-        skyOverlay.Set(shownWeather, where is ZoneKind.Street or ZoneKind.Yard or ZoneKind.Roof ? eventBlend : 0f);
-        rain.Target = WorldEventPlan.Rains(eventKind) && where is ZoneKind.Street or ZoneKind.Yard ? 1f : 0f;
+        ShowWeatherIn(City.Zones[Local.Zone]);
+    }
+
+    // What of the weather shows over the picture in a zone.
+    private void ShowWeatherIn(ZoneInfo zone)
+    {
+        if (skyOverlay != null)
+        {
+            skyOverlay.FogScale = WeatherRules.FogDensity(zone.District);
+            skyOverlay.SetLight((lighting.Cycle.Ambient.R + lighting.Cycle.Ambient.G + lighting.Cycle.Ambient.B) / 3f);
+            skyOverlay.Set(shownWeather, zone.Kind is ZoneKind.Street or ZoneKind.Yard or ZoneKind.Roof ? eventBlend : 0f);
+        }
+
+        if (rain == null)
+        {
+            return;
+        }
+
+        rain.Target = WorldEventPlan.Rains(eventKind) && zone.Kind is ZoneKind.Street or ZoneKind.Yard ? 1f : 0f;
         if (WorldEventPlan.Rains(eventKind))
         {
             rain.Weather = eventKind;

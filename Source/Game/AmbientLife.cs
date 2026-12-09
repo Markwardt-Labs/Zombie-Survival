@@ -71,6 +71,10 @@ public sealed partial class AmbientLife : Node2D
 
     private float batFade;
 
+    private bool arriving = true;
+
+    private ulong seenAt;
+
     public AmbientLife(GameWorld world, ZoneView view, ZoneInfo zone)
     {
         this.world = world;
@@ -104,6 +108,10 @@ public sealed partial class AmbientLife : Node2D
     /// <summary>Gets how wet the ground is from zero to one: it rises quickly in rain and dries slowly.</summary>
     public float Wetness => wetness;
 
+    /// <summary>Marks that the player has just come here, so the next frame shows the air, the ground and the night lights as they are now instead of bringing them on bit by bit.</summary>
+    public void Arrive()
+        => arriving = true;
+
     public override void _Process(double delta)
     {
         if (!IsVisibleInTree() || world.Lighting == null)
@@ -117,9 +125,21 @@ public sealed partial class AmbientLife : Node2D
         night = AmbientPlan.Night(cycle.Daylight);
         WorldEventKind eventKind = world.ActiveEvent;
         float rainTarget = zone.Kind == ZoneKind.Street && WorldEventPlan.Rains(eventKind) ? 1f : 0f;
+        float windTarget = zone.Kind == ZoneKind.Street ? WeatherRules.WindStrength(eventKind) : 0f;
+        ulong now = Time.GetTicksMsec();
+        if (arriving)
+        {
+            // Rain that is falling has already soaked the ground; without it the ground dried for as long as the player was away.
+            rain = rainTarget;
+            wind = windTarget;
+            wetness = rainTarget > 0f ? rainTarget : WeatherRules.Ease(wetness, 0f, (now - seenAt) / 1000f);
+            refresh = 0f;
+        }
+
+        seenAt = now;
         rain = Mathf.MoveToward(rain, rainTarget, dt * 0.3f);
         wetness = WeatherRules.Ease(wetness, rainTarget, dt);
-        wind = Mathf.MoveToward(wind, zone.Kind == ZoneKind.Street ? WeatherRules.WindStrength(eventKind) : 0f, dt * 0.3f);
+        wind = Mathf.MoveToward(wind, windTarget, dt * 0.3f);
         windTime += dt * WeatherRules.WindSpeed(wind);
         bool power = eventKind is not (WorldEventKind.Blackout or WorldEventKind.PowerOutage);
         Camera2D? camera = GetViewport().GetCamera2D();
@@ -131,6 +151,8 @@ public sealed partial class AmbientLife : Node2D
             refresh = 0.25f;
             Refresh(cycle.Hour);
         }
+
+        arriving = false;
 
         Color ambient = world.Lighting.Ambient;
         Color counter = new(1f / Math.Max(0.05f, ambient.R), 1f / Math.Max(0.05f, ambient.G), 1f / Math.Max(0.05f, ambient.B));
@@ -176,6 +198,9 @@ public sealed partial class AmbientLife : Node2D
         float low = cameraX - window;
         float top = cameraX + window;
         int budget = 3;
+        // Everything that gives light is there at once on arrival; the rest comes a few at a time.
+        int unlimited = int.MaxValue;
+        ref int lit = ref (arriving ? ref unlimited : ref budget);
         if (zone.Kind == ZoneKind.Street)
         {
             perches ??= AmbientPlan.Perches(world.City, zone);
@@ -186,8 +211,8 @@ public sealed partial class AmbientLife : Node2D
                 Sync(perches, p => p.Position.X, crows, low, top, ref budget, (p, _) => new AmbientCrow(p, high));
             }
 
-            Sync(blades, s => s.Position.X, signs, low, top, ref budget, (s, _) => new SignNode(s, high));
-            SyncLights(low, top, ref budget);
+            Sync(blades, s => s.Position.X, signs, low, top, ref lit, (s, _) => new SignNode(s, high));
+            SyncLights(low, top, ref lit);
             if (AmbientPlan.BatsOut(hour) && bats.Count == 0)
             {
                 for (int i = 0; i < 3; i++)

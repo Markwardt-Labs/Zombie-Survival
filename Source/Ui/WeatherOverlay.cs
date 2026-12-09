@@ -37,7 +37,7 @@ public sealed partial class WeatherOverlay : Control
     /// <summary>Gets the weather being drawn.</summary>
     public WorldEventKind Kind => kind;
 
-    /// <summary>Sets the weather to show and how strongly; zero fades it out. The fade eases, so entering a building does not cut the weather off.</summary>
+    /// <summary>Sets the weather to show and how strongly; zero fades it out. The strength eases there, unless <see cref="Snap"/> is called.</summary>
     public void Set(WorldEventKind weather, float strength)
     {
         if (strength > 0f && weather != kind)
@@ -48,6 +48,14 @@ public sealed partial class WeatherOverlay : Control
         }
 
         target = strength;
+    }
+
+    /// <summary>Shows the weather at the strength it was set to at once, as when the player arrives in another zone.</summary>
+    public void Snap()
+    {
+        level = target;
+        Visible = level > 0.01f && kind != WorldEventKind.None;
+        QueueRedraw();
     }
 
     /// <summary>Sets how bright the scene is, from zero to one, so the fog is grey at night instead of milky.</summary>

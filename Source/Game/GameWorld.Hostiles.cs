@@ -105,7 +105,14 @@ public partial class GameWorld
     {
         int id = nextHostileId++;
         int variant = spawnRandom.Int(0, HostileArt.Variants);
-        HostileActor hostile = new(this, id, kind, variant, zone, false, ZombieGroup) { Position = position, Band = band };
+        HostileGang gang = band == null ? HostileGang.None : HostileGangs.Pick(City.Zones[zone].District, band.Kind, Seed, band.Id);
+        HostileActor hostile = new(this, id, kind, HostileGangs.Join(variant, gang), zone, false, ZombieGroup) { Position = position, Band = band };
+        if (HostileGangs.HoldsPost(gang))
+        {
+            hostile.HoldsPost = true;
+            hostile.Post = position;
+        }
+
         Hostiles[id] = hostile;
         band?.Members.Add(id);
         EntityParent(zone).AddChild(hostile);
@@ -133,7 +140,7 @@ public partial class GameWorld
 
         foreach (HostileActor member in LivingMembers(source.Band))
         {
-            if (member != source && member.Zone == source.Zone && member.Position.DistanceTo(source.Position) < 520f && member.TargetPeer < 0)
+            if (member != source && member.Zone == source.Zone && member.Position.DistanceTo(source.Position) < HostileGangs.AlertRadius(source.Gang) && member.TargetPeer < 0)
             {
                 member.AssignTarget(peer);
             }

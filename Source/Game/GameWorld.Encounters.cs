@@ -170,7 +170,7 @@ public partial class GameWorld
         }
 
         bool accepted = EncounterRegistry.Of(state.Plan.Kind).Act(encounterServices, state.Plan, state, peer, step);
-        if (accepted && state.Plan.Kind >= EncounterKind.EggBasket)
+        if (accepted && state.Plan.Kind >= EncounterKind.EggBasket && state.Plan.Kind < EncounterKind.QuarantineFamily)
         {
             if (state.Plan.Kind >= EncounterKind.MovingBoxes)
             {

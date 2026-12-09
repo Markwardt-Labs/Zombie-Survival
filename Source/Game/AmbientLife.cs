@@ -27,6 +27,12 @@ public sealed partial class AmbientLife : Node2D
 
     private readonly Dictionary<int, Sprite2D> halos = [];
 
+    private readonly Node2D floor = new() { ZIndex = -3 };
+
+    private readonly Dictionary<int, Sprite2D> lampPools = [];
+
+    private readonly Dictionary<int, Sprite2D> signPools = [];
+
     private readonly List<AmbientBat> bats = [];
 
     private readonly Dictionary<PlayerActor, Vector2> lastPositions = [];
@@ -55,6 +61,10 @@ public sealed partial class AmbientLife : Node2D
 
     private float wetness;
 
+    private float wind;
+
+    private float windTime;
+
     private float batFade;
 
     public AmbientLife(GameWorld world, ZoneView view, ZoneInfo zone)
@@ -64,6 +74,7 @@ public sealed partial class AmbientLife : Node2D
         this.zone = zone;
         TextureFilter = TextureFilterEnum.Nearest;
         AddChild(high);
+        AddChild(floor);
         wet = new DrawLayer(PaintWet, -4);
         AddChild(wet);
         if (zone.Kind == ZoneKind.Street)
@@ -74,6 +85,12 @@ public sealed partial class AmbientLife : Node2D
 
     /// <summary>Gets the dark of the night from zero to one, as the glowing things see it.</summary>
     public float Night => night;
+
+    /// <summary>Gets how many lights (lamp halos and lit sign spills) are alive now; never more than <see cref="NightLights.MaxLights"/>.</summary>
+    public int LightCount => halos.Count + signPools.Count;
+
+    /// <summary>Gets how hard the wind blows here now, from zero to one; flags, banners and washing lines move faster with it.</summary>
+    public float Wind => wind;
 
     /// <summary>Gets how wet the ground is from zero to one: it rises quickly in rain and dries slowly.</summary>
     public float Wetness => wetness;
@@ -92,7 +109,9 @@ public sealed partial class AmbientLife : Node2D
         WorldEventKind eventKind = world.ActiveEvent;
         float rainTarget = zone.Kind == ZoneKind.Street && WorldEventPlan.Rains(eventKind) ? 1f : 0f;
         rain = Mathf.MoveToward(rain, rainTarget, dt * 0.3f);
-        wetness = Mathf.MoveToward(wetness, rainTarget, dt * (rainTarget > wetness ? 0.3f : 0.03f));
+        wetness = WeatherRules.Ease(wetness, rainTarget, dt);
+        wind = Mathf.MoveToward(wind, zone.Kind == ZoneKind.Street ? WeatherRules.WindStrength(eventKind) : 0f, dt * 0.3f);
+        windTime += dt * WeatherRules.WindSpeed(wind);
         bool power = eventKind is not (WorldEventKind.Blackout or WorldEventKind.PowerOutage);
         Camera2D? camera = GetViewport().GetCamera2D();
         cameraX = camera?.GetScreenCenterPosition().X ?? world.Local.Position.X;
@@ -161,13 +180,7 @@ public sealed partial class AmbientLife : Node2D
             }
 
             Sync(blades, s => s.Position.X, signs, low, top, ref budget, (s, _) => new SignNode(s, high));
-            Sync(lamps, l => l.Position.X, halos, low, top, ref budget, (l, _) =>
-            {
-                int radius = LampPlan.Radius(l.Kind);
-                Sprite2D halo = Glow(AmbientArt.Texture(AmbientArt.Halo(l.Tone, LampPlan.Wide(l.Kind))), new Vector2(-radius, -radius) + l.Position);
-                high.AddChild(halo);
-                return halo;
-            });
+            SyncLights(low, top, ref budget);
             if (AmbientPlan.BatsOut(hour) && bats.Count == 0)
             {
                 for (int i = 0; i < 3; i++)
@@ -198,6 +211,72 @@ public sealed partial class AmbientLife : Node2D
             Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add },
             Modulate = new Color(1f, 1f, 1f, 0f),
         };
+
+    /// <summary>Builds and frees the halos and ground pools of the lamps and the spill of the neon signs near the camera. Only at night, and never more than <see cref="NightLights.MaxLights"/> in all: the nearest ones win.</summary>
+    private void SyncLights(float low, float top, ref int budget)
+    {
+        if (lamps == null || blades == null)
+        {
+            return;
+        }
+
+        bool dark = night > 0.02f;
+        HashSet<int> lampWanted = dark ? NightLights.Nearest([.. lamps.Select(l => l.Position.X)], cameraX, window, NightLights.LampShare) : [];
+        List<int> neon = [.. Enumerable.Range(0, blades.Count).Where(i => blades[i].Neon)];
+        HashSet<int> signWanted = dark ? [.. NightLights.Nearest([.. neon.Select(i => blades[i].Position.X)], cameraX, window, NightLights.MaxLights - NightLights.LampShare).Select(i => neon[i])] : [];
+        foreach (int index in halos.Keys.Where(i => !lampWanted.Contains(i)).ToList())
+        {
+            halos[index].QueueFree();
+            halos.Remove(index);
+            lampPools[index].QueueFree();
+            lampPools.Remove(index);
+        }
+
+        foreach (int index in signPools.Keys.Where(i => !signWanted.Contains(i)).ToList())
+        {
+            signPools[index].QueueFree();
+            signPools.Remove(index);
+        }
+
+        foreach (int index in lampWanted)
+        {
+            if (halos.ContainsKey(index) || budget <= 0)
+            {
+                continue;
+            }
+
+            budget--;
+            LampGlow lamp = lamps[index];
+            int radius = LampPlan.Radius(lamp.Kind);
+            Sprite2D halo = Glow(AmbientArt.Texture(AmbientArt.Halo(lamp.Tone, LampPlan.Wide(lamp.Kind))), new Vector2(-radius, -radius) + lamp.Position);
+            high.AddChild(halo);
+            halos[index] = halo;
+            bool wide = LampPlan.Wide(lamp.Kind);
+            Vector2 foot = lamp.Position + new Vector2(0f, lamp.FootDrop);
+            Vector2 half = new(wide ? LampPlan.WidePoolWidth : LampPlan.PoolWidth, wide ? LampPlan.WidePoolHeight : LampPlan.PoolHeight);
+            Sprite2D pool = Glow(AmbientArt.Texture(AmbientArt.Pool(wide)), foot - half + new Vector2(0f, 4f));
+            floor.AddChild(pool);
+            lampPools[index] = pool;
+        }
+
+        foreach (int index in signWanted)
+        {
+            if (signPools.ContainsKey(index) || budget <= 0)
+            {
+                continue;
+            }
+
+            budget--;
+            BladeSign sign = blades[index];
+            Vector2 half = new(LampPlan.PoolWidth * 0.7f, LampPlan.PoolHeight);
+            Vector2 at = new(sign.Position.X + (sign.RightEdge ? -9f : 9f), CityMap.BaseY + 22f);
+            Sprite2D pool = Glow(AmbientArt.Texture(AmbientArt.Pool(false)), at - half);
+            pool.Scale = new Vector2(0.7f, 1f);
+            pool.Position = at - new Vector2(LampPlan.PoolWidth * 0.7f, LampPlan.PoolHeight);
+            floor.AddChild(pool);
+            signPools[index] = pool;
+        }
+    }
 
     private static void Sync<TPlan, TNode>(IReadOnlyList<TPlan> plan, Func<TPlan, float> xOf, Dictionary<int, TNode> live, float low, float high, ref int budget, Func<TPlan, int, TNode> make)
         where TNode : Node
@@ -270,11 +349,22 @@ public sealed partial class AmbientLife : Node2D
             return;
         }
 
+        bool calm = GameSettings.Current.ReduceFlashing;
         foreach ((int i, Sprite2D halo) in halos)
         {
             LampGlow lamp = lamps[i];
-            float strength = night * (lamp.Warm || power ? 1f : 0f) * LampPlan.Level(lamp.Kind, time, lamp.Seed);
+            float strength = night * (lamp.Warm || lamp.Kind == LampKind.Emergency || power ? 1f : 0f) * LampPlan.Level(lamp.Kind, time, lamp.Seed, calm);
             halo.Modulate = new Color(counter.R, counter.G, counter.B, strength * 0.9f);
+            Color tone = AmbientArt.ToneColor(lamp.Tone);
+            lampPools[i].Modulate = new Color(counter.R * tone.R, counter.G * tone.G, counter.B * tone.B, NightLights.PoolStrength(night, strength));
+        }
+
+        foreach ((int i, Sprite2D pool) in signPools)
+        {
+            BladeSign sign = blades[i];
+            Color tube = AmbientArt.NeonColors[sign.Color % AmbientArt.NeonColors.Length];
+            float level = night * (power ? 1f : 0f) * AmbientPlan.NeonLevel(sign.Lit, time, sign.Seed);
+            pool.Modulate = new Color(counter.R * tube.R, counter.G * tube.G, counter.B * tube.B, level * 0.75f);
         }
     }
 
@@ -322,7 +412,7 @@ public sealed partial class AmbientLife : Node2D
                 }
 
                 // A puddle fills with the rain: the later its phase, the later it forms.
-                float fill = Math.Clamp((wetness * 1.4f) - puddle.Phase * 0.6f, 0f, 1f);
+                float fill = WeatherRules.PuddleFill(wetness, puddle.Phase);
                 if (fill <= 0f)
                 {
                     continue;

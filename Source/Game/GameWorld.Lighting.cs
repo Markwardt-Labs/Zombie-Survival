@@ -10,6 +10,13 @@ public partial class GameWorld
 
     private bool lightingSnap = true;
 
+    /// <summary>Gets or sets a day number that stands in for the real one when the moon phase is chosen, so an automated run can show every phase.</summary>
+    public int? DebugMoonDay { get; set; }
+
+    /// <summary>Starts a burst of a kind at a point of the zone the local player is in, so an automated run can show blood stains.</summary>
+    public void DebugFx(FxKind kind, Vector2 position)
+        => SpawnFxLocal(Local.Zone, position, kind);
+
     /// <summary>Gets the scene lighting and the clock of the city.</summary>
     public LightRig Lighting => lighting;
 
@@ -28,6 +35,7 @@ public partial class GameWorld
         ZoneInfo zone = City.Zones[Local.Zone];
         lighting.Update(dt, zone.IsRoom, lightingSnap, InteriorBoost, zone.Kind == ZoneKind.Tunnel);
         lightingSnap = false;
+        lighting.MoonPhase = GroundSky.MoonPhaseOfDay(DebugMoonDay ?? DayNumber);
         ZoneView view = EnsureView(Local.Zone);
         view.UpdateLighting(lighting);
         view.UpdateSight(Local.Position, !Local.Dead);

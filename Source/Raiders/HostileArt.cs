@@ -12,7 +12,26 @@ public static class HostileArt
 
     /// <summary>Returns the look of a hostile of a rank and variant; with a district the band wears what its district has: bandanas and leather in Midtown, jackets and glasses Downtown, scrubs and hockey masks in the Medical District, military surplus, hi-vis workwear in the Industrial Zone, a pirate's bandana and waistcoat on the Waterfront and hooded coats in Old Town. The Suburbs and no district give the plain raider.</summary>
     public static FigureLook Look(HostileKind kind, int variant, District? district = null, int worn = 0)
-        => Worn(district is { } d ? Gear(Styled(Look(kind, variant), d, kind), d, kind, variant) : Plain(kind, variant), kind, worn);
+    {
+        HostileGang gang = HostileGangs.Of(variant);
+        int plain = HostileGangs.Plain(variant);
+        FigureLook look = Worn(district is { } d ? Gear(Styled(Look(kind, plain), d, kind), d, kind, plain) : Plain(kind, plain), kind, worn);
+        return gang == HostileGang.None ? look : Dressed(look, gang, kind);
+    }
+
+    // The gear of a gang goes over the look of the district: the same faces and builds, a different crew by its vest, hat and mask.
+    private static FigureLook Dressed(FigureLook look, HostileGang gang, HostileKind kind)
+    {
+        bool leader = kind == HostileKind.Leader;
+        return gang switch
+        {
+            HostileGang.Toll => look with { Vest = 8, Accessory = 2, Helmet = 0, Headwear = 0, Pack = 0, Pants = new Color(0.16f, 0.17f, 0.22f), Shirt = new Color(0.3f, 0.3f, 0.34f) },
+            HostileGang.Poachers => look with { Vest = 1, Accessory = 4, Helmet = 0, Headwear = 0, Pack = 1, Pants = new Color(0.26f, 0.24f, 0.16f), Shirt = new Color(0.32f, 0.34f, 0.2f) },
+            HostileGang.Burners => look with { Vest = 3, Accessory = 1, Helmet = 0, Headwear = 0, Pack = 2, Pants = new Color(0.12f, 0.12f, 0.14f), Shirt = new Color(0.14f, 0.13f, 0.13f) },
+            HostileGang.Wardens => look with { Vest = 12, Accessory = 0, Helmet = 3, Headwear = 0, Pack = leader ? 2 : 0, Pants = new Color(0.62f, 0.64f, 0.66f), Shirt = new Color(0.78f, 0.8f, 0.82f) },
+            _ => look,
+        };
+    }
 
     /// <summary>Returns how threadbare the enemy looks once the player has freed some of its camps: 0 untouched, 1 after the first camp or two, 2 after three or more.</summary>
     public static int WearTier(int campsFreed)
@@ -105,13 +124,13 @@ public static class HostileArt
         int wrapped = Wrap(variant);
         string item = HostileStats.WeaponItem(kind, wrapped);
         WeaponStyle style = ItemCatalog.Get(item).Style;
-        return FigureSheet.Paint(Look(kind, wrapped, district, worn), Enum.Parse<FigureWeapon>(style.ToString()), WeaponLooks.Of(item));
+        return FigureSheet.Paint(Look(kind, HostileGangs.Join(wrapped, HostileGangs.Of(variant)), district, worn), Enum.Parse<FigureWeapon>(style.ToString()), WeaponLooks.Of(item));
     }
 
     /// <summary>Returns the key the frames of a hostile are cached under.</summary>
     public static string Key(HostileKind kind, int variant, District? district = null, int worn = 0)
-        => $"h{kind}:{Wrap(variant)}{(district is { } d && d != District.Suburbs ? $":{d}" : string.Empty)}{(worn > 0 ? $":w{worn}" : string.Empty)}";
+        => $"h{kind}:{Wrap(variant)}{(HostileGangs.Of(variant) == HostileGang.None ? string.Empty : $":g{(int)HostileGangs.Of(variant)}")}{(district is { } d && d != District.Suburbs ? $":{d}" : string.Empty)}{(worn > 0 ? $":w{worn}" : string.Empty)}";
 
     private static int Wrap(int variant)
-        => ((variant % Variants) + Variants) % Variants;
+        => variant < 0 ? ((variant % Variants) + Variants) % Variants : (HostileGangs.Plain(variant) % Variants);
 }

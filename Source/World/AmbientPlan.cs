@@ -35,6 +35,9 @@ public sealed record LampGlow(Vector2 Position, bool Warm, bool Flicker, int See
 
     /// <summary>Gets the color of its light.</summary>
     public LampTone Tone { get; init; } = Warm ? LampTone.Warm : LampTone.Cool;
+
+    /// <summary>Gets how far below the lamp its pool of light lies on the ground: the height of the post, or less for a lamp on a wall.</summary>
+    public float FootDrop { get; init; } = LampPlan.HeadHeight;
 }
 
 /// <summary>A wire strung between two utility poles.</summary>
@@ -289,7 +292,7 @@ public static class AmbientPlan
         };
     }
 
-    /// <summary>Returns how strongly a halo burns: gentle wavering for a flicker, steady otherwise (see <see cref="LampPlan.Level"/> for all kinds).</summary>
+    /// <summary>Returns how strongly a halo burns: gentle wavering for a flicker, steady otherwise (see <see cref="LampPlan.Level(LampKind, float, int)"/> for all kinds).</summary>
     public static float LampLevel(bool flicker, float time, int seed)
         => flicker ? 0.82f + (0.1f * MathF.Sin((time * 5.3f) + seed)) + (0.06f * MathF.Sin((time * 11.1f) + (seed * 0.7f))) : 1f;
 

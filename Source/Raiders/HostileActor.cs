@@ -58,7 +58,8 @@ public sealed partial class HostileActor : Node2D
         Zone = zone;
         IsPuppet = puppet;
         random = SeededRandom.From(id, 17);
-        Stats = HostileStats.For(kind, group);
+        Gang = HostileGangs.Of(variant);
+        Stats = HostileGangs.Scale(HostileStats.For(kind, group), Gang);
         Speed = Stats.Speed * random.Range(0.92f, 1.08f) * ZombieRoster.SpeedFactor(group);
         MaxHealth = Stats.Health;
         Health = MaxHealth;
@@ -75,6 +76,14 @@ public sealed partial class HostileActor : Node2D
     public HostileKind Kind { get; }
 
     public int Variant { get; }
+
+    /// <summary>Gets the gang the hostile belongs to.</summary>
+    public HostileGang Gang { get; }
+
+    /// <summary>Gets or sets whether the hostile holds the ground around <see cref="Post"/> like a camp guard, as toll crews and wardens do.</summary>
+    public bool HoldsPost { get; set; }
+
+    private bool Guarding => HoldsPost || Band?.Kind == HostileBandKind.Camp;
 
     public int Zone { get; set; }
 
@@ -185,7 +194,7 @@ public sealed partial class HostileActor : Node2D
         }
 
         PlayerActor? target = targetPeer >= 0 ? world.GetPlayer(targetPeer) : null;
-        if (target == null || target.Dead || target.IsHiding || target.Zone != Zone || (Band?.Kind == HostileBandKind.Camp && target.Position.DistanceTo(Post) > Leash * 1.3f))
+        if (target == null || target.Dead || target.IsHiding || target.Zone != Zone || (Guarding && target.Position.DistanceTo(Post) > Leash * 1.3f))
         {
             targetPeer = -1;
             target = null;
@@ -236,7 +245,7 @@ public sealed partial class HostileActor : Node2D
             world.AlertBand(this, attackerPeer);
         }
 
-        if (Kind != HostileKind.Leader && Band?.Kind != HostileBandKind.Camp && State != HostileState.Flee && HostilePlan.ShouldFlee(Health, MaxHealth) && random.Chance(0.75f))
+        if (Kind != HostileKind.Leader && !Guarding && State != HostileState.Flee && HostileGangs.ShouldFlee(Gang, Health, MaxHealth) && random.Chance(0.75f))
         {
             targetPeer = -1;
             SetState(HostileState.Flee);
@@ -371,7 +380,7 @@ public sealed partial class HostileActor : Node2D
                 range = Math.Max(range, 700f);
             }
 
-            if (Band?.Kind == HostileBandKind.Camp && player.Position.DistanceTo(Post) > Leash)
+            if (Guarding && player.Position.DistanceTo(Post) > Leash)
             {
                 continue;
             }
@@ -411,7 +420,7 @@ public sealed partial class HostileActor : Node2D
             }
         }
 
-        if (band?.Kind == HostileBandKind.Camp && Position.DistanceTo(Post) > 28f)
+        if (Guarding && Position.DistanceTo(Post) > 28f)
         {
             WalkTo(Post, dt, 0.7f);
             return;

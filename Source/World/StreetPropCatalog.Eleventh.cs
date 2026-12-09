@@ -20,7 +20,7 @@ public static partial class StreetPropCatalog
         [
             New("quarantine_fence", 72, 46, 72, 8, road: true),
             New("decon_tunnel", 88, 58, 86, 14, road: true),
-            New("triage_cots", 66, 30, 64, 10),
+            New("triage_cots", 66, 30, 64, 10, any: true),
             New("specimen_cooler", 30, 30, 28, 8),
             New("fuel_bladder", 78, 26, 76, 12, road: true),
             New("airdrop_chute", 60, 38, 58, 12, any: true),

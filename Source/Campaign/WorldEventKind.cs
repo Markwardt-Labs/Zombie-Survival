@@ -182,4 +182,21 @@ public enum WorldEventKind : byte
 
     /// <summary>A street lamp buzzes and flickers with moths.</summary>
     LampBuzz = 64,
+    /// <summary>A searchlight sweeps the street from a roof and the dead drift toward the lit ground.</summary>
+    SearchlightSweep = 65,
+
+    /// <summary>A quarantine loudspeaker on a pole crackles through an old announcement.</summary>
+    TannoyCrackle = 66,
+
+    /// <summary>A burn pit far off sends up a column of smoke and the dead walk toward the glow.</summary>
+    PyreSmoke = 67,
+
+    /// <summary>A small drone buzzes over the roofs with a blinking light and the dead look up and follow it.</summary>
+    DroneBuzz = 68,
+
+    /// <summary>A transformer on a pole shorts out in sparks and a bang.</summary>
+    TransformerSpark = 69,
+
+    /// <summary>Something pounds on a boarded door from the inside.</summary>
+    DoorPounding = 70,
 }

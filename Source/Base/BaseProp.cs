@@ -79,6 +79,14 @@ public enum BaseProp : byte
     Vehicle,
     BoatStand,
     HandcarCradle,
+    PotRail,
+    CoalBin,
+    WoodStack,
+    PinMap,
+    MedCabinet,
+    Scarecrow,
+    DogBowl,
+    RosterBoard,
 }
 
 /// <summary>How a base prop stands in its place.</summary>

@@ -107,6 +107,7 @@ public partial class AutoPilot
                 ThinOutCheck(shown, $"the note \"{text}\" does not show at {simulated:0.0} s");
                 ThinOutCheck(world.Hud.LocationNoticeCaption.Length == 0, $"the note \"{text}\" has a caption: {world.Hud.LocationNoticeCaption}");
                 GD.Print($"THINOUT note stage {lastStage} \"{world.Hud.LocationNoticeTitle}\" at {simulated:0.0} s, hidden {state.HiddenSeconds:0.0} s");
+                await Wait(HudNoteTiming.FadeIn + 0.4);
                 Shot(lastStage == 1 ? "thinout_quieter" : "thinout_quiet");
             }
         }

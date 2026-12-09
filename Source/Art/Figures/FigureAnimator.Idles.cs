@@ -54,7 +54,7 @@ internal static partial class FigureAnimator
                     }
 
                 case NpcIdlePose.Stir:
-                    p = p with { Lean = 0.13f, HeadTilt = 0.22f, HeadFwd = 0.8f, ArmNAngle = R(58f + (14f * MathF.Sin(theta))), ArmNReach = 0.72f + (0.1f * MathF.Cos(theta)), ArmFAngle = R(30f), ArmFReach = 0.6f };
+                    p = p with { Lean = 0.13f, HeadTilt = 0.22f, HeadFwd = 0.8f, ArmNAngle = R(58f + (14f * MathF.Sin(theta))), ArmNReach = 0.72f + (0.1f * MathF.Cos(theta)), ArmFAngle = R(30f), ArmFReach = 0.6f, Prop = 5 };
                     break;
                 case NpcIdlePose.Write:
                     p = p with { Lean = 0.2f, HeadTilt = 0.3f, HeadFwd = 1.2f, ArmNAngle = R(60f + (10f * MathF.Sin(theta * 2f))), ArmNReach = 0.64f, ArmFAngle = R(42f), ArmFReach = 0.6f, Prop = 3 };

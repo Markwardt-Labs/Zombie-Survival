@@ -77,13 +77,14 @@ public static class EncounterPlanner
         }
 
         PlanFinds(city, zone, plans, keepClear, baseGrid, start, end, index, EncounterKind.EggBasket, EncounterKind.MovingBoxes, 961);
-        PlanFinds(city, zone, plans, keepClear, baseGrid, start, end, index + plans.Count, EncounterKind.MovingBoxes, (EncounterKind)255, 9610);
+        PlanFinds(city, zone, plans, keepClear, baseGrid, start, end, index + plans.Count, EncounterKind.MovingBoxes, EncounterKind.QuarantineFamily, 9610);
+        PlanFinds(city, zone, plans, keepClear, baseGrid, start, end, index + plans.Count, EncounterKind.QuarantineFamily, (EncounterKind)255, 9620, 2f, 1);
     }
 
-    // Lays the finds of a round (the ninth, then the tenth) on top of the plan, one for every five usual slots, from a stream of their own and clear of what is already planned, so every older encounter keeps its place and its key.
-    private static void PlanFinds(CityMap city, ZoneInfo zone, List<EncounterPlan> plans, List<(float X, float Radius)> keepClear, Lazy<NavGrid> baseGrid, float start, float end, int index, EncounterKind first, EncounterKind past, int stream)
+    // Lays the finds of a round (the ninth, then the tenth, then the twelfth vignettes, at most one to a street) on top of the plan, one for every five usual slots, from a stream of their own and clear of what is already planned, so every older encounter keeps its place and its key.
+    private static void PlanFinds(CityMap city, ZoneInfo zone, List<EncounterPlan> plans, List<(float X, float Radius)> keepClear, Lazy<NavGrid> baseGrid, float start, float end, int index, EncounterKind first, EncounterKind past, int stream, float spacing = 1f, int cap = int.MaxValue)
     {
-        int count = (int)MathF.Round((end - start) / (PerPixels * ExtraEvery));
+        int count = Math.Min(cap, (int)MathF.Round((end - start) / (PerPixels * ExtraEvery * spacing)));
         if (count <= 0)
         {
             return;

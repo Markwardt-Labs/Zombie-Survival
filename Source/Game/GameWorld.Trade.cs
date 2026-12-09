@@ -57,7 +57,7 @@ public partial class GameWorld
 
         BagChanged();
         Barter.Add(new BarterEntry(DayNumber, trader.Name, offer.Give.Item, offer.Give.Count, offer.Ask.ToList()));
-        PlaySound("pickup", Local.Position, Local.Zone, 0.7f);
+        PlaySound("coins", Local.Position, Local.Zone, 0.7f);
         if (IsHost)
         {
             HostBuy(Local.PeerId, trader.Id, index);

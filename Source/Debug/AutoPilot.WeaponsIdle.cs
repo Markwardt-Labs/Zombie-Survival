@@ -35,6 +35,22 @@ public partial class AutoPilot
 
         switch (part)
         {
+            case "weaponmods":
+                foreach (string id in new[] { "bat", "knife", "crowbar", "pipe", "pistol", "huntingrifle", "shotgun", "crossbow", "smg" }.Where(i => WeaponLooks.Code(i) > 0))
+                {
+                    ItemDef def = ItemCatalog.Get(id);
+                    bool ranged = RangedRules.IsRanged(id);
+                    SurvivorLook gallery = SurvivorLook.Gallery[0];
+                    foreach (string mods in new[] { string.Empty }.Concat(ModRules.All.Where(m => ranged ? m.Ranged : m.Melee).Select(m => m.Id)))
+                    {
+                        int look = ModLook.Combine(WeaponLooks.Code(id), ModLook.Mask(mods));
+                        FigureFrames frames = ArtLibrary.Survivor(gallery, def.Style, look);
+                        int mid = frames.Attack.Length / 2;
+                        items.Add(($"{id} {(mods.Length == 0 ? "plain" : mods)}", [ItemIcons.WithMods(ItemIcons.Icon(LegendaryRules.IconOf(id)), ModLook.Mask(mods), ranged).Image, frames.Idle[0].GetImage(), frames.Attack[mid].GetImage()]));
+                    }
+                }
+
+                return true;
             case "npcidle":
                 foreach (NpcIdlePose pose in Enum.GetValues<NpcIdlePose>().Where(p => p is not (NpcIdlePose.None or NpcIdlePose.Pace)))
                 {

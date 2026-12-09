@@ -470,6 +470,9 @@ public static partial class BasePropArt
 
                 c.Rect(8, h - 4, 10, 4, wood);
                 break;
+            default:
+                PaintDecor(c, prop, w, h);
+                break;
         }
     }
 

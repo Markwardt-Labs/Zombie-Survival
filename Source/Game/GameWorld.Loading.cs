@@ -42,7 +42,7 @@ public partial class GameWorld
         cityTask = WorkerPool.Art.Run(() =>
         {
             CityMap generated = CityMap.Generate(seed, progress);
-            return (generated, EncounterPlanner.Plan(generated));
+            return (generated, generated.PlannedEncounters.ToList());
         });
         ArtLibrary.PrepareGround();
         ArtLibrary.PrepareSurvivor(session.Look, WeaponStyle.None);

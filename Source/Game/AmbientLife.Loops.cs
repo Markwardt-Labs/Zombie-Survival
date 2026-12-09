@@ -24,7 +24,7 @@ public sealed partial class AmbientLife
     {
         foreach (LoopNode node in loopNodes.Values)
         {
-            node.Step(time, cameraX, counter, night);
+            node.Step(WeatherRules.WindMoves(node.Loop.Kind) ? windTime : time, cameraX, counter, night);
         }
     }
 }

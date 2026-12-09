@@ -97,6 +97,15 @@ public static class BaseLayoutPlan
             Place("capacity", new BaseSite(BaseProp.Bedroll, BaseArea.Barracks, i % 2), i);
         }
 
+        // Small decoration of the built projects goes after every project prop and before the day dressing, so it never moves either and is dropped quietly when the room is full.
+        foreach (BaseProject project in BaseProjects.All.Where(p => built.Contains(p.Id)))
+        {
+            foreach (BaseSite site in BaseCatalog.DecorOf(project.Id))
+            {
+                Place($"decor:{project.Id}", site, 0, false);
+            }
+        }
+
         // The dressing of the day goes last, so it never moves a project prop: a laid table, a grave marker with candles, bunting.
         switch (day)
         {
@@ -117,7 +126,7 @@ public static class BaseLayoutPlan
 
         return new BaseLayout(spots, skipped);
 
-        void Place(string project, BaseSite site, int copy)
+        void Place(string project, BaseSite site, int copy, bool report = true)
         {
             index++;
             SeededRandom random = SeededRandom.From(seed, 4417, index);
@@ -129,7 +138,10 @@ public static class BaseLayoutPlan
                 }
             }
 
-            skipped.Add((project, site.Prop));
+            if (report)
+            {
+                skipped.Add((project, site.Prop));
+            }
         }
     }
 

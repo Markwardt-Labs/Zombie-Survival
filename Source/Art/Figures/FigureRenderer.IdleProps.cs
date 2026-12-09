@@ -4,7 +4,7 @@ internal sealed partial class FigureRenderer
 {
     private static readonly Color[] blankets = [new(0.55f, 0.2f, 0.2f), new(0.25f, 0.4f, 0.55f), new(0.4f, 0.5f, 0.3f), new(0.6f, 0.5f, 0.28f), new(0.4f, 0.32f, 0.45f)];
 
-    /// <summary>Paints what a calm idle pose holds: a book, a writing board or the blanket over a sleeper.</summary>
+    /// <summary>Paints what a calm idle pose holds: a book, a writing board, the blanket over a sleeper or a stirring ladle.</summary>
     private void DrawIdleProp(FigureBuffer b, FigurePose pose, FigureLayout l)
     {
         if (pose.Prop == 0 || zombie)
@@ -48,6 +48,17 @@ internal sealed partial class FigureRenderer
                     float top = l.Hip.Y - 5f;
                     b.Begin();
                     b.Polygon([new Vector2(left, top + 2f), new Vector2(left + 8f, top), new Vector2(right - 6f, top - 1f), new Vector2(right, top + 1f), new Vector2(right, 62f), new Vector2(left, 62f)], (x, y) => y < top + 2f ? blanket.Lightened(0.2f) : (x + (y / 3)) % 5 == 0 ? blanket.Darkened(0.18f) : blanket);
+                    b.End(0.3f);
+                    break;
+                }
+
+            case 5:
+                {
+                    Vector2 c = l.HandN + new Vector2(1f, 0f);
+                    Color haft = new(0.55f, 0.38f, 0.22f);
+                    b.Begin();
+                    b.Capsule(c + new Vector2(-1f, -2f), c + new Vector2(5f, 4.5f), 0.6f, 0.6f, (t, w) => w < 0f ? haft.Lightened(0.15f) : haft, false, false);
+                    b.Capsule(c + new Vector2(5.5f, 5f), c + new Vector2(7f, 6.5f), 1.6f, 1.6f, (t, w) => new Color(0.42f, 0.44f, 0.5f), true, true);
                     b.End(0.3f);
                     break;
                 }

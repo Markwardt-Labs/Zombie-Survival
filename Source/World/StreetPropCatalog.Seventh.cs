@@ -15,7 +15,7 @@ public static partial class StreetPropCatalog
         [
             New("subway_entrance", 60, 56, 58, 10),
             New("steam_stack", 22, 68, 18, 6),
-            New("planter_trees", 84, 50, 80, 10),
+            New("planter_trees", 84, 50, 80, 10, any: true),
             New("stock_ticker", 30, 66, 16, 6),
             New("limo_wreck", 130, 40, 128, 18, road: true),
             New("bike_rack_full", 56, 26, 56, 6),

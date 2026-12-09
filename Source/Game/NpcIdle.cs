@@ -1,13 +1,55 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Gives a calm person of the world a changing idle: a pose from <see cref="NpcIdleRules"/> painted as a few frames, or a short pace. It never moves the person (only the figure, within <see cref="NpcIdleRules.PaceRange"/>) and drops everything the moment someone talks to them, a player comes up or a zombie is near.</summary>
-public sealed class NpcIdle(GameWorld world, ActorSprite sprite, SurvivorLook look, int key, int zone, Vector2 post, NpcIdleContext context)
+/// <summary>Gives a calm person of the world a changing idle: a pose from <see cref="NpcIdleRules"/> painted as a few frames, or a short pace. It never moves the person (only the figure, within <see cref="NpcIdleRules.PaceRange"/> or onto the bed beside the post) and drops everything the moment someone talks to them, a player comes up or a zombie is near. The slots run on the day clock every peer shares.</summary>
+public sealed class NpcIdle
 {
+    private readonly GameWorld world;
+
+    private readonly ActorSprite sprite;
+
+    private readonly SurvivorLook look;
+
+    private readonly int key;
+
+    private readonly int zone;
+
+    private readonly Vector2 post;
+
+    private readonly NpcIdleContext context;
+
+    private readonly (Vector2 Foot, string Id)? bed;
+
+    private readonly int wall;
+
     private float checkTimer;
 
     private bool stirred;
 
-    private bool paceHeld;
+    private bool offsetHeld;
+
+    private PointLight2D? glow;
+
+    /// <summary>Creates the idle of one person; the bed and the wall beside the post are found in the room of the zone.</summary>
+    public NpcIdle(GameWorld world, ActorSprite sprite, SurvivorLook look, int key, int zone, Vector2 post, NpcIdleContext context)
+    {
+        this.world = world;
+        this.sprite = sprite;
+        this.look = look;
+        this.key = key;
+        this.zone = zone;
+        this.post = post;
+        ZoneInfo info = world.City.Zones[zone];
+        if (context.Indoors)
+        {
+            bed = NpcIdleRules.FindBed(info.Props.Select(p => (p.Def.Id, p.X, p.FootY)), post);
+            wall = NpcIdleRules.WallSide(post.X, info.Floor.Position.X, info.Floor.End.X);
+        }
+
+        this.context = context with { Bed = context.Indoors && bed != null, Wall = context.Indoors && wall != 0 };
+    }
+
+    /// <summary>Gets or sets a pose to hold whatever the rules say, for automated runs; null leaves the choice to the rules.</summary>
+    public NpcIdlePose? Forced { get; set; }
 
     /// <summary>Gets the pose shown now, <see cref="NpcIdlePose.None"/> for the plain idle.</summary>
     public NpcIdlePose Current { get; private set; }
@@ -36,15 +78,19 @@ public sealed class NpcIdle(GameWorld world, ActorSprite sprite, SurvivorLook lo
                 return;
             }
 
-            Apply(NpcIdleRules.Pick(key, Time.GetTicksMsec() / 1000.0, world.BaseHour, context));
+            Apply(Forced ?? NpcIdleRules.Pick(key, NpcIdleRules.ClockSeconds(world.BaseHour), world.BaseHour, context));
         }
 
         if (Current == NpcIdlePose.Pace)
         {
-            (float offset, bool right) = NpcIdleRules.Pace(key, Time.GetTicksMsec() / 1000.0);
+            (float offset, bool right) = NpcIdleRules.Pace(key, NpcIdleRules.ClockSeconds(world.BaseHour));
             sprite.Position = new Vector2(offset, 0f);
             sprite.Face(right);
-            paceHeld = true;
+            offsetHeld = true;
+        }
+        else if (Current == NpcIdlePose.Lean && wall != 0)
+        {
+            sprite.Face(wall < 0);
         }
     }
 
@@ -76,19 +122,46 @@ public sealed class NpcIdle(GameWorld world, ActorSprite sprite, SurvivorLook lo
 
         Current = pose;
         sprite.SetPose(frames, NpcIdleRules.Rate(pose));
+        SetBed(pose == NpcIdlePose.Sleep);
+    }
+
+    // A sleeper lies on the bed beside the post and keeps a faint night light, so the figure shows in a dark room.
+    private void SetBed(bool sleeping)
+    {
+        if (sleeping && bed is { } at)
+        {
+            sprite.Position = new Vector2(at.Foot.X - post.X, at.Foot.Y - post.Y - NpcIdleRules.BedLift(at.Id));
+            offsetHeld = true;
+        }
+        else if (offsetHeld && Current != NpcIdlePose.Pace)
+        {
+            sprite.Position = Vector2.Zero;
+            offsetHeld = false;
+        }
+
+        if (sleeping && glow == null)
+        {
+            glow = new PointLight2D { Texture = LightTextures.Radial, TextureScale = 0.55f, Color = new Color(1f, 0.74f, 0.45f), Energy = 0.45f, Position = new Vector2(0f, -8f) };
+            sprite.AddChild(glow);
+        }
+
+        if (glow != null)
+        {
+            glow.Enabled = sleeping;
+        }
     }
 
     private void Stop()
     {
-        if (Current == NpcIdlePose.None && !paceHeld && !sprite.Posing)
+        if (Current == NpcIdlePose.None && !offsetHeld && !sprite.Posing)
         {
             return;
         }
 
-        if (paceHeld)
+        if (offsetHeld)
         {
             sprite.Position = Vector2.Zero;
-            paceHeld = false;
+            offsetHeld = false;
         }
 
         if (Current == NpcIdlePose.Pace)
@@ -98,5 +171,9 @@ public sealed class NpcIdle(GameWorld world, ActorSprite sprite, SurvivorLook lo
 
         sprite.SetPose(null);
         Current = NpcIdlePose.None;
+        if (glow != null)
+        {
+            glow.Enabled = false;
+        }
     }
 }

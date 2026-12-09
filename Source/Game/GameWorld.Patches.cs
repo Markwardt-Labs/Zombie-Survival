@@ -19,6 +19,7 @@ public sealed partial class GameWorld
         if (fire)
         {
             BroadcastSound("glassbreak", zone, point);
+            BroadcastFx(zone, point + new Vector2(0f, -20f), FxKind.Shards);
         }
         if (fire)
         {

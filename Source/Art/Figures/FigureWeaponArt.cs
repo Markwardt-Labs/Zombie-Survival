@@ -91,6 +91,17 @@ internal static partial class FigureWeaponArt
                     break;
                 }
 
+            case FigureWeapon.Crowbar when look is not null && (look.Parts & WeaponParts.ClawHead) != 0:
+                {
+                    Color haft = Handle(wood);
+                    Color iron = Head(steel, 0f);
+                    Strip(-5f, 15.5f, 1.05f, 1.05f, (t, w) => t < 0.3f ? haft.Darkened(0.35f) : w < -0.3f ? haft.Lightened(0.15f) : haft, true);
+                    b.Capsule(P(17f, -2.1f), P(17f, 3.2f), 1.75f * scale * g, 1.75f * scale * g, (t, w) => t > 0.7f ? iron.Lightened(0.35f) : w < -0.3f ? iron.Lightened(0.18f) : iron.Darkened(0.12f), false, true);
+                    Vector2 clawRoot = P(17f, -2.1f);
+                    b.Capsule(clawRoot, clawRoot + (((axis * MathF.Cos(2.5f)) + (perp * -MathF.Sin(2.5f))) * 4.2f * scale), 1.1f * scale * g, 0.5f * scale * g, (t, w) => iron, false, true);
+                    break;
+                }
+
             case FigureWeapon.Crowbar:
                 {
                     Color iron = Head(darkSteel.Lightened(0.05f), 0f);
@@ -241,9 +252,49 @@ internal static partial class FigureWeaponArt
             }
         }
 
+        DecorateMods(b, f, parts, bare, grip);
         if (look.Unique is { } named)
         {
             DecorateNamed(b, weapon, f, look, named);
+        }
+    }
+
+    /// <summary>Paints what the bench mods add to a melee weapon: a whetted edge, a lead weight, riveted straps and studs through the grip.</summary>
+    private static void DecorateMods(FigureBuffer b, Frame f, WeaponParts parts, float bare, float grip)
+    {
+        float scale = f.Scale;
+        float g = f.Girth;
+        Vector2 P(float s, float p = 0f) => f.P(s, p);
+        Color strap = new(0.78f, 0.8f, 0.84f);
+        if ((parts & WeaponParts.Sharpened) != 0)
+        {
+            b.Capsule(P(bare * 0.42f, 0.1f), P(bare - 0.8f, 0.1f), 0.38f * scale, 0.3f * scale, (t, w) => new Color(0.96f, 0.98f, 1f), false, true);
+            b.Capsule(P(bare * 0.42f, -0.6f), P(bare * 0.5f, -0.6f), 0.25f * scale, 0.25f * scale, (t, w) => new Color(0.4f, 0.42f, 0.48f), true, true);
+        }
+
+        if ((parts & WeaponParts.Weighted) != 0)
+        {
+            b.Capsule(P(bare - 6.4f), P(bare - 3.2f), 2.1f * scale * g, 2.1f * scale * g, (t, w) => w < -0.3f ? new Color(0.5f, 0.52f, 0.58f) : w > 0.35f ? new Color(0.16f, 0.17f, 0.2f) : new Color(0.3f, 0.32f, 0.36f), true, false);
+            b.Capsule(P(bare - 6.6f), P(bare - 6.6f), 2.3f * scale * g, 2.3f * scale * g, (t, w) => new Color(0.18f, 0.16f, 0.15f), false, false);
+        }
+
+        if ((parts & WeaponParts.Reinforced) != 0)
+        {
+            foreach (float s in new[] { -1.6f, bare * 0.5f, bare - 1.4f })
+            {
+                b.Capsule(P(s - 0.5f), P(s + 0.5f), (grip + 0.5f) * scale * g, (grip + 0.5f) * scale * g, (t, w) => w > 0.3f ? strap.Darkened(0.28f) : strap, true, false);
+                b.Capsule(P(s, -grip - 0.4f), P(s, -grip - 0.4f), 0.32f * scale, 0.32f * scale, (t, w) => new Color(0.2f, 0.2f, 0.24f));
+            }
+        }
+
+        if ((parts & WeaponParts.GripStuds) != 0)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                float s = -3.6f + (i * 1.5f);
+                float side = i % 2 == 0 ? -1f : 1f;
+                b.Capsule(P(s, side * grip), P(s + 0.3f, side * (grip + 1.9f)), 0.5f * scale, 0.28f * scale, (t, w) => t > 0.55f ? steel.Lightened(0.4f) : darkSteel, false, true);
+            }
         }
     }
 

@@ -46,6 +46,16 @@ public sealed partial class SpecialActor : Node2D
         ZIndex = world.ActorLayer(plan.Zone, Position);
     }
 
+    /// <summary>Gets the calm idle pose the figure shows now, for checks.</summary>
+    public NpcIdlePose IdlePose => idle.Current;
+
+    /// <summary>Holds one idle pose whatever the rules say, or lets the rules choose again with null, for automated runs.</summary>
+    public void DebugForceIdle(NpcIdlePose? pose)
+        => idle.Forced = pose;
+
+    /// <summary>Gets how far the figure is drawn from the post of the person, for checks.</summary>
+    public Vector2 FigureOffset => sprite.Position;
+
     /// <summary>Gets the plan of the extra resident this figure is, or null for the keeper.</summary>
     public HandPlan? Hand { get; }
 
@@ -86,7 +96,7 @@ public sealed partial class SpecialActor : Node2D
         if (checkTimer <= 0f)
         {
             checkTimer = 0.35f;
-            if (world.Local.Zone == Plan.Zone && world.Local.Position.DistanceTo(Position) < 200f)
+            if (world.Local.Zone == Plan.Zone && world.Local.Position.DistanceTo(Position) < 200f && idle.Current != NpcIdlePose.Lean)
             {
                 sprite.Face(world.Local.Position.X >= Position.X);
             }

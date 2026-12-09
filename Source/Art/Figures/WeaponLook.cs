@@ -36,10 +36,28 @@ public enum WeaponParts
 
     /// <summary>A revolver cylinder.</summary>
     Cylinder = 512,
+
+    /// <summary>A whetted bright edge, from the sharpened mod.</summary>
+    Sharpened = 1024,
+
+    /// <summary>A lead weight bound to the head, from the weighted mod.</summary>
+    Weighted = 2048,
+
+    /// <summary>Riveted steel straps on the grip and head, from the reinforced mod.</summary>
+    Reinforced = 4096,
+
+    /// <summary>Studs through the grip, from the spiked grip mod.</summary>
+    GripStuds = 8192,
+
+    /// <summary>A brass collar bolted on at the bench, which marks a scope, a suppressor or a magazine as fitted even on a gun that has one already.</summary>
+    Fitted = 16384,
+
+    /// <summary>A claw hammer head on a short haft instead of the crowbar shape.</summary>
+    ClawHead = 32768,
 }
 
 /// <summary>How one weapon item looks in the hand: colours, proportions and extra pieces, worked out from the item alone so every peer paints the same.</summary>
-/// <param name="Code">The number of the item among all weapons, which is what travels over the network.</param>
+/// <param name="Code">The number of the item among all weapons with the mod mask above bit 16 (see <see cref="ModLook"/>), which is what travels over the network.</param>
 /// <param name="Style">The painted weapon style.</param>
 /// <param name="Length">The scale of the weapon along its axis, from the grip out.</param>
 /// <param name="Girth">The scale across the weapon.</param>

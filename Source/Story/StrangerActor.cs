@@ -77,7 +77,7 @@ public sealed partial class StrangerActor : Node2D
         if (checkTimer <= 0f)
         {
             checkTimer = 0.4f;
-            if (world.Local.Zone == Spot.Zone && world.Local.Position.DistanceTo(Position) < 160f)
+            if (world.Local.Zone == Spot.Zone && world.Local.Position.DistanceTo(Position) < 160f && idle.Current != NpcIdlePose.Lean)
             {
                 sprite.Face(world.Local.Position.X >= Position.X);
             }

@@ -16,7 +16,26 @@ public static class AccentPlan
     public static readonly float AccentMax = 38f;
 
     /// <summary>Returns the footstep sound for the ground of a place: grass in yards and the suburbs, wood in rooms, metal on roofs and in the subway, water in the sewers and concrete elsewhere.</summary>
-    public static string Step(ZoneKind kind, AccessType access, District district, RoomType? room = null)
+    public static string Step(ZoneKind kind, AccessType access, District district, RoomType? room = null, WorldEventKind weather = WorldEventKind.None)
+        => Surface(kind, weather, StepGround(kind, access, district, room));
+
+    /// <summary>Lets the weather change the ground under the foot outdoors: snow crunches in a cold snap and rain wets concrete, gravel and sand, while grass, wood and metal keep their own sound.</summary>
+    public static string Surface(ZoneKind kind, WorldEventKind weather, string ground)
+    {
+        if (kind is not (ZoneKind.Street or ZoneKind.Yard or ZoneKind.Roof))
+        {
+            return ground;
+        }
+
+        if (weather == WorldEventKind.ColdSnap)
+        {
+            return "step_snow";
+        }
+
+        return WorldEventPlan.Rains(weather) && ground is "step_concrete" or "step_gravel" or "step_sand" ? "step_wet" : ground;
+    }
+
+    private static string StepGround(ZoneKind kind, AccessType access, District district, RoomType? room)
         => kind switch
         {
             ZoneKind.Room => room switch
@@ -98,6 +117,30 @@ public static class AccentPlan
         }
 
         return options.Count == 0 ? null : options[Math.Clamp((int)(roll * options.Count), 0, options.Count - 1)];
+    }
+
+    /// <summary>Returns the accent the weather adds outdoors (or the sound of hail on a roof indoors), or null for none; callers use it before <see cref="Accent"/>, and a roll above 0.55 leaves the normal accents their turn so the weather does not fill every gap.</summary>
+    public static string? WeatherAccent(WorldEventKind weather, ZoneKind kind, District district, float hour, float roll)
+    {
+        bool outdoors = kind is ZoneKind.Street or ZoneKind.Yard or ZoneKind.Roof;
+        if (roll > 0.55f || !(outdoors || (kind == ZoneKind.Room && weather == WorldEventKind.Hail)))
+        {
+            return null;
+        }
+
+        bool day = hour is >= 7f and < 19f;
+        float pick = roll / 0.55f;
+        return weather switch
+        {
+            WorldEventKind.Hail => "hailpatter",
+            WorldEventKind.Heatwave => day ? "cicadas" : "crickets",
+            WorldEventKind.ColdSnap => pick < 0.6f ? "icecreak" : "gust",
+            WorldEventKind.DustStorm => pick < 0.7f ? "dustwhisper" : "gust",
+            WorldEventKind.Windstorm => pick < 0.4f ? "banner_flap" : pick < 0.7f ? "creak_a" : "clank",
+            WorldEventKind.Fog => district == District.Waterfront ? "foghorn" : pick < 0.5f ? "drip" : "dog_far",
+            WorldEventKind.SmokePall => pick < 0.5f ? "cough" : "siren_far",
+            _ => null,
+        };
     }
 
     /// <summary>Returns how loud an accent plays in a place, quieter when indoors and under the ground.</summary>

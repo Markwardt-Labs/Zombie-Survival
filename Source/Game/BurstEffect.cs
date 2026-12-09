@@ -1,15 +1,25 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>A short burst of square particles that flies out and falls.</summary>
+/// <summary>A short burst of square particles that flies out and falls. Blood droplets are physical: they fall until they reach the ground under the wound, then lie there as small flat stains that dry, fade and are counted so only <see cref="BloodStainRules.MaxStains"/> bursts keep theirs.</summary>
 public sealed partial class BurstEffect : Node2D
 {
-    private readonly List<(Vector2 Position, Vector2 Velocity, float Size)> particles = [];
+    private static readonly List<BurstEffect> stained = [];
+
+    private readonly List<Drop> particles = [];
 
     private readonly Color color;
 
     private readonly Color accent;
 
+    private readonly bool blood;
+
+    private readonly bool shards;
+
     private float age;
+
+    private float stainAge;
+
+    private bool settled;
 
     private readonly float life;
 
@@ -17,10 +27,13 @@ public sealed partial class BurstEffect : Node2D
 
     public BurstEffect(FxKind kind, SeededRandom random)
     {
+        blood = kind == FxKind.Blood;
+        shards = kind == FxKind.Shards;
         gravity = kind == FxKind.Puff ? 28f : 260f;
         (color, accent, int count, float speed, life) = kind switch
         {
             FxKind.Puff => (new Color(0.62f, 0.59f, 0.54f, 0.7f), new Color(0.46f, 0.43f, 0.4f, 0.6f), 4, 16f, 0.45f),
+            FxKind.Shards => (new Color(0.8f, 0.92f, 0.96f, 0.9f), new Color(0.55f, 0.72f, 0.8f, 0.8f), 11, 70f, 2.4f),
             FxKind.Blood => (new Color(0.62f, 0.08f, 0.08f), new Color(0.38f, 0.04f, 0.06f), 9, 70f, 0.5f),
             FxKind.Wood => (new Color(0.55f, 0.38f, 0.2f), new Color(0.35f, 0.22f, 0.12f), 10, 80f, 0.55f),
             FxKind.Dust => (new Color(0.6f, 0.58f, 0.54f), new Color(0.4f, 0.38f, 0.36f), 12, 50f, 0.7f),
@@ -31,22 +44,94 @@ public sealed partial class BurstEffect : Node2D
         {
             float angle = random.Range(-Mathf.Pi, 0f);
             float power = random.Range(0.3f, 1f) * speed;
-            particles.Add((Vector2.Zero, new Vector2(MathF.Cos(angle) * power, MathF.Sin(angle) * power - 20), random.Chance(0.4f) ? 2 : 1));
+            particles.Add(new Drop(Vector2.Zero, new Vector2(MathF.Cos(angle) * power, MathF.Sin(angle) * power - 20), random.Chance(0.4f) ? 2 : 1, BloodStainRules.GroundDepth + random.Range(-3f, 4f)));
         }
 
         ZIndex = 20;
     }
 
+    /// <summary>Gets how many blood bursts keep stains on the ground now.</summary>
+    public static int StainedCount => stained.Count;
+
+    /// <summary>Returns whether a settled blood stain lies within a few pixels of a floor point of the zone a view shows; boots that step there carry blood.</summary>
+    public static bool StainNear(Node2D zoneHolder, Vector2 point)
+    {
+        foreach (BurstEffect burst in stained)
+        {
+            if (!IsInstanceValid(burst) || burst.GetParent() != zoneHolder)
+            {
+                continue;
+            }
+
+            foreach (Drop drop in burst.particles)
+            {
+                Vector2 at = burst.Position + drop.Position;
+                if (Math.Abs(at.X - point.X) <= 7f && Math.Abs(at.Y - point.Y) <= 5f)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>Gets whether this burst has settled into stains.</summary>
+    public bool Settled => settled;
+
+    public override void _ExitTree()
+        => stained.Remove(this);
+
     public override void _Process(double delta)
     {
         float dt = (float)delta;
+        if (settled)
+        {
+            stainAge += dt;
+            float alpha = BloodStainRules.Alpha(stainAge);
+            if (alpha <= 0f)
+            {
+                QueueFree();
+                return;
+            }
+
+            float dry = BloodStainRules.Dryness(stainAge);
+            Modulate = new Color(1f - (0.25f * dry), 1f - (0.1f * dry), 1f - (0.1f * dry), alpha);
+            return;
+        }
+
         age += dt;
+        bool flying = false;
         for (int i = 0; i < particles.Count; i++)
         {
-            (Vector2 position, Vector2 velocity, float size) = particles[i];
+            Drop drop = particles[i];
+            if (drop.Landed)
+            {
+                continue;
+            }
+
+            Vector2 velocity = drop.Velocity;
             velocity.Y += gravity * dt;
-            position += velocity * dt;
-            particles[i] = (position, velocity, size);
+            Vector2 position = drop.Position + (velocity * dt);
+            if ((blood || shards) && BloodStainRules.Landed(position.Y, drop.Ground) && velocity.Y > 0f)
+            {
+                particles[i] = drop with { Position = new Vector2(position.X, drop.Ground), Velocity = Vector2.Zero, Landed = true };
+                continue;
+            }
+
+            flying = true;
+            particles[i] = drop with { Position = position, Velocity = velocity };
+        }
+
+        if (blood)
+        {
+            if (!flying || age > 2f)
+            {
+                Settle();
+            }
+
+            QueueRedraw();
+            return;
         }
 
         if (age > life)
@@ -55,7 +140,8 @@ public sealed partial class BurstEffect : Node2D
             return;
         }
 
-        Modulate = new Color(1f, 1f, 1f, Math.Clamp((life - age) / (life * 0.4f), 0f, 1f));
+        // Shards fade only in the last third of their life, so they lie on the floor a while.
+        Modulate = new Color(1f, 1f, 1f, Math.Clamp((life - age) / (life * (shards ? 0.35f : 0.4f)), 0f, 1f));
         QueueRedraw();
     }
 
@@ -63,8 +149,48 @@ public sealed partial class BurstEffect : Node2D
     {
         for (int i = 0; i < particles.Count; i++)
         {
-            (Vector2 position, _, float size) = particles[i];
-            DrawRect(new Rect2(MathF.Round(position.X), MathF.Round(position.Y), size, size), i % 2 == 0 ? color : accent);
+            Drop drop = particles[i];
+            Color paint = i % 2 == 0 ? color : accent;
+            if (drop.Landed)
+            {
+                DrawRect(new Rect2(MathF.Round(drop.Position.X), MathF.Round(drop.Position.Y), shards ? 2 : BloodStainRules.StainWidth((int)drop.Size), 1), paint);
+            }
+            else
+            {
+                DrawRect(new Rect2(MathF.Round(drop.Position.X), MathF.Round(drop.Position.Y), drop.Size, drop.Size), paint);
+            }
         }
+    }
+
+    private void Settle()
+    {
+        settled = true;
+        for (int i = 0; i < particles.Count; i++)
+        {
+            if (!particles[i].Landed)
+            {
+                particles[i] = particles[i] with { Position = new Vector2(particles[i].Position.X, particles[i].Ground), Velocity = Vector2.Zero, Landed = true };
+            }
+        }
+
+        // Under the figures: a stain is part of the ground.
+        ZIndex = -1;
+        stained.Add(this);
+        while (stained.Count > BloodStainRules.MaxStains)
+        {
+            BurstEffect oldest = stained[0];
+            stained.RemoveAt(0);
+            if (IsInstanceValid(oldest))
+            {
+                oldest.QueueFree();
+            }
+        }
+
+        QueueRedraw();
+    }
+
+    private readonly record struct Drop(Vector2 Position, Vector2 Velocity, float Size, float Ground)
+    {
+        public bool Landed { get; init; }
     }
 }

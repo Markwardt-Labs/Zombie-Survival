@@ -124,6 +124,24 @@ public enum WorldSceneKind : byte
 
     /// <summary>A street lamp flickering with moths.</summary>
     LampBuzz,
+
+    /// <summary>A searchlight on a roof sweeping its beam over the street.</summary>
+    SearchBeam,
+
+    /// <summary>A quarantine loudspeaker horn on a wall crackling.</summary>
+    TannoyHorn,
+
+    /// <summary>A column of smoke from a burn pit behind the roofs.</summary>
+    PyrePlume,
+
+    /// <summary>A small drone crossing the sky with a blinking light.</summary>
+    DroneFlyby,
+
+    /// <summary>A transformer on a pole throwing sparks.</summary>
+    SparkPole,
+
+    /// <summary>A boarded door that shakes under pounding from inside.</summary>
+    PoundedDoor,
 }
 
 /// <summary>Where on the street a scene hangs.</summary>
@@ -192,6 +210,12 @@ public static class WorldSceneRules
             WorldEventKind.TarpFlap => WorldSceneKind.TarpFlap,
             WorldEventKind.BarrelFlare => WorldSceneKind.BarrelFlare,
             WorldEventKind.LampBuzz => WorldSceneKind.LampBuzz,
+            WorldEventKind.SearchlightSweep => WorldSceneKind.SearchBeam,
+            WorldEventKind.TannoyCrackle => WorldSceneKind.TannoyHorn,
+            WorldEventKind.PyreSmoke => WorldSceneKind.PyrePlume,
+            WorldEventKind.DroneBuzz => WorldSceneKind.DroneFlyby,
+            WorldEventKind.TransformerSpark => WorldSceneKind.SparkPole,
+            WorldEventKind.DoorPounding => WorldSceneKind.PoundedDoor,
             _ => WorldSceneKind.None,
         };
 
@@ -199,9 +223,9 @@ public static class WorldSceneRules
     public static SceneAnchor AnchorOf(WorldSceneKind kind)
         => kind switch
         {
-            WorldSceneKind.PackDrop or WorldSceneKind.Crackers or WorldSceneKind.ScaffoldDust or WorldSceneKind.CartRattle or WorldSceneKind.Crows or WorldSceneKind.AmbushDust or WorldSceneKind.TheftCrates or WorldSceneKind.LootBag or WorldSceneKind.BottleRoll or WorldSceneKind.ManholeSteam or WorldSceneKind.BarrelFlare or WorldSceneKind.LampBuzz => SceneAnchor.Lane,
-            WorldSceneKind.ChurchBell or WorldSceneKind.Generator or WorldSceneKind.RubbleHeap or WorldSceneKind.ShutterDrop or WorldSceneKind.GlassShards or WorldSceneKind.PipeSpray or WorldSceneKind.HymnNotes or WorldSceneKind.RadioGlow or WorldSceneKind.BuoySwing or WorldSceneKind.GateShake or WorldSceneKind.FiddleNotes or WorldSceneKind.TowerSway or WorldSceneKind.SchoolBell or WorldSceneKind.CanSway or WorldSceneKind.DogFlock or WorldSceneKind.KettleSteam or WorldSceneKind.ClockFace or WorldSceneKind.TarpFlap => SceneAnchor.Facade,
-            WorldSceneKind.SirenLamp or WorldSceneKind.WhistleSteam or WorldSceneKind.RoofDust or WorldSceneKind.ChimneyDust or WorldSceneKind.WingFlap or WorldSceneKind.OwlRoof or WorldSceneKind.HornLamp or WorldSceneKind.VaneSpin => SceneAnchor.Roof,
+            WorldSceneKind.PackDrop or WorldSceneKind.Crackers or WorldSceneKind.ScaffoldDust or WorldSceneKind.CartRattle or WorldSceneKind.Crows or WorldSceneKind.AmbushDust or WorldSceneKind.TheftCrates or WorldSceneKind.LootBag or WorldSceneKind.BottleRoll or WorldSceneKind.ManholeSteam or WorldSceneKind.BarrelFlare or WorldSceneKind.LampBuzz or WorldSceneKind.SparkPole => SceneAnchor.Lane,
+            WorldSceneKind.ChurchBell or WorldSceneKind.Generator or WorldSceneKind.RubbleHeap or WorldSceneKind.ShutterDrop or WorldSceneKind.GlassShards or WorldSceneKind.PipeSpray or WorldSceneKind.HymnNotes or WorldSceneKind.RadioGlow or WorldSceneKind.BuoySwing or WorldSceneKind.GateShake or WorldSceneKind.FiddleNotes or WorldSceneKind.TowerSway or WorldSceneKind.SchoolBell or WorldSceneKind.CanSway or WorldSceneKind.DogFlock or WorldSceneKind.KettleSteam or WorldSceneKind.ClockFace or WorldSceneKind.TarpFlap or WorldSceneKind.TannoyHorn or WorldSceneKind.PoundedDoor => SceneAnchor.Facade,
+            WorldSceneKind.SirenLamp or WorldSceneKind.WhistleSteam or WorldSceneKind.RoofDust or WorldSceneKind.ChimneyDust or WorldSceneKind.WingFlap or WorldSceneKind.OwlRoof or WorldSceneKind.HornLamp or WorldSceneKind.VaneSpin or WorldSceneKind.SearchBeam or WorldSceneKind.PyrePlume => SceneAnchor.Roof,
             _ => SceneAnchor.Sky,
         };
 
@@ -227,6 +251,9 @@ public static class WorldSceneRules
             WorldSceneKind.LootBag => 1.2f,
             WorldSceneKind.TheftCrates => 240f,
             WorldSceneKind.RubbleHeap => 600f,
+            WorldSceneKind.SearchBeam => 14f,
+            WorldSceneKind.PyrePlume => 20f,
+            WorldSceneKind.DroneFlyby or WorldSceneKind.PoundedDoor => 10f,
             WorldSceneKind.PackDrop or WorldSceneKind.ShutterDrop or WorldSceneKind.DogFlock => 12f,
             WorldSceneKind.SirenLamp or WorldSceneKind.HymnNotes or WorldSceneKind.RadioGlow or WorldSceneKind.FiddleNotes or WorldSceneKind.HornLamp or WorldSceneKind.KettleSteam or WorldSceneKind.ClockFace or WorldSceneKind.LampBuzz => 14f,
             _ => 8f,
@@ -234,7 +261,7 @@ public static class WorldSceneRules
 
     /// <summary>Returns whether a scene is a flashing or glowing light, which also shows at the edge of the screen when it is out of sight.</summary>
     public static bool IsLight(WorldSceneKind kind)
-        => kind is WorldSceneKind.FlareArc or WorldSceneKind.TrainGlow or WorldSceneKind.SirenLamp or WorldSceneKind.HornLamp or WorldSceneKind.BarrelFlare or WorldSceneKind.LampBuzz;
+        => kind is WorldSceneKind.FlareArc or WorldSceneKind.TrainGlow or WorldSceneKind.SirenLamp or WorldSceneKind.HornLamp or WorldSceneKind.BarrelFlare or WorldSceneKind.LampBuzz or WorldSceneKind.SearchBeam or WorldSceneKind.PyrePlume or WorldSceneKind.SparkPole;
 
     /// <summary>Returns whether the noise of an event repeats so its scene is renewed at each pulse instead of starting again.</summary>
     public static bool Renewed(WorldSceneKind kind)

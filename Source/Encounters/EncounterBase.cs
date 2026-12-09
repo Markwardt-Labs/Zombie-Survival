@@ -91,6 +91,10 @@ public abstract class EncounterBase : IEncounter
     {
     }
 
+    /// <summary>Returns a weight when every street prop the encounter stands on may stand in the district, and zero when one may not.</summary>
+    protected static float WhenAllowed(District district, float weight, params string[] props)
+        => props.All(p => StreetPropContext.Allows(p, district)) ? weight : 0f;
+
     /// <summary>Returns the random that rolls the rewards of an encounter, the same on every run.</summary>
     protected static SeededRandom Reward(EncounterPlan plan, int salt)
         => SeededRandom.From(plan.Seed, 961, salt);

@@ -187,6 +187,46 @@ internal static partial class FigureWeaponArt
             b.Capsule(P(3.6f, -2.9f), P(5f, -2.9f), 0.5f * scale, 0.5f * scale, (t, w) => brass.Lightened(0.2f), true, true);
         }
 
+        if ((parts & WeaponParts.LongMagazine) != 0 && weapon is FigureWeapon.Shotgun)
+        {
+            b.Capsule(P(4f, 1.9f), P(15f, 1.9f), 0.8f * scale, 0.8f * scale, (t, w) => w < -0.2f ? polymer.Lightened(0.3f) : polymer, true, true);
+        }
+
+        if ((parts & WeaponParts.LongMagazine) != 0 && weapon is FigureWeapon.Crossbow)
+        {
+            b.Capsule(P(0f, -3.2f), P(11f, -3.2f), 0.7f * scale, 0.7f * scale, (t, w) => new Color(0.84f, 0.86f, 0.9f), true, true);
+            b.Capsule(P(2f, 2.4f), P(2f, -3.2f), 0.4f * scale, 0.4f * scale, (t, w) => polymer.Lightened(0.15f), true, true);
+        }
+
+        if ((parts & WeaponParts.Reinforced) != 0)
+        {
+            Color strap = new(0.78f, 0.8f, 0.84f);
+            b.Capsule(P(-3.2f, -0.2f), P(-3.2f, 2.8f), 0.55f * scale, 0.55f * scale, (t, w) => strap, true, true);
+            b.Capsule(P(tip - 3.4f, -1.2f), P(tip - 3.4f, 1.2f), 0.55f * scale, 0.55f * scale, (t, w) => strap, true, true);
+        }
+
+        if ((parts & WeaponParts.Fitted) != 0)
+        {
+            // The brass of the bench: collars on the scope and the can, a band on the magazine.
+            float scopeY = weapon == FigureWeapon.Crossbow ? -2.6f : weapon == FigureWeapon.Rifle ? -3.3f : -3.8f;
+            if ((parts & WeaponParts.Scope) != 0)
+            {
+                b.Capsule(P(2.4f, scopeY), P(2.4f, scopeY), 1f * scale, 1f * scale, (t, w) => brass);
+                b.Capsule(P(6.8f, scopeY), P(6.8f, scopeY), 1f * scale, 1f * scale, (t, w) => brass);
+            }
+
+            if ((parts & WeaponParts.Suppressor) != 0 && weapon != FigureWeapon.Crossbow)
+            {
+                float y = weapon == FigureWeapon.Pistol ? -1.2f : 0f;
+                b.Capsule(P(tip + 1.6f, y - 1.2f), P(tip + 1.6f, y + 1.2f), 0.55f * scale, 0.55f * scale, (t, w) => brass, true, true);
+            }
+
+            if ((parts & WeaponParts.LongMagazine) != 0 && weapon is FigureWeapon.Pistol)
+            {
+                b.Capsule(P(-1.6f, 7.3f), P(1.7f, 7.3f), 0.5f * scale, 0.5f * scale, (t, w) => brass, true, true);
+            }
+        }
+
         if (look.Unique == "callowayrifle")
         {
             b.Capsule(P(2.4f, -3.3f), P(2.4f, -3.3f), 1.05f * scale, 1.05f * scale, (t, w) => brass);

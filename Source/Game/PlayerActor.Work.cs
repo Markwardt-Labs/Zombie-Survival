@@ -22,6 +22,35 @@ public sealed partial class PlayerActor
     /// <summary>Gets the tool the player holds for the work, or none.</summary>
     public CrewTool WorkTool => workLeft > 0f ? workTool : CrewTool.None;
 
+    /// <summary>Gets the work of the player as the one byte that peers receive: the tool in the low seven bits, the top bit set when the figure bends to the job, zero for no work.</summary>
+    public byte WorkWire => WorkTool == CrewTool.None ? (byte)0 : (byte)((int)WorkTool | (workBends ? 0x80 : 0));
+
+    /// <summary>Follows the work of a remote player from the byte of <see cref="WorkWire"/>: starts the tool when it appears, keeps it while the byte keeps coming and lets it go a moment after it stops.</summary>
+    public void SyncWork(int wire)
+    {
+        CrewTool tool = (CrewTool)(wire & 0x7F);
+        if (IsLocal)
+        {
+            return;
+        }
+
+        if (tool == CrewTool.None || !Enum.IsDefined(tool))
+        {
+            workLeft = Math.Min(workLeft, 0.12f);
+            return;
+        }
+
+        if (workLeft <= 0f || workTool != tool)
+        {
+            StartWork(tool, 0.45f, (wire & 0x80) != 0);
+        }
+        else
+        {
+            workLeft = Math.Max(workLeft, 0.45f);
+            workBends = (wire & 0x80) != 0;
+        }
+    }
+
     /// <summary>Starts a short piece of work: the figure bends to the job with the tool in hand, and a hammer throws sparks at each blow.</summary>
     public void StartWork(CrewTool tool, float seconds, bool bends = true)
     {

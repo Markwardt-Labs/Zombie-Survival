@@ -1,0 +1,100 @@
+namespace Markwardt.ZombieSurvival;
+
+/// <summary>What the ground under a foot holds, so the foot leaves a print of it.</summary>
+public enum PrintSurface : byte
+{
+    /// <summary>Nothing worth a print.</summary>
+    None,
+
+    /// <summary>Snow of a cold snap: pressed, grey prints.</summary>
+    Snow,
+
+    /// <summary>Rain soaked earth: dark brown prints that dry slowly.</summary>
+    Mud,
+
+    /// <summary>Wet paving: dark prints that dry within seconds.</summary>
+    Wet,
+
+    /// <summary>A blood stain stepped in: red prints that fade over a few steps.</summary>
+    Blood,
+
+    /// <summary>Settled dust of a dust storm: pale prints.</summary>
+    Dust,
+}
+
+/// <summary>The pure rules of the footprints of the player: which surface a step lands on, the color and how long the print lasts, how many a trail keeps, and how a foot carries blood for a few steps. Prints are ground marks drawn flat on the floor, never a glow.</summary>
+public static class FootprintRules
+{
+    /// <summary>The most prints a trail keeps; the oldest goes first.</summary>
+    public static readonly int MaxPrints = 28;
+
+    /// <summary>The steps a foot keeps leaving blood after stepping in a stain.</summary>
+    public static readonly int BloodSteps = 6;
+
+    /// <summary>Returns the surface of a step. Blood on the boots wins anywhere; outdoors the weather decides: snow in a cold snap, mud or wet paving in rain (earth districts get mud) and dust in a dust storm. Indoors without blood a step leaves nothing.</summary>
+    public static PrintSurface Choose(bool outdoors, WorldEventKind weather, District district, int bloodLeft)
+    {
+        if (bloodLeft > 0)
+        {
+            return PrintSurface.Blood;
+        }
+
+        if (!outdoors)
+        {
+            return PrintSurface.None;
+        }
+
+        if (weather == WorldEventKind.ColdSnap)
+        {
+            return PrintSurface.Snow;
+        }
+
+        if (WorldEventPlan.Rains(weather))
+        {
+            return district is District.Suburbs or District.Industrial or District.Waterfront or District.OldTown ? PrintSurface.Mud : PrintSurface.Wet;
+        }
+
+        return weather == WorldEventKind.DustStorm ? PrintSurface.Dust : PrintSurface.None;
+    }
+
+    /// <summary>Returns the blood left on the boots after a step: refilled to <see cref="BloodSteps"/> on a stain, one less on any other step.</summary>
+    public static int Carry(int bloodLeft, bool onStain)
+        => onStain ? BloodSteps : Math.Max(0, bloodLeft - 1);
+
+    /// <summary>Returns the seconds a print of a surface lasts.</summary>
+    public static float Life(PrintSurface surface)
+        => surface switch
+        {
+            PrintSurface.Snow => 24f,
+            PrintSurface.Mud => 30f,
+            PrintSurface.Wet => 7f,
+            PrintSurface.Blood => 20f,
+            PrintSurface.Dust => 12f,
+            _ => 0f,
+        };
+
+    /// <summary>Returns the color of a print of a surface.</summary>
+    public static Color ColorOf(PrintSurface surface)
+        => surface switch
+        {
+            PrintSurface.Snow => new Color(0.3f, 0.36f, 0.48f),
+            PrintSurface.Mud => new Color(0.16f, 0.09f, 0.05f),
+            PrintSurface.Wet => new Color(0.08f, 0.1f, 0.16f),
+            PrintSurface.Blood => new Color(0.5f, 0.05f, 0.06f),
+            PrintSurface.Dust => new Color(0.72f, 0.62f, 0.44f),
+            _ => Colors.Transparent,
+        };
+
+    /// <summary>Returns how opaque a print is at an age, from its strength down to nothing at the end of its life; a blood print starts lighter the further it is from the stain (<paramref name="bloodLeft"/> of <see cref="BloodSteps"/>).</summary>
+    public static float Alpha(PrintSurface surface, float age, int bloodLeft)
+    {
+        float life = Life(surface);
+        if (life <= 0f || age >= life)
+        {
+            return 0f;
+        }
+
+        float start = surface == PrintSurface.Blood ? 0.25f + (0.5f * Math.Clamp(bloodLeft / (float)BloodSteps, 0f, 1f)) : surface == PrintSurface.Wet ? 0.6f : 0.85f;
+        return start * (1f - (age / life));
+    }
+}

@@ -6,7 +6,10 @@ namespace Markwardt.ZombieSurvival;
 /// <param name="Craft">Whether they have a bench to hammer at.</param>
 /// <param name="Cook">Whether they have a pot to stir.</param>
 /// <param name="Clerk">Whether they have papers to write.</param>
-public readonly record struct NpcIdleContext(bool Indoors, bool Guard, bool Craft, bool Cook, bool Clerk);
+/// <param name="Bed">Whether a cot or bed stands beside their post to sleep on.</param>
+/// <param name="Wall">Whether a wall stands close enough to lean on.</param>
+/// <param name="Pace">Whether they may walk a short beat; waiting survivors and the crew of a base only take poses and stay on their post.</param>
+public readonly record struct NpcIdleContext(bool Indoors, bool Guard, bool Craft, bool Cook, bool Clerk, bool Bed = true, bool Wall = true, bool Pace = true);
 
 /// <summary>Picks the idle pose of a calm person from their key and the time, and says when they must drop it. Pure and the same for everyone who asks.</summary>
 public static class NpcIdleRules
@@ -23,6 +26,56 @@ public static class NpcIdleRules
     /// <summary>The distance at which a zombie makes a person drop the pose.</summary>
     public static readonly float ZombieDistance = 240f;
 
+    /// <summary>Returns the seconds the idle slots run on, taken from the hour of the day clock that every peer shares instead of the clock of the machine, so two peers see one person take one pose.</summary>
+    public static double ClockSeconds(float hour)
+        => hour / 24.0 * DayCycle.DayLength;
+
+    /// <summary>The farthest a bed may stand from the post of a sleeper sideways, in pixels.</summary>
+    public static readonly float BedReach = 90f;
+
+    /// <summary>The farthest a bed may stand behind the post of a sleeper, in pixels, so a bed against the back wall still serves.</summary>
+    public static readonly float BedDepth = 130f;
+
+    /// <summary>The farthest a wall may stand from a person who leans on it, in pixels.</summary>
+    public static readonly float WallReach = 36f;
+
+    /// <summary>The ids of the props a person can sleep on.</summary>
+    public static readonly string[] BedIds = ["cot", "folding_cot", "bedroll", "bed", "bunk_bed", "hospital_bed", "gurney"];
+
+    /// <summary>Returns where the sleeper of a post lies down: the nearest bed beside the post that is not in front of it (so the figure is drawn over the bed), or null when there is none, with the id of the bed.</summary>
+    public static (Vector2 Foot, string Id)? FindBed(IEnumerable<(string Id, float X, float FootY)> props, Vector2 post)
+    {
+        (Vector2, string)? best = null;
+        float bestDistance = float.MaxValue;
+        foreach ((string id, float x, float footY) in props)
+        {
+            float across = Math.Abs(x - post.X);
+            if (Array.IndexOf(BedIds, id) < 0 || across > BedReach || footY > post.Y + 4f || footY < post.Y - BedDepth || across >= bestDistance)
+            {
+                continue;
+            }
+
+            best = (new Vector2(x, footY), id);
+            bestDistance = across;
+        }
+
+        return best;
+    }
+
+    /// <summary>Returns how high the sleeping surface of a bed is above its foot, in pixels: a bedroll lies on the floor, a cot, a gurney and a bed a hand higher.</summary>
+    public static float BedLift(string id)
+        => id switch
+        {
+            "bedroll" => 3f,
+            "cot" or "folding_cot" => 11f,
+            "gurney" or "hospital_bed" => 14f,
+            _ => 15f,
+        };
+
+    /// <summary>Returns which side wall a person at x can lean on, minus one for the left and one for the right, or zero when neither is within <see cref="WallReach"/>.</summary>
+    public static int WallSide(float x, float floorLeft, float floorRight)
+        => x - floorLeft <= WallReach ? -1 : floorRight - x <= WallReach ? 1 : 0;
+
     /// <summary>Returns whether the hour is night, when people at home sleep.</summary>
     public static bool IsSleepHour(float hour)
         => hour >= 22f || hour < 5.5f;
@@ -30,14 +83,19 @@ public static class NpcIdleRules
     /// <summary>Returns the poses a person may take.</summary>
     public static IReadOnlyList<NpcIdlePose> Allowed(NpcIdleContext context)
     {
-        List<NpcIdlePose> list = [NpcIdlePose.Lean, NpcIdlePose.Stretch, NpcIdlePose.LookOut];
+        List<NpcIdlePose> list = [NpcIdlePose.Stretch, NpcIdlePose.LookOut];
+        if (context.Wall)
+        {
+            list.Add(NpcIdlePose.Lean);
+        }
+
         if (!context.Guard)
         {
             list.Add(NpcIdlePose.Sit);
-            list.Add(NpcIdlePose.Pace);
             list.Add(NpcIdlePose.Read);
         }
-        else
+
+        if (context.Pace)
         {
             list.Add(NpcIdlePose.Pace);
         }
@@ -63,10 +121,10 @@ public static class NpcIdleRules
         return list;
     }
 
-    /// <summary>Returns the pose of a person at a time in seconds and an hour of the day: a slot of fifteen to thirty five seconds is picked from the key, about two in five slots stay plain, and people at home sleep through the night.</summary>
+    /// <summary>Returns the pose of a person at a time in seconds and an hour of the day: a slot of fifteen to thirty five seconds is picked from the key, about two in five slots stay plain, and people at home sleep through the night when there is a bed beside them.</summary>
     public static NpcIdlePose Pick(int key, double seconds, float hour, NpcIdleContext context)
     {
-        if (context.Indoors && !context.Guard && IsSleepHour(hour))
+        if (context.Indoors && !context.Guard && context.Bed && IsSleepHour(hour))
         {
             return NpcIdlePose.Sleep;
         }

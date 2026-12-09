@@ -6,6 +6,8 @@ public sealed partial class GameWorld
 
     private float carAlarmPulse;
 
+    private int carAlarmBeat;
+
     private int carAlarmZone;
 
     private Vector2 carAlarmPoint;
@@ -46,7 +48,7 @@ public sealed partial class GameWorld
         }
 
         carAlarmPulse = WorldEventPlan.AlarmPulse;
-        BroadcastSound("alarm", carAlarmZone, carAlarmPoint);
+        BroadcastSound(carAlarmBeat++ % 3 == 2 ? "carhorn" : "alarm", carAlarmZone, carAlarmPoint);
         BroadcastFx(carAlarmZone, carAlarmPoint, FxKind.CarAlarm);
         LureZombies(carAlarmZone, carAlarmPoint, WorldEventPlan.AlarmRadius * WeatherRules.NoiseFactor(eventKind), carAlarmPoint, WorldEventPlan.AlarmPulse + 2f);
     }

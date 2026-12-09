@@ -45,7 +45,15 @@ public sealed partial class HudNoteView : PanelContainer
         title.ClipText = note.Caption != null;
         title.AutowrapMode = note.Caption != null ? TextServer.AutowrapMode.Off : TextServer.AutowrapMode.WordSmart;
         float width = HudNoteLayout.Width(interfaceWidth);
-        title.CustomMinimumSize = new Vector2(HudNoteLayout.NameWidth(width), 0);
+        float nameWidth = HudNoteLayout.NameWidth(width);
+        // A wrapping label reports a height of one pixel until it has been laid out, so its line is never drawn; give it the height its wrapped text needs.
+        float height = 0f;
+        if (note.Caption == null)
+        {
+            height = MathF.Ceiling(title.GetThemeFont("font").GetMultilineStringSize(note.Text, HorizontalAlignment.Left, nameWidth, title.GetThemeFontSize("font_size")).Y);
+        }
+
+        title.CustomMinimumSize = new Vector2(nameWidth, height);
         CustomMinimumSize = new Vector2(width, 0);
         Size = new Vector2(width, 0);
         Position = new Vector2(HudNoteLayout.Left, HudNoteLayout.Top);

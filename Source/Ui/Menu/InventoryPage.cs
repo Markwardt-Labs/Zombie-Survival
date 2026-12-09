@@ -149,7 +149,7 @@ public sealed class InventoryPage(MenuContext context) : MenuPage(context)
 
         ItemDef def = stack.Def;
         HBoxContainer title = Row(6);
-        title.AddChild(MenuTheme.IconRect(ArtLibrary.ItemIcon(stack.Id), 24));
+        title.AddChild(MenuTheme.IconRect(ArtLibrary.ItemIcon(stack), 24));
         VBoxContainer names = Stack(0);
         Label name = UiKit.Label(def.Name, 15, MenuTheme.Brass, true);
         name.ClipText = true;

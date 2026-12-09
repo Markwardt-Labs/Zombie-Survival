@@ -213,7 +213,7 @@ public static class AmbientCritters
 
         float Clear(float x, float y)
         {
-            for (int step = 0; step <= 40; step++)
+            for (int step = 0; step <= 120; step++)
             {
                 foreach (float shifted in new[] { x + (step * 6f), x - (step * 6f) })
                 {

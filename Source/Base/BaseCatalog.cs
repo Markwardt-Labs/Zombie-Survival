@@ -119,6 +119,26 @@ public static class BaseCatalog
         [BaseProp.Vehicle] = new(76, 26, 12, BaseStand.Floor),
         [BaseProp.BoatStand] = new(66, 28, 10, BaseStand.Floor),
         [BaseProp.HandcarCradle] = new(60, 22, 8, BaseStand.Floor),
+        [BaseProp.PotRail] = new(40, 22, 0, BaseStand.Wall, Hang: 34),
+        [BaseProp.CoalBin] = new(30, 22, 6, BaseStand.Floor),
+        [BaseProp.WoodStack] = new(34, 28, 6, BaseStand.Floor),
+        [BaseProp.PinMap] = new(38, 30, 0, BaseStand.Wall, Hang: 30),
+        [BaseProp.MedCabinet] = new(26, 30, 0, BaseStand.Wall, Hang: 30),
+        [BaseProp.Scarecrow] = new(22, 46, 4, BaseStand.Floor),
+        [BaseProp.DogBowl] = new(16, 8, 0, BaseStand.Flat),
+        [BaseProp.RosterBoard] = new(34, 28, 0, BaseStand.Wall, Hang: 30),
+    };
+
+    private static readonly Dictionary<string, BaseSite[]> decor = new()
+    {
+        [BaseProjects.Kitchen] = [new(BaseProp.PotRail, BaseArea.Mess)],
+        [BaseProjects.Forge] = [new(BaseProp.CoalBin, BaseArea.Workshop)],
+        [BaseProjects.HearthRoom] = [new(BaseProp.WoodStack, BaseArea.Mess)],
+        [BaseProjects.RadioRoom] = [new(BaseProp.PinMap, BaseArea.Workshop)],
+        [BaseProjects.Infirmary] = [new(BaseProp.MedCabinet, BaseArea.SickBay)],
+        [BaseProjects.Garden] = [new(BaseProp.Scarecrow, BaseArea.Outdoor)],
+        [BaseProjects.Kennel] = [new(BaseProp.DogBowl, BaseArea.Gate)],
+        [BaseProjects.BunkRoom] = [new(BaseProp.RosterBoard, BaseArea.Barracks)],
     };
 
     private static readonly Dictionary<string, BaseSite[]> sites = new()
@@ -203,6 +223,10 @@ public static class BaseCatalog
     /// <summary>Returns the props a project puts into the base, or none for a project that shows elsewhere (windows, transport).</summary>
     public static IReadOnlyList<BaseSite> SitesOf(string project)
         => sites.GetValueOrDefault(project) ?? [];
+
+    /// <summary>Returns the small decoration a built project adds beside its main prop: pots on a rail, a coal bin, a stack of wood. It is only dressing: it takes a free place if there is one and is dropped quietly if not.</summary>
+    public static IReadOnlyList<BaseSite> DecorOf(string project)
+        => decor.GetValueOrDefault(project) ?? [];
 
     /// <summary>Returns the ids of the projects that put a prop into the base.</summary>
     public static IEnumerable<string> ProjectsWithProps()

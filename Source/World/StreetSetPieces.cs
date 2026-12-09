@@ -239,7 +239,7 @@ public static partial class StreetSetPieces
         }
     }
 
-    private static bool TryPlace(ZoneInfo street, Piece piece, SeededRandom random, IReadOnlyCollection<float> keepClear, (float Top, float Bottom)? band, float end, float? at = null, bool arrivalsOnly = false)
+    private static bool TryPlace(ZoneInfo street, Piece piece, SeededRandom random, IReadOnlyCollection<float> keepClear, (float Top, float Bottom)? band, float end, float? at = null, bool arrivalsOnly = false, bool onlyFree = false, float? footY = null, float doorReach = 30f, bool sweepClutter = false)
     {
         float width = piece.Width;
         float x = at ?? (random.Range(170f + (width / 2f), Math.Max(171f + (width / 2f), end - (width / 2f))) - piece.Shift);
@@ -249,8 +249,8 @@ public static partial class StreetSetPieces
         foreach (Part part in piece.Parts)
         {
             StreetPropDef def = StreetPropCatalog.Get(part.Id);
-            Vector2 foot = new(MathF.Round(x + part.Dx), MathF.Round(YOf(def, part.Row, random)));
-            if (!Fits(street, def, foot, keepClear, band, end, taken, sweep, out Rect2? blocker, arrivalsOnly))
+            Vector2 foot = new(MathF.Round(x + part.Dx), MathF.Round(footY ?? YOf(def, part.Row, random)));
+            if (!Fits(street, def, foot, keepClear, band, end, taken, sweep, out Rect2? blocker, arrivalsOnly, onlyFree, doorReach, sweepClutter))
             {
                 // The first part is the heart of the piece; the others are dropped when a door, a gate or another prop is in their way, as long as half of them stand.
                 if (placed.Count == 0)
@@ -277,14 +277,10 @@ public static partial class StreetSetPieces
         {
             float left = x + placed.Min(p => p.Part.Dx - (StreetPropCatalog.Get(p.Part.Id).Width / 2f)) - 10f;
             float right = x + placed.Max(p => p.Part.Dx + (StreetPropCatalog.Get(p.Part.Id).Width / 2f)) + 10f;
-            street.StreetProps.RemoveAll(p => jamWrecks.Contains(p.Id) && p.Position.X > left && p.Position.X < right && p.Position.Y >= StreetPlacements.RoadTop);
+            RemoveProps(street, [.. street.StreetProps.Where(p => jamWrecks.Contains(p.Id) && !IsContainer(street, p) && p.Position.X > left && p.Position.X < right && p.Position.Y >= StreetPlacements.RoadTop)], false);
         }
 
-        foreach (StreetProp junk in sweep.Distinct())
-        {
-            street.Blockers.Remove(Colliders.Of(StreetPropCatalog.Get(junk.Id), junk.Position));
-            street.StreetProps.Remove(junk);
-        }
+        RemoveProps(street, sweep.Distinct());
 
         foreach ((Part part, Vector2 foot, Rect2? blocker) in placed)
         {
@@ -299,13 +295,59 @@ public static partial class StreetSetPieces
         return true;
     }
 
-    private static bool Fits(ZoneInfo street, StreetPropDef def, Vector2 foot, IReadOnlyCollection<float> keepClear, (float Top, float Bottom)? band, float end, List<Rect2> taken, List<StreetProp> sweep, out Rect2? blocker, bool arrivalsOnly = false)
+    /// <summary>Takes props and their blockers off a street and keeps the containers pointing at their own props, which move up in the list.</summary>
+    internal static void RemoveProps(ZoneInfo street, IEnumerable<StreetProp> junk, bool withBlockers = true)
+    {
+        List<StreetProp?> held = [.. street.Containers.Select(c => c.PropIndex >= 0 && c.PropIndex < street.StreetProps.Count ? street.StreetProps[c.PropIndex] : null)];
+        foreach (StreetProp swept in junk)
+        {
+            if (withBlockers)
+            {
+                street.Blockers.Remove(Colliders.Of(StreetPropCatalog.Get(swept.Id), swept.Position));
+            }
+
+            street.StreetProps.Remove(swept);
+        }
+
+        for (int i = 0; i < street.Containers.Count; i++)
+        {
+            if (held[i] is { } prop)
+            {
+                street.Containers[i] = street.Containers[i] with { PropIndex = street.StreetProps.IndexOf(prop) };
+            }
+        }
+    }
+
+    // Containers point at their prop by its place in the list, so the prop that holds one is never swept away.
+    private static bool IsContainer(ZoneInfo street, StreetProp prop)
+        => street.Containers.Any(c => c.PropIndex >= 0 && c.PropIndex < street.StreetProps.Count && ReferenceEquals(street.StreetProps[c.PropIndex], prop));
+
+    private static bool Fits(ZoneInfo street, StreetPropDef def, Vector2 foot, IReadOnlyCollection<float> keepClear, (float Top, float Bottom)? band, float end, List<Rect2> taken, List<StreetProp> sweep, out Rect2? blocker, bool arrivalsOnly = false, bool onlyFree = false, float doorReach = 30f, bool sweepClutter = false)
     {
         blocker = null;
         float half = def.Width / 2f;
         if (foot.X - half < 150f || foot.X + half > end || !StreetPlacements.Allows(def.Placement, foot.Y) || !StreetPropContext.Fits(street, def.Id, foot.X))
         {
             return false;
+        }
+
+        // A free placement never overdraws what stands, except loose junk that does not block and that the street has plenty of: that is swept off like for any piece. The wreck jam of Downtown stays whole.
+        if (onlyFree && street.District == District.Downtown && foot.Y >= StreetPlacements.RoadTop)
+        {
+            return false;
+        }
+
+        if (onlyFree)
+        {
+            foreach (StreetProp o in street.StreetProps.Where(o => Math.Abs(o.Position.Y - foot.Y) < 10f && Math.Abs(o.Position.X - foot.X) < half + (StreetPropCatalog.Get(o.Id).Width / 2f) + 2f && StreetPropCatalog.Get(o.Id) is { FootDepth: > 0 } or { Blocks: true }))
+            {
+                if (!clutter.Contains(o.Id) || IsContainer(street, o) || (!sweepClutter && (StreetPropCatalog.Get(o.Id).Blocks || street.StreetProps.Count(p => p.Id == o.Id) < 3)))
+                {
+                    return false;
+                }
+
+                sweep.Add(o);
+            }
         }
 
         if (!def.Blocks)
@@ -321,7 +363,7 @@ public static partial class StreetSetPieces
         }
 
         // Doors open onto the sidewalk and the lane, so only props above the lane keep clear of them; every row keeps clear of the gates, where people arrive.
-        float reach = (def.FootWidth / 2f) + 30f;
+        float reach = (def.FootWidth / 2f) + doorReach;
         Rect2 rect = Colliders.Of(def, foot);
         bool gateNear = arrivalsOnly
             ? street.Gates.Any(g => Math.Abs(g.Position - foot.X) < reach + 14f && rect.Grow(44f).HasPoint(street.Arrival(g)))
@@ -350,8 +392,13 @@ public static partial class StreetSetPieces
         // Loose junk in the way is swept off the street for the piece; anything built or placed on purpose is not.
         foreach (Rect2 hit in street.Blockers.Where(b => b.Grow(5f).Intersects(rect)))
         {
+            if (onlyFree && !sweepClutter)
+            {
+                return false;
+            }
+
             StreetProp? owner = street.StreetProps.FirstOrDefault(p => clutter.Contains(p.Id) && Colliders.Of(StreetPropCatalog.Get(p.Id), p.Position) == hit);
-            if (owner is null)
+            if (owner is null || IsContainer(street, owner))
             {
                 return false;
             }

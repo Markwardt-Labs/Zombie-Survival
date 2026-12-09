@@ -541,7 +541,8 @@ public partial class GameWorld
 
         if (willHit)
         {
-            PlaySound("hit", player.Position, player.Zone);
+            WeaponStyle blow = def?.Style ?? WeaponStyle.None;
+            PlaySound(HitSoundRules.Hit(blow), player.Position, player.Zone, HitSoundRules.Volume(blow));
             ItemStack? held = player.Bag.Equipped;
             float ownSave = SkillRules.WearSaved(Skills.Level(SkillKind.Melee)) + GearRules.WearSaved(player.Bag.CountOf);
             float benchSave = ProjectGoods.WhetstoneWearSaved(Campaign.HasProject(BaseProjects.WhetstoneBench));
@@ -606,6 +607,8 @@ public partial class GameWorld
         if (broke)
         {
             BroadcastSound("crash", zone, position);
+            BroadcastFx(zone, position + new Vector2(-10f, -20f), FxKind.Wood);
+            BroadcastFx(zone, position + new Vector2(10f, -20f), FxKind.Wood);
         }
     }
 

@@ -9,6 +9,8 @@ public sealed partial class CrewActor : Node2D
 
     private readonly NpcLink link;
 
+    private readonly NpcIdle idle;
+
     private float checkTimer;
 
     private float actionTimer;
@@ -41,10 +43,14 @@ public sealed partial class CrewActor : Node2D
         sprite.Step(member.Id * 0.29f);
         actionTimer = 4f + (member.Id % 7);
         link = new NpcLink(world, this, sprite, NpcKeys.Of(NpcKind.Crew, member.Id));
+        idle = new NpcIdle(world, sprite, SurvivorLook.Decode(member.Look), link.Key, zone, position, new NpcIdleContext(world.City.Zones[zone].IsRoom, member.Role == SurvivorRole.Guard, false, false, false, Bed: false, Pace: false));
         ZIndex = world.ActorLayer(zone, position);
         DressSocial(member);
         DressWork(member);
     }
+
+    /// <summary>Gets the calm idle pose the figure shows now, for checks.</summary>
+    public NpcIdlePose IdlePose => idle.Current;
 
     /// <summary>Gets what the survivor was doing when the figure was made.</summary>
     public RoutineActivity Activity { get; }
@@ -109,6 +115,7 @@ public sealed partial class CrewActor : Node2D
 
         UpdateRequestSpeech(dt);
         UpdateWork(dt);
+        idle.Update(dt, Pose != CrewPose.Stand || actionLeft > 0f || RoutinePlan.IsWork(Activity) || mood != CrewMood.Plain || SocialStanceRules.Sits(Activity) || Activity is RoutineActivity.Eating or RoutineActivity.Sleeping);
         if (actionLeft > 0f)
         {
             actionLeft -= dt;

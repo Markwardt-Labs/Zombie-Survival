@@ -8,7 +8,7 @@ public sealed partial class ZoneView
         UpdateAccess();
         sky?.Apply(rig.Cycle, rig.Ambient, rig.SkyWeather);
         sky?.ApplyEffects(rig.Bolt, rig.BoltVariant, rig.BoltPlace, rig.Rainbow, GameSettings.Current.ReduceFlashing);
-        sky?.ApplyMoon(rig.Moon, rig.Cycle);
+        sky?.ApplyMoon(rig.Moon, rig.Cycle, rig.MoonPhase);
         skyline?.Apply(rig.Cycle, rig.Ambient, rig.SkyWeather);
         foreach (RoomWindow window in roomWindows)
         {
@@ -26,6 +26,7 @@ public sealed partial class ZoneView
         }
 
         UpdateWindowLights(rig);
+        UpdateRoofSnow();
     }
 
     /// <summary>Scrolls the sky and skyline layers for the camera's centre x, so the farther layers move slower than the street.</summary>

@@ -347,6 +347,11 @@ public sealed partial class CityMap
             StreetContainers.Plan(this);
         }
 
+        using (StartupTrace.Begin("StreetCoverage"))
+        {
+            ApplyCoverage();
+        }
+
         NumberDoorways();
     }
 

@@ -94,6 +94,23 @@ public sealed partial class InteriorGenerator
         ],
     };
 
+    /// <summary>Gets the ids of furniture that no room layout lists, which the dressing of a room places on its own now and then.</summary>
+    public static IReadOnlyList<string> UnlistedProps { get; } = ["cloth_pennant", "data_cabinet", "fitting_room", "shoe_wall"];
+
+    // The furniture of the rare facade styles, which the layouts of those styles may lose to a later round: a funeral home always keeps some of its own.
+    private static readonly Dictionary<FacadeStyle, string[]> styleFurniture = new()
+    {
+        [FacadeStyle.FuneralHome] = ["bier", "casket_stand", "memorial_table", "wreath_stand", "guest_book_stand"],
+    };
+
+    // The furniture of the district layouts, which swapping a layout would move the loot walks for, so the rooms of the district get it from the dressing instead.
+    private static readonly Dictionary<District, string[]> districtFurniture = new()
+    {
+        [District.Medical] = ["drip_pole", "curtain_screen", "light_table"],
+        [District.Military] = ["folded_cots", "bunker_sandbags", "plan_table"],
+        [District.Industrial] = ["plan_table", "bunker_sandbags"],
+    };
+
     private int eleventhCalls;
 
     /// <summary>Returns the keys of the round eleven layouts with the number of layouts under each.</summary>
@@ -142,11 +159,12 @@ public sealed partial class InteriorGenerator
         }
     }
 
-    // Swaps the layout chosen so far for a round eleven one now and then, from a stream of its own; a swap keeps the same searchable furniture so the loot of a building stays what the survey measured.
+    // Swaps the layout chosen so far for a round eleven one now and then, from a stream of its own, looking the layouts up by the kind of the building and its facade style; a swap keeps the same searchable furniture so the loot of a building stays what the survey measured.
     private Recipe PickEleventh(RoomType type, Recipe chosen)
     {
         SeededRandom own = SeededRandom.From(building.Seed, 25, (int)type, eleventhCalls++);
-        Recipe[] options = eleventhRecipes.GetValueOrDefault($"{BuildingTypes.InteriorOf(building.Type)}:{type}") ?? [];
+        FacadeStyle style = FacadeStyles.Of(building.Type, building.Seed, building.District);
+        Recipe[] options = [.. new[] { $"{BuildingTypes.InteriorOf(building.Type)}:{type}", $"{style}:{type}" }.Distinct().SelectMany(key => eleventhRecipes.GetValueOrDefault(key) ?? [])];
         if (DistrictOfBuilding < District.Downtown)
         {
             options = [.. options.Where(r => !UsesDistrictProps(r))];
@@ -193,10 +211,39 @@ public sealed partial class InteriorGenerator
                     PlaceWallAt(p, def, AnchorX(p, "x"));
                 }
             }
+
+            // The furniture no layout lists (a server rack, a fitting booth, a cloth pennant) turns up now and then where its room allows it, so it is seen in some city.
+            FacadeStyle style = FacadeStyles.Of(building.Type, building.Seed, building.District);
+            string[] own = [.. styleFurniture.GetValueOrDefault(style) ?? [], .. districtFurniture.GetValueOrDefault(DistrictOfBuilding) ?? []];
+            foreach (string id in own)
+            {
+                if (random.Chance(styleFurniture.GetValueOrDefault(style)?.Contains(id) == true ? 0.7f : 0.35f) && PropCatalog.Get(id) is { } styled && styled.Rooms.Contains(p.Section.Type))
+                {
+                    PlaceUnlisted(p, styled);
+                }
+            }
+
+            PropDef[] fitting = [.. UnlistedProps.Select(id => PropCatalog.Get(id)).Where(d => d.Rooms.Contains(p.Section.Type))];
+            if (fitting.Length > 0 && random.Chance(0.2f))
+            {
+                PlaceUnlisted(p, random.Pick(fitting));
+            }
         }
         finally
         {
             random = main;
+        }
+    }
+
+    private void PlaceUnlisted(Plan p, PropDef def)
+    {
+        if (def.WallHeight > 0 && !def.Blocks)
+        {
+            PlaceWallAt(p, def, AnchorX(p, "x"));
+        }
+        else
+        {
+            PlaceFloorAt(p, def, AnchorX(p, "x"), 0.1f, false);
         }
     }
 

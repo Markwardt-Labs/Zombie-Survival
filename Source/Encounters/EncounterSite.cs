@@ -91,9 +91,16 @@ public sealed class EncounterSite(CityMap city, ZoneInfo zone, int index, float 
     {
         List<Rect2> union = [.. closed, .. EncounterBlockers.Of(plan, new EncounterState(plan, [$"{plan.Key}:open", $"{plan.Key}:switch", plan.Key]))];
         NavGrid grid = baseGrid.Value.WithBlockers(union);
-        List<Vector2> points = [.. plan.Spots.Select(s => s.Point), .. Zone.Gates.Select(g => Zone.Standing(g) + (g.Side.Inward * 6f))];
-        int first = grid.Region(points[0]);
-        return first > 0 && points.All(p => grid.Region(p) == first);
+        List<Vector2> spots = [.. plan.Spots.Select(s => s.Point)];
+        int first = grid.Region(spots[0]);
+        if (first <= 0 || spots.Any(p => grid.Region(p) != first))
+        {
+            return false;
+        }
+
+        // A street cut in pieces by rubble (the Medical District) keeps its pieces: only the doors the spots could reach before must still be reached.
+        int before = baseGrid.Value.Region(spots[0]);
+        return Zone.Gates.Select(g => Zone.Standing(g) + (g.Side.Inward * 6f)).Where(p => baseGrid.Value.Region(p) == before).All(p => grid.Region(p) == first);
     }
 
     private static bool Blocking(StreetProp other, Vector2 point, float marginX, float marginY)

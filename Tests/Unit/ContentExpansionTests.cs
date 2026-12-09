@@ -228,7 +228,7 @@ public class ContentExpansionTests(Node testScene) : TestClass(testScene)
     [Test]
     public void SevenMoreEncounterKindsExistAndStandInTheSharedCities()
     {
-        Enum.GetValues<EncounterKind>().Length.ShouldBe(72);
+        Enum.GetValues<EncounterKind>().Length.ShouldBe(82);
         foreach (EncounterKind kind in new[] { EncounterKind.Courier, EncounterKind.HunterCamp, EncounterKind.Checkpoint, EncounterKind.StuckSurvivor, EncounterKind.Campfire, EncounterKind.Graffiti, EncounterKind.Shopkeeper })
         {
             IEncounter rules = EncounterRegistry.Of(kind);

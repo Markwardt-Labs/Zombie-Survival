@@ -27,7 +27,7 @@ public static partial class StreetPropCatalog
             New("street_name_sign", 40, 70, 16, 6),
             New("direction_post", 36, 76, 14, 6),
             New("banner_poles", 70, 84, 62, 6),
-            New("flag_row", 80, 80, 74, 6),
+            New("flag_row", 80, 80, 74, 6, any: true),
             New("road_closed_sign", 56, 48, 56, 6, road: true),
             New("bus_stop_pole", 22, 66, 12, 6),
             New("evac_route_sign", 30, 72, 14, 6),
@@ -50,11 +50,11 @@ public static partial class StreetPropCatalog
             New("open_grave", 48, 22, 46, 8),
             New("sentry_booth", 38, 56, 34, 10),
             New("supply_drop", 56, 40, 52, 10),
-            New("wrapped_pallets", 60, 44, 60, 10),
+            New("wrapped_pallets", 60, 44, 60, 10, any: true),
             New("drum_rack", 64, 40, 62, 10),
             New("fuel_pump_dock", 40, 52, 40, 8),
             New("wheelchair_row", 54, 28, 52, 6),
             New("ornate_lamp", 18, 88, 16, 6),
-            New("tram_stop_shelter", 70, 56, 68, 8),
+            New("tram_stop_shelter", 70, 56, 68, 8, any: true),
         ];
 }

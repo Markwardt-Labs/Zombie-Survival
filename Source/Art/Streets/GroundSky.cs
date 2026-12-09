@@ -117,11 +117,7 @@ internal static class GroundSky
             }
         }
 
-        if (style.Moon)
-        {
-            Moon(data, w, 508, 42, MoonPhase(seed));
-        }
-
+        // The moon is not painted here: it is a sprite of the sky view, so its phase follows the day.
         if (style.SunY > 0)
         {
             Sun(data, w, style.SunX, style.SunY, style.SunColor);
@@ -162,6 +158,31 @@ internal static class GroundSky
     /// <summary>Returns the moon phase of a night sky from its seed, from a hash so no random draw moves: 0 full, 1 and 7 gibbous, 2 and 6 half, 3 and 5 crescent, (4 is not used). Phases 1 to 3 are waxing (lit on the right).</summary>
     internal static int MoonPhase(int seed)
         => (int)(((uint)seed * 2654435761u) >> 29) switch { 0 or 1 => 0, 2 => 1, 3 => 2, 4 => 3, 5 => 5, 6 => 6, _ => 7 };
+
+    /// <summary>Returns the moon phase of a day number, purely visual: a month of 30 days walks through new, waxing crescent, half, gibbous, full, waning gibbous, half and crescent, in the numbering of <see cref="MoonLit"/>. The first day of a game is a half moon.</summary>
+    internal static int MoonPhaseOfDay(int day)
+        => moonCycle[((((day + 10) % 30) + 30) % 30) * 8 / 30];
+
+    private static readonly int[] moonCycle = [4, 3, 2, 1, 0, 7, 6, 5];
+
+    /// <summary>The width and height of a moon picture: the disc with its glow.</summary>
+    internal static readonly int MoonSize = 69;
+
+    /// <summary>Paints the moon of a phase with its glow on a transparent square, so the sky view can place it over the night sky.</summary>
+    internal static Image MoonImage(int phase)
+    {
+        byte[] data = new byte[MoonSize * MoonSize * 4];
+        Color halo = StreetPalette.Hex(0xc8b8e0);
+        for (int i = 0; i < data.Length; i += 4)
+        {
+            data[i] = (byte)MathF.Round(halo.R * 255f);
+            data[i + 1] = (byte)MathF.Round(halo.G * 255f);
+            data[i + 2] = (byte)MathF.Round(halo.B * 255f);
+        }
+
+        Moon(data, MoonSize, MoonSize / 2, MoonSize / 2, phase);
+        return Image.CreateFromData(MoonSize, MoonSize, false, Image.Format.Rgba8, data);
+    }
 
     private static bool MoonLit(int phase, int dx, int dy)
     {

@@ -18,7 +18,7 @@ public static partial class StreetPropCatalog
             New("army_truck", 132, 66, 130, 22, road: true),
             New("army_jeep", 84, 42, 78, 18, road: true),
             New("rubble_pile_small", 60, 30, 54, 10, any: true),
-            New("rubble_slab", 72, 36, 68, 10, any: true),
+            New("rubble_slab", 72, 36, 72, 12, any: true),
             New("pipe_stack", 84, 34, 82, 12),
             New("storage_tank", 46, 74, 46, 14),
             New("boat_trailer", 112, 50, 112, 14, road: true),

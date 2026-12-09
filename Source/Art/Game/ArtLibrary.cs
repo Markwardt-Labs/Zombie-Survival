@@ -279,6 +279,13 @@ public static class ArtLibrary
     public static Texture2D ItemIcon(string id)
         => Cached(($"i{id}", () => ItemIcons.Icon(LegendaryRules.IconOf(id))));
 
+    /// <summary>Returns the icon of a stack, which shows the bench parts of the mods fitted to a weapon.</summary>
+    public static Texture2D ItemIcon(ItemStack stack)
+    {
+        int mask = stack.Def.IsWeapon ? ModLook.Mask(stack.Mods) : 0;
+        return mask == 0 ? ItemIcon(stack.Id) : Cached(($"i{stack.Id}+{mask}", () => ItemIcons.WithMods(ItemIcons.Icon(LegendaryRules.IconOf(stack.Id)), mask, RangedRules.IsRanged(stack.Id))));
+    }
+
     /// <summary>Returns the sidewalk tile of a style, where 0 is the original slabs.</summary>
     public static Texture2D GroundSidewalk(int style)
         => style == 0 ? Ground.Sidewalk : Cached(($"gs{style}", () => GroundDetail.Sidewalk(style)));

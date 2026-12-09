@@ -33,7 +33,7 @@ public static partial class StreetPropCatalog
             New("bunting_posts", 80, 46, 80, 6),
             New("roadside_cross", 18, 30, 18, 6, any: true),
             New("checkpoint_booth", 40, 52, 40, 10),
-            New("army_tent_big", 104, 58, 104, 14),
+            New("army_tent_big", 104, 58, 104, 14, any: true),
             New("checkpoint_arm", 70, 40, 70, 6, road: true),
             New("city_bus", 136, 62, 136, 22, road: true),
             New("delivery_van", 104, 54, 104, 20, road: true),

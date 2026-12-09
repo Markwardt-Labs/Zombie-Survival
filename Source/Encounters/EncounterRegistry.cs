@@ -33,7 +33,10 @@ public static class EncounterRegistry
         new CyclistEncounter(),
         new NightWatcherEncounter(),
         new BleedingEncounter(),
-    }.Concat(FoundEncounter.Fifth()).Concat(FoundEncounter.Sixth()).Concat(FoundEncounter.Seventh()).Concat(FoundEncounter.Ninth()).Concat(FoundEncounter.Tenth()).ToDictionary(e => e.Kind);
+    }.Concat(FoundEncounter.Fifth()).Concat(FoundEncounter.Sixth()).Concat(FoundEncounter.Seventh()).Concat(FoundEncounter.Ninth()).Concat(FoundEncounter.Tenth()).Concat(Twelfth()).ToDictionary(e => e.Kind);
+
+    private static IEnumerable<IEncounter> Twelfth()
+        => [new QuarantineFamilyEncounter(), new TippedAmbulanceEncounter(), new RefugeeBusEncounter(), new KeypadDropEncounter(), new WindowShopEncounter(), new WallDogEncounter(), new LoudspeakerTruckEncounter(), new BurningCarEncounter(), new SniperPerchEncounter(), new MemorialWallEncounter()];
 
     /// <summary>Gets every kind of encounter.</summary>
     public static IReadOnlyCollection<IEncounter> All => all.Values;

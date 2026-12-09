@@ -60,3 +60,7 @@ While a camp holds its district (`HostileRoster.Control`) and its group is reach
 ## Decay looks
 
 Six outfits after the ordinary ones (`ZombieOutfits.Total`, 32 to 37) change only the look of walkers, runners, crawlers and brutes: charred black, waterlogged blue grey with kelp hair, frozen white with scarf and bobble hat, irradiated glowing green in a hazmat hood, a quarryman and a bride in a veil. `ZombieOutfits.Roll` swaps about one ordinary looking zombie in eight for one of them, from the fraction of the roll, by district (burnt downtown and old town, waterlogged on the waterfront, frozen in the military and old town, irradiated in the medical, military and industrial districts). Stats, sounds and behaviour are those of the kind.
+
+## Gangs
+
+Four crews (`HostileGang`: toll crew, poachers, burners, rogue wardens) ride in the high bits of the variant of a hostile, so they reach every machine with no new field (`HostileGangs.Join`, `Of`, `Plain`). Camps are held by the same crew every time (burners in the Industrial Zone, poachers in Old Town); other bands are a gang of their district for 45 in 100 of the bands from a stable roll of the world seed and the band, scouts never. Each has its own look (`HostileArt`: orange vests and hard hats, leather and packs, gas cans, riot helmets) and way of fighting (`HostileGangs.Scale`): toll crews and wardens hold their post, poachers are quick and thin and run at 65 in 100 health, burners hit harder and never run, wardens shout down the street when hit.

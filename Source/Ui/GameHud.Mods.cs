@@ -20,7 +20,7 @@ public partial class GameHud
         {
             HBoxContainer title = new();
             title.AddThemeConstantOverride("separation", 6);
-            title.AddChild(new TextureRect { Texture = ArtLibrary.ItemIcon(held.Id), CustomMinimumSize = new Vector2(24, 24), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = CanvasItem.TextureFilterEnum.Nearest });
+            title.AddChild(new TextureRect { Texture = ArtLibrary.ItemIcon(held), CustomMinimumSize = new Vector2(24, 24), ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, TextureFilter = CanvasItem.TextureFilterEnum.Nearest });
             List<string> fitted = ModRules.Parse(held.Mods);
             title.AddChild(UiKit.Label($"{held.Def.Name}   mods {fitted.Count} of {ModRules.MaxMods}: {(fitted.Count == 0 ? "none" : ModRules.Describe(held.Mods))}", 13, UiKit.Accent));
             box.AddChild(title);

@@ -147,6 +147,11 @@ public partial class GameWorld
 
         BroadcastSound(trap.Kind switch { TrapKind.Caltrops => "caltrops", TrapKind.Glass => "shatter", TrapKind.Fire => "whoomp", _ => "snap" }, trap.Zone, trap.Position);
         BroadcastFx(trap.Zone, zombie.Position + new Vector2(0f, -8f), FxKind.Blood);
+        if (trap.Kind == TrapKind.Glass)
+        {
+            BroadcastFx(trap.Zone, trap.Position + new Vector2(0f, -20f), FxKind.Shards);
+        }
+
         int mechanics = SkillsOf(trap.Owner).Level(SkillKind.Mechanics);
         HostGrantXp(trap.Owner, SkillKind.Mechanics, SkillRules.TrapCatchXp);
         if (effect.Breaks && spawnRandom.Chance(SkillRules.TrapSalvage(mechanics)))

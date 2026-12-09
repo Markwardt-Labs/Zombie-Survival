@@ -16,22 +16,10 @@ public partial class GameHud
 
         partyBox.Visible = members.Count > 0;
         partyBox.CustomMinimumSize = new Vector2(76, 0);
-        while (partyBox.GetChildCount() > members.Count)
-        {
-            Node child = partyBox.GetChild(partyBox.GetChildCount() - 1);
-            partyBox.RemoveChild(child);
-            child.QueueFree();
-        }
-
-        while (partyBox.GetChildCount() < members.Count)
-        {
-            VBoxContainer row = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
-            row.AddChild(UiKit.Label(string.Empty, 10, UiKit.Text, false, HorizontalAlignment.Right));
-            row.AddChild(new StatBar(partyBar, new Vector2(70, 5)));
-            partyBox.AddChild(row);
-        }
-
-        for (int i = 0; i < members.Count; i++)
+        float rosterHeight = roster.GetChildCount() > 0 ? roster.GetCombinedMinimumSize().Y : 0f;
+        HudLayout.RowPlan plan = HudLayout.PlanRows(members.Count, ColumnBudget(partyBox) - rosterHeight - HudLayout.Gap, rowFull, rowCompact, rowMore);
+        ShapeRows(partyBox, plan, partyBar);
+        for (int i = 0; i < plan.Shown; i++)
         {
             VBoxContainer row = (VBoxContainer)partyBox.GetChild(i);
             Label label = (Label)row.GetChild(0);
@@ -41,6 +29,90 @@ public partial class GameHud
         }
 
         StackRightColumn();
+    }
+
+    // The height the column may take in its own units: the canvas height seen through the scale of the interface layer.
+    private static float ColumnBudget(Control box)
+        => HudLayout.ColumnBudget(box.GetViewportRect().Size.Y / Math.Max(0.25f, box.GetGlobalTransformWithCanvas().Scale.Y));
+
+    // The heights of a full row, a thin row and the plus line as the interface really lays them out; the first values are a guess that the first frame replaces with what it measures.
+    private static float rowFull = 28f;
+
+    private static float rowCompact = 19f;
+
+    private static float rowMore = 14f;
+
+    // Builds the rows of a list of players or party members: the planned count of rows, thin ones when the list is long, and a small plus line for the rows left out.
+    private static void ShapeRows(VBoxContainer box, HudLayout.RowPlan plan, Color bar)
+    {
+        // The plus line is replaced only when its text changes, since the lists are shaped every frame.
+        string moreText = plan.Hidden > 0 ? $"+{plan.Hidden}" : string.Empty;
+        Label? more = box.GetChildren().OfType<Label>().FirstOrDefault();
+        if (more != null && more.Text != moreText)
+        {
+            box.RemoveChild(more);
+            more.QueueFree();
+            more = null;
+        }
+
+        while (box.GetChildCount() - (more != null ? 1 : 0) > plan.Shown)
+        {
+            Node child = box.GetChild(plan.Shown);
+            box.RemoveChild(child);
+            child.QueueFree();
+        }
+
+        while (box.GetChildCount() - (more != null ? 1 : 0) < plan.Shown)
+        {
+            VBoxContainer row = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
+            row.AddThemeConstantOverride("separation", 0);
+            row.AddChild(UiKit.Label(string.Empty, 10, UiKit.Text, false, HorizontalAlignment.Right));
+            row.AddChild(new StatBar(bar, new Vector2(70, 5)));
+            box.AddChild(row);
+            if (more != null)
+            {
+                box.MoveChild(more, -1);
+            }
+        }
+
+        for (int i = 0; i < plan.Shown; i++)
+        {
+            VBoxContainer row = (VBoxContainer)box.GetChild(i);
+            Label name = (Label)row.GetChild(0);
+            int size = plan.Compact ? 8 : 10;
+            if (!name.HasMeta("base_size") || (int)name.GetMeta("base_size") != UiText.Font(size))
+            {
+                UiKit.SetSize(name, size);
+            }
+
+            ((StatBar)row.GetChild(1)).CustomMinimumSize = new Vector2(70, plan.Compact ? 3 : 5);
+        }
+
+        if (plan.Hidden > 0 && more == null)
+        {
+            box.AddChild(UiKit.Label(moreText, 8, UiKit.Muted, false, HorizontalAlignment.Right));
+        }
+
+        if (plan.Shown > 0)
+        {
+            float height = ((Control)box.GetChild(0)).GetCombinedMinimumSize().Y;
+            if (height > 1f)
+            {
+                if (plan.Compact)
+                {
+                    rowCompact = height;
+                }
+                else
+                {
+                    rowFull = height;
+                }
+            }
+        }
+
+        if (more != null && more.GetCombinedMinimumSize().Y > 1f)
+        {
+            rowMore = more.GetCombinedMinimumSize().Y;
+        }
     }
 
     // The right column is stacked top down (other players, the party, then the compass and its label).

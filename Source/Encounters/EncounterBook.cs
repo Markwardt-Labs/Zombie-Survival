@@ -41,4 +41,17 @@ public sealed class EncounterBook
     /// <summary>Returns how many encounters are finished.</summary>
     public int DoneCount()
         => states.Values.Count(s => s.Done);
+
+    /// <summary>Adds a plan that was not planned from the seed, for the debug scenarios that stage an encounter where they want it.</summary>
+    public void AddDebug(EncounterPlan plan, HashSet<string> keys)
+    {
+        states[plan.Key] = new EncounterState(plan, keys);
+        if (!byZone.TryGetValue(plan.Zone, out List<EncounterPlan>? list))
+        {
+            list = [];
+            byZone[plan.Zone] = list;
+        }
+
+        list.Add(plan);
+    }
 }

@@ -112,7 +112,7 @@ public sealed class CharacterPage(MenuContext context) : MenuPage(context)
         {
             ItemDef def = held.Def;
             string detail = RangedRules.Of(held.Id) is { } spec ? $"shot {spec.Damage:0}, {held.Loaded} loaded" : $"damage {def.Damage:0}, reach {def.Reach:0}";
-            lines.AddChild(MenuTheme.StatRow("Weapon", $"{def.Name}  {detail}", MenuTheme.Text, ArtLibrary.ItemIcon(held.Id)));
+            lines.AddChild(MenuTheme.StatRow("Weapon", $"{def.Name}  {detail}", MenuTheme.Text, ArtLibrary.ItemIcon(held)));
             List<string> mods = ModRules.Parse(held.Mods);
             if (mods.Count > 0)
             {

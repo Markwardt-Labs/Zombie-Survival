@@ -212,22 +212,10 @@ public sealed partial class GameHud : InterfaceLayer
     /// <summary>Shows the other players and their health.</summary>
     public void SetRoster(List<(string Name, float Health, bool Dead)> others)
     {
-        while (roster.GetChildCount() > others.Count)
-        {
-            Node child = roster.GetChild(roster.GetChildCount() - 1);
-            roster.RemoveChild(child);
-            child.QueueFree();
-        }
-
-        while (roster.GetChildCount() < others.Count)
-        {
-            VBoxContainer row = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
-            row.AddChild(UiKit.Label(string.Empty, 10, UiKit.Text, false, HorizontalAlignment.Right));
-            row.AddChild(new StatBar(new Color(0.78f, 0.16f, 0.16f), new Vector2(70, 5)));
-            roster.AddChild(row);
-        }
-
-        for (int i = 0; i < others.Count; i++)
+        float partyHeight = partyBox.Visible && partyBox.GetChildCount() > 0 ? partyBox.GetCombinedMinimumSize().Y : 0f;
+        HudLayout.RowPlan plan = HudLayout.PlanRows(others.Count, partyHeight > 0f ? ColumnBudget(roster) * 0.6f : ColumnBudget(roster), rowFull, rowCompact, rowMore);
+        ShapeRows(roster, plan, new Color(0.78f, 0.16f, 0.16f));
+        for (int i = 0; i < plan.Shown; i++)
         {
             VBoxContainer row = (VBoxContainer)roster.GetChild(i);
             ((Label)row.GetChild(0)).Text = others[i].Dead ? $"{others[i].Name} (down)" : others[i].Name;
@@ -440,7 +428,7 @@ public sealed partial class GameHud : InterfaceLayer
         back.AddThemeStyleboxOverride("panel", UiKit.Box(new Color(0.07f, 0.06f, 0.08f, 0.8f), held ? UiKit.Accent : new Color(0.38f, 0.27f, 0.18f), 1, 0, 2));
         back.Size = slot.Size;
         slot.AddChild(back);
-        TextureRect icon = new() { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, Texture = ArtLibrary.ItemIcon(stack.Id), Position = new Vector2(4, 4), Size = new Vector2(16, 16), MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
+        TextureRect icon = new() { ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, Texture = ArtLibrary.ItemIcon(stack), Position = new Vector2(4, 4), Size = new Vector2(16, 16), MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
         slot.AddChild(icon);
         if (stack.Count > 1 || RangedRules.IsRanged(stack.Id))
         {

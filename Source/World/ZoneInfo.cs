@@ -76,6 +76,9 @@ public sealed class ZoneInfo
     /// <summary>Gets the names of the district set pieces placed in the street, in the order they were placed.</summary>
     public List<string> SetPieces { get; } = [];
 
+    /// <summary>Gets the props the last street pass (<see cref="CityMap"/> coverage) added, which the older passes did not place.</summary>
+    public List<StreetProp> CoverageProps { get; } = [];
+
     /// <summary>Gets the windows in the outside walls of a room.</summary>
     public List<WindowInfo> Windows { get; } = [];
 

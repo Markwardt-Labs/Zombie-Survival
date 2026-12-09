@@ -25,6 +25,9 @@ public sealed partial class WeatherOverlay : Control
     /// <summary>Gets or sets the top left of the camera in the zone, which the sprites of the weather are drawn relative to so they stay in place in the world while the player walks.</summary>
     public Vector2 View { get; set; }
 
+    /// <summary>Gets or sets how thick the fog is here compared with the common value of one (see WeatherRules.FogDensity).</summary>
+    public float FogScale { get; set; } = 1f;
+
     /// <summary>Gets or sets whether the sprites stand still in time, for automated runs.</summary>
     public bool DebugFreeze { get; set; }
 
@@ -154,14 +157,15 @@ public sealed partial class WeatherOverlay : Control
     {
         float keep = FogLight(light);
         Color fog = new(0.78f * keep, 0.82f * keep, 0.86f * keep);
-        DrawRect(new Rect2(Vector2.Zero, picture), fog with { A = 0.2f * level });
+        float thick = Math.Clamp(FogScale, 0.5f, 1.8f);
+        DrawRect(new Rect2(Vector2.Zero, picture), fog with { A = Math.Min(0.5f, 0.2f * level * thick) });
         float side = picture.X * 0.36f;
         float top = picture.Y * 0.36f;
-        Color edge = fog with { A = 0.34f * level };
+        Color edge = fog with { A = Math.Min(0.7f, 0.34f * level * thick) };
         Color clear = fog with { A = 0f };
         DrawPolygon([new Vector2(0f, 0f), new Vector2(side, 0f), new Vector2(side, picture.Y), new Vector2(0f, picture.Y)], [edge, clear, clear, edge]);
         DrawPolygon([new Vector2(picture.X - side, 0f), new Vector2(picture.X, 0f), new Vector2(picture.X, picture.Y), new Vector2(picture.X - side, picture.Y)], [clear, edge, edge, clear]);
-        Color lid = fog with { A = 0.2f * level };
+        Color lid = fog with { A = Math.Min(0.5f, 0.2f * level * thick) };
         DrawPolygon([new Vector2(0f, 0f), new Vector2(picture.X, 0f), new Vector2(picture.X, top), new Vector2(0f, top)], [lid, lid, clear, clear]);
         DrawPolygon([new Vector2(0f, picture.Y - top), new Vector2(picture.X, picture.Y - top), new Vector2(picture.X, picture.Y), new Vector2(0f, picture.Y)], [clear, clear, lid, lid]);
         foreach (ParticleSpec bank in WeatherParticles.Of(WorldEventKind.Fog))
@@ -169,7 +173,7 @@ public sealed partial class WeatherOverlay : Control
             Vector2 at = WeatherParticles.PositionAt(bank, time, View);
             float width = 190f + ((bank.Variant + 1) * 60f);
             Texture2D texture = WeatherArt.Texture(WeatherArt.Key(WeatherSprite.Bank, bank.Variant));
-            DrawTextureRect(texture, new Rect2(at - new Vector2(width / 2f, 0f), new Vector2(width, 54f)), false, fog with { A = 0.34f * level });
+            DrawTextureRect(texture, new Rect2(at - new Vector2(width / 2f, 0f), new Vector2(width, 54f)), false, fog with { A = Math.Min(0.7f, 0.34f * level * thick) });
         }
     }
 

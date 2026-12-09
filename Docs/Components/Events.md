@@ -30,7 +30,7 @@ The host waits 200 s after a world starts, then 240 to 540 s after each event (`
 
 Fog, Heatwave and Thunderstorm are timed weather (`WorldEventPlan.IsWeather`), saved like Storm; rain barrels fill during any rain (`WorldEventPlan.Rains`).
 
-Weather eases in and out over 4 s. `LightRig.SetWeather` carries the tint and gloom (halved indoors), and `GameWorld.EventDetect` and `EventStamina` feed `ZombieActor` and `PlayerActor`.
+Weather looks are pure rules in `WeatherRules`: wind strength (`WindStrength`, `WindSpeed`) speeds up flags, bunting, banners, washing lines and hanging signs up to three times in a windstorm, `FogDensity` scales the fog by district (Waterfront heaviest, Downtown thinnest), `PuddleFill` and `Ease` grow puddles with the ground wetness and dry them slowly, and `SnowCover` lays white drifts on roofs in a cold snap. Footprints (`FootprintRules`, `FootprintTrail`) are flat ground marks of the local player's steps by surface (snow, mud, wet, dust, blood from a stain), at most 28, fading; glass shards (`FxKind.Shards`) fall from a broken bottle or a sprung glass trap. Weather eases in and out over 4 s. `LightRig.SetWeather` carries the tint and gloom (halved indoors), and `GameWorld.EventDetect` and `EventStamina` feed `ZombieActor` and `PlayerActor`.
 
 ## Sites and saving
 
@@ -65,3 +65,7 @@ Every noise cue, bells, generator hum, wall collapse and carrion crows also show
 ## Tenth wave cues
 
 Eight noises in `WorldCues.Tenth` (`kettlewhistle`, `bottleroll`, `clockchime`, `manholelid`, `vanecreak`, `tarpflap`, `barrelflare`, `lampbuzz`) come from `WorldCues.AddTenthWeights` from the second group on, with the kettle and clock by day, the lamp and barrel by night and the lid and barrel from midtown out. Each has its own scene in `WorldScene.Tenth.cs`, drawn from rects and lines (steam in a lit window, rolling bottles, a clock face with rings, a lid on a steam plume, a spinning vane, a tarp, a barrel fire and a lamp with moths); the barrel and the lamp are lights that also glow at the screen edge. `tenthcues` counts them for the achievements.
+
+## Twelfth wave cues
+
+Six noises in `WorldCues.Twelfth` (`beamhum`, `tannoy`, `pyrecrackle`, `dronebuzz`, `transformerpop`, `doorpound`) come from `WorldCues.AddTwelfthWeights` from the second group on: the searchlight by night over the army and the hospital, the drone by day, the loudspeaker and the burn pit where the quarantine is hardest, the transformer and the pounded door in the built up and quiet districts. Each has a scene at its spot (a sweeping beam from a roof, a crackling horn on a pole, smoke over the roofs, a drone with a slow red light, sparks on a pole, a boarded door shaking) and the tannoy, transformer and door also pull one or two stragglers. They never fire during a horde or a raid.

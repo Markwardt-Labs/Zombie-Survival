@@ -42,6 +42,9 @@ public sealed partial class LightRig : Node2D
     /// <summary>Gets how strongly the large bright moon shows in the night sky, from zero (none) to one.</summary>
     public float Moon { get; private set; }
 
+    /// <summary>Gets the phase of the moon in the night sky, from the day number (see GroundSky.MoonPhaseOfDay).</summary>
+    public int MoonPhase { get; set; }
+
     /// <summary>Sets how strongly the large bright moon shows.</summary>
     public void SetMoon(float strength)
         => Moon = strength;

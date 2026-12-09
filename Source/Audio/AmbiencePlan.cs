@@ -80,7 +80,44 @@ public static class AmbiencePlan
 
         pitches[(int)AmbienceLayer.Wind] = windPitch;
         pitches[(int)AmbienceLayer.Hum] = humPitch;
+        Weather(scene, levels, pitches);
         Ride(scene, levels, pitches);
+    }
+
+    /// <summary>Shapes the wind and the rain loops by the weather outdoors: a windstorm and a dust storm howl, a cold snap sighs low, a fog muffles the wind and the hum, a heatwave is still and hail patters high on the rain loop.</summary>
+    private static void Weather(in AmbienceScene scene, float[] levels, float[] pitches)
+    {
+        if (scene.Weather == WorldEventKind.None || scene.Kind is not (ZoneKind.Street or ZoneKind.Yard or ZoneKind.Roof))
+        {
+            return;
+        }
+
+        int wind = (int)AmbienceLayer.Wind;
+        switch (scene.Weather)
+        {
+            case WorldEventKind.Windstorm:
+                levels[wind] = Math.Min(1f, (levels[wind] * 0.5f) + 0.6f);
+                pitches[wind] *= 1.3f;
+                break;
+            case WorldEventKind.DustStorm:
+                levels[wind] = Math.Min(1f, (levels[wind] * 0.5f) + 0.5f);
+                pitches[wind] *= 1.12f;
+                break;
+            case WorldEventKind.ColdSnap:
+                levels[wind] = Math.Min(1f, levels[wind] + 0.2f);
+                pitches[wind] *= 0.82f;
+                break;
+            case WorldEventKind.Fog:
+                levels[wind] *= 0.6f;
+                levels[(int)AmbienceLayer.Hum] *= 0.5f;
+                break;
+            case WorldEventKind.Heatwave:
+                levels[wind] *= 0.45f;
+                break;
+            case WorldEventKind.Hail:
+                pitches[(int)AmbienceLayer.Rain] = 1.35f;
+                break;
+        }
     }
 
     private static void Tunnel(AccessType access, float[] levels, float[] pitches)

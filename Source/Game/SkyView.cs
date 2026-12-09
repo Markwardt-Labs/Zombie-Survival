@@ -15,6 +15,10 @@ public sealed partial class SkyView : Node2D
 
     private readonly Sprite2D brightMoon = new() { Visible = false, Position = new Vector2(188f, 42f) };
 
+    private readonly Sprite2D moon = new() { Centered = false, Visible = false, Offset = new Vector2(-34f, -34f), Position = new Vector2(188f, 42f) };
+
+    private static readonly Dictionary<int, Texture2D> moonTextures = [];
+
     private static Texture2D? brightMoonTexture;
 
     private static readonly Dictionary<int, Texture2D> boltTextures = [];
@@ -26,6 +30,7 @@ public sealed partial class SkyView : Node2D
         this.district = district;
         ZIndex = -3;
         Add(new SkyBand(width, ParallaxFactors.Backdrop, layers => layers.Backdrop));
+        AddChild(moon);
         AddChild(brightMoon);
         Add(new SkyBand(width, ParallaxFactors.Clouds, layers => layers.Clouds));
         Add(new SkyBand(width, ParallaxFactors.Horizon, layers => layers.Horizon));
@@ -94,10 +99,23 @@ public sealed partial class SkyView : Node2D
     }
 
     /// <summary>Shows the large full moon of a bright moon night over the ordinary moon of the backdrop, fading in with the night sky and out toward dawn. It stays on the screen like the backdrop and is drawn under the clouds and the skyline.</summary>
-    public void ApplyMoon(float strength, DayCycle cycle)
+    public void ApplyMoon(float strength, DayCycle cycle, int phase = 0)
     {
         (SkyPhase a, SkyPhase b, float t) = cycle.Sky;
         float night = (a == SkyPhase.Night ? 1f - t : 0f) + (b == SkyPhase.Night ? t : 0f);
+        moon.Visible = night > 0.01f;
+        if (moon.Visible)
+        {
+            if (!moonTextures.TryGetValue(phase, out Texture2D? picture))
+            {
+                picture = ImageTexture.CreateFromImage(GroundSky.MoonImage(phase));
+                moonTextures[phase] = picture;
+            }
+
+            moon.Texture = picture;
+            moon.Modulate = new Color(1f, 1f, 1f, Math.Clamp(night, 0f, 1f));
+        }
+
         float alpha = Math.Clamp(strength, 0f, 1f) * Math.Clamp(night, 0f, 1f);
         brightMoon.Visible = alpha > 0.01f;
         if (brightMoon.Visible)
@@ -112,6 +130,7 @@ public sealed partial class SkyView : Node2D
     public void Follow(float cameraX)
     {
         brightMoon.Position = new Vector2(MathF.Round(cameraX) + 188f, 42f);
+        moon.Position = brightMoon.Position;
         foreach (SkyBand band in bands)
         {
             band.Follow(cameraX);

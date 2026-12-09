@@ -176,6 +176,7 @@ public partial class GameWorld
         }
 
         SetWeatherView();
+        skyOverlay.FogScale = WeatherRules.FogDensity(City.Zones[Local.Zone].District);
         skyOverlay.SetLight((lighting.Cycle.Ambient.R + lighting.Cycle.Ambient.G + lighting.Cycle.Ambient.B) / 3f);
         skyOverlay.Set(shownWeather, where is ZoneKind.Street or ZoneKind.Yard or ZoneKind.Roof ? eventBlend : 0f);
         rain.Target = WorldEventPlan.Rains(eventKind) && where is ZoneKind.Street or ZoneKind.Yard ? 1f : 0f;
@@ -291,6 +292,11 @@ public partial class GameWorld
         {
             CountLiving("newcues");
             CountLiving("tenthcues");
+        }
+
+        if (WorldCues.IsTwelfth(kind))
+        {
+            CountLiving("newcues");
         }
 
         if (WorldEventPlan.IsTimed(kind))

@@ -522,6 +522,7 @@ public partial class GameWorld
         if (Local.Bag.Slots[slot] != null)
         {
             Local.Bag.Slots[slot] = null;
+            PlaySound("thud", Local.Position, Local.Zone, 0.35f);
             BagChanged();
         }
     }

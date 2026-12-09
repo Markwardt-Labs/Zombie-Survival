@@ -26,7 +26,7 @@ Players walking together in a street are less likely to be ambushed by a hostile
 
 ## HUD
 
-Under the other players at the top right, a name and a health bar per member of the local party, with `(down)` or `(hold)` after the name.
+Under the other players at the top right, a name and a health bar per member of the local party, with `(down)` or `(hold)` after the name. Long lists of players or party members take thin rows when the full ones do not fit the height left above the compass (`HudLayout.PlanRows`, measured through the scale of the interface layer), and past that show as many thin rows as fit with a small `+N` line for the rest.
 
 ## Handcars and boats
 

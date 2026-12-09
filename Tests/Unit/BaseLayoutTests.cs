@@ -61,7 +61,8 @@ public class BaseLayoutTests(Node testScene) : TestClass(testScene)
     {
         CityMap city = TestCities.Get(4);
         BaseLayout layout = BaseLayoutPlan.ForCity(city, city.Manor.BuildingId, [BaseProjects.Kitchen], 4);
-        layout.Spots.Select(s => s.Prop).Order().ShouldBe([BaseProp.Stash, BaseProp.Stove]);
+        layout.Spots.Where(s => !s.Project.StartsWith("decor:")).Select(s => s.Prop).Order().ShouldBe([BaseProp.Stash, BaseProp.Stove]);
+        layout.Spots.Where(s => s.Project.StartsWith("decor:")).Select(s => s.Prop).ShouldBe([BaseProp.PotRail]);
     }
 
     [Test]
@@ -80,7 +81,7 @@ public class BaseLayoutTests(Node testScene) : TestClass(testScene)
         List<string> some = [BaseProjects.Kitchen, BaseProjects.Garden, BaseProjects.Workbench];
         BaseLayout before = BaseLayoutPlan.ForCity(city, city.Manor.BuildingId, some, 12345);
         BaseLayout after = BaseLayoutPlan.ForCity(city, city.Manor.BuildingId, [.. some, BaseProjects.Armory], 12345);
-        foreach (BaseSpot spot in before.Spots.Where(s => s.Project.Length == 0 || BaseProjects.All.ToList().FindIndex(p => p.Id == s.Project) < BaseProjects.All.ToList().FindIndex(p => p.Id == BaseProjects.Armory)))
+        foreach (BaseSpot spot in before.Spots.Where(s => !s.Project.StartsWith("decor:")).Where(s => s.Project.Length == 0 || BaseProjects.All.ToList().FindIndex(p => p.Id == s.Project) < BaseProjects.All.ToList().FindIndex(p => p.Id == BaseProjects.Armory)))
         {
             after.Spots.ShouldContain(spot);
         }

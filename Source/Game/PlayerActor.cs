@@ -119,7 +119,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
 
     public WeaponStyle Weapon { get; private set; }
 
-    /// <summary>Gets the code of the weapon item in the hand (see <see cref="WeaponLooks"/>), zero for none, which gives the weapon its own colours and proportions on every peer.</summary>
+    /// <summary>Gets the look code of the weapon in the hand (see <see cref="WeaponLooks"/> and <see cref="ModLook"/>): the item code with the fitted mods above it, zero for none, which gives the weapon its own colours, proportions and bench parts on every peer.</summary>
     public int WeaponCode { get; private set; }
 
     public AnimClip Clip => sprite.Clip;
@@ -173,7 +173,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     public void RefreshFrames()
     {
         WeaponStyle style = Bag.Equipped?.Def.Style ?? WeaponStyle.None;
-        SetWeapon(style, style == WeaponStyle.None ? 0 : WeaponLooks.Code(Bag.Equipped?.Def.Id));
+        SetWeapon(style, style == WeaponStyle.None ? 0 : ModLook.Of(Bag.Equipped));
     }
 
     private void UpdateNameTag()
@@ -282,9 +282,10 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     }
 
     /// <summary>Sets the remote state received from the network.</summary>
-    public void ApplyState(int zone, Vector2 position, bool faceRight, AnimClip clip, float health, bool hidden = false, bool crouch = false, WeaponStyle? held = null, int heldCode = 0)
+    public void ApplyState(int zone, Vector2 position, bool faceRight, AnimClip clip, float health, bool hidden = false, bool crouch = false, WeaponStyle? held = null, int heldCode = 0, int work = 0)
     {
         SetHidden(hidden);
+        SyncWork(work);
         crouched = crouch;
         if (held is { } style && (style != Weapon || heldCode != WeaponCode) && !IsLocal)
         {

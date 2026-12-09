@@ -12,6 +12,9 @@ public enum FxKind : byte
     /// <summary>A few slow grains of dust kicked up by a sprinting step; local only, never sent to peers.</summary>
     Puff = 5,
 
+    /// <summary>Pale glass shards from a bottle, a glass trap or a window that fall to the ground and lie there a few seconds.</summary>
+    Shards = 6,
+
     /// <summary>A parked car that blinks its lamps while its alarm rings.</summary>
     CarAlarm = 9,
 

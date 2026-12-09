@@ -64,7 +64,7 @@ Base days, factions, aftermath raids and the dog tricks run on the host from the
 
 Everything new is derived on each machine from the seed and the synced rosters: bonds, wedding days, the pack sizes, the finds and the trader specials. The host alone rolls the spoilage and the dawn events, changes the stash and the missed meals, and broadcasts them with the stash and survivor updates and `BroadcastCue`. Counters live in the living data like the older ones.
 
-The player snapshot carries a flags byte (hidden, crouched) and the held weapon style and the weapon code (`WeaponLooks`, the look of the item in hand) so remote players crouch and hold their own weapon; the zombie snapshot carries one tell byte. Condition tells (bleeding, sickness, weather) are local and never sent.
+The player snapshot carries a flags byte (hidden, crouched) and the held weapon style and the weapon code (`WeaponLooks`, the look of the item in hand) so remote players crouch and hold their own weapon with its fitted mods (`ModLook`, 16 bits: item code and mod mask); both snapshots also end with a work byte (`PlayerActor.WorkWire`: the tool of a field use or bench job in the low seven bits, the top bit when the figure bends to it), so remote players show the tool and sparks too; the zombie snapshot carries one tell byte. Condition tells (bleeding, sickness, weather) are local and never sent.
 
 ## Visual state of the host
 

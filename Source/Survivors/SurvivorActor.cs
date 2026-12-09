@@ -9,6 +9,8 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
 
     private readonly SeededRandom random;
 
+    private readonly NpcIdle idle;
+
     private float checkTimer;
 
     private bool cowering;
@@ -57,8 +59,12 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
         sprite.Face(encounter.Id % 2 == 0);
         sprite.Step(encounter.Id * 0.37f);
         sprite.Hit += OnHit;
+        idle = new NpcIdle(world, sprite, encounter.Look, NpcKeys.Of(NpcKind.Encounter, encounter.Id), encounter.Zone, encounter.Position, new NpcIdleContext(world.City.Zones[encounter.Zone].IsRoom, encounter.Trade == SurvivorTrade.Soldier, false, false, false, Pace: false));
         ZIndex = world.ActorLayer(encounter.Zone, Position);
     }
+
+    /// <summary>Gets the calm idle pose the figure shows now, for checks.</summary>
+    public NpcIdlePose IdlePose => idle.Current;
 
     /// <summary>Gets the survivor this figure shows.</summary>
     public SurvivorEncounter Encounter { get; }
@@ -257,10 +263,13 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
     private void UpdatePuppet(float dt)
     {
         Position = Position.DistanceTo(puppetTarget) > 140f ? puppetTarget : Position.Lerp(puppetTarget, Math.Min(1f, dt * 12f));
+        bool moving = Position.DistanceTo(lastPosition) > 0.15f;
         if (!Down && sprite.Clip is not (AnimClip.Attack or AnimClip.Hurt or AnimClip.Rise or AnimClip.Die))
         {
-            sprite.Play(Position.DistanceTo(lastPosition) > 0.15f ? AnimClip.Walk : AnimClip.Idle);
+            sprite.Play(moving ? AnimClip.Walk : AnimClip.Idle);
         }
+
+        idle.Update(dt, Down || moving || sprite.Clip is not AnimClip.Idle);
 
         lastPosition = Position;
     }
@@ -417,11 +426,13 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
 
         if (Position.DistanceTo(Encounter.Position) > 6f)
         {
+            idle.Update(dt, true);
             StepToward(Encounter.Position, SurvivorDefenseRules.HomeSpeed, dt);
             return;
         }
 
         sprite.Play(cowering ? AnimClip.Hurt : AnimClip.Idle);
+        idle.Update(dt, cowering);
     }
 
     private void StepToward(Vector2 goal, float speed, float dt)

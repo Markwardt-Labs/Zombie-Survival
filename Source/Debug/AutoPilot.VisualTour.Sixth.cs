@@ -38,7 +38,7 @@ public sealed partial class AutoPilot
             (ZoneInfo Zone, AmbientLoop Loop)? pick = null;
             foreach (ZoneInfo zone in world.City.Zones.Where(z => z.Kind is ZoneKind.Street or ZoneKind.Tunnel))
             {
-                AmbientLoop? loop = AmbientLoops.Plan(world.City, zone).FirstOrDefault(l => l.Kind == kind && l.Position.X > 300f);
+                AmbientLoop? loop = AmbientLoops.Plan(world.City, zone).FirstOrDefault(l => l.Kind == kind && l.Position.X > 200f);
                 if (loop != null)
                 {
                     pick = (zone, loop);

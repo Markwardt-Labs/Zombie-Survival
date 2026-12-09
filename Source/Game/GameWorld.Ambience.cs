@@ -105,7 +105,7 @@ public partial class GameWorld
         ambienceMoveClock = moved ? 0.3f : Math.Max(0f, ambienceMoveClock - dt);
         ZoneInfo zone = City.Zones[Local.Zone];
         bool storm = WorldEventPlan.Rains(eventKind);
-        AmbienceScene scene = new(zone.Kind, zone.Access, zone.District, storm, Local.Dead ? RideKind.None : Local.Ride, ambienceMoveClock > 0f);
+        AmbienceScene scene = new(zone.Kind, zone.Access, zone.District, storm, Local.Dead ? RideKind.None : Local.Ride, ambienceMoveClock > 0f, WorldEventPlan.IsWeather(eventKind) ? eventKind : WorldEventKind.None);
         AmbiencePlan.Fill(scene, ambienceLevels, ambiencePitches);
         float master = GameSettings.Current.MusicVolume;
         foreach (AmbienceChannel channel in ambience)
@@ -116,6 +116,37 @@ public partial class GameWorld
         TickThunder(dt, zone.Kind, storm);
         TickSteps(dt, zone, moved);
         TickAccents(dt, zone, storm);
+    }
+
+    private readonly Dictionary<int, FootprintTrail> trails = [];
+
+    private int bloodOnBoots;
+
+    private bool leftFoot;
+
+    /// <summary>Gets the footprint trail of the local player in the zone they are in, or none before the first print.</summary>
+    public FootprintTrail? Trail => trails.GetValueOrDefault(Local.Zone) is { } trail && GodotObject.IsInstanceValid(trail) ? trail : null;
+
+    // A step leaves a flat print of what is under the foot: blood from a stain stepped in, snow, mud, wet paving or dust by weather.
+    private void LeavePrint(ZoneInfo zone)
+    {
+        Node2D holder = EntityParent(zone.Id);
+        bloodOnBoots = FootprintRules.Carry(bloodOnBoots, BurstEffect.StainNear(holder, Local.Position));
+        PrintSurface surface = FootprintRules.Choose(zone.Kind == ZoneKind.Street, eventKind, zone.District, bloodOnBoots);
+        if (surface == PrintSurface.None)
+        {
+            return;
+        }
+
+        if (!trails.TryGetValue(zone.Id, out FootprintTrail? trail) || !GodotObject.IsInstanceValid(trail))
+        {
+            trail = new FootprintTrail();
+            holder.AddChild(trail);
+            trails[zone.Id] = trail;
+        }
+
+        leftFoot = !leftFoot;
+        trail.Add(Local.Position, leftFoot, Local.FacingRight, surface, bloodOnBoots);
     }
 
     private void TickSteps(float dt, ZoneInfo zone, bool moved)
@@ -134,8 +165,9 @@ public partial class GameWorld
 
         bool running = Local.Sprinting;
         stepTimer = running ? AccentPlan.RunStep : AccentPlan.WalkStep;
-        string step = AccentPlan.Step(zone.Kind, zone.Access, zone.District, zone.IsRoom ? zone.RoomType : null);
+        string step = AccentPlan.Step(zone.Kind, zone.Access, zone.District, zone.IsRoom ? zone.RoomType : null, eventKind);
         PlaySound(step, Local.Position, Local.Zone, AccentPlan.StepVolume(running, SkillNoise));
+        LeavePrint(zone);
         if (AccentPlan.StepDust(running, step, WorldEventPlan.Rains(eventKind)))
         {
             SpawnFxLocal(Local.Zone, Local.Position + new Vector2(Local.FacingRight ? -4f : 4f, -1f), FxKind.Puff);
@@ -161,7 +193,8 @@ public partial class GameWorld
         }
 
         accentTimer = AccentPlan.NextAccent(ambienceRandom.Range(0f, 1f));
-        string? accent = AccentPlan.Accent(zone.Kind, zone.Access, zone.District, lighting.Cycle.Hour, storm, ambienceRandom.Range(0f, 1f));
+        float accentRoll = ambienceRandom.Range(0f, 1f);
+        string? accent = AccentPlan.WeatherAccent(eventKind, zone.Kind, zone.District, lighting.Cycle.Hour, accentRoll) ?? AccentPlan.Accent(zone.Kind, zone.Access, zone.District, lighting.Cycle.Hour, storm, ambienceRandom.Range(0f, 1f));
         if (accent != null)
         {
             PlaySound(accent, Local.Position, Local.Zone, AccentPlan.AccentVolume(zone.Kind), true);

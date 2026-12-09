@@ -21,7 +21,7 @@ public static class WeaponLooks
         ["meathook"] = WeaponParts.Wire,
         ["tomahawk"] = WeaponParts.Wire,
         ["bonesaw"] = WeaponParts.Bandage,
-        ["hammer"] = WeaponParts.Tape,
+        ["hammer"] = WeaponParts.Tape | WeaponParts.ClawHead,
         ["tireiron"] = WeaponParts.Tape,
         ["boathook"] = WeaponParts.Wire,
         ["warpick"] = WeaponParts.Bandage,
@@ -107,11 +107,12 @@ public static class WeaponLooks
         }
     }
 
-    /// <summary>Returns the look of the weapon with a code, or null for no weapon or an unknown code.</summary>
+    /// <summary>Returns the look of the weapon with a look code (an item code, with the mod mask of <see cref="ModLook"/> above it), or null for no weapon or an unknown code.</summary>
     public static WeaponLook? Get(int code)
     {
         IReadOnlyList<string> all = Ids;
-        if (code <= 0 || code > all.Count)
+        int item = ModLook.CodeOf(code);
+        if (item <= 0 || item > all.Count)
         {
             return null;
         }
@@ -124,7 +125,12 @@ public static class WeaponLooks
             }
         }
 
-        WeaponLook made = Build(code, all[code - 1]);
+        WeaponLook made = Build(item, all[item - 1]);
+        if (ModLook.MaskOf(code) != 0)
+        {
+            made = Modded(made, code);
+        }
+
         lock (gate)
         {
             looks[code] = made;
@@ -136,6 +142,21 @@ public static class WeaponLooks
     /// <summary>Returns the look of a weapon item, or null when the item is not a weapon.</summary>
     public static WeaponLook? Of(string? itemId)
         => Get(Code(itemId));
+
+    /// <summary>Returns the look of a held stack with its fitted mods, or null when it is not a weapon.</summary>
+    public static WeaponLook? Of(ItemStack? stack)
+        => stack is null ? null : Get(ModLook.Of(stack));
+
+    // A mod only paints what its kind of weapon can carry: studs and a whetted edge on melee weapons, a scope or can or magazine on guns.
+    private static WeaponLook Modded(WeaponLook plain, int code)
+    {
+        bool ranged = plain.Style is WeaponStyle.Pistol or WeaponStyle.Rifle or WeaponStyle.Shotgun or WeaponStyle.Crossbow;
+        WeaponParts fitted = ModLook.Parts(ModLook.MaskOf(code));
+        WeaponParts melee = WeaponParts.Sharpened | WeaponParts.Weighted | WeaponParts.GripStuds;
+        WeaponParts gun = WeaponParts.Scope | WeaponParts.Suppressor | WeaponParts.LongMagazine | WeaponParts.Fitted;
+        fitted &= ranged ? gun | WeaponParts.Reinforced : melee | WeaponParts.Reinforced;
+        return plain with { Code = code, Parts = plain.Parts | fitted };
+    }
 
     /// <summary>Returns whether a named weapon has details of its own.</summary>
     public static bool IsUnique(string id)

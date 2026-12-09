@@ -555,8 +555,20 @@ public sealed partial class AutoPilot : Node
             case "weatherwalk":
                 await WeatherWalk(world);
                 break;
+            case "nightlight":
+                await NightLight(world);
+                break;
+            case "lightsound":
+                await LightSound(world);
+                break;
             case "cues":
                 await Cues(world);
+                break;
+            case "looseends":
+                await LooseEnds(world);
+                break;
+            case "coverage":
+                await Coverage(world);
                 break;
             case "bugsweep":
                 await BugSweep(world);
@@ -587,6 +599,9 @@ public sealed partial class AutoPilot : Node
                 break;
             case "encounters":
                 await Encounters(world);
+                break;
+            case "encounters2":
+                await Encounters2(world);
                 break;
             case "contracts":
                 await Contracts(world);

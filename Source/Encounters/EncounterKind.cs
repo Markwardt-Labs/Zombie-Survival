@@ -179,4 +179,33 @@ public enum EncounterKind : byte
     SchoolBench = 70,
 
     HarborLocker = 71,
+    /// <summary>A stranded family waiting outside a quarantine fence with their bags.</summary>
+    QuarantineFamily = 72,
+
+    /// <summary>An ambulance on its side with a hurt medic against its wheel.</summary>
+    TippedAmbulance = 73,
+
+    /// <summary>A refugee bus with a jammed door and a driver warning that they are still inside.</summary>
+    RefugeeBus = 74,
+
+    /// <summary>A locked drop crate with a code of three colored buttons.</summary>
+    KeypadDrop = 75,
+
+    /// <summary>A shop behind a grille that trades two swaps through its window.</summary>
+    WindowShop = 76,
+
+    /// <summary>A dog trapped under a fallen wall.</summary>
+    WallDog = 77,
+
+    /// <summary>A loudspeaker truck repeating an evacuation message.</summary>
+    LoudspeakerTruck = 78,
+
+    /// <summary>A burning car that water puts out.</summary>
+    BurningCar = 79,
+
+    /// <summary>A sniper's abandoned nest with brass and a note.</summary>
+    SniperPerch = 80,
+
+    /// <summary>A memorial wall of photographs with a mourner.</summary>
+    MemorialWall = 81,
 }

@@ -139,7 +139,7 @@ public partial class GameWorld
         }
         else
         {
-            RpcId(1, nameof(RpcState), Local.Zone, Local.Position, Local.FacingRight, (int)Local.Clip | (Local.IsHiding ? 0x100 : 0) | (Local.Crouched ? 0x200 : 0) | ((int)Local.Weapon << 10) | (Local.WeaponCode << 15), Local.Health);
+            RpcId(1, nameof(RpcState), Local.Zone, Local.Position, Local.FacingRight, (int)Local.Clip | (Local.IsHiding ? 0x100 : 0) | (Local.Crouched ? 0x200 : 0) | ((int)Local.Weapon << 10) | (ModLook.ToWire(Local.WeaponCode) << 15), Local.Health, Local.WorkWire);
         }
     }
 
@@ -166,8 +166,9 @@ public partial class GameWorld
             writer.Write((byte)(player.Dead ? AnimClip.Die : player.Clip));
             writer.Write((byte)((player.IsHiding ? 1 : 0) | (player.Crouched ? 2 : 0) | (poisoned.ContainsKey(player.PeerId) ? 4 : 0)));
             writer.Write((byte)player.Weapon);
-            writer.Write((ushort)player.WeaponCode);
+            writer.Write((ushort)ModLook.ToWire(player.WeaponCode));
             writer.Write(player.Health);
+            writer.Write(player.WorkWire);
         }
 
         return stream.ToArray();
@@ -187,8 +188,9 @@ public partial class GameWorld
             AnimClip clip = (AnimClip)reader.ReadByte();
             int flags = reader.ReadByte();
             WeaponStyle held = (WeaponStyle)reader.ReadByte();
-            int heldCode = reader.ReadUInt16();
+            int heldCode = ModLook.FromWire(reader.ReadUInt16());
             float health = reader.ReadSingle();
+            int work = reader.ReadByte();
             if (peer == Local.PeerId || zone < 0 || zone >= City.Zones.Count)
             {
                 continue;
@@ -196,7 +198,7 @@ public partial class GameWorld
 
             if (Players.TryGetValue(peer, out PlayerActor? player))
             {
-                player.ApplyState(zone, position, right, clip, health, (flags & 1) != 0, (flags & 2) != 0, held, heldCode);
+                player.ApplyState(zone, position, right, clip, health, (flags & 1) != 0, (flags & 2) != 0, held, heldCode, work);
                 player.SetConditionTells((flags & 4) != 0 ? FigureTell.Poisoned : FigureTell.None);
             }
         }
@@ -465,7 +467,7 @@ public partial class GameWorld
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered, TransferChannel = 1)]
-    private void RpcState(int zone, Vector2 position, bool faceRight, int clip, float health)
+    private void RpcState(int zone, Vector2 position, bool faceRight, int clip, float health, int work)
     {
         if (!IsHost || !built)
         {
@@ -475,7 +477,7 @@ public partial class GameWorld
         int peer = Multiplayer.GetRemoteSenderId();
         if (Players.TryGetValue(peer, out PlayerActor? player) && zone >= 0 && zone < City.Zones.Count)
         {
-            player.ApplyState(zone, position, faceRight, (AnimClip)(clip & 0xFF), health, (clip & 0x100) != 0, (clip & 0x200) != 0, (WeaponStyle)((clip >> 10) & 0x1F), clip >> 15);
+            player.ApplyState(zone, position, faceRight, (AnimClip)(clip & 0xFF), health, (clip & 0x100) != 0, (clip & 0x200) != 0, (WeaponStyle)((clip >> 10) & 0x1F), ModLook.FromWire(clip >> 15), work);
         }
     }
 

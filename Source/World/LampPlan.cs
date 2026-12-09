@@ -20,6 +20,9 @@ public enum LampKind : byte
 
     /// <summary>Dark: no halo at all.</summary>
     Dead,
+
+    /// <summary>A red emergency lamp on its own battery that swells slowly, less than once a second (steady when flashing is reduced).</summary>
+    Emergency,
 }
 
 /// <summary>The color of a lamp's light.</summary>
@@ -39,13 +42,31 @@ public enum LampTone : byte
 
     /// <summary>A rose colored tube.</summary>
     Rose,
+
+    /// <summary>A red emergency lamp.</summary>
+    Red,
 }
 
 /// <summary>The pure, seeded behaviour of the street lamps: which of them still burn, in what way and color, how strongly at a time and how big their halo is. The halo texture is chosen from the same kind, so a lamp always looks like what it does.</summary>
 public static class LampPlan
 {
+    /// <summary>The pixels from the foot of a lamp post to its lamp.</summary>
+    public static readonly float HeadHeight = 74f;
+
     /// <summary>The pixels from the centre to the edge of the standard halo.</summary>
     public static readonly int HaloRadius = 24;
+
+    /// <summary>Half the width in pixels of the ground pool of a standard lamp.</summary>
+    public static readonly int PoolWidth = 44;
+
+    /// <summary>Half the height in pixels of the ground pool of a standard lamp; the ground is seen at a slant, so pools are flat.</summary>
+    public static readonly int PoolHeight = 12;
+
+    /// <summary>Half the width in pixels of the ground pool of a bright lamp or floodlight.</summary>
+    public static readonly int WidePoolWidth = 76;
+
+    /// <summary>Half the height in pixels of the ground pool of a bright lamp or floodlight.</summary>
+    public static readonly int WidePoolHeight = 18;
 
     /// <summary>The pixels from the centre to the edge of the wide halo of a bright lamp.</summary>
     public static readonly int WideHaloRadius = 40;
@@ -103,9 +124,15 @@ public static class LampPlan
 
     /// <summary>Returns how strongly a lamp burns at a time, from zero to one. Dead lamps give nothing, steady, bright and tinted ones burn evenly (a tinted one breathes a little), a flicker wavers gently and a failing one dips twice every 4.8 seconds with every change eased over a tenth of a second and at least 0.45 seconds apart, so nothing flashes more than about twice a second.</summary>
     public static float Level(LampKind kind, float time, int seed)
+        => Level(kind, time, seed, false);
+
+    /// <summary>Returns how strongly a lamp burns at a time like <see cref="Level(LampKind, float, int)"/>; with reduced flashing an emergency lamp burns steadily.</summary>
+    public static float Level(LampKind kind, float time, int seed, bool reduceFlashing)
     {
         switch (kind)
         {
+            case LampKind.Emergency:
+                return NightLights.EmergencyLevel(time, seed, reduceFlashing);
             case LampKind.Dead:
                 return 0f;
             case LampKind.Flicker:
@@ -128,11 +155,29 @@ public static class LampPlan
     public static IReadOnlyList<LampGlow> All(ZoneInfo street)
     {
         List<LampGlow> glows = [];
-        foreach (StreetProp prop in street.StreetProps.Where(p => p.Id is "gas_lamp" or "lamp_post"))
+        List<StreetProp> lamps = [.. street.StreetProps.Where(p => p.Id is "gas_lamp" or "lamp_post")];
+        District district = street.District;
+        bool[] working = NightLights.Working([.. lamps.Where(p => p.Id == "lamp_post").Select(p => p.Seed)], district);
+        int electric = 0;
+        foreach (StreetProp prop in lamps)
         {
             bool gas = prop.Id == "gas_lamp";
-            LampKind kind = KindOf(prop.Id, prop.Seed);
-            glows.Add(new LampGlow(new Vector2(prop.Position.X, prop.Position.Y - 74f), gas, kind is LampKind.Flicker or LampKind.Failing, prop.Seed) { Kind = kind, Tone = ToneOf(kind, gas, prop.Seed) });
+            LampKind kind = gas ? KindOf(prop.Id, prop.Seed) : working[electric++] ? NightLights.KindOf(prop.Seed, district) : LampKind.Dead;
+            LampTone tone = gas ? LampTone.Warm : NightLights.ToneOf(kind, district, prop.Seed);
+            glows.Add(new LampGlow(new Vector2(prop.Position.X, prop.Position.Y - HeadHeight), gas, kind is LampKind.Flicker or LampKind.Failing, prop.Seed) { Kind = kind, Tone = tone });
+        }
+
+        foreach (GateInfo gate in street.Gates.Where(g => g.Kind == GateKind.FrontDoor && g.Side == GateSide.North))
+        {
+            int seed = InteriorSurfaces.Mix(gate.Id + 1, 83 + street.Id);
+            if (!NightLights.EntranceWorks(seed, district))
+            {
+                continue;
+            }
+
+            LampKind kind = NightLights.EntranceKind(seed, district);
+            LampTone tone = NightLights.ToneOf(kind, district, seed);
+            glows.Add(new LampGlow(new Vector2(gate.Position, CityMap.BaseY - NightLights.EntranceHeight), district == District.OldTown, kind is LampKind.Flicker or LampKind.Failing, seed) { Kind = kind, Tone = tone, FootDrop = NightLights.EntranceHeight + NightLights.EntrancePoolDrop });
         }
 
         return glows;

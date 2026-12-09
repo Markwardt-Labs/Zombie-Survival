@@ -14,6 +14,8 @@ public sealed partial class ZoneView
         skyline = new SkylineView(Zone.Width, Zone.Seed, Zone.District) { Position = new Vector2(0f, -roofSkylineLift) };
         AddChild(skyline);
         AddChild(new DrawLayer(PaintRoof, -2));
+        snowLayer = new DrawLayer(PaintSnow, -1) { Visible = false };
+        AddChild(snowLayer);
         AddChild(Entities);
         for (int i = 0; i < Zone.StreetProps.Count; i++)
         {
@@ -33,6 +35,53 @@ public sealed partial class ZoneView
         foreach (GateInfo gate in Zone.Gates.Where(g => g.IsStairs))
         {
             Entities.AddChild(new StairsVisual(gate.Kind == GateKind.StairsUp, world.Door(gate.DoorId)) { Position = new Vector2(gate.Position, RoofLayout.Top + 2f) });
+        }
+    }
+
+    private DrawLayer? snowLayer;
+
+    private float roofSnow;
+
+    /// <summary>Gets how much snow lies on this roof now, from zero to one.</summary>
+    public float RoofSnow => roofSnow;
+
+    // A cold snap dusts the roof: white drifts along the parapet foot and a scatter of thin patches that melt away when the weather ends.
+    private void UpdateRoofSnow()
+    {
+        if (snowLayer == null)
+        {
+            return;
+        }
+
+        roofSnow = WeatherRules.Ease(roofSnow, WeatherRules.SnowCover(world.ActiveEvent), (float)GetProcessDeltaTime());
+        bool show = roofSnow > 0.01f;
+        if (snowLayer.Visible != show)
+        {
+            snowLayer.Visible = show;
+        }
+
+        snowLayer.Modulate = new Color(1f, 1f, 1f, roofSnow);
+    }
+
+    private void PaintSnow(DrawLayer layer)
+    {
+        SeededRandom random = SeededRandom.From(Zone.Seed, 33);
+        Rect2 floor = Zone.Floor;
+        Color drift = new(0.9f, 0.94f, 1f, 0.55f);
+        float x = floor.Position.X;
+        while (x < floor.End.X)
+        {
+            float length = random.Range(30f, 90f);
+            layer.DrawRect(new Rect2(x, RoofLayout.Top + 2f, Math.Min(length, floor.End.X - x), random.Range(3f, 7f)), drift);
+            x += length + random.Range(10f, 60f);
+        }
+
+        int patches = 8 + (int)(floor.Size.X * floor.Size.Y / 20000f);
+        for (int i = 0; i < patches; i++)
+        {
+            float pw = random.Range(10f, 46f);
+            Vector2 at = new(random.Range(floor.Position.X, floor.End.X - pw), random.Range(floor.Position.Y + 4f, floor.End.Y - 6f));
+            layer.DrawRect(new Rect2(at, new Vector2(pw, random.Range(2f, 6f))), new Color(0.88f, 0.93f, 1f, random.Range(0.25f, 0.5f)));
         }
     }
 

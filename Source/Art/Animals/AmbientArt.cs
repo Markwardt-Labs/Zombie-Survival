@@ -33,6 +33,10 @@ public static class AmbientArt
     public static string Halo(LampTone tone, bool wide)
         => $"halo:{tone.ToString().ToLowerInvariant()}:{(wide ? "wide" : "std")}";
 
+    /// <summary>Returns the key of the flat pool of light a lamp or a neon sign throws on the ground: a soft white ellipse, tinted by the node that shows it.</summary>
+    public static string Pool(bool wide)
+        => wide ? "pool:wide" : "pool:std";
+
     /// <summary>Returns the key of a vertical blade sign: the text reads downward, in one of the neon colors; lit gives the tubes alone for the additive night layer.</summary>
     public static string Blade(string text, int color, bool lit)
         => $"blade:{text}:{color % NeonColors.Length}:{(lit ? 1 : 0)}";
@@ -77,6 +81,7 @@ public static class AmbientArt
             "bat" => PaintBat(int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture)),
             "rat" => PaintRat(int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture)),
             "halo" => parts.Length > 2 ? PaintHalo(Enum.Parse<LampTone>(parts[1], true), parts[2] == "wide") : PaintHalo(parts[1] == "warm" ? LampTone.Warm : LampTone.Cool, false),
+            "pool" => PaintPool(parts[1] == "wide"),
             "loop" => AmbientLoopArt.Paint(Enum.Parse<AmbientLoopKind>(parts[1]), int.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture), int.Parse(parts[3], System.Globalization.CultureInfo.InvariantCulture)),
             _ => PaintBlade(parts[1], int.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture), parts[3] == "1"),
         };
@@ -160,14 +165,7 @@ public static class AmbientArt
         int size = (wide ? LampPlan.WideHaloRadius : LampPlan.HaloRadius) * 2;
         float half = (size - 1) / 2f;
         PixelCanvas c = new(size, size);
-        Color tint = lampTone switch
-        {
-            LampTone.Warm => StreetPalette.Hex(0xffb868),
-            LampTone.Sodium => StreetPalette.Hex(0xffa238),
-            LampTone.Green => StreetPalette.Hex(0xa0f0a8),
-            LampTone.Rose => StreetPalette.Hex(0xff90b8),
-            _ => StreetPalette.Hex(0xb8d8ff),
-        };
+        Color tint = ToneColor(lampTone);
         float strength = wide ? 0.5f : 0.55f;
         for (int y = 0; y < size; y++)
         {
@@ -178,6 +176,40 @@ public static class AmbientArt
                 {
                     float a = MathF.Pow(1f - d, 2f) * strength;
                     c.Image.SetPixel(x, y, new Color(tint.R, tint.G, tint.B, a));
+                }
+            }
+        }
+
+        return c;
+    }
+
+    /// <summary>Returns the color of the light of a lamp tone.</summary>
+    public static Color ToneColor(LampTone lampTone)
+        => lampTone switch
+        {
+            LampTone.Warm => StreetPalette.Hex(0xffb868),
+            LampTone.Sodium => StreetPalette.Hex(0xffa238),
+            LampTone.Green => StreetPalette.Hex(0xa0f0a8),
+            LampTone.Rose => StreetPalette.Hex(0xff90b8),
+            LampTone.Red => StreetPalette.Hex(0xff4030),
+            _ => StreetPalette.Hex(0xb8d8ff),
+        };
+
+    private static PixelCanvas PaintPool(bool wide)
+    {
+        int width = (wide ? LampPlan.WidePoolWidth : LampPlan.PoolWidth) * 2;
+        int height = (wide ? LampPlan.WidePoolHeight : LampPlan.PoolHeight) * 2;
+        PixelCanvas c = new(width, height);
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                float dx = (x + 0.5f - (width / 2f)) / (width / 2f);
+                float dy = (y + 0.5f - (height / 2f)) / (height / 2f);
+                float d = MathF.Sqrt((dx * dx) + (dy * dy));
+                if (d < 1f)
+                {
+                    c.Image.SetPixel(x, y, new Color(1f, 1f, 1f, MathF.Pow(1f - d, 1.6f) * 0.55f));
                 }
             }
         }

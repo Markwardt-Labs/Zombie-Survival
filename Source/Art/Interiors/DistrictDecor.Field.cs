@@ -111,8 +111,8 @@ internal static partial class DistrictDecor
     public static void GearLocker(PixelCanvas c, RandomNumberGenerator r)
     {
         InteriorMat body = PickMat(r, 0x5a6648, 0x5f6670, 0x6a6258);
-        c.Part(0, 0, 42, 66, body);
-        c.Rect(21, 2, 1, 62, body.Deep);
+        c.Part(0, 0, 42, 64, body);
+        c.Rect(21, 2, 1, 60, body.Deep);
         for (int side = 0; side < 2; side++)
         {
             int x = 4 + (side * 21);
@@ -126,8 +126,8 @@ internal static partial class DistrictDecor
         }
 
         c.Part(17, 42, 4, 4, InteriorPalette.Brass);
-        c.Rect(2, 66, 5, 2, body.Deep);
-        c.Rect(35, 66, 5, 2, body.Deep);
+        c.Rect(2, 64, 5, 2, body.Deep);
+        c.Rect(35, 64, 5, 2, body.Deep);
         c.Dots(0, 0, 42, 66, Rust, 4, r);
         Weather(c, r);
     }

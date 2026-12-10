@@ -7,16 +7,33 @@ public sealed partial class FishingRig : Node2D
 
     private float time;
 
-    public FishingRig(Vector2 water)
+    private bool lured;
+
+    public FishingRig(Vector2 water, bool lure = false)
     {
         Position = water;
         ZAsRelative = false;
         ZIndex = 1200;
         LightMask = 2;
         Name = "FishingRig";
-        bobber.Texture = ForageArt.Bobber();
+        lured = lure;
+        bobber.Texture = ForageArt.Bobber(lure);
         AddChild(bobber);
         bobber.Position = new Vector2(0f, -3f);
+    }
+
+    /// <summary>Gets or sets whether the line carries a feather lure, which shows on the bobber.</summary>
+    public bool Lured
+    {
+        get => lured;
+        set
+        {
+            if (lured != value)
+            {
+                lured = value;
+                bobber.Texture = ForageArt.Bobber(value);
+            }
+        }
     }
 
     /// <summary>Gets or sets where the rod tip is, relative to the world.</summary>

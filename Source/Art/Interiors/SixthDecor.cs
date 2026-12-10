@@ -281,9 +281,9 @@ internal static partial class SixthDecor
     public static void DraftingTable(PixelCanvas c, RandomNumberGenerator r)
     {
         InteriorMat wood = InteriorPalette.WoodMat(r);
-        c.Polygon([new Vector2I(4, 10), new Vector2I(48, 2), new Vector2I(52, 16), new Vector2I(2, 18)], wood.Mid);
+        c.Polygon([new Vector2I(4, 10), new Vector2I(48, 2), new Vector2I(51, 16), new Vector2I(2, 18)], wood.Mid);
         c.Line(4, 10, 48, 2, wood.Light, 1);
-        c.Line(2, 18, 52, 16, wood.Dark, 1);
+        c.Line(2, 18, 51, 16, wood.Dark, 1);
         c.Rect(10, 8, 30, 7, paper);
         c.Line(12, 11, 34, 10, InteriorPalette.Hex(0x3a5a8a), 1);
         c.Line(16, 13, 30, 9, InteriorPalette.Hex(0x3a5a8a), 1);
@@ -435,7 +435,7 @@ internal static partial class SixthDecor
         c.Part(14, 36, 24, 6, InteriorPalette.DarkSteel);
         c.Part(8, 48, 36, 8, InteriorPalette.DarkSteel);
         c.Rect(22, 4, 8, 6, InteriorPalette.Hex(0xc8a028));
-        c.Rect(14, 18, 4, 2, InteriorPalette.Hex(0x1a1a1e));
+        c.Rect(12, 18, 6, 2, InteriorPalette.Hex(0x1a1a1e));
         c.Grime(0, 0, 52, 72, r, 0.3f, 0.25f);
     }
 

@@ -28,6 +28,20 @@ public partial class AutoPilot
         GD.Print($"fish {fish} -> {world.Forage.Fish}, bag {string.Join(",", world.Local.Bag.Slots.Where(s => s != null).Select(s => $"{s!.Id}x{s.Count}"))}");
         Shot("foraging_caught");
 
+        // Every kind of catch, a few at a time along the near bank so each can be told apart.
+        CatchLook[] looks = Enum.GetValues<CatchLook>();
+        for (int i = 0; i < looks.Length; i += 5)
+        {
+            for (int j = 0; j < 5 && i + j < looks.Length; j++)
+            {
+                world.DebugShowCatch(pond.Id, looks[i + j], pond.Position.X - 28f + (j * 14f * 1.1f));
+            }
+
+            await Wait(1.2);
+            Shot($"foraging_catches_{i / 5}");
+            await Wait(3.2);
+        }
+
         foreach (PlantKind kind in Enum.GetValues<PlantKind>())
         {
             ForageSite? plant = world.ForageSites.FirstOrDefault(s => s.Kind == ForageKind.Plant && s.Plant == kind);
@@ -107,11 +121,15 @@ public partial class AutoPilot
             row2.Add(ForageArt.Plant(kind, 0));
         }
 
-        List<Texture2D> row3 = [ForageArt.Barrel(), ForageArt.SnareSet(false), ForageArt.SnareSet(true), ForageArt.Bobber()];
-        Image sheet = Image.CreateEmpty(640 * scale, 220 * scale, false, Image.Format.Rgba8);
+        List<Texture2D> row3 = [ForageArt.Barrel(), ForageArt.SnareSet(null), .. Enum.GetValues<SnareGame>().Select(g => ForageArt.SnareSet(g)), ForageArt.Bobber(), ForageArt.Bobber(true)];
+        List<Texture2D> row4 = Enum.GetValues<CatchLook>().Take(8).Select(l => ForageArt.Catch(l, false)).ToList();
+        List<Texture2D> row5 = Enum.GetValues<CatchLook>().Skip(8).Select(l => ForageArt.Catch(l, false)).ToList();
+        List<Texture2D> row6 = Enum.GetValues<CatchLook>().Where(CatchNode.Flops).Select(l => ForageArt.Catch(l, true)).ToList();
+        List<Texture2D> row7 = ItemCatalogHarvest.All.Select(i => (Texture2D)ItemIcons.Icon(i.Id).ToTexture()).ToList();
+        Image sheet = Image.CreateEmpty(640 * scale, 360 * scale, false, Image.Format.Rgba8);
         sheet.Fill(new Color(0.45f, 0.5f, 0.45f));
         int y = 0;
-        foreach (List<Texture2D> row in new[] { row1, row2, row3 })
+        foreach (List<Texture2D> row in new[] { row1, row2, row3, row4, row5, row6, row7 })
         {
             int x = 4;
             int tallest = 0;

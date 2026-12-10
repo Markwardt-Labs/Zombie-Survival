@@ -44,46 +44,90 @@ public static class ForageRules
     public static Rect2? Block(ForageSite site)
         => site.Kind switch
         {
-            ForageKind.Plant => Colliders.Foot(site.Position.X, site.Position.Y, 28f, 8f),
+            ForageKind.Plant => Colliders.Foot(site.Position.X, site.Position.Y, site.Plant == PlantKind.Apples ? 12f : 28f, site.Plant == PlantKind.Apples ? 6f : 8f),
             ForageKind.Barrel => Colliders.Foot(site.Position.X, site.Position.Y, 14f, 6f),
             _ => null,
         };
 
     public static readonly float SnareReach = 26f;
 
-    private static readonly (string Name, string Item, int Count, float Weight)[] fish =
+    /// <summary>The share of the wait for a bite that is left while it rains.</summary>
+    public static readonly float RainBiteFactor = 0.7f;
+
+    /// <summary>The share of the wait for a bite that is left with a feather lure in the bag.</summary>
+    public static readonly float LureBiteFactor = 0.7f;
+
+    /// <summary>How much a feather lure lowers the odds of bringing up junk.</summary>
+    public static readonly float LureJunkLess = 0.08f;
+
+    /// <summary>The health a stand of nettles costs bare hands.</summary>
+    public static readonly float NettleSting = 3f;
+
+    private static readonly (string Name, string Item, int Count, float Weight, CatchLook Look)[] fish =
     [
-        ("a perch", "fish", 1, 34f),
-        ("a carp", "fish", 2, 24f),
-        ("a trout", "fish", 2, 16f),
-        ("a catfish", "fish", 3, 8f),
+        ("a perch", "fish", 1, 34f, CatchLook.Perch),
+        ("a carp", "fish", 2, 24f, CatchLook.Carp),
+        ("a trout", "fish", 2, 16f, CatchLook.Trout),
+        ("a catfish", "fish", 3, 8f, CatchLook.Catfish),
+        ("a pike", "fish", 4, 3f, CatchLook.Pike),
+        ("a crayfish", "crayfish", 1, 12f, CatchLook.Crayfish),
+        ("an eel", "eel", 1, 0f, CatchLook.Eel),
     ];
 
-    private static readonly (string Name, string Item, int Count)[] junk =
+    private static readonly (string Name, string Item, int Count, CatchLook Look)[] junk =
     [
-        ("an old boot", "cloth", 1),
-        ("a rusty can", "scrap", 1),
-        ("a bottle", "bottle", 1),
-        ("a tangle of line", "wire", 1),
+        ("an old boot", "cloth", 1, CatchLook.Boot),
+        ("a rusty can", "scrap", 1, CatchLook.Can),
+        ("a bottle", "bottle", 1, CatchLook.Bottle),
+        ("a tangle of line", "wire", 1, CatchLook.Line),
+        ("a sealed jar", "jamjar", 1, CatchLook.Jar),
+        ("a tin of nails", "nails", 4, CatchLook.NailTin),
+        ("a drowned radio", "electronics", 1, CatchLook.Radio),
+        ("a lunch tin", "bar", 1, CatchLook.LunchTin),
     ];
 
-    /// <summary>Returns the seconds until a fish bites, 6 to 14.</summary>
-    public static float BiteWait(SeededRandom random)
-        => random.Range(BiteMin, BiteMax);
+    private static readonly (SnareGame Game, string Name, float Weight)[] game =
+    [
+        (SnareGame.Rabbit, "a rabbit", 45f),
+        (SnareGame.Rat, "a fat rat", 22f),
+        (SnareGame.Squirrel, "a squirrel", 13f),
+        (SnareGame.Pigeon, "a wood pigeon", 20f),
+    ];
 
-    /// <summary>Returns what a cast brings up. Roughly one cast in five is junk; the water of the waterfront holds more catfish, and a keen eye tips the odds a little.</summary>
-    public static FishCatch RollCatch(SeededRandom random, District district, int scavenging)
+    /// <summary>Returns the seconds until a fish bites, 6 to 14, sooner in the rain and with a feather lure.</summary>
+    public static float BiteWait(SeededRandom random, bool rain = false, bool lure = false)
+        => random.Range(BiteMin, BiteMax) * (rain ? RainBiteFactor : 1f) * (lure ? LureBiteFactor : 1f);
+
+    /// <summary>Returns what a cast brings up. Roughly one cast in five is junk, less with a feather lure; the water of the waterfront holds more catfish and pike, eels only bite at night, crayfish come out in the rain and a keen eye tips the odds a little.</summary>
+    public static FishCatch RollCatch(SeededRandom random, District district, int scavenging, bool night = false, bool rain = false, bool lure = false)
     {
-        if (random.Chance(Math.Max(0.1f, 0.2f - (scavenging * 0.01f))))
+        if (random.Chance(Math.Max(0.06f, 0.2f - (scavenging * 0.01f) - (lure ? LureJunkLess : 0f))))
         {
-            (string name, string item, int count) = junk[random.Int(0, junk.Length)];
-            return new FishCatch { Name = name, Item = item, Count = count, IsFish = false };
+            (string name, string item, int count, CatchLook look) = junk[random.Int(0, junk.Length)];
+            return new FishCatch { Name = name, Item = item, Count = count, IsFish = false, Look = look };
         }
 
-        float[] weights = fish.Select((f, i) => f.Weight * (district == District.Waterfront && i >= 2 ? 1.8f : 1f) * (scavenging >= 5 && i >= 1 ? 1.2f : 1f)).ToArray();
-        (string fishName, string fishItem, int fishCount, float _) = fish[random.Weighted(weights)];
-        return new FishCatch { Name = fishName, Item = fishItem, Count = fishCount, IsFish = true };
+        float[] weights = fish.Select(f => CatchWeight(f.Look, f.Weight, district, scavenging, night, rain)).ToArray();
+        (string fishName, string fishItem, int fishCount, float _, CatchLook fishLook) = fish[random.Weighted(weights)];
+        return new FishCatch { Name = fishName, Item = fishItem, Count = fishCount, IsFish = true, Look = fishLook };
     }
+
+    private static float CatchWeight(CatchLook look, float weight, District district, int scavenging, bool night, bool rain)
+    {
+        if (look == CatchLook.Eel)
+        {
+            return night ? 22f : 0f;
+        }
+
+        float factor = look is CatchLook.Trout or CatchLook.Catfish or CatchLook.Pike && district == District.Waterfront ? 1.8f : 1f;
+        factor *= scavenging >= 5 && look is CatchLook.Carp or CatchLook.Trout or CatchLook.Catfish or CatchLook.Pike ? 1.2f : 1f;
+        factor *= rain && look == CatchLook.Crayfish ? 1.8f : 1f;
+        return weight * factor;
+    }
+
+    /// <summary>Returns what the bag gets for an animal found in a snare: small game, or a pigeon and some of its feathers.</summary>
+    public static List<(string Id, int Count)> SnareLoot(SeededRandom random, SnareGame caught, int count)
+        => caught == SnareGame.Pigeon ? [("pigeon", count), ("feathers", random.Int(1, 4))] : [("rabbit", count)];
 
     /// <summary>Returns what a plant site gives: two to four of its plant, one more with keen eyes, and now and then a second plant.</summary>
     public static List<(string Id, int Count)> RollPlant(SeededRandom random, PlantKind kind, int scavenging)
@@ -106,6 +150,9 @@ public static class ForageRules
         {
             PlantKind.Berries => "berries",
             PlantKind.Herbs => "herbs",
+            PlantKind.Onions => "onion",
+            PlantKind.Apples => "apple",
+            PlantKind.Nettles => "nettles",
             _ => "mushroom",
         };
 
@@ -155,7 +202,7 @@ public static class ForageRules
         => zone == ZoneKind.Street && (y <= CityMap.FloorTop + 52f || y >= CityMap.FloorBottom - 40f) && others.All(o => o.DistanceTo(point) >= SnareSpacing);
 
     /// <summary>Returns what a snare caught after it sat for some seconds, or null for nothing yet. The longer it sits the likelier it has caught something, and a roll is made each time it is checked.</summary>
-    public static (string Name, int Count)? SnareCatch(SeededRandom random, float seconds)
+    public static (SnareGame Game, string Name, int Count)? SnareCatch(SeededRandom random, float seconds)
     {
         if (seconds < SnareMinSeconds)
         {
@@ -168,19 +215,22 @@ public static class ForageRules
             return null;
         }
 
-        return random.Chance(0.65f) ? ("a rabbit", random.Chance(0.2f) ? 2 : 1) : ("a fat rat", 1);
+        (SnareGame caught, string name, float _) = game[random.Weighted(game.Select(g => g.Weight).ToArray())];
+        return (caught, name, caught == SnareGame.Rabbit && random.Chance(0.2f) ? 2 : 1);
     }
 
     /// <summary>Returns whether an item is found by foraging: picked, fished or snared.</summary>
     public static bool IsForaged(string item)
-        => item is "berries" or "herbs" or "mushroom" or "fish" or "rabbit";
+        => item is "berries" or "herbs" or "mushroom" or "fish" or "rabbit" or "onion" or "apple" or "nettles" or "eel" or "crayfish" or "pigeon" or "feathers";
 
-    /// <summary>Returns the odds that eating an item raw makes the eater sick: unknown mushrooms most, then small game, then fish.</summary>
+    /// <summary>Returns the odds that eating an item raw makes the eater sick: unknown mushrooms most, then small game and birds, crayfish, eel and fish.</summary>
     public static float SicknessChance(string item)
         => item switch
         {
             "mushroom" => 0.6f,
-            "rabbit" => 0.5f,
+            "rabbit" or "pigeon" => 0.5f,
+            "crayfish" => 0.45f,
+            "eel" => 0.4f,
             "fish" => 0.35f,
             _ => 0f,
         };

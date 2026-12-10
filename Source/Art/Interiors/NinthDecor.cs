@@ -71,7 +71,7 @@ internal static class NinthDecor
     {
         c.Part(3, 0, 30, 6, InteriorPalette.Steel);
         c.Polygon([new(0, 22), new(6, 6), new(30, 6), new(36, 22)], InteriorPalette.Steel.Mid);
-        c.Line(0, 22, 6, 6, InteriorPalette.Steel.Hi, 1);
+        c.Line(0, 21, 6, 6, InteriorPalette.Steel.Hi, 1);
         c.Rect(0, 20, 36, 2, InteriorPalette.Steel.Dark);
         c.Rect(10, 17, 16, 2, InteriorPalette.DarkSteel.Mid);
         c.Dust(0, 0, 36, 22, r, 0.25f);

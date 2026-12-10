@@ -50,7 +50,7 @@ public partial class GameWorld
         tells |= filterLeft > 0f ? FigureTell.Filtered : FigureTell.None;
         tells |= Buffs.Active ? FigureTellRules.ForBuff(Buffs.Kind) : FigureTell.None;
         // A medic at the base keeps the wounds of anyone hurt in the house dressed.
-        tells |= TendedByMedic ? FigureTell.Clotted : FigureTell.None;
+        tells |= TendedByMedic || patchedLeft > 0f ? FigureTell.Clotted : FigureTell.None;
         return tells | WeatherTells();
     }
 

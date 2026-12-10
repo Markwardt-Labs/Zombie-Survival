@@ -9,6 +9,7 @@ public sealed partial class ZoneView
         AddChild(floorLayer);
         AddChild(Entities);
         PlanRoomLights();
+        IReadOnlyDictionary<int, Vector2> hung = WallDecorRules.Offsets(Zone);
         foreach (PlacedProp prop in Zone.Props)
         {
             Texture2D texture = ArtLibrary.Prop(prop.Def, prop.Seed);
@@ -19,6 +20,7 @@ public sealed partial class ZoneView
                 case PropPlacement.Wall:
                     holder.Position = new Vector2(prop.X, ZoneInfo.FloorTop - 1);
                     sprite.Position = new Vector2(-texture.GetWidth() / 2f, -texture.GetHeight() - (prop.Def.WallHeight - 1));
+                    sprite.Position += hung.GetValueOrDefault(prop.Index);
                     break;
                 case PropPlacement.Flat:
                     holder.Position = new Vector2(prop.X, prop.FootY);

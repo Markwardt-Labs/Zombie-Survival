@@ -20,7 +20,7 @@ public static class RequestPlan
 
     private static readonly (string Item, int Min, int Max)[][] fetch =
     [
-        [("beans", 3, 6), ("water", 3, 5), ("bandage", 2, 4), ("planks", 5, 10), ("scrap", 5, 10), ("nails", 8, 15), ("cloth", 4, 8), ("battery", 2, 3)],
+        [("beans", 3, 6), ("water", 3, 5), ("bandage", 2, 4), ("planks", 5, 10), ("scrap", 5, 10), ("nails", 8, 15), ("cloth", 4, 8), ("battery", 2, 3), ("apple", 3, 5), ("onion", 3, 6), ("fish", 2, 4)],
         [("wire", 3, 6), ("gears", 2, 4), ("tape", 2, 4), ("rope", 2, 3), ("fuel", 1, 2), ("electronics", 2, 3), ("cleanwater", 3, 5), ("splint", 1, 2), ("jerky", 3, 5)],
         [("chemicals", 2, 4), ("sheet", 3, 5), ("purified", 2, 4), ("adrenaline", 1, 2), ("sandbags", 3, 5), ("fittings", 3, 5), ("springs", 3, 5)],
     ];

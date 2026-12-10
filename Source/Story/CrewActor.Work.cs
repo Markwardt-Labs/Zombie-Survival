@@ -86,7 +86,8 @@ public sealed partial class CrewActor
             return;
         }
 
-        workClock += dt;
+        // A loyal one swings faster and walks the beat brisker, as the extra work they do.
+        workClock += dt * (Loyal ? RequestRules.LoyalPace : 1f);
         anchor ??= Position;
         bool near = world.Local.Zone == Zone && world.Local.Position.DistanceTo(Position) < 140f;
         switch (Pose)

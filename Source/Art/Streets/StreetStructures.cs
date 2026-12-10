@@ -154,7 +154,9 @@ internal static class StreetStructures
 
         for (int i = 0; i < 6; i++)
         {
-            c.Rect(random.RandiRange(10, 60), random.RandiRange(32, gy - 4), 1, random.RandiRange(3, 8), (i % 2 == 0 ? first : second).WithAlpha(0.8f));
+            int x = random.RandiRange(10, 60);
+            int y = random.RandiRange(32, gy - 4);
+            c.Rect(x, y, 1, Math.Min(random.RandiRange(3, 8), gy + 1 - y), (i % 2 == 0 ? first : second).WithAlpha(0.8f));
         }
 
         StreetPaint.Crack(c, 20, 6, 14, StreetPalette.Concrete.Deep, random);

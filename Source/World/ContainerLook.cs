@@ -63,6 +63,20 @@ public static class ContainerLooks
             _ => ContainerOpening.Door,
         };
 
+    /// <summary>Returns how one prop shows being opened: as its kind does, except where the thing itself has no such part. A clothes rack has no door, an open instrument cart pulls a drawer, and a footlocker or a toolbox lifts its lid.</summary>
+    public static ContainerOpening OpeningOf(string propId, ContainerKind kind)
+        => propId switch
+        {
+            "clothes_rack" => ContainerOpening.Gap,
+            "instrument_cart" => ContainerOpening.Drawer,
+            "footlocker" or "toolbox_st" => ContainerOpening.Lid,
+            _ => OpeningOf(kind),
+        };
+
+    /// <summary>Returns the prop id of an art key, which is the id and the look joined by a colon.</summary>
+    public static string PropOf(string artKey)
+        => artKey.IndexOf(':', StringComparison.Ordinal) is int split and >= 0 ? artKey[..split] : artKey;
+
     /// <summary>Returns the look of a container from how it is shut, whether it was searched and whether it is the safehouse supply cache.</summary>
     public static ContainerLook Of(ContainerKind kind, LockKind lockKind, bool searched, bool cache)
     {

@@ -255,7 +255,7 @@ public partial class GameWorld
         ZoneInfo zone = City.Zones[Local.Zone];
         List<SurvivorMember> wanted = CrewWanted(zone);
         float routineHour = lighting.Cycle.Hour;
-        int signature = HashCode.Combine(zone.Id, wanted.Count, string.Join(',', wanted.Select(m => $"{m.Id}{m.Role}{RoutineOf(m, routineHour)}")));
+        int signature = HashCode.Combine(zone.Id, wanted.Count, string.Join(',', wanted.Select(m => $"{m.Id}{m.Role}{RoutineOf(m, routineHour)}{(Requests.Bonus(m.Id) > 0f ? "+" : string.Empty)}")));
         if (signature == crewSignature && crewZone == zone.Id)
         {
             return;

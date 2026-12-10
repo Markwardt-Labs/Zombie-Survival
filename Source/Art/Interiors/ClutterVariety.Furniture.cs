@@ -126,7 +126,7 @@ internal static partial class ClutterVariety
         if (look == 3)
         {
             // A snake plant of tall banded blades.
-            foreach ((int x0, int x1, int top) in new[] { (7, 2, 6), (9, 8, 0), (11, 14, 3), (8, 5, 12), (12, 17, 11), (10, 11, 9) })
+            foreach ((int x0, int x1, int top) in new[] { (7, 2, 6), (9, 8, 1), (11, 14, 3), (8, 5, 12), (12, 17, 11), (10, 11, 9) })
             {
                 c.Line(x0, 25, x1, top, Hex(0x3a6a42), 3);
                 c.Line(x0, 25, x1, top, Hex(0x8aa850));
@@ -284,7 +284,7 @@ internal static partial class ClutterVariety
             for (int x = 2; x < 62; x += 8)
             {
                 c.Rect(x, 10, 4, 4, cloth.Mid);
-                c.Rect(x + 4, 14, 4, 4, cloth.Mid);
+                c.Rect(x + 4, 14, Math.Min(4, 62 - x - 4), 4, cloth.Mid);
             }
 
             c.Rect(1, 10, 62, 1, Hex(0xf0ece0));
@@ -296,10 +296,10 @@ internal static partial class ClutterVariety
         else if (look == 4)
         {
             // A trestle table with a map spread on it and a candle stuck to the corner.
-            c.Line(6, 14, 12, 29, dark.Mid, 3);
-            c.Line(14, 14, 8, 29, dark.Dark, 3);
-            c.Line(50, 14, 56, 29, dark.Mid, 3);
-            c.Line(58, 14, 52, 29, dark.Dark, 3);
+            c.Line(6, 14, 12, 28, dark.Mid, 3);
+            c.Line(14, 14, 8, 28, dark.Dark, 3);
+            c.Line(50, 14, 56, 28, dark.Mid, 3);
+            c.Line(58, 14, 52, 28, dark.Dark, 3);
             c.Part(0, 9, 64, 7, wood);
             c.Rect(1, 10, 62, 1, wood.Hi);
             c.Polygon([new(12, 11), new(18, 6), new(44, 6), new(48, 11)], Hex(0xd8cca8));
@@ -392,7 +392,7 @@ internal static partial class ClutterVariety
         {
             // A yellow wheeled bucket with its wringer.
             InteriorMat yellow = Mat(0xd8b028);
-            c.Line(16, 0, 11, 15, handle, 2);
+            c.Line(16, 1, 11, 15, handle, 2);
             c.Part(10, 9, 9, 7, InteriorMat.From(yellow.Dark));
             c.Rect(15, 5, 2, 6, InteriorPalette.DarkSteel.Mid);
             c.Part(1, 13, 18, 10, yellow);
@@ -405,7 +405,7 @@ internal static partial class ClutterVariety
         {
             // A zinc pail with a string mop slopped over the side.
             InteriorMat zinc = Mat(0x8a929c);
-            c.Line(14, 0, 7, 12, handle, 2);
+            c.Line(14, 1, 7, 12, handle, 2);
             c.Polygon([new(2, 12), new(17, 12), new(15, 25), new(4, 25)], zinc.Mid);
             c.Rect(2, 11, 16, 2, zinc.Hi);
             c.Rect(5, 15, 2, 9, zinc.Light);

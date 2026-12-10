@@ -491,9 +491,9 @@ internal static partial class FourthDecor
             c.Bottle(7 + (i * 7), 14, 8 + (i % 3), InteriorPalette.Pick(r, [InteriorPalette.Hex(0xc07a38), InteriorPalette.Hex(0x4a78b0), InteriorPalette.Hex(0xe0d8c0), InteriorPalette.Hex(0x5a9a5a)]), true);
         }
 
-        c.Part(0, 36, 56, 22, InteriorMat.Hex(0x8a8a82));
-        c.Rect(4, 40, 22, 14, InteriorPalette.DarkSteel.Dark);
-        c.Rect(30, 40, 22, 14, InteriorPalette.DarkSteel.Dark);
+        c.Part(0, 36, 56, 20, InteriorMat.Hex(0x8a8a82));
+        c.Rect(4, 39, 22, 14, InteriorPalette.DarkSteel.Dark);
+        c.Rect(30, 39, 22, 14, InteriorPalette.DarkSteel.Dark);
         c.Knob(22, 46, InteriorPalette.Steel.Light);
         c.Knob(32, 46, InteriorPalette.Steel.Light);
         c.Dust(0, 0, 56, 58, r, 0.25f);

@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>All animation frames of one figure, drawn facing right: a 64 by 64 body cell with margins for swung weapons.</summary>
+/// <summary>All animation frames of one figure, drawn facing right: painted on a 64 by 64 body cell with margins for swung weapons, and kept as textures cut to what the figure's own frames use.</summary>
 public sealed class FigureSheet
 {
     /// <summary>The margin kept on each side of the body cell.</summary>
@@ -9,14 +9,15 @@ public sealed class FigureSheet
     /// <summary>The margin kept above the body cell.</summary>
     public static readonly int TopMargin = 14;
 
-    /// <summary>The size of every frame, margins included.</summary>
+    /// <summary>The size of every painted frame, margins included. The textures of a sheet are cut smaller (<see cref="Anchor"/>).</summary>
     public static readonly Vector2I FrameSize = new(64 + (SideMargin * 2), 64 + TopMargin);
 
-    /// <summary>The point of a frame where the figure stands.</summary>
+    /// <summary>The point of a painted frame where the figure stands.</summary>
     public static readonly Vector2 Feet = new(32 + SideMargin, 61 + TopMargin);
 
-    private FigureSheet(Texture2D[] idle, Texture2D[] walk, Texture2D[] attack, Texture2D[] hurt, Texture2D[] die, Texture2D[] sprint, Texture2D[] search)
+    private FigureSheet(Vector2 anchor, Texture2D[] idle, Texture2D[] walk, Texture2D[] attack, Texture2D[] hurt, Texture2D[] die, Texture2D[] sprint, Texture2D[] search)
     {
+        Anchor = anchor;
         Sprint = sprint;
         Search = search;
         Idle = idle;
@@ -28,6 +29,9 @@ public sealed class FigureSheet
 
     /// <summary>Gets the index in <see cref="Attack"/> where the blow lands.</summary>
     public static int AttackHitFrame => 3;
+
+    /// <summary>Gets the point of this sheet's textures where the figure stands: <see cref="Feet"/> less what was cut off the left and top.</summary>
+    public Vector2 Anchor { get; }
 
     public Texture2D[] Idle { get; }
 
@@ -123,22 +127,30 @@ public sealed class FigureSheet
         /// <summary>Gets every frame image of every animation, in order.</summary>
         public IEnumerable<Image> Frames => new[] { idle, walk, attack, hurt, die, sprint, search }.SelectMany(frames => frames);
 
-        /// <summary>Makes the textures of every frame; frames shared between two animations share a texture. Call it on the main thread.</summary>
+        /// <summary>Makes the textures of every frame, all cut to the smallest box that holds each frame's pixels, since the margins a swung weapon needs are empty for most figures and would be held in texture memory; frames shared between two animations share a texture. Call it on the main thread.</summary>
         public FigureSheet Upload()
         {
+            Rect2I box = default;
+            foreach (Image frame in Frames)
+            {
+                Rect2I used = frame.GetUsedRect();
+                box = box.HasArea() ? box.Merge(used) : used;
+            }
+
+            box = box.HasArea() ? box : new Rect2I(Vector2I.Zero, FrameSize);
             Dictionary<Image[], Texture2D[]> made = new(ReferenceEqualityComparer.Instance);
             Texture2D[] Textures(Image[] images)
             {
                 if (!made.TryGetValue(images, out Texture2D[]? textures))
                 {
-                    textures = [.. images.Select(i => (Texture2D)ImageTexture.CreateFromImage(i))];
+                    textures = [.. images.Select(i => (Texture2D)ImageTexture.CreateFromImage(i.GetRegion(box)))];
                     made[images] = textures;
                 }
 
                 return textures;
             }
 
-            return new FigureSheet(Textures(idle), Textures(walk), Textures(attack), Textures(hurt), Textures(die), Textures(sprint), Textures(search));
+            return new FigureSheet(Feet - box.Position, Textures(idle), Textures(walk), Textures(attack), Textures(hurt), Textures(die), Textures(sprint), Textures(search));
         }
     }
 }

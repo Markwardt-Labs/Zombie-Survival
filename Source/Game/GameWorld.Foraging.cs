@@ -26,6 +26,8 @@ public partial class GameWorld
 
     private readonly Dictionary<int, FishingRig> peerRigs = [];
 
+    private readonly HashSet<int> luredPeers = [];
+
     /// <summary>Gets what has changed at the foraging places: plants picked, wrecks stripped, water in the barrels and the snares out.</summary>
     public ForageState Forage { get; } = new();
 
@@ -60,6 +62,9 @@ public partial class GameWorld
     private bool HasPryTool()
         => Local.Bag.Slots.Any(s => s != null && ForageRules.IsPryTool(s.Id));
 
+    private bool HandsCovered()
+        => Local.Bag.CountOf("workgloves") > 0 || Local.Bag.CountOf("cloth") > 0;
+
     private Interaction? NatureInteraction(ZoneInfo zone, Vector2 position)
         => StrayInteraction(zone, position) ?? SnareInteraction(zone, position) ?? ForageInteraction(zone, position);
 
@@ -79,7 +84,15 @@ public partial class GameWorld
                         ? new Interaction { Prompt = "E  Fish (hold, until something bites)", Primary = () => BeginFishing(site), Icon = ActionIcon.Take, Anchor = new ActionAnchor(site.Position, 6f) }
                         : new Interaction { Prompt = "Still water. A fishing rod would catch something", Primary = () => PlaySound("click", Local.Position, Local.Zone, 0.5f), Icon = ActionIcon.Take, Anchor = new ActionAnchor(site.Position, 6f), IsRefused = true };
                 case ForageKind.Plant when Forage.PlantReady(site.Id, PlayedSeconds):
-                    string verb = site.Plant switch { PlantKind.Berries => "Pick berries", PlantKind.Herbs => "Gather herbs", _ => "Gather mushrooms" };
+                    string verb = site.Plant switch
+                    {
+                        PlantKind.Berries => "Pick berries",
+                        PlantKind.Herbs => "Gather herbs",
+                        PlantKind.Onions => "Pull wild onions",
+                        PlantKind.Apples => "Pick apples",
+                        PlantKind.Nettles => HandsCovered() ? "Cut nettles" : "Cut nettles (they sting bare hands)",
+                        _ => "Gather mushrooms",
+                    };
                     return new Interaction { Prompt = $"E  {verb}", Primary = () => BeginHold(() => FinishPlant(site), ForageRules.PickSeconds * SearchTimeFactor, FieldUseLook.Picking), Icon = ActionIcon.Take, Anchor = new ActionAnchor(site.Position, 20f) };
                 case ForageKind.Barrel when Forage.Water(site.Id) > 0:
                     return new Interaction { Prompt = $"E  Collect rain water ({Forage.Water(site.Id)})", Primary = () => BeginHold(() => FinishBarrel(site), 1.2f, FieldUseLook.Drawing), Icon = ActionIcon.Take, Anchor = new ActionAnchor(site.Position, 30f) };
@@ -124,13 +137,15 @@ public partial class GameWorld
 
     private void BeginFishing(ForageSite site)
     {
-        float wait = ForageRules.BiteWait(SeededRandom.From(Seed, 8100 + site.Id, castCount++));
+        bool lure = Local.Bag.CountOf(ItemCatalogHarvest.Lure) > 0;
+        float wait = ForageRules.BiteWait(SeededRandom.From(Seed, 8100 + site.Id, castCount++), WorldEventPlan.Rains(eventKind), lure);
         fishingSite = site;
         float x = Math.Clamp(Local.Position.X + (Local.FacingRight ? 30f : -30f), site.Position.X - 30f, site.Position.X + 30f);
         fishingRig?.QueueFree();
-        fishingRig = new FishingRig(new Vector2(x, site.Position.Y - 8f));
+        fishingRig = new FishingRig(new Vector2(x, site.Position.Y - 8f), lure);
         EntityParent(Local.Zone).AddChild(fishingRig);
         PlayOwn("splash", 0.5f);
+        SendForage("cast", site.Id, new Vector2(lure ? 1f : 0f, 0f));
         Local.StartWork(CrewTool.Rod, wait + 0.3f, false);
         BeginHold(() => FinishFishing(site), wait);
     }
@@ -143,7 +158,7 @@ public partial class GameWorld
         Local.StopWork();
         PlayOwn("splash", 0.8f);
         GrantXp(SkillKind.Scavenging, 6);
-        SendForage("fish", site.Id, Vector2.Zero);
+        SendForage("fish", site.Id, new Vector2(Local.Bag.CountOf(ItemCatalogHarvest.Lure) > 0 ? 1f : 0f, 0f));
     }
 
     /// <summary>Gets how many other players' fishing lines lie in the water of the shown zone, for tests and automated runs.</summary>
@@ -176,6 +191,7 @@ public partial class GameWorld
             }
 
             rig.RodTip = player.RodTip;
+            rig.Lured = luredPeers.Contains(player.PeerId);
         }
 
         foreach (int peer in peerRigs.Keys.Except(fishing).ToList())
@@ -192,6 +208,11 @@ public partial class GameWorld
     private void FinishPlant(ForageSite site)
     {
         PlayOwn("rustle", 0.7f);
+        if (site.Plant == PlantKind.Nettles && !HandsCovered() && Local.Health > ForageRules.NettleSting)
+        {
+            Local.Hurt(ForageRules.NettleSting, 0f);
+        }
+
         GrantXp(SkillKind.Scavenging, 4);
         SendForage("plant", site.Id, Vector2.Zero);
     }
@@ -270,9 +291,13 @@ public partial class GameWorld
         List<(string Id, int Count)>? loot = null;
         switch (action)
         {
+            case "cast":
+                BroadcastLure(peer, point.X > 0f);
+                return;
             case "fish" when site is { Kind: ForageKind.Pond } && NearSite(site, player):
-                FishCatch caught = ForageRules.RollCatch(SeededRandom.From(Seed, 8400 + site.Id, hostCasts++), site.District, scavenging);
+                FishCatch caught = ForageRules.RollCatch(SeededRandom.From(Seed, 8400 + site.Id, hostCasts++), site.District, scavenging, IsNightNow, WorldEventPlan.Rains(ActiveEvent), point.X > 0f);
                 loot = [(caught.Item, caught.Count)];
+                BroadcastCatch(site.Id, caught.Look, player.Position.X);
                 if (caught.IsFish)
                 {
                     Forage.Fish++;
@@ -332,7 +357,7 @@ public partial class GameWorld
             return;
         }
 
-        (string Name, int Count)? catchResult = ForageRules.SnareCatch(SeededRandom.From(Seed, 8500 + snare.Id, snare.Checks), (float)(now - snare.SetAt));
+        (SnareGame Game, string Name, int Count)? catchResult = ForageRules.SnareCatch(SeededRandom.From(Seed, 8500 + snare.Id, snare.Checks), (float)(now - snare.SetAt));
         if (catchResult == null)
         {
             return;
@@ -341,8 +366,70 @@ public partial class GameWorld
         snare.Checks++;
         snare.SetAt = now;
         Forage.Gathered++;
-        SendLoot(peer, [("rabbit", catchResult.Value.Count)]);
+        SendLoot(peer, ForageRules.SnareLoot(SeededRandom.From(Seed, 8550 + snare.Id, snare.Checks), catchResult.Value.Game, catchResult.Value.Count));
         BroadcastForage();
+    }
+
+    // Tells everyone whether a fisher's line carries a lure, so their bobber shows it.
+    private void BroadcastLure(int peer, bool lured)
+    {
+        SetLure(peer, lured);
+        if (HasPeers)
+        {
+            Rpc(nameof(RpcForageLure), peer, lured);
+        }
+    }
+
+    private void SetLure(int peer, bool lured)
+    {
+        if (lured)
+        {
+            luredPeers.Add(peer);
+        }
+        else
+        {
+            luredPeers.Remove(peer);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcForageLure(int peer, bool lured)
+    {
+        if (!IsHost)
+        {
+            SetLure(peer, lured);
+        }
+    }
+
+    // Shows what came out of the water lying on the bank, on every machine.
+    private void BroadcastCatch(int site, CatchLook look, float x)
+    {
+        ShowCatch(site, look, x);
+        if (HasPeers)
+        {
+            Rpc(nameof(RpcForageCatch), site, (int)look, x);
+        }
+    }
+
+    private void ShowCatch(int siteId, CatchLook look, float x)
+    {
+        ForageSite? site = ForageSites.FirstOrDefault(s => s.Id == siteId && s.Kind == ForageKind.Pond);
+        if (site == null || site.Zone != Local.Zone || !Enum.IsDefined(look))
+        {
+            return;
+        }
+
+        float at = Math.Clamp(x, site.Position.X - 30f, site.Position.X + 30f);
+        EntityParent(site.Zone).AddChild(new CatchNode(look, new Vector2(at, site.Position.Y + 5f)));
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcForageCatch(int site, int look, float x)
+    {
+        if (built && !IsHost)
+        {
+            ShowCatch(site, (CatchLook)look, x);
+        }
     }
 
     private void BroadcastForage()
@@ -431,7 +518,7 @@ public partial class GameWorld
                 EntityParent(snare.Zone).AddChild(node);
             }
 
-            node.Refresh(ForageRules.SnareCatch(SeededRandom.From(Seed, 8500 + snare.Id, snare.Checks), (float)(now - snare.SetAt)) != null);
+            node.Refresh(ForageRules.SnareCatch(SeededRandom.From(Seed, 8500 + snare.Id, snare.Checks), (float)(now - snare.SetAt))?.Game);
         }
     }
 

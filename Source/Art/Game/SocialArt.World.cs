@@ -2,8 +2,86 @@ namespace Markwardt.ZombieSurvival;
 
 public static partial class SocialArt
 {
+    private static readonly Dictionary<string, Texture2D> fitted = [];
+
+    /// <summary>Returns the tell of a hiding place with someone inside, fitted to the prop itself: a door gap and a latch only where there is something to open, a lid on the top the thing really has, and a lump on the mattress of a bunk or at the mouth of a tent, so nothing of it hangs in the air.</summary>
+    public static Texture2D HideOver(string propId, Texture2D prop)
+    {
+        string key = $"{propId}:{prop.GetInstanceId()}";
+        if (!fitted.TryGetValue(key, out Texture2D? texture))
+        {
+            if (fitted.Count >= mostTextures)
+            {
+                fitted.Clear();
+            }
+
+            texture = FitHide(propId, prop.GetImage()).ToTexture();
+            fitted[key] = texture;
+        }
+
+        return texture;
+    }
+
+    /// <summary>Paints <see cref="HideOver"/> over the image of a prop.</summary>
+    internal static PixelCanvas FitHide(string propId, Image prop)
+    {
+        HideCue cue = SocialVisualRules.CueOf(propId);
+        int width = prop.GetWidth();
+        int height = prop.GetHeight();
+        bool Solid(int x, int y)
+            => x >= 0 && y >= 0 && x < width && y < height && prop.GetPixel(x, y).A > 0.5f;
+
+        if (cue == HideCue.Bed)
+        {
+            int size = Math.Clamp(height / 2, 6, 14);
+            bool tent = propId.Contains("tent", StringComparison.Ordinal);
+            int top = tent ? height - size - 1 : height > 45 ? (int)(height * 0.62f) - (size / 2) - 2 : Math.Max(1, height / 4);
+            return PaintHide(cue, width, height, top, size);
+        }
+
+        PixelCanvas tell = PaintHide(cue, width, height);
+        PixelCanvas result = new(width, height);
+        if (cue == HideCue.Lid)
+        {
+            // The first row wide enough to be a top, not a handle or something standing on it.
+            int surface = 0;
+            for (int y = 0; y < height; y++)
+            {
+                int run = 0;
+                int longest = 0;
+                for (int x = 0; x < width; x++)
+                {
+                    run = Solid(x, y) ? run + 1 : 0;
+                    longest = Math.Max(longest, run);
+                }
+
+                if (longest >= Math.Max(6, width / 3))
+                {
+                    surface = y;
+                    break;
+                }
+            }
+
+            result.Blit(tell, 0, Math.Max(0, surface - 2));
+            return result;
+        }
+
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                if (Solid(x, y))
+                {
+                    result.Set(x, y, tell.Get(x, y));
+                }
+            }
+        }
+
+        return result;
+    }
+
     // The tell of a hiding place with someone inside, painted over the prop at its own size: a door left ajar, a lid propped up, a blanket with a lump under it or a car door off the latch.
-    private static PixelCanvas PaintHide(HideCue cue, int width, int height)
+    private static PixelCanvas PaintHide(HideCue cue, int width, int height, int? lumpTop = null, int? lumpHeight = null)
     {
         PixelCanvas c = new(width, height);
         Color dark = StreetPalette.Hex(0x120e12);
@@ -38,11 +116,12 @@ public static partial class SocialArt
                 {
                     int lump = Math.Max(10, width / 3);
                     int x = Math.Max(2, (width / 2) - (lump / 2));
-                    int y = Math.Max(1, (height / 4));
-                    c.Ellipse(x, y, lump, Math.Max(6, height / 2), StreetPalette.Hex(0x5a4a5a));
-                    c.Ellipse(x + 1, y, lump - 2, Math.Max(4, (height / 2) - 2), StreetPalette.Hex(0x7a6a7c));
+                    int y = lumpTop ?? Math.Max(1, (height / 4));
+                    int tall = lumpHeight ?? Math.Max(6, height / 2);
+                    c.Ellipse(x, y, lump, tall, StreetPalette.Hex(0x5a4a5a));
+                    c.Ellipse(x + 1, y, lump - 2, Math.Max(4, tall - 2), StreetPalette.Hex(0x7a6a7c));
                     c.Rect(x + 3, y + 1, Math.Max(2, lump / 3), 1, StreetPalette.Hex(0xa898a8));
-                    c.Line(x + lump - 4, y + 3, x + lump - 2, y + (height / 2) - 1, StreetPalette.Hex(0x3a2c3a));
+                    c.Line(x + lump - 4, y + 3, x + lump - 2, y + tall - 1, StreetPalette.Hex(0x3a2c3a));
                     break;
                 }
         }

@@ -38,12 +38,14 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
         Position = position;
         Name = $"Crew{member.Id}";
         AddChild(sprite);
-        sprite.ShowSurvivor(SurvivorLook.Decode(member.Look), WeaponOf(activity, world.BaseHour, member.Specialist));
+        SurvivorLook look = world.WorkLook(member);
+        Loyal = world.Requests.Bonus(member.Id) > 0f;
+        sprite.ShowSurvivor(look, WeaponOf(activity, world.BaseHour, member.Specialist));
         sprite.Face(member.Id % 2 == 0);
         sprite.Step(member.Id * 0.29f);
         actionTimer = 4f + (member.Id % 7);
         link = new NpcLink(world, this, sprite, NpcKeys.Of(NpcKind.Crew, member.Id));
-        idle = new NpcIdle(world, sprite, SurvivorLook.Decode(member.Look), link.Key, zone, position, new NpcIdleContext(world.City.Zones[zone].IsRoom, member.Role == SurvivorRole.Guard, false, false, false, Bed: false, Pace: false));
+        idle = new NpcIdle(world, sprite, look, link.Key, zone, position, new NpcIdleContext(world.City.Zones[zone].IsRoom, member.Role == SurvivorRole.Guard, false, false, false, Bed: false, Pace: false));
         ZIndex = world.ActorLayer(zone, position);
         DressSocial(member);
         DressWork(member);
@@ -57,6 +59,9 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
 
     /// <summary>Gets the calm idle pose the figure shows now, for checks.</summary>
     public NpcIdlePose IdlePose => idle.Current;
+
+    /// <summary>Gets whether the survivor is loyal and puts their back into the work.</summary>
+    public bool Loyal { get; }
 
     /// <summary>Gets what the survivor was doing when the figure was made.</summary>
     public RoutineActivity Activity { get; }

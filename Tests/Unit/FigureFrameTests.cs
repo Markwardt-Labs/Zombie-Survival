@@ -33,6 +33,28 @@ public sealed class FigureFrameTests(Node testScene) : TestClass(testScene)
         }
     }
 
+    [Test]
+    public void ASheetsTexturesAreCutToTheirPixelsWithTheFeetKeptInPlace()
+    {
+        FigureSheet.Painted painted = FigureSheet.Paint(survivor, FigureWeapon.FireAxe);
+        FigureSheet sheet = painted.Upload();
+        Vector2I size = new(sheet.Idle[0].GetWidth(), sheet.Idle[0].GetHeight());
+        size.X.ShouldBeLessThan(FigureSheet.FrameSize.X);
+        size.Y.ShouldBeLessThan(FigureSheet.FrameSize.Y);
+        Vector2I cut = (Vector2I)(FigureSheet.Feet - sheet.Anchor);
+        Texture2D[] textures = [.. sheet.Idle, .. sheet.Walk, .. sheet.Attack, .. sheet.Hurt, .. sheet.Die, .. sheet.Sprint, .. sheet.Search];
+        Image[] frames = [.. painted.Frames];
+        textures.Length.ShouldBe(frames.Length);
+        for (int i = 0; i < frames.Length; i++)
+        {
+            Rect2I used = frames[i].GetUsedRect();
+            new Rect2I(cut, size).Encloses(used).ShouldBeTrue($"frame {i}");
+            Rect2I kept = textures[i].GetImage().GetUsedRect();
+            (kept.Position + cut).ShouldBe(used.Position, $"frame {i}");
+            kept.Size.ShouldBe(used.Size, $"frame {i}");
+        }
+    }
+
     // The ground line is the bottom of the body cell, so only the other three edges have to stay clear.
     private static void ShouldFit(string name, FigureSheet.Painted painted)
     {

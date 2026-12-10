@@ -290,6 +290,7 @@ public static partial class BasePropArt
                 Flask(c, 26, h - 38, new Color(0.9f, 0.4f, 0.35f));
                 c.Rect(38, h - 32, 10, 14, ironDark);
                 c.Rect(40, h - 36, 4, 6, iron);
+                c.Rect(w - 5, h - 30, 2, 12, ironDark);
                 c.Rect(w - 6, h - 34, 4, 4, new Color(0.3f, 0.9f, 0.4f));
                 c.Rect(2, h - 40, w - 4, 3, iron);
                 SpecimenShelf(c, w, h, stage);

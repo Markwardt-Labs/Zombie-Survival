@@ -9,6 +9,10 @@ public partial class GameWorld
         LastShotAt = at;
     }
 
+    /// <summary>Lays a catch on the bank of a pond, for automated runs.</summary>
+    public void DebugShowCatch(int site, CatchLook look, float x)
+        => ShowCatch(site, look, x);
+
     /// <summary>Starts a storm, for automated runs.</summary>
     public void DebugStorm()
     {

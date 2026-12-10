@@ -123,6 +123,9 @@ public sealed record SurvivorLook
     /// <summary>Gets the body build (see <see cref="FigureLook.Build"/>): 0 ordinary, 4 stooped (an elder), 5 small (a teen), 1 lanky, 2 stout, 3 broad. It is not part of the character editor and is appended last to the saved appearance.</summary>
     public int Build { get; init; }
 
+    /// <summary>Gets what the character wears for its numbers (see <see cref="FigureKit"/>). It follows the bag and the skills, so it is never part of the saved or sent appearance.</summary>
+    public FigureKit Kit { get; init; }
+
     /// <summary>Gets a handful of varied looks (clothes, hair, hats, glasses, jackets and packs) that the gallery scenario draws.</summary>
     public static SurvivorLook[] Gallery { get; } = Enumerable.Range(0, 16).Select(i => Random(new SeededRandom(1000 + i))).ToArray();
 

@@ -1,10 +1,13 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Paints the flat sprites of a rail handcar and a sewer boat that ride under a figure.</summary>
+/// <summary>Paints the flat sprites of the rail handcar and sewer boat a figure stands on and of the open car a figure sits in.</summary>
 public static class TransportArt
 {
     /// <summary>How many pixels a figure is lifted to stand on the deck.</summary>
     public static readonly float Lift = 4f;
+
+    /// <summary>How many pixels a driver is let down into a car, so the legs are behind its body.</summary>
+    public static readonly float Seat = 1f;
 
     private static readonly Dictionary<RideKind, ImageTexture> textures = [];
 
@@ -26,7 +29,7 @@ public static class TransportArt
         {
             RideKind.Boat => (25f, -8f),
             RideKind.Handcar => (21f, -9f),
-            _ => (25f, -5f),
+            _ => (25f, -9f),
         };
 
     /// <summary>Returns a canvas painted for a ride, for the props of the base that show the same vehicles parked.</summary>
@@ -70,31 +73,40 @@ public static class TransportArt
         return canvas;
     }
 
+    // An open car whose sides reach the waist of a seated driver, so the head and chest show above the door line and nothing shows under the body.
     private static PixelCanvas Car(bool upgraded)
     {
-        PixelCanvas canvas = new(54, 18);
+        PixelCanvas canvas = new(56, 24);
         Color paint = upgraded ? new Color(0.72f, 0.18f, 0.14f) : new Color(0.3f, 0.42f, 0.5f);
-        Color glass = new(0.55f, 0.75f, 0.85f);
+        Color glass = new(0.55f, 0.75f, 0.85f, 0.55f);
+        Color iron = new(0.17f, 0.18f, 0.2f);
         Color tire = new(0.08f, 0.08f, 0.09f);
         Color hub = new(0.62f, 0.64f, 0.68f);
-        canvas.Bevel(1, 8, 52, 5, paint, 0.22f, 0.35f);
-        canvas.Rect(1, 8, 52, 1, paint.Lightened(0.3f));
-        canvas.Polygon([new Vector2I(14, 8), new Vector2I(18, 1), new Vector2I(36, 1), new Vector2I(41, 8)], paint.Darkened(0.15f));
-        canvas.Polygon([new Vector2I(17, 8), new Vector2I(20, 3), new Vector2I(27, 3), new Vector2I(27, 8)], glass);
-        canvas.Polygon([new Vector2I(29, 8), new Vector2I(29, 3), new Vector2I(35, 3), new Vector2I(38, 8)], glass);
-        canvas.Rect(27, 3, 2, 5, paint.Darkened(0.3f));
-        canvas.Rect(1, 11, 52, 2, paint.Darkened(0.35f));
-        canvas.Rect(49, 9, 4, 2, new Color(0.95f, 0.9f, 0.55f));
-        canvas.Rect(1, 9, 3, 2, new Color(0.75f, 0.12f, 0.1f));
-        foreach (int x in new[] { 11, 41 })
+        canvas.Rect(12, 18, 31, 4, iron);
+        canvas.Bevel(1, 9, 54, 11, paint, 0.22f, 0.35f);
+        canvas.Rect(1, 9, 54, 1, paint.Lightened(0.3f));
+        canvas.Bevel(16, 6, 23, 5, paint, 0.22f, 0.2f);
+        canvas.Rect(16, 6, 23, 1, paint.Lightened(0.4f));
+        canvas.Rect(19, 8, 1, 11, paint.Darkened(0.3f));
+        canvas.Rect(35, 8, 1, 11, paint.Darkened(0.3f));
+        canvas.Rect(21, 11, 3, 1, paint.Lightened(0.45f));
+        canvas.Polygon([new Vector2I(39, 9), new Vector2I(37, 2), new Vector2I(40, 2), new Vector2I(46, 9)], glass);
+        canvas.Line(36, 1, 39, 8, paint.Darkened(0.2f));
+        canvas.Line(40, 1, 46, 8, paint.Darkened(0.2f));
+        canvas.Rect(36, 1, 5, 1, paint.Lightened(0.2f));
+        canvas.Line(33, 5, 36, 3, iron);
+        canvas.Rect(1, 17, 54, 2, paint.Darkened(0.4f));
+        canvas.Rect(52, 11, 3, 3, new Color(0.95f, 0.9f, 0.55f));
+        canvas.Rect(1, 11, 3, 3, new Color(0.75f, 0.12f, 0.1f));
+        foreach (int x in new[] { 5, 40 })
         {
-            canvas.Ellipse(x - 4, 11, 8, 7, tire);
-            canvas.Ellipse(x - 1, 13, 3, 3, hub);
+            canvas.Ellipse(x, 14, 11, 10, tire);
+            canvas.Ellipse(x + 4, 18, 3, 3, hub);
         }
 
         if (upgraded)
         {
-            canvas.Rect(15, 5, 24, 1, new Color(0.9f, 0.88f, 0.8f));
+            canvas.Rect(2, 13, 52, 1, new Color(0.9f, 0.88f, 0.8f));
         }
 
         canvas.Outline(new Color(0.04f, 0.04f, 0.05f));

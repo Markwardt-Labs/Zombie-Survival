@@ -31,7 +31,7 @@ Standing next to a survivor shows `E  Talk to NAME`, or `Clear the building firs
 
 Capacity is 2, plus 3 with the Food source connected, plus 1 per claimed outpost; it only stops recruiting and never evicts.
 
-Roles: Idle, Guard, Crafter, Medic, Farmer, Engineer, Outpost, Party (a leader takes up to 3 out with them, see `Docs/Components/Party.md`). Crafter needs the Materials source connected, Medic Medicine, Farmer Food, Engineer Parts, Guard is always open, and Outpost needs a claimed outpost with no keeper (one keeper per outpost; `IsManned(building)`). A role whose source is lost stops working but stays assigned; a keeper whose outpost is given up goes idle. A matching trade (Farmer or Cook as farmer, Nurse as medic, Mechanic as engineer, Carpenter as crafter, Soldier as guard, Scout at an outpost) counts double.
+Roles: Idle, Guard, Crafter, Medic, Farmer, Engineer, Outpost, Party (a leader takes up to 3 out with them, see `Docs/Components/Party.md`). Crafter needs the Materials source connected, Medic Medicine, Farmer Food, Engineer Parts, Guard is always open, and Outpost needs a claimed outpost with no keeper (one keeper per outpost; `IsManned(building)`). A role whose source is lost stops working but stays assigned; a keeper whose outpost is given up goes idle. A matching trade (Farmer or Cook as farmer, Nurse as medic, Mechanic as engineer, Carpenter as crafter, Soldier as guard, Scout at an outpost) counts double, and shows: with the base or a party the recruit wears the clothes of the job (`FigureKitRules.AtWork`). One whose request was met wears a gold neckerchief and works at `RequestRules.LoyalPace` strikes.
 
 ## Effects
 

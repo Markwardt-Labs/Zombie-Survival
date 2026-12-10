@@ -79,6 +79,9 @@ public sealed record FigureLook
     /// <summary>Gets whether a zombie wears a lanyard with an identity badge.</summary>
     public bool Lanyard { get; init; }
 
+    /// <summary>Gets what a living figure wears for its numbers: gear, skill marks, serum and a kerchief.</summary>
+    public FigureKit Kit { get; init; }
+
     public int Seed { get; init; }
 
     public static FigureLook RandomZombie(FigureKind kind, int seed)

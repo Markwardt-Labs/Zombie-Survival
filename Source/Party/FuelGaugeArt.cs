@@ -8,10 +8,10 @@ public static class FuelGaugeArt
     private static ImageTexture? can;
 
     /// <summary>Where the centre of the dial sits in the pixels of the car sprite, which faces right.</summary>
-    public static readonly Vector2 DialSpot = new(34f, 5f);
+    public static readonly Vector2 DialSpot = new(41.5f, 8.5f);
 
     /// <summary>Where the centre of the jerry can sits in the pixels of the car sprite, which faces right.</summary>
-    public static readonly Vector2 CanSpot = new(6f, 5f);
+    public static readonly Vector2 CanSpot = new(8f, 5.5f);
 
     /// <summary>Returns the dial for a gauge stage, painted the first time: a dark face with a red zone on the left, a needle and a lit rim.</summary>
     public static ImageTexture Dial(int stage)

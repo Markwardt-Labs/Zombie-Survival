@@ -463,8 +463,8 @@ internal static class StreetVarietyProps
     {
         int gy = c.Height - 2;
         StreetRamp metal = seed == 1 ? StreetPalette.Rust : StreetPalette.Iron;
-        StreetPaint.Stroke(c, 6, gy, 31, 6, 5, metal);
-        StreetPaint.Stroke(c, 31, gy, 6, 6, 5, StreetRamp.Of(metal.Mid.Shadowed(0.15f)));
+        StreetPaint.Stroke(c, 6, gy - 1, 31, 6, 5, metal);
+        StreetPaint.Stroke(c, 31, gy - 1, 6, 6, 5, StreetRamp.Of(metal.Mid.Shadowed(0.15f)));
         StreetPaint.Stroke(c, 3, 16, 35, 16, 5, StreetPalette.RustDeep);
         for (int i = 0; i < 4; i++)
         {

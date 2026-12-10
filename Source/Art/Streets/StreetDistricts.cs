@@ -34,7 +34,7 @@ internal static class StreetDistricts
         {
             if (x + cw < w - 2)
             {
-                StreetPaint.Slab(c, x, y, cw, ch, tones[tone]);
+                StreetPaint.Slab(c, x, y, cw, Math.Min(ch, gy + 1 - y), tones[tone]);
             }
         }
 
@@ -83,7 +83,11 @@ internal static class StreetDistricts
         StreetPaint.Blotch(c, 40, 22, 30, 10, StreetPalette.Brick.Dark, random, 0.8f);
         for (int i = 0; i < 12; i++)
         {
-            StreetPaint.Slab(c, random.RandiRange(4, w - 20), gy - random.RandiRange(2, 12), random.RandiRange(4, 14), random.RandiRange(3, 8), random.Randf() < 0.5f ? StreetPalette.Concrete : StreetPalette.Brick);
+            int x = random.RandiRange(4, w - 20);
+            int y = gy - random.RandiRange(2, 12);
+            int width = random.RandiRange(4, 14);
+            int height = Math.Min(random.RandiRange(3, 8), gy + 1 - y);
+            StreetPaint.Slab(c, x, y, width, height, random.Randf() < 0.5f ? StreetPalette.Concrete : StreetPalette.Brick);
         }
 
         c.Outline(StreetPalette.Outline);

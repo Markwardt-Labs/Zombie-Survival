@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Paints the foraging places of the streets: ponds, berry bushes, herb patches, mushroom logs, rain barrels and snares.</summary>
-public static class ForageArt
+/// <summary>Paints the foraging places of the streets: ponds, berry bushes, herb patches, mushroom logs, wild onions, apple trees, nettles, rain barrels, snares and what comes out of the water.</summary>
+public static partial class ForageArt
 {
     /// <summary>The width of a pond picture.</summary>
     public static readonly int PondWidth = 84;
@@ -35,13 +35,13 @@ public static class ForageArt
     public static Texture2D Drip()
         => Cached("drip", PaintDrip);
 
-    /// <summary>Returns the picture of a snare with or without something in it.</summary>
-    public static Texture2D SnareSet(bool caught)
+    /// <summary>Returns the picture of a snare, empty or with the animal it caught.</summary>
+    public static Texture2D SnareSet(SnareGame? caught)
         => Cached($"snare{caught}", () => PaintSnare(caught));
 
-    /// <summary>Returns the picture of a bobber floating on the water.</summary>
-    public static Texture2D Bobber()
-        => Cached("bobber", PaintBobber);
+    /// <summary>Returns the picture of a bobber floating on the water, with the feathers of a lure tied to it or without.</summary>
+    public static Texture2D Bobber(bool lure = false)
+        => Cached($"bobber{lure}", () => PaintBobber(lure));
 
     /// <summary>Returns the picture of what is left lying by a stripped wreck: a wheel pulled off, the bricks it stands on instead, a pried panel, torn wiring and bolts; its foot is the bottom middle.</summary>
     public static Texture2D StrippedParts(int variant)
@@ -154,7 +154,7 @@ public static class ForageArt
 
     private static PixelCanvas PaintPlant(PlantKind kind, int variant, int stage)
     {
-        PixelCanvas c = new(40, 34);
+        PixelCanvas c = kind == PlantKind.Apples ? new(56, 77) : new(40, 34);
         switch (kind)
         {
             case PlantKind.Berries:
@@ -162,6 +162,15 @@ public static class ForageArt
                 break;
             case PlantKind.Herbs:
                 Herbs(c, variant, stage);
+                break;
+            case PlantKind.Onions:
+                Onions(c, variant, stage);
+                break;
+            case PlantKind.Apples:
+                AppleTree(c, variant, stage);
+                break;
+            case PlantKind.Nettles:
+                Nettles(c, variant, stage);
                 break;
             default:
                 Mushrooms(c, variant, stage);
@@ -352,7 +361,7 @@ public static class ForageArt
         return c;
     }
 
-    private static PixelCanvas PaintSnare(bool caught)
+    private static PixelCanvas PaintSnare(SnareGame? caught)
     {
         PixelCanvas c = new(26, 18);
         StreetRamp wire = StreetPalette.Steel;
@@ -363,26 +372,70 @@ public static class ForageArt
         c.Line(4, 6, 9, 9, wire.Mid);
         c.Set(14, 7, wire.Glint);
         c.Set(19, 11, wire.Glint);
-        if (caught)
+        switch (caught)
         {
-            c.Ellipse(10, 9, 10, 6, StreetPalette.Hex(0x9a8a78));
-            c.Ellipse(18, 7, 5, 5, StreetPalette.Hex(0x9a8a78));
-            c.Rect(19, 5, 1, 3, StreetPalette.Hex(0x9a8a78));
-            c.Rect(21, 5, 1, 3, StreetPalette.Hex(0x9a8a78));
-            c.Set(21, 8, StreetPalette.Outline);
+            case SnareGame.Rabbit:
+                Color fur = StreetPalette.Hex(0x9a8a78);
+                c.Ellipse(10, 9, 10, 6, fur);
+                c.Ellipse(18, 7, 5, 5, fur);
+                c.Rect(19, 3, 1, 5, fur);
+                c.Rect(21, 3, 1, 5, fur);
+                c.Rect(9, 11, 2, 2, StreetPalette.Hex(0xf0ece4));
+                c.Set(21, 8, StreetPalette.Outline);
+                break;
+            case SnareGame.Rat:
+                Color grey = StreetPalette.Hex(0x5e5660);
+                Color tail = StreetPalette.Hex(0xc8948c);
+                c.Ellipse(11, 10, 9, 5, grey);
+                c.Ellipse(18, 10, 5, 4, grey);
+                c.Set(23, 12, tail);
+                c.Set(20, 9, tail);
+                c.Line(11, 13, 6, 15, tail);
+                c.Set(21, 11, StreetPalette.Outline);
+                break;
+            case SnareGame.Squirrel:
+                Color red = StreetPalette.Hex(0xb0602c);
+                c.Ellipse(11, 9, 8, 6, red);
+                c.Ellipse(17, 8, 5, 5, red);
+                c.Ellipse(5, 8, 7, 8, red.Lightened(0.15f));
+                c.Set(18, 7, red);
+                c.Set(20, 7, red);
+                c.Set(20, 10, StreetPalette.Outline);
+                c.Rect(13, 13, 4, 1, StreetPalette.Hex(0xe8dcc0));
+                break;
+            case SnareGame.Pigeon:
+                Color slate = StreetPalette.Hex(0x8a94a8);
+                c.Ellipse(9, 9, 12, 7, slate);
+                c.Ellipse(18, 7, 5, 5, slate.Darkened(0.2f));
+                c.Rect(18, 11, 3, 2, StreetPalette.Hex(0x4c7a6a));
+                c.Polygon([new(10, 11), new(4, 15), new(9, 15), new(16, 12)], slate.Darkened(0.3f));
+                c.Set(23, 9, StreetPalette.Hex(0xe0a040));
+                c.Set(21, 8, StreetPalette.Outline);
+                c.Set(7, 16, StreetPalette.Hex(0xd8dce4));
+                c.Set(15, 16, StreetPalette.Hex(0xd8dce4));
+                break;
         }
 
         c.Outline(StreetPalette.OutlineWarm);
         return c;
     }
 
-    private static PixelCanvas PaintBobber()
+    private static PixelCanvas PaintBobber(bool lure)
     {
         PixelCanvas c = new(8, 10);
         c.Ellipse(1, 3, 6, 6, StreetPalette.Hex(0xe8e4dc));
         c.Rect(1, 5, 6, 2, StreetPalette.Hex(0xc8342c));
         c.Rect(3, 0, 2, 4, StreetPalette.Hex(0xc8342c));
         c.Set(2, 4, StreetPalette.Hex(0xffffff));
+        if (lure)
+        {
+            c.Set(1, 0, StreetPalette.Hex(0xf2f2ea));
+            c.Set(2, 1, StreetPalette.Hex(0xf2f2ea));
+            c.Set(6, 0, StreetPalette.Hex(0x5ac0a0));
+            c.Set(5, 1, StreetPalette.Hex(0x5ac0a0));
+            c.Set(6, 2, StreetPalette.Hex(0x8a94a8));
+        }
+
         c.Outline(StreetPalette.Outline);
         return c;
     }

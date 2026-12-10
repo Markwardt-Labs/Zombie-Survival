@@ -55,7 +55,7 @@ internal static partial class FourthDecor
         c.Ellipse(cx + 3, 10, 8, 5, blood.WithAlpha(0.8f));
         for (int i = 0; i < 16; i++)
         {
-            int x = cx + r.RandiRange(-8, 20);
+            int x = cx + r.RandiRange(-8, 18);
             int y = r.RandiRange(1, 14);
             c.Set(x, y, blood.WithAlpha(0.75f));
             if (r.Randf() < 0.3f)
@@ -103,7 +103,7 @@ internal static partial class FourthDecor
             c.Set(x + 1, y + 3, InteriorPalette.Hex(0x5a5248).WithAlpha(0.6f));
             if (r.Randf() < 0.4f)
             {
-                c.Line(x, y, x + r.RandiRange(-4, 4), y + r.RandiRange(3, 6), InteriorPalette.Hex(0x3a3640).WithAlpha(0.6f), 1);
+                c.Line(x, y, x + r.RandiRange(-4, 4), Math.Min(23, y + r.RandiRange(3, 6)), InteriorPalette.Hex(0x3a3640).WithAlpha(0.6f), 1);
             }
         }
     }
@@ -172,7 +172,7 @@ internal static partial class FourthDecor
         for (int i = 0; i < 5; i++)
         {
             int x = 6 + (i * 4) + r.RandiRange(0, 1);
-            int length = r.RandiRange(8, 30);
+            int length = r.RandiRange(8, 28);
             c.Rect(x, 8, 1 + (i % 2), length, brown.WithAlpha(0.3f));
             c.Rect(x, 8 + length - 2, 1, 2, brown.WithAlpha(0.5f));
         }

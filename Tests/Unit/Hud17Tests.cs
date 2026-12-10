@@ -104,4 +104,23 @@ public class Hud17Tests(Node testScene) : TestClass(testScene)
 
         FuelGaugeArt.PaintCan().Get(3, 4).A.ShouldBe(1f);
     }
+
+    [Test]
+    public void ADriversLegsAreHiddenByTheCar()
+    {
+        foreach (RideKind ride in new[] { RideKind.Car, RideKind.UpgradedCar })
+        {
+            PixelCanvas car = TransportArt.Paint(ride);
+            // The car's bottom edge sits 4 px under the actor, so a row of the canvas is this far down from the actor's feet point.
+            int feet = (int)TransportArt.Seat + car.Height - 4;
+            int hips = feet - 15;
+            for (int y = hips; y <= feet; y++)
+            {
+                for (int x = (car.Width / 2) - 8; x <= (car.Width / 2) + 8; x++)
+                {
+                    car.Get(x, y).A.ShouldBeGreaterThan(0.5f, $"{ride} at {x},{y}");
+                }
+            }
+        }
+    }
 }

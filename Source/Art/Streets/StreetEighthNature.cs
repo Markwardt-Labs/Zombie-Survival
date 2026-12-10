@@ -183,7 +183,7 @@ internal static class StreetEighthNature
         if (s == 3)
         {
             // A dead bush is a tangle of twigs, not a smooth brown mound.
-            foreach ((int dx, int dy) in new[] { (-17, -9), (-13, -17), (-7, -21), (0, -23), (6, -19), (13, -18), (17, -8) })
+            foreach ((int dx, int dy) in new[] { (-12, -8), (-9, -13), (-5, -15), (0, -16), (4, -14), (9, -13), (12, -7) })
             {
                 StreetFoliage.Bough(c, r, 20, gy, 20 + dx, gy + dy, 2, StreetPalette.BarkDead);
             }
@@ -449,7 +449,7 @@ internal static class StreetEighthNature
         StreetPaint.Slab(c, 2, gy - 8, 24, 8, stone);
         StreetPaint.Slab(c, 5, gy - 16, 18, 8, stone);
         c.Polygon([new(8, gy - 16), new(10, gy - 56), new(14, gy - 62), new(18, gy - 56), new(20, gy - 16)], stone.Mid);
-        c.Rect(8, gy - 16, 3, 40, stone.Light);
+        c.Rect(10, gy - 55, 2, 39, stone.Light);
         c.Rect(17, gy - 50, 3, 34, stone.Dark);
         c.Rect(11, gy - 40, 6, 1, stone.Deep);
         c.Rect(11, gy - 36, 6, 1, stone.Deep);

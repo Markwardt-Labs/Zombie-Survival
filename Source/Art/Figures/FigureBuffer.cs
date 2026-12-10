@@ -9,6 +9,13 @@ internal sealed class FigureBuffer(int width, int height, int side = 0, int abov
 
     private Color[]? layer;
 
+    private Color[]? spare;
+
+    // What has been drawn on, so the passes over the canvas skip the empty margins around a figure.
+    private Rect2I drawn;
+
+    private Rect2I grouped;
+
     /// <summary>Gets the width of the whole canvas, margins included.</summary>
     public int Width { get; } = width + (side * 2);
 
@@ -66,11 +73,25 @@ internal sealed class FigureBuffer(int width, int height, int side = 0, int abov
         if (InBounds(x, y) && color.A > 0f)
         {
             (layer ?? main)[Index(x, y)] = color;
+            Rect2I pixel = new(x + side, y + above, 1, 1);
+            if (layer == null)
+            {
+                drawn = drawn.HasArea() ? drawn.Expand(pixel.Position).Expand(pixel.End) : pixel;
+            }
+            else
+            {
+                grouped = grouped.HasArea() ? grouped.Expand(pixel.Position).Expand(pixel.End) : pixel;
+            }
         }
     }
 
     /// <summary>Starts a group; everything drawn until End is composed as one shape.</summary>
-    public void Begin() => layer = new Color[Width * Height];
+    public void Begin()
+    {
+        layer = spare ?? new Color[Width * Height];
+        spare = null;
+        grouped = default;
+    }
 
     /// <summary>Pastes the group and darkens the already drawn pixels around it so it separates from what is below.</summary>
     public void End(float contour)
@@ -80,9 +101,10 @@ internal sealed class FigureBuffer(int width, int height, int side = 0, int abov
         if (contour > 0f)
         {
             List<int> darken = [];
-            for (int y = 0; y < Height; y++)
+            Rect2I around = grouped.HasArea() ? grouped.Grow(1).Intersection(new Rect2I(0, 0, Width, Height)) : default;
+            for (int y = around.Position.Y; y < around.End.Y; y++)
             {
-                for (int x = 0; x < Width; x++)
+                for (int x = around.Position.X; x < around.End.X; x++)
                 {
                     if (l[(y * Width) + x].A > 0f)
                     {
@@ -106,13 +128,26 @@ internal sealed class FigureBuffer(int width, int height, int side = 0, int abov
             }
         }
 
-        for (int i = 0; i < l.Length; i++)
+        // The group is pasted and wiped, so the next one starts on a clean layer without a new allocation.
+        for (int y = grouped.Position.Y; y < grouped.End.Y; y++)
         {
-            if (l[i].A > 0f)
+            for (int x = grouped.Position.X; x < grouped.End.X; x++)
             {
-                main[i] = l[i];
+                int i = (y * Width) + x;
+                if (l[i].A > 0f)
+                {
+                    main[i] = l[i];
+                    l[i] = default;
+                }
             }
         }
+
+        if (grouped.HasArea())
+        {
+            drawn = drawn.HasArea() ? drawn.Merge(grouped) : grouped;
+        }
+
+        spare = l;
     }
 
     public void Capsule(Vector2 a, Vector2 b, float ra, float rb, Func<float, float, Color> paint, bool capA = true, bool capB = true)
@@ -233,9 +268,10 @@ internal sealed class FigureBuffer(int width, int height, int side = 0, int abov
     public void Outline()
     {
         List<(int Index, Color Color)> edge = [];
-        for (int y = -above; y < Height - above; y++)
+        Rect2I around = drawn.HasArea() ? drawn.Grow(1).Intersection(new Rect2I(0, 0, Width, Height)) : default;
+        for (int y = around.Position.Y - above; y < around.End.Y - above; y++)
         {
-            for (int x = -side; x < Width - side; x++)
+            for (int x = around.Position.X - side; x < around.End.X - side; x++)
             {
                 if (main[Index(x, y)].A > 0.5f)
                 {
@@ -263,6 +299,8 @@ internal sealed class FigureBuffer(int width, int height, int side = 0, int abov
         {
             main[index] = color;
         }
+
+        drawn = around;
     }
 
     /// <summary>Gets the lowest row holding a pixel in body coordinates, or minus one when empty.</summary>

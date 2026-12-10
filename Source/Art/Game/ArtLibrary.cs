@@ -393,7 +393,7 @@ public static class ArtLibrary
             Sprint = sheet.Sprint,
             Search = sheet.Search,
             HitFrame = FigureSheet.AttackHitFrame,
-            Feet = FigureSheet.Feet,
+            Feet = sheet.Anchor,
         };
 
     private static (string Key, Func<PixelCanvas> Paint) PropArt(PropDef def, int seed)
@@ -423,7 +423,7 @@ public static class ArtLibrary
             SurvivorLook.HairColors[look.HairColor % SurvivorLook.HairColors.Length],
             SurvivorLook.Skins[look.Skin % SurvivorLook.Skins.Length],
             look.Female) with
-        { Headwear = look.Headwear, Accessory = look.Accessory, Helmet = look.Helmet, Vest = look.Vest, Pack = look.Pack, Beard = look.Beard, Build = look.Build, Seed = look.Shirt * 31 + look.Pant };
+        { Headwear = look.Headwear, Accessory = look.Accessory, Helmet = look.Helmet, Vest = look.Vest, Pack = look.Pack, Beard = look.Beard, Build = look.Build, Kit = look.Kit, Seed = look.Shirt * 31 + look.Pant };
 
     private static (string Key, Func<FigureSheet.Painted> Paint) SurvivorArt(SurvivorLook look, WeaponStyle weapon, int weaponCode = 0)
     {
@@ -433,7 +433,7 @@ public static class ArtLibrary
             held = null;
         }
 
-        return ($"s{look.Encode()}:{weapon}{(held is null ? string.Empty : $":w{held.Code}")}", () =>
+        return ($"s{look.Encode()}:{weapon}{(held is null ? string.Empty : $":w{held.Code}")}{(look.Kit == FigureKit.None ? string.Empty : $":k{(uint)look.Kit:x}")}", () =>
         {
             FigureLook figure = FigureOf(look);
             return Traced($"art survivor {weapon}", () => FigureSheet.Paint(figure, Enum.Parse<FigureWeapon>(weapon.ToString()), held));

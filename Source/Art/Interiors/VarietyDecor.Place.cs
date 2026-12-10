@@ -345,7 +345,7 @@ internal static class VarietyDecorPlace
         for (int i = 0; i < 6; i++)
         {
             int x = 2 + (i * 6);
-            int y = 2 + (i % 2 * 4);
+            int y = 1 + (i % 2 * 4);
             Color blood = InteriorPalette.Blood.WithAlpha(0.85f - (i * 0.1f));
             c.Rect(x, y, 3, 3, blood);
             c.Rect(x + 1, y + 3, 2, 2, blood);
@@ -367,7 +367,7 @@ internal static class VarietyDecorPlace
         for (int i = 0; i < 7; i++)
         {
             Color goods = InteriorPalette.Pick(r, InteriorPalette.LabelColors);
-            c.Rect(r.RandiRange(2, 48), r.RandiRange(14, 20), 4, 3, goods);
+            c.Rect(r.RandiRange(2, 48), r.RandiRange(14, 19), 4, 3, goods);
         }
 
         c.Dust(0, 0, 52, 22, r, 0.25f);

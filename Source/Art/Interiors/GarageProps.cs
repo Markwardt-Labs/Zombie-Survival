@@ -8,7 +8,7 @@ internal static class GarageProps
         InteriorMat rubber = InteriorMat.From(InteriorPalette.Hex(0x35353d));
         for (int i = 0; i < 3; i++)
         {
-            int y = 10 + (i * 10);
+            int y = i * 10;
             int x = i == 1 ? 1 : 0;
             int w = i == 1 ? 27 : 28;
             c.Round(x, y, w, 10, rubber);

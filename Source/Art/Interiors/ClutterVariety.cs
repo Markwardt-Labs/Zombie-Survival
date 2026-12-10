@@ -156,7 +156,7 @@ internal static partial class ClutterVariety
         if (look == 3)
         {
             // A brush standing in it and a rag over the rim.
-            c.Line(11, 8, 14, 0, Hex(0x9a7a4c), 2);
+            c.Line(11, 8, 14, 1, Hex(0x9a7a4c), 2);
             c.Part(2, 7, 12, 11, metal);
             c.Rect(1, 7, 14, 2, metal.Light);
             c.Polygon([new(2, 7), new(7, 6), new(7, 13), new(4, 15)], Hex(0xc8c0a0));
@@ -323,7 +323,7 @@ internal static partial class ClutterVariety
             // A paper grocery sack, greens and a loaf sticking out.
             InteriorMat paper = Mat(0xb08a5c);
             c.Line(5, 7, 3, 1, Hex(0x5a8a3a), 2);
-            c.Line(7, 7, 8, 0, Hex(0x6a9a44), 2);
+            c.Line(7, 7, 8, 1, Hex(0x6a9a44), 2);
             c.Round(9, 2, 5, 9, Mat(0xc89a5a));
             c.Part(2, 6, 14, 12, paper);
             c.Rect(2, 6, 14, 2, paper.Light);

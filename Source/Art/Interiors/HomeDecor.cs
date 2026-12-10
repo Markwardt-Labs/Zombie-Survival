@@ -418,7 +418,7 @@ internal static class HomeDecor
         c.Part(15, 2, 4, 12, wood);
         c.Line(3, 13, 1, 17, wood.Dark, 2);
         c.Line(18, 13, 20, 17, wood.Dark, 2);
-        c.Line(6, 5, 12, 1, wood.Mid, 2);
+        c.Line(6, 8, 11, 2, wood.Mid, 2);
         c.Rect(3, 9, 16, 1, wood.Hi);
         c.Grime(0, 0, 22, 18, r, 0.15f, 0.08f);
     }

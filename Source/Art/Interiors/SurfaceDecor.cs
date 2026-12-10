@@ -303,7 +303,7 @@ internal static class SurfaceDecor
     {
         for (int i = 0; i < 14; i++)
         {
-            int x = r.RandiRange(0, 23);
+            int x = r.RandiRange(0, 22);
             int y = r.RandiRange(0, 9);
             Color shard = r.Randf() < 0.5f ? InteriorPalette.Glass.Hi : InteriorPalette.Glass.Light;
             c.Set(x, y, shard.WithAlpha(0.9f));

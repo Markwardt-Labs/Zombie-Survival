@@ -108,6 +108,7 @@ public static class MechanicVisuals
         VarietyEighteenEntries(list);
         OcclusionEntries(list);
         CarriedStateEntries(list);
+        WornNumberEntries(list);
         return list;
     }
 
@@ -341,6 +342,8 @@ public static class MechanicVisuals
         list.Add(Vis(a, "base.cook", "Cooking and stoves", "A stove that steams while a cook works and the cook stands at it", 'B', "BasePropArt,BaseLayoutPlan,BaseStages"));
         list.Add(Vis(a, "base.craft.progress", "Crafting in progress", "Crafters swing a hammer and engineers a wrench at the bench in the workshop hours, with sparks at each blow", 'A', "BaseCrewRules,CrewActor,BasePropFx"));
         list.Add(Vis(a, "base.research", "Research and zombie powers", "Lab bench flasks bubble with a green light while research runs, and a specimen jar stands on the shelf above the bench for each finished power", 'B', "BasePropArt,BaseStages,BaseLayoutPlan,BasePropFx"));
+        list.Add(Vis(a, "base.research.serum", "Powers taken as serum", "Every player wears the researched powers on their own skin: a plaster on the cheek where the needle went, then dark veins on the jaw and, with most powers, up the face and on the hands, on every machine", 'A', "FigureKit,FigureKitRules,FigureRenderer"));
+        list.Add(Vis(a, "base.rest", "Resting on a bed", "Resting on the manor bed, a safehouse bed or a bedroll bends the figure over it for a moment, on every machine", 'A', "PlayerActor"));
         list.Add(Vis(a, "base.repair", "Bench repair of weapons", "The crafter bends over the bench with a hammer or wrench in hand, sparks at the strike and the bench worker clip, until the weapon is mended", 'A', "PlayerActor,BasePropFx,BaseDetailArt"));
         list.Add(Vis(a, "base.mods.fit", "Fitting a mod", "The player works the bench with a wrench for the fit time, the Search clip and a spark per turn", 'A', "PlayerActor,BaseDetailArt"));
         list.Add(Vis(a, "base.survivors.sleep", "Survivors sleeping", "Bunks hold sleeping lumps with a Z by night, in step with the routine", 'B', "BasePropArt,BaseLayoutPlan,BaseStages"));
@@ -532,7 +535,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "progress.recovery", "Cleared and held fronts recover, infested ones get worse", "A cleared building, an outpost and the neighbours of the base lose boards and weeds and gain a broom, planters, window boxes, washing and a lantern, with the pavement swept; a building with dead inside gains bloody hand marks, torn hangings, a nest high up and furniture heaped by the door", 'B', "ZoneView,CampaignArt,CampaignLookRules"));
         list.Add(Vis(a, "progress.memorial", "Memorials of the dead", "Where a player or a crew member died a board with their name painted on it stands with flowers and a candle that glows at night; a death indoors is remembered by the front door", 'B', "ZoneView,CampaignArt,MemorialData"));
         list.Add(Vis(a, "progress.notes", "Notes read", "Reading a note lifts the paper in the survivor's hands, and a cork board in the base gets one pinned paper for each different note read, up to twelve, with no readable text", 'C', "BaseChalkNode,BaseTally,PlayerActor"));
-        list.Add(Vis(a, "progress.respawn", "Respawn point", "Each player who will wake at a safehouse bed or a bedroll has their things beside it (a rucksack in the colour of their shirt, boots, a framed photograph and a tin lantern), the same on every machine, and rises there with a short get-up clip; an infirmary raises them where they fell", 'A', "RestKit,RestKitArt,RestKitRules"));
+        list.Add(Vis(a, "progress.respawn", "Respawn point", "Each player who will wake at a safehouse bed or a bedroll has their things beside it (a rucksack in the colour of their shirt, boots, a framed photograph and a tin lantern), the same on every machine, and rises there with a short get-up clip; an infirmary raises them where they fell and leaves a stained blanket, basin, rags and an open medic satchel on the spot for a few minutes", 'A', "RestKit,RestKitArt,RestKitRules,FieldDressing,FieldDressingArt"));
     }
 
     // Mechanics added late: people under attack, horde specs, places as fortified homes, doors that shove, hiding in every kind of prop.
@@ -690,6 +693,16 @@ public static class MechanicVisuals
         list.Add(Vis(a, "gear.heat", "Canteen", "In a heat wave a carried canteen is slung on a strap at the hip", 'A', "FigureTellRules,FigureTells"));
         list.Add(Vis(VisualArea.World, "world.forage.stripped", "Stripped wreck", "A wreck stripped for scrap has a wheel lying off it, a stack of bricks, a levered panel, torn wiring and bolts at its foot", 'B', "ForageNode,ForageArt"));
         list.Add(Vis(VisualArea.Economy, "econ.trader.closing", "Trader about to leave", "In the last minute of a visit the trader stoops over the goods and roped sacks and a strapped crate with the rolled awning cloth stand at the stall, on every machine", 'C', "TraderActor,TraderArt,TradeVisit"));
+    }
+
+    // What a figure wears for its numbers: skill perks, bag gear and the work of a survivor.
+    private static void WornNumberEntries(List<MechanicVisual> list)
+    {
+        VisualArea a = VisualArea.Character;
+        list.Add(Vis(a, "skill.marks", "Skill perks on the figure", "From level 5 (mechanics 3) each skill adds one thing to the figure and a second at level 10: bracer then steel plating, satchel then bigger pack, footwraps then cowl, bandages then a red cross band, tool belt then apron, bandolier then a second strap, wire coil then goggles, on every machine", 'A', "FigureKit,FigureKitRules,FigureRenderer,PlayerWire"));
+        list.Add(Vis(a, "gear.worn", "Gear carried in the bag", "Gloves, boots, felt socks, waders, a medic's bag, a tool roll, a whetstone, grip wrap, a cook pot and, in a cold snap, hand warmers are drawn on the figure of whoever carries them, on every machine", 'A', "FigureKit,FigureKitRules,FigureRenderer,PlayerWire"));
+        list.Add(Vis(VisualArea.Social, "social.survivor.trade", "Matching trade works double", "A recruit whose trade matches the job (or a soldier in a party) works in the clothes of that trade: straw hat, medic cap, leather apron, hard hat or helmet and webbing", 'A', "FigureKitRules,CrewActor,DefenderActor,PartyActor"));
+        list.Add(Vis(VisualArea.Social, "social.survivor.loyalty", "Loyal survivor", "A survivor whose request was met wears a gold neckerchief and strikes faster at their work", 'A', "FigureKitRules,CrewActor"));
     }
 
     // Round eighteen: more looks for what repeated most.

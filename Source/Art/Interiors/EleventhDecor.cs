@@ -159,12 +159,12 @@ internal static class EleventhDecor
                 int width = Math.Min(40, x + 10) - left;
                 if (width > 3)
                 {
-                    c.Round(left, 14 - (row * 6), width, 7, InteriorMat.From(Pick(r, 0xa08c64, 0x948058, 0xb09c70)));
+                    c.Round(left, 13 - (row * 6), width, 7, InteriorMat.From(Pick(r, 0xa08c64, 0x948058, 0xb09c70)));
                 }
             }
         }
 
-        c.Rect(2, 19, 36, 1, bag.Deep);
+        c.Rect(2, 18, 36, 1, bag.Deep);
         c.Dust(0, 0, 40, 20, r, 0.3f);
     }
 
@@ -308,12 +308,12 @@ internal static class EleventhDecor
     public static void FittingStep(PixelCanvas c, RandomNumberGenerator r)
     {
         InteriorMat wood = InteriorPalette.WoodMat(r);
-        c.Part(0, 2, 36, 8, wood);
-        c.Rect(2, 4, 32, 1, wood.Light);
-        c.Rect(4, 10, 3, 1, wood.Deep);
-        c.Rect(29, 10, 3, 1, wood.Deep);
-        c.Rect(12, 3, 12, 1, Hex(0xc8c0a0));
-        c.Rect(9, 5, 1, 4, Hex(0xd8c850));
+        c.Part(0, 1, 36, 8, wood);
+        c.Rect(2, 3, 32, 1, wood.Light);
+        c.Rect(4, 9, 3, 1, wood.Deep);
+        c.Rect(29, 9, 3, 1, wood.Deep);
+        c.Rect(12, 2, 12, 1, Hex(0xc8c0a0));
+        c.Rect(9, 4, 1, 4, Hex(0xd8c850));
         c.Dust(0, 0, 36, 10, r, 0.2f);
     }
 
@@ -462,7 +462,7 @@ internal static class EleventhDecor
         {
             int x = 3 + (int)(r.Randi() % 48);
             int y = 2 + (int)(r.Randi() % 6);
-            c.Rect(x, y, 3 + (int)(r.Randi() % 4), 1, Hex(0x4a3e34).WithAlpha(0.35f));
+            c.Rect(x, y, Math.Min(3 + (int)(r.Randi() % 4), 54 - x), 1, Hex(0x4a3e34).WithAlpha(0.35f));
         }
 
         for (int i = 0; i < 5; i++)

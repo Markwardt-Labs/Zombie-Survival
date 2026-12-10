@@ -288,9 +288,14 @@ public sealed partial class ActorSprite : Node2D
 
         body.SelfModulate = (NightLift ? FigureLift.At(GlobalPosition + new Vector2(0f, -20f)) : Colors.White) * Tint;
         body.FlipH = !FacingRight;
-        float feetX = FacingRight ? frames.Feet.X : list[frame].GetWidth() - frames.Feet.X;
-        body.Position = new Vector2(-feetX, -frames.Feet.Y);
+        Vector2 stand = FeetOfShown();
+        float feetX = FacingRight ? stand.X : list[frame].GetWidth() - stand.X;
+        body.Position = new Vector2(-feetX, -stand.Y);
     }
+
+    // The calm idle poses are painted apart from the sheet, on whole frames, while the sheet's textures are cut to size.
+    private Vector2 FeetOfShown()
+        => poseFrames != null && Array.IndexOf(poseFrames, body.Texture) >= 0 ? FigureSheet.Feet : frames?.Feet ?? Vector2.Zero;
 
     private void LayoutWounds()
     {
@@ -301,13 +306,14 @@ public sealed partial class ActorSprite : Node2D
         woundsShown = Clip is not (AnimClip.Die or AnimClip.Rise);
         woundsRight = FacingRight;
         woundFrame = body.Texture;
+        Vector2 stand = FeetOfShown();
         Vector2 shift = Vector2.Zero;
         if (woundFrame != null && frames != null)
         {
             (float frameLeft, float frameSpan, float frameTop, float frameBottom) = WoundArt.BodyOfFrame(woundFrame);
             shift = new Vector2(
-                Math.Clamp((frameLeft + (frameSpan / 2f)) - (left + (span / 2f)), -WoundArt.MaxDrift, WoundArt.MaxDrift),
-                Math.Clamp(((frameTop + frameBottom) / 2f) - ((top + bottom) / 2f), -WoundArt.MaxDrift, WoundArt.MaxDrift));
+                Math.Clamp((frameLeft + (frameSpan / 2f) - stand.X) - (left + (span / 2f) - feet.X), -WoundArt.MaxDrift, WoundArt.MaxDrift),
+                Math.Clamp((((frameTop + frameBottom) / 2f) - stand.Y) - (((top + bottom) / 2f) - feet.Y), -WoundArt.MaxDrift, WoundArt.MaxDrift));
         }
 
         for (int i = 0; i < WoundArt.MostMarks; i++)
@@ -337,7 +343,7 @@ public sealed partial class ActorSprite : Node2D
             if (woundFrame != null && frames != null)
             {
                 // The mark is laid out on the idle pose, so it is moved onto the body the frame shows now.
-                at = WoundArt.Snap(woundFrame, at + feet) - feet;
+                at = WoundArt.Snap(woundFrame, at + stand) - stand;
             }
 
             sprite.Position = new Vector2(at.X * direction, at.Y);

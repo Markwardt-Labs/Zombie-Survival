@@ -119,7 +119,10 @@ internal static class StreetDistrictProps
             int x = r.RandiRange(4, c.Width - 18);
             float peak = 1f - (Math.Abs(x - (c.Width / 2f)) / (c.Width / 2f));
             int y = gy - 4 - (int)(peak * 16f) + r.RandiRange(0, 6);
-            StreetPaint.Slab(c, x, Math.Min(y, gy - 4), r.RandiRange(5, 14), r.RandiRange(4, 9), tones[r.RandiRange(0, tones.Length - 1)]);
+            int top = Math.Min(y, gy - 4);
+            int width = r.RandiRange(5, 14);
+            int height = Math.Min(r.RandiRange(4, 9), gy + 1 - top);
+            StreetPaint.Slab(c, x, top, width, height, tones[r.RandiRange(0, tones.Length - 1)]);
         }
 
         StreetPaint.Stroke(c, 20, gy - 10, 30, gy - 24, 1, StreetPalette.Rust);
@@ -142,7 +145,11 @@ internal static class StreetDistrictProps
         StreetPaint.Crack(c, 30, gy - 24, 14, StreetPalette.Outline, r, 1, 1);
         for (int i = 0; i < 8; i++)
         {
-            StreetPaint.Slab(c, r.RandiRange(2, c.Width - 14), gy - r.RandiRange(1, 6), r.RandiRange(4, 11), r.RandiRange(3, 6), r.Randf() < 0.5f ? StreetPalette.Concrete : StreetPalette.Brick);
+            int x = r.RandiRange(2, c.Width - 14);
+            int y = gy - r.RandiRange(1, 6);
+            int width = r.RandiRange(4, 11);
+            int height = Math.Min(r.RandiRange(3, 6), gy + 1 - y);
+            StreetPaint.Slab(c, x, y, width, height, r.Randf() < 0.5f ? StreetPalette.Concrete : StreetPalette.Brick);
         }
 
         c.Outline(StreetPalette.Outline);
@@ -452,7 +459,7 @@ internal static class StreetDistrictProps
             c.Rect(3, y, 66, 1, stone.Dark);
             for (int x = 3 + ((y / 7 % 2) * 6); x < 68; x += 12)
             {
-                c.Rect(x, y, 1, 7, stone.Dark);
+                c.Rect(x, y, 1, Math.Min(7, gy - y), stone.Dark);
             }
         }
 

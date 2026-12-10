@@ -22,4 +22,13 @@ public enum PlantKind
     Berries,
     Herbs,
     Mushrooms,
+
+    /// <summary>A clump of wild onions run to seed in an old bed.</summary>
+    Onions,
+
+    /// <summary>A young apple tree gone wild.</summary>
+    Apples,
+
+    /// <summary>A stand of nettles, which stings bare hands.</summary>
+    Nettles,
 }

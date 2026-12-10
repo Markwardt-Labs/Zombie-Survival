@@ -102,7 +102,7 @@ public sealed partial class ZoneView
 
         if (look.Opened && !node.IsCache)
         {
-            ContainerOpening opening = ContainerLooks.OpeningOf(node.Info.Kind);
+            ContainerOpening opening = ContainerLooks.OpeningOf(ContainerLooks.PropOf(node.ArtKey), node.Info.Kind);
             Texture2D overlay = ContainerStateArt.Opened(node.ArtKey, node.Info.Kind, node.Original);
             node.Overlay ??= NewOverlay(holder);
             node.Overlay.Texture = overlay;
@@ -128,7 +128,7 @@ public sealed partial class ZoneView
         node.Padlock ??= NewOverlay(holder);
         Texture2D lockTexture = ContainerStateArt.Padlock(look.Padlock == PadlockState.Open);
         node.Padlock.Texture = lockTexture;
-        node.Padlock.Position = node.Sprite.Position + new Vector2(MathF.Round((node.Original.GetWidth() * 0.22f) - 4f), MathF.Round(node.Original.GetHeight() * 0.42f));
+        node.Padlock.Position = node.Sprite.Position + ContainerStateArt.PadlockAt(node.ArtKey, node.Original, node.Sprite.FlipH);
         node.Padlock.Visible = true;
     }
 

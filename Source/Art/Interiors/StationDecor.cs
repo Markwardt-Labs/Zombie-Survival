@@ -90,9 +90,9 @@ internal static class StationDecor
         for (int i = 0; i < 3; i++)
         {
             int x = 22 + (i * 8);
-            c.Line(x, 29, x - 8 + (i * 2), 2 + (i * 2), wood.Dark, 5);
-            c.Line(x, 29, x - 8 + (i * 2), 2 + (i * 2), wood.Mid, 3);
-            c.Line(x - 1, 27, x - 8 + (i * 2), 4 + (i * 2), wood.Light, 1);
+            c.Line(x, 27, x - 8 + (i * 2), 2 + (i * 2), wood.Dark, 5);
+            c.Line(x, 27, x - 8 + (i * 2), 2 + (i * 2), wood.Mid, 3);
+            c.Line(x - 1, 25, x - 8 + (i * 2), 4 + (i * 2), wood.Light, 1);
         }
 
         c.Rect(26, 26, 18, 4, wood.Dark);

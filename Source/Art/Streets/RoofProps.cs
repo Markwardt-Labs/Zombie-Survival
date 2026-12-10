@@ -190,8 +190,8 @@ internal static class RoofProps
         _ = seed;
         for (int i = 0; i < 3; i++)
         {
-            int y = 2 + (i * 2);
-            int sag = r.RandiRange(1, 3);
+            int y = 1 + (i * 2);
+            int sag = r.RandiRange(1, 2);
             for (int x = 1; x < c.Width - 1; x++)
             {
                 int dy = (int)MathF.Round(MathF.Sin(x / (float)c.Width * MathF.PI) * sag);

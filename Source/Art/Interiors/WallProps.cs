@@ -102,7 +102,7 @@ internal static class WallProps
         {
             for (int y = 24; y < 32; y++)
             {
-                int edge = 22 - ((y - 24) * 5 / 8);
+                int edge = 21 - ((y - 24) * 5 / 8);
                 for (int x = edge + 1; x < 22; x++)
                 {
                     c.Put(x, y, new Color(0, 0, 0, 0));

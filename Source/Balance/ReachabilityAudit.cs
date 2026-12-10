@@ -95,6 +95,7 @@ public static class ReachabilityAudit
                 found.UnionWith(EncounterLoot.Rich(district, new SeededRandom(seed), 3).Select(e => e.Id));
                 found.UnionWith(ForageRules.RollWreck(new SeededRandom(seed)).Select(e => e.Id));
                 found.Add(ForageRules.RollCatch(new SeededRandom(seed), district, 0).Item);
+                found.Add(ForageRules.RollCatch(new SeededRandom(seed), district, 0, true, true).Item);
             }
         }
 
@@ -103,7 +104,10 @@ public static class ReachabilityAudit
             found.Add(ForageRules.ItemOf(plant));
         }
 
-        found.Add("rabbit");
+        foreach (SnareGame caught in Enum.GetValues<SnareGame>())
+        {
+            found.UnionWith(ForageRules.SnareLoot(new SeededRandom(1), caught, 1).Select(e => e.Id));
+        }
         found.UnionWith(HostileDrops.Items());
         foreach (SpecialService service in Enum.GetValues<SpecialService>())
         {

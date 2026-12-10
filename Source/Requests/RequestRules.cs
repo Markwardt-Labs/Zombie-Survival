@@ -9,6 +9,9 @@ public static class RequestRules
     /// <summary>The share of extra work a loyal survivor does.</summary>
     public static readonly float LoyalBonus = 0.25f;
 
+    /// <summary>The factor on how fast a loyal survivor is seen to work.</summary>
+    public static readonly float LoyalPace = 1.4f;
+
     /// <summary>Returns the extra share of work for a survivor who has finished some requests: a quarter above three.</summary>
     public static float LoyaltyBonus(int completed)
         => completed > LoyalAfter ? LoyalBonus : 0f;

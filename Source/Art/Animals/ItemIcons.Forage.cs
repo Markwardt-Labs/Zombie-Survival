@@ -17,6 +17,19 @@ public static partial class ItemIcons
             "rabbit" => c2 => RabbitIcon(c2, false),
             "cookedrabbit" => c2 => RabbitIcon(c2, true),
             "mushroomstew" => Stew,
+            "onion" => OnionIcon,
+            "apple" => c2 => AppleIcon(c2, false),
+            "bakedapple" => c2 => AppleIcon(c2, true),
+            "nettles" => NettleIcon,
+            "eel" => c2 => EelIcon(c2, false),
+            "smokedeel" => c2 => EelIcon(c2, true),
+            "crayfish" => c2 => CrayfishIcon(c2, false),
+            "boiledcrayfish" => c2 => CrayfishIcon(c2, true),
+            "pigeon" => PigeonIcon,
+            "roastpigeon" => RoastPigeon,
+            "feathers" => FeathersIcon,
+            "fishinglure" => LureIcon,
+            "nettlesoup" => NettleSoup,
             _ => null,
         };
 
@@ -207,5 +220,179 @@ public static partial class ItemIcons
             c.Line(x, 7, x + 1, 3, StreetPalette.Hex(0xd8dce4));
             c.Set(x + 1, 2, StreetPalette.Hex(0xe8ecf0));
         }
+    }
+
+    private static void OnionIcon(PixelCanvas c)
+    {
+        Color skin = StreetPalette.Hex(0xc8a468);
+        c.Line(12, 9, 8, 2, StreetPalette.Hex(0x6a9a52), 2);
+        c.Line(12, 9, 15, 1, StreetPalette.Hex(0x8ab86a), 2);
+        c.Line(13, 9, 19, 4, StreetPalette.Hex(0x4e7a3c), 2);
+        c.Ellipse(5, 8, 15, 13, skin);
+        c.Ellipse(8, 10, 5, 8, StreetPalette.Hex(0xf0dca8));
+        c.Line(15, 11, 17, 17, StreetPalette.Hex(0x9a7440));
+        c.Line(9, 21, 8, 23, StreetPalette.Hex(0xe8dcc0));
+        c.Line(12, 21, 12, 23, StreetPalette.Hex(0xe8dcc0));
+        c.Line(15, 21, 17, 22, StreetPalette.Hex(0xe8dcc0));
+    }
+
+    private static void AppleIcon(PixelCanvas c, bool baked)
+    {
+        Color red = baked ? StreetPalette.Hex(0x9a4a20) : StreetPalette.Hex(0xc83830);
+        if (baked)
+        {
+            c.Ellipse(1, 15, 22, 7, StreetPalette.Hex(0xc8c0b0));
+            c.Ellipse(3, 15, 18, 5, StreetPalette.Hex(0xe8e4d8));
+            c.Ellipse(2, 8, 11, 11, red);
+            c.Ellipse(11, 7, 11, 11, red);
+            c.Ellipse(5, 9, 5, 3, StreetPalette.Hex(0xe0a040));
+            c.Ellipse(14, 8, 5, 3, StreetPalette.Hex(0xe0a040));
+            c.Line(8, 6, 9, 2, StreetPalette.Hex(0xe8ecf0));
+            c.Line(15, 5, 14, 1, StreetPalette.Hex(0xd8dce4));
+            return;
+        }
+
+        c.Ellipse(4, 7, 11, 15, red);
+        c.Ellipse(10, 7, 11, 15, red);
+        c.Ellipse(7, 9, 4, 5, red.Lightened(0.45f));
+        c.Ellipse(14, 13, 5, 7, red.Darkened(0.2f));
+        c.Line(12, 9, 13, 3, StreetPalette.Hex(0x5a3a20), 2);
+        c.Polygon([new(14, 5), new(18, 2), new(21, 4), new(17, 7)], StreetPalette.Hex(0x5c8a46));
+        c.Set(17, 16, StreetPalette.Hex(0x6a4a20));
+    }
+
+    private static void NettleIcon(PixelCanvas c)
+    {
+        StreetRamp leaf = StreetRamp.Hex(0x3e7a44);
+        c.Line(12, 22, 12, 3, leaf.Dark, 2);
+        foreach (int y in new[] { 4, 10, 16 })
+        {
+            int w = 4 + (y / 3);
+            c.Polygon([new(12, y + 2), new(12 - w, y), new(12 - w + 2, y + 4), new(11, y + 5)], leaf.Mid);
+            c.Polygon([new(13, y + 2), new(13 + w, y), new(13 + w - 2, y + 4), new(13, y + 5)], leaf.Light);
+            c.Set(12 - w - 1, y + 2, leaf.Glint);
+            c.Set(13 + w + 1, y + 2, leaf.Glint);
+        }
+
+        c.Set(9, 8, StreetPalette.Hex(0xe0e8c0));
+        c.Set(16, 14, StreetPalette.Hex(0xe0e8c0));
+    }
+
+    private static void EelIcon(PixelCanvas c, bool cooked)
+    {
+        Color skin = cooked ? StreetPalette.Hex(0x7a4a24) : StreetPalette.Hex(0x4a5a34);
+        Color belly = cooked ? StreetPalette.Hex(0xd09048) : StreetPalette.Hex(0xc8c070);
+        c.Line(3, 7, 9, 4, skin, 4);
+        c.Line(9, 4, 17, 8, skin, 4);
+        c.Line(17, 8, 15, 14, skin, 4);
+        c.Line(15, 14, 7, 16, skin, 4);
+        c.Line(7, 16, 11, 21, skin, 3);
+        c.Line(11, 21, 21, 19, skin, 2);
+        c.Line(8, 7, 15, 10, belly);
+        c.Line(8, 18, 14, 17, belly);
+        c.Set(4, 7, StreetPalette.Hex(0x14161c));
+        if (cooked)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                c.Line(7 + (i * 3), 3 + (i / 2), 8 + (i * 3), 7 + (i / 2), StreetPalette.Hex(0x3a2210));
+            }
+        }
+    }
+
+    private static void CrayfishIcon(PixelCanvas c, bool cooked)
+    {
+        Color shell = cooked ? StreetPalette.Hex(0xd8482c) : StreetPalette.Hex(0x5a5a30);
+        if (cooked)
+        {
+            c.Ellipse(1, 16, 22, 7, StreetPalette.Hex(0xc8c0b0));
+        }
+
+        c.Ellipse(7, 9, 11, 7, shell);
+        c.Ellipse(16, 12, 5, 5, shell.Darkened(0.15f));
+        c.Polygon([new(19, 15), new(23, 14), new(22, 21), new(18, 18)], shell);
+        c.Line(8, 10, 5, 6, shell, 2);
+        c.Line(9, 14, 5, 17, shell, 2);
+        c.Ellipse(1, 1, 8, 7, shell.Lightened(0.15f));
+        c.Ellipse(1, 15, 8, 6, shell.Lightened(0.15f));
+        c.Line(1, 4, 5, 4, shell.Darkened(0.45f));
+        c.Line(1, 18, 5, 18, shell.Darkened(0.45f));
+        c.Line(11, 10, 11, 15, shell.Darkened(0.3f));
+        c.Line(14, 10, 14, 15, shell.Darkened(0.3f));
+        c.Set(8, 11, StreetPalette.Hex(0x14161c));
+        c.Line(8, 9, 15, 3, shell.Darkened(0.25f));
+    }
+
+    private static void PigeonIcon(PixelCanvas c)
+    {
+        Color slate = StreetPalette.Hex(0x8a94a8);
+        c.Ellipse(4, 8, 16, 11, slate);
+        c.Ellipse(14, 3, 8, 9, slate.Darkened(0.15f));
+        c.Rect(14, 10, 6, 3, StreetPalette.Hex(0x4c8a76));
+        c.Polygon([new(6, 11), new(1, 20), new(8, 18), new(17, 13)], slate.Darkened(0.3f));
+        c.Line(6, 14, 14, 13, StreetPalette.Hex(0x4a5266));
+        c.Line(5, 16, 11, 15, StreetPalette.Hex(0x4a5266));
+        c.Rect(21, 8, 3, 2, StreetPalette.Hex(0xe0a040));
+        c.Set(19, 6, StreetPalette.Hex(0x14161c));
+        c.Line(11, 19, 11, 22, StreetPalette.Hex(0xd0707c));
+        c.Line(15, 18, 16, 22, StreetPalette.Hex(0xd0707c));
+    }
+
+    private static void RoastPigeon(PixelCanvas c)
+    {
+        Color skin = StreetPalette.Hex(0xa86428);
+        c.Ellipse(1, 14, 22, 8, StreetPalette.Hex(0x6a5238));
+        c.Ellipse(5, 6, 14, 12, skin);
+        c.Ellipse(7, 7, 9, 4, StreetPalette.Hex(0xd89448));
+        c.Line(5, 12, 2, 8, StreetPalette.Hex(0xece4d0), 2);
+        c.Line(18, 12, 21, 8, StreetPalette.Hex(0xece4d0), 2);
+        c.Ellipse(3, 15, 6, 4, StreetPalette.Hex(0xf0dca8));
+        c.Ellipse(15, 16, 6, 4, StreetPalette.Hex(0xf0dca8));
+        c.Set(10, 9, StreetPalette.Hex(0x4c8a3a));
+        c.Set(13, 12, StreetPalette.Hex(0x4c8a3a));
+    }
+
+    private static void FeathersIcon(PixelCanvas c)
+    {
+        (int X, int Top, int Color)[] feathers = [(5, 5, 0x8a94a8), (11, 2, 0xe8e8e4), (17, 6, 0x6a7488)];
+        foreach ((int x, int top, int color) in feathers)
+        {
+            Color vane = StreetPalette.Hex(color);
+            c.Ellipse(x - 3, top, 7, 15, vane);
+            c.Line(x, top + 1, 11, 21, StreetPalette.Hex(0xf6efdc));
+            c.Line(x - 3, top + 8, x - 1, top + 10, vane.Darkened(0.35f));
+        }
+
+        c.Rect(9, 17, 5, 2, StreetPalette.Hex(0xa8794a));
+    }
+
+    private static void LureIcon(PixelCanvas c)
+    {
+        StreetRamp steel = StreetPalette.Steel;
+        c.Line(12, 1, 12, 6, StreetPalette.Hex(0xe8e4d4));
+        c.Ellipse(9, 6, 7, 10, steel.Mid);
+        c.Line(11, 8, 11, 13, steel.Glint);
+        c.Line(12, 15, 12, 19, steel.Light);
+        c.Line(12, 19, 16, 18, steel.Light);
+        c.Line(16, 18, 16, 15, steel.Light);
+        c.Line(9, 10, 3, 14, StreetPalette.Hex(0xe8e8e4), 2);
+        c.Line(9, 12, 4, 19, StreetPalette.Hex(0xc8342c), 2);
+        c.Line(15, 10, 21, 8, StreetPalette.Hex(0x5ac0a0), 2);
+        c.Set(12, 9, StreetPalette.Hex(0xc8342c));
+    }
+
+    private static void NettleSoup(PixelCanvas c)
+    {
+        StreetRamp bowl = StreetRamp.Hex(0xb07048);
+        c.Ellipse(2, 12, 20, 9, bowl.Dark);
+        c.Rect(2, 12, 20, 5, bowl.Mid);
+        c.Ellipse(2, 9, 20, 7, bowl.Light);
+        c.Ellipse(4, 10, 16, 5, StreetPalette.Hex(0x4e8a3c));
+        c.Ellipse(7, 11, 8, 3, StreetPalette.Hex(0x7ab05a));
+        c.Set(8, 12, StreetPalette.Hex(0xf0dca8));
+        c.Set(16, 12, StreetPalette.Hex(0xf0dca8));
+        c.Line(15, 11, 21, 3, StreetPalette.Wood.Light, 2);
+        c.Line(8, 7, 9, 3, StreetPalette.Hex(0xd8dce4));
+        c.Line(12, 7, 11, 2, StreetPalette.Hex(0xe8ecf0));
     }
 }

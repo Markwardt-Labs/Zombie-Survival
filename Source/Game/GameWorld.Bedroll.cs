@@ -36,6 +36,7 @@ public partial class GameWorld
         }
 
         localRespawn = BedrollRules.RespawnMarker;
+        Local.StartWork(CrewTool.None, restBendSeconds);
         PlayOwn("rustle", 0.7f);
         if (IsHost)
         {

@@ -62,12 +62,28 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         mount = new RideMount(sprite);
         AddChild(mount);
         MoveChild(mount, 0);
-        sprite.ShowSurvivor(SurvivorLook.Decode(member.Look), PartyRules.WeaponFor(member.Trade));
+        Dress(member);
         sprite.Hit += OnHit;
         sprite.StoopsWhenHurt = true;
         sprite.Step(member.Id * 0.31f);
         sprite.ShowBand(SocialVisualRules.BandOf(SurvivorRole.Party));
         lastPosition = Position;
+    }
+
+    private SurvivorLook? shown;
+
+    /// <summary>Gets the look the member is painted in: their own, with what their trade and loyalty put on them.</summary>
+    public SurvivorLook? ShownLook => shown;
+
+    /// <summary>Paints the member as the roster has them now: a soldier wears a helmet and a loyal one a neckerchief.</summary>
+    public void Dress(SurvivorMember member)
+    {
+        SurvivorLook look = world.WorkLook(member);
+        if (look != shown)
+        {
+            shown = look;
+            sprite.ShowSurvivor(look, PartyRules.WeaponFor(member.Trade));
+        }
     }
 
     /// <summary>Gets how many blood marks the figure shows.</summary>

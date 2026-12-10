@@ -244,6 +244,7 @@ public static partial class BasePropArt
                 c.Rect(w - 5, 8, 3, 14, woodDark);
                 c.Polygon([new Vector2I(0, 10), new Vector2I(w / 2, 0), new Vector2I(w, 10)], woodDark);
                 c.Rect(w - 18, 14, 8, 3, iron);
+                c.Rect(w - 15, 17, 2, 5, woodDark);
                 break;
             case BaseProp.WatchPost:
                 c.Rect(4, 18, 3, h - 18, woodDark);
@@ -272,11 +273,13 @@ public static partial class BasePropArt
                 c.Rect(4, h - 18, 24, 10, iron);
                 c.Rect(6, h - 16, 20, 2, iron.Lightened(0.3f));
                 c.Rect(24, h - 16, 8, 4, ironDark);
-                c.Rect(14, 2, 6, 6, new Color(0.3f, 0.9f, 0.4f));
+                c.Rect(15, 8, 4, h - 26, ironDark);
+                c.Rect(13, 3, 8, 6, iron);
+                c.Rect(15, 4, 3, 3, new Color(0.3f, 0.9f, 0.4f));
                 break;
             case BaseProp.Mast:
-                c.Rect(8, 8, 2, h - 8, iron);
-                c.Rect(12, 8, 2, h - 8, iron);
+                c.Rect(8, 4, 2, h - 4, iron);
+                c.Rect(12, 4, 2, h - 4, iron);
                 for (int y = h - 8; y > 14; y -= 10)
                 {
                     c.Line(8, y, 13, y - 8, iron, 1);
@@ -287,8 +290,8 @@ public static partial class BasePropArt
                 c.Rect(4, h - 4, 12, 4, ironDark);
                 break;
             case BaseProp.NetworkMast:
-                c.Rect(8, 14, 2, h - 14, iron);
-                c.Rect(12, 14, 2, h - 14, iron);
+                c.Rect(8, 8, 2, h - 8, iron);
+                c.Rect(12, 8, 2, h - 8, iron);
                 for (int y = h - 8; y > 20; y -= 10)
                 {
                     c.Line(8, y, 13, y - 8, iron, 1);
@@ -397,7 +400,7 @@ public static partial class BasePropArt
                 break;
             case BaseProp.Vehicle:
                 c.Rect(0, h - 2, w, 2, new Color(0f, 0f, 0f, 0.3f));
-                c.Blit(TransportArt.Paint((stage & 1) == 1 ? RideKind.UpgradedCar : RideKind.Car), 2, h - 21);
+                c.Blit(TransportArt.Paint((stage & 1) == 1 ? RideKind.UpgradedCar : RideKind.Car), 1, h - 26);
                 if ((stage & 1) == 1)
                 {
                     c.Rect(57, h - 15, 2, 8, ironDark);

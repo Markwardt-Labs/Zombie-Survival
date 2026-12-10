@@ -73,12 +73,12 @@ public sealed partial class ZoneView
         return null;
     }
 
-    // The tell is a transparent overlay the size of the prop: a door ajar, a lid propped, a blanket with a lump or a car door off its latch. It trembles by a pixel now and then, slowly.
+    // The tell is a transparent overlay the size of the prop: a door ajar, a lid propped, a blanket with a lump or a car door off its latch. It trembles by a pixel now and then, slowly. It sorts with the prop, so whatever stands in front of the hiding place covers it too.
     private Node2D BuildHideTell((string Key, string Id, Texture2D Texture, Node2D? Holder, Vector2 Foot, bool Flip) found)
     {
         Texture2D prop = found.Texture;
-        Texture2D overlay = SocialArt.Texture(SocialArt.Hide(SocialVisualRules.CueOf(found.Id), prop.GetWidth(), prop.GetHeight()));
-        Sprite2D sprite = new() { Texture = overlay, Centered = false, Position = new Vector2(-(prop.GetWidth() / 2f), -prop.GetHeight()), FlipH = found.Flip, ZIndex = 1 };
+        Texture2D overlay = SocialArt.HideOver(found.Id, prop);
+        Sprite2D sprite = new() { Texture = overlay, Centered = false, Position = new Vector2(-(prop.GetWidth() / 2f), -prop.GetHeight()), FlipH = found.Flip };
         Node2D node;
         if (found.Holder != null)
         {

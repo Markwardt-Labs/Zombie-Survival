@@ -342,8 +342,8 @@ internal static partial class StreetSixthProps
         StreetPaint.Stroke(c, 17, gy, 13, 26, 2, StreetPalette.Iron);
         for (int y = 30; y < gy - 4; y += 10)
         {
-            c.Line(8, y, 14, y + 10, StreetPalette.Iron.Dark, 1);
-            c.Line(14, y, 8, y + 10, StreetPalette.Iron.Dark, 1);
+            c.Line(8, y, 14, Math.Min(y + 10, gy - 4), StreetPalette.Iron.Dark, 1);
+            c.Line(14, y, 8, Math.Min(y + 10, gy - 4), StreetPalette.Iron.Dark, 1);
         }
 
         StreetPaint.Slab(c, 3, gy - 4, 16, 4, StreetPalette.Concrete);

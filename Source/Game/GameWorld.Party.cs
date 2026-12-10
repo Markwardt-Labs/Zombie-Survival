@@ -140,6 +140,7 @@ public partial class GameWorld
                 if (partyActors.TryGetValue(member.Id, out PartyActor? existing))
                 {
                     existing.Slot = slot;
+                    existing.Dress(member);
                 }
                 else
                 {
@@ -370,6 +371,7 @@ public partial class GameWorld
                 actor.Position = position;
             }
 
+            actor.Dress(member);
             actor.ApplySnapshot(position, zone, clip, right, health, (flags & 1) != 0, (flags & 2) != 0);
         }
 

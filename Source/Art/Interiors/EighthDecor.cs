@@ -196,7 +196,7 @@ internal static class EighthDecor
 
     public static void MeatSlicer(PixelCanvas c, RandomNumberGenerator r)
     {
-        c.Part(0, 22, 40, 20, InteriorPalette.Enamel);
+        c.Part(0, 22, 40, 18, InteriorPalette.Enamel);
         c.Ellipse(6, 8, 18, 18, InteriorPalette.Steel.Dark);
         c.Ellipse(8, 10, 14, 14, InteriorPalette.Steel.Light);
         c.Rect(15, 16, 1, 1, InteriorPalette.DarkSteel.Dark);

@@ -19,6 +19,9 @@ public sealed class PixelCanvas
     /// <summary>Gets the height in pixels.</summary>
     public int Height { get; }
 
+    /// <summary>Gets how many solid pixels were drawn past an edge and so lost, which a sprite painted at a fixed size should never do.</summary>
+    public int Spilled { get; private set; }
+
     /// <summary>Reads a pixel; out of range reads are transparent.</summary>
     public Color Get(int x, int y)
         => InBounds(x, y) ? Image.GetPixel(x, y) : new Color(0, 0, 0, 0);
@@ -26,8 +29,14 @@ public sealed class PixelCanvas
     /// <summary>Writes a pixel with alpha blending over what is there; out of range writes are ignored.</summary>
     public void Set(int x, int y, Color color)
     {
-        if (!InBounds(x, y) || color.A <= 0f)
+        if (color.A <= 0f)
         {
+            return;
+        }
+
+        if (!InBounds(x, y))
+        {
+            Spilled += color.A > 0.5f ? 1 : 0;
             return;
         }
 

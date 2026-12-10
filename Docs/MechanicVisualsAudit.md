@@ -11,12 +11,14 @@ How state shows:
 - Doors: boards crack and arms reach through them; a bare door splits and breaks open.
 - Things used up: searched containers, picked forage, stripped wrecks with their parts lying by them, emptied event crates and bags, burnt out flares, campfires burning down to embers, rattled tripwires.
 - Carried and temporary strength: rested (sweat band), steady (keepsake on a cord), a medic's dressing, and the weather gear of the bag (poncho, umbrella, winter coat, thermos, canteen) worn while that weather is over the player.
+- What a figure is made of (`FigureKit`): carried gear that works while carried (gloves, boots, felt socks, waders, medic's bag, tool roll, whetstone, grip wrap, cook pot, hand warmers in a cold snap), one mark per skill from level 5 (mechanics 3) with a second at level 10, and the researched serum (a plaster, then dark veins).
+- Survivors: one whose trade matches the job works in that trade's clothes, a loyal one wears a gold neckerchief and works faster.
+- Rest and recovery: a figure bends over the bed it rests on; the infirmary leaves litter where someone was patched up and they wear a dressing for a while.
 - Places that are yours or change: belongings by the bed or bedroll each player wakes at, open job slips on the board, a trader packing up before leaving.
 - Co-op: the above come from state the host syncs (snapshot bits, event and campfire lists, door state) or from each peer's own work byte, so every machine shows them.
 
 Without a figure or prop on purpose:
 
-- Researched zombie powers show as specimen jars over the lab bench, skills only through what they let a player do.
-- Passive bag gear that has nothing to do with weather (gloves, boots, medic's bag, tool roll, whetstone) is not drawn on the figure.
+- Skill levels below the first mark, recipe cards, and weak per level bonuses between the marks.
 - Dropping an item deletes it, so there are no ground item pictures.
 - The player has no hunger, thirst, fatigue or morale meter.

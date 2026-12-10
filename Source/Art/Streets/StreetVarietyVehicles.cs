@@ -111,7 +111,15 @@ internal static class StreetVarietyVehicles
         PixelCanvas car = new(c.Width, c.Height);
         StreetVehicles.Sedan(car, r, seed + 1, false);
         car.Image.FlipY();
-        c.Blit(car, 0, 5);
+
+        // The wreck rests on its lowest painted row: a tall body would otherwise lose its roof under the road.
+        int lowest = car.Height - 1;
+        while (lowest > 0 && !Enumerable.Range(0, car.Width).Any(x => car.Get(x, lowest).A > 0.5f))
+        {
+            lowest--;
+        }
+
+        c.Blit(car, 0, Math.Min(5, c.Height - 1 - lowest));
         StreetPaint.Blotch(c, 30, 12, 8, 2, StreetPalette.Hex(0x1e1c22), r, 0.9f);
         for (int i = 0; i < 6; i++)
         {

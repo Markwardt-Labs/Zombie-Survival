@@ -104,6 +104,9 @@ internal static class ShopProps
             int w = r.RandiRange(4, 6);
             int h = r.RandiRange(18, 28);
             int kind = r.RandiRange(0, 2);
+
+            // The last garment is narrower, so it and its sleeves end on the sprite.
+            w = Math.Min(w, 42 - x);
             c.Rect(x + (w / 2), 5, 1, 2, InteriorPalette.Steel.Dark);
             c.Rect(x - 1, 7, w + 2, 1, InteriorPalette.Steel.Mid);
             c.Rect(x, 8, w, h, cloth.Mid);
@@ -223,7 +226,7 @@ internal static class ShopProps
 
         for (int i = 0; i < 6; i++)
         {
-            int x = 5 + (i * 5);
+            int x = 5 + (i * 24 / 5);
             c.Line(x, 7, 8 + (i * 3), 21, i % 2 == 0 ? metal : metal.Shadowed(0.2f));
         }
 
@@ -310,7 +313,7 @@ internal static class ShopProps
         c.Part(0, 38, 56, 6, wood);
         for (int i = 0; i < 4; i++)
         {
-            c.Rect(3 + (i * 16), 40, 6, 4, InteriorPalette.Hex(0x1c1620));
+            c.Rect(3 + (i * 15), 40, 6, 4, InteriorPalette.Hex(0x1c1620));
         }
 
         c.Rect(1, 39, 54, 1, wood.Light);
@@ -339,7 +342,7 @@ internal static class ShopProps
         InteriorMat upright = InteriorMat.Hex(0x3a5a8a);
         InteriorMat beam = InteriorMat.Hex(0xc87a38);
         c.Rect(4, 0, 60, 70, InteriorPalette.Hex(0x2a2430));
-        int[] levels = [22, 45, 68];
+        int[] levels = [22, 45, 67];
         int top = 1;
         foreach (int level in levels)
         {

@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The handcar, boat or car under a figure. A handcar or boat lifts the figure onto the deck; a car is drawn in front of the figure, so the rider sits behind its body with the legs hidden, and it faces where the figure faces.</summary>
+/// <summary>The handcar, boat or car under a figure. A handcar or boat lifts the figure onto the deck; a car is drawn in front of the figure and lets it down, so the rider sits behind its body with the legs hidden, and it faces where the figure faces.</summary>
 public sealed partial class RideMount : Node2D
 {
     private readonly Sprite2D body = new() { Centered = true };
@@ -17,7 +17,7 @@ public sealed partial class RideMount : Node2D
 
     private bool spareCan;
 
-    /// <summary>Creates a mount that lifts a figure while it is shown.</summary>
+    /// <summary>Creates a mount that moves a figure while it is shown.</summary>
     public RideMount(ActorSprite figure)
     {
         this.figure = figure;
@@ -28,7 +28,7 @@ public sealed partial class RideMount : Node2D
     /// <summary>Gets what is shown now.</summary>
     public RideKind Ride { get; private set; }
 
-    /// <summary>Shows a ride under the figure, or hides the mount for none.</summary>
+    /// <summary>Shows a ride with the figure on or in it, or hides the mount for none.</summary>
     public void Set(RideKind ride)
     {
         if (ride == Ride)
@@ -52,7 +52,7 @@ public sealed partial class RideMount : Node2D
             body.Position = new Vector2(0f, 4f - (texture.GetHeight() / 2f));
         }
 
-        figure.Position = new Vector2(0f, ride == RideKind.None ? 0f : -TransportArt.Lift);
+        figure.Position = new Vector2(0f, ride switch { RideKind.None => 0f, RideKind.Car or RideKind.UpgradedCar => TransportArt.Seat, _ => -TransportArt.Lift });
         body.Offset = Vector2.Zero;
         SetFuel(fuelStage, spareCan);
     }

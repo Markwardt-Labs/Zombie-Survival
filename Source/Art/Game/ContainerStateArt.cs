@@ -9,6 +9,20 @@ public static class ContainerStateArt
 
     private static readonly Color dark = new(0.06f, 0.05f, 0.07f);
 
+    private static readonly Dictionary<string, Vector2> padlockSpots = [];
+
+    // The row where the cabinet itself begins on furniture with something standing on it (a television, a mirror, bottles, a counter top), so a door or drawer opens in the cabinet and not across what stands there.
+    private static readonly Dictionary<string, int> cabinetTops = new()
+    {
+        ["tv_stand"] = 22,
+        ["vanity"] = 30,
+        ["bar_counter"] = 21,
+        ["altar"] = 13,
+        ["sink_counter"] = 11,
+        ["kitchen_island"] = 11,
+        ["lab_bench"] = 24,
+    };
+
     /// <summary>Returns the overlay of an opened container, the size of its prop plus the lift above it and the pad on both sides; the prop's top left sits at (pad, lift) in it.</summary>
     public static Texture2D Opened(string key, ContainerKind kind, Texture2D prop)
         => Cached($"o{key}:{kind}", () => PaintOpened(key, kind, prop));
@@ -16,6 +30,24 @@ public static class ContainerStateArt
     /// <summary>Returns the picture of a padlock, shut or hanging open on its hasp.</summary>
     public static Texture2D Padlock(bool open)
         => Cached($"lock{open}", () => PaintPadlock(open));
+
+    /// <summary>Returns where on its prop a padlock hangs, from the prop's top left: the spot nearest the usual one (the cab of a truck) where the whole body of the lock lies on the thing itself, so it never hangs in the air beside a narrow or oddly shaped prop.</summary>
+    public static Vector2 PadlockAt(string key, Texture2D prop, bool flip)
+    {
+        string spot = $"{key}:{flip}";
+        if (!padlockSpots.TryGetValue(spot, out Vector2 at))
+        {
+            if (padlockSpots.Count >= cacheLimit)
+            {
+                padlockSpots.Clear();
+            }
+
+            at = FindPadlockSpot(ContainerLooks.PropOf(key), prop.GetImage(), flip);
+            padlockSpots[spot] = at;
+        }
+
+        return at;
+    }
 
     /// <summary>Returns the dark gap left on the floor and the wall where a piece of furniture that hid a stash was slid aside.</summary>
     public static Texture2D SecretGap(int width, int height)
@@ -45,9 +77,60 @@ public static class ContainerStateArt
         return texture;
     }
 
+    // The trucks whose container is their cab, which stands at the right of the sprite.
+    private static bool HasCab(string propId)
+        => propId is "truck" or "army_truck" or "tow_truck";
+
+    private static Vector2 FindPadlockSpot(string propId, Image image, bool flip)
+    {
+        int w = image.GetWidth();
+        int h = image.GetHeight();
+        float across = HasCab(propId) ? 0.74f : 0.22f;
+        Vector2 usual = new(MathF.Round((w * across) - 4f), MathF.Round(h * 0.42f));
+        if (flip && HasCab(propId))
+        {
+            usual.X = w - usual.X - 7f;
+        }
+
+        bool Holds(int left, int top)
+        {
+            // The body of the lock is the lower five rows of its picture, seven pixels wide.
+            for (int y = top + 5; y < top + 10; y++)
+            {
+                for (int x = left; x < left + 7; x++)
+                {
+                    if (x < 0 || y < 0 || x >= w || y >= h || image.GetPixel(flip ? w - 1 - x : x, y).A <= 0.5f)
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        Vector2 best = usual;
+        float nearest = float.MaxValue;
+        for (int top = -5; top <= h - 10; top++)
+        {
+            for (int left = 0; left <= w - 7; left++)
+            {
+                float distance = usual.DistanceSquaredTo(new Vector2(left, top));
+                if (distance < nearest && Holds(left, top))
+                {
+                    best = new Vector2(left, top);
+                    nearest = distance;
+                }
+            }
+        }
+
+        return best;
+    }
+
     private static PixelCanvas PaintOpened(string key, ContainerKind kind, Texture2D prop)
     {
-        ContainerOpening opening = ContainerLooks.OpeningOf(kind);
+        string propId = ContainerLooks.PropOf(key);
+        ContainerOpening opening = ContainerLooks.OpeningOf(propId, kind);
         int lift = ContainerLooks.Lift(opening);
         int pad = ContainerLooks.Pad(opening);
         Image image = prop.GetImage();
@@ -62,6 +145,11 @@ public static class ContainerStateArt
         while (top < h && !Enumerable.Range(0, w).Any(x => Solid(x, top)))
         {
             top++;
+        }
+
+        if (opening is ContainerOpening.Door or ContainerOpening.Drawer && cabinetTops.TryGetValue(propId, out int cabinet))
+        {
+            top = cabinet;
         }
 
         int bodyHeight = Math.Max(4, h - top);
@@ -81,6 +169,21 @@ public static class ContainerStateArt
 
         switch (opening)
         {
+            case ContainerOpening.Door when HasCab(propId):
+                DoorOpen(c, w, top, bodyHeight, pad, lift, body, false, Dark, 0.76f);
+                break;
+            // The cart's umbrella stands over it: the drawer is in the cart below.
+            // The right hand door of the stand, beside the recorder.
+            case ContainerOpening.Door when propId == "tv_stand":
+                DoorOpen(c, w, top, bodyHeight, pad, lift, body, false, Dark, 0.54f);
+                break;
+            // The top drawer of the left hand stack, beside the knee hole.
+            case ContainerOpening.Drawer when propId == "vanity":
+                DrawerOpen(c, w, top, bodyHeight, pad, lift, body, Dark, 0.05f, 0.26f, 0.07f);
+                break;
+            case ContainerOpening.Drawer when propId == "food_cart":
+                DrawerOpen(c, w, top, bodyHeight, pad, lift, body, Dark, 0.68f, 0.4f);
+                break;
             case ContainerOpening.Door or ContainerOpening.Safe:
                 DoorOpen(c, w, top, bodyHeight, pad, lift, body, opening == ContainerOpening.Safe, Dark);
                 break;
@@ -132,11 +235,11 @@ public static class ContainerStateArt
         return count == 0 ? new Color(0.5f, 0.45f, 0.4f) : new Color(r / count, g / count, b / count);
     }
 
-    private static void DoorOpen(PixelCanvas c, int w, int top, int bodyHeight, int pad, int lift, Color body, bool safe, Action<int, int, int, int, Color> darken)
+    private static void DoorOpen(PixelCanvas c, int w, int top, int bodyHeight, int pad, int lift, Color body, bool safe, Action<int, int, int, int, Color> darken, float? at = null)
     {
         // A wide sprite is a vehicle or a truck: only one door of it cracks open.
         bool wide = w > 56;
-        int openX = wide ? (int)(w * 0.4f) : (int)(w * (safe ? 0.28f : 0.34f));
+        int openX = (int)(w * (at ?? (wide ? 0.4f : safe ? 0.28f : 0.34f)));
         int openW = wide ? Math.Max(5, (int)(w * 0.1f)) : Math.Max(4, (int)(w * (safe ? 0.5f : 0.4f)));
         int openY = top + (int)(bodyHeight * (wide ? 0.34f : 0.2f));
         int openH = wide ? Math.Max(6, (int)(bodyHeight * 0.4f)) : Math.Max(4, (int)(bodyHeight * (safe ? 0.6f : 0.62f)));
@@ -159,10 +262,10 @@ public static class ContainerStateArt
         }
     }
 
-    private static void DrawerOpen(PixelCanvas c, int w, int top, int bodyHeight, int pad, int lift, Color body, Action<int, int, int, int, Color> darken, float at = 0.38f, float span = 0.6f)
+    private static void DrawerOpen(PixelCanvas c, int w, int top, int bodyHeight, int pad, int lift, Color body, Action<int, int, int, int, Color> darken, float at = 0.38f, float span = 0.6f, float? left = null)
     {
         int y = top + (int)(bodyHeight * at);
-        int x = Math.Max(1, (int)(w * (1f - span) / 2f));
+        int x = Math.Max(1, (int)(w * (left ?? ((1f - span) / 2f))));
         int width = Math.Max(6, (int)(w * span));
         darken(x, y - 1, width, 2, dark);
         // The drawer front slides out toward the viewer and drops a little, showing the lighter inside as a strip over it.

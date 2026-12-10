@@ -33,8 +33,8 @@ public class ForagingTests(Node testScene) : TestClass(testScene)
             names[caught.Name] = names.GetValueOrDefault(caught.Name) + 1;
             if (caught.IsFish)
             {
-                caught.Item.ShouldBe("fish");
-                caught.Count.ShouldBeInRange(1, 3);
+                caught.Item.ShouldBeOneOf("fish", "crayfish");
+                caught.Count.ShouldBeInRange(1, 4);
             }
             else
             {
@@ -169,11 +169,11 @@ public class ForagingTests(Node testScene) : TestClass(testScene)
         int caught = 0;
         for (int i = 0; i < 300; i++)
         {
-            (string Name, int Count)? result = ForageRules.SnareCatch(SeededRandom.From(1, 8500, i), 900f);
+            (SnareGame Game, string Name, int Count)? result = ForageRules.SnareCatch(SeededRandom.From(1, 8500, i), 900f);
             if (result != null)
             {
                 caught++;
-                result.Value.Name.ShouldBeOneOf("a rabbit", "a fat rat");
+                result.Value.Name.ShouldBeOneOf("a rabbit", "a fat rat", "a squirrel", "a wood pigeon");
                 result.Value.Count.ShouldBeInRange(1, 2);
             }
 
@@ -385,7 +385,7 @@ public class ForagingTests(Node testScene) : TestClass(testScene)
         }
 
         ForageArt.Barrel().ShouldBeSameAs(ForageArt.Barrel());
-        ForageArt.SnareSet(true).ShouldNotBeSameAs(ForageArt.SnareSet(false));
+        ForageArt.SnareSet(SnareGame.Rabbit).ShouldNotBeSameAs(ForageArt.SnareSet(null));
         ForageArt.Pond(1).GetWidth().ShouldBe(ForageArt.PondWidth);
     }
 }

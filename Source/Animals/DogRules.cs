@@ -83,7 +83,7 @@ public static class DogRules
     /// <summary>The defense a dog at the base adds to the raid defense while it is fed and on its feet.</summary>
     public static readonly int GuardDefense = 1;
 
-    private static readonly string[] food = ["dogbiscuit", "fish", "rabbit", "beans", "fruit", "jerky", "soup", "cookedfish", "cookedrabbit", "meal"];
+    private static readonly string[] food = ["dogbiscuit", "fish", "rabbit", "beans", "fruit", "jerky", "soup", "cookedfish", "cookedrabbit", "meal", "eel", "smokedeel", "pigeon", "roastpigeon"];
 
     private static readonly string[] names = ["Rex", "Scout", "Duke", "Bella", "Ghost", "Biscuit", "Tank", "Pepper", "Ranger", "Juno", "Moose", "Ash", "Sarge", "Maple", "Bandit", "Clover"];
 

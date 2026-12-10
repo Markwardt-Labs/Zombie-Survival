@@ -209,8 +209,10 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         weaponLookCheck = 0.4f;
         WeaponStyle style = Bag.Equipped?.Def.Style ?? WeaponStyle.None;
         int code = style == WeaponStyle.None ? 0 : ModLook.Of(Bag.Equipped, bloodyLeft > 0f);
-        if (style != Weapon || code != WeaponCode)
+        FigureKit worn = world.LocalKit();
+        if (style != Weapon || code != WeaponCode || worn != Kit)
         {
+            Kit = worn;
             SetWeapon(style, code);
         }
     }
@@ -258,8 +260,23 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
 
     private FigureTell dressed;
 
-    /// <summary>Gets the look the figure is painted in now: the character's own, with the weather gear of the bag over it.</summary>
-    public SurvivorLook ShownLook => FigureTellRules.Dressed(Look, dressed);
+    /// <summary>Gets what the figure wears for its numbers: the gear of the bag, the marks of mastered skills and of the researched serum. A remote player's comes with their snapshot.</summary>
+    public FigureKit Kit { get; private set; }
+
+    /// <summary>Gets the look the figure is painted in now: the character's own, with the weather gear of the bag over it and the kit.</summary>
+    public SurvivorLook ShownLook => FigureTellRules.Dressed(Look, dressed) with { Kit = Kit };
+
+    /// <summary>Puts on the kit a remote player's machine told about and paints the figure again.</summary>
+    public void SyncKit(FigureKit worn)
+    {
+        if (IsLocal || worn == Kit)
+        {
+            return;
+        }
+
+        Kit = worn;
+        SetWeapon(Weapon, WeaponCode);
+    }
 
     /// <summary>Changes how the character looks and redraws it.</summary>
     public void SetLook(SurvivorLook look)
@@ -273,7 +290,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     {
         Weapon = style;
         WeaponCode = code;
-        sprite.ShowSurvivor(FigureTellRules.Dressed(Look, dressed), style, 22, code);
+        sprite.ShowSurvivor(ShownLook, style, 22, code);
     }
 
     /// <summary>Applies damage from a zombie; returns true if this was a killing blow.</summary>
@@ -342,11 +359,12 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     }
 
     /// <summary>Sets the remote state received from the network.</summary>
-    public void ApplyState(int zone, Vector2 position, bool faceRight, AnimClip clip, float health, bool hidden = false, bool crouch = false, WeaponStyle? held = null, int heldCode = 0, int work = 0, uint tells = 0)
+    public void ApplyState(int zone, Vector2 position, bool faceRight, AnimClip clip, float health, bool hidden = false, bool crouch = false, WeaponStyle? held = null, int heldCode = 0, int work = 0, uint tells = 0, uint kit = 0)
     {
         SetHidden(hidden);
         SyncWork(work);
         SyncTells(tells);
+        SyncKit((FigureKit)kit);
         crouched = crouch;
         if (heldCode > 0)
         {

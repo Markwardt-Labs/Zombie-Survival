@@ -72,6 +72,7 @@ public static class Recipes
         .. ItemCatalogSixth.Made,
         .. ItemCatalogSeventh.Made,
         .. ItemCatalogNinth.Made,
+        .. ItemCatalogHarvest.Made,
     ];
 
     /// <summary>Returns a recipe by id, or null.</summary>

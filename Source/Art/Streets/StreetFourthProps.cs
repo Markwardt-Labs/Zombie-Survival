@@ -167,7 +167,7 @@ internal static partial class StreetFourthProps
         for (int i = 0; i < 2; i++)
         {
             int x = i == 0 ? 40 : 14;
-            int y = i == 0 ? gy - 48 : gy - 14;
+            int y = i == 0 ? gy - 48 : gy - 20;
             StreetPaint.Slab(c, x, y, 9, 20, StreetRamp.Hex(0x2a2c30));
             for (int k = 0; k < 3; k++)
             {

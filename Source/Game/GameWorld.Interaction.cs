@@ -556,6 +556,7 @@ public partial class GameWorld
     {
         Local.Health = MaxHealthNow;
         Local.Stamina = PlayerActor.MaxStamina;
+        Local.StartWork(CrewTool.None, restBendSeconds);
         PlayOwn("pickup");
         if (IsHost)
         {

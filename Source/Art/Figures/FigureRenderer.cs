@@ -244,8 +244,10 @@ internal sealed partial class FigureRenderer
         DrawBossHead(b, pose, l);
         DrawWornHelmet(b, pose, l);
         DrawLeg(b, pose, l, true);
+        DrawKitBody(b, pose, l);
         DrawArm(b, l, true);
         DrawWornSleeve(b, l);
+        DrawKitArm(b, l);
         DrawMutationArms(b, l);
         DrawBossArms(b, l);
         if (riot)
@@ -540,7 +542,8 @@ internal sealed partial class FigureRenderer
         Vector2 elbow = near ? l.ElbowN : l.ElbowF;
         b.Begin();
         float r = spec.HandR;
-        b.Capsule(hand, hand, r, r, (t, w) => Dim(near, skin));
+        b.Capsule(hand, hand, r, r, (t, w) => Dim(near, HandColor));
+        DrawKitHand(b, l, near);
         if (zombie)
         {
             Vector2 dir = (hand - elbow).Normalized();
@@ -594,6 +597,8 @@ internal sealed partial class FigureRenderer
         {
             b.Stamp(ankle + new Vector2(spec.FootToe * 0.35f, drop - 1.1f).Rotated(angle), shoes.Lightened(0.4f));
         }
+
+        DrawKitLeg(b, near, l.Hip, knee, ankle, heel, toe);
 
         b.End(near ? 0.3f : 0.22f);
     }

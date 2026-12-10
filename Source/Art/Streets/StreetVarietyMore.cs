@@ -196,7 +196,11 @@ internal static class StreetVarietyMore
 
     private static readonly string[] adBrands = ["COLA", "BURGER", "LOTTO", "JEANS", "SMILE", "GAS 99", "VOTE", "RADIO"];
 
-    private static readonly string[] adSlogans = ["DRINK UP", "OPEN 24H", "EAT FRESH", "LOW RATES", "YOU WIN", "TRY IT", "BE SEEN", "CALL NOW"];
+    // Two lines that suit each brand, so no board tells people to drink a lottery ticket.
+    private static readonly string[][] adSlogans = [["DRINK UP", "TRY IT"], ["EAT FRESH", "OPEN 24H"], ["YOU WIN", "TRY IT"], ["TRY IT", "BE SEEN"], ["BE SEEN", "CALL NOW"], ["OPEN 24H", "LOW RATES"], ["BE SEEN", "CALL NOW"], ["CALL NOW", "OPEN 24H"]];
+
+    private static string Slogan(int seed)
+        => adSlogans[seed % adBrands.Length][(seed / adBrands.Length) % 2];
 
     private static void AdText(PixelCanvas c, RandomNumberGenerator r, int seed, int x, StreetRamp ad)
     {
@@ -206,7 +210,7 @@ internal static class StreetVarietyMore
         int width = PixelText.Measure(brand, scale);
         int centre = x + (room / 2);
         PixelText.DrawCentered(c, brand, centre, scale == 2 ? 12 : 16, ad.Glint, scale);
-        PixelText.DrawCentered(c, adSlogans[(seed / 3) % adSlogans.Length], centre, 28, ad.Light);
+        PixelText.DrawCentered(c, Slogan(seed), centre, 28, ad.Light);
         c.Rect(centre - (width / 2), 24, width, 1, ad.Dark);
     }
 
@@ -239,7 +243,7 @@ internal static class StreetVarietyMore
                 break;
             default:
                 PixelText.DrawCentered(c, adBrands[seed % adBrands.Length], c.Width / 2, 8, ad.Glint, 2);
-                PixelText.DrawCentered(c, adSlogans[(seed / 3) % adSlogans.Length], c.Width / 2, 20, ad.Light);
+                PixelText.DrawCentered(c, Slogan(seed), c.Width / 2, 20, ad.Light);
                 for (int i = 0; i < 4; i++)
                 {
                     StreetPaint.Slab(c, 8 + (i * 17), 26, 13, 12, StreetRamp.Of(paints[(seed + i) % paints.Length]));
@@ -476,7 +480,7 @@ internal static class StreetVarietyMore
             c.Rect(2, y, 34, 1, stone.Dark);
             for (int x = 5 + ((y / 4) % 2 * 6); x < 36; x += 12)
             {
-                c.Rect(x, y, 1, 4, stone.Dark);
+                c.Rect(x, y, 1, Math.Min(4, b + 1 - y), stone.Dark);
             }
         }
 

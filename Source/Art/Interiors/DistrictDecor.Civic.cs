@@ -170,7 +170,7 @@ internal static partial class DistrictDecor
     public static void SirenCabinet(PixelCanvas c, RandomNumberGenerator r)
     {
         InteriorMat body = PickMat(r, 0x5f6670, 0x5a6a5e, 0x6a6258);
-        c.Part(0, 22, 42, 44, body);
+        c.Part(0, 22, 42, 42, body);
         c.Rect(2, 24, 38, 2, body.Light);
         c.Part(4, 30, 34, 26, InteriorMat.From(body.Dark));
         c.Rect(21, 30, 1, 26, body.Deep);
@@ -179,14 +179,14 @@ internal static partial class DistrictDecor
         c.Knob(26, 38, InteriorPalette.Hex(0xe04a3a));
         c.Knob(32, 38, InteriorPalette.Hex(0x4ae06a));
         c.Rect(24, 46, 12, 1, InteriorPalette.Steel.Dark);
-        c.Part(14, 58, 14, 6, InteriorPalette.Hex(0xe0b830));
+        c.Part(14, 57, 14, 6, InteriorPalette.Hex(0xe0b830));
         c.Polygon([new(10, 20), new(32, 20), new(36, 6), new(6, 6)], InteriorPalette.Steel.Dark);
         c.Polygon([new(13, 20), new(29, 20), new(32, 8), new(10, 8)], InteriorPalette.Steel.Mid);
         c.Ellipse(4, 2, 34, 8, InteriorPalette.Steel.Light);
         c.Ellipse(8, 4, 26, 5, Hollow);
         c.Rect(19, 20, 4, 3, InteriorPalette.DarkSteel.Mid);
-        c.Rect(2, 66, 5, 2, body.Deep);
-        c.Rect(35, 66, 5, 2, body.Deep);
+        c.Rect(2, 64, 5, 2, body.Deep);
+        c.Rect(35, 64, 5, 2, body.Deep);
         Weather(c, r);
     }
 

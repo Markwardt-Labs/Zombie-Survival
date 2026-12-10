@@ -1,6 +1,6 @@
 # Skills
 
-Every player has seven skills, levels 0 to 10, trained by doing. `SkillRules` holds the pure numbers and `SkillSet` the experience of one player; `GameWorld.Skills.cs` applies them. The K key opens the Skills tab of the game menu (`SkillsPage`): level, an experience bar, what the level gives and the perks (lit once unlocked, then only the next one) of each skill that has experience; the first experience unlocks the tab. A level up plays a chime and the Skills tab shows the level and the perk; the figure shows nothing (no ring, sparkle or belt pip).
+Every player has seven skills, levels 0 to 10, trained by doing. `SkillRules` holds the pure numbers and `SkillSet` the experience of one player; `GameWorld.Skills.cs` applies them. The K key opens the Skills tab of the game menu (`SkillsPage`): level, an experience bar, what the level gives and the perks (lit once unlocked, then only the next one) of each skill that has experience; the first experience unlocks the tab. A level up plays a chime and the Skills tab shows the level and the perk. The figure has no level up effect, but from level 5 (mechanics 3) each skill adds a thing to what it wears and a second one at level 10 (`FigureKitRules.Skills`), which other players see too.
 
 The experience for level n is the cumulative table 0, 40, 100, 180, 290, 430, 610, 840, 1130, 1500, 1950, so every level costs more than the last. Each level gives a small stacking bonus; levels 3, 5, 8 and 10 each unlock a perk.
 

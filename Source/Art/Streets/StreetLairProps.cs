@@ -157,6 +157,12 @@ internal static class StreetLairProps
             float t = i / (float)links;
             int x = (int)MathF.Round(x0 + ((x1 - x0) * t));
             int y = (int)MathF.Round(y0 + ((y1 - y0) * t)) + (int)(MathF.Sin(t * MathF.PI) * 5f);
+            if (i < links)
+            {
+                float next = (i + 1) / (float)links;
+                c.Line(x + 1, y + 1, (int)MathF.Round(x0 + ((x1 - x0) * next)), (int)MathF.Round(y0 + ((y1 - y0) * next)) + (int)(MathF.Sin(next * MathF.PI) * 5f), StreetPalette.Steel.Dark, 1);
+            }
+
             c.Rect(x, y, 2, 2, i % 2 == 0 ? StreetPalette.Steel.Mid : StreetPalette.Steel.Dark);
         }
     }

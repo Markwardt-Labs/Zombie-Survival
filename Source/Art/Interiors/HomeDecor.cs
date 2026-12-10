@@ -317,7 +317,7 @@ internal static class HomeDecor
         for (int i = 0; i < 4; i++)
         {
             InteriorMat color = InteriorMat.From(InteriorPalette.Pick(r, InteriorPalette.LabelColors));
-            int x = 1 + (i * 5) + r.RandiRange(0, 1);
+            int x = (i * 5) + r.RandiRange(0, 1);
             int y = i == 1 || i == 2 ? 2 : 6;
             c.Part(x, y, 6, 6, color);
             c.Rect(x + 2, y + 2, 2, 2, color.Hi);
@@ -328,7 +328,7 @@ internal static class HomeDecor
 
     public static void BookPile(PixelCanvas c, RandomNumberGenerator r)
     {
-        int y = 11;
+        int y = 13;
         for (int i = 0; i < 4; i++)
         {
             InteriorMat cover = InteriorMat.From(InteriorPalette.Pick(r, InteriorPalette.BookColors));
@@ -361,14 +361,26 @@ internal static class HomeDecor
 
     public static void Lantern(PixelCanvas c, RandomNumberGenerator r)
     {
-        c.Line(3, 3, 6, 0, InteriorPalette.Steel.Mid, 1);
-        c.Line(6, 0, 9, 3, InteriorPalette.Steel.Mid, 1);
-        c.Part(2, 3, 8, 2, InteriorPalette.DarkSteel);
-        c.Rect(3, 5, 6, 8, InteriorPalette.Glass.Dark);
-        c.Rect(4, 6, 4, 6, r.Randf() < 0.5f ? InteriorPalette.Hex(0x3a3a40) : InteriorPalette.Hex(0xa08040));
-        c.Rect(2, 5, 1, 8, InteriorPalette.DarkSteel.Mid);
-        c.Rect(9, 5, 1, 8, InteriorPalette.DarkSteel.Mid);
-        c.Part(2, 13, 8, 3, InteriorPalette.DarkSteel);
+        InteriorMat iron = InteriorMat.From(InteriorPalette.Pick(r, [InteriorPalette.Hex(0x4c525e), InteriorPalette.Hex(0x6a4a34), InteriorPalette.Hex(0x45584a)]));
+        Color glass = r.Randf() < 0.5f ? InteriorPalette.Hex(0x3a3a40) : InteriorPalette.Hex(0xa08040);
+
+        // A wire handle, a vented cap, the glass chimney between two guard rails and the fuel tank under it.
+        c.Line(3, 3, 5, 0, InteriorPalette.Steel.Light, 1);
+        c.Line(6, 0, 8, 3, InteriorPalette.Steel.Mid, 1);
+        c.Rect(4, 3, 4, 1, iron.Light);
+        c.Rect(2, 4, 8, 2, iron.Mid);
+        c.Rect(2, 4, 8, 1, iron.Hi);
+        c.Rect(3, 6, 6, 6, InteriorPalette.Glass.Dark);
+        c.Rect(4, 6, 4, 6, glass);
+        c.Set(4, 7, glass.Highlighted(0.45f));
+        c.Set(4, 8, glass.Highlighted(0.3f));
+        c.Rect(2, 6, 1, 6, iron.Mid);
+        c.Rect(9, 6, 1, 6, iron.Dark);
+        c.Rect(2, 9, 1, 1, iron.Hi);
+        c.Rect(1, 12, 10, 4, iron.Mid);
+        c.Rect(1, 12, 10, 1, iron.Light);
+        c.Rect(1, 15, 10, 1, iron.Deep);
+        c.Rect(8, 13, 2, 1, InteriorPalette.Brass.Light);
     }
 
     public static void BroomMop(PixelCanvas c, RandomNumberGenerator r)

@@ -93,9 +93,9 @@ public static class InteriorArt
     public static bool HasPainter(string propId)
         => painters.ContainsKey(propId);
 
-    /// <summary>Returns how many looks a room prop is painted in: the wall decorations that repeat most have more (<see cref="WallVariety"/>), everything else 3. The art cache and the container states use it, so both stay bounded.</summary>
+    /// <summary>Returns how many looks a room prop is painted in: the wall decorations (<see cref="WallVariety"/>) and the small clutter (<see cref="ClutterVariety"/>) that repeat most have more, everything else 3. The art cache and the container states use it, so both stay bounded.</summary>
     public static int Variants(string propId)
-        => WallVariety.Has(propId) ? WallVariety.Looks : 3;
+        => WallVariety.Has(propId) ? WallVariety.Looks : ClutterVariety.Has(propId) ? ClutterVariety.Looks : 3;
 
     /// <summary>Paints a prop at exactly its catalog size, with its ground contact on the bottom row.</summary>
     public static PixelCanvas Prop(string propId, int seed)
@@ -106,6 +106,10 @@ public static class InteriorArt
         if (seed % WallVariety.Looks != 0 && WallVariety.Has(propId))
         {
             WallVariety.Paint(propId, canvas, random, seed % WallVariety.Looks);
+        }
+        else if (seed % ClutterVariety.Looks >= ClutterVariety.First && ClutterVariety.Has(propId))
+        {
+            ClutterVariety.Paint(propId, canvas, random, seed % ClutterVariety.Looks);
         }
         else if (painters.TryGetValue(propId, out Action<PixelCanvas, RandomNumberGenerator>? painter))
         {

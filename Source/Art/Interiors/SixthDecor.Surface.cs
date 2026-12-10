@@ -124,13 +124,31 @@ internal static partial class SixthDecor
 
     public static void BurnScorch(PixelCanvas c, RandomNumberGenerator r)
     {
-        c.Ellipse(2, 2, 40, 12, InteriorPalette.Hex(0x14100f).WithAlpha(0.45f));
-        c.Ellipse(8, 3, 28, 9, InteriorPalette.Hex(0x0e0a0a).WithAlpha(0.6f));
-        c.Ellipse(14, 5, 16, 5, InteriorPalette.Hex(0x050404).WithAlpha(0.7f));
-        for (int i = 0; i < 14; i++)
+        // Ragged and speckled with a singed brown rim and pale ash, so the floor shows through: a solid black oval reads as a hole.
+        Color soot = InteriorPalette.Hex(0x1c1512);
+        Color singe = InteriorPalette.Hex(0x5a3418);
+        Color ash = InteriorPalette.Hex(0x9a948a);
+        for (int y = 0; y < 16; y++)
         {
-            c.Set(r.RandiRange(0, 43), r.RandiRange(1, 14), InteriorPalette.Hex(0x14100f).WithAlpha(0.5f));
+            for (int x = 0; x < 44; x++)
+            {
+                float u = (x - 21.5f) / 20f;
+                float v = (y - 7.5f) / 6.5f;
+                float d = (u * u) + (v * v) + r.RandfRange(-0.25f, 0.25f);
+                if (d < 1.1f && r.Randf() < 0.9f - (d * 0.35f))
+                {
+                    c.Set(x, y, d > 0.6f ? singe.WithAlpha(0.45f) : soot.WithAlpha(0.6f - (d * 0.35f)));
+                }
+            }
         }
+
+        for (int i = 0; i < 22; i++)
+        {
+            c.Set(r.RandiRange(9, 34), r.RandiRange(4, 11), ash.WithAlpha(0.7f));
+        }
+
+        c.Line(13, 10, 21, 6, soot.WithAlpha(0.9f), 1);
+        c.Line(23, 7, 31, 9, soot.WithAlpha(0.9f), 1);
     }
 
     public static void RubbleFloor(PixelCanvas c, RandomNumberGenerator r)

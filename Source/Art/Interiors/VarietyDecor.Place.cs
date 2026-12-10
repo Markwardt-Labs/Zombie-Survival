@@ -278,7 +278,7 @@ internal static class VarietyDecorPlace
     {
         for (int i = 0; i < 3; i++)
         {
-            int x = 1 + (i * 9);
+            int x = i * 9;
             int y = i == 1 ? 3 : 8;
             c.Part(x, y + 5, 10, 20 - (y - 3) + 0, InteriorMat.From(InteriorPalette.Hex(0x8ab4cc)));
             c.Rect(x + 1, y + 3, 8, 3, InteriorPalette.Hex(0x8ab4cc));
@@ -297,7 +297,7 @@ internal static class VarietyDecorPlace
         for (int i = 0; i < 4; i++)
         {
             int y = 3 + (i * 9) + r.RandiRange(0, 2);
-            int x = r.RandiRange(-2, 3);
+            int x = Math.Max(0, r.RandiRange(-2, 3));
             InteriorMat plank = InteriorMat.From(InteriorPalette.Pick(r, [InteriorPalette.Hex(0x8a7050), InteriorPalette.Hex(0x7a6448), InteriorPalette.Hex(0x9a8058)]));
             c.Part(x, y, 34 - x - r.RandiRange(0, 3), 7, plank);
             c.Set(x + 3, y + 3, InteriorPalette.Hex(0x2a2a2e));
@@ -323,7 +323,7 @@ internal static class VarietyDecorPlace
     {
         for (int i = 0; i < 5; i++)
         {
-            int x = 1 + (i * 6) + r.RandiRange(0, 2);
+            int x = 1 + (i * 5) + r.RandiRange(0, 2);
             int y = r.RandiRange(1, 6);
             Color toy = InteriorPalette.Pick(r, InteriorPalette.LabelColors);
             if (i % 2 == 0)

@@ -29,6 +29,59 @@ internal static class TraderArt
         return texture;
     }
 
+    /// <summary>Returns the goods tied up to leave: two roped sacks, a rolled awning cloth and a strapped crate. Its foot is the bottom row.</summary>
+    public static Texture2D Bundles()
+    {
+        if (!cache.TryGetValue("bundles", out Texture2D? texture))
+        {
+            texture = PaintBundles().ToTexture();
+            cache["bundles"] = texture;
+        }
+
+        return texture;
+    }
+
+    /// <summary>Paints the tied up goods.</summary>
+    public static PixelCanvas PaintBundles()
+    {
+        PixelCanvas c = new(44, 24);
+        Color edge = new(0.1f, 0.08f, 0.07f);
+        Color sack = new(0.68f, 0.56f, 0.34f);
+        Color rope = new(0.36f, 0.22f, 0.1f);
+        Color cloth = new(0.69f, 0.23f, 0.18f);
+        Color wood = new(0.5f, 0.34f, 0.2f);
+        c.Ellipse(1, 18, 42, 6, new Color(0f, 0f, 0f, 0.28f));
+
+        // The strapped crate with the rolled awning laid over it.
+        c.Rect(18, 9, 24, 13, edge);
+        c.Rect(19, 10, 22, 11, wood);
+        c.Rect(19, 15, 22, 1, wood.Shadowed(0.3f));
+        c.Rect(23, 10, 2, 11, rope);
+        c.Rect(35, 10, 2, 11, rope);
+        c.Rect(16, 3, 28, 8, edge);
+        c.Rect(17, 4, 26, 6, cloth);
+        for (int x = 21; x < 42; x += 7)
+        {
+            c.Rect(x, 4, 3, 6, new Color(0.88f, 0.82f, 0.66f));
+        }
+
+        c.Rect(26, 3, 1, 8, rope);
+        c.Rect(37, 3, 1, 8, rope);
+
+        // Two sacks with their necks tied.
+        foreach ((int x, int y, int w, int h) in new[] { (1, 9, 13, 14), (11, 13, 12, 11) })
+        {
+            c.Ellipse(x, y, w, h, edge);
+            c.Ellipse(x + 1, y + 1, w - 2, h - 2, sack);
+            c.Rect(x + (w / 2) - 2, y - 3, 4, 4, edge);
+            c.Rect(x + (w / 2) - 1, y - 2, 2, 3, sack);
+            c.Rect(x + (w / 2) - 2, y, 4, 1, rope);
+            c.Rect(x + 3, y + 4, 2, 4, sack.Lightened(0.25f));
+        }
+
+        return c;
+    }
+
     /// <summary>Returns the counter that is drawn in front of the trader.</summary>
     public static Texture2D Counter()
     {

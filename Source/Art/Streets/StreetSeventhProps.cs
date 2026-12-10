@@ -163,12 +163,12 @@ internal static partial class StreetSeventhProps
         StreetRamp tube = StreetPalette.Steel;
         for (int i = 0; i < 4; i++)
         {
-            int x = 4 + (i * 12);
+            int x = 2 + (i * 11);
             if ((i + s) % 4 != 3)
             {
                 StreetRamp paint = StreetRamp.Of(StreetPalette.CarPaints[(i + (s * 3)) % StreetPalette.CarPaints.Length]);
                 Wheel(c, x + 4, gy - 1, 10);
-                Wheel(c, x + 15, gy - 1, 10);
+                Wheel(c, x + 14, gy - 1, 10);
                 c.Line(x + 4, gy - 6, x + 9, gy - 14, paint.Mid, 1);
                 c.Line(x + 9, gy - 14, x + 15, gy - 6, paint.Mid, 1);
                 c.Line(x + 4, gy - 6, x + 15, gy - 6, paint.Dark, 1);
@@ -242,7 +242,7 @@ internal static partial class StreetSeventhProps
             default:
                 for (int i = 0; i < 4; i++)
                 {
-                    StreetPaint.Slab(c, 8 + (i % 2 * 6), gy - 22 - (i * 10), 14, 9, StreetRamp.Of(metal.Mid.Mixed(StreetPalette.Hex(0xc05030), i * 0.12f)));
+                    StreetPaint.Slab(c, 8 + (i % 2 * 6), gy - 19 - (i * 9), 14, 9, StreetRamp.Of(metal.Mid.Mixed(StreetPalette.Hex(0xc05030), i * 0.12f)));
                 }
 
                 break;
@@ -325,14 +325,14 @@ internal static partial class StreetSeventhProps
     public static void ClotheslineYard(PixelCanvas c, RandomNumberGenerator r, int s)
     {
         int gy = Ground(c);
-        foreach (int x in new[] { 3, 66 })
+        foreach (int x in new[] { 5, 66 })
         {
             StreetPaint.Cyl(c, x, gy - 44, 3, 44, StreetPalette.IronDark);
             c.Rect(x - 4, gy - 42, 11, 2, StreetPalette.IronDark.Mid);
         }
 
-        c.Line(5, gy - 40, 68, gy - 38, StreetPalette.Hex(0xc8c0b0), 1);
-        c.Line(5, gy - 33, 68, gy - 31, StreetPalette.Hex(0xc8c0b0), 1);
+        c.Line(7, gy - 40, 67, gy - 38, StreetPalette.Hex(0xc8c0b0), 1);
+        c.Line(7, gy - 33, 67, gy - 31, StreetPalette.Hex(0xc8c0b0), 1);
         Color[] cloth = [StreetPalette.Hex(0xd8d4c8), StreetPalette.Hex(0x6a8ab0), StreetPalette.Hex(0xc87a6a), StreetPalette.Hex(0xe0c870), StreetPalette.Hex(0x7aa070)];
         for (int i = 0; i < 6; i++)
         {

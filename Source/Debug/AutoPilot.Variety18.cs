@@ -58,6 +58,12 @@ public partial class AutoPilot
     /// <summary>In the running game (--part=game): a crowd of the dead beside the parked vehicles on a street of each district, then rooms with the further wall decor designs.</summary>
     private async Task Variety18Game(GameWorld world)
     {
+        if (arguments.GetValueOrDefault("part") == "clutter")
+        {
+            await Variety18Clutter(world);
+            return;
+        }
+
         CityMap city = world.City;
         world.Hud.Visible = false;
         world.Lighting.Cycle.Set(12f);
@@ -107,6 +113,85 @@ public partial class AutoPilot
             if (seen.Count >= 6)
             {
                 break;
+            }
+        }
+    }
+
+    private static readonly string[] variety18Greenery = ["maple_tree", "willow_tree", "flowering_bush", "pine_pair", "hedge_row", "planter", "planter_wall", "cafe_rail", "flower_pots", "fishing_net"];
+
+    private static readonly string[] variety18Repainted = ["barrels", "tarp_pile", "bean_bag", "chaise", "pouf_pair", "sump_pump", "dish_rack", "rifle_rack_wall", "breakfast_nook", "dough_mixer"];
+
+    /// <summary>Further shapes of the commonest room clutter and the leafy greenery (--part=clutter): sheets <c>v18clutter_N.png</c> and <c>v18green.png</c>, then in the running game rooms and streets that hold them, by day and by night.</summary>
+    private async Task Variety18Clutter(GameWorld world)
+    {
+        string[] ids = [.. ClutterVariety.Ids, .. variety18Repainted];
+        int page = 0;
+        foreach (string[] group in ids.Chunk(10))
+        {
+            Variety18Sheet($"v18clutter_{page++}", [.. group.Select(id => (id, Enumerable.Range(0, InteriorArt.Variants(id)).Select(v => ArtLibrary.Prop(PropCatalog.Get(id), v).GetImage()).ToList()))]);
+        }
+
+        Variety18Sheet("v18green", [.. variety18Greenery.Select(id => (id, Enumerable.Range(0, StreetArt.Variants(id)).Select(v => ArtLibrary.StreetProp(id, v).GetImage()).ToList()))]);
+
+        CityMap city = world.City;
+        world.Hud.Visible = false;
+        world.Lighting.DebugFreezeClock = true;
+        HashSet<(string, int)> wanted = [];
+        foreach (PlacedProp prop in city.Zones.SelectMany(z => z.Props))
+        {
+            if ((ClutterVariety.Has(prop.Def.Id) && prop.Seed % InteriorArt.Variants(prop.Def.Id) >= ClutterVariety.First) || variety18Repainted.Contains(prop.Def.Id))
+            {
+                wanted.Add((prop.Def.Id, prop.Seed % InteriorArt.Variants(prop.Def.Id)));
+            }
+        }
+
+        List<ZoneInfo> rooms = [.. city.Zones.Where(z => z.IsRoom && !city.Buildings[z.BuildingId].IsManor)];
+        for (int index = 0; index < 10 && wanted.Count > 0; index++)
+        {
+            // The room that shows the most things not photographed yet.
+            ZoneInfo room = rooms.MaxBy(z => z.Props.Select(p => (p.Def.Id, p.Seed % InteriorArt.Variants(p.Def.Id))).Distinct().Count(wanted.Contains))!;
+            List<PlacedProp> shown = [.. room.Props.Where(p => wanted.Contains((p.Def.Id, p.Seed % InteriorArt.Variants(p.Def.Id))))];
+            if (shown.Count == 0)
+            {
+                break;
+            }
+
+            rooms.Remove(room);
+            foreach (PlacedProp prop in shown)
+            {
+                wanted.Remove((prop.Def.Id, prop.Seed % InteriorArt.Variants(prop.Def.Id)));
+            }
+
+            GD.Print($"variety18 room {index}: {string.Join(", ", shown.Select(p => $"{p.Def.Id} {p.Seed % InteriorArt.Variants(p.Def.Id)}"))}");
+            foreach ((string time, float hour, bool bright) in new[] { ("lit", 12f, true), ("day", 12f, false), ("night", 23f, false) })
+            {
+                world.Lighting.Cycle.Set(hour);
+                world.Lighting.DebugBrightInteriors = bright;
+                world.DebugClearZombies(room.BuildingId);
+                world.DebugHeal();
+                Vector2 spot = OpenSpot(room, new Vector2(shown[0].X, room.Floor.Position.Y + 40f));
+                await TourShot(world, room.Id, spot, $"v18_clutter_{index}_{time}", 0.7);
+            }
+        }
+
+        foreach (string id in variety18Greenery)
+        {
+            ZoneInfo? street = city.Zones.FirstOrDefault(z => z.Kind == ZoneKind.Street && z.StreetProps.Any(p => p.Id == id && p.Position.X > 360f && p.Position.X < z.Width - 360f));
+            if (street is null)
+            {
+                GD.Print($"variety18: no street with {id}");
+                continue;
+            }
+
+            float x = street.StreetProps.First(p => p.Id == id && p.Position.X > 360f && p.Position.X < street.Width - 360f).Position.X;
+            foreach ((string time, float hour) in new[] { ("day", 12f), ("night", 22f) })
+            {
+                world.Lighting.Cycle.Set(hour);
+                world.DebugClearZone(street.Id);
+                world.DebugHeal();
+                world.DebugTeleport(street.Id, new Vector2(x + 50f, CityMap.LaneY + 6f));
+                await Wait(0.8);
+                Shot($"v18_green_{id}_{time}");
             }
         }
     }

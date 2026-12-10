@@ -384,13 +384,9 @@ internal static class StreetFurniture
         StreetRamp concrete = StreetPalette.Concrete;
         StreetRamp leaf = StreetPalette.Leaf;
         c.Rect(4, 10, 20, 3, Color.FromHtml("3a2c24"));
-        StreetPaint.Disc(c, 3, 3, 9, 8, leaf);
-        StreetPaint.Disc(c, 11, 1, 10, 9, leaf);
-        StreetPaint.Disc(c, 18, 4, 8, 8, leaf);
-        StreetPaint.Disc(c, 8, 5, 8, 8, leaf);
-        StreetPaint.Stroke(c, 14, 10, 17, 3, 1, StreetPalette.WoodDark);
-        StreetPaint.Stroke(c, 9, 10, 6, 4, 1, StreetPalette.WoodDark);
-        StreetPaint.Retone(c, leaf.Mid, leaf.Light, leaf.Dark, random, 0.2f);
+        StreetPaint.Stroke(c, 14, 11, 17, 3, 1, StreetPalette.WoodDark);
+        StreetPaint.Stroke(c, 9, 11, 6, 4, 1, StreetPalette.WoodDark);
+        StreetFoliage.Crown(c, random, [(14, 5, 6, 4), (7, 8, 6, 4), (21, 8, 5, 4), (13, 9, 6, 3)], leaf);
         StreetPaint.Slab(c, 1, 11, 26, 4, concrete);
         StreetPaint.Slab(c, 3, 15, 22, gy - 15, StreetRamp.Of(concrete.Mid.Shadowed(0.08f)));
         c.Rect(3, gy - 2, 22, 2, concrete.Deep);

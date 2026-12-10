@@ -284,7 +284,7 @@ internal static class StreetEleventhProps
             for (int col = 0; col < 3; col++)
             {
                 int x = 2 + (col * 23) + ((row % 2) * 2);
-                int y = gy - 12 - (row * 12);
+                int y = gy - 10 - (row * 12);
                 StreetPaint.Slab(c, x, y + 6, 22, 5, StreetPalette.Wood);
                 c.Rect(x + 3, y + 7, 3, 3, StreetPalette.WoodDark.Dark);
                 c.Rect(x + 16, y + 7, 3, 3, StreetPalette.WoodDark.Dark);
@@ -313,10 +313,12 @@ internal static class StreetEleventhProps
         c.Rect(8, gy - 4, 6, 4, StreetPalette.IronDark.Mid);
         c.Rect(50, gy - 4, 6, 4, StreetPalette.IronDark.Mid);
         // Scrap heaped above the rim.
-        StreetPaint.Blotch(c, 20, gy - 32, 10, 5, StreetPalette.Hex(0x6a5a4a), r);
-        StreetPaint.Blotch(c, 40, gy - 33, 12, 6, StreetPalette.Hex(0x5a5e66), r);
-        c.Line(26, gy - 34, 34, gy - 40, StreetPalette.Rust.Mid, 1);
-        c.Rect(46, gy - 38, 3, 6, StreetPalette.Wood.Mid);
+        c.Ellipse(10, gy - 35, 22, 12, StreetPalette.Hex(0x6a5a4a));
+        c.Ellipse(26, gy - 36, 26, 14, StreetPalette.Hex(0x5a5e66));
+        StreetPaint.Blotch(c, 20, gy - 32, 6, 3, StreetPalette.Rust.Mid, r);
+        c.Line(26, gy - 32, 34, gy - 38, StreetPalette.Rust.Mid, 1);
+        c.Rect(46, gy - 38, 3, 9, StreetPalette.Wood.Mid);
+        c.Rect(2, gy - 29, 60, 3, body.Light);
         Outline(c);
     }
 

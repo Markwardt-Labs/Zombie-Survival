@@ -25,7 +25,13 @@ public sealed partial class ZoneView
 
         // The wall pieces go over every ground chunk, so a neighbour painted later never cuts one that reaches across the seam.
         List<TunnelWallPiece> pieces = [.. WallPieces.Where(p => StreetChunking.IndexOf(p.At.X, Zone.Width) == index)];
-        DrawLayer wall = new(layer => PaintWallPieces(layer, pieces), -4);
+        List<StreetProp> pipes = [.. Zone.StreetProps.Where(p => p.Id == "drip_pipe" && StreetChunking.IndexOf(p.Position.X, Zone.Width) == index)];
+        DrawLayer wall = new(layer =>
+        {
+            // The runs of the drip pipes go behind whatever is hung on the wall.
+            PaintPipeRisers(layer, pipes);
+            PaintWallPieces(layer, pieces);
+        }, -4);
         AddChild(wall);
         Node2D items = new() { YSortEnabled = true };
         Entities.AddChild(items);
@@ -49,6 +55,10 @@ public sealed partial class ZoneView
             {
                 AddBarrelFire(chunk, items, prop);
             }
+            else if (AddPropFire(items, prop) is { } fire)
+            {
+                chunk.Fires.Add(fire);
+            }
         }
 
         if (Zone.Access == AccessType.Catacomb)
@@ -59,6 +69,24 @@ public sealed partial class ZoneView
                 {
                     chunk.Fires.Add(AddFire(items, new Vector2(x, Zone.Floor.Position.Y - 62f), 190f, 0.9f, false, (int)x));
                 }
+            }
+        }
+    }
+
+    // Where a tunnel's wall meets the black of its ceiling.
+    private static readonly float tunnelCeiling = 40f;
+
+    // A drip pipe comes down out of the ceiling; without the run above it the prop would start in thin air.
+    private static void PaintPipeRisers(DrawLayer layer, List<StreetProp> pipes)
+    {
+        foreach (StreetProp prop in pipes)
+        {
+            float top = prop.Position.Y - StreetPropCatalog.Get(prop.Id).Height;
+            int height = (int)(top - tunnelCeiling);
+            if (height > 0)
+            {
+                // The pipe of the prop is centred on the middle of its sprite, either way round.
+                layer.DrawTexture(ArtLibrary.PipeRiser(height), new Vector2(prop.Position.X - 4f, tunnelCeiling));
             }
         }
     }

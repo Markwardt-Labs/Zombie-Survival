@@ -83,24 +83,27 @@ internal static partial class StreetSixthProps
     {
         int gy = Ground(c);
         StreetRamp leaf = StreetRamp.Hex(s == 2 ? 0x5a6a3a : 0x3e6a3a);
-        c.Rect(2, gy - 22, 76, 22, leaf.Dark);
-        c.Rect(3, gy - 22, 74, 19, leaf.Mid);
-        c.Rect(3, gy - 22, 74, 2, leaf.Light);
+        c.Rect(4, gy - 18, 72, 16, leaf.Dark);
         c.Rect(2, gy - 3, 76, 3, StreetPalette.WoodDark.Mid);
-        for (int i = 0; i < 90; i++)
+        c.Rect(2, gy - 3, 76, 1, StreetPalette.WoodDark.Light);
+
+        // Once clipped square, now shooting out of shape: masses of leaves along the top and a lower row in front.
+        for (int x = 10; x <= 68; x += 11)
         {
-            int x = r.RandiRange(3, 76);
-            int y = r.RandiRange(gy - 21, gy - 5);
-            c.Set(x, y, r.Randf() < 0.45f ? leaf.Light : leaf.Deep);
+            StreetFoliage.Lump(c, r, x + r.RandiRange(-2, 2), gy - 17 + r.RandiRange(-2, 2), 9, 8, leaf);
         }
 
-        for (int i = 0; i < 3; i++)
+        for (int x = 9; x <= 72; x += 9)
         {
-            int x = r.RandiRange(6, 66);
-            c.Rect(x, gy - 18 + (i * 3), 6, 5, StreetPalette.BarkDead.Mid);
-            c.Rect(x, gy - 18 + (i * 3), 6, 1, StreetPalette.BarkDead.Light);
+            StreetFoliage.Lump(c, r, x + r.RandiRange(-1, 1), gy - 9, 7, 6, leaf);
         }
 
+        // A bare patch where it died back.
+        int bare = r.RandiRange(14, 58);
+        c.Rect(bare + 1, gy - 14, 6, 8, leaf.Deep);
+        c.Line(bare + 3, gy - 3, bare + 1, gy - 15, StreetPalette.BarkDead.Mid, 1);
+        c.Line(bare + 3, gy - 8, bare + 8, gy - 16, StreetPalette.BarkDead.Light, 1);
+        c.Line(bare + 2, gy - 6, bare - 2, gy - 11, StreetPalette.BarkDead.Mid, 1);
         c.Outline(StreetPalette.OutlineLeaf);
     }
 
@@ -571,7 +574,7 @@ internal static partial class StreetSixthProps
     {
         int gy = Ground(c);
         StreetRamp wood = StreetRamp.Hex(0x7a5c3c);
-        for (int x = 4; x < 66; x += 30)
+        for (int x = 4; x <= 58; x += 27)
         {
             StreetPaint.Stroke(c, x, gy, x + 6, 6, 2, wood);
             StreetPaint.Stroke(c, x + 12, gy, x + 6, 6, 2, wood);

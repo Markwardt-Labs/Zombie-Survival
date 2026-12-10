@@ -104,7 +104,7 @@ internal static class StreetEighthProps
         c.Rect(w - 27, 25, 4, gy - 32, StreetPalette.Glass.Dark);
         c.Rect(w - 22, 25, 4, gy - 32, StreetPalette.Glass.Dark);
         PixelText.Draw(c, "SCHOOL BUS", 14, 30, StreetPalette.Soot);
-        c.Rect(w - 3, 4, 3, 3, StreetPalette.RedLight);
+        c.Rect(w - 20, 1, 4, 2, StreetPalette.RedLight);
         c.Rect(w - 2, 28, 2, 4, StreetPalette.Hex(0xe8d890));
         c.Rect(w - 12, 6, 2, 2, StreetPalette.Hex(0xe84a30));
         c.Rect(0, gy - 6, w + 3, 3, StreetPalette.Iron.Deep);
@@ -169,7 +169,7 @@ internal static class StreetEighthProps
         {
             for (int i = 0; i < 4; i++)
             {
-                StreetPaint.Slab(c, 10 + (i * 15), gy - 34, 13, 12, StreetPalette.Wood);
+                StreetPaint.Slab(c, 10 + (i * 15), gy - 32, 13, 11, StreetPalette.Wood);
             }
         }
         else if (load == 1)
@@ -179,8 +179,8 @@ internal static class StreetEighthProps
         }
         else
         {
-            StreetPaint.Puff(c, 30, gy - 30, 18, 8, StreetPalette.Leaf);
-            StreetPaint.Puff(c, 56, gy - 28, 16, 7, StreetPalette.Leaf);
+            StreetPaint.Puff(c, 30, gy - 26, 18, 6, StreetPalette.Leaf);
+            StreetPaint.Puff(c, 56, gy - 25, 16, 6, StreetPalette.Leaf);
         }
 
         Wheel(c, w / 2 - 6, gy, 12);
@@ -354,7 +354,7 @@ internal static class StreetEighthProps
         {
             int x = 4 + (i * 25);
             StreetPaint.Cyl(c, x, gy - 78, 3, 78, StreetPalette.Steel);
-            c.Rect(x - 1, gy - 80, 5, 3, StreetPalette.Hex(0xd0a020));
+            c.Rect(x - 1, gy - 78, 5, 3, StreetPalette.Hex(0xd0a020));
             Color color = flags[(s + i) % flags.Length];
             bool torn = r.Randf() < 0.5f;
             c.Polygon(torn ? [new(x + 3, gy - 76), new(x + 22, gy - 74), new(x + 17, gy - 68), new(x + 22, gy - 62), new(x + 3, gy - 56)] : [new(x + 3, gy - 76), new(x + 24, gy - 72), new(x + 24, gy - 58), new(x + 3, gy - 56)], color);
@@ -378,9 +378,16 @@ internal static class StreetEighthProps
         {
             int y = gy - 32 + (i * 12);
             c.Rect(2, y, c.Width - 4, 9, StreetPalette.Hex(0xe8e8e0));
-            for (int x = 2 + (i * 5); x < c.Width - 8; x += 10)
+            // Slanted stripes painted inside the board only.
+            for (int row = 0; row < 9; row++)
             {
-                c.Polygon([new(x, y), new(x + 5, y), new(x + 1, y + 8), new(x - 4, y + 8)], orange.Mid);
+                for (int x = 2; x < c.Width - 2; x++)
+                {
+                    if ((x - 2 + (row / 2) - (i * 5) + 10) % 10 < 5)
+                    {
+                        c.Set(x, y + row, orange.Mid);
+                    }
+                }
             }
         }
 
@@ -412,13 +419,13 @@ internal static class StreetEighthProps
         int gy = Ground(c);
         StreetPaint.Cyl(c, 13, gy - 58, 3, 58, StreetPalette.Iron);
         StreetPaint.Slab(c, 10, gy - 4, 10, 4, StreetPalette.Concrete);
-        c.Rect(2, gy - 72, 26, 26, StreetPalette.Soot);
-        c.Rect(3, gy - 71, 24, 24, StreetPalette.Hex(s == 2 ? 0xd0a020 : 0x2a6a4a));
-        c.Polygon([new(7, gy - 56), new(15, gy - 66), new(23, gy - 56), new(18, gy - 56), new(18, gy - 50), new(12, gy - 50), new(12, gy - 56)], StreetPalette.Hex(0xf4f0dc));
-        PixelText.Draw(c, "EVAC", 5, gy - 70, StreetPalette.Hex(0xf4f0dc));
+        c.Rect(2, gy - 70, 26, 26, StreetPalette.Soot);
+        c.Rect(3, gy - 69, 24, 24, StreetPalette.Hex(s == 2 ? 0xd0a020 : 0x2a6a4a));
+        c.Polygon([new(7, gy - 54), new(15, gy - 62), new(23, gy - 54), new(18, gy - 54), new(18, gy - 48), new(12, gy - 48), new(12, gy - 54)], StreetPalette.Hex(0xf4f0dc));
+        PixelText.Draw(c, "EVAC", 5, gy - 68, StreetPalette.Hex(0xf4f0dc));
         if (s == 1)
         {
-            c.Line(4, gy - 70, 26, gy - 48, StreetPalette.RedLight, 1);
+            c.Line(4, gy - 68, 26, gy - 46, StreetPalette.RedLight, 1);
         }
 
         c.Outline(StreetPalette.Outline);

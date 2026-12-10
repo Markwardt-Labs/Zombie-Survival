@@ -194,6 +194,7 @@ public sealed partial class GameWorld : Node2D
             TickEncounters(dt);
             TickContracts(dt);
             TickFieldItems(dt);
+            UpdateRestKits(dt);
         }
     }
 

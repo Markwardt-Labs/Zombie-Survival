@@ -138,7 +138,7 @@ internal static partial class DistrictDecor
         for (int row = 0; row < 3; row++)
         {
             int count = 4 - row;
-            int start = 3 + (row * 5);
+            int start = 1 + (row * 5);
             for (int i = 0; i < count; i++)
             {
                 int x = start + (i * 11) + (row % 2);
@@ -154,24 +154,38 @@ internal static partial class DistrictDecor
 
     public static void RifleRackWall(PixelCanvas c, RandomNumberGenerator r)
     {
-        InteriorMat wood = InteriorPalette.WoodMat(r);
-        c.Part(0, 0, 54, 24, InteriorPalette.WoodMat(r));
+        InteriorMat board = InteriorPalette.WoodMat(r);
+        InteriorMat stock = InteriorMat.From(InteriorPalette.Pick(r, [InteriorPalette.Hex(0x9a6a3c), InteriorPalette.Hex(0x7a4a2c), InteriorPalette.Hex(0x5a6a42)]));
+        InteriorMat gun = InteriorPalette.DarkSteel;
+        c.Part(0, 0, 54, 24, board);
+        c.Rect(2, 2, 50, 20, board.Dark);
+
+        // Three pegged rifles, muzzle to the left: barrel, handguard, receiver with its magazine, grip and butt. A bare pair of pegs is one that has been taken.
         for (int i = 0; i < 3; i++)
         {
-            int y = 3 + (i * 7);
-            if (r.Randf() < 0.15f)
+            int y = 4 + (i * 7);
+            c.Rect(12, y + 2, 2, 2, InteriorPalette.Brass.Mid);
+            c.Rect(40, y + 2, 2, 2, InteriorPalette.Brass.Mid);
+            if (r.Randf() < 0.18f && i > 0)
             {
+                c.Rect(12, y + 4, 2, 1, board.Deep);
+                c.Rect(40, y + 4, 2, 1, board.Deep);
                 continue;
             }
 
-            c.Rect(4, y, 28, 2, InteriorPalette.DarkSteel.Dark);
-            c.Rect(4, y, 28, 1, InteriorPalette.Steel.Mid);
-            c.Polygon([new(32, y - 1), new(50, y), new(50, y + 4), new(32, y + 3)], wood.Mid);
-            c.Rect(32, y - 1, 18, 1, wood.Hi);
+            c.Rect(3, y, 14, 1, InteriorPalette.Steel.Mid);
+            c.Set(4, y - 1, InteriorPalette.Steel.Light);
+            c.Rect(15, y, 11, 2, stock.Mid);
+            c.Rect(15, y, 11, 1, stock.Light);
+            c.Rect(25, y - 1, 13, 3, gun.Mid);
+            c.Rect(25, y - 1, 13, 1, gun.Hi);
+            c.Rect(29, y + 2, 3, 3, gun.Deep);
+            c.Rect(36, y + 2, 2, 2, stock.Dark);
+            c.Polygon([new(38, y - 1), new(50, y), new(50, y + 4), new(46, y + 4), new(38, y + 2)], stock.Mid);
+            c.Rect(38, y - 1, 11, 1, stock.Hi);
+            c.Rect(49, y, 1, 4, gun.Deep);
         }
 
-        c.Part(10, 0, 3, 24, InteriorPalette.DarkSteel);
-        c.Part(40, 0, 3, 24, InteriorPalette.DarkSteel);
         Weather(c, r);
     }
 

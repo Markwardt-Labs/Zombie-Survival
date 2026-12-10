@@ -85,6 +85,8 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     /// <summary>The height over the feet at which another player's name plate is centred, and the lower one while they lie dead.</summary>
     private static readonly float nameTagHeight = -52f;
 
+    private static readonly float umbrellaRaise = 14f;
+
     private static readonly float nameTagDeadHeight = -16f;
 
     /// <summary>How far the light of a flashlight reaches around its holder in pixels.</summary>
@@ -221,7 +223,9 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         }
 
         nameTag.Modulate = ActionMarkerLayout.Counter(world.Lighting.Ambient);
-        nameTag.Position = new Vector2(0f, (Dead ? nameTagDeadHeight : nameTagHeight) - (NameTagRow() * (nameTag.Texture.GetHeight() + 1f)));
+        // An umbrella held up lifts the plate clear of its canopy.
+        float raise = !Dead && tells.Active.HasFlag(FigureTell.Umbrella) ? umbrellaRaise : 0f;
+        nameTag.Position = new Vector2(0f, (Dead ? nameTagDeadHeight : nameTagHeight) - raise - (NameTagRow() * (nameTag.Texture.GetHeight() + 1f)));
     }
 
     // Players who stand together stack their plates, in the order of their peer ids, so every name can be read.
@@ -252,6 +256,11 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     public override void _ExitTree()
         => FigureLift.RemoveBeam(GetInstanceId());
 
+    private FigureTell dressed;
+
+    /// <summary>Gets the look the figure is painted in now: the character's own, with the weather gear of the bag over it.</summary>
+    public SurvivorLook ShownLook => FigureTellRules.Dressed(Look, dressed);
+
     /// <summary>Changes how the character looks and redraws it.</summary>
     public void SetLook(SurvivorLook look)
     {
@@ -264,7 +273,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     {
         Weapon = style;
         WeaponCode = code;
-        sprite.ShowSurvivor(Look, style, 22, code);
+        sprite.ShowSurvivor(FigureTellRules.Dressed(Look, dressed), style, 22, code);
     }
 
     /// <summary>Applies damage from a zombie; returns true if this was a killing blow.</summary>

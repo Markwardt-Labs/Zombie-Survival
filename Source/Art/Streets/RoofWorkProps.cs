@@ -264,7 +264,7 @@ internal static class RoofWorkProps
         Color blade = StreetPalette.Hex(0xd0d0c8);
         c.Line(15, 11, 3, 3, blade, 2);
         c.Line(15, 11, 27, 17, blade, 2);
-        c.Line(15, 11, 17, 0, blade, 2);
+        c.Line(15, 11, 17, 2, blade, 2);
         c.Rect(14, 10, 3, 3, StreetPalette.IronDark.Dark);
         c.Outline(StreetPalette.Outline);
     }

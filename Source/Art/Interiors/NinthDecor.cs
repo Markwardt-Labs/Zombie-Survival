@@ -94,14 +94,32 @@ internal static class NinthDecor
 
     public static void DishRack(PixelCanvas c, RandomNumberGenerator r)
     {
-        c.Part(0, 20, 34, 10, InteriorPalette.Steel);
-        for (int i = 0; i < 7; i++)
+        InteriorMat wire = InteriorPalette.Steel;
+        InteriorMat wood = InteriorPalette.WoodMat(r);
+
+        // A draining rack on a little stand: plates stood on edge, a mug upside down and the cutlery pot.
+        c.Part(2, 21, 3, 9, wood);
+        c.Part(29, 21, 3, 9, wood);
+        c.Rect(4, 26, 26, 1, wood.Dark);
+        c.Part(0, 19, 34, 4, wood);
+        for (int i = 0; i < 4; i++)
         {
-            c.Rect(3 + (i * 4), 6, 2, 16, Hex(i % 3 == 0 ? 0xd8d4c4 : 0xc4c6c0));
-            c.Rect(3 + (i * 4), 6, 2, 1, Hex(0xf0f0e8));
+            Color glaze = i % 2 == 0 ? Hex(0xe4e0d4) : Pick(r, 0x8aa8c0, 0xc8a878, 0xa8c0a0);
+            int x = 2 + (i * 5);
+            c.Ellipse(x, 3 + (i % 2), 5, 15, wire.Deep);
+            c.Ellipse(x, 3 + (i % 2), 4, 14, glaze);
+            c.Rect(x + 1, 7 + (i % 2), 1, 6, glaze.Shadowed(0.18f));
         }
 
-        c.Rect(2, 20, 30, 1, InteriorPalette.Steel.Hi);
+        InteriorMat mug = InteriorMat.From(Pick(r, 0xb8483a, 0x3a6a9a, 0xd0a83c));
+        c.Part(22, 12, 5, 7, mug);
+        c.Rect(27, 14, 2, 3, mug.Dark);
+        c.Part(28, 10, 5, 9, InteriorPalette.DarkSteel);
+        c.Line(29, 10, 28, 3, wire.Light);
+        c.Line(31, 10, 33, 4, wire.Mid);
+        c.Line(30, 10, 30, 5, wood.Light);
+        c.Rect(1, 17, 27, 1, wire.Hi);
+        c.Rect(1, 15, 1, 4, wire.Mid);
         c.Dust(0, 0, 34, 30, r, 0.2f);
     }
 
@@ -126,13 +144,30 @@ internal static class NinthDecor
     {
         InteriorMat wood = InteriorPalette.WoodMat(r);
         InteriorMat seat = InteriorPalette.FabricMat(r);
-        c.Part(0, 12, 14, 22, seat);
-        c.Part(42, 12, 14, 22, seat);
-        c.Part(12, 14, 32, 8, wood);
-        c.Rect(26, 22, 4, 12, wood.Dark);
-        c.Rect(14, 16, 28, 1, wood.Hi);
-        c.Rect(20, 11, 6, 3, Hex(0xe8e4d8));
-        c.Rect(32, 11, 6, 3, Hex(0xd0c8b0));
+
+        // Two high backed benches facing each other over a pedestal table laid for a meal nobody finished.
+        foreach (int side in new[] { 0, 1 })
+        {
+            int back = side == 0 ? 0 : 48;
+            c.Part(back, 3, 8, 31, wood);
+            c.Round(back + 1, 6, 6, 18, seat);
+            c.Rect(back, 3, 8, 2, wood.Hi);
+            int bench = side == 0 ? 7 : 38;
+            c.Round(bench, 21, 11, 5, seat);
+            c.Part(bench + 1, 26, 9, 8, InteriorMat.From(wood.Dark));
+        }
+
+        c.Part(25, 20, 6, 12, wood);
+        c.Part(21, 31, 14, 3, wood);
+        c.Part(12, 16, 32, 5, wood);
+        c.Rect(13, 17, 30, 1, wood.Hi);
+        c.Ellipse(15, 13, 8, 4, Hex(0xe8e4d8));
+        c.Ellipse(17, 14, 4, 2, Hex(0xb8a878));
+        c.Rect(26, 10, 4, 7, Hex(0x6a8ab0));
+        c.Rect(26, 10, 1, 7, Hex(0x9ab8d8));
+        c.Rect(30, 12, 2, 3, Hex(0x6a8ab0));
+        c.Ellipse(34, 14, 8, 3, Hex(0xd0c8b0));
+        c.Rect(36, 12, 2, 3, Pick(r, 0xb8483a, 0x5a9a5a, 0xd0a83c));
         c.Dust(0, 0, 56, 34, r, 0.25f);
     }
 
@@ -268,11 +303,39 @@ internal static class NinthDecor
     public static void Chaise(PixelCanvas c, RandomNumberGenerator r)
     {
         InteriorMat fabric = InteriorPalette.FabricMat(r);
-        c.Part(0, 8, 14, 20, fabric);
-        c.Part(8, 16, 48, 12, fabric);
-        c.Rect(10, 17, 44, 1, fabric.Hi);
-        c.Rect(3, 24, 2, 4, InteriorPalette.WoodMat(r).Dark);
-        c.Rect(50, 26, 3, 2, InteriorPalette.WoodMat(r).Dark);
+        InteriorMat wood = InteriorPalette.WoodMat(r);
+
+        // A rolled headrest at one end, a long buttoned cushion and four turned legs under a wooden rail.
+        foreach (int x in new[] { 3, 14, 40, 50 })
+        {
+            c.Rect(x, 22, 3, 4, wood.Mid);
+            c.Rect(x, 22, 1, 4, wood.Light);
+            c.Rect(x, 26, 3, 2, wood.Dark);
+        }
+
+        c.Part(1, 19, 54, 4, wood);
+        c.Polygon([new(2, 19), new(2, 6), new(5, 2), new(11, 2), new(15, 7), new(17, 14), new(17, 19)], fabric.Mid);
+        c.Ellipse(1, 0, 11, 9, fabric.Mid);
+        c.Ellipse(2, 1, 7, 6, fabric.Light);
+        c.Ellipse(4, 3, 4, 4, fabric.Dark);
+        c.Set(5, 4, InteriorPalette.Brass.Light);
+        c.Line(11, 7, 15, 17, fabric.Dark);
+        c.Round(12, 13, 43, 7, fabric);
+        c.Rect(14, 14, 39, 1, fabric.Hi);
+        for (int x = 20; x < 52; x += 8)
+        {
+            c.Set(x, 16, fabric.Deep);
+            c.Set(x, 15, fabric.Hi);
+        }
+
+        // A bolster left on the foot, or a folded throw.
+        if (r.Randf() < 0.55f)
+        {
+            InteriorMat pillow = InteriorPalette.FabricMat(r);
+            c.Round(43, 8, 11, 6, pillow);
+            c.Rect(46, 10, 1, 3, pillow.Dark);
+        }
+
         c.Dust(0, 0, 56, 28, r, 0.2f);
     }
 
@@ -296,11 +359,24 @@ internal static class NinthDecor
 
     public static void PoufPair(PixelCanvas c, RandomNumberGenerator r)
     {
-        InteriorMat a = InteriorPalette.FabricMat(r);
-        InteriorMat b = InteriorPalette.FabricMat(r);
-        c.Round(0, 4, 14, 12, a);
-        c.Round(12, 6, 12, 10, b);
-        c.Rect(3, 6, 6, 1, a.Hi);
+        // Two round stitched poufs, the smaller one half behind the other.
+        foreach ((int x, int y, int w, int h) in new[] { (11, 6, 13, 10), (0, 3, 14, 13) })
+        {
+            InteriorMat cloth = InteriorPalette.FabricMat(r);
+            c.Ellipse(x, y + h - 6, w, 6, cloth.Dark);
+            c.Rect(x, y + 3, w, h - 6, cloth.Mid);
+            c.Rect(x + 1, y + 3, 2, h - 5, cloth.Light);
+            c.Rect(x + w - 3, y + 3, 3, h - 6, cloth.Dark);
+            c.Ellipse(x, y, w, 7, cloth.Dark);
+            c.Ellipse(x + 1, y, w - 2, 5, cloth.Light);
+            c.Set(x + (w / 2), y + 2, cloth.Deep);
+            c.Line(x + (w / 2), y + 2, x + 2, y + 3, cloth.Mid);
+            c.Line(x + (w / 2), y + 2, x + w - 3, y + 3, cloth.Mid);
+            for (int s = x + (w / 4); s < x + w - 2; s += w / 3)
+            {
+                c.Rect(s, y + 6, 1, h - 8, cloth.Deep);
+            }
+        }
     }
 
     public static void BedroomRug(PixelCanvas c, RandomNumberGenerator r)

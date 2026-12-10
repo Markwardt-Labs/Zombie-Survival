@@ -48,6 +48,9 @@ public partial class GameWorld
         tells |= poisoned.ContainsKey(Local.PeerId) ? FigureTell.Poisoned : FigureTell.None;
         tells |= Illness.Sick ? FigureTell.Sick : FigureTell.None;
         tells |= filterLeft > 0f ? FigureTell.Filtered : FigureTell.None;
+        tells |= Buffs.Active ? FigureTellRules.ForBuff(Buffs.Kind) : FigureTell.None;
+        // A medic at the base keeps the wounds of anyone hurt in the house dressed.
+        tells |= TendedByMedic ? FigureTell.Clotted : FigureTell.None;
         return tells | WeatherTells();
     }
 
@@ -59,11 +62,11 @@ public partial class GameWorld
         }
 
         IEnumerable<ItemStack?> worn = Local.Bag.Worn;
-        FigureTell tells = FigureTell.None;
+        FigureTell tells = FigureTellRules.WeatherGear(eventKind, Local.Bag.CountOf);
         if (eventKind == WorldEventKind.ColdSnap)
         {
             tells |= FigureTell.ColdBreath;
-            tells |= ClothingRules.WeatherFactor(eventKind, worn, Local.Bag.CountOf) < 1.3f ? FigureTell.Shiver : FigureTell.None;
+            tells |= !tells.HasFlag(FigureTell.Greatcoat) && ClothingRules.WeatherFactor(eventKind, worn, Local.Bag.CountOf) < 1.3f ? FigureTell.Shiver : FigureTell.None;
         }
         else if (eventKind == WorldEventKind.Heatwave)
         {
@@ -76,6 +79,10 @@ public partial class GameWorld
 
         return tells;
     }
+
+    /// <summary>Gets whether a medic of the base is looking after the local player: hurt, inside the base building, with a medic on the roster.</summary>
+    private bool TendedByMedic
+        => Campaign.Base >= 0 && CurrentBuilding == Campaign.Base && Local.Health < MaxHealthNow && Survivors.MedicHealing > 0f;
 
     private float tellClock;
 

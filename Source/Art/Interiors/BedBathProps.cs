@@ -77,7 +77,7 @@ internal static class BedBathProps
         }
         else
         {
-            c.Rect(8, 0, 2, 3, InteriorPalette.Brass.Mid);
+            c.Rect(8, 2, 2, 3, InteriorPalette.Brass.Mid);
             c.Round(4, 0, 10, 3, InteriorMat.Hex(0xb8a888));
         }
 
@@ -228,8 +228,8 @@ internal static class BedBathProps
         c.Rect(10, 1, 4, 6, InteriorPalette.Steel.Mid);
         c.Rect(9, 1, 6, 2, InteriorPalette.Steel.Mid);
         c.Rect(9, 1, 6, 1, InteriorPalette.Steel.Hi);
-        c.Knob(2, 3, InteriorPalette.Hex(0x4a78b0));
-        c.Knob(20, 3, InteriorPalette.Hex(0xb04a46));
+        c.Knob(2, 4, InteriorPalette.Hex(0x4a78b0));
+        c.Knob(20, 4, InteriorPalette.Hex(0xb04a46));
         c.Rect(11, 11, 2, 2, porc.Deep);
         c.Dots(2, 8, 20, 6, InteriorPalette.Stain, 2, r);
         c.Dust(0, 0, 24, 36, r, 0.3f);

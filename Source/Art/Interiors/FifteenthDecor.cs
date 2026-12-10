@@ -278,9 +278,9 @@ internal static class FifteenthDecor
         c.Books(4, 9, 32, 7, r);
         c.Books(4, 18, 32, 7, r);
         c.Rect(1, 16, 38, 2, wood.Light);
-        c.Line(38, 6, 40, 0, wood.Dark, 1);
-        c.Part(3, 29, 6, 6, InteriorPalette.Rubber);
-        c.Part(31, 29, 6, 6, InteriorPalette.Rubber);
+        c.Line(38, 6, 39, 0, wood.Dark, 1);
+        c.Part(3, 28, 6, 8, InteriorPalette.Rubber);
+        c.Part(31, 28, 6, 8, InteriorPalette.Rubber);
         c.Dust(0, 0, 40, 36, r, 0.2f);
     }
 
@@ -348,6 +348,7 @@ internal static class FifteenthDecor
             c.Rect(8 + (i * 5), i % 2 == 0 ? 3 : 4, 2, 2, piece);
         }
 
+        c.Rect(6, 22, 32, 2, wood.Dark);
         c.Rect(12, 18, 4, 4, Pick(r, 0x8a7a5a, 0x5a6a7a));
         c.Dust(0, 0, 44, 26, r, 0.15f);
     }

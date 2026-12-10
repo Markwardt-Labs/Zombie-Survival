@@ -356,6 +356,7 @@ public partial class GameWorld
         HostSendGadgetState(peer);
         HostSendStoryState(peer);
         HostSendStatus(peer);
+        HostSendRestMarks(peer);
         foreach (int other in Multiplayer.GetPeers())
         {
             if (other != peer)

@@ -208,10 +208,10 @@ internal static class StreetDistrictProps
         c.Rect(26, gy - 37, 30, 6, StreetPalette.Glass.Dark);
         c.Rect(30, gy - 47, 3, 8, StreetPalette.Iron.Mid);
         StreetPaint.Slab(c, 4, gy - 8, 104, 4, StreetPalette.IronDark);
-        StreetPaint.Stroke(c, 2, gy - 8, 0, gy - 14, 2, StreetPalette.Iron);
+        StreetPaint.Stroke(c, 4, gy - 8, 2, gy - 14, 2, StreetPalette.Iron);
         Wheel(c, 44, gy - 1, 7);
         Wheel(c, 60, gy - 1, 7);
-        StreetPaint.Blotch(c, 56, gy - 18, 30, 3, StreetPalette.Soot, r, 0.7f);
+        StreetPaint.Blotch(c, 56, gy - 18, 30, 3, stripe.Deep, r, 0.7f);
         c.Outline(StreetPalette.Outline);
     }
 
@@ -334,10 +334,10 @@ internal static class StreetDistrictProps
         c.Rect(26, 16, 18, 4, StreetPalette.Hex(0xb02e30));
         c.Rect(33, 12, 4, 12, StreetPalette.Hex(0xb02e30));
         c.Polygon([new(76, 18), new(92, 21), new(102, 31), new(76, 31)], StreetPalette.Glass.Dark);
-        c.Rect(74, 4, 12, 3, StreetPalette.RedLight);
+        c.Rect(56, 3, 12, 3, StreetPalette.RedLight);
         c.Rect(62, 14, 2, gy - 28, white.Dark);
         c.Rect(98, 38, 8, 5, StreetPalette.Soot);
-        StreetPaint.Blotch(c, 40, 24, 30, 6, StreetPalette.Soot, r, 0.6f);
+        StreetPaint.Blotch(c, 40, 24, 30, 6, white.Mid.Mixed(StreetPalette.Soot, 0.55f), r, 0.6f);
         StreetPaint.Blotch(c, 90, 34, 14, 4, StreetPalette.Blood, r, 0.7f);
         Wheel(c, 22, gy, 9);
         Wheel(c, 84, gy, 9);
@@ -396,26 +396,49 @@ internal static class StreetDistrictProps
 
     public static void FishingNet(PixelCanvas c, RandomNumberGenerator r, int seed)
     {
-        _ = seed;
         int gy = c.Height - 2;
-        StreetRamp net = StreetRamp.Hex(0x7a8a6a);
-        c.Polygon([new(4, gy), new(8, gy - 12), new(24, gy - 18), new(40, gy - 12), new(44, gy)], net.Dark);
-        for (int x = 6; x < 42; x += 4)
+        StreetRamp net = StreetRamp.Hex(seed % 3 == 1 ? 0x4a7a80 : seed % 3 == 2 ? 0x8a6a4a : 0x6a8a60);
+
+        // A heap of netting: the dark folds first, then the mesh over them as crossed diagonals with the knots lit.
+        c.Polygon([new(2, gy), new(7, gy - 9), new(15, gy - 14), new(23, gy - 12), new(31, gy - 17), new(39, gy - 9), new(44, gy)], net.Deep);
+        for (int y = gy - 17; y <= gy; y++)
         {
-            for (int y = gy - 16; y < gy; y += 4)
+            for (int x = 2; x <= 44; x++)
             {
-                if (c.Get(x, y).A > 0.1f)
+                if (c.Get(x, y).A < 0.5f)
                 {
-                    c.Set(x, y, net.Light);
-                    c.Set(x + 2, y + 2, net.Mid);
+                    continue;
+                }
+
+                int sag = (int)(2f * MathF.Sin((x * 0.35f) + (seed % 5)));
+                bool one = ((x + y + sag) % 4) == 0;
+                bool two = ((x - y - sag + 64) % 4) == 0;
+                if (one && two)
+                {
+                    c.Put(x, y, net.Glint);
+                }
+                else if (one)
+                {
+                    c.Put(x, y, y < gy - 8 ? net.Light : net.Mid);
+                }
+                else if (two)
+                {
+                    c.Put(x, y, net.Mid.Mixed(net.Dark, 0.4f));
                 }
             }
         }
 
-        c.Ellipse(10, gy - 14, 4, 4, StreetPalette.RedLight);
-        c.Ellipse(30, gy - 14, 4, 4, StreetPalette.Hex(0xe8e4dc));
+        // The head rope with its corks and a float or two caught in the folds.
+        c.Line(3, gy - 2, 14, gy - 11, StreetPalette.Hex(0xb89a6a), 1);
+        c.Line(14, gy - 11, 26, gy - 8, StreetPalette.Hex(0xb89a6a), 1);
+        c.Line(26, gy - 8, 40, gy - 3, StreetPalette.Hex(0x9a7a4a), 1);
+        foreach ((int x, int y) in new[] { (7, gy - 6), (19, gy - 11), (34, gy - 6) })
+        {
+            StreetPaint.Disc(c, x, y, 4, 3, StreetRamp.Hex(0xb8783a));
+        }
+
+        StreetPaint.Disc(c, 27 + r.RandiRange(-2, 2), gy - 16, 6, 6, StreetRamp.Hex(seed % 2 == 0 ? 0xb8403a : 0xd8d4c8));
         c.Outline(StreetPalette.Outline);
-        _ = r;
     }
 
     public static void StoneWallLow(PixelCanvas c, RandomNumberGenerator r, int seed)

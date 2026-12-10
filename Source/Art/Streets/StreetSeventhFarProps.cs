@@ -236,7 +236,8 @@ internal static class StreetSeventhFarProps
         c.Rect(14, gy - 22, 66, 2, hull.Dark);
         c.Rect(30, gy - 38, 22, 6, StreetPalette.Glass.Dark);
         c.Rect(31, gy - 37, 20, 4, StreetPalette.Glass.Mid);
-        c.Rect(6, gy - 18, 78, 3, StreetPalette.IronDark.Mid);
+        c.Rect(6, gy - 19, 78, 4, StreetPalette.IronDark.Mid);
+        c.Rect(35, gy - 17, 19, 7, StreetPalette.IronDark.Dark);
         c.Line(84, gy - 16, 98, gy - 10, StreetPalette.IronDark.Mid, 2);
         c.Rect(96, gy - 12, 4, 4, StreetPalette.Steel.Mid);
         c.Rect(26, gy - 18, 3, 8, StreetPalette.IronDark.Mid);

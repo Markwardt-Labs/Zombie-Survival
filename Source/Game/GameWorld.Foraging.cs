@@ -404,7 +404,7 @@ public partial class GameWorld
         forageDirty = false;
         forageZone = Local.Zone;
         double now = PlayedSeconds;
-        foreach (ForageSite site in SitesIn(Local.Zone).Where(s => s.Kind is ForageKind.Pond or ForageKind.Plant or ForageKind.Barrel))
+        foreach (ForageSite site in SitesIn(Local.Zone).Where(s => s.Kind != ForageKind.Wreck || Forage.IsStripped(s.Id)))
         {
             if (!forageNodes.TryGetValue(site.Id, out ForageNode? node))
             {

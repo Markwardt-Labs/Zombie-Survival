@@ -55,7 +55,7 @@ internal static class StreetClutter
         int gy = c.Height - 2;
         for (int i = 0; i < 4; i++)
         {
-            int x = 3 + (i * 10);
+            int x = 2 + (i * 9);
             c.Line(x, gy, x, 7, StreetPalette.Steel.Mid, 2);
             c.Line(x, 7, x + 5, 4, StreetPalette.Steel.Mid, 2);
             c.Line(x + 5, 4, x + 9, 7, StreetPalette.Steel.Mid, 2);
@@ -130,14 +130,24 @@ internal static class StreetClutter
         int gy = c.Height - 2;
         for (int i = 0; i < 3; i++)
         {
-            int x = 1 + (i * 10);
+            int x = 2 + (i * 9);
             StreetRamp clay = StreetRamp.Hex(i == 1 ? 0x7a6a62 : 0x9a5a3a);
             int h = 8 + ((i + 1) % 2) * 2;
-            StreetPaint.Slab(c, x, gy - h, 9, h + 1, clay);
-            c.Rect(x - 1, gy - h, 11, 2, clay.Light);
+            StreetPaint.Slab(c, x, gy - h, 8, h + 1, clay);
+            c.Rect(x - 1, gy - h, 10, 2, clay.Light);
             bool alive = random.Randf() < 0.5f;
             StreetRamp leaf = alive ? StreetPalette.Leaf : StreetPalette.BarkDead;
-            StreetPaint.Puff(c, x + 4, gy - h - 4, 5, 4, leaf);
+            if (alive)
+            {
+                StreetFoliage.Lump(c, random, x + 4, gy - h - 4, 4, 4, leaf);
+            }
+            else
+            {
+                c.Line(x + 4, gy - h, x + 3, gy - h - 8, leaf.Mid, 1);
+                c.Line(x + 4, gy - h - 2, x + 7, gy - h - 6, leaf.Dark, 1);
+                c.Line(x + 4, gy - h - 3, x + 1, gy - h - 5, leaf.Light, 1);
+            }
+
             if (alive)
             {
                 c.Set(x + 2, gy - h - 6, StreetPalette.Hex(0xe0507a));

@@ -31,7 +31,7 @@ public sealed partial class FireLight : Node2D
 
     private float[] tongues = [8f, 11f, 7f];
 
-    public FireLight(float radius, float scale = 1f, bool bowl = false, int seed = 0, float energy = 1f)
+    public FireLight(float radius, float scale = 1f, bool bowl = false, int seed = 0, float energy = 1f, bool flameShown = true)
     {
         this.energy = energy;
         this.scale = scale;
@@ -45,7 +45,7 @@ public sealed partial class FireLight : Node2D
         light.Energy = 1f;
         AddChild(light);
         AddChild(new DrawLayerNode(PaintBowl));
-        flame = new DrawLayerNode(PaintFlame) { LightMask = 2 };
+        flame = new DrawLayerNode(PaintFlame) { LightMask = 2, Visible = flameShown };
         AddChild(flame);
     }
 

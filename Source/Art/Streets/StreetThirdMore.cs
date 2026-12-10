@@ -263,10 +263,16 @@ internal static class StreetThirdMore
             int x = r.RandiRange(2, c.Width - 12);
             int y = gy - r.RandiRange(2, 24);
             Color col = new[] { StreetPalette.Rust.Mid, StreetPalette.Steel.Dark, StreetPalette.Iron.Mid, StreetPalette.Rust.Light, StreetPalette.IronDark.Mid }[r.RandiRange(0, 4)];
-            c.Rect(x, y, r.RandiRange(3, 10), r.RandiRange(1, 3), col);
+            int width = r.RandiRange(3, 10);
+            int height = r.RandiRange(1, 3);
+            // Only scraps with something of the heap under them, so none hangs in the air beside it.
+            if (c.Get(x + (width / 2), y + height).A > 0.5f)
+            {
+                c.Rect(x, y, width, height, col);
+            }
         }
 
-        c.Line(30, gy - 28, 38, gy - 36, StreetPalette.Steel.Mid, 1);
+        c.Line(30, gy - 27, 37, gy - 34, StreetPalette.Steel.Mid, 1);
         c.Line(12, gy - 18, 6, gy - 28, StreetPalette.Iron.Light, 1);
         c.Ellipse(40, gy - 14, 12, 12, StreetPalette.Soot);
         c.Ellipse(44, gy - 10, 4, 4, StreetPalette.Steel.Dark);

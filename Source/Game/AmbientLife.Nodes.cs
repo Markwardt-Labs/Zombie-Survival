@@ -10,18 +10,17 @@ internal sealed partial class SignNode : Node2D
     public SignNode(BladeSign sign, Node2D parent)
     {
         this.sign = sign;
-        Texture2D board = AmbientArt.Texture(AmbientArt.Blade(sign.Text, sign.Color, false));
+        Texture2D board = AmbientArt.Texture(AmbientArt.Blade(sign.Text, sign.Color, false, sign.RightEdge));
         float x = sign.RightEdge ? sign.Position.X - board.GetWidth() : sign.Position.X;
         Position = new Vector2(x, sign.Position.Y);
-        Sprite2D plain = new() { Texture = board, Centered = false, FlipH = sign.RightEdge };
+        Sprite2D plain = new() { Texture = board, Centered = false };
         AddChild(plain);
         if (sign.Neon)
         {
             lit = new Sprite2D
             {
-                Texture = AmbientArt.Texture(AmbientArt.Blade(sign.Text, sign.Color, true)),
+                Texture = AmbientArt.Texture(AmbientArt.Blade(sign.Text, sign.Color, true, sign.RightEdge)),
                 Centered = false,
-                FlipH = sign.RightEdge,
                 LightMask = 2,
                 Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add },
                 Modulate = new Color(1f, 1f, 1f, 0f),

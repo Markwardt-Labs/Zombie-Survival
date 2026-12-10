@@ -143,6 +143,30 @@ internal static class StreetPaint
         }
     }
 
+    /// <summary>Darkens whatever is painted on the left, right and top edge of a sprite into outline: there is no room for the outline outside it, so a bumper or an awning that reaches the edge would end without one.</summary>
+    public static void SealBorder(PixelCanvas c)
+    {
+        for (int y = 0; y < c.Height; y++)
+        {
+            Seal(c, 0, y);
+            Seal(c, c.Width - 1, y);
+        }
+
+        for (int x = 1; x < c.Width - 1; x++)
+        {
+            Seal(c, x, 0);
+        }
+    }
+
+    private static void Seal(PixelCanvas c, int x, int y)
+    {
+        Color color = c.Get(x, y);
+        if (color.A >= 0.6f && color.Luminance > 0.14f)
+        {
+            c.Put(x, y, color.Mixed(StreetPalette.Outline, 0.82f).WithAlpha(1f));
+        }
+    }
+
     /// <summary>Lights left and top edges and shades right and bottom edges of everything drawn.</summary>
     public static void EdgeShade(PixelCanvas c, float light = 0.22f, float dark = 0.3f)
     {

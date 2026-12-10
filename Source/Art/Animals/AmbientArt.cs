@@ -37,9 +37,9 @@ public static class AmbientArt
     public static string Pool(bool wide)
         => wide ? "pool:wide" : "pool:std";
 
-    /// <summary>Returns the key of a vertical blade sign: the text reads downward, in one of the neon colors; lit gives the tubes alone for the additive night layer.</summary>
-    public static string Blade(string text, int color, bool lit)
-        => $"blade:{text}:{color % NeonColors.Length}:{(lit ? 1 : 0)}";
+    /// <summary>Returns the key of a vertical blade sign: the text reads downward, in one of the neon colors; lit gives the tubes alone for the additive night layer. A sign on a right hand corner has its bracket on the right and its letters still the right way round.</summary>
+    public static string Blade(string text, int color, bool lit, bool bracketRight = false)
+        => $"blade:{text}:{color % NeonColors.Length}:{(lit ? 1 : 0)}:{(bracketRight ? 1 : 0)}";
 
     /// <summary>Returns the key of a frame of a looping ambient sprite (flag, flame, steam, drip, vent, hanging sign, smoke or blinking light).</summary>
     public static string Loop(AmbientLoopKind kind, int frame, int variant = 0)
@@ -83,7 +83,7 @@ public static class AmbientArt
             "halo" => parts.Length > 2 ? PaintHalo(Enum.Parse<LampTone>(parts[1], true), parts[2] == "wide") : PaintHalo(parts[1] == "warm" ? LampTone.Warm : LampTone.Cool, false),
             "pool" => PaintPool(parts[1] == "wide"),
             "loop" => AmbientLoopArt.Paint(Enum.Parse<AmbientLoopKind>(parts[1]), int.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture), int.Parse(parts[3], System.Globalization.CultureInfo.InvariantCulture)),
-            _ => PaintBlade(parts[1], int.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture), parts[3] == "1"),
+            _ => PaintBlade(parts[1], int.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture), parts[3] == "1", parts[4] == "1"),
         };
         return canvas.Image;
     }
@@ -217,24 +217,27 @@ public static class AmbientArt
         return c;
     }
 
-    private static PixelCanvas PaintBlade(string text, int color, bool lit)
+    private static PixelCanvas PaintBlade(string text, int color, bool lit, bool bracketRight)
     {
         string letters = text.Replace(" ", string.Empty, StringComparison.Ordinal);
         int height = (letters.Length * 6) + 8;
         int width = 18;
         PixelCanvas c = new(width, height);
+        // Where a part of a given width starts when the bracket is on the right: the parts are mirrored, the letters are not.
+        int At(int x, int span) => bracketRight ? width - x - span : x;
+        int letterX = At(10, 3);
         Color tube = NeonColors[color % NeonColors.Length];
         if (lit)
         {
             for (int i = 0; i < letters.Length; i++)
             {
-                PixelText.Draw(c, letters[i].ToString(), 10, 5 + (i * 6), tube);
+                PixelText.Draw(c, letters[i].ToString(), letterX, 5 + (i * 6), tube);
             }
 
-            c.Rect(7, 3, 9, 1, tube);
-            c.Rect(7, height - 3, 9, 1, tube);
-            c.Rect(7, 3, 1, height - 5, tube);
-            c.Rect(15, 3, 1, height - 5, tube);
+            c.Rect(At(7, 9), 3, 9, 1, tube);
+            c.Rect(At(7, 9), height - 3, 9, 1, tube);
+            c.Rect(At(7, 1), 3, 1, height - 5, tube);
+            c.Rect(At(15, 1), 3, 1, height - 5, tube);
             Image glow = c.Image;
             Color[] source = [.. Enumerable.Range(0, width * height).Select(i => glow.GetPixel(i % width, i / width))];
             for (int y = 0; y < height; y++)
@@ -268,14 +271,14 @@ public static class AmbientArt
         }
 
         StreetRamp iron = StreetPalette.IronDark;
-        c.Rect(0, 1, 8, 2, iron.Mid);
-        c.Rect(0, 1, 8, 1, iron.Light);
-        c.Rect(2, 3, 1, 3, iron.Dark);
-        StreetPaint.Slab(c, 6, 3, 11, height - 4, iron);
-        c.Rect(8, 5, 7, height - 8, StreetPalette.Hex(0x1e1c26));
+        c.Rect(At(0, 8), 1, 8, 2, iron.Mid);
+        c.Rect(At(0, 8), 1, 8, 1, iron.Light);
+        c.Rect(At(2, 1), 3, 1, 3, iron.Dark);
+        StreetPaint.Slab(c, At(6, 11), 3, 11, height - 4, iron);
+        c.Rect(At(8, 7), 5, 7, height - 8, StreetPalette.Hex(0x1e1c26));
         for (int i = 0; i < letters.Length; i++)
         {
-            PixelText.Draw(c, letters[i].ToString(), 10, 5 + (i * 6), tube.Shadowed(0.62f));
+            PixelText.Draw(c, letters[i].ToString(), letterX, 5 + (i * 6), tube.Shadowed(0.62f));
         }
 
         c.Outline(StreetPalette.Outline);

@@ -43,6 +43,10 @@ public static class ForageArt
     public static Texture2D Bobber()
         => Cached("bobber", PaintBobber);
 
+    /// <summary>Returns the picture of what is left lying by a stripped wreck: a wheel pulled off, the bricks it stands on instead, a pried panel, torn wiring and bolts; its foot is the bottom middle.</summary>
+    public static Texture2D StrippedParts(int variant)
+        => Cached($"stripped{variant % 2}", () => PaintStrippedParts(variant % 2));
+
     private static Texture2D Cached(string key, Func<PixelCanvas> paint)
     {
         if (!cache.TryGetValue(key, out Texture2D? texture))
@@ -52,6 +56,56 @@ public static class ForageArt
         }
 
         return texture;
+    }
+
+    private static PixelCanvas PaintStrippedParts(int variant)
+    {
+        PixelCanvas c = new(84, 24);
+        Color edge = StreetPalette.Hex(0x141418);
+        Color rubber = StreetPalette.Hex(0x2a2a30);
+        Color rim = StreetPalette.Hex(0xa8acb4);
+        Color brick = StreetPalette.Hex(0x9c4a34);
+        Color panel = StreetPalette.Hex(variant == 0 ? 0x6a7f96 : 0x8a6a50);
+        Color rust = StreetPalette.Hex(0x8c5a30);
+        c.Ellipse(1, 17, 82, 7, new Color(0f, 0f, 0f, 0.22f));
+
+        // The wheel that came off, lying flat with its rim up.
+        c.Ellipse(2, 9, 24, 13, edge);
+        c.Ellipse(3, 10, 22, 10, rubber);
+        c.Ellipse(8, 12, 12, 6, rim);
+        c.Ellipse(11, 13, 6, 3, edge);
+        c.Rect(5, 12, 4, 1, rubber.Lightened(0.25f));
+
+        // The stack of bricks that took its place.
+        for (int row = 0; row < 3; row++)
+        {
+            int x = 29 + (row % 2);
+            int y = 13 - (row * 5);
+            c.Rect(x, y, 12, 6, edge);
+            c.Rect(x + 1, y + 1, 10, 4, brick);
+            c.Rect(x + 1, y + 1, 10, 1, brick.Lightened(0.25f));
+        }
+
+        // A panel levered off and left face up, and the wiring torn out with it.
+        c.Polygon([new Vector2I(47, 20), new Vector2I(54, 8), new Vector2I(72, 10), new Vector2I(68, 22)], edge);
+        c.Polygon([new Vector2I(49, 19), new Vector2I(55, 9), new Vector2I(70, 11), new Vector2I(66, 20)], panel);
+        c.Line(56, 11, 68, 12, panel.Lightened(0.3f));
+        c.Rect(58, 14, 5, 2, edge);
+        c.Line(70, 18, 76, 14, StreetPalette.Hex(0xc23a30));
+        c.Line(70, 20, 79, 19, StreetPalette.Hex(0xe0b83a));
+        c.Line(72, 16, 80, 22, StreetPalette.Hex(0x3a6ab8));
+        c.Rect(78, 11, 4, 4, edge);
+        c.Rect(79, 12, 2, 2, rust);
+
+        // Loose bolts and a spanner left behind.
+        foreach ((int x, int y) in new[] { (27, 21), (43, 22), (45, 18), (76, 22) })
+        {
+            c.Rect(x, y, 2, 2, rim);
+        }
+
+        c.Line(14, 22, 24, 22, rim);
+        c.Rect(23, 20, 3, 2, rim);
+        return c;
     }
 
     private static PixelCanvas PaintPond(int variant)
@@ -121,19 +175,11 @@ public static class ForageArt
     private static void Bush(PixelCanvas c, int variant, int stage)
     {
         StreetRamp leaf = StreetPalette.Leaf;
-        c.Ellipse(4, 14, 32, 18, leaf.Dark);
-        c.Ellipse(6, 8, 18, 18, leaf.Mid);
-        c.Ellipse(16, 10, 18, 17, leaf.Mid);
-        c.Ellipse(9, 6, 12, 10, leaf.Light);
-        c.Ellipse(20, 8, 10, 8, leaf.Light);
-        c.Rect(17, 28, 4, 5, StreetPalette.Bark.Dark);
-        for (int i = 0; i < 9; i++)
-        {
-            int x = 7 + ((i * 7 + variant * 3) % 25);
-            int y = 10 + ((i * 5 + variant) % 17);
-            c.Set(x, y, leaf.Deep);
-            c.Set(x + 1, y + 1, leaf.Glint);
-        }
+        RandomNumberGenerator r = StreetPalette.Random(9700 + variant);
+        c.Line(18, 32, 12, 22, StreetPalette.Bark.Dark, 2);
+        c.Line(19, 32, 20, 18, StreetPalette.Bark.Mid, 2);
+        c.Line(20, 32, 28, 22, StreetPalette.Bark.Dark, 2);
+        StreetFoliage.Crown(c, r, [(20, 22, 13, 8), (11, 20, 9, 8), (29, 20, 9, 8), (14, 13, 8, 6), (25, 12, 8, 6), (20, 9, 7, 5), (12, 26, 7, 4), (28, 26, 7, 4)], leaf);
 
         if (stage != ForageLook.PlantRipe)
         {
@@ -157,12 +203,15 @@ public static class ForageArt
         }
 
         Color berry = variant == 0 ? StreetPalette.Hex(0xc02a3a) : StreetPalette.Hex(0x4a3a9a);
-        for (int i = 0; i < 9; i++)
+        // Hanging in threes and twos at places picked by hand: a formula lines them up into dashes.
+        foreach ((int x, int y) in new[] { (10, 17), (24, 11), (17, 25), (29, 22) })
         {
-            int x = 8 + ((i * 11 + variant * 5) % 24);
-            int y = 10 + ((i * 7 + 3) % 15);
-            c.Rect(x, y, 2, 2, berry);
-            c.Set(x, y, berry.Lightened(0.5f));
+            int left = x + (variant == 0 ? 0 : 2);
+            foreach ((int dx, int dy) in new[] { (0, 0), (3, 1), (1, 3) }.Take(y < 20 ? 3 : 2))
+            {
+                c.Rect(left + dx, y + dy, 2, 2, berry);
+                c.Set(left + dx, y + dy, berry.Lightened(0.5f));
+            }
         }
     }
 

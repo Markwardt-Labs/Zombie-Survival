@@ -73,7 +73,8 @@ public sealed partial class TraderActor : Node2D, IPostedFigure
         }
         else if (nextRummage <= 0f)
         {
-            nextRummage = 6f + ((Visit.Id * 7 % 5) * 1.3f) + (Visit.Id % 3);
+            // A trader about to leave hardly straightens up from the packing.
+            nextRummage = Packing ? 0.5f : 6f + ((Visit.Id * 7 % 5) * 1.3f) + (Visit.Id % 3);
             rummage = 1.4f;
             sprite.Play(AnimClip.Search);
         }

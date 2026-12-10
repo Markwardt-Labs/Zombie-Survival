@@ -153,7 +153,7 @@ internal static class RoofLifeProps
         c.Rect(32, gy - 19, 14, 2, StreetPalette.Wood.Light);
         for (int i = 0; i < 6; i++)
         {
-            c.Rect(r.RandiRange(8, 46), gy - r.RandiRange(0, 14), 3, 1, StreetPalette.Hex(0xd8d4cc));
+            c.Rect(r.RandiRange(8, 43), gy - (r.RandiRange(0, 14) % 2), 3, 1, StreetPalette.Hex(0xd8d4cc));
         }
 
         c.Outline(StreetPalette.Outline);

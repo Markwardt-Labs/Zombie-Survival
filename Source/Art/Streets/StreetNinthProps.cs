@@ -111,7 +111,7 @@ internal static class StreetNinthProps
         int bushes = 4 + (s % 2);
         for (int i = 0; i < bushes; i++)
         {
-            StreetPaint.Puff(c, 8 + (i * 12), gy - 20 - (int)(r.Randi() % 4), 8, 7, i % 2 == 0 ? StreetPalette.Leaf : StreetRamp.Hex(0x3a5a34));
+            StreetFoliage.Lump(c, r, 9 + (i * (bushes == 4 ? 15 : 11)), gy - 20 - r.RandiRange(0, 3), 8, 7, i % 2 == 0 ? StreetPalette.Leaf : StreetRamp.Hex(0x3a5a34));
         }
 
         c.Rect(2, gy - 17, 60, 2, StreetPalette.Bark.Dark);
@@ -126,11 +126,12 @@ internal static class StreetNinthProps
         c.Rect(40, gy - 18, 8, 3, StreetPalette.Hex(0xc8c8c0));
         c.Rect(36, gy - 50, 16, 14, StreetPalette.Hex(0x1a2a5a));
         PixelText.Draw(c, "P", 43, gy - 46, StreetPalette.Hex(0xe8e8e8));
-        int lift = s % 3 == 0 ? 0 : s % 3 == 1 ? 14 : 24;
+        int lift = s % 3 == 0 ? 0 : s % 3 == 1 ? 14 : 22;
+        // The boom is hinged on the post, so it is highest at its far end.
         for (int i = 0; i < 6; i++)
         {
-            int x = 4 + (i * 5);
-            c.Rect(x, gy - 28 - (lift * (i + 1) / 6), 5, 3, i % 2 == 0 ? StreetPalette.Hex(0xe8e8e0) : StreetPalette.RedLight);
+            int x = 6 + (i * 5);
+            c.Rect(x, gy - 28 - (lift * (5 - i) / 5), 5, 3, i % 2 == 0 ? StreetPalette.Hex(0xe8e8e0) : StreetPalette.RedLight);
         }
 
         c.Rect(32, gy - 8, 4, 8, StreetPalette.Iron.Dark);
@@ -494,6 +495,13 @@ internal static class StreetNinthProps
         }
 
         c.Rect(4, gy - 12, 24, 4, StreetPalette.IronDark.Mid);
+        // The gas ring that keeps it boiling.
+        for (int x = 11; x <= 19; x += 4)
+        {
+            c.Rect(x, gy - 8, 3, 2, StreetPalette.Hex(0x4a8ad0));
+            c.Rect(x + 1, gy - 8, 1, 3, StreetPalette.Hex(0xf0b048));
+        }
+
         StreetPaint.Cyl(c, 5, gy - 28, 22, 16, StreetPalette.Steel);
         c.Ellipse(5, gy - 31, 22, 7, StreetPalette.Steel.Light);
         c.Ellipse(8, gy - 30, 16, 4, StreetPalette.Hex(0x3a3a34));
@@ -652,8 +660,8 @@ internal static class StreetNinthProps
         StreetRamp paint = StreetRamp.Hex(s % 2 == 0 ? 0xc03a28 : 0x3a8a3a);
         StreetPaint.Slab(c, 4, gy - 14, 22, 8, paint);
         c.Rect(8, gy - 18, 8, 5, StreetPalette.Iron.Mid);
-        c.Line(22, gy - 14, 31, gy - 34, StreetPalette.Iron.Light, 2);
-        c.Rect(28, gy - 36, 6, 3, StreetPalette.Soot);
+        c.Line(22, gy - 14, 31, gy - 22, StreetPalette.Iron.Light, 2);
+        c.Rect(27, gy - 24, 6, 3, StreetPalette.Soot);
         Wheel(c, 8, gy, 8);
         Wheel(c, 22, gy, 8);
         c.Rect(2, gy - 4, 26, 2, StreetPalette.Leaf.Dark);
@@ -721,15 +729,16 @@ internal static class StreetNinthProps
             c.Rect(x, gy - 12, 2, 8, StreetPalette.Steel.Mid);
             if ((i + s) % 3 != 0)
             {
-                c.Ellipse(x - 4, gy - 22, 10, 10, StreetPalette.Soot);
-                c.Ellipse(x - 3, gy - 21, 8, 8, StreetPalette.Concrete.Dark);
-                c.Ellipse(x + 4, gy - 22, 10, 10, StreetPalette.Soot);
-                c.Ellipse(x + 5, gy - 21, 8, 8, StreetPalette.Concrete.Dark);
-                c.Line(x + 1, gy - 17, x + 9, gy - 17, StreetPalette.Hex(0x3a8a5a), 1);
-                c.Line(x + 3, gy - 24, x + 9, gy - 17, StreetPalette.Hex(0x3a8a5a), 1);
+                c.Ellipse(x - 4, gy - 14, 10, 10, StreetPalette.Soot);
+                c.Ellipse(x - 3, gy - 13, 8, 8, StreetPalette.Concrete.Dark);
+                c.Ellipse(x + 4, gy - 14, 10, 10, StreetPalette.Soot);
+                c.Ellipse(x + 5, gy - 13, 8, 8, StreetPalette.Concrete.Dark);
+                c.Line(x + 1, gy - 9, x + 9, gy - 9, StreetPalette.Hex(0x3a8a5a), 1);
+                c.Line(x + 3, gy - 16, x + 9, gy - 9, StreetPalette.Hex(0x3a8a5a), 1);
             }
         }
 
+        c.Rect(55, gy - 14, 2, 10, StreetPalette.Steel.Dark);
         StreetPaint.Slab(c, 52, gy - 28, 8, 14, StreetPalette.IronDark);
         c.Rect(54, gy - 26, 4, 4, StreetPalette.Glass.Dark);
         Outline(c);
@@ -755,7 +764,7 @@ internal static class StreetNinthProps
         {
             int x = 3 + (i * 20);
             StreetPaint.Slab(c, x, gy - 14, 8, 14, StreetPalette.IronDark);
-            StreetPaint.Puff(c, x + 4, gy - 16, 5, 5, i % 2 == 0 ? StreetPalette.Leaf : StreetRamp.Hex(0x3a6a3a));
+            StreetFoliage.Lump(c, r, x + 4, gy - 17, 5, 5, i % 2 == 0 ? StreetPalette.Leaf : StreetRamp.Hex(0x3a6a3a));
             if (i < 3 && (i + s) % 3 != 0)
             {
                 c.Line(x + 8, gy - 8, x + 20, gy - 8, StreetPalette.RedLight, 1);

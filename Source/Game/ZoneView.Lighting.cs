@@ -45,9 +45,22 @@ public sealed partial class ZoneView
         raidHorizon?.Follow(cameraX);
     }
 
-    private FireLight AddFire(Node2D parent, Vector2 position, float radius, float scale, bool bowl, int seed, float energy = 1f)
+    // The fire of a prop that is painted burning, so no flame in the city is a flame without light.
+    private FireLight? AddPropFire(Node2D parent, StreetProp prop)
     {
-        FireLight fire = new(radius, scale, bowl, seed, energy) { Position = position };
+        if (PropFires.Of(prop.Id) is not { } fire)
+        {
+            return null;
+        }
+
+        // An animated flame starts FlameRise above its node; a light alone hangs 14 above it.
+        float rise = fire.Flame ? FireLight.FlameRise * fire.Scale : 14f * fire.Scale;
+        return AddFire(parent, prop.Position + new Vector2(0f, rise - fire.Height), fire.Radius, fire.Scale, false, prop.Seed, fire.Energy, fire.Flame);
+    }
+
+    private FireLight AddFire(Node2D parent, Vector2 position, float radius, float scale, bool bowl, int seed, float energy = 1f, bool flameShown = true)
+    {
+        FireLight fire = new(radius, scale, bowl, seed, energy, flameShown) { Position = position };
         fires.Add(fire);
         parent.AddChild(fire);
         return fire;

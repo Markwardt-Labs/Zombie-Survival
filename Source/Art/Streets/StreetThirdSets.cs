@@ -142,6 +142,7 @@ internal static class StreetThirdSets
         c.Line(24, gy - 40, 60, gy - 52, StreetPalette.Iron.Mid, 2);
         c.Line(60, gy - 52, 108, gy - 44, StreetPalette.Iron.Dark, 2);
         c.Line(60, gy - 52, 30, gy - 56, StreetPalette.Iron.Light, 1);
+        c.Rect(58, gy - 52, 4, 19, StreetPalette.Iron.Dark);
         c.Rect(112, gy - 22, 5, 12, olive.Deep);
         for (int i = 0; i < 12; i++)
         {
@@ -161,7 +162,7 @@ internal static class StreetThirdSets
         for (int i = 0; i < 6; i++)
         {
             int x = 24 + (i * 12);
-            c.Line(x, gy - 30 - (i * 3), x + 2 + (i % 2), gy - 36 - (i * 3) - r.RandiRange(2, 8), StreetPalette.RustDeep.Mid, 1);
+            c.Line(x, gy - 30 - (i * 3), x + 2 + (i % 2), Math.Max(1, gy - 36 - (i * 3) - r.RandiRange(2, 8)), StreetPalette.RustDeep.Mid, 1);
         }
 
         c.Rect(60, gy - 22, 34, 4, StreetPalette.Hex(0xc8a028));

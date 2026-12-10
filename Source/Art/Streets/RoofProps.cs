@@ -58,7 +58,7 @@ internal static class RoofProps
         }
 
         c.Rect(40, 14, 3, 3, StreetPalette.RedLight);
-        c.Line(2, gy - 4, -1, gy - 4, StreetPalette.Rust.Light);
+        c.Line(3, gy - 4, 1, gy - 4, StreetPalette.Rust.Light);
         StreetPaint.Slab(c, 0, gy - 1, 46, 2, StreetPalette.Concrete);
         Streaks(c, 12 + r.RandiRange(0, 16), gy - 14, r);
         c.Outline(StreetPalette.Outline);

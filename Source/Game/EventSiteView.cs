@@ -34,6 +34,8 @@ public sealed partial class EventSiteView : Node2D
             Texture2D smoke = ArtLibrary.StreetProp("flare_plume", site.Seed);
             plumeHome = new Vector2(-(flare.Width / 2f), -flare.Height - 4f);
             plume = new Sprite2D { Texture = smoke, Centered = false, Position = plumeHome, ZIndex = 2 };
+            // The flare burning at the foot of its smoke throws a red light until it is spent.
+            plume.AddChild(new PointLight2D { Texture = LightTextures.Radial, TextureScale = 1.4f, Color = new Color(1f, 0.3f, 0.22f), Energy = 0.9f, Position = new Vector2(flare.Width / 2f, flare.Height - 4f) });
             AddChild(plume);
         }
     }

@@ -291,7 +291,7 @@ internal static partial class SixthDecor
         c.Rect(44, 17, 3, 19, InteriorPalette.DarkSteel.Mid);
         c.Rect(4, 34, 8, 2, InteriorPalette.DarkSteel.Deep);
         c.Rect(42, 34, 8, 2, InteriorPalette.DarkSteel.Deep);
-        c.Rect(20, 26, 12, 3, InteriorPalette.DarkSteel.Mid);
+        c.Rect(9, 26, 35, 2, InteriorPalette.DarkSteel.Mid);
         c.Dust(0, 0, 52, 36, r, 0.25f);
     }
 

@@ -210,6 +210,7 @@ internal static class PublicDecor
         c.Rect(17, 18, 2, 28, stone.Dark);
         c.Line(11, 22, 9, 38, stone.Dark, 1);
         c.Line(15, 22, 17, 38, stone.Dark, 1);
+        c.Rect(11, 14, 4, 4, stone.Mid);
         c.Ellipse(9, 6, 8, 10, stone.Light);
         c.Rect(10, 8, 1, 1, stone.Deep);
         c.Rect(14, 8, 1, 1, stone.Deep);
@@ -358,7 +359,7 @@ internal static class PublicDecor
         c.Polygon([new Vector2I(7, 0), new Vector2I(12, 0), new Vector2I(14, 20), new Vector2I(0, 20)], yellow.Mid);
         c.Rect(7, 0, 5, 1, yellow.Hi);
         c.Line(7, 0, 0, 20, yellow.Light, 1);
-        c.Line(12, 0, 14, 20, yellow.Dark, 1);
+        c.Line(12, 0, 13, 20, yellow.Dark, 1);
         c.Rect(3, 13, 8, 2, InteriorPalette.Hex(0x2a2a30));
         c.Rect(6, 5, 2, 5, InteriorPalette.Hex(0x2a2a30));
         c.Set(6, 11, InteriorPalette.Hex(0x2a2a30));

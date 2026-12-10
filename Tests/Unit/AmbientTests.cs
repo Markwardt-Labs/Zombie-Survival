@@ -55,6 +55,20 @@ public class AmbientTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void ASignOnARightHandCornerKeepsItsLettersTheRightWayRound()
+    {
+        Image left = AmbientArt.ImageOf(AmbientArt.Blade("TOOLS", 0, false));
+        Image right = AmbientArt.ImageOf(AmbientArt.Blade("TOOLS", 0, false, true));
+        for (int y = 5; y < left.GetHeight() - 3; y++)
+        {
+            for (int x = 0; x < 3; x++)
+            {
+                right.GetPixel(5 + x, y).ShouldBe(left.GetPixel(10 + x, y), $"{x},{y}");
+            }
+        }
+    }
+
+    [Test]
     public void NeonNeverSwitchesMoreThanThreeTimesASecondAndBirdsKeepTheirHours()
     {
         foreach (int lit in new[] { 1, 2 })

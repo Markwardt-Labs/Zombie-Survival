@@ -281,6 +281,12 @@ public sealed partial class FigureTells : Node2D
             Emit(mouth + new Vector2(Facing * 8f, 3f), new Vector2(Facing * 10f, -2f), 0.9f, new Color(0.95f, 0.95f, 0.95f, 0.65f), 5, 0, 3);
         }
 
+        if (tells.HasFlag(FigureTell.Flask) && Every(23, dt, 1.1f))
+        {
+            // A wisp off the open neck of the thermos.
+            Emit(new Vector2((-Facing * 8f) - 1f, (-h * 0.4f) - 6f), new Vector2(-Facing * 2f, -9f), 1f, new Color(0.95f, 0.96f, 1f, 0.7f), 5, 0, 2);
+        }
+
         if (tells.HasFlag(FigureTell.Pricked) && Every(19, dt, 0.28f))
         {
             Emit(new Vector2(Rand(-5f, 5f), -1f), new Vector2(Rand(-8f, 8f), -Rand(8f, 16f)), 0.45f, new Color(0.62f, 0.07f, 0.07f), 0, 230f, 2);
@@ -356,6 +362,81 @@ public sealed partial class FigureTells : Node2D
             Vector2 at = from.Lerp(to, i / (float)count).Round();
             Color iron = i % 5 == 3 ? new Color(0.46f, 0.3f, 0.2f) : new Color(0.5f, 0.51f, 0.55f);
             DrawRect(new Rect2(at - Vector2.One, i % 2 == 0 ? new Vector2(3f, 2f) : new Vector2(1f, 3f)), i % 2 == 0 ? iron : iron.Darkened(0.35f));
+        }
+    }
+
+    // A cloth band tied round the forehead with two short ends flicking out behind.
+    private void DrawSweatband(float h, float flip)
+    {
+        Color cloth = new(0.2f, 0.78f, 0.86f);
+        Color edge = new(0.05f, 0.18f, 0.24f);
+        float brow = MathF.Round(-h + 4f);
+        DrawRect(new Rect2(-6f, brow - 1f, 12f, 4f), edge);
+        DrawRect(new Rect2(-5f, brow, 10f, 2f), cloth);
+        float flick = MathF.Round(MathF.Sin(clock * 3f));
+        float tail = flip > 0f ? -10f : 6f;
+        DrawRect(new Rect2(tail, brow + flick, 4f, 2f), cloth);
+        DrawRect(new Rect2(tail + (flip > 0f ? 1f : 0f), brow + 3f - flick, 3f, 2f), cloth.Darkened(0.2f));
+    }
+
+    // A brass keepsake on a red cord that hangs over the chest and swings a little.
+    private void DrawKeepsake(float h)
+    {
+        Color cord = new(0.78f, 0.12f, 0.14f);
+        float neck = MathF.Round(-h + 13f);
+        float swing = MathF.Round(MathF.Sin(clock * 2.2f));
+        Vector2 charm = new(swing, neck + 7f);
+        DrawLine(new Vector2(-4f, neck), charm, cord, 1f);
+        DrawLine(new Vector2(4f, neck), charm, cord, 1f);
+        DrawRect(new Rect2(charm + new Vector2(-3f, 0f), new Vector2(6f, 6f)), new Color(0.22f, 0.15f, 0.04f));
+        DrawRect(new Rect2(charm + new Vector2(-2f, 1f), new Vector2(4f, 4f)), new Color(0.96f, 0.78f, 0.26f));
+        DrawRect(new Rect2(charm + new Vector2(-1f, 2f), new Vector2(1f, 1f)), Colors.White);
+    }
+
+    // A round army canteen on a webbing strap across the chest, riding on the hip.
+    private void DrawCanteen(float h, float flip)
+    {
+        Color strap = new(0.34f, 0.28f, 0.16f);
+        Vector2 hip = new(MathF.Round(-flip * 7f), MathF.Round(-h * 0.4f));
+        DrawLine(new Vector2(flip * 4f, -h * 0.68f), hip, strap, 2f);
+        DrawRect(new Rect2(hip + new Vector2(-4f, 0f), new Vector2(8f, 9f)), new Color(0.1f, 0.14f, 0.08f));
+        DrawRect(new Rect2(hip + new Vector2(-3f, 1f), new Vector2(6f, 7f)), new Color(0.38f, 0.52f, 0.26f));
+        DrawRect(new Rect2(hip + new Vector2(-2f, 2f), new Vector2(2f, 3f)), new Color(0.58f, 0.7f, 0.4f));
+        DrawRect(new Rect2(hip + new Vector2(-1f, -2f), new Vector2(3f, 2f)), new Color(0.78f, 0.8f, 0.82f));
+    }
+
+    // A steel thermos hooked to the belt with its cup off.
+    private void DrawFlask(float h, float flip)
+    {
+        Vector2 hip = new(MathF.Round(-flip * 8f), MathF.Round(-h * 0.4f));
+        DrawRect(new Rect2(hip + new Vector2(-3f, -4f), new Vector2(6f, 11f)), new Color(0.12f, 0.13f, 0.16f));
+        DrawRect(new Rect2(hip + new Vector2(-2f, -3f), new Vector2(4f, 9f)), new Color(0.7f, 0.74f, 0.8f));
+        DrawRect(new Rect2(hip + new Vector2(-2f, -1f), new Vector2(4f, 3f)), new Color(0.78f, 0.2f, 0.18f));
+        DrawRect(new Rect2(hip + new Vector2(-1f, -3f), new Vector2(1f, 9f)), new Color(0.95f, 0.97f, 1f, 0.7f));
+    }
+
+    // An umbrella held up in the leading hand: a ribbed canopy over the head and the drops running off its points.
+    private void DrawUmbrella(float h, float flip)
+    {
+        Color cloth = new(0.62f, 0.2f, 0.34f);
+        Color rib = new(0.34f, 0.08f, 0.16f);
+        float cx = MathF.Round(flip * 3f);
+        float top = MathF.Round(-h - 12f);
+        Vector2 hand = new(MathF.Round(flip * 7f), MathF.Round(-h * 0.55f));
+        DrawLine(hand, new Vector2(cx, top + 4f), new Color(0.12f, 0.1f, 0.1f), 2f);
+        DrawRect(new Rect2(hand + new Vector2(flip > 0f ? -1f : -2f, 1f), new Vector2(3f, 3f)), new Color(0.46f, 0.3f, 0.16f));
+        DrawColoredPolygon([new(cx - 17f, top + 8f), new(cx - 12f, top + 2f), new(cx - 5f, top - 2f), new(cx + 5f, top - 2f), new(cx + 12f, top + 2f), new(cx + 17f, top + 8f)], cloth);
+        DrawRect(new Rect2(cx - 1f, top - 4f, 2f, 2f), rib);
+        for (int i = -1; i <= 1; i++)
+        {
+            DrawLine(new Vector2(cx, top - 2f), new Vector2(cx + (i * 9f), top + 8f), rib, 1f);
+        }
+
+        float fall = MathF.Round((clock * 22f) % 9f);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            DrawRect(new Rect2(cx + (side * 17f) - 1f, top + 8f, 2f, 1f), rib);
+            DrawRect(new Rect2(cx + (side * 17f) - 1f, top + 9f + fall, 1f, 3f), new Color(0.72f, 0.86f, 1f, 0.8f));
         }
     }
 
@@ -484,6 +565,31 @@ public sealed partial class FigureTells : Node2D
         if (tells.HasFlag(FigureTell.Warm))
         {
             DrawMuffler(h, flip);
+        }
+
+        if (tells.HasFlag(FigureTell.Steady))
+        {
+            DrawKeepsake(h);
+        }
+
+        if (tells.HasFlag(FigureTell.Rested))
+        {
+            DrawSweatband(h, flip);
+        }
+
+        if (tells.HasFlag(FigureTell.Canteen))
+        {
+            DrawCanteen(h, flip);
+        }
+
+        if (tells.HasFlag(FigureTell.Flask))
+        {
+            DrawFlask(h, flip);
+        }
+
+        if (tells.HasFlag(FigureTell.Umbrella))
+        {
+            DrawUmbrella(h, flip);
         }
 
         if (tells.HasFlag(FigureTell.Shadowed))

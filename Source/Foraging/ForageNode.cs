@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The picture of a pond, plant site or rain barrel standing in a street. A plant shakes and drops a few leaves while hands are in it, a barrel with water has a bucket beside it, and in rain its downpipe drips into the mouth.</summary>
+/// <summary>The picture of a pond, plant site, rain barrel or the parts left by a stripped wreck standing in a street. A plant shakes and drops a few leaves while hands are in it, a barrel with water has a bucket beside it, and in rain its downpipe drips into the mouth.</summary>
 public sealed partial class ForageNode : Node2D
 {
     private static readonly Color fleck = new(0.36f, 0.56f, 0.28f);
@@ -32,6 +32,11 @@ public sealed partial class ForageNode : Node2D
         if (site.Kind == ForageKind.Pond)
         {
             ZIndex = -1;
+        }
+        else if (site.Kind == ForageKind.Wreck)
+        {
+            // The parts lie in front of the car, so they sort over it.
+            Position = site.Position + new Vector2(0f, 3f);
         }
         else if (site.Kind == ForageKind.Barrel)
         {
@@ -98,6 +103,10 @@ public sealed partial class ForageNode : Node2D
             case ForageKind.Plant:
                 sprite.Texture = ForageArt.Plant(Site.Plant, Site.Id, key);
                 sprite.Position = new Vector2(-20f, -33f);
+                break;
+            case ForageKind.Wreck:
+                sprite.Texture = ForageArt.StrippedParts(Site.Id);
+                sprite.Position = new Vector2(-42f, -18f);
                 break;
             case ForageKind.Barrel:
                 level = key;

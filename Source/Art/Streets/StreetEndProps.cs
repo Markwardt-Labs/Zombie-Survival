@@ -50,12 +50,13 @@ internal static class StreetEndProps
 
     private static void ContainerStack(PixelCanvas c, RandomNumberGenerator random, int seed)
     {
-        PixelCanvas lower = new(c.Width, 62);
+        // The upper box sits a little askew, so both are narrower than the sprite and neither end is cut off.
+        PixelCanvas lower = new(c.Width - 5, 62);
         StreetStructures.ShippingContainer(lower, random, seed);
-        PixelCanvas upper = new(c.Width, 62);
+        PixelCanvas upper = new(c.Width - 5, 62);
         StreetStructures.ShippingContainer(upper, random, seed + 2);
         c.Blit(lower, 0, c.Height - 62);
-        c.Blit(upper, 5, c.Height - 62 - 52);
+        c.Blit(upper, 5, -1);
         StreetPaint.Blotch(c, c.Width / 2, c.Height - 4, c.Width / 3, 2, StreetPalette.Soot, random, 0.8f);
         c.Outline(StreetPalette.Outline);
     }

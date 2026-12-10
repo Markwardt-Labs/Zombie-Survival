@@ -107,6 +107,7 @@ public static class MechanicVisuals
         StorySeventeenEntries(list);
         VarietyEighteenEntries(list);
         OcclusionEntries(list);
+        CarriedStateEntries(list);
         return list;
     }
 
@@ -153,7 +154,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "cond.drowsy", "Drowsy", "A slumped, bluish figure with Z puffs and a slow dark blink at the screen edge, with a slower stride", 'A', "FigureTells,FigureTellRules,GameHud"));
         list.Add(Vis(a, "cond.slow", "Crawler slow", "Dust drag lines at the feet and a half speed stride while a grip holds the player", 'A', "FigureTells,PlayerActor"));
         list.Add(Vis(a, "cond.poison", "Gas, acid and poison", "Green droplets rise off a poisoned figure on every machine (a flag in the player snapshot), the hazard puddle, and a screen flash that is weaker with a mask", 'A', "FigureTells,HazardPatch"));
-        list.Add(Vis(a, "cond.cold", "Cold clothing", "Breath puffs in a cold snap and a shiver unless the worn clothes are warm", 'A', "FigureTells,FigureTellRules"));
+        list.Add(Vis(a, "cond.cold", "Cold clothing", "Breath puffs in a cold snap and a shiver unless the worn clothes are warm or the winter coat of the bag is on", 'A', "FigureTells,FigureTellRules"));
         list.Add(Vis(a, "cond.hot", "Heat", "Sweat drops run down the face in a heatwave and the figure droops a little", 'A', "FigureTells,FigureTellRules"));
         list.Add(Vis(a, "cond.wet", "Rain gear and wet", "A darker bluish figure that streams drips into a puddle at its feet in rain without rain gear", 'A', "FigureTells,FigureTellRules"));
         list.Add(Vis(a, "cond.clothing.noise", "Noisy armor", "Small sparks rattle off the feet at each step of heavy plate", 'A', "FigureTells,FigureTellRules"));
@@ -394,7 +395,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "world.snares", "Snares", "A set snare and a caught snare texture", 'B', "SnareNode,ForageArt"));
         list.Add(Vis(a, "world.forage.nodes", "Forage sites", "Ponds, bushes, herb patches and rain barrels as props", 'B', "ForageNode,ForageArt"));
         list.Add(Vis(a, "world.contracts.markers", "Contract markers", "A survey flag, a dropped bag or a sandbag nest at the job site", 'B', "ContractMarkers,ContractArt"));
-        list.Add(Vis(a, "world.contracts.board", "Contract board", "A board prop at the base and some safehouses", 'B', "ContractBoardView"));
+        list.Add(Vis(a, "world.contracts.board", "Contract board", "A board prop at the base and some safehouses with a paper slip hanging from a peg for each job still open, so a taken job leaves a bare peg", 'B', "ContractBoardView,ContractArt"));
         list.Add(Vis(a, "world.source.landmark", "Landmark source buildings", "Landmark facades for the power plant, radio tower, hospital, armory and others", 'B', "FacadePainter"));
         list.Add(Vis(a, "world.compass", "Compass", "A needle at the top right toward the tracked location", 'A', "CompassView"));
         list.Add(Vis(a, "world.escort", "Escort", "The escorted survivor follows the player", 'A', "SurvivorActor"));
@@ -531,7 +532,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "progress.recovery", "Cleared and held fronts recover, infested ones get worse", "A cleared building, an outpost and the neighbours of the base lose boards and weeds and gain a broom, planters, window boxes, washing and a lantern, with the pavement swept; a building with dead inside gains bloody hand marks, torn hangings, a nest high up and furniture heaped by the door", 'B', "ZoneView,CampaignArt,CampaignLookRules"));
         list.Add(Vis(a, "progress.memorial", "Memorials of the dead", "Where a player or a crew member died a board with their name painted on it stands with flowers and a candle that glows at night; a death indoors is remembered by the front door", 'B', "ZoneView,CampaignArt,MemorialData"));
         list.Add(Vis(a, "progress.notes", "Notes read", "Reading a note lifts the paper in the survivor's hands, and a cork board in the base gets one pinned paper for each different note read, up to twelve, with no readable text", 'C', "BaseChalkNode,BaseTally,PlayerActor"));
-        list.Add(Vis(a, "progress.respawn", "Respawn point", "The player rises with a short get-up clip at the bed, bedroll or infirmary where the respawn is set", 'A', "PlayerActor,AnimClip"));
+        list.Add(Vis(a, "progress.respawn", "Respawn point", "Each player who will wake at a safehouse bed or a bedroll has their things beside it (a rucksack in the colour of their shirt, boots, a framed photograph and a tin lantern), the same on every machine, and rises there with a short get-up clip; an infirmary raises them where they fell", 'A', "RestKit,RestKitArt,RestKitRules"));
     }
 
     // Mechanics added late: people under attack, horde specs, places as fortified homes, doors that shove, hiding in every kind of prop.
@@ -675,6 +676,20 @@ public static class MechanicVisuals
     private static void OcclusionEntries(List<MechanicVisual> list)
     {
         list.Add(Vis(VisualArea.World, "camera.occlusion", "Cover that hides turns see-through", "A parked vehicle, tall street prop, low partition wall or tall piece of furniture drawn over the player, a person or zombie nearby or the thing the action marker aims at fades smoothly to about a third and comes back once it hides nothing; only the player looking sees it", 'A', "OcclusionRules,ZoneView,CrossWall"));
+    }
+
+    // What a player carries, drinks and has done to them, and places that changed.
+    private static void CarriedStateEntries(List<MechanicVisual> list)
+    {
+        VisualArea a = VisualArea.Character;
+        list.Add(Vis(a, "cond.rested", "Rested", "A bright sweat band round the forehead while food, drink or a place's hot meal has breath coming back faster, on every machine", 'A', "FigureTells,FigureTellRules"));
+        list.Add(Vis(a, "cond.steady", "Steady", "A brass keepsake on a red cord over the chest while calm nerves or a blessing last, on every machine", 'A', "FigureTells,FigureTellRules"));
+        list.Add(Vis(a, "cond.tended", "Tended by a medic", "A hurt player inside the base with a medic on the roster wears a dressing on the arm while the medic's care heals them", 'A', "FigureTells,GameWorld"));
+        list.Add(Vis(a, "gear.rain", "Poncho and umbrella", "In rain a carried poncho is worn over the clothes with the hood up on a bare head, or else a carried umbrella is held up over the figure", 'A', "FigureTellRules,FigureTells,PlayerActor"));
+        list.Add(Vis(a, "gear.cold", "Winter coat and thermos", "In a cold snap a carried winter coat is pulled on and a carried thermos steams at the hip", 'A', "FigureTellRules,FigureTells,PlayerActor"));
+        list.Add(Vis(a, "gear.heat", "Canteen", "In a heat wave a carried canteen is slung on a strap at the hip", 'A', "FigureTellRules,FigureTells"));
+        list.Add(Vis(VisualArea.World, "world.forage.stripped", "Stripped wreck", "A wreck stripped for scrap has a wheel lying off it, a stack of bricks, a levered panel, torn wiring and bolts at its foot", 'B', "ForageNode,ForageArt"));
+        list.Add(Vis(VisualArea.Economy, "econ.trader.closing", "Trader about to leave", "In the last minute of a visit the trader stoops over the goods and roped sacks and a strapped crate with the rolled awning cloth stand at the stall, on every machine", 'C', "TraderActor,TraderArt,TradeVisit"));
     }
 
     // Round eighteen: more looks for what repeated most.

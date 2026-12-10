@@ -18,7 +18,7 @@ public class LeftoverVisualTests(Node testScene) : TestClass(testScene)
         FigureTellRules.Posture(FigureTell.Howling).Lean.ShouldBeLessThan(0f);
         FigureTellRules.Posture(FigureTell.Pricked).Lean.ShouldBeGreaterThan(0.1f);
         FigureTellRules.Posture(FigureTell.Pricked).Rate.ShouldBeLessThan(1f);
-        Enum.GetValues<FigureTell>().Where(t => t != FigureTell.None).Select(t => (uint)t).Distinct().Count().ShouldBe(Enum.GetValues<FigureTell>().Length - 1);
+        Enum.GetValues<FigureTell>().Where(t => t != FigureTell.None).Select(t => (ulong)t).Distinct().Count().ShouldBe(Enum.GetValues<FigureTell>().Length - 1);
     }
 
     [Test]

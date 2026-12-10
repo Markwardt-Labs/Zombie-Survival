@@ -314,9 +314,13 @@ public sealed partial class ZoneView
             {
                 chunk.Fires.Add(AddFire(items, prop.Position, 100f, 1f, false, prop.Seed));
             }
-            else if (prop.Id == "fire_barrel" && Zone.District >= District.Downtown)
+            else if (prop.Id == "fire_barrel")
             {
                 AddBarrelFire(chunk, items, prop);
+            }
+            else if (AddPropFire(items, prop) is { } fire)
+            {
+                chunk.Fires.Add(fire);
             }
         }
 

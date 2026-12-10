@@ -49,8 +49,8 @@ internal static class StreetUndergroundProps
         c.Rect(44, gy - 27, 7, 2, StreetPalette.Steel.Light);
         c.Rect(35, gy - 22, 2, 9, StreetPalette.Steel.Dark);
         c.Rect(35, gy - 22, 9, 2, StreetPalette.Steel.Mid);
-        StreetPaint.Stroke(c, 14, gy - 23, 27, gy - 30, 2, StreetPalette.Wood);
-        c.Rect(26, gy - 31, 5, 3, StreetPalette.Steel.Light);
+        StreetPaint.Stroke(c, 14, gy - 23, 27, gy - 27, 2, StreetPalette.Wood);
+        c.Rect(26, gy - 28, 5, 3, StreetPalette.Steel.Light);
         c.Rect(37, gy - 17, 6, 4, StreetPalette.RedLight);
         c.Rect(12, gy - 22, 8, 3, StreetPalette.Steel.Mid);
         Wheel(c, 9, gy, 9);
@@ -220,10 +220,10 @@ internal static class StreetUndergroundProps
         }
 
         // The pump lever rocks on a post in the middle with a grip bar at each end.
-        c.Rect(33, gy - 30, 4, 15, StreetPalette.Iron.Mid);
-        StreetPaint.Stroke(c, 14, gy - 33, 56, gy - 27, 2, StreetPalette.Wood);
-        c.Rect(11, gy - 36, 4, 6, StreetPalette.Rubber.Mid);
-        c.Rect(54, gy - 31, 4, 6, StreetPalette.Rubber.Mid);
+        c.Rect(33, gy - 27, 4, 12, StreetPalette.Iron.Mid);
+        StreetPaint.Stroke(c, 14, gy - 30, 56, gy - 24, 2, StreetPalette.Wood);
+        c.Rect(11, gy - 32, 4, 6, StreetPalette.Rubber.Mid);
+        c.Rect(54, gy - 28, 4, 6, StreetPalette.Rubber.Mid);
         c.Rect(18, gy - 21, 12, 5, StreetPalette.Cloth.Mid);
         c.Rect(18, gy - 21, 12, 1, StreetPalette.Cloth.Light);
         foreach (int x in new[] { 10, 58 })
@@ -297,6 +297,21 @@ internal static class StreetUndergroundProps
         c.Rect(w / 3, h - 1, w / 3, 1, StreetPalette.Hex(0x2a4a60));
     }
 
+    /// <summary>Paints the run of a drip pipe from the ceiling down to the top of its prop, 8 wide with a clamp every so often.</summary>
+    public static PixelCanvas PipeRiser(int height)
+    {
+        PixelCanvas c = new(8, height);
+        StreetPaint.Cyl(c, 1, 0, 6, height, StreetPalette.Steel);
+        for (int y = height - 24; y > 0; y -= 32)
+        {
+            c.Rect(0, y, 8, 2, StreetPalette.Iron.Dark);
+        }
+
+        c.Rect(0, 0, 1, height, StreetPalette.Outline);
+        c.Rect(7, 0, 1, height, StreetPalette.Outline);
+        return c;
+    }
+
     public static void DripPipe(PixelCanvas c, RandomNumberGenerator r, int s)
     {
         _ = s;
@@ -313,9 +328,9 @@ internal static class StreetUndergroundProps
         c.Rect(21, 36, 2, 9, StreetPalette.Hex(0x4a7a96).WithAlpha(0.8f));
         c.Rect(22, 38, 1, 4, StreetPalette.Hex(0x9ac4d8));
         c.Rect(13, 18, 1, 8, StreetPalette.Hex(0x3a6a88).WithAlpha(0.6f));
-        c.Ellipse(14, gy - 5, 22, 6, StreetPalette.Hex(0x1e2c34).WithAlpha(0.85f));
-        c.Ellipse(17, gy - 4, 16, 4, StreetPalette.Hex(0x34505e));
-        c.Rect(21, gy - 3, 7, 1, StreetPalette.Hex(0x7aa0b0).WithAlpha(0.7f));
+        c.Ellipse(9, gy - 5, 16, 6, StreetPalette.Hex(0x1e2c34).WithAlpha(0.85f));
+        c.Ellipse(12, gy - 4, 11, 4, StreetPalette.Hex(0x34505e));
+        c.Rect(16, gy - 3, 5, 1, StreetPalette.Hex(0x7aa0b0).WithAlpha(0.7f));
         StreetPaint.Blotch(c, 12, 12, 4, 10, StreetPalette.Rust.Mid, r, 1f);
         c.Outline(StreetPalette.Outline);
         c.Rect(6, gy, 18, 1, StreetPalette.Hex(0x1e2c34).WithAlpha(0.6f));
@@ -486,7 +501,7 @@ internal static class StreetUndergroundProps
 
         c.Polygon([new(26, 3), new(38, 3), new(38, 14), new(34, 9)], StreetPalette.Hex(0x3e3a3c).WithAlpha(0.8f));
         Color paint = new[] { StreetPalette.Hex(0xc8403a), StreetPalette.Hex(0x3a8ac0), StreetPalette.Hex(0xd8c030) }[s % 3];
-        c.Line(0, 22, 39, 14, paint, 2);
+        c.Line(2, 22, 37, 14, paint, 2);
         c.Line(4, 27, 30, 23, paint.Shadowed(0.2f), 1);
         for (int i = 0; i < 4; i++)
         {

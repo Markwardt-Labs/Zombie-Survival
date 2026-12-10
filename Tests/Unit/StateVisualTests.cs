@@ -73,6 +73,17 @@ public class StateVisualTests(Node testScene) : TestClass(testScene)
         TrapArt.Rattle(true).GetSize().ShouldBe(TrapArt.Get(TrapKind.Tripwire, false).GetSize());
     }
 
+    [Test]
+    public void AnOpenedLidSitsOnTheCrateAndNotOnTheBottleStandingOnIt()
+    {
+        PixelCanvas crate = new(30, 30);
+        crate.Rect(13, 0, 3, 12, new Color(0.4f, 0.2f, 0.5f));
+        crate.Rect(0, 12, 30, 18, new Color(0.2f, 0.4f, 0.7f));
+        int lift = ContainerLooks.Lift(ContainerOpening.Lid);
+        Image overlay = ContainerStateArt.Opened("test:bottle", ContainerKind.Crate, crate.ToTexture()).GetImage();
+        overlay.GetUsedRect().Position.Y.ShouldBeGreaterThanOrEqualTo(lift + 12 - 6);
+    }
+
     private static bool Differ(PixelCanvas first, PixelCanvas second)
     {
         for (int y = 0; y < first.Height; y++)

@@ -6,6 +6,9 @@ public static class TradeRules
     /// <summary>How long a trader stays in a street.</summary>
     public static readonly float VisitSeconds = 360f;
 
+    /// <summary>The last seconds of a stay, in which the trader ties up their bundles to leave.</summary>
+    public static readonly float ClosingSeconds = 60f;
+
     /// <summary>The shortest time from the start of one visit to the start of the next.</summary>
     public static readonly float MinStartGap = 720f;
 

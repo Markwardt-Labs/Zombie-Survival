@@ -155,7 +155,7 @@ internal static class IndustrialDecor
         c.Rect(3, 33, 11, 1, InteriorPalette.Steel.Light);
         c.Ellipse(5, 36, 6, 6, InteriorPalette.Steel.Mid);
         c.Part(36, 32, 3, 22, InteriorPalette.Steel);
-        c.Line(38, 32, 43, 22, body.Dark, 1);
+        c.Line(38, 32, 42, 20, body.Dark, 1);
         c.Knob(41, 19, InteriorPalette.Plastic.Mid);
         c.Dots(0, 0, 44, 64, Rust, 5, r);
         Weather(c, r);
@@ -236,13 +236,13 @@ internal static class IndustrialDecor
         {
             if (r.Randf() < 0.85f)
             {
-                Wheel(c, 5 + (i * 17), 2, 14, rubber);
+                Wheel(c, 5 + (i * 17), 3, 14, rubber);
             }
 
             Wheel(c, 6 + (i * 16), 37, 10, rubber);
         }
 
-        foreach ((int x, int y, int w) in new[] { (5, 21, 22), (5, 27, 22), (32, 22, 20), (32, 27, 20) })
+        foreach ((int x, int y, int w) in new[] { (5, 22, 22), (5, 28, 22), (32, 22, 20), (32, 28, 20) })
         {
             c.Round(x, y, w, 5, rubber);
             c.Rect(x + 2, y + 1, w - 4, 1, rubber.Light);
@@ -419,7 +419,7 @@ internal static class IndustrialDecor
     {
         InteriorMat bucket = PickMat(r, 0xc0a030, 0x3a5a8a, 0xa8403a);
         InteriorMat wood = InteriorPalette.WoodMat(r);
-        c.Line(9, 10, 4, 0, wood.Mid, 2);
+        c.Line(9, 10, 4, 1, wood.Mid, 2);
         c.Rect(7, 9, 5, 4, Paper.Shadowed(0.2f));
         c.Dots(7, 9, 5, 4, Paper.Shadowed(0.5f), 4, r);
         c.Polygon([new(1, 12), new(17, 12), new(15, 23), new(3, 23)], bucket.Mid);
@@ -438,19 +438,26 @@ internal static class IndustrialDecor
     public static void TarpPile(PixelCanvas c, RandomNumberGenerator r)
     {
         InteriorMat tarp = PickMat(r, 0x3a6a8a, 0x4f7140, 0x77777e, 0x7a6a4a);
-        c.Polygon([new(0, 16), new(2, 10), new(9, 5), new(17, 3), new(26, 6), new(33, 9), new(36, 16)], tarp.Mid);
-        c.Line(3, 10, 10, 6, tarp.Light);
-        c.Line(10, 6, 17, 4, tarp.Hi);
-        c.Line(17, 4, 25, 7, tarp.Light);
-        c.Line(8, 15, 14, 8, tarp.Dark);
-        c.Line(20, 15, 24, 8, tarp.Dark);
-        c.Line(27, 15, 31, 11, tarp.Dark);
-        c.Rect(0, 14, 36, 2, tarp.Dark);
+
+        // A sheet thrown over boxes: its peaks and corners show through, it falls in folds and it is roped down.
+        c.Polygon([new(1, 16), new(3, 9), new(5, 4), new(13, 3), new(16, 7), new(21, 1), new(28, 2), new(31, 8), new(35, 16)], tarp.Mid);
+        c.Polygon([new(5, 4), new(13, 3), new(10, 7), new(4, 8)], tarp.Light);
+        c.Polygon([new(21, 1), new(28, 2), new(25, 5), new(19, 5)], tarp.Light);
+        c.Line(5, 4, 13, 3, tarp.Hi);
+        c.Line(21, 1, 28, 2, tarp.Hi);
+        c.Polygon([new(13, 3), new(16, 7), new(14, 15), new(10, 15), new(11, 8)], tarp.Dark);
+        c.Polygon([new(28, 2), new(31, 8), new(34, 15), new(27, 15), new(26, 6)], tarp.Dark);
+        c.Line(5, 8, 3, 15, tarp.Dark);
+        c.Line(19, 6, 18, 15, tarp.Dark);
+        c.Line(23, 5, 23, 14, tarp.Light);
+        c.Line(2, 11, 33, 9, InteriorPalette.Hex(0xb89a6a));
+        c.Line(2, 12, 33, 10, InteriorPalette.Hex(0x6a5236));
         c.Rect(0, 15, 36, 1, tarp.Deep);
-        c.Set(4, 12, InteriorPalette.Steel.Light);
-        c.Set(18, 5, InteriorPalette.Steel.Light);
-        c.Set(32, 10, InteriorPalette.Steel.Light);
-        c.Dots(0, 0, 36, 16, InteriorPalette.Stain, 6, r);
+        c.Set(3, 14, InteriorPalette.Steel.Light);
+        c.Set(18, 14, InteriorPalette.Steel.Light);
+        c.Set(32, 14, InteriorPalette.Steel.Light);
+        c.Part(29, 12, 6, 4, InteriorPalette.WoodMat(r));
+        c.Dots(0, 0, 36, 16, InteriorPalette.Stain, 5, r);
         Weather(c, r);
     }
 

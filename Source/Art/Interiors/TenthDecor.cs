@@ -221,6 +221,8 @@ internal static class TenthDecor
         }
 
         c.Rect(0, 4, 36, 3, wood.Light);
+        c.Rect(4, 30, 2, 3, wood.Dark);
+        c.Rect(30, 30, 2, 3, wood.Dark);
         c.Rect(3, 33, 4, 5, InteriorPalette.Rubber.Mid);
         c.Rect(29, 33, 4, 5, InteriorPalette.Rubber.Mid);
         c.Rect(3, 28, 30, 2, wood.Dark);

@@ -29,6 +29,36 @@ public static class ContractArt
         return canvas;
     }
 
+    /// <summary>Paints the cord strung over the board with its three pegs: a paper slip hangs from a peg for each job still open, so a taken job leaves a bare peg.</summary>
+    public static PixelCanvas SlipLine(int open)
+    {
+        PixelCanvas canvas = new(46, 17);
+        Color cord = new(0.2f, 0.15f, 0.1f);
+        canvas.Rect(0, 2, 46, 1, cord);
+        canvas.Rect(0, 0, 2, 4, new Color(0.62f, 0.62f, 0.66f));
+        canvas.Rect(44, 0, 2, 4, new Color(0.62f, 0.62f, 0.66f));
+        Color paper = new(0.95f, 0.92f, 0.8f);
+        for (int i = 0; i < ContractRules.MaxActive; i++)
+        {
+            int x = 4 + (i * 14);
+            if (i < open)
+            {
+                canvas.Rect(x - 1, 3, 12, 14, cord);
+                canvas.Rect(x, 4, 10, 12, paper);
+                canvas.Rect(x, 4, 10, 1, paper.Lightened(0.3f));
+                for (int line = 8; line < 15; line += 3)
+                {
+                    canvas.Rect(x + 2, line, line == 14 ? 4 : 6, 1, new Color(0.35f, 0.32f, 0.3f));
+                }
+            }
+
+            canvas.Rect(x + 3, 0, 4, 6, new Color(0.34f, 0.22f, 0.12f));
+            canvas.Rect(x + 4, 1, 2, 4, new Color(0.74f, 0.55f, 0.32f));
+        }
+
+        return canvas;
+    }
+
     /// <summary>Paints a small wooden crate with a rope tie and a paper tag, the pay handed over for a finished job; variants change the stencil mark.</summary>
     public static PixelCanvas PayoutCrate(int variant)
     {

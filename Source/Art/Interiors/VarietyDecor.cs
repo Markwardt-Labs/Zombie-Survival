@@ -135,9 +135,10 @@ internal static class VarietyDecor
         bool dead = r.Randf() < 0.3f;
         for (int i = 0; i < 9; i++)
         {
-            int x = 4 + r.RandiRange(0, 18);
+            int x = Math.Min(4 + r.RandiRange(0, 18), c.Width - 9);
             int y = 3 + r.RandiRange(0, 32);
             InteriorMat leaf = dead ? InteriorMat.Hex(0x7a6a3a) : InteriorPalette.Leaf;
+            c.Line(14, Math.Clamp(y + 10, 25, 40), x + 4, y + 3, leaf.Dark, 1);
             c.Ellipse(x, y, 9, 6, leaf.Dark);
             c.Ellipse(x, y, 8, 5, leaf.Mid);
             c.Rect(x + 2, y + 1, 4, 1, leaf.Light);
@@ -235,10 +236,27 @@ internal static class VarietyDecor
     public static void BeanBag(PixelCanvas c, RandomNumberGenerator r)
     {
         InteriorMat cloth = InteriorPalette.FabricMat(r);
-        c.Round(1, 4, 26, 16, cloth);
-        c.Round(5, 0, 18, 10, cloth);
-        c.Rect(8, 3, 8, 1, cloth.Hi);
-        c.Rect(4, 15, 18, 1, cloth.Deep);
+
+        // A slumped sack: a pinched tuft with its loop on top, the back standing up behind a deep hollow, and a soft belly that spreads on the floor.
+        c.Rect(8, 0, 5, 2, cloth.Dark);
+        c.Rect(9, 0, 3, 1, cloth.Light);
+        c.Ellipse(4, 1, 14, 12, cloth.Mid);
+        c.Ellipse(6, 2, 8, 7, cloth.Light);
+        c.Ellipse(0, 7, 28, 13, cloth.Mid);
+        c.Ellipse(0, 11, 12, 9, cloth.Mid);
+        c.Ellipse(16, 10, 12, 10, cloth.Dark);
+        c.Rect(3, 18, 22, 2, cloth.Dark);
+        c.Ellipse(7, 7, 17, 7, cloth.Deep);
+        c.Ellipse(8, 9, 16, 5, cloth.Dark);
+        c.Ellipse(10, 10, 12, 4, cloth.Mid);
+        c.Line(10, 2, 7, 8, cloth.Dark);
+        c.Line(10, 2, 15, 8, cloth.Dark);
+        c.Line(3, 12, 9, 15, cloth.Light);
+        c.Line(9, 15, 19, 15, cloth.Light);
+        c.Line(5, 16, 7, 19, cloth.Dark);
+        c.Line(19, 16, 22, 19, cloth.Deep);
+        c.Set(8, 4, cloth.Hi);
+        c.Set(2, 13, cloth.Hi);
         c.Dust(0, 0, 28, 20, r, 0.2f);
     }
 
@@ -464,7 +482,7 @@ internal static class VarietyDecor
             int y = 6 + (i * 12);
             c.Line(7, y + 4, i % 2 == 0 ? 1 : 12, y, InteriorMat.Hex(0x5a3a2a).Mid, 1);
             Color hat = InteriorPalette.Pick(r, [InteriorPalette.Hex(0x3a3a44), InteriorPalette.Hex(0x7a3a34), InteriorPalette.Hex(0x6a6a4a), InteriorPalette.Hex(0xb89a58)]);
-            int hx = i % 2 == 0 ? 0 : 8;
+            int hx = i % 2 == 0 ? 1 : 7;
             c.Ellipse(hx, y - 2, 6, 4, hat);
             c.Rect(hx - 1, y + 1, 8, 1, hat.Shadowed(0.3f));
         }
@@ -484,7 +502,7 @@ internal static class VarietyDecor
             Color fruit = InteriorPalette.Pick(r, [InteriorPalette.Hex(0xc8483a), InteriorPalette.Hex(0x68a048), InteriorPalette.Hex(0xd89a3a), InteriorPalette.Hex(0x9a6a3a)]);
             for (int f = 0; f < 5; f++)
             {
-                int fx = x + 3 + (f * 4);
+                int fx = x + 2 + (f * 4);
                 c.Ellipse(fx, 9 + (f % 2 * 2), 5, 5, fruit);
                 c.Set(fx + 1, 10 + (f % 2 * 2), fruit.Highlighted(0.4f));
             }

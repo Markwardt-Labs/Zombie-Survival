@@ -85,6 +85,8 @@ internal static class ThirdDecor
             c.Part(5 + (i * 7), 6, 6, 6, InteriorMat.Hex(new[] { 0x6a8a58, 0x7a9a68, 0x5a7a4a, 0x8aa070 }[(i + r.RandiRange(0, 3)) % 4]));
         }
 
+        c.Rect(7, 24, 2, 3, InteriorPalette.DarkSteel.Mid);
+        c.Rect(28, 24, 2, 3, InteriorPalette.DarkSteel.Mid);
         c.Ellipse(5, 26, 6, 6, InteriorPalette.Rubber.Mid);
         c.Ellipse(26, 26, 6, 6, InteriorPalette.Rubber.Mid);
         c.Dust(0, 0, 36, 32, r, 0.25f);
@@ -124,8 +126,8 @@ internal static class ThirdDecor
         c.Rect(7, 8, 22, 7, InteriorPalette.Plastic.Deep);
         for (int i = 0; i < 4; i++)
         {
-            c.Rect(40 + (i * 9), 12, 7, 4, InteriorPalette.Rubber.Mid);
-            c.Rect(42 + (i * 9), 8, 3, 4, InteriorPalette.Steel.Light);
+            c.Rect(40 + (i * 9), 14, 7, 4, InteriorPalette.Rubber.Mid);
+            c.Rect(42 + (i * 9), 10, 3, 4, InteriorPalette.Steel.Light);
         }
 
         for (int i = 0; i < 5; i++)

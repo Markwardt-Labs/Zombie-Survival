@@ -27,6 +27,9 @@ public sealed class TradeVisit
     /// <summary>Gets or sets the seconds the trader stays; only the host counts it down.</summary>
     public float Left { get; set; }
 
+    /// <summary>Gets or sets whether the trader is packing up to leave: the host sets it near the end of the stay and every stall shows it.</summary>
+    public bool Closing { get; set; }
+
     /// <summary>Gets or sets the deals.</summary>
     public List<TradeOffer> Offers { get; set; } = [];
 

@@ -20,7 +20,7 @@ public static class DeliverableArt
     /// <summary>Returns the icon of an item at half size with its own outline, for goods drawn in the world.</summary>
     public static PixelCanvas Small(string item)
     {
-        PixelCanvas full = ItemIcons.Icon(LegendaryRules.IconOf(item));
+        PixelCanvas full = ItemIcons.Shown(item);
         PixelCanvas small = new(14, 14);
         for (int y = 0; y < 12; y++)
         {

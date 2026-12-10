@@ -9,13 +9,14 @@ How state shows:
 - Health: wound marks on zombies and people, a stoop on a badly hurt person, drips and a soaked patch while something bleeds.
 - Zombies: notice stages, guardians and hunted targets in chain, boss blows telegraphed by the figure.
 - Doors: boards crack and arms reach through them; a bare door splits and breaks open.
-- Things used up: searched containers, picked forage, emptied event crates and bags, burnt out flares, campfires burning down to embers, rattled tripwires.
+- Things used up: searched containers, picked forage, stripped wrecks with their parts lying by them, emptied event crates and bags, burnt out flares, campfires burning down to embers, rattled tripwires.
+- Carried and temporary strength: rested (sweat band), steady (keepsake on a cord), a medic's dressing, and the weather gear of the bag (poncho, umbrella, winter coat, thermos, canteen) worn while that weather is over the player.
+- Places that are yours or change: belongings by the bed or bedroll each player wakes at, open job slips on the board, a trader packing up before leaving.
 - Co-op: the above come from state the host syncs (snapshot bits, event and campfire lists, door state) or from each peer's own work byte, so every machine shows them.
 
 Without a figure or prop on purpose:
 
-- Rested and steady are inner states: their icons on the Character page only.
-- The bed or bedroll a player will respawn at is not marked in the world.
-- Named weapons share the plain bag icon; their details show on the held weapon.
+- Researched zombie powers show as specimen jars over the lab bench, skills only through what they let a player do.
+- Passive bag gear that has nothing to do with weather (gloves, boots, medic's bag, tool roll, whetstone) is not drawn on the figure.
 - Dropping an item deletes it, so there are no ground item pictures.
 - The player has no hunger, thirst, fatigue or morale meter.

@@ -371,8 +371,8 @@ internal static partial class FourthDecor
         c.Part(3, 19, 7, 5, InteriorMat.Hex(0x4a78b0));
         c.Part(12, 19, 6, 5, InteriorMat.Hex(0xe0e0d8));
         c.Rect(13, 14, 2, 4, InteriorPalette.Hex(0x3a8a4a));
-        c.Rect(2, 26, 2, 4, InteriorPalette.Steel.Dark);
-        c.Rect(25, 26, 2, 4, InteriorPalette.Steel.Dark);
+        c.Rect(2, 26, 2, 5, InteriorPalette.Steel.Dark);
+        c.Rect(25, 26, 2, 5, InteriorPalette.Steel.Dark);
         Wheels(c, 1, 31, 28);
         c.Dust(0, 0, 30, 36, r, 0.3f);
     }
@@ -503,6 +503,8 @@ internal static partial class FourthDecor
     {
         InteriorMat wood = InteriorPalette.WoodMat(r);
         c.Part(0, 2, 50, 7, wood);
+        c.Rect(1, 9, 2, 35, InteriorPalette.DarkSteel.Mid);
+        c.Rect(47, 9, 2, 35, InteriorPalette.DarkSteel.Mid);
         for (int i = 0; i < 6; i++)
         {
             c.Rect(4 + (i * 8), 9, 2, 3, InteriorPalette.Brass.Mid);

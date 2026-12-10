@@ -151,6 +151,7 @@ internal static class StorageDecor
                 int w = r.RandiRange(6, 12);
                 int h = r.RandiRange(5, 10);
                 Color tint = InteriorPalette.Pick(r, InteriorPalette.LabelColors);
+                w = Math.Min(w, 62 - x);
                 if (kind == 1)
                 {
                     c.Part(x, y - h, w, h, InteriorMat.From(tint.Shadowed(0.2f)));
@@ -238,7 +239,7 @@ internal static class StorageDecor
         c.Rect(4, 14, 24, 1, iron.Deep);
         c.Part(9, 11, 6, 4, InteriorPalette.Steel);
         c.Part(22, 8, 6, 12, InteriorMat.From(InteriorPalette.Hex(0x7a3a2c)));
-        c.Line(3, 10, 0, 16, InteriorPalette.Rubber.Mid, 2);
+        c.Line(3, 10, 1, 16, InteriorPalette.Rubber.Mid, 2);
         c.Rect(1, 8, 2, 2, InteriorPalette.Hex(0x1c1a20));
         c.Rect(8, 18, 16, 2, InteriorPalette.Hex(0x1c1a20));
         c.Grime(0, 0, 32, 28, r, 0.2f, 0.1f);
@@ -296,7 +297,7 @@ internal static class StorageDecor
         for (int i = 0; i < 6; i++)
         {
             Color cloth = InteriorPalette.Pick(r, InteriorPalette.FabricColors);
-            int x = 3 + (i * 6) + r.RandiRange(-1, 1);
+            int x = Math.Min(2 + (i * 6) + r.RandiRange(-1, 1), c.Width - 10);
             c.Round(x, 1 + r.RandiRange(0, 4), 9, 9, InteriorMat.From(cloth));
         }
 
@@ -331,18 +332,24 @@ internal static class StorageDecor
 
     public static void PaintCans(PixelCanvas c, RandomNumberGenerator r)
     {
-        for (int i = 0; i < 3; i++)
+        InteriorMat tin = InteriorPalette.Steel;
+
+        // Two tins side by side and a small one in front: round lids, wire handles and paint run down from the rim.
+        foreach ((int x, int y, int w, int h) in new[] { (0, 3, 9, 11), (9, 1, 9, 13), (5, 7, 8, 7) })
         {
-            Color paint = InteriorPalette.Pick(r, InteriorPalette.PaintColors).Shadowed(0.1f);
-            int x = 1 + (i * 6);
-            int h = i == 1 ? 8 : 10;
-            c.Part(x, 14 - h, 7, h, InteriorPalette.Steel);
-            c.Rect(x + 1, 14 - h, 5, 2, paint);
-            c.Rect(x + 1, 14 - h + 3, 5, 3, paint.Mixed(InteriorPalette.Steel.Mid, 0.3f));
-            c.Rect(x + 5, 14 - h + 2, 1, 4, paint.Shadowed(0.3f));
+            Color paint = InteriorPalette.Pick(r, InteriorPalette.LabelColors).Shadowed(0.08f);
+            c.Rect(x, y + 1, w, h - 1, tin.Dark);
+            c.Rect(x + 1, y + 1, 2, h - 1, tin.Light);
+            c.Rect(x + w - 2, y + 1, 2, h - 1, tin.Deep);
+            c.Rect(x, y + (h / 2), w, Math.Max(2, h / 4), paint);
+            c.Ellipse(x, y, w, 3, tin.Hi);
+            c.Ellipse(x + 2, y, w - 4, 2, paint);
+            c.Rect(x + 2, y + 1, 2, r.RandiRange(3, 5), paint);
+            c.Set(x + w - 3, y + 2, paint);
+            c.Line(x, y + 2, x + 2, y + 4, tin.Deep);
         }
 
-        c.Dust(0, 0, 18, 14, r, 0.3f);
+        c.Dust(0, 0, 18, 14, r, 0.2f);
     }
 
     public static void Bucket(PixelCanvas c, RandomNumberGenerator r)
@@ -441,11 +448,11 @@ internal static class StorageDecor
         for (int row = 0; row < 3; row++)
         {
             int count = 4 - row;
-            int start = 15 - (count * 4) + 0;
+            int start = 15 - (count * 7 / 2);
             for (int i = 0; i < count; i++)
             {
-                c.Part(start + (i * 8), 14 - (row * 5), 8, 5, gold);
-                c.Rect(start + (i * 8) + 2, 15 - (row * 5), 3, 1, gold.Hi);
+                c.Part(start + (i * 7), 14 - (row * 5), 7, 5, gold);
+                c.Rect(start + (i * 7) + 2, 15 - (row * 5), 3, 1, gold.Hi);
             }
         }
 

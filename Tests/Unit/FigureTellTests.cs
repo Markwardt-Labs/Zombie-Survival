@@ -3,16 +3,11 @@ namespace Markwardt.ZombieSurvival;
 public class FigureTellTests(Node testScene) : TestClass(testScene)
 {
     [Test]
-    public void BodyConditionsHaveATellAndBuffsShowNothing()
+    public void EveryConditionHasATell()
     {
-        foreach (VitalKind kind in new[] { VitalKind.Bleeding, VitalKind.Warm, VitalKind.Clotted, VitalKind.Numb, VitalKind.Jittery, VitalKind.Drowsy, VitalKind.Mending })
+        foreach (VitalKind kind in Enum.GetValues<VitalKind>())
         {
             FigureTellRules.ForVital(kind).ShouldNotBe(FigureTell.None, kind.ToString());
-        }
-
-        foreach (VitalKind kind in new[] { VitalKind.Rested, VitalKind.Steady })
-        {
-            FigureTellRules.ForVital(kind).ShouldBe(FigureTell.None, kind.ToString());
         }
     }
 

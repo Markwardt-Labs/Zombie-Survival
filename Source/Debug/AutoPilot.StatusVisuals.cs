@@ -7,9 +7,10 @@ public partial class AutoPilot
         [FigureTell.Bleeding, FigureTell.Warm, FigureTell.Clotted, FigureTell.Numb, FigureTell.Jittery, FigureTell.Drowsy],
         [FigureTell.Sick, FigureTell.Slowed, FigureTell.Poisoned, FigureTell.ColdBreath | FigureTell.Shiver, FigureTell.Sweat, FigureTell.Wet],
         [FigureTell.Winded, FigureTell.Crouched, FigureTell.None, FigureTell.None, FigureTell.None, FigureTell.None],
+        [FigureTell.Rested, FigureTell.Steady, FigureTell.Poncho, FigureTell.Umbrella, FigureTell.Greatcoat | FigureTell.Flask | FigureTell.ColdBreath, FigureTell.Canteen | FigureTell.Sweat],
     ];
 
-    /// <summary>Shows every condition on figures: the rows of survivors that carry the body tells of each (bleeding, warm, clotted, numb, jittery, drowsy, sick, slowed, poisoned, cold, hot, wet, winded, crouched), then the local player under the screen edge tint of a bleed, sickness, numbness and drowsiness, then zombies that notice, doubt, give up, are lured, rooted, crippled or stunned, a sprint and a crouch, the flashlight at low charge and the alarm lamps. Writes screenshots.</summary>
+    /// <summary>Shows every condition on figures: the rows of survivors that carry the body tells of each (bleeding, warm, clotted, numb, jittery, drowsy, sick, slowed, poisoned, cold, hot, wet, winded, crouched, rested, steady and the weather gear of the bag), then the local player under the screen edge tint of a bleed, sickness, numbness and drowsiness, then zombies that notice, doubt, give up, are lured, rooted, crippled or stunned, a sprint and a crouch, the flashlight at low charge and the alarm lamps. Writes screenshots.</summary>
     private async Task StatusVisuals(GameWorld world)
     {
         world.Lighting.DebugFreezeClock = true;

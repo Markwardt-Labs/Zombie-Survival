@@ -352,13 +352,13 @@ internal static class StreetVarietyMore
     {
         int b = Bottom(c);
         StreetRamp wood = StreetPalette.Wood;
-        StreetPaint.Disc(c, 0, b - 34, 34, 34, wood);
-        c.Ellipse(11, b - 23, 12, 12, wood.Deep);
-        c.Ellipse(14, b - 20, 6, 6, StreetPalette.Soot);
+        StreetPaint.Disc(c, 1, b - 32, 32, 32, wood);
+        c.Ellipse(11, b - 22, 12, 12, wood.Deep);
+        c.Ellipse(14, b - 19, 6, 6, StreetPalette.Soot);
         for (int i = 0; i < 6; i++)
         {
             double a = i * Math.PI / 3;
-            c.Set(17 + (int)(Math.Cos(a) * 12), (b - 17) + (int)(Math.Sin(a) * 12), wood.Dark);
+            c.Set(17 + (int)(Math.Cos(a) * 11), (b - 16) + (int)(Math.Sin(a) * 11), wood.Dark);
         }
 
         c.Rect(10, b - 8, 14, 7, StreetRamp.Hex(0x2a2a30).Mid);
@@ -394,6 +394,8 @@ internal static class StreetVarietyMore
         c.Rect(42, b - 38, 12, 14, StreetPalette.Glass.Dark);
         c.Rect(26, b - 24, 30, 2, body.Glint);
         c.Rect(38, b - 46, 20, 2, StreetPalette.Iron.Mid);
+        c.Rect(40, b - 44, 2, 4, StreetPalette.Iron.Dark);
+        c.Rect(54, b - 44, 2, 4, StreetPalette.Iron.Dark);
         c.Rect(8, b - 44, 3, 44, StreetPalette.Iron.Mid);
         c.Rect(13, b - 44, 3, 44, StreetPalette.Iron.Mid);
         c.Rect(4, b - 3, 22, 3, StreetPalette.Steel.Mid);

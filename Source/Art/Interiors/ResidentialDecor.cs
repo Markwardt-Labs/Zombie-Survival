@@ -91,7 +91,7 @@ internal static class ResidentialDecor
         c.Part(0, 8, 60, 6, wood);
         c.Rect(1, 9, 58, 1, wood.Hi);
         c.Rect(6, 3, 2, 5, InteriorPalette.Hex(0xd8d0b8));
-        c.Set(6, 2, InteriorPalette.Hex(0xe8b848));
+        c.Set(6, 2, InteriorPalette.Hex(0x2a2430));
         c.Part(38, 1, 11, 7, InteriorPalette.Brass);
         c.Rect(40, 3, 7, 3, InteriorPalette.Hex(0x6a7a8a));
         c.Grime(0, 0, 60, 58, r, 0.14f, 0.08f);
@@ -351,7 +351,7 @@ internal static class ResidentialDecor
         }
 
         c.Rect(33, 0, 2, 6, InteriorPalette.Brass.Mid);
-        c.Set(33, 0, InteriorPalette.Hex(0xe8b848));
+        c.Set(33, 0, InteriorPalette.Hex(0x2a2430));
         c.Round(18, 2, 10, 4, InteriorMat.From(InteriorPalette.Hex(0x8a7a5a)));
         c.Grime(0, 0, 68, 28, r, 0.1f, 0.07f);
         c.Dust(0, 0, 68, 28, r, 0.3f);
@@ -466,7 +466,7 @@ internal static class ResidentialDecor
         else if (middle == 1)
         {
             c.Rect(22, 7, 3, 6, InteriorPalette.Hex(0xd8d0b8));
-            c.Set(23, 6, InteriorPalette.Hex(0xe8b848));
+            c.Set(23, 6, InteriorPalette.Hex(0x2a2430));
         }
 
         if (r.Randf() < 0.5f)

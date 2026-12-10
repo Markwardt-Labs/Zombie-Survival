@@ -106,7 +106,7 @@ public sealed partial class AutoPilot : Node
     {
         WeaponStyle[] weapons = [WeaponStyle.None, WeaponStyle.Bat, WeaponStyle.Knife];
         SurvivorLook look = new() { Female = false, HairStyle = 1, HairColor = 1, Shirt = 2, Pant = 1, Skin = 2 };
-        Image sheet = Image.CreateEmpty(6 * 64 * 2, weapons.Length * 3 * 64 * 2, false, Image.Format.Rgba8);
+        Image sheet = Image.CreateEmpty(6 * FigureSheet.FrameSize.X * 2, weapons.Length * 3 * FigureSheet.FrameSize.Y * 2, false, Image.Format.Rgba8);
         sheet.Fill(new Color(0.45f, 0.5f, 0.55f));
         for (int w = 0; w < weapons.Length; w++)
         {
@@ -117,8 +117,8 @@ public sealed partial class AutoPilot : Node
                 for (int i = 0; i < rows[r].Length && i < 6; i++)
                 {
                     Image image = rows[r][i].GetImage();
-                    image.Resize(128, 128, Image.Interpolation.Nearest);
-                    sheet.BlendRect(image, new Rect2I(Vector2I.Zero, image.GetSize()), new Vector2I(i * 128, ((w * 3) + r) * 128));
+                    image.Resize(image.GetWidth() * 2, image.GetHeight() * 2, Image.Interpolation.Nearest);
+                    sheet.BlendRect(image, new Rect2I(Vector2I.Zero, image.GetSize()), new Vector2I(i * FigureSheet.FrameSize.X * 2, ((w * 3) + r) * FigureSheet.FrameSize.Y * 2));
                 }
             }
         }

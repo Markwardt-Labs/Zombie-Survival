@@ -22,6 +22,7 @@ internal static partial class DistrictDecor
         c.Ellipse(38, 21, 4, 4, InteriorPalette.Steel.Mid);
         c.Part(37, 0, 9, 14, InteriorPalette.Steel);
         c.Rect(35, 4, 13, 2, InteriorPalette.Steel.Dark);
+        c.Rect(11, 12, 2, 2, InteriorPalette.Steel.Dark);
         c.Ellipse(8, 6, 7, 7, InteriorPalette.Enamel.Light);
         c.Rect(11, 8, 1, 3, InteriorPalette.Hex(0xb8403a));
         c.Dots(0, 0, 52, 42, InteriorPalette.Stain, 6, r);
@@ -159,6 +160,7 @@ internal static partial class DistrictDecor
             c.Rect(x - 4, 18, 9, 1, InteriorPalette.Steel.Light);
         }
 
+        c.Rect(64, 42, 2, 2, InteriorPalette.Steel.Dark);
         c.Part(66, 40, 8, 6, InteriorPalette.Enamel);
         c.Dots(0, 0, 78, 58, InteriorPalette.Stain, 8, r);
         c.Dots(0, 0, 78, 58, Rust, 6, r);
@@ -279,7 +281,7 @@ internal static partial class DistrictDecor
         c.Rect(0, 32, 24, 3, stone.Light);
         c.Rect(0, 49, 24, 3, stone.Dark);
         c.Polygon([new(3, 32), new(8, 26), new(16, 26), new(21, 32)], stone.Mid);
-        c.Part(9, 22, 6, 6, stone);
+        c.Part(9, 19, 6, 9, stone);
         c.Ellipse(6, 4, 12, 17, stone.Dark);
         c.Ellipse(6, 4, 11, 16, stone.Mid);
         c.Rect(9, 10, 2, 1, stone.Deep);

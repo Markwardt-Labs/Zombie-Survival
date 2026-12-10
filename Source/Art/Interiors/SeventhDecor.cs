@@ -110,7 +110,7 @@ internal static partial class SeventhDecor
         c.Rect(16, 34, 4, 4, InteriorPalette.DarkSteel.Mid);
         c.Part(8, 38, 18, 2, InteriorPalette.DarkSteel);
         c.Rect(30, 14, 4, 12, InteriorPalette.Steel.Mid);
-        c.Rect(26, 12, 12, 3, vinyl.Light);
+        c.Rect(26, 12, 10, 3, vinyl.Light);
         c.Dust(0, 0, 36, 40, r, 0.25f);
     }
 
@@ -190,15 +190,29 @@ internal static partial class SeventhDecor
 
     public static void DoughMixer(PixelCanvas c, RandomNumberGenerator r)
     {
-        InteriorMat body = InteriorMat.Hex(0x8a8ea0);
-        c.Part(4, 8, 24, 30, body);
-        c.Part(0, 38, 30, 6, InteriorPalette.DarkSteel);
-        c.Ellipse(8, 20, 22, 20, InteriorPalette.Steel.Dark);
-        c.Ellipse(9, 22, 20, 14, InteriorPalette.Steel.Mid);
-        c.Ellipse(11, 24, 14, 8, Hex(0xe0c898));
-        c.Rect(24, 2, 8, 10, body.Dark);
-        c.Rect(26, 12, 3, 12, InteriorPalette.Steel.Light);
-        c.Set(8, 14, Hex(0xb83a34));
+        InteriorMat body = InteriorMat.Hex(InteriorPalette.Pick(r, [0x8a8ea0, 0xb8b4a4, 0x6a8a8e]));
+        InteriorMat steel = InteriorPalette.Steel;
+
+        // A floor mixer: a foot, a column at the back, the arm that reaches over, the beater and the bowl on its cradle with dough heaped in it.
+        c.Part(2, 39, 31, 5, InteriorPalette.DarkSteel);
+        c.Part(23, 8, 9, 32, body);
+        c.Round(5, 1, 28, 11, body);
+        c.Rect(7, 3, 24, 1, body.Hi);
+        c.Rect(26, 14, 3, 2, InteriorPalette.Hex(0xb83a34));
+        c.Rect(26, 18, 3, 2, InteriorPalette.Hex(0x3a8a4a));
+        c.Part(9, 11, 7, 4, InteriorPalette.DarkSteel);
+        c.Line(12, 15, 12, 21, steel.Light);
+        c.Line(10, 19, 14, 23, steel.Mid);
+        c.Part(18, 30, 7, 3, InteriorPalette.DarkSteel);
+        c.Polygon([new(1, 23), new(23, 23), new(21, 33), new(17, 37), new(7, 37), new(3, 33)], steel.Mid);
+        c.Line(3, 25, 5, 33, steel.Hi);
+        c.Line(20, 25, 18, 34, steel.Dark);
+        c.Ellipse(0, 20, 24, 6, steel.Deep);
+        c.Ellipse(1, 20, 22, 5, steel.Light);
+        c.Ellipse(3, 21, 18, 3, InteriorPalette.Hex(0xe8d4a4));
+        c.Ellipse(11, 19, 9, 4, InteriorPalette.Hex(0xe8d4a4));
+        c.Rect(13, 19, 4, 1, InteriorPalette.Hex(0xf4e8c8));
+        c.Rect(7, 37, 10, 2, steel.Dark);
         c.Dust(0, 0, 34, 44, r, 0.3f);
     }
 
@@ -251,10 +265,9 @@ internal static partial class SeventhDecor
         Color[] cloth = [Hex(0xd8d4c8), Hex(0x6a8ab0), Hex(0xc87a6a), Hex(0xe0c870), Hex(0x7aa070)];
         for (int i = 0; i < 4; i++)
         {
-            int y = 12 + (i * 3 % 8);
-            c.Rect(3 + (i * 10), 16 - i % 2 * 2, 9, 9, cloth[(i + r.RandiRange(0, 4)) % cloth.Length]);
-            c.Rect(3 + (i * 10), 16 - i % 2 * 2, 9, 1, Hex(0xf8f4f0));
-            _ = y;
+            int stack = 16 - (i % 2 * 2);
+            c.Rect(3 + (i * 10), stack, 9, 24 - stack, cloth[(i + r.RandiRange(0, 4)) % cloth.Length]);
+            c.Rect(3 + (i * 10), stack, 9, 1, Hex(0xf8f4f0));
         }
 
         c.Rect(2, 2, 2, 22, InteriorPalette.Steel.Mid);
@@ -421,8 +434,8 @@ internal static partial class SeventhDecor
             c.Rect(75 - (row * 8), y + 8, 3, 8, InteriorPalette.DarkSteel.Mid);
         }
 
-        c.Rect(0, 12, 2, 44, InteriorPalette.Steel.Mid);
-        c.Rect(78, 12, 2, 44, InteriorPalette.Steel.Mid);
+        c.Rect(0, 8, 2, 48, InteriorPalette.Steel.Mid);
+        c.Rect(78, 8, 2, 48, InteriorPalette.Steel.Mid);
         c.Rect(0, 8, 80, 2, InteriorPalette.Steel.Mid);
         c.Rect(0, 12, 80, 1, InteriorPalette.Steel.Light);
         c.Dust(0, 0, 80, 56, r, 0.25f);
@@ -451,8 +464,8 @@ internal static partial class SeventhDecor
         for (int i = 0; i < 4; i++)
         {
             Color tone = Hex(i % 2 == 0 ? 0xd8602a : 0xc8c8d0);
-            c.Ellipse(3 + (i * 6), 8 + (i % 2 * 2), 7, 7, tone);
-            c.Rect(5 + (i * 6), 11 + (i % 2 * 2), 3, 1, Hex(0x2a1a14));
+            c.Ellipse(3 + (i * 6), 11, 7, 7, tone);
+            c.Rect(5 + (i * 6), 13 + (i % 2), 3, 1, Hex(0x2a1a14));
         }
 
         c.Ellipse(6, 20, 8, 8, Hex(0xd8602a));

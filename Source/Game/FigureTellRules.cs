@@ -90,6 +90,12 @@ public static class FigureTellRules
             squash = Math.Min(squash, 0.97f);
         }
 
+        if (tells.HasFlag(FigureTell.Steady))
+        {
+            // Braced: a touch lower and square on the feet.
+            squash = Math.Min(squash, 0.98f);
+        }
+
         if (tells.HasFlag(FigureTell.Winded))
         {
             lean = Math.Max(lean, 0.1f);
@@ -204,6 +210,8 @@ public static class FigureTellRules
         {
             VitalKind.Bleeding => FigureTell.Bleeding,
             VitalKind.Warm => FigureTell.Warm,
+            VitalKind.Rested => FigureTell.Rested,
+            VitalKind.Steady => FigureTell.Steady,
             VitalKind.Clotted or VitalKind.Mending => FigureTell.Clotted,
             VitalKind.Numb => FigureTell.Numb,
             VitalKind.Jittery => FigureTell.Jittery,
@@ -252,8 +260,62 @@ public static class FigureTellRules
         return (tint, strength, dark);
     }
 
+    /// <summary>Returns the tell of the strength a place gave: a hot meal or drill shows like being rested, a blessing like steady nerves.</summary>
+    public static FigureTell ForBuff(PlaceBuffKind kind)
+        => kind switch
+        {
+            PlaceBuffKind.Hearty => FigureTell.Rested,
+            PlaceBuffKind.Steady => FigureTell.Steady,
+            _ => FigureTell.None,
+        };
+
+    /// <summary>Returns the tells of the weather gear carried in the bag while a weather is over the player: a poncho or an umbrella in the rain, the winter coat and a thermos in a cold snap and a canteen in a heat wave.</summary>
+    public static FigureTell WeatherGear(WorldEventKind weather, Func<string, int> have)
+    {
+        if (WorldEventPlan.Rains(weather))
+        {
+            return have("poncho") > 0 ? FigureTell.Poncho : have("umbrella") > 0 ? FigureTell.Umbrella : FigureTell.None;
+        }
+
+        return weather switch
+        {
+            WorldEventKind.ColdSnap => (have("wintercoat") > 0 ? FigureTell.Greatcoat : FigureTell.None) | (have("thermos") > 0 ? FigureTell.Flask : FigureTell.None),
+            WorldEventKind.Heatwave => have("canteen") > 0 ? FigureTell.Canteen : FigureTell.None,
+            _ => FigureTell.None,
+        };
+    }
+
+    /// <summary>The tells that change the clothes the figure is painted in.</summary>
+    public static readonly FigureTell GarmentMask = FigureTell.Poncho | FigureTell.Greatcoat;
+
+    /// <summary>Returns the look as dressed for the weather: the poncho or the winter coat from the bag goes over whatever is worn on the body, with a hood when the head is bare.</summary>
+    public static SurvivorLook Dressed(SurvivorLook look, FigureTell tells)
+    {
+        int garment = tells.HasFlag(FigureTell.Poncho) ? PonchoGarment : tells.HasFlag(FigureTell.Greatcoat) ? CoatGarment : 0;
+        if (garment == 0)
+        {
+            return look;
+        }
+
+        bool bare = look.Helmet == 0 && look.Headwear == 0 && look.Accessory == 0;
+        return look with { Vest = garment, Accessory = bare ? HoodAccessory : look.Accessory };
+    }
+
+    /// <summary>The garment id of the rain poncho.</summary>
+    public static readonly int PonchoGarment = 35;
+
+    /// <summary>The garment id of the winter coat.</summary>
+    public static readonly int CoatGarment = 50;
+
+    private static readonly int HoodAccessory = 9;
+
     /// <summary>The tells a player's machine tells the other peers: conditions, weather and gear, but not the crouch (its own flag) or zombie only states.</summary>
-    public static readonly FigureTell WireMask = FigureTell.Bleeding | FigureTell.Warm | FigureTell.Clotted | FigureTell.Numb | FigureTell.Jittery | FigureTell.Drowsy | FigureTell.Sick | FigureTell.Slowed | FigureTell.Poisoned | FigureTell.ColdBreath | FigureTell.Sweat | FigureTell.Wet | FigureTell.Winded | FigureTell.Shiver | FigureTell.Filtered | FigureTell.WeaponWear1 | FigureTell.WeaponWear2 | FigureTell.WeaponBloody;
+    public static readonly FigureTell WireMask = FigureTell.Bleeding | FigureTell.Warm | FigureTell.Clotted | FigureTell.Numb | FigureTell.Jittery | FigureTell.Drowsy | FigureTell.Sick | FigureTell.Slowed | FigureTell.Poisoned | FigureTell.ColdBreath | FigureTell.Sweat | FigureTell.Wet | FigureTell.Winded | FigureTell.Shiver | FigureTell.Filtered | FigureTell.WeaponWear1 | FigureTell.WeaponWear2 | FigureTell.WeaponBloody | FigureTell.Rested | FigureTell.Steady | FigureTell.Poncho | FigureTell.Umbrella | FigureTell.Greatcoat | FigureTell.Canteen | FigureTell.Flask;
+
+    // The tells above the 32 bits of the wire word ride in bits whose own tells are never sent, in this order from bit 16.
+    private static readonly FigureTell[] packed = [FigureTell.Rested, FigureTell.Steady, FigureTell.Poncho, FigureTell.Umbrella, FigureTell.Greatcoat, FigureTell.Canteen, FigureTell.Flask];
+
+    private static readonly int PackedShift = 16;
 
     /// <summary>The bit of the tell wire that says the flashlight of the player is on its last seconds of charge.</summary>
     public static readonly uint LowBatteryBit = 1u << 31;
@@ -263,11 +325,27 @@ public static class FigureTellRules
 
     /// <summary>Packs the tells that peers see and the low battery flag into the wire word.</summary>
     public static uint ToWire(FigureTell tells, bool lowBattery)
-        => (uint)(tells & WireMask) | (lowBattery ? LowBatteryBit : 0u);
+    {
+        uint wire = unchecked((uint)(ulong)(tells & WireMask)) | (lowBattery ? LowBatteryBit : 0u);
+        for (int i = 0; i < packed.Length; i++)
+        {
+            wire |= (tells & packed[i]) != 0 ? 1u << (PackedShift + i) : 0u;
+        }
+
+        return wire;
+    }
 
     /// <summary>Returns the tells of a wire word; bits outside the mask are dropped so an odd packet cannot show a zombie state on a player.</summary>
     public static FigureTell FromWire(uint wire)
-        => (FigureTell)(wire & ~LowBatteryBit) & WireMask;
+    {
+        FigureTell tells = (FigureTell)(wire & ~LowBatteryBit) & WireMask;
+        for (int i = 0; i < packed.Length; i++)
+        {
+            tells |= (wire & (1u << (PackedShift + i))) != 0 ? packed[i] : FigureTell.None;
+        }
+
+        return tells;
+    }
 
     /// <summary>Returns the tells that carry the condition of the weapon of a look code to the other peers: the wear stage in two bits and the blood.</summary>
     public static FigureTell WeaponTells(int look)

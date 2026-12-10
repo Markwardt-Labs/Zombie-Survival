@@ -114,6 +114,13 @@ public sealed partial class PlayerActor
         tells.Height = sprite.BodyHeight * FigureTellRules.Posture(shown).Squash;
 
         tells.Set(shown);
+        if (!Dead && (conditionTells & FigureTellRules.GarmentMask) != dressed)
+        {
+            // Weather gear goes on or comes off: paint the figure again in it, on every machine.
+            dressed = conditionTells & FigureTellRules.GarmentMask;
+            SetWeapon(Weapon, WeaponCode);
+        }
+
         sprite.SetPosture(FigureTellRules.Posture(shown));
         // Hurt shows on the figure for everyone; the health of a remote player comes with their snapshot.
         sprite.SetWounds(Health / world.MaxHealthNow, PeerId);

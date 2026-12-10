@@ -565,6 +565,7 @@ public partial class GameWorld
         }
 
         boardView?.ShowPayouts(Contracts.Completed);
+        boardView?.ShowOpen(Contracts.Offers.Count);
         boardView?.ShowWanted([.. Contracts.Active.Where(c => ContractRules.CarriesItems(c.Kind)).OrderBy(c => c.Id).Take(2).Select(c => (c.Item, c.Count))]);
     }
 

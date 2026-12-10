@@ -868,7 +868,8 @@ internal static class InstitutionDecor
         c.Set(x, baseY - height - 1, InteriorPalette.Hex(0x2a2430));
         if (r.Randf() < 0.2f)
         {
-            c.Set(x, baseY - height - 2, InteriorPalette.Hex(0xe8b84a));
+            // A long burnt wick; only a candle the room lights burns.
+            c.Set(x, baseY - height - 2, InteriorPalette.Hex(0x2a2430));
         }
 
         if (r.Randf() < 0.4f)

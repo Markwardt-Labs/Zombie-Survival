@@ -79,7 +79,7 @@ internal static class ShopProps
 
         for (int i = 0; i < 5; i++)
         {
-            c.Line(6 + (i * 7), 54, 12 + (i * 7), 12, InteriorPalette.Hex(0x34485a).Highlighted(0.05f));
+            c.Line(5 + (i * 7), 54, 11 + (i * 7), 12, InteriorPalette.Hex(0x34485a).Highlighted(0.05f));
         }
 
         c.Rect(4, 11, 32, 1, InteriorPalette.Hex(0x52748a));
@@ -161,48 +161,42 @@ internal static class ShopProps
     public static void Barrel(PixelCanvas c, int x, int y, int w, int h, bool steel, Color tint, RandomNumberGenerator r)
     {
         InteriorMat staves = InteriorMat.From(tint);
-        for (int row = 0; row < h; row++)
+        for (int col = 0; col < w; col++)
         {
-            float t = ((row + 0.5f) / h * 2f) - 1f;
-            float bulge = steel ? 0f : 1f - (t * t);
-            int inset = steel ? 0 : (int)MathF.Round(1.6f * (1f - bulge));
-            int rowWidth = w - (inset * 2);
-            c.Rect(x + inset, y + row, rowWidth, 1, staves.Mid);
-            c.Set(x + inset, y + row, staves.Deep);
-            c.Set(x + inset + 1, y + row, staves.Light);
-            c.Set(x + inset + 2, y + row, staves.Hi);
-            c.Set(x + inset + rowWidth - 1, y + row, staves.Deep);
-            c.Set(x + inset + rowWidth - 2, y + row, staves.Dark);
-            c.Set(x + inset + rowWidth - 3, y + row, staves.Dark);
-            if (!steel && row % 2 == 0)
+            // Lit from the left and round: the tone follows the column, and the ends of a column curve with the lid.
+            float t = ((col + 0.5f) / w * 2f) - 1f;
+            int dip = (int)MathF.Round(2.4f * MathF.Sqrt(Math.Max(0f, 1f - (t * t))));
+            Color tone = col == 0 || col == w - 1 ? staves.Deep : t < -0.55f ? staves.Light : t < -0.3f ? staves.Hi : t < 0.25f ? staves.Mid : t < 0.65f ? staves.Dark : staves.Dark.Mixed(staves.Deep, 0.6f);
+            int top = y + 2 - dip;
+            int bottom = y + h - 3 + dip;
+            c.Rect(x + col, top, 1, bottom - top + 1, tone);
+            c.Put(x + col, bottom, staves.Deep);
+            if (!steel && col % 3 == 2)
             {
-                for (int g = 4; g < rowWidth - 3; g += 4)
-                {
-                    c.Set(x + inset + g + (row / 2 % 2), y + row, staves.Dark);
-                }
+                c.Rect(x + col, top + 1, 1, bottom - top - 1, tone.Shadowed(0.22f));
+            }
+
+            // Rolled hoops that sag with the curve of the drum: raised paint on steel, iron on wood.
+            InteriorMat band = steel ? InteriorMat.From(tint.Highlighted(0.1f)) : InteriorPalette.DarkSteel;
+            foreach (int at in new[] { h / 4, (h * 3 / 4) - 1 })
+            {
+                c.Put(x + col, y + at + dip - 1, col < w / 2 ? band.Light : band.Mid);
+                c.Put(x + col, y + at + dip, band.Dark);
             }
         }
 
-        InteriorMat band = steel ? InteriorMat.From(tint.Highlighted(0.12f)) : InteriorPalette.DarkSteel;
-        foreach (int hy in new[] { 3, h - 5 })
+        // The lid, seen a little from above, with its rim and a bung.
+        c.Ellipse(x, y, w, 6, staves.Deep);
+        c.Ellipse(x + 1, y, w - 2, 5, staves.Hi);
+        c.Ellipse(x + 2, y + 1, w - 4, 3, staves.Mid.Shadowed(0.08f));
+        c.Rect(x + (w / 2) + 1, y + 2, 3, 1, staves.Deep);
+        c.Set(x + (w / 2) + 1, y + 2, InteriorPalette.Steel.Light);
+        c.Dots(x, y + 5, w, h - 8, InteriorPalette.Hex(0x6a3a22), steel ? 9 : 3, r);
+        if (steel && r.Randf() < 0.6f)
         {
-            float t = ((hy + 0.5f) / h * 2f) - 1f;
-            int inset = steel ? 0 : (int)MathF.Round(1.6f * t * t);
-            c.Rect(x + inset, y + hy, w - (inset * 2), 2, band.Mid);
-            c.Rect(x + inset, y + hy, w - (inset * 2), 1, band.Light);
-            c.Rect(x + inset + w - (inset * 2) - 3, y + hy, 3, 2, band.Dark);
+            c.Rect(x + 3, y + (h / 2) - 2, w / 2, 5, InteriorPalette.Hex(0xd8d0b8));
+            c.Rect(x + 4, y + (h / 2), (w / 2) - 3, 1, InteriorPalette.Hex(0x4a4048));
         }
-
-        if (steel)
-        {
-            c.Rect(x, y + (h / 2), w, 1, staves.Dark);
-            c.Rect(x, y + (h / 2) + 1, w, 1, staves.Light);
-        }
-
-        c.Rect(x + 1, y, w - 2, 2, staves.Light);
-        c.Rect(x + 1, y, w - 2, 1, staves.Hi);
-        c.Rect(x + 2, y + 1, w - 4, 1, InteriorPalette.Hex(0x1c1620).Mixed(staves.Dark, 0.3f));
-        c.Dots(x, y, w, h, InteriorPalette.Hex(0x6a3a22), 4, r);
     }
 
     public static void Barrels(PixelCanvas c, RandomNumberGenerator r)
@@ -331,7 +325,7 @@ internal static class ShopProps
             BoxAt(c, 8 + (i * 19), 6, 19, 17, i % 2 == 0 ? InteriorMat.From(card.Mid.Highlighted(0.05f)) : card, r);
         }
 
-        for (int i = 0; i < 9; i++)
+        for (int i = 0; i < 7; i++)
         {
             int x = 3 + (i * 6);
             c.Line(x, 8, x + 12, 36, InteriorPalette.Hex(0xc8d0d8).WithAlpha(0.18f));

@@ -309,13 +309,13 @@ public static class ArtLibrary
         => Prepare(ShadowArt(width));
 
     public static Texture2D ItemIcon(string id)
-        => Cached(($"i{id}", () => ItemIcons.Icon(LegendaryRules.IconOf(id))));
+        => Cached(($"i{id}", () => ItemIcons.Shown(id)));
 
     /// <summary>Returns the icon of a stack, which shows the bench parts of the mods fitted to a weapon.</summary>
     public static Texture2D ItemIcon(ItemStack stack)
     {
         int mask = stack.Def.IsWeapon ? ModLook.Mask(stack.Mods) : 0;
-        return mask == 0 ? ItemIcon(stack.Id) : Cached(($"i{stack.Id}+{mask}", () => ItemIcons.WithMods(ItemIcons.Icon(LegendaryRules.IconOf(stack.Id)), mask, RangedRules.IsRanged(stack.Id))));
+        return mask == 0 ? ItemIcon(stack.Id) : Cached(($"i{stack.Id}+{mask}", () => ItemIcons.WithMods(ItemIcons.Shown(stack.Id), mask, RangedRules.IsRanged(stack.Id))));
     }
 
     /// <summary>Returns the sidewalk tile of a style, where 0 is the original slabs.</summary>
@@ -648,6 +648,10 @@ public static class ArtLibrary
     /// <summary>Returns the pillar of a kind of tunnel.</summary>
     public static Texture2D TunnelPillar(AccessType access, int seed)
         => Cached(($"tpl{access}:{seed % 3}", () => TunnelWallArt.Pillar(access, seed % 3)));
+
+    /// <summary>Returns the pipe that carries a drip pipe up to the tunnel ceiling.</summary>
+    public static Texture2D PipeRiser(int height)
+        => Cached(($"pr{height}", () => StreetUndergroundProps.PipeRiser(height)));
 
     /// <summary>Returns something painted flat on a roof in one of its looks.</summary>
     public static Texture2D RoofDecal(string id, int seed)

@@ -151,7 +151,7 @@ internal static partial class FourthDecor
         int x = 2;
         while (x < 40)
         {
-            int w = r.RandiRange(4, 6);
+            int w = Math.Min(r.RandiRange(4, 6), c.Width - 1 - x);
             int h = r.RandiRange(8, 14);
             Color contents = InteriorPalette.Pick(r, [InteriorPalette.Hex(0xc07a38), InteriorPalette.Hex(0x8a2f3a), InteriorPalette.Hex(0xd8c070), InteriorPalette.Hex(0x6a8a44), InteriorPalette.Hex(0xe0d8c0)]);
             c.Rect(x, 17 - h, w, h, InteriorPalette.Glass.Mid.WithAlpha(0.85f));
@@ -195,12 +195,18 @@ internal static partial class FourthDecor
 
     public static void FloorAsh(PixelCanvas c, RandomNumberGenerator r)
     {
-        Color ash = InteriorPalette.Hex(0x2a2628);
-        c.Ellipse(3, 2, 22, 8, ash.WithAlpha(0.4f));
-        c.Ellipse(8, 3, 12, 5, ash.WithAlpha(0.45f));
-        for (int i = 0; i < 14; i++)
+        // A burnt out fire: a thin scorch under pale ash and charred sticks. A solid dark patch reads as a hole in the floor.
+        Color scorch = InteriorPalette.Hex(0x2a2628);
+        Color ash = InteriorPalette.Hex(0x8c867e);
+        Color pale = InteriorPalette.Hex(0xb8b2a8);
+        c.Ellipse(3, 2, 22, 8, scorch.WithAlpha(0.28f));
+        c.Ellipse(7, 3, 15, 6, ash.WithAlpha(0.7f));
+        c.Ellipse(10, 4, 8, 3, pale.WithAlpha(0.7f));
+        c.Line(8, 8, 17, 4, scorch.WithAlpha(0.9f), 1);
+        c.Line(12, 4, 21, 7, scorch.WithAlpha(0.9f), 1);
+        for (int i = 0; i < 16; i++)
         {
-            c.Set(r.RandiRange(1, 28), r.RandiRange(1, 10), (r.Randf() < 0.5f ? ash : InteriorPalette.Hex(0x6a645e)).WithAlpha(0.75f));
+            c.Set(r.RandiRange(1, 28), r.RandiRange(1, 10), (r.Randf() < 0.5f ? ash : pale).WithAlpha(0.75f));
         }
     }
 

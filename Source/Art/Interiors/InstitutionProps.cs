@@ -165,7 +165,7 @@ internal static class InstitutionProps
         int ajar = r.Randf() < 0.5f ? r.RandiRange(0, 3) : -1;
         for (int i = 0; i < 4; i++)
         {
-            int x = 1 + (i * 13);
+            int x = i * 13;
             if (i == ajar)
             {
                 c.Rect(x + 1, 3, 11, 54, InteriorPalette.Hex(0x16121a));

@@ -191,10 +191,16 @@ internal static class StreetStructures
         c.Polygon([new Vector2I(52, 2), new Vector2I(58, 14), new Vector2I(63, gy), new Vector2I(52, gy)], con.Dark);
         c.Rect(8, 14, 51, 1, con.Dark);
         c.Rect(4, gy - 5, 59, 1, con.Dark);
-        for (int x = 4; x < 62; x += 8)
+        // The hazard stripes are painted onto the face only, so none hangs in the air beside the slope.
+        for (int x = 4; x < 63; x++)
         {
-            c.Rect(x, 8, 4, 2, StreetPalette.Hex(0xc8a030));
-            c.Rect(x + 4, 8, 4, 2, StreetPalette.Soot);
+            for (int y = 8; y < 10; y++)
+            {
+                if (c.Get(x, y).A > 0.5f)
+                {
+                    c.Set(x, y, (x - 4) / 4 % 2 == 0 ? StreetPalette.Hex(0xc8a030) : StreetPalette.Soot);
+                }
+            }
         }
 
         StreetPaint.Crack(c, 26, 4, 18, con.Deep, random, 1, 1);

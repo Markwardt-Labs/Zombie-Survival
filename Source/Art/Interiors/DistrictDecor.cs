@@ -317,7 +317,7 @@ internal static partial class DistrictDecor
             c.Rect(x, 26, 1, 12, InteriorPalette.Enamel.Deep);
         }
 
-        for (int x = 0; x < 76; x += 25)
+        for (int x = 0; x < 75; x += 25)
         {
             c.Rect(x + 10, 31, 6, 1, InteriorPalette.Steel.Light);
         }
@@ -422,8 +422,8 @@ internal static partial class DistrictDecor
         c.Rect(26, 9, 36, 1, blanket.Hi);
         c.Part(6, 5, 14, 5, InteriorPalette.Hex(0xf0f0ea));
         c.Rect(4, 16, 60, 2, InteriorPalette.Steel.Mid);
-        c.Rect(4, 16, 4, 12, InteriorPalette.Steel.Dark);
-        c.Rect(58, 16, 4, 12, InteriorPalette.Steel.Dark);
+        c.Rect(7, 16, 4, 15, InteriorPalette.Steel.Dark);
+        c.Rect(55, 16, 4, 15, InteriorPalette.Steel.Dark);
         c.Part(63, 10, 4, 18, InteriorPalette.Steel);
         Wheel(c, 6, 30, 7);
         Wheel(c, 54, 30, 7);

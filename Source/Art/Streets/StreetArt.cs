@@ -135,6 +135,13 @@ public static class StreetArt
         }
     }
 
+    /// <summary>Flat marks on the ground and things that run off the top of their sprite (a pillar or cable reaching the ceiling, smoke), which keep no closing outline at the sprite edge.</summary>
+    private static readonly HashSet<string> openEdged = ["puddle", "blood_pool", "drag_blood", "skid_marks", "manhole", "leaf_drift", "paper_litter", "rubble_scatter", "flood_water", "smoke_plume", "flare_plume", "tunnel_pillar", "hanging_cables", "roof_cables"];
+
+    /// <summary>Returns whether a prop closes its outline along the left, right and top edge of its sprite.</summary>
+    public static bool ClosesEdges(string propId)
+        => !openEdged.Contains(propId);
+
     /// <summary>The ids of the vehicles, which get many looks (paints and doors) because they are big and common.</summary>
     private static readonly HashSet<string> vehicles = ["car_sedan", "car_wreck", "car_van", "truck", "burned_car", "taxi", "police_car", "ambulance", "mail_truck", "ice_cream_truck", "overturned_car", "tow_truck", "pickup", "motorcycle", "bicycle", "bike_wreck", "scooter", "city_bus", "delivery_van", "burned_food_truck", "rv_camper", "scout_car", "dump_truck", "limo_wreck", "trailered_boat", "fire_engine", "school_bus", "box_truck", "tram_car", "ambulance_boxy", "paramedic_suv", "police_cruiser_suv", "police_van", "stake_pickup", "tractor", "golf_cart", "flatbed_tow", "cement_mixer", "armored_carrier", "family_minivan", "station_wagon", "hearse", "shuttle_minibus", "reefer_truck", "street_sweeper", "camper_pickup"];
 
@@ -171,6 +178,10 @@ public static class StreetArt
         if (painters.TryGetValue(propId, out Action<PixelCanvas, RandomNumberGenerator, int>? painter))
         {
             painter(canvas, random, seed);
+            if (!openEdged.Contains(propId))
+            {
+                StreetPaint.SealBorder(canvas);
+            }
         }
         else
         {

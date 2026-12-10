@@ -57,35 +57,41 @@ internal static class StreetEighthNature
     public static void MapleTree(PixelCanvas c, RandomNumberGenerator r, int s)
     {
         int gy = Ground(c);
-        StreetRamp leaf = s == 2 ? StreetRamp.Hex(0xb8602a) : Foliage(s);
-        Trunk(c, 35, gy, 6, 40, StreetPalette.Bark);
-        c.Line(38, gy - 36, 20, gy - 54, StreetPalette.Bark.Mid, 2);
-        c.Line(38, gy - 36, 58, gy - 56, StreetPalette.Bark.Mid, 2);
+        StreetRamp leaf = s switch { 2 => StreetRamp.Hex(0xb8602a), 5 => StreetRamp.Hex(0x7a9a3a), _ => Foliage(s) };
+        StreetFoliage.Trunk(c, r, 35, gy, 7, 40, StreetPalette.Bark);
+        StreetFoliage.Bough(c, r, 37, gy - 34, 19, gy - 56, 3, StreetPalette.Bark);
+        StreetFoliage.Bough(c, r, 40, gy - 36, 58, gy - 58, 3, StreetPalette.Bark);
+        StreetFoliage.Bough(c, r, 38, gy - 38, 39, gy - 70, 3, StreetPalette.Bark);
         if (s is 3 or 4)
         {
-            Boughs(c, 38, gy - 38, 26);
-        }
-
-        if (s == 5)
-        {
-            leaf = StreetRamp.Hex(0x7a9a3a);
+            StreetFoliage.Bough(c, r, 36, gy - 30, 10, gy - 42, 2, StreetPalette.Bark);
+            StreetFoliage.Bough(c, r, 41, gy - 30, 66, gy - 44, 2, StreetPalette.Bark);
+            StreetFoliage.Bough(c, r, 20, gy - 54, 16, gy - 76, 2, StreetPalette.Bark);
+            StreetFoliage.Bough(c, r, 57, gy - 56, 62, gy - 78, 2, StreetPalette.Bark);
         }
 
         (int, int, int, int)[] crown = s switch
         {
             3 => [],
-            // Half dead: a few clumps left at the ends of the bare boughs.
-            4 => [(13, 40, 9, 7), (62, 37, 10, 8), (27, 28, 9, 7), (22, 50, 8, 5)],
-            _ => [(38, 24, 26, 18), (20, 40, 18, 14), (58, 40, 18, 14), (38, 50, 22, 12), (38, 12, 14, 10)],
+            4 => [],
+            _ => [(38, 22, 19, 15), (22, 34, 17, 14), (55, 33, 17, 14), (16, 48, 12, 10), (60, 47, 12, 10), (38, 38, 20, 15), (31, 52, 12, 8), (49, 52, 11, 8), (39, 12, 12, 9)],
         };
-        foreach ((int x, int y, int rx, int ry) in crown)
-        {
-            StreetPaint.Puff(c, x, y, rx, ry, leaf);
-        }
+        StreetFoliage.Crown(c, r, crown, leaf);
 
-        for (int i = 0; i < 10 && s != 3; i++)
+        // Half dead: loose sprays of withered leaves still clinging round some bough ends, the sky showing through.
+        if (s == 4)
         {
-            c.Set(r.RandiRange(14, 62), r.RandiRange(s == 4 ? 40 : 8, 56), leaf.Glint);
+            StreetRamp dry = StreetRamp.Hex(0xa8742e);
+            foreach ((int x, int y) in new[] { (13, 40), (62, 38), (27, 24), (20, 51) })
+            {
+                for (int i = 0; i < 26; i++)
+                {
+                    float angle = r.Randf() * MathF.Tau;
+                    float reach = r.Randf();
+                    Color tone = i % 5 == 0 ? dry.Light : i % 2 == 0 ? dry.Mid : dry.Dark;
+                    StreetFoliage.Leaf(c, r, x + (int)MathF.Round(MathF.Cos(angle) * reach * 9f), y + (int)MathF.Round(MathF.Sin(angle) * reach * 7f), tone);
+                }
+            }
         }
 
         c.Outline(StreetPalette.OutlineLeaf);
@@ -94,18 +100,40 @@ internal static class StreetEighthNature
     public static void PinePair(PixelCanvas c, RandomNumberGenerator r, int s)
     {
         int gy = Ground(c);
-        StreetRamp needle = s == 2 ? StreetRamp.Hex(0x3a5a4a) : StreetRamp.Hex(0x2e5a38);
-        foreach ((int cx, int top, int w) in new[] { (18, 6, 34), (44, 22, 26) })
+        StreetRamp needle = s == 2 ? StreetRamp.Hex(0x3a5a4a) : s == 1 ? StreetRamp.Hex(0x3c5c30) : StreetRamp.Hex(0x2e5a38);
+        foreach ((int cx, int top, int w) in new[] { (19, 3, 34), (43, 21, 28) })
         {
-            c.Rect(cx - 2, gy - 14, 4, 14, StreetPalette.Bark.Dark);
-            for (int tier = 0; tier < 5; tier++)
+            StreetPaint.Cyl(c, cx - 2, gy - 16, 5, 17, StreetPalette.Bark);
+            int tiers = 6;
+            int step = (gy - 14 - top) / tiers;
+
+            // From the foot upward, so every tier lies over the one below it.
+            for (int tier = tiers - 1; tier >= 0; tier--)
             {
-                int y = top + (tier * ((gy - 14 - top) / 5));
-                int tw = (w / 2) - 2 + (tier * ((w / 2) / 4));
-                c.Polygon([new(cx, y), new(cx + tw, y + 16), new(cx - tw, y + 16)], tier % 2 == 0 ? needle.Mid : needle.Dark);
-                c.Line(cx - tw + 2, y + 15, cx + tw - 2, y + 15, needle.Deep, 1);
-                c.Set(cx - (tw / 3), y + 8, needle.Light);
+                int y = top + (tier * step);
+                int tw = 4 + (tier * ((w / 2) - 5) / (tiers - 1));
+                int drop = step + 5;
+                for (int dx = -tw; dx <= tw; dx++)
+                {
+                    float edge = Math.Abs(dx) / (float)tw;
+                    int from = y + (int)(edge * (drop - 5));
+                    int to = y + (int)(edge * 3f) + drop - 3 + r.RandiRange(-1, 2);
+                    Color tone = dx < -(tw / 4) ? needle.Mid : dx < tw / 3 ? needle.Dark : needle.Deep.Mixed(needle.Dark, 0.5f);
+                    c.Rect(cx + dx, from, 1, Math.Max(2, to - from), tone);
+                    c.Put(cx + dx, to - 1, needle.Deep);
+                    if (dx % 3 == 0)
+                    {
+                        c.Rect(cx + dx, from + 1, 1, 3, dx < 0 ? needle.Light : needle.Mid);
+                    }
+                }
+
+                for (int i = 0; i < tw / 2; i++)
+                {
+                    c.Rect(cx - r.RandiRange(1, tw - 1), y + r.RandiRange(3, drop - 2), 2, 1, needle.Light);
+                }
             }
+
+            c.Rect(cx, top - 2, 1, 4, needle.Mid);
         }
 
         c.Outline(StreetPalette.OutlineLeaf);
@@ -157,23 +185,32 @@ internal static class StreetEighthNature
             // A dead bush is a tangle of twigs, not a smooth brown mound.
             foreach ((int dx, int dy) in new[] { (-17, -9), (-13, -17), (-7, -21), (0, -23), (6, -19), (13, -18), (17, -8) })
             {
-                c.Line(20, gy, 20 + dx, gy + dy, StreetPalette.Bark.Mid, 1);
-                c.Line(20 + (dx / 2), gy + (dy / 2), 20 + (dx / 2) + (dx > 0 ? 5 : -5), gy + (dy / 2) - 4, StreetPalette.Bark.Dark, 1);
+                StreetFoliage.Bough(c, r, 20, gy, 20 + dx, gy + dy, 2, StreetPalette.BarkDead);
             }
         }
         else
         {
-            StreetPaint.Puff(c, 20, gy - 12, 19, 11, s == 4 ? StreetRamp.Hex(0x7a7a34) : StreetPalette.Leaf);
+            StreetRamp leaf = s == 4 ? StreetRamp.Hex(0x7a7a34) : s == 1 ? StreetRamp.Hex(0x557a38) : StreetPalette.Leaf;
+            c.Line(14, gy, 11, gy - 6, StreetPalette.Bark.Dark, 1);
+            c.Line(20, gy, 21, gy - 7, StreetPalette.Bark.Dark, 1);
+            c.Line(26, gy, 29, gy - 6, StreetPalette.Bark.Dark, 1);
+            StreetFoliage.Crown(c, r, [(20, gy - 14, 10, 8), (11, gy - 10, 8, 7), (29, gy - 10, 8, 7), (15, gy - 6, 8, 5), (26, gy - 6, 8, 5)], leaf);
         }
 
         Color[] blooms = [StreetPalette.Hex(0xe85a8a), StreetPalette.Hex(0xf0e0e8), StreetPalette.Hex(0xe8c040), StreetPalette.Hex(0xb04ad0)];
         Color bloom = s == 5 ? StreetPalette.Hex(0xc02a40) : blooms[(s + 1) % blooms.Length];
-        for (int i = 0; i < (s == 3 ? 0 : 14); i++)
+        for (int i = 0; i < (s == 3 ? 0 : 11); i++)
         {
-            int x = r.RandiRange(5, 34);
-            int y = gy - r.RandiRange(6, 20);
-            c.Rect(x, y, 2, 2, bloom);
-            c.Set(x, y, bloom.Lightened(0.3f));
+            int x = r.RandiRange(5, 33);
+            int y = gy - r.RandiRange(7, 20);
+            if (c.Get(x, y).A < 0.5f)
+            {
+                continue;
+            }
+
+            c.Rect(x - 1, y, 3, 1, bloom);
+            c.Rect(x, y - 1, 1, 3, bloom);
+            c.Set(x, y, bloom.Lightened(0.35f));
         }
 
         c.Outline(StreetPalette.OutlineLeaf);
@@ -215,21 +252,46 @@ internal static class StreetEighthNature
     {
         int gy = Ground(c);
         StreetRamp leaf = StreetRamp.Hex(s switch { 2 => 0x8a8a44, 3 => 0x7a6a4a, 4 => 0xb89a40, 5 => 0x3e6a44, _ => 0x6a8a48 });
-        Trunk(c, 38, gy, 8, 44, StreetPalette.Bark);
-        if (s == 3)
+        bool dead = s == 3;
+
+        // The strands behind the trunk are the darkest.
+        for (int x = 20; x < 66 && !dead; x += 4)
         {
-            Boughs(c, 42, gy - 40, 28);
+            StreetFoliage.Strand(c, r, x + r.RandiRange(-1, 1), 24, 30 + r.RandiRange(0, 22), (x - 42) / 8, leaf, leaf.Deep.Mixed(leaf.Dark, 0.6f), true);
+        }
+
+        StreetFoliage.Trunk(c, r, 38, gy, 9, 46, StreetPalette.Bark);
+        StreetFoliage.Bough(c, r, 41, gy - 42, 22, 26, 3, StreetPalette.Bark);
+        StreetFoliage.Bough(c, r, 44, gy - 42, 63, 24, 3, StreetPalette.Bark);
+        StreetFoliage.Bough(c, r, 42, gy - 44, 43, 12, 3, StreetPalette.Bark);
+        if (dead)
+        {
+            StreetFoliage.Bough(c, r, 22, 28, 18, 21, 2, StreetPalette.Bark);
+            StreetFoliage.Bough(c, r, 63, 26, 66, 19, 2, StreetPalette.Bark);
+            // Bare withes still hang from the boughs, unevenly and of every length.
+            foreach ((int x, int y) in new[] { (17, 23), (21, 27), (25, 28), (31, 31), (37, 36), (43, 14), (48, 32), (55, 30), (60, 27), (64, 24), (67, 22) })
+            {
+                StreetFoliage.Strand(c, r, x, y, 8 + r.RandiRange(0, 30), (x - 42) / 12, leaf, x % 2 == 0 ? StreetPalette.Bark.Dark : StreetPalette.BarkDead.Mid, false);
+            }
         }
         else
         {
-            StreetPaint.Puff(c, 42, 20, 30, 16, leaf);
-        }
+            StreetFoliage.Crown(c, r, [(42, 14, 18, 11), (27, 21, 13, 10), (56, 21, 13, 10), (42, 24, 20, 10)], leaf);
 
-        for (int x = 14; x < 72; x += s == 3 ? 7 : 3)
-        {
-            int len = 26 + r.RandiRange(0, 24);
-            c.Rect(x, 24, s == 3 ? 1 : 2, len, (x / 3) % 2 == 0 ? leaf.Mid : leaf.Dark);
-            c.Set(x, 24 + len - 1, leaf.Light);
+            // Strands over the crown's edge, in clumps with sky between them, longest at the sides.
+            for (int x = 15; x <= 69; x += 3)
+            {
+                if (r.Randf() < 0.14f && x is > 20 and < 64)
+                {
+                    continue;
+                }
+
+                int far = Math.Abs(x - 42);
+                int top = 18 + (far / 4) + r.RandiRange(0, 8);
+                int length = 18 + (far / 2) + r.RandiRange(0, 18);
+                Color tone = x < 32 ? (x % 2 == 0 ? leaf.Light : leaf.Mid) : x < 54 ? (x % 2 == 0 ? leaf.Mid : leaf.Dark) : leaf.Dark;
+                StreetFoliage.Strand(c, r, x, top, Math.Min(length, gy - 8 - top), (x - 42) / 14, leaf, tone, true);
+            }
         }
 
         c.Outline(StreetPalette.OutlineLeaf);
@@ -252,9 +314,9 @@ internal static class StreetEighthNature
             c.Rect(x, gy - 26, 1, 16, white.Mid);
         }
 
-        c.Polygon([new(2, gy - 48), new(40, gy - 68), new(78, gy - 48)], StreetPalette.Hex(s == 2 ? 0x7a3a2a : 0x4a5a6a));
-        c.Polygon([new(10, gy - 50), new(40, gy - 64), new(70, gy - 50)], StreetPalette.Hex(s == 2 ? 0x9a4a38 : 0x6a7a8a));
-        c.Rect(39, gy - 70, 2, 5, white.Mid);
+        c.Polygon([new(2, gy - 48), new(40, gy - 66), new(78, gy - 48)], StreetPalette.Hex(s == 2 ? 0x7a3a2a : 0x4a5a6a));
+        c.Polygon([new(10, gy - 50), new(40, gy - 62), new(70, gy - 50)], StreetPalette.Hex(s == 2 ? 0x9a4a38 : 0x6a7a8a));
+        c.Rect(39, gy - 68, 2, 4, white.Mid);
         c.Outline(StreetPalette.Outline);
     }
 
@@ -318,6 +380,8 @@ internal static class StreetEighthNature
 
             c.Rect(x - 4, gy - 8, 5, 2, StreetPalette.WoodGrey.Mid);
             c.Rect(x + 21, gy - 8, 5, 2, StreetPalette.WoodGrey.Mid);
+            c.Rect(x - 2, gy - 6, 1, 6, StreetPalette.WoodGrey.Dark);
+            c.Rect(x + 23, gy - 6, 1, 6, StreetPalette.WoodGrey.Dark);
         }
 
         c.Outline(StreetPalette.Outline);
@@ -507,16 +571,16 @@ internal static class StreetEighthNature
         c.Rect(2, gy - 20, 60, 3, StreetPalette.Iron.Mid);
         c.Rect(2, gy - 38, 3, 38, StreetPalette.Iron.Dark);
         c.Rect(c.Width - 6, gy - 38, 3, 38, StreetPalette.Iron.Dark);
-        c.Rect(2, gy - 40, 60, 3, StreetPalette.Iron.Mid);
+        c.Rect(2, gy - 38, 60, 2, StreetPalette.Iron.Mid);
         Color[] colors = [StreetPalette.Hex(0x2a6aa0), StreetPalette.Hex(0xc0463a), StreetPalette.Hex(0xd0a020), StreetPalette.Hex(0x3a7a4a)];
         for (int row = 0; row < 2; row++)
         {
             for (int i = 0; i < 4; i++)
             {
                 StreetRamp drum = StreetRamp.Of(colors[(s + i + row) % colors.Length]);
-                StreetPaint.Cyl(c, 7 + (i * 13), gy - 20 - (row * 18), 11, 17, drum);
-                c.Rect(7 + (i * 13), gy - 14 - (row * 18), 11, 1, drum.Dark);
-                c.Rect(7 + (i * 13), gy - 8 - (row * 18), 11, 1, drum.Dark);
+                StreetPaint.Cyl(c, 7 + (i * 13), gy - 19 - (row * 18), 11, 17, drum);
+                c.Rect(7 + (i * 13), gy - 13 - (row * 18), 11, 1, drum.Dark);
+                c.Rect(7 + (i * 13), gy - 7 - (row * 18), 11, 1, drum.Dark);
             }
         }
 
@@ -570,13 +634,13 @@ internal static class StreetEighthNature
         StreetPaint.Cyl(c, 7, gy - 60, 4, 54, iron);
         c.Rect(5, gy - 24, 8, 2, iron.Light);
         c.Rect(5, gy - 40, 8, 2, iron.Light);
-        c.Line(9, gy - 60, 1, gy - 68, iron.Mid, 1);
-        c.Line(9, gy - 60, 17, gy - 68, iron.Mid, 1);
+        c.Line(9, gy - 60, 3, gy - 68, iron.Mid, 1);
+        c.Line(9, gy - 60, 14, gy - 68, iron.Mid, 1);
         for (int i = 0; i < 2; i++)
         {
-            int x = i == 0 ? 0 : 14;
-            c.Rect(x, gy - 78, 4, 10, StreetPalette.Hex(0xc8b878).WithAlpha(0.9f));
-            c.Rect(x - 1, gy - 80, 6, 2, iron.Mid);
+            int x = i == 0 ? 2 : 13;
+            c.Rect(x, gy - 78, 3, 10, StreetPalette.Hex(0xc8b878).WithAlpha(0.9f));
+            c.Rect(x - 1, gy - 80, 5, 2, iron.Mid);
         }
 
         c.Rect(7, gy - 84, 4, 24, iron.Mid);

@@ -219,7 +219,7 @@ internal sealed partial class FigureRenderer
 
     public FigureBuffer Render(FigurePose pose, FigurePose? previous = null)
     {
-        FigureBuffer b = new(64, 64) { Skin = zombie ? null : skin };
+        FigureBuffer b = new(64, 64, FigureSheet.SideMargin, FigureSheet.TopMargin) { Skin = zombie ? null : skin };
         FigureLayout l = Layout(pose);
         bool holding = weapon != FigureWeapon.None;
         bool free = holding && pose.WeaponPos is not null;

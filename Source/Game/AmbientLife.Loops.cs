@@ -52,6 +52,10 @@ internal sealed partial class LoopNode : Sprite2D
 
     private int shown = -1;
 
+    private readonly PointLight2D? light;
+
+    private readonly float lightEnergy;
+
     /// <summary>Gets the planned loop this node shows.</summary>
     public AmbientLoop Loop => loop;
 
@@ -75,6 +79,14 @@ internal sealed partial class LoopNode : Sprite2D
         if (AmbientLoops.Glows(loop.Kind))
         {
             LightMask = 2;
+        }
+
+        // A flame or a lit lantern lights what is around it; hidden with the sprite, so it costs nothing off screen.
+        if (PropFires.OfLoop(loop.Kind) is { } glow)
+        {
+            lightEnergy = glow.Energy;
+            light = new PointLight2D { Texture = LightTextures.Radial, TextureScale = glow.Radius / 64f, Color = new Color(1f, 0.66f, 0.34f), Position = frames[0].GetSize() / 2f };
+            AddChild(light);
         }
 
         Visible = false;
@@ -110,6 +122,12 @@ internal sealed partial class LoopNode : Sprite2D
         {
             shown = frame;
             Texture = frames[frame];
+        }
+
+        if (light != null)
+        {
+            float flicker = GameSettings.Current.ReduceFlashing ? 0f : (0.1f * MathF.Sin((time * 13f) + loop.Seed)) + (0.06f * MathF.Sin((time * 31f) + (loop.Seed * 2)));
+            light.Energy = lightEnergy * (0.3f + (0.7f * night)) * (1f + flicker);
         }
 
         if (AmbientLoops.Glows(loop.Kind))

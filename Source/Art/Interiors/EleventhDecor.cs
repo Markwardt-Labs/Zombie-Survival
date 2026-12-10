@@ -61,11 +61,11 @@ internal static class EleventhDecor
     public static void HallTree(PixelCanvas c, RandomNumberGenerator r)
     {
         InteriorMat wood = InteriorPalette.WoodMat(r);
-        c.Part(9, 6, 4, 48, wood);
+        c.Part(9, 4, 4, 50, wood);
         c.Part(3, 48, 16, 5, wood);
         c.Part(5, 2, 12, 3, wood);
-        c.Rect(2, 12, 6, 2, wood.Mid);
-        c.Rect(14, 12, 6, 2, wood.Mid);
+        c.Rect(2, 12, 7, 2, wood.Mid);
+        c.Rect(13, 12, 7, 2, wood.Mid);
         c.Polygon([new(3, 14), new(8, 14), new(8, 34), new(4, 34)], Pick(r, 0x4a5a3a, 0x6a3a2a, 0x3a3a4a));
         c.Rect(14, 14, 6, 14, Pick(r, 0x8a7a5a, 0x5a4a6a));
         c.Rect(4, 0, 6, 3, Pick(r, 0x3a3a3a, 0x5a3a24));
@@ -233,9 +233,9 @@ internal static class EleventhDecor
         }
 
         c.Rect(15, 1, 3, 6, Hex(0xf0ead0));
-        c.Rect(16, 0, 1, 2, Hex(0xf0b030));
+        c.Rect(16, 0, 1, 2, Hex(0x2a2430));
         c.Rect(27, 3, 3, 4, Hex(0xf0ead0));
-        c.Rect(28, 2, 1, 2, Hex(0xf0b030));
+        c.Rect(28, 2, 1, 2, Hex(0x2a2430));
         c.Dust(0, 0, 38, 34, r, 0.15f);
     }
 
@@ -347,7 +347,7 @@ internal static class EleventhDecor
         }
 
         c.Ellipse(9, 5, 8, 3, InteriorPalette.DarkSteel.Dark);
-        c.Line(22, 9, 26, 12, rope, 2);
+        c.Line(22, 9, 24, 12, rope, 2);
         c.Rect(2, 12, 22, 1, InteriorPalette.DarkSteel.Dark);
         c.Dust(0, 0, 26, 14, r, 0.2f);
     }
@@ -476,7 +476,7 @@ internal static class EleventhDecor
         Color dried = Hex(0x5a2a22);
         for (int i = 0; i < 4; i++)
         {
-            int x = 3 + (i * 7) + (int)(r.Randi() % 3);
+            int x = 2 + (i * 7) + (int)(r.Randi() % 3);
             int y = 3 + (int)(r.Randi() % 8);
             c.Rect(x, y + 5, 5, 5, dried.WithAlpha(0.8f));
             for (int f = 0; f < 4; f++)
@@ -485,7 +485,7 @@ internal static class EleventhDecor
             }
 
             c.Rect(x - 1, y + 7, 2, 2, dried.WithAlpha(0.7f));
-            c.Line(x + 2, y + 10, x + 3, y + 18 - (int)(r.Randi() % 4), dried.WithAlpha(0.5f), 1);
+            c.Line(x + 2, y + 10, x + 3, Math.Min(c.Height - 1, y + 18 - (int)(r.Randi() % 4)), dried.WithAlpha(0.5f), 1);
         }
     }
 }

@@ -13,6 +13,13 @@ public sealed partial class ContractBoardView : Node2D
 
     private string shownWanted = string.Empty;
 
+    private Sprite2D? slips;
+
+    private int shownOpen = -1;
+
+    /// <summary>Gets how many paper slips of open jobs hang over the board.</summary>
+    public int SlipCount => Math.Max(0, shownOpen);
+
     public ContractBoardView()
     {
         Texture2D texture = ContractArt.Board().ToTexture();
@@ -27,6 +34,27 @@ public sealed partial class ContractBoardView : Node2D
 
     /// <summary>Gets how many cards of wanted goods hang beside the board.</summary>
     public int WantedCount => wanted.Count;
+
+    /// <summary>Hangs a slip over the board for each job still open, up to three; every machine mirrors the board.</summary>
+    public void ShowOpen(int open)
+    {
+        int count = Math.Clamp(open, 0, ContractRules.MaxActive);
+        if (count == shownOpen)
+        {
+            return;
+        }
+
+        shownOpen = count;
+        if (slips == null)
+        {
+            slips = new Sprite2D { Centered = false };
+            AddChild(slips);
+        }
+
+        Texture2D texture = ContractArt.SlipLine(count).ToTexture();
+        slips.Texture = texture;
+        slips.Position = new Vector2(-(texture.GetWidth() / 2), sprite.Position.Y - texture.GetHeight() + 2f);
+    }
 
     /// <summary>Pins a note of the goods each taken job asks for over the lower half of the board.</summary>
     public void ShowWanted(IReadOnlyList<(string Item, int Count)> goods)

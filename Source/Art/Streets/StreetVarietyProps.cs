@@ -178,7 +178,7 @@ internal static class StreetVarietyProps
         c.Rect(3, 11, 36, 3, StreetPalette.Hex(0x3a2a22));
         for (int x = 4; x < 38; x += 3)
         {
-            int h = r.RandiRange(4, 9);
+            int h = r.RandiRange(4, 7);
             c.Rect(x, 11 - h, 1, h, dead ? StreetPalette.Hex(0x6a5a38) : StreetPalette.Leaf.Mid);
             c.Rect(x - 1, 11 - (h / 2), 1, 1, dead ? StreetPalette.Hex(0x5a4a30) : StreetPalette.Leaf.Light);
             Color bloom = dead ? StreetPalette.Hex(0x7a6a48) : flowerColors[r.RandiRange(0, flowerColors.Length - 1)];
@@ -481,16 +481,16 @@ internal static class StreetVarietyProps
         StreetRamp bag = StreetRamp.Hex(0x9a8a62);
         StreetRamp alt = StreetRamp.Hex(0x86866a);
         StreetPaint.Slab(c, 38, 11, 6, 6, StreetPalette.IronDark);
-        StreetPaint.HCyl(c, 40, 13, 34, 4, StreetPalette.Iron);
+        StreetPaint.HCyl(c, 40, 13, 33, 4, StreetPalette.Iron);
         c.Rect(30, 19, 10, 3, StreetPalette.Iron.Dark);
         c.Line(34, 19, 30, gy - 12, StreetPalette.Iron.Mid, 1);
         c.Line(38, 19, 42, gy - 12, StreetPalette.Iron.Mid, 1);
         for (int row = 0; row < 4; row++)
         {
-            int count = row < 2 ? 6 : 5;
+            int count = (row < 2 ? 6 : 5) - (row % 2);
             for (int i = 0; i < count; i++)
             {
-                int x = 2 + (row % 2 * 6) + (i * 12);
+                int x = 1 + (row % 2 * 6) + (i * 12);
                 int y = gy - 9 - (row * 8);
                 StreetRamp tone = r.Randf() < 0.3f ? alt : bag;
                 StreetPaint.Slab(c, x, y, 12, 9, tone);
@@ -721,6 +721,7 @@ internal static class StreetVarietyProps
         {
             int w = r.RandiRange(12, 17);
             int h = r.RandiRange(11, 18);
+            w = Math.Min(w, c.Width - 1 - x);
             StreetRamp tone = StreetRamp.Of(cases[(seed + index) % cases.Length]);
             if (index == 2)
             {

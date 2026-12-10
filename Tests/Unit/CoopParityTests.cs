@@ -21,7 +21,7 @@ public class CoopParityTests(Node testScene) : TestClass(testScene)
     [Test]
     public void OnlyTheConditionTellsTravelAndTheBatteryFlagRidesAlong()
     {
-        FigureTell everything = (FigureTell)uint.MaxValue & ~(FigureTell)(1u << 31);
+        FigureTell everything = (FigureTell)ulong.MaxValue & ~FigureTell.Burning;
         FigureTell received = FigureTellRules.FromWire(FigureTellRules.ToWire(everything, false));
         received.ShouldBe(FigureTellRules.WireMask);
         received.HasFlag(FigureTell.Doubt).ShouldBeFalse();

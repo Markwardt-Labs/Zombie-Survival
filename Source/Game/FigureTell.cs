@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 /// <summary>The states of a figure that show on its body: the short conditions of a player, the weather it is dressed for and what is going on in a zombie's head. Each one has a pose, a tint, a prop on the body or a few physical particles in <see cref="FigureTells"/>.</summary>
 [Flags]
-public enum FigureTell : uint
+public enum FigureTell : ulong
 {
     /// <summary>Nothing shows.</summary>
     None = 0,
@@ -102,4 +102,25 @@ public enum FigureTell : uint
 
     /// <summary>Flames lick up the figure and a thin smoke rises off it.</summary>
     Burning = 1u << 31,
+
+    /// <summary>A bright sweat band tied round the forehead: food, drink or a drill has breath coming back faster.</summary>
+    Rested = 1ul << 32,
+
+    /// <summary>A keepsake on a cord over the chest and a braced stance: calm nerves or a blessing.</summary>
+    Steady = 1ul << 33,
+
+    /// <summary>A rain poncho from the bag thrown over the clothes, hood up.</summary>
+    Poncho = 1ul << 34,
+
+    /// <summary>An umbrella from the bag held up against the rain.</summary>
+    Umbrella = 1ul << 35,
+
+    /// <summary>The winter coat from the bag pulled on in a cold snap.</summary>
+    Greatcoat = 1ul << 36,
+
+    /// <summary>A canteen from the bag slung at the hip in the heat.</summary>
+    Canteen = 1ul << 37,
+
+    /// <summary>A thermos from the bag at the hip in the cold, steaming.</summary>
+    Flask = 1ul << 38,
 }

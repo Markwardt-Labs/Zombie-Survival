@@ -327,7 +327,7 @@ internal static class SurfaceDecor
     {
         for (int i = 0; i < 12; i++)
         {
-            int x = r.RandiRange(0, 25);
+            int x = r.RandiRange(0, 24);
             int y = r.RandiRange(0, 6);
             int s = r.RandiRange(1, 3);
             Color rock = InteriorPalette.Hex(0x7a766c).Shadowed(r.RandfRange(0f, 0.35f));
@@ -428,7 +428,7 @@ internal static class SurfaceDecor
         for (int i = 0; i < 5; i++)
         {
             Color cloth = InteriorPalette.Pick(r, InteriorPalette.FabricColors);
-            int x = 1 + (i * 4) + r.RandiRange(-1, 1);
+            int x = Math.Min(1 + (i * 4) + r.RandiRange(-1, 1), c.Width - 9);
             int y = r.RandiRange(1, 5);
             c.Ellipse(x, y, 9, 6, cloth);
             c.Rect(x + 2, y + 1, 4, 1, cloth.Highlighted(0.3f));

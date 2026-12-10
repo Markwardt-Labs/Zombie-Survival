@@ -1,9 +1,19 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>All animation frames of one figure, drawn facing right in 64 by 64 cells.</summary>
+/// <summary>All animation frames of one figure, drawn facing right: a 64 by 64 body cell with margins for swung weapons.</summary>
 public sealed class FigureSheet
 {
-    public static readonly Vector2 Feet = new(32, 61);
+    /// <summary>The margin kept on each side of the body cell.</summary>
+    public static readonly int SideMargin = 12;
+
+    /// <summary>The margin kept above the body cell.</summary>
+    public static readonly int TopMargin = 14;
+
+    /// <summary>The size of every frame, margins included.</summary>
+    public static readonly Vector2I FrameSize = new(64 + (SideMargin * 2), 64 + TopMargin);
+
+    /// <summary>The point of a frame where the figure stands.</summary>
+    public static readonly Vector2 Feet = new(32 + SideMargin, 61 + TopMargin);
 
     private FigureSheet(Texture2D[] idle, Texture2D[] walk, Texture2D[] attack, Texture2D[] hurt, Texture2D[] die, Texture2D[] sprint, Texture2D[] search)
     {

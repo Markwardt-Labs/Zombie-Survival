@@ -83,12 +83,12 @@ public partial class AutoPilot
     private void ClipSheets()
     {
         int scale = 2;
-        int cell = 64 * scale;
+        Vector2I cell = FigureSheet.FrameSize * scale;
         int perSheet = 7;
         for (int sheetIndex = 0; sheetIndex * perSheet < bossKinds.Length; sheetIndex++)
         {
             ZombieKind[] kinds = [.. bossKinds.Skip(sheetIndex * perSheet).Take(perSheet)];
-            Image sheet = Image.CreateEmpty(8 * cell, kinds.Length * cell, false, Image.Format.Rgba8);
+            Image sheet = Image.CreateEmpty(8 * cell.X, kinds.Length * cell.Y, false, Image.Format.Rgba8);
             sheet.Fill(new Color(0.45f, 0.5f, 0.55f));
             for (int row = 0; row < kinds.Length; row++)
             {
@@ -96,7 +96,7 @@ public partial class AutoPilot
                 Texture2D[] clips = [f.Idle[0], f.Walk[f.Walk.Length / 2], f.Sprint[f.Sprint.Length / 2], f.Attack[1], f.Attack[Math.Min(f.HitFrame, f.Attack.Length - 1)], f.Hurt[0], f.Die[f.Die.Length / 2], f.Die[^1]];
                 for (int column = 0; column < clips.Length; column++)
                 {
-                    Paste(sheet, clips[column], scale, column * cell, row * cell);
+                    Paste(sheet, clips[column], scale, column * cell.X, row * cell.Y);
                 }
             }
 

@@ -4,7 +4,7 @@ A contract board offers three jobs a day for reputation, materials, ammo and med
 
 ## Boards
 
-A board hangs on the back wall of the base building's first room once a Radio Room or Watch Post is built, and on about half of the safehouses (seeded). `ContractBoards.FindX` picks a wall spot that can be stood on, away from doors and furniture. E at the board opens the panel (`GameHud.Contracts.cs`, a `ModalPanel`). The board refreshes every in-game day (720 s); jobs not taken vanish, taken jobs stay. Up to three pay crates stand at the foot of the board, one for each of the last jobs handed in (`ContractRules.PayoutCrates` from the mirrored `ContractState.Completed`). Up to two notes are pinned to the board for the taken jobs that ask for goods (`ContractBoardView.ShowWanted`).
+A board hangs on the back wall of the base building's first room once a Radio Room or Watch Post is built, and on about half of the safehouses (seeded). `ContractBoards.FindX` picks a wall spot that can be stood on, away from doors and furniture. E at the board opens the panel (`GameHud.Contracts.cs`, a `ModalPanel`). The board refreshes every in-game day (720 s); jobs not taken vanish, taken jobs stay. Up to three pay crates stand at the foot of the board, one for each of the last jobs handed in (`ContractRules.PayoutCrates` from the mirrored `ContractState.Completed`). Up to two notes are pinned to the board for the taken jobs that ask for goods (`ContractBoardView.ShowWanted`). A cord over the board holds a paper slip for each job still open and a bare peg for each of the others (`ContractBoardView.ShowOpen`).
 
 ## Jobs
 

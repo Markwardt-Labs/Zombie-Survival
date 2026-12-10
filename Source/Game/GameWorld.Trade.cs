@@ -152,6 +152,11 @@ public partial class GameWorld
         {
             HostEndVisit();
         }
+        else if (!trader.Closing && trader.Left <= TradeRules.ClosingSeconds)
+        {
+            trader.Closing = true;
+            BroadcastTrader();
+        }
     }
 
     // Starts a visit in the street of a random player standing in one, or in the given zone at the given x. Without a street occupied the host looks again soon.

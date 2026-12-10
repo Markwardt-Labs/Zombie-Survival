@@ -315,7 +315,7 @@ internal static class StreetDistricts
         {
             int x = random.RandiRange(4, w - 10);
             int y = gy - random.RandiRange(4, 12);
-            StreetPaint.Stroke(c, x, y, x + random.RandiRange(-9, 9), y - random.RandiRange(0, 5), 2, bone);
+            StreetPaint.Stroke(c, x, y, Math.Clamp(x + random.RandiRange(-9, 9), 2, w - 3), y - random.RandiRange(0, 5), 2, bone);
         }
 
         StreetPaint.Disc(c, w / 2 - 5, gy - 16, 11, 10, bone);

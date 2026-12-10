@@ -368,7 +368,7 @@ internal static class EighthDecor
         c.Rect(4, 8, 3, 28, InteriorPalette.Steel.Mid);
         c.Part(0, 4, 18, 8, InteriorPalette.Plastic);
         c.Rect(3, 6, 10, 4, Hex(0x2a9a6a));
-        c.Rect(18, 18, 14, 3, InteriorPalette.Steel.Mid);
+        c.Rect(6, 18, 26, 3, InteriorPalette.Steel.Mid);
         c.Dust(0, 0, 34, 44, r, 0.2f);
     }
 
@@ -422,13 +422,13 @@ internal static class EighthDecor
         InteriorMat frame = InteriorPalette.DarkSteel;
         for (int i = 0; i < 4; i++)
         {
-            int y = 24 - (i * 5);
+            int y = 26 - (i * 5);
             c.Part(4, y, 24, 4, i % 2 == 0 ? InteriorPalette.Plastic : InteriorMat.Hex(0x4a5a7a));
-            c.Rect(26, y - 12, 3, 14, frame.Mid);
+            c.Rect(26, y - 11, 3, 13, frame.Mid);
         }
 
-        c.Rect(5, 28, 2, 6, frame.Mid);
-        c.Rect(25, 28, 2, 6, frame.Mid);
+        c.Rect(5, 30, 2, 4, frame.Mid);
+        c.Rect(25, 30, 2, 4, frame.Mid);
         c.Rect(8, 12, 18, 3, InteriorPalette.Plastic.Light);
         c.Dust(0, 0, 36, 34, r, 0.2f);
     }
@@ -498,6 +498,7 @@ internal static class EighthDecor
         c.Rect(42, 4, 4, 38, InteriorPalette.Steel.Dark);
         c.Rect(4, 2, 44, 4, Hex(0xd0a020));
         c.Rect(4, 2, 44, 1, Hex(0xf0d860));
+        c.Rect(10, 26, 32, 2, InteriorPalette.DarkSteel.Mid);
         c.Part(12, 18, 28, 8, InteriorMat.Hex(r.Randf() < 0.5f ? 0x8a3434 : 0x3a5882));
         c.Rect(18, 14, 16, 5, Hex(0x2a3a4a));
         c.Ellipse(14, 24, 8, 8, InteriorPalette.Rubber.Dark);
@@ -686,11 +687,20 @@ internal static class EighthDecor
 
     public static void SumpPump(PixelCanvas c, RandomNumberGenerator r)
     {
-        c.Ellipse(1, 4, 22, 14, InteriorPalette.DarkSteel.Dark);
-        c.Ellipse(3, 6, 18, 10, Hex(0x1a2a30));
-        c.Rect(9, 2, 6, 8, InteriorPalette.Steel.Mid);
-        c.Rect(15, 4, 7, 3, InteriorPalette.Steel.Dark);
-        c.Rect(5, 9, 6, 2, Hex(0x3a6a7a));
+        // A round pit in the floor with a concrete lip, black water at the bottom, the pump standing in it and its pipe running off.
+        c.Ellipse(0, 5, 24, 15, InteriorPalette.Concrete.Dark);
+        c.Ellipse(1, 5, 22, 14, InteriorPalette.Concrete.Light);
+        c.Ellipse(3, 7, 18, 10, InteriorPalette.Concrete.Deep);
+        c.Ellipse(4, 9, 16, 8, Hex(0x14222a));
+        c.Rect(6, 13, 7, 1, Hex(0x4a7a8a));
+        c.Rect(14, 15, 3, 1, Hex(0x3a6a7a));
+        c.Part(8, 6, 8, 8, InteriorMat.From(Hex(0x3a6a58)));
+        c.Part(9, 2, 6, 5, InteriorPalette.DarkSteel);
+        c.Rect(10, 3, 4, 1, InteriorPalette.Steel.Hi);
+        c.Part(14, 3, 8, 3, InteriorPalette.Steel);
+        c.Part(20, 3, 3, 9, InteriorPalette.Steel);
+        c.Line(10, 2, 3, 3, InteriorPalette.Rubber.Mid);
+        c.Line(3, 3, 1, 8, InteriorPalette.Rubber.Mid);
         c.Dust(0, 0, 24, 20, r, 0.25f);
     }
 }

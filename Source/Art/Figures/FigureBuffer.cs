@@ -1,17 +1,19 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>A small software canvas the figure painters draw on before the result becomes a texture.</summary>
-internal sealed class FigureBuffer(int width, int height)
+/// <summary>A small software canvas the figure painters draw on before the result becomes a texture. Painters draw in a <c>width</c> by <c>height</c> body area; the side and top margins around it hold whatever reaches further, such as a swung weapon.</summary>
+internal sealed class FigureBuffer(int width, int height, int side = 0, int above = 0)
 {
     private static readonly Vector2 light = new Vector2(-0.55f, -0.83f).Normalized();
 
-    private readonly Color[] main = new Color[width * height];
+    private readonly Color[] main = new Color[(width + (side * 2)) * (height + above)];
 
     private Color[]? layer;
 
-    public int Width { get; } = width;
+    /// <summary>Gets the width of the whole canvas, margins included.</summary>
+    public int Width { get; } = width + (side * 2);
 
-    public int Height { get; } = height;
+    /// <summary>Gets the height of the whole canvas, margin included.</summary>
+    public int Height { get; } = height + above;
 
     public static Vector2 Light => light;
 
@@ -53,17 +55,17 @@ internal sealed class FigureBuffer(int width, int height)
         return hue < 0.045f && Math.Abs(color.S - skin.S) < 0.2f;
     }
 
-    public bool InBounds(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height;
+    public bool InBounds(int x, int y) => x >= -side && y >= -above && x < Width - side && y < Height - above;
 
-    public Color Get(int x, int y) => InBounds(x, y) ? main[(y * Width) + x] : default;
+    public Color Get(int x, int y) => InBounds(x, y) ? main[Index(x, y)] : default;
 
-    public bool Solid(int x, int y) => InBounds(x, y) && main[(y * Width) + x].A > 0.5f;
+    public bool Solid(int x, int y) => InBounds(x, y) && main[Index(x, y)].A > 0.5f;
 
     public void Put(int x, int y, Color color)
     {
         if (InBounds(x, y) && color.A > 0f)
         {
-            (layer ?? main)[(y * Width) + x] = color;
+            (layer ?? main)[Index(x, y)] = color;
         }
     }
 
@@ -231,11 +233,11 @@ internal sealed class FigureBuffer(int width, int height)
     public void Outline()
     {
         List<(int Index, Color Color)> edge = [];
-        for (int y = 0; y < Height; y++)
+        for (int y = -above; y < Height - above; y++)
         {
-            for (int x = 0; x < Width; x++)
+            for (int x = -side; x < Width - side; x++)
             {
-                if (main[(y * Width) + x].A > 0.5f)
+                if (main[Index(x, y)].A > 0.5f)
                 {
                     continue;
                 }
@@ -252,7 +254,7 @@ internal sealed class FigureBuffer(int width, int height)
 
                 if (neighbor is not null)
                 {
-                    edge.Add(((y * Width) + x, neighbor.Value.Darkened(0.68f).Mixed(new Color(0.12f, 0.08f, 0.16f), 0.45f)));
+                    edge.Add((Index(x, y), neighbor.Value.Darkened(0.68f).Mixed(new Color(0.12f, 0.08f, 0.16f), 0.45f)));
                 }
             }
         }
@@ -263,7 +265,7 @@ internal sealed class FigureBuffer(int width, int height)
         }
     }
 
-    /// <summary>Gets the lowest row holding a pixel, or minus one when empty.</summary>
+    /// <summary>Gets the lowest row holding a pixel in body coordinates, or minus one when empty.</summary>
     public int BottomRow()
     {
         for (int y = Height - 1; y >= 0; y--)
@@ -272,7 +274,7 @@ internal sealed class FigureBuffer(int width, int height)
             {
                 if (main[(y * Width) + x].A > 0.5f)
                 {
-                    return y;
+                    return y - above;
                 }
             }
         }
@@ -296,6 +298,8 @@ internal sealed class FigureBuffer(int width, int height)
     }
 
     public ImageTexture ToTexture() => ImageTexture.CreateFromImage(ToImage());
+
+    private int Index(int x, int y) => ((y + above) * Width) + x + side;
 
     private static bool Inside(IReadOnlyList<Vector2> points, float px, float py)
     {

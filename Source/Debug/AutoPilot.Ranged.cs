@@ -10,8 +10,8 @@ public partial class AutoPilot
         WeaponStyle[] styles = [WeaponStyle.Pistol, WeaponStyle.Rifle, WeaponStyle.Shotgun, WeaponStyle.Crossbow];
         SurvivorLook look = new() { Female = false, HairStyle = 1, HairColor = 1, Shirt = 2, Pant = 1, Skin = 2 };
         int scale = 3;
-        int cell = 64 * scale;
-        Image sheet = Image.CreateEmpty(10 * cell, styles.Length * cell, false, Image.Format.Rgba8);
+        Vector2I cell = FigureSheet.FrameSize * scale;
+        Image sheet = Image.CreateEmpty(10 * cell.X, styles.Length * cell.Y, false, Image.Format.Rgba8);
         sheet.Fill(new Color(0.45f, 0.5f, 0.55f));
         for (int w = 0; w < styles.Length; w++)
         {
@@ -21,13 +21,13 @@ public partial class AutoPilot
             {
                 Image image = shown[i].GetImage();
                 image.Resize(image.GetWidth() * scale, image.GetHeight() * scale, Image.Interpolation.Nearest);
-                sheet.BlendRect(image, new Rect2I(Vector2I.Zero, image.GetSize()), new Vector2I(i * cell, w * cell));
+                sheet.BlendRect(image, new Rect2I(Vector2I.Zero, image.GetSize()), new Vector2I(i * cell.X, w * cell.Y));
             }
         }
 
         sheet.SavePng($"{output}/ranged_figures.png");
         GD.Print("shot ranged_figures");
-        Image armor = Image.CreateEmpty(10 * cell, 2 * cell, false, Image.Format.Rgba8);
+        Image armor = Image.CreateEmpty(10 * cell.X, 2 * cell.Y, false, Image.Format.Rgba8);
         armor.Fill(new Color(0.45f, 0.5f, 0.55f));
         for (int i = 0; i < 10; i++)
         {
@@ -41,7 +41,7 @@ public partial class AutoPilot
 
                 Image image = ArtLibrary.Survivor(worn, row == 0 ? WeaponStyle.None : WeaponStyle.Pistol).Idle[0].GetImage();
                 image.Resize(image.GetWidth() * scale, image.GetHeight() * scale, Image.Interpolation.Nearest);
-                armor.BlendRect(image, new Rect2I(Vector2I.Zero, image.GetSize()), new Vector2I(i * cell, row * cell));
+                armor.BlendRect(image, new Rect2I(Vector2I.Zero, image.GetSize()), new Vector2I(i * cell.X, row * cell.Y));
             }
         }
 

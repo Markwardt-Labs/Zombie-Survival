@@ -98,7 +98,7 @@ public static class ContainerStateArt
                 DrawerOpen(c, w, top, bodyHeight, pad, lift, body, Dark, 0.68f, 0.36f);
                 break;
             case ContainerOpening.Lid:
-                LidOpen(c, w, top, pad, lift, body, Dark);
+                LidOpen(c, TopSurface(w, h, top, Solid), pad, lift, body, Dark);
                 break;
             default:
                 SmashOpen(c, w, top, bodyHeight, pad, lift, Dark);
@@ -185,15 +185,41 @@ public static class ContainerStateArt
         }
     }
 
-    private static void LidOpen(PixelCanvas c, int w, int top, int pad, int lift, Color body, Action<int, int, int, int, Color> darken)
+    // The first row wide enough to be a top surface, so a lid is not hung from a handle or a bottle standing above it.
+    private static (int X, int Y, int Width) TopSurface(int w, int h, int top, Func<int, int, bool> solid)
     {
-        int x = Math.Max(1, (int)(w * 0.08f));
-        int width = Math.Max(6, w - (x * 2));
-        darken(x, top, width, 2, dark);
-        darken(x + 1, top + 2, width - 2, 1, new Color(0.18f, 0.16f, 0.18f));
+        int needed = Math.Max(8, w / 4);
+        for (int y = top; y < h; y++)
+        {
+            int start = 0;
+            for (int x = 0; x <= w; x++)
+            {
+                if (x < w && solid(x, y))
+                {
+                    continue;
+                }
+
+                if (x - start >= needed)
+                {
+                    return (start, y, x - start);
+                }
+
+                start = x + 1;
+            }
+        }
+
+        return (0, top, w);
+    }
+
+    private static void LidOpen(PixelCanvas c, (int X, int Y, int Width) surface, int pad, int lift, Color body, Action<int, int, int, int, Color> darken)
+    {
+        int x = surface.X + (surface.Width / 12);
+        int width = Math.Max(6, surface.Width - ((surface.Width / 12) * 2));
+        darken(x, surface.Y, width, 2, dark);
+        darken(x + 1, surface.Y + 2, width - 2, 1, new Color(0.18f, 0.16f, 0.18f));
         // The lid is propped at the back, a thin slab above the top edge slanting up to the right.
         Color lid = body.Lightened(0.12f);
-        int topY = lift + top;
+        int topY = lift + surface.Y;
         for (int i = 0; i < width; i++)
         {
             int rise = 1 + (i * 3 / width);

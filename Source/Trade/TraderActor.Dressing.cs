@@ -8,6 +8,9 @@ public sealed partial class TraderActor
 
     private float dressTimer;
 
+    /// <summary>Gets whether the stall shows the trader packing up.</summary>
+    public bool Packing { get; private set; }
+
     /// <summary>Gets how the day's prices lean, as the chalkboard shows them.</summary>
     public StallTrend Trend { get; private set; }
 
@@ -39,13 +42,14 @@ public sealed partial class TraderActor
         int pennants = SocialVisualRules.Pennants(world.SocialRanks.Traders);
         TradeOffer? special = visit.Offers.FirstOrDefault(o => o.Special && o.Stock > 0);
         TradeOffer? taken = visit.LastOffer >= 0 && visit.LastOffer < visit.Offers.Count ? visit.Offers[visit.LastOffer] : null;
-        string key = $"{(int)trend}|{pressure}|{crates}|{tier}|{pennants}|{special?.Give.Item}|{visit.Deals}|{taken?.Give.Item}";
+        string key = $"{visit.Closing}|{(int)trend}|{pressure}|{crates}|{tier}|{pennants}|{special?.Give.Item}|{visit.Deals}|{taken?.Give.Item}";
         if (key == dressKey && !force)
         {
             return;
         }
 
         dressKey = key;
+        Packing = visit.Closing;
         Trend = trend;
         Pressure = pressure;
         Crates = crates;
@@ -73,6 +77,14 @@ public sealed partial class TraderActor
         if (crates > 0 || pressure != 0)
         {
             Place(SocialArt.Stock(crates, pressure), new Vector2(36f, -34f), -1);
+        }
+
+        if (Packing)
+        {
+            // The goods are going into tied bundles at the front of the stall.
+            Sprite2D bundles = new() { Texture = TraderArt.Bundles(), Centered = false, Position = new Vector2(18f, -16f) };
+            AddChild(bundles);
+            dressing.Add(bundles);
         }
 
         if (special != null && ItemCatalog.Exists(special.Give.Item))

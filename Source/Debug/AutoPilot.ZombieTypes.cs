@@ -6,9 +6,9 @@ public partial class AutoPilot
     private void ZombieGallery()
     {
         int scale = 3;
-        int cell = 64 * scale;
+        Vector2I cell = FigureSheet.FrameSize * scale;
         ZombieKind[] kinds = Enum.GetValues<ZombieKind>();
-        Image sheet = Image.CreateEmpty(kinds.Length * cell, 4 * cell, false, Image.Format.Rgba8);
+        Image sheet = Image.CreateEmpty(kinds.Length * cell.X, 4 * cell.Y, false, Image.Format.Rgba8);
         sheet.Fill(new Color(0.45f, 0.5f, 0.55f));
         for (int k = 0; k < kinds.Length; k++)
         {
@@ -16,7 +16,7 @@ public partial class AutoPilot
             Texture2D[] column = [frames.Idle[0], frames.Walk[1], frames.Attack[3], frames.Die[^1]];
             for (int r = 0; r < column.Length; r++)
             {
-                Paste(sheet, column[r], scale, k * cell, r * cell);
+                Paste(sheet, column[r], scale, k * cell.X, r * cell.Y);
             }
         }
 
@@ -29,13 +29,13 @@ public partial class AutoPilot
 
         FigureFrames detail = ArtLibrary.Zombie(kind, int.Parse(arguments.GetValueOrDefault("variant", "1"), System.Globalization.CultureInfo.InvariantCulture));
         Texture2D[][] rows = [detail.Idle, detail.Walk, detail.Attack, detail.Hurt, detail.Die];
-        Image sheetDetail = Image.CreateEmpty(6 * cell, rows.Length * cell, false, Image.Format.Rgba8);
+        Image sheetDetail = Image.CreateEmpty(6 * cell.X, rows.Length * cell.Y, false, Image.Format.Rgba8);
         sheetDetail.Fill(new Color(0.45f, 0.5f, 0.55f));
         for (int r = 0; r < rows.Length; r++)
         {
             for (int i = 0; i < rows[r].Length && i < 6; i++)
             {
-                Paste(sheetDetail, rows[r][i], scale, i * cell, r * cell);
+                Paste(sheetDetail, rows[r][i], scale, i * cell.X, r * cell.Y);
             }
         }
 

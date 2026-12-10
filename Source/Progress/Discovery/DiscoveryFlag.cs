@@ -92,4 +92,7 @@ public enum DiscoveryFlag
 
     /// <summary>A sagging ceiling was seen indoors.</summary>
     SaggingCeiling,
+
+    /// <summary>A happening of a day was seen in a street.</summary>
+    Daily,
 }

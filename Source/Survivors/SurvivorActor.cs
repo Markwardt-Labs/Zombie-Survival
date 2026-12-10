@@ -25,6 +25,8 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
 
     private float downTimer;
 
+    private int blows;
+
     private DownedSigns? signs;
 
     private float deadAge;
@@ -32,6 +34,8 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
     private float calmSeconds;
 
     private float stuckTime;
+
+    private float standLeft;
 
     private float heading;
 
@@ -106,6 +110,9 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
     public bool FacingRight => sprite.FacingRight;
 
     public AnimClip Clip => sprite.Clip;
+
+    /// <summary>Gets what the snapshot tells the other machines: the clip, with the way of striking of a swing.</summary>
+    public AnimClip WireClip => SwingRules.ToWire(sprite.Clip, sprite.AskedSwing);
 
     /// <summary>Gets whether the dead body has lain long enough to be removed.</summary>
     public bool Expired => Dead && deadAge > SurvivorDefenseRules.BodySeconds;
@@ -242,6 +249,7 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
             return;
         }
 
+        standLeft = Math.Max(0f, standLeft - dt);
         if (thinkTimer <= 0f)
         {
             thinkTimer = 0.25f + (random.Float() * 0.1f);
@@ -337,6 +345,7 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
         sprite.Face(faceRight);
         Health = healthFraction * SurvivorDefenseRules.MaxHealth;
         Down = down;
+        (clip, FigureSwing swing) = SwingRules.FromWire(clip);
         if (clip == AnimClip.Attack && sprite.Clip != AnimClip.Attack)
         {
             sprite.AttackDuration = 0.45f;
@@ -344,10 +353,17 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
 
         if (clip is AnimClip.Walk or AnimClip.Idle)
         {
+            // A blow, a flinch or a rise that has played out is over once the host says so, or the figure would stay in its last frame.
+            if (sprite.Clip is AnimClip.Attack or AnimClip.Hurt or AnimClip.Rise or AnimClip.Die && sprite.Finished && !down)
+            {
+                sprite.Play(clip);
+            }
+
             return;
         }
 
         sprite.Play(clip);
+        sprite.Swing(swing);
     }
 
     private void UpdatePuppet(float dt)
@@ -425,7 +441,8 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
         }
 
         threatX = count > 0 ? sumX / count : Position.X;
-        bool cornered = stuckTime >= SurvivorDefenseRules.CorneredSeconds;
+        standLeft = SurvivorDefenseRules.Cornered(standLeft, stuckTime);
+        bool cornered = standLeft > 0f;
         float allies = count > 0 ? world.AllyPower(Zone, Position, QuarryKey) : 0f;
         Stance = NpcRules.Decide(threatTotal, Power, allies, Stance == SurvivorStance.Flee, cornered);
     }
@@ -465,7 +482,7 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
             {
                 attackTimer = SurvivorDefenseRules.AttackCooldown + random.Range(0f, 0.25f);
                 sprite.AttackDuration = 0.45f;
-                sprite.Play(AnimClip.Attack, true);
+                sprite.Strike(blows++);
                 world.PlaySound("swing", Position, Zone);
             }
             else

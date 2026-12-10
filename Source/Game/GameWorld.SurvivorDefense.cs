@@ -134,7 +134,7 @@ public partial class GameWorld
             writer.Write(actor.Encounter.Id);
             writer.Write(actor.Position.X);
             writer.Write(actor.Position.Y);
-            writer.Write((byte)actor.Clip);
+            writer.Write((byte)actor.WireClip);
             writer.Write(actor.FacingRight);
             writer.Write((byte)Math.Clamp((int)(actor.Health / SurvivorDefenseRules.MaxHealth * 255f), 0, 255));
             writer.Write(actor.Down);

@@ -378,8 +378,14 @@ public static partial class BasePropArt
                     c.Rect(20, by - 8, w - 28, 6, blanket);
                     c.Rect(15, by - 7, 2, 5, blanket.Lightened(0.3f));
                     c.Rect(20, by - 3, w - 28, 1, blanket.Darkened(0.3f));
-                    c.Rect(w - 12, by - 14 - (bed * 2), 3, 1, new Color(0.9f, 0.92f, 1f));
-                    c.Rect(w - 10, by - 15 - (bed * 2), 3, 1, new Color(0.9f, 0.92f, 1f));
+
+                    // A slack arm hangs over the side and the boots stand at the foot, so the sleeper reads without any sign over them.
+                    Color skin = new(0.78f, 0.6f, 0.46f);
+                    c.Rect(17 + (bed * 6), by - 3, 2, 8, skin.Darkened(0.12f));
+                    c.Rect(17 + (bed * 6), by + 4, 3, 2, skin);
+                    Color boot = new(0.2f, 0.13f, 0.09f);
+                    c.Rect(w - 18 + (bed * 5), h - 4, 4, 4, boot);
+                    c.Rect(w - 18 + (bed * 5), h - 1, 5, 1, boot.Darkened(0.35f));
                 }
 
                 break;

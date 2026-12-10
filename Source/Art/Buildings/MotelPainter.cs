@@ -42,11 +42,11 @@ internal static class MotelPainter
         c.Rect(poleX + 13, boardTop + 24, 3, wallTop - boardTop - 24, f.Ink);
         c.Rect(poleX - 14, boardTop + 24, 1, wallTop - boardTop - 24, iron.High);
         c.Rect(poleX + 14, boardTop + 24, 1, wallTop - boardTop - 24, iron.High);
-        FacadeDecor.NeonSign(f, poleX - 22, boardTop, 44, 14, "MOTEL", glow);
+        FacadeDecor.NeonSign(f, poleX - 24, boardTop, 48, 14, "MOTEL", glow);
         c.Rect(poleX - 22, boardTop + 15, 44, 10, f.Ink);
         c.Rect(poleX - 21, boardTop + 16, 42, 8, new Color(0.12f, 0.1f, 0.14f));
         PixelFont.Draw(c, "NO VACANCY", poleX - 20, boardTop + 17, glow.Darkened(0.55f));
-        f.Use(poleX - 23, boardTop - 1, 46, 27);
+        f.Use(poleX - 25, boardTop - 1, 50, 27);
         f.Use(poleX - 16, boardTop + 24, 33, wallTop - boardTop - 24);
 
         // The room units: a door with a number plate and a window, on both storeys.
@@ -116,8 +116,8 @@ internal static class MotelPainter
         PixelFont.Draw(c, "OFFICE", doorX - (PixelFont.Measure("OFFICE") / 2), bottom - 56, new Color(0.9f, 0.86f, 0.7f));
         f.Use(doorX - (PixelFont.Measure("OFFICE") / 2) - 1, bottom - 57, PixelFont.Measure("OFFICE") + 2, 7);
         FacadeWeather.Apply(f, new Rect2I(x0, wallTop + 10, wallW, f.H - wallTop - 10), wallR);
-        int boardW = Math.Min(officeW - 4, PixelFont.Measure(f.Name) + 10);
-        FacadeDecor.SignBoard(f, ox0 + ((officeW - boardW) / 2), wallTop + 14, boardW, 12, Ramp.Of(new Color(0.18f, 0.16f, 0.2f)), new Color(0.9f, 0.82f, 0.5f), f.Name, true, 1);
+        int boardW = Math.Min(officeW, PixelFont.Measure(f.Name) + 10);
+        FacadeDecor.SignBoard(f, ox0 + ((officeW - boardW) / 2), wallTop + 14, boardW, 12, Ramp.Of(new Color(0.18f, 0.16f, 0.2f)), new Color(0.9f, 0.82f, 0.5f), f.Name, false, 1);
     }
 
     private static void Door(FacadeContext f, int x, int bottom, int w, int h, Color accent)

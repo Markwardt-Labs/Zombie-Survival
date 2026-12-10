@@ -61,6 +61,7 @@ public sealed class NpcLink(GameWorld world, Node2D owner, ActorSprite sprite, i
         {
             followed = true;
             serial = (byte)(state.Serial - 1);
+            sprite.PrepareSwings();
         }
 
         // The sprite moves inside the owner, so a stall or a work station stays where it stands when its person runs.
@@ -87,7 +88,15 @@ public sealed class NpcLink(GameWorld world, Node2D owner, ActorSprite sprite, i
             if (fresh || sprite.Clip != state.Clip)
             {
                 sprite.AttackDuration = 0.45f;
-                sprite.Play(state.Clip, true);
+                if (state.Clip == AnimClip.Attack)
+                {
+                    // The count of what the person did is the same everywhere, so every machine sees the same way of striking.
+                    sprite.Strike(state.Serial);
+                }
+                else
+                {
+                    sprite.Play(state.Clip, true);
+                }
             }
         }
         else if (sprite.Clip is not (AnimClip.Attack or AnimClip.Hurt) || sprite.Finished)

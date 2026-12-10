@@ -27,6 +27,14 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
 
     private float downTimer;
 
+    private int blows;
+
+    private int missed;
+
+    private int shownHunger;
+
+    private float hungerTalk;
+
     private float crossTimer;
 
     private float strandedTimer;
@@ -75,6 +83,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         sprite.StoopsWhenHurt = true;
         sprite.Step(member.Id * 0.31f);
         sprite.ShowBand(SocialVisualRules.BandOf(SurvivorRole.Party));
+        sprite.PrepareSwings();
         lastPosition = Position;
     }
 
@@ -86,6 +95,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
     /// <summary>Paints the member as the roster has them now: a soldier wears a helmet and a loyal one a neckerchief.</summary>
     public void Dress(SurvivorMember member)
     {
+        missed = member.Missed;
         SurvivorLook look = world.WorkLook(member);
         if (look != shown)
         {
@@ -159,6 +169,12 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
 
     public AnimClip Clip => sprite.Clip;
 
+    /// <summary>Gets what the snapshot tells the other machines: the clip, with the way of striking of a swing.</summary>
+    public AnimClip WireClip => SwingRules.ToWire(sprite.Clip, sprite.AskedSwing);
+
+    /// <summary>Gets the way of striking of the swing now playing.</summary>
+    public FigureSwing Swing => sprite.AskedSwing;
+
     /// <summary>Gets how far the member's noise carries, like a player's.</summary>
     public float Noise => Down ? 20f : sprite.Clip == AnimClip.Attack ? 240f : sprite.Clip == AnimClip.Walk ? 80f : 36f;
 
@@ -178,11 +194,27 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         sprite.ShowAlight(dt, !Dead && world.InBurningFuel(Zone, Position));
 
         bool braced = PartyRules.Braced(Holding, Down, Dead, sprite.Clip is AnimClip.Idle);
-        if (braced != wasBraced)
+        int hunger = Down || Dead ? 0 : missed;
+        if (braced != wasBraced || hunger != shownHunger)
         {
             wasBraced = braced;
-            sprite.SetPosture(braced ? PartyRules.HoldPosture : FigurePosture.Plain);
+            shownHunger = hunger;
+            sprite.SetPosture(PartyRules.Posture(braced, hunger));
         }
+
+        UpdateHunger(dt, hunger);
+    }
+
+    // One who has gone without says so now and then to whoever walks with them.
+    private void UpdateHunger(float dt, int hunger)
+    {
+        hungerTalk -= dt;
+        if (hunger <= 0 || hungerTalk > 0f || world.Local.Zone != Zone || world.Local.Position.DistanceTo(Position) > 200f)
+        {
+            return;
+        }
+
+        hungerTalk = world.Say(Id, this, PartyRules.HungryLine(hunger)) ? PartyRules.HungryRepeat : 3f;
     }
 
     // A request does not stop for a walk: the candle goes along on the hip, and is set down beside them while they lie.
@@ -316,6 +348,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         if (zombieTarget != null || hostileTarget != null || feralTarget != null)
         {
             Fight(dt);
+            Separate(dt);
             return;
         }
 
@@ -423,6 +456,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         Health = healthFraction * PartyRules.MaxHealth;
         Down = down;
         Holding = holding;
+        (clip, FigureSwing swing) = SwingRules.FromWire(clip);
         if (clip == AnimClip.Attack && sprite.Clip != AnimClip.Attack)
         {
             sprite.AttackDuration = 0.45f;
@@ -430,10 +464,17 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
 
         if (clip is AnimClip.Walk or AnimClip.Idle)
         {
+            // A blow, a flinch or a rise that has played out is over once the host says so, or the figure would slide about in its last frame.
+            if (sprite.Clip is AnimClip.Attack or AnimClip.Hurt or AnimClip.Rise or AnimClip.Die && sprite.Finished && !down)
+            {
+                sprite.Play(clip);
+            }
+
             return;
         }
 
         sprite.Play(clip);
+        sprite.Swing(swing);
     }
 
     private void UpdatePuppet(float dt)
@@ -578,7 +619,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
             {
                 attackTimer = PartyRules.AttackCooldown + random.Range(0f, 0.25f);
                 sprite.AttackDuration = 0.45f;
-                sprite.Play(AnimClip.Attack, true);
+                sprite.Strike(blows++);
                 world.PlaySound("swing", Position, Zone);
             }
             else
@@ -615,7 +656,8 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
 
         if (!PartyRules.NeedsToMove(leader.Position, Position, Slot))
         {
-            Face(leader.Position.X - Position.X);
+            // While the leader goes through something their back is turned, so the party watches the other way.
+            Face(PartyRules.Watching(leader.Clip) ? Position.X - leader.Position.X : leader.Position.X - Position.X);
             sprite.Play(AnimClip.Idle);
             return;
         }
@@ -676,6 +718,24 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         Position = position;
         path.Clear();
         strandedTimer = 0f;
+    }
+
+    // Members going for the same target would end up inside one another, so they shoulder apart.
+    private void Separate(float dt)
+    {
+        foreach (PartyActor other in world.PartyInZone(Zone))
+        {
+            if (other == this || other.Down || other.Dead)
+            {
+                continue;
+            }
+
+            Vector2 away = Position - other.Position;
+            if (PartyRules.Crowded(away))
+            {
+                Slide(PartyRules.ShoulderApart(away, Slot < other.Slot) * PartyRules.ShoulderSpeed * dt);
+            }
+        }
     }
 
     private void OnHit()

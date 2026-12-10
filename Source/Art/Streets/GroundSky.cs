@@ -570,12 +570,21 @@ internal static class GroundSky
 
                         break;
                     case 16:
-                        for (int py = top - 6; py < top; py++)
+                        // The farthest rank gets no sign, whose cross would be lost in the haze and leave a blank box over the roof. The nearer signs stand on a short wide foot, since a thin mast disappears and they would float.
+                        if (layer == 0)
                         {
-                            Put(mid, py, body);
+                            break;
                         }
 
-                        for (int py = top - 14; py < top - 6; py++)
+                        for (int py = top - 2; py < top; py++)
+                        {
+                            for (int px = mid - 2; px <= mid + 2; px++)
+                            {
+                                Put(px, py, body);
+                            }
+                        }
+
+                        for (int py = top - 10; py < top - 2; py++)
                         {
                             for (int px = mid - 4; px <= mid + 4; px++)
                             {
@@ -584,17 +593,17 @@ internal static class GroundSky
                         }
 
                         // The cross fades into the haze with its rank, or the farthest ones stand out as markers floating in the sky.
-                        float clear = layer == 0 ? 0f : layer == 1 ? 0.3f : 0.55f;
+                        float clear = layer == 1 ? 0.3f : 0.55f;
                         Color red = body.Lightened(0.12f).Lerp(StreetPalette.Hex(0xd04040), clear);
-                        for (int py = top - 13; py < top - 7; py++)
+                        for (int py = top - 9; py < top - 3; py++)
                         {
                             Put(mid, py, red);
                         }
 
-                        Put(mid - 2, top - 10, red);
-                        Put(mid - 1, top - 10, red);
-                        Put(mid + 1, top - 10, red);
-                        Put(mid + 2, top - 10, red);
+                        Put(mid - 2, top - 6, red);
+                        Put(mid - 1, top - 6, red);
+                        Put(mid + 1, top - 6, red);
+                        Put(mid + 2, top - 6, red);
                         break;
                     case 17:
                         int tall = x + 3 + random.RandiRange(0, Math.Max(0, bw - 9));

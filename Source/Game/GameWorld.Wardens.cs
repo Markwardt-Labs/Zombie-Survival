@@ -19,7 +19,7 @@ public partial class GameWorld
         }
 
         wardenTimer = 0.5f;
-        (int Zone, float DoorX, float Left, float Right, float RoofY)? front = BaseFront();
+        (int Zone, float DoorX, float Left, float Right, Vector2 Muzzle)? front = BaseFront();
         int wanted = front is { } place && Local.Zone == place.Zone ? WardenPatrolRules.Count(Status.Wardens, Status.Day) : 0;
         if (wanted == wardens.Count(IsInstanceValid) && (wanted == 0 || wardens.All(w => IsInstanceValid(w) && w.Standing == (Status.Day == BaseDayKind.Inspection))))
         {

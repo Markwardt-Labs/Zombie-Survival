@@ -15,6 +15,8 @@ public sealed partial class EndingScreen : Control
 
     private readonly Button keepButton;
 
+    private readonly ShaderMaterial textFade = new() { Shader = GD.Load<Shader>("res://Shaders/EdgeFade.gdshader") };
+
     private float position;
 
     private float fade;
@@ -30,6 +32,7 @@ public sealed partial class EndingScreen : Control
         ColorRect dim = new() { Color = new Color(0.02f, 0.015f, 0.03f, 0.6f), MouseFilter = MouseFilterEnum.Ignore };
         dim.SetAnchorsPreset(LayoutPreset.FullRect);
         AddChild(dim);
+        AddChild(Scrim());
         DesignDock stage = new(DockAlign.Center, DockAlign.Center) { ShrinkToFit = true };
         AddChild(stage);
         Label title = UiKit.Label("THE LAST BROADCAST", 30, UiKit.Accent, true, HorizontalAlignment.Center);
@@ -38,10 +41,10 @@ public sealed partial class EndingScreen : Control
         stage.AddChild(title);
         scroll.Position = new Vector2((640f - viewWidth) / 2f, viewTop);
         scroll.Size = new Vector2(viewWidth, viewHeight);
-        scroll.AddChild(BuildContent(epilogue));
+        Control content = BuildContent(epilogue);
+        FadeAtEdges(content);
+        scroll.AddChild(content);
         stage.AddChild(scroll);
-        stage.AddChild(Edge(viewTop, false));
-        stage.AddChild(Edge(viewTop + viewHeight - 28f, true));
         Button keep = UiKit.Button("Keep playing", keepPlaying, 150, 30);
         keep.Position = new Vector2(150, 312);
         keep.FocusMode = FocusModeEnum.All;
@@ -73,6 +76,11 @@ public sealed partial class EndingScreen : Control
     public override void _Process(double delta)
     {
         float dt = (float)delta;
+        // The window of the rolling text in canvas pixels, which the interface size and the window shape move.
+        Rect2 view = scroll.GetGlobalTransform() * new Rect2(Vector2.Zero, scroll.Size);
+        textFade.SetShaderParameter("top", view.Position.Y);
+        textFade.SetShaderParameter("bottom", view.End.Y);
+        textFade.SetShaderParameter("soft", view.Size.Y * (24f / viewHeight));
         if (fade < 1f)
         {
             fade = Math.Min(1f, fade + (dt / 1.5f));
@@ -89,21 +97,33 @@ public sealed partial class EndingScreen : Control
         scroll.ScrollVertical = (int)position;
     }
 
-    private static Control Edge(float top, bool bottom)
+    // A soft column of shade under the text, with no edge to see across the picture.
+    private static TextureRect Scrim()
     {
-        Gradient gradient = new();
-        gradient.SetColor(0, new Color(0.02f, 0.015f, 0.03f, bottom ? 0f : 0.35f));
-        gradient.SetColor(1, new Color(0.02f, 0.015f, 0.03f, bottom ? 0.35f : 0f));
-        TextureRect edge = new()
+        Color shade = new(0.02f, 0.015f, 0.03f, 0.4f);
+        Color clear = new(shade, 0f);
+        Gradient gradient = new() { Offsets = [0f, 0.25f, 0.75f, 1f], Colors = [clear, shade, shade, clear] };
+        TextureRect scrim = new()
         {
-            Texture = new GradientTexture2D { Gradient = gradient, FillFrom = new Vector2(0, 0), FillTo = new Vector2(0, 1), Width = 4, Height = 28 },
+            Texture = new GradientTexture2D { Gradient = gradient, Width = 160, Height = 4 },
             StretchMode = TextureRect.StretchModeEnum.Scale,
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             MouseFilter = MouseFilterEnum.Ignore,
-            Position = new Vector2(0, top),
-            Size = new Vector2(640, 28),
         };
-        return edge;
+        scrim.SetAnchorsPreset(LayoutPreset.FullRect);
+        return scrim;
+    }
+
+    private void FadeAtEdges(Control control)
+    {
+        control.Material = textFade;
+        foreach (Node child in control.GetChildren())
+        {
+            if (child is Control inner)
+            {
+                FadeAtEdges(inner);
+            }
+        }
     }
 
     private static Control BuildContent(Epilogue epilogue)

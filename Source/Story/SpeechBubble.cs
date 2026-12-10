@@ -78,7 +78,15 @@ public sealed partial class SpeechBubble : Node2D
         Vector2 size = textSize + new Vector2(8, 6);
         Rect2 rect = new(new Vector2((-size.X / 2f) + shift, -size.Y), size);
         DrawStyleBox(box, rect);
-        if (lift <= 0f)
+        if (Math.Abs(shift) > size.X / 2f)
+        {
+            // The speaker is past the side of the view: the tail points the way the voice comes from.
+            float side = shift < 0f ? 1f : -1f;
+            float edge = side > 0f ? rect.End.X : rect.Position.X;
+            float middle = rect.GetCenter().Y;
+            DrawColoredPolygon([new Vector2(edge, middle - 3f), new Vector2(edge, middle + 3f), new Vector2(edge + (side * 5f), middle)], new Color(0.05f, 0.045f, 0.06f, 0.82f));
+        }
+        else if (lift <= 0f)
         {
             Vector2 tip = new(0, 5);
             DrawColoredPolygon([new Vector2(-3, 0), new Vector2(3, 0), tip], new Color(0.05f, 0.045f, 0.06f, 0.82f));
@@ -137,6 +145,7 @@ public sealed partial class SpeechBubble : Node2D
         if (GetViewport()?.GetCamera2D() is { } camera)
         {
             Rect2 view = ActionMarkerLayout.ViewOf(camera.GetScreenCenterPosition(), CameraRules.ViewSize, camera.Zoom);
+            Visible = OverheadStack.Heard(GlobalPosition.X, view);
             nextShift = OverheadStack.Shift(GlobalPosition.X, spot.Size.X, view);
             // A tall pile of talk stops under the toolbar instead of climbing behind it.
             nextLift = Math.Min(nextLift, Math.Max(0f, spot.Position.Y - (view.Position.Y + ActionMarkerLayout.TopMargin)));

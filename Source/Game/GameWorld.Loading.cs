@@ -183,6 +183,7 @@ public partial class GameWorld
             ("elites", InitElites),
             ("animals", InitAnimals),
             ("foraging", InitForaging),
+            ("days", InitDailySites),
         ];
         if (save != null)
         {

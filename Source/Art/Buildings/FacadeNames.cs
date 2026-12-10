@@ -5,6 +5,12 @@ internal static class FacadeNames
 {
     private static readonly string[] shortened = ["Street", "St.", "Supermarket", "Market", "Apartments", "Apts.", "Elementary", "Elem.", "Medical", "Med.", "Insurance", "Ins.", "Financial", "Fin.", "Laundromat", "Laundry", "Hardware", "Hdwe.", "Restaurant", "Cafe"];
 
+    [ThreadStatic]
+    private static int clipped;
+
+    /// <summary>Gets how many names this thread had to cut in the middle of a word to fit a sign, so the boards can be checked for it.</summary>
+    public static int Clipped => clipped;
+
     /// <summary>Makes the name of a building. With a district its words come from that district. With a slot (the count of earlier buildings of the same kind on the street) and a rotation (the same for the whole street) the words step along their lists in order, so buildings of one kind on one street never share a name; the seed then only picks the template.</summary>
     public static string Make(BuildingKind kind, int seed, District? district = null, int rotation = 0, int slot = -1, FacadeStyle style = FacadeStyle.Plain)
     {
@@ -86,14 +92,16 @@ internal static class FacadeNames
         string[] words = text.Split(' ');
         for (int start = 1; start < words.Length; start++)
         {
+            // "& Sons" alone says nothing, so a tail never starts at the ampersand.
             string tail = string.Join(' ', words[start..]);
-            if (PixelFont.Measure(tail) <= width)
+            if (words[start] != "&" && PixelFont.Measure(tail) <= width)
             {
                 return tail;
             }
         }
 
         string cut = words[^1];
+        clipped++;
         while (cut.Length > 1 && PixelFont.Measure(cut) > width)
         {
             cut = cut[..^1];

@@ -174,7 +174,7 @@ public sealed partial class ZoneView
     {
         Texture2D[] frames = [SocialArt.Texture(SocialArt.HeldFlag(0)), SocialArt.Texture(SocialArt.HeldFlag(1)), SocialArt.Texture(SocialArt.HeldFlag(2))];
         Node2D holder = new() { Position = new Vector2(MathF.Round(frame.Left + 34f), CityMap.BaseY + 1f) };
-        Sprite2D sprite = new() { Texture = frames[0], Centered = false, Position = new Vector2(0f, frame.RoofY - CityMap.BaseY - frames[0].GetHeight() + 6f) };
+        Sprite2D sprite = new() { Texture = frames[0], Centered = false, Position = new Vector2(0f, frame.Feet(holder.Position.X + (frames[0].GetWidth() / 2f), frames[0].GetWidth(), frames[0].GetHeight()) - CityMap.BaseY - frames[0].GetHeight()) };
         holder.AddChild(sprite);
         Tween wave = sprite.CreateTween().SetLoops();
         for (int i = 1; i <= 3; i++)

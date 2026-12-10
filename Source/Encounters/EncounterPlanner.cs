@@ -91,7 +91,7 @@ public static class EncounterPlanner
     {
         List<EncounterPlan> others = [.. plans.Where(p => p.Zone == room.Zone.Id && p != old)];
         List<(float X, float Radius)> clear = [.. room.KeepClear, .. others.Select(p => (p.Anchor.X, ExtraClearance))];
-        List<IEncounter> options = [.. EncounterRegistry.All.Where(e => e.Kind >= EncounterKind.TriageTent && e.Weight(room.Zone.District) > 0f && plans.All(p => p.Kind != e.Kind))];
+        List<IEncounter> options = [.. EncounterRegistry.All.Where(e => e is not DailyEncounter && e.Kind >= EncounterKind.TriageTent && e.Weight(room.Zone.District) > 0f && plans.All(p => p.Kind != e.Kind))];
         SeededRandom.From(city.Seed, 9634, (room.Zone.Id * 1000) + old.Index).Shuffle(options);
         List<float> spots = [old.Anchor.X];
         for (float away = swapStep; away < room.End - room.Start; away += swapStep)
@@ -215,7 +215,7 @@ public static class EncounterPlanner
             foreach ((float offset, bool roomy) in (first >= EncounterKind.TriageTent ? offsets.Select(o => (o, true)) : []).Concat(offsets.Select(o => (o, false))))
             {
                 EncounterSite site = new(city, zone, index, start + (slot * step) + offset, clear, baseGrid, solid);
-                List<IEncounter> options = EncounterRegistry.All.Where(e => e.Kind >= first && e.Kind < past && e.Weight(zone.District) > 0f).ToList();
+                List<IEncounter> options = EncounterRegistry.All.Where(e => e is not DailyEncounter && e.Kind >= first && e.Kind < past && e.Weight(zone.District) > 0f).ToList();
 
                 // Each try of the newest vignettes has a stream of its own, so a prop that spoils one try does not change what the next ones draw and the street's later pass of props does not move them.
                 if (first >= EncounterKind.TriageTent)

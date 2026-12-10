@@ -87,7 +87,7 @@ internal static class ChapelPainter
 
         // A notice board on two posts on the lawn, with the name of the chapel.
         int side2 = f.Chance(0.5f) ? -1 : 1;
-        int boardW = Math.Min(74, PixelFont.Measure(f.Name) + 10);
+        int boardW = Math.Min(82, PixelFont.Measure(f.Name) + 10);
         int bx = Math.Clamp(mid + (side2 * 84) - (boardW / 2), x0 + 2, x1 - boardW - 2);
         c.Rect(bx + 6, g - 14, 3, 14, f.Ink);
         c.Rect(bx + boardW - 9, g - 14, 3, 14, f.Ink);

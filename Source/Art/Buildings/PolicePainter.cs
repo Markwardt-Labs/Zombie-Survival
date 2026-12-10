@@ -53,7 +53,7 @@ internal static class PolicePainter
         FacadeWalls.Band(c, x0, f.H - 59, wallW, 3, trimR);
         FacadeWalls.Plinth(f, x0, wallW, 6, stoneR);
         int boardW = Math.Min(wallW - 120, PixelFont.Measure(f.Name) + 14);
-        boardW = Math.Max(boardW, 70);
+        boardW = Math.Max(boardW, 80);
         // A two line board is taller, so it sits four rows higher (just under the upper windows) to stay clear of the top of the door.
         int boardH = boardW < PixelFont.Measure(f.Name) + 10 ? 15 : 11;
         int boardY = f.H - 67 - (boardH > 11 ? 4 : 0);

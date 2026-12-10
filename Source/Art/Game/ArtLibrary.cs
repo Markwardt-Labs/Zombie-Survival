@@ -565,6 +565,10 @@ public static class ArtLibrary
         }
     }
 
+    /// <summary>Returns the texture of a small painted piece kept by key, painting it on first use. Call it on the main thread.</summary>
+    public static Texture2D Piece(string key, Func<PixelCanvas> paint)
+        => Cached((key, paint));
+
     private static Texture2D Cached((string Key, Func<PixelCanvas> Paint) art)
     {
         if (textures.TryGetValue(art.Key, out Texture2D? texture))

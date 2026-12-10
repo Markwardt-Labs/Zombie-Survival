@@ -3,6 +3,18 @@ namespace Markwardt.ZombieSurvival;
 public class OverheadStackTests(Node testScene) : TestClass(testScene)
 {
     [Test]
+    public void AVoiceFromPastTheSideOfTheViewIsShownWhollyInside()
+    {
+        Rect2 view = new(0f, 0f, 640f, 360f);
+        float shift = OverheadStack.Shift(700f, 80f, view);
+        (700f + shift + 40f).ShouldBeLessThanOrEqualTo(view.End.X - OverheadStack.Margin);
+        float other = OverheadStack.Shift(-50f, 80f, view);
+        (-50f + other - 40f).ShouldBeGreaterThanOrEqualTo(OverheadStack.Margin);
+        OverheadStack.Heard(700f, view).ShouldBeTrue();
+        OverheadStack.Heard(900f, view).ShouldBeFalse();
+    }
+
+    [Test]
     public void ABubbleOverlappingTheMarkerRisesAboveIt()
     {
         Rect2 marker = new(-20f, -58f, 40f, 21f);

@@ -29,6 +29,11 @@ public sealed class NpcIdle
 
     private bool offsetHeld;
 
+    // How far from the post a stroll has taken the figure, walked back from rather than jumped.
+    private float strayed;
+
+    private static readonly float strollGait = 0.6f;
+
     private PointLight2D? glow;
 
     /// <summary>Creates the idle of one person; the bed and the wall beside the post are found in the room of the zone.</summary>
@@ -74,6 +79,8 @@ public sealed class NpcIdle
     {
         if (busy || world.Talking)
         {
+            // Whatever has the figure now places it itself.
+            Rest();
             Stop();
             checkTimer = 0.2f;
             return;
@@ -90,23 +97,73 @@ public sealed class NpcIdle
             if (stirred)
             {
                 Stop();
+                Stroll(0f, dt);
                 return;
             }
 
             Apply(Forced ?? NpcIdleRules.Pick(key, NpcIdleRules.ClockSeconds(world.BaseHour), world.BaseHour, context));
         }
 
-        if (Current == NpcIdlePose.Pace)
+        if (stirred)
         {
-            (float offset, bool right) = NpcIdleRules.Pace(key, NpcIdleRules.ClockSeconds(world.BaseHour));
-            sprite.Position = new Vector2(offset, 0f);
-            sprite.Face(right);
-            offsetHeld = true;
+            Stroll(0f, dt);
         }
-        else if (Current == NpcIdlePose.Lean && wall != 0)
+        else if (Current == NpcIdlePose.Pace)
         {
-            sprite.Face(wall < 0);
+            (float offset, bool walking, bool right) = NpcIdleRules.Pace(key, NpcIdleRules.ClockSeconds(world.BaseHour));
+            Stroll(offset, dt);
+            if (!walking && Math.Abs(strayed - offset) < 0.5f)
+            {
+                sprite.Face(right);
+            }
         }
+        else
+        {
+            Stroll(0f, dt);
+            if (Current == NpcIdlePose.Lean && wall != 0)
+            {
+                sprite.Face(wall < 0);
+            }
+        }
+    }
+
+    // Walks the figure toward a spot beside its post at a stroll, standing once it is there.
+    private void Stroll(float goal, float dt)
+    {
+        if (offsetHeld || (strayed == 0f && goal == 0f))
+        {
+            return;
+        }
+
+        float next = Mathf.MoveToward(strayed, goal, (NpcIdleRules.PaceSpeed + 8f) * dt);
+        float step = next - strayed;
+        strayed = next;
+        sprite.Position = new Vector2(strayed, 0f);
+        if (Math.Abs(step) > 0.001f)
+        {
+            sprite.Gait = strollGait;
+            sprite.Face(step > 0f);
+            sprite.Play(AnimClip.Walk);
+        }
+        else
+        {
+            sprite.Gait = 1f;
+            sprite.Play(AnimClip.Idle);
+        }
+    }
+
+    // Puts the figure back on its post at once.
+    private void Rest()
+    {
+        if (strayed == 0f)
+        {
+            return;
+        }
+
+        strayed = 0f;
+        sprite.Position = Vector2.Zero;
+        sprite.Gait = 1f;
+        sprite.Play(AnimClip.Idle);
     }
 
     private void Apply(NpcIdlePose pose)
@@ -121,6 +178,12 @@ public sealed class NpcIdle
             Stop();
         }
 
+        // A stroller comes back to the post before taking any other pose.
+        if (strayed != 0f && pose is not NpcIdlePose.Pace)
+        {
+            return;
+        }
+
         if (pose == NpcIdlePose.Sit && seat == null)
         {
             return;
@@ -130,7 +193,19 @@ public sealed class NpcIdle
         {
             Current = pose;
             sprite.SetPose(null);
-            sprite.Play(AnimClip.Walk);
+
+            // Up off a seat or a bed first.
+            if (offsetHeld)
+            {
+                sprite.Position = Vector2.Zero;
+                offsetHeld = false;
+            }
+
+            if (glow != null)
+            {
+                glow.Enabled = false;
+            }
+
             return;
         }
 
@@ -168,7 +243,7 @@ public sealed class NpcIdle
             sprite.Position = new Vector2(at.Foot.X - post.X, at.Foot.Y - post.Y - NpcIdleRules.BedLift(at.Id));
             offsetHeld = true;
         }
-        else if (offsetHeld && Current != NpcIdlePose.Pace)
+        else if (offsetHeld)
         {
             sprite.Position = Vector2.Zero;
             offsetHeld = false;
@@ -212,11 +287,6 @@ public sealed class NpcIdle
         {
             sprite.Position = Vector2.Zero;
             offsetHeld = false;
-        }
-
-        if (Current == NpcIdlePose.Pace)
-        {
-            sprite.Play(AnimClip.Idle);
         }
 
         sprite.SetPose(null);

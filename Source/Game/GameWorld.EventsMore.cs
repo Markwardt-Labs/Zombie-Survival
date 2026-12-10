@@ -28,7 +28,14 @@ public partial class GameWorld
         int count = spawnRandom.Int(2, WorldEventPlan.MaxPackDogs + 1);
         for (int i = 0; i < count; i++)
         {
-            Vector2? point = i == 0 ? lead : City.FindStreetPoint(spawnRandom, street, lead.Value, 40f, 110f);
+            Vector2? point = i == 0 ? lead : null;
+            for (int attempt = 0; i > 0 && attempt < 8 && point == null; attempt++)
+            {
+                // Each stray waits on ground of its own, so no two are drawn through each other.
+                Vector2? tried = City.FindStreetPoint(spawnRandom, street, lead.Value, 40f, 110f);
+                point = tried is { } at && !spots.Any(s => FeralRules.Crowds(s.Position, at)) ? tried : null;
+            }
+
             if (point == null)
             {
                 continue;

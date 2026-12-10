@@ -135,6 +135,35 @@ public static class PartyRules
             _ => 260f,
         };
 
+    /// <summary>The seconds a hungry member waits before saying so again.</summary>
+    public static readonly float HungryRepeat = 50f;
+
+    /// <summary>Returns how a member on their feet holds themselves: braced when told to hold, and sagging with each missed meal.</summary>
+    public static FigurePosture Posture(bool braced, int missed)
+    {
+        FigurePosture stance = braced ? HoldPosture : FigurePosture.Plain;
+        return stance with { Squash = stance.Squash * BaseCrewRules.HungerSquash(missed), Lean = stance.Lean + BaseCrewRules.HungerLean(missed) };
+    }
+
+    /// <summary>Returns what a member who has missed meals says.</summary>
+    public static string HungryLine(int missed)
+        => missed > 1 ? "I can't go much longer without food." : "When do we eat?";
+
+    /// <summary>How fast two members who stand in each other move apart, in pixels a second.</summary>
+    public static readonly float ShoulderSpeed = 34f;
+
+    /// <summary>Returns whether two members stand so close that one hides the other: nearly the same spot and the same depth.</summary>
+    public static bool Crowded(Vector2 apart)
+        => Math.Abs(apart.X) < 14f && Math.Abs(apart.Y) < 8f;
+
+    /// <summary>Returns which way a crowded member moves: away from the other, and in depth when they are level, the earlier slot toward the back.</summary>
+    public static Vector2 ShoulderApart(Vector2 apart, bool earlier)
+        => new Vector2(apart.X, apart.Y + (Math.Abs(apart.Y) < 1f ? (earlier ? -6f : 6f) : apart.Y * 2f)).Normalized();
+
+    /// <summary>Returns whether a party stands watch with their backs to the leader: while the leader searches or works at something.</summary>
+    public static bool Watching(AnimClip leader)
+        => leader == AnimClip.Search;
+
     /// <summary>Returns the weapon a survivor of a trade carries.</summary>
     public static WeaponStyle WeaponFor(SurvivorTrade trade)
         => trade switch

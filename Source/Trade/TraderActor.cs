@@ -41,6 +41,12 @@ public sealed partial class TraderActor : Node2D, IPostedFigure
     /// <summary>Gets the visit this stall shows.</summary>
     public TradeVisit Visit { get; }
 
+    /// <summary>Gets the clip the figure plays.</summary>
+    public AnimClip Clip => sprite.Clip;
+
+    /// <summary>Gets how the trader stands to the goods now.</summary>
+    public SearchStance WorkingStance => sprite.AskedStance;
+
     /// <summary>Gets whether the trader was killed.</summary>
     public bool Dead => link.Dead;
 
@@ -76,7 +82,9 @@ public sealed partial class TraderActor : Node2D, IPostedFigure
             // A trader about to leave hardly straightens up from the packing.
             nextRummage = Packing ? 0.5f : 6f + ((Visit.Id * 7 % 5) * 1.3f) + (Visit.Id % 3);
             rummage = 1.4f;
-            sprite.Play(AnimClip.Search);
+
+            // Bent over the goods on the counter.
+            sprite.Rummage(SearchStance.Stoop);
         }
 
         checkTimer -= dt;

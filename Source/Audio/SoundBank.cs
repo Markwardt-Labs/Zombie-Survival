@@ -110,11 +110,11 @@ public static partial class SoundBank
             case "break":
                 return Mix(Noise(random, 0.3f, 0.6f, 0.002f, 0.25f, 5000f, 1500f), Tone(0.2f, 900f, 300f, 2, 0.3f, 0.002f, 0.18f));
             case "click":
-                return Mix(Tone(0.05f, 520f, 480f, 2, 0.3f, 0.001f, 0.045f));
+                return Mix(Tone(0.05f, 620f, 430f, 0, 0.34f, 0.001f, 0.045f), Noise(random, 0.015f, 0.16f, 0.0005f, 0.012f, 2600f, 900f));
             case "calm":
                 return Calm();
             default:
-                return BuildCue(name, random) ?? BuildBed(name, random) ?? BuildGadget(name, random) ?? BuildCombat(name, random) ?? BuildStory(name, random) ?? BuildAnimal(name, random) ?? BuildPet(name, random) ?? BuildVariety(name, random) ?? BuildField(name, random) ?? BuildLife(name, random) ?? BuildFourth(name, random) ?? BuildFifth(name, random) ?? BuildSixth(name, random) ?? BuildSeventh(name, random) ?? BuildNinth(name, random) ?? BuildTenth(name, random) ?? BuildEleventh(name, random) ?? BuildTwelfth(name, random) ?? BuildEncounters17(name, random) ?? BuildSixteenth(name, random) ?? BuildBosses(name, random) ?? BuildPolish(name, random) ?? BuildInteriors(name, random) ?? BuildPlace(name, random) ?? BuildSky(name, random) ?? BuildHazard(name, random) ?? BuildFeral(name, random) ?? BuildDeath(name, random) ?? Mix(Tone(0.1f, 440f, 440f, 2, 0.3f, 0.002f, 0.09f));
+                return BuildCue(name, random) ?? BuildBed(name, random) ?? BuildGadget(name, random) ?? BuildCombat(name, random) ?? BuildStory(name, random) ?? BuildAnimal(name, random) ?? BuildPet(name, random) ?? BuildVariety(name, random) ?? BuildField(name, random) ?? BuildLife(name, random) ?? BuildFourth(name, random) ?? BuildFifth(name, random) ?? BuildSixth(name, random) ?? BuildSeventh(name, random) ?? BuildNinth(name, random) ?? BuildTenth(name, random) ?? BuildEleventh(name, random) ?? BuildTwelfth(name, random) ?? BuildEncounters17(name, random) ?? BuildSixteenth(name, random) ?? BuildBosses(name, random) ?? BuildPolish(name, random) ?? BuildInteriors(name, random) ?? BuildPlace(name, random) ?? BuildSky(name, random) ?? BuildHazard(name, random) ?? BuildFeral(name, random) ?? BuildDeath(name, random) ?? BuildDaily(name, random) ?? Mix(Tone(0.1f, 440f, 440f, 2, 0.3f, 0.002f, 0.09f));
         }
     }
 

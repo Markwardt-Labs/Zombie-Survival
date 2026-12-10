@@ -151,6 +151,37 @@ internal static class FacadeRoofs
         c.Rect(x0 + 1, y + height - 1, w - 2, 1, r.Shade);
     }
 
+    /// <summary>A rack of tilted solar panels standing on the given roof row, one panel every pitch columns: pale frames, leaning faces and legs down to a rail, so they read as panels and not as blue boxes.</summary>
+    public static void SolarRack(FacadeCanvas c, int x, int baseY, int count, int pitch)
+    {
+        Color frame = new(0.72f, 0.76f, 0.82f);
+        Color cell = new(0.14f, 0.22f, 0.4f);
+        Color grid = new(0.34f, 0.46f, 0.66f);
+        Color metal = new(0.46f, 0.48f, 0.52f);
+        int w = pitch - 3;
+        for (int i = 0; i < count; i++)
+        {
+            int px = x + (i * pitch);
+            for (int row = 0; row < 5; row++)
+            {
+                // The face leans back: each pair of rows higher sits a column further right.
+                int lean = (5 - row) / 2;
+                int y = baseY - 7 + row;
+                c.Rect(px + lean, y, w, 1, row == 0 ? frame : cell);
+                if (row is 1 or 2 or 3)
+                {
+                    c.Set(px + lean + (w / 2), y, grid);
+                    c.Set(px + lean, y, frame);
+                }
+            }
+
+            c.Rect(px + 1, baseY - 2, 1, 1, metal);
+            c.Rect(px + w - 1, baseY - 2, 1, 1, metal);
+        }
+
+        c.Rect(x, baseY - 1, ((count - 1) * pitch) + w + 1, 1, metal);
+    }
+
     /// <summary>A brick or stone chimney stack with a cap, drawn standing on top of the given y.</summary>
     public static void Chimney(FacadeContext f, int x, int baseY, int height, Ramp r, bool brick = true)
     {

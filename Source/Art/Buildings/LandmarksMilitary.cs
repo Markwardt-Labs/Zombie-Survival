@@ -180,7 +180,7 @@ internal static class LandmarksMilitary
         int mainX0 = x0 + (mainHut * hutW);
         int doorX = mainX0 + (hutW / 2) + 12;
         doorX = Math.Clamp(doorX, mainX0 + 34, Math.Min(x1 - 20, mainX0 + hutW - 20));
-        int boardW = Math.Min(hutW - 10, PixelFont.Measure(f.Name) + 10);
+        int boardW = Math.Min(hutW - 6, PixelFont.Measure(f.Name) + 10);
         FacadeDecor.SignBoard(f, mainX0 + (hutW / 2) - (boardW / 2), wallTop - 18, boardW, 11, Ramp.Of(new Color(0.2f, 0.24f, 0.2f)), new Color(0.88f, 0.84f, 0.6f), f.Name, false, 1);
         f.SignY = wallTop - 18;
         FacadeWalls.Plinth(f, x0, wallW, 4, stoneR);

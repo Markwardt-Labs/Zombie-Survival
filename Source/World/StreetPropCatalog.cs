@@ -11,6 +11,9 @@ public static partial class StreetPropCatalog
         "paper_litter", "puddle", "rubble_scatter", "sewer_grate", "skid_marks", "underpass_flood",
     ];
 
+    /// <summary>Gets how far apart two clocks of a street must stand to both be drawn as clocks.</summary>
+    public static float ClockSpacing { get; } = 340f;
+
     /// <summary>Gets the ids of the props that lie flat on the ground.</summary>
     public static IReadOnlyCollection<string> Decals => decals;
 
@@ -160,6 +163,29 @@ public static partial class StreetPropCatalog
         list.AddRange(Underground());
         return list.ToDictionary(p => p.Id);
     }
+
+    /// <summary>Returns what a placed prop is drawn as. A city street has one public clock within sight: a further one the plan put close by is painted as a direction post, which stands on the same foot. Only the picture changes; the prop and what it blocks stay.</summary>
+    public static string DrawnId(IReadOnlyList<StreetProp> props, int index)
+    {
+        StreetProp prop = props[index];
+        if (!IsClock(prop.Id))
+        {
+            return prop.Id;
+        }
+
+        for (int i = 0; i < index; i++)
+        {
+            if (IsClock(props[i].Id) && Math.Abs(props[i].Position.X - prop.Position.X) < ClockSpacing)
+            {
+                return "direction_post";
+            }
+        }
+
+        return prop.Id;
+    }
+
+    private static bool IsClock(string id)
+        => id is "street_clock" or "clock_pillar";
 
     private static StreetPropDef New(string id, int width, int height, int footWidth, int footDepth, bool blocks = true, bool road = false, bool any = false)
         => new() { Id = id, Width = width, Height = height, FootWidth = footWidth, FootDepth = footDepth, Blocks = blocks, Placement = any ? StreetPlacement.Any : road ? StreetPlacement.Road : StreetPlacement.Sidewalk };

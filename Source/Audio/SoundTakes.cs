@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The pure rules of takes: the sounds heard over and over (steps, swings, blows, voices, doors, searching) have several recordings each, and the same one is never heard twice in a row.</summary>
+/// <summary>The pure rules of takes: the sounds heard over and over (steps, swings, blows, voices, doors, searching, picking up, shots, reloads and clicks) have several recordings each, and the same one is never heard twice in a row.</summary>
 public static class SoundTakes
 {
     private static readonly char mark = '~';
@@ -70,6 +70,9 @@ public static class SoundTakes
         Each(4, "groan", "groan_deep", "groan_high", "groan_wet", "groan_wheeze", "hurt");
         Each(3, "swing", "swing_fist", "swing_blade", "swing_heavy", "swing_long", "hit", "slice", "clank", "thud", "bash");
         Each(3, "die", "die_deep", "die_high", "die_wet");
+        Each(3, "pickup", "pickup_ammo", "pickup_food", "pickup_med", "pickup_steel", "pickup_junk", "pickup_tool", "click");
+        Each(3, "shot_pistol", "shot_revolver", "shot_rifle", "shot_shotgun", "shot_assault", "shot_crossbow", "shot_sawedoff", "shot_smg", "shot_bow", "shot_sling");
+        Each(3, "reload_out", "reload_in", "reload_done", "dryfire", "hencluck");
         Each(3, "door", "door_glass", "door_metal", "door_plank", "open_wood", "open_metal", "open_crate", "open_cloth", "open_cold", "open_shelf", "search");
         return made;
     }

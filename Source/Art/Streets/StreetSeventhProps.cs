@@ -61,7 +61,7 @@ internal static partial class StreetSeventhProps
         c.Ellipse(15, gy - 52, 10, 10, StreetPalette.Hex(0xe0d8c0));
         c.Ellipse(16, gy - 51, 8, 8, rail.Dark);
         PixelText.Draw(c, "M", 18, gy - 50, StreetPalette.Hex(0xf0e8d0));
-        PixelText.Draw(c, "METRO", 27, gy - 50, StreetPalette.Hex(0xd8d0b8));
+        PixelText.Draw(c, "METRO", 26, gy - 50, StreetPalette.Hex(0xd8d0b8));
         c.Rect(26, gy - 44, 20, 1, StreetPalette.Hex(0xb8b098));
         c.Outline(StreetPalette.Outline);
     }

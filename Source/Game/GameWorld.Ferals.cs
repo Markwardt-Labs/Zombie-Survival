@@ -247,11 +247,7 @@ public partial class GameWorld
                 continue;
             }
 
-            Vector2 spot = pack.Den + new Vector2((i % 2 == 0 ? 1f : -1f) * (24f + (i * 20f)), 6f + ((i % 3) * 15f));
-            if (!City.Zones[pack.Zone].CanStandBody(spot))
-            {
-                spot = pack.Den;
-            }
+            Vector2 spot = RestSpot(pack, i);
 
             FeralActor actor = new(this, dog, pack.Zone, spot, false) { RoamWait = 1f + (i * 1.7f), Roam = spot };
             actor.SetState(i % 3 == 0 ? FeralState.Stand : FeralState.Lie);
@@ -721,6 +717,21 @@ public partial class GameWorld
         return true;
     }
 
+    // Where a dog of a pack is first found: its own place beside the den, or the next free one when that is walled off or another dog lies there.
+    private Vector2 RestSpot(FeralPack pack, int index)
+    {
+        for (int step = index; step < index + 12; step++)
+        {
+            Vector2 spot = pack.Den + new Vector2((step % 2 == 0 ? 1f : -1f) * (24f + (step * 20f)), 6f + ((step % 3) * 15f));
+            if (City.Zones[pack.Zone].CanStandBody(spot) && !DogsOf(pack).Any(d => FeralRules.Crowds(d.Position, spot)))
+            {
+                return spot;
+            }
+        }
+
+        return pack.Den;
+    }
+
     // A dog going about the den: lying, standing and nosing along the pavement, busier by night.
     private void Roam(FeralPack pack, PackState state, FeralActor dog, float dt, bool night)
     {
@@ -733,7 +744,7 @@ public partial class GameWorld
             float range = home ? 40f : night ? 190f : 90f;
             Vector2 spot = pack.Den + new Vector2(spawnRandom.Range(-range, range), spawnRandom.Range(4f, night ? 70f : 34f));
             bool prowls = roll < (home ? 0f : night ? 0.7f : 0.35f);
-            if (!City.Zones[pack.Zone].CanStandBody(spot))
+            if (!City.Zones[pack.Zone].CanStandBody(spot) || DogsOf(pack).Any(d => d != dog && FeralRules.Crowds(d.State == FeralState.Prowl ? d.Roam : d.Position, spot)))
             {
                 spot = dog.Position;
                 prowls = false;

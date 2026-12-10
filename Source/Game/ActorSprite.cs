@@ -137,11 +137,15 @@ public sealed partial class ActorSprite : Node2D
 
     /// <summary>Shows a survivor. If its frames are not painted yet they are painted in the background and the figure keeps what it shows until they are ready (nothing, for a new figure), so a look nobody has seen yet never costs a frame.</summary>
     public void ShowSurvivor(SurvivorLook look, WeaponStyle weapon, int shadowWidth = 22, int weaponCode = 0)
-        => ShowWhenReady(() => ArtLibrary.PrepareSurvivor(look, weapon, weaponCode), () => ArtLibrary.SurvivorReady(look, weapon, weaponCode), () => ArtLibrary.Survivor(look, weapon, weaponCode), shadowWidth);
+    {
+        source = GestureSource.Of(look, weapon, weaponCode);
+        ShowWhenReady(() => ArtLibrary.PrepareSurvivor(look, weapon, weaponCode), () => ArtLibrary.SurvivorReady(look, weapon, weaponCode), () => ArtLibrary.Survivor(look, weapon, weaponCode), shadowWidth);
+    }
 
     /// <summary>Shows a zombie of a kind and variant, like <see cref="ShowSurvivor"/>.</summary>
     public void ShowZombie(ZombieKind kind, int variant, int shadowWidth = 22, int style = 0)
     {
+        source = null;
         // A style still being painted borrows the plain sheet of its variant, so the zombie is never missing.
         if (style > 0 && !ArtLibrary.ZombieReady(kind, variant, style) && ArtLibrary.ZombieReady(kind, variant))
         {
@@ -153,7 +157,10 @@ public sealed partial class ActorSprite : Node2D
 
     /// <summary>Shows an enemy survivor, like <see cref="ShowSurvivor"/>.</summary>
     public void ShowHostile(HostileKind kind, int variant, int shadowWidth = 22, District? district = null, int worn = 0)
-        => ShowWhenReady(() => ArtLibrary.PrepareHostile(kind, variant, district, worn), () => ArtLibrary.HostileReady(kind, variant, district, worn), () => ArtLibrary.Hostile(kind, variant, district, worn), shadowWidth);
+    {
+        source = HostileArt.Gestures(kind, variant, district, worn);
+        ShowWhenReady(() => ArtLibrary.PrepareHostile(kind, variant, district, worn), () => ArtLibrary.HostileReady(kind, variant, district, worn), () => ArtLibrary.Hostile(kind, variant, district, worn), shadowWidth);
+    }
 
     // Entering the tree turns processing on again, though it is only wanted while frames are being painted.
     public override void _Ready()
@@ -268,6 +275,12 @@ public sealed partial class ActorSprite : Node2D
 
         gesture = null;
         stance = null;
+        wantedSwing = FigureSwing.None;
+        wantedStance = SearchStance.Kneel;
+        if (clip != AnimClip.Idle)
+        {
+            work = null;
+        }
 
         // A figure already propped up gets to its feet from there instead of dropping flat first.
         float start = clip == AnimClip.Rise && Clip == AnimClip.Die ? Propped / 7f : 0f;
@@ -304,6 +317,7 @@ public sealed partial class ActorSprite : Node2D
         KeepBand();
         ApplyPose(delta);
         Show(Clip, time);
+        ShowWanted();
     }
 
     private void Show(AnimClip clip, float at)
@@ -326,7 +340,7 @@ public sealed partial class ActorSprite : Node2D
                 break;
             case AnimClip.Walk:
                 list = frames.Walk;
-                frame = (int)((at + Phase) * 9f) % list.Length;
+                frame = (int)((at + Phase) * 9f * Gait) % list.Length;
                 break;
             case AnimClip.Run:
                 list = frames.Sprint;
@@ -380,9 +394,9 @@ public sealed partial class ActorSprite : Node2D
                 Finished = frame <= 0;
                 break;
             default:
-                list = poseFrames ?? frames.Idle;
-                wholeFrame = poseFrames != null;
-                frame = (int)((at + Phase) * (poseFrames != null ? poseRate : 3.5f)) % list.Length;
+                list = work?.Frames ?? poseFrames ?? frames.Idle;
+                wholeFrame = work != null || poseFrames != null;
+                frame = (int)((at + Phase) * (work != null ? workRate : poseFrames != null ? poseRate : 3.5f)) % list.Length;
                 break;
         }
 

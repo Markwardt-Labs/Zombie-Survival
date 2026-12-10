@@ -10,6 +10,8 @@ public static partial class SoundBank
         float[] first = Build(sound);
         float[] made = sound.StartsWith("step_", StringComparison.Ordinal) ? StepTake(first, take, random)
             : sound.StartsWith("groan", StringComparison.Ordinal) || sound == "hurt" || sound.StartsWith("die", StringComparison.Ordinal) ? VoiceTake(first, take, random)
+            : sound.StartsWith("shot_", StringComparison.Ordinal) ? ShotTake(sound, first, take, random)
+            : sound.StartsWith("pickup", StringComparison.Ordinal) || sound.StartsWith("reload", StringComparison.Ordinal) || sound is "click" or "dryfire" or "hencluck" ? HandlingTake(first, take, random)
             : StrikeTake(first, take, random);
 
         // A take is never louder than the sound it came from, so the loudness the game asks for holds.
@@ -55,6 +57,31 @@ public static partial class SoundBank
         => take == 1
             ? Smooth(Resample(strike, 0.87f), 0.55f)
             : Sum(Resample(strike, 1.15f), Place(Noise(random, 0.03f, 0.22f * Peak(strike), 0.001f, 0.026f, 3800f, 1200f), 0.045f));
+
+    // The same gun heard again: only a hair lower with a longer slap of its report, or a hair higher with its brass or action after it. Any further and it would sound like another gun.
+    private static float[] ShotTake(string sound, float[] shot, int take, SeededRandom random)
+    {
+        float peak = Peak(shot);
+        if (take == 1)
+        {
+            float[] low = Resample(shot, 0.95f);
+            return Sum(low, Place(Smooth(Scale(low, 0.22f), 0.25f), 0.11f));
+        }
+
+        float[] high = Resample(shot, 1.04f);
+        return sound switch
+        {
+            "shot_bow" or "shot_sling" or "shot_crossbow" => Sum(high, Place(Noise(random, 0.05f, 0.18f * peak, 0.002f, 0.04f, 2600f, 900f), 0.06f)),
+            "shot_shotgun" or "shot_sawedoff" => Sum(high, Place(Noise(random, 0.05f, 0.35f * peak, 0.001f, 0.04f, 3000f, 1200f), 0.34f), Place(Noise(random, 0.05f, 0.4f * peak, 0.001f, 0.045f, 2200f, 800f), 0.44f)),
+            _ => Sum(high, Place(Tone(0.04f, 3900f, 3500f, 0, 0.1f * peak, 0.001f, 0.035f), 0.24f), Place(Tone(0.03f, 3300f, 3100f, 0, 0.06f * peak, 0.001f, 0.025f), 0.31f)),
+        };
+    }
+
+    // A thing handled again: held a little lower, or quicker in the hand with a small brush before it lands.
+    private static float[] HandlingTake(float[] sound, int take, SeededRandom random)
+        => take == 1
+            ? Resample(sound, 0.92f)
+            : Sum(Noise(random, 0.02f, 0.2f * Peak(sound), 0.001f, 0.016f, 3000f, 1400f), Place(Resample(sound, 1.08f), 0.014f));
 
     private static float[] Resample(float[] data, float ratio)
     {

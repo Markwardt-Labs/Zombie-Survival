@@ -7,6 +7,17 @@ public sealed partial class DefenderActor : Node2D
 
     private readonly GameWorld world;
 
+    private readonly SurvivorLook look;
+
+    private readonly WeaponStyle melee;
+
+    private float gunLeft;
+
+    private int blows;
+
+    /// <summary>The seconds a guard keeps the rifle up after a shot before taking the hand weapon again.</summary>
+    public static readonly float GunSeconds = 2.5f;
+
     public DefenderActor(GameWorld world, SurvivorMember member, int zone, Vector2 position)
     {
         this.world = world;
@@ -15,7 +26,13 @@ public sealed partial class DefenderActor : Node2D
         Name = $"Defender{member.Id}";
         Position = position;
         AddChild(sprite);
-        sprite.ShowSurvivor(world.WorkLook(member), PartyRules.WeaponFor(member.Trade));
+        look = world.WorkLook(member);
+        melee = PartyRules.WeaponFor(member.Trade);
+        sprite.ShowSurvivor(look, melee);
+        sprite.PrepareSwings();
+
+        // The rifle for the far ones is painted ahead, so it is in the hands with the first shot.
+        ArtLibrary.PrepareSurvivor(look, WeaponStyle.Rifle, 0);
         sprite.Step(member.Id * 0.29f);
         sprite.AttackDuration = 0.4f;
         ZIndex = world.ActorLayer(zone, position);
@@ -30,6 +47,12 @@ public sealed partial class DefenderActor : Node2D
 
     public AnimClip Clip => sprite.Clip;
 
+    /// <summary>Gets whether the guard holds a rifle, as after a shot.</summary>
+    public bool Gunning => gunLeft > 0f;
+
+    /// <summary>Gets the way of striking of the swing now playing.</summary>
+    public FigureSwing Swing => sprite.AskedSwing;
+
     /// <summary>Turns the defender toward an x.</summary>
     public void LookAt(float x)
     {
@@ -39,16 +62,47 @@ public sealed partial class DefenderActor : Node2D
         }
     }
 
-    /// <summary>Swings or fires at an x.</summary>
-    public void Strike(float x)
+    /// <summary>Swings or fires at an x. A shot is fired from a rifle, never from the hand weapon.</summary>
+    public void Strike(float x, bool shot = false)
     {
         LookAt(x);
-        sprite.Play(AnimClip.Attack, true);
+        if (shot)
+        {
+            if (gunLeft <= 0f)
+            {
+                sprite.ShowSurvivor(look, WeaponStyle.Rifle);
+            }
+
+            gunLeft = GunSeconds;
+            sprite.Play(AnimClip.Attack, true);
+            return;
+        }
+
+        PutGunDown();
+        sprite.Strike(blows++);
+    }
+
+    private void PutGunDown()
+    {
+        if (gunLeft > 0f)
+        {
+            gunLeft = 0f;
+            sprite.ShowSurvivor(look, melee);
+        }
     }
 
     public override void _Process(double delta)
     {
         sprite.Step((float)delta);
+        if (gunLeft > 0f && gunLeft <= (float)delta)
+        {
+            PutGunDown();
+        }
+        else
+        {
+            gunLeft = Math.Max(0f, gunLeft - (float)delta);
+        }
+
         if (sprite.Clip == AnimClip.Attack && sprite.Finished)
         {
             sprite.Play(AnimClip.Idle);

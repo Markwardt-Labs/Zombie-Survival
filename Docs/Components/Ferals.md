@@ -10,7 +10,7 @@ Each pack has a den on the pavement: a nest of torn blanket and gnawed bones wit
 
 ## Behavior
 
-- Calm: the dogs lie, stand and nose about near the den, roaming farther at night, and howl now and then after dark.
+- Calm: the dogs lie, stand and nose about near the den without piling on one another (`FeralRules.Crowds`), roaming farther at night, and howl now and then after dark.
 - Warning: someone within 130 px (180 at night, 0.6 of that while creeping) makes them drop their heads, bare their teeth, raise their hackles and growl, spreading into a loose half ring. Backing off calms them. Staying close for 2.8 s, or walking into them, ends in a charge.
 - Hunting: they gallop in from both sides and snap. They are faster than a walk and slower than a sprint, and give up past 460 px from the den, when the quarry leaves the street or stays hidden. Their barking draws nearby zombies.
 - Driven off: a loud noise nearby (gunfire, a firecracker, a whistle, an alarm, igniting fuel) or an open flame near a dog (flare, molotov, burning fuel, campfire, fire patch) sends them running for a while. Silent weapons do not.

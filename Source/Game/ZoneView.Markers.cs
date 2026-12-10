@@ -107,9 +107,10 @@ public sealed partial class ZoneView
         }
 
         FacadeInfo facade = ArtLibrary.Facade(building);
-        float top = CityMap.BaseY - facade.Height;
+        RoofLine roofLine = facade.Painted.BaseRoof;
+        float top = RoofStand.Wall(roofLine);
         float doorTop = CityMap.BaseY - facade.Height + facade.DoorOpening.Position.Y;
-        return new MarkerFrame { CenterX = building.CenterX, Left = building.CenterX - (building.WallWidth / 2f), Right = building.CenterX + (building.WallWidth / 2f), DoorX = building.DoorX, DoorWidth = building.DoorWidth, RoofY = top, DoorTopY = doorTop, GroundY = CityMap.BaseY };
+        return new MarkerFrame { CenterX = building.CenterX, Left = building.CenterX - (building.WallWidth / 2f), Right = building.CenterX + (building.WallWidth / 2f), DoorX = building.DoorX, DoorWidth = building.DoorWidth, RoofY = top, DoorTopY = doorTop, GroundY = CityMap.BaseY, Roof = roofLine, PictureLeft = building.CenterX - (roofLine.Width / 2) };
     }
 
     private void AddPiece(MarkerPiece piece, MarkerFrame f, bool manned, MarkerSet set)
@@ -143,19 +144,19 @@ public sealed partial class ZoneView
                 Put(set, piece, new Vector2(f.Left + 14f, Math.Max(f.RoofY + 44f, f.DoorTopY - 10f)));
                 break;
             case MarkerPiece.Turret when !f.Manor:
-                Put(set, piece, new Vector2(f.CenterX - (width * 0.26f), f.RoofY + 6f));
+                Put(set, piece, OnRoof(f, piece, f.CenterX - (width * 0.26f)));
                 break;
             case MarkerPiece.WatchPost when !f.Manor:
-                Put(set, piece, new Vector2(f.Right - 20f, f.RoofY + 7f));
+                Put(set, piece, OnRoof(f, piece, f.Right - 20f));
                 break;
             case MarkerPiece.Antenna when !f.Manor:
-                AddAntenna(set, new Vector2(f.CenterX + (width * 0.28f), f.RoofY + 6f));
+                AddAntenna(set, OnRoof(f, piece, f.CenterX + (width * 0.28f)));
                 break;
             case MarkerPiece.Beacon when !f.Manor:
-                AddBeacon(set, new Vector2(f.CenterX, f.RoofY + 6f));
+                AddBeacon(set, OnRoof(f, piece, f.CenterX));
                 break;
             case MarkerPiece.Siren when !f.Manor:
-                Put(set, piece, new Vector2(f.CenterX + 22f, f.RoofY + 6f));
+                Put(set, piece, OnRoof(f, piece, f.CenterX + 22f));
                 break;
             case MarkerPiece.SourceSign:
                 AddSourceSign(set, new Vector2(f.DoorX + (f.DoorWidth / 2f) + 18f, f.DoorTopY + 22f));
@@ -170,6 +171,12 @@ public sealed partial class ZoneView
                 Put(set, piece, new Vector2(f.DoorX, f.DoorTopY - 4f));
                 break;
         }
+    }
+
+    private static Vector2 OnRoof(MarkerFrame f, MarkerPiece piece, float x)
+    {
+        Texture2D texture = BaseMarkerArt.Get(piece, true);
+        return new Vector2(x, f.Feet(x, texture.GetWidth(), texture.GetHeight()));
     }
 
     private Sprite2D Put(MarkerSet set, MarkerPiece piece, Vector2 foot, bool flip = false, bool manned = true)
@@ -264,5 +271,14 @@ public sealed partial class ZoneView
         public bool Tunnel { get; init; }
 
         public bool Manor { get; init; }
+
+        /// <summary>Gets the roof line of the building's picture, or null for the manor and route nodes.</summary>
+        public RoofLine? Roof { get; init; }
+
+        public float PictureLeft { get; init; }
+
+        /// <summary>Returns the y something of a size stands at on the roof at an x.</summary>
+        public float Feet(float x, int width, int height)
+            => Roof is { } line ? RoofStand.Feet(line, (int)MathF.Floor(x - PictureLeft), width, height) : RoofY + 6f;
     }
 }

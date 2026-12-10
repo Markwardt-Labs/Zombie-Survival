@@ -9,6 +9,14 @@ public interface IEncounterHost
     /// <summary>Gets whether it is night in the world, which some encounters answer in their own way.</summary>
     bool Night => false;
 
+    /// <summary>Gets the hour of the world day, for the happenings that turn as the day goes.</summary>
+    float Hour => 12f;
+
+    /// <summary>Draws the dead of a street within a distance toward a point, as a noise there does.</summary>
+    void Lure(int zone, Vector2 position, float radius)
+    {
+    }
+
     /// <summary>Hands items to a player, wherever their machine is.</summary>
     void Give(int peer, IReadOnlyList<(string Id, int Count)> loot);
 

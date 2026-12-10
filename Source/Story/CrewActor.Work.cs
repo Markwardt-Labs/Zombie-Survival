@@ -18,6 +18,8 @@ public sealed partial class CrewActor
 
     private float? stationX;
 
+    private GestureFrames? labour;
+
     /// <summary>Gets what the survivor does with their hands at their station.</summary>
     public CrewPose Pose { get; private set; }
 
@@ -33,7 +35,7 @@ public sealed partial class CrewActor
     /// <summary>Gets where the survivor stands guard or walks the beat from, once placed.</summary>
     public Vector2? Anchor => anchor;
 
-    // A dead or knocked down survivor lets go of the tool.
+    // A survivor who drops the work (a fight, a run, a fall, a scuffle) puts the tool down and the arms stop going through it.
     private void HideTool(bool hidden)
     {
         if (toolPivot != null)
@@ -41,6 +43,18 @@ public sealed partial class CrewActor
             toolPivot.Visible = !hidden;
         }
     }
+
+    /// <summary>Gets whether the arms of the survivor go through the work now, with the tool in the hand.</summary>
+    public bool Working => sprite.Labouring;
+
+    /// <summary>Gets the frame of the work shown now.</summary>
+    public int WorkFrame => sprite.Frame;
+
+    /// <summary>Gets where the tool is held, from the feet of the survivor.</summary>
+    public Vector2 ToolGrip => toolPivot?.Position ?? Vector2.Zero;
+
+    /// <summary>Gets whether the tool is drawn: not while the survivor fights, runs, scuffles or lies hurt.</summary>
+    public bool ToolShown => toolPivot is { Visible: true };
 
     /// <summary>Tells the figure where its station stands, so it faces its work.</summary>
     public void SetStation(float x)
@@ -96,6 +110,7 @@ public sealed partial class CrewActor
             case CrewPose.Patrol:
                 (float offset, bool walking, bool right) = BaseCrewRules.Patrol(MemberId, workClock + (MemberId * 1.3f));
                 Position = new Vector2(MathF.Round(anchor.Value.X + offset), anchor.Value.Y);
+                sprite.Gait = 0.55f;
                 sprite.Play(walking ? AnimClip.Walk : AnimClip.Idle);
                 if (walking || !near)
                 {
@@ -112,12 +127,7 @@ public sealed partial class CrewActor
 
                 break;
             default:
-                sprite.Play(BaseCrewRules.Bends(Pose) ? AnimClip.Search : AnimClip.Idle);
-                if (!near && stationX is { } x)
-                {
-                    sprite.Face(x >= Position.X);
-                }
-
+                Labour(near);
                 break;
         }
 
@@ -135,6 +145,34 @@ public sealed partial class CrewActor
         UpdateTool();
     }
 
+    // Goes through the work at the station: the painted frames once they are ready, until then the crouch or stand of the sheet.
+    private void Labour(bool near)
+    {
+        if (BaseCrewRules.Labours(Pose) && sprite.Person is { } person)
+        {
+            labour ??= GestureArt.Work(person, Pose);
+        }
+
+        if (labour != null)
+        {
+            sprite.Play(AnimClip.Idle);
+
+            // One who went without has nothing to spoon up and only sits over the empty bowl.
+            float rate = Tool == CrewTool.EmptyBowl ? 0f : BaseCrewRules.WorkRate(Pose) * (Loyal ? RequestRules.LoyalPace : 1f);
+            sprite.SetWork(labour, rate);
+        }
+        else
+        {
+            sprite.Play(BaseCrewRules.Bends(Pose) ? AnimClip.Search : AnimClip.Idle);
+        }
+
+        // Friends and rivals at the table keep to each other; anyone else keeps their eyes on the work.
+        if (stationX is { } x && (mood == CrewMood.Plain || !near))
+        {
+            sprite.Face(x >= Position.X);
+        }
+    }
+
     private void UpdateTool()
     {
         if (toolPivot == null)
@@ -143,19 +181,42 @@ public sealed partial class CrewActor
         }
 
         bool right = sprite.FacingRight;
-        float height = sprite.BodyHeight;
-        bool bent = BaseCrewRules.Bends(Pose);
-        float swing = BaseCrewRules.Swing(Pose, workClock + (MemberId * 0.37f));
         float side = right ? 1f : -1f;
-        float hand = Pose == CrewPose.Eat ? 0.52f : bent ? 0.32f : 0.46f;
-        float bob = Pose == CrewPose.Eat && Tool == CrewTool.Bowl ? MathF.Round(MathF.Max(0f, swing * 5f)) : 0f;
-        toolPivot.Position = new Vector2(MathF.Round(side * (Pose == CrewPose.Eat ? 6f : 7f)), -MathF.Round(height * hand) - bob);
-        toolPivot.Scale = new Vector2(side, 1f);
-        toolPivot.Rotation = Pose == CrewPose.Eat ? 0f : side * swing;
+        float height = sprite.BodyHeight;
+        bool strike;
+        if (sprite.Labouring && labour != null)
+        {
+            int frame = sprite.Frame % labour.Hands.Length;
+            Vector2 hand = labour.Hands[frame];
+            float aim = BaseCrewRules.ToolAim(Pose, frame);
+            toolPivot.Position = sprite.OnBody(new Vector2(side * hand.X, hand.Y)).Round();
+            toolPivot.Scale = new Vector2(side, 1f);
+            toolPivot.Rotation = side * Mathf.DegToRad(aim - BaseCrewRules.PictureAim(Tool));
+            strike = Pose == CrewPose.Hammer && frame == labour.HitFrame;
+            if (sparks != null)
+            {
+                // The head of the tool is a short way along the way it points.
+                sparks.Position = toolPivot.Position + new Vector2(side * MathF.Cos(Mathf.DegToRad(aim)), MathF.Sin(Mathf.DegToRad(aim))) * 10f;
+            }
+        }
+        else
+        {
+            bool bent = BaseCrewRules.Bends(Pose);
+            float swing = BaseCrewRules.Swing(Pose, workClock + (MemberId * 0.37f));
+            float hand = Pose == CrewPose.Eat ? 0.52f : bent ? 0.32f : 0.46f;
+            float bob = Pose == CrewPose.Eat && Tool == CrewTool.Bowl ? MathF.Round(MathF.Max(0f, swing * 5f)) : 0f;
+            toolPivot.Position = new Vector2(MathF.Round(side * (Pose == CrewPose.Eat ? 6f : 7f)), -MathF.Round(height * hand) - bob);
+            toolPivot.Scale = new Vector2(side, 1f);
+            toolPivot.Rotation = Pose == CrewPose.Eat ? 0f : side * swing;
+            strike = BaseCrewRules.Strikes(Pose, workClock + (MemberId * 0.37f));
+            if (sparks != null)
+            {
+                sparks.Position = new Vector2(MathF.Round(side * 14f), -MathF.Round(height * 0.2f));
+            }
+        }
+
         if (sparks != null)
         {
-            sparks.Position = new Vector2(MathF.Round(side * 14f), -MathF.Round(height * 0.2f));
-            bool strike = BaseCrewRules.Strikes(Pose, workClock + (MemberId * 0.37f));
             if (strike && !struck)
             {
                 sparks.Burst();

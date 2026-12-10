@@ -237,13 +237,19 @@ public static class NpcIdleRules
     public static bool Interrupted(bool talking, bool acting, float playerDistance, float zombieDistance, bool wasStirred)
         => talking || acting || zombieDistance < ZombieDistance || playerDistance < (wasStirred ? SettleDistance : StirDistance);
 
-    /// <summary>Returns how far along its beat a pacing figure is, in pixels from the post, and whether it walks right.</summary>
-    public static (float Offset, bool Right) Pace(int key, double seconds)
+    /// <summary>How fast a pacing figure strolls, in pixels a second.</summary>
+    public static readonly float PaceSpeed = 22f;
+
+    /// <summary>Returns where along its beat a pacing figure is, in pixels from the post, whether it is strolling and which way it faces: it walks to one end, stands there a while and walks back.</summary>
+    public static (float Offset, bool Walking, bool Right) Pace(int key, double seconds)
     {
         float period = 9f + (FigureMath.Hash(key, 5) * 4f);
         float phase = (float)((seconds / period) + FigureMath.Hash(key, 6)) % 1f;
-        float triangle = phase < 0.5f ? (phase * 4f) - 1f : 3f - (phase * 4f);
-        return (triangle * PaceRange, phase < 0.5f);
+        bool right = phase < 0.5f;
+        float into = (right ? phase : phase - 0.5f) * period;
+        float along = Math.Min(1f, into * PaceSpeed / (PaceRange * 2f));
+        float offset = -PaceRange + (along * PaceRange * 2f);
+        return (right ? offset : -offset, along < 1f, right);
     }
 
     /// <summary>Returns how fast a pose animates in frames per second.</summary>

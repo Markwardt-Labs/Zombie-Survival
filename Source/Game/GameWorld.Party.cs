@@ -385,7 +385,7 @@ public partial class GameWorld
             writer.Write((short)member.Zone);
             writer.Write(member.Position.X);
             writer.Write(member.Position.Y);
-            writer.Write((byte)member.Clip);
+            writer.Write((byte)member.WireClip);
             writer.Write(member.FacingRight);
             writer.Write((byte)Math.Clamp((int)(member.Health / PartyRules.MaxHealth * 255f), 0, 255));
             writer.Write((byte)((member.Down ? 1 : 0) | (member.Holding ? 2 : 0)));

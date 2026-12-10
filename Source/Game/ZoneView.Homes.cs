@@ -137,7 +137,8 @@ public sealed partial class ZoneView
             StreetProp prop = Zone.StreetProps[i];
             if (!overpainted.Contains(i) && !StreetPropCatalog.IsDecal(prop.Id) && Math.Abs(prop.Position.X - building.CenterX) < (facade.Width / 2f) + 80f)
             {
-                Standing(ArtLibrary.StreetPropIn(prop.Id, prop.Seed, Zone.District), prop.Position, prop.Flip);
+                string drawnId = StreetPropCatalog.DrawnId(Zone.StreetProps, i);
+                Standing(ArtLibrary.StreetPropIn(drawnId, prop.Seed, Zone.District), prop.Position, prop.Flip && PropLettering.CanFlipStreet(drawnId));
             }
         }
 

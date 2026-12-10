@@ -29,6 +29,9 @@ internal sealed record SkyStyle
 
     public float CloudShadeAmount { get; init; } = 0.5f;
 
+    /// <summary>Gets how solid the clouds are. At night they are a veil, so a cloud crossing the moon does not slice it with black bars.</summary>
+    public float CloudAlpha { get; init; } = 1f;
+
     /// <summary>Gets whether the gradient is blended smoothly between bands instead of being dithered in steps; dawn and dusk are smooth.</summary>
     public bool Smooth { get; init; }
 
@@ -51,6 +54,7 @@ internal sealed record SkyStyle
                 CloudLightAmount = 0.3f,
                 CloudShade = StreetPalette.Hex(0x04050c),
                 CloudShadeAmount = 0.4f,
+                CloudAlpha = 0.55f,
             },
             SkyPhase.Dawn => new SkyStyle
             {

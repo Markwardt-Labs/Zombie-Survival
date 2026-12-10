@@ -220,12 +220,15 @@ public sealed partial class ZoneView
     private void AddBeaconColumn(MarkerFrame frame, bool victory)
     {
         Texture2D texture = SocialArt.Texture(SocialArt.Column(victory));
+        Texture2D tower = BaseMarkerArt.Get(MarkerPiece.Beacon, true);
+        int beaconWidth = tower.GetWidth();
+        int beaconHeight = tower.GetHeight();
         Node2D holder = new() { Position = new Vector2(MathF.Round(frame.CenterX), CityMap.BaseY + 1f) };
         Sprite2D sprite = new()
         {
             Texture = texture,
             Centered = false,
-            Position = new Vector2(-(texture.GetWidth() / 2f), frame.RoofY - CityMap.BaseY - texture.GetHeight() - 14f),
+            Position = new Vector2(-(texture.GetWidth() / 2f), frame.Feet(frame.CenterX, beaconWidth, beaconHeight) - CityMap.BaseY - texture.GetHeight() - 20f),
             Material = new CanvasItemMaterial { BlendMode = CanvasItemMaterial.BlendModeEnum.Add },
             LightMask = 2,
             ZIndex = 3,

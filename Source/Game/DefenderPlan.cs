@@ -28,6 +28,10 @@ public static class DefenderPlan
     public static List<int> Nearest(IReadOnlyList<float> guardX, float x, int count)
         => Enumerable.Range(0, guardX.Count).OrderBy(i => Math.Abs(guardX[i] - x)).Take(count).ToList();
 
+    /// <summary>Returns where a shot leaves the rifle of a guard, from their feet: the end of the barrel at the shoulder.</summary>
+    public static Vector2 Muzzle(float side)
+        => new(side * 28f, -30f);
+
     /// <summary>Returns whether a blow at a distance is a melee swing (a slash) rather than a shot (a tracer).</summary>
     public static bool IsMelee(float distance)
         => distance <= 60f;

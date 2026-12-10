@@ -30,8 +30,8 @@ public partial class GameWorld
     public (int Zone, float DoorX)? BaseStreetFront
         => BaseFront() is { } front ? (front.Zone, front.DoorX) : null;
 
-    /// <summary>Returns where the street front of the base is: its zone, door, ends and roofline, or null without a base.</summary>
-    private (int Zone, float DoorX, float Left, float Right, float RoofY)? BaseFront()
+    /// <summary>Returns where the street front of the base is: its zone, door, ends and the muzzle of its turret, or null without a base.</summary>
+    private (int Zone, float DoorX, float Left, float Right, Vector2 Muzzle)? BaseFront()
     {
         if (Campaign.Base < 0 || Campaign.Base >= City.Buildings.Count)
         {
@@ -42,11 +42,15 @@ public partial class GameWorld
         if (building.IsManor)
         {
             ManorGrounds manor = City.Manor;
-            return (manor.StreetZone, manor.StreetGateX, manor.StreetGateX - 130f, manor.StreetGateX + 130f, CityMap.BaseY - 120f);
+            // The manor's turret stands on the house behind the wall, so from the street it fires over the gate.
+            return (manor.StreetZone, manor.StreetGateX, manor.StreetGateX - 130f, manor.StreetGateX + 130f, new Vector2(manor.StreetGateX - 52f, CityMap.BaseY - 62f));
         }
 
-        float height = ArtLibrary.Facade(building).Height;
-        return (building.Street, building.DoorX, building.CenterX - (building.WallWidth / 2f), building.CenterX + (building.WallWidth / 2f), CityMap.BaseY - height);
+        RoofLine roof = ArtLibrary.Facade(building).Painted.BaseRoof;
+        float turretX = building.CenterX - (building.WallWidth * 0.26f);
+        Texture2D turret = BaseMarkerArt.Get(MarkerPiece.Turret, true);
+        float feet = RoofStand.Feet(roof, (int)MathF.Floor(turretX - building.CenterX + (roof.Width / 2)), turret.GetWidth(), turret.GetHeight());
+        return (building.Street, building.DoorX, building.CenterX - (building.WallWidth / 2f), building.CenterX + (building.WallWidth / 2f), new Vector2(turretX + 15f, feet - 11f));
     }
 
     /// <summary>Keeps the guards standing in front of the base while a raid is on, and plays the turret and electric fence (every machine, each frame).</summary>
@@ -57,7 +61,7 @@ public partial class GameWorld
             TellRaidState(dt);
         }
 
-        (int Zone, float DoorX, float Left, float Right, float RoofY)? front = BaseFront();
+        (int Zone, float DoorX, float Left, float Right, Vector2 Muzzle)? front = BaseFront();
         if (front is not { } place || !DefenderPlan.Visible(IsHost ? RaidActive : raidOnClient, FinalRaidActive, Local.Zone == place.Zone))
         {
             ClearDefenders();
@@ -76,7 +80,7 @@ public partial class GameWorld
             }
         }
 
-        TickDefenseVisuals(dt, place.Zone, place.DoorX, place.Left, place.Right, place.RoofY);
+        TickDefenseVisuals(dt, place.Zone, place.DoorX, place.Left, place.Right, place.Muzzle);
     }
 
     // Before the raiders are in the street the guards face the side the torches come from.
@@ -149,7 +153,7 @@ public partial class GameWorld
         => Zombies.Values.Where(z => z.Zone == zone && z.Alive && z.State != ZombieState.Dormant).OrderBy(z => Math.Abs(z.Position.X - x)).FirstOrDefault();
 
     /// <summary>Plays the idle turret and fence of the base against the nearest raider, between the blows the host reports.</summary>
-    private void TickDefenseVisuals(float dt, int zone, float doorX, float left, float right, float roofY)
+    private void TickDefenseVisuals(float dt, int zone, float doorX, float left, float right, Vector2 muzzle)
     {
         turretTimer -= dt;
         fenceTimer -= dt;
@@ -159,7 +163,7 @@ public partial class GameWorld
             ZombieActor? target = NearestRaider(zone, doorX);
             if (target != null && Math.Abs(target.Position.X - doorX) < 900f)
             {
-                FireTurret(zone, target.Position, left, right, roofY);
+                FireTurret(zone, target.Position, muzzle);
             }
         }
 
@@ -185,10 +189,8 @@ public partial class GameWorld
         SpawnFxLocal(zone, foot + new Vector2(0f, -12f), FxKind.Spark);
     }
 
-    private void FireTurret(int zone, Vector2 target, float left, float right, float roofY)
+    private void FireTurret(int zone, Vector2 target, Vector2 muzzle)
     {
-        float centre = (left + right) / 2f;
-        Vector2 muzzle = new(centre - ((right - left) * 0.26f) + 15f, roofY - 5f);
         Node2D parent = EntityParent(zone);
         parent.AddChild(new DefenderEffect(DefenderEffectKind.Flash, muzzle, muzzle));
         parent.AddChild(new DefenderEffect(DefenderEffectKind.Tracer, muzzle, target + new Vector2(0f, -14f)));
@@ -209,15 +211,16 @@ public partial class GameWorld
         foreach (int index in DefenderPlan.Nearest(guards.Select(d => d.Position.X).ToList(), target.X, 2))
         {
             DefenderActor guard = guards[index];
-            guard.Strike(target.X);
+            bool melee = DefenderPlan.IsMelee(guard.Position.DistanceTo(target));
+            guard.Strike(target.X, !melee);
             float side = target.X >= guard.Position.X ? 1f : -1f;
-            if (DefenderPlan.IsMelee(guard.Position.DistanceTo(target)))
+            if (melee)
             {
                 parent.AddChild(new DefenderEffect(DefenderEffectKind.Slash, chest, chest + new Vector2(side, 0f)));
             }
             else
             {
-                Vector2 muzzle = guard.Position + new Vector2(side * 10f, -18f);
+                Vector2 muzzle = guard.Position + DefenderPlan.Muzzle(side);
                 parent.AddChild(new DefenderEffect(DefenderEffectKind.Flash, muzzle, muzzle));
                 parent.AddChild(new DefenderEffect(DefenderEffectKind.Tracer, muzzle, chest));
             }
@@ -226,7 +229,7 @@ public partial class GameWorld
         SpawnFxLocal(zone, chest, FxKind.Blood);
         if (Campaign.HasProject(BaseProjects.Turret))
         {
-            FireTurret(zone, target, front.Left, front.Right, front.RoofY);
+            FireTurret(zone, target, front.Muzzle);
         }
 
         if (Campaign.HasProject(BaseProjects.ElectricFence) && FenceHasPower && Math.Abs(target.X - front.DoorX) < ((front.Right - front.Left) / 2f) + 120f)

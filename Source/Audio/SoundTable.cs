@@ -7,6 +7,17 @@ public static class SoundTable
     public static readonly IReadOnlyList<SoundRow> Rows =
     [
         new("combat.melee", "a bat swings", "swing"),
+        new("daily.happening", "stray hens cluck at their nest", "hencluck"),
+        new("daily.happening", "robbed hens flap off screaming", "hensquawk"),
+        new("daily.happening", "gulls scream over a washed up catch", "gullscream"),
+        new("daily.happening", "a fallen drone chirps for help", "dronebeep"),
+        new("daily.happening", "a field telephone rings", "phonering"),
+        new("daily.happening", "a handset is lifted or a line goes dead", "phoneclick"),
+        new("daily.happening", "loose leaflets flutter", "paperflutter"),
+        new("daily.happening", "a frayed charging cable arcs", "arcsnap"),
+        new("daily.happening", "a pot bubbles on a brazier", "potsimmer"),
+        new("daily.happening", "a pot is lifted off the coals", "potclank"),
+        new("daily.happening", "a snagged kite cracks in the wind", "kiteflap"),
         new("sky.passing", "a skein of geese calls", "geesehonk"),
         new("sky.passing", "a balloon burner roars", "burnerroar"),
         new("sky.passing", "a helicopter crosses far off", "heli_far"),

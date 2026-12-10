@@ -64,6 +64,14 @@ internal static partial class SkyClouds
         }
 
         PaintNinth(data, seed, style, district, smog);
+        if (style.CloudAlpha < 1f)
+        {
+            for (int i = 3; i < data.Length; i += 4)
+            {
+                data[i] = (byte)MathF.Round(data[i] * style.CloudAlpha);
+            }
+        }
+
         return Image.CreateFromData(width, height, false, Image.Format.Rgba8, data);
     }
 

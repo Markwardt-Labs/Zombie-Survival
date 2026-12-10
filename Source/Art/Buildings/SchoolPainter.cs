@@ -65,7 +65,7 @@ internal static class SchoolPainter
         }
 
         _ = wings;
-        int boardW = Math.Min(pw - 6, PixelFont.Measure(f.Name) + 8);
+        int boardW = Math.Min(pw, PixelFont.Measure(f.Name) + 8);
         FacadeDecor.SignBoard(f, mid - (boardW / 2), wallTop + 5, boardW, boardW < PixelFont.Measure(f.Name) + 8 ? 15 : 12, Ramp.Of(new Color(0.2f, 0.22f, 0.3f)), new Color(0.88f, 0.84f, 0.66f), f.Name, false, 1);
         FacadeOpenings.Window(f, mid - 8, g0 - s + 12, 16, 22, trimR);
         FacadeOpenings.Window(f, mid - 32, g0 - s + 12, 14, 22, trimR);

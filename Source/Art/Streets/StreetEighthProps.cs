@@ -288,7 +288,7 @@ internal static class StreetEighthProps
         int gy = Ground(c);
         StreetPaint.Cyl(c, 16, gy - 62, 3, 62, StreetPalette.Iron);
         StreetPaint.Slab(c, 13, gy - 5, 9, 5, StreetPalette.Concrete);
-        string[] names = ["MAIN ST", "OAK AVE", "ELM RD", "5TH ST", "PARK BLVD", "CEDAR LN"];
+        string[] names = ["MAIN ST", "OAK AVE", "ELM RD", "5TH ST", "PARK RD", "PINE LN"];
         string[] second = ["1ST AVE", "MILL RD", "HIGH ST", "LAKE DR", "KING ST", "ROSE CT"];
         Color board = s == 1 ? StreetPalette.Hex(0x2a6a3a) : StreetPalette.Hex(0x2a5a9a);
         for (int i = 0; i < 2; i++)

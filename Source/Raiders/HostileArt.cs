@@ -132,6 +132,14 @@ public static class HostileArt
         return FigureSheet.Paint(Look(kind, joined, district, worn), Enum.Parse<FigureWeapon>(style.ToString()), WeaponLooks.Of(item));
     }
 
+    /// <summary>Returns what the swings of a hostile are painted from.</summary>
+    public static GestureSource Gestures(HostileKind kind, int variant, District? district = null, int worn = 0)
+    {
+        int joined = HostileGangs.Join(Wrap(variant), HostileGangs.Of(variant));
+        string item = HostileStats.WeaponItem(kind, joined);
+        return new GestureSource(Key(kind, variant, district, worn), () => Look(kind, joined, district, worn), Enum.Parse<FigureWeapon>(ItemCatalog.Get(item).Style.ToString()), WeaponLooks.Of(item));
+    }
+
     /// <summary>Returns the key the frames of a hostile are cached under.</summary>
     public static string Key(HostileKind kind, int variant, District? district = null, int worn = 0)
         => $"h{kind}:{Wrap(variant)}{(HostileGangs.Of(variant) == HostileGang.None ? string.Empty : $":g{(int)HostileGangs.Of(variant)}")}{(district is { } d && d != District.Suburbs ? $":{d}" : string.Empty)}{(worn > 0 ? $":w{worn}" : string.Empty)}";

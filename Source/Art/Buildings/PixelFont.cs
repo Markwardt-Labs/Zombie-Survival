@@ -127,6 +127,11 @@ internal static class PixelFont
             map[(char)('A' + i)] = letters[i].Split('/');
         }
 
+        // Three pixels cannot tell these apart: a three wide N reads as a doorway and M as an H.
+        map['M'] = ["#...#", "##.##", "#.#.#", "#...#", "#...#"];
+        map['N'] = ["#..#", "##.#", "#.##", "#..#", "#..#"];
+        map['W'] = ["#...#", "#...#", "#.#.#", "##.##", "#...#"];
+
         string[] digits =
         [
             "###/#.#/#.#/#.#/###", ".#./##./.#./.#./###", "##./..#/.#./#../###", "##./..#/.#./..#/##.", "#.#/#.#/###/..#/..#",

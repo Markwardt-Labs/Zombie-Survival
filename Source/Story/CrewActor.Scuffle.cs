@@ -43,10 +43,7 @@ public sealed partial class CrewActor
         sprite.Face(to.X >= Position.X);
         sprite.Play(AnimClip.Walk);
         sprite.SetPosture(new FigurePosture(1f, 0.1f, 0f, 1f, Colors.White));
-        if (toolPivot != null)
-        {
-            toolPivot.Visible = false;
-        }
+        HideTool(true);
     }
 
     // The slow walk of a leaver toward the way out; they fade over the last seconds and then the figure is freed.
@@ -111,7 +108,7 @@ public sealed partial class CrewActor
                 if (blow % 2 == (firstRival ? 0 : 1))
                 {
                     sprite.AttackDuration = 0.4f;
-                    sprite.Play(AnimClip.Attack, true);
+                    sprite.Strike(blow / 2);
                     if (world.Local.Zone == Zone && world.Local.Position.DistanceTo(Position) < 300f)
                     {
                         world.PlaySound("thud", Position, Zone, 0.4f);

@@ -175,7 +175,7 @@ public class WeaponIdleTests(Node testScene) : TestClass(testScene)
         {
             for (double t = 0; t < 120; t += 0.37)
             {
-                (float offset, bool _) = NpcIdleRules.Pace(key, t);
+                (float offset, bool _, bool _) = NpcIdleRules.Pace(key, t);
                 MathF.Abs(offset).ShouldBeLessThanOrEqualTo(24f);
             }
         }

@@ -36,15 +36,7 @@ internal static partial class FacadeVariety
         switch (kind)
         {
             case 0:
-                for (int i = 0; i < 3; i++)
-                {
-                    int px = x + (i * 8);
-                    f.C.Polygon([new(px, top - 1), new(px + 6, top - 1), new(px + 7, top - 7), new(px + 1, top - 7)], new Color(0.14f, 0.2f, 0.36f));
-                    f.C.Line(px + 1, top - 4, px + 6, top - 4, new Color(0.34f, 0.44f, 0.62f));
-                    f.C.Line(px + 3, top - 7, px + 3, top - 1, new Color(0.34f, 0.44f, 0.62f));
-                    f.C.Rect(px + 3, top - 1, 1, 1, metal);
-                }
-
+                FacadeRoofs.SolarRack(f.C, x, top, 3, 8);
                 break;
             case 1:
                 Color brick = variant % 2 == 0 ? new Color(0.5f, 0.28f, 0.22f) : new Color(0.4f, 0.34f, 0.32f);

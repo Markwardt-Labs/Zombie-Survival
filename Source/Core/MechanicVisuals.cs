@@ -362,10 +362,10 @@ public static class MechanicVisuals
         list.Add(Vis(a, "base.manor.gate", "Manor gate levels", "Closed, open and broken gate art per upgrade level, with gashes and splinters as its health falls", 'B', "ManorArt,ManorState"));
         list.Add(Vis(a, "base.manor.walls", "Manor walls", "Plain, spiked and barricaded wall segments", 'B', "ManorFences,ManorState"));
         list.Add(Vis(a, "base.manor.upgrades", "Manor yard upgrades", "Watchtower with a sentry, workshop, garden and lit braziers in the yard", 'B', "YardScenery,ManorState"));
-        list.Add(Vis(a, "base.defenders", "Guards in a raid", "Up to six guards stand in line, swing or shoot and fall", 'A', "DefenderActor,DefenderPlan"));
+        list.Add(Vis(a, "base.defenders", "Guards in a raid", "Up to six guards stand in line and fall; they raise a rifle for a far shot and put it away to strike with their own weapon, swinging it three different ways", 'A', "DefenderActor,DefenderPlan,SwingRules"));
         list.Add(Vis(a, "base.defender.effects", "Turret and fence in a raid", "Turret tracers and fence sparks along the frontage", 'A', "DefenderEffect"));
         list.Add(Vis(a, "base.dogs.guard", "Guard dogs at the gate", "Up to three dog figures at the base gate", 'A', "DogActor"));
-        list.Add(Vis(a, "base.survivors.work", "Survivors at work indoors", "Figures in base rooms play the search clip and a work sound", 'A', "SurvivorActor,RoutinePlan"));
+        list.Add(Vis(a, "base.survivors.work", "Survivors at work indoors", "A hoe comes down, a hammer or wrench strikes, hands press a dressing, a ladle goes round a pot, a spoon goes to the mouth and a flask is held up to the eye, with the tool following the hand; a work sound plays now and then", 'A', "CrewActor,GestureArt,FigureAnimator,BaseCrewRules"));
         list.Add(Vis(a, "base.brace", "Furniture brace", "A heavy piece slides over the door", 'B', "BracePlan,BraceGeometry"));
         list.Add(Vis(a, "base.barricade", "Barricade levels", "Grey boards, then an X, then an X with a cross board", 'B', "DoorFace,GateVisual"));
         list.Add(Vis(a, "base.door.states", "Door states", "Open, shut, broken with splinters, barricaded and braced", 'B', "DoorFace,DoorLeaf,CrossDoor,GateVisual"));
@@ -387,7 +387,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "base.rest", "Resting on a bed", "Resting on the manor bed, a safehouse bed or a bedroll bends the figure over it for a moment, on every machine", 'A', "PlayerActor"));
         list.Add(Vis(a, "base.repair", "Bench repair of weapons", "The crafter bends over the bench with a hammer or wrench in hand, sparks at the strike and the bench worker clip, until the weapon is mended", 'A', "PlayerActor,BasePropFx,BaseDetailArt"));
         list.Add(Vis(a, "base.mods.fit", "Fitting a mod", "The player works the bench with a wrench for the fit time, the Search clip and a spark per turn", 'A', "PlayerActor,BaseDetailArt"));
-        list.Add(Vis(a, "base.survivors.sleep", "Survivors sleeping", "Bunks hold sleeping lumps with a Z by night, in step with the routine", 'B', "BasePropArt,BaseLayoutPlan,BaseStages"));
+        list.Add(Vis(a, "base.survivors.sleep", "Survivors sleeping", "Bunks hold a sleeper under a blanket by night, an arm hanging over the side and boots beside the bed, in step with the routine", 'B', "BasePropArt,BaseLayoutPlan,BaseStages"));
         list.Add(Vis(a, "base.survivors.eat", "Survivors eating", "At the noon and evening meals the long table is laid and the survivors sit at it with a bowl in hand", 'B', "BaseCrewRules,CrewActor,BaseStages"));
         list.Add(Vis(a, "base.survivors.roles", "Farm, craft, heal, engineer and cook roles", "Farmers bend over the beds with a hoe, crafters hammer, engineers swing a wrench, medics bend over the dressing table with a bandage and cooks stir with a ladle, each at their station", 'A', "BaseCrewRules,CrewActor,BaseDetailArt"));
         list.Add(Vis(a, "base.survivors.guard", "Guard role", "Guards carry a rifle, walk a short beat by the watch post by day and stand the watch there at night, in the yard or on the roof", 'A', "BaseCrewRules,CrewActor,GameWorld"));
@@ -553,7 +553,8 @@ public static class MechanicVisuals
         VisualArea a = VisualArea.Social;
         list.Add(Vis(a, "social.bark", "Speech bubbles", "Survivors, enemies and traders say lines in a bubble", 'A', "SpeechBubble,OverheadStack"));
         list.Add(Vis(a, "social.dialogue", "Dialogue", "A conversation panel with portraits", 'A', "DialoguePanel,DialogueLayout"));
-        list.Add(Vis(a, "social.party", "Party members", "Recruits follow as figures, fight and go down", 'A', "PartyActor"));
+        list.Add(Vis(a, "social.party", "Party members", "Recruits follow as figures, keep from standing in each other, turn their backs to watch the street while their leader searches, fight with three plain swings and go down", 'A', "PartyActor,PartyRules,SwingRules"));
+        list.Add(Vis(a, "social.party.hunger", "Hungry party members", "A recruit who missed a meal stands and walks hunched and asks for food in a speech bubble while a player is near", 'A', "PartyActor,PartyRules,SpeechBubble"));
         list.Add(Vis(a, "social.radio.subtitles", "Harbor Watch broadcasts", "Subtitles in the lower third", 'A', "SubtitleBox"));
         list.Add(Vis(a, "social.crew", "Story crew figures", "Crew figures in the epilogue and story beats", 'A', "CrewActor"));
         list.Add(Vis(a, "social.pets", "Pet befriending", "A pet follows the player and a journal page lists it", 'B', "PetActor,PetTrail"));
@@ -591,7 +592,7 @@ public static class MechanicVisuals
     private static void NewSystemsEntries(List<MechanicVisual> list)
     {
         VisualArea a = VisualArea.Social;
-        list.Add(Vis(a, "npc.fight", "People fight back", "Traders, place residents, strangers, recruits and survivors swing at the nearest zombie with the attack clip and step up to it, and flinch with the hurt clip when struck, on every machine", 'A', "NpcBody,NpcLink,ActorSprite"));
+        list.Add(Vis(a, "npc.fight", "People fight back", "Traders, place residents, strangers, recruits and survivors swing at the nearest zombie with the same plain swings as the players and step up to it, and flinch with the hurt clip when struck, on every machine", 'A', "NpcBody,NpcLink,ActorSprite,SwingRules"));
         list.Add(Vis(a, "npc.flee", "People run from a crowd", "A person facing more zombies than they can fight runs along the street or room with the walk clip for a few seconds, then walks back to their post and goes on with their work", 'A', "NpcBody,NpcRules,NpcLink"));
         list.Add(Vis(a, "npc.death", "People die", "A fallen person plays the death clip and their body lies in the street or room for twenty seconds, then the figure is gone; the stall of a dead trader is packed up and a place has no one to serve", 'A', "NpcBody,NpcLink,TraderActor,SpecialActor,StrangerActor"));
         list.Add(Vis(a, "dog.down", "Hurt dog lying", "A dog that is knocked down lies flat and panting in a spreading pool, then turns to lick its wound, then props itself on its forelegs with its tail beating before it stands, over its forty seconds and the same on every machine", 'A', "DogActor,DogArt,DogRules,DownedSigns"));

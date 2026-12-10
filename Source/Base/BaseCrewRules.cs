@@ -277,6 +277,49 @@ public static class BaseCrewRules
     public static float Swing(CrewPose pose, float time)
         => MathF.Sin(time * SwingRate(pose) * MathF.Tau) * SwingAmount(pose);
 
+    /// <summary>How many frames the painted work of a pose has.</summary>
+    public static readonly int WorkFrames = 6;
+
+    /// <summary>The frame of the work on which the blow lands.</summary>
+    public static readonly int StrikeFrame = 3;
+
+    /// <summary>Returns whether a pose has painted work frames, with the arms going through it.</summary>
+    public static bool Labours(CrewPose pose)
+        => pose is CrewPose.Hoe or CrewPose.Hammer or CrewPose.Dress or CrewPose.Stir or CrewPose.Eat or CrewPose.Study;
+
+    /// <summary>Returns how fast the work frames of a pose run, in frames a second: a whole turn for each swing of its tool.</summary>
+    public static float WorkRate(CrewPose pose)
+        => SwingRate(pose) * WorkFrames;
+
+    /// <summary>Returns which way the tool of a pose points on a work frame, in degrees on the screen for one facing right: 0 forward, -90 up, 90 down.</summary>
+    public static float ToolAim(CrewPose pose, int frame)
+    {
+        int at = Math.Abs(frame) % WorkFrames;
+        return pose switch
+        {
+            CrewPose.Hoe => hoeAim[at],
+            CrewPose.Hammer => hammerAim[at],
+            CrewPose.Stir => 90f + (14f * MathF.Sin(at / (float)WorkFrames * MathF.Tau)),
+            CrewPose.Study => studyAim[at],
+            _ => 0f,
+        };
+    }
+
+    /// <summary>Returns which way a tool points in its own picture, in the degrees of <see cref="ToolAim"/>; things held level, such as bowls, have none.</summary>
+    public static float PictureAim(CrewTool tool)
+        => tool switch
+        {
+            CrewTool.Hoe => -55f,
+            CrewTool.Hammer or CrewTool.Wrench or CrewTool.Ladle or CrewTool.Flask => -90f,
+            _ => 0f,
+        };
+
+    private static readonly float[] hoeAim = [-45f, -75f, -10f, 48f, 55f, 5f];
+
+    private static readonly float[] hammerAim = [-105f, -140f, -50f, 25f, 22f, -45f];
+
+    private static readonly float[] studyAim = [-90f, -80f, -68f, -72f, -84f, -94f];
+
     /// <summary>Returns whether it is time for a meal: the noon table and the evening table.</summary>
     public static bool MealTime(float hour)
         => hour is (>= 12f and < 13f) or (>= 18f and < 19.5f);

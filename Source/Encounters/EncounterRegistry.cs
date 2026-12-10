@@ -33,13 +33,16 @@ public static class EncounterRegistry
         new CyclistEncounter(),
         new NightWatcherEncounter(),
         new BleedingEncounter(),
-    }.Concat(FoundEncounter.Fifth()).Concat(FoundEncounter.Sixth()).Concat(FoundEncounter.Seventh()).Concat(FoundEncounter.Ninth()).Concat(FoundEncounter.Tenth()).Concat(Twelfth()).Concat(Seventeenth()).ToDictionary(e => e.Kind);
+    }.Concat(FoundEncounter.Fifth()).Concat(FoundEncounter.Sixth()).Concat(FoundEncounter.Seventh()).Concat(FoundEncounter.Ninth()).Concat(FoundEncounter.Tenth()).Concat(Twelfth()).Concat(Seventeenth()).Concat(Daily()).ToDictionary(e => e.Kind);
 
     private static IEnumerable<IEncounter> Twelfth()
         => [new QuarantineFamilyEncounter(), new TippedAmbulanceEncounter(), new RefugeeBusEncounter(), new KeypadDropEncounter(), new WindowShopEncounter(), new WallDogEncounter(), new LoudspeakerTruckEncounter(), new BurningCarEncounter(), new SniperPerchEncounter(), new MemorialWallEncounter()];
 
     private static IEnumerable<IEncounter> Seventeenth()
         => [new TriageTentEncounter(), new RopeBasketEncounter(), new VendingMachineEncounter(), new StalledCarEncounter(), new PigeonLoftEncounter(), new RainCatcherEncounter(), new PedalChargerEncounter(), new FerryDockEncounter(), new DisinfectionArchEncounter(), new PostalCartEncounter()];
+
+    private static IEnumerable<IEncounter> Daily()
+        => [new LooseHensEncounter(), new GullCatchEncounter(), new CrashedDroneEncounter(), new RingingPhoneEncounter(), new MedicCoolerEncounter(), new LeafletBundleEncounter(), new BatteryTrolleyEncounter(), new StewPotEncounter(), new SnaggedKiteEncounter()];
 
     /// <summary>Gets every kind of encounter.</summary>
     public static IReadOnlyCollection<IEncounter> All => all.Values;

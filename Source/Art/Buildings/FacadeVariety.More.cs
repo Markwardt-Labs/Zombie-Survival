@@ -97,18 +97,7 @@ internal static partial class FacadeVariety
             case 2 when f.Kind is not (BuildingKind.Church or BuildingKind.Hotel):
                 if (FlatSpot(f, r, 28, 8, out int sx, out int stop))
                 {
-                    Color cell = new(0.16f, 0.24f, 0.4f);
-                    for (int i = 0; i < 3; i++)
-                    {
-                        int px = sx + (i * 9);
-                        c.Rect(px, stop - 7, 8, 5, f.Ink);
-                        c.Rect(px + 1, stop - 6, 6, 3, cell);
-                        c.Set(px + 3, stop - 5, cell.Highlighted(0.5f));
-                        c.Rect(px + 1, stop - 5, 6, 1, cell.Highlighted(0.2f));
-                        c.Rect(px + 3, stop - 6, 1, 3, cell.Shadowed(0.4f));
-                        c.Rect(px + 3, stop - 2, 2, 2, new Color(0.34f, 0.34f, 0.38f));
-                    }
-
+                    FacadeRoofs.SolarRack(c, sx, stop, 3, 9);
                     f.AddRoofItem("SolarRow", sx, 26, stop, stop - 7);
                 }
 

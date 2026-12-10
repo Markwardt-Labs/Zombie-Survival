@@ -14,6 +14,16 @@ public sealed class EncounterState(EncounterPlan plan, HashSet<string> keys)
     /// <summary>Gets a number that changes whenever a flag is set, so a view knows to draw again.</summary>
     public int Version { get; private set; }
 
+    private readonly Dictionary<string, double> flagged = [];
+
+    /// <summary>Notes the moment a flag arrived on this machine while playing; flags read from a save or a welcome have none, so their one time motions are not replayed.</summary>
+    public void Stamp(string flag, double at)
+        => flagged.TryAdd(flag, at);
+
+    /// <summary>Returns when a flag arrived on this machine, or a negative number when it was already there.</summary>
+    public double FlaggedAt(string flag)
+        => flagged.GetValueOrDefault(flag, -1d);
+
     /// <summary>Returns whether a flag is set.</summary>
     public bool Has(string flag)
         => keys.Contains(EncounterKeys.Flag(Plan.Key, flag));

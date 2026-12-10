@@ -27,6 +27,8 @@ public sealed partial class HostileActor : Node2D
 
     private float stuckTime;
 
+    private int blows;
+
     private float detourTime;
 
     private Vector2 detour;
@@ -69,6 +71,7 @@ public sealed partial class HostileActor : Node2D
         sprite.Hit += OnAttackHit;
         sprite.StoopsWhenHurt = true;
         sprite.Face(random.Chance(0.5f));
+        sprite.PrepareSwings();
         lastPosition = Position;
     }
 
@@ -393,7 +396,7 @@ public sealed partial class HostileActor : Node2D
         {
             case HostileState.Attack:
                 sprite.AttackDuration = 0.55f;
-                sprite.Play(AnimClip.Attack, true);
+                sprite.Strike(blows++);
                 break;
             case HostileState.Hurt:
                 sprite.Play(AnimClip.Hurt, true);

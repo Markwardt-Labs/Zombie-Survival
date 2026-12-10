@@ -47,8 +47,8 @@ internal static class BakeryPainter
             Bulkhead = WallMaterial.Planks,
             BulkheadRamp = woodR,
         });
-        int hx = f.DoorX > f.W / 2 ? x0 + 3 : x1 - 40;
-        FacadeDecor.HangingSign(f, hx, f.H - 100, 26, 11, Ramp.Of(new Color(0.78f, 0.66f, 0.44f)), new Color(0.34f, 0.2f, 0.14f), "BAKERY");
+        int hx = f.DoorX > f.W / 2 ? x0 + 3 : x1 - 43;
+        FacadeDecor.HangingSign(f, hx, f.H - 100, 29, 11, Ramp.Of(new Color(0.78f, 0.66f, 0.44f)), new Color(0.34f, 0.2f, 0.14f), "BAKERY");
         FacadeWeather.Apply(f, new Rect2I(x0, wallTop + 14, wallW, f.H - wallTop - 90), wallR);
         if (f.Chance(0.35f + (0.2f * f.Ruin)))
         {

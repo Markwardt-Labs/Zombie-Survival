@@ -365,7 +365,8 @@ internal static class EighthStorefronts
         f.DoorW = doorW;
         c.Ellipse(doorX - 4, bottom - 40, 8, 8, new Color(0.26f, 0.44f, 0.26f));
         c.Ellipse(doorX - 2, bottom - 38, 4, 4, stone.Base);
-        FacadeDecor.SignBoard(f, mid - 24, top + 8, 48, 11, Ramp.Of(new Color(0.12f, 0.12f, 0.16f)), new Color(0.9f, 0.84f, 0.6f), f.Name);
+        int boardW = Math.Clamp(PixelFont.Measure(f.Name) + 8, 48, 80);
+        FacadeDecor.SignBoard(f, mid - (boardW / 2), top + 8, boardW, 11, Ramp.Of(new Color(0.12f, 0.12f, 0.16f)), new Color(0.9f, 0.84f, 0.6f), f.Name);
         FacadeWeather.Apply(f, new Rect2I(x0, top + 20, wallW, f.H - top - 60), stone);
     }
 

@@ -13,7 +13,7 @@ How state shows:
 - Things used up: a place's goods whose daily deals are made leave its counter, searched containers, picked forage, stripped wrecks with their parts lying by them, emptied event crates and bags, burnt out flares, campfires burning down to embers, rattled tripwires.
 - Carried and temporary strength: rested (sweat band), steady (keepsake on a cord), a medic's dressing, and the weather gear of the bag (poncho, umbrella, winter coat, thermos, canteen) worn while that weather is over the player.
 - What a figure is made of (`FigureKit`): carried gear that works while carried (gloves, boots, felt socks, waders, medic's bag, tool roll, whetstone, grip wrap, cook pot, camp stove, recipe cards, hand warmers in a cold snap), one mark per skill from level 3 (its first perk) with a second at level 8, a purple sash for a skill at level 10, and the researched serum (a plaster, then dark veins).
-- Survivors: one whose trade matches the job works in that trade's clothes, a loyal one wears a gold neckerchief and works faster.
+- Survivors: one whose trade matches the job works in that trade's clothes, a loyal one wears a gold neckerchief and works faster, and a party member who missed a meal walks hunched and asks for food.
 - Specialists: each keeps a piece at the base for what they add to its numbers (a dose rack, a rigged cold box, charges and a plunger, a route map).
 - Projects that make goods: what they make waits beside them, more as the stock grows.
 - Places: a stool beside the keeper holds the waiting welcome parcel, a mug for trust and two for a friend, the goods trust opened and a named weapon; a cloth covers a service that is not open yet.

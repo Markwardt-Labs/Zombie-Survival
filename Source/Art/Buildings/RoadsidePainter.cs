@@ -209,7 +209,7 @@ internal static class RoadsidePainter
         PixelFont.Draw(c, "OFFICE", officeX - (PixelFont.Measure("OFFICE") / 2), bottom - 55, new Color(0.9f, 0.86f, 0.7f));
         f.Use(officeX - (PixelFont.Measure("OFFICE") / 2) - 1, bottom - 56, PixelFont.Measure("OFFICE") + 2, 7);
         FacadeWalls.Plinth(f, x0, wallW, 4, stoneR);
-        int boardW = Math.Min(rowW - 4, PixelFont.Measure(f.Name) + 14);
+        int boardW = Math.Min(rowW + 4, PixelFont.Measure(f.Name) + 14);
         FacadeWeather.Apply(f, new Rect2I(x0, wallTop + 22, wallW, f.H - wallTop - 22), wallR);
         FacadeDecor.SignBoard(f, bayStart + ((rowW - boardW) / 2), wallTop + 8, boardW, 12, Ramp.Of(f.Pick(new Color(0.2f, 0.24f, 0.32f), new Color(0.5f, 0.18f, 0.16f), new Color(0.2f, 0.2f, 0.22f))), new Color(0.94f, 0.88f, 0.5f), f.Name, true, 1);
         if (f.Chance(0.4f))

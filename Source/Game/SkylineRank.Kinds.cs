@@ -97,10 +97,12 @@ public sealed partial class SkylineRank
             case TowerKind.Hospital:
                 Block(x, top + 6, w, height - 6, shade);
                 Block(x + 4, top, w - 8, 10, shade * 0.97f);
-                DrawRect(new Rect2(mid - 1, top - 20, 2, 20), Grey(shade * 0.7f));
-                DrawRect(new Rect2(mid - 6, top - 32, 13, 13), Grey(shade * 0.92f));
-                DrawRect(new Rect2(mid - 1, top - 30, 3, 9), beacon);
-                DrawRect(new Rect2(mid - 4, top - 27, 9, 3), beacon);
+                // The sign stands on the roof itself: on a tall thin mast, which fades into the night sky, it seemed to float.
+                DrawRect(new Rect2(mid - 5, top - 4, 3, 4), Grey(shade * 0.9f));
+                DrawRect(new Rect2(mid + 3, top - 4, 3, 4), Grey(shade * 0.9f));
+                DrawRect(new Rect2(mid - 6, top - 16, 13, 13), Grey(shade * 0.92f));
+                DrawRect(new Rect2(mid - 1, top - 14, 3, 9), beacon);
+                DrawRect(new Rect2(mid - 4, top - 11, 9, 3), beacon);
                 DrawRect(new Rect2(x + 6, top + 12, w - 12, 1), Grey(shade * 0.7f));
                 Windows(random, x, top + 10, w, shade, 0);
                 break;

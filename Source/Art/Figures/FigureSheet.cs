@@ -180,6 +180,27 @@ public sealed class FigureSheet
         return (frames, hands, new bool[poses.Length], 0);
     }
 
+    /// <summary>Paints the frames of a piece of work with empty hands (see <see cref="CrewPose"/>), with where the near hand is from the feet in each. It can run on a worker thread.</summary>
+    public static (Image[] Frames, Vector2[] Hands, bool[] Turned, int HitFrame) PaintWork(FigureLook look, CrewPose work)
+    {
+        FigureRenderer renderer = new(look with { Kind = FigureKind.Survivor }, FigureWeapon.None);
+        FigurePose[] poses = FigureAnimator.Work(work);
+        Image[] frames = new Image[poses.Length];
+        Vector2[] hands = new Vector2[poses.Length];
+        for (int i = 0; i < poses.Length; i++)
+        {
+            WorkerPool.Art.Check();
+
+            // Bent knees reach below the soles; the pose is lifted first so the hand is where the picture has it.
+            Vector2 lift = new(0f, -Math.Max(0, renderer.Render(poses[i]).BottomRow() - 62));
+            FigurePose pose = poses[i] with { HipY = poses[i].HipY + lift.Y, FootN = poses[i].FootN + lift, FootF = poses[i].FootF + lift };
+            frames[i] = renderer.Render(pose).ToImage();
+            hands[i] = renderer.Layout(pose).HandN - new Vector2(32f, 61f);
+        }
+
+        return (frames, hands, new bool[poses.Length], BaseCrewRules.StrikeFrame);
+    }
+
     // A swing or a carry that reaches past the feet would be sliced off by the edge of the frame, so the weapon is laid so that its end rests on the ground.
     private static FigurePose Grounded(FigureRenderer renderer, FigurePose pose, FigureWeapon weapon, WeaponLook? weaponLook)
     {

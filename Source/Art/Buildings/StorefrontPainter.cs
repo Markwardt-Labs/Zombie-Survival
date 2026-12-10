@@ -459,19 +459,19 @@ internal static class StorefrontPainter
         c.Rect(x0, wallTop + 30, wallW, 6, f.Ink);
         c.Rect(x0, wallTop + 31, wallW, 4, team);
         c.Rect(x0, wallTop + 31, wallW, 1, team.Highlighted(0.3f));
-        PixelFont.Draw(c, "GYM", mid - (PixelFont.Measure("GYM", 3) / 2), wallTop + 41, trimR.Light, 3);
-        f.Use(mid - 20, wallTop + 40, 40, 17);
-        f.SignArea = new Rect2I(mid - 20, wallTop + 40, 40, 17);
+        PixelFont.Draw(c, "GYM", mid - (PixelFont.Measure("GYM", 3) / 2), wallTop + 38, trimR.Light, 3);
+        f.Use(mid - 22, wallTop + 37, 44, 17);
+        f.SignArea = new Rect2I(mid - 22, wallTop + 37, 44, 17);
         FacadeWalls.Plinth(f, x0, wallW, 5, Ramp.Of(new Color(0.5f, 0.5f, 0.54f)));
         FacadeWalls.Band(c, x0, g - 52, wallW, 3, trimR);
 
         // Double steel doors in the middle under a flat canopy, with a bench each side.
         int bottom = FacadeOpenings.Stoop(f, mid, 36, 1, Ramp.Of(new Color(0.5f, 0.5f, 0.54f)));
         FacadeOpenings.Door(f, mid, bottom, 36, 46, Ramp.Of(team.Mixed(new Color(0.3f, 0.3f, 0.3f), 0.3f)), trimR, DoorStyle.Double);
-        c.Rect(mid - 26, g - 56, 52, 4, f.Ink);
-        c.Rect(mid - 25, g - 56, 50, 3, trimR.Base);
-        c.Rect(mid - 25, g - 56, 50, 1, trimR.High);
-        f.Use(mid - 27, g - 57, 54, 6);
+        c.Rect(mid - 26, g - 52, 52, 4, f.Ink);
+        c.Rect(mid - 25, g - 52, 50, 3, trimR.Base);
+        c.Rect(mid - 25, g - 52, 50, 1, trimR.High);
+        f.Use(mid - 27, g - 53, 54, 6);
         foreach (int side in new[] { -1, 1 })
         {
             int bx = mid + (side * 50) - 10;

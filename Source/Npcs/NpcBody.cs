@@ -25,6 +25,8 @@ public sealed class NpcBody : NpcState, IZombieQuarry
 
     private float stuckTime;
 
+    private float standLeft;
+
     private float threatX;
 
     private float threatTotal;
@@ -155,6 +157,7 @@ public sealed class NpcBody : NpcState, IZombieQuarry
         }
 
         fleeLeft = Math.Max(0f, fleeLeft - dt);
+        standLeft = Math.Max(0f, standLeft - dt);
         calmSeconds = stance == SurvivorStance.Calm ? calmSeconds + dt : 0f;
         if (Health < Spec.Profile.MaxHealth)
         {
@@ -332,7 +335,8 @@ public sealed class NpcBody : NpcState, IZombieQuarry
         }
 
         allyPower = count > 0 ? world.AllyPower(Zone, Position, Key) : 0f;
-        bool cornered = stuckTime >= SurvivorDefenseRules.CorneredSeconds;
+        standLeft = SurvivorDefenseRules.Cornered(standLeft, stuckTime);
+        bool cornered = standLeft > 0f;
         SurvivorStance next = NpcRules.Decide(threatTotal, Spec.Profile.Power, allyPower, stance == SurvivorStance.Flee, cornered);
         if (stance == SurvivorStance.Flee && next != SurvivorStance.Flee && !cornered && fleeLeft > 0f)
         {

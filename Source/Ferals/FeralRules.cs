@@ -3,6 +3,10 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>The pure numbers and decisions of the wild dog packs: when they notice someone, how long they warn, what drives them off and when they give up.</summary>
 public static class FeralRules
 {
+    /// <summary>Returns whether two dogs at rest on these spots would be drawn on top of each other.</summary>
+    public static bool Crowds(Vector2 a, Vector2 b)
+        => Math.Abs(a.X - b.X) < 36f && Math.Abs(a.Y - b.Y) < 14f;
+
     /// <summary>How close someone may come in daylight before a pack starts to growl, in pixels.</summary>
     public static readonly float DayNotice = 130f;
 

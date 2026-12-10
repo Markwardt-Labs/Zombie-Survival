@@ -31,12 +31,13 @@ public partial class GameWorld
             return;
         }
 
+        SyncDay();
         RefreshEncounterBlocks();
         if (IsHost && encounterServices != null)
         {
             foreach (int zone in Players.Values.Where(p => !p.Dead).Select(p => p.Zone).Distinct().ToList())
             {
-                foreach (EncounterPlan plan in StreetEncounters.InZone(zone))
+                foreach (EncounterPlan plan in StreetEncounters.LiveIn(zone))
                 {
                     EncounterRegistry.Of(plan.Kind).Tick(encounterServices, plan, StreetEncounters.State(plan), dt);
                 }
@@ -52,7 +53,7 @@ public partial class GameWorld
 
         encounterHazardTimer = 0.6f;
         EncounterWho who = EncounterWhoOf(Local.Position);
-        foreach (EncounterPlan plan in StreetEncounters.InZone(Local.Zone))
+        foreach (EncounterPlan plan in StreetEncounters.LiveIn(Local.Zone))
         {
             float damage = EncounterRegistry.Of(plan.Kind).Hazard(plan, StreetEncounters.State(plan), EncounterClock, who);
             if (damage > 0f)
@@ -67,7 +68,8 @@ public partial class GameWorld
 
     private void SyncEncounterViews()
     {
-        if (Local.Zone != encounterZone)
+        bool entered = Local.Zone != encounterZone;
+        if (entered)
         {
             foreach (EncounterView view in encounterViews.Values)
             {
@@ -83,11 +85,17 @@ public partial class GameWorld
             return;
         }
 
-        foreach (EncounterPlan plan in StreetEncounters.InZone(encounterZone))
+        foreach (EncounterPlan plan in StreetEncounters.LiveIn(encounterZone))
         {
             EncounterState state = StreetEncounters.State(plan);
             if (!encounterViews.TryGetValue(plan.Key, out EncounterView? view))
             {
+                // A new day's happening does not pop up in front of anyone: it is there once the spot is out of sight.
+                if (!entered && DailyPlanner.IsDaily(plan) && InSight(plan))
+                {
+                    continue;
+                }
+
                 encounterViews[plan.Key] = new EncounterView(this, plan, state);
             }
             else if (view.Version != state.Version)
@@ -95,6 +103,8 @@ public partial class GameWorld
                 view.Rebuild();
             }
         }
+
+        DropPastHappenings();
     }
 
     private Interaction? EncounterInteraction(ZoneInfo zone, Vector2 position)
@@ -105,9 +115,9 @@ public partial class GameWorld
         }
 
         EncounterWho who = EncounterWhoOf(position);
-        foreach (EncounterPlan plan in StreetEncounters.InZone(zone.Id))
+        foreach (EncounterPlan plan in StreetEncounters.LiveIn(zone.Id))
         {
-            if (Math.Abs(plan.Anchor.X - position.X) > 460f || EncounterHasFallen(plan))
+            if (Math.Abs(plan.Anchor.X - position.X) > 460f || EncounterHasFallen(plan) || (DailyPlanner.IsDaily(plan) && !encounterViews.ContainsKey(plan.Key)))
             {
                 continue;
             }
@@ -164,9 +174,21 @@ public partial class GameWorld
 
     private void HostEncounterAct(int peer, string key, string step, string payItem, int payCount)
     {
+        SyncDay();
         EncounterState? state = StreetEncounters.Find(key);
-        if (state == null || encounterServices == null)
+        if (encounterServices == null)
         {
+            return;
+        }
+
+        if (state == null)
+        {
+            // A happening whose day ended while the step was on its way: what was paid for it comes back.
+            if (EncounterKeys.TryParse(key, out _, out _) && payCount is > 0 and <= 12 && ItemCatalog.Exists(payItem))
+            {
+                SendLoot(peer, [(payItem, payCount)]);
+            }
+
             return;
         }
 
@@ -192,8 +214,9 @@ public partial class GameWorld
     private void MarkEncounterFlag(string key)
     {
         searchedSet.Add(key);
-        if (EncounterKeys.TryParse(key, out string encounter, out _) && StreetEncounters.Find(encounter) is { } state)
+        if (EncounterKeys.TryParse(key, out string encounter, out string flag) && StreetEncounters.Find(encounter) is { } state)
         {
+            state.Stamp(flag, EncounterClock);
             state.Touch();
         }
     }
@@ -302,6 +325,14 @@ public partial class GameWorld
         public int Group => world.ZombieGroup;
 
         public bool Night => CampfireRules.IsNight(world.lighting.Cycle.Hour);
+
+        public float Hour => world.lighting.Cycle.Hour;
+
+        public void Lure(int zone, Vector2 position, float radius)
+        {
+            Vector2 toward = new(position.X, CityMap.LaneY);
+            world.LureZombies(zone, toward, radius * WeatherRules.NoiseFactor(world.eventKind), toward, 8f);
+        }
 
         public void Give(int peer, IReadOnlyList<(string Id, int Count)> loot)
             => world.SendLoot(peer, loot.ToList());

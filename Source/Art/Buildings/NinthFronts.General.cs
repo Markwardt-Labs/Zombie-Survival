@@ -138,7 +138,7 @@ internal static partial class NinthFronts
         FacadeOpenings.Door(f, mid, bottom, doorW, 46, Ramp.Of(new Color(0.3f, 0.2f, 0.14f)), white, DoorStyle.Double);
         f.DoorX = mid;
         f.DoorW = doorW;
-        FacadeDecor.SignBoard(f, mid - 26, top + 16, 52, 10, Ramp.Of(new Color(0.16f, 0.2f, 0.28f)), new Color(0.92f, 0.88f, 0.7f), f.Name, false, 1);
+        FacadeDecor.SignBoard(f, mid - 29, top + 16, 58, 10, Ramp.Of(new Color(0.16f, 0.2f, 0.28f)), new Color(0.92f, 0.88f, 0.7f), f.Name, false, 1);
         // A bronze plaque and a book drop by the steps.
         c.Rect(x0 + 6, f.H - 34, 12, 8, f.Ink);
         c.Rect(x0 + 7, f.H - 33, 10, 6, new Color(0.62f, 0.5f, 0.2f));
@@ -343,7 +343,7 @@ internal static partial class NinthFronts
         string word = "CINEMA";
         for (int i = 0; i < word.Length; i++)
         {
-            PixelFont.Draw(c, word[i].ToString(), bx + 4, top - 42 + (i * 9), neon.Darkened(0.35f), 1, SignDamage.Skip(word, f.Ruin, f.Seed));
+            PixelFont.Draw(c, word[i].ToString(), bx + 4 - ((PixelFont.GlyphWidth(word[i]) - 3) / 2), top - 42 + (i * 9), neon.Darkened(0.35f), 1, SignDamage.Skip(word, f.Ruin, f.Seed));
         }
 
         f.Use(bx, top - 46, 12, 62);

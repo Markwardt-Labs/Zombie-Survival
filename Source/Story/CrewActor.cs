@@ -137,15 +137,19 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
 
         sprite.Step(dt);
         bool driven = link.Follow(dt);
-        HideTool(link.Dead || link.Down);
+        HideTool(driven);
         if (driven)
         {
+            sprite.Gait = 1f;
+            sprite.SetWork(null, 0f);
             request.Hide(link.Dead);
             return;
         }
 
         if (UpdateScuffle())
         {
+            sprite.SetWork(null, 0f);
+            HideTool(true);
             return;
         }
 
@@ -168,7 +172,7 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
             {
                 actionTimer = RoutinePlan.IsWork(Activity) ? 4f + (MemberId % 3) : 7f + (MemberId % 5);
                 actionLeft = 1.6f;
-                sprite.Play(AnimClip.Search);
+                sprite.Rummage(SearchStanceRules.Beside(world.City.Zones[Zone], Position, sprite.FacingRight, SearchStance.Kneel));
                 string? sound = RoutinePlan.WorkSound(Activity, Role, Trade, beat++);
                 if (sound != null && world.Local.Zone == Zone && world.Local.Position.DistanceTo(Position) < 360f)
                 {
@@ -192,7 +196,8 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
         if (checkTimer <= 0f)
         {
             checkTimer = 0.4f;
-            if (Pose == CrewPose.Patrol)
+            // One at their work keeps facing it unless they are being spoken to.
+            if (Pose == CrewPose.Patrol || (BaseCrewRules.Labours(Pose) && stationX != null && !world.Talking))
             {
                 return;
             }

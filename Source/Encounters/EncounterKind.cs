@@ -238,4 +238,31 @@ public enum EncounterKind : byte
 
     /// <summary>A postman's handcart of undelivered mail: take the letters to deliver or tear open the parcels.</summary>
     PostalCart = 91,
+
+    /// <summary>A day's happening: stray hens at a nest.</summary>
+    LooseHens = 92,
+
+    /// <summary>A day's happening: a washed up catch with gulls at it.</summary>
+    GullCatch = 93,
+
+    /// <summary>A day's happening: a delivery drone that came down, chirping.</summary>
+    CrashedDrone = 94,
+
+    /// <summary>A day's happening: a field telephone ringing.</summary>
+    RingingPhone = 95,
+
+    /// <summary>A day's happening: a medic's cooler of melting ice.</summary>
+    MedicCooler = 96,
+
+    /// <summary>A day's happening: a burst bundle of army leaflets.</summary>
+    LeafletBundle = 97,
+
+    /// <summary>A day's happening: batteries on charge from a frayed cable.</summary>
+    BatteryTrolley = 98,
+
+    /// <summary>A day's happening: a pot left simmering on a brazier.</summary>
+    StewPot = 99,
+
+    /// <summary>A day's happening: a kite snagged on a pole.</summary>
+    SnaggedKite = 100,
 }

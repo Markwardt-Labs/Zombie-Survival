@@ -217,6 +217,10 @@ public static class AmbientArt
         return c;
     }
 
+    // A wide letter (M, N or W) stays centred on the blade.
+    private static int Overhang(char letter)
+        => (PixelFont.GlyphWidth(letter) - 3) / 2;
+
     private static PixelCanvas PaintBlade(string text, int color, bool lit, bool bracketRight)
     {
         string letters = text.Replace(" ", string.Empty, StringComparison.Ordinal);
@@ -231,7 +235,7 @@ public static class AmbientArt
         {
             for (int i = 0; i < letters.Length; i++)
             {
-                PixelText.Draw(c, letters[i].ToString(), letterX, 5 + (i * 6), tube);
+                PixelText.Draw(c, letters[i].ToString(), letterX - Overhang(letters[i]), 5 + (i * 6), tube);
             }
 
             c.Rect(At(7, 9), 3, 9, 1, tube);
@@ -278,7 +282,7 @@ public static class AmbientArt
         c.Rect(At(8, 7), 5, 7, height - 8, StreetPalette.Hex(0x1e1c26));
         for (int i = 0; i < letters.Length; i++)
         {
-            PixelText.Draw(c, letters[i].ToString(), letterX, 5 + (i * 6), tube.Shadowed(0.62f));
+            PixelText.Draw(c, letters[i].ToString(), letterX - Overhang(letters[i]), 5 + (i * 6), tube.Shadowed(0.62f));
         }
 
         c.Outline(StreetPalette.Outline);

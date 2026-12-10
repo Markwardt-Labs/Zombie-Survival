@@ -21,6 +21,9 @@ public sealed class EncounterView
         Rebuild();
     }
 
+    /// <summary>Gets what is shown.</summary>
+    public EncounterPlan Plan => plan;
+
     /// <summary>Gets the version of the state the nodes were built for.</summary>
     public int Version { get; private set; } = -1;
 

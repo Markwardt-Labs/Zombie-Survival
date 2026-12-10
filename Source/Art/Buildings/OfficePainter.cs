@@ -77,7 +77,7 @@ internal static class OfficePainter
         FacadeWalls.Band(c, x0, g0 - 1, wallW, 3, trimR);
         int nameW = Math.Min(wallW - 20, PixelFont.Measure(f.Name) + 18);
         int doorX = (x0 + x1) / 2;
-        nameW = Math.Min(nameW, topX1 - topX0 - 10);
+        nameW = Math.Min(nameW, topX1 - topX0 - 2);
         FacadeDecor.SignBoard(f, doorX - (nameW / 2), wallTop + 9, nameW, 11, Ramp.Of(new Color(0.2f, 0.24f, 0.3f)), new Color(0.84f, 0.84f, 0.76f), f.Name, true, 1);
         FacadeWalls.Plinth(f, x0, wallW, 6, stoneR);
         int slots = Math.Max(2, (wallW - 80) / 50);

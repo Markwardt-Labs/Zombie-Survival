@@ -161,11 +161,12 @@ public sealed partial class ZoneView
             return;
         }
 
-        foreach (StreetProp prop in zone.StreetProps)
+        for (int i = 0; i < zone.StreetProps.Count; i++)
         {
+            StreetProp prop = zone.StreetProps[i];
             if (StreetChunking.IndexOf(prop.Position.X, zone.Width) == index)
             {
-                ArtLibrary.PrepareStreetPropIn(prop.Id, prop.Seed, zone.District);
+                ArtLibrary.PrepareStreetPropIn(StreetPropCatalog.DrawnId(zone.StreetProps, i), prop.Seed, zone.District);
                 ArtLibrary.PrepareShadow(Math.Max(10, StreetPropCatalog.Get(prop.Id).FootWidth));
             }
         }
@@ -315,10 +316,13 @@ public sealed partial class ZoneView
         foreach ((StreetProp prop, int propIndex) in Zone.StreetProps.Select((p, i) => (p, i)).Where(t => Inside(t.p.Position.X) && !overpainted.Contains(t.i)))
         {
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
-            Texture2D propTexture = ArtLibrary.StreetPropIn(prop.Id, prop.Seed, Zone.District);
+            string drawnId = StreetPropCatalog.DrawnId(Zone.StreetProps, propIndex);
+            // What stands in for a clock may carry lettering the clock does not.
+            bool flip = prop.Flip && PropLettering.CanFlipStreet(drawnId);
+            Texture2D propTexture = ArtLibrary.StreetPropIn(drawnId, prop.Seed, Zone.District);
             Sprite2D propSprite = StreetPropCatalog.IsDecal(prop.Id)
-                ? AddDecal(propTexture, prop.Position, prop.Flip, items)
-                : AddShadowed(propTexture, prop.Position, def.FootWidth, prop.Flip, items);
+                ? AddDecal(propTexture, prop.Position, flip, items)
+                : AddShadowed(propTexture, prop.Position, def.FootWidth, flip, items);
             RegisterStreetContainer(propIndex, prop, propSprite, chunk);
             if (SocialVisualRules.CueOf(prop.Id) == HideCue.Vehicle)
             {

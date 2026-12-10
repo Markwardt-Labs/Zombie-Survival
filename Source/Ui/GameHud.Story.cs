@@ -29,16 +29,18 @@ public partial class GameHud
         StoryBeat? picked = played.FirstOrDefault(b => b.Id == radioPick) ?? played.LastOrDefault();
         VBoxContainer page = new() { SizeFlagsVertical = Control.SizeFlags.ExpandFill };
         page.AddThemeConstantOverride("separation", 4);
+        // With nothing heard there is no list to split off: the note would be cut to the height of the short list at large interface sizes.
+        if (played.Count == 0)
+        {
+            page.AddChild(MenuTheme.EmptyState("radio", "Nothing on the air yet. Pick a base and a voice on the old emergency band will start to talk.", 240));
+            return page;
+        }
+
         BoxContainer row = MenuMetrics.Compact ? new VBoxContainer() : new HBoxContainer();
         row.AddThemeConstantOverride("separation", 10);
         row.SizeFlagsVertical = Control.SizeFlags.ExpandFill;
         VBoxContainer list = new() { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         list.AddThemeConstantOverride("separation", 2);
-        if (played.Count == 0)
-        {
-            list.AddChild(MenuTheme.EmptyState("radio", "Nothing on the air yet. Pick a base and a voice on the old emergency band will start to talk.", 240));
-        }
-
         foreach (StoryBeat beat in played)
         {
             string id = beat.Id;

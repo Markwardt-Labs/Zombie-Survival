@@ -65,8 +65,18 @@ public sealed partial class SpecialActor : Node2D, IPostedFigure
     /// <summary>Gets the plan of the place this figure stands in.</summary>
     public SpecialPlan Plan { get; }
 
+    /// <summary>Gets the clip the figure plays.</summary>
+    public AnimClip Clip => sprite.Clip;
+
+    /// <summary>Gets how the figure stands to the work it is bent over now.</summary>
+    public SearchStance WorkingStance => sprite.AskedStance;
+
     /// <summary>Gets whether the person was killed.</summary>
     public bool Dead => link.Dead;
+
+    // The keeper bends over the counter of their trade, a hand over their work piece or whatever it is as tall as, and one with nothing to do picks something off the floor.
+    private SearchStance WorkStance()
+        => SearchStanceRules.Beside(world.City.Zones[Plan.Zone], Position, sprite.FacingRight, Hand?.Hand.Pose == HandPose.Idle ? SearchStance.Kneel : SearchStance.Stoop);
 
     public override void _Process(double delta)
     {
@@ -91,7 +101,7 @@ public sealed partial class SpecialActor : Node2D, IPostedFigure
         {
             nextWork = 7f + ((Plan.Location.Id * 5 % 7) * 1.1f);
             work = 1.4f;
-            sprite.Play(AnimClip.Search);
+            sprite.Rummage(WorkStance());
         }
 
         idle.Update(dt, work > 0f);

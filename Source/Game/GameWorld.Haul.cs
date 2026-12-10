@@ -68,6 +68,7 @@ public partial class GameWorld
             => HazardPlan.Spills.All(s => s.Zone != zone.Id || Math.Abs(s.Position.X - point.X) >= s.Radius + half + 8f)
                 && SitesIn(zone.Id).All(s => Math.Abs(s.Position.X - point.X) >= s.HalfWidth + half || Math.Abs(s.Position.Y - point.Y) >= 24f)
                 && StreetEncounters.InZone(zone.Id).All(e => Math.Abs(e.Anchor.X - point.X) >= half + 50f && e.Points.Values.All(p => Math.Abs(p.X - point.X) >= half + 24f))
+                && dailySites.GetValueOrDefault(zone.Id, []).All(s => Math.Abs(s.X - point.X) >= half + 40f)
                 && Garden.Planters.All(p => p.Zone != zone.Id || p.Position.DistanceTo(point) >= half + 24f);
 
         (List<(int Zone, Vector2 Position)> carts, List<(int Zone, Vector2 Position, SalvageKind Kind)> piles) = HaulPlanner.Plan(City, Free);

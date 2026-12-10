@@ -44,6 +44,13 @@ public static class SurvivorDefenseRules
     /// <summary>The seconds a survivor who cannot get any further away must be stuck before they turn and fight.</summary>
     public static readonly float CorneredSeconds = 0.5f;
 
+    /// <summary>The seconds one who turned to fight in a corner stands their ground before they try to run again.</summary>
+    public static readonly float StandSeconds = 3f;
+
+    /// <summary>Returns how much longer a runner stands their ground, given what was left and how long they have been unable to get further away.</summary>
+    public static float Cornered(float standing, float stuck)
+        => stuck >= CorneredSeconds ? StandSeconds : standing;
+
     /// <summary>The least seconds a runner keeps one way before they may turn round.</summary>
     public static readonly float FleeTurnSeconds = 1f;
 

@@ -257,7 +257,7 @@ public partial class GameWorld
         ZoneInfo zone = City.Zones[Local.Zone];
         List<SurvivorMember> wanted = CrewWanted(zone);
         float routineHour = lighting.Cycle.Hour;
-        int signature = HashCode.Combine(zone.Id, wanted.Count, string.Join(',', wanted.Select(m => $"{m.Id}{m.Role}{RoutineOf(m, routineHour)}{(Requests.Bonus(m.Id) > 0f ? "+" : string.Empty)}")));
+        int signature = HashCode.Combine(zone.Id, wanted.Count, string.Join(',', wanted.Select(m => $"{m.Id}{m.Role}{m.Outpost}{RoutineOf(m, routineHour)}{(Requests.Bonus(m.Id) > 0f ? "+" : string.Empty)}")));
         if (signature == crewSignature && crewZone == zone.Id)
         {
             return;
@@ -282,10 +282,13 @@ public partial class GameWorld
         crewActors.Clear();
         foreach (SurvivorMember member in wanted)
         {
-            CrewActor actor = new(this, member, zone.Id, CrewSpot(zone, member, RoutineOf(member, routineHour)), RoutineOf(member, routineHour));
+            // A keeper stands watch at the outpost whatever the hour, so there is always someone to be seen and talked to there.
+            bool keeper = KeepsOutpost(member);
+            RoutineActivity activity = keeper ? RoutineActivity.Guarding : RoutineOf(member, routineHour);
+            CrewActor actor = new(this, member, zone.Id, CrewSpot(zone, member, activity), activity, keeper);
             crewActors[member.Id] = actor;
             EntityParent(zone.Id).AddChild(actor);
-            if (CrewStation(zone, member, RoutineOf(member, routineHour)) is { } home)
+            if (!keeper && CrewStation(zone, member, activity) is { } home)
             {
                 actor.SetStation(home.Foot.X);
             }
@@ -303,21 +306,31 @@ public partial class GameWorld
         return best ?? new Vector2(from.X < zone.Width / 2f ? 0f : zone.Width, from.Y);
     }
 
-    /// <summary>Returns the recruited survivors who are at work in a zone of the base at the hour of the day: the rooms of the base building, the yard or the roof.</summary>
+    /// <summary>Gets whether a survivor is away keeping a claimed outpost, so they are shown there and nowhere else.</summary>
+    internal bool KeepsOutpost(SurvivorMember member)
+        => member.Role == SurvivorRole.Outpost && Campaign.Outposts.Contains(member.Outpost);
+
+    // Whether a survivor is part of the life of the base: not out in a party and not away at an outpost.
+    private bool LivesAtBase(SurvivorMember member)
+        => member.Role != SurvivorRole.Party && !KeepsOutpost(member);
+
+    /// <summary>Returns the recruited survivors who are shown in a zone at the hour of the day: those at work in the rooms of the base building, the yard or the roof, and the keepers of the outposts that stand here.</summary>
     private List<SurvivorMember> CrewWanted(ZoneInfo zone)
     {
-        if (Campaign.Base >= 0 && !zone.IsRoom)
+        if (!zone.IsRoom)
         {
             // The garden and the watch are worked in the open of the base: the yard of the manor or the roof of a building.
             float outdoorHour = lighting.Cycle.Hour;
-            return [.. Survivors.Members.Where(m => m.Role != SurvivorRole.Party && OutdoorStationZone(m, RoutineOf(m, outdoorHour)) == zone.Id)];
+            return [.. Survivors.Members.Where(m => KeepsOutpost(m)
+                ? MarkerGround.Of(City, m.Outpost)?.Zone == zone.Id
+                : Campaign.Base >= 0 && LivesAtBase(m) && OutdoorStationZone(m, RoutineOf(m, outdoorHour)) == zone.Id)];
         }
 
         if (Campaign.Base >= 0 && zone.IsRoom && zone.BuildingId == Campaign.Base)
         {
             List<int> rooms = City.Buildings[Campaign.Base].Rooms.OrderBy(r => r).ToList();
             float hour = lighting.Cycle.Hour;
-            return Survivors.Members.Where(m => m.Role != SurvivorRole.Party && rooms.Count > 0 && RoutineRoom(m, rooms, hour) == zone.Id).ToList();
+            return Survivors.Members.Where(m => LivesAtBase(m) && rooms.Count > 0 && RoutineRoom(m, rooms, hour) == zone.Id).ToList();
         }
 
         return [];
@@ -338,6 +351,11 @@ public partial class GameWorld
             {
                 CrewActor first = crewActors[wanted[i].Id];
                 CrewActor second = crewActors[wanted[j].Id];
+                if (KeepsOutpost(wanted[i]) || KeepsOutpost(wanted[j]))
+                {
+                    continue;
+                }
+
                 Bond bond = BondBetween(wanted[i].Id, wanted[j].Id);
                 if (bond == Bond.Friends && SocialStanceRules.MayGather(first.Activity) && SocialStanceRules.MayGather(second.Activity))
                 {
@@ -428,6 +446,12 @@ public partial class GameWorld
 
     private Vector2 CrewSpot(ZoneInfo zone, SurvivorMember member, RoutineActivity activity)
     {
+        if (KeepsOutpost(member) && MarkerGround.Of(City, member.Outpost) is { } ground)
+        {
+            Vector2 post = ground.KeeperSpot;
+            return zone.NearestStandable(post, 24f) is { } clear ? new Vector2(MathF.Round(clear.X), MathF.Round(clear.Y)) : post;
+        }
+
         // At their station when the base has one: a cook at the stove, a crafter at the bench, a medic at the dressing table.
         if (CrewStation(zone, member, activity) is { } station)
         {
@@ -654,15 +678,16 @@ public partial class GameWorld
         {
             situation = raidBarkSituation;
         }
-        else if (RoutinePlan.Bark(RoutineOf(member, lighting.Cycle.Hour), lighting.Cycle.Hour) is { } routine && Chance(0.18f * TemperamentRules.BarkFactor(TemperamentRules.Of(member.Personality))))
+        // A keeper is away from the beds, the table and the others, so only what happens around them is on their mind.
+        else if (!crew.Keeper && RoutinePlan.Bark(RoutineOf(member, lighting.Cycle.Hour), lighting.Cycle.Hour) is { } routine && Chance(0.18f * TemperamentRules.BarkFactor(TemperamentRules.Of(member.Personality))))
         {
             situation = routine;
         }
-        else if (playTime < baseEventBarkUntil && Chance(0.5f))
+        else if (!crew.Keeper && playTime < baseEventBarkUntil && Chance(0.5f))
         {
             situation = baseEventBark;
         }
-        else if ((BondsOf(member).Friend || BondsOf(member).Rival) && Chance(0.04f))
+        else if (!crew.Keeper && (BondsOf(member).Friend || BondsOf(member).Rival) && Chance(0.04f))
         {
             situation = BondsOf(member).Friend ? BarkSituation.Friends : BarkSituation.Rivals;
         }
@@ -754,6 +779,20 @@ public partial class GameWorld
         }
 
         return true;
+    }
+
+    /// <summary>Makes a figure call out something that cannot wait, such as that they are down: whatever they were saying is dropped and the pause between their lines does not count. Returns whether a bubble was shown.</summary>
+    public bool CallOut(int speakerId, Node2D speaker, string text)
+    {
+        barkReady.Remove(speakerId);
+        foreach (SpeechBubble old in bubbles.Where(b => GodotObject.IsInstanceValid(b) && b.GetParent() == speaker))
+        {
+            speaker.RemoveChild(old);
+            old.QueueFree();
+        }
+
+        bubbles.RemoveAll(b => !GodotObject.IsInstanceValid(b) || b.IsQueuedForDeletion());
+        return Say(speakerId, speaker, text);
     }
 
     /// <summary>Makes a figure say a line of a situation at once, for automated runs. Returns whether a bubble was shown.</summary>

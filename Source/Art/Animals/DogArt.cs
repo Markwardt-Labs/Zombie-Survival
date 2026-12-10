@@ -42,7 +42,7 @@ public static class DogArt
         DogPalette p = DogPalette.Of(breed, coat, trait);
         if (pose.Lie)
         {
-            Lying(c, p);
+            Lying(c, p, pose);
         }
         else if (pose.Sit)
         {
@@ -69,7 +69,12 @@ public static class DogArt
             Sit = [Make(new DogPose { Sit = true, Tail = 0 }), Make(new DogPose { Sit = true, Tail = 2 })],
             Bark = [Make(new DogPose { HeadUp = 3, Mouth = true, Tail = 2 }), Make(new DogPose { HeadUp = 2, Mouth = false, Tail = 2 })],
             Bite = [Make(new DogPose { Lunge = 3, Mouth = true, Walk = 0.25f }), Make(new DogPose { Lunge = 5, Mouth = false, Walk = 0.5f })],
-            Down = [Make(new DogPose { Lie = true })],
+            Down =
+            [
+                Make(new DogPose { Lie = true }), Make(new DogPose { Lie = true, Bob = 1 }),
+                Make(new DogPose { Lie = true, Rest = 1 }), Make(new DogPose { Lie = true, Rest = 1, Bob = 1 }),
+                Make(new DogPose { Lie = true, Rest = 2, Tail = 0 }), Make(new DogPose { Lie = true, Rest = 2, Tail = 2, Mouth = true }),
+            ],
         };
     }
 
@@ -251,28 +256,72 @@ public static class DogArt
         Head(c, p, 24, 2, false, false);
     }
 
-    private static void Lying(PixelCanvas c, DogPalette p)
+    private static void Lying(PixelCanvas c, DogPalette p, DogPose pose)
     {
+        // The chest rises by a pixel with each breath; the tail beats once the dog holds itself up.
+        int breath = pose.Rest == 1 ? 0 : pose.Bob;
+        int tip = pose.Rest == 2 && pose.Tail > 1 ? 22 : 27;
         c.Rect(5, 25, 6, 3, p.Dark);
-        c.Polygon([new(10, 26), new(3, 27), new(1, 26), new(2, 29), new(10, 29)], p.Coat);
-        c.Ellipse(8, 19, 22, 11, p.Coat);
-        c.Ellipse(10, 19, 18, 4, p.Light);
+        c.Polygon([new(10, 26), new(3, tip), new(1, tip - 1), new(2, tip + 2), new(10, 29)], p.Coat);
+        c.Ellipse(8, 19 - breath, 22, 11 + breath, p.Coat);
+        c.Ellipse(10, 19 - breath, 18, 4, p.Light);
         c.Ellipse(11, 25, 18, 5, p.Belly);
         c.Ellipse(13, 21, 9, 6, p.Patch);
         c.Rect(26, 26, 7, 3, p.Dark);
         c.Rect(27, 28, 5, 1, p.Belly);
         c.Rect(15, 27, 5, 2, p.Dark);
-        c.Ellipse(29, 18, 11, 10, p.Coat);
-        c.Rect(36, 23, 6, 4, p.Muzzle);
-        c.Rect(40, 23, 2, 2, StreetPalette.Outline);
-        c.Rect(34, 21, 3, 1, StreetPalette.Outline);
+        switch (pose.Rest)
+        {
+            case 1:
+                Licking(c, p, pose.Bob);
+                break;
+            case 2:
+                Propped(c, p, pose.Mouth);
+                break;
+            default:
+                c.Ellipse(29, 18, 11, 10, p.Coat);
+                c.Rect(36, 23, 6, 4, p.Muzzle);
+                c.Rect(40, 23, 2, 2, StreetPalette.Outline);
+                c.Rect(34, 21, 3, 1, StreetPalette.Outline);
+                if (p.Floppy)
+                {
+                    c.Polygon([new(30, 19), new(35, 19), new(34, 28), new(29, 26)], p.Ear);
+                }
+                else
+                {
+                    c.Polygon([new(30, 19), new(31, 13), new(35, 19)], p.Ear);
+                }
+
+                break;
+        }
+    }
+
+    // The neck curls back over the body and the tongue goes to the flank, bobbing as it licks.
+    private static void Licking(PixelCanvas c, DogPalette p, int dip)
+    {
+        c.Ellipse(24, 15, 9, 10, p.Coat);
+        c.Ellipse(18, 12 + dip, 10, 9, p.Coat);
+        c.Rect(13, 18 + dip, 7, 4, p.Muzzle);
+        c.Rect(13, 18 + dip, 2, 2, StreetPalette.Outline);
+        c.Rect(21, 15 + dip, 2, 1, StreetPalette.Outline);
+        c.Rect(14, 22 + dip, 3, 2, new Color(0.86f, 0.4f, 0.42f));
         if (p.Floppy)
         {
-            c.Polygon([new(30, 19), new(35, 19), new(34, 28), new(29, 26)], p.Ear);
+            c.Polygon([new(23, 13 + dip), new(27, 14 + dip), new(26, 22 + dip), new(22, 20 + dip)], p.Ear);
         }
         else
         {
-            c.Polygon([new(30, 19), new(31, 13), new(35, 19)], p.Ear);
+            c.Polygon([new(23, 13 + dip), new(27, 8 + dip), new(28, 15 + dip)], p.Ear);
         }
+    }
+
+    // Up on the forelegs, chest and head raised, nearly ready to stand.
+    private static void Propped(PixelCanvas c, DogPalette p, bool mouth)
+    {
+        c.Ellipse(21, 14, 11, 13, p.Coat);
+        c.Rect(27, 22, 3, 6, p.Coat);
+        c.Rect(27, 26, 9, 3, p.Coat);
+        c.Rect(33, 27, 4, 2, p.Belly);
+        Head(c, p, 27, 7, mouth, false);
     }
 }

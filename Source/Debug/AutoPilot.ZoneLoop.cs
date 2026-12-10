@@ -53,8 +53,9 @@ public partial class AutoPilot
             await Wait(12.0);
             await ZoneLoopReport(world, $"round {round}");
 
-            // The dead pile up while the loop wanders (they are spawned and killed on the way), so their nodes are not counted.
-            int nodes = NodeCensus().Values.Sum() - world.Zombies.Values.Sum(z => Subtree(z));
+            // The dead pile up while the loop wanders (they are spawned and killed on the way), so their nodes are not counted. Neither is
+            // the ambient life: each zone view fills it in a few sprites at a time, so every further visit adds some up to the planned number.
+            int nodes = NodeCensus().Values.Sum() - world.Zombies.Values.Sum(z => Subtree(z)) - AmbientNodes(world);
             if (round == 1)
             {
                 first = nodes;
@@ -88,6 +89,9 @@ public partial class AutoPilot
 
     private static int Subtree(Node node)
         => 1 + node.GetChildren().Sum(Subtree);
+
+    private static int AmbientNodes(Node node)
+        => node is LoopNode or AmbientCritter or AmbientCrow or AmbientRat ? Subtree(node) : node.GetChildren().Sum(AmbientNodes);
 
     private async Task ZoneLoopReport(GameWorld world, string label)
     {

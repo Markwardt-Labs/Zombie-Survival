@@ -103,7 +103,7 @@ public partial class GameWorld
         ambienceMoveClock = moved ? 0.3f : Math.Max(0f, ambienceMoveClock - dt);
         ZoneInfo zone = City.Zones[Local.Zone];
         bool storm = WorldEventPlan.Rains(eventKind);
-        AmbienceScene scene = new(zone.Kind, zone.Access, zone.District, storm, Local.Dead ? RideKind.None : Local.Ride, ambienceMoveClock > 0f, WorldEventPlan.IsWeather(eventKind) ? eventKind : WorldEventKind.None, CrowdNear());
+        AmbienceScene scene = new(zone.Kind, zone.Access, zone.District, storm, Local.Dead ? RideKind.None : Local.Ride, ambienceMoveClock > 0f, WorldEventPlan.IsWeather(eventKind) ? eventKind : WorldEventKind.None, CrowdNear(), BuildingOf(zone));
         AmbiencePlan.Fill(scene, ambienceLevels, ambiencePitches);
         float master = GameSettings.Current.MusicVolume;
         foreach (AmbienceChannel channel in ambience)
@@ -300,12 +300,47 @@ public partial class GameWorld
 
         accentTimer = AccentPlan.NextAccent(ambienceRandom.Range(0f, 1f));
         float accentRoll = ambienceRandom.Range(0f, 1f);
-        string? accent = AccentPlan.WeatherAccent(eventKind, zone.Kind, zone.District, lighting.Cycle.Hour, accentRoll) ?? AccentPlan.Accent(zone.Kind, zone.Access, zone.District, lighting.Cycle.Hour, storm, ambienceRandom.Range(0f, 1f));
+        string? weather = AccentPlan.WeatherAccent(eventKind, zone.Kind, zone.District, lighting.Cycle.Hour, accentRoll);
+        if (weather == null && PlayThing(zone))
+        {
+            return;
+        }
+
+        string? accent = weather ?? PlaceAccent(zone, storm) ?? AccentPlan.Accent(zone.Kind, zone.Access, zone.District, lighting.Cycle.Hour, storm, ambienceRandom.Range(0f, 1f));
         if (accent != null)
         {
             PlaySound(accent, Local.Position, Local.Zone, AccentPlan.AccentVolume(zone.Kind), true);
         }
     }
+
+    private BuildingType BuildingOf(ZoneInfo zone)
+        => zone.IsRoom && zone.BuildingId >= 0 && zone.BuildingId < City.Buildings.Count ? City.Buildings[zone.BuildingId].Type : BuildingType.House;
+
+    // A clock, a tap, a vent on a roof: the accent comes from the thing itself and fades with the way to it.
+    private bool PlayThing(ZoneInfo zone)
+    {
+        if ((!zone.IsRoom && !zone.IsRoof) || ambienceRandom.Range(0f, 1f) >= PlaceSounds.FromThings)
+        {
+            return false;
+        }
+
+        if (PlaceSounds.Near(PlaceSounds.Sources(zone, EnsureView(zone.Id).Fittings), Local.Position, ambienceRandom.Range(0f, 1f)) is not { } thing)
+        {
+            return false;
+        }
+
+        PlaySound(thing.Name, thing.At, zone.Id, AccentPlan.ThingVolume);
+        return true;
+    }
+
+    // A building or a tunnel with nothing near that sounds has a voice of its own; in a storm rooms keep to the gusts.
+    private string? PlaceAccent(ZoneInfo zone, bool storm)
+        => zone.Kind switch
+        {
+            ZoneKind.Room when !storm => PlaceSounds.Of(BuildingOf(zone), ambienceRandom.Range(0f, 1f)),
+            ZoneKind.Tunnel => PlaceSounds.Tunnel(zone.Access, ambienceRandom.Range(0f, 1f)),
+            _ => null,
+        };
 
     private void TickThunder(float dt, ZoneKind kind, bool storm)
     {

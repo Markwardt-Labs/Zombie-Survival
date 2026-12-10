@@ -4,8 +4,30 @@ public sealed partial class ZoneView
 {
     private readonly List<Sprite2D> stationSprites = [];
 
+    private readonly List<(Sprite2D Sprite, SpecialPlan Plan)> stationWares = [];
+
+    private readonly Dictionary<int, int> stationSoldOut = [];
+
     /// <summary>Gets how many places show their work station in this room, for checks.</summary>
     public int StationCount => stationSprites.Count;
+
+    /// <summary>Gets the sold out bits of the counter of a place, for checks.</summary>
+    public int SoldOutShown(int speaker)
+        => stationSoldOut.GetValueOrDefault(speaker);
+
+    /// <summary>Takes goods whose deals are used up for the day off the counters, and puts them back with the new day. Cheap to call every second.</summary>
+    public void RefreshStations()
+    {
+        foreach ((Sprite2D sprite, SpecialPlan plan) in stationWares)
+        {
+            int mask = PlaceWares.SoldOut(plan.Location.Service, key => world.Dialogue.Used(PlaceRules.UseKey(plan.Speaker, key), world.DayNumber));
+            if (mask != stationSoldOut.GetValueOrDefault(plan.Speaker))
+            {
+                stationSoldOut[plan.Speaker] = mask;
+                sprite.Texture = PlaceStationArt.Station(plan.Location.Service, mask);
+            }
+        }
+    }
 
     // The counter of every place in the room carries the tool of its trade and the goods it sells; where the keeper stands by no counter, a small trestle beside them carries it.
     private void AddPlaceStations()
@@ -20,6 +42,7 @@ public sealed partial class ZoneView
                 Sprite2D onTop = new() { Texture = station, Centered = false, Position = new Vector2(shift - (station.GetWidth() / 2), top - station.GetHeight() + 2f) };
                 holder.AddChild(onTop);
                 stationSprites.Add(onTop);
+                stationWares.Add((onTop, plan));
                 continue;
             }
 
@@ -33,7 +56,10 @@ public sealed partial class ZoneView
             Entities.AddChild(stand);
             Bind(stand, at.X, at.Y);
             stationSprites.Add(goods);
+            stationWares.Add((goods, plan));
         }
+
+        RefreshStations();
     }
 
     // Finds where along a counter the station is not hidden behind a piece standing in front of it, or null when the whole top is covered.

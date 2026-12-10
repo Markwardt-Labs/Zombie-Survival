@@ -30,6 +30,15 @@ public sealed partial class ActorSprite
         PlaceBand();
     }
 
+    // The band is placed for a standing arm, so a figure that falls, lies or gets up shows none.
+    private void ShowBandOn(bool standing)
+    {
+        if (band != null)
+        {
+            band.Visible = standing;
+        }
+    }
+
     // Keeps the band on the arm that faces the viewer: a little forward of the middle of the chest, flipped with the facing.
     private void PlaceBand()
     {

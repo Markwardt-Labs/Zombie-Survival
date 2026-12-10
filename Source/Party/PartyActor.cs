@@ -205,7 +205,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
             downTimer += dt;
         }
 
-        signs.Show(lying, downTimer, sprite.FacingRight);
+        signs.Show(lying, downTimer, sprite.FacingRight, PartyRules.DownSeconds);
         if (!lying)
         {
             if (Dead)
@@ -218,9 +218,9 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         }
 
         int stage = PartyRules.DownStage(downTimer);
-        float breath = downTimer % PartyRules.DownBreath(downTimer) / PartyRules.DownBreath(downTimer);
-        sprite.Sprawl(stage < 2 ? 0 : downTimer < PartyRules.DownSeconds - 8f ? 1 : 2, breath < 0.45f ? 1 : 0);
-        if (stage != spokenStage && world.Local.Zone == Zone && world.Local.Position.DistanceTo(Position) < 340f && world.Say(Id, this, PartyRules.DownLine(stage)))
+        (int up, int breath) = PartyRules.DownPosture(downTimer, PartyRules.DownSeconds);
+        sprite.Sprawl(up, breath);
+        if (stage != spokenStage && world.Local.Zone == Zone && world.Local.Position.DistanceTo(Position) < 340f && world.CallOut(Id, this, PartyRules.DownLine(stage)))
         {
             spokenStage = stage;
         }

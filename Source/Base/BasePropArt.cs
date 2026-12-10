@@ -343,8 +343,16 @@ public static partial class BasePropArt
                 for (int bed = 0; bed < stage; bed++)
                 {
                     int by = 12 + (bed * 20);
+                    Color hair = bed == 0 ? new Color(0.22f, 0.15f, 0.1f) : new Color(0.52f, 0.34f, 0.16f);
                     c.Ellipse(6, by - 9, 9, 8, new Color(0.78f, 0.6f, 0.46f));
-                    c.Rect(14, by - 7, w - 22, 5, new Color(0.45f, 0.5f, 0.55f));
+                    c.Rect(8, by - 10, 6, 2, hair);
+                    c.Rect(6, by - 9, 4, 6, hair);
+                    c.Rect(12, by - 6, 2, 1, hair.Darkened(0.4f));
+                    Color blanket = new(0.4f, 0.44f, 0.3f);
+                    c.Ellipse(14, by - 10, 14, 8, blanket);
+                    c.Rect(20, by - 8, w - 28, 6, blanket);
+                    c.Rect(15, by - 7, 2, 5, blanket.Lightened(0.3f));
+                    c.Rect(20, by - 3, w - 28, 1, blanket.Darkened(0.3f));
                     c.Rect(w - 12, by - 14 - (bed * 2), 3, 1, new Color(0.9f, 0.92f, 1f));
                     c.Rect(w - 10, by - 15 - (bed * 2), 3, 1, new Color(0.9f, 0.92f, 1f));
                 }

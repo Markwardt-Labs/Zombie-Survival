@@ -14,11 +14,18 @@ public sealed class NpcLink(GameWorld world, Node2D owner, ActorSprite sprite, i
 
     private bool lying;
 
+    private DownedSigns? signs;
+
+    private float downClock;
+
     /// <summary>Gets the key of the person.</summary>
     public int Key => key;
 
     /// <summary>Gets whether the person is dead and the figure only lies there.</summary>
     public bool Dead => lying;
+
+    /// <summary>Gets whether the person lies knocked down for a while.</summary>
+    public bool Down { get; private set; }
 
     /// <summary>Gets how far from the owner the person is while their body drives the figure, and nothing while they are at their post.</summary>
     public Vector2 Offset => followed ? sprite.Position : Vector2.Zero;
@@ -38,6 +45,7 @@ public sealed class NpcLink(GameWorld world, Node2D owner, ActorSprite sprite, i
                 return true;
             }
 
+            ShowDowned(null, dt);
             if (followed)
             {
                 followed = false;
@@ -66,6 +74,7 @@ public sealed class NpcLink(GameWorld world, Node2D owner, ActorSprite sprite, i
                 sprite.Play(AnimClip.Die, true);
             }
 
+            ShowDowned(null, dt);
             return true;
         }
 
@@ -85,6 +94,29 @@ public sealed class NpcLink(GameWorld world, Node2D owner, ActorSprite sprite, i
             sprite.Play(state.Clip);
         }
 
+        ShowDowned(state, dt);
         return true;
+    }
+
+    // Poses a knocked down person for the time they have lain. Snapshots carry whole seconds, so the figure counts between them.
+    private void ShowDowned(NpcState? state, float dt)
+    {
+        bool down = state is { Down: true };
+        if (down)
+        {
+            downClock = !Down || Math.Abs(downClock - state!.DownFor) > 1.5f ? state!.DownFor : downClock + dt;
+        }
+
+        Down = down;
+        if (!down)
+        {
+            signs?.Show(false, 0f, sprite.FacingRight, SurvivorDefenseRules.DownSeconds);
+            return;
+        }
+
+        signs ??= DownedSigns.Under(sprite);
+        signs.Show(true, downClock, sprite.FacingRight, SurvivorDefenseRules.DownSeconds);
+        (int up, int breath) = PartyRules.DownPosture(downClock, SurvivorDefenseRules.DownSeconds);
+        sprite.Sprawl(up, breath);
     }
 }

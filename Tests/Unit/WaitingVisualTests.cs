@@ -14,15 +14,15 @@ public class WaitingVisualTests(Node testScene) : TestClass(testScene)
         PartyRules.DownWave(45f).ShouldBe(0);
 
         DownedSigns signs = new();
-        signs.Show(true, 1f, true);
+        signs.Show(true, 1f, true, PartyRules.DownSeconds);
         signs.Stage.ShouldBe(0);
         signs.Wave.ShouldBeGreaterThan(0);
         float early = signs.Spread;
-        signs.Show(true, 45f, true);
+        signs.Show(true, 45f, true, PartyRules.DownSeconds);
         signs.Stage.ShouldBe(2);
         signs.Wave.ShouldBe(0);
         signs.Spread.ShouldBeGreaterThan(early);
-        signs.Show(false, 0f, true);
+        signs.Show(false, 0f, true, PartyRules.DownSeconds);
         signs.Stage.ShouldBe(-1);
         signs.Spread.ShouldBe(0f);
         signs.Pool.Free();
@@ -91,5 +91,17 @@ public class WaitingVisualTests(Node testScene) : TestClass(testScene)
         candle.Set(-1, false);
         candle.Stage.ShouldBe(-1);
         candle.Free();
+    }
+
+    [Test]
+    public void DownedDogsAndPeopleAndASlackWireShowTheWaitPassing()
+    {
+        int[] dog = [.. new[] { 0f, 20f, 35f }.Select(seconds => DogRules.DownFrame(seconds) / 2)];
+        dog.ShouldBe([0, 1, 2]);
+        PartyRules.DownPosture(2f, 20f).Up.ShouldBe(0);
+        PartyRules.DownPosture(19.5f, 20f).Up.ShouldBe(2);
+        TrapVisual.SlackOf(TrapRules.TripwireRearm).ShouldBe(2);
+        TrapVisual.SlackOf(1f).ShouldBe(1);
+        TrapVisual.SlackOf(0f).ShouldBe(0);
     }
 }

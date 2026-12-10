@@ -21,6 +21,10 @@ public static class AmbiencePlan
             AmbienceLayer.RoofRain => "bed_roof",
             AmbienceLayer.Harbor => "bed_harbor",
             AmbienceLayer.Murmur => "bed_murmur",
+            AmbienceLayer.HallAir => "bed_hall",
+            AmbienceLayer.Works => "bed_works",
+            AmbienceLayer.Ward => "bed_ward",
+            AmbienceLayer.Cistern => "bed_cistern",
             _ => "bed_boat",
         };
 
@@ -33,6 +37,9 @@ public static class AmbiencePlan
             AmbienceLayer.Rain => 0.45f,
             AmbienceLayer.Subway or AmbienceLayer.Sewer or AmbienceLayer.Catacomb => 0.5f,
             AmbienceLayer.Murmur => 0.4f,
+            AmbienceLayer.HallAir or AmbienceLayer.Works => 0.35f,
+            AmbienceLayer.Ward => 0.25f,
+            AmbienceLayer.Cistern => 0.45f,
             _ => 0.45f,
         };
 
@@ -82,6 +89,7 @@ public static class AmbiencePlan
                 levels[(int)AmbienceLayer.Hum] = hum > 0f ? 0.1f : 0f;
                 levels[(int)AmbienceLayer.Rain] = scene.Storm ? 0.12f : 0f;
                 levels[(int)AmbienceLayer.RoofRain] = scene.Storm ? 0.8f : 0f;
+                Indoors(scene.Building, levels);
                 break;
             case ZoneKind.Tunnel:
                 Tunnel(scene.Access, levels, pitches);
@@ -147,11 +155,27 @@ public static class AmbiencePlan
                 levels[(int)AmbienceLayer.Sewer] = 1f;
                 break;
             case AccessType.LargeSewer:
-                levels[(int)AmbienceLayer.Sewer] = 1f;
-                pitches[(int)AmbienceLayer.Sewer] = 0.78f;
+                levels[(int)AmbienceLayer.Cistern] = 1f;
                 break;
             case AccessType.Catacomb:
                 levels[(int)AmbienceLayer.Catacomb] = 1f;
+                break;
+        }
+    }
+
+    // Big halls, sheds and wards each have air of their own; homes, shops and offices stay quiet.
+    private static void Indoors(BuildingType building, float[] levels)
+    {
+        switch (BuildingTypes.InteriorOf(building))
+        {
+            case BuildingType.Church or BuildingType.Theater or BuildingType.Library or BuildingType.School or BuildingType.Bank:
+                levels[(int)AmbienceLayer.HallAir] = 1f;
+                break;
+            case BuildingType.Warehouse or BuildingType.Garage:
+                levels[(int)AmbienceLayer.Works] = 1f;
+                break;
+            case BuildingType.Clinic or BuildingType.Pharmacy or BuildingType.PoliceStation:
+                levels[(int)AmbienceLayer.Ward] = 1f;
                 break;
         }
     }

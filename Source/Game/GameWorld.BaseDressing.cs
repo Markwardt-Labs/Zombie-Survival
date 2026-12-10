@@ -123,7 +123,7 @@ public partial class GameWorld
             return 0;
         }
 
-        int asleep = Survivors.Members.Count(m => m.Role != SurvivorRole.Party && RoutineOf(m, hour) == RoutineActivity.Sleeping);
+        int asleep = Survivors.Members.Count(m => LivesAtBase(m) && RoutineOf(m, hour) == RoutineActivity.Sleeping);
         int index = BaseSpots.Where(s => s.Prop == BaseProp.Bunk).ToList().IndexOf(spot);
         return Math.Clamp(asleep - (index * 2), 0, 2);
     }

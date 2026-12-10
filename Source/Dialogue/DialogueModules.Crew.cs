@@ -22,6 +22,7 @@ internal static partial class DialogueModules
         DialogueCondition rumors = Req.AnyRumor(RumorList(0, 1, 2, true));
         b.Node("start")
             .Say(Req.ZombiesNear, "Zombies. Close. Whatever you want to say, say it fast.", 5)
+            .Say(Req.HasRole(SurvivorRole.Outpost), "{player}. Quiet enough at the post. What do you need?", 3)
             .Say(c => c.Missed >= 2, "{player}, I have missed two meals. I do not want to leave, but I cannot go hungry much longer.", 5)
             .Say(Req.Hungry, "I missed a meal. Not blaming anyone. Just saying.", 4)
             .Say(Req.All(Req.Night, Req.Tone(DialogueTone.Jumpy)), "It is night. Keep the lamp low. What do you need?", 3)
@@ -40,6 +41,7 @@ internal static partial class DialogueModules
             .Choice("Any advice?", "advice")
             .Choice("Goodbye.", "bye");
         b.Node("hub")
+            .Say(Req.HasRole(SurvivorRole.Outpost), "Anything else? I should get back to watching the road.", 3)
             .Voice(
                 "Anything else, {player}?",
                 "What else.",

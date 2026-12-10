@@ -44,6 +44,9 @@ public static class SurvivorDefenseRules
     /// <summary>The seconds a survivor who cannot get any further away must be stuck before they turn and fight.</summary>
     public static readonly float CorneredSeconds = 0.5f;
 
+    /// <summary>The least seconds a runner keeps one way before they may turn round.</summary>
+    public static readonly float FleeTurnSeconds = 1f;
+
     /// <summary>The least and most damage of one hit, the seconds between swings and how far a swing reaches.</summary>
     public static readonly float DamageMin = 7f;
 
@@ -116,6 +119,22 @@ public static class SurvivorDefenseRules
     /// <summary>Returns the damage of a hit for a roll from zero to one.</summary>
     public static float Damage(float roll)
         => DamageMin + ((DamageMax - DamageMin) * Math.Clamp(roll, 0f, 1f));
+
+    /// <summary>Returns the way a runner heads, -1 or 1, away from the middle of the threat. A runner already under way (a heading that is not zero) keeps it for <see cref="FleeTurnSeconds"/>, so zombies on both sides do not make them turn about again and again.</summary>
+    public static float FleeHeading(float heading, float heldSeconds, float x, float threatX, bool facingRight)
+    {
+        if (heading != 0f && (heldSeconds < FleeTurnSeconds || Math.Abs(x - threatX) < 4f))
+        {
+            return heading;
+        }
+
+        if (Math.Abs(x - threatX) < 4f)
+        {
+            return facingRight ? 1f : -1f;
+        }
+
+        return x >= threatX ? 1f : -1f;
+    }
 
     /// <summary>Returns what a blow did given the health left. A specialist is only knocked down, so a campaign can never lose the one it needs.</summary>
     public static SurvivorFall Fall(float healthLeft, bool specialist)

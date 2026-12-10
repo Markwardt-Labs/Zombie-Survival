@@ -25,17 +25,17 @@ public static class PlaceStationArt
 
     private static readonly Color flame = new(1f, 0.8f, 0.35f);
 
-    private static readonly Dictionary<SpecialService, Texture2D> stations = [];
+    private static readonly Dictionary<(SpecialService, int), Texture2D> stations = [];
 
     private static Texture2D? stand;
 
-    /// <summary>Returns the station of a trade, its bottom row resting on the counter.</summary>
-    public static Texture2D Station(SpecialService service)
+    /// <summary>Returns the station of a trade, its bottom row resting on the counter. A good with its bit set in <paramref name="soldOut"/> is gone from the tray.</summary>
+    public static Texture2D Station(SpecialService service, int soldOut = 0)
     {
-        if (!stations.TryGetValue(service, out Texture2D? texture))
+        if (!stations.TryGetValue((service, soldOut), out Texture2D? texture))
         {
-            texture = Paint(service).ToTexture();
-            stations[service] = texture;
+            texture = Paint(service, soldOut).ToTexture();
+            stations[(service, soldOut)] = texture;
         }
 
         return texture;
@@ -60,7 +60,7 @@ public static class PlaceStationArt
     }
 
     /// <summary>Paints the station of a trade: the tool on the left, the goods in a shallow tray on the right.</summary>
-    public static PixelCanvas Paint(SpecialService service)
+    public static PixelCanvas Paint(SpecialService service, int soldOut = 0)
     {
         IReadOnlyList<string> goods = PlaceWares.ItemsOf(service);
         PixelCanvas c = new(22 + (goods.Count == 0 ? 0 : (goods.Count * 13) + 4), 20);
@@ -76,6 +76,14 @@ public static class PlaceStationArt
             c.Frame(22, 16, width, 4, outline);
             for (int i = 0; i < goods.Count; i++)
             {
+                if ((soldOut & (1 << i)) != 0)
+                {
+                    // Nothing left of this one today: only the crumpled cloth it was wrapped in.
+                    c.Rect(25 + (i * 13), 15, 7, 1, paper.Darkened(0.25f));
+                    c.Rect(27 + (i * 13), 14, 3, 1, paper);
+                    continue;
+                }
+
                 c.Blit(DeliverableArt.Small(goods[i]), 23 + (i * 13), 3);
             }
         }

@@ -225,6 +225,7 @@ public partial class GameWorld
             }
         }
 
+        Offer(OpenCrewInteraction(zone, position), InteractionImportance.Stranger);
         Offer(StrangerInteraction(zone, position), InteractionImportance.Stranger);
         Offer(EventInteraction(zone, position), InteractionImportance.Event);
         Offer(EncounterInteraction(zone, position), InteractionImportance.Encounter);

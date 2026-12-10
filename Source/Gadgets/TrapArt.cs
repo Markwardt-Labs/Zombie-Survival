@@ -74,6 +74,53 @@ public static class TrapArt
         return texture;
     }
 
+    private static readonly Dictionary<int, Texture2D> slackCache = [];
+
+    /// <summary>Returns the sprite of a struck tripwire that cannot go off yet: the wire trailing with the cans fallen (2), or half drawn up again (1).</summary>
+    public static Texture2D Slack(int stage)
+    {
+        if (!slackCache.TryGetValue(stage, out Texture2D? texture))
+        {
+            PixelCanvas canvas = new(Width, Height);
+            SlackWire(canvas, stage);
+            canvas.Outline(StreetPalette.OutlineWarm);
+            texture = canvas.ToTexture();
+            slackCache[stage] = texture;
+        }
+
+        return texture;
+    }
+
+    private static void SlackWire(PixelCanvas c, int stage)
+    {
+        StreetRamp tin = StreetRamp.Hex(0xa8aab4);
+        c.Rect(2, 3, 2, 10, StreetPalette.Wood.Mid);
+        c.Rect(24, 3, 2, 10, StreetPalette.Wood.Mid);
+        c.Set(2, 3, StreetPalette.Wood.Light);
+        c.Set(24, 3, StreetPalette.Wood.Light);
+        int sag = stage >= 2 ? 12 : 8;
+        c.Line(4, 5, 14, sag, StreetPalette.Steel.Light);
+        c.Line(14, sag, 24, 5, StreetPalette.Steel.Light);
+        for (int i = 0; i < 3; i++)
+        {
+            int x = 6 + (i * 6);
+            if (stage >= 2)
+            {
+                // On their sides in the dirt.
+                c.Rect(x, 10 + (i % 2), 5, 3, tin.Mid);
+                c.Rect(x, 10 + (i % 2), 5, 1, tin.Light);
+                c.Rect(x + 2, 10 + (i % 2), 1, 3, i == 1 ? StreetPalette.RedLight : StreetPalette.Hex(0x4a7aa8));
+            }
+            else
+            {
+                int top = i == 1 ? 8 : 7;
+                c.Rect(x + 1, top, 4, 5, tin.Mid);
+                c.Rect(x + 1, top, 1, 5, tin.Light);
+                c.Rect(x + 1, top + 2, 4, 1, i == 1 ? StreetPalette.RedLight : StreetPalette.Hex(0x4a7aa8));
+            }
+        }
+    }
+
     private static void Bear(PixelCanvas c, bool sprung)
     {
         StreetRamp steel = StreetRamp.Hex(0x8a90a0);

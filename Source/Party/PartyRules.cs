@@ -15,6 +15,19 @@ public static class PartyRules
     /// <summary>The seconds a downed member lies before standing up or leaving.</summary>
     public static readonly float DownSeconds = 60f;
 
+    /// <summary>Returns where someone who lies down for a total of seconds is on the course of a downed party member, which the stages, the pool and the arm are read from.</summary>
+    public static float DownCourse(float downSeconds, float total)
+        => downSeconds * DownSeconds / Math.Max(1f, total);
+
+    /// <summary>Returns how a figure holds itself after lying some seconds of a total: the frames up from flat and the pixel of its breath.</summary>
+    public static (int Up, int Breath) DownPosture(float downSeconds, float total)
+    {
+        float course = DownCourse(downSeconds, total);
+        float period = DownBreath(course);
+        int up = DownStage(course) < 2 ? 0 : course < DownSeconds - 8f ? 1 : 2;
+        return (up, downSeconds % period / period < 0.45f ? 1 : 0);
+    }
+
     /// <summary>Returns how a downed member lies after some seconds: 0 flat and calling out, 1 binding the wound, 2 pushing up off the ground to get back on their feet.</summary>
     public static int DownStage(float downSeconds)
         => downSeconds < DownSeconds / 3f ? 0 : downSeconds < DownSeconds * 2f / 3f ? 1 : 2;

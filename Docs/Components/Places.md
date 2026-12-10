@@ -71,4 +71,4 @@ Six places (ids 36 to 41) in the suburbs and midtown, where the street spacing l
 
 ## Stations and wares
 
-Every place has a work station: the tool of its trade (`PlaceStationArt`, one per `SpecialService`) and a tray with up to three of the goods it deals in (`PlaceWares.ItemsOf`, from `PlaceOffers`). It stands on the counter the keeper is beside (`SpecialPlanner.CounterOf`), shifted along it where a piece in front would hide it, or on a small trestle beside a keeper who stands in the open. It is decoration only and blocks nothing.
+A good whose every deal is used up for the day is gone from the tray until the next day (`PlaceWares.SoldOut`, `ZoneView.RefreshStations`). Every place has a work station: the tool of its trade (`PlaceStationArt`, one per `SpecialService`) and a tray with up to three of the goods it deals in (`PlaceWares.ItemsOf`, from `PlaceOffers`). It stands on the counter the keeper is beside (`SpecialPlanner.CounterOf`), shifted along it where a piece in front would hide it, or on a small trestle beside a keeper who stands in the open. It is decoration only and blocks nothing.

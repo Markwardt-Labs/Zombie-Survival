@@ -244,6 +244,7 @@ public class KeyBindingTests(Node testScene) : TestClass(testScene)
         List<string> lines = KeyBindings.PauseHints(Label).ToList();
         lines[0].ShouldContain("Move  WASD");
         lines.Any(l => l.Contains("Interact  G", StringComparison.Ordinal)).ShouldBeTrue();
+        lines.Any(l => l.Contains("Crouch (hold)  Z", StringComparison.Ordinal)).ShouldBeTrue();
         lines.Any(l => l.Contains("Journal  Z", StringComparison.Ordinal)).ShouldBeTrue();
         lines.Any(l => l.Contains("Base  Z", StringComparison.Ordinal)).ShouldBeTrue();
         KeyBindings.PauseHints(Label, action => action != "base").Any(l => l.Contains("Base  ", StringComparison.Ordinal)).ShouldBeFalse();

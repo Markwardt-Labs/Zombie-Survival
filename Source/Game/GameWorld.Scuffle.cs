@@ -26,7 +26,7 @@ public partial class GameWorld
         BondsOf(Survivors.Members.First());
         foreach ((int a, int b, Bond bond) in bondPairs)
         {
-            if (bond == Bond.Rivals && Survivors.Find(a) is { Role: not SurvivorRole.Party } && Survivors.Find(b) is { Role: not SurvivorRole.Party })
+            if (bond == Bond.Rivals && Survivors.Find(a) is { } first && LivesAtBase(first) && Survivors.Find(b) is { } second && LivesAtBase(second))
             {
                 return (a, b);
             }

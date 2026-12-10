@@ -184,7 +184,7 @@ public class AmbienceTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TunnelsPlayTheirOwnBedAndNothingElse()
     {
-        (AccessType Access, AmbienceLayer Bed)[] tunnels = [(AccessType.Subway, AmbienceLayer.Subway), (AccessType.Sewer, AmbienceLayer.Sewer), (AccessType.LargeSewer, AmbienceLayer.Sewer), (AccessType.Catacomb, AmbienceLayer.Catacomb)];
+        (AccessType Access, AmbienceLayer Bed)[] tunnels = [(AccessType.Subway, AmbienceLayer.Subway), (AccessType.Sewer, AmbienceLayer.Sewer), (AccessType.LargeSewer, AmbienceLayer.Cistern), (AccessType.Catacomb, AmbienceLayer.Catacomb)];
         foreach ((AccessType access, AmbienceLayer bed) in tunnels)
         {
             float[] levels = Levels(Scene(ZoneKind.Tunnel, access, District.Downtown, storm: true));

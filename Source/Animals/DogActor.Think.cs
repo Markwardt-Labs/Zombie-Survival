@@ -16,8 +16,6 @@ public sealed partial class DogActor
 
     private float scratchTimer;
 
-    private float downTimer;
-
     private float crossTimer;
 
     private float stuckTime;

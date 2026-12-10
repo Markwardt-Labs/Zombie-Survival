@@ -33,12 +33,12 @@ public sealed partial class CrewActor
     /// <summary>Gets where the survivor stands guard or walks the beat from, once placed.</summary>
     public Vector2? Anchor => anchor;
 
-    // A dead survivor lets go of the tool.
-    private void HideTool(bool dead)
+    // A dead or knocked down survivor lets go of the tool.
+    private void HideTool(bool hidden)
     {
-        if (dead && toolPivot != null)
+        if (toolPivot != null)
         {
-            toolPivot.Visible = false;
+            toolPivot.Visible = !hidden;
         }
     }
 
@@ -53,7 +53,8 @@ public sealed partial class CrewActor
     // The pose and tool follow the activity of the routine; the figure of a guard is made with its rifle by the caller.
     private void DressWork(SurvivorMember member)
     {
-        Pose = BaseCrewRules.PoseOf(Activity, world.BaseHour, member.Specialist);
+        // A keeper holds the post instead of walking a beat.
+        Pose = Keeper ? CrewPose.Watch : BaseCrewRules.PoseOf(Activity, world.BaseHour, member.Specialist);
         Tool = BaseCrewRules.ToolOf(Pose, member.Role, member.Specialist);
         if (Tool == CrewTool.Bowl)
         {

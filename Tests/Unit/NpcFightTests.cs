@@ -86,6 +86,16 @@ public class NpcFightTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void ARunnerDoesNotTurnAboutAgainStraightAway()
+    {
+        SurvivorDefenseRules.FleeHeading(0f, 0f, 100f, 200f, true).ShouldBe(-1f);
+        SurvivorDefenseRules.FleeHeading(0f, 0f, 100f, 101f, true).ShouldBe(1f);
+        SurvivorDefenseRules.FleeHeading(-1f, 0.2f, 100f, 40f, false).ShouldBe(-1f);
+        SurvivorDefenseRules.FleeHeading(-1f, SurvivorDefenseRules.FleeTurnSeconds, 100f, 40f, false).ShouldBe(1f);
+        SurvivorDefenseRules.FleeHeading(-1f, 5f, 100f, 101f, true).ShouldBe(-1f);
+    }
+
+    [Test]
     public void ThreatAndFriendsCountLessTheFartherTheyAre()
     {
         NpcRules.ThreatWeight(0f).ShouldBe(1f);

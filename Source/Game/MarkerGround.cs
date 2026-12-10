@@ -18,7 +18,6 @@ public sealed record MarkerGround(int Zone, float Left, float Right, float DoorX
         [MarkerPiece.Flag] = (8f, 6f),
         [MarkerPiece.FlagCut] = (8f, 6f),
         [MarkerPiece.FlagBlocked] = (8f, 6f),
-        [MarkerPiece.Keeper] = (14f, 6f),
         [MarkerPiece.Lantern] = (12f, 6f),
     };
 
@@ -42,13 +41,19 @@ public sealed record MarkerGround(int Zone, float Left, float Right, float DoorX
         return new MarkerGround(building.Street, building.CenterX - (building.WallWidth / 2f), building.CenterX + (building.WallWidth / 2f), building.DoorX, building.DoorWidth, CityMap.BaseY, false, false);
     }
 
+    /// <summary>Gets where the keeper of an outpost stands: beside the flag, far enough from the door that talking to them and opening it do not share a spot.</summary>
+    public Vector2 KeeperSpot
+        => Node
+            ? new Vector2(MathF.Round(((Left + Right) / 2f) + 36f), MathF.Round(GroundY + 4f))
+            : new Vector2(MathF.Round(DoorX + (DoorWidth / 2f) + 52f), MathF.Round(GroundY + 26f));
+
     /// <summary>Returns whether a piece stands on the ground (the roof pieces and the cross of a lost outpost hang elsewhere).</summary>
     public bool OnGround(MarkerPiece piece)
         => piece switch
         {
             MarkerPiece.Banner => Manor,
             MarkerPiece.Palisade or MarkerPiece.Fence => !Manor,
-            MarkerPiece.Sandbags or MarkerPiece.SandbagsPlanked or MarkerPiece.SandbagsWired or MarkerPiece.Planters or MarkerPiece.Lamp or MarkerPiece.CrossSign or MarkerPiece.Flag or MarkerPiece.FlagCut or MarkerPiece.FlagBlocked or MarkerPiece.Keeper or MarkerPiece.Lantern => true,
+            MarkerPiece.Sandbags or MarkerPiece.SandbagsPlanked or MarkerPiece.SandbagsWired or MarkerPiece.Planters or MarkerPiece.Lamp or MarkerPiece.CrossSign or MarkerPiece.Flag or MarkerPiece.FlagCut or MarkerPiece.FlagBlocked or MarkerPiece.Lantern => true,
             _ => false,
         };
 
@@ -110,12 +115,6 @@ public sealed record MarkerGround(int Zone, float Left, float Right, float DoorX
                 break;
             case MarkerPiece.Flag or MarkerPiece.FlagCut or MarkerPiece.FlagBlocked:
                 Add(DoorX + sideGap + 8f, GroundY + 24f);
-                break;
-            case MarkerPiece.Keeper when Node:
-                Add(centerX + 36f, GroundY + 4f);
-                break;
-            case MarkerPiece.Keeper:
-                Add(DoorX + sideGap + 30f, GroundY + 26f);
                 break;
             case MarkerPiece.Lantern:
                 Add(centerX - 8f, GroundY + 2f);

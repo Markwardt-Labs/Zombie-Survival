@@ -33,9 +33,11 @@ public sealed class NpcBody : NpcState, IZombieQuarry
 
     private float deadAge;
 
-    private float downTimer;
-
     private float fleeLeft;
+
+    private float heading;
+
+    private float headingSeconds;
 
     private SurvivorStance stance;
 
@@ -68,9 +70,6 @@ public sealed class NpcBody : NpcState, IZombieQuarry
     /// <summary>Gets or sets whether the body was taken out of the world and must not be touched.</summary>
     public bool Retired { get; set; }
 
-    /// <summary>Gets whether the person lies knocked down and will get up again (<see cref="NpcSpec.Downs"/>).</summary>
-    public bool Down { get; private set; }
-
     /// <inheritdoc />
     public bool Targetable => !Dead && !Down && !Retired;
 
@@ -97,8 +96,8 @@ public sealed class NpcBody : NpcState, IZombieQuarry
         thinkTimer -= dt;
         if (Down)
         {
-            downTimer += dt;
-            if (downTimer >= SurvivorDefenseRules.DownSeconds)
+            DownFor += dt;
+            if (DownFor >= SurvivorDefenseRules.DownSeconds)
             {
                 Down = false;
                 Health = Spec.Profile.MaxHealth * SurvivorDefenseRules.RiseShare;
@@ -152,6 +151,11 @@ public sealed class NpcBody : NpcState, IZombieQuarry
             HealthFraction = Health / Spec.Profile.MaxHealth;
         }
 
+        if (stance != SurvivorStance.Flee)
+        {
+            heading = 0f;
+        }
+
         switch (stance)
         {
             case SurvivorStance.Flee:
@@ -197,7 +201,7 @@ public sealed class NpcBody : NpcState, IZombieQuarry
         if (Spec.Downs)
         {
             Down = true;
-            downTimer = 0f;
+            DownFor = 0f;
             Clip = AnimClip.Die;
             Serial++;
             return false;
@@ -210,16 +214,25 @@ public sealed class NpcBody : NpcState, IZombieQuarry
         return true;
     }
 
-    /// <summary>Moves the post of a person who is calm at their old one, as a recruit's post changes with the hour.</summary>
+    /// <summary>Moves the post of a person who is calm at their old one, as a recruit's post changes with the hour. One who was posted to another zone, such as to an outpost, goes there whatever they were doing.</summary>
     public void Rehome(NpcSpec spec)
     {
-        if (Engaged || Dead || spec.Home == Spec.Home)
+        bool moved = spec.Zone != Spec.Zone;
+        if (Dead || (!moved && (Engaged || spec.Home == Spec.Home)))
         {
             return;
         }
 
         Spec = spec;
         Position = spec.Home;
+        if (moved)
+        {
+            Zone = spec.Zone;
+            Engaged = false;
+            Clip = AnimClip.Idle;
+            stance = SurvivorStance.Calm;
+            zombieTarget = null;
+        }
     }
 
     /// <summary>Puts the person back at their post at full health, as when nobody has been near for a while.</summary>
@@ -297,12 +310,9 @@ public sealed class NpcBody : NpcState, IZombieQuarry
 
     private void Flee(float dt)
     {
-        float away = Position.X >= threatX ? 1f : -1f;
-        if (Math.Abs(Position.X - threatX) < 4f)
-        {
-            away = FacingRight ? 1f : -1f;
-        }
-
+        float away = SurvivorDefenseRules.FleeHeading(heading, headingSeconds, Position.X, threatX, FacingRight);
+        headingSeconds = away == heading ? headingSeconds + dt : 0f;
+        heading = away;
         Vector2 before = Position;
         Slide(new Vector2(away * SurvivorDefenseRules.FleeSpeed * dt, 0f));
         Face(away);

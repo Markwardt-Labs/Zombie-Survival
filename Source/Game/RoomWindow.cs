@@ -32,10 +32,16 @@ public sealed partial class RoomWindow : Node2D
 
     private float daylight = -1f;
 
-    public RoomWindow(ZoneInfo zone, WindowInfo info)
+    private readonly WindowDressing dressing;
+
+    private readonly WindowSill sill;
+
+    public RoomWindow(ZoneInfo zone, WindowInfo info, BuildingType building = BuildingType.Manor, int ruin = 0)
     {
         this.zone = zone;
         this.info = info;
+        RoomSection? section = zone.Sections.FirstOrDefault(s => s.Row == 0 && info.Position >= s.X0 && info.Position <= s.X1);
+        (dressing, sill) = WindowDressingRules.Choose(building, section?.Type ?? zone.RoomType, zone.District, ruin, info);
         opening = Opening(zone, info);
 
         // Windows are part of the wall: behind every prop and person, in front of the wall and floor paint.
@@ -64,6 +70,9 @@ public sealed partial class RoomWindow : Node2D
 
     /// <summary>Gets the glass area in room coordinates.</summary>
     public Rect2 Glass => opening;
+
+    /// <summary>Gets what hangs in or across the window.</summary>
+    public WindowDressing Dressing => dressing;
 
     /// <summary>Returns where the glass of a window is in the room.</summary>
     public static Rect2 Opening(ZoneInfo zone, WindowInfo info)
@@ -190,7 +199,6 @@ public sealed partial class RoomWindow : Node2D
 
     private void PaintOverlay(DrawLayer layer)
     {
-        SeededRandom random = SeededRandom.From(info.Seed, 8);
         Rect2 o = opening;
         bool vertical = info.Side is GateSide.West or GateSide.East;
         Color frame = new(0.3f, 0.26f, 0.22f);
@@ -243,17 +251,12 @@ public sealed partial class RoomWindow : Node2D
             }
         }
 
-        else if (!vertical && info.Side == GateSide.North && info.Kind is WindowKind.Medium or WindowKind.Tall && random.Chance(0.6f))
+        // Bars already close a window, so nothing hangs across them.
+        if (!info.Barred)
         {
-            Color curtain = new Color[] { new(0.55f, 0.2f, 0.22f), new(0.3f, 0.4f, 0.55f), new(0.5f, 0.45f, 0.3f), new(0.35f, 0.5f, 0.38f) }[random.Int(0, 4)];
-            for (int side = 0; side < 2; side++)
-            {
-                float x = side == 0 ? o.Position.X - 2f : o.End.X - 5f;
-                layer.DrawRect(new Rect2(x, o.Position.Y - 2f, 7f, o.Size.Y * 0.85f), curtain);
-                layer.DrawRect(new Rect2(x + 2f, o.Position.Y - 2f, 1f, o.Size.Y * 0.85f), curtain.Darkened(0.3f));
-            }
-
-            layer.DrawRect(new Rect2(o.Position.X - 4f, o.Position.Y - 4f, o.Size.X + 8f, 2f), new Color(0.7f, 0.55f, 0.2f));
+            SeededRandom hung = SeededRandom.From(info.Seed, 9804);
+            PaintDressing(layer, hung);
+            PaintSill(layer, hung);
         }
     }
 }

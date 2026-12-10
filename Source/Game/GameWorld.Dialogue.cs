@@ -193,10 +193,19 @@ public partial class GameWorld
             }
         }
 
-        foreach (CrewActor crew in crewActors.Values.Where(c => c.Zone == zone.Id))
+        return CrewInteraction(position, crewActors.Values.Where(c => c.Zone == zone.Id));
+    }
+
+    // The people of the base working in the open (the yard, the roof, an outpost post) are open ground targets. Party members are not: they follow at the player's side and would take every prompt.
+    private Interaction? OpenCrewInteraction(ZoneInfo zone, Vector2 position)
+        => zone.IsRoom ? null : CrewInteraction(position, crewActors.Values.Where(c => c.Zone == zone.Id));
+
+    private Interaction? CrewInteraction(Vector2 position, IEnumerable<CrewActor> crews)
+    {
+        foreach (CrewActor crew in crews)
         {
             Vector2 spot = crew.FigureSpot;
-            if (!NpcDead(NpcKeys.Of(NpcKind.Crew, crew.MemberId)) && Survivors.Find(crew.MemberId) is { } member && Math.Abs(spot.X - position.X) <= 34f && Math.Abs(spot.Y - position.Y) <= 22f)
+            if (!NpcDead(NpcKeys.Of(NpcKind.Crew, crew.MemberId)) && !NpcDown(NpcKeys.Of(NpcKind.Crew, crew.MemberId)) && Survivors.Find(crew.MemberId) is { } member && Math.Abs(spot.X - position.X) <= 34f && Math.Abs(spot.Y - position.Y) <= 22f)
             {
                 CrewActor figure = crew;
                 return new Interaction { Prompt = $"E  Talk to {member.Name}", Primary = () => StartTalk(SpeakerOf(member, false), spot, figure), Icon = ActionIcon.Talk, Anchor = ActionAnchor.Person(spot) };

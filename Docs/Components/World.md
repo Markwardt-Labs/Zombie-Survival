@@ -149,6 +149,12 @@ Supply routes show a pile of rubble and planks on the road at a blocked outpost 
 
 `ZoneView.RoomLights` plans a floor's lights (`RoomLights`) and traces (`RoomTraces`) from each room's seed when the view is built. Both are view only: every peer gets the same ones, nothing can be searched, taken or walked into and the generation of the city does not depend on them. A fortified home or the base counts as lived in.
 
+## Walls, floors and windows by use
+
+`ZoneView.Fittings` plans two more view only layers for every building but the manor when the view is built; neither touches generation, saves or collision. `RoomFittings` (stream `(section seed, 9801)`) puts fittings on the back wall of each back row room by the kind of building, the room and the district (family photos and radiators at home, eye charts in clinics, drawings and pegs in schools, wanted boards at the police, tool boards in garages, a chain hoist in warehouses, a cross in churches and so on), and in ruined buildings cracks, holes to the laths, peeling paper and leaks. A fitting only takes wall that no window, door, stairs, wall lamp, hung decoration or standing furniture covers (damage may run behind furniture). `RoomFloorMarks` (stream `(section seed, 9802)`) draws flat marks: mats inside street doors, drains, bay lines, oil, a church or hotel runner, flour, sawdust, a queue line, and cracks, puddles and rubble with ruin. Art is `FittingArt` (one cached picture per kind and look) and `FloorMarkArt` (drawn onto the floor layer, no pictures).
+
+`WindowDressingRules` (streams `(window seed, 9803 and 9804)`) dresses each window of a back wall (`RoomWindow`): curtains, drapes, half curtains, slat and roller blinds, wire guards, industrial and leaded panes, and boards, tape, broken glass or a hung sheet, which grow commoner with ruin; some sills hold a plant, bottles, books, a frame, jars or a can. Barred and stained windows keep their own look.
+
 ## Signs of people and days
 
 Wall pieces that the furniture standing in front of them would hide are drawn at the nearest clear place of the wall, within the room and clear of windows, gates, stairs and other decor (`WallDecorRules.Offsets`); only the picture and its light move, the saved prop keeps its place.

@@ -14,4 +14,21 @@ public static class PlaceWares
             .Where(i => i.Length > 0)
             .Distinct()
             .Take(Shown)];
+
+    /// <summary>Returns a bit for each good on the counter that every deal selling it is used up for the day, from how often each deal key was made today.</summary>
+    public static int SoldOut(SpecialService service, Func<string, int> usedToday)
+    {
+        IReadOnlyList<string> goods = ItemsOf(service);
+        int mask = 0;
+        for (int i = 0; i < goods.Count; i++)
+        {
+            List<PlaceOffer> deals = PlaceOffers.Stock(service).Where(o => o.Give == goods[i]).ToList();
+            if (deals.Count > 0 && deals.All(o => usedToday(o.Key) >= o.Cap))
+            {
+                mask |= 1 << i;
+            }
+        }
+
+        return mask;
+    }
 }

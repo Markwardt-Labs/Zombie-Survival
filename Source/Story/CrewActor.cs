@@ -25,9 +25,10 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
 
     private bool stanceRight;
 
-    public CrewActor(GameWorld world, SurvivorMember member, int zone, Vector2 position, RoutineActivity activity = RoutineActivity.Chatting)
+    public CrewActor(GameWorld world, SurvivorMember member, int zone, Vector2 position, RoutineActivity activity = RoutineActivity.Chatting, bool keeper = false)
     {
         Activity = activity;
+        Keeper = keeper;
         Trade = member.Trade;
         this.world = world;
         MemberId = member.Id;
@@ -41,7 +42,7 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
         request = new RequestDisplay(world, this, member.Id);
         SurvivorLook look = world.WorkLook(member);
         Loyal = world.Requests.Bonus(member.Id) > 0f;
-        sprite.ShowSurvivor(look, WeaponOf(activity, world.BaseHour, member.Specialist));
+        sprite.ShowSurvivor(look, keeper ? WeaponStyle.Rifle : WeaponOf(activity, world.BaseHour, member.Specialist));
         sprite.Face(member.Id % 2 == 0);
         sprite.Step(member.Id * 0.29f);
         actionTimer = 4f + (member.Id % 7);
@@ -51,6 +52,9 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
         DressSocial(member);
         DressWork(member);
     }
+
+    /// <summary>Gets whether the figure is the keeper standing watch at an outpost.</summary>
+    public bool Keeper { get; }
 
     /// <inheritdoc />
     public Vector2 FigureOffset => sprite.Position;
@@ -114,9 +118,10 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
         }
 
         sprite.Step(dt);
-        if (link.Follow(dt))
+        bool driven = link.Follow(dt);
+        HideTool(link.Dead || link.Down);
+        if (driven)
         {
-            HideTool(link.Dead);
             request.Hide(link.Dead);
             return;
         }

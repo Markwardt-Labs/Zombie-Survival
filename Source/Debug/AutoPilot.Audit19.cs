@@ -531,7 +531,8 @@ public partial class AutoPilot
         world.DebugClearZone(street);
         world.DebugTeleport(street, gate + new Vector2(-40f, 20f));
         await Wait(1.4);
-        Vector2 front = gate + new Vector2(0f, -60f);
+        // The pennants, torn flags and rags of the base front hang high on the facade, well over the gate.
+        Vector2 front = gate + new Vector2(0f, -140f);
         await Audit19Case(world, "escalation_tier", () => front, new Vector2(120f, 80f), async () =>
         {
             world.DebugStatus(s => s with { Tier = 5 });

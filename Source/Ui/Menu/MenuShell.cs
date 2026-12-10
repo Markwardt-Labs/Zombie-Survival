@@ -530,7 +530,7 @@ public sealed partial class MenuShell : Control
 
         // A little room on the right so values and buttons do not sit against the scroll bar.
         MarginContainer inset = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        inset.AddThemeConstantOverride("margin_right", 8);
+        inset.AddThemeConstantOverride("margin_right", (int)MenuMetrics.PageInset);
         inset.AddChild(content);
         scroll.AddChild(inset);
         holder.AddChild(scroll);

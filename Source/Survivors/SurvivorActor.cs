@@ -25,11 +25,17 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
 
     private float downTimer;
 
+    private DownedSigns? signs;
+
     private float deadAge;
 
     private float calmSeconds;
 
     private float stuckTime;
+
+    private float heading;
+
+    private float headingSeconds;
 
     private SurvivorDiscovery discovery;
 
@@ -89,6 +95,9 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
     /// <summary>Gets whether a specialist lies knocked down.</summary>
     public bool Down { get; private set; }
 
+    /// <summary>Gets the seconds a knocked down specialist has lain, the same on every machine.</summary>
+    public float DownedFor => Down ? downTimer : 0f;
+
     /// <summary>Gets whether the figure was taken out of the world and must not be touched.</summary>
     public bool Retired { get; private set; }
 
@@ -129,6 +138,28 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
         {
             UpdatePuppet(dt);
         }
+
+        UpdateDowned(dt);
+    }
+
+    // Poses a knocked down specialist for the time they have lain. The host counts the seconds; a puppet runs its own count between snapshots.
+    private void UpdateDowned(float dt)
+    {
+        if (!Down)
+        {
+            signs?.Show(false, 0f, sprite.FacingRight, SurvivorDefenseRules.DownSeconds);
+            return;
+        }
+
+        if (IsPuppet)
+        {
+            downTimer += dt;
+        }
+
+        signs ??= DownedSigns.Under(this);
+        signs.Show(true, downTimer, sprite.FacingRight, SurvivorDefenseRules.DownSeconds);
+        (int up, int breath) = PartyRules.DownPosture(downTimer, SurvivorDefenseRules.DownSeconds);
+        sprite.Sprawl(up, breath);
     }
 
     /// <summary>Turns the figure toward a point beside them.</summary>
@@ -202,6 +233,11 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
             Health = Math.Min(SurvivorDefenseRules.MaxHealth, Health + SurvivorDefenseRules.Regen(calmSeconds, dt));
         }
 
+        if (Stance != SurvivorStance.Flee)
+        {
+            heading = 0f;
+        }
+
         switch (Stance)
         {
             case SurvivorStance.Flee:
@@ -246,11 +282,16 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
     }
 
     /// <summary>Sets the snapshot state on a puppet.</summary>
-    public void ApplySnapshot(Vector2 position, AnimClip clip, bool faceRight, float healthFraction, bool down)
+    public void ApplySnapshot(Vector2 position, AnimClip clip, bool faceRight, float healthFraction, bool down, float downSeconds)
     {
         if (Dead)
         {
             return;
+        }
+
+        if (down && (!Down || Math.Abs(downTimer - downSeconds) > 1.5f))
+        {
+            downTimer = downSeconds;
         }
 
         puppetTarget = position;
@@ -355,12 +396,9 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
 
     private void Flee(float dt)
     {
-        float away = Position.X >= threatX ? 1f : -1f;
-        if (Math.Abs(Position.X - threatX) < 4f)
-        {
-            away = sprite.FacingRight ? 1f : -1f;
-        }
-
+        float away = SurvivorDefenseRules.FleeHeading(heading, headingSeconds, Position.X, threatX, sprite.FacingRight);
+        headingSeconds = away == heading ? headingSeconds + dt : 0f;
+        heading = away;
         Vector2 before = Position;
         Slide(new Vector2(away * SurvivorDefenseRules.FleeSpeed * dt, 0f));
         Face(away);

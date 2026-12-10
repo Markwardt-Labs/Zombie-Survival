@@ -23,6 +23,12 @@ public class NpcState
     /// <summary>Gets or sets whether the person is away from their post or in a fight, so the figure follows this state instead of idling.</summary>
     public bool Engaged { get; set; }
 
+    /// <summary>Gets or sets whether the person lies knocked down and will get up again.</summary>
+    public bool Down { get; set; }
+
+    /// <summary>Gets or sets the seconds a knocked down person has lain.</summary>
+    public float DownFor { get; set; }
+
     /// <summary>Gets or sets whether the person is dead; the body lies.</summary>
     public bool Dead { get; set; }
 }

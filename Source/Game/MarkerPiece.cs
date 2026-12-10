@@ -54,9 +54,6 @@ public enum MarkerPiece
     /// <summary>A red flag of an outpost on a blocked route.</summary>
     FlagBlocked,
 
-    /// <summary>The keeper standing by the flag of a manned outpost.</summary>
-    Keeper,
-
     /// <summary>A small lit sign by the door of a source building that is connected to the network.</summary>
     SourceSign,
 

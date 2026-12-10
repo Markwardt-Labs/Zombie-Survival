@@ -138,6 +138,7 @@ public partial class GameWorld
             writer.Write(actor.FacingRight);
             writer.Write((byte)Math.Clamp((int)(actor.Health / SurvivorDefenseRules.MaxHealth * 255f), 0, 255));
             writer.Write(actor.Down);
+            writer.Write((byte)Math.Clamp((int)actor.DownedFor, 0, 255));
         }
 
         return stream.ToArray();
@@ -156,9 +157,10 @@ public partial class GameWorld
             bool right = reader.ReadBoolean();
             float health = reader.ReadByte() / 255f;
             bool down = reader.ReadBoolean();
+            float downSeconds = reader.ReadByte();
             if (survivorActors.TryGetValue(id, out SurvivorActor? actor) && actor.IsPuppet)
             {
-                actor.ApplySnapshot(position, clip, right, health, down);
+                actor.ApplySnapshot(position, clip, right, health, down, downSeconds);
             }
         }
     }

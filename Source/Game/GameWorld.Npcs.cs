@@ -66,6 +66,10 @@ public partial class GameWorld : INpcWorld
     public bool NpcDead(int key)
         => Survivors.HasFallen(key) || NpcStateOf(key) is { Dead: true };
 
+    /// <summary>Returns whether a person lies knocked down for a while, so they cannot be talked to.</summary>
+    public bool NpcDown(int key)
+        => NpcStateOf(key) is { Down: true };
+
     /// <summary>Returns how much fighting strength the friends of a person add: players, party members, survivors and other people close to the place, each counting less the farther they stand (host only).</summary>
     public float AllyPower(int zone, Vector2 at, int exceptKey)
     {
@@ -330,14 +334,11 @@ public partial class GameWorld : INpcWorld
             }
         }
 
-        if (Campaign.Base >= 0)
+        ZoneInfo info = City.Zones[zone];
+        foreach (SurvivorMember member in CrewWanted(info))
         {
-            ZoneInfo info = City.Zones[zone];
-            foreach (SurvivorMember member in CrewWanted(info))
-            {
-                RoutineActivity activity = RoutineOf(member, lighting.Cycle.Hour);
-                yield return new NpcSpec(NpcKeys.Of(NpcKind.Crew, member.Id), NpcKind.Crew, zone, CrewSpot(info, member, activity), NpcRules.ProfileOf(NpcKind.Crew, member.Trade), member.Id, false, member.Specialist != null);
-            }
+            RoutineActivity activity = RoutineOf(member, lighting.Cycle.Hour);
+            yield return new NpcSpec(NpcKeys.Of(NpcKind.Crew, member.Id), NpcKind.Crew, zone, CrewSpot(info, member, activity), NpcRules.ProfileOf(NpcKind.Crew, member.Trade), member.Id, false, member.Specialist != null);
         }
     }
 
@@ -389,6 +390,8 @@ public partial class GameWorld : INpcWorld
             writer.Write((byte)Math.Clamp((int)(body.HealthFraction * 255f), 0, 255));
             writer.Write(body.Dead);
             writer.Write(body.Engaged);
+            writer.Write(body.Down);
+            writer.Write((byte)Math.Clamp((int)body.DownFor, 0, 255));
         }
 
         return stream.ToArray();
@@ -414,6 +417,8 @@ public partial class GameWorld : INpcWorld
             };
             state.Dead = reader.ReadBoolean();
             state.Engaged = reader.ReadBoolean();
+            state.Down = reader.ReadBoolean();
+            state.DownFor = reader.ReadByte();
             next[state.Key] = state;
         }
 

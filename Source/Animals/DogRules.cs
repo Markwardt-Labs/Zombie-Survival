@@ -145,6 +145,14 @@ public static class DogRules
     public static int Defense(int guards, bool kennel)
         => Defense(guards) * (kennel ? 2 : 1);
 
+    /// <summary>Returns the lying frame of a hurt dog after some seconds: first flat and panting, then licking the wound, then its head and chest propped up with the tail beating before it stands. Each has two frames.</summary>
+    public static int DownFrame(float downSeconds)
+    {
+        int stage = PartyRules.DownStage(PartyRules.DownCourse(downSeconds, DownSeconds));
+        float period = stage == 1 ? 0.6f : PartyRules.DownBreath(PartyRules.DownCourse(downSeconds, DownSeconds));
+        return (stage * 2) + (downSeconds % period < period / 2f ? 0 : 1);
+    }
+
     /// <summary>Returns whether a dog may bark now: not while the cooldown runs, and never when hungry, put down or running from a fight.</summary>
     public static bool MayBark(float cooldownLeft, bool hungry, bool down, bool fleeing)
         => cooldownLeft <= 0f && !hungry && !down && !fleeing;

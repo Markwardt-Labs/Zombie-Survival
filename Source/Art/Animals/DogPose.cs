@@ -12,6 +12,9 @@ public readonly record struct DogPose
     /// <summary>Gets whether the dog lies on its side.</summary>
     public bool Lie { get; init; }
 
+    /// <summary>Gets what a lying dog does: 0 lies flat, 1 turns its head back to lick its flank, 2 holds its head and chest up.</summary>
+    public int Rest { get; init; }
+
     /// <summary>Gets whether the mouth is open.</summary>
     public bool Mouth { get; init; }
 

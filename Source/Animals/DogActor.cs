@@ -35,6 +35,10 @@ public sealed partial class DogActor : Node2D
 
     private float eatLeft;
 
+    private float downTimer;
+
+    private DownedSigns? signs;
+
     public DogActor(GameWorld world, int id, DogBreed breed, string dogName, bool puppet, bool wild)
     {
         this.world = world;
@@ -90,6 +94,9 @@ public sealed partial class DogActor : Node2D
     /// <summary>Gets whether the dog lies hurt.</summary>
     public bool Down { get; private set; }
 
+    /// <summary>Gets the seconds a hurt dog has lain, the same on every machine.</summary>
+    public float DownedFor => Down ? downTimer : 0f;
+
     /// <summary>Gets or sets whether the dog is hungry and so will not fight or warn.</summary>
     public bool Hungry { get; set; }
 
@@ -142,12 +149,36 @@ public sealed partial class DogActor : Node2D
         }
 
         body.SelfModulate = FigureLift.At(GlobalPosition);
+        UpdateDowned(dt);
         Show(dt);
     }
 
-    /// <summary>Sets what a puppet shows from a snapshot of the host.</summary>
-    public void ApplySnapshot(Vector2 position, int zone, DogClip newClip, bool right, float health, int flags)
+    // The pool under a hurt dog, spreading as it lies. The host counts the seconds; a puppet runs its own count between snapshots.
+    private void UpdateDowned(float dt)
     {
+        if (!Down)
+        {
+            signs?.Show(false, 0f, faceRight, DogRules.DownSeconds);
+            return;
+        }
+
+        if (IsPuppet)
+        {
+            downTimer += dt;
+        }
+
+        signs ??= DownedSigns.Under(this, true);
+        signs.Show(true, downTimer, faceRight, DogRules.DownSeconds);
+    }
+
+    /// <summary>Sets what a puppet shows from a snapshot of the host.</summary>
+    public void ApplySnapshot(Vector2 position, int zone, DogClip newClip, bool right, float health, int flags, float downSeconds)
+    {
+        if ((flags & 16) != 0 && (!Down || Math.Abs(downTimer - downSeconds) > 1.5f))
+        {
+            downTimer = downSeconds;
+        }
+
         if (Zone != zone)
         {
             Zone = zone;
@@ -257,7 +288,7 @@ public sealed partial class DogActor : Node2D
                 break;
             case DogClip.Down:
                 list = frames.Down;
-                frame = 0;
+                frame = DogRules.DownFrame(downTimer);
                 break;
             default:
                 list = frames.Idle;

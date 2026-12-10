@@ -315,6 +315,7 @@ public sealed partial class ActorSprite : Node2D
 
         Frame = frame;
         bool shown = clip is not (AnimClip.Die or AnimClip.Rise);
+        ShowBandOn(shown);
         body.Texture = list[frame];
         if (woundStage > 0 && (shown != woundsShown || FacingRight != woundsRight || list[frame] != woundFrame))
         {

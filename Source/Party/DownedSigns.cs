@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>What shows of a downed party member's wait: the blood spreading under them, an arm waved for help while they still can, and the rag they bind round the wound before they push themselves up.</summary>
+/// <summary>What shows of the wait of someone knocked down (a party member, a specialist, or a dog with only the pool): the blood spreading under them, an arm waved for help while they still can, and the rag they bind round the wound before they push themselves up. The wait of anyone is read as the same course, scaled to how long theirs takes.</summary>
 public sealed partial class DownedSigns : Node2D
 {
     private readonly BloodPool pool = new();
@@ -15,6 +15,19 @@ public sealed partial class DownedSigns : Node2D
 
     private float facing = 1f;
 
+    /// <summary>Gets or sets whether only the pool shows, as under a dog, which has no arm to wave and binds nothing.</summary>
+    public bool PoolOnly { get; init; }
+
+    /// <summary>Adds signs and their pool to a node, the pool under everything else the node draws.</summary>
+    public static DownedSigns Under(Node2D parent, bool poolOnly = false)
+    {
+        DownedSigns signs = new() { PoolOnly = poolOnly };
+        parent.AddChild(signs);
+        parent.AddChild(signs.Pool);
+        parent.MoveChild(signs.Pool, 0);
+        return signs;
+    }
+
     /// <summary>Gets the pool, drawn under the figure.</summary>
     public Node2D Pool => pool;
 
@@ -27,12 +40,13 @@ public sealed partial class DownedSigns : Node2D
     /// <summary>Gets how high the waving arm is, zero while it is down.</summary>
     public int Wave => wave;
 
-    /// <summary>Shows the signs for the seconds a member has lain, or nothing.</summary>
-    public void Show(bool lying, float seconds, bool facingRight)
+    /// <summary>Shows the signs for the seconds someone has lain of the seconds they lie in all, or nothing.</summary>
+    public void Show(bool lying, float seconds, bool facingRight, float total)
     {
-        int stage = lying ? PartyRules.DownStage(seconds) : -1;
-        float spread = lying ? MathF.Round(PartyRules.DownPool(seconds) * 12f) / 12f : 0f;
-        int arm = lying ? PartyRules.DownWave(seconds) : 0;
+        float course = PartyRules.DownCourse(seconds, total);
+        int stage = lying ? PartyRules.DownStage(course) : -1;
+        float spread = lying ? MathF.Round(PartyRules.DownPool(course) * 12f) / 12f : 0f;
+        int arm = lying && !PoolOnly ? PartyRules.DownWave(course) : 0;
         int sway = arm > 0 ? (int)MathF.Round(MathF.Sin(seconds * 9f) * 3f) : 0;
         float side = facingRight ? 1f : -1f;
         pool.Set(spread, side);
@@ -45,14 +59,14 @@ public sealed partial class DownedSigns : Node2D
         wave = arm;
         swing = sway;
         facing = side;
-        bound = stage >= 1;
+        bound = stage >= 1 && !PoolOnly;
         up = stage >= 2 ? 1 : 0;
         QueueRedraw();
     }
 
     public override void _Draw()
     {
-        if (Stage < 0)
+        if (Stage < 0 || PoolOnly)
         {
             return;
         }

@@ -14,6 +14,9 @@ public partial class GameWorld
 
     private bool profileDirty;
 
+    // What of the client's own state the host was last told, as a signature, so only a change is sent again.
+    private int personalSent;
+
     private float sneakCheck;
 
     private float sneakTime;
@@ -109,11 +112,18 @@ public partial class GameWorld
         }
 
         profileTimer -= dt;
-        if (!IsHost && profileDirty && profileTimer <= 0f)
+        if (!IsHost && built && Local != null && profileTimer <= 0f)
         {
             profileTimer = 3f;
-            profileDirty = false;
-            RpcId(1, nameof(RpcProfile), JsonSerializer.Serialize(new ProfileData { Skills = Skills.ToData(), Notes = Journal.ToData(), Heard = Rumors.ToData(), Locations = Locations.ToData() }));
+            DiscoveryData found = Discoveries.ToData();
+            // Sickness runs down every frame, so it only counts as changed in steps of five seconds.
+            int personal = HashCode.Combine(found.Flags.Count, found.Items.Count, Barter.Total, (int)MathF.Ceiling(Illness.SickLeft / 5f));
+            if (profileDirty || personal != personalSent)
+            {
+                personalSent = personal;
+                profileDirty = false;
+                RpcId(1, nameof(RpcProfile), JsonSerializer.Serialize(new ProfileData { Skills = Skills.ToData(), Notes = Journal.ToData(), Heard = Rumors.ToData(), Locations = Locations.ToData(), Sick = Illness.SickLeft, Barter = Barter.ToData(), Discovery = found }));
+            }
         }
     }
 
@@ -212,6 +222,11 @@ public partial class GameWorld
         remoteNotes[peer] = data.Notes;
         remoteHeard[peer] = data.Heard;
         BookOf(peer).Merge(data.Locations);
+        if (Players.TryGetValue(peer, out PlayerActor? player))
+        {
+            // Only their machine knows these, so the kept profile takes them as they arrive and every save reads them from there.
+            savedPlayers[player.DisplayName] = (savedPlayers.GetValueOrDefault(player.DisplayName) ?? new PlayerSave()) with { Sick = data.Sick, Barter = data.Barter, Discovery = data.Discovery };
+        }
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -232,5 +247,11 @@ public partial class GameWorld
         public List<HeardRumor> Heard { get; init; } = [];
 
         public LocationData? Locations { get; init; }
+
+        public float Sick { get; init; }
+
+        public BarterData? Barter { get; init; }
+
+        public DiscoveryData? Discovery { get; init; }
     }
 }

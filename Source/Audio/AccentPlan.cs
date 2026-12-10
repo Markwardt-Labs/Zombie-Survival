@@ -15,6 +15,9 @@ public static class AccentPlan
     /// <summary>The most seconds between two accents.</summary>
     public static readonly float AccentMax = 38f;
 
+    /// <summary>The loudness of a sound that comes from a thing, right beside it.</summary>
+    public static readonly float ThingVolume = 0.75f;
+
     /// <summary>Returns the footstep sound for the ground of a place: grass in yards and the suburbs, wood in rooms, metal on roofs and in the subway, water in the sewers and concrete elsewhere.</summary>
     public static string Step(ZoneKind kind, AccessType access, District district, RoomType? room = null, WorldEventKind weather = WorldEventKind.None)
         => Surface(kind, weather, StepGround(kind, access, district, room));

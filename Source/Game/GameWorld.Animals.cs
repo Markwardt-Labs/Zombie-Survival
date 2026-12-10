@@ -530,6 +530,7 @@ public partial class GameWorld
             writer.Write(dog.FacingRight);
             writer.Write((byte)Math.Clamp((int)(dog.Health / DogRules.MaxHealth * 255f), 0, 255));
             writer.Write((byte)dog.Flags());
+            writer.Write((byte)Math.Clamp((int)dog.DownedFor, 0, 255));
         }
 
         return stream.ToArray();
@@ -550,6 +551,7 @@ public partial class GameWorld
             bool right = reader.ReadBoolean();
             float health = reader.ReadByte() / 255f * DogRules.MaxHealth;
             int flags = reader.ReadByte();
+            float downSeconds = reader.ReadByte();
             if (zone < 0 || zone >= City.Zones.Count || Dogs.Find(id) is not { } member)
             {
                 continue;
@@ -566,7 +568,7 @@ public partial class GameWorld
 
             actor.OwnerName = member.Owner;
             actor.AtBase = member.AtBase;
-            actor.ApplySnapshot(position, zone, clip, right, health, flags);
+            actor.ApplySnapshot(position, zone, clip, right, health, flags, downSeconds);
         }
 
         foreach (int id in dogActors.Keys.Where(id => !seen.Contains(id)).ToList())

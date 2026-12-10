@@ -10,6 +10,7 @@ public sealed partial class ZoneView
         AddChild(Entities);
         PlanRoomLights();
         IReadOnlyDictionary<int, Vector2> hung = WallDecorRules.Offsets(Zone);
+        PlanRoomDressing(hung);
         foreach (PlacedProp prop in Zone.Props)
         {
             Texture2D texture = ArtLibrary.Prop(prop.Def, prop.Seed);
@@ -61,7 +62,7 @@ public sealed partial class ZoneView
         AddPlaceStations();
         foreach (WindowInfo info in Zone.Windows)
         {
-            RoomWindow window = new(Zone, info);
+            RoomWindow window = RoomBuilding() is { } building ? new(Zone, info, building.Type, building.Ruin) : new(Zone, info);
             roomWindows.Add(window);
             AddChild(window);
             Vector2 at = WindowPoint(Zone, info);
@@ -229,6 +230,7 @@ public sealed partial class ZoneView
             layer.DrawRect(new Rect2(threshold.Position.X, threshold.End.Y - 1, 18, 1), new Color(0.2f, 0.13f, 0.08f, 0.7f));
         }
 
+        PaintRoomDressing(layer);
         foreach (RoomTrace trace in roomTraces)
         {
             (Texture2D texture, Vector2 corner) = RoomTraceArt.Get(trace);

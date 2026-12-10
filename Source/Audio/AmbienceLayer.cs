@@ -38,4 +38,16 @@ public enum AmbienceLayer
 
     /// <summary>The low groaning of a crowd of the dead heard from a way off outdoors; it swells with how many are within a few hundred pixels.</summary>
     Murmur,
+
+    /// <summary>The still air of a big room: a church, a theater, a library, a school or a bank.</summary>
+    HallAir,
+
+    /// <summary>The draught and the ticking sheets of a warehouse or a garage.</summary>
+    Works,
+
+    /// <summary>The thin draught in the ducts of a clinic, a pharmacy or a police station.</summary>
+    Ward,
+
+    /// <summary>The roar of falling water in the great sewers.</summary>
+    Cistern,
 }

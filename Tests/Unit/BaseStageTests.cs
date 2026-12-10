@@ -96,10 +96,10 @@ public class BaseStageTests(Node testScene) : TestClass(testScene)
     [Test]
     public void OutpostMarkersFollowTheFlagAndSourcesShowOnlyWhenConnected()
     {
-        BaseMarkerPlan.ForOutpost(false, OutpostFlag.Cut).ShouldBe([MarkerPiece.FlagCut, MarkerPiece.Keeper]);
+        BaseMarkerPlan.ForOutpost(false, OutpostFlag.Cut).ShouldBe([MarkerPiece.FlagCut]);
         BaseMarkerPlan.ForOutpost(true, OutpostFlag.Blocked).ShouldBe([MarkerPiece.Lantern, MarkerPiece.FlagBlocked]);
         BaseMarkerPlan.ForOutpost(false, OutpostFlag.Empty).ShouldBe([MarkerPiece.Flag]);
-        BaseMarkerPlan.ForOutpost(false, OutpostFlag.Linked).ShouldBe([MarkerPiece.Flag, MarkerPiece.Keeper]);
+        BaseMarkerPlan.ForOutpost(false, OutpostFlag.Linked).ShouldBe([MarkerPiece.Flag]);
         BaseMarkerPlan.ForSource(false).ShouldBe([MarkerPiece.SourceSign]);
         BaseMarkerPlan.ForSource(true).ShouldBe([MarkerPiece.SourceSign, MarkerPiece.SourceBanner]);
     }

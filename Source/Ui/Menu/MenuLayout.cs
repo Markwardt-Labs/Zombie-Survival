@@ -59,7 +59,10 @@ public static class MenuMetrics
     /// <summary>The width of a scroll bar, which a list inside a scroll area needs on top of its content.</summary>
     public static readonly float ScrollBarWidth = 6f;
 
-    /// <summary>Returns a wanted width, lowered to the page width inside the menu less the room of a scroll bar, so a list that fills the page still has its bar on screen.</summary>
+    /// <summary>The room left on the right of a page the menu scrolls, so values and buttons do not sit against the scroll bar.</summary>
+    public static readonly float PageInset = 8f;
+
+    /// <summary>Returns a wanted width, lowered to the page width inside the menu less the inset and the room of a scroll bar, so a list that fills the page still has its bar on screen and never scrolls sideways.</summary>
     public static float Fit(float wanted)
-        => PageWidth > 0f ? Math.Min(wanted, Math.Max(40f, PageWidth - ScrollBarWidth)) : wanted;
+        => PageWidth > 0f ? Math.Min(wanted, Math.Max(40f, PageWidth - ScrollBarWidth - PageInset)) : wanted;
 }

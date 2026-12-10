@@ -18,6 +18,10 @@ public sealed partial class TrapVisual : Node2D
 
     private float rattleLeft;
 
+    private float rearmLeft;
+
+    private int slack;
+
     /// <summary>Creates the sprite for a trap.</summary>
     public TrapVisual(TrapState trap)
     {
@@ -28,11 +32,15 @@ public sealed partial class TrapVisual : Node2D
         shown = TrapArt.Spent(trap);
         sprite.Texture = TrapArt.Get(trap.Kind, shown);
         rattles = trap.Rattles;
+        rearmLeft = trap.Kind == TrapKind.Tripwire ? trap.Timer : 0f;
         AddChild(sprite);
     }
 
     /// <summary>Gets whether the cans of a tripwire are swinging now.</summary>
     public bool Rattling => rattleLeft > 0f;
+
+    /// <summary>Gets how slack a struck tripwire still hangs while it cannot go off again: 2 with the wire on the ground, 1 as it draws tight, 0 when it is ready.</summary>
+    public int Slack => slack;
 
     public override void _Process(double delta)
     {
@@ -52,6 +60,19 @@ public sealed partial class TrapVisual : Node2D
         {
             rattles = trap.Rattles;
             rattleLeft = RattleSeconds;
+            rearmLeft = TrapRules.TripwireRearm;
+        }
+
+        // Every machine counts the wait itself from the blow, since only the host's trap timer runs.
+        rearmLeft = Math.Max(0f, rearmLeft - (float)delta);
+        int hang = SlackOf(rearmLeft);
+        if (hang != slack)
+        {
+            slack = hang;
+            if (trap.Kind == TrapKind.Tripwire && rattleLeft <= 0f)
+            {
+                sprite.Texture = slack == 0 ? TrapArt.Get(trap.Kind, false) : TrapArt.Slack(slack);
+            }
         }
 
         if (trap.Kind == TrapKind.Tripwire && rattleLeft > 0f)
@@ -59,9 +80,13 @@ public sealed partial class TrapVisual : Node2D
             // The cans are thrown about and settle: two swung pictures in turn, hopping less and less.
             rattleLeft -= (float)delta;
             bool left = (int)(age * 14f) % 2 == 0;
-            sprite.Texture = rattleLeft > 0f ? TrapArt.Rattle(left) : TrapArt.Get(trap.Kind, false);
+            sprite.Texture = rattleLeft > 0f ? TrapArt.Rattle(left) : slack == 0 ? TrapArt.Get(trap.Kind, false) : TrapArt.Slack(slack);
             float hop = MathF.Abs(MathF.Sin(age * 22f)) * 3f * Math.Max(0f, rattleLeft / RattleSeconds);
             sprite.Position = new Vector2(0f, rattleLeft > 0f ? -MathF.Round(hop) : 0f);
         }
     }
+
+    /// <summary>Returns how slack a tripwire hangs with some seconds of its wait left.</summary>
+    public static int SlackOf(float left)
+        => left <= 0f ? 0 : left > TrapRules.TripwireRearm * 0.4f ? 2 : 1;
 }

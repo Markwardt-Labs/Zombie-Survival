@@ -29,7 +29,7 @@ public static class BaseMarkerPlan
     public static List<MarkerPiece> ForOutpost(bool node)
         => node ? [MarkerPiece.Lantern, MarkerPiece.Flag] : [MarkerPiece.Flag];
 
-    /// <summary>Returns the pieces of an outpost from how it reads: a green flag when linked, amber when cut off, red when blocked, grey when empty, and the keeper while it is manned.</summary>
+    /// <summary>Returns the pieces of an outpost from how it reads: a green flag when linked, amber when cut off, red when blocked, grey when empty. The keeper is a figure of their own (<see cref="CrewActor"/>) at <see cref="MarkerGround.KeeperSpot"/>.</summary>
     public static List<MarkerPiece> ForOutpost(bool node, OutpostFlag flag)
     {
         List<MarkerPiece> pieces = node ? [MarkerPiece.Lantern] : [];
@@ -39,11 +39,6 @@ public static class BaseMarkerPlan
             OutpostFlag.Blocked => MarkerPiece.FlagBlocked,
             _ => MarkerPiece.Flag,
         });
-        if (flag is OutpostFlag.Linked or OutpostFlag.Cut)
-        {
-            pieces.Add(MarkerPiece.Keeper);
-        }
-
         return pieces;
     }
 

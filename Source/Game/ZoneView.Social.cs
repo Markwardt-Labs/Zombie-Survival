@@ -35,6 +35,7 @@ public sealed partial class ZoneView
         }
 
         RefreshCampaignLook();
+        RefreshStations();
         if (Zone.Kind == ZoneKind.Street)
         {
             RefreshCamps();
@@ -144,14 +145,21 @@ public sealed partial class ZoneView
         ClearStanding();
         MarkerFrame frame = FrameOf(campaign.Base);
         float y = Math.Max(frame.RoofY + 20f, frame.DoorTopY - 44f);
-        float x = frame.DoorX - 36f;
+        List<(int Faction, Texture2D Strip)> strings = [];
         foreach ((int faction, int rank) in new[] { (0, traders), (1, wardens), (2, ashen) })
         {
             if (SocialVisualRules.Pennants(rank) > 0)
             {
-                Texture2D strip = SocialArt.Texture(SocialArt.Pennants(faction, SocialVisualRules.Pennants(rank)));
-                AddStanding(strip, new Vector2(x + (faction * 26f), y + (faction * 3f)));
+                strings.Add((faction, SocialArt.Texture(SocialArt.Pennants(faction, SocialVisualRules.Pennants(rank)))));
             }
+        }
+
+        // The strings hang end to end, centered over the door however many there are and however long.
+        float x = frame.DoorX - (strings.Sum(s => s.Strip.GetWidth()) / 2f);
+        foreach ((int faction, Texture2D strip) in strings)
+        {
+            AddStanding(strip, new Vector2(x, y + (faction * 3f)));
+            x += strip.GetWidth();
         }
 
         if (hasBeacon && beacon != BeaconPhase.Idle)

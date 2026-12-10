@@ -428,7 +428,7 @@ public partial class GameWorld
         }
 
         ItemDef def = stack.Def;
-        if (TryUseTradeItem(def, slot) || TryUseCombatItem(def, slot) || TryUseForageItem(def, slot) || TryUseFieldItem(def, slot) || TryUseFourthItem(def, slot))
+        if (TryUseTradeItem(def, slot) || TryUseCombatItem(def, slot) || TryUseForageItem(def, slot) || TryUseGardenItem(def, slot) || TryUseSignalItem(def) || TryUseFieldItem(def, slot) || TryUseFourthItem(def, slot))
         {
             return;
         }
@@ -580,9 +580,8 @@ public partial class GameWorld
     /// <summary>Moves items from the local bag into the manor stash.</summary>
     public void ManorDeposit(string id, int count)
     {
-        int have = Local.Bag.CountOf(id);
-        int moved = Math.Min(have, count);
-        if (moved <= 0 || !Local.Bag.Remove(id, moved))
+        int moved = Math.Min(Local.Bag.CountStorable(id), count);
+        if (moved <= 0 || !Local.Bag.RemoveStorable(id, moved))
         {
             return;
         }

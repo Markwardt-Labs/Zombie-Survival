@@ -21,14 +21,18 @@ public class KeptThingsTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void TheMedalCaseFindsAWallInTheManor()
+    public void TheMedalCaseAndTheReadoutsFindAWallInTheManorHoweverBuiltUp()
     {
         foreach (int seed in seeds)
         {
             CityMap city = TestCities.Get(seed);
-            foreach (IEnumerable<string> projects in new[] { [], BaseProjects.All.Take(6).Select(p => p.Id) })
+            foreach (IEnumerable<string> projects in new[] { [], BaseProjects.All.Take(6).Select(p => p.Id), BaseProjects.All.Select(p => p.Id) })
             {
-                BaseLayoutPlan.ForCity(city, city.Manor.BuildingId, projects, seed).Spots.ShouldContain(s => s.Prop == BaseProp.MedalCase, $"seed {seed}");
+                BaseLayout layout = BaseLayoutPlan.ForCity(city, city.Manor.BuildingId, projects, seed, null, BaseDayLook.None, 12, Enum.GetValues<Specialist>());
+                foreach (BaseProp prop in new[] { BaseProp.MedalCase, BaseProp.TallyWall, BaseProp.PinBoard })
+                {
+                    layout.Spots.ShouldContain(s => s.Prop == prop, $"seed {seed} {prop}");
+                }
             }
         }
     }

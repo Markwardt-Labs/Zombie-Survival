@@ -95,19 +95,29 @@ public sealed class Inventory
     public int CountOf(string id)
         => Slots.Where(s => s != null && s.Id == id).Sum(s => s!.Count);
 
+    /// <summary>Counts the items of an id that storage can take. Storage keeps only how many it holds, so worn gear and part used lamps stay in the bag, or they would come out as new.</summary>
+    public int CountStorable(string id)
+        => Slots.Where(s => s != null && s.Id == id && IsStorable(s)).Sum(s => s!.Count);
+
     /// <summary>Removes up to the requested number of items; returns true only if all were removed.</summary>
     public bool Remove(string id, int count)
-    {
-        if (CountOf(id) < count)
-        {
-            return false;
-        }
+        => CountOf(id) >= count && TakeFromEnd(id, count, _ => true);
 
+    /// <summary>Removes items that storage can take, see <see cref="CountStorable"/>; returns true only if all were removed.</summary>
+    public bool RemoveStorable(string id, int count)
+        => CountStorable(id) >= count && TakeFromEnd(id, count, IsStorable);
+
+    // Armor with no condition at all is from a save before it wore, and counts as new, as when it is put on.
+    private static bool IsStorable(ItemStack stack)
+        => stack.Def.Durability <= 0 || stack.Durability >= stack.Def.Durability || (stack.Durability <= 0 && ArmorRules.IsWearable(stack.Id));
+
+    private bool TakeFromEnd(string id, int count, Func<ItemStack, bool> allowed)
+    {
         int left = count;
         for (int i = Slots.Length - 1; i >= 0 && left > 0; i--)
         {
             ItemStack? stack = Slots[i];
-            if (stack != null && stack.Id == id)
+            if (stack != null && stack.Id == id && allowed(stack))
             {
                 int taken = Math.Min(left, stack.Count);
                 left -= taken;

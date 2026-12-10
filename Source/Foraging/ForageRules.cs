@@ -143,6 +143,21 @@ public static class ForageRules
             found.Add((other, random.Int(1, 3)));
         }
 
+        // An old bed has gone to seed: now and then there is some to take home and sow.
+        GardenCrop crop = kind switch
+        {
+            PlantKind.Pumpkins => GardenCrop.Pumpkin,
+            PlantKind.Tomatoes => GardenCrop.Tomato,
+            PlantKind.Sweetcorn => GardenCrop.Sweetcorn,
+            PlantKind.Onions => GardenCrop.Onion,
+            PlantKind.Herbs => GardenCrop.Herbs,
+            _ => GardenCrop.None,
+        };
+        if (crop != GardenCrop.None && random.Chance(0.4f))
+        {
+            found.Add((GardenRules.SeedOf(crop), random.Int(1, 3)));
+        }
+
         return found;
     }
 

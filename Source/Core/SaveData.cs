@@ -84,6 +84,12 @@ public sealed record SaveData
     /// <summary>Gets the plants picked, wrecks stripped, rain barrels and snares of the foraging places.</summary>
     public ForageData Forage { get; init; } = new();
 
+    /// <summary>Gets the planter boxes and their crops.</summary>
+    public GardenData Garden { get; init; } = new();
+
+    /// <summary>Gets when the supply plane flies again and a flare it has yet to answer.</summary>
+    public SignalData Signal { get; init; } = new();
+
     /// <summary>Gets the traps, campfires, event sites and strays lying in the world.</summary>
     public LyingData Lying { get; init; } = new();
 

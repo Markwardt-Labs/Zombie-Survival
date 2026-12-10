@@ -166,10 +166,21 @@ public partial class GameHud
         foreach (string id in world.Local.Bag.Slots.Where(s => s != null && !s.Def.IsWeapon).Select(s => s!.Id).Distinct())
         {
             string itemId = id;
-            HBoxContainer line = ItemLine(id, world.Local.Bag.CountOf(id));
+            int storable = world.Local.Bag.CountStorable(id);
+            if (storable == 0)
+            {
+                continue;
+            }
+
+            HBoxContainer line = ItemLine(id, storable);
             line.AddChild(UiKit.Button("Give", () => world.ManorDeposit(itemId, 1), 44, 20));
             line.AddChild(UiKit.Button("All", () => world.ManorDeposit(itemId, 99), 34, 20));
             pack.AddChild(line);
+        }
+
+        if (world.Local.Bag.Slots.Any(s => s != null && !s.Def.IsWeapon && world.Local.Bag.CountStorable(s.Id) < world.Local.Bag.CountOf(s.Id)))
+        {
+            pack.AddChild(UiKit.Label("Worn gear and used lamps stay with you", 11, UiKit.Muted));
         }
 
         row.AddChild(pack);

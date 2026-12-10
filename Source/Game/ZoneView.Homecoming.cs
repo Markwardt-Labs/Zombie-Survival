@@ -223,7 +223,7 @@ public sealed partial class ZoneView
             foreach (bool toLeft in new[] { !left, left })
             {
                 float x = MathF.Round(building.DoorX + ((toLeft ? -1f : 1f) * ((building.DoorWidth / 2f) + reach)));
-                if (x > 20f && x < Zone.Width - 20f && !Zone.StreetProps.Any(p => Math.Abs(p.Position.X - x) < 26f && Math.Abs(p.Position.Y - y) < 22f) && !Zone.Gates.Any(g => g.Side == GateSide.North && Math.Abs(g.Position - x) < 30f))
+                if (x > 20f && x < Zone.Width - 20f && !Zone.StreetProps.Any(p => (Math.Abs(p.Position.X - x) < 26f && Math.Abs(p.Position.Y - y) < 22f) || HidesAt(p, x, y)) && !Zone.Gates.Any(g => g.Side == GateSide.North && Math.Abs(g.Position - x) < 30f))
                 {
                     return new Vector2(x, y);
                 }
@@ -231,5 +231,12 @@ public sealed partial class ZoneView
         }
 
         return null;
+    }
+
+    // A tall thing standing nearer the road, such as a tree or a van, would be drawn over the person.
+    private static bool HidesAt(StreetProp prop, float x, float y)
+    {
+        StreetPropDef def = StreetPropCatalog.Get(prop.Id);
+        return prop.Position.Y > y && prop.Position.Y - def.Height < y - 12f && Math.Abs(prop.Position.X - x) < (def.Width / 2f) + 8f;
     }
 }

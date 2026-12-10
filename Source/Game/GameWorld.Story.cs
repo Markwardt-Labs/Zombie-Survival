@@ -282,12 +282,13 @@ public partial class GameWorld
         }
 
         crewActors.Clear();
+        Dictionary<int, Vector2> spots = CrewSpots(zone, wanted, routineHour);
         foreach (SurvivorMember member in wanted)
         {
             // A keeper stands watch at the outpost whatever the hour, so there is always someone to be seen and talked to there.
             bool keeper = KeepsOutpost(member);
             RoutineActivity activity = keeper ? RoutineActivity.Guarding : RoutineOf(member, routineHour);
-            CrewActor actor = new(this, member, zone.Id, CrewSpot(zone, member, activity), activity, keeper);
+            CrewActor actor = new(this, member, zone.Id, spots[member.Id], activity, keeper);
             crewActors[member.Id] = actor;
             EntityParent(zone.Id).AddChild(actor);
             if (!keeper && CrewStation(zone, member, activity) is { } home)
@@ -364,7 +365,7 @@ public partial class GameWorld
                     Vector2 spot = SocialStanceRules.FriendSpot(first.Position, second.MemberId);
                     if (!stances.ContainsKey(second.MemberId) && zone.NearestStandable(spot, 20f) is { } stand)
                     {
-                        second.Position = new Vector2(MathF.Round(stand.X), MathF.Round(stand.Y));
+                        MoveCrew(zone, second, stand);
                     }
 
                     stances[first.MemberId] = (CrewMood.Friendly, second.Position.X);
@@ -375,7 +376,7 @@ public partial class GameWorld
                     Vector2 spot = SocialStanceRules.RivalSpot(second.Position, first.Position);
                     if (spot != second.Position && zone.NearestStandable(spot, 20f) is { } stand && Math.Abs(stand.X - first.Position.X) >= SocialStanceRules.RivalGap * 0.8f)
                     {
-                        second.Position = new Vector2(MathF.Round(stand.X), MathF.Round(stand.Y));
+                        MoveCrew(zone, second, stand);
                     }
 
                     stances.TryAdd(first.MemberId, (CrewMood.Cold, second.Position.X));
@@ -402,6 +403,14 @@ public partial class GameWorld
                 actor.SetStance(CrewMood.Plain, actor.Position.X);
             }
         }
+    }
+
+    // Friends and rivals shift where they stand, but never into somebody else.
+    private void MoveCrew(ZoneInfo zone, CrewActor actor, Vector2 to)
+    {
+        List<Vector2> others = [.. crewActors.Values.Where(c => c != actor).Select(c => c.Position)];
+        Vector2 spot = BaseCrewRules.Apart(new Vector2(MathF.Round(to.X), MathF.Round(to.Y)), others, at => zone.CanStand(at));
+        actor.Position = spot;
     }
 
     // The room a survivor is in at an hour: nobody while they sleep, otherwise the room of what they are doing, shifted by who they are so the base does not crowd one room.
@@ -444,6 +453,24 @@ public partial class GameWorld
         IReadOnlyList<BaseProp> stations = BaseStages.StationsFor(activity, member.Role, member.Trade, member.Specialist);
         BaseSpot? spot = BaseSpots.Where(s => stations.Contains(s.Prop) && s.Info.Stand == BaseStand.Floor && !City.Zones[s.Zone].IsRoom).OrderBy(s => stations.ToList().IndexOf(s.Prop)).Cast<BaseSpot?>().FirstOrDefault();
         return spot?.Zone ?? -1;
+    }
+
+    // Where each of the crew of a zone stands, none on top of another. Every machine has the same roster, so all agree.
+    private Dictionary<int, Vector2> CrewSpots(ZoneInfo zone, IReadOnlyList<SurvivorMember> wanted, float hour)
+    {
+        Dictionary<int, Vector2> spots = [];
+        List<Vector2> taken = [];
+        foreach (SurvivorMember member in wanted)
+        {
+            bool keeper = KeepsOutpost(member);
+            RoutineActivity activity = keeper ? RoutineActivity.Guarding : RoutineOf(member, hour);
+            CrewPose pose = keeper ? CrewPose.Watch : BaseCrewRules.PoseOf(activity, hour, member.Specialist);
+            Vector2 spot = BaseCrewRules.Apart(CrewSpot(zone, member, activity), taken, at => zone.CanStand(at), BaseCrewRules.RoomOf(pose));
+            spots[member.Id] = spot;
+            taken.Add(spot);
+        }
+
+        return spots;
     }
 
     private Vector2 CrewSpot(ZoneInfo zone, SurvivorMember member, RoutineActivity activity)

@@ -66,7 +66,7 @@ public partial class GameWorld
         => Local.Bag.CountOf("workgloves") > 0 || Local.Bag.CountOf("cloth") > 0;
 
     private Interaction? NatureInteraction(ZoneInfo zone, Vector2 position)
-        => StrayInteraction(zone, position) ?? SnareInteraction(zone, position) ?? ForageInteraction(zone, position);
+        => StrayInteraction(zone, position) ?? SnareInteraction(zone, position) ?? PlanterInteraction(zone, position) ?? ForageInteraction(zone, position);
 
     private Interaction? ForageInteraction(ZoneInfo zone, Vector2 position)
     {

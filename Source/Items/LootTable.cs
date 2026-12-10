@@ -79,7 +79,7 @@ public static partial class LootTable
     }
 
     private static (string Id, float Weight)[] Table(ContainerKind kind)
-        => Shifted(Shifted(InPlace(InPlace(InPlace(InPlace(InPlace(InPlace(InPlace(InPlace(Swapped(Swapped([.. BaseTable(kind), .. ItemCatalogCombat.Loot(kind), .. ItemCatalogForage.Loot(kind)], ItemCatalogExpanded.Swaps(kind)), ItemCatalogField.Swaps(kind)), ItemCatalogFourth.Swaps(kind)), ItemCatalogFifth.Swaps(kind)), ItemCatalogSixth.Swaps(kind)), ItemCatalogSeventh.Swaps(kind)), ItemCatalogNinth.Swaps(kind)), ItemCatalogTenth.Swaps(kind)), ItemCatalogEleventh.Swaps(kind)), ItemCatalogTwelfth.Swaps(kind)), ItemCatalogSixth.Shifts(kind)), ItemCatalogSeventh.Shifts(kind));
+        => Shifted(Shifted(InPlace(InPlace(InPlace(InPlace(InPlace(InPlace(InPlace(InPlace(Swapped(Swapped([.. BaseTable(kind), .. ItemCatalogCombat.Loot(kind), .. ItemCatalogForage.Loot(kind), .. ItemCatalogGarden.Loot(kind), .. ItemCatalogSignal.Loot(kind)], ItemCatalogExpanded.Swaps(kind)), ItemCatalogField.Swaps(kind)), ItemCatalogFourth.Swaps(kind)), ItemCatalogFifth.Swaps(kind)), ItemCatalogSixth.Swaps(kind)), ItemCatalogSeventh.Swaps(kind)), ItemCatalogNinth.Swaps(kind)), ItemCatalogTenth.Swaps(kind)), ItemCatalogEleventh.Swaps(kind)), ItemCatalogTwelfth.Swaps(kind)), ItemCatalogSixth.Shifts(kind)), ItemCatalogSeventh.Shifts(kind));
 
     /// <summary>Adds the new items of a table, each taking its weight from an older entry, so the total weight does not change.</summary>
     private static (string Id, float Weight)[] Swapped((string Id, float Weight)[] table, IReadOnlyList<(string Id, float Weight, string Takes)> swaps)

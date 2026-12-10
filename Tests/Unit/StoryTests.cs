@@ -365,6 +365,7 @@ public class StoryTests(Node testScene) : TestClass(testScene)
         EpilogueBuilder.FormatTime(45 * 60).ShouldBe("45 minutes");
         EpilogueBuilder.FormatTime(3600 + 300).ShouldBe("1 hour 5 minutes");
         EpilogueBuilder.FormatTime(2 * 3600).ShouldBe("2 hours 0 minutes");
+        EpilogueBuilder.FormatTime(3660).ShouldBe("1 hour 1 minute");
     }
 
     [Test]

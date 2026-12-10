@@ -74,6 +74,8 @@ public partial class GameWorld
             Dogs = Dogs.ToData(),
             Pets = Pets.ToData(),
             Forage = Forage.ToData(),
+            Garden = Garden.ToData(),
+            Signal = SignalToData(),
             Lying = LyingToData(),
             Dressing = DressingToData(),
             Corpses = CorpsesToSave(),
@@ -105,12 +107,16 @@ public partial class GameWorld
         }
 
         Campaign.Load(save.Campaign, City.Buildings.Count);
+        // Before anyone is put down where they were saved: a cleared away scene of the base must not count as in their way.
+        StowRoomScenes();
         Survivors.Load(save.Survivors);
         HostileCamps.Load(save.Hostiles);
         Elites.Load(save.Elites);
         Dogs.Load(save.Dogs);
         Pets.Load(save.Pets);
         Forage.Load(save.Forage);
+        Garden.Load(save.Garden, City.Zones.Count);
+        LoadSignal(save.Signal);
         LoadEvents(save.Events);
         Requests.Load(save.Requests);
         Contracts.Load(save.Contracts);

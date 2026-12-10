@@ -80,6 +80,19 @@ public partial class GameWorld
             BagChanged();
             Local.HandOver(item);
         }
+        else if (action == "abandon" && job is { Mechanic: ContractKind.Deliver, Ready: false } && (job.Holder == Local.DisplayName || (job.Holder.Length == 0 && !HasPeers)))
+        {
+            // The parcels were lent for the delivery, so what is left of them goes back with the job.
+            int back = Math.Min(Local.Bag.CountOf(job.Item), job.Count);
+            if (back > 0)
+            {
+                item = job.Item;
+                count = back;
+                Local.Bag.Remove(item, count);
+                BagChanged();
+                Local.HandOver(item);
+            }
+        }
 
         SendContractAction(action, id, item, count);
     }
@@ -405,6 +418,7 @@ public partial class GameWorld
         }
 
         job.Left = job.Total;
+        job.Holder = GetPlayer(peer)?.DisplayName ?? string.Empty;
         if (job.Mechanic == ContractKind.Deliver)
         {
             SendLoot(peer, [(job.Item, job.Count)]);

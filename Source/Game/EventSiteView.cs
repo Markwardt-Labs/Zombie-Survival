@@ -26,6 +26,10 @@ public sealed partial class EventSiteView : Node2D
             AddChild(new Sprite2D { Texture = ArtLibrary.Shadow(Math.Max(10, def.FootWidth)), Position = new Vector2(0, -2), ZIndex = -1, Modulate = new Color(1, 1, 1, 0.8f) });
             body = new Sprite2D { Texture = texture, Centered = false, Position = new Vector2(-(texture.GetWidth() / 2), -texture.GetHeight()), FlipH = site.Seed % 2 == 1 && site.Kind == EventSiteKind.Wreck };
             AddChild(body);
+            if (SignalRules.Falls(site.Kind, site.Seed))
+            {
+                AddChild(new DropVisual(site, body));
+            }
         }
 
         if (site.Kind is EventSiteKind.Crate or EventSiteKind.Signal)
@@ -53,6 +57,8 @@ public sealed partial class EventSiteView : Node2D
         clock += (float)delta;
         if (plume != null && IsInstanceValid(plume))
         {
+            // A crate in the air has not lit its marker yet.
+            plume.Visible = !shownOpened && !site.Falling;
             plume.Modulate = new Color(1f, 1f, 1f, 0.75f + (0.25f * MathF.Sin(clock * 3.1f)));
             plume.Position = plumeHome + new Vector2(MathF.Round(MathF.Sin(clock * 1.7f) * 1.5f), 0f);
         }

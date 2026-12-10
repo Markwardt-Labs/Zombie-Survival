@@ -65,8 +65,26 @@ public static class BaseLayoutPlan
 
     private static readonly float tightGap = 3f;
 
+    // How far out from the back wall nothing is stood below a readout.
+    private static readonly float readoutClearDepth = 20f;
+
     /// <summary>Lays out the stash and the props of the projects over the rooms and the outdoor space.</summary>
     public static BaseLayout Build(IReadOnlyList<BaseSpace> rooms, BaseSpace? outdoor, IEnumerable<string> projects, int seed, bool stash, BaseDayLook day = BaseDayLook.None, int capacity = 0, IReadOnlyCollection<Specialist>? specialists = null)
+    {
+        List<string> list = [.. projects];
+
+        // The readouts of a taken base are hung before the project props, which then leave the floor below them free: hung last, a built up base had no clear wall left for them. In a base too small for both, what was built comes first.
+        BaseLayout early = Lay(rooms, outdoor, list, seed, stash, day, capacity, specialists, true);
+        if (early.Skipped.Count == 0)
+        {
+            return early;
+        }
+
+        BaseLayout late = Lay(rooms, outdoor, list, seed, stash, day, capacity, specialists, false);
+        return late.Skipped.Count < early.Skipped.Count ? late : early;
+    }
+
+    private static BaseLayout Lay(IReadOnlyList<BaseSpace> rooms, BaseSpace? outdoor, IReadOnlyList<string> projects, int seed, bool stash, BaseDayLook day, int capacity, IReadOnlyCollection<Specialist>? specialists, bool readoutsFirst)
     {
         List<BaseSpot> spots = [];
         List<(string, BaseProp)> skipped = [];
@@ -77,6 +95,11 @@ public static class BaseLayoutPlan
         if (stash && rooms.Count > 0)
         {
             Place(string.Empty, new BaseSite(BaseProp.Stash, BaseArea.Mess), 0);
+        }
+
+        if (readoutsFirst)
+        {
+            HangReadouts();
         }
 
         foreach (BaseProject project in BaseProjects.All.Where(p => built.Contains(p.Id)))
@@ -115,23 +138,16 @@ public static class BaseLayoutPlan
             }
         }
 
-        // Two readouts hang on the walls of every base once it is taken, after the project props and their decor and before the dressing of the day, so they never move a prop and drop quietly when no wall is free: the slate with the chalk tally of the days and the kills, and the cork board of the notes read.
-        if (stash && rooms.Count > 0)
+        // Hung after everything built where that costs a project its place.
+        if (!readoutsFirst)
         {
-            Place("tally", new BaseSite(BaseProp.TallyWall, BaseArea.Barracks), 0, false);
-            Place("pins", new BaseSite(BaseProp.PinBoard, BaseArea.Mess), 0, false);
+            HangReadouts();
         }
 
         // What each specialist keeps at the base, in a fixed order so every machine places them alike.
         foreach (Specialist specialist in (specialists ?? []).Distinct().Order())
         {
             Place($"specialist:{specialist}", BaseCatalog.RigOf(specialist), 0, false);
-        }
-
-        // The medal case came later than the readouts and the rigs, so it takes whatever wall they left.
-        if (stash && rooms.Count > 0)
-        {
-            Place("medals", new BaseSite(BaseProp.MedalCase, BaseArea.Mess), 0, false);
         }
 
         // The dressing of the day goes last, so it never moves a project prop: a laid table, a grave marker with candles, bunting.
@@ -153,6 +169,22 @@ public static class BaseLayoutPlan
         }
 
         return new BaseLayout(spots, skipped);
+
+        // The chalk tally of the days and the kills, the cork board of the notes read and the medal case. They draw from their own place in the sequence, so the props after them keep theirs.
+        void HangReadouts()
+        {
+            if (!stash || rooms.Count == 0)
+            {
+                return;
+            }
+
+            int kept = index;
+            index = 10000;
+            Place("tally", new BaseSite(BaseProp.TallyWall, BaseArea.Barracks), 0, false);
+            Place("pins", new BaseSite(BaseProp.PinBoard, BaseArea.Mess), 0, false);
+            Place("medals", new BaseSite(BaseProp.MedalCase, BaseArea.Mess), 0, false);
+            index = kept;
+        }
 
         void Place(string project, BaseSite site, int copy, bool report = true)
         {
@@ -259,6 +291,11 @@ public static class BaseLayoutPlan
                     if (info.Stand == BaseStand.Wall || ridge)
                     {
                         walls[space.Zone].Add(new Vector2(foot.X - (info.Width / 2f) - 4f, foot.X + (info.Width / 2f) + 4f));
+                    }
+
+                    if (readout)
+                    {
+                        mine.Add(new Rect2(foot.X - (info.Width / 2f), ZoneInfo.FloorTop, info.Width, readoutClearDepth));
                     }
 
                     return true;

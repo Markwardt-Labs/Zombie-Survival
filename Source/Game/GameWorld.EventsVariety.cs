@@ -15,7 +15,6 @@ public partial class GameWorld
         AddSite(EventSiteKind.Crate, street, point.Value, "supply_crate", EventSite.AirdropSeed + variant);
         SpawnAround(street, point.Value, Difficulty.Zombies(ZombieRoster.Scale(spawnRandom.Int(2, 5), ZombieGroup, 7, district, Players.Count)), 70f, 220f, false);
         BroadcastSound("plane", street, around);
-        BroadcastSound("flare", street, point.Value);
         return true;
     }
 

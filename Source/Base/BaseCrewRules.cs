@@ -141,6 +141,15 @@ public enum CrewTool : byte
 
     /// <summary>A round stone set in the pouch of a slingshot.</summary>
     Stone = 35,
+
+    /// <summary>A tin watering can tipped over a planter box.</summary>
+    WateringCan = 36,
+
+    /// <summary>A pinch of seed over an open paper packet.</summary>
+    SeedPacket = 37,
+
+    /// <summary>A signal pistol held up over the head.</summary>
+    SignalPistol = 38,
 }
 
 /// <summary>The pure rules of what the crew of the base do with their hands: the pose and tool of each activity, the beat of a swing, the short patrol of a guard by day and the meal hours. Cosmetic only; derived from the routine and the clock, which every peer holds.</summary>
@@ -326,4 +335,48 @@ public static class BaseCrewRules
 
     /// <summary>The number of looks of the produce crate.</summary>
     public static readonly int YieldLooks = 4;
+
+    /// <summary>How far apart side by side two people of the crew stand.</summary>
+    public static readonly float RoomX = 17f;
+
+    /// <summary>How far apart in depth lets two people of the crew stand in line.</summary>
+    public static readonly float RoomY = 13f;
+
+    /// <summary>Returns how much room side by side the work of a pose needs: a guard walks a whole beat and a tool is swung to the side.</summary>
+    public static float RoomOf(CrewPose pose)
+        => pose switch
+        {
+            CrewPose.Patrol => (PatrolRange * 2f) + RoomX,
+            CrewPose.Stand or CrewPose.Eat => RoomX,
+            _ => RoomX * 1.6f,
+        };
+
+    /// <summary>Returns where a survivor stands who would like a spot: the spot itself when nobody is on it, else the nearest free place around it that can be stood on, so a large crew does not stand inside one another. A wider room side by side keeps whole beats of guards apart.</summary>
+    public static Vector2 Apart(Vector2 wanted, IReadOnlyList<Vector2> taken, Func<Vector2, bool> standable, float? roomX = null)
+    {
+        float room = roomX ?? RoomX;
+        bool Free(Vector2 at)
+            => taken.All(t => Math.Abs(t.X - at.X) >= room || Math.Abs(t.Y - at.Y) >= RoomY);
+
+        if (Free(wanted))
+        {
+            return wanted;
+        }
+
+        for (int ring = 1; ring <= 8; ring++)
+        {
+            float x = ring * room;
+            float between = (ring - 0.5f) * room;
+            foreach (Vector2 offset in new Vector2[] { new(x, 0f), new(-x, 0f), new(between, RoomY), new(-between, RoomY), new(between, -RoomY), new(-between, -RoomY) })
+            {
+                Vector2 at = wanted + offset;
+                if (Free(at) && standable(at))
+                {
+                    return at;
+                }
+            }
+        }
+
+        return wanted;
+    }
 }

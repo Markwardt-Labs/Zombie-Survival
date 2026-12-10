@@ -130,7 +130,7 @@ public static class FieldUseLook
 
     /// <summary>Returns whether a tool is held up and kept still instead of swung: a plate at the mouth, binoculars at the eyes, a map or note to read, a compass in the palm, a bottle, a syringe, a whistle, a flare or a rod.</summary>
     public static bool Raised(CrewTool tool)
-        => ToMouth(tool) || IsReload(tool) || tool is CrewTool.Binoculars or CrewTool.Paper or CrewTool.Compass or CrewTool.Syringe or CrewTool.Whistle or CrewTool.Flare or CrewTool.Rod;
+        => ToMouth(tool) || IsReload(tool) || tool is CrewTool.Binoculars or CrewTool.Paper or CrewTool.Compass or CrewTool.Syringe or CrewTool.Whistle or CrewTool.Flare or CrewTool.Rod or CrewTool.WateringCan or CrewTool.SignalPistol;
 
     /// <summary>Returns how high up the body a raised tool is held, as a share of the figure's height.</summary>
     public static float Height(CrewTool tool)
@@ -142,6 +142,8 @@ public static class FieldUseLook
             CrewTool.Whistle => 0.8f,
             CrewTool.Flare => 0.72f,
             CrewTool.Rod => 0.6f,
+            CrewTool.WateringCan => 0.46f,
+            CrewTool.SignalPistol => 1.08f,
             CrewTool.Syringe => 0.6f,
             CrewTool.Magazine or CrewTool.Cartridge or CrewTool.Shell or CrewTool.Quarrel or CrewTool.Arrow or CrewTool.Stone => 0.46f,
             CrewTool.Bottle or CrewTool.Tin or CrewTool.Snack or CrewTool.Pills => 0.58f,
@@ -156,6 +158,8 @@ public static class FieldUseLook
             CrewTool.Paper => 8f,
             CrewTool.Whistle => 3f,
             CrewTool.Rod => 9f,
+            CrewTool.WateringCan => 11f,
+            CrewTool.SignalPistol => 5f,
             CrewTool.Flare => 7f,
             CrewTool.Magazine or CrewTool.Cartridge or CrewTool.Shell or CrewTool.Stone => 9f,
             CrewTool.Quarrel => 10f,
@@ -185,7 +189,13 @@ public static class FieldUseLook
 
     /// <summary>Returns the tilt, in radians, of a bottle at a moment of the use: it is tipped toward the mouth as it rises; other tools stay upright.</summary>
     public static float Tilt(CrewTool tool, float clock)
-        => tool == CrewTool.Bottle ? MathF.Max(0f, MathF.Sin(clock * 3.2f)) * 0.9f : 0f;
+        => tool switch
+        {
+            CrewTool.Bottle => MathF.Max(0f, MathF.Sin(clock * 3.2f)) * 0.9f,
+            // A can tips forward and down, the other way from a bottle at the mouth.
+            CrewTool.WateringCan => -0.45f - (MathF.Sin(clock * 4f) * 0.1f),
+            _ => 0f,
+        };
 
     /// <summary>Returns the pose whose swing a tool that is not raised follows.</summary>
     public static CrewPose Swing(CrewTool tool)
@@ -194,6 +204,7 @@ public static class FieldUseLook
             CrewTool.Hammer or CrewTool.Wrench or CrewTool.Crowbar => CrewPose.Hammer,
             CrewTool.Bandage or CrewTool.Coil or CrewTool.Basket or CrewTool.Bucket => CrewPose.Dress,
             CrewTool.Shovel => CrewPose.Hoe,
+            CrewTool.SeedPacket => CrewPose.Dress,
             _ => CrewPose.Stir,
         };
 

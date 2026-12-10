@@ -126,7 +126,13 @@ public partial class GameWorld
         for (int i = eventSites.Count - 1; i >= 0; i--)
         {
             EventSite site = eventSites[i];
+            bool falling = site.Falling;
             site.Age += dt;
+            if (falling && !site.Falling && IsHost)
+            {
+                HostLandCrate(site);
+            }
+
             if (site.Age > EventSite.Lifetime)
             {
                 RemoveSite(site);

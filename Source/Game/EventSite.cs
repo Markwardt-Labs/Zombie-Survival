@@ -43,5 +43,8 @@ public sealed class EventSite
     public Node2D? View { get; set; }
 
     /// <summary>Gets whether a player can open this site.</summary>
-    public bool CanOpen => Kind is EventSiteKind.Crate or EventSiteKind.Cargo && !Opened;
+    public bool CanOpen => Kind is EventSiteKind.Crate or EventSiteKind.Cargo && !Opened && !Falling;
+
+    /// <summary>Gets whether the crate of the site is still on its way down from a plane.</summary>
+    public bool Falling => SignalRules.Falls(Kind, Seed) && Age < SignalRules.LandSeconds;
 }

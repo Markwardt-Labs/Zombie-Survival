@@ -5,6 +5,9 @@ public sealed class WelcomeData
 {
     public int Seed { get; init; }
 
+    /// <summary>Gets the name the joiner plays under, which differs from the one they asked for when someone playing has that one.</summary>
+    public string Name { get; init; } = string.Empty;
+
     public string Manor { get; init; } = string.Empty;
 
     public List<string> Searched { get; init; } = [];

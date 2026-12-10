@@ -31,7 +31,7 @@ Levels 1 to 10 at 0, 30, 80, 150, 240, 350, 480, 640, 830 and 1050 points, with 
 
 ## UI, saving and sync
 
-The HUD shows one tracker line for the first taken job, and the Journal has a Jobs tab with the level, title, perks and counters. `ContractData` is in `SaveData.Contracts` and the welcome message; changes broadcast with `RpcContracts`, and clients ask with `RpcContractAction` (accept, abandon, turnin, deliver, salvage). Escort positions stream over `RpcEscort`.
+The HUD shows one tracker line for the first taken job, and the Journal has a Jobs tab with the level, title, perks and counters. `ContractData` is in `SaveData.Contracts` and the welcome message; changes broadcast with `RpcContracts`, and clients ask with `RpcContractAction` (accept, abandon, turnin, deliver, salvage). Escort positions stream over `RpcEscort`. Giving up a delivery not yet made hands back what is left of its parcels, from the player who took it (`Contract.Holder`).
 
 `-- --auto=contracts` builds a base with a board and screenshots the panel, tracker and a hand in.
 

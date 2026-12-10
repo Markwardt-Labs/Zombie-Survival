@@ -24,6 +24,9 @@ public sealed class Contract
     /// <summary>Gets or sets the name of the survivor an escort walks.</summary>
     public string Person { get; set; } = string.Empty;
 
+    /// <summary>Gets or sets the name of the player who took the job, who was given its parcels.</summary>
+    public string Holder { get; set; } = string.Empty;
+
     /// <summary>Gets or sets the encoded look of the survivor an escort walks.</summary>
     public string Look { get; set; } = string.Empty;
 
@@ -73,6 +76,7 @@ public sealed class Contract
             Progress = Progress,
             Building = Building,
             Person = Person,
+            Holder = Holder,
             Look = Look,
             Spots = Spots.Select(s => s.Copy()).ToList(),
             Left = Left,

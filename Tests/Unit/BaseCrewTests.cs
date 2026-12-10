@@ -148,4 +148,20 @@ public class BaseCrewTests(Node testScene) : TestClass(testScene)
         BaseCatalog.SitesOf(BaseProjects.Handcar).Any(s => s.Prop == BaseProp.HandcarCradle).ShouldBeTrue();
         BasePropArt.Stages(BaseProp.Vehicle).ShouldBe(RideLookRules.ParkedCarStages);
     }
+
+    [Test]
+    public void ACrewSharingOneStationNeverStandsInsideOneAnother()
+    {
+        List<Vector2> taken = [];
+        Vector2 post = new(200f, 200f);
+        for (int i = 0; i < 12; i++)
+        {
+            Vector2 spot = BaseCrewRules.Apart(post, taken, _ => true);
+            taken.All(t => Math.Abs(t.X - spot.X) >= BaseCrewRules.RoomX || Math.Abs(t.Y - spot.Y) >= BaseCrewRules.RoomY).ShouldBeTrue($"person {i} at {spot}");
+            taken.Add(spot);
+        }
+
+        taken[0].ShouldBe(post);
+        BaseCrewRules.Apart(post, taken, _ => false).ShouldBe(post);
+    }
 }

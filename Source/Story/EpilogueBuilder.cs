@@ -61,7 +61,8 @@ public static class EpilogueBuilder
         int minutes = (int)(seconds / 60.0);
         int hours = minutes / 60;
         minutes %= 60;
-        return hours == 0 ? $"{minutes} minutes" : $"{hours} hour{(hours == 1 ? string.Empty : "s")} {minutes} minutes";
+        string rest = $"{minutes} minute{(minutes == 1 ? string.Empty : "s")}";
+        return hours == 0 ? rest : $"{hours} hour{(hours == 1 ? string.Empty : "s")} {rest}";
     }
 
     private static string Pick(EpilogueInput input, int salt, params string[] options)

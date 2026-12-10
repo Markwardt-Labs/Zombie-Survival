@@ -72,6 +72,9 @@ public static class BaseDetailArt
             CrewTool.Quarrel => new Vector2(6f, 2f),
             CrewTool.Arrow => new Vector2(9f, 2f),
             CrewTool.Stone => new Vector2(3f, 3f),
+            CrewTool.WateringCan => new Vector2(5f, 3f),
+            CrewTool.SeedPacket => new Vector2(4f, 3f),
+            CrewTool.SignalPistol => new Vector2(4f, 11f),
             _ => new Vector2(4f, 4f),
         };
 
@@ -311,6 +314,39 @@ public static class BaseDetailArt
                 c.Rect(1, 3, 3, 1, ironDark);
                 c.Rect(1, 1, 3, 2, new Color(1f, 0.82f, 0.3f));
                 c.Rect(2, 0, 1, 2, new Color(1f, 0.95f, 0.7f));
+                break;
+            case CrewTool.WateringCan:
+                c = new PixelCanvas(18, 13);
+                c.Rect(2, 4, 9, 8, ironDark);
+                c.Rect(3, 4, 3, 8, iron);
+                c.Rect(2, 4, 9, 1, new Color(0.82f, 0.85f, 0.9f));
+                c.Rect(2, 10, 9, 1, iron);
+                c.Line(3, 4, 5, 1, ironDark, 1);
+                c.Line(5, 1, 8, 1, ironDark, 1);
+                c.Line(8, 1, 10, 4, ironDark, 1);
+                c.Line(10, 9, 15, 5, ironDark, 2);
+                c.Line(10, 8, 15, 4, iron, 1);
+                c.Rect(15, 3, 2, 4, iron);
+                c.Rect(16, 3, 1, 4, new Color(0.82f, 0.85f, 0.9f));
+                break;
+            case CrewTool.SeedPacket:
+                c = new PixelCanvas(10, 10);
+                c.Rect(1, 1, 6, 7, new Color(0.86f, 0.77f, 0.56f));
+                c.Rect(1, 1, 6, 2, new Color(0.66f, 0.55f, 0.36f));
+                c.Rect(2, 4, 4, 2, new Color(0.42f, 0.62f, 0.28f));
+                c.Rect(7, 7, 1, 1, new Color(0.9f, 0.84f, 0.6f));
+                c.Rect(8, 8, 1, 1, new Color(0.9f, 0.84f, 0.6f));
+                c.Rect(6, 9, 1, 1, new Color(0.9f, 0.84f, 0.6f));
+                break;
+            case CrewTool.SignalPistol:
+                // Pointed at the sky, the arm below it.
+                c = new PixelCanvas(9, 15);
+                c.Rect(3, 1, 4, 9, new Color(0.88f, 0.42f, 0.12f));
+                c.Rect(3, 1, 1, 9, new Color(1f, 0.62f, 0.28f));
+                c.Rect(3, 0, 4, 2, iron);
+                c.Rect(2, 8, 5, 3, ironDark);
+                c.Rect(3, 10, 3, 3, new Color(0.86f, 0.66f, 0.52f));
+                c.Rect(2, 13, 3, 2, new Color(0.86f, 0.66f, 0.52f));
                 break;
             case CrewTool.Rod:
                 c = new PixelCanvas(16, 24);

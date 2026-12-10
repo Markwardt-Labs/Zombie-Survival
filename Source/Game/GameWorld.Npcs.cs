@@ -357,10 +357,11 @@ public partial class GameWorld : INpcWorld
         }
 
         ZoneInfo info = City.Zones[zone];
-        foreach (SurvivorMember member in CrewWanted(info))
+        List<SurvivorMember> crew = CrewWanted(info);
+        Dictionary<int, Vector2> spots = CrewSpots(info, crew, lighting.Cycle.Hour);
+        foreach (SurvivorMember member in crew)
         {
-            RoutineActivity activity = RoutineOf(member, lighting.Cycle.Hour);
-            yield return new NpcSpec(NpcKeys.Of(NpcKind.Crew, member.Id), NpcKind.Crew, zone, CrewSpot(info, member, activity), NpcRules.ProfileOf(NpcKind.Crew, member.Trade), member.Id, false, member.Specialist != null);
+            yield return new NpcSpec(NpcKeys.Of(NpcKind.Crew, member.Id), NpcKind.Crew, zone, spots[member.Id], NpcRules.ProfileOf(NpcKind.Crew, member.Trade), member.Id, false, member.Specialist != null);
         }
     }
 

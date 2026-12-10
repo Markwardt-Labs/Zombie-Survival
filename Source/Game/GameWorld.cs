@@ -132,6 +132,7 @@ public sealed partial class GameWorld : Node2D
             UpdateAnimals(dt);
             UpdatePets(dt);
             UpdateForaging(dt);
+            UpdateGarden(dt);
             UpdateDefenders(dt);
             UpdateWardens(dt);
             UpdateRanged(dt);
@@ -179,6 +180,8 @@ public sealed partial class GameWorld : Node2D
                 HostNpcTick(dt);
                 HostAnimalTick(dt);
                 HostForageTick(dt);
+                HostGardenTick(dt);
+                HostSignalTick(dt);
             }
         }
 

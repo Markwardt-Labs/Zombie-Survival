@@ -47,7 +47,7 @@ public partial class GameWorld
         }
 
         dropped.Add(view.Zone.Id);
-        List<Node> kept = [.. view.Entities.GetChildren().Where(n => n is ZombieActor or FootprintTrail or BurstEffect or ForageNode or LostPack)];
+        List<Node> kept = [.. view.Entities.GetChildren().Where(n => n is ZombieActor or FootprintTrail or BurstEffect or ForageNode or PlanterNode or LostPack)];
         foreach (Node node in kept)
         {
             view.Entities.RemoveChild(node);

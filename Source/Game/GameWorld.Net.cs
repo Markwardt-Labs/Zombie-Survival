@@ -91,10 +91,21 @@ public partial class GameWorld
             SaveGame();
         }
 
-        Multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
+        GoOffline(Multiplayer);
         Boot? boot = GetParent() as Boot;
         boot?.ShowMenu(message);
         QueueFree();
+    }
+
+    /// <summary>Closes a hosted game or a connection and goes offline. Replacing the peer alone keeps the port taken and leaves the others waiting for a timeout.</summary>
+    public static void GoOffline(MultiplayerApi multiplayer)
+    {
+        if (multiplayer.MultiplayerPeer is ENetMultiplayerPeer open)
+        {
+            open.Close();
+        }
+
+        multiplayer.MultiplayerPeer = new OfflineMultiplayerPeer();
     }
 
     private void TickNetwork(float dt)
@@ -328,6 +339,7 @@ public partial class GameWorld
 
     private void HostJoin(int peer, string name, string look)
     {
+        name = PlayerNames.Unique(name, Players.Values.Where(p => p.PeerId != peer).Select(p => p.DisplayName));
         PlayerSave? saved = savedPlayers.GetValueOrDefault(name);
         // A name this game already knows keeps the character it had here.
         string shown = saved?.Look ?? look;
@@ -342,6 +354,7 @@ public partial class GameWorld
         WelcomeData welcome = new()
         {
             Seed = Seed,
+            Name = name,
             Manor = Manor.Serialize(),
             Searched = searchedSet.ToList(),
             Doors = doors.ToDictionary(d => d.Key, d => d.Value.ToSave()),
@@ -458,12 +471,18 @@ public partial class GameWorld
 
         Phase = (DirectorPhase)welcome.Phase;
         lighting.Cycle.Set(welcome.Hour);
+        if (welcome.Name.Length > 0)
+        {
+            hostGivenName = welcome.Name;
+        }
+
         if (welcome.Player != null)
         {
-            savedPlayers[session.PlayerName] = welcome.Player;
+            savedPlayers[LocalName] = welcome.Player;
             bedrollLeft = welcome.Player.BedrollWait;
         }
 
+        StowRoomScenes();
         AddLocalPlayer();
         LoadGround(welcome.Ground);
         foreach (string[] entry in welcome.Roster)

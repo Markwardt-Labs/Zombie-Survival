@@ -12,6 +12,11 @@ public partial class GameWorld
 
     private float syncInventoryTimer;
 
+    // The host gives a joiner another name when someone playing already has theirs.
+    private string? hostGivenName;
+
+    private string LocalName => hostGivenName ?? session.PlayerName;
+
     private bool inventoryDirty;
 
     private static readonly float respawnDelay = 1.5f;
@@ -35,15 +40,15 @@ public partial class GameWorld
     private void AddLocalPlayer()
     {
         int peer = Multiplayer.GetUniqueId();
-        PlayerSave? saved = savedPlayers.GetValueOrDefault(session.PlayerName);
+        PlayerSave? saved = savedPlayers.GetValueOrDefault(LocalName);
         SurvivorLook look = saved?.Look is { } kept ? SurvivorLook.Decode(kept) : session.Look;
-        Local = new PlayerActor(this, peer, session.PlayerName, look, true) { Zone = City.StartZone };
+        Local = new PlayerActor(this, peer, LocalName, look, true) { Zone = City.StartZone };
         Players[peer] = Local;
-        peerNames[peer] = session.PlayerName;
+        peerNames[peer] = LocalName;
         List<ItemStack> unfitted = ApplyPlayerSave(saved);
         if (IsHost)
         {
-            HostClaimTraps(peer, session.PlayerName);
+            HostClaimTraps(peer, LocalName);
             RestoreBedroll(peer, saved);
         }
 
@@ -185,6 +190,25 @@ public partial class GameWorld
         };
     }
 
+    // Taken the moment of death, so quitting or dropping the connection before respawning does not get round it.
+    private void LoseHalfBag()
+    {
+        List<(string Id, ItemKind Kind)> lost = [];
+        foreach (string id in Local.Bag.Slots.Where(s => s != null && !s.Def.IsWeapon).Select(s => s!.Id).Distinct().ToList())
+        {
+            int count = Local.Bag.CountOf(id);
+            Local.Bag.Remove(id, count / 2);
+            if (count >= 2)
+            {
+                lost.Add((id, ItemCatalog.Get(id).Kind));
+            }
+        }
+
+        // Where they fell the pack lies spilled.
+        LeaveLostPack(Local.Zone, Local.Position, LostPackRules.Of(lost));
+        BagChanged();
+    }
+
     /// <summary>Returns whether the glare of the braziers hides a player from a zombie.</summary>
     public bool Floodlit(PlayerActor player, ZombieActor zombie)
         => (Manor.Upgrades.Contains(ManorUpgrade.Braziers) && player.Zone == City.Manor.YardZone && zombie.Zone == City.Manor.YardZone) || InFlareGlare(zombie);
@@ -193,6 +217,7 @@ public partial class GameWorld
     public void OnLocalPlayerDied(PlayerActor player)
     {
         deathTimer = 0f;
+        LoseHalfBag();
         NoteDeath(player);
         NoteProgress(ProgressEvent.Death);
         EndTalk(null);
@@ -226,20 +251,6 @@ public partial class GameWorld
         {
             return;
         }
-
-        List<(string Id, ItemKind Kind)> lost = [];
-        foreach (string id in Local.Bag.Slots.Where(s => s != null && !s.Def.IsWeapon).Select(s => s!.Id).Distinct().ToList())
-        {
-            int count = Local.Bag.CountOf(id);
-            Local.Bag.Remove(id, count / 2);
-            if (count >= 2)
-            {
-                lost.Add((id, ItemCatalog.Get(id).Kind));
-            }
-        }
-
-        // Where they fell the pack lies spilled, before they are moved.
-        LeaveLostPack(Local.Zone, Local.Position, LostPackRules.Of(lost));
 
         if (Local.Bag.Equipped == null)
         {

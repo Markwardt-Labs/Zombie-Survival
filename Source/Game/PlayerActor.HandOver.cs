@@ -42,6 +42,18 @@ public sealed partial class PlayerActor
 
     private void UpdateHandOver(float dt)
     {
+        // A paper or a tool already fills the hands, so what is passed waits until it is put away.
+        if (WorkTool != CrewTool.None && !Dead)
+        {
+            if (goods is { Visible: true })
+            {
+                goods.Visible = false;
+                sprite.SetPose(null);
+            }
+
+            return;
+        }
+
         if (handing == null)
         {
             if (!handOvers.TryDequeue(out (string Item, bool Receive) next))

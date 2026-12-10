@@ -426,6 +426,9 @@ public static class MechanicVisuals
         list.Add(Vis(a, "world.dogs", "Dogs and commands", "A dog figure that barks toward zombies it sees and sits where its nose found something; its command shows in how it follows, waits or guards", 'A', "DogActor"));
         list.Add(Vis(a, "world.dog.builds", "Dogs of every build", "Each dog has an ear shape, tail, snout and body of its own from its id on top of its breed and coat, so strays and companions seldom look alike", 'A', "DogArt,DogPalette,DogRules"));
         list.Add(Vis(a, "world.dog.sniff", "Dog finds a stash", "The dog sits and wags with a yellow mark", 'A', "DogSniff,DogActor"));
+        list.Add(Vis(a, "world.planters", "Planter boxes", "A plank crate of soil where it was set down, dark when damp and pale when dry, with a painted stake for the crop; mounds, shoots, leaves, flowers and ripe fruit as it grows, drooping and yellow when dry", 'A', "PlanterNode,PlanterArt"));
+        list.Add(Vis(a, "world.planters.hands", "Hands at a planter box", "A tin can tipped over the box with drops falling, a packet of seed shaken over the soil and a basket under a ripe crop, for the player and for peers through the work byte", 'A', "PlanterNode,PlayerActor,BaseDetailArt"));
+        list.Add(Vis(a, "world.signal.flare", "Signal pistol", "The figure holds the orange pistol up over its head and a red flare climbs on a trail of smoke, hangs under a small canopy, lights the street red and sinks until spent, on every machine in the zone; the plane then comes and drops a crate", 'A', "SkyFlare,SignalArt,PlayerActor,BaseDetailArt"));
         list.Add(Vis(a, "world.snares", "Snares", "A set snare and a caught snare texture", 'B', "SnareNode,ForageArt"));
         list.Add(Vis(a, "world.forage.nodes", "Forage sites", "Ponds, bushes, herb patches and rain barrels as props", 'B', "ForageNode,ForageArt"));
         list.Add(Vis(a, "world.contracts.markers", "Contract markers", "Each kind of job has its own thing at its site (a flag, a spyglass, a beat post, a canvass board, a pot, a stool, candles, a crate seat, a dug slab, a roped tarp, pantry jars, a dropped bag or a sandbag nest); a long watch shows its progress and the thing steps aside from a tree that would hide it", 'B', "ContractMarkers,ContractArt,ContractSiteArt"));
@@ -492,7 +495,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "event.distress", "Distress signal", "A flare at a building door and extra zombies inside; the flare goes out once the marked cache is searched", 'B', "EventSiteView,GameWorld"));
         list.Add(Vis(a, "event.convoy", "Convoy wreck", "Three wreck props and locked cargo crates", 'B', "EventSiteView"));
         list.Add(Vis(a, "event.migration", "Migration", "A column of zombies marching", 'A', "ZombieActor"));
-        list.Add(Vis(a, "event.airdrop", "Airdrop", "A crate with a flare after a plane sound; once emptied it stands open without the flare", 'B', "EventSiteView,ContainerStateArt"));
+        list.Add(Vis(a, "event.airdrop", "Airdrop", "A supply plane crosses the sky, the crate swings down under a striped parachute over a growing shadow, lands in a puff of dust with the chute lying slack beside it and lights a flare; once emptied it stands open without the flare", 'B', "EventSiteView,DropVisual,SignalArt,ContainerStateArt"));
         list.Add(Vis(a, "event.dogpack", "Dog pack", "Two or three stray dogs in the street", 'B', "DogActor"));
         list.Add(Vis(a, "event.caravan", "Traders caravan", "A trader stall appears near the anchor", 'B', "TraderActor"));
         list.Add(Vis(a, "event.refugees", "Refugees", "Dropped duffel bags and suitcases along the street, left open once searched", 'B', "EventSiteView,ContainerStateArt"));

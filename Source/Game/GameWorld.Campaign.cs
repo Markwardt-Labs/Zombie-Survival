@@ -50,6 +50,12 @@ public partial class GameWorld
             return;
         }
 
+        // Putting up an outpost or a project is work the others can watch.
+        if ((action == "outpost" && CurrentBuilding >= 0 && OutpostBlocker(CurrentBuilding) == null) || action.StartsWith("claimnode:", StringComparison.Ordinal) || action.StartsWith("project:", StringComparison.Ordinal))
+        {
+            Local.StartWork(CrewTool.Hammer, BenchWorkSeconds);
+        }
+
         if (IsHost)
         {
             HostCampaignAction(Local.PeerId, action);

@@ -79,6 +79,14 @@ internal static partial class FigureWeaponArt
             => f.Poly(b, paint, pts);
 
         b.Begin();
+        if (look?.Shape is { } shape)
+        {
+            DrawShape(b, shape, f, look);
+            Decorate(b, weapon, f, look);
+            b.End(0.22f);
+            return;
+        }
+
         switch (weapon)
         {
             case FigureWeapon.Bat:

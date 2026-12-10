@@ -238,6 +238,8 @@ public partial class AutoPilot
                 }
 
                 GameMenuCheck(world, $"appearance {percent}");
+                ((CharacterPage)world.Hud.Menu!.PageOf(MenuTab.Character)).Editor!.Editor!.ShowClothes(true);
+                await GameMenuShot($"31_scale{percent}_appearance_clothes", 0.4);
                 world.Hud.OpenMenu(MenuTab.Journal);
                 world.Hud.OpenJournalTab(1);
                 await GameMenuShot($"32_scale{percent}_journal_notes", 0.4);
@@ -262,6 +264,11 @@ public partial class AutoPilot
                 await GameMenuShot($"41_large150_{tab.ToString().ToLowerInvariant()}", 0.4);
                 GameMenuCheck(world, $"large 150 {tab}");
             }
+
+            world.Hud.OpenCharacter();
+            ((CharacterPage)world.Hud.Menu!.PageOf(MenuTab.Character)).Editor!.Editor!.ShowClothes(true);
+            await GameMenuShot("41_large150_appearance_clothes", 0.4);
+            ((CharacterPage)world.Hud.Menu!.PageOf(MenuTab.Character)).Editor!.Cancel();
 
             settings.HighContrastPrompts = true;
             settings.ShowKeyHints = false;

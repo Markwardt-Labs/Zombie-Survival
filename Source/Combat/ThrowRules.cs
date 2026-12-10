@@ -17,6 +17,23 @@ public static class ThrowRules
         new("castnet", 1f, 170f, 2, default, 3f),
     ];
 
+    /// <summary>The first flight look of the thrown weapons; the looks below it are the thrown gadgets.</summary>
+    public static readonly int LookBase = 10;
+
+    /// <summary>Returns the flight look of a thrown weapon, in the order of <see cref="All"/>, or -1 for anything else.</summary>
+    public static int LookOf(string itemId)
+    {
+        for (int i = 0; i < All.Count; i++)
+        {
+            if (All[i].Id == itemId)
+            {
+                return LookBase + i;
+            }
+        }
+
+        return -1;
+    }
+
     /// <summary>Returns the spec of a thrown weapon, or null when the item is not one.</summary>
     public static ThrowSpec? Of(string itemId)
         => All.FirstOrDefault(s => s.Id == itemId);

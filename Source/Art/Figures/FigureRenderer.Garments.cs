@@ -10,10 +10,10 @@ internal sealed partial class FigureRenderer
         => vest >= FirstGarment;
 
     private static bool HasSkirt(int vest)
-        => vest is 13 or 14 or 15 or 18 or 21 or 22 or 26 or 28 or 30 or 34 or 35 or 36 or 37 or 39 or 43 or 45 or 47 or 49;
+        => vest is 13 or 14 or 15 or 18 or 21 or 22 or 26 or 28 or 30 or 34 or 35 or 36 or 37 or 39 or 43 or 45 or 47 or 49 or 52 or 53 or 55;
 
     private static bool HasSleeves(int vest)
-        => vest is 15 or 16 or 17 or 18 or 19 or 20 or 21 or 22 or 27 or 28 or 29 or 30 or 31 or 34 or 37 or 39 or 41 or 42 or 45 or 46 or 47 or 48 or 50;
+        => vest is 15 or 16 or 17 or 18 or 19 or 20 or 21 or 22 or 27 or 28 or 29 or 30 or 31 or 34 or 37 or 39 or 41 or 42 or 45 or 46 or 47 or 48 or 50 or 53 or 54 or 55;
 
     private Color GarmentColor(int vest)
     {
@@ -46,6 +46,7 @@ internal sealed partial class FigureRenderer
             38 => new Color(0.2f, 0.2f, 0.24f),
             39 => new Color(0.92f, 0.66f, 0.14f),
             40 => new Color(0.7f, 0.2f, 0.22f),
+            >= 52 => GangColor(vest),
             >= 41 => EleventhColor(vest),
             _ => new Color(0.12f, 0.12f, 0.15f),
         };
@@ -122,6 +123,8 @@ internal sealed partial class FigureRenderer
                     return t < 0.12f ? dark : (w > 0.3f && w < 0.44f ? main.Darkened(0.28f) : (t > 0.48f && t < 0.58f && w > -0.2f ? main.Darkened(0.14f) : main));
                 case 40:
                     return t > 0.8f ? (((int)(w * 6f) & 1) == 0 ? main : main.Darkened(0.22f)) : (w > 0.2f && w < 0.5f && t > 0.38f ? (t > 0.45f && (int)(t * 16f) % 3 == 0 ? main.Darkened(0.25f) : main) : default);
+                case >= 52:
+                    return GangTorso(g, t, w, main, dark, white);
                 case >= 41:
                     return EleventhTorso(g, t, w, main, dark, white);
                 default:
@@ -151,16 +154,22 @@ internal sealed partial class FigureRenderer
         Vector2 end = g switch
         {
             18 or 37 or 47 => l.Hip.Lerp(ankle, 0.82f),
+            52 or 53 => l.Hip.Lerp(knee, 1.15f),
             15 or 21 or 39 or 43 or 49 => l.Hip.Lerp(knee, 1.15f),
             _ => l.Hip.Lerp(knee, 0.7f),
         };
-        float width = g is 13 or 14 or 26 or 36 ? spec.ThighR * 1.1f : spec.ThighR * 1.9f;
+        float width = g is 13 or 14 or 26 or 36 or 52 ? spec.ThighR * 1.1f : spec.ThighR * 1.9f;
         b.Begin();
         b.Capsule(l.Hip, end, spec.Waist + 0.9f, width, (t, w) =>
         {
             if (g is 13 or 14 or 26 or 36)
             {
                 return w > -0.2f ? (t > 0.9f ? main.Darkened(0.2f) : main) : default;
+            }
+
+            if (g >= FirstGangGarment)
+            {
+                return GangSkirt(g, t, w, main);
             }
 
             if (g == 15 && w > 0.1f && w < 0.5f)

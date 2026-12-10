@@ -23,16 +23,19 @@ public sealed partial class PlayerActor
     public CrewTool WorkTool => workLeft > 0f ? workTool : CrewTool.None;
 
     /// <summary>Gets the work of the player as the one byte that peers receive: the tool in the low seven bits, the top bit set when the figure bends to the job, zero for no work.</summary>
-    public byte WorkWire => WorkTool == CrewTool.None ? (byte)0 : (byte)((int)WorkTool | (workBends ? 0x80 : 0));
+    /// <summary>Gets the byte the other machines read: the tool in the low six bits, whether the figure bends over it, and whether it sits on the ground.</summary>
+    public byte WorkWire => (byte)((WorkTool == CrewTool.None ? 0 : (int)WorkTool | (workBends ? 0x80 : 0)) | (Sitting ? sitBit : 0));
 
     /// <summary>Follows the work of a remote player from the byte of <see cref="WorkWire"/>: starts the tool when it appears, keeps it while the byte keeps coming and lets it go a moment after it stops.</summary>
     public void SyncWork(int wire)
     {
-        CrewTool tool = (CrewTool)(wire & 0x7F);
+        CrewTool tool = (CrewTool)(wire & 0x3F);
         if (IsLocal)
         {
             return;
         }
+
+        SetSitting((wire & sitBit) != 0);
 
         if (tool == CrewTool.None || !Enum.IsDefined(tool))
         {
@@ -68,6 +71,7 @@ public sealed partial class PlayerActor
     /// <summary>Starts a short piece of work: the figure bends to the job with the tool in hand, and a hammer throws sparks at each blow.</summary>
     public void StartWork(CrewTool tool, float seconds, bool bends = true)
     {
+        bool fresh = workLeft <= 0f || workTool != tool;
         workBends = bends;
         workLeft = Math.Max(workLeft, seconds);
         workClock = 0f;
@@ -81,6 +85,11 @@ public sealed partial class PlayerActor
         }
 
         workTool = tool;
+        if (fresh && FieldUseLook.IsReload(tool) && GetParent() is { } ground)
+        {
+            ground.AddChild(new SpentRounds(Position + new Vector2(sprite.FacingRight ? 8f : -8f, 0f), tool, sprite.BodyHeight * 0.45f) { ZIndex = ZIndex });
+        }
+
         if (tool == CrewTool.None || workPivot != null)
         {
             return;

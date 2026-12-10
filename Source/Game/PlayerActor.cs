@@ -155,7 +155,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         UpdateBeam();
     }
 
-    public float Noise => Dead || IsHiding ? 0 : sprite.Clip == AnimClip.Attack ? ModRules.AttackNoise(Bag.Equipped) : (sprinting ? 150 : moving ? 80 : 36) * (moving || sprinting ? world.Campaign.NoiseMultiplier * world.SkillNoise * world.GroundNoise(this) : 1f) * (crouched ? StealthRules.StepNoise(true, false) : 1f);
+    public float Noise => Dead || IsHiding ? 0 : sprite.Clip == AnimClip.Attack ? ModRules.AttackNoise(Throwing ? null : Bag.Equipped) : (sprinting ? 150 : moving ? 80 : 36) * (moving || sprinting ? world.Campaign.NoiseMultiplier * world.SkillNoise * world.GroundNoise(this) : 1f) * (crouched ? StealthRules.StepNoise(true, false) : 1f);
 
     public float Reach => (Bag.Equipped?.Def.Reach ?? Unarmed.Reach) + world.Campaign.ReachBonus;
 
@@ -172,6 +172,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         ZIndex = world.ActorLayer(Zone, Position);
         UpdateNameTag();
         UpdateWork(dt);
+        UpdateGestures(dt);
         if (IsLocal)
         {
             UpdateLocal(dt);
@@ -186,7 +187,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     /// <summary>Applies the weapon art that matches the equipped item.</summary>
     public void RefreshFrames()
     {
-        WeaponStyle style = Bag.Equipped?.Def.Style ?? WeaponStyle.None;
+        WeaponStyle style = Throwing ? WeaponStyle.None : Bag.Equipped?.Def.Style ?? WeaponStyle.None;
         SetWeapon(style, style == WeaponStyle.None ? 0 : ModLook.Of(Bag.Equipped, bloodyLeft > 0f));
     }
 
@@ -199,6 +200,11 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     // Keeps the weapon in hand showing its condition: the wear stage and fresh blood change the painted weapon, so look again now and then.
     private void UpdateWeaponLook(float dt)
     {
+        if (Throwing)
+        {
+            return;
+        }
+
         bloodyLeft = Math.Max(0f, bloodyLeft - dt);
         weaponLookCheck -= dt;
         if (weaponLookCheck > 0f)
@@ -500,7 +506,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
             return;
         }
 
-        sprite.Play(moving ? (sprinting ? AnimClip.Run : AnimClip.Walk) : Busy || Working ? AnimClip.Search : AnimClip.Idle);
+        sprite.Play(moving ? (sprinting ? AnimClip.Run : AnimClip.Walk) : (Busy && !world.BusyUpright) || Working ? AnimClip.Search : AnimClip.Idle);
     }
 
     private void StartAttack()
@@ -521,7 +527,8 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
 
     private void OnHit()
     {
-        if (!IsLocal || Dead)
+        // A throw borrows the swing of an empty hand, which must not also land a punch.
+        if (!IsLocal || Dead || Throwing)
         {
             return;
         }

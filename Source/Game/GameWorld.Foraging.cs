@@ -90,6 +90,10 @@ public partial class GameWorld
                         PlantKind.Herbs => "Gather herbs",
                         PlantKind.Onions => "Pull wild onions",
                         PlantKind.Apples => "Pick apples",
+                        PlantKind.Pumpkins => "Cut a pumpkin",
+                        PlantKind.Tomatoes => "Pick tomatoes",
+                        PlantKind.Sweetcorn => "Cut sweetcorn",
+                        PlantKind.Grapes => "Pick grapes",
                         PlantKind.Nettles => HandsCovered() ? "Cut nettles" : "Cut nettles (they sting bare hands)",
                         _ => "Gather mushrooms",
                     };

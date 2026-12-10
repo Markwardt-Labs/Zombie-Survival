@@ -9,7 +9,11 @@ public sealed partial class ZoneView
     {
         District district = building.District ?? Zone.District;
         IReadOnlyList<LitWindow> Planned(bool occupied)
-            => WindowLights.Plan(building.Seed, building.Type, district, building.Ruin, facade.Openings, occupied);
+        {
+            IReadOnlyList<LitWindow> lit = WindowLights.Plan(building.Seed, building.Type, district, building.Ruin, facade.Openings, occupied);
+            return world.IsHomeFront(building.Id) ? WindowLights.Unboarded(lit, WindowLights.Boardable(facade.Openings)) : lit;
+        }
+
         FacadeGlow glow = new(Planned, Occupied(building.Id), new Vector2I(facade.Width, facade.Height), building.Id, facade.Painted.Veils);
         facadeSprite.AddChild(glow);
         facadeGlows.Add(glow);

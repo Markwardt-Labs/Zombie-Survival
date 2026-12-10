@@ -630,7 +630,10 @@ public partial class GameWorld
 
     /// <summary>Asks to build an upgrade.</summary>
     public void ManorBuy(ManorUpgrade upgrade)
-        => SendManorAction("buy", upgrade.ToString(), 0);
+    {
+        Local.StartWork(CrewTool.Hammer, BenchWorkSeconds);
+        SendManorAction("buy", upgrade.ToString(), 0);
+    }
 
     private void SendManorAction(string action, string argument, int count)
     {

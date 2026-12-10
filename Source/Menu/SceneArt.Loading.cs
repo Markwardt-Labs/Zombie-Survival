@@ -135,17 +135,19 @@ public static partial class SceneArt
             Fill(c, x, 292, 1, 68, Rgb(36, 24, 20));
         }
 
-        Glow(c, 118, 222, 110, Rgb(255, 190, 100), 0.55f);
+        // The table stands right of the middle, clear of the column of menu buttons on the left.
+        int table = 310;
+        Glow(c, table + 118, 222, 110, Rgb(255, 190, 100), 0.55f);
         Color wood = Rgb(96, 62, 40);
-        Fill(c, 60, 270, 120, 8, wood);
-        Fill(c, 68, 278, 7, 60, wood.Darkened(0.2f));
-        Fill(c, 164, 278, 7, 60, wood.Darkened(0.2f));
-        Fill(c, 112, 244, 4, 26, Rgb(40, 30, 30));
-        Fill(c, 102, 268, 24, 3, Rgb(40, 30, 30));
-        c.Polygon([new Vector2I(96, 244), new Vector2I(103, 218), new Vector2I(125, 218), new Vector2I(132, 244)], Rgb(240, 190, 110));
-        Fill(c, 100, 240, 28, 3, Rgb(255, 232, 170));
-        Fill(c, 144, 258, 12, 12, Rgb(160, 168, 176));
-        Fill(c, 156, 261, 4, 5, Rgb(160, 168, 176));
+        Fill(c, table + 60, 270, 120, 8, wood);
+        Fill(c, table + 68, 278, 7, 60, wood.Darkened(0.2f));
+        Fill(c, table + 164, 278, 7, 60, wood.Darkened(0.2f));
+        Fill(c, table + 112, 244, 4, 26, Rgb(40, 30, 30));
+        Fill(c, table + 102, 268, 24, 3, Rgb(40, 30, 30));
+        c.Polygon([new Vector2I(table + 96, 244), new Vector2I(table + 103, 218), new Vector2I(table + 125, 218), new Vector2I(table + 132, 244)], Rgb(240, 190, 110));
+        Fill(c, table + 100, 240, 28, 3, Rgb(255, 232, 170));
+        Fill(c, table + 144, 258, 12, 12, Rgb(160, 168, 176));
+        Fill(c, table + 156, 261, 4, 5, Rgb(160, 168, 176));
         // A chair with a coat over its back.
         Fill(c, 540, 230, 8, 108, wood.Darkened(0.15f));
         Fill(c, 592, 290, 8, 48, wood.Darkened(0.15f));
@@ -161,6 +163,6 @@ public static partial class SceneArt
         Person(c, 586, 134, 14, Rgb(60, 80, 130));
         Person(c, 598, 134, 10, Rgb(130, 70, 100));
         Fill(c, 550, 134, 54, 1, Rgb(80, 130, 80));
-        return new SceneLife([], [(new Vector2(114, 232), 44f, Rgb(255, 190, 100))], 0, false);
+        return new SceneLife([], [(new Vector2(table + 114, 232), 44f, Rgb(255, 190, 100))], 0, false);
     }
 }

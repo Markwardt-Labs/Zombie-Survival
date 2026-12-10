@@ -8,6 +8,9 @@ public static class WeaponLooks
         "marshalrevolver", "stationaxe", "nailbat", "callowayrifle", "odessacleaver", "ferrymanhook", "governorsabre", "bullsledge", "sergeantknife", "wardenhalberd", "revenantblade",
     ];
 
+    // Farm, dock and butcher tools whose heads would not read as the plain shape of their style.
+    private static readonly string[] shaped = ["pitchfork", "sickle", "scythe", "billhook", "meathook", "gaffhook", "harpoon", "pickaxe", "shovel", "bicyclechain"];
+
     private static readonly Dictionary<string, WeaponParts> parts = new()
     {
         ["bat"] = WeaponParts.Tape,
@@ -182,7 +185,7 @@ public static class WeaponLooks
         handle = Brighten(handle, 0.2f);
         WeaponParts extra = parts.TryGetValue(id, out WeaponParts known) ? known : Roll(code, def.Style);
         Color accent = accents[(int)(FigureMath.Hash(code, 9) * accents.Length) % accents.Length];
-        return new WeaponLook(code, def.Style, length, girth, head, handle, accent, extra, IsUnique(id) ? id : null);
+        return new WeaponLook(code, def.Style, length, girth, head, handle, accent, extra, IsUnique(id) ? id : null) { Shape = shaped.Contains(id) ? id : null };
     }
 
     // A longer weapon would leave the 64 pixel frame in its swing or aim, so each style has the longest it may be; the pipe style swings from the hip, long guns reach out when aimed and the halberd carries a spearhead on top.

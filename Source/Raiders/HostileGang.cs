@@ -17,4 +17,16 @@ public enum HostileGang : byte
 
     /// <summary>Wardens gone bad: riot helmets and white quarantine vests, who hold their post and call every member of the band.</summary>
     Wardens = 4,
+
+    /// <summary>Butchers in stained aprons and hockey masks with cleavers and meat hooks: their blows are heavy and they seldom run.</summary>
+    Butchers = 5,
+
+    /// <summary>Wreckers from the docks in yellow oilskins and sou'westers with boat hooks and harpoons: they strike from further off.</summary>
+    Wreckers = 6,
+
+    /// <summary>A chain gang still in prison orange with shovels, picks and bicycle chains: quick and hard to knock back.</summary>
+    Convicts = 7,
+
+    /// <summary>Harvesters in sacking hoods and patched coats with pitchforks and sickles, who see a stranger from a long way off.</summary>
+    Harvesters = 8,
 }

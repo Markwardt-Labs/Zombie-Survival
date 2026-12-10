@@ -15,6 +15,16 @@ public sealed partial class HomeFront : Node2D
     public void AddPiece(Texture2D texture, Vector2 at)
         => AddChild(new Sprite2D { Texture = texture, Centered = false, Position = at });
 
+    /// <summary>Gets the sprite of the goods the place sets out, or null.</summary>
+    public Sprite2D? Goods { get; private set; }
+
+    /// <summary>Adds the goods of the place, drawn over the pieces added before.</summary>
+    public void AddGoods(Texture2D texture, Vector2 at)
+    {
+        AddPiece(texture, at);
+        Goods = GetChild<Sprite2D>(GetChildCount() - 1);
+    }
+
     /// <summary>Adds a light that only shows at night, centered on a point of the facade picture and stretched to a size.</summary>
     public void AddLight(Texture2D halo, Vector2 center, Vector2 size)
     {

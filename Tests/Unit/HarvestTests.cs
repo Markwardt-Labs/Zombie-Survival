@@ -15,7 +15,7 @@ public class HarvestTests(Node testScene) : TestClass(testScene)
             List<ForageSite> sites = ForagePlan.Plan(city, seed);
             List<ForageSite> grown = sites.Where(s => s.Kind == ForageKind.Plant && wild.Contains(s.Plant)).ToList();
             wild.ShouldAllBe(k => grown.Any(s => s.Plant == k), $"seed {seed}");
-            grown.Min(s => s.Id).ShouldBeGreaterThan(sites.Except(grown).Max(s => s.Id), "no older id moves");
+            grown.Min(s => s.Id).ShouldBeGreaterThan(sites.Except(grown).Where(s => s.Kind != ForageKind.Plant || s.Plant < PlantKind.Pumpkins).Max(s => s.Id), "no older id moves");
             foreach (ForageSite site in grown)
             {
                 ZoneInfo zone = city.Zones[site.Zone];

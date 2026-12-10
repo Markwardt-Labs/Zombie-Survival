@@ -7,6 +7,8 @@ public sealed partial class PanelPortrait : Control
 
     private readonly float zoom;
 
+    private readonly float height;
+
     /// <summary>Creates a portrait of a look in a box of a size; the figure is enlarged by <paramref name="zoom"/>.</summary>
     public PanelPortrait(SurvivorLook look, Vector2 size, float zoom)
     {
@@ -17,7 +19,10 @@ public sealed partial class PanelPortrait : Control
         TextureFilter = TextureFilterEnum.Nearest;
         actor.Scale = new Vector2(zoom, zoom);
         AddChild(actor);
-        actor.SetFrames(ArtLibrary.Survivor(look, WeaponStyle.None), 22);
+        FigureFrames frames = ArtLibrary.Survivor(look, WeaponStyle.None);
+        // Elders, teens and the trader under their pack stand lower than others, so the crop follows the top of this figure.
+        height = frames.Feet.Y - frames.Idle[0].GetImage().GetUsedRect().Position.Y;
+        actor.SetFrames(frames, 22);
         actor.Play(AnimClip.Idle);
         AddChild(new PortraitRim());
     }
@@ -25,8 +30,8 @@ public sealed partial class PanelPortrait : Control
     public override void _Process(double delta)
     {
         actor.Step((float)delta);
-        // The origin of a figure is at its feet and it stands about 58 units tall, so the head sits a few units under the top of the box.
-        actor.Position = new Vector2(Size.X / 2f, 5f + (58f * zoom));
+        // The origin of a figure is at its feet, so the head sits a few units under the top of the box.
+        actor.Position = new Vector2(Size.X / 2f, 4f + (height * zoom));
     }
 
     public override void _Draw()

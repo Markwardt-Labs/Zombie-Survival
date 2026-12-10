@@ -173,6 +173,64 @@ public static partial class SocialArt
         return c;
     }
 
+    // The burners' fuel drums with a siphon hose and cans on scorched ground, or the poachers' rack of stretched hides with a brace of birds.
+    private static PixelCanvas PaintGangGear(bool burners)
+    {
+        PixelCanvas c = new(40, 36);
+        c.Ellipse(1, 29, 38, 7, new Color(0f, 0f, 0f, 0.28f));
+        if (burners)
+        {
+            c.Ellipse(3, 29, 34, 6, StreetPalette.Hex(0x221c1c));
+            StreetRamp red = StreetRamp.Hex(0x9a3424);
+            StreetRamp rust = StreetRamp.Hex(0x6a4a30);
+            foreach ((int x, int y, StreetRamp ramp) in new[] { (4, 8, red), (17, 12, rust) })
+            {
+                c.Rect(x, y, 13, 32 - y, ramp.Mid);
+                c.Rect(x, y, 3, 32 - y, ramp.Light);
+                c.Rect(x + 10, y, 3, 32 - y, ramp.Dark);
+                c.Ellipse(x, y - 2, 13, 5, ramp.Dark);
+                c.Rect(x, y + 5, 13, 2, StreetPalette.Iron.Mid);
+                c.Rect(x, 26, 13, 2, StreetPalette.Iron.Mid);
+                c.Rect(x + 4, y + 10, 5, 5, StreetPalette.Hex(0xe8c030));
+                c.Set(x + 6, y + 11, StreetPalette.Hex(0x2a2024));
+                c.Set(x + 6, y + 13, StreetPalette.Hex(0x2a2024));
+            }
+
+            c.Line(10, 6, 18, 2, StreetPalette.Iron.Dark);
+            c.Line(18, 2, 33, 24, StreetPalette.Iron.Dark);
+            StreetRamp can = StreetRamp.Hex(0x4a5a34);
+            c.Rect(30, 23, 8, 10, can.Mid);
+            c.Rect(30, 23, 2, 10, can.Light);
+            c.Rect(32, 21, 4, 2, can.Dark);
+            c.Line(31, 25, 36, 31, can.Dark);
+        }
+        else
+        {
+            StreetRamp pole = StreetPalette.WoodDark;
+            c.Rect(3, 4, 2, 29, pole.Mid);
+            c.Rect(35, 4, 2, 29, pole.Mid);
+            c.Rect(3, 4, 1, 29, pole.Light);
+            c.Rect(35, 4, 1, 29, pole.Light);
+            c.Rect(1, 5, 38, 2, pole.Dark);
+            Color hide = StreetPalette.Hex(0xa8804e);
+            c.Polygon([new Vector2I(7, 8), new Vector2I(12, 10), new Vector2I(18, 8), new Vector2I(17, 16), new Vector2I(19, 26), new Vector2I(13, 22), new Vector2I(6, 26), new Vector2I(8, 16)], hide);
+            c.Line(12, 11, 12, 21, hide.Darkened(0.25f));
+            c.Line(7, 7, 7, 8, StreetPalette.Hex(0xd8ccb0));
+            c.Line(18, 7, 18, 8, StreetPalette.Hex(0xd8ccb0));
+            foreach (int x in new[] { 23, 29 })
+            {
+                c.Line(x + 2, 7, x + 2, 12, StreetPalette.Hex(0xd8ccb0));
+                c.Ellipse(x, 11, 5, 11, StreetPalette.Hex(0x6a5240));
+                c.Ellipse(x + 1, 20, 4, 4, StreetPalette.Hex(0x3a6a50));
+                c.Set(x + 2, 23, StreetPalette.Hex(0xd8a030));
+                c.Line(x + 1, 13, x + 1, 18, StreetPalette.Hex(0x8a7050));
+            }
+        }
+
+        c.Outline(StreetPalette.Outline);
+        return c;
+    }
+
     private static PixelCanvas PaintFire(bool lit)
     {
         PixelCanvas c = new(22, 24);

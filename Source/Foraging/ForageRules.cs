@@ -44,7 +44,7 @@ public static class ForageRules
     public static Rect2? Block(ForageSite site)
         => site.Kind switch
         {
-            ForageKind.Plant => Colliders.Foot(site.Position.X, site.Position.Y, site.Plant == PlantKind.Apples ? 12f : 28f, site.Plant == PlantKind.Apples ? 6f : 8f),
+            ForageKind.Plant => Colliders.Foot(site.Position.X, site.Position.Y, site.Plant switch { PlantKind.Apples => 12f, PlantKind.Pumpkins or PlantKind.Grapes => 34f, _ => 28f }, site.Plant == PlantKind.Apples ? 6f : 8f),
             ForageKind.Barrel => Colliders.Foot(site.Position.X, site.Position.Y, 14f, 6f),
             _ => null,
         };
@@ -134,7 +134,9 @@ public static class ForageRules
     {
         string item = ItemOf(kind);
         int count = random.Int(2, 5) + (scavenging >= 5 ? 1 : 0);
-        List<(string Id, int Count)> found = [(item, kind == PlantKind.Berries ? count : Math.Max(1, count - 1))];
+
+        // A pumpkin is heavy: a patch gives one or two.
+        List<(string Id, int Count)> found = [(item, kind switch { PlantKind.Berries => count, PlantKind.Pumpkins => Math.Max(1, count - 2), _ => Math.Max(1, count - 1) })];
         if (random.Chance(0.2f))
         {
             string other = kind == PlantKind.Herbs ? "berries" : "herbs";
@@ -153,6 +155,10 @@ public static class ForageRules
             PlantKind.Onions => "onion",
             PlantKind.Apples => "apple",
             PlantKind.Nettles => "nettles",
+            PlantKind.Pumpkins => "pumpkin",
+            PlantKind.Tomatoes => "tomato",
+            PlantKind.Sweetcorn => "sweetcorn",
+            PlantKind.Grapes => "grapes",
             _ => "mushroom",
         };
 
@@ -221,7 +227,7 @@ public static class ForageRules
 
     /// <summary>Returns whether an item is found by foraging: picked, fished or snared.</summary>
     public static bool IsForaged(string item)
-        => item is "berries" or "herbs" or "mushroom" or "fish" or "rabbit" or "onion" or "apple" or "nettles" or "eel" or "crayfish" or "pigeon" or "feathers";
+        => item is "berries" or "herbs" or "mushroom" or "fish" or "rabbit" or "onion" or "apple" or "nettles" or "eel" or "crayfish" or "pigeon" or "feathers" or "pumpkin" or "tomato" or "sweetcorn" or "grapes";
 
     /// <summary>Returns the odds that eating an item raw makes the eater sick: unknown mushrooms most, then small game and birds, crayfish, eel and fish.</summary>
     public static float SicknessChance(string item)

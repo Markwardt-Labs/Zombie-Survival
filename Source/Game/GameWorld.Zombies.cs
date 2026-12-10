@@ -606,6 +606,10 @@ public partial class GameWorld
 
         hurtCooldowns[player.PeerId] = 0.5f;
         ShareSound("hurt", player.Zone, player.Position, player.PeerId);
+        if (!player.Dead && !player.Protected)
+        {
+            BroadcastFx(player.Zone, player.Position + new Vector2(-directionX * 3f, -22f), FxKind.Blood);
+        }
         if (player.IsLocal)
         {
             ApplyLocalHurt(damage, directionX);

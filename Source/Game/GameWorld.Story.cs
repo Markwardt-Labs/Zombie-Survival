@@ -757,6 +757,12 @@ public partial class GameWorld
             lines = [.. lines, .. BarkPlan.Around(situation, where, CampfireRules.IsNight(lighting.Cycle.Hour), WorldEventPlan.Rains(eventKind))];
         }
 
+        // A gang member mostly speaks as one of its gang.
+        if (situation == BarkSituation.Taunt && speaker is HostileActor hostile && BarkPlan.GangTaunts(hostile.Gang) is { Count: > 0 } own && Chance(0.7f))
+        {
+            lines = own;
+        }
+
         if (BarkPlan.PickFresh(lines, (speakerId * 7919) + barkCount, recentBarks) is not { } text)
         {
             return false;

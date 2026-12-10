@@ -63,7 +63,13 @@ Six outfits after the ordinary ones (`ZombieOutfits.Total`, 32 to 37) change onl
 
 ## Gangs
 
-Four crews (`HostileGang`: toll crew, poachers, burners, rogue wardens) ride in the high bits of the variant of a hostile, so they reach every machine with no new field (`HostileGangs.Join`, `Of`, `Plain`). Camps are held by the same crew every time (burners in the Industrial Zone, poachers in Old Town); other bands are a gang of their district for 45 in 100 of the bands from a stable roll of the world seed and the band, scouts never. Each has its own look (`HostileArt`: orange vests and hard hats, leather and packs, gas cans, riot helmets) and way of fighting (`HostileGangs.Scale`): toll crews and wardens hold their post, poachers are quick and thin and run at 65 in 100 health, burners hit harder and never run, wardens shout down the street when hit.
+Eight crews (`HostileGang`: toll crew, poachers, burners, rogue wardens, butchers, wreckers, chain gang, harvesters) ride in the high bits of the variant of a hostile, so they reach every machine with no new field (`HostileGangs.Join`, `Of`, `Plain`). Camps are held by the same crew every time (burners in the Industrial Zone, poachers in Old Town); other bands are a gang of their district (`HostileGangs.Of`) for 45 in 100 of the bands from a stable roll of the world seed and the band, scouts never.
+
+Each crew has its own clothes (`HostileArt`, `FigureRenderer.Gangs`: hard hats, leather and packs, gas cans, riot helmets, blood stained aprons and hockey masks, oilskins and sou'westers, orange prison uniforms, sacking smocks and sack hoods), its own three weapons in hand and in what it drops (`HostileGangs.Arms`), its own shouts (`BarkPlan.GangTaunts`, most of its taunts) and a thing a member carries half the time besides the usual drop (`HostileGangs.Keepsake`).
+
+They also fight their own way (`HostileGangs.Scale`): toll crews and wardens hold their post, poachers are quick and thin and run at 65 in 100 health, butchers hit hardest and run late, burners hit hard, wreckers reach further, the chain gang is quick and hard to shove, harvesters notice from further off, and burners, wardens and the chain gang never run. Wardens shout down the street when hit.
+
+A camp that holds its district also has the gear of its crew beside the tent (`SocialArt.GangGear`: scorched fuel drums for burners, a hide and bird rack for poachers).
 
 ## Elites, bosses and zombie behaviour
 

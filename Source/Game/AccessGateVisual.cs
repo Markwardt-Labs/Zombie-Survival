@@ -31,6 +31,9 @@ public sealed partial class AccessGateVisual : Node2D
 
     private static readonly Color hazard = new(0.78f, 0.64f, 0.16f);
 
+    /// <summary>Gets what the sign of a stairwell on the pavement at the building line covers, from the x of its gate and the y of its stairwell (see <see cref="AccessPlacement.StreetNorth"/>): the board and the post under it.</summary>
+    public static IReadOnlyList<Rect2> StairSign { get; } = [new Rect2(-53, -49, 36, 15), new Rect2(-37, -35, 3, 48)];
+
     private readonly GateKind kind;
 
     private readonly AccessPlacement placement;

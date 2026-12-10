@@ -30,6 +30,15 @@ public static partial class ItemIcons
             "feathers" => FeathersIcon,
             "fishinglure" => LureIcon,
             "nettlesoup" => NettleSoup,
+            "pumpkin" => PumpkinIcon,
+            "tomato" => TomatoIcon,
+            "sweetcorn" => c2 => CornIcon(c2, false),
+            "roastcorn" => c2 => CornIcon(c2, true),
+            "grapes" => GrapesIcon,
+            "raisins" => RaisinsIcon,
+            "pumpkinsoup" => PumpkinSoup,
+            "pumpkinseeds" => SeedsIcon,
+            "tomatosoup" => TomatoSoup,
             _ => null,
         };
 

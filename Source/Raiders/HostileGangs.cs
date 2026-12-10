@@ -25,14 +25,14 @@ public static class HostileGangs
     public static IReadOnlyList<HostileGang> Of(District district)
         => district switch
         {
-            District.Midtown => [HostileGang.Toll],
-            District.Downtown => [HostileGang.Toll, HostileGang.Wardens],
-            District.Medical => [HostileGang.Wardens],
-            District.Military => [HostileGang.Burners, HostileGang.Wardens],
-            District.Industrial => [HostileGang.Burners],
-            District.Waterfront => [HostileGang.Toll, HostileGang.Poachers],
-            District.OldTown => [HostileGang.Poachers],
-            _ => [HostileGang.Poachers],
+            District.Midtown => [HostileGang.Toll, HostileGang.Butchers],
+            District.Downtown => [HostileGang.Toll, HostileGang.Wardens, HostileGang.Convicts],
+            District.Medical => [HostileGang.Wardens, HostileGang.Butchers],
+            District.Military => [HostileGang.Burners, HostileGang.Wardens, HostileGang.Convicts],
+            District.Industrial => [HostileGang.Burners, HostileGang.Butchers, HostileGang.Convicts],
+            District.Waterfront => [HostileGang.Toll, HostileGang.Poachers, HostileGang.Wreckers],
+            District.OldTown => [HostileGang.Poachers, HostileGang.Harvesters],
+            _ => [HostileGang.Poachers, HostileGang.Harvesters],
         };
 
     /// <summary>Returns the gang a band is: the camps are held by the same crew every time (burners in the Industrial Zone, poachers in Old Town), an ambush or a looter band is a gang of its district for a share of the bands, from a stable roll of the world seed and the band, and scouts are always the ordinary raiders.</summary>
@@ -63,7 +63,7 @@ public static class HostileGangs
         return crews[random.Int(0, crews.Count)];
     }
 
-    /// <summary>Returns the stats of a hostile in a gang: poachers are quick and thin, burners and wardens tough, wardens hit lighter and toll crews steady.</summary>
+    /// <summary>Returns the stats of a hostile in a gang: poachers are quick and thin, burners and wardens tough, wardens hit lighter and toll crews steady; butchers hit hardest, wreckers reach further, convicts are quick and hard to shove and harvesters notice from further off.</summary>
     public static HostileStats Scale(HostileStats stats, HostileGang gang)
         => gang switch
         {
@@ -71,6 +71,10 @@ public static class HostileGangs
             HostileGang.Poachers => stats with { Health = stats.Health * 0.85f, Speed = stats.Speed * 1.12f },
             HostileGang.Burners => stats with { Health = stats.Health * 1.25f, Speed = stats.Speed * 0.9f, Damage = stats.Damage * 1.1f },
             HostileGang.Wardens => stats with { Health = stats.Health * 1.2f, Damage = stats.Damage * 0.9f },
+            HostileGang.Butchers => stats with { Health = stats.Health * 1.1f, Speed = stats.Speed * 0.92f, Damage = stats.Damage * 1.2f },
+            HostileGang.Wreckers => stats with { Reach = stats.Reach * 1.2f, Cooldown = stats.Cooldown * 1.1f },
+            HostileGang.Convicts => stats with { Speed = stats.Speed * 1.08f, Resist = Math.Min(0.8f, stats.Resist + 0.15f) },
+            HostileGang.Harvesters => stats with { Health = stats.Health * 0.95f, Detect = stats.Detect * 1.2f, Reach = stats.Reach * 1.1f },
             _ => stats,
         };
 
@@ -78,12 +82,13 @@ public static class HostileGangs
     public static bool HoldsPost(HostileGang gang)
         => gang is HostileGang.Toll or HostileGang.Wardens;
 
-    /// <summary>Returns the share of health at which a member of a gang that is not guarding a post runs: poachers early, burners and wardens never.</summary>
+    /// <summary>Returns the share of health at which a member of a gang that is not guarding a post runs: poachers early, butchers late, burners, wardens and the chain gang never.</summary>
     public static float FleeShare(HostileGang gang)
         => gang switch
         {
             HostileGang.Poachers => 0.65f,
-            HostileGang.Burners or HostileGang.Wardens => 0f,
+            HostileGang.Burners or HostileGang.Wardens or HostileGang.Convicts => 0f,
+            HostileGang.Butchers => 0.35f,
             _ => 0.5f,
         };
 
@@ -98,6 +103,36 @@ public static class HostileGangs
     public static float AlertRadius(HostileGang gang)
         => gang == HostileGang.Wardens ? 760f : 520f;
 
+    /// <summary>Returns the weapons the members of a gang carry, which their face and build pick from; empty for the ordinary raiders, who go by rank.</summary>
+    public static IReadOnlyList<string> Arms(HostileGang gang)
+        => gang switch
+        {
+            HostileGang.Toll => ["pipe", "wrench", "rebarclub"],
+            HostileGang.Poachers => ["boarspear", "bushknife", "hatchet"],
+            HostileGang.Burners => ["axe", "crowbar", "halligan"],
+            HostileGang.Wardens => ["policebaton", "tonfa", "baton"],
+            HostileGang.Butchers => ["cleaver", "meathook", "bonesaw"],
+            HostileGang.Wreckers => ["boathook", "harpoon", "quarterstaff"],
+            HostileGang.Convicts => ["shovel", "pickaxe", "bicyclechain"],
+            HostileGang.Harvesters => ["pitchfork", "sickle", "billhook"],
+            _ => [],
+        };
+
+    /// <summary>Returns the extra thing a gang member may be carrying besides the usual drop, or null for ordinary raiders.</summary>
+    public static (string Id, int Count)? Keepsake(HostileGang gang)
+        => gang switch
+        {
+            HostileGang.Toll => ("scrap", 3),
+            HostileGang.Poachers => ("rabbit", 1),
+            HostileGang.Burners => ("fuel", 1),
+            HostileGang.Wardens => ("battery", 2),
+            HostileGang.Butchers => ("jerky", 3),
+            HostileGang.Wreckers => ("rope", 2),
+            HostileGang.Convicts => ("lockpick", 1),
+            HostileGang.Harvesters => ("pumpkin", 1),
+            _ => null,
+        };
+
     /// <summary>Returns the name of a gang for docs and logs.</summary>
     public static string NameOf(HostileGang gang)
         => gang switch
@@ -106,6 +141,10 @@ public static class HostileGangs
             HostileGang.Poachers => "Poachers",
             HostileGang.Burners => "Burners",
             HostileGang.Wardens => "Rogue wardens",
+            HostileGang.Butchers => "Butchers",
+            HostileGang.Wreckers => "Wreckers",
+            HostileGang.Convicts => "Chain gang",
+            HostileGang.Harvesters => "Harvesters",
             _ => "Raiders",
         };
 }

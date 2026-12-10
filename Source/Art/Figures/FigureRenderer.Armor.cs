@@ -160,6 +160,8 @@ internal sealed partial class FigureRenderer
             13 => new Color(0.1f, 0.1f, 0.12f),
             14 => new Color(0.36f, 0.28f, 0.2f),
             15 => new Color(0.34f, 0.4f, 0.26f),
+            16 => new Color(0.92f, 0.72f, 0.12f),
+            17 => new Color(0.72f, 0.58f, 0.36f),
             _ => new Color(0.17f, 0.21f, 0.31f),
         };
         b.Begin();
@@ -187,6 +189,8 @@ internal sealed partial class FigureRenderer
                     13 => MotoHelmetPixel(u, v, shell),
                     14 => WeldingMaskPixel(u, v, shell),
                     15 => ArmyHelmetPixel(u, v, shell),
+                    16 => SouwesterPixel(u, v, shell),
+                    17 => SackHoodPixel(u, v, shell),
                     _ => RiotHelmetPixel(u, v, shell),
                 };
                 if (pixel == null)

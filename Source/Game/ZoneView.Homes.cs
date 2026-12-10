@@ -33,7 +33,7 @@ public sealed partial class ZoneView
         int seed = Math.Abs(building.Seed);
         bool right = (building.Seed & 1) == 0;
         string entrance = PlaceHomes.EntranceOf(location.Key);
-        List<FacadeOpening> windows = [.. facade.Openings.Where(o => o.Floor == 0 && !o.Barred && o.Width >= 6 && o.Height >= 6)];
+        IReadOnlyList<FacadeOpening> windows = WindowLights.Boardable(facade.Openings);
         int peephole = windows.Count == 0 ? -1 : seed % windows.Count;
         Texture2D halo = SocialArt.Texture(SocialArt.HomeHalo());
         for (int i = 0; i < windows.Count; i++)
@@ -142,8 +142,28 @@ public sealed partial class ZoneView
             Standing(ArtLibrary.RoofLadder(RoofArt.FacadeLadderHeight, false), new Vector2(gate.Position, CityMap.BaseY + 1), false);
         }
 
+        // The signs that hang out from the front and the sprites that move on it are drawn over it too.
+        foreach (BladeSign sign in AmbientPlan.Blades(world.City, Zone).Where(b => Math.Abs(b.Position.X - building.CenterX) <= facade.Width))
+        {
+            Texture2D board = AmbientArt.Texture(AmbientArt.Blade(sign.Text, sign.Color, false, sign.RightEdge));
+            Vector2 at = new(sign.RightEdge ? sign.Position.X - board.GetWidth() : sign.Position.X, sign.Position.Y);
+            standing.Add((PictureOf(board), (Vector2I)(at - corner).Round(), false));
+        }
+
+        foreach (AmbientLoop loop in AmbientLoops.Plan(world.City, Zone).Where(l => Math.Abs(l.Position.X - building.CenterX) <= facade.Width))
+        {
+            standing.Add((PictureOf(AmbientArt.Texture(AmbientArt.Loop(loop.Kind, 0, loop.Variant))), (Vector2I)(loop.Position - corner).Round(), loop.Flip));
+        }
+
         // What an encounter sets down is not known until it is drawn, so the ground round its places counts as taken.
         List<Rect2I> taken = [.. world.StreetEncounters.InZone(Zone.Id).SelectMany(p => p.Points.Values).Select(point => new Rect2I((Vector2I)(point - new Vector2(28f, 44f) - corner), new Vector2I(56, 44)))];
+
+        // So does the sign of a stairwell down to the tunnels.
+        foreach (GateInfo gate in Zone.Gates.Where(g => g.Kind is GateKind.SubwayEntrance or GateKind.StationStairs && g.Side == GateSide.North && Math.Abs(g.Position - building.CenterX) < (facade.Width / 2f) + 60f))
+        {
+            Vector2 stairs = new(gate.Position, CityMap.BaseY + 21f);
+            taken.AddRange(AccessGateVisual.StairSign.Select(area => new Rect2I((Vector2I)(stairs + area.Position - corner).Round(), (Vector2I)area.Size)));
+        }
 
         HomeGoodsSpot SpotAt(int lift)
         {
@@ -196,7 +216,7 @@ public sealed partial class ZoneView
             front.AddPiece(shelf, new Vector2(x - ((shelf.GetWidth() - wares.GetWidth()) / 2), ground - raised - 2));
         }
 
-        front.AddPiece(wares, new Vector2(x, ground - raised - wares.GetHeight()));
+        front.AddGoods(wares, new Vector2(x, ground - raised - wares.GetHeight()));
     }
 
     // Reading a picture back from its texture is slow, so each is read once.

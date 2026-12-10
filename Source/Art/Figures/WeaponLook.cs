@@ -77,12 +77,15 @@ public enum WeaponParts
 /// <param name="Unique">The item id of a named weapon with details of its own, or null.</param>
 public sealed record WeaponLook(int Code, WeaponStyle Style, float Length, float Girth, Color? Head, Color? Handle, Color Accent, WeaponParts Parts, string? Unique)
 {
+    /// <summary>Gets the item id of a tool whose head has a shape of its own, such as the tines of a pitchfork, or null for the plain shape of the style.</summary>
+    public string? Shape { get; init; }
+
     /// <summary>Gets the key a painted sheet is cached under, which tells apart every look.</summary>
     public string Key => Code.ToString();
 
     /// <summary>Gets a string that differs between two looks of one style whenever a player could see a difference in colour or proportion.</summary>
     public string Signature
-        => $"{Style}|{(int)MathF.Round(Length / 0.02f)}|{(int)MathF.Round(Girth / 0.02f)}|{Quantize(Head)}|{Quantize(Handle)}|{(int)Parts}|{Unique}";
+        => $"{Style}|{(int)MathF.Round(Length / 0.02f)}|{(int)MathF.Round(Girth / 0.02f)}|{Quantize(Head)}|{Quantize(Handle)}|{(int)Parts}|{Unique}|{Shape}";
 
     private static string Quantize(Color? color)
         => color is { } c ? $"{(int)(c.R * 12f)}.{(int)(c.G * 12f)}.{(int)(c.B * 12f)}" : "-";

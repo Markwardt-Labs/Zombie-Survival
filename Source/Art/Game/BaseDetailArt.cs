@@ -67,6 +67,11 @@ public static class BaseDetailArt
             CrewTool.Lockpick => new Vector2(1f, 5f),
             CrewTool.Hand => new Vector2(2f, 3f),
             CrewTool.Shovel => new Vector2(3f, 16f),
+            CrewTool.Magazine => new Vector2(2f, 4f),
+            CrewTool.Cartridge or CrewTool.Shell => new Vector2(3f, 4f),
+            CrewTool.Quarrel => new Vector2(6f, 2f),
+            CrewTool.Arrow => new Vector2(9f, 2f),
+            CrewTool.Stone => new Vector2(3f, 3f),
             _ => new Vector2(4f, 4f),
         };
 
@@ -368,6 +373,50 @@ public static class BaseDetailArt
                 c.Rect(9, 5, 3, 1, ironDark);
                 c.Rect(8, 1, 5, 1, new Color(0.8f, 0.82f, 0.86f));
                 c.Rect(2, 15, 3, 1, woodDark);
+                break;
+            case CrewTool.Magazine:
+                c = new PixelCanvas(5, 8);
+                c.Rect(1, 1, 3, 6, ironDark);
+                c.Rect(2, 1, 1, 6, iron);
+                c.Rect(1, 6, 3, 1, ironDark);
+                c.Rect(2, 0, 1, 1, new Color(0.86f, 0.68f, 0.3f));
+                break;
+            case CrewTool.Cartridge:
+                c = new PixelCanvas(7, 7);
+                for (int i = 0; i < 3; i++)
+                {
+                    c.Rect(1 + (i * 2), 3, 1, 3, new Color(0.86f, 0.68f, 0.3f));
+                    c.Rect(1 + (i * 2), 2, 1, 1, new Color(0.72f, 0.45f, 0.25f));
+                }
+
+                break;
+            case CrewTool.Shell:
+                c = new PixelCanvas(7, 7);
+                for (int i = 0; i < 2; i++)
+                {
+                    c.Rect(1 + (i * 3), 1, 2, 3, new Color(0.8f, 0.18f, 0.14f));
+                    c.Rect(1 + (i * 3), 4, 2, 1, new Color(0.86f, 0.68f, 0.3f));
+                }
+
+                break;
+            case CrewTool.Quarrel:
+                c = new PixelCanvas(13, 5);
+                c.Rect(1, 2, 9, 1, wood);
+                c.Rect(10, 1, 2, 3, iron);
+                c.Rect(0, 1, 2, 3, new Color(0.75f, 0.2f, 0.16f));
+                break;
+            case CrewTool.Arrow:
+                c = new PixelCanvas(19, 5);
+                c.Rect(1, 2, 15, 1, wood);
+                c.Rect(16, 1, 2, 3, iron);
+                c.Rect(18, 2, 1, 1, iron);
+                c.Rect(0, 1, 3, 1, new Color(0.9f, 0.9f, 0.84f));
+                c.Rect(0, 3, 3, 1, new Color(0.9f, 0.9f, 0.84f));
+                break;
+            case CrewTool.Stone:
+                c = new PixelCanvas(6, 6);
+                c.Ellipse(0, 0, 6, 5, new Color(0.6f, 0.58f, 0.54f));
+                c.Rect(1, 1, 2, 1, new Color(0.78f, 0.76f, 0.72f));
                 break;
             default:
                 c = new PixelCanvas(2, 2);

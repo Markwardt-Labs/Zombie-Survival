@@ -31,4 +31,16 @@ public enum PlantKind
 
     /// <summary>A stand of nettles, which stings bare hands.</summary>
     Nettles,
+
+    /// <summary>A pumpkin patch still sprawling over an old plot.</summary>
+    Pumpkins,
+
+    /// <summary>Tomato plants tied to canes.</summary>
+    Tomatoes,
+
+    /// <summary>A stand of sweetcorn taller than a child.</summary>
+    Sweetcorn,
+
+    /// <summary>A grape vine gone wild over a trellis.</summary>
+    Grapes,
 }

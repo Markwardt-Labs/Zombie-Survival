@@ -29,6 +29,10 @@ public static class HostileArt
             HostileGang.Poachers => look with { Vest = 1, Accessory = 4, Helmet = 0, Headwear = 0, Pack = 1, Pants = new Color(0.26f, 0.24f, 0.16f), Shirt = new Color(0.32f, 0.34f, 0.2f) },
             HostileGang.Burners => look with { Vest = 3, Accessory = 1, Helmet = 0, Headwear = 0, Pack = 2, Pants = new Color(0.12f, 0.12f, 0.14f), Shirt = new Color(0.14f, 0.13f, 0.13f) },
             HostileGang.Wardens => look with { Vest = 12, Accessory = 0, Helmet = 3, Headwear = 0, Pack = leader ? 2 : 0, Pants = new Color(0.62f, 0.64f, 0.66f), Shirt = new Color(0.78f, 0.8f, 0.82f) },
+            HostileGang.Butchers => look with { Vest = 52, Accessory = leader ? 14 : 0, Helmet = leader ? 0 : 2, Headwear = 0, Pack = 0, Pants = new Color(0.2f, 0.18f, 0.18f), Shirt = new Color(0.8f, 0.77f, 0.7f) },
+            HostileGang.Wreckers => look with { Vest = 53, Accessory = 0, Helmet = 16, Headwear = 0, Pack = leader ? 2 : 0, Pants = new Color(0.14f, 0.18f, 0.24f), Shirt = new Color(0.22f, 0.3f, 0.36f) },
+            HostileGang.Convicts => look with { Vest = 54, Accessory = leader ? 4 : 0, Helmet = 0, Headwear = leader ? 0 : 2, Pack = 0, HairStyle = leader ? 8 : 0, Pants = new Color(0.86f, 0.42f, 0.1f), Shirt = new Color(0.86f, 0.42f, 0.1f) },
+            HostileGang.Harvesters => look with { Vest = 55, Accessory = leader ? 7 : 0, Helmet = 17, Headwear = 0, Pack = 0, Pants = new Color(0.34f, 0.27f, 0.17f), Shirt = new Color(0.5f, 0.36f, 0.2f) },
             _ => look,
         };
     }
@@ -122,9 +126,10 @@ public static class HostileArt
     public static FigureSheet.Painted Paint(HostileKind kind, int variant, District? district = null, int worn = 0)
     {
         int wrapped = Wrap(variant);
-        string item = HostileStats.WeaponItem(kind, wrapped);
+        int joined = HostileGangs.Join(wrapped, HostileGangs.Of(variant));
+        string item = HostileStats.WeaponItem(kind, joined);
         WeaponStyle style = ItemCatalog.Get(item).Style;
-        return FigureSheet.Paint(Look(kind, HostileGangs.Join(wrapped, HostileGangs.Of(variant)), district, worn), Enum.Parse<FigureWeapon>(style.ToString()), WeaponLooks.Of(item));
+        return FigureSheet.Paint(Look(kind, joined, district, worn), Enum.Parse<FigureWeapon>(style.ToString()), WeaponLooks.Of(item));
     }
 
     /// <summary>Returns the key the frames of a hostile are cached under.</summary>

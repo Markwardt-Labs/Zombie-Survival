@@ -30,6 +30,7 @@ public partial class GameWorld
         throwCooldown = ThrowRules.Cooldown;
         Local.Bag.TakeOne(slot);
         BagChanged();
+        Local.Throw();
         PlayOwn(ThrowRules.SoundOf(spec.Id), 0.6f);
         if (IsHost)
         {
@@ -127,10 +128,11 @@ public partial class GameWorld
             }
         }
 
-        ShowThrow(zone, player.Position + new Vector2(0f, -18f), landing, GadgetRules.ThrowFirecracker);
+        int look = ThrowRules.LookOf(id);
+        ShowThrow(zone, player.Position + new Vector2(0f, -18f), landing, look);
         if (HasPeers)
         {
-            Rpc(nameof(RpcThrown), zone, player.Position + new Vector2(0f, -18f), landing, GadgetRules.ThrowFirecracker);
+            Rpc(nameof(RpcThrown), zone, player.Position + new Vector2(0f, -18f), landing, look);
         }
 
         return hits.Count;

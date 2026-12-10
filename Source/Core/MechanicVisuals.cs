@@ -191,9 +191,13 @@ public static class MechanicVisuals
     private static void CombatEntries(List<MechanicVisual> list)
     {
         VisualArea a = VisualArea.Combat;
+        list.Add(Vis(a, "combat.fire.sit", "Sitting by a fire", "The figure sits on a log facing the campfire, on every machine", 'A', "SeatArt,IdleArt"));
         list.Add(Vis(a, "combat.melee", "Melee swing", "Attack clip with blood or dust burst on a hit", 'A', "FigureAnimator,BurstEffect"));
         list.Add(Vis(a, "combat.shot", "Gunshot", "Tracer, muzzle flash and ejected casing", 'A', "ShotEffect"));
-        list.Add(Vis(a, "combat.throw", "Thrown weapons", "A flying knife, axe, javelin or bolas along the lane", 'A', "ThrownVisual"));
+        list.Add(Vis(a, "combat.throw", "Thrown weapons", "The arm swings and a knife, axe, javelin, bolas, dart or net flies along the lane in its own shape; a flare, firecracker, bottle or smoke tin arcs the same way", 'A', "ThrownVisual,PlayerActor"));
+        list.Add(Vis(a, "combat.reload", "Reloading", "The ammunition goes into the weapon in hand and an empty magazine, brass or hulls drop to the floor, on every machine", 'A', "SpentRounds,BaseDetailArt"));
+        list.Add(Vis(a, "combat.player.hit", "A player hit", "Blood sprays from the figure as the blow lands", 'A', "BurstEffect"));
+        list.Add(Vis(a, "combat.door.work", "Barricading, repairing and building", "The figure swings a hammer, or a crowbar to take boards off", 'A', "BaseDetailArt,PlayerActor"));
         list.Add(Vis(a, "combat.flare", "Flare", "A bright red light for 25 seconds", 'A', "FlareLight"));
         list.Add(Vis(a, "combat.firecracker", "Firecracker", "A thrown arc and a bang flash", 'A', "BangFlash"));
         list.Add(Vis(a, "combat.molotov", "Molotov and fire patch", "Burning ground patch with flame light", 'A', "PatchVisual,GroundPatch"));

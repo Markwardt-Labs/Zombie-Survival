@@ -149,7 +149,7 @@ public partial class GameWorld
         }
 
         whistleCooldown = GadgetRules.WhistleCooldown;
-        Local.StartWork(CrewTool.Whistle, FieldUseLook.BriefSeconds, false);
+        Local.StartWork(FieldUseLook.Gadget("whistle"), FieldUseLook.BriefSeconds, false);
         if (IsHost)
         {
             HostWhistle(Local.PeerId);
@@ -198,13 +198,9 @@ public partial class GameWorld
 
     private void ThrowGadget(int slot, int kind)
     {
-        if (FieldUseLook.Gadget(Local.Bag.Slots[slot]!.Id) is var held && held != CrewTool.None)
-        {
-            Local.StartWork(held, FieldUseLook.Seconds(held), false);
-        }
-
         Local.Bag.TakeOne(slot);
         BagChanged();
+        Local.Throw();
         PlayOwn("swing", 0.5f);
         if (IsHost)
         {
@@ -238,7 +234,7 @@ public partial class GameWorld
     {
         if (zone == Local.Zone)
         {
-            EntityParent(zone).AddChild(new ThrownVisual(from, to, GadgetRules.FlightSeconds, kind == GadgetRules.ThrowFlare));
+            EntityParent(zone).AddChild(new ThrownVisual(from, to, kind));
         }
     }
 

@@ -61,6 +61,7 @@ public partial class GameWorld
         reloadSlot = Local.Bag.HeldSlot;
         reloadMidSounded = false;
         Local.Busy = true;
+        Local.StartWork(FieldUseLook.Reload(spec.Id), reloadSeconds, false);
         PlayOwn("reload_out", 0.8f);
     }
 
@@ -109,6 +110,11 @@ public partial class GameWorld
         }
 
         reloading = false;
+        if (FieldUseLook.IsReload(Local.WorkTool))
+        {
+            Local.StopWork();
+        }
+
         if (!searching)
         {
             Local.Busy = false;

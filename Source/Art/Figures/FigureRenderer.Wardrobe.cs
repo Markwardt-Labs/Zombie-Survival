@@ -259,13 +259,25 @@ internal sealed partial class FigureRenderer
                 b.Capsule(At(r * 0.55f, 1.4f), At(r * 0.8f, 5f), 2.2f, 0.4f, (t, w) => t > 0.25f && (int)(t * 9f) % 3 == 0 && MathF.Abs(w) < 0.3f ? undershirt : color.Shadowed(0.08f));
                 break;
             case 3:
-                Color gold = new(0.96f, 0.8f, 0.24f);
-                foreach ((float forward, float down) in new[] { (0.2f, 1.4f), (0.5f, 2.4f), (0.75f, 3.4f), (0.95f, 2.4f) })
+                // The chain hangs at the front of the chest, clear of the near arm, with a shade under it to stand off the cloth, and is a darker gold on pale shirts.
+                Color gold = shirt.Luminance > 0.6f ? new Color(0.72f, 0.48f, 0.06f) : new Color(1f, 0.86f, 0.3f);
+                Color under = shirt.Darkened(0.6f);
+                Vector2[] chain = [At(r * 0.35f, 0.8f), At(r * 0.55f, 1.7f), At(r * 0.7f, 2.6f), At(r * 0.85f, 3.5f), At(r * 1.05f, 3f), At(r * 1.15f, 2f)];
+                foreach (Vector2 link in chain)
                 {
-                    b.Stamp(At(r * forward, down), gold);
+                    b.Stamp(link + Vector2.Down, under);
                 }
 
-                b.Stamp(At(r * 0.75f, 4.4f), new Color(0.4f, 0.86f, 0.84f));
+                foreach (Vector2 link in chain)
+                {
+                    b.Stamp(link, gold);
+                }
+
+                Vector2 pendant = At(r * 0.8f, 4.6f);
+                b.Stamp(pendant, new Color(0.45f, 0.95f, 0.92f));
+                b.Stamp(pendant + Vector2.Right, new Color(0.22f, 0.66f, 0.7f));
+                b.Stamp(pendant + Vector2.Down, new Color(0.22f, 0.66f, 0.7f));
+                b.Stamp(pendant + Vector2.One, new Color(0.12f, 0.42f, 0.5f));
                 break;
             default:
                 b.Capsule(At(r * 0.75f, 1.4f), At(r * 0.75f, 2.2f), 1.1f, 1.1f, (t, w) => color.Shadowed(0.2f));
@@ -298,11 +310,22 @@ internal sealed partial class FigureRenderer
         switch (look.Eyewear)
         {
             case 1:
-                Color rim = new(0.2f, 0.17f, 0.15f);
-                Row(-0.5f, -0.8f, 4.3f, rim);
-                b.Stamp(W(1.4f, 0.4f), glass);
-                b.Stamp(W(3.4f, 0.4f), glass);
-                b.Stamp(W(2.4f, 0.4f), rim);
+                // Square frames round pale lenses with the eye still in them, silver on dark skin so they never sink into the face.
+                bool deep = skin.Luminance < 0.4f;
+                Color rim = deep ? new Color(0.86f, 0.88f, 0.92f) : new Color(0.24f, 0.18f, 0.2f);
+                Color lens = deep ? new Color(0.5f, 0.68f, 0.8f) : glass;
+                foreach (float v in new[] { -0.2f, 0.8f })
+                {
+                    Row(v, 1.2f, 3.8f, lens);
+                    b.Stamp(W(0.7f, v), rim);
+                    b.Stamp(W(4.4f, v), rim);
+                }
+
+                Row(-1.2f, 0.9f, 4.4f, rim);
+                Row(1.8f, 1.4f, 3.8f, rim);
+                Row(-0.3f, -1.4f, 0.2f, rim);
+                b.Stamp(W(2.1f, -0.1f), dark);
+                b.Stamp(W(2.1f, -0.1f) + new Vector2(0f, 1f), dark);
                 break;
             case 2:
                 Row(-0.7f, -1f, 4.4f, dark);
@@ -322,9 +345,11 @@ internal sealed partial class FigureRenderer
                 Row(-0.2f, -1.2f, 0.4f, wire);
                 break;
             case 4:
-                Row(-0.5f, 1.4f, 3.1f, dark);
-                Row(0.4f, 1.4f, 3.1f, dark);
-                Color cord = new(0.3f, 0.2f, 0.14f);
+                Row(-0.5f, 1.2f, 3.6f, dark);
+                Row(0.4f, 1.2f, 3.6f, dark);
+                Row(1.3f, 1.8f, 3f, dark);
+                b.Stamp(W(1.6f, -0.4f), new Color(0.42f, 0.36f, 0.34f));
+                Color cord = new(0.66f, 0.48f, 0.3f);
                 b.Stamp(W(0.6f, -1.3f), cord);
                 b.Stamp(W(-0.4f, -1.8f), cord);
                 b.Stamp(W(-1.4f, -2.2f), cord);

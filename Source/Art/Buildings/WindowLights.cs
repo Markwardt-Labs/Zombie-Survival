@@ -120,6 +120,14 @@ public static class WindowLights
         }
     }
 
+    /// <summary>Returns the openings of a front that a lived-in fortified home nails boards over: the ground floor windows without bars that are large enough to board.</summary>
+    public static IReadOnlyList<FacadeOpening> Boardable(IReadOnlyList<FacadeOpening> openings)
+        => [.. openings.Where(o => o.Floor == 0 && !o.Barred && o.Width >= 6 && o.Height >= 6)];
+
+    /// <summary>Returns the windows left lit once those behind boarded openings are taken out; their light would otherwise blaze through the gaps between the boards.</summary>
+    public static IReadOnlyList<LitWindow> Unboarded(IReadOnlyList<LitWindow> windows, IReadOnlyList<FacadeOpening> boarded)
+        => [.. windows.Where(w => !boarded.Any(o => new Rect2I(o.CenterX - (o.Width / 2) - 1, o.Top - 1, o.Width + 2, o.Height + 2).Intersects(w.Rect)))];
+
     /// <summary>Paints the patches of light the lit ground floor windows of one layer throw on the pavement below the front, widening and fading away from the wall. The image is <see cref="SpillPad"/> wider on each side than the facade and <see cref="SpillHeight"/> tall.</summary>
     public static Image PaintSpill(IReadOnlyList<LitWindow> windows, Vector2I size, bool candles, bool tvs)
     {

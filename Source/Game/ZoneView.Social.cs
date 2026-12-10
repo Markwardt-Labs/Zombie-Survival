@@ -90,6 +90,11 @@ public sealed partial class ZoneView
             int look = SocialVisualRules.TentLook(first.District, first.Building);
             AddCampSprite(SocialArt.Tent(look), new Vector2(x - 40f, y + 4f));
             AddCampSprite(SocialArt.Flag(SocialVisualRules.CampFaction()), new Vector2(x + 40f, y - 2f));
+            HostileGang gang = HostileGangs.Pick(first.District, HostileBandKind.Camp, world.Seed, 0);
+            if (gang != HostileGang.None)
+            {
+                AddCampSprite(SocialArt.GangGear(gang), new Vector2(x + 66f, y + 3f));
+            }
         }
     }
 

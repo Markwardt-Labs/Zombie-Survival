@@ -135,10 +135,10 @@ public class UiMetricsTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void TheCharacterEditorStacksItsColorsOnlyOnANarrowPage()
+    public void TheCharacterEditorTightensOnlyOnANarrowPage()
     {
-        CharacterEditor.StacksIn(0f).ShouldBeFalse("a panel that scales to fit has no width limit");
-        CharacterEditor.StacksIn(CharacterEditor.FullWidth).ShouldBeFalse();
-        CharacterEditor.StacksIn(CharacterEditor.FullWidth - 1f).ShouldBeTrue();
+        CharacterEditor.TightIn(0f).ShouldBeFalse("a panel that scales to fit has no width limit");
+        CharacterEditor.TightIn(CharacterEditor.FullWidth).ShouldBeFalse();
+        CharacterEditor.TightIn(CharacterEditor.FullWidth - 1f).ShouldBeTrue();
     }
 }

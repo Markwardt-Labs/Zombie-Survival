@@ -17,6 +17,8 @@ How state shows:
 - Specialists: each keeps a piece at the base for what they add to its numbers (a dose rack, a rigged cold box, charges and a plunger, a route map).
 - Projects that make goods: what they make waits beside them, more as the stock grows.
 - Places: a stool beside the keeper holds the waiting welcome parcel, a mug for trust and two for a friend, the goods trust opened and a named weapon; a cloth covers a service that is not open yet.
+- Hands at work: a throw swings an empty arm and the thing flies in its own shape; a reload feeds the ammunition in and drops the empty magazine or cases; barricading, repairing, taking boards off and building swing a hammer or crowbar; a player by a fire sits on a log, and one who talks stands facing the speaker.
+- A blow on a player sprays blood as it does on anyone else.
 - Rest and recovery: a figure bends over the bed it rests on; the infirmary leaves litter where someone was patched up and they wear a dressing for a while.
 - Places that are yours or change: belongings by the bed or bedroll each player wakes at, open job slips on the board, a trader packing up before leaving.
 - Co-op: the above come from state the host syncs (snapshot bits, event and campfire lists, door state) or from each peer's own work byte, so every machine shows them.

@@ -207,12 +207,18 @@ public partial class GameWorld
     {
         sitting = true;
         Local.Busy = true;
+        Local.SetSitting(true);
+        if (campfires.Where(f => f.Zone == Local.Zone).MinBy(f => Local.Position.DistanceTo(f.Position)) is { } fire)
+        {
+            Local.FaceRight(fire.Position.X >= Local.Position.X);
+        }
     }
 
     private void StandUp()
     {
         sitting = false;
         Local.Busy = false;
+        Local.SetSitting(false);
     }
 
     // Sitting by the fire recovers stamina fast and adds a little healing to the fire's own. Moving, a panel, dying or the fire going out ends it.

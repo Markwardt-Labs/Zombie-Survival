@@ -123,6 +123,24 @@ public enum CrewTool : byte
 
     /// <summary>A short shovel for clearing rubble.</summary>
     Shovel = 29,
+
+    /// <summary>A box magazine pushed up into a pistol or a rifle.</summary>
+    Magazine = 30,
+
+    /// <summary>Brass cartridges thumbed into a cylinder or a bolt action, one at a time.</summary>
+    Cartridge = 31,
+
+    /// <summary>Red shells fed into a shotgun.</summary>
+    Shell = 32,
+
+    /// <summary>A short bolt laid on a crossbow.</summary>
+    Quarrel = 33,
+
+    /// <summary>A long arrow drawn up to the string.</summary>
+    Arrow = 34,
+
+    /// <summary>A round stone set in the pouch of a slingshot.</summary>
+    Stone = 35,
 }
 
 /// <summary>The pure rules of what the crew of the base do with their hands: the pose and tool of each activity, the beat of a swing, the short patrol of a guard by day and the meal hours. Cosmetic only; derived from the routine and the clock, which every peer holds.</summary>

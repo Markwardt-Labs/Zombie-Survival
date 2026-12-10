@@ -96,6 +96,23 @@ public static class FieldUseLook
             _ => CrewTool.None,
         };
 
+    /// <summary>Returns what the hands feed into a ranged weapon while it is reloaded, or <see cref="CrewTool.None"/> for anything else.</summary>
+    public static CrewTool Reload(string weaponId)
+        => weaponId switch
+        {
+            "pistol" or "assaultrifle" or "smg" => CrewTool.Magazine,
+            "revolver" or "marshalrevolver" or "huntingrifle" or "callowayrifle" => CrewTool.Cartridge,
+            "shotgun" or "sawedoff" => CrewTool.Shell,
+            "crossbow" or "pistolcrossbow" => CrewTool.Quarrel,
+            "bow" or "compoundbow" => CrewTool.Arrow,
+            "slingshot" => CrewTool.Stone,
+            _ => CrewTool.None,
+        };
+
+    /// <summary>Returns whether a tool is ammunition going into a weapon.</summary>
+    public static bool IsReload(CrewTool tool)
+        => tool is CrewTool.Magazine or CrewTool.Cartridge or CrewTool.Shell or CrewTool.Quarrel or CrewTool.Arrow or CrewTool.Stone;
+
     /// <summary>Returns the seconds a tool is held for a use.</summary>
     public static float Seconds(CrewTool tool)
         => tool switch
@@ -113,7 +130,7 @@ public static class FieldUseLook
 
     /// <summary>Returns whether a tool is held up and kept still instead of swung: a plate at the mouth, binoculars at the eyes, a map or note to read, a compass in the palm, a bottle, a syringe, a whistle, a flare or a rod.</summary>
     public static bool Raised(CrewTool tool)
-        => ToMouth(tool) || tool is CrewTool.Binoculars or CrewTool.Paper or CrewTool.Compass or CrewTool.Syringe or CrewTool.Whistle or CrewTool.Flare or CrewTool.Rod;
+        => ToMouth(tool) || IsReload(tool) || tool is CrewTool.Binoculars or CrewTool.Paper or CrewTool.Compass or CrewTool.Syringe or CrewTool.Whistle or CrewTool.Flare or CrewTool.Rod;
 
     /// <summary>Returns how high up the body a raised tool is held, as a share of the figure's height.</summary>
     public static float Height(CrewTool tool)
@@ -126,6 +143,7 @@ public static class FieldUseLook
             CrewTool.Flare => 0.72f,
             CrewTool.Rod => 0.6f,
             CrewTool.Syringe => 0.6f,
+            CrewTool.Magazine or CrewTool.Cartridge or CrewTool.Shell or CrewTool.Quarrel or CrewTool.Arrow or CrewTool.Stone => 0.46f,
             CrewTool.Bottle or CrewTool.Tin or CrewTool.Snack or CrewTool.Pills => 0.58f,
             _ => 0.52f,
         };
@@ -139,12 +157,23 @@ public static class FieldUseLook
             CrewTool.Whistle => 3f,
             CrewTool.Rod => 9f,
             CrewTool.Flare => 7f,
+            CrewTool.Magazine or CrewTool.Cartridge or CrewTool.Shell or CrewTool.Stone => 9f,
+            CrewTool.Quarrel => 10f,
+            CrewTool.Arrow => 7f,
             _ => 6f,
         };
 
     /// <summary>Returns how far, in pixels, a tool that goes to the mouth is lifted at a moment of the use: it rises, stays a moment and sinks again, once a use.</summary>
     public static float Lift(CrewTool tool, float clock)
     {
+        if (IsReload(tool))
+        {
+            // Ammunition comes up from the belt into the weapon, again and again for those loaded one round at a time.
+            float period = tool is CrewTool.Shell or CrewTool.Cartridge ? 0.45f : 0.9f;
+            float share = Math.Clamp((clock % period) / (period * 0.7f), 0f, 1f);
+            return -MathF.Round(9f * (1f - share));
+        }
+
         if (!ToMouth(tool))
         {
             return 0f;

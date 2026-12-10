@@ -172,6 +172,11 @@ public partial class AutoPilot
                 HomeFront? front = world.DebugLocalView.HomeFrontOf(building.Id);
                 GD.Print($"homes {key} front: {(front == null ? "none" : $"{front.Pieces} pieces, {front.Lights} lights")} of {world.DebugLocalView.HomeFrontCount} fronts built");
                 Shot($"homes_{key}_out_{label}");
+                if (bright && front?.Goods is { } goods)
+                {
+                    GD.Print($"homes {key} goods {await GoodsShown(goods):F0}% visible in {building.Street} at {goods.GetGlobalTransformWithCanvas().Origin}");
+                }
+
                 world.DebugTeleport(plan.Zone, plan.Position + new Vector2(-34f, 6f));
                 worst = Math.Max(worst, await Worst(0.9));
                 GD.Print($"homes {key} ({label}) extra residents {plan.Hands.Count}: {string.Join(", ", plan.Hands.Select(h => h.Hand.Name))}");
@@ -180,6 +185,48 @@ public partial class AutoPilot
         }
 
         GD.Print($"homes shots: {chosen.Count} places, worst frame {worst:F0} ms");
+    }
+
+    // The share of the goods' pixels that change the picture when they are taken away, so anything drawn in front of them lowers it.
+    private async Task<float> GoodsShown(Sprite2D goods)
+    {
+        await Frames(2);
+        Image with = GetViewport().GetTexture().GetImage();
+        goods.Visible = false;
+        await Frames(2);
+        Image without = GetViewport().GetTexture().GetImage();
+        goods.Visible = true;
+        Transform2D place = goods.GetGlobalTransformWithCanvas();
+        float scale = with.GetWidth() / GetViewport().GetVisibleRect().Size.X;
+        Image art = goods.Texture.GetImage();
+        int solid = 0;
+        int seen = 0;
+        for (int y = 0; y < art.GetHeight(); y++)
+        {
+            for (int x = 0; x < art.GetWidth(); x++)
+            {
+                if (art.GetPixel(x, y).A < 0.9f)
+                {
+                    continue;
+                }
+
+                Vector2I at = (Vector2I)((place * new Vector2(x + 0.5f, y + 0.5f)) * scale);
+                if (at.X < 0 || at.Y < 0 || at.X >= with.GetWidth() || at.Y >= with.GetHeight())
+                {
+                    continue;
+                }
+
+                solid++;
+                Color a = with.GetPixel(at.X, at.Y);
+                Color b = without.GetPixel(at.X, at.Y);
+                if (Math.Abs(a.R - b.R) + Math.Abs(a.G - b.G) + Math.Abs(a.B - b.B) > 0.06f)
+                {
+                    seen++;
+                }
+            }
+        }
+
+        return solid == 0 ? 0f : 100f * seen / solid;
     }
 
     // Waits and returns the longest frame in the time, in milliseconds.

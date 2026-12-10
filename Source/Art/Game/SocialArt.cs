@@ -29,6 +29,10 @@ public static partial class SocialArt
     public static string Tent(int look)
         => $"tent:{Math.Abs(look) % 3}";
 
+    /// <summary>Returns the key of what a gang keeps beside its camp: fuel drums and cans for the burners, a rack of stretched hides for the poachers.</summary>
+    public static string GangGear(HostileGang gang)
+        => $"ganggear:{(gang == HostileGang.Burners ? 1 : 0)}";
+
     /// <summary>Returns the key of the fire pit of a camp, burning or cold.</summary>
     public static string Fire(bool lit)
         => $"fire:{(lit ? 1 : 0)}";
@@ -122,6 +126,7 @@ public static partial class SocialArt
             "flag" => PaintFlag(Number(parts, 1)),
             "pennants" => PaintPennants(Number(parts, 1), Number(parts, 2)),
             "tent" => PaintTent(Number(parts, 1)),
+            "ganggear" => PaintGangGear(Number(parts, 1) == 1),
             "fire" => PaintFire(Number(parts, 1) == 1),
             "hide" => PaintHide((HideCue)Number(parts, 1), Number(parts, 2), Number(parts, 3)),
             "board" => PaintBoard(Number(parts, 1)),

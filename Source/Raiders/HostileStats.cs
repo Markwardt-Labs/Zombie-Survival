@@ -38,9 +38,9 @@ public sealed record HostileStats
         return stats with { Health = stats.Health * ZombieRoster.HealthFactor(group) };
     }
 
-    /// <summary>Returns the weapon a hostile of a rank and look carries: bats and pipes for scouts, machetes and crowbars for raiders, a machete for a leader.</summary>
+    /// <summary>Returns the weapon a hostile of a rank and look carries: a gang member carries one of the arms of the gang; otherwise bats and pipes for scouts, machetes and crowbars for raiders, a machete for a leader.</summary>
     public static string WeaponItem(HostileKind kind, int variant)
-        => kind switch
+        => HostileGangs.Arms(HostileGangs.Of(variant)) is { Count: > 0 } arms ? arms[Math.Abs(HostileGangs.Plain(variant)) % arms.Count] : kind switch
         {
             HostileKind.Leader => "machete",
             HostileKind.Raider => variant % 2 == 0 ? "machete" : "crowbar",

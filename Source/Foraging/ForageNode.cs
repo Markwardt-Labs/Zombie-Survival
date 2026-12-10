@@ -102,7 +102,7 @@ public sealed partial class ForageNode : Node2D
                 break;
             case ForageKind.Plant:
                 sprite.Texture = ForageArt.Plant(Site.Plant, Site.Id, key);
-                sprite.Position = new Vector2(-20f, PlantTop);
+                sprite.Position = new Vector2(PlantLeft, PlantTop);
                 break;
             case ForageKind.Wreck:
                 sprite.Texture = ForageArt.StrippedParts(Site.Id);
@@ -150,8 +150,10 @@ public sealed partial class ForageNode : Node2D
         }
     }
 
-    // The plant picture stands on its foot whatever its height: an apple tree is taller than a bush.
+    // The plant picture stands on its foot whatever its size: an apple tree is broader and taller than a bush.
     private float PlantTop => 1f - sprite.Texture.GetHeight();
+
+    private float PlantLeft => -MathF.Floor(sprite.Texture.GetWidth() / 2f);
 
     private void Apply()
     {
@@ -159,7 +161,7 @@ public sealed partial class ForageNode : Node2D
         {
             // The plant sways side to side with the hands in it, a pixel at about two beats a second.
             float sway = handled ? MathF.Round(MathF.Sin(time * 12f)) : 0f;
-            sprite.Position = new Vector2(-20f + sway, PlantTop);
+            sprite.Position = new Vector2(PlantLeft + sway, PlantTop);
             return;
         }
 

@@ -121,6 +121,19 @@ public class Interiors17Tests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void ABoardedWindowOfAFortifiedHomeShowsNoLampThroughItsGaps()
+    {
+        FacadeOpening boarded = new() { CenterX = 26, Top = 110, Width = 14, Height = 18 };
+        FacadeOpening upstairs = new() { CenterX = 26, Top = 20, Width = 14, Height = 18, Floor = 1 };
+        FacadeOpening barred = new() { CenterX = 70, Top = 110, Width = 14, Height = 18, Barred = true };
+        IReadOnlyList<FacadeOpening> boards = WindowLights.Boardable([boarded, upstairs, barred]);
+        boards.ShouldBe([boarded]);
+        LitWindow behind = new(new Rect2I(20, 111, 12, 16), WindowLightKind.Warm, 5);
+        LitWindow above = new(new Rect2I(20, 21, 12, 16), WindowLightKind.Warm, 5, 1);
+        WindowLights.Unboarded([behind, above], boards).ShouldBe([above]);
+    }
+
+    [Test]
     public void EveryContainerSpillsAPictureOfSomething()
     {
         foreach (ContainerKind container in Enum.GetValues<ContainerKind>())

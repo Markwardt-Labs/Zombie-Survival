@@ -33,6 +33,9 @@ public partial class GameWorld
     /// <summary>Gets whether the local player is in a conversation.</summary>
     public bool Talking => talk != null;
 
+    /// <summary>Gets whether the local player is busy with something done standing or sitting upright (talking, reloading, resting by a fire), not bent over a search.</summary>
+    public bool BusyUpright => talk != null || reloading || sitting;
+
     /// <summary>Gets the running conversation, or null.</summary>
     public DialogueSession? Conversation => talk;
 
@@ -88,6 +91,7 @@ public partial class GameWorld
         talkSpeaker = speaker;
         talkSpot = spot;
         talkFigure = figure;
+        Local.FaceRight(spot.X >= Local.Position.X);
         talkZone = Local.Zone;
         talkHealth = Local.Health;
         talkVisits = Dialogue.Talked(speaker.Id);

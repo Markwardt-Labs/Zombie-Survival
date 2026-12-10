@@ -164,6 +164,8 @@ public partial class GameWorld
         PlayOwn(door.Open ? "door_shut" : GateSound(gate));
     }
 
+    private static readonly float doorWorkSeconds = 0.9f;
+
     private void RemoveDoorExtra(int doorId)
     {
         if (Door(doorId).Braced)
@@ -193,6 +195,7 @@ public partial class GameWorld
 
         BagChanged();
         PlayOwn("hammer");
+        Local.StartWork(CrewTool.Crowbar, doorWorkSeconds);
         if (IsHost)
         {
             HostDoorAction(doorId, DoorAction.Unbarricade);
@@ -212,6 +215,7 @@ public partial class GameWorld
 
         BagChanged();
         PlayOwn("hammer");
+        Local.StartWork(CrewTool.Hammer, doorWorkSeconds);
         RequestDoor(doorId, action);
     }
 

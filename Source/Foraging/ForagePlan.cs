@@ -57,7 +57,9 @@ public static class ForagePlan
             }
         }
 
-        AddWildPlants(sites, city, seed, strays, encounters);
+        Dictionary<int, NavGrid> grids = city.Zones.Where(z => z.Kind == ZoneKind.Street).ToDictionary(z => z.Id, z => new NavGrid(z));
+        AddWildPlants(sites, city, seed, strays, encounters, grids);
+        AddGardens(sites, city, seed, strays, encounters, grids);
         return sites;
     }
 
@@ -84,36 +86,74 @@ public static class ForagePlan
         return PlantKind.Onions + random.Weighted(weights);
     }
 
-    /// <summary>Returns the size of the picture of a plant on its site: an apple tree stands taller than a bed or a bush.</summary>
+    /// <summary>Returns how many old garden beds (pumpkins, tomatoes, sweetcorn and vines) a street has on top of the other sites.</summary>
+    public static int GardenBeds(District district)
+        => district is District.Suburbs or District.OldTown or District.Midtown ? 3 : 2;
+
+    /// <summary>Returns what grows in a garden bed: pumpkins and tomatoes in the back gardens, sweetcorn in the open plots, vines on the old walls and the water front.</summary>
+    public static PlantKind GardenFor(District district, SeededRandom random)
+    {
+        float[] weights = district switch
+        {
+            District.Suburbs => [4f, 4f, 3f, 1f],
+            District.Midtown or District.Medical => [3f, 4f, 2f, 2f],
+            District.OldTown => [2f, 2f, 1f, 5f],
+            District.Waterfront => [1f, 3f, 2f, 4f],
+            _ => [3f, 2f, 4f, 1f],
+        };
+        return PlantKind.Pumpkins + random.Weighted(weights);
+    }
+
+    /// <summary>Returns the size of the picture of a plant on its site: an apple tree stands taller than a bed or a bush, and the garden crops are broader or taller than the wild ones.</summary>
     public static (float Width, float Height) PlantSize(PlantKind plant)
-        => plant == PlantKind.Apples ? (52f, 70f) : (30f, 26f);
+        => plant switch
+        {
+            PlantKind.Apples => (52f, 70f),
+            PlantKind.Pumpkins => (44f, 24f),
+            PlantKind.Tomatoes => (36f, 40f),
+            PlantKind.Sweetcorn => (40f, 50f),
+            PlantKind.Grapes => (46f, 48f),
+            _ => (30f, 26f),
+        };
 
     // The wild plants are placed after every older site of the city, from a stream of their own, so no older id or position moves and saves keep their picked plants.
-    private static void AddWildPlants(List<ForageSite> sites, CityMap city, int seed, List<DogSpot> strays, ILookup<int, EncounterPlan> encounters)
+    private static void AddWildPlants(List<ForageSite> sites, CityMap city, int seed, List<DogSpot> strays, ILookup<int, EncounterPlan> encounters, Dictionary<int, NavGrid> grids)
+        => Grow(sites, city, seed, strays, encounters, grids, 8310, [PlantKind.Onions, PlantKind.Apples, PlantKind.Nettles], WildPlants, WildPlantFor, false);
+
+    // The garden crops come last of all, from their own stream, for the same reason.
+    private static void AddGardens(List<ForageSite> sites, CityMap city, int seed, List<DogSpot> strays, ILookup<int, EncounterPlan> encounters, Dictionary<int, NavGrid> grids)
+        => Grow(sites, city, seed, strays, encounters, grids, 8320, [PlantKind.Pumpkins, PlantKind.Tomatoes, PlantKind.Sweetcorn, PlantKind.Grapes], GardenBeds, GardenFor, true);
+
+    private static void Grow(List<ForageSite> sites, CityMap city, int seed, List<DogSpot> strays, ILookup<int, EncounterPlan> encounters, Dictionary<int, NavGrid> grids, int stream, PlantKind[] kinds, Func<District, int> countOf, Func<District, SeededRandom, PlantKind> pick, bool sweep)
     {
         // The first spots of the city take one of each, so no city is left without a kind and the recipes that need it.
-        Queue<PlantKind> missing = new([PlantKind.Onions, PlantKind.Apples, PlantKind.Nettles]);
+        Queue<PlantKind> missing = new(kinds);
         foreach (ZoneInfo zone in city.Zones.Where(z => z.Kind == ZoneKind.Street))
         {
-            SeededRandom random = SeededRandom.From(seed, 8310, zone.Id);
+            SeededRandom random = SeededRandom.From(seed, stream, zone.Id);
             List<(Vector2 Foot, float Width, float Height)> fronts = Fronts(zone, encounters[zone.Id]);
             List<Vector2> taken = [.. strays.Where(d => d.Zone == zone.Id).Select(d => d.Position), .. sites.Where(s => s.Zone == zone.Id).Select(s => s.Position)];
-            int count = WildPlants(zone.District);
-            NavGrid open = new(zone);
+            int count = countOf(zone.District);
+            NavGrid open = grids[zone.Id];
             List<Rect2> pieces = encounters[zone.Id].SelectMany(p => EncounterBlockers.Of(p, new EncounterState(p, []))).ToList();
+
+            // The walkable street with everything placed so far, worked out again only once a bed has been added.
+            NavGrid? before = null;
             for (int i = 0; i < count; i++)
             {
-                PlantKind plant = WildPlantFor(zone.District, random);
+                PlantKind plant = pick(zone.District, random);
                 plant = missing.Count > 0 ? missing.Peek() : plant;
-                for (int attempt = 0; attempt < 48; attempt++)
+                IEnumerable<Vector2> spots = sweep ? Along(zone, random, PlantSize(plant).Width / 2f, taken) : Scattered(zone, random, taken);
+                foreach (Vector2 point in spots)
                 {
-                    if (SpotFinder.Find(zone, random, 18f, CityMap.FloorTop + 14, StreetPlacements.RoadTop - 4f, taken, 80f, 200f, 20f) is not { } point || !Clear(zone, point, plant, fronts, encounters[zone.Id], sites))
+                    if (!Clear(zone, point, plant, fronts, encounters[zone.Id], sites))
                     {
                         continue;
                     }
 
                     ForageSite site = new() { Id = sites.Count + 1, Zone = zone.Id, Kind = ForageKind.Plant, Position = point, District = zone.District, Plant = plant };
-                    if (CutsOff(zone, open, pieces, sites, encounters[zone.Id], site))
+                    before ??= open.WithBlockers([.. pieces, .. sites.Where(s => s.Zone == zone.Id).Select(ForageRules.Block).OfType<Rect2>()]);
+                    if (CutsOff(zone, before, sites, encounters[zone.Id], site))
                     {
                         continue;
                     }
@@ -121,16 +161,48 @@ public static class ForagePlan
                     taken.Add(point);
                     missing.TryDequeue(out _);
                     sites.Add(site);
+                    before = null;
                     break;
                 }
             }
         }
     }
 
-    // Whether the bed of a new plant would split the walkable street: every gate, container, encounter spot and site that could be walked between before must still be, and the plant itself must be reachable from a gate.
-    private static bool CutsOff(ZoneInfo zone, NavGrid open, List<Rect2> pieces, List<ForageSite> sites, IEnumerable<EncounterPlan> encounters, ForageSite added)
+    // Up to 48 spots at random, which is how the wild plants have always been placed.
+    private static IEnumerable<Vector2> Scattered(ZoneInfo zone, SeededRandom random, List<Vector2> taken)
     {
-        NavGrid before = open.WithBlockers([.. pieces, .. sites.Where(s => s.Zone == zone.Id).Select(ForageRules.Block).OfType<Rect2>()]);
+        for (int attempt = 0; attempt < 48; attempt++)
+        {
+            if (SpotFinder.Find(zone, random, 18f, CityMap.FloorTop + 14, StreetPlacements.RoadTop - 4f, taken, 80f, 200f, 20f) is { } point)
+            {
+                yield return point;
+            }
+        }
+    }
+
+    // Every free spot of the sidewalk in turn, from a random start along the street: the streets are crowded by the time the gardens are placed, and random tries would miss most of the room that is left.
+    private static IEnumerable<Vector2> Along(ZoneInfo zone, SeededRandom random, float halfWidth, List<Vector2> taken)
+    {
+        float from = 200f;
+        float span = zone.Width - 400f;
+        float start = random.Range(0f, span);
+        for (float walked = 0f; walked < span; walked += 12f)
+        {
+            float x = MathF.Round(from + ((start + walked) % span));
+            for (float y = CityMap.FloorTop + 14; y <= StreetPlacements.RoadTop - 4f; y += 6f)
+            {
+                Vector2 point = new(x, y);
+                if (SpotFinder.Free(zone, point, halfWidth, taken, 56f, 20f))
+                {
+                    yield return point;
+                }
+            }
+        }
+    }
+
+    // Whether the bed of a new plant would split the walkable street: every gate, container, encounter spot and site that could be walked between before must still be, and the plant itself must be reachable from a gate.
+    private static bool CutsOff(ZoneInfo zone, NavGrid before, List<ForageSite> sites, IEnumerable<EncounterPlan> encounters, ForageSite added)
+    {
         NavGrid after = before.WithBlockers([ForageRules.Block(added)!.Value]);
         List<Vector2> gates = zone.Gates.Select(g => zone.Standing(g) + (g.Side.Inward * 6f)).ToList();
         IEnumerable<Vector2> points = gates

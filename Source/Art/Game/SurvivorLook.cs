@@ -154,11 +154,11 @@ public sealed record SurvivorLook
     /// <summary>The highest accessory id: 6 glasses, 7 straw hat, 8 peaked cap, 9 hood, 10 headset, 11 police cap, 12 chef toque, 13 hazmat hood, 14 headband, 15 nurse cap, 16 flat cap, 17 beret, 18 headscarf, 19 mariner cap, 20 knit watch cap, 21 ushanka, 22 sun visor, 23 fedora, 24 turban, 25 welding mask, 26 cowboy hat, 27 bobble hat, 28 bucket hat, 29 sailor's cap, 30 hair net, 31 surgical cap, 32 paper crown.</summary>
     public static readonly int MaxAccessory = 32;
 
-    /// <summary>The highest vest id: 1 to 7 armor, 8 to 12 zombie district wear, 13 to 26 character garments (apron, leather apron, lab coat, cardigan, coveralls, robe, uniform, tracksuit, trench coat, hooded coat, shawl, scarf, tailor's tape, bar apron), 27 to 34 more (police shirt, chef jacket, mechanic coveralls, hazmat suit, janitor apron, tourist shirt, jersey, nurse tunic), 35 to 40 more (poncho, butcher apron, duster, waistcoat, oilskin slicker, knit scarf), 41 to 51 round eleven (fisherman's sweater, denim jacket, hospital gown, overalls, rain slicker, flannel shirt, monk's habit, varsity jacket, sundress, puffer jacket, tartan shawl).</summary>
-    public static readonly int MaxVest = 51;
+    /// <summary>The highest vest id: 1 to 7 armor, 8 to 12 zombie district wear, 13 to 26 character garments (apron, leather apron, lab coat, cardigan, coveralls, robe, uniform, tracksuit, trench coat, hooded coat, shawl, scarf, tailor's tape, bar apron), 27 to 34 more (police shirt, chef jacket, mechanic coveralls, hazmat suit, janitor apron, tourist shirt, jersey, nurse tunic), 35 to 40 more (poncho, butcher apron, duster, waistcoat, oilskin slicker, knit scarf), 41 to 51 round eleven (fisherman's sweater, denim jacket, hospital gown, overalls, rain slicker, flannel shirt, monk's habit, varsity jacket, sundress, puffer jacket, tartan shawl), 52 to 55 the clothes of the gangs (butcher's smock, oilskin coat, prison jumpsuit, sacking coat).</summary>
+    public static readonly int MaxVest = 55;
 
-    /// <summary>The highest helmet id: 1 bike helmet, 2 hockey mask, 3 riot helmet, 4 gas mask, 5 hard hat, 6 pot helm, 7 wool cap, 8 sun hat, 9 bandana, 10 balaclava, 11 leather hood, 12 sallet, 13 moto helmet, 14 welding mask, 15 army helmet.</summary>
-    public static readonly int MaxHelmet = 15;
+    /// <summary>The highest helmet id: 1 bike helmet, 2 hockey mask, 3 riot helmet, 4 gas mask, 5 hard hat, 6 pot helm, 7 wool cap, 8 sun hat, 9 bandana, 10 balaclava, 11 leather hood, 12 sallet, 13 moto helmet, 14 welding mask, 15 army helmet, 16 sou'wester, 17 sacking hood.</summary>
+    public static readonly int MaxHelmet = 17;
 
     /// <summary>The highest pack id: 1 backpack, 2 satchel with a bedroll, 3 peddler's frame, 4 courier bag, 5 wicker basket.</summary>
     public static readonly int MaxPack = 5;

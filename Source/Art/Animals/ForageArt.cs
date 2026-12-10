@@ -154,7 +154,15 @@ public static partial class ForageArt
 
     private static PixelCanvas PaintPlant(PlantKind kind, int variant, int stage)
     {
-        PixelCanvas c = kind == PlantKind.Apples ? new(56, 77) : new(40, 34);
+        PixelCanvas c = kind switch
+        {
+            PlantKind.Apples => new(56, 77),
+            PlantKind.Pumpkins => new(48, 30),
+            PlantKind.Tomatoes => new(40, 46),
+            PlantKind.Sweetcorn => new(44, 56),
+            PlantKind.Grapes => new(50, 54),
+            _ => new(40, 34),
+        };
         switch (kind)
         {
             case PlantKind.Berries:
@@ -171,6 +179,18 @@ public static partial class ForageArt
                 break;
             case PlantKind.Nettles:
                 Nettles(c, variant, stage);
+                break;
+            case PlantKind.Pumpkins:
+                Pumpkins(c, variant, stage);
+                break;
+            case PlantKind.Tomatoes:
+                Tomatoes(c, variant, stage);
+                break;
+            case PlantKind.Sweetcorn:
+                Sweetcorn(c, variant, stage);
+                break;
+            case PlantKind.Grapes:
+                Grapes(c, variant, stage);
                 break;
             default:
                 Mushrooms(c, variant, stage);

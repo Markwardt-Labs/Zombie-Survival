@@ -9,6 +9,21 @@ public sealed class RequestState
 
     private readonly Dictionary<int, string> delivered = [];
 
+    private readonly List<ErrandWork> works = [];
+
+    /// <summary>Gets what finished errands have left standing in the streets: graves, notices, lanterns and pumps.</summary>
+    public IReadOnlyList<ErrandWork> Works => works;
+
+    /// <summary>Leaves a work standing, taking down the oldest of its kind when there are too many.</summary>
+    public void Build(ErrandWork work)
+    {
+        works.Add(work);
+        while (works.Count(w => w.Kind == work.Kind) > ErrandRules.Limit(work.Kind))
+        {
+            works.Remove(works.First(w => w.Kind == work.Kind));
+        }
+    }
+
     /// <summary>Gets the open requests.</summary>
     public IReadOnlyList<SurvivorRequest> Active => active;
 
@@ -83,7 +98,7 @@ public sealed class RequestState
 
     /// <summary>Returns the saved form.</summary>
     public RequestData ToData()
-        => new() { Active = active.Select(r => r.Copy()).ToList(), Done = new Dictionary<int, int>(done), NextId = NextId, Next = Next, Completed = Completed, Failed = Failed, Delivered = new Dictionary<int, string>(delivered) };
+        => new() { Active = active.Select(r => r.Copy()).ToList(), Done = new Dictionary<int, int>(done), NextId = NextId, Next = Next, Completed = Completed, Failed = Failed, Delivered = new Dictionary<int, string>(delivered), Works = works.Select(w => w.Copy()).ToList() };
 
     /// <summary>Replaces everything with a saved state.</summary>
     public void Load(RequestData data)
@@ -102,6 +117,8 @@ public sealed class RequestState
             delivered[pair.Key] = pair.Value;
         }
 
+        works.Clear();
+        works.AddRange(data.Works.Select(w => w.Copy()));
         NextId = Math.Max(data.NextId, active.Select(r => r.Id + 1).DefaultIfEmpty(1).Max());
         Next = data.Next;
         Completed = data.Completed;

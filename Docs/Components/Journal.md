@@ -13,6 +13,17 @@ A recruited survivor (any member of `SurvivorRoster`) now and then asks for some
 - Defend: the next raid ends without the base being raided (`GameWorld.HostRaidHeld`).
 - Recover: a Lost Keepsake (`ItemCatalogNotes.Keepsake`) is added to the loot of one unsearched container of a seeded building (`GameWorld.HostSearchExtras`); bring it to the base storage.
 
+### Errands
+
+Four kinds are done by hand at spots in a street and leave something standing there for good (`ErrandRules`, `GameWorld.Errands.cs`, art in `ErrandArt`). Holding E at a spot takes the cost from the bag.
+
+- Burial (2 planks): a body under a sheet beside a spade becomes a grave with a cross, flowers and a candle.
+- Notices (2 nails at each of 3 posts): a bare board gets a notice with the missing face.
+- Lantern (1 battery, 2 scrap metal): a post with an empty hook and a broken lamp gets a lantern that lights the street.
+- Pump (3 scrap metal, 4 nails): a broken hand pump is mended and gives 2 clean water a day; its bucket is empty while drawn.
+
+Spots (`ErrandSites`) are picked by the host when the request is made, on free ground in the streets of the districts the players have got to (never closer than Midtown), clear of doors, scenery, containers and the marks of other systems; the request carries them, so nothing about the city changes. Errands get 1.4 times the deadline and a three item reward. Digging and pump hammering lure the dead. What was finished stays in `RequestState.Works` (saved and synced with the requests), the oldest of a kind coming down past its limit; posts and pumps are solid. A spot done by somebody else first refunds the cost. The journal names the street and which part of it.
+
 Every two seconds the host checks the requests (`RequestRules.IsMet`): fetch, medicine and recover take their item from the base storage when it holds enough, then the reward is paid. A request whose time runs out is dropped and has no other effect. A request disappears when its survivor leaves the roster. `RequestState` holds the requests and each survivor's finished count (loyalty); a survivor with more than 3 finished requests does 25 percent more work (`SurvivorRoster.LoyaltyBonus`, rounded for guard, craft and engineer counts, exact for medic healing and farm yield), and the People panel lists the counts. Requests are broadcast by `RpcRequests`, sent in the welcome message and saved in `SaveData.Requests`; every machine counts the time down between broadcasts.
 
 ## Found notes

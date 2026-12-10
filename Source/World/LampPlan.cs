@@ -114,6 +114,18 @@ public static class LampPlan
         };
     }
 
+    /// <summary>Returns whether a lamp goes dark in a blackout or a power cut: gas flames and emergency batteries burn on.</summary>
+    public static bool NeedsPower(LampGlow lamp)
+        => !(lamp.Warm || lamp.Kind == LampKind.Emergency);
+
+    /// <summary>Returns whether a loop is the moths at a lamp that goes dark with the power, so they leave with its light.</summary>
+    public static bool MothsNeedPower(AmbientLoop loop, ZoneInfo street)
+        => loop.Kind == AmbientLoopKind.StreetMoths && Burning(street).Any(lamp => NeedsPower(lamp) && MothSpot(lamp.Position) == loop.Position);
+
+    /// <summary>Returns the corner of the moth loop round the head of a lamp.</summary>
+    public static Vector2 MothSpot(Vector2 lamp)
+        => new(MathF.Round(lamp.X - 10f), MathF.Round(lamp.Y - 9f));
+
     /// <summary>Returns whether a lamp has the wide halo.</summary>
     public static bool Wide(LampKind kind)
         => kind == LampKind.Bright;

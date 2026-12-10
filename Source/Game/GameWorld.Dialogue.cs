@@ -318,7 +318,7 @@ public partial class GameWorld
         DogMember? dog = Dogs.Members.FirstOrDefault(m => !m.AtBase && m.Owner == Local.DisplayName);
         vars["weapon"] = Local.Bag.Equipped is { } weapon ? weapon.Def.Name : "weapon";
         SurvivorRequest? request = member == null ? null : Requests.Active.FirstOrDefault(r => r.Member == member.Id);
-        vars["request"] = request == null ? string.Empty : $"{RequestRules.Reason(request)} {RequestRules.Text(request, PlaceName(request.Building))}";
+        vars["request"] = request == null ? string.Empty : $"{RequestRules.Reason(request)} {RequestRules.Text(request, RequestPlace(request))}";
         bool storied = speaker.Kind is DialogueKind.Survivor or DialogueKind.Specialist or DialogueKind.Member or DialogueKind.Party or DialogueKind.Stranger;
         PartyActor? partyFigure = member != null ? partyActors.GetValueOrDefault(member.Id) : null;
         List<(string Name, float Fraction, bool Down, bool Holding)> localParty = LocalParty();

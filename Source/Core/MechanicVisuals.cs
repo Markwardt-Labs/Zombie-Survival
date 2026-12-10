@@ -246,12 +246,13 @@ public static class MechanicVisuals
         list.Add(Vis(a, "zombie.kinds", "Zombie kinds and outfits", "Every kind has its own body, builds, outfits and mutations", 'A', "FigureRenderer,ZombieOutfits"));
         list.Add(Vis(a, "zombie.wounds", "Zombie wounds", "Up to three blood marks as health falls", 'A', "WoundArt"));
         list.Add(Vis(a, "zombie.guardian", "Guardians and hunted targets", "The elite that guards a source and the marked target of a hunt contract wear old chain over the shoulder and round the waist that drags a padlock, on every machine", 'A', "FigureTells,ZombieActor"));
-        list.Add(Vis(a, "zombie.corpse", "Corpses", "The body lies for five minutes then disappears", 'A', "ZombieActor"));
+        list.Add(Vis(a, "zombie.corpse", "Corpses", "The body lies for five minutes then disappears; one that falls on another lies beside or across the floor from it", 'A', "ZombieActor,LyingRules"));
+        list.Add(Vis(a, "zombie.campaign", "Hardier dead as the campaign advances", "The health and speed each new group adds show as gnarls of thickened hide growing out of the back and dark veins up the neck and body, one more per group, on every machine", 'A', "CampaignHideRules,HideGrowthArt"));
         list.Add(Vis(a, "zombie.riot", "Riot shield", "Sparks where light hits glance off", 'A', "FxKind"));
         list.Add(Vis(a, "zombie.hide", "Thick hide", "A light blow on a hive mother or revenant knocks off dull scraps instead of the sparks of steel and plate", 'A', "ZombieRules,BurstEffect"));
         list.Add(Vis(a, "zombie.scent", "Smell of blood", "A zombie that smells a badly hurt player raises its nose and snorts, on every machine", 'A', "ZombieBehaviorRules,FigureTells"));
         list.Add(Vis(a, "zombie.eyeshine", "Prowler night sight", "The eyes of a prowler catch the light at night, when it sees much farther", 'A', "ZombieActor,FigureTells"));
-        list.Add(Vis(a, "hostile.leader", "Band leader", "A fur collar, a spiked shoulder plate and a red rag mark the leader, who is far tougher; when the leader falls a band that holds no post runs", 'A', "HostileArt,FigureRenderer"));
+        list.Add(Vis(a, "hostile.leader", "Band leader", "A fur collar, a spiked shoulder plate and a red rag mark the leader, who is far tougher; when the leader falls a free band runs, one on a post sweats, stoops and slows, and burners and the chain gang flush, lean in, snort and come faster", 'A', "HostileArt,FigureRenderer,HostileActor,FigureTells"));
         list.Add(Vis(a, "feral.alpha", "Pack leader", "The leader of a dog pack carries a dark ragged mane; killing it sends the pack running", 'A', "FeralArt"));
         list.Add(Vis(a, "zombie.screamer", "Screamer", "A scare burst and a scream when it spots a player", 'A', "FxKind"));
         list.Add(Vis(a, "zombie.spitter", "Spitter acid", "A lobbed glob and a burning acid puddle", 'A', "HazardPatch"));

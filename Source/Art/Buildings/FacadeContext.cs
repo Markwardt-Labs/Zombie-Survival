@@ -126,6 +126,9 @@ internal sealed class FacadeContext
     /// <summary>Gets or sets the roof line of the finished picture, outline and all, which birds and the animated roof sprites stand on.</summary>
     public RoofLine Silhouette { get; set; } = null!;
 
+    /// <summary>Gets the smoke puffs to paint once the picture is finished.</summary>
+    public List<SmokePuff> Plumes { get; } = [];
+
     /// <summary>Gets the area of each round fifteen wall detail that was painted, by name, so a sheet can crop to it.</summary>
     public Dictionary<string, Rect2I> DetailSpots { get; } = [];
 
@@ -166,6 +169,11 @@ internal sealed class FacadeContext
         for (int i = 0; i < Openings.Count; i++)
         {
             Openings[i] = Openings[i] with { Top = Openings[i].Top + extra };
+        }
+
+        for (int i = 0; i < Plumes.Count; i++)
+        {
+            Plumes[i] = Plumes[i] with { Y = Plumes[i].Y + extra };
         }
 
         Veils = Veils.ToDictionary(v => v.Key + new Vector2I(0, extra), v => v.Value);

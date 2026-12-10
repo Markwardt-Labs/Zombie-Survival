@@ -8,6 +8,9 @@ public sealed partial class ZoneView
     /// <summary>The height at which the shade under the back trees of the yard begins.</summary>
     private static readonly float yardShadeTop = 232f;
 
+    /// <summary>How far behind the street's building line the front of the manor stands.</summary>
+    private static readonly float manorSetBack = 34f;
+
     private void BuildYard()
     {
         ManorGrounds manor = world.City.Manor;

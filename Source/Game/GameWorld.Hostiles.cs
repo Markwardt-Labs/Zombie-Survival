@@ -204,7 +204,7 @@ public partial class GameWorld
 
         if (hostile.Kind == HostileKind.Leader && hostile.Band is { } band)
         {
-            BreakBand(band);
+            BreakBand(band, killer);
         }
 
         if (hostile.CampId < 0 || !HostileCamps.Kill(hostile.CampId))
@@ -215,22 +215,23 @@ public partial class GameWorld
         BroadcastHostileData();
     }
 
-    // Without its leader a band that is on no post loses its nerve; the crews that never run fight on.
-    private void BreakBand(HostileBand band)
+    // Without its leader a free band runs, one on a post wavers and the wildest crews turn on whoever did it.
+    private void BreakBand(HostileBand band, int killer)
     {
-        bool broke = false;
+        HostileActor? voice = null;
+        bool rage = false;
         foreach (int id in band.Members)
         {
-            if (Hostiles.TryGetValue(id, out HostileActor? member) && member.FollowsLeader)
+            if (Hostiles.TryGetValue(id, out HostileActor? member) && member.LoseLeader(killer) is { } loss)
             {
-                member.LoseHeart();
-                broke = true;
+                voice ??= member;
+                rage |= loss == LeaderLoss.Rage;
             }
         }
 
-        if (broke && band.Members.Select(id => Hostiles.GetValueOrDefault(id)).FirstOrDefault(m => m is { Alive: true }) is { } runner)
+        if (voice != null)
         {
-            BroadcastSound("hostilegrunt", runner.Zone, runner.Position);
+            BroadcastSound(rage ? "rageyell" : "hostilegrunt", voice.Zone, voice.Position);
         }
     }
 
@@ -575,6 +576,7 @@ public partial class GameWorld
             float fraction = hostile.Alive ? hostile.Health / hostile.MaxHealth : hostile.CorpseAlpha;
             writer.Write((byte)Math.Clamp((int)(fraction * 255f), 0, 255));
             writer.Write((byte)hostile.Blow);
+            writer.Write((byte)hostile.Mood);
         }
 
         return stream.ToArray();
@@ -602,6 +604,7 @@ public partial class GameWorld
             bool right = reader.ReadBoolean();
             float health = reader.ReadByte() / 255f;
             int blow = reader.ReadByte();
+            HostileMood mood = (HostileMood)reader.ReadByte();
             seen.Add(id);
             if (zone < 0 || zone >= City.Zones.Count || !Enum.IsDefined(state))
             {
@@ -616,6 +619,7 @@ public partial class GameWorld
                 hostile.Position = position;
             }
 
+            hostile.SetMood(Enum.IsDefined(mood) ? mood : HostileMood.Steady);
             hostile.ApplySnapshot(position, zone, state, right, health, blow);
         }
 

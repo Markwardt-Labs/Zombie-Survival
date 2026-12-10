@@ -95,7 +95,7 @@ public sealed partial class ReturneeActor : Node2D
         }
 
         sprite.Play(AnimClip.Idle);
-        if (shown == pose && shownIn == sprite.DressedFor)
+        if (shown == pose && shownIn == sprite.DressedFor && sprite.Posing)
         {
             return;
         }

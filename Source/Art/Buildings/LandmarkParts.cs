@@ -9,22 +9,48 @@ internal static class LandmarkParts
 
     public static readonly Color Ember = new(0.95f, 0.5f, 0.16f);
 
-    /// <summary>Paints a column of grey puffs rising from a chimney mouth, growing and drifting sideways as they climb.</summary>
+    /// <summary>The sky a plume leaves between its highest puff's center and the top of the picture.</summary>
+    public static readonly int SmokeHeadroom = 14;
+
+    /// <summary>Plans a column of grey puffs rising from a chimney mouth, growing as they climb. A plume with too little sky above it leans over in the wind instead of running off the top of the picture, where it would be cut flat.</summary>
     public static void Smoke(FacadeContext f, int x, int baseY, int rise, int drift)
     {
-        FacadeCanvas c = f.C;
         int puffs = Math.Max(2, rise / 9);
+        int lift = Math.Clamp(baseY - SmokeHeadroom, 0, rise);
+        int lean = drift + (Math.Sign(drift) * (rise - lift));
         for (int i = 0; i < puffs; i++)
         {
             float t = (i + 1f) / puffs;
-            int r = 4 + (int)(t * 6f) + f.Int(0, 2);
-            int cx = x + (int)(drift * t) + f.Int(-2, 3);
-            int cy = baseY - (int)(rise * t);
-            Color tone = new Color(0.78f, 0.78f, 0.8f).Mixed(new Color(0.5f, 0.52f, 0.58f), t * 0.5f);
-            c.Ellipse(cx - r - 1, cy - r - 1, (r * 2) + 2, (r * 2) + 2, f.Ink.Mixed(tone, 0.25f));
-            c.Ellipse(cx - r, cy - r, r * 2, r * 2, tone);
-            c.Ellipse(cx - r + 1, cy - r + 1, Math.Max(2, r), Math.Max(2, r), tone.Highlighted(0.18f));
-            c.Ellipse(cx - 1, cy, r, Math.Max(2, r - 1), tone.Shadowed(0.14f));
+            int r = 3 + (int)(t * 6f) + f.Int(0, 2);
+            int cx = x + (int)(lean * (i / (float)puffs)) + f.Int(-2, 3);
+            int cy = Math.Max(r + 2, i == 0 ? baseY - r + 2 : baseY - (int)(lift * t));
+            f.Plumes.Add(new SmokePuff(cx, cy, r, t));
+        }
+    }
+
+    /// <summary>Paints the planned puffs on the finished picture: after the outline pass, which would ring them like solid things, and after the roof line is measured, so nothing stands on smoke. Puffs are see through and thin as they climb.</summary>
+    public static void PaintSmoke(FacadeContext f)
+    {
+        foreach ((int cx, int cy, int r, float t) in f.Plumes)
+        {
+            Color tone = new Color(0.8f, 0.8f, 0.83f).Mixed(new Color(0.58f, 0.6f, 0.67f), t * 0.6f);
+            float alpha = 0.92f - (t * 0.4f);
+            for (int py = cy - r; py <= cy + r; py++)
+            {
+                for (int px = cx - r - 1; px <= cx + r + 1; px++)
+                {
+                    float dx = (px - cx) / (r + 1f);
+                    float dy = (py - cy) / (float)r;
+                    float d = (dx * dx) + (dy * dy);
+                    if (d > 1f)
+                    {
+                        continue;
+                    }
+
+                    Color shade = dx + dy < -0.35f ? tone.Highlighted(0.14f) : dx + dy > 0.55f ? tone.Shadowed(0.14f) : tone;
+                    f.C.SetSoft(px, py, new Color(shade, d > 0.6f ? alpha * 0.55f : alpha));
+                }
+            }
         }
     }
 

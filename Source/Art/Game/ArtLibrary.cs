@@ -308,6 +308,10 @@ public static class ArtLibrary
     public static Texture2D Wound(int variant)
         => Cached(($"wound{variant % WoundArt.Variants}", () => WoundArt.Paint(variant % WoundArt.Variants)));
 
+    /// <summary>Returns one of the <see cref="HideGrowthArt.Variants"/> growths on the dead of later campaign groups.</summary>
+    public static Texture2D HideGrowth(int variant)
+        => Cached(($"hide{variant % HideGrowthArt.Variants}", () => HideGrowthArt.Paint(variant % HideGrowthArt.Variants)));
+
     /// <summary>Returns the picture of a bundle lying on the ground.</summary>
     public static Texture2D Spill(SpillLook look)
         => Cached(($"spill{look}", () => SpillArt.Paint(look)));

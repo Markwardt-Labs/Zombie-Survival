@@ -37,7 +37,7 @@ public sealed partial class FigureTells : Node2D
 
     private readonly Random random;
 
-    private readonly float[] timers = new float[26];
+    private readonly float[] timers = new float[27];
 
     private FigureTell tells;
 
@@ -346,6 +346,14 @@ public sealed partial class FigureTells : Node2D
                 Emit(from, new Vector2(Facing * (20f - (i * 5f)), 3f + (i * 6f)), 0.45f, new Color(0.9f, 0.93f, 0.97f, 0.9f), 4, 0, 4);
                 Emit(from + new Vector2(-Facing * 3f, 1f), new Vector2(Facing * (14f - (i * 4f)), 3f + (i * 6f)), 0.4f, new Color(0.62f, 0.66f, 0.74f, 0.8f), 4, 0, 3);
             }
+        }
+
+        if (tells.HasFlag(FigureTell.Enraged) && Every(26, dt, 0.3f))
+        {
+            // Hard breaths blown out both ways from a head thrown forward, and spit with them.
+            Vector2 head = mouth + new Vector2(Facing * 5f, 0f);
+            Emit(head, new Vector2(Facing * Rand(20f, 30f), -Rand(2f, 10f)), 0.4f, new Color(0.96f, 0.94f, 0.92f, 0.85f), 5, 0, 3);
+            Emit(head + new Vector2(-Facing * 8f, -6f), new Vector2(-Facing * Rand(8f, 16f), -Rand(14f, 22f)), 0.5f, new Color(0.9f, 0.9f, 0.9f, 0.7f), 5, 0, 2);
         }
 
         if (tells.HasFlag(FigureTell.Pricked) && Every(19, dt, 0.28f))

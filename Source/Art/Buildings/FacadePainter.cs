@@ -106,6 +106,7 @@ public static class FacadePainter
         composed.Finish();
         Shade(composed.C);
         composed.Silhouette = RoofLine.Measure(composed.C);
+        LandmarkParts.PaintSmoke(composed);
         return composed;
     }
 

@@ -48,7 +48,7 @@ The Journal also has a stats page, achievements (a chime and nothing else: they 
 
 ## Skills, requests and notes
 
-Players train five skills by doing (K key, the Skills tab): melee, scavenging, stealth, medicine and crafting, with perks at levels 3, 5, 8 and 10; see `Docs/Components/Skills.md`. Recruited survivors ask for help every 8 to 15 minutes (fetch, clear a building, medicine, scout, defend a raid, recover a keepsake) and the Journal (J key) lists the requests with their time left, and the found notes of story, advice and survivor maps the player has read from the bag; see `Docs/Components/Journal.md`. Each request comes with a reason in the survivor's words. A survivor who finished more than three requests works 25 percent harder.
+Players train five skills by doing (K key, the Skills tab): melee, scavenging, stealth, medicine and crafting, with perks at levels 3, 5, 8 and 10; see `Docs/Components/Skills.md`. Recruited survivors ask for help every 8 to 15 minutes (fetch, clear a building, medicine, scout, defend a raid, recover a keepsake, and errands in the streets: bury a friend, nail up notices of a missing person, hang a lantern, mend a hand pump, each leaving something standing there for good) and the Journal (J key) lists the requests with their time left, and the found notes of story, advice and survivor maps the player has read from the bag; see `Docs/Components/Journal.md`. Each request comes with a reason in the survivor's words. A survivor who finished more than three requests works 25 percent harder.
 
 ## Hostile survivors
 

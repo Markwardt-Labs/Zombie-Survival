@@ -84,6 +84,22 @@ internal sealed class FacadeCanvas
         data[i + 2] = ToByte((color.B * a) + (data[i + 2] / 255f * (1f - a)));
     }
 
+    /// <summary>Writes a see through pixel that stays see through over empty space, for smoke against the sky.</summary>
+    public void SetSoft(int x, int y, Color color)
+    {
+        if (Solid(x, y) || !In(x, y))
+        {
+            Set(x, y, color);
+            return;
+        }
+
+        int i = ((y * Width) + x) * 4;
+        data[i] = ToByte(color.R);
+        data[i + 1] = ToByte(color.G);
+        data[i + 2] = ToByte(color.B);
+        data[i + 3] = ToByte(color.A);
+    }
+
     /// <summary>Writes a pixel only where something is already painted.</summary>
     public void SetOver(int x, int y, Color color)
     {

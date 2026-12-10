@@ -17,6 +17,9 @@ public sealed record RequestData
 
     public int Failed { get; init; }
 
+    /// <summary>Gets what finished errands have left standing in the streets.</summary>
+    public List<ErrandWork> Works { get; init; } = [];
+
     /// <summary>Gets the item of the last finished request of each survivor, by roster id; empty for a request that asked for none.</summary>
     public Dictionary<int, string> Delivered { get; init; } = [];
 }

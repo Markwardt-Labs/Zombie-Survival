@@ -119,6 +119,10 @@ public static class SocialVisualRules
             RequestKind.Clear => "Somebody has to clear that place out. Could you?",
             RequestKind.Scout => "I wonder what is out there. Someone should scout it.",
             RequestKind.Defend => "We need someone to hold the base. Will you?",
+            RequestKind.Burial => $"{request.Subject} is still lying out there. Would you bury them?",
+            RequestKind.Notices => $"Have you seen {request.Subject}? Help me put the word up.",
+            RequestKind.Lantern => $"Would you hang a light out for {request.Subject}?",
+            RequestKind.Pump => "There is a hand pump out there. Can you get it working?",
             _ => "Could you do something for me?",
         };
     }

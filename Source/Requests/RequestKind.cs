@@ -20,4 +20,16 @@ public enum RequestKind
 
     /// <summary>Find a lost keepsake hidden in a container of a building.</summary>
     Recover,
+
+    /// <summary>An errand: bury a friend who still lies out in a street.</summary>
+    Burial,
+
+    /// <summary>An errand: nail notices of a missing person to three posts across the streets.</summary>
+    Notices,
+
+    /// <summary>An errand: hang a lantern on a bare post so somebody can find the way back.</summary>
+    Lantern,
+
+    /// <summary>An errand: put a broken street hand pump back to work.</summary>
+    Pump,
 }

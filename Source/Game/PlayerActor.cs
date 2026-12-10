@@ -296,6 +296,9 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
 
     private FigureTell dressed;
 
+    /// <summary>Gets how wide a piece of the world this player's window shows, in world pixels: the standard width until their machine says otherwise.</summary>
+    public float ViewWidth { get; set; } = CameraRules.ViewSize.X;
+
     /// <summary>Gets what the figure wears for its numbers: the gear of the bag, the marks of mastered skills and of the researched serum. A remote player's comes with their snapshot.</summary>
     public FigureKit Kit { get; private set; }
 

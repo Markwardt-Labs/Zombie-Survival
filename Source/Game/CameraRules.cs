@@ -6,6 +6,13 @@ public static class CameraRules
     /// <summary>The size of the game view in pixels.</summary>
     public static readonly Vector2 ViewSize = new(640f, 360f);
 
+    /// <summary>The widest view taken from another machine, past which a number is not believed.</summary>
+    public static readonly float WidestView = 2560f;
+
+    /// <summary>Returns the width of the world a window shows for the width of its viewport: never less than the standard view.</summary>
+    public static float WidthShown(float viewport)
+        => Math.Clamp(viewport, ViewSize.X, WidestView);
+
     /// <summary>How far above the player the camera looks in a room, so the player stands a little below the middle of the screen.</summary>
     public static readonly float RoomLift = 30f;
 

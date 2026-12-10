@@ -135,4 +135,7 @@ public enum FigureTell : ulong
 
     /// <summary>A prowler's eyes catch what light there is at night.</summary>
     Eyeshine = 1ul << 42,
+
+    /// <summary>A raider beside themself: flushed, leaning in and snorting hard.</summary>
+    Enraged = 1ul << 43,
 }

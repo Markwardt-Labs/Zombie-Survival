@@ -447,13 +447,27 @@ public sealed partial class ZoneView
         PaintDistrictGround(layer, index, x0, x1);
     }
 
+    // The house stands back from the pavement, so a lawn and a path carry the ground from the fence to its steps; without them the far city shows under the house.
+    private void PaintManorForecourt(DrawLayer layer)
+    {
+        ManorGrounds manor = world.City.Manor;
+        GroundSet ground = ArtLibrary.Ground;
+        float top = CityMap.BaseY - manorSetBack - 4f;
+        float depth = CityMap.BaseY - top;
+        Rect2 lawn = new(manor.SpanX0, top, manor.SpanX1 - manor.SpanX0, depth);
+        layer.DrawTextureRect(ground.Grass, lawn, true, new Color(0.56f, 0.6f, 0.62f));
+        layer.DrawTextureRect(ground.Gravel, new Rect2(manor.StreetGateX - 36f, top, 72f, depth), true, new Color(0.6f, 0.58f, 0.62f));
+        layer.DrawRect(new Rect2(lawn.Position, new Vector2(lawn.Size.X, 6f)), new Color(0.02f, 0.03f, 0.05f, 0.4f));
+    }
+
     private void BuildManorFrontage()
     {
         ManorGrounds manor = world.City.Manor;
         ManorArt art = ArtLibrary.ManorExterior(world.Seed);
         float span = (manor.SpanX0 + manor.SpanX1) / 2f;
-        Sprite2D house = AddSprite(art.House, new Vector2(span, CityMap.BaseY - 34));
+        Sprite2D house = AddSprite(art.House, new Vector2(span, CityMap.BaseY - manorSetBack));
         house.Modulate = new Color(0.5f, 0.5f, 0.6f);
+        AddChild(new DrawLayer(PaintManorForecourt, -1));
         Texture2D segment = art.FenceSegments[0];
         float step = segment.GetWidth();
         for (float x = manor.SpanX0; x < manor.StreetGateX - 48 - 4; x += step)

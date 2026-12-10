@@ -91,7 +91,26 @@ public sealed partial class ZombieActor
         AddChild(tells);
     }
 
-    private void UpdateTells()
+    private float sniffWait;
+
+    // Every machine hears the nose it sees go up, off the tell it already has.
+    private void HearScent(FigureTell shown, float dt)
+    {
+        if ((shown & FigureTell.Scenting) == 0)
+        {
+            sniffWait = 0f;
+            return;
+        }
+
+        sniffWait -= dt;
+        if (sniffWait <= 0f)
+        {
+            sniffWait = ZombieTellRules.SniffEvery;
+            world.Sniff(Zone, Position);
+        }
+    }
+
+    private void UpdateTells(float dt)
     {
         if (tells == null)
         {
@@ -110,6 +129,7 @@ public sealed partial class ZombieActor
         tells.Heft = ZombieTellRules.HeftNow(Kind, BlowStage);
         tells.Eye = sprite.EyeSpot;
         tells.Set(shown);
+        HearScent(shown, dt);
         UpdateSetPieces();
         sprite.SetPosture(ActingPosture(AlertPosture(FigureTellRules.Posture(shown))));
     }

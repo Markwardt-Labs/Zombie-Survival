@@ -134,6 +134,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         Health = MaxHealth;
         AddChild(sprite);
         InitTells();
+        sprite.SetHardening(CampaignHideRules.Stage(group), id);
         sprite.ShowZombie(kind, variant, kind switch { ZombieKind.Brute => 30, ZombieKind.Mauler => 27, ZombieKind.Rotter => 27, ZombieKind.Bloater => 32, ZombieKind.Crawler => 28, ZombieKind.Grinder => 38, ZombieKind.HiveMother => 44, ZombieKind.Warden => 34, ZombieKind.Juggernaut => 32, ZombieKind.Miasma => 30, ZombieKind.Swarmer => 18, ZombieKind.Soldier or ZombieKind.Revenant => 24, _ => 22 }, ZombieOutfits.StyleOf(id, kind));
         sprite.Modulate = ZombieRoster.Tint(kind) * world.Difficulty.ZombieTint;
         sprite.Hit += OnAttackHit;
@@ -145,6 +146,9 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
     }
 
     public int Id { get; }
+
+    /// <summary>Gets how many growths of the later campaign groups the figure carries.</summary>
+    public int Hardening => sprite.Hardening;
 
     public ZombieKind Kind { get; }
 
@@ -261,7 +265,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
     {
         float dt = (float)delta;
         sprite.Step(dt);
-        UpdateTells();
+        UpdateTells(dt);
         UpdateRemains(dt);
         ZIndex = world.ActorLayer(Zone, Position);
         if (IsPuppet)

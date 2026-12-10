@@ -30,8 +30,8 @@ public sealed partial class DefenderActor : Node2D
         sprite.PrepareSwings();
         sprite.FollowWeather(() => world.SkyOver(zone));
 
-        // The rifle for the far ones is painted ahead, so it is in the hands with the first shot.
-        ArtLibrary.PrepareSurvivor(sprite.Worn(look), WeaponStyle.Rifle, 0);
+        // The rifle for the far ones is painted ahead, in this weather and any after it, so it is in the hands with the first shot.
+        sprite.KeepReady(melee, WeaponStyle.Rifle);
         sprite.Step(member.Id * 0.29f);
         sprite.AttackDuration = 0.4f;
         ZIndex = world.ActorLayer(zone, position);

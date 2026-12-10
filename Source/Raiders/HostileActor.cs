@@ -156,7 +156,7 @@ public sealed partial class HostileActor : Node2D
         sprite.Face(save.Right);
         sprite.Play(AnimClip.Die, true);
         sprite.Step(10f);
-        lying.Update(sprite, world.City.Zones[Zone], Position, 0f, true);
+        lying.Update(sprite, world.City.Zones[Zone], Position, 0f, true, () => world.LyingSpots(Zone, this));
     }
 
     public override void _Process(double delta)
@@ -165,7 +165,7 @@ public sealed partial class HostileActor : Node2D
         sprite.Step(dt);
         sprite.SetWounds(Health / MaxHealth, Id);
         sprite.ShowAlight(dt, Alive && world.InBurningFuel(Zone, Position));
-        ShowReeling();
+        ShowMood();
         ZIndex = world.ActorLayer(Zone, Position);
         if (IsPuppet)
         {
@@ -175,7 +175,7 @@ public sealed partial class HostileActor : Node2D
         if (State == HostileState.Dead)
         {
             Modulate = new Color(1f, 1f, 1f, IsPuppet ? puppetAlpha : CorpseAlpha);
-            lying.Update(sprite, world.City.Zones[Zone], Position, dt);
+            lying.Update(sprite, world.City.Zones[Zone], Position, dt, others: () => world.LyingSpots(Zone, this));
         }
     }
 
@@ -183,17 +183,42 @@ public sealed partial class HostileActor : Node2D
 
     private readonly LyingBody lying = new();
 
-    private bool reeling;
+    /// <summary>Gets the ground the body covers once it lies, or null while they stand.</summary>
+    public Rect2? LyingSpot => State == HostileState.Dead ? lying.Spot : null;
 
-    // Struck or dazed, they sway back and shake as the dead do.
-    private void ShowReeling()
+    private FigureTell posed;
+
+    private FigureTells? tells;
+
+    /// <summary>Gets the tells that sit on this hostile, once it has had any.</summary>
+    public FigureTells? Tells => tells;
+
+    // Struck or dazed, they sway back and shake as the dead do; what the fall of a leader did to them shows on top.
+    private void ShowMood()
     {
-        if (reeling != (State == HostileState.Hurt))
+        FigureTell shown = ShownTells;
+        if (shown != FigureTell.None && tells == null)
         {
-            reeling = !reeling;
-            sprite.SetPosture(FigureTellRules.Posture(reeling ? FigureTell.Stunned : FigureTell.None));
+            tells = new FigureTells(unchecked((Id * 19) + 5));
+            AddChild(tells);
+        }
+
+        if (tells != null)
+        {
+            tells.Height = sprite.BodyHeight;
+            tells.Facing = sprite.FacingRight ? 1f : -1f;
+            tells.Set(shown);
+        }
+
+        FigureTell all = shown | (State == HostileState.Hurt ? FigureTell.Stunned : FigureTell.None);
+        if (all != posed)
+        {
+            posed = all;
+            sprite.SetPosture(FigureTellRules.Posture(all));
         }
     }
+
+    private float Pace => Speed * HostileGangs.PaceFactor(Mood);
 
     /// <summary>Runs one tick of host side behavior.</summary>
     public void HostThink(float dt)
@@ -354,7 +379,7 @@ public sealed partial class HostileActor : Node2D
         return true;
     }
 
-    /// <summary>Makes the hostile break and run, as the rest of a band does when its leader falls.</summary>
+    /// <summary>Makes the hostile break and run.</summary>
     public void LoseHeart()
     {
         if (!Alive || State == HostileState.Flee)
@@ -367,8 +392,47 @@ public sealed partial class HostileActor : Node2D
         SetState(HostileState.Flee);
     }
 
-    /// <summary>Gets whether a fallen leader would send this one running: it holds no post and its crew is one that ever runs.</summary>
-    public bool FollowsLeader => Alive && Kind != HostileKind.Leader && !Guarding && HostileGangs.FleeShare(Gang) > 0f;
+    /// <summary>Gets how the loss of a leader has left the hostile.</summary>
+    public HostileMood Mood { get; private set; }
+
+    /// <summary>Gets what shows on the figure for its mood.</summary>
+    public FigureTell ShownTells => !Alive ? FigureTell.None : Mood switch
+    {
+        HostileMood.Raging => FigureTell.Enraged,
+        HostileMood.Faltering => FigureTell.Sweat | FigureTell.Doubt,
+        _ => FigureTell.None,
+    };
+
+    /// <summary>Takes the loss of the leader of the band as the crew would (<see cref="HostileGangs.OnLeaderLost"/>); one already running keeps running. Returns what was done, or null for none (host only).</summary>
+    public LeaderLoss? LoseLeader(int killer)
+    {
+        if (!Alive || Kind == HostileKind.Leader || State == HostileState.Flee)
+        {
+            return null;
+        }
+
+        LeaderLoss loss = HostileGangs.OnLeaderLost(Gang, Guarding);
+        switch (loss)
+        {
+            case LeaderLoss.Flee:
+                LoseHeart();
+                break;
+            case LeaderLoss.Falter:
+                SetMood(HostileMood.Faltering);
+                Daze(HostileGangs.ShakenSeconds);
+                break;
+            default:
+                SetMood(HostileMood.Raging);
+                AssignTarget(killer);
+                break;
+        }
+
+        return loss;
+    }
+
+    /// <summary>Takes the mood the host sent on a machine that only follows snapshots.</summary>
+    public void SetMood(HostileMood mood)
+        => Mood = mood;
 
     /// <summary>Makes the hostile go for a player.</summary>
     public void AssignTarget(int peer)
@@ -590,7 +654,7 @@ public sealed partial class HostileActor : Node2D
         if (attackTimer <= 0f)
         {
             pendingBash = gate.DoorId;
-            attackTimer = Stats.Cooldown * 0.85f;
+            attackTimer = Stats.Cooldown * 0.85f * HostileGangs.CooldownFactor(Mood);
             SetState(HostileState.Attack);
         }
         else
@@ -610,7 +674,7 @@ public sealed partial class HostileActor : Node2D
             if (attackTimer <= 0f)
             {
                 pendingBash = -1;
-                attackTimer = Stats.Cooldown;
+                attackTimer = Stats.Cooldown * HostileGangs.CooldownFactor(Mood);
                 SetState(HostileState.Attack);
             }
             else
@@ -659,7 +723,7 @@ public sealed partial class HostileActor : Node2D
         }
 
         Vector2 before = Position;
-        Slide(wanderDirection * Speed * 0.3f * dt);
+        Slide(wanderDirection * Pace * 0.3f * dt);
         if (Position.DistanceTo(before) < 0.01f)
         {
             wanderTimer = 0f;
@@ -709,7 +773,7 @@ public sealed partial class HostileActor : Node2D
 
         direction = direction.Normalized();
         Vector2 before = Position;
-        Slide(direction * Speed * factor * dt);
+        Slide(direction * Pace * factor * dt);
         Face(direction.X);
         bool moved = Position.DistanceTo(before) > 0.01f;
         sprite.Play(moved ? AnimClip.Walk : AnimClip.Idle);

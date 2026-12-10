@@ -47,9 +47,9 @@ public static class DailyPlanner
     public static bool Covered(EncounterPlan plan, IEnumerable<(int Zone, Vector2 Position)> things)
         => IsDaily(plan) && things.Any(t => t.Zone == plan.Zone && Math.Abs(t.Position.X - plan.Anchor.X) < coverWidth && Math.Abs(t.Position.Y - plan.Anchor.Y) < coverDepth);
 
-    /// <summary>Returns whether a happening can be on the screen of a player at an x of a street: the camera follows them but stops at the ends of the street, so there it looks farther ahead of them.</summary>
+    /// <summary>Returns whether a happening can be on the screen of a player at an x of a street: the camera follows them but stops at the ends of the street for the standard view, so there it looks farther ahead of them, and a wider window shows more to both sides of it.</summary>
     public static bool InSight(float anchorX, float playerX, float streetWidth, float viewWidth)
-        => Math.Abs(anchorX - CameraRules.Axis(streetWidth, playerX, viewWidth)) < (viewWidth / 2f) + sightMargin;
+        => Math.Abs(anchorX - CameraRules.Axis(streetWidth, playerX, CameraRules.ViewSize.X)) < (viewWidth / 2f) + sightMargin;
 
     /// <summary>Gets the most places a street keeps for its happenings.</summary>
     public static readonly int MaxSites = 5;

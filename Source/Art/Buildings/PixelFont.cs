@@ -7,6 +7,9 @@ internal static class PixelFont
 
     public static int Height => 5;
 
+    /// <summary>How strongly the mark of a lost letter still shows on its board.</summary>
+    public static readonly float GhostAlpha = 0.34f;
+
     public static int Measure(string text, int scale = 1)
     {
         int width = 0;
@@ -34,15 +37,17 @@ internal static class PixelFont
         {
             char upper = char.ToUpperInvariant(c);
             int width = GlyphWidth(upper);
-            if (glyphs.TryGetValue(upper, out string[]? rows) && skip?.Invoke(index) != true)
+            if (glyphs.TryGetValue(upper, out string[]? rows))
             {
+                // A letter lost to ruin leaves its sun bleached ghost, so the gap reads as a fallen letter and not as a fault in the lettering.
+                Color paint = skip?.Invoke(index) == true ? new Color(color, color.A * GhostAlpha) : color;
                 for (int row = 0; row < rows.Length; row++)
                 {
                     for (int col = 0; col < rows[row].Length; col++)
                     {
                         if (rows[row][col] == '#')
                         {
-                            canvas.Rect(cursor + (col * scale), y + (row * scale), scale, scale, color);
+                            canvas.Rect(cursor + (col * scale), y + (row * scale), scale, scale, paint);
                         }
                     }
                 }

@@ -7,7 +7,8 @@ The game is immersive, so the registry holds only what a person in the fiction c
 How state shows:
 
 - Health: wound marks on zombies and people, a stoop on a badly hurt person, drips and a soaked patch while something bleeds.
-- Zombies: notice stages, guardians and hunted targets in chain, boss blows telegraphed by the figure.
+- Zombies: notice stages, guardians and hunted targets in chain, boss blows telegraphed by the figure, and the health and speed of each campaign group as gnarls of hide and dark veins.
+- Raiders without their leader run, waver (sweat and stoop) or rage (flushed, snorting).
 - Doors: boards crack and arms reach through them; a bare door splits and breaks open.
 - Amounts and deadlines: a request candle burns down (with a sickbed for a medicine request; at the base, at an outpost keeper's post, or on a party member's hip), a candle by the job board for each job with no site marker (and in an escorted walker's lantern), a downed party member's blood, breathing, bandage and slow rise over their 60 seconds (the same course in 20 seconds for a knocked down specialist, and lying, licking and propping up over 40 for a hurt dog), a tripwire hanging slack while it re-arms, a bedroll left rumpled until it rests its owner again, a lab still fills with research, a braced piece of furniture cracks and jumps as its door weakens, and a watch job piles up sandbags while counting jobs are chalked over the job board.
 - Reputation is pinned to the job board as ribbons, a snapped lockpick lies in two on the floor, and whoever walks behind a pushed handcart puts their arms to it.

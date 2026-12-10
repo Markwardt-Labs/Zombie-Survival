@@ -54,7 +54,7 @@ public static partial class AmbientLoops
         {
             if (random.Chance(0.5f))
             {
-                loops.Add(new AmbientLoop(AmbientLoopKind.StreetMoths, new Vector2(MathF.Round(lamp.Position.X - 10f), MathF.Round(lamp.Position.Y - 9f)), random.Int(1, 1000), random.Chance(0.5f), 0));
+                loops.Add(new AmbientLoop(AmbientLoopKind.StreetMoths, LampPlan.MothSpot(lamp.Position), random.Int(1, 1000), random.Chance(0.5f), 0));
             }
         }
 

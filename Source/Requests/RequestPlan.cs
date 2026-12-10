@@ -50,7 +50,8 @@ public static class RequestPlan
 
     /// <summary>Returns the kinds a context allows, each with its weight.</summary>
     public static IReadOnlyList<(RequestKind Kind, float Weight)> Weights(RequestContext context)
-        =>
+    {
+        List<(RequestKind Kind, float Weight)> weights =
         [
             (RequestKind.Fetch, 3f),
             (RequestKind.Medicine, 1.5f),
@@ -59,6 +60,18 @@ public static class RequestPlan
             (RequestKind.Defend, context.CanDefend ? 1f : 0f),
             (RequestKind.Recover, context.Recover.Count > 0 ? 1.5f : 0f),
         ];
+
+        // The errands come after the older kinds and only when the streets have room for them.
+        foreach (RequestKind kind in ErrandRules.Kinds)
+        {
+            if (context.Spots.Count >= ErrandRules.SpotCount(kind) && (kind != RequestKind.Pump || context.CanMendPump))
+            {
+                weights.Add((kind, ErrandRules.Weight(kind)));
+            }
+        }
+
+        return weights;
+    }
 
     /// <summary>Picks a kind of request, only from those the context allows.</summary>
     public static RequestKind Pick(SeededRandom random, RequestContext context)
@@ -99,6 +112,17 @@ public static class RequestPlan
                 request.Item = ItemCatalogNotes.Keepsake;
                 request.Count = 1;
                 break;
+            default:
+                if (ErrandRules.IsErrand(kind))
+                {
+                    request.Spots = ErrandRules.Choose(random, context.Spots, ErrandRules.SpotCount(kind));
+                    request.Subject = ErrandRules.Subject(random);
+                    request.Count = request.Spots.Count;
+                    request.Total *= ErrandRules.TimeFactor;
+                    request.Left = request.Total;
+                }
+
+                break;
         }
 
         request.Reward = Reward(random, kind, tier, request.Item);
@@ -109,7 +133,7 @@ public static class RequestPlan
     public static Dictionary<string, int> Reward(SeededRandom random, RequestKind kind, int tier, string asked)
     {
         List<(string Item, int Count)> pool = rewards[Math.Clamp(tier, 0, rewards.Length - 1)].Where(r => r.Item != asked).ToList();
-        int entries = kind is RequestKind.Clear or RequestKind.Defend or RequestKind.Recover ? 3 : 2;
+        int entries = kind is RequestKind.Clear or RequestKind.Defend or RequestKind.Recover || ErrandRules.IsErrand(kind) ? 3 : 2;
         Dictionary<string, int> reward = [];
         for (int i = 0; i < entries && pool.Count > 0; i++)
         {

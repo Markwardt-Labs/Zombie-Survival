@@ -36,12 +36,15 @@ public partial class GameWorld
     private void InitDailySites()
         => dailySites = DailyPlanner.Sites(City, [.. ForageSites.Select(s => (s.Zone, s.Position)), .. contractSites.Values.SelectMany(v => v).Select(s => (s.Zone, new Vector2(s.X, s.Y))), .. City.Packs.Select(p => (p.Zone, p.Den))], worldBlocks.Values.SelectMany(b => b.Rects).ToHashSet());
 
+    // What this machine's window shows, which is more than the standard view on a wide screen.
+    private float LocalViewWidth => CameraRules.WidthShown(GetViewportRect().Size.X);
+
     // Whether the local player's screen can show an encounter.
     private bool InSight(EncounterPlan plan)
-        => DailyPlanner.InSight(plan.Anchor.X, Local.Position.X, City.Zones[plan.Zone].Width, Math.Max(CameraRules.ViewSize.X, GetViewportRect().Size.X));
+        => DailyPlanner.InSight(plan.Anchor.X, Local.Position.X, City.Zones[plan.Zone].Width, LocalViewWidth);
 
     private bool SeenByAnyone(EncounterPlan plan)
-        => Players.Values.Any(p => !p.Dead && p.Zone == plan.Zone && DailyPlanner.InSight(plan.Anchor.X, p.Position.X, City.Zones[plan.Zone].Width, CameraRules.ViewSize.X));
+        => Players.Values.Any(p => !p.Dead && p.Zone == plan.Zone && DailyPlanner.InSight(plan.Anchor.X, p.Position.X, City.Zones[plan.Zone].Width, p.IsLocal ? LocalViewWidth : p.ViewWidth));
 
     private void ReleaseHappenings()
         => heldHappenings.RemoveWhere(key => !StreetEncounters.Daily.Any(p => p.Key == key && SeenByAnyone(p)));

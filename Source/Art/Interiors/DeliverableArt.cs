@@ -117,6 +117,37 @@ public static class DeliverableArt
                 c.Ellipse(13, 11, 2, 2, slate);
                 c.Rect(10, 10, 2, 2, chalk);
             }
+            else if (kind == RequestKind.Burial)
+            {
+                c.Rect(10, 5, 2, 12, chalk);
+                c.Rect(7, 8, 8, 2, chalk);
+                c.Line(6, 17, 15, 17, chalk);
+            }
+            else if (kind == RequestKind.Notices)
+            {
+                c.Frame(6, 5, 10, 13, chalk);
+                c.Ellipse(8, 7, 6, 6, chalk);
+                c.Set(10, 9, slate);
+                c.Set(12, 9, slate);
+                c.Rect(8, 15, 6, 1, chalk);
+                c.Rect(10, 4, 2, 2, ribbon);
+            }
+            else if (kind == RequestKind.Lantern)
+            {
+                c.Frame(8, 8, 6, 8, chalk);
+                c.Rect(10, 11, 2, 3, new Color(1f, 0.78f, 0.3f));
+                c.Line(9, 7, 11, 5, chalk);
+                c.Line(11, 5, 13, 7, chalk);
+                c.Rect(7, 16, 8, 1, chalk);
+            }
+            else if (kind == RequestKind.Pump)
+            {
+                c.Rect(9, 8, 3, 10, chalk);
+                c.Line(12, 10, 15, 11, chalk);
+                c.Line(9, 8, 5, 5, chalk);
+                c.Rect(14, 14, 2, 3, new Color(0.55f, 0.75f, 0.95f));
+                c.Rect(7, 18, 8, 1, chalk);
+            }
             else
             {
                 c.Line(5, 17, 16, 7, chalk, 2);

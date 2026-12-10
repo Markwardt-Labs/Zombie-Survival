@@ -19,7 +19,7 @@ public sealed partial class AmbientLife
         Sync(loops, l => l.Position.X, loopNodes, low, top, ref budget, (l, _) =>
         {
             AmbientLoop? hung = Hung(world.City, zone.Id, l);
-            return new LoopNode(hung ?? l, high) { NowhereToHang = hung == null };
+            return new LoopNode(hung ?? l, high) { NowhereToHang = hung == null, Mains = AmbientLoops.NeedsPower(l.Kind) || LampPlan.MothsNeedPower(l, zone) };
         });
     }
 
@@ -98,6 +98,9 @@ internal sealed partial class LoopNode : Sprite2D
     /// <summary>Gets or sets whether the front it was planned on has no place clear of the name boards, so it is not hung at all.</summary>
     public bool NowhereToHang { get; init; }
 
+    /// <summary>Gets or sets whether the loop is gone, or dark, while the mains are out.</summary>
+    public bool Mains { get; init; }
+
     /// <summary>Returns the sound the loop made since the last ask, or null.</summary>
     public CritterCall? TakeCall()
     {
@@ -136,7 +139,7 @@ internal sealed partial class LoopNode : Sprite2D
     public void Step(float time, float cameraX, Color counter, float night, float dt = 0f, WorldEventKind weather = WorldEventKind.None)
     {
         // A neon sign is a thing on the wall and stays, dark; the other electric loops are only light and are gone with the power.
-        bool dead = weather is WorldEventKind.Blackout or WorldEventKind.PowerOutage && AmbientLoops.NeedsPower(loop.Kind);
+        bool dead = weather is WorldEventKind.Blackout or WorldEventKind.PowerOutage && Mains;
         bool near = !NowhereToHang && (!dead || loop.Kind == AmbientLoopKind.NeonFlicker) && Math.Abs(loop.Position.X - cameraX) < showRange && AmbientLoops.ShownAt(loop.Kind, night) && !CritterRules.Sheltering(loop.Kind, weather);
         if (Visible != near)
         {

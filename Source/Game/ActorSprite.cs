@@ -42,6 +42,12 @@ public sealed partial class ActorSprite : Node2D
 
     private bool woundsShown = true;
 
+    private readonly List<Sprite2D> growths = [];
+
+    private int hardening;
+
+    private int growthSeed;
+
     private bool woundsRight = true;
 
     public ActorSprite()
@@ -133,6 +139,22 @@ public sealed partial class ActorSprite : Node2D
 
         woundStage = stage;
         woundSeed = seed;
+        LayoutWounds();
+    }
+
+    /// <summary>Gets how many growths of thickened hide and dark veins the figure carries.</summary>
+    public int Hardening => hardening;
+
+    /// <summary>Puts the growths of the dead of a later campaign group on the figure (<see cref="CampaignHideRules"/>), placed from the seed.</summary>
+    public void SetHardening(int stage, int seed)
+    {
+        if (stage == hardening && seed == growthSeed)
+        {
+            return;
+        }
+
+        hardening = stage;
+        growthSeed = seed;
         LayoutWounds();
     }
 
@@ -424,7 +446,7 @@ public sealed partial class ActorSprite : Node2D
         ShowBandOn(shown);
         ShowUmbrella();
         body.Texture = list[frame];
-        if (woundStage > 0 && (shown != woundsShown || FacingRight != woundsRight || list[frame] != woundFrame))
+        if ((woundStage > 0 || hardening > 0) && (shown != woundsShown || FacingRight != woundsRight || list[frame] != woundFrame))
         {
             LayoutWounds();
         }
@@ -443,13 +465,18 @@ public sealed partial class ActorSprite : Node2D
 
     private void LayoutWounds()
     {
-        IReadOnlyList<(int Variant, float X, float Y)> marks = WoundArt.Marks(woundSeed, woundStage);
-        float direction = FacingRight ? 1f : -1f;
-        (float left, float span, float top, float bottom) = woundBody ??= frames == null ? (0f, 12f, 0f, 20f) : WoundArt.BodyOf(frames.Idle[0].GetImage());
-        Vector2 feet = frames == null ? new Vector2(left + (span / 2f), bottom) : new Vector2(frames.Feet.X, frames.Feet.Y);
         woundsShown = Clip is not (AnimClip.Die or AnimClip.Rise);
         woundsRight = FacingRight;
         woundFrame = body.Texture;
+        LayMarks(CampaignHideRules.Marks(growthSeed, hardening), growths, ArtLibrary.HideGrowth, CampaignHideRules.Protrudes);
+        LayMarks(WoundArt.Marks(woundSeed, woundStage), wounds, ArtLibrary.Wound, _ => false);
+    }
+
+    private void LayMarks(IReadOnlyList<(int Variant, float X, float Y)> marks, List<Sprite2D> sprites, Func<int, Texture2D> texture, Func<int, bool> juts)
+    {
+        float direction = FacingRight ? 1f : -1f;
+        (float left, float span, float top, float bottom) = woundBody ??= frames == null ? (0f, 12f, 0f, 20f) : WoundArt.BodyOf(frames.Idle[0].GetImage());
+        Vector2 feet = frames == null ? new Vector2(left + (span / 2f), bottom) : new Vector2(frames.Feet.X, frames.Feet.Y);
         Vector2 stand = FeetOfShown();
         Vector2 shift = Vector2.Zero;
         if (woundFrame != null && frames != null)
@@ -460,27 +487,23 @@ public sealed partial class ActorSprite : Node2D
                 Math.Clamp((((frameTop + frameBottom) / 2f) - stand.Y) - (((top + bottom) / 2f) - feet.Y), -WoundArt.MaxDrift, WoundArt.MaxDrift));
         }
 
-        for (int i = 0; i < WoundArt.MostMarks; i++)
+        for (int i = 0; i < Math.Max(marks.Count, sprites.Count); i++)
         {
             if (i >= marks.Count)
             {
-                if (i < wounds.Count)
-                {
-                    wounds[i].Visible = false;
-                }
-
+                sprites[i].Visible = false;
                 continue;
             }
 
-            if (i >= wounds.Count)
+            if (i >= sprites.Count)
             {
                 Sprite2D mark = new() { Centered = true };
-                wounds.Add(mark);
+                sprites.Add(mark);
                 pose.AddChild(mark);
             }
 
-            Sprite2D sprite = wounds[i];
-            sprite.Texture = ArtLibrary.Wound(marks[i].Variant);
+            Sprite2D sprite = sprites[i];
+            sprite.Texture = texture(marks[i].Variant);
             float markX = left + (marks[i].X * span) - feet.X;
             float markY = bottom - (marks[i].Y * (bottom - top)) - feet.Y;
             Vector2 at = new(MathF.Round(markX + shift.X), MathF.Round(markY + shift.Y));
@@ -490,7 +513,14 @@ public sealed partial class ActorSprite : Node2D
                 at = WoundArt.Snap(woundFrame, at + stand) - stand;
             }
 
+            // Snapping pulls a point inside the outline; a gnarl is set back out past it.
+            if (juts(marks[i].Variant))
+            {
+                at.X -= 2f;
+            }
+
             sprite.Position = new Vector2(at.X * direction, at.Y);
+            sprite.FlipH = !FacingRight;
             sprite.Visible = woundsShown;
         }
     }

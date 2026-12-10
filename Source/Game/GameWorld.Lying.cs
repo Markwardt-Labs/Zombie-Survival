@@ -2,6 +2,15 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
+    /// <summary>Returns the ground covered by the bodies already down in a zone, the asking one left out.</summary>
+    public IReadOnlyList<Rect2> LyingSpots(int zone, Node2D asking)
+    {
+        List<Rect2> spots = [];
+        spots.AddRange(Zombies.Values.Where(z => z != asking && z.Zone == zone && z.LyingSpot != null).Select(z => z.LyingSpot!.Value));
+        spots.AddRange(Hostiles.Values.Where(h => h != asking && h.Zone == zone && h.LyingSpot != null).Select(h => h.LyingSpot!.Value));
+        return spots;
+    }
+
     // What is set down or left lying, as it goes into the save (host only).
     private LyingData LyingToData()
     {

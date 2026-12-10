@@ -176,6 +176,15 @@ public static class FigureTellRules
             squash = Math.Max(squash, 1.02f);
         }
 
+        if (tells.HasFlag(FigureTell.Enraged))
+        {
+            lean = Math.Max(lean, 0.17f);
+            squash = Math.Max(squash, 1.03f);
+            shake = Math.Max(shake, 0.35f);
+            rate = Math.Max(rate, 1.35f);
+            tint = Mul(tint, new Color(1.12f, 0.84f, 0.8f));
+        }
+
         if (tells.HasFlag(FigureTell.Stunned))
         {
             shake = Math.Max(shake, 0.7f);

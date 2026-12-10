@@ -29,6 +29,7 @@ public partial class GameWorld
     private void UpdateRequests(float dt)
     {
         Requests.Tick(dt);
+        SyncErrandNodes();
         if (!IsHost)
         {
             return;
@@ -43,6 +44,11 @@ public partial class GameWorld
         if (requestCheck <= 0f)
         {
             requestCheck = 2f;
+            if (HostRefillPumps())
+            {
+                BroadcastRequests();
+            }
+
             HostRequestCheck();
         }
     }
@@ -130,6 +136,8 @@ public partial class GameWorld
             Clear = open.Where(b => b.Infestation != Infestation.Empty && !clearedBuildings.Contains(b.Id)).Select(b => b.Id).ToList(),
             Scout = open.Select(b => b.Id).ToList(),
             Recover = spots,
+            Spots = ErrandSpotsNow(random),
+            CanMendPump = Requests.Works.Count(w => w.Kind == RequestKind.Pump) + Requests.Active.Count(r => r.Kind == RequestKind.Pump) < ErrandRules.Limit(RequestKind.Pump),
             CanDefend = Campaign.Base >= 0 && Campaign.Threat() > 0,
         };
     }

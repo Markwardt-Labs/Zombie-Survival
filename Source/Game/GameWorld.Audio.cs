@@ -8,6 +8,21 @@ public partial class GameWorld
 
     private readonly Dictionary<string, int> lastTakes = [];
 
+    private ulong sniffedAt;
+
+    /// <summary>Plays the sniffing of a zombie that smells blood on this machine, one at a time for a whole crowd.</summary>
+    public void Sniff(int zone, Vector2 position)
+    {
+        ulong now = Time.GetTicksMsec();
+        if (now - sniffedAt < (ulong)(ZombieTellRules.SniffGap * 1000f) || Local == null || zone != Local.Zone)
+        {
+            return;
+        }
+
+        sniffedAt = now;
+        PlaySound("sniff", position, zone);
+    }
+
     /// <summary>Plays a sound effect, quieter the farther it is from the local player and silent from another zone.</summary>
     public void PlaySound(string name, Vector2 position, int zone, float volume = 1f, bool global = false)
     {

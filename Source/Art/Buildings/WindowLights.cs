@@ -263,7 +263,7 @@ public static class WindowLights
     private static (Color Top, Color Bottom) ColorsOf(WindowLightKind kind)
         => kind switch
         {
-            WindowLightKind.Cool => (StreetPalette.Hex(0xcfe4f0), StreetPalette.Hex(0xe8f2f4)),
+            WindowLightKind.Cool => (StreetPalette.Hex(0xa6c4dc), StreetPalette.Hex(0xbcd4e0)),
             WindowLightKind.Curtained => (StreetPalette.Hex(0xb06a38), StreetPalette.Hex(0xd89a58)),
             WindowLightKind.Candle => (StreetPalette.Hex(0x9a4a20), StreetPalette.Hex(0xffb050)),
             WindowLightKind.Tv => (StreetPalette.Hex(0x4a6ad8), StreetPalette.Hex(0x9ac0ff)),
@@ -292,6 +292,12 @@ public static class WindowLights
                 {
                     // Curtains drawn: darker strips at both sides.
                     alpha = ax < 0.25f || ax > 0.75f ? 0.5f : 0.78f;
+                }
+                else if (window.Kind == WindowLightKind.Cool)
+                {
+                    // A tube under the ceiling and the dim room below it: an even bright pane reads as a blank white card, not as a lit window.
+                    bool tube = y == 1 && ax > 0.15f && ax < 0.85f;
+                    alpha = tube ? 0.92f : 0.62f - (0.34f * t);
                 }
                 else if (window.Kind == WindowLightKind.Tv)
                 {

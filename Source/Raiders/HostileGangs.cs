@@ -99,6 +99,23 @@ public static class HostileGangs
         return share > 0f && maxHealth > 0f && health > 0f && health <= maxHealth * share;
     }
 
+    /// <summary>Returns what a member of a gang does when the leader of its band falls: burners and the chain gang fly into a rage, whoever holds a post is shaken but stays, and the rest who ever run, run.</summary>
+    public static LeaderLoss OnLeaderLost(HostileGang gang, bool guarding)
+        => gang is HostileGang.Burners or HostileGang.Convicts ? LeaderLoss.Rage
+            : !guarding && FleeShare(gang) > 0f ? LeaderLoss.Flee
+            : LeaderLoss.Falter;
+
+    /// <summary>Returns the factor on the walking speed of a hostile in a mood.</summary>
+    public static float PaceFactor(HostileMood mood)
+        => mood switch { HostileMood.Raging => 1.2f, HostileMood.Faltering => 0.75f, _ => 1f };
+
+    /// <summary>Returns the factor on the seconds between two blows of a hostile in a mood.</summary>
+    public static float CooldownFactor(HostileMood mood)
+        => mood switch { HostileMood.Raging => 0.7f, HostileMood.Faltering => 1.4f, _ => 1f };
+
+    /// <summary>The seconds one who falters stands shaken before fighting on.</summary>
+    public static readonly float ShakenSeconds = 1.8f;
+
     /// <summary>Returns how far a hit member of a gang calls the rest of its band: wardens shout down the whole street.</summary>
     public static float AlertRadius(HostileGang gang)
         => gang == HostileGang.Wardens ? 760f : 520f;

@@ -424,7 +424,7 @@ public sealed partial class AmbientLife : Node2D
         foreach ((int i, Sprite2D halo) in halos)
         {
             LampGlow lamp = lamps[i];
-            float strength = night * (lamp.Warm || lamp.Kind == LampKind.Emergency || power ? 1f : 0f) * LampPlan.Level(lamp.Kind, time, lamp.Seed, calm);
+            float strength = night * (power || !LampPlan.NeedsPower(lamp) ? 1f : 0f) * LampPlan.Level(lamp.Kind, time, lamp.Seed, calm);
             halo.Modulate = new Color(counter.R, counter.G, counter.B, strength * 0.9f);
             Color tone = AmbientArt.ToneColor(lamp.Tone);
             lampPools[i].Modulate = new Color(counter.R * tone.R, counter.G * tone.G, counter.B * tone.B, NightLights.PoolStrength(night, strength));

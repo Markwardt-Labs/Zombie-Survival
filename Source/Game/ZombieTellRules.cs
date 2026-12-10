@@ -102,6 +102,12 @@ public static class ZombieTellRules
     /// <summary>The seconds the dead keep walking to the place a bell was rung.</summary>
     public static readonly float RingLureSeconds = 5f;
 
+    /// <summary>The seconds between two sniffs of a zombie that has the smell of blood.</summary>
+    public static readonly float SniffEvery = 2.4f;
+
+    /// <summary>The seconds between two sniffs heard from any of the dead, so a crowd does not snort all at once.</summary>
+    public static readonly float SniffGap = 0.7f;
+
     /// <summary>The seconds between two rustles of a shroud as it walks.</summary>
     public static readonly float RustleEvery = 1.5f;
 
@@ -143,7 +149,7 @@ public static class ZombieTellRules
     public static bool Telegraphs(ZombieKind kind)
         => Tell(kind) != null;
 
-    /// <summary>Returns the sound a kind makes as it gathers a heavy blow: the clank of a warden's lantern chain, the heave of a grinder, the creak of plate, or null for a kind with none.</summary>
+    /// <summary>Returns the sound a kind makes as it gathers a heavy blow: the clank of a warden's lantern chain, the heave of a grinder, the creak of plate, the grunt of effort of any other who lifts something, or null for a kind with none.</summary>
     public static string? WindupSound(ZombieKind kind)
         => kind switch
         {
@@ -151,6 +157,7 @@ public static class ZombieTellRules
             ZombieKind.Grinder => "grinderheave",
             ZombieKind.Juggernaut or ZombieKind.Riot or ZombieKind.Soldier => "platecreak",
             ZombieKind.Angler => "hookswish",
+            ZombieKind.Brute or ZombieKind.Mauler or ZombieKind.Revenant or ZombieKind.Sapper or ZombieKind.Pitcher or ZombieKind.HiveMother => "heavegrunt",
             _ => null,
         };
 

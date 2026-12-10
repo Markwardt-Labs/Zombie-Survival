@@ -25,6 +25,10 @@ public static class RequestRules
             RequestKind.Clear => $"Clear the zombies out of {place}.",
             RequestKind.Scout => $"Go inside {place} and look around.",
             RequestKind.Defend => "Hold the base against the next raid so that it is not breached.",
+            RequestKind.Burial => $"{request.Subject} still lies out on {place}. Take {ErrandRules.CostText(request.Kind)} and give them a grave.",
+            RequestKind.Notices => $"Nail a notice about {request.Subject} to the {request.Spots.Count} bare posts on {place}. Each takes {ErrandRules.CostText(request.Kind)}.",
+            RequestKind.Lantern => $"Hang a lantern on the bare post on {place} so {request.Subject} can find the way. It takes {ErrandRules.CostText(request.Kind)}.",
+            RequestKind.Pump => $"Mend the broken hand pump on {place}. It takes {ErrandRules.CostText(request.Kind)}.",
             _ => $"A lost keepsake is hidden somewhere in {place}. Bring it to the base storage.",
         };
 
@@ -41,6 +45,10 @@ public static class RequestRules
         [RequestKind.Scout] = ["I saw a curtain move.", "A light showed there two nights running.", "I used to know the people. I want to know.", "Somebody should look before we sleep.", "There was knocking. It may have been a shutter.", "I left a note on the door and want to know if it is gone.", "Somebody said there is a piano. I need to know.", "The curtains were open last week. They are shut now."],
         [RequestKind.Defend] = ["I have had a bad feeling all week.", "They were louder than usual last night.", "I want one night where the door holds.", "I have only just made this place mine.", "I dreamed the gate was open.", "The birds all left the roof at once.", "I cannot lose another place.", "Last time I hid. I do not want to hide."],
         [RequestKind.Recover] = ["It was my mother's.", "I dropped it running and I think about it every night.", "It is the only thing with their handwriting.", "It is worth nothing to anybody but me.", "I promised to give it back one day.", "I cannot remember the face without it.", "It was in my pocket the day we got out.", "I laughed at it then. I would not now."],
+        [RequestKind.Burial] = ["We ran and left them where they fell.", "I cannot sleep knowing the crows have found them.", "They carried me once. I never said thank you.", "Nobody should be left out like trash.", "I want somewhere to stand and talk to them."],
+        [RequestKind.Notices] = ["Somebody out there must have seen them.", "We said we would meet and they never came.", "If they pass this way, I want them to know I am alive.", "A face on a post is better than nothing.", "I drew it from memory. It is nearly right."],
+        [RequestKind.Lantern] = ["They always said to leave a light.", "It is so dark out there you could walk past your own door.", "If they are coming back they will come at night.", "I promised I would keep it burning."],
+        [RequestKind.Pump] = ["My grandmother had one like it. It never ran dry.", "Rain barrels will not carry us through a dry month.", "I heard water under there when I kicked it.", "Clean water we do not have to boil. Imagine."],
     };
 
     /// <summary>Returns why the survivor asks, in their own words, the same for one request.</summary>
@@ -61,7 +69,8 @@ public static class RequestRules
             RequestKind.Fetch or RequestKind.Medicine or RequestKind.Recover => facts.Stash(request.Item) >= request.Count,
             RequestKind.Clear => facts.Cleared(request.Building),
             RequestKind.Scout => request.Met || facts.Inside(request.Building),
-            _ => request.Met,
+            RequestKind.Defend => request.Met,
+            _ => request.Spots.Count > 0 && request.Spots.All(s => s.Done),
         };
 
     /// <summary>Returns a short line on how far a request has come.</summary>
@@ -72,7 +81,9 @@ public static class RequestRules
             RequestKind.Recover => facts.Stash(request.Item) >= 1 ? "Keepsake in storage" : "Keepsake not found",
             RequestKind.Clear => facts.Cleared(request.Building) ? "Cleared" : "Zombies remain",
             RequestKind.Scout => IsMet(request, facts) ? "Visited" : "Not visited",
-            _ => request.Met ? "Held" : "Waiting for a raid",
+            RequestKind.Defend => request.Met ? "Held" : "Waiting for a raid",
+            RequestKind.Notices => $"{request.Spots.Count(s => s.Done)} of {request.Spots.Count} notices up",
+            _ => IsMet(request, facts) ? "Done" : "Not done yet",
         };
 
     /// <summary>Returns the fraction of time left, from 0 to 1.</summary>

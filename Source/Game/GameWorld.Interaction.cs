@@ -244,6 +244,7 @@ public partial class GameWorld
         Offer(EventInteraction(zone, position), InteractionImportance.Event);
         Offer(EncounterInteraction(zone, position), InteractionImportance.Encounter);
         Offer(ContractInteraction(zone, position), InteractionImportance.Contract);
+        Offer(ErrandInteraction(zone, position), InteractionImportance.Contract);
         Offer(NatureInteraction(zone, position), InteractionImportance.Nature);
         Offer(StreetSearchInteraction(zone, position), InteractionImportance.StreetSearch);
         Offer(ShelterInteraction(zone), InteractionImportance.Shelter);

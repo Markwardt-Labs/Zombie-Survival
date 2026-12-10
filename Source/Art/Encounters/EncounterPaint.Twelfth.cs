@@ -362,22 +362,39 @@ public static partial class EncounterPaint
             return canvas;
         });
 
+    // How far up each layer of a flame reaches, how wide it is and its colour, from the outside in.
+    private static readonly (float Reach, float Spread, Color Tone)[] flameLayers =
+    [
+        (1f, 1f, new Color(0.9f, 0.3f, 0.07f, 0.92f)),
+        (0.72f, 0.78f, new Color(1f, 0.55f, 0.12f, 0.95f)),
+        (0.46f, 0.56f, new Color(1f, 0.8f, 0.28f, 0.95f)),
+        (0.24f, 0.36f, new Color(1f, 0.94f, 0.66f, 0.95f)),
+    ];
+
     /// <summary>Draws flames of a burning thing: tongues rising from a foot line over a width, with smoke above, as strong as an intensity from zero to one.</summary>
     public static void Flames(CanvasItem canvas, Vector2 foot, double clock, float width, float height, float intensity)
     {
         int tongues = Math.Max(3, (int)(width / 7f));
-        for (int i = 0; i < tongues; i++)
+
+        // Whole layers at a time, so neighbouring tongues melt into one body of fire instead of standing apart like bars.
+        foreach ((float reach, float spread, Color tone) in flameLayers)
         {
-            float x = foot.X - (width / 2f) + ((i + 0.5f) * width / tongues);
-            float sway = MathF.Sin((float)(clock * 3.2d) + (i * 1.9f));
-            float tall = ((height * 0.45f) + (height * 0.55f * (0.5f + (0.5f * MathF.Sin((float)(clock * 4.4d) + (i * 2.7f)))))) * intensity;
-            float low = MathF.Round(tall * 0.4f);
-            float mid = MathF.Round(tall * 0.35f);
-            float top = MathF.Round(tall * 0.25f);
-            canvas.DrawRect(new Rect2(MathF.Round(x - 4f), foot.Y - low, 8, low), new Color(0.95f, 0.38f, 0.1f, 0.92f));
-            canvas.DrawRect(new Rect2(MathF.Round(x - 3f + (sway * 0.5f)), foot.Y - low - mid, 6, mid), new Color(1f, 0.58f, 0.14f, 0.92f));
-            canvas.DrawRect(new Rect2(MathF.Round(x - 1f + sway), foot.Y - low - mid - top, 3, top), new Color(1f, 0.8f, 0.3f, 0.9f));
-            canvas.DrawRect(new Rect2(MathF.Round(x - 2f), foot.Y - MathF.Round(low * 0.8f), 4, MathF.Round(low * 0.8f)), new Color(1f, 0.92f, 0.6f, 0.9f));
+            for (int i = 0; i < tongues; i++)
+            {
+                float x = foot.X - (width / 2f) + ((i + 0.5f) * width / tongues);
+                float sway = MathF.Sin((float)(clock * 3.2d) + (i * 1.9f));
+                float uneven = 0.65f + (0.35f * FigureMath.Hash(3, i, 5));
+                float tall = ((height * 0.45f) + (height * 0.55f * (0.5f + (0.5f * MathF.Sin((float)(clock * 4.4d) + (i * 2.7f)))))) * intensity * uneven;
+                int rows = (int)MathF.Round(tall * reach);
+                for (int row = 0; row < rows; row++)
+                {
+                    float up = row / (float)rows;
+                    float half = MathF.Max(0.5f, 6.5f * spread * (1f - up) * (0.8f + (0.5f * MathF.Sin(up * MathF.PI))));
+                    float lean = (sway * up * up * 4f) + (MathF.Sin((float)(clock * 6d) + (row * 0.7f) + i) * up);
+                    float left = MathF.Round(x + lean - half);
+                    canvas.DrawRect(new Rect2(left, foot.Y - row - 1f, MathF.Max(1f, MathF.Round(half * 2f)), 1f), tone);
+                }
+            }
         }
 
         canvas.DrawCircle(new Vector2(foot.X, foot.Y - (height * 0.3f)), width * 0.7f, new Color(1f, 0.5f, 0.15f, 0.05f * intensity));

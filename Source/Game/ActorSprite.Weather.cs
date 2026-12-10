@@ -14,6 +14,8 @@ public sealed partial class ActorSprite
 
     private DrawLayer? umbrella;
 
+    private WeaponStyle[] spares = [];
+
     private int umbrellaColor = -1;
 
     private float umbrellaClock;
@@ -35,6 +37,33 @@ public sealed partial class ActorSprite
     /// <summary>Returns the look as the figure wears it now, for pictures painted apart from the sheet.</summary>
     public SurvivorLook Worn(SurvivorLook look)
         => WeatherWearRules.Dress(look, wornFor, person is { Weapon: WeaponStyle.None });
+
+    /// <summary>Names the other weapons the person takes up, so every weather paints them along with the one in hand and none is ever shown on the picture of another.</summary>
+    public void KeepReady(params WeaponStyle[] weapons)
+    {
+        spares = weapons;
+        PrepareDressed(wornFor);
+    }
+
+    // Starts painting every sheet the person needs in a weather; true once all are there.
+    private bool PrepareDressed(WorldEventKind weather)
+    {
+        if (person is not { } who)
+        {
+            return true;
+        }
+
+        bool ready = true;
+        foreach (WeaponStyle held in spares.Prepend(who.Weapon))
+        {
+            int code = held == who.Weapon ? who.Code : 0;
+            SurvivorLook dressed = WeatherWearRules.Dress(who.Look, weather, held == WeaponStyle.None);
+            ArtLibrary.PrepareSurvivor(dressed, held, code);
+            ready &= ArtLibrary.SurvivorReady(dressed, held, code);
+        }
+
+        return ready;
+    }
 
     private void KeepWeather(float delta)
     {
@@ -62,10 +91,18 @@ public sealed partial class ActorSprite
             return;
         }
 
+        // A change of clothes on a figure already shown waits until every sheet is painted, so the picture, the umbrella and the other weapons change as one.
+        if (delta > 0f && frames != null && !PrepareDressed(now))
+        {
+            skyTimer = 0.05f;
+            return;
+        }
+
         wornFor = now;
         if (person is { } who)
         {
             ShowSurvivor(who.Look, who.Weapon, who.Width, who.Code);
+            PrepareDressed(now);
         }
     }
 

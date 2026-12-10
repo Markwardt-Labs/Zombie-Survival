@@ -38,7 +38,13 @@ public sealed class SurvivorRequest
     /// <summary>Gets or sets the items paid into the base storage when the request is done.</summary>
     public Dictionary<string, int> Reward { get; set; } = [];
 
+    /// <summary>Gets or sets the places in the streets an errand is done at.</summary>
+    public List<ContractSpot> Spots { get; set; } = [];
+
+    /// <summary>Gets or sets the name of the person an errand is about.</summary>
+    public string Subject { get; set; } = string.Empty;
+
     /// <summary>Returns a copy.</summary>
     public SurvivorRequest Copy()
-        => new() { Id = Id, Member = Member, Name = Name, Kind = Kind, Item = Item, Count = Count, Building = Building, Zone = Zone, Container = Container, Left = Left, Total = Total, Met = Met, Reward = new Dictionary<string, int>(Reward) };
+        => new() { Id = Id, Member = Member, Name = Name, Kind = Kind, Item = Item, Count = Count, Building = Building, Zone = Zone, Container = Container, Left = Left, Total = Total, Met = Met, Reward = new Dictionary<string, int>(Reward), Subject = Subject, Spots = Spots.Select(s => s.Copy()).ToList() };
 }

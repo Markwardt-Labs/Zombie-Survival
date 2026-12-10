@@ -15,6 +15,12 @@ public sealed record RequestContext
     /// <summary>Gets the containers a keepsake could be hidden in.</summary>
     public IReadOnlyList<RecoverSpot> Recover { get; init; } = [];
 
+    /// <summary>Gets the free places in the streets an errand could be done at.</summary>
+    public IReadOnlyList<ContractSpot> Spots { get; init; } = [];
+
+    /// <summary>Gets whether another street hand pump may be mended.</summary>
+    public bool CanMendPump { get; init; } = true;
+
     /// <summary>Gets whether a raid is expected, so that defending the base makes sense.</summary>
     public bool CanDefend { get; init; }
 }

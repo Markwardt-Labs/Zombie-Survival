@@ -49,6 +49,24 @@ public class CellarAndRooftopTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void PaintedTagsAndPipeRunsAreNeverLaidOverEachOther()
+    {
+        foreach (ZoneInfo tunnel in seeds.SelectMany(s => Tunnels(TestCities.Get(s))))
+        {
+            HashSet<int> hidden = StreetPropCatalog.Overpainted(tunnel.StreetProps);
+            List<StreetProp> onWall = tunnel.StreetProps.Where((p, i) => p.Id is "tunnel_graffiti" or "pipe_bundle" && !hidden.Contains(i)).ToList();
+            for (int i = 0; i < onWall.Count; i++)
+            {
+                for (int j = i + 1; j < onWall.Count; j++)
+                {
+                    float room = (StreetPropCatalog.Get(onWall[i].Id).Width + StreetPropCatalog.Get(onWall[j].Id).Width) / 2f;
+                    Math.Abs(onWall[i].Position.X - onWall[j].Position.X).ShouldBeGreaterThanOrEqualTo(room, $"{tunnel.Name} {onWall[i].Id} {onWall[j].Id} at {onWall[i].Position.X}");
+                }
+            }
+        }
+    }
+
+    [Test]
     public void EveryWallPieceTurnsUpAndPaints()
     {
         HashSet<string> seen = [.. seeds.SelectMany(s => Tunnels(TestCities.Get(s)).SelectMany(TunnelWall.Plan)).Select(p => p.Id)];

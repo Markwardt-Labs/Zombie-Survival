@@ -277,11 +277,22 @@ public partial class AutoPilot
 
                     List<string> order = [];
                     List<Control> seen = [];
+                    int restarts = 0;
                     for (int step = 0; step < 14; step++)
                     {
                         PressKey(Key.S);
                         await Wait(0.12);
                         Control? focus = GetViewport().GuiGetFocusOwner();
+                        if (restarts < 3 && seen.Any(c => !GodotObject.IsInstanceValid(c) || !c.IsInsideTree()))
+                        {
+                            // The page was drawn again in the middle of the walk (a discovery or a change it shows): the stops seen are gone, so it starts over.
+                            restarts++;
+                            seen.Clear();
+                            order.Clear();
+                            step = -1;
+                            continue;
+                        }
+
                         if (focus == null || seen.Contains(focus) || !GodotObject.IsInstanceValid(menu))
                         {
                             // Either the keys stopped at the end or went round to an earlier stop.

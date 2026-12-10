@@ -49,7 +49,7 @@ public partial class GameWorld
             Tone = DialogueTones.Of(encounter.Personality),
             Look = encounter.Look,
             Home = encounter.Home,
-            Cost = encounter.Cost,
+            Cost = RecruitCost(encounter),
         };
 
     /// <summary>Returns the speaker of a recruited survivor.</summary>
@@ -305,7 +305,8 @@ public partial class GameWorld
         DogMember? dog = Dogs.Members.FirstOrDefault(m => !m.AtBase && m.Owner == Local.DisplayName);
         vars["weapon"] = Local.Bag.Equipped is { } weapon ? weapon.Def.Name : "weapon";
         SurvivorRequest? request = member == null ? null : Requests.Active.FirstOrDefault(r => r.Member == member.Id);
-        vars["request"] = request == null ? string.Empty : RequestRules.Text(request, PlaceName(request.Building));
+        vars["request"] = request == null ? string.Empty : $"{RequestRules.Reason(request)} {RequestRules.Text(request, PlaceName(request.Building))}";
+        bool storied = speaker.Kind is DialogueKind.Survivor or DialogueKind.Specialist or DialogueKind.Member or DialogueKind.Party or DialogueKind.Stranger;
         PartyActor? partyFigure = member != null ? partyActors.GetValueOrDefault(member.Id) : null;
         List<(string Name, float Fraction, bool Down, bool Holding)> localParty = LocalParty();
         HashSet<SurvivorRole> open = [];
@@ -320,7 +321,8 @@ public partial class GameWorld
         int stashFood = foodItems.Sum(id => Manor.Stash.GetValueOrDefault(id));
         return new DialogueContext
         {
-            Speaker = speaker,
+            Speaker = storied && FavourDone(speaker.Id) ? speaker with { Cost = [] } : speaker,
+            Story = storied ? StoryOf(speaker.Id, speaker.Trade) : null,
             Seed = Seed,
             District = zone.District,
             Day = DayNumber,

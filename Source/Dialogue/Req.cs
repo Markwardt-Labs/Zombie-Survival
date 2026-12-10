@@ -47,6 +47,16 @@ public static class Req
     public static DialogueCondition SpeakerFlag(string flag)
         => c => c.Flags.Contains(flag.Replace("{id}", c.Speaker.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal));
 
+    /// <summary>Holds when the speaker has a personal story.</summary>
+    public static DialogueCondition HasStory { get; } = c => c.Story != null;
+
+    /// <summary>Holds when the speaker's story is the one with an id.</summary>
+    public static DialogueCondition Story(string id)
+        => c => c.Story?.Id == id;
+
+    /// <summary>Holds when the favour of the speaker's story was done.</summary>
+    public static DialogueCondition StoryDone { get; } = c => c.Flags.Contains(SurvivorStory.DoneFlag(c.Speaker.Id));
+
     /// <summary>Holds when the speaker is a specialist of a kind.</summary>
     public static DialogueCondition Specialist(Specialist kind)
         => c => c.Speaker.Specialist == kind;

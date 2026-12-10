@@ -288,7 +288,8 @@ public sealed partial class ZoneView
 
         AddRubble(items, Inside);
 
-        foreach ((StreetProp prop, int propIndex) in Zone.StreetProps.Select((p, i) => (p, i)).Where(t => Inside(t.p.Position.X)))
+        HashSet<int> overpainted = StreetPropCatalog.Overpainted(Zone.StreetProps);
+        foreach ((StreetProp prop, int propIndex) in Zone.StreetProps.Select((p, i) => (p, i)).Where(t => Inside(t.p.Position.X) && !overpainted.Contains(t.i)))
         {
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
             Texture2D propTexture = ArtLibrary.StreetPropIn(prop.Id, prop.Seed, Zone.District);

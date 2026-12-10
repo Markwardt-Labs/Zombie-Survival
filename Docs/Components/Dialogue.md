@@ -61,3 +61,7 @@ A "Still more." choice on the third page leads to `lore.deep` with 15 topics (`D
 ## Ninth page of lore
 
 `lore.ninth` is reached from the seventh page and holds 15 topics (`DialogueModules.NinthTopics`): eggs, potatoes, flour, bacon, spoilage, cold keeping, dishes, the camp stove, quiet feet, swarms, gas, the heavy dead, kitchen cures, feasts and the people of the base. Each waits for an item in the bag, a state of the base or group 3.
+
+## Personal stories
+
+Survivor, specialist, recruited, party and stranger trees share the `story` and `story.done` nodes (`AddStory`). `DialogueContext.Story` fills the `{story.*}` variables; for people with a story it also replaces the trade line of `about` and the tone line of `about.past`, so two people of one trade do not repeat each other. The favour is described in `Docs/Components/Survivors.md`.

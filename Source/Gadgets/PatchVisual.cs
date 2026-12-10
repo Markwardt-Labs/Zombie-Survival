@@ -14,8 +14,9 @@ public sealed partial class PatchVisual : Node2D
     private float age;
 
     /// <summary>Creates the patch at a ground point.</summary>
-    public PatchVisual(Vector2 position, bool fire, float seconds)
+    public PatchVisual(Vector2 position, bool fire, float seconds, float age = 0f)
     {
+        this.age = age;
         Position = position;
         this.fire = fire;
         this.seconds = seconds;

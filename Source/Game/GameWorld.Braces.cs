@@ -23,6 +23,10 @@ public partial class GameWorld
         return shift.Wrecked ? null : (shift.X, shift.FootY);
     }
 
+    /// <summary>Returns the door a prop of a room is pushed against now, or null when it braces none.</summary>
+    public DoorState? BracedDoor(int zone, int prop)
+        => propShifts.TryGetValue((zone, prop), out PropShift? shift) && !shift.Wrecked ? Door(shift.DoorId) : null;
+
     /// <summary>Works out which furniture would be pushed against a door by someone standing at a point, or null when none can be or the door cannot take it. A stairwell door is never braced, because it has a room on each side.</summary>
     public BracePlan? PlanBrace(int doorId, Vector2 from)
     {

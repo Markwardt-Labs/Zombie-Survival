@@ -42,6 +42,7 @@ internal static partial class DialogueModules
     {
         AddWaitingStart(b);
         AddAbout(b);
+        AddStory(b);
         AddJoin(b);
         AddArea(b, false, Req.AnyRumor(RumorList(1, 1, 2, true)));
         AddRumors(b, 1, 1, 2, true);
@@ -77,6 +78,7 @@ internal static partial class DialogueModules
                 Req.Met,
                 2)
             .Choice("Who are you?", "about")
+            .Choice("That {story.thing}?", "story", when: Req.All(Req.HasStory, Req.Not(Req.StoryDone)))
             .Choice("Will you join us?", "join", when: Req.Not(Req.Blocked(DialogueBlock.Gone)))
             .Choice("What is it like around here?", "area")
             .Choice("Any advice for me?", "advice")
@@ -91,6 +93,7 @@ internal static partial class DialogueModules
                 "Is there more you wanted to ask?")
             .Say(Req.ZombiesNear, "Keep it low. Is there something else?", 3)
             .Choice("Who are you?", "about")
+            .Choice("That {story.thing}?", "story", when: Req.All(Req.HasStory, Req.Not(Req.StoryDone)))
             .Choice("Will you join us?", "join", when: Req.Not(Req.Blocked(DialogueBlock.Gone)))
             .Choice("What is it like around here?", "area")
             .Choice("Any advice for me?", "advice")
@@ -100,6 +103,7 @@ internal static partial class DialogueModules
     private static void AddAbout(DialogueBuilder b)
     {
         b.Node("about")
+            .Say(Req.All(Req.HasStory, Req.Not(Req.IsSpecialist)), "{story.work}", 3)
             .Say(Req.Specialist(Specialist.Scientist), "I am a researcher. Virology, mostly, before the lab went dark. I still take samples whenever I can. Somebody has to understand them.", 3)
             .Say(Req.Specialist(Specialist.Engineer), "I build and fix. Handcars, boats, generators, whatever you can bolt together. Bring me parts and a quiet hour and I will bring you results.", 3)
             .Say(Req.Specialist(Specialist.Demolitions), "Demolitions. Controlled collapse, mostly, and a few uncontrolled ones. Rubble is just a puzzle with fireworks.", 3)
@@ -113,9 +117,11 @@ internal static partial class DialogueModules
             .Say(Req.Trade(SurvivorTrade.Farmer), "I farmed forty acres before this. Seeds are hard to find, but soil is soil.", 2)
             .Say("I am just someone trying to see the next morning.")
             .Choice("How did you end up here?", "about.past")
+            .Choice("Tell me about the {story.thing}.", "story", when: Req.HasStory)
             .Choice("Just talking for a while.", "chat")
             .Choice("Back", "hub");
         b.Node("about.past")
+            .Say(Req.HasStory, "{story.past}", 2)
             .Voice(
                 "I came to the {place} when the street went quiet. Honestly, I would have kept knocking on doors until somebody answered.",
                 "I came here because it had a lock. Do not ask what I left behind.",
@@ -136,6 +142,7 @@ internal static partial class DialogueModules
             .Say(Req.Blocked(DialogueBlock.Full), "I would love to, but you cannot feed the people you already have. Grow your food first, or claim an outpost, then ask me again.", 5)
             .Say(Req.Blocked(DialogueBlock.Locked), "I would come, but nobody could find me out here. Get the radio working first.", 5)
             .Say(Req.Blocked(DialogueBlock.Gone), "I am already with you.", 5)
+            .Say(Req.All(Req.StoryDone, Req.Blocked(DialogueBlock.None)), "After what you did for me? No price. I will come.", 4)
             .Say(Req.All(Req.AsksFor, Req.Tone(DialogueTone.Friendly)), "Join you? I would be glad to, if you can spare {cost}. Nothing personal, a person has to eat.", 3)
             .Say(Req.All(Req.AsksFor, Req.Tone(DialogueTone.Grim)), "Join you? It will cost {cost}. I do not work for free.", 3)
             .Say(Req.All(Req.AsksFor, Req.Tone(DialogueTone.Jumpy)), "With you? Outside? ...Okay. If you give me {cost}. Please.", 3)

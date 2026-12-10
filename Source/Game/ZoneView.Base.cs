@@ -108,6 +108,11 @@ public sealed partial class ZoneView
         BaseDressed item = new(spot, sprite, stage);
         AddBaseFx(item, holder);
         AddBaseExtras(item, holder);
+        if (spot.Prop == BaseProp.LabBench)
+        {
+            holder.AddChild(new ResearchStill(world) { Position = new Vector2(18f, 4f) });
+        }
+
         Entities.AddChild(holder);
         baseDressNodes.Add(holder);
         baseDressed.Add(item);

@@ -357,12 +357,37 @@ public partial class GameWorld
         HostSendStoryState(peer);
         HostSendStatus(peer);
         HostSendRestMarks(peer);
+        HostSendLasting(peer);
         foreach (int other in Multiplayer.GetPeers())
         {
             if (other != peer)
             {
                 RpcId(other, nameof(RpcPlayerJoined), peer, name, shown);
             }
+        }
+    }
+
+    // What lies about for a while and was only told of as it happened: fires, smoke and gas on the ground, the litter of field dressings and the lures on fishing lines.
+    private void HostSendLasting(int peer)
+    {
+        foreach (GroundPatch patch in patches)
+        {
+            RpcId(peer, nameof(RpcPatch), patch.Zone, patch.Position, patch.Kind, patch.Seconds, patch.Left);
+        }
+
+        foreach (HazardPatch hazard in hazards.Where(h => IsInstanceValid(h) && h.Active))
+        {
+            RpcId(peer, nameof(RpcHazard), (int)hazard.Kind, hazard.Zone, hazard.Position, hazard.Seed, hazard.Age);
+        }
+
+        foreach ((int patient, int zone, Vector2 position, double until) in dressings)
+        {
+            RpcId(peer, nameof(RpcDressing), patient, zone, position, (float)(until - playTime));
+        }
+
+        foreach (int fisher in luredPeers)
+        {
+            RpcId(peer, nameof(RpcForageLure), fisher, true);
         }
     }
 

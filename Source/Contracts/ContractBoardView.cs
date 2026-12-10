@@ -15,6 +15,8 @@ public sealed partial class ContractBoardView : Node2D
 
     private Sprite2D? slips;
 
+    private Sprite2D? tally;
+
     private int shownOpen = -1;
 
     /// <summary>Gets how many paper slips of open jobs hang over the board.</summary>
@@ -54,6 +56,34 @@ public sealed partial class ContractBoardView : Node2D
         Texture2D texture = ContractArt.SlipLine(count).ToTexture();
         slips.Texture = texture;
         slips.Position = new Vector2(-(texture.GetWidth() / 2), sprite.Position.Y - texture.GetHeight() + 2f);
+    }
+
+    /// <summary>Gets the chalk strokes on the tally slate, one row for each counting job taken, joined by dots.</summary>
+    public string TallyShown { get; private set; } = string.Empty;
+
+    /// <summary>Chalks how far each taken counting job has come on a slate over the board.</summary>
+    public void ShowTally(IReadOnlyList<int> rows)
+    {
+        string key = string.Join('.', rows);
+        if (key == TallyShown)
+        {
+            return;
+        }
+
+        TallyShown = key;
+        if (tally == null)
+        {
+            tally = new Sprite2D { Centered = false, TextureFilter = TextureFilterEnum.Nearest };
+            AddChild(tally);
+        }
+
+        tally.Visible = rows.Count > 0;
+        if (rows.Count > 0)
+        {
+            tally.Texture = AmountArt.TallySlate(rows);
+            // Over the slips and no wider than the board, so it never hangs across a wall beside it.
+            tally.Position = new Vector2(-(tally.Texture.GetWidth() / 2), sprite.Position.Y - (slips?.Texture?.GetHeight() ?? 0) - tally.Texture.GetHeight());
+        }
     }
 
     /// <summary>Pins a note of the goods each taken job asks for over the lower half of the board.</summary>

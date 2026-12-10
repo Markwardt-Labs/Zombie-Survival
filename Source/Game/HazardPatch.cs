@@ -22,8 +22,9 @@ public sealed partial class HazardPatch : Node2D
 
     private float tick;
 
-    public HazardPatch(HazardKind kind, int zone, Vector2 center, int seed)
+    public HazardPatch(HazardKind kind, int zone, Vector2 center, int seed, float age = 0f)
     {
+        this.age = age;
         Kind = kind;
         Zone = zone;
         this.seed = seed;
@@ -46,6 +47,12 @@ public sealed partial class HazardPatch : Node2D
     /// <summary>Gets the seconds between two ticks of damage.</summary>
     public static float TickOf(HazardKind kind)
         => kind switch { HazardKind.Gas => 0.8f, HazardKind.Acid => 0.7f, _ => 0.6f };
+
+    /// <summary>Gets the seconds the patch has been there.</summary>
+    public float Age => age;
+
+    /// <summary>Gets the number the look of the patch is drawn from.</summary>
+    public int Seed => seed;
 
     public HazardKind Kind { get; }
 

@@ -20,13 +20,34 @@ public static class RequestRules
     public static string Text(SurvivorRequest request, string place)
         => request.Kind switch
         {
-            RequestKind.Fetch => $"Bring {request.Count} {ItemName(request.Item)} to the base storage.",
-            RequestKind.Medicine => $"Someone is sick. Bring {request.Count} {ItemName(request.Item)} to the base storage.",
+            RequestKind.Fetch => $"Bring {request.Count} {SocialVisualRules.Counted(ItemName(request.Item), request.Count)} to the base storage.",
+            RequestKind.Medicine => $"Someone is sick. Bring {request.Count} {SocialVisualRules.Counted(ItemName(request.Item), request.Count)} to the base storage.",
             RequestKind.Clear => $"Clear the zombies out of {place}.",
             RequestKind.Scout => $"Go inside {place} and look around.",
             RequestKind.Defend => "Hold the base against the next raid so that it is not breached.",
             _ => $"A lost keepsake is hidden somewhere in {place}. Bring it to the base storage.",
         };
+
+    private static readonly Dictionary<RequestKind, string[]> reasons = new()
+    {
+        [RequestKind.Fetch] =
+        [
+            "The pantry shelf has gone bare.", "I promised somebody I would not run short again.", "It is for the winter, whenever that starts.", "I used the last of it and said nothing.",
+            "I have an idea, and it needs supplies.", "I counted twice. We are low.", "Somebody keeps borrowing from my pile.", "I sleep better with a spare.",
+        ],
+        [RequestKind.Medicine] = ["There is a fever in the back bed.", "A cut went bad overnight.", "The coughing has not stopped since supper.", "I do not like the colour of that wound."],
+        [RequestKind.Clear] = ["I hear them through the wall at night.", "I left a friend's key under a mat in there.", "Anything that close will find us sooner or later.", "Children used to play there."],
+        [RequestKind.Scout] = ["I saw a curtain move.", "A light showed there two nights running.", "I used to know the people. I want to know.", "Somebody should look before we sleep."],
+        [RequestKind.Defend] = ["I have had a bad feeling all week.", "They were louder than usual last night.", "I want one night where the door holds.", "I have only just made this place mine."],
+        [RequestKind.Recover] = ["It was my mother's.", "I dropped it running and I think about it every night.", "It is the only thing with their handwriting.", "It is worth nothing to anybody but me."],
+    };
+
+    /// <summary>Returns why the survivor asks, in their own words, the same for one request.</summary>
+    public static string Reason(SurvivorRequest request)
+    {
+        string[] pool = reasons.GetValueOrDefault(request.Kind) ?? reasons[RequestKind.Fetch];
+        return pool[(int)((uint)DialogueText.Mix(request.Id, request.Member) % (uint)pool.Length)];
+    }
 
     /// <summary>Returns the item and number taken from the base storage when a request is done, or null when it asks for none.</summary>
     public static (string Item, int Count)? Delivery(SurvivorRequest request)
@@ -64,9 +85,9 @@ public static class RequestRules
         return $"{total / 60}:{total % 60:00}";
     }
 
-    /// <summary>Returns the reward as a line such as 3 beans, 2 bandage.</summary>
+    /// <summary>Returns the reward as a line such as 3 canned beans, 2 bandages.</summary>
     public static string RewardText(SurvivorRequest request)
-        => string.Join(", ", request.Reward.Select(r => $"{r.Value} {ItemName(r.Key)}"));
+        => string.Join(", ", request.Reward.Select(r => $"{r.Value} {SocialVisualRules.Counted(ItemName(r.Key), r.Value)}"));
 
     private static string ItemName(string id)
         => ItemCatalog.Exists(id) ? ItemCatalog.Get(id).Name.ToLowerInvariant() : id;

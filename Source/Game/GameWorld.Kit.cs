@@ -77,6 +77,16 @@ public partial class GameWorld
         }
     }
 
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcDressing(int peer, int zone, Vector2 position, float left)
+    {
+        if (built && !IsHost && zone >= 0 && zone < City.Zones.Count && left > 0f)
+        {
+            dressings.RemoveAll(d => d.Peer == peer);
+            dressings.Add((peer, zone, position, playTime + left));
+        }
+    }
+
     private bool PatchedUp(PlayerActor player, int zone, Vector2 position)
         => Campaign.Base >= 0 && Campaign.HasProject(BaseProjects.Infirmary) && City.Zones[zone].IsRoom && City.Zones[zone].BuildingId == Campaign.Base && player.Zone == zone && player.Position.DistanceTo(position) < 24f;
 }

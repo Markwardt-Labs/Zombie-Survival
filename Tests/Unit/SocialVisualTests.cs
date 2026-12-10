@@ -55,6 +55,14 @@ public class SocialVisualTests(Node testScene) : TestClass(testScene)
     {
         SocialVisualRules.RequestLine(new SurvivorRequest { Kind = RequestKind.Fetch, Item = "beans" }).ShouldContain(ItemCatalog.Get("beans").Name.ToLowerInvariant());
         SocialVisualRules.RequestLine(new SurvivorRequest { Kind = RequestKind.Medicine, Item = "bandage" }).ShouldContain(ItemCatalog.Get("bandage").Name.ToLowerInvariant());
+        SocialVisualRules.AskedFor("bandage").ShouldBe("a bandage");
+        SocialVisualRules.AskedFor("energy bar").ShouldBe("an energy bar");
+        SocialVisualRules.AskedFor("clean water").ShouldBe("some clean water");
+        SocialVisualRules.AskedFor("canned beans").ShouldBe("some canned beans");
+        SocialVisualRules.Counted("bandage", 2).ShouldBe("bandages");
+        SocialVisualRules.Counted("bandage", 1).ShouldBe("bandage");
+        SocialVisualRules.Counted("canned beans", 3).ShouldBe("canned beans");
+        SocialVisualRules.Counted("clean water", 2).ShouldBe("clean water");
         foreach (RequestKind kind in Enum.GetValues<RequestKind>())
         {
             string line = SocialVisualRules.RequestLine(new SurvivorRequest { Kind = kind, Item = "nosuchthing" });

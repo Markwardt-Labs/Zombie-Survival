@@ -4,6 +4,9 @@ public partial class GameWorld
 {
     private readonly List<HazardPatch> hazards = [];
 
+    // The puddles and clouds a client was told of in zones it did not look at, drawn when it gets there.
+    private readonly List<(HazardKind Kind, int Zone, Vector2 Position, int Seed, double Born)> unseenHazards = [];
+
     private float filterLeft;
 
     private readonly Dictionary<int, (float Left, float Tick, float Rate)> poisoned = [];
@@ -18,22 +21,45 @@ public partial class GameWorld
         AddHazard(kind, zone, position, seed);
         if (HasPeers)
         {
-            Rpc(nameof(RpcHazard), (int)kind, zone, position, seed);
+            Rpc(nameof(RpcHazard), (int)kind, zone, position, seed, 0f);
         }
     }
 
-    private void AddHazard(HazardKind kind, int zone, Vector2 position, int seed)
+    private void AddHazard(HazardKind kind, int zone, Vector2 position, int seed, float age = 0f)
     {
-        if (!IsHost && zone != Local.Zone)
+        if (age >= HazardPatch.LifeOf(kind))
         {
             return;
         }
 
-        HazardPatch patch = new(kind, zone, position, seed);
+        if (!IsHost && zone != Local.Zone)
+        {
+            unseenHazards.Add((kind, zone, position, seed, playTime - age));
+            return;
+        }
+
+        HazardPatch patch = new(kind, zone, position, seed, age);
         EntityParent(zone).AddChild(patch);
         if (IsHost)
         {
             hazards.Add(patch);
+        }
+    }
+
+    private void SyncHazardVisuals()
+    {
+        for (int i = unseenHazards.Count - 1; i >= 0; i--)
+        {
+            (HazardKind kind, int zone, Vector2 position, int seed, double born) = unseenHazards[i];
+            float age = (float)(playTime - born);
+            if (age >= HazardPatch.LifeOf(kind) || zone == Local.Zone)
+            {
+                unseenHazards.RemoveAt(i);
+                if (zone == Local.Zone)
+                {
+                    AddHazard(kind, zone, position, seed, age);
+                }
+            }
         }
     }
 
@@ -160,11 +186,11 @@ public partial class GameWorld
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RpcHazard(int kind, int zone, Vector2 position, int seed)
+    private void RpcHazard(int kind, int zone, Vector2 position, int seed, float age)
     {
         if (built && Enum.IsDefined((HazardKind)(byte)kind) && zone >= 0 && zone < City.Zones.Count)
         {
-            AddHazard((HazardKind)(byte)kind, zone, position, seed);
+            AddHazard((HazardKind)(byte)kind, zone, position, seed, age);
         }
     }
 

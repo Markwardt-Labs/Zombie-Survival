@@ -566,6 +566,7 @@ public partial class GameWorld
 
         boardView?.ShowPayouts(Contracts.Completed);
         boardView?.ShowOpen(Contracts.Offers.Count);
+        boardView?.ShowTally([.. Contracts.Active.Where(c => !ContractRules.CarriesItems(c.Kind) && c.Goal > 1).OrderBy(c => c.Id).Take(2).Select(c => AmountShowRules.Strokes(c.Progress, c.Goal))]);
         boardView?.ShowWanted([.. Contracts.Active.Where(c => ContractRules.CarriesItems(c.Kind)).OrderBy(c => c.Id).Take(2).Select(c => (c.Item, c.Count))]);
     }
 
@@ -582,7 +583,7 @@ public partial class GameWorld
                 wanted.AddRange(job.Spots.Where(s => s.Zone == zone.Id && (!s.Done || job.Mechanic == ContractKind.Salvage || finished)).Select(s => (job, s)));
             }
 
-            stamp = $"{zone.Id}|{string.Join(",", wanted.Select(w => $"{w.Job.Id}:{w.Spot.X}:{w.Spot.Done}:{ContractMarkers.StateOf(w.Job.Ready, w.Job.Left, w.Job.Total)}"))}";
+            stamp = $"{zone.Id}|{string.Join(",", wanted.Select(w => $"{w.Job.Id}:{w.Spot.X}:{w.Spot.Done}:{ContractMarkers.StateOf(w.Job.Ready, w.Job.Left, w.Job.Total)}:{WatchPileOf(w.Job)}"))}";
         }
 
         if (stamp == contractNodeStamp)
@@ -632,10 +633,19 @@ public partial class GameWorld
                 holder.AddChild(new Sprite2D { Texture = wreck, Centered = false, Position = new Vector2(-(wreck.GetWidth() / 2), -wreck.GetHeight()), });
             }
 
+            if (WatchPileOf(job) is int pile and > 0 && markState != ContractMarkState.Done)
+            {
+                Texture2D bags = AmountArt.Sandbags(pile);
+                holder.AddChild(new Sprite2D { Texture = bags, Name = "Sandbags", Centered = false, Position = new Vector2(34f, 2f - bags.GetHeight()), TextureFilter = CanvasItem.TextureFilterEnum.Nearest });
+            }
+
             EntityParent(zone.Id).AddChild(holder);
             contractNodes.Add(holder);
         }
     }
+
+    private static int WatchPileOf(Contract job)
+        => job.Mechanic == ContractKind.Hold ? AmountShowRules.WatchPile(job.Progress, job.Goal) : 0;
 
     private static string WreckProp(District district, int seed)
         => district switch

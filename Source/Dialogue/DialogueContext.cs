@@ -37,6 +37,9 @@ public sealed record DialogueContext
     /// <summary>Gets who is talking.</summary>
     public required DialogueSpeaker Speaker { get; init; }
 
+    /// <summary>Gets the personal story of the speaker, or null for people who have none.</summary>
+    public SurvivorStory? Story { get; init; }
+
     /// <summary>Gets the world seed, which with the speaker and the visit decides which of several lines is said.</summary>
     public int Seed { get; init; }
 

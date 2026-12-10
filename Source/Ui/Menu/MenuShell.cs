@@ -51,6 +51,8 @@ public sealed partial class MenuShell : Control
 
     private ScrollContainer? shellScroll;
 
+    private bool scrollPending;
+
     private int shellScrollValue;
 
     /// <summary>Creates the menu on a tab. <paramref name="close"/> closes it again.</summary>
@@ -147,6 +149,8 @@ public sealed partial class MenuShell : Control
         {
             tab = next;
             shellScrollValue = 0;
+            shellScroll = null;
+            scrollPending = false;
             keyFocus = false;
         }
 
@@ -322,16 +326,20 @@ public sealed partial class MenuShell : Control
     private static Control? FirstFocusable(Node root)
         => Focusables(root).FirstOrDefault();
 
-    // A page redraws when something it shows changes, which frees the control the keys were on; the same place is focused again once the new page has its layout.
+    // A page redraws when something it shows changes, which frees the control the keys were on. The same place of the new page is focused at once, so a key pressed before the layout does not start again at the top; a page that could not take it yet is asked again once it has its layout.
     private async void RestoreFocus(int index)
     {
+        FocusAt(index);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-        if (!GodotObject.IsInstanceValid(this) || !keyFocus || GetViewport().GuiGetFocusOwner() != null)
+        if (GodotObject.IsInstanceValid(this) && keyFocus && GetViewport().GuiGetFocusOwner() == null)
         {
-            return;
+            FocusAt(index);
         }
+    }
 
+    private void FocusAt(int index)
+    {
         List<Control> list = Focusables(holder);
         if (list.Count > 0)
         {
@@ -468,7 +476,8 @@ public sealed partial class MenuShell : Control
             RebuildStrip();
         }
 
-        if (shellScroll != null && GodotObject.IsInstanceValid(shellScroll))
+        // A page drawn again before its old offset came back still stands at the top, so the remembered offset is kept.
+        if (!scrollPending && shellScroll != null && GodotObject.IsInstanceValid(shellScroll))
         {
             shellScrollValue = shellScroll.ScrollVertical;
         }
@@ -526,23 +535,27 @@ public sealed partial class MenuShell : Control
         scroll.AddChild(inset);
         holder.AddChild(scroll);
         shellScroll = scroll;
+        if (shellScrollValue > 0)
+        {
+            RestoreScroll(scroll, shellScrollValue);
+        }
+
         if (focusIndex >= 0)
         {
             RestoreFocus(focusIndex);
         }
+    }
 
-        int restore = shellScrollValue;
-        if (restore > 0)
+    // A redrawn page starts at the top; it goes back to where it was once it has its layout.
+    private async void RestoreScroll(ScrollContainer scroll, int value)
+    {
+        scrollPending = true;
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if (GodotObject.IsInstanceValid(this) && GodotObject.IsInstanceValid(scroll) && scroll == shellScroll)
         {
-            scroll.Ready += async () =>
-            {
-                await scroll.ToSignal(scroll.GetTree(), SceneTree.SignalName.ProcessFrame);
-                await scroll.ToSignal(scroll.GetTree(), SceneTree.SignalName.ProcessFrame);
-                if (GodotObject.IsInstanceValid(scroll))
-                {
-                    scroll.ScrollVertical = restore;
-                }
-            };
+            scroll.ScrollVertical = value;
+            scrollPending = false;
         }
     }
 }

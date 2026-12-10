@@ -429,14 +429,10 @@ public sealed partial class DialoguePanel : Control
     // The list is as tall as its first rows, less when the screen is too low for that; the rest scrolls.
     private void SizeList(float screenHeight)
     {
-        float leading = 0f;
-        for (int i = 0; i < Math.Min(shownRows, rows.Count); i++)
-        {
-            leading += rows[i].Row.GetCombinedMinimumSize().Y;
-        }
-
         float chrome = header.GetCombinedMinimumSize().Y + speech.GetCombinedMinimumSize().Y + 6f + frame.GetThemeStylebox("panel").GetMinimumSize().Y;
-        float height = DialogueLayout.ListHeight(options.GetCombinedMinimumSize().Y, leading, (screenHeight * 0.66f) - chrome, leastList);
+        float room = (screenHeight * 0.66f) - chrome;
+        float leading = DialogueLayout.WholeRows([.. rows.Select(r => r.Row.GetCombinedMinimumSize().Y)], shownRows, room);
+        float height = DialogueLayout.ListHeight(options.GetCombinedMinimumSize().Y, leading, room, leastList);
         if (!Mathf.IsEqualApprox(height, list.CustomMinimumSize.Y))
         {
             list.CustomMinimumSize = new Vector2(0f, height);

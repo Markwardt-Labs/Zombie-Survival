@@ -109,7 +109,18 @@ public static class MechanicVisuals
         OcclusionEntries(list);
         CarriedStateEntries(list);
         WornNumberEntries(list);
+        AmountEntries(list);
         return list;
+    }
+
+    private static void AmountEntries(List<MechanicVisual> list)
+    {
+        list.Add(Vis(VisualArea.Social, "social.request.deadline", "Request time left", "A survivor with an open request burns a candle beside them that shortens as the time runs out, the same on every machine", 'A', "CrewActor,AmountArt,AmountShowRules"));
+        list.Add(Vis(VisualArea.Social, "social.request.sick", "Medicine requests", "The sick person lies on a floor pallet with a wet cloth and a basin beside the survivor who asks", 'B', "CrewActor,AmountArt"));
+        list.Add(Vis(VisualArea.Base, "base.brace.strain", "Strain on a brace", "Furniture against a door jumps at each blow and cracks, splinters and sheds chips as the door loses health", 'A', "BraceStrain,AmountShowRules"));
+        list.Add(Vis(VisualArea.Base, "base.research.progress", "Research progress", "A glass still before the lab bench fills with green brew a fifth at a time", 'B', "ResearchStill,AmountArt,AmountShowRules"));
+        list.Add(Vis(VisualArea.Social, "social.contract.watch", "Watch job time held", "Sandbags pile up beside the nest a third at a time, with a lamp on the full stack", 'B', "AmountArt,AmountShowRules"));
+        list.Add(Vis(VisualArea.Social, "social.contract.tally", "Counting job progress", "A slate over the job board carries a chalk row of up to ten strokes for each counting job taken", 'B', "ContractBoardView,AmountArt,AmountShowRules"));
     }
 
     private static void CharacterEntries(List<MechanicVisual> list)

@@ -60,14 +60,46 @@ public static class SocialVisualRules
     /// <summary>The seconds a survivor waits before saying a request out loud again.</summary>
     public static readonly float RequestRepeat = 45f;
 
+    // The last word of a name that takes no article: stuff that is poured, scooped or cut rather than counted.
+    private static readonly HashSet<string> uncounted =
+    [
+        "ale", "antiseptic", "bread", "broth", "butter", "candy", "charcoal", "chili", "chowder", "cider", "cloth", "cocoa", "coffee", "cornbread", "fluid", "fruit", "gauze", "gel", "gunpowder", "hardtack", "honey", "honeycomb", "jerky",
+        "kerosene", "metal", "mix", "moonshine", "oil", "pemmican", "pork", "porridge", "powder", "root", "rope", "rubber", "salve", "soda", "soup", "stew", "syrup", "tape", "tea", "tonic", "tuna", "water", "wire",
+    ];
+
+    /// <summary>Returns the name of a good as someone asks for it aloud: a bandage, an energy bar, some water, some beans.</summary>
+    public static string AskedFor(string name)
+    {
+        string last = name[(name.LastIndexOf(' ') + 1)..];
+        if (last.EndsWith('s') || uncounted.Contains(last))
+        {
+            return $"some {name}";
+        }
+
+        return "aeiou".Contains(name[0]) ? $"an {name}" : $"a {name}";
+    }
+
+    /// <summary>Returns the name of a good after a number: 2 bandages, 3 canned beans, 2 clean water.</summary>
+    public static string Counted(string name, int count)
+    {
+        string last = name[(name.LastIndexOf(' ') + 1)..];
+        if (count == 1 || last.EndsWith('s') || uncounted.Contains(last))
+        {
+            return name;
+        }
+
+        return last.EndsWith("ch", StringComparison.Ordinal) || last.EndsWith("sh", StringComparison.Ordinal) || last.EndsWith('x') ? $"{name}es" : $"{name}s";
+    }
+
     /// <summary>Returns the short line a survivor says out loud for a request: the good they ask for, or what they want cleared, scouted or held.</summary>
     public static string RequestLine(SurvivorRequest request)
     {
         string good = ItemCatalog.Exists(request.Item) ? ItemCatalog.Get(request.Item).Name.ToLowerInvariant() : "something";
+        string asked = ItemCatalog.Exists(request.Item) ? AskedFor(good) : good;
         return request.Kind switch
         {
-            RequestKind.Fetch => $"I could really use some {good}. Can you spare it?",
-            RequestKind.Medicine => $"I need {good}, and soon. Can you help?",
+            RequestKind.Fetch => $"I could really use {asked}. Can you spare it?",
+            RequestKind.Medicine => $"I need {asked}, and soon. Can you help?",
             RequestKind.Recover => $"I left something behind. Could you fetch my {good}?",
             RequestKind.Clear => "Somebody has to clear that place out. Could you?",
             RequestKind.Scout => "I wonder what is out there. Someone should scout it.",

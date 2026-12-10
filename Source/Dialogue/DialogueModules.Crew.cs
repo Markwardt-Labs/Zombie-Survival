@@ -52,6 +52,7 @@ internal static partial class DialogueModules
             .Choice("What is it like out there?", "area")
             .Choice("Any advice?", "advice")
             .Choice("Goodbye.", "bye");
+        AddStory(b);
         AddCrewStatus(b, true);
         AddNeeds(b);
         AddOrders(b);
@@ -102,6 +103,7 @@ internal static partial class DialogueModules
             .Choice("What is it like out there?", "area")
             .Choice("Any advice?", "advice")
             .Choice("Goodbye.", "bye");
+        AddStory(b);
         AddCrewStatus(b, false);
         AddNeeds(b);
         b.Node("fight")
@@ -172,6 +174,7 @@ internal static partial class DialogueModules
         status
             .Choice("Is there anything you need?", "needs.ask", when: Req.CanAskRequest)
             .Choice("Is there anything you need?", "needs", when: Req.Not(Req.CanAskRequest))
+            .Choice("Tell me about your {story.thing}.", "story", when: Req.HasStory)
             .Choice("Just talking.", "chat")
             .Choice("I brought you something.", "gift", when: Req.All(Req.HasAny(GiftItems), c => c.Trust < DialogueState.MaxTrust))
             .Choice("Back", "hub");

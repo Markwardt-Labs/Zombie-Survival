@@ -4,15 +4,16 @@ public sealed partial class GameWorld
 {
     private readonly List<GroundPatch> patches = [];
 
+    private readonly Dictionary<GroundPatch, PatchVisual> patchNodes = [];
+
     private void HostStartPatch(int zone, Vector2 point, int kind)
     {
         bool fire = kind == GadgetRules.ThrowMolotov;
         float seconds = fire ? GadgetRules.FireSeconds * WeatherRules.FireFactor(eventKind) : GadgetRules.SmokeSeconds;
-        patches.Add(new GroundPatch { Zone = zone, Position = point, Kind = kind, Left = seconds });
-        ShowPatch(zone, point, kind, seconds);
+        AddPatch(zone, point, kind, seconds, seconds);
         if (HasPeers)
         {
-            Rpc(nameof(RpcPatch), zone, point, kind, seconds);
+            Rpc(nameof(RpcPatch), zone, point, kind, seconds, seconds);
         }
 
         BroadcastSound(fire ? "fireburst" : "smokepuff", zone, point);
@@ -27,29 +28,46 @@ public sealed partial class GameWorld
         }
     }
 
-    // The burning patches a client was told about, so the dead it sees huddle round a fire the host owns; the host reads its own patches.
-    private readonly List<(int Zone, Vector2 Point, double Until)> seenFires = [];
+    private void AddPatch(int zone, Vector2 point, int kind, float seconds, float left)
+        => patches.Add(new GroundPatch { Zone = zone, Position = point, Kind = kind, Seconds = seconds, Left = left });
 
-    private void ShowPatch(int zone, Vector2 point, int kind, float seconds)
+    // Every machine keeps every patch and draws the ones of the zone it looks at, so whoever walks in (or joins) while one lasts sees it at the right age.
+    private void SyncPatchVisuals()
     {
-        if (!IsHost && kind == GadgetRules.ThrowMolotov)
+        if (patches.Count == 0 && patchNodes.Count == 0)
         {
-            seenFires.Add((zone, point, (Time.GetTicksMsec() / 1000.0) + seconds));
+            return;
         }
 
-        if (zone == Local.Zone)
+        foreach ((GroundPatch patch, PatchVisual node) in patchNodes.ToList())
         {
-            EntityParent(zone).AddChild(new PatchVisual(point, kind == GadgetRules.ThrowMolotov, seconds));
+            if (!IsInstanceValid(node))
+            {
+                patchNodes.Remove(patch);
+            }
+            else if (patch.Zone != Local.Zone || !patches.Contains(patch))
+            {
+                node.GetParent()?.RemoveChild(node);
+                node.QueueFree();
+                patchNodes.Remove(patch);
+            }
+        }
+
+        foreach (GroundPatch patch in patches)
+        {
+            if (patch.Zone != Local.Zone || patchNodes.ContainsKey(patch))
+            {
+                continue;
+            }
+
+            PatchVisual node = new(patch.Position, patch.Kind == GadgetRules.ThrowMolotov, patch.Seconds, patch.Seconds - patch.Left);
+            EntityParent(patch.Zone).AddChild(node);
+            patchNodes[patch] = node;
         }
     }
 
     private void TickPatches(float dt)
     {
-        if (!IsHost)
-        {
-            return;
-        }
-
         for (int i = patches.Count - 1; i >= 0; i--)
         {
             GroundPatch patch = patches[i];
@@ -61,7 +79,7 @@ public sealed partial class GameWorld
                 continue;
             }
 
-            if (patch.Pulse > 0f)
+            if (!IsHost || patch.Pulse > 0f)
             {
                 continue;
             }
@@ -86,14 +104,16 @@ public sealed partial class GameWorld
                 }
             }
         }
+
+        SyncPatchVisuals();
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RpcPatch(int zone, Vector2 point, int kind, float seconds)
+    private void RpcPatch(int zone, Vector2 point, int kind, float seconds, float left)
     {
         if (built && zone >= 0 && zone < City.Zones.Count)
         {
-            ShowPatch(zone, point, kind, seconds);
+            AddPatch(zone, point, kind, seconds, left);
         }
     }
 }

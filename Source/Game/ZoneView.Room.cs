@@ -39,6 +39,11 @@ public sealed partial class ZoneView
             }
 
             holder.AddChild(sprite);
+            if (prop.Def.Pushable)
+            {
+                holder.AddChild(new BraceStrain(() => world.BracedDoor(Zone.Id, prop.Index), sprite, prop.Seed));
+            }
+
             AttachRoomLight(prop, holder, sprite);
             AddSecretOverlay(prop, holder, sprite);
             RegisterContainer(prop.Index, sprite, $"{prop.Def.Id}:{prop.Seed % InteriorArt.Variants(prop.Def.Id)}");

@@ -40,6 +40,8 @@ public partial class GameWorld
 
         flares.RemoveAll(f => f.Left <= 0f);
         SyncGadgetVisuals();
+        TickPatches(dt);
+        SyncHazardVisuals();
         if (!IsHost)
         {
             return;
@@ -47,7 +49,6 @@ public partial class GameWorld
 
         TickThrows(dt);
         TickWounds(dt);
-        TickPatches(dt);
         TickGlare(dt);
         TickTraps(dt);
     }

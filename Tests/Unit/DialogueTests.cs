@@ -17,12 +17,13 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
         => new()
         {
             Speaker = speaker,
+            Story = speaker.Kind is DialogueKind.Place or DialogueKind.Trader ? null : SurvivorStories.All[0],
             Seed = 99,
             Day = 4,
             Hour = night ? 22f : 11f,
             Visits = visits,
             Trust = 5,
-            Bag = new Dictionary<string, int> { ["beans"] = 9, ["water"] = 9, ["bandage"] = 9, ["bar"] = 9, ["soda"] = 9, ["scrap"] = 9, ["planks"] = 9 },
+            Bag = new Dictionary<string, int> { ["beans"] = 9, ["water"] = 9, ["bandage"] = 9, ["bar"] = 9, ["soda"] = 9, ["scrap"] = 9, ["planks"] = 9, ["battery"] = 9 },
             Discovered = Everything(),
             HintsShown = new HashSet<string> { "spitter", "sapper" },
             BaseSet = true,

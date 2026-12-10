@@ -29,6 +29,32 @@ public static partial class StreetPropCatalog
     public static StreetPropDef Get(string id)
         => props[id];
 
+    /// <summary>Returns the indices of the tags and pipe runs of a tunnel wall that would be painted over an earlier one. They are left unpainted rather than taken out of the zone, since saves know props by their index.</summary>
+    public static HashSet<int> Overpainted(IReadOnlyList<StreetProp> props)
+    {
+        HashSet<int> hidden = [];
+        List<StreetProp> shown = [];
+        for (int i = 0; i < props.Count; i++)
+        {
+            StreetProp piece = props[i];
+            if (piece.Id is not ("tunnel_graffiti" or "pipe_bundle"))
+            {
+                continue;
+            }
+
+            if (shown.Any(other => Math.Abs(other.Position.X - piece.Position.X) < (Get(other.Id).Width + Get(piece.Id).Width) / 2f))
+            {
+                hidden.Add(i);
+            }
+            else
+            {
+                shown.Add(piece);
+            }
+        }
+
+        return hidden;
+    }
+
     private static Dictionary<string, StreetPropDef> Build()
     {
         List<StreetPropDef> list =

@@ -7,6 +7,23 @@ public static class DialogueLayout
     public static float TextWidth(float room, float chrome, float widest, float narrowest)
         => MathF.Floor(Math.Clamp(room - chrome, narrowest, widest));
 
+    /// <summary>Returns the height of the first rows that fit whole into the free height, at most <paramref name="most"/> of them and never less than the first, so the list does not end through the middle of a choice.</summary>
+    public static float WholeRows(IReadOnlyList<float> rows, int most, float room)
+    {
+        float total = 0f;
+        for (int i = 0; i < Math.Min(most, rows.Count); i++)
+        {
+            if (i > 0 && total + rows[i] > room)
+            {
+                break;
+            }
+
+            total += rows[i];
+        }
+
+        return total;
+    }
+
     /// <summary>Returns the height of the list of choices: all of <paramref name="content"/> when it is short, otherwise no more than its first rows (<paramref name="leading"/>) or the free height (<paramref name="room"/>), but never under the least. What does not fit scrolls.</summary>
     public static float ListHeight(float content, float leading, float room, float least)
         => MathF.Ceiling(Math.Min(content, Math.Max(least, Math.Min(leading, room))));

@@ -270,6 +270,7 @@ public class ReachabilityTests(Node testScene) : TestClass(testScene)
         return new DialogueContext
         {
             Speaker = speaker,
+            Story = speaker.Kind is DialogueKind.Place or DialogueKind.Trader ? null : SurvivorStories.All[index % SurvivorStories.All.Count],
             Seed = r.Int(1, 100),
             District = Enum.GetValues<District>()[r.Int(0, Enum.GetValues<District>().Length)],
             Day = r.Int(1, 40),

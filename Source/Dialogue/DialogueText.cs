@@ -8,6 +8,7 @@ public static partial class DialogueText
     {
         "name", "trade", "title", "player", "time", "day", "district", "place", "item", "cost", "base", "request", "sells", "buys", "street", "role",
         "place.survivor", "place.loot", "place.safehouse", "district.hostile", "street.trader", "place.source", "place.stash", "street.dark", "place.manor", "label.source", "label.special", "district.special", "weapon",
+        "story.past", "story.work", "story.memory", "story.ask", "story.thanks", "story.after", "story.want", "story.thing",
     };
 
     [GeneratedRegex(@"\{([a-z.]+)\}")]
@@ -86,6 +87,14 @@ public static partial class DialogueText
     private static string Value(string name, DialogueContext context)
         => name switch
         {
+            "story.past" => context.Story?.Past ?? string.Empty,
+            "story.work" => context.Story?.Work ?? string.Empty,
+            "story.memory" => context.Story?.Memory ?? string.Empty,
+            "story.ask" => context.Story?.Ask ?? string.Empty,
+            "story.thanks" => context.Story?.Thanks ?? string.Empty,
+            "story.after" => context.Story?.After ?? string.Empty,
+            "story.thing" => context.Story?.Name ?? string.Empty,
+            "story.want" => context.Story is { } story ? SurvivorCost.Describe([new SurvivorCost(story.Want, story.WantCount)]) : string.Empty,
             "name" => context.Speaker.Name,
             "trade" => context.Speaker.Noun,
             "title" => context.Speaker.Title,

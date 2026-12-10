@@ -8,6 +8,18 @@ public sealed partial class CrewActor
 
     private float deliverableCheck;
 
+    private Sprite2D? candle;
+
+    private PointLight2D? candleLight;
+
+    private int candleStage = -1;
+
+    /// <summary>Gets the stage of the candle burnt for an open request, or minus one with none.</summary>
+    public int CandleShown => candleStage;
+
+    /// <summary>Gets whether the sick person of a medicine request lies beside the survivor.</summary>
+    public bool SickShown { get; private set; }
+
     /// <summary>Gets what stands beside the survivor for their request: `want:item`, `task:kind`, `full:item`, `done`, or empty.</summary>
     public string DeliverableShown => deliverableKey;
 
@@ -23,6 +35,7 @@ public sealed partial class CrewActor
         deliverableCheck = 0.4f;
         SurvivorRequest? request = world.Requests.Active.FirstOrDefault(r => r.Member == MemberId);
         string? brought = world.Requests.Delivered(MemberId);
+        UpdateCandle(request);
         string key = DeliverableKey(request, brought);
         if (key == deliverableKey)
         {
@@ -37,6 +50,12 @@ public sealed partial class CrewActor
 
         deliverable.Clear();
         float x = MemberId % 2 == 0 ? 20f : -20f;
+        SickShown = request?.Kind == RequestKind.Medicine;
+        if (SickShown)
+        {
+            Stand(AmountArt.SickPallet(), -x * 2.1f, 7f);
+        }
+
         if (request != null)
         {
             if (RequestRules.Delivery(request) is { } wanted)
@@ -72,8 +91,42 @@ public sealed partial class CrewActor
         deliverable.Add(piece);
     }
 
+    // The survivor burns a candle while they wait: the shorter it is, the less time is left. Every machine counts the same time down.
+    private void UpdateCandle(SurvivorRequest? request)
+    {
+        int stage = request == null ? -1 : AmountShowRules.CandleStage(RequestRules.TimeFraction(request));
+        if (stage == candleStage)
+        {
+            return;
+        }
+
+        candleStage = stage;
+        if (candle == null)
+        {
+            float x = MemberId % 2 == 0 ? -14f : 14f;
+            candle = new Sprite2D { Centered = false, Position = new Vector2(x - 7f, -20f), TextureFilter = TextureFilterEnum.Nearest, ZIndex = 1 };
+            candleLight = new PointLight2D { Texture = LightTextures.Radial, TextureScale = 40f / 64f, Color = new Color(1f, 0.74f, 0.36f), Energy = 0.7f };
+            AddChild(candle);
+            AddChild(candleLight);
+        }
+
+        candle.Visible = stage >= 0;
+        candleLight!.Enabled = stage >= 0;
+        if (stage >= 0)
+        {
+            candle.Texture = AmountArt.Candle(stage);
+            candleLight.Position = candle.Position + new Vector2(7f, 19f - (stage * 4f));
+        }
+    }
+
     private void HideDeliverable(bool hidden)
     {
+        if (candle != null && hidden)
+        {
+            candle.Visible = false;
+            candleLight!.Enabled = false;
+        }
+
         foreach (Sprite2D piece in deliverable)
         {
             piece.Visible = !hidden;

@@ -60,7 +60,8 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
         sprite.Step(encounter.Id * 0.37f);
         sprite.Hit += OnHit;
         sprite.StoopsWhenHurt = true;
-        idle = new NpcIdle(world, sprite, encounter.Look, NpcKeys.Of(NpcKind.Encounter, encounter.Id), encounter.Zone, encounter.Position, new NpcIdleContext(world.City.Zones[encounter.Zone].IsRoom, encounter.Trade == SurvivorTrade.Soldier, false, false, false, Pace: false));
+        SurvivorHabit habit = world.StoryOf(encounter.Id, encounter.Trade).Habit;
+        idle = new NpcIdle(world, sprite, encounter.Look, NpcKeys.Of(NpcKind.Encounter, encounter.Id), encounter.Zone, encounter.Position, new NpcIdleContext(world.City.Zones[encounter.Zone].IsRoom, encounter.Trade == SurvivorTrade.Soldier, habit == SurvivorHabit.Craft, habit == SurvivorHabit.Cook, habit == SurvivorHabit.Clerk, Pace: false));
         ZIndex = world.ActorLayer(encounter.Zone, Position);
     }
 
@@ -129,6 +130,10 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
             UpdatePuppet(dt);
         }
     }
+
+    /// <summary>Turns the figure toward a point beside them.</summary>
+    public void Glance(float x)
+        => sprite.Face(x >= Position.X);
 
     /// <summary>Takes the figure out of the world for good, so zombies let go of it.</summary>
     public void Retire()

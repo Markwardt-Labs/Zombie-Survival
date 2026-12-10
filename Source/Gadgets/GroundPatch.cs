@@ -12,6 +12,9 @@ public sealed class GroundPatch
     /// <summary>Gets the <see cref="GadgetRules"/> throw kind that made it.</summary>
     public required int Kind { get; init; }
 
+    /// <summary>Gets the seconds it lasts from the start.</summary>
+    public required float Seconds { get; init; }
+
     /// <summary>Gets or sets the seconds it still lasts.</summary>
     public float Left { get; set; }
 

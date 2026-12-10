@@ -119,6 +119,7 @@ public partial class GameWorld
             {
                 strangerNodes.Remove(id, out StrangerActor? gone);
                 gone?.QueueFree();
+                RemoveBelonging(strangerBelongings, id);
             }
         }
 
@@ -127,6 +128,7 @@ public partial class GameWorld
             StrangerActor actor = new(this, spot);
             strangerNodes[spot.Id] = actor;
             EntityParent(spot.Zone).AddChild(actor);
+            strangerBelongings[spot.Id] = ShowBelonging(StoryOf(spot.Id, spot.Trade), spot.Id, spot.Zone, spot.Position);
         }
     }
 

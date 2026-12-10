@@ -81,7 +81,8 @@ public partial class GameWorld
             return;
         }
 
-        foreach (SurvivorCost cost in encounter.Cost)
+        IReadOnlyList<SurvivorCost> asked = RecruitCost(encounter);
+        foreach (SurvivorCost cost in asked)
         {
             if (Local.Bag.CountOf(cost.Item) < cost.Count)
             {
@@ -89,12 +90,12 @@ public partial class GameWorld
             }
         }
 
-        foreach (SurvivorCost cost in encounter.Cost)
+        foreach (SurvivorCost cost in asked)
         {
             Local.Bag.Remove(cost.Item, cost.Count);
         }
 
-        if (encounter.Cost.Count > 0)
+        if (asked.Count > 0)
         {
             BagChanged();
         }
@@ -163,6 +164,7 @@ public partial class GameWorld
         Campaign.IsManned = Survivors.IsManned;
         Encounters = SurvivorPlanner.Plan(City.Buildings, City.Zones, Seed);
         SpecialistEncounters = SpecialistPlanner.Plan(City.Buildings, City.Zones, Seed, City.DistrictOf, Encounters.Select(e => e.Id).ToHashSet());
+        stories = SurvivorStories.Assign(Seed, Encounters.Concat(SpecialistEncounters).Select(e => (e.Id, e.Trade)));
         encountersByZone = Encounters.Concat(SpecialistEncounters).GroupBy(e => e.Zone).ToDictionary(g => g.Key, g => g.ToList());
     }
 
@@ -216,6 +218,9 @@ public partial class GameWorld
                 SurvivorActor actor = new(this, encounter, !IsHost);
                 survivorActors[encounter.Id] = actor;
                 EntityParent(encounter.Zone).AddChild(actor);
+                BelongingView belonging = ShowBelonging(StoryOf(encounter.Id, encounter.Trade), encounter.Id, encounter.Zone, encounter.Position);
+                survivorBelongings[encounter.Id] = belonging;
+                actor.Glance(belonging.Position.X);
             }
         }
     }
@@ -223,6 +228,7 @@ public partial class GameWorld
     private void RemoveSurvivorFigure(SurvivorActor actor)
     {
         survivorActors.Remove(actor.Encounter.Id);
+        RemoveBelonging(survivorBelongings, actor.Encounter.Id);
         actor.Retire();
         actor.GetParent()?.RemoveChild(actor);
         actor.QueueFree();
@@ -360,7 +366,7 @@ public partial class GameWorld
             return;
         }
 
-        foreach (SurvivorCost cost in encounter.Cost)
+        foreach (SurvivorCost cost in RecruitCost(encounter))
         {
             SendGrant(peer, cost.Item, cost.Count);
         }

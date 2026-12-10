@@ -52,9 +52,11 @@ internal static partial class DialogueModules
                 "I am looking for a place to stay for a while. Perhaps a base like yours.")
             .Say(Req.Trade(SurvivorTrade.Scout), "I walk and I draw what I see. It is how I stay lost on purpose.", 3)
             .Say(Req.Trade(SurvivorTrade.Mechanic), "Wherever there is a wreck worth stripping. It has been a good week for wrecks.", 3)
+            .Choice("Tell me about the {story.thing}.", "story", when: Req.HasStory)
             .Choice("What is the road like?", "area")
             .Choice("I brought you something.", "gift", when: Req.All(Req.HasAny(GiftItems), c => c.Trust < DialogueState.MaxTrust))
             .Choice("Back", "hub");
+        AddStory(b);
         AddArea(b, true, rumors);
         AddRumors(b, 0, 0, 1, false);
         AddAdvice(b);

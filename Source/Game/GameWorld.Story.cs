@@ -10,6 +10,8 @@ public partial class GameWorld
 
     private readonly List<SpeechBubble> bubbles = [];
 
+    private readonly List<string> recentBarks = [];
+
     private readonly Dictionary<int, double> barkReady = [];
 
     private readonly Dictionary<int, float> barkHealth = [];
@@ -633,7 +635,7 @@ public partial class GameWorld
                 Speak(encounter.Id, waiting, BarkSituation.Cower, encounter.Trade, encounter.Specialist);
             }
         }
-        else if (Chance(0.06f))
+        else if (Chance(0.06f) && (Chance(0.5f) || !BarkStory(waiting)))
         {
             Speak(encounter.Id, waiting, encounter.Specialist != null && Chance(0.5f) ? BarkSituation.Job : BarkSituation.Idle, encounter.Trade, encounter.Specialist);
         }
@@ -724,7 +726,7 @@ public partial class GameWorld
         }
 
         barkCount++;
-        if (BarkPlan.Pick(situation, trade, specialist, (speakerId * 7919) + barkCount) is not { } text)
+        if (BarkPlan.PickFresh(BarkPlan.Lines(situation, trade, specialist), (speakerId * 7919) + barkCount, recentBarks) is not { } text)
         {
             return false;
         }
@@ -745,6 +747,12 @@ public partial class GameWorld
         SpeechBubble bubble = new(text, bubbleHeight);
         speaker.AddChild(bubble);
         bubbles.Add(bubble);
+        recentBarks.Add(text);
+        if (recentBarks.Count > BarkPlan.Remembered)
+        {
+            recentBarks.RemoveAt(0);
+        }
+
         return true;
     }
 

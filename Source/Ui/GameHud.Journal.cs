@@ -43,6 +43,7 @@ public partial class GameHud
         head.AddChild(name);
         head.AddChild(UiKit.Label($"Time left {RequestRules.FormatTime(request.Left)}", 11, request.Left < 120f ? UiKit.Danger : UiKit.Muted));
         rows.AddChild(head);
+        rows.AddChild(WrappedLabel($"\"{RequestRules.Reason(request)}\"", 11, UiKit.Muted, 516));
         rows.AddChild(WrappedLabel(RequestRules.Text(request, world.PlaceName(request.Building)), 12, UiKit.Text, 516));
         HBoxContainer foot = new();
         foot.AddThemeConstantOverride("separation", 12);

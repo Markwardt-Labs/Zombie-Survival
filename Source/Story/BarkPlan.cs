@@ -151,6 +151,27 @@ public static partial class BarkPlan
         return lines.Count == 0 ? null : lines[(int)((uint)Mix(seed) % (uint)lines.Count)];
     }
 
+    /// <summary>The most lines remembered so they are not said again too soon.</summary>
+    public static readonly int Remembered = 80;
+
+    /// <summary>Picks a line that was not said lately; when every one was, the one said longest ago. The lines said lately are listed oldest first. Returns null when there are no lines.</summary>
+    public static string? PickFresh(IReadOnlyList<string> lines, int seed, IReadOnlyList<string> recent)
+    {
+        if (lines.Count == 0)
+        {
+            return null;
+        }
+
+        Dictionary<string, int> said = [];
+        for (int i = 0; i < recent.Count; i++)
+        {
+            said[recent[i]] = i;
+        }
+
+        List<string> fresh = [.. lines.Where(l => !said.ContainsKey(l))];
+        return fresh.Count > 0 ? fresh[(int)((uint)Mix(seed) % (uint)fresh.Count)] : lines.MinBy(l => said[l]);
+    }
+
     /// <summary>Returns how long a speaker stays quiet after speaking, between <see cref="CooldownMin"/> and <see cref="CooldownMax"/>, the same for the same seed.</summary>
     public static float Cooldown(int seed)
         => CooldownMin + (((uint)Mix(seed) % 1000u) / 1000f * (CooldownMax - CooldownMin));

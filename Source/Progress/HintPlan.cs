@@ -44,6 +44,7 @@ public static class HintPlan
         .. HintPlanSeventh.All,
         .. HintPlanNinth.All,
         .. HintPlanTenth.All,
+        .. HintPlanThirteenth.All,
         .. HintPlanGarden.All,
         .. HintPlanHaul.All,
         .. HintPlanHazards.All,

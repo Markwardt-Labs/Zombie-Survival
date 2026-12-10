@@ -678,6 +678,21 @@ public sealed partial class FigureTells : Node2D
             }
         }
 
+        if (tells.HasFlag(FigureTell.Nailed))
+        {
+            Color head = new(0.84f, 0.87f, 0.92f);
+            Color shank = new(0.32f, 0.33f, 0.38f);
+            foreach (float x in new[] { -5f, -2f, 3f, 6f })
+            {
+                float top = x is -2f or 3f ? -6f : -4f;
+                DrawRect(new Rect2(x, top, 1f, -top + 1f), shank);
+                DrawRect(new Rect2(x - 1f, top - 1f, 3f, 1f), head);
+            }
+
+            DrawRect(new Rect2(-8f, 0f, 2f, 1f), new Color(0.55f, 0.05f, 0.05f, 0.9f));
+            DrawRect(new Rect2(8f, 1f, 2f, 1f), new Color(0.55f, 0.05f, 0.05f, 0.9f));
+        }
+
         if (eyesLeft > 0f)
         {
             float glow = Math.Clamp(eyesLeft / 0.4f, 0f, 1f);

@@ -11,6 +11,8 @@ Pressing the slot key of a gadget uses it (`GameWorld.UseGadget`, rules in `Gadg
 - Molotov: thrown like a flare, it burns 7 s on the ground in a 46 px patch (`GroundPatch`, `PatchVisual`, `GameWorld.Patches.cs`), 7 damage to each zombie in it every half second, and draws wanderers.
 - Smoke bomb: a 110 px cloud for 14 s in which zombies lose track of players every half second.
 - Caltrops: a trap (`TrapKind.Caltrops`) placed like the others; the zombie that steps on them is held 2.5 s and takes 6 damage.
+- Flashbang: thrown like a firecracker. The white flash leaves every zombie within 95 px reeling for 4 s (elites a third of that, hive mothers not at all) and forgetting who it was after; the bang draws wanderers within 360 px.
+- Pipe bomb: thrown, lies 2.8 s with its fuse spitting (`LitBomb`, a ground patch of its throw kind) and draws wanderers within 240 px, then blows (`BlastEffect`, `GameWorld.Blasts.cs`): 120 damage at the middle falling to 45 at 85 px to zombies and hostile survivors, 45 to wild dogs, fuel spills catch and noise carries 600 px. Like all player traps and throws it spares players, the party and their dogs. The thrower gets the kills.
 - Map fragment and parchment map: name one location (now and then two) the player has not found yet and the tier allows, from the pool and weights of a search of papers, and are used up; with none left to name they are kept (`GameWorld.ReadMap`, `Docs/Components/Locations.md`). A rumour of untouched rooms still names the nearest building with 6 or more unsearched containers (`GadgetRules.NearestRich`).
 - Radio parts, keys, lockpicks and armor (worn from the inventory panel, see `Docs/Components/Combat.md`) have no bag use (radio parts are an ingredient of the field radio, which a marshal takes once a day as evidence for 3 reputation).
 
@@ -33,6 +35,10 @@ Bear trap, spike trap, wind-up alarm and tripwire are placed at the player's fee
 ## Prewarm
 
 `ArtPrewarm` has the zombie sprite sheets (every kind and look), the survivor sheets per weapon style and the views of nearby zones ready after the loading screen is gone. The sheets and the art of a room are painted on worker threads, three pieces at a time (`PrewarmQueue`); the main thread only makes textures and builds views, within 4 ms per frame, and leaves a frame alone when the last one was over 50 ms. Actors that need a sheet that is not ready (`ActorSprite.ShowSurvivor`, `ShowZombie`, `ShowHostile`) paint it in the background and show it when it arrives instead of stalling a frame. Beyond that first set, `GameWorld.UpdateZoneWarm` starts painting the art behind every door, gate and stairs within 320 px of the local player (a room's props, walls and floors, or the chunks of a street) on the worker threads, two zones at once, so walking through a door only makes textures; it makes no nodes. `--noprewarm` turns both off and `-- --auto=prewarm` prints the worst frame times with and without it (`--part=door` walks up to the front doors of buildings and goes in, printing the worst frame of each entry).
+
+## Set lantern
+
+An oil lantern used from the bag is set down lit (`TrapKind.Lantern`): it counts as a trap for the limit, saving, joining and picking up, is never stepped on or spent, throws a warm light of 150 px (`TrapVisual`) and every 3 s draws wanderers within 200 px to it.
 
 ## Fourth wave traps
 

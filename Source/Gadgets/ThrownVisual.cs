@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Something flying from a thrower's hand to where it lands, drawn as what it is: a firecracker, a flare, a lit bottle, a smoke tin, a knife, an axe, a javelin, a bolas, a dart or a net. It frees itself on arrival.</summary>
+/// <summary>Something flying from a thrower's hand to where it lands, drawn as what it is: a firecracker, a flare, a lit bottle, a smoke tin, a flashbang, a pipe bomb, a knife, an axe, a javelin, a bolas, a dart or a net. It frees itself on arrival.</summary>
 public sealed partial class ThrownVisual : Node2D
 {
     private static readonly Color steel = new(0.82f, 0.85f, 0.9f);
@@ -163,6 +163,21 @@ public sealed partial class ThrownVisual : Node2D
             DrawRect(new Rect2(4f, -1f, 3f, 2f), new Color(0.82f, 0.78f, 0.68f));
             DrawColoredPolygon([new Vector2(6f, -3f), new Vector2(13f, 0f), new Vector2(6f, 3f)], new Color(1f, 0.5f, 0.1f));
             DrawRect(new Rect2(7f, -1f, 3f, 2f), new Color(1f, 0.9f, 0.4f));
+        }
+        else if (kind == GadgetRules.ThrowFlashbang)
+        {
+            DrawRect(new Rect2(-4f, -3f, 8f, 6f), dark);
+            DrawRect(new Rect2(-3f, -2f, 6f, 4f), new Color(0.36f, 0.39f, 0.46f));
+            DrawRect(new Rect2(-1f, -2f, 1f, 4f), new Color(0.88f, 0.72f, 0.2f));
+            DrawRect(new Rect2(3f, -3f, 3f, 1f), steel);
+        }
+        else if (kind == GadgetRules.ThrowPipeBomb)
+        {
+            DrawRect(new Rect2(-6f, -3f, 11f, 6f), dark);
+            DrawRect(new Rect2(-5f, -2f, 9f, 4f), new Color(0.46f, 0.49f, 0.55f));
+            DrawRect(new Rect2(-2f, -2f, 2f, 4f), new Color(0.72f, 0.25f, 0.22f));
+            DrawRect(new Rect2(5f, -1f, 3f, 1f), new Color(0.85f, 0.77f, 0.56f));
+            DrawRect(new Rect2(8f, -2f, 2f, 2f), new Color(1f, 0.85f, 0.4f));
         }
         else if (kind == GadgetRules.ThrowSmoke)
         {

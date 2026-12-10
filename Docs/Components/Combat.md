@@ -20,6 +20,8 @@ Every weapon item looks its own in the hand. `WeaponLooks.Of(itemId)` works out 
 - Sawed-off shotgun: 5 pellets of 9, wide cone, two shells, range 140.
 - Submachine gun: 13 damage, fires every 0.08 seconds, 25 rounds of `ammo_9mm`.
 
+The nail gun (12 damage, range 140, 20 nails from the bag's building nails, noise 130, no muzzle flash) pins a zombie that survives a hit, elites and hive mothers apart, for 1.5 s: it stands with nails through its boots (`FigureTell.Nailed`, a bit of the zombie tells).
+
 The attack key fires a hitscan along the lane: a bullet hits targets up to 22 px off the player's line within range, with mild falloff past half the range. The shot is resolved on the host (`GameWorld.HostResolveShot`, called by the client through `RpcShoot`, rate limited per peer) over zombies and hostile humans, then `RpcShotFx` shows the tracer, muzzle flash and ejected casing (`ShotEffect`) on every machine. Each shot wears the weapon by one.
 
 The magazine is stored in `ItemStack.Loaded` and shown on the slot. T (`GameInput.Reload`) or the Reload button in the item panel reloads from the bag with a progress bar, moving as many rounds as fit and are held. An empty weapon clicks and starts a reload when the bag holds ammo. Other actions cancel a reload. The figure stands with the ammunition for the weapon going into it (`FieldUseLook.Reload`: a magazine, cartridges, shells, a bolt, an arrow or a stone), and an empty magazine, spent brass or hulls drop to the floor (`SpentRounds`); the tool of the work byte carries it to every peer.

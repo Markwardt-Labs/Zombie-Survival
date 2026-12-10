@@ -319,7 +319,8 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
                 stunTimer -= dt;
                 if (stunTimer <= 0f)
                 {
-                    SetState(ZombieState.Chase);
+                    // A flash can leave a zombie reeling with nobody to go back to.
+                    SetState(targetPeer < 0 && partyTarget == null ? ZombieState.Wander : ZombieState.Chase);
                 }
 
                 return;
@@ -471,7 +472,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
 
         if (random.Float() > Stats.Resist)
         {
-            stunTimer = 0.32f;
+            stunTimer = Math.Max(State == ZombieState.Hurt ? stunTimer : 0f, 0.32f);
             SetState(ZombieState.Hurt);
         }
 

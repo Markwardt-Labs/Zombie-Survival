@@ -41,6 +41,9 @@ public static class TrapArt
                 case TrapKind.Glass:
                     Glass(canvas, sprung);
                     break;
+                case TrapKind.Lantern:
+                    Lantern(canvas);
+                    break;
                 case TrapKind.Fire:
                     FireJar(canvas, sprung);
                     break;
@@ -55,6 +58,19 @@ public static class TrapArt
         }
 
         return texture;
+    }
+
+    private static void Lantern(PixelCanvas c)
+    {
+        StreetRamp brass = StreetRamp.Hex(0x9a7a38);
+        c.Rect(13, 1, 2, 1, brass.Dark);
+        c.Rect(11, 2, 6, 1, brass.Mid);
+        c.Rect(11, 3, 6, 7, StreetPalette.Hex(0xf0c860));
+        c.Rect(13, 5, 2, 4, StreetPalette.Hex(0xfff4c0));
+        c.Rect(11, 3, 1, 7, brass.Mid);
+        c.Rect(16, 3, 1, 7, brass.Dark);
+        c.Rect(10, 10, 8, 2, brass.Mid);
+        c.Rect(10, 11, 8, 1, brass.Deep);
     }
 
     private static readonly Dictionary<bool, Texture2D> rattleCache = [];

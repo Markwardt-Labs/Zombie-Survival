@@ -224,7 +224,13 @@ public partial class AutoPilot
                 }
             }
 
-            foreach (NpcBody body in world.DebugNpcBodies.Where(b => b.Zone == zone && b.Stance == SurvivorStance.Flee && !b.Dead))
+            // One who stopped to fight or went down starts afresh when they run again, or the place they stood then counts as standing still now.
+            foreach (NpcBody body in world.DebugNpcBodies.Where(b => b.Stance != SurvivorStance.Flee || b.Down))
+            {
+                runners.Remove(body.Key);
+            }
+
+            foreach (NpcBody body in world.DebugNpcBodies.Where(b => b.Zone == zone && b.Stance == SurvivorStance.Flee && !b.Dead && !b.Down))
             {
                 if (!runners.TryGetValue(body.Key, out (Vector2 At, double Since) run))
                 {

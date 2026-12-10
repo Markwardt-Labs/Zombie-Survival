@@ -19,7 +19,7 @@ public static class ItemCatalogDistricts
         new() { Id = "halligan", Name = "Halligan Bar", Kind = ItemKind.Weapon, Description = "A breaching bar with an adze and a fork.", Style = WeaponStyle.Crowbar, Damage = 38, Reach = 34, Cooldown = 0.72f, Knockback = 100, Durability = 170 },
         new() { Id = "fieldradio", Name = "Field Radio", Kind = ItemKind.Gadget, MaxStack = 2, Description = "A rugged military set, still working. A marshal takes one as evidence and puts in a good word for it." },
         new() { Id = "flakvest", Name = "Flak Vest", Kind = ItemKind.Gadget, MaxStack = 1, Description = "Wear it on the body: stops 20 percent of the damage you take.", DamageReduction = 0.2f },
-        new() { Id = "flashbang", Name = "Flashbang", Kind = ItemKind.Gadget, MaxStack = 4, Description = "A stun grenade. Its charge makes loud, bright things." },
+        new() { Id = "flashbang", Name = "Flashbang", Kind = ItemKind.Gadget, MaxStack = 4, Description = "Use it to throw it ahead. A white flash leaves the dead around it reeling and blind to you for a few seconds." },
         new() { Id = "tacflashlight", Name = "Tactical Flashlight", Kind = ItemKind.Tool, MaxStack = 1, Durability = 450, Description = "A hard anodized lamp with a strong lens. {flashlight} switches it on or off; it throws light farther than a plain flashlight and a battery lasts half again as long in it." },
 
         new() { Id = "steelpipe", Name = "Steel Pipe", Kind = ItemKind.Weapon, Description = "Thick wall and a long swing.", Style = WeaponStyle.Pipe, Damage = 30, Reach = 34, Cooldown = 0.62f, Knockback = 95, Durability = 170 },
@@ -38,7 +38,7 @@ public static class ItemCatalogDistricts
         new() { Id = "relic", Name = "Relic Coin", Kind = ItemKind.Material, MaxStack = 10, Description = "An old gold coin that collectors prize." },
         new() { Id = "oldkey", Name = "Old Key", Kind = ItemKind.Gadget, MaxStack = 3, Description = "Heavy iron with an ornate bow." },
         new() { Id = "parchmentmap", Name = "Parchment Map", Kind = ItemKind.Gadget, MaxStack = 3, Description = "A hand drawn plan of the old city." },
-        new() { Id = "oillantern", Name = "Oil Lantern", Kind = ItemKind.Gadget, MaxStack = 2, Description = "Glass, brass and a clean wick." },
+        new() { Id = "oillantern", Name = "Oil Lantern", Kind = ItemKind.Gadget, MaxStack = 2, Description = "Use it to set it down lit. It lights the ground around it and wandering dead drift toward it. Pick it up again when you leave." },
         new() { Id = "ornatedagger", Name = "Ornate Dagger", Kind = ItemKind.Weapon, Description = "A guild dagger with a jeweled hilt.", Style = WeaponStyle.Knife, Damage = 21, Reach = 24, Cooldown = 0.34f, Knockback = 25, Durability = 75 },
         new() { Id = "sabre", Name = "Ceremonial Sabre", Kind = ItemKind.Weapon, Description = "Parade steel that was never meant to be this sharp.", Style = WeaponStyle.Machete, Damage = 37, Reach = 42, Cooldown = 0.5f, Knockback = 60, Durability = 110 },
     ];

@@ -9,6 +9,9 @@ public abstract class DailyEncounter : EncounterBase
     // How late into a period a sound may still start.
     private static readonly double beatWindow = 0.2d;
 
+    /// <summary>Gets whether what moves about it goes on after its day, for as long as the picture is still on a screen. False for what only a live happening does, such as ringing or arcing.</summary>
+    public virtual bool MovesPastItsDay => true;
+
     /// <summary>Returns whether the day is past an hour: from that hour on, and through the night until the next dawn ends it.</summary>
     public static bool Late(float hour, float from)
         => hour >= from || hour < ProgressRules.DawnHour;

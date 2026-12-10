@@ -27,12 +27,25 @@ public static class DailyPlanner
     // How far past the side of the view a piece or what moves over it can still be seen.
     private static readonly float sightMargin = 64f;
 
+    // How near along the street and across it something set down counts as standing on a happening.
+    private static readonly float coverWidth = 40f;
+
+    private static readonly float coverDepth = 22f;
+
     // How far below a happening its spot lies.
     private static readonly float spotDrop = 8f;
 
     /// <summary>Returns whether an encounter is a happening of a day.</summary>
     public static bool IsDaily(EncounterPlan plan)
         => plan.Index >= IndexBase;
+
+    /// <summary>Returns whether a happening belongs to a day that is over.</summary>
+    public static bool IsPast(EncounterPlan plan, int day)
+        => IsDaily(plan) && plan.Index != IndexBase + day;
+
+    /// <summary>Returns whether something set down during play stands where a happening would: the sites are kept from what was generated only, so a box or a cart can be on one.</summary>
+    public static bool Covered(EncounterPlan plan, IEnumerable<(int Zone, Vector2 Position)> things)
+        => IsDaily(plan) && things.Any(t => t.Zone == plan.Zone && Math.Abs(t.Position.X - plan.Anchor.X) < coverWidth && Math.Abs(t.Position.Y - plan.Anchor.Y) < coverDepth);
 
     /// <summary>Returns whether a happening can be on the screen of a player at an x of a street: the camera follows them but stops at the ends of the street, so there it looks farther ahead of them.</summary>
     public static bool InSight(float anchorX, float playerX, float streetWidth, float viewWidth)

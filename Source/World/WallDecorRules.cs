@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Where the things hung on the back wall of a room are drawn. Their placed position stays what the generator gave them, since saves and containers go by it, but one that tall furniture would partly hide is drawn a little higher or to the side, into free wall.</summary>
+/// <summary>Where the things hung on the back wall of a room are drawn. Their placed position stays what the generator gave them, since saves and containers go by it, but one that tall furniture would partly hide is drawn a little higher or to the side, into free wall. One that would lie on another decoration is moved off it the same way, and one that would reach above the top of the wall is drawn lower.</summary>
 public static class WallDecorRules
 {
     /// <summary>The furthest a decoration is drawn to the side of where it was placed.</summary>
@@ -27,11 +27,19 @@ public static class WallDecorRules
         List<PlacedProp> decor = [.. room.Props.Where(p => p.Def.Placement == PropPlacement.Wall)];
         List<Rect2> furniture = [.. room.Props.Where(p => p.Def.Placement is PropPlacement.Back or PropPlacement.Floor).Select(StandingRect)];
         List<Rect2> openings = [.. Openings(room)];
-        Dictionary<int, Rect2> hung = decor.ToDictionary(p => p.Index, HungRect);
+        Dictionary<int, Rect2> hung = decor.ToDictionary(p => p.Index, p => Lowered(HungRect(p)));
         foreach (PlacedProp prop in decor)
         {
             Rect2 rect = hung[prop.Index];
-            float bestCover = Covered(rect, furniture);
+            Vector2 lowered = rect.Position - HungRect(prop).Position;
+            if (lowered != Vector2.Zero)
+            {
+                offsets[prop.Index] = lowered;
+            }
+
+            // Of two decorations on one another the later one moves, however far the furniture lets it.
+            bool onAnother = decor.Any(o => o.Index < prop.Index && hung[o.Index].Intersects(rect));
+            float bestCover = Covered(rect, furniture) + (onAnother ? rect.Area + 1f : 0f);
             if (bestCover <= 0f)
             {
                 continue;
@@ -73,13 +81,17 @@ public static class WallDecorRules
 
             if (best != Vector2.Zero)
             {
-                offsets[prop.Index] = best;
+                offsets[prop.Index] = lowered + best;
                 hung[prop.Index] = new Rect2(rect.Position + best, rect.Size);
             }
         }
 
         return offsets;
     }
+
+    // The top of the floor is the edge of everything drawn of it, so a tall decoration hung high is drawn lower rather than cut off.
+    private static Rect2 Lowered(Rect2 decor)
+        => decor.Position.Y < 0f ? new Rect2(decor.Position.X, 0f, decor.Size.X, decor.Size.Y) : decor;
 
     /// <summary>Returns how much of a rectangle on the wall the furniture in front of it hides, in square pixels beyond the slight overlap that reads as depth.</summary>
     public static float Covered(Rect2 decor, IReadOnlyList<Rect2> furniture)

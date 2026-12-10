@@ -977,8 +977,15 @@ public partial class GameWorld
 
     private void HostFeedFerals(int peer, string meal)
     {
-        if (!DogRules.IsDogFood(meal) || GetPlayer(peer) is not { Dead: false } player)
+        if (!DogRules.IsDogFood(meal) || GetPlayer(peer) is not { } player)
         {
+            return;
+        }
+
+        if (player.Dead)
+        {
+            // They fell before the word of the throw arrived, so the food goes back to them.
+            SendGrant(peer, meal, 1);
             return;
         }
 
@@ -1069,7 +1076,8 @@ public partial class GameWorld
         {
             if (state.Mood == PackMood.Feeding)
             {
-                RpcId(peer, nameof(RpcFeralBait), zone, state.Bait, state.Bait, state.Left, 1f);
+                // Aged past its flight, so it lies there, and lasting that much longer to be eaten up when the host's is.
+                RpcId(peer, nameof(RpcFeralBait), zone, state.Bait, state.Bait, state.Left + 1f, 1f);
             }
         }
     }

@@ -74,6 +74,7 @@ public static class Recipes
         .. ItemCatalogSixth.Made,
         .. ItemCatalogSeventh.Made,
         .. ItemCatalogNinth.Made,
+        .. ItemCatalogThirteenth.Made,
         .. ItemCatalogHarvest.Made,
     ];
 

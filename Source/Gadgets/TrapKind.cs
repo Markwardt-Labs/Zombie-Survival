@@ -26,4 +26,7 @@ public enum TrapKind : byte
 
     /// <summary>A jar of fuel on a tripwire: the zombie that trips it is caught in a burst of flame.</summary>
     Fire = 7,
+
+    /// <summary>A set down oil lantern: it gives light, draws wandering dead to it and never goes off.</summary>
+    Lantern = 8,
 }

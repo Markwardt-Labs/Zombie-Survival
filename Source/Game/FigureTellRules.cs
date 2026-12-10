@@ -136,6 +136,13 @@ public static class FigureTellRules
             shake = Math.Max(shake, 0.8f);
         }
 
+        if (tells.HasFlag(FigureTell.Nailed))
+        {
+            lean = Math.Max(lean, 0.14f);
+            shake = Math.Max(shake, 0.55f);
+            rate = Math.Min(rate, 0.5f);
+        }
+
         if (tells.HasFlag(FigureTell.Pricked))
         {
             lean = Math.Max(lean, 0.2f);

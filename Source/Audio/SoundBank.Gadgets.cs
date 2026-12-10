@@ -2,9 +2,9 @@ namespace Markwardt.ZombieSurvival;
 
 public static partial class SoundBank
 {
-    private static readonly string[] gadgetNames = ["whistle", "bang", "clatter", "snap", "alarm", "unlock"];
+    private static readonly string[] gadgetNames = ["whistle", "bang", "clatter", "snap", "alarm", "unlock", "flashbang", "fuse", "explosion", "shot_nailgun"];
 
-    /// <summary>Gets the names of the gadget sounds: whistle, firecracker bang, tripwire clatter, trap snap, wind-up alarm and a lock giving way.</summary>
+    /// <summary>Gets the names of the gadget sounds: whistle, firecracker bang, tripwire clatter, trap snap, wind-up alarm, a lock giving way, a flashbang, a burning fuse, a blast and the nail gun.</summary>
     public static IReadOnlyList<string> Gadgets => gadgetNames;
 
     /// <summary>Builds one of the gadget sounds, or returns null when the name is not one of them.</summary>
@@ -44,6 +44,20 @@ public static partial class SoundBank
                 }
 
                 return Finish(0.55f, bell, Noise(random, 0.75f, 0.05f, 0.01f, 0.7f, 3000f, 3000f));
+            case "flashbang":
+                return Finish(0.9f, Noise(random, 0.12f, 1f, 0.001f, 0.1f, 8000f, 1500f), Tone(0.9f, 3400f, 3300f, 0, 0.25f, 0.02f, 0.85f), Tone(0.15f, 160f, 60f, 0, 0.7f, 0.001f, 0.13f));
+            case "fuse":
+                float[] spits = Noise(random, 2.8f, 0.2f, 0.02f, 2.75f, 7500f, 5000f);
+                for (int i = 0; i < 22; i++)
+                {
+                    spits = Sum(spits, Place(Noise(random, 0.03f, 0.35f + (random.Float() * 0.3f), 0.001f, 0.025f, 9000f, 3000f), (i * 0.12f) + (random.Float() * 0.05f)));
+                }
+
+                return Finish(0.45f, spits);
+            case "explosion":
+                return Finish(0.95f, Noise(random, 0.08f, 1f, 0.001f, 0.07f, 8000f, 800f), Noise(random, 0.9f, 0.9f, 0.004f, 0.85f, 1400f, 120f), Tone(0.7f, 95f, 28f, 0, 1f, 0.002f, 0.65f), Place(Noise(random, 0.4f, 0.3f, 0.02f, 0.36f, 5000f, 1500f), 0.25f));
+            case "shot_nailgun":
+                return Finish(0.6f, Noise(random, 0.05f, 1f, 0.001f, 0.045f, 6000f, 1800f), Tone(0.06f, 900f, 300f, 2, 0.35f, 0.001f, 0.055f), Place(Noise(random, 0.08f, 0.35f, 0.002f, 0.07f, 3000f, 700f), 0.06f), Place(Tone(0.03f, 2600f, 2400f, 0, 0.25f, 0.001f, 0.025f), 0.1f));
             case "unlock":
                 return Finish(0.5f, Tone(0.04f, 1500f, 1400f, 2, 0.5f, 0.001f, 0.035f), Place(Tone(0.04f, 1900f, 1800f, 2, 0.5f, 0.001f, 0.035f), 0.12f), Place(Tone(0.08f, 700f, 500f, 0, 0.7f, 0.002f, 0.07f), 0.26f), Place(Noise(random, 0.08f, 0.4f, 0.001f, 0.06f, 4000f, 1000f), 0.26f));
         }

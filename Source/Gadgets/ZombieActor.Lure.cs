@@ -14,6 +14,8 @@ public partial class ZombieActor
 
     private bool sunk;
 
+    private bool nailed;
+
     /// <summary>Gets whether the zombie is walking toward a noise or a light.</summary>
     public bool Lured => lureLeft > 0f;
 
@@ -25,6 +27,21 @@ public partial class ZombieActor
 
     /// <summary>Gets whether the grip is broken boards or fallen plaster: the zombie is down in it by the legs.</summary>
     public bool Sunk => rootLeft > 0f && sunk;
+
+    /// <summary>Gets whether the grip is nails driven through the feet.</summary>
+    public bool Nailed => rootLeft > 0f && nailed;
+
+    /// <summary>Nails the zombie's feet to the ground for some seconds, unless something already holds it longer.</summary>
+    public void Pin(float seconds)
+    {
+        if (!Alive || State is ZombieState.Dormant or ZombieState.Rising || rootLeft >= seconds)
+        {
+            return;
+        }
+
+        Root(seconds);
+        nailed = true;
+    }
 
     /// <summary>Draws a wandering zombie to a point: it walks there, waits a moment and then goes back to wandering. A zombie that is chasing someone, an elite or a corpse ignores it.</summary>
     public void Lure(Vector2 point, float seconds)
@@ -70,6 +87,7 @@ public partial class ZombieActor
         rootLeft = Math.Max(rootLeft, seconds);
         pricked = spikes;
         sunk = false;
+        nailed = false;
     }
 
     /// <summary>Drops the zombie into something on the spot where it is, where it is held for some seconds.</summary>

@@ -42,6 +42,9 @@ public sealed record RangedSpec
     /// <summary>Gets how many different targets one shot can hit.</summary>
     public int MaxTargets { get; init; } = 1;
 
+    /// <summary>Gets how long a hit nails its target to the spot, in seconds; zero for none.</summary>
+    public float PinSeconds { get; init; }
+
     /// <summary>Gets whether the weapon fires with no bang.</summary>
     public bool Silent => Noise <= 0f;
 

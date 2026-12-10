@@ -38,6 +38,7 @@ public static class RangedRules
         new() { Id = "compoundbow", Ammo = "arrow", Damage = 34f, Range = 330f, Cooldown = 0.95f, Magazine = 1, Reload = 1.1f, Noise = 0f, Sound = "shot_bow", Pierce = 1 },
         new() { Id = "slingshot", Ammo = "slingstone", Damage = 11f, Range = 190f, Cooldown = 0.5f, Magazine = 1, Reload = 0.6f, Noise = 0f, Sound = "shot_sling" },
         new() { Id = "smg", Ammo = "ammo_9mm", Damage = 13f, Range = 200f, Cooldown = 0.08f, Magazine = 25, Reload = 2f, Noise = 360f, Sound = "shot_smg" },
+        new() { Id = "nailgun", Ammo = "nails", Damage = 12f, Range = 140f, Cooldown = 0.4f, Magazine = 20, Reload = 1.9f, Noise = 130f, Sound = "shot_nailgun", PinSeconds = 1.5f },
     ];
 
     /// <summary>Returns the spec of a weapon item, or null when it is not a firearm or bow.</summary>

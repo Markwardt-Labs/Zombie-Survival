@@ -9,6 +9,9 @@ public sealed class CrashedDroneEncounter : DailyEncounter
     public override EncounterKind Kind => EncounterKind.CrashedDrone;
 
     /// <inheritdoc />
+    public override bool MovesPastItsDay => false;
+
+    /// <inheritdoc />
     public override string Name => "Crashed drone";
 
     /// <inheritdoc />

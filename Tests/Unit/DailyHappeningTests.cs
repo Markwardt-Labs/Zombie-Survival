@@ -39,6 +39,36 @@ public class DailyHappeningTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void AJoiningPlayerLeavesOutTheSameHappeningAsTheHostForABoxOrAParkedCart()
+    {
+        EncounterPlan plan = Staged(kinds[0]);
+        GardenState garden = new();
+        garden.Place(plan.Zone, plan.Anchor + new Vector2(18f, 6f), "Host");
+        HaulState haul = new();
+        haul.SetOut([(plan.Zone, plan.Anchor + new Vector2(300f, 0f)), (plan.Zone + 1, plan.Anchor)], []);
+
+        // The client reads what the host sends a joiner.
+        GardenState joinedGarden = new();
+        joinedGarden.Load(JsonSerializer.Deserialize<GardenData>(JsonSerializer.Serialize(garden.ToData()))!, 99);
+        HaulState joinedHaul = new();
+        joinedHaul.Load(JsonSerializer.Deserialize<HaulData>(JsonSerializer.Serialize(haul.ToData()))!, 99, true);
+
+        DailyPlanner.Covered(plan, joinedGarden.Planters.Select(p => (p.Zone, p.Position))).ShouldBeTrue();
+        DailyPlanner.Covered(plan, joinedHaul.Carts.Select(c => (c.Zone, c.Position))).ShouldBeFalse("one cart is far off and one in another street");
+        DailyPlanner.Covered(plan, [(plan.Zone, plan.Anchor + new Vector2(-30f, -8f))]).ShouldBeTrue();
+        DailyPlanner.Covered(plan, [(plan.Zone, plan.Anchor + new Vector2(0f, 40f))]).ShouldBeFalse("out in the road");
+    }
+
+    [Test]
+    public void OnlyALiveHappeningRingsOrArcs()
+    {
+        EncounterPlan plan = Staged(kinds[0]);
+        DailyPlanner.IsPast(plan, 1).ShouldBeFalse();
+        DailyPlanner.IsPast(plan, 2).ShouldBeTrue();
+        kinds.Where(k => !k.MovesPastItsDay).Select(k => k.Kind).ShouldBe([EncounterKind.CrashedDrone, EncounterKind.RingingPhone, EncounterKind.BatteryTrolley], true);
+    }
+
+    [Test]
     public void EveryDistrictHasSeveralHappeningsAndThePlannerOfTheLastingOnesNeverPlacesOne()
     {
         kinds.Length.ShouldBe(9);

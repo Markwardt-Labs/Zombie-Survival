@@ -46,6 +46,10 @@ public partial class GameWorld
     private void ReleaseHappenings()
         => heldHappenings.RemoveWhere(key => !StreetEncounters.Daily.Any(p => p.Key == key && SeenByAnyone(p)));
 
+    // A happening does not appear on a planter box or a parked handcart. Both are the same on every machine.
+    private bool CoveredByThings(EncounterPlan plan)
+        => DailyPlanner.Covered(plan, Garden.Planters.Select(p => (p.Zone, p.Position)).Concat(Haul.Carts.Where(c => c.Pusher == 0).Select(c => (c.Zone, c.Position))));
+
     // What a day that is over left standing goes once nobody is looking at it.
     private void DropPastHappenings()
     {

@@ -9,6 +9,12 @@ public sealed partial class ZoneView
 
     private static readonly float lookAtRange = 90f;
 
+    // Set on a piece of furniture or clutter that others hide from the viewer.
+    private static readonly StringName tuckedMeta = "tucked";
+
+    // How far in front of a target a door may stand and still be the door of the doorway the target is in, which must not fade when the door itself is aimed at.
+    private static readonly float doorwayDepth = 14f;
+
     private static readonly float occlusionInterval = 0.1f;
 
     private static readonly float figureWidth = 12f;
@@ -112,7 +118,8 @@ public sealed partial class ZoneView
             for (int i = 0; i < hides.Length; i++)
             {
                 // The aimed thing itself never fades, even when its picture stands a little in front of the spot it is used from; the pieces and the people of one scene stand as they were composed (somebody pushing a stalled car stands behind it).
-                if (!hides[i] || (kind == Watched.Aimed && covers[i].Node.Position.DistanceTo(foot) < 9f) || (kind is Watched.Piece or Watched.Cast && covers[i].Node.HasMeta(LookAtMeta)))
+                bool aimedDoor = kind == Watched.Aimed && covers[i].Node is DoorwayPiece && covers[i].FootY - foot.Y < doorwayDepth;
+                if (!hides[i] || aimedDoor || (kind == Watched.Aimed && covers[i].Node.Position.DistanceTo(foot) < 9f) || (kind is Watched.Piece or Watched.Cast && covers[i].Node.HasMeta(LookAtMeta)))
                 {
                     continue;
                 }
@@ -123,6 +130,21 @@ public sealed partial class ZoneView
                 }
 
                 fade.Hiding = true;
+            }
+        }
+    }
+
+    // Furniture is placed in depth, so a bucket may stand wholly behind a pantry and still block the way.
+    private void MarkTucked()
+    {
+        List<PlacedProp> standing = [.. Zone.Props.Where(p => p.Def.Placement is PropPlacement.Back or PropPlacement.Floor)];
+        List<(Rect2 Area, float FootY)> inFront = [.. standing.Select(p => (WallDecorRules.StandingRect(p), p.FootY))];
+        inFront.AddRange(Zone.Doorways.Where(d => d.Horizontal).Select(d => (new Rect2(d.X - d.HalfWidth, d.Y + 5f - CrossDoor.DoorHeight - 7f, d.HalfWidth * 2f, CrossDoor.DoorHeight + 7f), d.Y + 5f)));
+        foreach (PlacedProp prop in standing)
+        {
+            if (propHolders.TryGetValue(prop.Index, out Node2D? holder) && OcclusionRules.Tucked(WallDecorRules.StandingRect(prop), prop.FootY, inFront))
+            {
+                holder.SetMeta(tuckedMeta, true);
             }
         }
     }
@@ -156,10 +178,14 @@ public sealed partial class ZoneView
             {
                 covers.Add(new Cover(wall, at.Y, wall.Area, null));
             }
+            else if (node is DoorwayPiece { CoverArea: { } doorArea } door)
+            {
+                covers.Add(new Cover(door, at.Y, doorArea, null));
+            }
             else if ((node.GetType() == typeof(Node2D) || node is EventSiteView or CartNode or PileNode) && !node.HasMeta(seeThroughMeta))
             {
                 AddCover(node);
-                if (node.HasMeta(LookAtMeta) && Math.Abs(at.X - center.X) < lookAtRange)
+                if ((node.HasMeta(LookAtMeta) && Math.Abs(at.X - center.X) < lookAtRange) || (node.HasMeta(tuckedMeta) && at.DistanceTo(center) < lookAtRange))
                 {
                     WatchPiece(node);
                 }

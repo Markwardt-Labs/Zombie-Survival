@@ -23,6 +23,8 @@ Calm people (the person and residents of a place, strangers, traders) do more th
 
 ## Dying
 
+A figure first seen when its person already lies dead, or has been down for two seconds or more, only lies there, as for someone who joins late or walks in; party members and waiting survivors do the same (`SurvivorDefenseRules.LiesAlready`).
+
 Civilians have 100 health (a trader 110, a recruit 150), take 30 percent less per blow (40 percent for a recruit), are safe for 0.8 s after a blow and heal 0.8 per second after 5 s of calm. A downed party member that is hit again dies (2 s of protection after going down). At 0 health the body lies 20 s and the key goes into `SurvivorRoster` `Fallen` (saved in `SurvivorData.Fallen`, sent in the welcome message and by `RpcSurvivors`; older saves have none). A dead person cannot be talked to, their figure is gone once the body is, and they do not return. Per kind:
 
 - Extra resident of a place: gone for good; the keeper stays. When the keeper and every extra resident are dead the place takes zombies again.

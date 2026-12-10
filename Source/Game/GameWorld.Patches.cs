@@ -4,7 +4,7 @@ public sealed partial class GameWorld
 {
     private readonly List<GroundPatch> patches = [];
 
-    private readonly Dictionary<GroundPatch, PatchVisual> patchNodes = [];
+    private readonly Dictionary<GroundPatch, Node2D> patchNodes = [];
 
     private void HostStartPatch(int zone, Vector2 point, int kind)
     {
@@ -39,7 +39,7 @@ public sealed partial class GameWorld
             return;
         }
 
-        foreach ((GroundPatch patch, PatchVisual node) in patchNodes.ToList())
+        foreach ((GroundPatch patch, Node2D node) in patchNodes.ToList())
         {
             if (!IsInstanceValid(node))
             {
@@ -60,7 +60,7 @@ public sealed partial class GameWorld
                 continue;
             }
 
-            PatchVisual node = new(patch.Position, patch.Kind == GadgetRules.ThrowMolotov, patch.Seconds, patch.Seconds - patch.Left);
+            Node2D node = patch.Kind == GadgetRules.ThrowPipeBomb ? new LitBomb(patch.Position, patch.Seconds, patch.Seconds - patch.Left) : new PatchVisual(patch.Position, patch.Kind == GadgetRules.ThrowMolotov, patch.Seconds, patch.Seconds - patch.Left);
             EntityParent(patch.Zone).AddChild(node);
             patchNodes[patch] = node;
         }
@@ -76,10 +76,15 @@ public sealed partial class GameWorld
             if (patch.Left <= 0f)
             {
                 patches.RemoveAt(i);
+                if (IsHost && patch.Kind == GadgetRules.ThrowPipeBomb)
+                {
+                    HostExplode(patch);
+                }
+
                 continue;
             }
 
-            if (!IsHost || patch.Pulse > 0f)
+            if (!IsHost || patch.Pulse > 0f || patch.Kind == GadgetRules.ThrowPipeBomb)
             {
                 continue;
             }

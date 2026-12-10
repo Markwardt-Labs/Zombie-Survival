@@ -57,7 +57,7 @@ public partial class GameWorld
             Rpc(nameof(RpcTrapPlaced), trap.Id, (int)kind, trap.Zone, trap.Position, peer, trap.Timer);
         }
 
-        if (kind != TrapKind.Bedroll)
+        if (kind is not (TrapKind.Bedroll or TrapKind.Lantern))
         {
             HostGrantXp(peer, SkillKind.Mechanics, SkillRules.TrapSetXp);
         }
@@ -91,6 +91,17 @@ public partial class GameWorld
                 else if ((int)(before / TrapRules.NoisePulse) != (int)(trap.Timer / TrapRules.NoisePulse))
                 {
                     RingAlarm(trap);
+                }
+
+                continue;
+            }
+
+            if (trap.Kind == TrapKind.Lantern)
+            {
+                if (trap.Timer <= 0f)
+                {
+                    trap.Timer = TrapRules.LanternPulse;
+                    LureZombies(trap.Zone, trap.Position, TrapRules.LanternRadius, trap.Position, TrapRules.LanternPulse + 1f);
                 }
 
                 continue;

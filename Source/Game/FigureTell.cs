@@ -126,4 +126,7 @@ public enum FigureTell : ulong
 
     /// <summary>A zombie caught by the legs in broken boards or under fallen plaster: low in it and heaving to get out.</summary>
     Sunk = 1ul << 39,
+
+    /// <summary>Nails driven through the boots into the ground, with a few red drops: the figure heaves against them.</summary>
+    Nailed = 1ul << 40,
 }

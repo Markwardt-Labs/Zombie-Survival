@@ -21,6 +21,9 @@ public sealed class RingingPhoneEncounter : DailyEncounter
     public override EncounterKind Kind => EncounterKind.RingingPhone;
 
     /// <inheritdoc />
+    public override bool MovesPastItsDay => false;
+
+    /// <inheritdoc />
     public override string Name => "Ringing field phone";
 
     /// <inheritdoc />

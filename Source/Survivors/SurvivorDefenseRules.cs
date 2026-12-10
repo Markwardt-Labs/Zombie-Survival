@@ -51,6 +51,10 @@ public static class SurvivorDefenseRules
     public static float Cornered(float standing, float stuck)
         => stuck >= CorneredSeconds ? StandSeconds : standing;
 
+    /// <summary>Returns whether one first seen knocked down has lain too long to be falling still, so their figure only lies there, as for someone who joins later.</summary>
+    public static bool LiesAlready(bool down, float lain)
+        => down && lain >= 2f;
+
     /// <summary>The least seconds a runner keeps one way before they may turn round.</summary>
     public static readonly float FleeTurnSeconds = 1f;
 

@@ -37,6 +37,15 @@ public class OcclusionRulesTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void OnlyAPieceAllButHiddenBehindOthersIsTucked()
+    {
+        Rect2 bucket = new(90f, 280f, 20f, 20f);
+        OcclusionRules.Tucked(bucket, 300f, [(new Rect2(80f, 250f, 40f, 70f), 320f)]).ShouldBeTrue();
+        OcclusionRules.Tucked(bucket, 300f, [(new Rect2(80f, 250f, 40f, 70f), 290f)]).ShouldBeFalse();
+        OcclusionRules.Tucked(bucket, 300f, [(new Rect2(100f, 250f, 40f, 70f), 320f)]).ShouldBeFalse();
+    }
+
+    [Test]
     public void TheFadeGoesDownSmoothlyAndComesBack()
     {
         float factor = 1f;

@@ -40,7 +40,7 @@ public partial class GameWorld
             {
                 foreach (EncounterPlan plan in StreetEncounters.LiveIn(zone))
                 {
-                    if (heldHappenings.Contains(plan.Key))
+                    if (heldHappenings.Contains(plan.Key) || CoveredByThings(plan))
                     {
                         continue;
                     }
@@ -103,7 +103,7 @@ public partial class GameWorld
             if (!encounterViews.TryGetValue(plan.Key, out EncounterView? view))
             {
                 // A new day's happening does not pop up in front of anyone: it is there once the spot is out of sight.
-                if (!entered && DailyPlanner.IsDaily(plan) && InSight(plan))
+                if ((!entered && DailyPlanner.IsDaily(plan) && InSight(plan)) || CoveredByThings(plan))
                 {
                     continue;
                 }

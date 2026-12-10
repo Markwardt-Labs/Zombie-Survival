@@ -119,6 +119,14 @@ public class NpcFightTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void OneFirstSeenLongDownLiesThereAndOneJustStruckFalls()
+    {
+        SurvivorDefenseRules.LiesAlready(true, 12f).ShouldBeTrue();
+        SurvivorDefenseRules.LiesAlready(true, 0f).ShouldBeFalse();
+        SurvivorDefenseRules.LiesAlready(false, 12f).ShouldBeFalse();
+    }
+
+    [Test]
     public void ARunnerDoesNotTurnAboutAgainStraightAway()
     {
         SurvivorDefenseRules.FleeHeading(0f, 0f, 100f, 200f, true).ShouldBe(-1f);

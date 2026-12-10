@@ -9,7 +9,7 @@ public static class WeaponLooks
     ];
 
     // Farm, dock and butcher tools whose heads would not read as the plain shape of their style.
-    private static readonly string[] shaped = ["pitchfork", "sickle", "scythe", "billhook", "meathook", "gaffhook", "harpoon", "pickaxe", "shovel", "bicyclechain"];
+    private static readonly string[] shaped = ["pitchfork", "sickle", "scythe", "billhook", "meathook", "gaffhook", "harpoon", "pickaxe", "shovel", "bicyclechain", "nailgun"];
 
     private static readonly Dictionary<string, WeaponParts> parts = new()
     {
@@ -56,6 +56,7 @@ public static class WeaponLooks
         ["compoundbow"] = WeaponParts.Scope,
         ["pistol"] = WeaponParts.None,
         ["smg"] = WeaponParts.LongMagazine | WeaponParts.Suppressor,
+        ["nailgun"] = WeaponParts.None,
         ["revolver"] = WeaponParts.Cylinder,
         ["assaultrifle"] = WeaponParts.LongMagazine | WeaponParts.Sling,
         ["huntingrifle"] = WeaponParts.Scope,

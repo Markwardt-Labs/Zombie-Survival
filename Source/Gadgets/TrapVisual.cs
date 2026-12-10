@@ -12,6 +12,8 @@ public sealed partial class TrapVisual : Node2D
 
     private float age;
 
+    private readonly PointLight2D? lamp;
+
     private bool shown;
 
     private int rattles;
@@ -34,7 +36,15 @@ public sealed partial class TrapVisual : Node2D
         rattles = trap.Rattles;
         rearmLeft = trap.Kind == TrapKind.Tripwire ? trap.Timer : 0f;
         AddChild(sprite);
+        if (trap.Kind == TrapKind.Lantern)
+        {
+            lamp = new PointLight2D { Texture = LightTextures.Radial, TextureScale = LanternLight / 64f, Color = new Color(1f, 0.76f, 0.42f), Position = new Vector2(0f, -8f), Energy = 1.1f };
+            AddChild(lamp);
+        }
     }
+
+    /// <summary>How far the light of a set lantern reaches.</summary>
+    public static readonly float LanternLight = 150f;
 
     /// <summary>Gets whether the cans of a tripwire are swinging now.</summary>
     public bool Rattling => rattleLeft > 0f;
@@ -45,6 +55,11 @@ public sealed partial class TrapVisual : Node2D
     public override void _Process(double delta)
     {
         age += (float)delta;
+        if (lamp != null)
+        {
+            lamp.Energy = 1.1f + (0.08f * MathF.Sin(age * 9f)) + (0.05f * MathF.Sin(age * 23f));
+        }
+
         if (TrapArt.Spent(trap) != shown)
         {
             shown = TrapArt.Spent(trap);

@@ -100,7 +100,7 @@ public static class FieldUseLook
     public static CrewTool Reload(string weaponId)
         => weaponId switch
         {
-            "pistol" or "assaultrifle" or "smg" => CrewTool.Magazine,
+            "pistol" or "assaultrifle" or "smg" or "nailgun" => CrewTool.Magazine,
             "revolver" or "marshalrevolver" or "huntingrifle" or "callowayrifle" => CrewTool.Cartridge,
             "shotgun" or "sawedoff" => CrewTool.Shell,
             "crossbow" or "pistolcrossbow" => CrewTool.Quarrel,

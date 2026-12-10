@@ -30,6 +30,47 @@ public static class GadgetRules
     /// <summary>The kind of a thrown smoke bomb.</summary>
     public static readonly int ThrowSmoke = 3;
 
+    /// <summary>The kind of a thrown flashbang.</summary>
+    public static readonly int ThrowFlashbang = 4;
+
+    /// <summary>The kind of a thrown pipe bomb.</summary>
+    public static readonly int ThrowPipeBomb = 5;
+
+    /// <summary>How far the flash of a flashbang dazes the dead.</summary>
+    public static readonly float FlashRadius = 95f;
+
+    /// <summary>How many seconds a flashbang leaves a zombie reeling; an elite shakes it off in a third of that.</summary>
+    public static readonly float FlashStunSeconds = 4f;
+
+    /// <summary>How far the bang of a flashbang carries to wandering zombies.</summary>
+    public static readonly float FlashNoise = 360f;
+
+    /// <summary>How many seconds a pipe bomb lies sputtering before it goes off.</summary>
+    public static readonly float FuseSeconds = 2.8f;
+
+    /// <summary>How far the hiss of a lit pipe bomb draws wanderers.</summary>
+    public static readonly float FuseRadius = 240f;
+
+    /// <summary>How far a pipe bomb blast hurts.</summary>
+    public static readonly float BlastRadius = 85f;
+
+    /// <summary>The damage of a pipe bomb at its middle and at the rim of the blast.</summary>
+    public static readonly float BlastDamage = 120f;
+
+    /// <summary>The damage of a pipe bomb at the rim of the blast.</summary>
+    public static readonly float BlastRimDamage = 45f;
+
+    /// <summary>How far the noise of a pipe bomb carries.</summary>
+    public static readonly float BlastNoise = 600f;
+
+    /// <summary>Returns the damage of a blast at a distance from it, or zero outside it.</summary>
+    public static float BlastAt(float distance)
+        => distance > BlastRadius ? 0f : BlastDamage + ((BlastRimDamage - BlastDamage) * Math.Clamp(distance / BlastRadius, 0f, 1f));
+
+    /// <summary>Returns the seconds a flash leaves a zombie reeling: none for a hive mother, which has no eyes.</summary>
+    public static float StunSeconds(ZombieKind kind, bool elite)
+        => kind == ZombieKind.HiveMother ? 0f : elite ? FlashStunSeconds / 3f : FlashStunSeconds;
+
     /// <summary>Returns the throw kind of a bag item, or minus one when it is not thrown.</summary>
     public static int ThrowKindOf(string itemId)
         => itemId switch
@@ -38,6 +79,8 @@ public static class GadgetRules
             "flare" => ThrowFlare,
             "molotov" => ThrowMolotov,
             "smokebomb" => ThrowSmoke,
+            "flashbang" => ThrowFlashbang,
+            "pipebomb" => ThrowPipeBomb,
             _ => -1,
         };
 
@@ -129,7 +172,7 @@ public static class GadgetRules
 
     /// <summary>Returns whether an item id is a gadget that can be used from the bag.</summary>
     public static bool IsBagGadget(string id)
-        => id is "whistle" or "firecracker" or "flare" or "mapfragment" or "parchmentmap" or "molotov" or "smokebomb" or "caltrops";
+        => id is "whistle" or "firecracker" or "flare" or "mapfragment" or "parchmentmap" or "molotov" or "smokebomb" or "caltrops" or "flashbang" or "pipebomb" or "oillantern";
 
     /// <summary>Picks the building a rumour of untouched rooms points at: the nearest with enough unsearched containers, or minus one when none qualifies. The distance of a candidate is made by the caller.</summary>
     public static int NearestRich(IEnumerable<MapCandidate> buildings)

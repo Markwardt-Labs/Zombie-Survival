@@ -60,6 +60,17 @@ internal static partial class FigureWeaponArt
         b.Begin();
         switch (weapon)
         {
+            case FigureWeapon.Pistol when look?.Shape == "nailgun":
+                {
+                    Color body = Head(new Color(0.85f, 0.63f, 0.16f));
+                    Color black = new(0.18f, 0.16f, 0.2f);
+                    Poly((s, p) => p < -3f ? body.Lightened(0.3f) : p > 0.2f ? body.Darkened(0.25f) : body, (-3f, -4.4f), (7.4f, -4.4f), (7.4f, 1.2f), (-3f, 1.2f));
+                    Poly((s, p) => black.Lightened(0.35f), (7.4f, -3f), (10f, -3f), (10f, -0.4f), (7.4f, -0.4f));
+                    Poly((s, p) => s > 1f ? black.Lightened(0.1f) : black, (-2f, 1.2f), (1.6f, 1.2f), (0.6f, 6.2f), (-2.8f, 6.2f));
+                    b.Capsule(P(2f, 1.6f), P(8.4f, 5f), 0.9f * scale, 0.9f * scale, (t, w) => (int)(t * 8f) % 2 == 0 ? new Color(0.84f, 0.87f, 0.93f) : black.Lightened(0.2f));
+                    break;
+                }
+
             case FigureWeapon.Pistol:
                 {
                     Color slide = Head(gunmetal);

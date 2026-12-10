@@ -13,6 +13,9 @@ public sealed class BatteryTrolleyEncounter : DailyEncounter
     public override EncounterKind Kind => EncounterKind.BatteryTrolley;
 
     /// <inheritdoc />
+    public override bool MovesPastItsDay => false;
+
+    /// <inheritdoc />
     public override string Name => "Battery trolley";
 
     /// <inheritdoc />

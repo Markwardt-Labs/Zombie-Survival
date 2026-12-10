@@ -114,6 +114,8 @@ public static class ItemValues
         ["signalmirror"] = 12,
         ["pocketwatch"] = 10,
         ["silverspoon"] = 8,
+        ["pipebomb"] = 14,
+        ["nailgun"] = 22,
     };
 
     /// <summary>Returns the value of an item: a few set by hand, the rest from its kind and how rare it is (small stacks are rare).</summary>

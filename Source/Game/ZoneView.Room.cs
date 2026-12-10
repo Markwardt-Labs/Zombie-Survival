@@ -58,6 +58,7 @@ public sealed partial class ZoneView
             }
         }
 
+        MarkTucked();
         BuildRoomFixtures();
         AddIndoorHazards();
         AddPlaceStations();

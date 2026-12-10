@@ -111,7 +111,13 @@ public sealed partial class EncounterEffect : Node2D
         => QueueRedraw();
 
     public override void _Draw()
-        => rules.Animate(this, plan, state, world.EncounterClock);
+    {
+        // Yesterday's picture stays until nobody looks, but a phone nothing calls any more does not go on ringing.
+        if (rules is not DailyEncounter { MovesPastItsDay: false } || !DailyPlanner.IsPast(plan, world.StreetEncounters.Day))
+        {
+            rules.Animate(this, plan, state, world.EncounterClock);
+        }
+    }
 }
 
 /// <summary>A person standing in an encounter, idling or lying hurt.</summary>

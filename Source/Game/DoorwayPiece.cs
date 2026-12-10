@@ -35,6 +35,9 @@ public abstract partial class DoorwayPiece : Node2D
         TextureFilter = TextureFilterEnum.Nearest;
     }
 
+    /// <summary>Gets the area in zone coordinates this part hides what stands behind it, or null while it hides nothing, so it can turn see-through like tall furniture.</summary>
+    public virtual Rect2? CoverArea => null;
+
     protected DoorState Door { get; }
 
     /// <summary>Gets whether the leaf stands shut in the gap.</summary>

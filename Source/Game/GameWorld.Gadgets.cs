@@ -131,6 +131,8 @@ public partial class GameWorld
             case "flare":
             case "molotov":
             case "smokebomb":
+            case "flashbang":
+            case "pipebomb":
                 ThrowGadget(slot, GadgetRules.ThrowKindOf(def.Id));
                 break;
             case "mapfragment":
@@ -224,7 +226,7 @@ public partial class GameWorld
 
         ZoneInfo zone = City.Zones[player.Zone];
         Vector2 landing = GadgetRules.Landing(player.Position, player.FacingRight, GadgetRules.ThrowDistance, point => zone.CanStand(point));
-        pendingThrows.Add(new PendingThrow { Zone = player.Zone, Landing = landing, Kind = kind, Left = ThrowRules.ReleaseSeconds + GadgetRules.FlightSeconds });
+        pendingThrows.Add(new PendingThrow { Zone = player.Zone, Landing = landing, Kind = kind, Peer = peer, Left = ThrowRules.ReleaseSeconds + GadgetRules.FlightSeconds });
         ShowThrow(player.Zone, player.Position, landing, kind);
         if (HasPeers)
         {
@@ -260,6 +262,14 @@ public partial class GameWorld
             else if (thrown.Kind == GadgetRules.ThrowFirecracker)
             {
                 HostBang(thrown.Zone, thrown.Landing);
+            }
+            else if (thrown.Kind == GadgetRules.ThrowFlashbang)
+            {
+                HostFlashbang(thrown.Zone, thrown.Landing);
+            }
+            else if (thrown.Kind == GadgetRules.ThrowPipeBomb)
+            {
+                HostDropBomb(thrown.Zone, thrown.Landing, thrown.Peer);
             }
             else
             {
@@ -373,7 +383,7 @@ public partial class GameWorld
     {
         if (IsHost && built)
         {
-            HostThrow(Multiplayer.GetRemoteSenderId(), Math.Clamp(kind, 0, 3));
+            HostThrow(Multiplayer.GetRemoteSenderId(), Math.Clamp(kind, 0, GadgetRules.ThrowPipeBomb));
         }
     }
 

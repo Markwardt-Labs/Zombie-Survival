@@ -19,6 +19,9 @@ public sealed partial class CrossDoor : DoorwayPiece
         AddChild(new BarricadeArms(door, count => BarricadeArmRules.CrossBoards(width, count), false, (int)width, false, new Rect2(0f, -DoorHeight, width, DoorHeight - 1f), _ => (BoardDark, Board, 8f)));
     }
 
+    /// <inheritdoc/>
+    public override Rect2? CoverArea => Shut ? new Rect2(Position.X, Position.Y - DoorHeight - 7f, width, DoorHeight + 7f) : null;
+
     public override void _Draw()
     {
         DrawRect(new Rect2(-8, -DoorHeight - 7, width + 16, 7), new Color(0.45f, 0.31f, 0.18f));

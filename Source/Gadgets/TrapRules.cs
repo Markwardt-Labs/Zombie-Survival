@@ -43,6 +43,12 @@ public static class TrapRules
     /// <summary>How many seconds pass between the pulls of an alarm.</summary>
     public static readonly float NoisePulse = 2.5f;
 
+    /// <summary>How far a set lantern draws wandering zombies from.</summary>
+    public static readonly float LanternRadius = 200f;
+
+    /// <summary>How many seconds pass between the pulls of a set lantern.</summary>
+    public static readonly float LanternPulse = 3f;
+
     /// <summary>How many seconds a tripwire takes to be ready again after it goes off.</summary>
     public static readonly float TripwireRearm = 8f;
 
@@ -66,6 +72,7 @@ public static class TrapRules
             TrapKind.Bedroll => "bedroll",
             TrapKind.Glass => "glasstrap",
             TrapKind.Fire => "firetrap",
+            TrapKind.Lantern => "oillantern",
             _ => "tripwire",
         };
 
@@ -81,6 +88,7 @@ public static class TrapRules
             "bedroll" => TrapKind.Bedroll,
             "glasstrap" => TrapKind.Glass,
             "firetrap" => TrapKind.Fire,
+            "oillantern" => TrapKind.Lantern,
             _ => null,
         };
 
@@ -106,7 +114,7 @@ public static class TrapRules
 
     /// <summary>Returns whether a kind of trap goes off when a zombie walks over it. An alarm rings from the moment it is set.</summary>
     public static bool SteppedOn(TrapKind kind)
-        => kind is not (TrapKind.Noise or TrapKind.Bedroll);
+        => kind is not (TrapKind.Noise or TrapKind.Bedroll or TrapKind.Lantern);
 
     /// <summary>Returns whether a foot at a point is on a trap that goes off when walked over.</summary>
     public static bool UnderFoot(TrapKind kind, Vector2 trap, Vector2 foot)

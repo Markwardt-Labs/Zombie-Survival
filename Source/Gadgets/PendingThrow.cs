@@ -10,6 +10,9 @@ public sealed class PendingThrow
     /// <summary>Gets what was thrown, a <see cref="GadgetRules"/> throw kind.</summary>
     public required int Kind { get; init; }
 
+    /// <summary>Gets who threw it.</summary>
+    public int Peer { get; init; } = -1;
+
     /// <summary>Gets or sets the seconds until it lands.</summary>
     public float Left { get; set; }
 }

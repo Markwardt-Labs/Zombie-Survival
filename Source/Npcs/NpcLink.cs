@@ -12,6 +12,9 @@ public sealed class NpcLink(GameWorld world, Node2D owner, ActorSprite sprite, i
 
     private bool followed;
 
+    // The seconds the figure has been watched: one dead within the first of them was dead before it stood here, as for someone who joins and hears of it with the first snapshot.
+    private float watched;
+
     private bool lying;
 
     private DownedSigns? signs;
@@ -36,6 +39,8 @@ public sealed class NpcLink(GameWorld world, Node2D owner, ActorSprite sprite, i
         sprite.StoopsWhenHurt = true;
         sprite.SetWounds(world.NpcHealthOf(key), key);
         NpcState? state = world.NpcStateOf(key);
+        bool appeared = watched < 1f;
+        watched += dt;
         sprite.ShowAlight(dt, state is { Dead: false } && world.InBurningFuel(state.Zone, state.Position));
         if (state == null)
         {
@@ -74,6 +79,12 @@ public sealed class NpcLink(GameWorld world, Node2D owner, ActorSprite sprite, i
             {
                 lying = true;
                 sprite.Play(AnimClip.Die, true);
+
+                // A body that was there before the figure was does not fall again.
+                if (appeared)
+                {
+                    sprite.Step(2f);
+                }
             }
 
             ShowDowned(null, dt);
@@ -96,6 +107,10 @@ public sealed class NpcLink(GameWorld world, Node2D owner, ActorSprite sprite, i
                 else
                 {
                     sprite.Play(state.Clip, true);
+                    if (state.Clip == AnimClip.Die && SurvivorDefenseRules.LiesAlready(state.Down, state.DownFor))
+                    {
+                        sprite.Step(2f);
+                    }
                 }
             }
         }

@@ -31,6 +31,9 @@ public static class OcclusionRules
     /// <summary>How far from the local player, side to side, props are checked.</summary>
     public static readonly float Range = 240f;
 
+    /// <summary>The share of a piece standing in a room that has to be behind others for it to count as tucked away.</summary>
+    public static readonly float TuckedShare = 0.8f;
+
     private static readonly int columns = 5;
 
     private static readonly int rows = 8;
@@ -70,6 +73,10 @@ public static class OcclusionRules
 
         return hidden / (float)(columns * rows);
     }
+
+    /// <summary>Returns whether a piece is all but hidden behind covers standing in front of it, so what stands there must be shown to a player who comes near: it still blocks the way.</summary>
+    public static bool Tucked(Rect2 box, float footY, IReadOnlyList<(Rect2 Area, float FootY)> covers)
+        => covers.Any(c => InFront(c.FootY, footY) && c.Area.Intersection(box).Area >= box.Area * TuckedShare);
 
     /// <summary>Returns the next opacity factor of a cover, one for solid, moving toward faded while it hides something.</summary>
     public static float Ease(float factor, bool hiding, float dt)

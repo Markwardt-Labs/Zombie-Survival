@@ -227,6 +227,10 @@ public partial class GameWorld
                 {
                     OnZombieKilled(zombie);
                 }
+                else if (spec.PinSeconds > 0f && !zombie.Elite && zombie.Kind != ZombieKind.HiveMother)
+                {
+                    zombie.Pin(spec.PinSeconds);
+                }
 
                 end = zombie.Position + new Vector2(0f, -22f);
             }
@@ -324,13 +328,13 @@ public partial class GameWorld
         }
 
         float facing = tracerEnd is { } end ? (end.X >= from.X ? 1f : -1f) : (Local.FacingRight ? 1f : -1f);
-        bool flash = shooterFx && !spec.Silent;
+        bool flash = shooterFx && !spec.Silent && spec.Id != "nailgun";
         if (tracerEnd == null && !flash)
         {
             return;
         }
 
-        EntityParent(zone).AddChild(new ShotEffect(from, tracerEnd, facing, flash, flash, weaponId is "shotgun" or "sawedoff", weaponId is "crossbow" or "pistolcrossbow" or "bow" or "compoundbow", from.Y + 26f));
+        EntityParent(zone).AddChild(new ShotEffect(from, tracerEnd, facing, flash, flash, weaponId is "shotgun" or "sawedoff", weaponId is "crossbow" or "pistolcrossbow" or "bow" or "compoundbow" or "nailgun", from.Y + 26f));
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

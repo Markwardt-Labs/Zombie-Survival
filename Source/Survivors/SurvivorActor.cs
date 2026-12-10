@@ -362,8 +362,13 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
             return;
         }
 
+        bool lies = SurvivorDefenseRules.LiesAlready(down, downSeconds) && sprite.Clip != AnimClip.Die;
         sprite.Play(clip);
         sprite.Swing(swing);
+        if (lies)
+        {
+            sprite.Step(2f);
+        }
     }
 
     private void UpdatePuppet(float dt)

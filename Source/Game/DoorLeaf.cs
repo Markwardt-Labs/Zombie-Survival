@@ -20,6 +20,23 @@ public sealed partial class DoorLeaf : DoorwayPiece
         this.seed = seed;
     }
 
+    /// <inheritdoc/>
+    public override Rect2? CoverArea
+    {
+        get
+        {
+            if (!Door.Open || Door.Broken)
+            {
+                return null;
+            }
+
+            float near = Position.X + (side * (DoorFace.Half + 2f));
+            float far = near + (side * Width);
+            float height = DoorFace.DoorHeight - 2f + lean;
+            return new Rect2(MathF.Min(near, far), Position.Y - height, Width, height);
+        }
+    }
+
     public override void _Draw()
     {
         if (Door.Broken)

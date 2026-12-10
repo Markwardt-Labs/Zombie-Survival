@@ -171,9 +171,9 @@ internal static class LandmarksMilitary
                 int dx = hx1 - 22 - (hx1 - hx0 > 70 ? 28 : 0);
                 dx = Math.Clamp(dx, hx0 + 32, hx1 - 14);
                 FacadeOpenings.Door(f, dx, f.H - 4, 22, 34, Ramp.Of(new Color(0.46f, 0.36f, 0.26f)), trimR, DoorStyle.Plank);
-                c.Rect(dx - 5, f.H - 42, 11, 6, f.Ink);
-                c.Rect(dx - 4, f.H - 41, 9, 4, trimR.Base);
-                PixelFont.Draw(c, letters[i], dx - 1, f.H - 40, new Color(0.2f, 0.22f, 0.2f), 1, null);
+                c.Rect(dx - 5, f.H - 47, 11, 9, f.Ink);
+                c.Rect(dx - 4, f.H - 46, 9, 7, trimR.Base);
+                PixelFont.Draw(c, letters[i], dx - 1, f.H - 45, new Color(0.2f, 0.22f, 0.2f), 1, null);
             }
         }
 

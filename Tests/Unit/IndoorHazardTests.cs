@@ -80,6 +80,44 @@ public class IndoorHazardTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void AFollowerWalksRoundSoftBoardsAndStillGetsThere()
+    {
+        IndoorHazard boards = new() { Id = 10, Kind = IndoorHazardKind.Floor, Zone = 1, Building = 0, Position = new Vector2(300f, 180f), Seed = 1 };
+        Vector2[] around = [.. Enumerable.Range(0, 16).Select(i => Vector2.Right.Rotated(i * MathF.PI / 8f) * new Vector2(60f, 19f))];
+        foreach (Vector2 from in around)
+        {
+            foreach (Vector2 to in (ReadOnlySpan<Vector2>)[.. around, Vector2.Zero, new(5f, 2f), new(-22f, 0f)])
+            {
+                Vector2 at = boards.Position + from;
+                Vector2 goal = boards.Position + to;
+                bool onGoal = false;
+                for (int step = 0; step < 300 && !onGoal; step++)
+                {
+                    Vector2 aim = IndoorHazardRules.Round(boards, at, goal);
+                    onGoal = at.DistanceTo(aim) < 2f && IndoorHazardRules.Round(boards, aim, goal).DistanceTo(aim) < 2f;
+                    at = at.MoveToward(aim, 2f);
+                    IndoorHazardRules.Covers(boards, at).ShouldBeFalse($"from {from} to {to} at {at - boards.Position}");
+                }
+
+                onGoal.ShouldBeTrue($"from {from} to {to} stuck at {at - boards.Position}");
+                // A goal on the boards ends at their edge, still within a swing or a bite of what stands there.
+                float reach = IndoorHazardRules.Covers(boards, goal) ? DogRules.BiteReach : 2f;
+                at.DistanceTo(goal).ShouldBeLessThanOrEqualTo(reach, $"from {from} to {to}");
+            }
+        }
+    }
+
+    [Test]
+    public void SomebodyOnTheBoardsWalksStraightOffAndFarAwayNothingBends()
+    {
+        IndoorHazard boards = new() { Id = 10, Kind = IndoorHazardKind.Floor, Zone = 1, Building = 0, Position = new Vector2(300f, 180f), Seed = 1 };
+        Vector2 goal = boards.Position + new Vector2(80f, 0f);
+        IndoorHazardRules.Round(boards, boards.Position, goal).ShouldBe(goal);
+        IndoorHazardRules.Round(boards, boards.Position - new Vector2(200f, 0f), goal).ShouldBe(goal);
+        IndoorHazardRules.Round(boards, boards.Position - new Vector2(40f, 0f), goal).ShouldNotBe(goal);
+    }
+
+    [Test]
     public void WhatHasGoneStaysGoneThroughASaveAndAJoin()
     {
         IndoorHazardState state = new();

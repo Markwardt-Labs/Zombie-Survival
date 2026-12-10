@@ -19,6 +19,12 @@ public enum GateStyle
 /// <summary>Draws one side of a door: its leaf in the right open or shut art, planks nailed over it and the splintered hole once it is broken.</summary>
 public sealed partial class GateVisual : Node2D
 {
+    private static readonly Color plankEdge = new(0.15f, 0.09f, 0.06f);
+
+    private static readonly Color plankWood = new(0.55f, 0.38f, 0.2f);
+
+    private static readonly Color plankWoodDark = new(0.48f, 0.32f, 0.17f);
+
     private readonly GateStyle style;
 
     private readonly DoorState door;
@@ -47,15 +53,18 @@ public sealed partial class GateVisual : Node2D
         int armSeed = (int)(hole.Position.X * 3f) & 0xFFF;
         if (style is GateStyle.WallPatch or GateStyle.Flush)
         {
-            AddChild(new BarricadeArms(door, count => BarricadeArmRules.PatchBoards(hole, count), false, armSeed, style == GateStyle.Flush, hole));
+            AddChild(new BarricadeArms(door, count => BarricadeArmRules.PatchBoards(hole, count), false, armSeed, style == GateStyle.Flush, hole, lip: i => PlankLook(i, 3f)));
         }
         else
         {
-            AddChild(new BarricadeArms(door, count => BarricadeArmRules.FacadeBoards(hole, count), false, armSeed, false, hole));
+            AddChild(new BarricadeArms(door, count => BarricadeArmRules.FacadeBoards(hole, count), false, armSeed, false, hole, lip: i => PlankLook(i, 6f)));
         }
 
         Refresh();
     }
+
+    private static (Color Edge, Color Wood, float Width) PlankLook(int index, float width)
+        => (plankEdge, index % 2 == 0 ? plankWood : plankWoodDark, width);
 
     public override void _Process(double delta)
     {
@@ -105,7 +114,7 @@ public sealed partial class GateVisual : Node2D
         bool horizontal = true;
         for (int i = 0; i < door.Barricade; i++)
         {
-            Color wood = i % 2 == 0 ? new Color(0.55f, 0.38f, 0.2f) : new Color(0.48f, 0.32f, 0.17f);
+            Color wood = PlankLook(i, 6f).Wood;
             float width = hole.Size.X + 8;
             float y = hole.End.Y - 10 - (i * Math.Max(7f, hole.Size.Y / 4f)) - ((i % 2) * 2);
             float x = hole.Position.X - 4;
@@ -115,7 +124,7 @@ public sealed partial class GateVisual : Node2D
                 x = hole.Position.X - 2;
             }
 
-            DrawRect(new Rect2(x, y, width, 6), new Color(0.15f, 0.09f, 0.06f));
+            DrawRect(new Rect2(x, y, width, 6), plankEdge);
             DrawRect(new Rect2(x + 1, y + 1, width - 2, 4), wood);
             DrawRect(new Rect2(x + 1, y + 1, width - 2, 1), wood.Lightened(0.2f));
             DrawRect(new Rect2(x + 3, y + 2, 2, 2), new Color(0.75f, 0.75f, 0.78f));
@@ -230,8 +239,8 @@ public sealed partial class GateVisual : Node2D
         for (int i = 0; i < door.Barricade; i++)
         {
             float y = h.Position.Y + 1 + (i * Math.Max(3f, h.Size.Y / 3f));
-            DrawRect(new Rect2(h.Position.X - 2, y, h.Size.X + 4, 3), new Color(0.15f, 0.09f, 0.06f));
-            DrawRect(new Rect2(h.Position.X - 2, y, h.Size.X + 4, 2), i % 2 == 0 ? new Color(0.55f, 0.38f, 0.2f) : new Color(0.48f, 0.32f, 0.17f));
+            DrawRect(new Rect2(h.Position.X - 2, y, h.Size.X + 4, 3), plankEdge);
+            DrawRect(new Rect2(h.Position.X - 2, y, h.Size.X + 4, 2), PlankLook(i, 3f).Wood);
         }
     }
 

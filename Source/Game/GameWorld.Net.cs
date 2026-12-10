@@ -674,9 +674,10 @@ public partial class GameWorld
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void RpcSearch(int zoneId, int containerId)
     {
-        if (IsHost && built && zoneId >= 0 && zoneId < City.Zones.Count)
+        // Only somebody in the zone can have searched there; the search takes long enough for the host to know where they stand.
+        if (IsHost && built && Players.TryGetValue(Multiplayer.GetRemoteSenderId(), out PlayerActor? player) && player.Zone == zoneId)
         {
-            HostSearch(Multiplayer.GetRemoteSenderId(), zoneId, containerId);
+            HostSearch(player.PeerId, zoneId, containerId);
         }
     }
 

@@ -29,6 +29,6 @@ While no dog guards it (dead, run off or eating), E searches the den once: food,
 
 ## Sync and saving
 
-The host runs the packs and sends the dogs in view as a byte snapshot ten times a second (`RpcFerals`); clients show puppets. Clients ask to throw food (`RpcFeedFerals`) or search a den (`RpcSearchDen`). The dead, searched dens and broken packs travel as json (`RpcFeralData`) on change and to a joining player, and are saved in `SaveData.Ferals`; saves without it load with every pack whole.
+The host runs the packs and sends the dogs in view as a byte snapshot ten times a second (`RpcFerals`); clients show puppets. Clients ask to throw food (`RpcFeedFerals`) or search a den (`RpcSearchDen`). The dead, searched dens and broken packs travel as json (`RpcFeralData`) on change and to a joining player, and are saved in `SaveData.Ferals`, which also keeps how long a broken pack still stays away; saves without it load with every pack whole.
 
 A pack stays out for 90 s after the last player has left its street.

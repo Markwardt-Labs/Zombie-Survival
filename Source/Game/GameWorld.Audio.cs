@@ -6,6 +6,8 @@ public partial class GameWorld
 
     private int soundIndex;
 
+    private readonly Dictionary<string, int> lastTakes = [];
+
     /// <summary>Plays a sound effect, quieter the farther it is from the local player and silent from another zone.</summary>
     public void PlaySound(string name, Vector2 position, int zone, float volume = 1f, bool global = false)
     {
@@ -31,7 +33,7 @@ public partial class GameWorld
         }
 
         AudioStreamPlayer player = soundPool[soundIndex++ % soundPool.Count];
-        player.Stream = SoundBank.Get(name);
+        player.Stream = SoundBank.Get(NextTake(name));
         player.VolumeDb = Mathf.LinearToDb(final * 0.9f);
         player.PitchScale = 0.92f + (spawnRandom.Float() * 0.18f);
         player.Play();
@@ -41,5 +43,18 @@ public partial class GameWorld
     private static readonly string[] startSounds = ["bed_wind", "bed_hum", "bed_rain", "bed_hall", "bed_works", "bed_ward", "swing", "hit", "hurt", "pickup", "door", "click", "groan", "die", "bash", "equip", "search", "step_concrete", "step_grass", "step_wood", "menu_open", "menu_close"];
 
     private static void PrepareSounds()
-        => SoundBank.Prepare(startSounds);
+        => SoundBank.Prepare(startSounds.SelectMany(SoundTakes.All));
+
+    // Picked on each machine on its own, and never from the streams of the world.
+    private string NextTake(string name)
+    {
+        if (SoundTakes.Count(name) <= 1)
+        {
+            return name;
+        }
+
+        int take = SoundTakes.Next(name, lastTakes.GetValueOrDefault(name, -1), Random.Shared.NextSingle());
+        lastTakes[name] = take;
+        return SoundTakes.Name(name, take);
+    }
 }

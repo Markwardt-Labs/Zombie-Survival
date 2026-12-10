@@ -560,6 +560,7 @@ public sealed partial class DogActor
             aim = path.Count > 0 ? path[0] : goal;
         }
 
+        aim = world.RoundSoftFloor(Zone, Position, aim);
         if (detourTime > 0f)
         {
             detourTime -= dt;

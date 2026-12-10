@@ -27,6 +27,10 @@ public sealed partial class BarricadeArms : Node2D
 
     private readonly Rect2 leaf;
 
+    private readonly Func<int, (Color Edge, Color Wood, float Width)>? lip;
+
+    private readonly Sprite2D? bars;
+
     private bool drawnOpen;
 
     private int stage;
@@ -35,10 +39,12 @@ public sealed partial class BarricadeArms : Node2D
 
     private bool reaching;
 
-    /// <summary>Creates the overlay of a door: how its boards lie for a number of barricades, whether it is seen edge on (arms reach sideways), a seed for the look of the arms, whether they reach up instead of down (a door in the paving, with the dead standing above it on screen) and the leaf that splits when a bare door is bashed (none for a gate that shows its damage itself).</summary>
-    public BarricadeArms(DoorState door, Func<int, List<(Vector2 From, Vector2 To)>> boards, bool sideOn, int seed, bool upward = false, Rect2 leaf = default)
+    /// <summary>Creates the overlay of a door: how its boards lie for a number of barricades, whether it is seen edge on (arms reach sideways), a seed for the look of the arms, whether they reach up instead of down (a door in the paving, with the dead standing above it on screen) the leaf that splits when a bare door is bashed (none for a gate that shows its damage itself), and what the arms come out from behind: the look of each board, which is drawn again over the shoulder, or the sprite of a barred gate, whose bars are drawn again over it.</summary>
+    public BarricadeArms(DoorState door, Func<int, List<(Vector2 From, Vector2 To)>> boards, bool sideOn, int seed, bool upward = false, Rect2 leaf = default, Func<int, (Color Edge, Color Wood, float Width)>? lip = null, Sprite2D? bars = null)
     {
         this.leaf = leaf;
+        this.lip = lip;
+        this.bars = bars;
         this.door = door;
         this.boards = boards;
         this.sideOn = sideOn;
@@ -173,6 +179,7 @@ public sealed partial class BarricadeArms : Node2D
 
         float time = (float)(Time.GetTicksMsec() / 1000.0);
         int count = Math.Min(BarricadeArmRules.Arms(door.Presses), planks.Count * 2);
+        bool behind = !sideOn && (lip != null || bars != null);
         for (int i = 0; i < count; i++)
         {
             (Vector2 from, Vector2 to) = planks[i % planks.Count];
@@ -180,22 +187,49 @@ public sealed partial class BarricadeArms : Node2D
             float phase = (i * 1.7f) + (seed % 5);
             float sway = MathF.Sin((time * 6f) + phase);
             Vector2 root = from + ((to - from) * t);
-            root.Y -= i < planks.Count ? 3f : -3f;
+            if (!behind)
+            {
+                root.Y -= i < planks.Count ? 3f : -3f;
+            }
+
             float side = i % 2 == 0 ? -1f : 1f;
             Vector2 direction = sideOn ? new Vector2(side, 0.15f * sway) : new Vector2(side * 0.45f * (0.6f + (0.4f * sway)), outward);
-            float length = 7f + (i % 3 * 2f) + (sway * 1.5f);
-            DrawArm(root, direction.Normalized(), length, i);
+            float length = 7f + (i % 3 * 2f) + (sway * 1.5f) + (behind ? 2f : 0f);
+            DrawArm(root, direction.Normalized(), length, behind ? 5f : 3f, i);
+            if (behind)
+            {
+                DrawOver(root, (to - from).Normalized(), i % planks.Count);
+            }
         }
     }
 
-    private void DrawArm(Vector2 root, Vector2 direction, float length, int index)
+    // What the arm reaches through is drawn once more over its shoulder, so it comes from behind it instead of lying on top.
+    private void DrawOver(Vector2 root, Vector2 along, int board)
+    {
+        if (bars != null)
+        {
+            if (bars.Texture is { } texture)
+            {
+                Rect2 cover = new((root + new Vector2(-6f, -4f)).Round(), new Vector2(12f, 8f));
+                DrawTextureRectRegion(texture, cover, new Rect2(cover.Position - bars.Position, cover.Size));
+            }
+
+            return;
+        }
+
+        (Color edge, Color wood, float width) = lip!(board);
+        DrawLine(root - (along * 5f), root + (along * 5f), edge, width);
+        DrawLine(root - (along * 5f), root + (along * 5f), wood, width - 2f);
+    }
+
+    private void DrawArm(Vector2 root, Vector2 direction, float length, float sleeve, int index)
     {
         Vector2 wrist = root + (direction * length);
         DrawLine(root, wrist, outline, 4f);
         DrawLine(root, wrist, skin, 2f);
-        DrawLine(root + (direction * 3f), wrist, skinDark, 1f);
+        DrawLine(root + (direction * sleeve), wrist, skinDark, 1f);
         Color cuff = index % 2 == 0 ? new Color(0.45f, 0.4f, 0.3f) : new Color(0.3f, 0.34f, 0.42f);
-        DrawLine(root, root + (direction * 3f), cuff, 3f);
+        DrawLine(root, root + (direction * sleeve), cuff, 3f);
         Vector2 across = new(-direction.Y, direction.X);
         for (int finger = -1; finger <= 1; finger++)
         {

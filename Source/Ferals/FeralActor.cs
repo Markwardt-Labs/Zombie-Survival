@@ -300,6 +300,6 @@ public sealed partial class FeralActor : Node2D
             QueueRedraw();
         }
         shadow.Visible = State != FeralState.Dead;
-        Modulate = State == FeralState.Dead && !IsPuppet ? new Color(1f, 1f, 1f, Math.Clamp((FeralRules.CorpseSeconds - StateAge) / 5f, 0f, 1f)) : Colors.White;
+        Modulate = State == FeralState.Dead ? new Color(1f, 1f, 1f, Math.Clamp((FeralRules.CorpseSeconds - StateAge) / 5f, 0f, 1f)) : Colors.White;
     }
 }

@@ -30,7 +30,7 @@ public partial class GameWorld
         gateSprites.Add(sprite);
         if (sprite.GetParent() is Node2D holder)
         {
-            holder.AddChild(new BarricadeArms(gatePress, _ => BarricadeArmRules.GateRails(sprite.Texture?.GetWidth() ?? 0f, sprite.Texture?.GetHeight() ?? 0f), false, 7));
+            holder.AddChild(new BarricadeArms(gatePress, _ => BarricadeArmRules.GateRails(sprite.Texture?.GetWidth() ?? 0f, sprite.Texture?.GetHeight() ?? 0f), false, 7, bars: sprite));
         }
     }
 

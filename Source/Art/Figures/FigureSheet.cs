@@ -162,6 +162,24 @@ public sealed class FigureSheet
         return (frames, hands, turned, hit);
     }
 
+    /// <summary>Paints the frames of a survivor searching on their feet (see <see cref="SearchStance"/>). It can run on a worker thread.</summary>
+    public static (Image[] Frames, Vector2[] Hands, bool[] Turned, int HitFrame) PaintStance(FigureLook look, FigureWeapon weapon, WeaponLook? weaponLook, SearchStance stance)
+    {
+        FigureRenderer renderer = new(look with { Kind = FigureKind.Survivor }, weapon, weaponLook);
+        FigurePose[] poses = FigureAnimator.Rummage(stance, weapon);
+        Image[] frames = new Image[poses.Length];
+        Vector2[] hands = new Vector2[poses.Length];
+        for (int i = 0; i < poses.Length; i++)
+        {
+            WorkerPool.Art.Check();
+            FigurePose pose = Grounded(renderer, poses[i], weapon, weaponLook);
+            frames[i] = Settled(renderer, pose, null, false).ToImage();
+            hands[i] = renderer.Layout(pose).HandN - new Vector2(32f, 61f);
+        }
+
+        return (frames, hands, new bool[poses.Length], 0);
+    }
+
     // A swing or a carry that reaches past the feet would be sliced off by the edge of the frame, so the weapon is laid so that its end rests on the ground.
     private static FigurePose Grounded(FigureRenderer renderer, FigurePose pose, FigureWeapon weapon, WeaponLook? weaponLook)
     {

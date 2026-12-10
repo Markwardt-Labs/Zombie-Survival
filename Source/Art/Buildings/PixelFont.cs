@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>A tiny 3x5 pixel font for painted signs: letters, digits, apostrophe, period, ampersand and dash.</summary>
+/// <summary>A tiny 3x5 pixel font for painted signs: letters, digits, apostrophe, period, ampersand, dash, plus, exclamation and at sign.</summary>
 internal static class PixelFont
 {
     private static readonly Dictionary<char, string[]> glyphs = Build();
@@ -144,6 +144,7 @@ internal static class PixelFont
         map[' '] = ["..", "..", "..", "..", ".."];
         map['+'] = ["...", ".#.", "###", ".#.", "..."];
         map['!'] = ["#", "#", "#", ".", "#"];
+        map['@'] = [".###.", "#.#.#", "#.###", "#....", ".###."];
         return map;
     }
 }

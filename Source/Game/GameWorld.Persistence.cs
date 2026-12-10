@@ -78,7 +78,7 @@ public partial class GameWorld
             Haul = Haul.ToData(),
             StreetHazards = StreetHazards.ToSave(),
             IndoorHazards = IndoorHazards.ToSave(),
-            Ferals = Ferals.ToData(),
+            Ferals = FeralsToSave(),
             Signal = SignalToData(),
             Lying = LyingToData(),
             Dressing = DressingToData(),
@@ -123,7 +123,7 @@ public partial class GameWorld
         Haul.Load(save.Haul, City.Zones.Count);
         StreetHazards.Load(save.StreetHazards);
         IndoorHazards.Load(save.IndoorHazards);
-        Ferals.Load(save.Ferals);
+        LoadFerals(save.Ferals);
         LoadSignal(save.Signal);
         LoadEvents(save.Events);
         Requests.Load(save.Requests);

@@ -516,7 +516,7 @@ public partial class GameWorld
     {
         kills++;
         NoteKill(zombie.Kind);
-        BroadcastSound("die", zombie.Zone, zombie.Position);
+        BroadcastSound(SoundPicks.Death(zombie.Kind), zombie.Zone, zombie.Position);
         if (ZombieTellRules.FallsHeavily(zombie.Kind))
         {
             BroadcastSound("bosscollapse", zombie.Zone, zombie.Position);

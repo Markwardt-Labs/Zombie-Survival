@@ -220,8 +220,8 @@ internal static class LandmarksIndustrial
             c.Rect(x + w - 6 - doorW, y + 4, 1, h - 8, r.Dark);
             c.Rect(x + w - 6 - (doorW / 2), y + 4, 1, h - 8, r.Dark);
             c.Rect(x + w - 8, y + (h / 2) - 4, 1, 8, new Color(0.7f, 0.7f, 0.7f));
-            c.Rect(x + 5, y + h - 9, Math.Min(18, w / 3), 4, new Color(0.92f, 0.92f, 0.88f));
-            PixelFont.Draw(c, $"{FacadeCanvas.Hash(x, y, f.Seed) % 90 + 10}", x + 6, y + h - 8, r.Dark, 1, null);
+            c.Rect(x + 5, y + h - 10, Math.Min(18, w / 3), 7, new Color(0.92f, 0.92f, 0.88f));
+            PixelFont.Draw(c, $"{FacadeCanvas.Hash(x, y, f.Seed) % 90 + 10}", x + 6, y + h - 9, r.Dark, 1, null);
         }
         else
         {

@@ -35,10 +35,11 @@ public sealed record BaseSpace(int Zone, BaseSpaceKind Kind, Rect2 Floor, IReadO
 /// <param name="SortY">The y it sorts by.</param>
 /// <param name="Flip">Whether it is drawn mirrored.</param>
 /// <param name="Ridge">Whether it stands on the ridge of the house roof, where nobody walks.</param>
-public sealed record BaseSpot(string Project, BaseProp Prop, int Variant, int Zone, Vector2 Foot, float SortY, bool Flip, bool Ridge = false)
+/// <param name="Standing">Whether it stands on the floor of a room because the base has no wall or roof for it.</param>
+public sealed record BaseSpot(string Project, BaseProp Prop, int Variant, int Zone, Vector2 Foot, float SortY, bool Flip, bool Ridge = false, bool Standing = false)
 {
     /// <summary>Gets the size and behaviour of the prop.</summary>
-    public BasePropInfo Info => BaseCatalog.Info(Prop);
+    public BasePropInfo Info => Standing ? BaseCatalog.Standing(Prop) : BaseCatalog.Info(Prop);
 
     /// <summary>Gets the rectangle the prop blocks, or null for a prop that is walked over.</summary>
     public Rect2? Blocker => Info.Solid && !Ridge ? Colliders.Foot(Foot.X, SortY, Info.Width, Info.Depth) : null;
@@ -102,16 +103,34 @@ public static class BaseLayoutPlan
             HangReadouts();
         }
 
+        List<(string Project, BaseSite Site, int Copy)> homeless = [];
         foreach (BaseProject project in BaseProjects.All.Where(p => built.Contains(p.Id)))
         {
             foreach (BaseSite site in BaseCatalog.SitesOf(project.Id))
             {
                 for (int i = 0; i < site.Count; i++)
                 {
-                    Place(project.Id, site, i);
+                    if (!BaseCatalog.MayStand(site.Prop))
+                    {
+                        Place(project.Id, site, i);
+                    }
+                    else if (!Place(project.Id, site, i, false))
+                    {
+                        homeless.Add((project.Id, site, i));
+                    }
                 }
             }
         }
+
+        // What was built and found no wall or roof stands in a room. These draw from their own place in the sequence, like the readouts.
+        int next = index;
+        index = 20000;
+        foreach ((string project, BaseSite site, int copy) in homeless)
+        {
+            Place(project, site with { Area = BaseArea.Store }, copy, true, true);
+        }
+
+        index = next;
 
         // The bedrolls of the people the base can hold beyond its beds, in the barracks.
         int extra = BaseCrewRules.ExtraBeds(capacity, BaseStages.BedCount(spots));
@@ -186,15 +205,15 @@ public static class BaseLayoutPlan
             index = kept;
         }
 
-        void Place(string project, BaseSite site, int copy, bool report = true)
+        bool Place(string project, BaseSite site, int copy, bool report = true, bool standing = false)
         {
             index++;
             SeededRandom random = SeededRandom.From(seed, 4417, index);
             foreach (BaseSpace space in Order(rooms, outdoor, site.Area))
             {
-                if (TryPlace(space, project, site, copy, random, spots, placed, walls))
+                if (TryPlace(space, project, site, copy, random, spots, placed, walls, standing))
                 {
-                    return;
+                    return true;
                 }
             }
 
@@ -202,6 +221,8 @@ public static class BaseLayoutPlan
             {
                 skipped.Add((project, site.Prop));
             }
+
+            return false;
         }
     }
 
@@ -235,9 +256,9 @@ public static class BaseLayoutPlan
         }
     }
 
-    private static bool TryPlace(BaseSpace space, string project, BaseSite site, int copy, SeededRandom random, List<BaseSpot> spots, Dictionary<int, List<Rect2>> placed, Dictionary<int, List<Vector2>> walls)
+    private static bool TryPlace(BaseSpace space, string project, BaseSite site, int copy, SeededRandom random, List<BaseSpot> spots, Dictionary<int, List<Rect2>> placed, Dictionary<int, List<Vector2>> walls, bool standing)
     {
-        BasePropInfo info = BaseCatalog.Info(site.Prop);
+        BasePropInfo info = standing ? BaseCatalog.Standing(site.Prop) : BaseCatalog.Info(site.Prop);
         if (!placed.TryGetValue(space.Zone, out List<Rect2>? mine))
         {
             mine = [];
@@ -279,7 +300,7 @@ public static class BaseLayoutPlan
                         continue;
                     }
 
-                    BaseSpot spot = new(project, site.Prop, space.Kind == BaseSpaceKind.Roof && BasePropArt.HasRoofLook(site.Prop) ? site.Variant + 1 : site.Variant, space.Zone, new Vector2(MathF.Round(foot.X), MathF.Round(foot.Y)), MathF.Round(sortY), flip, ridge);
+                    BaseSpot spot = new(project, site.Prop, space.Kind == BaseSpaceKind.Roof && BasePropArt.HasRoofLook(site.Prop) ? site.Variant + 1 : site.Variant, space.Zone, new Vector2(MathF.Round(foot.X), MathF.Round(foot.Y)), MathF.Round(sortY), flip && !standing, ridge, standing);
                     spots.Add(spot);
                     if (spot.Blocker is { } blocker)
                     {

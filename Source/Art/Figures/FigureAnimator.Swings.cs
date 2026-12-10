@@ -30,6 +30,24 @@ internal static partial class FigureAnimator
                 [0f, 0.12f, 70f, 0.95f, 1f, 25f, 6f, -6f, -40f, 0.86f],
                 [-1f, 0.08f, 35f, 0.9f, 1f, 65f, 5f, -5f, 5f, 0.94f],
             ],
+            FigureSwing.Backhand =>
+            [
+                [-1f, 0.12f, 15f, 0.9f, 1f, 80f, 4f, -6f, 40f, 0.9f],
+                [-3f, 0.26f, -45f, 0.92f, 1f, 150f, 3f, -7f, 70f, 0.84f],
+                [-0.5f, 0.24f, 25f, 0.95f, 1f, 70f, 6f, -7f, 30f, 0.84f],
+                [2.5f, 0.1f, 98f, 1f, 1f, -8f, 8f, -7f, -30f, 0.9f],
+                [2f, -0.12f, 152f, 0.92f, -1f, -70f, 8f, -6.5f, -55f, 0.96f],
+                [0.5f, -0.02f, 88f, 0.8f, 1f, -30f, 5f, -5f, -15f, 0.95f],
+            ],
+            FigureSwing.Sweep =>
+            [
+                [-2f, -0.05f, 55f, 0.7f, 1f, -140f, 2f, -6f, 60f, 0.95f],
+                [-3.5f, -0.14f, 20f, 0.6f, 1f, 185f, 1f, -7f, 80f, 0.93f],
+                [-0.5f, 0.06f, 65f, 0.6f, 1f, 178f, 6f, -7f, 40f, 0.9f],
+                [3f, 0.22f, 90f, 1f, 1f, 2f, 9f, -7f, -60f, 0.87f],
+                [2.5f, 0.24f, 104f, 0.95f, 1f, -35f, 9f, -6.5f, -75f, 0.88f],
+                [0.5f, 0.1f, 55f, 0.82f, 1f, 20f, 5f, -5f, -20f, 0.94f],
+            ],
             _ =>
             [
                 [-3f, -0.14f, -35f, 0.85f, 1f, 0f, 2f, -6f, 60f, 0.95f],
@@ -49,7 +67,8 @@ internal static partial class FigureAnimator
             Vector2 fn = Plant(spec, new Vector2(32f + d[6], ground), 0f);
             Vector2 ff = Plant(spec, new Vector2(32f + d[7], ground), angF);
             float hipX = 32f + d[0];
-            bool bothHands = two && swing == FigureSwing.Heavy;
+            bool plain = swing is FigureSwing.Backhand or FigureSwing.Sweep;
+            bool bothHands = two && (swing == FigureSwing.Heavy || (plain && i < 5 && FigureWeaponArt.TwoHanded(weapon)));
             poses[i] = stand with
             {
                 HipX = hipX,
@@ -81,6 +100,8 @@ internal static partial class FigureAnimator
         {
             FigureSwing.Heavy => (poses, [false, false, false, false, false, false], [false, false, true, true, true, false], 3),
             FigureSwing.Whirl => (poses, [false, false, false, true, true, false], [false, true, true, true, true, false], 2),
+            FigureSwing.Backhand => (poses, [false, false, false, false, false, false], [false, false, true, true, true, false], 3),
+            FigureSwing.Sweep => (poses, [false, false, false, false, false, false], [false, false, false, true, true, false], 3),
             _ => (poses, [false, false, false, false, false, false], [false, false, false, false, false, false], 2),
         };
     }

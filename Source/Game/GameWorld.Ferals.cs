@@ -995,10 +995,8 @@ public partial class GameWorld
 
     private void ShowFeralBait(int zone, Vector2 from, Vector2 to, float lasts, float age)
     {
-        if (zone == Local.Zone)
-        {
-            EntityParent(zone).AddChild(new FeralBaitNode(from, to, lasts, age));
-        }
+        // Laid on its street even when that is out of view, so whoever walks in while the pack still eats finds it there.
+        EntityParent(zone).AddChild(new FeralBaitNode(() => PlayedSeconds, from, to, lasts, age));
     }
 
     private void SearchDen(int zone)
@@ -1027,6 +1025,21 @@ public partial class GameWorld
         CountLiving("denssearched");
         BroadcastSound("search", zone, pack.Den);
         BroadcastFeralData();
+    }
+
+    private FeralData FeralsToSave()
+        => Ferals.ToData() with { Broken = packStates.Where(p => p.Value.Broken > 0f).ToDictionary(p => p.Key, p => p.Value.Broken) };
+
+    private void LoadFerals(FeralData? data)
+    {
+        Ferals.Load(data);
+        foreach ((int zone, float left) in data?.Broken ?? [])
+        {
+            if (left > 0f && PackOf(zone) != null)
+            {
+                packStates[zone] = new PackState { Broken = Math.Min(left, FeralRules.BrokenSeconds) };
+            }
+        }
     }
 
     private void BroadcastFeralData()

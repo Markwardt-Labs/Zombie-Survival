@@ -261,6 +261,22 @@ public static class BaseCatalog
             _ => new(BaseProp.ScoutMap, BaseArea.Workshop),
         };
 
+    /// <summary>How far above the floor the two posts of a stand hold a piece that is usually hung on a wall.</summary>
+    public static readonly int StandLegs = 8;
+
+    /// <summary>Returns the size and behaviour of a prop that stands on the floor because its base has no wall or roof for it: a hung piece goes on two posts, anything else stays as it is.</summary>
+    public static BasePropInfo Standing(BaseProp prop)
+    {
+        BasePropInfo info = infos[prop];
+        return info.Stand != BaseStand.Wall
+            ? info
+            : info with { Stand = BaseStand.Floor, Depth = 6, Height = info.Height + StandLegs, Hang = 0, FxY = info.FxY - info.Hang + StandLegs };
+    }
+
+    /// <summary>Returns whether a project prop that found no wall or roof may stand on the floor of a room instead. Walls, wire and masts show on the street front.</summary>
+    public static bool MayStand(BaseProp prop)
+        => infos[prop].Stand == BaseStand.Wall || prop is BaseProp.FloodPole or BaseProp.SentryBell;
+
     /// <summary>Returns the size and behaviour of a prop.</summary>
     public static BasePropInfo Info(BaseProp prop)
         => infos[prop];

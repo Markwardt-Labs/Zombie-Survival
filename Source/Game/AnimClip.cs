@@ -22,4 +22,16 @@ public enum AnimClip : byte
 
     /// <summary>Sent only: an attack that is a <see cref="FigureSwing.Throw"/>.</summary>
     Throw = 10,
+
+    /// <summary>Sent only: an attack that is a <see cref="FigureSwing.Backhand"/>.</summary>
+    Backhand = 11,
+
+    /// <summary>Sent only: an attack that is a <see cref="FigureSwing.Sweep"/>.</summary>
+    Sweep = 12,
+
+    /// <summary>Sent only: a search that is a <see cref="SearchStance.Stoop"/>.</summary>
+    SearchStoop = 13,
+
+    /// <summary>Sent only: a search that is a <see cref="SearchStance.Reach"/>.</summary>
+    SearchReach = 14,
 }

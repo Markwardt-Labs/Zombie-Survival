@@ -148,7 +148,8 @@ public partial class AutoPilot
 
         if (Wanted("house"))
         {
-            BuildingInfo house = city.Buildings.First(b => b.Type == BuildingType.House && b.Street == street && !b.IsManor);
+            // Not every starting street has a house.
+            BuildingInfo house = city.Buildings.Where(b => b.Street == street && !b.IsManor).OrderBy(b => b.Type == BuildingType.House ? 0 : 1).First();
             Warp(world, street, new Vector2(house.DoorX - 60f, CityMap.FloorTop + 60f));
             await Wait(0.8);
             Keep("before door");

@@ -88,6 +88,16 @@ internal static class SoundPicks
             _ => "groan",
         };
 
+    /// <summary>Returns the death cry of a kind of zombie, in the register of its voice.</summary>
+    public static string Death(ZombieKind kind)
+        => Voice(kind) switch
+        {
+            "groan_deep" or "maulerroar" => "die_deep",
+            "groan_high" or "prowlsnarl" or "lurkerrise" => "die_high",
+            "groan_wet" or "sludgesquelch" => "die_wet",
+            _ => "die",
+        };
+
     /// <summary>Returns the far gunfire of a district: it slaps back between the towers of the centre and rolls long over the water.</summary>
     public static string Gunshot(District district)
         => district switch

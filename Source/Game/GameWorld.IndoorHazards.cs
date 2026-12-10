@@ -29,6 +29,28 @@ public sealed partial class GameWorld
     public bool IndoorHazardIn(int building)
         => building != Campaign.Base && !Campaign.Outposts.Contains(building);
 
+    /// <summary>Returns whether a spot is on rotten boards or the hole they left, which party members, dogs and pets will not step onto.</summary>
+    public bool OnSoftFloor(int zone, Vector2 position)
+        => SoftFloorOf(zone) is { } boards && IndoorHazardRules.Covers(boards, position);
+
+    /// <summary>Returns where a follower heads for to reach a point of a zone without treading on rotten boards.</summary>
+    public Vector2 RoundSoftFloor(int zone, Vector2 from, Vector2 goal)
+        => SoftFloorOf(zone) is { } boards ? IndoorHazardRules.Round(boards, from, goal) : goal;
+
+    // A floor has at most one stretch of rotten boards.
+    private IndoorHazard? SoftFloorOf(int zone)
+    {
+        foreach (IndoorHazard hazard in IndoorHazardsOf(zone))
+        {
+            if (hazard.Kind == IndoorHazardKind.Floor && IndoorHazardIn(hazard.Building))
+            {
+                return hazard;
+            }
+        }
+
+        return null;
+    }
+
     // Runs after the room scenes, so nothing is planned under a piece that stands on the floor.
     private void InitIndoorHazards()
     {
@@ -246,6 +268,16 @@ public sealed partial class GameWorld
             }
         }
 
+        // Whoever came along is under it too; one who lies downed is spared, or the fall would lose them for good.
+        foreach (PartyActor member in PartyInZone(ceiling.Zone).ToList())
+        {
+            if (!member.Down && !member.Dead && IndoorHazardRules.Covers(ceiling, member.Position, 4f))
+            {
+                HurtParty(member, IndoorHazardRules.CeilingDamage, 0f);
+            }
+        }
+
+        HarmLiving(ceiling.Zone, position => IndoorHazardRules.Covers(ceiling, position, 4f), IndoorHazardRules.CeilingDamage, -1);
         foreach (ZombieActor zombie in ZombiesInZone(ceiling.Zone).ToList())
         {
             if (zombie.State is ZombieState.Dead or ZombieState.Dormant || !IndoorHazardRules.Covers(ceiling, zombie.Position, 4f))

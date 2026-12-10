@@ -721,6 +721,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
             aim = path.Count > 0 ? path[0] : goal;
         }
 
+        aim = world.RoundSoftFloor(Zone, Position, aim);
         if (detourTime > 0f)
         {
             detourTime -= dt;

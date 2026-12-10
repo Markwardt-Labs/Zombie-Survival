@@ -194,6 +194,8 @@ public partial class AutoPilot
             await CoopAt(7.0);
             if (!host || late)
             {
+                // The host takes a search only from a player it knows to be in the room.
+                await Wait(0.5);
                 world.DebugRequestSearch(searchRoom.Id, searchRoom.Containers[2].Id);
             }
 

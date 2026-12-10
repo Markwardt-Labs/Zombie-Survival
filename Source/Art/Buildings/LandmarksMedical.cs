@@ -227,7 +227,7 @@ internal static class LandmarksMedical
         c.Rect(x - 6, top - 7, width + 12, 7, f.Ink);
         c.Rect(x - 5, top - 6, width + 10, 5, accentR.Base);
         c.Rect(x - 5, top - 6, width + 10, 1, accentR.High);
-        PixelFont.DrawFit(c, "EMERGENCY", x - 2, top - 5, width + 4, 4, new Color(0.96f, 0.96f, 0.92f), 1, null);
+        PixelFont.DrawFit(c, "EMERGENCY", x - 2, top - 6, width + 4, 5, new Color(0.96f, 0.96f, 0.92f), 1, null);
         c.Rect(x - 1, top - 1, width + 2, 52, f.Ink);
         c.Rect(x, top, width, 50, new Color(0.08f, 0.09f, 0.12f));
         c.Rect(x, top, width, 3, new Color(0.14f, 0.15f, 0.2f));

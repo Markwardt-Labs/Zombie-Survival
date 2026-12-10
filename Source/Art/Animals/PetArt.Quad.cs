@@ -118,8 +118,8 @@ public static partial class PetArt
         if (leg > 0)
         {
             int swing = clip == PetClip.Walk ? new[] { 1, 0, -1, 0 }[frame] : 0;
-            LegAt(c, bodyX + 1 - swing, bodyTop + bodyH - 1, leg + 1, far, true);
-            LegAt(c, bodyX + look.BodyW - 4 + swing, bodyTop + bodyH - 1, leg + 1, far, true);
+            LegAt(c, bodyX + 2 - swing, bodyTop + bodyH - 1, leg + 1, far, true);
+            LegAt(c, bodyX + look.BodyW - 3 + swing, bodyTop + bodyH - 1, leg + 1, far, true);
         }
 
         Tail(c, look, bodyX, bodyTop, bodyH, clip, frame);
@@ -134,8 +134,14 @@ public static partial class PetArt
         if (leg > 0)
         {
             int swing = clip == PetClip.Walk ? new[] { 1, 0, -1, 0 }[frame] : 0;
-            LegAt(c, bodyX + 3 + swing, bodyTop + bodyH - 1, leg + 1, fur, false);
+            // The legs stand in a hind pair and a front pair with the belly clear between them, so they never read as a comb.
+            LegAt(c, bodyX + 1 + swing, bodyTop + bodyH - 1, leg + 1, fur, false);
             LegAt(c, bodyX + look.BodyW - 2 - swing, bodyTop + bodyH - 1, leg + 1, fur, false);
+            if (look.Ears == EarShape.Long)
+            {
+                // A rabbit rests on a long hind foot.
+                c.Rect(bodyX + 2 + swing, bodyTop + bodyH - 1 + leg, 2, 1, fur.Shadowed(0.1f));
+            }
         }
         else if (!sleeping)
         {

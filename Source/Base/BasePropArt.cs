@@ -89,6 +89,30 @@ public static partial class BasePropArt
     private static string Key(BaseProp prop, int variant, int stage)
         => $"{prop}:{variant}:{stage}";
 
+    /// <summary>Returns the stand of a piece that has no wall to hang on: a post at each side, from its top to the floor.</summary>
+    public static Texture2D Posts(int width, int height)
+    {
+        string key = $"posts:{width}:{height}";
+        lock (gate)
+        {
+            if (!cache.TryGetValue(key, out Texture2D? texture))
+            {
+                PixelCanvas c = new(width, height);
+                foreach (int x in (ReadOnlySpan<int>)[1, width - 3])
+                {
+                    c.Rect(x, 0, 2, height - 2, wood);
+                    c.Rect(x, 0, 1, height - 2, woodLight);
+                    c.Rect(x - 1, height - 3, 4, 2, woodDark);
+                }
+
+                texture = c.ToTexture();
+                cache[key] = texture;
+            }
+
+            return texture;
+        }
+    }
+
     /// <summary>Returns the overlay of gashes and splinters for a gate of a size at a damage stage (1 scarred, 2 splintered), painted from fixed seeds so every machine draws the same marks.</summary>
     public static Texture2D GateScar(int width, int height, int stage)
     {

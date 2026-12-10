@@ -271,7 +271,8 @@ public sealed partial class PetActor : Node2D, ISightHideable
             cap = Math.Max(120f, owner.Speed * 1.4f);
             if (Position.DistanceTo(goal) > PetRules.SnapDistance)
             {
-                Position = world.City.Zones[Zone].CanStandBody(goal) ? goal : owner.Player.Position;
+                Vector2 landing = world.RoundSoftFloor(Zone, goal, goal);
+                Position = world.City.Zones[Zone].CanStandBody(landing) ? landing : owner.Player.Position;
             }
         }
         else
@@ -279,7 +280,8 @@ public sealed partial class PetActor : Node2D, ISightHideable
             cap = (owner != null ? 46f : 34f) * info.Pace;
         }
 
-        Vector2 delta = goal - Position;
+        // A bird on the wing crosses soft boards; everything on foot goes round them.
+        Vector2 delta = (flutters ? goal : world.RoundSoftFloor(Zone, Position, goal)) - Position;
         float distance = delta.Length();
         float speed = Math.Min(cap, distance * 6f);
         velocity = distance > 0.5f ? delta / distance * speed : Vector2.Zero;

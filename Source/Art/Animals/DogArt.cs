@@ -97,8 +97,8 @@ public static class DogArt
         c.Ellipse(9, bodyY, 21, p.Stocky ? 12 : 10, p.Coat);
         c.Ellipse(11, bodyY, 17, 4, p.Light);
         c.Ellipse(11, bodyY + 4, 13, 6, p.Patch);
-        c.Ellipse(12, bodyY + (p.Stocky ? 7 : 6), p.Stocky ? 21 : 19, 5, p.Belly);
-        c.Rect(13, bodyY + 8, 14, 2, p.Dark);
+        c.Ellipse(12, bodyY + (p.Stocky ? 7 : 6), p.Stocky ? 21 : 19, 4, p.Belly);
+        c.Rect(15, bodyY + (p.Stocky ? 10 : 9), 10, 1, p.Dark);
         for (int x = 18; pose.Gaunt && x <= 21; x += 3)
         {
             c.Line(x + 1, bodyY + 4, x, bodyY + 6, p.Coat.Darkened(0.22f), 1);
@@ -118,8 +118,8 @@ public static class DogArt
         int bottom = 29;
         Color color = far ? p.Dark : p.Coat;
         Color paw = far ? p.Dark.Darkened(0.1f) : p.Belly;
-        int rear = far ? 14 : 10;
-        int front = far ? 27 : 23;
+        int rear = far ? 15 : 10;
+        int front = far ? 28 : 23;
         float phase = walk < 0f ? 0f : walk;
         float swing = walk < 0f ? 0f : MathF.Sin(phase * MathF.Tau);
         float swingFar = walk < 0f ? 0f : MathF.Sin((phase + 0.5f) * MathF.Tau);
@@ -142,12 +142,23 @@ public static class DogArt
             rearLift = reach < -0.5f ? 3 : reach > 0.5f ? 1 : 0;
             frontLift = reach < -0.5f ? 3 : reach > 0.5f ? 1 : 0;
         }
-        Leg(c, rear + rearOffset, top, bottom - rearLift, color, paw);
-        Leg(c, front + frontOffset, top, bottom - frontLift, color, paw);
+        Color? rim = far ? null : Rim(p);
+        Leg(c, rear + rearOffset, top, bottom - rearLift, color, paw, rim);
+        Leg(c, front + frontOffset, top, bottom - frontLift, color, paw, rim);
     }
 
-    private static void Leg(PixelCanvas c, int x, int top, int bottom, Color color, Color paw)
+    // The line that keeps one limb apart from the limb or flank behind it.
+    private static Color Rim(DogPalette p)
+        => p.Coat.Darkened(0.5f);
+
+    private static void Leg(PixelCanvas c, int x, int top, int bottom, Color color, Color paw, Color? rim)
     {
+        if (rim is { } line)
+        {
+            c.Rect(x - 1, top + 2, 1, bottom - top - 2, line);
+            c.Rect(x + 3, top + 2, 1, bottom - top - 4, line);
+        }
+
         c.Rect(x, top, 3, bottom - top, color);
         c.Rect(x, bottom - 2, 4, 2, paw);
     }
@@ -266,12 +277,19 @@ public static class DogArt
         c.Polygon([new(13, 14), new(24, 7), new(28, 12), new(25, 27), new(14, 27)], p.Coat);
         c.Polygon([new(13, 14), new(22, 8), new(24, 11), new(15, 18)], p.Patch);
         c.Ellipse(20, 15, 8, 14, p.Belly);
-        c.Rect(15, 24, 10, 6, p.Dark);
-        c.Rect(10, 27, 9, 3, p.Coat.Darkened(0.12f));
+        // The far foreleg stands clear of the near one, and the folded haunch has its own edge with the hind paw lying out in front of it.
+        Color rim = Rim(p);
+        c.Rect(28, 17, 2, 12, p.Dark);
+        c.Rect(28, 27, 3, 2, p.Belly.Darkened(0.2f));
+        c.Ellipse(8, 18, 15, 12, rim);
+        c.Ellipse(9, 19, 13, 11, p.Coat);
+        c.Rect(12, 20, 6, 1, p.Light);
+        c.Rect(13, 27, 9, 1, rim);
+        c.Rect(15, 28, 7, 2, p.Belly);
+        c.Rect(22, 18, 1, 11, rim);
         c.Rect(23, 18, 3, 11, p.Coat);
         c.Rect(23, 27, 4, 2, p.Belly);
-        c.Rect(26, 19, 3, 10, p.Dark);
-        c.Rect(26, 27, 4, 2, p.Belly.Darkened(0.1f));
+        c.Rect(26, 20, 1, 7, rim);
         c.Ellipse(23, 6, 7, 9, p.Coat);
         Head(c, p, 24, 2, false, false);
     }

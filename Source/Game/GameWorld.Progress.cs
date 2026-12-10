@@ -176,10 +176,18 @@ public partial class GameWorld
         }
     }
 
+    private ulong nextAwardChime;
+
     private void OnAchievement()
     {
         Discover(DiscoveryFlag.Awards);
-        PlayCue("objective", 0.8f);
+        // Several often unlock in one pass, and their chimes stacked would sound as one loud blare.
+        if (Time.GetTicksMsec() >= nextAwardChime)
+        {
+            nextAwardChime = Time.GetTicksMsec() + 2000;
+            PlayCue("objective", 0.8f);
+        }
+
         Hud.RefreshJournal();
     }
 

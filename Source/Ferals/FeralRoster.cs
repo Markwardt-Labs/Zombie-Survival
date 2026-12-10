@@ -11,6 +11,9 @@ public sealed record FeralData
 
     /// <summary>Gets the streets whose pack has been broken once.</summary>
     public List<int> Routed { get; init; } = [];
+
+    /// <summary>Gets the seconds each broken pack still stays away, by street. Only a save holds it.</summary>
+    public Dictionary<int, float> Broken { get; init; } = [];
 }
 
 /// <summary>Which wild dogs are dead and which dens are empty. The host changes it and every machine mirrors it.</summary>

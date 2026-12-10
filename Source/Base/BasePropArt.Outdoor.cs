@@ -496,27 +496,47 @@ public static partial class BasePropArt
         }
     }
 
+    // Each plant stands apart from the next, so a grown row reads as plants and not as a green rail.
     private static void CropRow(PixelCanvas c, int x, int baseY, int width, int stage)
     {
-        for (int i = 0; i < width; i += 6)
+        int count = Math.Max(1, (width + 2) / 7);
+        int first = x + ((width - ((count * 7) - 2)) / 2) + 2;
+        for (int i = 0; i < count; i++)
         {
-            int px = x + i + 2;
+            int px = first + (i * 7);
+            int low = i % 2;
             switch (stage)
             {
                 case 1:
-                    c.Rect(px, baseY - 2, 2, 2, green);
+                    c.Rect(px, baseY - 2, 1, 2, green);
+                    c.Set(px - 1, baseY - 3, green.Lightened(0.2f));
+                    c.Set(px + 1, baseY - 3 + low, green.Lightened(0.2f));
                     break;
                 case 2:
-                    c.Rect(px, baseY - 6, 2, 6, green);
-                    c.Rect(px - 2, baseY - 5, 6, 2, green.Lightened(0.15f));
+                    c.Rect(px, baseY - 4, 1, 4, green.Darkened(0.2f));
+                    Bush(c, px, baseY - 8 + low, [1, 3, 5, 3]);
                     break;
                 case 3:
-                    c.Rect(px, baseY - 8, 2, 8, green.Darkened(0.1f));
-                    c.Rect(px - 2, baseY - 7, 6, 3, green.Lightened(0.1f));
-                    c.Rect(px - 1, baseY - 10, 4, 3, i % 12 == 0 ? new Color(0.85f, 0.25f, 0.2f) : new Color(0.9f, 0.8f, 0.3f));
+                    c.Rect(px, baseY - 5, 1, 5, green.Darkened(0.2f));
+                    Bush(c, px, baseY - 11 + low, [1, 3, 5, 3, 5, 3]);
+                    Color fruit = i % 2 == 0 ? new Color(0.85f, 0.25f, 0.2f) : new Color(0.9f, 0.8f, 0.3f);
+                    c.Rect(px - 2, baseY - 9 + low, 2, 2, fruit);
+                    c.Rect(px + 1, baseY - 7 + low, 2, 2, fruit);
                     break;
             }
         }
+    }
+
+    // A leafy head drawn row by row from its tip, each row centred on the stem.
+    private static void Bush(PixelCanvas c, int x, int top, int[] widths)
+    {
+        for (int row = 0; row < widths.Length; row++)
+        {
+            int half = widths[row] / 2;
+            c.Rect(x - half, top + row, widths[row], 1, row < widths.Length - 2 ? green.Lightened(0.15f) : green.Darkened(0.12f));
+        }
+
+        c.Set(x - 1, top + 2, green.Lightened(0.35f));
     }
 
     private static void Crops(PixelCanvas c, int stage, int beds, int w, int h, bool potato = false, int variant = 0)

@@ -104,6 +104,12 @@ public sealed partial class ZoneView
                 break;
         }
 
+        if (spot.Standing && BaseCatalog.Info(spot.Prop).Stand == BaseStand.Wall)
+        {
+            // The two posts that hold up what has no wall to hang on.
+            holder.AddChild(new Sprite2D { Texture = BasePropArt.Posts(info.Width, info.Height), Centered = false, Position = new Vector2(-info.Width / 2f, -info.Height) });
+        }
+
         holder.AddChild(sprite);
         BaseDressed item = new(spot, sprite, stage);
         AddBaseFx(item, holder);

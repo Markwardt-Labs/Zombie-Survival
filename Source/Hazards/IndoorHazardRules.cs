@@ -72,6 +72,44 @@ public static class IndoorHazardRules
     /// <summary>The distance at which a player has had a good look at a hazard, so its hint can be offered.</summary>
     public static readonly float SightRange = 130f;
 
+    /// <summary>How wide of rotten boards somebody going round them keeps, as a share of their size.</summary>
+    public static readonly float RoundWide = 1.4f;
+
+    /// <summary>
+    /// Returns where somebody who minds their feet heads for from a spot to reach a goal: the goal itself when the way does not cross the boards, otherwise a point beside them on the shorter side.
+    /// A goal on the boards is moved to their edge, and someone already on them walks straight off.
+    /// </summary>
+    public static Vector2 Round(IndoorHazard boards, Vector2 from, Vector2 goal)
+    {
+        Vector2 half = Half(boards.Kind);
+        Vector2 start = (from - boards.Position) / half;
+        Vector2 end = (goal - boards.Position) / half;
+        if (end.Length() < 1.04f)
+        {
+            // A goal at the very middle has no side of its own, so the edge nearest the walker will do.
+            Vector2 side = end.Length() > 0.2f ? end.Normalized() : start.LengthSquared() > 0f ? start.Normalized() : Vector2.Down;
+            end = side * 1.04f;
+            goal = boards.Position + (end * half);
+        }
+
+        // From farther off the walk goes on as planned and bends only once the boards are near.
+        if (start.Length() is < 1f or > 3f)
+        {
+            return goal;
+        }
+
+        Vector2 way = end - start;
+        float along = way.LengthSquared() > 0.0001f ? Math.Clamp(-start.Dot(way) / way.LengthSquared(), 0f, 1f) : 0f;
+        if ((start + (way * along)).Length() >= 1.01f)
+        {
+            return goal;
+        }
+
+        float cross = (start.X * way.Y) - (start.Y * way.X);
+        float turn = Math.Abs(cross) > 0.001f ? MathF.Sign(cross) : start.X <= 0f ? -1f : 1f;
+        return boards.Position + (start.Normalized().Rotated(turn * MathF.PI / 4f) * RoundWide * half);
+    }
+
     /// <summary>Returns half the size of the ground a kind of hazard covers.</summary>
     public static Vector2 Half(IndoorHazardKind kind)
         => kind == IndoorHazardKind.Floor ? new Vector2(FloorHalfWidth, FloorHalfDepth) : new Vector2(CeilingHalfWidth, CeilingHalfDepth);

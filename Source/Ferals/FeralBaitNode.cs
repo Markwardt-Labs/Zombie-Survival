@@ -13,11 +13,17 @@ public sealed partial class FeralBaitNode : Node2D
 
     private readonly float lasts;
 
+    private readonly Func<double> clock;
+
+    private readonly double born;
+
     private float age;
 
-    /// <summary>Makes the thrown food, already some seconds old for a player who has only now seen it.</summary>
-    public FeralBaitNode(Vector2 from, Vector2 to, float lasts, float age)
+    /// <summary>Makes the thrown food, already some seconds old for a player who has only now seen it. It ages by the clock it is given, so it also ages while its street is out of view and asleep.</summary>
+    public FeralBaitNode(Func<double> clock, Vector2 from, Vector2 to, float lasts, float age)
     {
+        this.clock = clock;
+        born = clock() - age;
         this.from = from;
         this.to = to;
         this.lasts = lasts;
@@ -30,7 +36,7 @@ public sealed partial class FeralBaitNode : Node2D
     /// <inheritdoc />
     public override void _Process(double delta)
     {
-        age += (float)delta;
+        age = (float)(clock() - born);
         Place();
         if (age >= lasts)
         {

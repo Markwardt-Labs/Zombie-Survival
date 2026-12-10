@@ -32,9 +32,9 @@ public sealed partial class GameWorld
         return ways[0];
     }
 
-    /// <summary>Returns whether somebody can take a step of their own: the ground allows it and it does not carry them from clear ground into burning fuel.</summary>
+    /// <summary>Returns whether somebody can take a step of their own: the ground allows it and it does not carry them from clear ground into burning fuel or onto rotten boards.</summary>
     public bool CanWalkLiving(int zone, Vector2 from, Vector2 to, bool zombieBlockers)
-        => CanMove(zone, from, to, zombieBlockers) && (!InBurningFuel(zone, to) || InBurningFuel(zone, from));
+        => CanMove(zone, from, to, zombieBlockers) && (!InBurningFuel(zone, to) || InBurningFuel(zone, from)) && (!OnSoftFloor(zone, to) || OnSoftFloor(zone, from));
 
     // Everyone alive who is not a player or one of the dead: party, raiders, waiting survivors, other people and tame dogs (host only).
     private void ScorchLiving(FuelSpill spill)
@@ -43,6 +43,7 @@ public sealed partial class GameWorld
             => zone == spill.Zone && StreetHazardRules.InSpill(spill.Position, spill.Radius, position, fireReach);
 
         float damage = StreetHazardRules.BurnPlayerDamage;
+        int lighter = igniters.GetValueOrDefault(spill.Id, -1);
         foreach (PartyActor member in PartyInZone(spill.Zone).ToList())
         {
             // One who lies downed cannot get out and is spared, or one burning leak would lose them for good.
@@ -53,30 +54,36 @@ public sealed partial class GameWorld
             }
         }
 
-        foreach (HostileActor hostile in HostilesInZone(spill.Zone).ToList())
+        HarmLiving(spill.Zone, position => Caught(spill.Zone, position), damage, lighter);
+    }
+
+    // The living besides players and the party, hurt by whatever lies or falls on them (host only): raiders, waiting survivors, other people and tame dogs. A stray never heals before it is fed, so it is left out.
+    private void HarmLiving(int zone, Func<Vector2, bool> caught, float damage, int attacker)
+    {
+        foreach (HostileActor hostile in HostilesInZone(zone).ToList())
         {
-            if (hostile.Alive && Hostiles.ContainsKey(hostile.Id) && Caught(hostile.Zone, hostile.Position))
+            if (hostile.Alive && Hostiles.ContainsKey(hostile.Id) && caught(hostile.Position))
             {
                 BroadcastSound("hurt", hostile.Zone, hostile.Position);
                 if (hostile.Scorch(damage))
                 {
-                    OnHostileKilled(hostile, igniters.GetValueOrDefault(spill.Id, -1));
+                    OnHostileKilled(hostile, attacker);
                 }
             }
         }
 
         foreach (SurvivorActor survivor in survivorActors.Values.ToList())
         {
-            if (!survivor.Dead && !survivor.Down && !survivor.Retired && Caught(survivor.Zone, survivor.Position))
+            if (!survivor.Dead && !survivor.Down && !survivor.Retired && survivor.Zone == zone && caught(survivor.Position))
             {
                 BroadcastSound("hurt", survivor.Zone, survivor.Position);
                 survivor.Scorch(damage);
             }
         }
 
-        foreach (NpcBody body in NpcsInZone(spill.Zone).ToList())
+        foreach (NpcBody body in NpcsInZone(zone).ToList())
         {
-            if (body.Targetable && Caught(body.Zone, body.Position))
+            if (body.Targetable && caught(body.Position))
             {
                 BroadcastSound("hurt", body.Zone, body.Position);
                 if (body.Scorch(damage))
@@ -88,7 +95,7 @@ public sealed partial class GameWorld
 
         foreach (DogActor dog in dogActors.Values)
         {
-            if (!dog.Down && Caught(dog.Zone, dog.Position))
+            if (!dog.Down && !dog.Wild && dog.Zone == zone && caught(dog.Position))
             {
                 dog.Scorch(damage);
                 DogHurtSound(dog);

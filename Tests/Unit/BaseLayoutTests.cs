@@ -48,6 +48,28 @@ public class BaseLayoutTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void WhateverABuildingBaseCannotHoldShowsOnItsFront()
+    {
+        int standing = 0;
+        foreach (int seed in seeds)
+        {
+            CityMap city = TestCities.Get(seed);
+            foreach (BuildingInfo building in city.Buildings.Where(b => !b.IsManor && b.Rooms.Count > 0).Take(40))
+            {
+                BaseLayout layout = BaseLayoutPlan.ForCity(city, building.Id, AllProjects(), seed);
+                foreach ((string project, BaseProp prop) in layout.Skipped)
+                {
+                    BaseMarkerPlan.ForBase([project]).Count.ShouldBeGreaterThan(1, $"seed {seed} building {building.Id}: nothing shows {project} {prop}");
+                }
+
+                standing += layout.Spots.Count(s => s.Standing);
+            }
+        }
+
+        standing.ShouldBeGreaterThan(0);
+    }
+
+    [Test]
     public void VehiclesAreNeverCarriedUpstairs()
     {
         string[] bulky = [BaseProjects.VehicleBay, BaseProjects.Boatyard, BaseProjects.Handcar];

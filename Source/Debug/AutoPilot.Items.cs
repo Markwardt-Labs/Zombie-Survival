@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class AutoPilot
 {
-    /// <summary>Audits items (--part=icons|uses|ground|condition|armor|new, default all): icons writes contact sheets items_icons_N.png of every item icon and prints ITEMS FAIL for identical or nearly identical icons; uses puts a drink, tin, snack, pills, syringe, whistle, flare, bandage and a hot dish to use in the hands of the figure and writes the strip items_uses.png; ground shows each kind of item lying on a street as items_ground.png; condition shows weapons worn, chipped and repaired as items_condition.png; armor puts every armor piece on the figure as items_armor_N.png; new shows the twelfth wave as items_new.png. Prints ITEMS FAIL lines.</summary>
+    /// <summary>Audits items (--part=icons|uses|ground|condition|armor|new, default all): icons writes contact sheets items_icons_N.png of every item icon and prints ITEMS FAIL for identical or nearly identical icons; uses puts a drink, tin, snack, pills, syringe, whistle, bandage and a hot dish to use in the hands of the figure and writes the strip items_uses.png; ground shows each kind of item lying on a street as items_ground.png; condition shows weapons worn, chipped and repaired as items_condition.png; armor puts every armor piece on the figure as items_armor_N.png; new shows the twelfth wave as items_new.png. Prints ITEMS FAIL lines.</summary>
     private async Task Items(GameWorld world)
     {
         string[] parts = arguments.GetValueOrDefault("part", "icons,uses,ground,condition,armor,new").Split(',');
@@ -122,7 +122,7 @@ public partial class AutoPilot
         PlayerActor local = world.Local;
         (string Item, CrewTool Tool)[] uses =
         [
-            ("water", CrewTool.Bottle), ("beans", CrewTool.Tin), ("bar", CrewTool.Snack), ("painkillers", CrewTool.Pills), ("adrenaline", CrewTool.Syringe), ("whistle", CrewTool.Whistle), ("flare", CrewTool.Flare),
+            ("water", CrewTool.Bottle), ("beans", CrewTool.Tin), ("bar", CrewTool.Snack), ("painkillers", CrewTool.Pills), ("adrenaline", CrewTool.Syringe), ("whistle", CrewTool.Whistle),
             ("bandage", CrewTool.Bandage), ("friedeggs", CrewTool.Plate),
         ];
         world.DebugWound(0.5f, false);

@@ -23,6 +23,8 @@ public sealed partial class ActorSprite : Node2D
 
     private GestureFrames? gesture;
 
+    private GestureFrames? stance;
+
     // Whether the picture now shown is one painted apart from the sheet, on a whole frame.
     private bool wholeFrame;
 
@@ -126,6 +128,7 @@ public sealed partial class ActorSprite : Node2D
     {
         frames = set;
         poseFrames = null;
+        stance = null;
         woundBody = null;
         shadow.Texture = ArtLibrary.Shadow(shadowWidth);
         Show(Clip, time);
@@ -234,6 +237,22 @@ public sealed partial class ActorSprite : Node2D
         Show(Clip, time);
     }
 
+    /// <summary>Gets whether the search clip now playing shows a search on the feet instead of the crouch of the sheet.</summary>
+    public bool Stancing => stance != null;
+
+    /// <summary>Shows the frames of a search on the feet for the search clip now playing, or the crouch again for null; any other clip ends it by itself.</summary>
+    public void SetStance(GestureFrames? value)
+    {
+        GestureFrames? next = Clip == AnimClip.Search ? value : null;
+        if (ReferenceEquals(next, stance))
+        {
+            return;
+        }
+
+        stance = next;
+        Show(Clip, time);
+    }
+
     /// <summary>Starts a clip; asking for the one already playing does nothing unless restarting.</summary>
     public void Play(AnimClip clip, bool restart = false)
     {
@@ -248,6 +267,7 @@ public sealed partial class ActorSprite : Node2D
         }
 
         gesture = null;
+        stance = null;
 
         // A figure already propped up gets to its feet from there instead of dropping flat first.
         float start = clip == AnimClip.Rise && Clip == AnimClip.Die ? Propped / 7f : 0f;
@@ -313,7 +333,8 @@ public sealed partial class ActorSprite : Node2D
                 frame = (int)((at + Phase) * 12f) % list.Length;
                 break;
             case AnimClip.Search:
-                list = frames.Search;
+                list = stance?.Frames ?? frames.Search;
+                wholeFrame = stance != null;
                 frame = (int)((at + Phase) * 6.5f) % list.Length;
                 break;
             case AnimClip.Attack:

@@ -17,8 +17,16 @@ public static class BaseMarkerPlan
         AddIf(pieces, projects, BaseProjects.Garden, MarkerPiece.Planters);
         AddIf(pieces, projects, BaseProjects.Generator, MarkerPiece.Lamp);
         AddIf(pieces, projects, BaseProjects.Turret, MarkerPiece.Turret);
-        AddIf(pieces, projects, BaseProjects.WatchPost, MarkerPiece.WatchPost);
-        AddIf(pieces, projects, BaseProjects.RadioRoom, MarkerPiece.Antenna);
+        if (projects.Contains(BaseProjects.WatchPost) || projects.Contains(BaseProjects.Lookout))
+        {
+            pieces.Add(MarkerPiece.WatchPost);
+        }
+
+        if (projects.Contains(BaseProjects.RadioRoom) || projects.Contains(BaseProjects.RadioNetwork))
+        {
+            pieces.Add(MarkerPiece.Antenna);
+        }
+
         AddIf(pieces, projects, BaseProjects.BeaconTower, MarkerPiece.Beacon);
         AddIf(pieces, projects, BaseProjects.SirenArray, MarkerPiece.Siren);
         AddIf(pieces, projects, BaseProjects.Infirmary, MarkerPiece.CrossSign);

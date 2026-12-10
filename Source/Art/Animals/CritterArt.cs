@@ -158,15 +158,16 @@ public static partial class CritterArt
         }
         else if (frame <= 3)
         {
-            int swing = frame == 2 ? 1 : -1;
+            // The legs pass close in pairs and then stretch apart; four evenly spaced legs would read as a comb.
+            int step = frame == 2 ? 1 : -2;
             c.Ellipse(2, 4, 10, 5, coat);
             c.Ellipse(11, 2, 5, 5, coat);
             c.Set(11, 2, coat.Shadowed(0.2f));
             c.Set(15, 2, coat.Shadowed(0.2f));
             c.Rect(4, 8, 1, 4, coat.Shadowed(0.15f));
-            c.Rect(4 + (swing * 2), 9, 1, 4, coat);
+            c.Rect(4 + step, 9, 1, 4, coat);
             c.Rect(10, 8, 1, 4, coat.Shadowed(0.15f));
-            c.Rect(10 - (swing * 2), 9, 1, 4, coat);
+            c.Rect(10 - step, 9, 1, 4, coat);
             c.Line(2, 5, 0, 1, coat.Shadowed(0.1f), 1);
             c.Set(14, 3, StreetPalette.Hex(0xd8e060));
         }

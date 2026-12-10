@@ -85,9 +85,26 @@ public static class AmbientPlan
         [BuildingType.PoliceStation] = (["POLICE"], false),
     };
 
+    // A front painted as another trade than its building type says that trade on its blade sign.
+    private static readonly Dictionary<FacadeStyle, string[]> styleSigns = new()
+    {
+        [FacadeStyle.Butcher] = ["MEATS", "DELI"],
+        [FacadeStyle.Florist] = ["FLOWERS", "BLOOMS"],
+        [FacadeStyle.Gym] = ["GYM", "FIT"],
+        [FacadeStyle.BarberShop] = ["CUTS", "BARBER"],
+        [FacadeStyle.GasStation] = ["GAS", "FUEL"],
+        [FacadeStyle.FireStation] = ["FIRE", "RESCUE"],
+        [FacadeStyle.PawnShop] = ["PAWN", "LOANS"],
+        [FacadeStyle.TattooParlor] = ["TATTOO", "INK"],
+        [FacadeStyle.ThriftShop] = ["THRIFT", "RESALE"],
+        [FacadeStyle.Tailor] = ["TAILOR", "SEWING"],
+        [FacadeStyle.HardwareStore] = ["TOOLS", "HARDWARE"],
+        [FacadeStyle.InternetCafe] = ["NET", "CAFE"],
+    };
+
     /// <summary>Returns every text a blade sign can carry, so tests can check the font has the letters and the art paints them.</summary>
     public static IEnumerable<string> SignTexts()
-        => signKinds.Values.SelectMany(v => v.Texts).Distinct();
+        => signKinds.Values.SelectMany(v => v.Texts).Concat(styleSigns.Values.SelectMany(v => v)).Distinct();
 
     /// <summary>Returns the perches of the crows of a street: building roofs, the tops of poles and lamps, and spots along the wires.</summary>
     public static IReadOnlyList<Perch> Perches(CityMap city, ZoneInfo street)
@@ -210,7 +227,7 @@ public static class AmbientPlan
             }
 
             bool right = random.Chance(0.5f);
-            string text = random.Pick(kind.Texts);
+            string text = random.Pick(styleSigns.GetValueOrDefault(FacadeStyles.Of(building.Type, building.Seed, building.District)) ?? kind.Texts);
             float edge = building.CenterX + ((right ? 1f : -1f) * ((building.Width / 2f) - 4f));
             float y = CityMap.BaseY - random.Range(50f, Math.Min(96f, building.Height - 34f));
             int lit = kind.Neon ? (random.Chance(0.3f) ? 2 : 1) : 0;

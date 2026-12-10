@@ -144,7 +144,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     public AnimClip Clip => sprite.Clip;
 
     /// <summary>Gets the clip the other peers are told, which also says what swing an attack is (see <see cref="SwingRules"/>).</summary>
-    public AnimClip WireClip => SwingRules.ToWire(sprite.Clip, swing);
+    public AnimClip WireClip => sprite.Clip == AnimClip.Search ? SearchStanceRules.ToWire(searchStance) : SwingRules.ToWire(sprite.Clip, swing);
 
     /// <summary>Gets the swing of the attack now playing, or none.</summary>
     public FigureSwing Swing => sprite.Clip == AnimClip.Attack ? swing : FigureSwing.None;
@@ -415,6 +415,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         hasTarget = true;
         sprite.Face(faceRight);
         Health = health;
+        (clip, SearchStance stance) = SearchStanceRules.FromWire(clip);
         (clip, FigureSwing told) = SwingRules.FromWire(clip);
         if (clip == AnimClip.Die)
         {
@@ -440,6 +441,11 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         }
 
         sprite.Play(clip);
+        if (clip == AnimClip.Search)
+        {
+            ShowStance(stance);
+        }
+
         // Someone already down when this machine first hears of them lies there; they do not fall again for a late joiner.
         if (first && clip == AnimClip.Die)
         {
@@ -549,6 +555,10 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         }
 
         sprite.Play(moving ? (sprinting ? AnimClip.Run : AnimClip.Walk) : (Busy && !world.BusyUpright) || Working ? AnimClip.Search : AnimClip.Idle);
+        if (sprite.Clip == AnimClip.Search)
+        {
+            ShowStance(world.SearchingStance);
+        }
     }
 
     private void StartAttack()
@@ -564,6 +574,11 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         attackCooldown = cooldown;
         sprite.AttackDuration = Math.Max(0.32f, cooldown * 0.92f);
         swing = SwingRules.ForMelee(world.Skills.Level(SkillKind.Melee));
+        if (swing == FigureSwing.None)
+        {
+            swing = SwingRules.Plain(plainBlows++);
+        }
+
         sprite.Play(AnimClip.Attack, true);
         ShowSwing();
         world.PlaySound(SoundPicks.Swing(Weapon), Position, Zone);

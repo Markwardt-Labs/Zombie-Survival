@@ -63,10 +63,10 @@ internal static class MotelPainter
                 Door(f, ux + 2, floorBottom, 14, 28, accent);
                 FacadeOpenings.Window(f, ux + 19, floorBottom - 24, 11, 14, trimR, sill: true, bars: floor == 0 && f.Chance(0.25f));
                 string number = (((floor == 0 ? 1 : 2) * 100) + ((baseNumber + i) % 100)).ToString();
-                int plateW = PixelFont.Measure(number) + 2;
-                c.Rect(ux + 8 - (plateW / 2), floorBottom - 37, plateW, 7, f.Ink);
-                c.Rect(ux + 9 - (plateW / 2), floorBottom - 36, plateW - 2, 5, new Color(0.84f, 0.76f, 0.5f));
-                PixelFont.Draw(c, number, ux + 10 - (plateW / 2), floorBottom - 35, new Color(0.22f, 0.18f, 0.16f));
+                int plateW = PixelFont.Measure(number) + 4;
+                c.Rect(ux + 8 - (plateW / 2), floorBottom - 38, plateW, 9, f.Ink);
+                c.Rect(ux + 9 - (plateW / 2), floorBottom - 37, plateW - 2, 7, new Color(0.84f, 0.76f, 0.5f));
+                PixelFont.Draw(c, number, ux + 10 - (plateW / 2), floorBottom - 36, new Color(0.22f, 0.18f, 0.16f));
                 f.Use(ux + 7 - (plateW / 2), floorBottom - 38, plateW + 2, 9);
             }
         }

@@ -34,10 +34,10 @@ Rooms of buildings away from the starting street can hold rotten floorboards and
 
 `IndoorHazardPlanner` runs after every other room planner, with a random stream of its own per floor, so nothing the city generates moves and old saves get the same hazards. A floor has at most one of each. The ground all round a hazard is walkable and clear of doorways, gates, containers and furniture, so it never blocks a way and can always be walked around. The manor, the starting street, special places, safehouses, secrets and buildings with a waiting survivor have none. The base and its outposts count as repaired.
 
-Only players and the dead set them off.
+Only players and the dead set them off. Party members, tamed dogs and pets mind their feet: they walk round rotten boards and the holes they leave (a bird on the wing flies over).
 
 **Rotten floorboards** are a dark sagging patch with a split board. Creeping across is safe. A walking step makes them creak and crack, which draws the dead from 140 px; staying half a second more, or running on them, breaks them: a crash heard from 420 px, a little damage and a twisted ankle (half pace for 8 s). Walking into the hole later is a short stumble. A chasing or lured zombie goes straight through and is held by the legs (7 s from whole boards, 4 s in a hole); idle ones do not trigger them.
 
-**Sagging ceilings** hang from the top of the back wall of a back room, drip, trickle dust over a ring of flakes and now and then groan. A loud noise (a gunshot, firecracker, whistle, alarm trap or breaking floor) within 260 px shakes one loose, though a silenced or silent weapon does not; it falls 0.9 s later, hurting and holding whoever is under it, players for 16 damage and the dead for 45, and leaves a heap and a hole.
+**Sagging ceilings** hang from the top of the back wall of a back room, drip, trickle dust over a ring of flakes and now and then groan. A loud noise (a gunshot, firecracker, whistle, alarm trap or breaking floor) within 260 px shakes one loose, though a silenced or silent weapon does not; it falls 0.9 s later and leaves a heap and a hole. It hurts whoever is under it: players for 16 damage (and holds them), the dead for 45 (and holds them), and party members, other people, raiders and tame dogs for 16. A downed party member is spared and pets take no damage.
 
 The first sight of each is a spoken line and a hint. The host decides every step and fall (`RpcIndoorHazard`, the whole state to a joining player) and `SaveData.IndoorHazards` keeps cracked and broken floors and fallen ceilings.

@@ -331,7 +331,17 @@ public partial class GameWorld
         searchStart = Local.Position;
         Local.Busy = true;
         PlayOwn(SoundPicks.Open(container.Kind), 0.7f);
+        (searchStance, float at) = SearchStanceRules.Of(zone, container);
+        if (Math.Abs(at - Local.Position.X) > 4f)
+        {
+            Local.FaceRight(at > Local.Position.X);
+        }
     }
+
+    private SearchStance searchStance;
+
+    /// <summary>Gets how the local player stands to what they are going through: the crouch for anything but a search of a container.</summary>
+    public SearchStance SearchingStance => searching && searchContainer != null ? searchStance : SearchStance.Kneel;
 
     private void UpdateSearch(float dt)
     {

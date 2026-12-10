@@ -202,12 +202,36 @@ public partial class GameWorld
             SendLoot(killer, drops);
         }
 
+        if (hostile.Kind == HostileKind.Leader && hostile.Band is { } band)
+        {
+            BreakBand(band);
+        }
+
         if (hostile.CampId < 0 || !HostileCamps.Kill(hostile.CampId))
         {
             return;
         }
 
         BroadcastHostileData();
+    }
+
+    // Without its leader a band that is on no post loses its nerve; the crews that never run fight on.
+    private void BreakBand(HostileBand band)
+    {
+        bool broke = false;
+        foreach (int id in band.Members)
+        {
+            if (Hostiles.TryGetValue(id, out HostileActor? member) && member.FollowsLeader)
+            {
+                member.LoseHeart();
+                broke = true;
+            }
+        }
+
+        if (broke && band.Members.Select(id => Hostiles.GetValueOrDefault(id)).FirstOrDefault(m => m is { Alive: true }) is { } runner)
+        {
+            BroadcastSound("hostilegrunt", runner.Zone, runner.Position);
+        }
     }
 
     private void TickScoutSchedule(float dt)

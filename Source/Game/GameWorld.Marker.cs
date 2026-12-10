@@ -30,7 +30,7 @@ public partial class GameWorld
         if (!DebugNoFade)
         {
             // Someone hiding is not shown, so what they hide in stays solid.
-            view.UpdateOcclusion(dt, Local.Position, marker.Shown && !Local.IsHiding ? current?.Anchor : null);
+            view.UpdateOcclusion(dt, Local.Position, marker.Shown && !Local.IsHiding ? current?.Anchor : null, visible.GetCenter().X);
         }
     }
 

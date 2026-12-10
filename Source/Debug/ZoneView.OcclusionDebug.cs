@@ -7,7 +7,7 @@ public sealed partial class ZoneView
     {
         covers.Clear();
         watched.Clear();
-        Gather(Entities, spot);
+        Gather(Entities, spot, spot.X);
         return string.Join("; ", watched.Where(w => Math.Abs(w.Foot.X - spot.X) < 90f && w.Foot.Y < spot.Y).Select(w => $"{w.Kind} {w.Foot} {w.Box}"));
     }
 
@@ -16,7 +16,7 @@ public sealed partial class ZoneView
     {
         covers.Clear();
         watched.Clear();
-        Gather(Entities, foot);
+        Gather(Entities, foot, foot.X);
         List<Cover> list = [.. covers.Where(c => c.Node.Position.DistanceTo(foot) >= 9f && (!solidOnly || !fades.TryGetValue(c.Node, out FadeState? fade) || fade.Factor > 0.8f))];
         return OcclusionRules.Covered(box, foot.Y, list, new bool[list.Count]);
     }

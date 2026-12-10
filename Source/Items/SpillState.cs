@@ -40,7 +40,7 @@ public sealed class SpillState
     public static Vector2 Spot(ZoneInfo zone, Vector2 feet, bool facingRight)
     {
         Vector2 ahead = feet + new Vector2(facingRight ? 12f : -12f, 2f);
-        return zone.CanStand(ahead) ? ahead : feet;
+        return zone.CanStandBody(ahead) ? ahead : feet;
     }
 
     /// <summary>Returns whether a player at a position can reach a bundle.</summary>

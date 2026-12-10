@@ -169,6 +169,13 @@ public static class FigureTellRules
             squash = Math.Max(squash, 1.02f);
         }
 
+        if (tells.HasFlag(FigureTell.Scenting))
+        {
+            // Nose up, whatever else slumps it.
+            lean = Math.Min(lean, -0.18f);
+            squash = Math.Max(squash, 1.02f);
+        }
+
         if (tells.HasFlag(FigureTell.Stunned))
         {
             shake = Math.Max(shake, 0.7f);

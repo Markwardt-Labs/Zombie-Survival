@@ -42,14 +42,14 @@ public sealed partial class ZoneView
     public float FadeAt(Vector2 foot)
         => fades.Where(f => IsInstanceValid(f.Key) && f.Key.Position.DistanceTo(foot) < 1f).Select(f => f.Value.Factor).DefaultIfEmpty(1f).Min();
 
-    /// <summary>Makes whatever tall prop hides a person, a zombie or the aimed target near the local player see-through, and brings the others back.</summary>
-    public void UpdateOcclusion(float dt, Vector2 center, ActionAnchor? aimed)
+    /// <summary>Makes whatever tall prop hides a person, a zombie or the aimed target in the picture see-through, and brings the others back. <paramref name="center"/> is the local player and <paramref name="lens"/> the middle of the picture, which differ at the ends of a zone.</summary>
+    public void UpdateOcclusion(float dt, Vector2 center, ActionAnchor? aimed, float? lens = null)
     {
         occlusionClock -= dt;
         if (occlusionClock <= 0f)
         {
             occlusionClock = occlusionInterval;
-            FindHiding(center, aimed);
+            FindHiding(center, aimed, lens ?? center.X);
         }
 
         if (fades.Count == 0)
@@ -104,7 +104,7 @@ public sealed partial class ZoneView
         occlusionClock = 0f;
     }
 
-    private void FindHiding(Vector2 center, ActionAnchor? aimed)
+    private void FindHiding(Vector2 center, ActionAnchor? aimed, float lens)
     {
         covers.Clear();
         watched.Clear();
@@ -114,7 +114,7 @@ public sealed partial class ZoneView
             watched.Add((OcclusionRules.Box(anchor.Foot, 18f, height), anchor.Foot, OcclusionRules.TargetShare, Watched.Aimed));
         }
 
-        Gather(Entities, center);
+        Gather(Entities, center, lens);
         foreach (FadeState fade in fades.Values)
         {
             fade.Hiding = false;
@@ -167,7 +167,7 @@ public sealed partial class ZoneView
         }
     }
 
-    private void Gather(Node parent, Vector2 center)
+    private void Gather(Node parent, Vector2 center, float lens)
     {
         foreach (Node child in parent.GetChildren())
         {
@@ -178,12 +178,12 @@ public sealed partial class ZoneView
 
             if (node.GetType() == typeof(Node2D) && node.YSortEnabled)
             {
-                Gather(node, center);
+                Gather(node, center, lens);
                 continue;
             }
 
             Vector2 at = node.Position;
-            if (Math.Abs(at.X - center.X) > OcclusionRules.Range)
+            if (Math.Abs(at.X - lens) > OcclusionRules.Range)
             {
                 continue;
             }
@@ -214,8 +214,10 @@ public sealed partial class ZoneView
     private static Rect2? FigureBoxOf(Node2D node)
         => node switch
         {
-            PlayerActor { IsHiding: false, Dead: false } or PartyActor or SurvivorActor or TraderActor or StrangerActor or CrewActor or SpecialActor or HostileActor or WardenActor or CampfireActor or DefenderActor or EncounterFigureNode or ContractEscortNode
+            PlayerActor { IsHiding: false, Dead: false } or PartyActor or SurvivorActor or TraderActor or StrangerActor or CrewActor or SpecialActor or HostileActor { Alive: true } or WardenActor or CampfireActor or DefenderActor or EncounterFigureNode or ContractEscortNode
                 => OcclusionRules.Box(node.Position, figureWidth, figureHeight),
+            // A body lies low and wide, whoever it was.
+            HostileActor { Alive: false } => OcclusionRules.Box(node.Position, 28f, 10f),
             // One lying in wait is not given away.
             ZombieActor { State: ZombieState.Dormant } => null,
             ZombieActor zombie => zombie.Alive ? OcclusionRules.Box(node.Position, figureWidth, figureHeight) : OcclusionRules.Box(node.Position, 28f, 10f),

@@ -129,4 +129,10 @@ public enum FigureTell : ulong
 
     /// <summary>Nails driven through the boots into the ground, with a few red drops: the figure heaves against them.</summary>
     Nailed = 1ul << 40,
+
+    /// <summary>A zombie that smells blood: its nose goes up and it snorts.</summary>
+    Scenting = 1ul << 41,
+
+    /// <summary>A prowler's eyes catch what light there is at night.</summary>
+    Eyeshine = 1ul << 42,
 }

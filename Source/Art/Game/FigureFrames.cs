@@ -20,4 +20,7 @@ public sealed class FigureFrames
     public required int HitFrame { get; init; }
 
     public required Vector2 Feet { get; init; }
+
+    /// <summary>Gets where the eye of a prowler sits in its frames; empty for every other figure.</summary>
+    public EyeTrack Eyes { get; init; } = EyeTrack.None;
 }

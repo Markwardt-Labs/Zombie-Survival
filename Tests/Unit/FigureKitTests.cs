@@ -58,7 +58,7 @@ public class FigureKitTests(Node testScene) : TestClass(testScene)
     [Test]
     public void TheKitTravelsInTheSnapshotButNotInTheSavedLook()
     {
-        FigureKit kit = FigureKit.Apron | FigureKit.Gloves | FigureKit.Kerchief;
+        FigureKit kit = FigureKit.Apron | FigureKit.Gloves | FigureKit.Kerchief | FigureKit.Battered;
         PlayerWire sent = new(1, 2, new Vector2(3f, 4f), true, AnimClip.Idle, 0, WeaponStyle.Machete, 0, 50f, 0, 0, (uint)kit);
         using MemoryStream stream = new();
         using BinaryWriter writer = new(stream);

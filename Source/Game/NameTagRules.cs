@@ -23,4 +23,8 @@ public static class NameTagRules
 
         return levels[index];
     }
+
+    /// <summary>Returns how far up a plate has to move so the action marker covers neither it nor the plates under it, or zero. The plate is where it sits in its row, the rows below it a step apart; every plate of a pile gets the same answer, so they stay apart.</summary>
+    public static float Raise(Rect2 plate, int row, float step, Rect2 marker)
+        => OverheadStack.Lift(new Rect2(plate.Position, plate.Size + new Vector2(0f, row * step)), marker);
 }

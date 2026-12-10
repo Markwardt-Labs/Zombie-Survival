@@ -77,7 +77,7 @@ public sealed partial class CorpseDressing : Node2D
 
         if (flies == null && Age >= CorpseRules.FlySeconds && kind != PoolKind.Ash && GetParent() is { } body)
         {
-            flies = new FlySwarm(shape) { Position = new Vector2(pool.Position.X, -9f) };
+            flies = new FlySwarm(shape) { Position = new Vector2(Position.X + pool.Position.X, -9f) };
             body.AddChild(flies);
         }
     }

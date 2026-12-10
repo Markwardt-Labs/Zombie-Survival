@@ -145,6 +145,10 @@ public static class FeralRules
     public static bool Thinned(int total, int alive)
         => total > 1 && alive < total && alive * 2 <= total;
 
+    /// <summary>Returns whether a death breaks a pack that still has dogs: it lost half of them (<see cref="Thinned"/>), or the one that died led it.</summary>
+    public static bool Breaks(int total, int alive, bool leaderDied)
+        => Thinned(total, alive) || (leaderDied && alive > 0);
+
     /// <summary>Returns the mood of a pack that is calm or warning, from how far the nearest person is (infinite for nobody) and how long it has been in its mood.</summary>
     public static PackMood Next(PackMood mood, float inMood, float distance, float notice)
     {

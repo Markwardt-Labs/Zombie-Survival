@@ -4,7 +4,7 @@ Packs of feral dogs that hold some streets. They are separate from the friendly 
 
 ## Where
 
-`FeralPlanner` picks packs from a random stream of its own per street, so nothing the city generates moves and old saves get the same packs. The starting street and the manor street never have one, and a city has at least two. The share of streets is highest in the Industrial Zone, the Waterfront and Old Town and lowest in the Suburbs and Downtown. A pack has two dogs in most districts and three in the Industrial Zone, the Waterfront, Old Town and the Military Reserve, plus one more at night (two in the Industrial Zone). One dog leads: heavier, scarred, with more health and a harder bite.
+`FeralPlanner` picks packs from a random stream of its own per street, so nothing the city generates moves and old saves get the same packs. The starting street and the manor street never have one, and a city has at least two. The share of streets is highest in the Industrial Zone, the Waterfront and Old Town and lowest in the Suburbs and Downtown. A pack has two dogs in most districts and three in the Industrial Zone, the Waterfront, Old Town and the Military Reserve, plus one more at night (two in the Industrial Zone). One dog leads: scarred, with a dark ragged mane off its neck and shoulders, more health and a harder bite.
 
 Each pack has a den on the pavement: a nest of torn blanket and gnawed bones with a dragged home backpack.
 
@@ -15,7 +15,7 @@ Each pack has a den on the pavement: a nest of torn blanket and gnawed bones wit
 - Hunting: they gallop in from both sides and snap. They are faster than a walk and slower than a sprint, and give up past 460 px from the den, when the quarry leaves the street or stays hidden. Their barking draws nearby zombies.
 - Driven off: a loud noise nearby (gunfire, a firecracker, a whistle, an alarm, igniting fuel) or an open flame near a dog (flare, molotov, burning fuel, campfire, fire patch) sends them running for a while. Silent weapons do not.
 - Fed: with a growling or charging dog near, E throws one item of dog food (`DogRules.Food`). The pack eats, then leaves people alone for a while.
-- Broken: a pack that loses half of the dogs that are out runs and does not hunt for a while. Killed dogs never come back.
+- Broken: a pack that loses its leader or half of the dogs that are out runs and does not hunt for a while. Killed dogs never come back.
 
 Dogs also bite zombies that come near, and zombies claw them back. Melee, shots, thrown weapons, burning ground and fuel and party members hurt them; a dog in burning fuel wears flames, jumps clear and will not walk back in. A companion dog barks at a pack that squares up and snaps at a feral beside it, and pets hide from one.
 

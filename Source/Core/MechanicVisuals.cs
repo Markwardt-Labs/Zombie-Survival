@@ -248,6 +248,11 @@ public static class MechanicVisuals
         list.Add(Vis(a, "zombie.guardian", "Guardians and hunted targets", "The elite that guards a source and the marked target of a hunt contract wear old chain over the shoulder and round the waist that drags a padlock, on every machine", 'A', "FigureTells,ZombieActor"));
         list.Add(Vis(a, "zombie.corpse", "Corpses", "The body lies for five minutes then disappears", 'A', "ZombieActor"));
         list.Add(Vis(a, "zombie.riot", "Riot shield", "Sparks where light hits glance off", 'A', "FxKind"));
+        list.Add(Vis(a, "zombie.hide", "Thick hide", "A light blow on a hive mother or revenant knocks off dull scraps instead of the sparks of steel and plate", 'A', "ZombieRules,BurstEffect"));
+        list.Add(Vis(a, "zombie.scent", "Smell of blood", "A zombie that smells a badly hurt player raises its nose and snorts, on every machine", 'A', "ZombieBehaviorRules,FigureTells"));
+        list.Add(Vis(a, "zombie.eyeshine", "Prowler night sight", "The eyes of a prowler catch the light at night, when it sees much farther", 'A', "ZombieActor,FigureTells"));
+        list.Add(Vis(a, "hostile.leader", "Band leader", "A fur collar, a spiked shoulder plate and a red rag mark the leader, who is far tougher; when the leader falls a band that holds no post runs", 'A', "HostileArt,FigureRenderer"));
+        list.Add(Vis(a, "feral.alpha", "Pack leader", "The leader of a dog pack carries a dark ragged mane; killing it sends the pack running", 'A', "FeralArt"));
         list.Add(Vis(a, "zombie.screamer", "Screamer", "A scare burst and a scream when it spots a player", 'A', "FxKind"));
         list.Add(Vis(a, "zombie.spitter", "Spitter acid", "A lobbed glob and a burning acid puddle", 'A', "HazardPatch"));
         list.Add(Vis(a, "zombie.bloater", "Bloater burst", "A green gas cloud on death", 'A', "HazardPatch"));

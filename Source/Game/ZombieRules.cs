@@ -68,6 +68,10 @@ public static class ZombieRules
     public static bool NeverTiresOfDoors(ZombieKind kind)
         => kind == ZombieKind.Sapper;
 
+    /// <summary>Returns what flies off a kind when its armor soaks up a light blow: sparks off steel and plate, dull scraps off one whose own hide is the armor.</summary>
+    public static FxKind Soaked(ZombieKind kind)
+        => kind is ZombieKind.HiveMother or ZombieKind.Revenant ? FxKind.Hide : FxKind.Spark;
+
     /// <summary>Returns whether a kind heals itself when left alone.</summary>
     public static bool Regenerates(ZombieKind kind)
         => kind is ZombieKind.Revenant or ZombieKind.Orderly;

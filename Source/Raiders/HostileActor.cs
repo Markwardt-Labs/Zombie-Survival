@@ -156,6 +156,7 @@ public sealed partial class HostileActor : Node2D
         sprite.Face(save.Right);
         sprite.Play(AnimClip.Die, true);
         sprite.Step(10f);
+        lying.Update(sprite, world.City.Zones[Zone], Position, 0f, true);
     }
 
     public override void _Process(double delta)
@@ -174,10 +175,13 @@ public sealed partial class HostileActor : Node2D
         if (State == HostileState.Dead)
         {
             Modulate = new Color(1f, 1f, 1f, IsPuppet ? puppetAlpha : CorpseAlpha);
+            lying.Update(sprite, world.City.Zones[Zone], Position, dt);
         }
     }
 
     private float puppetAlpha = 1f;
+
+    private readonly LyingBody lying = new();
 
     private bool reeling;
 
@@ -349,6 +353,22 @@ public sealed partial class HostileActor : Node2D
         SetState(HostileState.Dead);
         return true;
     }
+
+    /// <summary>Makes the hostile break and run, as the rest of a band does when its leader falls.</summary>
+    public void LoseHeart()
+    {
+        if (!Alive || State == HostileState.Flee)
+        {
+            return;
+        }
+
+        targetPeer = -1;
+        pendingBash = -1;
+        SetState(HostileState.Flee);
+    }
+
+    /// <summary>Gets whether a fallen leader would send this one running: it holds no post and its crew is one that ever runs.</summary>
+    public bool FollowsLeader => Alive && Kind != HostileKind.Leader && !Guarding && HostileGangs.FleeShare(Gang) > 0f;
 
     /// <summary>Makes the hostile go for a player.</summary>
     public void AssignTarget(int peer)

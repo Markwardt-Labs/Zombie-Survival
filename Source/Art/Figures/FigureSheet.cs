@@ -38,6 +38,9 @@ public sealed class FigureSheet
 
     public Texture2D[] Idle { get; }
 
+    /// <summary>Gets where the eye of a prowler sits in each frame of the idle, walk and attack, from the feet and facing right; empty for every other figure.</summary>
+    public EyeTrack Eyes { get; init; } = EyeTrack.None;
+
     public Texture2D[] Walk { get; }
 
     public Texture2D[] Attack { get; }
@@ -60,7 +63,7 @@ public sealed class FigureSheet
         return row;
     }
 
-    private static FigureBuffer Settled(FigureRenderer renderer, FigurePose pose, FigurePose? previous, bool exact)
+    private static FigureBuffer Settled(FigureRenderer renderer, FigurePose pose, FigurePose? previous, bool exact, Action<FigurePose>? stood = null)
     {
         FigureBuffer buffer = renderer.Render(pose, previous);
         for (int i = 0; i < 3; i++)
@@ -84,6 +87,7 @@ public sealed class FigureSheet
             buffer = renderer.Render(pose, previous);
         }
 
+        stood?.Invoke(pose);
         return buffer;
     }
 
@@ -96,11 +100,14 @@ public sealed class FigureSheet
     {
         FigureRenderer renderer = new(look, weapon, weaponLook);
         FigureWeapon held = look.Kind == FigureKind.Survivor ? weapon : FigureWeapon.None;
-        Image[] Frames(FigurePose[] poses, bool swoosh = false, int settle = -1)
+        // Only a prowler's eyes shine back at night, so only its sheet notes where they are.
+        bool shines = look.Mutation == ZombieRoster.MutationOf(ZombieKind.Prowler);
+        Image[] Frames(FigurePose[] poses, bool swoosh = false, int settle = -1, List<Vector2>? eyes = null)
         {
             WorkerPool.Art.Check();
             FigurePose[] laid = [.. poses.Select(p => p.WeaponPos == null ? Grounded(renderer, p, held, weaponLook) : p)];
-            return laid.Select((pose, i) => Settled(renderer, pose, swoosh && i is 2 or 3 or 4 ? laid[i - 1] : null, settle >= 0 && i >= settle).Flatten()).ToArray();
+            Action<FigurePose>? note = shines && eyes != null ? p => eyes.Add(renderer.EyeAt(p) - new Vector2(32f, 61f)) : null;
+            return laid.Select((pose, i) => Settled(renderer, pose, swoosh && i is 2 or 3 or 4 ? laid[i - 1] : null, settle >= 0 && i >= settle, note).Flatten()).ToArray();
         }
 
         // Bent knees reach lower than a flat sole. The frames of a kneel share one lift, found from the first, so each is painted once.
@@ -113,16 +120,20 @@ public sealed class FigureSheet
 
         FigurePose[] attack = FigureAnimator.Attack(look.Kind, held);
         bool survivor = look.Kind == FigureKind.Survivor;
-        Image[] idle = Frames(FigureAnimator.Idle(look.Kind, held, survivor ? ZombieCarriage.Plain : look.Carriage));
-        Image[] walk = Frames(FigureAnimator.Walk(look.Kind, held, survivor ? ZombieCarriage.Plain : look.Carriage));
+        List<Vector2> standing = [];
+        List<Vector2> striding = [];
+        List<Vector2> striking = [];
+        Image[] idle = Frames(FigureAnimator.Idle(look.Kind, held, survivor ? ZombieCarriage.Plain : look.Carriage), eyes: standing);
+        Image[] walk = Frames(FigureAnimator.Walk(look.Kind, held, survivor ? ZombieCarriage.Plain : look.Carriage), eyes: striding);
         return new Painted(
             idle,
             walk,
-            Frames(attack, true),
+            Frames(attack, true, eyes: striking),
             Frames(FigureAnimator.Hurt(look.Kind, held)),
             Frames(FigureAnimator.Die(look.Kind, held, survivor ? ZombieFall.Pitch : look.Fall), false, 4),
             survivor ? Frames(FigureAnimator.Sprint(look.Kind, held)) : walk,
-            survivor ? Frames(FigureAnimator.Search(look.Kind, held)) : look.Kind == FigureKind.Crawler ? idle : Kneeling(FigureAnimator.Feed(look.Kind)));
+            survivor ? Frames(FigureAnimator.Search(look.Kind, held)) : look.Kind == FigureKind.Crawler ? idle : Kneeling(FigureAnimator.Feed(look.Kind)))
+        { Eyes = new EyeTrack([.. standing], [.. striding], [.. striking]) };
     }
 
     /// <summary>Paints the calm idle poses of a survivor, indexed by <see cref="NpcIdlePose"/>; the none and pace entries are empty. It can run on a worker thread.</summary>
@@ -239,6 +250,9 @@ public sealed class FigureSheet
     /// <summary>The frames of a sheet as images, before they are uploaded as textures.</summary>
     public sealed class Painted(Image[] idle, Image[] walk, Image[] attack, Image[] hurt, Image[] die, Image[] sprint, Image[] search)
     {
+        /// <summary>Gets where the eyes of a prowler sit (see <see cref="FigureSheet.Eyes"/>).</summary>
+        public EyeTrack Eyes { get; init; } = EyeTrack.None;
+
         /// <summary>Gets every frame image of every animation, in order.</summary>
         public IEnumerable<Image> Frames => new[] { idle, walk, attack, hurt, die, sprint, search }.SelectMany(frames => frames);
 
@@ -265,7 +279,7 @@ public sealed class FigureSheet
                 return textures;
             }
 
-            return new FigureSheet(Feet - box.Position, Textures(idle), Textures(walk), Textures(attack), Textures(hurt), Textures(die), Textures(sprint), Textures(search));
+            return new FigureSheet(Feet - box.Position, Textures(idle), Textures(walk), Textures(attack), Textures(hurt), Textures(die), Textures(sprint), Textures(search)) { Eyes = Eyes };
         }
     }
 }

@@ -8,7 +8,7 @@ public sealed partial class ZombieActor
 
     private DarkEyes? eyes;
 
-    /// <summary>Gets the tells the host sends with the snapshot: the stage of doubt in two bits, then a noise it follows, a grip on it, a wound too deep to heal, a cry in the throat and caltrop spikes in the feet, and above them the alert stage.</summary>
+    /// <summary>Gets the tells the host sends with the snapshot: the stage of doubt in two bits, then a noise it follows, a grip on it, a wound too deep to heal, a cry in the throat and caltrop spikes in the feet, above them the alert stage, and at the top an open cut, being caught underfoot and the smell of blood.</summary>
     public ushort TellBits
     {
         get
@@ -24,6 +24,7 @@ public sealed partial class ZombieActor
             bits |= screaming && State == ZombieState.Attack ? 64 : 0;
             bits |= ZombieAlertRules.Pack(alertStage);
             bits |= OpenCut ? 1024 : 0;
+            bits |= scentLeft > 0f ? 4096 : 0;
             return (ushort)bits;
         }
     }
@@ -55,6 +56,8 @@ public sealed partial class ZombieActor
             shown |= (bits & 2048) != 0 ? FigureTell.Sunk : FigureTell.None;
             shown |= Swimming ? FigureTell.Wading : FigureTell.None;
             shown |= HordeLeader ? FigureTell.Leader : FigureTell.None;
+            shown |= (bits & 4096) != 0 ? FigureTell.Scenting : FigureTell.None;
+            shown |= Kind == ZombieKind.Prowler && world.IsNightNow ? FigureTell.Eyeshine : FigureTell.None;
             shown |= BossTells();
             return shown;
         }
@@ -105,6 +108,7 @@ public sealed partial class ZombieActor
         }
 
         tells.Heft = ZombieTellRules.HeftNow(Kind, BlowStage);
+        tells.Eye = sprite.EyeSpot;
         tells.Set(shown);
         UpdateSetPieces();
         sprite.SetPosture(ActingPosture(AlertPosture(FigureTellRules.Posture(shown))));

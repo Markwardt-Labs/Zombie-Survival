@@ -112,6 +112,13 @@ public static class ZombieBehaviorRules
         return share >= ScentBelow ? 1f : 1f + (ScentMost * (1f - (share / ScentBelow)));
     }
 
+    /// <summary>The seconds a zombie goes on sniffing after it caught the smell of a badly hurt player.</summary>
+    public static readonly float SniffSeconds = 1.6f;
+
+    /// <summary>Returns whether a zombie smells a player: hurt enough to carry (<see cref="WoundScent"/>) and no further than just past its notice.</summary>
+    public static bool Smells(float health, float maxHealth, float distance, float range)
+        => WoundScent(health, maxHealth) > 1f && distance <= range * ZombieAlertRules.EdgeBand;
+
     /// <summary>Returns whether a door that was hammered may call the dead again, given the seconds since it last did.</summary>
     public static bool MayCall(float sinceLastCall)
         => sinceLastCall >= BashAlertCooldown;

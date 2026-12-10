@@ -222,7 +222,7 @@ public partial class GameWorld
             {
                 ZombieActor zombie = zombies[hit.Id];
                 bool killed = zombie.TakeHit(dealt, impulse, attacker);
-                BroadcastFx(zone, zombie.Position + new Vector2(-facing * 4f, -22f), zombie.Stats.Armor > 0f && dealt / Math.Max(1, hit.Pellets) < ZombieStats.HeavyHit ? FxKind.Spark : HitSprayRules.Shot(facing > 0f));
+                BroadcastFx(zone, zombie.Position + new Vector2(-facing * 4f, -22f), zombie.Stats.Armor > 0f && dealt / Math.Max(1, hit.Pellets) < ZombieStats.HeavyHit ? ZombieRules.Soaked(zombie.Kind) : HitSprayRules.Shot(facing > 0f));
                 if (killed)
                 {
                     OnZombieKilled(zombie);

@@ -62,6 +62,8 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
 
     private float retreat;
 
+    private float scentLeft;
+
     private float bashClock;
 
     private float sinceBash;
@@ -273,6 +275,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
     {
         stateTime += dt;
         sinceDamage += dt;
+        scentLeft = Math.Max(0f, scentLeft - dt);
         TickGadgetState(dt);
         if (ZombieRules.Regenerates(Kind) && !crippled && Alive)
         {
@@ -751,6 +754,10 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
                 if (already)
                 {
                     range *= 1.7f;
+                }
+                else if (ZombieBehaviorRules.Smells(player.Health, PlayerActor.MaxHealth, distance, range))
+                {
+                    scentLeft = ZombieBehaviorRules.SniffSeconds;
                 }
 
                 if (player.PeerId == giveUpPeer && giveUpTimer > 0f)

@@ -528,7 +528,7 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
                 }
             }
 
-            if (near != null)
+            if (near != null && !idle.AtWork)
             {
                 sprite.Face(near.Position.X >= Position.X);
             }

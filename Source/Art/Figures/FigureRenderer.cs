@@ -219,6 +219,13 @@ internal sealed partial class FigureRenderer
         return new FigureLayout(hip, shoulder, chest, head, kneeN, ankleN, kneeF, ankleF, elbowN, handN, elbowF, handF, handN, p.WeaponAngle);
     }
 
+    /// <summary>Returns where the glint of the near eye sits in a pose, in the 64 pixel body cell.</summary>
+    public Vector2 EyeAt(FigurePose pose)
+    {
+        float hs = spec.HeadRx / 4.5f;
+        return Layout(pose).Head + new Vector2(2.1f * hs, -0.1f * hs).Rotated(HeadTiltOf(pose)) + new Vector2(0.4f, 0.4f);
+    }
+
     public FigureBuffer Render(FigurePose pose, FigurePose? previous = null)
     {
         FigureBuffer b = new(64, 64, FigureSheet.SideMargin, FigureSheet.TopMargin) { Skin = zombie ? null : skin };
@@ -252,6 +259,7 @@ internal sealed partial class FigureRenderer
         DrawMutationBody(b, l);
         DrawBossBody(b, l);
         DrawRelicBody(b, l);
+        DrawChiefCollar(b, l);
         DrawHead(b, pose, l);
         DrawMutationHead(b, pose, l);
         DrawBossHead(b, pose, l);
@@ -275,6 +283,8 @@ internal sealed partial class FigureRenderer
             DrawKitArm(b, l);
             DrawBatteredVest(b, l);
         }
+
+        DrawChiefPlate(b, l);
 
         DrawMutationArms(b, l);
         DrawBossArms(b, l);

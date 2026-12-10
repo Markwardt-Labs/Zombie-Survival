@@ -62,4 +62,7 @@ public enum FxKind : byte
 
     /// <summary>Dust and grit squeezed up from loose boards and tiles; local only, never sent to peers.</summary>
     Grit = 53,
+
+    /// <summary>A few dull leathery scraps off a thick hide that took a light blow without giving.</summary>
+    Hide = 54,
 }

@@ -409,6 +409,7 @@ public static class ArtLibrary
             Search = sheet.Search,
             HitFrame = FigureSheet.AttackHitFrame,
             Feet = sheet.Anchor,
+            Eyes = sheet.Eyes,
         };
 
     private static (string Key, Func<PixelCanvas> Paint) PropArt(PropDef def, int seed)

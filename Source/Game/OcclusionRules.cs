@@ -28,8 +28,8 @@ public static class OcclusionRules
     /// <summary>The opacity change per second.</summary>
     public static readonly float Rate = 3.5f;
 
-    /// <summary>How far from the local player, side to side, props are checked.</summary>
-    public static readonly float Range = 240f;
+    /// <summary>How far from the middle of the picture, side to side, props are checked: past both of its edges, so nobody seen on screen stays hidden behind something solid.</summary>
+    public static readonly float Range = (CameraRules.ViewSize.X / 2f) + 60f;
 
     /// <summary>The share of a piece standing in a room that has to be behind others for it to count as tucked away.</summary>
     public static readonly float TuckedShare = 0.8f;

@@ -23,6 +23,8 @@ public sealed partial class ReturneeActor : Node2D
 
     private float paceTime;
 
+    private WorkStand? stand;
+
     /// <summary>Creates the person of a building at their spot on the pavement.</summary>
     public ReturneeActor(GameWorld world, int zone, int building, Vector2 position)
     {
@@ -80,6 +82,7 @@ public sealed partial class ReturneeActor : Node2D
             {
                 shown = pose;
                 sprite.SetPose(null);
+                KeepStand(pose);
             }
 
             paceTime += dt;
@@ -104,6 +107,19 @@ public sealed partial class ReturneeActor : Node2D
             shownIn = sprite.DressedFor;
             Position = new Vector2(postX, Position.Y);
             sprite.SetPose(frames, NpcIdleRules.Rate(pose));
+            KeepStand(pose);
+        }
+    }
+
+    // Whoever hammers or stirs on the pavement has brought an anvil or a pot out, and takes it in again afterwards.
+    private void KeepStand(NpcIdlePose pose)
+    {
+        stand?.QueueFree();
+        stand = null;
+        if (WorkStand.Needs(pose))
+        {
+            stand = new WorkStand(pose, sprite.FacingRight);
+            AddChild(stand);
         }
     }
 }

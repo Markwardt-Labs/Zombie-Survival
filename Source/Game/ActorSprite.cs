@@ -63,6 +63,19 @@ public sealed partial class ActorSprite : Node2D
     /// <summary>Gets or sets how long an attack clip takes in seconds.</summary>
     public float AttackDuration { get; set; } = 0.5f;
 
+    /// <summary>Returns how far to the left and right of its origin the figure reaches once it lies dead, or null while its sheet is not painted yet.</summary>
+    public (float Left, float Right)? LyingSpan()
+    {
+        if (frames == null || frames.Die.Length == 0)
+        {
+            return null;
+        }
+
+        (float left, float span, float _, float _) = WoundArt.BodyOfFrame(frames.Die[^1]);
+        float from = left - frames.Feet.X;
+        return FacingRight ? (from, from + span) : (-(from + span), -from);
+    }
+
     /// <summary>Gets whether the figure faces right.</summary>
     public bool FacingRight { get; private set; } = true;
 

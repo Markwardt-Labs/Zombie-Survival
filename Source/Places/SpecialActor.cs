@@ -110,7 +110,7 @@ public sealed partial class SpecialActor : Node2D, IPostedFigure
         if (checkTimer <= 0f)
         {
             checkTimer = 0.35f;
-            if (world.Local.Zone == Plan.Zone && world.Local.Position.DistanceTo(Position) < 200f && idle.Current != NpcIdlePose.Lean && !idle.Strolling)
+            if (world.Local.Zone == Plan.Zone && world.Local.Position.DistanceTo(Position) < 200f && idle.Current != NpcIdlePose.Lean && !idle.AtWork && !idle.Strolling)
             {
                 sprite.Face(world.Local.Position.X >= Position.X);
             }

@@ -92,7 +92,7 @@ public sealed partial class TraderActor : Node2D, IPostedFigure
         if (checkTimer <= 0f)
         {
             checkTimer = 0.4f;
-            if (world.Local.Zone == Visit.Zone && world.Local.Position.DistanceTo(Position) < 160f && idle.Current != NpcIdlePose.Lean && !idle.Strolling)
+            if (world.Local.Zone == Visit.Zone && world.Local.Position.DistanceTo(Position) < 160f && idle.Current != NpcIdlePose.Lean && !idle.AtWork && !idle.Strolling)
             {
                 sprite.Face(world.Local.Position.X >= Position.X);
             }

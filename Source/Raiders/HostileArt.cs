@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Draws the enemy survivors with the ordinary character figure art in their own gear: a dark jacket, maroon trousers and a maroon beanie, and for a leader a dark red jacket and cap.</summary>
+/// <summary>Draws the enemy survivors with the ordinary character figure art in their own gear: a dark jacket, maroon trousers and a maroon beanie, and for a leader a dark red jacket and cap under a fur collar and a spiked shoulder plate.</summary>
 public static class HostileArt
 {
     /// <summary>The number of different faces and builds.</summary>
@@ -16,7 +16,7 @@ public static class HostileArt
         HostileGang gang = HostileGangs.Of(variant);
         int plain = HostileGangs.Plain(variant);
         FigureLook look = Worn(district is { } d ? Gear(Styled(Look(kind, plain), d, kind), d, kind, plain) : Plain(kind, plain), kind, worn);
-        return gang == HostileGang.None ? look : Dressed(look, gang, kind);
+        return (gang == HostileGang.None ? look : Dressed(look, gang, kind)) with { Chief = kind == HostileKind.Leader };
     }
 
     // The gear of a gang goes over the look of the district: the same faces and builds, a different crew by its vest, hat and mask.

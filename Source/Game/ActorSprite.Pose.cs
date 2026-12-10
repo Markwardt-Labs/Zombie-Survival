@@ -51,6 +51,9 @@ public sealed partial class ActorSprite
         }
     }
 
+    /// <summary>Gets where the eye of a prowler is in the frame now shown, from the feet and facing right, or zero when none shows.</summary>
+    public Vector2 EyeSpot => frames?.Eyes.At(Clip, Frame) ?? Vector2.Zero;
+
     /// <summary>Sets the posture the figure moves toward: squashed for a crouch, leaning for a slump, shaking for a shiver. It eases in over a fraction of a second.</summary>
     public void SetPosture(FigurePosture value)
     {

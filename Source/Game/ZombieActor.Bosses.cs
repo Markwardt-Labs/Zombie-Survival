@@ -329,6 +329,7 @@ public sealed partial class ZombieActor
         ShowWounds();
         PlayDeath();
         sprite.Step(settleSeconds);
+        lying.Update(sprite, world.City.Zones[Zone], Position, 0f, true);
     }
 
     private void PlayDeath()
@@ -373,8 +374,13 @@ public sealed partial class ZombieActor
             Remains.Advance(lainBefore);
         }
 
+        // The pool and what fell go along with the body as it is moved off a wall.
+        lying.Update(sprite, world.City.Zones[Zone], Position, dt, lainBefore > 0f);
+        Remains.Position = new Vector2(lying.Shown, 0f);
         Remains.Advance(dt);
     }
+
+    private readonly LyingBody lying = new();
 
     // The buried gnawer shows as a heap of rubble with a claw in it until it bursts out; the nest of a hive mother lies under her.
     private void UpdateSetPieces()

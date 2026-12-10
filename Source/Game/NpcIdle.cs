@@ -36,6 +36,13 @@ public sealed class NpcIdle
 
     private PointLight2D? glow;
 
+    // The pose of their trade that is done on something, so the piece stays at the post between the spells of work.
+    private readonly NpcIdlePose trade;
+
+    private readonly bool standRight;
+
+    private WorkStand? stand;
+
     /// <summary>Creates the idle of one person; the bed and the wall beside the post are found in the room of the zone.</summary>
     public NpcIdle(GameWorld world, ActorSprite sprite, SurvivorLook look, int key, int zone, Vector2 post, NpcIdleContext context)
     {
@@ -59,7 +66,14 @@ public sealed class NpcIdle
         }
 
         this.context = context with { Bed = context.Indoors && bed != null, Wall = context.Indoors && wall != 0, Seat = seat != null };
+        trade = WorkStand.Needs(context.Habit) ? context.Habit : context.Craft ? NpcIdlePose.Hammer : context.Cook ? NpcIdlePose.Stir : NpcIdlePose.None;
+        bool freeRight = info.CanStandBody(post + new Vector2(WorkStand.Offset(trade), 0f), true);
+        bool freeLeft = info.CanStandBody(post - new Vector2(WorkStand.Offset(trade), 0f), true);
+        standRight = freeRight == freeLeft ? key % 2 == 0 : freeRight;
     }
+
+    /// <summary>Gets whether the figure faces the piece it works at, so nothing should turn it away.</summary>
+    public bool AtWork => WorkStand.Needs(Current);
 
     /// <summary>Returns the bed a person at a post lies on: the nearest one of the same section of the room, so a sleeper never lies in a section behind a wall.</summary>
     public static (Vector2 Foot, string Id)? BedIn(ZoneInfo info, Vector2 post)
@@ -80,6 +94,7 @@ public sealed class NpcIdle
     /// <summary>Runs one frame; busy means the person does something of their own (a work clip, a fight, a talk) and idles by no pose.</summary>
     public void Update(float dt, bool busy)
     {
+        KeepStand();
         if (busy)
         {
             // Whatever has the figure now places it itself.
@@ -135,6 +150,28 @@ public sealed class NpcIdle
             {
                 sprite.Face(wall < 0);
             }
+            else if (AtWork)
+            {
+                sprite.Face(standRight);
+            }
+        }
+    }
+
+    // The anvil or pot of the trade stands at the post, or whatever the pose held now is done on.
+    private void KeepStand()
+    {
+        NpcIdlePose wanted = WorkStand.Needs(Current) ? Current : trade;
+        if (stand?.Pose == wanted || (stand == null && wanted == NpcIdlePose.None))
+        {
+            return;
+        }
+
+        stand?.QueueFree();
+        stand = null;
+        if (wanted != NpcIdlePose.None && sprite.GetParent() is { } holder)
+        {
+            stand = new WorkStand(wanted, standRight);
+            holder.AddChild(stand);
         }
     }
 

@@ -807,7 +807,7 @@ public partial class GameWorld
         bool night = IsNightNow;
         List<FeralDog> outNow = pack.Dogs.Where(d => night || !d.NightOnly || feralActors.ContainsKey(d.Id)).ToList();
         int alive = outNow.Count(d => !Ferals.IsDead(d.Id));
-        if (FeralRules.Thinned(outNow.Count, alive))
+        if (FeralRules.Breaks(outNow.Count, alive, dog.Dog.Alpha))
         {
             List<FeralActor> rest = LivingFerals(pack.Zone).ToList();
             Scare(state, rest, GetPlayer(attacker)?.Position ?? dog.Position, FeralRules.NoiseSeconds);

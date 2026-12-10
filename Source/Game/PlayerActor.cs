@@ -250,7 +250,16 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         nameTag.Modulate = ActionMarkerLayout.Counter(world.Lighting.Ambient);
         // An umbrella held up lifts the plate clear of its canopy.
         float raise = !Dead && tells.Active.HasFlag(FigureTell.Umbrella) ? umbrellaRaise : 0f;
-        nameTag.Position = new Vector2(0f, (Dead ? nameTagDeadHeight : nameTagHeight) - raise - (NameTagRow() * (nameTag.Texture.GetHeight() + 1f)));
+        int row = NameTagRow();
+        Vector2 size = nameTag.Texture.GetSize();
+        float step = size.Y + 1f;
+        nameTag.Position = new Vector2(0f, (Dead ? nameTagDeadHeight : nameTagHeight) - raise - (row * step));
+
+        // The marker keeps its place, so a plate under it goes above it.
+        if (GetTree().GetFirstNodeInGroup(ActionMarker.GroupName) is ActionMarker { Visible: true } marker)
+        {
+            nameTag.Position -= new Vector2(0f, NameTagRules.Raise(new Rect2(GlobalPosition + nameTag.Position - (size / 2f), size), row, step, marker.Bounds));
+        }
     }
 
     // Players who stand together stack their plates, in the order of their peer ids, so every name can be read.

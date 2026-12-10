@@ -75,6 +75,11 @@ public static class FeralArt
         DogPose pose = poses[frame % poses.Length];
         PixelCanvas c = DogArt.Paint(dog.Breed, pose, dog.Coat, dog.Trait);
         Ruin(c, dog);
+        if (dog.Alpha)
+        {
+            Mane(c);
+        }
+
         if (state == FeralState.Dead)
         {
             PixelCanvas laid = new(DogArt.Width, DogArt.Height);
@@ -169,6 +174,57 @@ public static class FeralArt
             {
                 Spot(c, 13 + i, 14 + (i / 2) + (dog.Id % 2), StreetPalette.Hex(0xd8b0a0));
             }
+        }
+    }
+
+    // The leader's ruff: a grizzled hump of long fur over the neck and shoulders, rounder and far bigger than the thin hackles any growling dog raises, with a red collar left from its tame days. It follows the top of whatever the pose put in those columns.
+    private static void Mane(PixelCanvas c)
+    {
+        Color fur = StreetPalette.Hex(0x2a201d);
+        Color grey = StreetPalette.Hex(0xb4a89a);
+        Color collar = StreetPalette.Hex(0xc4251c);
+        Color lit = StreetPalette.Hex(0x4a3a32);
+        int[] tall = [1, 2, 4, 4, 6, 5, 7, 6, 7, 5, 4, 2];
+        for (int i = 0; i < tall.Length; i++)
+        {
+            int x = 16 + i;
+            int top = 0;
+            while (top < c.Height && c.Get(x, top).A < 0.5f)
+            {
+                top++;
+            }
+
+            if (top >= c.Height)
+            {
+                continue;
+            }
+
+            for (int y = top + 1; y < top + 5; y++)
+            {
+                Spot(c, x, y, fur);
+            }
+
+            int highest = Math.Max(1, top - tall[i]);
+            for (int y = highest; y <= top; y++)
+            {
+                bool tip = y <= highest + 1 && i % 3 != 1;
+                bool strand = ((x * 3) + y) % 5 == 0;
+                c.Put(x, y, tip ? grey : strand ? lit : fur);
+            }
+
+            c.Put(x, highest - 1, StreetPalette.OutlineWarm);
+        }
+
+        int neck = 0;
+        while (neck < c.Height && c.Get(28, neck).A < 0.5f)
+        {
+            neck++;
+        }
+
+        for (int i = 0; i < 6; i++)
+        {
+            Spot(c, 25 + (i / 2), neck + 6 + i, collar);
+            Spot(c, 26 + (i / 2), neck + 6 + i, collar.Darkened(0.35f));
         }
     }
 

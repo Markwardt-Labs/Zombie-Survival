@@ -37,11 +37,13 @@ public sealed partial class FigureTells : Node2D
 
     private readonly Random random;
 
-    private readonly float[] timers = new float[24];
+    private readonly float[] timers = new float[26];
 
     private FigureTell tells;
 
     private float clock;
+
+    private DrawLayer? shine;
 
     private float eyesLeft;
 
@@ -64,6 +66,9 @@ public sealed partial class FigureTells : Node2D
 
     /// <summary>Gets or sets the side the figure faces: 1 for right, -1 for left.</summary>
     public float Facing { get; set; } = 1f;
+
+    /// <summary>Gets or sets where the eye sits for <see cref="FigureTell.Eyeshine"/>, from the feet and facing right.</summary>
+    public Vector2 Eye { get; set; }
 
     /// <summary>Gets or sets what the figure lifts while a blow is gathered (<see cref="FigureTell.Winding"/>).</summary>
     public Heft Heft { get; set; }
@@ -100,6 +105,7 @@ public sealed partial class FigureTells : Node2D
         }
 
         tells = value;
+        UpdateShine();
         Wake();
     }
 
@@ -205,11 +211,41 @@ public sealed partial class FigureTells : Node2D
         }
 
         Spawn(dt);
+        UpdateShine();
         QueueRedraw();
         if (tells == FigureTell.None && !chained && particles.Count == 0 && eyesLeft <= 0f)
         {
             SetProcess(false);
         }
+    }
+
+    // Eyes that shine back are drawn on a layer the dark leaves alone, or the night would swallow them.
+    private void UpdateShine()
+    {
+        bool on = tells.HasFlag(FigureTell.Eyeshine);
+        if (!on && shine == null)
+        {
+            return;
+        }
+
+        if (shine == null)
+        {
+            shine = new DrawLayer(PaintShine, 0) { Material = new CanvasItemMaterial { LightMode = CanvasItemMaterial.LightModeEnum.Unshaded } };
+            AddChild(shine);
+        }
+
+        // Two points that blink now and then, never while the red flare of noticing someone is on.
+        shine.Visible = on && Eye != Vector2.Zero && eyesLeft <= 0f && (clock + timers[25]) % 3.4f < 3.22f;
+        shine.QueueRedraw();
+    }
+
+    // The far eye is half hidden by the head.
+    private void PaintShine(DrawLayer layer)
+    {
+        float column = MathF.Floor(Eye.X);
+        Vector2 at = new(Facing < 0f ? -column - 1f : column, MathF.Floor(Eye.Y));
+        layer.DrawRect(new Rect2(at, new Vector2(1f, 2f)), new Color(0.82f, 1f, 0.5f));
+        layer.DrawRect(new Rect2(at + new Vector2(Facing * 2f, 0f), new Vector2(1f, 1f)), new Color(0.6f, 0.9f, 0.35f, 0.85f));
     }
 
     private bool Every(int slot, float dt, float interval)
@@ -298,6 +334,18 @@ public sealed partial class FigureTells : Node2D
         {
             // A wisp off the open neck of the thermos.
             Emit(new Vector2((-Facing * 8f) - 1f, (-h * 0.4f) - 6f), new Vector2(-Facing * 2f, -9f), 1f, new Color(0.95f, 0.96f, 1f, 0.7f), 5, 0, 2);
+        }
+
+        if (tells.HasFlag(FigureTell.Scenting) && Every(24, dt, 0.42f))
+        {
+            // Two short snorts out of the raised nose: thin streaks of breath, as flat as a nostril blows them.
+            Vector2 nose = mouth + new Vector2(Facing * 6f, -4f);
+            for (int i = 0; i < 2; i++)
+            {
+                Vector2 from = nose + new Vector2(Facing < 0f ? -3f : 0f, i * 3f);
+                Emit(from, new Vector2(Facing * (20f - (i * 5f)), 3f + (i * 6f)), 0.45f, new Color(0.9f, 0.93f, 0.97f, 0.9f), 4, 0, 4);
+                Emit(from + new Vector2(-Facing * 3f, 1f), new Vector2(Facing * (14f - (i * 4f)), 3f + (i * 6f)), 0.4f, new Color(0.62f, 0.66f, 0.74f, 0.8f), 4, 0, 3);
+            }
         }
 
         if (tells.HasFlag(FigureTell.Pricked) && Every(19, dt, 0.28f))
@@ -674,7 +722,7 @@ public sealed partial class FigureTells : Node2D
         if (eyesLeft > 0f)
         {
             float glow = Math.Clamp(eyesLeft / 0.4f, 0f, 1f);
-            Vector2 eye = new(MathF.Round((flip * 3f) - 1f), MathF.Round(-h + 7f));
+            Vector2 eye = Eye == Vector2.Zero ? new(MathF.Round((flip * 3f) - 1f), MathF.Round(-h + 7f)) : new(MathF.Floor(Eye.X * flip) - 2f, MathF.Floor(Eye.Y));
             DrawRect(new Rect2(eye + new Vector2(-1f, -1f), new Vector2(7f, 4f)), new Color(1f, 0.1f, 0.05f, 0.22f * glow));
             DrawRect(new Rect2(eye, new Vector2(2f, 2f)), new Color(1f, 0.15f, 0.1f, glow));
             DrawRect(new Rect2(eye + new Vector2(4f, 0f), new Vector2(2f, 2f)), new Color(1f, 0.15f, 0.1f, glow));

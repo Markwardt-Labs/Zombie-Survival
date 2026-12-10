@@ -35,7 +35,7 @@ The HUD shows one tracker line for the first taken job, and the Journal has a Jo
 
 `-- --auto=contracts` builds a base with a board and screenshots the panel, tracker and a hand in.
 
-Each kind of job that sends the player to a spot has its own thing standing there (`ContractMarkers.LookOf`, painted by `ContractSiteArt`): a flag (survey), spyglass (scout), beat post with a lantern (patrol), chalked board (canvass), cold cook pot (kitchen canvass), duffel (recover), dug slab and spade (cache), roped tarp (reclaim), crate of jars (pantry), sandbag nest (hold), stool and binoculars (stakeout), candles round a picture (vigil) and crate seat with a thermos (quiet watch). The three waiting looks show the progress (tins, lit candles, mugs). The picture steps sideways from a tree or other tall prop that would hide it (`ContractMarkers.ClearShift`); the spot and its reach do not move.
+Each kind of job that sends the player to a spot has its own thing standing there (`ContractMarkers.LookOf`, painted by `ContractSiteArt`): a flag (survey), spyglass (scout), beat post with a lantern (patrol), chalked board (canvass), cold cook pot (kitchen canvass), duffel (recover), dug slab and spade (cache), roped tarp (reclaim), crate of jars (pantry), sandbag nest (hold), stool and binoculars (stakeout), candles round a picture (vigil) and crate seat with a thermos (quiet watch). The three waiting looks show the progress (tins, lit candles, mugs). The picture steps sideways from a tree, forage plant, rain barrel or other tall prop that would hide it (`ContractMarkers.ClearShift`); the spot and its reach do not move.
 
 ## Fourth wave
 

@@ -104,6 +104,9 @@ public static class ItemValues
         ["poultice"] = 8,
         ["tonic"] = 9,
         ["dogbiscuit"] = 2,
+        ["signalmirror"] = 12,
+        ["pocketwatch"] = 10,
+        ["silverspoon"] = 8,
     };
 
     /// <summary>Returns the value of an item: a few set by hand, the rest from its kind and how rare it is (small stacks are rare).</summary>

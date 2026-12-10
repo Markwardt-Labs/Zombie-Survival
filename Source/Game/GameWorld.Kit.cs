@@ -24,7 +24,11 @@ public partial class GameWorld
 
     /// <summary>Returns what the local player's figure wears for its numbers: the gear of the bag, the marks of the skills and of the researched serum.</summary>
     internal FigureKit LocalKit()
-        => FigureKitRules.Gear(Local.Bag.CountOf, eventKind == WorldEventKind.ColdSnap && City.Zones[Local.Zone].IsOutdoors) | FigureKitRules.Skills(Skills.Level) | FigureKitRules.Serum(Campaign.Powers.Count);
+        => FigureKitRules.Gear(Local.Bag.CountOf, eventKind == WorldEventKind.ColdSnap && City.Zones[Local.Zone].IsOutdoors) | FigureKitRules.Skills(Skills.Level) | FigureKitRules.Serum(Campaign.Powers.Count) | LampKit();
+
+    // The strong lamp shows, and throws its wider light, while it is the one the flashlight key works.
+    private FigureKit LampKit()
+        => FlashlightSlot() is int slot and >= 0 && Local.Bag.Slots[slot]!.Id == GearRules.TacticalLamp ? FigureKit.TacLamp : FigureKit.None;
 
     /// <summary>Returns how a recruit looks while with the base or a party, see <see cref="FigureKitRules.AtWork"/>.</summary>
     internal SurvivorLook WorkLook(SurvivorMember member)

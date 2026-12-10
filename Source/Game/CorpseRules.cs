@@ -65,6 +65,19 @@ public static class CorpseRules
     /// <summary>The seconds after which what spread under a body has dried.</summary>
     public static readonly float DrySeconds = 60f;
 
+    /// <summary>The most bodies a save keeps.</summary>
+    public static readonly int KeptCorpses = 40;
+
+    /// <summary>How near along a zone a player must be for a body to be kept before fresher ones elsewhere.</summary>
+    public static readonly float KeptNear = 900f;
+
+    /// <summary>The seconds of life a body needs left to be worth keeping.</summary>
+    public static readonly float KeptMargin = 10f;
+
+    /// <summary>Returns the bodies a save keeps: those near a player first, then the freshest, at most <see cref="KeptCorpses"/>.</summary>
+    public static List<CorpseSave> Keep(IEnumerable<(CorpseSave Corpse, bool Near)> bodies)
+        => [.. bodies.Where(b => b.Corpse.Age < ZombieActor.CorpseLifetime - KeptMargin).OrderByDescending(b => b.Near).ThenBy(b => b.Corpse.Age).Take(KeptCorpses).Select(b => b.Corpse)];
+
     /// <summary>Returns how long a body has lain as one of four steps, for a machine that first sees it later: fresh, the pool spread, the flies come, the pool dried.</summary>
     public static int AgeStep(float seconds)
         => seconds < 5f ? 0 : seconds < FlySeconds ? 1 : seconds < DrySeconds ? 2 : 3;

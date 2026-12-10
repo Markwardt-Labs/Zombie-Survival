@@ -49,7 +49,7 @@ public static partial class SkillRules
         new(SkillKind.Stealth, 10, "Ghost", "Another 10% quieter"),
         new(SkillKind.Medicine, 3, "Iron Stomach", "Half the chance of sickness from dirty water"),
         new(SkillKind.Medicine, 5, "Steady Hands", "Medicine restores 15 stamina"),
-        new(SkillKind.Medicine, 6, "Herbwise", "Remedy conditions last a quarter longer"),
+        new(SkillKind.Medicine, 6, "Herbwise", "Effects of medicines and herb brews last a quarter longer"),
         new(SkillKind.Medicine, 8, "Triage", "Gas, fire and poison hurt 10% less"),
         new(SkillKind.Medicine, 10, "Field Surgeon", "Healing items heal 15% more"),
         new(SkillKind.Crafting, 3, "Tidy Bench", "4% more chance to keep materials"),

@@ -30,6 +30,6 @@ internal static class AchievementsSeventh
         new() { Id = "ash_in_the_wind", Name = "Ash in the Wind", Description = "Make the Ashen afraid of you.", Stat = PlayStat.AshenRank, Target = 3 },
         new() { Id = "new_work", Name = "New Work", Description = "Hand in 10 canvass, cull, haul, vigil, courier or reclaim jobs.", Stat = PlayStat.SeventhJobs, Target = 10 },
         new() { Id = "curious_places", Name = "Curious Places", Description = "Visit 6 of the new places of the city.", Stat = PlayStat.SeventhPlaces, Target = 6 },
-        new() { Id = "more_hands", Name = "More Hands", Description = "Build all 8 of the newest optional projects.", Stat = PlayStat.SeventhProjects, Target = 8 },
+        new() { Id = "more_hands", Name = "More Hands", Description = "Build all 8 of the projects from the drying rack to the herb loft.", Stat = PlayStat.SeventhProjects, Target = 8 },
     ];
 }

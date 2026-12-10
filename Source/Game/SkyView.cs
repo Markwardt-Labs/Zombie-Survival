@@ -93,6 +93,13 @@ public sealed partial class SkyView : Node2D
         Modulate = new Color(weather.R / Math.Max(0.05f, ambient.R), weather.G / Math.Max(0.05f, ambient.G), weather.B / Math.Max(0.05f, ambient.B));
     }
 
+    /// <summary>Draws the birds and what passes through the sky in front of towers added after this sky, for a roof, whose skyline is lifted until it fills the whole strip of sky.</summary>
+    public void RaiseFliers()
+    {
+        birds.ZIndex = 1;
+        passing.ZIndex = 1;
+    }
+
     /// <summary>Gets what is passing through this sky, or null when it is empty.</summary>
     public SkyHappeningKind? Passing => passing.Shown;
 

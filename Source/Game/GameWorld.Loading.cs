@@ -175,6 +175,7 @@ public partial class GameWorld
             ("contracts", InitContracts),
             ("secrets", InitSecrets),
             ("places", InitPlaces),
+            ("scenes", InitRoomScenes),
             ("locations", InitLocations),
             ("requests", InitRequests),
             ("hostiles", InitHostiles),
@@ -194,6 +195,7 @@ public partial class GameWorld
             {
                 AddLocalPlayer();
                 StartHostSystems();
+                PlaceRemains();
             }
         }
         ));

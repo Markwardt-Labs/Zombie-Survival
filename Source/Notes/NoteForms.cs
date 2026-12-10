@@ -30,7 +30,17 @@ public static class NoteForms
     /// <summary>Returns what a story note with a title is written on; a title with no telling word is a torn page.</summary>
     public static NoteForm FromTitle(string title)
     {
-        string[] words = title.ToLowerInvariant().Split(breaks, StringSplitOptions.RemoveEmptyEntries);
+        string lower = title.ToLowerInvariant();
+        string[] words = lower.Split(breaks, StringSplitOptions.RemoveEmptyEntries);
+
+        // A name of two words says more than either of them: a work order is a slip, not a posted order.
+        foreach ((NoteForm form, string[] names) in rules)
+        {
+            if (names.Any(n => n.Contains(' ') && lower.EndsWith(n, StringComparison.Ordinal)))
+            {
+                return form;
+            }
+        }
 
         // The thing itself is mostly named last ("shed key tag"), so the title is read from its end.
         for (int i = words.Length - 1; i >= 0; i--)

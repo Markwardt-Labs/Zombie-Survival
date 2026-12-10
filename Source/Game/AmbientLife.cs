@@ -75,8 +75,6 @@ public sealed partial class AmbientLife : Node2D
 
     private bool arriving = true;
 
-    private ulong seenAt;
-
     public AmbientLife(GameWorld world, ZoneView view, ZoneInfo zone)
     {
         this.world = world;
@@ -128,19 +126,21 @@ public sealed partial class AmbientLife : Node2D
         WorldEventKind eventKind = world.ActiveEvent;
         float rainTarget = zone.Kind == ZoneKind.Street && WorldEventPlan.Rains(eventKind) ? 1f : 0f;
         float windTarget = zone.Kind == ZoneKind.Street ? WeatherRules.WindStrength(eventKind) : 0f;
-        ulong now = Time.GetTicksMsec();
         if (arriving)
         {
-            // Rain that is falling has already soaked the ground; without it the ground dried for as long as the player was away.
+            // Rain that is falling has already soaked the ground.
             rain = rainTarget;
             wind = windTarget;
-            wetness = rainTarget > 0f ? rainTarget : WeatherRules.Ease(wetness, 0f, (now - seenAt) / 1000f);
+            if (rainTarget > 0f)
+            {
+                world.SoakGround();
+            }
+
             refresh = 0f;
         }
 
-        seenAt = now;
         rain = Mathf.MoveToward(rain, rainTarget, dt * 0.3f);
-        wetness = WeatherRules.Ease(wetness, rainTarget, dt);
+        wetness = zone.Kind == ZoneKind.Street ? world.GroundWetness : 0f;
         wind = Mathf.MoveToward(wind, windTarget, dt * 0.3f);
         windTime += dt * WeatherRules.WindSpeed(wind);
         bool power = eventKind is not (WorldEventKind.Blackout or WorldEventKind.PowerOutage);

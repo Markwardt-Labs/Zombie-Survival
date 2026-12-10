@@ -407,6 +407,7 @@ internal static partial class DialogueModules
         b.Node("svc.report")
             .Say("Ashen radios, taken from the camps. Bring me two and I put in a word for you with the district, once a day, no more. It is not much, but a name is built from small words.")
             .Choice("Hand over two radio parts", "svc.done", needs: Req.All(Req.Has("radiopart", 2), Req.Left("report", 1)), why: "You need two radio parts, or I put in a word today", effects: [Fx.Use("report"), Fx.Take("radiopart", 2), Fx.Reputation(2)])
+            .Choice("Hand over a field radio", "svc.done", when: Req.Has("fieldradio"), needs: Req.Left("report", 1), why: "I put in a word today already", effects: [Fx.Use("report"), Fx.Take("fieldradio", 1), Fx.Reputation(3)])
             .Choice("Back", "svc");
     }
 }

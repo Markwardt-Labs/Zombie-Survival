@@ -12,6 +12,9 @@ public sealed class FigureSheet
     /// <summary>The size of every painted frame, margins included. The textures of a sheet are cut smaller (<see cref="Anchor"/>).</summary>
     public static readonly Vector2I FrameSize = new(64 + (SideMargin * 2), 64 + TopMargin);
 
+    // The lowest the end of a swung weapon goes, in figure pixels: the soles stand just below it.
+    private static readonly float SwingFloor = 60f;
+
     /// <summary>The point of a painted frame where the figure stands.</summary>
     public static readonly Vector2 Feet = new(32 + SideMargin, 61 + TopMargin);
 
@@ -87,7 +90,8 @@ public sealed class FigureSheet
         Image[] Frames(FigurePose[] poses, bool swoosh = false, int settle = -1)
         {
             WorkerPool.Art.Check();
-            return poses.Select((pose, i) => Settled(renderer, pose, swoosh && i is 2 or 3 or 4 ? poses[i - 1] : null, settle >= 0 && i >= settle).ToImage()).ToArray();
+            FigurePose[] laid = [.. poses.Select(p => p.WeaponPos == null ? Grounded(renderer, p, held, weaponLook) : p)];
+            return laid.Select((pose, i) => Settled(renderer, pose, swoosh && i is 2 or 3 or 4 ? laid[i - 1] : null, settle >= 0 && i >= settle).ToImage()).ToArray();
         }
 
         // Bent knees reach lower than a flat sole. The frames of a kneel share one lift, found from the first, so each is painted once.
@@ -133,17 +137,38 @@ public sealed class FigureSheet
     public static (Image[] Frames, Vector2[] Hands, bool[] Turned, int HitFrame) PaintSwing(FigureLook look, FigureWeapon weapon, WeaponLook? weaponLook, FigureSwing swing)
     {
         FigureRenderer renderer = new(look with { Kind = FigureKind.Survivor }, weapon, weaponLook);
-        (FigurePose[] poses, bool[] turned, bool[] arc, int hit) = swing == FigureSwing.None ? (FigureAnimator.HandOut(), [false, false], [false, false], 0) : FigureAnimator.Swing(swing, weapon);
+        (FigurePose[] poses, bool[] turned, bool[] arc, int hit) = swing == FigureSwing.None ? (FigureAnimator.HandOut(), new bool[4], new bool[4], 0) : FigureAnimator.Swing(swing, weapon);
         Image[] frames = new Image[poses.Length];
         Vector2[] hands = new Vector2[poses.Length];
         for (int i = 0; i < poses.Length; i++)
         {
             WorkerPool.Art.Check();
+            poses[i] = Grounded(renderer, poses[i], weapon, weaponLook);
             frames[i] = Settled(renderer, poses[i], arc[i] && i > 0 ? poses[i - 1] : null, false).ToImage();
             hands[i] = renderer.Layout(poses[i]).HandN - new Vector2(32f, 61f);
         }
 
         return (frames, hands, turned, hit);
+    }
+
+    // A swing or a carry that reaches past the feet would be sliced off by the edge of the frame, so the weapon is laid so that its end rests on the ground.
+    private static FigurePose Grounded(FigureRenderer renderer, FigurePose pose, FigureWeapon weapon, WeaponLook? weaponLook)
+    {
+        if (weapon == FigureWeapon.None || MathF.Sin(pose.WeaponAngle) <= 0f)
+        {
+            return pose;
+        }
+
+        // The blade of a hockey stick hangs below the end of its shaft.
+        float room = SwingFloor - (weapon == FigureWeapon.HockeyStick ? 4f : 0f) - renderer.Layout(pose).HandN.Y;
+        float length = FigureWeaponArt.Extent(weapon, weaponLook).Tip;
+        if (MathF.Sin(pose.WeaponAngle) * length <= room)
+        {
+            return pose;
+        }
+
+        float angle = MathF.Asin(Math.Clamp(room / length, 0f, 1f));
+        return pose with { WeaponAngle = MathF.Cos(pose.WeaponAngle) >= 0f ? angle : MathF.PI - angle };
     }
 
     /// <summary>The frames of a sheet as images, before they are uploaded as textures.</summary>

@@ -30,4 +30,4 @@ A Training Dummy at the base adds a tenth to every skill experience gain, with t
 
 ## Ninth wave perks
 
-Scavenging, medicine and crafting gain a level 6 perk: Sharp Nose (searches 6 percent faster), Herbwise (remedy conditions last a quarter longer, `GameWorld.ApplyVitalUse`) and Home Cook (hot dishes heal 10 percent more).
+Scavenging, medicine and crafting gain a level 6 perk: Sharp Nose (searches 6 percent faster), Herbwise (effects of medicines and herbal teas and cordials last a quarter longer, `GearRules.IsRemedy`) and Home Cook (hot dishes heal 10 percent more).

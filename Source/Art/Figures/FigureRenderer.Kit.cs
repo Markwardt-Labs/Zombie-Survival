@@ -232,6 +232,16 @@ internal sealed partial class FigureRenderer
             b.End(0.35f);
         }
 
+        if (Has(FigureKit.TacLamp))
+        {
+            // A black barrel clipped high on the strap, its pale lens looking ahead.
+            Vector2 lamp = At(0.84f, chest * 0.75f);
+            b.Begin();
+            b.Line(At(1f, chest * 0.2f), lamp, kitStrap);
+            b.Capsule(lamp + new Vector2(-2f, 0f), lamp + new Vector2(2f, 0f), 1.4f, 1.6f, (t, w) => t > 0.72f ? kitWhite : w < -0.3f ? kitSteel : kitIron);
+            b.End(0.45f);
+        }
+
         DrawKitHead(b, pose, l);
     }
 

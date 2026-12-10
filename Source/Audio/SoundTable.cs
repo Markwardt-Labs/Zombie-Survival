@@ -176,5 +176,15 @@ public static class SoundTable
         new("ambient.bed", "a shed draughts and ticks", "bed_works"),
         new("ambient.bed", "ducts breathe in a ward", "bed_ward"),
         new("ambient.bed", "water falls in the great sewers", "bed_cistern"),
+        new("ambient.bed", "a home settles", "bed_hearth"),
+        new("ambient.bed", "flies and a drip in a food room", "bed_larder"),
+        new("ambient.bed", "crickets through a window at night", "bed_nightpane"),
+        new("ambient.bed", "birds through a window at dawn", "bed_dawnpane"),
+        new("ambient.indoor", "a mouse bolts for its hole", "pet_squeak"),
+        new("ambient.indoor", "a roach runs for cover", "skitter"),
+        new("ambient.indoor", "a rat is disturbed", "ratsqueak"),
+        new("ambient.indoor", "a roosting pigeon coos", "pet_coo"),
+        new("ambient.indoor", "a roosting pigeon takes off", "wingflap"),
+        new("ambient.indoor", "flies over something spoiled", "flybuzz"),
     ];
 }

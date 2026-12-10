@@ -25,6 +25,10 @@ public static class AmbiencePlan
             AmbienceLayer.Works => "bed_works",
             AmbienceLayer.Ward => "bed_ward",
             AmbienceLayer.Cistern => "bed_cistern",
+            AmbienceLayer.Hearth => "bed_hearth",
+            AmbienceLayer.Larder => "bed_larder",
+            AmbienceLayer.NightPane => "bed_nightpane",
+            AmbienceLayer.DawnPane => "bed_dawnpane",
             _ => "bed_boat",
         };
 
@@ -40,6 +44,9 @@ public static class AmbiencePlan
             AmbienceLayer.HallAir or AmbienceLayer.Works => 0.35f,
             AmbienceLayer.Ward => 0.25f,
             AmbienceLayer.Cistern => 0.45f,
+            AmbienceLayer.Hearth => 0.3f,
+            AmbienceLayer.Larder => 0.28f,
+            AmbienceLayer.NightPane or AmbienceLayer.DawnPane => 0.3f,
             _ => 0.45f,
         };
 
@@ -48,6 +55,7 @@ public static class AmbiencePlan
         => layer switch
         {
             AmbienceLayer.Rain => 3f,
+            AmbienceLayer.NightPane or AmbienceLayer.DawnPane => 4f,
             AmbienceLayer.Murmur => 3.5f,
             AmbienceLayer.Engine or AmbienceLayer.Handcar or AmbienceLayer.Boat => 0.8f,
             _ => 2f,
@@ -90,6 +98,7 @@ public static class AmbiencePlan
                 levels[(int)AmbienceLayer.Rain] = scene.Storm ? 0.12f : 0f;
                 levels[(int)AmbienceLayer.RoofRain] = scene.Storm ? 0.8f : 0f;
                 Indoors(scene.Building, levels);
+                Panes(scene, levels);
                 break;
             case ZoneKind.Tunnel:
                 Tunnel(scene.Access, levels, pitches);
@@ -177,6 +186,39 @@ public static class AmbiencePlan
             case BuildingType.Clinic or BuildingType.Pharmacy or BuildingType.PoliceStation:
                 levels[(int)AmbienceLayer.Ward] = 1f;
                 break;
+            case BuildingType.House or BuildingType.Cottage or BuildingType.Apartments or BuildingType.Tenement or BuildingType.Brownstone or BuildingType.Highrise or BuildingType.Hotel:
+                levels[(int)AmbienceLayer.Hearth] = 1f;
+                break;
+            case BuildingType.Diner or BuildingType.Bar or BuildingType.Bakery or BuildingType.CornerShop or BuildingType.Supermarket:
+                levels[(int)AmbienceLayer.Larder] = 1f;
+                break;
+        }
+    }
+
+    /// <summary>Returns whether crickets are about at an hour.</summary>
+    public static bool NightHours(float hour)
+        => hour >= 20.5f || hour < 5f;
+
+    /// <summary>Returns whether the dawn chorus is on at an hour.</summary>
+    public static bool DawnHours(float hour)
+        => hour is >= 5f and < 9f;
+
+    // What comes through the windows of a room: crickets at night and birds in the morning, neither in a storm or the cold.
+    private static void Panes(in AmbienceScene scene, float[] levels)
+    {
+        if (scene.Storm || scene.Weather is WorldEventKind.ColdSnap or WorldEventKind.Hail or WorldEventKind.DustStorm)
+        {
+            return;
+        }
+
+        float city = scene.District is District.Downtown or District.Medical or District.Industrial ? 0.45f : 1f;
+        if (NightHours(scene.Hour))
+        {
+            levels[(int)AmbienceLayer.NightPane] = city;
+        }
+        else if (DawnHours(scene.Hour))
+        {
+            levels[(int)AmbienceLayer.DawnPane] = city;
         }
     }
 

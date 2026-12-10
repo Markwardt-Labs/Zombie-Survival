@@ -665,11 +665,21 @@ public partial class GameWorld
     }
 
     // Where the picture of a site stands, which the action marker points at.
-    private static Vector2 ContractSitePoint(ZoneInfo zone, ContractSpot spot)
+    private Vector2 ContractSitePoint(ZoneInfo zone, ContractSpot spot)
         => spot.Point + new Vector2(ContractMarkers.ClearShift(spot.Point, StandingProps(zone)), 0f);
 
-    private static IReadOnlyList<(float Width, float Height, Vector2 Foot)> StandingProps(ZoneInfo zone)
-        => [.. zone.StreetProps.Select(p => (Def: StreetPropCatalog.Get(p.Id), p.Position)).Select(p => ((float)p.Def.Width, (float)p.Def.Height, p.Position))];
+    // The street props and the plants and barrels that stand there: anything that could be drawn over the picture of a site.
+    private IReadOnlyList<(float Width, float Height, Vector2 Foot)> StandingProps(ZoneInfo zone)
+    {
+        List<(float Width, float Height, Vector2 Foot)> standing = [.. zone.StreetProps.Select(p => (Def: StreetPropCatalog.Get(p.Id), p.Position)).Select(p => ((float)p.Def.Width, (float)p.Def.Height, p.Position))];
+        foreach (ForageSite site in SitesIn(zone.Id).Where(s => s.Kind is ForageKind.Plant or ForageKind.Barrel))
+        {
+            Texture2D picture = site.Kind == ForageKind.Plant ? ForageArt.Plant(site.Plant, site.Id) : ForageArt.Barrel();
+            standing.Add((picture.GetWidth(), picture.GetHeight(), site.Position));
+        }
+
+        return standing;
+    }
 
     private static int WatchPileOf(Contract job)
         => job.Mechanic == ContractKind.Hold ? AmountShowRules.WatchPile(job.Progress, job.Goal) : 0;

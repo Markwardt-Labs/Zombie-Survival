@@ -138,6 +138,8 @@ public class SkyAndSiteTests(Node testScene) : TestClass(testScene)
         NoteForms.FromTitle("Shed key tag").ShouldBe(NoteForm.Tag);
         NoteForms.FromTitle("Road toll receipt").ShouldBe(NoteForm.Receipt);
         NoteForms.FromTitle("Welder's logbook").ShouldBe(NoteForm.Book);
+        NoteForms.FromTitle("Plumber's work order").ShouldBe(NoteForm.Receipt, "a two word name wins over its last word");
+        NoteForms.FromTitle("Butcher's wax paper").ShouldBe(NoteForm.Receipt);
         List<string> icons = [.. Enum.GetValues<NoteForm>().Select(f => Convert.ToBase64String(ItemIcons.NoteIcon(f).Image.GetData()))];
         icons.Distinct().Count().ShouldBe(icons.Count);
     }

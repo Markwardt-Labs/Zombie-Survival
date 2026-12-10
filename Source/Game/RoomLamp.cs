@@ -49,6 +49,12 @@ public sealed partial class RoomLamp : Node2D
     public static Color NeonColor(int seed)
         => neonColors[Math.Abs(seed % neonColors.Length)];
 
+    /// <summary>Gets the point the light comes from, in the world.</summary>
+    public Vector2 SourcePoint => light.GlobalPosition;
+
+    /// <summary>Gets the seed of its colour and flicker.</summary>
+    public int Seed => seed;
+
     /// <summary>Colours the light like the thing it comes from.</summary>
     public void Tint(Color color)
         => light.Color = color;

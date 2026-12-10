@@ -11,6 +11,13 @@ public sealed partial class ThrownVisual : Node2D
 
     private static readonly Color rope = new(0.72f, 0.6f, 0.38f);
 
+    // Where the throwing hand of the figure is, from its feet and facing right: drawn back by the hip, then cocked behind the head.
+    private static readonly Vector2 drawnBackHand = new(-8f, -23f);
+
+    private static readonly Vector2 cockedHand = new(-7f, -42f);
+
+    private static readonly float cockedAge = -0.075f;
+
     private readonly Vector2 from;
 
     private readonly Vector2 to;
@@ -47,7 +54,7 @@ public sealed partial class ThrownVisual : Node2D
         age += (float)delta;
         float t = Math.Clamp(age / seconds, 0f, 1f);
 
-        // Until the arm comes over, the thing is still in the raised hand.
+        // Until the arm comes over, the thing is still in the hand.
         Position = age < 0f ? InHand() : At(t);
         string? weapon = WeaponOf(kind);
         float side = to.X >= from.X ? 1f : -1f;
@@ -68,7 +75,13 @@ public sealed partial class ThrownVisual : Node2D
     }
 
     private Vector2 InHand()
-        => At(0f) + new Vector2(to.X >= from.X ? -8f : 8f, WeaponOf(kind) != null ? -18f : -22f);
+    {
+        Vector2 hand = age < cockedAge ? drawnBackHand : cockedHand;
+
+        // The start of a weapon's flight is given at chest height, the start of a gadget's at the feet.
+        Vector2 feet = WeaponOf(kind) != null ? from + new Vector2(0f, 18f) : from;
+        return feet + new Vector2(to.X >= from.X ? hand.X : -hand.X, hand.Y);
+    }
 
     private Vector2 At(float t)
     {

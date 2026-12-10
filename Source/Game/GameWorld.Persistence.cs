@@ -72,6 +72,8 @@ public partial class GameWorld
             Forage = Forage.ToData(),
             Lying = LyingToData(),
             Dressing = DressingToData(),
+            Corpses = CorpsesToSave(),
+            Ground = GroundToData(),
             Players = players,
         };
     }
@@ -125,6 +127,7 @@ public partial class GameWorld
         LoadClearedRubble(save.ClearedRubble);
         LoadLying(save.Lying);
         LoadDressing(save.Dressing);
+        LoadRemains(save.Corpses, save.Ground);
 
         foreach (KeyValuePair<int, DoorSave> door in save.Doors)
         {

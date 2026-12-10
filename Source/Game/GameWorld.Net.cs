@@ -363,6 +363,7 @@ public partial class GameWorld
             Difficulty = (int)Difficulty.Level,
             Progress = ProgressToSync(),
             Dressing = DressingToData(),
+            Ground = GroundToData(),
         };
         RpcId(peer, nameof(RpcWelcome), welcome.ToJson());
         SendTradeState(peer);
@@ -461,6 +462,7 @@ public partial class GameWorld
         }
 
         AddLocalPlayer();
+        LoadGround(welcome.Ground);
         foreach (string[] entry in welcome.Roster)
         {
             int peer = int.Parse(entry[0], System.Globalization.CultureInfo.InvariantCulture);

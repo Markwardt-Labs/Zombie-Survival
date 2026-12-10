@@ -66,7 +66,10 @@ public class ReachabilityTests(Node testScene) : TestClass(testScene)
 
         foreach (Match read in Regex.Matches(sources, "LivingCount\\(\"(\\w+)\"\\)"))
         {
-            sources.Contains($"CountLiving(\"{read.Groups[1].Value}\"", StringComparison.Ordinal).ShouldBeTrue($"{read.Groups[1].Value} is read and never counted");
+            string counter = read.Groups[1].Value;
+            string? named = typeof(FeatShareRules).GetFields().FirstOrDefault(f => f.FieldType == typeof(string) && (string?)f.GetValue(null) == counter)?.Name;
+            bool counted = sources.Contains($"CountLiving(\"{counter}\"", StringComparison.Ordinal) || (named != null && Regex.IsMatch(sources, $@"(CountLiving|NoteFeat)\(FeatShareRules\.{named}\b"));
+            counted.ShouldBeTrue($"{counter} is read and never counted");
         }
     }
 

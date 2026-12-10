@@ -38,7 +38,7 @@ public static class ItemCatalogEleventh
         new() { Id = "harmonica", Name = "Harmonica", Kind = ItemKind.Gadget, MaxStack = 1, Description = "A pocket harmonica with a dent in the cover. Best kept quiet, best traded." },
         new() { Id = "playingcards", Name = "Deck of Cards", Kind = ItemKind.Gadget, MaxStack = 2, Description = "A soft, greasy deck with the queen of hearts missing." },
         new() { Id = "marbles", Name = "Bag of Marbles", Kind = ItemKind.Gadget, MaxStack = 3, Description = "A drawstring bag of glass marbles that clack when you walk." },
-        new() { Id = "thimble", Name = "Brass Thimble", Kind = ItemKind.Gadget, MaxStack = 3, Description = "A dented thimble. A tailor would pay more than it is worth." },
+        new() { Id = "thimble", Name = "Brass Thimble", Kind = ItemKind.Gadget, MaxStack = 3, Description = "A dented thimble that has seen a lot of mending." },
         new() { Id = "mailkey", Name = "Mailbox Key", Kind = ItemKind.Gadget, MaxStack = 4, Description = "A tiny flat key on a paper tag with an apartment number. The mailbox is long since empty." },
         new() { Id = "carfob", Name = "Car Key Fob", Kind = ItemKind.Gadget, MaxStack = 3, Description = "A dead fob with a cracked button. Somewhere a car is still waiting." },
         new() { Id = "keyring", Name = "Ring of Keys", Kind = ItemKind.Gadget, MaxStack = 1, Description = "A dozen keys on a janitor's ring, none of which you can place." },

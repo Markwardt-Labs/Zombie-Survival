@@ -101,7 +101,7 @@ public partial class GameWorld
     }
 
     private int FlashlightSlot()
-        => Array.FindIndex(Local.Bag.Slots, s => s != null && s.Id == "flashlight");
+        => GearRules.LampSlot(Local.Bag.Slots);
 
     private void SetFlashlight(bool on)
     {

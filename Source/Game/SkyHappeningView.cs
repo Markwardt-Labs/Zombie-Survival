@@ -203,6 +203,8 @@ public sealed partial class SkyHappeningView : Node2D
     private void DrawBats(SkyHappening now)
     {
         float roost = (Roll(now, 0, 3) * 360f) - 180f;
+        // A dark wing is lost against a night sky, so after dusk the moon picks the swarm out.
+        Color tint = Colors.White.Lerp(new Color(1.35f, 1.7f, 1.9f), Math.Clamp((night - 0.5f) * 2f, 0f, 1f));
         for (int i = 0; i < 34; i++)
         {
             float age = now.Elapsed - (i * 0.28f);
@@ -215,7 +217,7 @@ public sealed partial class SkyHappeningView : Node2D
             float y = 112f - (age * (4f + (Roll(now, i, 5) * 7f))) + (MathF.Sin((age * 7f) + (i * 2f)) * 4f);
             if (y > -6f && MathF.Abs(x) < halfRange)
             {
-                Stamp(SkyHappeningArt.Texture(now.Kind, (int)((now.Elapsed * 11f) + i) % SkyHappeningArt.BatPoses), new Vector2(x, y), true, Colors.White);
+                Stamp(SkyHappeningArt.Texture(now.Kind, (int)((now.Elapsed * 11f) + i) % SkyHappeningArt.BatPoses), new Vector2(x, y), true, tint);
             }
         }
     }

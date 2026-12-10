@@ -14,13 +14,13 @@ public static class PlaceSounds
         => propId switch
         {
             "wall_clock" or "grandfather_clock" or "clock_gear_wall" => "clocktick",
-            "sink_counter" or "bath_sink" or "bathtub" => "tapdrip",
+            "sink_counter" or "bath_sink" or "bathtub" or "scene_water" => "tapdrip",
             "boiler" or "furnace_boiler" or "pipe_manifold" or "pipe_rack" => "pipeknock",
             "piano" or "upright_piano" => "pianostring",
             "vending_machine" => "vendsettle",
             "washer" or "dryer" => "drumsettle",
             "pew" => "pewcreak",
-            "radio_rack" or "radio_table" => "static",
+            "radio_rack" or "radio_table" or "scene_radio" => "static",
             _ => null,
         };
 

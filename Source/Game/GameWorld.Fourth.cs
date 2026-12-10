@@ -384,7 +384,7 @@ public partial class GameWorld
         }
 
         bool hot = GearRules.IsHot(item);
-        float factor = (hot ? ProjectGoods.HearthFactor(Campaign.HasProject(BaseProjects.HearthRoom)) : 1f) * (ItemCatalog.Exists(item) && ItemCatalog.Get(item).Kind == ItemKind.Medicine ? SkillRules.Herbwise(Skills.Level(SkillKind.Medicine)) : 1f);
+        float factor = (hot ? ProjectGoods.HearthFactor(Campaign.HasProject(BaseProjects.HearthRoom)) : 1f) * (GearRules.IsRemedy(item) ? SkillRules.Herbwise(Skills.Level(SkillKind.Medicine)) : 1f);
         foreach (VitalEffect effect in VitalRules.Of(item))
         {
             Vitals.Start(effect with { Seconds = effect.Seconds * factor });

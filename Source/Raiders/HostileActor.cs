@@ -133,6 +133,21 @@ public sealed partial class HostileActor : Node2D
     /// <summary>Gets how visible a corpse still is, from one down to zero in its last seconds.</summary>
     public float CorpseAlpha => State == HostileState.Dead ? Math.Clamp((ZombieActor.CorpseLifetime - DeadAge) / FadeSeconds, 0f, 1f) : 1f;
 
+    /// <summary>Returns the body as a save keeps it (host only).</summary>
+    public CorpseSave ToCorpse()
+        => new() { Hostile = true, Id = Id, Kind = (int)Kind, Variant = Variant, Zone = Zone, X = Position.X, Y = Position.Y, Right = sprite.FacingRight, Age = DeadAge };
+
+    /// <summary>Lays a hostile down as the body of a save: already fallen and as old as it was (host only).</summary>
+    public void RestoreAsCorpse(CorpseSave save)
+    {
+        State = HostileState.Dead;
+        Health = 0f;
+        DeadAge = save.Age;
+        sprite.Face(save.Right);
+        sprite.Play(AnimClip.Die, true);
+        sprite.Step(10f);
+    }
+
     public override void _Process(double delta)
     {
         float dt = (float)delta;

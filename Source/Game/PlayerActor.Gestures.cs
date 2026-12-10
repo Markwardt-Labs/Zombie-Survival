@@ -135,7 +135,7 @@ public sealed partial class PlayerActor
         log.Visible = true;
         log.Position = new Vector2(sprite.FacingRight ? -16f : -2f, -SeatArt.LogHeight);
         // The pose is painted in the background the first time, so ask until it is there.
-        if (IdleArt.Frames(ShownLook, NpcIdlePose.Sit) is { } frames)
+        if (handing == null && IdleArt.Frames(ShownLook, NpcIdlePose.Sit) is { } frames)
         {
             sprite.SetPose(frames, NpcIdleRules.Rate(NpcIdlePose.Sit));
         }

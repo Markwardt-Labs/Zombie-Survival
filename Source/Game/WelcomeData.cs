@@ -52,6 +52,9 @@ public sealed class WelcomeData
     /// <summary>Gets the gathered looks of the base.</summary>
     public DressingData Dressing { get; init; } = new();
 
+    /// <summary>Gets the wet, snow, blood stains and footprints the host sees on the ground. The bodies come with the zombie snapshots.</summary>
+    public GroundData Ground { get; init; } = new();
+
     /// <summary>Writes the welcome as the JSON text sent over the network.</summary>
     public string ToJson()
         => JsonSerializer.Serialize(this);

@@ -51,6 +51,12 @@ public static class GearRules
         return pieces.Any(id => id is "gasmask" or "hazmat") ? 0.5f : gas && pieces.Any(id => id is "bandana" or "balaclava") ? ClothGas : 0f;
     }
 
+    private static readonly string[] herbBrews = ["willowtea", "chamomile", "ginsengtea", "feverbrew", "poppytea", "nettletea", "elderberrycordial"];
+
+    /// <summary>Returns whether an item counts as a remedy: a medicine, or a tea or cordial brewed from herbs.</summary>
+    public static bool IsRemedy(string item)
+        => ItemCatalog.Exists(item) && (ItemCatalog.Get(item).Kind == ItemKind.Medicine || Array.IndexOf(herbBrews, item) >= 0);
+
     /// <summary>Returns the multiplier on the health a food gives: hot food heals a fifth more with a cooking pot carried.</summary>
     public static float FoodHeal(string food, Func<string, int> have, bool shelf = false)
         => ProjectGoods.MedicineHeal(shelf && ItemCatalog.Get(food).Kind == ItemKind.Medicine) * (IsHot(food) ? (have("cookpot") > 0 ? 1f + PotHeal : 1f) * (have("campstove") > 0 ? 1f + ItemCatalogNinth.StoveHeal : 1f) : 1f) * (have("medbag") > 0 && ItemCatalog.Get(food).Kind == ItemKind.Medicine ? ItemCatalogSixth.MedbagHeal : 1f);
@@ -73,4 +79,35 @@ public static class GearRules
     /// <summary>Returns whether an item is bag gear.</summary>
     public static bool IsGear(string id)
         => Array.IndexOf(ItemCatalogExpanded.GearIds, id) >= 0 || Array.IndexOf(ItemCatalogField.GearIds, id) >= 0 || Array.IndexOf(ItemCatalogSixth.GearIds, id) >= 0 || Array.IndexOf(ItemCatalogNinth.GearIds, id) >= 0;
+
+    /// <summary>The item id of the plain flashlight.</summary>
+    public static readonly string Flashlight = "flashlight";
+
+    /// <summary>The item id of the lamp with the strong lens.</summary>
+    public static readonly string TacticalLamp = "tacflashlight";
+
+    /// <summary>Returns the slot of the lamp the flashlight key works, or minus one with none: one with charge left comes before a flat one, and a tactical lamp before a plain one.</summary>
+    public static int LampSlot(IReadOnlyList<ItemStack?> slots)
+    {
+        int best = -1;
+        int bestRank = -1;
+        for (int i = 0; i < slots.Count; i++)
+        {
+            ItemStack? stack = slots[i];
+            if (stack == null || (stack.Id != Flashlight && stack.Id != TacticalLamp))
+            {
+                continue;
+            }
+
+            int rank = (stack.Durability > 0 ? 2 : 0) + (stack.Id == TacticalLamp ? 1 : 0);
+            if (rank > bestRank)
+            {
+                best = i;
+                bestRank = rank;
+            }
+        }
+
+        return best;
+    }
+
 }

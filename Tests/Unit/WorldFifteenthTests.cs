@@ -162,7 +162,8 @@ public class WorldFifteenthTests(Node testScene) : TestClass(testScene)
                     for (int y = 0; y < layer.GetHeight(); y++)
                     {
                         Color c = layer.GetPixel(x, y);
-                        if (c.A > 0.9f && c.R > 0.75f && c.G < 0.35f && c.B < 0.35f)
+                        // The towers are blue grey in the haze, so only a cross, however faded, is redder than it is blue.
+                        if (c.A > 0.9f && c.R > c.B + 0.02f)
                         {
                             red.Add(y);
                         }

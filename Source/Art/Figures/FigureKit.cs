@@ -96,4 +96,7 @@ public enum FigureKit : uint
 
     /// <summary>A bundle of recipe cards tucked into the chest pocket.</summary>
     RecipeCards = 1u << 29,
+
+    /// <summary>A tactical lamp clipped to the shoulder strap.</summary>
+    TacLamp = 1u << 30,
 }

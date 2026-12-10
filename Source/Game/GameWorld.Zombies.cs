@@ -800,7 +800,7 @@ public partial class GameWorld
             return;
         }
 
-        BurstEffect burst = new(kind, new SeededRandom(FxSeed(zone, position, kind))) { Position = position };
+        BurstEffect burst = new(kind, new SeededRandom(FxSeed(zone, position, kind))) { Position = position, Zone = zone };
         if (kind == FxKind.Breath && !facingRight)
         {
             burst.Scale = new Vector2(-1f, 1f);

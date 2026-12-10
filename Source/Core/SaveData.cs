@@ -90,6 +90,12 @@ public sealed record SaveData
     /// <summary>Gets what the base has gathered up to show: rain in its barrels, the recent fill of the stash and today's occasion. Saves without it load with none.</summary>
     public DressingData Dressing { get; init; } = new();
 
+    /// <summary>Gets the bodies still lying, the nearest and freshest of them. Saves without it load with none.</summary>
+    public List<CorpseSave> Corpses { get; init; } = [];
+
+    /// <summary>Gets the wet, snow, blood stains and footprints on the ground.</summary>
+    public GroundData Ground { get; init; } = new();
+
     public Dictionary<string, PlayerSave> Players { get; init; } = [];
 }
 

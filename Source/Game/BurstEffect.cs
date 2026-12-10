@@ -92,8 +92,48 @@ public sealed partial class BurstEffect : Node2D
     /// <summary>Gets whether this burst has settled into stains.</summary>
     public bool Settled => settled;
 
-    public override void _ExitTree()
-        => stained.Remove(this);
+    /// <summary>Gets or sets the zone the burst lies in, which a save needs to put its stains back.</summary>
+    public int Zone { get; set; } = -1;
+
+    /// <summary>Returns the stains lying under a node, oldest first, as a save keeps them.</summary>
+    public static List<StainSave> StainsToSave(Node within)
+        => [.. stained.Where(b => IsInstanceValid(b) && !b.IsQueuedForDeletion() && b.Zone >= 0 && within.IsAncestorOf(b)).Select(b => b.ToSave())];
+
+    /// <summary>Makes the stains of a save as they lay, already settled.</summary>
+    public static BurstEffect Restore(StainSave save)
+    {
+        BurstEffect burst = new(FxKind.Blood, new SeededRandom(0)) { Position = new Vector2(save.X, save.Y), Zone = save.Zone };
+        burst.particles.Clear();
+        for (int i = 0; i + 2 < save.Drops.Count; i += 3)
+        {
+            burst.particles.Add(new Drop(new Vector2(save.Drops[i], save.Drops[i + 1]), Vector2.Zero, save.Drops[i + 2], save.Drops[i + 1]) { Landed = true });
+        }
+
+        burst.stainAge = save.Age;
+        burst.Settle();
+        burst.Dry();
+        return burst;
+    }
+
+    /// <summary>Returns the stains of this burst as a save keeps them.</summary>
+    public StainSave ToSave()
+        => new()
+        {
+            Zone = Zone,
+            X = Position.X,
+            Y = Position.Y,
+            Age = stainAge,
+            Drops = [.. particles.SelectMany(d => new[] { (int)MathF.Round(d.Position.X), (int)MathF.Round(d.Position.Y), (int)d.Size })],
+        };
+
+    // Not on leaving the tree: stains move from a waiting node into their view and must stay counted.
+    public override void _Notification(int what)
+    {
+        if (what == NotificationPredelete)
+        {
+            stained.Remove(this);
+        }
+    }
 
     public override void _Process(double delta)
     {
@@ -101,15 +141,13 @@ public sealed partial class BurstEffect : Node2D
         if (settled)
         {
             stainAge += dt;
-            float alpha = BloodStainRules.Alpha(stainAge);
-            if (alpha <= 0f)
+            if (BloodStainRules.Alpha(stainAge) <= 0f)
             {
                 QueueFree();
                 return;
             }
 
-            float dry = BloodStainRules.Dryness(stainAge);
-            Modulate = new Color(1f - (0.25f * dry), 1f - (0.1f * dry), 1f - (0.1f * dry), alpha);
+            Dry();
             return;
         }
 
@@ -173,6 +211,13 @@ public sealed partial class BurstEffect : Node2D
                 DrawRect(new Rect2(MathF.Round(drop.Position.X), MathF.Round(drop.Position.Y), drop.Size, drop.Size), paint);
             }
         }
+    }
+
+    // Stains darken as they dry and fade at the end of their time.
+    private void Dry()
+    {
+        float dry = BloodStainRules.Dryness(stainAge);
+        Modulate = new Color(1f - (0.25f * dry), 1f - (0.1f * dry), 1f - (0.1f * dry), BloodStainRules.Alpha(stainAge));
     }
 
     private void Settle()

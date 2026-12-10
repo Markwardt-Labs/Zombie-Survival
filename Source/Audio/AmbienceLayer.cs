@@ -50,4 +50,16 @@ public enum AmbienceLayer
 
     /// <summary>The roar of falling water in the great sewers.</summary>
     Cistern,
+
+    /// <summary>A home settling: a draught in the flue and boards taking weight.</summary>
+    Hearth,
+
+    /// <summary>Flies, a drip and stale air in a diner, a bar, a bakery or a food shop.</summary>
+    Larder,
+
+    /// <summary>Crickets heard through the windows of a room at night.</summary>
+    NightPane,
+
+    /// <summary>The first birds heard through the windows of a room in the morning.</summary>
+    DawnPane,
 }

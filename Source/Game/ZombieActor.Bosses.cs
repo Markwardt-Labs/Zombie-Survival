@@ -310,6 +310,29 @@ public sealed partial class ZombieActor
             charred = burnLeft > 0f;
         }
 
+        PlayDeath();
+    }
+
+    /// <summary>Returns the body as a save keeps it (host only).</summary>
+    public CorpseSave ToCorpse()
+        => new() { Id = Id, Kind = (int)Kind, Variant = Variant, Zone = Zone, X = Position.X, Y = Position.Y, Right = sprite.FacingRight, Charred = charred, Age = DeadAge };
+
+    /// <summary>Lays a zombie down as the body of a save: already fallen, as old as it was, without the cry and the fall (host only).</summary>
+    public void RestoreAsCorpse(CorpseSave save)
+    {
+        State = ZombieState.Dead;
+        Health = 0f;
+        DeadAge = save.Age;
+        lainBefore = save.Age;
+        charred = save.Charred;
+        sprite.Face(save.Right);
+        ShowWounds();
+        PlayDeath();
+        sprite.Step(settleSeconds);
+    }
+
+    private void PlayDeath()
+    {
         DeathStyle style = ZombieTellRules.Fitting(ZombieTellRules.DeathOf(Id, Kind), Fall);
         float delay = ZombieTellRules.DeathDelay(style);
         if (delay > 0f)
@@ -374,7 +397,8 @@ public sealed partial class ZombieActor
             sprite.Visible = true;
         }
 
-        if (Kind == ZombieKind.HiveMother && nest == null && State != ZombieState.Dead)
+        // The nest stays under her body, also for a machine that first sees her dead.
+        if (Kind == ZombieKind.HiveMother && nest == null)
         {
             nest = new NestDressing(Id);
             AddChild(nest);

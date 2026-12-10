@@ -53,6 +53,28 @@ public sealed partial class FootprintTrail : Node2D
         QueueRedraw();
     }
 
+    /// <summary>Returns the prints as a save keeps them, oldest first.</summary>
+    public IEnumerable<PrintSave> ToSave(int zone)
+        => prints.Select(p => new PrintSave { Zone = zone, X = p.Position.X, Y = p.Position.Y, Right = p.FacingRight, Surface = (int)p.Surface, Blood = p.BloodLeft, Age = p.Age, Tire = p.Tire });
+
+    /// <summary>Lays a print of a save as it was, unless it has faded away.</summary>
+    public void Restore(PrintSave save)
+    {
+        PrintSurface surface = (PrintSurface)(byte)save.Surface;
+        if (FootprintRules.Alpha(surface, save.Age, save.Blood) <= 0f)
+        {
+            return;
+        }
+
+        prints.Add(new Print(new Vector2(save.X, save.Y), save.Right, surface, save.Blood, save.Age, save.Tire));
+        while (prints.Count > FootprintRules.MaxPrints)
+        {
+            prints.RemoveAt(0);
+        }
+
+        QueueRedraw();
+    }
+
     public override void _Process(double delta)
     {
         if (prints.Count == 0)

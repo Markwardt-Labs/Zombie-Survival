@@ -144,7 +144,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "char.body", "Body and clothes", "Male or female figure with skin, hair, beard, hat, shirt, pants and pack", 'A', "FigureRenderer,SurvivorLook"));
         list.Add(Vis(a, "char.clips", "Animation clips", "Idle, walk, sprint, search, attack, hurt, die and rise frames", 'A', "FigureAnimator,AnimClip"));
         list.Add(Vis(a, "char.nameplate", "Co-op name plate", "Name plate over other players, dimmed when dead", 'A', "NameTagArt"));
-        list.Add(Vis(a, "char.flashlight", "Flashlight", "A large round PointLight2D around the player while on", 'A', "PlayerActor,LightRig"));
+        list.Add(Vis(a, "char.flashlight", "Flashlight", "A large round PointLight2D around the player while on; a tactical flashlight casts a wider one and shows clipped high on a strap", 'A', "PlayerActor,LightRig"));
         list.Add(Vis(a, "char.health", "Health", "Blood creeping in from the screen edges and a red tint below 25 percent", 'A', "GameHud"));
         list.Add(Vis(a, "char.health.figure", "Hurt people", "Players, party members, hostiles, survivors, traders and other people carry up to three blood marks as health falls and stoop when badly hurt, on every machine", 'A', "ActorSprite,WoundArt,NpcLink"));
         list.Add(Vis(a, "char.hurt", "Taking damage", "Hurt clip, blood burst and a red flash", 'A', "GameHud,FxKind"));

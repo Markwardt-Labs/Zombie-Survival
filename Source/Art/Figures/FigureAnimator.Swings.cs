@@ -85,15 +85,18 @@ internal static partial class FigureAnimator
         };
     }
 
-    /// <summary>Builds the two poses of a hand held out with something: part way and full out.</summary>
+    /// <summary>Builds the poses of a hand held out with something: part way and full out standing, then the same two sitting by a fire.</summary>
     public static FigurePose[] HandOut()
     {
         FigureSpec spec = FigureSpec.For(FigureKind.Survivor);
         FigurePose stand = Stand(FigureKind.Survivor, FigureWeapon.None, spec);
+        FigurePose sit = IdlePose(NpcIdlePose.Sit)[0];
         return
         [
             stand with { ArmNAngle = R(45f), ArmNReach = 0.72f, Lean = 0.08f, HeadTilt = 0.08f },
             stand with { ArmNAngle = R(82f), ArmNReach = 0.98f, ArmFAngle = R(14f), Lean = 0.2f, HeadTilt = 0.04f, HeadFwd = 0.6f },
+            sit with { ArmNAngle = R(62f), ArmNReach = 0.8f, Lean = 0.14f },
+            sit with { ArmNAngle = R(88f), ArmNReach = 0.98f, Lean = 0.24f, HeadFwd = 0.6f },
         ];
     }
 }

@@ -114,6 +114,8 @@ public static class CoverageAudit
                 }
             }
 
+            interior.UnionWith(RoomScenes.Plan(city.Buildings, city.Zones, city.Seed, new HashSet<int>()).Select(p => p.Prop));
+
             foreach (EncounterPlan plan in EncounterPlanner.Plan(city))
             {
                 report.Encounters[plan.District] = report.Encounters.GetValueOrDefault(plan.District) + 1;

@@ -19,7 +19,7 @@ public static class ItemCatalogTenth
         new() { Id = "picklejar", Name = "Jar of Pickles", Kind = ItemKind.Food, MaxStack = 5, Description = "Cucumbers in sour brine, sealed with a bent lid. They keep for years. Restores 7 health and some stamina.", Heal = 7, Stamina = 14 },
         new() { Id = "gingersnaps", Name = "Ginger Snaps", Kind = ItemKind.Food, MaxStack = 8, Description = "A paper sleeve of hard, spiced biscuits. Barely a meal, but they get you up the next hill. Restores 4 health and a lot of stamina.", Heal = 4, Stamina = 30 },
         new() { Id = "cordial", Name = "Elderflower Cordial", Kind = ItemKind.Medicine, MaxStack = 4, Description = "A small bottle of pale, sweet syrup. Restores 10 health and some stamina, and steadies the nerves for forty seconds.", Heal = 10, Stamina = 12 },
-        new() { Id = "chalk", Name = "Stick of Chalk", Kind = ItemKind.Gadget, MaxStack = 6, Description = "White chalk worn to a stub. Good for marking a door, a count of days or a way home." },
+        new() { Id = "chalk", Name = "Stick of Chalk", Kind = ItemKind.Gadget, MaxStack = 6, Description = "White chalk worn to a stub, the kind survivors mark doors and count days with. A trader will take it." },
         new() { Id = "signalmirror", Name = "Signal Mirror", Kind = ItemKind.Gadget, MaxStack = 1, Description = "A palm sized steel mirror with a sighting hole. It throws a spot of sun a mile; the dead never look up, but traders like it." },
     ];
 

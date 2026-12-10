@@ -63,10 +63,7 @@ public sealed partial class PlayerActor
                 goods.Visible = false;
             }
 
-            if (!Sitting)
-            {
-                sprite.SetPose(null);
-            }
+            sprite.SetPose(null);
 
             return;
         }
@@ -84,19 +81,17 @@ public sealed partial class PlayerActor
             return;
         }
 
-        if (!Sitting)
+        // A sitter reaches out from the seat: the seated poses follow the standing ones.
+        int pose = Sitting ? 2 + reach : reach;
+        if (handPose == null || handPose[0] != frames.Frames[pose])
         {
-            if (handPose == null || handPose[0] != frames.Frames[reach])
-            {
-                handPose = [frames.Frames[reach]];
-            }
-
-            sprite.SetPose(handPose);
+            handPose = [frames.Frames[pose]];
         }
 
+        sprite.SetPose(handPose);
         goods.Visible = held;
         goods.Texture = ArtLibrary.Goods(item);
-        Vector2 hand = frames.Hands[reach];
-        goods.Position = new Vector2(MathF.Round((hand.X + 2f) * (sprite.FacingRight ? 1f : -1f)), MathF.Round((Sitting ? -22f : hand.Y) - 2f));
+        Vector2 hand = frames.Hands[pose];
+        goods.Position = new Vector2(MathF.Round((hand.X + 2f) * (sprite.FacingRight ? 1f : -1f)), MathF.Round(hand.Y - 2f));
     }
 }

@@ -216,7 +216,7 @@ public partial class GameWorld
             District = zone.District,
             Name = TradeRules.NameOf(Seed, visit, look.Female),
             LookCode = (look with { Accessory = 0 }).Encode(),
-            Left = WorldEventPlan.TraderStay(caravan),
+            Left = WorldEventPlan.TraderStay(caravan) * ProjectGoods.StayFactor(Campaign.HasProject(BaseProjects.MarketStall)),
             Offers = PricedOffers(visit, zone.District),
         };
         BroadcastTrader();

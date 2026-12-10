@@ -105,7 +105,7 @@ public partial class GameWorld
         ambienceMoveClock = moved ? 0.3f : Math.Max(0f, ambienceMoveClock - dt);
         ZoneInfo zone = City.Zones[Local.Zone];
         bool storm = WorldEventPlan.Rains(eventKind);
-        AmbienceScene scene = new(zone.Kind, zone.Access, zone.District, storm, Local.Dead ? RideKind.None : Local.Ride, ambienceMoveClock > 0f, WorldEventPlan.IsWeather(eventKind) ? eventKind : WorldEventKind.None, CrowdNear(), BuildingOf(zone));
+        AmbienceScene scene = new(zone.Kind, zone.Access, zone.District, storm, Local.Dead ? RideKind.None : Local.Ride, ambienceMoveClock > 0f, WorldEventPlan.IsWeather(eventKind) ? eventKind : WorldEventKind.None, CrowdNear(), BuildingOf(zone), lighting.Cycle.Hour);
         AmbiencePlan.Fill(scene, ambienceLevels, ambiencePitches);
         float master = GameSettings.Current.MusicVolume;
         foreach (AmbienceChannel channel in ambience)
@@ -113,6 +113,7 @@ public partial class GameWorld
             channel.Update(dt, ambienceLevels[(int)channel.Layer], ambiencePitches[(int)channel.Layer], master);
         }
 
+        groundWet = WeatherRules.Ease(groundWet, storm ? 1f : 0f, dt);
         groundSnow = WeatherRules.Ease(groundSnow, WeatherRules.SnowCover(eventKind), dt);
         for (int i = 0; i < groundMarks.Length; i++)
         {

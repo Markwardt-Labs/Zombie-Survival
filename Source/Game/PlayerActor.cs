@@ -92,6 +92,9 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     /// <summary>How far the light of a flashlight reaches around its holder in pixels.</summary>
     private static readonly float flashlightRadius = 190f;
 
+    /// <summary>How far the light of a tactical lamp reaches.</summary>
+    private static readonly float tacticalRadius = 250f;
+
     private static readonly float flashlightEnergy = 0.85f;
 
     public int PeerId { get; }
@@ -254,6 +257,9 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         return index <= 0 ? 0 : NameTagRules.Level([.. close.Select(p => (p.Position.X, (float)p.nameTag!.Texture.GetWidth()))], index);
     }
 
+    /// <summary>Gets how far this player's light reaches around them, which the kit they carry tells every machine.</summary>
+    public float BeamRadius => (Kit & FigureKit.TacLamp) != 0 ? tacticalRadius : flashlightRadius;
+
     private void UpdateBeam()
     {
         bool visible = FlashlightOn && !Dead && !IsHiding && (IsLocal || Zone == world.Local.Zone);
@@ -262,7 +268,8 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         {
             beam.Energy = flashlightEnergy * FigureTellRules.BeamLevel(beamSeconds, beamClock, GameSettings.Current.ReduceFlashing);
             beam.Position = new Vector2(0f, crouched ? -18f : -26f);
-            FigureLift.SetBeam(GetInstanceId(), GlobalPosition + beam.Position, flashlightRadius, beam.Energy);
+            beam.TextureScale = BeamRadius * 2f / beam.Texture.GetWidth();
+            FigureLift.SetBeam(GetInstanceId(), GlobalPosition + beam.Position, BeamRadius, beam.Energy);
         }
         else
         {

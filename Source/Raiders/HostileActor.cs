@@ -27,7 +27,8 @@ public sealed partial class HostileActor : Node2D
 
     private float stuckTime;
 
-    private int blows;
+    // Which of the plain swings the last blow was; the host counts and every snapshot carries it, so a late joiner swings alike.
+    private int blow = -1;
 
     private float detourTime;
 
@@ -123,6 +124,12 @@ public sealed partial class HostileActor : Node2D
 
     /// <summary>Gets how many seconds the body has lain there.</summary>
     public float DeadAge { get; private set; }
+
+    /// <summary>Gets which of the three plain swings the last blow was.</summary>
+    public int Blow => Math.Max(0, blow);
+
+    /// <summary>Gets the swing the figure is striking with.</summary>
+    public FigureSwing Swing => sprite.AskedSwing;
 
     public bool Alive => State != HostileState.Dead;
 
@@ -356,8 +363,9 @@ public sealed partial class HostileActor : Node2D
     }
 
     /// <summary>Sets the snapshot state on a puppet.</summary>
-    public void ApplySnapshot(Vector2 position, int zone, HostileState state, bool faceRight, float healthFraction)
+    public void ApplySnapshot(Vector2 position, int zone, HostileState state, bool faceRight, float healthFraction, int hostBlow = 0)
     {
+        blow = hostBlow;
         if (Zone != zone)
         {
             Zone = zone;
@@ -421,7 +429,12 @@ public sealed partial class HostileActor : Node2D
         {
             case HostileState.Attack:
                 sprite.AttackDuration = 0.55f;
-                sprite.Strike(blows++);
+                if (!IsPuppet)
+                {
+                    blow = (blow + 1) % 3;
+                }
+
+                sprite.Strike(Math.Max(0, blow));
                 break;
             case HostileState.Hurt:
                 sprite.Play(AnimClip.Hurt, true);

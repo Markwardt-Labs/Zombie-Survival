@@ -95,10 +95,10 @@ public static class InteriorArt
 
     /// <summary>Returns how many looks a room prop is painted in: the wall decorations (<see cref="WallVariety"/>), the small clutter (<see cref="ClutterVariety"/>) and the pieces that repeat most (<see cref="RepeatVariety"/>) have their own counts, everything else 3. The art cache and the container states use it, so both stay bounded.</summary>
     public static int Variants(string propId)
-        => WallVariety.Has(propId) ? WallVariety.Looks : ClutterVariety.Has(propId) ? ClutterVariety.Looks : RepeatVariety.Has(propId) ? RepeatVariety.Looks(propId) : 3;
+        => WallVariety.Has(propId) ? WallVariety.Looks : ClutterVariety.Has(propId) ? ClutterVariety.LooksOf(propId) : RepeatVariety.Has(propId) ? RepeatVariety.Looks(propId) : 3;
 
     /// <summary>Paints a prop at exactly its catalog size, with its ground contact on the bottom row.</summary>
-    public static PixelCanvas Prop(string propId, int seed)
+    public static PixelCanvas Prop(string propId, int seed, bool taken = false)
     {
         PropDef def = PropCatalog.Get(propId);
         PixelCanvas canvas = new(def.Width, def.Height);
@@ -107,9 +107,9 @@ public static class InteriorArt
         {
             WallVariety.Paint(propId, canvas, random, seed % WallVariety.Looks);
         }
-        else if (seed % ClutterVariety.Looks >= ClutterVariety.First && ClutterVariety.Has(propId))
+        else if (ClutterVariety.Has(propId) && seed % ClutterVariety.LooksOf(propId) >= ClutterVariety.First)
         {
-            ClutterVariety.Paint(propId, canvas, random, seed % ClutterVariety.Looks);
+            ClutterVariety.Paint(propId, canvas, random, seed % ClutterVariety.LooksOf(propId));
         }
         else if (RepeatVariety.Has(propId) && seed % RepeatVariety.Looks(propId) != 0)
         {
@@ -122,6 +122,12 @@ public static class InteriorArt
         else
         {
             canvas.Part(0, 0, def.Width, def.Height, InteriorPalette.Cardboard);
+        }
+
+        // A room scene whose keepsake has been taken is painted the same and then loses that part.
+        if (taken && SceneStories.Of(propId) is { } story)
+        {
+            canvas.Image.FillRect(story.Gone, Colors.Transparent);
         }
 
         if (!SurfaceDecor.Soft.Contains(propId) && !FourthDecor.Soft.Contains(propId) && !SixthDecor.Soft.Contains(propId) && !SeventhDecor.Soft.Contains(propId) && !EleventhDecor.Soft.Contains(propId))

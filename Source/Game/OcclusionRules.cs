@@ -42,6 +42,21 @@ public static class OcclusionRules
     public static Rect2 Box(Vector2 foot, float width, float height)
         => new(foot.X - (width / 2f), foot.Y - height, width, height);
 
+    /// <summary>Returns where the door of a wall running side to side is drawn.</summary>
+    public static Rect2 DoorwayArea(Doorway doorway)
+        => new(doorway.X - doorway.HalfWidth, doorway.Y + 5f - 48f, doorway.HalfWidth * 2f, 48f);
+
+    /// <summary>Returns whether a prop of a street, tunnel or roof is all but hidden behind another standing in front of it.</summary>
+    public static bool Buried(IReadOnlyList<StreetProp> props, int index)
+    {
+        static Rect2 Drawn(StreetProp prop, StreetPropDef def)
+            => new(prop.Position.X - (def.Width / 2f), prop.Position.Y - def.Height, def.Width, def.Height);
+
+        StreetProp hidden = props[index];
+        Rect2 box = Drawn(hidden, StreetPropCatalog.Get(hidden.Id));
+        return Tucked(box, hidden.Position.Y, [.. props.Select(p => (Prop: p, Def: StreetPropCatalog.Get(p.Id))).Where(p => p.Def.FootDepth > 0 && Math.Abs(p.Prop.Position.X - hidden.Position.X) < p.Def.Width).Select(p => (Drawn(p.Prop, p.Def), p.Prop.Position.Y))]);
+    }
+
     /// <summary>Returns whether a cover is drawn over something standing at a foot: its own foot is lower on the screen.</summary>
     public static bool InFront(float coverFootY, float footY)
         => coverFootY > footY + 0.5f;

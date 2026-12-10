@@ -32,6 +32,10 @@ public partial class GameWorld
     public bool Pushing(PlayerActor player)
         => Haul.HeldBy(player.PeerId) != null;
 
+    /// <summary>Returns whether a player or party member at a spot shows themselves helping with a cart somebody else is pushing.</summary>
+    public bool HelpsPush(int zone, Vector2 position, bool facingRight)
+        => Players.Values.Any(p => !p.Dead && !p.IsHiding && p.Zone == zone && p.Position != position && Pushing(p) && HaulRules.LendsShoulder(p.Position, p.FacingRight, position, facingRight));
+
     private bool PushHelped(PlayerActor pusher)
         => Players.Values.Any(p => p != pusher && !p.Dead && !p.IsHiding && p.Zone == pusher.Zone && p.Position.DistanceTo(pusher.Position) <= HaulRules.HelpRange)
             || partyActors.Values.Any(m => !m.Down && m.Zone == pusher.Zone && m.Position.DistanceTo(pusher.Position) <= HaulRules.HelpRange);

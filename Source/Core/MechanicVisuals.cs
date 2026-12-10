@@ -111,7 +111,16 @@ public static class MechanicVisuals
         WornNumberEntries(list);
         AmountEntries(list);
         HeldNumberEntries(list);
+        QuietNumberEntries(list);
         return list;
+    }
+
+    private static void QuietNumberEntries(List<MechanicVisual> list)
+    {
+        list.Add(Vis(VisualArea.Character, "char.armor.wear", "Worn armor close to breaking", "Gashes with pale padding and a torn strap run over the body piece and a crack splits the helmet once any worn piece is down to 30 percent, on every machine", 'A', "FigureKitRules,FigureRenderer"));
+        list.Add(Vis(VisualArea.Social, "social.contract.reputation", "Reputation level", "A ribbon is pinned to the bottom rail of the job board for each level above the first, gold where the pay rose", 'B', "ContractBoardView,ContractArt"));
+        list.Add(Vis(VisualArea.World, "world.lock.picksnap", "Lockpick snapping", "The two halves of the pick drop to the floor and lie a few seconds, on every machine", 'A', "SpentRounds,TellPulse"));
+        list.Add(Vis(VisualArea.World, "world.haul.helper", "A second pair of hands at a handcart", "A player or party member walking behind a pushed cart and facing its way puts their arms to it", 'A', "PushArt,HaulRules"));
     }
 
     private static void HeldNumberEntries(List<MechanicVisual> list)

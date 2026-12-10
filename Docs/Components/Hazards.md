@@ -32,7 +32,7 @@ The host decides every touch, alarm and fire and tells the others (`RpcCarAlarm`
 
 Rooms of buildings away from the starting street can hold rotten floorboards and sagging ceilings, more often the more ruined the building. Rules, planner and state are in `Source/Hazards/` (`IndoorHazard*`), the art in `Source/Art/Hazards/IndoorHazardArt.cs`, the node in `IndoorHazardNode` and the world glue in `GameWorld.IndoorHazards.cs`.
 
-`IndoorHazardPlanner` runs after every other room planner, with a random stream of its own per floor, so nothing the city generates moves and old saves get the same hazards. A floor has at most one of each. The ground all round a hazard is walkable and clear of doorways, gates, containers and furniture, so it never blocks a way and can always be walked around. The manor, the starting street, special places, safehouses, secrets and buildings with a waiting survivor have none. The base and its outposts count as repaired.
+`IndoorHazardPlanner` runs after every other room planner, with a random stream of its own per floor, so nothing the city generates moves and old saves get the same hazards. A floor has at most one of each. The ground all round a hazard is walkable and clear of doorways, gates, containers and furniture, so it never blocks a way and can always be walked around, and none lies where furniture standing in front would hide much of it. The manor, the starting street, special places, safehouses, secrets and buildings with a waiting survivor have none. The base and its outposts count as repaired.
 
 Only players and the dead set them off. Party members, tamed dogs and pets mind their feet: they walk round rotten boards and the holes they leave (a bird on the wing flies over).
 

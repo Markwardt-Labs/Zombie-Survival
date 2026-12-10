@@ -427,6 +427,36 @@ internal static partial class RepeatVariety
             c.Rect(53, 14, 8, 2, Hex(0xe8e0c8));
             c.Set(61, 14, Hex(0x2a2224));
         }
+        else if (look == 4)
+        {
+            // A length of the back kicked out, splinters on the seat and a coat left over the end.
+            c.Rect(18, 3, 17, 11, wood.Deep);
+            c.Polygon([new(18, 3), new(23, 3), new(20, 9)], wood.Mid);
+            c.Polygon([new(35, 14), new(29, 14), new(35, 6)], wood.Mid);
+            c.Line(21, 13, 33, 10, wood.Light);
+            c.Line(24, 15, 30, 17, wood.Hi);
+            InteriorMat coat = PickMat(r, 0x4a5a44, 0x5a3a34, 0x34405a);
+            c.Polygon([new(50, 1), new(62, 0), new(64, 17), new(57, 24), new(52, 18)], coat.Mid);
+            c.Line(53, 3, 56, 18, coat.Dark);
+            c.Line(60, 2, 62, 15, coat.Light);
+        }
+        else if (look == 5)
+        {
+            // Left for somebody: wilted flowers, a framed picture and three candles.
+            c.Part(26, 6, 12, 11, InteriorPalette.Brass);
+            c.Rect(28, 8, 8, 7, Hex(0xb8a890));
+            c.Rect(30, 9, 4, 3, Hex(0x6a4a3a));
+            foreach (int x in new[] { 12, 17, 45 })
+            {
+                c.Rect(x, 9, 3, 7, Hex(0xe8e0c8));
+                c.Set(x + 1, 8, Hex(0xf0a030));
+            }
+
+            c.Line(41, 17, 55, 13, Hex(0x4a6a3a));
+            c.Ellipse(53, 10, 5, 5, Hex(0xc8a0a0));
+            c.Ellipse(49, 11, 5, 4, Hex(0xd8d0b0));
+            c.Ellipse(57, 13, 4, 4, Hex(0x9a6a7a));
+        }
         else
         {
             // Split back and a blanket where somebody slept.

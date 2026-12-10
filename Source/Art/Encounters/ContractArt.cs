@@ -29,6 +29,30 @@ public static class ContractArt
         return canvas;
     }
 
+    /// <summary>The most reputation pins on the bottom rail of the board: one for each level above the first.</summary>
+    public static readonly int MostPins = 9;
+
+    /// <summary>Paints the ribbons pinned along the bottom rail of the board for the reputation of the crew: one for each level above the first, a gold one for each level that raised the pay.</summary>
+    public static PixelCanvas RankPins(int level)
+    {
+        PixelCanvas canvas = new(38, 6);
+        Color[] cloth = [new(0.78f, 0.18f, 0.16f), new(0.2f, 0.36f, 0.68f), new(0.24f, 0.52f, 0.28f)];
+        Color gold = new(0.98f, 0.8f, 0.22f);
+        for (int i = 0; i < Math.Clamp(level - 1, 0, MostPins); i++)
+        {
+            int x = 1 + (i * 4);
+            bool paid = ContractRules.RewardBonus(i + 2) > ContractRules.RewardBonus(i + 1);
+            Color color = paid ? gold : cloth[i % cloth.Length];
+            canvas.Rect(x, 0, 3, 5, color);
+            canvas.Rect(x, 0, 3, 1, color.Lightened(0.35f));
+            canvas.Set(x + 1, 1, paid ? new Color(0.55f, 0.36f, 0.06f) : new Color(0.9f, 0.9f, 0.92f));
+            canvas.Set(x + 1, 4, new Color(0f, 0f, 0f, 0f));
+            canvas.Set(x + 1, 5, new Color(0f, 0f, 0f, 0f));
+        }
+
+        return canvas;
+    }
+
     /// <summary>Paints the cord strung over the board with its three pegs: a paper slip hangs from a peg for each job still open, so a taken job leaves a bare peg.</summary>
     public static PixelCanvas SlipLine(int open)
     {

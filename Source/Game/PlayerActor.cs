@@ -189,7 +189,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         UpdateNameTag();
         UpdateWork(dt);
         UpdateGestures(dt);
-        sprite.SetCarry(!Dead && !IsHiding && world.Pushing(this) ? PushArt.Frames(ShownLook) : null);
+        sprite.SetCarry(!Dead && !IsHiding && (world.Pushing(this) || world.HelpsPush(Zone, Position, sprite.FacingRight)) ? PushArt.Frames(ShownLook) : null);
         if (IsLocal)
         {
             UpdateLocal(dt);

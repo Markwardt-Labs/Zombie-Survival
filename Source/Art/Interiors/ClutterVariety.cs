@@ -3,8 +3,15 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Further shapes of the small things that turn up in room after room: bags, tins, buckets, plants, chairs and tables. Looks 0 to 2 are the original painter in its colors; looks 3 to 5 are different things of the same size and use, so two rooms side by side stop showing the same one. Placement never changes.</summary>
 internal static partial class ClutterVariety
 {
-    /// <summary>How many looks each of these props has.</summary>
+    /// <summary>How many looks most of these props have.</summary>
     public static readonly int Looks = 6;
+
+    /// <summary>The pieces that crowd a room, which have two further shapes.</summary>
+    private static readonly HashSet<string> crowding = ["trash_bag", "laundry_hamper"];
+
+    /// <summary>Returns how many looks one of these props has.</summary>
+    public static int LooksOf(string propId)
+        => crowding.Contains(propId) ? Looks + 2 : Looks;
 
     /// <summary>The first look painted here rather than by the prop's own painter.</summary>
     public static readonly int First = 3;
@@ -109,6 +116,34 @@ internal static partial class ClutterVariety
     private static void TrashBag(PixelCanvas c, RandomNumberGenerator r, int look)
     {
         InteriorMat bag = PickMat(r, 0x2a2a32, 0x35402f, 0x3a3a46);
+        if (look == 6)
+        {
+            // A white kitchen bag, tied tall, its red drawstring showing.
+            InteriorMat white = Mat(0xc8c8c0);
+            c.Ellipse(3, 7, 14, 13, white.Mid);
+            c.Ellipse(5, 8, 8, 7, white.Light);
+            c.Polygon([new(7, 9), new(8, 2), new(12, 4), new(13, 9)], white.Mid);
+            c.Rect(7, 5, 7, 2, Hex(0xc04038));
+            c.Line(12, 6, 16, 11, Hex(0xc04038));
+            c.Line(9, 14, 12, 18, white.Dark);
+            c.Dust(0, 0, c.Width, c.Height, r, 0.2f);
+            return;
+        }
+
+        if (look == 7)
+        {
+            // Dumped open at the neck, peelings and a boot across the floor.
+            c.Ellipse(1, 7, 13, 12, bag.Mid);
+            c.Ellipse(2, 8, 7, 6, bag.Light);
+            c.Polygon([new(11, 11), new(15, 9), new(15, 18), new(11, 17)], bag.Deep);
+            c.Rect(13, 16, 7, 4, Hex(0x8a9a4a));
+            c.Rect(15, 14, 3, 3, Hex(0xd89040));
+            c.Rect(16, 11, 3, 7, Hex(0x5a3a28));
+            c.Rect(16, 16, 4, 3, Hex(0x5a3a28));
+            c.Dust(0, 0, c.Width, c.Height, r, 0.2f);
+            return;
+        }
+
         if (look == 3)
         {
             // Two small tied sacks leaning on each other.
@@ -362,6 +397,41 @@ internal static partial class ClutterVariety
 
     private static void Hamper(PixelCanvas c, RandomNumberGenerator r, int look)
     {
+        if (look == 6)
+        {
+            // Knocked over, the washing dragged out across the floor.
+            InteriorMat wick = Mat(0x8a6a44);
+            c.Round(0, 10, 11, 14, wick);
+            for (int y = 13; y < 22; y += 3)
+            {
+                c.Rect(1, y, 9, 1, wick.Deep);
+            }
+
+            c.Ellipse(8, 11, 5, 13, Hex(0x2a2224));
+            InteriorMat shirt = PickMat(r, 0x6a8ab0, 0xb86a5a, 0x8a9a7a);
+            c.Polygon([new(9, 16), new(15, 18), new(18, 24), new(9, 24)], shirt.Mid);
+            c.Line(10, 18, 15, 22, shirt.Light);
+            c.Rect(12, 22, 6, 2, Hex(0xd8d4c4));
+            c.Dust(0, 0, 18, 24, r, 0.25f);
+            return;
+        }
+
+        if (look == 7)
+        {
+            // A tall painted linen bin, lid shut, one towel hung over it.
+            InteriorMat enamel = PickMat(r, 0xc8c4b8, 0x8ab0a8, 0xb89aa8);
+            c.Part(2, 4, 14, 20, enamel);
+            c.Part(1, 2, 16, 4, enamel);
+            c.Rect(7, 0, 4, 2, InteriorPalette.Brass.Mid);
+            InteriorMat towel = PickMat(r, 0xb8403a, 0x3a5a8a, 0xc8a040);
+            c.Rect(9, 3, 7, 3, towel.Light);
+            c.Rect(10, 6, 6, 10, towel.Mid);
+            c.Rect(10, 13, 6, 1, towel.Hi);
+            c.Rect(4, 9, 3, 1, enamel.Deep);
+            c.Dust(0, 0, 18, 24, r, 0.25f);
+            return;
+        }
+
         if (look == 3)
         {
             // Wicker with its lid left ajar and a sock over the side.

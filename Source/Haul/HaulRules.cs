@@ -30,6 +30,10 @@ public static class HaulRules
     /// <summary>How close another survivor must be to a pushed cart to lend a shoulder.</summary>
     public static readonly float HelpRange = 56f;
 
+    /// <summary>Returns whether somebody is seen to put their shoulder to a pushed cart: near the pusher, facing the way it goes and not out in front of them.</summary>
+    public static bool LendsShoulder(Vector2 pusher, bool pusherRight, Vector2 helper, bool helperRight)
+        => pusher.DistanceTo(helper) <= HelpRange && pusherRight == helperRight && (helper.X - pusher.X) * (pusherRight ? 1f : -1f) <= 8f;
+
     /// <summary>The seconds of heaving one load onto a cart.</summary>
     public static readonly float HeaveSeconds = 3.2f;
 

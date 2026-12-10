@@ -14,6 +14,13 @@ public sealed class StagedGround
 
     private static readonly int clutterHeight = 56;
 
+    // A middling piece that a wider one covers all but whole goes too: left standing it reads as run through it.
+    private static readonly int coveredWidth = 96;
+
+    private static readonly int coveredHeight = 64;
+
+    private static readonly float coveredShare = 0.9f;
+
     // Props something else stands on, lights, burns or hangs from, which must stay where they are.
     private static readonly HashSet<string> fixtures =
     [
@@ -84,7 +91,7 @@ public sealed class StagedGround
                             staged.fronted[(zone.Id, i)] = Math.Max(foot + 0.5f, staged.FrontOf(zone.Id, i) ?? 0f);
                         }
                     }
-                    else if (!kept.Contains(i) && MayGo(def, prop, loops))
+                    else if (!kept.Contains(i) && MayGo(def, prop, loops, Math.Min(right, prop.Position.X + (def.Width / 2f)) - Math.Max(left, prop.Position.X - (def.Width / 2f)), right - left))
                     {
                         if (!staged.cleared.TryGetValue(zone.Id, out HashSet<int>? set))
                         {
@@ -164,8 +171,9 @@ public sealed class StagedGround
         }
     }
 
-    private static bool MayGo(StreetPropDef def, StreetProp prop, IReadOnlyList<AmbientLoop> loops)
-        => def.Width <= clutterWidth && def.Height <= clutterHeight && !fixtures.Contains(prop.Id) && !LairPlan.IsLair(prop.Id) && !Shelters.IsStreet(prop.Id) && PropFires.Of(prop.Id) == null
+    private static bool MayGo(StreetPropDef def, StreetProp prop, IReadOnlyList<AmbientLoop> loops, float shared, float pieceWidth)
+        => ((def.Width <= clutterWidth && def.Height <= clutterHeight) || (def.Width <= coveredWidth && def.Height <= coveredHeight && pieceWidth >= def.Width && shared >= def.Width * coveredShare))
+            && !fixtures.Contains(prop.Id) && !LairPlan.IsLair(prop.Id) && !Shelters.IsStreet(prop.Id) && PropFires.Of(prop.Id) == null
             && !loops.Any(l => Math.Abs(l.Position.X - prop.Position.X) <= def.Width / 2f && l.Position.Y <= prop.Position.Y + 2f && l.Position.Y >= prop.Position.Y - def.Height - 24f);
 
     private static Rect2I Opaque(PixelCanvas canvas)

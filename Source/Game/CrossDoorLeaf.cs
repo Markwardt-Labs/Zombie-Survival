@@ -18,6 +18,24 @@ public sealed partial class CrossDoorLeaf : DoorwayPiece
         this.seed = seed;
     }
 
+    /// <summary>How far to the side the free edge of an open leaf stands from its hinge.</summary>
+    public static readonly float OpenReach = 13f;
+
+    /// <summary>How far back into the room the free edge of an open leaf stands.</summary>
+    public static readonly float OpenDepth = 23f;
+
+    /// <inheritdoc/>
+    public override Rect2? CoverArea => Door.Open && !Door.Broken ? OpenArea(Position, width, swing) : null;
+
+    /// <summary>Returns the area an open leaf hides, from the origin of the piece, its gap width and the side it is hinged on.</summary>
+    public static Rect2 OpenArea(Vector2 origin, float width, int swing)
+    {
+        float hinge = swing > 0 ? 0f : width;
+        float left = swing > 0 ? hinge : hinge - OpenReach;
+        float height = OpenDepth + CrossDoor.DoorHeight - 2f;
+        return new Rect2(origin.X + left, origin.Y - height, OpenReach, height);
+    }
+
     public override void _Draw()
     {
         if (Door.Broken)
@@ -35,7 +53,7 @@ public sealed partial class CrossDoorLeaf : DoorwayPiece
         float hinge = swing > 0 ? 0f : width;
         float toward = swing > 0 ? 1f : -1f;
         Vector2 foot = new(hinge, 0f);
-        Vector2 end = new(hinge + (toward * 13f), -23f);
+        Vector2 end = new(hinge + (toward * OpenReach), -OpenDepth);
         Vector2 up = new(0, -CrossDoor.DoorHeight + 2f);
         DrawColoredPolygon([foot, end, end + new Vector2(toward * 4f, 3f), foot + new Vector2(toward * 4f, 3f)], new Color(0f, 0f, 0f, 0.28f));
         DrawColoredPolygon([foot, end, end + up, foot + up], Leaf);

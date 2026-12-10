@@ -74,6 +74,29 @@ public sealed partial class ContractBoardView : Node2D
         ZIndex = 1;
     }
 
+    private Sprite2D? pins;
+
+    /// <summary>Gets the reputation level the pins on the bottom rail show.</summary>
+    public int RankShown { get; private set; } = 1;
+
+    /// <summary>Pins a ribbon on the bottom rail for each level of reputation above the first, gold for those that raised the pay.</summary>
+    public void ShowRank(int level)
+    {
+        if (level == RankShown)
+        {
+            return;
+        }
+
+        RankShown = level;
+        if (pins == null)
+        {
+            pins = new Sprite2D { Centered = false, TextureFilter = TextureFilterEnum.Nearest, Position = sprite.Position + new Vector2(3f, 26f) };
+            AddChild(pins);
+        }
+
+        pins.Texture = ContractArt.RankPins(level).ToTexture();
+    }
+
     /// <summary>Gets how many pay crates stand at the foot of the board.</summary>
     public int CrateCount => crates.Count;
 

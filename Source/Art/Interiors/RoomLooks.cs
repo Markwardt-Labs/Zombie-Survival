@@ -6,8 +6,12 @@ public static class RoomLooks
     // The first half of these are one shape in other colors, so the other shapes are dealt between them.
     private static readonly int[] clutterOrder = [3, 0, 4, 1, 5, 2];
 
+    private static readonly int[] crowdingOrder = [3, 0, 6, 4, 1, 7, 5, 2];
+
     // Where the colors barely differ only one of the original shape is dealt.
     private static readonly int[] shapeOrder = [3, 0, 4, 5];
+
+    private static readonly int[] crowdingShapes = [3, 0, 6, 4, 7, 5];
 
     private static readonly HashSet<string> oneShape = ["trash_bag", "wet_floor_sign", "cactus_pot", "overturned_chair"];
 
@@ -37,7 +41,8 @@ public static class RoomLooks
             }
         }
 
-        int[]? order = oneShape.Contains(prop.Def.Id) ? shapeOrder : ClutterVariety.Has(prop.Def.Id) ? clutterOrder : null;
+        bool crowding = ClutterVariety.Has(prop.Def.Id) && ClutterVariety.LooksOf(prop.Def.Id) > ClutterVariety.Looks;
+        int[]? order = oneShape.Contains(prop.Def.Id) ? crowding ? crowdingShapes : shapeOrder : ClutterVariety.Has(prop.Def.Id) ? crowding ? crowdingOrder : clutterOrder : null;
         int turn = (int)(((long)first.Seed + before) % (order?.Length ?? looks));
         return order?[turn] ?? turn;
     }

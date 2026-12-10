@@ -8,7 +8,7 @@ Each street gets one handcart and two salvage piles where there is room (`HaulPl
 
 ## Wheeling
 
-E takes the handles of a standing cart; one cart per pair of hands. The cart rolls ahead of its holder, who walks slower with every load (84 percent of a walk empty, 60 percent full), cannot sprint and cannot run or swing the cart into walls or props. Another survivor or a party member close by lends a shoulder, which gives back much of the speed and shortens heaving. A rolling cart rattles: it is heard farther than a footstep, farther when full, and wandering zombies come to look. A blow, an attack, a tool, a hiding place or any other action puts the handles down.
+E takes the handles of a standing cart; one cart per pair of hands. The cart rolls ahead of its holder, who walks slower with every load (84 percent of a walk empty, 60 percent full), cannot sprint and cannot run or swing the cart into walls or props. Another survivor or a party member close by lends a shoulder, which gives back much of the speed and shortens heaving; one who walks behind the cart and faces its way is seen putting their arms to it (`HaulRules.LendsShoulder`). A rolling cart rattles: it is heard farther than a footstep, farther when full, and wandering zombies come to look. A blow, an attack, a tool, a hiding place or any other action puts the handles down.
 
 Alleys, the manor gate and the rubble edge let a cart through. Doors, stairs, ladders and manholes do not: going through one leaves it behind. A cart standing at such a way is taken with R, or with E when it is nearer than a door that has a use for R. Nobody wheels and drives at once: base vehicles are left aside while the handles are held.
 

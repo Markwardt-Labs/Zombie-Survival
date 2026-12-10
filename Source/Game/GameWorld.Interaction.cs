@@ -222,7 +222,7 @@ public partial class GameWorld
             }
         }
 
-        return PreferNearest(ContainerInteraction(zone, position) ?? SecretInteraction(zone, position), doorway, door, position, out isDoor);
+        return PreferNearest(ContainerInteraction(zone, position) ?? SecretInteraction(zone, position) ?? SceneInteraction(zone, position), doorway, door, position, out isDoor);
     }
 
     /// <summary>Returns the target that owns the marker among the people, sites, finds and traps in reach: the nearest, and the more important action when they are about as near.</summary>

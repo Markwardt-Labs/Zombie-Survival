@@ -18,6 +18,8 @@ public static class IndoorHazardPlanner
 
     private static readonly int attempts = 36;
 
+    private static readonly float hiddenShare = 0.35f;
+
     /// <summary>Returns the hazards of a city, leaving out the buildings that keep their own look.</summary>
     public static IReadOnlyList<IndoorHazard> Plan(CityMap city, IReadOnlySet<int> excluded)
     {
@@ -111,6 +113,13 @@ public static class IndoorHazardPlanner
                     return false;
                 }
             }
+        }
+
+        // Nor behind furniture tall enough to hide it: it is a thing to be seen and walked round.
+        Rect2 lying = IndoorHazardRules.Box(kind, at);
+        if (floor.Props.Any(p => p.Def.Placement is PropPlacement.Back or PropPlacement.Floor && p.FootY > at.Y && WallDecorRules.StandingRect(p).Intersection(lying).Area > lying.Area * hiddenShare))
+        {
+            return false;
         }
 
         if (floor.Doorways.Any(d => d.Horizontal

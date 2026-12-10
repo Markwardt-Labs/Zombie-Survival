@@ -24,7 +24,40 @@ public enum BaseSpaceKind : byte
 /// <param name="FenceY">For the yard, the y of the fence line, or zero.</param>
 /// <param name="GateX">For the yard, the x of the gate and the path, or zero.</param>
 /// <param name="RidgeSort">For the yard, the y the roofline props sort by, so they draw in front of the house.</param>
-public sealed record BaseSpace(int Zone, BaseSpaceKind Kind, Rect2 Floor, IReadOnlyList<Rect2> Blockers, IReadOnlyList<Rect2> Keep, IReadOnlyList<Vector2> WallTaken, IReadOnlyList<Vector2> Ridge, float FenceY = 0f, float GateX = 0f, float RidgeSort = 0f);
+/// <param name="Seen">The pictures already standing there, which a prop is stood neither behind nor in front of while there is another spot.</param>
+public sealed record BaseSpace(int Zone, BaseSpaceKind Kind, Rect2 Floor, IReadOnlyList<Rect2> Blockers, IReadOnlyList<Rect2> Keep, IReadOnlyList<Vector2> WallTaken, IReadOnlyList<Vector2> Ridge, float FenceY = 0f, float GateX = 0f, float RidgeSort = 0f, IReadOnlyList<BaseSeen>? Seen = null);
+
+/// <summary>A picture standing in a base space and how much of it may be hidden.</summary>
+/// <param name="Area">What it covers on screen, in zone coordinates.</param>
+/// <param name="Foot">The depth it is drawn at: what has a greater one is drawn over it.</param>
+/// <param name="Limit">The share of it that anything standing in front may cover, one when it does not matter.</param>
+public readonly record struct BaseSeen(Rect2 Area, float Foot, float Limit)
+{
+    /// <summary>Returns whether a picture can join the ones there: not much of it behind them, and none of them much behind it.</summary>
+    public static bool Fits(BaseSeen added, IReadOnlyList<BaseSeen> there)
+    {
+        float hidden = 0f;
+        foreach (BaseSeen other in there)
+        {
+            float over = other.Area.Intersection(added.Area).Area;
+            if (over <= 0f)
+            {
+                continue;
+            }
+
+            if (other.Foot > added.Foot + 0.5f)
+            {
+                hidden += over;
+            }
+            else if (added.Foot > other.Foot + 0.5f && over > other.Area.Area * other.Limit)
+            {
+                return false;
+            }
+        }
+
+        return hidden <= added.Area.Area * added.Limit;
+    }
+}
 
 /// <summary>One placed prop of a base project.</summary>
 /// <param name="Project">The project it belongs to, or an empty text for the stash.</param>
@@ -69,28 +102,61 @@ public static class BaseLayoutPlan
     // How far out from the back wall nothing is stood below a readout.
     private static readonly float readoutClearDepth = 20f;
 
+    // The shares of a picture that may be hidden: what is searched or read stays in plain view.
+    private static readonly float furnitureShown = 0.4f;
+
+    private static readonly float searchedShown = 0.3f;
+
+    private static readonly float stashShown = 0.2f;
+
+    private static readonly float boardShown = 0.15f;
+
+    // A board no wall shows more of than this stands in a room instead.
+    private static readonly float boardLost = 0.6f;
+
+    private static readonly float openingShown = 0.08f;
+
+    private static readonly float doorwayShown = 0.3f;
+
     /// <summary>Lays out the stash and the props of the projects over the rooms and the outdoor space.</summary>
     public static BaseLayout Build(IReadOnlyList<BaseSpace> rooms, BaseSpace? outdoor, IEnumerable<string> projects, int seed, bool stash, BaseDayLook day = BaseDayLook.None, int capacity = 0, IReadOnlyCollection<Specialist>? specialists = null)
     {
         List<string> list = [.. projects];
 
+        // Props are stood where nothing hides them; a base too small for that stands them as they fit.
+        BaseLayout tidy = Lay(true);
+        if (tidy.Skipped.Count == 0)
+        {
+            return tidy;
+        }
+
+        BaseLayout crowded = Lay(false);
+        return crowded.Skipped.Count < tidy.Skipped.Count ? crowded : tidy;
+
+        BaseLayout Lay(bool careful)
+            => Best(rooms, outdoor, list, seed, stash, day, capacity, specialists, careful);
+    }
+
+    private static BaseLayout Best(IReadOnlyList<BaseSpace> rooms, BaseSpace? outdoor, List<string> list, int seed, bool stash, BaseDayLook day, int capacity, IReadOnlyCollection<Specialist>? specialists, bool careful)
+    {
         // The readouts of a taken base are hung before the project props, which then leave the floor below them free: hung last, a built up base had no clear wall left for them. In a base too small for both, what was built comes first.
-        BaseLayout early = Lay(rooms, outdoor, list, seed, stash, day, capacity, specialists, true);
+        BaseLayout early = Lay(rooms, outdoor, list, seed, stash, day, capacity, specialists, true, careful);
         if (early.Skipped.Count == 0)
         {
             return early;
         }
 
-        BaseLayout late = Lay(rooms, outdoor, list, seed, stash, day, capacity, specialists, false);
+        BaseLayout late = Lay(rooms, outdoor, list, seed, stash, day, capacity, specialists, false, careful);
         return late.Skipped.Count < early.Skipped.Count ? late : early;
     }
 
-    private static BaseLayout Lay(IReadOnlyList<BaseSpace> rooms, BaseSpace? outdoor, IReadOnlyList<string> projects, int seed, bool stash, BaseDayLook day, int capacity, IReadOnlyCollection<Specialist>? specialists, bool readoutsFirst)
+    private static BaseLayout Lay(IReadOnlyList<BaseSpace> rooms, BaseSpace? outdoor, IReadOnlyList<string> projects, int seed, bool stash, BaseDayLook day, int capacity, IReadOnlyCollection<Specialist>? specialists, bool readoutsFirst, bool careful)
     {
         List<BaseSpot> spots = [];
         List<(string, BaseProp)> skipped = [];
         Dictionary<int, List<Rect2>> placed = [];
         Dictionary<int, List<Vector2>> walls = [];
+        Dictionary<int, List<BaseSeen>> shown = [];
         HashSet<string> built = [.. projects];
         int index = 0;
         if (stash && rooms.Count > 0)
@@ -114,7 +180,7 @@ public static class BaseLayoutPlan
                     {
                         Place(project.Id, site, i);
                     }
-                    else if (!Place(project.Id, site, i, false))
+                    else if (!Place(project.Id, site, i, false, false, careful))
                     {
                         homeless.Add((project.Id, site, i));
                     }
@@ -127,7 +193,11 @@ public static class BaseLayoutPlan
         index = 20000;
         foreach ((string project, BaseSite site, int copy) in homeless)
         {
-            Place(project, site with { Area = BaseArea.Store }, copy, true, true);
+            if (!Place(project, site with { Area = BaseArea.Store }, copy, !careful, true) && careful)
+            {
+                // Better half hidden on a wall than not there at all.
+                Place(project, site, copy);
+            }
         }
 
         index = next;
@@ -205,15 +275,21 @@ public static class BaseLayoutPlan
             index = kept;
         }
 
-        bool Place(string project, BaseSite site, int copy, bool report = true, bool standing = false)
+        bool Place(string project, BaseSite site, int copy, bool report = true, bool standing = false, bool shownOnly = false)
         {
             index++;
-            SeededRandom random = SeededRandom.From(seed, 4417, index);
-            foreach (BaseSpace space in Order(rooms, outdoor, site.Area))
+
+            // The share of itself a picture may lose: first its own, then, for a board that must be seen, most of it, and last anything.
+            float?[] passes = !careful ? [null] : shownOnly ? [0f, boardLost] : [0f, boardLost, null];
+            foreach (float? lost in passes)
             {
-                if (TryPlace(space, project, site, copy, random, spots, placed, walls, standing))
+                SeededRandom random = SeededRandom.From(seed, 4417, index);
+                foreach (BaseSpace space in Order(rooms, outdoor, site.Area))
                 {
-                    return true;
+                    if (TryPlace(space, project, site, copy, random, spots, placed, walls, shown, standing, lost))
+                    {
+                        return true;
+                    }
                 }
             }
 
@@ -256,7 +332,7 @@ public static class BaseLayoutPlan
         }
     }
 
-    private static bool TryPlace(BaseSpace space, string project, BaseSite site, int copy, SeededRandom random, List<BaseSpot> spots, Dictionary<int, List<Rect2>> placed, Dictionary<int, List<Vector2>> walls, bool standing)
+    private static bool TryPlace(BaseSpace space, string project, BaseSite site, int copy, SeededRandom random, List<BaseSpot> spots, Dictionary<int, List<Rect2>> placed, Dictionary<int, List<Vector2>> walls, Dictionary<int, List<BaseSeen>> shown, bool standing, float? lost)
     {
         BasePropInfo info = standing ? BaseCatalog.Standing(site.Prop) : BaseCatalog.Info(site.Prop);
         if (!placed.TryGetValue(space.Zone, out List<Rect2>? mine))
@@ -264,6 +340,12 @@ public static class BaseLayoutPlan
             mine = [];
             placed[space.Zone] = mine;
             walls[space.Zone] = [];
+        }
+
+        if (!shown.TryGetValue(space.Zone, out List<BaseSeen>? seen))
+        {
+            seen = [.. space.Seen ?? []];
+            shown[space.Zone] = seen;
         }
 
         bool flip = random.Chance(0.5f);
@@ -300,8 +382,19 @@ public static class BaseLayoutPlan
                         continue;
                     }
 
+                    BaseSeen? picture = Picture(site.Prop, info, foot, sortY, ridge);
+                    if (lost is { } share && picture is { } added && !BaseSeen.Fits(added with { Limit = Math.Max(added.Limit, share) }, seen))
+                    {
+                        continue;
+                    }
+
                     BaseSpot spot = new(project, site.Prop, space.Kind == BaseSpaceKind.Roof && BasePropArt.HasRoofLook(site.Prop) ? site.Variant + 1 : site.Variant, space.Zone, new Vector2(MathF.Round(foot.X), MathF.Round(foot.Y)), MathF.Round(sortY), flip && !standing, ridge, standing);
                     spots.Add(spot);
+                    if (picture is { } drawn)
+                    {
+                        seen.Add(drawn);
+                    }
+
                     if (spot.Blocker is { } blocker)
                     {
                         mine.Add(blocker);
@@ -327,6 +420,43 @@ public static class BaseLayoutPlan
         }
 
         return false;
+    }
+
+    // Where a prop is drawn, or nothing for what lies flat or stands up on the house.
+    private static BaseSeen? Picture(BaseProp prop, BasePropInfo info, Vector2 foot, float sortY, bool ridge)
+    {
+        if (info.Stand == BaseStand.Flat || ridge)
+        {
+            return null;
+        }
+
+        bool wall = info.Stand == BaseStand.Wall;
+        float bottom = wall ? ZoneInfo.FloorTop - info.Hang : MathF.Round(foot.Y);
+        Rect2 area = new(MathF.Round(foot.X) - (info.Width / 2f), bottom - info.Height, info.Width, info.Height);
+        return new BaseSeen(area, wall ? ZoneInfo.FloorTop : MathF.Round(sortY), wall ? boardShown : prop == BaseProp.Stash ? stashShown : furnitureShown);
+    }
+
+    // The furniture, doors and stairs of a floor as they are drawn.
+    private static List<BaseSeen> SeenIn(ZoneInfo zone)
+    {
+        List<BaseSeen> seen = [];
+        foreach (PlacedProp prop in zone.Props.Where(p => p.Def.Placement is PropPlacement.Back or PropPlacement.Floor))
+        {
+            seen.Add(new BaseSeen(WallDecorRules.StandingRect(prop), prop.FootY, prop.ContainerId >= 0 ? searchedShown : furnitureShown));
+        }
+
+        foreach (GateInfo gate in zone.Gates.Where(g => g.Side == GateSide.North))
+        {
+            Rect2 opening = gate.IsStairs ? new Rect2(gate.Position - 29f, ZoneInfo.FloorTop - 60f, 58f, 62f) : new Rect2(gate.Position - 14f, ZoneInfo.FloorTop - 44f, 28f, 46f);
+            seen.Add(new BaseSeen(opening, ZoneInfo.FloorTop + 2f, openingShown));
+        }
+
+        foreach (Doorway doorway in zone.Doorways.Where(d => d.Horizontal))
+        {
+            seen.Add(new BaseSeen(OcclusionRules.DoorwayArea(doorway), doorway.Y + 5f, doorwayShown));
+        }
+
+        return seen;
     }
 
     // A readout on the wall must not hide behind tall furniture standing against the wall below it.
@@ -475,7 +605,9 @@ public static class BaseLayoutPlan
             // The message painted for passing aircraft stays readable.
             keep.AddRange(RoofDecals.Plan(zone).Where(d => d.Id == "decal_message").Select(d => d.Rect));
             floor = new Rect2(floor.Position.X + 18f, floor.Position.Y + 8f, floor.Size.X - 36f, floor.Size.Y - 14f);
-            return new BaseSpace(zone.Id, BaseSpaceKind.Roof, floor, blockers ?? zone.Blockers, keep, wallTaken, [], floor.Position.Y, 0f);
+            List<BaseSeen> standing = [.. zone.StreetProps.Select(p => (Prop: p, Def: StreetPropCatalog.Get(p.Id))).Where(p => p.Def.FootDepth > 0)
+                .Select(p => new BaseSeen(new Rect2(p.Prop.Position.X - (p.Def.Width / 2f), p.Prop.Position.Y - p.Def.Height, p.Def.Width, p.Def.Height), p.Prop.Position.Y, zone.Containers.Any(c => zone.StreetProps[c.PropIndex] == p.Prop) ? searchedShown : furnitureShown))];
+            return new BaseSpace(zone.Id, BaseSpaceKind.Roof, floor, blockers ?? zone.Blockers, keep, wallTaken, [], floor.Position.Y, 0f, Seen: standing);
         }
 
         foreach (GateInfo gate in zone.Gates)
@@ -510,7 +642,7 @@ public static class BaseLayoutPlan
         }
 
         Rect2 inner = new(ZoneInfo.SideWall + 4f, floor.Position.Y, zone.Width - (2f * (ZoneInfo.SideWall + 4f)), floor.Size.Y - 6f);
-        return new BaseSpace(zone.Id, BaseSpaceKind.Room, inner, blockers ?? zone.Blockers, keep, wallTaken, []);
+        return new BaseSpace(zone.Id, BaseSpaceKind.Room, inner, blockers ?? zone.Blockers, keep, wallTaken, [], Seen: SeenIn(zone));
     }
 
     /// <summary>Returns the blockers a zone was made with: those it has now, less the ones added while the game runs, with moved furniture back where it stood.</summary>

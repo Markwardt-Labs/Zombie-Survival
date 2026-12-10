@@ -99,4 +99,7 @@ public enum FigureKit : uint
 
     /// <summary>A tactical lamp clipped to the shoulder strap.</summary>
     TacLamp = 1u << 30,
+
+    /// <summary>Worn armor that is cracked or nearly broken: gashed padding on the body piece and a split shell on the helmet.</summary>
+    Battered = 1u << 31,
 }

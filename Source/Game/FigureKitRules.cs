@@ -51,6 +51,13 @@ public static class FigureKitRules
     }
 
     /// <summary>Returns the marks of the skills at their levels: one from the first mark level, a second from the mastery level and the master's sash at the highest level.</summary>
+    /// <summary>The stage of wear from which a worn armor piece shows on the figure as battered.</summary>
+    public static readonly int BatteredStage = 2;
+
+    /// <summary>Returns whether any worn armor piece is cracked badly enough to show on the figure.</summary>
+    public static FigureKit Armor(IEnumerable<ItemStack?> worn)
+        => worn.Any(piece => piece != null && FigureTellRules.WearStage(piece.Durability / (float)Math.Max(1, ArmorRules.StartDurability(piece.Id))) >= BatteredStage) ? FigureKit.Battered : FigureKit.None;
+
     public static FigureKit Skills(Func<SkillKind, int> level)
     {
         FigureKit kit = FigureKit.None;

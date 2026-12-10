@@ -197,6 +197,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         UpdateCandle(dt);
         sprite.ShowAlight(dt, !Dead && world.InBurningFuel(Zone, Position));
 
+        sprite.SetCarry(!Down && !Dead && shown != null && world.HelpsPush(Zone, Position, sprite.FacingRight) ? PushArt.Frames(shown) : null);
         bool braced = PartyRules.Braced(Holding, Down, Dead, sprite.Clip is AnimClip.Idle);
         int hunger = Down || Dead ? 0 : missed;
         PersonAilment ailing = Down || Dead ? PersonAilment.None : AilmentRules.Of(missed, foul, Health / PartyRules.MaxHealth);

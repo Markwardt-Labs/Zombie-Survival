@@ -2,6 +2,58 @@ namespace Markwardt.ZombieSurvival;
 
 internal sealed partial class FigureRenderer
 {
+    private static readonly Color gashDark = new(0.07f, 0.05f, 0.05f);
+
+    private static readonly Color gashPadding = new(0.93f, 0.85f, 0.62f);
+
+    // A cracked body piece: two ragged gashes with the pale padding showing, and a strap torn loose that swings at the hip.
+    private void DrawBatteredVest(FigureBuffer b, FigureLayout l)
+    {
+        if (!Has(FigureKit.Battered) || look.Vest == 0 || Covered)
+        {
+            return;
+        }
+
+        Vector2 up = (l.ChestTop - l.Hip).Normalized();
+        Vector2 front = new(-up.Y, up.X);
+        Vector2 At(float t, float x) => l.Hip.Lerp(l.ChestTop, t) + (front * x);
+        float chest = spec.ChestR;
+        b.Begin();
+
+        // Each gash is a dark rent with the padding bulging out of it, across the shoulder, the ribs and the hem.
+        foreach ((float t, float from, float to) in new[] { (0.88f, -0.9f, 0.1f), (0.56f, -0.1f, 0.95f), (0.26f, -0.8f, 0.2f) })
+        {
+            Vector2 start = At(t + 0.07f, chest * from);
+            Vector2 end = At(t - 0.07f, chest * to);
+            b.Line(start, end, gashDark);
+            b.Line(start + new Vector2(1f, 1f), end + new Vector2(-1f, 1f), gashPadding);
+        }
+
+        b.Line(At(0.14f, chest * 0.75f), At(-0.28f, chest * 1.15f), gashDark);
+        b.Line(At(0.12f, chest * 0.95f), At(-0.26f, chest * 1.35f), gashPadding.Darkened(0.35f));
+        b.End(0f);
+    }
+
+    // A split helmet: a dark crack from the crown down toward the ear with a bright edge where the paint is gone.
+    private void DrawBatteredHelmet(FigureBuffer b, FigurePose pose, FigureLayout l)
+    {
+        if (!Has(FigureKit.Battered) || look.Helmet == 0 || riot)
+        {
+            return;
+        }
+
+        float tilt = HeadTiltOf(pose);
+        Vector2 c = l.Head;
+        float r = spec.HeadRy;
+        Vector2 At(float x, float y) => c + new Vector2(x * r, y * r).Rotated(tilt);
+        b.Begin();
+        b.Line(At(0.1f, -1.15f), At(-0.2f, -0.75f), gashDark);
+        b.Line(At(-0.2f, -0.75f), At(0.15f, -0.45f), gashDark);
+        b.Line(At(0.25f, -1.15f), At(-0.05f, -0.8f), gashPadding);
+        b.Line(At(-0.05f, -0.8f), At(0.3f, -0.5f), gashPadding);
+        b.End(0f);
+    }
+
     // Worn armor drawn cheaply: a vest or jacket as a shaded capsule over the torso and a helmet or mask as stamped rows over the head.
     private void DrawWornVest(FigureBuffer b, FigureLayout l)
     {

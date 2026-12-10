@@ -41,6 +41,18 @@ public sealed partial class ZoneView
             }
 
             holder.AddChild(sprite);
+            if (PropCatalog.IsScene(prop.Def.Id))
+            {
+                if (world.SceneTaken(Zone.Id, prop.Index))
+                {
+                    sprite.Texture = ArtLibrary.EmptiedScene(prop.Def, look);
+                }
+                else
+                {
+                    sceneSprites.Add((prop, sprite, look));
+                }
+            }
+
             if (prop.Def.Pushable)
             {
                 holder.AddChild(new BraceStrain(() => world.BracedDoor(Zone.Id, prop.Index), sprite, prop.Seed));

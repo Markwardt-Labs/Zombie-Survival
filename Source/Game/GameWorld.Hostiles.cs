@@ -548,6 +548,7 @@ public partial class GameWorld
             writer.Write(hostile.FacingRight);
             float fraction = hostile.Alive ? hostile.Health / hostile.MaxHealth : hostile.CorpseAlpha;
             writer.Write((byte)Math.Clamp((int)(fraction * 255f), 0, 255));
+            writer.Write((byte)hostile.Blow);
         }
 
         return stream.ToArray();
@@ -574,6 +575,7 @@ public partial class GameWorld
             HostileState state = (HostileState)reader.ReadByte();
             bool right = reader.ReadBoolean();
             float health = reader.ReadByte() / 255f;
+            int blow = reader.ReadByte();
             seen.Add(id);
             if (zone < 0 || zone >= City.Zones.Count || !Enum.IsDefined(state))
             {
@@ -588,7 +590,7 @@ public partial class GameWorld
                 hostile.Position = position;
             }
 
-            hostile.ApplySnapshot(position, zone, state, right, health);
+            hostile.ApplySnapshot(position, zone, state, right, health, blow);
         }
 
         foreach (HostileActor gone in Hostiles.Values.Where(h => !seen.Contains(h.Id)).ToList())

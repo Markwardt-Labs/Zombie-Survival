@@ -256,6 +256,7 @@ internal sealed partial class FigureRenderer
         DrawMutationHead(b, pose, l);
         DrawBossHead(b, pose, l);
         DrawWornHelmet(b, pose, l);
+        DrawBatteredHelmet(b, pose, l);
         DrawNeckwear(b, pose, l);
         DrawRelicHead(b, pose, l);
         DrawLeg(b, pose, l, true);
@@ -272,6 +273,7 @@ internal sealed partial class FigureRenderer
             DrawArm(b, l, true);
             DrawWornSleeve(b, l);
             DrawKitArm(b, l);
+            DrawBatteredVest(b, l);
         }
 
         DrawMutationArms(b, l);

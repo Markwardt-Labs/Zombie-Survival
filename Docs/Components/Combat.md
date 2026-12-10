@@ -34,7 +34,7 @@ Guns are found rarely in police stations, safes, lockers and trunks, and in the 
 
 Five more pieces reuse existing looks: hard hat (10 percent), gas mask (7), army helmet (16), high visibility vest (6) and hazmat suit (14). A worn gas mask or hazmat suit halves gas, fire and poison damage; a bandana or balaclava takes a fifth off gas clouds and poison only (`GearRules.GasProtection`, applied in `ApplyLocalPoison`).
 
-Two slots, head and body (`Inventory.Worn`, saved with the inventory). Wear and Take off are in the inventory panel, which shows the worn pieces next to a figure preview. Reductions add up to at most 55 percent (`ArmorRules.Total`). Armor that cannot be worn (waders) still works from the bag, up to 25 percent. Each hit wears every worn piece by about its share of the damage and a piece that reaches zero breaks with a sound. Worn armor is kept on death.
+Two slots, head and body (`Inventory.Worn`, saved with the inventory). Wear and Take off are in the inventory panel, which shows the worn pieces next to a figure preview. Reductions add up to at most 55 percent (`ArmorRules.Total`). Armor that cannot be worn (waders) still works from the bag, up to 25 percent. Each hit wears every worn piece by about its share of the damage and a piece that reaches zero breaks with a sound. Worn armor is kept on death. Once any worn piece is down to 30 percent the figure shows it (gashed padding and a torn strap on the body piece, a split shell on the helmet), on every machine through the kit word of the player (`FigureKit.Battered`).
 
 Head: bike helmet 8, hockey mask 12, riot helmet 20 percent. Body: leather jacket 10, body armor 15, motorcycle jacket 18, flak vest 20, riot gear 20, steel plate 25, plate carrier 28.
 

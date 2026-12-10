@@ -261,8 +261,8 @@ internal static class SceneDecor
         c.Set(39, 27, bear.Light);
         c.Set(35, 30, Hex(0x201810));
         c.Set(38, 30, Hex(0x201810));
-        c.Part(43, 38, 8, 3, InteriorPalette.DarkSteel);
-        c.Rect(50, 38, 2, 3, InteriorPalette.Glass.Light);
+        c.Part(42, 38, 8, 3, InteriorPalette.DarkSteel);
+        c.Rect(48, 38, 2, 3, InteriorPalette.Glass.Light);
 
         // A drawing pinned to the blanket.
         c.Rect(19, 27, 7, 6, Hex(0xe8e0d0));
@@ -550,6 +550,11 @@ internal static class SceneDecor
             c.Rect(x, 40 - (i % 2), r.RandiRange(5, 8), 2, InteriorPalette.Pick(r, InteriorPalette.BookColors));
             c.Rect(x, 39 - (i % 2), 4, 1, Hex(0xe8e0d0));
         }
+
+        // A lunch tin nobody opened.
+        c.Part(7, 18, 7, 6, InteriorPalette.Steel);
+        c.Rect(9, 17, 3, 1, InteriorPalette.Steel.Dark);
+        c.Rect(8, 20, 5, 2, Hex(0xb8483a));
     }
 
     public static void Toast(PixelCanvas c, RandomNumberGenerator r)

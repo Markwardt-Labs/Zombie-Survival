@@ -241,6 +241,13 @@ public static class ArtLibrary
     public static Texture2D Prop(PropDef def, int seed)
         => IsFixedManorProp(def.Id) ? ManorProp(def.Id) : Cached(PropArt(def, seed));
 
+    /// <summary>Returns a room scene as it looks once its keepsake has been taken.</summary>
+    public static Texture2D EmptiedScene(PropDef def, int seed)
+    {
+        int look = seed % InteriorArt.Variants(def.Id);
+        return Cached(($"p{def.Id}:{look}:taken", () => InteriorArt.Prop(def.Id, look, true)));
+    }
+
     /// <summary>Starts painting a room prop in the background.</summary>
     public static void PrepareProp(PropDef def, int seed)
     {

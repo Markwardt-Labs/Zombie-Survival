@@ -86,7 +86,9 @@ public class FigureKitTests(Node testScene) : TestClass(testScene)
         foreach (FigureKit piece in Enum.GetValues<FigureKit>().Where(k => k != FigureKit.None))
         {
             FigureKit under = marks.FirstOrDefault(m => m.Mastery == piece).Worn;
-            Pixels(look with { Kit = under | piece }).ShouldNotBe(Pixels(look with { Kit = under }), piece.ToString());
+            // The battered mark paints onto worn armor only.
+            FigureLook worn = piece == FigureKit.Battered ? ArtLibrary.FigureOf(new SurvivorLook { Vest = 2, Helmet = 2 }) : look;
+            Pixels(worn with { Kit = under | piece }).ShouldNotBe(Pixels(worn with { Kit = under }), piece.ToString());
         }
     }
 

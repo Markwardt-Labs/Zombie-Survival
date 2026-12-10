@@ -20,9 +20,9 @@ public class ClutterVarietyTests(Node testScene) : TestClass(testScene)
         foreach (string id in ClutterVariety.Ids)
         {
             PropDef def = PropCatalog.Get(id);
-            InteriorArt.Variants(id).ShouldBe(ClutterVariety.Looks, id);
+            InteriorArt.Variants(id).ShouldBe(ClutterVariety.LooksOf(id), id);
             HashSet<string> seen = [.. Enumerable.Range(0, ClutterVariety.First).Select(v => Hash(InteriorArt.Prop(id, v).Image))];
-            for (int look = ClutterVariety.First; look < ClutterVariety.Looks; look++)
+            for (int look = ClutterVariety.First; look < ClutterVariety.LooksOf(id); look++)
             {
                 PixelCanvas canvas = InteriorArt.Prop(id, look);
                 (canvas.Width, canvas.Height).ShouldBe((def.Width, def.Height), id);
@@ -49,7 +49,7 @@ public class ClutterVarietyTests(Node testScene) : TestClass(testScene)
 
         foreach (string id in ClutterVariety.Ids)
         {
-            for (int look = 0; look < ClutterVariety.Looks; look++)
+            for (int look = 0; look < ClutterVariety.LooksOf(id); look++)
             {
                 placed.ShouldContain((id, look));
             }

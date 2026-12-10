@@ -84,6 +84,7 @@ public partial class GameWorld
                 if (GD.Randf() < LockRules.PickBreakChance)
                 {
                     Local.Bag.Remove("lockpick", 1);
+                    Local.Pulse(TellPulse.PickSnap);
                     PlayOwn("break", 0.6f);
                 }
 

@@ -86,6 +86,10 @@ public sealed partial class PlayerActor
     {
         tells.Height = sprite.BodyHeight;
         tells.Pulse(pulse, amount);
+        if (pulse == TellPulse.PickSnap && GetParent() is { } ground)
+        {
+            ground.AddChild(new SpentRounds(Position + new Vector2(sprite.FacingRight ? 12f : -12f, 0f), CrewTool.Lockpick, sprite.BodyHeight * 0.5f) { ZIndex = ZIndex });
+        }
     }
 
     private void UpdateTells()

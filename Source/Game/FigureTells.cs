@@ -23,6 +23,9 @@ public enum TellPulse : byte
 
     /// <summary>A bout of being sick: a spatter from a bent figure's mouth.</summary>
     Retch,
+
+    /// <summary>A lockpick snaps in a lock: its two halves drop to the floor.</summary>
+    PickSnap,
 }
 
 /// <summary>The small effects that sit on one figure and show what is going on with it: blood drips, breath, sweat, Z puffs, a bandage patch, a net. A bounded handful of square particles and a few flat shapes, drawn on top of the figure and sorted with it. It only wakes while a tell is on.</summary>

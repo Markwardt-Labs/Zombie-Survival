@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>What falls out of a weapon as it is reloaded: an empty magazine, spent brass or shotgun hulls. It drops to the floor, lies a few seconds and goes.</summary>
+/// <summary>What falls out of the hands at work: an empty magazine, spent brass or shotgun hulls from a reload, or the halves of a snapped lockpick. It drops to the floor, lies a few seconds and goes.</summary>
 public sealed partial class SpentRounds : Node2D
 {
     private static readonly float fall = 0.35f;
@@ -28,6 +28,7 @@ public sealed partial class SpentRounds : Node2D
             CrewTool.Magazine => 1,
             CrewTool.Cartridge => 4,
             CrewTool.Shell => 2,
+            CrewTool.Lockpick => 2,
             _ => 0,
         };
 
@@ -68,6 +69,12 @@ public sealed partial class SpentRounds : Node2D
                 // Falls upright and clatters onto its side.
                 DrawRect(t < 1f ? new Rect2(at.X - 2f, at.Y - 7f, 4f, 7f) : new Rect2(at.X - 3f, at.Y - 3f, 7f, 3f), new Color(0.08f, 0.08f, 0.1f));
                 DrawRect(t < 1f ? new Rect2(at.X - 1f, at.Y - 6f, 1f, 5f) : new Rect2(at.X - 2f, at.Y - 2f, 5f, 1f), new Color(0.62f, 0.64f, 0.68f));
+            }
+            else if (kind == CrewTool.Lockpick)
+            {
+                // The bent working end and the grip it broke from, bright enough to find on a dark floor.
+                DrawRect(i == 0 ? new Rect2(at.X - 1f, at.Y - 1f, 6f, 1f) : new Rect2(at.X, at.Y - 1f, 3f, 2f), new Color(0.86f, 0.88f, 0.94f));
+                DrawRect(i == 0 ? new Rect2(at.X + 4f, at.Y - 3f, 1f, 2f) : new Rect2(at.X + 3f, at.Y - 1f, 3f, 2f), i == 0 ? new Color(0.86f, 0.88f, 0.94f) : new Color(0.92f, 0.72f, 0.26f));
             }
             else
             {

@@ -36,6 +36,11 @@ public sealed partial class ZoneView
         ContainerNode node = new(info, sprite, sprite.Texture, artKey, world.LockOf(Zone, info), cache);
         containerNodes[info.Id] = node;
         ApplyContainer(node);
+        // What the scenery stands in front of is shown to whoever comes near, as a piece lost behind furniture is.
+        if (Zone.HasStreetProps && OcclusionRules.Buried(Zone.StreetProps, propIndex) && sprite.GetParent() is Node2D holder)
+        {
+            holder.SetMeta(tuckedMeta, true);
+        }
         return info.Id;
     }
 
@@ -65,6 +70,23 @@ public sealed partial class ZoneView
         }
 
         RefreshSecretPiece();
+        RefreshScenes();
+    }
+
+    private readonly List<(PlacedProp Prop, Sprite2D Sprite, int Look)> sceneSprites = [];
+
+    // A scene loses what was taken from it, for everyone who shares the searched set.
+    private void RefreshScenes()
+    {
+        for (int i = sceneSprites.Count - 1; i >= 0; i--)
+        {
+            (PlacedProp prop, Sprite2D sprite, int look) = sceneSprites[i];
+            if (world.SceneTaken(Zone.Id, prop.Index))
+            {
+                sprite.Texture = ArtLibrary.EmptiedScene(prop.Def, look);
+                sceneSprites.RemoveAt(i);
+            }
+        }
     }
 
     private void ApplyContainer(ContainerNode node)

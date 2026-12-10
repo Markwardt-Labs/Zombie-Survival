@@ -280,7 +280,7 @@ public static class ContractPlan
             case ContractKind.Escort:
                 bool female = random.Chance(0.5f);
                 job.Person = random.Pick(female ? SurvivorNames.Female : SurvivorNames.Male);
-                job.Look = SurvivorLook.Random(random).Encode();
+                job.Look = Traveller(SurvivorLook.Random(random)).Encode();
                 job.Building = random.Pick(context.Destinations);
                 break;
             case ContractKind.Hunt:
@@ -317,7 +317,7 @@ public static class ContractPlan
             case ContractKind.Chaperone:
                 bool woman = random.Chance(0.5f);
                 job.Person = random.Pick(woman ? SurvivorNames.Female : SurvivorNames.Male);
-                job.Look = SurvivorLook.Random(random).Encode();
+                job.Look = Traveller(SurvivorLook.Random(random)).Encode();
                 job.Building = random.Pick(context.Destinations);
                 break;
             case ContractKind.Patrol:
@@ -541,4 +541,8 @@ public static class ContractPlan
             _ => [(random.Pick(materials), random.Int(6, 11)), (group >= 2 ? "gears" : "scrap", random.Int(2, 5))],
         };
     }
+
+    // The wardrobe has a stream seeded by the look, so the draws of the jobs do not shift.
+    private static SurvivorLook Traveller(SurvivorLook person)
+        => person.WithWardrobe(SeededRandom.From((person.Shirt * 31) + person.Pant + (person.HairStyle * 997), 724));
 }

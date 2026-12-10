@@ -6,6 +6,25 @@ public class AmbientTests(Node testScene) : TestClass(testScene)
     private static readonly int[] seeds = [4, 15, 12345];
 
     [Test]
+    public void AnimalsKeepUnderCoverInFoulWeather()
+    {
+        foreach (WorldEventKind weather in new[] { WorldEventKind.Hail, WorldEventKind.DustStorm })
+        {
+            foreach (AmbientLoopKind kind in new[] { AmbientLoopKind.WireBirds, AmbientLoopKind.RoofCat, AmbientLoopKind.RatTail, AmbientLoopKind.FlySwarm, AmbientLoopKind.LampMoths, AmbientLoopKind.StreetMoths })
+            {
+                CritterRules.Sheltering(kind, weather).ShouldBeTrue($"{kind} {weather}");
+                CritterRules.Sheltering(kind, WorldEventKind.None).ShouldBeFalse($"{kind}");
+            }
+
+            CritterRules.BatsSheltering(weather).ShouldBeTrue();
+        }
+
+        CritterRules.BatsSheltering(WorldEventKind.ColdSnap).ShouldBeTrue();
+        CritterRules.BatsSheltering(WorldEventKind.Fog).ShouldBeFalse();
+        CritterRules.Sheltering(AmbientLoopKind.Flag, WorldEventKind.Hail).ShouldBeFalse();
+    }
+
+    [Test]
     public void PlansAreTheSameForTheSameCityAndNoSignOrPerchLeavesItsStreet()
     {
         foreach (int seed in seeds)

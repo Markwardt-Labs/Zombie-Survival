@@ -94,6 +94,7 @@ public static class FacadePainter
             BaseRoof = f.Roof,
             RoofItems = f.RoofItems,
             Veils = f.Veils,
+            NumberPlate = f.NumberPlate,
             FrontDoor = f.FrontDoor,
         };
     }

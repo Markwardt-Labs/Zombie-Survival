@@ -33,7 +33,9 @@ public sealed class AppearanceDraft
     private static SurvivorLook Editable(SurvivorLook look)
         => look.Normalized() with
         {
-            Accessory = SurvivorLook.ExtraChoices[SurvivorLook.ExtraIndex(look.Accessory)].Accessory,
+            // Glasses saved before eyewear had its own choice move to it, so the editor shows what is worn.
+            Accessory = look.Accessory == SurvivorLook.GlassesAccessory ? 0 : SurvivorLook.ExtraChoices[SurvivorLook.ExtraIndex(look.Accessory)].Accessory,
+            Eyewear = look.Accessory == SurvivorLook.GlassesAccessory && look.Eyewear == 0 ? 1 : look.Normalized().Eyewear,
             Helmet = 0,
             Vest = 0,
             Pack = SurvivorLook.PackChoices[SurvivorLook.PackIndex(look.Pack)].Pack,

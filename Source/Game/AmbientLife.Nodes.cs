@@ -65,6 +65,8 @@ internal sealed partial class AmbientCrow : Node2D
 
     private bool returning;
 
+    private bool stepped;
+
     public AmbientCrow(Perch perch, Node2D parent)
     {
         this.perch = perch;
@@ -83,8 +85,17 @@ internal sealed partial class AmbientCrow : Node2D
     /// <summary>Gets whether the crow has flown off and is waiting to come back.</summary>
     public bool Away { get; private set; }
 
-    public void Step(float dt, bool daylight, IReadOnlyList<(Vector2 Position, float Speed)> people)
+    public void Step(float dt, bool daylight, IReadOnlyList<(Vector2 Position, float Speed)> people, bool sheltering = false)
     {
+        // A crow first seen in foul weather is already under cover; one on its perch when it breaks flies off.
+        if (sheltering && !stepped)
+        {
+            Away = true;
+            Visible = false;
+        }
+
+        stepped = true;
+        daylight &= !sheltering;
         float nearest = people.Count == 0 ? float.MaxValue : people.Min(p => p.Position.DistanceTo(perch.Position));
         if (Away)
         {
@@ -185,13 +196,19 @@ internal sealed partial class AmbientRat : Node2D
         parent.AddChild(this);
     }
 
-    public void Step(float dt, IReadOnlyList<(Vector2 Position, float Speed)> people)
+    public void Step(float dt, IReadOnlyList<(Vector2 Position, float Speed)> people, bool sheltering = false)
     {
         timer -= dt;
         (Vector2 Position, float Speed)? scare = people.Where(p => StartleRules.Bolts(p.Position.DistanceTo(Position), p.Speed, 44f, 80f)).Cast<(Vector2 Position, float Speed)?>().FirstOrDefault();
+        if (sheltering && Visible && !fleeing)
+        {
+            fleeing = true;
+            timer = 0.6f;
+        }
+
         if (!Visible)
         {
-            if (timer <= 0f && people.All(p => p.Position.DistanceTo(spot.Position) > 70f))
+            if (!sheltering && timer <= 0f && people.All(p => p.Position.DistanceTo(spot.Position) > 70f))
             {
                 Visible = true;
                 Position = spot.Position;

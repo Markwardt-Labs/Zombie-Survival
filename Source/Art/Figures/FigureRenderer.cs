@@ -73,6 +73,8 @@ internal sealed partial class FigureRenderer
         eyeGlint = new Color(0.9f, 0.9f, 0.9f);
         if (!zombie)
         {
+            // Hoodies, sweaters and long coats hang over the belt.
+            hemT = look.Top is 2 or 7 or 9 ? 0.12f : hemT;
             return;
         }
 
@@ -240,6 +242,7 @@ internal sealed partial class FigureRenderer
 
         DrawHairBack(b, pose, l);
         DrawBackGear(b, l);
+        DrawTopBack(b, l);
         DrawMutationBack(b, l);
         DrawBossBack(b, l);
         DrawRelicBack(b, l);
@@ -253,8 +256,11 @@ internal sealed partial class FigureRenderer
         DrawMutationHead(b, pose, l);
         DrawBossHead(b, pose, l);
         DrawWornHelmet(b, pose, l);
+        DrawNeckwear(b, pose, l);
         DrawRelicHead(b, pose, l);
         DrawLeg(b, pose, l, true);
+        DrawSkirt(b, l);
+        DrawCoatTails(b, l);
         DrawRelicLeg(b, l);
         DrawKitBody(b, pose, l);
         if (NearArmGone)
@@ -439,7 +445,11 @@ internal sealed partial class FigureRenderer
         else
         {
             result = shirt;
-            if (!zombie)
+            if (!zombie && look.Top != 0)
+            {
+                result = TopTorso(t, w, len);
+            }
+            else if (!zombie)
             {
                 bool pocket = !look.Female && t > 0.5f && t < 0.68f && w > 0.05f && w < 0.6f;
                 bool pocketEdge = pocket && (t > 0.64f || w > 0.52f);
@@ -489,6 +499,11 @@ internal sealed partial class FigureRenderer
 
     private Color ArmPaint(bool near, float u, float w)
     {
+        if (!zombie && look.Top != 0)
+        {
+            return TopArm(u, w, TopSleeve(look.Top));
+        }
+
         float end = near ? sleeveEndN : sleeveEndF;
         float ragged = zombie ? (FigureMath.Hash(seed, (int)MathF.Floor(w * 3f) + 70, near ? 1 : 2) - 0.4f) * 0.3f : 0f;
         Color result;
@@ -541,10 +556,20 @@ internal sealed partial class FigureRenderer
             {
                 result = pants.Shadowed(0.15f);
             }
+
+            if (!zombie && look.Footwear == 4 && u > 1.62f)
+            {
+                result = pants;
+            }
         }
         else
         {
             result = skin;
+        }
+
+        if (!zombie && (look.Legs != 0 || look.Footwear != 0))
+        {
+            return WardrobeLeg(u, w, result);
         }
 
         if (burned && result == skin)
@@ -619,10 +644,10 @@ internal sealed partial class FigureRenderer
 
         b.Capsule(heel, toe, spec.FootR, spec.FootR * 0.92f, (t, w) =>
         {
-            Color c = bare ? SkinShadow(0.06f) : w > 0.45f ? shoes.Shadowed(0.4f) : t > 0.82f ? shoes.Lightened(0.14f) : shoes;
+            Color c = bare ? SkinShadow(0.06f) : FootColor(t, w);
             return Dim(near, c);
         });
-        if (!bare && near)
+        if (!bare && near && look.Footwear != 4)
         {
             b.Stamp(ankle + new Vector2(spec.FootToe * 0.35f, drop - 1.1f).Rotated(angle), shoes.Lightened(0.4f));
         }
@@ -644,7 +669,8 @@ internal sealed partial class FigureRenderer
             Vector2 up = (l.ChestTop - l.Hip).Normalized();
             Vector2 front = new(up.Y * -1f, up.X);
             Vector2 bust = l.Hip.Lerp(l.ChestTop, 0.68f) + (front * spec.ChestR * 0.62f);
-            b.Capsule(bust, bust, 2.0f, 2.0f, (t, w) => w < -0.2f ? shirt.Shadowed(0.2f) : shirt.Lightened(0.05f));
+            Color cloth = !zombie && look.Top != 0 ? TopTorso(0.68f, 0.4f, (l.ChestTop - l.Hip).Length()) : shirt;
+            b.Capsule(bust, bust, 2.0f, 2.0f, (t, w) => w < -0.2f ? cloth.Shadowed(0.2f) : cloth.Lightened(0.05f));
         }
 
         if (riot)
@@ -660,7 +686,7 @@ internal sealed partial class FigureRenderer
     private void DrawHairBack(FigureBuffer b, FigurePose pose, FigureLayout l)
     {
         int style = look.HairStyle;
-        if (style is not (2 or 3 or 6 or 7 or 10 or 11 or 12 or 13 or 14 or 15 or 18 or 19 or 22 or 23) || (style == 18 && HatWorn))
+        if (style is not (2 or 3 or 6 or 7 or 10 or 11 or 12 or 13 or 14 or 15 or 18 or 19 or 22 or 23 or 24 or 27) || (style == 18 && HatWorn))
         {
             return;
         }
@@ -878,6 +904,7 @@ internal sealed partial class FigureRenderer
         }
 
         DrawHairFront(b, tilt, c, hs, W);
+        DrawEyewear(b, tilt, c, hs);
         DrawHeadwear(b, tilt, c, hs);
         DrawAccessory(b, tilt, c, hs);
         if (riot)
@@ -892,7 +919,7 @@ internal sealed partial class FigureRenderer
 
     // Hair that stands up from the head (mohawk, pompadour, afro) is flattened to short or curly hair under a hat, so the crown never pokes through it.
     private bool HatWorn
-        => look.Headwear > 0 || look.Helmet > 0 || look.Accessory is 2 or 3 or 5 or 7 or 8 or 9 or 11 or 12 or 13 or 15 or 16 or 17 or 18 or 19 or 20 or 21 or 23 or 24 or 26;
+        => look.Headwear > 0 || look.Helmet > 0 || look.Accessory is 2 or 3 or 5 or 7 or 8 or 9 or 11 or 12 or 13 or 15 or 16 or 17 or 18 or 19 or 20 or 21 or 23 or 24 or 26 or 27 or 28 or 29;
 
     // A worn helmet sits where a hat would, so a hat or cap the figure also wears is not drawn under it (the brim used to stick out around the shell).
     private bool HelmetCoversHat
@@ -902,7 +929,7 @@ internal sealed partial class FigureRenderer
         => accessory is 2 or 3 or 5 or 7 or 8 or 9 or 11 or 12 or 13 or 15 or 16 or 17 or 18 or 19 or 20 or 21 or 22 or 23 or 24 or 26 || accessory >= 27;
 
     private int FrontStyle()
-        => HatWorn ? look.HairStyle switch { 4 => 1, 9 => 1, 10 => 5, 16 => 1, 17 => 1, 21 => 1, _ => look.HairStyle } : look.HairStyle;
+        => HatWorn ? look.HairStyle switch { 4 => 1, 9 => 1, 10 => 5, 16 => 1, 17 => 1, 21 => 1, 26 => 1, _ => look.HairStyle } : look.HairStyle;
 
     private void DrawHairFront(FigureBuffer b, float tilt, Vector2 c, float hs, Func<float, float, Vector2> w)
     {
@@ -938,7 +965,7 @@ internal sealed partial class FigureRenderer
                 Vector2 n = new((u + 0.8f) / 6f, (v + 0.7f) / 6f);
                 float len = n.Length();
                 float s = len < 0.01f ? 0.3f : n.Dot(lightLocal) / len * MathF.Min(1f, len * 1.4f);
-                Color color = shaved ? SkinShadow(0.2f) : hair;
+                Color color = !shaved ? hair : style == 25 ? hair.Mixed(skin, 0.6f) : SkinShadow(0.2f);
                 if (!shaved && FigureMath.Hash(seed + 5, (int)MathF.Floor(u) + 20, (int)MathF.Floor(v) + 20) > 0.84f)
                 {
                     s -= 0.5f;

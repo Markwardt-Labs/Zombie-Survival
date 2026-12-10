@@ -295,7 +295,7 @@ public class NinthRoundTests(Node testScene) : TestClass(testScene)
             hashes.Add(Hash(ArtLibrary.Survivor(look, WeaponStyle.None).Idle[0].GetImage())).ShouldBeTrue($"{style} {accessory}");
         }
 
-        SurvivorLook.HairStyleNames.Length.ShouldBe(24);
+        SurvivorLook.HairStyleNames.Length.ShouldBeGreaterThanOrEqualTo(24);
         SurvivorLook.MaxAccessory.ShouldBeGreaterThanOrEqualTo(26);
         SurvivorLook.Decode("1,1,3,1,1,0,0,0").HairStyle.ShouldBe(3);
     }

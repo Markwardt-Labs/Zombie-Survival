@@ -22,11 +22,15 @@ public class MotionTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void ZombiesKeepTheirWalkAndIdleForTheClipsTheyNeverUse()
+    public void ZombiesSprintWithTheirWalkAndSearchOnTheirKnees()
     {
-        FigureFrames frames = ArtLibrary.Zombie(ZombieKind.Walker, 1);
-        frames.Sprint.ShouldBeSameAs(frames.Walk);
-        frames.Search.ShouldBeSameAs(frames.Idle);
+        FigureFrames walker = ArtLibrary.Zombie(ZombieKind.Walker, 1);
+        walker.Sprint.ShouldBeSameAs(walker.Walk);
+        walker.Search.ShouldNotBeSameAs(walker.Idle);
+
+        // A crawler is already down, so it has no kneel of its own.
+        FigureFrames crawler = ArtLibrary.Zombie(ZombieKind.Crawler, 1);
+        crawler.Search.ShouldBeSameAs(crawler.Idle);
     }
 
     [Test]

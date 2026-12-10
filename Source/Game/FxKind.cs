@@ -50,4 +50,16 @@ public enum FxKind : byte
 
     /// <summary>A fine fast spray out of a body to the right, behind a shot.</summary>
     ShotRight = 49,
+
+    /// <summary>Water thrown up by a step through standing water or over wet paving; local only, never sent to peers.</summary>
+    Splash = 50,
+
+    /// <summary>Small stones flicked by a step on gravel; local only, never sent to peers.</summary>
+    Pebbles = 51,
+
+    /// <summary>Rust shaken off iron plate by a step; local only, never sent to peers.</summary>
+    Rust = 52,
+
+    /// <summary>Dust and grit squeezed up from loose boards and tiles; local only, never sent to peers.</summary>
+    Grit = 53,
 }

@@ -90,4 +90,10 @@ public enum FigureKit : uint
 
     /// <summary>The purple sash of someone who has taken a skill as far as it goes.</summary>
     Master = 1u << 27,
+
+    /// <summary>A folding camp stove and its fuel tin strapped to the back.</summary>
+    CampStove = 1u << 28,
+
+    /// <summary>A bundle of recipe cards tucked into the chest pocket.</summary>
+    RecipeCards = 1u << 29,
 }

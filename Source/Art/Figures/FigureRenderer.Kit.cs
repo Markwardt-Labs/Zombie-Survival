@@ -102,6 +102,15 @@ internal sealed partial class FigureRenderer
         float hips = spec.PelvisR;
         bool open = !Covered;
         DrawKitBack(b, At);
+        if (open && Has(FigureKit.RecipeCards))
+        {
+            // Stiff cards stand up out of the chest pocket, written lines and all.
+            Vector2 card = At(0.66f, chest * 0.4f);
+            b.Begin();
+            b.Capsule(card + new Vector2(0f, -2f), card + new Vector2(0f, 1f), 1.6f, 1.6f, (t, w) => t > 0.62f ? kitStrap : t > 0.28f && t < 0.45f ? kitRed : kitWhite);
+            b.End(0.4f);
+        }
+
         if (open && Has(FigureKit.Apron))
         {
             b.Begin();
@@ -234,6 +243,18 @@ internal sealed partial class FigureRenderer
         {
             b.Begin();
             b.Capsule(at(0.82f, back), at(0.3f, back + 0.2f), 2f, 2f, (t, w) => (t > 0.18f && t < 0.3f) || (t > 0.68f && t < 0.8f) ? kitStrap : w > 0.2f ? kitCanvas.Lightened(0.14f) : kitCanvas);
+            b.End(0.4f);
+        }
+
+        if (Has(FigureKit.CampStove))
+        {
+            Vector2 burner = at(0.55f, back - 1.6f);
+            b.Begin();
+            b.Line(at(0.62f, back + 1f), burner, kitStrap);
+            b.Line(burner + new Vector2(-2.4f, -2.2f), burner + new Vector2(2.4f, -2.2f), kitSteel);
+            b.Line(burner + new Vector2(-1.8f, -2.2f), burner + new Vector2(-1.8f, 0f), kitIron);
+            b.Line(burner + new Vector2(1.8f, -2.2f), burner + new Vector2(1.8f, 0f), kitIron);
+            b.Ellipse(burner.X, burner.Y + 1.4f, 2.2f, 2f, (u, v) => v < -0.35f ? kitSteel : u < -0.25f ? kitRed.Lightened(0.2f) : kitRed);
             b.End(0.4f);
         }
 

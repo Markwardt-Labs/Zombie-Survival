@@ -74,7 +74,11 @@ public static class TradeRules
         look = look with { Vest = random.Pick([37, 35, 38, 37, 21]), Pack = 3, Beard = look.Female ? 0 : random.Pick([0, 3, 4, 5, 1]) };
 
         // The seventh round dresses a trader in one of thirty outfits of its job, drawn last so the face and beard above are unchanged.
-        return NpcOutfits.Dress(look, NpcRole.Trader, random.Int(0, NpcOutfits.Count)) with { Accessory = HatAccessory };
+        SurvivorLook dressed = NpcOutfits.Dress(look, NpcRole.Trader, random.Int(0, NpcOutfits.Count)) with { Accessory = HatAccessory };
+
+        // The wardrobe has a stream of its own, so nothing above shifts. A trader's legs stay covered.
+        SurvivorLook worn = dressed.WithWardrobe(SeededRandom.From(seed, 723, visit));
+        return worn with { Legs = worn.Legs is 1 or 4 or 7 ? worn.Legs : 0 };
     }
 
     /// <summary>Returns whether a bag holds everything a deal asks for.</summary>

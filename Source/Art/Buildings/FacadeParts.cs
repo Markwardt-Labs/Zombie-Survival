@@ -117,6 +117,7 @@ internal static class FacadeParts
         c.Rect(x - 1, y - 1, w + 2, 9, f.Ink);
         c.Rect(x, y, w, 7, new Color(0.78f, 0.74f, 0.64f));
         PixelFont.Draw(c, number, x + 2, y + 1, new Color(0.18f, 0.14f, 0.16f));
+        f.NumberPlate = new Rect2I(x - 1, y - 1, w + 2, 9);
         f.Use(x - 1, y - 1, w + 2, 9);
     }
 

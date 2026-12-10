@@ -33,6 +33,12 @@ public static class FigureTellRules
     /// <summary>Returns the posture a set of tells adds up to.</summary>
     public static FigurePosture Posture(FigureTell tells)
     {
+        // Every figure asks each frame and most wear no tell; the flag tests below box their values in a Debug build.
+        if (tells == FigureTell.None)
+        {
+            return FigurePosture.Plain;
+        }
+
         float squash = 1f;
         float lean = 0f;
         float shake = 0f;

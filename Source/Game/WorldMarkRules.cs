@@ -55,6 +55,10 @@ public static class WorldMarkRules
         return leftFits ? left : rightFits ? right : Math.Clamp(left, 0, Math.Max(0, facadeWidth - markWidth));
     }
 
+    /// <summary>Returns where a mark hung beside the door goes so it leaves the house number readable: where it was, or just under the plate when it would cover it.</summary>
+    public static Vector2 ClearOfPlate(Vector2 at, Vector2 size, Rect2I plate)
+        => plate.HasArea() && new Rect2(at, size).Intersects(plate) ? new Vector2(at.X, plate.End.Y + 1) : at;
+
     /// <summary>Returns where a piece fits past what already stands beside a door: on the preferred side at its gap, else on the other side at that side's gap, or null when neither has room.</summary>
     public static int? Beyond(int doorLeft, int doorRight, int facadeWidth, int markWidth, bool preferRight, int preferredGap, int otherGap)
     {

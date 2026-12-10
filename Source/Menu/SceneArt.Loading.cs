@@ -8,6 +8,7 @@ public static partial class SceneArt
         Sky(c, Rgb(58, 52, 92), Rgb(232, 140, 96), 240);
         Glow(c, 320, 214, 130, Rgb(255, 190, 120), 0.7f);
         Disc(c, 320, 218, 20, Rgb(255, 214, 150));
+        Clouds(c, random, 24, 130, Rgb(255, 170, 130).WithAlpha(0.3f), 6);
         Skyline(c, random, 246, 24, 96, Rgb(96, 70, 100), Rgb(255, 200, 130), 0.03f, 24, 52);
         Skyline(c, random, 262, 18, 60, Rgb(56, 42, 68), Rgb(255, 180, 100), 0.06f, 22, 48);
         Color ground = Rgb(34, 28, 40);

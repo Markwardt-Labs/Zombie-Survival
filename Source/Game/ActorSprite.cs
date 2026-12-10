@@ -145,6 +145,10 @@ public sealed partial class ActorSprite : Node2D
     public void ShowHostile(HostileKind kind, int variant, int shadowWidth = 22, District? district = null, int worn = 0)
         => ShowWhenReady(() => ArtLibrary.PrepareHostile(kind, variant, district, worn), () => ArtLibrary.HostileReady(kind, variant, district, worn), () => ArtLibrary.Hostile(kind, variant, district, worn), shadowWidth);
 
+    // Entering the tree turns processing on again, though it is only wanted while frames are being painted.
+    public override void _Ready()
+        => SetProcess(pending != null);
+
     public override void _Process(double delta)
     {
         if (pending is { } wait && wait.Ready())

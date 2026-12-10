@@ -168,6 +168,21 @@ public static partial class CritterRules
             _ => false,
         };
 
+    /// <summary>Returns whether the bats keep to their roosts in a weather: anything that beats them out of the air, and a cold snap.</summary>
+    public static bool BatsSheltering(WorldEventKind weather)
+        => weather is WorldEventKind.Storm or WorldEventKind.ColdSnap || Sheltering(CritterKind.Crow, weather);
+
+    /// <summary>Returns whether a looping sprite that is an animal (birds on a wire, a cat on a ridge, a rat's tail, flies and moths) is under cover in a weather. Loops that are not animals never are.</summary>
+    public static bool Sheltering(AmbientLoopKind kind, WorldEventKind weather)
+        => kind switch
+        {
+            AmbientLoopKind.WireBirds => weather == WorldEventKind.Storm || Sheltering(CritterKind.Pigeon, weather),
+            AmbientLoopKind.RoofCat => weather == WorldEventKind.Storm || Sheltering(CritterKind.Cat, weather),
+            AmbientLoopKind.RatTail => Sheltering(CritterKind.Rat, weather),
+            AmbientLoopKind.FlySwarm or AmbientLoopKind.LampMoths or AmbientLoopKind.StreetMoths => BatsSheltering(weather),
+            _ => false,
+        };
+
     /// <summary>Returns the speed of an animal when it strolls and when it flees, in pixels a second.</summary>
     public static (float Stroll, float Flee) Speeds(CritterKind kind)
         => kind switch

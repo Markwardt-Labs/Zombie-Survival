@@ -37,6 +37,15 @@ internal sealed partial class FigureRenderer
                 Vector2 low = w(-4.8f * s, 1.8f * s);
                 b.Capsule(low, low, 2.1f * s, 2.1f * s, (t, x) => x < -0.3f ? hair.Shadowed(0.16f) : hair);
                 break;
+            case 24:
+                Vector2 high = w(-3.2f * s, -4.6f * s);
+                b.Capsule(high, w((-7.4f - (pose.HairSwing * 1.6f)) * s, 1.6f * s), 2.2f * s, 1f * s, (t, x) => t > 0.4f && (int)((t * 12f) + (x * 3f)) % 3 == 0 ? hair.Shadowed(0.2f) : hair);
+                b.Capsule(high, high, 1.1f * s, 1.1f * s, (t, x) => look.Shirt.Shadowed(0.1f).Lightened(0.2f));
+                break;
+            case 27:
+                Vector2 fall = w((-4.2f - pose.HairSwing) * s, 5.6f * s);
+                b.Capsule(w(-3f * s, -1.6f * s), fall, 2.5f * s, 1.8f * s, (t, x) => t > 0.5f && (int)((t * 12f) + (x * 4f)) % 4 == 0 ? hair.Shadowed(0.2f) : hair);
+                break;
             default:
                 Vector2 end2 = w((-4.2f - (pose.HairSwing * 1.2f)) * s, 4.6f * s);
                 b.Capsule(w(-3f * s, -2f * s), end2, 2.7f * s, 2.3f * s, (t, x) => t > 0.5f && (int)((t * 12f) + (x * 4f)) % 3 == 0 ? hair.Shadowed(0.2f) : hair);
@@ -57,6 +66,15 @@ internal sealed partial class FigureRenderer
             case 22:
                 bool bangs = Sq((u - 1.2f) / 4.4f) + Sq((v + 0.6f) / 2.4f) <= 1f && v < 0.4f && u > -2f;
                 return cap || bangs;
+            case 25:
+                // Rows braided to the scalp: stripes of skin between them.
+                return cap;
+            case 26:
+                bool spikes = u > -4.4f && u < 3.6f && v < -3.6f && v > -6.4f - (2.2f * (1f - MathF.Abs(((u + 20f) % 2.2f / 1.1f) - 1f)));
+                return cap || spikes;
+            case 27:
+                bool lock27 = Sq((u - 2.9f) / 1.3f) + Sq((v + 0.2f) / 3.2f) <= 1f && u > 2.1f && v < 2.2f;
+                return (cap && !(u > 0.6f && u < 2.1f && v > -3.8f)) || lock27;
             default:
                 return cap;
         }
@@ -74,6 +92,12 @@ internal sealed partial class FigureRenderer
         if (style == 19)
         {
             return cap;
+        }
+
+        if (style == 25 && cap)
+        {
+            shaved = (int)MathF.Floor((v + 20f) * 0.85f) % 2 == 0;
+            return true;
         }
 
         if (style >= 20)

@@ -24,7 +24,7 @@ public sealed partial class AmbientLife
     {
         foreach (LoopNode node in loopNodes.Values)
         {
-            node.Step(WeatherRules.WindMoves(node.Loop.Kind) ? windTime : time, cameraX, counter, night, dt);
+            node.Step(WeatherRules.WindMoves(node.Loop.Kind) ? windTime : time, cameraX, counter, night, dt, world.ActiveEvent);
             if (node.TakeCall() is { } call)
             {
                 world.PlaySound(call.Sound, node.Loop.Position, zone.Id, call.Volume);
@@ -94,9 +94,9 @@ internal sealed partial class LoopNode : Sprite2D
     }
 
     /// <summary>Shows the frame of the time, and for glowing kinds sets the color that cancels the scene ambient.</summary>
-    public void Step(float time, float cameraX, Color counter, float night, float dt = 0f)
+    public void Step(float time, float cameraX, Color counter, float night, float dt = 0f, WorldEventKind weather = WorldEventKind.None)
     {
-        bool near = Math.Abs(loop.Position.X - cameraX) < showRange && AmbientLoops.ShownAt(loop.Kind, night);
+        bool near = Math.Abs(loop.Position.X - cameraX) < showRange && AmbientLoops.ShownAt(loop.Kind, night) && !CritterRules.Sheltering(loop.Kind, weather);
         if (Visible != near)
         {
             Visible = near;

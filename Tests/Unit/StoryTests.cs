@@ -58,6 +58,13 @@ public class StoryTests(Node testScene) : TestClass(testScene)
         => epilogue.Lines.Concat([epilogue.Survivors, epilogue.Achievements]).Concat(epilogue.Credits).Concat(epilogue.Stats.SelectMany(s => new[] { s.Label, s.Value }));
 
     [Test]
+    public void TheSubtitlesNarrowToALargeInterface()
+    {
+        SubtitleBox.LineWidthFor(640f).ShouldBe(430f);
+        SubtitleBox.LineWidthFor(1280f / 3f).ShouldBeLessThan(1280f / 3f);
+    }
+
+    [Test]
     public void TheStoryHasAboutFiftyFiveBeatsWithUniqueIdsAndTwoToFiveShortLines()
     {
         StoryCatalog.All.Count.ShouldBeInRange(50, 60);

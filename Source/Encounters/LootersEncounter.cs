@@ -3,6 +3,9 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>A bait crate left in the open with raiders hiding behind the wrecks around it. Taking the crate springs the ambush.</summary>
 public sealed class LootersEncounter : EncounterBase
 {
+    /// <summary>How near a player must come to the crate for an ambush that was saved half sprung to go off.</summary>
+    public static float RearmReach { get; } = 220f;
+
     /// <inheritdoc />
     public override EncounterKind Kind => EncounterKind.Looters;
 
@@ -58,6 +61,7 @@ public sealed class LootersEncounter : EncounterBase
         }
 
         host.Flag(plan, "done");
+        host.Flag(plan, "armed");
         SeededRandom random = Reward(plan, 4);
         string extra = random.Pick(["scrap", "nails", "cloth", "bar"]);
         host.Give(peer, [EncounterLoot.Flavor(plan.District, random), ("bandage", 1), (extra, random.Int(2, 5))]);
@@ -74,8 +78,25 @@ public sealed class LootersEncounter : EncounterBase
             return;
         }
 
+        // The flag goes with the spawn, so a save can never bring the raiders a second time.
+        if (!state.Has("armed") || state.Has("sprung"))
+        {
+            return;
+        }
+
+        host.Flag(plan, "sprung");
         int count = Math.Clamp(2 + (host.Group / 2), 2, 4);
         host.SpawnRaiders(plan.Zone, Hiding(plan).Take(count).ToList());
         host.Sound("bash", plan.Zone, plan.Anchor);
+    }
+
+    /// <inheritdoc />
+    // Host timers are not saved, so a game saved between the crate and the raiders springs the trap when somebody is back by the crate.
+    protected override void Idle(IEncounterHost host, EncounterPlan plan, EncounterState state)
+    {
+        if (state.Has("armed") && !state.Has("sprung") && state.Timer("spring") < 0f && host.PlayerNear(plan.Zone, plan.Point("bait"), RearmReach))
+        {
+            state.StartTimer("spring", 1.1f);
+        }
     }
 }

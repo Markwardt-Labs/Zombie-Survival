@@ -58,6 +58,8 @@ internal sealed partial class FigureRenderer
             1 => jaw && v > 1.7f && u > -0.6f,
             2 => Sq((u - 3.1f) / 1.8f) + Sq((v - 4.4f) / 1.9f) <= 1f && v > 3.2f,
             3 => mustache,
+            6 => (Sq((u - 0.6f) / 4.5f) + Sq((v - 3.7f) / 3.9f) <= 1f && v > 1.6f && u > -2.4f) || (Sq((u - 1.8f) / 2.6f) + Sq((v - 7.4f) / 3.6f) <= 1f) || (u > -2.4f && u < 0.2f && v > 0f && v <= 1.8f) || mustache,
+            7 => u > -2.4f && u < 2.8f && v > -0.6f && v < 4.8f && (u < 0.2f || v > 2.2f),
             4 => (jaw && v > 1.9f && u > -1.4f) || mustache,
             _ => (Sq((u - 0.6f) / 4.5f) + Sq((v - 3.7f) / 3.9f) <= 1f && v > 1.6f && u > -2.4f) || (u > -2.4f && u < 0.2f && v > 0f && v <= 1.8f) || mustache,
         };

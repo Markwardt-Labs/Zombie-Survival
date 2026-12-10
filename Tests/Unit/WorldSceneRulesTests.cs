@@ -32,6 +32,15 @@ public class WorldSceneRulesTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void AMarkMovesUnderTheHouseNumberItWouldCover()
+    {
+        Rect2I plate = new(70, 20, 14, 9);
+        WorldMarkRules.ClearOfPlate(new Vector2(71, 22), new Vector2(10, 12), plate).ShouldBe(new Vector2(71, 30));
+        WorldMarkRules.ClearOfPlate(new Vector2(24, 22), new Vector2(10, 12), plate).ShouldBe(new Vector2(24, 22));
+        WorldMarkRules.ClearOfPlate(new Vector2(71, 22), new Vector2(10, 12), default).ShouldBe(new Vector2(71, 22));
+    }
+
+    [Test]
     public void RouteRatingPicksTheLanternColour()
     {
         WorldMarkRules.PostLook(RoutePlan.Rate(0)).ShouldBe(0);

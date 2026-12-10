@@ -34,6 +34,18 @@ public static class AccentPlan
             _ => 1f,
         };
 
+    /// <summary>Returns what a step throws up on ground that carries further than most (see <see cref="StepLoudness"/>), or null. A running step shows every time, a walking one every other time, and a careful crouched one never.</summary>
+    public static FxKind? StepKick(string step, bool running, bool crouched, int count)
+        => crouched || StepLoudness(step) <= 1f || (!running && (count & 1) != 0)
+            ? null
+            : step switch
+            {
+                "step_water" or "step_wet" => FxKind.Splash,
+                "step_gravel" => FxKind.Pebbles,
+                "step_metal" => FxKind.Rust,
+                _ => FxKind.Grit,
+            };
+
     /// <summary>Lets the weather change the ground under the foot outdoors: snow crunches in a cold snap and rain wets concrete, gravel and sand, while grass, wood and metal keep their own sound.</summary>
     public static string Surface(ZoneKind kind, WorldEventKind weather, string ground)
     {

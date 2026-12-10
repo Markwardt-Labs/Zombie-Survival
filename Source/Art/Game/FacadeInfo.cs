@@ -27,6 +27,9 @@ public sealed record FacadeInfo
     /// <summary>Gets the sign board of the name in the texture, or an empty rectangle.</summary>
     public Rect2I SignArea { get; init; }
 
+    /// <summary>Gets the house number plate in the texture, or an empty rectangle.</summary>
+    public Rect2I NumberPlate { get; init; }
+
     /// <summary>Gets the windows of the facade with the storey each is on.</summary>
     public IReadOnlyList<FacadeOpening> Openings { get; init; } = [];
 

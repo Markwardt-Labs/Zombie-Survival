@@ -20,6 +20,8 @@ public static class FigureKitRules
         ("whetstone", FigureKit.Whetstone),
         ("gripwrap", FigureKit.GripWrap),
         ("cookpot", FigureKit.CookPot),
+        ("campstove", FigureKit.CampStove),
+        ("recipecards", FigureKit.RecipeCards),
     ];
 
     private static readonly (SkillKind Skill, FigureKit Mark, FigureKit Mastery)[] skills =

@@ -41,7 +41,7 @@ public sealed partial class MainMenu : Control
         startName = settings.PlayerName;
         startPort = settings.Port.ToString(System.Globalization.CultureInfo.InvariantCulture);
         // Every new game gets a character of its own, so the panel starts from a fresh one.
-        look = new AppearanceDraft(SurvivorLook.Random(new SeededRandom((int)(Time.GetTicksUsec() & 0x7FFFFFFF)))).Current;
+        look = new AppearanceDraft(SurvivorLook.RandomOutfit(new SeededRandom((int)(Time.GetTicksUsec() & 0x7FFFFFFF)))).Current;
         ArtLibrary.PrepareSurvivor(look, WeaponStyle.None);
         joinAddress = settings.LastAddress;
         using (StartupTrace.Begin("UiKit.Theme"))

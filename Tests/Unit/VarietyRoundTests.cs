@@ -129,8 +129,8 @@ public class VarietyRoundTests(Node testScene) : TestClass(testScene)
     [Test]
     public void FourNewHairStylesDrawOnBothBodiesRoundTripAndAppearInRandomSurvivors()
     {
-        SurvivorLook.HairStyleNames.Length.ShouldBe(24);
-        FigureLook.MaxHairStyle.ShouldBe(23);
+        SurvivorLook.HairStyleNames.Length.ShouldBeGreaterThanOrEqualTo(24);
+        FigureLook.MaxHairStyle.ShouldBe(SurvivorLook.HairStyleNames.Length - 1);
         foreach (bool female in new[] { false, true })
         {
             HashSet<string> hashes = [Hash(ArtLibrary.Survivor(new SurvivorLook { Female = female, HairStyle = 1, Shirt = 2 }, WeaponStyle.None).Idle[0].GetImage())];

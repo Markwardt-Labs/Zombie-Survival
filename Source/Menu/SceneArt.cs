@@ -25,6 +25,8 @@ public static partial class SceneArt
             SceneKind.Candles => Candles(c, random),
             SceneKind.Overpass => Overpass(c, random),
             SceneKind.LitWindow => LitWindow(c, random),
+            SceneKind.Subway => Subway(c, random),
+            SceneKind.Park => Park(c, random),
             _ => new SceneLife([], [], 0, false),
         };
         return (c, life);
@@ -151,6 +153,7 @@ public static partial class SceneArt
             Disc(c, 130, 240, 20, Rgb(255, 232, 170));
         }
 
+        Clouds(c, random, 40, 150, dawn ? Rgb(255, 206, 170).WithAlpha(0.4f) : Rgb(70, 78, 120).WithAlpha(0.28f), 5);
         Color far = dawn ? Rgb(88, 74, 100) : Rgb(14, 16, 32);
         Skyline(c, random, 262, 20, 70, far, dawn ? Rgb(255, 200, 130) : Rgb(120, 110, 80), dawn ? 0.02f : 0.06f);
         Skyline(c, random, 270, 14, 44, far.Darkened(0.25f), Rgb(0, 0, 0), 0f, 24, 60);
@@ -226,6 +229,7 @@ public static partial class SceneArt
         c.Polygon([new Vector2I(243, 280), new Vector2I(245, 271), new Vector2I(250, 262), new Vector2I(255, 271), new Vector2I(257, 280)], Rgb(255, 190, 70));
         c.Polygon([new Vector2I(247, 280), new Vector2I(250, 270), new Vector2I(253, 280)], Rgb(255, 236, 150));
 
+        Yard(c, random, dawn);
         List<(Vector2, float, Color)> lights = [(new Vector2(250, 274), 62f, Rgb(255, 150, 60)), (new Vector2(557, 128), 34f, warm)];
         if (dawn)
         {
@@ -247,6 +251,7 @@ public static partial class SceneArt
         Sky(c, Rgb(70, 74, 128), Rgb(250, 170, 118), 230);
         Glow(c, 410, 200, 120, Rgb(255, 200, 130), 0.8f);
         Disc(c, 410, 206, 22, Rgb(255, 224, 160));
+        Clouds(c, random, 24, 140, Rgb(255, 178, 140).WithAlpha(0.35f), 6);
         // Three haze layers of skyline, the far ones paler.
         Skyline(c, random, 236, 40, 120, Rgb(122, 104, 140), Rgb(255, 210, 140), 0.03f, 24, 56);
         Skyline(c, random, 250, 34, 100, Rgb(86, 72, 108), Rgb(255, 200, 120), 0.05f, 22, 52);
@@ -278,6 +283,7 @@ public static partial class SceneArt
         Fill(c, 355, 267, 14, 20, figure);
         Fill(c, 351, 282, 22, 8, figure);
         Fill(c, 364, 258, 8, 2, Rgb(60, 40, 40));
+        RoofThings(c, random);
         List<Vector2> smoke = [new Vector2(92, 208), new Vector2(300, 188), new Vector2(560, 218)];
         return new SceneLife(smoke, [(new Vector2(48, 244), 18f, Rgb(255, 120, 80))], 5, false);
     }
@@ -287,6 +293,7 @@ public static partial class SceneArt
         Sky(c, Rgb(98, 118, 150), Rgb(230, 196, 170), 200);
         Glow(c, 140, 196, 110, Rgb(255, 224, 170), 0.8f);
         Disc(c, 140, 198, 18, Rgb(255, 238, 200));
+        Clouds(c, random, 26, 130, Rgb(246, 220, 204).WithAlpha(0.32f), 6);
         // Distant shore and cranes.
         Skyline(c, random, 206, 12, 40, Rgb(110, 104, 128), Rgb(255, 220, 150), 0f, 28, 60);
         Color iron = Rgb(52, 56, 70);
@@ -355,6 +362,7 @@ public static partial class SceneArt
         }
 
         c.Polygon([new Vector2I(250, 312), new Vector2I(330, 312), new Vector2I(316, 330), new Vector2I(262, 330)], Rgb(70, 52, 42));
+        DockThings(c, random);
         return new SceneLife([new Vector2(376, 156)], [(new Vector2(588, 105), 40f, Rgb(255, 230, 150))], 7, false);
     }
 
@@ -395,6 +403,7 @@ public static partial class SceneArt
     {
         Sky(c, Rgb(110, 116, 138), Rgb(214, 190, 176), 200);
         Glow(c, 320, 190, 140, Rgb(255, 224, 190), 0.7f);
+        Clouds(c, random, 16, 110, Rgb(232, 214, 210).WithAlpha(0.3f), 4);
         Color near = Rgb(40, 38, 50);
         Color mid = Rgb(66, 62, 76);
         // Two walls of buildings that meet in the middle distance.
@@ -446,6 +455,7 @@ public static partial class SceneArt
     {
         Sky(c, Rgb(60, 62, 104), Rgb(236, 170, 140), 240);
         Glow(c, 500, 220, 100, Rgb(255, 210, 150), 0.7f);
+        Clouds(c, random, 30, 150, Rgb(244, 190, 170).WithAlpha(0.35f), 5);
         Skyline(c, random, 250, 20, 64, Rgb(84, 70, 100), Rgb(0, 0, 0), 0f, 28, 60);
         // A hill of long grass with rows of small candles in jars and stones.
         Color grass = Rgb(30, 36, 40);

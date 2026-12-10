@@ -23,4 +23,26 @@ public static class RideLookRules
         int load = sources >= 8 ? 3 : sources >= 4 ? 2 : sources >= 1 ? 1 : 0;
         return new RideLook(paint, wear, mud, load);
     }
+
+    /// <summary>The looks of a car parked at home: bare or upgraded, with or without spare fuel, and every wear, mud and load.</summary>
+    public static int ParkedCarStages { get; } = 4 * 3 * 3 * 4;
+
+    /// <summary>The looks of a boat or handcar waiting at home: every wear and load.</summary>
+    public static int ParkedCraftStages { get; } = 3 * 4;
+
+    /// <summary>Packs how a parked car looks into the stage of its base prop.</summary>
+    public static int ParkedCar(bool upgraded, bool fueled, RideLook look)
+        => (upgraded ? 1 : 0) + (fueled ? 2 : 0) + (4 * (look.Wear + (3 * (look.Mud + (3 * look.Load)))));
+
+    /// <summary>Reads the look of a parked car back from a stage; it wears the paint of the first driver.</summary>
+    public static RideLook CarOf(int stage)
+        => new(0, stage / 4 % 3, stage / 12 % 3, stage / 36 % 4);
+
+    /// <summary>Packs how a parked boat or handcar looks into the stage of its base prop.</summary>
+    public static int ParkedCraft(RideLook look)
+        => look.Wear + (3 * look.Load);
+
+    /// <summary>Reads the look of a parked boat or handcar back from a stage.</summary>
+    public static RideLook CraftOf(int stage)
+        => new(0, stage % 3, 0, stage / 3 % 4);
 }

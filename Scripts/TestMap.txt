@@ -426,3 +426,6 @@ Source/Contracts/ContractClients.cs=WorldPolishTests,ContractTests
 Source/Party/RideLook.cs=WorldPolishTests,PartyTests
 Source/Campaign/WeatherMarkRules.cs=WorldPolishTests
 Source/Art/Weather/WeatherMarkArt.cs=WorldPolishTests
+Source/Art/Figures/FigureRenderer.Wardrobe.cs=SurvivorLookTests,SpriteAnchorTests
+Source/Game/HomeGoodsSpot.cs=HomeGoodsSpotTests,PlaceHomesTests
+Source/Ui/SubtitleBox.cs=StoryTests,UiFitTests

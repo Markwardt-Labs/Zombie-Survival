@@ -96,6 +96,16 @@ public class BaseWorkTests(Node testScene) : TestClass(testScene)
         {
             cars.Add(Convert.ToHexString(BasePropArt.Paint(BaseProp.Vehicle, 0, stage).Image.GetData())).ShouldBeTrue($"vehicle look {stage}");
         }
+
+        foreach (bool upgraded in new[] { false, true })
+        {
+            RideLook worn = RideLookRules.For(RideKind.Car, 1, 30, false, true, 9);
+            RideLookRules.CarOf(RideLookRules.ParkedCar(upgraded, true, worn)).ShouldBe(worn);
+            RideLookRules.ParkedCar(upgraded, false, worn).ShouldBeLessThan(RideLookRules.ParkedCarStages);
+        }
+
+        RideLook boat = RideLookRules.For(RideKind.Boat, 1, 30, false, false, 9);
+        RideLookRules.CraftOf(RideLookRules.ParkedCraft(boat)).ShouldBe(boat);
     }
 
     [Test]

@@ -423,7 +423,7 @@ public static class ArtLibrary
             SurvivorLook.HairColors[look.HairColor % SurvivorLook.HairColors.Length],
             SurvivorLook.Skins[look.Skin % SurvivorLook.Skins.Length],
             look.Female) with
-        { Headwear = look.Headwear, Accessory = look.Accessory, Helmet = look.Helmet, Vest = look.Vest, Pack = look.Pack, Beard = look.Beard, Build = look.Build, Kit = look.Kit, Seed = look.Shirt * 31 + look.Pant };
+        { Headwear = look.Headwear, Accessory = look.Accessory, Helmet = look.Helmet, Vest = look.Vest, Pack = look.Pack, Beard = look.Beard, Build = look.Build, Kit = look.Kit, Top = look.Top, Legs = look.Legs, Footwear = look.Shoes, Shoes = SurvivorLook.ShoeColors[look.ShoeColor % SurvivorLook.ShoeColors.Length], Eyewear = look.Eyewear, Neck = look.Neck, Seed = look.Shirt * 31 + look.Pant };
 
     private static (string Key, Func<FigureSheet.Painted> Paint) SurvivorArt(SurvivorLook look, WeaponStyle weapon, int weaponCode = 0)
     {
@@ -487,7 +487,7 @@ public static class ArtLibrary
             });
         }
 
-        return new FacadeInfo { Painted = result, DoorCenterX = result.DoorCenterX, DoorWidth = result.DoorWidth, Name = result.Name, Openings = result.Openings, Floors = result.Floors, DoorOpening = result.DoorOpening, SignArea = result.SignArea, Roof = result.Roof, RoofItems = result.RoofItems };
+        return new FacadeInfo { Painted = result, DoorCenterX = result.DoorCenterX, DoorWidth = result.DoorWidth, Name = result.Name, Openings = result.Openings, Floors = result.Floors, DoorOpening = result.DoorOpening, SignArea = result.SignArea, NumberPlate = result.NumberPlate, Roof = result.Roof, RoofItems = result.RoofItems };
     }
 
     private static FigureFrames Figure(string key, Func<FigureSheet.Painted> paint)

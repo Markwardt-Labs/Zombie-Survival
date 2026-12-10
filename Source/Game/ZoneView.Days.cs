@@ -67,7 +67,7 @@ public sealed partial class ZoneView
         {
             Texture2D tally = SocialArt.Texture(SocialArt.Tally(groups));
             int x = WorldMarkRules.BesideDoor(door.Position.X, door.End.X, facade.Width, tally.GetWidth(), !right);
-            AddMark(holder, tally, new Vector2(x, door.Position.Y + 22));
+            AddMark(holder, tally, WorldMarkRules.ClearOfPlate(new Vector2(x, door.Position.Y + 22), tally.GetSize(), facade.NumberPlate));
         }
 
         (bool posted, bool torn) = SocialVisualRules.PosterOf(seed, building.Id, day);
@@ -75,7 +75,7 @@ public sealed partial class ZoneView
         {
             Texture2D poster = SocialArt.Texture(SocialArt.Poster(building.Id, torn, day >= CampaignLookRules.FadeDay));
             int x = WorldMarkRules.BesideDoor(door.Position.X, door.End.X, facade.Width, poster.GetWidth(), right, 12);
-            AddMark(holder, poster, new Vector2(x, door.Position.Y + 3 + (Math.Abs(building.Seed) % 4)));
+            AddMark(holder, poster, WorldMarkRules.ClearOfPlate(new Vector2(x, door.Position.Y + 3 + (Math.Abs(building.Seed) % 4)), poster.GetSize(), facade.NumberPlate));
         }
 
         int boards = tended ? -1 : SocialVisualRules.BoardsOf(seed, building.Id, tier);

@@ -17,7 +17,7 @@ Keys are `enc:zone:index` (done) and `enc:zone:index:flag` (steps such as `open`
 - Traveler: asks for 2 medicine or a can of food, pays with a map fragment (reveals a source) or a stash.
 - Roadblock: car barricade with a dead fuse box; throw the breaker crate 180 to 240 px away, then open the barricade for a cache.
 - Dog in a pen: hold E 4 s at the latch for food and a flavour stack, with barks while a player is near.
-- Looters: a bait crate with loot, then 2 to 4 raiders jump out of hiding. The raiders are saved with the world event guards (`GameWorld.Guards.cs`) for as long as they live and stay, with no loot condition, and go after the nearest player when put down again.
+- Looters: a bait crate with loot, then 2 to 4 raiders jump out of hiding. A game saved between the two springs the trap, once, when somebody is near the crate again (the `armed` and `sprung` flags). The raiders are saved with the world event guards (`GameWorld.Guards.cs`) for as long as they live and stay, with no loot condition, and go after the nearest player when put down again.
 - Radio: hold E 4 s to tune it, which points the compass at the nearest unconnected source.
 - Shrine: an offering (cloth, fruit, tea, bottle or bar) lifts morale; candles flicker.
 - Soldier: wounded soldier trades ammo and armor for a bandage or medkit.

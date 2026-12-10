@@ -11,6 +11,57 @@ public class SurvivorLookTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void WardrobeRoundTripsAndOlderCodesStayPlain()
+    {
+        SurvivorLook look = new() { HairStyle = 27, Beard = 7, Top = 9, Legs = 7, Shoes = 5, ShoeColor = 11, Eyewear = 5, Neck = 4 };
+        SurvivorLook.Decode(look.Encode()).ShouldBe(look);
+        SurvivorLook old = SurvivorLook.Decode("3,4,5,6,7,1,0,6,0,0,1,2,3");
+        old.Encode().ShouldBe("3,4,5,6,7,1,0,6,0,0,1,2,3");
+        (old.Top + old.Legs + old.Shoes + old.ShoeColor + old.Eyewear + old.Neck).ShouldBe(0);
+        for (int seed = 0; seed < 100; seed++)
+        {
+            SurvivorLook random = SurvivorLook.Random(new SeededRandom(seed));
+            (random.Top + random.Legs + random.Shoes + random.ShoeColor + random.Eyewear + random.Neck).ShouldBe(0);
+            random.HairStyle.ShouldBeLessThan(24);
+        }
+    }
+
+    [Test]
+    public void EveryWardrobeChoiceShowsOnTheFigure()
+    {
+        SurvivorLook plain = new() { Shirt = 1, Pant = 4 };
+        List<SurvivorLook> looks =
+        [
+            .. Enumerable.Range(1, SurvivorLook.TopNames.Length - 1).Select(i => plain with { Top = i }),
+            .. Enumerable.Range(1, SurvivorLook.LegsNames.Length - 1).Select(i => plain with { Legs = i }),
+            .. Enumerable.Range(1, SurvivorLook.ShoeNames.Length - 1).Select(i => plain with { Shoes = i }),
+            .. Enumerable.Range(1, SurvivorLook.EyewearNames.Length - 1).Select(i => plain with { Eyewear = i }),
+            .. Enumerable.Range(1, SurvivorLook.NeckNames.Length - 1).Select(i => plain with { Neck = i }),
+        ];
+        looks.Add(plain);
+        foreach (SurvivorLook look in looks)
+        {
+            ArtLibrary.PrepareSurvivor(look, WeaponStyle.None);
+        }
+
+        List<string> drawn = [.. looks.Select(l => Convert.ToBase64String(ArtLibrary.Survivor(l, WeaponStyle.None).Idle[0].GetImage().GetData()))];
+        drawn.Distinct().Count().ShouldBe(looks.Count);
+    }
+
+    [Test]
+    public void EveryHatCanBeChosenAndOldGlassesStayOn()
+    {
+        for (int i = 0; i < SurvivorLook.HatChoices.Length; i++)
+        {
+            SurvivorLook.HatIndex(new SurvivorLook().WithHat(i)).ShouldBe(i);
+        }
+
+        SurvivorLook glasses = new() { Accessory = SurvivorLook.GlassesAccessory };
+        glasses.WithHat(1).Eyewear.ShouldBe(1);
+        new AppearanceDraft(glasses).Current.Eyewear.ShouldBe(1);
+    }
+
+    [Test]
     public void BadTextAndOutOfRangeChoicesFallBackToValidLooks()
     {
         SurvivorLook.Decode("nonsense").ShouldBe(new SurvivorLook());

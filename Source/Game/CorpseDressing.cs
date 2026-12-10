@@ -89,6 +89,18 @@ public sealed partial class CorpseDressing : Node2D
 
         private int shown = -1;
 
+        // Bodies stay for minutes in rooms nobody looks at; their flies rest meanwhile.
+        public override void _Ready()
+            => SetProcess(IsVisibleInTree());
+
+        public override void _Notification(int what)
+        {
+            if (what == NotificationVisibilityChanged)
+            {
+                SetProcess(IsVisibleInTree());
+            }
+        }
+
         public override void _Process(double delta)
         {
             clock += (float)delta;

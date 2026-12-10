@@ -388,6 +388,48 @@ public class EncounterTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void AnAmbushSavedBeforeItSpringsStillSpringsOnce()
+    {
+        EncounterPlan plan = OnePerKind()[EncounterKind.Looters];
+        IEncounter rules = EncounterRegistry.Of(plan.Kind);
+        HashSet<string> keys = [];
+        RecordingHost host = new(keys) { Group = 1, PlayerIsNear = true };
+        rules.Act(host, plan, new EncounterState(plan, keys), 1, "take").ShouldBeTrue();
+
+        // A load keeps the flags and drops the timers.
+        EncounterState loaded = new(plan, keys);
+        for (int i = 0; i < 40; i++)
+        {
+            rules.Tick(host, plan, loaded, 0.1f);
+        }
+
+        int raiders = host.RaidersSpawned;
+        raiders.ShouldBeInRange(2, 4);
+        EncounterState again = new(plan, keys);
+        for (int i = 0; i < 40; i++)
+        {
+            rules.Tick(host, plan, again, 0.1f);
+        }
+
+        host.RaidersSpawned.ShouldBe(raiders);
+    }
+
+    [Test]
+    public void AnAmbushFinishedInAnOlderSaveStaysQuiet()
+    {
+        EncounterPlan plan = OnePerKind()[EncounterKind.Looters];
+        HashSet<string> keys = [EncounterKeys.Flag(plan.Key, "done")];
+        RecordingHost host = new(keys) { PlayerIsNear = true };
+        EncounterState state = new(plan, keys);
+        for (int i = 0; i < 40; i++)
+        {
+            EncounterRegistry.Of(plan.Kind).Tick(host, plan, state, 0.1f);
+        }
+
+        host.RaidersSpawned.ShouldBe(0);
+    }
+
+    [Test]
     public void TheRadioPointsAtASourceAndTheShrineLiftsTheMood()
     {
         EncounterPlan radio = Rare(EncounterKind.Radio);

@@ -42,6 +42,10 @@ public static partial class SocialArt
     public static string HomeBox()
         => "hbox";
 
+    /// <summary>Returns the key of a plank shelf on two brackets, for goods hung above the clutter of a front.</summary>
+    public static string HomeShelf()
+        => "hshelf";
+
     private static PixelCanvas PaintHome(string[] parts)
         => parts[0] switch
         {
@@ -55,6 +59,7 @@ public static partial class SocialArt
             "hlamp" => PaintHomeLamp(),
             "hhalo" => PaintHomeHalo(),
             "hbox" => PaintHomeBox(),
+            "hshelf" => PaintHomeShelf(),
             "hemblem" => PaintHomeEmblem(parts[1], Number(parts, 2)),
             "hgoods" => PaintHomeGoods(parts[1]),
             _ => new PixelCanvas(1, 1),
@@ -266,6 +271,21 @@ public static partial class SocialArt
 
         c.Set(5, 1, StreetPalette.Hex(0xd8504a));
         c.Set(14, 0, StreetPalette.Hex(0xe8c840));
+        c.Outline(StreetPalette.OutlineWarm);
+        return c;
+    }
+
+    private static PixelCanvas PaintHomeShelf()
+    {
+        PixelCanvas c = new(38, 10);
+        StreetRamp wood = StreetPalette.Wood;
+        Plank(c, 1, 1, 36, 3, wood);
+        foreach (int x in new[] { 5, 31 })
+        {
+            c.Rect(x, 4, 2, 5, wood.Dark);
+            c.Line(x == 5 ? 6 : 31, 8, x == 5 ? 11 : 26, 4, wood.Dark);
+        }
+
         c.Outline(StreetPalette.OutlineWarm);
         return c;
     }

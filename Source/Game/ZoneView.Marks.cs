@@ -63,14 +63,14 @@ public sealed partial class ZoneView
         {
             Texture2D chalk = WorldMarkArt.Texture(WorldMarkArt.Chalk(seed / 3));
             int x = WorldMarkRules.BesideDoor(door.Position.X, door.End.X, facade.Width, chalk.GetWidth(), right);
-            AddMark(slot.Holder, chalk, new Vector2(x, door.Position.Y + 6));
+            AddMark(slot.Holder, chalk, WorldMarkRules.ClearOfPlate(new Vector2(x, door.Position.Y + 6), chalk.GetSize(), facade.NumberPlate));
             return;
         }
 
         bool heavy = mark == FacadeMark.Cracked;
         Texture2D scratches = WorldMarkArt.Texture(WorldMarkArt.Scratches(seed / 3, heavy));
         int at = WorldMarkRules.BesideDoor(door.Position.X, door.End.X, facade.Width, scratches.GetWidth(), right);
-        AddMark(slot.Holder, scratches, new Vector2(at, door.Position.Y + 4));
+        AddMark(slot.Holder, scratches, WorldMarkRules.ClearOfPlate(new Vector2(at, door.Position.Y + 4), scratches.GetSize(), facade.NumberPlate));
         if (heavy && PickWindow(facade, seed) is { } window)
         {
             Texture2D crack = WorldMarkArt.Texture(WorldMarkArt.Crack(seed / 5));

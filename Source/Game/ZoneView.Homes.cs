@@ -54,8 +54,9 @@ public sealed partial class ZoneView
         int ground = door.End.Y;
         Texture2D lamp = SocialArt.Texture(SocialArt.HomeLamp());
         int lampX = WorldMarkRules.BesideDoor(door.Position.X, door.End.X, facade.Width, lamp.GetWidth(), right, 6);
-        front.AddPiece(lamp, new Vector2(lampX, door.Position.Y + 2));
-        front.AddLight(halo, new Vector2(lampX + (lamp.GetWidth() / 2), door.Position.Y + 8), new Vector2(54f, 54f));
+        Vector2 lampAt = WorldMarkRules.ClearOfPlate(new Vector2(lampX, door.Position.Y + 2), lamp.GetSize(), facade.NumberPlate);
+        front.AddPiece(lamp, lampAt);
+        front.AddLight(halo, lampAt + new Vector2(lamp.GetWidth() / 2, 6), new Vector2(54f, 54f));
         Texture2D barrel = SocialArt.Texture(SocialArt.HomeBarrel());
         int barrelX = WorldMarkRules.BesideDoor(door.Position.X, door.End.X, facade.Width, barrel.GetWidth(), right, 8);
         front.AddPiece(barrel, new Vector2(barrelX, ground - barrel.GetHeight()));
@@ -74,11 +75,13 @@ public sealed partial class ZoneView
                 break;
             case "cross":
                 Texture2D cross = SocialArt.Texture(SocialArt.HomeCross());
-                front.AddPiece(cross, new Vector2(WorldMarkRules.BesideDoor(door.Position.X, door.End.X, facade.Width, cross.GetWidth(), other, 8), door.Position.Y + 4));
+                Vector2 crossAt = new(WorldMarkRules.BesideDoor(door.Position.X, door.End.X, facade.Width, cross.GetWidth(), other, 8), door.Position.Y + 4);
+                front.AddPiece(cross, WorldMarkRules.ClearOfPlate(crossAt, cross.GetSize(), facade.NumberPlate));
                 break;
             default:
                 Texture2D mark = SocialArt.Texture(SocialArt.HomeMark(seed));
-                front.AddPiece(mark, new Vector2(WorldMarkRules.BesideDoor(door.Position.X, door.End.X, facade.Width, mark.GetWidth(), other, 8), door.Position.Y + 6));
+                Vector2 markAt = new(WorldMarkRules.BesideDoor(door.Position.X, door.End.X, facade.Width, mark.GetWidth(), other, 8), door.Position.Y + 6);
+                front.AddPiece(mark, WorldMarkRules.ClearOfPlate(markAt, mark.GetSize(), facade.NumberPlate));
                 Texture2D sacks = SocialArt.Texture(SocialArt.HomeBags(2));
                 front.AddPiece(sacks, new Vector2(WorldMarkRules.BesideDoor(door.Position.X, door.End.X, facade.Width, sacks.GetWidth(), other, 6), ground - sacks.GetHeight()));
                 break;
@@ -105,44 +108,26 @@ public sealed partial class ZoneView
         }
     }
 
-    // Puts the goods where the fewest of their pixels are hidden by the pieces of the front, the street props, ladders and roadside scenes standing before it, or lost against the door.
+    // Puts the goods where the fewest of their pixels are hidden by the pieces of the front, the street props, ladders and roadside scenes standing before it, or lost against the door. Where nothing on the ground is clear they go up on a shelf.
     private void AddHomeGoods(HomeFront front, BuildingInfo building, FacadeInfo facade, string key, bool preferRight, int preferredGap, int otherGap, int windows)
     {
         string goodsKey = SocialArt.HomeGoods(key);
         Texture2D wares = SocialArt.Texture(goodsKey);
         Rect2I door = facade.DoorOpening;
         int ground = door.End.Y;
-        HomeGoodsSpot spot = new(facade.Width, ground - wares.GetHeight(), wares.GetHeight());
-        spot.Block(door, HomeGoodsSpot.Doorway);
         List<Sprite2D> pieces = [.. front.GetChildren().OfType<Sprite2D>().Where(s => s.Material == null)];
-        for (int i = 0; i < pieces.Count; i++)
-        {
-            Rect2I area = new((Vector2I)pieces[i].Position, (Vector2I)pieces[i].Texture.GetSize());
-            if (i < windows)
-            {
-                spot.Block(area, HomeGoodsSpot.Boards);
-            }
-            else
-            {
-                spot.Block(PictureOf(pieces[i].Texture), area.Position, false, HomeGoodsSpot.Hidden);
-            }
-        }
-
         Vector2 corner = new(building.CenterX - (facade.Texture.GetWidth() / 2), CityMap.BaseY - facade.Texture.GetHeight());
+        HashSet<int> overpainted = StreetPropCatalog.Overpainted(Zone.StreetProps);
+        List<(Image Picture, Vector2I At, bool Flip)> standing = [];
         void Standing(Texture2D texture, Vector2 foot, bool flip)
         {
             Vector2I at = (Vector2I)(foot - new Vector2(texture.GetWidth() / 2, texture.GetHeight()) - corner).Round();
-            if (at.X >= facade.Width || at.X + texture.GetWidth() <= 0)
+            if (at.X < facade.Width && at.X + texture.GetWidth() > 0)
             {
-                return;
+                standing.Add((PictureOf(texture), at, flip));
             }
-
-            Image picture = PictureOf(texture);
-            spot.Block(picture, at, flip, HomeGoodsSpot.Hidden);
-            spot.Block(picture, at - new Vector2I(0, 8), flip, HomeGoodsSpot.Crowded);
         }
 
-        HashSet<int> overpainted = StreetPropCatalog.Overpainted(Zone.StreetProps);
         for (int i = 0; i < Zone.StreetProps.Count; i++)
         {
             StreetProp prop = Zone.StreetProps[i];
@@ -158,14 +143,60 @@ public sealed partial class ZoneView
         }
 
         // What an encounter sets down is not known until it is drawn, so the ground round its places counts as taken.
-        foreach (Vector2 point in world.StreetEncounters.InZone(Zone.Id).SelectMany(p => p.Points.Values))
+        List<Rect2I> taken = [.. world.StreetEncounters.InZone(Zone.Id).SelectMany(p => p.Points.Values).Select(point => new Rect2I((Vector2I)(point - new Vector2(28f, 44f) - corner), new Vector2I(56, 44)))];
+
+        HomeGoodsSpot SpotAt(int lift)
         {
-            spot.Block(new Rect2I((Vector2I)(point - new Vector2(28f, 44f) - corner), new Vector2I(56, 44)), HomeGoodsSpot.Hidden);
+            HomeGoodsSpot spot = new(facade.Width, ground - lift - wares.GetHeight(), wares.GetHeight());
+            spot.Block(door, HomeGoodsSpot.Doorway);
+            spot.Block(facade.NumberPlate, HomeGoodsSpot.Crowded);
+            if (lift > 0)
+            {
+                // A shelf keeps off the windows.
+                foreach (FacadeOpening window in facade.Openings)
+                {
+                    spot.Block(new Rect2I(window.CenterX - (window.Width / 2), window.Top, window.Width, window.Height), HomeGoodsSpot.Crowded);
+                }
+            }
+
+            for (int i = 0; i < pieces.Count; i++)
+            {
+                Rect2I area = new((Vector2I)pieces[i].Position, (Vector2I)pieces[i].Texture.GetSize());
+                if (i < windows)
+                {
+                    spot.Block(area, HomeGoodsSpot.Boards);
+                }
+                else
+                {
+                    spot.Block(PictureOf(pieces[i].Texture), area.Position, false, HomeGoodsSpot.Hidden);
+                }
+            }
+
+            foreach ((Image picture, Vector2I at, bool flip) in standing)
+            {
+                spot.Block(picture, at, flip, HomeGoodsSpot.Hidden);
+                spot.Block(picture, at - new Vector2I(0, 8), flip, HomeGoodsSpot.Crowded);
+            }
+
+            foreach (Rect2I area in taken)
+            {
+                spot.Block(area, HomeGoodsSpot.Hidden);
+            }
+
+            return spot;
         }
 
         int preferred = WorldMarkRules.Beyond(door.Position.X, door.End.X, facade.Width, wares.GetWidth(), preferRight, preferredGap, otherGap)
             ?? WorldMarkRules.BesideDoor(door.Position.X, door.End.X, facade.Width, wares.GetWidth(), preferRight, otherGap);
-        front.AddPiece(wares, new Vector2(spot.Find(PictureOf(wares), preferred), ground - wares.GetHeight()));
+        List<int> lifts = [.. new[] { 0, 16, 28, 40 }.Where(l => l == 0 || ground - l - wares.GetHeight() >= 4)];
+        (int x, int raised) = HomeGoodsSpot.Place(lifts, SpotAt, PictureOf(wares), preferred);
+        if (raised > 0)
+        {
+            Texture2D shelf = SocialArt.Texture(SocialArt.HomeShelf());
+            front.AddPiece(shelf, new Vector2(x - ((shelf.GetWidth() - wares.GetWidth()) / 2), ground - raised - 2));
+        }
+
+        front.AddPiece(wares, new Vector2(x, ground - raised - wares.GetHeight()));
     }
 
     // Reading a picture back from its texture is slow, so each is read once.

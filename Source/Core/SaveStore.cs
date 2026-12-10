@@ -47,6 +47,10 @@ public static class SaveStore
         }
     }
 
+    /// <summary>Gets the serializer ready on a worker thread. Its first use in a run takes a fifth of a second, which would otherwise stall the first autosave.</summary>
+    public static Task Warm()
+        => Task.Run(() => JsonSerializer.Serialize(new SaveData { Players = new() { [string.Empty] = new PlayerSave() } }, options));
+
     /// <summary>Writes a save.</summary>
     public static void Write(string slot, SaveData data)
     {

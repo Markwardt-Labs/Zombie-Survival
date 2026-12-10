@@ -103,7 +103,9 @@ public partial class GameWorld
             BaseProp.Memorial => BaseDay == BaseDayLook.Funeral ? 1 : 0,
             BaseProp.WatchPost => Survivors.Members.Any(m => m.Role == SurvivorRole.Guard) && lighting.Cycle.Daylight < 0.62f ? 1 : 0,
             BaseProp.SentryBell => RaidActive ? 1 : 0,
-            BaseProp.Vehicle => (Campaign.HasProject(BaseProjects.VehicleUpgrade) ? 1 : 0) + (Manor.Stash.GetValueOrDefault("fuel") > 0 ? 2 : 0),
+            BaseProp.Vehicle => RideLookRules.ParkedCar(Campaign.HasProject(BaseProjects.VehicleUpgrade), Manor.Stash.GetValueOrDefault("fuel") > 0, ParkedLook(RideKind.Car, City.Zones[spot.Zone].Kind is ZoneKind.Yard or ZoneKind.Street)),
+            BaseProp.BoatStand => RideLookRules.ParkedCraft(ParkedLook(RideKind.Boat, false)),
+            BaseProp.HandcarCradle => RideLookRules.ParkedCraft(ParkedLook(RideKind.Handcar, false)),
             BaseProp.BeaconCable => Campaign.HasProject(BaseProjects.Generator) && Campaign.HasProject(BaseProjects.BeaconTower) ? 1 : 0,
             BaseProp.Cot => spot.Variant == 0 && Players.Values.Any(p => p.Zone == spot.Zone && p.Health < MaxHealthNow) ? 1 : 0,
             BaseProp.GarrisonBanner => Math.Clamp(GarrisonRules.Rank(true, Progress.Raids) / 2, 0, 3),
@@ -113,6 +115,10 @@ public partial class GameWorld
             BaseProp.Generator => BaseTally.PowerTier(Campaign.Projects),
             _ => 0,
         };
+
+    // A parked ride ages and fills up like a driven one; snow and splashes only reach it in the open.
+    private RideLook ParkedLook(RideKind ride, bool open)
+        => RideLookRules.For(ride, 1, DayNumber, open && WorldEventPlan.Rains(ActiveEvent), open && GroundSnow > 0.4f, ConnectedSources().Count);
 
     // The survivors asleep at this hour fill the bunks in order, two to a bunk, so the beds hold lumps by night and are made by day.
     private int BunkSleepers(BaseSpot spot)

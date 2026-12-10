@@ -10,6 +10,21 @@ public class HomeGoodsSpotTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void GoodsGoUpOnAShelfOnlyWhenTheGroundIsCovered()
+    {
+        Image goods = Solid(10, 20);
+        HomeGoodsSpot.Place([0, 30], _ => new HomeGoodsSpot(200, 50, 20), goods, 80).ShouldBe((80, 0));
+        HomeGoodsSpot Cluttered(int lift)
+        {
+            HomeGoodsSpot spot = new(200, 80 - lift, 20);
+            spot.Block(new Rect2I(0, 70, 200, 30), HomeGoodsSpot.Hidden);
+            return spot;
+        }
+
+        HomeGoodsSpot.Place([0, 30], Cluttered, goods, 80).ShouldBe((80, 30));
+    }
+
+    [Test]
     public void AClearFrontKeepsThePreferredSpot()
         => new HomeGoodsSpot(200, 50, 20).Find(Solid(10, 20), 80).ShouldBe(80);
 

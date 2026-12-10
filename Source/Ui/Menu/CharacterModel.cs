@@ -80,5 +80,5 @@ public static class CharacterModel
 
     /// <summary>Returns the appearance summary line, such as "Female, long hair".</summary>
     public static string LookSummary(SurvivorLook look)
-        => $"{(look.Female ? "Female" : "Male")}, {SurvivorLook.HairStyleNames[look.HairStyle].ToLowerInvariant()} hair{(look.Headwear > 0 ? $", {SurvivorLook.HeadwearNames[look.Headwear].ToLowerInvariant()}" : string.Empty)}";
+        => $"{(look.Female ? "Female" : "Male")}, {SurvivorLook.HairStyleNames[look.HairStyle].ToLowerInvariant()} hair{(SurvivorLook.HatIndex(look) > 0 ? $", {SurvivorLook.HatChoices[SurvivorLook.HatIndex(look)].Name.ToLowerInvariant()}" : string.Empty)}";
 }

@@ -146,6 +146,6 @@ public class BaseCrewTests(Node testScene) : TestClass(testScene)
         BaseCatalog.SitesOf(BaseProjects.VehicleBay).Any(s => s.Prop == BaseProp.Vehicle).ShouldBeTrue();
         BaseCatalog.SitesOf(BaseProjects.Boatyard).Any(s => s.Prop == BaseProp.BoatStand).ShouldBeTrue();
         BaseCatalog.SitesOf(BaseProjects.Handcar).Any(s => s.Prop == BaseProp.HandcarCradle).ShouldBeTrue();
-        BasePropArt.Stages(BaseProp.Vehicle).ShouldBe(4);
+        BasePropArt.Stages(BaseProp.Vehicle).ShouldBe(RideLookRules.ParkedCarStages);
     }
 }

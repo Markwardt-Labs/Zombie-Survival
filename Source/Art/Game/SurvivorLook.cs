@@ -10,6 +10,7 @@ public sealed record SurvivorLook
         new(0.2f, 0.58f, 0.6f), new(0.88f, 0.5f, 0.6f), new(0.45f, 0.32f, 0.22f), new(0.55f, 0.62f, 0.3f),
         new(0.9f, 0.85f, 0.5f), new(0.35f, 0.5f, 0.75f), new(0.15f, 0.15f, 0.2f), new(0.6f, 0.4f, 0.3f), new(0.4f, 0.6f, 0.5f), new(0.78f, 0.3f, 0.5f),
         new(0.9f, 0.9f, 0.62f), new(0.22f, 0.3f, 0.5f), new(0.62f, 0.18f, 0.3f), new(0.3f, 0.45f, 0.3f), new(0.95f, 0.75f, 0.6f), new(0.5f, 0.5f, 0.56f),
+        new(0.45f, 0.12f, 0.12f), new(0.4f, 0.75f, 0.85f), new(0.62f, 0.7f, 0.62f), new(0.72f, 0.6f, 0.42f),
     ];
 
     public static readonly Color[] Pants =
@@ -18,6 +19,7 @@ public sealed record SurvivorLook
         new(0.45f, 0.38f, 0.28f), new(0.5f, 0.52f, 0.56f), new(0.36f, 0.2f, 0.22f), new(0.18f, 0.32f, 0.3f),
         new(0.3f, 0.3f, 0.45f), new(0.55f, 0.45f, 0.3f), new(0.12f, 0.2f, 0.14f), new(0.6f, 0.6f, 0.62f),
         new(0.7f, 0.62f, 0.45f), new(0.28f, 0.22f, 0.3f), new(0.4f, 0.45f, 0.5f), new(0.62f, 0.3f, 0.22f),
+        new(0.35f, 0.5f, 0.72f), new(0.82f, 0.8f, 0.74f),
     ];
 
     public static readonly Color[] HairColors =
@@ -26,6 +28,14 @@ public sealed record SurvivorLook
         new(0.6f, 0.2f, 0.12f), new(0.55f, 0.55f, 0.58f), new(0.22f, 0.14f, 0.1f), new(0.5f, 0.28f, 0.5f),
         new(0.9f, 0.85f, 0.7f), new(0.4f, 0.25f, 0.15f), new(0.15f, 0.25f, 0.45f),
         new(0.95f, 0.94f, 0.9f), new(0.45f, 0.1f, 0.1f), new(0.2f, 0.45f, 0.4f), new(0.85f, 0.4f, 0.55f),
+        new(0.95f, 0.45f, 0.12f), new(0.3f, 0.6f, 0.85f), new(0.74f, 0.68f, 0.52f),
+    ];
+
+    /// <summary>The colors of shoes and boots; the first is the dark brown every figure wore before the choice.</summary>
+    public static readonly Color[] ShoeColors =
+    [
+        new(0.2f, 0.14f, 0.1f), new(0.1f, 0.1f, 0.12f), new(0.46f, 0.3f, 0.18f), new(0.72f, 0.56f, 0.34f), new(0.82f, 0.82f, 0.8f), new(0.46f, 0.48f, 0.52f),
+        new(0.66f, 0.18f, 0.16f), new(0.2f, 0.34f, 0.62f), new(0.28f, 0.4f, 0.24f), new(0.88f, 0.7f, 0.2f), new(0.82f, 0.42f, 0.56f), new(0.4f, 0.2f, 0.42f),
     ];
 
     public static readonly Color[] Skins =
@@ -44,21 +54,69 @@ public sealed record SurvivorLook
 
     private static readonly int firstSkins = 8;
 
+    /// <summary>The choices that existed when the seeded extras were fixed; options added since are not drawn there, so every seeded person keeps their look.</summary>
+    private static readonly int seededShirts = 24;
+
+    private static readonly int seededPants = 16;
+
+    private static readonly int seededHairColors = 15;
+
+    private static readonly int seededSkins = 11;
+
+    private static readonly int seededHairStyles = 24;
+
+    private static readonly int seededBeards = 6;
+
+    private static readonly int seededHeadwear = 4;
+
     /// <summary>The first hair styles, which random survivors still draw from, so a seeded look stays what it was; the later styles (buzz cut, pompadour, afro, pigtails, braid, mullet) are reached by the editor and by the extras stream.</summary>
     private static readonly int firstHairStyles = 8;
 
-    public static readonly string[] HairStyleNames = ["Bald", "Short", "Long", "Ponytail", "Mohawk", "Curly", "Bob", "Bun", "Buzz cut", "Pompadour", "Afro", "Pigtails", "Braid", "Mullet", "Twin buns", "Dreadlocks", "Side swept", "Undercut", "Top knot", "Shag", "Pixie", "Flat top", "Bangs", "Low bun"];
+    public static readonly string[] HairStyleNames = ["Bald", "Short", "Long", "Ponytail", "Mohawk", "Curly", "Bob", "Bun", "Buzz cut", "Pompadour", "Afro", "Pigtails", "Braid", "Mullet", "Twin buns", "Dreadlocks", "Side swept", "Undercut", "Top knot", "Shag", "Pixie", "Flat top", "Bangs", "Low bun", "High ponytail", "Cornrows", "Spiky", "Curtains"];
 
-    /// <summary>The facial hair choices: none, stubble, goatee, mustache, short beard and full beard.</summary>
-    public static readonly string[] BeardNames = ["None", "Stubble", "Goatee", "Mustache", "Short beard", "Full beard"];
+    /// <summary>The facial hair choices: none, stubble, goatee, mustache, short beard, full beard, long beard and mutton chops.</summary>
+    public static readonly string[] BeardNames = ["None", "Stubble", "Goatee", "Mustache", "Short beard", "Full beard", "Long beard", "Chops"];
 
     public static readonly string[] HeadwearNames = ["None", "Cap", "Beanie", "Bowler"];
+
+    /// <summary>The tops worn under armor, drawn in the shirt color: the plain button shirt first.</summary>
+    public static readonly string[] TopNames = ["Shirt", "T-shirt", "Hoodie", "Jacket", "Striped", "Plaid", "Tank top", "Sweater", "Raglan", "Long coat"];
+
+    /// <summary>What covers the legs, drawn in the trouser color: plain trousers first.</summary>
+    public static readonly string[] LegsNames = ["Trousers", "Cargo", "Shorts", "Skirt", "Patched", "Track", "Rolled up", "Camo"];
+
+    /// <summary>The footwear, drawn in the shoe color: plain shoes first.</summary>
+    public static readonly string[] ShoeNames = ["Shoes", "Boots", "Sneakers", "Tall boots", "Sandals", "Laced boots"];
+
+    /// <summary>The eyewear: none, then glasses, sunglasses, round glasses, an eyepatch and goggles pushed up.</summary>
+    public static readonly string[] EyewearNames = ["None", "Glasses", "Shades", "Round", "Eyepatch", "Goggles"];
+
+    /// <summary>What is worn about the neck.</summary>
+    public static readonly string[] NeckNames = ["None", "Scarf", "Bandana", "Necklace", "Tie"];
 
     /// <summary>The body builds the character editor offers, as (name, <see cref="Build"/>): the elder's stoop and the teen's small body belong to other people.</summary>
     public static readonly (string Name, int Build)[] BuildChoices = [("Ordinary", 0), ("Lanky", 1), ("Stout", 2), ("Broad", 3)];
 
-    /// <summary>The extras the character editor offers, as (name, <see cref="Accessory"/> id): glasses and hats.</summary>
-    public static readonly (string Name, int Accessory)[] ExtraChoices = [("None", 0), ("Glasses", 6), ("Straw hat", 7), ("Flat cap", 16), ("Beret", 17), ("Headscarf", 18), ("Mariner cap", 19), ("Watch cap", 20), ("Ushanka", 21), ("Sun visor", 22), ("Fedora", 23), ("Cowboy hat", 26), ("Bucket hat", 28)];
+    /// <summary>The accessory hats the character editor offers (besides <see cref="HeadwearNames"/>), as (name, <see cref="Accessory"/> id); glasses are kept for looks saved before eyewear had its own choice.</summary>
+    public static readonly (string Name, int Accessory)[] ExtraChoices = [("None", 0), ("Glasses", 6), ("Straw hat", 7), ("Flat cap", 16), ("Beret", 17), ("Headscarf", 18), ("Mariner cap", 19), ("Watch cap", 20), ("Ushanka", 21), ("Sun visor", 22), ("Fedora", 23), ("Cowboy hat", 26), ("Bucket hat", 28), ("Bobble hat", 27), ("Sailor cap", 29), ("Turban", 24), ("Headband", 14), ("Headphones", 10), ("Hood", 9)];
+
+    /// <summary>Every hat of the editor in one list: none, the headwear and then the accessory hats, as (name, <see cref="Headwear"/>, <see cref="Accessory"/>).</summary>
+    public static readonly (string Name, int Headwear, int Accessory)[] HatChoices =
+    [
+        .. HeadwearNames.Select((n, i) => (n, i, 0)),
+        .. ExtraChoices.Where(c => c.Accessory is not (0 or 6)).Select(c => (c.Name, 0, c.Accessory)),
+    ];
+
+    /// <summary>Returns the place of the hat a look wears among <see cref="HatChoices"/>, or 0 when it wears none the editor offers.</summary>
+    public static int HatIndex(SurvivorLook look)
+        => Math.Max(0, look.Headwear > 0 ? Array.FindIndex(HatChoices, c => c.Headwear == look.Headwear) : Array.FindIndex(HatChoices, c => c.Headwear == 0 && c.Accessory == look.Accessory));
+
+    /// <summary>Returns the look wearing the hat at a place of <see cref="HatChoices"/>; glasses held as an accessory move to the eyewear.</summary>
+    public SurvivorLook WithHat(int index)
+    {
+        (_, int headwear, int accessory) = HatChoices[Wrap(index, HatChoices.Length)];
+        return this with { Headwear = headwear, Accessory = accessory, Eyewear = Accessory == GlassesAccessory && Eyewear == 0 ? 1 : Eyewear };
+    }
 
     /// <summary>The packs the character editor offers, as (name, <see cref="Pack"/> id).</summary>
     public static readonly (string Name, int Pack)[] PackChoices = [("None", 0), ("Backpack", 1), ("Satchel", 2), ("Courier bag", 4), ("Basket", 5)];
@@ -123,6 +181,24 @@ public sealed record SurvivorLook
     /// <summary>Gets the body build (see <see cref="FigureLook.Build"/>): 0 ordinary, 4 stooped (an elder), 5 small (a teen), 1 lanky, 2 stout, 3 broad. It is not part of the character editor and is appended last to the saved appearance.</summary>
     public int Build { get; init; }
 
+    /// <summary>Gets the top (see <see cref="TopNames"/>). This and the choices below are appended after the build to the saved appearance, so older looks decode with the plain ones.</summary>
+    public int Top { get; init; }
+
+    /// <summary>Gets what covers the legs (see <see cref="LegsNames"/>).</summary>
+    public int Legs { get; init; }
+
+    /// <summary>Gets the footwear (see <see cref="ShoeNames"/>).</summary>
+    public int Shoes { get; init; }
+
+    /// <summary>Gets the color of the footwear (see <see cref="ShoeColors"/>).</summary>
+    public int ShoeColor { get; init; }
+
+    /// <summary>Gets the eyewear (see <see cref="EyewearNames"/>).</summary>
+    public int Eyewear { get; init; }
+
+    /// <summary>Gets what is worn about the neck (see <see cref="NeckNames"/>).</summary>
+    public int Neck { get; init; }
+
     /// <summary>Gets what the character wears for its numbers (see <see cref="FigureKit"/>). It follows the bag and the skills, so it is never part of the saved or sent appearance.</summary>
     public FigureKit Kit { get; init; }
 
@@ -146,7 +222,7 @@ public sealed record SurvivorLook
             HairColor = random.Int(0, firstHairColors),
             Shirt = random.Int(0, firstShirts),
             Pant = random.Int(0, firstPants),
-            Headwear = random.Chance(0.2f) ? random.Int(1, HeadwearNames.Length) : 0,
+            Headwear = random.Chance(0.2f) ? random.Int(1, seededHeadwear) : 0,
         }.Normalized().WithExtras();
 
     /// <summary>Adds the extras of a random survivor (glasses, a jacket and a pack) from a stream seeded by the look itself, so the caller's random is not advanced and the choices above never shift.</summary>
@@ -163,10 +239,10 @@ public sealed record SurvivorLook
         }
 
         // The fourth round draws come last, so the choices above never shift: later colors, workwear and hats.
-        int skin = extra.Chance(0.12f) ? firstSkins + extra.Int(0, Skins.Length - firstSkins) : Skin;
-        int hair = extra.Chance(0.12f) ? firstHairColors + extra.Int(0, HairColors.Length - firstHairColors) : HairColor;
-        int shirt = extra.Chance(0.15f) ? firstShirts + extra.Int(0, Shirts.Length - firstShirts) : Shirt;
-        int pants = extra.Chance(0.12f) ? firstPants + extra.Int(0, Pants.Length - firstPants) : Pant;
+        int skin = extra.Chance(0.12f) ? firstSkins + extra.Int(0, seededSkins - firstSkins) : Skin;
+        int hair = extra.Chance(0.12f) ? firstHairColors + extra.Int(0, seededHairColors - firstHairColors) : HairColor;
+        int shirt = extra.Chance(0.15f) ? firstShirts + extra.Int(0, seededShirts - firstShirts) : Shirt;
+        int pants = extra.Chance(0.12f) ? firstPants + extra.Int(0, seededPants - firstPants) : Pant;
         if (extra.Chance(0.1f))
         {
             vest = 27 + extra.Int(0, 8);
@@ -184,7 +260,7 @@ public sealed record SurvivorLook
             style = firstHairStyles + extra.Int(0, 6);
         }
 
-        int beard = !Female && extra.Chance(0.22f) ? 1 + extra.Int(0, BeardNames.Length - 1) : 0;
+        int beard = !Female && extra.Chance(0.22f) ? 1 + extra.Int(0, seededBeards - 1) : 0;
         if (accessory == 0 && Headwear == 0 && extra.Chance(0.08f))
         {
             accessory = 16 + extra.Int(0, 5);
@@ -203,7 +279,7 @@ public sealed record SurvivorLook
         // Round eight styles and hats come last of all, from the same stream.
         if (extra.Chance(0.2f))
         {
-            style = 14 + extra.Int(0, HairStyleNames.Length - 14);
+            style = 14 + extra.Int(0, seededHairStyles - 14);
         }
 
         if (accessory == 0 && Headwear == 0 && extra.Chance(0.1f))
@@ -214,7 +290,7 @@ public sealed record SurvivorLook
         // Round ten styles come last of all, again from the same stream.
         if (extra.Chance(0.12f))
         {
-            style = 20 + extra.Int(0, HairStyleNames.Length - 20);
+            style = 20 + extra.Int(0, seededHairStyles - 20);
         }
 
         return this with { Accessory = accessory, Vest = vest, Pack = pack, Skin = skin, HairColor = hair, Shirt = shirt, Pant = pants, HairStyle = style, Beard = beard };
@@ -231,12 +307,67 @@ public sealed record SurvivorLook
             Pant = Wrap(Pant, Pants.Length),
             Headwear = Wrap(Headwear, HeadwearNames.Length),
             Beard = Wrap(Beard, BeardNames.Length),
+            Top = Wrap(Top, TopNames.Length),
+            Legs = Wrap(Legs, LegsNames.Length),
+            Shoes = Wrap(Shoes, ShoeNames.Length),
+            ShoeColor = Wrap(ShoeColor, ShoeColors.Length),
+            Eyewear = Wrap(Eyewear, EyewearNames.Length),
+            Neck = Wrap(Neck, NeckNames.Length),
         };
+
+    /// <summary>Returns a random look that also draws on the whole wardrobe, for the character editor's Randomize and a fresh character.</summary>
+    public static SurvivorLook RandomOutfit(SeededRandom random)
+    {
+        SurvivorLook look = Random(random);
+        look = look with
+        {
+            Shirt = random.Int(0, Shirts.Length),
+            Pant = random.Int(0, Pants.Length),
+            HairStyle = random.Int(0, HairStyleNames.Length),
+            HairColor = random.Int(0, HairColors.Length),
+            Skin = random.Int(0, Skins.Length),
+            Beard = !look.Female && random.Chance(0.35f) ? random.Int(1, BeardNames.Length) : 0,
+            Accessory = 0,
+            Headwear = 0,
+            Vest = 0,
+            Pack = random.Chance(0.25f) ? PackChoices[random.Int(1, PackChoices.Length)].Pack : 0,
+        };
+        if (random.Chance(0.35f))
+        {
+            look = look.WithHat(random.Int(1, HatChoices.Length));
+        }
+
+        return look.WithWardrobe(random);
+    }
+
+    /// <summary>Returns the look with a top, legs, shoes, eyewear and neckwear drawn from a random, the plain ones most often. Nothing else changes.</summary>
+    public SurvivorLook WithWardrobe(SeededRandom random)
+        => this with
+        {
+            Top = random.Chance(0.7f) ? random.Int(1, TopNames.Length) : 0,
+            Legs = DrawnLegs(random),
+            Shoes = random.Chance(0.6f) ? random.Int(1, ShoeNames.Length) : 0,
+            ShoeColor = random.Int(0, ShoeColors.Length),
+            Eyewear = random.Chance(0.2f) ? random.Int(1, EyewearNames.Length) : 0,
+            Neck = random.Chance(0.2f) ? random.Int(1, NeckNames.Length) : 0,
+        };
+
+    // A random man is not put in a skirt; the editor still offers it to anyone.
+    private int DrawnLegs(SeededRandom random)
+    {
+        int legs = random.Chance(0.5f) ? random.Int(1, LegsNames.Length) : 0;
+        return legs == 3 && !Female ? 0 : legs;
+    }
 
     /// <summary>Encodes the look as a short string for storing and sending to other players.</summary>
     public string Encode()
     {
         string basic = $"{Shirt},{Pant},{HairStyle},{HairColor},{Skin},{Headwear},{(Female ? 1 : 0)}";
+        if (Top > 0 || Legs > 0 || Shoes > 0 || ShoeColor > 0 || Eyewear > 0 || Neck > 0)
+        {
+            return $"{basic},{Accessory},{Helmet},{Vest},{Pack},{Beard},{Build},{Top},{Legs},{Shoes},{ShoeColor},{Eyewear},{Neck}";
+        }
+
         if (Build > 0)
         {
             return $"{basic},{Accessory},{Helmet},{Vest},{Pack},{Beard},{Build}";
@@ -269,7 +400,15 @@ public sealed record SurvivorLook
             Pack = parts.Length > 10 ? Math.Clamp(parts[10], 0, MaxPack) : 0,
             Beard = parts.Length > 11 ? Math.Clamp(parts[11], 0, BeardNames.Length - 1) : 0,
             Build = parts.Length > 12 ? Math.Clamp(parts[12], 0, 6) : 0,
+            Top = Part(13, TopNames.Length),
+            Legs = Part(14, LegsNames.Length),
+            Shoes = Part(15, ShoeNames.Length),
+            ShoeColor = Part(16, ShoeColors.Length),
+            Eyewear = Part(17, EyewearNames.Length),
+            Neck = Part(18, NeckNames.Length),
         }.Normalized();
+
+        int Part(int index, int count) => parts.Length > index ? Math.Clamp(parts[index], 0, count - 1) : 0;
     }
 
     private static int Wrap(int value, int count)

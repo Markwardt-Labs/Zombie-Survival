@@ -170,20 +170,49 @@ public sealed partial class AmbientLife : Node2D
             wet.QueueRedraw();
         }
 
-        bool lying = world.GroundSnow > 0.005f;
-        for (int i = 0; i < WeatherMarkRules.Count; i++)
+        UpdateGround();
+    }
+
+    // What lies on the road holds still, so it is painted again only when the stretch under the camera or the depth of a cover changes.
+    private void UpdateGround()
+    {
+        if (zone.Kind != ZoneKind.Street)
         {
-            lying |= world.GroundMark((WeatherMark)i) > 0.005f;
+            return;
         }
 
-        if (zone.Kind == ZoneKind.Street && (lying || snowShown))
+        (int first, int last) = GroundCells();
+        HashCode hash = new();
+        int deepest = Shade(world.GroundSnow);
+        hash.Add(deepest);
+        for (int i = 0; i < WeatherMarkRules.Count; i++)
         {
-            snowShown = lying;
+            int shade = Shade(world.GroundMark((WeatherMark)i));
+            hash.Add(shade);
+            deepest = Math.Max(deepest, shade);
+        }
+
+        if (deepest > 0)
+        {
+            hash.Add(first);
+            hash.Add(last);
+        }
+
+        int look = hash.ToHashCode();
+        if (look != groundLook)
+        {
+            groundLook = look;
             snow.QueueRedraw();
         }
     }
 
-    private bool snowShown;
+    private static int Shade(float cover)
+        => cover <= 0.005f ? 0 : (int)MathF.Ceiling(cover * 255f);
+
+    private (int First, int Last) GroundCells()
+        => ((int)MathF.Floor((cameraX - 340f) / 40f), (int)MathF.Floor((cameraX + 340f) / 40f));
+
+    private int groundLook;
 
     private void TrackPlayers(float dt)
     {
@@ -340,26 +369,28 @@ public sealed partial class AmbientLife : Node2D
 
     private void UpdateCrows(float dt, float hour)
     {
+        bool sheltering = CritterRules.Sheltering(CritterKind.Crow, world.ActiveEvent);
         bool crowsOut = AmbientPlan.CrowsOut(hour);
         List<(Vector2 Position, float Speed)> people = [.. People()];
         foreach (AmbientCrow crow in crows.Values)
         {
-            crow.Step(dt, crowsOut, people);
+            crow.Step(dt, crowsOut, people, sheltering);
         }
     }
 
     private void UpdateRats(float dt)
     {
         List<(Vector2 Position, float Speed)> people = [.. People()];
+        bool sheltering = CritterRules.Sheltering(CritterKind.Rat, world.ActiveEvent);
         foreach (AmbientRat rat in rats.Values)
         {
-            rat.Step(dt, people);
+            rat.Step(dt, people, sheltering);
         }
     }
 
     private void UpdateBats(float dt, float hour, Color counter)
     {
-        bool batsOut = AmbientPlan.BatsOut(hour);
+        bool batsOut = AmbientPlan.BatsOut(hour) && !CritterRules.BatsSheltering(world.ActiveEvent);
         batFade = Mathf.MoveToward(batFade, batsOut ? 1f : 0f, dt * 0.4f);
         foreach (AmbientBat bat in bats)
         {
@@ -434,13 +465,13 @@ public sealed partial class AmbientLife : Node2D
             return;
         }
 
-        float left = cameraX - 340f;
-        float right = cameraX + 340f;
+        // Whole cells, so the wash stays good until the camera reaches the next one.
+        (int first, int last) = GroundCells();
+        float left = first * 40f;
+        float right = (last + 1) * 40f;
         float top = CityMap.BaseY + 4;
         layer.DrawRect(new Rect2(left, top, right - left, CityMap.FloorBottom - CityMap.BaseY + 6), new Color(0.84f, 0.9f, 0.98f, 0.3f * cover));
         layer.DrawRect(new Rect2(left, top, right - left, 3f), new Color(0.95f, 0.97f, 1f, 0.55f * cover));
-        int first = (int)MathF.Floor(left / 40f);
-        int last = (int)MathF.Floor(right / 40f);
         for (int cell = first; cell <= last; cell++)
         {
             SeededRandom random = SeededRandom.From(zone.Seed, 7100 + cell);
@@ -466,8 +497,7 @@ public sealed partial class AmbientLife : Node2D
             return;
         }
 
-        int first = (int)MathF.Floor((cameraX - 340f) / 40f);
-        int last = (int)MathF.Floor((cameraX + 340f) / 40f);
+        (int first, int last) = GroundCells();
         for (int kind = 0; kind < WeatherMarkRules.Count; kind++)
         {
             WeatherMark mark = (WeatherMark)kind;

@@ -26,7 +26,7 @@ public sealed record FigureLook
     ];
 
     /// <summary>The highest hair style id a survivor can have; zombies keep to the first eight.</summary>
-    public static readonly int MaxHairStyle = 23;
+    public static readonly int MaxHairStyle = 27;
 
     public FigureKind Kind { get; init; } = FigureKind.Survivor;
 
@@ -63,6 +63,21 @@ public sealed record FigureLook
 
     /// <summary>Gets the facial hair of a survivor: 0 none, 1 stubble, 2 goatee, 3 mustache, 4 short beard, 5 full beard.</summary>
     public int Beard { get; init; }
+
+    /// <summary>Gets the cut of a survivor's top (see <see cref="SurvivorLook.TopNames"/>).</summary>
+    public int Top { get; init; }
+
+    /// <summary>Gets what covers a survivor's legs (see <see cref="SurvivorLook.LegsNames"/>).</summary>
+    public int Legs { get; init; }
+
+    /// <summary>Gets a survivor's footwear (see <see cref="SurvivorLook.ShoeNames"/>).</summary>
+    public int Footwear { get; init; }
+
+    /// <summary>Gets a survivor's eyewear (see <see cref="SurvivorLook.EyewearNames"/>).</summary>
+    public int Eyewear { get; init; }
+
+    /// <summary>Gets what a survivor wears about the neck (see <see cref="SurvivorLook.NeckNames"/>).</summary>
+    public int Neck { get; init; }
 
     /// <summary>Gets the district outfit of a zombie (see <see cref="ZombieOutfits"/>): 0 is the ordinary random clothes, the others are scrubs, uniforms, hi-vis workwear, wet suits, old fashioned clothes and suits.</summary>
     public int Outfit { get; init; }

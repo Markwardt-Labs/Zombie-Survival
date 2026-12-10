@@ -101,6 +101,7 @@ public sealed partial class GameWorld : Node2D
             Difficulty = DifficultyRules.For(session.Save?.Difficulty ?? session.Difficulty);
             Seed = session.Save?.Seed ?? (session.Seed != 0 ? session.Seed : (int)(Time.GetTicksUsec() % 1000000007) + 1);
             BeginCityLoad(Seed);
+            _ = SaveStore.Warm();
         }
         else
         {

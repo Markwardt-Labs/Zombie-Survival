@@ -59,8 +59,34 @@ public sealed class HomeGoodsSpot
         }
     }
 
+    /// <summary>Gets what a hung shelf costs against standing the goods on the ground, before its height: about five hidden pixels.</summary>
+    public static float Hung { get; } = 50f;
+
+    /// <summary>Returns how high goods are best set and where along the front: on the ground when that leaves them clear, else on a shelf hung above what stands before them.</summary>
+    public static (int At, int Lift) Place(IReadOnlyList<int> lifts, Func<int, HomeGoodsSpot> spotAt, Image goods, int preferred)
+    {
+        (int At, int Lift) best = (preferred, 0);
+        float bestCost = float.MaxValue;
+        foreach (int lift in lifts)
+        {
+            (int at, float cost) = spotAt(lift).Search(goods, preferred);
+            cost += lift == 0 ? 0f : Hung + lift;
+            if (cost < bestCost)
+            {
+                bestCost = cost;
+                best = (at, lift);
+            }
+        }
+
+        return best;
+    }
+
     /// <summary>Returns the left edge at which the goods are least covered, nearest the preferred one; a pixel of distance costs one.</summary>
     public int Find(Image goods, int preferred)
+        => Search(goods, preferred).At;
+
+    /// <summary>Returns the left edge <see cref="Find"/> chooses and what it costs.</summary>
+    public (int At, float Cost) Search(Image goods, int preferred)
     {
         List<Vector2I> solid = [];
         for (int y = 0; y < Math.Min(height, goods.GetHeight()); y++)
@@ -92,7 +118,16 @@ public sealed class HomeGoodsSpot
             }
         }
 
-        return best;
+        if (bestCost == float.MaxValue)
+        {
+            bestCost = Math.Abs(best - preferred);
+            foreach (Vector2I pixel in solid.Where(p => best + p.X < width))
+            {
+                bestCost += weights[(pixel.Y * width) + best + pixel.X];
+            }
+        }
+
+        return (best, bestCost);
     }
 
     private void Mark(int x, int y, float weight)

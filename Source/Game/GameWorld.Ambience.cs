@@ -240,6 +240,12 @@ public partial class GameWorld
         {
             SpawnFxLocal(who.Zone, who.Position + new Vector2(who.FacingRight ? -4f : 4f, -1f), FxKind.Puff);
         }
+
+        stride.Steps++;
+        if (AccentPlan.StepKick(step, running, who.Crouched, stride.Steps) is { } kick)
+        {
+            SpawnFxLocal(who.Zone, who.Position + new Vector2(who.FacingRight ? -3f : 3f, -1f), kick);
+        }
     }
 
     // The other players in the zone of the local player walk, leave prints, kick up dust and breathe in the cold exactly as the local player does; their stride is read from the position and clip their machine sent.
@@ -288,6 +294,8 @@ public partial class GameWorld
         public int BloodOnBoots { get; set; }
 
         public bool LeftFoot { get; set; }
+
+        public int Steps { get; set; }
     }
 
     private void TickAccents(float dt, ZoneInfo zone, bool storm)

@@ -400,7 +400,7 @@ public static partial class BasePropArt
                 break;
             case BaseProp.Vehicle:
                 c.Rect(0, h - 2, w, 2, new Color(0f, 0f, 0f, 0.3f));
-                c.Blit(TransportArt.Paint((stage & 1) == 1 ? RideKind.UpgradedCar : RideKind.Car), 1, h - 26);
+                c.Blit(TransportArt.Paint((stage & 1) == 1 ? RideKind.UpgradedCar : RideKind.Car, RideLookRules.CarOf(stage)), 1, h - 26);
                 if ((stage & 1) == 1)
                 {
                     c.Rect(57, h - 15, 2, 8, ironDark);
@@ -408,7 +408,7 @@ public static partial class BasePropArt
                     c.Rect(55, h - 10, 4, 1, iron);
                 }
 
-                if (stage >= 2)
+                if ((stage & 2) == 2)
                 {
                     Block(c, w - 16, h - 14, 6, 12, red, red.Lightened(0.15f));
                     Block(c, w - 9, h - 12, 6, 10, red.Darkened(0.1f), red.Lightened(0.1f));
@@ -421,13 +421,13 @@ public static partial class BasePropArt
 
                 break;
             case BaseProp.BoatStand:
-                c.Blit(TransportArt.Paint(RideKind.Boat), 4, 2);
+                c.Blit(TransportArt.Paint(RideKind.Boat, RideLookRules.CraftOf(stage)), 4, 2);
                 c.Rect(10, h - 9, 3, 9, woodDark);
                 c.Rect(w - 16, h - 9, 3, 9, woodDark);
                 c.Rect(6, h - 10, w - 12, 2, wood);
                 break;
             case BaseProp.HandcarCradle:
-                c.Blit(TransportArt.Paint(RideKind.Handcar), 4, 2);
+                c.Blit(TransportArt.Paint(RideKind.Handcar, RideLookRules.CraftOf(stage)), 4, 2);
                 c.Rect(0, h - 3, w, 2, iron);
                 for (int x = 3; x < w; x += 9)
                 {

@@ -9,6 +9,8 @@ public sealed partial class SubtitleBox : PanelContainer
 
     private static readonly float fadeSeconds = 0.8f;
 
+    private static readonly float screenMargin = 28f;
+
     private readonly Label speaker = UiKit.Label(string.Empty, 11, UiKit.Accent, true);
 
     private readonly VBoxContainer lines = new() { MouseFilter = MouseFilterEnum.Ignore };
@@ -37,6 +39,10 @@ public sealed partial class SubtitleBox : PanelContainer
 
     /// <summary>Gets how many lines are showing.</summary>
     public int ShownLines => shown;
+
+    /// <summary>Returns the width of a subtitle line on an interface of a width: narrower than usual where a large interface size leaves less room.</summary>
+    public static float LineWidthFor(float interfaceWidth)
+        => Math.Min(lineWidth, interfaceWidth - screenMargin);
 
     /// <summary>Starts showing a broadcast, replacing the one that was showing.</summary>
     public void Play(StoryBeat next)
@@ -99,7 +105,7 @@ public sealed partial class SubtitleBox : PanelContainer
 
         Label label = UiKit.Label(text, 11, UiKit.Text);
         label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        label.CustomMinimumSize = new Vector2(lineWidth, 0);
+        label.CustomMinimumSize = new Vector2(LineWidthFor(InterfaceLayer.LogicalOf(GetWindow()).X), 0);
         label.Modulate = new Color(1, 1, 1, 0);
         lines.AddChild(label);
         Tween tween = label.CreateTween();

@@ -67,6 +67,9 @@ internal sealed class FacadeContext
     /// <summary>Gets or sets the board or neon sign of the name, or an empty rectangle when the facade has none, which the street redraws over a ladder that hangs across it.</summary>
     public Rect2I SignArea { get; set; }
 
+    /// <summary>Gets or sets the painted house number plate, or an empty rectangle.</summary>
+    public Rect2I NumberPlate { get; set; }
+
     /// <summary>Gets the windows painted so far, in the order they were painted.</summary>
     public List<FacadeOpening> Openings { get; } = [];
 
@@ -169,6 +172,7 @@ internal sealed class FacadeContext
         DoorOpening = new Rect2I(DoorOpening.Position + new Vector2I(0, extra), DoorOpening.Size);
         SignY += extra;
         SignArea = new Rect2I(SignArea.Position + new Vector2I(0, extra), SignArea.Size);
+        NumberPlate = new Rect2I(NumberPlate.Position + new Vector2I(0, extra), NumberPlate.Size);
         for (int i = 0; i < Used.Count; i++)
         {
             Used[i] = new Rect2I(Used[i].Position + new Vector2I(0, extra), Used[i].Size);

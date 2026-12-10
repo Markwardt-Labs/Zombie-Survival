@@ -20,6 +20,19 @@ public class AmbienceTests(Node testScene) : TestClass(testScene)
         => new(kind, access, district, storm, ride, moving);
 
     [Test]
+    public void OnlyCarryingGroundThrowsSomethingUpAndCarefulStepsNever()
+    {
+        foreach (string step in new[] { "step_wood", "step_tile", "step_wet", "step_gravel", "step_metal", "step_water", "step_concrete", "step_grass", "step_carpet", "step_sand", "step_snow" })
+        {
+            (AccentPlan.StepKick(step, true, false, 1) != null).ShouldBe(AccentPlan.StepLoudness(step) > 1f, step);
+            AccentPlan.StepKick(step, true, true, 1).ShouldBeNull(step);
+        }
+
+        AccentPlan.StepKick("step_water", false, false, 1).ShouldBeNull();
+        AccentPlan.StepKick("step_water", false, false, 2).ShouldBe(FxKind.Splash);
+    }
+
+    [Test]
     public void EveryCueExistsIsAudibleAndDoesNotClip()
     {
         SoundBank.Cues.Count.ShouldBeGreaterThanOrEqualTo(27);

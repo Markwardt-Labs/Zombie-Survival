@@ -31,9 +31,12 @@ public partial class AutoPilot
                 CharacterEditor? editor = Find<CharacterEditor>(menu, _ => true);
                 if (editor != null)
                 {
-                    editor.Apply(editor.Look with { Accessory = 23, Pack = 4, Build = 2, Female = false, Beard = 4 });
+                    editor.Apply(editor.Look with { Accessory = 23, Headwear = 0, Pack = 4, Build = 2, Female = false, Beard = 6, Eyewear = 5, Top = 2, Legs = 1, Shoes = 3, ShoeColor = 3, Neck = 1 });
                     await Wait(0.5);
                     Shot("mm_character_options");
+                    editor.ShowClothes(true);
+                    await Wait(0.5);
+                    Shot("mm_character_clothes");
                 }
             }
 
@@ -101,7 +104,7 @@ public partial class AutoPilot
         foreach (SceneKind kind in MenuScenes.Menu)
         {
             MenuBackdrop.SceneOverride = kind;
-            MenuBackdrop.HourOverride = kind switch { SceneKind.BaseNight => 22f, SceneKind.Rooftop => 18f, SceneKind.Harbour => 6.5f, SceneKind.Rain => 10f, _ => 18f };
+            MenuBackdrop.HourOverride = kind switch { SceneKind.BaseNight => 22f, SceneKind.Rooftop => 18f, SceneKind.Harbour => 6.5f, SceneKind.Rain => 10f, SceneKind.Park => 7f, SceneKind.LitWindow => 22f, SceneKind.Subway => 22f, _ => 18f };
             boot.ReopenMenu(null);
             await Wait(2.2);
             Shot($"mm_menu_{kind}");

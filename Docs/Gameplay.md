@@ -66,7 +66,7 @@ The manor is large and hand designed: a walled yard behind a gate on the top str
 
 ## Character
 
-The survivor has a male or female body and a chosen skin, hair style and color, headwear, shirt and pants. Each game has its own characters: they are made in the Start panel (or the Join panel), kept in that game's save, and a new game begins from a new random look. In game the Character button of the pause screen opens the character page, where Change appearance edits them; the change applies at once and is sent to the other players.
+The survivor has a male or female body and a chosen build, skin, hair, facial hair, hat, eyewear, top, legwear, footwear, neckwear, pack and their colors. Each game has its own characters: they are made in the Start panel (or the Join panel), kept in that game's save, and a new game begins from a new random look. In game the Character button of the pause screen opens the character page, where Change appearance edits them; the change applies at once and is sent to the other players.
 
 ## Dead zombies
 

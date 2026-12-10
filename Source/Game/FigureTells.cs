@@ -39,6 +39,8 @@ public sealed partial class FigureTells : Node2D
 
     private float eyesLeft;
 
+    private bool chained;
+
     /// <summary>Creates the tells of one figure; the seed keeps its drips and puffs from falling in step with its neighbours.</summary>
     public FigureTells(int seed)
     {
@@ -59,6 +61,20 @@ public sealed partial class FigureTells : Node2D
 
     /// <summary>Gets or sets what the figure lifts while a blow is gathered (<see cref="FigureTell.Winding"/>).</summary>
     public Heft Heft { get; set; }
+
+    /// <summary>Gets or sets whether the figure drags old chain wound round it: the guardian of a source or the marked target of a hunt.</summary>
+    public bool Chained
+    {
+        get => chained;
+        set
+        {
+            if (value != chained)
+            {
+                chained = value;
+                Wake();
+            }
+        }
+    }
 
     /// <summary>Gets the tells that are on.</summary>
     public FigureTell Active => tells;
@@ -129,6 +145,7 @@ public sealed partial class FigureTells : Node2D
     public void Reset()
     {
         tells = FigureTell.None;
+        chained = false;
         particles.Clear();
         eyesLeft = 0f;
         Wake();
@@ -139,7 +156,7 @@ public sealed partial class FigureTells : Node2D
 
     private void Wake()
     {
-        bool active = tells != FigureTell.None || particles.Count > 0 || eyesLeft > 0f;
+        bool active = tells != FigureTell.None || chained || particles.Count > 0 || eyesLeft > 0f;
         SetProcess(active);
         QueueRedraw();
     }
@@ -176,7 +193,7 @@ public sealed partial class FigureTells : Node2D
 
         Spawn(dt);
         QueueRedraw();
-        if (tells == FigureTell.None && particles.Count == 0 && eyesLeft <= 0f)
+        if (tells == FigureTell.None && !chained && particles.Count == 0 && eyesLeft <= 0f)
         {
             SetProcess(false);
         }
@@ -308,6 +325,37 @@ public sealed partial class FigureTells : Node2D
             float x = (-flip * (3f + (i * 3f))) + (flip < 0f ? 0f : -1f);
             DrawRect(new Rect2(MathF.Round(x), MathF.Round(neck + 1f + (i * 2f) + sway), 3f, 2f), i == 1 ? dark : cloth);
             DrawRect(new Rect2(MathF.Round(x - (flip * (length - 3f))), MathF.Round(neck + 2f + (i * 2f) + (sway * 1.6f)), 3f, 1f), cloth);
+        }
+    }
+
+    // A strap of chain over the shoulder, a turn round the waist and a loose end that drags a padlock behind.
+    private void DrawChain(float h, float flip)
+    {
+        float shoulder = MathF.Round(-h * 0.64f);
+        float waist = MathF.Round(-h * 0.42f);
+        DrawLinks(new Vector2(-flip * 4f, shoulder), new Vector2(flip * 4f, waist));
+        DrawLinks(new Vector2(-5f, waist), new Vector2(5f, waist + 1f));
+        float sway = MathF.Round(MathF.Sin(clock * 3f));
+        Vector2 heel = new(-flip * 8f, -2f);
+        Vector2 end = new((-flip * 15f) + sway, -2f);
+
+        // It falls from the hip and then lies along the ground: a straight run reads as a striped pole.
+        DrawLinks(new Vector2(-flip * 5f, waist + 1f), heel);
+        DrawLinks(heel, end);
+        DrawRect(new Rect2(end.X - 2f, -3f, 5f, 4f), new Color(0.07f, 0.07f, 0.09f));
+        DrawRect(new Rect2(end.X - 1f, -2f, 3f, 2f), new Color(0.66f, 0.52f, 0.24f));
+    }
+
+    // A dark edged run of links, bright and dull in turn.
+    private void DrawLinks(Vector2 from, Vector2 to)
+    {
+        DrawLine(from, to, new Color(0.07f, 0.07f, 0.09f), 2f);
+        int count = Math.Max(1, (int)(from.DistanceTo(to) / 3f));
+        for (int i = 0; i <= count; i++)
+        {
+            Vector2 at = from.Lerp(to, i / (float)count).Round();
+            Color iron = i % 5 == 3 ? new Color(0.46f, 0.3f, 0.2f) : new Color(0.5f, 0.51f, 0.55f);
+            DrawRect(new Rect2(at - Vector2.One, i % 2 == 0 ? new Vector2(3f, 2f) : new Vector2(1f, 3f)), i % 2 == 0 ? iron : iron.Darkened(0.35f));
         }
     }
 
@@ -467,6 +515,11 @@ public sealed partial class FigureTells : Node2D
         {
             Vector2 filter = new(MathF.Round((flip * 5f) - 1f), MathF.Round(-h + 11f));
             DrawRect(new Rect2(filter, new Vector2(2f, 2f)), new Color(0.4f, 0.45f, 0.4f, 0.9f));
+        }
+
+        if (chained)
+        {
+            DrawChain(h, flip);
         }
 
         if (tells.HasFlag(FigureTell.Leader))

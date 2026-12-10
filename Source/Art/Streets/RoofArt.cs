@@ -134,8 +134,18 @@ public static class RoofArt
         c.Rect(18, 4, 2, 7, StreetPalette.Iron.Dark);
         c.Rect(16, 2, 6, 3, StreetPalette.Glow);
         c.Rect(0, h - 3, w, 3, StreetPalette.Concrete.Dark);
-        StreetPaint.Blotch(c, 14, h - 14, 5, 8, StreetPalette.Soot, random, 0.9f);
-        StreetPaint.Blotch(c, w - 20, 50, 4, 10, wall.Deep, random, 0.9f);
+        // Rain has run grime down from the lid, and a survivor has chalked a tally by the corner.
+        for (int i = 0; i < 14; i++)
+        {
+            c.Rect(random.RandiRange(5, w - 7), 28, random.RandiRange(1, 2), random.RandiRange(6, 30), StreetPalette.Soot.WithAlpha(0.22f));
+        }
+
+        for (int i = 0; i < 4; i++)
+        {
+            c.Rect(8 + (i * 3), h - 26, 1, 8, StreetPalette.Concrete.Glint);
+        }
+
+        c.Line(6, h - 20, 20, h - 25, StreetPalette.Concrete.Glint);
         c.Outline(StreetPalette.Outline);
         return c;
     }

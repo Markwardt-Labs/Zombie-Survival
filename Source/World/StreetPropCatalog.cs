@@ -5,6 +5,19 @@ public static partial class StreetPropCatalog
 {
     private static readonly Dictionary<string, StreetPropDef> props = Build();
 
+    private static readonly HashSet<string> decals =
+    [
+        "acid_pool", "blood_pool", "burn_mark", "drag_blood", "drip_decal", "flood_reflect", "flood_water", "glass_shards", "leaf_drift", "manhole",
+        "paper_litter", "puddle", "rubble_scatter", "sewer_grate", "skid_marks", "underpass_flood",
+    ];
+
+    /// <summary>Gets the ids of the props that lie flat on the ground.</summary>
+    public static IReadOnlyCollection<string> Decals => decals;
+
+    /// <summary>Returns whether a prop lies flat on the ground, so it is drawn beneath everyone whichever side of it they stand.</summary>
+    public static bool IsDecal(string id)
+        => decals.Contains(id);
+
     /// <summary>Gets all outdoor props.</summary>
     public static IReadOnlyCollection<StreetPropDef> All => props.Values;
 

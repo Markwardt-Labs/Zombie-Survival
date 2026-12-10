@@ -24,6 +24,37 @@ public static class BarricadeArmRules
         return fraction > 0.75f ? 0 : fraction > 0.5f ? 1 : fraction > 0.25f ? 2 : 3;
     }
 
+    /// <summary>Returns how many splits run through a bare door at a damage stage.</summary>
+    public static int Splits(int stage)
+        => 2 * Math.Clamp(stage, 0, 3);
+
+    /// <summary>Returns one split of a bare door leaf as a jagged line of four points that stays inside the leaf, the same for the same seed.</summary>
+    public static Vector2[] Split(Rect2 leaf, int seed, int index)
+    {
+        int h = (int)(((uint)((seed * 31) + index + 7) * 2654435761u) >> 12);
+        float x = leaf.Position.X + (leaf.Size.X * (0.18f + (0.64f * (((index * 41) + h) % 100 / 100f))));
+        float top = leaf.Position.Y + (leaf.Size.Y * ((((index * 29) + (h >> 7)) % 55) / 100f));
+        float length = leaf.Size.Y * 0.38f;
+        float sway = Math.Max(1f, leaf.Size.X * 0.08f);
+        Vector2[] points = new Vector2[4];
+        for (int i = 0; i < points.Length; i++)
+        {
+            float at = Math.Clamp(x + (i % 2 == 0 ? -sway : sway), leaf.Position.X + 1f, leaf.End.X - 1f);
+            points[i] = new Vector2(MathF.Round(at), MathF.Round(Math.Min(leaf.End.Y - 1f, top + (length * i / (points.Length - 1)))));
+        }
+
+        return points;
+    }
+
+    /// <summary>Returns where the hole of a nearly broken bare door is punched, inside the leaf.</summary>
+    public static Rect2 Hole(Rect2 leaf, int seed)
+    {
+        Vector2 size = new(MathF.Max(4f, leaf.Size.X * 0.45f), MathF.Max(4f, leaf.Size.Y * 0.28f));
+        Vector2 room = leaf.Size - size;
+        int h = (int)(((uint)(seed + 3) * 2654435761u) >> 16);
+        return new Rect2(leaf.Position + new Vector2(room.X * ((h % 70) + 15) / 100f, room.Y * (((h >> 5) % 40) + 25) / 100f), size);
+    }
+
     /// <summary>Returns the boards of a door seen from the front over an opening: horizontal planks from the bottom up, as <see cref="GateVisual"/> nails them.</summary>
     public static List<(Vector2 From, Vector2 To)> FacadeBoards(Rect2 hole, int barricade)
     {

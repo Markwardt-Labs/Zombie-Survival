@@ -64,10 +64,14 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         MoveChild(mount, 0);
         sprite.ShowSurvivor(SurvivorLook.Decode(member.Look), PartyRules.WeaponFor(member.Trade));
         sprite.Hit += OnHit;
+        sprite.StoopsWhenHurt = true;
         sprite.Step(member.Id * 0.31f);
         sprite.ShowBand(SocialVisualRules.BandOf(SurvivorRole.Party));
         lastPosition = Position;
     }
+
+    /// <summary>Gets how many blood marks the figure shows.</summary>
+    public int WoundStage => sprite.WoundStage;
 
     /// <summary>Gets whether the figure wears the armband of the party.</summary>
     public bool HasBand => sprite.HasBand;
@@ -125,6 +129,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
     {
         float dt = (float)delta;
         sprite.Step(dt);
+        sprite.SetWounds(Health / PartyRules.MaxHealth, Id);
         ZIndex = world.ActorLayer(Zone, Position);
         if (IsPuppet)
         {

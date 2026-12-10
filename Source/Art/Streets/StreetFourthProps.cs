@@ -261,7 +261,7 @@ internal static partial class StreetFourthProps
         c.Rect(5, 6, 40, 1, board.Light);
         PixelText.DrawCentered(c, "DRIVE", 25, 9, StreetPalette.Hex(0xb8483a));
         PixelText.DrawCentered(c, "IN", 25, 16, StreetPalette.Hex(0xb8483a));
-        c.Rect(8, 23, 34, 3, StreetPalette.Hex(0x2a2a30));
+        c.Rect(8, 21, 34, 7, StreetPalette.Hex(0x2a2a30));
         PixelText.DrawCentered(c, s % 2 == 0 ? "NITES" : "OPEN", 25, 22, StreetPalette.Hex(0xd8d4c8));
         for (int x = 5; x < 46; x += 4)
         {

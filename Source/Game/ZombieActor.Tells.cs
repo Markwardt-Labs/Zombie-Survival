@@ -21,9 +21,13 @@ public sealed partial class ZombieActor
             bits |= crippled ? 16 : 0;
             bits |= screaming && State == ZombieState.Attack ? 64 : 0;
             bits |= ZombieAlertRules.Pack(alertStage);
+            bits |= OpenCut ? 1024 : 0;
             return (ushort)bits;
         }
     }
+
+    /// <summary>Gets or sets whether a cut from a blade or broken glass is still bleeding; the host decides and the tells carry it, so the zombie drips on every machine.</summary>
+    public bool OpenCut { get; set; }
 
     /// <summary>Gets the tells on the figure now.</summary>
     public FigureTell ShownTells
@@ -44,6 +48,7 @@ public sealed partial class ZombieActor
             shown |= State == ZombieState.Hurt ? FigureTell.Stunned : FigureTell.None;
             shown |= (bits & 64) != 0 ? FigureTell.Howling : FigureTell.None;
             shown |= (bits & 128) != 0 ? FigureTell.Pricked : FigureTell.None;
+            shown |= (bits & 1024) != 0 ? FigureTell.Bleeding : FigureTell.None;
             shown |= Swimming ? FigureTell.Wading : FigureTell.None;
             shown |= HordeLeader ? FigureTell.Leader : FigureTell.None;
             shown |= BossTells();
@@ -89,7 +94,8 @@ public sealed partial class ZombieActor
         UpdateEyes();
         FigureTell shown = ShownTells;
         tells.Facing = sprite.FacingRight ? 1f : -1f;
-        if (shown != FigureTell.None || tells.Active != FigureTell.None || tells.EyesOn)
+        tells.Chained = Elite && State is not (ZombieState.Dead or ZombieState.Dormant);
+        if (shown != FigureTell.None || tells.Chained || tells.Active != FigureTell.None || tells.EyesOn)
         {
             tells.Height = sprite.BodyHeight;
         }

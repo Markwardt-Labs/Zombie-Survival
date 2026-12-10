@@ -35,6 +35,10 @@ public static class NpcPanelLayout
         return new PanelFit(position, size, scale);
     }
 
+    /// <summary>Returns the font size and the most lines of what the speaker says. A line that does not fit three lines at the usual size is set smaller on four, so a small interface does not cut it off.</summary>
+    public static (int Size, int Lines) QuoteStyle(int linesAtUsualSize)
+        => linesAtUsualSize <= 3 ? (11, 3) : (9, 4);
+
     /// <summary>Returns whether the goods and the bag fit side by side in a width.</summary>
     public static bool Columns(float innerWidth)
         => innerWidth >= ColumnsFrom;

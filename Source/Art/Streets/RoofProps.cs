@@ -21,6 +21,24 @@ internal static class RoofProps
         ["roof_crate"] = SupplyCrate,
     };
 
+    // Thin runs of rust weeping from a bolt, on the painted pixels only.
+    private static void Streaks(PixelCanvas c, int x, int y, RandomNumberGenerator r)
+    {
+        c.Rect(x, y, 2, 1, StreetPalette.RustDeep.Mid);
+        for (int i = 0; i < 3; i++)
+        {
+            int column = x + r.RandiRange(-1, 3);
+            int length = r.RandiRange(3, 9);
+            for (int row = 1; row <= length; row++)
+            {
+                if (c.Get(column, y + row).A > 0.5f)
+                {
+                    c.Set(column, y + row, StreetPalette.Rust.Mid.WithAlpha(0.75f * (1f - (row / (length + 2f)))));
+                }
+            }
+        }
+    }
+
     public static void AirConditioner(PixelCanvas c, RandomNumberGenerator r, int seed)
     {
         int gy = c.Height - 2;
@@ -42,7 +60,7 @@ internal static class RoofProps
         c.Rect(40, 14, 3, 3, StreetPalette.RedLight);
         c.Line(2, gy - 4, -1, gy - 4, StreetPalette.Rust.Light);
         StreetPaint.Slab(c, 0, gy - 1, 46, 2, StreetPalette.Concrete);
-        StreetPaint.Blotch(c, 12 + r.RandiRange(0, 20), gy - 8, 4, 5, StreetPalette.Rust.Mid, r, 1f);
+        Streaks(c, 12 + r.RandiRange(0, 16), gy - 14, r);
         c.Outline(StreetPalette.Outline);
     }
 
@@ -105,7 +123,7 @@ internal static class RoofProps
         StreetPaint.Poly(c, [new Vector2I(5, 19), new Vector2I(53, 19), new Vector2I(29, 4)], 1, StreetPalette.WoodDark);
         c.Rect(28, 1, 2, 4, StreetPalette.Iron.Dark);
         c.Line(46, 24, 52, 54, StreetPalette.Steel.Mid);
-        StreetPaint.Blotch(c, 20, 40, 5, 8, StreetPalette.Soot, r, 1f);
+        Streaks(c, 16 + r.RandiRange(0, 18), 36, r);
         c.Outline(StreetPalette.Outline);
     }
 
@@ -141,7 +159,7 @@ internal static class RoofProps
         c.Ellipse(8, 5, 18, 14, StreetPalette.Steel.Mid);
         c.Line(18, 12, 28, 3, StreetPalette.Iron.Mid);
         c.Rect(27, 1, 3, 3, StreetPalette.Iron.Dark);
-        StreetPaint.Blotch(c, 12, 12, 4, 4, StreetPalette.Rust.Mid, r, 1f);
+        Streaks(c, 9, 13, r);
         c.Outline(StreetPalette.Outline);
     }
 
@@ -247,7 +265,7 @@ internal static class RoofProps
         c.Rect(13, 24, 1, 5, StreetPalette.Steel.Light);
         c.Rect(9, 30, 5, 3, StreetPalette.Hex(0xc8a838));
         StreetPaint.Slab(c, 0, gy - 2, 24, 3, StreetPalette.Concrete);
-        StreetPaint.Blotch(c, 7, gy - 12, 3, 5, StreetPalette.Rust.Mid, r, 1f);
+        Streaks(c, 4, gy - 15, r);
         c.Outline(StreetPalette.Outline);
     }
 
@@ -264,7 +282,8 @@ internal static class RoofProps
         c.Rect(14, 11, 10, 6, StreetPalette.Hex(0xd8d0b0));
         c.Rect(16, 13, 6, 1, StreetPalette.Soot);
         c.Rect(16, 15, 4, 1, StreetPalette.Soot);
-        StreetPaint.Blotch(c, 26, gy - 8, 4, 3, StreetPalette.Soot, r, 0.8f);
+        c.Rect(25, gy - 10, 5, 1, StreetPalette.RedLight);
+        c.Rect(27, gy - 12, 1, 5, StreetPalette.RedLight);
         c.Outline(StreetPalette.Outline);
     }
 }

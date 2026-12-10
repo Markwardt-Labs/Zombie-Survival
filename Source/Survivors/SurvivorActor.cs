@@ -59,6 +59,7 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
         sprite.Face(encounter.Id % 2 == 0);
         sprite.Step(encounter.Id * 0.37f);
         sprite.Hit += OnHit;
+        sprite.StoopsWhenHurt = true;
         idle = new NpcIdle(world, sprite, encounter.Look, NpcKeys.Of(NpcKind.Encounter, encounter.Id), encounter.Zone, encounter.Position, new NpcIdleContext(world.City.Zones[encounter.Zone].IsRoom, encounter.Trade == SurvivorTrade.Soldier, false, false, false, Pace: false));
         ZIndex = world.ActorLayer(encounter.Zone, Position);
     }
@@ -75,6 +76,9 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
     public int Zone => Encounter.Zone;
 
     public float Health { get; private set; }
+
+    /// <summary>Gets how many blood marks the figure shows.</summary>
+    public int WoundStage => sprite.WoundStage;
 
     /// <summary>Gets whether a player has seen the survivor and not lost them since. Only the host knows; until then zombies ignore the survivor.</summary>
     public bool Discovered => discovery.Active;
@@ -112,6 +116,7 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
     {
         float dt = (float)delta;
         sprite.Step(dt);
+        sprite.SetWounds(Health / SurvivorDefenseRules.MaxHealth, Encounter.Id);
         ZIndex = world.ActorLayer(Zone, Position);
         if (Dead)
         {

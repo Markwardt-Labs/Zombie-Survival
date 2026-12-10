@@ -99,6 +99,14 @@ public sealed partial class ModalPanel : Control
         return room >= contentHeight ? contentHeight : Math.Max(room, Math.Min(contentHeight, minimumScrollHeight));
     }
 
+    /// <summary>Returns the size of the scrolling area for content of a size with some room. It is in whole pixels, so the measured chrome cannot drift from frame to frame, and what the content needs is rounded up: an area a fraction narrower than its content grows a sideways scroll bar that covers the bottom row.</summary>
+    public static Vector2 ScrollSize(Vector2 content, float room, float roomWidth)
+    {
+        bool scrolls = room < content.Y;
+        float width = Math.Min(MathF.Ceiling(content.X + (scrolls ? 10f : 0f)), MathF.Floor(roomWidth));
+        return new Vector2(width, scrolls ? MathF.Floor(room) : MathF.Ceiling(room));
+    }
+
     /// <summary>Returns the width the content of a panel can have at the interface size in use: the interface width less the margin, the frame and the scroll bar. Builders lower their fixed widths to it (<see cref="MenuMetrics.Fit"/>), so a small interface wraps text instead of clipping buttons.</summary>
     public static float ContentRoom()
         => Engine.GetMainLoop() is SceneTree tree ? ContentRoom(InterfaceLayer.LogicalOf(tree.Root)) : 0f;
@@ -165,8 +173,7 @@ public sealed partial class ModalPanel : Control
         float scale = FitScale(new Vector2(want.X + chromeX, 1f), screen);
         float room = ScrollRoom(want.Y, chromeY, screen.Y, scale);
         float roomX = Math.Max(120f, ((screen.X - screenMargin) / scale) - chromeX);
-        // Whole pixels, so the measured chrome cannot drift from frame to frame.
-        scroll.CustomMinimumSize = new Vector2(MathF.Floor(Math.Min(want.X + (room < want.Y ? 10f : 0f), roomX)), MathF.Floor(room));
+        scroll.CustomMinimumSize = ScrollSize(want, room, roomX);
         return scale;
     }
 }

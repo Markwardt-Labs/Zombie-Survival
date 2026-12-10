@@ -37,7 +37,7 @@ Civilians have 100 health (a trader 110, a recruit 150), take 30 percent less pe
 
 ## Network
 
-The host decides; every 0.1 s `RpcNpcFigures` sends position, clip, facing, health and dead for the bodies that are engaged or dead (unreliable channel 2). Other machines move the figure from it.
+The host decides; every 0.1 s `RpcNpcFigures` sends position, clip, facing, health and dead for the bodies that are engaged or dead (unreliable channel 2). Other machines move the figure from it. Calm bodies that are hurt are sent as well, with whether they are engaged, so their wounds show everywhere.
 
 ## Check
 

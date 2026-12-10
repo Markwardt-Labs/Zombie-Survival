@@ -660,11 +660,11 @@ internal static class StreetVarietyProps
         Color red = StreetPalette.Hex(0xb83a34);
         Color white = StreetPalette.Hex(0xd8d0c0);
         StreetPaint.Stroke(c, 5, 4, 2, gy, 3, StreetPalette.Iron);
-        StreetPaint.Stroke(c, 51, 4, 54, gy, 3, StreetPalette.Iron);
+        StreetPaint.Stroke(c, 50, 4, 52, gy, 3, StreetPalette.Iron);
         foreach (int y in new[] { 6, 17 })
         {
             c.Rect(3, y, 50, 8, white);
-            for (int x = 3; x < 53; x += 8)
+            for (int x = 3; x + 8 <= 53; x += 8)
             {
                 c.Polygon([new(x, y + 7), new(x + 4, y + 7), new(x + 8, y), new(x + 4, y)], red);
             }

@@ -31,6 +31,8 @@ public sealed partial class DogActor : Node2D
 
     private readonly Sprite2D bowl = new() { Centered = false, Visible = false };
 
+    private CrewTool shownDish = CrewTool.None;
+
     private float eatLeft;
 
     public DogActor(GameWorld world, int id, DogBreed breed, string dogName, bool puppet, bool wild)
@@ -101,6 +103,9 @@ public sealed partial class DogActor : Node2D
     /// <summary>Gets whether the dog sits at something its nose found.</summary>
     public bool Sniffing { get; private set; }
 
+    /// <summary>Gets whether the dog shows its empty bowl: it is hungry and standing or sitting still.</summary>
+    public bool ShowsEmptyBowl => Hungry && !Eating && !Down && !Wild && !Sniffing && clip is DogClip.Idle or DogClip.Sit;
+
     /// <summary>Gets whether the dog sits at its bowl and eats the meal it was given.</summary>
     public bool Eating => eatLeft > 0f;
 
@@ -108,7 +113,6 @@ public sealed partial class DogActor : Node2D
     public void Eat()
     {
         eatLeft = DogRules.EatSeconds;
-        bowl.Texture = BaseDetailArt.Texture(BaseDetailArt.Tool(CrewTool.Bowl));
     }
 
     /// <summary>Gets whether the dog is hurt enough to limp: it has lost more than half its health and is not lying down.</summary>
@@ -137,7 +141,7 @@ public sealed partial class DogActor : Node2D
             eatLeft -= dt;
         }
 
-        body.SelfModulate = FigureLift.Current;
+        body.SelfModulate = FigureLift.At(GlobalPosition);
         Show(dt);
     }
 
@@ -167,11 +171,6 @@ public sealed partial class DogActor : Node2D
         Sniffing = (flags & 4) != 0;
         if ((flags & 128) != 0)
         {
-            if (eatLeft <= 0f)
-            {
-                bowl.Texture = BaseDetailArt.Texture(BaseDetailArt.Tool(CrewTool.Bowl));
-            }
-
             eatLeft = 1f;
         }
         else
@@ -272,7 +271,20 @@ public sealed partial class DogActor : Node2D
         // A hurt dog limps: its stride slows and its body drops a pixel on every other step.
         float sink = Limps && clip == DogClip.Walk ? MathF.Round(MathF.Max(0f, MathF.Sin(time * 6f * MathF.PI))) : 0f;
         body.Position = new Vector2(-feetX, -frames.Feet.Y + sink);
-        bowl.Visible = Eating && clip == DogClip.Sit;
+        // A hungry dog that stands about has its empty bowl in front of its nose, so everyone sees why it will not fight.
+        bool eating = Eating && clip == DogClip.Sit;
+        bool begging = ShowsEmptyBowl;
+        if (eating || begging)
+        {
+            CrewTool dish = eating ? CrewTool.Bowl : CrewTool.EmptyBowl;
+            if (dish != shownDish)
+            {
+                shownDish = dish;
+                bowl.Texture = BaseDetailArt.Texture(BaseDetailArt.Tool(dish));
+            }
+        }
+
+        bowl.Visible = eating || begging;
         bowl.Position = new Vector2(faceRight ? 17f : -17f - 11f, -7f);
     }
 }

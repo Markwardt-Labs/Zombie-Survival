@@ -78,6 +78,9 @@ internal static partial class StreetSeventhProps
             StreetPaint.Cyl(c, 6, gy - 12 - (y * 10), 10, 10, band);
         }
 
+        // The rain cap stands over the mouth on two struts.
+        c.Rect(7, gy - 61, 1, 9, StreetPalette.Steel.Dark);
+        c.Rect(14, gy - 61, 1, 9, StreetPalette.Steel.Dark);
         StreetPaint.Cyl(c, 4, gy - 66, 14, 5, StreetPalette.Steel);
         c.Rect(7, gy - 66, 8, 2, StreetPalette.Soot);
         c.Outline(StreetPalette.Outline);

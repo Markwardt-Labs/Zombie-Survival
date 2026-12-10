@@ -67,11 +67,15 @@ public sealed partial class HostileActor : Node2D
         AddChild(sprite);
         sprite.ShowHostile(kind, variant, 22, zone >= 0 && zone < world.City.Zones.Count ? world.City.Zones[zone].District : null, HostileArt.WearTier(world.Status.FreedCamps));
         sprite.Hit += OnAttackHit;
+        sprite.StoopsWhenHurt = true;
         sprite.Face(random.Chance(0.5f));
         lastPosition = Position;
     }
 
     public int Id { get; }
+
+    /// <summary>Gets how many blood marks the figure shows.</summary>
+    public int WoundStage => sprite.WoundStage;
 
     public HostileKind Kind { get; }
 
@@ -133,6 +137,7 @@ public sealed partial class HostileActor : Node2D
     {
         float dt = (float)delta;
         sprite.Step(dt);
+        sprite.SetWounds(Health / MaxHealth, Id);
         ZIndex = world.ActorLayer(Zone, Position);
         if (IsPuppet)
         {

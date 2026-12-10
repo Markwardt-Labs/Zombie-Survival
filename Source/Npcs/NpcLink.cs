@@ -26,6 +26,8 @@ public sealed class NpcLink(GameWorld world, Node2D owner, ActorSprite sprite, i
     /// <summary>Follows the person for a frame. Returns true when the figure is driven by them and must not idle by itself.</summary>
     public bool Follow(float dt)
     {
+        sprite.StoopsWhenHurt = true;
+        sprite.SetWounds(world.NpcHealthOf(key), key);
         NpcState? state = world.NpcStateOf(key);
         if (state == null)
         {

@@ -47,11 +47,11 @@ public sealed partial class GateVisual : Node2D
         int armSeed = (int)(hole.Position.X * 3f) & 0xFFF;
         if (style is GateStyle.WallPatch or GateStyle.Flush)
         {
-            AddChild(new BarricadeArms(door, count => BarricadeArmRules.PatchBoards(hole, count), false, armSeed, style == GateStyle.Flush));
+            AddChild(new BarricadeArms(door, count => BarricadeArmRules.PatchBoards(hole, count), false, armSeed, style == GateStyle.Flush, hole));
         }
         else
         {
-            AddChild(new BarricadeArms(door, count => BarricadeArmRules.FacadeBoards(hole, count), false, armSeed));
+            AddChild(new BarricadeArms(door, count => BarricadeArmRules.FacadeBoards(hole, count), false, armSeed, false, hole));
         }
 
         Refresh();

@@ -13,6 +13,25 @@ public class PropLetteringTests(Node testScene) : TestClass(testScene)
         return PixelText.Drawn > before;
     }
 
+    private static string[] Spilling(IEnumerable<string> ids, Func<string, int> looks, Action<string, int> paint)
+    {
+        List<string> spilling = [];
+        foreach (string id in ids)
+        {
+            for (int look = 0; look < looks(id); look++)
+            {
+                int before = PixelText.Spilled;
+                paint(id, look);
+                if (PixelText.Spilled != before)
+                {
+                    spilling.Add($"{id}:{look}");
+                }
+            }
+        }
+
+        return [.. spilling];
+    }
+
     [Test]
     public void StreetPropsThatDrawTextAreNeverMirroredAndOthersMayBe()
     {
@@ -54,5 +73,21 @@ public class PropLetteringTests(Node testScene) : TestClass(testScene)
         sign.Flip.ShouldBeFalse();
         StreetProp bin = new() { Id = "car_sedan", Position = Vector2.Zero, Seed = 1, Flip = true };
         bin.Flip.ShouldBeTrue();
+    }
+
+    [Test]
+    public void LetteringOnStreetPropsStaysOnTheSprite()
+        => Spilling(StreetPropCatalog.All.Select(d => d.Id), StreetArt.Variants, (id, look) => StreetArt.Prop(id, look)).ShouldBeEmpty();
+
+    [Test]
+    public void LetteringOnRoomPropsStaysOnTheSprite()
+        => Spilling(PropCatalog.All.Select(d => d.Id), InteriorArt.Variants, (id, look) => InteriorArt.Prop(id, look)).ShouldBeEmpty();
+
+    [Test]
+    public void ABackstopForLetteringThatRunsOffNoticesIt()
+    {
+        int before = PixelText.Spilled;
+        PixelText.Draw(new PixelCanvas(12, 8), "HOSPITAL", 2, 1, Colors.White);
+        PixelText.Spilled.ShouldBe(before + 1);
     }
 }

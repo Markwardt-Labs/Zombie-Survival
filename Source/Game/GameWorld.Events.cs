@@ -6,6 +6,8 @@ public partial class GameWorld
 
     private readonly HashSet<string> eventCaches = [];
 
+    private readonly Dictionary<string, int> distressSignals = [];
+
     private readonly HashSet<int> migrants = [];
 
     private WorldEventKind eventKind;
@@ -412,7 +414,7 @@ public partial class GameWorld
         }
 
         ZoneInfo zone = City.Zones[street];
-        AddSite(EventSiteKind.Signal, street, new Vector2(building.DoorX + 34f, zone.Floor.Position.Y + 26f), "flare_plume");
+        distressSignals[ContainerKey(cacheRoom.Id, cache.Id)] = AddSite(EventSiteKind.Signal, street, new Vector2(building.DoorX + 34f, zone.Floor.Position.Y + 26f), "flare_plume").Id;
         BroadcastSound("click", street, new Vector2(building.DoorX, CityMap.LaneY));
         return true;
     }
@@ -575,7 +577,10 @@ public partial class GameWorld
         }
 
         site.Opened = true;
-        PlaySound("pickup", site.Position, site.Zone, 0.8f);
+        if (site.Kind != EventSiteKind.Signal)
+        {
+            PlaySound("pickup", site.Position, site.Zone, 0.8f);
+        }
     }
 
     private Interaction? EventInteraction(ZoneInfo zone, Vector2 position)
@@ -645,7 +650,24 @@ public partial class GameWorld
 
     /// <summary>Swaps the loot of a container for a better stack when a distress call marked it.</summary>
     private List<(string Id, int Count)> EventCacheLoot(int zoneId, int containerId, SeededRandom random, List<(string Id, int Count)> loot)
-        => eventCaches.Remove(ContainerKey(zoneId, containerId)) ? LootTable.Event(random, City.Zones[zoneId].District, random.Int(7, 10)) : loot;
+    {
+        if (!eventCaches.Remove(ContainerKey(zoneId, containerId)))
+        {
+            return loot;
+        }
+
+        // The call was answered: its flare in the street goes out on every machine.
+        if (distressSignals.Remove(ContainerKey(zoneId, containerId), out int signal))
+        {
+            MarkSiteOpened(signal);
+            if (HasPeers)
+            {
+                Rpc(nameof(RpcSiteOpened), signal);
+            }
+        }
+
+        return LootTable.Event(random, City.Zones[zoneId].District, random.Int(7, 10));
+    }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void RpcWorldEvent(int kind, float left)

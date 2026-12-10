@@ -74,7 +74,8 @@ internal static class StreetEighthNature
         (int, int, int, int)[] crown = s switch
         {
             3 => [],
-            4 => [(20, 40, 18, 14), (38, 50, 22, 12)],
+            // Half dead: a few clumps left at the ends of the bare boughs.
+            4 => [(13, 40, 9, 7), (62, 37, 10, 8), (27, 28, 9, 7), (22, 50, 8, 5)],
             _ => [(38, 24, 26, 18), (20, 40, 18, 14), (58, 40, 18, 14), (38, 50, 22, 12), (38, 12, 14, 10)],
         };
         foreach ((int x, int y, int rx, int ry) in crown)
@@ -124,7 +125,25 @@ internal static class StreetEighthNature
             }
 
             c.Rect(x + 3, gy - h, 1, h, StreetPalette.Hex(0xa8a494));
-            StreetPaint.Puff(c, x + 2, gy - h + 6, 12, 9, leaf);
+            c.Line(x, gy - h + 24, x - 6, gy - h + 14, StreetPalette.Hex(0xc4c0b0), 1);
+            c.Line(x + 3, gy - h + 30, x + 10, gy - h + 20, StreetPalette.Hex(0xc4c0b0), 1);
+        }
+
+        // Many small ragged clumps with loose leaves round them, so the crowns do not read as three smooth balls.
+        foreach ((int x, int h) in new[] { (36, 56), (12, 62), (24, 74) })
+        {
+            int top = gy - h + 6;
+            foreach ((int dx, int dy, int rx, int ry) in new[] { (-5, 10, 6, 4), (6, 8, 7, 5), (-4, 1, 7, 6), (5, -2, 6, 5), (0, -7, 5, 4), (1, 16, 5, 3) })
+            {
+                StreetPaint.Puff(c, x + 2 + dx, top + dy, rx, ry, leaf);
+            }
+
+            for (int i = 0; i < 40; i++)
+            {
+                int lx = x + 2 + r.RandiRange(-10, 9);
+                int ly = top + r.RandiRange(-8, 17);
+                c.Rect(lx, ly, 2, 1, i % 4 == 0 ? leaf.Glint : i % 2 == 0 ? leaf.Mid : leaf.Dark);
+            }
         }
 
         c.Outline(StreetPalette.OutlineLeaf);
@@ -133,7 +152,20 @@ internal static class StreetEighthNature
     public static void FloweringBush(PixelCanvas c, RandomNumberGenerator r, int s)
     {
         int gy = Ground(c);
-        StreetPaint.Puff(c, 20, gy - 12, 19, 11, s switch { 3 => StreetRamp.Hex(0x6a5236), 4 => StreetRamp.Hex(0x7a7a34), _ => StreetPalette.Leaf });
+        if (s == 3)
+        {
+            // A dead bush is a tangle of twigs, not a smooth brown mound.
+            foreach ((int dx, int dy) in new[] { (-17, -9), (-13, -17), (-7, -21), (0, -23), (6, -19), (13, -18), (17, -8) })
+            {
+                c.Line(20, gy, 20 + dx, gy + dy, StreetPalette.Bark.Mid, 1);
+                c.Line(20 + (dx / 2), gy + (dy / 2), 20 + (dx / 2) + (dx > 0 ? 5 : -5), gy + (dy / 2) - 4, StreetPalette.Bark.Dark, 1);
+            }
+        }
+        else
+        {
+            StreetPaint.Puff(c, 20, gy - 12, 19, 11, s == 4 ? StreetRamp.Hex(0x7a7a34) : StreetPalette.Leaf);
+        }
+
         Color[] blooms = [StreetPalette.Hex(0xe85a8a), StreetPalette.Hex(0xf0e0e8), StreetPalette.Hex(0xe8c040), StreetPalette.Hex(0xb04ad0)];
         Color bloom = s == 5 ? StreetPalette.Hex(0xc02a40) : blooms[(s + 1) % blooms.Length];
         for (int i = 0; i < (s == 3 ? 0 : 14); i++)

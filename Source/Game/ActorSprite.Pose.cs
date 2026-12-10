@@ -24,6 +24,18 @@ public sealed partial class ActorSprite
     /// <summary>Gets or sets the factor on the animation speed.</summary>
     public float TimeScale { get; set; } = 1f;
 
+    /// <summary>Gets or sets whether the figure stoops once it is badly hurt (the last wound stage), as a living person does; the dead keep their own gait.</summary>
+    public bool StoopsWhenHurt { get; set; }
+
+    /// <summary>The lean in radians a badly hurt person adds.</summary>
+    public static readonly float HurtLean = 0.12f;
+
+    /// <summary>The height factor of a badly hurt person.</summary>
+    public static readonly float HurtSquash = 0.95f;
+
+    /// <summary>Gets whether the figure stoops now from its wounds.</summary>
+    public bool Stooped => StoopsWhenHurt && woundStage >= WoundArt.MostMarks && Clip is not (AnimClip.Die or AnimClip.Rise);
+
     /// <summary>Gets the height of the figure's body in pixels, for placing tells at the head and the hands.</summary>
     public float BodyHeight
     {
@@ -64,8 +76,8 @@ public sealed partial class ActorSprite
     {
         clock += delta;
         float ease = Math.Min(1f, delta * 9f);
-        squash = Mathf.Lerp(squash, posture.Squash, ease);
-        lean = Mathf.Lerp(lean, posture.Lean, ease);
+        squash = Mathf.Lerp(squash, Stooped ? Math.Min(posture.Squash, HurtSquash) : posture.Squash, ease);
+        lean = Mathf.Lerp(lean, Stooped ? Math.Max(posture.Lean, HurtLean) : posture.Lean, ease);
         kickLeft = Math.Max(0f, kickLeft - (delta * 5f));
         float direction = FacingRight ? 1f : -1f;
         Vector2 shake = posture.Shake <= 0f ? Vector2.Zero : new Vector2(MathF.Round(MathF.Sin(clock * 41f) * posture.Shake), MathF.Round(MathF.Sin((clock * 53f) + 1f) * posture.Shake * 0.5f));

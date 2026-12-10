@@ -118,6 +118,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "char.nameplate", "Co-op name plate", "Name plate over other players, dimmed when dead", 'A', "NameTagArt"));
         list.Add(Vis(a, "char.flashlight", "Flashlight", "A large round PointLight2D around the player while on", 'A', "PlayerActor,LightRig"));
         list.Add(Vis(a, "char.health", "Health", "Blood creeping in from the screen edges and a red tint below 25 percent", 'A', "GameHud"));
+        list.Add(Vis(a, "char.health.figure", "Hurt people", "Players, party members, hostiles, survivors, traders and other people carry up to three blood marks as health falls and stoop when badly hurt, on every machine", 'A', "ActorSprite,WoundArt,NpcLink"));
         list.Add(Vis(a, "char.hurt", "Taking damage", "Hurt clip, blood burst and a red flash", 'A', "GameHud,FxKind"));
         list.Add(Vis(a, "char.death", "Death", "Body lies where it fell under a dark red screen", 'A', "PlayerActor,GameHud"));
         list.Add(Vis(a, "char.sprint", "Sprinting", "Sprint stride clip and a dust puff on concrete", 'A', "FigureAnimator,FxKind"));
@@ -169,8 +170,9 @@ public static class MechanicVisuals
         list.Add(Vis(a, "combat.molotov", "Molotov and fire patch", "Burning ground patch with flame light", 'A', "PatchVisual,GroundPatch"));
         list.Add(Vis(a, "combat.trap.armed", "Traps placed", "Bear, spike, alarm, tripwire, caltrops, glass and fire trap sprites on the ground", 'B', "TrapVisual,TrapArt"));
         list.Add(Vis(a, "combat.trap.sprung", "Traps sprung", "A sprung texture per trap kind", 'B', "TrapVisual,TrapArt"));
+        list.Add(Vis(a, "combat.trap.rattle", "Tripwire rattled", "The tin cans on the wire hop and swing when something crosses it, on every machine", 'B', "TrapVisual,TrapArt"));
         list.Add(Vis(a, "combat.bedroll", "Bedroll", "A rolled out bedroll prop that zombies tear apart", 'B', "TrapArt"));
-        list.Add(Vis(a, "combat.zombie.bleed", "Weapon bleed on zombies", "A blood burst on the zombie every second while the cut runs", 'A', "FxKind"));
+        list.Add(Vis(a, "combat.zombie.bleed", "Weapon bleed on zombies", "While a cut runs a red patch soaks through the clothes and blood drips from the zombie, with a burst every second, on every machine", 'A', "FigureTells,ZombieActor,FxKind"));
         list.Add(Vis(a, "combat.dog.bite", "Dog bite", "Dog figure bites and barks near zombies", 'A', "DogActor"));
         list.Add(Vis(a, "combat.party.down", "Party member down", "Party member lies down and stands up again", 'A', "PartyActor"));
         list.Add(Vis(a, "combat.hostile", "Hostile survivors", "Dark jacket figures with maroon beanies and melee weapons", 'A', "HostileActor,HostileArt"));
@@ -191,6 +193,7 @@ public static class MechanicVisuals
         VisualArea a = VisualArea.Combat;
         list.Add(Vis(a, "zombie.kinds", "Zombie kinds and outfits", "Every kind has its own body, builds, outfits and mutations", 'A', "FigureRenderer,ZombieOutfits"));
         list.Add(Vis(a, "zombie.wounds", "Zombie wounds", "Up to three blood marks as health falls", 'A', "WoundArt"));
+        list.Add(Vis(a, "zombie.guardian", "Guardians and hunted targets", "The elite that guards a source and the marked target of a hunt contract wear old chain over the shoulder and round the waist that drags a padlock, on every machine", 'A', "FigureTells,ZombieActor"));
         list.Add(Vis(a, "zombie.corpse", "Corpses", "The body lies for five minutes then disappears", 'A', "ZombieActor"));
         list.Add(Vis(a, "zombie.riot", "Riot shield", "Sparks where light hits glance off", 'A', "FxKind"));
         list.Add(Vis(a, "zombie.screamer", "Screamer", "A scare burst and a scream when it spots a player", 'A', "FxKind"));
@@ -323,6 +326,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "base.brace", "Furniture brace", "A heavy piece slides over the door", 'B', "BracePlan,BraceGeometry"));
         list.Add(Vis(a, "base.barricade", "Barricade levels", "Grey boards, then an X, then an X with a cross board", 'B', "DoorFace,GateVisual"));
         list.Add(Vis(a, "base.door.states", "Door states", "Open, shut, broken with splinters, barricaded and braced", 'B', "DoorFace,DoorLeaf,CrossDoor,GateVisual"));
+        list.Add(Vis(a, "base.door.damage", "Bashed doors", "A door without boards splits, splinters and breaks a ragged hole as the dead beat it, before it gives way", 'B', "BarricadeArms,BarricadeArmRules,DoorFace,CrossDoor,GateVisual"));
         list.Add(Vis(a, "base.outpost.flag", "Outpost claimed and manned", "A green flag when manned and a grey flag when not", 'B', "BaseMarkerArt"));
         list.Add(Vis(a, "base.outpost.lost", "Lost outpost", "A red cross on the door", 'B', "BaseMarkerArt"));
         list.Add(Vis(a, "base.station.lantern", "Station and junction lantern", "A lantern lit at night and always underground", 'B', "BaseMarkerArt,MarkerGlow"));
@@ -377,7 +381,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "world.secret", "Secret rooms", "A bookcase, wall piece, rug or fixture over the hidden stash", 'B', "SecretRooms,ZoneView"));
         list.Add(Vis(a, "world.rubble", "Rubble", "A rubble heap prop that is cleared by holding E", 'B', "RubbleSite"));
         list.Add(Vis(a, "world.safehouse", "Safehouse", "A safe bed and decor in the safehouse room", 'B', "SafehouseDecor,SafehousePlan"));
-        list.Add(Vis(a, "world.campfire", "Campfire", "A fire with light that heals and repels", 'B', "CampfireActor,CampfireArt"));
+        list.Add(Vis(a, "world.campfire", "Campfire", "A fire with light that heals and repels; it burns low over charred logs in its last minute and a half and ends as embers in ash, on every machine", 'B', "CampfireActor,CampfireArt,CampfireRules,FireLight"));
         list.Add(Vis(a, "world.encounters", "Street encounters", "A vignette with its own art per kind", 'B', "EncounterView,EncounterPaint"));
         list.Add(Vis(a, "world.places", "Special places", "A character and props in each place building", 'B', "SurvivorActor,NpcOutfits"));
         list.Add(Vis(a, "world.survivor.waiting", "Waiting survivor", "A figure that idles, turns toward the player, cowers and fights", 'A', "SurvivorActor"));
@@ -447,14 +451,14 @@ public static class MechanicVisuals
     private static void EventsEntries(List<MechanicVisual> list)
     {
         VisualArea a = VisualArea.World;
-        list.Add(Vis(a, "event.supplydrop", "Supply drop", "A supply crate with a swaying flare plume", 'B', "EventSiteView"));
-        list.Add(Vis(a, "event.distress", "Distress signal", "A flare at a building door and extra zombies inside", 'B', "EventSiteView"));
+        list.Add(Vis(a, "event.supplydrop", "Supply drop", "A supply crate with a swaying flare plume; once emptied the lid lies off, straw spills out and the flare is gone", 'B', "EventSiteView,ContainerStateArt"));
+        list.Add(Vis(a, "event.distress", "Distress signal", "A flare at a building door and extra zombies inside; the flare goes out once the marked cache is searched", 'B', "EventSiteView,GameWorld"));
         list.Add(Vis(a, "event.convoy", "Convoy wreck", "Three wreck props and locked cargo crates", 'B', "EventSiteView"));
         list.Add(Vis(a, "event.migration", "Migration", "A column of zombies marching", 'A', "ZombieActor"));
-        list.Add(Vis(a, "event.airdrop", "Airdrop", "A crate with a flare after a plane sound", 'B', "EventSiteView"));
+        list.Add(Vis(a, "event.airdrop", "Airdrop", "A crate with a flare after a plane sound; once emptied it stands open without the flare", 'B', "EventSiteView,ContainerStateArt"));
         list.Add(Vis(a, "event.dogpack", "Dog pack", "Two or three stray dogs in the street", 'B', "DogActor"));
         list.Add(Vis(a, "event.caravan", "Traders caravan", "A trader stall appears near the anchor", 'B', "TraderActor"));
-        list.Add(Vis(a, "event.refugees", "Refugees", "Dropped duffel bags and suitcases along the street", 'B', "EventSiteView"));
+        list.Add(Vis(a, "event.refugees", "Refugees", "Dropped duffel bags and suitcases along the street, left open once searched", 'B', "EventSiteView,ContainerStateArt"));
         list.Add(Vis(a, "event.lightning.strike", "Lightning strike", "A bolt, sparks and a burning patch", 'A', "SkyBoltArt,PatchVisual"));
         list.Add(Vis(a, "event.looters", "Looter band", "A wreck, a crate and hostile survivors", 'B', "HostileActor,EventSiteView"));
         list.Add(Vis(a, "event.strangers", "Strangers", "A lone survivor or party standing in the street", 'B', "StrangerActor"));
@@ -478,7 +482,7 @@ public static class MechanicVisuals
     {
         VisualArea a = VisualArea.Economy;
         list.Add(Vis(a, "econ.items", "Item icons", "Every item has a painted icon in the bag", 'B', "ItemIcons"));
-        list.Add(Vis(a, "econ.supply.crate", "Supply crates", "Event crates open and give loot to the bag", 'B', "EventSiteView"));
+        list.Add(Vis(a, "econ.supply.crate", "Supply crates", "Event crates stand open and rummaged once emptied, for every player", 'B', "EventSiteView,ContainerStateArt"));
         list.Add(Vis(a, "econ.trader.stall", "Trader stall", "A stall with the trader figure and their gear", 'B', "TraderArt,TraderActor"));
         list.Add(Vis(a, "econ.barter", "Barter deals", "What the last buyer paid lies on the stall counter, read from the visit every machine shares", 'B', "TraderActor,TradeVisit"));
         list.Add(Vis(a, "econ.price.wobble", "Daily price wobble", "A chalkboard by the stall shows an arrow up when the day's prices are dear and down when they are kind", 'C', "TraderActor,SocialArt,SocialVisualRules"));
@@ -511,7 +515,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "social.contract.state", "Contract job state", "The site marker turns done or late as the job state changes", 'C', "ContractMarkers"));
         list.Add(Vis(a, "social.specialist.look", "Specialist identity", "A distinct accessory, outfit and pack per specialist, and a work prop beside them at the base: lab bench, tool box, fuse crate or map table", 'B', "CrewActor,SocialArt,FigureRenderer"));
         list.Add(Vis(a, "social.survivor.hostility", "Hostile standing and elite kills", "Hostile bands wear worn, patched gear as their camps are freed and their elites fall", 'C', "HostileArt,HostileActor"));
-        list.Add(Vis(a, "social.relationship.dogs", "Dog hunger and feeding", "A hungry dog sits and eats from a bowl for several seconds when fed from the stash", 'A', "DogActor,DogRules"));
+        list.Add(Vis(a, "social.relationship.dogs", "Dog hunger and feeding", "A hungry dog standing or sitting about has an empty bowl before its nose, and eats from a full one for several seconds when fed from the stash", 'A', "DogActor,DogRules"));
     }
 
     private static void ProgressEntries(List<MechanicVisual> list)
@@ -560,7 +564,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "field.paper", "Reading a map or note", "The figure holds a folded map or note up in front of the body while it reads", 'A', "FieldUseLook,PlayerActor,BaseDetailArt"));
         list.Add(Vis(a, "field.medicine", "Using medicine", "The figure winds a roll of bandage while a medicine takes effect, as a food shows a plate at the mouth", 'A', "FieldUseLook,PlayerActor,BaseDetailArt"));
         list.Add(Vis(a, "field.eatdrink", "Eating, drinking and dosing", "Every food and medicine shows in the hand of the figure, for peers too: a bottle tipped to the mouth for a drink, a tin eaten from, a wrapped snack or a few pills lifted to the lips, a syringe held up for a shot, a steaming or raw plate for a dish", 'A', "FieldUseLook,PlayerActor,BaseDetailArt"));
-        list.Add(Vis(a, "field.gadgetuse", "Whistle, flare, snare and rod in hand", "The figure puts a whistle to the lips, holds a lit flare or fuse up before the throw, bends over a coil of cord to set a snare, trap or camp, and holds a fishing rod out with the line running from its tip to the bobber", 'A', "FieldUseLook,PlayerActor,BaseDetailArt,FishingRig"));
+        list.Add(Vis(a, "field.gadgetuse", "Whistle, flare, snare and rod in hand", "The figure puts a whistle to the lips, holds a lit flare or fuse up before the throw, bends over a coil of cord to set a snare, trap or camp, and holds a fishing rod out with the line running from its tip to the bobber, on every machine", 'A', "FieldUseLook,PlayerActor,BaseDetailArt,FishingRig"));
         list.Add(Vis(a, "items.weaponcondition", "Weapon condition in hand", "A melee weapon in hand shows its wear: rust nicks below half condition, a crack and a gouge near breaking, and a dark red smear with drips for 45 seconds after it struck the dead, on the local figure and on peers through the tells wire; a repair paints it clean again", 'A', "ModLook,FigureTellRules,WeaponLooks,FigureWeaponArt,PlayerActor"));
         list.Add(Vis(a, "items.twelfth", "Branded pantry goods", "Ten branded twins of plain goods (harbor beans, peaches, spring water, fizz cola, ginger ale, a granola bar, chowder, a beef stick, a pocket aid tin and an aspirin tub) have their own painted icon, and show the same tin, bottle, snack or pills in the hand as their plain twin", 'B', "ItemCatalogTwelfth,ItemIcons,FieldUseLook"));
         list.Add(Vis(VisualArea.Combat, "combat.weapon.named", "Named weapons", "A named weapon has its own icon, says its name in the bag and carries details of its own in the hand that every player sees through the weapon code: the marshal revolver a brass cylinder and trim, the nail bat spiralling nails and a burnt name, the Calloway rifle brass scope rings, the cleaver a hang loop, the ferryman hook a brass hook, the Governor sabre gold guard and a red tassel, the bull sledge belt bound grip, the sergeant knife a knuckle guard, the warden halberd a spearhead, the revenant edge dark nicks and the station axe a number plate", 'A', "LegendaryRules,WeaponLook,WeaponLooks,FigureWeaponArt"));

@@ -19,4 +19,7 @@ public sealed class TrapState
 
     /// <summary>Gets or sets whether the trap has gone off; a sprung trap cannot be picked up.</summary>
     public bool Sprung { get; set; }
+
+    /// <summary>Gets or sets how many times something has set the cans of a tripwire clattering, counted on every machine so each shows them jump.</summary>
+    public int Rattles { get; set; }
 }

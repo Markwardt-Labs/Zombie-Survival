@@ -9,6 +9,13 @@ public static class ActionMarkerLayout
     /// <summary>The space kept free at the edges of the view.</summary>
     public static readonly float Margin = 6f;
 
+    /// <summary>Returns the multiplier that undoes the ambient tint of the scene for words and chips drawn in the world (the marker, speech bubbles, name plates), so they stay as bright as the interface even in an unlit room.</summary>
+    public static Color Counter(Color ambient)
+        => new(Undo(ambient.R), Undo(ambient.G), Undo(ambient.B));
+
+    private static float Undo(float channel)
+        => 1f / Math.Clamp(channel, 0.02f, 1f);
+
     /// <summary>The space kept free at the top of the view for the toolbar.</summary>
     public static readonly float TopMargin = 30f;
 

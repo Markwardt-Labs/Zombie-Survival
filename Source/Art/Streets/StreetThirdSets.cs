@@ -540,6 +540,9 @@ internal static class StreetThirdSets
         c.Rect(4, gy - 20, 6, 4, StreetPalette.Hex(0xc03a34));
         c.Rect(4, gy - 10, 6, 3, StreetPalette.Hex(0xc8a028));
         StreetPaint.Slab(c, c.Width - 12, gy - 12, 10, 12, StreetPalette.Concrete);
+
+        // A forked post on the block holds the end of the lowered arm.
+        StreetPaint.Slab(c, c.Width - 9, gy - 24, 4, 12, StreetPalette.IronDark);
         for (int x = 12; x < c.Width - 12; x += 8)
         {
             c.Rect(x, gy - 28, 4, 4, StreetPalette.Hex(0xe8e4d8));

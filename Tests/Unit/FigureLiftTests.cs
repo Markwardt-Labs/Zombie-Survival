@@ -35,4 +35,29 @@ public class FigureLiftTests(Node testScene) : TestClass(testScene)
     {
         FigureLift.For(DayCycle.AmbientAt(20.3f), false).B.ShouldBeLessThan(FigureLift.For(DayCycle.AmbientAt(23f), false).B);
     }
+
+    [Test]
+    public void AFlashlightTakesTheLiftAwayInsteadOfAddingToIt()
+    {
+        Color ambient = new(0.05f, 0.05f, 0.08f);
+        Color lift = FigureLift.For(ambient, true);
+        FigureLift.Under(lift, ambient, 0f).ShouldBe(lift);
+        Color lit = FigureLift.Under(lift, ambient, 0.85f);
+        lit.R.ShouldBeLessThan(1.2f);
+        ((ambient.R + 0.85f) * lit.R).ShouldBeLessThan(1.05f);
+        ((ambient.R + 0.85f) * lit.R).ShouldBeGreaterThan(ambient.R * lift.R);
+    }
+
+    [Test]
+    public void OnlyFiguresInsideTheBeamLoseTheirLift()
+    {
+        FigureLift.Update(new Color(0.05f, 0.05f, 0.08f), true);
+        Color away = FigureLift.Current;
+        FigureLift.SetBeam(1, Vector2.Zero, 190f, 0.85f);
+        FigureLift.At(new Vector2(10f, 0f)).R.ShouldBeLessThan(away.R);
+        FigureLift.At(new Vector2(400f, 0f)).ShouldBe(away);
+        FigureLift.RemoveBeam(1);
+        FigureLift.At(new Vector2(10f, 0f)).ShouldBe(away);
+        FigureLift.Reset();
+    }
 }

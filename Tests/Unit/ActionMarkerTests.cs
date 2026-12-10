@@ -7,6 +7,18 @@ public class ActionMarkerTests(Node testScene) : TestClass(testScene)
     private static readonly Vector2 size = new(40f, 16f);
 
     [Test]
+    public void WordsInTheWorldStayBrightInAnUnlitRoom()
+    {
+        foreach (Color ambient in new[] { DayCycle.InteriorAmbientAt(23f), DayCycle.InteriorAmbientAt(12f), DayCycle.AmbientAt(23f), DayCycle.UndergroundAmbient, Colors.White })
+        {
+            Color counter = ActionMarkerLayout.Counter(ambient);
+            (ambient.R * counter.R).ShouldBe(1f, 0.001f);
+            (ambient.G * counter.G).ShouldBe(1f, 0.001f);
+            (ambient.B * counter.B).ShouldBe(1f, 0.001f);
+        }
+    }
+
+    [Test]
     public void TheMarkerHoversAboveTheTopOfTheTarget()
     {
         Vector2 spot = ActionMarkerLayout.Place(new ActionAnchor(new Vector2(300f, 200f), 40f), size, screen);

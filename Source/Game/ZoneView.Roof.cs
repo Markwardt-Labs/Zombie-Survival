@@ -90,16 +90,10 @@ public sealed partial class ZoneView
         Texture2D parapet = ArtLibrary.RoofParapet(style);
         layer.DrawTextureRect(parapet, new Rect2(0, RoofLayout.Top - 30f, width, 32f), true);
         layer.DrawTextureRect(ArtLibrary.RoofSurface(style), new Rect2(0, RoofLayout.Top + 2f, width, height - RoofLayout.Top - 2f), true);
-        SeededRandom random = SeededRandom.From(Zone.Seed, 31);
         Rect2 floor = Zone.Floor;
-        int patches = 6 + (int)(floor.Size.X * floor.Size.Y / 26000f);
-        for (int i = 0; i < patches; i++)
+        foreach (RoofDecal decal in RoofDecals.Plan(Zone))
         {
-            float pw = random.Range(18f, 70f);
-            float ph = random.Range(8f, 26f);
-            Vector2 at = new(random.Range(floor.Position.X, floor.End.X - pw), random.Range(floor.Position.Y + 4f, floor.End.Y - ph));
-            Color tone = random.Chance(0.6f) ? new Color(0f, 0f, 0f, random.Range(0.08f, 0.2f)) : new Color(1f, 1f, 1f, random.Range(0.04f, 0.1f));
-            layer.DrawRect(new Rect2(at, new Vector2(pw, ph)), tone);
+            layer.DrawTexture(ArtLibrary.RoofDecal(decal.Id, decal.Seed), decal.Rect.Position);
         }
 
         // The parapet shades the roof along its foot, and the roof darkens toward the viewer like the other outdoor places.

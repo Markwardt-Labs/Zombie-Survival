@@ -25,4 +25,13 @@ public class ModalPanelTests(Node testScene) : TestClass(testScene)
         ModalPanel.FitScale(new Vector2(592f, 100f), screen).ShouldBeGreaterThanOrEqualTo(ModalPanel.MinimumScale);
         ModalPanel.FitScale(new Vector2(2000f, 100f), screen).ShouldBe(ModalPanel.MinimumScale);
     }
+
+    [Test]
+    public void AFractionOfAPixelNeverBringsASidewaysScrollBar()
+    {
+        Vector2 size = ModalPanel.ScrollSize(new Vector2(340.6667f, 65f), 65f, 386.6f);
+        size.X.ShouldBeGreaterThanOrEqualTo(340.6667f);
+        size.Y.ShouldBe(65f);
+        ModalPanel.ScrollSize(new Vector2(340f, 200f), 90.4f, 386f).ShouldBe(new Vector2(350f, 90f));
+    }
 }

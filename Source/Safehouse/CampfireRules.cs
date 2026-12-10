@@ -6,6 +6,20 @@ public static class CampfireRules
     /// <summary>How long a campfire burns.</summary>
     public static readonly float BurnSeconds = 360f;
 
+    /// <summary>The seconds of burning left under which a campfire burns low.</summary>
+    public static readonly float LowSeconds = 90f;
+
+    /// <summary>The seconds of burning left under which a campfire is down to its embers.</summary>
+    public static readonly float EmberSeconds = 30f;
+
+    /// <summary>Returns how far a campfire has burned down from the seconds it has left: 0 burning well, 1 low and 2 down to embers.</summary>
+    public static int Stage(float left)
+        => left > LowSeconds ? 0 : left > EmberSeconds ? 1 : 2;
+
+    /// <summary>Returns the share of full light and flame height of a campfire at a stage.</summary>
+    public static (float Light, float Flame) Burn(int stage)
+        => stage switch { 1 => (0.7f, 0.65f), 2 => (0.4f, 0.28f), _ => (1f, 1f) };
+
     /// <summary>The distance within which a campfire heals players.</summary>
     public static readonly float HealRadius = 80f;
 

@@ -123,7 +123,7 @@ public class EncounterTests(Node testScene) : TestClass(testScene)
             foreach (EncounterPlan plan in EncounterPlanner.Plan(city))
             {
                 ZoneInfo zone = city.Zones[plan.Zone];
-                (float X, float Radius)[] avoid = [.. zone.Gates.Where(g => g.Side.IsHorizontalEdge).Select(g => (g.Position, EncounterSite.GateClearance)), .. city.Buildings.Where(b => b.Street == zone.Id).Select(b => (b.DoorX, EncounterSite.DoorClearance)), .. city.Rubble.Where(r => r.Zone == zone.Id).Select(r => (r.X, EncounterSite.RubbleClearance))];
+                (float X, float Radius)[] avoid = [.. zone.Gates.Where(g => g.Side.IsHorizontalEdge && g.Kind != GateKind.BackLadder).Select(g => (g.Position, EncounterSite.GateClearance)), .. city.Buildings.Where(b => b.Street == zone.Id).Select(b => (b.DoorX, EncounterSite.DoorClearance)), .. city.Rubble.Where(r => r.Zone == zone.Id).Select(r => (r.X, EncounterSite.RubbleClearance))];
                 foreach (Vector2 foot in plan.Spots.Select(s => s.Point).Append(plan.Anchor))
                 {
                     avoid.ShouldAllBe(a => Math.Abs(a.X - foot.X) >= a.Radius, $"seed {plan.Key} {plan.Kind} at {foot}");

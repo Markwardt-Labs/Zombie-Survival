@@ -75,6 +75,9 @@ public sealed partial class ActorSprite : Node2D
     /// <summary>Raised once per attack when the blow lands.</summary>
     public event Action? Hit;
 
+    /// <summary>Gets how many blood marks the figure shows now, from none to three.</summary>
+    public int WoundStage => woundStage;
+
     /// <summary>Sets how wounded the figure looks from its share of health left: blood marks over the body that grow from none to three, placed from the seed. It does nothing until the stage changes.</summary>
     public void SetWounds(float healthFraction, int seed)
     {
@@ -283,7 +286,7 @@ public sealed partial class ActorSprite : Node2D
             LayoutWounds();
         }
 
-        body.SelfModulate = (NightLift ? FigureLift.Current : Colors.White) * Tint;
+        body.SelfModulate = (NightLift ? FigureLift.At(GlobalPosition + new Vector2(0f, -20f)) : Colors.White) * Tint;
         body.FlipH = !FacingRight;
         float feetX = FacingRight ? frames.Feet.X : list[frame].GetWidth() - frames.Feet.X;
         body.Position = new Vector2(-feetX, -frames.Feet.Y);

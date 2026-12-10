@@ -641,6 +641,18 @@ public static class ArtLibrary
     public static Texture2D RoofSurface(int style)
         => Cached(($"rs{style % RoofArt.SurfaceStyles}", () => RoofArt.Surface(style)));
 
+    /// <summary>Returns a set piece of a tunnel wall in one of its looks.</summary>
+    public static Texture2D TunnelWallPiece(string id, int seed)
+        => Cached(($"tw{id}:{seed % TunnelWall.Variants}", () => TunnelWallArt.Paint(id, seed % TunnelWall.Variants)));
+
+    /// <summary>Returns the pillar of a kind of tunnel.</summary>
+    public static Texture2D TunnelPillar(AccessType access, int seed)
+        => Cached(($"tpl{access}:{seed % 3}", () => TunnelWallArt.Pillar(access, seed % 3)));
+
+    /// <summary>Returns something painted flat on a roof in one of its looks.</summary>
+    public static Texture2D RoofDecal(string id, int seed)
+        => Cached(($"rd{id}:{seed % RoofDecals.Variants}", () => RoofDecalArt.Paint(id, seed % RoofDecals.Variants)));
+
     /// <summary>Returns a tile of the parapet around a roof.</summary>
     public static Texture2D RoofParapet(int style)
         => Cached(($"rp{style % RoofArt.SurfaceStyles}", () => RoofArt.Parapet(style)));

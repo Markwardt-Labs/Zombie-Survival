@@ -25,6 +25,10 @@ public static class ContainerStateArt
     public static Texture2D EmptyCache()
         => Cached("cacheEmpty", PaintEmptyCache);
 
+    /// <summary>Returns an event supply crate after it was opened, at the size of the shut crate: the box stands open and bare, its lid leans against it and the packing cloth and straw lie on the ground.</summary>
+    public static Texture2D OpenedSupplyCrate(Vector2I size)
+        => Cached($"supplyOpen{size}", () => PaintOpenedSupplyCrate(size));
+
     private static Texture2D Cached(string key, Func<PixelCanvas> paint)
     {
         if (!cache.TryGetValue(key, out Texture2D? texture))
@@ -255,6 +259,45 @@ public static class ContainerStateArt
         }
 
         c.Rect(0, 0, 1, c.Height, new Color(0.2f, 0.17f, 0.15f));
+        return c;
+    }
+
+    private static PixelCanvas PaintOpenedSupplyCrate(Vector2I size)
+    {
+        PixelCanvas c = new(size.X, size.Y);
+        int gy = size.Y - 2;
+        StreetRamp box = StreetRamp.Hex(0x5a6c4a);
+        StreetRamp cloth = StreetRamp.Hex(0xe8e4dc);
+        Color straw = new(0.82f, 0.68f, 0.36f);
+
+        // The open box: a dark mouth above the front boards, which lose their lid.
+        StreetPaint.Slab(c, 2, 12, 28, gy - 12, box);
+        c.Rect(3, 9, 26, 5, dark);
+        c.Rect(3, 8, 26, 1, box.Dark);
+        c.Rect(2, 14, 28, 1, box.Light);
+        c.Rect(2, gy - 8, 28, 1, box.Dark);
+        c.Rect(5, 15, 2, gy - 15, box.Dark);
+        c.Rect(25, 15, 2, gy - 15, box.Dark);
+        for (int i = 0; i < 5; i++)
+        {
+            c.Line(7 + (i * 4), 12, 5 + (i * 4) + ((i % 2) * 3), 7 + (i % 3), straw);
+        }
+
+        // The lid leans against the right side.
+        c.Polygon([new(29, gy - 1), new(34, 5), new(37, 6), new(33, gy)], box.Mid);
+        c.Line(34, 5, 29, gy - 1, box.Light);
+        c.Line(37, 6, 33, gy, box.Dark);
+
+        // The packing cloth pulled out over the front corner, with straw on the ground.
+        c.Polygon([new(0, gy), new(1, gy - 5), new(7, gy - 7), new(12, gy - 3), new(15, gy)], cloth.Mid);
+        c.Line(1, gy - 5, 7, gy - 7, cloth.Light);
+        c.Line(4, gy - 2, 10, gy - 3, cloth.Dark);
+        for (int i = 0; i < 6; i++)
+        {
+            c.Line(14 + (i * 4), gy, 16 + (i * 4), gy - 1 - (i % 2), straw);
+        }
+
+        c.Outline(StreetPalette.Outline);
         return c;
     }
 

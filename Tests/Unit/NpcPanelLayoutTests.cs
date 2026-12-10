@@ -93,4 +93,12 @@ public class NpcPanelLayoutTests(Node testScene) : TestClass(testScene)
             }
         }
     }
+
+    [Test]
+    public void ALongLineIsSetSmallerInsteadOfBeingCutOff()
+    {
+        NpcPanelLayout.QuoteStyle(2).ShouldBe((11, 3));
+        NpcPanelLayout.QuoteStyle(3).ShouldBe((11, 3));
+        NpcPanelLayout.QuoteStyle(4).ShouldBe((9, 4));
+    }
 }

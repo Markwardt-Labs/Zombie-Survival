@@ -61,6 +61,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         IsLocal = isLocal;
         Health = MaxHealth;
         Stamina = MaxStamina;
+        sprite.StoopsWhenHurt = true;
         AddChild(sprite);
         beam = new PointLight2D { Texture = LightTextures.Aura, TextureScale = flashlightRadius * 2f / LightTextures.Aura.GetWidth(), Energy = flashlightEnergy, Color = new Color(1f, 0.96f, 0.84f), Enabled = false };
         AddChild(beam);
@@ -219,8 +220,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
             return;
         }
 
-        Color ambient = world.Lighting.Ambient;
-        nameTag.Modulate = new Color(Math.Clamp(1f / Math.Max(0.25f, ambient.R), 1f, 3f), Math.Clamp(1f / Math.Max(0.25f, ambient.G), 1f, 3f), Math.Clamp(1f / Math.Max(0.25f, ambient.B), 1f, 3f));
+        nameTag.Modulate = ActionMarkerLayout.Counter(world.Lighting.Ambient);
         nameTag.Position = new Vector2(0f, (Dead ? nameTagDeadHeight : nameTagHeight) - (NameTagRow() * (nameTag.Texture.GetHeight() + 1f)));
     }
 
@@ -240,8 +240,17 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         {
             beam.Energy = flashlightEnergy * FigureTellRules.BeamLevel(beamSeconds, beamClock, GameSettings.Current.ReduceFlashing);
             beam.Position = new Vector2(0f, crouched ? -18f : -26f);
+            FigureLift.SetBeam(GetInstanceId(), GlobalPosition + beam.Position, flashlightRadius, beam.Energy);
+        }
+        else
+        {
+            FigureLift.RemoveBeam(GetInstanceId());
         }
     }
+
+    /// <inheritdoc/>
+    public override void _ExitTree()
+        => FigureLift.RemoveBeam(GetInstanceId());
 
     /// <summary>Changes how the character looks and redraws it.</summary>
     public void SetLook(SurvivorLook look)

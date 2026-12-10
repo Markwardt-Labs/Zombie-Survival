@@ -308,15 +308,15 @@ internal static class StreetEighthProps
         int gy = Ground(c);
         StreetPaint.Cyl(c, 16, gy - 70, 4, 70, StreetPalette.WoodGrey);
         StreetPaint.Slab(c, 12, gy - 4, 12, 4, StreetPalette.Concrete);
-        (string Text, Color Color)[] arms = [("HOSPITAL", StreetPalette.Hex(0x3a6aa0)), ("SHELTER", StreetPalette.Hex(0x4a8a52)), ("CITY CTR", StreetPalette.Hex(0xa05a2a)), ("EXIT 4", StreetPalette.Hex(0x3a6a3a)), ("DOCKS", StreetPalette.Hex(0x3a5a7a)), ("CAMP", StreetPalette.Hex(0x7a6a3a))];
+        (string Text, Color Color)[] arms = [("CLINIC", StreetPalette.Hex(0x3a6aa0)), ("SHELTER", StreetPalette.Hex(0x4a8a52)), ("CENTER", StreetPalette.Hex(0xa05a2a)), ("EXIT 4", StreetPalette.Hex(0x3a6a3a)), ("DOCKS", StreetPalette.Hex(0x3a5a7a)), ("CAMP", StreetPalette.Hex(0x7a6a3a))];
         for (int i = 0; i < 3; i++)
         {
             (string text, Color color) = arms[(s + (i * 2)) % arms.Length];
             bool left = (i + s) % 2 == 0;
             int y = gy - 68 + (i * 11);
-            int x = left ? 0 : 12;
-            c.Polygon(left ? [new(x, y + 4), new(x + 5, y), new(x + 28, y), new(x + 28, y + 9), new(x + 5, y + 9)] : [new(x, y), new(x + 24, y), new(x + 29, y + 4), new(x + 24, y + 9), new(x, y + 9)], color);
-            PixelText.Draw(c, text, left ? x + 6 : x + 2, y + 2, StreetPalette.Hex(0xf4f0dc));
+            // Both arms run nearly the whole width, so that a name of seven letters stays on its board.
+            c.Polygon(left ? [new(1, y + 4), new(6, y), new(35, y), new(35, y + 9), new(6, y + 9)] : [new(1, y), new(30, y), new(35, y + 4), new(30, y + 9), new(1, y + 9)], color);
+            PixelText.Draw(c, text, left ? 7 : 3, y + 2, StreetPalette.Hex(0xf4f0dc));
         }
 
         c.Outline(StreetPalette.Outline);
@@ -352,7 +352,7 @@ internal static class StreetEighthProps
         Color[] flags = [StreetPalette.Hex(0xb02a2a), StreetPalette.Hex(0x2a4a9a), StreetPalette.Hex(0xd8d8d0), StreetPalette.Hex(0x2a7a3a), StreetPalette.Hex(0xd0a020)];
         for (int i = 0; i < 3; i++)
         {
-            int x = 8 + (i * 30);
+            int x = 4 + (i * 25);
             StreetPaint.Cyl(c, x, gy - 78, 3, 78, StreetPalette.Steel);
             c.Rect(x - 1, gy - 80, 5, 3, StreetPalette.Hex(0xd0a020));
             Color color = flags[(s + i) % flags.Length];
@@ -362,7 +362,7 @@ internal static class StreetEighthProps
             c.Line(x + 3, gy - 64, x + 18, gy - 63, color.Lightened(0.3f), 1);
         }
 
-        c.Rect(6, gy - 3, 70, 3, StreetPalette.Concrete.Mid);
+        c.Rect(4, gy - 3, 54, 3, StreetPalette.Concrete.Mid);
         c.Outline(StreetPalette.Outline);
     }
 
@@ -433,9 +433,9 @@ internal static class StreetEighthProps
         Color face = s switch { 0 => StreetPalette.Hex(0x2a6a4a), 1 => StreetPalette.Hex(0x2a4a7a), _ => StreetPalette.Hex(0x7a2a2a) };
         c.Rect(5, gy - 69, c.Width - 10, 34, face);
         c.Frame(7, gy - 67, c.Width - 14, 30, StreetPalette.Hex(0xe8dca0));
-        PixelText.Draw(c, "WELCOME", 15, gy - 62, StreetPalette.Hex(0xf4f0dc));
-        PixelText.Draw(c, "TO TOWN", 17, gy - 52, StreetPalette.Hex(0xe8dca0));
-        PixelText.Draw(c, "POP 3400", 14, gy - 42, StreetPalette.Hex(0xd0d0c0));
+        PixelText.DrawCentered(c, "WELCOME", c.Width / 2, gy - 63, StreetPalette.Hex(0xf4f0dc));
+        PixelText.DrawCentered(c, "TO TOWN", c.Width / 2, gy - 55, StreetPalette.Hex(0xe8dca0));
+        PixelText.DrawCentered(c, "POP 3400", c.Width / 2, gy - 47, StreetPalette.Hex(0xd0d0c0));
         if (s == 2)
         {
             c.Rect(52, gy - 69, 30, 34, StreetPalette.Soot.WithAlpha(0.45f));

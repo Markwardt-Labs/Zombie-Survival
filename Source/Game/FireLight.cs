@@ -64,6 +64,9 @@ public sealed partial class FireLight : Node2D
         }
     }
 
+    /// <summary>Gets or sets the factor on how tall the flame stands, for a fire that is running out of wood.</summary>
+    public float Height { get; set; } = 1f;
+
     /// <summary>Keeps the flame bright against the scene tint.</summary>
     public void Apply(LightRig rig)
     {
@@ -110,7 +113,7 @@ public sealed partial class FireLight : Node2D
 
     private void PaintFlame(Node2D layer)
     {
-        float shrink = RainShrink(Damp);
+        float shrink = RainShrink(Damp) * Height;
         Vector2 baseAt = bowl ? new Vector2(0f, -14f) : new Vector2(0f, -FlameRise * scale);
         Color ember = new(0.95f, 0.35f, 0.08f);
         Color body = new(1f, 0.55f, 0.12f);

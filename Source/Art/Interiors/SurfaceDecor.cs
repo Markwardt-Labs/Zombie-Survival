@@ -190,11 +190,10 @@ internal static class SurfaceDecor
         c.Rect(4, 3, 3, 1, InteriorPalette.Hex(0xe8f0e0));
         c.Rect(4, 5, 2, 1, InteriorPalette.Hex(0xe8f0e0));
         c.Rect(4, 8, 3, 1, InteriorPalette.Hex(0xe8f0e0));
-        c.Rect(9, 3, 1, 6, InteriorPalette.Hex(0xe8f0e0));
-        c.Rect(13, 3, 1, 6, InteriorPalette.Hex(0xe8f0e0));
-        c.Rect(10, 5, 2, 2, InteriorPalette.Hex(0xe8f0e0));
+        c.Line(9, 3, 13, 8, InteriorPalette.Hex(0xe8f0e0));
+        c.Line(13, 3, 9, 8, InteriorPalette.Hex(0xe8f0e0));
         c.Rect(16, 3, 1, 6, InteriorPalette.Hex(0xe8f0e0));
-        c.Rect(19, 3, 4, 1, InteriorPalette.Hex(0xe8f0e0));
+        c.Rect(19, 3, 5, 1, InteriorPalette.Hex(0xe8f0e0));
         c.Rect(21, 4, 1, 5, InteriorPalette.Hex(0xe8f0e0));
         c.Dust(0, 0, 26, 12, r, 0.3f);
     }

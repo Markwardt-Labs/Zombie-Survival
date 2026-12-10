@@ -142,8 +142,9 @@ public sealed partial class RoomWindow : Node2D
         Rect2 o = opening;
         if (info.Side != GateSide.North)
         {
-            // Only the back wall shows a real window; the front and side walls just have a different patch in the wall.
-            layer.DrawRect(o.Grow(1f), new Color(0.1f, 0.08f, 0.11f));
+            // The front and side walls are seen edge on: the window is a narrow strip of glass in a wooden frame.
+            layer.DrawRect(o.Grow(2f), new Color(0.1f, 0.08f, 0.11f));
+            layer.DrawRect(o.Grow(1f), frame);
             return;
         }
 
@@ -195,6 +196,25 @@ public sealed partial class RoomWindow : Node2D
         Color frame = new(0.3f, 0.26f, 0.22f);
         if (info.Side != GateSide.North)
         {
+            // The glazing bars: without them the bright strip reads as a hole in the picture rather than a window.
+            if (vertical)
+            {
+                for (int pane = 1; pane < 3; pane++)
+                {
+                    layer.DrawRect(new Rect2(o.Position.X, MathF.Round(o.Position.Y + (o.Size.Y * pane / 3f)), o.Size.X, 1f), frame);
+                }
+
+                layer.DrawRect(new Rect2(o.Position.X + (o.Size.X / 2f) - 0.5f, o.Position.Y, 1f, o.Size.Y), frame);
+            }
+            else
+            {
+                int panes = Math.Max(2, (int)(o.Size.X / 10f));
+                for (int pane = 1; pane < panes; pane++)
+                {
+                    layer.DrawRect(new Rect2(MathF.Round(o.Position.X + (o.Size.X * pane / panes)), o.Position.Y, 1f, o.Size.Y), frame);
+                }
+            }
+
             if (info.Barred)
             {
                 for (float x = o.Position.X + 2f; x < o.End.X - 1f; x += 4f)

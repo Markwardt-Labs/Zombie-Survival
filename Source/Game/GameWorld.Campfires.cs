@@ -145,6 +145,15 @@ public partial class GameWorld
     // Keeps a picture of every campfire in the local street, and the local player's seat by one.
     private void UpdateCampfires(float dt)
     {
+        // The host owns the burn time; the others count it down alike between its lists so their fires sink with it.
+        if (!IsHost)
+        {
+            foreach (Campfire fire in campfires)
+            {
+                fire.Left = Math.Max(0f, fire.Left - (dt / WeatherRules.FireFactor(eventKind)));
+            }
+        }
+
         if (campfiresDirty || campfireZone != Local.Zone)
         {
             campfiresDirty = false;
@@ -157,8 +166,14 @@ public partial class GameWorld
                 gone.QueueFree();
             }
 
-            foreach (Campfire fire in campfires.Where(f => f.Zone == campfireZone && !campfireActors.ContainsKey(f.Id)))
+            foreach (Campfire fire in campfires.Where(f => f.Zone == campfireZone))
             {
+                if (campfireActors.TryGetValue(fire.Id, out CampfireActor? standing))
+                {
+                    standing.Campfire = fire;
+                    continue;
+                }
+
                 CampfireActor actor = new(this, fire);
                 campfireActors[fire.Id] = actor;
                 EntityParent(fire.Zone).AddChild(actor);

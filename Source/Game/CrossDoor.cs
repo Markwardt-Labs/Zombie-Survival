@@ -16,7 +16,7 @@ public sealed partial class CrossDoor : DoorwayPiece
     {
         this.width = width;
         this.swing = swing;
-        AddChild(new BarricadeArms(door, count => BarricadeArmRules.CrossBoards(width, count), false, (int)width));
+        AddChild(new BarricadeArms(door, count => BarricadeArmRules.CrossBoards(width, count), false, (int)width, false, new Rect2(0f, -DoorHeight, width, DoorHeight - 1f)));
     }
 
     public override void _Draw()

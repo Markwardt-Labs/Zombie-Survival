@@ -134,6 +134,12 @@ public partial class GameWorld
         if (trap.Kind == TrapKind.Tripwire)
         {
             trap.Timer = TrapRules.TripwireRearm;
+            trap.Rattles++;
+            if (HasPeers)
+            {
+                Rpc(nameof(RpcTrapRattled), trap.Id);
+            }
+
             BroadcastSound("clatter", trap.Zone, trap.Position);
             return;
         }
@@ -303,6 +309,15 @@ public partial class GameWorld
         if (built && traps.Find(id) is { } trap)
         {
             trap.Sprung = true;
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcTrapRattled(int id)
+    {
+        if (built && traps.Find(id) is { } trap)
+        {
+            trap.Rattles++;
         }
     }
 

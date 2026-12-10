@@ -16,7 +16,8 @@ public static class ContractSites
         foreach (ZoneInfo zone in city.Zones.Where(z => z.Kind == ZoneKind.Street))
         {
             SeededRandom random = SeededRandom.From(city.Seed, 971, zone.Id);
-            List<(float X, float Radius)> keepClear = zone.Gates.Where(g => g.Side.IsHorizontalEdge).Select(g => (g.Position, Clearance.Gate)).ToList();
+            // A back ladder stands at the near edge, far from where a job spot lies, so it takes no ground from the jobs.
+            List<(float X, float Radius)> keepClear = zone.Gates.Where(g => g.Side.IsHorizontalEdge && g.Kind != GateKind.BackLadder).Select(g => (g.Position, Clearance.Gate)).ToList();
             keepClear.AddRange(city.Buildings.Where(b => b.Street == zone.Id).Select(b => (b.DoorX, Clearance.Door)));
             keepClear.AddRange(city.Rubble.Where(r => r.Zone == zone.Id).Select(r => (r.X, Clearance.Rubble)));
             keepClear.AddRange(encounters.Where(e => e.Zone == zone.Id).Select(e => (e.Anchor.X, Clearance.Encounter)));

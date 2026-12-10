@@ -18,6 +18,11 @@ public static class FigureLift
 
     private static Color wetShade = Colors.White;
 
+    private static Color scene = Colors.White;
+
+    // The flashlights shining now, by owner: where, how far they reach and how bright.
+    private static readonly Dictionary<ulong, (Vector2 At, float Radius, float Energy)> beams = [];
+
     /// <summary>Returns the multiplier of a figure under a scene ambient: white in daylight, and at night enough to bring the figure up by a faint cool rim of light.</summary>
     public static Color For(Color ambient, bool indoors)
     {
@@ -34,9 +39,41 @@ public static class FigureLift
     /// <summary>Sets the lift figures use, from the scene ambient.</summary>
     public static void Update(Color ambient, bool indoors)
     {
+        scene = ambient;
         lift = For(ambient, indoors);
         Current = lift * wetShade;
     }
+
+    /// <summary>Returns the lift left to a figure that a lamp of its own already lights. The lift multiplies what the figure receives, so with light added to the ambient it is brought down by the share the ambient has in the whole, and the figure is not burned white.</summary>
+    public static Color Under(Color lift, Color ambient, float light)
+    {
+        if (light <= 0f)
+        {
+            return lift;
+        }
+
+        return new Color(Share(lift.R, ambient.R, light), Share(lift.G, ambient.G, light), Share(lift.B, ambient.B, light));
+    }
+
+    /// <summary>Returns the lift of a figure standing at a point, which the flashlights shining there take most of away.</summary>
+    public static Color At(Vector2 point)
+    {
+        float light = 0f;
+        foreach ((Vector2 at, float radius, float energy) in beams.Values)
+        {
+            light += energy * LightTextures.AuraLevel(at.DistanceTo(point) / radius);
+        }
+
+        return light > 0f ? Under(lift, scene, light) * wetShade : Current;
+    }
+
+    /// <summary>Tells the lift where a flashlight is shining.</summary>
+    public static void SetBeam(ulong owner, Vector2 at, float radius, float energy)
+        => beams[owner] = (at, radius, energy);
+
+    /// <summary>Forgets a flashlight that went dark.</summary>
+    public static void RemoveBeam(ulong owner)
+        => beams.Remove(owner);
 
     /// <summary>Sets how wet the street is, so figures in the rain darken a little and dry out with the ground.</summary>
     public static void SetWet(float wetness, float daylight)
@@ -51,7 +88,12 @@ public static class FigureLift
         lift = Colors.White;
         wetShade = Colors.White;
         Current = Colors.White;
+        scene = Colors.White;
+        beams.Clear();
     }
+
+    private static float Share(float lift, float ambient, float light)
+        => 1f + ((lift - 1f) * Math.Max(0.04f, ambient) / (Math.Max(0.04f, ambient) + light));
 
     private static float Channel(float ambient, float add, float night)
         => Math.Clamp((ambient + (add * night)) / Math.Max(0.04f, ambient), 1f, MostLift);

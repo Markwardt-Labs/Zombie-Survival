@@ -24,6 +24,8 @@ public partial class GameWorld
 
     private FishingRig? fishingRig;
 
+    private readonly Dictionary<int, FishingRig> peerRigs = [];
+
     /// <summary>Gets what has changed at the foraging places: plants picked, wrecks stripped, water in the barrels and the snares out.</summary>
     public ForageState Forage { get; } = new();
 
@@ -142,6 +144,49 @@ public partial class GameWorld
         PlayOwn("splash", 0.8f);
         GrantXp(SkillKind.Scavenging, 6);
         SendForage("fish", site.Id, Vector2.Zero);
+    }
+
+    /// <summary>Gets how many other players' fishing lines lie in the water of the shown zone, for tests and automated runs.</summary>
+    public int PeerFishingLines => peerRigs.Count;
+
+    // The others see a fisher's line too: a player of this zone who holds out a rod beside a pond has a bobber on the water in front of them.
+    private void TendPeerRigs()
+    {
+        List<int> fishing = [];
+        foreach (PlayerActor player in Players.Values)
+        {
+            if (player.IsLocal || player.Zone != Local.Zone || player.Dead || player.WorkTool != CrewTool.Rod)
+            {
+                continue;
+            }
+
+            ForageSite? pond = SitesIn(player.Zone).FirstOrDefault(s => s.Kind == ForageKind.Pond && NearSite(s, player));
+            if (pond == null)
+            {
+                continue;
+            }
+
+            fishing.Add(player.PeerId);
+            if (!peerRigs.TryGetValue(player.PeerId, out FishingRig? rig) || !GodotObject.IsInstanceValid(rig))
+            {
+                float x = Math.Clamp(player.Position.X + (player.FacingRight ? 30f : -30f), pond.Position.X - 30f, pond.Position.X + 30f);
+                rig = new FishingRig(new Vector2(x, pond.Position.Y - 8f)) { Name = $"FishingRig{player.PeerId}" };
+                peerRigs[player.PeerId] = rig;
+                EntityParent(player.Zone).AddChild(rig);
+            }
+
+            rig.RodTip = player.RodTip;
+        }
+
+        foreach (int peer in peerRigs.Keys.Except(fishing).ToList())
+        {
+            if (GodotObject.IsInstanceValid(peerRigs[peer]))
+            {
+                peerRigs[peer].QueueFree();
+            }
+
+            peerRigs.Remove(peer);
+        }
     }
 
     private void FinishPlant(ForageSite site)
@@ -347,6 +392,7 @@ public partial class GameWorld
             fishingRig.RodTip = Local.RodTip;
         }
 
+        TendPeerRigs();
         TendForageHands();
         forageTimer -= dt;
         if (forageTimer > 0f && forageZone == Local.Zone && !forageDirty)

@@ -61,6 +61,14 @@ public sealed partial class ZoneView : Node2D
         return sprite;
     }
 
+    // A flat thing casts no shadow and never hides feet, however the depth sort would place it.
+    private Sprite2D AddDecal(Texture2D texture, Vector2 foot, bool flip, Node2D? parent = null)
+    {
+        Sprite2D sprite = AddSprite(texture, foot, flip, parent);
+        sprite.GetParent<Node2D>().ZIndex = -1;
+        return sprite;
+    }
+
     private GateVisual AddGateVisual(GateInfo gate, GateStyle style, Vector2 foot, Rect2 hole, Vector2 spriteOffset, bool flip = false, Node2D? parent = null)
     {
         GateVisual visual = new(style, world.Door(gate.DoorId), hole, spriteOffset, flip) { Position = foot };

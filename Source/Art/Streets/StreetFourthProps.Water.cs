@@ -148,8 +148,47 @@ internal static partial class StreetFourthProps
             }
         }
 
+        // Roof gear, the line's number board, rivets along the sill and grime run down from the gutters.
+        StreetPaint.Slab(c, 30, 1, 28, 3, StreetPalette.IronDark);
+        StreetPaint.Slab(c, w - 62, 1, 22, 3, StreetPalette.IronDark);
+        c.Rect(w - 34, 4, 22, 6, StreetPalette.Soot);
+        for (int i = 0; i < 4; i++)
+        {
+            c.Rect(w - 32 + (i * 5), 5, 3, 4, i == s % 4 ? stripe.Light : StreetPalette.Hex(0x6a6458));
+        }
+
+        for (int x = 7; x < w - 6; x += 9)
+        {
+            c.Set(x, gy - 12, steel.Glint);
+        }
+
+        for (int i = 0; i < 16; i++)
+        {
+            c.Rect(r.RandiRange(5, w - 8), 8, 1, r.RandiRange(3, 14), new Color(0.12f, 0.1f, 0.08f, 0.35f));
+        }
+
+        // Hand straps hang behind the glass and a dragged hand has left its print.
+        for (int i = 0; i < 4; i += 2)
+        {
+            for (int x = 15 + (i * 36); x < 34 + (i * 36); x += 6)
+            {
+                c.Rect(x, 12, 1, 4, steel.Dark);
+                c.Rect(x - 1, 16, 3, 2, steel.Mid);
+            }
+        }
+
+        int hand = 14 + (72 * (s % 2));
+        c.Rect(hand, 20, 3, 3, StreetPalette.Blood);
+        for (int i = 0; i < 4; i++)
+        {
+            c.Rect(hand + i - 1 + (i / 2), 17 + (i % 3 == 0 ? 1 : 0), 1, 3, StreetPalette.Blood);
+        }
+
+        c.Line(hand + 1, 23, hand + 4, 27, StreetPalette.Blood.WithAlpha(0.7f), 2);
         Tag(c, 8, 32, 30, tagPaints[s % tagPaints.Length], r);
         Tag(c, 100, 31, 34, tagPaints[(s + 2) % tagPaints.Length], r);
+        StreetPaint.Slab(c, 0, gy - 13, 4, 6, StreetPalette.Iron);
+        StreetPaint.Slab(c, w - 4, gy - 13, 4, 6, StreetPalette.Iron);
         foreach (int x in new[] { 18, w - 42 })
         {
             StreetPaint.Slab(c, x - 4, gy - 10, 28, 8, StreetPalette.IronDark);

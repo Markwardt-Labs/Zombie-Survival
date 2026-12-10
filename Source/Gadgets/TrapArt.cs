@@ -41,13 +41,30 @@ public static class TrapArt
                     FireJar(canvas, sprung);
                     break;
                 default:
-                    Wire(canvas);
+                    Wire(canvas, 0);
                     break;
             }
 
             canvas.Outline(StreetPalette.OutlineWarm);
             texture = canvas.ToTexture();
             cache[(kind, sprung)] = texture;
+        }
+
+        return texture;
+    }
+
+    private static readonly Dictionary<bool, Texture2D> rattleCache = [];
+
+    /// <summary>Returns the sprite of a tripwire whose cans were struck, swung to one side.</summary>
+    public static Texture2D Rattle(bool left)
+    {
+        if (!rattleCache.TryGetValue(left, out Texture2D? texture))
+        {
+            PixelCanvas canvas = new(Width, Height);
+            Wire(canvas, left ? -2 : 2);
+            canvas.Outline(StreetPalette.OutlineWarm);
+            texture = canvas.ToTexture();
+            rattleCache[left] = texture;
         }
 
         return texture;
@@ -178,17 +195,28 @@ public static class TrapArt
         c.Set(10, 5, red.Glint);
     }
 
-    private static void Wire(PixelCanvas c)
+    private static void Wire(PixelCanvas c, int swing)
     {
         StreetRamp tin = StreetRamp.Hex(0xa8aab4);
         c.Rect(2, 3, 2, 10, StreetPalette.Wood.Mid);
         c.Rect(24, 3, 2, 10, StreetPalette.Wood.Mid);
         c.Set(2, 3, StreetPalette.Wood.Light);
         c.Set(24, 3, StreetPalette.Wood.Light);
-        c.Line(4, 5, 24, 5, StreetPalette.Steel.Light);
+        // A struck wire bows, and the cans swing out on their strings.
+        if (swing == 0)
+        {
+            c.Line(4, 5, 24, 5, StreetPalette.Steel.Light);
+        }
+        else
+        {
+            c.Line(4, 5, 14, 4, StreetPalette.Steel.Glint);
+            c.Line(14, 4, 24, 5, StreetPalette.Steel.Glint);
+        }
+
         for (int i = 0; i < 3; i++)
         {
-            int x = 7 + (i * 6);
+            int x = 7 + (i * 6) + (i == 1 ? -swing : swing);
+            c.Line(7 + (i * 6) + 1, 5, x + 1, 6, StreetPalette.Steel.Dark);
             c.Rect(x + 1, 6, 1, 1, StreetPalette.Steel.Dark);
             c.Rect(x, 7, 4, 5, tin.Mid);
             c.Rect(x, 7, 1, 5, tin.Light);

@@ -219,6 +219,7 @@ public sealed partial class ZoneView
 
         chunk.Ground.QueueFree();
         chunk.Items.QueueFree();
+        chunk.Wall?.QueueFree();
         chunks.Remove(index);
     }
 
@@ -290,7 +291,10 @@ public sealed partial class ZoneView
         foreach ((StreetProp prop, int propIndex) in Zone.StreetProps.Select((p, i) => (p, i)).Where(t => Inside(t.p.Position.X)))
         {
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
-            Sprite2D propSprite = AddShadowed(ArtLibrary.StreetPropIn(prop.Id, prop.Seed, Zone.District), prop.Position, def.FootWidth, prop.Flip, items);
+            Texture2D propTexture = ArtLibrary.StreetPropIn(prop.Id, prop.Seed, Zone.District);
+            Sprite2D propSprite = StreetPropCatalog.IsDecal(prop.Id)
+                ? AddDecal(propTexture, prop.Position, prop.Flip, items)
+                : AddShadowed(propTexture, prop.Position, def.FootWidth, prop.Flip, items);
             RegisterStreetContainer(propIndex, prop, propSprite, chunk);
             if (SocialVisualRules.CueOf(prop.Id) == HideCue.Vehicle)
             {
@@ -444,6 +448,8 @@ public sealed partial class ZoneView
         public required DrawLayer Ground { get; init; }
 
         public required Node2D Items { get; init; }
+
+        public DrawLayer? Wall { get; init; }
 
         public List<FireLight> Fires { get; } = [];
 

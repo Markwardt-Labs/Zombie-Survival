@@ -556,6 +556,7 @@ internal static partial class StreetSixthProps
             c.Rect(6 + inset, y - 5, 12 - (inset * 2), 6, i % 2 == 0 ? StreetPalette.Hex(0xb8483a) : StreetPalette.Hex(0xd8d4c4));
         }
 
+        c.Rect(9, 33, 6, 3, StreetPalette.Hex(0xd8d4c4));
         c.Rect(9, 36, 6, 1, StreetPalette.Hex(0x8a8678));
         StreetPaint.Slab(c, 5, 30, 14, 3, StreetPalette.IronDark);
         c.Rect(7, 18, 10, 12, StreetPalette.Glass.Dark);

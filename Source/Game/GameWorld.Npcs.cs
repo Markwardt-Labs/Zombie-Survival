@@ -48,7 +48,18 @@ public partial class GameWorld : INpcWorld
             return npcBodies.TryGetValue(key, out NpcBody? body) && (body.Engaged || body.Dead) ? body : null;
         }
 
-        return npcPuppets.GetValueOrDefault(key);
+        return npcPuppets.GetValueOrDefault(key) is { } puppet && (puppet.Engaged || puppet.Dead) ? puppet : null;
+    }
+
+    /// <summary>Returns the share of health a person has left, one for somebody unhurt or unknown, so their figure can show their wounds even when they are calm again.</summary>
+    public float NpcHealthOf(int key)
+    {
+        if (IsHost)
+        {
+            return npcBodies.TryGetValue(key, out NpcBody? body) ? body.HealthFraction : 1f;
+        }
+
+        return npcPuppets.GetValueOrDefault(key)?.HealthFraction ?? 1f;
     }
 
     /// <summary>Returns whether a person is dead, so they cannot be talked to and their figure only lies there.</summary>
@@ -361,7 +372,8 @@ public partial class GameWorld : INpcWorld
 
     private byte[] EncodeNpcs()
     {
-        List<NpcBody> shown = npcBodies.Values.Where(b => b.Engaged || b.Dead).Take(byte.MaxValue).ToList();
+        // The calm but hurt go along too, so their wounds show on every machine.
+        List<NpcBody> shown = npcBodies.Values.Where(b => b.Engaged || b.Dead || WoundArt.Stage(b.HealthFraction) > 0).OrderByDescending(b => b.Engaged || b.Dead).Take(byte.MaxValue).ToList();
         using MemoryStream stream = new();
         using BinaryWriter writer = new(stream);
         writer.Write((byte)shown.Count);
@@ -376,6 +388,7 @@ public partial class GameWorld : INpcWorld
             writer.Write(body.Serial);
             writer.Write((byte)Math.Clamp((int)(body.HealthFraction * 255f), 0, 255));
             writer.Write(body.Dead);
+            writer.Write(body.Engaged);
         }
 
         return stream.ToArray();
@@ -398,10 +411,9 @@ public partial class GameWorld : INpcWorld
                 FacingRight = reader.ReadBoolean(),
                 Serial = reader.ReadByte(),
                 HealthFraction = reader.ReadByte() / 255f,
-                Dead = false,
-                Engaged = true,
             };
             state.Dead = reader.ReadBoolean();
+            state.Engaged = reader.ReadBoolean();
             next[state.Key] = state;
         }
 

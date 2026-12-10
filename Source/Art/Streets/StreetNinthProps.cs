@@ -174,17 +174,19 @@ internal static class StreetNinthProps
     public static void TriageSign(PixelCanvas c, RandomNumberGenerator r, int s)
     {
         int gy = Ground(c);
-        c.Line(5, gy, 17, gy - 54, StreetPalette.Iron.Mid, 2);
-        c.Line(29, gy, 17, gy - 54, StreetPalette.Iron.Mid, 2);
+        c.Line(5, gy, 17, gy - 52, StreetPalette.Iron.Mid, 2);
+        c.Line(29, gy, 17, gy - 52, StreetPalette.Iron.Mid, 2);
         Color[] tags = [StreetPalette.Hex(0xc03a34), StreetPalette.Hex(0xd8b21c), StreetPalette.Hex(0x3a9a4a), StreetPalette.Hex(0x20202a)];
         for (int i = 0; i < 4; i++)
         {
             int w = 22 - (i * 2);
-            c.Rect(17 - (w / 2), gy - 52 + (i * 9), w, 8, tags[(i + s) % 4]);
-            c.Rect(17 - (w / 2), gy - 52 + (i * 9), w, 1, tags[(i + s) % 4].Lightened(0.25f));
+            c.Rect(17 - (w / 2), gy - 47 + (i * 9), w, 8, tags[(i + s) % 4]);
+            c.Rect(17 - (w / 2), gy - 47 + (i * 9), w, 1, tags[(i + s) % 4].Lightened(0.25f));
         }
 
-        PixelText.DrawCentered(c, "TRIAGE", 17, gy - 59, StreetPalette.Hex(0xe8e8e0));
+        // The word has a board of its own over the tags.
+        StreetPaint.Slab(c, 3, gy - 58, 28, 9, StreetPalette.IronDark);
+        PixelText.DrawCentered(c, "TRIAGE", 17, gy - 56, StreetPalette.Hex(0xe8e8e0));
         Outline(c);
     }
 
@@ -346,11 +348,11 @@ internal static class StreetNinthProps
         Post(c, 28, gy - 48, gy, 4, StreetPalette.IronDark);
         StreetPaint.Slab(c, 2, gy - 52, 34, 24, StreetRamp.Hex(0x3a4a30));
         c.Rect(4, gy - 50, 30, 1, StreetPalette.Hex(0xd8c850));
-        PixelText.DrawCentered(c, s % 2 == 0 ? "BLDG" : "UNIT", 19, gy - 46, StreetPalette.Hex(0xe8e8d0));
-        PixelText.DrawCentered(c, (2 + (s % 7)).ToString(System.Globalization.CultureInfo.InvariantCulture) + "A", 19, gy - 38, StreetPalette.Hex(0xd8c850), 2);
-        c.Line(8, gy - 30, 14, gy - 30, StreetPalette.Hex(0xe8e8d0), 1);
-        c.Line(11, gy - 32, 14, gy - 30, StreetPalette.Hex(0xe8e8d0), 1);
-        c.Line(11, gy - 28, 14, gy - 30, StreetPalette.Hex(0xe8e8d0), 1);
+        PixelText.DrawCentered(c, s % 2 == 0 ? "BLDG" : "UNIT", 19, gy - 47, StreetPalette.Hex(0xe8e8d0));
+        PixelText.DrawCentered(c, (2 + (s % 7)).ToString(System.Globalization.CultureInfo.InvariantCulture) + "A", 23, gy - 40, StreetPalette.Hex(0xd8c850), 2);
+        c.Line(5, gy - 35, 11, gy - 35, StreetPalette.Hex(0xe8e8d0), 1);
+        c.Line(9, gy - 37, 11, gy - 35, StreetPalette.Hex(0xe8e8d0), 1);
+        c.Line(9, gy - 33, 11, gy - 35, StreetPalette.Hex(0xe8e8d0), 1);
         Outline(c);
     }
 
@@ -439,8 +441,11 @@ internal static class StreetNinthProps
         StreetRamp metal = StreetRamp.Hex(s % 2 == 0 ? 0x7a8a6a : 0x8a6a4a);
         foreach (int x in new[] { 4, 38 })
         {
-            StreetPaint.Slab(c, x, gy - 24, 4, 24, StreetPalette.IronDark);
+            // The legs run up behind the funnel, which they carry.
+            StreetPaint.Slab(c, x, gy - 40, 4, 40, StreetPalette.IronDark);
         }
+
+        c.Rect(8, gy - 16, 30, 2, StreetPalette.IronDark.Mid);
 
         c.Polygon([new(0, gy - 52), new(44, gy - 52), new(32, gy - 24), new(12, gy - 24)], metal.Mid);
         c.Line(0, gy - 52, 12, gy - 24, metal.Light, 1);
@@ -692,13 +697,15 @@ internal static class StreetNinthProps
         int gy = Ground(c);
         string[] words = ["SALE", "VOTE", "LOST", "HELP", "LOST"];
         Color[] faces = [StreetPalette.Hex(0xd8b21c), StreetPalette.Hex(0x3a6ab8), StreetPalette.Hex(0xe8e8e0), StreetPalette.Hex(0xc03a34)];
-        for (int i = 0; i < 3; i++)
+        // Two low boards with a tall one between them, each wide enough for a word of four letters.
+        (int X, int Height)[] places = [(1, 9), (13, 20), (26, 9 + (s % 2))];
+        for (int i = 0; i < places.Length; i++)
         {
-            int x = 3 + (i * 14);
-            int h = 14 + ((i + s) % 3 * 3);
-            c.Line(x + 5, gy, x + 5, gy - h, StreetPalette.Iron.Mid, 1);
-            StreetPaint.Slab(c, x, gy - h - 8, 12, 9, StreetRamp.Of(faces[(i + s) % 4]));
-            PixelText.Draw(c, words[(i + s) % 5][..3], x + 1, gy - h - 6, StreetPalette.Soot);
+            (int x, int h) = places[i];
+            Color face = faces[(i + s) % faces.Length];
+            c.Line(x + 8, gy, x + 8, gy - h, StreetPalette.Iron.Mid, 1);
+            StreetPaint.Slab(c, x, gy - h - 8, 17, 9, StreetRamp.Of(face));
+            PixelText.Draw(c, words[(i + s) % words.Length], x + 1, gy - h - 6, face.Luminance > 0.4f ? StreetPalette.Soot : StreetPalette.Hex(0xf4f0dc));
         }
 
         Outline(c);

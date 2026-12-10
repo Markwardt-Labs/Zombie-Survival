@@ -142,7 +142,8 @@ public static class EncounterPlanner
             return;
         }
 
-        List<(float X, float Radius)> keepClear = zone.Gates.Where(g => g.Side.IsHorizontalEdge).Select(g => (g.Position, EncounterSite.GateClearance)).ToList();
+        // Back ladders are hung after the plan is made, at the near edge where no piece stands, so a second planning must not see them.
+        List<(float X, float Radius)> keepClear = zone.Gates.Where(g => g.Side.IsHorizontalEdge && g.Kind != GateKind.BackLadder).Select(g => (g.Position, EncounterSite.GateClearance)).ToList();
         keepClear.AddRange(city.Buildings.Where(b => b.Street == zone.Id).Select(b => (b.DoorX, EncounterSite.DoorClearance)));
         keepClear.AddRange(city.Rubble.Where(r => r.Zone == zone.Id).Select(r => (r.X, EncounterSite.RubbleClearance)));
         Lazy<NavGrid> baseGrid = new(() => new NavGrid(zone));

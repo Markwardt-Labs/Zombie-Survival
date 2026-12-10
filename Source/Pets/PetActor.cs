@@ -167,7 +167,7 @@ public sealed partial class PetActor : Node2D, ISightHideable
         Modulate = new Color(1f, 1f, 1f, fade);
         Visible = fade > 0.01f && !sightHidden;
         ZIndex = world.ActorLayer(Zone, Position);
-        body.SelfModulate = FigureLift.Current;
+        body.SelfModulate = FigureLift.At(GlobalPosition);
         label.Show(world.PetLabelId == Id && Visible);
     }
 

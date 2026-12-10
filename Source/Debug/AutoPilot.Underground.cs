@@ -79,7 +79,7 @@ public partial class AutoPilot
     {
         world.Hud.Visible = false;
         world.Lighting.DebugFreezeClock = true;
-        world.Lighting.Cycle.Set(12f);
+        world.Lighting.Cycle.Set(float.Parse(arguments.GetValueOrDefault("hour", "12"), System.Globalization.CultureInfo.InvariantCulture));
         CityMap city = world.City;
         HashSet<string> seen = [];
         int shots = 0;

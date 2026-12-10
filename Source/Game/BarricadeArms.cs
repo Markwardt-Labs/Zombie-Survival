@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>Drawn over the planks of a barricaded door: grey arms reaching out between the boards while the dead press at the door (<see cref="BarricadeArmRules"/>), swaying a little, and cracks, splinters and hanging boards as the door loses health. Both come from the state of the door that every machine already has.</summary>
+/// <summary>Drawn over a door: on planks, grey arms reaching out between the boards while the dead press at the door (<see cref="BarricadeArmRules"/>), swaying a little, and cracks, splinters and hanging boards as the door loses health; on a bare shut door, splits, splinters and at last a punched hole in the leaf. All of it comes from the state of the door that every machine already has.</summary>
 public sealed partial class BarricadeArms : Node2D
 {
     private static readonly Color skin = new(0.5f, 0.58f, 0.46f);
@@ -25,15 +25,20 @@ public sealed partial class BarricadeArms : Node2D
 
     private readonly int seed;
 
+    private readonly Rect2 leaf;
+
+    private bool drawnOpen;
+
     private int stage;
 
     private int drawnBarricade = -1;
 
     private bool reaching;
 
-    /// <summary>Creates the overlay of a door: how its boards lie for a number of barricades, whether it is seen edge on (arms reach sideways), a seed for the look of the arms and whether they reach up instead of down (a door in the paving, with the dead standing above it on screen).</summary>
-    public BarricadeArms(DoorState door, Func<int, List<(Vector2 From, Vector2 To)>> boards, bool sideOn, int seed, bool upward = false)
+    /// <summary>Creates the overlay of a door: how its boards lie for a number of barricades, whether it is seen edge on (arms reach sideways), a seed for the look of the arms, whether they reach up instead of down (a door in the paving, with the dead standing above it on screen) and the leaf that splits when a bare door is bashed (none for a gate that shows its damage itself).</summary>
+    public BarricadeArms(DoorState door, Func<int, List<(Vector2 From, Vector2 To)>> boards, bool sideOn, int seed, bool upward = false, Rect2 leaf = default)
     {
+        this.leaf = leaf;
         this.door = door;
         this.boards = boards;
         this.sideOn = sideOn;
@@ -56,9 +61,10 @@ public sealed partial class BarricadeArms : Node2D
     {
         double now = Time.GetTicksMsec() / 1000.0;
         bool should = BarricadeArmRules.Reaching(door.Barricade, door.Broken, now, door.PressedAt);
-        int wanted = door.Barricade > 0 && !door.Broken ? BarricadeArmRules.DamageStage(door.Health, door.MaxHealth) : 0;
-        if (should || should != reaching || wanted != stage || door.Barricade != drawnBarricade)
+        int wanted = !door.Broken && (door.Barricade > 0 || leaf.HasArea()) ? BarricadeArmRules.DamageStage(door.Health, door.MaxHealth) : 0;
+        if (should || should != reaching || wanted != stage || door.Barricade != drawnBarricade || door.Open != drawnOpen)
         {
+            drawnOpen = door.Open;
             reaching = should;
             stage = wanted;
             drawnBarricade = door.Barricade;
@@ -68,8 +74,18 @@ public sealed partial class BarricadeArms : Node2D
 
     public override void _Draw()
     {
-        if (door.Barricade <= 0 || door.Broken || door.Open)
+        if (door.Broken || door.Open)
         {
+            return;
+        }
+
+        if (door.Barricade <= 0)
+        {
+            if (stage > 0 && leaf.HasArea())
+            {
+                DrawBare();
+            }
+
             return;
         }
 
@@ -117,6 +133,34 @@ public sealed partial class BarricadeArms : Node2D
                 DrawLine(mid + new Vector2(-3f, 3f), mid + new Vector2(-6f, 7f), splinter, 2f);
                 DrawLine(mid + new Vector2(3f, -3f), mid + new Vector2(6f, -7f), splinter, 2f);
             }
+        }
+    }
+
+    // Splits run down the leaf, then pale wood shows where it splinters, and near the end a hole is punched through it.
+    private void DrawBare()
+    {
+        int splits = BarricadeArmRules.Splits(stage);
+        for (int i = 0; i < splits; i++)
+        {
+            Vector2[] split = BarricadeArmRules.Split(leaf, seed, i);
+            DrawPolyline(split, outline, leaf.Size.X > 12f ? 2f : 1f);
+            if (stage >= 2)
+            {
+                DrawLine(split[1] + new Vector2(1f, 0f), split[2] + new Vector2(1f, 0f), splinter, 1f);
+                DrawLine(split[1], split[1] + new Vector2(i % 2 == 0 ? 3f : -3f, -3f), splinter, 1f);
+            }
+        }
+
+        if (stage >= 3)
+        {
+            Rect2 hole = BarricadeArmRules.Hole(leaf, seed);
+            Vector2 at = hole.GetCenter();
+            Vector2 half = hole.Size / 2f;
+            Vector2[] ragged = [at + new Vector2(-half.X, 0f), at + new Vector2(-half.X * 0.3f, -half.Y * 0.6f), at + new Vector2(half.X * 0.2f, -half.Y), at + new Vector2(half.X * 0.6f, -half.Y * 0.3f), at + new Vector2(half.X, half.Y * 0.2f), at + new Vector2(half.X * 0.2f, half.Y * 0.5f), at + new Vector2(0f, half.Y), at + new Vector2(-half.X * 0.5f, half.Y * 0.4f)];
+            DrawColoredPolygon(ragged, gap);
+            DrawPolyline([.. ragged, ragged[0]], splinter, 1f);
+            DrawLine(ragged[2], ragged[2] + new Vector2(2f, -4f), splinter, 1f);
+            DrawLine(ragged[6], ragged[6] + new Vector2(-2f, 4f), splinter, 1f);
         }
     }
 

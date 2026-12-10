@@ -137,36 +137,76 @@ internal static class StreetUndergroundProps
     public static void RefugeeTents(PixelCanvas c, RandomNumberGenerator r, int s)
     {
         int gy = Ground(c);
-        Color a = tarps[s % tarps.Length];
-        Color b = tarps[(s + 1) % tarps.Length];
-        Tent(c, 1, gy, 36, 30, a, r);
-        Tent(c, 38, gy, 38, 38, b, r);
-        // A boot, a pot and a rolled blanket in front, and a stick that props the second tent up.
-        c.Rect(32, gy - 4, 5, 4, StreetPalette.Soot);
-        c.Rect(60, gy - 5, 8, 5, StreetPalette.Steel.Dark);
-        c.Rect(60, gy - 6, 8, 1, StreetPalette.Steel.Light);
-        c.Ellipse(70, gy - 4, 6, 4, cloth[s % cloth.Length]);
-        c.Rect(40, gy - 30, 1, 30, StreetPalette.WoodDark.Mid);
+        StreetRamp a = StreetRamp.Of(tarps[s % tarps.Length]);
+        StreetRamp b = StreetRamp.Of(tarps[(s + 1) % tarps.Length]);
+
+        // Guy lines pegged out between and beside the tents.
+        Color rope = StreetPalette.Hex(0xb0a890);
+        c.Line(6, gy - 18, 2, gy, rope);
+        c.Line(70, gy - 24, c.Width - 3, gy, rope);
+        RidgeTent(c, 3, gy, 34, 27, a, r);
+        DomeTent(c, 36, gy, 40, 34, b, r);
+
+        // A pot over a dead cooking tin, a boot and a rolled mat in front.
+        c.Rect(31, gy - 4, 6, 4, StreetPalette.Soot);
+        StreetPaint.Disc(c, 30, gy - 9, 8, 6, StreetPalette.Steel);
+        c.Rect(30, gy - 9, 8, 1, StreetPalette.Steel.Light);
+        c.Rect(33, gy - 11, 2, 2, StreetPalette.IronDark.Mid);
+        c.Rect(70, gy - 3, 6, 3, StreetPalette.Soot);
+        c.Rect(73, gy - 6, 3, 3, StreetPalette.Soot);
+        StreetPaint.HCyl(c, 4, gy - 3, 12, 4, StreetRamp.Of(cloth[s % cloth.Length]));
         c.Outline(StreetPalette.Outline);
     }
 
-    private static void Tent(PixelCanvas c, int x, int gy, int w, int h, Color tarp, RandomNumberGenerator r)
+    // A ridge tent seen three quarters: the lit gable end with its door flap rolled back, and the long side running away to the right.
+    private static void RidgeTent(PixelCanvas c, int x, int gy, int w, int h, StreetRamp tarp, RandomNumberGenerator r)
     {
-        StreetRamp ramp = StreetRamp.Of(tarp);
-        int mid = x + (w / 2);
-        c.Polygon([new(x, gy), new(mid - 1, gy - h), new(mid + 2, gy - h), new(x + w - 1, gy)], ramp.Mid);
-        c.Polygon([new(mid + 2, gy - h), new(x + w - 1, gy), new(mid + 4, gy)], ramp.Dark);
-        c.Line(x, gy, mid - 1, gy - h, ramp.Light);
-        c.Line(mid, gy - h, mid + 3, gy, ramp.Deep);
-        c.Polygon([new(mid - 5, gy), new(mid + 1, gy - (h / 2)), new(mid + 6, gy)], StreetPalette.Hex(0x14121a));
-        for (int i = 0; i < 3; i++)
+        int gable = w * 3 / 5;
+        int peak = x + (gable / 2);
+        c.Polygon([new(peak, gy - h), new(x + w - 7, gy - h + 3), new(x + w, gy - 1), new(x + gable, gy)], tarp.Dark);
+        c.Polygon([new(x, gy), new(peak - 1, gy - h), new(peak + 1, gy - h), new(x + gable, gy)], tarp.Mid);
+        c.Line(x, gy - 1, peak - 1, gy - h, tarp.Light);
+        c.Line(peak, gy - h, x + w - 7, gy - h + 3, tarp.Glint);
+        c.Line(peak + 1, gy - h, x + gable, gy, tarp.Deep);
+
+        // Seams sag along the long side.
+        c.Line(peak + 5, gy - h + 8, x + gable + 3, gy - 2, tarp.Deep);
+        c.Line(peak + 12, gy - h + 10, x + w - 5, gy - 2, tarp.Deep);
+        c.Polygon([new(peak - 6, gy), new(peak, gy - (h * 2 / 3)), new(peak + 7, gy)], StreetPalette.Hex(0x14121a));
+        c.Polygon([new(peak, gy - (h * 2 / 3)), new(peak + 7, gy), new(peak + 10, gy - 6), new(peak + 3, gy - (h / 2))], tarp.Light);
+        c.Line(peak + 5, gy - 9, peak + 9, gy - 8, tarp.Deep);
+        c.Rect(x + gable + 6 + r.RandiRange(0, 3), gy - 11, 6, 5, tarp.Mid);
+        c.Frame(x + gable + 6, gy - 12, 8, 7, tarp.Deep);
+        c.Rect(x + 1, gy - 1, w - 2, 1, tarp.Deep);
+    }
+
+    // A dome tent with its crossed poles, a mesh window and a zipped door half open.
+    private static void DomeTent(PixelCanvas c, int x, int gy, int w, int h, StreetRamp tarp, RandomNumberGenerator r)
+    {
+        float rx = w / 2f;
+        for (int col = 0; col < w; col++)
         {
-            int px = x + 5 + (i * (w / 4));
-            c.Rect(px, gy - 3 - r.RandiRange(0, 3), 2, 3, StreetPalette.Soot.WithAlpha(0.5f));
+            float nx = (col + 0.5f - rx) / rx;
+            int top = gy - (int)(h * MathF.Pow(MathF.Max(0f, 1f - (nx * nx)), 0.62f));
+            Color tone = nx < -0.55f ? tarp.Light : nx < 0.35f ? tarp.Mid : tarp.Dark;
+            c.Rect(x + col, top, 1, gy - top, tone);
+            c.Set(x + col, top, tarp.Glint);
         }
 
-        c.Rect(x + 2, gy - 1, w - 4, 1, ramp.Deep);
-        StreetPaint.Blotch(c, mid - 6, gy - (h / 3), 5, 4, ramp.Dark, r, 1f);
+        int mid = x + (w / 2);
+        c.Line(x + 4, gy - 1, mid + 6, gy - h + 3, tarp.Deep);
+        c.Line(x + w - 5, gy - 1, mid - 6, gy - h + 3, tarp.Deep);
+        c.Polygon([new(mid - 8, gy), new(mid - 6, gy - 12), new(mid - 2, gy - 17), new(mid + 4, gy - 17), new(mid + 8, gy - 12), new(mid + 10, gy)], StreetPalette.Hex(0x14121a));
+        c.Polygon([new(mid - 6, gy - 11), new(mid - 2, gy - 16), new(mid - 5, gy)], tarp.Light);
+        c.Line(mid - 2, gy - 16, mid - 5, gy - 1, StreetPalette.Steel.Light);
+
+        // A blanket and a pillow show inside.
+        c.Rect(mid - 2, gy - 6, 11, 5, cloth[r.RandiRange(0, cloth.Length - 1)]);
+        c.Rect(mid + 4, gy - 9, 6, 3, StreetPalette.Hex(0xc8c0ac));
+        c.Rect(x + w - 11, gy - 20, 6, 6, tarp.Deep);
+        c.Rect(x + w - 10, gy - 19, 4, 4, StreetPalette.Hex(0x23222c));
+        c.Rect(x + 2, gy - 1, w - 4, 1, tarp.Deep);
+        StreetPaint.Blotch(c, x + 8, gy - 10, 4, 5, tarp.Dark, r, 1f);
     }
 
     public static void RailHandcar(PixelCanvas c, RandomNumberGenerator r, int s)

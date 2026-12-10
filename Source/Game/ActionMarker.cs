@@ -109,7 +109,7 @@ public sealed partial class ActionMarker : Node2D
         time += dt;
         Vector2 spot = ActionMarkerLayout.Place(anchor, size, view);
         Position = new Vector2(MathF.Round(spot.X), MathF.Round(spot.Y + ActionMarkerLayout.Bob(time)));
-        Modulate = new Color(Boost(ambient.R), Boost(ambient.G), Boost(ambient.B), ActionMarkerLayout.Opacity(shownSeconds));
+        Modulate = ActionMarkerLayout.Counter(ambient) with { A = ActionMarkerLayout.Opacity(shownSeconds) };
     }
 
     public override void _Draw()
@@ -147,9 +147,6 @@ public sealed partial class ActionMarker : Node2D
             DrawLabels(top);
         }
     }
-
-    private static float Boost(float channel)
-        => Math.Clamp(1f / Math.Max(0.25f, channel), 1f, 3f);
 
     private static bool KeyShown(ActionChip chip)
         => chip.Action != null && !chip.Blocked && GameSettings.Current.ShowKeyHints;

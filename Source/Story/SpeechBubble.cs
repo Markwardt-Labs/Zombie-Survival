@@ -55,7 +55,7 @@ public sealed partial class SpeechBubble : Node2D
         float alpha = Math.Min(Math.Min(1f, age / fadeSeconds), Math.Clamp((BarkPlan.BubbleSeconds - age) / fadeSeconds, 0f, 1f));
         // The ambient tint of the scene is undone, so words stay readable at night as the name plates and the action marker do.
         Color ambient = GetTree()?.GetFirstNodeInGroup(LightRig.GroupName) is LightRig rig ? rig.Ambient : Colors.White;
-        Modulate = new Color(Lit(ambient.R), Lit(ambient.G), Lit(ambient.B), alpha);
+        Modulate = ActionMarkerLayout.Counter(ambient) with { A = alpha };
         if (Done)
         {
             QueueFree();
@@ -72,9 +72,6 @@ public sealed partial class SpeechBubble : Node2D
             Position = offset + new Vector2(0, -height - lift);
         }
     }
-
-    private static float Lit(float ambient)
-        => Math.Clamp(1f / Math.Max(0.25f, ambient), 1f, 3f);
 
     public override void _Draw()
     {

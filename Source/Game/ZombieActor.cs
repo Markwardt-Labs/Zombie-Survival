@@ -216,7 +216,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
 
     public bool Targetable => State is not ZombieState.Dead and not ZombieState.Dormant;
 
-    /// <summary>Makes this zombie the marked target of a hunt contract: much tougher and visibly marked, without being the guardian of a source.</summary>
+    /// <summary>Makes this zombie the marked target of a hunt contract: much tougher and wound in chain, without being the guardian of a source.</summary>
     public void MakeHunted(int group)
     {
         MaxHealth = Stats.Health * ElitePlan.HealthFactor(Kind, group) * world.Difficulty.ZombieHealth;
@@ -237,7 +237,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         ShowElite();
     }
 
-    /// <summary>Marks this zombie as an elite on the machines that follow the snapshot. An elite has no sign of its own: it only hits harder and lasts longer.</summary>
+    /// <summary>Marks this zombie as an elite, also on the machines that follow the snapshot. It hits harder, lasts longer and its figure is wound in chain.</summary>
     public void ShowElite()
     {
         Elite = true;

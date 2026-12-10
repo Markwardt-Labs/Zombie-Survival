@@ -22,9 +22,14 @@ public sealed partial class ZoneView
         DrawLayer ground = new(layer => PaintTunnelChunk(layer, x0, x1), -5);
         AddChild(ground);
         MoveChild(ground, 0);
+
+        // The wall pieces go over every ground chunk, so a neighbour painted later never cuts one that reaches across the seam.
+        List<TunnelWallPiece> pieces = [.. WallPieces.Where(p => StreetChunking.IndexOf(p.At.X, Zone.Width) == index)];
+        DrawLayer wall = new(layer => PaintWallPieces(layer, pieces), -4);
+        AddChild(wall);
         Node2D items = new() { YSortEnabled = true };
         Entities.AddChild(items);
-        StreetChunk chunk = new() { Ground = ground, Items = items };
+        StreetChunk chunk = new() { Ground = ground, Items = items, Wall = wall };
         chunks[index] = chunk;
         bool Inside(float x)
             => StreetChunking.IndexOf(x, Zone.Width) == index;
@@ -37,7 +42,8 @@ public sealed partial class ZoneView
         foreach ((StreetProp prop, int propIndex) in Zone.StreetProps.Select((p, i) => (p, i)).Where(t => Inside(t.p.Position.X)))
         {
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
-            Sprite2D propSprite = AddShadowed(ArtLibrary.StreetProp(prop.Id, prop.Seed), prop.Position, def.FootWidth, prop.Flip, items);
+            Texture2D texture = prop.Id == "tunnel_pillar" ? ArtLibrary.TunnelPillar(Zone.Access, prop.Seed) : ArtLibrary.StreetProp(prop.Id, prop.Seed);
+            Sprite2D propSprite = AddShadowed(texture, prop.Position, def.FootWidth, prop.Flip, items);
             RegisterStreetContainer(propIndex, prop, propSprite, chunk);
             if (prop.Id == "fire_barrel")
             {
@@ -54,6 +60,18 @@ public sealed partial class ZoneView
                     chunk.Fires.Add(AddFire(items, new Vector2(x, Zone.Floor.Position.Y - 62f), 190f, 0.9f, false, (int)x));
                 }
             }
+        }
+    }
+
+    private List<TunnelWallPiece>? wallPieces;
+
+    private List<TunnelWallPiece> WallPieces => wallPieces ??= TunnelWall.Plan(Zone);
+
+    private static void PaintWallPieces(DrawLayer layer, List<TunnelWallPiece> pieces)
+    {
+        foreach (TunnelWallPiece piece in pieces)
+        {
+            layer.DrawTexture(ArtLibrary.TunnelWallPiece(piece.Id, piece.Seed), piece.Rect.Position);
         }
     }
 
@@ -340,27 +358,6 @@ public sealed partial class ZoneView
                 Color stone = new(0.27f + (h * 0.08f), 0.24f + (h * 0.07f), 0.2f + (h * 0.05f));
                 layer.DrawRect(new Rect2(x + 1, y + 1, 26, 12), stone);
                 layer.DrawRect(new Rect2(x + 1, y + 1, 26, 1), stone.Lightened(0.15f));
-            }
-        }
-
-        for (float y = 112f; y < top - 20f; y += 38f)
-        {
-            for (float x = x0 - (x0 % 34f); x < x1; x += 34f)
-            {
-                float h = Hash((int)(x / 34f), (int)y);
-                layer.DrawRect(new Rect2(x + 3, y, 28, 30), new Color(0.04f, 0.035f, 0.03f));
-                if (h < 0.7f)
-                {
-                    layer.DrawCircle(new Vector2(x + 17, y + 17), 7, new Color(0.72f, 0.68f, 0.58f));
-                    layer.DrawRect(new Rect2(x + 12, y + 14, 3, 3), new Color(0.04f, 0.035f, 0.03f));
-                    layer.DrawRect(new Rect2(x + 19, y + 14, 3, 3), new Color(0.04f, 0.035f, 0.03f));
-                    layer.DrawRect(new Rect2(x + 14, y + 22, 7, 3), new Color(0.5f, 0.46f, 0.38f));
-                }
-                else
-                {
-                    layer.DrawRect(new Rect2(x + 6, y + 22, 22, 3), new Color(0.7f, 0.66f, 0.56f));
-                    layer.DrawRect(new Rect2(x + 8, y + 16, 18, 3), new Color(0.62f, 0.58f, 0.48f));
-                }
             }
         }
 

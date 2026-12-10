@@ -9,6 +9,12 @@ internal static class PixelText
     /// <summary>Gets how many texts this thread has drawn so far, so a painter can be checked for lettering: a prop that draws text must never be mirrored.</summary>
     public static int Drawn => drawn;
 
+    [ThreadStatic]
+    private static int spilled;
+
+    /// <summary>Gets how many of the texts this thread drew ran off their canvas and were cut, so a painter can be checked for it.</summary>
+    public static int Spilled => spilled;
+
     /// <summary>Returns the width of a text in pixels.</summary>
     public static int Measure(string text, int scale = 1)
         => PixelFont.Measure(text, scale);
@@ -17,6 +23,11 @@ internal static class PixelText
     public static int Draw(PixelCanvas canvas, string text, int x, int y, Color color, int scale = 1)
     {
         drawn++;
+        if (x < 0 || y < 0 || x + Measure(text, scale) > canvas.Width || y + (PixelFont.Height * scale) > canvas.Height)
+        {
+            spilled++;
+        }
+
         int cursor = x;
         foreach (char c in text)
         {

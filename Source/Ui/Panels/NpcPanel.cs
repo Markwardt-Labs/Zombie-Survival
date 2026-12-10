@@ -71,6 +71,8 @@ public sealed partial class NpcPanel : Control
 
     private float appliedInner = -1f;
 
+    private int quoteSize = 11;
+
     private PanelFit fit;
 
     /// <summary>Creates a panel of a kind for a speaker. <paramref name="build"/> makes the content for a width and is called again on every refresh.</summary>
@@ -161,6 +163,28 @@ public sealed partial class NpcPanel : Control
         {
             appliedInner = inner;
             Refresh();
+        }
+
+        FitQuote();
+    }
+
+    private void FitQuote()
+    {
+        // The label has no width of its own until the first layout.
+        if (quote.Size.X <= quote.CustomMinimumSize.X)
+        {
+            return;
+        }
+
+        Font font = quote.GetThemeFont("font");
+        int usual = Accessibility.FontSize(UiText.Font(11), GameSettings.Current.LargeText);
+        float height = font.GetMultilineStringSize(quote.Text, HorizontalAlignment.Left, quote.Size.X, usual).Y;
+        (int size, int lines) = NpcPanelLayout.QuoteStyle((int)MathF.Round(height / font.GetHeight(usual)));
+        if (size != quoteSize)
+        {
+            quoteSize = size;
+            UiKit.SetSize(quote, size);
+            quote.MaxLinesVisible = lines;
         }
     }
 
@@ -347,6 +371,11 @@ public sealed partial class NpcPanel : Control
             foot.AddChild(hints);
         }
 
-        return foot;
+        // The corner pieces of the frame reach past its content margin, so the foot keeps clear of them.
+        MarginContainer inset = new() { MouseFilter = MouseFilterEnum.Ignore };
+        inset.AddThemeConstantOverride("margin_left", 5);
+        inset.AddThemeConstantOverride("margin_right", 7);
+        inset.AddChild(foot);
+        return inset;
     }
 }

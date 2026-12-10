@@ -115,5 +115,7 @@ public sealed partial class PlayerActor
 
         tells.Set(shown);
         sprite.SetPosture(FigureTellRules.Posture(shown));
+        // Hurt shows on the figure for everyone; the health of a remote player comes with their snapshot.
+        sprite.SetWounds(Health / world.MaxHealthNow, PeerId);
     }
 }

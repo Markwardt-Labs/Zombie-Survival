@@ -158,6 +158,7 @@ public partial class GameWorld
 
     private void AddZombieBleed(ZombieActor zombie, float rate, float seconds, int attacker)
     {
+        zombie.OpenCut = true;
         if (zombieBleeds.TryGetValue(zombie.Id, out ZombieBleed? current))
         {
             (current.Rate, current.Left) = WeaponEffectRules.Merge(current.Rate, current.Left, rate, seconds);
@@ -203,6 +204,7 @@ public partial class GameWorld
 
             if (bleed.Left <= 0f)
             {
+                zombie.OpenCut = false;
                 zombieBleeds.Remove(id);
             }
         }

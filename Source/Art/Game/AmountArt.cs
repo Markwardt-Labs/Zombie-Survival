@@ -65,6 +65,23 @@ public static class AmountArt
             return c;
         });
 
+    /// <summary>Returns the tin pail that stands by someone with a sick stomach.</summary>
+    public static Texture2D SickPail()
+        => Cached("pail", () =>
+        {
+            PixelCanvas c = new(12, 10);
+            c.Rect(3, 0, 6, 1, tin.Darkened(0.2f));
+            c.Set(2, 1, tin);
+            c.Set(9, 1, tin);
+            c.Rect(1, 3, 10, 2, tin.Lightened(0.15f));
+            c.Rect(2, 3, 8, 1, new Color(0.45f, 0.56f, 0.2f));
+            c.Rect(2, 5, 8, 5, tin);
+            c.Rect(3, 5, 2, 4, tin.Lightened(0.2f));
+            c.Rect(8, 5, 2, 5, tin.Darkened(0.2f));
+            c.Outline(outline);
+            return c;
+        });
+
     /// <summary>Returns the glass still of the lab with its brew at a level from empty to full, fed by a bent tube.</summary>
     public static Texture2D Still(int level)
         => Cached($"still:{level}", () =>

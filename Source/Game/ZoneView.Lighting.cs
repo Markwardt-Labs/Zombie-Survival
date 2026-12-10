@@ -2,6 +2,8 @@ namespace Markwardt.ZombieSurvival;
 
 public sealed partial class ZoneView
 {
+    private FireflyView? fireflies;
+
     /// <summary>Updates what depends on the time of day: the sky of outdoor views and the glass and light of room windows and fires.</summary>
     public void UpdateLighting(LightRig rig)
     {
@@ -15,6 +17,7 @@ public sealed partial class ZoneView
         sky?.Apply(rig.Cycle, rig.Ambient, rig.SkyWeather);
         sky?.ApplyHappening(world.Seed, world.DayNumber, rig.Cycle.Hour);
         searchlight?.Show(sky?.Searchlight);
+        fireflies?.Show(sky?.Fireflies);
         sky?.ApplyEffects(rig.Bolt, rig.BoltVariant, rig.BoltPlace, rig.Rainbow, GameSettings.Current.ReduceFlashing);
         sky?.ApplyMoon(rig.Moon, rig.Cycle, rig.MoonPhase);
         skyline?.Apply(rig.Cycle, rig.Ambient, rig.SkyWeather);
@@ -26,6 +29,11 @@ public sealed partial class ZoneView
         foreach (FireLight fire in fires)
         {
             fire.Apply(rig);
+        }
+
+        foreach (TunnelLampNode lamp in chunks.Values.SelectMany(c => c.Lamps))
+        {
+            lamp.Apply(rig);
         }
 
         foreach (MarkerGlow glow in glows)
@@ -45,6 +53,7 @@ public sealed partial class ZoneView
         skyline?.Follow(cameraX);
         horizonSmoke?.Follow(cameraX);
         raidHorizon?.Follow(cameraX);
+        fireflies?.Follow(cameraX);
     }
 
     // The fire of a prop that is painted burning, so no flame in the city is a flame without light.

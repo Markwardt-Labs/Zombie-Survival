@@ -66,6 +66,8 @@ public sealed partial class ZoneView
         }
 
         BuildFences(manor, art);
+        fireflies = new FireflyView([.. manor.Scenery.Where(d => d.Kind is "tree" or "hedge").Select(d => d.Foot)]);
+        AddChild(fireflies);
         world.RegisterOverlays(
             AddSprite(art.WatchtowerOverlay, YardScenery.Tower(Zone.Width, manor)),
             AddSprite(art.WorkshopOverlay, YardScenery.Workshop(manor)),

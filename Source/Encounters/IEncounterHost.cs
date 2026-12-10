@@ -12,6 +12,9 @@ public interface IEncounterHost
     /// <summary>Gets the hour of the world day, for the happenings that turn as the day goes.</summary>
     float Hour => 12f;
 
+    /// <summary>Gets the clock the moving parts of encounters follow, for sounds that go with a motion.</summary>
+    double Clock => 0d;
+
     /// <summary>Draws the dead of a street within a distance toward a point, as a noise there does.</summary>
     void Lure(int zone, Vector2 position, float radius)
     {

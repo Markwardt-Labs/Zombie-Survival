@@ -362,6 +362,7 @@ public partial class GameWorld
             Block = encounter != null ? RecruitBlock(encounter) : DialogueBlock.None,
             Role = member?.Role ?? SurvivorRole.Idle,
             Missed = member?.Missed ?? 0,
+            MemberSick = member is { Missed: > 0, Sick: true },
             Loyalty = member != null ? Requests.Loyalty(member.Id) : 0,
             HasRequest = request != null,
             CanAskRequest = member != null && request == null && !Requests.Full,

@@ -97,7 +97,7 @@ public sealed partial class SpecialActor : Node2D, IPostedFigure
                 sprite.Play(AnimClip.Idle);
             }
         }
-        else if (nextWork <= 0f && !world.Talking && Hand?.Hand.Pose != HandPose.Guard)
+        else if (nextWork <= 0f && !world.Talking && !idle.Strolling && Hand?.Hand.Pose != HandPose.Guard)
         {
             nextWork = 7f + ((Plan.Location.Id * 5 % 7) * 1.1f);
             work = 1.4f;
@@ -109,7 +109,7 @@ public sealed partial class SpecialActor : Node2D, IPostedFigure
         if (checkTimer <= 0f)
         {
             checkTimer = 0.35f;
-            if (world.Local.Zone == Plan.Zone && world.Local.Position.DistanceTo(Position) < 200f && idle.Current != NpcIdlePose.Lean)
+            if (world.Local.Zone == Plan.Zone && world.Local.Position.DistanceTo(Position) < 200f && idle.Current != NpcIdlePose.Lean && !idle.Strolling)
             {
                 sprite.Face(world.Local.Position.X >= Position.X);
             }

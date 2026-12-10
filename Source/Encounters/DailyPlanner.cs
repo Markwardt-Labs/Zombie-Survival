@@ -24,12 +24,19 @@ public static class DailyPlanner
 
     private static readonly float crowded = 0.5f;
 
+    // How far past the side of the view a piece or what moves over it can still be seen.
+    private static readonly float sightMargin = 64f;
+
     // How far below a happening its spot lies.
     private static readonly float spotDrop = 8f;
 
     /// <summary>Returns whether an encounter is a happening of a day.</summary>
     public static bool IsDaily(EncounterPlan plan)
         => plan.Index >= IndexBase;
+
+    /// <summary>Returns whether a happening can be on the screen of a player at an x of a street: the camera follows them but stops at the ends of the street, so there it looks farther ahead of them.</summary>
+    public static bool InSight(float anchorX, float playerX, float streetWidth, float viewWidth)
+        => Math.Abs(anchorX - CameraRules.Axis(streetWidth, playerX, viewWidth)) < (viewWidth / 2f) + sightMargin;
 
     /// <summary>Gets the most places a street keeps for its happenings.</summary>
     public static readonly int MaxSites = 5;

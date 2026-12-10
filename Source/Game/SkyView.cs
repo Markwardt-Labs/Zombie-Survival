@@ -110,6 +110,9 @@ public sealed partial class SkyView : Node2D
     /// <summary>Gets what is passing through this sky, or null when it is empty.</summary>
     public SkyHappeningKind? Passing => passing.Shown;
 
+    /// <summary>Gets the fireflies out now, or null. They fly among the greenery of the view and not in the sky.</summary>
+    public SkyHappening? Fireflies => passing.Shown == SkyHappeningKind.Fireflies ? passing.Happening : null;
+
     /// <summary>Shows what is in the sky of the district at a day and an hour (<see cref="SkyHappenings"/>), in the light and weather of the last <see cref="Apply"/>.</summary>
     public void ApplyHappening(int worldSeed, int day, float hour)
         => passing.Show(Visible ? SkyHappenings.At(worldSeed, day, hour, district) : null, daylightNow, fairNow);

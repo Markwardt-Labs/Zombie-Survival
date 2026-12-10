@@ -84,6 +84,35 @@ public class SkyAndSiteTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void NewThingsInTheSkyComeAfterTheOldOnesAndKeepTheirHours()
+    {
+        ((int)SkyHappeningKind.Lanterns).ShouldBe(8);
+        ((int)SkyHappeningKind.Starlings).ShouldBe(9);
+        ((int)SkyHappeningKind.Vultures).ShouldBe(16);
+        foreach (District district in Enum.GetValues<District>())
+        {
+            foreach (SkyHappeningKind night in new[] { SkyHappeningKind.Searchlight, SkyHappeningKind.HeatLightning })
+            {
+                SkyHappenings.Weight(night, 12f, district).ShouldBe(0f);
+                SkyHappenings.Weight(night, 23f, district).ShouldBeGreaterThan(0f);
+            }
+
+            foreach (SkyHappeningKind day in new[] { SkyHappeningKind.SmokeSignal, SkyHappeningKind.WeatherBalloon, SkyHappeningKind.Vultures })
+            {
+                SkyHappenings.Weight(day, 0f, district).ShouldBe(0f);
+                SkyHappenings.Weight(day, 12f, district).ShouldBeGreaterThan(0f);
+            }
+        }
+
+        SkyHappenings.Weight(SkyHappeningKind.Fireflies, 20f, District.Suburbs).ShouldBeGreaterThan(0f);
+        SkyHappenings.Weight(SkyHappeningKind.Fireflies, 20f, District.Industrial).ShouldBe(0f);
+        SkyHappenings.Weight(SkyHappeningKind.Fireflies, 12f, District.Suburbs).ShouldBe(0f);
+        Enumerable.Range(0, 300).Max(i => SkyHappeningView.LightningAt(7, i * 0.1f)).ShouldBeGreaterThan(0.8f);
+        Enumerable.Range(0, 300).Count(i => SkyHappeningView.LightningAt(7, i * 0.1f) > 0f).ShouldBeLessThan(100);
+        FireflyView.Greenery(TestCities.Get(4).Zones.Where(z => z.Kind == ZoneKind.Street).SelectMany(z => z.StreetProps)).Count.ShouldBeGreaterThan(20);
+    }
+
+    [Test]
     public void EveryJobThatSendsYouToASpotHasItsOwnThingStandingThere()
     {
         List<ContractKind> sited = [.. Enum.GetValues<ContractKind>().Where(k => ContractRules.Mechanic(k) is ContractKind.Survey or ContractKind.Recover or ContractKind.Hold)];

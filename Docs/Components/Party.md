@@ -14,7 +14,7 @@ Following (`PartyRules`): the members of a party take slots in the order they jo
 
 Fighting: every quarter second a member picks the nearest zombie or hostile survivor in its zone within 230 px of itself (46 px while holding) and within 460 px of the leader, walks up and swings every second or so for 8 to 14 damage (`GameWorld.PartyStrike`, up to two targets), taking the three plain blows in turn. Kills count like any other; a hostile killed gives its loot to the leader.
 
-Hunger: a member who missed a meal stands and walks hunched, and while the local player is within 200 px asks for food in a speech bubble every 50 s, more urgently from the second missed meal (`PartyRules.Posture`, `HungryLine`).
+Ailments: a member who missed a meal stands and walks hunched (`PartyRules.Posture`), and one who is hungry, sick from foul water or wounded shows it with a pose, sounds and a bubble line every 45 s while the local player is near, as the crew at the base do (`AilmentShow`, `Docs/Components/Survivors.md`).
 
 Talking: E next to a party member opens a conversation (`Docs/Components/Dialogue.md`) with status, needs and hold, follow and go home orders. Hold and follow: the Y key (`GameInput.Party`) toggles all of the player's party between holding position (they still fight what comes in reach) and following; the host keeps the flag per leader and it is shown in the snapshot.
 

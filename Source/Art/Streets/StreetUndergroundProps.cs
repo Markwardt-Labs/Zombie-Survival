@@ -340,7 +340,7 @@ internal static class StreetUndergroundProps
     {
         _ = r;
         int gy = Ground(c);
-        // A caged lamp whose red lens has gone dull, fed by a conduit that runs down to a junction box.
+        // A caged lamp on the emergency circuit, fed by a conduit that runs down to a junction box.
         c.Rect(9, 12, 4, gy - 22, StreetPalette.IronDark.Mid);
         c.Rect(9, 12, 1, gy - 22, StreetPalette.Steel.Dark);
         StreetPaint.Slab(c, 5, 2, 12, 12, StreetPalette.Steel);

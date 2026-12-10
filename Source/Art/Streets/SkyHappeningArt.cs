@@ -12,6 +12,12 @@ public static class SkyHappeningArt
     /// <summary>The number of wing poses of a bat.</summary>
     public static readonly int BatPoses = 2;
 
+    /// <summary>The number of wing poses of a vulture: level, raised and banking.</summary>
+    public static readonly int VulturePoses = 3;
+
+    /// <summary>The number of sizes of a puff of signal smoke.</summary>
+    public static readonly int PuffSizes = 3;
+
     private static readonly Dictionary<(SkyHappeningKind Kind, int Pose), Texture2D> textures = [];
 
     /// <summary>Returns the texture of a pose of a kind, made on first use. Kinds drawn from lines alone (shooting stars and the rocket) have none and must not be asked for.</summary>
@@ -37,8 +43,147 @@ public static class SkyHappeningArt
             SkyHappeningKind.Jet => Jet(),
             SkyHappeningKind.Bats => Bat(pose),
             SkyHappeningKind.Lanterns => Lantern(),
+            SkyHappeningKind.Starlings => Starling(pose),
+            SkyHappeningKind.SmokeSignal => Puff(pose),
+            SkyHappeningKind.CrateDrop => Crate(),
+            SkyHappeningKind.Searchlight => Lamp(),
+            SkyHappeningKind.Fireflies => Firefly(),
+            SkyHappeningKind.HeatLightning => Anvil(),
+            SkyHappeningKind.WeatherBalloon => Sonde(),
+            SkyHappeningKind.Vultures => Vulture(pose),
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
+
+    private static PixelCanvas Starling(int pose)
+    {
+        PixelCanvas c = new(7, 5);
+        Color body = new(0.14f, 0.12f, 0.18f);
+        c.Rect(2, 2, 3, 2, body);
+        c.Set(5, 2, body);
+        c.Set(1, 3, body);
+        int tip = pose == 0 ? 0 : 4;
+        c.Line(3, 2, 1, tip, body, 1);
+        c.Line(3, 2, 5, tip, body, 1);
+        return c;
+    }
+
+    private static PixelCanvas Puff(int size)
+    {
+        // Dyed smoke, so a signal is told from the grey smoke of anything merely burning.
+        int d = 9 + (Math.Clamp(size, 0, PuffSizes - 1) * 5);
+        PixelCanvas c = new(d + 5, d + 3);
+        Color smoke = new(0.86f, 0.44f, 0.26f);
+        c.Ellipse(0, 4, (d * 2) / 3, (d * 2) / 3, smoke.Darkened(0.22f));
+        c.Ellipse(4, 3, d, d, smoke);
+        c.Ellipse(d / 3, 0, (d * 2) / 3, (d * 2) / 3, smoke.Lightened(0.24f));
+        return c;
+    }
+
+    private static PixelCanvas Crate()
+    {
+        PixelCanvas c = new(23, 30);
+        Color silk = new(0.88f, 0.84f, 0.74f);
+        Color band = new(0.84f, 0.42f, 0.2f);
+        for (int y = 0; y < 9; y++)
+        {
+            int half = (int)MathF.Round(11f * MathF.Sqrt(1f - MathF.Pow((8 - y) / 9f, 2f)));
+            for (int x = 11 - half; x <= 11 + half; x++)
+            {
+                c.Set(x, y, (x + 30) / 5 % 2 == 0 ? band : silk);
+            }
+        }
+
+        Color cord = new(0.22f, 0.2f, 0.22f);
+        c.Line(1, 9, 9, 21, cord, 1);
+        c.Line(8, 9, 10, 21, cord, 1);
+        c.Line(14, 9, 12, 21, cord, 1);
+        c.Line(21, 9, 13, 21, cord, 1);
+        c.Rect(7, 21, 9, 8, new Color(0.62f, 0.45f, 0.24f));
+        c.Rect(7, 21, 9, 2, new Color(0.76f, 0.58f, 0.32f));
+        c.Line(8, 23, 14, 28, new Color(0.38f, 0.26f, 0.14f), 1);
+        return c;
+    }
+
+    private static PixelCanvas Lamp()
+    {
+        PixelCanvas c = new(9, 8);
+        Color iron = new(0.2f, 0.22f, 0.28f);
+        c.Rect(2, 0, 5, 2, new Color(0.94f, 0.97f, 1f));
+        c.Rect(1, 2, 7, 3, iron);
+        c.Rect(4, 5, 1, 2, iron);
+        c.Rect(2, 7, 5, 1, iron);
+        return c;
+    }
+
+    private static PixelCanvas Firefly()
+    {
+        PixelCanvas c = new(7, 7);
+        Color glow = new(0.8f, 1f, 0.35f, 0.35f);
+        c.Rect(2, 1, 3, 5, glow);
+        c.Rect(1, 2, 5, 3, glow);
+        c.Rect(3, 3, 1, 1, new Color(1f, 1f, 0.7f));
+        return c;
+    }
+
+    private static PixelCanvas Anvil()
+    {
+        PixelCanvas c = new(96, 44);
+        Color rim = new(0.36f, 0.35f, 0.5f, 0.9f);
+        Color body = new(0.23f, 0.22f, 0.36f, 0.92f);
+        Color belly = new(0.15f, 0.14f, 0.26f, 0.92f);
+
+        // The flat spread top, then a tower of billows, each with a paler rim toward the moon.
+        c.Ellipse(8, 2, 74, 9, rim);
+        c.Ellipse(11, 4, 70, 8, body);
+        (int X, int Y, int Size)[] billows = [(34, 8, 18), (46, 10, 15), (26, 15, 16), (55, 18, 17), (38, 17, 22), (14, 24, 15), (66, 24, 14), (28, 25, 20), (48, 24, 21), (4, 31, 11), (80, 31, 11)];
+        foreach ((int x, int y, int size) in billows)
+        {
+            c.Ellipse(x, y, size, size, rim);
+            c.Ellipse(x + 1, y + 2, size - 2, size - 2, body);
+        }
+
+        c.Rect(8, 34, 80, 6, body);
+        for (int x = 8; x < 86; x += 9)
+        {
+            c.Ellipse(x, 36 + ((x / 9) % 3), 13, 6, belly);
+        }
+
+        return c;
+    }
+
+    private static PixelCanvas Sonde()
+    {
+        PixelCanvas c = new(15, 34);
+        Color skin = new(0.9f, 0.92f, 0.95f);
+        c.Ellipse(1, 0, 13, 15, skin);
+        c.Ellipse(3, 2, 5, 6, Colors.White);
+        c.Rect(10, 5, 3, 7, skin.Darkened(0.18f));
+        c.Rect(6, 15, 3, 2, skin.Darkened(0.3f));
+        c.Rect(7, 17, 1, 11, new Color(0.24f, 0.22f, 0.24f));
+        c.Rect(4, 28, 7, 5, new Color(0.86f, 0.5f, 0.2f));
+        c.Rect(5, 29, 3, 2, new Color(0.24f, 0.24f, 0.28f));
+        return c;
+    }
+
+    private static PixelCanvas Vulture(int pose)
+    {
+        PixelCanvas c = new(23, 11);
+        Color wing = new(0.19f, 0.15f, 0.16f);
+        Color head = new(0.72f, 0.4f, 0.36f);
+        (int left, int right) = pose switch { 0 => (4, 4), 1 => (1, 1), _ => (2, 7) };
+        c.Line(10, 5, 1, left, wing, 2);
+        c.Line(12, 5, 21, right, wing, 2);
+
+        // The splayed tip feathers tell it from any other bird at a distance.
+        c.Set(0, left - 1, wing);
+        c.Set(0, left + 2, wing);
+        c.Set(22, right - 1, wing);
+        c.Set(22, right + 2, wing);
+        c.Ellipse(9, 4, 5, 4, wing);
+        c.Rect(14, 5, 2, 2, head);
+        c.Set(16, 6, new Color(0.82f, 0.76f, 0.6f));
+        return c;
+    }
 
     private static PixelCanvas Goose(int pose)
     {

@@ -199,6 +199,39 @@ public class DailyHappeningTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void ASoundComesAtTheStartOfItsMotionAndNotPartWayThrough()
+    {
+        RingingPhoneEncounter phone = new();
+        EncounterPlan plan = Staged(phone);
+        HashSet<string> keys = [];
+        EncounterState state = new(plan, keys);
+        Host host = new(keys) { Clock = 1.7d };
+        phone.Tick(host, plan, state, 0.1f);
+        host.Sounds.ShouldBeEmpty();
+        host.Clock = 3.55d;
+        phone.Tick(host, plan, state, 0.1f);
+        host.Sounds.Count.ShouldBe(1);
+
+        // The next one waits for the next period of the clock the lamp blinks by.
+        for (int i = 0; i < 40; i++)
+        {
+            host.Clock += 0.1d;
+            phone.Tick(host, plan, state, 0.1f);
+        }
+
+        host.Sounds.Count.ShouldBe(2);
+    }
+
+    [Test]
+    public void AHappeningIsSeenFartherAheadWhereTheCameraStopsAtAStreetEnd()
+    {
+        DailyPlanner.InSight(600f, 40f, 2400f, 640f).ShouldBeTrue();
+        DailyPlanner.InSight(1800f, 2380f, 2400f, 640f).ShouldBeTrue();
+        DailyPlanner.InSight(1700f, 1200f, 2400f, 640f).ShouldBeFalse();
+        DailyPlanner.InSight(900f, 1200f, 2400f, 640f).ShouldBeTrue();
+    }
+
+    [Test]
     public void ANewDayReplacesTheHappeningsAndKeepsWhatWasDone()
     {
         CityMap city = TestCities.Get(4);
@@ -225,6 +258,8 @@ public class DailyHappeningTests(Node testScene) : TestClass(testScene)
         public int Group => 2;
 
         public float Hour { get; set; } = 10f;
+
+        public double Clock { get; set; }
 
         public List<(string Id, int Count)> Given { get; } = [];
 

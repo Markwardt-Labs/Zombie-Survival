@@ -68,7 +68,8 @@ public sealed partial class CrewActor
     private void DressWork(SurvivorMember member)
     {
         // A keeper holds the post instead of walking a beat.
-        Pose = Keeper ? CrewPose.Watch : BaseCrewRules.PoseOf(Activity, world.BaseHour, member.Specialist);
+        // One with a sick stomach does no work and eats nothing until they are over it.
+        Pose = Keeper ? CrewPose.Watch : member is { Missed: > 0, Sick: true } ? CrewPose.Stand : BaseCrewRules.PoseOf(Activity, world.BaseHour, member.Specialist);
         Tool = BaseCrewRules.ToolOf(Pose, member.Role, member.Specialist);
         if (Tool == CrewTool.Bowl)
         {
@@ -167,7 +168,7 @@ public sealed partial class CrewActor
         }
 
         // Friends and rivals at the table keep to each other; anyone else keeps their eyes on the work.
-        if (stationX is { } x && (mood == CrewMood.Plain || !near))
+        if (gazeLeft <= 0f && stationX is { } x && (mood == CrewMood.Plain || !near))
         {
             sprite.Face(x >= Position.X);
         }

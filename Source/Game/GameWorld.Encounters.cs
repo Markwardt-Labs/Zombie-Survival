@@ -35,10 +35,16 @@ public partial class GameWorld
         RefreshEncounterBlocks();
         if (IsHost && encounterServices != null)
         {
+            ReleaseHappenings();
             foreach (int zone in Players.Values.Where(p => !p.Dead).Select(p => p.Zone).Distinct().ToList())
             {
                 foreach (EncounterPlan plan in StreetEncounters.LiveIn(zone))
                 {
+                    if (heldHappenings.Contains(plan.Key))
+                    {
+                        continue;
+                    }
+
                     EncounterRegistry.Of(plan.Kind).Tick(encounterServices, plan, StreetEncounters.State(plan), dt);
                 }
             }
@@ -55,6 +61,12 @@ public partial class GameWorld
         EncounterWho who = EncounterWhoOf(Local.Position);
         foreach (EncounterPlan plan in StreetEncounters.LiveIn(Local.Zone))
         {
+            // A happening that has not appeared yet cannot hurt.
+            if (DailyPlanner.IsDaily(plan) && !encounterViews.ContainsKey(plan.Key))
+            {
+                continue;
+            }
+
             float damage = EncounterRegistry.Of(plan.Kind).Hazard(plan, StreetEncounters.State(plan), EncounterClock, who);
             if (damage > 0f)
             {
@@ -327,6 +339,8 @@ public partial class GameWorld
         public bool Night => CampfireRules.IsNight(world.lighting.Cycle.Hour);
 
         public float Hour => world.lighting.Cycle.Hour;
+
+        public double Clock => world.EncounterClock;
 
         public void Lure(int zone, Vector2 position, float radius)
         {

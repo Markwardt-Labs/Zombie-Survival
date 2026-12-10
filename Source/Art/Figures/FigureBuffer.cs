@@ -5,7 +5,19 @@ internal sealed class FigureBuffer(int width, int height, int side = 0, int abov
 {
     private static readonly Vector2 light = new Vector2(-0.55f, -0.83f).Normalized();
 
-    private readonly Color[] main = new Color[(width + (side * 2)) * (height + above)];
+    private static readonly int spareArrays = 8;
+
+    private static readonly (int X, int Y)[] neighbors = [(0, 1), (-1, 0), (1, 0), (0, -1)];
+
+    // Pixel arrays handed back by painters, one stack per painting thread: a sheet is dozens of canvases, which otherwise made megabytes of garbage and long collection pauses while the game ran.
+    [ThreadStatic]
+    private static Stack<Color[]>? free;
+
+    // The bytes of a picture on their way into an image, which keeps its own copy of them.
+    [ThreadStatic]
+    private static byte[]? bytes;
+
+    private Color[] main = Take((width + (side * 2)) * (height + above));
 
     private Color[]? layer;
 
@@ -88,7 +100,7 @@ internal sealed class FigureBuffer(int width, int height, int side = 0, int abov
     /// <summary>Starts a group; everything drawn until End is composed as one shape.</summary>
     public void Begin()
     {
-        layer = spare ?? new Color[Width * Height];
+        layer = spare ?? Take(Width * Height);
         spare = null;
         grouped = default;
     }
@@ -279,7 +291,7 @@ internal sealed class FigureBuffer(int width, int height, int side = 0, int abov
                 }
 
                 Color? neighbor = null;
-                foreach ((int dx, int dy) in new[] { (0, 1), (-1, 0), (1, 0), (0, -1) })
+                foreach ((int dx, int dy) in neighbors)
                 {
                     if (Solid(x + dx, y + dy))
                     {
@@ -322,7 +334,7 @@ internal sealed class FigureBuffer(int width, int height, int side = 0, int abov
 
     public Image ToImage()
     {
-        byte[] data = new byte[Width * Height * 4];
+        byte[] data = bytes?.Length == Width * Height * 4 ? bytes : bytes = new byte[Width * Height * 4];
         for (int i = 0; i < main.Length; i++)
         {
             Color c = main[i];
@@ -336,6 +348,47 @@ internal sealed class FigureBuffer(int width, int height, int side = 0, int abov
     }
 
     public ImageTexture ToTexture() => ImageTexture.CreateFromImage(ToImage());
+
+    /// <summary>Returns the finished picture and hands the canvas back for the next one, so it must not be used afterwards.</summary>
+    public Image Flatten()
+    {
+        Image image = ToImage();
+        Recycle();
+        return image;
+    }
+
+    /// <summary>Hands the pixel arrays back for the next canvas on this thread, after which this one must not be used.</summary>
+    public void Recycle()
+    {
+        Give(main);
+        if (spare != null)
+        {
+            Give(spare);
+        }
+
+        main = [];
+        spare = null;
+    }
+
+    private static Color[] Take(int length)
+    {
+        if (free != null && free.TryPop(out Color[]? array) && array.Length == length)
+        {
+            Array.Clear(array);
+            return array;
+        }
+
+        return new Color[length];
+    }
+
+    private static void Give(Color[] array)
+    {
+        free ??= new();
+        if (free.Count < spareArrays)
+        {
+            free.Push(array);
+        }
+    }
 
     private int Index(int x, int y) => ((y + above) * Width) + x + side;
 

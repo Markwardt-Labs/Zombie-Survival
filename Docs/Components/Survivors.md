@@ -43,7 +43,9 @@ Roles: Idle, Guard, Crafter, Medic, Farmer, Engineer, Outpost, Party (a leader t
 
 The host runs these while a base exists. Each effective farmer adds 1 beans to the manor stash every 90 s, and the Garden Beds project adds half a bean to every harvest (`SurvivorRoster.GardenBeans`, counted in `FarmYieldExact`). Each effective medic heals every player inside the base building by 1 health per second. `GuardStrength`, `CraftSpeed` and `EngineerLevel` are the effective counts for the raid and crafting systems, and `OutpostWatch(building)` is 1 for a keeper and 2 for a scout.
 
-Every 180 s the roster eats one item per two survivors (rounded up) from the stash in the order beans, bar, soda, water; survivors with the most missed meals eat first. An unfed survivor misses a meal and leaves after 3. The timers are not saved.
+Every 180 s the roster eats one item per two survivors (rounded up) from the stash in the order beans, bar, soda, water; survivors with the most missed meals eat first. An unfed survivor misses a meal and leaves after 3. The timers are not saved. A fed survivor misses the meal anyway when foul water makes them sick (`SurvivorMember.Sick`, saved and sent with the roster).
+
+What ails a crew or party member shows on the figure (`AilmentRules`, `AilmentShow`), each with its own bubble lines: a hungry one stoops over an empty bowl and their stomach growls; a sick one is green, doubled over the stomach and retching in bouts, does no station work and has a pail beside them at the base; one under 65% health wears a bandage, cradles an arm and winces. The painted poses show while a figure stands with nothing else to do; a walking party member keeps the tint and posture. The People panel says `sick` or `hungry`.
 
 ## People tab
 

@@ -118,6 +118,9 @@ public sealed record DialogueContext
     /// <summary>Gets how many meals in a row the speaker went without.</summary>
     public int Missed { get; init; }
 
+    /// <summary>Gets whether the survivor spoken to lost their last meal to foul water.</summary>
+    public bool MemberSick { get; init; }
+
     /// <summary>Gets how many requests the speaker saw finished.</summary>
     public int Loyalty { get; init; }
 

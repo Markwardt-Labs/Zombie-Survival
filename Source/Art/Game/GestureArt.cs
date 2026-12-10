@@ -64,6 +64,14 @@ public static class GestureArt
         return Fetch(family, key, () => ArtLibrary.Workers.Run(() => FigureSheet.PaintWork(empty.Figure(), pose)));
     }
 
+    /// <summary>Returns the frames of the standing pose of someone who ails, or null while they are still being painted.</summary>
+    public static GestureFrames? Ailment(GestureSource source, AilmentStance stance)
+    {
+        GestureSource empty = source with { Weapon = FigureWeapon.None, Held = null };
+        (string family, string key) = Keys(empty, $"ail{stance}");
+        return Fetch(family, key, () => ArtLibrary.Workers.Run(() => FigureSheet.PaintAilment(empty.Figure(), stance)));
+    }
+
     /// <summary>Starts painting a search on the feet in the background if it is not painted yet.</summary>
     public static void PrepareSearch(SurvivorLook look, WeaponStyle weapon, int weaponCode, SearchStance stance)
     {

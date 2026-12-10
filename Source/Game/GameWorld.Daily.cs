@@ -4,12 +4,21 @@ public partial class GameWorld
 {
     private Dictionary<int, List<Vector2>> dailySites = [];
 
+    // The happenings of a new day that someone stood close to as it began: they have not appeared there yet, so the host runs nothing of them until the place is out of everyone's sight.
+    private readonly HashSet<string> heldHappenings = [];
+
     /// <summary>Sets out the happenings of the day it now is, on every machine from the same seed, so nothing is sent but what players do with them.</summary>
     private void SyncDay()
     {
         if (StreetEncounters.Day != DayNumber)
         {
+            bool turned = StreetEncounters.Day != 0;
             StreetEncounters.SetDay(DayNumber, DailyPlanner.Plan(City, dailySites, DayNumber));
+            heldHappenings.Clear();
+            if (turned)
+            {
+                heldHappenings.UnionWith(StreetEncounters.Daily.Where(SeenByAnyone).Select(p => p.Key));
+            }
         }
 
         if (Local.Dead || City.Zones[Local.Zone].Kind != ZoneKind.Street || Discoveries.Has(DiscoveryFlag.Daily))
@@ -29,7 +38,13 @@ public partial class GameWorld
 
     // Whether the local player's screen can show an encounter.
     private bool InSight(EncounterPlan plan)
-        => Math.Abs(plan.Anchor.X - Local.Position.X) < 400f;
+        => DailyPlanner.InSight(plan.Anchor.X, Local.Position.X, City.Zones[plan.Zone].Width, Math.Max(CameraRules.ViewSize.X, GetViewportRect().Size.X));
+
+    private bool SeenByAnyone(EncounterPlan plan)
+        => Players.Values.Any(p => !p.Dead && p.Zone == plan.Zone && DailyPlanner.InSight(plan.Anchor.X, p.Position.X, City.Zones[plan.Zone].Width, CameraRules.ViewSize.X));
+
+    private void ReleaseHappenings()
+        => heldHappenings.RemoveWhere(key => !StreetEncounters.Daily.Any(p => p.Key == key && SeenByAnyone(p)));
 
     // What a day that is over left standing goes once nobody is looking at it.
     private void DropPastHappenings()

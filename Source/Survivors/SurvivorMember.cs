@@ -27,4 +27,7 @@ public sealed class SurvivorMember
 
     /// <summary>Gets or sets how many meals in a row the survivor went without.</summary>
     public int Missed { get; set; }
+
+    /// <summary>Gets or sets whether the last missed meal was lost to foul water. It means nothing while <see cref="Missed"/> is zero.</summary>
+    public bool Sick { get; set; }
 }

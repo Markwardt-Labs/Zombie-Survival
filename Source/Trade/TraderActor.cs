@@ -77,7 +77,7 @@ public sealed partial class TraderActor : Node2D, IPostedFigure
                 sprite.Play(AnimClip.Idle);
             }
         }
-        else if (nextRummage <= 0f)
+        else if (nextRummage <= 0f && !idle.Strolling)
         {
             // A trader about to leave hardly straightens up from the packing.
             nextRummage = Packing ? 0.5f : 6f + ((Visit.Id * 7 % 5) * 1.3f) + (Visit.Id % 3);
@@ -91,7 +91,7 @@ public sealed partial class TraderActor : Node2D, IPostedFigure
         if (checkTimer <= 0f)
         {
             checkTimer = 0.4f;
-            if (world.Local.Zone == Visit.Zone && world.Local.Position.DistanceTo(Position) < 160f && idle.Current != NpcIdlePose.Lean)
+            if (world.Local.Zone == Visit.Zone && world.Local.Position.DistanceTo(Position) < 160f && idle.Current != NpcIdlePose.Lean && !idle.Strolling)
             {
                 sprite.Face(world.Local.Position.X >= Position.X);
             }

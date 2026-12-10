@@ -71,7 +71,7 @@ public sealed partial class StrangerActor : Node2D, IPostedFigure
         else if (Spot.Party)
         {
             actionTimer -= dt;
-            if (actionTimer <= 0f)
+            if (actionTimer <= 0f && !idle.Strolling)
             {
                 actionTimer = 6f + (Spot.Id % 4);
                 actionLeft = 1.6f;
@@ -83,7 +83,7 @@ public sealed partial class StrangerActor : Node2D, IPostedFigure
         if (checkTimer <= 0f)
         {
             checkTimer = 0.4f;
-            if (world.Local.Zone == Spot.Zone && world.Local.Position.DistanceTo(Position) < 160f && idle.Current != NpcIdlePose.Lean)
+            if (world.Local.Zone == Spot.Zone && world.Local.Position.DistanceTo(Position) < 160f && idle.Current != NpcIdlePose.Lean && !idle.Strolling)
             {
                 sprite.Face(world.Local.Position.X >= Position.X);
             }

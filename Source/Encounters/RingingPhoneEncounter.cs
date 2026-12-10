@@ -74,7 +74,7 @@ public sealed class RingingPhoneEncounter : DailyEncounter
     /// <inheritdoc />
     protected override void Idle(IEncounterHost host, EncounterPlan plan, EncounterState state)
     {
-        if (state.Done || !Every(host, plan, state, "ring", 420f, ringSeconds))
+        if (state.Done || !OnBeat(host, plan, state, "ring", 420f, ringSeconds))
         {
             return;
         }

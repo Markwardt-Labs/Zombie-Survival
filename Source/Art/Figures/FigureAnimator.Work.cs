@@ -67,6 +67,29 @@ internal static partial class FigureAnimator
         return poses;
     }
 
+    /// <summary>Builds the six frames of the standing pose of someone who ails, breathing or heaving through them.</summary>
+    public static FigurePose[] Ailment(AilmentStance stance)
+    {
+        FigureSpec spec = FigureSpec.For(FigureKind.Survivor);
+        FigurePose stand = Stand(FigureKind.Survivor, FigureWeapon.None, spec);
+        FigurePose[] poses = new FigurePose[6];
+        for (int i = 0; i < poses.Length; i++)
+        {
+            float theta = i / 6f * 2f * MathF.PI;
+            float wave = MathF.Sin(theta);
+            FigurePose p = stand with { Breath = 0.5f + (0.5f * wave), HairSwing = 0.3f * wave };
+            poses[i] = stance switch
+            {
+                AilmentStance.Peer => p with { Lean = 0.1f, HeadTilt = 0.3f + (0.04f * wave), HeadFwd = 1f, ArmNAngle = R(42f + (6f * wave)), ArmNReach = 0.76f, ArmFAngle = R(58f), ArmFReach = 0.66f },
+                AilmentStance.Clutch => Stooped(spec, p, 0.3f + (0.04f * wave)) with { HeadTilt = 0.24f, ArmNAngle = R(72f + (3f * wave)), ArmNReach = 0.52f, ArmFAngle = R(48f), ArmFReach = 0.62f },
+                AilmentStance.Retch => Stooped(spec, p, 0.66f + (0.1f * wave)) with { HeadTilt = 0.42f, ArmNAngle = R(70f), ArmNReach = 0.55f, ArmFAngle = R(22f + (4f * wave)), ArmFReach = 0.92f, Mouth = 1f },
+                _ => p with { Lean = 0.08f, HeadTilt = 0.2f + (0.06f * wave), ArmNAngle = R(14f + (4f * wave)), ArmNReach = 0.36f, ArmFAngle = R(4f), ArmFReach = 0.88f },
+            };
+        }
+
+        return poses;
+    }
+
     // Bent at the waist over the work with the feet apart.
     private static FigurePose Stooped(FigureSpec spec, FigurePose pose, float lean)
     {

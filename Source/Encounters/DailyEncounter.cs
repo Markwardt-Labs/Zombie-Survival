@@ -6,6 +6,9 @@ public abstract class DailyEncounter : EncounterBase
     /// <summary>Gets the named point the spot, the pieces and the sounds belong to.</summary>
     protected static string Focus => "it";
 
+    // How late into a period a sound may still start.
+    private static readonly double beatWindow = 0.2d;
+
     /// <summary>Returns whether the day is past an hour: from that hour on, and through the night until the next dawn ends it.</summary>
     public static bool Late(float hour, float from)
         => hour >= from || hour < ProgressRules.DawnHour;
@@ -28,6 +31,13 @@ public abstract class DailyEncounter : EncounterBase
 
         state.StartTimer(timer, seconds);
         return true;
+    }
+
+    /// <summary>Returns true once at the start of each period of the clock the moving parts follow, while a player is near, so a sound comes with the motion it belongs to.</summary>
+    protected static bool OnBeat(IEncounterHost host, EncounterPlan plan, EncounterState state, string timer, float radius, double period)
+    {
+        double into = host.Clock % period;
+        return into < beatWindow && Every(host, plan, state, timer, radius, (float)(period - into));
     }
 
     /// <summary>Lays the happening out on a place that is already known to be clear, and returns the plan.</summary>

@@ -88,7 +88,7 @@ public partial class GameHud
         job.CustomMinimumSize = new Vector2(UiText.ButtonWidth(230), 0);
         job.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         line.AddChild(job);
-        line.AddChild(UiKit.Label(member.Missed > 0 ? "hungry" : string.Empty, 11, UiKit.Danger));
+        line.AddChild(UiKit.Label(AilmentRules.Word(member.Missed, member.Sick), 11, UiKit.Danger));
         line.AddChild(UiKit.Button("Dismiss", () => world.DismissSurvivor(member.Id), 64, 22));
         return line;
     }
@@ -121,7 +121,7 @@ public partial class GameHud
         }
         else
         {
-            Label status = UiKit.Label(member.Missed > 0 ? "hungry" : string.Empty, 11, UiKit.Danger);
+            Label status = UiKit.Label(AilmentRules.Word(member.Missed, member.Sick), 11, UiKit.Danger);
             status.CustomMinimumSize = new Vector2(UiText.ButtonWidth(110), 0);
             line.AddChild(status);
         }

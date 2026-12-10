@@ -29,6 +29,30 @@ public enum SkyHappeningKind
 
     /// <summary>Paper lanterns let go over the city for the people it lost.</summary>
     Lanterns,
+
+    /// <summary>A murmuration of starlings that swells and folds over the roofs before they roost.</summary>
+    Starlings,
+
+    /// <summary>A far signal fire sending puffs of smoke in threes.</summary>
+    SmokeSignal,
+
+    /// <summary>A crate under a parachute that comes down far off; it can only be watched.</summary>
+    CrateDrop,
+
+    /// <summary>The searchlight of a far holdout that feels about the night sky.</summary>
+    Searchlight,
+
+    /// <summary>Fireflies that rise around the greenery at dusk.</summary>
+    Fireflies,
+
+    /// <summary>Lightning in a cloud bank very far off on a dry night.</summary>
+    HeatLightning,
+
+    /// <summary>A weather balloon that climbs with its instrument box blinking.</summary>
+    WeatherBalloon,
+
+    /// <summary>Vultures circling over a place where the dead lie.</summary>
+    Vultures,
 }
 
 /// <summary>A happening in the sky as it is at one moment.</summary>
@@ -71,6 +95,14 @@ public static class SkyHappenings
             SkyHappeningKind.Bats => 24f,
             SkyHappeningKind.ShootingStars => 20f,
             SkyHappeningKind.Rocket => 14f,
+            SkyHappeningKind.Starlings => 34f,
+            SkyHappeningKind.SmokeSignal => 42f,
+            SkyHappeningKind.CrateDrop => 40f,
+            SkyHappeningKind.Searchlight => 38f,
+            SkyHappeningKind.Fireflies => 44f,
+            SkyHappeningKind.HeatLightning => 30f,
+            SkyHappeningKind.WeatherBalloon => 40f,
+            SkyHappeningKind.Vultures => 44f,
             _ => 40f,
         };
 
@@ -84,6 +116,11 @@ public static class SkyHappenings
             SkyHappeningKind.Jet => "jetfar",
             SkyHappeningKind.Bats => "batchitter",
             SkyHappeningKind.Rocket => "rocketpop",
+            SkyHappeningKind.Starlings => "starlingrush",
+            SkyHappeningKind.CrateDrop => "farplane",
+            SkyHappeningKind.HeatLightning => "farrumble",
+            SkyHappeningKind.WeatherBalloon => "sondebeep",
+            SkyHappeningKind.Vultures => "vulturecry",
             _ => null,
         };
 
@@ -104,6 +141,14 @@ public static class SkyHappenings
             SkyHappeningKind.ShootingStars => dark ? 3f : 0f,
             SkyHappeningKind.Rocket => dark ? 2f : 0f,
             SkyHappeningKind.Lanterns => hour >= 20f || hour < 1.5f ? (district == District.OldTown ? 4f : 2f) : 0f,
+            SkyHappeningKind.Starlings => (hour is >= 16f and < 20f ? 4f : hour is >= 6f and < 8.5f ? 2f : 0f) * (district is District.Midtown or District.Downtown or District.OldTown ? 1.4f : 1f),
+            SkyHappeningKind.SmokeSignal => hour is >= 7f and < 18f ? (district is District.Industrial or District.Suburbs ? 2.5f : 1.5f) : 0f,
+            SkyHappeningKind.CrateDrop => district == District.Military ? 2.5f : 0.8f,
+            SkyHappeningKind.Searchlight => hour >= 19.5f || hour < 4.5f ? (district == District.Military ? 3.5f : 2f) : 0f,
+            SkyHappeningKind.Fireflies => hour is >= 18.5f and < 23f ? (district is District.Suburbs or District.OldTown or District.Waterfront ? 4f : 0f) : 0f,
+            SkyHappeningKind.HeatLightning => hour >= 19.5f || hour < 5f ? 2f : 0f,
+            SkyHappeningKind.WeatherBalloon => hour is >= 7.5f and < 17f ? (district is District.Medical or District.Military ? 2f : 1f) : 0f,
+            SkyHappeningKind.Vultures => hour is >= 8.5f and < 18f ? (district == District.Medical ? 4f : district == District.Downtown ? 3f : 1.5f) : 0f,
             _ => 0f,
         };
     }

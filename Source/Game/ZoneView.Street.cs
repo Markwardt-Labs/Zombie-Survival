@@ -23,6 +23,8 @@ public sealed partial class ZoneView
         AddChild(Entities);
         ambient = new AmbientLife(world, this, Zone);
         AddChild(ambient);
+        fireflies = new FireflyView(FireflyView.Greenery(Zone.StreetProps));
+        AddChild(fireflies);
         if (Zone.Id == world.City.Manor.StreetZone)
         {
             BuildManorFrontage();
@@ -484,6 +486,8 @@ public sealed partial class ZoneView
         public DrawLayer? Wall { get; init; }
 
         public List<FireLight> Fires { get; } = [];
+
+        public List<TunnelLampNode> Lamps { get; } = [];
 
         public List<(Node2D Node, string Id, int Seed)> Swayers { get; } = [];
 

@@ -33,7 +33,9 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
 
     private int shownHunger;
 
-    private float hungerTalk;
+    private bool foul;
+
+    private readonly AilmentShow ailment;
 
     private float crossTimer;
 
@@ -84,6 +86,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         sprite.Step(member.Id * 0.31f);
         sprite.ShowBand(SocialVisualRules.BandOf(SurvivorRole.Party));
         sprite.PrepareSwings();
+        ailment = new AilmentShow(world, this, sprite, Id, false);
         lastPosition = Position;
     }
 
@@ -96,6 +99,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
     public void Dress(SurvivorMember member)
     {
         missed = member.Missed;
+        foul = member.Sick;
         SurvivorLook look = world.WorkLook(member);
         if (look != shown)
         {
@@ -195,27 +199,23 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
 
         bool braced = PartyRules.Braced(Holding, Down, Dead, sprite.Clip is AnimClip.Idle);
         int hunger = Down || Dead ? 0 : missed;
-        if (braced != wasBraced || hunger != shownHunger)
+        PersonAilment ailing = Down || Dead ? PersonAilment.None : AilmentRules.Of(missed, foul, Health / PartyRules.MaxHealth);
+        bool changed = ailment.Update(dt, Zone, ailing, missed, sprite.Clip is AnimClip.Idle);
+        if (Down || Dead)
+        {
+            ailment.Hide();
+        }
+
+        if (changed || braced != wasBraced || hunger != shownHunger)
         {
             wasBraced = braced;
             shownHunger = hunger;
-            sprite.SetPosture(PartyRules.Posture(braced, hunger));
+            sprite.SetPosture(AilmentRules.Posture(PartyRules.Posture(braced, hunger), ailing));
         }
-
-        UpdateHunger(dt, hunger);
     }
 
-    // One who has gone without says so now and then to whoever walks with them.
-    private void UpdateHunger(float dt, int hunger)
-    {
-        hungerTalk -= dt;
-        if (hunger <= 0 || hungerTalk > 0f || world.Local.Zone != Zone || world.Local.Position.DistanceTo(Position) > 200f)
-        {
-            return;
-        }
-
-        hungerTalk = world.Say(Id, this, PartyRules.HungryLine(hunger)) ? PartyRules.HungryRepeat : 3f;
-    }
+    /// <summary>Gets what shows of what ails the member.</summary>
+    public AilmentShow Ailment => ailment;
 
     // A request does not stop for a walk: the candle goes along on the hip, and is set down beside them while they lie.
     private void UpdateCandle(float dt)

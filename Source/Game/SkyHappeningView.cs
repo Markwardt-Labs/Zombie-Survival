@@ -31,6 +31,9 @@ public sealed partial class SkyHappeningView : Node2D
             ? new SkyBeam(Position + Belly(now), Sweep(now), night * Modulate.A, now.Elapsed)
             : null;
 
+    /// <summary>Gets the happening last shown, or null.</summary>
+    public SkyHappening? Happening => happening;
+
     /// <summary>Gets what is being drawn, or null for an empty sky.</summary>
     public SkyHappeningKind? Shown => Visible ? happening?.Kind : null;
 
@@ -87,8 +90,32 @@ public sealed partial class SkyHappeningView : Node2D
             case SkyHappeningKind.Rocket:
                 DrawRocket(now);
                 break;
-            default:
+            case SkyHappeningKind.Lanterns:
                 DrawLanterns(now);
+                break;
+            case SkyHappeningKind.Starlings:
+                DrawStarlings(now);
+                break;
+            case SkyHappeningKind.SmokeSignal:
+                DrawSmoke(now);
+                break;
+            case SkyHappeningKind.CrateDrop:
+                DrawCrate(now);
+                break;
+            case SkyHappeningKind.Searchlight:
+                DrawFarLight(now);
+                break;
+            case SkyHappeningKind.HeatLightning:
+                DrawHeatLightning(now);
+                break;
+            case SkyHappeningKind.WeatherBalloon:
+                DrawSonde(now);
+                break;
+            case SkyHappeningKind.Vultures:
+                DrawVultures(now);
+                break;
+            default:
+                // Fireflies fly among the greenery, in front of the buildings (see FireflyView).
                 break;
         }
     }
@@ -327,6 +354,156 @@ public sealed partial class SkyHappeningView : Node2D
             DrawCircle(new Vector2(x, y), 10f, new Color(1f, 0.62f, 0.25f, 0.1f * flicker));
             DrawCircle(new Vector2(x, y), 6f, new Color(1f, 0.7f, 0.3f, 0.14f * flicker));
             Stamp(SkyHappeningArt.Texture(now.Kind, 0), new Vector2(x, y), true, new Color(flicker, flicker, flicker));
+        }
+    }
+
+    /// <summary>Returns how brightly the far cloud is lit by its lightning at a time, from zero to one: a swell now and then, seconds apart.</summary>
+    public static float LightningAt(int seed, float elapsed)
+    {
+        int beat = (int)(elapsed / 3.5f);
+        if (FigureMath.Hash(seed, beat, 21) < 0.3f)
+        {
+            return 0f;
+        }
+
+        float into = elapsed - (beat * 3.5f) - 0.4f - (FigureMath.Hash(seed, beat, 22) * 1.8f);
+        return into is < 0f or > 0.8f ? 0f : MathF.Sin(into / 0.8f * MathF.PI);
+    }
+
+    // A cloud of birds that swells, folds over itself and drifts a part of the way across.
+    private void DrawStarlings(SkyHappening now)
+    {
+        float t = now.Elapsed;
+        Vector2 centre = new(
+            (Roll(now, 0, 23) * 240f) - 120f + (Direction(now) * (now.Progress - 0.5f) * 240f) + (MathF.Sin(t * 0.55f) * 34f),
+            Math.Max(38f, now.Height) + (MathF.Sin(t * 0.9f) * 12f));
+        float turn = t * 0.42f;
+        for (int i = 0; i < 140; i++)
+        {
+            float reach = MathF.Sqrt(Roll(now, i, 24));
+            float angle = (Roll(now, i, 25) * Mathf.Tau) + (t * (0.5f + (Roll(now, i, 26) * 0.7f)));
+            float x = MathF.Cos(angle) * reach * (54f + (24f * MathF.Sin(t * 0.8f)));
+            float y = MathF.Sin(angle) * reach * (17f + (8f * MathF.Sin((t * 1.1f) + 1f)));
+            // The fold: one side of the flock lifts as the other drops.
+            y += MathF.Sin((x * 0.055f) + (t * 2.1f)) * 8f;
+            Vector2 at = centre + new Vector2(x, y).Rotated(MathF.Sin(turn) * 0.35f);
+            Stamp(SkyHappeningArt.Texture(now.Kind, (int)((t * 9f) + i) % 2), at, now.Rightward, Shade());
+        }
+    }
+
+    private void DrawSmoke(SkyHappening now)
+    {
+        float x = (Roll(now, 0, 27) * 420f) - 210f;
+        // Three puffs, a blanket held over the fire, and three more.
+        for (int i = 0; i < 12; i++)
+        {
+            float age = now.Elapsed - ((i / 3 * 8f) + (i % 3 * 1.5f));
+            if (age is < 0f or > 17f)
+            {
+                continue;
+            }
+
+            Vector2 at = new(x + (Direction(now) * age * age * 0.12f) + (MathF.Sin(age + i) * 2f), 108f - (age * 5.6f));
+            int size = Math.Min(SkyHappeningArt.PuffSizes - 1, (int)(age / 4f));
+            float alpha = Math.Clamp((17f - age) / 7f, 0f, 1f);
+            Color shade = Shade();
+            Stamp(SkyHappeningArt.Texture(now.Kind, size), at, now.Rightward, new Color(shade.R, shade.G, shade.B, alpha));
+        }
+    }
+
+    private void DrawCrate(SkyHappening now)
+    {
+        Vector2 at = new(
+            (Roll(now, 0, 28) * 380f) - 190f + (Direction(now) * now.Progress * 60f) + (MathF.Sin(now.Elapsed * 1.1f) * 7f),
+            Mathf.Lerp(2f, 128f, now.Progress));
+        float sway = MathF.Sin((now.Elapsed * 1.1f) + 1.4f) * 0.14f;
+        DrawSetTransform(at.Round(), sway, Vector2.One);
+        Texture2D texture = SkyHappeningArt.Texture(now.Kind, 0);
+        DrawTexture(texture, new Vector2(-(texture.GetWidth() / 2), -(texture.GetHeight() / 2)), Shade());
+        if (night > 0.4f && now.Elapsed % 1.4f < 0.3f)
+        {
+            DrawCircle(new Vector2(0f, 14f), 4f, new Color(1f, 0.2f, 0.16f, 0.3f));
+            DrawRect(new Rect2(-1f, 13f, 2f, 2f), new Color(1f, 0.4f, 0.3f));
+        }
+
+        DrawSetTransform(Vector2.Zero);
+    }
+
+    private void DrawFarLight(SkyHappening now)
+    {
+        Vector2 foot = new((Roll(now, 0, 29) * 440f) - 220f, 116f);
+        float lean = (MathF.Sin(now.Elapsed * 0.45f) * 0.55f) + (MathF.Sin(now.Elapsed * 0.19f) * 0.25f);
+        Vector2 way = new(MathF.Sin(lean), -MathF.Cos(lean));
+        Vector2 across = new(-way.Y, way.X);
+        Vector2 far = foot + (way * 170f);
+        Color beam = new(0.84f, 0.92f, 1f);
+        foreach ((float wide, float strength) in new[] { (24f, 0.14f), (11f, 0.2f) })
+        {
+            DrawPolygon(
+                [foot - (across * 2f), foot + (across * 2f), far + (across * wide), far - (across * wide)],
+                [new Color(beam, strength * night * 2.2f), new Color(beam, strength * night * 2.2f), new Color(beam, 0f), new Color(beam, 0f)]);
+        }
+
+        DrawCircle(foot, 6f, new Color(beam, 0.25f * night));
+        Stamp(SkyHappeningArt.Texture(now.Kind, 0), foot + new Vector2(0f, 3f), true, Colors.White);
+    }
+
+    private void DrawHeatLightning(SkyHappening now)
+    {
+        Vector2 at = new((Roll(now, 0, 30) * 420f) - 210f, 66f + (Roll(now, 0, 31) * 18f));
+        float flash = LightningAt(now.Seed, now.Elapsed) * (GameSettings.Current.ReduceFlashing ? Accessibility.ReducedLightning : 1f);
+        Texture2D cloud = SkyHappeningArt.Texture(now.Kind, 0);
+        Stamp(cloud, at, now.Rightward, new Color(1f + (flash * 0.8f), 1f + (flash * 0.8f), 1f + (flash * 1.1f)));
+        if (flash <= 0f)
+        {
+            return;
+        }
+
+        int beat = (int)(now.Elapsed / 3.5f);
+        Vector2 inside = at + new Vector2((Roll(now, beat, 32) - 0.5f) * 44f, (Roll(now, beat, 33) - 0.5f) * 8f);
+        // The light inside the cloud, soft edged.
+        for (int ring = 4; ring >= 1; ring--)
+        {
+            DrawCircle(inside, ring * 4f, new Color(0.84f, 0.86f, 1f, 0.1f * flash));
+        }
+        if (Roll(now, beat, 34) < 0.5f)
+        {
+            Vector2 from = inside + new Vector2(0f, 10f);
+            for (int i = 0; i < 5; i++)
+            {
+                Vector2 next = from + new Vector2((Roll(now, (beat * 7) + i, 35) - 0.5f) * 12f, 7f);
+                DrawLine(from, next, new Color(0.96f, 0.97f, 1f, flash), 1f);
+                from = next;
+            }
+        }
+    }
+
+    private void DrawSonde(SkyHappening now)
+    {
+        Vector2 at = new(
+            (Roll(now, 0, 36) * 360f) - 180f + (Direction(now) * now.Progress * 90f) + (MathF.Sin(now.Elapsed * 0.8f) * 4f),
+            Mathf.Lerp(122f, -18f, now.Progress));
+        Stamp(SkyHappeningArt.Texture(now.Kind, 0), at, true, Shade());
+        if (now.Elapsed % 2f < 0.35f)
+        {
+            Vector2 lamp = at + new Vector2(2f, 13f);
+            DrawCircle(lamp, 4f, new Color(1f, 0.3f, 0.2f, 0.35f));
+            DrawRect(new Rect2(lamp - Vector2.One, new Vector2(2f, 2f)), new Color(1f, 0.45f, 0.3f));
+        }
+    }
+
+    private void DrawVultures(SkyHappening now)
+    {
+        Vector2 centre = new((Roll(now, 0, 37) * 360f) - 180f, 44f + (Roll(now, 0, 38) * 24f));
+        int count = 3 + (int)(Roll(now, 0, 39) * 3f);
+        for (int i = 0; i < count; i++)
+        {
+            float angle = (Direction(now) * now.Elapsed * (0.5f + (0.06f * i))) + (i * Mathf.Tau / count);
+            float wide = 34f + (Roll(now, i, 40) * 34f);
+            Vector2 at = centre + new Vector2(MathF.Cos(angle) * wide, (MathF.Sin(angle) * wide * 0.28f) + ((i % 3 - 1) * 9f));
+            // Level on the long sides, wings raised in a slow beat, and banked into the turns.
+            int pose = MathF.Abs(MathF.Cos(angle)) > 0.8f ? 2 : (now.Elapsed + (i * 2.3f)) % 7f < 0.8f ? 1 : 0;
+            Stamp(SkyHappeningArt.Texture(now.Kind, pose), at, MathF.Sin(angle) * Direction(now) < 0f, Shade());
         }
     }
 }

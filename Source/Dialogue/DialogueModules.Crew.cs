@@ -23,6 +23,7 @@ internal static partial class DialogueModules
         b.Node("start")
             .Say(Req.ZombiesNear, "Zombies. Close. Whatever you want to say, say it fast.", 5)
             .Say(Req.HasRole(SurvivorRole.Outpost), "{player}. Quiet enough at the post. What do you need?", 3)
+            .Say(c => c.MemberSick, "Do not come too close, {player}. That water was foul and my stomach knows it.", 6)
             .Say(c => c.Missed >= 2, "{player}, I have missed two meals. I do not want to leave, but I cannot go hungry much longer.", 5)
             .Say(Req.Hungry, "I missed a meal. Not blaming anyone. Just saying.", 4)
             .Say(Req.All(Req.Night, Req.Tone(DialogueTone.Jumpy)), "It is night. Keep the lamp low. What do you need?", 3)
@@ -152,6 +153,7 @@ internal static partial class DialogueModules
     private static void AddCrewStatus(DialogueBuilder b, bool atBase)
     {
         NodeBuilder status = b.Node("status")
+            .Say(c => c.MemberSick, "The water turned my stomach and nothing stayed down. A proper meal and clean water will put me right.", 6)
             .Say(c => c.Missed >= 2, "I have gone without food two meals in a row. Another and I will have to go. I would rather not.", 5)
             .Say(Req.Hungry, "I missed a meal. It is fine. It happens. But do not let it happen twice.", 4)
             .Say(c => atBase && c.StashFood == 0, "The stash is empty. I try not to look at it. Please find food.", 4)

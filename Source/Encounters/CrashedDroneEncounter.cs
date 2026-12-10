@@ -56,7 +56,7 @@ public sealed class CrashedDroneEncounter : DailyEncounter
     /// <inheritdoc />
     protected override void Idle(IEncounterHost host, EncounterPlan plan, EncounterState state)
     {
-        if (!state.Done && Every(host, plan, state, "beep", 380f, beepSeconds))
+        if (!state.Done && OnBeat(host, plan, state, "beep", 380f, beepSeconds))
         {
             host.Sound("dronebeep", plan.Zone, plan.Point(Focus));
             host.Lure(plan.Zone, plan.Anchor, 300f);

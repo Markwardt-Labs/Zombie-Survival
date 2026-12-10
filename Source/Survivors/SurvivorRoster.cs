@@ -291,6 +291,7 @@ public sealed class SurvivorRoster(CampaignState campaign)
             if (rank < fed && !sick)
             {
                 member.Missed = 0;
+                member.Sick = false;
             }
             else if (++member.Missed >= LeaveAfterMissed)
             {
@@ -299,10 +300,12 @@ public sealed class SurvivorRoster(CampaignState campaign)
             }
             else if (sick)
             {
+                member.Sick = true;
                 result.Sick.Add(member);
             }
             else
             {
+                member.Sick = false;
                 result.Hungry.Add(member);
             }
         }
@@ -344,7 +347,7 @@ public sealed class SurvivorRoster(CampaignState campaign)
     }
 
     private static SurvivorMember Copy(SurvivorMember member)
-        => new() { Id = member.Id, Name = member.Name, Trade = member.Trade, Personality = member.Personality, Look = member.Look, Role = member.Role, Specialist = member.Specialist, Outpost = member.Outpost, Leader = member.Leader, Missed = member.Missed };
+        => new() { Id = member.Id, Name = member.Name, Trade = member.Trade, Personality = member.Personality, Look = member.Look, Role = member.Role, Specialist = member.Specialist, Outpost = member.Outpost, Leader = member.Leader, Missed = member.Missed, Sick = member.Sick };
 
     private string? SourceBlocker(SourceKind kind)
         => campaign.IsConnected(kind) ? null : $"Needs the {SourceCatalog.Of(kind).Name} source connected";

@@ -23,6 +23,10 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
 
     private int missed;
 
+    private readonly bool foul;
+
+    private readonly AilmentShow ailment;
+
     private bool stanceRight;
 
     private float gazeLeft;
@@ -53,6 +57,8 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
         link = new NpcLink(world, this, sprite, NpcKeys.Of(NpcKind.Crew, member.Id));
         idle = new NpcIdle(world, sprite, look, link.Key, zone, position, new NpcIdleContext(world.City.Zones[zone].IsRoom, member.Role == SurvivorRole.Guard, false, false, false, Bed: false, Pace: false));
         ZIndex = world.ActorLayer(zone, position);
+        foul = member.Sick;
+        ailment = new AilmentShow(world, this, sprite, member.Id, true);
         DressSocial(member);
         DressWork(member);
     }
@@ -109,9 +115,18 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
             sprite.Face(stanceRight);
         }
 
-        bool sits = SocialStanceRules.Sits(Activity) || Pose == CrewPose.Eat;
-        sprite.SetPosture(new FigurePosture((sits ? FigureTellRules.CrouchSquash : 1f) * BaseCrewRules.HungerSquash(missed), SocialStanceRules.Lean(value) + (sits ? 0.05f : 0f) + BaseCrewRules.HungerLean(missed), 0f, 1f, Colors.White));
+        Settle();
     }
+
+    private void Settle()
+    {
+        bool sits = SocialStanceRules.Sits(Activity) || Pose == CrewPose.Eat;
+        FigurePosture stance = new((sits ? FigureTellRules.CrouchSquash : 1f) * BaseCrewRules.HungerSquash(missed), SocialStanceRules.Lean(mood) + (sits ? 0.05f : 0f) + BaseCrewRules.HungerLean(missed), 0f, 1f, Colors.White);
+        sprite.SetPosture(AilmentRules.Posture(stance, ailment.Shown));
+    }
+
+    /// <summary>Gets what shows of what ails the survivor.</summary>
+    public AilmentShow Ailment => ailment;
 
     /// <summary>Turns the survivor to look at a point for some seconds, as when they speak of what stands there.</summary>
     public void LookAt(float x, float seconds)
@@ -140,6 +155,7 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
         HideTool(driven);
         if (driven)
         {
+            ailment.Hide();
             sprite.Gait = 1f;
             sprite.SetWork(null, 0f);
             request.Hide(link.Dead);
@@ -148,6 +164,7 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
 
         if (UpdateScuffle())
         {
+            ailment.Hide();
             sprite.SetWork(null, 0f);
             HideTool(true);
             return;
@@ -156,7 +173,13 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
         UpdateRequestSpeech(dt);
         request.Update(dt);
         UpdateWork(dt);
-        idle.Update(dt, Pose != CrewPose.Stand || actionLeft > 0f || RoutinePlan.IsWork(Activity) || mood != CrewMood.Plain || SocialStanceRules.Sits(Activity) || Activity is RoutineActivity.Eating or RoutineActivity.Sleeping);
+        PersonAilment ailing = AilmentRules.Of(missed, foul, world.NpcHealthOf(link.Key));
+        if (ailment.Update(dt, Zone, ailing, missed, Pose == CrewPose.Stand && actionLeft <= 0f && Activity != RoutineActivity.Sleeping))
+        {
+            Settle();
+        }
+
+        idle.Update(dt, ailment.Stance != null || Pose != CrewPose.Stand || actionLeft > 0f || RoutinePlan.IsWork(Activity) || mood != CrewMood.Plain || SocialStanceRules.Sits(Activity) || Activity is RoutineActivity.Eating or RoutineActivity.Sleeping);
         if (actionLeft > 0f)
         {
             actionLeft -= dt;
@@ -168,7 +191,7 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
         else
         {
             actionTimer -= dt;
-            if (actionTimer <= 0f && Pose == CrewPose.Stand && (RoutinePlan.IsWork(Activity) || Role is SurvivorRole.Crafter or SurvivorRole.Engineer or SurvivorRole.Farmer))
+            if (actionTimer <= 0f && Pose == CrewPose.Stand && ailment.Stance == null && (RoutinePlan.IsWork(Activity) || Role is SurvivorRole.Crafter or SurvivorRole.Engineer or SurvivorRole.Farmer))
             {
                 actionTimer = RoutinePlan.IsWork(Activity) ? 4f + (MemberId % 3) : 7f + (MemberId % 5);
                 actionLeft = 1.6f;
@@ -189,6 +212,9 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
         {
             gazeLeft -= dt;
             sprite.Face(gazeX >= Position.X);
+
+            // The tool goes over to the other side with the hands.
+            UpdateTool();
             return;
         }
 

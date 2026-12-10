@@ -52,6 +52,14 @@ public sealed class FigureSheet
     /// <summary>Gets the search frames: a survivor crouched over the work, a zombie on its knees feeding, and the idle for a crawler.</summary>
     public Texture2D[] Search { get; }
 
+    private static int Lowest(FigureRenderer renderer, FigurePose pose)
+    {
+        FigureBuffer buffer = renderer.Render(pose);
+        int row = buffer.BottomRow();
+        buffer.Recycle();
+        return row;
+    }
+
     private static FigureBuffer Settled(FigureRenderer renderer, FigurePose pose, FigurePose? previous, bool exact)
     {
         FigureBuffer buffer = renderer.Render(pose, previous);
@@ -72,6 +80,7 @@ public sealed class FigureSheet
                 WeaponPos = pose.WeaponPos + shift,
             };
             pose = moved;
+            buffer.Recycle();
             buffer = renderer.Render(pose, previous);
         }
 
@@ -91,15 +100,15 @@ public sealed class FigureSheet
         {
             WorkerPool.Art.Check();
             FigurePose[] laid = [.. poses.Select(p => p.WeaponPos == null ? Grounded(renderer, p, held, weaponLook) : p)];
-            return laid.Select((pose, i) => Settled(renderer, pose, swoosh && i is 2 or 3 or 4 ? laid[i - 1] : null, settle >= 0 && i >= settle).ToImage()).ToArray();
+            return laid.Select((pose, i) => Settled(renderer, pose, swoosh && i is 2 or 3 or 4 ? laid[i - 1] : null, settle >= 0 && i >= settle).Flatten()).ToArray();
         }
 
         // Bent knees reach lower than a flat sole. The frames of a kneel share one lift, found from the first, so each is painted once.
         Image[] Kneeling(FigurePose[] poses)
         {
             WorkerPool.Art.Check();
-            Vector2 lift = new(0f, -Math.Max(0, renderer.Render(poses[0]).BottomRow() - 62));
-            return poses.Select(p => renderer.Render(p with { HipY = p.HipY + lift.Y, FootN = p.FootN + lift, FootF = p.FootF + lift }).ToImage()).ToArray();
+            Vector2 lift = new(0f, -Math.Max(0, Lowest(renderer, poses[0]) - 62));
+            return poses.Select(p => renderer.Render(p with { HipY = p.HipY + lift.Y, FootN = p.FootN + lift, FootF = p.FootF + lift }).Flatten()).ToArray();
         }
 
         FigurePose[] attack = FigureAnimator.Attack(look.Kind, held);
@@ -127,7 +136,7 @@ public sealed class FigureSheet
         {
             WorkerPool.Art.Check();
             FigureRenderer renderer = pose == NpcIdlePose.Hammer ? hammer : plain;
-            set[(int)pose] = [.. FigureAnimator.IdlePose(pose).Select(p => Settled(renderer, p, null, false).ToImage())];
+            set[(int)pose] = [.. FigureAnimator.IdlePose(pose).Select(p => Settled(renderer, p, null, false).Flatten())];
         }
 
         return set;
@@ -140,7 +149,7 @@ public sealed class FigureSheet
         return [.. FigureAnimator.Push().Select(p =>
         {
             WorkerPool.Art.Check();
-            return Settled(renderer, p, null, false).ToImage();
+            return Settled(renderer, p, null, false).Flatten();
         })];
     }
 
@@ -155,7 +164,7 @@ public sealed class FigureSheet
         {
             WorkerPool.Art.Check();
             poses[i] = Grounded(renderer, poses[i], weapon, weaponLook);
-            frames[i] = Settled(renderer, poses[i], arc[i] && i > 0 ? poses[i - 1] : null, false).ToImage();
+            frames[i] = Settled(renderer, poses[i], arc[i] && i > 0 ? poses[i - 1] : null, false).Flatten();
             hands[i] = renderer.Layout(poses[i]).HandN - new Vector2(32f, 61f);
         }
 
@@ -173,7 +182,7 @@ public sealed class FigureSheet
         {
             WorkerPool.Art.Check();
             FigurePose pose = Grounded(renderer, poses[i], weapon, weaponLook);
-            frames[i] = Settled(renderer, pose, null, false).ToImage();
+            frames[i] = Settled(renderer, pose, null, false).Flatten();
             hands[i] = renderer.Layout(pose).HandN - new Vector2(32f, 61f);
         }
 
@@ -182,9 +191,15 @@ public sealed class FigureSheet
 
     /// <summary>Paints the frames of a piece of work with empty hands (see <see cref="CrewPose"/>), with where the near hand is from the feet in each. It can run on a worker thread.</summary>
     public static (Image[] Frames, Vector2[] Hands, bool[] Turned, int HitFrame) PaintWork(FigureLook look, CrewPose work)
+        => PaintEmptyHanded(look, FigureAnimator.Work(work), BaseCrewRules.StrikeFrame);
+
+    /// <summary>Paints the frames of the standing pose of someone who ails, with where the near hand is.</summary>
+    public static (Image[] Frames, Vector2[] Hands, bool[] Turned, int HitFrame) PaintAilment(FigureLook look, AilmentStance stance)
+        => PaintEmptyHanded(look, FigureAnimator.Ailment(stance), 0);
+
+    private static (Image[] Frames, Vector2[] Hands, bool[] Turned, int HitFrame) PaintEmptyHanded(FigureLook look, FigurePose[] poses, int hit)
     {
         FigureRenderer renderer = new(look with { Kind = FigureKind.Survivor }, FigureWeapon.None);
-        FigurePose[] poses = FigureAnimator.Work(work);
         Image[] frames = new Image[poses.Length];
         Vector2[] hands = new Vector2[poses.Length];
         for (int i = 0; i < poses.Length; i++)
@@ -192,13 +207,13 @@ public sealed class FigureSheet
             WorkerPool.Art.Check();
 
             // Bent knees reach below the soles; the pose is lifted first so the hand is where the picture has it.
-            Vector2 lift = new(0f, -Math.Max(0, renderer.Render(poses[i]).BottomRow() - 62));
+            Vector2 lift = new(0f, -Math.Max(0, Lowest(renderer, poses[i]) - 62));
             FigurePose pose = poses[i] with { HipY = poses[i].HipY + lift.Y, FootN = poses[i].FootN + lift, FootF = poses[i].FootF + lift };
-            frames[i] = renderer.Render(pose).ToImage();
+            frames[i] = renderer.Render(pose).Flatten();
             hands[i] = renderer.Layout(pose).HandN - new Vector2(32f, 61f);
         }
 
-        return (frames, hands, new bool[poses.Length], BaseCrewRules.StrikeFrame);
+        return (frames, hands, new bool[poses.Length], hit);
     }
 
     // A swing or a carry that reaches past the feet would be sliced off by the edge of the frame, so the weapon is laid so that its end rests on the ground.

@@ -18,6 +18,8 @@ public sealed partial class ZoneView
         AddChild(new DrawLayer(PaintRoof, -2));
         snowLayer = new DrawLayer(PaintSnow, -1) { Visible = false };
         AddChild(snowLayer);
+        fireflies = new FireflyView(FireflyView.Greenery(Zone.StreetProps));
+        AddChild(fireflies);
         searchlight = new RoofSearchlight(Zone.Floor);
         AddChild(searchlight);
         AddChild(Entities);

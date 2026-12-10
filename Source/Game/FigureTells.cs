@@ -20,6 +20,9 @@ public enum TellPulse : byte
 
     /// <summary>Heavy plate rattles at a step: two small sparks at the feet.</summary>
     Rattle,
+
+    /// <summary>A bout of being sick: a spatter from a bent figure's mouth.</summary>
+    Retch,
 }
 
 /// <summary>The small effects that sit on one figure and show what is going on with it: blood drips, breath, sweat, Z puffs, a bandage patch, a net. A bounded handful of square particles and a few flat shapes, drawn on top of the figure and sorted with it. It only wakes while a tell is on.</summary>
@@ -114,6 +117,13 @@ public sealed partial class FigureTells : Node2D
             case TellPulse.Rattle:
                 Emit(new Vector2(Rand(-5f, 5f), -Rand(6f, 14f)), new Vector2(Rand(-14f, 14f), -Rand(4f, 12f)), 0.3f, new Color(1f, 0.82f, 0.45f), 3, 0, 2);
                 Emit(new Vector2(Rand(-5f, 5f), -Rand(10f, 20f)), new Vector2(Rand(-14f, 14f), -Rand(4f, 12f)), 0.3f, new Color(0.75f, 0.77f, 0.82f), 0, 160f, 2);
+                break;
+            case TellPulse.Retch:
+                for (int i = 0; i < 12; i++)
+                {
+                    Emit(new Vector2(Facing * Rand(8f, 13f), -Height * Rand(0.5f, 0.58f)), new Vector2(Facing * Rand(6f, 34f), -Rand(0f, 10f)), 0.9f, i % 3 == 0 ? new Color(0.74f, 0.8f, 0.34f) : new Color(0.52f, 0.68f, 0.18f), 0, 170f, 2);
+                }
+
                 break;
             case TellPulse.Chip:
                 for (int i = 0; i < Math.Clamp(amount, 1, 6); i++)

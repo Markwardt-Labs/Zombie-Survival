@@ -106,7 +106,7 @@ public sealed class BatteryTrolleyEncounter : DailyEncounter
     /// <inheritdoc />
     protected override void Idle(IEncounterHost host, EncounterPlan plan, EncounterState state)
     {
-        if (!state.Has("unplugged") && Every(host, plan, state, "arc", 240f, (float)arcPeriod))
+        if (!state.Has("unplugged") && OnBeat(host, plan, state, "arc", 240f, arcPeriod))
         {
             host.Sound("arcsnap", plan.Zone, plan.Point(Focus));
         }

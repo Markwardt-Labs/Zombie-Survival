@@ -74,14 +74,25 @@ public sealed class NpcIdle
     /// <summary>Gets the pose shown now, <see cref="NpcIdlePose.None"/> for the plain idle.</summary>
     public NpcIdlePose Current { get; private set; }
 
+    /// <summary>Gets whether the figure is away from its post on a stroll, so nothing that is done at the post should begin or turn them yet.</summary>
+    public bool Strolling => strayed != 0f;
+
     /// <summary>Runs one frame; busy means the person does something of their own (a work clip, a fight, a talk) and idles by no pose.</summary>
     public void Update(float dt, bool busy)
     {
-        if (busy || world.Talking)
+        if (busy)
         {
             // Whatever has the figure now places it itself.
             Rest();
             Stop();
+            checkTimer = 0.2f;
+            return;
+        }
+
+        if (world.Talking)
+        {
+            Stop();
+            Stroll(0f, dt);
             checkTimer = 0.2f;
             return;
         }
@@ -139,7 +150,8 @@ public sealed class NpcIdle
         float step = next - strayed;
         strayed = next;
         sprite.Position = new Vector2(strayed, 0f);
-        if (Math.Abs(step) > 0.001f)
+        // Back on the post the walk ends at once: nothing moves the figure there again.
+        if (Math.Abs(step) > 0.001f && (strayed != 0f || goal != 0f))
         {
             sprite.Gait = strollGait;
             sprite.Face(step > 0f);
@@ -160,10 +172,18 @@ public sealed class NpcIdle
             return;
         }
 
+        // Someone else may have moved the figure or given it a clip of its own already; only what the stroll set is undone.
+        if (sprite.Position == new Vector2(strayed, 0f))
+        {
+            sprite.Position = Vector2.Zero;
+        }
+
         strayed = 0f;
-        sprite.Position = Vector2.Zero;
         sprite.Gait = 1f;
-        sprite.Play(AnimClip.Idle);
+        if (sprite.Clip == AnimClip.Walk)
+        {
+            sprite.Play(AnimClip.Idle);
+        }
     }
 
     private void Apply(NpcIdlePose pose)

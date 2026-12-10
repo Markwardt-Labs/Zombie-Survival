@@ -45,13 +45,16 @@ public sealed partial class ZoneView
             AddAccessGate(gate, items);
         }
 
+        AddTunnelLamps(chunk, items, Inside);
+
         // As on a street, a tag or pipe run that would be painted over an earlier one is left unpainted.
         HashSet<int> overpainted = StreetPropCatalog.Overpainted(Zone.StreetProps);
         foreach ((StreetProp prop, int propIndex) in Zone.StreetProps.Select((p, i) => (p, i)).Where(t => Inside(t.p.Position.X) && !overpainted.Contains(t.i)))
         {
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
             Texture2D texture = prop.Id == "tunnel_pillar" ? ArtLibrary.TunnelPillar(Zone.Access, prop.Seed) : ArtLibrary.StreetProp(prop.Id, prop.Seed);
-            Sprite2D propSprite = AddShadowed(texture, prop.Position, def.FootWidth, prop.Flip, items);
+            Vector2 at = TagPlaces.TryGetValue(propIndex, out float tagX) ? new Vector2(tagX, prop.Position.Y) : prop.Position;
+            Sprite2D propSprite = AddShadowed(texture, at, def.FootWidth, prop.Flip, items);
             RegisterStreetContainer(propIndex, prop, propSprite, chunk);
             if (prop.Id == "fire_barrel")
             {
@@ -72,6 +75,31 @@ public sealed partial class ZoneView
                     chunk.Fires.Add(AddFire(items, new Vector2(x, Zone.Floor.Position.Y - 62f), 190f, 0.9f, false, (int)x));
                 }
             }
+        }
+    }
+
+    private List<TunnelLight>? tunnelLights;
+
+    private Dictionary<int, float>? tagPlaces;
+
+    private Dictionary<int, float> TagPlaces => tagPlaces ??= TunnelDecor.TagPlaces(Zone, WallPieces);
+
+    private void AddTunnelLamps(StreetChunk chunk, Node2D items, Func<float, bool> inside)
+    {
+        tunnelLights ??= TunnelDecor.Lights(Zone, WallPieces);
+        foreach (TunnelLight source in tunnelLights.Where(l => inside(l.At.X)))
+        {
+            // Only a hole in the road overhead lets a beam be seen; stairs just spill light at their foot.
+            bool open = source.Kind == TunnelLightKind.Shaft && Zone.Gates.Any(g => g.Position == source.At.X && g.Side == GateSide.North && g.Kind is GateKind.Manhole or GateKind.LargeSewer);
+            TunnelLampNode lamp = new(source.Kind, source.At, open ? source.At.Y - tunnelCeiling : 0f);
+            // A beam hangs in front of the ladder it falls past, everything else is part of the wall.
+            if (open)
+            {
+                lamp.ZIndex = 1;
+            }
+
+            items.AddChild(lamp);
+            chunk.Lamps.Add(lamp);
         }
     }
 

@@ -251,6 +251,7 @@ public partial class GameWorld
             }
 
             pendingThrows.RemoveAt(i);
+            LandOnHazards(thrown.Zone, thrown.Landing, thrown.Kind);
             if (thrown.Kind == GadgetRules.ThrowFlare)
             {
                 HostLightFlare(thrown.Zone, thrown.Landing);

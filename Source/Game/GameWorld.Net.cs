@@ -426,6 +426,7 @@ public partial class GameWorld
         }
 
         RpcId(peer, nameof(RpcSpills), JsonSerializer.Serialize(spills.ToData()));
+        RpcId(peer, nameof(RpcStreetHazards), JsonSerializer.Serialize(StreetHazards.ToSync()));
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

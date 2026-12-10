@@ -5,6 +5,9 @@ public enum InteractionImportance
 {
     Stranger,
     Event,
+
+    /// <summary>A wailing car to silence or a can of leaked fuel to drain.</summary>
+    Hazard,
     Encounter,
     Contract,
     Nature,

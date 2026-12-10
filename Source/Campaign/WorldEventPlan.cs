@@ -41,14 +41,6 @@ public static class WorldEventPlan
     /// <summary>The seconds a generator hums.</summary>
     public static readonly float HumSeconds = 40f;
 
-    /// <summary>The seconds a car alarm keeps ringing, and how often it rings.</summary>
-    public static readonly float AlarmSeconds = 24f;
-
-    public static readonly float AlarmPulse = 4f;
-
-    /// <summary>How far a car alarm carries, in pixels.</summary>
-    public static readonly float AlarmRadius = 700f;
-
     /// <summary>How far distant gunfire carries and how long the dead stay drawn to it.</summary>
     public static readonly float GunfireRadius = 900f;
 

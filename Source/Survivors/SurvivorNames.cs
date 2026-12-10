@@ -1,19 +1,19 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The first names and personality lines survivors are given.</summary>
+/// <summary>The first names and personality lines survivors are given. No name here is one of a place's keepers or residents.</summary>
 public static class SurvivorNames
 {
     public static IReadOnlyList<string> Female { get; } =
     [
-        "Mara", "Ines", "Tessa", "Nora", "Willa", "June", "Odette", "Priya", "Hana", "Greta",
+        "Mara", "Ingrid", "Tessa", "Noemi", "Willa", "June", "Ottilie", "Pilar", "Hana", "Greta",
         "Lena", "Ruth", "Cora", "Dahlia", "Esme", "Frida", "Imani", "Joss", "Kira", "Lucia",
-        "Maeve", "Nadia", "Opal", "Petra", "Rosa", "Sunny", "Tamsin", "Uma", "Vera", "Yara",
+        "Maeve", "Nadia", "Opal", "Petra", "Romy", "Sunny", "Talia", "Uma", "Vera", "Yara",
     ];
 
     public static IReadOnlyList<string> Male { get; } =
     [
-        "Gus", "Theo", "Bram", "Emil", "Felix", "Hugo", "Ivan", "Jonas", "Kofi", "Leo",
-        "Marcus", "Nico", "Otto", "Pablo", "Quinn", "Rafe", "Silas", "Tobias", "Ulrich", "Viktor",
+        "Gideon", "Theo", "Bram", "Emil", "Felix", "Hugo", "Ivan", "Jonas", "Kofi", "Leo",
+        "Marcus", "Nico", "Otto", "Pablo", "Quinn", "Rhett", "Silas", "Tavish", "Ulrich", "Viktor",
         "Wes", "Xavi", "Yusuf", "Zane", "Abel", "Cyrus", "Dario", "Elias", "Floyd", "Hector",
     ];
 

@@ -177,7 +177,7 @@ public partial class GameWorld
                 }
 
                 isDoor = gate.HasDoor;
-                return interaction;
+                return CartAtGate(zone, gate, position, interaction, ref isDoor);
             }
         }
 
@@ -250,6 +250,7 @@ public partial class GameWorld
         Offer(TrapInteraction(zone, position), InteractionImportance.Trap);
         Offer(CartInteraction(zone, position), InteractionImportance.Haul);
         Offer(PileInteraction(zone, position), InteractionImportance.Haul);
+        Offer(StreetHazardInteraction(zone, position), InteractionImportance.Hazard);
         Offer(SpillInteraction(zone, position), InteractionImportance.Spill);
         Offer(PetStrayInteraction(zone, position), InteractionImportance.Pet);
         int index = InteractionPriority.Pick(candidates);
@@ -516,15 +517,10 @@ public partial class GameWorld
             return;
         }
 
-        string[] order = ["bandage", "painkillers", "beans", "bar", "medkit"];
-        foreach (string id in order)
+        int slot = QuickHealRules.Pick(Local.Bag.Slots);
+        if (slot >= 0)
         {
-            int slot = Array.FindIndex(Local.Bag.Slots, s => s != null && s.Id == id);
-            if (slot >= 0)
-            {
-                UseSlot(slot);
-                return;
-            }
+            UseSlot(slot);
         }
     }
 

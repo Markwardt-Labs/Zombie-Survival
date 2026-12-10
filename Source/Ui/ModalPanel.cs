@@ -133,10 +133,48 @@ public sealed partial class ModalPanel : Control
         }
     }
 
-    /// <summary>Rebuilds the content from current state, keeping the scroll position.</summary>
+    public override void _Input(InputEvent @event)
+    {
+        Viewport viewport = GetViewport();
+        if (UiKit.InteractPresses(viewport, @event))
+        {
+            return;
+        }
+
+        Control? focus = viewport.GuiGetFocusOwner();
+        if (focus is LineEdit || content == null)
+        {
+            return;
+        }
+
+        bool inside = focus != null && IsAncestorOf(focus);
+        if (@event.IsActionPressed(GameInput.Up) || @event.IsActionPressed(GameInput.Down) || @event.IsActionPressed("ui_up") || @event.IsActionPressed("ui_down"))
+        {
+            if (inside)
+            {
+                viewport.SetInputAsHandled();
+                FocusKeys.Step(focus!, @event.IsActionPressed(GameInput.Down) || @event.IsActionPressed("ui_down"));
+            }
+            else if (FocusKeys.Focusables(content).FirstOrDefault() is { } first)
+            {
+                viewport.SetInputAsHandled();
+                first.GrabFocus();
+            }
+        }
+        else if (inside && focus is not HSlider && (@event.IsActionPressed(GameInput.Left) || @event.IsActionPressed(GameInput.Right))
+            && FocusKeys.RowNeighbor(focus!, @event.IsActionPressed(GameInput.Left)) is { } beside)
+        {
+            viewport.SetInputAsHandled();
+            beside.GrabFocus();
+        }
+    }
+
+    /// <summary>Rebuilds the content from current state, keeping the scroll position and the place of the focus.</summary>
     public void Refresh()
     {
         int position = scroll.ScrollVertical;
+        Control? focused = IsInsideTree() ? GetViewport().GuiGetFocusOwner() : null;
+        int place = focused != null && content != null && content.IsAncestorOf(focused) ? FocusKeys.Focusables(content).IndexOf(focused) : -1;
         if (content != null)
         {
             scroll.RemoveChild(content);
@@ -156,7 +194,15 @@ public sealed partial class ModalPanel : Control
         content.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         scroll.AddChild(content);
         scroll.CustomMinimumSize = new Vector2(0f, scroll.CustomMinimumSize.Y);
-        Callable.From(() => scroll.ScrollVertical = position).CallDeferred();
+        Control rebuilt = content;
+        Callable.From(() =>
+        {
+            scroll.ScrollVertical = position;
+            if (place >= 0 && GodotObject.IsInstanceValid(rebuilt) && rebuilt.IsInsideTree() && FocusKeys.Focusables(rebuilt) is { Count: > 0 } found)
+            {
+                found[Math.Min(place, found.Count - 1)].GrabFocus();
+            }
+        }).CallDeferred();
     }
 
     // Tall content scrolls inside the frame at the chosen scale instead of shrinking the whole panel; only width shrinks it, down to the minimum scale.

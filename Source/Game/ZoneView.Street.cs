@@ -54,6 +54,25 @@ public sealed partial class ZoneView
         }
     }
 
+    /// <summary>Returns the picture of a parked vehicle while its stretch of street is built, or null.</summary>
+    public Sprite2D? VehicleSprite(StreetProp prop)
+    {
+        if (!chunks.TryGetValue(StreetChunking.IndexOf(prop.Position.X, Zone.Width), out StreetChunk? chunk))
+        {
+            return null;
+        }
+
+        foreach ((Sprite2D sprite, StreetProp parked) in chunk.Vehicles)
+        {
+            if (parked == prop)
+            {
+                return sprite;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Gets how many chunks of a street are built right now.</summary>
     public int LoadedChunks => chunks.Count;
 

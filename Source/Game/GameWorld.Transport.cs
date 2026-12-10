@@ -51,7 +51,8 @@ public partial class GameWorld
 
         foreach (PlayerActor player in Players.Values)
         {
-            RideKind ride = RideAt(player.Zone);
+            // Both hands on a handcart: nobody drives and wheels at once.
+            RideKind ride = Pushing(player) ? RideKind.None : RideAt(player.Zone);
             if (player.IsLocal)
             {
                 ride = DriveLocal(ride, dt);
@@ -78,7 +79,7 @@ public partial class GameWorld
             PlayerActor? leader = PartyLeader(member.Leader);
             int stage = leader?.FuelStage ?? FuelGauge.MaxStage;
             bool spare = leader?.SpareFuel ?? false;
-            RideKind carried = FuelGauge.Shown(RideAt(member.Zone), stage, spare);
+            RideKind carried = FuelGauge.Shown(leader != null && Pushing(leader) ? RideKind.None : RideAt(member.Zone), stage, spare);
             member.SetRide(carried, LookOfRide(carried, member.Id + 1));
             member.SetFuel(stage, spare);
             member.LightRide(Lighting, City.Zones[member.Zone].Kind == ZoneKind.Tunnel);

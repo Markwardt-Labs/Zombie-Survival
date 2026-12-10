@@ -482,6 +482,7 @@ public partial class GameWorld
             }
         }
 
+        StrikeHazards(zone, position, right, reach);
         if (hits < maxHits)
         {
             int hostile = HostResolveHostileAttack(attacker, zone, position, right, damage, reach, knock, maxHits - hits);
@@ -789,9 +790,9 @@ public partial class GameWorld
             return;
         }
 
-        if (kind is FxKind.CarAlarm or FxKind.AlarmLamp)
+        if (kind == FxKind.AlarmLamp)
         {
-            ShowAlarmLamp(zone, position, kind == FxKind.CarAlarm);
+            ShowAlarmLamp(zone, position);
             return;
         }
 

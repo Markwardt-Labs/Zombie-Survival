@@ -90,6 +90,9 @@ public sealed record SaveData
     /// <summary>Gets the handcarts and salvage piles. Saves without it set them out anew.</summary>
     public HaulData Haul { get; init; } = new();
 
+    /// <summary>Gets the car alarms that have run flat, the spilled fuel that has burned and the cans drained.</summary>
+    public StreetHazardData StreetHazards { get; init; } = new();
+
     /// <summary>Gets when the supply plane flies again and a flare it has yet to answer.</summary>
     public SignalData Signal { get; init; } = new();
 

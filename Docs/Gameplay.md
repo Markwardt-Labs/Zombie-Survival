@@ -114,6 +114,10 @@ A hungry stray waits in a street of every district after the suburbs. Holding E 
 
 Stray cats, birds and other small animals can be befriended with E too (no food needed, a liked one is quicker): up to six trail behind the player and up to 24 wait at the base. They are purely cosmetic and do nothing; they get a journal Pets page and two achievements; see `Docs/Components/Pets.md`.
 
+## Street hazards
+
+Streets hold cars with a live alarm (a blinking dash light), leaked fuel and broken glass. A struck or shot car wails and draws the dead, a spark or flame lights the fuel under whoever stands in it, and glass crunches underfoot unless crossed crouched; see `Docs/Components/Hazards.md`.
+
 ## Hauling
 
 Every street has a handcart and pallets of bulky goods that no bag can take. Wheeling loads through alleys to the base, an outpost or the manor yard stocks the storage in large amounts, at the price of a slow, rattling walk with both hands full; see `Docs/Components/Haul.md`.

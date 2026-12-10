@@ -287,6 +287,8 @@ public sealed partial class NpcPanel : Control
 
     public override void _Input(InputEvent @event)
     {
+        // Taken before anything runs: leaving or taking a row can remove the panel from the tree, which then has no viewport.
+        Viewport viewport = GetViewport();
         if (!Visible || @event is not InputEventKey { Pressed: true, Echo: false } key)
         {
             return;
@@ -321,7 +323,7 @@ public sealed partial class NpcPanel : Control
             return;
         }
 
-        GetViewport().SetInputAsHandled();
+        viewport.SetInputAsHandled();
     }
 
     private Control Header()

@@ -135,6 +135,7 @@ public sealed partial class GameWorld : Node2D
             UpdateGarden(dt);
             UpdateSignal();
             UpdateHaul(dt);
+            UpdateStreetHazards(dt);
             UpdateDefenders(dt);
             UpdateWardens(dt);
             UpdateRanged(dt);
@@ -262,6 +263,11 @@ public sealed partial class GameWorld : Node2D
         else if (@event.IsActionPressed(GameInput.Flashlight) && !InputBlocked)
         {
             ToggleFlashlight();
+            GetViewport().SetInputAsHandled();
+        }
+        else if (@event.IsActionPressed(GameInput.QuickHeal) && !InputBlocked)
+        {
+            QuickHeal();
             GetViewport().SetInputAsHandled();
         }
         else if (@event is InputEventKey { Pressed: true, Echo: false } key && !InputBlocked)

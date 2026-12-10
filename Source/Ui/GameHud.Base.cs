@@ -154,7 +154,16 @@ public partial class GameHud
         VBoxContainer projects = new() { CustomMinimumSize = new Vector2(projectWidth, 0) };
         projects.AddThemeConstantOverride("separation", 3);
         projects.AddChild(UiKit.Label("Projects (paid from the storage)", 13, UiKit.Muted));
-        foreach (BaseProject project in world.KnownProjects())
+        IReadOnlyList<BaseProject> known = [.. world.KnownProjects()];
+        if (known.Count == 0)
+        {
+            Label none = UiKit.Label("Nothing to build yet. Projects show up as you find their sources.", 10, UiKit.Muted);
+            none.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            none.CustomMinimumSize = new Vector2(projectWidth, 0);
+            projects.AddChild(none);
+        }
+
+        foreach (BaseProject project in known)
         {
             string? blocker = campaign.ProjectBlocker(project, world.Manor.Stash, world.HasSpecialist);
             bool built = campaign.HasProject(project.Id);
@@ -220,9 +229,18 @@ public partial class GameHud
         ScrollContainer scroll = new() { CustomMinimumSize = new Vector2(recipeWidth + 10f, columnHeight), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
         scroll.AddChild(recipes);
         ScrollContainer projectScroll = new() { CustomMinimumSize = new Vector2(projectWidth + 10f, columnHeight), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        row.RemoveChild(projects);
-        projectScroll.AddChild(projects);
-        row.AddChild(projectScroll);
+        // An empty list takes only its two lines, not a column of blank space.
+        if (known.Count > 0)
+        {
+            row.RemoveChild(projects);
+            projectScroll.AddChild(projects);
+            row.AddChild(projectScroll);
+        }
+        else
+        {
+            projectScroll.Free();
+        }
+
         row.AddChild(scroll);
         return row;
     }

@@ -94,8 +94,11 @@ public sealed class BasePage(MenuContext context) : MenuPage(context)
             }
             else
             {
-                actions.AddChild(UiKit.Button(campaign.Lost.Contains(here) ? "Retake outpost" : "Claim as outpost", () => World.CampaignAction("outpost"), 0, 24));
                 string? blocker = World.OutpostBlocker(here);
+                Button claim = UiKit.Button(campaign.Lost.Contains(here) ? "Retake outpost" : "Claim as outpost", () => World.CampaignAction("outpost"), 0, 24);
+                claim.Disabled = blocker != null;
+                claim.TooltipText = blocker ?? string.Empty;
+                actions.AddChild(claim);
                 if (blocker != null)
                 {
                     page.AddChild(MenuTheme.Paragraph(blocker, 10, MenuTheme.Muted));

@@ -78,6 +78,14 @@ public class SurvivorTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void NoSurvivorSharesANameWithAKeeperOrAResidentOfAPlace()
+    {
+        HashSet<string> taken = [.. SpecialCatalog.All.Select(l => l.Character.Name).Concat(PlaceHands.All.Select(h => h.Name)).SelectMany(n => n.Split(' '))];
+        SurvivorNames.Female.Concat(SurvivorNames.Male).Where(taken.Contains).ShouldBeEmpty();
+        SurvivorNames.Female.Concat(SurvivorNames.Male).ShouldBeUnique();
+    }
+
+    [Test]
     public void NamesAreUniqueInACityAndTheListsAreLongEnough()
     {
         (SurvivorNames.Female.Count + SurvivorNames.Male.Count).ShouldBeGreaterThanOrEqualTo(40);

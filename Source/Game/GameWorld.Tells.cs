@@ -5,10 +5,10 @@ public partial class GameWorld
     private readonly Dictionary<(int Zone, int X, int Y), AlarmLamp> alarmLamps = [];
 
     /// <summary>Shows the lamps of a ringing alarm at a point, or keeps the ones already there ringing a little longer.</summary>
-    private void ShowAlarmLamp(int zone, Vector2 position, bool car)
+    private void ShowAlarmLamp(int zone, Vector2 position)
     {
         (int, int, int) key = (zone, (int)(position.X / 8f), (int)(position.Y / 8f));
-        float seconds = (car ? WorldEventPlan.AlarmPulse : TrapRules.NoisePulse) + 0.6f;
+        float seconds = TrapRules.NoisePulse + 0.6f;
         if (alarmLamps.Count > 16)
         {
             foreach ((int Zone, int X, int Y) old in alarmLamps.Where(l => !IsInstanceValid(l.Value) || !l.Value.Ringing).Select(l => l.Key).ToList())
@@ -23,7 +23,7 @@ public partial class GameWorld
             return;
         }
 
-        lamp = new AlarmLamp(position, car, seconds);
+        lamp = new AlarmLamp(position, seconds);
         alarmLamps[key] = lamp;
         EntityParent(zone).AddChild(lamp);
     }

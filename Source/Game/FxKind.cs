@@ -18,7 +18,7 @@ public enum FxKind : byte
     /// <summary>A few small grains of cold breath that drift ahead of a mouth and rise; local only, never sent to peers.</summary>
     Breath = 11,
 
-    /// <summary>A parked car that blinks its lamps while its alarm rings.</summary>
+    /// <summary>Kept for its number only; a wailing car is a parked one now and is told of with the street hazards.</summary>
     CarAlarm = 9,
 
     /// <summary>A pair of blinking lamps over an alarm trap.</summary>

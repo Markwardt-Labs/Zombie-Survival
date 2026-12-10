@@ -128,4 +128,89 @@ public class HaulTests(Node testScene) : TestClass(testScene)
         push.Length.ShouldBeGreaterThan(2);
         push.ShouldAllBe(i => !i.GetUsedRect().Size.Equals(Vector2I.Zero));
     }
+
+    [Test]
+    public void StandingCartsAndHeapedPalletsBlockButLeaveEveryStreetWalkable()
+    {
+        foreach (int seed in new[] { 4, 15, 12345 })
+        {
+            CityMap city = TestCities.Get(seed);
+            HaulState haul = new();
+            (List<(int Zone, Vector2 Position)> carts, List<(int Zone, Vector2 Position, SalvageKind Kind)> piles) = HaulPlanner.Plan(city, (_, _, _) => true);
+            haul.SetOut(carts, piles);
+            List<(NavGrid Grid, ZoneInfo Zone, List<(Vector2 From, Vector2 To)> Ways)> before = [.. city.Zones.Where(z => z.Kind == ZoneKind.Street).Select(z =>
+            {
+                NavGrid grid = new(z);
+                List<Vector2> ends = [.. z.Gates.Select(z.Arrival)];
+                return (grid, z, ends.Skip(1).Where(e => grid.CanReach(ends[0], e)).Select(e => (ends[0], e)).ToList());
+            })];
+            Dictionary<int, int> counts = city.Zones.ToDictionary(z => z.Id, z => z.Blockers.Count);
+            HaulBodies bodies = new();
+            try
+            {
+                HashSet<int> changed = [];
+                bodies.Apply(city.Zones, haul, z => changed.Add(z));
+                changed.Count.ShouldBeGreaterThan(5);
+                Cart cart = haul.Carts[0];
+                ZoneInfo street = city.Zones[cart.Zone];
+                street.CanStand(cart.Position).ShouldBeFalse();
+                street.LineClear(cart.Position + new Vector2(-30f, -2f), cart.Position + new Vector2(30f, -2f)).ShouldBeFalse("it breaks sight like any large prop");
+                foreach ((_, ZoneInfo zone, List<(Vector2 From, Vector2 To)> ways) in before)
+                {
+                    NavGrid grid = new(zone);
+                    ways.ShouldAllBe(w => grid.CanReach(w.From, w.To), $"seed {seed} zone {zone.Id}");
+                }
+
+                haul.Grab(cart.Id, 1);
+                bodies.Apply(city.Zones, haul, _ => { });
+                street.CanStand(cart.Position).ShouldBeTrue("a held cart blocks nothing");
+                haul.Release(1, cart.Zone, new Vector2(street.Gates[0].Position, street.Standing(street.Gates[0]).Y), true);
+                bodies.Apply(city.Zones, haul, _ => { });
+                street.CanStand(haul.Cart(cart.Id)!.Position).ShouldBeTrue("a cart never shuts a way through");
+            }
+            finally
+            {
+                bodies.Apply(city.Zones, new HaulState(), _ => { });
+            }
+
+            city.Zones.ShouldAllBe(z => z.Blockers.Count == counts[z.Id]);
+        }
+    }
+
+    [Test]
+    public void ACartIsNotRunNoseFirstIntoAProp()
+    {
+        ZoneInfo zone = new() { Id = 0, Kind = ZoneKind.Street, Width = 600, Height = CityMap.ZoneHeight, Floor = new Rect2(40f, 216f, 520f, 120f) };
+        zone.Blockers.Add(new Rect2(300f, 240f, 40f, 40f));
+        HaulRules.CartFits(zone, new Vector2(300f - HaulRules.CartAhead - HaulRules.CartNose + 4f, 260f), true).ShouldBeFalse();
+        HaulRules.CartFits(zone, new Vector2(300f - HaulRules.CartAhead - HaulRules.CartNose - 4f, 260f), true).ShouldBeTrue();
+        HaulRules.CartFits(zone, new Vector2(358f, 260f), false).ShouldBeFalse();
+        HaulRules.CartFits(zone, new Vector2(358f, 260f), true).ShouldBeTrue();
+        HaulRules.CartFits(zone, new Vector2(120f, 335.8f), true).ShouldBeTrue("the near edge of the street does not stop a cart");
+    }
+
+    [Test]
+    public void StreetsNoAlleyJoinsToTheManorHaveAWayToPassLoadsHome()
+    {
+        foreach (int seed in new[] { 4, 15, 12345 })
+        {
+            CityMap city = TestCities.Get(seed);
+            bool Home(ZoneInfo zone)
+                => zone.Gates.Any(g => HaulRules.WayHome(city, zone, g.Position));
+
+            foreach (ZoneInfo zone in city.Zones.Where(z => z.Kind == ZoneKind.Street))
+            {
+                // The Medical District wheels over the rubble edge into Downtown instead.
+                bool wanted = zone.District is not (District.Suburbs or District.Midtown or District.Medical);
+                Home(zone).ShouldBe(wanted, $"seed {seed} {zone.District}");
+            }
+        }
+    }
+
+    [Test]
+    public void StatsCountTheLoadsBroughtHome()
+    {
+        StatsRows.Build(new Dictionary<PlayStat, int> { [PlayStat.Hauls] = 4 }, new ProgressStats(), 10, "Normal").ShouldContain(("Loads brought home", "4"));
+        StatsRows.Build(new Dictionary<PlayStat, int>(), new ProgressStats(), 10, "Normal").ShouldNotContain(r => r.Label == "Loads brought home");
+    }
 }

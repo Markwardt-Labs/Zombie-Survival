@@ -153,7 +153,6 @@ public partial class GameWorld
         {
             TickDogPack();
             TickStrangers();
-            TickCarAlarm(dt);
             TickBeacon(dt);
             HostEventTick(dt);
             TickGuards(dt);

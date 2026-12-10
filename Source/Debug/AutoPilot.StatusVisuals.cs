@@ -144,8 +144,7 @@ public partial class AutoPilot
         world.ToggleFlashlight();
         world.Lighting.Cycle.Set(12f);
 
-        // Car alarm lamps (lit half of every half second), worn weapon chips and armor flakes.
-        world.SpawnFxPublic(street.Id, world.Local.Position + new Vector2(90f, 6f), FxKind.CarAlarm);
+        // Alarm lamps (lit half of every half second), worn weapon chips and armor flakes.
         world.SpawnFxPublic(street.Id, world.Local.Position + new Vector2(-70f, 6f), FxKind.AlarmLamp);
         world.Local.Pulse(TellPulse.Chip, 6);
         world.Local.Pulse(TellPulse.Flake, 5);

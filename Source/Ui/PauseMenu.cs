@@ -186,6 +186,11 @@ public sealed partial class PauseMenu : Control
 
     public override void _Input(InputEvent @event)
     {
+        if (UiKit.InteractPresses(GetViewport(), @event))
+        {
+            return;
+        }
+
         if (@event.IsActionPressed(GameInput.Up) || @event.IsActionPressed(GameInput.Down))
         {
             GetViewport().SetInputAsHandled();

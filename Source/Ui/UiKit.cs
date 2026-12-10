@@ -198,6 +198,20 @@ public static class UiKit
         return button;
     }
 
+    /// <summary>Presses the focused button with the interact key, as Enter and Space do, so the key that picks in a talk picks in the menus too. Returns whether the key was taken.</summary>
+    public static bool InteractPresses(Viewport viewport, InputEvent @event)
+    {
+        if (@event is not InputEventKey { Echo: false } || !@event.IsActionPressed(GameInput.Interact) || @event.IsActionPressed("ui_accept") || viewport.GuiGetFocusOwner() is not BaseButton { Disabled: false })
+        {
+            return false;
+        }
+
+        viewport.SetInputAsHandled();
+        Input.ParseInputEvent(new InputEventAction { Action = "ui_accept", Pressed = true });
+        Input.ParseInputEvent(new InputEventAction { Action = "ui_accept", Pressed = false });
+        return true;
+    }
+
     /// <summary>Creates a button that needs two presses: the first changes its text to <paramref name="ask"/> and lights it red, the second calls the action, and it goes back to its text after three seconds, so a click that cannot be undone is never one slip.</summary>
     public static Button ConfirmButton(string text, string ask, Action action, int width = 0, int height = 26)
     {
@@ -367,7 +381,10 @@ public static class UiKit
             StyleBoxFlat track = new() { BgColor = new Color(0.05f, 0.045f, 0.04f, 0.8f) };
             StyleBoxFlat grabber = new() { BgColor = new Color(0.45f, 0.3f, 0.18f), CornerRadiusTopLeft = 2, CornerRadiusTopRight = 2, CornerRadiusBottomLeft = 2, CornerRadiusBottomRight = 2 };
             StyleBoxFlat grabberLit = new() { BgColor = MenuTheme.Brass.Darkened(0.2f), CornerRadiusTopLeft = 2, CornerRadiusTopRight = 2, CornerRadiusBottomLeft = 2, CornerRadiusBottomRight = 2 };
-            foreach (StyleBoxFlat box in new[] { track, grabber, grabberLit })
+            // A margin along the length of the track would push the grabber that far from the start, so the list would look scrolled when it is not.
+            track.ContentMarginLeft = vertical ? MenuMetrics.ScrollBarWidth : 0f;
+            track.ContentMarginTop = vertical ? 0f : MenuMetrics.ScrollBarWidth;
+            foreach (StyleBoxFlat box in new[] { grabber, grabberLit })
             {
                 // The grabber never shrinks below a grip, however long the list is.
                 box.ContentMarginLeft = vertical ? MenuMetrics.ScrollBarWidth : 16f;

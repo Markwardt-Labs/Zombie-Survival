@@ -124,4 +124,20 @@ public class ItemTests(Node testScene) : TestClass(testScene)
 
         medicine.ShouldBeGreaterThan(200);
     }
+
+    [Test]
+    public void QuickHealPicksTheEverydayRemedyThenMedicineThenFoodAndNothingRisky()
+    {
+        Inventory bag = new();
+        QuickHealRules.Pick(bag.Slots).ShouldBe(-1);
+        bag.Add("hardcider");
+        bag.Add("dentedcan");
+        QuickHealRules.Pick(bag.Slots).ShouldBe(-1);
+        bag.Add("sardines");
+        QuickHealRules.Pick(bag.Slots).ShouldBe(2);
+        bag.Add("pocketaid");
+        QuickHealRules.Pick(bag.Slots).ShouldBe(3);
+        bag.Add("bandage");
+        QuickHealRules.Pick(bag.Slots).ShouldBe(4);
+    }
 }

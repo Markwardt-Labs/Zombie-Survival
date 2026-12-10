@@ -254,6 +254,11 @@ public sealed partial class MenuShell : Control
             return;
         }
 
+        if (UiKit.InteractPresses(GetViewport(), @event))
+        {
+            return;
+        }
+
         if (@event.IsActionPressed(GameInput.Up) || @event.IsActionPressed(GameInput.Down) || @event.IsActionPressed("ui_up") || @event.IsActionPressed("ui_down"))
         {
             bool down = @event.IsActionPressed(GameInput.Down) || @event.IsActionPressed("ui_down");
@@ -270,7 +275,7 @@ public sealed partial class MenuShell : Control
             else
             {
                 GetViewport().SetInputAsHandled();
-                (focus.FindValidFocusNeighbor(down ? Side.Bottom : Side.Top) ?? (down ? focus.FindNextValidFocus() : focus.FindPrevValidFocus()))?.GrabFocus();
+                FocusKeys.Step(focus, down);
             }
 
             return;
@@ -282,16 +287,13 @@ public sealed partial class MenuShell : Control
             return;
         }
 
-        // Inside a grid of slots the left and right keys walk the row; at its end they turn the page as everywhere else.
-        if (@event is InputEventKey && keyFocus && focus?.GetParent() is GridContainer grid && (@event.IsActionPressed(GameInput.Left) || @event.IsActionPressed(GameInput.Right)))
+        // Along a line of buttons or bag slots the left and right keys walk the line; at its end they turn the page as everywhere else.
+        if (@event is InputEventKey && keyFocus && focus != null && holder.IsAncestorOf(focus) && (@event.IsActionPressed(GameInput.Left) || @event.IsActionPressed(GameInput.Right))
+            && FocusKeys.RowNeighbor(focus, @event.IsActionPressed(GameInput.Left)) is { } beside)
         {
-            Control? next = focus.FindValidFocusNeighbor(@event.IsActionPressed(GameInput.Left) ? Side.Left : Side.Right);
-            if (next != null && next.GetParent() == grid && Math.Abs(next.GlobalPosition.Y - focus.GlobalPosition.Y) < 1f)
-            {
-                GetViewport().SetInputAsHandled();
-                next.GrabFocus();
-                return;
-            }
+            GetViewport().SetInputAsHandled();
+            beside.GrabFocus();
+            return;
         }
 
         if (@event is InputEventKey && @event.IsActionPressed(GameInput.Left))
@@ -320,11 +322,8 @@ public sealed partial class MenuShell : Control
             _ => new SettingsPage(context),
         };
 
-    private static List<Control> Focusables(Node root)
-        => root.FindChildren("*", "Control", true, false).OfType<Control>().Where(c => c.FocusMode == FocusModeEnum.All && c.IsVisibleInTree() && !(c is BaseButton { Disabled: true })).ToList();
-
     private static Control? FirstFocusable(Node root)
-        => Focusables(root).FirstOrDefault();
+        => FocusKeys.Focusables(root).FirstOrDefault();
 
     // A page redraws when something it shows changes, which frees the control the keys were on. The same place of the new page is focused at once, so a key pressed before the layout does not start again at the top; a page that could not take it yet is asked again once it has its layout.
     private async void RestoreFocus(int index)
@@ -340,7 +339,7 @@ public sealed partial class MenuShell : Control
 
     private void FocusAt(int index)
     {
-        List<Control> list = Focusables(holder);
+        List<Control> list = FocusKeys.Focusables(holder);
         if (list.Count > 0)
         {
             list[Math.Min(index, list.Count - 1)].GrabFocus();
@@ -483,7 +482,7 @@ public sealed partial class MenuShell : Control
         }
 
         Control? owner = IsInsideTree() ? GetViewport().GuiGetFocusOwner() : null;
-        int focusIndex = keyFocus && owner != null && holder.IsAncestorOf(owner) ? Focusables(holder).IndexOf(owner) : -1;
+        int focusIndex = keyFocus && owner != null && holder.IsAncestorOf(owner) ? FocusKeys.Focusables(holder).IndexOf(owner) : -1;
 
         foreach (Node child in holder.GetChildren())
         {

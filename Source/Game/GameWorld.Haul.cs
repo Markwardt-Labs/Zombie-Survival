@@ -13,6 +13,8 @@ public partial class GameWorld
 
     private readonly Dictionary<int, Vector2> cartHeard = [];
 
+    private readonly HaulBodies haulBodies = new();
+
     private float haulClock;
 
     private float haulLureClock;
@@ -34,27 +36,25 @@ public partial class GameWorld
         => Players.Values.Any(p => p != pusher && !p.Dead && !p.IsHiding && p.Zone == pusher.Zone && p.Position.DistanceTo(pusher.Position) <= HaulRules.HelpRange)
             || partyActors.Values.Any(m => !m.Down && m.Zone == pusher.Zone && m.Position.DistanceTo(pusher.Position) <= HaulRules.HelpRange);
 
-    private static Vector2 CartPlace(Vector2 pusher, bool facingRight)
-        => pusher + new Vector2((facingRight ? 1f : -1f) * HaulRules.CartAhead, 0.5f);
+    private Vector2 CartPlace(Vector2 pusher, bool facingRight)
+        => HaulRules.CartPlace(City.Zones[Local.Zone].Floor, pusher, facingRight);
 
     /// <summary>Returns whether the cart a player holds can follow a step: it may not be run into a wall or a prop it was not already against.</summary>
     public bool CartCanFollow(PlayerActor player, Vector2 from, Vector2 to)
     {
-        if (!Pushing(player))
-        {
-            return true;
-        }
-
         ZoneInfo zone = City.Zones[player.Zone];
-        bool Free(Vector2 at)
-        {
-            Vector2 cart = CartPlace(at, player.FacingRight);
-            cart.X = Math.Clamp(cart.X, zone.Floor.Position.X, zone.Floor.End.X - 1f);
-            return zone.CanStand(cart);
-        }
-
-        return Free(to) || !Free(from);
+        return !Pushing(player) || HaulRules.CartFits(zone, to, player.FacingRight) || !HaulRules.CartFits(zone, from, player.FacingRight);
     }
+
+    /// <summary>Returns whether a player may turn round: a held cart does not swing through into a wall.</summary>
+    public bool CartCanTurn(PlayerActor player, bool facingRight)
+    {
+        ZoneInfo zone = City.Zones[player.Zone];
+        return !Pushing(player) || facingRight == player.FacingRight || HaulRules.CartFits(zone, player.Position, facingRight) || !HaulRules.CartFits(zone, player.Position, player.FacingRight);
+    }
+
+    private void SyncHaulBodies()
+        => haulBodies.Apply(City.Zones, Haul, City.ResetNavigation);
 
     // The host sets the carts and piles out once for a game, clear of what encounters and foraging hold.
     private void HostPlanHaul()
@@ -65,14 +65,24 @@ public partial class GameWorld
         }
 
         bool Free(ZoneInfo zone, Vector2 point, float half)
-            => SitesIn(zone.Id).All(s => Math.Abs(s.Position.X - point.X) >= s.HalfWidth + half || Math.Abs(s.Position.Y - point.Y) >= 24f)
-                && StreetEncounters.InZone(zone.Id).All(e => Math.Abs(e.Anchor.X - point.X) >= half + 50f && e.Points.Values.All(p => Math.Abs(p.X - point.X) >= half + 24f));
+            => HazardPlan.Spills.All(s => s.Zone != zone.Id || Math.Abs(s.Position.X - point.X) >= s.Radius + half + 8f)
+                && SitesIn(zone.Id).All(s => Math.Abs(s.Position.X - point.X) >= s.HalfWidth + half || Math.Abs(s.Position.Y - point.Y) >= 24f)
+                && StreetEncounters.InZone(zone.Id).All(e => Math.Abs(e.Anchor.X - point.X) >= half + 50f && e.Points.Values.All(p => Math.Abs(p.X - point.X) >= half + 24f))
+                && Garden.Planters.All(p => p.Zone != zone.Id || p.Position.DistanceTo(point) >= half + 24f);
 
         (List<(int Zone, Vector2 Position)> carts, List<(int Zone, Vector2 Position, SalvageKind Kind)> piles) = HaulPlanner.Plan(City, Free);
         Haul.SetOut(carts, piles);
+        SyncHaulBodies();
     }
 
     private bool DeliveryAt(int zone, Vector2 position)
+        => DoorDeliveryAt(zone, position) || PassDownAt(zone, position);
+
+    // Where no cart can be wheeled home the loads are handed down the way back, once there is a home to take them to.
+    private bool PassDownAt(int zone, Vector2 position)
+        => (Manor.Reached || Campaign.Base >= 0) && HaulRules.WayHome(City, City.Zones[zone], position.X);
+
+    private bool DoorDeliveryAt(int zone, Vector2 position)
     {
         if (zone == City.Manor.YardZone)
         {
@@ -101,6 +111,9 @@ public partial class GameWorld
     private Cart? CartInReach(int zone, Vector2 position)
         => Haul.Carts.Where(c => c.Pusher == 0 && c.Zone == zone && c.Reaches(position)).MinBy(c => c.Position.DistanceSquaredTo(position));
 
+    private string DeliverPrompt(int zone, Vector2 position)
+        => DoorDeliveryAt(zone, position) ? "E  Carry the loads in to the stores" : "E  Pass the loads down to be carried home";
+
     private Cart? CartByPile(SalvagePile pile)
         => Haul.Carts.Where(c => c.Pusher == 0 && c.Zone == pile.Zone && c.Position.DistanceTo(pile.Position) <= HaulRules.LoadRange)
             .OrderByDescending(c => c.Room).ThenBy(c => c.Position.DistanceSquaredTo(pile.Position)).FirstOrDefault();
@@ -122,10 +135,33 @@ public partial class GameWorld
 
         if (DeliveryAt(zone.Id, position))
         {
-            return new Interaction { Prompt = "E  Carry the loads in to the stores", Primary = () => UnloadCart(id), Icon = ActionIcon.Take, Anchor = anchor, SecondaryPrompt = "R  Take the handles", Secondary = grab, SecondaryIcon = ActionIcon.Brace };
+            return new Interaction { Prompt = DeliverPrompt(zone.Id, position), Primary = () => UnloadCart(id), Icon = ActionIcon.Take, Anchor = anchor, SecondaryPrompt = "R  Take the handles", Secondary = grab, SecondaryIcon = ActionIcon.Brace };
         }
 
         return new Interaction { Prompt = "E  Take the handles", Primary = grab, Icon = ActionIcon.Brace, Anchor = anchor, SecondaryPrompt = $"R  Prise open the {HaulRules.Name(cart.Loads[^1])} here and take half", Secondary = () => PriseLoad(id), SecondaryIcon = ActionIcon.Smash };
+    }
+
+    // A cart standing at a way through can still be taken: on the second key where the way has none, or else when it is the nearer of the two.
+    private Interaction CartAtGate(ZoneInfo zone, GateInfo gate, Vector2 position, Interaction through, ref bool isDoor)
+    {
+        if (Haul.HeldBy(Local.PeerId) != null || CartInteraction(zone, position) is not { } cart)
+        {
+            return through;
+        }
+
+        if (through.Secondary == null)
+        {
+            return through with { SecondaryPrompt = $"R{cart.Prompt[1..]}", Secondary = cart.Primary, SecondaryIcon = cart.Icon };
+        }
+
+        if (position.DistanceTo(cart.Anchor.Foot) >= position.DistanceTo(zone.Standing(gate)))
+        {
+            return through;
+        }
+
+        nearbyDoor = isDoor ? through : null;
+        isDoor = false;
+        return cart;
     }
 
     private Interaction? PileInteraction(ZoneInfo zone, Vector2 position)
@@ -158,7 +194,7 @@ public partial class GameWorld
         ActionAnchor anchor = new(CartPlace(position, Local.FacingRight), 46f);
         if (cart.Loads.Count > 0 && DeliveryAt(zone.Id, position))
         {
-            return new Interaction { Prompt = "E  Carry the loads in to the stores", Primary = () => UnloadCart(id), Icon = ActionIcon.Take, Anchor = anchor, SecondaryPrompt = "R  Let go of the cart", Secondary = ReleaseCart, SecondaryIcon = ActionIcon.Use };
+            return new Interaction { Prompt = DeliverPrompt(zone.Id, position), Primary = () => UnloadCart(id), Icon = ActionIcon.Take, Anchor = anchor, SecondaryPrompt = "R  Let go of the cart", Secondary = ReleaseCart, SecondaryIcon = ActionIcon.Use };
         }
 
         Vector2 at = CartPlace(position, Local.FacingRight);
@@ -171,7 +207,7 @@ public partial class GameWorld
 
         if (found != null && zone.Gates.Any(g => zone.NearGate(g, position)))
         {
-            return found;
+            return found.Secondary != null ? found : found with { SecondaryPrompt = "R  Let go of the cart", Secondary = ReleaseCart, SecondaryIcon = ActionIcon.Use };
         }
 
         return new Interaction { Prompt = "E  Let go of the cart", Primary = ReleaseCart, Icon = ActionIcon.Use, Anchor = anchor };
@@ -184,7 +220,13 @@ public partial class GameWorld
             return;
         }
 
+        SyncHaulBodies();
         Local.SetSitting(false);
+        // Round to the side the cart stands on, or the other when there is no room for it there.
+        ZoneInfo zone = City.Zones[Local.Zone];
+        bool right = Haul.Cart(id)!.Position.X >= Local.Position.X;
+        Local.FaceRight(HaulRules.CartFits(zone, Local.Position, right) || !HaulRules.CartFits(zone, Local.Position, !right) ? right : !right);
+        NoteHaulHints();
         PlayOwn("cartroll", 0.6f);
         SendHaul("grab", id, 0, Local.Position, Local.Zone);
     }
@@ -198,17 +240,24 @@ public partial class GameWorld
         }
 
         ZoneInfo zone = City.Zones[Local.Zone];
+        int at = Local.Zone;
         Vector2 spot = CartPlace(Local.Position, Local.FacingRight);
         spot.X = Math.Clamp(spot.X, zone.Floor.Position.X + 20f, zone.Floor.End.X - 20f);
-        if (!zone.CanStand(spot))
+        if (!HaulRules.CanStandIn(zone.Kind))
+        {
+            // Carried off indoors somehow: the cart stays where it was last.
+            (at, spot) = (cart.Zone, cart.Position);
+        }
+        else if (!zone.CanStand(spot))
         {
             spot = Local.Position;
         }
 
         int id = cart.Id;
-        Haul.Release(Local.PeerId, Local.Zone, spot, Local.FacingRight);
+        Haul.Release(Local.PeerId, at, spot, Local.FacingRight);
+        SyncHaulBodies();
         PlayOwn("thud", 0.35f);
-        SendHaul("release", id, Local.FacingRight ? 1 : 0, spot, Local.Zone);
+        SendHaul("release", id, Local.FacingRight ? 1 : 0, spot, at);
     }
 
     private void HeaveLoad(int cartId, int pileId)
@@ -233,14 +282,21 @@ public partial class GameWorld
         }
 
         ReleaseCart();
+        bool passed = !DoorDeliveryAt(Local.Zone, Local.Position);
         BeginHold(
             () =>
             {
+                // Someone else may have carried them in meanwhile.
+                if (Haul.Cart(id) is not { Loads.Count: > 0, Pusher: 0 })
+                {
+                    return;
+                }
+
                 GrantXp(SkillKind.Scavenging, 10);
                 SendHaul("unload", id, 0, Local.Position, Local.Zone);
-                LocalSay("That will see us through a while.");
+                LocalSay(passed ? "That is on its way home." : "That will see us through a while.");
             },
-            HaulRules.UnloadSeconds,
+            passed ? HaulRules.PassDownSeconds * Haul.Cart(id)!.Loads.Count : HaulRules.UnloadSeconds,
             CrewTool.None,
             "cartload");
     }
@@ -269,7 +325,7 @@ public partial class GameWorld
     private void HostHaulAct(int peer, string action, int id, int other, Vector2 point, int zone)
     {
         PlayerActor? player = GetPlayer(peer);
-        if (player == null || zone < 0 || zone >= City.Zones.Count || !HaulRules.CanStandIn(City.Zones[zone].Kind))
+        if (player == null)
         {
             return;
         }
@@ -283,7 +339,10 @@ public partial class GameWorld
             case "release" when cart != null && (cart.Pusher == peer || (peer == Local.PeerId && cart.Pusher == 0)):
                 if (cart.Pusher == peer)
                 {
-                    Haul.Release(peer, zone, point, other != 0);
+                    // A peer's word on where it was set down is taken only near where they or the cart are known to be.
+                    bool sound = zone >= 0 && zone < City.Zones.Count && HaulRules.CanStandIn(City.Zones[zone].Kind) && City.Zones[zone].Floor.HasPoint(point)
+                        && ((zone == player.Zone && point.DistanceTo(player.Position) < 160f) || (zone == cart.Zone && point.DistanceTo(cart.Position) < 160f));
+                    Haul.Release(peer, sound ? zone : cart.Zone, sound ? point : cart.Position, other != 0);
                 }
 
                 break;
@@ -316,6 +375,7 @@ public partial class GameWorld
         }
 
         // A refused ask is answered too, so the asker's picture is put right.
+        SyncHaulBodies();
         BroadcastHaul();
     }
 
@@ -330,8 +390,9 @@ public partial class GameWorld
     // A player who leaves lets their cart go where they stood.
     private void HostDropCart(PlayerActor player)
     {
-        if (Haul.Release(player.PeerId, player.Zone, player.Position, player.FacingRight))
+        if (Haul.HeldBy(player.PeerId) is { } cart && Haul.Release(player.PeerId, cart.Zone, cart.Position, cart.FacingRight))
         {
+            SyncHaulBodies();
             BroadcastHaul();
         }
     }
@@ -344,7 +405,7 @@ public partial class GameWorld
             {
                 // A held cart is where its holder takes it, so a save or a late joiner finds it there.
                 cart.Zone = pusher.Zone;
-                cart.Position = CartPlace(pusher.Position, pusher.FacingRight);
+                cart.Position = HaulRules.CartPlace(City.Zones[pusher.Zone].Floor, pusher.Position, pusher.FacingRight);
                 cart.FacingRight = pusher.FacingRight;
             }
         }
@@ -385,6 +446,7 @@ public partial class GameWorld
             ReleaseCart();
         }
 
+        SyncHaulBodies();
         UpdatePileNodes();
         UpdateCartNodes(dt);
         if (!haulFound && (Haul.Carts.Any(c => c.Zone == Local.Zone && c.Position.DistanceTo(Local.Position) < 130f) || Haul.Piles.Any(p => p.Zone == Local.Zone && p.Position.DistanceTo(Local.Position) < 130f)))
@@ -476,6 +538,19 @@ public partial class GameWorld
         }
     }
 
+    // Taking hold of a first cart puts both pages on hauling in the journal at once, ahead of the other hints.
+    private void NoteHaulHints()
+    {
+        bool added = Progress.ShowHint("haul");
+        added |= Progress.ShowHint("haulhome");
+        if (added)
+        {
+            Discover(DiscoveryFlag.Haul);
+            Discover(DiscoveryFlag.Hints);
+            Hud.RefreshJournal();
+        }
+    }
+
     // A rolling cart rattles and groans, on every machine that sees it move.
     private void Rumble(int id, Vector2 position, float dt)
     {
@@ -511,6 +586,7 @@ public partial class GameWorld
         if (data != null)
         {
             Haul.Load(data, City.Zones.Count, true);
+            SyncHaulBodies();
         }
     }
 }

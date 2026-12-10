@@ -76,6 +76,7 @@ public partial class GameWorld
             Forage = Forage.ToData(),
             Garden = Garden.ToData(),
             Haul = Haul.ToData(),
+            StreetHazards = StreetHazards.ToSave(),
             Signal = SignalToData(),
             Lying = LyingToData(),
             Dressing = DressingToData(),
@@ -118,6 +119,7 @@ public partial class GameWorld
         Forage.Load(save.Forage);
         Garden.Load(save.Garden, City.Zones.Count);
         Haul.Load(save.Haul, City.Zones.Count);
+        StreetHazards.Load(save.StreetHazards);
         LoadSignal(save.Signal);
         LoadEvents(save.Events);
         Requests.Load(save.Requests);

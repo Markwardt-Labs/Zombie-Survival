@@ -12,6 +12,15 @@ public sealed record HintContext(double PlayMinutes, bool Night, bool HasWeapon,
     /// <summary>Gets whether the player has been up to a handcart or a salvage pile.</summary>
     public bool SawHaul { get; init; }
 
+    /// <summary>Gets whether the player has seen a parked car with a live alarm.</summary>
+    public bool SawLiveCar { get; init; }
+
+    /// <summary>Gets whether the player has seen leaked fuel.</summary>
+    public bool SawFuelSpill { get; init; }
+
+    /// <summary>Gets whether the player has seen broken glass in a street.</summary>
+    public bool SawGlass { get; init; }
+
     /// <summary>Gets whether the player has ever held an item. Without it nothing counts as met.</summary>
     public Func<string, bool> HasMet { get; init; } = _ => false;
 

@@ -9,7 +9,7 @@ public partial class GameWorld
 
     /// <summary>Lists the points of open fire in a zone, which wandering zombies shy from: the burning ground patches.</summary>
     public IEnumerable<Vector2> FirePoints(int zone)
-        => patches.Count == 0 ? [] : patches.Where(p => p.Zone == zone && p.Kind == GadgetRules.ThrowMolotov && p.Left > 0f).Select(p => p.Position);
+        => patches.Count == 0 ? BurningFuel(zone) : patches.Where(p => p.Zone == zone && p.Kind == GadgetRules.ThrowMolotov && p.Left > 0f).Select(p => p.Position).Concat(BurningFuel(zone));
 
     /// <summary>Lists the fires the dead huddle round in a zone: the burning ground patches and the campfires, which the host announced to every machine, so a joined player sees the same huddle.</summary>
     public IEnumerable<Vector2> HuddlePoints(int zone)

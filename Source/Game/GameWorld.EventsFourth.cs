@@ -2,55 +2,11 @@ namespace Markwardt.ZombieSurvival;
 
 public sealed partial class GameWorld
 {
-    private float carAlarmLeft;
-
-    private float carAlarmPulse;
-
-    private int carAlarmBeat;
-
-    private int carAlarmZone;
-
-    private Vector2 carAlarmPoint;
-
-    /// <summary>Sets a car alarm off in the street: it rings every few seconds and the dead near enough follow the sound.</summary>
+    /// <summary>Sets off a parked car with a live alarm a little way from the players, as if one of the dead blundered into it.</summary>
     private bool StartCarAlarm(int street, Vector2 around)
     {
-        if (carAlarmLeft > 0f)
-        {
-            return false;
-        }
-
-        Vector2? point = City.FindStreetPoint(spawnRandom, street, around, 320f, 640f);
-        if (point == null)
-        {
-            return false;
-        }
-
-        carAlarmZone = street;
-        carAlarmPoint = new Vector2(point.Value.X, CityMap.LaneY);
-        carAlarmLeft = WorldEventPlan.AlarmSeconds;
-        carAlarmPulse = 0f;
-        return true;
-    }
-
-    private void TickCarAlarm(float dt)
-    {
-        if (carAlarmLeft <= 0f)
-        {
-            return;
-        }
-
-        carAlarmLeft -= dt;
-        carAlarmPulse -= dt;
-        if (carAlarmPulse > 0f)
-        {
-            return;
-        }
-
-        carAlarmPulse = WorldEventPlan.AlarmPulse;
-        BroadcastSound(carAlarmBeat++ % 3 == 2 ? "carhorn" : "alarm", carAlarmZone, carAlarmPoint);
-        BroadcastFx(carAlarmZone, carAlarmPoint, FxKind.CarAlarm);
-        LureZombies(carAlarmZone, carAlarmPoint, WorldEventPlan.AlarmRadius * WeatherRules.NoiseFactor(eventKind), carAlarmPoint, WorldEventPlan.AlarmPulse + 2f);
+        List<LiveCar> cars = [.. HazardPlan.Cars.Where(c => c.Zone == street && StreetHazards.Armed(c.Id) && Math.Abs(c.Prop.Position.X - around.X) is >= 280f and <= 1100f)];
+        return cars.Count > 0 && TripCar(spawnRandom.Pick(cars));
     }
 
     /// <summary>Fires a few shots out of sight: the dead of the street drift toward the sound and stand there for a while.</summary>

@@ -19,6 +19,7 @@ public static class StatsRows
         Add(rows, "Buildings cleared", Get(PlayStat.Cleared) > 0, Get(PlayStat.Cleared));
         Add(rows, "Containers searched", Get(PlayStat.Searched) > 0, Get(PlayStat.Searched));
         Add(rows, "Items crafted", Get(PlayStat.Crafted) > 0, Get(PlayStat.Crafted));
+        Add(rows, "Loads brought home", Get(PlayStat.Hauls) > 0, Get(PlayStat.Hauls));
         int recruited = Get(PlayStat.Survivors) + Get(PlayStat.Specialists);
         Add(rows, "Survivors recruited", recruited > 0, recruited);
         Add(rows, "Requests finished", Get(PlayStat.Requests) > 0, Get(PlayStat.Requests));

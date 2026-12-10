@@ -156,7 +156,7 @@ public sealed partial class ZoneView
             {
                 covers.Add(new Cover(wall, at.Y, wall.Area, null));
             }
-            else if ((node.GetType() == typeof(Node2D) || node is EventSiteView) && !node.HasMeta(seeThroughMeta))
+            else if ((node.GetType() == typeof(Node2D) || node is EventSiteView or CartNode or PileNode) && !node.HasMeta(seeThroughMeta))
             {
                 AddCover(node);
                 if (node.HasMeta(LookAtMeta) && Math.Abs(at.X - center.X) < lookAtRange)

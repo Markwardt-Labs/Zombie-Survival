@@ -267,6 +267,8 @@ public partial class GameWorld
         }
 
         BroadcastShot(attacker, zone, muzzle, end, spec.Id);
+        float stop = hits.Count > spec.Pierce ? hits.Max(h => h.Ahead) + 24f : range;
+        ShootHazards(attacker, zone, position, right, spec, stop);
         float radius = RangedRules.LureRadius(ModRules.ShotNoise(spec, mods)) * WeatherRules.NoiseFactor(eventKind);
         if (radius > 0f)
         {

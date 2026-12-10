@@ -218,6 +218,9 @@ public static class MechanicVisuals
         list.Add(Vis(a, "combat.whistle", "Whistle", "The dead turn toward the blower", 'A', "ZombieActor,FigureTellRules"));
         list.Add(Vis(a, "combat.smoke", "Smoke bomb", "Zombies in the cloud lose track and sigh with a lowered head", 'A', "FigureTells,ZombieActor"));
         list.Add(Vis(a, "combat.recovery", "Arrow and bolt recovery", "A hit arrow, bolt, stone or blade stands in the ground at the target, then lifts toward the shooter and fades if it is picked up, or snaps and fades if it is lost", 'A', "StuckAmmo,FxKind"));
+        list.Add(Vis(a, "combat.hazard.car", "Live car alarms", "A red lamp blinks on the dash of a parked car whose alarm is still live; running into it, striking it, shooting it or a blast beside it sets off hazard lamps, a wailing siren and the walk of the dead toward it, and a flat battery leaves it dark", 'A', "LiveCarNode"));
+        list.Add(Vis(a, "combat.hazard.fuel", "Leaked fuel", "A rainbow filmed puddle and a tipped red can; a gunshot or open flame sends up a ball of fire, tall flames with smoke and embers that burn players and the dead, and a scorch stays", 'A', "FuelSpillNode,HazardArt"));
+        list.Add(Vis(a, "combat.hazard.glass", "Broken glass", "Glinting shards on the ground that crunch and scatter under a walker, quiet only under a crouched step", 'A', "GlassNode,HazardArt"));
         list.Add(Vis(a, "combat.caltrops", "Caltrops", "A scatter of spikes on the ground that shows blood stains once sprung, and a zombie held by them limps forward with red drops", 'A', "TrapArt,FigureTells"));
     }
 
@@ -509,7 +512,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "event.howler", "Howler call", "A howler zombie stands in the street", 'A', "ZombieActor"));
         list.Add(Vis(a, "event.carrion", "Carrion crows", "Crows circle over the dropped bag for two and a half minutes", 'B', "WorldScene"));
         list.Add(Vis(a, "event.wallcollapse", "Wall collapse", "A rubble heap in a dust cloud at the spot where the wall came down", 'B', "WorldScene,WorldMarkArt"));
-        list.Add(Vis(a, "event.caralarm", "Car alarm", "A parked car that blinks its lamps twice a second and shudders while the alarm rings", 'B', "AlarmLamp"));
+        list.Add(Vis(a, "event.caralarm", "Car alarm", "A parked car goes off: its hazard lamps blink twice a second, light the road and shake the car", 'B', "LiveCarNode,AlarmLamp"));
         list.Add(Vis(a, "event.gunfire", "Gunfire afar", "A faint muzzle flicker at the screen edge toward far gunfire", 'B', "GameHud"));
         list.Add(Vis(a, "event.bells", "Bells toll", "A church bell swings on a facade bracket at each toll", 'B', "WorldScene,WorldSceneArt"));
         list.Add(Vis(a, "event.generator.hum", "Generator hum", "A shaking generator with exhaust puffs under a lit window", 'B', "WorldScene,WorldSceneArt"));

@@ -510,11 +510,13 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         if (moving)
         {
             Vector2 step = new(input.X * 84f * speed * dt, input.Y * 84f * speed * dt);
-            TryMove(step);
-            if (Math.Abs(input.X) > 0.15f && !attacking)
+            // Turned first, so a held cart is tried on the side it will stand on.
+            if (Math.Abs(input.X) > 0.15f && !attacking && world.CartCanTurn(this, input.X > 0))
             {
                 sprite.Face(input.X > 0);
             }
+
+            TryMove(step);
         }
 
         if (attacking)

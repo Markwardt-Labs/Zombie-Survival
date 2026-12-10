@@ -74,4 +74,13 @@ public enum DiscoveryFlag
 
     /// <summary>A handcart or a salvage pile was walked up to.</summary>
     Haul,
+
+    /// <summary>A parked car with a live alarm was seen.</summary>
+    LiveCar,
+
+    /// <summary>A puddle of leaked fuel was seen.</summary>
+    FuelSpill,
+
+    /// <summary>A sweep of broken glass was seen.</summary>
+    BrokenGlass,
 }

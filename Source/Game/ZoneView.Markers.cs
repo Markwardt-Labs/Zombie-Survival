@@ -59,6 +59,10 @@ public sealed partial class ZoneView
         }
     }
 
+    /// <summary>Returns where the keeper of an outpost stands in this zone, or null when none is drawn here.</summary>
+    public Vector2? KeeperFoot(int outpost)
+        => markers.TryGetValue(outpost, out MarkerSet? set) ? set.Keeper : null;
+
     private bool InThisZone(int id)
         => world.City.NodeOf(id) is { } node ? node.Zone == Zone.Id : world.City.Buildings[id].Street == Zone.Id;
 
@@ -119,6 +123,11 @@ public sealed partial class ZoneView
         {
             foreach ((Vector2 foot, bool flip) in ground.Feet(piece))
             {
+                if (piece == MarkerPiece.Keeper)
+                {
+                    set.Keeper = foot;
+                }
+
                 switch (piece)
                 {
                     case MarkerPiece.Lamp:
@@ -239,6 +248,8 @@ public sealed partial class ZoneView
         public List<Node2D> Nodes { get; } = [];
 
         public List<MarkerGlow> Glows { get; } = [];
+
+        public Vector2? Keeper { get; set; }
     }
 
     private sealed class MarkerFrame

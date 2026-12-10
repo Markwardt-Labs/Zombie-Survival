@@ -63,6 +63,7 @@ public partial class GameWorld
             localRespawn = saved.Respawn;
             Barter.Load(saved.Barter);
             Illness.Load(saved.Sick);
+            fuelLeft = Math.Clamp(saved.Fuel, 0f, VehicleRules.FuelSeconds);
             LoadProfile(saved);
             Vector2 position = new(saved.X, saved.Y);
             bool valid = saved.Zone >= 0 && saved.Zone < City.Zones.Count && City.Zones[saved.Zone].CanStand(position);

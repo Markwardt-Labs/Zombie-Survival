@@ -96,6 +96,11 @@ public partial class GameWorld
 
             if (trap.Kind == TrapKind.Bedroll)
             {
+                if (before > 0f && trap.Timer <= 0f && HasPeers)
+                {
+                    Rpc(nameof(RpcBedrollRest), trap.Id, 0f);
+                }
+
                 if (ZombiesInZone(trap.Zone).Any(z => BedrollRules.Finds(trap.Position, z.Position, z.State)))
                 {
                     BroadcastSound("rustle", trap.Zone, trap.Position);
@@ -318,6 +323,24 @@ public partial class GameWorld
         if (built && traps.Find(id) is { } trap)
         {
             trap.Rattles++;
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcBedrollSlept(float seconds)
+    {
+        if (IsHost && built)
+        {
+            HostBedrollSlept(Multiplayer.GetRemoteSenderId(), seconds);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcBedrollRest(int id, float seconds)
+    {
+        if (built && traps.Find(id) is { } trap)
+        {
+            trap.Timer = seconds;
         }
     }
 

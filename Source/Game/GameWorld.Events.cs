@@ -93,6 +93,11 @@ public partial class GameWorld
 
         eventLeft = eventKind == WorldEventKind.None ? 0f : Math.Clamp(data.Left, 1f, WorldEventPlan.Duration(eventKind));
         eventCooldown = Math.Clamp(data.Cooldown, 0f, WorldEventPlan.MaxCooldown);
+
+        // Weather that was already running is up at once: it did not start because the game was loaded or joined.
+        shownWeather = WorldEventPlan.IsWeather(eventKind) ? eventKind : WorldEventKind.None;
+        eventBlend = shownWeather == WorldEventKind.None ? 0f : 1f;
+        groundSnow = WeatherRules.SnowCover(eventKind);
     }
 
     // The sites that are out, for a client who joins (host side).
@@ -164,6 +169,7 @@ public partial class GameWorld
         lighting.SetWeather(Colors.White.Lerp(WorldEventPlan.Tint(shownWeather), eventBlend), gloom);
         UpdateSkyEffects(dt);
         lighting.SetMoon(shownWeather == WorldEventKind.BrightMoon ? eventBlend : 0f);
+        bool first = skyOverlay == null;
         if (rain == null)
         {
             rain = new RainOverlay();
@@ -178,6 +184,11 @@ public partial class GameWorld
 
         SetWeatherView();
         ShowWeatherIn(City.Zones[Local.Zone]);
+        if (first)
+        {
+            skyOverlay.Snap();
+            rain.Snap();
+        }
     }
 
     // What of the weather shows over the picture in a zone.

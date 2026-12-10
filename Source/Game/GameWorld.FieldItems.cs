@@ -145,5 +145,8 @@ public partial class GameWorld
     }
 
     private void TickFieldItems(float dt)
-        => bedrollLeft = Math.Max(0f, bedrollLeft - dt);
+    {
+        bedrollLeft = Math.Max(0f, bedrollLeft - dt);
+        ReportBedrollRest();
+    }
 }

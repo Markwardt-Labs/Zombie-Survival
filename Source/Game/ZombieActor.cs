@@ -100,6 +100,12 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
 
     private readonly float baseSpeed;
 
+    private static readonly float FlinchShare = 0.03f;
+
+    private float shownHealth = 1f;
+
+    private float lastLost;
+
 
     /// <summary>How far a screamer's cry carries, in pixels.</summary>
     public static readonly float ScreamRadius = 500f;
@@ -251,6 +257,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         float dt = (float)delta;
         sprite.Step(dt);
         UpdateTells();
+        UpdateRemains(dt);
         ZIndex = world.ActorLayer(Zone, Position);
         if (IsPuppet)
         {
@@ -597,7 +604,25 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
 
     /// <summary>Shows blood marks on the body as the health falls, from the id of the zombie so every peer sees the same ones.</summary>
     private void ShowWounds()
-        => sprite.SetWounds(MaxHealth > 0f ? Health / MaxHealth : 1f, Id);
+    {
+        float left = MaxHealth > 0f ? Health / MaxHealth : 1f;
+        float lost = shownHealth - left;
+        shownHealth = left;
+        sprite.SetWounds(left, Id);
+
+        // A blow that does not stun still rocks the body; the slow burn of a fire does not.
+        if (lost >= FlinchShare && State is not (ZombieState.Dead or ZombieState.Dormant))
+        {
+            lastLost = lost;
+            Reel();
+        }
+    }
+
+    private void Reel()
+    {
+        (float lean, Vector2 shift) = ZombieTellRules.HitReaction(Id, shownHealth, lastLost);
+        sprite.Kick(lean, shift);
+    }
 
     private void SetState(ZombieState state)
     {

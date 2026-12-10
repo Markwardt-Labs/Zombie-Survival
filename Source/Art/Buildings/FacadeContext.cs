@@ -84,6 +84,37 @@ internal sealed class FacadeContext
 
     public int Ground => H - 1;
 
+    /// <summary>Gets the window pixels something was painted over, each with the share of the lamp light that still gets through there.</summary>
+    public Dictionary<Vector2I, float> Veils { get; private set; } = [];
+
+    /// <summary>Runs a painter that may cross windows already painted and remembers the pixels of them it changed, so the night light does not shine through them.</summary>
+    public void Veil(float pass, Action paint)
+    {
+        List<(Vector2I At, Color Was)> glass = [];
+        foreach (FacadeOpening opening in Openings)
+        {
+            for (int y = opening.Top; y < opening.Top + opening.Height; y++)
+            {
+                for (int x = opening.CenterX - (opening.Width / 2); x < opening.CenterX - (opening.Width / 2) + opening.Width; x++)
+                {
+                    if (C.In(x, y))
+                    {
+                        glass.Add((new Vector2I(x, y), C.Get(x, y)));
+                    }
+                }
+            }
+        }
+
+        paint();
+        foreach ((Vector2I at, Color was) in glass)
+        {
+            if (C.Get(at.X, at.Y) != was)
+            {
+                Veils[at] = Math.Min(Veils.GetValueOrDefault(at, 1f), pass);
+            }
+        }
+    }
+
     private RoofLine? roof;
 
     /// <summary>Gets the roof line of the painted roof as it was when the variety pass began, measured once from the painted pixels (after the painter, the room made for a roof shape and before any roof item of the variety passes), which every roof item stands on.</summary>
@@ -134,6 +165,7 @@ internal sealed class FacadeContext
             Openings[i] = Openings[i] with { Top = Openings[i].Top + extra };
         }
 
+        Veils = Veils.ToDictionary(v => v.Key + new Vector2I(0, extra), v => v.Value);
         DoorOpening = new Rect2I(DoorOpening.Position + new Vector2I(0, extra), DoorOpening.Size);
         SignY += extra;
         SignArea = new Rect2I(SignArea.Position + new Vector2I(0, extra), SignArea.Size);

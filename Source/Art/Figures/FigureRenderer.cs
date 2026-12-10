@@ -223,7 +223,15 @@ internal sealed partial class FigureRenderer
         FigureLayout l = Layout(pose);
         bool holding = weapon != FigureWeapon.None;
         bool free = holding && pose.WeaponPos is not null;
-        DrawArm(b, l, false);
+        if (FarArmGone)
+        {
+            DrawStump(b, l, false);
+        }
+        else
+        {
+            DrawArm(b, l, false);
+        }
+
         DrawLeg(b, pose, l, false);
         if (free)
         {
@@ -234,20 +242,32 @@ internal sealed partial class FigureRenderer
         DrawBackGear(b, l);
         DrawMutationBack(b, l);
         DrawBossBack(b, l);
+        DrawRelicBack(b, l);
         DrawTorso(b, l);
         DrawWornVest(b, l);
         DrawLanyard(b, l);
         DrawMutationBody(b, l);
         DrawBossBody(b, l);
+        DrawRelicBody(b, l);
         DrawHead(b, pose, l);
         DrawMutationHead(b, pose, l);
         DrawBossHead(b, pose, l);
         DrawWornHelmet(b, pose, l);
+        DrawRelicHead(b, pose, l);
         DrawLeg(b, pose, l, true);
+        DrawRelicLeg(b, l);
         DrawKitBody(b, pose, l);
-        DrawArm(b, l, true);
-        DrawWornSleeve(b, l);
-        DrawKitArm(b, l);
+        if (NearArmGone)
+        {
+            DrawStump(b, l, true);
+        }
+        else
+        {
+            DrawArm(b, l, true);
+            DrawWornSleeve(b, l);
+            DrawKitArm(b, l);
+        }
+
         DrawMutationArms(b, l);
         DrawBossArms(b, l);
         if (riot)
@@ -260,9 +280,18 @@ internal sealed partial class FigureRenderer
             FigureWeaponArt.Draw(b, weapon, l.Grip, l.WeaponAngle, 1f, weaponLook);
         }
 
-        DrawHand(b, pose, l, false);
-        DrawHand(b, pose, l, true);
+        if (!FarArmGone)
+        {
+            DrawHand(b, pose, l, false);
+        }
+
+        if (!NearArmGone)
+        {
+            DrawHand(b, pose, l, true);
+        }
+
         DrawHeld(b, pose, l);
+        DrawRelicHeld(b, l);
         DrawIdleProp(b, pose, l);
         b.Outline();
         if (holding && !free && previous is not null && !FigureWeaponArt.IsRanged(weapon))

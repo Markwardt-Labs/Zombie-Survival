@@ -23,12 +23,61 @@ public partial class GameWorld
         return loyal.Count == 0 ? null : $"Requests finished: {string.Join(", ", loyal)}";
     }
 
+    private readonly Dictionary<int, (Node2D Node, RequestDisplay Display)> keeperRequests = [];
+
+    // A keeper at an outpost asks like anyone at the base, so the candle, the sick and the crate stand beside their post too.
+    private void SyncKeeperRequests(float dt)
+    {
+        if (Local == null || (Campaign.Outposts.Count == 0 && keeperRequests.Count == 0))
+        {
+            return;
+        }
+
+        ZoneView view = EnsureView(Local.Zone);
+        Dictionary<int, (Vector2 Foot, int Member)> wanted = [];
+        foreach (int outpost in Campaign.Outposts)
+        {
+            if (view.KeeperFoot(outpost) is { } foot && Survivors.Keeper(outpost) is { } keeper && (Requests.Active.Any(r => r.Member == keeper.Id) || Requests.Delivered(keeper.Id) != null))
+            {
+                wanted[outpost] = (foot, keeper.Id);
+            }
+        }
+
+        foreach (int outpost in keeperRequests.Keys.ToList())
+        {
+            (Node2D node, RequestDisplay _) = keeperRequests[outpost];
+            if (!IsInstanceValid(node) || !wanted.TryGetValue(outpost, out (Vector2 Foot, int Member) want) || node.GetParent() != view.Entities || node.Position != want.Foot || node.Name != $"Keeper{outpost}_{want.Member}")
+            {
+                if (IsInstanceValid(node))
+                {
+                    node.GetParent()?.RemoveChild(node);
+                    node.QueueFree();
+                }
+
+                keeperRequests.Remove(outpost);
+            }
+        }
+
+        foreach ((int outpost, (Vector2 foot, int member)) in wanted)
+        {
+            if (!keeperRequests.ContainsKey(outpost))
+            {
+                Node2D node = new() { Name = $"Keeper{outpost}_{member}", Position = foot };
+                view.Entities.AddChild(node);
+                keeperRequests[outpost] = (node, new RequestDisplay(this, node, member));
+            }
+
+            keeperRequests[outpost].Display.Update(dt);
+        }
+    }
+
     private void InitRequests()
         => Survivors.LoyaltyBonus = member => Requests.Bonus(member.Id);
 
     private void UpdateRequests(float dt)
     {
         Requests.Tick(dt);
+        SyncKeeperRequests(dt);
         if (!IsHost)
         {
             return;

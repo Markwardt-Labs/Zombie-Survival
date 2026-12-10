@@ -62,6 +62,10 @@ public static class ContractRules
     public static bool CarriesItems(ContractKind kind)
         => Mechanic(kind) is ContractKind.Fetch or ContractKind.Rush;
 
+    /// <summary>Returns whether the time of a taken job shows nowhere but the board: its kind has no marker standing at a site to redden as the time runs out.</summary>
+    public static bool TimeOnlyOnBoard(Contract job)
+        => job.Total > 0f && Mechanic(job.Kind) is not (ContractKind.Survey or ContractKind.Salvage or ContractKind.Recover or ContractKind.Hold);
+
     /// <summary>Returns the level of an amount of reputation.</summary>
     public static int LevelOf(int reputation)
     {

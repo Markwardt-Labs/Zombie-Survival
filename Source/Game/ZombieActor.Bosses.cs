@@ -196,7 +196,7 @@ public sealed partial class ZombieActor
 
             if (sprite.Waiting)
             {
-                FigurePosture pose = ZombieTellRules.DeathPose(ZombieTellRules.DeathOf(Id, Kind));
+                FigurePosture pose = ZombieTellRules.DeathPose(ZombieTellRules.Fitting(ZombieTellRules.DeathOf(Id, Kind), Fall));
                 return pose with { Rate = rate, Tint = tint };
             }
 
@@ -299,7 +299,7 @@ public sealed partial class ZombieActor
             charred = burnLeft > 0f;
         }
 
-        DeathStyle style = ZombieTellRules.DeathOf(Id, Kind);
+        DeathStyle style = ZombieTellRules.Fitting(ZombieTellRules.DeathOf(Id, Kind), Fall);
         float delay = ZombieTellRules.DeathDelay(style);
         if (delay > 0f)
         {
@@ -309,6 +309,36 @@ public sealed partial class ZombieActor
         {
             sprite.Play(AnimClip.Die, true);
         }
+    }
+
+    /// <summary>Gets how this zombie lands, which its sheet is painted with.</summary>
+    public ZombieFall Fall => ZombieTraits.Applies(Kind) ? ZombieTraits.FallOf(Kind, Variant, ZombieOutfits.StyleOf(Id, Kind)) : ZombieFall.Pitch;
+
+    /// <summary>Gets what lies round this body, once it is dead and near enough to be shown.</summary>
+    public CorpseDressing? Remains { get; private set; }
+
+    // The pool, the dropped thing and the flies of a body. They are made on this machine from the zombie's id, so every peer shows the same.
+    private void UpdateRemains(float dt)
+    {
+        if (State != ZombieState.Dead || sprite.Waiting)
+        {
+            return;
+        }
+
+        if (Remains == null)
+        {
+            ZoneInfo zone = world.City.Zones[Zone];
+            if (Kind == ZombieKind.Swarmer || ZombieRoster.WaterSpeed(ZombieKind.Drowned, zone.Kind, zone.Access) > 1f)
+            {
+                return;
+            }
+
+            Remains = new CorpseDressing(Id, Kind, ZombieOutfits.OutfitOf(Variant), Fall, sprite.FacingRight, CharredBody);
+            AddChild(Remains);
+            MoveChild(Remains, 0);
+        }
+
+        Remains.Advance(dt);
     }
 
     // The buried gnawer shows as a heap of rubble with a claw in it until it bursts out; the nest of a hive mother lies under her.

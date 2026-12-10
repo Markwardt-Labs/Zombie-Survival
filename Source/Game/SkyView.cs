@@ -29,7 +29,7 @@ public sealed partial class SkyView : Node2D
 
     private static Texture2D? rainbowTexture;
 
-    public SkyView(float width, District district = District.Downtown)
+    public SkyView(float width, District district)
     {
         this.district = district;
         ZIndex = -3;

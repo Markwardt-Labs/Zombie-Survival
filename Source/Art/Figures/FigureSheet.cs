@@ -46,7 +46,7 @@ public sealed class FigureSheet
     /// <summary>Gets the sprint frames, which are the walk for kinds that only walk.</summary>
     public Texture2D[] Sprint { get; }
 
-    /// <summary>Gets the search frames, which are the idle for kinds that never search.</summary>
+    /// <summary>Gets the search frames: a survivor crouched over the work, a zombie on its knees feeding, and the idle for a crawler.</summary>
     public Texture2D[] Search { get; }
 
     private static FigureBuffer Settled(FigureRenderer renderer, FigurePose pose, FigurePose? previous, bool exact)
@@ -90,18 +90,26 @@ public sealed class FigureSheet
             return poses.Select((pose, i) => Settled(renderer, pose, swoosh && i is 2 or 3 or 4 ? poses[i - 1] : null, settle >= 0 && i >= settle).ToImage()).ToArray();
         }
 
+        // Bent knees reach lower than a flat sole. The frames of a kneel share one lift, found from the first, so each is painted once.
+        Image[] Kneeling(FigurePose[] poses)
+        {
+            WorkerPool.Art.Check();
+            Vector2 lift = new(0f, -Math.Max(0, renderer.Render(poses[0]).BottomRow() - 62));
+            return poses.Select(p => renderer.Render(p with { HipY = p.HipY + lift.Y, FootN = p.FootN + lift, FootF = p.FootF + lift }).ToImage()).ToArray();
+        }
+
         FigurePose[] attack = FigureAnimator.Attack(look.Kind, held);
-        Image[] idle = Frames(FigureAnimator.Idle(look.Kind, held));
-        Image[] walk = Frames(FigureAnimator.Walk(look.Kind, held));
         bool survivor = look.Kind == FigureKind.Survivor;
+        Image[] idle = Frames(FigureAnimator.Idle(look.Kind, held, survivor ? ZombieCarriage.Plain : look.Carriage));
+        Image[] walk = Frames(FigureAnimator.Walk(look.Kind, held, survivor ? ZombieCarriage.Plain : look.Carriage));
         return new Painted(
             idle,
             walk,
             Frames(attack, true),
             Frames(FigureAnimator.Hurt(look.Kind, held)),
-            Frames(FigureAnimator.Die(look.Kind, held), false, 4),
+            Frames(FigureAnimator.Die(look.Kind, held, survivor ? ZombieFall.Pitch : look.Fall), false, 4),
             survivor ? Frames(FigureAnimator.Sprint(look.Kind, held)) : walk,
-            survivor ? Frames(FigureAnimator.Search(look.Kind, held)) : idle);
+            survivor ? Frames(FigureAnimator.Search(look.Kind, held)) : look.Kind == FigureKind.Crawler ? idle : Kneeling(FigureAnimator.Feed(look.Kind)));
     }
 
     /// <summary>Paints the calm idle poses of a survivor, indexed by <see cref="NpcIdlePose"/>; the none and pace entries are empty. It can run on a worker thread.</summary>

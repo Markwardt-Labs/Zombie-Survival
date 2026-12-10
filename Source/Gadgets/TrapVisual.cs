@@ -25,8 +25,8 @@ public sealed partial class TrapVisual : Node2D
         Position = trap.Position;
         sprite.Centered = false;
         sprite.Offset = new Vector2(-TrapArt.Width / 2f, -TrapArt.Height + 3f);
-        sprite.Texture = TrapArt.Get(trap.Kind, trap.Sprung);
-        shown = trap.Sprung;
+        shown = TrapArt.Spent(trap);
+        sprite.Texture = TrapArt.Get(trap.Kind, shown);
         rattles = trap.Rattles;
         AddChild(sprite);
     }
@@ -37,9 +37,9 @@ public sealed partial class TrapVisual : Node2D
     public override void _Process(double delta)
     {
         age += (float)delta;
-        if (trap.Sprung != shown)
+        if (TrapArt.Spent(trap) != shown)
         {
-            shown = trap.Sprung;
+            shown = TrapArt.Spent(trap);
             sprite.Texture = TrapArt.Get(trap.Kind, shown);
         }
 

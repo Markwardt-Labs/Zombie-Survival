@@ -115,11 +115,13 @@ public static class MechanicVisuals
 
     private static void AmountEntries(List<MechanicVisual> list)
     {
-        list.Add(Vis(VisualArea.Social, "social.request.deadline", "Request time left", "A survivor with an open request burns a candle beside them that shortens as the time runs out, the same on every machine", 'A', "CrewActor,AmountArt,AmountShowRules"));
-        list.Add(Vis(VisualArea.Social, "social.request.sick", "Medicine requests", "The sick person lies on a floor pallet with a wet cloth and a basin beside the survivor who asks", 'B', "CrewActor,AmountArt"));
+        list.Add(Vis(VisualArea.Social, "social.request.deadline", "Request time left", "A survivor with an open request burns a candle that shortens as the time runs out, the same on every machine: beside them at the base or at their outpost, with the wanted thing and its crate, and in a lantern on the hip (a red cross rag under it for medicine) while they travel in a party", 'A', "CrewActor,RequestDisplay,CarriedCandle,AmountArt,AmountShowRules"));
+        list.Add(Vis(VisualArea.Social, "social.request.sick", "Medicine requests", "The sick person lies on a floor pallet with a wet cloth and a basin beside the survivor who asks, at the base or at their outpost", 'B', "RequestDisplay,AmountArt"));
         list.Add(Vis(VisualArea.Base, "base.brace.strain", "Strain on a brace", "Furniture against a door jumps at each blow and cracks, splinters and sheds chips as the door loses health", 'A', "BraceStrain,AmountShowRules"));
         list.Add(Vis(VisualArea.Base, "base.research.progress", "Research progress", "A glass still before the lab bench fills with green brew a fifth at a time", 'B', "ResearchStill,AmountArt,AmountShowRules"));
         list.Add(Vis(VisualArea.Social, "social.contract.watch", "Watch job time held", "Sandbags pile up beside the nest a third at a time, with a lamp on the full stack", 'B', "AmountArt,AmountShowRules"));
+        list.Add(Vis(VisualArea.Social, "social.contract.deadline", "Job time left with no site", "A candle for each such job burns down on a shelf beside the job board, and a walker being escorted carries one in a lantern", 'A', "ContractBoardView,CarriedCandle,AmountArt"));
+        list.Add(Vis(VisualArea.Character, "combat.bedroll.rest", "Bedroll rest wait", "A bedroll lies rumpled, quilt kicked into a heap and pillow askew, until it can rest its owner again; every machine sees it", 'B', "TrapArt,TrapVisual"));
         list.Add(Vis(VisualArea.Social, "social.contract.tally", "Counting job progress", "A slate over the job board carries a chalk row of up to ten strokes for each counting job taken", 'B', "ContractBoardView,AmountArt,AmountShowRules"));
     }
 
@@ -187,7 +189,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "combat.bedroll", "Bedroll", "A rolled out bedroll prop that zombies tear apart", 'B', "TrapArt"));
         list.Add(Vis(a, "combat.zombie.bleed", "Weapon bleed on zombies", "While a cut runs a red patch soaks through the clothes and blood drips from the zombie, with a burst every second, on every machine", 'A', "FigureTells,ZombieActor,FxKind"));
         list.Add(Vis(a, "combat.dog.bite", "Dog bite", "Dog figure bites and barks near zombies", 'A', "DogActor"));
-        list.Add(Vis(a, "combat.party.down", "Party member down", "Party member lies down and stands up again", 'A', "PartyActor"));
+        list.Add(Vis(a, "combat.party.down", "Party member down", "A downed member lies in a spreading pool, breathing hard, waving and calling for help; after a third of the wait binds the wound with a torn strip and breathes slower, and in the last third pushes up on an elbow and then a knee before standing up. The wait is the same on every machine", 'A', "PartyActor,DownedSigns,PartyRules"));
         list.Add(Vis(a, "combat.hostile", "Hostile survivors", "Dark jacket figures with maroon beanies and melee weapons", 'A', "HostileActor,HostileArt"));
         list.Add(Vis(a, "combat.stagger", "Weapon stagger", "A reeling wobble during a hurt state and a head snap back on the hit", 'A', "FigureTells,ZombieActor"));
         list.Add(Vis(a, "combat.root", "Rooting traps, bolas and nets", "Rope wraps the held zombie and it struggles", 'A', "FigureTells,ZombieActor"));

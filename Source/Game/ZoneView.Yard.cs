@@ -2,13 +2,21 @@ namespace Markwardt.ZombieSurvival;
 
 public sealed partial class ZoneView
 {
+    /// <summary>How far down the sky of the manor yard hangs.</summary>
+    private static readonly float yardSkyDrop = 90f;
+
+    /// <summary>The height at which the shade under the back trees of the yard begins.</summary>
+    private static readonly float yardShadeTop = 232f;
+
     private void BuildYard()
     {
         ManorGrounds manor = world.City.Manor;
         ManorArt art = ArtLibrary.ManorExterior(world.Seed);
-        sky = new SkyView(Zone.Width);
+        // The sky is that of the street the yard lies behind. The camera never sees the top of the yard, so the sky is let down to bring its horizon, sun and moon into the strip above the trees.
+        sky = new SkyView(Zone.Width, world.City.Zones[manor.StreetZone].District) { Position = new Vector2(0f, yardSkyDrop), ZIndex = -6 };
         AddChild(sky);
         AddChild(new DrawLayer(PaintYard, -5));
+        AddChild(new DrawLayer(PaintTreeShade, -2));
         AddChild(Entities);
         SeededRandom random = SeededRandom.From(Zone.Seed, 12);
         for (float x = 10; x < Zone.Width; x += random.Range(48, 84))
@@ -94,11 +102,19 @@ public sealed partial class ZoneView
         world.RegisterGate(AddSprite(art.GateClosed[0], new Vector2(manor.YardGateX, manor.FenceY + 3)));
     }
 
+    // The dark under the trees at the back of the yard, in front of the sky's far towers, which would otherwise stand as a wall behind the trunks.
+    private void PaintTreeShade(DrawLayer layer)
+    {
+        float top = yardShadeTop;
+        float bottom = world.City.Manor.HouseBaseY - 20;
+        layer.DrawRect(new Rect2(0, top - 4, Zone.Width, 4), new Color(0.07f, 0.1f, 0.09f, 0.6f));
+        layer.DrawRect(new Rect2(0, top, Zone.Width, bottom - top), new Color(0.07f, 0.1f, 0.09f));
+    }
+
     private void PaintYard(DrawLayer layer)
     {
         GroundSet ground = ArtLibrary.Ground;
         ManorGrounds manor = world.City.Manor;
-        layer.DrawRect(new Rect2(0, 130, Zone.Width, manor.HouseBaseY - 130), new Color(0.07f, 0.1f, 0.09f));
         layer.DrawTextureRect(ground.Grass, new Rect2(0, manor.HouseBaseY - 20, Zone.Width, Zone.Height - manor.HouseBaseY + 20), true);
         float gx = manor.YardGateX;
         float length = manor.FenceY - manor.HouseBaseY + 10;

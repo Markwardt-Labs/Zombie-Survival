@@ -75,6 +75,28 @@ public sealed partial class ActorSprite : Node2D
     /// <summary>Raised once per attack when the blow lands.</summary>
     public event Action? Hit;
 
+    private int propped = -1;
+
+    private int heave;
+
+    /// <summary>Gets how many frames up from lying flat a fallen figure holds itself, or zero when it lies flat or stands.</summary>
+    public int Propped => Math.Max(0, propped);
+
+    /// <summary>Holds a fallen figure part way up and lifts its body for a breath. Only the die clip heeds it.</summary>
+    /// <param name="up">How many frames up from lying flat; zero lies flat.</param>
+    /// <param name="breath">The pixels the body is lifted by the breath.</param>
+    public void Sprawl(int up, int breath)
+    {
+        if (up == Propped && breath == heave)
+        {
+            return;
+        }
+
+        propped = up;
+        heave = breath;
+        Show(Clip, time);
+    }
+
     /// <summary>Gets how many blood marks the figure shows now, from none to three.</summary>
     public int WoundStage => woundStage;
 
@@ -189,11 +211,19 @@ public sealed partial class ActorSprite : Node2D
             return;
         }
 
+        // A figure already propped up gets to its feet from there instead of dropping flat first.
+        float start = clip == AnimClip.Rise && Clip == AnimClip.Die ? Propped / 7f : 0f;
+        if (clip != AnimClip.Die)
+        {
+            propped = -1;
+            heave = 0;
+        }
+
         Clip = clip;
-        time = 0;
+        time = start;
         Finished = false;
         hitReported = false;
-        Show(clip, 0);
+        Show(clip, time);
     }
 
     /// <summary>Starts a clip after a pause, holding its first frame until then: a dying figure sags before it falls.</summary>
@@ -266,6 +296,11 @@ public sealed partial class ActorSprite : Node2D
                 list = frames.Die;
                 frame = Math.Clamp((int)(at * 9f), 0, list.Length - 1);
                 Finished = at > 0f && frame >= list.Length - 1;
+                if (Finished)
+                {
+                    frame -= Math.Clamp(Propped, 0, list.Length - 1);
+                }
+
                 break;
             case AnimClip.Rise:
                 list = frames.Die;
@@ -290,7 +325,7 @@ public sealed partial class ActorSprite : Node2D
         body.FlipH = !FacingRight;
         Vector2 stand = FeetOfShown();
         float feetX = FacingRight ? stand.X : list[frame].GetWidth() - stand.X;
-        body.Position = new Vector2(-feetX, -stand.Y);
+        body.Position = new Vector2(-feetX, -stand.Y - (clip == AnimClip.Die && Finished ? heave : 0));
     }
 
     // The calm idle poses are painted apart from the sheet, on whole frames, while the sheet's textures are cut to size.

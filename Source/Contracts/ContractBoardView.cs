@@ -19,6 +19,49 @@ public sealed partial class ContractBoardView : Node2D
 
     private int shownOpen = -1;
 
+    private readonly List<CanvasItem> deadlines = [];
+
+    /// <summary>Gets the stages of the candles burning for taken jobs, joined by dots.</summary>
+    public string DeadlinesShown { get; private set; } = string.Empty;
+
+    /// <summary>Stands a candle on a shelf beside the board for each taken job whose time runs with nothing at a site to show it; the shorter the candle the less time is left.</summary>
+    /// <param name="stages">The candle stage of each job.</param>
+    /// <param name="onLeft">Whether the shelf hangs left of the board, for a board near the right wall.</param>
+    public void ShowDeadlines(IReadOnlyList<int> stages, bool onLeft)
+    {
+        string key = string.Join('.', stages);
+        if (key == DeadlinesShown)
+        {
+            return;
+        }
+
+        DeadlinesShown = key;
+        foreach (CanvasItem node in deadlines)
+        {
+            node.QueueFree();
+        }
+
+        deadlines.Clear();
+        float edge = (sprite.Texture.GetWidth() / 2f) + 3f;
+        float left = onLeft ? -edge - (stages.Count * 11f) - 2f : edge;
+        float shelf = sprite.Position.Y + 28f;
+        if (stages.Count > 0)
+        {
+            ColorRect plank = new() { Color = new Color(0.34f, 0.23f, 0.13f), Position = new Vector2(left - 1f, shelf - 1f), Size = new Vector2((stages.Count * 11f) + 4f, 3f), MouseFilter = Control.MouseFilterEnum.Ignore };
+            AddChild(plank);
+            deadlines.Add(plank);
+        }
+
+        for (int i = 0; i < stages.Count; i++)
+        {
+            Node2D holder = new() { Position = new Vector2(left + (i * 11f) - 1f, shelf - 27f) };
+            holder.AddChild(new Sprite2D { Texture = AmountArt.Candle(stages[i]), Centered = false, TextureFilter = CanvasItem.TextureFilterEnum.Nearest });
+            holder.AddChild(new PointLight2D { Texture = LightTextures.Radial, TextureScale = 28f / 64f, Color = new Color(1f, 0.74f, 0.36f), Energy = 0.45f, Position = new Vector2(7f, 19f - (stages[i] * 4f)) });
+            AddChild(holder);
+            deadlines.Add(holder);
+        }
+    }
+
     /// <summary>Gets how many paper slips of open jobs hang over the board.</summary>
     public int SlipCount => Math.Max(0, shownOpen);
 
@@ -145,15 +188,22 @@ public sealed partial class ContractEscortNode : Node2D
 
     private bool moving;
 
+    private readonly CarriedCandle candle = new() { Visible = false };
+
+    /// <summary>Gets the lantern the walker carries, burnt down as the job's time goes.</summary>
+    public CarriedCandle Candle => candle;
+
     public ContractEscortNode(SurvivorLook look)
     {
         AddChild(sprite);
+        AddChild(candle);
         sprite.ShowSurvivor(look, WeaponStyle.None);
     }
 
     /// <summary>Sets where the escort stands and whether it walks.</summary>
     public void Follow(Vector2 position, bool right, bool walking)
     {
+        candle.Position = new Vector2(right ? -6f : 6f, -17f);
         Position = Position.DistanceTo(position) > 80f ? position : Position.Lerp(position, 0.35f);
         sprite.Face(right);
         if (walking != moving)

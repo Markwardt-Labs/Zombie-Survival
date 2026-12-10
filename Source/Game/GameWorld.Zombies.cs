@@ -466,7 +466,7 @@ public partial class GameWorld
             bool killed = zombie.TakeHit(dealt, new Vector2(facing * knock, 0), attacker);
             hits++;
             xp += SkillRules.HitXp + (killed ? SkillRules.KillXp : 0);
-            BroadcastFx(zone, zombie.Position + new Vector2(-facing * 4, -22), zombie.Stats.Armor > 0f && dealt < ZombieStats.HeavyHit ? FxKind.Spark : FxKind.Blood);
+            BroadcastFx(zone, zombie.Position + new Vector2(-facing * 4, -22), zombie.Stats.Armor > 0f && dealt < ZombieStats.HeavyHit ? FxKind.Spark : HitSprayRules.Melee(def?.Style ?? WeaponStyle.None, right));
             if (killed)
             {
                 OnZombieKilled(zombie);

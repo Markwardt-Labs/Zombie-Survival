@@ -59,6 +59,10 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         Health = PartyRules.MaxHealth;
         Name = $"Party{member.Id}";
         AddChild(sprite);
+        AddChild(candle);
+        AddChild(signs);
+        AddChild(signs.Pool);
+        MoveChild(signs.Pool, 0);
         mount = new RideMount(sprite);
         AddChild(mount);
         MoveChild(mount, 0);
@@ -113,6 +117,19 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
 
     private bool wasBraced;
 
+    private readonly DownedSigns signs = new();
+
+    private int spokenStage = -1;
+
+    private readonly CarriedCandle candle = new();
+
+    private float candleCheck;
+
+
+    /// <summary>Gets the seconds a downed member has lain, the same on every machine.</summary>
+    public float DownedFor => Down ? downTimer : 0f;
+
+
     /// <summary>Gets whether the member stands in the braced stance of one told to hold.</summary>
     public bool Braced => wasBraced;
 
@@ -152,11 +169,60 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
             UpdatePuppet(dt);
         }
 
+        UpdateDowned(dt);
+        UpdateCandle(dt);
+
         bool braced = PartyRules.Braced(Holding, Down, Dead, sprite.Clip is AnimClip.Idle);
         if (braced != wasBraced)
         {
             wasBraced = braced;
             sprite.SetPosture(braced ? PartyRules.HoldPosture : FigurePosture.Plain);
+        }
+    }
+
+    // A request does not stop for a walk: the candle goes along on the hip, and is set down beside them while they lie.
+    private void UpdateCandle(float dt)
+    {
+        candleCheck -= dt;
+        if (candleCheck <= 0f)
+        {
+            candleCheck = 0.4f;
+            SurvivorRequest? request = world.Requests.Active.FirstOrDefault(r => r.Member == Id);
+            candle.Set(request == null ? -1 : AmountShowRules.CandleStage(RequestRules.TimeFraction(request)), request?.Kind == RequestKind.Medicine);
+        }
+
+        float side = sprite.FacingRight ? -1f : 1f;
+        candle.Position = Dead ? Vector2.Zero : Down ? new Vector2(side * 24f, -5f) : sprite.Position + new Vector2(side * 6f, -17f);
+        candle.Visible = !Dead && candle.Stage >= 0;
+    }
+
+    // Poses a downed member for the time they have lain. The host counts the seconds; a puppet runs its own count between snapshots.
+    private void UpdateDowned(float dt)
+    {
+        bool lying = Down && !Dead;
+        if (lying && IsPuppet)
+        {
+            downTimer += dt;
+        }
+
+        signs.Show(lying, downTimer, sprite.FacingRight);
+        if (!lying)
+        {
+            if (Dead)
+            {
+                sprite.Sprawl(0, 0);
+            }
+
+            spokenStage = -1;
+            return;
+        }
+
+        int stage = PartyRules.DownStage(downTimer);
+        float breath = downTimer % PartyRules.DownBreath(downTimer) / PartyRules.DownBreath(downTimer);
+        sprite.Sprawl(stage < 2 ? 0 : downTimer < PartyRules.DownSeconds - 8f ? 1 : 2, breath < 0.45f ? 1 : 0);
+        if (stage != spokenStage && world.Local.Zone == Zone && world.Local.Position.DistanceTo(Position) < 340f && world.Say(Id, this, PartyRules.DownLine(stage)))
+        {
+            spokenStage = stage;
         }
     }
 
@@ -277,8 +343,13 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
     }
 
     /// <summary>Sets the snapshot state on a puppet.</summary>
-    public void ApplySnapshot(Vector2 position, int zone, AnimClip clip, bool faceRight, float healthFraction, bool down, bool holding)
+    public void ApplySnapshot(Vector2 position, int zone, AnimClip clip, bool faceRight, float healthFraction, bool down, bool holding, float downSeconds = 0f)
     {
+        if (down && (!Down || Math.Abs(downTimer - downSeconds) > 1.5f))
+        {
+            downTimer = downSeconds;
+        }
+
         if (Zone != zone)
         {
             Zone = zone;

@@ -196,51 +196,53 @@ internal static class FacadeDecor
     public static void FireEscape(FacadeContext f, int x, int top, int w, int floors, int floorH)
     {
         FacadeCanvas c = f.C;
-        for (int i = 0; i < floors; i++)
+        f.Veil(0.1f, () =>
         {
-            int py = top + (i * floorH);
-            c.Rect(x - 1, py - 1, w + 2, 4, f.Ink);
-            c.Rect(x, py, w, 2, metalDark);
-            c.Rect(x, py, w, 1, metalLight);
-            c.Rect(x - 1, py - 9, w + 2, 1, f.Ink);
-            c.Rect(x, py - 8, w, 1, metalLight);
-            for (int px = x; px < x + w; px += 4)
+            for (int i = 0; i < floors; i++)
             {
-                c.Rect(px, py - 7, 1, 7, metalDark);
-            }
-
-            if (i < floors - 1)
-            {
-                bool flip = i % 2 == 1;
-                int sx0 = flip ? x + 2 : x + w - 8;
-                int sx1 = flip ? x + w - 8 : x + 2;
-                for (int t = 0; t < 2; t++)
+                int py = top + (i * floorH);
+                c.Rect(x - 1, py - 1, w + 2, 4, f.Ink);
+                c.Rect(x, py, w, 2, metalDark);
+                c.Rect(x, py, w, 1, metalLight);
+                c.Rect(x - 1, py - 9, w + 2, 1, f.Ink);
+                c.Rect(x, py - 8, w, 1, metalLight);
+                for (int px = x; px < x + w; px += 4)
                 {
-                    c.Line(sx0 + t, py + 2, sx1 + t, py + floorH, f.Ink);
-                    c.Line(sx0 + 2 + t, py + 2, sx1 + 2 + t, py + floorH, metalDark);
+                    c.Rect(px, py - 7, 1, 7, metalDark);
                 }
 
-                c.Line(sx0 + 3, py - 4, sx1 + 3, py + floorH - 8, metalLight);
-                for (int s = 0; s < 6; s++)
+                if (i < floors - 1)
                 {
-                    int sx = sx0 + ((sx1 - sx0) * s / 5);
-                    int sy = py + 3 + ((floorH - 3) * s / 5);
-                    c.Rect(sx, sy, 6, 1, metalLight);
+                    bool flip = i % 2 == 1;
+                    int sx0 = flip ? x + 2 : x + w - 8;
+                    int sx1 = flip ? x + w - 8 : x + 2;
+                    for (int t = 0; t < 2; t++)
+                    {
+                        c.Line(sx0 + t, py + 2, sx1 + t, py + floorH, f.Ink);
+                        c.Line(sx0 + 2 + t, py + 2, sx1 + 2 + t, py + floorH, metalDark);
+                    }
+
+                    c.Line(sx0 + 3, py - 4, sx1 + 3, py + floorH - 8, metalLight);
+                    for (int s = 0; s < 6; s++)
+                    {
+                        int sx = sx0 + ((sx1 - sx0) * s / 5);
+                        int sy = py + 3 + ((floorH - 3) * s / 5);
+                        c.Rect(sx, sy, 6, 1, metalLight);
+                    }
                 }
             }
-        }
 
-        int ladder = top + ((floors - 1) * floorH);
-        if (f.Ruin < 3)
-        {
-            c.Line(x + w - 4, ladder + 3, x + w - 4, f.Ground - 6, metalDark);
-            c.Line(x + w - 8, ladder + 3, x + w - 8, f.Ground - 6, metalDark);
-            for (int py = ladder + 6; py < f.Ground - 6; py += 3)
+            int ladder = top + ((floors - 1) * floorH);
+            if (f.Ruin < 3)
             {
-                c.Rect(x + w - 8, py, 5, 1, metalLight);
+                c.Line(x + w - 4, ladder + 3, x + w - 4, f.Ground - 6, metalDark);
+                c.Line(x + w - 8, ladder + 3, x + w - 8, f.Ground - 6, metalDark);
+                for (int py = ladder + 6; py < f.Ground - 6; py += 3)
+                {
+                    c.Rect(x + w - 8, py, 5, 1, metalLight);
+                }
             }
-        }
-
+        });
         f.Use(x - 1, top - 9, w + 2, (floors * floorH) + 9);
     }
 
@@ -321,25 +323,28 @@ internal static class FacadeDecor
         FacadeCanvas c = f.C;
         int sag = 3;
         int w = x1 - x0;
-        for (int px = x0; px <= x1; px++)
+        f.Veil(0.3f, () =>
         {
-            float t = (px - x0) / (float)Math.Max(1, w);
-            c.Set(px, y + (int)MathF.Round(4f * sag * t * (1f - t)), new Color(0.75f, 0.72f, 0.65f));
-        }
+            for (int px = x0; px <= x1; px++)
+            {
+                float t = (px - x0) / (float)Math.Max(1, w);
+                c.Set(px, y + (int)MathF.Round(4f * sag * t * (1f - t)), new Color(0.75f, 0.72f, 0.65f));
+            }
 
-        Color[] cloth = [new Color(0.75f, 0.74f, 0.7f), new Color(0.7f, 0.3f, 0.3f), new Color(0.3f, 0.45f, 0.65f), new Color(0.85f, 0.75f, 0.4f), new Color(0.4f, 0.6f, 0.45f)];
-        for (int px = x0 + 4; px < x1 - 5; px += f.Int(6, 10))
-        {
-            float t = (px - x0) / (float)Math.Max(1, w);
-            int py = y + (int)MathF.Round(4f * sag * t * (1f - t)) + 1;
-            Color cl = cloth[FacadeCanvas.Hash(px, 3, f.Seed) % cloth.Length];
-            int cw = f.Int(3, 6);
-            int ch = f.Int(3, 7);
-            c.Rect(px, py, cw, ch, f.Ink);
-            c.Rect(px + 1, py, cw - 2, ch - 1, cl);
-            c.Rect(px + 1, py, cw - 2, 1, cl.Lightened(0.2f));
-            c.Set(px + cw - 2, py + ch - 2, cl.Shadowed(0.3f));
-        }
+            Color[] cloth = [new Color(0.75f, 0.74f, 0.7f), new Color(0.7f, 0.3f, 0.3f), new Color(0.3f, 0.45f, 0.65f), new Color(0.85f, 0.75f, 0.4f), new Color(0.4f, 0.6f, 0.45f)];
+            for (int px = x0 + 4; px < x1 - 5; px += f.Int(6, 10))
+            {
+                float t = (px - x0) / (float)Math.Max(1, w);
+                int py = y + (int)MathF.Round(4f * sag * t * (1f - t)) + 1;
+                Color cl = cloth[FacadeCanvas.Hash(px, 3, f.Seed) % cloth.Length];
+                int cw = f.Int(3, 6);
+                int ch = f.Int(3, 7);
+                c.Rect(px, py, cw, ch, f.Ink);
+                c.Rect(px + 1, py, cw - 2, ch - 1, cl);
+                c.Rect(px + 1, py, cw - 2, 1, cl.Lightened(0.2f));
+                c.Set(px + cw - 2, py + ch - 2, cl.Shadowed(0.3f));
+            }
+        });
 
         f.Use(x0, y - 1, w, 12);
     }

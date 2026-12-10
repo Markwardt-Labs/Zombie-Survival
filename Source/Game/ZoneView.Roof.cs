@@ -41,8 +41,6 @@ public sealed partial class ZoneView
 
     private DrawLayer? snowLayer;
 
-    private float roofSnow;
-
     // A cold snap dusts the roof: white drifts along the parapet foot and a scatter of thin patches that melt away when the weather ends.
     private void UpdateRoofSnow()
     {
@@ -51,14 +49,15 @@ public sealed partial class ZoneView
             return;
         }
 
-        roofSnow = WeatherRules.Ease(roofSnow, WeatherRules.SnowCover(world.ActiveEvent), (float)GetProcessDeltaTime());
-        bool show = roofSnow > 0.01f;
+        // The same snow as lies in the street: a view built in the middle of a cold snap, or seen again after it, shows what is there now.
+        float cover = world.GroundSnow;
+        bool show = cover > 0.01f;
         if (snowLayer.Visible != show)
         {
             snowLayer.Visible = show;
         }
 
-        snowLayer.Modulate = new Color(1f, 1f, 1f, roofSnow);
+        snowLayer.Modulate = new Color(1f, 1f, 1f, cover);
     }
 
     private void PaintSnow(DrawLayer layer)

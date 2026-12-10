@@ -16,6 +16,9 @@ public sealed record PlayerSave
     /// <summary>Gets the seconds of water sickness left.</summary>
     public float Sick { get; init; }
 
+    /// <summary>Gets the seconds of driving left in the tank of the player's car; none in older saves.</summary>
+    public float Fuel { get; init; }
+
     /// <summary>Gets the experience of each skill by name.</summary>
     public Dictionary<string, int> Skills { get; init; } = [];
 
@@ -46,7 +49,7 @@ public sealed record PlayerSave
     /// <summary>Gets the player's character in this game, in the form <see cref="SurvivorLook.Encode"/> writes, without worn armor; null in a save from before characters belonged to their game.</summary>
     public string? Look { get; init; }
 
-    /// <summary>Returns the profile the host keeps for a client who left: the latest bag it knows (or the one they joined with), their skills, notes, health, spot and respawn, and the illness and tracking they joined with, which only their own machine could change.</summary>
-    public static PlayerSave Departed(PlayerSave? before, InventoryData? bag, Dictionary<string, int> skills, List<NoteRead> notes, float health, int zone, Vector2 spot, int respawn, List<HeardRumor>? heard = null, BedrollSave? bedroll = null, LocationData? locations = null, string? look = null)
-        => new() { Inventory = bag ?? before?.Inventory ?? new InventoryData(), Tracking = before?.Tracking ?? string.Empty, Sick = before?.Sick ?? 0f, Skills = skills, Notes = notes, Health = Math.Max(40f, health), Zone = zone, X = spot.X, Y = spot.Y, Respawn = respawn, Heard = heard ?? before?.Heard ?? [], Bedroll = bedroll, Barter = before?.Barter, Discovery = before?.Discovery, Locations = locations ?? before?.Locations, Look = look ?? before?.Look };
+    /// <summary>Returns the profile the host keeps for a client who left: the latest bag it knows (or the one they joined with), their skills, notes, health, spot and respawn, and the illness and tracking they joined with, which only their own machine could change. The tank is what their car's gauge last showed.</summary>
+    public static PlayerSave Departed(PlayerSave? before, InventoryData? bag, Dictionary<string, int> skills, List<NoteRead> notes, float health, int zone, Vector2 spot, int respawn, List<HeardRumor>? heard = null, BedrollSave? bedroll = null, LocationData? locations = null, string? look = null, float fuel = 0f)
+        => new() { Fuel = fuel, Inventory = bag ?? before?.Inventory ?? new InventoryData(), Tracking = before?.Tracking ?? string.Empty, Sick = before?.Sick ?? 0f, Skills = skills, Notes = notes, Health = Math.Max(40f, health), Zone = zone, X = spot.X, Y = spot.Y, Respawn = respawn, Heard = heard ?? before?.Heard ?? [], Bedroll = bedroll, Barter = before?.Barter, Discovery = before?.Discovery, Locations = locations ?? before?.Locations, Look = look ?? before?.Look };
 }

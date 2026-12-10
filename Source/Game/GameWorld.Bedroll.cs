@@ -50,6 +50,39 @@ public partial class GameWorld
         }
     }
 
+    // Only the owner counts the wait before their bedroll rests them again, so they tell the host, which keeps it on the bedroll for everyone (also after it is rolled up and laid again).
+    private void ReportBedrollRest()
+    {
+        if (bedrollLeft <= 1f || LocalBedroll is not { Timer: <= 0f } roll)
+        {
+            return;
+        }
+
+        if (IsHost)
+        {
+            HostBedrollSlept(Local.PeerId, bedrollLeft);
+        }
+        else
+        {
+            roll.Timer = bedrollLeft;
+            RpcId(1, nameof(RpcBedrollSlept), bedrollLeft);
+        }
+    }
+
+    private void HostBedrollSlept(int peer, float seconds)
+    {
+        if (traps.BedrollOf(peer) is not { } roll)
+        {
+            return;
+        }
+
+        roll.Timer = Math.Clamp(seconds, 0f, FieldRules.BedrollCooldown);
+        if (HasPeers)
+        {
+            Rpc(nameof(RpcBedrollRest), roll.Id, roll.Timer);
+        }
+    }
+
     // Puts the bedroll a player had rolled out when they last played back where it was (host only, for the host's own player and for each joiner).
     private void RestoreBedroll(int peer, PlayerSave? saved)
     {

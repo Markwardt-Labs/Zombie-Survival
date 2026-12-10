@@ -15,6 +15,31 @@ public static class PartyRules
     /// <summary>The seconds a downed member lies before standing up or leaving.</summary>
     public static readonly float DownSeconds = 60f;
 
+    /// <summary>Returns how a downed member lies after some seconds: 0 flat and calling out, 1 binding the wound, 2 pushing up off the ground to get back on their feet.</summary>
+    public static int DownStage(float downSeconds)
+        => downSeconds < DownSeconds / 3f ? 0 : downSeconds < DownSeconds * 2f / 3f ? 1 : 2;
+
+    /// <summary>Returns how many seconds one breath of a downed member takes: fast and ragged at first, slower as they settle.</summary>
+    public static float DownBreath(float downSeconds)
+        => DownStage(downSeconds) switch { 0 => 0.7f, 1 => 1.3f, _ => 2f };
+
+    /// <summary>Returns how far the blood under a downed member has spread, from a first stain to the full pool.</summary>
+    public static float DownPool(float downSeconds)
+        => Math.Clamp(0.2f + (downSeconds / (DownSeconds * 0.6f)), 0.2f, 1f);
+
+    /// <summary>Returns how high a downed member holds a waving arm, in pixels, or zero while it lies still.</summary>
+    public static int DownWave(float downSeconds)
+        => DownStage(downSeconds) switch
+        {
+            0 => downSeconds % 6f < 3f ? 13 : 0,
+            1 => downSeconds % 9f < 2f ? 7 : 0,
+            _ => 0,
+        };
+
+    /// <summary>Returns what a downed member says at a stage.</summary>
+    public static string DownLine(int stage)
+        => stage switch { 0 => "Help! Over here!", 1 => "Binding it up...", _ => "Nearly on my feet..." };
+
     /// <summary>The farthest the leader may be, in pixels, for a downed member to stand up again.</summary>
     public static readonly float AbandonDistance = 1500f;
 

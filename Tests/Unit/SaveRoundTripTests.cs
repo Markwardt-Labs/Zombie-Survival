@@ -178,6 +178,21 @@ public class SaveRoundTripTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void ThePartlyUsedTankOfACarIsKeptWithItsDriver()
+    {
+        PlayerSave driver = new() { Fuel = 150f };
+        Again(new SaveData { Players = new Dictionary<string, PlayerSave> { ["Ada"] = driver } }).Players["Ada"].Fuel.ShouldBe(150f);
+        PlayerSave.Departed(driver, null, [], [], 90f, -1, Vector2.Zero, -1, fuel: 40f).Fuel.ShouldBe(40f);
+        JsonSerializer.Deserialize<PlayerSave>("{\"Health\":80}", options)!.Fuel.ShouldBe(0f);
+
+        // Of a client the host knows only the gauge stage, which must read back unchanged.
+        for (int stage = 0; stage <= FuelGauge.MaxStage; stage++)
+        {
+            FuelGauge.Stage(FuelGauge.Seconds(stage)).ShouldBe(stage);
+        }
+    }
+
+    [Test]
     public void StrangersCarryNoSavedStateAndTheirEncodingSurvivesAJoin()
     {
         StrangerSpot spot = StrangerPlan.Make(4, StrangerPlan.IdBase + 5, 1, new Vector2(100f, 200f), true);

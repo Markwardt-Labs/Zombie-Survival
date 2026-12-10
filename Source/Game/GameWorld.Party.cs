@@ -337,6 +337,7 @@ public partial class GameWorld
             writer.Write(member.FacingRight);
             writer.Write((byte)Math.Clamp((int)(member.Health / PartyRules.MaxHealth * 255f), 0, 255));
             writer.Write((byte)((member.Down ? 1 : 0) | (member.Holding ? 2 : 0)));
+            writer.Write((byte)Math.Clamp((int)member.DownedFor, 0, 255));
         }
 
         return stream.ToArray();
@@ -357,6 +358,7 @@ public partial class GameWorld
             bool right = reader.ReadBoolean();
             float health = reader.ReadByte() / 255f;
             int flags = reader.ReadByte();
+            float lain = reader.ReadByte();
             if (zone < 0 || zone >= City.Zones.Count || Survivors.Find(id) is not { Role: SurvivorRole.Party } member)
             {
                 continue;
@@ -372,7 +374,7 @@ public partial class GameWorld
             }
 
             actor.Dress(member);
-            actor.ApplySnapshot(position, zone, clip, right, health, (flags & 1) != 0, (flags & 2) != 0);
+            actor.ApplySnapshot(position, zone, clip, right, health, (flags & 1) != 0, (flags & 2) != 0, lain);
         }
 
         foreach (int id in partyActors.Keys.Where(id => !seen.Contains(id)).ToList())

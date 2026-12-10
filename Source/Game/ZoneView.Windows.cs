@@ -10,7 +10,7 @@ public sealed partial class ZoneView
         District district = building.District ?? Zone.District;
         IReadOnlyList<LitWindow> Planned(bool occupied)
             => WindowLights.Plan(building.Seed, building.Type, district, building.Ruin, facade.Openings, occupied);
-        FacadeGlow glow = new(Planned, Occupied(building.Id), new Vector2I(facade.Width, facade.Height), building.Id);
+        FacadeGlow glow = new(Planned, Occupied(building.Id), new Vector2I(facade.Width, facade.Height), building.Id, facade.Painted.Veils);
         facadeSprite.AddChild(glow);
         facadeGlows.Add(glow);
         chunk.Glows.Add(glow);

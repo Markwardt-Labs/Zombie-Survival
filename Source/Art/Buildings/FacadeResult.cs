@@ -49,6 +49,9 @@ public sealed class FacadeResult(Image image, int doorCenterX, int doorWidth, st
     /// <summary>Gets the windows of the facade with the storey each is on.</summary>
     public IReadOnlyList<FacadeOpening> Openings { get; } = openings;
 
+    /// <summary>Gets the window pixels something hangs or stands over, each with the share of the lamp light that still gets through.</summary>
+    public IReadOnlyDictionary<Vector2I, float> Veils { get; init; } = new Dictionary<Vector2I, float>();
+
     /// <summary>Gets the number of storeys the facade shows.</summary>
     public int Floors { get; } = floors;
 

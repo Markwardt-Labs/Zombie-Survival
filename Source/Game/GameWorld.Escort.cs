@@ -154,6 +154,8 @@ public partial class GameWorld
         }
 
         escortNode.Follow(escortPos, escortRight, escortMoving);
+        escortNode.Candle.Set(job.Total > 0f ? AmountShowRules.CandleStage(job.Left / job.Total) : -1, false);
+        escortNode.Candle.Visible = escortNode.Candle.Stage >= 0;
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered, TransferChannel = 2)]

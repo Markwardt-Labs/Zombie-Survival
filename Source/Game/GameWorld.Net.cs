@@ -74,7 +74,7 @@ public partial class GameWorld
         if (IsHost && Players.TryGetValue(peer, out PlayerActor? player))
         {
             (int zone, Vector2 spot) = SavedSpot(player);
-            savedPlayers[player.DisplayName] = PlayerSave.Departed(savedPlayers.GetValueOrDefault(player.DisplayName), remoteBags.GetValueOrDefault(peer), SavedSkills(player), SavedNotes(player), player.Health, zone, spot, SavedRespawn(player), SavedHeard(player), BedrollRules.ToSave(traps.BedrollOf(peer)), SavedLocations(player), SavedLook(player));
+            savedPlayers[player.DisplayName] = PlayerSave.Departed(savedPlayers.GetValueOrDefault(player.DisplayName), remoteBags.GetValueOrDefault(peer), SavedSkills(player), SavedNotes(player), player.Health, zone, spot, SavedRespawn(player), SavedHeard(player), BedrollRules.ToSave(traps.BedrollOf(peer)), SavedLocations(player), SavedLook(player), SavedFuel(player));
             Rpc(nameof(RpcPlayerLeft), peer);
         }
 
@@ -321,6 +321,8 @@ public partial class GameWorld
         // A name this game already knows keeps the character it had here.
         string shown = saved?.Look ?? look;
         PlayerActor player = CreateRemotePlayer(peer, name, SurvivorLook.Decode(shown));
+        // Until their machine says otherwise the gauge reads what was kept, not a full tank that a save in between would store.
+        player.SetFuel(FuelGauge.Stage(saved?.Fuel ?? 0f), false);
         HostProfileJoined(peer, saved);
         RestoreBedroll(peer, saved);
         remoteBags[peer] = saved?.Inventory ?? new InventoryData();

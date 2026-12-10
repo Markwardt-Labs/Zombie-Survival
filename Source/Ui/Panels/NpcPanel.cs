@@ -375,6 +375,9 @@ public sealed partial class NpcPanel : Control
         MarginContainer inset = new() { MouseFilter = MouseFilterEnum.Ignore };
         inset.AddThemeConstantOverride("margin_left", 5);
         inset.AddThemeConstantOverride("margin_right", 7);
+
+        // Lifts the words clear of the groove of the frame, which runs 11 to 13 pixels in from its edge.
+        inset.AddThemeConstantOverride("margin_bottom", 6);
         inset.AddChild(foot);
         return inset;
     }

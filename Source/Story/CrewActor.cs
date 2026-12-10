@@ -38,6 +38,7 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
         Position = position;
         Name = $"Crew{member.Id}";
         AddChild(sprite);
+        request = new RequestDisplay(world, this, member.Id);
         SurvivorLook look = world.WorkLook(member);
         Loyal = world.Requests.Bonus(member.Id) > 0f;
         sprite.ShowSurvivor(look, WeaponOf(activity, world.BaseHour, member.Specialist));
@@ -116,7 +117,7 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
         if (link.Follow(dt))
         {
             HideTool(link.Dead);
-            HideDeliverable(link.Dead);
+            request.Hide(link.Dead);
             return;
         }
 
@@ -126,7 +127,7 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
         }
 
         UpdateRequestSpeech(dt);
-        UpdateDeliverable(dt);
+        request.Update(dt);
         UpdateWork(dt);
         idle.Update(dt, Pose != CrewPose.Stand || actionLeft > 0f || RoutinePlan.IsWork(Activity) || mood != CrewMood.Plain || SocialStanceRules.Sits(Activity) || Activity is RoutineActivity.Eating or RoutineActivity.Sleeping);
         if (actionLeft > 0f)

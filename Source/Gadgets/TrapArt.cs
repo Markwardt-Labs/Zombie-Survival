@@ -11,6 +11,10 @@ public static class TrapArt
 
     private static readonly Dictionary<(TrapKind Kind, bool Sprung), Texture2D> cache = [];
 
+    /// <summary>Returns whether a thing on the ground shows its used state: a sprung trap, or a bedroll slept in too lately to give rest again.</summary>
+    public static bool Spent(TrapState trap)
+        => trap.Kind == TrapKind.Bedroll ? trap.Timer > 0f : trap.Sprung;
+
     /// <summary>Returns the sprite of a trap.</summary>
     public static Texture2D Get(TrapKind kind, bool sprung)
     {
@@ -32,7 +36,7 @@ public static class TrapArt
                     Caltrops(canvas, sprung);
                     break;
                 case TrapKind.Bedroll:
-                    Bedroll(canvas);
+                    Bedroll(canvas, sprung);
                     break;
                 case TrapKind.Glass:
                     Glass(canvas, sprung);
@@ -168,11 +172,27 @@ public static class TrapArt
         c.Set(13, 1, StreetPalette.Hex(0xe0602a));
     }
 
-    private static void Bedroll(PixelCanvas c)
+    private static void Bedroll(PixelCanvas c, bool slept)
     {
         StreetRamp tarp = StreetRamp.Hex(0x6a7a58);
         StreetRamp quilt = StreetRamp.Hex(0x7a5a4a);
         StreetPaint.Slab(c, 2, 6, 24, 7, tarp);
+        if (slept)
+        {
+            // The quilt is kicked into a heap at the foot, the sheet creased and the pillow knocked askew.
+            c.Line(11, 8, 16, 11, tarp.Dark);
+            c.Line(15, 7, 18, 9, tarp.Dark);
+            c.Rect(3, 5, 8, 7, quilt.Mid);
+            c.Rect(4, 3, 5, 3, quilt.Mid);
+            c.Rect(4, 3, 5, 1, quilt.Light);
+            c.Line(4, 7, 9, 10, quilt.Dark);
+            c.Line(6, 5, 10, 7, quilt.Light);
+            c.Rect(19, 4, 6, 4, StreetPalette.Hex(0xd8d0b8));
+            c.Rect(21, 6, 2, 2, StreetPalette.Hex(0xa89e86));
+            c.Rect(19, 4, 6, 1, StreetPalette.Hex(0xece6d0));
+            return;
+        }
+
         c.Rect(4, 7, 14, 4, quilt.Mid);
         c.Rect(4, 7, 14, 1, quilt.Light);
         c.Rect(19, 7, 5, 4, StreetPalette.Hex(0xd8d0b8));

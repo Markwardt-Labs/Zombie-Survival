@@ -164,7 +164,7 @@ public sealed partial class ZombieActor
         }
         else if (to == ZombieState.Hurt)
         {
-            sprite.Kick(-0.14f, new Vector2(-2f, 0f));
+            Reel();
         }
     }
 }

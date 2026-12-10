@@ -32,4 +32,22 @@ public enum FxKind : byte
 
     /// <summary>A lost arrow, bolt or blade that snaps and fades where it hit.</summary>
     AmmoLost = 42,
+
+    /// <summary>A thin arc of blood flung to the left by a blade.</summary>
+    SlashLeft = 44,
+
+    /// <summary>A thin arc of blood flung to the right by a blade.</summary>
+    SlashRight = 45,
+
+    /// <summary>Heavy gobs knocked out to the left by a blunt blow.</summary>
+    BluntLeft = 46,
+
+    /// <summary>Heavy gobs knocked out to the right by a blunt blow.</summary>
+    BluntRight = 47,
+
+    /// <summary>A fine fast spray out of a body to the left, behind a shot.</summary>
+    ShotLeft = 48,
+
+    /// <summary>A fine fast spray out of a body to the right, behind a shot.</summary>
+    ShotRight = 49,
 }

@@ -74,7 +74,7 @@ internal static class TenementPainter
                 FacadeOpenings.Window(f, cx[k] - 7, wy, 14, 18, trimR, arch: arch && i == floors - 1, shutters: shutters && !escape, shutterRamp: shutterR);
                 if (!escape && f.Chance(0.12f))
                 {
-                    FacadeRoofs.AcUnit(f, cx[k] - 7, wy + 30, 14);
+                    FacadeRoofs.AcUnit(f, cx[k] - 7, wy + 25, 14);
                 }
             }
 

@@ -21,6 +21,10 @@ public static class FuelGauge
     public static int Stage(float fuelLeft)
         => fuelLeft <= 0f ? 0 : Math.Clamp((int)MathF.Ceiling(fuelLeft / VehicleRules.FuelSeconds * MaxStage), 1, MaxStage);
 
+    /// <summary>Returns the seconds of fuel taken to be in a tank the host only knows the gauge stage of, which reads back as that stage.</summary>
+    public static float Seconds(int stage)
+        => Math.Clamp(stage, 0, MaxStage) * VehicleRules.FuelSeconds / MaxStage;
+
     /// <summary>Returns whether a car with this gauge stage and spare can coughs: the tank is in the red or empty and nothing waits in the bed.</summary>
     public static bool Sputters(int stage, bool spare)
         => stage <= 1 && !spare;

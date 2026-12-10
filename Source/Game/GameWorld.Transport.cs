@@ -130,6 +130,10 @@ public partial class GameWorld
         }
     }
 
+    // The host burns only its own tank; of the others it knows the gauge stage each machine sends.
+    private float SavedFuel(PlayerActor player)
+        => player.IsLocal ? fuelLeft : FuelGauge.Seconds(player.FuelStage);
+
     private bool HasSpareFuel()
         => Array.Exists(Local.Bag.Slots, s => s != null && s.Id == "fuel");
 

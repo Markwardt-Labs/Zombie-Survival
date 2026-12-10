@@ -209,6 +209,33 @@ public static class ZombieTellRules
         return (Hash(id, 5) % 3) switch { 0 => DeathStyle.Fall, 1 => DeathStyle.Slump, _ => DeathStyle.Reel };
     }
 
+    /// <summary>Returns the way down that suits how the body lands: one that goes over backwards is thrown there rather than sagging forward, and one that sags to its knees by itself needs no thrown start.</summary>
+    public static DeathStyle Fitting(DeathStyle style, ZombieFall fall)
+        => fall switch
+        {
+            ZombieFall.OnBack when style == DeathStyle.Slump => DeathStyle.Reel,
+            ZombieFall.Crumple when style == DeathStyle.Reel => DeathStyle.Fall,
+            ZombieFall.Pitch or ZombieFall.Sprawl when style == DeathStyle.Reel => DeathStyle.Fall,
+            _ => style,
+        };
+
+    /// <summary>Returns how a blow jerks a zombie: the lean in radians (negative snaps the head back) and the shift in pixels toward the facing and down. The harder the blow, as a share of full health, the bigger the jerk, and its way is picked from the id and the health left, which every machine has.</summary>
+    public static (float Lean, Vector2 Shift) HitReaction(int id, float healthLeft, float lost)
+    {
+        int pick = Hash(id, 23 + (int)(Math.Clamp(healthLeft, 0f, 1f) * 40f));
+        if (lost >= 0.34f)
+        {
+            return (pick % 3) switch { 0 => (-0.42f, new Vector2(-5f, 0f)), 1 => (0.44f, new Vector2(-1f, 3f)), _ => (-0.28f, new Vector2(-6f, -2f)) };
+        }
+
+        if (lost >= 0.15f)
+        {
+            return (pick % 4) switch { 0 => (-0.24f, new Vector2(-3f, 0f)), 1 => (0.28f, new Vector2(-1f, 2f)), 2 => (0.14f, new Vector2(-4f, 1f)), _ => (-0.14f, new Vector2(-4f, -1f)) };
+        }
+
+        return (pick % 3) switch { 0 => (-0.14f, new Vector2(-2f, 0f)), 1 => (0.12f, new Vector2(-1f, 1f)), _ => (-0.08f, new Vector2(-2f, -1f)) };
+    }
+
     /// <summary>Returns the seconds a dying zombie holds its last pose before the fall clip plays.</summary>
     public static float DeathDelay(DeathStyle style)
         => style switch { DeathStyle.Slump => 0.38f, DeathStyle.Reel => 0.14f, _ => 0f };

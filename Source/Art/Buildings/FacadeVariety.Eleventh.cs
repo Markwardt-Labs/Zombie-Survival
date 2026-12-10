@@ -112,9 +112,12 @@ internal static partial class FacadeVariety
                 continue;
             }
 
-            f.C.Line(x, window.Top, right, bottom, tape);
-            f.C.Line(right, window.Top, x, bottom, tape);
-            f.C.Line(x, window.Top + 1, right, bottom + 1 > f.H - 1 ? bottom : bottom + 1, tape.Darkened(0.2f));
+            f.Veil(0.2f, () =>
+            {
+                f.C.Line(x, window.Top, right, bottom, tape);
+                f.C.Line(right, window.Top, x, bottom, tape);
+                f.C.Line(x, window.Top + 1, right, bottom + 1 > f.H - 1 ? bottom : bottom + 1, tape.Darkened(0.2f));
+            });
             done++;
         }
 
@@ -148,15 +151,18 @@ internal static partial class FacadeVariety
             }
 
             Color box = new(0.78f, 0.78f, 0.74f);
-            f.C.Rect(x, y, w, 6, box);
-            f.C.Rect(x, y, w, 1, box.Lightened(0.2f));
-            f.C.Rect(x, y + 5, w, 1, box.Darkened(0.3f));
-            for (int vent = 2; vent < w - 1; vent += 2)
+            f.Veil(0f, () =>
             {
-                f.C.Rect(x + vent, y + 2, 1, 2, box.Darkened(0.4f));
-            }
+                f.C.Rect(x, y, w, 6, box);
+                f.C.Rect(x, y, w, 1, box.Lightened(0.2f));
+                f.C.Rect(x, y + 5, w, 1, box.Darkened(0.3f));
+                for (int vent = 2; vent < w - 1; vent += 2)
+                {
+                    f.C.Rect(x + vent, y + 2, 1, 2, box.Darkened(0.4f));
+                }
 
-            f.C.Rect(x + (w / 2), y + 6, 1, 1, new Color(0.4f, 0.5f, 0.6f));
+                f.C.Rect(x + (w / 2), y + 6, 1, 1, new Color(0.4f, 0.5f, 0.6f));
+            });
             f.Use(x, y, w, 7);
             done++;
         }

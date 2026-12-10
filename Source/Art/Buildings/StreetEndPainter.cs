@@ -80,7 +80,7 @@ internal static class StreetEndPainter
         c.Outline(f.Ink);
         f.Finish();
         FacadePainter.Shade(c);
-        return new FacadeResult(c.ToImage(), f.DoorX, f.DoorW, f.Name, f.SignY, f.Openings, f.Floors, f.DoorOpening, f.SignArea);
+        return new FacadeResult(c.ToImage(), f.DoorX, f.DoorW, f.Name, f.SignY, f.Openings, f.Floors, f.DoorOpening, f.SignArea) { Veils = f.Veils };
     }
 
     private static (WallMaterial Material, bool Slits, bool Arches) Style(FacadeContext f, BuildingKind kind, District district)

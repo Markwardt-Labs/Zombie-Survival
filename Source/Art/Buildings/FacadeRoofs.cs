@@ -248,15 +248,20 @@ internal static class FacadeRoofs
             return;
         }
 
-        Color metal = new(0.62f, 0.64f, 0.66f);
-        c.Rect(x - 1, baseY - 9, w + 2, 10, f.Ink);
-        c.Rect(x, baseY - 8, w, 8, metal);
-        c.Rect(x, baseY - 8, w, 1, metal.Lightened(0.3f));
-        c.Rect(x + w - 2, baseY - 8, 2, 8, metal.Shadowed(0.2f));
-        c.Ellipse(x + 2, baseY - 7, 7, 6, metal.Shadowed(0.35f));
-        c.Ellipse(x + 3, baseY - 6, 5, 4, metal.Shadowed(0.5f));
-        c.Set(x + 5, baseY - 4, metal.Lightened(0.2f));
-        c.Rect(x + 1, baseY, w - 2, 1, f.Ink);
+        int left = x;
+        int bottom = baseY;
+        f.Veil(0f, () =>
+        {
+            Color metal = new(0.62f, 0.64f, 0.66f);
+            c.Rect(left - 1, bottom - 9, w + 2, 10, f.Ink);
+            c.Rect(left, bottom - 8, w, 8, metal);
+            c.Rect(left, bottom - 8, w, 1, metal.Lightened(0.3f));
+            c.Rect(left + w - 2, bottom - 8, 2, 8, metal.Shadowed(0.2f));
+            c.Ellipse(left + 2, bottom - 7, 7, 6, metal.Shadowed(0.35f));
+            c.Ellipse(left + 3, bottom - 6, 5, 4, metal.Shadowed(0.5f));
+            c.Set(left + 5, bottom - 4, metal.Lightened(0.2f));
+            c.Rect(left + 1, bottom, w - 2, 1, f.Ink);
+        });
     }
 
     public static void WaterTank(FacadeContext f, int x, int baseY)

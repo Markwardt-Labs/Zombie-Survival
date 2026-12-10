@@ -567,6 +567,7 @@ public partial class GameWorld
         boardView?.ShowPayouts(Contracts.Completed);
         boardView?.ShowOpen(Contracts.Offers.Count);
         boardView?.ShowTally([.. Contracts.Active.Where(c => !ContractRules.CarriesItems(c.Kind) && c.Goal > 1).OrderBy(c => c.Id).Take(2).Select(c => AmountShowRules.Strokes(c.Progress, c.Goal))]);
+        boardView?.ShowDeadlines([.. Contracts.Active.Where(c => ContractRules.TimeOnlyOnBoard(c)).OrderBy(c => c.Left / c.Total).Take(ContractRules.MaxActive).Select(c => AmountShowRules.CandleStage(c.Left / c.Total))], boardView.Position.X > City.Zones[Local.Zone].Width / 2f);
         boardView?.ShowWanted([.. Contracts.Active.Where(c => ContractRules.CarriesItems(c.Kind)).OrderBy(c => c.Id).Take(2).Select(c => (c.Item, c.Count))]);
     }
 

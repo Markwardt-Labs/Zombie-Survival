@@ -452,6 +452,11 @@ public static class ArtLibrary
                 look = ZombieOutfits.Restyle(look, ZombieOutfits.OutfitOf(variant), style);
             }
 
+            if (ZombieTraits.Applies(kind))
+            {
+                look = look with { Carriage = ZombieTraits.CarriageOf(kind, variant, style), Fall = ZombieTraits.FallOf(kind, variant, style), Relic = ZombieTraits.RelicOf(kind, variant, style) };
+            }
+
             return Traced($"art zombie {kind}", () => FigureSheet.Paint(look, FigureWeapon.None));
         }
     );

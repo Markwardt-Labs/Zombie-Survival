@@ -33,31 +33,34 @@ internal static partial class FacadeVariety
 
             Color cloth = curtainColors[r.RandiRange(0, curtainColors.Length - 1)];
             int style = r.RandiRange(0, 2);
-            if (style == 0)
+            f.Veil(0.45f, () =>
             {
-                int side = Math.Max(2, window.Width / 4);
-                f.C.Rect(x, y, side, window.Height, cloth);
-                f.C.Rect(x + window.Width - side, y, side, window.Height, cloth.Shadowed(0.15f));
-                f.C.Rect(x, y, window.Width, 1, cloth.Highlighted(0.25f));
-                f.C.Rect(x + 1, y + 1, 1, window.Height - 2, cloth.Highlighted(0.2f));
-            }
-            else if (style == 1)
-            {
-                int drop = Math.Max(3, window.Height * r.RandiRange(35, 80) / 100);
-                for (int py = y; py < y + drop; py += 2)
+                if (style == 0)
                 {
-                    f.C.Rect(x, py, window.Width, 1, cloth.Highlighted(0.15f));
-                    f.C.Rect(x, py + 1, window.Width, 1, cloth.Shadowed(0.25f));
+                    int side = Math.Max(2, window.Width / 4);
+                    f.C.Rect(x, y, side, window.Height, cloth);
+                    f.C.Rect(x + window.Width - side, y, side, window.Height, cloth.Shadowed(0.15f));
+                    f.C.Rect(x, y, window.Width, 1, cloth.Highlighted(0.25f));
+                    f.C.Rect(x + 1, y + 1, 1, window.Height - 2, cloth.Highlighted(0.2f));
                 }
+                else if (style == 1)
+                {
+                    int drop = Math.Max(3, window.Height * r.RandiRange(35, 80) / 100);
+                    for (int py = y; py < y + drop; py += 2)
+                    {
+                        f.C.Rect(x, py, window.Width, 1, cloth.Highlighted(0.15f));
+                        f.C.Rect(x, py + 1, window.Width, 1, cloth.Shadowed(0.25f));
+                    }
 
-                f.C.Rect(x, y + drop, window.Width, 1, cloth.Shadowed(0.5f));
-            }
-            else
-            {
-                f.C.Rect(x, y, window.Width, window.Height / 2, cloth);
-                f.C.Rect(x, y + (window.Height / 2) - 1, window.Width, 1, cloth.Shadowed(0.3f));
-                f.C.Rect(x + (window.Width / 2), y, 1, window.Height / 2, cloth.Shadowed(0.2f));
-            }
+                    f.C.Rect(x, y + drop, window.Width, 1, cloth.Shadowed(0.5f));
+                }
+                else
+                {
+                    f.C.Rect(x, y, window.Width, window.Height / 2, cloth);
+                    f.C.Rect(x, y + (window.Height / 2) - 1, window.Width, 1, cloth.Shadowed(0.3f));
+                    f.C.Rect(x + (window.Width / 2), y, 1, window.Height / 2, cloth.Shadowed(0.2f));
+                }
+            });
         }
     }
 

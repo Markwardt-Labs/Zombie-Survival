@@ -184,8 +184,8 @@ public static class WindowLights
     public static bool Animated(WindowLightKind kind)
         => kind is WindowLightKind.Candle or WindowLightKind.Tv;
 
-    /// <summary>Paints one layer: the glow of every window of the planned kinds on a transparent image of the facade's size. Steady kinds go together on one layer, candles and televisions each on their own.</summary>
-    public static Image Paint(IReadOnlyList<LitWindow> windows, Vector2I size, bool candles, bool tvs)
+    /// <summary>Paints one layer: the glow of every window of the planned kinds on a transparent image of the facade's size. Steady kinds go together on one layer, candles and televisions each on their own. Pixels under something painted over a window are dimmed by their veil.</summary>
+    public static Image Paint(IReadOnlyList<LitWindow> windows, Vector2I size, bool candles, bool tvs, IReadOnlyDictionary<Vector2I, float>? veils = null)
     {
         PixelCanvas canvas = new(Math.Max(1, size.X), Math.Max(1, size.Y));
         foreach (LitWindow window in windows)
@@ -193,6 +193,15 @@ public static class WindowLights
             if (InLayer(window, candles, tvs))
             {
                 PaintWindow(canvas, window);
+            }
+        }
+
+        foreach ((Vector2I at, float pass) in veils ?? new Dictionary<Vector2I, float>())
+        {
+            Color glow = canvas.Get(at.X, at.Y);
+            if (glow.A > 0f)
+            {
+                canvas.Put(at.X, at.Y, glow with { A = glow.A * pass });
             }
         }
 

@@ -10,6 +10,8 @@ public sealed partial class FacadeGlow : Node2D
 
     private readonly Vector2I size;
 
+    private readonly IReadOnlyDictionary<Vector2I, float>? veils;
+
     private IReadOnlyList<LitWindow> windows;
 
     private bool occupied;
@@ -22,8 +24,9 @@ public sealed partial class FacadeGlow : Node2D
 
     private bool made;
 
-    public FacadeGlow(Func<bool, IReadOnlyList<LitWindow>> plan, bool occupied, Vector2I size, int building = -1)
+    public FacadeGlow(Func<bool, IReadOnlyList<LitWindow>> plan, bool occupied, Vector2I size, int building = -1, IReadOnlyDictionary<Vector2I, float>? veils = null)
     {
+        this.veils = veils;
         this.plan = plan;
         this.occupied = occupied;
         this.size = size;
@@ -116,7 +119,7 @@ public sealed partial class FacadeGlow : Node2D
 
     private Layers Make(bool candleLayer, bool tvLayer)
     {
-        Sprite2D glass = Layer(WindowLights.Paint(windows, size, candleLayer, tvLayer), Vector2.Zero);
+        Sprite2D glass = Layer(WindowLights.Paint(windows, size, candleLayer, tvLayer, veils), Vector2.Zero);
         bool low = windows.Any(w => WindowLights.Spills(w, size) && (w.Kind == WindowLightKind.Candle) == candleLayer && (w.Kind == WindowLightKind.Tv) == tvLayer);
         Sprite2D? spill = low ? Layer(WindowLights.PaintSpill(windows, size, candleLayer, tvLayer), new Vector2(-WindowLights.SpillPad, size.Y)) : null;
         return new Layers(glass, spill);

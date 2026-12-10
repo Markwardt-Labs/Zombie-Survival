@@ -40,7 +40,7 @@ public partial class AutoPilot
                         Vector2I range = FacadePainter.WidthRange(kind);
                         FacadeResult facade = FacadePainter.Paint(new FacadeSpec { Kind = kind, Seed = 41 + (i * 17), Width = (range.X + range.Y) / 2, Ruin = i % 2 });
                         IReadOnlyList<LitWindow> lit = WindowLights.Plan(41 + (i * 17), Enum.TryParse(kind.ToString(), out BuildingType type) ? type : BuildingType.House, district, i % 2, facade.Openings);
-                        row.Add(NightFacade(facade.Texture.GetImage(), lit));
+                        row.Add(NightFacade(facade.Texture.GetImage(), lit, facade.Veils));
                     }
 
                     items.Add(($"{kind} {district}", row));
@@ -93,7 +93,7 @@ public partial class AutoPilot
     }
 
     // A facade darkened to night with its lit windows added on top, as the additive layers do in the street.
-    private static Image NightFacade(Image facade, IReadOnlyList<LitWindow> lit)
+    private static Image NightFacade(Image facade, IReadOnlyList<LitWindow> lit, IReadOnlyDictionary<Vector2I, float> veils)
     {
         Image night = (Image)facade.Duplicate();
         for (int y = 0; y < night.GetHeight(); y++)
@@ -107,7 +107,7 @@ public partial class AutoPilot
 
         foreach ((bool candles, bool tvs) in new[] { (false, false), (true, false), (false, true) })
         {
-            Image glow = WindowLights.Paint(lit, night.GetSize(), candles, tvs);
+            Image glow = WindowLights.Paint(lit, night.GetSize(), candles, tvs, veils);
             for (int y = 0; y < night.GetHeight(); y++)
             {
                 for (int x = 0; x < night.GetWidth(); x++)

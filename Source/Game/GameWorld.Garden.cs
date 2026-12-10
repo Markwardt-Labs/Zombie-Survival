@@ -12,6 +12,11 @@ public partial class GameWorld
 
     private bool gardenDirty;
 
+    private float trampleClock;
+
+    // When a box that was stood upright can be kicked over again, by box number (host only).
+    private readonly Dictionary<int, double> steadyUntil = [];
+
     /// <summary>Gets the planter boxes of the city and what grows in them.</summary>
     public GardenState Garden { get; } = new();
 
@@ -25,6 +30,12 @@ public partial class GameWorld
 
         int id = planter.Id;
         ActionAnchor anchor = new(planter.Position, 22f);
+        if (planter.Knocked)
+        {
+            string take = planter.Crop == GardenCrop.None ? "R  Pick up the box" : "R  Pick up the box and leave the crop";
+            return new Interaction { Prompt = "E  Stand the box upright", Primary = () => RightPlanter(id), Icon = ActionIcon.Use, Anchor = anchor, SecondaryPrompt = take, Secondary = () => TakePlanter(id), SecondaryIcon = ActionIcon.Take };
+        }
+
         if (planter.Crop == GardenCrop.None)
         {
             Interaction take = new() { Prompt = "E  Pick up the planter box", Primary = () => TakePlanter(id), Icon = ActionIcon.Take, Anchor = anchor };
@@ -81,7 +92,8 @@ public partial class GameWorld
 
         if (crop != GardenCrop.None)
         {
-            if (NearestPlanter(Local.Zone, Local.Position) is { Crop: GardenCrop.None } planter)
+            // The nearest box that can take seed: a sown one beside it must not stand in the way.
+            if (Garden.Planters.Where(p => p.Zone == Local.Zone && p.Crop == GardenCrop.None && !p.Knocked && p.Reaches(Local.Position)).MinBy(p => p.Position.DistanceSquaredTo(Local.Position)) is { } planter)
             {
                 SowPlanter(planter.Id, slot);
             }
@@ -138,11 +150,12 @@ public partial class GameWorld
         => Garden.Apart(zone.Id, spot)
             && zone.CanStand(spot) && zone.CanStand(spot + new Vector2(-16f, 0f)) && zone.CanStand(spot + new Vector2(16f, 0f))
             && !zone.Gates.Any(g => zone.NearGate(g, spot, 8f))
+            && !eventSites.Any(s => s.Zone == zone.Id && s.Position.DistanceTo(spot) < GardenRules.Spacing)
             && !SitesIn(zone.Id).Any(s => Math.Abs(s.Position.X - spot.X) < s.HalfWidth + 20f && Math.Abs(s.Position.Y - spot.Y) < 20f);
 
     private void SowPlanter(int id, int slot)
     {
-        if (Local.Busy || Local.Bag.Slots[slot] is not { } stack || GardenRules.CropOf(stack.Id) == GardenCrop.None || Garden.Find(id) is not { Crop: GardenCrop.None })
+        if (Local.Busy || Local.Bag.Slots[slot] is not { } stack || GardenRules.CropOf(stack.Id) == GardenCrop.None || Garden.Find(id) is not { Crop: GardenCrop.None, Knocked: false })
         {
             return;
         }
@@ -154,7 +167,7 @@ public partial class GameWorld
 
     private void FinishSow(int id, string seed)
     {
-        if (Garden.Find(id) is not { Crop: GardenCrop.None } || !Local.Bag.Remove(seed, 1))
+        if (Garden.Find(id) is not { Crop: GardenCrop.None, Knocked: false } || !Local.Bag.Remove(seed, 1))
         {
             return;
         }
@@ -196,6 +209,14 @@ public partial class GameWorld
             GardenRules.HarvestSeconds * SearchTimeFactor,
             FieldUseLook.Picking);
 
+    private void RightPlanter(int id)
+    {
+        if (!Local.Busy)
+        {
+            BeginHold(() => SendGarden("right", id, string.Empty, Vector2.Zero), GardenRules.UprightSeconds, CrewTool.Shovel, "rustle");
+        }
+    }
+
     private void TakePlanter(int id)
     {
         if (!Local.Busy)
@@ -222,8 +243,19 @@ public partial class GameWorld
     {
         PlayerActor? player = GetPlayer(peer);
         bool paid = (action == "place" && item == ItemCatalogGarden.Box) || (action == "sow" && GardenRules.CropOf(item) != GardenCrop.None) || (action == "water" && GardenRules.Waters.Contains(item));
-        if (player == null || player.Dead)
+        if (player == null)
         {
+            return;
+        }
+
+        if (player.Dead)
+        {
+            // They fell before the word of it arrived, so what they paid with goes back to them.
+            if (paid)
+            {
+                SendGrant(peer, item, 1);
+            }
+
             return;
         }
 
@@ -247,14 +279,19 @@ public partial class GameWorld
                 GardenCrop crop = Garden.Reap(id);
                 SendLoot(peer, GardenRules.Harvest(SeededRandom.From(Seed, 8600 + id, harvests), crop, SkillsOf(peer).Level(SkillKind.Scavenging)));
                 Forage.Gathered++;
+                CountLiving("harvests");
                 done = true;
                 break;
-            case "clear" when near && planter!.Crop != GardenCrop.None && !planter.Ripe:
+            case "clear" when near && planter!.Crop != GardenCrop.None && !planter.Ripe && !planter.Knocked:
                 planter.Crop = GardenCrop.None;
                 planter.Grown = 0f;
                 done = true;
                 break;
-            case "take" when near && planter!.Crop == GardenCrop.None:
+            case "right" when near && planter!.Knocked:
+                done = Garden.Right(id);
+                steadyUntil[id] = playTime + GardenRules.SteadySeconds;
+                break;
+            case "take" when near && (planter!.Crop == GardenCrop.None || planter.Knocked):
                 done = Garden.Remove(id);
                 if (done)
                 {
@@ -266,7 +303,7 @@ public partial class GameWorld
 
         if (done)
         {
-            if (action is "place" or "sow" or "water")
+            if (action is "place" or "sow" or "water" or "right")
             {
                 BroadcastSound(action == "water" ? "splash" : "rustle", player.Zone, planter?.Position ?? point);
             }
@@ -288,9 +325,38 @@ public partial class GameWorld
         }
     }
 
+    // The dead after somebody go straight through a box in their way and kick it over (host only).
+    private void HostTrampleTick(float dt)
+    {
+        trampleClock += dt;
+        if (trampleClock < 0.2f)
+        {
+            return;
+        }
+
+        trampleClock = 0f;
+        bool changed = false;
+        foreach (Planter planter in Garden.Planters)
+        {
+            if (!planter.Knocked
+                && !(steadyUntil.TryGetValue(planter.Id, out double until) && playTime < until)
+                && ZombiesInZone(planter.Zone).Any(z => GardenRules.Tramples(planter.Position, z.Position, z.State, z.Horde)))
+            {
+                changed |= Garden.Knock(planter.Id);
+                BroadcastSound("thud", planter.Zone, planter.Position);
+            }
+        }
+
+        if (changed)
+        {
+            BroadcastGarden();
+        }
+    }
+
     // The soil dries and the crops grow once a second; everyone is told only when a box looks or reads differently.
     private void HostGardenTick(float dt)
     {
+        HostTrampleTick(dt);
         gardenClock += dt;
         if (gardenClock < 1f)
         {

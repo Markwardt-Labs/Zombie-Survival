@@ -17,6 +17,8 @@ public sealed partial class ActorSprite : Node2D
 
     private Texture2D[]? poseFrames;
 
+    private Texture2D[]? carryFrames;
+
     private float poseRate = 3f;
 
     private GestureFrames? gesture;
@@ -207,6 +209,21 @@ public sealed partial class ActorSprite : Node2D
         Show(Clip, time);
     }
 
+    /// <summary>Gets whether the hands are on a load, so standing and walking show their own frames.</summary>
+    public bool Carrying => carryFrames != null;
+
+    /// <summary>Shows frames of a figure working a load (the first stands, the rest stride) in place of the idle, walk and sprint, or those again for null.</summary>
+    public void SetCarry(Texture2D[]? list)
+    {
+        if (ReferenceEquals(list, carryFrames))
+        {
+            return;
+        }
+
+        carryFrames = list is { Length: > 1 } ? list : null;
+        Show(Clip, time);
+    }
+
     /// <summary>Gets whether the attack clip now playing shows frames of its own instead of the sheet's.</summary>
     public bool Gesturing => gesture != null;
 
@@ -282,6 +299,11 @@ public sealed partial class ActorSprite : Node2D
         wholeFrame = false;
         switch (clip)
         {
+            case AnimClip.Idle or AnimClip.Walk or AnimClip.Run when carryFrames != null:
+                list = carryFrames;
+                frame = clip == AnimClip.Idle ? 0 : 1 + ((int)((at + Phase) * 8f) % (list.Length - 1));
+                wholeFrame = true;
+                break;
             case AnimClip.Walk:
                 list = frames.Walk;
                 frame = (int)((at + Phase) * 9f) % list.Length;

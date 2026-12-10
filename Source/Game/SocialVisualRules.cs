@@ -67,14 +67,23 @@ public static class SocialVisualRules
     // The last word of a name that takes no article: stuff that is poured, scooped or cut rather than counted.
     private static readonly HashSet<string> uncounted =
     [
-        "ale", "antiseptic", "bread", "broth", "butter", "candy", "charcoal", "chili", "chowder", "cider", "cloth", "cocoa", "coffee", "cornbread", "fluid", "fruit", "gauze", "gel", "gunpowder", "hardtack", "honey", "honeycomb", "jerky",
-        "kerosene", "metal", "mix", "moonshine", "oil", "pemmican", "pork", "porridge", "powder", "root", "rope", "rubber", "salve", "soda", "soup", "stew", "syrup", "tape", "tea", "tonic", "tuna", "water", "wire",
+        "ale", "antiseptic", "armor", "bacon", "bread", "broth", "butter", "candy", "charcoal", "chili", "chowder", "cider", "cloth", "cocoa", "coffee", "compote", "corn", "cornbread", "crayfish",
+        "fish", "flour", "fluid", "fruit", "game", "gauze", "gel", "glue", "gunpowder", "hardtack", "honey", "honeycomb", "ibuprofen", "jerky", "kerosene", "metal", "mix", "moonshine", "oil",
+        "pemmican", "pork", "porridge", "powder", "root", "rope", "rubber", "salve", "soda", "soup", "stew", "sweetcorn", "syrup", "tape", "tea", "tonic", "tubing", "tuna", "water", "wire",
     ];
+
+    // "Jar of Jam" is counted by its jar.
+    private static string HeadOf(string name)
+    {
+        int of = name.IndexOf(" of ", StringComparison.OrdinalIgnoreCase);
+        return of < 0 ? name : name[..of];
+    }
 
     /// <summary>Returns the name of a good as someone asks for it aloud: a bandage, an energy bar, some water, some beans.</summary>
     public static string AskedFor(string name)
     {
-        string last = name[(name.LastIndexOf(' ') + 1)..];
+        string head = HeadOf(name);
+        string last = head[(head.LastIndexOf(' ') + 1)..];
         if (last.EndsWith('s') || uncounted.Contains(last))
         {
             return $"some {name}";
@@ -86,13 +95,15 @@ public static class SocialVisualRules
     /// <summary>Returns the name of a good after a number: 2 bandages, 3 canned beans, 2 clean water.</summary>
     public static string Counted(string name, int count)
     {
-        string last = name[(name.LastIndexOf(' ') + 1)..];
-        if (count == 1 || last.EndsWith('s') || uncounted.Contains(last))
+        string head = HeadOf(name);
+        string last = head[(head.LastIndexOf(' ') + 1)..];
+        if (count == 1 || last.EndsWith('s') || uncounted.Contains(last.ToLowerInvariant()))
         {
             return name;
         }
 
-        return last.EndsWith("ch", StringComparison.Ordinal) || last.EndsWith("sh", StringComparison.Ordinal) || last.EndsWith('x') ? $"{name}es" : $"{name}s";
+        string plural = last.EndsWith("ch", StringComparison.Ordinal) || last.EndsWith("sh", StringComparison.Ordinal) || last.EndsWith('x') ? $"{head}es" : $"{head}s";
+        return plural + name[head.Length..];
     }
 
     /// <summary>Returns the short line a survivor says out loud for a request: the good they ask for, or what they want cleared, scouted or held.</summary>

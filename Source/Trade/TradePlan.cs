@@ -46,7 +46,7 @@ public static class TradePlan
         "Goods for goods. I keep a quarter on top, for my feet.",
         "Look first. Everything costs a bit more than it ought to.",
         "No coins, no credit. Show me what is in the bag.",
-        "Today's cart, while it lasts. I round in my own favour, by a quarter.",
+        "Today's cart, while it lasts. I round in my own favor, by a quarter.",
         "Take your time. The dead will not, but you may.",
     ];
 

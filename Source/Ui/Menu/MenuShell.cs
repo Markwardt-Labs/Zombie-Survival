@@ -465,7 +465,7 @@ public sealed partial class MenuShell : Control
             tabStrip.AddChild(button);
         }
 
-        footer.Text = hints ? $"{KeyBindings.Label(GameInput.Menu)} close      {KeyBindings.Label(GameInput.Left)} / {KeyBindings.Label(GameInput.Right)} change page      Esc close" : string.Empty;
+        footer.Text = hints ? $"{KeyBindings.Label(GameInput.Menu)} / Esc close      {KeyBindings.Label(GameInput.Left)} / {KeyBindings.Label(GameInput.Right)} change page" : string.Empty;
         footer.Visible = hints && !fit.Short;
     }
 

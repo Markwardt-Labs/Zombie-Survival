@@ -46,7 +46,7 @@ public static class ContractClients
         [
             "It took my partner. I want it gone. - Lou",
             "Bigger than the rest. You'll know it. - Roof watch",
-            "It keeps coming back to the same step. - Neighbour",
+            "It keeps coming back to the same step. - Neighbor",
             "Three of us tried. Two of us wrote this. - V.",
             "Don't fight it in a doorway. - A friend",
             "I'll sleep when someone tells me it's down. - Greta",

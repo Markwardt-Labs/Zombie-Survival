@@ -63,8 +63,8 @@ public sealed class WindowShopEncounter : EncounterBase
 
         (string pay, int payCount, string get, int getCount) = OfferOf(plan, spot == "a" ? 0 : 1);
         return who.Count(pay) >= payCount
-            ? new EncounterAction($"E  Swap {payCount} {NameOf(pay)} for {getCount} {NameOf(get)} through the hatch", ActionIcon.Trade, spot, 1.5f, pay, payCount)
-            : new EncounterAction($"Shopkeeper at the hatch: wants {payCount} {NameOf(pay)} for {getCount} {NameOf(get)}", ActionIcon.Trade);
+            ? new EncounterAction($"E  Swap {Amount(pay, payCount)} for {Amount(get, getCount)} through the hatch", ActionIcon.Trade, spot, 1.5f, pay, payCount)
+            : new EncounterAction($"Shopkeeper at the hatch: wants {Amount(pay, payCount)} for {Amount(get, getCount)}", ActionIcon.Trade);
     }
 
     /// <inheritdoc />

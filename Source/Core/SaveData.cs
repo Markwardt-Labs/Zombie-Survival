@@ -87,6 +87,9 @@ public sealed record SaveData
     /// <summary>Gets the planter boxes and their crops.</summary>
     public GardenData Garden { get; init; } = new();
 
+    /// <summary>Gets the handcarts and salvage piles. Saves without it set them out anew.</summary>
+    public HaulData Haul { get; init; } = new();
+
     /// <summary>Gets when the supply plane flies again and a flare it has yet to answer.</summary>
     public SignalData Signal { get; init; } = new();
 

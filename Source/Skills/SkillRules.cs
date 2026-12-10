@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The pure numbers of the player skills: the experience each level needs, what a level gives and the perks at levels 5 and 10.</summary>
+/// <summary>The pure numbers of the player skills: the experience each level needs, what a level gives and the perks at levels 3, 5, 8 and 10.</summary>
 public static partial class SkillRules
 {
     /// <summary>The highest level of a skill.</summary>

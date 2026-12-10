@@ -71,7 +71,7 @@ Four places: Rook's Apiary (Suburbs, honey and a daily spoon), Tully's Boot Repa
 
 ## Seventh wave places
 
-Six places (ids 30 to 35) that sell the new goods: Calloway Loom Works (weaver), Dunmore's Smokehouse, Hollis Cider House, Verrill and Daughter (apothecary), Kessler's Plate Shop (armorer) and Pell's Farrier Yard. Each has a counter, a free daily service or a repair, a gift and four greetings.
+Six places (ids 30 to 35) that sell the new goods: Larkin Loom Works (weaver), Dunmore's Smokehouse, Hollis Cider House, Verrill and Daughter (apothecary), Kessler's Plate Shop (armorer) and Pell's Farrier Yard. Each has a counter, a free daily service or a repair, a gift and four greetings.
 
 - Light: while anyone lives in a place the keeper keeps a lamp lit, so `GameWorld.InteriorBoost` lifts the indoor ambient of a place building by `PlaceLampBoost` (0.2) toward warm lamp light, day and night, and the keeper and residents can be seen at night.
 

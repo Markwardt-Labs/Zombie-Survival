@@ -42,7 +42,7 @@ internal static class NoteTextsMore
         (NoteKind.Hint, "Gas protection", "A gas mask or a hazmat suit, worn, takes half the damage from gas clouds, bloater bursts and poisonous hits, and it halves what a leaking pipe does."),
         (NoteKind.Hint, "Pry with a pick", "A pickaxe or a heavy rebar club can force a locked cargo crate if you have nothing else. It wears the tool, so do not use your best weapon for it."),
         (NoteKind.Hint, "Smoked fish", "A smokehouse turns fresh fish into food that keeps for weeks. If you fish a lot, build one before the pond runs dry or the cold sets in."),
-        (NoteKind.Hint, "Greenhouse and rain", "A greenhouse gives herbs as well as beans, and a rain collector fills the stash with clean water. Both are cheap compared with anything that needs a generator."),
+        (NoteKind.Hint, "Greenhouse and rain", "A greenhouse gives herbs as well as beans, and a rain collector fills the base storage with clean water. Both are cheap compared with anything that needs a generator."),
         (NoteKind.Hint, "Training yard", "Guards at a base with a training yard and a lookout hold the line for longer. They are cheap, and no raid has ever been won by a base with a spare plank in its stores."),
         (NoteKind.Hint, "Tool wall", "A tool wall means you drop fewer screws and keep more of what you craft with. It is the cheapest way to make a long list of recipes less painful."),
         (NoteKind.Hint, "Airdrops", "Planes drop a single kind of supply: medicine, arms, food or tools. Follow the sound, open the crate fast, and expect the dead to follow it too."),

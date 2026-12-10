@@ -57,7 +57,7 @@ public static partial class PlaceChatter
         ["paws.1"] = ["Easy, girl, easy.", "Fresh water for the bowls.", "He ate. Good sign.", "Blankets are for patients.", "Slow hands, no teeth."],
         ["hall.2"] = ["Eyes on the street.", "Door holds. For now.", "Nobody in without a look.", "Change of watch soon."],
         ["arms.2"] = ["Wipe your feet. Hands out.", "Door is mine. Take a seat.", "Two on the street. Passing.", "Bolt is oiled.", "Ines, you eating today?"],
-        ["seams.1"] = ["Ow. Needle won again.", "Which button was it?", "Straight seam, nearly.", "Do not move the pins.", "Is this blue or grey?"],
+        ["seams.1"] = ["Ow. Needle won again.", "Which button was it?", "Straight seam, nearly.", "Do not move the pins.", "Is this blue or gray?"],
         ["sparks.1"] = ["Channel two is hiss.", "Writing it down. All of it.", "Wire, wire, who cut it?", "I heard a number twice.", "Battery is getting low."],
         ["cutlery.1"] = ["Papa, your thumb.", "Edge away from you.", "Wheel is wet, step back.", "That one needs the stone.", "I can do a finer edge."],
     };

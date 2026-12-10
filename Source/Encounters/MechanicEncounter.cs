@@ -49,7 +49,7 @@ public sealed class MechanicEncounter : OneShotEncounter
     /// <inheritdoc />
     protected override EncounterAction? Offer(EncounterPlan plan, EncounterWho who)
         => who.FirstOf(levers) is { } tool
-            ? new($"E  Hold to lever the car up with a {NameOf(tool)}", ActionIcon.Use, "take", Seconds.Tool)
+            ? new($"E  Hold to lever the car up with {Some(tool)}", ActionIcon.Use, "take", Seconds.Tool)
             : new("E  Hold to heave the car up by hand (slow)", ActionIcon.Use, "take", Seconds.Bare);
 
     /// <inheritdoc />

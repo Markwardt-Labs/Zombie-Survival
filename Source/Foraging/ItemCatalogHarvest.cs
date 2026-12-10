@@ -15,7 +15,7 @@ public static class ItemCatalogHarvest
         new() { Id = "eel", Name = "River Eel", Kind = ItemKind.Food, MaxStack = 4, Description = "Only bites after dark. Restores 10 health; raw it can upset the stomach, so smoke it.", Heal = 10 },
         new() { Id = "crayfish", Name = "Crayfish", Kind = ItemKind.Food, MaxStack = 6, Description = "Still waving its claws. Restores 4 health; raw it often makes you sick, so boil it.", Heal = 4 },
         new() { Id = "pigeon", Name = "Wood Pigeon", Kind = ItemKind.Food, MaxStack = 4, Description = "A plump bird from the snare. Restores 8 health; raw it can upset the stomach, so roast it.", Heal = 8 },
-        new() { Id = "feathers", Name = "Feathers", Kind = ItemKind.Material, MaxStack = 20, Description = "A fist of grey and white feathers. Ties into a fishing lure." },
+        new() { Id = "feathers", Name = "Feathers", Kind = ItemKind.Material, MaxStack = 20, Description = "A fist of gray and white feathers. Ties into a fishing lure." },
         new() { Id = "fishinglure", Name = "Feather Lure", Kind = ItemKind.Gadget, MaxStack = 1, Description = "Carried in the bag, fish bite a third sooner and less junk comes up." },
         new() { Id = "smokedeel", Name = "Smoked Eel", Kind = ItemKind.Food, MaxStack = 4, Description = "Dark, rich and keeping. Restores 34 health and some stamina.", Heal = 34, Stamina = 25 },
         new() { Id = "boiledcrayfish", Name = "Boiled Crayfish", Kind = ItemKind.Food, MaxStack = 4, Description = "A red heap of tails and claws. Restores 26 health and some stamina.", Heal = 26, Stamina = 30 },

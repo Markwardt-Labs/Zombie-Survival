@@ -56,7 +56,7 @@ public sealed class TriageTentEncounter : ChoiceEncounter
         }
 
         return who.FirstOf(medicine) is { } item
-            ? new($"E  Hold to hand the nurse a {NameOf(item)} for the cots", ActionIcon.Trade, "a", 2.5f, item, 1)
+            ? new($"E  Hold to hand the nurse {Some(item)} for the cots", ActionIcon.Trade, "a", 2.5f, item, 1)
             : new("The nurse is out of dressings. She asks for a bandage or any medicine", ActionIcon.Talk);
     }
 

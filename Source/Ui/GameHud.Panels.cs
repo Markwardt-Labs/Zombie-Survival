@@ -70,7 +70,7 @@ public partial class GameHud
 
     /// <summary>Opens the manor stash.</summary>
     public void OpenStash()
-        => Open(new ModalPanel("Stash", BuildStash, ClosePanel));
+        => Open(new ModalPanel("Storage", BuildStash, ClosePanel));
 
     /// <summary>Opens the manor upgrade planner.</summary>
     public void OpenLedger()
@@ -142,7 +142,7 @@ public partial class GameHud
         row.AddThemeConstantOverride("separation", 16);
         VBoxContainer stash = new() { CustomMinimumSize = new Vector2(220, 0) };
         stash.AddThemeConstantOverride("separation", 4);
-        stash.AddChild(UiKit.Label("Stash", 13, UiKit.Muted));
+        stash.AddChild(UiKit.Label("Storage", 13, UiKit.Muted));
         bool any = false;
         foreach (KeyValuePair<string, int> item in world.Manor.Stash.Where(s => s.Value > 0).OrderBy(s => s.Key))
         {

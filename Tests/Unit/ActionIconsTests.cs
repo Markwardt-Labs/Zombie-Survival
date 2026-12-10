@@ -49,7 +49,7 @@ public class ActionIconsTests(Node testScene) : TestClass(testScene)
             ("E  Hold to tune the car radio", ActionIcon.Use),
             ("E  Survey Mercy Checkpoint: claim it as an outpost", ActionIcon.Use),
             ("E  Feed Rex (can of beans)", ActionIcon.Pet),
-            ("E  Eat a meal (1 beans from stash)", ActionIcon.Eat),
+            ("E  Eat a meal (1 can of beans from storage)", ActionIcon.Eat),
             ("E  Dress the soldier's wound (bandage)", ActionIcon.Heal),
             ("E  Frobnicate", ActionIcon.Use),
         ];

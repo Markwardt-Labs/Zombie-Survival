@@ -311,4 +311,13 @@ public enum PlayStat
 
     /// <summary>Cues of the tenth wave witnessed.</summary>
     TenthCues,
+
+    /// <summary>Planter boxes harvested.</summary>
+    GardenHarvests,
+
+    /// <summary>Supply planes called with the signal pistol.</summary>
+    SupplyCalls,
+
+    /// <summary>Loads of salvage wheeled into the stores.</summary>
+    Hauls,
 }

@@ -57,7 +57,7 @@ public static class ShopView
         VBoxContainer text = new() { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, SizeFlagsVertical = Control.SizeFlags.ShrinkCenter, CustomMinimumSize = new Vector2(40f, 0f) };
         text.AddThemeConstantOverride("separation", 0);
         string name = ItemCatalog.Get(row.Goods.Item).Name;
-        Label title = PanelParts.Fit(row.Goods.Count > 1 ? $"{row.Goods.Count} {name}" : name, 12, row.Rare ? PanelParts.Rare : MenuTheme.Text);
+        Label title = PanelParts.Fit(row.Goods.Count > 1 ? row.Goods.Describe() : name, 12, row.Rare ? PanelParts.Rare : MenuTheme.Text);
         title.TooltipText = ItemCatalog.Get(row.Goods.Item).Description;
         title.MouseFilter = Control.MouseFilterEnum.Pass;
         text.AddChild(title);

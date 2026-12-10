@@ -5,12 +5,12 @@ public static partial class PlaceGreetings
     private static readonly Dictionary<string, Lines> sixth = new()
     {
         ["apiary"] = new(
-            "Slowly, please. I am Mabel. The bees decide who is welcome, and so far they have said yes.",
+            "Slowly, please. I am Orla. The bees decide who is welcome, and so far they have said yes.",
             "There you are. The hive hummed a different note when you came up the path.",
             "You move like someone who has been stung and learned, {player}. The old watch kept a hive on the tower roof, I helped them with it.",
             "I will tell you something, {player}. The night the sirens failed the bees did not come home until dawn. I have never known them to stay out, and I have never stopped wondering what they saw."),
         ["cobbler"] = new(
-            "Feet up where I can see them. I am Tully. Do not apologise for the mud, mud is a story.",
+            "Feet up where I can see them. I am Tully. Do not apologize for the mud, mud is a story.",
             "Back already? The left heel has more to say than you do.",
             "You wear a boot well, {player}. The old watch sent me forty pairs to resole in a week. I did them all, and none came back.",
             "I kept one pair, {player}. The captain's. He left them behind on the night of the failed sirens and walked out in his socks. I think he knew he would not need them."),

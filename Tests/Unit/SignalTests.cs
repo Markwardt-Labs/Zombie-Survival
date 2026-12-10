@@ -56,4 +56,15 @@ public class SignalTests(Node testScene) : TestClass(testScene)
         SignalArt.PaintDraped().Image.IsEmpty().ShouldBeFalse();
         new SaveData().Signal.Waiting.ShouldBe(0f);
     }
+
+    [Test]
+    public void AFlareFirstSeenLateHangsWhereItWouldBeByThen()
+    {
+        SkyFlare early = new(() => Colors.White);
+        SkyFlare late = new(() => Colors.White, SignalRules.FlareSeconds - 2f);
+        late.Height.ShouldBeGreaterThan(early.Height);
+        late.Height.ShouldBeLessThan(SignalRules.FlareHeight);
+        early.Free();
+        late.Free();
+    }
 }

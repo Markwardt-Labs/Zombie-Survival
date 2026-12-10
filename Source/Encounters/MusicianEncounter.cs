@@ -42,7 +42,7 @@ public sealed class MusicianEncounter : OneShotEncounter
     /// <inheritdoc />
     protected override EncounterAction? Offer(EncounterPlan plan, EncounterWho who)
         => who.FirstOf(pay) is { } food
-            ? new($"E  Hold to give a {NameOf(food)} and ask for a song", ActionIcon.Talk, "take", 4f, food, 1)
+            ? new($"E  Hold to give {Some(food)} and ask for a song", ActionIcon.Talk, "take", 4f, food, 1)
             : new("The musician plays softly. A can or a bar of food would buy a song", ActionIcon.Talk);
 
     /// <inheritdoc />

@@ -66,7 +66,7 @@ public static class ServicesView
         VBoxContainer text = new() { MouseFilter = Control.MouseFilterEnum.Ignore, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(40f, 0f) };
         text.AddThemeConstantOverride("separation", 0);
         text.AddChild(PanelParts.Fit(entry.Title, 12, MenuTheme.Text));
-        string detail = entry.Detail.Length > 0 ? entry.Detail : entry.Gains.Count > 0 ? string.Join(", ", entry.Gains.Select(g => $"{g.Count} {ItemCatalog.Get(g.Item).Name.ToLowerInvariant()}")) : string.Empty;
+        string detail = entry.Detail.Length > 0 ? entry.Detail : entry.Gains.Count > 0 ? string.Join(", ", entry.Gains.Select(g => $"{g.Count} {SocialVisualRules.Counted(ItemCatalog.Get(g.Item).Name.ToLowerInvariant(), g.Count)}")) : string.Empty;
         if (detail.Length > 0)
         {
             Label sub = PanelParts.Quote(detail, 9);

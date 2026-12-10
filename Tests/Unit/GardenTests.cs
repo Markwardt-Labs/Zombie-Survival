@@ -127,4 +127,69 @@ public class GardenTests(Node testScene) : TestClass(testScene)
         GardenRules.CanSetIn(ZoneKind.Room).ShouldBeFalse();
         GardenRules.CanSetIn(ZoneKind.Tunnel).ShouldBeFalse();
     }
+
+    [Test]
+    public void ABoxKickedOverLosesAStageAndGrowsNothingUntilStoodUp()
+    {
+        GardenState garden = Sown(GardenCrop.Pumpkin);
+        Planter box = garden.Planters[0];
+        box.Grown = GardenRules.GrowSeconds(GardenCrop.Pumpkin);
+        box.Water = 100f;
+        int standing = box.Look;
+
+        garden.Knock(box.Id).ShouldBeTrue();
+        garden.Knock(box.Id).ShouldBeFalse("it lies already");
+        box.Look.ShouldNotBe(standing);
+        box.Stage.ShouldBe(GardenRules.RipeStage - 1);
+        box.Wet.ShouldBeFalse();
+        box.Ripe.ShouldBeFalse();
+        box.Thirsty.ShouldBeFalse();
+        garden.Water(box.Id).ShouldBeFalse();
+        float grown = box.Grown;
+        garden.Tick(500f, true);
+        box.Wet.ShouldBeFalse("rain does not soak a box on its side");
+        box.Grown.ShouldBe(grown);
+
+        GardenState loaded = new();
+        loaded.Load(JsonSerializer.Deserialize<GardenData>(JsonSerializer.Serialize(garden.ToData()))!, 10);
+        loaded.Planters[0].Knocked.ShouldBeTrue();
+
+        garden.Right(box.Id).ShouldBeTrue();
+        garden.Right(box.Id).ShouldBeFalse();
+        garden.Water(box.Id).ShouldBeTrue();
+
+        foreach (GardenCrop crop in GardenRules.Crops)
+        {
+            float rest = GardenRules.GrowSeconds(crop);
+            for (int stage = GardenRules.RipeStage - 1; stage >= 0; stage--)
+            {
+                rest = GardenRules.TrampledGrowth(crop, rest);
+                GardenRules.Stage(crop, rest).ShouldBe(stage, crop.ToString());
+            }
+        }
+
+        PlanterArt.PaintKnocked(GardenCrop.Pumpkin).Image.GetData().ShouldNotBe(PlanterArt.Paint(GardenCrop.Pumpkin, 3, false).Image.GetData());
+        PlanterArt.PaintKnocked(GardenCrop.None).Image.GetData().ShouldNotBe(PlanterArt.PaintKnocked(GardenCrop.Pumpkin).Image.GetData());
+    }
+
+    [Test]
+    public void OnlyTheDeadAfterSomebodyOrWithAHordeKickABoxOver()
+    {
+        Vector2 box = new(300f, 250f);
+        GardenRules.Tramples(box, box, ZombieState.Chase, false).ShouldBeTrue();
+        GardenRules.Tramples(box, box, ZombieState.Wander, true).ShouldBeTrue();
+        GardenRules.Tramples(box, box, ZombieState.Wander, false).ShouldBeFalse();
+        GardenRules.Tramples(box, box, ZombieState.Dead, true).ShouldBeFalse();
+        GardenRules.Tramples(box, box + new Vector2(40f, 0f), ZombieState.Chase, false).ShouldBeFalse();
+        GardenRules.Tramples(box, box + new Vector2(0f, 20f), ZombieState.Chase, false).ShouldBeFalse();
+    }
+
+    [Test]
+    public void HarvestsAndSupplyCallsHaveAchievementsWithTheirOwnPictures()
+    {
+        AchievementsGarden.All.Select(a => a.Stat).Distinct().ShouldBe([PlayStat.GardenHarvests, PlayStat.SupplyCalls]);
+        AchievementsGarden.All.ShouldAllBe(a => AchievementCatalog.Find(a.Id) == a);
+        AchievementCatalog.All.Select(a => a.Name).Distinct().Count().ShouldBe(AchievementCatalog.All.Count);
+        AchievementCatalog.All.Select(a => AchievementIcons.Spec(a.Id)).Distinct().Count().ShouldBe(AchievementCatalog.All.Count);
+    }
 }

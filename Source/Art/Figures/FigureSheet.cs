@@ -133,6 +133,17 @@ public sealed class FigureSheet
         return set;
     }
 
+    /// <summary>Paints the frames of a survivor pushing a handcart: standing at the handles and then the stride. It can run on a worker thread.</summary>
+    public static Image[] PaintPush(FigureLook look)
+    {
+        FigureRenderer renderer = new(look with { Kind = FigureKind.Survivor }, FigureWeapon.None);
+        return [.. FigureAnimator.Push().Select(p =>
+        {
+            WorkerPool.Art.Check();
+            return Settled(renderer, p, null, false).ToImage();
+        })];
+    }
+
     /// <summary>Paints the frames of a swing beyond the plain blow, or the two of a held out hand for <see cref="FigureSwing.None"/>, with where the near hand is from the feet in each. It can run on a worker thread.</summary>
     public static (Image[] Frames, Vector2[] Hands, bool[] Turned, int HitFrame) PaintSwing(FigureLook look, FigureWeapon weapon, WeaponLook? weaponLook, FigureSwing swing)
     {

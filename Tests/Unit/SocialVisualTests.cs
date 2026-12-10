@@ -63,6 +63,8 @@ public class SocialVisualTests(Node testScene) : TestClass(testScene)
         SocialVisualRules.Counted("bandage", 1).ShouldBe("bandage");
         SocialVisualRules.Counted("canned beans", 3).ShouldBe("canned beans");
         SocialVisualRules.Counted("clean water", 2).ShouldBe("clean water");
+        SocialVisualRules.Counted("Jar of Jam", 2).ShouldBe("Jars of Jam");
+        SocialVisualRules.AskedFor("jar of pickles").ShouldBe("a jar of pickles");
         foreach (RequestKind kind in Enum.GetValues<RequestKind>())
         {
             string line = SocialVisualRules.RequestLine(new SurvivorRequest { Kind = kind, Item = "nosuchthing" });

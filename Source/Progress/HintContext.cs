@@ -9,6 +9,9 @@ public sealed record HintContext(double PlayMinutes, bool Night, bool HasWeapon,
     /// <summary>Gets the weather event that is on now, or none.</summary>
     public WorldEventKind Weather { get; init; }
 
+    /// <summary>Gets whether the player has been up to a handcart or a salvage pile.</summary>
+    public bool SawHaul { get; init; }
+
     /// <summary>Gets whether the player has ever held an item. Without it nothing counts as met.</summary>
     public Func<string, bool> HasMet { get; init; } = _ => false;
 

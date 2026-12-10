@@ -49,7 +49,7 @@ public sealed class RopeBasketEncounter : EncounterBase
         {
             case 0:
                 return who.FirstOf(goods) is { } item
-                    ? new EncounterAction($"E  Hold to put a {NameOf(item)} in the basket", ActionIcon.Trade, "send", 2f, item, 1)
+                    ? new EncounterAction($"E  Hold to put {Some(item)} in the basket", ActionIcon.Trade, "send", 2f, item, 1)
                     : new EncounterAction("A basket hangs on a rope under a high window. The card says: food up, help down", ActionIcon.Use);
             case 1:
                 return new EncounterAction("The basket creaks up the wall", ActionIcon.Use);

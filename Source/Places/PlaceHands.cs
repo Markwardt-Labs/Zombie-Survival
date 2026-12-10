@@ -28,7 +28,7 @@ public static class PlaceHands
     {
         yield return new PlaceHand("round", 1, "Marnie", "Cook", "Burns the toast and blames the toaster, which is a pot.", DialogueTone.Funny, SpecialCatalog.Look(true, 3, 4, 2, 6, 1, accessory: 12, vest: 13), HandPose.Work, WeaponStyle.FryingPan, new HandVoice
         {
-            First = "Hello! I am Marnie, I cook what Dutch pours over. Do not order the soup, it is a rumour.",
+            First = "Hello! I am Marnie, I cook what Dutch pours over. Do not order the soup, it is a rumor.",
             Back = "Back again, {player}? Sit down before Dutch charges you for standing.",
             About = "I cooked for the late shift at the hospital canteen. Now I cook for the late shift at the end of the world. Same hours, worse tips.",
             Work = "Whatever the cellar gives me goes in a pot and onto a plate. Dutch pours, I stir, and nobody asks which came first.",
@@ -103,7 +103,7 @@ public static class PlaceHands
             First = "Voices down, please. I am Hattie. The Professor keeps the ideas, I keep the shelves.",
             Back = "{player}. Yes, I remember you. You returned the book with the page folded back, and I forgave it.",
             About = "A student, then a volunteer, then I stopped being able to tell the difference. Now I mend, shelve and stop the lamp from setting anything alight.",
-            Work = "Catalogue, glue and lamp. There is a ledger by the window and everything that leaves the room is in it.",
+            Work = "Catalog, glue and lamp. There is a ledger by the window and everything that leaves the room is in it.",
             Keeper = "Edmund whistles when he thinks nobody can hear, and I have never told him I can. It is the only music left in the building and I would not be without it.",
             Advice = "If you are hunting for a place, check the ledger of old street names. Nobody guards a map as well as a good librarian does.",
             Chat = ["We keep the boards on every window but the one over the reading table. Edmund says a book deserves a view.", "A shelf that falls on a person is the only crime I have seen in here. I take it very seriously."],
@@ -206,7 +206,7 @@ public static class PlaceHands
             Bye = "Go quietly, {player}. And switch the headset off if you borrow it.",
             Barks = ["Static, static.", "Did you hear that?", "Nine o'clock."],
         });
-        yield return new PlaceHand("paws", 1, "Kit", "Kennel hand", "Smells of wet dog and apologises to the furniture.", DialogueTone.Friendly, SpecialCatalog.Look(true, 4, 5, 1, 3, 3, headwear: 1, accessory: 10, vest: 15), HandPose.Work, WeaponStyle.Pipe, new HandVoice
+        yield return new PlaceHand("paws", 1, "Kit", "Kennel hand", "Smells of wet dog and apologizes to the furniture.", DialogueTone.Friendly, SpecialCatalog.Look(true, 4, 5, 1, 3, 3, headwear: 1, accessory: 10, vest: 15), HandPose.Work, WeaponStyle.Pipe, new HandVoice
         {
             First = "Hi! Do not mind the fur, it is everywhere. I am Kit. I feed, brush and sing to the ones Dr. Priya fixes.",
             Back = "{player}! The dogs knew you were coming. They were right, they are always right.",

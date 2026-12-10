@@ -17,7 +17,7 @@ public static class EpilogueBuilder
     {
         List<string> lines =
         [
-            Pick(input, 1, "The siren faded at dawn, and for the first time in a long while the city was quiet.", "The last horn rolled over the rooftops and died, and the morning came up grey and still.", "When the siren finally stopped, the whole city seemed to hold its breath."),
+            Pick(input, 1, "The siren faded at dawn, and for the first time in a long while the city was quiet.", "The last horn rolled over the rooftops and died, and the morning came up gray and still.", "When the siren finally stopped, the whole city seemed to hold its breath."),
             "The last broadcast had called every zombie home, and home turned out to be the end of the road.",
             PlayersLine(input),
             DaysLine(input),

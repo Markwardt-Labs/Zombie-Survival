@@ -177,10 +177,20 @@ public partial class GameWorld
     {
         if (player.IsLocal)
         {
+            if (Haul.HeldBy(player.PeerId) is { } held && player.Clip is AnimClip.Walk or AnimClip.Run)
+            {
+                return HaulRules.Noise(held.Loads.Count);
+            }
+
             return player.Noise;
         }
 
         float crouch = player.Crouched ? StealthRules.StepNoise(true, false) : 1f;
+        if (Haul.HeldBy(player.PeerId) is { } cart && player.Clip is AnimClip.Walk or AnimClip.Run)
+        {
+            return HaulRules.Noise(cart.Loads.Count);
+        }
+
         return player.Dead || player.IsHiding ? 0 : player.Clip switch
         {
             AnimClip.Attack => ModRules.AttackNoise(HeldBy(player)),
@@ -343,6 +353,7 @@ public partial class GameWorld
             HordesSurvived = session.Save?.HordesSurvived ?? 0,
         };
         ResumeHorde(session.Save?.Lying.Horde);
+        HostPlanHaul();
         saveTimer = 90f;
     }
 

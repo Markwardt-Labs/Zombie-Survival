@@ -73,7 +73,8 @@ public static class RumorCatalog
         if (IsPlace(heard.Key))
         {
             SpecialLocation location = SpecialCatalog.Find(heard.Key[PlacePrefix.Length..])!;
-            return heard.Label == Met ? $"Met {location.Character.Name} at {location.Name}, in {place}." : heard.Label == Seen ? $"Found {location.Name}, a {location.Noun}, in {place}." : $"Word is that {location.Name}, a {location.Noun}, is in {place}.";
+            string noun = SocialVisualRules.AskedFor(location.Noun);
+            return heard.Label == Met ? $"Met {location.Character.Name} at {location.Name}, in {place}." : heard.Label == Seen ? $"Found {location.Name}, {noun}, in {place}." : $"Word is that {location.Name}, {noun}, is in {place}.";
         }
 
         return Find(heard.Key) is { } rumor ? rumor.Entry.Replace("{place}", place, StringComparison.Ordinal).Replace("{label}", heard.Label, StringComparison.Ordinal) : string.Empty;

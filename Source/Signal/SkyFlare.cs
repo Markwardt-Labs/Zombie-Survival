@@ -17,10 +17,11 @@ public sealed partial class SkyFlare : Node2D
 
     private readonly Func<Color> ambient;
 
-    /// <summary>Creates a flare; <paramref name="ambient"/> is the tint of the scene, which a burning thing does not take.</summary>
-    public SkyFlare(Func<Color> ambient)
+    /// <summary>Creates a flare; <paramref name="ambient"/> is the tint of the scene, which a burning thing does not take, and <paramref name="age"/> the seconds it has burned when it is first seen.</summary>
+    public SkyFlare(Func<Color> ambient, float age = 0f)
     {
         this.ambient = ambient;
+        this.age = age;
         ZIndex = 40;
         Name = "SkyFlare";
         light.Texture = LightTextures.Radial;

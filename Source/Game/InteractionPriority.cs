@@ -15,6 +15,9 @@ public enum InteractionImportance
     TradeSystem,
     Trap,
 
+    /// <summary>A handcart or a salvage pile.</summary>
+    Haul,
+
     /// <summary>A bundle lying on the ground.</summary>
     Spill,
 

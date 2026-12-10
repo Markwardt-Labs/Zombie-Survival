@@ -30,4 +30,6 @@ public sealed record PlanterSave
     public float Water { get; init; }
 
     public int Harvests { get; init; }
+
+    public bool Knocked { get; init; }
 }

@@ -83,7 +83,7 @@ Scythe (wide, slow, bleeding), pick handle (quick, staggers) and bolt cutters (o
 
 ## Ninth wave
 
-Eight new melee weapons (bayonet, cudgel, meathook, skillet, tent pole, gaff hook, bush knife, lug wrench) and six armor pieces (moto helmet, bandana, balaclava, bomber jacket, life vest, padded vest) sit inside the bounds `CombatSheet` and `ThreatModel` hold every weapon and armor piece to; the meat hook, skillet, gaff hook and bush knife have `WeaponEffectRules` entries (bleeds, stagger, hook). Bandana and balaclava keep a little gas off, the padded vest absorbs the most and rings the least of the heavy pieces. Felt socks cut step noise, a grip wrap slows wear, recipe cards save materials, hand warmers soften a cold snap and an umbrella counts as rain gear (`GearRules`). The three new zombie kinds appear in the zombie rows of the sheet.
+Eight new melee weapons (bayonet, cudgel, meathook, skillet, tent pole, gaff hook, bush knife, lug wrench) and six armor pieces (motorcycle helmet, bandana, balaclava, bomber jacket, life vest, padded vest) sit inside the bounds `CombatSheet` and `ThreatModel` hold every weapon and armor piece to; the meat hook, skillet, gaff hook and bush knife have `WeaponEffectRules` entries (bleeds, stagger, hook). Bandana and balaclava keep a little gas off, the padded vest absorbs the most and rings the least of the heavy pieces. Felt socks cut step noise, a grip wrap slows wear, recipe cards save materials, hand warmers soften a cold snap and an umbrella counts as rain gear (`GearRules`). The three new zombie kinds appear in the zombie rows of the sheet.
 
 ## Worn kit
 

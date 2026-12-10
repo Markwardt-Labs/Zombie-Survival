@@ -75,7 +75,7 @@ internal static partial class DialogueModules
         AddLoreNode(b, "lore.feasts", "Now and then, if the pantry is full of dishes, the base sits down to a feast and everyone goes to bed lighter. A feast table doubles the chance, and a good cook makes it taste like more than it is.", [
             (Req.Trade(SurvivorTrade.Cook), "I save a little each week for it. People forget what hunger is, and then they are cheerful."),
             (Req.BaseSet, "A feast costs nothing but a little patience. It is worth every bean.")]);
-        AddLoreNode(b, "lore.neighbours", "People who live together pick favourites. Some are fast friends, some cannot share a room. Friends chat and work well together, rivals sometimes have words. A bunk curtain helps, and a calm hand helps more. A wedding is worth a feast.", [
+        AddLoreNode(b, "lore.neighbours", "People who live together pick favorites. Some are fast friends, some cannot share a room. Friends chat and work well together, rivals sometimes have words. A bunk curtain helps, and a calm hand helps more. A wedding is worth a feast.", [
             (Req.Trade(SurvivorTrade.Scout), "I judge a base by who sits with whom at supper."),
             (Req.Night, "You hear more at night. Mostly sighs, now and then a laugh.")]);
     }

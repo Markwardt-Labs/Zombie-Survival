@@ -56,7 +56,7 @@ public sealed class QuarantineFamilyEncounter : OneShotEncounter
     /// <inheritdoc />
     protected override EncounterAction? Offer(EncounterPlan plan, EncounterWho who)
         => who.FirstOf(drinks) is { } drink
-            ? new($"E  Hold to pass a {NameOf(drink)} through the wire", ActionIcon.Trade, "take", 2.5f, drink, 1)
+            ? new($"E  Hold to pass {Some(drink)} through the wire", ActionIcon.Trade, "take", 2.5f, drink, 1)
             : new("A family waits at the fence with their bags. They need something to drink", ActionIcon.Talk);
 
     /// <inheritdoc />

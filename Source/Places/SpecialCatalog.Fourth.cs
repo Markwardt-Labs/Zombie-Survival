@@ -20,7 +20,7 @@ public static partial class SpecialCatalog
             {
                 First = "Easy on the floor, there are shafts everywhere. I am Wren. I make arrows, and I make them quiet.",
                 Back = "{player}. Good. A string has been waiting for you, which is a thing I say to everyone.",
-                About = "Archery club, then a shed, then everything I have left. A bow is the only weapon that apologises before it hurts you.",
+                About = "Archery club, then a shed, then everything I have left. A bow is the only weapon that apologizes before it hurts you.",
                 Past = "The club had twenty members. On the first night eleven came to the shed with their bows because they did not trust the doors. We held the lane for three days. I still count arrows at night.",
                 Work = "I sell arrows by the half dozen and a knife or two for throwing, and I mend a bow when the string goes. A friend can buy a bow. A bow is not a toy.",
                 Chat = ["A shot you take once is a shot you never take back. Breathe out first.", "Guns are loud. The dead have always been good at listening.", "Marta was the best of us. She went out through the back with the compound and I never asked where."],
@@ -91,11 +91,11 @@ public static partial class SpecialCatalog
             Service = SpecialService.Brewer,
             Noun = "tea seller",
             Summary = "Pours a hot cup that warms and steadies, and sells hot drinks.",
-            Character = new SpecialCharacter("Juno", "Tea seller", "Fills every cup to the brim and apologises for the spills.", DialogueTone.Friendly, Look(true, 1, 4, 2, 3, 0, vest: 3), new PlaceVoice
+            Character = new SpecialCharacter("Juno", "Tea seller", "Fills every cup to the brim and apologizes for the spills.", DialogueTone.Friendly, Look(true, 1, 4, 2, 3, 0, vest: 3), new PlaceVoice
             {
                 First = "Oh, hello! Come in out of the cold. I am Juno and the kettle is always on, in case anyone ever comes in.",
                 Back = "{player}! The kettle remembered you. Sit, sit, the corner table is warm.",
-                About = "I ran this café for six years. When the sirens started I put the kettle on, and I never found a reason to turn it off.",
+                About = "I ran this cafe for six years. When the sirens started I put the kettle on, and I never found a reason to turn it off.",
                 Past = "A man came in on the first night, shaking, and I made him a cup and he stopped shaking. After that people kept coming, and I could not think of anything better to do with my hands.",
                 Work = "I pour a hot cup for a bottle of water, twice a day: it warms you and steadies the hands for a few minutes. I also sell cocoa, ginger tea and soup to go.",
                 Chat = ["A hot cup does not fix anything. It just makes the next hour feel possible.", "I like the rain. It lets me tell people to stay a little longer.", "I save the last of the cocoa for whoever is on the roof."],

@@ -27,6 +27,68 @@ public static class PlanterArt
         return texture;
     }
 
+    /// <summary>Returns the picture of a box kicked over, made once for each crop.</summary>
+    public static Texture2D Knocked(GardenCrop crop)
+    {
+        string key = $"knocked:{crop}";
+        if (!textures.TryGetValue(key, out Texture2D? texture))
+        {
+            texture = PaintKnocked(crop).ToTexture();
+            textures[key] = texture;
+        }
+
+        return texture;
+    }
+
+    /// <summary>Returns the canvas of a box lying on its side: the soil spilled out of it across the ground, with what grew there flattened in it and the stake down.</summary>
+    public static PixelCanvas PaintKnocked(GardenCrop crop)
+    {
+        PixelCanvas c = new(Width, Height);
+        StreetRamp wood = StreetRamp.Hex(0x8a5c34);
+        Color earth = StreetPalette.Hex(0x6a4a2c);
+        Color crumb = StreetPalette.Hex(0x8a6844);
+
+        // The heap of soil that ran out of the open top.
+        c.Ellipse(13, 34, 25, 8, earth);
+        c.Ellipse(14, 31, 14, 8, earth);
+        foreach ((int x, int y) in new[] { (18, 33), (23, 36), (29, 35), (33, 38), (21, 39), (16, 37), (27, 40), (36, 37) })
+        {
+            c.Rect(x, y, 2, 1, crumb);
+        }
+
+        // The crate rolled onto its side: its bottom boards face up and the dark mouth faces the spill.
+        c.Polygon([new Vector2I(2, 22), new Vector2I(13, 26), new Vector2I(11, 41), new Vector2I(1, 37)], wood.Mid);
+        c.Polygon([new Vector2I(13, 26), new Vector2I(18, 29), new Vector2I(16, 40), new Vector2I(11, 41)], StreetPalette.Hex(0x2a1a10));
+        c.Line(2, 22, 13, 26, wood.Light, 2);
+        c.Line(13, 26, 11, 41, wood.Dark, 2);
+        c.Line(1, 37, 11, 41, wood.Deep);
+        c.Line(2, 27, 12, 31, wood.Dark);
+        c.Line(2, 32, 12, 36, wood.Dark);
+        c.Set(5, 25, StreetPalette.Iron.Dark);
+        c.Set(8, 35, StreetPalette.Iron.Dark);
+
+        if (crop != GardenCrop.None)
+        {
+            StreetRamp leaf = StreetRamp.Hex(0x6c7a30);
+            c.Line(17, 35, 26, 31, leaf.Dark, 2);
+            c.Line(20, 37, 33, 35, leaf.Mid, 2);
+            c.Line(24, 33, 31, 31, leaf.Light);
+            c.Line(26, 39, 36, 40, leaf.Dark);
+            Color fruit = Mark(crop);
+            c.Rect(27, 33, 3, 2, fruit);
+            c.Rect(34, 36, 2, 2, fruit);
+            c.Rect(22, 40, 2, 2, fruit);
+
+            // The stake lies flat with its label up.
+            c.Line(22, 29, 30, 27, StreetPalette.Wood.Mid);
+            c.Rect(30, 24, 6, 5, StreetPalette.Hex(0xe6dcc0));
+            c.Rect(32, 25, 2, 2, fruit);
+        }
+
+        c.Outline(StreetPalette.OutlineWarm);
+        return c;
+    }
+
     /// <summary>Returns the canvas of a box, for tests and galleries.</summary>
     public static PixelCanvas Paint(GardenCrop crop, int stage, bool wet)
     {
@@ -77,7 +139,11 @@ public static class PlanterArt
         c.Rect(6, soil - 5, 1, 8, StreetPalette.Wood.Mid);
         c.Rect(3, soil - 10, 7, 6, StreetPalette.Hex(0xe6dcc0));
         c.Rect(3, soil - 10, 7, 1, StreetPalette.Hex(0xf6efd8));
-        Color mark = crop switch
+        c.Rect(5, soil - 8, 3, 3, Mark(crop));
+    }
+
+    private static Color Mark(GardenCrop crop)
+        => crop switch
         {
             GardenCrop.Tomato => StreetPalette.Hex(0xc8362c),
             GardenCrop.Sweetcorn => StreetPalette.Hex(0xe8bc30),
@@ -85,8 +151,6 @@ public static class PlanterArt
             GardenCrop.Onion => StreetPalette.Hex(0x9a5c8c),
             _ => StreetPalette.Hex(0x4c8c40),
         };
-        c.Rect(5, soil - 8, 3, 3, mark);
-    }
 
     private static void Plant(PixelCanvas c, GardenCrop crop, int stage, bool wilted)
     {

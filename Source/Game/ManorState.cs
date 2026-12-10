@@ -13,7 +13,7 @@ public sealed class ManorState
         new() { Upgrade = ManorUpgrade.WallBarricaded, Name = "Barricaded Wall", Description = "The gate takes less damage.", Cost = new() { ["planks"] = 12, ["scrap"] = 8, ["nails"] = 14, ["cloth"] = 4 }, Requires = ManorUpgrade.WallSpiked },
         new() { Upgrade = ManorUpgrade.Watchtower, Name = "Watchtower", Description = "A sentry shoots zombies near the walls.", Cost = new() { ["planks"] = 12, ["scrap"] = 8, ["nails"] = 12, ["cloth"] = 3 } },
         new() { Upgrade = ManorUpgrade.Workshop, Name = "Workshop", Description = "Weapons can be repaired at the workbench.", Cost = new() { ["planks"] = 8, ["scrap"] = 8, ["nails"] = 8 } },
-        new() { Upgrade = ManorUpgrade.Garden, Name = "Garden", Description = "Grows beans for the stash.", Cost = new() { ["planks"] = 6, ["cloth"] = 4, ["nails"] = 4 } },
+        new() { Upgrade = ManorUpgrade.Garden, Name = "Garden", Description = "Grows beans for the base storage.", Cost = new() { ["planks"] = 6, ["cloth"] = 4, ["nails"] = 4 } },
         new() { Upgrade = ManorUpgrade.Braziers, Name = "Fire Braziers", Description = "Burning braziers light the yard, and zombies in the glare lose track of survivors.", Cost = new() { ["scrap"] = 8, ["nails"] = 6, ["cloth"] = 6 } },
     ];
 

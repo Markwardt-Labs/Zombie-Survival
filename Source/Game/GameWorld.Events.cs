@@ -118,6 +118,10 @@ public partial class GameWorld
             nextSiteId = Math.Max(nextSiteId, sync.Id + 1);
             // Set here and not through MarkSiteOpened, which makes the noise of a crate being opened.
             site.Opened = sync.Opened;
+            if (!site.Falling)
+            {
+                BlockSite(site);
+            }
         }
     }
 
@@ -128,9 +132,13 @@ public partial class GameWorld
             EventSite site = eventSites[i];
             bool falling = site.Falling;
             site.Age += dt;
-            if (falling && !site.Falling && IsHost)
+            if (falling && !site.Falling)
             {
-                HostLandCrate(site);
+                BlockSite(site);
+                if (IsHost)
+                {
+                    HostLandCrate(site);
+                }
             }
 
             if (site.Age > EventSite.Lifetime)
@@ -580,12 +588,21 @@ public partial class GameWorld
         view.Position = position;
         site.View = view;
         eventSites.Add(site);
-        if (kind != EventSiteKind.Signal && StreetPropCatalog.TryGet(prop, out StreetPropDef? def) && ColliderRule.MustBlock(def))
+        // A crate still in the air is in nobody's way yet.
+        if (!site.Falling)
         {
-            SetWorldBlocks($"site:{id}", zone, [Colliders.Of(def, position)]);
+            BlockSite(site);
         }
 
         return site;
+    }
+
+    private void BlockSite(EventSite site)
+    {
+        if (site.Kind != EventSiteKind.Signal && StreetPropCatalog.TryGet(site.Prop, out StreetPropDef? def) && ColliderRule.MustBlock(def))
+        {
+            SetWorldBlocks($"site:{site.Id}", site.Zone, [Colliders.Of(def, site.Position)]);
+        }
     }
 
     private void RemoveSite(EventSite site)

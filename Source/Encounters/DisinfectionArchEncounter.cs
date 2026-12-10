@@ -74,7 +74,7 @@ public sealed class DisinfectionArchEncounter : EncounterBase
         {
             case 0:
                 return who.FirstOf(waters) is { } water
-                    ? new EncounterAction($"E  Hold to give the worker a {NameOf(water)} and walk through the arch", ActionIcon.Trade, "wash", 2f, water, 1)
+                    ? new EncounterAction($"E  Hold to give the worker {Some(water)} and walk through the arch", ActionIcon.Trade, "wash", 2f, water, 1)
                     : new EncounterAction("The arch is dry and its lamp red. The worker wants a bottle of water for the tank", ActionIcon.Talk);
             case 1:
                 return new EncounterAction("The nozzles hiss", ActionIcon.Use);

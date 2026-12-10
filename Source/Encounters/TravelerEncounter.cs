@@ -51,12 +51,12 @@ public sealed class TravelerEncounter : EncounterBase
 
         if (who.FirstWith(2, medicine) is { } med)
         {
-            return new EncounterAction($"E  Give 2 {NameOf(med)} to the traveler", ActionIcon.Trade, "help", 2f, med, 2);
+            return new EncounterAction($"E  Give {Amount(med, 2)} to the traveler", ActionIcon.Trade, "help", 2f, med, 2);
         }
 
         if (who.FirstOf(cans) is { } can)
         {
-            return new EncounterAction($"E  Give a can of {NameOf(can)} to the traveler", ActionIcon.Trade, "help", 1.5f, can, 1);
+            return new EncounterAction($"E  Give {Some(can)} to the traveler", ActionIcon.Trade, "help", 1.5f, can, 1);
         }
 
         return new EncounterAction("Stranded traveler: needs 2 medicine or a can of food", ActionIcon.Trade);

@@ -16,9 +16,9 @@ public static partial class SpecialCatalog
             Service = SpecialService.Beekeeper,
             Noun = "beekeeper",
             Summary = "Sells honey, honey cake and herbs and gives a spoon of honey.",
-            Character = new SpecialCharacter("Mabel Rook", "Beekeeper", "Hums to the hives and expects the visitors to be quiet about it.", DialogueTone.Gentle, Look(true, 2, 4, 5, 3, 5, headwear: 3, vest: 14), new PlaceVoice
+            Character = new SpecialCharacter("Orla Rook", "Beekeeper", "Hums to the hives and expects the visitors to be quiet about it.", DialogueTone.Gentle, Look(true, 2, 4, 5, 3, 5, headwear: 3, vest: 14), new PlaceVoice
             {
-                First = "Slowly, please, they do not like quick hands. I am Mabel. The honey is on the table, the bees are in the garden, and everyone is in a good mood.",
+                First = "Slowly, please, they do not like quick hands. I am Orla. The honey is on the table, the bees are in the garden, and everyone is in a good mood.",
                 Back = "{player}. The hives were restless this morning, and now I see why. Come in, slowly.",
                 About = "Forty years of bees and one husband, and the bees were easier. I kept hives behind the church and sold honey at the market on Saturdays.",
                 Past = "The market stopped and the bees did not. They still go out every morning and come home every evening. It would have been rude to stop selling honey.",

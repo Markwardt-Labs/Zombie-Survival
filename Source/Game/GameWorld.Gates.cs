@@ -8,6 +8,11 @@ public partial class GameWorld
     {
         GateInfo target = City.Other(gate);
         ZoneInfo zone = City.Zones[target.ZoneId];
+        if (!HaulRules.Passes(gate.Kind) || !HaulRules.CanStandIn(zone.Kind))
+        {
+            ReleaseCart();
+        }
+
         FadeThrough(() =>
         {
             EnsureView(zone.Id);

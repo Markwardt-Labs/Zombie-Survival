@@ -45,7 +45,7 @@ public static partial class PlaceGreetings
         ["reading"] = new(
             "Shh. Oh, it is you, a person! Welcome to the Reading Room. I am Edmund, and the books are fine.",
             "Back so soon? The shelves have missed you. I have set aside a few titles you might not hate.",
-            "My favourite visitor, {player}. May I whistle? I will take that as a yes.",
+            "My favorite visitor, {player}. May I whistle? I will take that as a yes.",
             "I have never shown anyone this, {player}. The drill plans, folded in a hymn book. The sirens were meant to call the whole city to the tower. It was not a drill, it was an evacuation, and nobody read the plan."),
         ["sparks"] = new(
             "Whoa, hello, sorry, I was listening. I am Sparks. Do not make any loud noises, please.",

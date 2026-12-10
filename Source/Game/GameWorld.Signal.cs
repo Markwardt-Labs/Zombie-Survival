@@ -12,6 +12,11 @@ public partial class GameWorld
 
     private int signalVariant;
 
+    // The flares burning in the sky on this machine, with when each was fired, so one is seen by whoever comes into its zone or joins while it burns.
+    private readonly List<(int Zone, Vector2 Position, double Born)> skyFlares = [];
+
+    private readonly Dictionary<(int Zone, double Born), SkyFlare> skyFlareNodes = [];
+
     /// <summary>Gets the seconds until the plane comes over for the last flare, zero when nobody waits for it (host only).</summary>
     public float SignalWaiting => signalWaiting;
 
@@ -25,7 +30,12 @@ public partial class GameWorld
         signalWaiting = known ? Math.Clamp(data.Waiting, 0f, SignalRules.AnswerSeconds) : 0f;
         signalZone = known ? data.Zone : 0;
         signalPoint = new Vector2(data.X, data.Y);
-        signalVariant = data.Variant;
+        signalVariant = Math.Clamp(data.Variant, 0, 3);
+        // The flare of a call still waiting burns on after a load.
+        if (signalWaiting > 0f)
+        {
+            skyFlares.Add((signalZone, signalPoint, playTime - (SignalRules.AnswerSeconds - signalWaiting)));
+        }
     }
 
     // The number key of the pistol: a flare goes up if the sky is open and one is in the bag.
@@ -69,8 +79,14 @@ public partial class GameWorld
     private void HostSignal(int peer)
     {
         PlayerActor? player = GetPlayer(peer);
-        if (player == null || player.Dead)
+        if (player == null)
         {
+            return;
+        }
+
+        if (player.Dead)
+        {
+            SendGrant(peer, SignalRules.Flare, 1);
             return;
         }
 
@@ -103,6 +119,7 @@ public partial class GameWorld
             Rpc(nameof(RpcSignalShot), peer, player.Zone, player.Position);
         }
 
+        CountLiving("supplycalls");
         BroadcastSound("flarelaunch", player.Zone, player.Position);
         LureZombies(player.Zone, player.Position, SignalRules.LureRadius, player.Position, SignalRules.LureSeconds);
     }
@@ -114,7 +131,7 @@ public partial class GameWorld
         {
             for (int i = 0; i < 8; i++)
             {
-                if (City.FindStreetPoint(spawnRandom, zone.Id, around, 70f, i < 5 ? 170f : 320f) is { } found && ClearOfPlayers(zone.Id, found))
+                if (City.FindStreetPoint(spawnRandom, zone.Id, around, 70f, i < 5 ? 170f : 320f) is { } found && ClearForCrate(zone, found))
                 {
                     return found;
                 }
@@ -125,7 +142,7 @@ public partial class GameWorld
 
         foreach (float offset in new[] { 80f, -80f, 50f, -50f })
         {
-            if (zone.NearestStandable(around + new Vector2(offset, 0f), 40f) is { } point && ClearOfPlayers(zone.Id, point))
+            if (zone.NearestStandable(around + new Vector2(offset, 0f), 40f) is { } point && ClearForCrate(zone, point))
             {
                 return point;
             }
@@ -134,8 +151,11 @@ public partial class GameWorld
         return null;
     }
 
-    private bool ClearOfPlayers(int zone, Vector2 point)
-        => Players.Values.All(p => p.Zone != zone || p.Position.DistanceTo(point) > 44f);
+    // A crate comes down on nobody, on no planter box and not in a way out.
+    private bool ClearForCrate(ZoneInfo zone, Vector2 point)
+        => Players.Values.All(p => p.Zone != zone.Id || p.Position.DistanceTo(point) > 44f)
+            && Garden.Apart(zone.Id, point)
+            && !zone.Gates.Any(g => zone.NearGate(g, point, 8f));
 
     private void HostSignalTick(float dt)
     {
@@ -152,7 +172,8 @@ public partial class GameWorld
 
         signalWaiting = 0f;
         // The spot is picked as the plane arrives, so the crate never comes down on top of somebody.
-        Vector2 spot = DropPoint(City.Zones[signalZone], signalPoint) ?? signalPoint + new Vector2(80f, 0f);
+        ZoneInfo zone = City.Zones[signalZone];
+        Vector2 spot = DropPoint(zone, signalPoint) ?? zone.NearestStandable(signalPoint) ?? signalPoint;
         AddSite(EventSiteKind.Crate, signalZone, spot, "supply_crate", EventSite.AirdropSeed + signalVariant);
         BroadcastSound("plane", signalZone, spot);
     }
@@ -179,9 +200,34 @@ public partial class GameWorld
             shooter.StartWork(CrewTool.SignalPistol, 1.4f, false);
         }
 
-        if (zone == Local.Zone)
+        skyFlares.Add((zone, position, playTime));
+    }
+
+    // Keeps a node for each flare burning over the local zone, as old as the flare is, and none for the others.
+    private void UpdateSignal()
+    {
+        skyFlares.RemoveAll(f => playTime - f.Born >= SignalRules.FlareSeconds);
+        foreach ((int Zone, double Born) key in skyFlareNodes.Keys.ToList())
         {
-            EntityParent(zone).AddChild(new SkyFlare(() => lighting.Ambient) { Position = position });
+            SkyFlare node = skyFlareNodes[key];
+            if (!IsInstanceValid(node) || key.Zone != Local.Zone || playTime - key.Born >= SignalRules.FlareSeconds)
+            {
+                skyFlareNodes.Remove(key);
+                if (IsInstanceValid(node))
+                {
+                    node.QueueFree();
+                }
+            }
+        }
+
+        foreach ((int zone, Vector2 position, double born) in skyFlares)
+        {
+            if (zone == Local.Zone && !skyFlareNodes.ContainsKey((zone, born)))
+            {
+                SkyFlare node = new(() => lighting.Ambient, (float)(playTime - born)) { Position = position };
+                EntityParent(zone).AddChild(node);
+                skyFlareNodes[(zone, born)] = node;
+            }
         }
     }
 
@@ -200,6 +246,15 @@ public partial class GameWorld
         if (built)
         {
             ShowSignalShot(peer, zone, position);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcSignalFlare(int zone, Vector2 position, float age)
+    {
+        if (built && !IsHost && zone >= 0 && zone < City.Zones.Count)
+        {
+            skyFlares.Add((zone, position, playTime - age));
         }
     }
 

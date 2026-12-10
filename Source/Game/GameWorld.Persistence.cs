@@ -75,6 +75,7 @@ public partial class GameWorld
             Pets = Pets.ToData(),
             Forage = Forage.ToData(),
             Garden = Garden.ToData(),
+            Haul = Haul.ToData(),
             Signal = SignalToData(),
             Lying = LyingToData(),
             Dressing = DressingToData(),
@@ -116,6 +117,7 @@ public partial class GameWorld
         Pets.Load(save.Pets);
         Forage.Load(save.Forage);
         Garden.Load(save.Garden, City.Zones.Count);
+        Haul.Load(save.Haul, City.Zones.Count);
         LoadSignal(save.Signal);
         LoadEvents(save.Events);
         Requests.Load(save.Requests);

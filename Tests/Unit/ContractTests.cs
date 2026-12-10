@@ -429,4 +429,16 @@ public class ContractTests(Node testScene) : TestClass(testScene)
             string.Concat(ContractText.Title(job, place), ContractText.Detail(job)).ShouldNotContain("\u2014");
         }
     }
+
+    [Test]
+    public void ParcelsGoBackOutOfAKeptBagAsFarAsItStillHoldsThem()
+    {
+        InventoryData bag = new() { Slots = [ItemStack.Create("planks", 4), null, ItemStack.Create("scrap", 2), ItemStack.Create("planks", 3)] };
+        InventoryData left = ContractRules.WithoutParcels(bag, "planks", 5);
+        left.Slots[0]!.Count.ShouldBe(2);
+        left.Slots[3].ShouldBeNull();
+        left.Slots[2]!.Count.ShouldBe(2);
+        bag.Slots[3]!.Count.ShouldBe(3, "the old bag is not changed");
+        ContractRules.WithoutParcels(bag, "planks", 20).Slots.Count(s => s?.Id == "planks").ShouldBe(0);
+    }
 }

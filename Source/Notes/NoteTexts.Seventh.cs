@@ -29,11 +29,11 @@ internal static class NoteTextsSeventh
         (NoteKind.Lore, "Trader's tally strip", "Four houses in the east who pay fair, two in the north who pay slow, one in the river yard who pays double and counts the change twice. Remember who pays, and who remembers you."),
         (NoteKind.Lore, "Warden's duty roster", "Eight on the wall, four at the gate, two on the road. Anyone who passes the checkpoint gets a stamp. Anyone who carries a weapon in the open gets a longer look."),
         (NoteKind.Lore, "Ashen camp warning", "A strip of cloth on a fence, ash rubbed on it in a stripe. It means this road is watched. It means keep walking. It means they will remember your face."),
-        (NoteKind.Lore, "Inspector's clipboard", "Beds counted, stores counted, doors counted. Passed with remarks. The inspector left a line on the last page: a well kept base is quiet, and a quiet base is a good neighbour."),
+        (NoteKind.Lore, "Inspector's clipboard", "Beds counted, stores counted, doors counted. Passed with remarks. The inspector left a line on the last page: a well kept base is quiet, and a quiet base is a good neighbor."),
         (NoteKind.Lore, "Visitor's book", "A page of names, some dated, some with a line of thanks. At the bottom: they came at dusk, they asked for a bed, they left before dawn. I never learned why they came."),
         (NoteKind.Lore, "Quiet day entry", "Nothing to report. Nothing to report. Nothing to report. The writer has underlined the last one twice and added: I have never been so glad of a boring day."),
         (NoteKind.Lore, "Escalation chart", "Day one, a handful. Day four, a street. Day ten, a district. Someone has drawn the line with a ruler and written under it: they do not rest, so we cannot either."),
-        (NoteKind.Lore, "Rumour board scrap", "A cork board with pins and no notes. A single strip of paper left: ask the traders, ask the dogs, ask the quiet ones, and watch where they look when they answer."),
+        (NoteKind.Lore, "Rumor board scrap", "A cork board with pins and no notes. A single strip of paper left: ask the traders, ask the dogs, ask the quiet ones, and watch where they look when they answer."),
         (NoteKind.Lore, "After the beacon", "The sky was clear on the fourth morning. Fewer came, and they came alone. We kept the wall up, and the garrison, and the habit of looking out. Peace is a long shift."),
     ];
 }

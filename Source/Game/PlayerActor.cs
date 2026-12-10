@@ -45,6 +45,9 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
 
     private bool sprinting;
 
+    /// <summary>Gets whether a blow still has the player off balance.</summary>
+    public bool Staggered => hurtTime > 0f;
+
     /// <summary>Gets whether the player is sprinting.</summary>
     public bool Sprinting => sprinting;
 
@@ -186,6 +189,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         UpdateNameTag();
         UpdateWork(dt);
         UpdateGestures(dt);
+        sprite.SetCarry(!Dead && !IsHiding && world.Pushing(this) ? PushArt.Frames(ShownLook) : null);
         if (IsLocal)
         {
             UpdateLocal(dt);
@@ -466,7 +470,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         bool attacking = sprite.Clip == AnimClip.Attack && !sprite.Finished;
         crouched = !blocked && !Busy && Input.IsActionPressed(GameInput.Crouch);
         sprintGate.Recover(Stamina);
-        bool wantSprint = !blocked && !crouched && Input.IsActionPressed(GameInput.Sprint) && sprintGate.Allows(Stamina) && input != Vector2.Zero && !attacking;
+        bool wantSprint = !blocked && !crouched && !world.Pushing(this) && Input.IsActionPressed(GameInput.Sprint) && sprintGate.Allows(Stamina) && input != Vector2.Zero && !attacking;
         sprinting = wantSprint;
         if (sprinting && !world.Discoveries.Has(DiscoveryFlag.Sprint))
         {
@@ -488,7 +492,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
             }
         }
 
-        float speed = (sprinting ? 1.62f : 1f) * SpeedFactor * FigureTellRules.SpeedFactor(crouched);
+        float speed = (sprinting ? 1.62f : 1f) * SpeedFactor * FigureTellRules.SpeedFactor(crouched) * world.PushSpeed(this);
         if (slowTime > 0f)
         {
             speed *= 0.5f;
@@ -525,6 +529,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
 
         if (!blocked && Input.IsActionPressed(GameInput.Attack) && attackCooldown <= 0f && !Busy)
         {
+            world.ReleaseCart();
             StartAttack();
             return;
         }
@@ -582,24 +587,27 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         world.OnLocalPlayerDied(this);
     }
 
+    private bool CanStep(Vector2 target)
+        => world.CanMove(Zone, Position, target, false) && world.CartCanFollow(this, Position, target);
+
     private void TryMove(Vector2 step)
     {
         Vector2 target = Position + step;
-        if (world.CanMove(Zone, Position, target, false))
+        if (CanStep(target))
         {
             Position = target;
             return;
         }
 
         Vector2 xOnly = new(Position.X + step.X, Position.Y);
-        if (step.X != 0 && world.CanMove(Zone, Position, xOnly, false))
+        if (step.X != 0 && CanStep(xOnly))
         {
             Position = xOnly;
             return;
         }
 
         Vector2 yOnly = new(Position.X, Position.Y + step.Y);
-        if (step.Y != 0 && world.CanMove(Zone, Position, yOnly, false))
+        if (step.Y != 0 && CanStep(yOnly))
         {
             Position = yOnly;
         }

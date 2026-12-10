@@ -172,5 +172,5 @@ internal static partial class DialogueModules
 
     /// <summary>Returns a count and an item name, such as 3 canned beans.</summary>
     internal static string Stack(string item, int count)
-        => $"{count} {ItemName(item)}";
+        => $"{count} {SocialVisualRules.Counted(ItemName(item), count)}";
 }

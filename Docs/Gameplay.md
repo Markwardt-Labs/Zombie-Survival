@@ -114,6 +114,10 @@ A hungry stray waits in a street of every district after the suburbs. Holding E 
 
 Stray cats, birds and other small animals can be befriended with E too (no food needed, a liked one is quicker): up to six trail behind the player and up to 24 wait at the base. They are purely cosmetic and do nothing; they get a journal Pets page and two achievements; see `Docs/Components/Pets.md`.
 
+## Hauling
+
+Every street has a handcart and pallets of bulky goods that no bag can take. Wheeling loads through alleys to the base, an outpost or the manor yard stocks the storage in large amounts, at the price of a slow, rattling walk with both hands full; see `Docs/Components/Haul.md`.
+
 ## Sound
 
 All sounds are synthesized by `SoundBank` at run time. The campaign systems announce themselves with a cue that plays at the same loudness on every machine (`BroadcastCue`): raid horn, repelled chime, overrun sting, beacon siren and wave horn, the objective chime (`objective`, used by requests, contracts and achievements), research, level up, request ping, outpost claimed and lost, route drum and recruit. Events in the world play positional sounds that fall off with distance and are silent in other zones: hostile grunts and hits, party calls, supply flare, cleared blockage, rubble crash, hive pulse, grinder boom, screamer scream, stalker hiss and the growl of an elite that spots a player. A storm adds random thunder. Looping beds fade by where the local player is (`GameWorld.Ambience.cs`, `AmbiencePlan`): wind or hum by district on streets, muffled in rooms, rain in storms, drips and groans in the subway, trickles in the sewers, wind and whispers in the catacombs, and an engine, handcar or boat loop while riding. Beds follow the music volume and the master volume, stay well under the effects and stop playing once faded out.

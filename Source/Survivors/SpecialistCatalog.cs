@@ -14,10 +14,10 @@ public static class SpecialistCatalog
 
     private static readonly Dictionary<Specialist, string[]> names = new()
     {
-        [Specialist.Scientist] = ["Dr. Okafor", "Dr. Lindqvist", "Dr. Marchetti", "Dr. Adair"],
+        [Specialist.Scientist] = ["Dr. Haddad", "Dr. Lindqvist", "Dr. Moreau", "Dr. Adair"],
         [Specialist.Engineer] = ["Sparks", "Rivet", "Torque", "Dynamo"],
         [Specialist.Demolitions] = ["Fuse", "Boomer", "Dusty", "Kaboom"],
-        [Specialist.Scout] = ["Wren", "Fox", "Lark", "Sable"],
+        [Specialist.Scout] = ["Kestrel", "Fox", "Lark", "Sable"],
     };
 
     private static readonly Dictionary<Specialist, string[]> personalities = new()

@@ -30,7 +30,7 @@ internal static class NoteTextsNinth
         (NoteKind.Lore, "Swarm sighting", "Four of them, small and fast, keeping low to the ground. They came out of the alley as one and went back as one. Whoever wrote this says: do not run. Running makes them chase."),
         (NoteKind.Lore, "Gas sample vial", "Green and thick, drawn from a broken thing in the cellar. A note on the label: do not open. A second hand: I opened it. Do not open it."),
         (NoteKind.Lore, "Juggernaut warning, chalked on a door", "Big one, slow, follows the sound of hammers. Do not use hammers. Underneath, in another hand: I used one, and I am writing this from the roof."),
-        (NoteKind.Lore, "Funeral programme", "A page folded in four, a list of names, a verse nobody could remember the end of. The last line: we sat in a circle with the lamp low and did not say much. It was enough."),
+        (NoteKind.Lore, "Funeral program", "A page folded in four, a list of names, a verse nobody could remember the end of. The last line: we sat in a circle with the lamp low and did not say much. It was enough."),
         (NoteKind.Lore, "Wedding invitation", "Printed on the back of a menu, in a careful hand. You are invited, if you can find us, to a small service on the roof, with rice, if we can find rice. Bring a chair."),
         (NoteKind.Lore, "Rivals' bunk chart", "A list of who sleeps where, with two names crossed out and swapped three times. A drawn line down the middle of the room, and two signatures beneath it."),
         (NoteKind.Lore, "Supper roster", "A rota of who cooks, who clears and who has the last of the bread. In the margin: some of us prefer to eat alone, and that is allowed. Do not take it personally."),

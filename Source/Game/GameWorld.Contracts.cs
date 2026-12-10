@@ -80,19 +80,6 @@ public partial class GameWorld
             BagChanged();
             Local.HandOver(item);
         }
-        else if (action == "abandon" && job is { Mechanic: ContractKind.Deliver, Ready: false } && (job.Holder == Local.DisplayName || (job.Holder.Length == 0 && !HasPeers)))
-        {
-            // The parcels were lent for the delivery, so what is left of them goes back with the job.
-            int back = Math.Min(Local.Bag.CountOf(job.Item), job.Count);
-            if (back > 0)
-            {
-                item = job.Item;
-                count = back;
-                Local.Bag.Remove(item, count);
-                BagChanged();
-                Local.HandOver(item);
-            }
-        }
 
         SendContractAction(action, id, item, count);
     }
@@ -192,6 +179,7 @@ public partial class GameWorld
         {
             if (job.Left <= 0f)
             {
+                HostReclaimParcels(job);
                 Contracts.Fail(job);
                 changed = true;
                 continue;
@@ -368,6 +356,7 @@ public partial class GameWorld
                 done = AcceptContract(peer, id);
                 break;
             case "abandon" when job != null:
+                HostReclaimParcels(job);
                 Contracts.Abandon(id);
                 holdTime.Remove(id);
                 if (escortJob == id)
@@ -406,6 +395,54 @@ public partial class GameWorld
         if (done)
         {
             BroadcastContracts();
+        }
+    }
+
+    // The parcels were lent for the delivery, so what is left of them goes back when the job is given up or runs out of time, from whoever took it (host only).
+    private void HostReclaimParcels(Contract job)
+    {
+        if (job is not { Mechanic: ContractKind.Deliver, Ready: false })
+        {
+            return;
+        }
+
+        // A job from a save before holders were kept can only be the lone player's.
+        PlayerActor? holder = job.Holder.Length > 0 ? Players.Values.FirstOrDefault(p => p.DisplayName == job.Holder) : HasPeers ? null : Local;
+        if (holder == Local)
+        {
+            ReturnParcels(job.Item, job.Count);
+        }
+        else if (holder != null)
+        {
+            if (remoteBags.TryGetValue(holder.PeerId, out InventoryData? bag))
+            {
+                remoteBags[holder.PeerId] = ContractRules.WithoutParcels(bag, job.Item, job.Count);
+            }
+
+            RpcId(holder.PeerId, nameof(RpcParcelsBack), job.Item, job.Count);
+        }
+        else if (job.Holder.Length > 0 && savedPlayers.TryGetValue(job.Holder, out PlayerSave? saved))
+        {
+            savedPlayers[job.Holder] = saved with { Inventory = ContractRules.WithoutParcels(saved.Inventory, job.Item, job.Count) };
+        }
+    }
+
+    private void ReturnParcels(string item, int count)
+    {
+        int back = Math.Min(Local.Bag.CountOf(item), count);
+        if (back > 0 && Local.Bag.Remove(item, back))
+        {
+            BagChanged();
+            Local.HandOver(item);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcParcelsBack(string item, int count)
+    {
+        if (built && !IsHost)
+        {
+            ReturnParcels(item, count);
         }
     }
 
@@ -530,7 +567,7 @@ public partial class GameWorld
             int count = job.Count;
             if (Local.Bag.CountOf(item) < count)
             {
-                return Interaction.Refused($"The outpost waits for {count} {ItemCatalog.Get(item).Name}: bring the parcel you took with the job", ActionIcon.Trade, new ActionAnchor(DeliverySpot(zone).Point, ActionAnchor.PersonHeight));
+                return Interaction.Refused($"The outpost waits for {count} {SocialVisualRules.Counted(ItemCatalog.Get(item).Name, count)}: bring the parcel you took with the job", ActionIcon.Trade, new ActionAnchor(DeliverySpot(zone).Point, ActionAnchor.PersonHeight));
             }
 
             return new Interaction

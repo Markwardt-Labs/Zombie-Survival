@@ -9,7 +9,7 @@ public sealed record ItemDef
 
     public required ItemKind Kind { get; init; }
 
-    public required string Description { get; init; }
+    public required string Description { get => KeyBindings.Fill(field); init; }
 
     public int MaxStack { get; init; } = 1;
 

@@ -40,8 +40,8 @@ public sealed class BarterLog
     /// <summary>Returns the line of one deal.</summary>
     public static string Line(BarterEntry entry)
     {
-        string paid = string.Join(" and ", entry.Paid.Select(p => $"{p.Count} {ItemCatalog.Get(p.Item).Name}"));
-        return $"Day {entry.Day}: got {entry.GotCount} {ItemCatalog.Get(entry.Got).Name} from {entry.With} for {paid}.";
+        string paid = string.Join(" and ", entry.Paid.Select(p => p.Describe()));
+        return $"Day {entry.Day}: got {new TradeStack(entry.Got, entry.GotCount).Describe()} from {entry.With} for {paid}.";
     }
 
     /// <summary>Returns the saved form.</summary>

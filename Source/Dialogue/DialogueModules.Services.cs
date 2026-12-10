@@ -342,7 +342,7 @@ internal static partial class DialogueModules
             .Choice("Ask about the ways under the city", "svc.ways", when: open);
         AddDeals(b, "svc.stock", "What comes by water and does not go through customs. Rope, fuel, flares and a few better things for friends. I do not ask where you will use them.", PlaceOffers.Stock(SpecialService.Smuggler), false);
         b.Node("svc.ways")
-            .Say("The city goes under and over. In Midtown a subway entrance leads down to Downtown. Past the rubble line the Medical District needs a man who loves explosives. The manholes lead on to the Military and Industrial districts. A big sewer hatch opens on the Waterfront, but only a boat can take you there. And in Old Town the catacombs are hidden, and only a scout finds the door.")
+            .Say("The city goes under and over. In Midtown a subway entrance leads down to Downtown. Past the rubble line the Medical District needs somebody who loves explosives. The manholes lead on to the Military and Industrial districts. A big sewer hatch opens on the Waterfront, but only a boat can take you there. And in Old Town the catacombs are hidden, and only a scout finds the door.")
             .Choice("Anything else?", "svc")
             .Choice("Back", "hub");
     }

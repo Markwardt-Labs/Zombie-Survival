@@ -47,7 +47,7 @@ internal static partial class DialogueModules
             (Req.Skill(SkillKind.Crafting, 3), "Grind it yourself if you can. A good edge makes a hard job shorter.")]);
         AddLoreNode(b, "lore.staggering", "A quarterstaff, a mace, a riot shield and a sledge rock the dead on their heels. The big ones shrug it off more often than the small, and a guardian only reels half as long. The pause is a gift. Step back, hit twice, or put another zombie between you and the one that fell.", [
             (Req.Trade(SurvivorTrade.Soldier), "Shield first, blade second. The shield is the thing that lets you use the blade."),
-            (Req.Skill(SkillKind.Melee, 5), "You hit like a man who means it. The stagger comes with the hit. Learn to read it.")]);
+            (Req.Skill(SkillKind.Melee, 5), "You hit like someone who means it. The stagger comes with the hit. Learn to read it.")]);
         AddLoreNode(b, "lore.howlers", "A howler keeps its distance and cries out again and again. Each cry calls every zombie within a long way, and it will not stop until it loses you or is dead. Take it with an arrow or a thrown knife, or break its sight with a car or a corner and leave the street.", [
             (Req.InDistrict(District.Downtown, District.OldTown), "They like the echo. A hollow street is a bell to them."),
             (Req.Night, "At night you hear it first. Do not go toward the sound.")]);

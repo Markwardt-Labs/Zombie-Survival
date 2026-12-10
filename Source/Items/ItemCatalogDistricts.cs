@@ -20,7 +20,7 @@ public static class ItemCatalogDistricts
         new() { Id = "fieldradio", Name = "Field Radio", Kind = ItemKind.Gadget, MaxStack = 2, Description = "A rugged military set, still working. A marshal takes one as evidence and puts in a good word for it." },
         new() { Id = "flakvest", Name = "Flak Vest", Kind = ItemKind.Gadget, MaxStack = 1, Description = "Wear it on the body: stops 20 percent of the damage you take.", DamageReduction = 0.2f },
         new() { Id = "flashbang", Name = "Flashbang", Kind = ItemKind.Gadget, MaxStack = 4, Description = "A stun grenade. Its charge makes loud, bright things." },
-        new() { Id = "tacflashlight", Name = "Tactical Flashlight", Kind = ItemKind.Tool, MaxStack = 1, Durability = 450, Description = "A hard anodized lamp with a strong lens. F switches it on or off; it throws light farther than a plain flashlight and a battery lasts half again as long in it." },
+        new() { Id = "tacflashlight", Name = "Tactical Flashlight", Kind = ItemKind.Tool, MaxStack = 1, Durability = 450, Description = "A hard anodized lamp with a strong lens. {flashlight} switches it on or off; it throws light farther than a plain flashlight and a battery lasts half again as long in it." },
 
         new() { Id = "steelpipe", Name = "Steel Pipe", Kind = ItemKind.Weapon, Description = "Thick wall and a long swing.", Style = WeaponStyle.Pipe, Damage = 30, Reach = 34, Cooldown = 0.62f, Knockback = 95, Durability = 170 },
         new() { Id = "impacthammer", Name = "Impact Hammer", Kind = ItemKind.Weapon, Description = "A factory press hammer on a long haft. Slow and deafening.", Style = WeaponStyle.FireAxe, Damage = 62, Reach = 35, Cooldown = 1.25f, Knockback = 190, Durability = 85, Loudness = 400 },

@@ -5,6 +5,8 @@ public sealed partial class PlanterNode : Node2D
 {
     private static readonly Color drop = new(0.62f, 0.8f, 0.94f);
 
+    private static readonly Color clod = new(0.36f, 0.25f, 0.16f);
+
     private static readonly Color seed = new(0.93f, 0.85f, 0.6f);
 
     private readonly Sprite2D sprite = new() { Centered = false };
@@ -18,6 +20,12 @@ public sealed partial class PlanterNode : Node2D
     private bool sown;
 
     private bool picked;
+
+    private static readonly float toppleSeconds = 0.5f;
+
+    private bool knocked;
+
+    private float topple;
 
     public PlanterNode(Planter planter)
     {
@@ -43,8 +51,16 @@ public sealed partial class PlanterNode : Node2D
             return;
         }
 
+        // Seen going over, the soil flies; one found lying just lies.
+        bool fell = shown >= 0 && planter.Knocked && !knocked;
         shown = planter.Look;
-        sprite.Texture = PlanterArt.Texture(planter.Crop, planter.Stage, planter.Wet);
+        knocked = planter.Knocked;
+        sprite.Texture = knocked ? PlanterArt.Knocked(planter.Crop) : PlanterArt.Texture(planter.Crop, planter.Stage, planter.Wet);
+        if (fell)
+        {
+            topple = toppleSeconds;
+            SetProcess(true);
+        }
     }
 
     /// <summary>Tells the node what hands are doing at it: pouring a can, pressing in seed or picking.</summary>
@@ -59,7 +75,7 @@ public sealed partial class PlanterNode : Node2D
         sown = sowing;
         picked = picking;
         bool animate = watered || sown || picked;
-        SetProcess(animate);
+        SetProcess(animate || topple > 0f);
         if (!animate)
         {
             time = 0f;
@@ -73,12 +89,32 @@ public sealed partial class PlanterNode : Node2D
     {
         time += (float)delta;
         float sway = picked ? MathF.Round(MathF.Sin(time * 12f)) : 0f;
-        sprite.Position = new Vector2((-PlanterArt.Width / 2f) + sway, -PlanterArt.Height + 1f);
+        topple = Math.Max(0f, topple - (float)delta);
+        float hop = MathF.Round(MathF.Sin(topple / toppleSeconds * MathF.PI) * 5f);
+        sprite.Position = new Vector2((-PlanterArt.Width / 2f) + sway, -PlanterArt.Height + 1f - hop);
+        if (topple <= 0f && !(watered || sown || picked))
+        {
+            SetProcess(false);
+        }
+
         QueueRedraw();
     }
 
     public override void _Draw()
     {
+        if (topple > 0f)
+        {
+            // Clods thrown out as it goes over.
+            float share = 1f - (topple / toppleSeconds);
+            for (int i = 0; i < 8; i++)
+            {
+                float side = i % 3 == 0 ? -1f : 1f;
+                float x = side * (6f + (share * (8f + (i * 2f))));
+                float y = -4f - (MathF.Sin(share * MathF.PI) * (6f + (i % 4 * 3f)));
+                DrawRect(new Rect2(MathF.Round(x), MathF.Round(y), 2f, 2f), clod);
+            }
+        }
+
         if (watered)
         {
             // A shower of drops from the spout down to the soil.

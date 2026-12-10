@@ -56,8 +56,8 @@ public sealed class BakeSaleEncounter : OneShotEncounter
     {
         (string pay, int payCount, string get, int getCount) = OfferOf(plan);
         return who.Count(pay) >= payCount
-            ? new($"E  Swap {payCount} {NameOf(pay)} for {getCount} {NameOf(get)}", ActionIcon.Trade, "take", 1.5f, pay, payCount)
-            : new($"Bake sale: wants {payCount} {NameOf(pay)} for {getCount} {NameOf(get)}", ActionIcon.Trade);
+            ? new($"E  Swap {Amount(pay, payCount)} for {Amount(get, getCount)}", ActionIcon.Trade, "take", 1.5f, pay, payCount)
+            : new($"Bake sale: wants {Amount(pay, payCount)} for {Amount(get, getCount)}", ActionIcon.Trade);
     }
 
     /// <inheritdoc />

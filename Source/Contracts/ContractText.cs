@@ -12,6 +12,18 @@ public static class ContractText
             _ => district.ToString(),
         };
 
+    /// <summary>Returns a district as it reads inside a sentence, such as the Medical District or Downtown.</summary>
+    public static string DistrictPhrase(District district)
+        => district switch
+        {
+            District.Suburbs => "the Suburbs",
+            District.Medical => "the Medical District",
+            District.Military => "the Military Reserve",
+            District.Industrial => "the Industrial Zone",
+            District.Waterfront => "the Waterfront",
+            _ => DistrictName(district),
+        };
+
     /// <summary>Returns the short name of the kind of job.</summary>
     public static string KindName(ContractKind kind)
         => kind switch
@@ -50,34 +62,34 @@ public static class ContractText
     public static string Title(Contract job, Func<int, string> placeName)
         => job.Kind switch
         {
-            ContractKind.Clear => $"Clear {job.Count} zombies in {DistrictName(job.District)}",
+            ContractKind.Clear => $"Clear {job.Count} zombies in {DistrictPhrase(job.District)}",
             ContractKind.Fetch => $"Fetch {job.Count} {Plural(job.Item, job.Count)}",
             ContractKind.Deliver => $"Deliver {job.Count} {Plural(job.Item, job.Count)} to {placeName(job.Building)}",
             ContractKind.Escort => $"Escort {job.Person} to {placeName(job.Building)}",
-            ContractKind.Hunt => $"Hunt the marked {(job.Item.Length > 0 ? job.Item : "brute")} in {DistrictName(job.District)}",
-            ContractKind.Survey => $"Survey {job.Spots.Count} spots in {DistrictName(job.District)}",
+            ContractKind.Hunt => $"Hunt the marked {(job.Item.Length > 0 ? job.Item : "brute")} in {DistrictPhrase(job.District)}",
+            ContractKind.Survey => $"Survey {job.Spots.Count} spots in {DistrictPhrase(job.District)}",
             ContractKind.Defend => "Hold the base through the next raid",
-            ContractKind.Recover => $"Recover a lost satchel in {DistrictName(job.District)}",
-            ContractKind.Hold => $"Hold a street corner in {DistrictName(job.District)} for {job.Count} seconds",
-            ContractKind.Sweep => $"Sweep the buildings of {DistrictName(job.District)}: {job.Count} zombies indoors",
+            ContractKind.Recover => $"Recover a lost satchel in {DistrictPhrase(job.District)}",
+            ContractKind.Hold => $"Hold a street corner in {DistrictPhrase(job.District)} for {job.Count} seconds",
+            ContractKind.Sweep => $"Sweep the buildings of {DistrictPhrase(job.District)}: {job.Count} zombies indoors",
             ContractKind.Rush => $"Rush {job.Count} {Plural(job.Item, job.Count)} to a board",
-            ContractKind.Scout => $"Scout the streets of {DistrictName(job.District)}: {job.Spots.Count} far apart spots",
-            ContractKind.Nest => $"Clear a nest in {DistrictName(job.District)}: {job.Count} zombies indoors",
-            ContractKind.Strip => $"Strip a wrecked vehicle in {DistrictName(job.District)}",
+            ContractKind.Scout => $"Scout the streets of {DistrictPhrase(job.District)}: {job.Spots.Count} far apart spots",
+            ContractKind.Nest => $"Clear a nest in {DistrictPhrase(job.District)}: {job.Count} zombies indoors",
+            ContractKind.Strip => $"Strip a wrecked vehicle in {DistrictPhrase(job.District)}",
             ContractKind.Medevac => $"Carry {job.Count} {Plural(job.Item, job.Count)} to {placeName(job.Building)} before it is too late",
             ContractKind.Chaperone => $"Walk {job.Person} to the safehouse at {placeName(job.Building)}",
-            ContractKind.Patrol => $"Walk the beat in {DistrictName(job.District)}: {job.Spots.Count} corners",
-            ContractKind.Bounty => $"Collect the bounty on a {job.Item} in {DistrictName(job.District)}",
+            ContractKind.Patrol => $"Walk the beat in {DistrictPhrase(job.District)}: {job.Spots.Count} corners",
+            ContractKind.Bounty => $"Collect the bounty on a {job.Item} in {DistrictPhrase(job.District)}",
             ContractKind.Resupply => $"Resupply the board with {job.Count} {Plural(job.Item, job.Count)}",
-            ContractKind.Stakeout => $"Watch a corner of {DistrictName(job.District)} for {job.Count} seconds",
-            ContractKind.Cache => $"Dig up a buried cache in {DistrictName(job.District)}",
-            ContractKind.Canvass => $"Canvass {DistrictName(job.District)}: {job.Spots.Count} spots",
-            ContractKind.Cull => $"Cull {job.Count} of the dead in {DistrictName(job.District)}",
+            ContractKind.Stakeout => $"Watch a corner of {DistrictPhrase(job.District)} for {job.Count} seconds",
+            ContractKind.Cache => $"Dig up a buried cache in {DistrictPhrase(job.District)}",
+            ContractKind.Canvass => $"Canvass {DistrictPhrase(job.District)}: {job.Spots.Count} spots",
+            ContractKind.Cull => $"Cull {job.Count} of the dead in {DistrictPhrase(job.District)}",
             ContractKind.Haul => $"Haul {job.Count} {Plural(job.Item, job.Count)} to a board",
-            ContractKind.Vigil => $"Keep vigil at a corner of {DistrictName(job.District)} for {job.Count} seconds",
+            ContractKind.Vigil => $"Keep vigil at a corner of {DistrictPhrase(job.District)} for {job.Count} seconds",
             ContractKind.Courier => $"Courier {job.Count} {Plural(job.Item, job.Count)} to {placeName(job.Building)}",
-            ContractKind.Reclaim => $"Reclaim a looter's stash in {DistrictName(job.District)}",
-            _ => ContractTextNinth.Title(job, placeName, Plural) ?? $"Salvage the wreck in {DistrictName(job.District)}",
+            ContractKind.Reclaim => $"Reclaim a looter's stash in {DistrictPhrase(job.District)}",
+            _ => ContractTextNinth.Title(job, placeName, Plural) ?? $"Salvage the wreck in {DistrictPhrase(job.District)}",
         };
 
     /// <summary>Returns the longer description shown under the title.</summary>
@@ -139,31 +151,31 @@ public static class ContractText
 
         return job.Kind switch
         {
-            ContractKind.Clear => $"Contract: clear {DistrictName(job.District)}  {job.Progress} / {job.Count}",
-            ContractKind.Survey => $"Contract: survey {DistrictName(job.District)}  {job.Progress} / {job.Goal}",
+            ContractKind.Clear => $"Contract: clear {DistrictPhrase(job.District)}  {job.Progress} / {job.Count}",
+            ContractKind.Survey => $"Contract: survey {DistrictPhrase(job.District)}  {job.Progress} / {job.Goal}",
             ContractKind.Deliver => $"Contract: deliver to {placeName(job.Building)}",
             ContractKind.Escort => $"Contract: escort {job.Person} to {placeName(job.Building)}",
-            ContractKind.Hunt => $"Contract: hunt the {(job.Item.Length > 0 ? job.Item : "brute")} in {DistrictName(job.District)}",
+            ContractKind.Hunt => $"Contract: hunt the {(job.Item.Length > 0 ? job.Item : "brute")} in {DistrictPhrase(job.District)}",
             ContractKind.Defend => "Contract: hold the base through a raid",
-            ContractKind.Recover => $"Contract: find the satchel in {DistrictName(job.District)}",
-            ContractKind.Hold => $"Contract: hold the flagged spot in {DistrictName(job.District)}  {job.Progress} / {job.Count} s",
-            ContractKind.Sweep => $"Contract: sweep {DistrictName(job.District)}  {job.Progress} / {job.Count}",
-            ContractKind.Scout => $"Contract: scout {DistrictName(job.District)}  {job.Progress} / {job.Goal}",
-            ContractKind.Nest => $"Contract: clear the nest in {DistrictName(job.District)}  {job.Progress} / {job.Count}",
-            ContractKind.Strip => $"Contract: strip the vehicle in {DistrictName(job.District)}",
+            ContractKind.Recover => $"Contract: find the satchel in {DistrictPhrase(job.District)}",
+            ContractKind.Hold => $"Contract: hold the flagged spot in {DistrictPhrase(job.District)}  {job.Progress} / {job.Count} s",
+            ContractKind.Sweep => $"Contract: sweep {DistrictPhrase(job.District)}  {job.Progress} / {job.Count}",
+            ContractKind.Scout => $"Contract: scout {DistrictPhrase(job.District)}  {job.Progress} / {job.Goal}",
+            ContractKind.Nest => $"Contract: clear the nest in {DistrictPhrase(job.District)}  {job.Progress} / {job.Count}",
+            ContractKind.Strip => $"Contract: strip the vehicle in {DistrictPhrase(job.District)}",
             ContractKind.Medevac => $"Contract: medicine to {placeName(job.Building)}",
             ContractKind.Chaperone => $"Contract: walk {job.Person} to {placeName(job.Building)}",
-            ContractKind.Patrol => $"Contract: walk the beat in {DistrictName(job.District)}  {job.Progress} / {job.Goal}",
-            ContractKind.Bounty => $"Contract: the {job.Item} in {DistrictName(job.District)}",
-            ContractKind.Stakeout => $"Contract: watch the flagged spot in {DistrictName(job.District)}  {job.Progress} / {job.Count} s",
-            ContractKind.Cache => $"Contract: dig up the cache in {DistrictName(job.District)}",
-            ContractKind.Canvass => $"Contract: canvass {DistrictName(job.District)}  {job.Progress} / {job.Goal}",
-            ContractKind.Cull => $"Contract: cull the dead of {DistrictName(job.District)}  {job.Progress} / {job.Count}",
+            ContractKind.Patrol => $"Contract: walk the beat in {DistrictPhrase(job.District)}  {job.Progress} / {job.Goal}",
+            ContractKind.Bounty => $"Contract: the {job.Item} in {DistrictPhrase(job.District)}",
+            ContractKind.Stakeout => $"Contract: watch the flagged spot in {DistrictPhrase(job.District)}  {job.Progress} / {job.Count} s",
+            ContractKind.Cache => $"Contract: dig up the cache in {DistrictPhrase(job.District)}",
+            ContractKind.Canvass => $"Contract: canvass {DistrictPhrase(job.District)}  {job.Progress} / {job.Goal}",
+            ContractKind.Cull => $"Contract: cull the dead of {DistrictPhrase(job.District)}  {job.Progress} / {job.Count}",
             ContractKind.Haul => $"Contract: haul {job.Count} {Plural(job.Item, job.Count)} to a board",
-            ContractKind.Vigil => $"Contract: keep vigil in {DistrictName(job.District)}  {job.Progress} / {job.Count} s",
+            ContractKind.Vigil => $"Contract: keep vigil in {DistrictPhrase(job.District)}  {job.Progress} / {job.Count} s",
             ContractKind.Courier => $"Contract: courier {Plural(job.Item, job.Count)} to {placeName(job.Building)}",
-            ContractKind.Reclaim => $"Contract: take back the stash in {DistrictName(job.District)}",
-            _ => ContractTextNinth.Tracker(job, placeName) ?? $"Contract: salvage the wreck in {DistrictName(job.District)}",
+            ContractKind.Reclaim => $"Contract: take back the stash in {DistrictPhrase(job.District)}",
+            _ => ContractTextNinth.Tracker(job, placeName) ?? $"Contract: salvage the wreck in {DistrictPhrase(job.District)}",
         };
     }
 
@@ -171,29 +183,29 @@ public static class ContractText
     public static string Short(Contract job, Func<int, string> placeName)
         => job.Kind switch
         {
-            ContractKind.Clear => $"clear {DistrictName(job.District)}",
+            ContractKind.Clear => $"clear {DistrictPhrase(job.District)}",
             ContractKind.Fetch => $"fetch {Plural(job.Item, job.Count)}",
             ContractKind.Deliver => $"delivery to {placeName(job.Building)}",
             ContractKind.Escort => $"escort of {job.Person}",
             ContractKind.Hunt => "hunt",
-            ContractKind.Survey => $"survey of {DistrictName(job.District)}",
+            ContractKind.Survey => $"survey of {DistrictPhrase(job.District)}",
             ContractKind.Defend => "defense",
             ContractKind.Recover => "recovery",
             ContractKind.Hold => "watch",
-            ContractKind.Sweep => $"sweep of {DistrictName(job.District)}",
+            ContractKind.Sweep => $"sweep of {DistrictPhrase(job.District)}",
             ContractKind.Rush => $"rush of {Plural(job.Item, job.Count)}",
-            ContractKind.Scout => $"scouting of {DistrictName(job.District)}",
-            ContractKind.Nest => $"nest in {DistrictName(job.District)}",
+            ContractKind.Scout => $"scouting of {DistrictPhrase(job.District)}",
+            ContractKind.Nest => $"nest in {DistrictPhrase(job.District)}",
             ContractKind.Strip => "vehicle strip",
             ContractKind.Medevac => $"medicine run to {placeName(job.Building)}",
             ContractKind.Chaperone => $"walk with {job.Person}",
-            ContractKind.Patrol => $"patrol of {DistrictName(job.District)}",
+            ContractKind.Patrol => $"patrol of {DistrictPhrase(job.District)}",
             ContractKind.Bounty => $"bounty on a {job.Item}",
             ContractKind.Resupply => $"resupply of {Plural(job.Item, job.Count)}",
             ContractKind.Stakeout => "stakeout",
             ContractKind.Cache => "cache",
-            ContractKind.Canvass => $"canvass of {DistrictName(job.District)}",
-            ContractKind.Cull => $"cull in {DistrictName(job.District)}",
+            ContractKind.Canvass => $"canvass of {DistrictPhrase(job.District)}",
+            ContractKind.Cull => $"cull in {DistrictPhrase(job.District)}",
             ContractKind.Haul => $"haul of {Plural(job.Item, job.Count)}",
             ContractKind.Vigil => "vigil",
             ContractKind.Courier => $"courier run to {placeName(job.Building)}",
@@ -229,8 +241,5 @@ public static class ContractText
     }
 
     private static string Plural(string item, int count)
-    {
-        string name = ItemCatalog.Get(item).Name;
-        return count == 1 ? name : name.EndsWith('s') ? name : $"{name}s";
-    }
+        => SocialVisualRules.Counted(ItemCatalog.Get(item).Name, count);
 }

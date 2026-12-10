@@ -36,6 +36,33 @@ public static class GardenRules
     /// <summary>How far across the ground a player reaches a box from.</summary>
     public static readonly float ReachY = 18f;
 
+    /// <summary>The seconds it takes to stand a kicked over box upright.</summary>
+    public static readonly float UprightSeconds = 1.8f;
+
+    /// <summary>The seconds a box stood upright again stays up whatever walks into it, so it can be stood up in a crowd.</summary>
+    public static readonly float SteadySeconds = 6f;
+
+    /// <summary>How far along the ground from its middle one of the dead runs into a box.</summary>
+    public static readonly float TrampleX = 14f;
+
+    /// <summary>How far across the ground from its foot one of the dead runs into a box.</summary>
+    public static readonly float TrampleY = 7f;
+
+    /// <summary>Returns whether one of the dead kicks a box over: only one after somebody, or marching with a horde, goes through it; one shuffling about walks past.</summary>
+    public static bool Tramples(Vector2 box, Vector2 zombie, ZombieState state, bool horde)
+        => (state is ZombieState.Chase or ZombieState.Attack || (horde && state == ZombieState.Wander))
+            && Math.Abs(zombie.X - box.X) <= TrampleX
+            && Math.Abs(zombie.Y - box.Y) <= TrampleY;
+
+    /// <summary>Returns the growth a crop is left with after its box was kicked over: the start of the stage before the one it had.</summary>
+    public static float TrampledGrowth(GardenCrop crop, float grown)
+    {
+        int stage = Stage(crop, grown) - 1;
+        float share = stage >= 3 ? 0.62f : stage == 2 ? 0.34f : stage == 1 ? 0.1f : 0f;
+        // A hair over the line, so the stage does not round down once more.
+        return crop == GardenCrop.None || share <= 0f ? 0f : (share * GrowSeconds(crop)) + 0.01f;
+    }
+
     /// <summary>Gets every crop that can be sown.</summary>
     public static IReadOnlyList<GardenCrop> Crops { get; } = [GardenCrop.Tomato, GardenCrop.Sweetcorn, GardenCrop.Pumpkin, GardenCrop.Onion, GardenCrop.Herbs];
 

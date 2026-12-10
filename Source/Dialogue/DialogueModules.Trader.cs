@@ -94,7 +94,7 @@ internal static partial class DialogueModules
             .Say("Hold it low so the whole street does not queue up. I still come out ahead.");
         foreach ((string take, int takeCount, string give, int giveCount) in Swaps)
         {
-            swaps.Choice($"Swap {takeCount} {ItemCatalog.Get(take).Name.ToLowerInvariant()} for {giveCount} {ItemCatalog.Get(give).Name.ToLowerInvariant()}", "haggle.done", needs: Req.Has(take, takeCount), why: $"You need {takeCount} {ItemCatalog.Get(take).Name.ToLowerInvariant()}", effects: [Fx.Swap(take, takeCount, give, giveCount)]);
+            swaps.Choice($"Swap {Stack(take, takeCount)} for {Stack(give, giveCount)}", "haggle.done", needs: Req.Has(take, takeCount), why: $"You need {Stack(take, takeCount)}", effects: [Fx.Swap(take, takeCount, give, giveCount)]);
         }
 
         swaps.Choice("Back", "hub");
@@ -114,7 +114,7 @@ internal static partial class DialogueModules
                 "Done.",
                 "Done. Put it away before somebody sees.",
                 "Done. Both a little poorer, both a little better off.",
-                "Marvellous. I have never been so slightly richer.",
+                "Marvelous. I have never been so slightly richer.",
                 "All yours. Use it well.")
             .Choice("Another swap.", "swaps")
             .Choice("Back", "hub");

@@ -24,12 +24,12 @@ public static class ContractTextNinth
         {
             ContractKind.RationRun => $"Bring in {job.Count} {plural(job.Item, job.Count)} for the kitchens",
             ContractKind.SupperRun => $"Carry {job.Count} {plural(job.Item, job.Count)} to {placeName(job.Building)} while hot",
-            ContractKind.PantryReclaim => $"Find a hidden pantry in {ContractText.DistrictName(job.District)}",
-            ContractKind.QuietWatch => $"Keep a quiet watch in {ContractText.DistrictName(job.District)} for {job.Count} seconds",
-            ContractKind.KitchenCanvass => $"Knock on the kitchens of {ContractText.DistrictName(job.District)}: {job.Spots.Count} spots",
-            ContractKind.SwarmBounty => $"Put down the leader of a swarmer pack in {ContractText.DistrictName(job.District)}",
-            ContractKind.GasBounty => $"Put down a gas bloated zombie in {ContractText.DistrictName(job.District)}",
-            ContractKind.PlateBounty => $"Put down a welded plate juggernaut in {ContractText.DistrictName(job.District)}",
+            ContractKind.PantryReclaim => $"Find a hidden pantry in {ContractText.DistrictPhrase(job.District)}",
+            ContractKind.QuietWatch => $"Keep a quiet watch in {ContractText.DistrictPhrase(job.District)} for {job.Count} seconds",
+            ContractKind.KitchenCanvass => $"Knock on the kitchens of {ContractText.DistrictPhrase(job.District)}: {job.Spots.Count} spots",
+            ContractKind.SwarmBounty => $"Put down the leader of a swarmer pack in {ContractText.DistrictPhrase(job.District)}",
+            ContractKind.GasBounty => $"Put down a gas bloated zombie in {ContractText.DistrictPhrase(job.District)}",
+            ContractKind.PlateBounty => $"Put down a welded plate juggernaut in {ContractText.DistrictPhrase(job.District)}",
             _ => null,
         };
 
@@ -53,12 +53,12 @@ public static class ContractTextNinth
         => job.Kind switch
         {
             ContractKind.SupperRun => $"Contract: supper to {placeName(job.Building)}",
-            ContractKind.PantryReclaim => $"Contract: find the pantry in {ContractText.DistrictName(job.District)}",
-            ContractKind.QuietWatch => $"Contract: keep watch in {ContractText.DistrictName(job.District)}  {job.Progress} / {job.Count} s",
-            ContractKind.KitchenCanvass => $"Contract: knock on kitchens in {ContractText.DistrictName(job.District)}  {job.Progress} / {job.Goal}",
-            ContractKind.SwarmBounty => $"Contract: the pack leader in {ContractText.DistrictName(job.District)}",
-            ContractKind.GasBounty => $"Contract: the gasbag in {ContractText.DistrictName(job.District)}",
-            ContractKind.PlateBounty => $"Contract: the plated brute in {ContractText.DistrictName(job.District)}",
+            ContractKind.PantryReclaim => $"Contract: find the pantry in {ContractText.DistrictPhrase(job.District)}",
+            ContractKind.QuietWatch => $"Contract: keep watch in {ContractText.DistrictPhrase(job.District)}  {job.Progress} / {job.Count} s",
+            ContractKind.KitchenCanvass => $"Contract: knock on kitchens in {ContractText.DistrictPhrase(job.District)}  {job.Progress} / {job.Goal}",
+            ContractKind.SwarmBounty => $"Contract: the pack leader in {ContractText.DistrictPhrase(job.District)}",
+            ContractKind.GasBounty => $"Contract: the gasbag in {ContractText.DistrictPhrase(job.District)}",
+            ContractKind.PlateBounty => $"Contract: the plated brute in {ContractText.DistrictPhrase(job.District)}",
             _ => null,
         };
 
@@ -70,7 +70,7 @@ public static class ContractTextNinth
             ContractKind.SupperRun => $"supper run to {placeName(job.Building)}",
             ContractKind.PantryReclaim => "hidden pantry",
             ContractKind.QuietWatch => "quiet watch",
-            ContractKind.KitchenCanvass => $"kitchen canvass of {ContractText.DistrictName(job.District)}",
+            ContractKind.KitchenCanvass => $"kitchen canvass of {ContractText.DistrictPhrase(job.District)}",
             ContractKind.SwarmBounty => "swarmer pack leader",
             ContractKind.GasBounty => "gasbag",
             ContractKind.PlateBounty => "plated brute",

@@ -18,11 +18,11 @@ public sealed class SkillsPage(MenuContext context) : MenuPage(context)
 
         if (shown.Count == 0)
         {
-            page.AddChild(new FocusPane(MenuTheme.EmptyState("skills", "Nothing practised yet. A skill shows here once you start doing it.")));
+            page.AddChild(new FocusPane(MenuTheme.EmptyState("skills", "Nothing practiced yet. A skill shows here once you start doing it.")));
             return page;
         }
 
-        page.AddChild(MenuTheme.Paragraph("Skills grow by doing. Each level gives a small bonus, and levels 5 and 10 unlock a perk.", 10, MenuTheme.Muted));
+        page.AddChild(MenuTheme.Paragraph("Skills grow by doing. Each level gives a small bonus, and levels 3, 5, 8 and 10 unlock a perk.", 10, MenuTheme.Muted));
         return page;
     }
 

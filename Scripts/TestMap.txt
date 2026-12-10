@@ -492,3 +492,7 @@ Source/Game/GameWorld.Garden.cs=GardenTests,NetworkSyncTests,SaveRoundTripTests
 Source/Signal/=SignalTests,SkyAndSiteTests,WorldEventTests,ReachabilityTests
 Source/Art/Signal/=SignalTests,SpriteSpillTests
 Source/Game/GameWorld.Signal.cs=SignalTests,NetworkSyncTests,SaveRoundTripTests
+Source/Progress/AchievementCatalog.Garden.cs=GardenTests,ReachabilityTests,MenuPresentationTests,FieldContentTests
+Source/Haul/=HaulTests,SaveRoundTripTests
+Source/Art/Haul/=HaulTests,SpriteSpillTests
+Source/Game/GameWorld.Haul.cs=HaulTests,NetworkSyncTests,SaveRoundTripTests,InteractionPriorityTests

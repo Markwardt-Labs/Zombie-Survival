@@ -49,7 +49,7 @@ public sealed class NightWatcherEncounter : OneShotEncounter
 
         string? cup = who.FirstOf(cups);
         return cup != null
-            ? new($"E  Offer a hot {NameOf(cup)} for what the watcher saw", ActionIcon.Talk, "tell", 1.5f, cup, 1)
+            ? new($"E  Offer {Some(cup)} for what the watcher saw", ActionIcon.Talk, "tell", 1.5f, cup, 1)
             : new("The watcher is awake and cold. A hot cup would buy a word", ActionIcon.Talk);
     }
 

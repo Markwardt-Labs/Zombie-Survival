@@ -17,7 +17,7 @@ public sealed class BasePage(MenuContext context) : MenuPage(context)
         head.AddChild(MenuTheme.SectionHeader("Base"));
         if (campaign.Base < 0)
         {
-            head.AddChild(MenuTheme.Paragraph("You have no base yet. Go inside a building you have cleared and make it your base here. Sources, outposts and projects all start from the base.", 12, MenuTheme.Muted));
+            head.AddChild(MenuTheme.Paragraph("You have no base yet. Sources, outposts and projects all start from the base.", 12, MenuTheme.Muted));
         }
         else
         {
@@ -62,7 +62,7 @@ public sealed class BasePage(MenuContext context) : MenuPage(context)
         int here = World.CurrentBuilding;
         if (here < 0)
         {
-            page.AddChild(MenuTheme.Paragraph(campaign.Base < 0 ? "Go inside a building to make it your base, or stand at a station or tunnel junction." : "Go inside a building to make it your base or claim it as an outpost, or stand at a station or tunnel junction. Projects, research and storage open when you stand inside the base.", 10, MenuTheme.Muted));
+            page.AddChild(MenuTheme.Paragraph(campaign.Base < 0 ? "Go inside a building you have cleared to make it your base, or stand at a station or tunnel junction." : "Go inside a building to make it your base or claim it as an outpost, or stand at a station or tunnel junction. Projects, research and storage open when you stand inside the base.", 10, MenuTheme.Muted));
             return;
         }
 

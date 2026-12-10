@@ -34,7 +34,7 @@ public static class HintPlan
         new() { Id = "elite", Title = "Sources are guarded", Text = "Every source is guarded by an elite zombie, which has to die before the source can be connected. Bring good weapons, medicine and friends.", When = c => c.Get(PlayStat.Kills) >= 30 && c.Get(PlayStat.ElitesKilled) == 0 },
         new() { Id = "stations", Title = "Stations and junctions", Text = "Subway stations, the rubble checkpoint and tunnel junctions can be claimed as outposts too, with planks, nails and sandbags, standing right at them.", When = c => c.Get(PlayStat.Districts) >= 3 && c.Get(PlayStat.StationsHeld) == 0 },
         new() { Id = "water", Title = "Dirty water", Text = "Plain water and soda can make you sick. Connect the Water source and build the Water Purifier, or drink purified water and tea.", When = c => c.PlayMinutes >= 25 && c.Get(PlayStat.SafeWater) == 0 && c.Get(PlayStat.Survivors) >= 3 },
-        new() { Id = "death", Title = "After a death", Text = "You come back at the start with half of your items other than weapons. Keep spares in the base storage, and build the Infirmary to come back at the base.", When = c => c.Get(PlayStat.Deaths) >= 1 },
+        new() { Id = "death", Title = "After a death", Text = "A death costs half of every stack in your bag; weapons are safe. You wake at the start, at the manor once you have reached it, or by the bed or bedroll you last rested at. An infirmary at the base raises you where you fell inside it.", When = c => c.Get(PlayStat.Deaths) >= 1 },
         new() { Id = "beacon", Title = "The alarm beacon", Text = "The tower, siren array and power link together make the beacon. Sounding it draws every zombie in the city to the base for the final raid.", When = c => c.Get(PlayStat.BeaconParts) >= 1 },
         .. HintPlanMore.All,
         .. HintPlanLiving.All,
@@ -45,6 +45,7 @@ public static class HintPlan
         .. HintPlanNinth.All,
         .. HintPlanTenth.All,
         .. HintPlanGarden.All,
+        .. HintPlanHaul.All,
     ];
 
     /// <summary>Returns the first hint, in plan order, that was not shown and whose condition holds, or null.</summary>

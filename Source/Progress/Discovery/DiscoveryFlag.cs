@@ -71,4 +71,7 @@ public enum DiscoveryFlag
 
     /// <summary>Debug: everything is unlocked and every item counts as seen.</summary>
     Everything,
+
+    /// <summary>A handcart or a salvage pile was walked up to.</summary>
+    Haul,
 }

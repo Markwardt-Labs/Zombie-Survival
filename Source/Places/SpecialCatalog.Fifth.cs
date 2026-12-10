@@ -49,7 +49,7 @@ public static partial class SpecialCatalog
                 Past = "When the harbor emptied I sat on the dock for a week. Then people started coming for rope, for lamps, for anything that kept a person off the ground. I never closed.",
                 Work = "Rope by the length, an oil lantern, fuel, an oiled tarp, and waders for a friend. Pay in scrap and planks, I am always repairing something.",
                 Chat = ["A good knot does not care who ties it. That is its entire virtue.", "Water is patient. It only needs one weak seam.", "My father used to say the sea is a customer you never see twice."],
-                Rumors = "Everything that floats leaves a rumour behind. Ask where the boats used to go.",
+                Rumors = "Everything that floats leaves a rumor behind. Ask where the boats used to go.",
                 Bye = "Keep to the high ground, {player}, and a long line in your bag.",
                 Barks = ["Coil it right.", "Check the seam.", "Slack tide."],
                 Gift = "Two lengths of rope, coiled. Never tie anything you cannot untie.",
@@ -91,7 +91,7 @@ public static partial class SpecialCatalog
             Service = SpecialService.Lamplighter,
             Noun = "lamplighter",
             Summary = "Sells lamps and lamp oil and keeps a chair by the light.",
-            Character = new SpecialCharacter("Verity Marrow", "Lamplighter", "Talks softly to the flame and apologises when it flickers.", DialogueTone.Gentle, Look(true, 1, 5, 5, 4, 3, headwear: 2, vest: 30), new PlaceVoice
+            Character = new SpecialCharacter("Verity Marrow", "Lamplighter", "Talks softly to the flame and apologizes when it flickers.", DialogueTone.Gentle, Look(true, 1, 5, 5, 4, 3, headwear: 2, vest: 30), new PlaceVoice
             {
                 First = "Oh, mind the light, it is a small one. I am Verity. Come and sit, the lamp does not mind company.",
                 Back = "{player}. The lamp brightened when the door opened. I will say it was the draft.",

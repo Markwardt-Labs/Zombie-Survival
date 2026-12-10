@@ -63,10 +63,10 @@ internal static partial class DialogueModules
         (string Key, int Trust)[] told = RumorList(survivorTrust, lootTrust, safeTrust, includeTrader);
         NodeBuilder hub = b.Node("rumor")
             .Voice(
-                "Rumours? I always hear a few. What do you want to hear about?",
+                "Rumors? I always hear a few. What do you want to hear about?",
                 "I hear things. What are you after?",
                 "Quiet. Voices carry. What do you want to know?",
-                "Facts, or rumours? I have both. What do you want?",
+                "Facts, or rumors? I have both. What do you want?",
                 "I have the best gossip in a hundred yards. Ask.",
                 "People talk, even now. What would you like to hear?")
             .Say(c => c.ToldOut, "That is about as far as my knowledge goes. Ask somebody else for the rest.", 5);
@@ -89,7 +89,7 @@ internal static partial class DialogueModules
         AddRumorNode(b, "loot", "Try {place.loot}. As far as anyone knows, it has not been searched. I would go before somebody else does.", "{place.loot}. Nobody has touched it. Do not make me say it again.", "I have a lead on {place.loot}: shelves and drawers nobody has opened. Worth a look.");
         AddRumorNode(b, "safehouse", "There is a safe bed in {place.safehouse}. A real one, with a stash of bandages beside it. Few people know, so keep it that way.", "{place.safehouse}. A bed, a cache, a quiet room. Not a word to anyone.", "I have it on good authority: {place.safehouse} has a safe bed and some supplies. Sleep there and you will not wake in the same place.");
         AddRumorNode(b, "hostile", "The Ashen hold the {district.hostile}, and they are not friendly. If you must go, go with a plan and a good weapon.", "The {district.hostile} belong to the Ashen. Stay out unless you want a fight you cannot walk away from.", "Word is the Ashen have camps in the {district.hostile}. Armed, organised and not interested in company.");
-        AddRumorNode(b, "source", "A {label.source} source is in {place.source}, so the story goes. If you can link it to a base, a lot of things get easier.", "{place.source}: that is the {label.source} place. Guarded, I would bet.", "{place.source} is where the {label.source} source is. Connect it and the base gets a real advantage.");
+        AddRumorNode(b, "source", "{label.source}? You will find that at {place.source}, so the story goes. If you can link it to a base, a lot of things get easier.", "{place.source}. That is the place for {label.source}. Guarded, I would bet.", "{label.source}? Try {place.source}. Connect it and the base gets a real advantage.");
         AddRumorNode(b, "special", "There is {label.special} somewhere in the {district.special}. I have not been myself, but people speak well of the place. Ask around when you get there.", "Try {label.special}, in the {district.special}. Do not make me say it twice.", "I have heard of {label.special} in the {district.special}. Worth the walk if you need what they do.");
         AddRumorNode(b, "stash", "A traveler hid a stash behind the furniture of {place.stash}, ground floor. Stand where it looks wrong and look slowly.", "{place.stash}. Behind a piece of furniture, down low. I will not say more.", "Somebody told me about {place.stash}: a stash, ground floor, behind a heavy piece of furniture.");
         AddRumorNode(b, "dark", "The dark of {street.dark} is not empty. Things lie in wait down there, quiet until you pass. Take a light and do not go alone.", "{street.dark}. Down in the dark. Do not say I did not tell you.", "People who go into {street.dark} come back quieter. Something waits there.");
@@ -131,7 +131,7 @@ internal static partial class DialogueModules
         AddAdviceNode(b, "advice.heal", "Food and medicine do you no good in the bag, and rummaging in a fight gets people bitten. Bandages mend a bite. Nobody ever regretted eating before the long walk.", null);
         AddAdviceNode(b, "advice.barricade", "From inside a shut door you can nail planks across it. Zombies take much longer to break it down. Pulling the planks off is quick, so a lived-in door is a good door.", "barricade");
         AddAdviceNode(b, "advice.base", "Pick a building you have cleared, open the Base page inside it and make it your base. Everything else, sources, outposts, projects, grows from that one place.", "survey");
-        AddAdviceNode(b, "advice.projects", "Every connected source opens projects at the base, paid from the stash. They raise your defence. Keep the stash full and the doors braced.", "projects");
+        AddAdviceNode(b, "advice.projects", "Every connected source opens projects at the base, paid from the stash. They raise your defense. Keep the stash full and the doors braced.", "projects");
         AddAdviceNode(b, "advice.people", "Give survivors jobs from the People tab. Farmers grow food, crafters save materials, medics heal, guards defend. The right trade for the job counts double.", "people");
         AddAdviceNode(b, "advice.party", "Give a survivor the Party role and they follow you, fight beside you and make ambushes less likely. A party tends to need food, so mind the stash.", "party");
         AddAdviceNode(b, "advice.requests", "People who live with you ask for things now and then. Finish a request and they work harder. Check the journal, there is a time limit.", "journal");

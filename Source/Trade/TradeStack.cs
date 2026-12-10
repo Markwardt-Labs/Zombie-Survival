@@ -9,5 +9,5 @@ public sealed record TradeStack(string Item, int Count)
 
     /// <summary>Returns the stack as text such as "3 Canned Beans".</summary>
     public string Describe()
-        => $"{Count} {ItemCatalog.Get(Item).Name}";
+        => $"{Count} {SocialVisualRules.Counted(ItemCatalog.Get(Item).Name, Count)}";
 }

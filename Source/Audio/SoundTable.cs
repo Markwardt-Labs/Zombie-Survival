@@ -21,6 +21,8 @@ public static class SoundTable
         new("combat.melee", "a knife, machete or cleaver lands", "slice"),
         new("combat.melee", "a pipe, crowbar or frying pan lands", "clank"),
         new("combat.melee", "a fist lands", "thud"),
+        new("world.haul", "a handcart rolls", "cartroll"),
+        new("world.haul", "a load goes onto or off a cart", "cartload"),
         new("combat.melee", "a weapon wears out", "break"),
         new("combat.ranged", "a pistol fires", "shot_pistol"),
         new("combat.ranged", "a shotgun fires", "shot_shotgun"),

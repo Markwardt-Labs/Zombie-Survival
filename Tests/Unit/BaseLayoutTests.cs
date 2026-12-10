@@ -294,4 +294,16 @@ public class BaseLayoutTests(Node testScene) : TestClass(testScene)
             reached.ShouldBeTrue($"{label}: {target} cut off");
         }
     }
+
+    [Test]
+    public void EveryElectricFencePieceFindsRoomOnTheManorFenceLine()
+    {
+        CityMap city = TestCities.Get(4);
+        foreach (int seed in new[] { 6, 39, 50, 58 })
+        {
+            BaseLayout layout = BaseLayoutPlan.ForCity(city, city.Manor.BuildingId, AllProjects(), seed);
+            layout.Spots.Count(s => s.Prop == BaseProp.ElectricFence).ShouldBe(3, $"layout seed {seed}");
+            AssertNoOverlap(layout);
+        }
+    }
 }

@@ -49,7 +49,7 @@ public sealed class ShutterEncounter : EncounterBase
         }
 
         return who.FirstOf(levers) is { } tool
-            ? new EncounterAction($"E  Hold to pry the shutter up with a {NameOf(tool)}", ActionIcon.Smash, "force", Seconds.Tool)
+            ? new EncounterAction($"E  Hold to pry the shutter up with {Some(tool)}", ActionIcon.Smash, "force", Seconds.Tool)
             : new EncounterAction("E  Hold to heave the jammed shutter up (slow and loud)", ActionIcon.Smash, "force", Seconds.Bare);
     }
 

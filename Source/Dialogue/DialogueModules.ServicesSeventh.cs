@@ -31,7 +31,7 @@ internal static partial class DialogueModules
                     .Choice("Put an edge back on a tool", "svc.repair", when: open)
                     .Choice("Forks, mallets and canes", "svc.stock", when: open);
                 AddRepair(b, "A whetstone, a bit of oil and a steady hand. It will cut again, if not like new. Twice a day, my wrists are not young.", 2, "planks", 1, 2);
-                AddDeals(b, "svc.stock", "A fork for reach, a mallet for weight, shears for the hedge and the neighbour, and a cane for the quiet.", PlaceOffers.Stock(service), false);
+                AddDeals(b, "svc.stock", "A fork for reach, a mallet for weight, shears for the hedge and the neighbor, and a cane for the quiet.", PlaceOffers.Stock(service), false);
                 break;
         }
     }

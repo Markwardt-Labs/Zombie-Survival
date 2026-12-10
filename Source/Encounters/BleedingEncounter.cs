@@ -46,7 +46,7 @@ public sealed class BleedingEncounter : OneShotEncounter
     {
         string? dressing = who.FirstOf(dressings);
         return dressing != null
-            ? new($"E  Hold to dress the wound with a {NameOf(dressing)}", ActionIcon.Use, "dress", 3f, dressing, 1)
+            ? new($"E  Hold to dress the wound with {Some(dressing)}", ActionIcon.Use, "dress", 3f, dressing, 1)
             : new("A traveler bleeding from the arm. A dressing would stop it", ActionIcon.Use);
     }
 

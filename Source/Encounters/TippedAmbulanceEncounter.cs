@@ -48,7 +48,7 @@ public sealed class TippedAmbulanceEncounter : OneShotEncounter
     /// <inheritdoc />
     protected override EncounterAction? Offer(EncounterPlan plan, EncounterWho who)
         => who.FirstOf(dressings) is { } dressing
-            ? new($"E  Hold to dress the medic's leg with a {NameOf(dressing)}", ActionIcon.Use, "take", 3f, dressing, 1)
+            ? new($"E  Hold to dress the medic's leg with {Some(dressing)}", ActionIcon.Use, "take", 3f, dressing, 1)
             : new("A medic sits hurt against the ambulance. A dressing would put them back on their feet", ActionIcon.Talk);
 
     /// <inheritdoc />

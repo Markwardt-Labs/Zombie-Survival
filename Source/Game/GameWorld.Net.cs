@@ -77,6 +77,7 @@ public partial class GameWorld
             InventoryData bag = HostSettleOwed(player);
             savedPlayers[player.DisplayName] = PlayerSave.Departed(savedPlayers.GetValueOrDefault(player.DisplayName), bag, SavedSkills(player), SavedNotes(player), player.Health, zone, spot, SavedRespawn(player), SavedHeard(player), BedrollRules.ToSave(traps.BedrollOf(peer)), SavedLocations(player), SavedLook(player), SavedFuel(player), SavedBedrollWait(player));
             Rpc(nameof(RpcPlayerLeft), peer);
+            HostDropCart(player);
         }
 
         remoteBags.Remove(peer);
@@ -407,6 +408,11 @@ public partial class GameWorld
         foreach (HazardPatch hazard in hazards.Where(h => IsInstanceValid(h) && h.Active))
         {
             RpcId(peer, nameof(RpcHazard), (int)hazard.Kind, hazard.Zone, hazard.Position, hazard.Seed, hazard.Age);
+        }
+
+        foreach ((int zone, Vector2 position, double born) in skyFlares)
+        {
+            RpcId(peer, nameof(RpcSignalFlare), zone, position, (float)(playTime - born));
         }
 
         foreach ((int patient, int zone, Vector2 position, double until) in dressings)

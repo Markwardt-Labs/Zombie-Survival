@@ -150,4 +150,21 @@ public static class ContractRules
 
         return result;
     }
+
+    /// <summary>Returns a kept bag without the parcels lent for a delivery: as many of the item as it still holds, up to the number lent, from the last slot back.</summary>
+    public static InventoryData WithoutParcels(InventoryData bag, string item, int count)
+    {
+        List<ItemStack?> slots = [.. bag.Slots];
+        for (int i = slots.Count - 1; i >= 0 && count > 0; i--)
+        {
+            if (slots[i] is { } stack && stack.Id == item)
+            {
+                int taken = Math.Min(count, stack.Count);
+                count -= taken;
+                slots[i] = taken == stack.Count ? null : stack with { Count = stack.Count - taken };
+            }
+        }
+
+        return bag with { Slots = slots };
+    }
 }

@@ -41,7 +41,7 @@ internal static class NoteTexts
         (NoteKind.Hint, "Screamer warning", "If something cries out instead of attacking, run. Every zombie nearby hears it and comes for you, so kill it fast or stay out of sight."),
         (NoteKind.Hint, "Gas cloud", "Bloated ones burst into a green cloud when they die. Hit them and step back, because the gas hurts for several seconds."),
         (NoteKind.Hint, "Flashlight rule", "One battery lasts about five minutes in a flashlight, so keep spares. The stalkers in the dark notice a lit flashlight from twice as far."),
-        (NoteKind.Hint, "Weather note", "In a storm the dead notice you from much closer. It is a good time to travel, and a bad time to make noise."),
+        (NoteKind.Hint, "Weather note", "In a storm the dead only notice you when you are much closer. It is a good time to travel, and a bad time to make noise."),
         (NoteKind.Hint, "Search tip", "Only a few pieces of furniture in a building can be searched, and none of them are marked. A search always turns up something."),
         (NoteKind.Hint, "Weapon wear", "Every weapon breaks in the end. Carry a spare, or repair the good one at a workbench for a couple of scrap."),
         (NoteKind.Hint, "Survivor advice", "Some buildings hide a living person. Clear out the zombies first and then talk to them, and a few will ask for beans, water, bandages or bars."),

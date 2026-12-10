@@ -181,7 +181,7 @@ public partial class GameHud
         {
             bool reached = state.Level >= level;
             string perk = ContractRules.PerkAt(level) is { } text ? $"  -  {text}" : string.Empty;
-            list.AddChild(UiKit.Label($"{(reached ? "[x]" : "[ ]")} Level {level}  {ContractRules.TitleOf(level)}  ({ContractRules.StartOf(level)} rep){perk}", 10, reached ? perkColor : UiKit.Muted));
+            list.AddChild(UiKit.Label($"Level {level}  {ContractRules.TitleOf(level)}  ({(reached ? "reached" : $"{ContractRules.StartOf(level)} rep")}){perk}", 10, reached ? perkColor : UiKit.Muted));
         }
 
         list.AddChild(UiKit.Label("Jobs are on the board at the base (with a Radio Room or a Watch Post) and at some safehouses.", 10, UiKit.Muted));

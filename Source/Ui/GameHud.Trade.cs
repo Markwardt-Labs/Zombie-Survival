@@ -73,7 +73,7 @@ public partial class GameHud
         {
             if (row.FromStall)
             {
-                panelNote = $"Bought {row.Goods.Count} {ItemCatalog.Get(row.Goods.Item).Name} for {string.Join(", ", row.Price.Select(p => $"{p.Count} {ItemCatalog.Get(p.Item).Name}"))}.";
+                panelNote = $"Bought {row.Goods.Describe()} for {string.Join(", ", row.Price.Select(p => p.Describe()))}.";
                 world.BuyOffer(row.Index);
             }
             else if (world.ServiceBoard is { } board)

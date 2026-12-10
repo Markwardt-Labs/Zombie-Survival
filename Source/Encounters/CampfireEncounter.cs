@@ -45,7 +45,7 @@ public sealed class CampfireEncounter : OneShotEncounter
     /// <inheritdoc />
     protected override EncounterAction? Offer(EncounterPlan plan, EncounterWho who)
         => who.FirstOf(food) is { } item
-            ? new($"E  Share {NameOf(item)} by the fire and hear the news", ActionIcon.Trade, "take", 2f, item, 1)
+            ? new($"E  Share {Some(item)} by the fire and hear the news", ActionIcon.Trade, "take", 2f, item, 1)
             : new("Travelers' campfire: share some food for news", ActionIcon.Trade);
 
     /// <inheritdoc />

@@ -7,7 +7,7 @@ public static class NoteForms
     private static readonly (NoteForm Form, string[] Words)[] rules =
     [
         (NoteForm.Drawing, ["drawing", "sketch", "crayon"]),
-        (NoteForm.Letter, ["letter", "invitation", "apology", "postcard", "programme", "pass"]),
+        (NoteForm.Letter, ["letter", "invitation", "apology", "postcard", "program", "pass"]),
         (NoteForm.Receipt, ["receipt", "invoice", "slip", "stub", "strip", "tab", "pad", "waybill", "order pad", "work order", "wax paper"]),
         (NoteForm.Book, ["log", "logbook", "diary", "ledger", "notebook", "book", "almanac", "manual", "minutes", "record", "entry", "page"]),
         (NoteForm.Card, ["card", "recipe"]),

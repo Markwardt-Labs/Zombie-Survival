@@ -9,16 +9,16 @@ public static partial class SpecialCatalog
         {
             Id = 30,
             Key = "weaver",
-            Name = "Calloway Loom Works",
+            Name = "Larkin Loom Works",
             District = District.Suburbs,
             Kinds = [BuildingType.Laundromat, BuildingType.CornerShop, BuildingType.House, BuildingType.Cottage, BuildingType.Hardware],
             Rooms = [RoomType.Shop, RoomType.Workshop, RoomType.Storage],
             Service = SpecialService.Weaver,
             Noun = "weaver",
             Summary = "Sells wool caps, coats and sun hats and darns a coat so it keeps out the weather.",
-            Character = new SpecialCharacter("Ines Calloway", "Weaver", "Measures a person with her eyes before she says hello.", DialogueTone.Gentle, Look(true, 3, 5, 2, 4, 3, vest: 8), new PlaceVoice
+            Character = new SpecialCharacter("Nora Larkin", "Weaver", "Measures a person with her eyes before she says hello.", DialogueTone.Gentle, Look(true, 3, 5, 2, 4, 3, vest: 8), new PlaceVoice
             {
-                First = "Stand still a moment, I am taking your measure. Ines. Calloway. The loom is the loud one, the kettle is the quiet one.",
+                First = "Stand still a moment, I am taking your measure. Nora. Larkin. The loom is the loud one, the kettle is the quiet one.",
                 Back = "{player}. The left sleeve is thin again. Sit, and I will do something about it.",
                 About = "Three generations at the loom, and the only thing that ever changed was the thread. First wool, then blends, then whatever the mill sent.",
                 Past = "When the street emptied the loom was still running. I let it finish the bolt. It seemed wrong to stop it halfway, and the cloth came out fine.",
@@ -66,9 +66,9 @@ public static partial class SpecialCatalog
             Service = SpecialService.Cidermaker,
             Noun = "cider house",
             Summary = "Sells hard and mulled cider and bottles, and warms a cup for anyone who sits.",
-            Character = new SpecialCharacter("Wren Hollis", "Cider maker", "Laughs before the joke arrives.", DialogueTone.Friendly, Look(true, 1, 6, 3, 2, 5, vest: 6), new PlaceVoice
+            Character = new SpecialCharacter("Bridie Hollis", "Cider maker", "Laughs before the joke arrives.", DialogueTone.Friendly, Look(true, 1, 6, 3, 2, 5, vest: 6), new PlaceVoice
             {
-                First = "Sit, sit! Mind the barrel, it is shy. Wren. Cider, hot or cold, and no, the apples are not from here.",
+                First = "Sit, sit! Mind the barrel, it is shy. Bridie. Cider, hot or cold, and no, the apples are not from here.",
                 Back = "{player}! The mulling pot is on, and I think I know who it is for.",
                 About = "Four orchards, one press and a husband who thought cider was a hobby. It turned out to be a living.",
                 Past = "The first autumn after, the apples fell and nobody picked them. I picked them. It is not a choice if the apples are on the ground.",
@@ -141,10 +141,10 @@ public static partial class SpecialCatalog
             Service = SpecialService.Farrier,
             Noun = "farrier",
             Summary = "Sells pitchforks, mallets, hedge shears and walking canes and puts an edge back on a worn tool.",
-            Character = new SpecialCharacter("Tobias Pell", "Farrier", "Holds out a hand to shake and checks the grip.", DialogueTone.Friendly, Look(false, 3, 2, 3, 5, 6, beard: 1), new PlaceVoice
+            Character = new SpecialCharacter("Amos Pell", "Farrier", "Holds out a hand to shake and checks the grip.", DialogueTone.Friendly, Look(false, 3, 2, 3, 5, 6, beard: 1), new PlaceVoice
             {
-                First = "Mind the horse. There is no horse. Old habit. Tobias Pell. Pitchforks, shears, a good stick if you need one.",
-                Back = "{player}. You walk like a man who needs a better stick. Come in.",
+                First = "Mind the horse. There is no horse. Old habit. Amos Pell. Pitchforks, shears, a good stick if you need one.",
+                Back = "{player}. You walk like someone who needs a better stick. Come in.",
                 About = "I shod horses until there were none left, then I mended the tools of the people who fed them.",
                 Past = "The first spring someone brought me a rake and a fork and asked if I could make them sharper. I did. They did not come back, but the fork did, on the shoulder of a stranger.",
                 Work = "Pitchforks with a long reach, mallets that stagger, hedge shears that cut deep and break easily, and a cane for the quiet ones. A whetstone and a bit of timber will put an edge back on what you carry, twice a day.",

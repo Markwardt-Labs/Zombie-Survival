@@ -47,7 +47,7 @@ internal static partial class DialogueModules
             (Req.Night, "A spoon of honey at night does more for a bad mood than any speech.")]);
         AddLoreNode(b, "lore.boots", "A cobbler will resole a pair for a bit of cloth and sell you leather by the piece. Good boots keep your feet quiet and your stride long. A leather apron is stiff, but it turns a bite on the body.", [
             (Req.Has("leatherapron"), "That apron looks good on you. Oil it every few weeks and it will outlast the rest of us."),
-            (Req.Trade(SurvivorTrade.Mechanic), "Boots first, armor second. A man with bad feet is a man who cannot run.")]);
+            (Req.Trade(SurvivorTrade.Mechanic), "Boots first, armor second. A person with bad feet is a person who cannot run.")]);
         AddLoreNode(b, "lore.oats", "A mill keeps going when the grid does not. Oat cakes keep for weeks and porridge makes a bad morning better. A hot bowl once a day will put your legs back under you.", [
             (Req.Has("oatcake"), "An oat cake in each pocket and you are never hungry for long. They are dry, so keep some water close."),
             (Req.Night, "A bowl of porridge at night is the closest thing left to being tucked in.")]);
@@ -64,7 +64,7 @@ internal static partial class DialogueModules
             (Req.Night, "At night the shutters seem louder. They are not. You are only listening harder."),
             (Req.Hurt, "You are bleeding. Tie it off before the next noise, or the dead will smell it too.")]);
         AddLoreNode(b, "lore.floodlights", "Lamps on poles around the yard make the base a little safer. Night raids come in smaller against a lit, well defended base. A dark and poorly defended one draws a bigger crowd.", [
-            (Req.BaseSet, "If you have a generator, put the floodlights on it. The raids will notice, and so will the neighbours."),
+            (Req.BaseSet, "If you have a generator, put the floodlights on it. The raids will notice, and so will the neighbors."),
             (Req.Night, "Tonight, look at the yard from the road. You will see what I mean.")]);
         AddLoreNode(b, "lore.garrison", "After the beacon, a garrison gives the guards ranks. Every few raids held earns a rank, and each rank adds one to the defense. The top rank is Marshal. It is slow work and nobody can buy it.", [
             (Req.BaseSet, "A garrison needs a training yard and a roll with names on it. Start the roll."),
@@ -72,7 +72,7 @@ internal static partial class DialogueModules
         AddLoreNode(b, "lore.network", "A radio network of repeaters on the roofs lets the base be heard. After the beacon, traders and strangers come more often, and they stay longer if you have a stall at the gate. Be ready to trade.", [
             (Req.BaseSet, "Put the repeaters high and spread them out. One rooftop is a candle, five are a lighthouse."),
             (Req.TraderHere, "I heard your broadcast two districts over. That is the only reason I came.")]);
-        AddLoreNode(b, "lore.farmland", "After the beacon, the neighbouring lots can be turned over and fenced. A farm expansion brings in a good deal more beans and herbs with every harvest. It costs supplies, not courage, which is a nice change.", [
+        AddLoreNode(b, "lore.farmland", "After the beacon, the neighboring lots can be turned over and fenced. A farm expansion brings in a good deal more beans and herbs with every harvest. It costs supplies, not courage, which is a nice change.", [
             (Req.BaseSet, "Start with the lots on the sunny side. Rain will do the rest."),
             (Req.Trade(SurvivorTrade.Farmer), "I would give a year of my life for a fenced lot. Do it before the weeds do.")]);
         AddLoreNode(b, "lore.medbag", "A medic's bag keeps everything in its place, so bandages and medicine heal a little more. A shelf at the base does the same for the whole base. Neither will save a person who waits too long to use them.", [

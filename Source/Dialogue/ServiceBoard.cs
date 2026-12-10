@@ -16,7 +16,12 @@ public enum PanelKind
 /// <summary>Some items of one kind, as a cost or a gain of a row.</summary>
 /// <param name="Item">The item id.</param>
 /// <param name="Count">How many.</param>
-public sealed record ItemAmount(string Item, int Count);
+public sealed record ItemAmount(string Item, int Count)
+{
+    /// <summary>Returns the amount as text such as "2 Water Bottles".</summary>
+    public string Describe()
+        => new TradeStack(Item, Count).Describe();
+}
 
 /// <summary>One row of a panel: a choice of a node with what it costs, what it gives and whether it can be taken now.</summary>
 public sealed record ServiceEntry

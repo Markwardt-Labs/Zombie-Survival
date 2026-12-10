@@ -111,6 +111,12 @@ public partial class GameWorld
         Vector2 position = Local.Position;
         ZoneInfo zone = City.Zones[Local.Zone];
         Interaction? found = FindInteractionAt(zone, position, out bool isDoor);
+        if (Haul.HeldBy(Local.PeerId) is { } cart)
+        {
+            nearbyDoor = isDoor ? found : GateDoorInReach(zone, position);
+            return PushInteraction(zone, position, cart, found);
+        }
+
         if (isDoor)
         {
             return found;
@@ -242,6 +248,8 @@ public partial class GameWorld
         Offer(RouteInteraction(zone, position), InteractionImportance.Route);
         Offer(TradeSystemsInteraction(zone, position), InteractionImportance.TradeSystem);
         Offer(TrapInteraction(zone, position), InteractionImportance.Trap);
+        Offer(CartInteraction(zone, position), InteractionImportance.Haul);
+        Offer(PileInteraction(zone, position), InteractionImportance.Haul);
         Offer(SpillInteraction(zone, position), InteractionImportance.Spill);
         Offer(PetStrayInteraction(zone, position), InteractionImportance.Pet);
         int index = InteractionPriority.Pick(candidates);
@@ -289,11 +297,11 @@ public partial class GameWorld
     private Interaction ManorInteraction(ManorSpecial special, ActionAnchor anchor)
         => special switch
         {
-            ManorSpecial.Stash => new Interaction { Prompt = "E  Open stash", Primary = Hud.OpenStash, Icon = ActionIcons.ForSpecial(special), Anchor = anchor },
+            ManorSpecial.Stash => new Interaction { Prompt = "E  Open storage", Primary = Hud.OpenStash, Icon = ActionIcons.ForSpecial(special), Anchor = anchor },
             ManorSpecial.Ledger => new Interaction { Prompt = "E  Plan upgrades", Primary = Hud.OpenLedger, Icon = ActionIcons.ForSpecial(special), Anchor = anchor },
             ManorSpecial.Bed => new Interaction { Prompt = "E  Rest and save", Primary = Rest, Icon = ActionIcons.ForSpecial(special), Anchor = anchor },
             ManorSpecial.Workbench => new Interaction { Prompt = "E  Repair weapon (2 scrap)", Primary = RepairWeapon, Icon = ActionIcons.ForSpecial(special), Anchor = anchor },
-            _ => new Interaction { Prompt = "E  Eat a meal (1 beans from stash)", Primary = EatMeal, Icon = ActionIcons.ForSpecial(ManorSpecial.Kitchen), Anchor = anchor },
+            _ => new Interaction { Prompt = "E  Eat a meal (1 can of beans from storage)", Primary = EatMeal, Icon = ActionIcons.ForSpecial(ManorSpecial.Kitchen), Anchor = anchor },
         };
 
     private void RepairGate()

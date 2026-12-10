@@ -41,7 +41,7 @@ public static partial class PropCatalog
             Back("meat_hooks", "Meat Hooks", 56, 34, 0, [RoomType.Kitchen, RoomType.Shop, RoomType.Storage], blocks: false, wallHeight: 56),
             Back("fire_hose_cabinet", "Fire Hose", 22, 30, 0, [RoomType.Hall, RoomType.Lobby, RoomType.Storage, RoomType.Workshop, RoomType.Garage, RoomType.Classroom, RoomType.Office, RoomType.Medical, RoomType.Shop], blocks: false, wallHeight: 44),
             Back("wall_blood_spray", "Blood Spray", 34, 28, 0, anyRoom, blocks: false, wallHeight: 46),
-            Back("wall_mold", "Mould", 36, 30, 0, [RoomType.Bathroom, RoomType.Storage, RoomType.Laundry, RoomType.Cell, RoomType.Kitchen, RoomType.Garage, RoomType.Hall, RoomType.Bedroom], blocks: false, wallHeight: 30),
+            Back("wall_mold", "Mold", 36, 30, 0, [RoomType.Bathroom, RoomType.Storage, RoomType.Laundry, RoomType.Cell, RoomType.Kitchen, RoomType.Garage, RoomType.Hall, RoomType.Bedroom], blocks: false, wallHeight: 30),
             Back("wall_bullet_holes", "Bullet Holes", 28, 24, 0, [RoomType.Lobby, RoomType.Hall, RoomType.Office, RoomType.Shop, RoomType.Bar, RoomType.Cell, RoomType.Storage, RoomType.Vault], blocks: false, wallHeight: 52),
             Back("wall_pennants", "Pennants", 60, 16, 0, [RoomType.Bar, RoomType.Classroom, RoomType.Hall, RoomType.Bedroom, RoomType.Dining, RoomType.Shop, RoomType.Living, RoomType.Lobby, RoomType.Library], blocks: false, wallHeight: 70),
             Back("wall_graffiti_tag", "Graffiti", 44, 30, 0, [RoomType.Hall, RoomType.Garage, RoomType.Storage, RoomType.Workshop, RoomType.Cell, RoomType.Bar, RoomType.Laundry], blocks: false, wallHeight: 40),

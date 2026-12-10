@@ -107,6 +107,14 @@ public abstract class EncounterBase : IEncounter
     protected static string NameOf(string item)
         => ItemCatalog.Get(item).Name.ToLowerInvariant();
 
+    /// <summary>The name of an item as it is offered: a bandage, an energy bar, some canned beans.</summary>
+    protected static string Some(string item)
+        => SocialVisualRules.AskedFor(NameOf(item));
+
+    /// <summary>A number of an item with its name: 2 bandages, 3 canned beans.</summary>
+    protected static string Amount(string item, int count)
+        => $"{count} {SocialVisualRules.Counted(NameOf(item), count)}";
+
     /// <summary>Starts a host timer that barks when it ends, once a player is near and none runs.</summary>
     protected static void ScheduleBark(IEncounterHost host, EncounterPlan plan, EncounterState state, string point, float radius, float seconds)
     {

@@ -262,9 +262,11 @@ public static class BaseLayoutPlan
         bool decor = info.Stand == BaseStand.Wall && project.StartsWith("decor:", StringComparison.Ordinal);
         foreach (bool clear in decor ? new[] { true, false } : [readout])
         {
-            foreach (float gap in new[] { roomGap, tightGap })
+            // The fence line is tried slot by slot, which leaves odd lengths between the pieces: a piece with no slot left is fitted into one of those, last of all so nothing else moves.
+            bool alongFence = space.Kind == BaseSpaceKind.Yard && site.Area == BaseArea.Fence;
+            foreach ((float gap, bool fine) in alongFence ? new[] { (roomGap, false), (tightGap, false), (tightGap, true) } : [(roomGap, false), (tightGap, false)])
             {
-                foreach ((Vector2 foot, float sortY) in Candidates(space, site, info, copy, start))
+                foreach ((Vector2 foot, float sortY) in Candidates(space, site, info, copy, start, fine))
                 {
                     bool ridge = space.Ridge.Count > 0 && space.Kind == BaseSpaceKind.Yard && site.Area == BaseArea.Roofline;
                     if (clear && WallCovered(space, mine, foot, info))
@@ -353,7 +355,7 @@ public static class BaseLayoutPlan
         return !space.Blockers.Any(b => b.Intersects(grown)) && !mine.Any(b => b.Intersects(grown));
     }
 
-    private static IEnumerable<(Vector2 Foot, float SortY)> Candidates(BaseSpace space, BaseSite site, BasePropInfo info, int copy, float start)
+    private static IEnumerable<(Vector2 Foot, float SortY)> Candidates(BaseSpace space, BaseSite site, BasePropInfo info, int copy, float start, bool fine = false)
     {
         Rect2 floor = space.Floor;
         if (info.Stand == BaseStand.Wall)
@@ -382,12 +384,13 @@ public static class BaseLayoutPlan
         if (space.Kind == BaseSpaceKind.Yard && site.Area == BaseArea.Fence)
         {
             float y = space.FenceY + 3f;
-            float step = info.Width + 2f;
-            int slots = (int)((floor.Size.X - 20f) / step);
+            float step = fine ? 4f : info.Width + 2f;
+            float first = fine ? info.Width / 2f : 10f + (step / 2f);
+            int slots = (int)((fine ? floor.Size.X - info.Width : floor.Size.X - 20f) / step);
             int offset = (int)(start * slots);
             for (int i = 0; i < slots; i++)
             {
-                float x = floor.Position.X + 10f + (((i + offset) % slots) * step) + (step / 2f);
+                float x = floor.Position.X + first + (((i + offset) % slots) * step);
                 if (Math.Abs(x - space.GateX) > 70f)
                 {
                     yield return (new Vector2(x, y), y);

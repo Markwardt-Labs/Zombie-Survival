@@ -95,6 +95,15 @@ public sealed partial class DogActor
             return;
         }
 
+        if (world.FireEscape(Zone, Position) is { } way)
+        {
+            Sniffing = false;
+            Slide((way - Position).LimitLength(140f * dt));
+            faceRight = way.X > Position.X;
+            SetClip(DogClip.Walk);
+            return;
+        }
+
         if (clip is DogClip.Bark or DogClip.Bite && clipLeft > 0f)
         {
             return;
@@ -213,6 +222,38 @@ public sealed partial class DogActor
         }
 
         Follow(owner!, dt);
+    }
+
+    /// <summary>Snaps at something that is not a zombie when the teeth are ready; returns whether the dog bit (host).</summary>
+    public bool TrySnap(float x)
+    {
+        if (biteCooldown > 0f || Down || Hungry || Eating)
+        {
+            return false;
+        }
+
+        biteCooldown = DogRules.BiteCooldown;
+        Face(x - Position.X);
+        SetClip(DogClip.Bite);
+        clipLeft = 0.35f;
+        return true;
+    }
+
+    /// <summary>Barks a warning toward something that is not a zombie when the dog may bark; returns whether it did (host).</summary>
+    public bool TryWarn(float x)
+    {
+        if (!DogRules.MayBark(barkCooldown, Hungry, Down, fleeing))
+        {
+            return false;
+        }
+
+        barkCooldown = DogRules.BarkCooldown;
+        alertLeft = DogRules.AlertSeconds;
+        alertSide = x >= Position.X ? 1 : -1;
+        faceRight = alertSide > 0;
+        SetClip(DogClip.Bark);
+        clipLeft = 0.55f;
+        return true;
     }
 
     private void BeginCommand(PlayerActor? owner)
@@ -557,21 +598,21 @@ public sealed partial class DogActor
     private void Slide(Vector2 step)
     {
         Vector2 target2 = Position + step;
-        if (world.CanMove(Zone, Position, target2, false))
+        if (world.CanWalkLiving(Zone, Position, target2, false))
         {
             Position = target2;
             return;
         }
 
         Vector2 xOnly = new(Position.X + step.X, Position.Y);
-        if (step.X != 0f && world.CanMove(Zone, Position, xOnly, false))
+        if (step.X != 0f && world.CanWalkLiving(Zone, Position, xOnly, false))
         {
             Position = xOnly;
             return;
         }
 
         Vector2 yOnly = new(Position.X, Position.Y + step.Y);
-        if (step.Y != 0f && world.CanMove(Zone, Position, yOnly, false))
+        if (step.Y != 0f && world.CanWalkLiving(Zone, Position, yOnly, false))
         {
             Position = yOnly;
         }

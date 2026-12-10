@@ -111,6 +111,17 @@ public sealed class NpcBody : NpcState, IZombieQuarry
             return;
         }
 
+        if (world.FireEscape(Zone, Position) is { } way)
+        {
+            // Out of the fire comes before anything else; the walk home follows.
+            Engaged = true;
+            attackLeft = 0f;
+            strikeIn = -1f;
+            hurtTimer = 0f;
+            StepToward(way, SurvivorDefenseRules.FleeSpeed, dt);
+            return;
+        }
+
         if (strikeIn >= 0f)
         {
             strikeIn -= dt;
@@ -204,13 +215,32 @@ public sealed class NpcBody : NpcState, IZombieQuarry
         Clip = AnimClip.Hurt;
         Serial++;
         Slide(new Vector2(directionX * 4f, 0f));
-        if (Health > 0f)
+        return Health <= 0f && Fall();
+    }
+
+    /// <summary>Takes a bite of fire, which does not stagger them so they can get out. Returns true when it killed the person.</summary>
+    public bool Scorch(float damage)
+    {
+        if (Dead || Down || invulnerable > 0f)
         {
             return false;
         }
 
+        Health -= Math.Max(1f, damage * Spec.Profile.DamageTaken);
+        HealthFraction = Math.Max(0f, Health / Spec.Profile.MaxHealth);
+        calmSeconds = 0f;
+        Engaged = true;
+        Serial++;
+        return Health <= 0f && Fall();
+    }
+
+    // Out of health: one who cannot die goes down for a while, anyone else dies, which is what true means.
+    private bool Fall()
+    {
         Health = 0f;
         HealthFraction = 0f;
+        attackLeft = 0f;
+        strikeIn = -1f;
         if (Spec.Downs)
         {
             Down = true;

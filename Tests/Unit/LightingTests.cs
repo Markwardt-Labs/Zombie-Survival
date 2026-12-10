@@ -26,6 +26,22 @@ public class LightingTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void ARoomByDayOpensUpAndTheLawnCatchesTheMoon()
+    {
+        Brightness(DayCycle.InteriorAmbientAt(12f)).ShouldBeGreaterThan(Brightness(DayCycle.InteriorAmbientAt(23f)) * 5f);
+        GameHud.EdgeDarkness(true, 1f).ShouldBeLessThan(GameHud.EdgeDarkness(true, 0f) - 0.2f);
+        GameHud.EdgeDarkness(false, 1f).ShouldBe(GameHud.EdgeDarkness(false, 0f));
+
+        Color night = DayCycle.AmbientAt(23f);
+        float full = Brightness(DayCycle.OpenGroundAmbient(night, 23f, 1f));
+        float none = Brightness(DayCycle.OpenGroundAmbient(night, 23f, 0f));
+        none.ShouldBeGreaterThan(Brightness(night) * 1.2f);
+        full.ShouldBeGreaterThan(none);
+        full.ShouldBeLessThan(Brightness(DayCycle.AmbientAt(12f)) * 0.45f);
+        DayCycle.OpenGroundAmbient(DayCycle.AmbientAt(12f), 12f, 1f).ShouldBe(DayCycle.AmbientAt(12f));
+    }
+
+    [Test]
     public void EveryNightHourHasItsOwnMood()
     {
         Color dusk = DayCycle.AmbientAt(21f);

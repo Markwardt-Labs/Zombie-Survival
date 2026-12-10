@@ -12,6 +12,9 @@ public interface INpcWorld
     /// <summary>Returns whether a step from a place to another in a zone is allowed.</summary>
     bool CanMove(int zone, Vector2 from, Vector2 to);
 
+    /// <summary>Returns where a person standing in burning fuel jumps to, or null when they are not in it.</summary>
+    Vector2? FireEscape(int zone, Vector2 position);
+
     /// <summary>Resolves the blow of a person who just swung.</summary>
     void Strike(NpcBody body);
 

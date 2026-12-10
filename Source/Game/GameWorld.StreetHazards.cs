@@ -19,8 +19,6 @@ public sealed partial class GameWorld
 
     private readonly Dictionary<int, double> glassHeard = [];
 
-    private StreetHazardPlan? hazardPlan;
-
     private int alarmBeat;
 
     private float burnClock;
@@ -30,7 +28,7 @@ public sealed partial class GameWorld
     private int hazardZone = -1;
 
     /// <summary>Gets the live cars, fuel leaks and broken glass of the city, the same on every machine.</summary>
-    public StreetHazardPlan HazardPlan => hazardPlan ??= StreetHazardPlanner.Plan(City);
+    public StreetHazardPlan HazardPlan => City.StreetHazards;
 
     /// <summary>Gets what has happened to them: alarms ringing or spent, fuel burning or burnt, cans drained.</summary>
     public StreetHazardState StreetHazards { get; } = new();
@@ -71,6 +69,7 @@ public sealed partial class GameWorld
                 wait = StreetHazardRules.AlarmPulse;
                 BroadcastSound(alarmBeat++ % 4 == 3 ? "carhorn" : "caralarm", car.Zone, car.Prop.Position);
                 LureZombies(car.Zone, car.Prop.Position, StreetHazardRules.AlarmRadius * WeatherRules.NoiseFactor(eventKind), car.Call, StreetHazardRules.AlarmPulse + 3f);
+                ScareFerals(car.Zone, car.Prop.Position, StreetHazardRules.AlarmRadius);
             }
 
             alarmCalls[id] = wait;
@@ -109,6 +108,7 @@ public sealed partial class GameWorld
         BroadcastFx(spill.Zone, spill.Position + new Vector2(0f, -8f), FxKind.Spark);
         BroadcastFx(spill.Zone, spill.Position, FxKind.Dust);
         LureZombies(spill.Zone, spill.Position, StreetHazardRules.IgniteRadius * WeatherRules.NoiseFactor(eventKind), spill.Position, 8f);
+        ScareFerals(spill.Zone, spill.Position, StreetHazardRules.IgniteRadius);
         foreach (LiveCar car in HazardPlan.Cars.Where(c => c.Zone == spill.Zone && c.Box.Grow(70f).Intersects(StreetHazardRules.SpillBox(spill.Position, spill.Radius))))
         {
             TripCar(car);
@@ -162,6 +162,7 @@ public sealed partial class GameWorld
                 }
             }
 
+            BurnFerals(spill.Zone, p => StreetHazardRules.InSpill(spill.Position, spill.Radius, p, 5f), StreetHazardRules.BurnZombieDamage, igniters.GetValueOrDefault(spill.Id, -1));
             foreach (ZombieActor zombie in ZombiesInZone(spill.Zone).ToList())
             {
                 if (zombie.State is not (ZombieState.Dead or ZombieState.Dormant or ZombieState.Rising) && StreetHazardRules.InSpill(spill.Position, spill.Radius, zombie.Position, 5f)
@@ -170,6 +171,8 @@ public sealed partial class GameWorld
                     OnZombieKilled(zombie);
                 }
             }
+
+            ScorchLiving(spill);
         }
     }
 

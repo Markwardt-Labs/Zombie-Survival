@@ -42,6 +42,9 @@ public sealed partial class CityMap
     /// <summary>Gets the seed the city was built from.</summary>
     public int Seed { get; }
 
+    /// <summary>Gets the live cars, fuel leaks and broken glass of the streets. They are planned while the city is as it was generated, since a handcart or heap standing in a street later would move them on whichever machine planned after it came.</summary>
+    public StreetHazardPlan StreetHazards { get; private set; } = StreetHazardPlan.Empty;
+
     public List<ZoneInfo> Zones { get; } = [];
 
     /// <summary>The first door id given to a doorway.</summary>
@@ -102,6 +105,7 @@ public sealed partial class CityMap
     {
         CityMap map = new(seed);
         map.Build(progress);
+        map.StreetHazards = StreetHazardPlanner.Plan(map);
         return map;
     }
 

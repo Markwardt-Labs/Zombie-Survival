@@ -37,8 +37,9 @@ void fragment() {
         float blobs = fbm(uv * vec2(7.0 * 1.78, 7.0));
         float drips = fbm(vec2(uv.x * 22.0, uv.y * 1.5 + 3.0));
         float pulse = 1.0 + 0.04 * sin(TIME * 3.0) * amount;
-        float reach = pow(min(amount, 0.93), 1.2) * 0.125 * pulse;
-        float field = edge + 0.02 + (blobs - 0.5) * 0.4 + (drips - 0.5) * 0.12 * step(edge_x, edge_y + 0.5);
+        // The blood stays a frame round the picture: the middle, where the figures and prompts are, is never covered.
+        float reach = pow(min(amount, 0.93), 1.2) * 0.095 * pulse;
+        float field = edge + 0.02 + (blobs - 0.5) * 0.28 + (drips - 0.5) * 0.08 * step(edge_x, edge_y + 0.5);
         float blood = 1.0 - smoothstep(reach - 0.025, reach, field);
         float shade = fbm(uv * 30.0);
         vec3 dark = vec3(0.28, 0.0, 0.02);
@@ -47,10 +48,14 @@ void fragment() {
         float rim = smoothstep(reach - 0.06, reach, field) * blood;
         color = mix(color, dark * 0.7, rim * 0.5);
         float haze = (1.0 - smoothstep(0.0, reach + 0.08, edge)) * 0.08 * amount;
-        result = vec4(color, max(blood * 0.88, haze));
+        // Thick at the rim of the screen and thin where it reaches in, so what stands under a tongue of it still shows.
+        float cover = mix(0.88, 0.5, smoothstep(0.0, reach + 0.06, edge));
+        result = vec4(color, max(blood * cover, haze));
     }
 
-    float tint_alpha = 0.13 * tint;
+    // A flat red wash lifts the blacks and drowns the figures of a dark room, so it gathers toward the corners and leaves only a trace in the middle.
+    float from_middle = length((UV - vec2(0.5)) * vec2(1.25, 1.0));
+    float tint_alpha = (0.015 + 0.17 * smoothstep(0.22, 0.75, from_middle)) * tint;
     float alpha = result.a + tint_alpha * (1.0 - result.a);
     vec3 tint_color = vec3(0.75, 0.04, 0.06);
     vec3 color = alpha > 0.0 ? (result.rgb * result.a + tint_color * tint_alpha * (1.0 - result.a)) / alpha : vec3(0.0);

@@ -485,6 +485,13 @@ public partial class GameWorld
         StrikeHazards(zone, position, right, reach);
         if (hits < maxHits)
         {
+            int dogs = HostResolveFeralAttack(attacker, zone, position, right, damage, reach, knock, maxHits - hits);
+            hits += dogs;
+            xp += dogs * SkillRules.HitXp;
+        }
+
+        if (hits < maxHits)
+        {
             int hostile = HostResolveHostileAttack(attacker, zone, position, right, damage, reach, knock, maxHits - hits);
             hits += hostile;
             xp += hostile * SkillRules.HitXp;
@@ -560,7 +567,7 @@ public partial class GameWorld
         ItemDef? def = player.Bag.Equipped?.Def;
         float reach = (def?.Reach ?? Unarmed.Reach) + Campaign.ReachBonus;
         float facing = player.FacingRight ? 1f : -1f;
-        bool willHit = Zombies.Values.Any(z => z.Zone == player.Zone && z.Targetable && z.Visible && (z.Position.X - player.Position.X) * facing is > -10f && (z.Position.X - player.Position.X) * facing < reach + 8f && Math.Abs(z.Position.Y - player.Position.Y) < 18f) || HostileInReach(player.Zone, player.Position, facing, reach);
+        bool willHit = Zombies.Values.Any(z => z.Zone == player.Zone && z.Targetable && z.Visible && (z.Position.X - player.Position.X) * facing is > -10f && (z.Position.X - player.Position.X) * facing < reach + 8f && Math.Abs(z.Position.Y - player.Position.Y) < 18f) || HostileInReach(player.Zone, player.Position, facing, reach) || FeralInReach(player.Zone, player.Position, facing, reach);
         if (IsHost)
         {
             HostResolveAttack(player.PeerId, player.Zone, player.Position, player.FacingRight, item);
@@ -773,8 +780,8 @@ public partial class GameWorld
     {
         if (zone != Local.Zone)
         {
-            // The save is the host's, so it keeps the blood of floors it is not watching too.
-            if (IsHost && HitSprayRules.IsBlood(kind))
+            // Every machine keeps the blood of floors it is not watching too, or a joined player finds clean ground where the host sees a fight.
+            if (HitSprayRules.IsBlood(kind))
             {
                 HoldParent(zone).AddChild(BurstEffect.Landed(kind, new SeededRandom(FxSeed(zone, position, kind)), position, zone));
             }

@@ -4,7 +4,7 @@ Some things in the street punish carelessness and reward a plan: cars whose alar
 
 ## Placing
 
-`StreetHazardPlanner` works from the city and a random stream of its own per street, so nothing the city generates moves and old saves get the same hazards. Each street gets at least two live cars (parked vehicles, never wrecks), one fuel leak and two patches of glass, more on long streets, with an early car near the start. Leaks tend to lie beside a live car. Nothing is placed on a gate, an encounter, a blocked spot or behind a prop that would hide it. Buildings, roofs and tunnels have none.
+`StreetHazardPlanner` works from the city and a random stream of its own per street, so nothing the city generates moves and old saves get the same hazards. It runs as the last step of generating the city (`CityMap.StreetHazards`), before any handcart or heap stands in a street, so every machine and every load plans on the same ground. Each street gets at least two live cars (parked vehicles, never wrecks), one fuel leak and two patches of glass, more on long streets, with an early car near the start. Leaks tend to lie beside a live car. Nothing is placed on a gate, an encounter, a blocked spot or behind a prop that would hide it. Buildings, roofs and tunnels have none.
 
 ## Live cars
 
@@ -12,7 +12,7 @@ A red dash light blinks on an armed car (steady with reduced flashing). A swing 
 
 ## Fuel leaks
 
-A rainbow film on the road with a jerry can tipped in it. Gunfire (not a silent weapon), a molotov, firecracker or flare, or any open flame lying in it (fire patch, campfire) lights it. The flash is heard from 700 px and the fire burns for 14 seconds (rain, snow and hail shorten it), hurting players and zombies standing in it; wandering zombies shy from it like other fire. Kills count for whoever shot it. It burns once and leaves a scorch. E at the can drains one fuel from a leak that has not burnt.
+A rainbow film on the road with a jerry can tipped in it. Gunfire (not a silent weapon), a molotov, firecracker or flare, or any open flame lying in it (fire patch, campfire) lights it. The flash is heard from 700 px and the fire burns for 14 seconds (rain, snow and hail shorten it), hurting whoever stands in it: players, zombies, party members, hostile survivors, waiting survivors, the other people of the city and dogs, tame or wild. Everyone in it wears the flames of a burning figure. People, dogs and pets jump to the nearest clear ground and will not walk back in (a downed party member cannot move and is spared; pets take no damage; a blow can still throw a raider into the fire); wandering zombies shy from it like other fire. Kills of zombies and raiders count for whoever shot it. It burns once and leaves a scorch. E at the can drains one fuel from a leak that has not burnt.
 
 ## Broken glass
 

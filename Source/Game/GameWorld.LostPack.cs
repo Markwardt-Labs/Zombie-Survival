@@ -69,7 +69,7 @@ public partial class GameWorld
     private void RpcLostPack(int zone, Vector2 position, int kinds, int look)
     {
         int peer = Multiplayer.GetRemoteSenderId();
-        if (!IsHost || !built || !LostPackValid(kinds) || !Players.ContainsKey(peer))
+        if (!IsHost || !built || !LostPackValid(kinds) || !position.IsFinite() || !Players.ContainsKey(peer))
         {
             return;
         }

@@ -87,6 +87,11 @@ public sealed partial class GameWorld
             patch.Pulse = GadgetRules.PatchPulse;
             bool fire = patch.Kind == GadgetRules.ThrowMolotov;
             float radius = fire ? GadgetRules.FireRadius : GadgetRules.SmokeRadius;
+            if (fire)
+            {
+                BurnFerals(patch.Zone, p => p.DistanceTo(patch.Position) <= radius, GadgetRules.FireDamage, -1);
+            }
+
             foreach (ZombieActor zombie in ZombiesInZone(patch.Zone).ToList())
             {
                 if (zombie.State is ZombieState.Dead or ZombieState.Dormant or ZombieState.Rising || zombie.Position.DistanceTo(patch.Position) > radius)

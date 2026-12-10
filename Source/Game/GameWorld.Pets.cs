@@ -100,13 +100,16 @@ public partial class GameWorld
     private void UpdatePetDanger()
     {
         IReadOnlyList<ZombieActor> zombies = ZombiesInZone(Local.Zone);
+        List<FeralActor> ferals = LivingFerals(Local.Zone).Where(d => d.Threatening).ToList();
         bool Near(Vector2 at)
-            => zombies.Any(z => z.State is ZombieState.Chase or ZombieState.Attack && z.Position.DistanceTo(at) <= PetRules.DangerRadius);
+            => zombies.Any(z => z.State is ZombieState.Chase or ZombieState.Attack && z.Position.DistanceTo(at) <= PetRules.DangerRadius)
+                || ferals.Any(d => d.Position.DistanceTo(at) <= PetRules.DangerRadius);
 
-        PetLocalDanger = zombies.Count > 0 && Near(Local.Position);
+        bool any = zombies.Count > 0 || ferals.Count > 0;
+        PetLocalDanger = any && Near(Local.Position);
         foreach (PetOwnerState owner in petOwners.Values)
         {
-            owner.Danger = owner.Player.Zone == Local.Zone && zombies.Count > 0 && Near(owner.Player.Position);
+            owner.Danger = owner.Player.Zone == Local.Zone && any && Near(owner.Player.Position);
         }
     }
 

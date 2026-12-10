@@ -74,6 +74,8 @@ public partial class GameWorld
         return zone == City.Manor.YardZone || (info.IsRoom && City.Buildings[info.BuildingId].IsManor);
     }
 
+    private ulong nextManorAsk;
+
     private void CheckManorReached()
     {
         if (!Manor.Reached && InManorZone(Local.Zone))
@@ -82,8 +84,9 @@ public partial class GameWorld
             {
                 HostManorReached();
             }
-            else
+            else if (Time.GetTicksMsec() >= nextManorAsk)
             {
+                nextManorAsk = Time.GetTicksMsec() + 1000;
                 RpcId(1, nameof(RpcManorReached));
             }
         }
@@ -251,6 +254,7 @@ public partial class GameWorld
         Offer(CartInteraction(zone, position), InteractionImportance.Haul);
         Offer(PileInteraction(zone, position), InteractionImportance.Haul);
         Offer(StreetHazardInteraction(zone, position), InteractionImportance.Hazard);
+        Offer(FeralInteraction(zone, position), InteractionImportance.Hazard);
         Offer(SpillInteraction(zone, position), InteractionImportance.Spill);
         Offer(PetStrayInteraction(zone, position), InteractionImportance.Pet);
         int index = InteractionPriority.Pick(candidates);

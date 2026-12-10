@@ -39,6 +39,8 @@ public sealed partial class DogActor : Node2D
 
     private DownedSigns? signs;
 
+    private FigureFire? fire;
+
     public DogActor(GameWorld world, int id, DogBreed breed, string dogName, bool puppet, bool wild)
     {
         this.world = world;
@@ -106,6 +108,16 @@ public sealed partial class DogActor : Node2D
         SetClip(DogClip.Down);
     }
 
+    /// <summary>Takes a bite of fire (host only); a dog out of health lies hurt at its next thought.</summary>
+    public void Scorch(float damage)
+    {
+        if (!Down)
+        {
+            // Left well under zero when spent, so the healing of the next thought does not lift it back up before it falls.
+            Health = Health > damage ? Health - damage : -1f;
+        }
+    }
+
     /// <summary>Sees to the dog's wounds: whole again, and on its feet at once if it lay hurt.</summary>
     public void Treat()
     {
@@ -169,9 +181,31 @@ public sealed partial class DogActor : Node2D
             eatLeft -= dt;
         }
 
-        body.SelfModulate = FigureLift.At(GlobalPosition);
+        if (Wild)
+        {
+            StepOutOfFire(dt);
+        }
+
+        fire ??= new FigureFire(this);
+        fire.Show(dt, world.InBurningFuel(Zone, Position), 18f, faceRight);
+        body.SelfModulate = FigureLift.At(GlobalPosition) * (fire.Burning ? new Color(1.05f, 0.82f, 0.7f) : Colors.White);
         UpdateDowned(dt);
         Show(dt);
+    }
+
+    // A stray thinks nowhere, so every machine has it jump clear of burning fuel by itself.
+    private void StepOutOfFire(float dt)
+    {
+        if (world.FireEscape(Zone, Position) is { } way)
+        {
+            faceRight = way.X > Position.X;
+            Position = Position.MoveToward(way, 140f * dt);
+            SetClip(DogClip.Walk);
+        }
+        else if (clip == DogClip.Walk)
+        {
+            SetClip(DogClip.Sit);
+        }
     }
 
     // The pool under a hurt dog, spreading as it lies. The host counts the seconds; a puppet runs its own count between snapshots.

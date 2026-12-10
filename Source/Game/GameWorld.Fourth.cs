@@ -64,6 +64,7 @@ public partial class GameWorld
         int zone = player.Zone;
         List<ZombieActor> zombies = ZombieList(zone).Where(z => z.Targetable).ToList();
         List<HostileActor> hostiles = HostilesInZone(zone).Where(h => h.Alive && Hostiles.ContainsKey(h.Id)).ToList();
+        List<FeralActor> ferals = LivingFerals(zone).ToList();
         List<ShotTarget> targets = [];
         for (int i = 0; i < zombies.Count; i++)
         {
@@ -75,12 +76,26 @@ public partial class GameWorld
             targets.Add(new ShotTarget(zombies.Count + i, (hostiles[i].Position.X - player.Position.X) * facing, hostiles[i].Position.Y - player.Position.Y));
         }
 
+        for (int i = 0; i < ferals.Count; i++)
+        {
+            targets.Add(new ShotTarget(zombies.Count + hostiles.Count + i, (ferals[i].Position.X - player.Position.X) * facing, ferals[i].Position.Y - player.Position.Y));
+        }
+
         Vector2 from = player.Position + new Vector2(0f, -18f);
         Vector2 landing = player.Position + new Vector2(facing * spec.Range * 0.6f, 0f);
         List<ShotHit> hits = RangedRules.Resolve(spec.AsRanged(), spec.Range, 1f, targets, spawnRandom);
         List<(Vector2 Spot, FlyingHit Hit)> aimed = [];
         foreach (ShotHit hit in hits)
         {
+            if (hit.Id >= zombies.Count + hostiles.Count)
+            {
+                FeralActor dog = ferals[hit.Id - zombies.Count - hostiles.Count];
+                float bite = hit.Damage * spawnRandom.Range(0.9f, 1.1f) * SkillRules.RangedDamage(marksmanship);
+                aimed.Add((dog.Position + new Vector2(0f, -10f), new FlyingHit(dog.Dog.Id, false, bite, 0f) { Feral = true }));
+                landing = dog.Position + new Vector2(0f, -10f);
+                continue;
+            }
+
             bool hostile = hit.Id >= zombies.Count;
             Vector2 spot = (hostile ? hostiles[hit.Id - zombies.Count].Position : zombies[hit.Id].Position) + new Vector2(0f, -18f);
             float dealt = hit.Damage * spawnRandom.Range(0.9f, 1.1f) * SkillRules.RangedDamage(marksmanship);
@@ -163,6 +178,21 @@ public partial class GameWorld
         float facing = thrown.Facing;
         // The thrower may have left the game since; their weapon still lands.
         int attacker = Players.ContainsKey(thrown.Peer) ? thrown.Peer : -1;
+        if (hit.Feral)
+        {
+            if (!feralActors.TryGetValue(hit.TargetId, out FeralActor? dog) || !dog.Alive || dog.Zone != zone)
+            {
+                return;
+            }
+
+            thrown.Struck++;
+            thrown.Landing = dog.Position + new Vector2(0f, -10f);
+            BroadcastFx(zone, thrown.Landing, FxKind.Blood);
+            BroadcastSound("thunk", zone, dog.Position);
+            StrikeFeral(dog, hit.Damage, facing * 30f, attacker);
+            return;
+        }
+
         if (!hit.Hostile)
         {
             if (!Zombies.TryGetValue(hit.TargetId, out ZombieActor? zombie) || !zombie.Targetable || zombie.Zone != zone)
@@ -404,7 +434,10 @@ public partial class GameWorld
     private void RpcBleed(float rate, float seconds)
         => ApplyLocalBleed(Math.Clamp(rate, 0f, 6f), Math.Clamp(seconds, 0f, 30f));
 
-    private sealed record FlyingHit(int TargetId, bool Hostile, float Damage, float At);
+    private sealed record FlyingHit(int TargetId, bool Hostile, float Damage, float At)
+    {
+        public bool Feral { get; init; }
+    }
 
     private sealed class FlyingWeapon
     {

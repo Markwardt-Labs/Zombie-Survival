@@ -34,7 +34,8 @@ public partial class GameWorld
     private void LightArrival()
     {
         ZoneInfo zone = City.Zones[Local.Zone];
-        lighting.Update(0f, zone.IsRoom, true, InteriorBoost, zone.Kind == ZoneKind.Tunnel);
+        lighting.Update(0f, zone.IsRoom, true, InteriorBoost, zone.Kind == ZoneKind.Tunnel, zone.Kind == ZoneKind.Yard);
+        Hud.SetDaylight(zone.IsRoom ? lighting.Cycle.Daylight : 0f);
         EnsureView(Local.Zone).UpdateLighting(lighting);
         ShowWeatherIn(zone);
         skyOverlay?.Snap();
@@ -44,7 +45,8 @@ public partial class GameWorld
     private void UpdateLighting(float dt)
     {
         ZoneInfo zone = City.Zones[Local.Zone];
-        lighting.Update(dt, zone.IsRoom, lightingSnap, InteriorBoost, zone.Kind == ZoneKind.Tunnel);
+        lighting.Update(dt, zone.IsRoom, lightingSnap, InteriorBoost, zone.Kind == ZoneKind.Tunnel, zone.Kind == ZoneKind.Yard);
+        Hud.SetDaylight(zone.IsRoom ? lighting.Cycle.Daylight : 0f);
         lightingSnap = false;
         UpdateEcho(zone);
         lighting.MoonPhase = GroundSky.MoonPhaseOfDay(DebugMoonDay ?? DayNumber);

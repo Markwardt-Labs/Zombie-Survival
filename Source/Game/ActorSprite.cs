@@ -374,7 +374,7 @@ public sealed partial class ActorSprite : Node2D
             LayoutWounds();
         }
 
-        body.SelfModulate = (NightLift ? FigureLift.At(GlobalPosition + new Vector2(0f, -20f)) : Colors.White) * Tint;
+        body.SelfModulate = (NightLift ? FigureLift.At(GlobalPosition + new Vector2(0f, -20f)) : Colors.White) * Tint * (Alight ? fireTint : Colors.White);
         bool right = FacingRight != turned;
         body.FlipH = !right;
         Vector2 stand = FeetOfShown();

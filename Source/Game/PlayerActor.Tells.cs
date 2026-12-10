@@ -90,6 +90,7 @@ public sealed partial class PlayerActor
 
     private void UpdateTells()
     {
+        sprite.ShowAlight((float)GetProcessDeltaTime(), !Dead && !IsHiding && world.InBurningFuel(Zone, Position));
         FigureTell shown = ShownTells;
         if (IsLocal)
         {

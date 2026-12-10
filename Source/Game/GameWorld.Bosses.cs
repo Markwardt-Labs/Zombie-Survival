@@ -132,7 +132,7 @@ public partial class GameWorld
             return true;
         }
 
-        if (HazardPlan.Spills.Any(s => s.Zone == zone && StreetHazards.Burning.ContainsKey(s.Id) && StreetHazardRules.InSpill(s.Position, s.Radius, position, 5f)))
+        if (InBurningFuel(zone, position))
         {
             return true;
         }

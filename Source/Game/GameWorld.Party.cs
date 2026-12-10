@@ -325,6 +325,11 @@ public partial class GameWorld
             }
         }
 
+        if (hits < maxHits)
+        {
+            hits += HostResolveFeralAttack(-1, actor.Zone, actor.Position, actor.FacingRight, PartyRules.Damage(spawnRandom.Float()), PartyRules.Reach, 40f, maxHits - hits);
+        }
+
         if (hits > 0)
         {
             BroadcastSound("hit", actor.Zone, actor.Position);

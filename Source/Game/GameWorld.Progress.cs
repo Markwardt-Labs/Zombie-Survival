@@ -62,7 +62,7 @@ public partial class GameWorld
     {
         float hour = lighting.Cycle.Hour;
         bool night = hour >= 20.3f || hour < 6f;
-        return new HintContext(PlayedSeconds / 60.0, night, Local.Bag.Slots.Any(s => s != null && s.Def.IsWeapon), Campaign.Stats) { Weather = eventKind, Raid = HeardRaid, HasMet = Discoveries.HasSeen, SawHaul = Discoveries.Has(DiscoveryFlag.Haul), SawLiveCar = Discoveries.Has(DiscoveryFlag.LiveCar), SawFuelSpill = Discoveries.Has(DiscoveryFlag.FuelSpill), SawGlass = Discoveries.Has(DiscoveryFlag.BrokenGlass) };
+        return new HintContext(PlayedSeconds / 60.0, night, Local.Bag.Slots.Any(s => s != null && s.Def.IsWeapon), Campaign.Stats) { Weather = eventKind, Raid = HeardRaid, HasMet = Discoveries.HasSeen, SawHaul = Discoveries.Has(DiscoveryFlag.Haul), SawLiveCar = Discoveries.Has(DiscoveryFlag.LiveCar), SawFuelSpill = Discoveries.Has(DiscoveryFlag.FuelSpill), SawGlass = Discoveries.Has(DiscoveryFlag.BrokenGlass), SawFerals = Discoveries.Has(DiscoveryFlag.FeralDogs) };
     }
 
     /// <summary>Returns the hints shown so far, in plan order.</summary>

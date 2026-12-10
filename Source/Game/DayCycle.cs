@@ -9,7 +9,7 @@ public sealed class DayCycle
     /// <summary>Gets the hour a new game starts at.</summary>
     public static readonly float StartHour = 8f;
 
-    private static readonly Color interiorDay = new(0.17f, 0.16f, 0.21f);
+    private static readonly Color interiorDay = new(0.38f, 0.36f, 0.38f);
 
     private static readonly Color interiorNight = new(0.05f, 0.05f, 0.075f);
 
@@ -91,9 +91,13 @@ public sealed class DayCycle
     /// <summary>The ambient color of the open street under the large moon of a bright moon night: a silver blue well above an ordinary night.</summary>
     public static readonly Color BrightMoonAmbient = new(0.5f, 0.6f, 0.86f);
 
-    /// <summary>Returns the ambient color inside buildings at an hour, before any window or lamp adds light: dim by day and almost black at night.</summary>
+    /// <summary>Returns the ambient color inside buildings at an hour, before any window or lamp adds light: a shaded gray by day and almost black at night.</summary>
     public static Color InteriorAmbientAt(float hour)
         => interiorNight.Lerp(interiorDay, DaylightAt(hour));
+
+    /// <summary>Returns the light on open ground that nothing overshadows, such as the manor lawn: the ambient with a share of moonlight added at night, more under a fuller moon and less under heavy cloud.</summary>
+    public static Color OpenGroundAmbient(Color ambient, float hour, float moonlight, float gloom = 0f)
+        => ambient.Lerp(BrightMoonAmbient, (0.14f + (0.16f * moonlight)) * MoonWeight(hour) * Math.Clamp(1f - (gloom * 2f), 0f, 1f));
 
     /// <summary>Returns how bright the moon is for a phase of <see cref="GroundSky.MoonPhaseOfDay"/> (0 full, 4 new), from 0 to 1.</summary>
     public static float MoonlightOfPhase(int phase)

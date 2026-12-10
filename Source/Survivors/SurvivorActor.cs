@@ -127,6 +127,7 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
         float dt = (float)delta;
         sprite.Step(dt);
         sprite.SetWounds(Health / SurvivorDefenseRules.MaxHealth, Encounter.Id);
+        sprite.ShowAlight(dt, !Dead && world.InBurningFuel(Zone, Position));
         ZIndex = world.ActorLayer(Zone, Position);
         if (Dead)
         {
@@ -222,6 +223,14 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
             return;
         }
 
+        if (world.FireEscape(Zone, Position) is { } way)
+        {
+            Slide((way - Position).LimitLength(SurvivorDefenseRules.FleeSpeed * dt));
+            Face(way.X - Position.X);
+            sprite.Play(AnimClip.Walk);
+            return;
+        }
+
         if (hurtTimer > 0f)
         {
             hurtTimer -= dt;
@@ -278,6 +287,24 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
         calmSeconds = 0f;
         sprite.Play(AnimClip.Hurt, true);
         Slide(new Vector2(directionX * 4f, 0f));
+        FallIfSpent();
+    }
+
+    /// <summary>Takes a bite of fire, which does not stagger them so they can get out. It reaches them whether or not a player has seen them.</summary>
+    public void Scorch(float damage)
+    {
+        if (Dead || Down || invulnerable > 0f)
+        {
+            return;
+        }
+
+        Health -= SurvivorDefenseRules.Reduce(damage);
+        calmSeconds = 0f;
+        FallIfSpent();
+    }
+
+    private void FallIfSpent()
+    {
         switch (SurvivorDefenseRules.Fall(Health, Encounter.Specialist != null))
         {
             case SurvivorFall.Down:
@@ -530,21 +557,21 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
     private void Slide(Vector2 step)
     {
         Vector2 target = Position + step;
-        if (world.CanMove(Zone, Position, target, false))
+        if (world.CanWalkLiving(Zone, Position, target, false))
         {
             Position = target;
             return;
         }
 
         Vector2 xOnly = new(Position.X + step.X, Position.Y);
-        if (step.X != 0f && world.CanMove(Zone, Position, xOnly, false))
+        if (step.X != 0f && world.CanWalkLiving(Zone, Position, xOnly, false))
         {
             Position = xOnly;
             return;
         }
 
         Vector2 yOnly = new(Position.X, Position.Y + step.Y);
-        if (step.Y != 0f && world.CanMove(Zone, Position, yOnly, false))
+        if (step.Y != 0f && world.CanWalkLiving(Zone, Position, yOnly, false))
         {
             Position = yOnly;
         }

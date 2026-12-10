@@ -93,6 +93,9 @@ public sealed record SaveData
     /// <summary>Gets the car alarms that have run flat, the spilled fuel that has burned and the cans drained.</summary>
     public StreetHazardData StreetHazards { get; init; } = new();
 
+    /// <summary>Gets the wild dogs that were killed and the dens that were emptied. Saves without it load with every pack whole.</summary>
+    public FeralData Ferals { get; init; } = new();
+
     /// <summary>Gets when the supply plane flies again and a flare it has yet to answer.</summary>
     public SignalData Signal { get; init; } = new();
 

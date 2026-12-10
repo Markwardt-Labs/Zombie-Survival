@@ -73,6 +73,7 @@ public partial class GameWorld
         BroadcastSound("alarm", trap.Zone, trap.Position);
         BroadcastFx(trap.Zone, trap.Position, FxKind.AlarmLamp);
         LureZombies(trap.Zone, trap.Position, TrapRules.NoiseRadius, trap.Position, TrapRules.NoisePulse + 4f);
+        ScareFerals(trap.Zone, trap.Position, TrapRules.NoiseRadius);
     }
 
     private void TickTraps(float dt)

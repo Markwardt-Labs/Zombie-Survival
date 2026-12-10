@@ -87,13 +87,24 @@ public static class DogArt
         float walk = pose.Walk;
         Tail(c, p, 9, bodyY + 1, pose.Tail, walk >= 0f);
 
-        Legs(c, p, walk, lean, bodyY, true);
+        Legs(c, p, walk, lean, bodyY, true, pose.Run);
+        for (int x = 11; pose.Bristle > 0 && x <= 27; x += 2)
+        {
+            int tall = pose.Bristle + ((x / 2) % 2) - 1;
+            c.Rect(x, bodyY - tall + (x < 14 ? 1 : 0), 1, tall + 2, p.Dark);
+        }
+
         c.Ellipse(9, bodyY, 21, p.Stocky ? 12 : 10, p.Coat);
         c.Ellipse(11, bodyY, 17, 4, p.Light);
         c.Ellipse(11, bodyY + 4, 13, 6, p.Patch);
         c.Ellipse(12, bodyY + (p.Stocky ? 7 : 6), p.Stocky ? 21 : 19, 5, p.Belly);
         c.Rect(13, bodyY + 8, 14, 2, p.Dark);
-        Legs(c, p, walk, lean, bodyY, false);
+        for (int x = 18; pose.Gaunt && x <= 21; x += 3)
+        {
+            c.Line(x + 1, bodyY + 4, x, bodyY + 6, p.Coat.Darkened(0.22f), 1);
+        }
+
+        Legs(c, p, walk, lean, bodyY, false, pose.Run);
 
         int headX = 27 + lean;
         int headY = 6 + bob - up + (lean > 2 ? 3 : 0);
@@ -101,7 +112,7 @@ public static class DogArt
         Head(c, p, headX, headY, pose.Mouth, up > 0);
     }
 
-    private static void Legs(PixelCanvas c, DogPalette p, float walk, int lean, int bodyY, bool far)
+    private static void Legs(PixelCanvas c, DogPalette p, float walk, int lean, int bodyY, bool far, bool run)
     {
         int top = bodyY + 7;
         int bottom = 29;
@@ -122,6 +133,15 @@ public static class DogArt
 
         int rearLift = walk >= 0f && rearOffset > 1 ? 1 : 0;
         int frontLift = walk >= 0f && frontOffset > 1 ? 1 : 0;
+        if (run && walk >= 0f)
+        {
+            // A gallop throws both pairs apart and then gathers them under the body, clear of the ground.
+            float reach = MathF.Cos((phase + (far ? 0.08f : 0f)) * MathF.Tau);
+            rearOffset = (int)MathF.Round(reach * -5f);
+            frontOffset = (int)MathF.Round(reach * 5f);
+            rearLift = reach < -0.5f ? 3 : reach > 0.5f ? 1 : 0;
+            frontLift = reach < -0.5f ? 3 : reach > 0.5f ? 1 : 0;
+        }
         Leg(c, rear + rearOffset, top, bottom - rearLift, color, paw);
         Leg(c, front + frontOffset, top, bottom - frontLift, color, paw);
     }

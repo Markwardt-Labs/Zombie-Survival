@@ -362,6 +362,7 @@ public partial class GameWorld
             Roster = roster,
             Player = saved,
             Phase = (int)Phase,
+            HordeComing = hordeAnnounced,
             Hour = lighting.Cycle.Hour,
             Cleared = clearedBuildings.ToList(),
             ClearedRubble = clearedRubble.Order().ToList(),
@@ -427,6 +428,7 @@ public partial class GameWorld
 
         RpcId(peer, nameof(RpcSpills), JsonSerializer.Serialize(spills.ToData()));
         RpcId(peer, nameof(RpcStreetHazards), JsonSerializer.Serialize(StreetHazards.ToSync()));
+        HostSendFerals(peer);
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -502,6 +504,10 @@ public partial class GameWorld
         }
 
         RefreshManorVisuals();
+        if (welcome.HordeComing)
+        {
+            Hud.AnnounceHorde(true);
+        }
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

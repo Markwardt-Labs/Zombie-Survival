@@ -22,6 +22,9 @@ public sealed class WelcomeData
 
     public float Hour { get; init; }
 
+    /// <summary>Gets whether a horde has been warned of and is not over yet, so a joining player gets its note too.</summary>
+    public bool HordeComing { get; init; }
+
     public List<int> Cleared { get; init; } = [];
 
     public List<int> ClearedRubble { get; init; } = [];

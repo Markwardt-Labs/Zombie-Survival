@@ -83,4 +83,7 @@ public enum DiscoveryFlag
 
     /// <summary>A sweep of broken glass was seen.</summary>
     BrokenGlass,
+
+    /// <summary>A pack of wild dogs was seen.</summary>
+    FeralDogs,
 }

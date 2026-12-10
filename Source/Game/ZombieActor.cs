@@ -1379,6 +1379,23 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         }
     }
 
+    /// <summary>An idle zombie takes a swipe at something small that came too close, such as a wild dog; it has no player to hurt.</summary>
+    public void Swat(float x)
+    {
+        if (State != ZombieState.Wander)
+        {
+            return;
+        }
+
+        Face(x - Position.X);
+        pendingBash = -1;
+        spitting = false;
+        screaming = false;
+        strikingQuarry = false;
+        targetPeer = -1;
+        SetState(ZombieState.Attack);
+    }
+
     private void OnAttackHit()
     {
         if (IsPuppet || State != ZombieState.Attack)

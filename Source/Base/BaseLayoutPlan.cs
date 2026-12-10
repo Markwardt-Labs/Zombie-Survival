@@ -492,6 +492,31 @@ public static class BaseLayoutPlan
         return new BaseSpace(zone.Id, BaseSpaceKind.Room, inner, blockers ?? zone.Blockers, keep, wallTaken, []);
     }
 
+    /// <summary>Returns the blockers a zone was made with: those it has now, less the ones added while the game runs, with moved furniture back where it stood.</summary>
+    public static IReadOnlyList<Rect2> MadeBlockers(IEnumerable<Rect2> blockers, IEnumerable<Rect2> added, IEnumerable<(Rect2 From, Rect2 To)> moved)
+    {
+        List<Rect2> made = [.. blockers];
+        foreach (Rect2 body in added)
+        {
+            made.Remove(body);
+        }
+
+        foreach ((Rect2 from, Rect2 to) in moved)
+        {
+            if (to.Size != Vector2.Zero)
+            {
+                made.Remove(to);
+            }
+
+            if (from.Size != Vector2.Zero)
+            {
+                made.Add(from);
+            }
+        }
+
+        return made;
+    }
+
     /// <summary>Lays out the props of a base on a city: the rooms of the base building in order, and the yard of the manor or the roof of a building.</summary>
     public static BaseLayout ForCity(CityMap city, int baseBuilding, IEnumerable<string> projects, int seed, Func<ZoneInfo, IReadOnlyList<Rect2>?>? blockers = null, BaseDayLook day = BaseDayLook.None, int capacity = 0, IReadOnlyCollection<Specialist>? specialists = null)
     {

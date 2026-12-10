@@ -11,6 +11,28 @@ public class HaulTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void TheGroundTheBaseIsPlannedOnLeavesOutCartsHeapsAndShovedFurniture()
+    {
+        ZoneInfo yard = new() { Id = 0, Kind = ZoneKind.Yard, Width = 1000f, Height = 690f, Floor = new Rect2(0f, 0f, 1000f, 690f) };
+        Rect2 wall = new(10f, 20f, 40f, 10f);
+        Rect2 shelf = new(300f, 100f, 30f, 12f);
+        yard.Blockers.AddRange([wall, shelf]);
+        List<Rect2> made = [.. yard.Blockers];
+
+        HaulState haul = new();
+        haul.SetOut([(0, new Vector2(500f, 400f))], [(0, new Vector2(700f, 400f), SalvageKind.Lumber)]);
+        HaulBodies bodies = new();
+        bodies.Apply([yard], haul, _ => { });
+        Rect2 sandbags = new(100f, 300f, 50f, 10f);
+        Rect2 shoved = new(420f, 90f, 30f, 12f);
+        yard.Blockers.Remove(shelf);
+        yard.Blockers.AddRange([shoved, sandbags]);
+        bodies.In(0).Count().ShouldBe(2);
+
+        BaseLayoutPlan.MadeBlockers(yard.Blockers, bodies.In(0).Append(sandbags), [(shelf, shoved)]).ShouldBe(made, ignoreOrder: true);
+    }
+
+    [Test]
     public void OnlyOnePairOfHandsHoldsACartAtATime()
     {
         HaulState haul = Street();

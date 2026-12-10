@@ -259,23 +259,45 @@ internal static class ManorScenery
         canvas.Line(16, 64, 15, 68, iron);
         canvas.Line(26, 68, 32, 64, iron);
         canvas.Line(32, 64, 33, 68, iron);
-        // lantern
+        // lantern, dead since the power went: the panes smashed out, the cap knocked askew and the finial snapped off
+        Color hollow = ManorPalette.Hex(0x07080d);
+        Color glass = ManorPalette.Hex(0x7c8cb4);
         canvas.Rect(19, 31, 10, 3, iron);
         canvas.Rect(20, 28, 8, 3, ManorPalette.IronLight.Shadowed(0.1f));
-        canvas.Rect(21, 8, 6, 3, iron);
-        canvas.Rect(19, 10, 10, 3, iron);
-        canvas.Rect(22, 4, 4, 4, iron);
-        canvas.Rect(23, 2, 2, 3, ManorPalette.IronLight);
-        canvas.Rect(18, 13, 12, 16, ManorPalette.Hex(0x161a2a));
-        canvas.Rect(19, 14, 10, 14, ManorPalette.Hex(0x222b44));
-        canvas.Rect(20, 15, 3, 9, ManorPalette.Hex(0x32406a));
-        canvas.Rect(21, 16, 1, 5, ManorPalette.Hex(0x4a5a88));
-        canvas.Rect(23, 14, 2, 14, ManorPalette.Hex(0x161a2a));
+        canvas.Rect(18, 13, 12, 16, hollow);
+
+        // what is left of the panes: teeth of glass in the corners
+        canvas.Rect(19, 14, 4, 1, glass);
+        canvas.Rect(19, 15, 2, 2, glass);
+        canvas.Rect(19, 17, 1, 3, glass.Shadowed(0.2f));
+        canvas.Rect(28, 14, 1, 5, glass.Shadowed(0.3f));
+        canvas.Rect(27, 14, 1, 2, glass);
+        canvas.Rect(19, 26, 1, 2, glass.Shadowed(0.1f));
+        canvas.Rect(20, 27, 3, 1, glass);
+        canvas.Rect(26, 26, 3, 2, glass.Shadowed(0.2f));
+        canvas.Rect(27, 24, 1, 2, glass);
+
+        // the bare burner, bent over
+        canvas.Rect(23, 23, 2, 5, ManorPalette.IronDark);
+        canvas.Rect(24, 22, 2, 1, ManorPalette.Brass.Shadowed(0.35f));
         canvas.Rect(18, 13, 1, 16, iron);
         canvas.Rect(29, 13, 1, 16, ManorPalette.IronDark);
         canvas.Rect(18, 13, 12, 1, iron);
         canvas.Rect(18, 28, 12, 1, iron);
-        canvas.Rect(23, 13, 2, 16, iron.WithAlpha(0.6f));
+
+        // the cap hangs off one side
+        canvas.Line(17, 8, 29, 12, iron);
+        canvas.Line(17, 9, 29, 13, iron);
+        canvas.Line(18, 7, 27, 10, ManorPalette.IronLight.Shadowed(0.15f));
+        canvas.Rect(20, 7, 5, 2, iron);
+        canvas.Rect(21, 5, 2, 2, ManorPalette.IronDark);
+
+        // a pane still hanging by its lead, and its splinters at the foot
+        canvas.Line(30, 28, 31, 33, ManorPalette.IronDark);
+        canvas.Rect(30, 34, 2, 3, glass.Shadowed(0.15f));
+        canvas.Set(18, 99, glass);
+        canvas.Set(19, 99, glass.Highlighted(0.2f));
+        canvas.Set(27, 98, glass);
         return Finish(canvas);
     }
 

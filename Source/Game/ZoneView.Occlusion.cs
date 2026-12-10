@@ -176,6 +176,7 @@ public sealed partial class ZoneView
             ZombieActor { State: ZombieState.Dormant } => null,
             ZombieActor zombie => zombie.Alive ? OcclusionRules.Box(node.Position, figureWidth, figureHeight) : OcclusionRules.Box(node.Position, 28f, 10f),
             PetActor or DogActor => OcclusionRules.Box(node.Position, 18f, 14f),
+            FeralActor { Alive: true } => OcclusionRules.Box(node.Position, 30f, 22f),
             _ => null,
         };
 

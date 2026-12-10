@@ -26,7 +26,13 @@ public class NpcFightTests(Node testScene) : TestClass(testScene)
             => Allies;
 
         public bool CanMove(int zone, Vector2 from, Vector2 to)
-            => to.X > -1000f && to.X < 1000f;
+            => to.X > -1000f && to.X < 1000f && (to.Y >= FireDepth || from.Y < FireDepth);
+
+        /// <summary>Gets or sets how far down the burning ground reaches from the top, zero for none.</summary>
+        public float FireDepth { get; set; }
+
+        public Vector2? FireEscape(int zone, Vector2 position)
+            => position.Y < FireDepth ? new Vector2(position.X, FireDepth + 1f) : null;
 
         public void Strike(NpcBody body)
             => Strikes++;
@@ -49,6 +55,33 @@ public class NpcFightTests(Node testScene) : TestClass(testScene)
 
     private static List<TargetCandidate> Row(params (int Key, float Distance)[] humans)
         => humans.Select(h => new TargetCandidate(h.Key, h.Distance, false, 0)).ToList();
+
+    [Test]
+    public void APersonStepsOutOfBurningFuelBeforeAnythingElse()
+    {
+        FakeWorld world = new() { FireDepth = 20f };
+        NpcBody person = Person(world);
+        float whole = person.HealthFraction;
+
+        person.Scorch(6f).ShouldBeFalse();
+        Run(person, 2f);
+
+        person.HealthFraction.ShouldBeLessThan(whole);
+        person.Position.Y.ShouldBeGreaterThanOrEqualTo(world.FireDepth, "out of the fire and not walking back in");
+        person.Engaged.ShouldBeTrue();
+    }
+
+    [Test]
+    public void FireKillsAPersonAndOnlyDownsASpecialist()
+    {
+        NpcBody stranger = Person(new FakeWorld());
+        NpcBody specialist = Person(new FakeWorld(), NpcKind.Crew, downs: true);
+
+        stranger.Scorch(1000f).ShouldBeTrue();
+        stranger.Dead.ShouldBeTrue();
+        specialist.Scorch(1000f).ShouldBeFalse();
+        specialist.Down.ShouldBeTrue();
+    }
 
     [Test]
     public void ASurvivorIsWorthAboutWhatTheOldStrengthWas()

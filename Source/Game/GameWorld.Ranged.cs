@@ -193,6 +193,7 @@ public partial class GameWorld
         float range = spec.Range * ModRules.Range(mods) * SkillRules.RangeFactor(marksmanship);
         List<ZombieActor> zombies = ZombieList(zone).Where(z => z.Targetable).ToList();
         List<HostileActor> hostiles = HostilesInZone(zone).Where(h => h.Alive && Hostiles.ContainsKey(h.Id)).ToList();
+        List<FeralActor> ferals = LivingFerals(zone).ToList();
         List<ShotTarget> targets = [];
         for (int i = 0; i < zombies.Count; i++)
         {
@@ -202,6 +203,11 @@ public partial class GameWorld
         for (int i = 0; i < hostiles.Count; i++)
         {
             targets.Add(new ShotTarget(zombies.Count + i, (hostiles[i].Position.X - position.X) * facing, hostiles[i].Position.Y - position.Y));
+        }
+
+        for (int i = 0; i < ferals.Count; i++)
+        {
+            targets.Add(new ShotTarget(zombies.Count + hostiles.Count + i, (ferals[i].Position.X - position.X) * facing, ferals[i].Position.Y - position.Y));
         }
 
         float knock = ItemCatalog.Get(spec.Id).Knockback;
@@ -223,6 +229,13 @@ public partial class GameWorld
                 }
 
                 end = zombie.Position + new Vector2(0f, -22f);
+            }
+            else if (hit.Id >= zombies.Count + hostiles.Count)
+            {
+                FeralActor dog = ferals[hit.Id - zombies.Count - hostiles.Count];
+                BroadcastFx(zone, dog.Position + new Vector2(-facing * 4f, -10f), HitSprayRules.Shot(facing > 0f));
+                StrikeFeral(dog, dealt, facing * knock, attacker);
+                end = dog.Position + new Vector2(0f, -10f);
             }
             else
             {
@@ -273,6 +286,7 @@ public partial class GameWorld
         if (radius > 0f)
         {
             LureZombies(zone, position, radius, position, RangedRules.LureSeconds);
+            ScareFerals(zone, position, radius);
         }
 
         return hits.Count;

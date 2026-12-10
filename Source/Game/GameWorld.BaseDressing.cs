@@ -188,18 +188,10 @@ public partial class GameWorld
 
     // The blockers a zone was made with, without the ones added at run time, so the plan is the same on every machine at any moment.
     private IReadOnlyList<Rect2> StaticBlockers(ZoneInfo zone)
-    {
-        HashSet<Rect2> added = [];
-        foreach ((int owner, List<Rect2> rects) in worldBlocks.Values)
-        {
-            if (owner == zone.Id)
-            {
-                added.UnionWith(rects);
-            }
-        }
-
-        return [.. zone.Blockers.Where(b => !added.Contains(b))];
-    }
+        => BaseLayoutPlan.MadeBlockers(
+            zone.Blockers,
+            worldBlocks.Values.Where(w => w.Zone == zone.Id).SelectMany(w => w.Rects).Concat(haulBodies.In(zone.Id)),
+            propShifts.Where(s => s.Key.Zone == zone.Id).Select(s => (s.Value.OldRect, s.Value.NewRect)));
 
     private DressingData DressingToData()
         => new() { Rain = rainSeconds, StashPeak = stashPeak, KindDay = baseDayKindDay, Kind = (int)baseDayKind, LookDay = baseDayLookDay, Look = (int)baseDayLook };

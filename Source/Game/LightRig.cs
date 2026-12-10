@@ -75,8 +75,8 @@ public sealed partial class LightRig : Node2D
     /// <summary>Gets the ambient tint now applied to the world.</summary>
     public Color Ambient => modulate.Color;
 
-    /// <summary>Advances the clock and eases the ambient tint toward the outdoor or indoor value; a boost lifts the indoor value toward warm lamp light.</summary>
-    public void Update(float dt, bool indoors, bool snap, float interiorBoost = 0f, bool underground = false)
+    /// <summary>Advances the clock and eases the ambient tint toward the outdoor or indoor value; a boost lifts the indoor value toward warm lamp light and open ground catches the moon.</summary>
+    public void Update(float dt, bool indoors, bool snap, float interiorBoost = 0f, bool underground = false, bool openGround = false)
     {
         if (!DebugFreezeClock)
         {
@@ -94,6 +94,12 @@ public sealed partial class LightRig : Node2D
         if (!underground && !indoors && Moon > 0f)
         {
             target = target.Lerp(DayCycle.BrightMoonAmbient, Moon * DayCycle.MoonWeight(Cycle.Hour));
+        }
+
+        // No front or lamp stands over the manor lawn, so the moon is what shows it.
+        if (!underground && !indoors && openGround)
+        {
+            target = DayCycle.OpenGroundAmbient(target, Cycle.Hour, Cycle.Moonlight, weatherGloom);
         }
 
         modulate.Color = snap ? target : modulate.Color.Lerp(target, Math.Min(1f, dt * 5f));

@@ -137,6 +137,9 @@ public partial class GameWorld
         stats[PlayStat.GardenHarvests] = LivingCount("harvests");
         stats[PlayStat.SupplyCalls] = LivingCount("supplycalls");
         stats[PlayStat.Hauls] = LivingCount("hauls");
+        stats[PlayStat.PacksRouted] = LivingCount("packsrouted");
+        stats[PlayStat.FeralsFed] = LivingCount("feralsfed");
+        stats[PlayStat.DensSearched] = LivingCount("denssearched");
         int marks = 0;
         int mech = 0;
         foreach (PlayerActor player in Players.Values)

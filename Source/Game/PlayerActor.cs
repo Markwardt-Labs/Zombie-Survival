@@ -410,6 +410,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
             world.OnActorZoneChanged(this, zone);
         }
 
+        bool first = !hasTarget;
         targetPosition = position;
         hasTarget = true;
         sprite.Face(faceRight);
@@ -439,6 +440,12 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         }
 
         sprite.Play(clip);
+        // Someone already down when this machine first hears of them lies there; they do not fall again for a late joiner.
+        if (first && clip == AnimClip.Die)
+        {
+            sprite.Step(2f);
+        }
+
         if (starts)
         {
             ShowSwing();

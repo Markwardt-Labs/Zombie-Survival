@@ -320,4 +320,13 @@ public enum PlayStat
 
     /// <summary>Loads of salvage wheeled into the stores.</summary>
     Hauls,
+
+    /// <summary>Wild dog packs broken.</summary>
+    PacksRouted,
+
+    /// <summary>Times food was thrown to wild dogs.</summary>
+    FeralsFed,
+
+    /// <summary>Wild dog dens searched.</summary>
+    DensSearched,
 }

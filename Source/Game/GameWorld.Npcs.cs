@@ -30,7 +30,7 @@ public partial class GameWorld : INpcWorld
         => ZombieList(zone);
 
     bool INpcWorld.CanMove(int zone, Vector2 from, Vector2 to)
-        => CanMove(zone, from, to, false);
+        => CanWalkLiving(zone, from, to, false);
 
     void INpcWorld.Strike(NpcBody body)
         => NpcStrike(body);

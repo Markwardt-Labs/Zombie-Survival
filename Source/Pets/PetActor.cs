@@ -19,6 +19,8 @@ public sealed partial class PetActor : Node2D, ISightHideable
 
     private readonly PetFrames frames;
 
+    private FigureFire? fire;
+
     private PetState state = PetState.Idle;
 
     private float stateTime;
@@ -167,7 +169,9 @@ public sealed partial class PetActor : Node2D, ISightHideable
         Modulate = new Color(1f, 1f, 1f, fade);
         Visible = fade > 0.01f && !sightHidden;
         ZIndex = world.ActorLayer(Zone, Position);
-        body.SelfModulate = FigureLift.At(GlobalPosition);
+        fire ??= new FigureFire(this);
+        fire.Show(dt, state != PetState.Perch && Visible && world.InBurningFuel(Zone, Position), body.Texture?.GetHeight() ?? 12f, faceRight);
+        body.SelfModulate = FigureLift.At(GlobalPosition) * (fire.Burning ? new Color(1.05f, 0.82f, 0.7f) : Colors.White);
         label.Show(world.PetLabelId == Id && Visible);
     }
 
@@ -233,6 +237,17 @@ public sealed partial class PetActor : Node2D, ISightHideable
     private void Move(float dt)
     {
         PetOwnerState? owner = Walker;
+        if (state != PetState.Perch && world.FireEscape(Zone, Position) is { } way)
+        {
+            // A pet that finds itself in burning fuel darts out, asleep or not.
+            faceRight = way.X > Position.X;
+            Position = Position.MoveToward(way, 150f * dt);
+            goal = Position;
+            velocity = Vector2.Zero;
+            moving = true;
+            return;
+        }
+
         if (state == PetState.Perch && owner != null)
         {
             Position = owner.Player.Position + new Vector2(0f, 0.4f);

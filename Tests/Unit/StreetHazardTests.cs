@@ -26,6 +26,20 @@ public class StreetHazardTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void TheCityCarriesTheHazardsPlannedBeforeAnythingStandsInItsStreets()
+    {
+        // A joined machine gets the handcarts before it first looks at a hazard, so the plan may not wait for that look.
+        foreach (int seed in seeds)
+        {
+            CityMap city = TestCities.Get(seed);
+            StreetHazardPlan plan = StreetHazardPlanner.Plan(city);
+            city.StreetHazards.Cars.Select(c => c.Id).ShouldBe(plan.Cars.Select(c => c.Id));
+            city.StreetHazards.Spills.ShouldBe(plan.Spills);
+            city.StreetHazards.Glass.ShouldBe(plan.Glass);
+        }
+    }
+
+    [Test]
     public void HazardsStandWhereTheyCanBeSeenAndNeverAtTheStartOrADoor()
     {
         foreach (int seed in seeds)
@@ -82,6 +96,21 @@ public class StreetHazardTests(Node testScene) : TestClass(testScene)
         StreetHazardRules.Bumps(car, new Vector2(500f, 292f), new Vector2(500f, 282f)).ShouldBeTrue("up into its side");
         StreetHazardRules.Bumps(car, new Vector2(441f, 280f), new Vector2(455f, 280f)).ShouldBeFalse("along beside it");
         StreetHazardRules.Bumps(car, new Vector2(441f, 266f), new Vector2(430f, 266f)).ShouldBeFalse("away from it");
+    }
+
+    [Test]
+    public void EveryWayOutOfALeakEndsClearOfItShortestFirst()
+    {
+        Vector2 center = new(500f, 300f);
+        float radius = 40f;
+        foreach (Vector2 offset in new[] { Vector2.Zero, new Vector2(25f, 4f), new Vector2(-38f, 0f), new Vector2(0f, -11f) })
+        {
+            Vector2 from = center + offset;
+            Vector2[] ways = StreetHazardRules.WaysOut(center, radius, from, 10f);
+            ways.Length.ShouldBe(4);
+            ways.ShouldAllBe(w => !StreetHazardRules.InSpill(center, radius, w, 5f));
+            ways.Select(w => w.DistanceTo(from)).ShouldBeInOrder();
+        }
     }
 
     [Test]

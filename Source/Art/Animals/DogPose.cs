@@ -30,6 +30,15 @@ public readonly record struct DogPose
     /// <summary>Gets a pixel of breathing or bobbing.</summary>
     public int Bob { get; init; }
 
+    /// <summary>Gets whether the legs gallop, stretched out and gathered, instead of walking.</summary>
+    public bool Run { get; init; }
+
+    /// <summary>Gets how many pixels the hackles stand up along the back.</summary>
+    public int Bristle { get; init; }
+
+    /// <summary>Gets whether the ribs show.</summary>
+    public bool Gaunt { get; init; }
+
     public DogPose()
     {
     }

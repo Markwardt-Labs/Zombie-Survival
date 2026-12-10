@@ -5,6 +5,10 @@ public sealed class HaulBodies
 {
     private readonly Dictionary<(bool Pile, int Id), (int Zone, Rect2 Body)> placed = [];
 
+    /// <summary>Returns the ground a zone has under the carts and heaps standing in it now.</summary>
+    public IEnumerable<Rect2> In(int zone)
+        => placed.Values.Where(p => p.Zone == zone).Select(p => p.Body);
+
     /// <summary>Adds, moves and takes away blockers to match the carts and piles, and tells which zones changed.</summary>
     public void Apply(IReadOnlyList<ZoneInfo> zones, HaulState haul, Action<int> changed)
     {

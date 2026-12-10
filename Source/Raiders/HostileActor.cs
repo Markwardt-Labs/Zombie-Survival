@@ -153,6 +153,7 @@ public sealed partial class HostileActor : Node2D
         float dt = (float)delta;
         sprite.Step(dt);
         sprite.SetWounds(Health / MaxHealth, Id);
+        sprite.ShowAlight(dt, Alive && world.InBurningFuel(Zone, Position));
         ZIndex = world.ActorLayer(Zone, Position);
         if (IsPuppet)
         {
@@ -173,9 +174,25 @@ public sealed partial class HostileActor : Node2D
         attackTimer = Math.Max(0f, attackTimer - dt);
         thinkTimer -= dt;
         pathTimer -= dt;
+        if (Alive && world.FireEscape(Zone, Position) is { } way)
+        {
+            // Out of the fire comes before anything else, a swing or a flinch included.
+            if (State is HostileState.Attack or HostileState.Hurt)
+            {
+                pendingBash = -1;
+                SetState(HostileState.Chase);
+            }
+
+            Slide((way - Position).LimitLength(Math.Max(Speed, 100f) * dt));
+            Face(way.X - Position.X);
+            sprite.Play(AnimClip.Walk);
+            return;
+        }
+
         if (knock.LengthSquared() > 1f)
         {
-            Slide(knock * dt);
+            // A blow can throw them into a fire, which they would not walk into.
+            Slide(knock * dt, true);
             knock *= Math.Max(0f, 1f - (dt * 7f));
         }
 
@@ -277,6 +294,25 @@ public sealed partial class HostileActor : Node2D
         }
 
         return false;
+    }
+
+    /// <summary>Takes a bite of fire, which does not stagger them so they can get out; returns true if it killed the hostile.</summary>
+    public bool Scorch(float damage)
+    {
+        if (!Alive)
+        {
+            return false;
+        }
+
+        Health -= damage;
+        if (Health > 0f)
+        {
+            return false;
+        }
+
+        Health = 0f;
+        SetState(HostileState.Dead);
+        return true;
     }
 
     /// <summary>Makes the hostile go for a player.</summary>
@@ -651,24 +687,27 @@ public sealed partial class HostileActor : Node2D
         }
     }
 
-    private void Slide(Vector2 step)
+    private void Slide(Vector2 step, bool thrown = false)
     {
+        bool CanGo(Vector2 to)
+            => thrown ? world.CanMove(Zone, Position, to, true) : world.CanWalkLiving(Zone, Position, to, true);
+
         Vector2 target = Position + step;
-        if (world.CanMove(Zone, Position, target, true))
+        if (CanGo(target))
         {
             Position = target;
             return;
         }
 
         Vector2 xOnly = new(Position.X + step.X, Position.Y);
-        if (step.X != 0f && world.CanMove(Zone, Position, xOnly, true))
+        if (step.X != 0f && CanGo(xOnly))
         {
             Position = xOnly;
             return;
         }
 
         Vector2 yOnly = new(Position.X, Position.Y + step.Y);
-        if (step.Y != 0f && world.CanMove(Zone, Position, yOnly, true))
+        if (step.Y != 0f && CanGo(yOnly))
         {
             Position = yOnly;
         }

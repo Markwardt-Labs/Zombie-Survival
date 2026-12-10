@@ -18,7 +18,7 @@ public static class StreetHazardRules
     /// <summary>The seconds between two bites of burning fuel.</summary>
     public static readonly float BurnTick = 0.6f;
 
-    /// <summary>The damage burning fuel does to a player at each bite.</summary>
+    /// <summary>The damage burning fuel does to a player, or any other living person or dog, at each bite.</summary>
     public static readonly float BurnPlayerDamage = 6f;
 
     /// <summary>The damage burning fuel does to a zombie at each bite.</summary>
@@ -97,6 +97,25 @@ public static class StreetHazardRules
         float dx = (point.X - center.X) / (radius + margin);
         float dy = (point.Y - center.Y) / ((radius * SpillSquash) + margin);
         return (dx * dx) + (dy * dy) <= 1f;
+    }
+
+    /// <summary>Returns the ways out of a puddle from a spot in it, the shortest first: past its far or near edge, or past either end, each a little clear of it.</summary>
+    public static Vector2[] WaysOut(Vector2 center, float radius, Vector2 point, float clear)
+    {
+        float wide = radius + clear;
+        float deep = (radius * SpillSquash) + clear;
+        float dx = point.X - center.X;
+        float dy = point.Y - center.Y;
+        float halfDepth = deep * MathF.Sqrt(Math.Max(0f, 1f - (dx * dx / (wide * wide))));
+        float halfWidth = wide * MathF.Sqrt(Math.Max(0f, 1f - (dy * dy / (deep * deep))));
+        Vector2[] ways =
+        [
+            new(point.X, center.Y - halfDepth - 1f),
+            new(point.X, center.Y + halfDepth + 1f),
+            new(center.X - halfWidth - 1f, point.Y),
+            new(center.X + halfWidth + 1f, point.Y),
+        ];
+        return [.. ways.OrderBy(w => w.DistanceSquaredTo(point))];
     }
 
     /// <summary>Returns whether a foot stands on a patch of glass.</summary>

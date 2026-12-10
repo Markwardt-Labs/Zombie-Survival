@@ -36,6 +36,7 @@ public sealed class NpcLink(GameWorld world, Node2D owner, ActorSprite sprite, i
         sprite.StoopsWhenHurt = true;
         sprite.SetWounds(world.NpcHealthOf(key), key);
         NpcState? state = world.NpcStateOf(key);
+        sprite.ShowAlight(dt, state is { Dead: false } && world.InBurningFuel(state.Zone, state.Position));
         if (state == null)
         {
             if (world.Survivors.HasFallen(key))

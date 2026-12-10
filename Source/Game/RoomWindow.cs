@@ -26,6 +26,8 @@ public sealed partial class RoomWindow : Node2D
 
     private readonly PointLight2D light = new();
 
+    private readonly float reach;
+
     private readonly Polygon2D? shaft;
 
     private Color glass = Colors.Black;
@@ -57,6 +59,7 @@ public sealed partial class RoomWindow : Node2D
             _ => 100f,
         };
         light.Texture = LightTextures.Radial;
+        reach = radius;
         light.TextureScale = radius / 64f;
         light.Position = LightPosition();
         light.Energy = 0f;
@@ -113,6 +116,8 @@ public sealed partial class RoomWindow : Node2D
 
         light.Color = tint;
         light.Energy = info.Strength * cycle.OutsideLevel * 1.05f;
+        // Daylight reaches farther into the room than the glow of a night sky.
+        light.TextureScale = reach * (1f + (0.5f * cycle.Daylight)) / 64f;
 
         // A window with nothing to pour in is switched off, so it does not use up one of the few lights a surface can take.
         light.Visible = light.Energy > 0.01f;

@@ -63,6 +63,10 @@ public sealed partial class GameHud : InterfaceLayer
 
     private float baseDarkness = 0.45f;
 
+    private bool indoorEdges;
+
+    private float roomDaylight;
+
     private float conditionDark;
 
     private ShaderMaterial? bloodMaterial;
@@ -174,7 +178,27 @@ public sealed partial class GameHud : InterfaceLayer
     /// <summary>Sets whether the player is inside, which darkens the edges.</summary>
     public void SetIndoors(bool indoors)
     {
-        baseDarkness = indoors ? 0.8f : 0.45f;
+        indoorEdges = indoors;
+        ApplyEdges();
+    }
+
+    /// <summary>Sets how much daylight reaches the room the player is in, from 0 at night or outside to 1 at noon: the edges of a room open up by day.</summary>
+    public void SetDaylight(float daylight)
+    {
+        if (!Mathf.IsEqualApprox(daylight, roomDaylight))
+        {
+            roomDaylight = daylight;
+            ApplyEdges();
+        }
+    }
+
+    /// <summary>Returns how dark the screen edges are outside or inside with a share of daylight.</summary>
+    public static float EdgeDarkness(bool indoors, float daylight)
+        => indoors ? Mathf.Lerp(0.8f, 0.5f, Math.Clamp(daylight, 0f, 1f)) : 0.45f;
+
+    private void ApplyEdges()
+    {
+        baseDarkness = EdgeDarkness(indoorEdges, roomDaylight);
         vignetteMaterial?.SetShaderParameter("darkness", baseDarkness + conditionDark);
     }
 

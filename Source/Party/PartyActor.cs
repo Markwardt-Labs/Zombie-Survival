@@ -3,6 +3,8 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>A survivor travelling in a player's party. On the host it follows the leader, crosses gates after them and fights; on other machines it only follows snapshots.</summary>
 public sealed partial class PartyActor : Node2D, IZombieQuarry
 {
+    private static readonly float escapeSpeed = 130f;
+
     private readonly ActorSprite sprite = new();
 
     private readonly GameWorld world;
@@ -46,6 +48,8 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
     private ZombieActor? zombieTarget;
 
     private HostileActor? hostileTarget;
+
+    private FeralActor? feralTarget;
 
     public PartyActor(GameWorld world, SurvivorMember member, bool puppet)
     {
@@ -171,6 +175,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
 
         UpdateDowned(dt);
         UpdateCandle(dt);
+        sprite.ShowAlight(dt, !Dead && world.InBurningFuel(Zone, Position));
 
         bool braced = PartyRules.Braced(Holding, Down, Dead, sprite.Clip is AnimClip.Idle);
         if (braced != wasBraced)
@@ -257,6 +262,14 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         }
 
         Mend(dt);
+        if (world.FireEscape(Zone, Position) is { } way)
+        {
+            Slide((way - Position).LimitLength(escapeSpeed * dt));
+            Face(way.X - Position.X);
+            sprite.Play(AnimClip.Walk);
+            return;
+        }
+
         if (hurtTimer > 0f)
         {
             hurtTimer -= dt;
@@ -300,7 +313,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         strandedTimer = 0f;
         crossTimer = 0f;
         DropGoneTargets();
-        if (zombieTarget != null || hostileTarget != null)
+        if (zombieTarget != null || hostileTarget != null || feralTarget != null)
         {
             Fight(dt);
             return;
@@ -329,6 +342,28 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         hurtTimer = 0.28f;
         sprite.Play(AnimClip.Hurt, true);
         Slide(new Vector2(directionX * 6f, 0f));
+        if (Health > 0f)
+        {
+            return false;
+        }
+
+        Health = 0f;
+        Down = true;
+        downTimer = 0f;
+        invulnerable = 2f;
+        sprite.Play(AnimClip.Die, true);
+        return true;
+    }
+
+    /// <summary>Takes a bite of fire, which does not stagger them so they can get out; returns true when it put the member down.</summary>
+    public bool Scorch(float damage)
+    {
+        if (Dead || Down)
+        {
+            return false;
+        }
+
+        Health -= damage;
         if (Health > 0f)
         {
             return false;
@@ -452,6 +487,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
     {
         zombieTarget = null;
         hostileTarget = null;
+        feralTarget = null;
         float radius = Holding ? PartyRules.HoldRadius : PartyRules.EngageRadius;
         float best = float.MaxValue;
         foreach (ZombieActor zombie in world.ZombiesInZone(Zone))
@@ -485,6 +521,24 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
                 zombieTarget = null;
             }
         }
+
+        // Only dogs that are squaring up are worth a swing; a pack minding its own business is left alone.
+        foreach (FeralActor dog in world.FeralDogs.Values)
+        {
+            if (!IsInstanceValid(dog) || dog.Zone != Zone || !dog.Threatening)
+            {
+                continue;
+            }
+
+            float distance = Reach(dog.Position);
+            if (distance <= radius && Near(leader, dog.Position) && distance < best)
+            {
+                best = distance;
+                feralTarget = dog;
+                hostileTarget = null;
+                zombieTarget = null;
+            }
+        }
     }
 
     /// <summary>Forgets a target that was removed from the world since it was chosen, such as a raider the defenders took down, before it can be touched after it is freed.</summary>
@@ -499,6 +553,11 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         {
             hostileTarget = null;
         }
+
+        if (feralTarget != null && (!IsInstanceValid(feralTarget) || !world.FeralDogs.ContainsKey(feralTarget.Dog.Id) || !feralTarget.Alive))
+        {
+            feralTarget = null;
+        }
     }
 
     private float Reach(Vector2 point)
@@ -509,7 +568,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
 
     private void Fight(float dt)
     {
-        Vector2 goal = zombieTarget?.Position ?? hostileTarget!.Position;
+        Vector2 goal = zombieTarget?.Position ?? hostileTarget?.Position ?? feralTarget!.Position;
         float dx = Math.Abs(goal.X - Position.X);
         float dy = Math.Abs(goal.Y - Position.Y);
         if (dx <= PartyRules.Reach && dy <= 12f)
@@ -700,21 +759,21 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
     private void Slide(Vector2 step)
     {
         Vector2 target = Position + step;
-        if (world.CanMove(Zone, Position, target, false))
+        if (world.CanWalkLiving(Zone, Position, target, false))
         {
             Position = target;
             return;
         }
 
         Vector2 xOnly = new(Position.X + step.X, Position.Y);
-        if (step.X != 0f && world.CanMove(Zone, Position, xOnly, false))
+        if (step.X != 0f && world.CanWalkLiving(Zone, Position, xOnly, false))
         {
             Position = xOnly;
             return;
         }
 
         Vector2 yOnly = new(Position.X, Position.Y + step.Y);
-        if (step.Y != 0f && world.CanMove(Zone, Position, yOnly, false))
+        if (step.Y != 0f && world.CanWalkLiving(Zone, Position, yOnly, false))
         {
             Position = yOnly;
         }

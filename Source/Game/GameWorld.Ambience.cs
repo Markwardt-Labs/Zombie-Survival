@@ -150,7 +150,7 @@ public partial class GameWorld
     // A step leaves a flat print of what is under the foot: blood from a stain stepped in, snow, mud, wet paving or dust by weather.
     private void LeavePrint(ZoneInfo zone, PlayerActor walker, Stride stride)
     {
-        Node2D holder = EntityParent(zone.Id);
+        Node2D holder = HoldParent(zone.Id);
         stride.BloodOnBoots = FootprintRules.Carry(stride.BloodOnBoots, BurstEffect.StainNear(holder, walker.Position));
         PrintSurface surface = FootprintRules.Choose(zone.Kind == ZoneKind.Street, eventKind, zone.District, stride.BloodOnBoots, groundSnow);
         if (surface == PrintSurface.None)
@@ -206,7 +206,7 @@ public partial class GameWorld
             return;
         }
 
-        Node2D holder = EntityParent(zone.Id);
+        Node2D holder = HoldParent(zone.Id);
         if (!trails.TryGetValue(zone.Id, out FootprintTrail? trail) || !GodotObject.IsInstanceValid(trail))
         {
             trail = new FootprintTrail();
@@ -271,14 +271,15 @@ public partial class GameWorld
             bool moved = stride.Zone == peer.Zone && peer.Position.DistanceTo(stride.Last) > 0.05f;
             stride.Last = peer.Position;
             stride.Zone = peer.Zone;
-            if (peer.Zone != Local.Zone)
+            // A client only draws what it watches; the host also lays the marks of floors it is not on, which its save keeps.
+            if (peer.Zone != Local.Zone && !IsHost)
             {
                 stride.StepTimer = 0f;
                 continue;
             }
 
             bool running = peer.Clip == AnimClip.Run;
-            TickSteps(dt, zone, peer, stride, moved && peer.Clip is AnimClip.Walk or AnimClip.Run, running, 1f);
+            TickSteps(dt, City.Zones[peer.Zone], peer, stride, moved && peer.Clip is AnimClip.Walk or AnimClip.Run, running, 1f);
             TickBreath(dt, zone, peer, stride, running);
         }
     }
@@ -366,7 +367,7 @@ public partial class GameWorld
             return false;
         }
 
-        if (PlaceSounds.Near(PlaceSounds.Sources(zone, EnsureView(zone.Id).Fittings), Local.Position, ambienceRandom.Range(0f, 1f)) is not { } thing)
+        if (PlaceSounds.Near(PlaceSounds.Sources(zone, EnsureView(zone.Id).Fittings, prop => PropSpot(zone.Id, prop) == null), Local.Position, ambienceRandom.Range(0f, 1f)) is not { } thing)
         {
             return false;
         }

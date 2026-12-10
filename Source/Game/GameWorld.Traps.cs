@@ -24,7 +24,6 @@ public partial class GameWorld
 
         Local.Bag.TakeOne(slot);
         BagChanged();
-        SendInventoryNow();
         PlayOwn("equip", 0.7f);
         Local.StartWork(CrewTool.Coil, FieldUseLook.SetSeconds);
         if (IsHost)

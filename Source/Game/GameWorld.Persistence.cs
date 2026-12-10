@@ -29,9 +29,13 @@ public partial class GameWorld
     private SaveData BuildSave()
     {
         Dictionary<string, PlayerSave> players = new(savedPlayers);
+        SpillState lying = new();
+        lying.Load(spills.ToData(), City.Zones.Count);
         foreach (PlayerActor player in Players.Values)
         {
-            InventoryData bag = player.IsLocal ? Local.Bag.ToData() : remoteBags.GetValueOrDefault(player.PeerId) ?? new InventoryData();
+            // A save made while loot is on its way to a client holds it in their bag, or in a bundle when it will not fit.
+            (InventoryData bag, List<ItemStack> over) = player.IsLocal ? (Local.Bag.ToData(), []) : HostBag(player.PeerId);
+            lying.Drop(player.Zone, player.Position, over);
             (int zone, Vector2 where) = SavedSpot(player);
             players[player.DisplayName] = new PlayerSave { Locations = SavedLocations(player), Inventory = bag, Skills = SavedSkills(player), Notes = SavedNotes(player), Health = Math.Max(40f, player.Health), Sick = player.IsLocal ? Illness.SickLeft : savedPlayers.GetValueOrDefault(player.DisplayName)?.Sick ?? 0f, Zone = zone, X = where.X, Y = where.Y, Fuel = SavedFuel(player), BedrollWait = SavedBedrollWait(player), Respawn = SavedRespawn(player), Bedroll = BedrollRules.ToSave(traps.BedrollOf(player.PeerId)), Barter = player.IsLocal ? Barter.ToData() : savedPlayers.GetValueOrDefault(player.DisplayName)?.Barter, Heard = SavedHeard(player), Discovery = player.IsLocal ? Discoveries.ToData() : savedPlayers.GetValueOrDefault(player.DisplayName)?.Discovery, Look = SavedLook(player) };
         }
@@ -74,6 +78,7 @@ public partial class GameWorld
             Dressing = DressingToData(),
             Corpses = CorpsesToSave(),
             Ground = GroundToData(),
+            Spills = lying.ToData(),
             Players = players,
         };
     }
@@ -128,6 +133,7 @@ public partial class GameWorld
         LoadLying(save.Lying);
         LoadDressing(save.Dressing);
         LoadRemains(save.Corpses, save.Ground);
+        spills.Load(save.Spills, City.Zones.Count);
 
         foreach (KeyValuePair<int, DoorSave> door in save.Doors)
         {

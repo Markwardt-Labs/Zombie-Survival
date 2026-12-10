@@ -136,6 +136,7 @@ public sealed partial class GameWorld : Node2D
             UpdateWardens(dt);
             UpdateRanged(dt);
             UpdateDialogue();
+            UpdateSpills();
             UpdateInteraction(dt);
             UpdateSocialVisuals(dt);
             UpdateWorldObjects(dt);

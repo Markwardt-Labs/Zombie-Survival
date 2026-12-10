@@ -96,6 +96,9 @@ public sealed record SaveData
     /// <summary>Gets the wet, snow, blood stains and footprints on the ground.</summary>
     public GroundData Ground { get; init; } = new();
 
+    /// <summary>Gets the bundles lying on the ground. Saves without it load with none.</summary>
+    public List<SpillBundle> Spills { get; init; } = [];
+
     public Dictionary<string, PlayerSave> Players { get; init; } = [];
 }
 

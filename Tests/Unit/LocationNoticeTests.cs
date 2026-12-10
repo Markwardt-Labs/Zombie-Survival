@@ -90,6 +90,22 @@ public class LocationNoticeTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void TheNoteNeverLiesAcrossTheEdgeOfAPanel()
+    {
+        Vector2 note = new(170f, 31f);
+        Vector2 corner = new(HudNoteLayout.Left, 360f - 31f - HudNoteLayout.BottomGap);
+
+        // A small panel clear of the corner leaves the note there.
+        HudNoteLayout.Place(new Rect2(76f, 126f, 488f, 107f), true, 360f, note).ShouldBe(corner);
+        HudNoteLayout.Place(new Rect2(), false, 360f, note).ShouldBe(new Vector2(HudNoteLayout.Left, HudNoteLayout.Top));
+
+        // A panel that fills the screen takes it inside its frame.
+        Rect2 full = new(8f, 6f, 624f, 348f);
+        Vector2 at = HudNoteLayout.Place(full, true, 360f, note);
+        full.Encloses(new Rect2(at, note)).ShouldBeTrue();
+    }
+
+    [Test]
     public void ClearingForgetsWhatWaits()
     {
         LocationNoticeQueue queue = new();

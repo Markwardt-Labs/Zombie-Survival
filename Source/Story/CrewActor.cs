@@ -25,6 +25,10 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
 
     private bool stanceRight;
 
+    private float gazeLeft;
+
+    private float gazeX;
+
     public CrewActor(GameWorld world, SurvivorMember member, int zone, Vector2 position, RoutineActivity activity = RoutineActivity.Chatting, bool keeper = false)
     {
         Activity = activity;
@@ -109,6 +113,20 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
         sprite.SetPosture(new FigurePosture((sits ? FigureTellRules.CrouchSquash : 1f) * BaseCrewRules.HungerSquash(missed), SocialStanceRules.Lean(value) + (sits ? 0.05f : 0f) + BaseCrewRules.HungerLean(missed), 0f, 1f, Colors.White));
     }
 
+    /// <summary>Turns the survivor to look at a point for some seconds, as when they speak of what stands there.</summary>
+    public void LookAt(float x, float seconds)
+    {
+        if (Math.Abs(x - Position.X) < 2f || Pose == CrewPose.Patrol)
+        {
+            return;
+        }
+
+        gazeX = x;
+        gazeLeft = seconds;
+        sprite.Face(x >= Position.X);
+    }
+
+    /// <inheritdoc />
     public override void _Process(double delta)
     {
         float dt = (float)delta;
@@ -161,6 +179,13 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
             {
                 actionTimer = 9f;
             }
+        }
+
+        if (gazeLeft > 0f)
+        {
+            gazeLeft -= dt;
+            sprite.Face(gazeX >= Position.X);
+            return;
         }
 
         checkTimer -= dt;

@@ -127,6 +127,11 @@ public static partial class BarkPlan
             lines.AddRange(tenth);
         }
 
+        if (homecomingGeneral.TryGetValue(situation, out string[]? homecoming))
+        {
+            lines.AddRange(homecoming);
+        }
+
         if (trade is { } t && byTrade.TryGetValue((situation, t), out string[]? own))
         {
             lines.AddRange(own);
@@ -142,7 +147,7 @@ public static partial class BarkPlan
 
     /// <summary>Returns the number of different lines there are in all.</summary>
     public static int Count
-        => general.Values.Sum(l => l.Length) + byTrade.Values.Sum(l => l.Length) + jobs.Values.Sum(l => l.Length) + moreGeneral.Values.Sum(l => l.Length) + fieldGeneral.Values.Sum(l => l.Length) + livingGeneral.Values.Sum(l => l.Length) + fourthGeneral.Values.Sum(l => l.Length) + fifthGeneral.Values.Sum(l => l.Length) + sixthGeneral.Values.Sum(l => l.Length) + seventhGeneral.Values.Sum(l => l.Length) + ninthGeneral.Values.Sum(l => l.Length) + tenthGeneral.Values.Sum(l => l.Length) + moreByTrade.Values.Sum(l => l.Length);
+        => general.Values.Sum(l => l.Length) + byTrade.Values.Sum(l => l.Length) + jobs.Values.Sum(l => l.Length) + moreGeneral.Values.Sum(l => l.Length) + fieldGeneral.Values.Sum(l => l.Length) + livingGeneral.Values.Sum(l => l.Length) + fourthGeneral.Values.Sum(l => l.Length) + fifthGeneral.Values.Sum(l => l.Length) + sixthGeneral.Values.Sum(l => l.Length) + seventhGeneral.Values.Sum(l => l.Length) + ninthGeneral.Values.Sum(l => l.Length) + tenthGeneral.Values.Sum(l => l.Length) + homecomingGeneral.Values.Sum(l => l.Length) + moreByTrade.Values.Sum(l => l.Length);
 
     /// <summary>Picks a line for a situation, the same one for the same seed, or null when there is none.</summary>
     public static string? Pick(BarkSituation situation, SurvivorTrade? trade, Specialist? specialist, int seed)

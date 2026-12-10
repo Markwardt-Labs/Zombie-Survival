@@ -36,6 +36,13 @@ public sealed partial class ZoneView
             item.Chalk.Show(world.TallyDayMarks, world.TallyKillMarks, world.PinnedNotes);
         }
 
+        if (spot.Prop == BaseProp.MedalCase)
+        {
+            item.Medals = new MedalCaseNode { Position = new Vector2(-info.Width / 2f, -info.Height - info.Hang + 1) };
+            holder.AddChild(item.Medals);
+            item.Medals.Show(world.Achievements);
+        }
+
         if (spot.Prop == BaseProp.Stash)
         {
             item.Lid = new Sprite2D { Texture = BaseDetailArt.Texture(BaseDetailArt.Lid()), Centered = false, Visible = false, ZIndex = 1 };
@@ -53,6 +60,7 @@ public sealed partial class ZoneView
     private void UpdateBaseExtras(BaseDressed item, int stage)
     {
         item.Chalk?.Show(world.TallyDayMarks, world.TallyKillMarks, world.PinnedNotes);
+        item.Medals?.Show(world.Achievements);
         if (item.Goods.Count > 0 && BaseStages.YieldItem(item.Spot.Prop) is { } good)
         {
             ShowGoods(item, good);

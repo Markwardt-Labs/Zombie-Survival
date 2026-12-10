@@ -132,6 +132,7 @@ public static class BaseCatalog
         [BaseProp.RosterBoard] = new(34, 28, 0, BaseStand.Wall, Hang: 30),
         [BaseProp.TallyWall] = new(60, 40, 0, BaseStand.Wall, Hang: 26),
         [BaseProp.PinBoard] = new(44, 32, 0, BaseStand.Wall, Hang: 28),
+        [BaseProp.MedalCase] = new(46, 40, 0, BaseStand.Wall, Hang: 26),
         [BaseProp.DoseRack] = new(34, 40, 8, BaseStand.Floor),
         [BaseProp.ColdRig] = new(32, 36, 8, BaseStand.Floor),
         [BaseProp.ChargeShelf] = new(40, 36, 8, BaseStand.Floor),

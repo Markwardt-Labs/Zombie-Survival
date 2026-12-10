@@ -15,6 +15,9 @@ public sealed record CampaignData
 
     public int Beacon { get; init; }
 
+    /// <summary>Gets the day the final raid was won, or zero when it is not won or the day was not kept.</summary>
+    public int WonDay { get; init; }
+
     /// <summary>Gets how many lost outposts were retaken.</summary>
     public int Retaken { get; init; }
 

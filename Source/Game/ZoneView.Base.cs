@@ -247,6 +247,8 @@ public sealed partial class ZoneView
 
         public BaseChalkNode? Chalk { get; set; }
 
+        public MedalCaseNode? Medals { get; set; }
+
         public int Total { get; set; } = -1;
 
         public int Fill { get; set; } = -1;

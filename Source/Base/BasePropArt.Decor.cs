@@ -239,6 +239,22 @@ public static partial class BasePropArt
 
                 c.Rect(2, 2, w - 4, 1, new Color(0.4f, 0.28f, 0.18f));
                 break;
+            case BaseProp.MedalCase:
+                // A dark wood case with a felt back and brass corners; the medals are drawn over it from the world.
+                c.Rect(0, 0, w, h, woodDark);
+                c.Rect(1, 1, w - 2, 1, woodDark.Lightened(0.3f));
+                c.Rect(3, 3, w - 6, h - 6, new Color(0.2f, 0.08f, 0.12f));
+                c.Rect(3, 3, w - 6, 1, new Color(0.11f, 0.04f, 0.07f));
+                foreach (int cx in new[] { 0, w - 3 })
+                {
+                    foreach (int cy in new[] { 0, h - 3 })
+                    {
+                        c.Rect(cx, cy, 3, 3, new Color(0.78f, 0.62f, 0.26f));
+                    }
+                }
+
+                c.Rect((w / 2) - 2, h - 3, 4, 2, new Color(0.78f, 0.62f, 0.26f));
+                break;
         }
     }
 }

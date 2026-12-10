@@ -92,7 +92,10 @@ public partial class GameHud
         }
 
         bool covered = npcPanel != null || menu != null || openPanel != null;
-        locationNotice.Position = new Vector2(HudNoteLayout.Left, HudNoteLayout.Y(covered, root.Size.Y, locationNotice.Size.Y));
+        // The panel's rectangle is in view units; the note sits in interface units.
+        Rect2 shown = PanelRect;
+        float toInterface = root.Size.X / Math.Max(1f, root.GetViewportRect().Size.X);
+        locationNotice.Position = HudNoteLayout.Place(new Rect2(shown.Position * toInterface, shown.Size * toInterface), covered, root.Size.Y, locationNotice.Size);
         noticeTime += dt;
         if (noticeTime >= HudNoteTiming.Total)
         {

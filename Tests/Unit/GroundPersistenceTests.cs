@@ -43,6 +43,13 @@ public class GroundPersistenceTests(Node testScene) : TestClass(testScene)
         back.ToSave().Drops.ShouldBe(saved.Drops);
         saved.Drops.Count.ShouldBeGreaterThan(0);
 
+        // A blow the host does not watch leaves the same stains at once, every drop down below the wound.
+        BurstEffect unseen = BurstEffect.Landed(FxKind.Blood, new SeededRandom(3), new Vector2(120f, 240f), 4);
+        unseen.Settled.ShouldBeTrue();
+        unseen.ToSave().Drops.Where((_, i) => i % 3 == 1).ShouldAllBe(y => y > 0);
+        unseen.ToSave().Drops.Count.ShouldBe(saved.Drops.Count);
+        unseen.Free();
+
         // Moving between a waiting node and a view keeps the stains counted.
         int counted = BurstEffect.StainedCount;
         Node2D first = new();

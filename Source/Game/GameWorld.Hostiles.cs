@@ -199,15 +199,7 @@ public partial class GameWorld
         {
             BroadcastScene(WorldSceneKind.LootBag, hostile.Zone, hostile.Position, Players[killer].Position);
             List<(string Id, int Count)> drops = HostileDrops.Roll(SeededRandom.From(Seed, 213, hostile.Id), hostile.Kind, hostile.Weapon, hostile.Gang);
-            string json = JsonSerializer.Serialize(drops.Select(d => new[] { d.Id, d.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) }).ToList());
-            if (killer == Multiplayer.GetUniqueId())
-            {
-                GrantLoot(json);
-            }
-            else
-            {
-                RpcId(killer, nameof(RpcLoot), json);
-            }
+            SendLoot(killer, drops);
         }
 
         if (hostile.CampId < 0 || !HostileCamps.Kill(hostile.CampId))

@@ -125,13 +125,13 @@ public partial class GameWorld
         }
 
         int left = Local.Bag.Add(recipe.Output, recipe.Count);
+        BagChanged();
         if (left > 0)
         {
             SendManorAction("deposit", recipe.Output, left);
         }
 
         CampaignAction("crafted");
-        BagChanged();
         PlayOwn(recipe.Station == BaseProjects.Kitchen ? "sizzle" : "hammer");
         ShowCrafted(recipe);
         Hud.RefreshLocations();

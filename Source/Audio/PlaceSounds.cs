@@ -49,15 +49,15 @@ public static class PlaceSounds
             _ => null,
         };
 
-    /// <summary>Returns the things of a room or a roof that make a sound, where they stand.</summary>
-    public static IReadOnlyList<PlaceSound> Sources(ZoneInfo zone, IReadOnlyList<RoomFitting> fittings)
+    /// <summary>Returns the things of a room or a roof that make a sound, where they stand; a thing <paramref name="gone"/> says is no longer there makes none.</summary>
+    public static IReadOnlyList<PlaceSound> Sources(ZoneInfo zone, IReadOnlyList<RoomFitting> fittings, Func<PlacedProp, bool>? gone = null)
     {
         List<PlaceSound> sources = [];
         if (zone.IsRoom)
         {
             foreach (PlacedProp prop in zone.Props)
             {
-                if (OfProp(prop.Def.Id) is { } name)
+                if (OfProp(prop.Def.Id) is { } name && gone?.Invoke(prop) != true)
                 {
                     sources.Add(new PlaceSound(name, new Vector2(prop.X, prop.Def.Placement == PropPlacement.Wall ? ZoneInfo.FloorTop : prop.FootY)));
                 }

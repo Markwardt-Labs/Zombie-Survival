@@ -1,5 +1,12 @@
 namespace Markwardt.ZombieSurvival;
 
+/// <summary>The searchlight of a night helicopter at one moment.</summary>
+/// <param name="Lamp">Where the lamp is, in zone coordinates.</param>
+/// <param name="Sweep">How far to the side of the lamp it points now.</param>
+/// <param name="Strength">How bright it shows, from zero to one.</param>
+/// <param name="Clock">Seconds since the helicopter came.</param>
+public readonly record struct SkyBeam(Vector2 Lamp, float Sweep, float Strength, float Clock);
+
 /// <summary>Draws the happening in the sky (<see cref="SkyHappenings"/>). Like the birds it stays on the screen with the backdrop and is drawn behind the buildings, and it fades in a storm or fog. Purely local decoration.</summary>
 public sealed partial class SkyHappeningView : Node2D
 {
@@ -14,6 +21,15 @@ public sealed partial class SkyHappeningView : Node2D
         LightMask = 2;
         Visible = false;
     }
+
+    /// <summary>Gets or sets whether the view that owns the sky draws the searchlight beam itself, as a roof does since its deck would hide it.</summary>
+    public bool BeamTaken { get; set; }
+
+    /// <summary>Gets the searchlight beam shining now, or null when there is none.</summary>
+    public SkyBeam? Beam
+        => Visible && happening is { Kind: SkyHappeningKind.Helicopter } now && night > 0.4f
+            ? new SkyBeam(Position + Belly(now), Sweep(now), night * Modulate.A, now.Elapsed)
+            : null;
 
     /// <summary>Gets what is being drawn, or null for an empty sky.</summary>
     public SkyHappeningKind? Shown => Visible ? happening?.Kind : null;
@@ -116,14 +132,23 @@ public sealed partial class SkyHappeningView : Node2D
         }
     }
 
+    private static Vector2 HelicopterAt(SkyHappening now)
+        => new(Across(now, 30f), now.Height + 8f + (MathF.Sin(now.Elapsed * 0.9f) * 3f));
+
+    private static Vector2 Belly(SkyHappening now)
+        => HelicopterAt(now) + new Vector2(8f * Direction(now), 6f);
+
+    private static float Sweep(SkyHappening now)
+        => MathF.Sin(now.Elapsed * 0.8f) * 38f;
+
     private void DrawHelicopter(SkyHappening now)
     {
-        Vector2 at = new(Across(now, 30f), now.Height + 8f + (MathF.Sin(now.Elapsed * 0.9f) * 3f));
+        Vector2 at = HelicopterAt(now);
         float direction = Direction(now);
-        if (night > 0.4f)
+        if (night > 0.4f && !BeamTaken)
         {
-            float swing = MathF.Sin(now.Elapsed * 0.8f) * 38f;
-            Vector2 belly = at + new Vector2(8f * direction, 6f);
+            float swing = Sweep(now);
+            Vector2 belly = Belly(now);
             Color beam = new(0.86f, 0.93f, 1f);
             DrawPolygon(
                 [belly, new Vector2(belly.X + swing - 22f, 150f), new Vector2(belly.X + swing + 22f, 150f)],

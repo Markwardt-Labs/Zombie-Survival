@@ -175,6 +175,8 @@ public sealed partial class ZoneView
 
         public FrontCare DaysCare { get; set; }
 
+        public int Homecoming { get; set; }
+
         public BuildingInfo Building { get; } = building;
 
         public FacadeInfo Facade { get; } = facade;

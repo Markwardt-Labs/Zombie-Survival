@@ -25,6 +25,7 @@ public partial class GameWorld
             Marks = [.. groundMarks],
             Stains = BurstEffect.StainsToSave(this),
             Prints = [.. trails.Where(t => GodotObject.IsInstanceValid(t.Value)).SelectMany(t => t.Value.ToSave(t.Key))],
+            LostPacks = [.. LostPacks.Select(s => s.ToSave())],
         };
 
     /// <summary>Puts the ground back as it was. Marks of a zone that has no view yet wait until the view is built.</summary>
@@ -42,6 +43,14 @@ public partial class GameWorld
             if (stain.Zone >= 0 && stain.Zone < City.Zones.Count && BloodStainRules.Alpha(stain.Age) > 0f)
             {
                 HoldParent(stain.Zone).AddChild(BurstEffect.Restore(stain));
+            }
+        }
+
+        foreach (LostPackSave spill in data.LostPacks.TakeLast(LostPackRules.Most))
+        {
+            if (LostPackValid(spill.Kinds))
+            {
+                LayLostPack(spill.Zone, new Vector2(spill.X, spill.Y), (LostKinds)spill.Kinds, spill.Look, spill.Age);
             }
         }
 

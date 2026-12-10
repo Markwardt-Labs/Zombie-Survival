@@ -438,6 +438,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "world.container.locked", "Locked containers", "A brass padlock on the container that hangs open on its hasp once picked", 'B', "ContainerStateArt,ContainerLooks,ZoneView"));
         list.Add(Vis(a, "world.safe", "Safes and keys", "The safe door swings wide with a brass dial after the key is used", 'B', "ContainerStateArt,ContainerLooks"));
         list.Add(Vis(a, "world.loot.drops", "Dropped loot", "A bag pops out of a fallen hostile or elite and hops to the player who killed it", 'B', "WorldScene,WorldMarkArt"));
+        list.Add(Vis(a, "world.loot.spill", "Loot left on the ground", "What a full bag cannot take, and what a player drops, lies at their feet as a painted sack of tins, an ammunition box, a tool roll, a linen bag or a mixed knapsack, on every machine, until it is picked up", 'B', "SpillArt,SpillState,ZoneView"));
         list.Add(Vis(a, "world.cleared", "Building cleared", "A chalk cross beside the front door once every zombie that lived in the building is dead, synced to every machine", 'B', "ZoneView,WorldMarkArt,WorldMarkRules"));
         list.Add(Vis(a, "world.safehouse.cache", "Safehouse supply cache", "The cache crate shows supplies in its lid when full and a bare dark inside with the lid propped when emptied, until it refills", 'B', "ContainerStateArt,SafehouseDecor,ZoneView"));
         list.Add(Vis(a, "world.route.ambush", "Route ambush", "Dust and a toppled lit lantern at the node during the warning and after the drum", 'A', "WorldScene,WorldMarkArt"));

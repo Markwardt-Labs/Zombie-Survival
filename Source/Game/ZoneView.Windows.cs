@@ -22,7 +22,7 @@ public sealed partial class ZoneView
 
     // Somebody lives behind the front: a fortified home or the player's base.
     private bool Occupied(int building)
-        => world.IsHomeFront(building) || world.Campaign.Base == building || world.Campaign.Outposts.Contains(building);
+        => world.IsHomeFront(building) || world.Campaign.Base == building || world.Campaign.Outposts.Contains(building) || world.HasFamily(building);
 
     private void UpdateWindowLights(LightRig rig)
     {

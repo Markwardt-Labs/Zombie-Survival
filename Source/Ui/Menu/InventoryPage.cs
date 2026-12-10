@@ -282,6 +282,12 @@ public sealed class InventoryPage(MenuContext context) : MenuPage(context)
             buttons.AddChild(UiKit.Button("Recipes", () => Hud.OpenCraftingFor(id), 64, 24));
         }
 
+        buttons.AddChild(UiKit.Button("Drop", () =>
+        {
+            World.DropSlot(slot);
+            selected = -1;
+            Refresh();
+        }, 52, 24));
         buttons.AddChild(UiKit.Button("Discard", () =>
         {
             World.DiscardSlot(slot);

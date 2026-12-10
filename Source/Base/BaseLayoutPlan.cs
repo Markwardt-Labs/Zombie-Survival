@@ -128,6 +128,12 @@ public static class BaseLayoutPlan
             Place($"specialist:{specialist}", BaseCatalog.RigOf(specialist), 0, false);
         }
 
+        // The medal case came later than the readouts and the rigs, so it takes whatever wall they left.
+        if (stash && rooms.Count > 0)
+        {
+            Place("medals", new BaseSite(BaseProp.MedalCase, BaseArea.Mess), 0, false);
+        }
+
         // The dressing of the day goes last, so it never moves a project prop: a laid table, a grave marker with candles, bunting.
         switch (day)
         {
@@ -219,38 +225,44 @@ public static class BaseLayoutPlan
         }
 
         float start = random.Float();
-        foreach (float gap in new[] { roomGap, tightGap })
+        // A readout is left out rather than hidden; decor takes a clear stretch of the wall when its room has one.
+        bool readout = project is "tally" or "pins" or "medals";
+        bool decor = info.Stand == BaseStand.Wall && project.StartsWith("decor:", StringComparison.Ordinal);
+        foreach (bool clear in decor ? new[] { true, false } : [readout])
         {
-            foreach ((Vector2 foot, float sortY) in Candidates(space, site, info, copy, start))
+            foreach (float gap in new[] { roomGap, tightGap })
             {
-                bool ridge = space.Ridge.Count > 0 && space.Kind == BaseSpaceKind.Yard && site.Area == BaseArea.Roofline;
-                if (project is "tally" or "pins" && WallCovered(space, mine, foot, info))
+                foreach ((Vector2 foot, float sortY) in Candidates(space, site, info, copy, start))
                 {
-                    continue;
-                }
+                    bool ridge = space.Ridge.Count > 0 && space.Kind == BaseSpaceKind.Yard && site.Area == BaseArea.Roofline;
+                    if (clear && WallCovered(space, mine, foot, info))
+                    {
+                        continue;
+                    }
 
-                if (ridge ? !RidgeFits(space, info, foot, walls[space.Zone]) : !Fits(space, info, foot, sortY, gap, mine, walls[space.Zone], space.Kind == BaseSpaceKind.Yard && site.Area == BaseArea.Fence))
-                {
-                    continue;
-                }
+                    if (ridge ? !RidgeFits(space, info, foot, walls[space.Zone]) : !Fits(space, info, foot, sortY, gap, mine, walls[space.Zone], space.Kind == BaseSpaceKind.Yard && site.Area == BaseArea.Fence))
+                    {
+                        continue;
+                    }
 
-                BaseSpot spot = new(project, site.Prop, space.Kind == BaseSpaceKind.Roof && BasePropArt.HasRoofLook(site.Prop) ? site.Variant + 1 : site.Variant, space.Zone, new Vector2(MathF.Round(foot.X), MathF.Round(foot.Y)), MathF.Round(sortY), flip, ridge);
-                spots.Add(spot);
-                if (spot.Blocker is { } blocker)
-                {
-                    mine.Add(blocker);
-                }
-                else if (info.Stand == BaseStand.Flat && info.Depth > 0)
-                {
-                    mine.Add(Colliders.Foot(foot.X, sortY, info.Width, info.Depth));
-                }
+                    BaseSpot spot = new(project, site.Prop, space.Kind == BaseSpaceKind.Roof && BasePropArt.HasRoofLook(site.Prop) ? site.Variant + 1 : site.Variant, space.Zone, new Vector2(MathF.Round(foot.X), MathF.Round(foot.Y)), MathF.Round(sortY), flip, ridge);
+                    spots.Add(spot);
+                    if (spot.Blocker is { } blocker)
+                    {
+                        mine.Add(blocker);
+                    }
+                    else if (info.Stand == BaseStand.Flat && info.Depth > 0)
+                    {
+                        mine.Add(Colliders.Foot(foot.X, sortY, info.Width, info.Depth));
+                    }
 
-                if (info.Stand == BaseStand.Wall || ridge)
-                {
-                    walls[space.Zone].Add(new Vector2(foot.X - (info.Width / 2f) - 4f, foot.X + (info.Width / 2f) + 4f));
-                }
+                    if (info.Stand == BaseStand.Wall || ridge)
+                    {
+                        walls[space.Zone].Add(new Vector2(foot.X - (info.Width / 2f) - 4f, foot.X + (info.Width / 2f) + 4f));
+                    }
 
-                return true;
+                    return true;
+                }
             }
         }
 

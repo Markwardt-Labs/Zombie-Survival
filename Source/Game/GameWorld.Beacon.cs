@@ -95,7 +95,11 @@ public partial class GameWorld
 
         if (finalWave >= BeaconPlan.Waves && finalRaiders.Count == 0)
         {
-            ChangeCampaign(() => Campaign.Beacon = BeaconPhase.Won);
+            ChangeCampaign(() =>
+            {
+                Campaign.Beacon = BeaconPhase.Won;
+                Campaign.WonDay = DayNumber;
+            });
             BroadcastCue("repelled");
             DespawnAllHordes();
         }

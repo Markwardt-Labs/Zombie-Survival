@@ -12,4 +12,30 @@ public partial class GameWorld
         RoomSceneList = RoomScenes.Plan(City.Buildings, City.Zones, Seed, excluded);
         RoomScenes.Apply(City.Zones, RoomSceneList);
     }
+
+    private int stowedBuilding = -1;
+
+    // Moving into a building clears away what somebody else left in its rooms, so the base has the floor to itself.
+    private void StowRoomScenes()
+    {
+        int home = Campaign.Base;
+        if (home == stowedBuilding)
+        {
+            return;
+        }
+
+        int before = stowedBuilding;
+        stowedBuilding = home;
+        RoomScenes.SetStowed(City.Zones, RoomSceneList, before, false);
+        RoomScenes.SetStowed(City.Zones, RoomSceneList, home, true);
+        foreach (ZoneView view in views.Values.Where(v => v.Zone.IsRoom && (v.Zone.BuildingId == before || v.Zone.BuildingId == home)))
+        {
+            foreach (PlacedProp prop in view.Zone.Props.Where(p => PropCatalog.IsScene(p.Def.Id)))
+            {
+                view.RefreshProp(prop, false);
+            }
+
+            view.ShowFlies(view.Zone.BuildingId != home);
+        }
+    }
 }

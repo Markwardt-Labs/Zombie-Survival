@@ -12,9 +12,14 @@ public partial class GameWorld
 
     private float holdSeconds = 0.95f;
 
-    /// <summary>Returns where a prop of a room stands now: its placed spot, the spot against a door it was pushed to, or null once it was smashed.</summary>
+    /// <summary>Returns where a prop of a room stands now: its placed spot, the spot against a door it was pushed to, or null once it was smashed or, for a room scene, cleared away by moving into the building.</summary>
     public (float X, float FootY)? PropSpot(int zone, PlacedProp prop)
     {
+        if (stowedBuilding >= 0 && City.Zones[zone].BuildingId == stowedBuilding && PropCatalog.IsScene(prop.Def.Id))
+        {
+            return null;
+        }
+
         if (!propShifts.TryGetValue((zone, prop.Index), out PropShift? shift))
         {
             return (prop.X, prop.FootY);

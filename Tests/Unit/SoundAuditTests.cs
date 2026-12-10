@@ -113,7 +113,7 @@ public class SoundAuditTests(Node testScene) : TestClass(testScene)
         SoundPicks.Open(ContainerKind.Drawers).ShouldBe("open_wood");
         SoundPicks.Open(ContainerKind.Locker).ShouldBe("open_metal");
         SoundPicks.Open(ContainerKind.Luggage).ShouldBe("open_cloth");
-        SoundPicks.PickupOf([("beans", ItemKind.Food), ("pistolammo", ItemKind.Material), ("scrap", ItemKind.Material)]).ShouldBe("pickup_ammo");
+        SoundPicks.PickupOf([("beans", ItemKind.Food), ("ammo_9mm", ItemKind.Material), ("scrap", ItemKind.Material)]).ShouldBe("pickup_ammo");
         SoundPicks.PickupOf([]).ShouldBe("pickup");
         SoundPicks.FrontDoor(DoorStyle.Steel).ShouldBe("door_metal");
         SoundPicks.Doorway(RoomType.Hall, RoomType.Cell).ShouldBe("door_metal");

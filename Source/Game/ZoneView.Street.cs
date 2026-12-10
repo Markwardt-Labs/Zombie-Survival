@@ -208,6 +208,10 @@ public sealed partial class ZoneView
         foreach (int building in chunk.Marked)
         {
             facadeMarks.Remove(building);
+            if (returnees.Remove(building, out ReturneeActor? gone))
+            {
+                gone.QueueFree();
+            }
         }
 
         UnregisterContainers(chunk.Containers);

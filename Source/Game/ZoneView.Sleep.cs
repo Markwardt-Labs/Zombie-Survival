@@ -7,16 +7,19 @@ public sealed partial class ZoneView
 
     private readonly Dictionary<Node, ProcessModeEnum> asleep = [];
 
-    /// <summary>Gets whether dropping this view loses nothing: every node under it is decor it built itself (which it would build again), a zombie (which can wait elsewhere), an ambient animal or the action marker.</summary>
+    /// <summary>Gets whether dropping this view loses nothing: every node under it is decor it built itself (which it would build again), a zombie, footprints, blood stains, forage plants or a lost pack (which can wait elsewhere), an ambient animal or the action marker.</summary>
     internal bool CanDrop
         => Zone.Kind is ZoneKind.Room or ZoneKind.Roof or ZoneKind.Tunnel
             && GetChildren().All(built.Contains)
-            && Entities.GetChildren().All(n => built.Contains(n) || n is ZombieActor or DarkEyes or ActionMarker or AmbientRat or AmbientCritter);
+            && Entities.GetChildren().All(n => built.Contains(n) || n is ZombieActor or FootprintTrail or BurstEffect or ForageNode or LostPack or DarkEyes or ActionMarker or AmbientRat or AmbientCritter);
 
     /// <summary>Shows or hides the view; the decor of a hidden view does not process, so the rooms a player has walked through cost nothing per frame. Actors and effects the world added keep running.</summary>
     public void SetShown(bool shown)
     {
         Visible = shown;
+
+        // The view's own step only moves what lives in a room somebody can see.
+        SetProcess(shown);
         if (!shown)
         {
             ResetOcclusion();

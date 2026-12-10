@@ -70,15 +70,7 @@ public partial class GameWorld
                 drops.Add(legend);
             }
 
-            string json = JsonSerializer.Serialize(drops.Select(d => new[] { d.Id, d.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) }).ToList());
-            if (zombie.LastAttacker == Multiplayer.GetUniqueId())
-            {
-                GrantLoot(json);
-            }
-            else
-            {
-                RpcId(zombie.LastAttacker, nameof(RpcLoot), json);
-            }
+            SendLoot(zombie.LastAttacker, drops);
         }
 
         BroadcastEliteData();

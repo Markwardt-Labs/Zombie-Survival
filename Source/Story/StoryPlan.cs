@@ -26,7 +26,7 @@ public static class StoryPlan
         bool gapPassed = now - lastAt >= MinGap;
         foreach (StoryBeat beat in StoryCatalog.All)
         {
-            if (!done.Contains(beat.Id) && beat.When(snapshot) && (gapPassed || beat.Urgent))
+            if (!done.Contains(beat.Id) && !SignedOff(beat, done, snapshot) && beat.When(snapshot) && (gapPassed || beat.Urgent))
             {
                 return beat;
             }
@@ -34,6 +34,10 @@ public static class StoryPlan
 
         return null;
     }
+
+    // Once Harbor Watch has closed the band after the win, only its one late word still goes out in its name.
+    private static bool SignedOff(StoryBeat beat, IReadOnlySet<string> done, StorySnapshot snapshot)
+        => snapshot.FinalWon && done.Contains("final_won") && beat.Speaker == StoryCatalog.Station && beat.Id != "after_band_last";
 
     /// <summary>Returns the seconds a line stays on its own before the next one shows, longer for longer lines.</summary>
     public static float LineSeconds(string line)

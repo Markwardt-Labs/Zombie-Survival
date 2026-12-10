@@ -18,6 +18,15 @@ public sealed partial class ZoneView
     /// <summary>Gets the moths at the lamps of this floor.</summary>
     public IReadOnlyList<MothSwarm> Moths => moths;
 
+    /// <summary>Shows or clears away the flies, which gather over what somebody left lying and go with it when the building is moved into.</summary>
+    public void ShowFlies(bool shown)
+    {
+        foreach (IndoorCreature creature in creatures.Where(c => c.Spot.Kind == IndoorKind.Flies))
+        {
+            creature.Visible = shown;
+        }
+    }
+
     public override void _Process(double delta)
     {
         if (!Zone.IsRoom || !IsVisibleInTree())
@@ -59,6 +68,14 @@ public sealed partial class ZoneView
     private void BuildIndoorLife()
     {
         indoorBuilt = true;
+
+        // Decor added late still counts as decor built here: the view stays droppable and the next one builds it again.
+        void Add(Node2D node)
+        {
+            Entities.AddChild(node);
+            built.Add(node);
+        }
+
         indoorShot = world.ShotStamp;
         if (RoomBuilding() is not { IsManor: false } building)
         {
@@ -73,12 +90,12 @@ public sealed partial class ZoneView
                 // The hole stays in the wall while its tenant is out, so it is a piece of its own.
                 Node2D hole = new() { Position = spot.At };
                 hole.AddChild(new Sprite2D { Texture = IndoorArt.HoleTexture(), Centered = false, Position = new Vector2(-5f, -9f) });
-                Entities.AddChild(hole);
+                Add(hole);
             }
 
             IndoorCreature creature = new(spot, Zone);
             creatures.Add(creature);
-            Entities.AddChild(creature);
+            Add(creature);
         }
 
         foreach (RoomLamp lamp in roomLamps.Where(l => l.Kind is RoomLightKind.Candle or RoomLightKind.Lantern or RoomLightKind.Lamp or RoomLightKind.Tube))
@@ -91,7 +108,7 @@ public sealed partial class ZoneView
 
             MothSwarm swarm = new(lamp, source);
             moths.Add(swarm);
-            Entities.AddChild(swarm);
+            Add(swarm);
         }
     }
 }

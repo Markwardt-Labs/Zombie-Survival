@@ -50,4 +50,7 @@ public sealed record StorySnapshot
 
     /// <summary>Gets whether the final raid is won.</summary>
     public bool FinalWon { get; init; }
+
+    /// <summary>Gets how many days have passed since the day of the win, or minus one before it.</summary>
+    public int DaysSinceWin { get; init; } = -1;
 }

@@ -15,6 +15,9 @@ public enum InteractionImportance
     TradeSystem,
     Trap,
 
+    /// <summary>A bundle lying on the ground.</summary>
+    Spill,
+
     /// <summary>A stray pet that can be befriended: the least important of all, because it is only company.</summary>
     Pet,
 }

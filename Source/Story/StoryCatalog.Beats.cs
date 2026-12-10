@@ -49,5 +49,6 @@ public static partial class StoryCatalog
             Beat("nights_five", "Five nights", Station, s => s.Nights >= 5, "Five nights. I have started a tally on my wall.", "You are not new here anymore. Do not get careless either."),
             Beat("nights_ten", "Ten nights", Station, s => s.Nights >= 10, "Ten nights. The tower still stands because you still stand.", "Whatever comes next, you have already outlasted most."),
             .. LaterBeats(),
+            .. AftermathBeats(),
         ];
 }

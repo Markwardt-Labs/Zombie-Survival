@@ -111,6 +111,9 @@ public enum BaseProp : byte
 
     /// <summary>The scout's wall map with chalk routes and red thread.</summary>
     ScoutMap,
+
+    /// <summary>The glass case on the wall where the medals of the feats hang.</summary>
+    MedalCase,
 }
 
 /// <summary>How a base prop stands in its place.</summary>

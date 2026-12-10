@@ -62,6 +62,35 @@ public sealed class Inventory
         return left;
     }
 
+    /// <summary>Returns how many more items of an id the bag can take.</summary>
+    public int RoomFor(string id)
+    {
+        int max = ItemCatalog.Get(id).MaxStack;
+        return Slots.Sum(s => s == null ? Math.Max(1, max) : s.Id == id && max > 1 ? Math.Max(0, max - s.Count) : 0);
+    }
+
+    /// <summary>Puts a stack into the bag as it is, so a single item keeps its condition, mods and loaded rounds; returns how many did not fit.</summary>
+    public int Put(ItemStack stack)
+    {
+        if (stack.Def.MaxStack > 1)
+        {
+            return Add(stack.Id, stack.Count);
+        }
+
+        _ = HeldSlot;
+        int left = stack.Count;
+        for (int i = 0; i < Slots.Length && left > 0; i++)
+        {
+            if (Slots[i] == null)
+            {
+                Slots[i] = stack with { Count = 1 };
+                left--;
+            }
+        }
+
+        return left;
+    }
+
     /// <summary>Counts all items of an id in the bag.</summary>
     public int CountOf(string id)
         => Slots.Where(s => s != null && s.Id == id).Sum(s => s!.Count);
@@ -167,8 +196,8 @@ public sealed class Inventory
     public InventoryData ToData()
         => new() { Slots = Slots.Select(s => s).ToList(), Held = HeldSlot, Worn = Worn.ToList() };
 
-    /// <summary>Replaces the contents from a serializable form.</summary>
-    public void Load(InventoryData data)
+    /// <summary>Replaces the contents from a serializable form; returns what did not fit, which only an older save with a held weapon beside a full bag has.</summary>
+    public List<ItemStack> Load(InventoryData data)
     {
         Array.Clear(Slots);
         for (int i = 0; i < Math.Min(SlotCount, data.Slots.Count); i++)
@@ -194,7 +223,13 @@ public sealed class Inventory
                 Slots[free] = data.Equipped;
                 held = free;
             }
+            else
+            {
+                return [data.Equipped];
+            }
         }
+
+        return [];
     }
 }
 

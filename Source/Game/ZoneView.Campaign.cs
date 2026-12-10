@@ -42,6 +42,7 @@ public sealed partial class ZoneView
             DressFront(slot);
         }
 
+        RefreshHomecoming();
         foreach ((int index, StreetChunk chunk) in chunks)
         {
             DressGround(index, chunk);
@@ -61,6 +62,8 @@ public sealed partial class ZoneView
             DressFront(facadeMarks[building]);
         }
 
+        RefreshHomecoming();
+
         DressGround(index, chunk);
         DressVehicles(chunk);
     }
@@ -74,6 +77,11 @@ public sealed partial class ZoneView
 
         FrontCare care = world.CareOf(slot.Building);
         FrontDressing dressing = CampaignLookRules.Dressing(world.Seed, slot.Building.Id, world.DayNumber, care);
+        if (world.HasFamily(slot.Building.Id))
+        {
+            // Whoever was looked for here is not looked for any more.
+            dressing = dressing with { Missing = 0 };
+        }
         if (dressing == slot.Dressed)
         {
             return;

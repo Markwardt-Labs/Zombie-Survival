@@ -174,6 +174,7 @@ public partial class GameWorld
             Raids = Progress.Raids,
             FinalStarted = Campaign.Beacon is BeaconPhase.Raid or BeaconPhase.Won,
             FinalWon = Campaign.Beacon == BeaconPhase.Won,
+            DaysSinceWin = DaysSinceWin,
         };
     }
 
@@ -186,6 +187,7 @@ public partial class GameWorld
         }
 
         storyTimer = 3f;
+        HostNoteWinDay();
         if (Hud.EndingOpen || StoryPlan.Next(storyDone, StorySnapshotNow(), playTime, storyLastAt) is not { } beat)
         {
             return;
@@ -575,6 +577,7 @@ public partial class GameWorld
             }
         }
 
+        BarkReturnees(zone);
         if (traderActor != null && traderActor.Visit.Zone == zone && traderActor.Position.DistanceTo(Local.Position) < 200f && Chance(0.35f))
         {
             Speak(30_000_000, traderActor, BarkSituation.Greeting, null, null, City.Zones[zone].District);
@@ -718,6 +721,14 @@ public partial class GameWorld
         else if (ZombieNear(crew.Zone, crew.Position, 300f) && Chance(0.5f))
         {
             situation = BarkSituation.Zombie;
+        }
+        else if (!crew.Keeper && Chance(0.1f) && RemarkOn(crew))
+        {
+            return;
+        }
+        else if (HomecomingStage > 0 && Chance(0.04f))
+        {
+            situation = BarkSituation.Homecoming;
         }
         else if (member.Specialist != null && Chance(0.07f))
         {

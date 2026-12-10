@@ -17,6 +17,31 @@ public sealed record GroundData
 
     /// <summary>Gets the footprints and tyre tracks still showing.</summary>
     public List<PrintSave> Prints { get; init; } = [];
+
+    /// <summary>Gets the spilled packs of those who died, still lying.</summary>
+    public List<LostPackSave> LostPacks { get; init; } = [];
+}
+
+/// <summary>One spilled pack as it is kept in a save.</summary>
+public sealed record LostPackSave
+{
+    /// <summary>Gets the zone it lies in.</summary>
+    public int Zone { get; init; }
+
+    /// <summary>Gets its x.</summary>
+    public float X { get; init; }
+
+    /// <summary>Gets its y.</summary>
+    public float Y { get; init; }
+
+    /// <summary>Gets the <see cref="LostKinds"/> bits of what lies there.</summary>
+    public int Kinds { get; init; }
+
+    /// <summary>Gets which look it has.</summary>
+    public int Look { get; init; }
+
+    /// <summary>Gets the seconds it has lain.</summary>
+    public float Age { get; init; }
 }
 
 /// <summary>The stains of one blow as they are kept in a save.</summary>

@@ -172,4 +172,7 @@ public partial class GameWorld
         static int Count(Node node) => 1 + node.GetChildren().Sum(Count);
         return $"{views.Count}: {string.Join(", ", views.Values.GroupBy(v => v.Zone.Kind).Select(g => $"{g.Key} {g.Count()} views avg {g.Average(Count):0} nodes max {g.Max(Count)}"))}";
     }
+
+    /// <summary>Gets how many room views are built now.</summary>
+    public int DebugRoomViews => views.Values.Count(v => v.Zone.IsRoom);
 }

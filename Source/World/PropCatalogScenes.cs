@@ -9,6 +9,10 @@ public static partial class PropCatalog
         "scene_bench", "scene_haircut", "scene_rations", "scene_cradle", "scene_desks", "scene_toast", "scene_washline", "scene_refuge", "scene_booknest",
     ];
 
+    /// <summary>Returns whether a prop is one of the room scenes.</summary>
+    public static bool IsScene(string id)
+        => SceneIds.Contains(id);
+
     private static IEnumerable<PropDef> Scenes()
         =>
         [

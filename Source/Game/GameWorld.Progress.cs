@@ -73,6 +73,7 @@ public partial class GameWorld
     private void RefreshBaseMarkers()
     {
         RefreshMarkerBlocks();
+        StowRoomScenes();
         RefreshBaseLayout();
         foreach (ZoneView view in views.Values)
         {

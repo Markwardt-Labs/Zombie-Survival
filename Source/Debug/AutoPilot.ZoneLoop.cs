@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class AutoPilot
 {
-    /// <summary>A leak check over zone changes: walks the player through every zone of the city (`--rounds=N`, default 3; `--limit=N` visits only the first N zones), spawning and killing a crowd on the way, then returns to the start street and prints nodes, objects, resources, memory, textures, the art caches, the idle script time and the hidden nodes that still process. Prints `ZONELOOP FAIL` when a later round grows the node count or leaves orphan nodes, then `zoneloop: ok`.</summary>
+    /// <summary>A leak check over zone changes: walks the player through every zone of the city (`--rounds=N`, default 3; `--limit=N` visits only the first N zones), spawning and killing a crowd on the way, then returns to the start street and prints nodes, objects, resources, memory, textures, the art caches, the idle script time and the hidden nodes that still process. Prints `ZONELOOP FAIL` when a later round grows the node count or leaves orphan nodes or more room views stay built than are kept, then `zoneloop: ok`.</summary>
     private async Task ZoneLoop(GameWorld world)
     {
         CityMap city = world.City;
@@ -52,6 +52,13 @@ public partial class AutoPilot
             world.DebugTeleport(start, home);
             await Wait(12.0);
             await ZoneLoopReport(world, $"round {round}");
+
+            // Nothing in a room the loop has left holds it, so only the kept ones and a few holding a trap or a body may stay.
+            if (world.DebugRoomViews > GameWorld.KeptViews + 8)
+            {
+                fails++;
+                GD.Print($"ZONELOOP FAIL round {round} keeps {world.DebugRoomViews} room views built, the limit is {GameWorld.KeptViews}");
+            }
 
             // The dead pile up while the loop wanders (they are spawned and killed on the way), so their nodes are not counted. Neither is
             // the ambient life: each zone view fills it in a few sprites at a time, so every further visit adds some up to the planned number.

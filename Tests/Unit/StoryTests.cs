@@ -23,6 +23,7 @@ public class StoryTests(Node testScene) : TestClass(testScene)
             Raids = 8,
             FinalStarted = true,
             FinalWon = true,
+            DaysSinceWin = 30,
         };
 
     private static short[] Samples(string name)
@@ -65,9 +66,9 @@ public class StoryTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
-    public void TheStoryHasAboutFiftyFiveBeatsWithUniqueIdsAndTwoToFiveShortLines()
+    public void TheStoryHasAboutSixtyBeatsWithUniqueIdsAndTwoToFiveShortLines()
     {
-        StoryCatalog.All.Count.ShouldBeInRange(50, 60);
+        StoryCatalog.All.Count.ShouldBeInRange(55, 70);
         StoryCatalog.All.Select(b => b.Id).Distinct().Count().ShouldBe(StoryCatalog.All.Count);
         foreach (StoryBeat beat in StoryCatalog.All)
         {
@@ -158,8 +159,10 @@ public class StoryTests(Node testScene) : TestClass(testScene)
             now += StoryPlan.MinGap;
         }
 
-        order.Count.ShouldBe(StoryCatalog.All.Count);
-        order.ShouldBe(StoryCatalog.All.Select(b => b.Id));
+        // Once Harbor Watch has said goodnight to the finished city, its older broadcasts are not sent any more.
+        int win = StoryCatalog.All.Select(b => b.Id).ToList().IndexOf("final_won");
+        StoryBeat[] due = [.. StoryCatalog.All.Where((b, i) => i <= win || b.Speaker != StoryCatalog.Station || b.Id == "after_band_last")];
+        order.ShouldBe(due.Select(b => b.Id));
     }
 
     [Test]

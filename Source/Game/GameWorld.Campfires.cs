@@ -59,7 +59,6 @@ public partial class GameWorld
 
         Local.Bag.TakeOne(slot);
         BagChanged();
-        SendInventoryNow();
         Local.StartWork(CrewTool.Coil, FieldUseLook.SetSeconds);
         Hud.CloseOpenPanel();
         if (IsHost)

@@ -29,7 +29,7 @@ internal static class SoundPicks
 
     /// <summary>Returns the sound of an item going into the bag.</summary>
     public static string Pickup(string id, ItemKind kind)
-        => id is "pistolammo" or "shells" or "arrows" or "bolts" or "rifleammo" or "battery" ? "pickup_ammo" : kind switch
+        => id.StartsWith("ammo_", StringComparison.Ordinal) || id is "arrow" or "bolt" or "slingstone" or "battery" ? "pickup_ammo" : kind switch
         {
             ItemKind.Food => "pickup_food",
             ItemKind.Medicine => "pickup_med",

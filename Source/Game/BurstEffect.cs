@@ -99,6 +99,18 @@ public sealed partial class BurstEffect : Node2D
     public static List<StainSave> StainsToSave(Node within)
         => [.. stained.Where(b => IsInstanceValid(b) && !b.IsQueuedForDeletion() && b.Zone >= 0 && within.IsAncestorOf(b)).Select(b => b.ToSave())];
 
+    /// <summary>Makes the stains a blood burst leaves once its drops are down, for a blow nobody on this machine watches.</summary>
+    public static BurstEffect Landed(FxKind kind, SeededRandom random, Vector2 position, int zone)
+    {
+        BurstEffect burst = new(kind, random) { Position = position, Zone = zone };
+        while (!burst.settled)
+        {
+            burst._Process(1.0 / 60.0);
+        }
+
+        return burst;
+    }
+
     /// <summary>Makes the stains of a save as they lay, already settled.</summary>
     public static BurstEffect Restore(StainSave save)
     {

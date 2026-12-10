@@ -770,13 +770,14 @@ public partial class GameWorld
 
     private void SpawnFxLocal(int zone, Vector2 position, FxKind kind, bool facingRight = true)
     {
-        if (zone != Local.Zone && kind != FxKind.Scare)
-        {
-            return;
-        }
-
         if (zone != Local.Zone)
         {
+            // The save is the host's, so it keeps the blood of floors it is not watching too.
+            if (IsHost && HitSprayRules.IsBlood(kind))
+            {
+                HoldParent(zone).AddChild(BurstEffect.Landed(kind, new SeededRandom(FxSeed(zone, position, kind)), position, zone));
+            }
+
             return;
         }
 

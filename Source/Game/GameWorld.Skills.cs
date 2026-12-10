@@ -201,14 +201,28 @@ public partial class GameWorld
         if (GD.Randf() < SkillRules.SaveChance(level) + ProjectGoods.ToolWallSave(Campaign.HasProject(BaseProjects.ToolWall)) + GearRules.CraftSave(Local.Bag.CountOf))
         {
             bool kept = false;
+            List<(string Id, int Count)> over = [];
             foreach (string input in before.Keys.Where(k => Local.Bag.CountOf(k) < before[k]))
             {
-                kept |= Local.Bag.Add(input, 1) == 0;
+                if (Local.Bag.Add(input, 1) == 0)
+                {
+                    kept = true;
+                }
+                else
+                {
+                    over.Add((input, 1));
+                }
             }
 
             if (kept)
             {
                 BagChanged();
+            }
+
+            if (over.Count > 0)
+            {
+                NoteBagFull("The rest lies at your feet");
+                SettleLoot(0, SpillState.Stacks(over));
             }
         }
 

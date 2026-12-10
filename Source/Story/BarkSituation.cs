@@ -101,4 +101,7 @@ public enum BarkSituation
 
     /// <summary>A survivor speaks about a rival at the base.</summary>
     Rivals,
+
+    /// <summary>People who have come home after the beacon, or who live to see it, speak of it.</summary>
+    Homecoming,
 }

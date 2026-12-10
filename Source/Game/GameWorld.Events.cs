@@ -658,15 +658,7 @@ public partial class GameWorld
             : site.Seed >= EventSite.AirdropSeed
                 ? LootTable.Airdrop(random, district, site.Seed - EventSite.AirdropSeed)
                 : LootTable.Event(random, district, site.Kind == EventSiteKind.Crate ? random.Int(8, 11) : random.Int(5, 8));
-        string json = JsonSerializer.Serialize(loot.Select(l => new[] { l.Id, l.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) }).ToList());
-        if (peer == Multiplayer.GetUniqueId())
-        {
-            GrantLoot(json);
-        }
-        else
-        {
-            RpcId(peer, nameof(RpcLoot), json);
-        }
+        SendLoot(peer, loot);
     }
 
     /// <summary>Swaps the loot of a container for a better stack when a distress call marked it.</summary>

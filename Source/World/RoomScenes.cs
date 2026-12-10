@@ -70,6 +70,23 @@ public static class RoomScenes
         }
     }
 
+    /// <summary>Takes the scenes of one building out of the way, so they stop nobody, or puts them back. The pieces stay in their floors, since saves count props by index. Call it only when the state changes.</summary>
+    public static void SetStowed(IReadOnlyList<ZoneInfo> zones, IReadOnlyList<RoomScene> plans, int building, bool stowed)
+    {
+        foreach (RoomScene plan in plans.Where(p => zones[p.Zone].BuildingId == building))
+        {
+            Rect2 body = Colliders.Of(PropCatalog.Get(plan.Prop), plan.X, plan.FootY);
+            if (stowed)
+            {
+                zones[plan.Zone].Blockers.Remove(body);
+            }
+            else
+            {
+                zones[plan.Zone].Blockers.Add(body);
+            }
+        }
+    }
+
     // The scene used least so far in the city goes first, so every kind turns up.
     private static RoomScene? PlanOne(ZoneInfo floor, SeededRandom random, Dictionary<string, int> used, List<Rect2> taken)
     {

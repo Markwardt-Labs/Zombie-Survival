@@ -53,6 +53,9 @@ public sealed partial class CampaignState
     /// <summary>Gets or sets where the alarm beacon and the final raid stand.</summary>
     public BeaconPhase Beacon { get; set; }
 
+    /// <summary>Gets or sets the day the final raid was won, or zero when it is not won or the day is not known yet.</summary>
+    public int WonDay { get; set; }
+
     /// <summary>Gets or sets how many lost outposts were retaken.</summary>
     public int Retaken { get; set; }
 
@@ -391,12 +394,13 @@ public sealed partial class CampaignState
 
     /// <summary>Returns the saved form.</summary>
     public CampaignData ToData()
-        => new() { Base = Base, Beacon = (int)Beacon, Outposts = outposts.Order().ToList(), Lost = lost.Order().ToList(), Blocked = blocked.Order().ToList(), Retaken = Retaken, Projects = projects.Order().ToList(), Powers = powers.Order().Select(p => p.ToString()).ToList(), Researching = Researching?.ToString(), ResearchProgress = ResearchProgress, Kills = Kills, Crafted = Crafted, Stats = stats.ToDictionary(s => s.Key.ToString(), s => s.Value), Memorials = [.. memorials] };
+        => new() { Base = Base, Beacon = (int)Beacon, WonDay = WonDay, Outposts = outposts.Order().ToList(), Lost = lost.Order().ToList(), Blocked = blocked.Order().ToList(), Retaken = Retaken, Projects = projects.Order().ToList(), Powers = powers.Order().Select(p => p.ToString()).ToList(), Researching = Researching?.ToString(), ResearchProgress = ResearchProgress, Kills = Kills, Crafted = Crafted, Stats = stats.ToDictionary(s => s.Key.ToString(), s => s.Value), Memorials = [.. memorials] };
 
     /// <summary>Replaces the state with a saved one, ignoring buildings that do not exist.</summary>
     public void Load(CampaignData data, int buildingCount)
     {
         Beacon = Enum.IsDefined((BeaconPhase)data.Beacon) ? (BeaconPhase)data.Beacon : BeaconPhase.Idle;
+        WonDay = Beacon == BeaconPhase.Won ? Math.Max(0, data.WonDay) : 0;
         outposts.Clear();
         lost.Clear();
         blocked.Clear();

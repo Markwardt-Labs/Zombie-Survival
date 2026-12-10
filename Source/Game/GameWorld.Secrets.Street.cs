@@ -105,17 +105,4 @@ public partial class GameWorld
         HostInformationRoll(peer, zone, container, BuildingType.Manor);
         SendLoot(peer, loot);
     }
-
-    private void SendLoot(int peer, List<(string Id, int Count)> loot)
-    {
-        string json = JsonSerializer.Serialize(loot.Select(l => new[] { l.Id, l.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) }).ToList());
-        if (peer == Multiplayer.GetUniqueId())
-        {
-            GrantLoot(json);
-        }
-        else
-        {
-            RpcId(peer, nameof(RpcLoot), json);
-        }
-    }
 }

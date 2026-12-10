@@ -100,6 +100,13 @@ public sealed partial class SkyView : Node2D
         passing.ZIndex = 1;
     }
 
+    /// <summary>Gets the searchlight of what passes, or null when none shines.</summary>
+    public SkyBeam? Searchlight => Visible ? passing.Beam : null;
+
+    /// <summary>Leaves the searchlight beam to the view that owns this sky.</summary>
+    public void TakeSearchlight()
+        => passing.BeamTaken = true;
+
     /// <summary>Gets what is passing through this sky, or null when it is empty.</summary>
     public SkyHappeningKind? Passing => passing.Shown;
 

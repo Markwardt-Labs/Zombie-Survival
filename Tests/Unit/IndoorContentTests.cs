@@ -83,6 +83,26 @@ public class IndoorContentTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void ScenesOfABaseAreClearedAwayAndPutBackWithoutLosingAPiece()
+    {
+        CityMap city = CityMap.Generate(4);
+        IReadOnlyList<RoomScene> plans = Scenes(city);
+        RoomScenes.Apply(city.Zones, plans);
+        RoomScene plan = plans[0];
+        ZoneInfo floor = city.Zones[plan.Zone];
+        Vector2 middle = Colliders.Of(PropCatalog.Get(plan.Prop), plan.X, plan.FootY).GetCenter();
+        int pieces = floor.Props.Count;
+        floor.CanStand(middle).ShouldBeFalse();
+
+        RoomScenes.SetStowed(city.Zones, plans, floor.BuildingId, true);
+        floor.CanStand(middle).ShouldBeTrue();
+        floor.Props.Count.ShouldBe(pieces);
+
+        RoomScenes.SetStowed(city.Zones, plans, floor.BuildingId, false);
+        floor.CanStand(middle).ShouldBeFalse();
+    }
+
+    [Test]
     public void EveryIndoorAnimalLivesSomewhereAndAKeptHouseHasNoVermin()
     {
         foreach (int seed in seeds)

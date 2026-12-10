@@ -18,14 +18,18 @@ public partial class GameWorld
 
     private float deathTimer;
 
-    /// <summary>Marks the local bag as changed so it is sent to the host soon and the hotbar redraws.</summary>
-    public void BagChanged()
+    /// <summary>Marks the local bag as changed: the hotbar redraws and the host is told at once, so it never keeps an item that has left the bag or misses one that came in. <paramref name="report"/> is false when the caller tells the host itself.</summary>
+    public void BagChanged(bool report = true)
     {
         inventoryDirty = true;
         ObserveDiscovery();
         Hud.RefreshBag(Local.Bag);
         Local.RefreshFrames();
         RefreshWornLook();
+        if (report)
+        {
+            SendInventoryNow();
+        }
     }
 
     private void AddLocalPlayer()
@@ -36,7 +40,7 @@ public partial class GameWorld
         Local = new PlayerActor(this, peer, session.PlayerName, look, true) { Zone = City.StartZone };
         Players[peer] = Local;
         peerNames[peer] = session.PlayerName;
-        ApplyPlayerSave(saved);
+        List<ItemStack> unfitted = ApplyPlayerSave(saved);
         if (IsHost)
         {
             HostClaimTraps(peer, session.PlayerName);
@@ -46,11 +50,16 @@ public partial class GameWorld
         EntityParent(Local.Zone).AddChild(Local);
         Hud.RefreshBag(Local.Bag);
         ApplyLocalZone();
+        if (unfitted.Count > 0)
+        {
+            SettleLoot(0, unfitted);
+        }
     }
 
-    private void ApplyPlayerSave(PlayerSave? saved)
+    private List<ItemStack> ApplyPlayerSave(PlayerSave? saved)
     {
         LoadDiscovery(saved);
+        List<ItemStack> unfitted = [];
         if (saved == null)
         {
             Local.Zone = City.StartZone;
@@ -59,7 +68,7 @@ public partial class GameWorld
         }
         else
         {
-            Local.Bag.Load(saved.Inventory);
+            unfitted = Local.Bag.Load(saved.Inventory);
             Local.Health = Math.Max(30f, saved.Health);
             localRespawn = saved.Respawn;
             Barter.Load(saved.Barter);
@@ -74,6 +83,7 @@ public partial class GameWorld
 
         Local.RefreshFrames();
         RefreshWornLook();
+        return unfitted;
     }
 
     // The character as saved with the game: what the editor chose, without the armor that comes from the bag.
@@ -217,11 +227,19 @@ public partial class GameWorld
             return;
         }
 
+        List<(string Id, ItemKind Kind)> lost = [];
         foreach (string id in Local.Bag.Slots.Where(s => s != null && !s.Def.IsWeapon).Select(s => s!.Id).Distinct().ToList())
         {
             int count = Local.Bag.CountOf(id);
             Local.Bag.Remove(id, count / 2);
+            if (count >= 2)
+            {
+                lost.Add((id, ItemCatalog.Get(id).Kind));
+            }
         }
+
+        // Where they fell the pack lies spilled, before they are moved.
+        LeaveLostPack(Local.Zone, Local.Position, LostPackRules.Of(lost));
 
         if (Local.Bag.Equipped == null)
         {

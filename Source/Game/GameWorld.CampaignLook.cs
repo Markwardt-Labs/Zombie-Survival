@@ -5,7 +5,11 @@ public partial class GameWorld
 {
     /// <summary>Returns how a building front is looked after right now.</summary>
     public FrontCare CareOf(BuildingInfo building)
-        => CampaignLookRules.CareOf(MarkOf(building), IsPlaceBuilding(building.Id), building.IsManor, building.Id == Campaign.Base, Campaign.Outposts.Contains(building.Id), NearBase(building));
+    {
+        FrontCare care = CampaignLookRules.CareOf(MarkOf(building), IsPlaceBuilding(building.Id), building.IsManor, building.Id == Campaign.Base, Campaign.Outposts.Contains(building.Id), NearBase(building));
+        // A family that has come home looks after its own wall.
+        return care == FrontCare.Neglected && FamilyHome(building) ? FrontCare.Recovering : care;
+    }
 
     private bool NearBase(BuildingInfo building)
     {

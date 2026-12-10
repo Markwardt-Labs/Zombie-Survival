@@ -301,6 +301,10 @@ public static class ArtLibrary
     public static Texture2D Wound(int variant)
         => Cached(($"wound{variant % WoundArt.Variants}", () => WoundArt.Paint(variant % WoundArt.Variants)));
 
+    /// <summary>Returns the picture of a bundle lying on the ground.</summary>
+    public static Texture2D Spill(SpillLook look)
+        => Cached(($"spill{look}", () => SpillArt.Paint(look)));
+
     public static Texture2D Shadow(int width)
         => Cached(ShadowArt(width));
 

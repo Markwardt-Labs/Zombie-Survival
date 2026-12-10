@@ -11,12 +11,15 @@ public sealed partial class ZoneView
     {
         sky = new SkyView(Zone.Width, Zone.District);
         sky.RaiseFliers();
+        sky.TakeSearchlight();
         AddChild(sky);
         skyline = new SkylineView(Zone.Width, Zone.Seed, Zone.District) { Position = new Vector2(0f, -roofSkylineLift) };
         AddChild(skyline);
         AddChild(new DrawLayer(PaintRoof, -2));
         snowLayer = new DrawLayer(PaintSnow, -1) { Visible = false };
         AddChild(snowLayer);
+        searchlight = new RoofSearchlight(Zone.Floor);
+        AddChild(searchlight);
         AddChild(Entities);
         for (int i = 0; i < Zone.StreetProps.Count; i++)
         {
@@ -41,6 +44,8 @@ public sealed partial class ZoneView
     }
 
     private DrawLayer? snowLayer;
+
+    private RoofSearchlight? searchlight;
 
     // A cold snap dusts the roof: white drifts along the parapet foot and a scatter of thin patches that melt away when the weather ends.
     private void UpdateRoofSnow()

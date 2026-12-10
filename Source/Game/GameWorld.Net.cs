@@ -74,7 +74,8 @@ public partial class GameWorld
         if (IsHost && Players.TryGetValue(peer, out PlayerActor? player))
         {
             (int zone, Vector2 spot) = SavedSpot(player);
-            savedPlayers[player.DisplayName] = PlayerSave.Departed(savedPlayers.GetValueOrDefault(player.DisplayName), remoteBags.GetValueOrDefault(peer), SavedSkills(player), SavedNotes(player), player.Health, zone, spot, SavedRespawn(player), SavedHeard(player), BedrollRules.ToSave(traps.BedrollOf(peer)), SavedLocations(player), SavedLook(player), SavedFuel(player), SavedBedrollWait(player));
+            InventoryData bag = HostSettleOwed(player);
+            savedPlayers[player.DisplayName] = PlayerSave.Departed(savedPlayers.GetValueOrDefault(player.DisplayName), bag, SavedSkills(player), SavedNotes(player), player.Health, zone, spot, SavedRespawn(player), SavedHeard(player), BedrollRules.ToSave(traps.BedrollOf(peer)), SavedLocations(player), SavedLook(player), SavedFuel(player), SavedBedrollWait(player));
             Rpc(nameof(RpcPlayerLeft), peer);
         }
 
@@ -134,7 +135,7 @@ public partial class GameWorld
         }
     }
 
-    // What has just left the bag for the world must reach the host before the word that it was set down, or a save in between would keep both.
+    // What has just left or entered the bag must reach the host before the word of what was done with it, or a save in between would keep both or neither.
     private void SendInventoryNow()
     {
         if (!IsHost)
@@ -404,6 +405,8 @@ public partial class GameWorld
         {
             RpcId(peer, nameof(RpcForageLure), fisher, true);
         }
+
+        RpcId(peer, nameof(RpcSpills), JsonSerializer.Serialize(spills.ToData()));
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
@@ -652,10 +655,6 @@ public partial class GameWorld
             MarkSearched(zoneId, containerId);
         }
     }
-
-    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RpcLoot(string json)
-        => GrantLoot(json);
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void RpcHeal(float amount)

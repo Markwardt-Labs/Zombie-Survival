@@ -119,7 +119,7 @@ public partial class GameWorld
         Interaction? reachGate = GateDoorInReach(zone, position);
         if (found == null)
         {
-            return reachGate;
+            return reachGate ?? FullSpillInteraction(zone, position);
         }
 
         nearbyDoor ??= reachGate;
@@ -165,6 +165,11 @@ public partial class GameWorld
             Interaction? interaction = GateInteraction(gate);
             if (interaction != null)
             {
+                if (SpillUnderfoot(zone, position) is { } underfoot)
+                {
+                    return underfoot;
+                }
+
                 isDoor = gate.HasDoor;
                 return interaction;
             }
@@ -237,6 +242,7 @@ public partial class GameWorld
         Offer(RouteInteraction(zone, position), InteractionImportance.Route);
         Offer(TradeSystemsInteraction(zone, position), InteractionImportance.TradeSystem);
         Offer(TrapInteraction(zone, position), InteractionImportance.Trap);
+        Offer(SpillInteraction(zone, position), InteractionImportance.Spill);
         Offer(PetStrayInteraction(zone, position), InteractionImportance.Pet);
         int index = InteractionPriority.Pick(candidates);
         return index < 0 ? null : found[index];
@@ -399,46 +405,7 @@ public partial class GameWorld
         BroadcastSearched(zoneId, containerId);
         HostInformationRoll(peer, zone, container, building.Type);
         HostSearchTriggers(zone, container, peer);
-        string json = JsonSerializer.Serialize(loot.Select(l => new[] { l.Id, l.Count.ToString(System.Globalization.CultureInfo.InvariantCulture) }).ToList());
-        if (peer == Multiplayer.GetUniqueId())
-        {
-            GrantLoot(json);
-        }
-        else
-        {
-            RpcId(peer, nameof(RpcLoot), json);
-        }
-    }
-
-    private void GrantLoot(string json)
-    {
-        List<string[]>? items = JsonSerializer.Deserialize<List<string[]>>(json);
-        if (items == null || items.Count == 0)
-        {
-            return;
-        }
-
-        List<(string Id, ItemKind Kind)> taken = [];
-        foreach (string[] entry in items)
-        {
-            if (!ItemCatalog.Exists(entry[0]) || !int.TryParse(entry[1], out int count))
-            {
-                continue;
-            }
-
-            int left = Local.Bag.Add(NoteCatalog.IsNote(entry[0]) ? NoteCatalog.IdOf(NoteCatalog.Fresh(NoteCatalog.IndexOf(entry[0]), Journal)) : entry[0], count);
-            if (left < count)
-            {
-                taken.Add((entry[0], ItemCatalog.Get(entry[0]).Kind));
-            }
-        }
-
-        if (taken.Count > 0)
-        {
-            PlayOwn(SoundPicks.PickupOf(taken));
-        }
-
-        BagChanged();
+        SendLoot(peer, loot);
     }
 
     private void MarkSearched(int zoneId, int containerId)
@@ -627,7 +594,16 @@ public partial class GameWorld
 
     /// <summary>Asks for items from the manor stash.</summary>
     public void ManorTake(string id, int count)
-        => SendManorAction("take", id, count);
+    {
+        int fits = ItemCatalog.Exists(id) ? Math.Min(count, Local.Bag.RoomFor(id)) : 0;
+        if (fits <= 0)
+        {
+            NoteBagFull("It stays in storage");
+            return;
+        }
+
+        SendManorAction("take", id, fits);
+    }
 
     /// <summary>Asks to build an upgrade.</summary>
     public void ManorBuy(ManorUpgrade upgrade)
@@ -693,17 +669,7 @@ public partial class GameWorld
     }
 
     private void SendGrant(int peer, string id, int count)
-    {
-        string json = JsonSerializer.Serialize(new List<string[]> { new[] { id, count.ToString(System.Globalization.CultureInfo.InvariantCulture) } });
-        if (peer == Multiplayer.GetUniqueId())
-        {
-            GrantLoot(json);
-        }
-        else
-        {
-            RpcId(peer, nameof(RpcLoot), json);
-        }
-    }
+        => SendLoot(peer, [(id, count)]);
 
     private void SendGrantHeal(int peer, float amount)
     {

@@ -3,11 +3,11 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>The pure rules of what a figure wears for its numbers (<see cref="FigureKit"/>): bag gear, skill perks, researched serum and the work clothes of a survivor.</summary>
 public static class FigureKitRules
 {
-    /// <summary>The skill level at which the first mark of a skill appears; mechanics shows its mark with its first perk, <see cref="MechanicsMark"/>.</summary>
-    public static readonly int MarkLevel = 5;
+    /// <summary>The skill level at which the first mark of a skill appears, with its first perk.</summary>
+    public static readonly int MarkLevel = 3;
 
-    /// <summary>The level of the first mark of mechanics.</summary>
-    public static readonly int MechanicsMark = 3;
+    /// <summary>The level at which the second mark of a skill appears, with its third perk.</summary>
+    public static readonly int MasteryLevel = 8;
 
     private static readonly (string Item, FigureKit Kit)[] gear =
     [
@@ -48,21 +48,26 @@ public static class FigureKitRules
         return kit;
     }
 
-    /// <summary>Returns the marks of the skills at their levels: one from the first mark level and a second at the highest level.</summary>
+    /// <summary>Returns the marks of the skills at their levels: one from the first mark level, a second from the mastery level and the master's sash at the highest level.</summary>
     public static FigureKit Skills(Func<SkillKind, int> level)
     {
         FigureKit kit = FigureKit.None;
         foreach ((SkillKind skill, FigureKit mark, FigureKit mastery) in skills)
         {
             int at = level(skill);
-            if (at >= (skill == SkillKind.Mechanics ? MechanicsMark : MarkLevel))
+            if (at >= MarkLevel)
             {
                 kit |= mark;
             }
 
-            if (at >= SkillRules.MaxLevel)
+            if (at >= MasteryLevel)
             {
                 kit |= mastery;
+            }
+
+            if (at >= SkillRules.MaxLevel)
+            {
+                kit |= FigureKit.Master;
             }
         }
 

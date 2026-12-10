@@ -93,11 +93,27 @@ internal static class FacadeParts
         c.Rect(x + 9, g - 15, 1, 4, new Color(0.7f, 0.2f, 0.2f));
     }
 
+    /// <summary>Returns the number of a house with a seed, from 10 to 99 whatever the sign of the seed.</summary>
+    public static int NumberOf(int seed)
+        => 10 + (int)((((seed * 7L) % 90) + 90) % 90);
+
     public static void HouseNumber(FacadeContext f, int x, int y)
     {
         FacadeCanvas c = f.C;
-        string number = (10 + ((f.Seed * 7) % 90)).ToString();
+        string number = NumberOf(f.Seed).ToString();
         int w = PixelFont.Measure(number) + 4;
+
+        // The plate goes right of the door, or left of it where a window is in the way, and nowhere rather than across the glass.
+        bool Covers(int at) => f.Openings.Any(o => new Rect2I(o.CenterX - (o.Width / 2), o.Top, o.Width, o.Height).Intersects(new Rect2I(at - 1, y - 1, w + 2, 9)));
+        if (Covers(x))
+        {
+            x -= 40 + w;
+            if (x < 1 || Covers(x))
+            {
+                return;
+            }
+        }
+
         c.Rect(x - 1, y - 1, w + 2, 9, f.Ink);
         c.Rect(x, y, w, 7, new Color(0.78f, 0.74f, 0.64f));
         PixelFont.Draw(c, number, x + 2, y + 1, new Color(0.18f, 0.14f, 0.16f));

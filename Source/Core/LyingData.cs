@@ -41,6 +41,9 @@ public sealed record LyingData
 
     /// <summary>Gets the recruits at work who lie knocked down.</summary>
     public List<CrewDownSave> CrewDown { get; init; } = [];
+
+    /// <summary>Gets the specialists not yet recruited who lie knocked down, keyed by their encounter number.</summary>
+    public List<CrewDownSave> WaitingDown { get; init; } = [];
 }
 
 /// <summary>One zombie or hostile survivor guarding loot of a world event, as it is kept in a save.</summary>
@@ -108,10 +111,10 @@ public sealed record PartySave
     public float Y { get; init; }
 }
 
-/// <summary>One knocked down recruit as it is kept in a save.</summary>
+/// <summary>One knocked down recruit, or specialist waiting to be recruited, as it is kept in a save.</summary>
 public sealed record CrewDownSave
 {
-    /// <summary>Gets the key of the person (<see cref="NpcKeys"/>).</summary>
+    /// <summary>Gets the key of the person (<see cref="NpcKeys"/>), or the encounter number of a waiting specialist.</summary>
     public int Key { get; init; }
 
     /// <summary>Gets the zone they lie in.</summary>

@@ -87,4 +87,7 @@ public enum FigureKit : uint
 
     /// <summary>A loyal survivor's gold neckerchief.</summary>
     Kerchief = 1u << 26,
+
+    /// <summary>The purple sash of someone who has taken a skill as far as it goes.</summary>
+    Master = 1u << 27,
 }

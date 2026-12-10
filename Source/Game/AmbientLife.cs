@@ -43,6 +43,8 @@ public sealed partial class AmbientLife : Node2D
 
     private readonly Dictionary<int, IReadOnlyList<RainPuddle>> puddles = [];
 
+    private readonly Vector2[] poolEdge = new Vector2[18];
+
     private IReadOnlyList<Perch>? perches;
 
     private IReadOnlyList<BladeSign>? blades;
@@ -168,9 +170,15 @@ public sealed partial class AmbientLife : Node2D
             wet.QueueRedraw();
         }
 
-        if (zone.Kind == ZoneKind.Street && (world.GroundSnow > 0.005f || snowShown))
+        bool lying = world.GroundSnow > 0.005f;
+        for (int i = 0; i < WeatherMarkRules.Count; i++)
         {
-            snowShown = world.GroundSnow > 0.005f;
+            lying |= world.GroundMark((WeatherMark)i) > 0.005f;
+        }
+
+        if (zone.Kind == ZoneKind.Street && (lying || snowShown))
+        {
+            snowShown = lying;
             snow.QueueRedraw();
         }
     }
@@ -419,6 +427,7 @@ public sealed partial class AmbientLife : Node2D
     // A cold snap dusts the road: a pale bluish wash, a drift along the curb and scattered thin patches, laid from the camera cell so they hold still as the street scrolls. It melts away after the weather ends.
     private void PaintSnow(DrawLayer layer)
     {
+        PaintWeatherMarks(layer);
         float cover = world.GroundSnow;
         if (zone.Kind != ZoneKind.Street || cover <= 0.005f)
         {
@@ -444,6 +453,45 @@ public sealed partial class AmbientLife : Node2D
                 if (random.Chance(0.6f))
                 {
                     layer.DrawRect(new Rect2(x, y, width, height), new Color(0.94f, 0.97f, 1f, random.Range(0.25f, 0.5f) * cover));
+                }
+            }
+        }
+    }
+
+    // Sand, leaves, ice and ash gather at the foot of the walls and along the curb first, then thinly over the road. Each patch has its own level at which it appears, so they build up one by one and go the same way.
+    private void PaintWeatherMarks(DrawLayer layer)
+    {
+        if (zone.Kind != ZoneKind.Street)
+        {
+            return;
+        }
+
+        int first = (int)MathF.Floor((cameraX - 340f) / 40f);
+        int last = (int)MathF.Floor((cameraX + 340f) / 40f);
+        for (int kind = 0; kind < WeatherMarkRules.Count; kind++)
+        {
+            WeatherMark mark = (WeatherMark)kind;
+            float cover = world.GroundMark(mark);
+            if (cover <= 0.005f)
+            {
+                continue;
+            }
+
+            for (int cell = first; cell <= last; cell++)
+            {
+                SeededRandom random = SeededRandom.From(zone.Seed, 7600 + kind, cell);
+                for (int i = 0; i < 4; i++)
+                {
+                    float x = (cell * 40f) + random.Range(0f, 40f);
+                    float y = CityMap.BaseY + i switch { 0 => random.Range(5f, 11f), 1 => random.Range(46f, 56f), _ => random.Range(16f, 140f) };
+                    int look = random.Int(0, WeatherMarkArt.Looks);
+                    float from = random.Range(0f, 0.8f) + (i > 1 ? 0.15f : 0f);
+                    if (cover > from)
+                    {
+                        ImageTexture texture = WeatherMarkArt.Of(mark, look);
+                        float alpha = Math.Clamp((cover - from) * 5f, 0f, 1f);
+                        layer.DrawTexture(texture, new Vector2(MathF.Round(x - (texture.GetWidth() / 2f)), MathF.Round(y - (texture.GetHeight() / 2f))), new Color(1f, 1f, 1f, alpha));
+                    }
                 }
             }
         }
@@ -484,10 +532,15 @@ public sealed partial class AmbientLife : Node2D
                 }
 
                 float radius = puddle.Width * 0.72f * fill;
+                if (radius < 3f)
+                {
+                    continue;
+                }
+
                 layer.DrawSetTransform(puddle.Position, 0f, new Vector2(1f, 0.36f));
-                layer.DrawCircle(Vector2.Zero, radius + 1.2f, new Color(0.5f, 0.6f, 0.76f, 0.3f * fill));
-                layer.DrawCircle(Vector2.Zero, radius, new Color(0.04f, 0.07f, 0.15f, 0.72f * fill));
-                layer.DrawCircle(new Vector2(-radius * 0.18f, -radius * 0.25f), radius * 0.62f, new Color(0.55f, 0.68f, 0.86f, 0.3f * fill));
+                DrawPool(layer, puddle.Phase, Vector2.Zero, radius + 1.2f, new Color(0.5f, 0.6f, 0.76f, 0.3f * fill));
+                DrawPool(layer, puddle.Phase, Vector2.Zero, radius, new Color(0.04f, 0.07f, 0.15f, 0.72f * fill));
+                DrawPool(layer, puddle.Phase + 0.37f, new Vector2(-radius * 0.18f, -radius * 0.25f), radius * 0.55f, new Color(0.55f, 0.68f, 0.86f, 0.3f * fill));
                 if (night > 0.35f && lamps != null)
                 {
                     PaintLampReflections(layer, puddle, radius, fill);
@@ -495,16 +548,39 @@ public sealed partial class AmbientLife : Node2D
 
                 if (rain > 0.3f)
                 {
-                    for (int ring = 0; ring < 2; ring++)
+                    // Single drops striking here and there, each spreading a small ripple before the next lands somewhere else.
+                    for (int drop = 0; drop < 3; drop++)
                     {
-                        float t = ((time * 0.9f) + puddle.Phase + (ring * 0.5f)) % 1f;
-                        layer.DrawArc(Vector2.Zero, Math.Max(1f, radius * 0.85f * t), 0f, MathF.Tau, 18, new Color(0.8f, 0.88f, 1f, (1f - t) * 0.55f * rain), 1f);
+                        float clock = (time * 1.6f) + puddle.Phase + (drop / 3f);
+                        float t = clock % 1f;
+                        int cycle = (int)clock;
+                        Vector2 at = new((Noise(puddle.Phase + drop, cycle) - 0.5f) * radius, (Noise(puddle.Phase - drop, cycle + 7) - 0.5f) * radius);
+                        layer.DrawArc(at, 1f + (t * Math.Min(4f, radius * 0.3f)), 0f, MathF.Tau, 10, new Color(0.8f, 0.88f, 1f, (1f - t) * 0.6f * rain), 1f);
                     }
                 }
 
                 layer.DrawSetTransform(Vector2.Zero);
             }
         }
+    }
+
+    private static float Noise(float seed, int step)
+    {
+        float value = MathF.Sin((seed * 78.233f) + (step * 12.9898f)) * 43758.547f;
+        return value - MathF.Floor(value);
+    }
+
+    // Standing water finds the low spots, so its edge wanders instead of making a circle. The phase gives each puddle its own outline.
+    private void DrawPool(DrawLayer layer, float phase, Vector2 center, float radius, Color color)
+    {
+        for (int i = 0; i < poolEdge.Length; i++)
+        {
+            float angle = i * MathF.Tau / poolEdge.Length;
+            float reach = radius * (0.72f + (0.5f * Noise(phase, i / 2)) + (0.08f * Noise(phase, i + 31)));
+            poolEdge[i] = center + new Vector2(MathF.Cos(angle) * reach, MathF.Sin(angle) * reach);
+        }
+
+        layer.DrawColoredPolygon(poolEdge, color);
     }
 
     // A lit street lamp near a puddle shows in it at night as a short warm streak, leaning toward the lamp: the light of the lamp on the water, not an effect.

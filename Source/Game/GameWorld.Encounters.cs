@@ -343,6 +343,8 @@ public partial class GameWorld
                 {
                     hostile.AssignTarget(target.PeerId);
                 }
+
+                world.hostileGuards[hostile.Id] = ([], ambushCache);
             }
 
             world.bands.Add(band);

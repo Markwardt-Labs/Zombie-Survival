@@ -11,16 +11,16 @@ public class StoryTests(Node testScene) : TestClass(testScene)
             Groups = 5,
             Connected = 15,
             Sources = [.. Enum.GetValues<SourceKind>()],
-            Nights = 12,
-            Hordes = 4,
-            Outposts = 8,
-            Survivors = 7,
+            Nights = 60,
+            Hordes = 12,
+            Outposts = 10,
+            Survivors = 12,
             Specialists = 4,
             Districts = [.. Enum.GetValues<District>()],
             HostilesSeen = true,
             CampsFreed = 2,
             BeaconParts = 3,
-            Raids = 3,
+            Raids = 8,
             FinalStarted = true,
             FinalWon = true,
         };
@@ -58,9 +58,9 @@ public class StoryTests(Node testScene) : TestClass(testScene)
         => epilogue.Lines.Concat([epilogue.Survivors, epilogue.Achievements]).Concat(epilogue.Credits).Concat(epilogue.Stats.SelectMany(s => new[] { s.Label, s.Value }));
 
     [Test]
-    public void TheStoryHasAboutFortyBeatsWithUniqueIdsAndTwoToFiveShortLines()
+    public void TheStoryHasAboutFiftyFiveBeatsWithUniqueIdsAndTwoToFiveShortLines()
     {
-        StoryCatalog.All.Count.ShouldBeInRange(38, 50);
+        StoryCatalog.All.Count.ShouldBeInRange(50, 60);
         StoryCatalog.All.Select(b => b.Id).Distinct().Count().ShouldBe(StoryCatalog.All.Count);
         foreach (StoryBeat beat in StoryCatalog.All)
         {

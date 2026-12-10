@@ -66,7 +66,7 @@ public static class BaseLayoutPlan
     private static readonly float tightGap = 3f;
 
     /// <summary>Lays out the stash and the props of the projects over the rooms and the outdoor space.</summary>
-    public static BaseLayout Build(IReadOnlyList<BaseSpace> rooms, BaseSpace? outdoor, IEnumerable<string> projects, int seed, bool stash, BaseDayLook day = BaseDayLook.None, int capacity = 0)
+    public static BaseLayout Build(IReadOnlyList<BaseSpace> rooms, BaseSpace? outdoor, IEnumerable<string> projects, int seed, bool stash, BaseDayLook day = BaseDayLook.None, int capacity = 0, IReadOnlyCollection<Specialist>? specialists = null)
     {
         List<BaseSpot> spots = [];
         List<(string, BaseProp)> skipped = [];
@@ -120,6 +120,12 @@ public static class BaseLayoutPlan
         {
             Place("tally", new BaseSite(BaseProp.TallyWall, BaseArea.Barracks), 0, false);
             Place("pins", new BaseSite(BaseProp.PinBoard, BaseArea.Mess), 0, false);
+        }
+
+        // What each specialist keeps at the base, in a fixed order so every machine places them alike.
+        foreach (Specialist specialist in (specialists ?? []).Distinct().Order())
+        {
+            Place($"specialist:{specialist}", BaseCatalog.RigOf(specialist), 0, false);
         }
 
         // The dressing of the day goes last, so it never moves a project prop: a laid table, a grave marker with candles, bunting.
@@ -435,11 +441,11 @@ public static class BaseLayoutPlan
     }
 
     /// <summary>Lays out the props of a base on a city: the rooms of the base building in order, and the yard of the manor or the roof of a building.</summary>
-    public static BaseLayout ForCity(CityMap city, int baseBuilding, IEnumerable<string> projects, int seed, Func<ZoneInfo, IReadOnlyList<Rect2>?>? blockers = null, BaseDayLook day = BaseDayLook.None, int capacity = 0)
+    public static BaseLayout ForCity(CityMap city, int baseBuilding, IEnumerable<string> projects, int seed, Func<ZoneInfo, IReadOnlyList<Rect2>?>? blockers = null, BaseDayLook day = BaseDayLook.None, int capacity = 0, IReadOnlyCollection<Specialist>? specialists = null)
     {
         BuildingInfo building = city.Buildings[baseBuilding];
         List<BaseSpace> rooms = [.. building.Rooms.OrderBy(r => r).Select(r => SpaceOf(city, city.Zones[r], blockers?.Invoke(city.Zones[r])))];
         BaseSpace? outdoor = building.IsManor ? SpaceOf(city, city.Zones[city.Manor.YardZone], blockers?.Invoke(city.Zones[city.Manor.YardZone])) : building.HasRoof ? SpaceOf(city, city.Zones[building.Roof], blockers?.Invoke(city.Zones[building.Roof])) : null;
-        return Build(rooms, outdoor, projects, seed, true, day, capacity);
+        return Build(rooms, outdoor, projects, seed, true, day, capacity, specialists);
     }
 }

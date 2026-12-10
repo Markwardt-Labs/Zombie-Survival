@@ -37,3 +37,5 @@ The campfire kit (`ItemCatalogTrade`, made at a base from 3 planks, 2 cloth and 
 ## Trader mood
 
 `TradeMarket.DayMood` gives the average price wobble of a trader's goods for a day: an arrow over the trader up when dear, down when kind, and a heart from the second rank on.
+
+The line over the day's deals is one of six greetings, taken by the number of the visit (`TradePlan.Greeting`).

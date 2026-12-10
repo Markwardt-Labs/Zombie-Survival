@@ -139,7 +139,8 @@ public partial class GameWorld
             return;
         }
 
-        string key = Campaign.Base < 0 ? string.Empty : $"{Campaign.Base}|{string.Join(',', Campaign.Projects.Order())}|{BaseDay}|{Survivors.Capacity}";
+        List<Specialist> specialists = [.. Enum.GetValues<Specialist>().Where(HasSpecialist)];
+        string key = Campaign.Base < 0 ? string.Empty : $"{Campaign.Base}|{string.Join(',', Campaign.Projects.Order())}|{BaseDay}|{Survivors.Capacity}|{string.Join(',', specialists)}";
         if (key == baseLayoutKey)
         {
             return;
@@ -158,7 +159,7 @@ public partial class GameWorld
             return;
         }
 
-        baseLayout = BaseLayoutPlan.ForCity(City, Campaign.Base, Campaign.Projects, Seed, StaticBlockers, BaseDay, Survivors.Capacity);
+        baseLayout = BaseLayoutPlan.ForCity(City, Campaign.Base, Campaign.Projects, Seed, StaticBlockers, BaseDay, Survivors.Capacity, specialists);
         foreach ((BaseProp prop, int variant) in baseLayout.Spots.Select(s => (s.Prop, s.Variant)).Distinct())
         {
             BasePropArt.Prepare(prop, variant);

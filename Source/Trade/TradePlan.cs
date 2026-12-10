@@ -40,6 +40,23 @@ public static class TradePlan
 
     private static readonly string[] downtownWeapons = ["katana", "sledge", "riotshield", "wrench"];
 
+    private static readonly string[] greetings =
+    [
+        "Nothing here is money, and every deal asks a quarter more than it is worth.",
+        "Goods for goods. I keep a quarter on top, for my feet.",
+        "Look first. Everything costs a bit more than it ought to.",
+        "No coins, no credit. Show me what is in the bag.",
+        "Today's cart, while it lasts. I round in my own favour, by a quarter.",
+        "Take your time. The dead will not, but you may.",
+    ];
+
+    /// <summary>Returns what the trader says over the day's deals, one line for a visit so every player reads the same. At the stall, with the swaps beside it, the line opens by calling the buyer up.</summary>
+    public static string Greeting(int visit, bool stall)
+    {
+        string line = greetings[(int)((uint)(visit - 1) % (uint)greetings.Length)];
+        return stall ? $"Step up. {line}" : line;
+    }
+
     /// <summary>Returns the items a trader of a district hands over in ordinary deals.</summary>
     public static IReadOnlyList<string> GivePool(District district)
         => district switch

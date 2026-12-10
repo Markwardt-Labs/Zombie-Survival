@@ -231,8 +231,8 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         => sprite.Face(x >= Position.X);
 
     /// <summary>Shows a handcar or boat under the member, or nothing.</summary>
-    public void SetRide(RideKind ride)
-        => mount.Set(ride);
+    public void SetRide(RideKind ride, RideLook look = default)
+        => mount.Set(ride, look);
 
     /// <summary>Shows the fuel of the car under the member, which shares the tank of the leader.</summary>
     public void SetFuel(int stage, bool spare)

@@ -170,6 +170,18 @@ public sealed partial class SurvivorActor : Node2D, IZombieQuarry
     public void Retire()
         => Retired = true;
 
+    /// <summary>Lays a specialist who was knocked down before back where they fell, with the seconds already lain.</summary>
+    public void LieAgain(Vector2 at, float seconds)
+    {
+        Position = at;
+        puppetTarget = at;
+        lastPosition = at;
+        Health = 0f;
+        Down = true;
+        downTimer = Math.Clamp(seconds, 0f, SurvivorDefenseRules.DownSeconds);
+        sprite.Play(AnimClip.Die, true);
+    }
+
     /// <summary>Lays the survivor down dead. Does nothing when already dead.</summary>
     public void Collapse()
     {

@@ -2,6 +2,8 @@ namespace Markwardt.ZombieSurvival;
 
 public sealed partial class ZoneView
 {
+    private static readonly Dictionary<string, Texture2D> goodTextures = [];
+
     // The small things on a base prop that follow the world: the produce crate that fills by the garden, the flies and the green tint of food that has turned.
     private void AddBaseExtras(BaseDressed item, Node2D holder)
     {
@@ -11,6 +13,20 @@ public sealed partial class ZoneView
         {
             item.Crate = new Sprite2D { Texture = BaseDetailArt.Texture(BaseDetailArt.YieldCrate(0)), Centered = false, Position = new Vector2((info.Width / 2f) - 24f, -13f) };
             holder.AddChild(item.Crate);
+        }
+
+        if (BaseStages.YieldItem(spot.Prop) is { } good)
+        {
+            // What the project makes waits beside it: more of it the more the storage holds.
+            float foot = info.Stand == BaseStand.Wall ? -info.Hang : 0f;
+            for (int i = 0; i < 3; i++)
+            {
+                Sprite2D piece = new() { Texture = GoodTexture(good), Centered = false, Visible = false, ZIndex = 1, Position = new Vector2((info.Width / 2f) - 12f - (i % 2 * 9f), foot - 12f - (i / 2 * 9f)) };
+                holder.AddChild(piece);
+                item.Goods.Add(piece);
+            }
+
+            ShowGoods(item, good);
         }
 
         if (spot.Prop is BaseProp.TallyWall or BaseProp.PinBoard)
@@ -37,6 +53,11 @@ public sealed partial class ZoneView
     private void UpdateBaseExtras(BaseDressed item, int stage)
     {
         item.Chalk?.Show(world.TallyDayMarks, world.TallyKillMarks, world.PinnedNotes);
+        if (item.Goods.Count > 0 && BaseStages.YieldItem(item.Spot.Prop) is { } good)
+        {
+            ShowGoods(item, good);
+        }
+
         if (item.Crate != null)
         {
             int fill = BaseCrewRules.YieldFill(world.BaseHour);
@@ -69,6 +90,26 @@ public sealed partial class ZoneView
             int spoil = world.BaseSpoilOf(item.Spot.Prop);
             item.Flies.Active = spoil >= 2;
             item.Sprite.Modulate = spoil >= 3 ? new Color(0.78f, 0.95f, 0.62f) : Colors.White;
+        }
+    }
+
+    private static Texture2D GoodTexture(string good)
+    {
+        if (!goodTextures.TryGetValue(good, out Texture2D? texture))
+        {
+            texture = DeliverableArt.Small(good).ToTexture();
+            goodTextures[good] = texture;
+        }
+
+        return texture;
+    }
+
+    private void ShowGoods(BaseDressed item, string good)
+    {
+        int pieces = BaseStages.YieldPieces(world.Manor.Stash.GetValueOrDefault(good));
+        for (int i = 0; i < item.Goods.Count; i++)
+        {
+            item.Goods[i].Visible = i < pieces;
         }
     }
 
@@ -150,11 +191,14 @@ public sealed partial class ZoneView
                 continue;
             }
 
-            Texture2D texture = TransportArt.Of(kind);
+            Texture2D texture = TransportArt.Of(kind, RideLookRules.For(kind, 1 + node.Zone, world.DayNumber, false, false, 0));
             float y = Zone.Kind == ZoneKind.Tunnel ? Zone.Floor.Position.Y + 48f : CityMap.BaseY + 48f;
             Node2D holder = new() { Position = new Vector2(MathF.Round(Math.Max(70f, node.X - 78f)), MathF.Round(y)) };
             holder.AddChild(new Sprite2D { Texture = ArtLibrary.Shadow(Math.Max(10, texture.GetWidth() - 8)), ZIndex = -1, Position = new Vector2(0f, -2f) });
             holder.AddChild(new Sprite2D { Texture = texture, Centered = false, Position = new Vector2(-(texture.GetWidth() / 2f), -texture.GetHeight() + 1f) });
+            // The gear lies on the far side from the node, where a ridden one does not cover it.
+            Texture2D gear = TransportArt.Mooring(kind).ToTexture();
+            holder.AddChild(new Sprite2D { Texture = gear, Centered = false, FlipH = true, Position = new Vector2(-(texture.GetWidth() / 2f) - gear.GetWidth() + 2f, -15f) });
             Entities.AddChild(holder);
             baseDressNodes.Add(holder);
         }

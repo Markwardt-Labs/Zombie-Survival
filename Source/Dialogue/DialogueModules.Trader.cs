@@ -54,6 +54,13 @@ internal static partial class DialogueModules
                 "What next?",
                 "Anything else? Business is booming, as you can see.",
                 "Is there something else you would like?")
+            .Voice(
+                "Still looking? Look all you like, {player}.",
+                "Yes? Speak up.",
+                "Anything more? I keep checking the corner.",
+                "What else can I do for you?",
+                "Go on, empty my cart. I dare you.",
+                "I have time, if you do.")
             .Choice("Show me your goods.", "hub", effects: [Fx.OpenTrade()])
             .Choice("What are you buying and selling?", "stock")
             .Choice("Can we haggle?", "haggle")
@@ -62,6 +69,8 @@ internal static partial class DialogueModules
             .Choice("Goodbye.", "bye");
         b.Node("stock")
             .Say("Today I carry {sells}. I take {buys}. Every deal asks a quarter more than the goods are worth. That is how I eat.")
+            .Say("The cart holds {sells} today. I am after {buys}. A quarter over, same as ever. My feet are not free.")
+            .Say("{sells}: that is what I have. {buys}: that is what I want. The extra quarter pays for new soles.")
             .Say(Req.InDistrict(District.Suburbs, District.Midtown), "Out here I sell {sells}, and I take {buys}. Every deal asks a quarter more than the goods are worth, and I have a long walk home.", 2)
             .Choice("Any advice for a buyer?", "advice")
             .Choice("Back", "hub");
@@ -72,8 +81,17 @@ internal static partial class DialogueModules
                 "Okay. Small things only. Quietly.",
                 "Stall prices are fixed. I swap small goods for a fair margin.",
                 "Haggling is a sport here. I always win, but I let you play.",
-                "I cannot change the stall prices, but a few small swaps I can do.");
-        NodeBuilder swaps = b.Node("swaps").Say("Small things on the side, quietly. Every swap still asks a little more than it gives.");
+                "I cannot change the stall prices, but a few small swaps I can do.")
+            .Voice(
+                "The price is chalked. The pocket swaps are not.",
+                "Prices do not move. Odds and ends might.",
+                "Hsh. Not on the stall. In the hand.",
+                "The board price stands. A side swap does not hurt it.",
+                "You may argue with the sign. It never answers. I will swap, though.",
+                "The cart has rules. My coat pockets have fewer.");
+        NodeBuilder swaps = b.Node("swaps").Say("Small things on the side, quietly. Every swap still asks a little more than it gives.")
+            .Say("Pocket goods. I take a bit more than I give, as is only manners.")
+            .Say("Hold it low so the whole street does not queue up. I still come out ahead.");
         foreach ((string take, int takeCount, string give, int giveCount) in Swaps)
         {
             swaps.Choice($"Swap {takeCount} {ItemCatalog.Get(take).Name.ToLowerInvariant()} for {giveCount} {ItemCatalog.Get(give).Name.ToLowerInvariant()}", "haggle.done", needs: Req.Has(take, takeCount), why: $"You need {takeCount} {ItemCatalog.Get(take).Name.ToLowerInvariant()}", effects: [Fx.Swap(take, takeCount, give, giveCount)]);
@@ -91,10 +109,18 @@ internal static partial class DialogueModules
                 "Done. A fair swap is a good swap.",
                 "Sold! I should write that down. I will not.",
                 "There you are. Thank you.")
+            .Voice(
+                "Handshake and done. Count your fingers.",
+                "Done.",
+                "Done. Put it away before somebody sees.",
+                "Done. Both a little poorer, both a little better off.",
+                "Marvellous. I have never been so slightly richer.",
+                "All yours. Use it well.")
             .Choice("Another swap.", "swaps")
             .Choice("Back", "hub");
         b.Node("haggle.friend")
             .Say("Here, take it. Do not tell the others. They will all want one.")
+            .Say("A bit of scrap I will never sell. Yours. Do not make me regret it.")
             .Choice("Thanks.", "hub");
         b.Node("about")
             .Voice(
@@ -104,6 +130,13 @@ internal static partial class DialogueModules
                 "Wandering trader. A route, a cart and a good memory for prices. That is all there is to it.",
                 "A trader is a coward with a good business plan. I stay alive by being useful to everyone and dangerous to nobody.",
                 "I try to bring something useful to wherever people have run out.")
+            .Voice(
+                "I had a shop with a bell on the door. Now the bell is on the cart.",
+                "Name, cart, that is plenty.",
+                "I push the cart. I listen for feet. Mostly feet.",
+                "I keep a ledger. Who has nails, who needs soup. It is most of what I am.",
+                "I was born to sell. The world simply had to end to prove it.",
+                "People tell me things while I weigh their goods. I try to be kind with them.")
             .Choice("What is the road like?", "area")
             .Choice("Just talking for a while.", "chat")
             .Choice("I brought you something.", "gift", when: Req.All(Req.HasAny(GiftItems), c => c.Trust < DialogueState.MaxTrust))
@@ -114,6 +147,7 @@ internal static partial class DialogueModules
         AddLore(b);
         b.Node("advice.own")
             .Say("Carry things you do not need and ask what I want. I always take what I can resell. A full pack of odds and ends is a better wallet than any coin.")
+            .Say("Look at what I am asking for before you go out looting. Half my best customers shop on the way home, not on the way out.")
             .Choice("Anything else?", "advice")
             .Choice("Back", "hub");
         AddChat(b);

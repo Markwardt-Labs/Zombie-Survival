@@ -61,6 +61,26 @@ public static class BaseStages
     public static float StashPeak(float peak, int total, float dt)
         => total >= peak ? total : MathF.Max(total, peak - ((peak - total) * dt / GapMemory));
 
+    /// <summary>Returns the stored good a project prop makes with every harvest, or null for a prop that makes none.</summary>
+    public static string? YieldItem(BaseProp prop)
+        => prop switch
+        {
+            BaseProp.Apiary => "honey",
+            BaseProp.CiderPress => "hardcider",
+            BaseProp.SaltBox => "saltpork",
+            BaseProp.HerbLoft => "chamomile",
+            BaseProp.Greenhouse => "herbs",
+            BaseProp.HenHouse => "eggs",
+            BaseProp.PotatoBed => "potatoes",
+            BaseProp.BakeOven => "flour",
+            BaseProp.RainBarrel => "cleanwater",
+            _ => null,
+        };
+
+    /// <summary>Returns how many pieces of a good are set out beside its maker for the stock of it: none, one, two from three and three from eight.</summary>
+    public static int YieldPieces(int stock)
+        => stock <= 0 ? 0 : stock < 3 ? 1 : stock < 8 ? 2 : 3;
+
     /// <summary>Returns the look of the fuel store from the cans of fuel in the stash: none, a few or a full rack.</summary>
     public static int FuelStage(int fuel)
         => fuel <= 0 ? 0 : fuel < 4 ? 1 : 2;

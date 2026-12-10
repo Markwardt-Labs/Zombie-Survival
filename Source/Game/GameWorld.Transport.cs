@@ -64,7 +64,7 @@ public partial class GameWorld
 
             ShowExhaust(player, ride, puff);
 
-            player.SetRide(ride);
+            player.SetRide(ride, LookOfRide(ride, player.PeerId));
             player.LightRide(Lighting, City.Zones[player.Zone].Kind == ZoneKind.Tunnel);
             if (player.IsLocal)
             {
@@ -78,12 +78,25 @@ public partial class GameWorld
             PlayerActor? leader = PartyLeader(member.Leader);
             int stage = leader?.FuelStage ?? FuelGauge.MaxStage;
             bool spare = leader?.SpareFuel ?? false;
-            member.SetRide(FuelGauge.Shown(RideAt(member.Zone), stage, spare));
+            RideKind carried = FuelGauge.Shown(RideAt(member.Zone), stage, spare);
+            member.SetRide(carried, LookOfRide(carried, member.Id + 1));
             member.SetFuel(stage, spare);
             member.LightRide(Lighting, City.Zones[member.Zone].Kind == ZoneKind.Tunnel);
         }
 
         UpdateIllness(dt);
+    }
+
+    // The look of a ride follows the day, the weather over the streets and what the city has connected, which every machine knows.
+    private RideLook LookOfRide(RideKind ride, int owner)
+    {
+        if (ride == RideKind.None)
+        {
+            return default;
+        }
+
+        bool street = VehicleRules.BurnsFuel(ride);
+        return RideLookRules.For(ride, owner, DayNumber, street && WorldEventPlan.Rains(ActiveEvent), street && GroundSnow > 0.4f, ConnectedSources().Count);
     }
 
     // A vehicle with fuel in the tank coughs a puff of exhaust behind it while it moves; the puffs stop when the fuel runs out, with one last dark cough.

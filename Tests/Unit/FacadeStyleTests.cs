@@ -7,6 +7,15 @@ public class FacadeStyleTests(Node testScene) : TestClass(testScene)
     private static BuildingKind KindOf(FacadeStyle style)
         => FacadeStyles.KindOf(style);
 
+    [Test]
+    public void HouseNumbersStayTwoDigitsForSeedsOfAnySize()
+    {
+        foreach (int seed in new[] { 0, 1, 45, int.MaxValue / 7, int.MaxValue / 3, int.MaxValue, -1, int.MinValue })
+        {
+            FacadeParts.NumberOf(seed).ShouldBeInRange(10, 99);
+        }
+    }
+
     private static string Hash(Image image)
         => Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(image.GetData()));
 

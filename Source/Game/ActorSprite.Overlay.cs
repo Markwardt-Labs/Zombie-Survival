@@ -22,7 +22,8 @@ public sealed partial class ActorSprite
         Texture2D texture = SocialArt.Texture(SocialArt.Band(look));
         if (band == null)
         {
-            band = new Sprite2D { Centered = true, ZIndex = 1 };
+            // Drawn after the body, so it needs no depth of its own, which would put it over whatever stands in front of the figure.
+            band = new Sprite2D { Centered = true };
             pose.AddChild(band);
         }
 

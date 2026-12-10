@@ -113,6 +113,7 @@ public class LyingDataTests(Node testScene) : TestClass(testScene)
                 Party = [new PartySave { Member = 7, Health = 0f, Down = true, DownFor = 22f, Zone = 1, X = 50f, Y = 285f }],
                 Holding = ["Ann"],
                 CrewDown = [new CrewDownSave { Key = 9, Zone = 2, X = 1f, Y = 2f, DownFor = 6f }],
+                WaitingDown = [new CrewDownSave { Key = 4, Zone = 5, X = 3f, Y = 4f, DownFor = 11f }],
             },
             Players = new() { ["Ann"] = new PlayerSave { BedrollWait = 90f } },
         });
@@ -123,6 +124,7 @@ public class LyingDataTests(Node testScene) : TestClass(testScene)
         saved.Lying.Party.ShouldHaveSingleItem().DownFor.ShouldBe(22f);
         saved.Lying.Holding.ShouldBe(["Ann"]);
         saved.Lying.CrewDown.ShouldHaveSingleItem().DownFor.ShouldBe(6f);
+        saved.Lying.WaitingDown.ShouldHaveSingleItem().DownFor.ShouldBe(11f);
         saved.Players["Ann"].BedrollWait.ShouldBe(90f);
         PlayerSave.Departed(null, null, [], [], 80f, 1, Vector2.Zero, -1, bedrollWait: 45f).BedrollWait.ShouldBe(45f);
 
@@ -131,6 +133,7 @@ public class LyingDataTests(Node testScene) : TestClass(testScene)
         old.Lying.Party.ShouldBeEmpty();
         old.Lying.Holding.ShouldBeEmpty();
         old.Lying.CrewDown.ShouldBeEmpty();
+        old.Lying.WaitingDown.ShouldBeEmpty();
         old.Players["Ann"].BedrollWait.ShouldBe(0f);
     }
 

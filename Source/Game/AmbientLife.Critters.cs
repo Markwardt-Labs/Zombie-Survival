@@ -41,7 +41,7 @@ public sealed partial class AmbientLife
                 critter.Flush(world.LastShotAt);
             }
 
-            critter.Step(dt, hour, night, wetness, cameraX, people, calm);
+            critter.Step(dt, hour, night, wetness, cameraX, people, calm, world.ActiveEvent);
             if (critter.TakeCall() is { } call)
             {
                 world.PlaySound(call.Sound, critter.Position, zone.Id, call.Volume);
@@ -141,9 +141,9 @@ internal sealed partial class AmbientCritter : Node2D
     /// <summary>Gets whether the animal is on screen and not gone.</summary>
     public bool Present => state != State.Away;
 
-    public void Step(float dt, float hour, float night, float wetness, float cameraX, IReadOnlyList<(Vector2 Position, float Speed)> people, float calm = 0f)
+    public void Step(float dt, float hour, float night, float wetness, float cameraX, IReadOnlyList<(Vector2 Position, float Speed)> people, float calm = 0f, WorldEventKind weather = WorldEventKind.None)
     {
-        bool about = CritterRules.Active(spot.Kind, hour, night, wetness) && Math.Abs(spot.Position.X - cameraX) < 520f;
+        bool about = CritterRules.Active(spot.Kind, hour, night, wetness) && !CritterRules.Sheltering(spot.Kind, weather) && Math.Abs(spot.Position.X - cameraX) < 520f;
         (float close, float run) = CritterRules.Soothed(CritterRules.Alarm(spot.Kind).Item1, CritterRules.Alarm(spot.Kind).Item2, calm);
         if (state == State.Away)
         {
@@ -166,7 +166,7 @@ internal sealed partial class AmbientCritter : Node2D
 
         if (!about)
         {
-            // The hour of the animal is over: it slips away unseen and may come back at its next hour.
+            // The hour of the animal is over or the weather turned: it slips away unseen and may come back at its next hour.
             state = State.Away;
             awayTime = 0f;
             return;

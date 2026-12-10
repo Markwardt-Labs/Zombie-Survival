@@ -29,19 +29,19 @@ public static partial class BarkPlan
         [(BarkSituation.Taunt, District.Industrial)] = ["Long way from the gate, scrapper.", "Everything here gets stripped. You too."],
         [(BarkSituation.Taunt, District.Waterfront)] = ["The water takes what we leave.", "Pay the dock fee."],
         [(BarkSituation.Taunt, District.OldTown)] = ["These alleys are ours.", "You will not find your way out."],
-        [(BarkSituation.Greeting, District.Suburbs)] = ["Garden gloves, tins, a bit of everything!"],
-        [(BarkSituation.Greeting, District.Midtown)] = ["Shop's open, and it is on legs!"],
-        [(BarkSituation.Greeting, District.Downtown)] = ["No queue today, step right up!"],
-        [(BarkSituation.Greeting, District.Medical)] = ["Clean cloth, hardly bled on!"],
-        [(BarkSituation.Greeting, District.Military)] = ["Surplus, surplus! Do not salute."],
-        [(BarkSituation.Greeting, District.Industrial)] = ["Scrap for supper, supper for scrap!"],
-        [(BarkSituation.Greeting, District.Waterfront)] = ["Nothing damp, I promise. Nearly nothing."],
-        [(BarkSituation.Greeting, District.OldTown)] = ["Old goods for an old town!"],
+        [(BarkSituation.Greeting, District.Suburbs)] = ["Garden gloves, tins, a bit of everything!", "Lawn chair's free while you browse!", "Neighbour! I kept you the good tin.", "String, soap, a hoe with one tooth!"],
+        [(BarkSituation.Greeting, District.Midtown)] = ["Shop's open, and it is on legs!", "Window shopping costs nothing. Mostly.", "Rent's gone down, prices haven't!", "Batteries! Some of them work!"],
+        [(BarkSituation.Greeting, District.Downtown)] = ["No queue today, step right up!", "Everything under one sky, sir or madam!", "Briefcases traded, contents extra.", "Lift's out. I came to you."],
+        [(BarkSituation.Greeting, District.Medical)] = ["Clean cloth, hardly bled on!", "Gauze by the yard!", "Boiled it myself. Twice.", "Pills with their labels still on!"],
+        [(BarkSituation.Greeting, District.Military)] = ["Surplus, surplus! Do not salute.", "Boots, one careful owner!", "Rations older than the war. Chew well.", "I salute paying customers only."],
+        [(BarkSituation.Greeting, District.Industrial)] = ["Scrap for supper, supper for scrap!", "Bolts by the fistful!", "Rust is only colour, friend.", "Gloves! You'll want your fingers."],
+        [(BarkSituation.Greeting, District.Waterfront)] = ["Nothing damp, I promise. Nearly nothing.", "Rope, hooks and dry matches!", "Tide's out, prices are in.", "Smells of fish. Comes free."],
+        [(BarkSituation.Greeting, District.OldTown)] = ["Old goods for an old town!", "My grandmother's thimbles! Hers was big.", "Candles, proper ones, no stubs!", "Mind the cobbles, mind your purse."],
     };
 
-    private static readonly string[] nightCalls = ["Late trade, quiet voices.", "Buy now, I pack up soon.", "Lamp's on, stall's open.", "Hurry, I do not like this dark."];
+    private static readonly string[] nightCalls = ["Late trade, quiet voices.", "Buy now, I pack up soon.", "Lamp's on, stall's open.", "Hurry, I do not like this dark.", "Psst. Over here, by the lamp.", "Pay first, count it indoors.", "I'm only open because I can't sleep."];
 
-    private static readonly string[] rainCalls = ["Come under the awning!", "Wet day, dry goods!", "Nobody shops in this. Prove me wrong.", "Quick, before the labels run."];
+    private static readonly string[] rainCalls = ["Come under the awning!", "Wet day, dry goods!", "Nobody shops in this. Prove me wrong.", "Quick, before the labels run.", "Rain washes the goods. No charge.", "One foot under the tarp counts as inside.", "My socks are for sale. Wet."];
 
     /// <summary>Returns the lines that fit a situation in a district, with the trader's calls for the dark and the rain. It is empty where nothing in particular fits.</summary>
     public static IReadOnlyList<string> Around(BarkSituation situation, District district, bool night, bool rain)

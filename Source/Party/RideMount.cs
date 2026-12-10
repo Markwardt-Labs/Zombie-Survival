@@ -28,15 +28,28 @@ public sealed partial class RideMount : Node2D
     /// <summary>Gets what is shown now.</summary>
     public RideKind Ride { get; private set; }
 
+    /// <summary>Gets how the ride looks now.</summary>
+    public RideLook Look { get; private set; }
+
     /// <summary>Shows a ride with the figure on or in it, or hides the mount for none.</summary>
-    public void Set(RideKind ride)
+    public void Set(RideKind ride, RideLook look = default)
     {
         if (ride == Ride)
         {
+            if (look != Look)
+            {
+                Look = look;
+                if (ride != RideKind.None)
+                {
+                    body.Texture = TransportArt.Of(ride, look);
+                }
+            }
+
             return;
         }
 
         Ride = ride;
+        Look = look;
         Visible = ride != RideKind.None;
         if (GetParent() is Node parent)
         {
@@ -47,7 +60,7 @@ public sealed partial class RideMount : Node2D
 
         if (ride != RideKind.None)
         {
-            ImageTexture texture = TransportArt.Of(ride);
+            ImageTexture texture = TransportArt.Of(ride, look);
             body.Texture = texture;
             body.Position = new Vector2(0f, 4f - (texture.GetHeight() / 2f));
         }

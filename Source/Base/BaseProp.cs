@@ -99,6 +99,18 @@ public enum BaseProp : byte
     BootRow,
     TallyWall,
     PinBoard,
+
+    /// <summary>The scientist's rack of labelled doses.</summary>
+    DoseRack,
+
+    /// <summary>The cold box the engineer rigged out of a crate, a coil and a fan.</summary>
+    ColdRig,
+
+    /// <summary>The demolitions expert's charges, fuse reel and plunger box.</summary>
+    ChargeShelf,
+
+    /// <summary>The scout's wall map with chalk routes and red thread.</summary>
+    ScoutMap,
 }
 
 /// <summary>How a base prop stands in its place.</summary>

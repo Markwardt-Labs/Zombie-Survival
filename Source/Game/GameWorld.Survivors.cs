@@ -4,6 +4,9 @@ public partial class GameWorld
 {
     private readonly Dictionary<int, SurvivorActor> survivorActors = [];
 
+    // The specialists who lie knocked down in a room no player is in, so their figure is gone (host only).
+    private readonly Dictionary<int, CrewDownSave> savedWaitingDown = [];
+
     private Dictionary<int, List<SurvivorEncounter>> encountersByZone = [];
 
     private bool survivorsDirty = true;
@@ -218,6 +221,10 @@ public partial class GameWorld
                 SurvivorActor actor = new(this, encounter, !IsHost);
                 survivorActors[encounter.Id] = actor;
                 EntityParent(encounter.Zone).AddChild(actor);
+                if (savedWaitingDown.Remove(encounter.Id, out CrewDownSave? lain) && lain.Zone == encounter.Zone)
+                {
+                    actor.LieAgain(new Vector2(lain.X, lain.Y), lain.DownFor);
+                }
                 BelongingView belonging = ShowBelonging(StoryOf(encounter.Id, encounter.Trade), encounter.Id, encounter.Zone, encounter.Position);
                 survivorBelongings[encounter.Id] = belonging;
                 actor.Glance(belonging.Position.X);
@@ -225,8 +232,30 @@ public partial class GameWorld
         }
     }
 
+    private List<CrewDownSave> WaitingDownToSave()
+        => survivorActors.Values.Where(a => a.Down && !a.Dead).Select(Lain)
+            .Concat(savedWaitingDown.Values.Where(s => !survivorActors.ContainsKey(s.Key)))
+            .Where(s => !Survivors.IsGone(s.Key))
+            .OrderBy(s => s.Key).ToList();
+
+    private void LoadWaitingDown(IEnumerable<CrewDownSave> waiting)
+    {
+        foreach (CrewDownSave lain in waiting.Where(w => SpecialistEncounters.Any(e => e.Id == w.Key)))
+        {
+            savedWaitingDown[lain.Key] = lain;
+        }
+    }
+
+    private static CrewDownSave Lain(SurvivorActor actor)
+        => new() { Key = actor.Encounter.Id, Zone = actor.Zone, X = actor.Position.X, Y = actor.Position.Y, DownFor = actor.DownedFor };
+
     private void RemoveSurvivorFigure(SurvivorActor actor)
     {
+        if (IsHost && actor.Down && !actor.Dead && !Survivors.IsGone(actor.Encounter.Id))
+        {
+            savedWaitingDown[actor.Encounter.Id] = Lain(actor);
+        }
+
         survivorActors.Remove(actor.Encounter.Id);
         RemoveBelonging(survivorBelongings, actor.Encounter.Id);
         actor.Retire();

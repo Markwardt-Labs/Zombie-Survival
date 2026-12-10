@@ -157,6 +157,17 @@ public static partial class CritterRules
             _ => night > 0.55f,
         };
 
+    /// <summary>Returns whether an animal keeps out of sight in a weather: hail and dust drive nearly everything to cover, thunder and gales clear the birds, rain sends the cats and hens in and a cold snap stills the small cold blooded ones.</summary>
+    public static bool Sheltering(CritterKind kind, WorldEventKind weather)
+        => weather switch
+        {
+            WorldEventKind.Hail or WorldEventKind.DustStorm => kind is not (CritterKind.Roach or CritterKind.Crab or CritterKind.Frog),
+            WorldEventKind.Thunderstorm or WorldEventKind.Windstorm => Flies(kind) || kind is CritterKind.Hen or CritterKind.Rooster or CritterKind.Squirrel or CritterKind.Cat or CritterKind.Rabbit,
+            WorldEventKind.Storm => kind is CritterKind.Butterfly or CritterKind.Cat or CritterKind.Hen or CritterKind.Rooster or CritterKind.Sparrow,
+            WorldEventKind.ColdSnap => kind is CritterKind.Butterfly or CritterKind.Lizard or CritterKind.Frog or CritterKind.Roach or CritterKind.Hedgehog,
+            _ => false,
+        };
+
     /// <summary>Returns the speed of an animal when it strolls and when it flees, in pixels a second.</summary>
     public static (float Stroll, float Flee) Speeds(CritterKind kind)
         => kind switch

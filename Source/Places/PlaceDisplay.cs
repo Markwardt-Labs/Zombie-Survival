@@ -13,8 +13,8 @@ public static class PlaceDisplay
     // Room left round the keeper, where a visitor stands to talk and a trestle may carry the work.
     private static readonly float keeperRoom = 56f;
 
-    /// <summary>Returns the foot of a free place for a display of a size, against the back wall for preference and nearest the keeper, or null when the room has none.</summary>
-    public static Vector2? Spot(ZoneInfo room, SpecialPlan plan, float width, float height)
+    /// <summary>Returns the foot of a free place for a display of a size, against the back wall for preference and nearest the keeper, or null when the room has none. <paramref name="fixtures"/> are the areas of what else is fixed to the back wall, which the display does not stand in front of.</summary>
+    public static Vector2? Spot(ZoneInfo room, SpecialPlan plan, float width, float height, IReadOnlyList<Rect2>? fixtures = null)
     {
         if (room.SectionAt(plan.Position.X, plan.Position.Y) is not { Row: 0 } section)
         {
@@ -29,7 +29,7 @@ public static class PlaceDisplay
         {
             foreach (float x in new[] { plan.Position.X - step, plan.Position.X + step })
             {
-                if (x >= low && x <= high && FreeAtWall(room, plan, x, half))
+                if (x >= low && x <= high && FreeAtWall(room, plan, x, half) && !(fixtures?.Any(f => f.End.Y > wallY - height && f.End.X > x - half - 2f && f.Position.X < x + half + 2f) ?? false))
                 {
                     return new Vector2(MathF.Round(x), wallY);
                 }

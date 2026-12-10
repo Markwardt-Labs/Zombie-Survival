@@ -149,6 +149,31 @@ public class PlaceTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void ATradeDisplayDoesNotStandInFrontOfWhatHangsOnTheWall()
+    {
+        CityMap city = TestCities.Get(seeds[0]);
+        int moved = 0;
+        foreach (SpecialPlan plan in Planned(seeds[0]).Plans)
+        {
+            ZoneInfo room = city.Zones[plan.Zone];
+            if (PlaceDisplay.Spot(room, plan, 30f, 32f) is not { } spot || spot.Y > ZoneInfo.FloorTop + 6f)
+            {
+                continue;
+            }
+
+            Rect2 hung = new(spot.X - 8f, ZoneInfo.FloorTop - 30f, 16f, 16f);
+            Vector2? other = PlaceDisplay.Spot(room, plan, 30f, 32f, [hung]);
+            moved++;
+            if (other is { } at && at.Y <= ZoneInfo.FloorTop + 6f)
+            {
+                Math.Abs(at.X - hung.GetCenter().X).ShouldBeGreaterThanOrEqualTo(23f);
+            }
+        }
+
+        moved.ShouldBeGreaterThan(0);
+    }
+
+    [Test]
     public void TextHasNoDashes()
     {
         string[] dashes = [((char)0x2014).ToString(), ((char)0x2013).ToString()];

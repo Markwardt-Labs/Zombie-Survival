@@ -14,12 +14,16 @@ public class FigureKitTests(Node testScene) : TestClass(testScene)
     [Test]
     public void SkillsMarkTheFigureAtTheMarkLevelAndAgainWhenMastered()
     {
-        FigureKitRules.Skills(_ => FigureKitRules.MechanicsMark - 1).ShouldBe(FigureKit.None);
-        FigureKitRules.Skills(_ => FigureKitRules.MechanicsMark).ShouldBe(FigureKit.WireCoil);
+        FigureKitRules.Skills(_ => FigureKitRules.MarkLevel - 1).ShouldBe(FigureKit.None);
         FigureKit marked = FigureKitRules.Skills(_ => FigureKitRules.MarkLevel);
+        marked.HasFlag(FigureKit.WireCoil).ShouldBeTrue();
         marked.HasFlag(FigureKit.Bracer).ShouldBeTrue();
         marked.HasFlag(FigureKit.SteelBracer).ShouldBeFalse();
+        FigureKit second = FigureKitRules.Skills(_ => FigureKitRules.MasteryLevel);
+        second.HasFlag(FigureKit.SteelBracer).ShouldBeTrue();
+        second.HasFlag(FigureKit.Master).ShouldBeFalse();
         FigureKit mastered = FigureKitRules.Skills(_ => SkillRules.MaxLevel);
+        mastered.HasFlag(FigureKit.Master).ShouldBeTrue();
         mastered.HasFlag(FigureKit.SteelBracer).ShouldBeTrue();
         mastered.HasFlag(FigureKit.CrossBandolier).ShouldBeTrue();
         mastered.HasFlag(FigureKit.Goggles).ShouldBeTrue();

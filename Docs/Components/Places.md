@@ -27,11 +27,15 @@ Twenty-six shops, clinics and halls that each hold one unique character with a s
 
 - `PlaceChatter` adds to every keeper six more bubble lines, one for the dark and one for rain, two pieces of small talk and a greeting for a known visitor after dark, and five more bubble lines to every extra resident. The words heard after each deal (`hub`, `svc.done`) have three forms per tone.
 - `PlaceHabits` gives every keeper a pose their trade returns to (cooks stir, smiths hammer, clerks write), weighted in `NpcIdleRules` with `NpcIdleContext.Habit`.
-- Every place has goods of its trade (`SocialArt.HomeGoods`: the kitchen's pot, the farrier's anvil, the net loft's frame). They stand beside the front door past the entrance piece, and inside against the back wall, or on bare floor near the keeper, where `PlaceDisplay.Spot` finds room free of pieces, windows, doors and people. Both are drawing only: no prop, no blocker, nothing saved.
+- Every place has goods of its trade (`SocialArt.HomeGoods`: the kitchen's pot, the farrier's anvil, the net loft's frame). They stand beside the front door past the entrance piece, moved along the front (`HomeGoodsSpot`) to where the pieces of the front, the street props, roof ladders and encounter places before it hide the fewest of their pixels, with a soft shade round them against the boards. Inside they stand against the back wall, or on bare floor near the keeper, where `PlaceDisplay.Spot` finds room free of pieces, wall fittings, windows, doors and people. Both are drawing only: no prop, no blocker, nothing saved.
 
 ## Greetings
 
 `PlaceGreetings` gives each place four more lines on top of the voice of its person: another first greeting, another welcome back, and one for trust 2 and one for trust 3 (a friend). They carry a loose story of the old neighbourhood watch, the sirens that failed on the first night and the tower by the river, which the notes of `NoteTexts.Field` echo.
+
+## What a keeper sets out
+
+`PlaceRegard` (pure, from the shared talk state, day and reputation) says what shows beside a keeper, painted by `PlaceStationArt` and refreshed with the stations. A stool holds a wrapped parcel until the welcome gift is taken, a mug from trust 2 and two for a friend (trust 3), a basket of the goods that trust opened and, for a friend, the named weapon of the place until it is handed over. A cloth covers the work station while the service is not open yet (day, reputation or trust). A dead keeper sets out nothing.
 
 ## Discovery and journal
 

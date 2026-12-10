@@ -6,6 +6,9 @@ public partial class GameWorld
 
     private static readonly float guardRaiderWake = 850f;
 
+    // Stands in for a cache of the raiders of an ambush: its loot was taken before they showed, so they are kept for as long as they live and stay.
+    private static readonly string ambushCache = "ambush";
+
     private readonly Dictionary<int, (List<int> Sites, string Cache)> zombieGuards = [];
 
     private readonly Dictionary<int, (List<int> Sites, string Cache)> hostileGuards = [];
@@ -38,7 +41,7 @@ public partial class GameWorld
     }
 
     private bool LootLeft(List<int> sites, string cache)
-        => (cache.Length > 0 && eventCaches.Contains(cache)) || eventSites.Any(s => s.CanOpen && sites.Contains(s.Id));
+        => cache == ambushCache || (cache.Length > 0 && eventCaches.Contains(cache)) || eventSites.Any(s => s.CanOpen && sites.Contains(s.Id));
 
     private List<GuardSave> GuardsToSave()
     {
@@ -124,5 +127,9 @@ public partial class GameWorld
         HostileActor hostile = SpawnHostile((HostileKind)guard.Kind, guard.Zone, spot, band, guard.Variant);
         hostile.Health = hostile.MaxHealth * Math.Clamp(guard.Health, 0.05f, 1f);
         hostileGuards[hostile.Id] = (guard.Sites, guard.Cache);
+        if (guard.Cache == ambushCache && Players.Values.Where(p => !p.Dead && p.Zone == guard.Zone).OrderBy(p => p.Position.DistanceTo(spot)).FirstOrDefault() is { } target)
+        {
+            hostile.AssignTarget(target.PeerId);
+        }
     }
 }

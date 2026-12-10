@@ -132,6 +132,10 @@ public static class BaseCatalog
         [BaseProp.RosterBoard] = new(34, 28, 0, BaseStand.Wall, Hang: 30),
         [BaseProp.TallyWall] = new(60, 40, 0, BaseStand.Wall, Hang: 26),
         [BaseProp.PinBoard] = new(44, 32, 0, BaseStand.Wall, Hang: 28),
+        [BaseProp.DoseRack] = new(34, 40, 8, BaseStand.Floor),
+        [BaseProp.ColdRig] = new(32, 36, 8, BaseStand.Floor),
+        [BaseProp.ChargeShelf] = new(40, 36, 8, BaseStand.Floor),
+        [BaseProp.ScoutMap] = new(42, 44, 6, BaseStand.Floor),
         [BaseProp.Wheelbarrow] = new(36, 22, 6, BaseStand.Floor),
         [BaseProp.SlagBucket] = new(22, 24, 6, BaseStand.Floor),
         [BaseProp.ChopBlock] = new(24, 26, 6, BaseStand.Floor),
@@ -245,6 +249,16 @@ public static class BaseCatalog
         [BaseProjects.Boatyard] = [new(BaseProp.BoatStand, BaseArea.Garage)],
         [BaseProjects.Handcar] = [new(BaseProp.HandcarCradle, BaseArea.Garage)],
     };
+
+    /// <summary>Returns the piece a specialist keeps at the base, which stands for what they add to its numbers.</summary>
+    public static BaseSite RigOf(Specialist specialist)
+        => specialist switch
+        {
+            Specialist.Scientist => new(BaseProp.DoseRack, BaseArea.SickBay),
+            Specialist.Engineer => new(BaseProp.ColdRig, BaseArea.Mess),
+            Specialist.Demolitions => new(BaseProp.ChargeShelf, BaseArea.Store),
+            _ => new(BaseProp.ScoutMap, BaseArea.Workshop),
+        };
 
     /// <summary>Returns the size and behaviour of a prop.</summary>
     public static BasePropInfo Info(BaseProp prop)

@@ -112,6 +112,10 @@ public partial class GameWorld
         }
 
         groundSnow = WeatherRules.Ease(groundSnow, WeatherRules.SnowCover(eventKind), dt);
+        for (int i = 0; i < groundMarks.Length; i++)
+        {
+            groundMarks[i] = WeatherMarkRules.Ease((WeatherMark)i, groundMarks[i], WeatherMarkRules.Target((WeatherMark)i, eventKind), dt);
+        }
         TickThunder(dt, zone.Kind, storm);
         TickSteps(dt, zone, Local, localStride, moved, Local.Sprinting, SkillNoise);
         TickBreath(dt, zone, Local, localStride, Local.Sprinting);
@@ -122,6 +126,12 @@ public partial class GameWorld
     private readonly Dictionary<int, FootprintTrail> trails = [];
 
     private float groundSnow;
+
+    private readonly float[] groundMarks = new float[WeatherMarkRules.Count];
+
+    /// <summary>Gets how much of a weather's mark lies on the streets now, from zero to one.</summary>
+    public float GroundMark(WeatherMark mark)
+        => groundMarks[(int)mark];
 
     /// <summary>Gets how much snow lies on the streets now, from zero to one: a cold snap dusts them and the dusting melts away afterwards.</summary>
     public float GroundSnow => groundSnow;

@@ -123,6 +123,11 @@ public partial class GameHud
         }
 
         rows.AddChild(head);
+        if (!taken)
+        {
+            rows.AddChild(WrappedLabel(ContractClients.Note(job), 10, new Color(0.88f, 0.8f, 0.6f), 470));
+        }
+
         rows.AddChild(WrappedLabel(KeyBindings.Fill(ContractText.Detail(job)), 10, UiKit.Muted, 470));
         HBoxContainer foot = new();
         foot.AddThemeConstantOverride("separation", 6);

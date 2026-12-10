@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>The work station on the counter of a special location: the tool of its trade beside a tray of the goods it sells. Painted once per trade.</summary>
-public static class PlaceStationArt
+public static partial class PlaceStationArt
 {
     private static readonly Color outline = new(0.07f, 0.06f, 0.07f);
 

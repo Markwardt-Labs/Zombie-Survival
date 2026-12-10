@@ -56,3 +56,5 @@ Six more kinds that play by older rules (`ContractRules.Mechanic`): Canvass (thr
 ## Ninth wave jobs
 
 Eight job kinds (ration run, supper run, pantry reclaim, quiet watch, kitchen canvass, swarm bounty, gas bounty, plate bounty) map onto the existing fetch, deliver, recover, hold, survey and hunt mechanics (`ContractRules.Mechanic`) and open with the groups (supper, pantry and canvass at 2, swarm at 3, gas at 4, plate at 5). A swarm bounty's marked swarmer comes with its pack. The text is in `ContractTextNinth`; turn-ins count for `ninthjobs`.
+
+An offered job carries a note from whoever pinned it, under its title (`ContractClients`, a pool per mechanic, picked by job id and kind so every machine reads the same one). A taken job drops the note.

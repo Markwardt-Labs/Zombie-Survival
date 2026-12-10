@@ -21,6 +21,7 @@ public partial class GameWorld
             Party = PartyToSave(),
             Holding = HoldingToSave(),
             CrewDown = CrewDownToSave(),
+            WaitingDown = WaitingDownToSave(),
         };
     }
 
@@ -48,6 +49,7 @@ public partial class GameWorld
         LoadGuards(data.Guards);
         LoadPartyState(data.Party, data.Holding);
         LoadCrewDown(data.CrewDown);
+        LoadWaitingDown(data.WaitingDown);
         foreach (KeyValuePair<string, int> signal in data.Signals)
         {
             distressSignals[signal.Key] = signal.Value;

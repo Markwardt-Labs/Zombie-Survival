@@ -98,6 +98,10 @@ public partial class GameWorld
         shownWeather = WorldEventPlan.IsWeather(eventKind) ? eventKind : WorldEventKind.None;
         eventBlend = shownWeather == WorldEventKind.None ? 0f : 1f;
         groundSnow = WeatherRules.SnowCover(eventKind);
+        for (int i = 0; i < groundMarks.Length; i++)
+        {
+            groundMarks[i] = WeatherMarkRules.Target((WeatherMark)i, eventKind);
+        }
     }
 
     // The sites that are out, for a client who joins and for the save (host side).

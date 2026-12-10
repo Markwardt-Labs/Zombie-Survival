@@ -439,6 +439,9 @@ public static partial class BasePropArt
                 c.Rect(2, h - 4, w - 4, 4, ironDark);
                 PowerParts(c, w, h, stage);
                 break;
+            case BaseProp.DoseRack or BaseProp.ColdRig or BaseProp.ChargeShelf or BaseProp.ScoutMap:
+                PaintRig(c, prop, w, h);
+                break;
             default:
                 PaintMore(c, prop, variant, stage, w, h);
                 break;

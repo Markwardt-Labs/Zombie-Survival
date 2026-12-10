@@ -34,12 +34,13 @@ public static class RequestRules
         [
             "The pantry shelf has gone bare.", "I promised somebody I would not run short again.", "It is for the winter, whenever that starts.", "I used the last of it and said nothing.",
             "I have an idea, and it needs supplies.", "I counted twice. We are low.", "Somebody keeps borrowing from my pile.", "I sleep better with a spare.",
+            "Rain got into the last crate.", "I want to make something for the others.", "A mouse found it before I did.", "I gave mine to a stranger at the door.",
         ],
-        [RequestKind.Medicine] = ["There is a fever in the back bed.", "A cut went bad overnight.", "The coughing has not stopped since supper.", "I do not like the colour of that wound."],
-        [RequestKind.Clear] = ["I hear them through the wall at night.", "I left a friend's key under a mat in there.", "Anything that close will find us sooner or later.", "Children used to play there."],
-        [RequestKind.Scout] = ["I saw a curtain move.", "A light showed there two nights running.", "I used to know the people. I want to know.", "Somebody should look before we sleep."],
-        [RequestKind.Defend] = ["I have had a bad feeling all week.", "They were louder than usual last night.", "I want one night where the door holds.", "I have only just made this place mine."],
-        [RequestKind.Recover] = ["It was my mother's.", "I dropped it running and I think about it every night.", "It is the only thing with their handwriting.", "It is worth nothing to anybody but me."],
+        [RequestKind.Medicine] = ["There is a fever in the back bed.", "A cut went bad overnight.", "The coughing has not stopped since supper.", "I do not like the colour of that wound.", "The child is hot to the touch.", "I have been hiding a limp.", "We used the last clean cloth on Sunday.", "Nobody should have to sweat it out alone."],
+        [RequestKind.Clear] = ["I hear them through the wall at night.", "I left a friend's key under a mat in there.", "Anything that close will find us sooner or later.", "Children used to play there.", "The dog will not walk past it.", "I watched one standing at the window all morning.", "I want to hang washing out without looking back.", "That is where we used to buy bread."],
+        [RequestKind.Scout] = ["I saw a curtain move.", "A light showed there two nights running.", "I used to know the people. I want to know.", "Somebody should look before we sleep.", "There was knocking. It may have been a shutter.", "I left a note on the door and want to know if it is gone.", "Somebody said there is a piano. I need to know.", "The curtains were open last week. They are shut now."],
+        [RequestKind.Defend] = ["I have had a bad feeling all week.", "They were louder than usual last night.", "I want one night where the door holds.", "I have only just made this place mine.", "I dreamed the gate was open.", "The birds all left the roof at once.", "I cannot lose another place.", "Last time I hid. I do not want to hide."],
+        [RequestKind.Recover] = ["It was my mother's.", "I dropped it running and I think about it every night.", "It is the only thing with their handwriting.", "It is worth nothing to anybody but me.", "I promised to give it back one day.", "I cannot remember the face without it.", "It was in my pocket the day we got out.", "I laughed at it then. I would not now."],
     };
 
     /// <summary>Returns why the survivor asks, in their own words, the same for one request.</summary>

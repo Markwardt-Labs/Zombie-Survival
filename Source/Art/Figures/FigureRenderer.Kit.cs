@@ -38,6 +38,8 @@ internal sealed partial class FigureRenderer
 
     private static readonly Color kitGold = new(0.98f, 0.78f, 0.18f);
 
+    private static readonly Color kitSash = new(0.6f, 0.22f, 0.82f);
+
     private bool Has(FigureKit piece)
         => !zombie && (look.Kit & piece) != 0;
 
@@ -189,6 +191,19 @@ internal sealed partial class FigureRenderer
             b.Begin();
             b.Ellipse(coil.X, coil.Y, 2.4f, 2.4f, (u, v) => (u * u) + (v * v) < 0.22f ? default : ((int)((u + v + 4f) * 3f) & 1) == 0 ? copper : copper.Darkened(0.28f));
             b.End(0.4f);
+        }
+
+        if (open && Has(FigureKit.Master))
+        {
+            // A broad purple sash round the middle with a brass knot and two tails.
+            b.Begin();
+            b.Capsule(At(0.3f, -hips - 0.5f), At(0.3f, hips + 0.5f), 2f, 2f, (t, w) => w > 0.35f ? kitSash.Lightened(0.25f) : kitSash);
+            Vector2 knot = At(0.28f, -hips * 0.7f);
+            b.Capsule(knot, At(-0.28f, -hips - 1.2f), 1.1f, 0.7f, (t, w) => t > 0.75f ? kitBrass : kitSash.Darkened(0.2f));
+            b.Capsule(knot, At(-0.2f, -hips * 0.35f), 1f, 0.6f, (t, w) => t > 0.75f ? kitBrass : kitSash);
+            b.Stamp(knot, kitBrass);
+            b.Stamp(knot + new Vector2(1f, 0f), kitBrass.Lightened(0.3f));
+            b.End(0.35f);
         }
 
         if (open && Has(FigureKit.Cowl))

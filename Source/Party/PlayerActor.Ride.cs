@@ -36,7 +36,7 @@ public partial class PlayerActor
         => mount?.Light(rig, underground);
 
     /// <summary>Shows a handcar or boat under the player, or nothing.</summary>
-    public void SetRide(RideKind ride)
+    public void SetRide(RideKind ride, RideLook look = default)
     {
         if (mount == null)
         {
@@ -50,7 +50,7 @@ public partial class PlayerActor
             MoveChild(mount, 0);
         }
 
-        mount.Set(ride);
+        mount.Set(ride, look);
         mount.SetFuel(fuelStage, spareFuel);
     }
 }

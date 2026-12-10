@@ -29,7 +29,7 @@ public static partial class SocialArt
         ["paws"] = c => { c.Rect(3, 17, 17, 15, Tint(0x8a5a38)); for (int i = 0; i < 8; i++) { c.Rect(2 + i, 16 - i, 19 - (i * 2), 1, Tint(0xa8402e)); } c.Ellipse(7, 21, 9, 9, Tint(0x201c18)); c.Rect(7, 26, 9, 6, Tint(0x201c18)); c.Rect(21, 28, 8, 4, Tint(0x2f7f86)); c.Rect(22, 28, 6, 1, Tint(0xc8e8f0)); c.Rect(22, 23, 6, 2, Tint(0xe8e4d6)); c.Set(21, 22, Tint(0xe8e4d6)); c.Set(21, 25, Tint(0xe8e4d6)); c.Set(28, 22, Tint(0xe8e4d6)); c.Set(28, 25, Tint(0xe8e4d6)); },
 
         // Making and mending.
-        ["arms"] = c => { Crate(c, 1, 22, 20, 10); c.Rect(3, 25, 16, 2, Tint(0xd8a83a)); Rifle(c, 22, 6); Rifle(c, 26, 8); c.Rect(6, 19, 3, 3, Tint(0xd8a83a)); c.Rect(10, 19, 3, 3, Tint(0xd8a83a)); },
+        ["arms"] = c => { c.Rect(1, 21, 20, 11, Tint(0x6e8048)); c.Rect(1, 21, 20, 2, Tint(0xa4b870)); c.Rect(1, 21, 1, 11, Tint(0x3e4a28)); c.Rect(20, 21, 1, 11, Tint(0x3e4a28)); c.Rect(3, 26, 16, 2, Tint(0xf0d060)); Rifle(c, 22, 6); Rifle(c, 26, 8); for (int x = 4; x <= 14; x += 5) { c.Rect(x, 17, 3, 4, Tint(0xf0c850)); c.Rect(x, 16, 3, 1, Tint(0xc07848)); } },
         ["armorer"] = c => { Post(c, 14, 8); c.Rect(8, 12, 14, 12, Tint(0x8a909c)); c.Rect(10, 14, 3, 8, Tint(0xc0c6d0)); c.Rect(5, 12, 4, 4, Tint(0x6a707c)); c.Rect(21, 12, 4, 4, Tint(0x6a707c)); c.Ellipse(10, 2, 11, 10, Tint(0x8a909c)); c.Rect(10, 7, 11, 2, Tint(0x201c18)); c.Rect(9, 30, 13, 2, Tint(0x6a4a30)); },
         ["tinsmith"] = c => { Tin(c, 2, 24); Tin(c, 10, 24); Tin(c, 18, 24); Tin(c, 6, 16); Tin(c, 14, 16); Tin(c, 10, 8); },
         ["farrier"] = c => { Crate(c, 7, 24, 16, 8); c.Rect(4, 16, 20, 4, Tint(0x45474f)); c.Rect(4, 16, 20, 1, Tint(0x8a8c90)); c.Rect(23, 16, 5, 2, Tint(0x45474f)); c.Rect(10, 20, 9, 4, Tint(0x3a3c46)); Shoe(c, 1, 4); Shoe(c, 12, 2); Shoe(c, 22, 5); },
@@ -71,11 +71,16 @@ public static partial class SocialArt
 
     private static PixelCanvas PaintHomeGoods(string placeKey)
     {
-        PixelCanvas c = new(goodsWidth, goodsHeight);
+        // A margin at the sides and top keeps the edge of the goods whole.
+        PixelCanvas c = new(goodsWidth + 4, goodsHeight + 2);
         if (goods.TryGetValue(placeKey, out Action<PixelCanvas>? paint))
         {
-            paint(c);
+            PixelCanvas drawing = new(goodsWidth, goodsHeight);
+            paint(drawing);
+            c.Blit(drawing, 2, 2);
             c.Outline(StreetPalette.OutlineWarm);
+            // The shade the goods throw on the wall sets brown things apart from the brown boards behind them.
+            c.Outline(new Color(0.04f, 0.03f, 0.07f, 0.55f), true);
         }
 
         return c;
@@ -256,8 +261,9 @@ public static partial class SocialArt
 
     private static void Rifle(PixelCanvas c, int x, int y)
     {
-        c.Rect(x, y, 2, 14, Tint(0x45474f));
-        c.Rect(x - 1, y + 14, 3, 12 - (y - 6), Tint(0x6a4028));
+        c.Rect(x, y, 2, 14, Tint(0x9aa2b0));
+        c.Rect(x, y, 1, 14, Tint(0xd8dee8));
+        c.Rect(x - 1, y + 14, 3, 12 - (y - 6), Tint(0xa06a3c));
     }
 
     private static void Jerrycan(PixelCanvas c, int x, int y, int rgb)

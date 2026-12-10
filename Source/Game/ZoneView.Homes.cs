@@ -4,6 +4,8 @@ public sealed partial class ZoneView
 {
     private static readonly HashSet<string> gardens = ["seeds", "greengrocer", "apiary", "healer", "bitterleaf", "kitchen", "teahouse", "hollow"];
 
+    private static readonly Dictionary<Texture2D, Image> pictures = [];
+
     private readonly List<HomeFront> homeFronts = [];
 
     /// <summary>Gets how many fortified building fronts of the street are built right now.</summary>
@@ -82,10 +84,16 @@ public sealed partial class ZoneView
                 break;
         }
 
+        if (gardens.Contains(location.Key) && windows.Count > 0)
+        {
+            FacadeOpening sill = windows[(peephole + 1 + windows.Count) % windows.Count];
+            Texture2D box = SocialArt.Texture(SocialArt.HomeBox());
+            front.AddPiece(box, new Vector2(sill.CenterX - (box.GetWidth() / 2), sill.Top + sill.Height - 2));
+        }
+
         if (SocialArt.HasHomeGoods(location.Key))
         {
-            Texture2D wares = SocialArt.Texture(SocialArt.HomeGoods(location.Key));
-            // The goods stand past what is already beside the door: on the side of the entrance piece when there is room, else past the rain barrel.
+            // The goods stand past what is already beside the door, on the side of the entrance piece when there is room, unless something drawn in front would hide them.
             int entranceGap = entrance switch
             {
                 "sandbags" => 6 + SocialArt.Texture(SocialArt.HomeBags(3 + (seed % 2))).GetWidth() + 2,
@@ -93,18 +101,87 @@ public sealed partial class ZoneView
                 "cross" => 5,
                 _ => 6 + SocialArt.Texture(SocialArt.HomeBags(2)).GetWidth() + 2,
             };
-            int barrelGap = 8 + barrel.GetWidth() + 2;
-            if (WorldMarkRules.Beyond(door.Position.X, door.End.X, facade.Width, wares.GetWidth(), other, entranceGap, barrelGap) is { } at)
+            AddHomeGoods(front, building, facade, location.Key, other, entranceGap, 8 + barrel.GetWidth() + 2, windows.Count);
+        }
+    }
+
+    // Puts the goods where the fewest of their pixels are hidden by the pieces of the front, the street props, ladders and roadside scenes standing before it, or lost against the door.
+    private void AddHomeGoods(HomeFront front, BuildingInfo building, FacadeInfo facade, string key, bool preferRight, int preferredGap, int otherGap, int windows)
+    {
+        string goodsKey = SocialArt.HomeGoods(key);
+        Texture2D wares = SocialArt.Texture(goodsKey);
+        Rect2I door = facade.DoorOpening;
+        int ground = door.End.Y;
+        HomeGoodsSpot spot = new(facade.Width, ground - wares.GetHeight(), wares.GetHeight());
+        spot.Block(door, HomeGoodsSpot.Doorway);
+        List<Sprite2D> pieces = [.. front.GetChildren().OfType<Sprite2D>().Where(s => s.Material == null)];
+        for (int i = 0; i < pieces.Count; i++)
+        {
+            Rect2I area = new((Vector2I)pieces[i].Position, (Vector2I)pieces[i].Texture.GetSize());
+            if (i < windows)
             {
-                front.AddPiece(wares, new Vector2(at, ground - wares.GetHeight()));
+                spot.Block(area, HomeGoodsSpot.Boards);
+            }
+            else
+            {
+                spot.Block(PictureOf(pieces[i].Texture), area.Position, false, HomeGoodsSpot.Hidden);
             }
         }
 
-        if (gardens.Contains(location.Key) && windows.Count > 0)
+        Vector2 corner = new(building.CenterX - (facade.Texture.GetWidth() / 2), CityMap.BaseY - facade.Texture.GetHeight());
+        void Standing(Texture2D texture, Vector2 foot, bool flip)
         {
-            FacadeOpening sill = windows[(peephole + 1 + windows.Count) % windows.Count];
-            Texture2D box = SocialArt.Texture(SocialArt.HomeBox());
-            front.AddPiece(box, new Vector2(sill.CenterX - (box.GetWidth() / 2), sill.Top + sill.Height - 2));
+            Vector2I at = (Vector2I)(foot - new Vector2(texture.GetWidth() / 2, texture.GetHeight()) - corner).Round();
+            if (at.X >= facade.Width || at.X + texture.GetWidth() <= 0)
+            {
+                return;
+            }
+
+            Image picture = PictureOf(texture);
+            spot.Block(picture, at, flip, HomeGoodsSpot.Hidden);
+            spot.Block(picture, at - new Vector2I(0, 8), flip, HomeGoodsSpot.Crowded);
         }
+
+        HashSet<int> overpainted = StreetPropCatalog.Overpainted(Zone.StreetProps);
+        for (int i = 0; i < Zone.StreetProps.Count; i++)
+        {
+            StreetProp prop = Zone.StreetProps[i];
+            if (!overpainted.Contains(i) && !StreetPropCatalog.IsDecal(prop.Id) && Math.Abs(prop.Position.X - building.CenterX) < (facade.Width / 2f) + 80f)
+            {
+                Standing(ArtLibrary.StreetPropIn(prop.Id, prop.Seed, Zone.District), prop.Position, prop.Flip);
+            }
+        }
+
+        foreach (GateInfo gate in Zone.Gates.Where(g => g.Kind == GateKind.RoofLadder && Math.Abs(g.Position - building.CenterX) < (facade.Width / 2f) + 20f))
+        {
+            Standing(ArtLibrary.RoofLadder(RoofArt.FacadeLadderHeight, false), new Vector2(gate.Position, CityMap.BaseY + 1), false);
+        }
+
+        // What an encounter sets down is not known until it is drawn, so the ground round its places counts as taken.
+        foreach (Vector2 point in world.StreetEncounters.InZone(Zone.Id).SelectMany(p => p.Points.Values))
+        {
+            spot.Block(new Rect2I((Vector2I)(point - new Vector2(28f, 44f) - corner), new Vector2I(56, 44)), HomeGoodsSpot.Hidden);
+        }
+
+        int preferred = WorldMarkRules.Beyond(door.Position.X, door.End.X, facade.Width, wares.GetWidth(), preferRight, preferredGap, otherGap)
+            ?? WorldMarkRules.BesideDoor(door.Position.X, door.End.X, facade.Width, wares.GetWidth(), preferRight, otherGap);
+        front.AddPiece(wares, new Vector2(spot.Find(PictureOf(wares), preferred), ground - wares.GetHeight()));
+    }
+
+    // Reading a picture back from its texture is slow, so each is read once.
+    private static Image PictureOf(Texture2D texture)
+    {
+        if (!pictures.TryGetValue(texture, out Image? picture))
+        {
+            if (pictures.Count >= 256)
+            {
+                pictures.Clear();
+            }
+
+            picture = texture.GetImage();
+            pictures[texture] = picture;
+        }
+
+        return picture;
     }
 }

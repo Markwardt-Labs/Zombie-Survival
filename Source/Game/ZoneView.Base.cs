@@ -239,6 +239,8 @@ public sealed partial class ZoneView
 
         public BasePropFx? Flies { get; set; }
 
+        public List<Sprite2D> Goods { get; } = [];
+
         public Sprite2D? Crate { get; set; }
 
         public Sprite2D? Lid { get; set; }

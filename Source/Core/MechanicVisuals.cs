@@ -110,7 +110,20 @@ public static class MechanicVisuals
         CarriedStateEntries(list);
         WornNumberEntries(list);
         AmountEntries(list);
+        HeldNumberEntries(list);
         return list;
+    }
+
+    private static void HeldNumberEntries(List<MechanicVisual> list)
+    {
+        list.Add(Vis(VisualArea.Base, "base.specialist.scientist", "Scientist's care of medicine and food", "A rack of amber doses with written labels and a clipboard of dates stands in the base while a scientist is there (stronger medicine, shorter crash, slower spoilage)", 'B', "BasePropArt,BaseLayoutPlan"));
+        list.Add(Vis(VisualArea.Base, "base.specialist.engineer", "Engineer's cold box and upkeep", "A foil lined crate with a wired fan, a coil and frost stands in the base while an engineer is there (cold box without a generator, easier inspections)", 'B', "BasePropArt,BaseLayoutPlan"));
+        list.Add(Vis(VisualArea.Base, "base.specialist.demolitions", "Demolitions defense", "Taped charges, a reel of fuse and a plunger box are set out while a demolitions expert is there (defense, smaller raids, calmer crew)", 'B', "BasePropArt,BaseLayoutPlan"));
+        list.Add(Vis(VisualArea.Base, "base.specialist.scout", "Scout's routes", "A map on an easel with chalk arrows, pins and red thread stands while a scout is there (visitors, longer stays, regional goods)", 'B', "BasePropArt,BaseLayoutPlan"));
+        list.Add(Vis(VisualArea.Economy, "base.project.yield", "Output of the producing projects", "Jars, bottles, sacks and baskets of what a project makes wait beside it, up to three as the stock of that good grows (honey, cider, salt pork, chamomile, herbs, eggs, potatoes, flour, clean water)", 'B', "BaseStages,ZoneView"));
+        list.Add(Vis(VisualArea.Social, "social.place.welcome", "Welcome gift waiting", "A parcel in brown paper and red string waits on a stool beside the keeper until it is taken", 'B', "PlaceRegard,PlaceStationArt"));
+        list.Add(Vis(VisualArea.Social, "social.place.trust", "Trust of a keeper and friend deals", "A steaming mug waits on the stool from trust 2 and two for a friend, a basket holds the goods that trust opened, and a named weapon lies on red cloth for a friend until handed over", 'B', "PlaceRegard,PlaceStationArt"));
+        list.Add(Vis(VisualArea.Social, "social.place.closed", "Service not open yet", "A patched cloth covers the work station until the day, standing or trust the service needs", 'B', "PlaceRegard,PlaceStationArt"));
     }
 
     private static void AmountEntries(List<MechanicVisual> list)
@@ -152,6 +165,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "char.flashlight.battery", "Flashlight battery", "The beam dims and flickers in the last 20 seconds of a battery (only dims with reduced flashing) and clicks off with a spark", 'A', "PlayerActor,FigureTellRules"));
         list.Add(Vis(a, "char.stealth.crouch", "Crouch stealth", "Crouch key (Ctrl) lowers and slows the figure, drops the flashlight, widens the shadow and cuts noise; the pose and weapon sync to other players", 'A', "PlayerActor,FigureTellRules,StealthRules"));
         list.Add(Vis(a, "char.stealth.dark", "Dark and light stealth", "A crouch on dark ground with no light on dims the figure and puts a shade under it with dark motes; a lit flashlight or fire removes it", 'A', "FigureTells,FigureTellRules"));
+        list.Add(Vis(a, "char.skill.marks", "Skill perks", "From level 3, the first perk, a skill adds a thing to what the figure wears, a second at level 8 and a purple sash once a skill is at level 10", 'A', "FigureKitRules,FigureRenderer"));
         list.Add(Vis(a, "char.difficulty", "Difficulty", "Chosen in the start dialog and shown as a journal stats line; the dead are greyer and paler the harder it gets", 'A', "DifficultyRules,ZombieActor"));
     }
 

@@ -8,6 +8,14 @@ public sealed partial class ZoneView
 
     private readonly Dictionary<int, int> stationSoldOut = [];
 
+    private readonly Dictionary<int, Sprite2D> stationCovers = [];
+
+    private readonly Dictionary<int, (Sprite2D Sprite, string Key)> stationRegards = [];
+
+    /// <summary>Gets what a keeper has set out beside them, for checks: an empty text for nothing.</summary>
+    public string RegardShown(int speaker)
+        => stationRegards.TryGetValue(speaker, out (Sprite2D Sprite, string Key) shown) && shown.Sprite.Visible ? shown.Key : string.Empty;
+
     /// <summary>Gets how many places show their work station in this room, for checks.</summary>
     public int StationCount => stationSprites.Count;
 
@@ -26,7 +34,63 @@ public sealed partial class ZoneView
                 stationSoldOut[plan.Speaker] = mask;
                 sprite.Texture = PlaceStationArt.Station(plan.Location.Service, mask);
             }
+
+            RefreshRegard(plan, sprite);
         }
+    }
+
+    // The cloth over a closed service and the stool of what the keeper holds for the players.
+    private void RefreshRegard(SpecialPlan plan, Sprite2D station)
+    {
+        bool lives = !world.NpcDead(NpcKeys.Of(NpcKind.Resident, plan.Location.Id));
+        PlaceRegard regard = PlaceRegard.Of(
+            plan.Location,
+            world.DayNumber,
+            world.Contracts.Level,
+            world.Dialogue.Trust(plan.Speaker),
+            world.Dialogue.Flags.Contains($"welcome.{plan.Speaker}"),
+            world.Dialogue.Flags.Contains($"named.{plan.Speaker}"));
+        if (stationCovers.TryGetValue(plan.Speaker, out Sprite2D? cover))
+        {
+            cover.Visible = regard.Closed;
+        }
+
+        if (stationRegards.TryGetValue(plan.Speaker, out (Sprite2D Sprite, string Key) shown))
+        {
+            shown.Sprite.Visible = lives && regard.SetsOut;
+            if (shown.Sprite.Visible && shown.Key != regard.Key)
+            {
+                shown.Sprite.Texture = PlaceStationArt.Regard(regard);
+                stationRegards[plan.Speaker] = (shown.Sprite, regard.Key);
+            }
+        }
+    }
+
+    // Puts the cloth on the station and a place for the stool beside the keeper, on the side away from any trestle, both hidden until wanted.
+    private void AddRegard(SpecialPlan plan, Sprite2D station)
+    {
+        Sprite2D cover = new() { Texture = PlaceStationArt.Cover(station.Texture.GetWidth()), Centered = false, Position = station.Position, Visible = false, ZIndex = station.ZIndex };
+        station.GetParent().AddChild(cover);
+        stationCovers[plan.Speaker] = cover;
+
+        float side = Zone.CanStandBody(plan.Position + new Vector2(34f, -6f)) ? -1f : 1f;
+        Vector2 at = plan.Position + new Vector2(side * 36f, 4f);
+        foreach (float step in new[] { 36f, 52f, -36f, -52f, 68f })
+        {
+            Vector2 candidate = plan.Position + new Vector2(side * step, 4f);
+            if (Zone.CanStandBody(candidate))
+            {
+                at = candidate;
+                break;
+            }
+        }
+
+        Node2D holder = new() { Position = at };
+        Sprite2D stool = new() { Centered = false, Position = new Vector2(-32f, -30f), Visible = false };
+        holder.AddChild(stool);
+        Entities.AddChild(holder);
+        Bind(holder, at.X, at.Y);
+        stationRegards[plan.Speaker] = (stool, string.Empty);
     }
 
     // The counter of every place in the room carries the tool of its trade and the goods it sells; where the keeper stands by no counter, a small trestle beside them carries it.
@@ -44,6 +108,7 @@ public sealed partial class ZoneView
                 holder.AddChild(onTop);
                 stationSprites.Add(onTop);
                 stationWares.Add((onTop, plan));
+                AddRegard(plan, onTop);
                 continue;
             }
 
@@ -58,6 +123,7 @@ public sealed partial class ZoneView
             Bind(stand, at.X, at.Y);
             stationSprites.Add(goods);
             stationWares.Add((goods, plan));
+            AddRegard(plan, goods);
         }
 
         RefreshStations();
@@ -72,7 +138,9 @@ public sealed partial class ZoneView
         }
 
         Texture2D goods = SocialArt.Texture(SocialArt.HomeGoods(plan.Location.Key));
-        if (PlaceDisplay.Spot(Zone, plan, goods.GetWidth(), goods.GetHeight()) is not { } spot)
+        // Cracks and stains may go behind it; what is hung up to be seen may not.
+        List<Rect2> fixtures = [.. roomFittings.Where(f => !RoomFittings.IsDamage(f.Kind)).Select(f => f.Area)];
+        if (PlaceDisplay.Spot(Zone, plan, goods.GetWidth(), goods.GetHeight(), fixtures) is not { } spot)
         {
             return;
         }

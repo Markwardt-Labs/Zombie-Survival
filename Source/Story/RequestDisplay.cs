@@ -130,7 +130,7 @@ public sealed class RequestDisplay
         if (candle == null)
         {
             float x = member % 2 == 0 ? -14f : 14f;
-            candle = new Sprite2D { Centered = false, Position = new Vector2(x - 7f, -20f), TextureFilter = CanvasItem.TextureFilterEnum.Nearest, ZIndex = 1 };
+            candle = new Sprite2D { Centered = false, Position = new Vector2(x - 7f, -20f), TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
             candleLight = new PointLight2D { Texture = LightTextures.Radial, TextureScale = 40f / 64f, Color = new Color(1f, 0.74f, 0.36f), Energy = 0.7f };
             host.AddChild(candle);
             host.AddChild(candleLight);

@@ -58,11 +58,11 @@ public partial class GameHud
         if (world.ServiceBoard is { } swaps)
         {
             sections.AddRange(ShopModel.Counter(swaps));
-            quote = quote.Length > 0 ? quote : "Step up. Nothing here is money, and every deal asks a quarter more than it is worth.";
+            quote = quote.Length > 0 ? quote : TradePlan.Greeting(trader.Id, stall: true);
         }
         else if (quote.Length == 0)
         {
-            quote = "Nothing here is money, and every deal asks a quarter more than it is worth.";
+            quote = TradePlan.Greeting(trader.Id, stall: false);
         }
 
         IReadOnlyList<BagRow> bag = ShopModel.Bag(BagCounts(), sections.SelectMany(s => s.Rows));

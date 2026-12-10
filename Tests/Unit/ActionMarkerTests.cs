@@ -7,6 +7,19 @@ public class ActionMarkerTests(Node testScene) : TestClass(testScene)
     private static readonly Vector2 size = new(40f, 16f);
 
     [Test]
+    public void TheMarkerIsLiftedOffTheHeadOfTheOneReadingIt()
+    {
+        Rect2 screen = new(0f, 0f, 640f, 360f);
+        Vector2 size = new(60f, 16f);
+        ActionAnchor door = new(new Vector2(300f, 300f), 30f);
+        Rect2 player = OcclusionRules.Box(new Vector2(305f, 280f), 12f, ActionMarkerLayout.FigureHeight);
+        Vector2 spot = ActionMarkerLayout.Place(door, size, screen, player);
+        player.Intersects(new Rect2(spot.X - (size.X / 2f), spot.Y - size.Y, size)).ShouldBeFalse();
+        spot.Y.ShouldBe(player.Position.Y - ActionMarkerLayout.FigureGap);
+        ActionMarkerLayout.Place(door, size, screen, OcclusionRules.Box(new Vector2(400f, 280f), 12f, ActionMarkerLayout.FigureHeight)).ShouldBe(ActionMarkerLayout.Place(door, size, screen));
+    }
+
+    [Test]
     public void WordsInTheWorldStayBrightInAnUnlitRoom()
     {
         foreach (Color ambient in new[] { DayCycle.InteriorAmbientAt(23f), DayCycle.InteriorAmbientAt(12f), DayCycle.AmbientAt(23f), DayCycle.UndergroundAmbient, Colors.White })

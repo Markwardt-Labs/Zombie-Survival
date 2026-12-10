@@ -79,6 +79,7 @@ public partial class GameWorld
     private void BroadcastEliteData()
     {
         OnCampaignChanged();
+        RefreshGuardedFronts();
         if (HasPeers)
         {
             Rpc(nameof(RpcEliteData), JsonSerializer.Serialize(Elites.ToData()));
@@ -93,6 +94,7 @@ public partial class GameWorld
         {
             Elites.Load(data);
             OnCampaignChanged();
+            RefreshGuardedFronts();
         }
     }
 }

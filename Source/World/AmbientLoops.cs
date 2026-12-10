@@ -264,6 +264,10 @@ public static partial class AmbientLoops
     public static bool Glows(AmbientLoopKind kind)
         => kind is AmbientLoopKind.Flame or AmbientLoopKind.RadioBlink or AmbientLoopKind.NeonFlicker or AmbientLoopKind.Campfire or AmbientLoopKind.CraneLight or AmbientLoopKind.TrafficCycle or AmbientLoopKind.EngineLights or AmbientLoopKind.TramSpark or AmbientLoopKind.GasFlare or AmbientLoopKind.HangingLantern or AmbientLoopKind.BuoyLight or AmbientLoopKind.SignalBlink or AmbientLoopKind.TorchFlame or AmbientLoopKind.PatioGlow or AmbientLoopKind.RoofBeacon or AmbientLoopKind.ScreenFlicker or AmbientLoopKind.StreetMoths;
 
+    /// <summary>Returns whether a loop is lit from the mains, so it is dark in a blackout or a power cut (flames, gas, batteries and buoys are not).</summary>
+    public static bool NeedsPower(AmbientLoopKind kind)
+        => kind is AmbientLoopKind.NeonFlicker or AmbientLoopKind.ScreenFlicker or AmbientLoopKind.TrafficCycle or AmbientLoopKind.SignalBlink or AmbientLoopKind.CraneLight or AmbientLoopKind.RadioBlink or AmbientLoopKind.RoofBeacon or AmbientLoopKind.TramSpark;
+
     /// <summary>Returns how strongly a glowing loop shines: lamps and signs are dim in daylight and full at night, fire always.</summary>
     public static float GlowStrength(AmbientLoopKind kind, float night)
         => kind is AmbientLoopKind.RadioBlink or AmbientLoopKind.NeonFlicker or AmbientLoopKind.TrafficCycle or AmbientLoopKind.CraneLight or AmbientLoopKind.HangingLantern or AmbientLoopKind.BuoyLight or AmbientLoopKind.SignalBlink or AmbientLoopKind.RoofBeacon or AmbientLoopKind.PatioGlow or AmbientLoopKind.ScreenFlicker ? 0.55f + (0.45f * night) : 1f;

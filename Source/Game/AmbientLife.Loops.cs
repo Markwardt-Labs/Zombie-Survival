@@ -16,7 +16,41 @@ public sealed partial class AmbientLife
         }
 
         int budget = 4;
-        Sync(loops, l => l.Position.X, loopNodes, low, top, ref budget, (l, _) => new LoopNode(l, high));
+        Sync(loops, l => l.Position.X, loopNodes, low, top, ref budget, (l, _) =>
+        {
+            AmbientLoop? hung = Hung(world.City, zone.Id, l);
+            return new LoopNode(hung ?? l, high) { NowhereToHang = hung == null };
+        });
+    }
+
+    /// <summary>Returns a loop of a street where it is drawn: one hung on a front is moved off the name boards (see <see cref="LoopHang"/>), or null when there is no clear place for it.</summary>
+    public static AmbientLoop? Hung(CityMap city, int zone, AmbientLoop loop)
+    {
+        if (!LoopHang.OnFront(loop.Kind))
+        {
+            return loop;
+        }
+
+        Vector2 size = AmbientArt.Texture(AmbientArt.Loop(loop.Kind, 0, loop.Variant)).GetSize();
+        List<Rect2> boards = [];
+        Rect2? front = null;
+        float middle = loop.Position.X + (size.X / 2f);
+        foreach (BuildingInfo building in city.Buildings.Where(b => b.Street == zone && !b.IsManor && Math.Abs(b.CenterX - middle) < (b.Width / 2f) + 100f))
+        {
+            FacadeInfo facade = ArtLibrary.Facade(building);
+            Vector2 corner = new(building.CenterX - (facade.Width / 2f), CityMap.BaseY - facade.Height);
+            if (facade.SignArea.Size.X > 0)
+            {
+                boards.Add(new Rect2(corner + facade.SignArea.Position, facade.SignArea.Size));
+            }
+
+            if (Math.Abs(building.CenterX - middle) <= building.Width / 2f)
+            {
+                front = new Rect2(corner, facade.Width, facade.Height);
+            }
+        }
+
+        return front is not { } wall ? loop : LoopHang.Clear(loop.Position, size, boards, wall) is { } at ? loop with { Position = at.Round() } : null;
     }
 
     // Steps the frames of the loops the screen shows; the rest sit hidden and cost nothing.
@@ -38,6 +72,8 @@ internal sealed partial class LoopNode : Sprite2D
 {
     private static readonly float showRange = 400f;
 
+    private static readonly int darkNeonFrame = 2;
+
     private readonly AmbientLoop loop;
 
     private readonly Texture2D[] frames;
@@ -56,8 +92,11 @@ internal sealed partial class LoopNode : Sprite2D
 
     private readonly float lightEnergy;
 
-    /// <summary>Gets the planned loop this node shows.</summary>
+    /// <summary>Gets the planned loop this node shows, where it is drawn.</summary>
     public AmbientLoop Loop => loop;
+
+    /// <summary>Gets or sets whether the front it was planned on has no place clear of the name boards, so it is not hung at all.</summary>
+    public bool NowhereToHang { get; init; }
 
     /// <summary>Returns the sound the loop made since the last ask, or null.</summary>
     public CritterCall? TakeCall()
@@ -96,7 +135,9 @@ internal sealed partial class LoopNode : Sprite2D
     /// <summary>Shows the frame of the time, and for glowing kinds sets the color that cancels the scene ambient.</summary>
     public void Step(float time, float cameraX, Color counter, float night, float dt = 0f, WorldEventKind weather = WorldEventKind.None)
     {
-        bool near = Math.Abs(loop.Position.X - cameraX) < showRange && AmbientLoops.ShownAt(loop.Kind, night) && !CritterRules.Sheltering(loop.Kind, weather);
+        // A neon sign is a thing on the wall and stays, dark; the other electric loops are only light and are gone with the power.
+        bool dead = weather is WorldEventKind.Blackout or WorldEventKind.PowerOutage && AmbientLoops.NeedsPower(loop.Kind);
+        bool near = !NowhereToHang && (!dead || loop.Kind == AmbientLoopKind.NeonFlicker) && Math.Abs(loop.Position.X - cameraX) < showRange && AmbientLoops.ShownAt(loop.Kind, night) && !CritterRules.Sheltering(loop.Kind, weather);
         if (Visible != near)
         {
             Visible = near;
@@ -117,7 +158,7 @@ internal sealed partial class LoopNode : Sprite2D
             }
         }
 
-        int frame = AmbientLoops.Frame(loop.Kind, time, loop.Seed);
+        int frame = dead ? darkNeonFrame : AmbientLoops.Frame(loop.Kind, time, loop.Seed);
         if (frame != shown)
         {
             shown = frame;
@@ -133,7 +174,8 @@ internal sealed partial class LoopNode : Sprite2D
         if (AmbientLoops.Glows(loop.Kind))
         {
             float strength = AmbientLoops.GlowStrength(loop.Kind, night);
-            Modulate = new Color(counter.R, counter.G, counter.B, strength);
+            LightMask = dead ? 1 : 2;
+            Modulate = dead ? Colors.White : new Color(counter.R, counter.G, counter.B, strength);
         }
     }
 }

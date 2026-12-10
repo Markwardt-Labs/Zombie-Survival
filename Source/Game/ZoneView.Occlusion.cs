@@ -13,7 +13,7 @@ public sealed partial class ZoneView
 
     private static readonly float figureWidth = 12f;
 
-    private static readonly float figureHeight = 32f;
+    private static readonly float figureHeight = ActionMarkerLayout.FigureHeight;
 
     // The drawn pixels of the art of covers, read once per texture.
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Texture2D, AlphaMask> masks = [];
@@ -111,8 +111,8 @@ public sealed partial class ZoneView
 
             for (int i = 0; i < hides.Length; i++)
             {
-                // The aimed thing itself never fades, even when its picture stands a little in front of the spot it is used from; the pieces of one scene stand as they were composed.
-                if (!hides[i] || (kind == Watched.Aimed && covers[i].Node.Position.DistanceTo(foot) < 9f) || (kind == Watched.Piece && covers[i].Node.HasMeta(LookAtMeta)))
+                // The aimed thing itself never fades, even when its picture stands a little in front of the spot it is used from; the pieces and the people of one scene stand as they were composed (somebody pushing a stalled car stands behind it).
+                if (!hides[i] || (kind == Watched.Aimed && covers[i].Node.Position.DistanceTo(foot) < 9f) || (kind is Watched.Piece or Watched.Cast && covers[i].Node.HasMeta(LookAtMeta)))
                 {
                     continue;
                 }
@@ -150,7 +150,7 @@ public sealed partial class ZoneView
 
             if (FigureBoxOf(node) is { } box)
             {
-                watched.Add((box, at, OcclusionRules.FigureShare, Watched.Figure));
+                watched.Add((box, at, OcclusionRules.FigureShare, node is EncounterFigureNode ? Watched.Cast : Watched.Figure));
             }
             else if (node is CrossWall wall)
             {
@@ -226,6 +226,9 @@ public sealed partial class ZoneView
     private enum Watched
     {
         Figure,
+
+        // A person of a street encounter.
+        Cast,
         Aimed,
         Piece,
     }

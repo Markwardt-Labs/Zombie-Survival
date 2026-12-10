@@ -122,6 +122,25 @@ public class FeralTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void TrapsCatchDogsAndOnlyJawsHoldThem()
+    {
+        foreach (TrapKind kind in (TrapKind[])[TrapKind.Bear, TrapKind.Spike, TrapKind.Caltrops, TrapKind.Glass, TrapKind.Fire, TrapKind.Tripwire])
+        {
+            TrapRules.UnderFoot(kind, new Vector2(100f, 100f), new Vector2(106f, 104f)).ShouldBeTrue(kind.ToString());
+            (FeralRules.TrapHold(kind) > 0f).ShouldBe(kind == TrapKind.Bear, kind.ToString());
+        }
+
+        TrapRules.UnderFoot(TrapKind.Noise, Vector2.Zero, Vector2.Zero).ShouldBeFalse();
+        TrapRules.UnderFoot(TrapKind.Bedroll, Vector2.Zero, Vector2.Zero).ShouldBeFalse();
+        TrapRules.UnderFoot(TrapKind.Bear, Vector2.Zero, new Vector2(TrapRules.TriggerX + 2f, 0f)).ShouldBeFalse();
+        FeralRules.TrapLimp(TrapKind.Caltrops).ShouldBeGreaterThan(0f);
+        FeralRules.TrapLimp(TrapKind.Bear).ShouldBeGreaterThan(0f);
+        TrapRules.SpikeDamage.ShouldBeLessThan(FeralRules.AlphaHealth);
+        FeralArt.Count(FeralState.Held).ShouldBe(2);
+        Differences(FeralArt.Paint(new FeralDog(80, DogBreed.Husky, 0, 3, false, false), FeralState.Held, 0), FeralArt.Paint(new FeralDog(80, DogBreed.Husky, 0, 3, false, false), FeralState.Held, 1)).ShouldBeGreaterThan(40);
+    }
+
+    [Test]
     public void EveryStateOfAWildDogIsPaintedAndTheWarningLooksUnlikeStanding()
     {
         FeralDog dog = new(80, DogBreed.Husky, 0, 3, false, false);

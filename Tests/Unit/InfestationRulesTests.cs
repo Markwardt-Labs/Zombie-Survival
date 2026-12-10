@@ -20,16 +20,38 @@ public class InfestationRulesTests(Node testScene) : TestClass(testScene)
     [Test]
     public void HordeCountsStayBetweenElevenAndTwenty()
     {
-        InfestationRules.HordeCount([Floor(900f, 420f)]).ShouldBe(20);
-        InfestationRules.HordeCount([Floor(300f, 200f)]).ShouldBe(11);
+        InfestationRules.HordeCount([Floor(900f, 420f)], 2).ShouldBe(20);
+        InfestationRules.HordeCount([Floor(900f, 420f)], 1).ShouldBe(11);
+        InfestationRules.HordeCount([Floor(300f, 200f)], 2).ShouldBe(11);
+        InfestationRules.HordeCount(Enumerable.Range(0, 4).Select(_ => Floor(2000f, 800f)), 1).ShouldBe(20);
         foreach (int seed in new[] { 4, 15 })
         {
             CityMap map = TestCities.Get(seed);
             foreach (BuildingInfo building in map.Buildings.Where(b => !b.IsManor))
             {
-                int count = InfestationRules.HordeCount(building.Rooms.Select(id => map.Zones[id]));
-                count.ShouldBeInRange(11, 20);
+                List<ZoneInfo> rooms = [.. building.Rooms.Select(id => map.Zones[id])];
+                int first = InfestationRules.HordeCount(rooms, 1);
+                first.ShouldBeInRange(11, 20);
+                first.ShouldBeLessThanOrEqualTo(InfestationRules.HordeCount(rooms, 2));
             }
+        }
+    }
+
+    [Test]
+    public void TheStartingBlockIsSmallAndEveryCityHasOne()
+    {
+        InfestationRules.Effective(Infestation.Horde, true).ShouldBe(Infestation.Few);
+        InfestationRules.Effective(Infestation.Horde, false).ShouldBe(Infestation.Horde);
+        InfestationRules.Effective(Infestation.Hidden, true).ShouldBe(Infestation.Hidden);
+        InfestationRules.PlainCount(4, [Floor(2000f, 800f), Floor(2000f, 800f)], true).ShouldBe(InfestationRules.StartBlockCap);
+        InfestationRules.PlainCount(4, [Floor(2000f, 800f), Floor(2000f, 800f)], false).ShouldBeGreaterThan(4);
+        foreach (int seed in new[] { 4, 15, 12345 })
+        {
+            CityMap map = TestCities.Get(seed);
+            List<BuildingInfo> block = [.. map.Buildings.Where(b => InfestationRules.IsStartBlock(map, b))];
+            block.Count.ShouldBeGreaterThanOrEqualTo(3);
+            block.ShouldAllBe(b => b.Street == map.StartZone);
+            block.Count.ShouldBeLessThan(map.Buildings.Count(b => b.Street == map.StartZone) / 2);
         }
     }
 }

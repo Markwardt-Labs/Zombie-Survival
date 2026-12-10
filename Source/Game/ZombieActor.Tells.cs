@@ -16,7 +16,8 @@ public sealed partial class ZombieActor
             int stage = State == ZombieState.Chase && !Elite ? FigureTellRules.DoubtStage(pursuit.Doubt, PursuitMeter.Limit * Stats.Tenacity * temper) : 0;
             int bits = stage;
             bits |= Lured ? 4 : 0;
-            bits |= Rooted && !Pricked ? 8 : 0;
+            bits |= Rooted && !Pricked && !Sunk ? 8 : 0;
+            bits |= Sunk ? 2048 : 0;
             bits |= Pricked ? 128 : 0;
             bits |= crippled ? 16 : 0;
             bits |= screaming && State == ZombieState.Attack ? 64 : 0;
@@ -49,6 +50,7 @@ public sealed partial class ZombieActor
             shown |= (bits & 64) != 0 ? FigureTell.Howling : FigureTell.None;
             shown |= (bits & 128) != 0 ? FigureTell.Pricked : FigureTell.None;
             shown |= (bits & 1024) != 0 ? FigureTell.Bleeding : FigureTell.None;
+            shown |= (bits & 2048) != 0 ? FigureTell.Sunk : FigureTell.None;
             shown |= Swimming ? FigureTell.Wading : FigureTell.None;
             shown |= HordeLeader ? FigureTell.Leader : FigureTell.None;
             shown |= BossTells();

@@ -59,6 +59,7 @@ public sealed partial class ZoneView
         }
 
         BuildRoomFixtures();
+        AddIndoorHazards();
         AddPlaceStations();
         foreach (WindowInfo info in Zone.Windows)
         {

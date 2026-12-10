@@ -144,6 +144,13 @@ public static class FigureTellRules
             rate = Math.Min(rate, 0.6f);
         }
 
+        if (tells.HasFlag(FigureTell.Sunk))
+        {
+            lean = Math.Max(lean, 0.22f);
+            squash = Math.Min(squash, 0.84f);
+            shake = Math.Max(shake, 0.6f);
+        }
+
         if (tells.HasFlag(FigureTell.Shadowed))
         {
             tint = Mul(tint, new Color(0.6f, 0.64f, 0.78f));

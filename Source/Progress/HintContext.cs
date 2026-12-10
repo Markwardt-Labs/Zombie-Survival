@@ -21,6 +21,12 @@ public sealed record HintContext(double PlayMinutes, bool Night, bool HasWeapon,
     /// <summary>Gets whether the player has seen broken glass in a street.</summary>
     public bool SawGlass { get; init; }
 
+    /// <summary>Gets whether the player has seen rotten floorboards.</summary>
+    public bool SawRottenFloor { get; init; }
+
+    /// <summary>Gets whether the player has seen a sagging ceiling.</summary>
+    public bool SawSaggingCeiling { get; init; }
+
     /// <summary>Gets whether the player has seen a pack of wild dogs.</summary>
     public bool SawFerals { get; init; }
 

@@ -30,6 +30,9 @@ public sealed record FeralFrames
     /// <summary>Gets the frames of eating off the ground.</summary>
     public required Texture2D[] Eat { get; init; }
 
+    /// <summary>Gets the heaving of a dog caught in a trap.</summary>
+    public required Texture2D[] Held { get; init; }
+
     /// <summary>Returns the frames that show a state.</summary>
     public Texture2D[] Of(FeralState state)
         => state switch
@@ -42,6 +45,7 @@ public sealed record FeralFrames
             FeralState.Hurt => Hurt,
             FeralState.Dead => Dead,
             FeralState.Eat => Eat,
+            FeralState.Held => Held,
             _ => Stand,
         };
 }
@@ -117,6 +121,11 @@ public static class FeralArt
             ],
             FeralState.Hurt => [new DogPose { HeadUp = 3, Mouth = true, Tail = 0, Lunge = -2, Bob = 1, Gaunt = true }],
             FeralState.Dead => [new DogPose { Lie = true, Rest = 0, Tail = 0 }],
+            FeralState.Held =>
+            [
+                new DogPose { HeadUp = 4, Mouth = true, Tail = 0, Lunge = -3, Bob = 1, Gaunt = true },
+                new DogPose { HeadUp = -6, Mouth = true, Tail = 0, Lunge = 2, Bristle = 3, Gaunt = true },
+            ],
             FeralState.Eat =>
             [
                 new DogPose { HeadUp = -10, Mouth = true, Tail = 1, Gaunt = true },
@@ -188,6 +197,7 @@ public static class FeralArt
             Hurt = Make(FeralState.Hurt),
             Dead = Make(FeralState.Dead),
             Eat = Make(FeralState.Eat),
+            Held = Make(FeralState.Held),
         };
     }
 }

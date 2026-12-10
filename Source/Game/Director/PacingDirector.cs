@@ -74,10 +74,12 @@ public sealed class PacingDirector
                 waveTimer -= delta;
                 if (waveTimer <= 0f)
                 {
-                    waveTimer = random.Range(8f, 14f);
+                    // The first small groups of a game find a player with bare hands, so they come in ones and twos with room between them.
+                    bool opening = Cycle == 0;
+                    waveTimer = opening ? random.Range(18f, 26f) : random.Range(8f, 14f);
                     if (playersOutdoors > 0)
                     {
-                        int count = random.Int(2, 4 + Math.Min(3, Cycle / 2) + 1);
+                        int count = opening ? random.Int(1, 3) : random.Int(2, 4 + Math.Min(3, Cycle / 2) + 1);
                         events.Add(new DirectorEvent(DirectorEventKind.SpawnSkirmish, count));
                     }
                 }

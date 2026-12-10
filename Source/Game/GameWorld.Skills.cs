@@ -200,13 +200,13 @@ public partial class GameWorld
         int level = Skills.Level(SkillKind.Crafting);
         if (GD.Randf() < SkillRules.SaveChance(level) + ProjectGoods.ToolWallSave(Campaign.HasProject(BaseProjects.ToolWall)) + GearRules.CraftSave(Local.Bag.CountOf))
         {
-            bool kept = false;
+            string? kept = null;
             List<(string Id, int Count)> over = [];
             foreach (string input in before.Keys.Where(k => Local.Bag.CountOf(k) < before[k]))
             {
                 if (Local.Bag.Add(input, 1) == 0)
                 {
-                    kept = true;
+                    kept = input;
                 }
                 else
                 {
@@ -214,9 +214,13 @@ public partial class GameWorld
                 }
             }
 
-            if (kept)
+            if (kept != null)
             {
                 BagChanged();
+                if (recipe.Station != null)
+                {
+                    ShowCraftSpare(kept);
+                }
             }
 
             if (over.Count > 0)

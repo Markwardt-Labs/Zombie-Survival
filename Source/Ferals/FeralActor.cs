@@ -29,6 +29,10 @@ public sealed partial class FeralActor : Node2D
 
     private Vector2 puppetTarget;
 
+    private bool puppetLimps;
+
+    private bool drawsBlood;
+
     /// <summary>Makes the actor of a dog at a place.</summary>
     public FeralActor(GameWorld world, FeralDog dog, int zone, Vector2 position, bool puppet)
     {
@@ -97,6 +101,15 @@ public sealed partial class FeralActor : Node2D
     /// <summary>Gets or sets the seconds before a zombie beside the dog can claw it again (host).</summary>
     public float ScratchWait { get; set; }
 
+    /// <summary>Gets or sets the seconds a trap still holds the dog (host).</summary>
+    public float HoldLeft { get; set; }
+
+    /// <summary>Gets or sets the seconds the dog stays lame after a trap (host).</summary>
+    public float LimpLeft { get; set; }
+
+    /// <summary>Gets whether the dog goes lame: it drags a bleeding paw and keeps well under its pace.</summary>
+    public bool Limping => Alive && (IsPuppet ? puppetLimps : LimpLeft > 0f);
+
     /// <summary>Starts doing something; doing what it already does goes on without starting over.</summary>
     public void SetState(FeralState state)
     {
@@ -164,7 +177,7 @@ public sealed partial class FeralActor : Node2D
 
         direction = direction.Normalized();
         Vector2 before = Position;
-        Slide(direction * speed * dt);
+        Slide(direction * speed * (Limping ? FeralRules.LimpPace : 1f) * dt);
         Face(direction.X);
         SetState(moving);
         if (Position.DistanceTo(before) > 0.01f)
@@ -210,8 +223,9 @@ public sealed partial class FeralActor : Node2D
     }
 
     /// <summary>Sets what a puppet shows from a snapshot of the host.</summary>
-    public void ApplySnapshot(Vector2 position, FeralState state, bool right, float health)
+    public void ApplySnapshot(Vector2 position, FeralState state, bool right, float health, bool limps = false)
     {
+        puppetLimps = limps;
         puppetTarget = position;
         FacingRight = right;
         Health = health;
@@ -236,13 +250,31 @@ public sealed partial class FeralActor : Node2D
         body.SelfModulate = FigureLift.At(GlobalPosition) * (fire.Burning ? new Color(1.05f, 0.82f, 0.7f) : Colors.White);
     }
 
+    /// <inheritdoc />
+    public override void _Draw()
+    {
+        if (!Limping && State != FeralState.Held)
+        {
+            return;
+        }
+
+        // Drops from the torn paw, left behind it as it goes.
+        float back = FacingRight ? -1f : 1f;
+        for (int i = 0; i < 4; i++)
+        {
+            float along = State == FeralState.Held ? (i - 1.5f) * 4f : (back * (3f + (i * 7f))) - (back * (time * 9f % 7f));
+            DrawRect(new Rect2(MathF.Round(along), -1 + (i % 2 * 2), i == 0 ? 3 : 2, 1), new Color(0.55f, 0.05f, 0.06f, 0.9f - (i * 0.18f)));
+        }
+    }
+
     private void Refresh()
     {
         Texture2D[] list = frames.Of(State);
         float rate = State switch
         {
             FeralState.Run or FeralState.Flee => 11f,
-            FeralState.Prowl => 6f,
+            FeralState.Prowl => Limping ? 3.5f : 6f,
+            FeralState.Held => 7f,
             FeralState.Growl => 7f,
             FeralState.Eat => 4f,
             FeralState.Lie => 1.2f,
@@ -253,8 +285,20 @@ public sealed partial class FeralActor : Node2D
         body.FlipH = !FacingRight;
         float feetX = FacingRight ? DogArt.FeetX : list[frame].GetWidth() - DogArt.FeetX;
         // A growling dog trembles; a corpse fades out at the end of its wait.
-        float shake = State == FeralState.Growl && (int)(time * 18f) % 2 == 0 ? 1f : 0f;
-        body.Position = new Vector2(-feetX + shake, -DogArt.FeetY);
+        float shake = State is FeralState.Growl or FeralState.Held && (int)(time * 18f) % 2 == 0 ? 1f : 0f;
+        // A lame dog drops onto its bad leg at every other step.
+        float hitch = Limping && State is FeralState.Prowl or FeralState.Run or FeralState.Flee && (int)(time * 7f) % 2 == 0 ? 2f : 0f;
+        body.Position = new Vector2(-feetX + shake, -DogArt.FeetY + hitch);
+        if (Limping || State == FeralState.Held)
+        {
+            QueueRedraw();
+            drawsBlood = true;
+        }
+        else if (drawsBlood)
+        {
+            drawsBlood = false;
+            QueueRedraw();
+        }
         shadow.Visible = State != FeralState.Dead;
         Modulate = State == FeralState.Dead && !IsPuppet ? new Color(1f, 1f, 1f, Math.Clamp((FeralRules.CorpseSeconds - StateAge) / 5f, 0f, 1f)) : Colors.White;
     }

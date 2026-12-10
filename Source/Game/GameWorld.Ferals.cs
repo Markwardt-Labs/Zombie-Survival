@@ -2,6 +2,9 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
+    // The top bit of the state byte in a snapshot: the dog is lame.
+    private static readonly int limpBit = 0x80;
+
     private static readonly float feralMuster = 900f;
 
     private static readonly float feralForget = 1500f;
@@ -480,6 +483,16 @@ public partial class GameWorld
             return;
         }
 
+        if (dog.HoldLeft > 0f)
+        {
+            dog.HoldLeft -= dt;
+            dog.Prey = null;
+            dog.SetState(dog.HoldLeft > 0f ? FeralState.Held : FeralState.Stand);
+            return;
+        }
+
+        dog.LimpLeft = Math.Max(0f, dog.LimpLeft - dt);
+
         if (dog.State == FeralState.Bite)
         {
             Snap(state, dog);
@@ -757,7 +770,7 @@ public partial class GameWorld
         }
 
         dog.Health -= damage;
-        if (knock != 0f)
+        if (knock != 0f && dog.HoldLeft <= 0f)
         {
             dog.Slide(new Vector2(knock * 0.1f, 0f));
         }
@@ -803,6 +816,24 @@ public partial class GameWorld
     /// <summary>Returns whether a wild dog stands within a swing of a place, for the swinger's hit feedback.</summary>
     public bool FeralInReach(int zone, Vector2 position, float facing, float reach)
         => LivingFerals(zone).Any(d => (d.Position.X - position.X) * facing is > -10f && (d.Position.X - position.X) * facing < reach + 8f && Math.Abs(d.Position.Y - position.Y) < 18f);
+
+    // A dog that steps in a trap: jaws hold it with its fore paws in them, spikes and glass lame it, and the blow may be the end of it.
+    private void TrapFeral(FeralActor dog, TrapState trap, float damage, float holdFactor)
+    {
+        float hold = FeralRules.TrapHold(trap.Kind) * holdFactor;
+        if (hold > 0f)
+        {
+            dog.HoldLeft = hold;
+            dog.Position = trap.Position + new Vector2(dog.FacingRight ? -8f : 8f, -1f);
+        }
+
+        dog.LimpLeft = Math.Max(dog.LimpLeft, FeralRules.TrapLimp(trap.Kind));
+        StrikeFeral(dog, damage, 0f, -1);
+        if (dog.Alive && hold > 0f)
+        {
+            dog.SetState(FeralState.Held);
+        }
+    }
 
     private void StrikeFeral(FeralActor dog, float damage, float knock, int attacker)
     {
@@ -1030,7 +1061,7 @@ public partial class GameWorld
             writer.Write(dog.Dog.Id);
             writer.Write(dog.Position.X);
             writer.Write(dog.Position.Y);
-            writer.Write((byte)dog.State);
+            writer.Write((byte)((byte)dog.State | (dog.Limping ? limpBit : 0)));
             writer.Write(dog.FacingRight);
             writer.Write((byte)Math.Clamp((int)(dog.Health / dog.MaxHealth * 255f), 0, 255));
         }
@@ -1049,7 +1080,9 @@ public partial class GameWorld
         {
             int id = reader.ReadInt32();
             Vector2 position = new(reader.ReadSingle(), reader.ReadSingle());
-            FeralState state = (FeralState)reader.ReadByte();
+            byte told = reader.ReadByte();
+            FeralState state = (FeralState)(told & ~limpBit);
+            bool limps = (told & limpBit) != 0;
             bool right = reader.ReadBoolean();
             float health = reader.ReadByte() / 255f;
 
@@ -1067,7 +1100,7 @@ public partial class GameWorld
                 EntityParent(entry.Pack.Zone).AddChild(dog);
             }
 
-            dog.ApplySnapshot(position, state, right, health * dog.MaxHealth);
+            dog.ApplySnapshot(position, state, right, health * dog.MaxHealth, limps);
         }
 
         foreach (FeralActor gone in feralActors.Values.Where(d => !seen.Contains(d.Dog.Id)).ToList())

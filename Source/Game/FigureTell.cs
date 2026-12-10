@@ -123,4 +123,7 @@ public enum FigureTell : ulong
 
     /// <summary>A thermos from the bag at the hip in the cold, steaming.</summary>
     Flask = 1ul << 38,
+
+    /// <summary>A zombie caught by the legs in broken boards or under fallen plaster: low in it and heaving to get out.</summary>
+    Sunk = 1ul << 39,
 }

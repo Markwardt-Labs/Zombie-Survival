@@ -32,6 +32,9 @@ public enum FeralState : byte
 
     /// <summary>Running with no threat in it: away from danger, or to thrown food.</summary>
     Flee = 9,
+
+    /// <summary>Caught fast in a trap, heaving and yelping.</summary>
+    Held = 10,
 }
 
 /// <summary>What a whole pack has decided. Only the host keeps it.</summary>

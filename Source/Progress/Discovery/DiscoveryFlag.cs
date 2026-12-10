@@ -86,4 +86,10 @@ public enum DiscoveryFlag
 
     /// <summary>A pack of wild dogs was seen.</summary>
     FeralDogs,
+
+    /// <summary>Rotten floorboards were seen indoors.</summary>
+    RottenFloor,
+
+    /// <summary>A sagging ceiling was seen indoors.</summary>
+    SaggingCeiling,
 }

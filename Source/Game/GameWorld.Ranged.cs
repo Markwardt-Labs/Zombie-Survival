@@ -286,7 +286,7 @@ public partial class GameWorld
         if (radius > 0f)
         {
             LureZombies(zone, position, radius, position, RangedRules.LureSeconds);
-            ScareFerals(zone, position, radius);
+            LoudNoise(zone, position, radius);
         }
 
         return hits.Count;

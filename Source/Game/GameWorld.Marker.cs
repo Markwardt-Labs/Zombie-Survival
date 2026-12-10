@@ -26,7 +26,7 @@ public partial class GameWorld
         marker.SetTarget(current, MarkerAllowed(current));
         // The window can show more world than the picture; the bars hide it, so the marker stays inside the 640x360 picture.
         Rect2 visible = ActionMarkerLayout.ViewOf(camera.Position + camera.Offset, CameraRules.ViewSize, camera.Zoom);
-        marker.Advance(dt, visible, lighting.Ambient);
+        marker.Advance(dt, visible, lighting.Ambient, Local.IsHiding ? null : OcclusionRules.Box(Local.Position, 12f, ActionMarkerLayout.FigureHeight));
         if (!DebugNoFade)
         {
             // Someone hiding is not shown, so what they hide in stays solid.

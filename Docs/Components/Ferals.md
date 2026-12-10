@@ -19,6 +19,10 @@ Each pack has a den on the pavement: a nest of torn blanket and gnawed bones wit
 
 Dogs also bite zombies that come near, and zombies claw them back. Melee, shots, thrown weapons, burning ground and fuel and party members hurt them; a dog in burning fuel wears flames, jumps clear and will not walk back in. A companion dog barks at a pack that squares up and snaps at a feral beside it, and pets hide from one.
 
+## Traps
+
+Wild dogs set off the traps of the players as zombies do. A bear trap holds a dog by the fore paws (`FeralState.Held`) for as long as it holds a zombie, then leaves it lame; spikes, caltrops and glass lame it, and a fire trap burns it. A lame dog hitches along at under half its pace and drips blood. A tripwire rattles. The trap is spent, salvaged and counted as with a zombie.
+
 ## Den
 
 While no dog guards it (dead, run off or eating), E searches the den once: food, scraps and one useful thing (`FeralLoot`), granted through the normal loot path.

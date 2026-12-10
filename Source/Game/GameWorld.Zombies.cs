@@ -341,18 +341,20 @@ public partial class GameWorld
         List<ZoneInfo> rooms = building.Rooms.Select(id => City.Zones[id]).ToList();
         int group = ZombieGroup;
         District district = City.Zones[building.Street].District;
-        int count = building.Infestation switch
+        bool startBlock = InfestationRules.IsStartBlock(City, building);
+        Infestation infestation = InfestationRules.Effective(building.Infestation, startBlock);
+        int count = infestation switch
         {
-            Infestation.Few => Difficulty.Zombies(ZombieRoster.Scale(InfestationRules.Scaled(random.Int(2, 5), rooms), group, 7, district, Players.Count)),
-            Infestation.Hidden => Difficulty.Zombies(ZombieRoster.Scale(InfestationRules.Scaled(random.Int(2, 5), rooms), group, 7, district, Players.Count)),
-            Infestation.Horde => Difficulty.Zombies(ZombieRoster.Scale(InfestationRules.HordeCount(rooms), group, 24, district, Players.Count)),
+            Infestation.Few => Difficulty.Zombies(ZombieRoster.Scale(InfestationRules.PlainCount(random.Int(2, 5), rooms, startBlock), group, 7, district, Players.Count)),
+            Infestation.Hidden => Difficulty.Zombies(ZombieRoster.Scale(InfestationRules.PlainCount(random.Int(2, 5), rooms, startBlock), group, 7, district, Players.Count)),
+            Infestation.Horde => Difficulty.Zombies(ZombieRoster.Scale(InfestationRules.HordeCount(rooms, group), group, 24, district, Players.Count)),
             _ => 0,
         };
         HashSet<(int Zone, int Prop)> hidden = [];
         for (int i = 0; i < count; i++)
         {
             ZoneInfo room = rooms[random.Weighted(rooms.Select(r => r.Width * r.Height).ToList())];
-            ZombieKind kind = building.Infestation == Infestation.Horde && i == 0 && random.Chance(0.35f)
+            ZombieKind kind = infestation == Infestation.Horde && i == 0 && random.Chance(0.35f)
                 ? ZombieKind.Brute
                 : ZombieRoster.Roll(district, ZombieSetting.Building, group, random.Float());
             float clearance = room.Id == rooms[0].Id ? 150f : 90f;
@@ -373,7 +375,7 @@ public partial class GameWorld
 
             ZombieActor zombie = SpawnZombie(kind, room.Id, point.Value);
             zombie.HomeBuilding = building.Id;
-            if (building.Infestation == Infestation.Hidden && i < Math.Max(2, count - 1))
+            if (infestation == Infestation.Hidden && i < Math.Max(2, count - 1))
             {
                 PlacedProp? prop = room.Props.FirstOrDefault(p => p.Def.Hiding && !hidden.Contains((room.Id, p.Index)));
                 if (prop != null)

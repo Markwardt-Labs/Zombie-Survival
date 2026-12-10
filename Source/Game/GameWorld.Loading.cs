@@ -176,6 +176,7 @@ public partial class GameWorld
             ("secrets", InitSecrets),
             ("places", InitPlaces),
             ("scenes", InitRoomScenes),
+            ("indoor hazards", InitIndoorHazards),
             ("locations", InitLocations),
             ("requests", InitRequests),
             ("hostiles", InitHostiles),

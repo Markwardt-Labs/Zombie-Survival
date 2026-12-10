@@ -171,7 +171,7 @@ public partial class GameWorld
 
         BroadcastSound("whistle", player.Zone, player.Position);
         LureZombies(player.Zone, player.Position, GadgetRules.WhistleRadius, player.Position, GadgetRules.WhistleSeconds);
-        ScareFerals(player.Zone, player.Position, GadgetRules.WhistleRadius);
+        LoudNoise(player.Zone, player.Position, GadgetRules.WhistleRadius);
     }
 
     /// <summary>Draws every wandering zombie of a zone within a radius of a noise to a point (host only) and returns how many came.</summary>
@@ -279,7 +279,7 @@ public partial class GameWorld
 
         BroadcastSound("bang", zone, point);
         LureZombies(zone, point, GadgetRules.FirecrackerRadius, point, GadgetRules.FirecrackerSeconds);
-        ScareFerals(zone, point, GadgetRules.FirecrackerRadius);
+        LoudNoise(zone, point, GadgetRules.FirecrackerRadius);
     }
 
     private void ShowBang(int zone, Vector2 point)

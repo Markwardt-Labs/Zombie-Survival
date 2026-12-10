@@ -12,6 +12,8 @@ public partial class ZombieActor
 
     private bool pricked;
 
+    private bool sunk;
+
     /// <summary>Gets whether the zombie is walking toward a noise or a light.</summary>
     public bool Lured => lureLeft > 0f;
 
@@ -20,6 +22,9 @@ public partial class ZombieActor
 
     /// <summary>Gets whether the grip is the spikes of caltrops: the zombie limps and hops instead of struggling against a rope.</summary>
     public bool Pricked => rootLeft > 0f && pricked;
+
+    /// <summary>Gets whether the grip is broken boards or fallen plaster: the zombie is down in it by the legs.</summary>
+    public bool Sunk => rootLeft > 0f && sunk;
 
     /// <summary>Draws a wandering zombie to a point: it walks there, waits a moment and then goes back to wandering. A zombie that is chasing someone, an elite or a corpse ignores it.</summary>
     public void Lure(Vector2 point, float seconds)
@@ -64,6 +69,14 @@ public partial class ZombieActor
     {
         rootLeft = Math.Max(rootLeft, seconds);
         pricked = spikes;
+        sunk = false;
+    }
+
+    /// <summary>Drops the zombie into something on the spot where it is, where it is held for some seconds.</summary>
+    public void Sink(float seconds)
+    {
+        Root(seconds);
+        sunk = true;
     }
 
     private void TickGadgetState(float dt)

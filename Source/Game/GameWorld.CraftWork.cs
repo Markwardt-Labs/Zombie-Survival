@@ -27,6 +27,58 @@ public partial class GameWorld
         }
     }
 
+    // A craft that kept its materials leaves the spare piece on the station beside the finished one, so the saving is something to see.
+    private void ShowCraftSpare(string itemId)
+    {
+        if (views.TryGetValue(Local.Zone, out ZoneView? view))
+        {
+            view.ShowSpare(itemId);
+        }
+
+        if (IsHost)
+        {
+            BroadcastSpare(Local.PeerId, Local.Zone, itemId);
+        }
+        else
+        {
+            RpcId(1, nameof(RpcSpareAsk), itemId);
+        }
+    }
+
+    private void BroadcastSpare(int maker, int zone, string itemId)
+    {
+        if (HasPeers)
+        {
+            Rpc(nameof(RpcSpareShown), maker, zone, itemId);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcSpareAsk(string itemId)
+    {
+        int sender = Multiplayer.GetRemoteSenderId();
+        if (!IsHost || !built || !ItemCatalog.Exists(itemId) || !Players.TryGetValue(sender, out PlayerActor? maker))
+        {
+            return;
+        }
+
+        if (views.TryGetValue(maker.Zone, out ZoneView? view))
+        {
+            view.ShowSpare(itemId);
+        }
+
+        BroadcastSpare(sender, maker.Zone, itemId);
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcSpareShown(int maker, int zone, string itemId)
+    {
+        if (built && !IsHost && maker != Local.PeerId && ItemCatalog.Exists(itemId) && views.TryGetValue(zone, out ZoneView? view))
+        {
+            view.ShowSpare(itemId);
+        }
+    }
+
     private void BroadcastMade(int maker, int zone, string station, string itemId, CrewTool tool)
     {
         if (HasPeers)

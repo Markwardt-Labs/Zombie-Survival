@@ -165,7 +165,7 @@ public sealed partial class ZoneView
             standing.Add((PictureOf(board), (Vector2I)(at - corner).Round(), false));
         }
 
-        foreach (AmbientLoop loop in AmbientLoops.Plan(world.City, Zone).Where(l => Math.Abs(l.Position.X - building.CenterX) <= facade.Width))
+        foreach (AmbientLoop loop in AmbientLoops.Plan(world.City, Zone).Where(l => Math.Abs(l.Position.X - building.CenterX) <= facade.Width).Select(l => AmbientLife.Hung(world.City, Zone.Id, l)).OfType<AmbientLoop>())
         {
             standing.Add((PictureOf(AmbientArt.Texture(AmbientArt.Loop(loop.Kind, 0, loop.Variant))), (Vector2I)(loop.Position - corner).Round(), loop.Flip));
         }

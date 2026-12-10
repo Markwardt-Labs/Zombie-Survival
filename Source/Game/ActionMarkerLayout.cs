@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The pure placement of the action marker: above its target and never outside the visible part of the zone.</summary>
+/// <summary>The pure placement of the action marker: above its target, not over the head of the one reading it and never outside the visible part of the zone.</summary>
 public static class ActionMarkerLayout
 {
     /// <summary>The empty space between the top of the target and the bottom of the marker.</summary>
@@ -39,8 +39,14 @@ public static class ActionMarkerLayout
     public static int PlateWidth(IReadOnlyList<int> chipWidths)
         => chipWidths.Sum() + (Math.Max(0, chipWidths.Count - 1) * ChipGap) + (2 * Pad);
 
-    /// <summary>Returns the bottom middle of a marker of a given size: over the target, moved inside the view rectangle when it would stick out. A marker larger than the view is centred on it.</summary>
-    public static Vector2 Place(ActionAnchor anchor, Vector2 size, Rect2 view)
+    /// <summary>How tall a standing person is drawn, from the soles to the top of the head.</summary>
+    public static readonly float FigureHeight = 44f;
+
+    /// <summary>The empty space between the marker and the head of a figure it was lifted off.</summary>
+    public static readonly float FigureGap = 2f;
+
+    /// <summary>Returns the bottom middle of a marker of a given size: over the target, lifted over a figure it would cover (the player standing north of a door in the near wall), moved inside the view rectangle when it would stick out. A marker larger than the view is centred on it.</summary>
+    public static Vector2 Place(ActionAnchor anchor, Vector2 size, Rect2 view, Rect2? figure = null)
     {
         Vector2 wanted = new(anchor.Foot.X, anchor.Foot.Y - anchor.Height - Gap);
         float minX = view.Position.X + Margin + (size.X / 2f);
@@ -49,6 +55,11 @@ public static class ActionMarkerLayout
         float maxY = view.End.Y - Margin;
         float x = minX > maxX ? view.GetCenter().X : Math.Clamp(wanted.X, minX, maxX);
         float y = minY > maxY ? view.GetCenter().Y : Math.Clamp(wanted.Y, minY, maxY);
+        if (figure is { } body && minY <= maxY && body.Intersects(new Rect2(x - (size.X / 2f), y - size.Y, size)))
+        {
+            y = Math.Clamp(body.Position.Y - FigureGap, minY, maxY);
+        }
+
         return new Vector2(x, y);
     }
 

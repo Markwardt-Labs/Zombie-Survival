@@ -98,7 +98,7 @@ public sealed partial class ActionMarker : Node2D
     }
 
     /// <summary>Moves the marker over its target inside the view, fades it in and bobs it. The ambient color of the scene is undone so the marker stays as bright as the interface.</summary>
-    public void Advance(float dt, Rect2 view, Color ambient)
+    public void Advance(float dt, Rect2 view, Color ambient, Rect2? figure = null)
     {
         if (!Visible)
         {
@@ -107,7 +107,7 @@ public sealed partial class ActionMarker : Node2D
 
         shownSeconds += dt;
         time += dt;
-        Vector2 spot = ActionMarkerLayout.Place(anchor, size, view);
+        Vector2 spot = ActionMarkerLayout.Place(anchor, size, view, figure);
         Position = new Vector2(MathF.Round(spot.X), MathF.Round(spot.Y + ActionMarkerLayout.Bob(time)));
         Modulate = ActionMarkerLayout.Counter(ambient) with { A = ActionMarkerLayout.Opacity(shownSeconds) };
     }

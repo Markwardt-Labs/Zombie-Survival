@@ -25,6 +25,27 @@ public class PacingDirectorTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void TheFirstSmallGroupsOfAGameAreOnesAndTwos()
+    {
+        for (int seed = 1; seed <= 30; seed++)
+        {
+            PacingDirector director = new(seed);
+            int first = 0;
+            for (float t = 0; t < 600f && director.Cycle == 0; t += 0.5f)
+            {
+                foreach (DirectorEvent e in director.Update(0.5f, 0, 1).Where(e => e.Kind == DirectorEventKind.SpawnSkirmish))
+                {
+                    e.Count.ShouldBeInRange(1, 2);
+                    first += e.Count;
+                }
+            }
+
+            director.Cycle.ShouldBe(1);
+            first.ShouldBeInRange(1, 8);
+        }
+    }
+
+    [Test]
     public void ScreamWarnsBeforeTheHordeArrives()
     {
         PacingDirector director = new(11);

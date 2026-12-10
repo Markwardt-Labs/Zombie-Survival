@@ -7,9 +7,17 @@ public sealed partial class GameWorld
 
     private int sceneZone = -1;
 
-    /// <summary>Returns the mark a building shows on its front: scratches while its dead are inside, a chalk cross once they are gone.</summary>
+    /// <summary>Returns the mark a building shows on its front: scratches while its dead are inside, deep ones with a cracked pane for a horde or a living guardian, a chalk cross once they are gone.</summary>
     public FacadeMark MarkOf(BuildingInfo building)
-        => WorldMarkRules.FacadeMarkOf(building.Infestation, clearedBuildings.Contains(building.Id), building.IsManor, IsPlaceBuilding(building.Id));
+        => WorldMarkRules.FacadeMarkOf(InfestationRules.Effective(building.Infestation, InfestationRules.IsStartBlock(City, building)), clearedBuildings.Contains(building.Id), building.IsManor, IsPlaceBuilding(building.Id), Elites.In(building.Id) is { } elite && !Elites.IsKilled(elite.Source));
+
+    private void RefreshGuardedFronts()
+    {
+        foreach (EliteSpawn elite in Elites.Plan)
+        {
+            RefreshFacadeMark(elite.Building);
+        }
+    }
 
     /// <summary>Shows a prop reaction at a spot of a street on every machine (host side call).</summary>
     public void BroadcastScene(WorldSceneKind kind, int zone, Vector2 position, Vector2 target = default)

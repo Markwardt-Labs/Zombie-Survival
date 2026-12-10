@@ -45,7 +45,9 @@ public sealed partial class ZoneView
             AddAccessGate(gate, items);
         }
 
-        foreach ((StreetProp prop, int propIndex) in Zone.StreetProps.Select((p, i) => (p, i)).Where(t => Inside(t.p.Position.X)))
+        // As on a street, a tag or pipe run that would be painted over an earlier one is left unpainted.
+        HashSet<int> overpainted = StreetPropCatalog.Overpainted(Zone.StreetProps);
+        foreach ((StreetProp prop, int propIndex) in Zone.StreetProps.Select((p, i) => (p, i)).Where(t => Inside(t.p.Position.X) && !overpainted.Contains(t.i)))
         {
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
             Texture2D texture = prop.Id == "tunnel_pillar" ? ArtLibrary.TunnelPillar(Zone.Access, prop.Seed) : ArtLibrary.StreetProp(prop.Id, prop.Seed);

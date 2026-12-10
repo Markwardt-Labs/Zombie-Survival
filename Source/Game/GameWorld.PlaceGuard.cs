@@ -19,10 +19,15 @@ public partial class GameWorld
         return !NpcDead(NpcKeys.Of(NpcKind.Resident, plan.Location.Id)) || plan.Hands.Any(h => !NpcDead(h.Hand.NpcKey));
     }
 
-    /// <summary>Returns whether a zombie may go through a gate on its way to the player it hunts (host only). Into a lived-in place building it only goes when it hunts a player who went in after it was near them (<see cref="PlaceRules.MayEnter"/>); everywhere else it may. The sanctuary is closed to every zombie.</summary>
+    /// <summary>Returns whether a zombie may go through a gate on its way to the player it hunts (host only). Into a lived-in place building it only goes when it hunts a player who went in after it was near them (<see cref="PlaceRules.MayEnter"/>); everywhere else it may. The sanctuary is closed to every zombie, and a guardian on the starting street never leaves its building, so a new player can back out of it.</summary>
     public bool MayCross(ZombieActor zombie, GateInfo gate)
     {
         ZoneInfo into = City.Zones[City.Other(gate).ZoneId];
+        if (zombie.Elite && zombie.HomeBuilding >= 0 && City.Buildings[zombie.HomeBuilding].Street == City.StartZone && !((into.IsRoom || into.IsRoof) && into.BuildingId == zombie.HomeBuilding))
+        {
+            return false;
+        }
+
         if (!(into.IsRoom || into.IsRoof) || !placeByBuilding.ContainsKey(into.BuildingId))
         {
             return true;

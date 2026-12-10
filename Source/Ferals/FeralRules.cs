@@ -108,6 +108,23 @@ public static class FeralRules
     /// <summary>How close someone must be to search a den.</summary>
     public static readonly float DenReach = 28f;
 
+    /// <summary>The share of its pace a lamed dog keeps.</summary>
+    public static readonly float LimpPace = 0.45f;
+
+    /// <summary>Returns how long a trap holds a dog fast: only jaws do.</summary>
+    public static float TrapHold(TrapKind kind)
+        => kind == TrapKind.Bear ? TrapRules.BearRootSeconds : 0f;
+
+    /// <summary>Returns how long a dog that lives through a trap goes lame for, counted from when it is free.</summary>
+    public static float TrapLimp(TrapKind kind)
+        => kind switch
+        {
+            TrapKind.Bear or TrapKind.Spike => 25f,
+            TrapKind.Caltrops => 16f,
+            TrapKind.Glass => 12f,
+            _ => 0f,
+        };
+
     /// <summary>Returns how close someone may come before a pack growls.</summary>
     public static float Notice(bool night, bool crouched)
         => (night ? NightNotice : DayNotice) * (crouched ? CrouchNotice : 1f);

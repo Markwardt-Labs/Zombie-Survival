@@ -428,6 +428,7 @@ public partial class GameWorld
 
         RpcId(peer, nameof(RpcSpills), JsonSerializer.Serialize(spills.ToData()));
         RpcId(peer, nameof(RpcStreetHazards), JsonSerializer.Serialize(StreetHazards.ToSync()));
+        RpcId(peer, nameof(RpcIndoorHazards), JsonSerializer.Serialize(IndoorHazards.ToSync()));
         HostSendFerals(peer);
     }
 

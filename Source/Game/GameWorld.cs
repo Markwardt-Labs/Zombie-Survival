@@ -136,6 +136,7 @@ public sealed partial class GameWorld : Node2D
             UpdateSignal();
             UpdateHaul(dt);
             UpdateStreetHazards(dt);
+            UpdateIndoorHazards(dt);
             UpdateFerals();
             UpdateDefenders(dt);
             UpdateWardens(dt);

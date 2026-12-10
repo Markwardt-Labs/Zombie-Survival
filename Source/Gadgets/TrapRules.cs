@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The numbers and pure rules of the traps. Traps only ever hurt zombies, never players or the party.</summary>
+/// <summary>The numbers and pure rules of the traps. Traps only ever hurt zombies and wild dogs, never players, the party or friendly animals.</summary>
 public static class TrapRules
 {
     /// <summary>How many traps one player can have out at a time.</summary>
@@ -108,11 +108,13 @@ public static class TrapRules
     public static bool SteppedOn(TrapKind kind)
         => kind is not (TrapKind.Noise or TrapKind.Bedroll);
 
+    /// <summary>Returns whether a foot at a point is on a trap that goes off when walked over.</summary>
+    public static bool UnderFoot(TrapKind kind, Vector2 trap, Vector2 foot)
+        => SteppedOn(kind) && Math.Abs(foot.X - trap.X) <= TriggerX && Math.Abs(foot.Y - trap.Y) <= TriggerY;
+
     /// <summary>Returns whether a zombie standing at a point sets off a trap lying at another.</summary>
     public static bool Triggers(TrapKind kind, Vector2 trap, Vector2 zombie, ZombieKind zombieKind, ZombieState state)
-        => SteppedOn(kind)
+        => UnderFoot(kind, trap, zombie)
             && zombieKind != ZombieKind.HiveMother
-            && state is not (ZombieState.Dead or ZombieState.Dormant or ZombieState.Rising)
-            && Math.Abs(zombie.X - trap.X) <= TriggerX
-            && Math.Abs(zombie.Y - trap.Y) <= TriggerY;
+            && state is not (ZombieState.Dead or ZombieState.Dormant or ZombieState.Rising);
 }

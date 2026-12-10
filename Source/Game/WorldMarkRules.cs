@@ -19,8 +19,8 @@ public enum FacadeMark : byte
 /// <summary>Pure rules of the marks the world carries: which mark a building front shows, where it sits on the facade and how a route's risk is shown.</summary>
 public static class WorldMarkRules
 {
-    /// <summary>Returns the mark a building front shows. Hidden dead stay hidden by design and a manor or special place never has dead to clear, so they show nothing; a cleared building shows the chalk cross whatever it held.</summary>
-    public static FacadeMark FacadeMarkOf(Infestation infestation, bool cleared, bool manor, bool place)
+    /// <summary>Returns the mark a building front shows. Hidden dead stay hidden by design and a manor or special place never has dead to clear, so they show nothing; a cleared building shows the chalk cross whatever it held, and a front whose guardian still lives is clawed as deep as a horde's.</summary>
+    public static FacadeMark FacadeMarkOf(Infestation infestation, bool cleared, bool manor, bool place, bool guarded = false)
     {
         if (manor || place)
         {
@@ -30,6 +30,11 @@ public static class WorldMarkRules
         if (cleared)
         {
             return FacadeMark.Cleared;
+        }
+
+        if (guarded)
+        {
+            return FacadeMark.Cracked;
         }
 
         return infestation switch

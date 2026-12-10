@@ -73,7 +73,7 @@ public partial class GameWorld
         BroadcastSound("alarm", trap.Zone, trap.Position);
         BroadcastFx(trap.Zone, trap.Position, FxKind.AlarmLamp);
         LureZombies(trap.Zone, trap.Position, TrapRules.NoiseRadius, trap.Position, TrapRules.NoisePulse + 4f);
-        ScareFerals(trap.Zone, trap.Position, TrapRules.NoiseRadius);
+        LoudNoise(trap.Zone, trap.Position, TrapRules.NoiseRadius);
     }
 
     private void TickTraps(float dt)
@@ -132,48 +132,22 @@ public partial class GameWorld
             {
                 SpringTrap(trap, stepped);
             }
+            else if (LivingFerals(trap.Zone).FirstOrDefault(d => d.HoldLeft <= 0f && TrapRules.UnderFoot(trap.Kind, trap.Position, d.Position)) is { } dog)
+            {
+                SpringTrap(trap, dog);
+            }
         }
     }
 
     private void SpringTrap(TrapState trap, ZombieActor zombie)
     {
-        TrapEffect effect = TrapRules.EffectOf(trap.Kind);
-        if (trap.Kind == TrapKind.Tripwire)
+        if (!SnapTrap(trap, zombie.Position))
         {
-            trap.Timer = TrapRules.TripwireRearm;
-            trap.Rattles++;
-            if (HasPeers)
-            {
-                Rpc(nameof(RpcTrapRattled), trap.Id);
-            }
-
-            BroadcastSound("clatter", trap.Zone, trap.Position);
             return;
         }
 
-        CountLiving("trapssprung");
-        trap.Sprung = effect.Breaks;
-        trap.Timer = trap.Kind == TrapKind.Bear ? effect.RootSeconds : 1.2f;
-        if (HasPeers)
-        {
-            Rpc(nameof(RpcTrapSprung), trap.Id);
-        }
-
-        BroadcastSound(trap.Kind switch { TrapKind.Caltrops => "caltrops", TrapKind.Glass => "shatter", TrapKind.Fire => "whoomp", _ => "snap" }, trap.Zone, trap.Position);
-        BroadcastFx(trap.Zone, zombie.Position + new Vector2(0f, -8f), FxKind.Blood);
-        if (trap.Kind == TrapKind.Glass)
-        {
-            BroadcastFx(trap.Zone, trap.Position + new Vector2(0f, -20f), FxKind.Shards);
-        }
-
+        TrapEffect effect = TrapRules.EffectOf(trap.Kind);
         int mechanics = SkillsOf(trap.Owner).Level(SkillKind.Mechanics);
-        HostGrantXp(trap.Owner, SkillKind.Mechanics, SkillRules.TrapCatchXp);
-        if (effect.Breaks && GetPlayer(trap.Owner) != null && spawnRandom.Chance(SkillRules.TrapSalvage(mechanics)))
-        {
-            SendGrant(trap.Owner, "scrap", 1);
-            BroadcastSound("wirecut", trap.Zone, trap.Position);
-        }
-
         if (effect.RootSeconds > 0f)
         {
             zombie.Root(effect.RootSeconds * SkillRules.TrapHold(mechanics), trap.Kind == TrapKind.Caltrops);
@@ -193,6 +167,64 @@ public partial class GameWorld
         {
             HostStartPatch(trap.Zone, trap.Position, GadgetRules.ThrowMolotov);
         }
+    }
+
+    private void SpringTrap(TrapState trap, FeralActor dog)
+    {
+        if (!SnapTrap(trap, dog.Position))
+        {
+            return;
+        }
+
+        int mechanics = SkillsOf(trap.Owner).Level(SkillKind.Mechanics);
+        TrapFeral(dog, trap, TrapRules.EffectOf(trap.Kind).Damage * SkillRules.TrapDamage(mechanics), SkillRules.TrapHold(mechanics));
+        if (trap.Kind == TrapKind.Fire)
+        {
+            HostStartPatch(trap.Zone, trap.Position, GadgetRules.ThrowMolotov);
+        }
+    }
+
+    // What the trap itself does when something walks into it; false for a tripwire, which only clatters.
+    private bool SnapTrap(TrapState trap, Vector2 victim)
+    {
+        TrapEffect effect = TrapRules.EffectOf(trap.Kind);
+        if (trap.Kind == TrapKind.Tripwire)
+        {
+            trap.Timer = TrapRules.TripwireRearm;
+            trap.Rattles++;
+            if (HasPeers)
+            {
+                Rpc(nameof(RpcTrapRattled), trap.Id);
+            }
+
+            BroadcastSound("clatter", trap.Zone, trap.Position);
+            return false;
+        }
+
+        CountLiving("trapssprung");
+        trap.Sprung = effect.Breaks;
+        trap.Timer = trap.Kind == TrapKind.Bear ? effect.RootSeconds : 1.2f;
+        if (HasPeers)
+        {
+            Rpc(nameof(RpcTrapSprung), trap.Id);
+        }
+
+        BroadcastSound(trap.Kind switch { TrapKind.Caltrops => "caltrops", TrapKind.Glass => "shatter", TrapKind.Fire => "whoomp", _ => "snap" }, trap.Zone, trap.Position);
+        BroadcastFx(trap.Zone, victim + new Vector2(0f, -8f), FxKind.Blood);
+        if (trap.Kind == TrapKind.Glass)
+        {
+            BroadcastFx(trap.Zone, trap.Position + new Vector2(0f, -20f), FxKind.Shards);
+        }
+
+        int mechanics = SkillsOf(trap.Owner).Level(SkillKind.Mechanics);
+        HostGrantXp(trap.Owner, SkillKind.Mechanics, SkillRules.TrapCatchXp);
+        if (effect.Breaks && GetPlayer(trap.Owner) != null && spawnRandom.Chance(SkillRules.TrapSalvage(mechanics)))
+        {
+            SendGrant(trap.Owner, "scrap", 1);
+            BroadcastSound("wirecut", trap.Zone, trap.Position);
+        }
+
+        return true;
     }
 
     // A player who is back, or whose traps came out of the save, gets them again under their new number (host only).

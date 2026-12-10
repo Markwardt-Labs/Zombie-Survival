@@ -97,6 +97,27 @@ public sealed partial class DogActor : Node2D
     /// <summary>Gets the seconds a hurt dog has lain, the same on every machine.</summary>
     public float DownedFor => Down ? downTimer : 0f;
 
+    /// <summary>Lays the dog down hurt as a save left it, with some of the wait behind it.</summary>
+    public void LieDown(float lain)
+    {
+        Health = 0f;
+        Down = true;
+        downTimer = lain;
+        SetClip(DogClip.Down);
+    }
+
+    /// <summary>Sees to the dog's wounds: whole again, and on its feet at once if it lay hurt.</summary>
+    public void Treat()
+    {
+        Health = DogRules.MaxHealth;
+        if (Down)
+        {
+            // Left lying, the end of the wait would set its health back to the little a dog gets up with.
+            Down = false;
+            SetClip(DogClip.Idle);
+        }
+    }
+
     /// <summary>Gets or sets whether the dog is hungry and so will not fight or warn.</summary>
     public bool Hungry { get; set; }
 

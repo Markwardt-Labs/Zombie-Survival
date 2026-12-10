@@ -299,9 +299,9 @@ public partial class GameWorld
             }
 
             placeBarks++;
-            string[] lines = plan.Location.Character.Voice.Barks;
+            IReadOnlyList<string> lines = PlaceChatter.BarksOf(plan.Location, CampfireRules.IsNight(lighting.Cycle.Hour), WorldEventPlan.Rains(eventKind));
             barkReady[plan.Speaker] = playTime + BarkPlan.Cooldown((plan.Speaker * 104729) + placeBarks);
-            SpeechBubble bubble = new(lines[(int)((uint)DialogueText.Mix(plan.Speaker, placeBarks) % (uint)lines.Length)], bubbleHeight);
+            SpeechBubble bubble = new(lines[(int)((uint)DialogueText.Mix(plan.Speaker, placeBarks) % (uint)lines.Count)], bubbleHeight);
             figure.AddChild(bubble);
             bubbles.Add(bubble);
         }
@@ -319,9 +319,9 @@ public partial class GameWorld
             }
 
             placeBarks++;
-            string[] lines = hand.Hand.Voice.Barks;
+            IReadOnlyList<string> lines = PlaceChatter.BarksOf(hand.Hand);
             barkReady[hand.Hand.SpeakerId] = playTime + BarkPlan.Cooldown((hand.Hand.SpeakerId * 104729) + placeBarks);
-            SpeechBubble bubble = new(lines[(int)((uint)DialogueText.Mix(hand.Hand.SpeakerId, placeBarks) % (uint)lines.Length)], bubbleHeight);
+            SpeechBubble bubble = new(lines[(int)((uint)DialogueText.Mix(hand.Hand.SpeakerId, placeBarks) % (uint)lines.Count)], bubbleHeight);
             figure.AddChild(bubble);
             bubbles.Add(bubble);
         }

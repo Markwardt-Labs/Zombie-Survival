@@ -16,6 +16,8 @@ public partial class GameWorld : INpcWorld
 
     private Dictionary<int, NpcState> npcPuppets = [];
 
+    private readonly Dictionary<int, CrewDownSave> savedCrewDown = [];
+
     private float npcRefreshTimer;
 
     private float npcSnapshotTimer;
@@ -278,6 +280,20 @@ public partial class GameWorld : INpcWorld
         }
     }
 
+    private List<CrewDownSave> CrewDownToSave()
+        => npcBodies.Values.Where(b => b.Spec.Kind == NpcKind.Crew && b.Down)
+            .Select(b => new CrewDownSave { Key = b.Key, Zone = b.Zone, X = b.Position.X, Y = b.Position.Y, DownFor = b.DownFor })
+            .Concat(savedCrewDown.Values.Where(s => !npcBodies.ContainsKey(s.Key)))
+            .OrderBy(s => s.Key).ToList();
+
+    private void LoadCrewDown(IEnumerable<CrewDownSave> crew)
+    {
+        foreach (CrewDownSave lain in crew)
+        {
+            savedCrewDown[lain.Key] = lain;
+        }
+    }
+
     private void RefreshNpcs()
     {
         foreach (int zone in Players.Values.Select(p => p.Zone).Distinct().ToList())
@@ -291,7 +307,13 @@ public partial class GameWorld : INpcWorld
                 }
                 else if (!Survivors.HasFallen(spec.Key))
                 {
-                    npcBodies[spec.Key] = new NpcBody(this, spec);
+                    NpcBody body = new(this, spec);
+                    if (savedCrewDown.Remove(spec.Key, out CrewDownSave? lain))
+                    {
+                        body.LieDown(lain.Zone == spec.Zone ? new Vector2(lain.X, lain.Y) : spec.Home, lain.DownFor);
+                    }
+
+                    npcBodies[spec.Key] = body;
                 }
             }
         }

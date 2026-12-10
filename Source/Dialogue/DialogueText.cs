@@ -6,7 +6,7 @@ public static partial class DialogueText
     /// <summary>The variables lines may use. Those written <c>place.x</c>, <c>district.x</c> and <c>label.x</c> belong to a rumour of the same key.</summary>
     public static readonly IReadOnlySet<string> Known = new HashSet<string>
     {
-        "name", "trade", "title", "player", "time", "day", "district", "place", "item", "cost", "base", "request", "sells", "buys", "street", "role",
+        "interact", "name", "trade", "title", "player", "time", "day", "district", "place", "item", "cost", "base", "request", "sells", "buys", "street", "role",
         "place.survivor", "place.loot", "place.safehouse", "district.hostile", "street.trader", "place.source", "place.stash", "street.dark", "place.manor", "label.source", "label.special", "district.special", "weapon",
         "story.past", "story.work", "story.memory", "story.ask", "story.thanks", "story.after", "story.want", "story.thing",
     };
@@ -95,6 +95,7 @@ public static partial class DialogueText
             "story.after" => context.Story?.After ?? string.Empty,
             "story.thing" => context.Story?.Name ?? string.Empty,
             "story.want" => context.Story is { } story ? SurvivorCost.Describe([new SurvivorCost(story.Want, story.WantCount)]) : string.Empty,
+            "interact" => KeyBindings.Label(GameInput.Interact),
             "name" => context.Speaker.Name,
             "trade" => context.Speaker.Noun,
             "title" => context.Speaker.Title,

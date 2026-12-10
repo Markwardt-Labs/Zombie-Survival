@@ -15,10 +15,10 @@ public static class ItemCatalogFourth
     /// <summary>Gets every item of this group.</summary>
     public static IReadOnlyList<ItemDef> All { get; } =
     [
-        new() { Id = "throwingknife", Name = "Throwing Knife", Kind = ItemKind.Gadget, MaxStack = 8, Description = "Use it to throw it along the lane at the first zombie ahead. Light, quiet and it leaves a bleeding cut. Spent when thrown." },
-        new() { Id = "throwingaxe", Name = "Throwing Axe", Kind = ItemKind.Gadget, MaxStack = 4, Description = "Use it to throw it at the first zombie ahead. It hits hard and rocks the target back on its heels. Spent when thrown." },
-        new() { Id = "javelin", Name = "Javelin", Kind = ItemKind.Gadget, MaxStack = 4, Description = "A sharpened shaft with a long throw. It goes through the first zombie and into the next. Spent when thrown." },
-        new() { Id = "bolas", Name = "Bolas", Kind = ItemKind.Gadget, MaxStack = 4, Description = "Weighted cord that ties up legs. It barely hurts, but up to two zombies stand tangled for a few seconds. Spent when thrown." },
+        new() { Id = "throwingknife", Name = "Throwing Knife", Kind = ItemKind.Gadget, MaxStack = 8, Description = "Use it to throw it along the lane at the first zombie ahead. Light, quiet and it leaves a bleeding cut. About half of those that hit come back." },
+        new() { Id = "throwingaxe", Name = "Throwing Axe", Kind = ItemKind.Gadget, MaxStack = 4, Description = "Use it to throw it at the first zombie ahead. It hits hard and rocks the target back on its heels. More often than not it comes back from a hit." },
+        new() { Id = "javelin", Name = "Javelin", Kind = ItemKind.Gadget, MaxStack = 4, Description = "A sharpened shaft with a long throw. It goes through the first zombie and into the next. A javelin that hits can often be pulled free again." },
+        new() { Id = "bolas", Name = "Bolas", Kind = ItemKind.Gadget, MaxStack = 4, Description = "Weighted cord that ties up legs. It barely hurts, but up to two zombies stand tangled for a few seconds. Now and then they can be gathered up again." },
         new() { Id = "bow", Name = "Hunting Bow", Kind = ItemKind.Weapon, Description = "Silent and light. Fires one arrow, then needs a reload.", Style = WeaponStyle.Crossbow, Damage = 26, Reach = 280, Cooldown = 0.8f, Knockback = 35, Durability = 110 },
         new() { Id = "compoundbow", Name = "Compound Bow", Kind = ItemKind.Weapon, Description = "Silent with a long draw. The arrow goes through the first zombie.", Style = WeaponStyle.Crossbow, Damage = 34, Reach = 330, Cooldown = 0.95f, Knockback = 45, Durability = 140 },
         new() { Id = "arrow", Name = "Arrows", Kind = ItemKind.Material, MaxStack = 15, Description = "Straight shafts with steel heads, for a bow." },

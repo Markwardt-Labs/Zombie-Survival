@@ -14,4 +14,7 @@ public sealed record LivingData
 
     /// <summary>Gets the raid types repelled, by name.</summary>
     public List<string> RaidTypes { get; init; } = [];
+
+    /// <summary>Gets the things the other players of this game held, heard or found, for the shared feats.</summary>
+    public List<string> Shared { get; init; } = [];
 }

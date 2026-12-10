@@ -125,10 +125,10 @@ internal static partial class DialogueModules
             .Choice("Tell me about the horde.", "advice.horde", when: Req.FromDay(2))
             .Choice("What is your own trick?", "advice.own")
             .Choice("Back", "hub");
-        AddAdviceNode(b, "advice.search", "Stand at a cabinet, crate or desk and hold E. Searching takes time, so check the room first and leave the door open behind you. Practice makes you faster.", "search");
+        AddAdviceNode(b, "advice.search", "Stand at a cabinet, crate or desk and search it. Searching takes time, so check the room first and leave the door open behind you. Practice makes you faster.", "search");
         AddAdviceNode(b, "advice.noise", "Running and fighting are loud. If you walk near a zombie that has not seen you, it will not notice. A zombie that loses you wanders off again.", "firstkill");
-        AddAdviceNode(b, "advice.hide", "Wardrobes, lockers, beds and dumpsters hide you when you press E, as long as no zombie is already close. Wait until it passes before you come out.", "hide");
-        AddAdviceNode(b, "advice.heal", "Food and medicine heal slowly, so use them out of a fight. Bandages mend a bite. Nobody ever regretted eating before the long walk.", null);
+        AddAdviceNode(b, "advice.hide", "Wardrobes, lockers, beds and dumpsters hide you if you slip inside, as long as no zombie is already close. Wait until it passes before you come out.", "hide");
+        AddAdviceNode(b, "advice.heal", "Food and medicine do you no good in the bag, and rummaging in a fight gets people bitten. Bandages mend a bite. Nobody ever regretted eating before the long walk.", null);
         AddAdviceNode(b, "advice.barricade", "From inside a shut door you can nail planks across it. Zombies take much longer to break it down. Pulling the planks off is quick, so a lived-in door is a good door.", "barricade");
         AddAdviceNode(b, "advice.base", "Pick a building you have cleared, open the Base page inside it and make it your base. Everything else, sources, outposts, projects, grows from that one place.", "survey");
         AddAdviceNode(b, "advice.projects", "Every connected source opens projects at the base, paid from the stash. They raise your defence. Keep the stash full and the doors braced.", "projects");

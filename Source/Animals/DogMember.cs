@@ -22,6 +22,9 @@ public sealed class DogMember
     /// <summary>Gets or sets the health.</summary>
     public float Health { get; set; } = DogRules.MaxHealth;
 
+    /// <summary>Gets or sets the seconds a hurt dog has lain, or a negative number for one on its feet.</summary>
+    public float DownFor { get; set; } = -1f;
+
     /// <summary>Gets or sets the seconds left before it is tried to feed a hungry dog from the stash again.</summary>
     public float Retry { get; set; }
 

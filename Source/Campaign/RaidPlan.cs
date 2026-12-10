@@ -8,9 +8,12 @@ public static class RaidPlan
     /// <summary>The seconds of warning with a sentry bell on the roof.</summary>
     public static readonly float BellWarning = 30f;
 
+    /// <summary>The seconds of warning a lookout post adds, since the guards see the raiders earlier.</summary>
+    public static readonly float LookoutSeconds = 5f;
+
     /// <summary>Returns the seconds of warning a base gets before a raid.</summary>
-    public static float WarningFor(bool sentryBell)
-        => sentryBell ? BellWarning : Warning;
+    public static float WarningFor(bool sentryBell, bool lookout = false)
+        => (sentryBell ? BellWarning : Warning) + (lookout ? LookoutSeconds : 0f);
 
     public static readonly float Duration = 100f;
 

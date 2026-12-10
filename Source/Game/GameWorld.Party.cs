@@ -10,6 +10,8 @@ public partial class GameWorld
 
     private readonly Dictionary<string, bool> partyHold = [];
 
+    private readonly Dictionary<int, PartySave> partyStates = [];
+
     private float partySyncTimer;
 
     private float partySnapshotTimer;
@@ -153,7 +155,39 @@ public partial class GameWorld
 
         foreach (int id in partyActors.Keys.Where(id => !wanted.Contains(id)).ToList())
         {
+            // One whose leader has left the game comes back as they were; one sent home does not.
+            if (Survivors.Find(id) is { Role: SurvivorRole.Party } gone && PartyLeader(gone.Leader) == null)
+            {
+                partyStates[id] = partyActors[id].ToSave();
+            }
+
             RemovePartyActor(id);
+        }
+
+        foreach (int id in partyStates.Keys.Where(id => Survivors.Find(id) is not { Role: SurvivorRole.Party }).ToList())
+        {
+            partyStates.Remove(id);
+        }
+    }
+
+    private List<PartySave> PartyToSave()
+        => partyActors.Values.Where(a => !a.Dead).Select(a => a.ToSave())
+            .Concat(partyStates.Values.Where(s => !partyActors.ContainsKey(s.Member) && Survivors.Find(s.Member) is { Role: SurvivorRole.Party }))
+            .OrderBy(s => s.Member).ToList();
+
+    private List<string> HoldingToSave()
+        => partyHold.Where(h => h.Value && Survivors.Members.Any(m => m.Role == SurvivorRole.Party && m.Leader == h.Key)).Select(h => h.Key).Order(StringComparer.Ordinal).ToList();
+
+    private void LoadPartyState(IEnumerable<PartySave> members, IEnumerable<string> holding)
+    {
+        foreach (PartySave save in members)
+        {
+            partyStates[save.Member] = save;
+        }
+
+        foreach (string leader in holding)
+        {
+            partyHold[leader] = true;
         }
     }
 
@@ -166,8 +200,21 @@ public partial class GameWorld
             spot = leader.Position;
         }
 
+        if (partyStates.Remove(member.Id, out PartySave? saved))
+        {
+            actor.Restore(saved);
+            // Only one who lies or holds stays where they were; the others come along beside the leader.
+            Vector2 left = new(saved.X, saved.Y);
+            if ((saved.Down || partyHold.GetValueOrDefault(member.Leader)) && saved.Zone >= 0 && saved.Zone < City.Zones.Count && City.Zones[saved.Zone].CanStand(left))
+            {
+                EnsureView(saved.Zone);
+                actor.Zone = saved.Zone;
+                spot = left;
+            }
+        }
+
         partyActors[member.Id] = actor;
-        EntityParent(leader.Zone).AddChild(actor);
+        EntityParent(actor.Zone).AddChild(actor);
         actor.Position = spot;
     }
 

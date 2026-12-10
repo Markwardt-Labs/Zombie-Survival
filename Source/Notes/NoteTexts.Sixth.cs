@@ -27,13 +27,13 @@ internal static class NoteTextsSixth
         (NoteKind.Lore, "Dog trainer's card", "Sit, stay, come, and the one nobody learns: quiet. A dog that barks at the dead is a bell, and a dog that does not is an alarm. Treats in the left pocket, always."),
         (NoteKind.Lore, "Weather watcher's note", "Dry wind from the east means dust before dark. Dust hides the dead as well as it hides you. If the sky turns the colour of a peach, stay in and keep the lamp low."),
         (NoteKind.Lore, "Packed lunch label", "Oat cake, an apple, a flask of tea. Eaten on the roof of the school, watching the road. Not a bad day, the label says, in a child's round writing, and the last word is underlined twice."),
-        (NoteKind.Hint, "Lurker hint", "A lurker stands still in the dark and waits for you to pass. If a corner feels wrong, look at it for a moment before you walk by. A thrown bottle will draw it out into the light."),
+        (NoteKind.Hint, "Lurker hint", "A lurker stands still in the dark and waits for you to pass. If a corner feels wrong, look at it for a moment before you walk by. A thrown firecracker will draw it out into the light."),
         (NoteKind.Hint, "Rotter hint", "A rotter is slow and tough, and its blows leave a sickness behind. Fight it in the open where you can step back, and keep a remedy in the bag for afterward."),
         (NoteKind.Hint, "Mauler hint", "A mauler hits hard and moves slowly. Step to the side of its swing, strike, and step away. A pole or a spear does more here than a knife."),
-        (NoteKind.Hint, "Flare hint", "A flare draws the dead for a minute and shows your position to every survivor in range. Use it from a rooftop or a doorway, and keep an exit behind you."),
+        (NoteKind.Hint, "Flare hint", "A flare you light draws the dead for about half a minute. Use it from a rooftop or a doorway, and keep an exit behind you."),
         (NoteKind.Hint, "Honey hint", "Honey keeps for years and heals a little more than most foods do. Honey cake and herbs go further, and a beekeeper trades both to friends."),
         (NoteKind.Hint, "Cobbler hint", "A cobbler resoles boots for a bit of cloth and sells gloves and leather aprons. Armor from a cobbler is light and cheap, and it keeps the cold off too."),
         (NoteKind.Hint, "Radio hint", "A radio mast on the base draws traders from farther away. They come on market days, and they come in numbers if the signal is strong and the street is quiet."),
-        (NoteKind.Hint, "Garrison hint", "A garrison ranks its guards. Each rank takes a little supply and gives the base a better defense and a longer watch at night. Rank can be earned, not bought."),
+        (NoteKind.Hint, "Garrison hint", "A garrison ranks its guards. After the beacon, every few raids held earn a rank, and each rank adds one to the defense. Rank is earned, not bought."),
     ];
 }

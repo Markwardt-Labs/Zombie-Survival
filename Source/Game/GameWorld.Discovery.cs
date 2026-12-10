@@ -92,7 +92,9 @@ public partial class GameWorld
             held = held.Concat(Manor.Stash.Where(s => s.Value > 0).Select(s => s.Key)).Concat(Recipes.All.Where(r => r.Station != null && Campaign.HasProject(r.Station)).SelectMany(r => r.Inputs.Keys));
         }
 
+        held = held.ToList();
         Discoveries.SeeItems(held);
+        ShareFeats(held);
         DiscoveryFacts facts = FactsNow();
         if (backfill)
         {

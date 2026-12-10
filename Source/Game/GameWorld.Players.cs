@@ -168,9 +168,9 @@ public partial class GameWorld
         float crouch = player.Crouched ? StealthRules.StepNoise(true, false) : 1f;
         return player.Dead || player.IsHiding ? 0 : player.Clip switch
         {
-            AnimClip.Attack => ModRules.AttackNoise(player.Bag.Equipped),
-            AnimClip.Run => 150 * Campaign.NoiseMultiplier * NoiseSkillOf(player) * crouch,
-            AnimClip.Walk => 80 * Campaign.NoiseMultiplier * NoiseSkillOf(player) * crouch,
+            AnimClip.Attack => ModRules.AttackNoise(HeldBy(player)),
+            AnimClip.Run => 150 * Campaign.NoiseMultiplier * NoiseSkillOf(player) * GroundNoise(player) * crouch,
+            AnimClip.Walk => 80 * Campaign.NoiseMultiplier * NoiseSkillOf(player) * GroundNoise(player) * crouch,
             _ => 36,
         };
     }
@@ -185,6 +185,9 @@ public partial class GameWorld
         deathTimer = 0f;
         NoteDeath(player);
         NoteProgress(ProgressEvent.Death);
+        EndTalk(null);
+        CloseNpcPanel();
+        Hud.CloseForDeath();
         Hud.ShowDeath(true, false);
         PlaySound("hurt", player.Position, player.Zone, 1f);
         Shake(4f, 0.4f);

@@ -24,10 +24,10 @@ public static class ItemCatalogExpanded
         new() { Id = "smg", Name = "Machine Pistol", Kind = ItemKind.Weapon, Description = "Twenty five rounds of 9mm in a burst. Eats ammunition.", Style = WeaponStyle.Pistol, Damage = 13, Reach = 200, Cooldown = 0.08f, Knockback = 10, Durability = 260, Loudness = 360 },
 
         new() { Id = "hardhat", Name = "Hard Hat", Kind = ItemKind.Gadget, MaxStack = 1, Durability = 80, Description = "Wear it on the head: stops 10 percent of the damage you take." },
-        new() { Id = "gasmask", Name = "Gas Mask", Kind = ItemKind.Gadget, MaxStack = 1, Durability = 70, Description = "Wear it on the head: stops 7 percent of the damage you take and keeps gas out." },
+        new() { Id = "gasmask", Name = "Gas Mask", Kind = ItemKind.Gadget, MaxStack = 1, Durability = 70, Description = "Wear it on the head: stops 7 percent of the damage you take and halves the harm of gas, fire and poison." },
         new() { Id = "armyhelmet", Name = "Army Helmet", Kind = ItemKind.Gadget, MaxStack = 1, Durability = 100, Description = "Wear it on the head: stops 16 percent of the damage you take." },
         new() { Id = "hivis", Name = "Hi-Vis Vest", Kind = ItemKind.Gadget, MaxStack = 1, Durability = 50, Description = "Wear it on the body: stops 6 percent of the damage you take. Thin, but it is something." },
-        new() { Id = "hazmat", Name = "Hazmat Suit", Kind = ItemKind.Gadget, MaxStack = 1, Durability = 120, Description = "Wear it on the body: stops 14 percent of the damage you take and keeps gas out." },
+        new() { Id = "hazmat", Name = "Hazmat Suit", Kind = ItemKind.Gadget, MaxStack = 1, Durability = 120, Description = "Wear it on the body: stops 14 percent of the damage you take and halves the harm of gas, fire and poison." },
 
         new() { Id = "poncho", Name = "Rain Poncho", Kind = ItemKind.Gadget, MaxStack = 1, Description = "Carried in the bag, it keeps a thunderstorm from sapping your stamina." },
         new() { Id = "wintercoat", Name = "Winter Coat", Kind = ItemKind.Gadget, MaxStack = 1, Description = "Carried in the bag, it halves what a cold snap does to your stamina." },
@@ -44,9 +44,9 @@ public static class ItemCatalogExpanded
         new() { Id = "smokedfish", Name = "Smoked Fish", Kind = ItemKind.Food, MaxStack = 6, Description = "Keeps for weeks. Restores 24 health and some stamina.", Heal = 24, Stamina = 30 },
         new() { Id = "treatedwater", Name = "Treated Water", Kind = ItemKind.Food, MaxStack = 6, Description = "Dirty water with a tablet in it. Safe to drink and restores plenty of stamina.", Stamina = 70 },
 
-        new() { Id = "gauze", Name = "Sterile Gauze", Kind = ItemKind.Medicine, MaxStack = 4, Description = "Clean wraps for a deep wound. Restores 32 health.", Heal = 32 },
-        new() { Id = "herbalsalve", Name = "Herbal Salve", Kind = ItemKind.Medicine, MaxStack = 4, Description = "Crushed herbs in spirits. Restores 28 health and cures sickness.", Heal = 28 },
-        new() { Id = "sutures", Name = "Suture Kit", Kind = ItemKind.Medicine, MaxStack = 2, Description = "Curved needle and thread. Restores 58 health.", Heal = 58 },
+        new() { Id = "gauze", Name = "Sterile Gauze", Kind = ItemKind.Medicine, MaxStack = 4, Description = "Clean wraps for a deep wound. Restores 32 health and stops bleeding.", Heal = 32 },
+        new() { Id = "herbalsalve", Name = "Herbal Salve", Kind = ItemKind.Medicine, MaxStack = 4, Description = "Crushed herbs in spirits. Restores 28 health, stops bleeding and cures sickness.", Heal = 28 },
+        new() { Id = "sutures", Name = "Suture Kit", Kind = ItemKind.Medicine, MaxStack = 2, Description = "Curved needle and thread. Restores 58 health and stops bleeding.", Heal = 58 },
         new() { Id = "vitamins", Name = "Vitamins", Kind = ItemKind.Medicine, MaxStack = 6, Description = "A bottle of chalky tablets. Restores 6 health and some stamina.", Heal = 6, Stamina = 35 },
 
         new() { Id = "leather", Name = "Leather Scraps", Kind = ItemKind.Material, MaxStack = 10, Description = "Cut from old couches and coats." },

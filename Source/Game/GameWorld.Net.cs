@@ -74,7 +74,7 @@ public partial class GameWorld
         if (IsHost && Players.TryGetValue(peer, out PlayerActor? player))
         {
             (int zone, Vector2 spot) = SavedSpot(player);
-            savedPlayers[player.DisplayName] = PlayerSave.Departed(savedPlayers.GetValueOrDefault(player.DisplayName), remoteBags.GetValueOrDefault(peer), SavedSkills(player), SavedNotes(player), player.Health, zone, spot, SavedRespawn(player), SavedHeard(player), BedrollRules.ToSave(traps.BedrollOf(peer)), SavedLocations(player), SavedLook(player), SavedFuel(player));
+            savedPlayers[player.DisplayName] = PlayerSave.Departed(savedPlayers.GetValueOrDefault(player.DisplayName), remoteBags.GetValueOrDefault(peer), SavedSkills(player), SavedNotes(player), player.Health, zone, spot, SavedRespawn(player), SavedHeard(player), BedrollRules.ToSave(traps.BedrollOf(peer)), SavedLocations(player), SavedLook(player), SavedFuel(player), SavedBedrollWait(player));
             Rpc(nameof(RpcPlayerLeft), peer);
         }
 
@@ -455,6 +455,7 @@ public partial class GameWorld
         if (welcome.Player != null)
         {
             savedPlayers[session.PlayerName] = welcome.Player;
+            bedrollLeft = welcome.Player.BedrollWait;
         }
 
         AddLocalPlayer();

@@ -56,6 +56,7 @@ public static partial class SocialArt
             "hhalo" => PaintHomeHalo(),
             "hbox" => PaintHomeBox(),
             "hemblem" => PaintHomeEmblem(parts[1], Number(parts, 2)),
+            "hgoods" => PaintHomeGoods(parts[1]),
             _ => new PixelCanvas(1, 1),
         };
 

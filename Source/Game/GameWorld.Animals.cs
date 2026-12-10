@@ -210,6 +210,7 @@ public partial class GameWorld
             actor.Command = member.Command;
             actor.HostThink(dt, member.AtBase ? null : PartyLeader(member.Owner), member.AtBase ? DogPost(slot) : null);
             member.Health = Math.Max(1f, actor.Health);
+            member.DownFor = actor.Down ? actor.DownedFor : -1f;
             if (member.AtBase)
             {
                 slot++;
@@ -275,6 +276,10 @@ public partial class GameWorld
             dogActors[member.Id] = actor;
             EntityParent(zone).AddChild(actor);
             actor.Position = spot;
+            if (member.DownFor >= 0f)
+            {
+                actor.LieDown(member.DownFor);
+            }
         }
 
         foreach (int id in dogActors.Keys.Where(id => !wanted.Contains(id)).ToList())
@@ -477,7 +482,7 @@ public partial class GameWorld
                 patient.Retry = 0f;
                 if (dogActors.TryGetValue(id, out DogActor? treated))
                 {
-                    treated.Health = DogRules.MaxHealth;
+                    treated.Treat();
                 }
 
                 break;

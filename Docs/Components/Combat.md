@@ -24,13 +24,13 @@ The attack key fires a hitscan along the lane: a bullet hits targets up to 22 px
 
 The magazine is stored in `ItemStack.Loaded` and shown on the slot. T (`GameInput.Reload`) or the Reload button in the item panel reloads from the bag with the crouch animation and a progress bar, moving as many rounds as fit and are held. An empty weapon clicks and starts a reload when the bag holds ammo. Other actions cancel a reload.
 
-Noise: a gunshot is heard 300 to 420 px away and draws wandering zombies within 1.5 times that (at most 600 px) toward the shooter for 12 seconds (`LureZombies`). The crossbow makes none. A suppressor brings any shot down to 120.
+Noise: a gunshot is heard 300 to 420 px away and draws wandering zombies within 1.5 times that (at most 600 px) toward the shooter for 12 seconds (`LureZombies`). The crossbow makes none. A suppressor brings any shot down to 120. Walking and running noise also takes the ground under the foot (`AccentPlan.StepLoudness`: grass and carpet 0.85, sand and snow 0.9, wood, tile and wet paving 1.05, gravel 1.15, metal and water 1.2).
 
 Guns are found rarely in police stations, safes, lockers and trunks, and in the Military district, where the assault rifle appears. Recipes need the Armory (light guns, pistol rounds) or Heavy Armory (shotgun, assault rifle, shell and rifle rounds) and the matching weapons source (`Recipe.Source`). The crossbow and bolts need only the base. Melee skill and powers do not boost guns.
 
 ## Armor
 
-Five more pieces reuse existing looks: hard hat (10 percent), gas mask (7), army helmet (16), high visibility vest (6) and hazmat suit (14). A worn gas mask or hazmat suit halves gas, fire and poison damage (`GearRules.GasProtection`, applied in `ApplyLocalPoison`).
+Five more pieces reuse existing looks: hard hat (10 percent), gas mask (7), army helmet (16), high visibility vest (6) and hazmat suit (14). A worn gas mask or hazmat suit halves gas, fire and poison damage; a bandana or balaclava takes a fifth off gas clouds and poison only (`GearRules.GasProtection`, applied in `ApplyLocalPoison`).
 
 Two slots, head and body (`Inventory.Worn`, saved with the inventory). Wear and Take off are in the inventory panel, which shows the worn pieces next to a figure preview. Reductions add up to at most 55 percent (`ArmorRules.Total`). Armor that cannot be worn (waders) still works from the bag, up to 25 percent. Each hit wears every worn piece by about its share of the damage and a piece that reaches zero breaks with a sound. Worn armor is kept on death.
 
@@ -59,7 +59,7 @@ Melee mods travel with an attack as `bat+sharpened` (`ModRules.Encode`).
 ## Fourth wave
 
 - Bows: Bow (26 damage, range 280, one arrow per load, silent) and Compound Bow (34 damage, range 330, pierces one more). Ammo is `arrow`. Both use `RangedRules`.
-- Thrown weapons (`ThrowRules`, `GameWorld.HostThrowWeapon`): throwing knife (18, bleeds), throwing axe (36, staggers), javelin (32, range 280, pierces one) and bolas (3, roots up to two for 3.5 s). They are used from the bag, fly down the lane, are quiet and are spent.
+- Thrown weapons (`ThrowRules`, `GameWorld.HostThrowWeapon`): throwing knife (18, bleeds), throwing axe (36, staggers), javelin (32, range 280, pierces one) and bolas (3, roots up to two for 3.5 s). They are used from the bag, fly down the lane, are quiet; a hit sometimes gives the weapon back (`ThrowRules.RecoveryChance`).
 - Hits show what landed them (`HitSprayRules`): a blade flings a thin high arc of blood, a blunt weapon or fist knocks out heavy gobs, a shot sprays fast and flat out of the far side. A zombie jerks with every blow that takes 3 percent or more of its health, stunned or not, harder for a harder one (`ZombieTellRules.HitReaction`, from the id and health left).
 - Melee effects (`WeaponEffectRules`): boning knife and bicycle chain cut (the zombie bleeds, sometimes to death, with a soaked patch and drips on every machine), quarterstaff and iron mace stagger (less often for tough zombies, half as long for an elite, never for a hive mother). A cut and a bleed stack by the stronger rate and the longer time, at most 4 a second.
 - Bleeding (`VitalState`, `VitalRules`): rippers, stalkers and a few others leave a bleed on the player (1.4 a second for 7 s, 4 percent shorter per Medicine level). A bandage, gauze, pressure dressing, tourniquet, iodine or medkit stops it, clotting powder keeps a wound from starting one for 90 s. Hot cocoa warms, chicken soup and moonshine steady (12 percent less damage), willow tea mends, salt tablets and glucose give a second wind. Conditions of the body show on the figure through `FigureTell` (see Figure tells below); there is no status text. The state is local to a machine and not saved.

@@ -45,7 +45,7 @@ public static class GadgetRules
     public static readonly float FireRadius = 46f;
 
     /// <summary>How many seconds the flames of a molotov burn.</summary>
-    public static readonly float FireSeconds = 6f;
+    public static readonly float FireSeconds = 7f;
 
     /// <summary>How much damage the flames do to each zombie in them every half second.</summary>
     public static readonly float FireDamage = 7f;

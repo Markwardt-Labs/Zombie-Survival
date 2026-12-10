@@ -33,7 +33,7 @@ Civilians have 100 health (a trader 110, a recruit 150), take 30 percent less pe
 - Recruit at work: leaves the roster, so the role, the outpost they kept and the guard strength they gave are free at once.
 - Party member: the same, and the figure disappears.
 - Waiting survivor: as in the Survivors doc.
-- Specialists (waiting or recruited) are the exception: they are only knocked down for 20 s and get up with half health, so a campaign cannot lose one.
+- Specialists (waiting or recruited) are the exception: they are only knocked down for 20 s and get up with half health, so a campaign cannot lose one. A recruited one lying down is saved with the seconds lain (`LyingData.CrewDown`); a waiting one is not.
 
 ## Network
 

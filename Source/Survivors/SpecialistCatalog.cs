@@ -62,7 +62,7 @@ public static class SpecialistCatalog
             Specialist.Scientist => "Runs the labs: zombie power research",
             Specialist.Engineer => "Builds and keeps up advanced equipment, handcars and sewer boats. Counts as engineer level 2",
             Specialist.Demolitions => "Clears rubble from collapsed streets",
-            _ => "Leads parties through the catacombs",
+            _ => "Finds the hidden ways into the catacombs",
         };
 
     /// <summary>Returns the first names a kind is picked from.</summary>

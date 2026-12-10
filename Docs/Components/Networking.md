@@ -59,7 +59,7 @@ Everything new is derived from shared seeds or from state that already travels: 
 
 ## Seventh wave
 
-Base days, factions, aftermath raids and the dog tricks run on the host from the seed, the day and counters that already travel. Finds, cues and places come from the shared plans. Clothing and armor are local, so the noise of a remote player's plate is not seen by the host.
+Base days, factions, aftermath raids and the dog tricks run on the host from the seed, the day and counters that already travel. Finds, cues and places come from the shared plans. Clothing and armor are local; the host reads the noise of a remote player's gear, plate and held weapon from the bag that player last sent (`NoiseSkillOf`, `HeldBy`).
 
 ## Ninth wave
 

@@ -24,7 +24,7 @@ public static class ItemCatalogSixth
     /// <summary>Gets every item of this group.</summary>
     public static IReadOnlyList<ItemDef> All { get; } =
     [
-        new() { Id = "scythe", Name = "Scythe", Kind = ItemKind.Weapon, Description = "A curved field blade on a long snath. Slow, with the second longest reach of any blade, and it leaves a deep cut.", Style = WeaponStyle.HockeyStick, Damage = 23, Reach = 46, Cooldown = 0.88f, Knockback = 40, Durability = 70 },
+        new() { Id = "scythe", Name = "Scythe", Kind = ItemKind.Weapon, Description = "A curved field blade on a long snath. Slow, with a very long reach, and it leaves a deep cut.", Style = WeaponStyle.HockeyStick, Damage = 23, Reach = 46, Cooldown = 0.88f, Knockback = 40, Durability = 70 },
         new() { Id = "pickhandle", Name = "Pick Handle", Kind = ItemKind.Weapon, Description = "A length of hickory, taped at the grip. Quick and cheap to keep, and a knock on the knee makes the dead stagger.", Style = WeaponStyle.Bat, Damage = 16, Reach = 31, Cooldown = 0.36f, Knockback = 50, Durability = 80 },
         new() { Id = "boltcutters", Name = "Bolt Cutters", Kind = ItemKind.Weapon, Description = "Long jaws on long handles. A poor weapon, but a padlock or a chain gives way to them in half the time of a crowbar.", Style = WeaponStyle.Crowbar, Damage = 11, Reach = 26, Cooldown = 0.6f, Knockback = 30, Durability = 120 },
         new() { Id = "leatherapron", Name = "Leather Apron", Kind = ItemKind.Gadget, MaxStack = 1, Durability = 75, Description = "Wear it on the body: stops 11 percent of the damage you take. A smith's apron, stiff and heavy, and it shrugs off teeth." },

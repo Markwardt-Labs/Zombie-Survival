@@ -10,6 +10,12 @@ public partial class GameWorld
 
     private readonly HashSet<RaidType> raidTypesRepelled = [];
 
+    private readonly HashSet<string> sharedFeats = [];
+
+    private readonly HashSet<string> sentFeats = [];
+
+    private bool dressedCounted;
+
     /// <summary>Gets the local player's record of the deals they made, for the journal.</summary>
     public BarterLog Barter { get; } = new();
 
@@ -29,7 +35,7 @@ public partial class GameWorld
         => livingCounters[name] = livingCounters.GetValueOrDefault(name) + amount;
 
     private LivingData ToLivingData()
-        => new() { Market = market.ToData(), Legendary = legendFound.Order().ToList(), Counters = new Dictionary<string, int>(livingCounters), RaidTypes = raidTypesRepelled.Select(t => t.ToString()).Order().ToList() };
+        => new() { Market = market.ToData(), Legendary = legendFound.Order().ToList(), Counters = new Dictionary<string, int>(livingCounters), RaidTypes = raidTypesRepelled.Select(t => t.ToString()).Order().ToList(), Shared = sharedFeats.Order().ToList() };
 
     private void LoadLiving(LivingData? data)
     {
@@ -37,12 +43,14 @@ public partial class GameWorld
         legendFound.Clear();
         livingCounters.Clear();
         raidTypesRepelled.Clear();
+        sharedFeats.Clear();
         if (data == null)
         {
             return;
         }
 
         legendFound.UnionWith(data.Legendary.Where(ItemCatalogLegendary.Has));
+        sharedFeats.UnionWith(data.Shared.Where(FeatShareRules.Accepts));
         foreach (KeyValuePair<string, int> pair in data.Counters.Where(c => c.Value > 0))
         {
             livingCounters[pair.Key] = pair.Value;
@@ -65,7 +73,7 @@ public partial class GameWorld
         stats[PlayStat.Rests] = LivingCount("rests");
         stats[PlayStat.Barters] = LivingCount("barters");
         stats[PlayStat.Strangers] = LivingCount("strangers");
-        stats[PlayStat.Legendary] = LegendaryRules.All.Count(Discoveries.HasSeen);
+        stats[PlayStat.Legendary] = LegendaryRules.All.Count(AnyHeld);
         stats[PlayStat.Standing] = (int)CurrentStanding.Tier;
         stats[PlayStat.OptionalProjects] = BaseProjects.All.Count(p => p.Optional && Campaign.HasProject(p.Id));
         stats[PlayStat.Throws] = LivingCount("throws");
@@ -82,12 +90,12 @@ public partial class GameWorld
         stats[PlayStat.RottersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Rotter);
         stats[PlayStat.MaulersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Mauler);
         stats[PlayStat.SixthCues] = LivingCount("sixthcues");
-        stats[PlayStat.Remedies] = ItemCatalogSixth.RemedyIds.Count(Discoveries.HasSeen);
+        stats[PlayStat.Remedies] = ItemCatalogSixth.RemedyIds.Count(AnyHeld);
         stats[PlayStat.PostProjects] = BaseProjects.All.Count(p => p.PostVictory && Campaign.HasProject(p.Id));
         stats[PlayStat.GarrisonRank] = GarrisonRules.Rank(Campaign.HasProject(BaseProjects.Garrison), Progress.Raids);
-        stats[PlayStat.SeventhArms] = ItemCatalogSeventh.HeldIds.Count(Discoveries.HasSeen);
-        stats[PlayStat.SeventhWear] = ItemCatalogSeventh.ArmorIds.Count(Discoveries.HasSeen);
-        stats[PlayStat.SeventhRemedies] = ItemCatalogSeventh.RemedyIds.Count(Discoveries.HasSeen);
+        stats[PlayStat.SeventhArms] = ItemCatalogSeventh.HeldIds.Count(AnyHeld);
+        stats[PlayStat.SeventhWear] = ItemCatalogSeventh.ArmorIds.Count(AnyHeld);
+        stats[PlayStat.SeventhRemedies] = ItemCatalogSeventh.RemedyIds.Count(AnyHeld);
         stats[PlayStat.Dressed] = LivingCount("dressed");
         stats[PlayStat.DogTricks] = LivingCount("dogtricks");
         stats[PlayStat.SeventhCues] = LivingCount("seventhcues");
@@ -95,19 +103,19 @@ public partial class GameWorld
         stats[PlayStat.QuietDays] = LivingCount("quietdays");
         stats[PlayStat.Inspections] = LivingCount("inspections");
         stats[PlayStat.AftermathRaids] = LivingCount("aftermathraids");
-        stats[PlayStat.RumorsHeard] = Rumors.Heard.Count;
+        stats[PlayStat.RumorsHeard] = Rumors.Heard.Select(h => FeatShareRules.RumorPrefix + h.Key).Union(sharedFeats.Where(k => k.StartsWith(FeatShareRules.RumorPrefix, StringComparison.Ordinal))).Count();
         stats[PlayStat.Escalation] = EscalationRules.Tier(DayNumber);
         stats[PlayStat.TraderRank] = TraderRank;
         stats[PlayStat.WardenRank] = WardenRank;
         stats[PlayStat.AshenRank] = AshenRank;
         stats[PlayStat.SeventhProjects] = BaseProjects.SeventhIds.Count(Campaign.HasProject);
         stats[PlayStat.SeventhJobs] = LivingCount("seventhjobs");
-        stats[PlayStat.SeventhPlaces] = KnownPlaces().Count(p => p.Location.Id is >= 30 and <= 35 && RumorCatalog.Rank(p.Stage) >= 1);
-        stats[PlayStat.NinthArms] = ItemCatalogNinth.HeldIds.Count(Discoveries.HasSeen);
-        stats[PlayStat.NinthWear] = ItemCatalogNinth.ArmorIds.Count(Discoveries.HasSeen);
-        stats[PlayStat.NinthGear] = ItemCatalogNinth.GearIds.Count(Discoveries.HasSeen);
-        stats[PlayStat.NinthDishes] = ItemCatalogNinth.DishIds.Count(Discoveries.HasSeen);
-        stats[PlayStat.NinthRemedies] = ItemCatalogNinth.RemedyIds.Count(Discoveries.HasSeen);
+        stats[PlayStat.SeventhPlaces] = PlacesFound(30, 35);
+        stats[PlayStat.NinthArms] = ItemCatalogNinth.HeldIds.Count(AnyHeld);
+        stats[PlayStat.NinthWear] = ItemCatalogNinth.ArmorIds.Count(AnyHeld);
+        stats[PlayStat.NinthGear] = ItemCatalogNinth.GearIds.Count(AnyHeld);
+        stats[PlayStat.NinthDishes] = ItemCatalogNinth.DishIds.Count(AnyHeld);
+        stats[PlayStat.NinthRemedies] = ItemCatalogNinth.RemedyIds.Count(AnyHeld);
         stats[PlayStat.Cooked] = LivingCount("cooked");
         stats[PlayStat.Feasts] = LivingCount("feasts");
         stats[PlayStat.Funerals] = LivingCount("funerals");
@@ -118,11 +126,11 @@ public partial class GameWorld
         stats[PlayStat.NinthFinds] = LivingCount("ninthfinds");
         stats[PlayStat.NinthCues] = LivingCount("ninthcues");
         stats[PlayStat.NinthJobs] = LivingCount("ninthjobs");
-        stats[PlayStat.NinthPlaces] = KnownPlaces().Count(p => p.Location.Id is >= 36 and <= 41 && RumorCatalog.Rank(p.Stage) >= 1);
+        stats[PlayStat.NinthPlaces] = PlacesFound(36, 41);
         stats[PlayStat.NinthProjects] = BaseProjects.NinthIds.Count(Campaign.HasProject);
-        stats[PlayStat.TenthFoods] = ItemCatalogTenth.FoodIds.Count(Discoveries.HasSeen);
-        stats[PlayStat.TenthTools] = ItemCatalogTenth.ToolIds.Count(Discoveries.HasSeen);
-        stats[PlayStat.TenthItems] = ItemCatalogTenth.Ids.Count(Discoveries.HasSeen);
+        stats[PlayStat.TenthFoods] = ItemCatalogTenth.FoodIds.Count(AnyHeld);
+        stats[PlayStat.TenthTools] = ItemCatalogTenth.ToolIds.Count(AnyHeld);
+        stats[PlayStat.TenthItems] = ItemCatalogTenth.Ids.Count(AnyHeld);
         stats[PlayStat.TenthUsed] = LivingCount("tenthused");
         stats[PlayStat.TenthFinds] = LivingCount("tenthfinds");
         stats[PlayStat.TenthCues] = LivingCount("tenthcues");
@@ -137,6 +145,77 @@ public partial class GameWorld
 
         stats[PlayStat.MarksLevel] = marks;
         stats[PlayStat.MechLevel] = mech;
+    }
+
+    // Whether any player of this game has held an item.
+    private bool AnyHeld(string item)
+        => Discoveries.HasSeen(item) || sharedFeats.Contains(item);
+
+    private IEnumerable<string> LocalFoundKeys()
+        => KnownPlaces().Where(p => RumorCatalog.Rank(p.Stage) >= 1).Select(p => FeatShareRules.FoundPrefix + p.Location.Key);
+
+    // The special places of a range that any player has found.
+    private int PlacesFound(int first, int last)
+        => LocalFoundKeys().Union(sharedFeats.Where(k => k.StartsWith(FeatShareRules.FoundPrefix, StringComparison.Ordinal)))
+            .Count(k => SpecialCatalog.Find(k[FeatShareRules.FoundPrefix.Length..]) is { } place && place.Id >= first && place.Id <= last);
+
+    // Adds to a counter of a feat from whichever machine the deed was done on.
+    private void NoteFeat(string counter)
+    {
+        if (IsHost)
+        {
+            CountLiving(counter);
+        }
+        else
+        {
+            RpcId(1, nameof(RpcNoteFeat), counter);
+        }
+    }
+
+    // A client tells the host once about each thing it holds, has heard or has found that a feat counts.
+    private void ShareFeats(IEnumerable<string> held)
+    {
+        if (IsHost)
+        {
+            return;
+        }
+
+        string[] fresh = held.Where(FeatShareRules.CountsHeld).Concat(Rumors.Heard.Select(h => FeatShareRules.RumorPrefix + h.Key)).Concat(LocalFoundKeys()).Where(sentFeats.Add).ToArray();
+        if (fresh.Length > 0)
+        {
+            RpcId(1, nameof(RpcShareFeats), string.Join('|', fresh));
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcShareFeats(string keys)
+    {
+        if (IsHost && built)
+        {
+            sharedFeats.UnionWith(keys.Split('|').Take(400).Where(FeatShareRules.Accepts));
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcNoteFeat(string counter)
+    {
+        if (!IsHost || !built || !FeatShareRules.Counts(counter))
+        {
+            return;
+        }
+
+        if (counter == FeatShareRules.Dressed)
+        {
+            // Rough weather counts once, however many players dressed for it.
+            if (dressedCounted)
+            {
+                return;
+            }
+
+            dressedCounted = true;
+        }
+
+        CountLiving(counter);
     }
 
     // Notes the end of a raid for the feats that count the types.

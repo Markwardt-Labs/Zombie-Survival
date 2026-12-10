@@ -55,7 +55,7 @@ public partial class GameWorld
         {
             raidTimer -= dt;
             bool bell = Campaign.HasProject(BaseProjects.SentryBell);
-            float warning = RaidPlan.WarningFor(bell);
+            float warning = RaidPlan.WarningFor(bell, Campaign.HasProject(BaseProjects.Lookout));
             if (raidTimer <= warning)
             {
                 raidWarned = true;

@@ -33,7 +33,7 @@ public partial class GameWorld
     }
 
     private int FinalDefense()
-        => BeaconPlan.Defense(Campaign.Defense(), Survivors.GuardStrength, Campaign.Sites.Keys.Count(Campaign.IsConnected), Campaign.Outposts.Count(Survivors.IsManned));
+        => BeaconPlan.Defense(Campaign.Defense(), Survivors.GuardStrength, Campaign.Sites.Keys.Count(Campaign.IsConnected), Campaign.Outposts.Count(Survivors.IsManned)) + DogDefense;
 
     private void HostStartBeacon()
     {

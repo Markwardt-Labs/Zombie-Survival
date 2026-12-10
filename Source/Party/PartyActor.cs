@@ -342,6 +342,25 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         return true;
     }
 
+    /// <summary>Returns how the member stands, for the save.</summary>
+    public PartySave ToSave()
+        => new() { Member = Id, Health = Health, Down = Down, DownFor = DownedFor, Zone = Zone, X = Position.X, Y = Position.Y };
+
+    /// <summary>Takes over the health and downed state of a save, after the figure is made and before it is placed.</summary>
+    public void Restore(PartySave save)
+    {
+        Health = Math.Clamp(save.Health, 1f, PartyRules.MaxHealth);
+        if (!save.Down)
+        {
+            return;
+        }
+
+        Health = 0f;
+        Down = true;
+        downTimer = Math.Clamp(save.DownFor, 0f, PartyRules.DownSeconds);
+        sprite.Play(AnimClip.Die, true);
+    }
+
     /// <summary>Sets the snapshot state on a puppet.</summary>
     public void ApplySnapshot(Vector2 position, int zone, AnimClip clip, bool faceRight, float healthFraction, bool down, bool holding, float downSeconds = 0f)
     {

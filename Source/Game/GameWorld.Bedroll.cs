@@ -2,6 +2,9 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
+    // When the bedroll of each player rests them again, by name, in seconds of play; kept by the host for the save.
+    private readonly Dictionary<string, double> bedrollReady = [];
+
     /// <summary>Returns the bedroll the local player has rolled out, or null.</summary>
     public TrapState? LocalBedroll => Local == null ? null : traps.BedrollOf(Local.PeerId);
 
@@ -69,8 +72,16 @@ public partial class GameWorld
         }
     }
 
+    private float SavedBedrollWait(PlayerActor player)
+        => player.IsLocal ? bedrollLeft : (float)Math.Max(0d, bedrollReady.GetValueOrDefault(player.DisplayName) - PlayedSeconds);
+
     private void HostBedrollSlept(int peer, float seconds)
     {
+        if (Players.TryGetValue(peer, out PlayerActor? sleeper))
+        {
+            bedrollReady[sleeper.DisplayName] = PlayedSeconds + Math.Clamp(seconds, 0f, FieldRules.BedrollCooldown);
+        }
+
         if (traps.BedrollOf(peer) is not { } roll)
         {
             return;
@@ -83,9 +94,20 @@ public partial class GameWorld
         }
     }
 
-    // Puts the bedroll a player had rolled out when they last played back where it was (host only, for the host's own player and for each joiner).
+    // Puts the bedroll a player had rolled out when they last played back where it was, with what is left of the wait before it rests them again (host only, for the host's own player and for each joiner; a joiner reads their own wait from the welcome).
     private void RestoreBedroll(int peer, PlayerSave? saved)
     {
+        float wait = Math.Clamp(saved?.BedrollWait ?? 0f, 0f, FieldRules.BedrollCooldown);
+        if (wait > 0f && peerNames.GetValueOrDefault(peer) is { } sleeper)
+        {
+            bedrollReady[sleeper] = PlayedSeconds + wait;
+        }
+
+        if (peer == Multiplayer.GetUniqueId())
+        {
+            bedrollLeft = wait;
+        }
+
         if (saved?.Bedroll is not { } spot || spot.Zone < 0 || spot.Zone >= City.Zones.Count || traps.BedrollOf(peer) != null)
         {
             return;
@@ -95,11 +117,12 @@ public partial class GameWorld
         if (bedroll != null)
         {
             bedroll.OwnerName = peerNames.GetValueOrDefault(peer, string.Empty);
+            bedroll.Timer = wait;
         }
 
         if (bedroll != null && HasPeers)
         {
-            Rpc(nameof(RpcTrapPlaced), bedroll.Id, (int)TrapKind.Bedroll, bedroll.Zone, bedroll.Position, peer, 0f);
+            Rpc(nameof(RpcTrapPlaced), bedroll.Id, (int)TrapKind.Bedroll, bedroll.Zone, bedroll.Position, peer, bedroll.Timer);
         }
     }
 }

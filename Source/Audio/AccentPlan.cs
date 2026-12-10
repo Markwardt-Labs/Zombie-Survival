@@ -22,6 +22,18 @@ public static class AccentPlan
     public static string Step(ZoneKind kind, AccessType access, District district, RoomType? room = null, WorldEventKind weather = WorldEventKind.None)
         => Surface(kind, weather, StepGround(kind, access, district, room));
 
+    /// <summary>Returns the factor a footstep sound puts on how far the dead notice a walking or running player.</summary>
+    public static float StepLoudness(string step)
+        => step switch
+        {
+            "step_grass" or "step_carpet" => 0.85f,
+            "step_sand" or "step_snow" => 0.9f,
+            "step_wood" or "step_tile" or "step_wet" => 1.05f,
+            "step_gravel" => 1.15f,
+            "step_metal" or "step_water" => 1.2f,
+            _ => 1f,
+        };
+
     /// <summary>Lets the weather change the ground under the foot outdoors: snow crunches in a cold snap and rain wets concrete, gravel and sand, while grass, wood and metal keep their own sound.</summary>
     public static string Surface(ZoneKind kind, WorldEventKind weather, string ground)
     {

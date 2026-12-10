@@ -12,7 +12,7 @@ public static class ItemCatalogForage
     /// <summary>Gets every item of this group.</summary>
     public static IReadOnlyList<ItemDef> All { get; } =
     [
-        new() { Id = "fishingrod", Name = "Fishing Rod", Kind = ItemKind.Gadget, MaxStack = 1, Description = "A bent rod with line and hook. Hold E at the edge of still water to fish." },
+        new() { Id = "fishingrod", Name = "Fishing Rod", Kind = ItemKind.Gadget, MaxStack = 1, Description = "A bent rod with line and hook. Cast it at the edge of still water to fish." },
         new() { Id = "snare", Name = "Snare", Kind = ItemKind.Gadget, MaxStack = 3, Description = "A wire loop on a stake. Use it at the edge of a street to set it, then check it later for small game." },
         new() { Id = "berries", Name = "Wild Berries", Kind = ItemKind.Food, MaxStack = 8, Description = "Sweet and a little sour. Restores 6 health and some stamina.", Heal = 6, Stamina = 15 },
         new() { Id = "herbs", Name = "Wild Herbs", Kind = ItemKind.Medicine, MaxStack = 8, Description = "Bitter leaves from the gardens. Restores 8 health, and goes into stews.", Heal = 8 },

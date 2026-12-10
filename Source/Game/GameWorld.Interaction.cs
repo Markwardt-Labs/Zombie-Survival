@@ -496,7 +496,7 @@ public partial class GameWorld
 
             if (ItemCatalogTenth.Ids.Contains(def.Id))
             {
-                CountLiving("tenthused");
+                NoteFeat(FeatShareRules.TenthUsed);
             }
 
             if (def.Kind == ItemKind.Medicine)

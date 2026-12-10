@@ -33,7 +33,7 @@ public static class VitalRules
 
     /// <summary>Returns whether an item stops a bleed.</summary>
     public static bool StopsBleeding(string item)
-        => item is "pressuredressing" or "tourniquet" or "clottingpowder" or "iodine" or "medkit" or "sutures" or "gauze" or "bandage" or "yarrowpoultice" or "resinbalm" or "aloegel" or "ointment";
+        => item is "pressuredressing" or "tourniquet" or "clottingpowder" or "iodine" or "medkit" or "sutures" or "gauze" or "bandage" or "yarrowpoultice" or "resinbalm" or "aloegel" or "ointment" or "herbalsalve";
 
     /// <summary>Returns the conditions an item starts when it is eaten, drunk or used.</summary>
     public static IReadOnlyList<VitalEffect> Of(string item)

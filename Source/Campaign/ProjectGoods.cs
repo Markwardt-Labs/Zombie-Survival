@@ -70,7 +70,7 @@ public static class ProjectGoods
     public static readonly float RackWear = 0.8f;
 
     /// <summary>The factor on how long a flashlight lasts with a lantern rack.</summary>
-    public static readonly float LanternLife = 1.33f;
+    public static readonly float LanternLife = 1.25f;
 
     /// <summary>The hard cider of the cider press for each harvest.</summary>
     public static readonly float PressCider = 0.12f;

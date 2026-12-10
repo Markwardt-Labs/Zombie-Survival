@@ -34,7 +34,7 @@ internal static class NoteTextsField
         (NoteKind.Hint, "Spitter tactics", "A spitter keeps its distance. Break its line of sight with a car or a corner, or close the gap fast. Its acid pools on the ground and burns for a few seconds."),
         (NoteKind.Hint, "Sapper tactics", "A sapper hits a door like a sledge and never gets tired of it. A barricade buys seconds. Use them to set a trap, move the stash or leave."),
         (NoteKind.Hint, "Repair kit tip", "A repair kit mends a weapon from the bag and an armor patch kit mends worn armor. A rack at the base makes the same job cheaper and the kits stronger."),
-        (NoteKind.Hint, "Field kit list", "Binoculars for scouting a street, a compass for the base, a bedroll for rest, a thermos for the cold and a whetstone for the blade. None of them is big, all are worth the slot."),
+        (NoteKind.Hint, "Field kit list", "Binoculars for scouting a street, a compass for a tracked place, a bedroll for rest, a thermos for the cold and a whetstone for the blade. None of them is big, all are worth the slot."),
         (NoteKind.Hint, "Bedroll rules", "A bedroll heals some health and stamina, but only where no awake zombie is within earshot. It works once in a long while, so use it when it counts."),
         (NoteKind.Hint, "Food that heals", "A pot in the bag makes hot meals heal more. Honey, porridge and broth keep well. Dog biscuits keep a dog alive, and a dog in the base doubles the guard with a kennel."),
         (NoteKind.Hint, "Reading a rush order", "A rush order has a short clock. Check the hour, check the bag, and walk to the board before you do anything else. It pays well because nobody wants it."),

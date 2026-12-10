@@ -69,7 +69,7 @@ public enum ContractKind : byte
     /// <summary>Dig a cache out of the streets of a district; plays like a recovery.</summary>
     Cache = 21,
 
-    /// <summary>Knock on the doors of a district: visit three spots, with an eye out for who is still alive; plays like a survey.</summary>
+    /// <summary>Canvass a district: visit three spots, with an eye out for who is still alive; plays like a survey.</summary>
     Canvass = 22,
 
     /// <summary>Thin out the dead of a district, a bigger count than a clearing; plays like a clearing.</summary>
@@ -78,7 +78,7 @@ public enum ContractKind : byte
     /// <summary>Haul a large stack of building materials to a board; plays like a fetch.</summary>
     Haul = 24,
 
-    /// <summary>Keep a night watch at a flagged spot, a longer wait than a stakeout; plays like a hold.</summary>
+    /// <summary>Keep a long watch at a flagged spot, a longer wait than a stakeout; plays like a hold.</summary>
     Vigil = 25,
 
     /// <summary>Carry a sealed parcel to an outpost on a day's notice; plays like a delivery.</summary>
@@ -99,7 +99,7 @@ public enum ContractKind : byte
     /// <summary>A short watch at a flagged corner; plays like a hold.</summary>
     QuietWatch = 31,
 
-    /// <summary>Knock on the doors of a district to see who still cooks; plays like a survey.</summary>
+    /// <summary>Canvass a district to see who still cooks; plays like a survey.</summary>
     KitchenCanvass = 32,
 
     /// <summary>The leader of a swarmer pack is wanted; plays like a hunt.</summary>

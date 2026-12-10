@@ -20,7 +20,7 @@ public static class IllnessRules
 
     /// <summary>Returns whether an item cures sickness: antiseptic, medkits and antibiotics.</summary>
     public static bool Cures(string item)
-        => item is "antiseptic" or "medkit" or "antibiotics" or "herbalsalve" or "tonic" or "gingertea" or "iodine" or "chickensoup" or "elderberrycordial" or "charcoaltabs" or "farmersoup" or "feverbrew";
+        => item is "antiseptic" or "medkit" or "antibiotics" or "herbalsalve" or "tonic" or "gingertea" or "iodine" or "chickensoup" or "elderberrycordial" or "charcoaltabs" or "farmersoup" or "feverbrew" or "nettletea";
 
     /// <summary>Returns the odds that drinking an item makes the player sick: dirty water and soda unless the base has safe water, and never the clean kinds.</summary>
     public static float SicknessChance(string item, bool safeWater)

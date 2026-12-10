@@ -77,6 +77,78 @@ public class PlaceTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void EveryPlaceHasMoreToSayThanItsFirstThreeLines()
+    {
+        foreach (SpecialLocation location in SpecialCatalog.All)
+        {
+            PlaceChatter.Lines? more = PlaceChatter.Of(location.Key);
+            more.ShouldNotBeNull(location.Key);
+            IReadOnlyList<string> night = PlaceChatter.BarksOf(location, true, true);
+            night.Count.ShouldBeGreaterThanOrEqualTo(11, location.Key);
+            night.Distinct().Count().ShouldBe(night.Count, location.Key);
+            // A bubble has to be read in a few seconds.
+            night.Skip(location.Character.Voice.Barks.Length).ShouldAllBe(l => l.Length <= 48 && !l.Contains((char)0x2014), location.Key);
+            PlaceChatter.BarksOf(location, false, false).ShouldNotContain(more.Night);
+            PlaceHabits.Of(location.Key).ShouldNotBe(NpcIdlePose.None, location.Key);
+            SocialArt.HasHomeGoods(location.Key).ShouldBeTrue(location.Key);
+        }
+
+        foreach (PlaceHand hand in PlaceHands.All)
+        {
+            IReadOnlyList<string> lines = PlaceChatter.BarksOf(hand);
+            lines.Count.ShouldBeGreaterThanOrEqualTo(7, hand.Name);
+            lines.ShouldAllBe(l => l.Length <= 48, hand.Name);
+        }
+    }
+
+    [Test]
+    public void DistrictAndTraderBarksFitTheirBubbles()
+    {
+        foreach (District district in Enum.GetValues<District>())
+        {
+            BarkPlan.Around(BarkSituation.Idle, district, false, false).Count.ShouldBeGreaterThanOrEqualTo(5, district.ToString());
+            BarkPlan.Around(BarkSituation.Greeting, district, true, true).Count.ShouldBeGreaterThan(BarkPlan.Around(BarkSituation.Greeting, district, false, false).Count);
+            foreach (BarkSituation situation in new[] { BarkSituation.Idle, BarkSituation.Loot, BarkSituation.Taunt, BarkSituation.Greeting })
+            {
+                BarkPlan.Around(situation, district, true, true).ShouldAllBe(l => l.Length <= 48 && !l.Contains((char)0x2014));
+            }
+        }
+    }
+
+    [Test]
+    public void TradeDisplayCoversNoPieceWindowOrDoor()
+    {
+        int shown = 0;
+        foreach (int seed in seeds)
+        {
+            CityMap city = TestCities.Get(seed);
+            foreach (SpecialPlan plan in Planned(seed).Plans)
+            {
+                ZoneInfo room = city.Zones[plan.Zone];
+                if (PlaceDisplay.Spot(room, plan, 30f, 32f) is not { } spot)
+                {
+                    continue;
+                }
+
+                shown++;
+                if (spot.Y > ZoneInfo.FloorTop + 6f)
+                {
+                    Rect2 ground = new(spot.X - 15f, spot.Y - 8f, 30f, 10f);
+                    room.Blockers.ShouldAllBe(b => !b.Intersects(ground));
+                    spot.DistanceTo(plan.Position).ShouldBeGreaterThanOrEqualTo(56f);
+                    continue;
+                }
+
+                room.Windows.Where(w => w.Side == GateSide.North).ShouldAllBe(w => Math.Abs(w.Position - spot.X) >= 15f + (w.Width / 2f));
+                room.Gates.Where(g => g.Side == GateSide.North).ShouldAllBe(g => Math.Abs(g.Position - spot.X) >= 15f + g.HalfWidth);
+                room.Props.Where(p => p.FootY <= ZoneInfo.FloorTop + 30f && PlaceDisplay.Covers(p.Def)).ShouldAllBe(p => Math.Abs(p.X - spot.X) >= 15f + (p.Def.Width / 2f));
+            }
+        }
+
+        shown.ShouldBeGreaterThan(0);
+    }
+
+    [Test]
     public void TextHasNoDashes()
     {
         string[] dashes = [((char)0x2014).ToString(), ((char)0x2013).ToString()];

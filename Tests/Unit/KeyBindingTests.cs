@@ -254,6 +254,44 @@ public class KeyBindingTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void AReboundKeyReachesEveryTextThatNamesIt()
+    {
+        BindingTable table = KeyBindings.Table;
+        try
+        {
+            table.Rebind("interact", 0, Key.G);
+            table.Rebind("skills", 0, Key.P);
+            table.Rebind("brace", 0, Key.V);
+            table.Rebind("move_left", 0, Key.Comma);
+            string interact = KeyBindings.Label(GameInput.Interact);
+            interact.ShouldBe(KeyBindings.KeyName(Key.G));
+
+            DialogueContext context = new() { Speaker = new DialogueSpeaker { Id = 1, Kind = DialogueKind.Place, Name = "Reed" } };
+            DialogueText.Fill("hold {interact}.", context).ShouldBe($"hold {interact}.");
+            KeyBindings.Fill(ContractText.Detail(new Contract { Kind = ContractKind.Strip })).ShouldContain($"Hold {interact} ");
+            NoteCatalog.All.Select(n => KeyBindings.Fill(n.Text)).Any(t => t.Contains($"hold {KeyBindings.Label(GameInput.Brace)} ", StringComparison.Ordinal)).ShouldBeTrue();
+            NoteCatalog.All.Select(n => KeyBindings.Fill(n.Text)).Any(t => t.Contains($"Press {KeyBindings.Label(GameInput.Skills)} ", StringComparison.Ordinal)).ShouldBeTrue();
+            KeyBindings.PauseHints(action => action == "move_left" ? "Comma" : "Z").Any(l => l.Contains("(Comma and Z change page)", StringComparison.Ordinal)).ShouldBeTrue();
+        }
+        finally
+        {
+            table.ResetAll();
+            KeyBindings.Touch();
+        }
+    }
+
+    [Test]
+    public void NoTextNamesAKeyByItsLetter()
+    {
+        System.Text.RegularExpressions.Regex literal = new(@"\b([Pp]ress|[Hh]old|[Tt]ap) ([A-Z]|Tab|Space|Shift|Ctrl)\b");
+        IEnumerable<string> texts = NoteCatalog.All.Select(n => n.Text)
+            .Concat(HintPlan.All.Select(h => h.Text))
+            .Concat(ItemCatalog.All.Select(i => i.Description))
+            .Concat(Enum.GetValues<ContractKind>().Select(k => ContractText.Detail(new Contract { Kind = k })));
+        texts.Where(t => literal.IsMatch(t)).ShouldBeEmpty();
+    }
+
+    [Test]
     public void KeyNamesAreReadable()
     {
         KeyBindings.KeyName(Key.None).ShouldBe("-");

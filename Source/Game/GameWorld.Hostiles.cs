@@ -101,12 +101,12 @@ public partial class GameWorld
     }
 
     /// <summary>Creates a hostile survivor on the host.</summary>
-    public HostileActor SpawnHostile(HostileKind kind, int zone, Vector2 position, HostileBand? band)
+    public HostileActor SpawnHostile(HostileKind kind, int zone, Vector2 position, HostileBand? band, int? joinedVariant = null)
     {
         int id = nextHostileId++;
         int variant = spawnRandom.Int(0, HostileArt.Variants);
         HostileGang gang = band == null ? HostileGang.None : HostileGangs.Pick(City.Zones[zone].District, band.Kind, Seed, band.Id);
-        HostileActor hostile = new(this, id, kind, HostileGangs.Join(variant, gang), zone, false, ZombieGroup) { Position = position, Band = band };
+        HostileActor hostile = new(this, id, kind, joinedVariant ?? HostileGangs.Join(variant, gang), zone, false, ZombieGroup) { Position = position, Band = band };
         if (HostileGangs.HoldsPost(gang))
         {
             hostile.HoldsPost = true;

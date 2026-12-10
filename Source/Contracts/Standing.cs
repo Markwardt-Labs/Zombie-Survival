@@ -19,7 +19,7 @@ public enum StandingTier : byte
     Renowned = 4,
 }
 
-/// <summary>A summary of what the players have made of themselves: the contract reputation, the size of the base and three kinds of deed. Traders and places read it to greet, and to shave the price of a deal by up to a tenth, and dialogue reads the deed flags.</summary>
+/// <summary>A summary of what the players have made of themselves: the contract reputation, the size of the base and three kinds of deed. Traders and places read it to greet, traders shave the price of a deal by up to a tenth, and dialogue reads the deed flags.</summary>
 /// <param name="Reputation">The contract reputation level, from one.</param>
 /// <param name="Survivors">The survivors in the base.</param>
 /// <param name="Elites">The source guardians killed.</param>

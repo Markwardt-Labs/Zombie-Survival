@@ -263,13 +263,13 @@ public partial class GameWorld
     }
 
     /// <summary>Creates a zombie on the host.</summary>
-    public ZombieActor SpawnZombie(ZombieKind kind, int zone, Vector2 position)
+    public ZombieActor SpawnZombie(ZombieKind kind, int zone, Vector2 position, int? variant = null)
     {
         position = KeepFrontageClear(zone, position);
         int id = nextZombieId++;
         int look = SeededRandom.From(id, 4).Int(0, 5);
         int outfit = ZombieRoster.OutfitOf(kind) ?? ZombieOutfits.Roll(City.Zones[zone].District, kind, SeededRandom.From(id, 41).Float());
-        ZombieActor zombie = new(this, id, kind, ZombieOutfits.Variant(outfit, look), zone, false, ZombieGroup) { Position = position };
+        ZombieActor zombie = new(this, id, kind, variant ?? ZombieOutfits.Variant(outfit, look), zone, false, ZombieGroup) { Position = position };
         Zombies[id] = zombie;
         EntityParent(zone).AddChild(zombie);
         zombie.Position = position;

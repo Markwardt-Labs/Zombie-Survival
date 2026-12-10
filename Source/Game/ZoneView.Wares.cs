@@ -34,6 +34,7 @@ public sealed partial class ZoneView
     {
         foreach (SpecialPlan plan in world.Places.Where(p => p.Zone == Zone.Id))
         {
+            AddTradeDisplay(plan);
             Texture2D station = PlaceStationArt.Station(plan.Location.Service);
             if (SpecialPlanner.CounterOf(Zone, plan.Position) is { } counter && propHolders.TryGetValue(counter.Index, out Node2D? holder) && OpenSpot(counter, station) is { } shift)
             {
@@ -60,6 +61,26 @@ public sealed partial class ZoneView
         }
 
         RefreshStations();
+    }
+
+    // The same goods that stand outside the door stand inside, against the back wall or on bare floor, so a room tells its trade from across it.
+    private void AddTradeDisplay(SpecialPlan plan)
+    {
+        if (!SocialArt.HasHomeGoods(plan.Location.Key))
+        {
+            return;
+        }
+
+        Texture2D goods = SocialArt.Texture(SocialArt.HomeGoods(plan.Location.Key));
+        if (PlaceDisplay.Spot(Zone, plan, goods.GetWidth(), goods.GetHeight()) is not { } spot)
+        {
+            return;
+        }
+
+        Node2D display = new() { Name = "TradeDisplay", Position = spot };
+        display.AddChild(new Sprite2D { Texture = goods, Centered = false, Position = new Vector2(-(goods.GetWidth() / 2), -goods.GetHeight()) });
+        Entities.AddChild(display);
+        Bind(display, spot.X, spot.Y);
     }
 
     // Finds where along a counter the station is not hidden behind a piece standing in front of it, or null when the whole top is covered.

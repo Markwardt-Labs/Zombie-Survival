@@ -138,7 +138,7 @@ public partial class GameWorld
             return;
         }
 
-        float protection = GearRules.GasProtection(Local.Bag.Worn.Select(w => w?.Id));
+        float protection = GearRules.GasProtection(Local.Bag.Worn.Select(w => w?.Id), kind == (int)HazardKind.Gas);
         Local.Damage(damage * (1f - protection));
         filterLeft = protection > 0f ? 1.6f : 0f;
         float strength = 1f - (protection * 1.2f);

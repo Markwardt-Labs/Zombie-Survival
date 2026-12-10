@@ -40,9 +40,23 @@ public partial class GameWorld
     public SkillSet SkillsOf(int peer)
         => peer == Local.PeerId ? Skills : remoteSkills.GetValueOrDefault(peer) ?? noSkills;
 
-    /// <summary>Returns the multiplier on the noise a remote player makes while moving.</summary>
+    /// <summary>Returns the multiplier on the noise a remote player makes while moving, from their stealth skill and what they carry and wear.</summary>
     public float NoiseSkillOf(PlayerActor player)
-        => SkillRules.Noise(SkillsOf(player.PeerId).Level(SkillKind.Stealth));
+    {
+        float skill = SkillRules.Noise(SkillsOf(player.PeerId).Level(SkillKind.Stealth));
+        return remoteBags.TryGetValue(player.PeerId, out InventoryData? bag) ? skill * GearRules.Noise(id => bag.Slots.Count(s => s?.Id == id)) * ClothingRules.NoiseFactor(bag.Worn) : skill;
+    }
+
+    /// <summary>Returns the weapon a remote player holds, from the bag their machine last sent; a client's weapons are not in the actor's own bag on the host.</summary>
+    private ItemStack? HeldBy(PlayerActor player)
+        => remoteBags.TryGetValue(player.PeerId, out InventoryData? bag) ? (bag.Held >= 0 && bag.Held < bag.Slots.Count ? bag.Slots[bag.Held] : null) : player.Bag.Equipped;
+
+    /// <summary>Returns the multiplier the ground under a player puts on the noise of their steps: soft ground hushes them and metal, gravel and water carry.</summary>
+    public float GroundNoise(PlayerActor player)
+    {
+        ZoneInfo zone = City.Zones[player.Zone];
+        return AccentPlan.StepLoudness(AccentPlan.Step(zone.Kind, zone.Access, zone.District, zone.IsRoom ? zone.RoomType : null, eventKind));
+    }
 
     /// <summary>Adds experience to a skill of the local player, announcing a new level.</summary>
     public void GrantXp(SkillKind kind, int amount)
@@ -175,7 +189,7 @@ public partial class GameWorld
         Craft(recipeId);
         if (ItemCatalogNinth.DishIds.Contains(recipe.Output))
         {
-            CountLiving("cooked");
+            NoteFeat(FeatShareRules.Cooked);
         }
 
         if (recipe.Station is { } station && (station == BaseProjects.Forge || station == BaseProjects.Loom))

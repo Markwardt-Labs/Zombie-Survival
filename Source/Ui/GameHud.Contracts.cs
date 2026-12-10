@@ -123,7 +123,7 @@ public partial class GameHud
         }
 
         rows.AddChild(head);
-        rows.AddChild(WrappedLabel(ContractText.Detail(job), 10, UiKit.Muted, 470));
+        rows.AddChild(WrappedLabel(KeyBindings.Fill(ContractText.Detail(job)), 10, UiKit.Muted, 470));
         HBoxContainer foot = new();
         foot.AddThemeConstantOverride("separation", 6);
         Label pay = UiKit.Label($"Pays {ContractText.RewardLine(job)}", 10, new Color(0.7f, 0.66f, 0.6f));

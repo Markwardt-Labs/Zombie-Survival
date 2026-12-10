@@ -24,7 +24,7 @@ internal static class NoteTextsLiving
         (NoteKind.Lore, "Evening walk record", "Walked the fence twice, counted the lamps, shut the gate. The quiet was thick. I have decided that quiet is not the same as safe."),
         (NoteKind.Lore, "Songbook with a dog ear", "Page forty has a note in the margin: sing it softly, they do not like the tune. The last verse is crossed out and written again in a steadier hand."),
         (NoteKind.Hint, "Raid warnings", "A long howl is crawlers, a deep horn is armor, a siren that climbs is runners from both ends, a rumble is something under the street and a scream is a caller. Listen, then act."),
-        (NoteKind.Hint, "Laying a bedroll", "Roll it out in a room, not on the open street. Nothing awake near, nothing awake in the next room. It heals a third of what you lost and it is where you wake up."),
+        (NoteKind.Hint, "Laying a bedroll", "Roll it out in a room, not on the open street. Nothing awake near, nothing awake in the next room. It gives back a third of your health and it is where you wake up."),
         (NoteKind.Hint, "Armor and gaps", "Riot plates stop most of a swing. Go for the knees, or lure them into a trap. A turret does more than three hands, and a fence does more than a turret."),
         (NoteKind.Hint, "Kill the caller", "A screamer calls two waves behind the first. If you drop it early, the rest never come. Hide behind a car, wait for the scream to end, then run it down."),
         (NoteKind.Hint, "Price sense", "Prices move a little every day and climb when everyone buys the same thing. Three of a kind is a small discount. A trader who knows you asks less, never more than a tenth."),

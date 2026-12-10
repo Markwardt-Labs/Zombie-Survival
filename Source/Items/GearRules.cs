@@ -41,9 +41,15 @@ public static class GearRules
     private static float Warmers(Func<string, int> have)
         => have("handwarmers") > 0 ? ItemCatalogNinth.WarmersCold : 1f;
 
-    /// <summary>Returns the share of gas, fire and poison damage a worn mask or suit stops: half with either, from the worn pieces.</summary>
-    public static float GasProtection(IEnumerable<string?> worn)
-        => worn.Any(id => id is "gasmask" or "hazmat") ? 0.5f : 0f;
+    /// <summary>The share of gas and poison a cloth over the face keeps out.</summary>
+    public static readonly float ClothGas = 0.2f;
+
+    /// <summary>Returns the share of gas, fire and poison damage the worn pieces stop: half with a mask or suit, and against gas alone a fifth with a bandana or balaclava.</summary>
+    public static float GasProtection(IEnumerable<string?> worn, bool gas = false)
+    {
+        List<string?> pieces = worn.ToList();
+        return pieces.Any(id => id is "gasmask" or "hazmat") ? 0.5f : gas && pieces.Any(id => id is "bandana" or "balaclava") ? ClothGas : 0f;
+    }
 
     /// <summary>Returns the multiplier on the health a food gives: hot food heals a fifth more with a cooking pot carried.</summary>
     public static float FoodHeal(string food, Func<string, int> have, bool shelf = false)

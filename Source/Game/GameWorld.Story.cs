@@ -571,13 +571,13 @@ public partial class GameWorld
         {
             if (hostile.Alive && hostile.Zone == zone && hostile.Position.DistanceTo(Local.Position) < 260f && Chance(0.12f))
             {
-                Speak(20_000_000 + hostile.Id, hostile, BarkSituation.Taunt, null, null);
+                Speak(20_000_000 + hostile.Id, hostile, BarkSituation.Taunt, null, null, City.Zones[zone].District);
             }
         }
 
         if (traderActor != null && traderActor.Visit.Zone == zone && traderActor.Position.DistanceTo(Local.Position) < 200f && Chance(0.35f))
         {
-            Speak(30_000_000, traderActor, BarkSituation.Greeting, null, null);
+            Speak(30_000_000, traderActor, BarkSituation.Greeting, null, null, City.Zones[zone].District);
         }
     }
 
@@ -640,7 +640,7 @@ public partial class GameWorld
 
         if (situation is { } chosen)
         {
-            Speak(member.Id, member, chosen, member.Trade, specialist);
+            Speak(member.Id, member, chosen, member.Trade, specialist, City.Zones[member.Zone].District);
         }
     }
 
@@ -661,7 +661,7 @@ public partial class GameWorld
         }
         else if (Chance(0.06f) && (Chance(0.5f) || !BarkStory(waiting)))
         {
-            Speak(encounter.Id, waiting, encounter.Specialist != null && Chance(0.5f) ? BarkSituation.Job : BarkSituation.Idle, encounter.Trade, encounter.Specialist);
+            Speak(encounter.Id, waiting, encounter.Specialist != null && Chance(0.5f) ? BarkSituation.Job : BarkSituation.Idle, encounter.Trade, encounter.Specialist, City.Zones[encounter.Zone].District);
         }
     }
 
@@ -743,7 +743,7 @@ public partial class GameWorld
     private static bool Chance(float probability)
         => GD.Randf() < probability;
 
-    private bool Speak(int speakerId, Node2D speaker, BarkSituation situation, SurvivorTrade? trade, Specialist? specialist)
+    private bool Speak(int speakerId, Node2D speaker, BarkSituation situation, SurvivorTrade? trade, Specialist? specialist, District? district = null)
     {
         if (!BarkPlan.MayShow(GameSettings.Current.Barks, bubbles.Count(b => GodotObject.IsInstanceValid(b) && !b.Done), playTime, barkReady.GetValueOrDefault(speakerId)))
         {
@@ -751,7 +751,13 @@ public partial class GameWorld
         }
 
         barkCount++;
-        if (BarkPlan.PickFresh(BarkPlan.Lines(situation, trade, specialist), (speakerId * 7919) + barkCount, recentBarks) is not { } text)
+        IReadOnlyList<string> lines = BarkPlan.Lines(situation, trade, specialist);
+        if (district is { } where)
+        {
+            lines = [.. lines, .. BarkPlan.Around(situation, where, CampfireRules.IsNight(lighting.Cycle.Hour), WorldEventPlan.Rains(eventKind))];
+        }
+
+        if (BarkPlan.PickFresh(lines, (speakerId * 7919) + barkCount, recentBarks) is not { } text)
         {
             return false;
         }

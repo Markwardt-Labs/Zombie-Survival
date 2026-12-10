@@ -129,7 +129,7 @@ internal static partial class DialogueModules
             .Choice("Go back to the base.", "orders.home", when: Req.BaseSet, effects: [Fx.Role(SurvivorRole.Idle)])
             .Choice("Never mind.", "hub");
         b.Node("orders.hold")
-            .Voice("I will hold here. Whistle if you need me.", "Holding. I will deal with whatever comes.", "Holding. Do not take too long. Please.", "Position held.", "I will mind the spot. Like a very armed houseplant.", "I will wait here. Be careful.")
+            .Voice("I will hold here. Come and get me if you need me.", "Holding. I will deal with whatever comes.", "Holding. Do not take too long. Please.", "Position held.", "I will mind the spot. Like a very armed houseplant.", "I will wait here. Be careful.")
             .Choice("Thank you.", "hub");
         b.Node("orders.follow")
             .Voice("Back on your heels, then. Lead on.", "Moving.", "Right. Right behind you. Right behind you.", "Falling in.", "Off we go. Do not outrun me.", "I am coming.")

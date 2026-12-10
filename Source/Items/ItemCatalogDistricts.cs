@@ -7,7 +7,7 @@ public static class ItemCatalogDistricts
     public static IReadOnlyList<ItemDef> All { get; } =
     [
         new() { Id = "ivbag", Name = "IV Bag", Kind = ItemKind.Medicine, MaxStack = 3, Description = "Restores 50 health.", Heal = 50 },
-        new() { Id = "antibiotics", Name = "Antibiotics", Kind = ItemKind.Medicine, MaxStack = 3, Description = "Restores 35 health and some stamina.", Heal = 35, Stamina = 40 },
+        new() { Id = "antibiotics", Name = "Antibiotics", Kind = ItemKind.Medicine, MaxStack = 3, Description = "Restores 35 health and some stamina and cures sickness.", Heal = 35, Stamina = 40 },
         new() { Id = "syringekit", Name = "Syringe Kit", Kind = ItemKind.Material, MaxStack = 4, Description = "Sterile needles and vials." },
         new() { Id = "labsample", Name = "Lab Sample", Kind = ItemKind.Material, MaxStack = 4, Description = "A sealed tube from a research freezer." },
         new() { Id = "scalpel", Name = "Scalpel", Kind = ItemKind.Weapon, Description = "Tiny, fast and very sharp.", Style = WeaponStyle.Knife, Damage = 16, Reach = 20, Cooldown = 0.22f, Knockback = 10, Durability = 45 },

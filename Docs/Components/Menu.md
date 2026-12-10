@@ -53,3 +53,5 @@ The main menu is usable at once: its backdrop (`MenuBackdrop`) paints the ground
 The `uiscale` scenario waits for each page switch (up to 3 s) instead of a fixed time, so a loaded machine does not fail it.
 
 At the compact layout the Notes page of the journal keeps its list and the note text short enough to both show inside the page (about four rows with no note chosen, a scrolling text pane once one is), so at 150 percent on 720p a long note can be read.
+
+Dying puts away the open panel and game menu and ends a conversation (`GameHud.CloseForDeath`); the pause menu stays.

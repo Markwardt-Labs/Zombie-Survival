@@ -28,22 +28,25 @@ internal static partial class DialogueModules
                 .Say(Req.All(Req.Met, Req.Trust(3)), extra.Friend, 2);
         }
 
+        PlaceChatter.Lines? more = PlaceChatter.Of(location.Key);
+        if (more != null)
+        {
+            start.Say(Req.All(Req.Met, Req.Night), more.NightHello, 2);
+        }
+
         start
             .Choice("What do you do here?", "svc")
             .Choice("Take the welcome gift", "welcome", when: welcome, effects: [Fx.Flag("welcome.{id}")])
             .Choice("Who are you?", "about")
             .Choice("Heard anything useful?", "rumor", when: rumors)
             .Choice("Goodbye.", "bye");
-        b.Node("hub")
-            .Say(location.Character.Tone switch
-            {
-                DialogueTone.Friendly => "Anything else, {player}?",
-                DialogueTone.Grim => "What else.",
-                DialogueTone.Jumpy => "Something else? Quickly.",
-                DialogueTone.Practical => "What next?",
-                DialogueTone.Funny => "Go on, I am not going anywhere. Literally.",
-                _ => "Is there something else you would like?",
-            })
+        NodeBuilder hub = b.Node("hub");
+        foreach (string line in HubLines(location.Character.Tone))
+        {
+            hub.Say(line);
+        }
+
+        hub
             .Choice("What do you do here?", "svc")
             .Choice("Tell me about yourself.", "about")
             .Choice("Just talking for a while.", "chat")
@@ -81,13 +84,24 @@ internal static partial class DialogueModules
         }
 
         past.Choice("Back", "hub");
-        b.Node("chat")
-            .Say(voice.Chat[0])
+        NodeBuilder chat = b.Node("chat").Say(voice.Chat[0]);
+        if (more != null)
+        {
+            chat.Say(more.Talk);
+        }
+
+        chat
             .Choice("Go on.", "chat.more")
             .Choice("Back", "hub");
-        b.Node("chat.more")
+        NodeBuilder chatMore = b.Node("chat.more")
             .Say(Req.Visits(2), voice.Chat[2], 2)
-            .Say(voice.Chat[1])
+            .Say(voice.Chat[1]);
+        if (more != null)
+        {
+            chatMore.Say(Req.Visits(2), more.More, 2).Say(more.More);
+        }
+
+        chatMore
             .Choice("I know what you mean.", "chat")
             .Choice("Back", "hub");
         b.Node("svc")
@@ -95,8 +109,13 @@ internal static partial class DialogueModules
             .Say(voice.Work);
         AddService(b, location, open);
         b.Node("svc").Choice("Never mind.", "hub");
-        b.Node("svc.done")
-            .Say(DoneLine(location.Character.Tone))
+        NodeBuilder done = b.Node("svc.done");
+        foreach (string line in DoneLines(location.Character.Tone))
+        {
+            done.Say(line);
+        }
+
+        done
             .Choice("Anything else at the counter?", "svc")
             .Choice("Back", "hub");
         AddRumors(b, 0, 0, 0, true);
@@ -124,15 +143,27 @@ internal static partial class DialogueModules
         return "I do not know you well enough. Bring me something for the pot, a little food or medicine, and we will see.";
     }
 
-    private static string DoneLine(DialogueTone tone)
+    // Heard after every deal and every question, so each tone has a few ways to put it.
+    private static string[] HubLines(DialogueTone tone)
         => tone switch
         {
-            DialogueTone.Friendly => "There you go. Anything else?",
-            DialogueTone.Grim => "Done. Next.",
-            DialogueTone.Jumpy => "Done, done. Anything else?",
-            DialogueTone.Practical => "Done. A fair deal is a good deal.",
-            DialogueTone.Funny => "Sold! I should write that down. I will not.",
-            _ => "There. Is there anything else?",
+            DialogueTone.Friendly => ["Anything else, {player}?", "What else can I do for you, {player}?", "I have a minute yet. Ask away."],
+            DialogueTone.Grim => ["What else.", "Still here? Speak.", "Say it."],
+            DialogueTone.Jumpy => ["Something else? Quickly.", "Yes? What? Go on.", "Is that all? Is it?"],
+            DialogueTone.Practical => ["What next?", "Anything more on the list?", "Go ahead."],
+            DialogueTone.Funny => ["Go on, I am not going anywhere. Literally.", "There is more? Lucky me.", "Next question wins a prize. There is no prize."],
+            _ => ["Is there something else you would like?", "Take your time.", "I am listening, {player}."],
+        };
+
+    private static string[] DoneLines(DialogueTone tone)
+        => tone switch
+        {
+            DialogueTone.Friendly => ["There you go. Anything else?", "All yours. Look after it.", "Done and glad to. What else?"],
+            DialogueTone.Grim => ["Done. Next.", "There. Do not waste it.", "It is done."],
+            DialogueTone.Jumpy => ["Done, done. Anything else?", "There! Put it away, quick.", "Finished. You saw nothing odd outside?"],
+            DialogueTone.Practical => ["Done. A fair deal is a good deal.", "That squares it.", "Sorted. What else needs doing?"],
+            DialogueTone.Funny => ["Sold! I should write that down. I will not.", "A pleasure doing business. Mostly mine.", "No refunds, no returns, no complaints department."],
+            _ => ["There. Is there anything else?", "There you are. Go carefully with it.", "I am glad I could help."],
         };
 
     /// <summary>Returns the lower case name of an item for a line.</summary>

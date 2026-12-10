@@ -10,11 +10,15 @@ namespace Markwardt.ZombieSurvival;
 /// <param name="Wall">Whether a wall stands close enough to lean on.</param>
 /// <param name="Seat">Whether a chair, stool, bench or sofa stands close behind the post to sit on, so a seated figure never sits on thin air.</param>
 /// <param name="Pace">Whether they may walk a short beat; waiting survivors and the crew of a base only take poses and stay on their post.</param>
-public readonly record struct NpcIdleContext(bool Indoors, bool Guard, bool Craft, bool Cook, bool Clerk, bool Bed = true, bool Wall = true, bool Pace = true, bool Seat = true);
+/// <param name="Habit">A pose their trade brings them back to far more often than the others, or <see cref="NpcIdlePose.None"/> for no habit.</param>
+public readonly record struct NpcIdleContext(bool Indoors, bool Guard, bool Craft, bool Cook, bool Clerk, bool Bed = true, bool Wall = true, bool Pace = true, bool Seat = true, NpcIdlePose Habit = NpcIdlePose.None);
 
 /// <summary>Picks the idle pose of a calm person from their key and the time, and says when they must drop it. Pure and the same for everyone who asks.</summary>
 public static class NpcIdleRules
 {
+    /// <summary>How many times over a habit stands in the choice of poses.</summary>
+    public static readonly int HabitWeight = 6;
+
     /// <summary>The farthest a pacing figure strays from its post, in pixels.</summary>
     public static readonly float PaceRange = 20f;
 
@@ -196,6 +200,14 @@ public static class NpcIdleRules
         {
             list.Add(NpcIdlePose.Write);
             list.Add(NpcIdlePose.Write);
+        }
+
+        if (context.Habit != NpcIdlePose.None)
+        {
+            for (int i = 0; i < HabitWeight; i++)
+            {
+                list.Add(context.Habit);
+            }
         }
 
         return list;

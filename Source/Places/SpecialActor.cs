@@ -42,7 +42,7 @@ public sealed partial class SpecialActor : Node2D, IPostedFigure
         link = new NpcLink(world, this, sprite, npcKey);
         WeaponStyle held = hand?.Hand.Weapon ?? WeaponStyle.None;
         bool guard = hand?.Hand.Pose == HandPose.Guard;
-        idle = new NpcIdle(world, sprite, look, npcKey, plan.Zone, Position, new NpcIdleContext(world.City.Zones[plan.Zone].IsRoom, guard, held is WeaponStyle.Crowbar or WeaponStyle.Pipe, held is WeaponStyle.FryingPan or WeaponStyle.Cleaver, hand is null || (held == WeaponStyle.None && !guard)));
+        idle = new NpcIdle(world, sprite, look, npcKey, plan.Zone, Position, new NpcIdleContext(world.City.Zones[plan.Zone].IsRoom, guard, held is WeaponStyle.Crowbar or WeaponStyle.Pipe, held is WeaponStyle.FryingPan or WeaponStyle.Cleaver, hand is null || (held == WeaponStyle.None && !guard), Habit: hand is null ? PlaceHabits.Of(plan.Location.Key) : NpcIdlePose.None));
         ZIndex = world.ActorLayer(plan.Zone, Position);
     }
 

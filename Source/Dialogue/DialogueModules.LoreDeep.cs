@@ -69,7 +69,7 @@ internal static partial class DialogueModules
         AddLoreNode(b, "lore.soup", "A bowl of chicken soup is the oldest medicine. It heals a little, cures a sour stomach and steadies the nerves for a minute and a half. Moonshine steadies them for two, but it is not always clean. Neither is a good idea in the middle of a fight, and both are a good idea before one.", [
             (Req.Trade(SurvivorTrade.Nurse), "Soup, tea, sleep. In that order. The rest is detail."),
             (Req.Hurt, "Sit down. Have the soup. The street will be there after.")]);
-        AddLoreNode(b, "lore.rain", "In the rain the dead notice you less and the fires die sooner. A campfire burns half again as fast, a molotov goes out sooner and the sound of a shot does not carry as far. Water is worth a third more in a heatwave and hot food a quarter more in a cold snap.", [
+        AddLoreNode(b, "lore.rain", "In the rain the dead notice you less and the fires die sooner. A campfire burns much faster, a molotov goes out sooner and the sound of a shot does not carry as far. Water is worth a third more in a heatwave and hot food a quarter more in a cold snap.", [
             (Req.Trade(SurvivorTrade.Farmer), "The beds love it. The rest of us, less so."),
             (Req.Night, "Rain at night is a blanket. A cold one.")]);
         AddLoreNode(b, "lore.cans", "A can with a swollen seam is a gamble. About a third of them make you sick, and a sick body heals half as much. Eat them when you are well, with ginger tea or iodine in the bag. If it hisses when you open it, bury it.", [

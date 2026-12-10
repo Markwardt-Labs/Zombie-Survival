@@ -91,6 +91,18 @@ public partial class GameHud
         PlayMenuSound("menu_open");
     }
 
+    /// <summary>Puts away the panel and the game menu when the player dies, so nothing can be taken from behind the death screen. The pause menu stays, since the player opened it to leave or save.</summary>
+    public void CloseForDeath()
+    {
+        if (openPanel != null)
+        {
+            UiKit.FadeOut(openPanel);
+            openPanel = null;
+        }
+
+        CloseMenu(false);
+    }
+
     private void ClosePanel()
     {
         CloseModal();

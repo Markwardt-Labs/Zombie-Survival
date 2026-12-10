@@ -31,7 +31,7 @@ internal static class NoteTextsTenth
         (NoteKind.Lore, "Lamp post sticker", "Property of the city, do not climb. Someone has added: it still hums at night, and the moths still come. I used to hate the sound. Now it keeps me company."),
         (NoteKind.Hint, "Hold your noise", "The dead go to a sound before they go to you. A kettle, a clock, a lid or a fire out in the city pulls them off. Use it when you can: walk the other way and take what they left."),
         (NoteKind.Hint, "Read the street", "Boxes at a door, a sign on a table, a bike with a basket: small finds sit in small places. A quick look takes a few seconds and often gives food, tape or a jar."),
-        (NoteKind.Hint, "Keep a cordial", "One bottle of cordial in the bag steadies the nerves for a minute. Save it for the moment your hands shake, not for a graze."),
+        (NoteKind.Hint, "Keep a cordial", "One bottle of cordial in the bag steadies the nerves for forty seconds. Save it for the moment your hands shake, not for a graze."),
         (NoteKind.Hint, "Sweets for the hill", "Jam and ginger snaps give a lot of breath and little health. Eat them before a climb or a run, not when you are bleeding."),
         (NoteKind.Hint, "Mark your way", "A stick of chalk costs nothing and a trader will take it. If you carry one, draw an arrow at every turn. It is the cheapest map there is."),
         (NoteKind.Hint, "Keep your back to the lamp", "A buzzing lamp or a barrel fire draws the dead from far off. Do not stand in the glow. Stand beside it, and leave before the first shape reaches the edge."),

@@ -152,7 +152,7 @@ public sealed class DogRoster
     public DogData ToData()
         => new()
         {
-            Members = members.Select(m => new DogSave { Id = m.Id, Breed = m.Breed.ToString(), Name = m.Name, Owner = m.Owner, AtBase = m.AtBase, FedLeft = m.FedLeft, Health = m.Health, Command = m.Command.ToString() }).ToList(),
+            Members = members.Select(m => new DogSave { Id = m.Id, Breed = m.Breed.ToString(), Name = m.Name, Owner = m.Owner, AtBase = m.AtBase, FedLeft = m.FedLeft, Health = m.Health, DownFor = m.DownFor, Command = m.Command.ToString() }).ToList(),
             Adopted = adopted.Order().ToList(),
         };
 
@@ -170,7 +170,7 @@ public sealed class DogRoster
             }
 
             DogBreed breed = Enum.TryParse(save.Breed, out DogBreed parsed) ? parsed : DogBreed.Mutt;
-            members.Add(new DogMember { Id = save.Id, Breed = breed, Name = save.Name, Owner = save.AtBase ? string.Empty : save.Owner, AtBase = save.AtBase, FedLeft = Math.Min(save.FedLeft, DogRules.KitchenMealSeconds), Health = Math.Clamp(save.Health, 1f, DogRules.MaxHealth), Command = save.AtBase ? DogCommand.Follow : DogCommandRules.Parse(save.Command) });
+            members.Add(new DogMember { Id = save.Id, Breed = breed, Name = save.Name, Owner = save.AtBase ? string.Empty : save.Owner, AtBase = save.AtBase, FedLeft = Math.Min(save.FedLeft, DogRules.KitchenMealSeconds), Health = Math.Clamp(save.Health, 1f, DogRules.MaxHealth), DownFor = save.DownFor >= 0f ? Math.Min(save.DownFor, DogRules.DownSeconds) : -1f, Command = save.AtBase ? DogCommand.Follow : DogCommandRules.Parse(save.Command) });
             adopted.Add(save.Id);
         }
     }

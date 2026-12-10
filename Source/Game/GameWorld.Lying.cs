@@ -17,6 +17,10 @@ public partial class GameWorld
             Pack = strays.Count == 0 ? string.Empty : EncodePack(strays.Select(p => p.Spot)),
             PackLeft = strays.Count == 0 ? 0f : (float)Math.Max(0d, strays.Max(p => p.Until) - PlayedSeconds),
             Horde = HordeUnderWay(),
+            Guards = GuardsToSave(),
+            Party = PartyToSave(),
+            Holding = HoldingToSave(),
+            CrewDown = CrewDownToSave(),
         };
     }
 
@@ -41,6 +45,9 @@ public partial class GameWorld
         LoadEventSites(data.Sites);
         nextSiteId = Math.Max(nextSiteId, data.NextSiteId);
         eventCaches.UnionWith(data.Caches);
+        LoadGuards(data.Guards);
+        LoadPartyState(data.Party, data.Holding);
+        LoadCrewDown(data.CrewDown);
         foreach (KeyValuePair<string, int> signal in data.Signals)
         {
             distressSignals[signal.Key] = signal.Value;

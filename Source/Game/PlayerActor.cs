@@ -155,7 +155,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         UpdateBeam();
     }
 
-    public float Noise => Dead || IsHiding ? 0 : sprite.Clip == AnimClip.Attack ? ModRules.AttackNoise(Bag.Equipped) : (sprinting ? 150 : moving ? 80 : 36) * (moving || sprinting ? world.Campaign.NoiseMultiplier * world.SkillNoise : 1f) * (crouched ? StealthRules.StepNoise(true, false) : 1f);
+    public float Noise => Dead || IsHiding ? 0 : sprite.Clip == AnimClip.Attack ? ModRules.AttackNoise(Bag.Equipped) : (sprinting ? 150 : moving ? 80 : 36) * (moving || sprinting ? world.Campaign.NoiseMultiplier * world.SkillNoise * world.GroundNoise(this) : 1f) * (crouched ? StealthRules.StepNoise(true, false) : 1f);
 
     public float Reach => (Bag.Equipped?.Def.Reach ?? Unarmed.Reach) + world.Campaign.ReachBonus;
 

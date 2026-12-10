@@ -55,6 +55,21 @@ public static class WorldMarkRules
         return leftFits ? left : rightFits ? right : Math.Clamp(left, 0, Math.Max(0, facadeWidth - markWidth));
     }
 
+    /// <summary>Returns where a piece fits past what already stands beside a door: on the preferred side at its gap, else on the other side at that side's gap, or null when neither has room.</summary>
+    public static int? Beyond(int doorLeft, int doorRight, int facadeWidth, int markWidth, bool preferRight, int preferredGap, int otherGap)
+    {
+        foreach ((bool right, int gap) in new[] { (preferRight, preferredGap), (!preferRight, otherGap) })
+        {
+            int at = right ? doorRight + gap : doorLeft - gap - markWidth;
+            if (right ? at + markWidth <= facadeWidth - 1 : at >= 1)
+            {
+                return at;
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Returns the look of a route post lantern: green for low risk, amber for medium and red for high.</summary>
     public static int PostLook(RouteRating rating)
         => rating switch

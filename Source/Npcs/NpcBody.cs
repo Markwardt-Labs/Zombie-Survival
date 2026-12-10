@@ -172,6 +172,19 @@ public sealed class NpcBody : NpcState, IZombieQuarry
         }
     }
 
+    /// <summary>Lays the person down as a save left them: knocked down, with some of the wait behind them.</summary>
+    public void LieDown(Vector2 position, float lain)
+    {
+        Position = position;
+        Health = 0f;
+        HealthFraction = 0f;
+        Down = true;
+        DownFor = Math.Clamp(lain, 0f, SurvivorDefenseRules.DownSeconds);
+        Engaged = true;
+        Clip = AnimClip.Die;
+        Serial++;
+    }
+
     /// <summary>Takes a blow on the host. Returns true when it killed the person.</summary>
     public bool Hurt(float damage, float directionX)
     {

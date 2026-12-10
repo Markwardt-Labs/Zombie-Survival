@@ -270,6 +270,11 @@ public partial class GameWorld
         ZombieActor brute = SpawnZombie(ContractPlan.HuntKind(job), target.Zone, point.Value);
         brute.MakeHunted(ZombieGroup);
         hunted[job.Id] = brute.Id;
+        if (job.Kind == ContractKind.SwarmBounty)
+        {
+            SpawnPack(brute, false);
+        }
+
         BroadcastSound("groan", target.Zone, point.Value);
         return false;
     }

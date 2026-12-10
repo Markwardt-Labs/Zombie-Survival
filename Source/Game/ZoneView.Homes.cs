@@ -82,6 +82,24 @@ public sealed partial class ZoneView
                 break;
         }
 
+        if (SocialArt.HasHomeGoods(location.Key))
+        {
+            Texture2D wares = SocialArt.Texture(SocialArt.HomeGoods(location.Key));
+            // The goods stand past what is already beside the door: on the side of the entrance piece when there is room, else past the rain barrel.
+            int entranceGap = entrance switch
+            {
+                "sandbags" => 6 + SocialArt.Texture(SocialArt.HomeBags(3 + (seed % 2))).GetWidth() + 2,
+                "planks" => 6 + SocialArt.Texture(SocialArt.HomeCrate()).GetWidth() + 2,
+                "cross" => 5,
+                _ => 6 + SocialArt.Texture(SocialArt.HomeBags(2)).GetWidth() + 2,
+            };
+            int barrelGap = 8 + barrel.GetWidth() + 2;
+            if (WorldMarkRules.Beyond(door.Position.X, door.End.X, facade.Width, wares.GetWidth(), other, entranceGap, barrelGap) is { } at)
+            {
+                front.AddPiece(wares, new Vector2(at, ground - wares.GetHeight()));
+            }
+        }
+
         if (gardens.Contains(location.Key) && windows.Count > 0)
         {
             FacadeOpening sill = windows[(peephole + 1 + windows.Count) % windows.Count];

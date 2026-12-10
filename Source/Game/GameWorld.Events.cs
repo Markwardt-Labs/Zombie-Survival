@@ -138,6 +138,7 @@ public partial class GameWorld
             TickCarAlarm(dt);
             TickBeacon(dt);
             HostEventTick(dt);
+            TickGuards(dt);
         }
     }
 
@@ -258,6 +259,10 @@ public partial class GameWorld
         }
 
         District district = City.Zones[street].District;
+        int firstZombie = nextZombieId;
+        int firstHostile = nextHostileId;
+        int firstSite = nextSiteId;
+        HashSet<string> cachesBefore = [.. eventCaches];
         WorldEventKind kind = forced != WorldEventKind.None ? forced : WorldEventPlan.Pick(WithVisitors(WorldEventPlan.Weights(ZombieGroup, district, lighting.Cycle.Daylight < 0.2f, district is District.Suburbs or District.Industrial)), spawnRandom.Float());
         bool began = kind switch
         {
@@ -289,6 +294,8 @@ public partial class GameWorld
             eventCooldown = 45f;
             return false;
         }
+
+        TagGuards(firstZombie, firstHostile, firstSite, cachesBefore);
 
         if (kind is WorldEventKind.SmokePall or WorldEventKind.Windstorm or WorldEventKind.BellsToll or WorldEventKind.WallCollapse or WorldEventKind.GeneratorHum or WorldEventKind.CarrionCrows)
         {
@@ -331,9 +338,10 @@ public partial class GameWorld
                 BroadcastSound("wind", street, around);
             }
 
-            if (Local != null && ClothingRules.Suits(kind, Local.Bag.Worn, Local.Bag.CountOf))
+            dressedCounted = Local != null && ClothingRules.Suits(kind, Local.Bag.Worn, Local.Bag.CountOf);
+            if (dressedCounted)
             {
-                CountLiving("dressed");
+                CountLiving(FeatShareRules.Dressed);
             }
 
             eventKind = kind;
@@ -681,8 +689,13 @@ public partial class GameWorld
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void RpcWorldEvent(int kind, float left)
     {
+        bool began = eventKind != (WorldEventKind)kind;
         eventKind = (WorldEventKind)kind;
         eventLeft = left;
+        if (began && left > 0f && WorldEventPlan.IsTimed(eventKind) && Local != null && ClothingRules.Suits(eventKind, Local.Bag.Worn, Local.Bag.CountOf))
+        {
+            NoteFeat(FeatShareRules.Dressed);
+        }
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

@@ -187,18 +187,30 @@ public partial class AutoPilot
         GD.Print($"homes shots: {chosen.Count} places, worst frame {worst:F0} ms");
     }
 
-    // The share of the goods' pixels that change the picture when they are taken away, so anything drawn in front of them lowers it.
+    // The share of the goods' pixels that change the picture when they are taken away. The goods are painted one loud colour for it, so only what is drawn in front of them lowers the share, not a wall of their own colour behind them.
     private async Task<float> GoodsShown(Sprite2D goods)
     {
+        Texture2D painted = goods.Texture;
+        Image art = painted.GetImage();
+        Image loud = Image.CreateEmpty(art.GetWidth(), art.GetHeight(), false, Image.Format.Rgba8);
+        for (int y = 0; y < art.GetHeight(); y++)
+        {
+            for (int x = 0; x < art.GetWidth(); x++)
+            {
+                loud.SetPixel(x, y, art.GetPixel(x, y).A < 0.9f ? Colors.Transparent : Colors.Magenta);
+            }
+        }
+
+        goods.Texture = ImageTexture.CreateFromImage(loud);
         await Frames(2);
         Image with = GetViewport().GetTexture().GetImage();
         goods.Visible = false;
         await Frames(2);
         Image without = GetViewport().GetTexture().GetImage();
         goods.Visible = true;
+        goods.Texture = painted;
         Transform2D place = goods.GetGlobalTransformWithCanvas();
         float scale = with.GetWidth() / GetViewport().GetVisibleRect().Size.X;
-        Image art = goods.Texture.GetImage();
         int solid = 0;
         int seen = 0;
         for (int y = 0; y < art.GetHeight(); y++)

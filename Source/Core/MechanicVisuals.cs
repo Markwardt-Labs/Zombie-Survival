@@ -428,7 +428,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "world.dog.sniff", "Dog finds a stash", "The dog sits and wags with a yellow mark", 'A', "DogSniff,DogActor"));
         list.Add(Vis(a, "world.snares", "Snares", "A set snare and a caught snare texture", 'B', "SnareNode,ForageArt"));
         list.Add(Vis(a, "world.forage.nodes", "Forage sites", "Ponds, bushes, herb patches and rain barrels as props", 'B', "ForageNode,ForageArt"));
-        list.Add(Vis(a, "world.contracts.markers", "Contract markers", "A survey flag, a dropped bag or a sandbag nest at the job site", 'B', "ContractMarkers,ContractArt"));
+        list.Add(Vis(a, "world.contracts.markers", "Contract markers", "Each kind of job has its own thing at its site (a flag, a spyglass, a beat post, a canvass board, a pot, a stool, candles, a crate seat, a dug slab, a roped tarp, pantry jars, a dropped bag or a sandbag nest); a long watch shows its progress and the thing steps aside from a tree that would hide it", 'B', "ContractMarkers,ContractArt,ContractSiteArt"));
         list.Add(Vis(a, "world.contracts.board", "Contract board", "A board prop at the base and some safehouses with a paper slip hanging from a peg for each job still open, so a taken job leaves a bare peg", 'B', "ContractBoardView,ContractArt"));
         list.Add(Vis(a, "world.source.landmark", "Landmark source buildings", "Landmark facades for the power plant, radio tower, hospital, armory and others", 'B', "FacadePainter"));
         list.Add(Vis(a, "world.compass", "Compass", "A needle at the top right toward the tracked location", 'A', "CompassView"));
@@ -459,6 +459,7 @@ public static class MechanicVisuals
     {
         VisualArea a = VisualArea.Weather;
         list.Add(Vis(a, "weather.daynight", "Time of day", "Sky phases, sun and moon, ambient tint and dark interiors at night; every night hour has its own mood (a purple blue dusk glow along the horizon until about 21, deep blue black at midnight, a grey blue glow before dawn) and a bright moon makes the night a little brighter and bluer while a new moon is darker", 'A', "LightRig,DayCycle,SkyView"));
+        list.Add(Vis(a, "weather.sky.passing", "Things that cross the sky", "Geese, a helicopter with its searchlight, a patched balloon, a loose kite, a jet trail, bats, shooting stars, a survivor rocket and paper lanterns pass behind the rooftops by day and hour, each with its own sound and the same for every player in a street", 'A', "SkyHappenings,SkyHappeningArt,SkyHappeningView,SkyView"));
         list.Add(Vis(a, "weather.moon", "Moon phase", "A moon sprite in the night sky walks through new, crescent, half, gibbous and full over a 30 day month by the day number, then back", 'B', "GroundSky,SkyView,LightRig"));
         list.Add(Vis(a, "weather.sound", "Weather sounds", "Each weather has its own wind and rain loop shaping and its own accent sounds (cicadas, hail on tin, creaking ice, blowing dust, a foghorn), and steps crunch in snow and splash on wet ground", 'A', "AccentPlan,AmbiencePlan,SoundBank"));
         list.Add(Vis(a, "combat.bloodstain", "Blood droplets and stains", "Blood from a hit falls as physical droplets and lies as small flat stains under the figures that dry brown, fade after about 50 seconds and are capped at 36 bursts", 'A', "BurstEffect,BloodStainRules"));

@@ -129,6 +129,23 @@ public sealed class FigureSheet
         return set;
     }
 
+    /// <summary>Paints the frames of a swing beyond the plain blow, or the two of a held out hand for <see cref="FigureSwing.None"/>, with where the near hand is from the feet in each. It can run on a worker thread.</summary>
+    public static (Image[] Frames, Vector2[] Hands, bool[] Turned, int HitFrame) PaintSwing(FigureLook look, FigureWeapon weapon, WeaponLook? weaponLook, FigureSwing swing)
+    {
+        FigureRenderer renderer = new(look with { Kind = FigureKind.Survivor }, weapon, weaponLook);
+        (FigurePose[] poses, bool[] turned, bool[] arc, int hit) = swing == FigureSwing.None ? (FigureAnimator.HandOut(), [false, false], [false, false], 0) : FigureAnimator.Swing(swing, weapon);
+        Image[] frames = new Image[poses.Length];
+        Vector2[] hands = new Vector2[poses.Length];
+        for (int i = 0; i < poses.Length; i++)
+        {
+            WorkerPool.Art.Check();
+            frames[i] = Settled(renderer, poses[i], arc[i] && i > 0 ? poses[i - 1] : null, false).ToImage();
+            hands[i] = renderer.Layout(poses[i]).HandN - new Vector2(32f, 61f);
+        }
+
+        return (frames, hands, turned, hit);
+    }
+
     /// <summary>The frames of a sheet as images, before they are uploaded as textures.</summary>
     public sealed class Painted(Image[] idle, Image[] walk, Image[] attack, Image[] hurt, Image[] die, Image[] sprint, Image[] search)
     {

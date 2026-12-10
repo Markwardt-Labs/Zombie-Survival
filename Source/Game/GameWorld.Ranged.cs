@@ -125,7 +125,7 @@ public partial class GameWorld
     /// <summary>Called when the trigger is pulled on an empty weapon: a click, and a reload at once when the bag holds ammunition.</summary>
     public void OnDryFire(PlayerActor player, RangedSpec spec)
     {
-        PlaySound("dryfire", player.Position, player.Zone, 0.8f);
+        PlayOwn("dryfire", 0.8f);
         if (player.Bag.CountOf(spec.Ammo) > 0)
         {
             StartReload();
@@ -148,7 +148,7 @@ public partial class GameWorld
         bool facingRight = player.FacingRight;
         if (player.Bag.Wear(1))
         {
-            PlaySound("break", player.Position, player.Zone);
+            PlayOwn("break");
         }
 
         Vector2 muzzle = MuzzleOf(player.Position, facingRight, held.Def.Style, held.Def.Id);

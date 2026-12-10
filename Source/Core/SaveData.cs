@@ -87,6 +87,9 @@ public sealed record SaveData
     /// <summary>Gets the traps, campfires, event sites and strays lying in the world.</summary>
     public LyingData Lying { get; init; } = new();
 
+    /// <summary>Gets what the base has gathered up to show: rain in its barrels, the recent fill of the stash and today's occasion. Saves without it load with none.</summary>
+    public DressingData Dressing { get; init; } = new();
+
     public Dictionary<string, PlayerSave> Players { get; init; } = [];
 }
 

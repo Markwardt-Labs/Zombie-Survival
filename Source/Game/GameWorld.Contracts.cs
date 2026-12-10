@@ -78,6 +78,7 @@ public partial class GameWorld
             count = job.Count;
             Local.Bag.Remove(item, count);
             BagChanged();
+            Local.HandOver(item);
         }
 
         SendContractAction(action, id, item, count);
@@ -483,7 +484,7 @@ public partial class GameWorld
             if (spot.Zone == zone.Id && Math.Abs(position.X - spot.X) <= 50f && Math.Abs(position.Y - (spot.Y + 9f)) <= 24f)
             {
                 int id = job.Id;
-                return new Interaction { Prompt = "E  Hold to pick up the satchel", Primary = () => BeginHold(() => SendContractAction("recover", id, string.Empty, 0), 2f, CrewTool.Hand), Icon = ActionIcon.Take, Anchor = new ActionAnchor(new Vector2(spot.X, spot.Y), 24f) };
+                return new Interaction { Prompt = ContractMarkers.RecoverPrompt(job.Kind), Primary = () => BeginHold(() => SendContractAction("recover", id, string.Empty, 0), 2f, CrewTool.Hand), Icon = ActionIcon.Take, Anchor = new ActionAnchor(ContractSitePoint(zone, spot), 24f) };
             }
         }
 
@@ -530,6 +531,8 @@ public partial class GameWorld
                         {
                             Local.Bag.Remove(item, count);
                             BagChanged();
+                            Local.FaceRight(DeliverySpot(zone).Point.X >= Local.Position.X);
+                            Local.HandOver(item);
                             SendContractAction("deliver", id, item, count);
                         }
                     },
@@ -608,7 +611,9 @@ public partial class GameWorld
         contractNodes.Clear();
         foreach ((Contract job, ContractSpot spot) in wanted)
         {
-            Node2D holder = new() { Position = spot.Point, Name = $"Contract{job.Id}" };
+            // A wreck stands exactly where its collider does.
+            float shift = job.Mechanic == ContractKind.Salvage ? 0f : ContractMarkers.ClearShift(spot.Point, StandingProps(zone));
+            Node2D holder = new() { Position = spot.Point + new Vector2(shift, 0f), Name = $"Contract{job.Id}" };
             ContractMarkState markState = ContractMarkers.StateOf(job.Ready, job.Left, job.Total);
             if (markState == ContractMarkState.Late)
             {
@@ -620,26 +625,12 @@ public partial class GameWorld
                 Texture2D done = CueArt.Texture("done");
                 holder.AddChild(new Sprite2D { Texture = done, Centered = false, Position = new Vector2(-(done.GetWidth() / 2), -done.GetHeight()), TextureFilter = CanvasItem.TextureFilterEnum.Nearest });
             }
-            else if (ContractMarkers.PropFor(job.Mechanic) is { } markerProp)
-            {
-                holder.AddChild(new Sprite2D { Texture = ArtLibrary.Shadow(60), Position = new Vector2(0, -2), ZIndex = -1, Modulate = new Color(1, 1, 1, 0.8f) });
-                Texture2D marker = ArtLibrary.StreetProp(markerProp, job.Seed);
-                holder.AddChild(new Sprite2D { Texture = marker, Centered = false, Position = new Vector2(-(marker.GetWidth() / 2), -marker.GetHeight()) });
-            }
-            else if (job.Mechanic is ContractKind.Survey)
-            {
-                Texture2D flag = ContractArt.SurveyFlag().ToTexture();
-                holder.AddChild(new Sprite2D { Texture = flag, Centered = false, Position = new Vector2(-(flag.GetWidth() / 2), -flag.GetHeight()) });
-            }
             else
             {
-                string prop = WreckProp(job.District, job.Seed);
-                holder.AddChild(new Sprite2D { Texture = ArtLibrary.Shadow(70), Position = new Vector2(0, -2), ZIndex = -1, Modulate = new Color(1, 1, 1, 0.8f) });
-                Texture2D wreck = ArtLibrary.StreetProp(prop, job.Seed);
-                holder.AddChild(new Sprite2D { Texture = wreck, Centered = false, Position = new Vector2(-(wreck.GetWidth() / 2), -wreck.GetHeight()), });
+                AddSite(holder, job);
             }
 
-            if (WatchPileOf(job) is int pile and > 0 && markState != ContractMarkState.Done)
+            if (job.Kind == ContractKind.Hold && WatchPileOf(job) is int pile and > 0 && markState != ContractMarkState.Done)
             {
                 Texture2D bags = AmountArt.Sandbags(pile);
                 holder.AddChild(new Sprite2D { Texture = bags, Name = "Sandbags", Centered = false, Position = new Vector2(34f, 2f - bags.GetHeight()), TextureFilter = CanvasItem.TextureFilterEnum.Nearest });
@@ -649,6 +640,36 @@ public partial class GameWorld
             contractNodes.Add(holder);
         }
     }
+
+    // The thing that stands at the site: a street prop for a bag, a nest and a wreck, and the job's own picture for the rest.
+    private void AddSite(Node2D holder, Contract job)
+    {
+        ContractSiteLook look = ContractMarkers.LookOf(job.Kind);
+        string? prop = look == ContractSiteLook.Wreck ? WreckProp(job.District, job.Seed) : ContractMarkers.PropFor(job.Kind);
+        if (prop != null)
+        {
+            holder.AddChild(new Sprite2D { Texture = ArtLibrary.Shadow(look == ContractSiteLook.Wreck ? 70 : 60), Position = new Vector2(0, -2), ZIndex = -1, Modulate = new Color(1, 1, 1, 0.8f) });
+            Texture2D picture = ArtLibrary.StreetProp(prop, job.Seed);
+            holder.AddChild(new Sprite2D { Texture = picture, Centered = false, Position = new Vector2(-(picture.GetWidth() / 2), -picture.GetHeight()) });
+            return;
+        }
+
+        PixelCanvas canvas = ContractSiteArt.Paint(look, WatchPileOf(job));
+        Texture2D texture = canvas.ToTexture();
+        holder.AddChild(new Sprite2D { Texture = ArtLibrary.Shadow(texture.GetWidth() + 8), Position = new Vector2(0, -2), ZIndex = -1, Modulate = new Color(1, 1, 1, 0.7f) });
+        holder.AddChild(new Sprite2D { Texture = texture, Name = $"Site{look}", Centered = false, Position = new Vector2(-(texture.GetWidth() / 2), -texture.GetHeight()), TextureFilter = CanvasItem.TextureFilterEnum.Nearest });
+        if (ContractSiteArt.LightOf(look) is { } light)
+        {
+            holder.AddChild(new PointLight2D { Texture = LightTextures.Radial, TextureScale = light.Radius / 64f, Color = new Color(1f, 0.74f, 0.36f), Energy = 1f, Position = new Vector2(light.At.X - (texture.GetWidth() / 2), light.At.Y - texture.GetHeight()) });
+        }
+    }
+
+    // Where the picture of a site stands, which the action marker points at.
+    private static Vector2 ContractSitePoint(ZoneInfo zone, ContractSpot spot)
+        => spot.Point + new Vector2(ContractMarkers.ClearShift(spot.Point, StandingProps(zone)), 0f);
+
+    private static IReadOnlyList<(float Width, float Height, Vector2 Foot)> StandingProps(ZoneInfo zone)
+        => [.. zone.StreetProps.Select(p => (Def: StreetPropCatalog.Get(p.Id), p.Position)).Select(p => ((float)p.Def.Width, (float)p.Def.Height, p.Position))];
 
     private static int WatchPileOf(Contract job)
         => job.Mechanic == ContractKind.Hold ? AmountShowRules.WatchPile(job.Progress, job.Goal) : 0;

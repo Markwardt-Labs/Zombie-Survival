@@ -32,6 +32,10 @@ public enum StallTrend : sbyte
 /// <summary>The pure rules of the small signs of people and days in the world: which cue a hiding place gives, how far a survivor speaks up about a request, the armband of a role, the dressing of a trader stall, the marks the days leave on building fronts and how a contract site is marked. Everything is cosmetic and seeded, so every machine draws the same.</summary>
 public static class SocialVisualRules
 {
+    /// <summary>Returns the faction ranks a machine draws: the host counts its own, a client takes the ones the host sent, since the deals and inspections they come from are counted on the host only.</summary>
+    public static (int Traders, int Wardens, int Ashen) Ranks(bool host, (int Traders, int Wardens, int Ashen) own, WorldStatus sent)
+        => host ? own : (sent.Traders, sent.Wardens, sent.Ashen);
+
     /// <summary>The distance in pixels within which a survivor speaks up about a request, so nobody is nagged from across the base.</summary>
     public static readonly float BubbleRange = 200f;
 

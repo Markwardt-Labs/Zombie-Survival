@@ -65,6 +65,14 @@ public static class CorpseRules
     /// <summary>The seconds after which what spread under a body has dried.</summary>
     public static readonly float DrySeconds = 60f;
 
+    /// <summary>Returns how long a body has lain as one of four steps, for a machine that first sees it later: fresh, the pool spread, the flies come, the pool dried.</summary>
+    public static int AgeStep(float seconds)
+        => seconds < 5f ? 0 : seconds < FlySeconds ? 1 : seconds < DrySeconds ? 2 : 3;
+
+    /// <summary>Returns the seconds a body of an age step has lain at least.</summary>
+    public static float AgeOfStep(int step)
+        => step switch { <= 0 => 0f, 1 => 5f, 2 => FlySeconds, _ => DrySeconds };
+
     /// <summary>The number of different shapes of a pool.</summary>
     public static readonly int PoolShapes = 4;
 

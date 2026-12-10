@@ -89,13 +89,15 @@ public sealed partial class SkylineRank : Node2D
         }
     }
 
-    /// <summary>Sets how strongly the windows are lit, from 0 by day to 1 at night, and undoes the tint of the parent so they keep their own colours.</summary>
-    public void SetNight(float weight, Color tint)
+    /// <summary>Sets how strongly the windows are lit, from 0 by day to 1 at night, and how much the near rank is dimmed, and undoes both tints for the windows so they keep their own colours.</summary>
+    public void SetNight(float weight, Color tint, float near)
     {
+        float dim = rank == 0 ? near : 1f;
+        Modulate = new Color(dim, dim, dim);
         if (lights != null)
         {
             lights.Visible = weight > 0.02f;
-            lights.Modulate = new Color(1f / Math.Max(0.05f, tint.R), 1f / Math.Max(0.05f, tint.G), 1f / Math.Max(0.05f, tint.B), weight);
+            lights.Modulate = new Color(1f / Math.Max(0.05f, tint.R * dim), 1f / Math.Max(0.05f, tint.G * dim), 1f / Math.Max(0.05f, tint.B * dim), weight);
         }
     }
 

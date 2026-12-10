@@ -101,6 +101,8 @@ public partial class GameWorld
         if (asked.Count > 0)
         {
             BagChanged();
+            Local.FaceRight(encounter.Position.X >= Local.Position.X);
+            Local.HandOver(asked[0].Item);
         }
 
         if (IsHost)

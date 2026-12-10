@@ -19,6 +19,11 @@ public sealed partial class ActorSprite : Node2D
 
     private float poseRate = 3f;
 
+    private GestureFrames? gesture;
+
+    // Whether the picture now shown is one painted apart from the sheet, on a whole frame.
+    private bool wholeFrame;
+
     private bool hitReported;
 
     private readonly List<Sprite2D> wounds = [];
@@ -202,6 +207,16 @@ public sealed partial class ActorSprite : Node2D
         Show(Clip, time);
     }
 
+    /// <summary>Gets whether the attack clip now playing shows frames of its own instead of the sheet's.</summary>
+    public bool Gesturing => gesture != null;
+
+    /// <summary>Shows the frames of a gesture for the attack clip now playing; the next clip ends it by itself.</summary>
+    public void SetGesture(GestureFrames? value)
+    {
+        gesture = Clip == AnimClip.Attack ? value : null;
+        Show(Clip, time);
+    }
+
     /// <summary>Starts a clip; asking for the one already playing does nothing unless restarting.</summary>
     public void Play(AnimClip clip, bool restart = false)
     {
@@ -214,6 +229,8 @@ public sealed partial class ActorSprite : Node2D
         {
             return;
         }
+
+        gesture = null;
 
         // A figure already propped up gets to its feet from there instead of dropping flat first.
         float start = clip == AnimClip.Rise && Clip == AnimClip.Die ? Propped / 7f : 0f;
@@ -261,6 +278,8 @@ public sealed partial class ActorSprite : Node2D
 
         Texture2D[] list;
         int frame;
+        bool turned = false;
+        wholeFrame = false;
         switch (clip)
         {
             case AnimClip.Walk:
@@ -276,7 +295,7 @@ public sealed partial class ActorSprite : Node2D
                 frame = (int)((at + Phase) * 6.5f) % list.Length;
                 break;
             case AnimClip.Attack:
-                list = frames.Attack;
+                list = gesture?.Frames ?? frames.Attack;
                 float progress = Math.Clamp(at / Math.Max(0.05f, AttackDuration), 0f, 0.999f);
                 frame = (int)(progress * list.Length);
                 if (at >= AttackDuration)
@@ -284,7 +303,13 @@ public sealed partial class ActorSprite : Node2D
                     Finished = true;
                 }
 
-                if (!hitReported && frame >= frames.HitFrame)
+                if (gesture != null)
+                {
+                    wholeFrame = true;
+                    turned = gesture.Turned[frame];
+                }
+
+                if (!hitReported && frame >= (gesture?.HitFrame ?? frames.HitFrame))
                 {
                     hitReported = true;
                     Hit?.Invoke();
@@ -313,6 +338,7 @@ public sealed partial class ActorSprite : Node2D
                 break;
             default:
                 list = poseFrames ?? frames.Idle;
+                wholeFrame = poseFrames != null;
                 frame = (int)((at + Phase) * (poseFrames != null ? poseRate : 3.5f)) % list.Length;
                 break;
         }
@@ -327,15 +353,16 @@ public sealed partial class ActorSprite : Node2D
         }
 
         body.SelfModulate = (NightLift ? FigureLift.At(GlobalPosition + new Vector2(0f, -20f)) : Colors.White) * Tint;
-        body.FlipH = !FacingRight;
+        bool right = FacingRight != turned;
+        body.FlipH = !right;
         Vector2 stand = FeetOfShown();
-        float feetX = FacingRight ? stand.X : list[frame].GetWidth() - stand.X;
+        float feetX = right ? stand.X : list[frame].GetWidth() - stand.X;
         body.Position = new Vector2(-feetX, -stand.Y - (clip == AnimClip.Die && Finished ? heave : 0));
     }
 
-    // The calm idle poses are painted apart from the sheet, on whole frames, while the sheet's textures are cut to size.
+    // The calm idle poses and the gestures are painted apart from the sheet, on whole frames, while the sheet's textures are cut to size.
     private Vector2 FeetOfShown()
-        => poseFrames != null && Array.IndexOf(poseFrames, body.Texture) >= 0 ? FigureSheet.Feet : frames?.Feet ?? Vector2.Zero;
+        => wholeFrame ? FigureSheet.Feet : frames?.Feet ?? Vector2.Zero;
 
     private void LayoutWounds()
     {

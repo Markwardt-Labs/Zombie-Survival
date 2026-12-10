@@ -9,6 +9,12 @@ public sealed partial class SkyView : Node2D
 
     private readonly SkyBirds birds;
 
+    private readonly SkyHappeningView passing = new();
+
+    private float daylightNow = 1f;
+
+    private float fairNow = 1f;
+
     private readonly Sprite2D bolt = new() { Centered = false, Visible = false, ZIndex = 1 };
 
     private readonly Sprite2D rainbow = new() { Centered = false, Visible = false };
@@ -49,6 +55,7 @@ public sealed partial class SkyView : Node2D
         AddChild(bolt);
         birds = new SkyBirds(district);
         AddChild(birds);
+        AddChild(passing);
         ArtLibrary.PrepareSkies(district);
     }
 
@@ -72,6 +79,8 @@ public sealed partial class SkyView : Node2D
         float daylight = (SkyDetail.BirdLight(a) * (1f - t)) + (SkyDetail.BirdLight(b) * t);
         float fair = Math.Clamp((((weather.R + weather.G + weather.B) / 3f) - 0.55f) / 0.35f, 0f, 1f);
         birds.Apply(daylight, fair);
+        daylightNow = cycle.Daylight;
+        fairNow = fair;
         Color glow = DayCycle.HorizonGlowAt(cycle.Hour);
         horizonGlow.Visible = glow.A > 0.01f;
         if (horizonGlow.Visible)
@@ -83,6 +92,13 @@ public sealed partial class SkyView : Node2D
 
         Modulate = new Color(weather.R / Math.Max(0.05f, ambient.R), weather.G / Math.Max(0.05f, ambient.G), weather.B / Math.Max(0.05f, ambient.B));
     }
+
+    /// <summary>Gets what is passing through this sky, or null when it is empty.</summary>
+    public SkyHappeningKind? Passing => passing.Shown;
+
+    /// <summary>Shows what is in the sky of the district at a day and an hour (<see cref="SkyHappenings"/>), in the light and weather of the last <see cref="Apply"/>.</summary>
+    public void ApplyHappening(int worldSeed, int day, float hour)
+        => passing.Show(Visible ? SkyHappenings.At(worldSeed, day, hour, district) : null, daylightNow, fairNow);
 
     /// <summary>Shows the lightning bolt for the strength of the flash and the rainbow after rain. Both stay fixed on the screen like the sun. The bolt is one steady picture for the length of the flash (which comes at most every few seconds), and with reduced flashing it is drawn at a quarter of its strength.</summary>
     public void ApplyEffects(float flash, int variant, float place, float rainbowStrength, bool reduce)
@@ -152,6 +168,7 @@ public sealed partial class SkyView : Node2D
         }
 
         birds.Follow(cameraX);
+        passing.Follow(cameraX);
     }
 
     // A one pixel wide ramp that is clear at the top and brightest low over the rooftops, stretched over the sky; no rows are banded because the ramp is smooth.

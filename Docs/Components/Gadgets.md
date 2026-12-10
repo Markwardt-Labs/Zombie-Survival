@@ -5,6 +5,7 @@
 Pressing the slot key of a gadget uses it (`GameWorld.UseGadget`, rules in `GadgetRules`). All lures run on the host and the effects are broadcast.
 
 - Whistle: shrill blast that draws every awake wandering non-elite zombie within 700 px of the zone to the blower's spot (`ZombieActor.Lure`: walk there, wait a moment, wander again). Zombies that are chasing keep chasing. 2.5 second cooldown, not used up.
+- Thrown gadgets leave the hand with the same overhand throw as thrown weapons and take effect when they come down (`ThrowRules.ReleaseSeconds` plus the flight).
 - Firecracker: thrown 160 px ahead (an arc, backing off from walls). On landing the bang draws wanderers within 500 px to the bang, not to the player.
 - Flare: thrown the same way, burns 25 seconds as a bright red light (`FlareLight`) in streets, rooms and tunnels. Zombies within 160 px lose track of players (`GameWorld.Floodlit` also counts flare glare, so their detection range shrinks and chasers are dropped); stalkers, awake or lying in wait, within 480 px are drawn to the light instead. At most 12 burn at once.
 - Molotov: thrown like a flare, it burns 7 s on the ground in a 46 px patch (`GroundPatch`, `PatchVisual`, `GameWorld.Patches.cs`), 7 damage to each zombie in it every half second, and draws wanderers.

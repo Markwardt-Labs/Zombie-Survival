@@ -94,6 +94,28 @@ public class GangAndGardenTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void MostGardenBedsAreOnRoofsNumberedAfterEveryStreetSiteAndClearOfTheWayDown()
+    {
+        foreach (int seed in seeds)
+        {
+            CityMap city = TestCities.Get(seed);
+            List<ForageSite> sites = ForagePlan.Plan(city, seed);
+            List<ForageSite> roofs = [.. sites.Where(s => city.Zones[s.Zone].IsRoof)];
+            roofs.Count.ShouldBeGreaterThan(12, $"seed {seed}");
+            roofs.Select(s => s.Zone).Distinct().Count().ShouldBe(roofs.Count, "one bed to a roof");
+            roofs.Min(s => s.Id).ShouldBeGreaterThan(sites.Where(s => !city.Zones[s.Zone].IsRoof).Max(s => s.Id));
+            foreach (ForageSite site in roofs)
+            {
+                ZoneInfo roof = city.Zones[site.Zone];
+                gardens.ShouldContain(site.Plant);
+                city.Buildings[roof.BuildingId].IsManor.ShouldBeFalse();
+                roof.CanStand(site.Position + new Vector2(0f, 16f)).ShouldBeTrue($"seed {seed} site {site.Id}");
+                roof.Gates.ShouldAllBe(g => roof.Arrival(g).DistanceTo(site.Position) >= 90f);
+            }
+        }
+    }
+
+    [Test]
     public void GardenCropsShowRipeBareAndSproutingAndGiveTheirOwnFood()
     {
         foreach (PlantKind plant in gardens)

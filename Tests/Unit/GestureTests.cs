@@ -64,6 +64,50 @@ public class GestureTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void TheMeleePerksGiveSwingsOfTheirOwnThatOtherPeersSee()
+    {
+        SwingRules.ForMelee(0).ShouldBe(FigureSwing.None);
+        FigureSwing[] earned = [.. Enumerable.Range(0, 11).Select(SwingRules.ForMelee).Distinct()];
+        earned.ShouldBe([FigureSwing.None, FigureSwing.Heavy, FigureSwing.Whirl]);
+        foreach (FigureSwing swing in Enum.GetValues<FigureSwing>())
+        {
+            SwingRules.FromWire(SwingRules.ToWire(AnimClip.Attack, swing)).ShouldBe((AnimClip.Attack, swing));
+            SwingRules.ToWire(AnimClip.Walk, swing).ShouldBe(AnimClip.Walk);
+        }
+    }
+
+    [Test]
+    public void AThrownWeaponArrivesAfterTheHandLetsGoAndPassesTheNearerFirst()
+    {
+        float near = ThrowRules.ArrivalSeconds(60f, 200f);
+        float far = ThrowRules.ArrivalSeconds(200f, 200f);
+        near.ShouldBeGreaterThan(ThrowRules.ReleaseSeconds);
+        far.ShouldBeGreaterThan(near);
+        far.ShouldBe(ThrowRules.ReleaseSeconds + ThrowRules.FlightSeconds(200f), 0.001f);
+        ThrowRules.ArrivalSeconds(500f, 200f).ShouldBe(far, 0.001f);
+    }
+
+    [Test]
+    public void AThingHandedOverLeavesTheHandAndAThingTakenArrivesInIt()
+    {
+        HandOverRules.At(0f, false).ShouldBe((0, true));
+        HandOverRules.At(0.5f, false).ShouldBe((1, true));
+        HandOverRules.At(0.9f, false).ShouldBe((0, false));
+        HandOverRules.At(0f, true).ShouldBe((0, false));
+        HandOverRules.At(0.4f, true).ShouldBe((1, true));
+        HandOverRules.At(0.9f, true).ShouldBe((0, true));
+        foreach (string id in new[] { "javelin", "bandage", "bat" })
+        {
+            Rect2I held = ItemIcons.InHand(ItemIcons.Icon(id)).Image.GetUsedRect();
+            Math.Max(held.Size.X, held.Size.Y).ShouldBeInRange(4, ItemIcons.InHandSize + 2, id);
+        }
+    }
+
+    [Test]
+    public void OtherPlayersHearAReload()
+        => new[] { "reload_out", "reload_in", "reload_done", "hammer", "ladlestir" }.ShouldAllBe(s => OwnSoundRules.Passes(s));
+
+    [Test]
     public void TheWorkByteKeepsABitFreeForSitting()
     {
         foreach (CrewTool tool in Enum.GetValues<CrewTool>())

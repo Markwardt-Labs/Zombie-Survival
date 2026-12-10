@@ -8,6 +8,8 @@ public partial class GameWorld
 
     private float throwCooldown;
 
+    private readonly List<FlyingWeapon> flyingWeapons = [];
+
     /// <summary>Gets the short conditions of the local player: a bleed, a slow mend, rested breath, warmth and steady nerves.</summary>
     public VitalState Vitals { get; } = new();
 
@@ -44,7 +46,7 @@ public partial class GameWorld
         return true;
     }
 
-    /// <summary>Resolves a thrown weapon on the host: it flies along the lane in the direction the thrower faces, hits the first zombie or hostile survivor ahead (and one more for a javelin or bolas), and leaves its cut, stagger or knot. A weapon that hit may be picked up again from the body. Returns how many targets it hit.</summary>
+    /// <summary>Resolves a thrown weapon on the host: it flies along the lane in the direction the thrower faces at the first zombie or hostile survivor ahead (and one more for a javelin or bolas), and hurts, cuts, staggers or knots them when it gets there. A weapon that hit may be picked up again from the body. Returns how many targets it flies at.</summary>
     private int HostThrowWeapon(int peer, string id)
     {
         PlayerActor? player = GetPlayer(peer);
@@ -73,69 +75,156 @@ public partial class GameWorld
             targets.Add(new ShotTarget(zombies.Count + i, (hostiles[i].Position.X - player.Position.X) * facing, hostiles[i].Position.Y - player.Position.Y));
         }
 
+        Vector2 from = player.Position + new Vector2(0f, -18f);
         Vector2 landing = player.Position + new Vector2(facing * spec.Range * 0.6f, 0f);
         List<ShotHit> hits = RangedRules.Resolve(spec.AsRanged(), spec.Range, 1f, targets, spawnRandom);
+        List<(Vector2 Spot, FlyingHit Hit)> aimed = [];
         foreach (ShotHit hit in hits)
         {
+            bool hostile = hit.Id >= zombies.Count;
+            Vector2 spot = (hostile ? hostiles[hit.Id - zombies.Count].Position : zombies[hit.Id].Position) + new Vector2(0f, -18f);
             float dealt = hit.Damage * spawnRandom.Range(0.9f, 1.1f) * SkillRules.RangedDamage(marksmanship);
-            if (hit.Id < zombies.Count)
-            {
-                ZombieActor zombie = zombies[hit.Id];
-                bool killed = zombie.TakeHit(dealt, new Vector2(facing * 30f, 0f), peer);
-                BroadcastFx(zone, zombie.Position + new Vector2(-facing * 4f, -22f), FxKind.Blood);
-                BroadcastSound("thunk", zone, zombie.Position);
-                if (killed)
-                {
-                    OnZombieKilled(zombie);
-                }
-                else
-                {
-                    ApplyWeaponEffect(zombie, spec.Effect, peer);
-                    if (spec.RootSeconds > 0f)
-                    {
-                        zombie.Root(spec.RootSeconds);
-                    }
-                }
-
-                landing = zombie.Position + new Vector2(0f, -18f);
-            }
-            else
-            {
-                HostileActor hostile = hostiles[hit.Id - zombies.Count];
-                if (hostile.TakeHit(dealt, new Vector2(facing * 30f, 0f), peer))
-                {
-                    OnHostileKilled(hostile, peer);
-                }
-
-                BroadcastFx(zone, hostile.Position + new Vector2(-facing * 4f, -22f), FxKind.Blood);
-                landing = hostile.Position + new Vector2(0f, -18f);
-            }
+            aimed.Add((spot, new FlyingHit(hostile ? hostiles[hit.Id - zombies.Count].Id : zombies[hit.Id].Id, hostile, dealt, 0f)));
+            landing = spot;
         }
 
-        if (hits.Count > 0)
+        if (aimed.Count > 0)
         {
-            HostGrantXp(peer, SkillKind.Marksmanship, SkillRules.ThrowXp * hits.Count);
-            bool kept = ThrowRules.Recovered(id, SkillRules.RecoveryBonus(marksmanship), spawnRandom.Float());
-            if (kept)
+            float full = from.DistanceTo(landing);
+            flyingWeapons.Add(new FlyingWeapon
             {
-                SendGrant(peer, id, 1);
-                CountLiving("recovered");
-            }
-
-            if (ThrowRules.RecoveryChance(id) > 0f)
-            {
-                BroadcastFx(zone, landing + new Vector2(0f, 14f), kept ? FxKind.AmmoKept : FxKind.AmmoLost);
-            }
+                Peer = peer,
+                Zone = zone,
+                Spec = spec,
+                Facing = facing,
+                Landing = landing,
+                Marksmanship = marksmanship,
+                Waiting = [.. aimed.Select(a => a.Hit with { At = ThrowRules.ArrivalSeconds(from.DistanceTo(a.Spot), full) }).OrderBy(h => h.At)],
+            });
         }
 
         int look = ThrowRules.LookOf(id);
-        ShowThrow(zone, player.Position + new Vector2(0f, -18f), landing, look);
+        ShowThrow(zone, from, landing, look);
         if (HasPeers)
         {
-            Rpc(nameof(RpcThrown), zone, player.Position + new Vector2(0f, -18f), landing, look);
+            Rpc(nameof(RpcThrown), zone, from, landing, look);
         }
 
         return hits.Count;
+    }
+
+    // The thrown weapons in the air on the host land their blows when they get there.
+    private void TickFlyingWeapons(float dt)
+    {
+        for (int i = flyingWeapons.Count - 1; i >= 0; i--)
+        {
+            // A kill can save the game, which lands everything at once and empties the list under this loop.
+            if (i >= flyingWeapons.Count)
+            {
+                continue;
+            }
+
+            FlyingWeapon thrown = flyingWeapons[i];
+            thrown.Age += dt;
+            AdvanceFlight(thrown);
+        }
+    }
+
+    /// <summary>Lands every thrown weapon that is still in the air, so a save never holds a spent weapon that has done nothing (host only).</summary>
+    private void LandFlyingWeapons()
+    {
+        foreach (FlyingWeapon thrown in flyingWeapons.ToList())
+        {
+            thrown.Age = float.MaxValue;
+            AdvanceFlight(thrown);
+        }
+    }
+
+    private void AdvanceFlight(FlyingWeapon thrown)
+    {
+        while (thrown.Waiting.Count > 0 && thrown.Waiting[0].At <= thrown.Age)
+        {
+            FlyingHit hit = thrown.Waiting[0];
+            thrown.Waiting.RemoveAt(0);
+            LandHit(thrown, hit);
+        }
+
+        if (thrown.Waiting.Count == 0 && flyingWeapons.Remove(thrown))
+        {
+            FinishFlight(thrown);
+        }
+    }
+
+    // A target that died, fell dormant or left the zone while the weapon was in the air is missed.
+    private void LandHit(FlyingWeapon thrown, FlyingHit hit)
+    {
+        ThrowSpec spec = thrown.Spec;
+        int zone = thrown.Zone;
+        float facing = thrown.Facing;
+        // The thrower may have left the game since; their weapon still lands.
+        int attacker = Players.ContainsKey(thrown.Peer) ? thrown.Peer : -1;
+        if (!hit.Hostile)
+        {
+            if (!Zombies.TryGetValue(hit.TargetId, out ZombieActor? zombie) || !zombie.Targetable || zombie.Zone != zone)
+            {
+                return;
+            }
+
+            bool killed = zombie.TakeHit(hit.Damage, new Vector2(facing * 30f, 0f), attacker, attacker < 0);
+            BroadcastFx(zone, zombie.Position + new Vector2(-facing * 4f, -22f), FxKind.Blood);
+            BroadcastSound("thunk", zone, zombie.Position);
+            thrown.Struck++;
+            thrown.Landing = zombie.Position + new Vector2(0f, -18f);
+            if (killed)
+            {
+                OnZombieKilled(zombie);
+                return;
+            }
+
+            ApplyWeaponEffect(zombie, spec.Effect, attacker);
+            if (spec.RootSeconds > 0f)
+            {
+                zombie.Root(spec.RootSeconds);
+            }
+
+            return;
+        }
+
+        if (!Hostiles.TryGetValue(hit.TargetId, out HostileActor? hostile) || !hostile.Alive || hostile.Zone != zone)
+        {
+            return;
+        }
+
+        thrown.Struck++;
+        thrown.Landing = hostile.Position + new Vector2(0f, -18f);
+        BroadcastFx(zone, hostile.Position + new Vector2(-facing * 4f, -22f), FxKind.Blood);
+        if (hostile.TakeHit(hit.Damage, new Vector2(facing * 30f, 0f), attacker))
+        {
+            OnHostileKilled(hostile, attacker);
+        }
+    }
+
+    // The experience and the chance of getting the weapon back, once it has done all it will.
+    private void FinishFlight(FlyingWeapon thrown)
+    {
+        if (thrown.Struck == 0 || !Players.ContainsKey(thrown.Peer))
+        {
+            return;
+        }
+
+        string id = thrown.Spec.Id;
+        HostGrantXp(thrown.Peer, SkillKind.Marksmanship, SkillRules.ThrowXp * thrown.Struck);
+        bool kept = ThrowRules.Recovered(id, SkillRules.RecoveryBonus(thrown.Marksmanship), spawnRandom.Float());
+        if (kept)
+        {
+            SendGrant(thrown.Peer, id, 1);
+            CountLiving("recovered");
+        }
+
+        if (ThrowRules.RecoveryChance(id) > 0f)
+        {
+            BroadcastFx(thrown.Zone, thrown.Landing + new Vector2(0f, 14f), kept ? FxKind.AmmoKept : FxKind.AmmoLost);
+        }
     }
 
     /// <summary>Applies the cut and the stagger of a weapon to a zombie that survived the blow (host only).</summary>
@@ -314,6 +403,29 @@ public partial class GameWorld
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
     private void RpcBleed(float rate, float seconds)
         => ApplyLocalBleed(Math.Clamp(rate, 0f, 6f), Math.Clamp(seconds, 0f, 30f));
+
+    private sealed record FlyingHit(int TargetId, bool Hostile, float Damage, float At);
+
+    private sealed class FlyingWeapon
+    {
+        public required int Peer { get; init; }
+
+        public required int Zone { get; init; }
+
+        public required ThrowSpec Spec { get; init; }
+
+        public required float Facing { get; init; }
+
+        public required Vector2 Landing { get; set; }
+
+        public required int Marksmanship { get; init; }
+
+        public required List<FlyingHit> Waiting { get; init; }
+
+        public float Age { get; set; }
+
+        public int Struck { get; set; }
+    }
 
     private sealed class ZombieBleed
     {

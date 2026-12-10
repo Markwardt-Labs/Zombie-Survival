@@ -21,6 +21,10 @@ public sealed partial class ZombieActor
 
     private int syncedActs;
 
+    private bool foundDead;
+
+    private float lainBefore;
+
     private Vector2 rustleLast;
 
     private RubbleMound? mound;
@@ -39,11 +43,18 @@ public sealed partial class ZombieActor
     private float idleFaceX;
 
     /// <summary>Gets the act byte the host sends with the snapshot: flames on the body, a bell ringing, a charred body.</summary>
-    public byte ActBits => ZombieTellRules.ActBits(burnLeft > 0f && Alive, ZombieTellRules.BellRinging(sinceRing) && Alive, charred);
+    public byte ActBits => ZombieTellRules.ActBits(burnLeft > 0f && Alive, ZombieTellRules.BellRinging(sinceRing) && Alive, charred, Alive ? 0 : CorpseRules.AgeStep(DeadAge));
 
     /// <summary>Takes the act byte the host sent on a machine that only follows snapshots.</summary>
     public void ApplyActBits(byte bits)
-        => syncedActs = bits;
+    {
+        syncedActs = bits;
+        if (Remains == null)
+        {
+            // A body first seen after it has lain a while is as old here as on the host.
+            lainBefore = Math.Max(lainBefore, foundDead ? CorpseRules.AgeOfStep(ZombieTellRules.CorpseAgeOf(bits)) : 0f);
+        }
+    }
 
     /// <summary>Gets the stage of the blow this zombie is making, read off how far through its attack clip it is.</summary>
     public AttackStage BlowStage => State == ZombieState.Attack && sprite.Clip == AnimClip.Attack ? ZombieTellRules.Stage(Kind, sprite.AttackProgress) : AttackStage.None;
@@ -336,6 +347,7 @@ public sealed partial class ZombieActor
             Remains = new CorpseDressing(Id, Kind, ZombieOutfits.OutfitOf(Variant), Fall, sprite.FacingRight, CharredBody);
             AddChild(Remains);
             MoveChild(Remains, 0);
+            Remains.Advance(lainBefore);
         }
 
         Remains.Advance(dt);

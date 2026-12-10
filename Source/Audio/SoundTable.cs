@@ -7,6 +7,12 @@ public static class SoundTable
     public static readonly IReadOnlyList<SoundRow> Rows =
     [
         new("combat.melee", "a bat swings", "swing"),
+        new("sky.passing", "a skein of geese calls", "geesehonk"),
+        new("sky.passing", "a balloon burner roars", "burnerroar"),
+        new("sky.passing", "a helicopter crosses far off", "heli_far"),
+        new("sky.passing", "a jet draws its trail", "jetfar"),
+        new("sky.passing", "bats pour out of the roofs", "batchitter"),
+        new("sky.passing", "a signal rocket climbs and bursts", "rocketpop"),
         new("combat.melee", "a fist swings", "swing_fist"),
         new("combat.melee", "a blade swings", "swing_blade"),
         new("combat.melee", "an axe, crowbar or pan swings", "swing_heavy"),

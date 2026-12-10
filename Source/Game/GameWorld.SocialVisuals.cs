@@ -12,7 +12,13 @@ public partial class GameWorld
 
     /// <summary>Gets the faction ranks with the traders, wardens and Ashen and the standing tier the world shows: pennants, stars and stall dressing read them.</summary>
     public (int Traders, int Wardens, int Ashen, StandingTier Tier) SocialRanks
-        => socialRanks ?? (TraderRank, WardenRank, AshenRank, CurrentStanding.Tier);
+        => socialRanks ?? ShownRanks();
+
+    private (int Traders, int Wardens, int Ashen, StandingTier Tier) ShownRanks()
+    {
+        (int traders, int wardens, int ashen) = SocialVisualRules.Ranks(IsHost, IsHost ? (TraderRank, WardenRank, AshenRank) : default, status);
+        return (traders, wardens, ashen, CurrentStanding.Tier);
+    }
 
     /// <summary>Gets whether every hostile camp shows its dressing whatever group the players reached (automated runs only).</summary>
     public bool AllCampsDressed => allCampsDressed;

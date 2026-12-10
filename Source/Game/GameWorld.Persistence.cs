@@ -19,6 +19,7 @@ public partial class GameWorld
             slot = session.SlotName.Length > 0 ? session.SlotName : SaveStore.NewSlot();
         }
 
+        LandFlyingWeapons();
         using (StartupTrace.Begin("save game"))
         {
             SaveStore.Write(slot, BuildSave());
@@ -70,6 +71,7 @@ public partial class GameWorld
             Pets = Pets.ToData(),
             Forage = Forage.ToData(),
             Lying = LyingToData(),
+            Dressing = DressingToData(),
             Players = players,
         };
     }
@@ -122,6 +124,7 @@ public partial class GameWorld
 
         LoadClearedRubble(save.ClearedRubble);
         LoadLying(save.Lying);
+        LoadDressing(save.Dressing);
 
         foreach (KeyValuePair<int, DoorSave> door in save.Doors)
         {

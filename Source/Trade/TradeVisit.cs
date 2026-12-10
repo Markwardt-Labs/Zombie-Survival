@@ -39,6 +39,9 @@ public sealed class TradeVisit
     /// <summary>Gets or sets how many deals were made at this visit.</summary>
     public int Deals { get; set; }
 
+    /// <summary>Gets or sets what the stock shows on the stall, minus one scarce or plus one glut; the host works it out, since only it remembers the deals.</summary>
+    public int Pressure { get; set; }
+
     /// <summary>Gets where the trader stands.</summary>
     [JsonIgnore]
     public Vector2 Position => new(X, Y);

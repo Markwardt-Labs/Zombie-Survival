@@ -20,7 +20,7 @@ public sealed partial class PlayerActor
     public bool Working => workLeft > 0f && workBends;
 
     /// <summary>Gets the tool the player holds for the work, or none.</summary>
-    public CrewTool WorkTool => workLeft > 0f ? workTool : CrewTool.None;
+    public CrewTool WorkTool => workLeft > 0f && !Dead ? workTool : CrewTool.None;
 
     /// <summary>Gets the work of the player as the one byte that peers receive: the tool in the low seven bits, the top bit set when the figure bends to the job, zero for no work.</summary>
     /// <summary>Gets the byte the other machines read: the tool in the low six bits, whether the figure bends over it, and whether it sits on the ground.</summary>

@@ -13,6 +13,7 @@ public sealed partial class ZoneView
 
         FigureLift.SetWet(Zone.Kind == ZoneKind.Street ? ambient?.Wetness ?? 0f : 0f, rig.Cycle.Daylight);
         sky?.Apply(rig.Cycle, rig.Ambient, rig.SkyWeather);
+        sky?.ApplyHappening(world.Seed, world.DayNumber, rig.Cycle.Hour);
         sky?.ApplyEffects(rig.Bolt, rig.BoltVariant, rig.BoltPlace, rig.Rainbow, GameSettings.Current.ReduceFlashing);
         sky?.ApplyMoon(rig.Moon, rig.Cycle, rig.MoonPhase);
         skyline?.Apply(rig.Cycle, rig.Ambient, rig.SkyWeather);

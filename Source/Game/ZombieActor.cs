@@ -84,6 +84,9 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
 
     private bool puppetReady;
 
+    // Longer than any fall and the wait before it.
+    private static readonly float settleSeconds = 10f;
+
     private bool screamed;
 
     private bool screaming;
@@ -545,7 +548,8 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         }
 
         puppetTarget = position;
-        if (!puppetReady)
+        bool first = !puppetReady;
+        if (first)
         {
             Position = position;
             lastPosition = position;
@@ -582,6 +586,13 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
                     sprite.Play(AnimClip.Idle);
                     break;
             }
+        }
+
+        // A body that was already down when this machine first heard of it lies there; it does not fall again for a late joiner.
+        if (first && state == ZombieState.Dead)
+        {
+            foundDead = true;
+            sprite.Step(settleSeconds);
         }
     }
 

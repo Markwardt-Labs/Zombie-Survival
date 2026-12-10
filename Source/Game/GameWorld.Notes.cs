@@ -21,7 +21,7 @@ public partial class GameWorld
 
         Local.Bag.TakeOne(slot);
         BagChanged();
-        PlaySound("rustle", Local.Position, Local.Zone, 0.8f);
+        PlayOwn("rustle", 0.8f);
         Local.StartWork(CrewTool.Paper, FieldUseLook.HeldSeconds, false);
         NoteRead? previous = Journal.Find(index);
         int building = previous?.Building ?? -1;

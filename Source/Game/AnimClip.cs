@@ -13,4 +13,13 @@ public enum AnimClip : byte
 
     /// <summary>Crouching and rummaging, shown while searching a container or pushing furniture.</summary>
     Search = 7,
+
+    /// <summary>Sent only: an attack with the <see cref="FigureSwing.Heavy"/> chop.</summary>
+    HeavySwing = 8,
+
+    /// <summary>Sent only: an attack with the <see cref="FigureSwing.Whirl"/> turn.</summary>
+    Whirl = 9,
+
+    /// <summary>Sent only: an attack that is a <see cref="FigureSwing.Throw"/>.</summary>
+    Throw = 10,
 }

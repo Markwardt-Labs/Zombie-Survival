@@ -333,8 +333,12 @@ public static class ZombieTellRules
         => distance >= BrickRadius ? 0f : baseDamage * (1f - (0.4f * distance / BrickRadius));
 
     /// <summary>Returns the act byte a snapshot carries for what a zombie is doing beyond its state: burning, ringing a bell, a charred body.</summary>
-    public static byte ActBits(bool burning, bool ringing, bool charred)
-        => (byte)((burning ? 1 : 0) | (ringing ? 2 : 0) | (charred ? 4 : 0));
+    public static byte ActBits(bool burning, bool ringing, bool charred, int corpseAge = 0)
+        => (byte)((burning ? 1 : 0) | (ringing ? 2 : 0) | (charred ? 4 : 0) | (Math.Clamp(corpseAge, 0, 3) << 3));
+
+    /// <summary>Returns the corpse age step in an act byte (<see cref="CorpseRules.AgeStep"/>).</summary>
+    public static int CorpseAgeOf(int actBits)
+        => (actBits >> 3) & 3;
 
     private static int Hash(int id, int salt)
     {

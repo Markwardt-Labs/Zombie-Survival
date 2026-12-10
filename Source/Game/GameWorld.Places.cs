@@ -375,7 +375,7 @@ public partial class GameWorld
 
         if (mended)
         {
-            PlaySound("equip", Local.Position, Local.Zone, 0.7f);
+            PlayOwn("equip", 0.7f);
             BagChanged();
         }
     }
@@ -404,7 +404,7 @@ public partial class GameWorld
     {
         Local.Health = MaxHealthNow;
         Local.Stamina = PlayerActor.MaxStamina;
-        PlaySound("pickup", Local.Position, Local.Zone, 0.6f);
+        PlayOwn("pickup", 0.6f);
     }
 
     private void ApplyBuff(PlaceBuffKind kind)
@@ -415,7 +415,7 @@ public partial class GameWorld
             Local.Heal(PlayerActor.MaxHealth * (PlaceRules.SteadyHealth - 1f));
         }
 
-        PlaySound("pickup", Local.Position, Local.Zone, 0.5f);
+        PlayOwn("pickup", 0.5f);
     }
 
     private void ApplyWager(int speaker, string item, int count)
@@ -426,7 +426,8 @@ public partial class GameWorld
         }
 
         BagChanged();
-        PlaySound("pickup", Local.Position, Local.Zone, 0.5f);
+        PlayOwn("pickup", 0.5f);
+        HandToSpeaker(item);
         int index = Math.Max(0, Dialogue.Used(PlaceRules.UseKey(speaker, "wager"), DayNumber) - 1);
         if (PlaceRules.WagerWon(Seed, speaker, DayNumber, index))
         {

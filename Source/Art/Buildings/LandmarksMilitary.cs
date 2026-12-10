@@ -18,14 +18,7 @@ internal static class LandmarksMilitary
         Ramp stoneR = Ramp.Of(new Color(0.42f, 0.42f, 0.44f));
 
         FacadeWalls.Fill(f, x0, wallTop, wallW, f.H - wallTop, WallMaterial.Concrete, wallR);
-        for (int i = 0; i < wallW / 14; i++)
-        {
-            int bx = x0 + (FacadeCanvas.Hash(i, 21, f.Seed) % wallW);
-            int by = wallTop + 8 + (FacadeCanvas.Hash(i, 22, f.Seed) % 60);
-            int bw = 12 + (FacadeCanvas.Hash(i, 23, f.Seed) % 22);
-            Color camo = i % 2 == 0 ? wallR.Shade.Mixed(new Color(0.3f, 0.36f, 0.26f), 0.4f) : wallR.Base.Mixed(new Color(0.58f, 0.52f, 0.36f), 0.35f);
-            c.Ellipse(Math.Max(x0, bx), by, Math.Min(bw, x1 - Math.Max(x0, bx)), 6 + (bw / 5), camo);
-        }
+        Camouflage(f, new Rect2I(x0, wallTop + 11, wallW, f.H - wallTop - 11), wallR);
 
         FacadeRoofs.Parapet(f, x0, x1, wallTop, ParapetStyle.Battlement, trimR, 8);
         FacadeWalls.Band(c, x0, wallTop + 9, wallW, 2, steelR);
@@ -61,6 +54,48 @@ internal static class LandmarksMilitary
         LandmarkParts.BarbedWire(f, x0 + 6, x1 - 6, wallTop - 1);
         FacadeRoofs.Antenna(f, poleX < f.W / 2 ? x1 - 40 : x0 + 40, wallTop - 4, 22);
         FacadeWeather.Apply(f, new Rect2I(x0, wallTop + 30, wallW, f.H - wallTop - 30), wallR);
+    }
+
+    // Brushed on disruptive paint: ragged patches of three colours over the concrete, whose own grain and seams still show through them.
+    private static void Camouflage(FacadeContext f, Rect2I wall, Ramp concrete)
+    {
+        Color olive = new(0.27f, 0.32f, 0.2f);
+        Color khaki = new(0.55f, 0.49f, 0.33f);
+        Color umber = new(0.31f, 0.24f, 0.18f);
+        float plain = concrete.Base.Luminance;
+        for (int y = wall.Position.Y; y < wall.End.Y; y++)
+        {
+            for (int x = wall.Position.X; x < wall.End.X; x++)
+            {
+                // A little noise at the scale of a pixel or two keeps the edges ragged like a brush left them.
+                int rough = FacadeCanvas.Hash(x / 2, y / 2, f.Seed + 61);
+                float jitter = ((rough % 100) / 100f * 0.12f) - 0.06f;
+                Color? paint = Patch(x, y, 13, 8, f.Seed + 11) + jitter > 0.68f ? umber
+                    : Patch(x, y, 24, 13, f.Seed + 23) + jitter > 0.6f ? olive
+                    : Patch(x, y, 20, 12, f.Seed + 37) + jitter > 0.63f ? khaki
+                    : null;
+                if (paint is not { } color || !f.C.Solid(x, y))
+                {
+                    continue;
+                }
+
+                Color under = f.C.Get(x, y);
+                float grain = Math.Clamp(under.Luminance / plain, 0.55f, 1.2f);
+                f.C.Set(x, y, new Color(color.R * grain, color.G * grain, color.B * grain).Lerp(under, 0.18f));
+            }
+        }
+    }
+
+    // Smooth value noise from zero to one on a lattice of the given cell, so a threshold on it cuts out irregular blobs.
+    private static float Patch(int x, int y, int cellW, int cellH, int seed)
+    {
+        int left = x / cellW;
+        int top = y / cellH;
+        float tx = Mathf.SmoothStep(0f, 1f, (x % cellW) / (float)cellW);
+        float ty = Mathf.SmoothStep(0f, 1f, (y % cellH) / (float)cellH);
+        float At(int cx, int cy)
+            => (FacadeCanvas.Hash(cx, cy, seed) % 1000) / 999f;
+        return Mathf.Lerp(Mathf.Lerp(At(left, top), At(left + 1, top), tx), Mathf.Lerp(At(left, top + 1), At(left + 1, top + 1), tx), ty);
     }
 
     /// <summary>A long low row of timber huts, each a gable end with its own numbered door, olive siding and a laundry line between the roofs.</summary>

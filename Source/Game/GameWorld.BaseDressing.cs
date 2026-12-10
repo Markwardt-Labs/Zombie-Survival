@@ -8,6 +8,8 @@ public partial class GameWorld
 
     private readonly HashSet<int> baseBlockZones = [];
 
+    private static readonly float mostRainSeconds = 80f;
+
     private float rainSeconds;
 
     private double spoilCheckedAt = -10.0;
@@ -199,6 +201,19 @@ public partial class GameWorld
         return [.. zone.Blockers.Where(b => !added.Contains(b))];
     }
 
+    private DressingData DressingToData()
+        => new() { Rain = rainSeconds, StashPeak = stashPeak, KindDay = baseDayKindDay, Kind = (int)baseDayKind, LookDay = baseDayLookDay, Look = (int)baseDayLook };
+
+    private void LoadDressing(DressingData data)
+    {
+        rainSeconds = Math.Clamp(data.Rain, 0f, mostRainSeconds);
+        stashPeak = Math.Max(0f, data.StashPeak);
+        baseDayKindDay = data.KindDay;
+        baseDayKind = Enum.IsDefined((BaseDayKind)data.Kind) ? (BaseDayKind)data.Kind : BaseDayKind.Ordinary;
+        baseDayLookDay = data.LookDay;
+        baseDayLook = Enum.IsDefined((BaseDayLook)data.Look) ? (BaseDayLook)data.Look : BaseDayLook.None;
+    }
+
     private void UpdateBaseDressing(float dt)
     {
         int total = StashTotal;
@@ -217,7 +232,7 @@ public partial class GameWorld
         float fill = BaseStages.BarrelFill(raining, Campaign.HasProject(BaseProjects.RainNetwork));
         if (fill > 0f)
         {
-            rainSeconds = Math.Min(80f, rainSeconds + (fill * dt));
+            rainSeconds = Math.Min(mostRainSeconds, rainSeconds + (fill * dt));
         }
         else if (!raining && lighting.Cycle.Hour is >= 6f and < 6.05f)
         {

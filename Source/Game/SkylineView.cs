@@ -3,13 +3,17 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Two ranks of crisp, hazy towers standing behind the street's buildings, so the gaps above low roofs show a dense city instead of empty sky. Drawn in grey and tinted by the time of day like the sky; the far rank scrolls slower than the near one.</summary>
 public sealed partial class SkylineView : Node2D
 {
+    // Night, dawn, day and dusk. Away from the day the towers stay close to the dark of the painted skyline behind them.
     private static readonly Color[] haze =
     [
-        new(0.12f, 0.14f, 0.24f),
-        new(0.56f, 0.48f, 0.6f),
+        new(0.09f, 0.11f, 0.2f),
+        new(0.4f, 0.34f, 0.46f),
         new(0.62f, 0.7f, 0.82f),
-        new(0.46f, 0.38f, 0.52f),
+        new(0.26f, 0.21f, 0.34f),
     ];
+
+    // The near towers are painted lighter than the far ones, which reads well against the bright sky of the day only.
+    private static readonly float[] nearShade = [0.72f, 0.7f, 1f, 0.68f];
 
     private readonly List<SkylineRank> ranks = [];
 
@@ -33,11 +37,16 @@ public sealed partial class SkylineView : Node2D
         Modulate = new Color(tint.R * weather.R / Math.Max(0.05f, ambient.R), tint.G * weather.G / Math.Max(0.05f, ambient.G), tint.B * weather.B / Math.Max(0.05f, ambient.B));
         float[] dark = [1f, 0.3f, 0f, 0.65f];
         float night = Mathf.Lerp(dark[(int)a], dark[(int)b], t);
+        float near = NearShade(a, b, t);
         foreach (SkylineRank rank in ranks)
         {
-            rank.SetNight(night, tint);
+            rank.SetNight(night, tint, near);
         }
     }
+
+    /// <summary>Returns how much of its painted brightness the near rank keeps between two times of day: all of it by day, and less than the far rank has under a darker sky, so the nearest towers are never the palest.</summary>
+    public static float NearShade(SkyPhase a, SkyPhase b, float t)
+        => Mathf.Lerp(nearShade[(int)a], nearShade[(int)b], t);
 
     /// <summary>Scrolls every rank for the camera's centre x.</summary>
     public void Follow(float cameraX)

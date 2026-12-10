@@ -34,4 +34,15 @@ public class ParallaxTests(Node testScene) : TestClass(testScene)
         fixedBand.Follow(2500f);
         fixedBand.Position.X.ShouldBe(2500f);
     }
+
+    [Test]
+    public void TheNearTowersAreDimmedUnderADarkSkyAndOnlyByDayKeepTheirLightness()
+    {
+        SkylineView.NearShade(SkyPhase.Day, SkyPhase.Day, 0f).ShouldBe(1f);
+        foreach (SkyPhase phase in new[] { SkyPhase.Night, SkyPhase.Dawn, SkyPhase.Dusk })
+        {
+            // The far rank is painted at 0.74 of the near one.
+            SkylineView.NearShade(phase, phase, 0f).ShouldBeLessThan(0.74f, phase.ToString());
+        }
+    }
 }

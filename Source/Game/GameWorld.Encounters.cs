@@ -149,6 +149,7 @@ public partial class GameWorld
 
             Local.Bag.Remove(action.PayItem, action.PayCount);
             BagChanged();
+            Local.HandOver(action.PayItem);
         }
 
         if (IsHost)

@@ -119,8 +119,19 @@ public partial class GameHud
         }
 
         NoteDef note = NoteCatalog.Get(read.Note);
-        details.AddChild(UiKit.Label(note.Title, 15, UiKit.Accent, true));
-        details.AddChild(UiKit.Label(note.Kind switch { NoteKind.Lore => "Story", NoteKind.Hint => "Advice", _ => "Map" }, 10, UiKit.Muted));
+        // The paper itself stands beside the title, so the heading is no taller than two lines of text were.
+        HBoxContainer heading = new() { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        heading.AddThemeConstantOverride("separation", 6);
+        heading.AddChild(MenuTheme.IconRect(ArtLibrary.ItemIcon(note.Id), 24));
+        VBoxContainer words = new() { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        words.AddThemeConstantOverride("separation", 0);
+        Label title = UiKit.Label(note.Title, 15, UiKit.Accent, true);
+        title.ClipText = true;
+        title.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+        words.AddChild(title);
+        words.AddChild(UiKit.Label(note.Kind switch { NoteKind.Lore => "Story", NoteKind.Hint => "Advice", _ => "Map" }, 10, UiKit.Muted));
+        heading.AddChild(words);
+        details.AddChild(heading);
         details.AddChild(WrappedLabel(KeyBindings.Fill(note.Text), 13, UiKit.Text, 330));
         if (note.Kind == NoteKind.Map)
         {

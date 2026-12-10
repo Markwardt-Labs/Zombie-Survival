@@ -137,6 +137,12 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
 
     public AnimClip Clip => sprite.Clip;
 
+    /// <summary>Gets the clip the other peers are told, which also says what swing an attack is (see <see cref="SwingRules"/>).</summary>
+    public AnimClip WireClip => SwingRules.ToWire(sprite.Clip, swing);
+
+    /// <summary>Gets the swing of the attack now playing, or none.</summary>
+    public FigureSwing Swing => sprite.Clip == AnimClip.Attack ? swing : FigureSwing.None;
+
     public bool FacingRight => sprite.FacingRight;
 
     /// <summary>Turns the figure to face right or left, as a script of the automated runs needs.</summary>
@@ -161,6 +167,10 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
 
     /// <summary>Gets whether the player is within a swing or has just been hurt and cannot be hit again yet.</summary>
     public bool Protected => invulnerable > 0f;
+
+    /// <inheritdoc/>
+    public override void _Ready()
+        => PrepareGestures();
 
     public override void _Process(double delta)
     {
@@ -297,6 +307,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         Weapon = style;
         WeaponCode = code;
         sprite.ShowSurvivor(ShownLook, style, 22, code);
+        PrepareGestures();
     }
 
     /// <summary>Applies damage from a zombie; returns true if this was a killing blow.</summary>
@@ -392,25 +403,35 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         hasTarget = true;
         sprite.Face(faceRight);
         Health = health;
+        (clip, FigureSwing told) = SwingRules.FromWire(clip);
         if (clip == AnimClip.Die)
         {
             Dead = true;
+            StopWork();
         }
         else if (Dead)
         {
             Dead = false;
         }
 
-        if (clip == AnimClip.Attack && sprite.Clip != AnimClip.Attack)
+        bool starts = clip == AnimClip.Attack && sprite.Clip != AnimClip.Attack;
+        if (starts)
         {
-            sprite.AttackDuration = 0.45f;
-            if (!IsLocal && Weapon is not (WeaponStyle.Pistol or WeaponStyle.Rifle or WeaponStyle.Shotgun or WeaponStyle.Crossbow))
+            swing = told;
+            sprite.AttackDuration = told == FigureSwing.Throw ? ThrowSeconds : 0.45f;
+
+            // A throw has its own sound from the thrower.
+            if (!IsLocal && told != FigureSwing.Throw && Weapon is not (WeaponStyle.Pistol or WeaponStyle.Rifle or WeaponStyle.Shotgun or WeaponStyle.Crossbow))
             {
                 world.PlaySound(SoundPicks.Swing(Weapon), Position, Zone);
             }
         }
 
         sprite.Play(clip);
+        if (starts)
+        {
+            ShowSwing();
+        }
     }
 
     private void UpdateRemote(float dt)
@@ -521,12 +542,20 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         float cooldown = (weapon?.Cooldown ?? Unarmed.Cooldown) * world.SkillSwing;
         attackCooldown = cooldown;
         sprite.AttackDuration = Math.Max(0.32f, cooldown * 0.92f);
+        swing = SwingRules.ForMelee(world.Skills.Level(SkillKind.Melee));
         sprite.Play(AnimClip.Attack, true);
+        ShowSwing();
         world.PlaySound(SoundPicks.Swing(Weapon), Position, Zone);
     }
 
     private void OnHit()
     {
+        // The head of a heavy chop meets the ground, on every machine that sees it.
+        if (Swing == FigureSwing.Heavy && !Dead)
+        {
+            world.SpawnImpactDust(Zone, Position + new Vector2(sprite.FacingRight ? 20f : -20f, 0f));
+        }
+
         // A throw borrows the swing of an empty hand, which must not also land a punch.
         if (!IsLocal || Dead || Throwing)
         {
@@ -540,6 +569,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     {
         Dead = true;
         SetHidden(false);
+        StopWork();
         deadTime = 0;
         sprite.Play(AnimClip.Die, true);
         world.OnLocalPlayerDied(this);

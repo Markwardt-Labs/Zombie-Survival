@@ -22,6 +22,8 @@ public partial class GameWorld
 
     private float accentTimer = -1f;
 
+    private int skyHeard = -1;
+
     /// <summary>Plays a sound for the local player alone at the same loudness wherever it came from, such as the chime of an achievement.</summary>
     public void PlayCue(string name, float volume = 1f)
     {
@@ -121,6 +123,7 @@ public partial class GameWorld
         TickBreath(dt, zone, Local, localStride, Local.Sprinting);
         TickPeerStrides(dt, zone);
         TickAccents(dt, zone, storm);
+        TickSky(zone, storm);
     }
 
     private readonly Dictionary<int, FootprintTrail> trails = [];
@@ -296,6 +299,26 @@ public partial class GameWorld
         public bool LeftFoot { get; set; }
 
         public int Steps { get; set; }
+    }
+
+    // A thing that crosses the sky is heard once as it comes, by whoever stands under the open sky.
+    private void TickSky(ZoneInfo zone, bool storm)
+    {
+        if (storm || Local.Dead || zone.Kind is not (ZoneKind.Street or ZoneKind.Yard or ZoneKind.Roof))
+        {
+            return;
+        }
+
+        if (SkyHappenings.At(Seed, DayNumber, lighting.Cycle.Hour, zone.District) is not { } passing || passing.Key == skyHeard || passing.Elapsed > 6f)
+        {
+            return;
+        }
+
+        skyHeard = passing.Key;
+        if (SkyHappenings.SoundOf(passing.Kind) is { } sound)
+        {
+            PlayCue(sound, 0.4f);
+        }
     }
 
     private void TickAccents(float dt, ZoneInfo zone, bool storm)

@@ -287,7 +287,8 @@ public sealed partial class HostileActor : Node2D
         }
 
         puppetTarget = position;
-        if (!puppetReady)
+        bool first = !puppetReady;
+        if (first)
         {
             Position = position;
             lastPosition = position;
@@ -309,6 +310,12 @@ public sealed partial class HostileActor : Node2D
         {
             State = state;
             PlayFor(state);
+        }
+
+        // Someone already down when this machine first heard of them does not fall again.
+        if (first && state == HostileState.Dead)
+        {
+            sprite.Step(10f);
         }
     }
 

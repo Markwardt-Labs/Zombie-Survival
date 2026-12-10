@@ -36,7 +36,7 @@ public sealed partial class TraderActor
         TradeVisit visit = world.Trader is { } current && current.Id == Visit.Id ? current : Visit;
         int day = world.DayNumber;
         StallTrend trend = SocialVisualRules.TrendOf(world.Seed, day, visit.Offers);
-        int pressure = SocialVisualRules.PressureOf(day, visit.Offers, world.MarketNow);
+        int pressure = world.IsHost ? SocialVisualRules.PressureOf(day, visit.Offers, world.MarketNow) : visit.Pressure;
         int crates = SocialVisualRules.CratesOf(visit.Offers, pressure);
         int tier = SocialVisualRules.StallTier(world.SocialRanks.Tier);
         int pennants = SocialVisualRules.Pennants(world.SocialRanks.Traders);

@@ -28,7 +28,8 @@ public sealed partial class ThrownVisual : Node2D
         this.to = to;
         this.kind = kind;
         seconds = SecondsOf(kind, from.DistanceTo(to));
-        Position = At(0f);
+        age = -ThrowRules.ReleaseSeconds;
+        Position = InHand();
         ZIndex = 30;
     }
 
@@ -36,16 +37,18 @@ public sealed partial class ThrownVisual : Node2D
     public static string? WeaponOf(int kind)
         => kind >= ThrowRules.LookBase && kind - ThrowRules.LookBase < ThrowRules.All.Count ? ThrowRules.All[kind - ThrowRules.LookBase].Id : null;
 
-    /// <summary>Returns the seconds of a flight: a gadget lands when the host's clock says, a weapon flies fast because its blow lands at once.</summary>
+    /// <summary>Returns the seconds of a flight after it leaves the hand; the host lands it by the same clock.</summary>
     public static float SecondsOf(int kind, float distance)
-        => WeaponOf(kind) == null ? GadgetRules.FlightSeconds : Math.Clamp(distance / 480f, 0.18f, 0.45f);
+        => WeaponOf(kind) == null ? GadgetRules.FlightSeconds : ThrowRules.FlightSeconds(distance);
 
     /// <inheritdoc/>
     public override void _Process(double delta)
     {
         age += (float)delta;
         float t = Math.Clamp(age / seconds, 0f, 1f);
-        Position = At(t);
+
+        // Until the arm comes over, the thing is still in the raised hand.
+        Position = age < 0f ? InHand() : At(t);
         string? weapon = WeaponOf(kind);
         float side = to.X >= from.X ? 1f : -1f;
         if (weapon is "javelin" or "darts")
@@ -64,12 +67,17 @@ public sealed partial class ThrownVisual : Node2D
         }
     }
 
+    private Vector2 InHand()
+        => At(0f) + new Vector2(to.X >= from.X ? -8f : 8f, WeaponOf(kind) != null ? -18f : -22f);
+
     private Vector2 At(float t)
     {
         bool weapon = WeaponOf(kind) != null;
         float lift = weapon ? -8f : -22f;
         float arc = weapon ? (WeaponOf(kind) is "javelin" or "castnet" ? 20f : 9f) : 50f;
-        return from.Lerp(to, t) + new Vector2(0f, lift - (arc * MathF.Sin(t * MathF.PI)));
+        // It leaves the hand above the head and drops into its flight.
+        float high = 14f * MathF.Max(0f, 1f - (t * 3f));
+        return from.Lerp(to, t) + new Vector2(0f, lift - high - (arc * MathF.Sin(t * MathF.PI)));
     }
 
     /// <inheritdoc/>

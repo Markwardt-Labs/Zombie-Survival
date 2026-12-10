@@ -298,7 +298,7 @@ public partial class GameWorld
         }
 
         BagChanged();
-        PlaySound("hammer", Local.Position, 0);
+        PlayOwn("hammer");
         Local.StartWork(CrewTool.Hammer, BenchWorkSeconds);
         SendManorAction("repair_gate", string.Empty, 0);
     }
@@ -605,6 +605,7 @@ public partial class GameWorld
             return;
         }
 
+        PlayOwn("ladlestir", 0.6f);
         Local.StartWork(CrewTool.Plate, FieldUseLook.EatSeconds, false);
         SendManorAction("eat", string.Empty, 0);
     }

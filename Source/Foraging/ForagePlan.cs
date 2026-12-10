@@ -17,29 +17,33 @@ public static class ForagePlan
         List<ForageSite> sites = [];
         List<DogSpot> strays = DogPlanner.Plan(city, seed);
         ILookup<int, EncounterPlan> encounters = city.PlannedEncounters.ToLookup(p => p.Zone);
+
+        // Each street is asked many times over, so what stands in it is sorted and drawn once.
+        Dictionary<int, StreetGround> streets = city.Zones.Where(z => z.Kind == ZoneKind.Street).ToDictionary(z => z.Id, z => new StreetGround(new SpotField(z), Fronts(z, encounters[z.Id])));
         foreach (ZoneInfo zone in city.Zones.Where(z => z.Kind == ZoneKind.Street))
         {
+            SpotField field = streets[zone.Id].Field;
             SeededRandom random = SeededRandom.From(seed, 8300, zone.Id);
             List<Vector2> taken = strays.Where(d => d.Zone == zone.Id).Select(d => d.Position).ToList();
             int ponds = Ponds(zone.District);
             for (int i = 0; i < ponds; i++)
             {
-                Add(sites, zone, taken, random, ForageKind.Pond, 36f, CityMap.FloorTop + 12, CityMap.FloorTop + 60, 70f);
+                Add(sites, zone, field, taken, random, ForageKind.Pond, 36f, CityMap.FloorTop + 12, CityMap.FloorTop + 60, 70f);
             }
 
             int plants = Plants(zone.District);
             for (int i = 0; i < plants; i++)
             {
-                Add(sites, zone, taken, random, ForageKind.Plant, 18f, CityMap.FloorTop + 14, StreetPlacements.RoadTop - 4f, 80f);
+                Add(sites, zone, field, taken, random, ForageKind.Plant, 18f, CityMap.FloorTop + 14, StreetPlacements.RoadTop - 4f, 80f);
             }
 
             int barrels = zone.District is District.Suburbs or District.Midtown ? 2 : 1;
             for (int i = 0; i < barrels; i++)
             {
-                Add(sites, zone, taken, random, ForageKind.Barrel, 9f, CityMap.FloorTop + 14, CityMap.FloorTop + 44, 120f);
+                Add(sites, zone, field, taken, random, ForageKind.Barrel, 9f, CityMap.FloorTop + 14, CityMap.FloorTop + 44, 120f);
             }
 
-            Uncover(sites, zone, strays, Fronts(zone, encounters[zone.Id]));
+            Uncover(sites, zone, strays, streets[zone.Id]);
 
             List<int> wrecks = [];
             for (int i = 0; i < zone.StreetProps.Count; i++)
@@ -58,8 +62,9 @@ public static class ForagePlan
         }
 
         Dictionary<int, NavGrid> grids = city.Zones.Where(z => z.Kind == ZoneKind.Street).ToDictionary(z => z.Id, z => new NavGrid(z));
-        AddWildPlants(sites, city, seed, strays, encounters, grids);
-        AddGardens(sites, city, seed, strays, encounters, grids);
+        AddWildPlants(sites, city, seed, strays, encounters, grids, streets);
+        AddGardens(sites, city, seed, strays, encounters, grids, streets);
+        AddRoofGardens(sites, city, seed);
         return sites;
     }
 
@@ -117,21 +122,21 @@ public static class ForagePlan
         };
 
     // The wild plants are placed after every older site of the city, from a stream of their own, so no older id or position moves and saves keep their picked plants.
-    private static void AddWildPlants(List<ForageSite> sites, CityMap city, int seed, List<DogSpot> strays, ILookup<int, EncounterPlan> encounters, Dictionary<int, NavGrid> grids)
-        => Grow(sites, city, seed, strays, encounters, grids, 8310, [PlantKind.Onions, PlantKind.Apples, PlantKind.Nettles], WildPlants, WildPlantFor, false);
+    private static void AddWildPlants(List<ForageSite> sites, CityMap city, int seed, List<DogSpot> strays, ILookup<int, EncounterPlan> encounters, Dictionary<int, NavGrid> grids, Dictionary<int, StreetGround> streets)
+        => Grow(sites, city, seed, strays, encounters, grids, streets, 8310, [PlantKind.Onions, PlantKind.Apples, PlantKind.Nettles], WildPlants, WildPlantFor, false);
 
-    // The garden crops come last of all, from their own stream, for the same reason.
-    private static void AddGardens(List<ForageSite> sites, CityMap city, int seed, List<DogSpot> strays, ILookup<int, EncounterPlan> encounters, Dictionary<int, NavGrid> grids)
-        => Grow(sites, city, seed, strays, encounters, grids, 8320, [PlantKind.Pumpkins, PlantKind.Tomatoes, PlantKind.Sweetcorn, PlantKind.Grapes], GardenBeds, GardenFor, true);
+    // The garden crops come after them, from their own stream, for the same reason.
+    private static void AddGardens(List<ForageSite> sites, CityMap city, int seed, List<DogSpot> strays, ILookup<int, EncounterPlan> encounters, Dictionary<int, NavGrid> grids, Dictionary<int, StreetGround> streets)
+        => Grow(sites, city, seed, strays, encounters, grids, streets, 8320, [PlantKind.Pumpkins, PlantKind.Tomatoes, PlantKind.Sweetcorn, PlantKind.Grapes], GardenBeds, GardenFor, true);
 
-    private static void Grow(List<ForageSite> sites, CityMap city, int seed, List<DogSpot> strays, ILookup<int, EncounterPlan> encounters, Dictionary<int, NavGrid> grids, int stream, PlantKind[] kinds, Func<District, int> countOf, Func<District, SeededRandom, PlantKind> pick, bool sweep)
+    private static void Grow(List<ForageSite> sites, CityMap city, int seed, List<DogSpot> strays, ILookup<int, EncounterPlan> encounters, Dictionary<int, NavGrid> grids, Dictionary<int, StreetGround> streets, int stream, PlantKind[] kinds, Func<District, int> countOf, Func<District, SeededRandom, PlantKind> pick, bool sweep)
     {
         // The first spots of the city take one of each, so no city is left without a kind and the recipes that need it.
         Queue<PlantKind> missing = new(kinds);
         foreach (ZoneInfo zone in city.Zones.Where(z => z.Kind == ZoneKind.Street))
         {
             SeededRandom random = SeededRandom.From(seed, stream, zone.Id);
-            List<(Vector2 Foot, float Width, float Height)> fronts = Fronts(zone, encounters[zone.Id]);
+            (SpotField field, List<(Vector2 Foot, float Width, float Height)> fronts) = streets[zone.Id];
             List<Vector2> taken = [.. strays.Where(d => d.Zone == zone.Id).Select(d => d.Position), .. sites.Where(s => s.Zone == zone.Id).Select(s => s.Position)];
             int count = countOf(zone.District);
             NavGrid open = grids[zone.Id];
@@ -143,7 +148,7 @@ public static class ForagePlan
             {
                 PlantKind plant = pick(zone.District, random);
                 plant = missing.Count > 0 ? missing.Peek() : plant;
-                IEnumerable<Vector2> spots = sweep ? Along(zone, random, PlantSize(plant).Width / 2f, taken) : Scattered(zone, random, taken);
+                IEnumerable<Vector2> spots = sweep ? Along(zone, field, random, PlantSize(plant).Width / 2f, taken) : Scattered(field, random, taken);
                 foreach (Vector2 point in spots)
                 {
                     if (!Clear(zone, point, plant, fronts, encounters[zone.Id], sites))
@@ -168,12 +173,57 @@ public static class ForagePlan
         }
     }
 
+    /// <summary>Returns the chance that a roof has an old garden bed: more where people grew things.</summary>
+    public static float RoofGardenChance(District district)
+        => district is District.Suburbs or District.OldTown or District.Midtown ? 0.24f : 0.15f;
+
+    // The streets have little room left, so more beds grow up on the roofs, out of everyone's way. They come after every street site, from their own stream.
+    private static void AddRoofGardens(List<ForageSite> sites, CityMap city, int seed)
+    {
+        foreach (ZoneInfo roof in city.Zones.Where(z => z.IsRoof && !city.Buildings[z.BuildingId].IsManor))
+        {
+            SeededRandom random = SeededRandom.From(seed, 8330, roof.Id);
+            if (!random.Chance(RoofGardenChance(roof.District)))
+            {
+                continue;
+            }
+
+            PlantKind plant = GardenFor(roof.District, random);
+            (float width, float height) = PlantSize(plant);
+            SpotField field = new(roof);
+            IEnumerable<EncounterPlan> encounters = city.PlannedEncounters.Where(p => p.Zone == roof.Id);
+            List<(Vector2 Foot, float Width, float Height)> fronts = Fronts(roof, encounters);
+
+            // A bed stands taller than its foot, so the back rows are left to the parapet.
+            float top = roof.Floor.Position.Y + height - 8f;
+            NavGrid? before = null;
+            for (int attempt = 0; attempt < 80; attempt++)
+            {
+                Vector2 point = new(MathF.Round(random.Range(roof.Floor.Position.X + width, roof.Floor.End.X - width)), MathF.Round(random.Range(top, roof.Floor.End.Y - 20f)));
+                if (!field.Free(point, width / 2f, [], 0f) || roof.Gates.Any(g => roof.Arrival(g).DistanceTo(point) < 90f) || !Clear(roof, point, plant, fronts, encounters, sites))
+                {
+                    continue;
+                }
+
+                ForageSite site = new() { Id = sites.Count + 1, Zone = roof.Id, Kind = ForageKind.Plant, Position = point, District = roof.District, Plant = plant };
+                before ??= new NavGrid(roof);
+                if (CutsOff(roof, before, sites, encounters, site))
+                {
+                    continue;
+                }
+
+                sites.Add(site);
+                break;
+            }
+        }
+    }
+
     // Up to 48 spots at random, which is how the wild plants have always been placed.
-    private static IEnumerable<Vector2> Scattered(ZoneInfo zone, SeededRandom random, List<Vector2> taken)
+    private static IEnumerable<Vector2> Scattered(SpotField field, SeededRandom random, List<Vector2> taken)
     {
         for (int attempt = 0; attempt < 48; attempt++)
         {
-            if (SpotFinder.Find(zone, random, 18f, CityMap.FloorTop + 14, StreetPlacements.RoadTop - 4f, taken, 80f, 200f, 20f) is { } point)
+            if (field.Find(random, 18f, CityMap.FloorTop + 14, StreetPlacements.RoadTop - 4f, taken, 80f, 200f, 20f) is { } point)
             {
                 yield return point;
             }
@@ -181,7 +231,7 @@ public static class ForagePlan
     }
 
     // Every free spot of the sidewalk in turn, from a random start along the street: the streets are crowded by the time the gardens are placed, and random tries would miss most of the room that is left.
-    private static IEnumerable<Vector2> Along(ZoneInfo zone, SeededRandom random, float halfWidth, List<Vector2> taken)
+    private static IEnumerable<Vector2> Along(ZoneInfo zone, SpotField field, SeededRandom random, float halfWidth, List<Vector2> taken)
     {
         float from = 200f;
         float span = zone.Width - 400f;
@@ -192,7 +242,7 @@ public static class ForagePlan
             for (float y = CityMap.FloorTop + 14; y <= StreetPlacements.RoadTop - 4f; y += 6f)
             {
                 Vector2 point = new(x, y);
-                if (SpotFinder.Free(zone, point, halfWidth, taken, 56f, 20f))
+                if (field.Free(point, halfWidth, taken, 56f, 20f))
                 {
                     yield return point;
                 }
@@ -321,9 +371,9 @@ public static class ForagePlan
         return false;
     }
 
-    private static void Add(List<ForageSite> sites, ZoneInfo zone, List<Vector2> taken, SeededRandom random, ForageKind kind, float halfWidth, float yMin, float yMax, float spacing, float gateClearance = 100f)
+    private static void Add(List<ForageSite> sites, ZoneInfo zone, SpotField field, List<Vector2> taken, SeededRandom random, ForageKind kind, float halfWidth, float yMin, float yMax, float spacing, float gateClearance = 100f)
     {
-        Vector2? point = SpotFinder.Find(zone, random, halfWidth, yMin, yMax, taken, spacing, 200f, gateClearance) ?? SpotFinder.Find(zone, random, halfWidth, yMin, yMax, taken, spacing, 200f, 20f);
+        Vector2? point = field.Find(random, halfWidth, yMin, yMax, taken, spacing, 200f, gateClearance) ?? field.Find(random, halfWidth, yMin, yMax, taken, spacing, 200f, 20f);
         if (point == null)
         {
             return;
@@ -335,9 +385,10 @@ public static class ForagePlan
     }
 
     // Moves the sites of a street that stand behind something to the nearest free spot in view along the street. It runs after every site has been drawn and draws nothing, so the number of sites and the places of the ones in view do not change; a site with no such spot stays.
-    private static void Uncover(List<ForageSite> sites, ZoneInfo zone, List<DogSpot> strays, List<(Vector2 Foot, float Width, float Height)> fronts, int first = 0)
+    private static void Uncover(List<ForageSite> sites, ZoneInfo zone, List<DogSpot> strays, StreetGround street)
     {
-        for (int i = first; i < sites.Count; i++)
+        List<(Vector2 Foot, float Width, float Height)> fronts = street.Fronts;
+        for (int i = 0; i < sites.Count; i++)
         {
             ForageSite site = sites[i];
             if (site.Zone != zone.Id || !Hidden(fronts, site.Kind, site.Position))
@@ -349,15 +400,16 @@ public static class ForagePlan
             float spacing = site.Kind switch { ForageKind.Pond => 70f, ForageKind.Barrel => 120f, _ => 80f };
             float yMax = site.Kind switch { ForageKind.Pond => CityMap.FloorTop + 60, ForageKind.Barrel => CityMap.FloorTop + 44, _ => StreetPlacements.RoadTop - 4f };
             float yMin = site.Kind == ForageKind.Pond ? CityMap.FloorTop + 12 : CityMap.FloorTop + 14;
-            if (InView(zone, site, yMin, yMax, taken, spacing, fronts) is { } point)
+            if (InView(zone, street, site, yMin, yMax, taken, spacing) is { } point)
             {
                 sites[i] = site with { Position = point };
             }
         }
     }
 
-    private static Vector2? InView(ZoneInfo zone, ForageSite site, float yMin, float yMax, List<Vector2> taken, float spacing, List<(Vector2 Foot, float Width, float Height)> fronts)
+    private static Vector2? InView(ZoneInfo zone, StreetGround street, ForageSite site, float yMin, float yMax, List<Vector2> taken, float spacing)
     {
+        (SpotField field, List<(Vector2 Foot, float Width, float Height)> fronts) = street;
         for (float away = 8f; away <= zone.Width; away += 8f)
         {
             foreach (float x in new[] { site.Position.X + away, site.Position.X - away })
@@ -370,7 +422,7 @@ public static class ForagePlan
                 for (float y = MathF.Ceiling(yMin); y <= yMax; y += 4f)
                 {
                     Vector2 point = new(x, y);
-                    if (!Hidden(fronts, site.Kind, point) && !fronts.Any(f => Math.Abs(f.Foot.Y - point.Y) < 14f && Math.Abs(f.Foot.X - point.X) < (f.Width / 2f) + site.HalfWidth) && SpotFinder.Free(zone, point, site.HalfWidth, taken, spacing, 20f))
+                    if (!Hidden(fronts, site.Kind, point) && !fronts.Any(f => Math.Abs(f.Foot.Y - point.Y) < 14f && Math.Abs(f.Foot.X - point.X) < (f.Width / 2f) + site.HalfWidth) && field.Free(point, site.HalfWidth, taken, spacing, 20f))
                     {
                         return point;
                     }
@@ -380,4 +432,7 @@ public static class ForagePlan
 
         return null;
     }
+
+    // What a street holds that a new site must keep clear of and stay in view past.
+    private sealed record StreetGround(SpotField Field, List<(Vector2 Foot, float Width, float Height)> Fronts);
 }

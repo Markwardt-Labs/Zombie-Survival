@@ -416,7 +416,9 @@ public partial class GameWorld
         }
 
         BagChanged();
-        PlaySound("pickup", Local.Position, Local.Zone, 0.6f);
+        PlayOwn("pickup", 0.6f);
+        Local.FaceRight(stray.Position.X >= Local.Position.X);
+        Local.HandOver(food);
         SendDogAction("befriend", stray.Id, food);
     }
 

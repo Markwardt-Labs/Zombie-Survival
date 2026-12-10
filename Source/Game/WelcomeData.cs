@@ -49,6 +49,9 @@ public sealed class WelcomeData
 
     public ProgressSync? Progress { get; init; }
 
+    /// <summary>Gets the gathered looks of the base.</summary>
+    public DressingData Dressing { get; init; } = new();
+
     /// <summary>Writes the welcome as the JSON text sent over the network.</summary>
     public string ToJson()
         => JsonSerializer.Serialize(this);

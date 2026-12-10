@@ -48,6 +48,56 @@ public partial class GameWorld
         }
     }
 
+    /// <summary>Tells the other peers that the local player is handing something over or taking it, so they see it in that player's hand.</summary>
+    public void ShareHandOver(string item, bool receive)
+    {
+        if (!built || !HasPeers)
+        {
+            return;
+        }
+
+        if (IsHost)
+        {
+            Rpc(nameof(RpcHandOverShown), Local.PeerId, item, receive);
+        }
+        else
+        {
+            RpcId(1, nameof(RpcHandOver), item, receive);
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcHandOver(string item, bool receive)
+    {
+        int peer = Multiplayer.GetRemoteSenderId();
+        if (!IsHost || !built || !ItemCatalog.Exists(item) || !Players.TryGetValue(peer, out PlayerActor? player))
+        {
+            return;
+        }
+
+        player.ShowHandOver(item, receive);
+        foreach (int other in Players.Keys)
+        {
+            if (other != Local.PeerId && other != peer)
+            {
+                RpcId(other, nameof(RpcHandOverShown), peer, item, receive);
+            }
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcHandOverShown(int peer, string item, bool receive)
+    {
+        if (built && !IsHost && peer != Local.PeerId && Players.TryGetValue(peer, out PlayerActor? player))
+        {
+            player.ShowHandOver(item, receive);
+        }
+    }
+
+    /// <summary>Raises the dust where a heavy blow lands on the ground, on this machine only: every peer sees the swing and raises its own.</summary>
+    public void SpawnImpactDust(int zone, Vector2 position)
+        => SpawnFxLocal(zone, position, FxKind.Dust);
+
     /// <summary>Plays the sound of a deed of the local player (a search, a lock, a hammer, a door) and lets the other peers in the zone hear it too, with the distance falloff of any sound.</summary>
     public void PlayOwn(string name, float volume = 1f)
     {

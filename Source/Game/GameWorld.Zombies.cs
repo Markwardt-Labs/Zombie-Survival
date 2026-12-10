@@ -584,7 +584,7 @@ public partial class GameWorld
             float wearRoll = GD.Randf();
             if (wearRoll >= ownSave + benchSave && player.Bag.Wear(1))
             {
-                PlaySound("break", player.Position, player.Zone);
+                PlayOwn("break");
                 player.Pulse(TellPulse.Snap);
             }
             else if (held != null && held.Durability > 0 && FigureTellRules.WearStage(held.Durability / (float)Math.Max(1, ModRules.MaxDurability(held))) is int stage and > 0)

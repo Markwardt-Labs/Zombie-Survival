@@ -6,6 +6,17 @@ public static class ThrowRules
     /// <summary>The seconds between two throws.</summary>
     public static readonly float Cooldown = 0.45f;
 
+    /// <summary>The seconds from the start of a throw until the thing leaves the hand.</summary>
+    public static readonly float ReleaseSeconds = 0.14f;
+
+    /// <summary>Returns the seconds a thrown weapon takes to fly a distance.</summary>
+    public static float FlightSeconds(float distance)
+        => Math.Clamp(distance / 480f, 0.18f, 0.45f);
+
+    /// <summary>Returns the seconds after the throw started when it reaches a target at a distance, of a flight that ends at the landing distance: a javelin passes the nearer target first.</summary>
+    public static float ArrivalSeconds(float target, float landing)
+        => ReleaseSeconds + (FlightSeconds(landing) * Math.Clamp(target / Math.Max(1f, landing), 0f, 1f));
+
     /// <summary>Gets every thrown weapon.</summary>
     public static IReadOnlyList<ThrowSpec> All { get; } =
     [

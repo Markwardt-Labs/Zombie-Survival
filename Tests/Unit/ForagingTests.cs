@@ -240,7 +240,7 @@ public class ForagingTests(Node testScene) : TestClass(testScene)
             foreach (ForageSite site in sites)
             {
                 ZoneInfo zone = city.Zones[site.Zone];
-                zone.Kind.ShouldBe(ZoneKind.Street);
+                (zone.Kind == ZoneKind.Street || zone.IsRoof && site.Kind == ForageKind.Plant).ShouldBeTrue($"{site.Kind} {site.Id}");
                 if (site.Kind != ForageKind.Wreck)
                 {
                     zone.CanStand(site.Position + new Vector2(0f, 16f)).ShouldBeTrue($"{site.Kind} {site.Id}");

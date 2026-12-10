@@ -6,12 +6,17 @@ public sealed partial class PlayerActor
 
     private float throwLeft;
 
+    private FigureSwing swing;
+
+    // Set once this player has swung with a swing of their own, so its frames are painted ahead from then on.
+    private FigureSwing knownSwing;
+
     private bool sitting;
 
     private Sprite2D? log;
 
     /// <summary>The seconds a throw takes; the hands are empty for it and the held weapon comes back after.</summary>
-    public static readonly float ThrowSeconds = 0.34f;
+    public static readonly float ThrowSeconds = 0.4f;
 
     /// <summary>Gets whether the arm is going through a throw.</summary>
     public bool Throwing => throwLeft > 0f;
@@ -19,7 +24,7 @@ public sealed partial class PlayerActor
     /// <summary>Gets whether the figure sits down, as by a campfire.</summary>
     public bool Sitting => sitting && !Dead && !IsHiding;
 
-    /// <summary>Swings an empty arm for something thrown from the bag. The other machines see it through the clip and the empty weapon of the snapshot.</summary>
+    /// <summary>Throws overhand something from the bag. The other machines see it through the clip and the empty weapon of the snapshot.</summary>
     public void Throw()
     {
         if (Dead || IsHiding)
@@ -31,8 +36,52 @@ public sealed partial class PlayerActor
         attackCooldown = Math.Max(attackCooldown, ThrowSeconds);
         SetWeapon(WeaponStyle.None);
         sprite.AttackDuration = ThrowSeconds;
+        swing = FigureSwing.Throw;
         sprite.Play(AnimClip.Attack, true);
+        ShowSwing();
     }
+
+    // Puts the frames of the swing on the attack clip; while they are still being painted the plain swing shows.
+    private void ShowSwing()
+    {
+        if (swing == FigureSwing.None || sprite.Clip != AnimClip.Attack)
+        {
+            return;
+        }
+
+        if (swing != FigureSwing.Throw)
+        {
+            knownSwing = swing;
+        }
+
+        bool thrown = swing == FigureSwing.Throw;
+        if (GestureArt.Frames(ShownLook, thrown ? WeaponStyle.None : Weapon, thrown ? 0 : WeaponCode, swing) is { } frames)
+        {
+            sprite.SetGesture(frames);
+        }
+    }
+
+    // Paints the gestures of this look ahead, so the first throw or swing does not show a plain punch.
+    private void PrepareGestures()
+    {
+        // Frames are only worth painting for a figure that is in the world.
+        if (!IsInsideTree())
+        {
+            return;
+        }
+
+        SurvivorLook look = ShownLook;
+        GestureArt.Prepare(look, WeaponStyle.None, 0, FigureSwing.None);
+        GestureArt.Prepare(look, WeaponStyle.None, 0, FigureSwing.Throw);
+        FigureSwing melee = IsLocal ? SwingRules.ForMelee(world.Skills.Level(SkillKind.Melee)) : knownSwing;
+        if (melee != FigureSwing.None && !Throwing && HeldRanged == null && !RangedStyle(Weapon))
+        {
+            GestureArt.Prepare(look, Weapon, WeaponCode, melee);
+        }
+    }
+
+    private static bool RangedStyle(WeaponStyle style)
+        => style is WeaponStyle.Pistol or WeaponStyle.Rifle or WeaponStyle.Shotgun or WeaponStyle.Crossbow;
 
     /// <summary>Sits the figure down on a log, or gets it up again.</summary>
     public void SetSitting(bool value)
@@ -51,6 +100,11 @@ public sealed partial class PlayerActor
 
     private void UpdateGestures(float dt)
     {
+        if (sprite.Clip == AnimClip.Attack && !sprite.Gesturing && sprite.AttackProgress < 0.3f)
+        {
+            ShowSwing();
+        }
+
         if (throwLeft > 0f)
         {
             throwLeft -= dt;
@@ -65,6 +119,7 @@ public sealed partial class PlayerActor
             log.Visible = Sitting;
         }
 
+        UpdateHandOver(dt);
         if (!Sitting || sprite.Clip != AnimClip.Idle)
         {
             return;

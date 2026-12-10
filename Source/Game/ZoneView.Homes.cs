@@ -6,6 +6,7 @@ public sealed partial class ZoneView
 
     private static readonly Dictionary<Texture2D, Image> pictures = [];
 
+
     private readonly List<HomeFront> homeFronts = [];
 
     /// <summary>Gets how many fortified building fronts of the street are built right now.</summary>
@@ -119,14 +120,17 @@ public sealed partial class ZoneView
         Vector2 corner = new(building.CenterX - (facade.Texture.GetWidth() / 2), CityMap.BaseY - facade.Texture.GetHeight());
         HashSet<int> overpainted = StreetPropCatalog.Overpainted(Zone.StreetProps);
         List<(Image Picture, Vector2I At, bool Flip)> standing = [];
-        void Standing(Texture2D texture, Vector2 foot, bool flip)
+        void StandingPicture(Image picture, Vector2 foot, bool flip)
         {
-            Vector2I at = (Vector2I)(foot - new Vector2(texture.GetWidth() / 2, texture.GetHeight()) - corner).Round();
-            if (at.X < facade.Width && at.X + texture.GetWidth() > 0)
+            Vector2I at = (Vector2I)(foot - new Vector2(picture.GetWidth() / 2, picture.GetHeight()) - corner).Round();
+            if (at.X < facade.Width && at.X + picture.GetWidth() > 0)
             {
-                standing.Add((PictureOf(texture), at, flip));
+                standing.Add((picture, at, flip));
             }
         }
+
+        void Standing(Texture2D texture, Vector2 foot, bool flip)
+            => StandingPicture(PictureOf(texture), foot, flip);
 
         for (int i = 0; i < Zone.StreetProps.Count; i++)
         {
@@ -142,6 +146,17 @@ public sealed partial class ZoneView
             Standing(ArtLibrary.RoofLadder(RoofArt.FacadeLadderHeight, false), new Vector2(gate.Position, CityMap.BaseY + 1), false);
         }
 
+        // The pictures next door and the alleys between them can reach over the edges of this one, in front or behind by which was built first, so they are kept clear of either way.
+        foreach (BuildingInfo other in world.City.Buildings.Where(b => b.Street == Zone.Id && b.Id != building.Id && !b.IsManor && Math.Abs(b.CenterX - building.CenterX) < ((b.RoofProfile?.Width ?? b.Width) + facade.Width) / 2f))
+        {
+            Standing(ArtLibrary.Facade(other).Texture, new Vector2(other.CenterX, CityMap.BaseY), false);
+        }
+
+        foreach (GateInfo gate in Zone.Gates.Where(g => g is { Kind: GateKind.Alley, Side: GateSide.North } && Math.Abs(g.Position - building.CenterX) < (facade.Width / 2f) + 60f))
+        {
+            Standing(ArtLibrary.AlleyNorth((world.City.Seed * 31) + (gate.Id / 2)), new Vector2(gate.Position, CityMap.BaseY), false);
+        }
+
         // The signs that hang out from the front and the sprites that move on it are drawn over it too.
         foreach (BladeSign sign in AmbientPlan.Blades(world.City, Zone).Where(b => Math.Abs(b.Position.X - building.CenterX) <= facade.Width))
         {
@@ -155,7 +170,22 @@ public sealed partial class ZoneView
             standing.Add((PictureOf(AmbientArt.Texture(AmbientArt.Loop(loop.Kind, 0, loop.Variant))), (Vector2I)(loop.Position - corner).Round(), loop.Flip));
         }
 
-        // What an encounter sets down is not known until it is drawn, so the ground round its places counts as taken.
+        // What an encounter sets down, such as a parked car, stands in front too. It is taken as it is before anyone has touched it, so the goods land the same on every machine, and the ground round its places counts as taken for its people.
+        foreach (EncounterPlan plan in world.StreetEncounters.InZone(Zone.Id).Where(p => p.Points.Values.Any(point => Math.Abs(point.X - building.CenterX) < (facade.Width / 2f) + 120f)))
+        {
+            foreach (EncounterSprite sprite in EncounterRegistry.Of(plan.Kind).Draw(plan, new EncounterState(plan, [])).Sprites)
+            {
+                if (sprite.Canvas != null)
+                {
+                    StandingPicture(sprite.Canvas.Image, sprite.Foot, sprite.Flip);
+                }
+                else
+                {
+                    Standing(ArtLibrary.StreetProp(sprite.Prop, plan.Seed), sprite.Foot, sprite.Flip);
+                }
+            }
+        }
+
         List<Rect2I> taken = [.. world.StreetEncounters.InZone(Zone.Id).SelectMany(p => p.Points.Values).Select(point => new Rect2I((Vector2I)(point - new Vector2(28f, 44f) - corner), new Vector2I(56, 44)))];
 
         // So does the sign of a stairwell down to the tunnels.
@@ -165,11 +195,16 @@ public sealed partial class ZoneView
             taken.AddRange(AccessGateVisual.StairSign.Select(area => new Rect2I((Vector2I)(stairs + area.Position - corner).Round(), (Vector2I)area.Size)));
         }
 
+        float signLeft = building.CenterX - (facade.Width / 2f) + facade.SignArea.Position.X;
+        bool signOnTop = Zone.Gates.Any(g => g.Kind == GateKind.RoofLadder && g.BuildingId == building.Id && g.Position + InteriorGenerator.LadderHalfWidth >= signLeft && g.Position - InteriorGenerator.LadderHalfWidth <= signLeft + facade.SignArea.Size.X);
         HomeGoodsSpot SpotAt(int lift)
         {
             HomeGoodsSpot spot = new(facade.Width, ground - lift - wares.GetHeight(), wares.GetHeight());
             spot.Block(door, HomeGoodsSpot.Doorway);
             spot.Block(facade.NumberPlate, HomeGoodsSpot.Crowded);
+
+            // The name board is better left readable. Where a roof ladder passes it, it is drawn again in front of everything.
+            spot.Block(facade.SignArea, signOnTop ? HomeGoodsSpot.Hidden : HomeGoodsSpot.Crowded);
             if (lift > 0)
             {
                 // A shelf keeps off the windows.
@@ -208,7 +243,7 @@ public sealed partial class ZoneView
 
         int preferred = WorldMarkRules.Beyond(door.Position.X, door.End.X, facade.Width, wares.GetWidth(), preferRight, preferredGap, otherGap)
             ?? WorldMarkRules.BesideDoor(door.Position.X, door.End.X, facade.Width, wares.GetWidth(), preferRight, otherGap);
-        List<int> lifts = [.. new[] { 0, 16, 28, 40 }.Where(l => l == 0 || ground - l - wares.GetHeight() >= 4)];
+        List<int> lifts = [.. new[] { 0, 16, 28, 40, 52, 64 }.Where(l => l == 0 || ground - l - wares.GetHeight() >= 4)];
         (int x, int raised) = HomeGoodsSpot.Place(lifts, SpotAt, PictureOf(wares), preferred);
         if (raised > 0)
         {

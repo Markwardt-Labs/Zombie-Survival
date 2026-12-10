@@ -48,6 +48,7 @@ public partial class GameWorld
         }
 
         TickThrows(dt);
+        TickFlyingWeapons(dt);
         TickWounds(dt);
         TickGlare(dt);
         TickTraps(dt);
@@ -222,7 +223,7 @@ public partial class GameWorld
 
         ZoneInfo zone = City.Zones[player.Zone];
         Vector2 landing = GadgetRules.Landing(player.Position, player.FacingRight, GadgetRules.ThrowDistance, point => zone.CanStand(point));
-        pendingThrows.Add(new PendingThrow { Zone = player.Zone, Landing = landing, Kind = kind, Left = GadgetRules.FlightSeconds });
+        pendingThrows.Add(new PendingThrow { Zone = player.Zone, Landing = landing, Kind = kind, Left = ThrowRules.ReleaseSeconds + GadgetRules.FlightSeconds });
         ShowThrow(player.Zone, player.Position, landing, kind);
         if (HasPeers)
         {

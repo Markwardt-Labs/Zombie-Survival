@@ -640,6 +640,17 @@ public partial class GameWorld
         }
     }
 
+    // The local player turns to whoever they are talking with and holds the thing out, or takes it from them.
+    private void HandToSpeaker(string item, bool receive = false)
+    {
+        if (talkSpeaker != null)
+        {
+            Local.FaceRight(talkSpot.X >= Local.Position.X);
+        }
+
+        Local.HandOver(item, receive);
+    }
+
     /// <summary>The dialogue effects as the game runs them: local things on this machine, shared things through the host paths that recruit, trade and requests already use.</summary>
     private sealed class WorldDialogueHost(GameWorld world) : IDialogueHost
     {
@@ -647,11 +658,15 @@ public partial class GameWorld
         {
             world.Local.Bag.Remove(item, count);
             world.BagChanged();
-            world.PlaySound("pickup", world.Local.Position, world.Local.Zone, 0.6f);
+            world.PlayOwn("pickup", 0.6f);
+            world.HandToSpeaker(item);
         }
 
         public void Give(int speaker, string item, int count)
-            => world.SendDialogueEffect(speaker, nameof(DialogueEffectKind.Give), new DialogueEffect(DialogueEffectKind.Give, item, count).Encode());
+        {
+            world.HandToSpeaker(item, true);
+            world.SendDialogueEffect(speaker, nameof(DialogueEffectKind.Give), new DialogueEffect(DialogueEffectKind.Give, item, count).Encode());
+        }
 
         public void Xp(SkillKind kind, int amount)
             => world.GrantXp(kind, amount);

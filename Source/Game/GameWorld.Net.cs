@@ -130,7 +130,7 @@ public partial class GameWorld
         }
         else
         {
-            RpcId(1, nameof(RpcState), Local.Zone, Local.Position, Local.FacingRight, (int)Local.Clip | (Local.IsHiding ? 0x100 : 0) | (Local.Crouched ? 0x200 : 0) | ((int)Local.Weapon << 10) | (ModLook.ToWire(Local.WeaponCode) << 15), Local.Health, Local.WorkWire, unchecked((int)Local.WireTells), unchecked((int)(uint)Local.Kit));
+            RpcId(1, nameof(RpcState), Local.Zone, Local.Position, Local.FacingRight, (int)Local.WireClip | (Local.IsHiding ? 0x100 : 0) | (Local.Crouched ? 0x200 : 0) | ((int)Local.Weapon << 10) | (ModLook.ToWire(Local.WeaponCode) << 15), Local.Health, Local.WorkWire, unchecked((int)Local.WireTells), unchecked((int)(uint)Local.Kit));
         }
     }
 
@@ -159,7 +159,7 @@ public partial class GameWorld
         writer.Write((byte)Players.Count);
         foreach (PlayerActor player in Players.Values)
         {
-            new PlayerWire(player.PeerId, player.Zone, player.Position, player.FacingRight, player.Dead ? AnimClip.Die : player.Clip, (player.IsHiding ? 1 : 0) | (player.Crouched ? 2 : 0) | (poisoned.ContainsKey(player.PeerId) ? 4 : 0), player.Weapon, ModLook.ToWire(player.WeaponCode), player.Health, player.WorkWire, player.WireTells, (uint)player.Kit).Write(writer);
+            new PlayerWire(player.PeerId, player.Zone, player.Position, player.FacingRight, player.Dead ? AnimClip.Die : player.WireClip, (player.IsHiding ? 1 : 0) | (player.Crouched ? 2 : 0) | (poisoned.ContainsKey(player.PeerId) ? 4 : 0), player.Weapon, ModLook.ToWire(player.WeaponCode), player.Health, player.WorkWire, player.WireTells, (uint)player.Kit).Write(writer);
         }
 
         return stream.ToArray();
@@ -362,6 +362,7 @@ public partial class GameWorld
             Dialogue = Dialogue.ToData(),
             Difficulty = (int)Difficulty.Level,
             Progress = ProgressToSync(),
+            Dressing = DressingToData(),
         };
         RpcId(peer, nameof(RpcWelcome), welcome.ToJson());
         SendTradeState(peer);
@@ -429,6 +430,7 @@ public partial class GameWorld
         Contracts.Load(welcome.Contracts);
         Dialogue.Load(welcome.Dialogue);
         LoadProgressSync(welcome.Progress);
+        LoadDressing(welcome.Dressing);
         foreach (string key in welcome.Searched)
         {
             searchedSet.Add(key);

@@ -308,6 +308,10 @@ public static class ArtLibrary
     public static void PrepareShadow(int width)
         => Prepare(ShadowArt(width));
 
+    /// <summary>Returns an item shrunk to the size it is seen in a figure's hand.</summary>
+    public static Texture2D Goods(string id)
+        => Cached(($"goods{id}", () => ItemIcons.InHand(ItemIcons.Shown(id))));
+
     public static Texture2D ItemIcon(string id)
         => Cached(($"i{id}", () => ItemIcons.Shown(id)));
 

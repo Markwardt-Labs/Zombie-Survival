@@ -22,6 +22,7 @@ public partial class PlayerActor
 
         attackCooldown = spec.Cooldown;
         sprite.AttackDuration = Math.Clamp(spec.Cooldown * 0.9f, 0.1f, 0.5f);
+        swing = FigureSwing.None;
         sprite.Play(AnimClip.Attack, true);
         world.FireHeld(this, spec);
     }

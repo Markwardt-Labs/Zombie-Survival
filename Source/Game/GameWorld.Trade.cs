@@ -12,6 +12,8 @@ public partial class GameWorld
 
     private int traderVisits;
 
+    private int traderStampDay;
+
     /// <summary>Gets the trader who is in a street now, or null. The host owns it and sends it to every machine.</summary>
     public TradeVisit? Trader => trader;
 
@@ -58,6 +60,13 @@ public partial class GameWorld
         BagChanged();
         Barter.Add(new BarterEntry(DayNumber, trader.Name, offer.Give.Item, offer.Give.Count, offer.Ask.ToList()));
         PlaySound("coins", Local.Position, Local.Zone, 0.7f);
+        Local.FaceRight((traderActor?.FigureSpot ?? trader.Position).X >= Local.Position.X);
+        if (offer.Ask.Count > 0)
+        {
+            Local.HandOver(offer.Ask[0].Item);
+        }
+
+        Local.HandOver(offer.Give.Item, true);
         if (IsHost)
         {
             HostBuy(Local.PeerId, trader.Id, index);
@@ -157,6 +166,11 @@ public partial class GameWorld
             trader.Closing = true;
             BroadcastTrader();
         }
+        else if (traderStampDay != DayNumber)
+        {
+            // Shortages ease overnight, so the other machines need the stall again.
+            BroadcastTrader();
+        }
     }
 
     // Starts a visit in the street of a random player standing in one, or in the given zone at the given x. Without a street occupied the host looks again soon.
@@ -216,12 +230,25 @@ public partial class GameWorld
         BroadcastTrader();
     }
 
+    // The stall of every machine shows the same shortage or glut: the host stamps it on the visit before sending it.
+    private string TraderJson()
+    {
+        if (trader == null)
+        {
+            return string.Empty;
+        }
+
+        trader.Pressure = SocialVisualRules.PressureOf(DayNumber, trader.Offers, market);
+        return trader.ToJson();
+    }
+
     private void BroadcastTrader()
     {
+        traderStampDay = DayNumber;
         OnTraderChanged();
         if (HasPeers)
         {
-            Rpc(nameof(RpcTrader), trader?.ToJson() ?? string.Empty);
+            Rpc(nameof(RpcTrader), TraderJson());
         }
     }
 
@@ -273,7 +300,7 @@ public partial class GameWorld
     // Sends a joining client the trader and the campfires, right behind the welcome message.
     private void SendTradeState(int peer)
     {
-        RpcId(peer, nameof(RpcTrader), trader?.ToJson() ?? string.Empty);
+        RpcId(peer, nameof(RpcTrader), TraderJson());
         RpcId(peer, nameof(RpcCampfires), Campfire.ToJson(campfires));
     }
 

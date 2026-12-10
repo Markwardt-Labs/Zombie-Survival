@@ -13,7 +13,8 @@ public sealed partial class ZoneView
         PlanRoomDressing(hung);
         foreach (PlacedProp prop in Zone.Props)
         {
-            Texture2D texture = ArtLibrary.Prop(prop.Def, prop.Seed);
+            int look = RoomLooks.Of(Zone, prop);
+            Texture2D texture = ArtLibrary.Prop(prop.Def, look);
             Sprite2D sprite = new() { Texture = texture, Centered = false, FlipH = prop.Flip && prop.Def.Placement != PropPlacement.Wall };
             Node2D holder = new();
             switch (prop.Def.Placement)
@@ -47,7 +48,7 @@ public sealed partial class ZoneView
 
             AttachRoomLight(prop, holder, sprite);
             AddSecretOverlay(prop, holder, sprite);
-            RegisterContainer(prop.Index, sprite, $"{prop.Def.Id}:{prop.Seed % InteriorArt.Variants(prop.Def.Id)}");
+            RegisterContainer(prop.Index, sprite, $"{prop.Def.Id}:{look}");
             Entities.AddChild(holder);
             Bind(holder, holder.Position.X, holder.Position.Y, prop.Def.Placement is PropPlacement.Wall or PropPlacement.Flat ? null : prop);
             if (prop.Def.Id == "manor_fireplace")

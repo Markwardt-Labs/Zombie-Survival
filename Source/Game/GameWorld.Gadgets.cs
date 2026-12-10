@@ -219,8 +219,15 @@ public partial class GameWorld
     private void HostThrow(int peer, int kind)
     {
         PlayerActor? player = GetPlayer(peer);
-        if (player == null || player.Dead)
+        if (player == null)
         {
+            return;
+        }
+
+        if (player.Dead)
+        {
+            // They fell before the word of the throw arrived, so the thing goes back to them.
+            SendGrant(peer, GadgetRules.ItemOfThrow(kind), 1);
             return;
         }
 
@@ -275,6 +282,20 @@ public partial class GameWorld
             {
                 HostStartPatch(thrown.Zone, thrown.Landing, thrown.Kind);
             }
+        }
+    }
+
+    // A save does not keep what is in the air or sputtering on the ground: it lies there unlit, to be picked up, so nothing thrown is lost.
+    private void SaveThrown(SpillState lying)
+    {
+        foreach (PendingThrow thrown in pendingThrows)
+        {
+            lying.Drop(thrown.Zone, thrown.Landing, [new ItemStack { Id = GadgetRules.ItemOfThrow(thrown.Kind) }]);
+        }
+
+        foreach (GroundPatch bomb in patches.Where(p => p.Kind == GadgetRules.ThrowPipeBomb && p.Left > 0f))
+        {
+            lying.Drop(bomb.Zone, bomb.Position, [new ItemStack { Id = GadgetRules.ItemOfThrow(bomb.Kind) }]);
         }
     }
 

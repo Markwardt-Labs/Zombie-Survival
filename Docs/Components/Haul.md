@@ -4,7 +4,7 @@ Goods too big for any bag lie in the streets and are wheeled home on a handcart.
 
 ## Setting out
 
-Each street gets one handcart and two salvage piles where there is room (`HaulPlanner`, a random stream of its own, so nothing the city generates moves), the starting street close to where the players begin. Piles are lumber, bricks and sandbags, scrap iron, tinned stores, medical stores or machine parts, weighted by district. The host sets them out once; a save from before them has them set out on loading.
+Each street gets one handcart and two salvage piles where there is room (`HaulPlanner`, a random stream of its own, so nothing the city generates moves), the starting street close to where the players begin. They keep off container search spots, dog dens, lairs, stray dogs and job spots (`HaulPlanner.ClearOfFixed`). Piles are lumber, bricks and sandbags, scrap iron, tinned stores, medical stores or machine parts, weighted by district. The host sets them out once; a save from before them has them set out on loading.
 
 ## Wheeling
 

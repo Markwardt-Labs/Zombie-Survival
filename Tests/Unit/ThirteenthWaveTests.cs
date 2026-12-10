@@ -77,4 +77,26 @@ public class ThirteenthWaveTests(Node testScene) : TestClass(testScene)
         TrapRules.ItemOf(TrapKind.Lantern).ShouldBe("oillantern");
         TrapRules.SteppedOn(TrapKind.Lantern).ShouldBeFalse();
     }
+
+    [Test]
+    public void AThrownThingCanBeGivenBackAsItsItem()
+    {
+        foreach (string id in new[] { "firecracker", "flare", "molotov", "smokebomb", "flashbang", "pipebomb" })
+        {
+            GadgetRules.ItemOfThrow(GadgetRules.ThrowKindOf(id)).ShouldBe(id);
+        }
+    }
+
+    [Test]
+    public void AGangLeaderShakesOffAFlashSooner()
+        => GadgetRules.DazeSeconds(HostileKind.Leader).ShouldBeLessThan(GadgetRules.DazeSeconds(HostileKind.Raider));
+
+    [Test]
+    public void TheNewThingsHaveFeats()
+    {
+        foreach (PlayStat stat in new[] { PlayStat.BombKills, PlayStat.Dazed, PlayStat.Pinned, PlayStat.LanternsSet })
+        {
+            AchievementCatalog.All.ShouldContain(a => a.Stat == stat, stat.ToString());
+        }
+    }
 }

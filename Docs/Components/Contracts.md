@@ -15,7 +15,7 @@ Up to 3 jobs can be active, each lasting 2 days (3 for a defense). Kinds that th
 - Deliver: the parcel goes in the bag when taken; hand it over inside a claimed outpost.
 - Escort: a survivor follows you (`GameWorld.Escort.cs`, through doors) to the door of a source building.
 - Hunt: a marked, boosted brute walks the district's streets (`ZombieActor.MakeHunted`).
-- Survey: walk to 3 flagged street spots (`ContractSites`, away from doors, gates, rubble and encounters).
+- Survey: walk to 3 flagged street spots (`ContractSites`, away from doors, gates, rubble, encounters and dog dens).
 - Defend: the next raid on the base ends without a breach (`HostContractRaidHeld`).
 - Salvage: hold E 4 s (7 s without a tool) at a wreck.
 - Recover: hold E 2 s at a flagged spot to pick up a lost satchel (a few bandages or cloth on the spot).

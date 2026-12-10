@@ -78,6 +78,10 @@ public partial class GameWorld
         stats[PlayStat.OptionalProjects] = BaseProjects.All.Count(p => p.Optional && Campaign.HasProject(p.Id));
         stats[PlayStat.Throws] = LivingCount("throws");
         stats[PlayStat.BleedKills] = LivingCount("bleedkills");
+        stats[PlayStat.BombKills] = LivingCount("bombkills");
+        stats[PlayStat.Dazed] = LivingCount("dazed");
+        stats[PlayStat.Pinned] = LivingCount("pinned");
+        stats[PlayStat.LanternsSet] = LivingCount("lanterns");
         stats[PlayStat.TrapsSprung] = LivingCount("trapssprung");
         stats[PlayStat.HowlersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Howler);
         stats[PlayStat.RippersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Ripper);

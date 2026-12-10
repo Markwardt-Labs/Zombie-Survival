@@ -52,7 +52,7 @@ public sealed partial class ZoneView
         foreach ((StreetProp prop, int propIndex) in Zone.StreetProps.Select((p, i) => (p, i)).Where(t => Inside(t.p.Position.X) && !overpainted.Contains(t.i)))
         {
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
-            Texture2D texture = prop.Id == "tunnel_pillar" ? ArtLibrary.TunnelPillar(Zone.Access, prop.Seed) : ArtLibrary.StreetProp(prop.Id, prop.Seed);
+            Texture2D texture = prop.Id == "tunnel_pillar" ? ArtLibrary.TunnelPillar(Zone.Access, prop.Seed) : ArtLibrary.StreetProp(prop.Id, StreetLooks.Seed(Zone.StreetProps, propIndex));
             Vector2 at = TagPlaces.TryGetValue(propIndex, out float tagX) ? new Vector2(tagX, prop.Position.Y) : prop.Position;
             Sprite2D propSprite = AddShadowed(texture, at, def.FootWidth, prop.Flip, items);
             RegisterStreetContainer(propIndex, prop, propSprite, chunk);

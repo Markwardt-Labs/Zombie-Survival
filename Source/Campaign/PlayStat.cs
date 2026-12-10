@@ -329,4 +329,16 @@ public enum PlayStat
 
     /// <summary>Wild dog dens searched.</summary>
     DensSearched,
+
+    /// <summary>Zombies put down by pipe bombs.</summary>
+    BombKills,
+
+    /// <summary>Zombies dazed by flashbangs.</summary>
+    Dazed,
+
+    /// <summary>Zombies nailed to the ground by the nail gun.</summary>
+    Pinned,
+
+    /// <summary>Oil lanterns set down.</summary>
+    LanternsSet,
 }

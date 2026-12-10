@@ -31,16 +31,18 @@ public partial class ZombieActor
     /// <summary>Gets whether the grip is nails driven through the feet.</summary>
     public bool Nailed => rootLeft > 0f && nailed;
 
-    /// <summary>Nails the zombie's feet to the ground for some seconds, unless something already holds it longer.</summary>
-    public void Pin(float seconds)
+    /// <summary>Nails the zombie's feet to the ground for some seconds, unless something already holds it longer; returns whether it was not nailed before.</summary>
+    public bool Pin(float seconds)
     {
         if (!Alive || State is ZombieState.Dormant or ZombieState.Rising || rootLeft >= seconds)
         {
-            return;
+            return false;
         }
 
+        bool free = !Nailed;
         Root(seconds);
         nailed = true;
+        return free;
     }
 
     /// <summary>Draws a wandering zombie to a point: it walks there, waits a moment and then goes back to wandering. A zombie that is chasing someone, an elite or a corpse ignores it.</summary>

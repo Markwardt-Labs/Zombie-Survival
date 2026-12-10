@@ -453,7 +453,16 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
         if (targetPeer < 0 || State == ZombieState.Wander)
         {
             targetPeer = attackerPeer;
-            SetState(ZombieState.Chase);
+            if (State == ZombieState.Hurt)
+            {
+                // A blow does not wake a dazed zombie early; it goes for the attacker once the daze has worn off.
+                pursuit.Begin(Zone);
+                pursuitZone = Zone;
+            }
+            else
+            {
+                SetState(ZombieState.Chase);
+            }
         }
 
         if (Health <= 0f)

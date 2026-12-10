@@ -64,6 +64,7 @@ public static class ForagePlan
         Dictionary<int, NavGrid> grids = city.Zones.Where(z => z.Kind == ZoneKind.Street).ToDictionary(z => z.Id, z => new NavGrid(z));
         AddWildPlants(sites, city, seed, strays, encounters, grids, streets);
         AddGardens(sites, city, seed, strays, encounters, grids, streets);
+        Uncrowd(sites, city, strays, encounters, grids, streets);
         AddRoofGardens(sites, city, seed);
         return sites;
     }
@@ -407,7 +408,67 @@ public static class ForagePlan
         }
     }
 
-    private static Vector2? InView(ZoneInfo zone, StreetGround street, ForageSite site, float yMin, float yMax, List<Vector2> taken, float spacing)
+    /// <summary>Returns whether a site at a point stands in something placed by another system: a piece or a spot of a street encounter, a job spot or a dog den.</summary>
+    public static bool Crowded(float halfWidth, Vector2 point, IEnumerable<EncounterPlan> encounters, IEnumerable<Vector2> markers)
+    {
+        foreach (Vector2 marker in markers)
+        {
+            if (Math.Abs(marker.X - point.X) < halfWidth + 22f && Math.Abs(marker.Y - point.Y) < 14f)
+            {
+                return true;
+            }
+        }
+
+        foreach (EncounterPlan plan in encounters)
+        {
+            if (Math.Abs(plan.Anchor.X - point.X) > 260f)
+            {
+                continue;
+            }
+
+            if (plan.Spots.Any(s => Math.Abs(s.Point.X - point.X) < halfWidth + 6f && Math.Abs(s.Point.Y - point.Y) < 10f)
+                || StagedGround.Pieces(plan).Any(p => point.X + halfWidth > p.Left + 2f && point.X - halfWidth < p.Right - 2f && Math.Abs(p.Foot - point.Y) <= StagedGround.Depth))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Moves the sites that stand in an encounter, a job spot or a den to the nearest free spot in view. Like Uncover it runs once every site has been drawn and draws nothing, so no site is renumbered and saves keep what they picked.
+    private static void Uncrowd(List<ForageSite> sites, CityMap city, List<DogSpot> strays, ILookup<int, EncounterPlan> encounters, Dictionary<int, NavGrid> grids, Dictionary<int, StreetGround> streets)
+    {
+        ILookup<int, Vector2> markers = ContractSites.Plan(city, city.PlannedEncounters).Values.SelectMany(v => v).Select(s => (s.Zone, Point: new Vector2(s.X, s.Y)))
+            .Concat(city.Packs.Select(p => (p.Zone, Point: p.Den)))
+            .ToLookup(m => m.Zone, m => m.Point);
+        for (int i = 0; i < sites.Count; i++)
+        {
+            ForageSite site = sites[i];
+            if (site.Kind == ForageKind.Wreck || !streets.TryGetValue(site.Zone, out StreetGround? street) || !Crowded(site.HalfWidth, site.Position, encounters[site.Zone], markers[site.Zone]))
+            {
+                continue;
+            }
+
+            ZoneInfo zone = city.Zones[site.Zone];
+            List<Vector2> taken = [.. strays.Where(d => d.Zone == zone.Id).Select(d => d.Position), .. sites.Where(o => o.Zone == zone.Id && o.Id != site.Id).Select(o => o.Position)];
+            float yMax = site.Kind switch { ForageKind.Pond => CityMap.FloorTop + 60, ForageKind.Barrel => CityMap.FloorTop + 44, _ => StreetPlacements.RoadTop - 4f };
+            float yMin = site.Kind == ForageKind.Pond ? CityMap.FloorTop + 12 : CityMap.FloorTop + 14;
+            NavGrid before = grids[zone.Id].WithBlockers([.. encounters[zone.Id].SelectMany(p => EncounterBlockers.Of(p, new EncounterState(p, []))), .. sites.Where(o => o.Zone == zone.Id && o.Id != site.Id).Select(ForageRules.Block).OfType<Rect2>()]);
+            float spacing = site.Kind switch { ForageKind.Pond => 70f, ForageKind.Barrel => 120f, _ => 56f };
+            bool Accepts(Vector2 candidate)
+                => !Crowded(site.HalfWidth, candidate, encounters[zone.Id], markers[zone.Id])
+                    && (ForageRules.Block(site with { Position = candidate }) == null || !CutsOff(zone, before, sites, encounters[zone.Id], site with { Position = candidate }));
+
+            // A crowded street gives up the usual room between sites before it leaves one in an encounter.
+            if ((InView(zone, street, site, yMin, yMax, taken, spacing, Accepts) ?? InView(zone, street, site, yMin, yMax, taken, site.HalfWidth * 2f, Accepts)) is { } found)
+            {
+                sites[i] = site with { Position = found };
+            }
+        }
+    }
+
+    private static Vector2? InView(ZoneInfo zone, StreetGround street, ForageSite site, float yMin, float yMax, List<Vector2> taken, float spacing, Func<Vector2, bool>? accepts = null)
     {
         (SpotField field, List<(Vector2 Foot, float Width, float Height)> fronts) = street;
         for (float away = 8f; away <= zone.Width; away += 8f)
@@ -422,7 +483,7 @@ public static class ForagePlan
                 for (float y = MathF.Ceiling(yMin); y <= yMax; y += 4f)
                 {
                     Vector2 point = new(x, y);
-                    if (!Hidden(fronts, site.Kind, point) && !fronts.Any(f => Math.Abs(f.Foot.Y - point.Y) < 14f && Math.Abs(f.Foot.X - point.X) < (f.Width / 2f) + site.HalfWidth) && field.Free(point, site.HalfWidth, taken, spacing, 20f))
+                    if (!Hidden(fronts, site.Kind, point) && !fronts.Any(f => Math.Abs(f.Foot.Y - point.Y) < 14f && Math.Abs(f.Foot.X - point.X) < (f.Width / 2f) + site.HalfWidth) && field.Free(point, site.HalfWidth, taken, spacing, 20f) && (accepts == null || accepts(point)))
                     {
                         return point;
                     }

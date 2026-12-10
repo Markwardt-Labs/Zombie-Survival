@@ -125,13 +125,13 @@ public partial class AutoPilot
         foreach (SecretPlan plan in picks)
         {
             PlacedProp prop = city.Zones[plan.Zone].Props[plan.PropIndex];
-            PixelCanvas baseArt = InteriorArt.Prop(prop.Def.Id, prop.Seed % InteriorArt.Variants(prop.Def.Id));
+            PixelCanvas baseArt = InteriorArt.Prop(prop.Def.Id, RoomLooks.Of(city.Zones[plan.Zone], prop));
             int w = prop.Def.Width;
             int h = prop.Def.Height;
             PixelCanvas sheet = new((w * 2) + 4, h);
             for (int state = 0; state < 2; state++)
             {
-                PixelCanvas overlay = state == 0 ? new PixelCanvas(w, h) : SecretArt.Paint(prop.Def, prop.Seed, plan.Kind);
+                PixelCanvas overlay = state == 0 ? new PixelCanvas(w, h) : SecretArt.Paint(prop.Def, RoomLooks.Of(city.Zones[plan.Zone], prop), plan.Kind);
                 for (int y = 0; y < h; y++)
                 {
                     for (int x = 0; x < w; x++)

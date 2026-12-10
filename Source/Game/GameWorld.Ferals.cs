@@ -25,8 +25,6 @@ public partial class GameWorld
 
     private readonly SnapshotTail feralTail = new();
 
-    private IReadOnlyList<FeralPack>? feralPacks;
-
     private Dictionary<int, (FeralDog Dog, FeralPack Pack)>? feralById;
 
     private float feralMusterClock;
@@ -38,7 +36,7 @@ public partial class GameWorld
     private int denZone = -1;
 
     /// <summary>Gets the wild dog packs of the city, the same on every machine.</summary>
-    public IReadOnlyList<FeralPack> FeralPacks => feralPacks ??= FeralPlanner.Plan(City);
+    public IReadOnlyList<FeralPack> FeralPacks => City.Packs;
 
     /// <summary>Gets which wild dogs are dead and which dens are empty.</summary>
     public FeralRoster Ferals { get; } = new();

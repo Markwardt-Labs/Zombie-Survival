@@ -202,7 +202,7 @@ public static class DailyPlanner
         return !zone.StreetProps.Any(p =>
         {
             StreetPropDef def = StreetPropCatalog.Get(p.Id);
-            return (def.Blocks || def.FootDepth > 0 || def.Height >= 20) && Math.Abs(p.Position.X - x) < (def.Width / 2f) + (16f * room) && p.Position.Y > point.Y - 12f && p.Position.Y < point.Y + 24f;
+            return (def.Blocks || def.FootDepth > 0 || def.Height >= 20 || p.Id == "fallen_cables") && Math.Abs(p.Position.X - x) < (def.Width / 2f) + (16f * room) && p.Position.Y > point.Y - 12f && p.Position.Y < point.Y + 24f;
         });
     }
 }

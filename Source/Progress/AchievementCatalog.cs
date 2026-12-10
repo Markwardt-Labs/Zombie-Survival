@@ -157,6 +157,7 @@ public static class AchievementCatalog
         .. AchievementsGarden.All,
         .. AchievementsHaul.All,
         .. AchievementsFerals.All,
+        .. AchievementsThirteenth.All,
     ];
 
     /// <summary>Returns the achievement with an id, or null.</summary>

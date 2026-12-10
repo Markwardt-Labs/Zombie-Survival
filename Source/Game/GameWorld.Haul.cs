@@ -66,10 +66,11 @@ public partial class GameWorld
 
         bool Free(ZoneInfo zone, Vector2 point, float half)
             => HazardPlan.Spills.All(s => s.Zone != zone.Id || Math.Abs(s.Position.X - point.X) >= s.Radius + half + 8f)
-                && SitesIn(zone.Id).All(s => Math.Abs(s.Position.X - point.X) >= s.HalfWidth + half || Math.Abs(s.Position.Y - point.Y) >= 24f)
+                && SitesIn(zone.Id).All(s => Math.Abs(s.Position.X - point.X) >= s.HalfWidth + half || Math.Abs(s.Position.Y - point.Y) >= 44f)
                 && StreetEncounters.InZone(zone.Id).All(e => Math.Abs(e.Anchor.X - point.X) >= half + 50f && e.Points.Values.All(p => Math.Abs(p.X - point.X) >= half + 24f))
                 && dailySites.GetValueOrDefault(zone.Id, []).All(s => Math.Abs(s.X - point.X) >= half + 40f)
-                && Garden.Planters.All(p => p.Zone != zone.Id || p.Position.DistanceTo(point) >= half + 24f);
+                && Garden.Planters.All(p => p.Zone != zone.Id || p.Position.DistanceTo(point) >= half + 24f)
+                && HaulPlanner.ClearOfFixed(City, zone, point, half, [.. DogSpots.Where(d => d.Zone == zone.Id).Select(d => d.Position), .. contractSites.Values.SelectMany(v => v).Where(s => s.Zone == zone.Id).Select(s => new Vector2(s.X, s.Y))]);
 
         (List<(int Zone, Vector2 Position)> carts, List<(int Zone, Vector2 Position, SalvageKind Kind)> piles) = HaulPlanner.Plan(City, Free);
         Haul.SetOut(carts, piles);

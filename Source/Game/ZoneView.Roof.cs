@@ -27,14 +27,15 @@ public sealed partial class ZoneView
         {
             StreetProp prop = Zone.StreetProps[i];
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
-            Texture2D texture = ArtLibrary.StreetProp(prop.Id, prop.Seed);
+            int seed = StreetLooks.Seed(Zone.StreetProps, i);
+            Texture2D texture = ArtLibrary.StreetProp(prop.Id, seed);
             if (def.FootDepth == 0)
             {
                 AddSprite(texture, prop.Position, prop.Flip).GetParent<Node2D>().ZIndex = -1;
             }
             else
             {
-                RegisterContainer(i, AddShadowed(texture, prop.Position, def.FootWidth, prop.Flip), $"{prop.Id}:{prop.Seed % StreetArt.Variants(prop.Id)}");
+                RegisterContainer(i, AddShadowed(texture, prop.Position, def.FootWidth, prop.Flip), $"{prop.Id}:{seed % StreetArt.Variants(prop.Id)}");
                 AddPropFire(Entities, prop);
             }
         }

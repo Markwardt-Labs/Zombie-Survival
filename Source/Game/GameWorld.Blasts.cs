@@ -4,7 +4,7 @@ public sealed partial class GameWorld
 {
     private readonly Dictionary<GroundPatch, int> bombOwners = [];
 
-    // A flash dazes every zombie close to it: it forgets who it was after and reels where it stands (host only).
+    // A flash dazes every zombie and hostile survivor close to it: they reel where they stand, and the dead forget who they were after (host only).
     private void HostFlashbang(int zone, Vector2 point)
     {
         ShowBlast(zone, point, true);
@@ -19,11 +19,16 @@ public sealed partial class GameWorld
         foreach (ZombieActor zombie in ZombiesInZone(zone).Where(z => z.Position.DistanceTo(point) <= GadgetRules.FlashRadius).ToList())
         {
             float seconds = GadgetRules.StunSeconds(zombie.Kind, zombie.Elite);
-            if (seconds > 0f)
+            if (seconds > 0f && zombie.Alive && zombie.State is not (ZombieState.Dormant or ZombieState.Rising))
             {
-                zombie.LoseTrack();
-                zombie.Stagger(seconds);
+                zombie.Daze(seconds);
+                CountLiving("dazed");
             }
+        }
+
+        foreach (HostileActor hostile in HostilesInZone(zone).Where(h => h.Alive && h.Position.DistanceTo(point) <= GadgetRules.FlashRadius).ToList())
+        {
+            hostile.Daze(GadgetRules.DazeSeconds(hostile.Kind));
         }
     }
 
@@ -59,6 +64,7 @@ public sealed partial class GameWorld
             float damage = GadgetRules.BlastAt(away.Length());
             if (damage > 0f && zombie.TakeHit(damage, new Vector2(away.X >= 0f ? 220f : -220f, 0f), owner))
             {
+                CountLiving("bombkills");
                 OnZombieKilled(zombie);
             }
         }

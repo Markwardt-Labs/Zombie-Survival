@@ -40,6 +40,7 @@ public partial class GameWorld
             players[player.DisplayName] = new PlayerSave { Locations = SavedLocations(player), Inventory = bag, Skills = SavedSkills(player), Notes = SavedNotes(player), Health = Math.Max(40f, player.Health), Sick = player.IsLocal ? Illness.SickLeft : savedPlayers.GetValueOrDefault(player.DisplayName)?.Sick ?? 0f, Zone = zone, X = where.X, Y = where.Y, Fuel = SavedFuel(player), BedrollWait = SavedBedrollWait(player), Respawn = SavedRespawn(player), Bedroll = BedrollRules.ToSave(traps.BedrollOf(player.PeerId)), Barter = player.IsLocal ? Barter.ToData() : savedPlayers.GetValueOrDefault(player.DisplayName)?.Barter, Heard = SavedHeard(player), Discovery = player.IsLocal ? Discoveries.ToData() : savedPlayers.GetValueOrDefault(player.DisplayName)?.Discovery, Look = SavedLook(player) };
         }
 
+        SaveThrown(lying);
         return new SaveData
         {
             Name = session.PlayerName,

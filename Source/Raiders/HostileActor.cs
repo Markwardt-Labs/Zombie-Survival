@@ -157,6 +157,7 @@ public sealed partial class HostileActor : Node2D
         sprite.Step(dt);
         sprite.SetWounds(Health / MaxHealth, Id);
         sprite.ShowAlight(dt, Alive && world.InBurningFuel(Zone, Position));
+        ShowReeling();
         ZIndex = world.ActorLayer(Zone, Position);
         if (IsPuppet)
         {
@@ -170,6 +171,18 @@ public sealed partial class HostileActor : Node2D
     }
 
     private float puppetAlpha = 1f;
+
+    private bool reeling;
+
+    // Struck or dazed, they sway back and shake as the dead do.
+    private void ShowReeling()
+    {
+        if (reeling != (State == HostileState.Hurt))
+        {
+            reeling = !reeling;
+            sprite.SetPosture(FigureTellRules.Posture(reeling ? FigureTell.Stunned : FigureTell.None));
+        }
+    }
 
     /// <summary>Runs one tick of host side behavior.</summary>
     public void HostThink(float dt)
@@ -261,6 +274,18 @@ public sealed partial class HostileActor : Node2D
         Separate(dt);
     }
 
+    /// <summary>Leaves the hostile reeling for some seconds, as a flashbang does; one already running away keeps running.</summary>
+    public void Daze(float seconds)
+    {
+        if (!Alive || State == HostileState.Flee || seconds <= 0f)
+        {
+            return;
+        }
+
+        stunTimer = Math.Max(State == HostileState.Hurt ? stunTimer : 0f, seconds);
+        SetState(HostileState.Hurt);
+    }
+
     /// <summary>Applies a hit; returns true if it killed the hostile.</summary>
     public bool TakeHit(float damage, Vector2 impulse, int attackerPeer)
     {
@@ -292,7 +317,7 @@ public sealed partial class HostileActor : Node2D
         }
         else if (State != HostileState.Flee && random.Float() > Stats.Resist)
         {
-            stunTimer = 0.28f;
+            stunTimer = Math.Max(State == HostileState.Hurt ? stunTimer : 0f, 0.28f);
             SetState(HostileState.Hurt);
         }
 

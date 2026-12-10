@@ -5,7 +5,7 @@ internal static class FacadeWeather
 {
     private static readonly string[] tags =
     [
-        "RUN", "HELP US", "DEAD", "NO HOPE", "TURN BACK", "RIP", "GONE", "THEY COME", "SAFE ZONE", "STAY OUT", "PRAY", "LOOT", "DAY 31", "NO ENTRY",
+        "RUN", "HELP US", "DEAD", "NO HOPE", "TURN BACK", "RIP", "GONE", "THEY COME", "SAFE ZONE", "STAY OUT", "PRAY", "LOOT", "DAY 31", "NO ENTRY", "GO NORTH", "WE TRIED", "BITTEN", "KEEP OUT", "NO FOOD", "HIDE", "ALL LOST", "QUIET", "BOIL IT", "3 INSIDE", "LIARS", "STILL HERE", "MOM CALL", "DONT STOP",
     ];
 
     /// <summary>Applies all weathering; wall is the area of plain wall where marks may go, stained at the base and sides.</summary>

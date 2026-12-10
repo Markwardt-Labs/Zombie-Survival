@@ -39,6 +39,13 @@ public static class HaulPlanner
         return (carts, piles);
     }
 
+    /// <summary>Returns whether a cart or pile at a point keeps off what stands for good: where a container is searched from, a dog den, a lair, and the given marks (strays, job spots).</summary>
+    public static bool ClearOfFixed(CityMap city, ZoneInfo zone, Vector2 point, float half, IReadOnlyList<Vector2> marks)
+        => zone.Containers.All(c => Math.Abs(c.UsePoint.X - point.X) >= half + 10f || Math.Abs(c.UsePoint.Y - point.Y) >= 30f)
+            && city.Packs.All(p => p.Zone != zone.Id || Math.Abs(p.Den.X - point.X) >= half + 28f)
+            && LairPlan.Sites(zone, city.Rubble, city.Seed).All(l => Math.Abs(l.Spot.X - point.X) >= half + 28f || Math.Abs(l.Spot.Y - point.Y) >= 28f)
+            && marks.All(m => Math.Abs(m.X - point.X) >= half + 20f || Math.Abs(m.Y - point.Y) >= 24f);
+
     private static Vector2? Spot(ZoneInfo zone, SeededRandom random, List<float> taken, float half, Func<ZoneInfo, Vector2, float, bool> free, float from, float to)
     {
         for (int attempt = 0; attempt < 900; attempt++)

@@ -115,16 +115,48 @@ public static partial class FittingArt
 
                 break;
             case RoomFittingKind.Radiator:
-                InteriorMat iron = Mat(look == 1 ? 0x9a948a : 0xb4b0a4);
-                for (int x = 1; x + 3 <= w - 1; x += 4)
+                if (look == 1)
                 {
-                    c.Part(x, 0, 4, h - 3, iron);
+                    // A flat panel with a sock and a cloth drying on it.
+                    c.Part(0, 2, w, h - 5, Mat(0xd0ccc0));
+                    c.Rect(2, 5, w - 4, 1, steel.Mid);
+                    c.Rect(4, 0, 9, 9, cloth.Mid);
+                    c.Rect(4, 0, 9, 2, cloth.Light);
+                    c.Rect(19, 1, 3, 8, Hex(0x8a8a90));
+                    c.Rect(19, 7, 6, 2, Hex(0x8a8a90));
+                    c.Rect(3, h - 3, 2, 3, steel.Deep);
+                    c.Rect(w - 5, h - 3, 2, 3, steel.Deep);
+                }
+                else if (look == 2)
+                {
+                    // Old cast iron: fat rounded columns, a valve and a pipe, rust weeping.
+                    InteriorMat cast = Mat(0x7a746a);
+                    for (int x = 1; x + 5 <= w - 3; x += 6)
+                    {
+                        c.Round(x, 0, 5, h - 3, cast);
+                    }
+
+                    c.Rect(1, 4, w - 4, 1, cast.Dark);
+                    c.Rect(w - 3, h - 7, 3, 2, Hex(0xa8703a));
+                    c.Rect(w - 2, h - 5, 1, 5, cast.Mid);
+                    c.Rect(8, h - 8, 1, 5, Hex(0x8a5030));
+                    c.Rect(3, h - 3, 2, 3, cast.Deep);
+                    c.Rect(w - 8, h - 3, 2, 3, cast.Deep);
+                }
+                else
+                {
+                    InteriorMat iron = Mat(0xb4b0a4);
+                    for (int x = 1; x + 3 <= w - 1; x += 4)
+                    {
+                        c.Part(x, 0, 4, h - 3, iron);
+                    }
+
+                    c.Rect(0, 3, w, 2, iron.Dark);
+                    c.Rect(0, h - 7, w, 2, iron.Dark);
+                    c.Rect(3, h - 3, 2, 3, iron.Deep);
+                    c.Rect(w - 5, h - 3, 2, 3, iron.Deep);
                 }
 
-                c.Rect(0, 3, w, 2, iron.Dark);
-                c.Rect(0, h - 7, w, 2, iron.Dark);
-                c.Rect(3, h - 3, 2, 3, iron.Deep);
-                c.Rect(w - 5, h - 3, 2, 3, iron.Deep);
                 break;
             case RoomFittingKind.UtensilRail:
                 c.Rect(0, 1, w, 2, steel.Dark);
@@ -194,10 +226,33 @@ public static partial class FittingArt
                 c.Rect(3, h - 4, w - 6, 1, Hex(0x9a3a30));
                 break;
             case RoomFittingKind.Dispenser:
-                c.Part(0, 0, w, 11, Mat(0xd0cec4));
-                c.Rect(2, 3, w - 4, 4, Hex(0x6aa0b0));
-                c.Rect(3, 11, 4, 2, dark.Mid);
-                c.Rect(4, 14, 1, 2, Hex(0x9ac0cc));
+                if (look == 1)
+                {
+                    // Paper towels, one sheet hanging out.
+                    c.Part(0, 0, w, 10, steel);
+                    c.Rect(2, 2, w - 4, 2, dark.Dark);
+                    c.Rect(2, 9, w - 4, 6, Hex(0xe4e0d4));
+                    c.Rect(2, 14, 3, 2, Hex(0xc8c4b8));
+                }
+                else if (look == 2)
+                {
+                    // A pump bottle in a wire bracket.
+                    c.Part(2, 5, 6, 9, Mat(0x5a9a6a));
+                    c.Rect(4, 2, 2, 3, dark.Mid);
+                    c.Rect(4, 1, 4, 2, Hex(0xd8d8d0));
+                    c.Rect(3, 8, 4, 3, Hex(0xe0dccc));
+                    c.Rect(1, 12, 8, 1, steel.Light);
+                    c.Rect(1, 6, 1, 7, steel.Mid);
+                    c.Rect(8, 6, 1, 7, steel.Dark);
+                }
+                else
+                {
+                    c.Part(0, 0, w, 11, Mat(0xd0cec4));
+                    c.Rect(2, 3, w - 4, 4, Hex(0x6aa0b0));
+                    c.Rect(3, 11, 4, 2, dark.Mid);
+                    c.Rect(4, 14, 1, 2, Hex(0x9ac0cc));
+                }
+
                 break;
             case RoomFittingKind.Lightbox:
                 c.Part(0, 0, w, h, steel);
@@ -578,12 +633,42 @@ public static partial class FittingArt
                 break;
             case RoomFittingKind.Sconce:
                 InteriorMat brass = Mat(0xa8883c);
-                c.Part(1, 14, 8, 8, brass);
-                c.Rect(4, 10, 2, 5, brass.Dark);
-                c.Rect(1, 9, 8, 2, brass.Mid);
-                c.Rect(3, 3 + look, 3, 6 - look, Hex(0xd8d2b8));
-                c.Set(4, 2 + look, Hex(0x2a262c));
-                c.Rect(3, 9, 1, 4, Hex(0xd8d2b8));
+                if (look == 1)
+                {
+                    // A twin arm bracket with two candle stubs.
+                    c.Part(3, 12, 4, 10, brass);
+                    c.Rect(1, 12, 8, 1, brass.Mid);
+                    c.Rect(0, 9, 3, 4, brass.Dark);
+                    c.Rect(7, 9, 3, 4, brass.Dark);
+                    c.Rect(0, 4, 3, 5, Hex(0xd8d2b8));
+                    c.Rect(7, 6, 3, 3, Hex(0xd8d2b8));
+                    c.Set(1, 3, Hex(0x2a262c));
+                    c.Set(8, 5, Hex(0x2a262c));
+                }
+                else if (look == 2)
+                {
+                    // A black iron lantern on a hook, a pane cracked.
+                    c.Rect(1, 1, 7, 1, dark.Mid);
+                    c.Rect(1, 1, 1, 6, dark.Mid);
+                    c.Rect(6, 2, 1, 4, dark.Dark);
+                    c.Part(2, 6, 8, 3, dark);
+                    c.Rect(3, 9, 6, 8, Hex(0x8aa0ac));
+                    c.Rect(3, 9, 1, 8, dark.Mid);
+                    c.Rect(8, 9, 1, 8, dark.Mid);
+                    c.Rect(5, 13, 2, 4, Hex(0xd8d2b8));
+                    c.Line(4, 9, 7, 12, Hex(0xdceaf0));
+                    c.Part(2, 17, 8, 3, dark);
+                }
+                else
+                {
+                    c.Part(1, 14, 8, 8, brass);
+                    c.Rect(4, 10, 2, 5, brass.Dark);
+                    c.Rect(1, 9, 8, 2, brass.Mid);
+                    c.Rect(3, 3, 3, 6, Hex(0xd8d2b8));
+                    c.Set(4, 2, Hex(0x2a262c));
+                    c.Rect(3, 9, 1, 4, Hex(0xd8d2b8));
+                }
+
                 break;
             case RoomFittingKind.Portrait:
                 InteriorMat gilt = Mat(0xa8883c);
@@ -647,24 +732,66 @@ public static partial class FittingArt
 
                 break;
             case RoomFittingKind.VentGrille:
-                c.Part(0, 0, w, h, steel);
-                for (int y = 2; y < h - 2; y += 2)
+                if (look == 1)
                 {
-                    c.Rect(2, y, w - 4, 1, dark.Deep);
-                }
+                    // A round louvre.
+                    c.Ellipse(4, 0, 10, 10, steel.Dark);
+                    c.Ellipse(5, 1, 8, 8, steel.Mid);
+                    for (int y = 3; y < 8; y += 2)
+                    {
+                        c.Rect(6, y, 6, 1, dark.Deep);
+                    }
 
-                if (look == 2)
+                    c.Set(6, 2, steel.Light);
+                }
+                else if (look == 2)
                 {
-                    c.Line(4, 2, 13, 7, steel.Light);
+                    // The cover gone slack off one corner of a black duct.
+                    c.Rect(1, 0, w - 4, h - 3, Hex(0x14161a));
+                    c.Line(2, 2, w - 2, 6, steel.Mid, 3);
+                    c.Line(2, 5, w - 2, 9, steel.Dark, 2);
+                    c.Line(2, 1, w - 2, 5, steel.Light);
+                    c.Set(2, 1, dark.Deep);
+                }
+                else
+                {
+                    c.Part(0, 0, w, h, steel);
+                    for (int y = 2; y < h - 2; y += 2)
+                    {
+                        c.Rect(2, y, w - 4, 1, dark.Deep);
+                    }
                 }
 
                 break;
             case RoomFittingKind.Extinguisher:
-                c.Part(1, 6, 8, h - 7, Mat(0x9a3a30));
-                c.Rect(3, 2, 3, 4, dark.Mid);
-                c.Rect(5, 1, 4, 2, dark.Dark);
-                c.Rect(8, 3, 1, 7, dark.Deep);
-                c.Rect(3, 12, 4, 4, Hex(0xd8d2c0));
+                if (look == 1)
+                {
+                    // The bracket is empty: a clean outline where the bottle was and its hose clip.
+                    c.Rect(1, 5, 8, h - 6, Hex(0xe4e0d4) with { A = 0.35f });
+                    c.Part(0, 8, 10, 3, steel);
+                    c.Part(0, 18, 10, 3, steel);
+                    c.Rect(4, 2, 2, 6, dark.Mid);
+                    c.Rect(2, 0, 6, 3, Hex(0x9a3a30));
+                }
+                else if (look == 2)
+                {
+                    // A hose nozzle and a fire axe sign in place of a bottle.
+                    c.Part(0, 0, 10, 10, Mat(0x9a3a30));
+                    c.Line(3, 7, 7, 2, Hex(0xe8e4d4));
+                    c.Rect(6, 2, 3, 3, Hex(0xe8e4d4));
+                    c.Ellipse(0, 11, 10, 12, Hex(0x8a3028));
+                    c.Ellipse(2, 13, 6, 8, Hex(0xb8524a));
+                    c.Ellipse(4, 15, 2, 4, Hex(0x3e3a42));
+                }
+                else
+                {
+                    c.Part(1, 6, 8, h - 7, Mat(0x9a3a30));
+                    c.Rect(3, 2, 3, 4, dark.Mid);
+                    c.Rect(5, 1, 4, 2, dark.Dark);
+                    c.Rect(8, 3, 1, 7, dark.Deep);
+                    c.Rect(3, 12, 4, 4, Hex(0xd8d2c0));
+                }
+
                 break;
             case RoomFittingKind.LifeRing:
                 c.Ellipse(1, 1, 20, 20, Hex(0xc8603a));

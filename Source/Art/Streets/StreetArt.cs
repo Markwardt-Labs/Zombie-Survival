@@ -161,9 +161,9 @@ public static class StreetArt
         ["flowering_bush"] = 6,
     };
 
-    /// <summary>Returns how many looks a prop is painted in: the most repeated vehicles, walls, bins and trees list their own count, other vehicles and two wheelers get 6 and everything else 3. <see cref="ArtLibrary"/> reduces a placed prop's seed to this range (or to a district livery, <see cref="StreetLivery"/>), so the number of cached textures stays bounded.</summary>
+    /// <summary>Returns how many looks a prop is painted in: the most repeated vehicles, walls, bins and trees list their own count, as do the pieces of <see cref="RepeatStreetArt"/>, other vehicles and two wheelers get 6 and everything else 3. <see cref="ArtLibrary"/> reduces a placed prop's seed to this range (or to a district livery, <see cref="StreetLivery"/>), so the number of cached textures stays bounded.</summary>
     public static int Variants(string propId)
-        => manyLooks.TryGetValue(propId, out int count) ? count : vehicles.Contains(propId) ? 6 : 3;
+        => manyLooks.TryGetValue(propId, out int count) ? count : RepeatStreetArt.Has(propId) ? RepeatStreetArt.Looks(propId) : vehicles.Contains(propId) ? 6 : 3;
 
     /// <summary>Returns whether a prop id has a painter of its own.</summary>
     public static bool HasPainter(string propId)
@@ -177,7 +177,15 @@ public static class StreetArt
         RandomNumberGenerator random = StreetPalette.Random(Stable(propId) + (seed * 7919));
         if (painters.TryGetValue(propId, out Action<PixelCanvas, RandomNumberGenerator, int>? painter))
         {
-            painter(canvas, random, seed);
+            if (RepeatStreetArt.Has(propId) && seed % RepeatStreetArt.Looks(propId) != 0)
+            {
+                RepeatStreetArt.Paint(propId, canvas, random, seed % RepeatStreetArt.Looks(propId));
+            }
+            else
+            {
+                painter(canvas, random, seed);
+            }
+
             if (!openEdged.Contains(propId))
             {
                 StreetPaint.SealBorder(canvas);

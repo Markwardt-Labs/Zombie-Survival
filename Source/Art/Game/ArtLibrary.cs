@@ -716,7 +716,7 @@ public static class ArtLibrary
     {
         foreach (PlacedProp prop in room.Props)
         {
-            PrepareProp(prop.Def, prop.Seed);
+            PrepareProp(prop.Def, RoomLooks.Of(room, prop));
         }
 
         SurfaceLook[] looks = InteriorSurfaces.ForZone(room, city);

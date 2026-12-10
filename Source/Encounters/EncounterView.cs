@@ -50,6 +50,11 @@ public sealed class EncounterView
 
             Texture2D texture = sprite.Canvas != null ? sprite.Canvas.ToTexture() : ArtLibrary.StreetProp(sprite.Prop, plan.Seed);
             holder.AddChild(new Sprite2D { Texture = texture, Centered = false, Position = new Vector2(-(texture.GetWidth() / 2), -texture.GetHeight()), FlipH = sprite.Flip });
+            if (world.City.Staged.PieceFrontOf(plan.Key, sprite.Name) is { } front)
+            {
+                ZoneView.SortAt(holder, front);
+            }
+
             parent.AddChild(holder);
             nodes.Add(holder);
         }

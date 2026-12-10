@@ -9,6 +9,9 @@ public sealed partial class ZoneView
 
     private static readonly float lookAtRange = 90f;
 
+    // Set on a piece sorted forward of its foot, holding the foot, so aiming at it still finds it.
+    private static readonly StringName standsAtMeta = "stands_at";
+
     // Set on a piece of furniture or clutter that others hide from the viewer.
     private static readonly StringName tuckedMeta = "tucked";
 
@@ -71,6 +74,21 @@ public sealed partial class ZoneView
         }
     }
 
+    /// <summary>Sorts a standing thing at another depth without moving where it is drawn, keeping its foot for whoever aims at it.</summary>
+    public static void SortAt(Node2D holder, float sortY)
+    {
+        Vector2 lift = new(0f, sortY - holder.Position.Y);
+        holder.SetMeta(standsAtMeta, holder.Position);
+        holder.Position += lift;
+        foreach (Node2D child in holder.GetChildren().OfType<Node2D>())
+        {
+            child.Position -= lift;
+        }
+    }
+
+    private static Vector2 StandsAt(Node2D node)
+        => node.HasMeta(standsAtMeta) ? node.GetMeta(standsAtMeta).AsVector2() : node.Position;
+
     // A view that is no longer shown comes back solid.
     private void ResetOcclusion()
     {
@@ -119,7 +137,7 @@ public sealed partial class ZoneView
             {
                 // The aimed thing itself never fades, even when its picture stands a little in front of the spot it is used from; the pieces and the people of one scene stand as they were composed (somebody pushing a stalled car stands behind it).
                 bool aimedDoor = kind == Watched.Aimed && covers[i].Node is DoorwayPiece && covers[i].FootY - foot.Y < doorwayDepth;
-                if (!hides[i] || aimedDoor || (kind == Watched.Aimed && covers[i].Node.Position.DistanceTo(foot) < 9f) || (kind is Watched.Piece or Watched.Cast && covers[i].Node.HasMeta(LookAtMeta)))
+                if (!hides[i] || aimedDoor || (kind == Watched.Aimed && StandsAt(covers[i].Node).DistanceTo(foot) < 9f) || (kind is Watched.Piece or Watched.Cast && covers[i].Node.HasMeta(LookAtMeta)))
                 {
                     continue;
                 }

@@ -34,7 +34,7 @@ public static class ContractSites
                     }
 
                     Vector2 candidate = new(x, CityMap.FloorTop + 24f + MathF.Round(random.Range(0f, 14f)));
-                    point = Free(zone, candidate) ? candidate : null;
+                    point = Free(zone, candidate) && !city.Packs.Any(p => p.Zone == zone.Id && p.Den.DistanceTo(candidate) < 60f) ? candidate : null;
                 }
 
                 if (point == null)

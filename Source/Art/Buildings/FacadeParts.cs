@@ -3,7 +3,7 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Composite parts built from the basic painters: dormers, porches, shop windows, mailboxes.</summary>
 internal static class FacadeParts
 {
-    private static readonly string[] stockWords = ["SALE", "FRESH", "WELCOME", "CLOSED"];
+    private static readonly string[] stockWords = ["SALE", "FRESH", "WELCOME", "CLOSED", "OPEN", "BARTER", "SOLD", "DEALS", "SORRY", "NO CASH", "2 FOR 1", "REPAIRS"];
 
     public static void Dormer(FacadeContext f, int cx, int baseY, int w, Ramp wall, Ramp roof, Ramp trim)
     {

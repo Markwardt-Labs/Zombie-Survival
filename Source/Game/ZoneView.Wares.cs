@@ -102,7 +102,7 @@ public sealed partial class ZoneView
             Texture2D station = PlaceStationArt.Station(plan.Location.Service);
             if (SpecialPlanner.CounterOf(Zone, plan.Position) is { } counter && propHolders.TryGetValue(counter.Index, out Node2D? holder) && OpenSpot(counter, station) is { } shift)
             {
-                Texture2D art = ArtLibrary.Prop(counter.Def, counter.Seed);
+                Texture2D art = ArtLibrary.Prop(counter.Def, RoomLooks.Of(Zone, counter));
                 float top = -art.GetHeight() + SpecialPlanner.SurfaceOf(art.GetImage());
                 Sprite2D onTop = new() { Texture = station, Centered = false, Position = new Vector2(shift - (station.GetWidth() / 2), top - station.GetHeight() + 2f) };
                 holder.AddChild(onTop);

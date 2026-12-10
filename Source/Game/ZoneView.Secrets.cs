@@ -10,7 +10,7 @@ public sealed partial class ZoneView
             return;
         }
 
-        Sprite2D overlay = new() { Texture = SecretArt.Overlay(prop.Def, prop.Seed, plan.Kind), Centered = false, Position = sprite.Position, FlipH = sprite.FlipH };
+        Sprite2D overlay = new() { Texture = SecretArt.Overlay(prop.Def, RoomLooks.Of(Zone, prop), plan.Kind), Centered = false, Position = sprite.Position, FlipH = sprite.FlipH };
         holder.AddChild(overlay);
         RememberSecretPiece(holder, sprite, overlay, plan);
     }

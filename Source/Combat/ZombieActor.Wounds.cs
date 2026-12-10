@@ -16,6 +16,23 @@ public partial class ZombieActor
         SetState(ZombieState.Hurt);
     }
 
+    /// <summary>Leaves the zombie reeling and, unless it is an elite, makes it forget whoever it was after, whatever it was doing, as a flashbang does.</summary>
+    public void Daze(float seconds)
+    {
+        if (!Alive || State is ZombieState.Dormant or ZombieState.Rising || seconds <= 0f)
+        {
+            return;
+        }
+
+        Stagger(seconds);
+        if (!Elite)
+        {
+            targetPeer = -1;
+            partyTarget = null;
+            Aggro = false;
+        }
+    }
+
     // A howler that is hunting someone cries out again every few seconds, calling the dead from far away.
     private void TickHowl(float dt)
     {

@@ -49,7 +49,7 @@ public sealed partial class ZoneView
                 Vector2 use = prop.UsePoint;
                 if (Math.Abs(use.X - at.X) <= (prop.Def.Width / 2f) + 8f && Math.Abs(use.Y - at.Y) <= 16f)
                 {
-                    return ($"r{prop.Index}", prop.Def.Id, ArtLibrary.Prop(prop.Def, prop.Seed), holder, Vector2.Zero, prop.Flip && prop.Def.Placement != PropPlacement.Wall);
+                    return ($"r{prop.Index}", prop.Def.Id, ArtLibrary.Prop(prop.Def, RoomLooks.Of(Zone, prop)), holder, Vector2.Zero, prop.Flip && prop.Def.Placement != PropPlacement.Wall);
                 }
             }
 

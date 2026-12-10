@@ -34,7 +34,7 @@ public partial class GameWorld
 
     // The places the streets keep for the happenings of the days, worked out once while loading. What the world added to the streets since they were generated is left out, so every machine keeps the same ones.
     private void InitDailySites()
-        => dailySites = DailyPlanner.Sites(City, [.. ForageSites.Select(s => (s.Zone, s.Position))], worldBlocks.Values.SelectMany(b => b.Rects).ToHashSet());
+        => dailySites = DailyPlanner.Sites(City, [.. ForageSites.Select(s => (s.Zone, s.Position)), .. contractSites.Values.SelectMany(v => v).Select(s => (s.Zone, new Vector2(s.X, s.Y))), .. City.Packs.Select(p => (p.Zone, p.Den))], worldBlocks.Values.SelectMany(b => b.Rects).ToHashSet());
 
     // Whether the local player's screen can show an encounter.
     private bool InSight(EncounterPlan plan)

@@ -229,7 +229,10 @@ public partial class GameWorld
                 }
                 else if (spec.PinSeconds > 0f && !zombie.Elite && zombie.Kind != ZombieKind.HiveMother)
                 {
-                    zombie.Pin(spec.PinSeconds);
+                    if (zombie.Pin(spec.PinSeconds))
+                    {
+                        CountLiving("pinned");
+                    }
                 }
 
                 end = zombie.Position + new Vector2(0f, -22f);

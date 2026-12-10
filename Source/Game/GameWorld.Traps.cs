@@ -52,6 +52,11 @@ public partial class GameWorld
         }
 
         trap.OwnerName = player.DisplayName;
+        if (kind == TrapKind.Lantern)
+        {
+            CountLiving("lanterns");
+        }
+
         if (HasPeers)
         {
             Rpc(nameof(RpcTrapPlaced), trap.Id, (int)kind, trap.Zone, trap.Position, peer, trap.Timer);

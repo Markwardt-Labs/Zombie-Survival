@@ -71,6 +71,14 @@ public static class GadgetRules
     public static float StunSeconds(ZombieKind kind, bool elite)
         => kind == ZombieKind.HiveMother ? 0f : elite ? FlashStunSeconds / 3f : FlashStunSeconds;
 
+    /// <summary>Returns the seconds a flash leaves a hostile survivor reeling; a leader recovers as fast as an elite.</summary>
+    public static float DazeSeconds(HostileKind kind)
+        => kind == HostileKind.Leader ? FlashStunSeconds / 3f : FlashStunSeconds;
+
+    /// <summary>Returns the bag item of a throw kind, the reverse of <see cref="ThrowKindOf"/>.</summary>
+    public static string ItemOfThrow(int kind)
+        => kind == ThrowFlare ? "flare" : kind == ThrowMolotov ? "molotov" : kind == ThrowSmoke ? "smokebomb" : kind == ThrowFlashbang ? "flashbang" : kind == ThrowPipeBomb ? "pipebomb" : "firecracker";
+
     /// <summary>Returns the throw kind of a bag item, or minus one when it is not thrown.</summary>
     public static int ThrowKindOf(string itemId)
         => itemId switch

@@ -63,6 +63,10 @@ public static class AchievementIcons
             PlayStat.Barters or PlayStat.Strangers or PlayStat.TraderRank => 20,
             PlayStat.Districts => 22,
             PlayStat.Deaths => 28,
+            PlayStat.BombKills => 19,
+            PlayStat.Dazed => 29,
+            PlayStat.Pinned => 23,
+            PlayStat.LanternsSet => 15,
             _ => name switch
             {
                 string n when n.Contains("Killed", StringComparison.Ordinal) => 19,

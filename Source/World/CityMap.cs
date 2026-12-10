@@ -36,6 +36,10 @@ public sealed partial class CityMap
 
     private readonly Dictionary<int, List<float>> alleyPlans = [];
 
+    private StagedGround? staged;
+
+    private IReadOnlyList<FeralPack>? packs;
+
     private CityMap(int seed)
         => Seed = seed;
 
@@ -44,6 +48,12 @@ public sealed partial class CityMap
 
     /// <summary>Gets the live cars, fuel leaks and broken glass of the streets. They are planned while the city is as it was generated, since a handcart or heap standing in a street later would move them on whichever machine planned after it came.</summary>
     public StreetHazardPlan StreetHazards { get; private set; } = StreetHazardPlan.Empty;
+
+    /// <summary>Gets what the street encounters clear away and move forward. It is worked out beside the city, which stays as generated.</summary>
+    public StagedGround Staged => staged ??= StagedGround.Of(this);
+
+    /// <summary>Gets the wild dog packs of the city, so what is placed after them can keep off their dens.</summary>
+    public IReadOnlyList<FeralPack> Packs => packs ??= FeralPlanner.Plan(this);
 
     public List<ZoneInfo> Zones { get; } = [];
 
@@ -107,6 +117,33 @@ public sealed partial class CityMap
         map.Build(progress);
         map.StreetHazards = StreetHazardPlanner.Plan(map);
         return map;
+    }
+
+    /// <summary>Returns the street props of a zone that are not drawn: paint another covers, and clutter an encounter stands on.</summary>
+    public HashSet<int> HiddenProps(ZoneInfo zone)
+    {
+        HashSet<int> hidden = StreetPropCatalog.Overpainted(zone.StreetProps);
+        hidden.UnionWith(Staged.Cleared(zone.Id));
+        return hidden;
+    }
+
+    /// <summary>Takes away the ground of the clutter that is not drawn, once, so nothing unseen stops anyone. Every machine does it on the city it just built.</summary>
+    public void ClearStagedBlockers()
+    {
+        foreach (ZoneInfo zone in Zones.Where(z => z.Kind == ZoneKind.Street))
+        {
+            foreach (int index in Staged.Cleared(zone.Id))
+            {
+                StreetProp prop = zone.StreetProps[index];
+                StreetPropDef def = StreetPropCatalog.Get(prop.Id);
+                if (ColliderRule.MustBlock(def))
+                {
+                    zone.Blockers.Remove(Colliders.Of(def, prop.Position));
+                }
+            }
+
+            ResetNavigation(zone.Id);
+        }
     }
 
     /// <summary>Adds a zone and returns it.</summary>

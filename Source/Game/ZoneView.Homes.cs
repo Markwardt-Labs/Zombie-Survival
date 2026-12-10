@@ -118,7 +118,7 @@ public sealed partial class ZoneView
         int ground = door.End.Y;
         List<Sprite2D> pieces = [.. front.GetChildren().OfType<Sprite2D>().Where(s => s.Material == null)];
         Vector2 corner = new(building.CenterX - (facade.Texture.GetWidth() / 2), CityMap.BaseY - facade.Texture.GetHeight());
-        HashSet<int> overpainted = StreetPropCatalog.Overpainted(Zone.StreetProps);
+        HashSet<int> overpainted = world.City.HiddenProps(Zone);
         List<(Image Picture, Vector2I At, bool Flip)> standing = [];
         void StandingPicture(Image picture, Vector2 foot, bool flip)
         {
@@ -138,7 +138,7 @@ public sealed partial class ZoneView
             if (!overpainted.Contains(i) && !StreetPropCatalog.IsDecal(prop.Id) && Math.Abs(prop.Position.X - building.CenterX) < (facade.Width / 2f) + 80f)
             {
                 string drawnId = StreetPropCatalog.DrawnId(Zone.StreetProps, i);
-                Standing(ArtLibrary.StreetPropIn(drawnId, prop.Seed, Zone.District), prop.Position, prop.Flip && PropLettering.CanFlipStreet(drawnId));
+                Standing(ArtLibrary.StreetPropIn(drawnId, StreetLooks.Seed(Zone.StreetProps, i), Zone.District), prop.Position, prop.Flip && PropLettering.CanFlipStreet(drawnId));
             }
         }
 

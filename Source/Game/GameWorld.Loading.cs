@@ -42,6 +42,7 @@ public partial class GameWorld
         cityTask = WorkerPool.Art.Run(() =>
         {
             CityMap generated = CityMap.Generate(seed, progress);
+            generated.ClearStagedBlockers();
             return (generated, generated.PlannedEncounters.ToList());
         });
         ArtLibrary.PrepareGround();
@@ -132,7 +133,17 @@ public partial class GameWorld
     /// <summary>Returns the city for a seed: the one already generated in the background when there is one, otherwise a new one made on the spot.</summary>
     private CityMap TakeCity(int seed)
     {
-        CityMap city = readyCity is { } ready && ready.Seed == seed ? ready : CityMap.Generate(seed);
+        CityMap city;
+        if (readyCity is { } ready && ready.Seed == seed)
+        {
+            city = ready;
+        }
+        else
+        {
+            city = CityMap.Generate(seed);
+            city.ClearStagedBlockers();
+        }
+
         readyPlans = ReferenceEquals(city, readyCity) ? readyPlans : null;
         readyCity = null;
         return city;

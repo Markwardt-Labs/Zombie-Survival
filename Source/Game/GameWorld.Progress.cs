@@ -196,6 +196,7 @@ public partial class GameWorld
         }
 
         UpdateBaseDressing(dt);
+        UpdateManorHome(dt);
         markerTimer -= dt;
         if (markerTimer <= 0f)
         {

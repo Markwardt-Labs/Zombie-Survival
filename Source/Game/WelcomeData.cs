@@ -66,7 +66,7 @@ public sealed class ProgressSync
     public List<string> Achievements { get; init; } = [];
 }
 
-/// <summary>One world event site as a joining client receives it.</summary>
+/// <summary>One world event site as a joining client receives it and as the save keeps it (<see cref="LyingData.Sites"/>).</summary>
 public sealed class EventSiteSync
 {
     public int Id { get; init; }

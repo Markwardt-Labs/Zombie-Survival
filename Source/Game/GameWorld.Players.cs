@@ -39,6 +39,7 @@ public partial class GameWorld
         ApplyPlayerSave(saved);
         if (IsHost)
         {
+            HostClaimTraps(peer, session.PlayerName);
             RestoreBedroll(peer, saved);
         }
 
@@ -309,6 +310,7 @@ public partial class GameWorld
             Cycle = session.Save?.DirectorCycle ?? 0,
             HordesSurvived = session.Save?.HordesSurvived ?? 0,
         };
+        ResumeHorde(session.Save?.Lying.Horde);
         saveTimer = 90f;
     }
 

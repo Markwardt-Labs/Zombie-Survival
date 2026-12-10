@@ -84,6 +84,9 @@ public sealed record SaveData
     /// <summary>Gets the plants picked, wrecks stripped, rain barrels and snares of the foraging places.</summary>
     public ForageData Forage { get; init; } = new();
 
+    /// <summary>Gets the traps, campfires, event sites and strays lying in the world.</summary>
+    public LyingData Lying { get; init; } = new();
+
     public Dictionary<string, PlayerSave> Players { get; init; } = [];
 }
 

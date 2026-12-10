@@ -42,6 +42,7 @@ public sealed partial class ZoneView : Node2D
 
         RefreshBaseMarkers();
         RefreshBaseDressing();
+        RefreshManorHome();
         RefreshRouteMarks();
         RefreshCampaignLook();
         RememberBuilt();

@@ -24,6 +24,7 @@ public partial class GameWorld
 
         Local.Bag.TakeOne(slot);
         BagChanged();
+        SendInventoryNow();
         PlayOwn("equip", 0.7f);
         Local.StartWork(CrewTool.Coil, FieldUseLook.SetSeconds);
         if (IsHost)
@@ -51,6 +52,7 @@ public partial class GameWorld
             return;
         }
 
+        trap.OwnerName = player.DisplayName;
         if (HasPeers)
         {
             Rpc(nameof(RpcTrapPlaced), trap.Id, (int)kind, trap.Zone, trap.Position, peer, trap.Timer);
@@ -166,7 +168,7 @@ public partial class GameWorld
 
         int mechanics = SkillsOf(trap.Owner).Level(SkillKind.Mechanics);
         HostGrantXp(trap.Owner, SkillKind.Mechanics, SkillRules.TrapCatchXp);
-        if (effect.Breaks && spawnRandom.Chance(SkillRules.TrapSalvage(mechanics)))
+        if (effect.Breaks && GetPlayer(trap.Owner) != null && spawnRandom.Chance(SkillRules.TrapSalvage(mechanics)))
         {
             SendGrant(trap.Owner, "scrap", 1);
             BroadcastSound("wirecut", trap.Zone, trap.Position);
@@ -185,7 +187,7 @@ public partial class GameWorld
 
         if (trap.Kind == TrapKind.Glass)
         {
-            AddZombieBleed(zombie, TrapRules.GlassBleedRate, TrapRules.GlassBleedSeconds, trap.Owner);
+            AddZombieBleed(zombie, TrapRules.GlassBleedRate, TrapRules.GlassBleedSeconds, GetPlayer(trap.Owner) != null ? trap.Owner : -1);
         }
         else if (trap.Kind == TrapKind.Fire)
         {
@@ -193,8 +195,26 @@ public partial class GameWorld
         }
     }
 
+    // A player who is back, or whose traps came out of the save, gets them again under their new number (host only).
+    private void HostClaimTraps(int peer, string name)
+    {
+        foreach (TrapState trap in traps.Claim(name, peer))
+        {
+            if (HasPeers)
+            {
+                Rpc(nameof(RpcTrapOwner), trap.Id, peer);
+            }
+        }
+    }
+
     private void RemoveTrap(TrapState trap)
     {
+        // A bedroll torn up while its owner is away must not come back with them.
+        if (trap.Kind == TrapKind.Bedroll && GetPlayer(trap.Owner) == null && savedPlayers.TryGetValue(trap.OwnerName, out PlayerSave? absent))
+        {
+            savedPlayers[trap.OwnerName] = absent with { Bedroll = null };
+        }
+
         traps.Remove(trap.Id);
         if (HasPeers)
         {
@@ -305,6 +325,15 @@ public partial class GameWorld
         if (built && Enum.IsDefined((TrapKind)(byte)kind) && zone >= 0 && zone < City.Zones.Count)
         {
             traps.Mirror(new TrapState { Id = id, Kind = (TrapKind)(byte)kind, Zone = zone, Position = position, Owner = owner, Timer = timer });
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcTrapOwner(int id, int owner)
+    {
+        if (built)
+        {
+            traps.Reassign(id, owner);
         }
     }
 

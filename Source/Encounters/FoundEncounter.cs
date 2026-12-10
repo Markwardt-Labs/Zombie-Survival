@@ -69,7 +69,23 @@ public sealed partial class FoundEncounter : OneShotEncounter
 
     /// <inheritdoc />
     public override EncounterPicture Draw(EncounterPlan plan, EncounterState state)
-        => new(state.Done ? [Prop(plan, "main", prop, plan.Seed % 2 == 0, shadow)] : [Prop(plan, "main", prop, plan.Seed % 2 == 0, shadow), Prop(plan, "side", extra, plan.Seed % 3 == 0, 12)], []);
+    {
+        List<EncounterSprite> sprites = [Prop(plan, "main", prop, plan.Seed % 2 == 0, shadow)];
+        if (!state.Done)
+        {
+            sprites.Add(Prop(plan, "side", extra, plan.Seed % 3 == 0, 12));
+        }
+
+        FindCircumstance circumstance = FindCircumstances.Of(plan);
+        if (circumstance != FindCircumstance.Plain)
+        {
+            // In front of the main piece and to the side away from the other, where it is walked past.
+            Vector2 at = plan.Point("main") + new Vector2(-(shadow / 2f) - 14f, 7f);
+            sprites.Add(new EncounterSprite("clue", at.Round(), string.Empty, EncounterPaint.Clue(circumstance, plan.Seed, state.Done), false, 0));
+        }
+
+        return new([.. sprites], []);
+    }
 
     /// <inheritdoc />
     protected override void Layout(EncounterPlan plan, SeededRandom random)
@@ -96,11 +112,17 @@ public sealed partial class FoundEncounter : OneShotEncounter
             found.Add(night!.Bonus);
         }
 
+        if (FindCircumstances.Extra(plan) is { } left)
+        {
+            found.Add(left);
+        }
+
         host.Give(peer, found);
         host.Sound(sound, plan.Zone, plan.Anchor);
-        if (dark)
+        int dead = (dark ? night!.Zombies + (host.Group >= 4 ? 1 : 0) : 0) + (FindCircumstances.Of(plan) == FindCircumstance.Struggle ? 1 : 0);
+        if (dead > 0)
         {
-            host.SpawnZombies(plan.Zone, plan.Anchor, night!.Zombies + (host.Group >= 4 ? 1 : 0), 200f, 320f);
+            host.SpawnZombies(plan.Zone, plan.Anchor, dead, 200f, 320f);
         }
     }
 

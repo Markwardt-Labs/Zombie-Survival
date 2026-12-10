@@ -69,6 +69,7 @@ public partial class GameWorld
             Dogs = Dogs.ToData(),
             Pets = Pets.ToData(),
             Forage = Forage.ToData(),
+            Lying = LyingToData(),
             Players = players,
         };
     }
@@ -120,6 +121,7 @@ public partial class GameWorld
         }
 
         LoadClearedRubble(save.ClearedRubble);
+        LoadLying(save.Lying);
 
         foreach (KeyValuePair<int, DoorSave> door in save.Doors)
         {

@@ -29,6 +29,9 @@ public enum BaseArea : byte
 
     /// <summary>Along the fence of the yard or the parapet of the roof.</summary>
     Fence,
+
+    /// <summary>Where something too big to carry upstairs goes: the yard of the manor, otherwise the ground floor.</summary>
+    Garage,
 }
 
 /// <summary>One prop a project puts into the base.</summary>
@@ -238,9 +241,9 @@ public static class BaseCatalog
         [BaseProjects.BeaconTower] = [new(BaseProp.BeaconMast, BaseArea.Roofline)],
         [BaseProjects.SirenArray] = [new(BaseProp.SirenPole, BaseArea.Roofline)],
         [BaseProjects.BeaconLink] = [new(BaseProp.BeaconCable, BaseArea.Outdoor)],
-        [BaseProjects.VehicleBay] = [new(BaseProp.Vehicle, BaseArea.Store)],
-        [BaseProjects.Boatyard] = [new(BaseProp.BoatStand, BaseArea.Store)],
-        [BaseProjects.Handcar] = [new(BaseProp.HandcarCradle, BaseArea.Store)],
+        [BaseProjects.VehicleBay] = [new(BaseProp.Vehicle, BaseArea.Garage)],
+        [BaseProjects.Boatyard] = [new(BaseProp.BoatStand, BaseArea.Garage)],
+        [BaseProjects.Handcar] = [new(BaseProp.HandcarCradle, BaseArea.Garage)],
     };
 
     /// <summary>Returns the size and behaviour of a prop.</summary>

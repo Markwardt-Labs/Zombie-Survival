@@ -165,7 +165,7 @@ public static class BaseLayoutPlan
     private static IEnumerable<BaseSpace> Order(IReadOnlyList<BaseSpace> rooms, BaseSpace? outdoor, BaseArea area)
     {
         bool outside = area is BaseArea.Outdoor or BaseArea.Gate or BaseArea.Roofline or BaseArea.Fence;
-        if (outside && outdoor != null)
+        if ((outside && outdoor != null) || (area == BaseArea.Garage && outdoor?.Kind == BaseSpaceKind.Yard))
         {
             yield return outdoor;
         }
@@ -182,6 +182,7 @@ public static class BaseLayoutPlan
             BaseArea.SickBay => 2,
             BaseArea.Store => 3,
             BaseArea.Barracks => rooms.Count - 1,
+            BaseArea.Garage => 0,
             _ => rooms.Count - 1,
         } % rooms.Count;
         for (int i = 0; i < rooms.Count; i++)
@@ -392,6 +393,8 @@ public static class BaseLayoutPlan
                 keep.Add(new Rect2(at.X - 44f, at.Y - 34f, 88f, 68f));
             }
 
+            // The message painted for passing aircraft stays readable.
+            keep.AddRange(RoofDecals.Plan(zone).Where(d => d.Id == "decal_message").Select(d => d.Rect));
             floor = new Rect2(floor.Position.X + 18f, floor.Position.Y + 8f, floor.Size.X - 36f, floor.Size.Y - 14f);
             return new BaseSpace(zone.Id, BaseSpaceKind.Roof, floor, blockers ?? zone.Blockers, keep, wallTaken, [], floor.Position.Y, 0f);
         }

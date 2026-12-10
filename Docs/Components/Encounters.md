@@ -44,6 +44,10 @@ District flavour comes from the weights (Military and Industrial favour Soldier,
 
 `-- --auto=encounters` visits one of each kind and plays several through, with screenshots.
 
+## How a find was left
+
+Every data built find (`FoundEncounter`) is also left in one of four ways (`FindCircumstances`, its own roll from the plan seed, so planning and old saves are unchanged): plain (two in five), left in haste (a tipped bag; one stack of the district's goods more), marked (a chalk survivor sign; one chalk more) or after a struggle (blood and a dropped glove; one bandage more, and one zombie comes when it is taken). The clue lies on the pavement (`EncounterPaint.Clue`) and stays, without its loose goods, once the find is taken.
+
 ## Fourth wave
 
 Six more kinds (ids 22 to 27, all `OneShotEncounter`s on existing street props): Archer's Blind (arrows and maybe a throwing knife; at night the rummaging draws the dead), Well (fills an empty bottle with two waters), Soup Cart (swaps goods for hot food by day, shuttered at night), Cyclist's Saddlebag (tape, a quick patch, a chain or rope), Night Watcher (a barrel fire; a hot cup buys a source reveal, only at night) and Bleeding Traveler (needs a dressing or tourniquet; pays with district loot and morale, the blood draws the dead at night). `EncounterWho.Night` and `IEncounterHost.Night` carry the time of day.

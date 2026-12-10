@@ -92,6 +92,11 @@ public partial class GameWorld
         }
 
         TrapState? bedroll = traps.Place(TrapKind.Bedroll, spot.Zone, new Vector2(spot.X, spot.Y), peer);
+        if (bedroll != null)
+        {
+            bedroll.OwnerName = peerNames.GetValueOrDefault(peer, string.Empty);
+        }
+
         if (bedroll != null && HasPeers)
         {
             Rpc(nameof(RpcTrapPlaced), bedroll.Id, (int)TrapKind.Bedroll, bedroll.Zone, bedroll.Position, peer, 0f);

@@ -1,0 +1,59 @@
+namespace Markwardt.ZombieSurvival;
+
+public partial class GameWorld
+{
+    // What is set down or left lying, as it goes into the save (host only).
+    private LyingData LyingToData()
+    {
+        List<(DogSpot Spot, double Until)> strays = packDogs.Where(p => !Dogs.HasAdopted(p.Spot.Id)).ToList();
+        return new LyingData
+        {
+            Traps = traps.ToSave(),
+            Campfires = [.. campfires],
+            Sites = EventSitesToSync(),
+            NextSiteId = nextSiteId,
+            Caches = [.. eventCaches.Order(StringComparer.Ordinal)],
+            Signals = new Dictionary<string, int>(distressSignals),
+            Pack = strays.Count == 0 ? string.Empty : EncodePack(strays.Select(p => p.Spot)),
+            PackLeft = strays.Count == 0 ? 0f : (float)Math.Max(0d, strays.Max(p => p.Until) - PlayedSeconds),
+            Horde = HordeUnderWay(),
+        };
+    }
+
+    // Puts everything back where it lay. Runs after the rest of the save is in, since the play time and the befriended dogs are read here.
+    private void LoadLying(LyingData data)
+    {
+        foreach (TrapSave trap in data.Traps)
+        {
+            if (trap.Zone >= 0 && trap.Zone < City.Zones.Count && trap.Kind is >= 0 and <= byte.MaxValue && Enum.IsDefined((TrapKind)(byte)trap.Kind) && (TrapKind)(byte)trap.Kind != TrapKind.Bedroll && TrapRules.CanPlaceIn(City.Zones[trap.Zone].Kind))
+            {
+                traps.Restore(trap);
+            }
+        }
+
+        foreach (Campfire fire in data.Campfires.Where(f => f.Left > 0f && f.Zone >= 0 && f.Zone < City.Zones.Count).Take(CampfireRules.MaxFires))
+        {
+            campfires.Add(fire);
+            nextCampfireId = Math.Max(nextCampfireId, fire.Id + 1);
+        }
+
+        OnCampfiresChanged();
+        LoadEventSites(data.Sites);
+        nextSiteId = Math.Max(nextSiteId, data.NextSiteId);
+        eventCaches.UnionWith(data.Caches);
+        foreach (KeyValuePair<string, int> signal in data.Signals)
+        {
+            distressSignals[signal.Key] = signal.Value;
+        }
+
+        if (data.Pack.Length > 0 && data.PackLeft > 0f)
+        {
+            LoadPack(data.Pack);
+            double until = PlayedSeconds + data.PackLeft;
+            for (int i = 0; i < packDogs.Count; i++)
+            {
+                packDogs[i] = (packDogs[i].Spot, until);
+            }
+        }
+    }
+}

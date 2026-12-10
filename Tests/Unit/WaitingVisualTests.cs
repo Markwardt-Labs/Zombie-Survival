@@ -32,6 +32,8 @@ public class WaitingVisualTests(Node testScene) : TestClass(testScene)
     [Test]
     public void AProppedFigureHoldsItsPoseAndRisesFromThere()
     {
+        // Painted up front, since a figure shown before its art is ready has no frames yet.
+        ArtLibrary.Zombie(ZombieKind.Walker, 1);
         ActorSprite sprite = new();
         sprite.ShowZombie(ZombieKind.Walker, 1);
         sprite.Play(AnimClip.Die);

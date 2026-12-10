@@ -11,6 +11,8 @@ public sealed class PacingDirector
 
     private float sinceHorde;
 
+    private bool resume;
+
     public PacingDirector(int seed, float grace = 55f)
     {
         random = new SeededRandom(seed);
@@ -26,6 +28,9 @@ public sealed class PacingDirector
     public float Elapsed { get; private set; }
 
     public float PhaseTime { get; private set; }
+
+    /// <summary>Gets the seconds the phase has left at most.</summary>
+    public float TimeLeft => Math.Max(0f, timer);
 
     public static float WarningSeconds { get; } = 7f;
 
@@ -50,9 +55,10 @@ public sealed class PacingDirector
             case DirectorPhase.Quiet:
                 if (timer <= 0f)
                 {
-                    bool horde = Cycle >= profile.MinCycle && Elapsed >= profile.FirstHordeSeconds && (random.Chance(profile.ChancePerCycle) || sinceHorde > profile.ForceAfterSeconds);
+                    bool horde = resume || (Cycle >= profile.MinCycle && Elapsed >= profile.FirstHordeSeconds && (random.Chance(profile.ChancePerCycle) || sinceHorde > profile.ForceAfterSeconds));
                     if (horde)
                     {
+                        resume = false;
                         Enter(DirectorPhase.Warning, WarningSeconds, events);
                         events.Add(new DirectorEvent(DirectorEventKind.Scream));
                     }
@@ -105,6 +111,13 @@ public sealed class PacingDirector
         }
 
         return events;
+    }
+
+    /// <summary>Calls a horde again after a number of quiet seconds, for a game that was saved with one under way.</summary>
+    public void Resume(float seconds)
+    {
+        resume = true;
+        Enter(DirectorPhase.Quiet, seconds, []);
     }
 
     /// <summary>Sets how long the horde phase that has just begun lasts at most, from the horde that was rolled for it.</summary>

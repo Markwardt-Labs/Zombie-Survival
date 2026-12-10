@@ -6,6 +6,8 @@ public partial class GameWorld
 
     private HordeSpec? hordeSpec;
 
+    private HordeSpec? resumedHorde;
+
     private HordeProfile hordeProfile = HordeScaling.For(0, 1);
 
     private HordeAnchor[] waveAnchors = [];
@@ -32,6 +34,82 @@ public partial class GameWorld
         bool storm = eventKind is WorldEventKind.Storm or WorldEventKind.Thunderstorm;
         hordeSpec = HordeSpecs.Roll(Seed, director.HordesSurvived, (int)PlayedSeconds, HordeProfileNow(), DeepestDistrict(), Players.Count, IsNightNow, storm, Difficulty);
         return hordeSpec;
+    }
+
+    /// <summary>How long after loading a horde that was under way is called again.</summary>
+    private static readonly float hordeResumeSeconds = 15f;
+
+    // What is left of the horde that was called or is under way, for the save: the dead still hunting with it and those yet to come (host only).
+    private HordeSpec? HordeUnderWay()
+    {
+        if (resumedHorde != null)
+        {
+            return resumedHorde;
+        }
+
+        if (hordeSpec == null || !hordeAnnounced)
+        {
+            return null;
+        }
+
+        if (director.Phase == DirectorPhase.Warning)
+        {
+            return hordeSpec;
+        }
+
+        if (director.Phase != DirectorPhase.Horde)
+        {
+            return null;
+        }
+
+        List<(ZombieKind Kind, bool Active, bool Leader)> left =
+        [
+            .. Zombies.Values.Where(z => z.Horde && z.Alive).Select(z => (z.Kind, true, z.HordeLeader)),
+            .. hordeEntries.Select(e => (e.Kind, e.Active, e.Leader)),
+        ];
+        int active = left.Count(z => z.Active);
+
+        // The director calls a horde over with this few left.
+        if (active <= 3)
+        {
+            return null;
+        }
+
+        left = [.. left.OrderByDescending(z => z.Leader).ThenByDescending(z => z.Active)];
+        return hordeSpec with
+        {
+            Kinds = left.Select(z => z.Kind).ToList(),
+            Active = active,
+            HasLeader = left[0].Leader,
+            Waves = Math.Max(1, hordeEntries.Select(e => e.Wave).Distinct().Count()),
+            Lure = !hordeLureOver,
+            Duration = Math.Max(45f, director.TimeLeft),
+        };
+    }
+
+    // Takes up the horde a save was made in: the director calls it again after a short breath.
+    private void ResumeHorde(HordeSpec? saved)
+    {
+        if (saved == null || saved.Kinds.Count == 0 || !saved.Kinds.All(Enum.IsDefined) || Campaign.Beacon == BeaconPhase.Won)
+        {
+            return;
+        }
+
+        resumedHorde = saved;
+        director.Resume(hordeResumeSeconds);
+    }
+
+    // The horde to warn of: the one from the save, if one waits.
+    private HordeSpec NextHorde()
+    {
+        if (resumedHorde is not { } saved)
+        {
+            return RollHorde();
+        }
+
+        resumedHorde = null;
+        hordeSpec = saved;
+        return saved;
     }
 
     /// <summary>Starts a rolled horde on the host: plans when each zombie comes and which are active, and sets how long the phase lasts.</summary>

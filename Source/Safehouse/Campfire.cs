@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>A campfire a player lit in a street. The host owns the list, counts the burn time down and sends the list to everyone; fires are never saved.</summary>
+/// <summary>A campfire a player lit in a street. The host owns the list, counts the burn time down and sends the list to everyone; the fires are kept in the save with the time they have left.</summary>
 public sealed class Campfire
 {
     /// <summary>Gets or sets the id, unique while the game runs.</summary>

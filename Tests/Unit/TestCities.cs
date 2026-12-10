@@ -16,7 +16,8 @@ public static class TestCities
         {
             foreach (int other in shared.Where(s => s != seed))
             {
-                Task.Run(() => For(other).Value);
+                // On the art pool, which the game stops and waits for as it exits: a city still being built while the engine shuts down crashes it.
+                WorkerPool.Art.Run(() => For(other).Value);
             }
         }
 
@@ -33,5 +34,5 @@ public static class TestCities
     }
 
     private static Lazy<CityMap> For(int seed)
-        => cache.GetOrAdd(seed, s => new Lazy<CityMap>(() => CityMap.Generate(s), LazyThreadSafetyMode.ExecutionAndPublication));
+        => cache.GetOrAdd(seed, s => new Lazy<CityMap>(() => CityMap.Generate(s, new LoadProgress { Cooperative = !WorkerPool.Art.Stopping }), LazyThreadSafetyMode.ExecutionAndPublication));
 }

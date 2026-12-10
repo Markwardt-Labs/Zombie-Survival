@@ -139,7 +139,7 @@ public partial class GameWorld
                     SpawnSkirmish(Campaign.Beacon == BeaconPhase.Won ? Math.Max(1, directorEvent.Count / 3) : Difficulty.Zombies(ZombieRoster.Scale(directorEvent.Count, ZombieGroup, directorEvent.Count + 4, DeepestDistrict(), Players.Count)));
                     break;
                 case DirectorEventKind.Scream when Campaign.Beacon != BeaconPhase.Won:
-                    BroadcastScream(RollHorde());
+                    BroadcastScream(NextHorde());
                     break;
                 case DirectorEventKind.SpawnHorde when Campaign.Beacon != BeaconPhase.Won:
                     StartHorde(hordeSpec ?? RollHorde());

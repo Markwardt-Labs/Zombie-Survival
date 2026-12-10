@@ -11,8 +11,11 @@ public sealed class TrapState
 
     public required Vector2 Position { get; init; }
 
-    /// <summary>Gets the peer that set the trap.</summary>
-    public required int Owner { get; init; }
+    /// <summary>Gets or sets the peer that set the trap, or 0 while its owner from the save is not in the game.</summary>
+    public required int Owner { get; set; }
+
+    /// <summary>Gets or sets the name of the player who set the trap, which outlives the peer number (host side only).</summary>
+    public string OwnerName { get; set; } = string.Empty;
 
     /// <summary>Gets or sets the seconds an alarm still rings, or a tripwire waits before it can go off again.</summary>
     public float Timer { get; set; }

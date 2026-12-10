@@ -309,8 +309,13 @@ public partial class AutoPilot
                 {
                     if (crew.IdlePose != NpcIdlePose.None && seen.Add(crew.IdlePose))
                     {
+                        NpcIdlePose pose = crew.IdlePose;
                         GD.Print($"looseends crew: member {crew.MemberId} shows {crew.IdlePose} at {hour:0.0} h in zone {zone}");
-                        Shot($"looseends_crew_{crew.IdlePose}");
+
+                        // The camera follows the player, who must stand by the member for the picture to hold them.
+                        world.DebugTeleport(zone, crew.Position + new Vector2(30f, 16f));
+                        await Wait(0.3);
+                        Shot($"looseends_crew_{pose}");
                     }
 
                     LooseCheck(crew.IdlePose != NpcIdlePose.Pace, "a crew member paces off the post");

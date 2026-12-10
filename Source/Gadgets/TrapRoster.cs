@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The traps lying in the world. The host owns it and decides when they go off; every peer keeps a copy to draw them and to count how many each player has out. Traps are not saved.</summary>
+/// <summary>The traps lying in the world. The host owns it and decides when they go off; every peer keeps a copy to draw them and to count how many each player has out. The armed ones are kept in the save under the name of their owner (<see cref="ToSave"/>).</summary>
 public sealed class TrapRoster
 {
     private readonly List<TrapState> traps = [];
@@ -56,6 +56,39 @@ public sealed class TrapRoster
     /// <summary>Finds the trap of a peer nearest to a point within reach that can still be picked up, or null.</summary>
     public TrapState? PickableNear(int owner, int zone, Vector2 point)
         => traps.Where(t => t.Owner == owner && t.Zone == zone && !t.Sprung && t.Position.DistanceTo(point) <= TrapRules.PickupReach).OrderBy(t => t.Position.DistanceTo(point)).FirstOrDefault();
+
+    /// <summary>Returns the traps to keep in a save: all that are not spent, without the bedrolls, which are kept with their players.</summary>
+    public List<TrapSave> ToSave()
+        => traps.Where(t => !t.Sprung && t.Kind != TrapKind.Bedroll && t.OwnerName.Length > 0).Select(t => new TrapSave { Kind = (int)t.Kind, Zone = t.Zone, X = t.Position.X, Y = t.Position.Y, Owner = t.OwnerName, Timer = t.Timer }).ToList();
+
+    /// <summary>Puts back a trap from a save, unclaimed until its owner is in the game.</summary>
+    public TrapState Restore(TrapSave saved)
+    {
+        TrapState trap = new() { Id = nextId++, Kind = (TrapKind)(byte)saved.Kind, Zone = saved.Zone, Position = new Vector2(saved.X, saved.Y), Owner = 0, OwnerName = saved.Owner, Timer = Math.Max(0f, saved.Timer) };
+        traps.Add(trap);
+        return trap;
+    }
+
+    /// <summary>Gives the traps set under a name to the peer that now plays it, and returns those that changed hands.</summary>
+    public List<TrapState> Claim(string name, int peer)
+    {
+        List<TrapState> claimed = traps.Where(t => t.Owner != peer && t.OwnerName == name).ToList();
+        foreach (TrapState trap in claimed)
+        {
+            trap.Owner = peer;
+        }
+
+        return claimed;
+    }
+
+    /// <summary>Hands a trap to another peer (client side); an id not known is ignored.</summary>
+    public void Reassign(int id, int peer)
+    {
+        if (Find(id) is { } trap)
+        {
+            trap.Owner = peer;
+        }
+    }
 
     /// <summary>Serializes the traps for a player who has just joined.</summary>
     public string Serialize()

@@ -48,6 +48,25 @@ public class BaseLayoutTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void VehiclesAreNeverCarriedUpstairs()
+    {
+        string[] bulky = [BaseProjects.VehicleBay, BaseProjects.Boatyard, BaseProjects.Handcar];
+        foreach (int seed in seeds)
+        {
+            CityMap city = TestCities.Get(seed);
+            foreach (BuildingInfo building in Candidates(city).Append(city.Buildings[city.Manor.BuildingId]))
+            {
+                BaseLayout layout = BaseLayoutPlan.ForCity(city, building.Id, bulky, seed);
+                foreach (BaseSpot spot in layout.Spots.Where(s => bulky.Contains(s.Project)))
+                {
+                    int expected = building.IsManor ? city.Manor.YardZone : building.Rooms.Min();
+                    spot.Zone.ShouldBe(expected, $"seed {seed} building {building.Id} {spot.Prop}");
+                }
+            }
+        }
+    }
+
+    [Test]
     public void ABareBaseShowsOnlyTheStash()
     {
         CityMap city = TestCities.Get(4);

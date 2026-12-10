@@ -134,6 +134,16 @@ public partial class GameWorld
         }
     }
 
+    // What has just left the bag for the world must reach the host before the word that it was set down, or a save in between would keep both.
+    private void SendInventoryNow()
+    {
+        if (!IsHost)
+        {
+            inventoryDirty = false;
+            SendInventory();
+        }
+    }
+
     private void SendInventory()
     {
         string json = JsonSerializer.Serialize(Local.Bag.ToData());
@@ -324,6 +334,7 @@ public partial class GameWorld
         // Until their machine says otherwise the gauge reads what was kept, not a full tank that a save in between would store.
         player.SetFuel(FuelGauge.Stage(saved?.Fuel ?? 0f), false);
         HostProfileJoined(peer, saved);
+        HostClaimTraps(peer, name);
         RestoreBedroll(peer, saved);
         remoteBags[peer] = saved?.Inventory ?? new InventoryData();
         List<string[]> roster = Players.Values.Select(p => new[] { p.PeerId.ToString(System.Globalization.CultureInfo.InvariantCulture), p.DisplayName, p.Look.Encode(), p.FlashlightOn ? "1" : "0" }).ToList();

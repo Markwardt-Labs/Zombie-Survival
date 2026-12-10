@@ -256,7 +256,9 @@ public partial class GameWorld
         for (int i = 1; i < size; i++)
         {
             Vector2 offset = new(spawnRandom.Range(-34f, 34f), 0f);
-            ZombieActor mate = SpawnZombie(lead.Kind, lead.Zone, lead.Position + offset);
+            // A mate of the pack does not come out of the inside of a wreck.
+            Vector2 at = City.Zones[lead.Zone].NearestStandable(lead.Position + offset, 40f) ?? lead.Position;
+            ZombieActor mate = SpawnZombie(lead.Kind, lead.Zone, at);
             mate.Aggro = aggro;
             mate.Horde = lead.Horde;
         }

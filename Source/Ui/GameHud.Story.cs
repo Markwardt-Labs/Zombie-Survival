@@ -32,7 +32,7 @@ public partial class GameHud
         // With nothing heard there is no list to split off: the note would be cut to the height of the short list at large interface sizes.
         if (played.Count == 0)
         {
-            page.AddChild(MenuTheme.EmptyState("radio", "Nothing on the air yet. Pick a base and a voice on the old emergency band will start to talk.", 240));
+            page.AddChild(MenuTheme.EmptyState("radio", UiText.RadioSilence(world.Campaign.Base >= 0), 240));
             return page;
         }
 

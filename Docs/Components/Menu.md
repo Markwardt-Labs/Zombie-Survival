@@ -32,9 +32,13 @@ The main menu has Continue, Start, Load, Join, Settings and Quit; there is no ch
 - Inventory: the survivor with the Head, Body and Hand slots, the 16 slot bag grid, and the details of the selected item with Use or Equip, Reload, Recipes, Drop, Discard, Take off, and a row that moves the item to quick slot 1 to 8 (`InventoryModel`, `Inventory.Swap`).
 - Crafting: the recipes the player knows, grouped by category, with filter chips and a Can make now toggle once the list is long (`CraftingModel`). Rows are colored Ready, Short or Locked; the detail shows each ingredient as have over need, the station requirements and the reason a recipe cannot be made (`CraftBlocker`). Crafting itself still needs the base.
 - Skills (a picture and one line while no skill has been practised), Journal (up to seven sub pages in a left list, each shown once it has content, named without counts), Locations (`Docs/Components/Locations.md`) and People reuse the builders of the old panels.
-- Base (H, `BasePage`): the overview (place, guard strength, storage, the projects built and ready, outposts with their state and risk, route risk, the Watchtower lines) and every base control, by where the player stands: Make this my base or Move base here, Claim as outpost, Retake or Give up outpost in a building or at a station; at the base Projects and crafting and Open storage (the modals), Rest and save and the alarm beacon. The Locations page holds none of them.
+- Base (H, `BasePage`): the overview (place, the whole defense against raids and the guard strength in it, storage, the projects built and ready, outposts with their state and risk, route risk, the Watchtower lines) and every base control, by where the player stands: Make this my base or Move base here, Claim as outpost, Retake or Give up outpost in a building or at a station; at the base Projects and crafting and Open storage (the modals), Rest and save and the alarm beacon. The Locations page holds none of them.
 - Empty pages (People, Requests, Radio, Pets) show a dim painted icon over one quiet line (`MenuTheme.EmptyState`) instead of a bare sentence.
 - Settings: Resume, Save game and Leave to menu above the shared `SettingsForm` and key bindings, embedded so it fills the page.
+
+## Wording
+
+Distances are read in meters (`InventoryModel.Meters`, 20 px to the meter): reach, range and how far a shot draws the dead in the item details, and the suppressor mod. No player text speaks of pixels. The list pages and the inventory's left columns keep an inset beside their scroll bar, and the Locations rows of the compact layout put the status on the name's line so the address keeps the column.
 
 ## Look and scale
 

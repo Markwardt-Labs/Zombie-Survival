@@ -164,6 +164,20 @@ public static class BaseCrewRules
     /// <summary>The seconds a patrolling guard stands at each end of the beat.</summary>
     public static readonly float PatrolPause = 3.5f;
 
+    /// <summary>Returns whether a pose works on something that has to stand beside the worker. A meal is held in the hands and a watch needs nothing.</summary>
+    public static bool NeedsStation(CrewPose pose)
+        => pose is CrewPose.Hoe or CrewPose.Hammer or CrewPose.Dress or CrewPose.Stir or CrewPose.Study;
+
+    /// <summary>Returns whether a worker at a spot can reach the station of a width with its foot at a point.</summary>
+    public static bool Reaches(Vector2 spot, Vector2 station, float width)
+        => Math.Abs(spot.X - station.X) <= (width / 2f) + StationReach && Math.Abs(spot.Y - station.Y) <= StationDepth;
+
+    /// <summary>How far past the end of a station a tool still lands on it.</summary>
+    public static readonly float StationReach = 22f;
+
+    /// <summary>How far in front of or behind the foot of a station a worker may stand at it.</summary>
+    public static readonly float StationDepth = 40f;
+
     /// <summary>Returns the pose of an activity at an hour: guards stand the watch at night and walk a beat by day.</summary>
     public static CrewPose PoseOf(RoutineActivity activity, float hour, Specialist? specialist = null)
         => activity switch

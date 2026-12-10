@@ -33,6 +33,7 @@ public sealed partial class WardenActor : Node2D
         Name = $"Warden{index}";
         AddChild(sprite);
         sprite.ShowSurvivor(WardenPatrolRules.Look(world.Seed, index), WeaponStyle.None);
+        sprite.FollowWeather(() => world.SkyOver(zone));
         sprite.Step(index * 0.31f);
         Position = new Vector2(doorX, CityMap.LaneY);
         ZIndex = world.ActorLayer(zone, Position);

@@ -13,8 +13,6 @@ public sealed partial class DefenderActor : Node2D
 
     private float gunLeft;
 
-    private int blows;
-
     /// <summary>The seconds a guard keeps the rifle up after a shot before taking the hand weapon again.</summary>
     public static readonly float GunSeconds = 2.5f;
 
@@ -30,6 +28,7 @@ public sealed partial class DefenderActor : Node2D
         melee = PartyRules.WeaponFor(member.Trade);
         sprite.ShowSurvivor(look, melee);
         sprite.PrepareSwings();
+        sprite.FollowWeather(() => world.SkyOver(zone));
 
         // The rifle for the far ones is painted ahead, so it is in the hands with the first shot.
         ArtLibrary.PrepareSurvivor(look, WeaponStyle.Rifle, 0);
@@ -62,8 +61,8 @@ public sealed partial class DefenderActor : Node2D
         }
     }
 
-    /// <summary>Swings or fires at an x. A shot is fired from a rifle, never from the hand weapon.</summary>
-    public void Strike(float x, bool shot = false)
+    /// <summary>Swings or fires at an x. A shot is fired from a rifle, never from the hand weapon. The host counts the blows of the defense and sends the count with each, so every machine, a late one too, swings alike.</summary>
+    public void Strike(float x, bool shot = false, int blow = 0)
     {
         LookAt(x);
         if (shot)
@@ -79,7 +78,7 @@ public sealed partial class DefenderActor : Node2D
         }
 
         PutGunDown();
-        sprite.Strike(blows++);
+        sprite.Strike(blow + Id);
     }
 
     private void PutGunDown()

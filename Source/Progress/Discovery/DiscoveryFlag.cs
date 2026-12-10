@@ -95,4 +95,7 @@ public enum DiscoveryFlag
 
     /// <summary>A happening of a day was seen in a street.</summary>
     Daily,
+
+    /// <summary>A scene left in a room was come upon.</summary>
+    RoomScene,
 }

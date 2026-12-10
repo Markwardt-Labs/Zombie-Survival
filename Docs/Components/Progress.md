@@ -53,3 +53,7 @@ Twenty achievements count recoveries, prowlers and sludge put down, trap catches
 ## Tenth wave feats and hints
 
 20 achievements (`AchievementsTenth`) read six new `PlayStat` counters (foods, keepsakes and goods held, goods used, finds, cues) and seven older ones. 15 hints (`HintPlanTenth`) wait for an item held, a find searched or a cue heard. 30 notes (`NoteTextsTenth`) are appended, and `lore.tenth` (15 topics, `DialogueModules.TenthTopics`) hangs off the ninth page. 60 barks (`BarkPlan.Tenth.cs`) cover 20 situations.
+
+## Room scenes
+
+The first room scene comes with the hint "Left as it was" (`HintContext.SawScene`), and the keepsakes taken from scenes (the `keepsakes` counter, `PlayStat.Keepsakes`) earn two feats, one for the first and one for twelve.

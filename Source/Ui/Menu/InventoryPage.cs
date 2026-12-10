@@ -50,8 +50,14 @@ public sealed class InventoryPage(MenuContext context) : MenuPage(context)
         }
         else
         {
-            page.AddChild(BuildEquipment(bag));
-            page.AddChild(BuildGrid(bag));
+            HBoxContainer carried = Row(12);
+            carried.AddChild(BuildEquipment(bag));
+            carried.AddChild(BuildGrid(bag));
+
+            // A short window cannot hold the bag and its note, so they scroll together.
+            ScrollContainer left = Scroller("carried", carried);
+            left.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
+            page.AddChild(left);
         }
 
         if (Compact)
@@ -204,16 +210,16 @@ public sealed class InventoryPage(MenuContext context) : MenuPage(context)
         if (def.IsWeapon && !RangedRules.IsRanged(stack.Id))
         {
             details.AddChild(MenuTheme.StatRow("Damage", $"{def.Damage:0}"));
-            details.AddChild(MenuTheme.StatRow("Reach", $"{def.Reach:0}"));
+            details.AddChild(MenuTheme.StatRow("Reach", InventoryModel.Meters(def.Reach)));
         }
 
         if (RangedRules.Of(stack.Id) is { } spec)
         {
             int magazine = ModRules.Magazine(spec, stack.Mods);
-            details.AddChild(MenuTheme.StatRow("Shot", $"{spec.Damage:0}{(spec.Spread ? $" x{spec.Pellets}" : string.Empty)}   range {spec.Range * ModRules.Range(stack.Mods):0}"));
+            details.AddChild(MenuTheme.StatRow("Shot", $"{spec.Damage:0}{(spec.Spread ? $" x{spec.Pellets}" : string.Empty)}   range {InventoryModel.Meters(spec.Range * ModRules.Range(stack.Mods))}"));
             details.AddChild(MenuTheme.StatRow("Loaded", $"{stack.Loaded} / {magazine}   {ItemCatalog.Get(spec.Ammo).Name} {bag.CountOf(spec.Ammo)}"));
             float noise = ModRules.ShotNoise(spec, stack.Mods);
-            details.AddChild(MenuTheme.StatRow("Noise", noise <= 0f ? "silent" : $"heard {noise:0} px away"));
+            details.AddChild(MenuTheme.StatRow("Noise", noise <= 0f ? "silent" : $"draws the dead from {InventoryModel.Meters(RangedRules.LureRadius(noise))}"));
         }
 
         if (def.IsWeapon && ModRules.Parse(stack.Mods).Count > 0)

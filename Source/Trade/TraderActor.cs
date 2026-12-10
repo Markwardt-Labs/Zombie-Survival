@@ -28,6 +28,7 @@ public sealed partial class TraderActor : Node2D, IPostedFigure
         AddChild(stall);
         AddChild(sprite);
         sprite.ShowSurvivor(visit.Look, WeaponStyle.None);
+        sprite.FollowWeather(() => world.SkyOver(visit.Zone));
         sprite.Face(visit.Id % 2 == 0);
         sprite.Step(visit.Id * 0.41f);
         Sprite2D counter = new() { Texture = TraderArt.Counter(), Centered = false, Position = new Vector2(-TraderArt.CounterWidth / 2f, 3f - TraderArt.CounterHeight) };

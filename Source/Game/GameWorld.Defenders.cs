@@ -20,6 +20,9 @@ public partial class GameWorld
 
     private int strikesShown;
 
+    // The host's count of the blows of the defense, which picks the swing of every guard.
+    private int defenseBlows;
+
     /// <summary>Gets the guards drawn in front of the base now, by roster id.</summary>
     public IReadOnlyDictionary<int, DefenderActor> Defenders => defenders;
 
@@ -197,7 +200,7 @@ public partial class GameWorld
     }
 
     /// <summary>Plays the guards, the turret and the fence landing a blow on a raider at a place (every machine).</summary>
-    private void PlayDefenderStrike(int zone, Vector2 target)
+    private void PlayDefenderStrike(int zone, Vector2 target, int blow)
     {
         if (zone != Local.Zone || BaseFront() is not { } front)
         {
@@ -212,7 +215,7 @@ public partial class GameWorld
         {
             DefenderActor guard = guards[index];
             bool melee = DefenderPlan.IsMelee(guard.Position.DistanceTo(target));
-            guard.Strike(target.X, !melee);
+            guard.Strike(target.X, !melee, blow);
             float side = target.X >= guard.Position.X ? 1f : -1f;
             if (melee)
             {
@@ -241,10 +244,11 @@ public partial class GameWorld
     /// <summary>Lets the defense kill a raider the way a blow would, so it falls with its death animation and leaves a corpse, and shows the blow everywhere (host only).</summary>
     private void DefenderKill(ZombieActor zombie)
     {
-        PlayDefenderStrike(zombie.Zone, zombie.Position);
+        int blow = defenseBlows++;
+        PlayDefenderStrike(zombie.Zone, zombie.Position, blow);
         if (HasPeers)
         {
-            Rpc(nameof(RpcDefenderStrike), zombie.Zone, zombie.Position);
+            Rpc(nameof(RpcDefenderStrike), zombie.Zone, zombie.Position, blow);
         }
 
         if (zombie.TakeHit(10000f, Vector2.Zero, -1))
@@ -271,11 +275,11 @@ public partial class GameWorld
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Unreliable)]
-    private void RpcDefenderStrike(int zone, Vector2 position)
+    private void RpcDefenderStrike(int zone, Vector2 position, int blow)
     {
         if (built && !IsHost)
         {
-            PlayDefenderStrike(zone, position);
+            PlayDefenderStrike(zone, position, blow);
         }
     }
 }

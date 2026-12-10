@@ -23,6 +23,10 @@ public sealed partial class AmbientLife
         }
     }
 
+    // The dead as the animals hear them: one that hunts crashes about, the rest shuffle.
+    private IEnumerable<(Vector2 Position, float Speed)> Dead()
+        => world.ZombiesInZone(zone.Id).Where(z => z.Alive && z.State != ZombieState.Dormant).Select(z => (z.Position, z.State is ZombieState.Chase or ZombieState.Attack ? StartleRules.HuntingSpeed : 0f));
+
     private void UpdateCritters(float dt, float hour)
     {
         if (critters.Count == 0)
@@ -31,6 +35,8 @@ public sealed partial class AmbientLife
         }
 
         List<(Vector2 Position, float Speed)> people = [.. People()];
+        List<(Vector2 Position, float Speed)> dead = [.. Dead()];
+        List<(Vector2 Position, float Reach)> lights = night > CritterRules.EyeNight ? [.. world.PlayersInZone(zone.Id).Where(p => p.FlashlightOn && !p.Dead && !p.IsHiding).Select(p => (p.Position, p.BeamRadius * CritterRules.EyeReach))] : [];
         float calm = CritterRules.Calm(world.Phase, world.Status.Day);
         bool shot = world.ShotStamp != shotSeen;
         shotSeen = world.ShotStamp;
@@ -41,7 +47,8 @@ public sealed partial class AmbientLife
                 critter.Flush(world.LastShotAt);
             }
 
-            critter.Step(dt, hour, night, wetness, cameraX, people, calm, world.ActiveEvent);
+            critter.Step(dt, hour, night, wetness, cameraX, people, calm, world.ActiveEvent, dead);
+            critter.Shine(lights, world.Lighting.Ambient);
             if (critter.TakeCall() is { } call)
             {
                 world.PlaySound(call.Sound, critter.Position, zone.Id, call.Volume);
@@ -63,6 +70,7 @@ internal sealed partial class AmbientCritter : Node2D
         Resting,
         Fleeing,
         Away,
+        Bristling,
     }
 
     private readonly CritterSpot spot;
@@ -88,6 +96,8 @@ internal sealed partial class AmbientCritter : Node2D
     private int shown = -1;
 
     private float callTimer;
+
+    private DrawLayer? eyes;
 
     private CritterCall? call;
 
@@ -141,7 +151,70 @@ internal sealed partial class AmbientCritter : Node2D
     /// <summary>Gets whether the animal is on screen and not gone.</summary>
     public bool Present => state != State.Away;
 
-    public void Step(float dt, float hour, float night, float wetness, float cameraX, IReadOnlyList<(Vector2 Position, float Speed)> people, float calm = 0f, WorldEventKind weather = WorldEventKind.None)
+    /// <summary>Gets whether the animal stands with its back up at the dead.</summary>
+    public bool IsBristling => state == State.Bristling;
+
+    /// <summary>Gets whether its eyes shine back at a light right now.</summary>
+    public bool EyesLit => eyes is { Visible: true };
+
+    /// <summary>Shows the eyes shining back at a flashlight that reaches the animal, which turns its head to it when it has nothing else to do.</summary>
+    public void Shine(IReadOnlyList<(Vector2 Position, float Reach)> lights, Color ambient)
+    {
+        Vector2? from = null;
+        if (state is State.Idle or State.Walking or State.Bristling && CritterRules.EyesShine(spot.Kind) && shown != CritterRules.Sleeping(spot.Kind))
+        {
+            foreach ((Vector2 position, float reach) in lights)
+            {
+                if (position.DistanceTo(Position) < reach)
+                {
+                    from = position;
+                    break;
+                }
+            }
+        }
+
+        if (from is not { } light)
+        {
+            if (eyes != null)
+            {
+                eyes.Visible = false;
+            }
+
+            return;
+        }
+
+        if (state == State.Idle)
+        {
+            direction = light.X >= Position.X ? 1f : -1f;
+            sprite.FlipH = direction < 0f;
+        }
+
+        if (eyes == null)
+        {
+            eyes = new DrawLayer(PaintEyes, 1) { Material = new CanvasItemMaterial { LightMode = CanvasItemMaterial.LightModeEnum.Unshaded } };
+            AddChild(eyes);
+        }
+
+        float lift = 1f / Math.Max(0.2f, ambient.Luminance);
+        eyes.Modulate = new Color(lift, lift, lift);
+        eyes.Visible = true;
+        eyes.QueueRedraw();
+    }
+
+    private void PaintEyes(DrawLayer layer)
+    {
+        (Vector2I at, int pair) = CritterArt.EyesOf(spot.Kind, Math.Max(0, shown));
+        Vector2 size = frames[0].GetSize();
+        Color shine = new(0.8f, 1f, 0.52f);
+        for (int i = 0; i < (pair > 0 ? 2 : 1); i++)
+        {
+            int x = at.X - (i * pair);
+            float left = -size.X / 2f;
+            layer.DrawRect(new Rect2(left + (direction < 0f ? size.X - 1 - x : x), -size.Y + at.Y, 1f, 1f), shine);
+        }
+    }
+
+    public void Step(float dt, float hour, float night, float wetness, float cameraX, IReadOnlyList<(Vector2 Position, float Speed)> people, float calm = 0f, WorldEventKind weather = WorldEventKind.None, IReadOnlyList<(Vector2 Position, float Speed)>? dead = null)
     {
         bool about = CritterRules.Active(spot.Kind, hour, night, wetness) && !CritterRules.Sheltering(spot.Kind, weather) && Math.Abs(spot.Position.X - cameraX) < 520f;
         (float close, float run) = CritterRules.Soothed(CritterRules.Alarm(spot.Kind).Item1, CritterRules.Alarm(spot.Kind).Item2, calm);
@@ -155,7 +228,7 @@ internal sealed partial class AmbientCritter : Node2D
                 Visible = false;
             }
 
-            bool quiet = people.All(p => p.Position.DistanceTo(spot.Position) > 120f);
+            bool quiet = people.All(p => p.Position.DistanceTo(spot.Position) > 120f) && (dead == null || dead.All(z => z.Position.DistanceTo(spot.Position) > 120f));
             if (about && quiet && awayTime > (4f + (spot.Seed % 7)) * (1f - (0.5f * calm)))
             {
                 Appear();
@@ -178,6 +251,23 @@ internal sealed partial class AmbientCritter : Node2D
         {
             Startle(people);
         }
+        else if (state is not (State.Fleeing or State.Bristling) && dead != null && dead.Any(z => StartleRules.Bolts(z.Position.DistanceTo(Position), z.Speed, close, run)))
+        {
+            // A quiet spell does not calm anything about the dead, but the alarm distances already hold.
+            if (CritterRules.Bristling(spot.Kind) is var arch and >= 0)
+            {
+                Vector2 from = dead.MinBy(z => z.Position.DistanceTo(Position)).Position;
+                direction = from.X >= Position.X ? 1f : -1f;
+                state = State.Bristling;
+                timer = random.RandfRange(0.7f, 1.2f);
+                Show(arch);
+                pending = new CritterCall(CritterRules.HissSound, 0.35f, 0f, 0f);
+            }
+            else
+            {
+                Startle(dead);
+            }
+        }
 
         timer -= dt;
         if (call != null && state is State.Idle or State.Walking)
@@ -198,6 +288,13 @@ internal sealed partial class AmbientCritter : Node2D
             case State.Walking:
                 Stroll(dt);
                 break;
+            case State.Bristling:
+                if (timer <= 0f)
+                {
+                    Startle(dead is { Count: > 0 } ? dead : people);
+                }
+
+                break;
             default:
                 Rest();
                 break;
@@ -217,10 +314,13 @@ internal sealed partial class AmbientCritter : Node2D
         Show(CritterRules.Idle(spot.Kind).Still);
     }
 
-    private void Startle(IReadOnlyList<(Vector2 Position, float Speed)> people)
+    private void Startle(IReadOnlyList<(Vector2 Position, float Speed)> from)
     {
-        Vector2 from = people.OrderBy(p => p.Position.DistanceTo(Position)).First().Position;
-        direction = Position.X >= from.X ? 1f : -1f;
+        if (from.Count > 0)
+        {
+            direction = Position.X >= from.MinBy(p => p.Position.DistanceTo(Position)).Position.X ? 1f : -1f;
+        }
+
         state = State.Fleeing;
         timer = random.RandfRange(0.9f, 1.8f);
         ZIndex = CritterRules.Flies(spot.Kind) ? 2 : 0;

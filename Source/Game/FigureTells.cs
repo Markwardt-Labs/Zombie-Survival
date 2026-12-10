@@ -428,31 +428,6 @@ public sealed partial class FigureTells : Node2D
         DrawRect(new Rect2(hip + new Vector2(-1f, -3f), new Vector2(1f, 9f)), new Color(0.95f, 0.97f, 1f, 0.7f));
     }
 
-    // An umbrella held up in the leading hand: a ribbed canopy over the head and the drops running off its points.
-    private void DrawUmbrella(float h, float flip)
-    {
-        Color cloth = new(0.62f, 0.2f, 0.34f);
-        Color rib = new(0.34f, 0.08f, 0.16f);
-        float cx = MathF.Round(flip * 3f);
-        float top = MathF.Round(-h - 12f);
-        Vector2 hand = new(MathF.Round(flip * 7f), MathF.Round(-h * 0.55f));
-        DrawLine(hand, new Vector2(cx, top + 4f), new Color(0.12f, 0.1f, 0.1f), 2f);
-        DrawRect(new Rect2(hand + new Vector2(flip > 0f ? -1f : -2f, 1f), new Vector2(3f, 3f)), new Color(0.46f, 0.3f, 0.16f));
-        DrawColoredPolygon([new(cx - 17f, top + 8f), new(cx - 12f, top + 2f), new(cx - 5f, top - 2f), new(cx + 5f, top - 2f), new(cx + 12f, top + 2f), new(cx + 17f, top + 8f)], cloth);
-        DrawRect(new Rect2(cx - 1f, top - 4f, 2f, 2f), rib);
-        for (int i = -1; i <= 1; i++)
-        {
-            DrawLine(new Vector2(cx, top - 2f), new Vector2(cx + (i * 9f), top + 8f), rib, 1f);
-        }
-
-        float fall = MathF.Round((clock * 22f) % 9f);
-        for (int side = -1; side <= 1; side += 2)
-        {
-            DrawRect(new Rect2(cx + (side * 17f) - 1f, top + 8f, 2f, 1f), rib);
-            DrawRect(new Rect2(cx + (side * 17f) - 1f, top + 9f + fall, 1f, 3f), new Color(0.72f, 0.86f, 1f, 0.8f));
-        }
-    }
-
     private void DrawMuffler(float h, float flip)
     {
         Color wool = new(0.93f, 0.72f, 0.2f);
@@ -602,7 +577,7 @@ public sealed partial class FigureTells : Node2D
 
         if (tells.HasFlag(FigureTell.Umbrella))
         {
-            DrawUmbrella(h, flip);
+            UmbrellaArt.Draw(this, h, flip, clock, 0);
         }
 
         if (tells.HasFlag(FigureTell.Shadowed))

@@ -206,13 +206,20 @@ public partial class GameWorld
         }
 
         float x = forcedZone >= 0 && !caravan ? forcedX : TradeRules.PickSpot(random, playerX, zone.Width, avoid);
+        Vector2 stall = new(x, CityMap.LaneY - 2f);
+        if (forcedZone < 0 || caravan)
+        {
+            // The cart is wide, so it is moved along to where no wreck or heap stands in or before it.
+            stall = StandingRoom.Stall(zone, stall, TraderArt.StallWidth / 2f, TraderArt.CounterWidth / 2f, at => at >= 260f && at <= zone.Width - 260f && avoid.All(a => Math.Abs(a.Center - at) > a.Half)
+                && strangers.All(s => s.Spot.Zone != zone.Id || Math.Abs(s.Spot.Position.X - at) > (TraderArt.StallWidth / 2f) + 10f));
+        }
         SurvivorLook look = TradeRules.LookOf(Seed, visit);
         trader = new TradeVisit
         {
             Id = visit,
             Zone = zone.Id,
-            X = x,
-            Y = CityMap.LaneY - 2f,
+            X = stall.X,
+            Y = stall.Y,
             District = zone.District,
             Name = TradeRules.NameOf(Seed, visit, look.Female),
             LookCode = (look with { Accessory = 0 }).Encode(),

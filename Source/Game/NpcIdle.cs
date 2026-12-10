@@ -229,7 +229,7 @@ public sealed class NpcIdle
             return;
         }
 
-        Texture2D[]? frames = pose == NpcIdlePose.None ? null : IdleArt.Frames(look, pose);
+        Texture2D[]? frames = pose == NpcIdlePose.None ? null : IdleArt.Frames(sprite.Worn(look), pose);
         if (pose != NpcIdlePose.None && frames == null)
         {
             return;

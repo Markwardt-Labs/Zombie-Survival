@@ -60,7 +60,7 @@ public class PromiseTests(Node testScene) : TestClass(testScene)
     {
         GadgetRules.FireSeconds.ShouldBe(7f);
         ItemCatalog.Get("molotov").Description.ShouldContain("seven seconds");
-        ModRules.Find(ModRules.Suppressor)!.Description.ShouldContain($"{RangedRules.LureRadius(RangedRules.SuppressedNoise):0} px");
+        ModRules.Find(ModRules.Suppressor)!.Description.ShouldContain(InventoryModel.Meters(RangedRules.LureRadius(RangedRules.SuppressedNoise)));
         ProjectGoods.LanternLife.ShouldBe(1.25f);
         BaseProjects.Find(BaseProjects.LanternRack)!.Description.ShouldContain("a quarter longer");
         RaidPlan.WarningFor(false, true).ShouldBe(RaidPlan.Warning + RaidPlan.LookoutSeconds);

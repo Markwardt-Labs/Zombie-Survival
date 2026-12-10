@@ -250,12 +250,26 @@ public sealed class LocationsPage(MenuContext context) : MenuPage(context)
         {
             VBoxContainer text = new() { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(LocationsLayout.TextMinimum, 0), MouseFilter = Control.MouseFilterEnum.Ignore };
             text.AddThemeConstantOverride("separation", -1);
-            text.AddChild(name);
+            if (status != null && !archived)
+            {
+                // The status shares the name's line, so the place below keeps the whole width of the column.
+                HBoxContainer top = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
+                top.AddThemeConstantOverride("separation", (int)LocationsLayout.Gap);
+                name.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+                top.AddChild(name);
+                top.AddChild(UiKit.Label(status, 10, statusColor ?? MenuTheme.Muted));
+                text.AddChild(top);
+            }
+            else
+            {
+                text.AddChild(name);
+            }
+
             text.AddChild(where);
             line.AddChild(text);
         }
 
-        if (status != null && !archived)
+        if (status != null && !archived && LocationsLayout.StatusBeside(MenuMetrics.Compact))
         {
             line.AddChild(UiKit.Label(status, 10, statusColor ?? MenuTheme.Muted));
         }

@@ -259,7 +259,7 @@ public partial class GameWorld
         ZoneInfo zone = City.Zones[Local.Zone];
         List<SurvivorMember> wanted = CrewWanted(zone);
         float routineHour = lighting.Cycle.Hour;
-        int signature = HashCode.Combine(zone.Id, wanted.Count, string.Join(',', wanted.Select(m => $"{m.Id}{m.Role}{m.Outpost}{m.Missed}{m.Sick}{RoutineOf(m, routineHour)}{(Requests.Bonus(m.Id) > 0f ? "+" : string.Empty)}")));
+        int signature = HashCode.Combine(zone.Id, wanted.Count, string.Join(',', wanted.Select(m => $"{m.Id}{m.Role}{m.Outpost}{m.Missed}{m.Sick}{RoutineOf(m, routineHour)}{(Requests.Bonus(m.Id) > 0f ? "+" : string.Empty)}")), BaseSpotsIn(zone.Id).Count());
         if (signature == crewSignature && crewZone == zone.Id)
         {
             return;
@@ -288,10 +288,12 @@ public partial class GameWorld
             // A keeper stands watch at the outpost whatever the hour, so there is always someone to be seen and talked to there.
             bool keeper = KeepsOutpost(member);
             RoutineActivity activity = keeper ? RoutineActivity.Guarding : RoutineOf(member, routineHour);
-            CrewActor actor = new(this, member, zone.Id, spots[member.Id], activity, keeper);
+            BaseSpot? station = keeper ? null : CrewStation(zone, member, activity);
+            bool reaches = station is { } bench && BaseCrewRules.Reaches(spots[member.Id], bench.Foot, bench.Info.Width);
+            CrewActor actor = new(this, member, zone.Id, spots[member.Id], activity, keeper, reaches);
             crewActors[member.Id] = actor;
             EntityParent(zone.Id).AddChild(actor);
-            if (!keeper && CrewStation(zone, member, activity) is { } home)
+            if (station is { } home)
             {
                 actor.SetStation(home.Foot.X);
             }
@@ -374,7 +376,8 @@ public partial class GameWorld
                 else if (bond == Bond.Rivals && !stances.ContainsKey(second.MemberId))
                 {
                     Vector2 spot = SocialStanceRules.RivalSpot(second.Position, first.Position);
-                    if (spot != second.Position && zone.NearestStandable(spot, 20f) is { } stand && Math.Abs(stand.X - first.Position.X) >= SocialStanceRules.RivalGap * 0.8f)
+                    // One at their work stays at it and only turns away.
+                    if (second.Pose == CrewPose.Stand && spot != second.Position && zone.NearestStandable(spot, 20f) is { } stand && Math.Abs(stand.X - first.Position.X) >= SocialStanceRules.RivalGap * 0.8f)
                     {
                         MoveCrew(zone, second, stand);
                     }
@@ -409,9 +412,13 @@ public partial class GameWorld
     private void MoveCrew(ZoneInfo zone, CrewActor actor, Vector2 to)
     {
         List<Vector2> others = [.. crewActors.Values.Where(c => c != actor).Select(c => c.Position)];
-        Vector2 spot = BaseCrewRules.Apart(new Vector2(MathF.Round(to.X), MathF.Round(to.Y)), others, at => zone.CanStand(at));
+        Vector2 spot = BaseCrewRules.Apart(new Vector2(MathF.Round(to.X), MathF.Round(to.Y)), others, at => CrewMayStand(zone, at));
         actor.Position = spot;
     }
+
+    // A whole body fits, clear of the furniture and out of the ways through. Doors count as open, so every machine agrees.
+    private static bool CrewMayStand(ZoneInfo zone, Vector2 at)
+        => zone.CanStandBody(at, true) && zone.Gates.All(g => zone.Arrival(g).DistanceTo(at) > 24f) && zone.Doorways.All(d => Math.Abs(d.X - at.X) > d.HalfWidth + 4f || Math.Abs(d.Y - at.Y) > 14f);
 
     // The room a survivor is in at an hour: nobody while they sleep, otherwise the room of what they are doing, shifted by who they are so the base does not crowd one room.
     private int RoutineRoom(SurvivorMember member, List<int> rooms, float hour)
@@ -427,7 +434,7 @@ public partial class GameWorld
             return rooms[0];
         }
 
-        if (member.Specialist != null && BaseStages.StationsFor(activity, member.Role, member.Trade, member.Specialist) is { Count: > 0 } stations && BaseSpots.Where(s => stations.Contains(s.Prop) && rooms.Contains(s.Zone) && s.Info.Stand == BaseStand.Floor).OrderBy(s => stations.ToList().IndexOf(s.Prop)).Cast<BaseSpot?>().FirstOrDefault() is { } post)
+        if ((member.Specialist != null || BaseCrewRules.NeedsStation(BaseCrewRules.PoseOf(activity, hour, member.Specialist)) || activity == RoutineActivity.Eating) && BaseStages.StationsFor(activity, member.Role, member.Trade, member.Specialist) is { Count: > 0 } stations && BaseSpots.Where(s => stations.Contains(s.Prop) && rooms.Contains(s.Zone) && s.Info.Stand == BaseStand.Floor).OrderBy(s => stations.ToList().IndexOf(s.Prop)).Cast<BaseSpot?>().FirstOrDefault() is { } post)
         {
             return post.Zone;
         }
@@ -465,7 +472,7 @@ public partial class GameWorld
             bool keeper = KeepsOutpost(member);
             RoutineActivity activity = keeper ? RoutineActivity.Guarding : RoutineOf(member, hour);
             CrewPose pose = keeper ? CrewPose.Watch : BaseCrewRules.PoseOf(activity, hour, member.Specialist);
-            Vector2 spot = BaseCrewRules.Apart(CrewSpot(zone, member, activity), taken, at => zone.CanStand(at), BaseCrewRules.RoomOf(pose));
+            Vector2 spot = BaseCrewRules.Apart(CrewSpot(zone, member, activity), taken, at => CrewMayStand(zone, at), BaseCrewRules.RoomOf(pose));
             spots[member.Id] = spot;
             taken.Add(spot);
         }

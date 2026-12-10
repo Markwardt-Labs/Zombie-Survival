@@ -9,6 +9,10 @@ Every human figure except hostile survivors can be hunted by zombies, fights bac
 - Not simulated: wardens (scenery of the base street, no body), dogs and pets, hostile survivors, the raid guards in front of the base (a number, see `Docs/Components/Survivors.md`).
 - Hostile survivors and zombies ignore each other, and hostiles do not attack these people either.
 
+## Where they turn up
+
+People and pack mates who arrive while the game runs (the trader, strangers, camp members, the rest of a zombie pack) are put on open ground, never inside a prop; the trader and strangers also stay out from behind tall pieces and off each other (`StandingRoom`).
+
 ## Choosing a target
 
 A zombie looks every 0.5 to 1 s (`NpcTargeting.RetargetDelay`) at every human it has noticed in its zone: the players it senses (the usual notice rules, stealth and hiding included), party members, discovered survivors and bodies (range from their noise like a player's, any distance for an aggressive zombie). `NpcTargeting.Pick`: one it can hit without moving is taken first (a player wins a tie, and it keeps the one it hits); otherwise it keeps its last pick while that one is among the nearest (within 170 px of the nearest, at most 6); otherwise it takes the one the fewest other zombies already go after (`GameWorld.CountHunters`), a hash of its id and theirs breaking ties. A player counts as 10 percent closer. About one active horde zombie in three (`NpcTargeting.PassesPlayersBy`, fixed by its id) passes the players by while it can see anyone else: it picks the same way among the party members, survivors and bodies within 420 px along its zone with no shut door between, however much closer a player is, so a horde on a player still falls on the people around too; it still swings at a player who steps into its reach. So a pack splits over a player and the people around them, and a zombie never swings at someone else while a player is in reach. A zombie hunts only people in its own zone and finishes a swing before it looks again.
@@ -44,3 +48,7 @@ The host decides; every 0.1 s `RpcNpcFigures` sends position, clip, facing, heal
 ## Check
 
 `-- --auto=npcfight --part=street|flee|place|survivor|crew` (default all) puts people among zombies and prints `NPCFIGHT` lines every second: what the zombies hunt, how the people stand, frame times; `NPCFIGHT FAIL` when every zombie keeps to the player, a runner stands still, someone is not back at their post or a frame takes over 60 ms.
+
+## Weather
+
+People who are not players dress for the sky outdoors (`WeatherWearRules`, `ActorSprite.FollowWeather`): rain gear, hoods or an umbrella in rain and hail, thick coats, wool caps and scarves in a cold snap, sun hats in a heatwave and a cloth over mouth and nose in dust and smoke. Armor and helmets stay on. The choice comes from the look and the synced weather, so every machine dresses a person alike and nothing is saved.

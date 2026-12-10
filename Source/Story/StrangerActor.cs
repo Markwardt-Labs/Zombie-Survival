@@ -27,6 +27,7 @@ public sealed partial class StrangerActor : Node2D, IPostedFigure
         AddChild(sprite);
         SurvivorLook look = SurvivorLook.Decode(spot.LookCode);
         sprite.ShowSurvivor(look, WeaponStyle.None);
+        sprite.FollowWeather(() => world.SkyOver(spot.Zone));
         sprite.Face(spot.Id % 2 == 0);
         sprite.Step(spot.Id * 0.31f);
         actionTimer = 3f + (spot.Id % 5);

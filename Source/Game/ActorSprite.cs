@@ -138,6 +138,9 @@ public sealed partial class ActorSprite : Node2D
     /// <summary>Shows a survivor. If its frames are not painted yet they are painted in the background and the figure keeps what it shows until they are ready (nothing, for a new figure), so a look nobody has seen yet never costs a frame.</summary>
     public void ShowSurvivor(SurvivorLook look, WeaponStyle weapon, int shadowWidth = 22, int weaponCode = 0)
     {
+        person = (look, weapon, shadowWidth, weaponCode);
+        SetUmbrella(look, weapon);
+        look = WeatherWearRules.Dress(look, wornFor, weapon == WeaponStyle.None);
         source = GestureSource.Of(look, weapon, weaponCode);
         ShowWhenReady(() => ArtLibrary.PrepareSurvivor(look, weapon, weaponCode), () => ArtLibrary.SurvivorReady(look, weapon, weaponCode), () => ArtLibrary.Survivor(look, weapon, weaponCode), shadowWidth);
     }
@@ -146,6 +149,7 @@ public sealed partial class ActorSprite : Node2D
     public void ShowZombie(ZombieKind kind, int variant, int shadowWidth = 22, int style = 0)
     {
         source = null;
+        person = null;
         // A style still being painted borrows the plain sheet of its variant, so the zombie is never missing.
         if (style > 0 && !ArtLibrary.ZombieReady(kind, variant, style) && ArtLibrary.ZombieReady(kind, variant))
         {
@@ -158,6 +162,7 @@ public sealed partial class ActorSprite : Node2D
     /// <summary>Shows an enemy survivor, like <see cref="ShowSurvivor"/>.</summary>
     public void ShowHostile(HostileKind kind, int variant, int shadowWidth = 22, District? district = null, int worn = 0)
     {
+        person = null;
         source = HostileArt.Gestures(kind, variant, district, worn);
         ShowWhenReady(() => ArtLibrary.PrepareHostile(kind, variant, district, worn), () => ArtLibrary.HostileReady(kind, variant, district, worn), () => ArtLibrary.Hostile(kind, variant, district, worn), shadowWidth);
     }
@@ -314,6 +319,7 @@ public sealed partial class ActorSprite : Node2D
         }
 
         time += delta * TimeScale;
+        KeepWeather(delta);
         KeepBand();
         ApplyPose(delta);
         Show(Clip, time);
@@ -403,6 +409,7 @@ public sealed partial class ActorSprite : Node2D
         Frame = frame;
         bool shown = clip is not (AnimClip.Die or AnimClip.Rise);
         ShowBandOn(shown);
+        ShowUmbrella();
         body.Texture = list[frame];
         if (woundStage > 0 && (shown != woundsShown || FacingRight != woundsRight || list[frame] != woundFrame))
         {

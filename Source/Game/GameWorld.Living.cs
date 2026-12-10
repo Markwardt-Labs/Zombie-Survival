@@ -144,6 +144,7 @@ public partial class GameWorld
         stats[PlayStat.PacksRouted] = LivingCount("packsrouted");
         stats[PlayStat.FeralsFed] = LivingCount("feralsfed");
         stats[PlayStat.DensSearched] = LivingCount("denssearched");
+        stats[PlayStat.Keepsakes] = LivingCount("keepsakes");
         int marks = 0;
         int mech = 0;
         foreach (PlayerActor player in Players.Values)

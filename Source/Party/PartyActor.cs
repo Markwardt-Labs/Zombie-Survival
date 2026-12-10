@@ -84,6 +84,7 @@ public sealed partial class PartyActor : Node2D, IZombieQuarry
         sprite.Hit += OnHit;
         sprite.StoopsWhenHurt = true;
         sprite.Step(member.Id * 0.31f);
+        sprite.FollowWeather(() => world.SkyOver(Zone));
         sprite.ShowBand(SocialVisualRules.BandOf(SurvivorRole.Party));
         sprite.PrepareSwings();
         ailment = new AilmentShow(world, this, sprite, Id, false);

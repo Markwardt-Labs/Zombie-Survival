@@ -95,7 +95,7 @@ public partial class AutoPilot
                         }
                     }
 
-                    CrewCheck(here.All(c => c.Pose == BaseCrewRules.PoseOf(c.Activity, hour)), $"{label}: a pose does not follow the activity in zone {zone}");
+                    CrewCheck(here.All(c => c.Pose == BaseCrewRules.PoseOf(c.Activity, hour) || (c.Pose == CrewPose.Stand && BaseCrewRules.NeedsStation(BaseCrewRules.PoseOf(c.Activity, hour)))), $"{label}: a pose does not follow the activity in zone {zone}");
                     CrewCheck(here.All(c => c.HoldsTool == (c.Tool != CrewTool.None)), $"{label}: a tool is missing in zone {zone}");
                     CrewCheck(here.Where(c => c.Pose == CrewPose.Patrol).All(c => c.Anchor == null || Math.Abs(c.Position.X - c.Anchor.Value.X) <= BaseCrewRules.PatrolRange + 1f), $"{label}: a guard left the beat");
                 }

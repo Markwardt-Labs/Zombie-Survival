@@ -72,6 +72,13 @@ public static class InventoryModel
         return null;
     }
 
+    /// <summary>Returns a distance of the world as the player reads it: whole meters from ten up, one decimal below.</summary>
+    public static string Meters(float pixels)
+    {
+        float meters = pixels / ProgressRules.PixelsPerMetre;
+        return meters.ToString(meters < 10f ? "0.#" : "0", System.Globalization.CultureInfo.InvariantCulture) + " m";
+    }
+
     /// <summary>Moves the item in a slot to a quick slot (1 to 8), swapping with what is there. Returns whether anything moved.</summary>
     public static bool MoveToQuick(Inventory bag, int slot, int quickNumber)
         => quickNumber >= 1 && quickNumber <= QuickSlots && bag.Swap(slot, quickNumber - 1);

@@ -57,7 +57,10 @@ public abstract class MenuPage(MenuContext context)
     {
         ScrollContainer scroll = new() { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, SizeFlagsVertical = Control.SizeFlags.ExpandFill, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill, CustomMinimumSize = new Vector2(0, minimumHeight) };
         content.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
-        scroll.AddChild(content);
+        MarginContainer inset = new() { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+        inset.AddThemeConstantOverride("margin_right", (int)MenuMetrics.PageInset);
+        inset.AddChild(content);
+        scroll.AddChild(inset);
         scroll.GetVScrollBar().ValueChanged += value => scrolls[key] = (int)value;
         if (scrolls.TryGetValue(key, out int saved) && saved > 0)
         {

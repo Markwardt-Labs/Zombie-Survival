@@ -27,7 +27,7 @@ public static class ModRules
         new() { Id = "weighted", Name = "Weighted", Description = "Melee knockback +40 percent.", Melee = true, Cost = new() { ["bricks"] = 2, ["tape"] = 2 } },
         new() { Id = "spiked", Name = "Spiked Grip", Description = "Melee damage +10 percent.", Melee = true, Cost = new() { ["nails"] = 8, ["tape"] = 1 } },
         new() { Id = "reinforced", Name = "Reinforced", Description = "Durability +40 percent.", Melee = true, Ranged = true, Cost = new() { ["sheet"] = 1, ["tape"] = 2 } },
-        new() { Id = "suppressor", Name = "Suppressor", Description = "A shot draws wanderers from only 180 px away.", Ranged = true, Station = BaseProjects.Armory, Cost = new() { ["fittings"] = 2, ["cloth"] = 3, ["tape"] = 1 } },
+        new() { Id = "suppressor", Name = "Suppressor", Description = $"A shot draws wanderers from only {InventoryModel.Meters(RangedRules.LureRadius(RangedRules.SuppressedNoise))} away.", Ranged = true, Station = BaseProjects.Armory, Cost = new() { ["fittings"] = 2, ["cloth"] = 3, ["tape"] = 1 } },
         new() { Id = "extended", Name = "Extended Magazine", Description = "Magazine +50 percent.", Ranged = true, Station = BaseProjects.Armory, Cost = new() { ["springs"] = 2, ["scrap"] = 3, ["tape"] = 1 } },
         new() { Id = "scope", Name = "Scope", Description = "Range +30 percent.", Ranged = true, Station = BaseProjects.Workbench, Cost = new() { ["electronics"] = 1, ["fittings"] = 1, ["glue"] = 1 } },
     ];

@@ -11,6 +11,8 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
 
     private readonly NpcIdle idle;
 
+    private readonly bool atStation;
+
     private float checkTimer;
 
     private float actionTimer;
@@ -33,8 +35,9 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
 
     private float gazeX;
 
-    public CrewActor(GameWorld world, SurvivorMember member, int zone, Vector2 position, RoutineActivity activity = RoutineActivity.Chatting, bool keeper = false)
+    public CrewActor(GameWorld world, SurvivorMember member, int zone, Vector2 position, RoutineActivity activity = RoutineActivity.Chatting, bool keeper = false, bool atStation = true)
     {
+        this.atStation = atStation;
         Activity = activity;
         Keeper = keeper;
         Trade = member.Trade;
@@ -51,6 +54,7 @@ public sealed partial class CrewActor : Node2D, IPostedFigure
         SurvivorLook look = world.WorkLook(member);
         Loyal = world.Requests.Bonus(member.Id) > 0f;
         sprite.ShowSurvivor(look, keeper ? WeaponStyle.Rifle : WeaponOf(activity, world.BaseHour, member.Specialist));
+        sprite.FollowWeather(() => world.SkyOver(zone));
         sprite.Face(member.Id % 2 == 0);
         sprite.Step(member.Id * 0.29f);
         actionTimer = 4f + (member.Id % 7);

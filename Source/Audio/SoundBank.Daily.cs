@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public static partial class SoundBank
 {
-    private static readonly string[] dailyNames = ["hencluck", "hensquawk", "gullscream", "dronebeep", "phonering", "phoneclick", "paperflutter", "arcsnap", "potsimmer", "potclank", "kiteflap"];
+    private static readonly string[] dailyNames = ["hencluck", "hensquawk", "gullscream", "dronebeep", "phonering", "phoneclick", "paperflutter", "arcsnap", "potsimmer", "potclank", "kiteflap", "cathiss"];
 
     /// <summary>Gets the names of the sounds of the happenings of the days.</summary>
     public static IReadOnlyList<string> Daily => dailyNames;
@@ -105,6 +105,8 @@ public static partial class SoundBank
                     return Finish(0.24f, [.. cracks]);
                 }
 
+            case "cathiss":
+                return Finish(0.3f, HighPass(Noise(random, 0.42f, 0.8f, 0.03f, 0.38f, 8500f, 4000f), 0.25f), Tone(0.18f, 640f, 420f, 1, 0.16f, 0.02f, 0.15f, 30f));
             default:
                 return null;
         }

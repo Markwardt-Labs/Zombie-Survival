@@ -47,7 +47,15 @@ public partial class GameWorld
                 continue;
             }
 
-            spots.Add(StrangerPlan.Make(Seed, nextStrangerId, street, new Vector2(point.Value.X, CityMap.LaneY + (spots.Count % 2 * 8f)), size > 1));
+            List<Vector2> taken = [.. spots.Select(s => s.Position)];
+            if (trader != null && trader.Zone == street)
+            {
+                taken.Add(trader.Position);
+            }
+
+            Vector2 wanted = new(point.Value.X, CityMap.LaneY + (spots.Count % 2 * 8f));
+            Vector2 stand = StandingRoom.Near(City.Zones[street], wanted, 7f, 600f, taken) ?? point.Value;
+            spots.Add(StrangerPlan.Make(Seed, nextStrangerId, street, stand, size > 1));
             nextStrangerId = StrangerPlan.NextId(nextStrangerId);
             for (int guard = 0; guard < StrangerPlan.IdRange && Survivors.HasFallen(NpcKeys.Of(NpcKind.Stranger, nextStrangerId)); guard++)
             {

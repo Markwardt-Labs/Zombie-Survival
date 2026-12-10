@@ -102,7 +102,8 @@ public static partial class CritterRules
     public static int Frames(CritterKind kind)
         => kind switch
         {
-            CritterKind.Cat or CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull or CritterKind.Crow or CritterKind.Owl or CritterKind.Butterfly or CritterKind.Heron or CritterKind.Cormorant => 5,
+            CritterKind.Cat => 6,
+            CritterKind.Pigeon or CritterKind.Sparrow or CritterKind.Gull or CritterKind.Crow or CritterKind.Owl or CritterKind.Butterfly or CritterKind.Heron or CritterKind.Cormorant => 5,
             CritterKind.Frog or CritterKind.Duck or CritterKind.Crab or CritterKind.Goose => 3,
             _ => 4,
         };
@@ -137,6 +138,14 @@ public static partial class CritterRules
     /// <summary>Returns the frame of a cat asleep in the sun, or minus one for the animals that never sleep in the open.</summary>
     public static int Sleeping(CritterKind kind)
         => kind == CritterKind.Cat ? 4 : -1;
+
+    /// <summary>Returns the frame of an animal that stands its ground a moment before it runs from the dead, back arched and tail up, or minus one for those that just go. Only the cat does.</summary>
+    public static int Bristling(CritterKind kind)
+        => kind == CritterKind.Cat ? 5 : -1;
+
+    /// <summary>Returns whether the eyes of an animal shine back at a flashlight in the dark.</summary>
+    public static bool EyesShine(CritterKind kind)
+        => kind is CritterKind.Cat or CritterKind.Raccoon or CritterKind.Fox or CritterKind.Opossum or CritterKind.Rat or CritterKind.Owl or CritterKind.Hedgehog;
 
     /// <summary>Returns whether an animal is about at a time: by day for the birds and squirrels, not deep in the night for cats, after dark for raccoons and only when the ground is wet for frogs.</summary>
     public static bool Active(CritterKind kind, float hour, float night, float wetness)

@@ -1446,6 +1446,9 @@ public sealed partial class AutoPilot : Node
         await Wait(0.6);
         GD.Print($"prompt full: {world.PromptText}");
         Shot("survivors_full");
+        // Recruiting is agreed in a conversation, which a tap does not finish.
+        world.DebugRecruit(world.Survivors.Capacity - world.Survivors.Count);
+        world.DebugAddRequests();
         world.Hud.TogglePeople();
         await Wait(0.4);
         Shot("survivors_panel");

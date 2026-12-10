@@ -9,6 +9,15 @@ public sealed record CritterCall(string Sound, float Volume, float MinGap, float
 
 public static partial class CritterRules
 {
+    /// <summary>The sound a cat makes as it arches its back at the dead.</summary>
+    public static readonly string HissSound = "cathiss";
+
+    /// <summary>How dark the night must be, from zero to one, before eyes shine back at a flashlight.</summary>
+    public static readonly float EyeNight = 0.5f;
+
+    /// <summary>How far past the edge of the pool of a flashlight, as a share of its radius, eyes still catch it.</summary>
+    public static readonly float EyeReach = 1.8f;
+
     /// <summary>The sound a bird makes as it bursts into the air: a flurry of wingbeats.</summary>
     public static readonly string FlushSound = "wingflap";
 

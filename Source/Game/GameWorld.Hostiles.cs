@@ -339,9 +339,11 @@ public partial class GameWorld
                 }
 
                 Vector2 at = spawn.Position;
-                if (!City.Zones[spawn.Street].CanStand(at))
+                // Something may have been set down there since the plan was made, such as an encounter or a barricade.
+                ZoneInfo street = City.Zones[spawn.Street];
+                if (!street.CanStandBody(at, true))
                 {
-                    at = new Vector2(at.X, CityMap.LaneY);
+                    at = street.NearestStandable(at) ?? new Vector2(at.X, CityMap.LaneY);
                 }
 
                 HostileActor member = SpawnHostile(spawn.Kind, spawn.Street, at, band);

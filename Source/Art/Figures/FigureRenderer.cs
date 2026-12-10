@@ -907,6 +907,7 @@ internal sealed partial class FigureRenderer
 
         DrawHairFront(b, tilt, c, hs, W);
         DrawEyewear(b, tilt, c, hs);
+        DrawFaceCloth(b, tilt, c, hs);
         DrawHeadwear(b, tilt, c, hs);
         DrawAccessory(b, tilt, c, hs);
         if (riot)

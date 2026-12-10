@@ -35,6 +35,7 @@ public sealed partial class SpecialActor : Node2D, IPostedFigure
         AddChild(sprite);
         SurvivorLook look = hand?.Hand.Look ?? plan.Location.Character.Look;
         sprite.ShowSurvivor(look, hand?.Hand.Weapon ?? WeaponStyle.None);
+        sprite.FollowWeather(() => world.SkyOver(plan.Zone));
         sprite.Face((plan.Location.Id + number) % 2 == 0);
         sprite.Step((plan.Location.Id + number) * 0.43f);
         nextWork = 2f + ((plan.Location.Id + (number * 3)) % 6);

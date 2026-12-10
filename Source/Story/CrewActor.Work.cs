@@ -20,6 +20,8 @@ public sealed partial class CrewActor
 
     private GestureFrames? labour;
 
+    private string? labourOf;
+
     /// <summary>Gets what the survivor does with their hands at their station.</summary>
     public CrewPose Pose { get; private set; }
 
@@ -70,6 +72,12 @@ public sealed partial class CrewActor
         // A keeper holds the post instead of walking a beat.
         // One with a sick stomach does no work and eats nothing until they are over it.
         Pose = Keeper ? CrewPose.Watch : member is { Missed: > 0, Sick: true } ? CrewPose.Stand : BaseCrewRules.PoseOf(Activity, world.BaseHour, member.Specialist);
+
+        // Nobody hammers, hoes or stirs the air: without the bench, bed or pot beside them they only stand by.
+        if (!atStation && BaseCrewRules.NeedsStation(Pose))
+        {
+            Pose = CrewPose.Stand;
+        }
         Tool = BaseCrewRules.ToolOf(Pose, member.Role, member.Specialist);
         if (Tool == CrewTool.Bowl)
         {
@@ -151,6 +159,13 @@ public sealed partial class CrewActor
     {
         if (BaseCrewRules.Labours(Pose) && sprite.Person is { } person)
         {
+            // Painted again when the person changes clothes.
+            if (labourOf != person.Key)
+            {
+                labour = null;
+                labourOf = person.Key;
+            }
+
             labour ??= GestureArt.Work(person, Pose);
         }
 

@@ -371,7 +371,7 @@ public sealed partial class AmbientLife : Node2D
     {
         bool sheltering = CritterRules.Sheltering(CritterKind.Crow, world.ActiveEvent);
         bool crowsOut = AmbientPlan.CrowsOut(hour);
-        List<(Vector2 Position, float Speed)> people = [.. People()];
+        List<(Vector2 Position, float Speed)> people = [.. People(), .. Dead()];
         foreach (AmbientCrow crow in crows.Values)
         {
             crow.Step(dt, crowsOut, people, sheltering);
@@ -380,7 +380,7 @@ public sealed partial class AmbientLife : Node2D
 
     private void UpdateRats(float dt)
     {
-        List<(Vector2 Position, float Speed)> people = [.. People()];
+        List<(Vector2 Position, float Speed)> people = [.. People(), .. Dead()];
         bool sheltering = CritterRules.Sheltering(CritterKind.Rat, world.ActiveEvent);
         foreach (AmbientRat rat in rats.Values)
         {

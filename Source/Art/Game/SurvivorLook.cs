@@ -94,6 +94,9 @@ public sealed record SurvivorLook
     /// <summary>What is worn about the neck.</summary>
     public static readonly string[] NeckNames = ["None", "Scarf", "Bandana", "Necklace", "Tie"];
 
+    /// <summary>The neck wear of a cloth pulled up over mouth and nose, worn against dust and smoke; it is past <see cref="NeckNames"/> because nobody picks or saves it.</summary>
+    public static readonly int FaceCloth = 5;
+
     /// <summary>The body builds the character editor offers, as (name, <see cref="Build"/>): the elder's stoop and the teen's small body belong to other people.</summary>
     public static readonly (string Name, int Build)[] BuildChoices = [("Ordinary", 0), ("Lanky", 1), ("Stout", 2), ("Broad", 3)];
 

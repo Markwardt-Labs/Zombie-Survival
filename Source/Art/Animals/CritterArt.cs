@@ -132,7 +132,20 @@ public static partial class CritterArt
         return c;
     }
 
-    // Cats, 16 x 14. Frames: 0 sits, 1 sits and licks a paw, 2 and 3 walk, 4 sleeps curled up.
+    /// <summary>Returns where the eyes of an animal sit in a frame facing right (see <see cref="CritterRules.EyesShine"/>): the leading pixel and how far behind it the second one is, zero when only one shows.</summary>
+    public static (Vector2I At, int Pair) EyesOf(CritterKind kind, int frame)
+        => kind switch
+        {
+            CritterKind.Cat => frame <= 1 ? (new(12, 3), 2) : frame == 5 ? (new(14, 6), 0) : (new(14, 3), 0),
+            CritterKind.Raccoon => (new(16, frame == 1 ? 5 : 2), 2),
+            CritterKind.Fox => (new(18, frame == 1 ? 6 : 3), 0),
+            CritterKind.Opossum => (new(12, frame == 1 ? 5 : 3), 0),
+            CritterKind.Rat => (new(11, frame == 1 ? 3 : 1), 0),
+            CritterKind.Owl => (new(9, frame == 1 ? 5 : 1), 2),
+            _ => (new(11, frame == 1 ? 5 : 4), 0),
+        };
+
+    // Cats, 16 x 14. Frames: 0 sits, 1 sits and licks a paw, 2 and 3 walk, 4 sleeps curled up, 5 arches its back.
     private static PixelCanvas Cat(int variant, int frame)
     {
         PixelCanvas c = new(16, 14);
@@ -170,6 +183,24 @@ public static partial class CritterArt
             c.Rect(10 - step, 9, 1, 4, coat);
             c.Line(2, 5, 0, 1, coat.Shadowed(0.1f), 1);
             c.Set(14, 3, StreetPalette.Hex(0xd8e060));
+        }
+        else if (frame == 5)
+        {
+            // Back up high, head low, tail straight up and stiff legs.
+            c.Ellipse(3, 2, 9, 7, coat);
+            c.Rect(5, 0, 1, 2, coat.Highlighted(0.15f));
+            c.Rect(7, 0, 1, 2, coat.Highlighted(0.15f));
+            c.Rect(9, 0, 1, 2, coat.Highlighted(0.15f));
+            c.Ellipse(10, 5, 6, 5, coat);
+            c.Set(10, 4, coat.Shadowed(0.2f));
+            c.Set(15, 4, coat.Shadowed(0.2f));
+            c.Rect(3, 7, 2, 7, coat.Shadowed(0.15f));
+            c.Rect(10, 8, 2, 6, coat);
+            c.Rect(0, 0, 2, 7, coat.Shadowed(0.1f));
+            c.Rect(1, 5, 3, 2, coat);
+            c.Set(14, 6, StreetPalette.Hex(0xd8e060));
+            c.Set(12, 6, StreetPalette.Hex(0xd8e060));
+            c.Set(15, 8, StreetPalette.Hex(0xd88080));
         }
         else
         {

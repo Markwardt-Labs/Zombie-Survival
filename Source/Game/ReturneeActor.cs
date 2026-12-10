@@ -19,6 +19,8 @@ public sealed partial class ReturneeActor : Node2D
 
     private NpcIdlePose shown = NpcIdlePose.None;
 
+    private WorldEventKind shownIn;
+
     private float paceTime;
 
     /// <summary>Creates the person of a building at their spot on the pavement.</summary>
@@ -33,6 +35,7 @@ public sealed partial class ReturneeActor : Node2D
         SeededRandom random = SeededRandom.From(world.Seed, 9041, building);
         look = PeopleOutfits.Vary(SurvivorLook.Random(random), building + 7);
         sprite.ShowSurvivor(look, WeaponStyle.None);
+        sprite.FollowWeather(() => world.SkyOver(zone));
         sprite.Face(random.Chance(0.5f));
         sprite.Step(building * 0.23f);
         Position = position;
@@ -89,15 +92,16 @@ public sealed partial class ReturneeActor : Node2D
         }
 
         sprite.Play(AnimClip.Idle);
-        if (shown == pose)
+        if (shown == pose && shownIn == sprite.DressedFor)
         {
             return;
         }
 
         // The pose is painted in the background the first time, so ask until it is there.
-        if (IdleArt.Frames(look, pose) is { } frames)
+        if (IdleArt.Frames(sprite.Worn(look), pose) is { } frames)
         {
             shown = pose;
+            shownIn = sprite.DressedFor;
             Position = new Vector2(postX, Position.Y);
             sprite.SetPose(frames, NpcIdleRules.Rate(pose));
         }

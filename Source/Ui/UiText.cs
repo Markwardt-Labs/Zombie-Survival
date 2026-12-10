@@ -24,6 +24,10 @@ public static class UiText
     /// <summary>The height of one row of a compact list, such as a location.</summary>
     public static readonly int ListRow = 16;
 
+    /// <summary>Returns what the radio page says before anything was heard; a player who has a base is not told to pick one.</summary>
+    public static string RadioSilence(bool baseSet)
+        => baseSet ? "Nothing on the air yet. Keep listening: a voice on the old emergency band speaks up when things change." : "Nothing on the air yet. Pick a base and a voice on the old emergency band will start to talk.";
+
     private static int depth;
 
     /// <summary>Gets whether a tab page is being built, so sizes come out small.</summary>

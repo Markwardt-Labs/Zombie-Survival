@@ -329,6 +329,9 @@ public static class AmbientPlan
 /// <summary>The rules that make birds and rats startle and flee, kept apart from the nodes so they can be tested.</summary>
 public static class StartleRules
 {
+    /// <summary>The speed the dead that hunt count as for startling animals: they crash about, so they are noticed from the running distance.</summary>
+    public static readonly float HuntingSpeed = 110f;
+
     /// <summary>Returns whether an animal on the ground or a perch bolts from a person at a distance who moves at a speed: anyone close, or anyone running by.</summary>
     public static bool Bolts(float distance, float speed, float closeRange, float runRange)
         => distance < closeRange || (speed > 70f && distance < runRange);

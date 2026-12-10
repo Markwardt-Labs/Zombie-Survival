@@ -23,6 +23,11 @@ public partial class GameWorld
                 continue;
             }
 
+            if (!Discoveries.Has(DiscoveryFlag.RoomScene) && position == Local.Position)
+            {
+                Remark(DiscoveryFlag.RoomScene, "Look at this. Somebody left in the middle of things.");
+            }
+
             bool taken = SceneTaken(zone.Id, prop.Index);
             return new Interaction
             {
@@ -81,6 +86,7 @@ public partial class GameWorld
             Rpc(nameof(RpcSceneTaken), key);
         }
 
+        CountLiving("keepsakes");
         BroadcastSound("click", zone, player.Position);
         SendGrant(peer, story.Item, story.Count);
     }

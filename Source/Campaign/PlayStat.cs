@@ -341,4 +341,7 @@ public enum PlayStat
 
     /// <summary>Oil lanterns set down.</summary>
     LanternsSet,
+
+    /// <summary>Keepsakes taken from the scenes left in rooms.</summary>
+    Keepsakes,
 }

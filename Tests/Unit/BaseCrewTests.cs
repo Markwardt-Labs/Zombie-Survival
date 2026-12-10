@@ -164,4 +164,20 @@ public class BaseCrewTests(Node testScene) : TestClass(testScene)
         taken[0].ShouldBe(post);
         BaseCrewRules.Apart(post, taken, _ => false).ShouldBe(post);
     }
+
+    [Test]
+    public void NobodyWorksTheAirAwayFromTheirStation()
+    {
+        foreach (CrewPose pose in new[] { CrewPose.Hoe, CrewPose.Hammer, CrewPose.Dress, CrewPose.Stir, CrewPose.Study })
+        {
+            BaseCrewRules.NeedsStation(pose).ShouldBeTrue();
+        }
+
+        BaseCrewRules.NeedsStation(CrewPose.Eat).ShouldBeFalse();
+        BaseCrewRules.NeedsStation(CrewPose.Patrol).ShouldBeFalse();
+        Vector2 bench = new(600f, 112f);
+        BaseCrewRules.Reaches(bench + new Vector2(36f, 14f), bench, 56f).ShouldBeTrue();
+        BaseCrewRules.Reaches(bench + new Vector2(90f, 14f), bench, 56f).ShouldBeFalse();
+        BaseCrewRules.Reaches(bench + new Vector2(0f, 80f), bench, 56f).ShouldBeFalse();
+    }
 }

@@ -41,6 +41,9 @@ public partial class GameWorld
     /// <summary>Gets whether a raid is on, from the warning to its end.</summary>
     public bool RaidActive => raidWarned || raiders.Count > 0 || raidSize > 0;
 
+    /// <summary>Gets the whole defense of the base against raids: projects, guards, dogs, a demolitions expert and the garrison.</summary>
+    public int BaseDefense => Defense;
+
     private int Defense => Campaign.Defense() + Survivors.GuardStrength + DogDefense + SpecialistEffects.Defense(HasSpecialist(Specialist.Demolitions)) + GarrisonRules.Defense(Campaign.HasProject(BaseProjects.Garrison), Progress.Raids);
 
     /// <summary>Runs the raid timer, the raid itself and its outcome (host only).</summary>

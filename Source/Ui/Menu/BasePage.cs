@@ -22,6 +22,7 @@ public sealed class BasePage(MenuContext context) : MenuPage(context)
         else
         {
             head.AddChild(MenuTheme.StatRow("Place", World.City.Buildings[campaign.Base].Name, MenuTheme.Brass));
+            head.AddChild(MenuTheme.StatRow("Defense", World.BaseDefense.ToString(System.Globalization.CultureInfo.InvariantCulture)));
             head.AddChild(MenuTheme.StatRow("Guard strength", World.Survivors.GuardStrength.ToString(System.Globalization.CultureInfo.InvariantCulture)));
             head.AddChild(MenuTheme.StatRow("Storage", $"{World.Manor.Stash.Values.Sum()} items"));
         }

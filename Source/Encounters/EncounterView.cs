@@ -69,6 +69,13 @@ public sealed class EncounterView
             figures[figure.Name] = node;
         }
 
+        if (picture.Light is { } lamp)
+        {
+            PointLight2D light = new() { Texture = LightTextures.Radial, TextureScale = lamp.Scale, Color = new Color(1f, 0.82f, 0.5f), Energy = 0.9f, Position = lamp.At, Name = $"Enc{plan.Index}Light" };
+            parent.AddChild(light);
+            nodes.Add(light);
+        }
+
         EncounterEffect effect = new(world, rules, plan, state);
         parent.AddChild(effect);
         nodes.Add(effect);
@@ -112,6 +119,9 @@ public sealed partial class EncounterEffect : Node2D
         Name = $"Enc{plan.Index}Effect";
     }
 
+    /// <summary>Gets what a color drawn here has to be multiplied by to shine through the dark as it would by day.</summary>
+    public float Lift => 1f / Math.Max(0.25f, world.Lighting.Ambient.Luminance);
+
     public override void _Process(double delta)
         => QueueRedraw();
 
@@ -137,6 +147,7 @@ public sealed partial class EncounterFigureNode : Node2D, IPostedFigure
         AddChild(sprite);
         link = new NpcLink(world, this, sprite, key, figure.Clip);
         sprite.ShowSurvivor(figure.Look, WeaponStyle.None);
+        sprite.FollowWeather(() => world.SkyOver(zone));
         sprite.Face(figure.FaceRight);
         sprite.Play(figure.Clip);
         sprite.Step(figure.Name.Length * 0.37f);

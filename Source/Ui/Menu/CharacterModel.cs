@@ -20,7 +20,7 @@ public static class CharacterModel
         List<StatusLine> lines = [];
         if (sick)
         {
-            lines.Add(new StatusLine("Sick", $"Slower walking, half healing and slower stamina for {Math.Ceiling(sickLeft):0} more seconds. It passes with time, or antiseptic, a medkit or antibiotics cure it.", StatusSeverity.Warning, "sick"));
+            lines.Add(new StatusLine("Sick", $"Slower walking, half healing and slower stamina for {Math.Ceiling(sickLeft):0} more seconds. It passes with time, or sooner with a cure such as antiseptic, a medkit or antibiotics.", StatusSeverity.Warning, "sick"));
         }
 
         if (healthFraction < 0.25f)

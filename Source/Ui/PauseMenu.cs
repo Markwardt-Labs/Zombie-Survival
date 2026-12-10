@@ -395,7 +395,7 @@ public sealed partial class PauseMenu : Control
     {
         DayCycle cycle = world.Lighting.Cycle;
         MenuHeaderInfo info = MenuHeader.Describe(world.City, world.Local.Zone, cycle.Hour, world.DayNumber, world.ActiveEvent);
-        string text = $"{info.District}   Day {info.Day}   {info.Clock}";
+        string text = $"{info.District}\nDay {info.Day}   {info.Clock}";
         if (where.Text != text)
         {
             where.Text = text;

@@ -24,6 +24,9 @@ public sealed record HintContext(double PlayMinutes, bool Night, bool HasWeapon,
     /// <summary>Gets whether the player has come across a happening of a day.</summary>
     public bool SawDaily { get; init; }
 
+    /// <summary>Gets whether the player has come upon a scene left in a room.</summary>
+    public bool SawScene { get; init; }
+
     /// <summary>Gets whether the player has seen rotten floorboards.</summary>
     public bool SawRottenFloor { get; init; }
 

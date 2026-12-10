@@ -42,7 +42,7 @@ public static class EncounterRegistry
         => [new TriageTentEncounter(), new RopeBasketEncounter(), new VendingMachineEncounter(), new StalledCarEncounter(), new PigeonLoftEncounter(), new RainCatcherEncounter(), new PedalChargerEncounter(), new FerryDockEncounter(), new DisinfectionArchEncounter(), new PostalCartEncounter()];
 
     private static IEnumerable<IEncounter> Daily()
-        => [new LooseHensEncounter(), new GullCatchEncounter(), new CrashedDroneEncounter(), new RingingPhoneEncounter(), new MedicCoolerEncounter(), new LeafletBundleEncounter(), new BatteryTrolleyEncounter(), new StewPotEncounter(), new SnaggedKiteEncounter()];
+        => [new LooseHensEncounter(), new GullCatchEncounter(), new CrashedDroneEncounter(), new RingingPhoneEncounter(), new MedicCoolerEncounter(), new LeafletBundleEncounter(), new BatteryTrolleyEncounter(), new StewPotEncounter(), new SnaggedKiteEncounter(), new TreedCatEncounter(), new FallenHiveEncounter(), new WorkLampEncounter()];
 
     /// <summary>Gets every kind of encounter.</summary>
     public static IReadOnlyCollection<IEncounter> All => all.Values;

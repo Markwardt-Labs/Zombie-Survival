@@ -237,7 +237,7 @@ internal sealed partial class FigureRenderer
 
     private void DrawNeckwear(FigureBuffer b, FigurePose pose, FigureLayout l)
     {
-        if (!Dressed || look.Neck == 0 || look.Helmet is 4 or 10 || ((look.Neck == 3 || look.Neck == 4) && look.Vest != 0))
+        if (!Dressed || look.Neck == 0 || look.Neck == SurvivorLook.FaceCloth || look.Helmet is 4 or 10 || ((look.Neck == 3 || look.Neck == 4) && look.Vest != 0))
         {
             return;
         }
@@ -286,6 +286,35 @@ internal sealed partial class FigureRenderer
         }
 
         b.End(0.28f);
+    }
+
+    // A cloth over mouth and nose, its corner hanging at the chin and the knot behind the neck.
+    private void DrawFaceCloth(FigureBuffer b, float tilt, Vector2 c, float hs)
+    {
+        if (!Dressed || look.Neck != SurvivorLook.FaceCloth || look.Helmet is 2 or 4 or 10 or 13 or 14)
+        {
+            return;
+        }
+
+        Vector2 W(float u, float v) => c + new Vector2(u * hs, v * hs).Rotated(tilt);
+        Color color = NeckColor;
+        for (float v = 1.6f; v <= 5.8f; v += 0.6f)
+        {
+            float from = v < 4f ? -0.6f : -0.6f + ((v - 4f) * 1.4f);
+            float to = v < 4f ? 4.6f : 4.6f - ((v - 4f) * 0.7f);
+            for (float u = from; u <= to; u += 0.6f)
+            {
+                b.Stamp(W(u, v), v < 2.2f ? color.Lightened(0.22f) : v > 3.8f ? color.Shadowed(0.18f) : color);
+            }
+        }
+
+        for (float u = -4.4f; u <= -0.6f; u += 0.6f)
+        {
+            b.Stamp(W(u, 1.9f), color.Shadowed(0.2f));
+        }
+
+        b.Stamp(W(-4.6f, 2.8f), color);
+        b.Stamp(W(-4.8f, 3.6f), color.Shadowed(0.15f));
     }
 
     // Eyewear is stamped over the face after the hair; masks and visors that cover the eyes hide it.

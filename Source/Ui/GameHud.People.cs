@@ -23,7 +23,7 @@ public partial class GameHud
                 box.AddChild(UiKit.Label($"Room for {SurvivorRoster.BaseCapacity}, {SurvivorRoster.FoodCapacity} more with the Food source connected and one more per outpost.", 10, UiKit.Muted));
             }
 
-            box.AddChild(UiKit.Label($"Party: click a role button to reach Party. Up to {PartyRules.MaxMembers} survivors travel with you and fight; {KeyBindings.Label(GameInput.Party)} holds or releases them.", 10, UiKit.Muted));
+            box.AddChild(UiKit.Label($"Click a role button until it reads Party. Up to {PartyRules.MaxMembers} survivors travel with you and fight; {KeyBindings.Label(GameInput.Party)} holds or releases them.", 10, UiKit.Muted));
             ScrollContainer scroll = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(480), Math.Min((roster.RegularCount * 38) + 6, 110)), HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
             VBoxContainer rows = new() { CustomMinimumSize = new Vector2(MenuMetrics.Fit(462), 0), SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
             rows.AddThemeConstantOverride("separation", 4);

@@ -414,4 +414,8 @@ public partial class GameWorld
             PlayCue(ambienceRandom.Int(0, 3) switch { 0 => "thunder", 1 => "thunder_b", _ => "thunder_c" }, volume);
         }
     }
+
+    /// <summary>Returns the weather over a figure in a zone: none under a roof or underground.</summary>
+    public WorldEventKind SkyOver(int zone)
+        => City.Zones[zone].IsOutdoors ? ActiveEvent : WorldEventKind.None;
 }

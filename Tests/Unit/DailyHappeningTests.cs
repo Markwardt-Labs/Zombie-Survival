@@ -71,7 +71,7 @@ public class DailyHappeningTests(Node testScene) : TestClass(testScene)
     [Test]
     public void EveryDistrictHasSeveralHappeningsAndThePlannerOfTheLastingOnesNeverPlacesOne()
     {
-        kinds.Length.ShouldBe(9);
+        kinds.Length.ShouldBe(12);
         foreach (District district in Enum.GetValues<District>())
         {
             kinds.Count(k => k.Weight(district) > 0f).ShouldBeGreaterThanOrEqualTo(3, district.ToString());

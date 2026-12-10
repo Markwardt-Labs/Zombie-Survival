@@ -265,4 +265,13 @@ public enum EncounterKind : byte
 
     /// <summary>A day's happening: a kite snagged on a pole.</summary>
     SnaggedKite = 100,
+
+    /// <summary>A day's happening: a cat stuck on a snapped post.</summary>
+    TreedCat = 101,
+
+    /// <summary>A day's happening: a fallen straw hive with its bees.</summary>
+    FallenHive = 102,
+
+    /// <summary>A day's happening: a work lamp left burning.</summary>
+    WorkLamp = 103,
 }

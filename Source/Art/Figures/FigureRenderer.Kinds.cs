@@ -208,6 +208,10 @@ internal sealed partial class FigureRenderer
         int top = (int)MathF.Floor(hand.Y) - 14;
         int height = 24;
         int width = 4;
+        // A shield held by a body that is down lies on the ground with it instead of standing on its edge.
+        Vector2 spine = l.ChestTop - l.Hip;
+        bool flat = MathF.Abs(spine.X) > MathF.Abs(spine.Y) * 2.2f;
+        int flatLeft = Math.Clamp((int)MathF.Floor(hand.X) - (height / 2), 0, 64 - height);
         b.Begin();
         for (int dy = 0; dy < height; dy++)
         {
@@ -241,7 +245,14 @@ internal sealed partial class FigureRenderer
                     }
                 }
 
-                b.Put(x0 + dx, top + dy, c);
+                if (flat)
+                {
+                    b.Put(flatLeft + dy, (int)MathF.Floor(hand.Y) - 1 + dx, c);
+                }
+                else
+                {
+                    b.Put(x0 + dx, top + dy, c);
+                }
             }
         }
 

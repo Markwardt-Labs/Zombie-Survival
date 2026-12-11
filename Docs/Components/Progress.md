@@ -57,3 +57,7 @@ Twenty achievements count recoveries, prowlers and sludge put down, trap catches
 ## Room scenes
 
 The first room scene comes with the hint "Left as it was" (`HintContext.SawScene`), and the keepsakes taken from scenes (the `keepsakes` counter, `PlayStat.Keepsakes`) earn two feats, one for the first and one for twelve.
+
+## Errands
+
+Two achievements (`AchievementsErrands`) count finished errands (`PlayStat.Errands`, the `errands` counter, counted on the host), and one hint (`HintPlanErrands`) waits for the first open errand.

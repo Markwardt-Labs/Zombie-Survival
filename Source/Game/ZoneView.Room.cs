@@ -78,6 +78,7 @@ public sealed partial class ZoneView
         foreach (WindowInfo info in Zone.Windows)
         {
             RoomWindow window = RoomBuilding() is { } building ? new(Zone, info, building.Type, building.Ruin) : new(Zone, info);
+            window.Portion = RoomWindow.Share(Zone.Windows, info);
             roomWindows.Add(window);
             AddChild(window);
             Vector2 at = WindowPoint(Zone, info);

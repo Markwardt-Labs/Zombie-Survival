@@ -22,6 +22,18 @@ The cache gives a bandage or two, some food and often a little more. The host pu
 
 The campfire kit (`ItemCatalogTrade`, made at a base from 3 planks, 2 cloth and 1 fuel can, or bought) is used from the bag in an open street (not a room, tunnel or the yard) between 19:30 and 6:00, at least 120 px from another fire, at most 8 burning (`CampfireRules.PlaceBlocker`). The kit is spent first and the host (`RpcPlaceCampfire`) lights the fire or gives the kit back. A fire burns 6 minutes, in its last 90 seconds low over charred logs and in its last 30 as embers in ash with less light (`CampfireRules.Stage`, counted down on every machine), lights its surroundings (`FireLight`), heals players within 80 px by 1 health per 2 seconds, and wandering zombies do not walk within 140 px of it (`CampfireRules.Deflect`, used by `ZombieActor.Wander`; chasing zombies ignore it). E within 60 px sits by the fire on a log, facing it, on every machine (E again or any movement gets up): stamina comes back fast and healing is a little better. The host owns the list (`RpcCampfires`); fires are kept in the save with the time they have left.
 
+### Cooking over a campfire
+
+A fire cooks raw food with no kitchen (`CookRules`, `CookArt`, `GameWorld.Cooking.cs`). Beside it E puts on the first thing in the bag that can go on, and the number key of a raw food puts that one on instead of eating it; R then sits.
+
+- Spit: fish, small game, pigeon, eel (Roast Eel, only from a fire), raw bacon and mushrooms.
+- Embers: potatoes, two apples, sweetcorn and eggs.
+- Pot (needs a cooking pot in the bag, one per fire, with the same ingredients as the kitchen recipe): mushroom stew, boiled crayfish, nettle soup, pumpkin soup and tomato soup.
+
+A fire holds three dishes, in sight of everyone: on a stick between two forked posts, in the ash at the front, or in the pot. Each goes from raw through browning to done (golden, steaming, a sizzle or a simmer), catches (darker, gray smoke, a hiss) and burns (black, thick smoke). E takes off what is done or burnt, the one nearest burning first; what is not done yet can be taken back with R. A spit takes 24 s and keeps 30 s more, embers 30 and 40, a pot 36 and 50; a low fire cooks at 0.7 of that pace and embers at 0.45. Burnt food gives charred scraps. A fire that goes out leaves what was on it in a bundle where it burned. Anyone may take any dish.
+
+Cooking players take from their own bag and ask the host (`RpcPutOnFire`, `RpcTakeFood`), which gives the food back when there is no room. The dishes ride in the campfire list, saved with each fire and resent every 3 s while something cooks.
+
 ## Moving prices and standing
 
 `TradeMarket` reprices every visit's offers (`GameWorld.PricedOffers`, after the contract discount): a daily wobble per item of at most 10 percent either way (fixed by the world seed and the day), up to 10 percent more when the players bought the item lately and up to 10 percent off what is asked when they sold it lately (`MarketMemory`, which fades one unit a day), 5 percent off a deal of three goods or more, the standing cut, and the stock rotated by one up or down inside 1 to 4 (the rare offer is exempt). The factor stays in 0.8 to 1.25 and a deal never asks for less than the goods are worth. `Standing` (reputation, survivors, guardians killed, raids repelled, outposts held, five tiers) cuts prices by up to a tenth, makes traders and place keepers greet the players more warmly and sets the dialogue flags `standing.*` and `deed.*`. The journal keeps the last 60 deals of the local player (`BarterLog`: day, who, what was got and what was paid, nothing about what was not bought).

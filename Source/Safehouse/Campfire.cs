@@ -18,6 +18,9 @@ public sealed class Campfire
     /// <summary>Gets or sets the seconds of burning left.</summary>
     public float Left { get; set; }
 
+    /// <summary>Gets or sets the dishes on the fire.</summary>
+    public List<CookPiece> Food { get; set; } = [];
+
     /// <summary>Gets where the fire burns.</summary>
     [JsonIgnore]
     public Vector2 Position => new(X, Y);
@@ -31,7 +34,13 @@ public sealed class Campfire
     {
         try
         {
-            return JsonSerializer.Deserialize<List<Campfire>>(json) ?? [];
+            List<Campfire> fires = JsonSerializer.Deserialize<List<Campfire>>(json) ?? [];
+            foreach (Campfire fire in fires)
+            {
+                fire.Food = CookRules.Sanitized(fire.Food);
+            }
+
+            return fires;
         }
         catch (JsonException)
         {

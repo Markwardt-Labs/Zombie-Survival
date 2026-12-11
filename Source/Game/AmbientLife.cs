@@ -317,7 +317,7 @@ public sealed partial class AmbientLife : Node2D
             budget--;
             LampGlow lamp = lamps[index];
             int radius = LampPlan.Radius(lamp.Kind);
-            Sprite2D halo = Glow(AmbientArt.Texture(AmbientArt.Halo(lamp.Tone, LampPlan.Wide(lamp.Kind))), new Vector2(-radius, -radius) + lamp.Position);
+            Sprite2D halo = Glow(AmbientArt.Texture(AmbientArt.Halo(lamp.Tone, LampPlan.Wide(lamp.Kind))), new Vector2(-radius, -radius) + view.LampHead(lamp));
             high.AddChild(halo);
             halos[index] = halo;
             bool wide = LampPlan.Wide(lamp.Kind);

@@ -69,13 +69,49 @@ public static class SkyHappeningArt
 
     private static PixelCanvas Puff(int size)
     {
-        // Dyed smoke, so a signal is told from the grey smoke of anything merely burning.
+        // Dyed smoke, so a signal is told from the grey smoke of anything merely burning. Many small lobes with a broken rim, since a few large flat discs read as balloons.
         int d = 9 + (Math.Clamp(size, 0, PuffSizes - 1) * 5);
         PixelCanvas c = new(d + 5, d + 3);
-        Color smoke = new(0.86f, 0.44f, 0.26f);
-        c.Ellipse(0, 4, (d * 2) / 3, (d * 2) / 3, smoke.Darkened(0.22f));
-        c.Ellipse(4, 3, d, d, smoke);
-        c.Ellipse(d / 3, 0, (d * 2) / 3, (d * 2) / 3, smoke.Lightened(0.24f));
+        Color smoke = new(0.8f, 0.46f, 0.32f);
+        RandomNumberGenerator r = StreetPalette.Random(4711 + size);
+        float cx = (d + 5) / 2f;
+        float cy = (d + 3) / 2f;
+        List<(float X, float Y, float R)> lobes = [(cx, cy, d * 0.3f)];
+        for (int i = 0; i < 7; i++)
+        {
+            float angle = ((i / 7f) * MathF.Tau) + r.RandfRange(-0.4f, 0.4f);
+            lobes.Add((cx + (MathF.Cos(angle) * d * 0.3f), cy + (MathF.Sin(angle) * d * 0.25f), d * r.RandfRange(0.13f, 0.23f)));
+        }
+
+        for (int y = 0; y < c.Height; y++)
+        {
+            for (int x = 0; x < c.Width; x++)
+            {
+                float best = float.MaxValue;
+                float rise = 0f;
+                foreach ((float X, float Y, float R) lobe in lobes)
+                {
+                    float dx = x + 0.5f - lobe.X;
+                    float dy = y + 0.5f - lobe.Y;
+                    float far = MathF.Sqrt((dx * dx) + (dy * dy)) / lobe.R;
+                    if (far < best)
+                    {
+                        best = far;
+                        rise = -(dx + (dy * 2f)) / (lobe.R * 3f);
+                    }
+                }
+
+                bool rim = best > 0.8f;
+                if (best > 1.12f || (rim && ((x + y) & 1) == 0))
+                {
+                    continue;
+                }
+
+                Color shade = rise > 0.25f ? smoke.Lightened(0.18f) : rise < -0.3f ? smoke.Darkened(0.2f) : smoke;
+                c.Set(x, y, new Color(shade, rim ? 0.55f : 0.82f));
+            }
+        }
+
         return c;
     }
 

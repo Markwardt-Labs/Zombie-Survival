@@ -82,6 +82,7 @@ public partial class GameWorld
         stats[PlayStat.Dazed] = LivingCount("dazed");
         stats[PlayStat.Pinned] = LivingCount("pinned");
         stats[PlayStat.LanternsSet] = LivingCount("lanterns");
+        stats[PlayStat.Errands] = LivingCount("errands");
         stats[PlayStat.TrapsSprung] = LivingCount("trapssprung");
         stats[PlayStat.HowlersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Howler);
         stats[PlayStat.RippersKilled] = Progress.KindKills.GetValueOrDefault(ZombieKind.Ripper);

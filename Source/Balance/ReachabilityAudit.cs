@@ -150,6 +150,15 @@ public static class ReachabilityAudit
                     changed = true;
                 }
             }
+
+            // A campfire needs only its kit, so its dishes follow from what goes on it; anything that goes on can burn.
+            foreach (CookDish dish in CookRules.Dishes)
+            {
+                if (items.Contains(ItemCatalogTrade.CampfireKit) && dish.Inputs.All(i => items.Contains(i.Item)) && (items.Add(dish.Output) | items.Add(ItemCatalogCooking.Charred)))
+                {
+                    changed = true;
+                }
+            }
         }
 
         return (items, projects);

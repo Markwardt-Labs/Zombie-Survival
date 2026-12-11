@@ -16,6 +16,11 @@ public sealed partial class RoomWindow : Node2D
         new(0.95f, 0.5f, 0.38f),
     ];
 
+    // How far apart two windows still light the same stretch of wall, and how much each near neighbour takes off.
+    private static readonly float shareReach = 130f;
+
+    private static readonly float crowdWeight = 0.6f;
+
     private readonly WindowInfo info;
 
     private readonly ZoneInfo zone;
@@ -71,6 +76,21 @@ public sealed partial class RoomWindow : Node2D
         }
     }
 
+    /// <summary>Returns the part of its own light a window pours when others stand close by on the same wall: their lights add up on the wall between them, which would wash its paint out to white.</summary>
+    public static float Share(IReadOnlyList<WindowInfo> windows, WindowInfo window)
+    {
+        if (window.Side != GateSide.North)
+        {
+            return 1f;
+        }
+
+        float crowd = windows.Where(w => w != window && w.Side == GateSide.North).Sum(w => Math.Max(0f, 1f - (Math.Abs(w.Position - window.Position) / shareReach)));
+        return 1f / (1f + (crowdWeight * crowd));
+    }
+
+    /// <summary>Gets or sets the part of its own light this window pours (see <see cref="Share"/>).</summary>
+    public float Portion { get; set; } = 1f;
+
     /// <summary>Gets the glass area in room coordinates.</summary>
     public Rect2 Glass => opening;
 
@@ -115,7 +135,7 @@ public sealed partial class RoomWindow : Node2D
         }
 
         light.Color = tint;
-        light.Energy = info.Strength * cycle.OutsideLevel * 1.05f;
+        light.Energy = info.Strength * cycle.OutsideLevel * 1.05f * Portion;
         // Daylight reaches farther into the room than the glow of a night sky.
         light.TextureScale = reach * (1f + (0.5f * cycle.Daylight)) / 64f;
 

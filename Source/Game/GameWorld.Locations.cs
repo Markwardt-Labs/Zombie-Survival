@@ -82,6 +82,12 @@ public partial class GameWorld
     public void Track(LocationId? id)
     {
         Locations.Track(id is { } want && KnownInfo(want) != null ? want : null);
+        if (Locations.Tracked != null && TrackedErrand != 0)
+        {
+            TrackedErrand = 0;
+            Hud.RefreshJournal();
+        }
+
         profileDirty = true;
         UpdateCompass();
         Hud.RefreshLocations();

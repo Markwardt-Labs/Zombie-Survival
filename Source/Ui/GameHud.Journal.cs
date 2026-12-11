@@ -41,6 +41,18 @@ public partial class GameHud
         Label name = UiKit.Label($"{request.Name}", 14, UiKit.Accent, true);
         name.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         head.AddChild(name);
+        if (ErrandRules.IsErrand(request.Kind))
+        {
+            bool tracking = world.TrackedErrand == request.Id;
+            if (tracking)
+            {
+                head.AddChild(MenuTheme.TrackMark(true));
+            }
+
+            int id = request.Id;
+            head.AddChild(UiKit.Button(tracking ? "Untrack" : "Track", () => world.TrackErrand(tracking ? 0 : id), 64, 18));
+        }
+
         head.AddChild(UiKit.Label($"Time left {RequestRules.FormatTime(request.Left)}", 11, request.Left < 120f ? UiKit.Danger : UiKit.Muted));
         rows.AddChild(head);
         rows.AddChild(WrappedLabel($"\"{RequestRules.Reason(request)}\"", 11, UiKit.Muted, 516));

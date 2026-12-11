@@ -156,6 +156,11 @@ public partial class GameWorld
 
         BroadcastManor();
         Requests.Complete(request);
+        if (ErrandRules.IsErrand(request.Kind))
+        {
+            CountLiving("errands");
+        }
+
         BroadcastCue("objective", 0.7f);
     }
 

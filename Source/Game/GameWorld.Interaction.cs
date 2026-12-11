@@ -452,7 +452,7 @@ public partial class GameWorld
         }
 
         ItemDef def = stack.Def;
-        if (TryUseTradeItem(def, slot) || TryUseCombatItem(def, slot) || TryUseForageItem(def, slot) || TryUseGardenItem(def, slot) || TryUseSignalItem(def) || TryUseFieldItem(def, slot) || TryUseFourthItem(def, slot))
+        if (TryUseTradeItem(def, slot) || TryUseCookItem(def) || TryUseCombatItem(def, slot) || TryUseForageItem(def, slot) || TryUseGardenItem(def, slot) || TryUseSignalItem(def) || TryUseFieldItem(def, slot) || TryUseFourthItem(def, slot))
         {
             return;
         }

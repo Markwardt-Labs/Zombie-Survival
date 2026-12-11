@@ -150,6 +150,10 @@ public static class GadgetRules
         return picked;
     }
 
+    /// <summary>Returns whether a point is inside the smoke cloud set down at another.</summary>
+    public static bool InSmoke(Vector2 point, Vector2 cloud)
+        => point.DistanceTo(cloud) <= SmokeRadius;
+
     /// <summary>Returns whether a zombie is dazzled by a flare, so it loses track of players: any zombie but an elite or a stalker, which is drawn to the light instead.</summary>
     public static bool Dazzled(LureCandidate zombie, Vector2 flare)
         => !zombie.Elite && !DrawnToLight(zombie.Kind) && zombie.State is not (ZombieState.Dead or ZombieState.Dormant) && zombie.Position.DistanceTo(flare) <= FlareGlare;

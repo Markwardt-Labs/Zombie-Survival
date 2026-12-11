@@ -94,6 +94,7 @@ public partial class GameWorld
         Journal.Load(saved?.Notes);
         Rumors.Load(saved?.Heard);
         LoadLocations(saved);
+        TrackedErrand = saved?.Errand ?? 0;
         profileDirty = false;
     }
 
@@ -136,7 +137,7 @@ public partial class GameWorld
             {
                 personalSent = personal;
                 profileDirty = false;
-                RpcId(1, nameof(RpcProfile), JsonSerializer.Serialize(new ProfileData { Skills = Skills.ToData(), Notes = Journal.ToData(), Heard = Rumors.ToData(), Locations = Locations.ToData(), Sick = Illness.SickLeft, Barter = Barter.ToData(), Discovery = found }));
+                RpcId(1, nameof(RpcProfile), JsonSerializer.Serialize(new ProfileData { Skills = Skills.ToData(), Notes = Journal.ToData(), Heard = Rumors.ToData(), Locations = Locations.ToData(), Errand = TrackedErrand, Sick = Illness.SickLeft, Barter = Barter.ToData(), Discovery = found }));
             }
         }
     }
@@ -257,7 +258,7 @@ public partial class GameWorld
         if (Players.TryGetValue(peer, out PlayerActor? player))
         {
             // Only their machine knows these, so the kept profile takes them as they arrive and every save reads them from there.
-            savedPlayers[player.DisplayName] = (savedPlayers.GetValueOrDefault(player.DisplayName) ?? new PlayerSave()) with { Sick = data.Sick, Barter = data.Barter, Discovery = data.Discovery };
+            savedPlayers[player.DisplayName] = (savedPlayers.GetValueOrDefault(player.DisplayName) ?? new PlayerSave()) with { Errand = data.Errand, Sick = data.Sick, Barter = data.Barter, Discovery = data.Discovery };
         }
     }
 
@@ -279,6 +280,8 @@ public partial class GameWorld
         public List<HeardRumor> Heard { get; init; } = [];
 
         public LocationData? Locations { get; init; }
+
+        public int Errand { get; init; }
 
         public float Sick { get; init; }
 

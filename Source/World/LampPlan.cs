@@ -189,7 +189,7 @@ public static class LampPlan
 
             LampKind kind = NightLights.EntranceKind(seed, district);
             LampTone tone = NightLights.ToneOf(kind, district, seed);
-            glows.Add(new LampGlow(new Vector2(gate.Position, CityMap.BaseY - NightLights.EntranceHeight), district == District.OldTown, kind is LampKind.Flicker or LampKind.Failing, seed) { Kind = kind, Tone = tone, FootDrop = NightLights.EntranceHeight + NightLights.EntrancePoolDrop });
+            glows.Add(new LampGlow(new Vector2(gate.Position, CityMap.BaseY - NightLights.EntranceHeight), district == District.OldTown, kind is LampKind.Flicker or LampKind.Failing, seed) { Kind = kind, Tone = tone, FootDrop = NightLights.EntranceHeight + NightLights.EntrancePoolDrop, Entrance = true });
         }
 
         return glows;

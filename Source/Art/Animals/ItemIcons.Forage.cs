@@ -22,6 +22,8 @@ public static partial class ItemIcons
             "bakedapple" => c2 => AppleIcon(c2, true),
             "nettles" => NettleIcon,
             "eel" => c2 => EelIcon(c2, false),
+            "roasteel" => RoastEel,
+            "charredfood" => CharredScraps,
             "smokedeel" => c2 => EelIcon(c2, true),
             "crayfish" => c2 => CrayfishIcon(c2, false),
             "boiledcrayfish" => c2 => CrayfishIcon(c2, true),
@@ -307,6 +309,38 @@ public static partial class ItemIcons
                 c.Line(7 + (i * 3), 3 + (i / 2), 8 + (i * 3), 7 + (i / 2), StreetPalette.Hex(0x3a2210));
             }
         }
+    }
+
+    private static void RoastEel(PixelCanvas c)
+    {
+        Color stick = StreetPalette.Hex(0xa8794a);
+        Color skin = StreetPalette.Hex(0x9a5c26);
+        c.Line(2, 22, 22, 2, stick, 2);
+        for (int i = 0; i < 4; i++)
+        {
+            int x = 4 + (i * 4);
+            int y = 17 - (i * 4);
+            c.Ellipse(x - 1, y - 2, 8, 7, skin);
+            c.Line(x, y, x + 4, y + 3, StreetPalette.Hex(0x3a2210));
+            c.Set(x + 3, y - 1, StreetPalette.Hex(0xe8b058));
+        }
+    }
+
+    private static void CharredScraps(PixelCanvas c)
+    {
+        Color black = StreetPalette.Hex(0x2a221e);
+        Color ash = StreetPalette.Hex(0x6a5e5a);
+        c.Ellipse(2, 12, 12, 9, black);
+        c.Ellipse(10, 9, 12, 10, black);
+        c.Ellipse(7, 15, 12, 7, black);
+        c.Rect(5, 14, 4, 1, ash);
+        c.Rect(13, 11, 4, 1, ash);
+        c.Set(11, 17, StreetPalette.Hex(0xc85414));
+        c.Set(16, 14, StreetPalette.Hex(0xc85414));
+        c.Set(9, 5, ash);
+        c.Set(10, 3, ash);
+        c.Set(15, 4, ash);
+        c.Set(14, 2, ash);
     }
 
     private static void CrayfishIcon(PixelCanvas c, bool cooked)

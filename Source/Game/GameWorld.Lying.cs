@@ -47,6 +47,7 @@ public partial class GameWorld
 
         foreach (Campfire fire in data.Campfires.Where(f => f.Left > 0f && f.Zone >= 0 && f.Zone < City.Zones.Count).Take(CampfireRules.MaxFires))
         {
+            fire.Food = CookRules.Sanitized(fire.Food);
             campfires.Add(fire);
             nextCampfireId = Math.Max(nextCampfireId, fire.Id + 1);
         }

@@ -33,6 +33,10 @@ public static class AmbientArt
     public static string Halo(LampTone tone, bool wide)
         => $"halo:{tone.ToString().ToLowerInvariant()}:{(wide ? "wide" : "std")}";
 
+    /// <summary>Returns the key of the lamp bolted over a front door that still has a light: a hooded bulb in the color it burns.</summary>
+    public static string Fixture(LampTone tone)
+        => $"fixture:{tone.ToString().ToLowerInvariant()}";
+
     /// <summary>Returns the key of the flat pool of light a lamp or a neon sign throws on the ground: a soft white ellipse, tinted by the node that shows it.</summary>
     public static string Pool(bool wide)
         => wide ? "pool:wide" : "pool:std";
@@ -82,6 +86,7 @@ public static class AmbientArt
             "rat" => PaintRat(int.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture)),
             "halo" => parts.Length > 2 ? PaintHalo(Enum.Parse<LampTone>(parts[1], true), parts[2] == "wide") : PaintHalo(parts[1] == "warm" ? LampTone.Warm : LampTone.Cool, false),
             "pool" => PaintPool(parts[1] == "wide"),
+            "fixture" => PaintFixture(Enum.Parse<LampTone>(parts[1], true)),
             "loop" => AmbientLoopArt.Paint(Enum.Parse<AmbientLoopKind>(parts[1]), int.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture), int.Parse(parts[3], System.Globalization.CultureInfo.InvariantCulture)),
             _ => PaintBlade(parts[1], int.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture), parts[3] == "1", parts[4] == "1"),
         };
@@ -157,6 +162,26 @@ public static class AmbientArt
         c.Rect(3 + legs, 5, 1, 1, fur.Shadowed(0.3f));
         c.Rect(6 - legs, 5, 1, 1, fur.Shadowed(0.3f));
         c.Outline(StreetPalette.Hex(0x1a1414));
+        return c;
+    }
+
+    private static PixelCanvas PaintFixture(LampTone tone)
+    {
+        PixelCanvas c = new(13, 12);
+        Color ink = StreetPalette.Hex(0x14141c);
+        Color iron = StreetPalette.Hex(0x3a3c48);
+        Color shine = StreetPalette.Hex(0x6a6e7e);
+        Color glass = ToneColor(tone).Mixed(new Color(0.62f, 0.64f, 0.68f), 0.35f);
+        c.Rect(4, 0, 5, 3, iron);
+        c.Rect(4, 0, 5, 1, shine);
+        c.Rect(3, 3, 7, 1, iron);
+        c.Rect(1, 4, 11, 2, iron);
+        c.Rect(1, 4, 11, 1, shine);
+        c.Rect(3, 6, 7, 3, glass);
+        c.Rect(4, 6, 2, 2, glass.Lightened(0.4f));
+        c.Rect(4, 9, 5, 1, glass.Darkened(0.25f));
+        c.Rect(5, 10, 3, 1, iron);
+        c.Outline(ink);
         return c;
     }
 

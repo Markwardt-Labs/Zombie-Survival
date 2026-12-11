@@ -10,6 +10,37 @@ public partial class GameWorld
 
     private string errandBlockStamp = string.Empty;
 
+    /// <summary>Gets the errand request the local player's compass points at, or zero.</summary>
+    public int TrackedErrand { get; private set; }
+
+    /// <summary>Points the compass at an errand, or stops with zero. The needle is shared with the locations, so a tracked location is let go.</summary>
+    public void TrackErrand(int id)
+    {
+        TrackedErrand = Requests.Find(id) is { } request && ErrandRules.IsErrand(request.Kind) ? id : 0;
+        if (TrackedErrand != 0)
+        {
+            Locations.Track(null);
+            Hud.RefreshLocations();
+        }
+
+        profileDirty = true;
+        UpdateCompass();
+        Hud.RefreshJournal();
+    }
+
+    // Returns the spot the needle points at: the nearest one of the tracked errand that is still to be done.
+    private (SurvivorRequest Request, ContractSpot Spot)? TrackedErrandSpot()
+    {
+        if (TrackedErrand == 0 || Local == null || Requests.Find(TrackedErrand) is not { } request || !ErrandRules.IsErrand(request.Kind))
+        {
+            return null;
+        }
+
+        Vector2 here = City.ZonePoint(Local.Zone, Local.Position.X);
+        ContractSpot? spot = ErrandRules.Nearest(request.Spots, s => City.ZonePoint(s.Zone, s.X).DistanceSquaredTo(here));
+        return spot == null ? null : (request, spot);
+    }
+
     /// <summary>Returns the words for where a request takes place: the street of an errand or the building of the others.</summary>
     public string RequestPlace(SurvivorRequest request)
     {

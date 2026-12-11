@@ -58,6 +58,7 @@ public sealed partial class ZombieActor
             shown |= HordeLeader ? FigureTell.Leader : FigureTell.None;
             shown |= (bits & 4096) != 0 ? FigureTell.Scenting : FigureTell.None;
             shown |= Kind == ZombieKind.Prowler && world.IsNightNow ? FigureTell.Eyeshine : FigureTell.None;
+            shown |= world.IsBlinded(this) ? FigureTell.Blinded : FigureTell.None;
             shown |= BossTells();
             return shown;
         }

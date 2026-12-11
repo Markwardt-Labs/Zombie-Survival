@@ -66,7 +66,7 @@ public static class NightLights
     public static readonly float EntranceHeight = 46f;
 
     /// <summary>The pixels below the base of a facade where the pool of an entrance lamp lies on the pavement.</summary>
-    public static readonly float EntrancePoolDrop = 18f;
+    public static readonly float EntrancePoolDrop = 8f;
 
     /// <summary>Returns the share of front doors in a district that still have a working lamp over them (on a battery, a generator or gas): the doors of buildings somebody still holds, in a city that is mostly dark.</summary>
     public static float EntranceShare(District district)

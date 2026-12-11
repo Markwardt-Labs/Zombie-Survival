@@ -55,40 +55,61 @@ public sealed class FigureSheet
     /// <summary>Gets the search frames: a survivor crouched over the work, a zombie on its knees feeding, and the idle for a crawler.</summary>
     public Texture2D[] Search { get; }
 
-    private static int Lowest(FigureRenderer renderer, FigurePose pose)
-    {
-        FigureBuffer buffer = renderer.Render(pose);
-        int row = buffer.BottomRow();
-        buffer.Recycle();
-        return row;
-    }
+    // The row the soles stand on, and the last row of the cell: anything on that row may reach further and be sliced off.
+    private static readonly int soleRow = 62;
 
-    private static FigureBuffer Settled(FigureRenderer renderer, FigurePose pose, FigurePose? previous, bool exact, Action<FigurePose>? stood = null)
+    private static readonly int cutRow = 63;
+
+    // A pose that reaches the last row is lifted a few pixels at a time until all of it is inside the cell, since how far it reaches cannot be seen; it is then let down onto the soles.
+    private static readonly int cutLift = 3;
+
+    private static readonly int liftTries = 8;
+
+    private static FigurePose Moved(FigurePose pose, float down)
+        => pose with
+        {
+            HipY = pose.HipY + down,
+            FootN = pose.FootN + new Vector2(0f, down),
+            FootF = pose.FootF + new Vector2(0f, down),
+            WeaponPos = pose.WeaponPos + new Vector2(0f, down),
+        };
+
+    // Renders a pose standing on its soles: lifted when it reaches below them, and with exact also let down when it ends above them.
+    private static (FigureBuffer Buffer, FigurePose Pose) Stand(FigureRenderer renderer, FigurePose pose, FigurePose? previous, bool exact)
     {
         FigureBuffer buffer = renderer.Render(pose, previous);
-        for (int i = 0; i < 3; i++)
+        bool lifted = false;
+        for (int i = 0; i < liftTries; i++)
         {
-            int delta = buffer.BottomRow() - 62;
-            if (delta == 0 || (delta < 0 && !exact))
+            int bottom = buffer.BottomRow();
+            int delta = bottom - soleRow;
+            if (delta == 0 || (delta < 0 && !exact && !lifted))
             {
                 break;
             }
 
-            Vector2 shift = new(0f, -delta);
-            FigurePose moved = pose with
-            {
-                HipY = pose.HipY + shift.Y,
-                FootN = pose.FootN + shift,
-                FootF = pose.FootF + shift,
-                WeaponPos = pose.WeaponPos + shift,
-            };
-            pose = moved;
+            lifted |= bottom >= cutRow;
+            pose = Moved(pose, bottom >= cutRow ? -cutLift : -delta);
             buffer.Recycle();
             buffer = renderer.Render(pose, previous);
         }
 
-        stood?.Invoke(pose);
+        return (buffer, pose);
+    }
+
+    private static FigureBuffer Settled(FigureRenderer renderer, FigurePose pose, FigurePose? previous, bool exact, Action<FigurePose>? stood = null)
+    {
+        (FigureBuffer buffer, FigurePose placed) = Stand(renderer, pose, previous, exact);
+        stood?.Invoke(placed);
         return buffer;
+    }
+
+    // How far a pose has to rise for bent knees to rest on the soles' row rather than below it.
+    private static Vector2 LiftOf(FigureRenderer renderer, FigurePose pose)
+    {
+        (FigureBuffer buffer, FigurePose placed) = Stand(renderer, pose, null, false);
+        buffer.Recycle();
+        return new Vector2(0f, Math.Min(0f, placed.HipY - pose.HipY));
     }
 
     /// <summary>Paints and uploads a sheet on the calling thread, which must be the main one.</summary>
@@ -105,7 +126,7 @@ public sealed class FigureSheet
         Image[] Frames(FigurePose[] poses, bool swoosh = false, int settle = -1, List<Vector2>? eyes = null)
         {
             WorkerPool.Art.Check();
-            FigurePose[] laid = [.. poses.Select(p => p.WeaponPos == null ? Grounded(renderer, p, held, weaponLook) : p)];
+            FigurePose[] laid = [.. poses.Select(p => Grounded(renderer, p, held, weaponLook))];
             Action<FigurePose>? note = shines && eyes != null ? p => eyes.Add(renderer.EyeAt(p) - new Vector2(32f, 61f)) : null;
             return laid.Select((pose, i) => Settled(renderer, pose, swoosh && i is 2 or 3 or 4 ? laid[i - 1] : null, settle >= 0 && i >= settle, note).Flatten()).ToArray();
         }
@@ -114,7 +135,7 @@ public sealed class FigureSheet
         Image[] Kneeling(FigurePose[] poses)
         {
             WorkerPool.Art.Check();
-            Vector2 lift = new(0f, -Math.Max(0, Lowest(renderer, poses[0]) - 62));
+            Vector2 lift = LiftOf(renderer, poses[0]);
             return poses.Select(p => renderer.Render(p with { HipY = p.HipY + lift.Y, FootN = p.FootN + lift, FootF = p.FootF + lift }).Flatten()).ToArray();
         }
 
@@ -218,7 +239,7 @@ public sealed class FigureSheet
             WorkerPool.Art.Check();
 
             // Bent knees reach below the soles; the pose is lifted first so the hand is where the picture has it.
-            Vector2 lift = new(0f, -Math.Max(0, Lowest(renderer, poses[i]) - 62));
+            Vector2 lift = LiftOf(renderer, poses[i]);
             FigurePose pose = poses[i] with { HipY = poses[i].HipY + lift.Y, FootN = poses[i].FootN + lift, FootF = poses[i].FootF + lift };
             frames[i] = renderer.Render(pose).Flatten();
             hands[i] = renderer.Layout(pose).HandN - new Vector2(32f, 61f);
@@ -236,7 +257,7 @@ public sealed class FigureSheet
         }
 
         // The blade of a hockey stick hangs below the end of its shaft.
-        float room = SwingFloor - (weapon == FigureWeapon.HockeyStick ? 4f : 0f) - renderer.Layout(pose).HandN.Y;
+        float room = SwingFloor - (weapon == FigureWeapon.HockeyStick ? 4f : 0f) - (pose.WeaponPos?.Y ?? renderer.Layout(pose).HandN.Y);
         float length = FigureWeaponArt.Extent(weapon, weaponLook).Tip;
         if (MathF.Sin(pose.WeaponAngle) * length <= room)
         {
@@ -244,6 +265,7 @@ public sealed class FigureSheet
         }
 
         float angle = MathF.Asin(Math.Clamp(room / length, 0f, 1f));
+
         return pose with { WeaponAngle = MathF.Cos(pose.WeaponAngle) >= 0f ? angle : MathF.PI - angle };
     }
 
@@ -252,6 +274,9 @@ public sealed class FigureSheet
     {
         /// <summary>Gets where the eyes of a prowler sit (see <see cref="FigureSheet.Eyes"/>).</summary>
         public EyeTrack Eyes { get; init; } = EyeTrack.None;
+
+        /// <summary>Gets the frames of the death, in order.</summary>
+        public IReadOnlyList<Image> Deaths => die;
 
         /// <summary>Gets every frame image of every animation, in order.</summary>
         public IEnumerable<Image> Frames => new[] { idle, walk, attack, hurt, die, sprint, search }.SelectMany(frames => frames);

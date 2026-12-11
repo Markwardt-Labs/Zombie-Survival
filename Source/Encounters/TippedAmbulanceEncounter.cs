@@ -18,7 +18,7 @@ public sealed class TippedAmbulanceEncounter : OneShotEncounter
     protected override string Focus => "medic";
 
     /// <inheritdoc />
-    protected override string? Cry => "Over here! My leg is caught open and I cannot dress it myself.";
+    protected override string? Cry => "Over here! My leg is cut open and I cannot dress it myself.";
 
     /// <inheritdoc />
     public override float Weight(District district)

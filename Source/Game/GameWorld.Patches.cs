@@ -99,7 +99,7 @@ public sealed partial class GameWorld
 
             foreach (ZombieActor zombie in ZombiesInZone(patch.Zone).ToList())
             {
-                if (zombie.State is ZombieState.Dead or ZombieState.Dormant or ZombieState.Rising || zombie.Position.DistanceTo(patch.Position) > radius)
+                if (zombie.State is ZombieState.Dead or ZombieState.Dormant or ZombieState.Rising || (fire ? zombie.Position.DistanceTo(patch.Position) > radius : !GadgetRules.InSmoke(zombie.Position, patch.Position)))
                 {
                     continue;
                 }
@@ -116,6 +116,30 @@ public sealed partial class GameWorld
         }
 
         SyncPatchVisuals();
+    }
+
+    /// <summary>Returns whether a flare or a smoke cloud keeps a zombie from seeing. Flares and clouds are known to every machine, so each draws it alike.</summary>
+    public bool IsBlinded(ZombieActor zombie)
+    {
+        if ((flares.Count == 0 && patches.Count == 0) || zombie.Elite)
+        {
+            return false;
+        }
+
+        if (InFlareGlare(zombie))
+        {
+            return true;
+        }
+
+        foreach (GroundPatch patch in patches)
+        {
+            if (patch.Kind == GadgetRules.ThrowSmoke && patch.Zone == zombie.Zone && GadgetRules.InSmoke(zombie.Position, patch.Position))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

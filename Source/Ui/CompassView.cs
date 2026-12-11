@@ -9,6 +9,10 @@ public sealed partial class CompassView : Control
 
     private LocationKind? kind;
 
+    private bool errand;
+
+    private static readonly Color errandColor = new(0.87f, 0.83f, 0.72f);
+
     public CompassView()
     {
         CustomMinimumSize = new Vector2(40, 40);
@@ -37,10 +41,14 @@ public sealed partial class CompassView : Control
             _ => needleColor,
         };
 
-    /// <summary>Points the needle with the kind of the tracked location, or hides the compass with null.</summary>
-    public void Point(float? radians, LocationKind? trackedKind = null)
+    /// <summary>Gets whether the needle points at a spot of a tracked errand.</summary>
+    public bool Errand => errand;
+
+    /// <summary>Points the needle with the kind of the tracked location or at an errand, or hides the compass with null.</summary>
+    public void Point(float? radians, LocationKind? trackedKind = null, bool atErrand = false)
     {
         angle = radians;
+        errand = radians != null && atErrand;
         kind = radians == null ? null : trackedKind;
         Visible = radians != null;
         QueueRedraw();
@@ -59,7 +67,7 @@ public sealed partial class CompassView : Control
         Vector2 dir = Vector2.FromAngle(theta);
         Vector2 side = dir.Orthogonal();
         Vector2 tip = center + (dir * 14f);
-        Color needle = NeedleOf(kind);
+        Color needle = errand ? errandColor : NeedleOf(kind);
         DrawColoredPolygon([tip, center + (side * 4f) - (dir * 4f), center - (dir * 7f), center - (side * 4f) - (dir * 4f)], needle);
         DrawCircle(center, 2f, new Color(0.1f, 0.08f, 0.06f));
         DrawGlyph(kind, new Vector2(center.X - 2f, 33f), needle);
@@ -68,7 +76,8 @@ public sealed partial class CompassView : Control
     // A five pixel sign of the kind under the dial: a diamond for a source, a plus for a specialist, a house for a place, a person for a survivor, a flag for the base, a square for an outpost, a dot for a station.
     private void DrawGlyph(LocationKind? glyph, Vector2 at, Color color)
     {
-        string[] rows = glyph switch
+        // A nailed up paper for an errand, which is no kind of location.
+        string[] rows = errand ? ["#####", "#.#.#", "#####", "..#..", "..#.."] : glyph switch
         {
             LocationKind.Source => ["..#..", ".###.", "#####", ".###.", "..#.."],
             LocationKind.Specialist => ["..#..", "..#..", "#####", "..#..", "..#.."],

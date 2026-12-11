@@ -51,7 +51,7 @@ public static class AchievementIcons
             PlayStat.Gathered or PlayStat.GardenHarvests => 10,
             PlayStat.SupplyCalls => 5,
             PlayStat.DogsBefriended or PlayStat.DogTricks or PlayStat.PetsBefriended or PlayStat.PacksRouted or PlayStat.FeralsFed or PlayStat.DensSearched => 11,
-            PlayStat.Notes or PlayStat.RumorsHeard or PlayStat.Keepsakes => 12,
+            PlayStat.Notes or PlayStat.RumorsHeard or PlayStat.Keepsakes or PlayStat.Errands => 12,
             PlayStat.SkillMax or PlayStat.SkillTotal or PlayStat.Standing => 13,
             PlayStat.Distance or PlayStat.Hauls => 14,
             PlayStat.Nights or PlayStat.QuietDays or PlayStat.PlayTime => 15,

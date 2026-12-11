@@ -207,7 +207,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "combat.reload", "Reloading", "The ammunition goes into the weapon in hand and an empty magazine, brass or hulls drop to the floor, on every machine", 'A', "SpentRounds,BaseDetailArt"));
         list.Add(Vis(a, "combat.player.hit", "A player hit", "Blood sprays from the figure as the blow lands", 'A', "BurstEffect"));
         list.Add(Vis(a, "combat.door.work", "Barricading, repairing and building", "The figure swings a hammer, or a crowbar to take boards off", 'A', "BaseDetailArt,PlayerActor"));
-        list.Add(Vis(a, "combat.flare", "Flare", "A bright red light for 25 seconds", 'A', "FlareLight"));
+        list.Add(Vis(a, "combat.flare", "Flare", "A bright red light for 25 seconds; the dead standing in its glare throw a forearm across their eyes, for every player", 'A', "FlareLight,FigureTells,GadgetRules"));
         list.Add(Vis(a, "combat.firecracker", "Firecracker", "A thrown arc and a bang flash", 'A', "BangFlash"));
         list.Add(Vis(a, "combat.molotov", "Molotov and fire patch", "Burning ground patch with flame light", 'A', "PatchVisual,GroundPatch"));
         list.Add(Vis(a, "combat.trap.armed", "Traps placed", "Bear, spike, alarm, tripwire, caltrops, glass and fire trap sprites on the ground", 'B', "TrapVisual,TrapArt"));
@@ -225,7 +225,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "combat.noise.gunshot", "Gunshot noise and attraction", "The shot is heard by the dead, which turn their heads to the spot; the shooter shows a muzzle flash", 'A', "ShotEffect,ZombieActor"));
         list.Add(Vis(a, "combat.noise.alarm", "Wind-up alarm and noise traps", "Blinking lamps over an alarm trap twice a second (steady when flashing is reduced) while the dead turn toward it", 'A', "AlarmLamp,ZombieActor"));
         list.Add(Vis(a, "combat.whistle", "Whistle", "The dead turn toward the blower", 'A', "ZombieActor,FigureTellRules"));
-        list.Add(Vis(a, "combat.smoke", "Smoke bomb", "Zombies in the cloud lose track and sigh with a lowered head", 'A', "FigureTells,ZombieActor"));
+        list.Add(Vis(a, "combat.smoke", "Smoke bomb", "Zombies in the cloud lose track and sigh with a lowered head, a forearm thrown across their eyes while they stand in it", 'A', "FigureTells,ZombieActor"));
         list.Add(Vis(a, "combat.recovery", "Arrow and bolt recovery", "A hit arrow, bolt, stone or blade stands in the ground at the target, then lifts toward the shooter and fades if it is picked up, or snaps and fades if it is lost", 'A', "StuckAmmo,FxKind"));
         list.Add(Vis(a, "combat.hazard.car", "Live car alarms", "A red lamp blinks on the dash of a parked car whose alarm is still live; running into it, striking it, shooting it or a blast beside it sets off hazard lamps, a wailing siren and the walk of the dead toward it, and a flat battery leaves it dark", 'A', "LiveCarNode"));
         list.Add(Vis(a, "combat.hazard.fuel", "Leaked fuel", "A rainbow filmed puddle and a tipped red can; a gunshot or open flame sends up a ball of fire, tall flames with smoke and embers, and a scorch stays; players, the dead, party members, raiders, survivors, other people, dogs tame or wild and pets in it wear flames, and the living jump clear", 'A', "FuelSpillNode,HazardArt"));
@@ -444,6 +444,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "world.rubble", "Rubble", "A rubble heap prop that is cleared by holding E", 'B', "RubbleSite"));
         list.Add(Vis(a, "world.safehouse", "Safehouse", "A safe bed and decor in the safehouse room", 'B', "SafehouseDecor,SafehousePlan"));
         list.Add(Vis(a, "world.campfire", "Campfire", "A fire with light that heals and repels; it burns low over charred logs in its last minute and a half and ends as embers in ash, on every machine", 'B', "CampfireActor,CampfireArt,CampfireRules,FireLight"));
+        list.Add(Vis(a, "world.campfire.cooking", "Campfire cooking", "Food hangs on a spit, lies in the ash or simmers in a pot over the flames, goes from raw to golden and steaming and then to black and smoking, and drops where the fire stood if it is left", 'B', "CampfireActor,CookArt,CookRules"));
         list.Add(Vis(a, "world.encounters", "Street encounters", "A vignette with its own art per kind", 'B', "EncounterView,EncounterPaint"));
         list.Add(Vis(a, "world.places", "Special places", "A character and props in each place building", 'B', "SurvivorActor,NpcOutfits"));
         list.Add(Vis(a, "world.survivor.waiting", "Waiting survivor", "A figure that idles, turns toward the player, cowers and fights", 'A', "SurvivorActor"));

@@ -97,6 +97,20 @@ public static class ErrandRules
         return picked.Select(s => s.Copy()).OrderBy(s => s.X).ToList();
     }
 
+    /// <summary>Returns the open spot with the least distance, or null when every spot is done.</summary>
+    public static ContractSpot? Nearest(IReadOnlyList<ContractSpot> spots, Func<ContractSpot, float> distance)
+        => spots.Where(s => !s.Done).OrderBy(distance).FirstOrDefault();
+
+    /// <summary>Returns the name shown under the compass for a tracked errand.</summary>
+    public static string CompassName(RequestKind kind, string subject)
+        => kind switch
+        {
+            RequestKind.Burial => $"Grave for {subject}",
+            RequestKind.Notices => $"Notice post",
+            RequestKind.Lantern => $"Lantern for {subject}",
+            _ => "Hand pump",
+        };
+
     /// <summary>Returns where along a street a spot lies, in words.</summary>
     public static string Whereabouts(float x, float width)
         => x < width / 3f ? "the west end" : x < width * 2f / 3f ? "the middle" : "the east end";

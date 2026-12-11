@@ -63,7 +63,7 @@ public static class GearRules
 
     /// <summary>Returns whether a food or drink is served hot, which the cooking pot and the cold weather care about.</summary>
     public static bool IsHot(string food)
-        => Array.IndexOf(ItemCatalogField.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogFourth.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogSixth.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogSeventh.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogNinth.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogHarvest.HotFood, food) >= 0;
+        => Array.IndexOf(ItemCatalogField.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogFourth.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogSixth.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogSeventh.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogNinth.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogHarvest.HotFood, food) >= 0 || Array.IndexOf(ItemCatalogCooking.HotFood, food) >= 0;
 
     /// <summary>The extra chance that crafting keeps its materials while a tool roll is carried.</summary>
     public static readonly float ToolRollSave = 0.05f;

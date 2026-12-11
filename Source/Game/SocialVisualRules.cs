@@ -97,6 +97,12 @@ public static class SocialVisualRules
     {
         string head = HeadOf(name);
         string last = head[(head.LastIndexOf(' ') + 1)..];
+        // The one item whose name is already the plural.
+        if (count == 1 && last.Equals("batteries", StringComparison.OrdinalIgnoreCase))
+        {
+            return name[..(head.Length - 3)] + "y" + name[head.Length..];
+        }
+
         if (count == 1 || last.EndsWith('s') || uncounted.Contains(last.ToLowerInvariant()))
         {
             return name;

@@ -59,7 +59,7 @@ public static class FieldUseLook
             return plate;
         }
 
-        if (ItemCatalogHarvest.HotFood.Contains(id))
+        if (ItemCatalogHarvest.HotFood.Contains(id) || ItemCatalogCooking.HotFood.Contains(id))
         {
             return CrewTool.Plate;
         }

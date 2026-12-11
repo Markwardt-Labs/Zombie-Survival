@@ -249,6 +249,33 @@ public sealed partial class ZoneView
         chunks.Remove(index);
     }
 
+    // Where the bulb of the lamp over a door hangs above the base of its facade: just over the door leaf, however tall that is.
+    private static float EntranceRise(FacadeInfo facade)
+        => MathF.Max(NightLights.EntranceHeight, facade.Height - facade.DoorOpening.Position.Y + 6);
+
+    // The light over a door needs a lamp to come from, by day as well.
+    private void AddEntranceLamp(GateInfo gate, FacadeInfo facade, Node2D items)
+    {
+        if (LampPlan.All(Zone).FirstOrDefault(l => l.Entrance && l.Position.X == gate.Position) is not { } lamp)
+        {
+            return;
+        }
+
+        Sprite2D fixture = AddSprite(AmbientArt.Texture(AmbientArt.Fixture(lamp.Tone)), new Vector2(gate.Position, CityMap.BaseY + 2), false, items);
+        fixture.Position = new Vector2(fixture.Position.X, -EntranceRise(facade) - 9f);
+    }
+
+    /// <summary>Returns where the light of a street lamp is drawn: at the fixture for the lamp over a door, which rises with a tall door.</summary>
+    public Vector2 LampHead(LampGlow lamp)
+    {
+        if (!lamp.Entrance || Zone.Gates.FirstOrDefault(g => g.Kind == GateKind.FrontDoor && g.Position == lamp.Position.X) is not { } gate)
+        {
+            return lamp.Position;
+        }
+
+        return new Vector2(lamp.Position.X, CityMap.BaseY - EntranceRise(ArtLibrary.Facade(world.City.Buildings[gate.BuildingId])));
+    }
+
     private void BuildChunk(int index)
     {
         if (Zone.Kind == ZoneKind.Tunnel)
@@ -287,6 +314,7 @@ public sealed partial class ZoneView
                     Rect2I leaf = doorFacade.DoorOpening;
                     Rect2 doorHole = new(leaf.Position.X - doorFacade.DoorCenterX, leaf.Position.Y - doorFacade.Texture.GetHeight() - 1, leaf.Size.X, leaf.Size.Y);
                     AddGateVisual(gate, GateStyle.Facade, new Vector2(gate.Position, CityMap.BaseY + 1), doorHole, Vector2.Zero, false, items);
+                    AddEntranceLamp(gate, doorFacade, items);
                     break;
                 case GateKind.Alley when gate.Side == GateSide.North:
                     AddSprite(ArtLibrary.AlleyNorth((world.City.Seed * 31) + (gate.Id / 2)), new Vector2(gate.Position, CityMap.BaseY), false, items);

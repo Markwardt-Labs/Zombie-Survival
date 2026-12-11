@@ -97,7 +97,7 @@ public class ReachabilityTests(Node testScene) : TestClass(testScene)
         for (int i = 0; i < 6000; i++)
         {
             Dictionary<PlayStat, int> stats = Enum.GetValues<PlayStat>().ToDictionary(s => s, _ => levels[random.Int(0, levels.Length)]);
-            contexts.Add(new HintContext(minutes[random.Int(0, minutes.Length)], random.Chance(0.5f), random.Chance(0.5f), stats) { HasMet = _ => random.Chance(0.9f), Weather = weathers[random.Int(0, weathers.Length)], Raid = raids[random.Int(0, raids.Length)], SawHaul = random.Chance(0.5f), SawDaily = random.Chance(0.5f), SawLiveCar = random.Chance(0.5f), SawFuelSpill = random.Chance(0.5f), SawGlass = random.Chance(0.5f), SawRottenFloor = random.Chance(0.5f), SawSaggingCeiling = random.Chance(0.5f), SawFerals = random.Chance(0.5f), SawScene = random.Chance(0.5f) });
+            contexts.Add(new HintContext(minutes[random.Int(0, minutes.Length)], random.Chance(0.5f), random.Chance(0.5f), stats) { HasMet = _ => random.Chance(0.9f), Weather = weathers[random.Int(0, weathers.Length)], Raid = raids[random.Int(0, raids.Length)], SawHaul = random.Chance(0.5f), SawDaily = random.Chance(0.5f), SawLiveCar = random.Chance(0.5f), SawFuelSpill = random.Chance(0.5f), SawGlass = random.Chance(0.5f), SawRottenFloor = random.Chance(0.5f), SawSaggingCeiling = random.Chance(0.5f), SawFerals = random.Chance(0.5f), SawScene = random.Chance(0.5f), ErrandOpen = random.Chance(0.5f) });
         }
 
         List<string> never = HintPlan.All.Where(h => !contexts.Any(c => h.When(c))).Select(h => h.Id).ToList();

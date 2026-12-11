@@ -503,6 +503,23 @@ public sealed partial class FigureTells : Node2D
     }
 
     // The arm and what it holds while a heavy blow is gathered: a fist over the head, a hammer behind the shoulder, a brick at the ear, both arms spread to rear up.
+    // A forearm flung up across the eyes against a glare or stinging smoke: a sleeve down to a low elbow and the bare arm back up to the brow.
+    private void DrawShield(float h, float flip)
+    {
+        Color skin = new(0.6f, 0.54f, 0.48f);
+        Color sleeve = new(0.28f, 0.24f, 0.24f);
+        Color edge = new(0.1f, 0.07f, 0.07f);
+        Vector2 shoulder = new(0f, MathF.Round(-h * 0.66f));
+        Vector2 elbow = new(MathF.Round(flip * 8f), MathF.Round(-h * 0.64f));
+        Vector2 hand = new(MathF.Round(flip * 4f), MathF.Round(-h + 7f));
+        DrawLine(shoulder, elbow, edge, 5f);
+        DrawLine(elbow, hand, edge, 4f);
+        DrawLine(shoulder, elbow, sleeve, 3f);
+        DrawLine(elbow, hand, skin, 2f);
+        DrawRect(new Rect2(hand + new Vector2(-3f, -2f), new Vector2(6f, 4f)), edge);
+        DrawRect(new Rect2(hand + new Vector2(-2f, -1f), new Vector2(4f, 2f)), skin);
+    }
+
     private void DrawWindup(float h, float flip)
     {
         Color skin = new(0.6f, 0.54f, 0.48f);
@@ -640,6 +657,11 @@ public sealed partial class FigureTells : Node2D
         {
             DrawEllipse(new Vector2(0f, 1f), 14f, 5f, new Color(0f, 0f, 0.04f, 0.28f), true);
             DrawEllipse(new Vector2(0f, 1f), 18f, 6.5f, new Color(0f, 0f, 0.04f, 0.14f), true);
+        }
+
+        if (tells.HasFlag(FigureTell.Blinded))
+        {
+            DrawShield(h, flip);
         }
 
         if (tells.HasFlag(FigureTell.Pricked))

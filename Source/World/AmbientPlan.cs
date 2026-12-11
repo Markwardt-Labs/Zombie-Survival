@@ -38,6 +38,9 @@ public sealed record LampGlow(Vector2 Position, bool Warm, bool Flicker, int See
 
     /// <summary>Gets how far below the lamp its pool of light lies on the ground: the height of the post, or less for a lamp on a wall.</summary>
     public float FootDrop { get; init; } = LampPlan.HeadHeight;
+
+    /// <summary>Gets whether it is the lamp over a front door, which hangs on the wall instead of standing on a post.</summary>
+    public bool Entrance { get; init; }
 }
 
 /// <summary>A wire strung between two utility poles.</summary>

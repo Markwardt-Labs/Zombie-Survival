@@ -191,6 +191,13 @@ public static class FigureTellRules
             lean = Math.Min(lean, -0.12f);
         }
 
+        if (tells.HasFlag(FigureTell.Blinded))
+        {
+            squash = Math.Min(squash, 0.96f);
+            lean = Math.Min(lean, -0.08f);
+            rate = Math.Min(rate, 0.7f);
+        }
+
         return new FigurePosture(squash, lean, shake, rate, tint);
     }
 

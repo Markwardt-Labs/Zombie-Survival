@@ -448,7 +448,7 @@ internal sealed partial class FigureRenderer
                 {
                     for (int i = 0; i < 2; i++)
                     {
-                        b.Stamp(hand + new Vector2(i - 0.5f, 3f + (i * 3f)), new Color(0.65f, 0.85f, 1f));
+                        b.Stamp(Grounded(hand + new Vector2(i - 0.5f, 3f + (i * 3f)), 1f), new Color(0.65f, 0.85f, 1f));
                     }
                 }
 
@@ -466,7 +466,8 @@ internal sealed partial class FigureRenderer
 
     private void DrawLantern(FigureBuffer b, Vector2 hand)
     {
-        Vector2 top = hand + new Vector2(0.5f, 3f);
+        // A lantern whose carrier is down rests on the ground rather than hanging through it.
+        Vector2 top = Grounded(hand + new Vector2(0.5f, 3f), 8f);
         b.Begin();
         b.Line(hand, top, new Color(0.5f, 0.5f, 0.52f));
         Vector2 box = top + new Vector2(0f, 1f);

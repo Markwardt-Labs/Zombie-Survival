@@ -11,6 +11,9 @@ public sealed record PlayerSave
     /// <summary>Gets the locations the player knows, the pity of their searches and the tracked location, or null in a save from before locations had to be found, which then derives them from what the player had.</summary>
     public LocationData? Locations { get; init; }
 
+    /// <summary>Gets the errand request the compass points at, or zero.</summary>
+    public int Errand { get; init; }
+
     public float Health { get; init; } = 100;
 
     /// <summary>Gets the seconds of water sickness left.</summary>
@@ -54,5 +57,5 @@ public sealed record PlayerSave
 
     /// <summary>Returns the profile the host keeps for a client who left: the latest bag it knows (or the one they joined with), their skills, notes, health, spot and respawn, the illness, deals and discoveries their machine last reported, and the tracking they joined with. The tank is what their car's gauge last showed.</summary>
     public static PlayerSave Departed(PlayerSave? before, InventoryData? bag, Dictionary<string, int> skills, List<NoteRead> notes, float health, int zone, Vector2 spot, int respawn, List<HeardRumor>? heard = null, BedrollSave? bedroll = null, LocationData? locations = null, string? look = null, float fuel = 0f, float bedrollWait = 0f)
-        => new() { BedrollWait = bedrollWait, Fuel = fuel, Inventory = bag ?? before?.Inventory ?? new InventoryData(), Tracking = before?.Tracking ?? string.Empty, Sick = before?.Sick ?? 0f, Skills = skills, Notes = notes, Health = Math.Max(40f, health), Zone = zone, X = spot.X, Y = spot.Y, Respawn = respawn, Heard = heard ?? before?.Heard ?? [], Bedroll = bedroll, Barter = before?.Barter, Discovery = before?.Discovery, Locations = locations ?? before?.Locations, Look = look ?? before?.Look };
+        => new() { BedrollWait = bedrollWait, Fuel = fuel, Inventory = bag ?? before?.Inventory ?? new InventoryData(), Tracking = before?.Tracking ?? string.Empty, Sick = before?.Sick ?? 0f, Skills = skills, Notes = notes, Health = Math.Max(40f, health), Zone = zone, X = spot.X, Y = spot.Y, Respawn = respawn, Heard = heard ?? before?.Heard ?? [], Bedroll = bedroll, Barter = before?.Barter, Discovery = before?.Discovery, Locations = locations ?? before?.Locations, Look = look ?? before?.Look, Errand = before?.Errand ?? 0 };
 }

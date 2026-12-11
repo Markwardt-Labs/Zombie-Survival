@@ -138,4 +138,7 @@ public enum FigureTell : ulong
 
     /// <summary>A raider beside themself: flushed, leaning in and snorting hard.</summary>
     Enraged = 1ul << 43,
+
+    /// <summary>A zombie that cannot see for the glare of a flare or the smoke around it: a forearm thrown across its eyes.</summary>
+    Blinded = 1ul << 44,
 }

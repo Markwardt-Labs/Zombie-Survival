@@ -93,6 +93,8 @@ public class NightLightTests(Node testScene) : TestClass(testScene)
                 working.ShouldBeGreaterThanOrEqualTo(Math.Min(NightLights.MinWorking, poles));
                 foreach (LampGlow entrance in all.Where(l => l.FootDrop != LampPlan.HeadHeight))
                 {
+                    entrance.Entrance.ShouldBeTrue();
+                    AmbientArt.ImageOf(AmbientArt.Fixture(entrance.Tone)).GetUsedRect().HasArea().ShouldBeTrue();
                     entrance.Position.Y.ShouldBe(CityMap.BaseY - NightLights.EntranceHeight);
                     entrance.Kind.ShouldNotBe(LampKind.Dead);
                 }
@@ -232,6 +234,19 @@ public class NightLightTests(Node testScene) : TestClass(testScene)
         calm.ShouldBeGreaterThan(0f);
         most.ShouldBeLessThan(0.15f);
         WeatherRules.SwayAngle("maple_tree", 0.6f, 1f, 1).ShouldNotBe(WeatherRules.SwayAngle("maple_tree", 0.6f, 1f, 130));
+    }
+
+    [Test]
+    public void WindowsStandingCloseShareTheirLightAndALoneOneKeepsAllOfIt()
+    {
+        WindowInfo At(float x, GateSide side = GateSide.North)
+            => new() { Side = side, Position = x, Kind = WindowKind.Medium };
+
+        List<WindowInfo> windows = [At(60f), At(105f), At(600f), At(60f, GateSide.West)];
+        RoomWindow.Share(windows, windows[0]).ShouldBeInRange(0.6f, 0.8f);
+        RoomWindow.Share(windows, windows[1]).ShouldBe(RoomWindow.Share(windows, windows[0]));
+        RoomWindow.Share(windows, windows[2]).ShouldBe(1f);
+        RoomWindow.Share(windows, windows[3]).ShouldBe(1f);
     }
 
     [Test]

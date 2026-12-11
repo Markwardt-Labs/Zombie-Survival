@@ -110,8 +110,10 @@ public partial class GameWorld
         foreach (Campfire fire in campfires)
         {
             fire.Left -= dt * (1f / WeatherRules.FireFactor(eventKind));
+            Cook(fire, dt);
         }
 
+        HostCookingTick(dt);
         if (campfires.RemoveAll(f => f.Left <= 0f) > 0)
         {
             BroadcastCampfires();
@@ -151,6 +153,7 @@ public partial class GameWorld
             foreach (Campfire fire in campfires)
             {
                 fire.Left = Math.Max(0f, fire.Left - (dt / WeatherRules.FireFactor(eventKind)));
+                Cook(fire, dt);
             }
         }
 
@@ -184,22 +187,6 @@ public partial class GameWorld
         {
             UpdateSitting(dt);
         }
-    }
-
-    private Interaction? CampfireInteraction(ZoneInfo zone, Vector2 position)
-    {
-        if (sitting)
-        {
-            return new Interaction { Prompt = "E  Get up", Primary = StandUp, Icon = ActionIcon.Fire, Anchor = SelfAnchor };
-        }
-
-        Campfire? fire = zone.Kind == ZoneKind.Street ? campfires.FirstOrDefault(f => f.Zone == zone.Id && CampfireRules.CanSit(position, f.Position)) : null;
-        if (fire == null)
-        {
-            return null;
-        }
-
-        return new Interaction { Prompt = "E  Sit by the fire", Primary = SitDown, Icon = ActionIcon.Fire, Anchor = new ActionAnchor(fire.Position, 22f) };
     }
 
     private void SitDown()

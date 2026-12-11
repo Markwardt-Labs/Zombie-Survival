@@ -344,4 +344,7 @@ public enum PlayStat
 
     /// <summary>Keepsakes taken from the scenes left in rooms.</summary>
     Keepsakes,
+
+    /// <summary>Errands finished out in the streets.</summary>
+    Errands,
 }

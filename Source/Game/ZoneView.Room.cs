@@ -41,6 +41,7 @@ public sealed partial class ZoneView
             }
 
             holder.AddChild(sprite);
+            AddWater(prop.Index, sprite);
             if (PropCatalog.IsScene(prop.Def.Id))
             {
                 if (world.SceneTaken(Zone.Id, prop.Index))

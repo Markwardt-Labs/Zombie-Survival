@@ -86,4 +86,10 @@ public enum ActionIcon
 
     /// <summary>A crossed circle: the action is not possible now.</summary>
     Blocked,
+
+    /// <summary>A drop of water: drink.</summary>
+    Drink,
+
+    /// <summary>A bottle half full: fill a bottle.</summary>
+    Fill,
 }

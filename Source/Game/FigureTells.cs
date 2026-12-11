@@ -26,6 +26,9 @@ public enum TellPulse : byte
 
     /// <summary>A lockpick snaps in a lock: its two halves drop to the floor.</summary>
     PickSnap,
+
+    /// <summary>A survivor lies down to rest on a bed, a cot or a bedroll.</summary>
+    Nap,
 }
 
 /// <summary>The small effects that sit on one figure and show what is going on with it: blood drips, breath, sweat, Z puffs, a bandage patch, a net. A bounded handful of square particles and a few flat shapes, drawn on top of the figure and sorted with it. It only wakes while a tell is on.</summary>
@@ -37,7 +40,7 @@ public sealed partial class FigureTells : Node2D
 
     private readonly Random random;
 
-    private readonly float[] timers = new float[27];
+    private readonly float[] timers = new float[28];
 
     private FigureTell tells;
 
@@ -322,6 +325,12 @@ public sealed partial class FigureTells : Node2D
         if (tells.HasFlag(FigureTell.Wet) && Every(10, dt, 0.11f))
         {
             Emit(new Vector2(Rand(-8f, 8f), -h * Rand(0.35f, 0.85f)), new Vector2(0f, 4f), 0.7f, new Color(0.72f, 0.88f, 1f), 0, 190f, 2);
+        }
+
+        if (tells.HasFlag(FigureTell.Steaming) && Every(27, dt, 0.2f))
+        {
+            // Pale wisps lift off the shoulders and sleeves and spread as they rise.
+            Emit(new Vector2(Rand(-8f, 6f), -h * Rand(0.45f, 0.9f)), new Vector2(Rand(-3f, 3f), -Rand(10f, 16f)), 1.1f, new Color(0.9f, 0.92f, 0.95f, 0.6f), 5, 0, 3);
         }
 
         if (tells.HasFlag(FigureTell.Winded) && Every(11, dt, 0.65f))

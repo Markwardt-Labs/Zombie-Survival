@@ -84,6 +84,9 @@ public sealed record SaveData
     /// <summary>Gets the plants picked, wrecks stripped, rain barrels and snares of the foraging places.</summary>
     public ForageData Forage { get; init; } = new();
 
+    /// <summary>Gets the drinks drawn from each water source, keyed by zone and prop index; null in a save from before they could be drunk from.</summary>
+    public Dictionary<string, int>? WaterDrawn { get; init; }
+
     /// <summary>Gets the planter boxes and their crops.</summary>
     public GardenData Garden { get; init; } = new();
 

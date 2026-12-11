@@ -72,7 +72,7 @@ public partial class GameWorld
         Local.Stamina = PlayerActor.MaxStamina;
         Survival.Sleep();
         localRespawn = plan.Building;
-        Local.StartWork(CrewTool.None, restBendSeconds);
+        Local.Pulse(TellPulse.Nap);
         PlayOwn("pickup");
         if (IsHost)
         {

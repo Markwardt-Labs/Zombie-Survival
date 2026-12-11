@@ -721,6 +721,9 @@ public sealed partial class AutoPilot : Node
             case "routes":
                 await Routes(world);
                 break;
+            case "water":
+                await Water(world);
+                break;
             case "survival":
                 await Survival(world);
                 break;

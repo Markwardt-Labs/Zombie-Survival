@@ -75,6 +75,8 @@ public static class BaseDetailArt
             CrewTool.WateringCan => new Vector2(5f, 3f),
             CrewTool.SeedPacket => new Vector2(4f, 3f),
             CrewTool.SignalPistol => new Vector2(4f, 11f),
+            CrewTool.Handful => new Vector2(4f, 3f),
+            CrewTool.FillBottle => new Vector2(3f, 5f),
             _ => new Vector2(4f, 4f),
         };
 
@@ -328,6 +330,27 @@ public static class BaseDetailArt
                 c.Line(10, 8, 15, 4, iron, 1);
                 c.Rect(15, 3, 2, 4, iron);
                 c.Rect(16, 3, 1, 4, new Color(0.82f, 0.85f, 0.9f));
+                break;
+            case CrewTool.Handful:
+                // Water heaped in two hands, with drops running off.
+                c = new PixelCanvas(10, 10);
+                c.Rect(1, 3, 7, 3, new Color(0.86f, 0.66f, 0.52f));
+                c.Rect(2, 6, 5, 1, new Color(0.7f, 0.5f, 0.4f));
+                c.Rect(2, 2, 5, 2, new Color(0.42f, 0.7f, 0.9f));
+                c.Rect(3, 2, 2, 1, new Color(0.85f, 0.95f, 1f));
+                c.Rect(2, 8, 1, 1, new Color(0.62f, 0.82f, 0.95f));
+                c.Rect(5, 7, 1, 2, new Color(0.62f, 0.82f, 0.95f));
+                break;
+            case CrewTool.FillBottle:
+                // Upright, the stream running into its neck.
+                c = new PixelCanvas(8, 13);
+                c.Rect(3, 0, 1, 4, new Color(0.62f, 0.82f, 0.95f));
+                c.Rect(2, 3, 3, 2, new Color(0.7f, 0.8f, 0.82f));
+                c.Rect(1, 5, 5, 7, new Color(0.74f, 0.84f, 0.86f));
+                c.Rect(2, 8, 3, 3, new Color(0.35f, 0.62f, 0.86f));
+                c.Rect(2, 8, 3, 1, new Color(0.7f, 0.88f, 1f));
+                c.Rect(1, 5, 1, 6, new Color(0.9f, 0.96f, 0.98f));
+                c.Rect(0, 10, 2, 3, new Color(0.86f, 0.66f, 0.52f));
                 break;
             case CrewTool.SeedPacket:
                 c = new PixelCanvas(10, 10);

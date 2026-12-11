@@ -13,6 +13,8 @@ public partial class GameWorld
 
     private static readonly float rainSoak = 3f;
 
+    private static readonly float servingSeconds = 2.5f;
+
     // The worst first: the first of these that is new or due is what the survivor says.
     private static readonly (SurvivalSigns Sign, SurvivalSigns Unless, string Line)[] mutters =
     [
@@ -70,7 +72,7 @@ public partial class GameWorld
     private SurvivalStep SurvivalNow()
     {
         ZoneInfo zone = City.Zones[Local.Zone];
-        bool byFire = ByFire();
+        bool byFire = HeatNear(Local.Zone, Local.Position);
         bool raining = WorldEventPlan.Rains(eventKind) && zone.IsOutdoors && zone.Kind != ZoneKind.Tunnel && !KeptDry();
         float hour = lighting.Cycle.Hour;
         float dry = byFire ? 5f : zone.IsRoom ? 1f : zone.Kind != ZoneKind.Tunnel && lighting.Cycle.Daylight > 0.5f ? 0.6f : 0.3f;
@@ -113,10 +115,72 @@ public partial class GameWorld
     private bool KeptDry()
         => Local.Bag.Worn.Any(s => s != null && ClothingRules.Of(s.Id).Rain) || Local.Bag.CountOf("poncho") > 0 || Local.Bag.CountOf("umbrella") > 0;
 
-    // Any burning thing close by warms: a campfire, a fire barrel, a hearth or a brazier.
-    private bool ByFire()
-        => campfires.Any(f => f.Zone == Local.Zone && Local.Position.DistanceTo(f.Position) <= campfireReach)
-            || (views.TryGetValue(Local.Zone, out ZoneView? view) && view.FlameNear(Local.GlobalPosition, flameReach));
+    /// <summary>Returns whether something that warms burns close by a spot, see <see cref="HeatSpot"/>.</summary>
+    public bool HeatNear(int zone, Vector2 position)
+        => HeatSpot(zone, position) != null;
+
+    /// <summary>Returns where something that warms burns close by a spot, or null: a campfire, a fire barrel, a hearth, a brazier, a base stove or forge at work, the barrel flames and camp fires of a street, a patio heater with the power on, or burning fuel.</summary>
+    public Vector2? HeatSpot(int zone, Vector2 position)
+    {
+        foreach (Campfire fire in campfires)
+        {
+            if (fire.Zone == zone && position.DistanceTo(fire.Position) <= campfireReach)
+            {
+                return fire.Position;
+            }
+        }
+
+        if (views.TryGetValue(zone, out ZoneView? view) && view.FlameNear(view.Entities.ToGlobal(position), flameReach) is { } flame)
+        {
+            return view.Entities.ToLocal(flame);
+        }
+
+        foreach ((Vector2 spot, bool mains) in LoopFires(zone))
+        {
+            if (Math.Abs(spot.X - position.X) <= flameReach && Math.Abs(spot.Y - position.Y) <= flameReach && !(mains && PowerOut))
+            {
+                return spot;
+            }
+        }
+
+        // The stove at a meal, and the coals of a forge or foundry: always under a roof, in the open while worked.
+        foreach (BaseSpot spot in BaseSpotsIn(zone))
+        {
+            bool hot = spot.Prop is BaseProp.Forge or BaseProp.Foundry
+                ? City.Zones[zone].IsRoom || BaseActive(spot.Prop)
+                : spot.Prop == BaseProp.Stove && BaseActive(spot.Prop);
+            if (hot && position.DistanceTo(spot.Foot) <= campfireReach)
+            {
+                return spot.Foot;
+            }
+        }
+
+        foreach (Vector2 fuel in BurningFuel(zone))
+        {
+            if (position.DistanceTo(fuel) <= campfireReach)
+            {
+                return fuel;
+            }
+        }
+
+        return null;
+    }
+
+    private bool PowerOut => eventKind is WorldEventKind.Blackout or WorldEventKind.PowerOutage;
+
+    // The warming flames among the looping sprites of a street, planned once for each zone.
+    private IReadOnlyList<(Vector2 Spot, bool Mains)> LoopFires(int zone)
+    {
+        if (!loopFires.TryGetValue(zone, out List<(Vector2 Spot, bool Mains)>? fires))
+        {
+            fires = [.. AmbientLoops.Plan(City, City.Zones[zone]).Where(l => PropFires.Warms(l.Kind)).Select(l => (new Vector2(l.Position.X + 8f, l.Foot > 0f ? l.Foot : l.Position.Y), AmbientLoops.NeedsPower(l.Kind)))];
+            loopFires[zone] = fires;
+        }
+
+        return fires;
+    }
+
+    private readonly Dictionary<int, List<(Vector2 Spot, bool Mains)>> loopFires = [];
 
     private void MutterAboutNeeds()
     {
@@ -146,6 +210,18 @@ public partial class GameWorld
             mutterReady = playTime + mutterGap;
             return;
         }
+    }
+
+    // A plate or a cup handed over a counter is held for a while and does what it holds.
+    private void ServeAtCounter(PlaceServing serving)
+    {
+        Survival.Consume(new Nutrition(serving.Food, serving.Water), true);
+        if (serving.WarmsThrough)
+        {
+            Survival.WarmThrough();
+        }
+
+        Local.StartWork(serving.Food > 0f ? CrewTool.Plate : CrewTool.Bottle, servingSeconds, false);
     }
 
     // Eating, drinking and taking things feeds the needs and treats what ails them.

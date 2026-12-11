@@ -75,6 +75,7 @@ public partial class GameWorld
             Dogs = Dogs.ToData(),
             Pets = Pets.ToData(),
             Forage = Forage.ToData(),
+            WaterDrawn = waterDrawn.Count > 0 ? waterDrawn.ToDictionary() : null,
             Garden = Garden.ToData(),
             Haul = Haul.ToData(),
             OutpostWorks = OutpostWorks.ToData(),
@@ -121,6 +122,7 @@ public partial class GameWorld
         Dogs.Load(save.Dogs);
         Pets.Load(save.Pets);
         Forage.Load(save.Forage);
+        LoadWater(save.WaterDrawn);
         Garden.Load(save.Garden, City.Zones.Count);
         Haul.Load(save.Haul, City.Zones.Count);
         OutpostWorks.Load(save.OutpostWorks);

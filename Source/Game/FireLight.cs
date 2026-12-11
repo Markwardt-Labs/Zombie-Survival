@@ -31,6 +31,9 @@ public sealed partial class FireLight : Node2D
 
     private float[] tongues = [8f, 11f, 7f];
 
+    /// <summary>Gets whether a body close by is warmed: false for the light of a candle, a lantern or a raider's torch.</summary>
+    public bool Warms { get; init; } = true;
+
     public FireLight(float radius, float scale = 1f, bool bowl = false, int seed = 0, float energy = 1f, bool flameShown = true)
     {
         this.energy = energy;

@@ -71,7 +71,10 @@ internal static class StreetFurniture
         c.Rect(6, 13, 3, 1, iron.Light);
         c.Set(7, 14, iron.Deep);
         c.Rect(4, 17, 6, 1, paint.Deep);
-        StreetPaint.Blotch(c, 6, 12, 3, 5, iron.Mid, random, 1.2f);
+        // Paint chipped down to the iron, small enough that it never reads as a hole.
+        c.Rect(5, 10, 2, 1, iron.Mid);
+        c.Set(5, 11, iron.Light);
+        c.Rect(8, gy - 9, 1, 2, iron.Mid);
         StreetPaint.Blotch(c, 9, 5, 1, 2, StreetPalette.Rust.Dark, random, 0.7f);
         c.Outline(StreetPalette.Outline);
     }

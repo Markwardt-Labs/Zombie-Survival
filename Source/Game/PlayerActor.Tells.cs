@@ -91,6 +91,10 @@ public sealed partial class PlayerActor
     {
         tells.Height = sprite.BodyHeight;
         tells.Pulse(pulse, amount);
+        if (pulse == TellPulse.Nap && !Dead)
+        {
+            StartNap();
+        }
         if (pulse == TellPulse.PickSnap && GetParent() is { } ground)
         {
             ground.AddChild(new SpentRounds(Position + new Vector2(sprite.FacingRight ? 12f : -12f, 0f), CrewTool.Lockpick, sprite.BodyHeight * 0.5f) { ZIndex = ZIndex });
@@ -112,6 +116,11 @@ public sealed partial class PlayerActor
             {
                 shown |= FigureTell.Winded;
             }
+        }
+
+        if (AtFire && !Dead && !IsHiding && (shown & FigureTell.Wet) != 0)
+        {
+            shown |= FigureTell.Steaming;
         }
 
         if (crouched && !Dead && !IsHiding && FigureTellRules.InShade(true, world.StealthFactor(this)))

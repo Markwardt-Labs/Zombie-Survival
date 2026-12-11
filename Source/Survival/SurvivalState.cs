@@ -170,6 +170,14 @@ public sealed class SurvivalState
     public void Fester()
         => FesterLeft = SurvivalRules.FesterSeconds;
 
+    /// <summary>Sits at a good stove: dry, and warm again if chilled.</summary>
+    public void WarmThrough()
+    {
+        Wetness = 0f;
+        Temperature = Math.Max(Temperature, 0f);
+        chill = 0f;
+    }
+
     /// <summary>Sleeps in a safe bed: fully rested, dry and warm, and any fever is half over.</summary>
     public void Sleep()
     {

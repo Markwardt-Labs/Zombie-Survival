@@ -738,6 +738,11 @@ public partial class GameWorld
 
         public void Use(int speaker, string key)
         {
+            if (PlaceRules.Serving(key) is { } serving)
+            {
+                world.ServeAtCounter(serving);
+            }
+
             if (key == "bowl")
             {
                 world.PlayCue("ladlestir", 0.7f);

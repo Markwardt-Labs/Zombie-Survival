@@ -97,7 +97,7 @@ public sealed partial class ZoneView
                 Node2D holder = new() { Position = new Vector2(MathF.Round(x), MathF.Round(y)), Modulate = new Color(1f, 1f, 1f, 0f) };
                 holder.AddChild(new Sprite2D { Texture = ArtLibrary.Shadow(16), ZIndex = -1, Position = new Vector2(0f, -2f) });
                 holder.AddChild(new Sprite2D { Texture = texture, Centered = false, FlipH = dir > 0 != (figure is RaidFigure.Runner or RaidFigure.Shield or RaidFigure.Caller or RaidFigure.Spitter), Position = new Vector2(-texture.GetWidth() / 2f, -texture.GetHeight() + 2f) });
-                FireLight fire = AddFire(holder, new Vector2(dir * 6f, -texture.GetHeight() + 3f), 120f, 0.6f, false, (int)x + i, 0.9f);
+                FireLight fire = AddFire(holder, new Vector2(dir * 6f, -texture.GetHeight() + 3f), 120f, 0.6f, false, (int)x + i, 0.9f, warms: false);
                 fire.SetMeta("vanguard", true);
                 fire.Modulate = torch;
                 Entities.AddChild(holder);

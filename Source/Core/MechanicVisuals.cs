@@ -113,7 +113,16 @@ public static class MechanicVisuals
         HeldNumberEntries(list);
         QuietNumberEntries(list);
         SurvivalEntries(list);
+        WaterEntries(list);
         return list;
+    }
+
+    // Drinking from the city: the pieces that hold water, how they empty and which of it is foul.
+    private static void WaterEntries(List<MechanicVisual> list)
+    {
+        list.Add(Vis(VisualArea.World, "world.water.sources", "Water to walk up to", "Taps, hydrants and drinking fountains drip while they have water, a cooler's jug sinks with every cup, and the survivor drinks from cupped hands or holds a bottle under the stream", 'B', "WaterArt,WaterSpoutNode,BaseDetailArt"));
+        list.Add(Vis(VisualArea.World, "world.water.dry", "A source drunk dry", "A rag is knotted on a drained tap or drinking fountain, a drained hydrant hangs its cap by the chain, an emptied jug is bare and the fountain jet stops", 'B', "WaterArt,AmbientLife"));
+        list.Add(Vis(VisualArea.World, "world.water.foul", "Foul water", "Rusty pipes drip brown and leave a brown stain, standing water carries mats of weed with flies over it, and the drinker says what it tasted of", 'B', "WaterArt"));
     }
 
     private static void QuietNumberEntries(List<MechanicVisual> list)
@@ -726,6 +735,10 @@ public static class MechanicVisuals
         list.Add(Vis(a, "survival.wet", "Wet clothes", "Rain without rain gear and wading soak the figure, which drips and stays dark until it dries indoors or by a fire", 'A', "SurvivalState,FigureTells"));
         list.Add(Vis(a, "survival.fever", "Fever", "A flushed, sweating figure that hugs itself and coughs, with a dull red edge to the sight", 'A', "SurvivalState,FigureTellRules,PlayerActor"));
         list.Add(Vis(a, "survival.festering", "Festering wound", "A stained rag on the arm with flies round it and a drip now and then; standing still they nurse the arm", 'A', "SurvivalState,FigureTells,PlayerActor"));
+        list.Add(Vis(a, "survival.fire.warmth", "Warming at a fire", "A survivor standing idle by a campfire, a barrel fire, a camp fire, a brazier or a heater turns to it and holds both hands out; one sitting by a campfire takes turns holding theirs to the flames", 'A', "PlayerActor,FigureAnimator,GestureArt,PropFires"));
+        list.Add(Vis(a, "survival.fire.steam", "Drying by a fire", "Pale steam lifts off the wet clothes of anyone standing or sitting by a fire, for every player", 'A', "PlayerActor,FigureTells"));
+        list.Add(Vis(a, "survival.sleep", "Sleep and naps", "Resting on a bed, a cot, a bedroll or a bed at a place, the figure lies down under a blanket for a moment, on every machine", 'A', "PlayerActor,IdleArt"));
+        list.Add(Vis(a, "survival.serving", "Served at a counter", "A hot plate, a bowl or a cup handed over a counter or taken from the base table is held in the hands as it is eaten or drunk", 'A', "PlaceRules,PlayerActor,BaseCrewRules"));
     }
 
     private static void InterfaceSixteenEntries(List<MechanicVisual> list)

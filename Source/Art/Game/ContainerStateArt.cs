@@ -191,7 +191,7 @@ public static class ContainerStateArt
                 DrawerOpen(c, w, top, bodyHeight, pad, lift, body, Dark);
                 break;
             case ContainerOpening.Gap:
-                GapOpen(w, top, bodyHeight, Dark);
+                GapOpen(c, image, w, top, bodyHeight, pad, lift, Dark);
                 break;
             // A lid across the whole top of a car or a bed would float over it: a car has a door ajar, a bed a drawer pulled from under it.
             case ContainerOpening.Lid when w > 56 && key.StartsWith("car:", StringComparison.Ordinal):
@@ -243,9 +243,16 @@ public static class ContainerStateArt
         int openW = wide ? Math.Max(5, (int)(w * 0.1f)) : Math.Max(4, (int)(w * (safe ? 0.5f : 0.4f)));
         int openY = top + (int)(bodyHeight * (wide ? 0.34f : 0.2f));
         int openH = wide ? Math.Max(6, (int)(bodyHeight * 0.4f)) : Math.Max(4, (int)(bodyHeight * (safe ? 0.6f : 0.62f)));
-        darken(openX, openY, openW, openH, dark);
-        darken(openX, openY + (openH / 2), openW, 1, new Color(0.2f, 0.18f, 0.2f));
-        darken(openX + 1, openY + 1, 1, openH - 2, new Color(0.14f, 0.12f, 0.14f));
+        if (wide || safe)
+        {
+            darken(openX, openY, openW, openH, dark);
+            darken(openX, openY + (openH / 2), openW, 1, new Color(0.2f, 0.18f, 0.2f));
+            darken(openX + 1, openY + 1, 1, openH - 2, new Color(0.14f, 0.12f, 0.14f));
+        }
+        else
+        {
+            Shelves(openX, openY, openW, openH, body, darken);
+        }
 
         // The door swings out to the left of the opening, seen nearly edge on.
         int doorW = safe ? 5 : 3;
@@ -260,6 +267,23 @@ public static class ContainerStateArt
             c.Rect(doorX + 1, lift + openY + (openH / 2) - 1, 3, 3, new Color(0.66f, 0.58f, 0.3f));
             c.Set(doorX + 2, lift + openY + (openH / 2), new Color(0.3f, 0.26f, 0.12f));
         }
+    }
+
+    // The inside of a cupboard or a fridge, in shades of its own body with bare shelves, so a pale one never shows a black hole.
+    private static void Shelves(int x, int y, int width, int height, Color body, Action<int, int, int, int, Color> darken)
+    {
+        Color inside = body.Darkened(0.5f);
+        darken(x, y, width, height, inside);
+        darken(x, y, width, 1, inside.Darkened(0.5f));
+        darken(x + width - 1, y, 1, height, inside.Darkened(0.35f));
+        for (int shelf = y + (height / 3); shelf < y + height - 2; shelf += Math.Max(4, height / 3))
+        {
+            darken(x, shelf, width, 1, body.Darkened(0.12f));
+            darken(x, shelf + 1, width, 1, inside.Darkened(0.4f));
+        }
+
+        // The one thing not worth taking.
+        darken(x + (width / 2), y + (height / 3) - 3, 2, 3, inside.Lightened(0.28f));
     }
 
     private static void DrawerOpen(PixelCanvas c, int w, int top, int bodyHeight, int pad, int lift, Color body, Action<int, int, int, int, Color> darken, float at = 0.38f, float span = 0.6f, float? left = null)
@@ -277,14 +301,139 @@ public static class ContainerStateArt
         c.Rect(pad + x + 1, lift + y + 5, width - 2, 1, new Color(0f, 0f, 0f, 0.35f));
     }
 
-    private static void GapOpen(int w, int top, int bodyHeight, Action<int, int, int, int, Color> darken)
+    private static void GapOpen(PixelCanvas c, Image image, int w, int top, int bodyHeight, int pad, int lift, Action<int, int, int, int, Color> darken)
     {
-        // Three slots where a box or a book was taken out, one on each third of the unit.
+        List<(Rect2I Area, Color Back)> taken = TakenThings(image);
+        foreach ((Rect2I area, Color back) in taken)
+        {
+            c.Rect(pad + area.Position.X, lift + area.Position.Y, area.Size.X, area.Size.Y, back);
+            // A clean mark in the dust where the thing stood.
+            c.Rect(pad + area.Position.X, lift + area.End.Y - 1, area.Size.X, 1, back.Lightened(0.12f));
+        }
+
+        if (taken.Count > 0)
+        {
+            return;
+        }
+
+        // A rack without boards: three shaded places where something was pulled out.
         for (int i = 0; i < 3; i++)
         {
             int x = (int)(w * (0.14f + (i * 0.28f)));
             int y = top + (int)(bodyHeight * (0.12f + ((i * 2 % 3) * 0.22f)));
-            darken(x, y, Math.Max(3, w / 9), Math.Max(4, bodyHeight / 7), dark);
+            darken(x, y, Math.Max(3, w / 9), Math.Max(4, bodyHeight / 7), new Color(0f, 0f, 0f, 0.45f));
+        }
+    }
+
+    /// <summary>Returns up to three things standing on the boards of a shelf unit, each as the pixels it covers and the color of the wall of the shelf behind it: what a searched shelf is left without. Empty when the picture has no boards with things on them.</summary>
+    public static List<(Rect2I Area, Color Back)> TakenThings(Image image)
+    {
+        int w = image.GetWidth();
+        int h = image.GetHeight();
+        int left = Math.Max(1, w / 10);
+        int right = w - left;
+        Dictionary<Color, int> shades = [];
+        for (int y = 0; y < h; y++)
+        {
+            for (int x = left; x < right; x++)
+            {
+                Color pixel = image.GetPixel(x, y);
+                if (pixel.A > 0.5f && pixel.Luminance < 0.3f)
+                {
+                    shades[pixel] = shades.GetValueOrDefault(pixel) + 1;
+                }
+            }
+        }
+
+        if (shades.Count == 0)
+        {
+            return [];
+        }
+
+        Color back = shades.MaxBy(s => s.Value).Key;
+        bool Same(Color pixel, Color other)
+            => pixel.A > 0.5f && Math.Abs(pixel.R - other.R) + Math.Abs(pixel.G - other.G) + Math.Abs(pixel.B - other.B) < 0.06f;
+
+        // A board is a row of one color from side to side that is not the wall behind.
+        bool Board(int y)
+        {
+            Color first = image.GetPixel(w / 2, y);
+            if (first.A <= 0.5f || Same(first, back))
+            {
+                return false;
+            }
+
+            int match = 0;
+            for (int x = left; x < right; x++)
+            {
+                match += Same(image.GetPixel(x, y), first) ? 1 : 0;
+            }
+
+            return match >= (right - left) * 0.85f;
+        }
+
+        List<(Rect2I Area, Color Back)> things = [];
+        int start = -1;
+        for (int y = 0; y < h; y++)
+        {
+            if (!Board(y))
+            {
+                continue;
+            }
+
+            // The bay above this board, from the board before it.
+            if (start >= 0 && y - start >= 5)
+            {
+                things.AddRange(StandingIn(image, start, y, left, right, back, Same).Select(a => (a, back)));
+            }
+
+            start = y + 1;
+        }
+
+        // One from near the top, one from the middle and one from low down, the same every time.
+        return things.Count <= 3 ? things : [things[things.Count / 7], things[things.Count / 2], things[things.Count - 1 - (things.Count / 5)]];
+    }
+
+    // The things of one bay: runs of columns that stand on its board with wall showing at each side.
+    private static IEnumerable<Rect2I> StandingIn(Image image, int top, int board, int left, int right, Color back, Func<Color, Color, bool> same)
+    {
+        bool Thing(int x, int y)
+        {
+            Color pixel = image.GetPixel(x, y);
+            return pixel.A > 0.5f && !same(pixel, back);
+        }
+
+        bool WallShows = false;
+        int from = -1;
+        int height = 0;
+        for (int x = left; x <= right; x++)
+        {
+            int tall = 0;
+            if (x < right)
+            {
+                while (board - 1 - tall >= top && Thing(x, board - 1 - tall))
+                {
+                    tall++;
+                }
+            }
+
+            if (tall >= 2)
+            {
+                from = from < 0 && WallShows ? x : from;
+                height = from < 0 ? 0 : Math.Max(height, tall);
+                continue;
+            }
+
+            if (from >= 0 && x - from >= 3)
+            {
+                // Things packed side by side lose a slice from the middle of their run.
+                int width = x - from <= 14 ? x - from : 6;
+                yield return new Rect2I(from + ((x - from - width) / 2), board - height, width, height);
+            }
+
+            from = -1;
+            height = 0;
+            WallShows = x < right && !Thing(x, board - 1);
         }
     }
 

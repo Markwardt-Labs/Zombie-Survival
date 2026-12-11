@@ -6,7 +6,7 @@ public static class FieldUseLook
     private static readonly HashSet<string> drinks =
     [
         "water", "cleanwater", "purified", "treatedwater", "soda", "energydrink", "tea", "coffee", "willowtea", "hotcocoa", "gingertea", "moonshine", "broth", "bonebroth", "campcoffee", "elderberrycordial", "cordial",
-        "mulledcider", "hardcider", "chamomile", "ginsengtea", "eyewash", "tonic", "coughsyrup", "mintoil", "rehydration", "antiseptic", "iodine", "springwater", "fizzcola", "gingerale",
+        "mulledcider", "hardcider", "poppytea", "feverbrew", "nettletea", "chamomile", "ginsengtea", "eyewash", "tonic", "coughsyrup", "mintoil", "rehydration", "antiseptic", "iodine", "springwater", "fizzcola", "gingerale",
     ];
 
     private static readonly HashSet<string> pills =
@@ -54,7 +54,8 @@ public static class FieldUseLook
             return CrewTool.None;
         }
 
-        if (BaseCrewRules.PlateFor(id) is var plate && plate != CrewTool.None)
+        // A hot tea or brew is cooked at a stove and still drunk, not eaten off a plate.
+        if (BaseCrewRules.PlateFor(id) is var plate && plate != CrewTool.None && !drinks.Contains(id))
         {
             return plate;
         }
@@ -126,11 +127,11 @@ public static class FieldUseLook
 
     /// <summary>Returns whether a tool is brought up to the mouth and back down: a plate, a bottle, a tin, a snack or a few pills.</summary>
     public static bool ToMouth(CrewTool tool)
-        => tool is CrewTool.Plate or CrewTool.RawPlate or CrewTool.Bottle or CrewTool.Tin or CrewTool.Snack or CrewTool.Pills;
+        => tool is CrewTool.Plate or CrewTool.RawPlate or CrewTool.Bottle or CrewTool.Tin or CrewTool.Snack or CrewTool.Pills or CrewTool.Handful;
 
     /// <summary>Returns whether a tool is held up and kept still instead of swung: a plate at the mouth, binoculars at the eyes, a map or note to read, a compass in the palm, a bottle, a syringe, a whistle, a flare or a rod.</summary>
     public static bool Raised(CrewTool tool)
-        => ToMouth(tool) || IsReload(tool) || tool is CrewTool.Binoculars or CrewTool.Paper or CrewTool.Compass or CrewTool.Syringe or CrewTool.Whistle or CrewTool.Flare or CrewTool.Rod or CrewTool.WateringCan or CrewTool.SignalPistol;
+        => ToMouth(tool) || IsReload(tool) || tool is CrewTool.Binoculars or CrewTool.Paper or CrewTool.Compass or CrewTool.Syringe or CrewTool.Whistle or CrewTool.Flare or CrewTool.Rod or CrewTool.WateringCan or CrewTool.SignalPistol or CrewTool.FillBottle;
 
     /// <summary>Returns how high up the body a raised tool is held, as a share of the figure's height.</summary>
     public static float Height(CrewTool tool)
@@ -144,6 +145,8 @@ public static class FieldUseLook
             CrewTool.Rod => 0.6f,
             CrewTool.WateringCan => 0.46f,
             CrewTool.SignalPistol => 1.08f,
+            CrewTool.Handful => 0.5f,
+            CrewTool.FillBottle => 0.42f,
             CrewTool.Syringe => 0.6f,
             CrewTool.Magazine or CrewTool.Cartridge or CrewTool.Shell or CrewTool.Quarrel or CrewTool.Arrow or CrewTool.Stone => 0.46f,
             CrewTool.Bottle or CrewTool.Tin or CrewTool.Snack or CrewTool.Pills => 0.58f,
@@ -160,6 +163,8 @@ public static class FieldUseLook
             CrewTool.Rod => 9f,
             CrewTool.WateringCan => 11f,
             CrewTool.SignalPistol => 5f,
+            CrewTool.Handful => 8f,
+            CrewTool.FillBottle => 10f,
             CrewTool.Flare => 7f,
             CrewTool.Magazine or CrewTool.Cartridge or CrewTool.Shell or CrewTool.Stone => 9f,
             CrewTool.Quarrel => 10f,

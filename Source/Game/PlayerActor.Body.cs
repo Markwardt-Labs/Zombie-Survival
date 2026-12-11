@@ -19,6 +19,21 @@ public sealed partial class PlayerActor
         (FigureTell.Tired, AilmentStance.Yawn, "yawn", 1.8f),
     ];
 
+    // How long the hands stay out to a fire, and the rest before they go out again.
+    private static readonly float warmSeconds = 4f;
+
+    private static readonly float warmRest = 3f;
+
+    private static readonly float napSeconds = 3.5f;
+
+    private float heatCheck;
+
+    private float satClock;
+
+    private bool satWarming;
+
+    private float napLeft;
+
     private float bodyClock = bodyPause - bodyWait;
 
     private float bodyLeft;
@@ -30,11 +45,103 @@ public sealed partial class PlayerActor
     /// <summary>Gets the pose the survivor's body has put them in now, or null.</summary>
     public AilmentStance? BodyStance { get; private set; }
 
+    /// <summary>Gets whether something that warms burns close by, which this machine works out for every player.</summary>
+    public bool AtFire { get; private set; }
+
+    /// <summary>Gets whether the survivor lies resting after using a bed, a cot or a bedroll.</summary>
+    public bool Napping => napLeft > 0f;
+
+    private Vector2? fireSpot;
+
+    // Hands go out to a fire unless the survivor is already too hot.
+    private bool WarmsHands => AtFire && (conditionTells & (FigureTell.Sweat | FigureTell.Overheated)) == 0;
+
+    private void UpdateHeat(float dt)
+    {
+        heatCheck -= dt;
+        if (heatCheck > 0f)
+        {
+            return;
+        }
+
+        heatCheck = 0.25f;
+        fireSpot = Dead || IsHiding ? null : world.HeatSpot(Zone, Position);
+        AtFire = fireSpot != null;
+    }
+
+    // Lies down under a blanket for a moment; walking off, a blow or death ends it.
+    private void StartNap()
+    {
+        ReleaseBody();
+        StopWork();
+        napLeft = napSeconds;
+    }
+
+    private bool UpdateNap(float dt)
+    {
+        if (napLeft <= 0f)
+        {
+            return false;
+        }
+
+        napLeft -= dt;
+        if (Dead || IsHiding || moving || sprite.Clip != AnimClip.Idle)
+        {
+            napLeft = 0f;
+        }
+
+        if (napLeft <= 0f)
+        {
+            sprite.SetPose(null);
+            return false;
+        }
+
+        // The pose is painted in the background the first time, so ask until it is there.
+        if (IdleArt.Frames(ShownLook, NpcIdlePose.Sleep) is { } frames)
+        {
+            sprite.SetPose(frames, NpcIdleRules.Rate(NpcIdlePose.Sleep));
+        }
+
+        return true;
+    }
+
+    // By a campfire the sitter takes turns between resting the hands on the knees and holding them to the flames.
+    private void UpdateSatWarming(float dt)
+    {
+        bool sat = Sitting && WarmsHands && sprite.Clip == AnimClip.Idle && handing == null && WorkTool == CrewTool.None;
+        satClock = sat ? satClock + dt : 0f;
+        bool warm = sat && satClock % (warmSeconds + warmRest) < warmSeconds;
+        if (warm && sprite.Person is { } person && GestureArt.Ailment(person, AilmentStance.WarmingSat) is { } frames)
+        {
+            sprite.SetWork(frames, 5f);
+            satWarming = true;
+            BodyStance = AilmentStance.WarmingSat;
+        }
+        else if (!warm && satWarming)
+        {
+            satWarming = false;
+            sprite.SetWork(null, 0f);
+            BodyStance = null;
+        }
+    }
+
     // A survivor standing idle shows hunger, thirst, tiredness, cold and illness with their whole body, one after another. Every machine plays it from the tells.
     private void UpdateBodyGestures(float dt)
     {
-        bool calm = !Dead && !IsHiding && !moving && !Busy && !Working && !Sitting && !Throwing && handing == null && sprite.Clip == AnimClip.Idle;
-        if (!calm || (!bodyPosed && !bodyMoments.Any(m => (conditionTells & m.Tell) != 0)))
+        UpdateHeat(dt);
+        if (UpdateNap(dt))
+        {
+            return;
+        }
+
+        UpdateSatWarming(dt);
+        if (satWarming)
+        {
+            return;
+        }
+
+        bool calm = !Dead && !IsHiding && !moving && !Busy && !Working && !Sitting && !Throwing && handing == null && WorkTool == CrewTool.None && sprite.Clip == AnimClip.Idle;
+        if (!calm || (!bodyPosed && !WarmsHands && !bodyMoments.Any(m => (conditionTells & m.Tell) != 0)) || (BodyStance == AilmentStance.Warming && !AtFire))
         {
             ReleaseBody();
             bodyClock = bodyPause - bodyWait;
@@ -56,12 +163,32 @@ public sealed partial class PlayerActor
         }
 
         bodyClock += dt;
+        // A fire close by is the first thing a standing survivor turns to, sooner than any complaint comes round.
+        if (WarmsHands && bodyClock >= (bodyTurn % 2 == 0 ? bodyPause - warmRest : bodyPause))
+        {
+            if (!bodyMoments.Any(m => m.Tell != FigureTell.Freezing && (conditionTells & m.Tell) != 0) || bodyTurn % 2 == 0)
+            {
+                bodyTurn++;
+                BodyStance = AilmentStance.Warming;
+                bodyLeft = warmSeconds;
+                bodyClock = 0f;
+                if (IsLocal && fireSpot is { } spot && Math.Abs(spot.X - Position.X) > 4f)
+                {
+                    FaceRight(spot.X > Position.X);
+                }
+
+                ShowBody();
+                return;
+            }
+        }
+
         if (bodyClock < bodyPause)
         {
             return;
         }
 
-        List<(FigureTell Tell, AilmentStance Stance, string? Sound, float Seconds)> due = [.. bodyMoments.Where(m => (conditionTells & m.Tell) != 0)];
+        // Hugging the arms against the cold gives way to the hands at the fire.
+        List<(FigureTell Tell, AilmentStance Stance, string? Sound, float Seconds)> due = [.. bodyMoments.Where(m => (conditionTells & m.Tell) != 0 && !(WarmsHands && m.Tell == FigureTell.Freezing))];
         if (due.Count == 0)
         {
             return;
@@ -84,7 +211,7 @@ public sealed partial class PlayerActor
     {
         if (BodyStance is { } stance && sprite.Person is { } person && GestureArt.Ailment(person, stance) is { } frames)
         {
-            sprite.SetWork(frames, stance == AilmentStance.Huddle ? 6f : 3f);
+            sprite.SetWork(frames, stance == AilmentStance.Huddle ? 6f : stance == AilmentStance.Warming ? 5f : 3f);
             bodyPosed = true;
         }
     }

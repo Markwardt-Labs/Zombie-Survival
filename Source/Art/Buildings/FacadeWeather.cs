@@ -8,6 +8,13 @@ internal static class FacadeWeather
         "RUN", "HELP US", "DEAD", "NO HOPE", "TURN BACK", "RIP", "GONE", "THEY COME", "SAFE ZONE", "STAY OUT", "PRAY", "LOOT", "DAY 31", "NO ENTRY", "GO NORTH", "WE TRIED", "BITTEN", "KEEP OUT", "NO FOOD", "HIDE", "ALL LOST", "QUIET", "BOIL IT", "3 INSIDE", "LIARS", "STILL HERE", "MOM CALL", "DONT STOP",
     ];
 
+    // A hanging blade sign covers this much of a facade from either side, once the sign is in the street.
+    private static readonly int cornerWidth = 24;
+
+    /// <summary>Returns where a painted word starts so that it stays readable beside a blade sign hanging on either corner.</summary>
+    public static int ClearOfCorners(int x, int width, int facadeWidth)
+        => Math.Clamp(x, Math.Min(cornerWidth, (facadeWidth - width) / 2), Math.Max((facadeWidth - width) / 2, facadeWidth - cornerWidth - width));
+
     /// <summary>Applies all weathering; wall is the area of plain wall where marks may go, stained at the base and sides.</summary>
     public static void Apply(FacadeContext f, Rect2I wall, Ramp wallRamp)
     {
@@ -228,7 +235,7 @@ internal static class FacadeWeather
         int th = 5 * scale;
         for (int attempt = 0; attempt < 12; attempt++)
         {
-            int x = f.Int(wall.Position.X + 2, Math.Max(wall.Position.X + 3, wall.End.X - tw - 4));
+            int x = ClearOfCorners(f.Int(wall.Position.X + 2, Math.Max(wall.Position.X + 3, wall.End.X - tw - 4)), tw, f.W);
             int y = f.Int(wall.Position.Y + 6, Math.Max(wall.Position.Y + 7, wall.End.Y - th - 12));
             if (!f.IsFree(x - 2, y - 2, tw + 4, th + 10))
             {

@@ -51,6 +51,8 @@ public static class ActionIconArt
         [ActionIcon.Heal] = [".wwwwwwww.", "wwwwrrwwww", "wwwwrrwwww", "wwwwrrwwww", "wrrrrrrrrw", "wrrrrrrrrw", "wwwwrrwwww", "wwwwrrwwww", "wwwwrrwwww", ".wwwwwwww."],
         [ActionIcon.Pet] = ["..........", "..........", "ww......ww", "wwwwwwwwww", "wwwwwwwwww", "ww......ww", "..........", "..........", "..........", ".........."],
         [ActionIcon.Read] = [".wwwwwwgg.", ".wkkkkkkw.", ".wwwwwwww.", ".wkkkkkkw.", ".wwwwwwww.", ".wkkkkkkw.", ".wwwwwwww.", ".wkkkkw...", ".wwwwwww..", ".wwwwwww.."],
+        [ActionIcon.Drink] = ["....uu....", "....uu....", "...uuuu...", "...uuuu...", "..uuuuuu..", ".uwuuuuuu.", ".uwuuuuuu.", ".uuwuuuuu.", "..uuuuuu..", "...uuuu..."],
+        [ActionIcon.Fill] = ["....bb....", "....gg....", "....gg....", "...gkkg...", "..gkkkkg..", "..gkkkkg..", "..guuuug..", "..guwuug..", "..guuuug..", "..gggggg.."],
     };
 
     /// <summary>Paints an icon. A blocked icon is dimmed and has a crossed circle in its corner; <see cref="ActionIcon.Blocked"/> itself is a large crossed circle either way.</summary>

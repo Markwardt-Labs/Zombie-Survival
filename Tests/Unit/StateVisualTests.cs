@@ -84,6 +84,35 @@ public class StateVisualTests(Node testScene) : TestClass(testScene)
         overlay.GetUsedRect().Position.Y.ShouldBeGreaterThanOrEqualTo(lift + 12 - 6);
     }
 
+    [Test]
+    public void ASearchedShelfLosesThingsAndKeepsItsBoards()
+    {
+        Color back = new(0.14f, 0.11f, 0.16f);
+        Color board = new(0.7f, 0.6f, 0.4f);
+        PixelCanvas shelf = new(40, 40);
+        shelf.Rect(0, 0, 40, 40, back);
+        foreach (int y in new[] { 0, 12, 24, 36 })
+        {
+            shelf.Rect(0, y, 40, 2, board);
+        }
+
+        foreach (int y in new[] { 12, 24, 36 })
+        {
+            for (int x = 6; x < 32; x += 8)
+            {
+                shelf.Rect(x, y - 6, 5, 6, new Color(0.7f, 0.2f, 0.2f));
+            }
+        }
+
+        List<(Rect2I Area, Color Back)> taken = ContainerStateArt.TakenThings(shelf.ToTexture().GetImage());
+        taken.Count.ShouldBe(3);
+        foreach ((Rect2I area, _) in taken)
+        {
+            area.Size.ShouldBe(new Vector2I(5, 6));
+            new[] { 12, 24, 36 }.ShouldContain(area.End.Y);
+        }
+    }
+
     private static bool Differ(PixelCanvas first, PixelCanvas second)
     {
         for (int y = 0; y < first.Height; y++)

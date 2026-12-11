@@ -72,11 +72,13 @@ internal static partial class FigureAnimator
     {
         FigureSpec spec = FigureSpec.For(FigureKind.Survivor);
         FigurePose stand = Stand(FigureKind.Survivor, FigureWeapon.None, spec);
+        FigurePose sit = IdlePose(NpcIdlePose.Sit)[0];
         FigurePose[] poses = new FigurePose[6];
         for (int i = 0; i < poses.Length; i++)
         {
             float theta = i / 6f * 2f * MathF.PI;
             float wave = MathF.Sin(theta);
+            float rub = MathF.Sin(theta * 2f);
             FigurePose p = stand with { Breath = 0.5f + (0.5f * wave), HairSwing = 0.3f * wave };
             poses[i] = stance switch
             {
@@ -86,6 +88,8 @@ internal static partial class FigureAnimator
                 AilmentStance.Parched => p with { Lean = 0.04f, HeadTilt = -0.16f + (0.04f * wave), HeadFwd = 0.6f, ArmNAngle = R(96f + (7f * wave)), ArmNReach = 0.42f, ArmFAngle = R(6f), ArmFReach = 0.9f },
                 AilmentStance.Yawn => p with { Lean = -0.07f, HeadTilt = -0.26f + (0.06f * wave), ArmNAngle = R(112f), ArmNReach = 0.36f, ArmFAngle = R(164f + (7f * wave)), ArmFReach = 0.92f, Mouth = i is >= 1 and <= 4 ? 1f : 0f },
                 AilmentStance.Huddle => Stooped(spec, p, 0.2f + (0.02f * wave)) with { HeadTilt = 0.26f, ArmNAngle = R(80f + (4f * MathF.Sin(theta * 3f))), ArmNReach = 0.32f, ArmFAngle = R(66f - (4f * MathF.Sin(theta * 3f))), ArmFReach = 0.4f },
+                AilmentStance.Warming => Stooped(spec, p, 0.16f) with { HeadTilt = 0.14f, ArmNAngle = R(76f + (6f * rub)), ArmNReach = 0.9f, ArmFAngle = R(66f - (6f * rub)), ArmFReach = 0.92f },
+                AilmentStance.WarmingSat => sit with { Breath = p.Breath, Lean = 0.18f, HeadTilt = 0.12f, ArmNAngle = R(80f + (6f * rub)), ArmNReach = 0.92f, ArmFAngle = R(70f - (6f * rub)), ArmFReach = 0.94f },
                 AilmentStance.Wipe => p with { Lean = 0.03f, HeadTilt = 0.12f, ArmNAngle = R(140f + (12f * wave)), ArmNReach = 0.46f, ArmFAngle = R(6f), ArmFReach = 0.9f },
                 _ => p with { Lean = 0.08f, HeadTilt = 0.2f + (0.06f * wave), ArmNAngle = R(14f + (4f * wave)), ArmNReach = 0.36f, ArmFAngle = R(4f), ArmFReach = 0.88f },
             };

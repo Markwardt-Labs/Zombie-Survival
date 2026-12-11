@@ -202,6 +202,57 @@ public class SurvivalTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void FiresAndHeatersWarmButCandlesLanternsAndTorchesOnlyLight()
+    {
+        PropFires.Of("roof_brazier")!.Value.Warms.ShouldBeTrue();
+        PropFires.Of("boil_pot")!.Value.Warms.ShouldBeTrue();
+        PropFires.Of("candle_shrine")!.Value.Warms.ShouldBeFalse();
+        PropFires.Of("lantern_stand")!.Value.Warms.ShouldBeFalse();
+        PropFires.Warms(AmbientLoopKind.Flame).ShouldBeTrue();
+        PropFires.Warms(AmbientLoopKind.Campfire).ShouldBeTrue();
+        PropFires.Warms(AmbientLoopKind.PatioGlow).ShouldBeTrue();
+        PropFires.Warms(AmbientLoopKind.TorchFlame).ShouldBeFalse();
+        PropFires.Warms(AmbientLoopKind.HangingLantern).ShouldBeFalse();
+    }
+
+    [Test]
+    public void ACounterServesOnlyWhatItSaysAndTheStoveWarmsThrough()
+    {
+        PlaceRules.Serving("drill").ShouldBeNull();
+        PlaceRules.Serving("sole").ShouldBeNull();
+        PlaceRules.Serving("bless").ShouldBeNull();
+        PlaceRules.Serving("plate")!.Value.Food.ShouldBeGreaterThan(0f);
+        PlaceRules.Serving("cup")!.Value.Food.ShouldBe(0f);
+        PlaceRules.Serving("cup")!.Value.Water.ShouldBeGreaterThan(0f);
+        PlaceRules.Serving("warm")!.Value.WarmsThrough.ShouldBeTrue();
+
+        SurvivalState body = With(temperature: -80f, wetness: 90f);
+        body.WarmThrough();
+        body.Signs.ShouldBe(SurvivalSigns.None);
+        SurvivalState hot = With(temperature: 60f);
+        hot.WarmThrough();
+        hot.Temperature.ShouldBe(60f);
+    }
+
+    [Test]
+    public void HotBrewsAreDrunkFromABottleNotEatenFromAPlate()
+    {
+        foreach (string brew in new[] { "poppytea", "feverbrew", "nettletea" })
+        {
+            FieldUseLook.Using(brew, ItemKind.Food).ShouldBe(CrewTool.Bottle, brew);
+        }
+
+        FieldUseLook.Using("friedeggs", ItemKind.Food).ShouldBe(CrewTool.Plate);
+    }
+
+    [Test]
+    public void SteamOffWetClothesIsWorkedOutOnEachMachine()
+    {
+        (FigureTellRules.WireMask & FigureTell.Steaming).ShouldBe(FigureTell.None);
+        FigureTellRules.ForSigns(SurvivalSigns.Wet).ShouldBe(FigureTell.Wet);
+    }
+
+    [Test]
     public void TheCharacterPageNamesEveryTroubleWithItsIconAndTheWorstOfAPair()
     {
         SurvivalState body = With(food: 0f, water: 20f, rest: 20f, temperature: -80f, wetness: 80f);

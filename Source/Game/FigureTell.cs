@@ -162,4 +162,7 @@ public enum FigureTell : ulong
 
     /// <summary>Overheating: red faced, wiping the brow.</summary>
     Overheated = 1ul << 51,
+
+    /// <summary>Wet clothes steaming by a fire. Worked out on each machine from the wet tell and the fires it knows, never sent.</summary>
+    Steaming = 1ul << 52,
 }

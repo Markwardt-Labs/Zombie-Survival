@@ -30,6 +30,10 @@ public partial class GameWorld
     public ZombieActor DebugWanderer(int zone, Vector2 position)
         => SpawnZombie(ZombieKind.Walker, zone, position);
 
+    /// <summary>Sits the local player down by the nearest campfire, for automated runs.</summary>
+    public void DebugSit()
+        => SitDown();
+
     // Uses a bag item that is not food, medicine, a weapon or a tool: for now only the campfire kit does something.
     private bool TryUseTradeItem(ItemDef def, int slot)
     {

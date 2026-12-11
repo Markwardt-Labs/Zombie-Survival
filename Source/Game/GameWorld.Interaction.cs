@@ -227,7 +227,7 @@ public partial class GameWorld
             }
         }
 
-        return PreferNearest(ContainerInteraction(zone, position) ?? SecretInteraction(zone, position) ?? SceneInteraction(zone, position), doorway, door, position, out isDoor);
+        return PreferNearest(WithWater(ContainerInteraction(zone, position) ?? SecretInteraction(zone, position) ?? SceneInteraction(zone, position), zone, position), doorway, door, position, out isDoor);
     }
 
     /// <summary>Returns the target that owns the marker among the people, sites, finds and traps in reach: the nearest, and the more important action when they are about as near.</summary>
@@ -251,6 +251,7 @@ public partial class GameWorld
         Offer(ContractInteraction(zone, position), InteractionImportance.Contract);
         Offer(ErrandInteraction(zone, position), InteractionImportance.Contract);
         Offer(NatureInteraction(zone, position), InteractionImportance.Nature);
+        Offer(zone.IsRoom ? null : WaterInteraction(zone, position), InteractionImportance.Nature);
         Offer(CatchBoardInteraction(zone, position), InteractionImportance.Nature);
         Offer(StreetSearchInteraction(zone, position), InteractionImportance.StreetSearch);
         Offer(ShelterInteraction(zone), InteractionImportance.Shelter);
@@ -561,7 +562,7 @@ public partial class GameWorld
         Local.Health = MaxHealthNow;
         Local.Stamina = PlayerActor.MaxStamina;
         Survival.Sleep();
-        Local.StartWork(CrewTool.None, restBendSeconds);
+        Local.Pulse(TellPulse.Nap);
         PlayOwn("pickup");
         if (IsHost)
         {
@@ -610,7 +611,6 @@ public partial class GameWorld
         }
 
         PlayOwn("ladlestir", 0.6f);
-        Local.StartWork(CrewTool.Plate, FieldUseLook.EatSeconds, false);
         SendManorAction("eat", string.Empty, Survival.Water < 90f ? 1 : 0);
     }
 
@@ -704,11 +704,6 @@ public partial class GameWorld
     {
         string? food = tableFood.FirstOrDefault(id => Manor.Take(id, 1) > 0);
         string? drink = thirsty ? tableDrink.FirstOrDefault(id => Manor.Take(id, 1) > 0) : null;
-        if (food == null && drink == null)
-        {
-            return;
-        }
-
         if (food != null)
         {
             SendGrantHeal(peer, 45f);
@@ -728,6 +723,20 @@ public partial class GameWorld
 
     private void ServeTable(string? food, string? drink)
     {
+        // The hands hold only what the storage could give: a plate, or just a cup.
+        if (!string.IsNullOrEmpty(food))
+        {
+            Local.StartWork(CrewTool.Plate, FieldUseLook.EatSeconds * 2f, false);
+        }
+        else if (!string.IsNullOrEmpty(drink))
+        {
+            Local.StartWork(CrewTool.Bottle, FieldUseLook.EatSeconds * 2f, false);
+        }
+        else
+        {
+            LocalSay("Nothing on the table.");
+        }
+
         foreach (string id in new[] { food, drink }.OfType<string>().Where(ItemCatalog.Exists))
         {
             Survival.Consume(NutritionRules.Of(id), GearRules.IsHot(id));

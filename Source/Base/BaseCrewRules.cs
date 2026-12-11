@@ -150,6 +150,12 @@ public enum CrewTool : byte
 
     /// <summary>A signal pistol held up over the head.</summary>
     SignalPistol = 38,
+
+    /// <summary>Two cupped hands brimming with water, lifted to the mouth.</summary>
+    Handful = 39,
+
+    /// <summary>An empty bottle held low under a tap or in a basin.</summary>
+    FillBottle = 40,
 }
 
 /// <summary>The pure rules of what the crew of the base do with their hands: the pose and tool of each activity, the beat of a swing, the short patrol of a guard by day and the meal hours. Cosmetic only; derived from the routine and the clock, which every peer holds.</summary>

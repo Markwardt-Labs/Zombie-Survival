@@ -88,6 +88,23 @@ public static class PlaceRules
     public static bool KeepsMargin(string give, int giveCount, string pay, int payCount, bool friend)
         => ItemValues.Of(pay) * payCount >= ItemValues.Of(give) * giveCount * (1f + (friend ? FriendMargin : Margin)) - 0.001f;
 
+    /// <summary>Returns what a counter service puts in front of a visitor, by the key its use is counted under, or null for one that serves nothing, such as a drill or a resoled boot.</summary>
+    public static PlaceServing? Serving(string service)
+        => service switch
+        {
+            "plate" => new PlaceServing(45f, 20f),
+            "bowl" => new PlaceServing(40f, 25f),
+            "pancake" => new PlaceServing(35f, 5f),
+            "ration" => new PlaceServing(30f, 5f),
+            "rasher" => new PlaceServing(22f, 0f),
+            "egg" or "strip" => new PlaceServing(20f, 0f),
+            "honey" => new PlaceServing(8f, 0f),
+            "cup" or "nettle" => new PlaceServing(0f, 25f),
+            "tonic" => new PlaceServing(0f, 15f),
+            "warm" => new PlaceServing(0f, 15f, true),
+            _ => null,
+        };
+
     /// <summary>Returns whether a wager is won. It is fixed by the world, the person, the day and how many wagers came before, so reloading does not change the dice.</summary>
     public static bool WagerWon(int seed, int speaker, int day, int count)
         => SeededRandom.From(seed, 733, speaker, (day * 100) + count).Chance(WagerChance);
@@ -112,6 +129,12 @@ public static class PlaceRules
     public static float StaminaFactor(PlaceBuffKind kind)
         => kind == PlaceBuffKind.Hearty ? HeartyStamina : 1f;
 }
+
+/// <summary>A hot plate or cup handed over a counter.</summary>
+/// <param name="Food">The food it gives.</param>
+/// <param name="Water">The water it gives.</param>
+/// <param name="WarmsThrough">Whether a seat at the stove comes with it, which warms and dries the visitor.</param>
+public readonly record struct PlaceServing(float Food, float Water, bool WarmsThrough = false);
 
 /// <summary>The kinds of strength a place gives for a few minutes.</summary>
 public enum PlaceBuffKind

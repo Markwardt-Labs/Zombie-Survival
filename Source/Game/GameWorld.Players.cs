@@ -227,6 +227,8 @@ public partial class GameWorld
     /// <summary>Called on the machine of a player when they have just been killed.</summary>
     public void OnLocalPlayerDied(PlayerActor player)
     {
+        // What was killing the survivor ends here, so a save or a profile sent while they lie dead does not bring it back.
+        Survival.Revive();
         deathTimer = 0f;
         LoseHalfBag();
         NoteDeath(player);

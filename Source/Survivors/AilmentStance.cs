@@ -26,4 +26,10 @@ public enum AilmentStance : byte
 
     /// <summary>A forearm drawn across the brow.</summary>
     Wipe,
+
+    /// <summary>Both hands held out to a fire and rubbed.</summary>
+    Warming,
+
+    /// <summary>The same while sitting by a campfire.</summary>
+    WarmingSat,
 }

@@ -250,10 +250,6 @@ public sealed partial class ZoneView
         chunks.Remove(index);
     }
 
-    // Where the bulb of the lamp over a door hangs above the base of its facade: just over the door leaf, however tall that is.
-    private static float EntranceRise(FacadeInfo facade)
-        => MathF.Max(NightLights.EntranceHeight, facade.Height - facade.DoorOpening.Position.Y + 6);
-
     // The light over a door needs a lamp to come from, by day as well.
     private void AddEntranceLamp(GateInfo gate, FacadeInfo facade, Node2D items)
     {
@@ -263,7 +259,8 @@ public sealed partial class ZoneView
         }
 
         Sprite2D fixture = AddSprite(AmbientArt.Texture(AmbientArt.Fixture(lamp.Tone)), new Vector2(gate.Position, CityMap.BaseY + 2), false, items);
-        fixture.Position = new Vector2(fixture.Position.X, -EntranceRise(facade) - 9f);
+        Vector2 spot = EntranceLampRules.Spot(facade);
+        fixture.Position = new Vector2(fixture.Position.X + spot.X, -spot.Y - 9f);
     }
 
     /// <summary>Returns where the light of a street lamp is drawn: at the fixture for the lamp over a door, which rises with a tall door.</summary>
@@ -274,7 +271,8 @@ public sealed partial class ZoneView
             return lamp.Position;
         }
 
-        return new Vector2(lamp.Position.X, CityMap.BaseY - EntranceRise(ArtLibrary.Facade(world.City.Buildings[gate.BuildingId])));
+        Vector2 spot = EntranceLampRules.Spot(ArtLibrary.Facade(world.City.Buildings[gate.BuildingId]));
+        return new Vector2(lamp.Position.X + spot.X, CityMap.BaseY - spot.Y);
     }
 
     private void BuildChunk(int index)
@@ -360,6 +358,7 @@ public sealed partial class ZoneView
             }
 
             RegisterStreetContainer(propIndex, prop, propSprite, chunk);
+            AddWater(propIndex, propSprite);
             if (SocialVisualRules.CueOf(prop.Id) == HideCue.Vehicle)
             {
                 chunk.Vehicles.Add((propSprite, prop));

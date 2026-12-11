@@ -12,6 +12,9 @@ public sealed class WelcomeData
 
     public List<string> Searched { get; init; } = [];
 
+    /// <summary>Gets the drinks drawn from each water source.</summary>
+    public Dictionary<string, int> WaterDrawn { get; init; } = [];
+
     public Dictionary<int, DoorSave> Doors { get; init; } = [];
 
     public List<string[]> Roster { get; init; } = [];

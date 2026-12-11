@@ -56,9 +56,9 @@ public sealed partial class ZoneView
         fireflies?.Follow(cameraX);
     }
 
-    /// <summary>Returns whether a flame of this view burns within reach of a point of the screen world.</summary>
-    public bool FlameNear(Vector2 point, float reach)
-        => fires.Any(f => IsInstanceValid(f) && f.IsVisibleInTree() && Math.Abs(f.GlobalPosition.X - point.X) <= reach && Math.Abs(f.GlobalPosition.Y - point.Y) <= reach);
+    /// <summary>Returns where a fire of this view that warms burns within reach of a point of the screen world, or null.</summary>
+    public Vector2? FlameNear(Vector2 point, float reach)
+        => fires.FirstOrDefault(f => IsInstanceValid(f) && f.Warms && f.IsVisibleInTree() && Math.Abs(f.GlobalPosition.X - point.X) <= reach && Math.Abs(f.GlobalPosition.Y - point.Y) <= reach)?.GlobalPosition;
 
     // The fire of a prop that is painted burning, so no flame in the city is a flame without light.
     private FireLight? AddPropFire(Node2D parent, StreetProp prop)
@@ -70,12 +70,12 @@ public sealed partial class ZoneView
 
         // An animated flame starts FlameRise above its node; a light alone hangs 14 above it.
         float rise = fire.Flame ? FireLight.FlameRise * fire.Scale : 14f * fire.Scale;
-        return AddFire(parent, prop.Position + new Vector2(0f, rise - fire.Height), fire.Radius, fire.Scale, false, prop.Seed, fire.Energy, fire.Flame);
+        return AddFire(parent, prop.Position + new Vector2(0f, rise - fire.Height), fire.Radius, fire.Scale, false, prop.Seed, fire.Energy, fire.Flame, fire.Warms);
     }
 
-    private FireLight AddFire(Node2D parent, Vector2 position, float radius, float scale, bool bowl, int seed, float energy = 1f, bool flameShown = true)
+    private FireLight AddFire(Node2D parent, Vector2 position, float radius, float scale, bool bowl, int seed, float energy = 1f, bool flameShown = true, bool warms = true)
     {
-        FireLight fire = new(radius, scale, bowl, seed, energy, flameShown) { Position = position };
+        FireLight fire = new(radius, scale, bowl, seed, energy, flameShown) { Position = position, Warms = warms };
         fires.Add(fire);
         parent.AddChild(fire);
         return fire;

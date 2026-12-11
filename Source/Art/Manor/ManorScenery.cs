@@ -319,6 +319,49 @@ internal static class ManorScenery
         return Finish(canvas);
     }
 
+    /// <summary>A pillar in one of its states: sound, its finial broken off, wound with ivy or mossed and cracked.</summary>
+    public static PixelCanvas FencePost(RandomNumberGenerator random, int look)
+    {
+        PixelCanvas canvas = FencePost(random);
+        switch (look)
+        {
+            case 1:
+                // The ball is gone from the cap, leaving a jagged stump.
+                canvas.Erase(0, 0, canvas.Width, 9);
+                canvas.Rect(6, 7, 4, 2, ManorPalette.StoneDark);
+                canvas.Set(6, 6, ManorPalette.Stone);
+                canvas.Set(9, 5, ManorPalette.Stone);
+                canvas.Set(9, 6, ManorPalette.StoneDark);
+                break;
+            case 2:
+                Color ivy = ManorPalette.Hex(0x3f6038);
+                for (int i = 0; i < 90; i++)
+                {
+                    float up = random.Randf();
+                    int y = 60 - (int)(up * up * 46f) - random.RandiRange(0, 3);
+                    int x = 7 + (int)(MathF.Sin(y * 0.22f) * 4f) + random.RandiRange(-2, 2);
+                    Color leaf = ManorPalette.Vary(ivy, random, 0.22f);
+                    canvas.Set(Math.Clamp(x, 1, 14), y, leaf.Highlighted(0.18f));
+                    canvas.Set(Math.Clamp(x + 1, 1, 14), y, leaf);
+                    canvas.Set(Math.Clamp(x, 1, 14), y + 1, leaf.Shadowed(0.25f));
+                }
+
+                break;
+            case 3:
+                int crack = 6;
+                for (int y = 17; y < 50; y++)
+                {
+                    crack = Math.Clamp(crack + random.RandiRange(-1, 1), 3, 11);
+                    canvas.Set(crack, y, ManorPalette.Outline);
+                }
+
+                ManorMaterials.Weather(canvas, 2, 36, 12, 26, random, 14, ManorPalette.Moss);
+                break;
+        }
+
+        return canvas;
+    }
+
     public static PixelCanvas FencePost(RandomNumberGenerator random)
     {
         PixelCanvas canvas = new(16, 64);

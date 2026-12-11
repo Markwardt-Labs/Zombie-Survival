@@ -299,15 +299,15 @@ internal static class GroundSky
 
     private static readonly float[][] styleWeights =
     [
-        // 0 plain, 1 step, 2 slope, 3 ragged, 4 antenna, 5 vent, 6 mast, 7 dome, 8 crane, 9 tank, 10 setback, 11 stack, 12 gable, 13 spire, 14 ship masts, 15 hangar, 16 hospital cross, 17 tall stack
-        [1f, 1f, 2f, 0.5f, 0.4f, 0, 0, 0, 0, 0.6f, 0, 0, 6f, 1.2f, 0, 0, 0, 0],
-        [],
-        [],
+        // 0 plain, 1 step, 2 slope, 3 ragged, 4 antenna, 5 vent, 6 mast, 7 dome, 8 crane, 9 tank, 10 setback, 11 stack, 12 gable, 13 spire, 14 ship masts, 15 hangar, 16 hospital cross, 17 tall stack, 18 gutted tower, 19 gas holder, 20 clock tower, 21 cooling tower, 22 pylon, 23 stepped crown, 24 hoarding
+        [1f, 1f, 2f, 0.5f, 0.4f, 0, 0, 0, 0, 0.6f, 0, 0, 6f, 1.2f, 0, 0, 0, 0, 0, 0, 0.5f, 0, 0.5f, 0, 0],
+        [2f, 1.5f, 0.8f, 1f, 1f, 1f, 0.5f, 0.3f, 0.5f, 1.5f, 1f, 0.4f, 0.6f, 0.2f, 0, 0, 0, 0, 0.7f, 0.4f, 0.4f, 0, 0, 0.4f, 1f],
+        [2f, 1.5f, 0.8f, 0.5f, 1.5f, 1f, 0.8f, 0, 0.5f, 0.6f, 2f, 0, 0, 0.4f, 0, 0, 0, 0, 1.2f, 0, 0, 0, 0, 1.6f, 0.7f],
         [2f, 1f, 0, 0, 0.3f, 1f, 0, 0.4f, 0, 0.5f, 1.5f, 0, 0, 0, 0, 0, 2.5f, 0],
-        [1.5f, 1f, 0, 0, 1.5f, 1.5f, 1f, 0, 0, 2f, 0, 0, 0, 0, 0, 3f, 0, 0],
-        [1f, 0, 0, 1.5f, 0, 1f, 0, 0, 1.5f, 0.6f, 0, 2.5f, 0, 0, 0, 0, 0, 2.5f],
-        [1f, 0, 0, 0, 0, 0.5f, 0, 0, 3f, 1f, 0, 0.6f, 0, 0, 3f, 0, 0, 0],
-        [0.6f, 0, 1.5f, 1f, 0.3f, 0, 0, 2f, 0, 0, 1f, 0, 2f, 3f, 0, 0, 0, 0],
+        [1.5f, 1f, 0, 0, 1.5f, 1.5f, 1f, 0, 0, 2f, 0, 0, 0, 0, 0, 3f, 0, 0, 0.6f, 0, 0, 0, 0.8f, 0, 0],
+        [1f, 0, 0, 1.5f, 0, 1f, 0, 0, 1.5f, 0.6f, 0, 2.5f, 0, 0, 0, 0, 0, 2.5f, 0, 1.4f, 0, 1.2f, 0.8f, 0, 0],
+        [1f, 0, 0, 0, 0, 0.5f, 0, 0, 3f, 1f, 0, 0.6f, 0, 0, 3f, 0, 0, 0, 0, 0.7f, 0, 0, 0, 0, 0.3f],
+        [0.6f, 0, 1.5f, 1f, 0.3f, 0, 0, 2f, 0, 0, 1f, 0, 2f, 3f, 0, 0, 0, 0, 0.4f, 0, 1.5f, 0, 0, 0, 0],
     ];
 
     private static readonly float[] heightScale = [0.8f, 1f, 1f, 0.95f, 0.82f, 0.95f, 0.9f, 0.9f];
@@ -315,11 +315,6 @@ internal static class GroundSky
     private static int PickStyle(RandomNumberGenerator random, District district)
     {
         float[] weights = styleWeights[(int)district];
-        if (weights.Length == 0)
-        {
-            return random.RandiRange(0, 11);
-        }
-
         float roll = random.Randf() * weights.Sum();
         for (int i = 0; i < weights.Length; i++)
         {
@@ -347,11 +342,16 @@ internal static class GroundSky
             void Put(int px, int py, Color color)
                 => Set(data, w, ((px % w) + w) % w, py, color);
 
+            // Long swells of height with whole cycles across the strip, so the roofs gather into hills and hollows and still tile.
+            float swellA = random.Randf() * MathF.Tau;
+            float swellB = random.Randf() * MathF.Tau;
             int x = -random.RandiRange(0, 14);
             while (x < w)
             {
                 int bw = random.RandiRange(12, 34);
                 int bh = random.RandiRange(minHeight[layer], maxHeight[layer]);
+                float at = (x + (bw / 2f)) / w * MathF.Tau;
+                bh += (int)(((MathF.Sin((at * 2f) + swellA) * 10f) + (MathF.Sin((at * 5f) + swellB) * 7f)) * scale);
                 int top = h - bh;
                 int style = PickStyle(random, district);
                 if (style is 15 or 14)
@@ -365,6 +365,27 @@ internal static class GroundSky
                 {
                     bw = random.RandiRange(18, 34);
                 }
+
+                if (style is 19 or 21)
+                {
+                    bw = random.RandiRange(30, 44);
+                    bh = (int)(bh * (style == 19 ? 0.82f : 0.92f));
+                    top = h - bh;
+                }
+                else if (style == 22)
+                {
+                    bh = (int)(bh * 0.55f);
+                    top = h - bh;
+                }
+
+                // A round shell and its frame stand on their own, with no block under them.
+                if (style is 19 or 21)
+                {
+                    SkyShapes.Industry(Put, random, style == 21, x, top, bw, h, body, rim);
+                    x += bw + random.RandiRange(-2, 3);
+                    continue;
+                }
+
                 for (int px = x; px < x + bw; px++)
                 {
                     int localTop = top;
@@ -541,9 +562,11 @@ internal static class GroundSky
 
                         break;
                     case 13:
-                        for (int py = top - random.RandiRange(18, 30); py < top; py++)
+                        int tip = top - random.RandiRange(18, 30);
+                        for (int py = tip; py < top; py++)
                         {
-                            int taper = Math.Max(0, (top - py) / 6);
+                            // A needle at the tip that widens down to the roof.
+                            int taper = (py - tip) / 6;
                             for (int px = mid - taper; px <= mid + taper; px++)
                             {
                                 Put(px, py, body);
@@ -629,13 +652,29 @@ internal static class GroundSky
                         }
 
                         break;
+                    case 18:
+                        SkyShapes.Gutted(Put, random, x, top, bw, body, rim);
+                        break;
+                    case 20:
+                        SkyShapes.ClockTower(Put, x, top, bw, body, rim, layer > 0);
+                        break;
+                    case 22:
+                        SkyShapes.Pylon(Put, random, mid, top, body);
+                        break;
+                    case 23:
+                        SkyShapes.Crown(Put, x, top, bw, body, rim);
+                        break;
+                    case 24:
+                        SkyShapes.Hoarding(Put, x, top, bw, body, rim);
+                        break;
                     default:
                         break;
                 }
 
                 if (layer > 0)
                 {
-                    for (int wy = top + 5; wy < h - 4; wy += 5)
+                    // A gutted tower is dark above the break, so its windows start below it.
+                    for (int wy = top + (style == 18 ? 18 : 5); wy < h - 4; wy += 5)
                     {
                         for (int wx = x + 3; wx < x + bw - 3; wx += 4)
                         {

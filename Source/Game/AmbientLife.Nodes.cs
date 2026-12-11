@@ -167,10 +167,14 @@ internal sealed partial class AmbientCrow : Node2D
     }
 }
 
-/// <summary>A rat that scurries out of its spot in short dashes and darts back when somebody comes near.</summary>
+/// <summary>A rat that scurries out of its spot in short dashes and darts back when somebody comes near. Where the floor under it is the water of a sewer it swims with a wake behind it, and dives where one on dry ground would slip away.</summary>
 internal sealed partial class AmbientRat : Node2D
 {
+    private static readonly float diveSeconds = 0.8f;
+
     private readonly RatSpot spot;
+
+    private readonly ZoneInfo zone;
 
     private readonly Sprite2D sprite = new() { Centered = false, Offset = new Vector2(-5f, -6f) };
 
@@ -184,9 +188,17 @@ internal sealed partial class AmbientRat : Node2D
 
     private bool fleeing;
 
-    public AmbientRat(RatSpot spot, Node2D parent)
+    private bool swimming;
+
+    private bool dived;
+
+    // The rings left on the water where it came up or went under.
+    private float ripple;
+
+    public AmbientRat(RatSpot spot, ZoneInfo zone, Node2D parent)
     {
         this.spot = spot;
+        this.zone = zone;
         random.Seed = (ulong)spot.Seed;
         Position = spot.Position;
         sprite.Texture = AmbientArt.Texture(AmbientArt.Rat(0));
@@ -196,9 +208,27 @@ internal sealed partial class AmbientRat : Node2D
         parent.AddChild(this);
     }
 
+    /// <summary>Returns whether it went under since the last ask.</summary>
+    public bool TakeDive()
+    {
+        bool was = dived;
+        dived = false;
+        return was;
+    }
+
     public void Step(float dt, IReadOnlyList<(Vector2 Position, float Speed)> people, bool sheltering = false)
     {
         timer -= dt;
+        if (ripple > 0f)
+        {
+            ripple -= dt;
+            QueueRedraw();
+            if (ripple <= 0f && !sprite.Visible)
+            {
+                Visible = false;
+            }
+        }
+
         (Vector2 Position, float Speed)? scare = people.Where(p => StartleRules.Bolts(p.Position.DistanceTo(Position), p.Speed, 44f, 80f)).Cast<(Vector2 Position, float Speed)?>().FirstOrDefault();
         if (sheltering && Visible && !fleeing)
         {
@@ -211,12 +241,20 @@ internal sealed partial class AmbientRat : Node2D
             if (!sheltering && timer <= 0f && people.All(p => p.Position.DistanceTo(spot.Position) > 70f))
             {
                 Visible = true;
+                sprite.Visible = true;
                 Position = spot.Position;
                 direction = random.Randf() < 0.5f ? -1f : 1f;
                 timer = random.RandfRange(1f, 2.4f);
                 fleeing = false;
+                ripple = TunnelWater.At(zone, Position) ? diveSeconds : 0f;
+                Pose();
             }
 
+            return;
+        }
+
+        if (!sprite.Visible)
+        {
             return;
         }
 
@@ -227,7 +265,7 @@ internal sealed partial class AmbientRat : Node2D
             timer = 0.9f;
         }
 
-        float speed = fleeing ? 120f : 38f;
+        float speed = fleeing ? (swimming ? 58f : 120f) : swimming ? 17f : 38f;
         float toSpot = spot.Position.X - Position.X;
         if (!fleeing && Math.Abs(toSpot) > spot.Reach)
         {
@@ -235,15 +273,24 @@ internal sealed partial class AmbientRat : Node2D
         }
 
         Position += new Vector2(direction * speed * dt, 0f);
-        run += dt * (fleeing ? 16f : 9f);
-        sprite.Texture = AmbientArt.Texture(AmbientArt.Rat((int)run % 2));
-        sprite.FlipH = direction < 0f;
+        run += dt * (swimming ? (fleeing ? 7f : 2.5f) : fleeing ? 16f : 9f);
+        Pose();
         if (timer <= 0f)
         {
             if (fleeing || random.Randf() < 0.45f)
             {
-                Visible = false;
-                Position = spot.Position;
+                if (swimming)
+                {
+                    sprite.Visible = false;
+                    ripple = diveSeconds;
+                    dived = true;
+                }
+                else
+                {
+                    Visible = false;
+                    Position = spot.Position;
+                }
+
                 timer = random.RandfRange(4f, 12f);
                 fleeing = false;
             }
@@ -252,6 +299,46 @@ internal sealed partial class AmbientRat : Node2D
                 direction = -direction;
                 timer = random.RandfRange(0.6f, 1.8f);
             }
+        }
+    }
+
+    public override void _Draw()
+    {
+        if (ripple > 0f)
+        {
+            float spread = 1f - (ripple / diveSeconds);
+            DrawSetTransform(new Vector2(0f, -1f), 0f, new Vector2(1f, 0.35f));
+            DrawArc(Vector2.Zero, 3f + (spread * 11f), 0f, MathF.Tau, 18, new Color(0.55f, 0.72f, 0.76f, 0.8f * (1f - spread)), 1f);
+            DrawSetTransform(Vector2.Zero);
+        }
+
+        if (!swimming || !sprite.Visible)
+        {
+            return;
+        }
+
+        // The wake opens out behind it, longer the faster it goes.
+        int length = fleeing ? 5 : 3;
+        for (int i = 1; i <= length; i++)
+        {
+            float back = -direction * (6f + (i * 4f) - ((run * 2f) % 4f));
+            float spread = i * 1.3f;
+            Color water = new(0.5f, 0.68f, 0.72f, 0.6f * (1f - ((i - 1f) / length)));
+            DrawRect(new Rect2(MathF.Round(back) - 1f, MathF.Round(-1f - spread), 3f, 1f), water);
+            DrawRect(new Rect2(MathF.Round(back) - 1f, MathF.Round(-1f + spread), 3f, 1f), water);
+        }
+    }
+
+    private void Pose()
+    {
+        bool was = swimming;
+        swimming = TunnelWater.At(zone, Position);
+        sprite.Texture = swimming ? TunnelLifeArt.Swim((int)run % 2) : AmbientArt.Texture(AmbientArt.Rat((int)run % 2));
+        sprite.Offset = swimming ? new Vector2(-7f, -5f) : new Vector2(-5f, -6f);
+        sprite.FlipH = direction < 0f;
+        if (swimming || was)
+        {
+            QueueRedraw();
         }
     }
 }

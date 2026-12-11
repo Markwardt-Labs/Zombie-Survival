@@ -25,16 +25,23 @@ public sealed partial class LeavingFigure : Node2D
         this.direction = direction;
         Position = from;
         leaves = leftBehind.Length > 0;
+        // The walker is sorted by where they have got to, and what they leave by where it stands.
+        YSortEnabled = true;
+        Node2D behind = new();
+        Node2D before = new();
         if (leaves)
         {
-            AddChild(leftBehind[0]);
+            behind.AddChild(leftBehind[0]);
         }
 
-        AddChild(sprite);
         foreach (Node2D thing in leftBehind.Skip(1))
         {
-            AddChild(thing);
+            before.AddChild(thing);
         }
+
+        AddChild(behind);
+        AddChild(sprite);
+        AddChild(before);
 
         sprite.ShowSurvivor(look, WeaponStyle.None);
         sprite.FollowWeather(() => world.SkyOver(zone));

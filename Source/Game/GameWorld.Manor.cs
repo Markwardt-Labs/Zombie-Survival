@@ -2,7 +2,7 @@ namespace Markwardt.ZombieSurvival;
 
 public partial class GameWorld
 {
-    private readonly List<Sprite2D> fenceSprites = [];
+    private readonly List<(Sprite2D Sprite, bool Side, int Variant)> fenceSprites = [];
 
     private readonly List<Sprite2D> gateSprites = [];
 
@@ -20,9 +20,9 @@ public partial class GameWorld
 
     private float towerTimer;
 
-    /// <summary>Remembers a fence sprite of the manor so it can change with the wall upgrades.</summary>
-    public void RegisterFence(Sprite2D sprite)
-        => fenceSprites.Add(sprite);
+    /// <summary>Remembers a fence sprite of the manor, a front segment or a piece of a side run with its dressing, so it can change with the wall upgrades.</summary>
+    public void RegisterFence(Sprite2D sprite, int variant = 0, bool side = false)
+        => fenceSprites.Add((sprite, side, variant));
 
     /// <summary>Remembers a sprite of the manor gate so it can show open, shut or broken, and hangs the arms of the dead that press at its bars over it.</summary>
     public void RegisterGate(Sprite2D sprite)
@@ -60,9 +60,9 @@ public partial class GameWorld
     {
         ManorArt art = ArtLibrary.ManorExterior(Seed);
         int wall = Math.Clamp(Manor.WallLevel, 0, art.FenceSegments.Length - 1);
-        foreach (Sprite2D sprite in fenceSprites)
+        foreach ((Sprite2D sprite, bool side, int variant) in fenceSprites)
         {
-            sprite.Texture = art.FenceSegments[wall];
+            sprite.Texture = side ? art.FenceSide(wall, variant) : art.FenceSegment(wall, variant);
             sprite.Position = new Vector2(-sprite.Texture.GetWidth() / 2f, -sprite.Texture.GetHeight());
         }
 

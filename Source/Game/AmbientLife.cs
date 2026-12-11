@@ -37,6 +37,12 @@ public sealed partial class AmbientLife : Node2D
 
     private readonly List<AmbientBat> bats = [];
 
+    private readonly Dictionary<int, BatColony> colonies = [];
+
+    private IReadOnlyList<BatRoost>? roosts;
+
+    private int roostShotSeen;
+
     private readonly Dictionary<PlayerActor, Vector2> lastPositions = [];
 
     private readonly Dictionary<PlayerActor, float> speeds = [];
@@ -80,6 +86,7 @@ public sealed partial class AmbientLife : Node2D
         this.world = world;
         this.view = view;
         this.zone = zone;
+        roostShotSeen = world.ShotStamp;
         TextureFilter = TextureFilterEnum.Nearest;
         AddChild(high);
         AddChild(floor);
@@ -110,7 +117,10 @@ public sealed partial class AmbientLife : Node2D
 
     /// <summary>Marks that the player has just come here, so the next frame shows the air, the ground and the night lights as they are now instead of bringing them on bit by bit.</summary>
     public void Arrive()
-        => arriving = true;
+    {
+        arriving = true;
+        roostShotSeen = world.ShotStamp;
+    }
 
     public override void _Process(double delta)
     {
@@ -163,6 +173,7 @@ public sealed partial class AmbientLife : Node2D
         UpdateRats(dt);
         UpdateCritters(dt, cycle.Hour);
         UpdateBats(dt, cycle.Hour, counter);
+        UpdateRoosts(dt, cycle.Hour, counter);
         UpdateGlows(counter, power);
         UpdateLoops(counter, night, dt);
         if (wetness > 0.005f || rain > 0.005f)
@@ -220,7 +231,10 @@ public sealed partial class AmbientLife : Node2D
         {
             if (lastPositions.TryGetValue(player, out Vector2 last) && dt > 0f)
             {
-                speeds[player] = Mathf.Lerp(speeds.GetValueOrDefault(player), player.Position.DistanceTo(last) / dt, 0.3f);
+                float moved = player.Position.DistanceTo(last);
+
+                // A jump is somebody arriving, not somebody running.
+                speeds[player] = moved > 60f ? 0f : Mathf.Lerp(speeds.GetValueOrDefault(player), moved / dt, 0.3f);
             }
 
             lastPositions[player] = player.Position;
@@ -261,10 +275,21 @@ public sealed partial class AmbientLife : Node2D
         }
 
         RefreshLoops(low, top);
+        if (zone.Kind == ZoneKind.Tunnel)
+        {
+            roosts ??= TunnelLife.Roosts(zone, TunnelWall.Plan(zone));
+            Sync(roosts, r => r.At.X, colonies, low, top, ref budget, (r, _) =>
+            {
+                BatColony colony = new(r, zone.Access, hour, floor, zone.Floor.Position.Y);
+                high.AddChild(colony);
+                return colony;
+            });
+        }
+
         ratSpots ??= AmbientPlan.Rats(world.City, zone);
         if (ratSpots.Count > 0)
         {
-            Sync(ratSpots, r => r.Position.X, rats, low, top, ref budget, (r, _) => new AmbientRat(r, view.Entities));
+            Sync(ratSpots, r => r.Position.X, rats, low, top, ref budget, (r, _) => new AmbientRat(r, zone, view.Entities));
         }
 
         RefreshCritters(low, top, ref budget);
@@ -385,6 +410,33 @@ public sealed partial class AmbientLife : Node2D
         foreach (AmbientRat rat in rats.Values)
         {
             rat.Step(dt, people, sheltering);
+            if (rat.TakeDive())
+            {
+                world.PlaySound("splash", rat.Position, zone.Id, 0.18f);
+            }
+        }
+    }
+
+    // The bats of the tunnel ledges hear everybody under them, the dead too, and every shot.
+    private void UpdateRoosts(float dt, float hour, Color counter)
+    {
+        Vector2? shot = world.ShotStamp != roostShotSeen ? world.LastShotAt : null;
+        roostShotSeen = world.ShotStamp;
+        if (colonies.Count == 0)
+        {
+            return;
+        }
+
+        List<BatSense> senses = [.. world.PlayersInZone(zone.Id).Where(p => !p.Dead && !p.IsHiding).Select(p => new BatSense(p.Position, speeds.GetValueOrDefault(p), p.FlashlightOn ? p.BeamRadius : 0f, p.Crouched))];
+        senses.AddRange(Dead().Select(z => new BatSense(z.Position, z.Speed, 0f, false)));
+        foreach (BatColony colony in colonies.Values)
+        {
+            colony.Shade(counter);
+            colony.Step(dt, hour, senses, shot);
+            if (colony.TakeSound() is { } made)
+            {
+                world.PlaySound(made.Name, new Vector2(colony.Position.X, zone.Floor.Position.Y), zone.Id, made.Volume);
+            }
         }
     }
 

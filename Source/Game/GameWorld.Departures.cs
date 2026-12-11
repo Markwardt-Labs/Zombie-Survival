@@ -9,10 +9,13 @@ public partial class GameWorld
     {
         get
         {
-            departing.RemoveAll(f => !IsInstanceValid(f) || f.IsQueuedForDeletion());
+            ForgetDeparted();
             return departing;
         }
     }
+
+    private void ForgetDeparted()
+        => departing.RemoveAll(f => !IsInstanceValid(f) || f.IsQueuedForDeletion());
 
     // Whether the local player's screen can show a spot of a zone.
     internal bool InLocalSight(int zone, float x)
@@ -31,6 +34,7 @@ public partial class GameWorld
             return;
         }
 
+        ForgetDeparted();
         LeavingFigure figure = new(this, zone, look, from, DepartureRules.Away(from.X, Local.Position.X), leftBehind);
         departing.Add(figure);
         EntityParent(zone).AddChild(figure);
@@ -55,6 +59,7 @@ public partial class GameWorld
             zombie.Horde = false;
             zombie.Aggro = false;
             zombie.Leaving = true;
+            zombie.Withdrawn = true;
             zombie.LeaveDelay = spawnRandom.Range(0.5f, 4f);
         }
     }

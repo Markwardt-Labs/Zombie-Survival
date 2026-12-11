@@ -501,17 +501,8 @@ public sealed partial class ZoneView
         Sprite2D house = AddSprite(art.House, new Vector2(span, CityMap.BaseY - manorSetBack));
         house.Modulate = new Color(0.5f, 0.5f, 0.6f);
         AddChild(new DrawLayer(PaintManorForecourt, -1));
-        Texture2D segment = art.FenceSegments[0];
-        float step = segment.GetWidth();
-        for (float x = manor.SpanX0; x < manor.StreetGateX - 48 - 4; x += step)
-        {
-            world.RegisterFence(AddSprite(segment, new Vector2(x + (step / 2f), CityMap.BaseY + 3)));
-        }
-
-        for (float x = manor.StreetGateX + 48 + 4; x < manor.SpanX1 - 4; x += step)
-        {
-            world.RegisterFence(AddSprite(segment, new Vector2(x + (step / 2f), CityMap.BaseY + 3)));
-        }
+        AddFrontFence(art, manor.SpanX0, manor.StreetGateX - 48 - 4, CityMap.BaseY + 3, Zone.Seed);
+        AddFrontFence(art, manor.StreetGateX + 48 + 4, manor.SpanX1 - 4, CityMap.BaseY + 3, Zone.Seed + 1);
 
         AddSprite(art.FencePost, new Vector2(manor.StreetGateX - 54, CityMap.BaseY + 5));
         AddSprite(art.FencePost, new Vector2(manor.StreetGateX + 54, CityMap.BaseY + 5));

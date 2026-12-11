@@ -67,6 +67,22 @@ public partial class AutoPilot
         Shot("departures_raid_over");
         await Wait(4);
         Shot("departures_raid_drift");
+
+        // A yard is not swept by distance: whoever is let go there must still be gone once nobody looks.
+        int yard = world.City.Manor.YardZone;
+        Vector2 middle = world.City.Zones[yard].Floor.GetCenter();
+        world.DebugTeleport(yard, middle);
+        await Wait(0.5);
+        world.DebugClearZone(yard);
+        world.DebugSpawnAt(yard, middle + new Vector2(60f, 0f), 3, false);
+        await Wait(0.2);
+        world.DebugWithdraw(yard);
+        int held = world.ZombiesInZone(yard).Count(z => z.Alive);
+        Check(held == 3, $"{held} of 3 zombies let go in view stayed");
+        world.DebugTeleport(zone, new Vector2(900f, lane + 16f));
+        await Wait(4.5);
+        int stuck = world.Zombies.Values.Count(z => z.Alive && z.Zone == yard && z.Withdrawn);
+        Check(stuck == 0, $"{stuck} zombies let go in the yard are still there with nobody to see them");
         GD.Print(failed == 0 ? "departures: ok" : $"departures: {failed} FAIL");
     }
 }

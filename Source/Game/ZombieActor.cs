@@ -196,6 +196,9 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
     /// <summary>Gets or sets whether this zombie is drifting away after a horde ended, to vanish once far from every player.</summary>
     public bool Leaving { get; set; }
 
+    /// <summary>Gets or sets whether a raid or horde has let this zombie go: while it is still leaving it is removed as soon as nobody sees it, wherever it is.</summary>
+    public bool Withdrawn { get; set; }
+
     /// <summary>Gets the peer this zombie is after, or -1.</summary>
     public int TargetPeer => targetPeer;
 

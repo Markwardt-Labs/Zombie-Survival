@@ -27,6 +27,9 @@ public static class ArtLibrary
 
     private static readonly ConcurrentDictionary<StreetEndSpec, Lazy<FacadeResult>> endBuildings = [];
 
+    // About four cities of street ends, for the same reason as the facades.
+    private static readonly RecentKeys<StreetEndSpec> recentEnds = new(120);
+
     private static readonly Dictionary<string, Texture2D> textures = [];
 
     private static readonly Dictionary<string, Task<FigureSheet.Painted>> figureJobs = [];
@@ -759,7 +762,15 @@ public static class ArtLibrary
 
     /// <summary>Returns the cut-off building at the end of a street, painting it the first time. It is safe on a worker thread: the pixels are painted there and the texture is made when it is first used on the main thread.</summary>
     public static FacadeResult StreetEndBuilding(StreetEndSpec spec)
-        => endBuildings.GetOrAdd(spec, s => new Lazy<FacadeResult>(() => StreetEndPainter.Paint(s))).Value;
+    {
+        FacadeResult result = endBuildings.GetOrAdd(spec, s => new Lazy<FacadeResult>(() => StreetEndPainter.Paint(s))).Value;
+        foreach (StreetEndSpec old in recentEnds.Add(spec))
+        {
+            endBuildings.TryRemove(old, out _);
+        }
+
+        return result;
+    }
 
     /// <summary>Starts painting the building at the end of a street on a worker thread. Safe on any thread.</summary>
     public static void PrepareStreetEndBuilding(StreetEndSpec spec)

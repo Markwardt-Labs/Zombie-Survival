@@ -646,6 +646,9 @@ public sealed partial class AutoPilot : Node
             case "life16":
                 await Life16(world);
                 break;
+            case "tunnellife":
+                await TunnelLifeShots(world);
+                break;
             case "coverage":
                 await Coverage(world);
                 break;

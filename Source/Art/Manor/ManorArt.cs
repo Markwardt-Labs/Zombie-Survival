@@ -17,6 +17,12 @@ public sealed class ManorArt
 
     private readonly PixelCanvas[] hedges;
 
+    private readonly PixelCanvas[][] dressed;
+
+    private readonly PixelCanvas[][] sides;
+
+    private readonly PixelCanvas[] posts;
+
     private readonly Dictionary<string, PixelCanvas> scenery;
 
     private ManorArt(PixelCanvas houseCanvas, PixelCanvas[] treeCanvases, PixelCanvas[] segmentCanvases, PixelCanvas[] closed, PixelCanvas[] open, int seed)
@@ -27,6 +33,11 @@ public sealed class ManorArt
         segments = segmentCanvases;
         gatesClosed = closed;
         gatesOpen = open;
+        // The dressings draw from a stream of their own, so nothing painted before them changes.
+        RandomNumberGenerator worn = ManorPalette.Random(seed + 4040);
+        dressed = [.. Enumerable.Range(0, 3).Select(level => Enumerable.Range(1, ManorFencePlan.Variants - 1).Select(v => ManorFences.Dressed(level, v, worn)).ToArray())];
+        sides = [.. Enumerable.Range(0, 3).Select(level => Enumerable.Range(0, ManorFencePlan.SideVariants).Select(v => ManorFences.Side(level, v, worn)).ToArray())];
+        posts = [.. Enumerable.Range(1, ManorFencePlan.PostLooks - 1).Select(look => ManorScenery.FencePost(worn, look))];
         RandomNumberGenerator clippings = ManorPalette.Random(seed + 1100);
         hedges = [.. Enumerable.Range(1, ManorScenery.HedgeLooks - 1).Select(look => ManorScenery.Hedge(clippings, look))];
         scenery = new()
@@ -87,6 +98,18 @@ public sealed class ManorArt
 
     /// <summary>Gets the three fence levels, each 32 by 52 and tiling horizontally: railings, spikes with barbed wire, stone with sandbags.</summary>
     public Texture2D[] FenceSegments => Tex(nameof(FenceSegments), segments);
+
+    /// <summary>Returns a front segment of a fence level in one of the dressings of <see cref="ManorFencePlan.Segments"/>.</summary>
+    public Texture2D FenceSegment(int level, int variant)
+        => variant == 0 ? FenceSegments[level] : Tex($"dressed{level}_{variant}", dressed[level][variant - 1]);
+
+    /// <summary>Returns a piece of a side run of a fence level, 16 wide, anchored at its foot.</summary>
+    public Texture2D FenceSide(int level, int variant)
+        => Tex($"side{level}_{variant}", sides[level][variant]);
+
+    /// <summary>Returns a pillar in one of the looks of <see cref="ManorFencePlan.PostLook"/>.</summary>
+    public Texture2D FencePostLook(int look)
+        => look == 0 ? FencePost : Tex($"post{look}", posts[look - 1]);
 
     /// <summary>Gets the three closed gate levels (iron, reinforced, fortified), 96 by 64.</summary>
     public Texture2D[] GateClosed => Tex(nameof(GateClosed), gatesClosed);

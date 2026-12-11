@@ -16,6 +16,10 @@ public partial class GameWorld
         }
     }
 
+    /// <summary>Lets go of every zombie of a zone as the end of a raid does, for automated runs.</summary>
+    public void DebugWithdraw(int zone)
+        => Withdraw(ZombiesInZone(zone).ToList());
+
     /// <summary>Sends the first survivor of the roster to keep an outpost, for automated runs.</summary>
     public bool DebugKeep(int outpost)
     {

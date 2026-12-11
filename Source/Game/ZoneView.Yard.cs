@@ -80,31 +80,56 @@ public sealed partial class ZoneView
 
     private void BuildFences(ManorGrounds manor, ManorArt art)
     {
-        Texture2D post = art.FencePost;
-        Texture2D segment = art.FenceSegments[0];
-        float step = segment.GetWidth();
         float gateHalf = 48;
-        for (float x = 20; x < manor.YardGateX - gateHalf - 4; x += step)
-        {
-            world.RegisterFence(AddSprite(segment, new Vector2(x + (step / 2f), manor.FenceY + 2)));
-        }
+        int seed = Zone.Seed;
+        AddFrontFence(art, 20, manor.YardGateX - gateHalf - 4, manor.FenceY + 2, seed);
+        AddFrontFence(art, manor.YardGateX + gateHalf + 4, Zone.Width - 20, manor.FenceY + 2, seed + 1);
 
-        for (float x = manor.YardGateX + gateHalf + 4; x < Zone.Width - 20; x += step)
-        {
-            world.RegisterFence(AddSprite(segment, new Vector2(x + (step / 2f), manor.FenceY + 2)));
-        }
-
+        Texture2D post = art.FencePost;
         AddSprite(post, new Vector2(manor.YardGateX - gateHalf - 6, manor.FenceY + 4));
         AddSprite(post, new Vector2(manor.YardGateX + gateHalf + 6, manor.FenceY + 4));
         AddSprite(post, new Vector2(20, manor.FenceY + 4));
         AddSprite(post, new Vector2(Zone.Width - 20, manor.FenceY + 4));
-        for (float y = manor.HouseBaseY + 24; y < manor.FenceY - 10; y += 26)
+        AddSideFence(art, manor, 22, seed + 2);
+        AddSideFence(art, manor, Zone.Width - 22, seed + 3);
+        world.RegisterGate(AddSprite(art.GateClosed[0], new Vector2(manor.YardGateX, manor.FenceY + 3)));
+    }
+
+    // A stretch of the front fence: segments in their dressings, with a pillar now and then between them.
+    private void AddFrontFence(ManorArt art, float from, float to, float y, int seed)
+    {
+        float step = art.FenceSegments[0].GetWidth();
+        int count = (int)MathF.Ceiling((to - from) / step);
+        IReadOnlyList<int> looks = ManorFencePlan.Segments(seed, count);
+        for (int i = 0; i < count; i++)
         {
-            AddSprite(post, new Vector2(22, y));
-            AddSprite(post, new Vector2(Zone.Width - 22, y));
+            world.RegisterFence(AddSprite(art.FenceSegment(0, looks[i]), new Vector2(from + (i * step) + (step / 2f), y)), looks[i]);
         }
 
-        world.RegisterGate(AddSprite(art.GateClosed[0], new Vector2(manor.YardGateX, manor.FenceY + 3)));
+        foreach (int at in ManorFencePlan.Posts(seed, count))
+        {
+            AddSprite(art.FencePostLook(ManorFencePlan.PostLook(seed, at)), new Vector2(from + (at * step), y + 2));
+        }
+    }
+
+    // The fence down a side of the yard, seen along its length: a narrow run of bars between pillars set well apart.
+    private void AddSideFence(ManorArt art, ManorGrounds manor, float x, int seed)
+    {
+        float top = manor.HouseBaseY + 24;
+        float bottom = manor.FenceY + 2;
+        int count = (int)((bottom - top) / ManorFencePlan.SideStep) + 1;
+        IReadOnlyList<int> looks = ManorFencePlan.Pieces(seed, count);
+        for (int i = 0; i < count; i++)
+        {
+            // Counted up from the corner, so the run meets its pillar there whatever the depth of the yard.
+            world.RegisterFence(AddSprite(art.FenceSide(0, looks[i]), new Vector2(x, bottom - (i * ManorFencePlan.SideStep))), looks[i], true);
+        }
+
+        IReadOnlyList<float> posts = ManorFencePlan.SidePosts(seed, top, manor.FenceY);
+        for (int i = 0; i < posts.Count; i++)
+        {
+            AddSprite(art.FencePostLook(ManorFencePlan.PostLook(seed, i)), new Vector2(x, posts[i] + 1));
+        }
     }
 
     // The dark under the trees at the back of the yard, in front of the sky's far towers, which would otherwise stand as a wall behind the trunks.

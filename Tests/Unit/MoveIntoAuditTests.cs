@@ -262,10 +262,17 @@ public class MoveIntoAuditTests(Node testScene) : TestClass(testScene)
                 }
             }
 
-            for (float y = manor.HouseBaseY + 24; y < manor.FenceY - 10; y += 26)
+            foreach (float x in new[] { 22f, yard.Width - 22f })
             {
-                CheckWalkable(found, yard, "yard side post", art.FencePost, new Vector2(22, y));
-                CheckWalkable(found, yard, "yard side post", art.FencePost, new Vector2(yard.Width - 22, y));
+                foreach (float y in ManorFencePlan.SidePosts(yard.Seed, manor.HouseBaseY + 24, manor.FenceY))
+                {
+                    CheckWalkable(found, yard, "yard side post", art.FencePost, new Vector2(x, y + 1));
+                }
+
+                for (float y = manor.FenceY + 2; y > manor.HouseBaseY + 24; y -= ManorFencePlan.SideStep)
+                {
+                    CheckWalkable(found, yard, "yard side run", art.FenceSide(2, 0), new Vector2(x, y));
+                }
             }
 
             CheckWalkable(found, yard, "yard gate", art.GateClosed[0], new Vector2(manor.YardGateX, manor.FenceY + 3));

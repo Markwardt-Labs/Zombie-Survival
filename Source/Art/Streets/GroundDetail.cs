@@ -547,16 +547,42 @@ public static class GroundDetail
         }
     }
 
-    private static void Bar(PixelCanvas c, RandomNumberGenerator r, int x, int y, int w, int h, Color color)
+    /// <summary>Paints a worn bar of road paint: ragged ends and a few rubbed patches. Wear scattered pixel by pixel reads as lettering, so it comes in clumps.</summary>
+    internal static void Bar(PixelCanvas c, RandomNumberGenerator r, int x, int y, int w, int h, Color color)
     {
-        for (int py = y; py < y + h; py++)
+        bool lying = w >= h;
+        int length = lying ? w : h;
+        int thickness = lying ? h : w;
+        float[] wear = new float[length * thickness];
+        Array.Fill(wear, 1f);
+        // Short strokes, such as the columns of an arrow head, stay whole or the shape is lost.
+        bool worn = length >= 12;
+        for (int patch = 0; worn && patch < 1 + (length * thickness / 45); patch++)
         {
-            for (int px = x; px < x + w; px++)
+            int start = r.RandiRange(0, length - 1);
+            int row = r.RandiRange(0, thickness - 1);
+            int reach = r.RandiRange(2, 6);
+            float left = r.Randf() < 0.3f ? 0.15f : 0.6f;
+            for (int along = start; along < Math.Min(length, start + reach); along++)
             {
-                if (r.Randf() > 0.1f)
+                for (int across = row; across < Math.Min(thickness, row + 2); across++)
                 {
-                    c.Set(px, py, r.Randf() < 0.2f ? color.Darkened(0.14f) : color);
+                    wear[(across * length) + along] = left;
                 }
+            }
+        }
+
+        for (int across = 0; across < thickness; across++)
+        {
+            for (int along = 0; along < length; along++)
+            {
+                float left = wear[(across * length) + along];
+                if (worn && (along == 0 || along == length - 1) && r.Randf() < 0.35f)
+                {
+                    continue;
+                }
+
+                c.Set(lying ? x + along : x + across, lying ? y + across : y + along, color.WithAlpha(left));
             }
         }
     }

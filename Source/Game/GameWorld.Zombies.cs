@@ -303,6 +303,13 @@ public partial class GameWorld
     {
         foreach (ZombieActor zombie in Zombies.Values.ToList())
         {
+            // Yards and floors are not swept by distance, so without this a raider let go in the base would stay for good.
+            if (zombie is { Withdrawn: true, Leaving: true, Alive: true, Pursuing: false } && !SeenByAnyone(zombie, null))
+            {
+                RemoveZombie(zombie);
+                continue;
+            }
+
             if (!City.Zones[zombie.Zone].IsStreetLike || zombie.Horde || zombie.Aggro || zombie.Elite || migrants.Contains(zombie.Id) || (zombie.State == ZombieState.Dormant && zombie.Kind is not (ZombieKind.Lurker or ZombieKind.Gnawer)) || zombie.State == ZombieState.Dead)
             {
                 continue;

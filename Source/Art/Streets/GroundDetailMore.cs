@@ -324,7 +324,7 @@ internal static class GroundDetailMore
                     for (int y = 0; y < 46; y++)
                     {
                         Color band = (y / 5) % 2 == 0 ? yellow : StreetPalette.Hex(0x22222a);
-                        Bar(c, r, 0, y, 14, 1, band.WithAlpha(0.85f));
+                        GroundDetail.Bar(c, r, 0, y, 14, 1, band.WithAlpha(0.85f));
                     }
 
                     c.Rect(0, 0, 14, 1, StreetPalette.Hex(0x6a6a74).WithAlpha(0.6f));
@@ -372,19 +372,5 @@ internal static class GroundDetailMore
     }
 
     private static void Rail(PixelCanvas c, RandomNumberGenerator r, int x, int y, int w, int h, Color color)
-        => Bar(c, r, x, y, w, h, color);
-
-    private static void Bar(PixelCanvas c, RandomNumberGenerator r, int x, int y, int w, int h, Color color)
-    {
-        for (int py = y; py < y + h; py++)
-        {
-            for (int px = x; px < x + w; px++)
-            {
-                if (r.Randf() > 0.1f)
-                {
-                    c.Set(px, py, r.Randf() < 0.2f ? color.Darkened(0.14f) : color);
-                }
-            }
-        }
-    }
+        => GroundDetail.Bar(c, r, x, y, w, h, color);
 }

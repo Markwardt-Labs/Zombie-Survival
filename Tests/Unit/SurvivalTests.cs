@@ -295,4 +295,14 @@ public class SurvivalTests(Node testScene) : TestClass(testScene)
         (food * 0.6f).ShouldBeGreaterThan(hours / SurvivalRules.FoodSeconds, $"food {food:0}");
         (water * 0.6f).ShouldBeGreaterThan(hours / SurvivalRules.WaterSeconds, $"water {water:0}");
     }
+
+    [Test]
+    public void TheTableServesOnlyWhatIsWanted()
+    {
+        TableRules.Wants(false, 100f, 100f).ShouldBe(0);
+        TableRules.Wants(false, 100f, 20f).ShouldBe(TableRules.Drink);
+        TableRules.Wants(false, 20f, 100f).ShouldBe(TableRules.Dish);
+        TableRules.Wants(true, 100f, 100f).ShouldBe(TableRules.Dish);
+        TableRules.Wants(true, 20f, 20f).ShouldBe(TableRules.Dish | TableRules.Drink);
+    }
 }

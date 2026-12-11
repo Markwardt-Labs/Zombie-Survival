@@ -9,6 +9,8 @@ public sealed partial class SkyView : Node2D
 
     private readonly SkyBirds birds;
 
+    private readonly SkyLandmarks landmarks;
+
     private readonly SkyHappeningView passing = new();
 
     private float daylightNow = 1f;
@@ -45,10 +47,17 @@ public sealed partial class SkyView : Node2D
         AddChild(brightMoon);
         Add(new SkyBand(width, ParallaxFactors.Clouds, layers => layers.Clouds));
         Add(new SkyBand(width, ParallaxFactors.Horizon, layers => layers.Horizon));
+
+        // The far shapes of the district stand over the middle rank and behind the nearest.
+        landmarks = new SkyLandmarks(width, district, ParallaxFactors.Skyline[1]);
         for (int i = 0; i < ParallaxFactors.Skyline.Length; i++)
         {
             int rank = i;
             Add(new SkyBand(width, ParallaxFactors.Skyline[i], layers => layers.Skyline[rank]));
+            if (i == 1)
+            {
+                AddChild(landmarks);
+            }
         }
 
         AddChild(rainbow);
@@ -75,6 +84,8 @@ public sealed partial class SkyView : Node2D
         {
             band.Show(skies[(int)a], skies[(int)b], t);
         }
+
+        landmarks.Tint(a, b, t);
 
         float daylight = (SkyDetail.BirdLight(a) * (1f - t)) + (SkyDetail.BirdLight(b) * t);
         float fair = Math.Clamp((((weather.R + weather.G + weather.B) / 3f) - 0.55f) / 0.35f, 0f, 1f);
@@ -183,6 +194,8 @@ public sealed partial class SkyView : Node2D
         {
             band.Follow(cameraX);
         }
+
+        landmarks.Follow(cameraX);
 
         birds.Follow(cameraX);
         passing.Follow(cameraX);

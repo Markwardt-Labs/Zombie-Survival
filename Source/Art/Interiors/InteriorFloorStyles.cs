@@ -175,6 +175,23 @@ internal static class InteriorFloorStyles
         return c;
     }
 
+    /// <summary>Returns how the floor of a room is laid, for the details drawn over its tiles.</summary>
+    internal static FloorSurface Surface(RoomType room, SurfaceLook look)
+        => TreatmentOf(room, look.Group, look.Floor) switch
+        {
+            Treatment.Boards => new(FloorGrain.Planks, 8),
+            Treatment.WideBoards => new(FloorGrain.Planks, 16),
+            Treatment.NarrowBoards => new(FloorGrain.Planks, 4),
+            Treatment.Parquet or Treatment.BasketWeave => new(FloorGrain.Blocks, 8),
+            Treatment.Carpet or Treatment.BorderCarpet or Treatment.PlaidCarpet => new(FloorGrain.Carpet, 32),
+            Treatment.Linoleum => new(FloorGrain.Sheet, 32),
+            Treatment.Checker => new(FloorGrain.Tiles, 8),
+            Treatment.BigChecker or Treatment.Tile or Treatment.Slabs or Treatment.Marble => new(FloorGrain.Tiles, 16),
+            Treatment.Mosaic => new(FloorGrain.Tiles, 4),
+            Treatment.Concrete or Treatment.Painted => new(FloorGrain.Stone, 32),
+            _ => new(FloorGrain.Pattern, 32),
+        };
+
     /// <summary>Returns the treatment of a variant, for tests and the gallery.</summary>
     internal static string Describe(RoomType room, SurfaceGroup group, int variant)
     {
@@ -262,31 +279,24 @@ internal static class InteriorFloorStyles
 
     private static void Boards(PixelCanvas c, RandomNumberGenerator r, Color baseColor, int height)
     {
+        // Only the rows: where one board ends and what tone it has is laid for each room over the tile, so no joint repeats.
         for (int row = 0; row < 32 / height; row++)
         {
             int y = row * height;
-            int shift = r.RandiRange(0, 31);
-            Color tone = baseColor.Shadowed(r.RandfRange(-0.05f, 0.1f));
+            Color tone = baseColor.Shadowed(r.RandfRange(-0.02f, 0.05f));
             for (int x = 0; x < 32; x++)
             {
-                int seg = x < (32 - shift) % 32 ? 0 : 1;
-                Color plank = seg == 0 ? tone : tone.Shadowed(0.06f).Highlighted(0.02f);
                 for (int py = 0; py < height; py++)
                 {
-                    c.Put(x, y + py, plank);
+                    c.Put(x, y + py, tone);
                 }
 
-                c.Put(x, y, plank.Highlighted(0.14f));
-                c.Put(x, y + height - 1, plank.Shadowed(0.35f));
-                if (((x * 7) + (row * 5) + (seg * 3)) % 11 == 0 && height > 4)
+                c.Put(x, y, tone.Highlighted(0.14f));
+                c.Put(x, y + height - 1, tone.Shadowed(0.35f));
+                if (((x * 7) + (row * 5)) % 11 == 0 && height > 4)
                 {
-                    c.Put(x, y + r.RandiRange(2, height - 3), plank.Shadowed(0.1f));
+                    c.Put(x, y + r.RandiRange(2, height - 3), tone.Shadowed(0.1f));
                 }
-            }
-
-            for (int py = 0; py < height; py++)
-            {
-                Put(c, 32 - shift, y + py, baseColor.Shadowed(0.4f));
             }
 
             for (int g = 0; g < height; g++)

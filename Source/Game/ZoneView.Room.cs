@@ -11,6 +11,7 @@ public sealed partial class ZoneView
         PlanRoomLights();
         IReadOnlyDictionary<int, Vector2> hung = WallDecorRules.Offsets(Zone);
         PlanRoomDressing(hung);
+        PlanRoomSurfaces(hung);
         foreach (PlacedProp prop in Zone.Props)
         {
             int look = RoomLooks.Of(Zone, prop);
@@ -231,6 +232,8 @@ public sealed partial class ZoneView
 
             layer.DrawTextureRect(ArtLibrary.Floor(section.Type, surfaces[i]), new Rect2(section.X0, section.Y0, section.Width, section.Y1 - section.Y0 + (front ? 4f : 0f)), true);
         }
+
+        PaintRoomSurfaces(layer);
 
         // Depth: the ceiling darkens the top of the back wall, the wall shades the floor along its foot and the floor darkens toward the viewer.
         Fade(layer, 0, 0, width, 26, 0.42f, 0f);

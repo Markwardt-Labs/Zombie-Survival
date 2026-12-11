@@ -607,13 +607,14 @@ public partial class GameWorld
 
     private void EatMeal()
     {
-        if (Local.Health >= MaxHealthNow && Survival.Food >= 90f && Survival.Water >= 90f)
+        int wants = TableRules.Wants(Local.Health < MaxHealthNow, Survival.Food, Survival.Water);
+        if (wants == 0)
         {
             return;
         }
 
         PlayOwn("ladlestir", 0.6f);
-        SendManorAction("eat", string.Empty, Survival.Water < 90f ? 1 : 0);
+        SendManorAction("eat", string.Empty, wants);
     }
 
     /// <summary>Moves items from the local bag into the manor stash.</summary>
@@ -693,7 +694,7 @@ public partial class GameWorld
                 BroadcastManor();
                 break;
             case "eat":
-                HostTableMeal(peer, count > 0);
+                HostTableMeal(peer, count);
                 break;
             case "rest":
                 SaveGame();
@@ -701,11 +702,11 @@ public partial class GameWorld
         }
     }
 
-    // Takes one dish, and a drink when the eater wants one, out of storage and gives them what is on the table.
-    private void HostTableMeal(int peer, bool thirsty)
+    // Takes out of storage only what the eater wants, a dish, a drink or both, and gives them what is on the table.
+    private void HostTableMeal(int peer, int wants)
     {
-        string? food = tableFood.FirstOrDefault(id => Manor.Take(id, 1) > 0);
-        string? drink = thirsty ? tableDrink.FirstOrDefault(id => Manor.Take(id, 1) > 0) : null;
+        string? food = (wants & TableRules.Dish) != 0 ? tableFood.FirstOrDefault(id => Manor.Take(id, 1) > 0) : null;
+        string? drink = (wants & TableRules.Drink) != 0 ? tableDrink.FirstOrDefault(id => Manor.Take(id, 1) > 0) : null;
         if (food != null)
         {
             SendGrantHeal(peer, 45f);

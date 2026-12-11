@@ -214,6 +214,30 @@ internal static class InteriorWallStyles
         return c;
     }
 
+    /// <summary>Returns what the back wall of a room is faced with, for the details drawn over its tiles.</summary>
+    internal static WallSurface Surface(RoomType room, SurfaceLook look)
+    {
+        static WallSurface One(WallGrain grain, int unit = 8)
+            => new(grain, grain, 6, unit);
+
+        return TreatmentOf(room, look.Group, look.Wall) switch
+        {
+            Treatment.Stripes or Treatment.Dots or Treatment.Diamond or Treatment.Floral or Treatment.Damask or Treatment.Faded or Treatment.Plaid or Treatment.Trellis or Treatment.Zigzag or Treatment.Scallop or Treatment.Frieze or Treatment.TileBorder => One(WallGrain.Paper),
+            Treatment.Plaster or Treatment.Stucco or Treatment.Concrete => One(WallGrain.Plaster),
+            Treatment.WoodPanel or Treatment.RaisedPanel => One(WallGrain.Panel, 16),
+            Treatment.Planks or Treatment.Beadboard => One(WallGrain.Panel, 4),
+            Treatment.Wainscot => new(WallGrain.Paper, WallGrain.Panel, 56, 16),
+            Treatment.ChairRail => new(WallGrain.Paper, WallGrain.Plaster, 56, 8),
+            Treatment.TileFull => One(WallGrain.Tile, look.Wall % 2 == 0 ? 8 : 4),
+            Treatment.TileHalf => new(WallGrain.Plaster, WallGrain.Rough, 46, 8),
+            Treatment.Brick or Treatment.PaintedBrick => One(WallGrain.Brick),
+            Treatment.BrickBoard => new(WallGrain.Brick, WallGrain.Panel, 54, 4),
+            Treatment.Block => One(WallGrain.Block),
+            Treatment.Corrugated or Treatment.Plates => One(WallGrain.Metal),
+            _ => One(WallGrain.Rough),
+        };
+    }
+
     /// <summary>Returns the treatment of a variant, for tests and the gallery.</summary>
     internal static string Describe(RoomType room, SurfaceGroup group, int variant)
     {

@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Painters for the perimeter fence segments and the gates in their different states.</summary>
-internal static class ManorFences
+internal static partial class ManorFences
 {
     private static readonly int fenceHeight = 52;
 

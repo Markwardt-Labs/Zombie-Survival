@@ -114,7 +114,16 @@ public static class MechanicVisuals
         QuietNumberEntries(list);
         SurvivalEntries(list);
         WaterEntries(list);
+        DepartureEntries(list);
         return list;
+    }
+
+    // Stays and fights that end in front of the player.
+    private static void DepartureEntries(List<MechanicVisual> list)
+    {
+        list.Add(Vis(VisualArea.Social, "social.visit.leaving", "A visit that ends while watched", "The trader or a stranger whose time is up shoulders their things and walks off along the street; the trader's bare stall stands until nobody is looking, on every machine", 'A', "LeavingFigure,DepartureRules"));
+        list.Add(Vis(VisualArea.Base, "base.raid.withdraw", "Raiders left when a raid ends", "Dead still standing when a raid, a lost last stand or the final victory ends are not taken from view: they turn and shamble off, and only the unseen ones are gone at once", 'C', "ZombieActor"));
+        list.Add(Vis(VisualArea.Base, "base.outpost.repel", "An outpost keeper driving scouts off", "The keeper turns to the scouts with flashes and tracers from the rifle, and the scouts fall and lie by the door", 'A', "DefenderEffect,MarkerGround"));
     }
 
     // Drinking from the city: the pieces that hold water, how they empty and which of it is foul.
@@ -813,6 +822,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "variety.walls.trees", "Walls, trees and bins vary", "Graffiti walls carry eight different tags, billboards are torn, boarded or pasted over, murals show different scenes, trees stand bare or turned and bins and dumpsters come in six colors", 'A', "StreetTags,StreetArt,StreetStructures,StreetEighthNature,StreetFurniture"));
         list.Add(Vis(a, "variety.wall.decor", "Eight of each wall decoration", "Room pictures, posters, calendars and clocks each come in eight designs, so neighbouring rooms rarely repeat", 'A', "WallVariety,InteriorArt,ArtLibrary"));
         list.Add(Vis(a, "world.vending", "Broken vending machines", "A machine of a room or sidewalk is levered open with a crash of glass: its window stands knocked in with jagged teeth, bare coils, a caught packet and a fallen can, the bin flap hangs loose and cans, a packet and shards lie at its foot, on every machine; double machines of the sidewalk stand sold out or already broken into", 'A', "VendingRules,VendingArt,ContainerStateArt,LitterArt,ZoneView"));
+        list.Add(Vis(a, "world.trashcans", "Trash cans tipped out", "A street trash can that is not burning can be tipped out once: it keels over, lands with a clatter and dust, and stays lying on its side with its lid rolled off, a sack slumped from its mouth and paper, a tin, a peel and a bottle spilled on the paving, for everyone and in the save", 'A', "TrashCanRules,TrashCanArt,ZoneView"));
     }
 
     // Round seventeen, people and stories: new vignettes and cues, the wares of places, what is asked and brought, and the contact radio.

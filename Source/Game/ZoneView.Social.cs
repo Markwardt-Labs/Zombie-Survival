@@ -107,6 +107,9 @@ public sealed partial class ZoneView
         campNodes.Add(holder);
     }
 
+    /// <summary>How far above the foot of a camp fire the foot of its flame stands: on the crossed sticks.</summary>
+    public static readonly float CampFlameBase = -6f;
+
     private void AddCampFire(Vector2 foot, bool lit, int seed)
     {
         Texture2D texture = SocialArt.Texture(SocialArt.Fire(false));
@@ -114,7 +117,7 @@ public sealed partial class ZoneView
         holder.AddChild(new Sprite2D { Texture = texture, Centered = false, Position = new Vector2(-(texture.GetWidth() / 2f), -texture.GetHeight() + 3f) });
         if (lit)
         {
-            FireLight fire = new(150f, 0.9f, false, seed) { Position = new Vector2(0f, 0f) };
+            FireLight fire = new(150f, 0.9f, false, seed) { Position = new Vector2(0f, CampFlameBase + (FireLight.FlameRise * 0.9f)) };
             fire.SetMeta("camp", true);
             fires.Add(fire);
             holder.AddChild(fire);

@@ -43,12 +43,12 @@ public partial class GameWorld
         return new WaterState(capacity, WaterRules.Left(capacity, drawn), WaterRules.Foul(spot.Kind, spot.PropId, spot.Seed, spot.Look, SafeWater), drawn > 0);
     }
 
-    /// <summary>Returns whether the drinking fountain under a jet no longer plays: dry, or running brown, which the clear jet would belie.</summary>
+    /// <summary>Returns whether the fountain under a jet no longer plays: dry, or running brown or green, which the clear jet would belie.</summary>
     public bool FountainStopped(int zoneId, Vector2 jet)
     {
         foreach (WaterSpot spot in WaterIn(zoneId))
         {
-            if (spot.Kind == WaterSourceKind.Fountain && Math.Abs(spot.Foot.X - jet.X) <= spot.Width / 2f && jet.Y <= spot.Foot.Y && jet.Y >= spot.Foot.Y - spot.Height - 8f)
+            if (spot.Kind is WaterSourceKind.Fountain or WaterSourceKind.Pool && Math.Abs(spot.Foot.X - jet.X) <= spot.Width / 2f && jet.Y <= spot.Foot.Y && jet.Y >= spot.Foot.Y - spot.Height - 8f)
             {
                 WaterState state = WaterStateOf(spot);
                 return state.Dry || state.Foul;

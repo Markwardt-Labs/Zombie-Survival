@@ -16,7 +16,7 @@ public sealed partial class RoomLamp : Node2D
 
     private readonly float energy;
 
-    public RoomLamp(RoomLightKind kind, int seed, bool medical = false)
+    public RoomLamp(RoomLightKind kind, int seed, bool medical = false, float reach = 1f)
     {
         Kind = kind;
         this.seed = seed;
@@ -33,7 +33,7 @@ public sealed partial class RoomLamp : Node2D
         };
         energy = strength;
         light.Texture = LightTextures.Radial;
-        light.TextureScale = radius / 64f;
+        light.TextureScale = radius * reach / 64f;
         light.Color = color;
         light.Energy = 0f;
         AddChild(light);

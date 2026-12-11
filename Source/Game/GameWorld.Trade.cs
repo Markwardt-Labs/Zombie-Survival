@@ -126,6 +126,12 @@ public partial class GameWorld
         int wanted = trader != null && trader.Zone == Local.Zone ? trader.Id : -1;
         if (traderActor != null && traderActor.Visit.Id != wanted)
         {
+            // A visit that ended in front of the player: the trader walks off from a bare stall.
+            if (traderActor.Visit.Zone == Local.Zone && !traderActor.Dead)
+            {
+                Depart(traderActor.Visit.Zone, traderActor.Visit.Look, traderActor.FigureSpot, traderActor.BareStall(traderActor.FigureSpot));
+            }
+
             traderActor.GetParent()?.RemoveChild(traderActor);
             traderActor.QueueFree();
             traderActor = null;

@@ -15,6 +15,9 @@ public sealed class WelcomeData
     /// <summary>Gets the drinks drawn from each water source.</summary>
     public Dictionary<string, int> WaterDrawn { get; init; } = [];
 
+    /// <summary>Gets the trash cans tipped out.</summary>
+    public List<string> TippedCans { get; init; } = [];
+
     public Dictionary<int, DoorSave> Doors { get; init; } = [];
 
     public List<string[]> Roster { get; init; } = [];

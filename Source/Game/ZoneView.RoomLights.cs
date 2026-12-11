@@ -2,6 +2,8 @@ namespace Markwardt.ZombieSurvival;
 
 public sealed partial class ZoneView
 {
+    private static readonly float manorReach = 1.9f;
+
     private readonly List<RoomLamp> roomLamps = [];
 
     private IReadOnlyList<RoomFixture> roomFixtures = [];
@@ -168,7 +170,9 @@ public sealed partial class ZoneView
 
     private RoomLamp NewRoomLamp(RoomFixture fixture)
     {
-        RoomLamp lamp = new(fixture.Kind, fixture.Seed, Zone.Sections[fixture.Section].Type == RoomType.Medical);
+        RoomType type = Zone.Sections[fixture.Section].Type;
+        // Whoever keeps the manor turns the wicks right up: its halls are far wider and taller than any other room.
+        RoomLamp lamp = new(fixture.Kind, fixture.Seed, type == RoomType.Medical, type == RoomType.Manor ? manorReach : 1f);
         roomLamps.Add(lamp);
         return lamp;
     }

@@ -87,6 +87,9 @@ public sealed record SaveData
     /// <summary>Gets the drinks drawn from each water source, keyed by zone and prop index; null in a save from before they could be drunk from.</summary>
     public Dictionary<string, int>? WaterDrawn { get; init; }
 
+    /// <summary>Gets the trash cans tipped out, keyed by zone and prop index; null while none were, and in older saves.</summary>
+    public List<string>? TippedCans { get; init; }
+
     /// <summary>Gets the planter boxes and their crops.</summary>
     public GardenData Garden { get; init; } = new();
 

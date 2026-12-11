@@ -63,8 +63,8 @@ public sealed partial class AmbientLife
     {
         foreach (LoopNode node in loopNodes.Values)
         {
-            // The jet of a drinking fountain stops with its water.
-            node.Silenced = node.Loop is { Kind: AmbientLoopKind.FountainSplash, Variant: 1 } && world.FountainStopped(zone.Id, node.Loop.Position);
+            // The jet of a fountain stops with its water.
+            node.Silenced = node.Loop.Kind == AmbientLoopKind.FountainSplash && world.FountainStopped(zone.Id, node.Loop.Position);
             node.Step(WeatherRules.WindMoves(node.Loop.Kind) ? windTime : time, cameraX, counter, night, dt, world.ActiveEvent);
             if (node.TakeCall() is { } call)
             {

@@ -253,6 +253,7 @@ public partial class GameWorld
         Offer(NatureInteraction(zone, position), InteractionImportance.Nature);
         Offer(zone.IsRoom ? null : WaterInteraction(zone, position), InteractionImportance.Nature);
         Offer(CatchBoardInteraction(zone, position), InteractionImportance.Nature);
+        Offer(TrashCanInteraction(zone, position), InteractionImportance.StreetSearch);
         Offer(StreetSearchInteraction(zone, position), InteractionImportance.StreetSearch);
         Offer(ShelterInteraction(zone), InteractionImportance.Shelter);
         Offer(RubbleInteraction(zone, position), InteractionImportance.Rubble);

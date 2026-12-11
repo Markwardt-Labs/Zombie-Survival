@@ -82,7 +82,7 @@ internal static class StreetFurniture
     public static void TrashCan(PixelCanvas c, RandomNumberGenerator random, int seed)
     {
         int gy = c.Height - 2;
-        StreetRamp metal = StreetRamp.Hex(canPaints[Math.Abs(seed) % canPaints.Length]);
+        StreetRamp metal = CanPaint(seed);
         bool tipped = seed % 3 == 0;
         for (int y = 7; y <= gy; y++)
         {
@@ -121,6 +121,10 @@ internal static class StreetFurniture
         StreetPaint.Blotch(c, 10, gy - 2, 3, 1, StreetPalette.Rust.Dark, random, 0.9f);
         c.Outline(StreetPalette.Outline);
     }
+
+    /// <summary>Returns the paint of a trash can of a look, standing or knocked over.</summary>
+    public static StreetRamp CanPaint(int look)
+        => StreetRamp.Hex(canPaints[Math.Abs(look) % canPaints.Length]);
 
     public static void Dumpster(PixelCanvas c, RandomNumberGenerator random, int seed)
     {

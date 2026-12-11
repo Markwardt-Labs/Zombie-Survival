@@ -17,7 +17,7 @@ public interface IOccluderShape
 public static class OcclusionRules
 {
     /// <summary>The opacity of a prop that hides something.</summary>
-    public static readonly float FadedAlpha = 0.34f;
+    public static readonly float FadedAlpha = 0.46f;
 
     /// <summary>The share of a figure that has to be covered before the cover fades.</summary>
     public static readonly float FigureShare = 0.4f;

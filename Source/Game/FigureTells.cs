@@ -67,6 +67,9 @@ public sealed partial class FigureTells : Node2D
     /// <summary>Gets or sets the height of the figure's body, so the head and hands are found.</summary>
     public float Height { get; set; } = 36f;
 
+    /// <summary>Gets or sets whether the figure sits on a ride, so nothing is drawn on the ground at its feet, which would lie across the vehicle.</summary>
+    public bool Riding { get; set; }
+
     /// <summary>Gets or sets the side the figure faces: 1 for right, -1 for left.</summary>
     public float Facing { get; set; } = 1f;
 
@@ -630,7 +633,7 @@ public sealed partial class FigureTells : Node2D
         }
 
         // Water runs off soaked clothes into a small puddle around the feet.
-        if (tells.HasFlag(FigureTell.Wet))
+        if (tells.HasFlag(FigureTell.Wet) && !Riding)
         {
             DrawEllipse(new Vector2(0f, 1f), 13f, 4f, new Color(0.45f, 0.62f, 0.82f, 0.45f), true);
             DrawEllipse(new Vector2(0f, 1f), 13f, 4f, new Color(0.78f, 0.9f, 1f, 0.55f));
@@ -667,7 +670,7 @@ public sealed partial class FigureTells : Node2D
             UmbrellaArt.Draw(this, h, flip, clock, 0);
         }
 
-        if (tells.HasFlag(FigureTell.Shadowed))
+        if (tells.HasFlag(FigureTell.Shadowed) && !Riding)
         {
             DrawEllipse(new Vector2(0f, 1f), 14f, 5f, new Color(0f, 0f, 0.04f, 0.28f), true);
             DrawEllipse(new Vector2(0f, 1f), 18f, 6.5f, new Color(0f, 0f, 0.04f, 0.14f), true);
@@ -688,7 +691,7 @@ public sealed partial class FigureTells : Node2D
             }
         }
 
-        if (tells.HasFlag(FigureTell.Wading))
+        if (tells.HasFlag(FigureTell.Wading) && !Riding)
         {
             float half = MathF.Max(6f, MathF.Round(Height * 0.18f));
             WaterlineArt.Draw(this, -half, half);

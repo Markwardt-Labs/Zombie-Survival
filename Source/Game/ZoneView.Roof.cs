@@ -35,7 +35,9 @@ public sealed partial class ZoneView
             }
             else
             {
-                RegisterContainer(i, AddShadowed(texture, prop.Position, def.FootWidth, prop.Flip), $"{prop.Id}:{seed % StreetArt.Variants(prop.Id)}");
+                Sprite2D standing = AddShadowed(texture, prop.Position, def.FootWidth, prop.Flip);
+                RegisterContainer(i, standing, $"{prop.Id}:{seed % StreetArt.Variants(prop.Id)}");
+                RegisterCan(i, prop, standing, seed % StreetArt.Variants(prop.Id));
                 AddPropFire(Entities, prop);
             }
         }

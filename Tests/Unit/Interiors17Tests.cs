@@ -188,5 +188,11 @@ public class Interiors17Tests(Node testScene) : TestClass(testScene)
         List<ZoneInfo> floors = [.. city.Buildings[city.Manor.BuildingId].Rooms.Select(r => city.Zones[r])];
         floors.ShouldAllBe(f => RoomLights.Plan(f, f.District, false, 0).Count == 0);
         floors.ShouldAllBe(f => RoomLights.Plan(f, f.District, true, 0).Count > 0);
+        // No wide stretch of a lived in hall is left to the dark.
+        foreach (ZoneInfo floor in floors)
+        {
+            List<float> lit = [.. RoomLights.Plan(floor, floor.District, true, 0).Select(l => l.X).Order()];
+            lit.Count.ShouldBeGreaterThanOrEqualTo(3);
+        }
     }
 }

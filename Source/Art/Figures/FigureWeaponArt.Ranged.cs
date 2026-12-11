@@ -40,7 +40,8 @@ internal static partial class FigureWeaponArt
     public static Vector2 Muzzle(FigureWeapon weapon, WeaponLook? look)
     {
         (float _, float tip) = Extent(weapon, look);
-        return new Vector2(13f + tip, 27f);
+        // The two numbers are the grip of the aiming pose in front of and above the feet.
+        return new Vector2(9f + tip, 31f);
     }
 
     private static void DrawRanged(FigureBuffer b, FigureWeapon weapon, Frame f, WeaponLook? look)

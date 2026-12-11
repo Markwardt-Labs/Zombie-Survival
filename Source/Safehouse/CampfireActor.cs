@@ -3,6 +3,9 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>The picture of a burning campfire: the pit with its log seats and a flickering fire that lights the street. As the wood runs out the flame sinks, the logs char and at last only embers glow.</summary>
 public sealed partial class CampfireActor : Node2D
 {
+    /// <summary>How far above the fire's place the foot of the flame stands: in among the logs of the pit.</summary>
+    public static readonly float FlameBase = -8f;
+
     private readonly GameWorld world;
 
     private readonly FireLight fire = new(CampfireRules.LightRadius, 1f, false, 7, 1.15f);
@@ -29,7 +32,7 @@ public sealed partial class CampfireActor : Node2D
         Name = $"Campfire{campfire.Id}";
         Position = campfire.Position;
         AddChild(pit);
-        fire.Position = new Vector2(0f, 8f);
+        fire.Position = new Vector2(0f, FlameBase + FireLight.FlameRise);
         AddChild(fire);
         AddChild(food);
         vapor = new VaporNode(this) { LightMask = 2 };

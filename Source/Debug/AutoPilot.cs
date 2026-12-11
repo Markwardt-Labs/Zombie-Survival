@@ -550,6 +550,9 @@ public sealed partial class AutoPilot : Node
             case "trade":
                 await Trade(world);
                 break;
+            case "departures":
+                await Departures(world);
+                break;
             case "talk":
                 await Talk(world);
                 break;
@@ -615,6 +618,9 @@ public sealed partial class AutoPilot : Node
                 break;
             case "vending":
                 await Vending(world);
+                break;
+            case "trashcans":
+                await TrashCans(world);
                 break;
             case "weatherwalk":
                 await WeatherWalk(world);

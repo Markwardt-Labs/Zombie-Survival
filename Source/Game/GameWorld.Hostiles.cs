@@ -501,10 +501,11 @@ public partial class GameWorld
         float chance = Survivors.IsManned(band.Outpost) ? HostilePlan.HoldChance(Survivors.OutpostWatch(band.Outpost), barricade, scouts) : 0f;
         if (spawnRandom.Chance(chance))
         {
-            foreach (HostileActor scout in LivingMembers(band).ToList())
+            List<HostileActor> beaten = LivingMembers(band).ToList();
+            KeeperVolley(band.Outpost, beaten);
+            foreach (HostileActor scout in beaten)
             {
                 BroadcastSound("die", scout.Zone, scout.Position);
-                RemoveHostile(scout);
             }
 
             BroadcastCue("repelled", 0.6f);

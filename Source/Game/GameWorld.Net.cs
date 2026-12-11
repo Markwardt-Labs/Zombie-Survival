@@ -365,6 +365,7 @@ public partial class GameWorld
             Manor = Manor.Serialize(),
             Searched = searchedSet.ToList(),
             WaterDrawn = waterDrawn.ToDictionary(),
+            TippedCans = tippedCans.ToList(),
             Doors = doors.ToDictionary(d => d.Key, d => d.Value.ToSave()),
             Roster = roster,
             Player = saved,
@@ -466,6 +467,7 @@ public partial class GameWorld
         LoadProgressSync(welcome.Progress);
         LoadDressing(welcome.Dressing);
         LoadWater(welcome.WaterDrawn);
+        LoadTippedCans(welcome.TippedCans);
         foreach (string key in welcome.Searched)
         {
             searchedSet.Add(key);

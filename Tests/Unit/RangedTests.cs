@@ -252,4 +252,27 @@ public class RangedTests(Node testScene) : TestClass(testScene)
             ShotLook.Muzzle(style).X.ShouldBeGreaterThan(8f);
         }
     }
+
+    [Test]
+    public void TheFlashOfAShotBurnsAtTheEndOfTheBarrel()
+    {
+        foreach (string id in new[] { "pistol", "shotgun", "sawedoff", "huntingrifle", "crossbow", "nailgun" })
+        {
+            WeaponStyle style = ItemCatalog.Get(id).Style;
+            FigureFrames frames = ArtLibrary.Survivor(new SurvivorLook(), style, WeaponLooks.Of(id)?.Code ?? 0);
+            Vector2 muzzle = ShotLook.Muzzle(style, id);
+            Image aim = frames.Attack[2].GetImage();
+            Vector2 at = frames.Feet + new Vector2(muzzle.X, -muzzle.Y);
+            bool barrel = false;
+            for (int y = (int)at.Y - 3; y <= (int)at.Y + 3; y++)
+            {
+                for (int x = (int)at.X - 3; x <= (int)at.X + 1; x++)
+                {
+                    barrel |= x >= 0 && y >= 0 && x < aim.GetWidth() && y < aim.GetHeight() && aim.GetPixel(x, y).A > 0.5f;
+                }
+            }
+
+            barrel.ShouldBeTrue($"{id}: the muzzle {muzzle} is clear of the weapon");
+        }
+    }
 }

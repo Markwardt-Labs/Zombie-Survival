@@ -57,6 +57,15 @@ public sealed partial class TraderActor : Node2D, IPostedFigure
     /// <inheritdoc />
     public Vector2 FigureSpot => Position + link.Offset;
 
+    /// <summary>Returns the stall and counter as they stand once the trader has gone, placed about the spot the trader leaves from.</summary>
+    public Node2D[] BareStall(Vector2 from)
+    {
+        Sprite2D stall = new() { Texture = TraderArt.Stall(), Centered = false, Position = Position - from + new Vector2(-TraderArt.StallWidth / 2f, -TraderArt.StallHeight - 3f) };
+        stall.SelfModulate = SocialVisualRules.StallTint(Visit.District);
+        Sprite2D counter = new() { Texture = TraderArt.Counter(), Centered = false, Position = Position - from + new Vector2(-TraderArt.CounterWidth / 2f, 3f - TraderArt.CounterHeight) };
+        return [stall, counter];
+    }
+
     public override void _Process(double delta)
     {
         float dt = (float)delta;

@@ -276,14 +276,7 @@ public partial class GameWorld
     private void EndRaid()
     {
         int remaining = raiders.Count;
-        foreach (int id in raiders.ToList())
-        {
-            if (Zombies.TryGetValue(id, out ZombieActor? zombie))
-            {
-                RemoveZombie(zombie);
-            }
-        }
-
+        Withdraw(raiders.Select(id => Zombies.GetValueOrDefault(id)).OfType<ZombieActor>());
         raiders.Clear();
         raidWaves.Clear();
         int total = raidSize;

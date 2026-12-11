@@ -60,6 +60,8 @@ public sealed partial class ZoneView
                 AddWaterline(propSprite, prop.Flip);
             }
 
+            RegisterCan(propIndex, prop, propSprite, prop.Seed % StreetArt.Variants(prop.Id), chunk);
+
             if (prop.Id == "fire_barrel")
             {
                 AddBarrelFire(chunk, items, prop);

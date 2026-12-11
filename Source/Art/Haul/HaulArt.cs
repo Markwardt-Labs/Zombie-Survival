@@ -52,9 +52,9 @@ public static class HaulArt
         }
 
         // The handles run back to the hands.
-        c.Line(rear + 3, ground - 15, rear - 8, ground - 20, wood.Dark, 2);
-        c.Line(rear + 3, ground - 16, rear - 8, ground - 21, wood.Light);
-        c.Rect(rear - 11, ground - 22, 4, 3, wood.Deep);
+        c.Line(rear + 3, ground - 15, rear - 8, ground - 22, wood.Dark, 2);
+        c.Line(rear + 3, ground - 16, rear - 8, ground - 23, wood.Light);
+        c.Rect(rear - 11, ground - 24, 4, 3, wood.Deep);
 
         // The bed: a floor, a front board and slatted sides.
         c.Rect(rear, ground - 15, front - rear, 3, wood.Mid);

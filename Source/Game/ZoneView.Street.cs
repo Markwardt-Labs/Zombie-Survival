@@ -237,6 +237,7 @@ public sealed partial class ZoneView
         }
 
         UnregisterContainers(chunk.Containers);
+        UnregisterCans(chunk.Cans);
 
         foreach (HomeFront front in chunk.Homes)
         {
@@ -359,6 +360,7 @@ public sealed partial class ZoneView
 
             RegisterStreetContainer(propIndex, prop, propSprite, chunk);
             AddWater(propIndex, propSprite);
+            RegisterCan(propIndex, prop, propSprite, StreetLivery.Look(prop.Id, StreetLooks.Seed(Zone.StreetProps, propIndex), Zone.District), chunk);
             if (SocialVisualRules.CueOf(prop.Id) == HideCue.Vehicle)
             {
                 chunk.Vehicles.Add((propSprite, prop));
@@ -373,7 +375,7 @@ public sealed partial class ZoneView
                 chunk.Swayers.Add((swayer, prop.Id, prop.Seed));
             }
 
-            if (prop.Id == "trash_can" && SeededRandom.From(prop.Seed, 77).Chance(0.4f))
+            if (prop.Id == TrashCanRules.PropId && TrashCanRules.Burns(prop.Seed))
             {
                 chunk.Fires.Add(AddFire(items, prop.Position, 100f, 1f, false, prop.Seed));
             }
@@ -549,6 +551,8 @@ public sealed partial class ZoneView
         public List<HomeFront> Homes { get; } = [];
 
         public List<int> Containers { get; } = [];
+
+        public List<int> Cans { get; } = [];
 
         public List<(Sprite2D Sprite, StreetProp Prop)> Vehicles { get; } = [];
 

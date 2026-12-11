@@ -130,8 +130,8 @@ public sealed partial class FuelSpillNode : Node2D
             float radius = spill.Radius;
             float depth = radius * StreetHazardRules.SpillSquash;
             float damp = FireLight.RainShrink(FireLight.Damp);
-            Oval(Vector2.Zero, radius * 1.1f, depth * 1.1f, new Color(1f, 0.45f, 0.08f, 0.14f * fade));
-            Oval(Vector2.Zero, radius * 0.8f, depth * 0.8f, new Color(1f, 0.5f, 0.1f, 0.16f * fade));
+            FlamePaint.Oval(this, Vector2.Zero, radius * 1.1f, depth * 1.1f, new Color(1f, 0.45f, 0.08f, 0.14f * fade));
+            FlamePaint.Oval(this, Vector2.Zero, radius * 0.8f, depth * 0.8f, new Color(1f, 0.5f, 0.1f, 0.16f * fade));
 
             // Smoke first, so the flames stand in front of it.
             for (int i = 0; i < 12; i++)
@@ -153,7 +153,7 @@ public sealed partial class FuelSpillNode : Node2D
                 float flicker = 0.7f + (0.3f * MathF.Sin((burn * (9f + (i % 5))) + (i * 2.1f)));
                 float height = (9f + (FigureMath.Hash(spill.Seed, i, 24) * 17f)) * (1.15f - (reach * 0.4f)) * flicker * fade * damp * Math.Min(1f, 0.3f + (burn * 2f));
                 int width = 4 + (int)(FigureMath.Hash(spill.Seed, i, 25) * 4f);
-                Tongue(x, y, height, width, burn + i);
+                FlamePaint.Tongue(this, x, y, height, width, burn + i);
             }
 
             // The first catch is a ball of fire that is gone in half a second.
@@ -162,9 +162,9 @@ public sealed partial class FuelSpillNode : Node2D
                 float t = burn / 0.5f;
                 float size = radius * (0.4f + (t * 0.7f));
                 Vector2 heart = new(0f, -size * 0.6f);
-                Oval(heart, size, size * 0.75f, new Color(0.9f, 0.3f, 0.06f, 0.7f * (1f - t)));
-                Oval(heart + new Vector2(-size * 0.2f, -size * 0.1f), size * 0.7f, size * 0.55f, new Color(1f, 0.6f, 0.1f, 0.85f * (1f - t)));
-                Oval(heart + new Vector2(size * 0.1f, size * 0.05f), size * 0.4f, size * 0.3f, new Color(1f, 0.93f, 0.6f, 0.95f * (1f - t)));
+                FlamePaint.Oval(this, heart, size, size * 0.75f, new Color(0.9f, 0.3f, 0.06f, 0.7f * (1f - t)));
+                FlamePaint.Oval(this, heart + new Vector2(-size * 0.2f, -size * 0.1f), size * 0.7f, size * 0.55f, new Color(1f, 0.6f, 0.1f, 0.85f * (1f - t)));
+                FlamePaint.Oval(this, heart + new Vector2(size * 0.1f, size * 0.05f), size * 0.4f, size * 0.3f, new Color(1f, 0.93f, 0.6f, 0.95f * (1f - t)));
             }
 
             // Embers.
@@ -173,38 +173,6 @@ public sealed partial class FuelSpillNode : Node2D
                 float rise = ((burn * (0.7f + (i * 0.05f))) + FigureMath.Hash(spill.Seed, i, 26)) % 1f;
                 float x = ((FigureMath.Hash(spill.Seed, i, 27) - 0.5f) * radius * 1.7f) + (MathF.Sin((burn * 3f) + i) * 4f);
                 DrawRect(new Rect2((int)x, (int)(-8f - (rise * 40f)), 1, 2), new Color(1f, 0.78f, 0.3f, (1f - rise) * fade));
-            }
-        }
-
-        // A filled oval of whole pixel rows.
-        private void Oval(Vector2 center, float halfWidth, float halfHeight, Color color)
-        {
-            for (int y = (int)-halfHeight; y < halfHeight; y += 2)
-            {
-                float across = halfWidth * MathF.Sqrt(Math.Max(0f, 1f - ((y + 1f) * (y + 1f) / (halfHeight * halfHeight))));
-                DrawRect(new Rect2((int)(center.X - across), (int)center.Y + y, (int)(across * 2f), 2), color);
-            }
-        }
-
-        private void Tongue(float x, float y, float height, int width, float time)
-        {
-            int rows = Math.Max(2, (int)(height / 2f));
-            for (int row = 0; row < rows; row++)
-            {
-                float up = row / (float)rows;
-                float w = Math.Max(1f, width * (1f - (up * up)));
-                float lean = MathF.Sin((time * 7f) - (up * 4f)) * up * 3f;
-                float top = y - ((row + 1) * 2f);
-                DrawRect(new Rect2((int)(x + lean - (w / 2f)), (int)top, (int)MathF.Ceiling(w), 2), new Color(0.92f, 0.26f + (up * 0.1f), 0.05f, 0.9f - (up * 0.35f)));
-                if (up < 0.62f && w > 2f)
-                {
-                    DrawRect(new Rect2((int)(x + lean - (w / 4f)), (int)top, (int)Math.Max(1f, w / 2f), 2), new Color(1f, 0.64f, 0.1f, 0.95f));
-                }
-
-                if (up < 0.3f && w > 3f)
-                {
-                    DrawRect(new Rect2((int)(x + lean) - 1, (int)top, 2, 2), new Color(1f, 0.93f, 0.55f));
-                }
             }
         }
     }

@@ -337,7 +337,7 @@ public partial class GameWorld
             return;
         }
 
-        EntityParent(zone).AddChild(new ShotEffect(from, tracerEnd, facing, flash, flash, weaponId is "shotgun" or "sawedoff", weaponId is "crossbow" or "pistolcrossbow" or "bow" or "compoundbow" or "nailgun", from.Y + 26f));
+        EntityParent(zone).AddChild(new ShotEffect(from, tracerEnd, facing, flash, flash, weaponId is "shotgun" or "sawedoff", weaponId is "crossbow" or "pistolcrossbow" or "bow" or "compoundbow" or "nailgun", from.Y + 31f));
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

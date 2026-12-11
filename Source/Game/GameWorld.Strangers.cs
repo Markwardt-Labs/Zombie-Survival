@@ -126,6 +126,11 @@ public partial class GameWorld
             if (strangers.All(s => s.Spot.Id != id) || strangerNodes[id].Spot.Zone != Local.Zone)
             {
                 strangerNodes.Remove(id, out StrangerActor? gone);
+                if (gone != null && gone.Spot.Zone == Local.Zone && !gone.Dead)
+                {
+                    Depart(gone.Spot.Zone, SurvivorLook.Decode(gone.Spot.LookCode), gone.FigureSpot);
+                }
+
                 gone?.QueueFree();
                 RemoveBelonging(strangerBelongings, id);
             }

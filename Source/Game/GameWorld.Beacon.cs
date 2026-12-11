@@ -130,14 +130,7 @@ public partial class GameWorld
 
     private void HostOverrun()
     {
-        foreach (int id in finalRaiders.ToList())
-        {
-            if (Zombies.TryGetValue(id, out ZombieActor? zombie))
-            {
-                RemoveZombie(zombie);
-            }
-        }
-
+        Withdraw(finalRaiders.Select(id => Zombies.GetValueOrDefault(id)).OfType<ZombieActor>());
         finalRaiders.Clear();
         int lost = 0;
         foreach (string id in Manor.Stash.Where(s => s.Value > 0).Select(s => s.Key).ToList())
@@ -152,11 +145,7 @@ public partial class GameWorld
 
     private void DespawnAllHordes()
     {
-        foreach (ZombieActor zombie in Zombies.Values.Where(z => z.Horde).ToList())
-        {
-            RemoveZombie(zombie);
-        }
-
+        Withdraw(Zombies.Values.Where(z => z.Horde));
         ClearHordePlan();
     }
 

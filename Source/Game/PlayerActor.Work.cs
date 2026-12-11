@@ -10,6 +10,8 @@ public sealed partial class PlayerActor
 
     private Node2D? workPivot;
 
+    private HeldArm? workArm;
+
     private BasePropFx? workSparks;
 
     private CrewTool workTool;
@@ -69,6 +71,11 @@ public sealed partial class PlayerActor
         {
             workPivot.Visible = false;
         }
+
+        if (workArm != null)
+        {
+            workArm.Visible = false;
+        }
     }
 
     /// <summary>Starts a short piece of work: the figure bends to the job with the tool in hand, and a hammer throws sparks at each blow.</summary>
@@ -108,6 +115,32 @@ public sealed partial class PlayerActor
         }
     }
 
+    // A figure that stands (or walks) has its arms at its sides, so a tool held up gets an arm reaching to it; one that bends to the job or sits is painted its own way.
+    private void ReachForWork(bool raised)
+    {
+        bool reaching = raised && workLeft > 0f && !Dead && !Sitting && !IsHiding && sprite.Clip is AnimClip.Idle or AnimClip.Walk or AnimClip.Run;
+        if (reaching && workArm == null)
+        {
+            workArm = new HeldArm { ZIndex = 1 };
+            AddChild(workArm);
+        }
+
+        if (workArm == null)
+        {
+            return;
+        }
+
+        workArm.Visible = reaching;
+        if (reaching)
+        {
+            FigureLook figure = ArtLibrary.FigureOf(ShownLook);
+            workArm.Reach(sprite.BodyHeight, workPivot!.Position, figure.Shirt, figure.Skin);
+
+            // The hand closes over the handle, so the arm is drawn after the tool.
+            MoveChild(workArm, -1);
+        }
+    }
+
     // Swings the tool of the work and throws the sparks at the blow; the work ends and the tool goes when the time is up.
     private void UpdateWork(float dt)
     {
@@ -136,6 +169,8 @@ public sealed partial class PlayerActor
         {
             workPivot.Rotation += side * RodBend * 0.6f;
         }
+
+        ReachForWork(raised);
 
         if (workSparks != null)
         {

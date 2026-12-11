@@ -47,6 +47,10 @@ public static class RoomLights
     /// <summary>The most lights one floor has.</summary>
     public static readonly int MaxPerFloor = 8;
 
+    private static readonly float manorFirstLamp = 90f;
+
+    private static readonly float manorLampSpacing = 150f;
+
     /// <summary>Returns whether a light runs on the mains, so it goes out in a blackout. Candles, lanterns and emergency lamps keep burning.</summary>
     public static bool Electric(RoomLightKind kind)
         => kind is RoomLightKind.Lamp or RoomLightKind.Tube or RoomLightKind.Screen or RoomLightKind.Television or RoomLightKind.Neon;
@@ -128,10 +132,13 @@ public static class RoomLights
                 lights.Add(fixture.Value);
             }
 
-            // The halls of the manor are too wide and dark for one flame.
-            if (section.Type == RoomType.Manor && lights.Count < MaxPerFloor && OfItsOwn(floor, index, section, district, random) is { } second && (fixture is not { } first || Math.Abs(second.X - first.X) > 60f))
+            // The halls of the manor are too wide and dark for one flame: a lantern stands wherever a stretch of floor has no light.
+            for (float x = section.X0 + manorFirstLamp; section.Type == RoomType.Manor && x < section.X1 - 60f && lights.Count < MaxPerFloor; x += manorLampSpacing)
             {
-                lights.Add(second);
+                if (!lights.Any(l => l.Section == index && Math.Abs(l.X - x) < manorLampSpacing * 0.6f) && LanternAt(floor, index, section, x, random) is { } lantern)
+                {
+                    lights.Add(lantern);
+                }
             }
         }
 
@@ -181,6 +188,22 @@ public static class RoomLights
             if (FloorFree(floor, x, y))
             {
                 return new RoomFixture(index, standing, x, y, -1, seed, false);
+            }
+        }
+
+        return null;
+    }
+
+    private static RoomFixture? LanternAt(ZoneInfo floor, int index, RoomSection section, float x, SeededRandom random)
+    {
+        int seed = random.Int(1, 1000000);
+        for (int attempt = 0; attempt < 12; attempt++)
+        {
+            float at = MathF.Round(x + random.Range(-30f, 30f));
+            float y = MathF.Round(random.Range(section.Y0 + 14f, Math.Max(section.Y0 + 15f, section.Y1 - 18f)));
+            if (FloorFree(floor, at, y))
+            {
+                return new RoomFixture(index, RoomLightKind.Lantern, at, y, -1, seed, false);
             }
         }
 

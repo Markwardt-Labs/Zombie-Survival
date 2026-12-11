@@ -88,22 +88,25 @@ public static class WorldMarkArt
 
     private static PixelCanvas PaintChalk(int variant)
     {
-        PixelCanvas c = new(13, 13);
-        Color chalk = new(0.93f, 0.92f, 0.86f, 0.92f);
-        Color faint = new(0.93f, 0.92f, 0.86f, 0.5f);
-        c.Line(2, 2, 10, 10, chalk);
-        c.Line(10, 2, 2, 10, chalk);
-        c.Line(3, 2, 11, 10, faint);
-        c.Line(9, 2, 1, 10, faint);
+        PixelCanvas c = new(17, 17);
+        Color chalk = new(0.97f, 0.96f, 0.9f);
+        Color faint = new(0.93f, 0.92f, 0.86f, 0.6f);
+        Color shadow = new(0.1f, 0.08f, 0.08f, 0.55f);
+
+        // Thick strokes over a shadow, so the cross reads on pale plaster as well as on brick from across the street.
+        c.Line(3, 4, 13, 14, shadow, 2);
+        c.Line(13, 4, 3, 14, shadow, 2);
+        c.Line(2, 2, 12, 12, chalk, 2);
+        c.Line(12, 2, 2, 12, chalk, 2);
         if (variant == 1)
         {
-            c.Frame(0, 0, 13, 13, faint);
+            c.Frame(0, 0, 17, 17, faint);
         }
         else if (variant == 2)
         {
             for (int i = 0; i < 3; i++)
             {
-                c.Line(3 + (i * 3), 11, 4 + (i * 3), 12, chalk);
+                c.Line(3 + (i * 4), 14, 4 + (i * 4), 15, chalk);
             }
         }
 

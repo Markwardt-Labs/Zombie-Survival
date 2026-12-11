@@ -662,6 +662,7 @@ public sealed partial class ZombieActor : Node2D, ISightHideable
 
         NoteTransition(State, state);
         State = state;
+        flashed &= state == ZombieState.Hurt;
         stateTime = 0;
         if (state != ZombieState.Attack)
         {

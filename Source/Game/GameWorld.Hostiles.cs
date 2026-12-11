@@ -578,6 +578,7 @@ public partial class GameWorld
             writer.Write((byte)Math.Clamp((int)(fraction * 255f), 0, 255));
             writer.Write((byte)hostile.Blow);
             writer.Write((byte)hostile.Mood);
+            writer.Write(hostile.Flashed);
         }
 
         return stream.ToArray();
@@ -606,6 +607,7 @@ public partial class GameWorld
             float health = reader.ReadByte() / 255f;
             int blow = reader.ReadByte();
             HostileMood mood = (HostileMood)reader.ReadByte();
+            bool flashed = reader.ReadBoolean();
             seen.Add(id);
             if (zone < 0 || zone >= City.Zones.Count || !Enum.IsDefined(state))
             {
@@ -622,6 +624,7 @@ public partial class GameWorld
 
             hostile.SetMood(Enum.IsDefined(mood) ? mood : HostileMood.Steady);
             hostile.ApplySnapshot(position, zone, state, right, health, blow);
+            hostile.SetFlashed(flashed);
         }
 
         foreach (HostileActor gone in Hostiles.Values.Where(h => !seen.Contains(h.Id)).ToList())

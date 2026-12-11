@@ -96,58 +96,11 @@ public sealed partial class ThrownVisual : Node2D
     /// <inheritdoc/>
     public override void _Draw()
     {
-        switch (WeaponOf(kind))
+        if (WeaponOf(kind) is { } weapon)
         {
-            case "throwingknife":
-                DrawRect(new Rect2(-1f, -2f, 8f, 4f), dark);
-                DrawRect(new Rect2(0f, -1f, 6f, 2f), steel);
-                DrawRect(new Rect2(-7f, -2f, 6f, 3f), dark);
-                DrawRect(new Rect2(-6f, -1f, 5f, 1f), wood);
-                return;
-            case "throwingaxe":
-                DrawRect(new Rect2(-8f, -2f, 15f, 4f), dark);
-                DrawRect(new Rect2(-7f, -1f, 13f, 2f), wood);
-                DrawColoredPolygon([new Vector2(2f, -1f), new Vector2(9f, -3f), new Vector2(10f, 5f), new Vector2(7f, 9f), new Vector2(3f, 5f)], dark);
-                DrawColoredPolygon([new Vector2(3f, 0f), new Vector2(8f, -2f), new Vector2(9f, 4f), new Vector2(7f, 7f), new Vector2(4f, 4f)], steel);
-                return;
-            case "javelin":
-                DrawRect(new Rect2(-18f, -2f, 32f, 3f), dark);
-                DrawRect(new Rect2(-17f, -1f, 31f, 1f), wood);
-                DrawColoredPolygon([new Vector2(12f, -3f), new Vector2(20f, -0.5f), new Vector2(12f, 2f)], steel);
-                return;
-            case "darts":
-                DrawRect(new Rect2(-3f, -1f, 8f, 1f), steel);
-                DrawRect(new Rect2(5f, -1f, 2f, 1f), dark);
-                DrawRect(new Rect2(-7f, -3f, 4f, 5f), new Color(0.85f, 0.2f, 0.18f));
-                DrawRect(new Rect2(-7f, -1f, 4f, 1f), steel);
-                return;
-            case "bolas":
-                DrawLine(new Vector2(-8f, 0f), new Vector2(0f, -1f), rope, 1f);
-                DrawLine(new Vector2(0f, -1f), new Vector2(7f, 4f), rope, 1f);
-                DrawLine(new Vector2(0f, -1f), new Vector2(5f, -7f), rope, 1f);
-                foreach (Vector2 ball in new[] { new Vector2(-9f, 0f), new Vector2(8f, 5f), new Vector2(6f, -8f) })
-                {
-                    DrawCircle(ball, 3f, dark);
-                    DrawCircle(ball, 2f, new Color(0.55f, 0.5f, 0.45f));
-                }
-
-                return;
-            case "castnet":
-                // The net opens as it flies.
-                float half = 4f + (13f * Math.Clamp(age / seconds, 0f, 1f));
-                for (int i = 0; i < 5; i++)
-                {
-                    float at = -half + (i * half / 2f);
-                    DrawLine(new Vector2(at, -half * 0.8f), new Vector2(at * 0.8f, half * 0.8f), rope, 1f);
-                    DrawLine(new Vector2(-half, at * 0.8f), new Vector2(half, at * 0.7f), rope, 1f);
-                }
-
-                foreach (Vector2 weight in new[] { new Vector2(-half, -half * 0.8f), new Vector2(half, -half * 0.8f), new Vector2(-half * 0.8f, half * 0.8f), new Vector2(half * 0.8f, half * 0.8f) })
-                {
-                    DrawRect(new Rect2(weight - new Vector2(2f, 2f), new Vector2(3f, 3f)), dark);
-                }
-
-                return;
+            // The net opens as it flies.
+            DrawWeapon(this, weapon, 4f + (13f * Math.Clamp(age / seconds, 0f, 1f)));
+            return;
         }
 
         if (kind == GadgetRules.ThrowFlare)
@@ -191,6 +144,63 @@ public sealed partial class ThrownVisual : Node2D
         {
             DrawRect(new Rect2(-2f, -2f, 4f, 4f), new Color(0.78f, 0.15f, 0.12f));
             DrawRect(new Rect2(-2f, -1f, 4f, 1f), new Color(0.95f, 0.8f, 0.3f));
+        }
+    }
+
+    /// <summary>Draws a thrown weapon about the origin of a canvas, pointing right; <paramref name="net"/> is the half width of an opened net.</summary>
+    public static void DrawWeapon(CanvasItem on, string weapon, float net)
+    {
+        switch (weapon)
+        {
+            case "throwingknife":
+                on.DrawRect(new Rect2(-1f, -2f, 8f, 4f), dark);
+                on.DrawRect(new Rect2(0f, -1f, 6f, 2f), steel);
+                on.DrawRect(new Rect2(-7f, -2f, 6f, 3f), dark);
+                on.DrawRect(new Rect2(-6f, -1f, 5f, 1f), wood);
+                break;
+            case "throwingaxe":
+                on.DrawRect(new Rect2(-8f, -2f, 15f, 4f), dark);
+                on.DrawRect(new Rect2(-7f, -1f, 13f, 2f), wood);
+                on.DrawColoredPolygon([new Vector2(2f, -1f), new Vector2(9f, -3f), new Vector2(10f, 5f), new Vector2(7f, 9f), new Vector2(3f, 5f)], dark);
+                on.DrawColoredPolygon([new Vector2(3f, 0f), new Vector2(8f, -2f), new Vector2(9f, 4f), new Vector2(7f, 7f), new Vector2(4f, 4f)], steel);
+                break;
+            case "javelin":
+                on.DrawRect(new Rect2(-18f, -2f, 32f, 3f), dark);
+                on.DrawRect(new Rect2(-17f, -1f, 31f, 1f), wood);
+                on.DrawColoredPolygon([new Vector2(12f, -3f), new Vector2(20f, -0.5f), new Vector2(12f, 2f)], steel);
+                break;
+            case "darts":
+                on.DrawRect(new Rect2(-3f, -1f, 8f, 1f), steel);
+                on.DrawRect(new Rect2(5f, -1f, 2f, 1f), dark);
+                on.DrawRect(new Rect2(-7f, -3f, 4f, 5f), new Color(0.85f, 0.2f, 0.18f));
+                on.DrawRect(new Rect2(-7f, -1f, 4f, 1f), steel);
+                break;
+            case "bolas":
+                on.DrawLine(new Vector2(-8f, 0f), new Vector2(0f, -1f), rope, 1f);
+                on.DrawLine(new Vector2(0f, -1f), new Vector2(7f, 4f), rope, 1f);
+                on.DrawLine(new Vector2(0f, -1f), new Vector2(5f, -7f), rope, 1f);
+                foreach (Vector2 ball in new[] { new Vector2(-9f, 0f), new Vector2(8f, 5f), new Vector2(6f, -8f) })
+                {
+                    on.DrawCircle(ball, 3f, dark);
+                    on.DrawCircle(ball, 2f, new Color(0.55f, 0.5f, 0.45f));
+                }
+
+                break;
+            case "castnet":
+                float half = net;
+                for (int i = 0; i < 5; i++)
+                {
+                    float at = -half + (i * half / 2f);
+                    on.DrawLine(new Vector2(at, -half * 0.8f), new Vector2(at * 0.8f, half * 0.8f), rope, 1f);
+                    on.DrawLine(new Vector2(-half, at * 0.8f), new Vector2(half, at * 0.7f), rope, 1f);
+                }
+
+                foreach (Vector2 weight in new[] { new Vector2(-half, -half * 0.8f), new Vector2(half, -half * 0.8f), new Vector2(-half * 0.8f, half * 0.8f), new Vector2(half * 0.8f, half * 0.8f) })
+                {
+                    on.DrawRect(new Rect2(weight - new Vector2(2f, 2f), new Vector2(3f, 3f)), dark);
+                }
+
+                break;
         }
     }
 }

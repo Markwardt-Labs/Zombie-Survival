@@ -103,20 +103,20 @@ public partial class GameWorld
             landing = spot;
         }
 
-        if (aimed.Count > 0)
+        // A throw at nothing is tracked too, so that it is seen to come down.
+        float full = from.DistanceTo(landing);
+        flyingWeapons.Add(new FlyingWeapon
         {
-            float full = from.DistanceTo(landing);
-            flyingWeapons.Add(new FlyingWeapon
-            {
-                Peer = peer,
-                Zone = zone,
-                Spec = spec,
-                Facing = facing,
-                Landing = landing,
-                Marksmanship = marksmanship,
-                Waiting = [.. aimed.Select(a => a.Hit with { At = ThrowRules.ArrivalSeconds(from.DistanceTo(a.Spot), full) }).OrderBy(h => h.At)],
-            });
-        }
+            Peer = peer,
+            Zone = zone,
+            Spec = spec,
+            Facing = facing,
+            Landing = landing,
+            Marksmanship = marksmanship,
+            Missed = aimed.Count == 0,
+            Arrives = aimed.Count == 0 ? ThrowRules.ArrivalSeconds(full, full) : 0f,
+            Waiting = [.. aimed.Select(a => a.Hit with { At = ThrowRules.ArrivalSeconds(from.DistanceTo(a.Spot), full) }).OrderBy(h => h.At)],
+        });
 
         int look = ThrowRules.LookOf(id);
         ShowThrow(zone, from, landing, look);
@@ -164,7 +164,7 @@ public partial class GameWorld
             LandHit(thrown, hit);
         }
 
-        if (thrown.Waiting.Count == 0 && flyingWeapons.Remove(thrown))
+        if (thrown.Waiting.Count == 0 && thrown.Age >= thrown.Arrives && flyingWeapons.Remove(thrown))
         {
             FinishFlight(thrown);
         }
@@ -237,7 +237,14 @@ public partial class GameWorld
     // The experience and the chance of getting the weapon back, once it has done all it will.
     private void FinishFlight(FlyingWeapon thrown)
     {
-        if (thrown.Struck == 0 || !Players.ContainsKey(thrown.Peer))
+        if (thrown.Struck == 0)
+        {
+            // Nothing was struck: the piece breaks where it comes down, on the ground under an aimed spot.
+            BroadcastFx(thrown.Zone, thrown.Landing + new Vector2(0f, thrown.Missed ? 0f : 14f), StuckAmmo.FxOf(thrown.Spec.Id, false));
+            return;
+        }
+
+        if (!Players.ContainsKey(thrown.Peer))
         {
             return;
         }
@@ -253,7 +260,7 @@ public partial class GameWorld
 
         if (ThrowRules.RecoveryChance(id) > 0f)
         {
-            BroadcastFx(thrown.Zone, thrown.Landing + new Vector2(0f, 14f), kept ? FxKind.AmmoKept : FxKind.AmmoLost);
+            BroadcastFx(thrown.Zone, thrown.Landing + new Vector2(0f, 14f), StuckAmmo.FxOf(id, kept));
         }
     }
 
@@ -464,6 +471,10 @@ public partial class GameWorld
         public float Age { get; set; }
 
         public int Struck { get; set; }
+
+        public bool Missed { get; init; }
+
+        public float Arrives { get; init; }
     }
 
     private sealed class ZombieBleed

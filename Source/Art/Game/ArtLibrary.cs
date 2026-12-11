@@ -339,7 +339,7 @@ public static class ArtLibrary
 
     /// <summary>Returns the sidewalk tile of a style, where 0 is the original slabs.</summary>
     public static Texture2D GroundSidewalk(int style)
-        => style == 0 ? Ground.Sidewalk : Cached(($"gs{style}", () => GroundDetail.Sidewalk(style)));
+        => style == 0 ? Ground.Sidewalk : Cached(($"gs{style}", () => GroundDetail.SidewalkStrip(style)));
 
     /// <summary>Returns the curb tile of a style, where 0 is the original curb.</summary>
     public static Texture2D GroundCurb(int style)
@@ -355,7 +355,7 @@ public static class ArtLibrary
         (IReadOnlyList<int> sidewalks, IReadOnlyList<int> curbs) = GroundPlan.StylesOf(district);
         foreach (int style in sidewalks.Where(s => s > 0))
         {
-            Prepare(($"gs{style}", () => GroundDetail.Sidewalk(style)));
+            Prepare(($"gs{style}", () => GroundDetail.SidewalkStrip(style)));
         }
 
         foreach (int style in curbs.Where(s => s > 0))
@@ -648,11 +648,11 @@ public static class ArtLibrary
     public static Texture2D AlleyNorth(int seed)
         => Cached(AlleyNorthArt(seed));
 
-    public static Texture2D FenceTile(int seed)
-        => Cached(FenceTileArt(seed));
+    public static Texture2D FenceTile(BarrierPiece piece)
+        => Cached(FenceTileArt(piece));
 
-    public static Texture2D FenceGapAlley(int seed)
-        => Cached(FenceGapAlleyArt(seed));
+    public static Texture2D FenceGapAlley(int seed, BarrierStyle barrier)
+        => Cached(FenceGapAlleyArt(seed, barrier));
 
     public static Texture2D FenceGapService(int seed)
         => Cached(($"fs{seed % 2}", () => BackdropArt.FenceGapService(seed % 2)));
@@ -750,12 +750,12 @@ public static class ArtLibrary
         => Prepare(AlleyNorthArt(seed));
 
     /// <summary>Starts painting the fence gap of an alley in the background.</summary>
-    public static void PrepareFenceGapAlley(int seed)
-        => Prepare(FenceGapAlleyArt(seed));
+    public static void PrepareFenceGapAlley(int seed, BarrierStyle barrier)
+        => Prepare(FenceGapAlleyArt(seed, barrier));
 
     /// <summary>Starts painting a piece of street fence in the background.</summary>
-    public static void PrepareFenceTile(int seed)
-        => Prepare(FenceTileArt(seed));
+    public static void PrepareFenceTile(BarrierPiece piece)
+        => Prepare(FenceTileArt(piece));
 
     /// <summary>Returns the cut-off building at the end of a street, painting it the first time. It is safe on a worker thread: the pixels are painted there and the texture is made when it is first used on the main thread.</summary>
     public static FacadeResult StreetEndBuilding(StreetEndSpec spec)
@@ -776,11 +776,11 @@ public static class ArtLibrary
     private static (string Key, Func<PixelCanvas> Paint) AlleyNorthArt(int seed)
         => ($"an{AlleyStyle.Of(seed).Key}", () => BackdropArt.AlleyNorth(AlleyStyle.Of(seed).Key));
 
-    private static (string Key, Func<PixelCanvas> Paint) FenceTileArt(int seed)
-        => ($"ft{((seed % 4) + 4) % 4}", () => BackdropArt.FenceTile(((seed % 4) + 4) % 4));
+    private static (string Key, Func<PixelCanvas> Paint) FenceTileArt(BarrierPiece piece)
+        => ($"ft{(int)piece.Style}.{piece.Variant}.{(piece.Post ? 1 : 0)}", () => BackdropArt.FenceTile(piece.Style, piece.Variant, piece.Post));
 
-    private static (string Key, Func<PixelCanvas> Paint) FenceGapAlleyArt(int seed)
-        => ($"fa{AlleyStyle.Of(seed).Key}", () => BackdropArt.FenceGapAlley(AlleyStyle.Of(seed).Key));
+    private static (string Key, Func<PixelCanvas> Paint) FenceGapAlleyArt(int seed, BarrierStyle barrier)
+        => ($"fa{AlleyStyle.Of(seed).Key}.{(int)barrier}", () => BackdropArt.FenceGapAlley(AlleyStyle.Of(seed).Key, barrier));
 
     private static (string Key, Func<PixelCanvas> Paint) FrontWallStripArt(int seed)
         => ($"fw{seed % 2}", () => BackdropArt.FrontWallStrip(seed % 2));

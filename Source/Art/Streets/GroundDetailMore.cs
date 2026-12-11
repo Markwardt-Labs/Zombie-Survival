@@ -4,9 +4,9 @@ namespace Markwardt.ZombieSurvival;
 internal static class GroundDetailMore
 {
     /// <summary>Paints a 32 x 32 tiling sidewalk of a style from 7 up.</summary>
-    public static PixelCanvas Sidewalk(int style)
+    public static PixelCanvas Sidewalk(int style, int variant = 0)
     {
-        RandomNumberGenerator r = StreetPalette.Random(1500 + style);
+        RandomNumberGenerator r = StreetPalette.Random(1500 + style + (variant * 101));
         PixelCanvas c = new(32, 32);
         switch (style)
         {
@@ -20,7 +20,7 @@ internal static class GroundDetailMore
                 Mossy(c, r);
                 break;
             case 10:
-                Cracked(c, r);
+                Cracked(c, r, variant % 3 == 0);
                 break;
             default:
                 Checker(c, r);
@@ -60,20 +60,25 @@ internal static class GroundDetailMore
         }
     }
 
-    private static void Flagstone(PixelCanvas c, RandomNumberGenerator r)
+    /// <summary>Lays irregular flags over a whole canvas, which wraps. A canvas wider than a tile gets its stones from a jittered grid, so none is huge.</summary>
+    public static void Flagstone(PixelCanvas c, RandomNumberGenerator r)
     {
-        int count = 7;
+        bool strip = c.Width > 32;
+        int columns = c.Width / 13;
+        int count = strip ? columns * 3 : 7;
         Vector2[] seeds = new Vector2[count];
         Color[] tones = new Color[count];
         for (int i = 0; i < count; i++)
         {
-            seeds[i] = new Vector2(r.RandiRange(0, 31), r.RandiRange(0, 31));
+            seeds[i] = strip
+                ? new Vector2(((i / 3) * c.Width / columns) + r.RandiRange(0, 7) + ((i % 3) * 4), ((i % 3) * 11) + r.RandiRange(0, 5))
+                : new Vector2(r.RandiRange(0, 31), r.RandiRange(0, 31));
             tones[i] = StreetPalette.Hex(0x84847c).Mixed(StreetPalette.Hex(i % 2 == 0 ? 0x9a8c78 : 0x6c7078), r.Randf() * 0.6f);
         }
 
-        for (int y = 0; y < 32; y++)
+        for (int y = 0; y < c.Height; y++)
         {
-            for (int x = 0; x < 32; x++)
+            for (int x = 0; x < c.Width; x++)
             {
                 float best = float.MaxValue;
                 float second = float.MaxValue;
@@ -82,8 +87,8 @@ internal static class GroundDetailMore
                 {
                     float dx = Math.Abs(x - seeds[i].X);
                     float dy = Math.Abs(y - seeds[i].Y);
-                    dx = Math.Min(dx, 32f - dx);
-                    dy = Math.Min(dy, 32f - dy);
+                    dx = Math.Min(dx, c.Width - dx);
+                    dy = Math.Min(dy, c.Height - dy);
                     float d = MathF.Sqrt((dx * dx) + (dy * dy));
                     if (d < best)
                     {
@@ -152,7 +157,7 @@ internal static class GroundDetailMore
         }
     }
 
-    private static void Cracked(PixelCanvas c, RandomNumberGenerator r)
+    private static void Cracked(PixelCanvas c, RandomNumberGenerator r, bool covered)
     {
         Color baseColor = StreetPalette.Hex(0x84848a);
         c.Rect(0, 0, 32, 32, baseColor);
@@ -194,6 +199,12 @@ internal static class GroundDetailMore
                     y += dy;
                 }
             }
+        }
+
+        // A patched hole, on some blocks only.
+        if (!covered)
+        {
+            return;
         }
 
         int px = r.RandiRange(4, 16);

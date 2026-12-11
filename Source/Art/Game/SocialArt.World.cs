@@ -39,8 +39,33 @@ public static partial class SocialArt
             return PaintHide(cue, width, height, top, size);
         }
 
-        PixelCanvas tell = PaintHide(cue, width, height);
         PixelCanvas result = new(width, height);
+        if (cue == HideCue.Vehicle)
+        {
+            // The car door hangs off the latch: a dark wedge that opens towards the sill, between the window line and the wheels.
+            int column = width * 3 / 5;
+            int[] rows = [.. Enumerable.Range(0, height).Where(y => Solid(column, y))];
+            if (rows.Length > 0)
+            {
+                int top = rows[0];
+                int span = rows[^1] - top + 1;
+                PixelCanvas door = PaintCarDoor(width, height, column, top + (span / 5), top + (span * 7 / 10));
+                for (int y = 0; y < height; y++)
+                {
+                    for (int x = 0; x < width; x++)
+                    {
+                        if (Solid(x, y) && door.Get(x, y).A > 0f)
+                        {
+                            result.Set(x, y, door.Get(x, y));
+                        }
+                    }
+                }
+
+                return result;
+            }
+        }
+
+        PixelCanvas tell = PaintHide(cue, width, height);
         if (cue == HideCue.Lid)
         {
             // The first row wide enough to be a top, not a handle or something standing on it.
@@ -126,6 +151,23 @@ public static partial class SocialArt
                 }
         }
 
+        return c;
+    }
+
+    private static PixelCanvas PaintCarDoor(int width, int height, int x, int top, int bottom)
+    {
+        PixelCanvas c = new(width, height);
+        Color dark = StreetPalette.Hex(0x120e12);
+        Color edge = StreetPalette.Hex(0xd8c8a0);
+        int rows = Math.Max(1, bottom - top);
+        for (int y = top; y <= bottom; y++)
+        {
+            int open = 1 + ((y - top) * 4 / rows);
+            c.Rect(x, y, open, 1, dark);
+            c.Set(x + open, y, edge);
+        }
+
+        c.Rect(x, bottom + 1, 6, 1, edge);
         return c;
     }
 

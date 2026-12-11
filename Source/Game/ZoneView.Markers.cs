@@ -168,7 +168,8 @@ public sealed partial class ZoneView
                 Put(set, piece, new Vector2(f.CenterX, f.GroundY - 20f));
                 break;
             case MarkerPiece.LostCross:
-                Put(set, piece, new Vector2(f.DoorX, f.DoorTopY - 4f));
+                // Daubed across the door itself, not on the wall above it.
+                Put(set, piece, new Vector2(f.DoorX, BaseMarkerPlan.LostCrossFoot(f.DoorTopY, f.GroundY)));
                 break;
         }
     }

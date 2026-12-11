@@ -65,7 +65,7 @@ public sealed partial class ZoneView
         }
         else
         {
-            AddSprite(ArtLibrary.FenceGapAlley(seed), new Vector2(gate.Position, fenceFoot), false, items);
+            AddSprite(ArtLibrary.FenceGapAlley(seed, BarrierAt(Zone, gate.Position)), new Vector2(gate.Position, fenceFoot), false, items);
         }
     }
 

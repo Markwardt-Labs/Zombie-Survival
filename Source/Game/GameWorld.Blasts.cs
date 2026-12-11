@@ -28,7 +28,7 @@ public sealed partial class GameWorld
 
         foreach (HostileActor hostile in HostilesInZone(zone).Where(h => h.Alive && h.Position.DistanceTo(point) <= GadgetRules.FlashRadius).ToList())
         {
-            hostile.Daze(GadgetRules.DazeSeconds(hostile.Kind));
+            hostile.Daze(GadgetRules.DazeSeconds(hostile.Kind), true);
         }
     }
 

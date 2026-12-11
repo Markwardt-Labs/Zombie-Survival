@@ -3,33 +3,43 @@ namespace Markwardt.ZombieSurvival;
 /// <summary>Painters of the tiling ground surfaces; everything wraps so tiles join on every side.</summary>
 internal static class GroundTiles
 {
+    /// <summary>The width of the asphalt picture: wide enough that no two patches or cracks show twice on one screen.</summary>
+    public static readonly int AsphaltWidth = 512;
+
+    /// <summary>The width of a sidewalk picture, eight slab blocks of 32 pixels that differ from each other.</summary>
+    public static readonly int SidewalkWidth = 256;
+
     public static PixelCanvas Asphalt(int seed)
     {
         RandomNumberGenerator random = StreetPalette.Random(seed + 101);
-        PixelCanvas c = new(64, 64);
+        PixelCanvas c = new(AsphaltWidth, 64);
         Color[] tones = [StreetPalette.Hex(0x363640), StreetPalette.Hex(0x3c3c47), StreetPalette.Hex(0x2f2f3a), StreetPalette.Hex(0x45454f)];
         Fill(c, random, tones, [0.5f, 0.3f, 0.14f, 0.06f]);
-        for (int i = 0; i < 14; i++)
+        for (int i = 0; i < 112; i++)
         {
-            Cloud(c, random, random.RandiRange(0, 63), random.RandiRange(0, 63), random.RandiRange(5, 12), random.RandiRange(4, 9), random.Randf() < 0.5f ? StreetPalette.Hex(0x2b2b35) : StreetPalette.Hex(0x40404b), 0.45f);
+            Cloud(c, random, random.RandiRange(0, c.Width - 1), random.RandiRange(0, 63), random.RandiRange(5, 12), random.RandiRange(4, 9), random.Randf() < 0.5f ? StreetPalette.Hex(0x2b2b35) : StreetPalette.Hex(0x40404b), 0.45f);
         }
 
-        Patch(c, 6, 8, 22, 11, StreetPalette.Hex(0x303039), StreetPalette.Hex(0x3e3e49), random);
-        Patch(c, 38, 40, 18, 13, StreetPalette.Hex(0x333340), StreetPalette.Hex(0x40404c), random);
+        // Repairs here and there, no two alike.
+        for (int i = 0; i < 4; i++)
+        {
+            Patch(c, (i * 128) + random.RandiRange(6, 90), random.RandiRange(4, 44), random.RandiRange(14, 34), random.RandiRange(8, 15), StreetPalette.Hex(i % 2 == 0 ? 0x303039 : 0x333340), StreetPalette.Hex(i % 2 == 0 ? 0x3e3e49 : 0x40404c), random);
+        }
+
         HLine(c, 30, StreetPalette.Hex(0x1f1f27), StreetPalette.Hex(0x4a4a56), random);
-        for (int i = 0; i < 3; i++)
+        for (int i = 0; i < 10; i++)
         {
-            Crack(c, random, random.RandiRange(0, 63), random.RandiRange(0, 63), random.RandiRange(18, 38));
+            Crack(c, random, (i * 51) + random.RandiRange(0, 40), random.RandiRange(0, 63), random.RandiRange(12, 40));
         }
 
-        for (int i = 0; i < 60; i++)
+        for (int i = 0; i < 480; i++)
         {
-            Wrap(c, random.RandiRange(0, 63), random.RandiRange(0, 63), random.Randf() < 0.7f ? StreetPalette.Hex(0x5a5a66) : StreetPalette.Hex(0x6a6a74));
+            Wrap(c, random.RandiRange(0, c.Width - 1), random.RandiRange(0, 63), random.Randf() < 0.7f ? StreetPalette.Hex(0x5a5a66) : StreetPalette.Hex(0x6a6a74));
         }
 
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < 40; i++)
         {
-            int x = random.RandiRange(0, 63);
+            int x = random.RandiRange(0, c.Width - 1);
             int y = random.RandiRange(0, 63);
             Wrap(c, x, y, StreetPalette.Hex(0x70707c));
             Wrap(c, x + 1, y, StreetPalette.Hex(0x4a4a56));
@@ -42,71 +52,82 @@ internal static class GroundTiles
     public static PixelCanvas Sidewalk(int seed)
     {
         RandomNumberGenerator random = StreetPalette.Random(seed + 202);
-        PixelCanvas c = new(32, 32);
+        PixelCanvas c = new(SidewalkWidth, 32);
         Color joint = StreetPalette.Hex(0x4a4a54);
         Color jointLight = StreetPalette.Hex(0xa4a4ac);
-        List<(int X, int Y, int W, int H)> slabs = [(0, 0, 16, 16), (16, 0, 16, 16), (8, 16, 16, 16), (24, 16, 8, 16), (0, 16, 8, 16)];
-        foreach ((int X, int Y, int W, int H) s in slabs)
+        (int X, int Y, int W, int H)[] slabs = [(0, 0, 16, 16), (16, 0, 16, 16), (8, 16, 16, 16), (24, 16, 16, 16)];
+        for (int block = 0; block < c.Width; block += 32)
         {
-            Color baseColor = StreetPalette.Hex(0x8a8a92).Mixed(StreetPalette.Hex(random.Randf() < 0.5f ? 0x7c7c88 : 0x94948a), random.Randf() * 0.5f);
-            for (int y = 0; y < s.H; y++)
+            foreach ((int X, int Y, int W, int H) s in slabs)
             {
+                Color baseColor = StreetPalette.Hex(0x8a8a92).Mixed(StreetPalette.Hex(random.Randf() < 0.5f ? 0x7c7c88 : 0x94948a), random.Randf() * 0.5f);
+                for (int y = 0; y < s.H; y++)
+                {
+                    for (int x = 0; x < s.W; x++)
+                    {
+                        float r = random.Randf();
+                        Color col = r < 0.12f ? baseColor.Darkened(0.08f) : r < 0.2f ? baseColor.Lightened(0.06f) : baseColor;
+                        Wrap(c, block + s.X + x, s.Y + y, col);
+                    }
+                }
+
                 for (int x = 0; x < s.W; x++)
                 {
-                    float r = random.Randf();
-                    Color col = r < 0.12f ? baseColor.Darkened(0.08f) : r < 0.2f ? baseColor.Lightened(0.06f) : baseColor;
-                    Wrap(c, s.X + x, s.Y + y, col);
+                    Wrap(c, block + s.X + x, s.Y, joint);
+                    Wrap(c, block + s.X + x, s.Y + 1, jointLight);
+                    Wrap(c, block + s.X + x, s.Y + s.H - 1, baseColor.Darkened(0.12f));
                 }
-            }
 
-            for (int x = 0; x < s.W; x++)
-            {
-                Wrap(c, s.X + x, s.Y, joint);
-                Wrap(c, s.X + x, s.Y + 1, jointLight);
-                Wrap(c, s.X + x, s.Y + s.H - 1, baseColor.Darkened(0.12f));
-            }
+                for (int y = 0; y < s.H; y++)
+                {
+                    Wrap(c, block + s.X, s.Y + y, joint);
+                    Wrap(c, block + s.X + 1, s.Y + y, jointLight);
+                    Wrap(c, block + s.X + s.W - 1, s.Y + y, baseColor.Darkened(0.1f));
+                }
 
-            for (int y = 0; y < s.H; y++)
-            {
-                Wrap(c, s.X, s.Y + y, joint);
-                Wrap(c, s.X + 1, s.Y + y, jointLight);
-                Wrap(c, s.X + s.W - 1, s.Y + y, baseColor.Darkened(0.1f));
+                Wrap(c, block + s.X, s.Y, joint);
             }
-
-            Wrap(c, s.X, s.Y, joint);
         }
 
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < 34; i++)
         {
-            Cloud(c, random, random.RandiRange(0, 31), random.RandiRange(0, 31), random.RandiRange(3, 7), random.RandiRange(2, 5), StreetPalette.Hex(random.Randf() < 0.7f ? 0x7a7a84 : 0x80787a), 0.4f);
+            Cloud(c, random, random.RandiRange(0, c.Width - 1), random.RandiRange(0, 31), random.RandiRange(3, 7), random.RandiRange(2, 5), StreetPalette.Hex(random.Randf() < 0.7f ? 0x7a7a84 : 0x80787a), 0.4f);
         }
 
-        for (int i = 0; i < 2; i++)
+        for (int i = 0; i < 6; i++)
         {
-            Crack(c, random, random.RandiRange(0, 31), random.RandiRange(0, 31), random.RandiRange(8, 14), StreetPalette.Hex(0x4a4a54));
+            Crack(c, random, (i * 43) + random.RandiRange(0, 30), random.RandiRange(0, 31), random.RandiRange(7, 15), StreetPalette.Hex(0x4a4a54));
         }
 
-        for (int i = 0; i < 5; i++)
+        for (int i = 0; i < 40; i++)
         {
-            Wrap(c, random.RandiRange(0, 31), random.RandiRange(0, 31), StreetPalette.Hex(0x4a4642));
+            Wrap(c, random.RandiRange(0, c.Width - 1), random.RandiRange(0, 31), StreetPalette.Hex(0x4a4642));
         }
 
-        int[] weedsX = [3, 16, 24, 8, 12];
-        int[] weedsY = [0, 5, 16, 22, 16];
-        for (int i = 0; i < weedsX.Length; i++)
+        // Weeds come up where the joints meet, in some places and not in others.
+        for (int i = 0; i < 16; i++)
         {
-            if (random.Randf() < 0.9f)
-            {
-                int x = weedsX[i] + random.RandiRange(0, 3);
-                int y = weedsY[i] + random.RandiRange(0, 3);
-                Wrap(c, x, y, StreetPalette.Hex(0x3a5030));
-                Wrap(c, x, y - 1, StreetPalette.Hex(0x56703c));
-                Wrap(c, x + 1, y - 1, StreetPalette.Hex(0x6a8a48));
-                Wrap(c, x - 1, y - 2, StreetPalette.Hex(0x56703c));
-            }
+            int x = (random.RandiRange(0, (c.Width / 8) - 1) * 8) + random.RandiRange(0, 2);
+            int y = (random.RandiRange(0, 1) * 16) + random.RandiRange(0, 2);
+            Weed(c, x, y, random.Randf() < 0.35f);
         }
 
         return c;
+    }
+
+    /// <summary>Puts a tuft of weeds into a joint, wrapping like everything on a tile.</summary>
+    public static void Weed(PixelCanvas c, int x, int y, bool tall)
+    {
+        Wrap(c, x, y, StreetPalette.Hex(0x3a5030));
+        Wrap(c, x, y - 1, StreetPalette.Hex(0x56703c));
+        Wrap(c, x + 1, y - 1, StreetPalette.Hex(0x6a8a48));
+        Wrap(c, x - 1, y - 2, StreetPalette.Hex(0x56703c));
+        if (tall)
+        {
+            Wrap(c, x + 2, y - 2, StreetPalette.Hex(0x56703c));
+            Wrap(c, x, y - 3, StreetPalette.Hex(0x6a8a48));
+            Wrap(c, x - 1, y, StreetPalette.Hex(0x3a5030));
+        }
     }
 
     public static PixelCanvas Curb(int seed)

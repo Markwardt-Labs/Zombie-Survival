@@ -102,6 +102,10 @@ public static class BaseMarkerPlan
     public static List<MarkerPiece> ForLost()
         => [MarkerPiece.LostCross];
 
+    /// <summary>Returns the y the cross of a lost outpost stands on: its thirty pixels are daubed about the middle of the door, from the top of the door to the ground.</summary>
+    public static float LostCrossFoot(float doorTop, float ground)
+        => MathF.Round((doorTop + ground) / 2f) + 14f;
+
     /// <summary>Returns a text that changes whenever what is drawn changes, so a marker is only rebuilt when it has to be.</summary>
     public static string Signature(IEnumerable<MarkerPiece> pieces, bool manned)
         => $"{string.Join(',', pieces)}|{(manned ? 'm' : 'u')}";

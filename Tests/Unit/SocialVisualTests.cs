@@ -30,6 +30,21 @@ public class SocialVisualTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void ACarDoorHangsAjarBetweenTheWindowsAndTheSill()
+    {
+        // A car body from row 10 to 39 under empty sky.
+        Image car = Image.CreateEmpty(60, 40, false, Image.Format.Rgba8);
+        car.FillRect(new Rect2I(2, 10, 56, 30), Colors.Gray);
+
+        Image tell = SocialArt.FitHide("car", car).Image;
+
+        List<Vector2I> painted = [.. Enumerable.Range(0, 40).SelectMany(y => Enumerable.Range(0, 60).Select(x => new Vector2I(x, y))).Where(p => tell.GetPixel(p.X, p.Y).A > 0.5f)];
+        painted.ShouldNotBeEmpty();
+        painted.Min(p => p.Y).ShouldBeGreaterThanOrEqualTo(16);
+        painted.Max(p => p.Y).ShouldBeLessThanOrEqualTo(32);
+    }
+
+    [Test]
     public void TheHideTellPaintsAtTheSizeOfTheProp()
     {
         foreach (HideCue cue in Enum.GetValues<HideCue>())

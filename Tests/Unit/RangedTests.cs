@@ -275,4 +275,27 @@ public class RangedTests(Node testScene) : TestClass(testScene)
             barrel.ShouldBeTrue($"{id}: the muzzle {muzzle} is clear of the weapon");
         }
     }
+
+    [Test]
+    public void EveryThrownWeaponAndStoneComesToRestAsWhatItIs()
+    {
+        foreach (string id in StuckAmmo.Pieces)
+        {
+            foreach (bool kept in new[] { true, false })
+            {
+                StuckAmmo.Shows(StuckAmmo.FxOf(id, kept), out string? piece, out bool back).ShouldBeTrue(id);
+                piece.ShouldBe(id);
+                back.ShouldBe(kept);
+            }
+        }
+
+        StuckAmmo.Shows(StuckAmmo.FxOf("arrow", true), out string? arrow, out bool recovered).ShouldBeTrue();
+        arrow.ShouldBeNull();
+        recovered.ShouldBeTrue();
+        // No other effect is taken for one of them.
+        foreach (FxKind kind in Enum.GetValues<FxKind>().Where(k => k is not (FxKind.AmmoKept or FxKind.AmmoLost or FxKind.PieceFirst)))
+        {
+            StuckAmmo.Shows(kind, out _, out _).ShouldBeFalse(kind.ToString());
+        }
+    }
 }

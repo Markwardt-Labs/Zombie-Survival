@@ -27,6 +27,9 @@ public enum FxKind : byte
     /// <summary>A dark cough of exhaust from a car that is nearly out of fuel; local only, never sent to peers.</summary>
     Soot = 43,
 
+    /// <summary>The first of the pairs of kinds, kept then lost, for each thrown weapon or stone of <see cref="StuckAmmo.Pieces"/> that comes to rest where it hit.</summary>
+    PieceFirst = 55,
+
     /// <summary>A recoverable arrow, bolt or blade stuck where it hit, which lifts toward the shooter.</summary>
     AmmoKept = 41,
 

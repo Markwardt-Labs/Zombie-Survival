@@ -1,33 +1,12 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>Paints the foreground fence pieces along the bottom edge of the street.</summary>
-internal static class BackdropFences
+internal static partial class BackdropFences
 {
     private static readonly int height = 44;
 
-    public static PixelCanvas Tile(int seed)
-    {
-        RandomNumberGenerator r = BackdropPalette.Random(seed, 37);
-        PixelCanvas c = new(32, height);
-        bool post = HasPost(seed);
-        Mesh(c, 0, 32, r, 0);
-        Rail(c, 0, 32);
-        Wire(c, 0, 32);
-        if (post)
-        {
-            Post(c, 14, 4);
-        }
-
-        Litter(c, r, 3, 29, post ? 14 : -1);
-        Ground(c, 0, 32);
-        return c;
-    }
-
-    public static bool HasPost(int seed)
-        => (((seed % 4) + 4) % 4) == 0;
-
     /// <summary>Paints the fence gap of an alley; the key is the key of the alley's <see cref="AlleyStyle"/>, which picks the chevron color, the ground and the debris at the two edges.</summary>
-    public static PixelCanvas GapAlley(int styleKey)
+    public static PixelCanvas GapAlley(int styleKey, BarrierStyle barrier)
     {
         AlleyStyle style = AlleyStyle.FromKey(styleKey);
         RandomNumberGenerator r = BackdropPalette.Random(styleKey, 41);
@@ -47,19 +26,31 @@ internal static class BackdropFences
         Chevrons(c, new[] { 0xc8a840, 0xd8d4c0, 0xd07a34, 0x58b8b0 }[style.Tint]);
         GapDebris(c, style.Left, 23, 36, r);
         GapDebris(c, style.Right, 51, 33, r);
-        // Short stubs of mesh and rail either side, bent where the fence was cut.
-        Mesh(c, 5, 9, r, 0);
-        Mesh(c, 66, 9, r, 0);
-        Rail(c, 5, 8);
-        Rail(c, 67, 8);
-        Wire(c, 5, 6);
-        Wire(c, 69, 6);
+        // Short stubs of the barrier either side, where it was cut.
+        PixelCanvas piece = Tile(barrier, 0, false);
+        Stub(c, piece, 5);
+        Stub(c, piece, 66);
         Post(c, 0, 5);
         Post(c, 75, 5);
         // Hazard bands near the foot of both posts.
         HazardBand(c, 0, 5);
         HazardBand(c, 75, 5);
         return c;
+    }
+
+    private static void Stub(PixelCanvas c, PixelCanvas piece, int left)
+    {
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < 9; x++)
+            {
+                Color color = piece.Get(x + 8, y);
+                if (color.A > 0f)
+                {
+                    c.Put(left + x, y, color);
+                }
+            }
+        }
     }
 
     private static void Cobbles(PixelCanvas c)
@@ -134,18 +125,15 @@ internal static class BackdropFences
         return c;
     }
 
-    private static void Mesh(PixelCanvas c, int x0, int width, RandomNumberGenerator r, int phase)
+    private static void Mesh(PixelCanvas c, int x0, int width, int top, bool holed)
     {
         Color line = BackdropPalette.Hex(0x14141c).WithAlpha(0.8f);
         Color sheen = BackdropPalette.Steel.Light.WithAlpha(0.6f);
-        int tearX = r.RandiRange(6, 22);
-        int tearY = r.RandiRange(18, 28);
-        bool tear = r.Randf() < 0.3f;
-        for (int y = 10; y < 41; y++)
+        for (int y = top; y < 41; y++)
         {
             for (int x = x0; x < x0 + width; x++)
             {
-                int wx = x + 1000 + phase;
+                int wx = x + 1000;
                 bool a = ((wx - y) & 7) == 0;
                 bool b = ((wx + y) & 7) == 0;
                 if (!a && !b)
@@ -153,7 +141,7 @@ internal static class BackdropFences
                     continue;
                 }
 
-                if (tear && width > 16 && Math.Abs(x - tearX) + Math.Abs(y - tearY) * 2 < 9)
+                if (holed && Math.Abs(x - 16) + (Math.Abs(y - 27) * 2) < 13)
                 {
                     continue;
                 }
@@ -221,58 +209,6 @@ internal static class BackdropFences
         }
 
         c.Rect(x, 28, w, 1, BackdropPalette.Hazard.Light);
-    }
-
-    private static void Litter(PixelCanvas c, RandomNumberGenerator r, int minX, int maxX, int postX)
-    {
-        // Paper, tape, bag and leaves caught in the mesh.
-        List<(int X, int Y)> placed = [];
-        if (r.Randf() < 0.65f)
-        {
-            int w = r.RandiRange(6, 9);
-            int h = r.RandiRange(7, 10);
-            int x = r.RandiRange(minX, maxX - w);
-            int y = r.RandiRange(13, 26);
-            if (postX < 0 || x + w < postX - 1 || x > postX + 5)
-            {
-                Paper(c, r, x, y, w, h);
-                placed.Add((x, y));
-            }
-        }
-
-        if (r.Randf() < 0.4f)
-        {
-            int x = r.RandiRange(minX + 2, maxX - 12);
-            int y = r.RandiRange(13, 30);
-            if (postX < 0 || x + 10 < postX - 1 || x > postX + 5)
-            {
-                Tape(c, x, y, 10, r.Randf() < 0.5f);
-            }
-        }
-
-        if (r.Randf() < 0.35f)
-        {
-            int x = r.RandiRange(minX, maxX - 8);
-            int y = r.RandiRange(26, 34);
-            if (postX < 0 || x + 8 < postX - 1 || x > postX + 5)
-            {
-                Color bag = BackdropPalette.Hex(0xc8c8d0);
-                c.Ellipse(x, y, 7, 5, bag.WithAlpha(0.55f));
-                c.Rect(x + 1, y + 1, 3, 1, bag.WithAlpha(0.85f));
-                c.Set(x + 6, y + 1, bag.WithAlpha(0.8f));
-                c.Set(x + 7, y, bag.WithAlpha(0.6f));
-            }
-        }
-
-        for (int i = 0; i < 3; i++)
-        {
-            int x = r.RandiRange(minX, maxX);
-            int y = r.RandiRange(36, 40);
-            if (postX < 0 || x < postX - 1 || x > postX + 5)
-            {
-                c.Set(x, y, r.Randf() < 0.5f ? BackdropPalette.Hex(0x7a5a2c) : BackdropPalette.Hex(0x4a5a30));
-            }
-        }
     }
 
     private static void Paper(PixelCanvas c, RandomNumberGenerator r, int x, int y, int w, int h)

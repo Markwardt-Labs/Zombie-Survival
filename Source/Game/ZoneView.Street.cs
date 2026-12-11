@@ -156,6 +156,9 @@ public sealed partial class ZoneView
         }
     }
 
+    private static BarrierStyle BarrierAt(ZoneInfo zone, float x)
+        => StreetBarrierPlan.StyleAt(zone.District, zone.Seed, (int)(x / 32f));
+
     private static void PrefetchChunk(CityMap city, ZoneInfo zone, int index)
     {
         if (zone.Kind == ZoneKind.Tunnel)
@@ -179,7 +182,7 @@ public sealed partial class ZoneView
             {
                 int style = (city.Seed * 31) + (gate.Id / 2);
                 ArtLibrary.PrepareAlleyNorth(style);
-                ArtLibrary.PrepareFenceGapAlley(style);
+                ArtLibrary.PrepareFenceGapAlley(style, BarrierAt(zone, gate.Position));
             }
         }
 
@@ -188,7 +191,7 @@ public sealed partial class ZoneView
         (float x0, float x1) = StreetChunking.Span(index, zone.Width);
         for (float x = x0; x < x1; x += 32)
         {
-            ArtLibrary.PrepareFenceTile((int)(x / 32f));
+            ArtLibrary.PrepareFenceTile(StreetBarrierPlan.At(zone.District, zone.Seed, (int)(x / 32f)));
         }
 
         for (int wall = 0; wall < 3; wall++)
@@ -320,7 +323,7 @@ public sealed partial class ZoneView
                     AddSprite(ArtLibrary.AlleyNorth((world.City.Seed * 31) + (gate.Id / 2)), new Vector2(gate.Position, CityMap.BaseY), false, items);
                     break;
                 case GateKind.Alley:
-                    AddSprite(ArtLibrary.FenceGapAlley((world.City.Seed * 31) + (gate.Id / 2)), new Vector2(gate.Position, fenceFoot), false, items);
+                    AddSprite(ArtLibrary.FenceGapAlley((world.City.Seed * 31) + (gate.Id / 2), BarrierAt(Zone, gate.Position)), new Vector2(gate.Position, fenceFoot), false, items);
                     break;
                 case GateKind.BackDoor:
                     AddGateVisual(gate, GateStyle.Flush, new Vector2(gate.Position, fenceFoot), new Rect2(-18, -24, 36, 14), Vector2.Zero, false, items);
@@ -406,8 +409,8 @@ public sealed partial class ZoneView
                 continue;
             }
 
-            // Chain link is see-through as it is.
-            AddSprite(ArtLibrary.FenceTile((int)(x / 32f)), new Vector2(center, fenceFoot), false, items).GetParent().SetMeta(seeThroughMeta, true);
+            // The barriers are see-through as they are.
+            AddSprite(ArtLibrary.FenceTile(StreetBarrierPlan.At(Zone.District, Zone.Seed, (int)(x / 32f))), new Vector2(center, fenceFoot), false, items).GetParent().SetMeta(seeThroughMeta, true);
         }
 
         DressChunkForCampaign(index, chunk);

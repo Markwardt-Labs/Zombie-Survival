@@ -281,7 +281,7 @@ public partial class GameWorld
 
                 if (RangedRules.RecoveryChance(spec.Ammo) > 0f)
                 {
-                    BroadcastFx(zone, end + new Vector2(facing * (i * 4f), 12f + (i * 2f)), recovered ? FxKind.AmmoKept : FxKind.AmmoLost);
+                    BroadcastFx(zone, end + new Vector2(facing * (i * 4f), 12f + (i * 2f)), StuckAmmo.FxOf(spec.Ammo, recovered));
                 }
             }
         }

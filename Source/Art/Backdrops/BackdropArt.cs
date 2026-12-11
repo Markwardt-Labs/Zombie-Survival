@@ -11,13 +11,13 @@ public static class BackdropArt
     public static PixelCanvas AlleyNorth(int seed)
         => BackdropAlleys.North(seed);
 
-    /// <summary>The 32 x 44 see-through chain link fence tile that tiles horizontally. Tiles whose seed modulo 4 is zero also carry a post. The bottom row is ground contact.</summary>
-    public static PixelCanvas FenceTile(int seed)
-        => BackdropFences.Tile(seed);
+    /// <summary>A 32 x 44 see-through piece of the barrier along the front of a street, which joins its neighbours of the same style. The bottom row is ground contact.</summary>
+    public static PixelCanvas FenceTile(BarrierStyle style, int variant, bool post)
+        => BackdropFences.Tile(style, variant, post);
 
-    /// <summary>The 80 x 44 gap in the fence where an alley leads south toward the viewer, with a painted chevron on the floor.</summary>
-    public static PixelCanvas FenceGapAlley(int seed)
-        => BackdropFences.GapAlley(seed);
+    /// <summary>The 80 x 44 gap in the barrier where an alley leads south toward the viewer, with a painted chevron on the floor.</summary>
+    public static PixelCanvas FenceGapAlley(int seed, BarrierStyle barrier = BarrierStyle.ChainLink)
+        => BackdropFences.GapAlley(seed, barrier);
 
     /// <summary>The 64 x 44 low brick wall section holding a wooden service gate, with the same height and ground contact as the fence.</summary>
     public static PixelCanvas FenceGapService(int seed)

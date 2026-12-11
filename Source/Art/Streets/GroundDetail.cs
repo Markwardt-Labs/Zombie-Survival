@@ -184,15 +184,73 @@ public static class GroundDetail
     /// <summary>The number of curb styles, style 0 being the original grey curb.</summary>
     public static readonly int CurbStyles = 8;
 
-    /// <summary>Paints a 32 x 32 tiling sidewalk of a style from 1 to <see cref="SidewalkStyles"/> minus one.</summary>
-    public static PixelCanvas Sidewalk(int style)
+    /// <summary>Paints the long picture of a sidewalk of a style from 1 up that streets are laid with: blocks of the style that differ in their slabs, with stains, weeds and cracks that do not repeat from block to block.</summary>
+    public static PixelCanvas SidewalkStrip(int style)
+    {
+        PixelCanvas strip = new(GroundTiles.SidewalkWidth, 32);
+        // Flags have no square joints, so blocks of them would not meet: they are laid over the whole strip at once.
+        if (style == 8)
+        {
+            GroundDetailMore.Flagstone(strip, StreetPalette.Random(1500 + style));
+        }
+        else
+        {
+            for (int block = 0; block * 32 < strip.Width; block++)
+            {
+                strip.Image.BlitRect(Sidewalk(style, block).Image, new Rect2I(0, 0, 32, 32), new Vector2I(block * 32, 0));
+            }
+        }
+
+        RandomNumberGenerator r = StreetPalette.Random(1700 + style);
+        for (int i = 0; i < 18; i++)
+        {
+            int cx = r.RandiRange(0, strip.Width - 1);
+            int cy = r.RandiRange(4, 27);
+            int rx = r.RandiRange(3, 8);
+            int ry = r.RandiRange(2, 4);
+            for (int y = -ry; y <= ry; y++)
+            {
+                for (int x = -rx; x <= rx; x++)
+                {
+                    if (((x * x) / (float)(rx * rx)) + ((y * y) / (float)(ry * ry)) <= 1f && r.Randf() < 0.5f)
+                    {
+                        int px = (cx + x + strip.Width) % strip.Width;
+                        strip.Put(px, cy + y, strip.Get(px, cy + y).Darkened(0.12f));
+                    }
+                }
+            }
+        }
+
+        for (int i = 0; i < 12; i++)
+        {
+            GroundTiles.Weed(strip, r.RandiRange(0, strip.Width - 1), r.RandiRange(3, 31), r.Randf() < 0.3f);
+        }
+
+        // Planks do not crack as stone does.
+        for (int i = 0; i < (style == 4 ? 0 : 4); i++)
+        {
+            int x = (i * 64) + r.RandiRange(0, 50);
+            int y = r.RandiRange(4, 26);
+            for (int s = 0; s < r.RandiRange(8, 16); s++)
+            {
+                int px = (x + s) % strip.Width;
+                strip.Put(px, y, strip.Get(px, y).Darkened(0.4f));
+                y = Math.Clamp(y + r.RandiRange(-1, 1), 1, 30);
+            }
+        }
+
+        return strip;
+    }
+
+    /// <summary>Paints a 32 x 32 tiling sidewalk of a style from 1 to <see cref="SidewalkStyles"/> minus one. Variants of a style share its joints and differ in what is random about it.</summary>
+    public static PixelCanvas Sidewalk(int style, int variant = 0)
     {
         if (style >= 7)
         {
-            return GroundDetailMore.Sidewalk(style);
+            return GroundDetailMore.Sidewalk(style, variant);
         }
 
-        RandomNumberGenerator r = StreetPalette.Random(900 + style);
+        RandomNumberGenerator r = StreetPalette.Random(900 + style + (variant * 101));
         PixelCanvas c = new(32, 32);
         switch (style)
         {

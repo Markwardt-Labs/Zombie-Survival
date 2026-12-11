@@ -48,6 +48,8 @@ public sealed partial class FigureTells : Node2D
 
     private DrawLayer? shine;
 
+    private DrawLayer? blaze;
+
     private float eyesLeft;
 
     private bool chained;
@@ -112,6 +114,7 @@ public sealed partial class FigureTells : Node2D
 
         tells = value;
         UpdateShine();
+        UpdateBlaze();
         Wake();
     }
 
@@ -218,6 +221,7 @@ public sealed partial class FigureTells : Node2D
 
         Spawn(dt);
         UpdateShine();
+        UpdateBlaze();
         QueueRedraw();
         if (tells == FigureTell.None && !chained && particles.Count == 0 && eyesLeft <= 0f)
         {
@@ -457,12 +461,13 @@ public sealed partial class FigureTells : Node2D
         Color cloth = new(0.2f, 0.78f, 0.86f);
         Color edge = new(0.05f, 0.18f, 0.24f);
         float brow = MathF.Round(-h + 4f);
-        DrawRect(new Rect2(-6f, brow - 1f, 12f, 4f), edge);
-        DrawRect(new Rect2(-5f, brow, 10f, 2f), cloth);
+        // Thin cloth tied round the head, knotted at the back: any thicker and it reads as a bar floating over the figure.
+        DrawRect(new Rect2(-5f, brow, 10f, 1f), cloth);
+        DrawRect(new Rect2(-5f, brow + 1f, 10f, 1f), edge);
         float flick = MathF.Round(MathF.Sin(clock * 3f));
-        float tail = flip > 0f ? -10f : 6f;
-        DrawRect(new Rect2(tail, brow + flick, 4f, 2f), cloth);
-        DrawRect(new Rect2(tail + (flip > 0f ? 1f : 0f), brow + 3f - flick, 3f, 2f), cloth.Darkened(0.2f));
+        float knot = flip > 0f ? -7f : 5f;
+        DrawRect(new Rect2(knot, brow, 2f, 2f), cloth);
+        DrawRect(new Rect2(knot + (flip > 0f ? -1f : 1f), brow + 2f + MathF.Max(0f, flick), 2f, 3f), cloth.Darkened(0.2f));
     }
 
     // A brass keepsake on a red cord that hangs over the chest and swings a little.
@@ -474,9 +479,8 @@ public sealed partial class FigureTells : Node2D
         Vector2 charm = new(swing, neck + 7f);
         DrawLine(new Vector2(-4f, neck), charm, cord, 1f);
         DrawLine(new Vector2(4f, neck), charm, cord, 1f);
-        DrawRect(new Rect2(charm + new Vector2(-3f, 0f), new Vector2(6f, 6f)), new Color(0.22f, 0.15f, 0.04f));
-        DrawRect(new Rect2(charm + new Vector2(-2f, 1f), new Vector2(4f, 4f)), new Color(0.96f, 0.78f, 0.26f));
-        DrawRect(new Rect2(charm + new Vector2(-1f, 2f), new Vector2(1f, 1f)), Colors.White);
+        DrawRect(new Rect2(charm + new Vector2(-2f, 0f), new Vector2(4f, 4f)), new Color(0.22f, 0.15f, 0.04f));
+        DrawRect(new Rect2(charm + new Vector2(-1f, 1f), new Vector2(2f, 2f)), new Color(0.96f, 0.78f, 0.26f));
     }
 
     // A round army canteen on a webbing strap across the chest, riding on the hip.
@@ -595,19 +599,34 @@ public sealed partial class FigureTells : Node2D
         DrawRect(new Rect2(bell + new Vector2(-1f, 4f), new Vector2(2f, 2f)), edge);
     }
 
-    // Flames up the body: a few tongues of differing height that sway; they move slowly and never blink.
-    private void DrawFlames(float h)
+    // Fire gives its own light, so the dark leaves it alone.
+    private void UpdateBlaze()
     {
-        Color outer = new(0.95f, 0.38f, 0.06f, 0.9f);
-        Color inner = new(1f, 0.82f, 0.28f, 0.95f);
+        bool on = tells.HasFlag(FigureTell.Burning);
+        if (!on && blaze == null)
+        {
+            return;
+        }
+
+        if (blaze == null)
+        {
+            blaze = new DrawLayer(PaintFlames, 0) { Material = new CanvasItemMaterial { LightMode = CanvasItemMaterial.LightModeEnum.Unshaded } };
+            AddChild(blaze);
+        }
+
+        blaze.Visible = on;
+        blaze.QueueRedraw();
+    }
+
+    // The same tongues as burning ground, licking up from the legs and the trunk; they sway slowly and never blink.
+    private void PaintFlames(DrawLayer layer)
+    {
+        float h = Height;
         for (int i = 0; i < 5; i++)
         {
-            float x = -8f + (i * 4f);
-            float top = h * (0.28f + (0.1f * (i % 3))) + (2f * MathF.Sin((clock * 3.2f) + (i * 1.7f)));
-            float baseY = -h * (0.18f + (0.1f * (i % 2)));
-            Vector2[] tongue = [new(x - 2f, baseY), new(x + (MathF.Sin((clock * 2.6f) + i) * 1.5f), baseY - top), new(x + 2f, baseY)];
-            DrawColoredPolygon(tongue, outer);
-            DrawColoredPolygon([new Vector2(x - 1f, baseY), new Vector2(x, baseY - (top * 0.55f)), new Vector2(x + 1f, baseY)], inner);
+            float tall = (h * (0.26f + (0.09f * (i % 3)))) + (2f * MathF.Sin((clock * 3.2f) + (i * 1.7f)));
+            float foot = -h * (0.04f + (0.22f * (i % 2)));
+            FlamePaint.Tongue(layer, -8f + (i * 4f), MathF.Round(foot), tall, 5 + (i % 2), (clock * 0.45f) + i);
         }
     }
 
@@ -726,11 +745,6 @@ public sealed partial class FigureTells : Node2D
         if (tells.HasFlag(FigureTell.Tolling))
         {
             DrawBell(h, flip);
-        }
-
-        if (tells.HasFlag(FigureTell.Burning))
-        {
-            DrawFlames(h);
         }
 
         if (tells.HasFlag(FigureTell.Clotted))

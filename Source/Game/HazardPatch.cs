@@ -127,7 +127,8 @@ public sealed partial class HazardPatch : Node2D
             float size = 8f + (FigureMath.Hash(seed, i, 3) * 10f) + (MathF.Sin(drift) * 1.5f);
             Color color = i % 3 == 0 ? new Color(0.62f, 0.8f, 0.2f) : i % 3 == 1 ? new Color(0.4f, 0.68f, 0.22f) : new Color(0.3f, 0.5f, 0.2f);
             color.A = 0.45f * fade;
-            DrawRect(new Rect2((int)(x - (size / 2f)), (int)(y - (size / 2f)), (int)size, (int)(size * 0.8f)), color);
+            // Round puffs, as the smoke of a thrown bomb is: square blocks read as a fault in the picture.
+            FlamePaint.Oval(this, new Vector2((int)x, (int)y), size * 0.6f, size * 0.48f, color);
         }
 
         Color ground = new(0.3f, 0.5f, 0.15f, 0.22f * fade);

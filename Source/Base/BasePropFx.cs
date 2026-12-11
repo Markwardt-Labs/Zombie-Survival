@@ -134,9 +134,9 @@ public sealed partial class BasePropFx : Node2D
                     DrawRect(new Rect2(at, new Vector2(1f, 2f)), new Color(0.5f, 0.75f, 1f, 0.9f));
                     break;
                 case BaseFx.Flies:
-                    // A dark body with a pale wing over it, so a fly reads against dark boards and light ones.
-                    DrawRect(new Rect2(at, new Vector2(2f, 2f)), new Color(0.05f, 0.06f, 0.04f, 1f));
-                    DrawRect(new Rect2(at + new Vector2(0f, -1f), new Vector2(2f, 1f)), new Color(0.82f, 0.86f, 0.9f, 0.85f));
+                    // A dark body with a one pixel wing, so a fly reads against dark boards and light ones. Any bigger and a still swarm looks like pairs of eyes.
+                    DrawRect(new Rect2(at, new Vector2(2f, 1f)), new Color(0.05f, 0.06f, 0.04f, 1f));
+                    DrawRect(new Rect2(at + new Vector2(t < 0.5f ? 0f : 1f, -1f), new Vector2(1f, 1f)), new Color(0.82f, 0.86f, 0.9f, 0.85f));
                     break;
             }
         }

@@ -217,11 +217,13 @@ public sealed partial class ZoneView
             PlayerActor { IsHiding: false, Dead: false } or PartyActor or SurvivorActor or TraderActor or StrangerActor or CrewActor or SpecialActor or HostileActor { Alive: true } or WardenActor or CampfireActor or DefenderActor or EncounterFigureNode or ContractEscortNode
                 => OcclusionRules.Box(node.Position, figureWidth, figureHeight),
             // A body lies low and wide, whoever it was.
-            HostileActor { Alive: false } => OcclusionRules.Box(node.Position, 28f, 10f),
+            HostileActor { Alive: false } or PlayerActor { Dead: true, IsHiding: false } => OcclusionRules.Box(node.Position, 28f, 10f),
             // One lying in wait is not given away.
             ZombieActor { State: ZombieState.Dormant } => null,
             ZombieActor zombie => zombie.Alive ? OcclusionRules.Box(node.Position, figureWidth, figureHeight) : OcclusionRules.Box(node.Position, 28f, 10f),
             PetActor or DogActor => OcclusionRules.Box(node.Position, 18f, 14f),
+            // A fuse spitting out of sight is a nasty surprise.
+            LitBomb => OcclusionRules.Box(node.Position, 16f, 10f),
             FeralActor { Alive: true } => OcclusionRules.Box(node.Position, 30f, 22f),
             _ => null,
         };

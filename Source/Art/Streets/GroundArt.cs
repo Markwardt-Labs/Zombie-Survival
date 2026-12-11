@@ -7,10 +7,10 @@ public sealed class GroundArt
     {
     }
 
-    /// <summary>Gets the 64x64 tiling asphalt.</summary>
+    /// <summary>Gets the 512x64 tiling asphalt.</summary>
     public Texture2D Asphalt { get; private init; } = null!;
 
-    /// <summary>Gets the 32x32 tiling paving slabs.</summary>
+    /// <summary>Gets the 256x32 tiling paving slabs.</summary>
     public Texture2D Sidewalk { get; private init; } = null!;
 
     /// <summary>Gets the 32x12 curb face, tiling horizontally.</summary>

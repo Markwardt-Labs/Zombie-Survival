@@ -116,10 +116,13 @@ public static class TitleArt
         for (int index = 0; index < word.Length; index++)
         {
             string[] rows = glyphs[word[index]];
+            int last = -2;
             for (int col = 0; col < 5; col++)
             {
-                if (rows[6][col] == '1' && random.Chance(0.45f))
+                // Never two side by side: a bunch of drips under a rounded letter reads as its point, and a U turns into a V.
+                if (rows[6][col] == '1' && random.Chance(0.45f) && col > last + 1)
                 {
+                    last = col;
                     int px = x + (index * 6 * scale) + (col * scale) + (scale / 2);
                     int length = random.Int(3, 12);
                     int top = y + (7 * scale);

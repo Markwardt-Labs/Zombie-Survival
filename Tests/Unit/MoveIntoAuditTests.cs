@@ -397,6 +397,15 @@ public class MoveIntoAuditTests(Node testScene) : TestClass(testScene)
 
 
     [Test]
+    public void TheCrossOfALostOutpostLiesOnItsDoor()
+    {
+        // A door forty tall standing on the ground: the thirty pixels of the cross all fall within it.
+        float foot = BaseMarkerPlan.LostCrossFoot(100f, 140f);
+        (foot - 30f).ShouldBeGreaterThanOrEqualTo(100f);
+        foot.ShouldBeLessThanOrEqualTo(140f);
+    }
+
+    [Test]
     public void NoBodyCanStandOnTheGroundPiecesOfTheBaseAndOutpostMarkers()
     {
         List<string> failures = [];

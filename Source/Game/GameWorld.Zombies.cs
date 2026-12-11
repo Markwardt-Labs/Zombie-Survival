@@ -807,9 +807,9 @@ public partial class GameWorld
             return;
         }
 
-        if (kind is FxKind.AmmoKept or FxKind.AmmoLost)
+        if (StuckAmmo.Shows(kind, out string? piece, out bool recovers))
         {
-            EntityParent(zone).AddChild(new StuckAmmo(position, kind == FxKind.AmmoKept, (position.X % 3f) - 1f, () => Local != null && Local.Zone == zone ? Local.Position : null));
+            EntityParent(zone).AddChild(new StuckAmmo(position, recovers, (position.X % 3f) - 1f, () => Local != null && Local.Zone == zone ? Local.Position : null, piece));
             return;
         }
 

@@ -123,6 +123,21 @@ public partial class AutoPilot
         Shot("status2_arrows_stuck");
         await Wait(1.2);
         Shot("status2_arrows_leaving");
+        await Wait(1.0);
+
+        // Every thrown weapon and the sling stone, kept above and lost below.
+        for (int i = 0; i < StuckAmmo.Pieces.Count; i++)
+        {
+            Vector2 at = spot + new Vector2(-130f + (i * 40f), 20f);
+            world.SpawnFxPublic(street.Id, at, StuckAmmo.FxOf(StuckAmmo.Pieces[i], true));
+            world.SpawnFxPublic(street.Id, at + new Vector2(0f, 28f), StuckAmmo.FxOf(StuckAmmo.Pieces[i], false));
+        }
+
+        await Wait(0.2);
+        Shot("status2_pieces_stuck");
+        await Wait(0.55);
+        Shot("status2_pieces_breaking");
+        await Wait(1.5);
 
         // Fire burns lower and steams in a downpour.
         world.SpawnHazard(HazardKind.Fire, street.Id, spot + new Vector2(-80f, 0f));

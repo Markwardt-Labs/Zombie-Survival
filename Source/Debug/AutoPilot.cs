@@ -194,7 +194,7 @@ public sealed partial class AutoPilot : Node
             int x = (i % perRow) * 80;
             int y = (i / perRow) * 270;
             sheet.BlendRect(north, new Rect2I(Vector2I.Zero, north.GetSize()), new Vector2I(x + 4, y));
-            Image gap = ArtLibrary.FenceGapAlley(first + i).GetImage();
+            Image gap = ArtLibrary.FenceGapAlley(first + i, BarrierStyle.ChainLink).GetImage();
             sheet.BlendRect(gap, new Rect2I(Vector2I.Zero, gap.GetSize()), new Vector2I(x, y + 175));
         }
 

@@ -4,6 +4,11 @@ public partial class ZombieActor
 {
     private float howlLeft = ZombieRules.HowlInterval;
 
+    private bool flashed;
+
+    /// <summary>Gets whether a flash is why the zombie reels: it shields its eyes until it is over it.</summary>
+    public bool Flashed => flashed && State == ZombieState.Hurt;
+
     /// <summary>Rocks the zombie back on its heels for some seconds, as a heavy blow does. Zombies that lie in wait, are rising or are dead are not moved.</summary>
     public void Stagger(float seconds)
     {
@@ -25,6 +30,7 @@ public partial class ZombieActor
         }
 
         Stagger(seconds);
+        flashed = true;
         if (!Elite)
         {
             targetPeer = -1;

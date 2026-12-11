@@ -310,8 +310,17 @@ public sealed partial class HostileActor : Node2D
         Separate(dt);
     }
 
-    /// <summary>Leaves the hostile reeling for some seconds, as a flashbang does; one already running away keeps running.</summary>
-    public void Daze(float seconds)
+    private bool flashed;
+
+    /// <summary>Gets whether a flash is why they reel: they shield their eyes until they are over it.</summary>
+    public bool Flashed => flashed && State == HostileState.Hurt;
+
+    /// <summary>Sets what the host said about a flash in the eyes.</summary>
+    public void SetFlashed(bool value)
+        => flashed = value;
+
+    /// <summary>Leaves the hostile reeling for some seconds, as a flashbang does when <paramref name="flash"/> is set; one already running away keeps running.</summary>
+    public void Daze(float seconds, bool flash = false)
     {
         if (!Alive || State == HostileState.Flee || seconds <= 0f)
         {
@@ -320,6 +329,7 @@ public sealed partial class HostileActor : Node2D
 
         stunTimer = Math.Max(State == HostileState.Hurt ? stunTimer : 0f, seconds);
         SetState(HostileState.Hurt);
+        flashed |= flash;
     }
 
     /// <summary>Applies a hit; returns true if it killed the hostile.</summary>
@@ -396,7 +406,7 @@ public sealed partial class HostileActor : Node2D
     public HostileMood Mood { get; private set; }
 
     /// <summary>Gets what shows on the figure for its mood.</summary>
-    public FigureTell ShownTells => !Alive ? FigureTell.None : Mood switch
+    public FigureTell ShownTells => !Alive ? FigureTell.None : (Flashed ? FigureTell.Blinded : FigureTell.None) | Mood switch
     {
         HostileMood.Raging => FigureTell.Enraged,
         HostileMood.Faltering => FigureTell.Sweat | FigureTell.Doubt,
@@ -540,6 +550,7 @@ public sealed partial class HostileActor : Node2D
         }
 
         State = state;
+        flashed &= state == HostileState.Hurt;
         PlayFor(state);
     }
 

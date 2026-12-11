@@ -27,6 +27,9 @@ public static class WaterRules
     /// <summary>A survivor with less water than this is offered a drink.</summary>
     public static readonly float WantsBelow = 90f;
 
+    /// <summary>The id of the fountain before the manor house. It is part of the yard and not a prop, and stands stagnant until the base has safe water.</summary>
+    public static readonly string ManorFountain = "manor_fountain";
+
     private static readonly Dictionary<string, WaterSourceKind> pieces = new()
     {
         ["bath_sink"] = WaterSourceKind.Tap,
@@ -79,6 +82,10 @@ public static class WaterRules
     public static int Left(int capacity, int drawn)
         => capacity < 0 ? -1 : Math.Max(0, capacity - Math.Max(0, drawn));
 
+    /// <summary>Returns the count of drinks drawn after one more. A source that never runs out is only marked as used, so losing the water works later finds the pipes as they were.</summary>
+    public static int Drawn(int capacity, int drawn)
+        => capacity < 0 ? Math.Max(1, drawn) : drawn + 1;
+
     /// <summary>Returns whether the water of a source is foul: brown with rust from a pipe, or green and standing. It always shows.</summary>
     /// <param name="kind">The kind of source.</param>
     /// <param name="propId">The piece.</param>
@@ -95,6 +102,8 @@ public static class WaterRules
         return kind switch
         {
             WaterSourceKind.Tap or WaterSourceKind.Hydrant or WaterSourceKind.Fountain => Roll(seed, 2) < RustyShare,
+            // The manor fountain turns stagnant until the base has safe water to run through it.
+            WaterSourceKind.Pool when propId == ManorFountain => !safe,
             // The plaza fountain's own art holds blue water in one of its looks and sludge in the others.
             WaterSourceKind.Pool => propId != "plaza_fountain" || look != 1,
             WaterSourceKind.Trough => Roll(seed, 2) < GreenTroughShare,

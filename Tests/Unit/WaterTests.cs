@@ -61,6 +61,39 @@ public class WaterTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void TheManorFountainStagnatesUntilTheBaseHasSafeWaterAndNeverRunsDry()
+    {
+        WaterRules.Foul(WaterSourceKind.Pool, WaterRules.ManorFountain, 0, 0, false).ShouldBeTrue();
+        WaterRules.Foul(WaterSourceKind.Pool, WaterRules.ManorFountain, 0, 0, true).ShouldBeFalse();
+        byte[] stagnant = WaterArt.Paint(WaterRules.ManorFountain, 72, 64, 0, -1, -1, true, false, 0).Image.GetData();
+        stagnant.SequenceEqual(WaterArt.Paint(WaterRules.ManorFountain, 72, 64, 0, -1, -1, false, false, 0).Image.GetData()).ShouldBeFalse();
+        WaterRules.Capacity(WaterSourceKind.Pool, 0, 0, false).ShouldBe(-1);
+        CityMap city = TestCities.Get(4);
+        city.Manor.Scenery.Count(d => d.Kind == "fountain").ShouldBe(1);
+        byte[] first = WaterArt.Paint(WaterRules.ManorFountain, 72, 64, 0, -1, -1, false, false, 0).Image.GetData();
+        byte[] second = WaterArt.Paint(WaterRules.ManorFountain, 72, 64, 0, -1, -1, false, false, 1).Image.GetData();
+        first.SequenceEqual(second).ShouldBeFalse();
+        WaterArt.Animates(WaterRules.ManorFountain, -1, false).ShouldBeTrue();
+    }
+
+    [Test]
+    public void ASourceThatNeverRunsOutIsOnlyMarkedAsUsed()
+    {
+        WaterRules.Drawn(-1, 0).ShouldBe(1);
+        WaterRules.Drawn(-1, 1).ShouldBe(1);
+        WaterRules.Drawn(-1, 3).ShouldBe(3);
+        WaterRules.Drawn(4, 1).ShouldBe(2);
+    }
+
+    [Test]
+    public void AGreenJugDrainsToGreenGlass()
+    {
+        Color green = WaterArt.Paint("water_cooler", 16, 42, 3, 3, 0, false, true, 0).Image.GetPixel(7, 5);
+        Color blue = WaterArt.Paint("water_cooler", 16, 42, 0, 3, 0, false, true, 0).Image.GetPixel(7, 5);
+        (green.G - green.B).ShouldBeGreaterThan(blue.G - blue.B);
+    }
+
+    [Test]
     public void ADrawnSourceLooksDrawn()
     {
         foreach ((string id, int width, int height) in new[] { ("bath_sink", 24, 36), ("sink_counter", 52, 40), ("water_cooler", 16, 42), ("hydrant", 14, 22), ("water_fountain", 16, 34) })

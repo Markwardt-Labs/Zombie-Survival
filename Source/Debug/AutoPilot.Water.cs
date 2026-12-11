@@ -19,7 +19,7 @@ public partial class AutoPilot
         world.Lighting.DebugFreezeClock = true;
         world.Lighting.Cycle.Set(12f);
 
-        string[] pieces = ["bath_sink", "sink_counter", "water_cooler", "hydrant", "water_fountain", "stone_fountain", "plaza_fountain", "water_trough", "stone_well", "wellhead"];
+        string[] pieces = ["bath_sink", "sink_counter", "water_cooler", "hydrant", "water_fountain", "stone_fountain", "plaza_fountain", "water_trough", "stone_well", "wellhead", WaterRules.ManorFountain];
         List<Image> crops = [];
         int columns = 4;
         foreach (string piece in pieces)
@@ -44,7 +44,8 @@ public partial class AutoPilot
             {
                 spot = candidate;
                 zone = world.City.Zones[spot.Zone];
-                world.DebugTeleport(spot.Zone, spot.Foot + new Vector2(side * ((spot.Width / 2f) + 4f), zone.IsRoom ? 11f : 4f));
+                world.DebugClearZone(spot.Zone);
+                world.DebugTeleport(spot.Zone, spot.Foot + new Vector2(side * ((spot.Width / 2f) + 4f), zone.IsRoom || piece == WaterRules.ManorFountain ? 11f : 4f));
                 world.Local.FaceRight(side <= 0f);
                 await Wait(0.5);
                 if (world.DebugWaterTarget == spot.Key && world.PromptText?.Contains("stray") != true && (world.PromptText?.Contains("Drink") == true || world.Marker.Summary.Contains("[R]")))
@@ -87,7 +88,7 @@ public partial class AutoPilot
                     await Tap(GameInput.Secondary);
                     await Wait(0.3);
                     crops.Add(PlayerCrop(world));
-                    await Wait(1.6);
+                    await Wait(1.9);
                     Check(world.Local.Bag.CountOf(filled) == had + 1 && world.Local.Bag.CountOf("bottle") == 0, $"{piece}: bottle not filled ({world.PromptText})");
                 }
                 else

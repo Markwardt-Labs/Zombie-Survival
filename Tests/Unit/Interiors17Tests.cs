@@ -180,4 +180,13 @@ public class Interiors17Tests(Node testScene) : TestClass(testScene)
 
         checkedFronts.Count.ShouldBeGreaterThan(40);
     }
+
+    [Test]
+    public void TheManorIsLitOnlyWhileSomebodyLivesThere()
+    {
+        CityMap city = TestCities.Get(4);
+        List<ZoneInfo> floors = [.. city.Buildings[city.Manor.BuildingId].Rooms.Select(r => city.Zones[r])];
+        floors.ShouldAllBe(f => RoomLights.Plan(f, f.District, false, 0).Count == 0);
+        floors.ShouldAllBe(f => RoomLights.Plan(f, f.District, true, 0).Count > 0);
+    }
 }

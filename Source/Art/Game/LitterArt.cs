@@ -23,6 +23,9 @@ public enum LitterKind : byte
 
     /// <summary>Broken glass.</summary>
     Glass,
+
+    /// <summary>The glass of a smashed vending machine with the cans and packets that tumbled out.</summary>
+    Vending,
 }
 
 /// <summary>The small flat messes left on the floor in front of a searched container, painted on demand in a few variants each.</summary>
@@ -42,7 +45,7 @@ public static class LitterArt
             ContainerKind.Fridge or ContainerKind.Cabinet or ContainerKind.Shelf or ContainerKind.Counter => LitterKind.Tins,
             ContainerKind.Medical or ContainerKind.CrashCart or ContainerKind.Lab => LitterKind.Dressings,
             ContainerKind.Tools or ContainerKind.Armory or ContainerKind.Vehicle or ContainerKind.Maintenance => LitterKind.Tools,
-            ContainerKind.Vending => LitterKind.Glass,
+            ContainerKind.Vending => LitterKind.Vending,
             _ => LitterKind.Packing,
         };
 
@@ -52,6 +55,7 @@ public static class LitterArt
         {
             "filing_cabinet" or "card_catalog" or "evidence_locker" => LitterKind.Papers,
             "radio_rack" or "control_cabinet" or "siren_cabinet" or "gun_rack" => LitterKind.Tools,
+            _ when VendingRules.IsMachine(propId) => LitterKind.Vending,
             _ => Of(kind),
         };
 
@@ -158,6 +162,39 @@ public static class LitterArt
                 }
 
                 c.Ellipse(19, 6, 9, 5, new Color(0.34f, 0.2f, 0.16f));
+                break;
+            case LitterKind.Vending:
+                Color pane = new(0.72f, 0.88f, 0.93f, 0.9f);
+                for (int i = 0; i < 11; i++)
+                {
+                    int x = random.Int(0, 27);
+                    int y = random.Int(1, 10);
+                    c.Line(x, y, x + random.Int(1, 4), y - random.Int(0, 2), pane);
+                    c.Set(x + 1, y + 1, pane.Darkened(0.3f));
+                }
+
+                Color[] drinks = [new(0.78f, 0.27f, 0.22f), new(0.3f, 0.5f, 0.78f), new(0.34f, 0.64f, 0.38f), new(0.88f, 0.55f, 0.18f)];
+                Color metal = new(0.82f, 0.84f, 0.88f);
+                // Three cans rolled apart, one in each third so none lies on another.
+                for (int i = 0; i < 3; i++)
+                {
+                    int x = (i * 10) + random.Int(0, 4);
+                    int y = random.Int(1, 8);
+                    Color drink = drinks[(variant + i) % drinks.Length];
+                    c.Rect(x + 1, y + 1, 6, 3, shadow);
+                    c.Rect(x, y, 6, 3, drink);
+                    c.Rect(x, y, 6, 1, drink.Lightened(0.3f));
+                    c.Rect(x, y, 1, 3, metal);
+                    c.Rect(x + 5, y, 1, 3, metal.Darkened(0.35f));
+                }
+
+                // A snack packet.
+                Color wrap = new(0.9f, 0.74f, 0.24f);
+                int px = random.Int(6, 19);
+                c.Rect(px, 7, 6, 4, wrap);
+                c.Rect(px, 7, 1, 4, wrap.Darkened(0.3f));
+                c.Rect(px + 5, 7, 1, 4, wrap.Darkened(0.3f));
+                c.Rect(px + 2, 8, 2, 2, new Color(0.7f, 0.2f, 0.16f));
                 break;
             default:
                 for (int i = 0; i < 16; i++)

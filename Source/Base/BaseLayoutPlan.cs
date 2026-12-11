@@ -436,6 +436,25 @@ public static class BaseLayoutPlan
         return new BaseSeen(area, wall ? ZoneInfo.FloorTop : MathF.Round(sortY), wall ? boardShown : prop == BaseProp.Stash ? stashShown : furnitureShown);
     }
 
+    // The trees, statues and upgrade buildings of the manor yard as they are drawn. Anything may stand in front of a tree or a building, so only what would be lost behind them counts.
+    private static List<BaseSeen> SeenInYard(ManorGrounds manor, float width)
+    {
+        List<BaseSeen> seen = [];
+        foreach (YardDecor decor in manor.Scenery)
+        {
+            if (YardScenery.Picture(decor.Kind, decor.Variant, decor.Foot) is { } area)
+            {
+                seen.Add(new BaseSeen(area, decor.Foot.Y, decor.Kind is "statue" or "fountain" ? furnitureShown : 1f));
+            }
+        }
+
+        Vector2 tower = YardScenery.Tower(width, manor);
+        seen.Add(new BaseSeen(new Rect2(tower.X - 28f, tower.Y - 150f, 56f, 150f), tower.Y, 1f));
+        Vector2 workshop = YardScenery.Workshop(manor);
+        seen.Add(new BaseSeen(new Rect2(workshop.X - 58f, workshop.Y - 84f, 116f, 84f), workshop.Y, 1f));
+        return seen;
+    }
+
     // The furniture, doors and stairs of a floor as they are drawn.
     private static List<BaseSeen> SeenIn(ZoneInfo zone)
     {
@@ -591,7 +610,7 @@ public static class BaseLayoutPlan
                 keep.Add(new Rect2(foot.X - 70f, foot.Y - 14f, 140f, 34f));
             }
 
-            return new BaseSpace(zone.Id, BaseSpaceKind.Yard, floor, blockers ?? zone.Blockers, keep, wallTaken, [], manor.FenceY, manor.YardGateX, manor.HouseBaseY + 1f);
+            return new BaseSpace(zone.Id, BaseSpaceKind.Yard, floor, blockers ?? zone.Blockers, keep, wallTaken, [], manor.FenceY, manor.YardGateX, manor.HouseBaseY + 1f, SeenInYard(manor, zone.Width));
         }
 
         if (zone.Kind == ZoneKind.Roof)
@@ -640,6 +659,10 @@ public static class BaseLayoutPlan
         {
             wallTaken.Add(new Vector2(window.Position - 26f, window.Position + 26f));
         }
+
+        // The lamps and candles that burn on the floor of a lived in room.
+        BuildingInfo? building = zone.BuildingId >= 0 ? city.Buildings[zone.BuildingId] : null;
+        keep.AddRange(RoomLights.Plan(zone, building?.District ?? zone.District, true, building?.Ruin ?? 0).Where(f => !f.Wall && f.PropIndex < 0).Select(f => new Rect2(f.X - 7f, f.Y - 5f, 14f, 8f)));
 
         Rect2 inner = new(ZoneInfo.SideWall + 4f, floor.Position.Y, zone.Width - (2f * (ZoneInfo.SideWall + 4f)), floor.Size.Y - 6f);
         return new BaseSpace(zone.Id, BaseSpaceKind.Room, inner, blockers ?? zone.Blockers, keep, wallTaken, [], Seen: SeenIn(zone));

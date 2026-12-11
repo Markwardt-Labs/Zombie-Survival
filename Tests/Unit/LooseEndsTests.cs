@@ -140,6 +140,8 @@ public class LooseEndsTests(Node testScene) : TestClass(testScene)
 
         NpcIdleRules.Allowed(new NpcIdleContext(true, false, false, false, false, Wall: false)).ShouldNotContain(NpcIdlePose.Lean);
         NpcIdleRules.Allowed(new NpcIdleContext(true, false, false, false, false, Wall: true)).ShouldContain(NpcIdlePose.Lean);
+        NpcIdleRules.Allowed(new NpcIdleContext(true, false, false, false, false, Fire: true), 12f).ShouldContain(NpcIdlePose.Warm);
+        NpcIdleRules.Allowed(new NpcIdleContext(true, false, false, false, false), 12f).ShouldNotContain(NpcIdlePose.Warm);
         NpcIdleRules.Allowed(new NpcIdleContext(true, false, false, false, false, Pace: false)).ShouldNotContain(NpcIdlePose.Pace);
         NpcIdleRules.Allowed(new NpcIdleContext(true, true, false, false, false)).ShouldContain(NpcIdlePose.Pace);
         NpcIdleRules.WallSide(10f, 0f, 400f).ShouldBe(-1);

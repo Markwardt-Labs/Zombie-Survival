@@ -256,6 +256,7 @@ internal static class FacadeWeather
             }
 
             f.Use(x - 1, y - 1, tw + 2, th + 6);
+            f.Tags.Add(new Rect2I(x, y, tw + 1, th + 6));
             return;
         }
     }

@@ -51,7 +51,7 @@ public sealed partial class ZoneView
             switch (decor.Kind)
             {
                 case "fountain":
-                    AddSprite(art.Fountain, decor.Foot);
+                    AddWater(-1, AddSprite(art.Fountain, decor.Foot));
                     break;
                 case "statue":
                     AddSprite(art.Statue, decor.Foot, decor.Flip);

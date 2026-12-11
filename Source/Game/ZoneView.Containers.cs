@@ -110,8 +110,8 @@ public sealed partial class ZoneView
             node.Sprite.Texture = look.Opened ? ContainerStateArt.EmptyCache() : node.Original;
         }
 
-        // Going through something indoors leaves a mess in front of it, so a room shows that it has been turned over.
-        bool litter = look.Opened && !node.IsCache && Zone.IsRoom;
+        // Going through something indoors leaves a mess in front of it, so a room shows that it has been turned over; a smashed vending machine does so anywhere.
+        bool litter = look.Opened && !node.IsCache && (Zone.IsRoom || VendingRules.IsMachine(ContainerLooks.PropOf(node.ArtKey)));
         if (litter && node.Litter == null)
         {
             node.Litter = LitterOf(node, holder);
@@ -156,13 +156,16 @@ public sealed partial class ZoneView
 
     private Sprite2D LitterOf(ContainerNode node, Node2D holder)
     {
-        PlacedProp prop = Zone.Props[node.Info.PropIndex];
-        SeededRandom random = SeededRandom.From(prop.Seed, 9727);
-        float side = random.Range(-0.35f, 0.35f) * node.Original.GetWidth();
-        float drop = prop.Def.Placement == PropPlacement.Wall ? random.Range(9f, 14f) : random.Range(2f, 6f);
+        string propId = ContainerLooks.PropOf(node.ArtKey);
+        PlacedProp? prop = Zone.IsRoom ? Zone.Props[node.Info.PropIndex] : null;
+        int seed = prop?.Seed ?? Zone.StreetProps[node.Info.PropIndex].Seed;
+        SeededRandom random = SeededRandom.From(seed, 9727);
+        // What fell out of a machine lies right under its window; the mess of a search may lie to either side.
+        float side = random.Range(-0.35f, 0.35f) * (VendingRules.IsMachine(propId) ? 0.3f : 1f) * node.Original.GetWidth();
+        float drop = prop?.Def.Placement == PropPlacement.Wall ? random.Range(9f, 14f) : random.Range(2f, 6f);
         Sprite2D sprite = new()
         {
-            Texture = LitterArt.Get(LitterArt.Of(node.Info.Kind, prop.Def.Id), prop.Seed),
+            Texture = LitterArt.Get(LitterArt.Of(node.Info.Kind, propId), seed),
             Position = new Vector2(MathF.Round(side), MathF.Round(drop)),
             FlipH = random.Chance(0.5f),
             ZIndex = -1,

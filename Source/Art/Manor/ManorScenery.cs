@@ -70,9 +70,12 @@ internal static class ManorScenery
         }
     }
 
+    /// <summary>The size of the fountain's picture.</summary>
+    public static readonly Vector2I FountainSize = new(72, 64);
+
     public static PixelCanvas Fountain(RandomNumberGenerator random)
     {
-        PixelCanvas canvas = new(72, 64);
+        PixelCanvas canvas = new(FountainSize.X, FountainSize.Y);
         Color stone = ManorPalette.StoneLight.Shadowed(0.05f);
         Color water = ManorPalette.Hex(0x4b7a98);
         // lower basin
@@ -110,32 +113,7 @@ internal static class ManorScenery
         canvas.Rect(34, 6, 1, 12, stone.Highlighted(0.3f));
         canvas.Rect(32, 4, 8, 3, stone.Highlighted(0.1f));
         canvas.Rect(35, 0, 2, 5, stone.Highlighted(0.2f));
-        // water arcs
-        Color spray = ManorPalette.Hex(0x9cc4dc);
-        for (int side = -1; side <= 1; side += 2)
-        {
-            for (int i = 0; i < 14; i++)
-            {
-                float t = i / 14f;
-                int px = 36 + (side * (int)(2 + (t * 18f)));
-                int py = 5 + (int)((t * t * 11f) + (t * -3f));
-                canvas.Set(px, py, spray);
-                canvas.Set(px, py + 1, water);
-            }
-
-            for (int i = 0; i < 10; i++)
-            {
-                float t = i / 10f;
-                int px = 36 + (side * (int)(15 + (t * 14f)));
-                int py = 20 + (int)(t * t * 16f);
-                canvas.Set(px, py, spray);
-                canvas.Set(px, py + 1, water.Shadowed(0.1f));
-            }
-        }
-
-        canvas.Set(36, 2, ManorPalette.Hex(0xe0f0ff));
-        canvas.Set(30, 8, spray);
-        canvas.Set(43, 9, spray);
+        // The spray is painted over this by WaterArt, so a stagnant fountain can stand without it.
         ManorMaterials.Weather(canvas, 2, 44, 68, 20, random, 10, ManorPalette.Moss);
         return Finish(canvas);
     }

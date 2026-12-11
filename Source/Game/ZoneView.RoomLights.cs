@@ -26,14 +26,14 @@ public sealed partial class ZoneView
         }
 
         BuildingInfo building = world.City.Buildings[Zone.BuildingId];
-        if (building.IsManor)
-        {
-            return;
-        }
-
-        bool occupied = world.IsPlaceBuilding(building.Id) || world.Campaign.Base == building.Id;
+        // The manor is lived in while it is the base or no other has been chosen.
+        bool occupied = world.IsPlaceBuilding(building.Id) || world.Campaign.Base == building.Id || (building.IsManor && world.Campaign.Base < 0);
         roomFixtures = RoomLights.Plan(Zone, building.District ?? Zone.District, occupied, building.Ruin);
-        roomTraces = RoomTraces.Plan(Zone, occupied);
+        // The manor shows its people through its keepsakes, not through litter.
+        if (!building.IsManor)
+        {
+            roomTraces = RoomTraces.Plan(Zone, occupied);
+        }
     }
 
     // Lights a piece of furniture: the bright part sits on its picture, so it moves and hides with the piece.

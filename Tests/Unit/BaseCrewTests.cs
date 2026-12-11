@@ -180,4 +180,15 @@ public class BaseCrewTests(Node testScene) : TestClass(testScene)
         BaseCrewRules.Reaches(bench + new Vector2(90f, 14f), bench, 56f).ShouldBeFalse();
         BaseCrewRules.Reaches(bench + new Vector2(0f, 80f), bench, 56f).ShouldBeFalse();
     }
+
+    [Test]
+    public void WantedThingsStandOnTheSideNobodyElseDoes()
+    {
+        Vector2 at = new(200f, 100f);
+        RequestDisplay.Side(2, at, []).ShouldBe(1f);
+        RequestDisplay.Side(3, at, []).ShouldBe(-1f);
+        RequestDisplay.Side(2, at, [at + new Vector2(20f, 4f)]).ShouldBe(-1f);
+        RequestDisplay.Side(2, at, [at + new Vector2(20f, 40f)]).ShouldBe(1f);
+        RequestDisplay.Side(2, at, [at + new Vector2(20f, 0f), at + new Vector2(-20f, 0f)]).ShouldBe(1f);
+    }
 }

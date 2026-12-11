@@ -27,6 +27,9 @@ public sealed class NpcIdle
 
     private bool stirred;
 
+    // Where the fire close to the post burns, or null.
+    private Vector2? fire;
+
     private bool offsetHeld;
 
     // How far from the post a stroll has taken the figure, walked back from rather than jumped.
@@ -127,7 +130,8 @@ public sealed class NpcIdle
                 return;
             }
 
-            Apply(Forced ?? NpcIdleRules.Pick(key, NpcIdleRules.ClockSeconds(world.BaseHour), world.BaseHour, context));
+            fire = world.HeatSpot(zone, post);
+            Apply(Forced ?? NpcIdleRules.Pick(key, NpcIdleRules.ClockSeconds(world.BaseHour), world.BaseHour, context with { Fire = fire != null }));
         }
 
         if (stirred)
@@ -153,6 +157,10 @@ public sealed class NpcIdle
             else if (AtWork)
             {
                 sprite.Face(standRight);
+            }
+            else if (Current == NpcIdlePose.Warm && fire is { } at && Math.Abs(at.X - post.X) > 4f)
+            {
+                sprite.Face(at.X > post.X);
             }
         }
     }

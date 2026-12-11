@@ -4,6 +4,8 @@ public partial class GameWorld
 {
     private readonly ActionMarker marker = new();
 
+    private ActionAnchor? heldAim;
+
     /// <summary>Gets what the action marker shows now, such as "Open[E] Barricade[R]", or an empty text when it is hidden.</summary>
     public string MarkerSummary => marker.Summary;
 
@@ -30,7 +32,18 @@ public partial class GameWorld
         if (!DebugNoFade)
         {
             // Someone hiding is not shown, so what they hide in stays solid.
-            view.UpdateOcclusion(dt, Local.Position, marker.Shown && !Local.IsHiding ? current?.Anchor : null, visible.GetCenter().X);
+            ActionAnchor? aimed = marker.Shown && !Local.IsHiding ? current?.Anchor : null;
+            // A conversation or a shop hides the marker, but whoever is talked to stays in view.
+            if (Hud.AnyPanelOpen)
+            {
+                aimed ??= heldAim;
+            }
+            else
+            {
+                heldAim = aimed;
+            }
+
+            view.UpdateOcclusion(dt, Local.Position, aimed, visible.GetCenter().X);
         }
     }
 

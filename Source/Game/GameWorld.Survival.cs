@@ -73,7 +73,7 @@ public partial class GameWorld
     {
         ZoneInfo zone = City.Zones[Local.Zone];
         bool byFire = HeatNear(Local.Zone, Local.Position);
-        bool raining = WorldEventPlan.Rains(eventKind) && zone.IsOutdoors && zone.Kind != ZoneKind.Tunnel && !KeptDry();
+        bool raining = WorldEventPlan.Rains(eventKind) && zone.IsOutdoors && zone.Kind != ZoneKind.Tunnel && !Local.IsHiding && !KeptDry();
         float hour = lighting.Cycle.Hour;
         float dry = byFire ? 5f : zone.IsRoom ? 1f : zone.Kind != ZoneKind.Tunnel && lighting.Cycle.Daylight > 0.5f ? 0.6f : 0.3f;
         return new SurvivalStep

@@ -204,7 +204,7 @@ public static class ContainerStateArt
                 LidOpen(c, TopSurface(w, h, top, Solid), pad, lift, body, Dark);
                 break;
             default:
-                SmashOpen(c, w, top, bodyHeight, pad, lift, Dark);
+                SmashOpen(c, key, propId);
                 break;
         }
 
@@ -482,22 +482,13 @@ public static class ContainerStateArt
         c.Rect(pad + x, topY - 2, 1, 2, lid.Darkened(0.4f));
     }
 
-    private static void SmashOpen(PixelCanvas c, int w, int top, int bodyHeight, int pad, int lift, Action<int, int, int, int, Color> darken)
+    // The two vending machines are the only things broken open, each with its own window.
+    private static void SmashOpen(PixelCanvas c, string key, string propId)
     {
-        int x = (int)(w * 0.18f);
-        int width = Math.Max(5, (int)(w * 0.55f));
-        int y = top + (int)(bodyHeight * 0.2f);
-        int height = Math.Max(5, (int)(bodyHeight * 0.45f));
-        darken(x, y, width, height, new Color(0.04f, 0.05f, 0.07f));
-        Color glass = new(0.82f, 0.9f, 0.94f);
-        // Cracks radiate from the hole and a few shards lie on the ground in front.
-        int cx = pad + x + (width / 2);
-        int cy = lift + y + (height / 2);
-        c.Line(cx, cy, cx - (width / 2) - 1, cy - (height / 2) - 1, glass);
-        c.Line(cx, cy, cx + (width / 2), cy - (height / 2) - 1, glass);
-        c.Line(cx, cy, cx + (width / 2), cy + (height / 2), glass.Darkened(0.2f));
-        c.Set(cx - 2, lift + top + bodyHeight - 1, glass);
-        c.Set(cx + 3, lift + top + bodyHeight - 2, glass.Darkened(0.2f));
+        // The same on every machine, unlike a string's own hash.
+        int seed = key.Aggregate(17, (sum, letter) => ((sum * 31) + letter) & 0xffffff);
+        bool sidewalk = propId == VendingRules.SidewalkProp;
+        VendingArt.Smashed(c, sidewalk ? VendingArt.SidewalkWindow : VendingArt.IndoorWindow, sidewalk ? VendingArt.SidewalkBin : VendingArt.IndoorBin, seed);
     }
 
     private static PixelCanvas PaintPadlock(bool open)

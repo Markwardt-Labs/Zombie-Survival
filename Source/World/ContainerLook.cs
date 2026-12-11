@@ -70,6 +70,7 @@ public static class ContainerLooks
             "clothes_rack" => ContainerOpening.Gap,
             "instrument_cart" => ContainerOpening.Drawer,
             "footlocker" or "toolbox_st" => ContainerOpening.Lid,
+            _ when VendingRules.IsMachine(propId) => ContainerOpening.Smash,
             _ => OpeningOf(kind),
         };
 

@@ -47,6 +47,11 @@ public partial class GameWorld
         }
 
         LockKind kind = LockOf(zone, chosen);
+        if (kind == LockKind.None && VendingRules.IsMachine(VendingRules.PropIdOf(zone, chosen)))
+        {
+            return new Interaction { Prompt = VendingRules.Prompt, Primary = () => BeginSmash(zone, chosen), Icon = ActionIcon.Smash, Anchor = ContainerAnchor(zone, chosen) };
+        }
+
         if (kind == LockKind.None)
         {
             return new Interaction { Prompt = $"E  Search {chosen.Name}", Primary = () => BeginSearch(zone, chosen), Icon = ActionIcon.Search, Anchor = ContainerAnchor(zone, chosen) };

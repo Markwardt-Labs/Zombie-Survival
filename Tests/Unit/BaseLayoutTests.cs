@@ -89,6 +89,42 @@ public class BaseLayoutTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void TheUpgradesOfTheManorStandClearOfTheTrees()
+    {
+        CityMap city = TestCities.Get(4);
+        ManorGrounds manor = city.Manor;
+        float width = city.Zones[manor.YardZone].Width;
+        Vector2 workshop = YardScenery.Workshop(manor);
+        Vector2 garden = YardScenery.Garden(width, manor);
+        Rect2[] upgrades = [new(workshop.X - 58f, workshop.Y - 84f, 116f, 84f), new(garden.X - 64f, garden.Y - 56f, 128f, 56f)];
+        foreach (Rect2 tree in manor.Scenery.Where(d => d.Kind == "tree").Select(d => YardScenery.Picture(d.Kind, d.Variant, d.Foot)!.Value))
+        {
+            foreach (Rect2 upgrade in upgrades)
+            {
+                tree.Intersects(upgrade).ShouldBeFalse($"{tree} covers {upgrade}");
+            }
+        }
+    }
+
+    [Test]
+    public void NoPropOfTheYardIsLostBehindATree()
+    {
+        foreach (int seed in seeds)
+        {
+            CityMap city = TestCities.Get(seed);
+            ManorGrounds manor = city.Manor;
+            List<(Rect2 Area, float Foot)> trees = [.. manor.Scenery.Where(d => d.Kind == "tree").Select(d => (YardScenery.Picture(d.Kind, d.Variant, d.Foot)!.Value, d.Foot.Y))];
+            BaseLayout layout = BaseLayoutPlan.ForCity(city, manor.BuildingId, AllProjects(), seed);
+            foreach (BaseSpot spot in layout.In(manor.YardZone).Where(s => !s.Ridge && s.Info.Stand == BaseStand.Floor))
+            {
+                Rect2 picture = new(spot.Foot.X - (spot.Info.Width / 2f), spot.Foot.Y - spot.Info.Height, spot.Info.Width, spot.Info.Height);
+                float hidden = trees.Where(t => t.Foot > spot.SortY).Sum(t => t.Area.Intersection(picture).Area);
+                hidden.ShouldBeLessThanOrEqualTo((picture.Area * 0.45f) + 1f, $"seed {seed}: {spot.Prop} at {spot.Foot}");
+            }
+        }
+    }
+
+    [Test]
     public void ABareBaseShowsOnlyTheStash()
     {
         CityMap city = TestCities.Get(4);

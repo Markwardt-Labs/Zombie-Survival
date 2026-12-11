@@ -49,6 +49,9 @@ public sealed class FacadeResult(Image image, int doorCenterX, int doorWidth, st
     /// <summary>Gets the house number plate in the texture, or an empty rectangle when there is none.</summary>
     public Rect2I NumberPlate { get; init; }
 
+    /// <summary>Gets where words and tags are sprayed on the wall.</summary>
+    public IReadOnlyList<Rect2I> Tags { get; init; } = [];
+
     /// <summary>Gets the windows of the facade with the storey each is on.</summary>
     public IReadOnlyList<FacadeOpening> Openings { get; } = openings;
 

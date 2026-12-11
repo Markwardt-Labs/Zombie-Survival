@@ -30,22 +30,25 @@ internal static class StreetClutter
         int gy = c.Height - 2;
         StreetRamp body = seed % 2 == 0 ? StreetRamp.Hex(0x9a3a34) : StreetRamp.Hex(0x3a5a8a);
         StreetPaint.Slab(c, 2, 2, 26, gy - 1, body);
-        c.Rect(5, 5, 14, 30, StreetPalette.Soot);
-        for (int row = 0; row < 4; row++)
+        Rect2I window = VendingArt.SidewalkWindow;
+        c.Rect(window.Position.X - 1, window.Position.Y - 1, window.Size.X + 2, window.Size.Y + 2, StreetPalette.Iron.Dark);
+        VendingArt.Stock(c, window, (seed * 13) + random.RandiRange(0, 900));
+        // The panel beside the window: selection keys, a coin slot and a return cup.
+        c.Rect(22, 6, 5, 22, StreetPalette.Iron.Mid);
+        c.Rect(22, 6, 5, 1, StreetPalette.Iron.Light);
+        c.Rect(23, 8, 3, 2, StreetPalette.Hex(0x9ad0a0));
+        for (int key = 0; key < 4; key++)
         {
-            for (int i = 0; i < 3; i++)
-            {
-                c.Rect(6 + (i * 4), 7 + (row * 7), 3, 5, StreetPalette.Hex(new[] { 0xd8c040, 0xc84a3a, 0x58a868, 0xe0e0d0 }[random.RandiRange(0, 3)]));
-            }
+            c.Rect(23, 12 + (key * 3), 1, 2, StreetPalette.Steel.Glint);
+            c.Rect(25, 12 + (key * 3), 1, 2, StreetPalette.Steel.Glint);
         }
 
-        c.Rect(21, 6, 5, 14, StreetPalette.Iron.Mid);
-        c.Rect(22, 8, 3, 2, StreetPalette.Steel.Glint);
-        c.Rect(22, 12, 3, 2, StreetPalette.Steel.Glint);
-        StreetPaint.Slab(c, 6, 38, 18, 8, StreetPalette.IronDark);
+        c.Rect(24, 24, 1, 3, StreetPalette.Soot);
+        Rect2I bin = VendingArt.SidewalkBin;
+        StreetPaint.Slab(c, bin.Position.X, bin.Position.Y, bin.Size.X, bin.Size.Y, StreetPalette.IronDark);
         c.Rect(8, 41, 14, 3, StreetPalette.Soot);
+        c.Rect(8, 41, 14, 1, StreetPalette.Iron.Light);
         c.Rect(4, 49, 22, 2, body.Deep);
-        c.Line(8, 7, 12, 30, StreetPalette.Glass.Light.WithAlpha(0.5f), 1);
         StreetPaint.Blotch(c, 18, 44, 4, 3, StreetPalette.Rust.Dark, random, 1f);
         c.Outline(StreetPalette.Outline);
     }

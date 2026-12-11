@@ -149,16 +149,9 @@ internal static class OfficeLobbyDecor
     {
         InteriorMat body = InteriorMat.From(InteriorPalette.Pick(r, [InteriorPalette.Hex(0x9a3a36), InteriorPalette.Hex(0x3a5a8a), InteriorPalette.Hex(0x4a6a52), InteriorPalette.Hex(0x8a7a3a)]));
         c.Part(0, 0, 30, 62, body);
-        c.Rect(3, 4, 19, 37, InteriorPalette.Hex(0x1c1a22));
-        for (int i = 0; i < 4; i++)
-        {
-            int y = 5 + (i * 9);
-            c.Goods(4, y, 17, 8, r);
-            c.Rect(4, y + 8, 17, 1, InteriorPalette.Steel.Dark);
-        }
-
-        c.Rect(4, 5, 17, 36, InteriorPalette.Glass.Light.WithAlpha(0.12f));
-        c.Line(7, 38, 17, 7, InteriorPalette.Hex(0xe8f0f0).WithAlpha(0.18f));
+        Rect2I window = VendingArt.IndoorWindow;
+        c.Rect(window.Position.X - 1, window.Position.Y - 1, window.Size.X + 2, window.Size.Y + 2, InteriorPalette.Hex(0x14121a));
+        VendingArt.Stock(c, window, r.RandiRange(0, 9000));
         c.Part(24, 4, 5, 20, InteriorPalette.Plastic);
         for (int i = 0; i < 4; i++)
         {

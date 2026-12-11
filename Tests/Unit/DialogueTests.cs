@@ -241,6 +241,13 @@ public class DialogueTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void ANameWithAnArticleNeverDoublesIt()
+    {
+        DialogueContext context = Context(Speaker(DialogueKind.Survivor, SurvivorTrade.Nurse)) with { Vars = new Dictionary<string, string> { ["place"] = "The Big Pony" } };
+        DialogueText.Fill("left in this {place}, the {place} at its best, down at {place}. The {place}.", context).ShouldBe("left in this Big Pony, the Big Pony at its best, down at The Big Pony. The Big Pony.");
+    }
+
+    [Test]
     public void SelectionIsDeterministicAndVariedAcrossPeopleAndVisits()
     {
         DialogueTree tree = DialogueCatalog.For(Speaker());

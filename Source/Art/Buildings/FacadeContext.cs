@@ -70,6 +70,9 @@ internal sealed class FacadeContext
     /// <summary>Gets or sets the painted house number plate, or an empty rectangle.</summary>
     public Rect2I NumberPlate { get; set; }
 
+    /// <summary>Gets where words and tags were sprayed on the wall, which marks hung there later keep off.</summary>
+    public List<Rect2I> Tags { get; } = [];
+
     /// <summary>Gets the windows painted so far, in the order they were painted.</summary>
     public List<FacadeOpening> Openings { get; } = [];
 
@@ -181,6 +184,11 @@ internal sealed class FacadeContext
         SignY += extra;
         SignArea = new Rect2I(SignArea.Position + new Vector2I(0, extra), SignArea.Size);
         NumberPlate = new Rect2I(NumberPlate.Position + new Vector2I(0, extra), NumberPlate.Size);
+        for (int i = 0; i < Tags.Count; i++)
+        {
+            Tags[i] = new Rect2I(Tags[i].Position + new Vector2I(0, extra), Tags[i].Size);
+        }
+
         for (int i = 0; i < Used.Count; i++)
         {
             Used[i] = new Rect2I(Used[i].Position + new Vector2I(0, extra), Used[i].Size);

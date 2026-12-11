@@ -13,11 +13,11 @@ Food, water and rest run from 100 down to 0. On Normal an idle survivor empties 
 
 ## Water in the city
 
-Sinks, bathroom basins, water coolers, hydrants, drinking fountains, ornamental fountains, troughs and wells already placed in rooms and streets can be drunk from (`WaterRules`, `WaterArt`, `GameWorld.Water.cs`). The marker shows to anyone below 90 water, too hot or carrying an empty bottle: one key drinks (35 water), the other fills the bottle with Clean Water or, from foul water, a Water Bottle. At a cupboard still to be searched the drink takes the second key.
+Sinks, bathroom basins, water coolers, hydrants, drinking fountains, ornamental fountains, troughs and wells already placed in rooms and streets, and the fountain before the manor, can be drunk from (`WaterRules`, `WaterArt`, `GameWorld.Water.cs`). The marker shows to anyone below 90 water, too hot or carrying an empty bottle: one key drinks (35 water), the other fills the bottle with Clean Water or, from foul water, a Water Bottle. Someone who wants no drink fills with the first key. At a cupboard still to be searched the water takes the second key. A clear drink counts as safe water drunk.
 
-- A tap holds 2 drinks, a hydrant 4, a drinking fountain 3 and a cooler what its jug shows (3, 1 or none); a quarter of taps and fountains are already dry. Standing water and wells never run out. Connecting the water works gives the pipes pressure for good.
-- Standing water in fountains is green (except the blue look of the plaza fountain), and so are most troughs; some pipes run rusty. A drink of foul water makes the drinker sick 35 percent of the time. Safe base water runs the pipes clear.
-- Drips, the jug level, a rag on a drained spout, weed and flies show each state. The host counts the draws, which are saved (`SaveData.WaterDrawn`).
+- A tap holds 2 drinks, a hydrant 4, a drinking fountain 3 and a cooler what its jug shows (3, 1 or none); a quarter of taps and fountains are already dry. Standing water, wells and the manor fountain never run out. While the water works is connected the pipes have pressure and nothing drawn is counted against them. A thirsty survivor at a dry source is told so when there is nothing else to do there.
+- Standing water in fountains is green (except the blue look of the plaza fountain), and so are most troughs; some pipes run rusty. A drink of foul water makes the drinker sick 35 percent of the time. Safe base water runs the pipes clear. The manor yard fountain stands green and does not spray until the base has safe water.
+- Drips, the jug level, a rag on a drained spout, weed and flies show each state. The host counts the draws, which are saved (`SaveData.WaterDrawn`), and tells someone whose draw it turns down (the last of it just taken, or the bottle gone).
 
 ## Cold, heat and wet
 
@@ -36,7 +36,7 @@ Each sign slows stamina recovery (never below 40 percent in all), and exhaustion
 
 ## What shows
 
-There are no bars on the HUD. The figure hunches, slumps, flushes or turns blue, drips and sweats, and standing still shows what is wrong: holding the stomach, a hand at the throat, a yawn, hugging the arms with chattering teeth, wiping the brow, nursing a bad arm with flies about it. The survivor mutters about it in a speech bubble, the screen edges frost over, glow orange or turn a dull red, the Character page has the meters and a card per trouble, and the Journal gets a hint for each. By a fire a standing survivor holds their hands out to it, a sitter does so in turns, and wet clothes steam; each machine works these out for every player.
+There are no bars on the HUD. The figure hunches, slumps, flushes or turns blue, drips and sweats, and standing still shows what is wrong: holding the stomach, a hand at the throat, a yawn, hugging the arms with chattering teeth, wiping the brow, nursing a bad arm with flies about it. The survivor mutters about it in a speech bubble, the screen edges frost over, glow orange or turn a dull red, the Character page has the meters and a card per trouble, and the Journal gets a hint for each. By a fire a standing survivor holds their hands out to it, a sitter does so in turns, and wet clothes steam; each machine works these out for every player. Calm people with a fire by their post warm their hands at it too. Somebody hidden is out of the rain.
 
 ## Authority and saving
 

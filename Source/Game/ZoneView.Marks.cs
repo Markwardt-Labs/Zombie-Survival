@@ -69,7 +69,7 @@ public sealed partial class ZoneView
 
         bool heavy = mark == FacadeMark.Cracked;
         Texture2D scratches = WorldMarkArt.Texture(WorldMarkArt.Scratches(seed / 3, heavy));
-        int at = WorldMarkRules.BesideDoor(door.Position.X, door.End.X, facade.Width, scratches.GetWidth(), right);
+        int at = WorldMarkRules.ClearOfTags(door.Position.X, door.End.X, facade.Width, scratches.GetSize(), door.Position.Y + 4, right, facade.Tags);
         AddMark(slot.Holder, scratches, WorldMarkRules.ClearOfPlate(new Vector2(at, door.Position.Y + 4), scratches.GetSize(), facade.NumberPlate));
         if (heavy && PickWindow(facade, seed) is { } window)
         {

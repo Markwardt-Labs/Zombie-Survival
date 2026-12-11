@@ -6,7 +6,7 @@ public partial class GameHud
 
     private string? radioPick;
 
-    /// <summary>Shows the subtitles of a radio broadcast in the lower third of the screen.</summary>
+    /// <summary>Shows the subtitles of a radio broadcast at the top of the screen.</summary>
     public void ShowBroadcast(StoryBeat beat)
         => subtitles.Play(beat);
 
@@ -21,7 +21,7 @@ public partial class GameHud
     }
 
     private void BuildStory()
-        => bottomCenter.AddChild(subtitles);
+        => topCenter.AddChild(subtitles);
 
     internal Control BuildRadio()
     {

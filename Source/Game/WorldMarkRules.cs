@@ -64,6 +64,22 @@ public static class WorldMarkRules
     public static Vector2 ClearOfPlate(Vector2 at, Vector2 size, Rect2I plate)
         => plate.HasArea() && new Rect2(at, size).Intersects(plate) ? new Vector2(at.X, plate.End.Y + 1) : at;
 
+    /// <summary>Returns where a mark hung beside the door goes so it leaves sprayed words readable: on the side asked for, or on the other when only that one is clear of them.</summary>
+    public static int ClearOfTags(int doorLeft, int doorRight, int facadeWidth, Vector2 size, float y, bool preferRight, IReadOnlyList<Rect2I> tags)
+    {
+        bool Covers(int x)
+            => tags.Any(t => new Rect2(x, y, size.X, size.Y).Intersects(t));
+
+        int first = BesideDoor(doorLeft, doorRight, facadeWidth, (int)size.X, preferRight);
+        if (!Covers(first))
+        {
+            return first;
+        }
+
+        int second = BesideDoor(doorLeft, doorRight, facadeWidth, (int)size.X, !preferRight);
+        return Covers(second) ? first : second;
+    }
+
     /// <summary>Returns where a piece fits past what already stands beside a door: on the preferred side at its gap, else on the other side at that side's gap, or null when neither has room.</summary>
     public static int? Beyond(int doorLeft, int doorRight, int facadeWidth, int markWidth, bool preferRight, int preferredGap, int otherGap)
     {

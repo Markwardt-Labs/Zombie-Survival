@@ -11,7 +11,8 @@ namespace Markwardt.ZombieSurvival;
 /// <param name="Seat">Whether a chair, stool, bench or sofa stands close behind the post to sit on, so a seated figure never sits on thin air.</param>
 /// <param name="Pace">Whether they may walk a short beat; waiting survivors and the crew of a base only take poses and stay on their post.</param>
 /// <param name="Habit">A pose their trade brings them back to far more often than the others, or <see cref="NpcIdlePose.None"/> for no habit.</param>
-public readonly record struct NpcIdleContext(bool Indoors, bool Guard, bool Craft, bool Cook, bool Clerk, bool Bed = true, bool Wall = true, bool Pace = true, bool Seat = true, NpcIdlePose Habit = NpcIdlePose.None);
+/// <param name="Fire">Whether something that warms burns close to their post, which they hold their hands out to.</param>
+public readonly record struct NpcIdleContext(bool Indoors, bool Guard, bool Craft, bool Cook, bool Clerk, bool Bed = true, bool Wall = true, bool Pace = true, bool Seat = true, NpcIdlePose Habit = NpcIdlePose.None, bool Fire = false);
 
 /// <summary>Picks the idle pose of a calm person from their key and the time, and says when they must drop it. Pure and the same for everyone who asks.</summary>
 public static class NpcIdleRules
@@ -162,6 +163,11 @@ public static class NpcIdleRules
         else if (!context.Guard && hour >= 7f)
         {
             list.Add(NpcIdlePose.Mend);
+        }
+
+        if (context.Fire)
+        {
+            list.AddRange(Enumerable.Repeat(NpcIdlePose.Warm, HabitWeight));
         }
 
         if (context.Wall)

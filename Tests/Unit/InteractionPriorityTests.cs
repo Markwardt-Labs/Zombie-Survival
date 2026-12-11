@@ -55,4 +55,14 @@ public class InteractionPriorityTests(Node testScene) : TestClass(testScene)
         InteractionPriority.CompanionWins(true).ShouldBeFalse();
         InteractionPriority.CompanionWins(false).ShouldBeTrue();
     }
+
+    [Test]
+    public void AHintNeverTakesTheMarkerFromSomethingThatCanBeDone()
+    {
+        InteractionCandidate hint = new(8f, InteractionImportance.Nature, true);
+        InteractionCandidate stray = new(30f, InteractionImportance.Pet);
+        InteractionPriority.Pick([hint, stray]).ShouldBe(1);
+        InteractionPriority.Pick([stray, hint]).ShouldBe(0);
+        InteractionPriority.Pick([hint]).ShouldBe(0);
+    }
 }

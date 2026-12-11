@@ -21,9 +21,17 @@ public static partial class DialogueText
     public static IEnumerable<string> Used(string text)
         => Variable().Matches(text).Select(m => m.Groups[1].Value);
 
-    /// <summary>Replaces every variable of a text. The speaker and the time of day are known to every context; the rest come from <see cref="DialogueContext.Vars"/>. A variable with no value becomes empty.</summary>
+    /// <summary>Replaces every variable of a text. The speaker and the time of day are known to every context; the rest come from <see cref="DialogueContext.Vars"/>. A variable with no value becomes empty. A name that starts with "The" drops it after "the" or "this".</summary>
     public static string Fill(string text, DialogueContext context)
-        => text.Contains('{', StringComparison.Ordinal) ? Variable().Replace(text, m => Value(m.Groups[1].Value, context)) : text;
+        => text.Contains('{', StringComparison.Ordinal) ? Variable().Replace(text, m => After(text, m.Index, Value(m.Groups[1].Value, context))) : text;
+
+    // "this The Big Pony" reads wrong: the article already there stands for the one in the name.
+    private static string After(string text, int index, string value)
+    {
+        ReadOnlySpan<char> before = text.AsSpan(0, index);
+        bool article = before.EndsWith("the ", StringComparison.OrdinalIgnoreCase) || before.EndsWith("this ", StringComparison.OrdinalIgnoreCase);
+        return article && value.StartsWith("The ", StringComparison.Ordinal) ? value[4..] : value;
+    }
 
     /// <summary>Returns the places a text names to a speaker's listener, from its variables such as {place.loot}, as <see cref="RumorCatalog.PlaceKey"/> names them.</summary>
     public static IReadOnlyList<string> PlacesNamed(string text, DialogueContext context)

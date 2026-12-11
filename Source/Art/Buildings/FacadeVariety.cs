@@ -253,6 +253,7 @@ internal static partial class FacadeVariety
             }
 
             f.Use(x, y, w, h + 4);
+            f.Tags.Add(new Rect2I(x, y, w, h + 4));
             return;
         }
     }

@@ -1,9 +1,10 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The subtitles of a radio broadcast: a small dim box in the lower third of the screen with the speaker in the accent color and the lines showing one by one.</summary>
+/// <summary>The subtitles of a radio broadcast: a small dim box under the toolbar, clear of the people who walk the lower half of the screen, with the speaker in the accent color and the lines showing one by one.</summary>
 public sealed partial class SubtitleBox : PanelContainer
 {
-    private static readonly float bottom = 286f;
+    /// <summary>The top of the box in design units: under the toolbar.</summary>
+    public static readonly float Top = 34f;
 
     private static readonly float lineWidth = 430f;
 
@@ -93,7 +94,7 @@ public sealed partial class SubtitleBox : PanelContainer
 
         Modulate = new Color(1, 1, 1, Math.Clamp((total - time) / fadeSeconds, 0f, 1f));
         Size = GetCombinedMinimumSize();
-        Position = new Vector2(MathF.Round((640f - Size.X) / 2f), MathF.Round(bottom - Size.Y));
+        Position = new Vector2(MathF.Round((640f - Size.X) / 2f), Top);
     }
 
     private void AddLine(string text, bool first)

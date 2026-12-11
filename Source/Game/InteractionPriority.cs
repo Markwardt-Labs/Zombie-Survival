@@ -28,10 +28,10 @@ public enum InteractionImportance
     Pet,
 }
 
-/// <summary>One target that could own the action marker: how far its marker foot is from the player and what kind of action it is.</summary>
-public readonly record struct InteractionCandidate(float Distance, InteractionImportance Importance);
+/// <summary>One target that could own the action marker: how far its marker foot is from the player, what kind of action it is and whether it only says why nothing can be done.</summary>
+public readonly record struct InteractionCandidate(float Distance, InteractionImportance Importance, bool HintOnly = false);
 
-/// <summary>The rule that picks which of several reachable targets owns the single action marker: the nearest target wins, and targets about as near as each other go to the more important action.</summary>
+/// <summary>The rule that picks which of several reachable targets owns the single action marker: something that can be done beats a mere hint, then the nearest target wins, and targets about as near as each other go to the more important action.</summary>
 public static class InteractionPriority
 {
     /// <summary>Distances closer than this count as equal, so a target the player stands on does not beat every neighbor.</summary>
@@ -66,6 +66,11 @@ public static class InteractionPriority
     /// <summary>Returns whether a target takes the marker over another one.</summary>
     public static bool Beats(InteractionCandidate challenger, InteractionCandidate holder)
     {
+        if (challenger.HintOnly != holder.HintOnly)
+        {
+            return holder.HintOnly;
+        }
+
         float a = Math.Max(Floor, challenger.Distance);
         float b = Math.Max(Floor, holder.Distance);
         if (Math.Abs(a - b) > TieBand)

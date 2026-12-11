@@ -20,7 +20,7 @@ Settings (`Docs/Components/Settings.md`): keys can be rebound in Settings under 
 
 ## Survival
 
-Players have to eat, drink, sleep and stay warm and cool. Hunger, thirst, tiredness, cold, heat, wet clothes, fever and festering wounds slow breath and can wear health down, show on the figure and are listed on the Character page; there are no HUD bars for them (`Docs/Components/Survival.md`).
+Players have to eat, drink, sleep and stay warm and cool. Hunger, thirst, tiredness, cold, heat, wet clothes, fever and festering wounds slow breath and can wear health down, show on the figure and are listed on the Character page; there are no HUD bars for them. Taps, coolers, hydrants, fountains, troughs and wells around the city can be drunk from or fill an empty bottle; brown or green water can make a player sick, and many pipes run dry until the water works is connected (`Docs/Components/Survival.md`).
 
 ## Zombie types
 

@@ -61,6 +61,16 @@ public partial class GameWorld
     private List<WaterSpot> FindWater(ZoneInfo zone)
     {
         List<WaterSpot> found = [];
+        if (zone.Id == City.Manor.YardZone)
+        {
+            // The fountain before the house is scenery and not a prop, so it counts from below zero, where no prop is.
+            int index = -1;
+            foreach (YardDecor decor in City.Manor.Scenery.Where(d => d.Kind == "fountain"))
+            {
+                found.Add(new WaterSpot(zone.Id, index--, WaterSourceKind.Pool, WaterRules.ManorFountain, 0, 0, decor.Foot, ManorScenery.FountainSize.X, ManorScenery.FountainSize.Y));
+            }
+        }
+
         if (zone.HasStreetProps)
         {
             HashSet<int> hidden = City.HiddenProps(zone);
@@ -114,7 +124,7 @@ public partial class GameWorld
 
     private bool WantsDrink => Survival.Water < WaterRules.WantsBelow || Survival.Temperature >= SurvivalRules.HotAt;
 
-    // E drinks and R fills a bottle. A source is only offered to someone who could use it, so a full survivor with no bottle sees no marker on every hydrant.
+    // E drinks and R fills a bottle; somebody who wants no drink fills with E, so a limited source is not spent on a full stomach. A source is only offered to someone who could use it, so a full survivor with no bottle sees no marker on every hydrant.
     private Interaction? WaterInteraction(ZoneInfo zone, Vector2 position)
     {
         if (WaterNear(zone, position) is not { } spot || (!WantsDrink && !CanFill))
@@ -122,15 +132,20 @@ public partial class GameWorld
             return null;
         }
 
-        ActionAnchor anchor = new(spot.Foot, spot.Height);
-        string name = WaterRules.Name(spot.Kind);
         WaterState state = WaterStateOf(spot);
         if (state.Dry)
         {
-            return Survival.Water <= SurvivalRules.ThirstyAt ? Interaction.Refused($"The {name} is dry", ActionIcon.Drink, anchor) : null;
+            return null;
         }
 
+        ActionAnchor anchor = new(spot.Foot, spot.Height);
+        string name = WaterRules.Name(spot.Kind);
         string from = state.Foul ? $"foul {name}" : name;
+        if (!WantsDrink)
+        {
+            return new Interaction { Prompt = $"E  Fill a bottle at the {from}", Primary = () => BeginFill(spot), Icon = ActionIcon.Fill, Anchor = anchor };
+        }
+
         return new Interaction
         {
             Prompt = $"E  Drink from the {from}",
@@ -142,6 +157,12 @@ public partial class GameWorld
             SecondaryIcon = CanFill ? ActionIcon.Fill : ActionIcon.None,
         };
     }
+
+    // Why a thirsty survivor gets nothing here. Only offered when nothing else is, so a dry tap never stands in the way of a door or a find.
+    private Interaction? DryWaterInteraction(ZoneInfo zone, Vector2 position)
+        => Survival.Water <= SurvivalRules.ThirstyAt && WaterNear(zone, position) is { } spot && WaterStateOf(spot).Dry
+            ? Interaction.Refused($"The {WaterRules.Name(spot.Kind)} is dry", ActionIcon.Drink, new ActionAnchor(spot.Foot, spot.Height))
+            : null;
 
     // Beside something else, such as the cupboard under a sink, the water takes the second key when it is free.
     private Interaction? WithWater(Interaction? found, ZoneInfo zone, Vector2 position)
@@ -191,6 +212,12 @@ public partial class GameWorld
         }
         else
         {
+            if (fill)
+            {
+                // The host looks for the bottle in the bag it knows, so it must know it as it is now.
+                SendInventoryNow();
+            }
+
             RpcId(1, nameof(RpcDrawWater), spot.Zone, spot.Index, fill);
         }
     }
@@ -198,25 +225,37 @@ public partial class GameWorld
     // The host counts every draw, so two survivors cannot both take the last of it.
     private void HostDrawWater(int peer, int zoneId, int index, bool fill)
     {
-        if (!Players.TryGetValue(peer, out PlayerActor? player) || player.Zone != zoneId || WaterAt(zoneId, index) is not { } spot || player.Position.DistanceTo(spot.Foot) > waterHostReach)
+        if (!Players.TryGetValue(peer, out PlayerActor? player) || player.Dead || player.Zone != zoneId || WaterAt(zoneId, index) is not { } spot || player.Position.DistanceTo(spot.Foot) > waterHostReach)
         {
             return;
         }
 
         WaterState state = WaterStateOf(spot);
-        if (state.Dry)
+        bool own = peer == Multiplayer.GetUniqueId();
+        // Somebody else may have had the last of it, or the bottle left the bag while the hands were busy.
+        if (state.Dry || (fill && !HasBottle(peer)))
         {
+            string why = state.Dry ? "It's run dry." : "No bottle to fill.";
+            if (own)
+            {
+                LocalSay(why);
+            }
+            else
+            {
+                RpcId(peer, nameof(RpcWaterRefused), why);
+            }
+
             return;
         }
 
-        int drawn = waterDrawn.GetValueOrDefault(spot.Key) + 1;
+        int drawn = WaterRules.Drawn(state.Capacity, waterDrawn.GetValueOrDefault(spot.Key));
         waterDrawn[spot.Key] = drawn;
         if (HasPeers)
         {
             Rpc(nameof(RpcWaterDrawn), spot.Key, drawn);
         }
 
-        if (peer == Multiplayer.GetUniqueId())
+        if (own)
         {
             ReceiveWater(fill, state.Foul, spot.Kind);
         }
@@ -229,6 +268,18 @@ public partial class GameWorld
         {
             SendGrant(peer, WaterRules.Filled(state.Foul), 1);
         }
+    }
+
+    private bool HasBottle(int peer)
+    {
+        if (peer == Multiplayer.GetUniqueId())
+        {
+            return CanFill;
+        }
+
+        Inventory bag = new();
+        bag.Load(HostBag(peer).Bag);
+        return bag.CountOf("bottle") > 0;
     }
 
     // What a granted draw does to the survivor who made it, on their own machine.
@@ -255,6 +306,10 @@ public partial class GameWorld
         {
             LocalSay(WaterRules.Piped(kind) ? "Tastes of rust." : "That water was green.");
         }
+        else
+        {
+            NoteProgress(ProgressEvent.SafeDrink);
+        }
     }
 
     private void LoadWater(Dictionary<string, int>? drawn)
@@ -278,6 +333,15 @@ public partial class GameWorld
     private void RpcWaterDrawn(string key, int drawn)
     {
         waterDrawn[key] = drawn;
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcWaterRefused(string why)
+    {
+        if (built)
+        {
+            LocalSay(why);
+        }
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

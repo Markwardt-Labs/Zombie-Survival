@@ -613,6 +613,9 @@ public sealed partial class AutoPilot : Node
             case "items":
                 await Items(world);
                 break;
+            case "vending":
+                await Vending(world);
+                break;
             case "weatherwalk":
                 await WeatherWalk(world);
                 break;

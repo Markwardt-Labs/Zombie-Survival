@@ -109,7 +109,8 @@ public static class RoomLights
         for (int index = 0; index < floor.Sections.Count && lights.Count < MaxPerFloor; index++)
         {
             RoomSection section = floor.Sections[index];
-            if (section.Type == RoomType.Manor)
+            // Nobody lights the manor but those who live there.
+            if (section.Type == RoomType.Manor && !occupied)
             {
                 continue;
             }
@@ -125,6 +126,12 @@ public static class RoomLights
             if (fixture != null)
             {
                 lights.Add(fixture.Value);
+            }
+
+            // The halls of the manor are too wide and dark for one flame.
+            if (section.Type == RoomType.Manor && lights.Count < MaxPerFloor && OfItsOwn(floor, index, section, district, random) is { } second && (fixture is not { } first || Math.Abs(second.X - first.X) > 60f))
+            {
+                lights.Add(second);
             }
         }
 

@@ -61,7 +61,7 @@ public sealed class LootSurvey
                     walk[room.District] = walk.GetValueOrDefault(room.District) + (float.IsNaN(lastX) ? 160f : Math.Abs(container.UsePoint.X - lastX));
                     walked[room.District] = walked.GetValueOrDefault(room.District) + 1;
                     lastX = container.UsePoint.X;
-                    (District, BuildingType, ContainerKind) key = (room.District, building.Type, container.Kind);
+                    (District, BuildingType, ContainerKind) key = (room.District, building.Type, VendingRules.LootKind(room, container));
                     groups[key] = groups.GetValueOrDefault(key) + 1;
                 }
             }

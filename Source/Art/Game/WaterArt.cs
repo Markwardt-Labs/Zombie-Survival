@@ -115,6 +115,20 @@ public static class WaterArt
                 }
 
                 break;
+            case "manor_fountain":
+                if (foul)
+                {
+                    Scum(c, new Rect2I(6, 36, 60, 4), 13);
+                    Scum(c, new Rect2I(21, 15, 30, 4), 17);
+                    Flies(c, 54, 26, frame);
+                    Flies(c, 12, 28, frame + 2);
+                }
+                else
+                {
+                    Jets(c, frame);
+                }
+
+                break;
             case "water_trough":
                 if (foul)
                 {
@@ -136,6 +150,49 @@ public static class WaterArt
             "stone_fountain" or "plaza_fountain" or "water_trough" => foul,
             _ => left != 0,
         };
+
+    // The arcs the fountain sprays, drops that travel down them and rings where they fall into the basin.
+    private static void Jets(PixelCanvas c, int frame)
+    {
+        Color drop = StreetPalette.Hex(0xeaf6ff);
+        float phase = (frame % Frames) / (float)Frames;
+        Color spray = ManorPalette.Hex(0x9cc4dc);
+        Color water = ManorPalette.Hex(0x4b7a98);
+        c.Set(36, 2, ManorPalette.Hex(0xe0f0ff));
+        c.Set(30, 8, spray);
+        c.Set(43, 9, spray);
+        for (int side = -1; side <= 1; side += 2)
+        {
+            for (int i = 0; i < 14; i++)
+            {
+                float t = i / 14f;
+                int px = 36 + (side * (int)(2 + (t * 18f)));
+                int py = 5 + (int)((t * t * 11f) + (t * -3f));
+                c.Set(px, py, spray);
+                c.Set(px, py + 1, water);
+            }
+
+            for (int i = 0; i < 10; i++)
+            {
+                float t = i / 10f;
+                int px = 36 + (side * (int)(15 + (t * 14f)));
+                int py = 20 + (int)(t * t * 16f);
+                c.Set(px, py, spray);
+                c.Set(px, py + 1, water.Shadowed(0.1f));
+            }
+
+            for (int i = 0; i < 3; i++)
+            {
+                float t = (i + phase) / 3f;
+                c.Rect(36 + (side * (int)(2 + (t * 18f))), 5 + (int)((t * t * 11f) + (t * -3f)), 1, 2, drop);
+                c.Rect(36 + (side * (int)(15 + (t * 14f))), 20 + (int)(t * t * 16f), 1, 2, drop);
+            }
+
+            int ring = 1 + (frame % Frames);
+            c.Set(36 + (side * 28) - ring, 38, drop);
+            c.Set(36 + (side * 28) + ring, 38, drop);
+        }
+    }
 
     // A drop that swells under the spout, falls and splashes.
     private static void Drip(PixelCanvas c, int x, int from, int to, bool foul, int frame)
@@ -187,10 +244,10 @@ public static class WaterArt
         float share = (float)Math.Max(0, left) / capacity;
         int bottom = 16;
         int surface = bottom - (int)MathF.Round((look == 2 ? 4f : 13f) * share);
-        Color glass = StreetPalette.Hex(0xc4d4d8);
-        c.Rect(3, 3, 10, surface - 3, glass);
-        c.Rect(3, 3, 1, surface - 3, StreetPalette.Hex(0xeaf6f8));
-        c.Rect(12, 3, 1, surface - 3, StreetPalette.Hex(0x8aa0ac));
+        bool green = look == 3;
+        c.Rect(3, 3, 10, surface - 3, StreetPalette.Hex(green ? 0xb0ccbc : 0xc4d4d8));
+        c.Rect(3, 3, 1, surface - 3, StreetPalette.Hex(green ? 0xd8eee0 : 0xeaf6f8));
+        c.Rect(12, 3, 1, surface - 3, StreetPalette.Hex(green ? 0x7a9c8a : 0x8aa0ac));
         if (left > 0)
         {
             c.Rect(3, surface, 10, 1, clearWater);

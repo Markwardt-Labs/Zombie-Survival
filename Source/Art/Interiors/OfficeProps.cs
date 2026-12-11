@@ -140,7 +140,8 @@ internal static class OfficeProps
         c.Rect(3, 12, 10, 4, water.Dark);
         if (r.Randf() < 0.4f)
         {
-            c.Dots(3, 4, 10, 8, InteriorPalette.Hex(0x5a8a50), 6, r);
+            // Air bubbles: green specks would read as foul, and a cooler's water is clean.
+            c.Dots(3, 4, 10, 8, InteriorPalette.Hex(0xcfe8f4), 6, r);
         }
 
         c.Part(1, 16, 14, 26, body);

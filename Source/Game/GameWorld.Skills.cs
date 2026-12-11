@@ -169,7 +169,7 @@ public partial class GameWorld
     /// <summary>Applies the scavenging skill of the searcher to what a container holds and hides the keepsake of a recovery request in the container it was meant for (host only).</summary>
     private List<(string Id, int Count)> HostSearchExtras(int peer, ZoneInfo zone, ContainerInfo container, BuildingInfo building, SeededRandom random, List<(string Id, int Count)> loot)
     {
-        SkillRules.ImproveLoot(loot, SkillsOf(peer).Level(SkillKind.Scavenging), random, () => LootTable.Roll(random, container.Kind, building.Type, zone.District)[0]);
+        SkillRules.ImproveLoot(loot, SkillsOf(peer).Level(SkillKind.Scavenging), random, () => LootTable.Roll(random, VendingRules.LootKind(zone, container), building.Type, zone.District)[0]);
         if (Requests.Active.Any(r => r.Kind == RequestKind.Recover && r.Zone == zone.Id && r.Container == container.Id))
         {
             loot.Add((ItemCatalogNotes.Keepsake, 1));

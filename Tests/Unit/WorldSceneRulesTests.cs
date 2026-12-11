@@ -182,4 +182,13 @@ public class WorldSceneRulesTests(Node testScene) : TestClass(testScene)
 
         return false;
     }
+
+    [Test]
+    public void ClawMarksKeepOffSprayedWords()
+    {
+        Vector2 size = new(13f, 20f);
+        WorldMarkRules.ClearOfTags(40, 68, 120, size, 30f, true, []).ShouldBe(71);
+        WorldMarkRules.ClearOfTags(40, 68, 120, size, 30f, true, [new Rect2I(70, 28, 30, 12)]).ShouldBe(24);
+        WorldMarkRules.ClearOfTags(40, 68, 120, size, 30f, true, [new Rect2I(70, 28, 30, 12), new Rect2I(10, 28, 28, 12)]).ShouldBe(71);
+    }
 }

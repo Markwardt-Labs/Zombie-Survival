@@ -222,33 +222,45 @@ internal static class StreetThirdMore
         c.Outline(StreetPalette.Outline);
     }
 
-    private static void Machine(PixelCanvas c, int x, int gy, StreetRamp body, RandomNumberGenerator r)
+    // Nothing is left to take from a double machine: each side is sold out or was broken into long ago.
+    private static void Machine(PixelCanvas c, int x, int gy, StreetRamp body, RandomNumberGenerator r, bool broken)
     {
         StreetPaint.Slab(c, x, 4, 24, gy - 4, body);
-        c.Rect(x + 3, 8, 14, gy - 22, StreetPalette.Hex(0x2a3a44));
-        c.Rect(x + 3, 8, 14, 1, StreetPalette.Hex(0x5a7a88));
-        for (int row = 0; row < 3; row++)
-        {
-            for (int col = 0; col < 4; col++)
-            {
-                c.Rect(x + 4 + (col * 3), 11 + (row * 8), 2, 5, StreetPalette.CarPaints[r.RandiRange(0, StreetPalette.CarPaints.Length - 1)]);
-            }
-        }
-
+        Rect2I window = new(x + 3, 8, 14, gy - 22);
+        Rect2I bin = new(x + 3, gy - 12, 14, 8);
+        c.Rect(window.Position.X - 1, window.Position.Y - 1, window.Size.X + 2, window.Size.Y + 2, StreetPalette.Iron.Dark);
         c.Rect(x + 18, 10, 4, 14, StreetPalette.Iron.Dark);
-        c.Rect(x + 19, 12, 2, 2, StreetPalette.Hex(0xc03a34));
-        c.Rect(x + 3, gy - 12, 14, 8, StreetPalette.Soot);
-        c.Rect(x + 3, gy - 12, 14, 1, StreetPalette.Iron.Mid);
+        c.Rect(x + 19, 12, 2, 2, StreetPalette.Hex(broken ? 0x4a2a28 : 0xc03a34));
+        c.Rect(x + 19, 17, 2, 1, StreetPalette.Steel.Mid);
+        c.Rect(x + 19, 20, 2, 1, StreetPalette.Steel.Mid);
+        c.Rect(bin.Position.X, bin.Position.Y, bin.Size.X, bin.Size.Y, StreetPalette.Soot);
+        c.Rect(bin.Position.X, bin.Position.Y, bin.Size.X, 1, StreetPalette.Iron.Mid);
+        int seed = r.RandiRange(0, 900) + x;
+        if (broken)
+        {
+            VendingArt.Smashed(c, window, bin, seed);
+        }
+        else
+        {
+            VendingArt.Stock(c, window, seed, soldOut: true);
+        }
     }
 
     public static void VendingPair(PixelCanvas c, RandomNumberGenerator r, int seed)
     {
         int gy = Ground(c);
-        Machine(c, 0, gy, StreetRamp.Hex(new[] { 0xa83a34, 0x3a6aa0, 0x4a7a5a }[seed % 3]), r);
-        Machine(c, 26, gy, StreetRamp.Hex(new[] { 0x3a6aa0, 0xd8b028, 0xa83a34 }[seed % 3]), r);
-        if (seed % 2 == 1)
+        Machine(c, 0, gy, StreetRamp.Hex(new[] { 0xa83a34, 0x3a6aa0, 0x4a7a5a }[seed % 3]), r, VendingRules.PairBroken(seed, 0));
+        Machine(c, 26, gy, StreetRamp.Hex(new[] { 0x3a6aa0, 0xd8b028, 0xa83a34 }[seed % 3]), r, VendingRules.PairBroken(seed, 1));
+        // Shards under whichever front was broken.
+        for (int machine = 0; machine < 2; machine++)
         {
-            c.Line(6, 12, 14, 24, StreetPalette.Glass.Light, 1);
+            if (VendingRules.PairBroken(seed, machine))
+            {
+                int x = machine * 26;
+                c.Line(x + 3, gy - 1, x + 5, gy - 2, StreetPalette.Glass.Light);
+                c.Line(x + 11, gy - 1, x + 12, gy - 1, StreetPalette.Glass.Light);
+                c.Line(x + 16, gy - 2, x + 18, gy - 1, StreetPalette.Glass.Mid);
+            }
         }
 
         c.Outline(StreetPalette.Outline);

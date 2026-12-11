@@ -13,6 +13,8 @@ public sealed class RequestDisplay
 
     private float check;
 
+    private float side;
+
     private Sprite2D? candle;
 
     private PointLight2D? candleLight;
@@ -40,6 +42,16 @@ public sealed class RequestDisplay
             : brought == null ? string.Empty
             : brought.Length > 0 ? $"full:{brought}" : "done";
 
+    /// <summary>Returns the side the wanted things of a survivor stand on, -1 or 1: their own, unless somebody else stands there and the other side is free, so nobody is drawn standing in a neighbor's crate.</summary>
+    public static float Side(int member, Vector2 at, IReadOnlyList<Vector2> others)
+    {
+        float own = member % 2 == 0 ? 1f : -1f;
+        bool Taken(float way)
+            => others.Any(o => (o.X - at.X) * way > 4f && (o.X - at.X) * way < 36f && Math.Abs(o.Y - at.Y) < 16f);
+
+        return Taken(own) && !Taken(-own) ? -own : own;
+    }
+
     /// <summary>Brings the pieces up to date with the request, a few times a second. Every machine counts the same time down.</summary>
     public void Update(float dt)
     {
@@ -52,12 +64,15 @@ public sealed class RequestDisplay
         check = 0.4f;
         SurvivorRequest? request = world.Requests.Active.FirstOrDefault(r => r.Member == member);
         string? brought = world.Requests.Delivered(member);
-        UpdateCandle(request);
+        float way = Side(member, host.Position, Neighbors());
+        UpdateCandle(request, way);
         string key = Key(request, brought);
-        if (key == DeliverableShown)
+        if (key == DeliverableShown && way == side)
         {
             return;
         }
+
+        side = way;
 
         DeliverableShown = key;
         foreach (Sprite2D piece in pieces)
@@ -66,7 +81,7 @@ public sealed class RequestDisplay
         }
 
         pieces.Clear();
-        float x = member % 2 == 0 ? 20f : -20f;
+        float x = way * 20f;
         SickShown = request?.Kind == RequestKind.Medicine;
         if (SickShown)
         {
@@ -110,6 +125,10 @@ public sealed class RequestDisplay
         }
     }
 
+    // Everybody else standing among the same entities.
+    private List<Vector2> Neighbors()
+        => host.GetParent() is { } parent ? [.. parent.GetChildren().OfType<Node2D>().Where(n => n != host && n is CrewActor or SurvivorActor or SpecialActor).Select(n => n.Position)] : [];
+
     private void Stand(Texture2D texture, float x, float foot)
     {
         Sprite2D piece = new() { Texture = texture, Centered = false, Position = new Vector2(x - (texture.GetWidth() / 2f), foot - texture.GetHeight()), ShowBehindParent = foot < 4f };
@@ -118,9 +137,16 @@ public sealed class RequestDisplay
     }
 
     // The survivor burns a candle while they wait: the shorter it is, the less time is left.
-    private void UpdateCandle(SurvivorRequest? request)
+    private void UpdateCandle(SurvivorRequest? request, float way)
     {
         int stage = request == null ? -1 : AmountShowRules.CandleStage(RequestRules.TimeFraction(request));
+        // The candle burns on the other side from the card.
+        if (candle != null && way != side)
+        {
+            candle.Position = new Vector2((-way * 14f) - 7f, -20f);
+            candleLight!.Position = candle.Position + new Vector2(7f, 19f - (Math.Max(0, CandleShown) * 4f));
+        }
+
         if (stage == CandleShown)
         {
             return;
@@ -129,8 +155,7 @@ public sealed class RequestDisplay
         CandleShown = stage;
         if (candle == null)
         {
-            float x = member % 2 == 0 ? -14f : 14f;
-            candle = new Sprite2D { Centered = false, Position = new Vector2(x - 7f, -20f), TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
+            candle = new Sprite2D { Centered = false, Position = new Vector2((-way * 14f) - 7f, -20f), TextureFilter = CanvasItem.TextureFilterEnum.Nearest };
             candleLight = new PointLight2D { Texture = LightTextures.Radial, TextureScale = 40f / 64f, Color = new Color(1f, 0.74f, 0.36f), Energy = 0.7f };
             host.AddChild(candle);
             host.AddChild(candleLight);

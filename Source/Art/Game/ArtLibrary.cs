@@ -507,7 +507,7 @@ public static class ArtLibrary
             });
         }
 
-        return new FacadeInfo { Painted = result, DoorCenterX = result.DoorCenterX, DoorWidth = result.DoorWidth, Name = result.Name, Openings = result.Openings, Floors = result.Floors, DoorOpening = result.DoorOpening, SignArea = result.SignArea, NumberPlate = result.NumberPlate, Roof = result.Roof, RoofItems = result.RoofItems };
+        return new FacadeInfo { Painted = result, DoorCenterX = result.DoorCenterX, DoorWidth = result.DoorWidth, Name = result.Name, Openings = result.Openings, Floors = result.Floors, DoorOpening = result.DoorOpening, SignArea = result.SignArea, NumberPlate = result.NumberPlate, Tags = result.Tags, Roof = result.Roof, RoofItems = result.RoofItems };
     }
 
     private static FigureFrames Figure(string key, Func<FigureSheet.Painted> paint)

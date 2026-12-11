@@ -32,6 +32,11 @@ public partial class GameWorld
 
         ContainerInfo target = chosen;
         LockKind kind = LockOf(zone, target);
+        if (kind == LockKind.None && VendingRules.IsMachine(VendingRules.PropIdOf(zone, target)))
+        {
+            return new Interaction { Prompt = StreetContainers.Prompt(zone, target), Primary = () => BeginSmash(zone, target), Icon = ActionIcon.Smash, Anchor = ContainerAnchor(zone, target) };
+        }
+
         if (kind == LockKind.None)
         {
             return new Interaction { Prompt = StreetContainers.Prompt(zone, target), Primary = () => BeginStreetSearch(zone, target), Icon = ActionIcon.Search, Anchor = ContainerAnchor(zone, target) };
@@ -59,11 +64,6 @@ public partial class GameWorld
         if (IsSearched(zone.Id, container.Id))
         {
             return;
-        }
-
-        if (container.Kind == ContainerKind.Vending)
-        {
-            PlayOwn("break", 0.8f);
         }
 
         GrantXp(SkillKind.Scavenging, SkillRules.SearchXp);
@@ -102,6 +102,7 @@ public partial class GameWorld
         SkillRules.ImproveLoot(loot, SkillsOf(peer).Level(SkillKind.Scavenging), random, () => LootTable.Roll(random, container.Kind, BuildingType.Manor, zone.District)[0]);
         loot = Difficulty.Loot(loot, random);
         BroadcastSearched(zone.Id, containerId);
+        HostBreakMachine(zone, container);
         HostInformationRoll(peer, zone, container, BuildingType.Manor);
         SendLoot(peer, loot);
     }

@@ -123,6 +123,7 @@ public static class MechanicVisuals
         list.Add(Vis(VisualArea.World, "world.water.sources", "Water to walk up to", "Taps, hydrants and drinking fountains drip while they have water, a cooler's jug sinks with every cup, and the survivor drinks from cupped hands or holds a bottle under the stream", 'B', "WaterArt,WaterSpoutNode,BaseDetailArt"));
         list.Add(Vis(VisualArea.World, "world.water.dry", "A source drunk dry", "A rag is knotted on a drained tap or drinking fountain, a drained hydrant hangs its cap by the chain, an emptied jug is bare and the fountain jet stops", 'B', "WaterArt,AmbientLife"));
         list.Add(Vis(VisualArea.World, "world.water.foul", "Foul water", "Rusty pipes drip brown and leave a brown stain, standing water carries mats of weed with flies over it, and the drinker says what it tasted of", 'B', "WaterArt"));
+        list.Add(Vis(VisualArea.World, "world.water.manor", "The manor fountain", "The fountain before the house stands weed grown with flies until the base has safe water, then sprays clear again with drops down its arcs and rings in the basin; it can be drunk from and fills bottles", 'B', "WaterArt,ZoneView"));
     }
 
     private static void QuietNumberEntries(List<MechanicVisual> list)
@@ -811,6 +812,7 @@ public static class MechanicVisuals
         list.Add(Vis(a, "variety.zombie.styles", "The dead do not look cloned", "Each ordinary zombie is drawn in one of three styles picked from its id on every peer: other hair, build of hair and sex, other civilian clothes, or the district clothes grimier, faded or in another colorway", 'A', "ZombieOutfits,ArtLibrary,ZombieActor"));
         list.Add(Vis(a, "variety.walls.trees", "Walls, trees and bins vary", "Graffiti walls carry eight different tags, billboards are torn, boarded or pasted over, murals show different scenes, trees stand bare or turned and bins and dumpsters come in six colors", 'A', "StreetTags,StreetArt,StreetStructures,StreetEighthNature,StreetFurniture"));
         list.Add(Vis(a, "variety.wall.decor", "Eight of each wall decoration", "Room pictures, posters, calendars and clocks each come in eight designs, so neighbouring rooms rarely repeat", 'A', "WallVariety,InteriorArt,ArtLibrary"));
+        list.Add(Vis(a, "world.vending", "Broken vending machines", "A machine of a room or sidewalk is levered open with a crash of glass: its window stands knocked in with jagged teeth, bare coils, a caught packet and a fallen can, the bin flap hangs loose and cans, a packet and shards lie at its foot, on every machine; double machines of the sidewalk stand sold out or already broken into", 'A', "VendingRules,VendingArt,ContainerStateArt,LitterArt,ZoneView"));
     }
 
     // Round seventeen, people and stories: new vignettes and cues, the wares of places, what is asked and brought, and the contact radio.

@@ -133,7 +133,7 @@ public partial class GameWorld
         Interaction? reachGate = GateDoorInReach(zone, position);
         if (found == null)
         {
-            return reachGate ?? FullSpillInteraction(zone, position);
+            return reachGate ?? FullSpillInteraction(zone, position) ?? DryWaterInteraction(zone, position);
         }
 
         nearbyDoor ??= reachGate;
@@ -240,7 +240,7 @@ public partial class GameWorld
             if (interaction != null)
             {
                 found.Add(interaction);
-                candidates.Add(new InteractionCandidate(position.DistanceTo(interaction.Anchor.Foot), importance));
+                candidates.Add(new InteractionCandidate(position.DistanceTo(interaction.Anchor.Foot), importance, interaction is { IsRefused: true, Secondary: null }));
             }
         }
 
@@ -429,12 +429,13 @@ public partial class GameWorld
         BuildingInfo building = City.Buildings[zone.BuildingId];
         ContainerInfo container = zone.Containers[containerId];
         SeededRandom random = SeededRandom.From(Seed, 500 + zoneId, containerId);
-        List<(string Id, int Count)> loot = EventCacheLoot(zoneId, containerId, random, LootTable.Roll(random, container.Kind, building.Type, zone.District));
+        List<(string Id, int Count)> loot = EventCacheLoot(zoneId, containerId, random, LootTable.Roll(random, VendingRules.LootKind(zone, container), building.Type, zone.District));
         loot = LockLoot(zone, container, building, random, loot);
         loot = HostSearchExtras(peer, zone, container, building, random, loot);
         loot = SafehouseCacheLoot(zoneId, containerId, loot);
         loot = Difficulty.Loot(loot, random);
         BroadcastSearched(zoneId, containerId);
+        HostBreakMachine(zone, container);
         HostInformationRoll(peer, zone, container, building.Type);
         HostSearchTriggers(zone, container, peer);
         SendLoot(peer, loot);

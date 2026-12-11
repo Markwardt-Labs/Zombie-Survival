@@ -382,7 +382,7 @@ public partial class GameWorld
             Held = Local.Bag.Equipped,
             ArmorWorn = worn.Length,
             ArmorWear = worn.Length == 0 ? 0f : worn.Average(w => PlaceRules.Wear(w!.Durability, ArmorRules.StartDurability(w.Id))),
-            Sick = Illness.Sick,
+            Sick = Illness.Sick || Survival.FeverLeft > 0f || Survival.FesterLeft > 0f,
             HasDog = dog != null,
             DogNeedsCare = dog != null && (dog.Health < DogRules.MaxHealth - 1f || dog.Hungry),
             Buffed = Buffs.Active,
@@ -752,7 +752,10 @@ public partial class GameWorld
         }
 
         public void Cure()
-            => world.Illness.Cure();
+        {
+            world.Illness.Cure();
+            world.Survival.Treat("antibiotics");
+        }
 
         public void Repair(int percent)
             => world.ApplyRepair(percent);

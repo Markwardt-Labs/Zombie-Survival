@@ -373,7 +373,13 @@ public partial class GameWorld
         }
 
         Vitals.CrashScale = SpecialistEffects.CrashFactor(HasSpecialist(Specialist.Scientist));
+        bool bleeding = Vitals.Bleeding;
         float change = Vitals.Tick(dt);
+        if (bleeding && !Vitals.Bleeding)
+        {
+            WoundLeftOpen();
+        }
+
         if (change < 0f)
         {
             Local.Damage(-change);

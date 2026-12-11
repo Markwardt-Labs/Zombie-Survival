@@ -14,7 +14,8 @@ namespace Markwardt.ZombieSurvival;
 /// <param name="Tells">The tells word, see <see cref="FigureTellRules.ToWire"/>.</param>
 /// <param name="Kit">What the figure wears for its numbers, see <see cref="FigureKit"/>.</param>
 /// <param name="View">The width of the player's view in world pixels, or 0 for the standard width.</param>
-public readonly record struct PlayerWire(int Peer, int Zone, Vector2 Position, bool FacingRight, AnimClip Clip, int Flags, WeaponStyle Weapon, int WeaponWire, float Health, byte Work, uint Tells, uint Kit = 0, ushort View = 0)
+/// <param name="Needs">The tells of hunger, thirst and the other needs, see <see cref="FigureTellRules.NeedsToWire"/>.</param>
+public readonly record struct PlayerWire(int Peer, int Zone, Vector2 Position, bool FacingRight, AnimClip Clip, int Flags, WeaponStyle Weapon, int WeaponWire, float Health, byte Work, uint Tells, uint Kit = 0, ushort View = 0, byte Needs = 0)
 {
     /// <summary>Writes one player to a snapshot.</summary>
     public void Write(BinaryWriter writer)
@@ -33,6 +34,7 @@ public readonly record struct PlayerWire(int Peer, int Zone, Vector2 Position, b
         writer.Write(Tells);
         writer.Write(Kit);
         writer.Write(View);
+        writer.Write(Needs);
     }
 
     /// <summary>Reads one player from a snapshot.</summary>
@@ -51,6 +53,7 @@ public readonly record struct PlayerWire(int Peer, int Zone, Vector2 Position, b
         uint tells = reader.ReadUInt32();
         uint kit = reader.ReadUInt32();
         ushort view = reader.ReadUInt16();
-        return new PlayerWire(peer, zone, position, right, clip, flags, held, heldWire, health, work, tells, kit, view);
+        byte needs = reader.ReadByte();
+        return new PlayerWire(peer, zone, position, right, clip, flags, held, heldWire, health, work, tells, kit, view, needs);
     }
 }

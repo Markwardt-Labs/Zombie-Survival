@@ -6,6 +6,9 @@ public sealed record HintContext(double PlayMinutes, bool Night, bool HasWeapon,
     /// <summary>Gets the type of the raid the players last heard coming, or the ordinary raid.</summary>
     public RaidType Raid { get; init; }
 
+    /// <summary>Gets what the body of the player is complaining of now.</summary>
+    public SurvivalSigns Needs { get; init; }
+
     /// <summary>Gets the weather event that is on now, or none.</summary>
     public WorldEventKind Weather { get; init; }
 

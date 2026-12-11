@@ -380,6 +380,11 @@ public sealed partial class FigureTells : Node2D
             Emit(new Vector2(-Facing * 3f, -1f), new Vector2(-Facing * 10f, -3f), 0.4f, new Color(0.62f, 0.58f, 0.5f, 0.7f), 4, 0, 3);
         }
 
+        if (tells.HasFlag(FigureTell.BadWound) && Every(15, dt, 2.2f))
+        {
+            Emit(new Vector2(-Facing * 5f, -h * 0.5f), new Vector2(0f, 3f), 0.9f, new Color(0.55f, 0.6f, 0.2f), 0, 150f, 2);
+        }
+
         if (tells.HasFlag(FigureTell.Crippled) && Every(14, dt, 1.1f))
         {
             Emit(new Vector2(Rand(-3f, 3f), -h * 0.4f), new Vector2(0f, 3f), 0.8f, new Color(0.3f, 0.06f, 0.06f), 0, 160f, 2);
@@ -722,6 +727,22 @@ public sealed partial class FigureTells : Node2D
             DrawRect(new Rect2(patch - new Vector2(1f, 1f), new Vector2(6f, 5f)), new Color(0.35f, 0.25f, 0.25f, 0.9f));
             DrawRect(new Rect2(patch, new Vector2(4f, 3f)), new Color(0.93f, 0.9f, 0.84f));
             DrawRect(new Rect2(patch + new Vector2(1f, 1f), new Vector2(2f, 1f)), new Color(0.78f, 0.3f, 0.3f));
+        }
+
+        if (tells.HasFlag(FigureTell.BadWound))
+        {
+            // A stained rag on the arm, and two flies that will not leave it alone.
+            Vector2 rag = new(MathF.Round((-flip * 4f) - 2f), MathF.Round(-h * 0.55f));
+            DrawRect(new Rect2(rag - new Vector2(1f, 1f), new Vector2(6f, 5f)), new Color(0.2f, 0.18f, 0.08f, 0.95f));
+            DrawRect(new Rect2(rag, new Vector2(4f, 3f)), new Color(0.62f, 0.58f, 0.3f));
+            DrawRect(new Rect2(rag + new Vector2(1f, 1f), new Vector2(2f, 1f)), new Color(0.38f, 0.12f, 0.08f));
+            for (int i = 0; i < 2; i++)
+            {
+                float turn = (clock * (4.2f + (i * 1.7f))) + (i * 2.6f);
+                Vector2 fly = rag + new Vector2(MathF.Round(2f + (MathF.Cos(turn) * (7f + (i * 3f)))), MathF.Round(1f + (MathF.Sin(turn * 1.6f) * 5f)));
+                DrawRect(new Rect2(fly, new Vector2(2f, 1f)), new Color(0.05f, 0.05f, 0.05f));
+                DrawRect(new Rect2(fly + new Vector2(0f, -1f), new Vector2(1f, 1f)), new Color(0.8f, 0.85f, 0.9f, 0.8f));
+            }
         }
 
         if (tells.HasFlag(FigureTell.Rooted))

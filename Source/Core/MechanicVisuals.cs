@@ -112,6 +112,7 @@ public static class MechanicVisuals
         AmountEntries(list);
         HeldNumberEntries(list);
         QuietNumberEntries(list);
+        SurvivalEntries(list);
         return list;
     }
 
@@ -713,6 +714,20 @@ public static class MechanicVisuals
     }
 
     // Round sixteen interface: the pause screen, condition icons and the death title.
+    // The needs of the body: hunger, thirst, tiredness, cold, heat, fever and bad wounds.
+    private static void SurvivalEntries(List<MechanicVisual> list)
+    {
+        VisualArea a = VisualArea.Character;
+        list.Add(Vis(a, "survival.hunger", "Hunger", "A hungry survivor hunches and, standing still, holds their stomach as it growls; they mutter about it, and the Character page shows how fed they are", 'A', "SurvivalState,PlayerActor,FigureAnimator,SpeechBubble"));
+        list.Add(Vis(a, "survival.thirst", "Thirst", "A thirsty survivor keeps their head low and, standing still, puts a hand to a dry throat", 'A', "SurvivalState,PlayerActor,FigureAnimator"));
+        list.Add(Vis(a, "survival.rest", "Tiredness", "A tired survivor slumps, slows and yawns with an arm stretched up; at the worst the sight dips into slow blinks", 'A', "SurvivalState,PlayerActor,FigureAnimator,FigureTellRules"));
+        list.Add(Vis(a, "survival.cold", "Cold", "Breath shows and the figure shivers; freezing turns them blue, shaking and hugging their arms with chattering teeth, and a pale frost creeps in from the screen edges. A winter coat and a thermos from the bag are put on", 'A', "ClimateRules,FigureTellRules,PlayerActor"));
+        list.Add(Vis(a, "survival.heat", "Heat", "Sweat runs; overheating turns the face red, the survivor wipes their brow and an orange haze edges the screen. A canteen from the bag is slung at the hip", 'A', "ClimateRules,FigureTellRules,PlayerActor"));
+        list.Add(Vis(a, "survival.wet", "Wet clothes", "Rain without rain gear and wading soak the figure, which drips and stays dark until it dries indoors or by a fire", 'A', "SurvivalState,FigureTells"));
+        list.Add(Vis(a, "survival.fever", "Fever", "A flushed, sweating figure that hugs itself and coughs, with a dull red edge to the sight", 'A', "SurvivalState,FigureTellRules,PlayerActor"));
+        list.Add(Vis(a, "survival.festering", "Festering wound", "A stained rag on the arm with flies round it and a drip now and then; standing still they nurse the arm", 'A', "SurvivalState,FigureTells,PlayerActor"));
+    }
+
     private static void InterfaceSixteenEntries(List<MechanicVisual> list)
     {
         VisualArea a = VisualArea.Progress;

@@ -30,7 +30,7 @@ The Vehicle Bay (Fuel source, scrap, planks, nails and 4 fuel cans) gives a vehi
 
 ## Illness
 
-Survivors are immune: zombie hits and gas never infect them and nobody turns into a zombie. Drinking `water` or `soda` makes the player sick for 60 seconds (15 percent slower, 20 percent slower stamina, healing from items halved) with 35 percent unless the Water source is connected and the Water Purifier built; purified water, clean water and tea never do. At the base the same lack of safe water gives every fed survivor a 20 percent chance to miss the meal. `IllnessRules` holds the numbers and `IllnessState` the local state; antiseptic, antibiotics and medkits cure sickness; a sick figure is green tinted, slumps and retches now and then, with a pale green wash at the screen edges and no text.
+Survivors are immune: zombie hits and gas never infect them and nobody turns into a zombie (a wound left open can still fester like any cut, `Docs/Components/Survival.md`). Drinking `water` or `soda` makes the player sick for 60 seconds (15 percent slower, 20 percent slower stamina, healing from items halved) with 35 percent unless the Water source is connected and the Water Purifier built; purified water, clean water and tea never do. At the base the same lack of safe water gives every fed survivor a 20 percent chance to miss the meal. `IllnessRules` holds the numbers and `IllnessState` the local state; antiseptic, antibiotics and medkits cure sickness; a sick figure is green tinted, slumps and retches now and then, with a pale green wash at the screen edges and no text.
 
 ## Compass
 

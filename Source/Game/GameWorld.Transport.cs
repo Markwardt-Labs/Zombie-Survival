@@ -69,7 +69,7 @@ public partial class GameWorld
             player.LightRide(Lighting, City.Zones[player.Zone].Kind == ZoneKind.Tunnel);
             if (player.IsLocal)
             {
-                player.SpeedFactor = TransportRules.Factor(ride) * IllnessRules.SpeedFactor(Illness.Sick);
+                player.SpeedFactor = TransportRules.Factor(ride) * IllnessRules.SpeedFactor(Illness.Sick) * SurvivalRules.SpeedFactor(Survival.Signs);
             }
         }
 

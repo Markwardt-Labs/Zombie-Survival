@@ -15,7 +15,7 @@ public sealed record StatusLine(string Name, string Text, StatusSeverity Severit
 public static class CharacterModel
 {
     /// <summary>Returns the statuses the survivor has, with what each does, or a single healthy line when there is none.</summary>
-    public static IReadOnlyList<StatusLine> Statuses(bool sick, float sickLeft, float healthFraction)
+    public static IReadOnlyList<StatusLine> Statuses(bool sick, float sickLeft, float healthFraction, SurvivalSigns signs = SurvivalSigns.None)
     {
         List<StatusLine> lines = [];
         if (sick)
@@ -32,13 +32,88 @@ public static class CharacterModel
             lines.Add(new StatusLine("Wounded", "Not in danger yet, but another bad fight could be the last.", StatusSeverity.Warning, "wounded"));
         }
 
-        if (lines.Count == 0)
+        if (lines.Count == 0 && signs == SurvivalSigns.None)
         {
             lines.Add(new StatusLine("In good shape", "No wounds and no illness.", StatusSeverity.Good, "healthy"));
         }
 
         return lines;
     }
+
+    /// <summary>Returns what the body lacks or suffers from, each with what it costs and what helps, the ailments first. Only the worst of a pair shows.</summary>
+    public static IReadOnlyList<StatusLine> Needs(SurvivalState body)
+    {
+        SurvivalSigns signs = body.Signs;
+        List<StatusLine> lines = [];
+        void Add(string name, string text, StatusSeverity severity, string icon)
+            => lines.Add(new StatusLine(name, text, severity, icon));
+
+        if (signs.HasFlag(SurvivalSigns.Fever))
+        {
+            Add("Fever", $"A bad chill. Breath comes back slowly and you thirst more for {Math.Ceiling(body.FeverLeft):0} more seconds. Fever brew, willow bark tea, chicken soup, aspirin or antibiotics break it, and rest by a fire shortens it.", StatusSeverity.Serious, "fever");
+        }
+
+        if (signs.HasFlag(SurvivalSigns.Festering))
+        {
+            Add("Festering wound", $"An open cut has turned bad. It drains your health slowly for {Math.Ceiling(body.FesterLeft):0} more seconds. Antiseptic, iodine, a salve, honey or a medkit cleans it.", StatusSeverity.Serious, "festering");
+        }
+
+        if (signs.HasFlag(SurvivalSigns.Starving))
+        {
+            Add("Starving", "Nothing in your stomach. Health wastes away and breath comes back slowly. Eat.", StatusSeverity.Serious, "hungry");
+        }
+        else if (signs.HasFlag(SurvivalSigns.Hungry))
+        {
+            Add("Hungry", "Breath comes back a little slower. Eat something.", StatusSeverity.Warning, "hungry");
+        }
+
+        if (signs.HasFlag(SurvivalSigns.Parched))
+        {
+            Add("Parched", "You are dried out. Health wastes away and you walk slower. Drink.", StatusSeverity.Serious, "thirsty");
+        }
+        else if (signs.HasFlag(SurvivalSigns.Thirsty))
+        {
+            Add("Thirsty", "Breath comes back slower. Drink something.", StatusSeverity.Warning, "thirsty");
+        }
+
+        if (signs.HasFlag(SurvivalSigns.Exhausted))
+        {
+            Add("Exhausted", "You can hardly stand. Sleep in a safe bed, on a cot or a bedroll, or sit by a fire.", StatusSeverity.Serious, "tired");
+        }
+        else if (signs.HasFlag(SurvivalSigns.Tired))
+        {
+            Add("Tired", "Breath comes back slower. Rest soon, or have something that keeps you up.", StatusSeverity.Warning, "tired");
+        }
+
+        if (signs.HasFlag(SurvivalSigns.Freezing))
+        {
+            Add("Freezing", "The cold slows you and a fever is coming on. Get to a fire or indoors and put something warm on.", StatusSeverity.Serious, "cold");
+        }
+        else if (signs.HasFlag(SurvivalSigns.Cold))
+        {
+            Add("Cold", "Breath comes back slower. Warm clothes, a hot meal, a fire or a roof help.", StatusSeverity.Warning, "cold");
+        }
+
+        if (signs.HasFlag(SurvivalSigns.Overheating))
+        {
+            Add("Overheating", "The heat drains you and your water with it. Get into the shade, take off heavy plate and drink.", StatusSeverity.Serious, "hot");
+        }
+        else if (signs.HasFlag(SurvivalSigns.Hot))
+        {
+            Add("Hot", "You thirst faster. A sun hat, a canteen or a roof help.", StatusSeverity.Warning, "hot");
+        }
+
+        if (signs.HasFlag(SurvivalSigns.Wet))
+        {
+            Add("Soaked", "Wet clothes let the cold in. They dry indoors and quickly by a fire.", StatusSeverity.Warning, "wet");
+        }
+
+        return lines;
+    }
+
+    /// <summary>Returns a word for a body temperature, from freezing to overheating.</summary>
+    public static string WarmthWord(float temperature)
+        => temperature <= SurvivalRules.FreezingAt ? "Freezing" : temperature <= SurvivalRules.ColdAt ? "Cold" : temperature >= SurvivalRules.OverheatingAt ? "Overheating" : temperature >= SurvivalRules.HotAt ? "Hot" : "Comfortable";
 
     /// <summary>Returns the short conditions that are on, each with its own icon and what it does, bleeding first. Nothing is listed for a condition that is not on, so the page tells nothing the player has not met.</summary>
     public static IReadOnlyList<StatusLine> Conditions(VitalState vitals)

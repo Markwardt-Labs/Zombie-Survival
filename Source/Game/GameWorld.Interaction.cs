@@ -314,7 +314,7 @@ public partial class GameWorld
             ManorSpecial.Ledger => new Interaction { Prompt = "E  Plan upgrades", Primary = Hud.OpenLedger, Icon = ActionIcons.ForSpecial(special), Anchor = anchor },
             ManorSpecial.Bed => new Interaction { Prompt = "E  Rest and save", Primary = Rest, Icon = ActionIcons.ForSpecial(special), Anchor = anchor },
             ManorSpecial.Workbench => new Interaction { Prompt = "E  Repair weapon (2 scrap)", Primary = RepairWeapon, Icon = ActionIcons.ForSpecial(special), Anchor = anchor },
-            _ => new Interaction { Prompt = "E  Eat a meal (1 can of beans from storage)", Primary = EatMeal, Icon = ActionIcons.ForSpecial(ManorSpecial.Kitchen), Anchor = anchor },
+            _ => new Interaction { Prompt = "E  Eat at the table (food and water from storage)", Primary = EatMeal, Icon = ActionIcons.ForSpecial(ManorSpecial.Kitchen), Anchor = anchor },
         };
 
     private void RepairGate()
@@ -481,7 +481,7 @@ public partial class GameWorld
         }
         else if (def.IsUsable)
         {
-            if (def.Heal > 0 && Local.Health >= MaxHealthNow && def.Stamina <= 0 && !(Vitals.Bleeding && VitalRules.StopsBleeding(def.Id)))
+            if (def.Heal > 0 && Local.Health >= MaxHealthNow && def.Stamina <= 0 && !(Vitals.Bleeding && VitalRules.StopsBleeding(def.Id)) && !BodyWants(def.Id))
             {
                 return;
             }
@@ -551,10 +551,16 @@ public partial class GameWorld
         }
     }
 
+    // What the base table serves first, cooked food before tins.
+    private static readonly string[] tableFood = ["stew", "meal", "venisonstew", "mushroomstew", "porridge", "potatosoup", "soup", "beans", "harborbeans", "bread", "crackers"];
+
+    private static readonly string[] tableDrink = ["purified", "cleanwater", "treatedwater", "springwater", "water", "tea"];
+
     private void Rest()
     {
         Local.Health = MaxHealthNow;
         Local.Stamina = PlayerActor.MaxStamina;
+        Survival.Sleep();
         Local.StartWork(CrewTool.None, restBendSeconds);
         PlayOwn("pickup");
         if (IsHost)
@@ -598,14 +604,14 @@ public partial class GameWorld
 
     private void EatMeal()
     {
-        if (Local.Health >= MaxHealthNow)
+        if (Local.Health >= MaxHealthNow && Survival.Food >= 90f && Survival.Water >= 90f)
         {
             return;
         }
 
         PlayOwn("ladlestir", 0.6f);
         Local.StartWork(CrewTool.Plate, FieldUseLook.EatSeconds, false);
-        SendManorAction("eat", string.Empty, 0);
+        SendManorAction("eat", string.Empty, Survival.Water < 90f ? 1 : 0);
     }
 
     /// <summary>Moves items from the local bag into the manor stash.</summary>
@@ -685,16 +691,55 @@ public partial class GameWorld
                 BroadcastManor();
                 break;
             case "eat":
-                if (Manor.Take("beans", 1) > 0)
-                {
-                    SendGrantHeal(peer, 45f);
-                    BroadcastManor();
-                }
-
+                HostTableMeal(peer, count > 0);
                 break;
             case "rest":
                 SaveGame();
                 break;
+        }
+    }
+
+    // Takes one dish, and a drink when the eater wants one, out of storage and gives them what is on the table.
+    private void HostTableMeal(int peer, bool thirsty)
+    {
+        string? food = tableFood.FirstOrDefault(id => Manor.Take(id, 1) > 0);
+        string? drink = thirsty ? tableDrink.FirstOrDefault(id => Manor.Take(id, 1) > 0) : null;
+        if (food == null && drink == null)
+        {
+            return;
+        }
+
+        if (food != null)
+        {
+            SendGrantHeal(peer, 45f);
+        }
+
+        if (peer == Multiplayer.GetUniqueId())
+        {
+            ServeTable(food, drink);
+        }
+        else
+        {
+            RpcId(peer, nameof(RpcServeTable), food ?? string.Empty, drink ?? string.Empty);
+        }
+
+        BroadcastManor();
+    }
+
+    private void ServeTable(string? food, string? drink)
+    {
+        foreach (string id in new[] { food, drink }.OfType<string>().Where(ItemCatalog.Exists))
+        {
+            Survival.Consume(NutritionRules.Of(id), GearRules.IsHot(id));
+        }
+    }
+
+    [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
+    private void RpcServeTable(string food, string drink)
+    {
+        if (built && !IsHost)
+        {
+            ServeTable(food, drink);
         }
     }
 

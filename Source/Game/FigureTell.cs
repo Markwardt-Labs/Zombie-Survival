@@ -141,4 +141,25 @@ public enum FigureTell : ulong
 
     /// <summary>A zombie that cannot see for the glare of a flare or the smoke around it: a forearm thrown across its eyes.</summary>
     Blinded = 1ul << 44,
+
+    /// <summary>A hungry survivor: a little hunched, and arms across the stomach when standing still.</summary>
+    Hungry = 1ul << 45,
+
+    /// <summary>A thirsty survivor: head low, and a hand to the dry throat when standing still.</summary>
+    Thirsty = 1ul << 46,
+
+    /// <summary>A tired survivor: slow and slumped, with a yawn when standing still.</summary>
+    Tired = 1ul << 47,
+
+    /// <summary>A feverish survivor: flushed, sweating and coughing.</summary>
+    Fever = 1ul << 48,
+
+    /// <summary>A wound gone bad: a stained rag on the arm with flies about it.</summary>
+    BadWound = 1ul << 49,
+
+    /// <summary>Freezing: blue with cold, shaking and hugging the arms.</summary>
+    Freezing = 1ul << 50,
+
+    /// <summary>Overheating: red faced, wiping the brow.</summary>
+    Overheated = 1ul << 51,
 }

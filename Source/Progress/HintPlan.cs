@@ -48,6 +48,7 @@ public static class HintPlan
         .. HintPlanGarden.All,
         .. HintPlanHaul.All,
         .. HintPlanCooking.All,
+        .. HintPlanSurvival.All,
         .. HintPlanHazards.All,
         .. HintPlanFerals.All,
         .. HintPlanErrands.All,

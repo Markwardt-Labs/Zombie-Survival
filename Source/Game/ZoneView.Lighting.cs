@@ -56,6 +56,10 @@ public sealed partial class ZoneView
         fireflies?.Follow(cameraX);
     }
 
+    /// <summary>Returns whether a flame of this view burns within reach of a point of the screen world.</summary>
+    public bool FlameNear(Vector2 point, float reach)
+        => fires.Any(f => IsInstanceValid(f) && f.IsVisibleInTree() && Math.Abs(f.GlobalPosition.X - point.X) <= reach && Math.Abs(f.GlobalPosition.Y - point.Y) <= reach);
+
     // The fire of a prop that is painted burning, so no flame in the city is a flame without light.
     private FireLight? AddPropFire(Node2D parent, StreetProp prop)
     {

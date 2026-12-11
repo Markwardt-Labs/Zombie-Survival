@@ -14,4 +14,16 @@ public enum AilmentStance : byte
 
     /// <summary>One hand cradling the other arm.</summary>
     Nurse,
+
+    /// <summary>A hand at the dry throat, the chin up.</summary>
+    Parched,
+
+    /// <summary>A long yawn with one arm stretched up.</summary>
+    Yawn,
+
+    /// <summary>Hunched with the arms hugged across the chest.</summary>
+    Huddle,
+
+    /// <summary>A forearm drawn across the brow.</summary>
+    Wipe,
 }

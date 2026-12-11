@@ -30,6 +30,8 @@ public static class SoundTable
         new("survivor.sick", "one sick from foul water retches", "retch"),
         new("survivor.hungry", "an empty stomach growls beside you", "bellygrowl"),
         new("survivor.hurt", "a wounded one winces", "wince"),
+        new("survivor.tired", "a worn out survivor yawns", "yawn"),
+        new("survivor.cold", "the teeth of a freezing survivor chatter", "chatter"),
         new("sky.passing", "a signal rocket climbs and bursts", "rocketpop"),
         new("sky.passing", "a flock of starlings rushes over", "starlingrush"),
         new("sky.passing", "a drop plane drones far off", "farplane"),

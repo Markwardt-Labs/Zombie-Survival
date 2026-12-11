@@ -78,6 +78,7 @@ public partial class GameWorld
             localRespawn = saved.Respawn;
             Barter.Load(saved.Barter);
             Illness.Load(saved.Sick);
+            Survival.Load(saved.Survival);
             fuelLeft = Math.Clamp(saved.Fuel, 0f, VehicleRules.FuelSeconds);
             LoadProfile(saved);
             Vector2 position = new(saved.X, saved.Y);
@@ -300,6 +301,7 @@ public partial class GameWorld
 
         MoveActor(Local, zone, point);
         Local.Revive(point, zone, 70f);
+        Survival.Revive();
         Hud.ShowDeath(false, false);
         BagChanged();
         ApplyLocalZone();

@@ -83,6 +83,10 @@ internal static partial class FigureAnimator
                 AilmentStance.Peer => p with { Lean = 0.1f, HeadTilt = 0.3f + (0.04f * wave), HeadFwd = 1f, ArmNAngle = R(42f + (6f * wave)), ArmNReach = 0.76f, ArmFAngle = R(58f), ArmFReach = 0.66f },
                 AilmentStance.Clutch => Stooped(spec, p, 0.3f + (0.04f * wave)) with { HeadTilt = 0.24f, ArmNAngle = R(72f + (3f * wave)), ArmNReach = 0.52f, ArmFAngle = R(48f), ArmFReach = 0.62f },
                 AilmentStance.Retch => Stooped(spec, p, 0.66f + (0.1f * wave)) with { HeadTilt = 0.42f, ArmNAngle = R(70f), ArmNReach = 0.55f, ArmFAngle = R(22f + (4f * wave)), ArmFReach = 0.92f, Mouth = 1f },
+                AilmentStance.Parched => p with { Lean = 0.04f, HeadTilt = -0.16f + (0.04f * wave), HeadFwd = 0.6f, ArmNAngle = R(96f + (7f * wave)), ArmNReach = 0.42f, ArmFAngle = R(6f), ArmFReach = 0.9f },
+                AilmentStance.Yawn => p with { Lean = -0.07f, HeadTilt = -0.26f + (0.06f * wave), ArmNAngle = R(112f), ArmNReach = 0.36f, ArmFAngle = R(164f + (7f * wave)), ArmFReach = 0.92f, Mouth = i is >= 1 and <= 4 ? 1f : 0f },
+                AilmentStance.Huddle => Stooped(spec, p, 0.2f + (0.02f * wave)) with { HeadTilt = 0.26f, ArmNAngle = R(80f + (4f * MathF.Sin(theta * 3f))), ArmNReach = 0.32f, ArmFAngle = R(66f - (4f * MathF.Sin(theta * 3f))), ArmFReach = 0.4f },
+                AilmentStance.Wipe => p with { Lean = 0.03f, HeadTilt = 0.12f, ArmNAngle = R(140f + (12f * wave)), ArmNReach = 0.46f, ArmFAngle = R(6f), ArmFReach = 0.9f },
                 _ => p with { Lean = 0.08f, HeadTilt = 0.2f + (0.06f * wave), ArmNAngle = R(14f + (4f * wave)), ArmNReach = 0.36f, ArmFAngle = R(4f), ArmFReach = 0.88f },
             };
         }

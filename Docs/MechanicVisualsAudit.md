@@ -31,4 +31,4 @@ Without a figure or prop on purpose:
 - Skill levels below the first mark, recipe cards, and weak per level bonuses between the marks.
 - A scientist's, scout's and the like effects show as the piece they keep at the base, not at the moment a roll uses them.
 - Dropping an item deletes it, so there are no ground item pictures.
-- The player has no hunger, thirst, fatigue or morale meter.
+- The player has no morale meter. Hunger, thirst, tiredness and warmth have no bars on the HUD: the figure, its voice and the screen edges show them, and the Character page has the meters (`Docs/Components/Survival.md`).

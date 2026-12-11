@@ -404,12 +404,19 @@ public partial class GameWorld
     {
         Local.Health = MaxHealthNow;
         Local.Stamina = PlayerActor.MaxStamina;
+        Survival.Sleep();
         PlayOwn("pickup", 0.6f);
     }
 
     private void ApplyBuff(PlaceBuffKind kind)
     {
         Buffs.Start(kind, PlaceRules.BuffSeconds);
+        if (kind == PlaceBuffKind.Hearty)
+        {
+            // A plate or a cup handed over the counter.
+            Survival.Consume(new Nutrition(Food: 40f, Water: 15f), true);
+        }
+
         if (kind == PlaceBuffKind.Steady)
         {
             Local.Heal(PlayerActor.MaxHealth * (PlaceRules.SteadyHealth - 1f));

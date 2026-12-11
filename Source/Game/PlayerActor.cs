@@ -189,6 +189,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
         UpdateNameTag();
         UpdateWork(dt);
         UpdateGestures(dt);
+        UpdateBodyGestures(dt);
         sprite.SetCarry(!Dead && !IsHiding && (world.Pushing(this) || world.HelpsPush(Zone, Position, sprite.FacingRight)) ? PushArt.Frames(ShownLook) : null);
         if (IsLocal)
         {
@@ -399,11 +400,11 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
     }
 
     /// <summary>Sets the remote state received from the network.</summary>
-    public void ApplyState(int zone, Vector2 position, bool faceRight, AnimClip clip, float health, bool hidden = false, bool crouch = false, WeaponStyle? held = null, int heldCode = 0, int work = 0, uint tells = 0, uint kit = 0)
+    public void ApplyState(int zone, Vector2 position, bool faceRight, AnimClip clip, float health, bool hidden = false, bool crouch = false, WeaponStyle? held = null, int heldCode = 0, int work = 0, uint tells = 0, uint kit = 0, byte needs = 0)
     {
         SetHidden(hidden);
         SyncWork(work);
-        SyncTells(tells);
+        SyncTells(tells, needs);
         SyncKit((FigureKit)kit);
         crouched = crouch;
         if (heldCode > 0)
@@ -513,7 +514,7 @@ public sealed partial class PlayerActor : Node2D, ISightHideable
             staminaDelay = Math.Max(0, staminaDelay - dt);
             if (staminaDelay <= 0f)
             {
-                Stamina = Math.Min(MaxStamina, Stamina + (22f * dt * world.Campaign.StaminaMultiplier * world.EventStamina * world.IllnessStamina * world.Buffs.Stamina * world.Vitals.Stamina));
+                Stamina = Math.Min(MaxStamina, Stamina + (22f * dt * world.Campaign.StaminaMultiplier * world.EventStamina * world.IllnessStamina * world.SurvivalStamina * world.Buffs.Stamina * world.Vitals.Stamina));
             }
         }
 

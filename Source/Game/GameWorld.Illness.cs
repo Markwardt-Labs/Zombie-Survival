@@ -28,6 +28,7 @@ public partial class GameWorld
         }
 
         UpdateVitals(dt);
+        UpdateSurvival(dt);
         UpdateConditionTells(dt);
     }
 
@@ -51,7 +52,24 @@ public partial class GameWorld
         tells |= Buffs.Active ? FigureTellRules.ForBuff(Buffs.Kind) : FigureTell.None;
         // A medic at the base keeps the wounds of anyone hurt in the house dressed.
         tells |= TendedByMedic || patchedLeft > 0f ? FigureTell.Clotted : FigureTell.None;
+        tells |= FigureTellRules.ForSigns(Survival.Signs);
+        tells |= NeedGear();
         return tells | WeatherTells();
+    }
+
+    // What the bag holds against the cold or the heat the body feels is put on, whatever the weather.
+    private FigureTell NeedGear()
+    {
+        SurvivalSigns signs = Survival.Signs;
+        FigureTell tells = FigureTell.None;
+        if (signs.HasFlag(SurvivalSigns.Cold))
+        {
+            tells |= Local.Bag.CountOf("wintercoat") > 0 ? FigureTell.Greatcoat : FigureTell.None;
+            tells |= Local.Bag.CountOf("thermos") > 0 ? FigureTell.Flask : FigureTell.None;
+        }
+
+        tells |= signs.HasFlag(SurvivalSigns.Hot) && Local.Bag.CountOf("canteen") > 0 ? FigureTell.Canteen : FigureTell.None;
+        return tells;
     }
 
     private FigureTell WeatherTells()
@@ -71,10 +89,6 @@ public partial class GameWorld
         else if (eventKind == WorldEventKind.Heatwave)
         {
             tells |= FigureTell.Sweat;
-        }
-        else if (WorldEventPlan.Rains(eventKind) && ClothingRules.WeatherFactor(eventKind, worn, Local.Bag.CountOf) < 1f)
-        {
-            tells |= FigureTell.Wet;
         }
 
         return tells;
@@ -126,6 +140,7 @@ public partial class GameWorld
         }
 
         ApplyVitalUse(item);
+        ApplyNourishment(item);
 
         if (ProgressRules.IsSafeDrink(item, SafeWater))
         {

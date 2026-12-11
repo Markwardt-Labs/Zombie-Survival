@@ -144,7 +144,7 @@ public partial class GameWorld
         }
         else
         {
-            RpcId(1, nameof(RpcState), Local.Zone, Local.Position, Local.FacingRight, (int)Local.WireClip | (Local.IsHiding ? 0x100 : 0) | (Local.Crouched ? 0x200 : 0) | ((int)Local.Weapon << 10) | (ModLook.ToWire(Local.WeaponCode) << 15), Local.Health, Local.WorkWire, unchecked((int)Local.WireTells), unchecked((int)(uint)Local.Kit), (int)LocalViewWidth);
+            RpcId(1, nameof(RpcState), Local.Zone, Local.Position, Local.FacingRight, (int)Local.WireClip | (Local.IsHiding ? 0x100 : 0) | (Local.Crouched ? 0x200 : 0) | ((int)Local.Weapon << 10) | (ModLook.ToWire(Local.WeaponCode) << 15), Local.Health, Local.WorkWire, unchecked((int)Local.WireTells), unchecked((int)(uint)Local.Kit), (int)LocalViewWidth, (int)Local.WireNeeds);
         }
     }
 
@@ -173,7 +173,7 @@ public partial class GameWorld
         writer.Write((byte)Players.Count);
         foreach (PlayerActor player in Players.Values)
         {
-            new PlayerWire(player.PeerId, player.Zone, player.Position, player.FacingRight, player.Dead ? AnimClip.Die : player.WireClip, (player.IsHiding ? 1 : 0) | (player.Crouched ? 2 : 0) | (poisoned.ContainsKey(player.PeerId) ? 4 : 0), player.Weapon, ModLook.ToWire(player.WeaponCode), player.Health, player.WorkWire, player.WireTells, (uint)player.Kit, (ushort)(player.IsLocal ? LocalViewWidth : player.ViewWidth)).Write(writer);
+            new PlayerWire(player.PeerId, player.Zone, player.Position, player.FacingRight, player.Dead ? AnimClip.Die : player.WireClip, (player.IsHiding ? 1 : 0) | (player.Crouched ? 2 : 0) | (poisoned.ContainsKey(player.PeerId) ? 4 : 0), player.Weapon, ModLook.ToWire(player.WeaponCode), player.Health, player.WorkWire, player.WireTells, (uint)player.Kit, (ushort)(player.IsLocal ? LocalViewWidth : player.ViewWidth), player.WireNeeds).Write(writer);
         }
 
         return stream.ToArray();
@@ -194,7 +194,7 @@ public partial class GameWorld
 
             if (Players.TryGetValue(wire.Peer, out PlayerActor? player))
             {
-                player.ApplyState(wire.Zone, wire.Position, wire.FacingRight, wire.Clip, wire.Health, (wire.Flags & 1) != 0, (wire.Flags & 2) != 0, wire.Weapon, ModLook.FromWire(wire.WeaponWire), wire.Work, wire.Tells, wire.Kit);
+                player.ApplyState(wire.Zone, wire.Position, wire.FacingRight, wire.Clip, wire.Health, (wire.Flags & 1) != 0, (wire.Flags & 2) != 0, wire.Weapon, ModLook.FromWire(wire.WeaponWire), wire.Work, wire.Tells, wire.Kit, wire.Needs);
                 if (!player.IsLocal)
                 {
                     player.ViewWidth = CameraRules.WidthShown(wire.View);
@@ -572,7 +572,7 @@ public partial class GameWorld
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.UnreliableOrdered, TransferChannel = 1)]
-    private void RpcState(int zone, Vector2 position, bool faceRight, int clip, float health, int work, int tells, int kit, int view)
+    private void RpcState(int zone, Vector2 position, bool faceRight, int clip, float health, int work, int tells, int kit, int view, int needs)
     {
         if (!IsHost || !built)
         {
@@ -582,7 +582,7 @@ public partial class GameWorld
         int peer = Multiplayer.GetRemoteSenderId();
         if (Players.TryGetValue(peer, out PlayerActor? player) && zone >= 0 && zone < City.Zones.Count)
         {
-            player.ApplyState(zone, position, faceRight, (AnimClip)(clip & 0xFF), health, (clip & 0x100) != 0, (clip & 0x200) != 0, (WeaponStyle)((clip >> 10) & 0x1F), ModLook.FromWire(clip >> 15), work, unchecked((uint)tells), unchecked((uint)kit));
+            player.ApplyState(zone, position, faceRight, (AnimClip)(clip & 0xFF), health, (clip & 0x100) != 0, (clip & 0x200) != 0, (WeaponStyle)((clip >> 10) & 0x1F), ModLook.FromWire(clip >> 15), work, unchecked((uint)tells), unchecked((uint)kit), unchecked((byte)needs));
             player.ViewWidth = CameraRules.WidthShown(view);
         }
     }

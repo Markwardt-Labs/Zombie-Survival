@@ -251,6 +251,11 @@ public sealed class InventoryPage(MenuContext context) : MenuPage(context)
         {
             details.AddChild(MenuTheme.StatRow("Restores", $"{(def.Heal > 0 ? $"{def.Heal:0} health" : string.Empty)}{(def.Heal > 0 && def.Stamina > 0 ? ", " : string.Empty)}{(def.Stamina > 0 ? $"{def.Stamina:0} stamina" : string.Empty)}", MenuTheme.Good));
         }
+
+        if (NutritionRules.Describe(NutritionRules.Of(def.Id)) is { Length: > 0 } nourishment)
+        {
+            details.AddChild(MenuTheme.StatRow("Gives", nourishment, MenuTheme.Good));
+        }
     }
 
     private Control BuildButtons(ItemStack stack, Inventory bag)

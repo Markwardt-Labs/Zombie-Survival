@@ -44,7 +44,13 @@ public sealed class CharacterPage(MenuContext context) : MenuPage(context)
         right.AddChild(MenuTheme.BarRow(MenuIcons.Named("heart"), "Health", health, health < 0.25f ? MenuTheme.Blood : new Color(0.8f, 0.3f, 0.25f), $"{local.Health:0} / {World.MaxHealthNow:0}  {CharacterModel.HealthWord(health)}", 12, Compact ? 58 : 110));
         right.AddChild(MenuTheme.BarRow(MenuIcons.Named("bolt"), "Stamina", Math.Clamp(local.Stamina / PlayerActor.MaxStamina, 0f, 1f), new Color(0.85f, 0.7f, 0.25f), $"{local.Stamina:0} / {PlayerActor.MaxStamina:0}", 12, Compact ? 58 : 110));
         right.AddChild(MenuTheme.BarRow(MenuIcons.Named("shield"), "Armor", World.ArmorStopped / ArmorRules.MaxReduction, new Color(0.55f, 0.7f, 0.85f), $"stops {World.ArmorStopped * 100f:0}% of hits", 12, Compact ? 58 : 110));
-        foreach (StatusLine status in CharacterModel.Statuses(World.Illness.Sick, World.Illness.SickLeft, health).Concat(CharacterModel.Conditions(World.Vitals)))
+        SurvivalState body = World.Survival;
+        right.AddChild(NeedRow("hungry", "Food", body.Food, SurvivalRules.HungryAt, new Color(0.78f, 0.55f, 0.28f)));
+        right.AddChild(NeedRow("thirsty", "Water", body.Water, SurvivalRules.ThirstyAt, new Color(0.35f, 0.6f, 0.85f)));
+        right.AddChild(NeedRow("tired", "Rest", body.Rest, SurvivalRules.TiredAt, new Color(0.62f, 0.52f, 0.8f)));
+        bool uneasy = body.Temperature <= SurvivalRules.ColdAt || body.Temperature >= SurvivalRules.HotAt;
+        right.AddChild(MenuTheme.BarRow(MenuIcons.Named(body.Temperature > 0f ? "hot" : "cold"), "Warmth", (body.Temperature + 100f) / 200f, uneasy ? MenuTheme.Warn : MenuTheme.Good, CharacterModel.WarmthWord(body.Temperature), 12, Compact ? 58 : 110));
+        foreach (StatusLine status in CharacterModel.Statuses(World.Illness.Sick, World.Illness.SickLeft, health, body.Signs).Concat(CharacterModel.Needs(body)).Concat(CharacterModel.Conditions(World.Vitals)))
         {
             right.AddChild(StatusCard(status));
         }
@@ -68,6 +74,9 @@ public sealed class CharacterPage(MenuContext context) : MenuPage(context)
 
         return page;
     }
+
+    private Control NeedRow(string icon, string name, float value, float low, Color color)
+        => MenuTheme.BarRow(MenuIcons.Named(icon), name, value / 100f, value <= low ? MenuTheme.Warn : color, $"{Math.Ceiling(value):0}%", 12, Compact ? 58 : 110);
 
     private void Finish()
     {

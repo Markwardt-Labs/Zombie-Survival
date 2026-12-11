@@ -131,13 +131,14 @@ public partial class GameWorld
         {
             profileTimer = 3f;
             DiscoveryData found = Discoveries.ToData();
-            // Sickness runs down every frame, so it only counts as changed in steps of five seconds.
-            int personal = HashCode.Combine(found.Flags.Count, found.Items.Count, Barter.Total, (int)MathF.Ceiling(Illness.SickLeft / 5f));
+            // Sickness and the needs run down every frame, so they only count as changed in steps.
+            int body = HashCode.Combine((int)(Survival.Food / 5f), (int)(Survival.Water / 5f), (int)(Survival.Rest / 5f), (int)(Survival.Temperature / 10f), (int)(Survival.Wetness / 10f), (int)MathF.Ceiling(Survival.FeverLeft / 5f), (int)MathF.Ceiling(Survival.FesterLeft / 5f));
+            int personal = HashCode.Combine(found.Flags.Count, found.Items.Count, Barter.Total, (int)MathF.Ceiling(Illness.SickLeft / 5f), body);
             if (profileDirty || personal != personalSent)
             {
                 personalSent = personal;
                 profileDirty = false;
-                RpcId(1, nameof(RpcProfile), JsonSerializer.Serialize(new ProfileData { Skills = Skills.ToData(), Notes = Journal.ToData(), Heard = Rumors.ToData(), Locations = Locations.ToData(), Errand = TrackedErrand, Sick = Illness.SickLeft, Barter = Barter.ToData(), Discovery = found }));
+                RpcId(1, nameof(RpcProfile), JsonSerializer.Serialize(new ProfileData { Skills = Skills.ToData(), Notes = Journal.ToData(), Heard = Rumors.ToData(), Locations = Locations.ToData(), Errand = TrackedErrand, Sick = Illness.SickLeft, Survival = Survival.ToData(), Barter = Barter.ToData(), Discovery = found }));
             }
         }
     }
@@ -258,7 +259,7 @@ public partial class GameWorld
         if (Players.TryGetValue(peer, out PlayerActor? player))
         {
             // Only their machine knows these, so the kept profile takes them as they arrive and every save reads them from there.
-            savedPlayers[player.DisplayName] = (savedPlayers.GetValueOrDefault(player.DisplayName) ?? new PlayerSave()) with { Errand = data.Errand, Sick = data.Sick, Barter = data.Barter, Discovery = data.Discovery };
+            savedPlayers[player.DisplayName] = (savedPlayers.GetValueOrDefault(player.DisplayName) ?? new PlayerSave()) with { Errand = data.Errand, Sick = data.Sick, Survival = data.Survival, Barter = data.Barter, Discovery = data.Discovery };
         }
     }
 
@@ -284,6 +285,8 @@ public partial class GameWorld
         public int Errand { get; init; }
 
         public float Sick { get; init; }
+
+        public SurvivalData? Survival { get; init; }
 
         public BarterData? Barter { get; init; }
 

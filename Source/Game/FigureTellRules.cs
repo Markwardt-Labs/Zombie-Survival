@@ -158,6 +158,47 @@ public static class FigureTellRules
             shake = Math.Max(shake, 0.6f);
         }
 
+        if (tells.HasFlag(FigureTell.Hungry))
+        {
+            lean = Math.Max(lean, 0.06f);
+            squash = Math.Min(squash, 0.98f);
+        }
+
+        if (tells.HasFlag(FigureTell.Thirsty))
+        {
+            lean = Math.Max(lean, 0.07f);
+        }
+
+        if (tells.HasFlag(FigureTell.Tired))
+        {
+            lean = Math.Max(lean, 0.11f);
+            squash = Math.Min(squash, 0.96f);
+            rate = Math.Min(rate, 0.85f);
+        }
+
+        if (tells.HasFlag(FigureTell.Fever))
+        {
+            tint = Mul(tint, new Color(1.14f, 0.82f, 0.8f));
+        }
+
+        if (tells.HasFlag(FigureTell.BadWound))
+        {
+            lean = Math.Max(lean, 0.05f);
+        }
+
+        if (tells.HasFlag(FigureTell.Freezing))
+        {
+            tint = Mul(tint, new Color(0.76f, 0.9f, 1.18f));
+            shake = Math.Max(shake, 0.75f);
+            squash = Math.Min(squash, 0.95f);
+        }
+
+        if (tells.HasFlag(FigureTell.Overheated))
+        {
+            tint = Mul(tint, new Color(1.15f, 0.86f, 0.76f));
+            rate = Math.Min(rate, 0.85f);
+        }
+
         if (tells.HasFlag(FigureTell.Shadowed))
         {
             tint = Mul(tint, new Color(0.6f, 0.64f, 0.78f));
@@ -287,6 +328,24 @@ public static class FigureTellRules
             strength = Math.Max(strength, reduceFlashing ? 0.9f : 0.9f + (0.4f * MathF.Sin(clock * 1.7f)));
         }
 
+        if (tells.HasFlag(FigureTell.Freezing))
+        {
+            tint = new Color(0.6f, 0.76f, 1f);
+            strength = Math.Max(strength, 1.1f);
+        }
+
+        if (tells.HasFlag(FigureTell.Overheated))
+        {
+            tint = new Color(0.9f, 0.45f, 0.1f);
+            strength = Math.Max(strength, reduceFlashing ? 0.9f : 0.9f + (0.25f * MathF.Sin(clock * 2.3f)));
+        }
+
+        if (tells.HasFlag(FigureTell.Fever))
+        {
+            tint = new Color(0.7f, 0.12f, 0.3f);
+            strength = Math.Max(strength, reduceFlashing ? 0.7f : 0.7f + (0.35f * MathF.Sin(clock * 1.4f)));
+        }
+
         if (tells.HasFlag(FigureTell.Bleeding))
         {
             float beat = reduceFlashing ? 0.5f : MathF.Pow(1f - (clock % 1f), 2f);
@@ -311,6 +370,55 @@ public static class FigureTellRules
             PlaceBuffKind.Steady => FigureTell.Steady,
             _ => FigureTell.None,
         };
+
+    /// <summary>Returns the tells that show what the needs of a survivor are doing to them. Hot drinks keep the shiver off.</summary>
+    public static FigureTell ForSigns(SurvivalSigns signs)
+    {
+        if (signs == SurvivalSigns.None)
+        {
+            return FigureTell.None;
+        }
+
+        FigureTell tells = FigureTell.None;
+        tells |= signs.HasFlag(SurvivalSigns.Hungry) ? FigureTell.Hungry : FigureTell.None;
+        tells |= signs.HasFlag(SurvivalSigns.Thirsty) ? FigureTell.Thirsty : FigureTell.None;
+        tells |= signs.HasFlag(SurvivalSigns.Tired) ? FigureTell.Tired : FigureTell.None;
+        tells |= signs.HasFlag(SurvivalSigns.Cold) ? FigureTell.ColdBreath | FigureTell.Shiver : FigureTell.None;
+        tells |= signs.HasFlag(SurvivalSigns.Freezing) ? FigureTell.Freezing : FigureTell.None;
+        tells |= signs.HasFlag(SurvivalSigns.Hot) ? FigureTell.Sweat : FigureTell.None;
+        tells |= signs.HasFlag(SurvivalSigns.Overheating) ? FigureTell.Overheated : FigureTell.None;
+        tells |= signs.HasFlag(SurvivalSigns.Wet) ? FigureTell.Wet : FigureTell.None;
+        tells |= signs.HasFlag(SurvivalSigns.Fever) ? FigureTell.Fever | FigureTell.Sweat : FigureTell.None;
+        tells |= signs.HasFlag(SurvivalSigns.Festering) ? FigureTell.BadWound : FigureTell.None;
+        return tells;
+    }
+
+    // The tells of the needs travel in a byte of their own, one bit each in this order.
+    private static readonly FigureTell[] needTells = [FigureTell.Hungry, FigureTell.Thirsty, FigureTell.Tired, FigureTell.Fever, FigureTell.BadWound, FigureTell.Freezing, FigureTell.Overheated];
+
+    /// <summary>Packs the tells of the needs into the needs byte of the snapshot.</summary>
+    public static byte NeedsToWire(FigureTell tells)
+    {
+        int wire = 0;
+        for (int i = 0; i < needTells.Length; i++)
+        {
+            wire |= (tells & needTells[i]) != 0 ? 1 << i : 0;
+        }
+
+        return (byte)wire;
+    }
+
+    /// <summary>Returns the tells of a needs byte.</summary>
+    public static FigureTell NeedsFromWire(byte wire)
+    {
+        FigureTell tells = FigureTell.None;
+        for (int i = 0; i < needTells.Length; i++)
+        {
+            tells |= (wire & (1 << i)) != 0 ? needTells[i] : FigureTell.None;
+        }
+
+        return tells;
+    }
 
     /// <summary>Returns the tells of the weather gear carried in the bag while a weather is over the player: a poncho or an umbrella in the rain, the winter coat and a thermos in a cold snap and a canteen in a heat wave.</summary>
     public static FigureTell WeatherGear(WorldEventKind weather, Func<string, int> have)

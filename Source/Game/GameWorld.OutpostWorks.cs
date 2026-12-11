@@ -146,6 +146,7 @@ public partial class GameWorld
 
         Local.Health = MaxHealthNow;
         Local.Stamina = PlayerActor.MaxStamina;
+        Survival.Sleep();
         localRespawn = OutpostWorkRules.RespawnMarker(outpost);
         Local.StartWork(CrewTool.None, restBendSeconds);
         PlayOwn("pickup");

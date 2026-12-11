@@ -41,18 +41,21 @@ public sealed partial class PlayerActor
         }
     }
 
+    /// <summary>Gets the tells of the needs that the other peers see, packed with <see cref="FigureTellRules.NeedsToWire"/>.</summary>
+    public byte WireNeeds => Dead || IsHiding ? (byte)0 : FigureTellRules.NeedsToWire(conditionTells);
+
     /// <summary>Gets the condition tells now set on the figure, without the crouch.</summary>
     public FigureTell ConditionTells => conditionTells;
 
     /// <summary>Takes the tells a remote player's machine sent; the flashlight of a remote player dims and flickers when its battery is nearly out.</summary>
-    public void SyncTells(uint wire)
+    public void SyncTells(uint wire, byte needs = 0)
     {
         if (IsLocal)
         {
             return;
         }
 
-        conditionTells = FigureTellRules.FromWire(wire);
+        conditionTells = FigureTellRules.FromWire(wire) | FigureTellRules.NeedsFromWire(needs);
         SetFuel(FuelGauge.StageOf(wire), FuelGauge.SpareOf(wire));
         beamSeconds = FigureTellRules.LowBatteryOf(wire) ? FigureTellRules.RemoteLowSeconds : 999f;
     }

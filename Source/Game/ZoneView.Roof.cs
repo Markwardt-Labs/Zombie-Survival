@@ -100,7 +100,9 @@ public sealed partial class ZoneView
         int style = RoofStyle;
         Texture2D parapet = ArtLibrary.RoofParapet(style);
         layer.DrawTextureRect(parapet, new Rect2(0, RoofLayout.Top - 30f, width, 32f), true);
-        layer.DrawTextureRect(ArtLibrary.RoofSurface(style), new Rect2(0, RoofLayout.Top + 2f, width, height - RoofLayout.Top - 2f), true);
+        layer.DrawTextureRect(ArtLibrary.RoofSurface(style), new Rect2(0, RoofLayout.Top + 2f, width, height - RoofLayout.Top - 2f), true, RoofSurfacePlan.Tint(Zone.Seed));
+        RoofSurfaceArt.Draw(layer, RoofSurfacePlan.Surface(Zone.Seed, style, width, height), style);
+        RoofSurfaceArt.Draw(layer, RoofSurfacePlan.Parapet(Zone.Seed, 0, width, RoofLayout.Top - 30f), style);
         Rect2 floor = Zone.Floor;
         foreach (RoofDecal decal in RoofDecals.Plan(Zone).Where(d => !RoofSight.UnderProp(Zone, d)))
         {
@@ -129,6 +131,7 @@ public sealed partial class ZoneView
         layer.DrawRect(new Rect2(width - RoofLayout.SideMargin, RoofLayout.Top, 3f, height - RoofLayout.Top), new Color(0f, 0f, 0f, 0.35f));
         layer.DrawRect(new Rect2(RoofLayout.SideMargin - 1f, RoofLayout.Top - 30f, 1f, height), StreetPalette.Concrete.Glint);
         layer.DrawTextureRect(parapet, new Rect2(0, height - 32f, width, 32f), true);
+        RoofSurfaceArt.Draw(layer, RoofSurfacePlan.Parapet(Zone.Seed, 1, width, height - 32f), style);
         foreach (GateInfo gate in Zone.Gates.Where(g => g.IsLadder))
         {
             Texture2D ladder = ArtLibrary.RoofLadder(52, true);

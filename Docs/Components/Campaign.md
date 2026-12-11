@@ -66,7 +66,7 @@ Raids show before and after in the street of the base (`RaidLook`, `RaidHorizon`
 
 ## Optional projects of the third wave
 
-Watchtower (`WatchRules`: the journal map lists, as words only, how thick the dead are in each district the players have walked; defense 1), Rain Barrel Network (`ProjectGoods.Water`: 1.5 times a harvest's rain water in a dry spell, 3 times in rain), Salvage Yard (a fifth of a scrap per harvest and now and then a gear, fitting or spring) and Sentry Bell (ten more seconds of raid warning). All are optional, so they stay out of `EconomyPlan`.
+Watchtower (`WatchRules`: the Base page lists, as words only, how thick the dead are in each district the players have walked; defense 1), Rain Barrel Network (`ProjectGoods.Water`: 1.5 times a harvest's rain water in a dry spell, 3 times in rain), Salvage Yard (a fifth of a scrap per harvest and now and then a gear, fitting or spring) and Sentry Bell (ten more seconds of raid warning). All are optional, so they stay out of `EconomyPlan`.
 
 ## Fourth wave
 

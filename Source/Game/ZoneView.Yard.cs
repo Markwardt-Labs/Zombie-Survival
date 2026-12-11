@@ -63,7 +63,7 @@ public sealed partial class ZoneView
                     AddSprite(art.LampPost, decor.Foot);
                     break;
                 case "hedge":
-                    AddSprite(art.Hedge, decor.Foot);
+                    AddSprite(art.HedgeLook(HedgeShape(manor, decor.Foot)), decor.Foot);
                     break;
             }
         }
@@ -168,5 +168,14 @@ public sealed partial class ZoneView
         layer.DrawTextureRect(ground.Gravel, new Rect2(gx - 36, manor.HouseBaseY + 4, 72, length), true);
         layer.DrawRect(new Rect2(gx - 36, manor.HouseBaseY + 4, 2, length), new Color(0, 0, 0, 0.3f));
         layer.DrawRect(new Rect2(gx + 34, manor.HouseBaseY + 4, 2, length), new Color(0, 0, 0, 0.3f));
+        Rect2 path = new(gx - 36, manor.HouseBaseY + 4, 72, length);
+        // From the steps of the house to the foot of the zone, with the path left to its own wear.
+        Rect2 lawn = new(0, manor.HouseBaseY + 8, Zone.Width, Zone.Height - manor.HouseBaseY - 8);
+        YardDetailArt.Draw(layer, YardDetailPlan.Lawn(Zone.Seed, lawn, path.Grow(4f)));
+        YardDetailArt.Draw(layer, YardDetailPlan.Path(Zone.Seed, path));
     }
+
+    // The blocks of a row take the shapes in turn, so no two neighbours match.
+    private int HedgeShape(ManorGrounds manor, Vector2 foot)
+        => ((int)MathF.Floor((foot.X - manor.HouseX) / 50f) + 16 + (Zone.Seed & 3)) % ManorScenery.HedgeLooks;
 }

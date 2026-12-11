@@ -121,14 +121,18 @@ public static partial class ItemIcons
         StreetRamp grip = StreetRamp.Hex(0x2e2a30);
         Beam(c, 0, 5, -1, 1, -1, 1, grip);
         Beam(c, 5, 6, -4, 3, -4, 3, StreetPalette.Steel);
-        Beam(c, 6, 19, -4, 0, -3, 0, blade);
-        for (int i = 0; i < 6; i++)
+        Beam(c, 6, 19, -5, -1, -5, -1, blade);
+
+        // Coarse teeth along the cutting edge.
+        for (int a = 8; a <= 17; a += 3)
         {
-            c.Set(8 + (i * 2), 15 - (i * 2) + 3, blade.Deep);
+            c.Set(a + 2, 21 - a, blade.Mid);
+            c.Set(a + 2, 22 - a, blade.Mid);
+            c.Set(a + 3, 22 - a, blade.Dark);
         }
 
-        c.Set(11, 11, blade.Glint);
-        c.Set(13, 9, blade.Glint);
+        c.Set(11, 10, blade.Glint);
+        c.Set(13, 8, blade.Glint);
         c.Set(5, 19, StreetPalette.Steel.Light);
     }
 
@@ -400,14 +404,20 @@ public static partial class ItemIcons
     {
         StreetRamp wood = StreetRamp.Hex(0x8a6a44);
         StreetRamp steel = StreetRamp.Hex(0xaab2c0);
+        StreetRamp rope = StreetRamp.Hex(0xb89a68);
         Beam(c, 0, 16, -1, 1, -1, 1, wood);
-        Beam(c, 16, 17, -2, 2, -2, 2, StreetPalette.Iron);
-        Beam(c, 17, 19.5f, -1, 1, 0, 0, steel);
-        Beam(c, 16, 18.5f, -4, -3, -3, -3, steel);
-        Beam(c, 16, 18.5f, 3, 4, 3, 3, steel);
-        c.Set(4, 18, wood.Glint);
+        Beam(c, 14, 16, -2, 2, -2, 2, StreetPalette.Iron);
+
+        // A long head with a barb swept back on each side, and the line coiled at the butt.
+        c.Polygon([new(23, 0), new(13, 4), new(13, 6), new(17, 6)], steel.Mid);
+        c.Polygon([new(23, 0), new(18, 7), new(18, 11), new(20, 11)], steel.Dark);
+        c.Line(22, 1, 17, 6, steel.Light, 1);
+        c.Line(2, 18, 2, 14, rope.Mid, 1);
+        c.Line(2, 14, 5, 12, rope.Mid, 1);
+        c.Line(5, 12, 8, 14, rope.Light, 1);
+        c.Line(8, 14, 6, 17, rope.Mid, 1);
         c.Set(9, 13, wood.Glint);
-        c.Set(19, 3, Colors.White);
+        c.Set(21, 2, Colors.White);
     }
 
     private static void RelicCoin(PixelCanvas c)

@@ -222,6 +222,8 @@ public sealed partial class ZoneView
             ZombieActor { State: ZombieState.Dormant } => null,
             ZombieActor zombie => zombie.Alive ? OcclusionRules.Box(node.Position, figureWidth, figureHeight) : OcclusionRules.Box(node.Position, 28f, 10f),
             PetActor or DogActor => OcclusionRules.Box(node.Position, 18f, 14f),
+            // The warning of an ambush is worth nothing behind a parked van.
+            WorldScene { Kind: WorldSceneKind.AmbushDust } => OcclusionRules.Box(node.Position, 30f, 14f),
             // A fuse spitting out of sight is a nasty surprise.
             LitBomb => OcclusionRules.Box(node.Position, 16f, 10f),
             FeralActor { Alive: true } => OcclusionRules.Box(node.Position, 30f, 22f),

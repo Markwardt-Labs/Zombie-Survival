@@ -13,6 +13,21 @@ public sealed partial class ZoneView
         AddChild(new AmbientLife(world, this, Zone));
     }
 
+    private List<TunnelMark>? wallWear;
+
+    private List<TunnelMark> WallWear => wallWear ??= TunnelWearPlan.Wall(Zone.Seed, Zone.Access, Zone.Width, Zone.Floor.Position.Y);
+
+    // The wear of one band of floor within a chunk.
+    private void PaintFloorWear(DrawLayer layer, float x0, float x1, float top, float bottom)
+        => new TunnelWearArt(layer, Zone.Access, x0, x1).Draw(TunnelWearPlan.Floor(Zone.Seed, Zone.Width, top, bottom));
+
+    private void PaintWallWear(DrawLayer layer, float x0, float x1)
+        => new TunnelWearArt(layer, Zone.Access, x0, x1).Draw(WallWear);
+
+    // The scattered streaks and ripples are counted from the start of a chunk, so each chunk draws its own.
+    private float Scatter(int i, int salt, float x0)
+        => Hash(i + ((int)x0 * 7), salt);
+
     private float Hash(int x, int y)
         => (((((x * 73856093) ^ (y * 19349663) ^ (Zone.Seed * 83492791)) >> 4) & 1023) / 1023f);
 
@@ -210,8 +225,9 @@ public sealed partial class ZoneView
             layer.DrawRect(new Rect2(x0, y, width, 1), new Color(0.1f, 0.14f, 0.14f));
         }
 
-        layer.DrawRect(new Rect2(x0, 166, width, 7), new Color(0.55f, 0.46f, 0.2f));
+        layer.DrawRect(new Rect2(x0, 166, width, 7), TunnelWearPlan.Band(Zone.Seed));
         layer.DrawRect(new Rect2(x0, 173, width, 2), new Color(0.12f, 0.1f, 0.06f));
+        PaintWallWear(layer, x0, x1);
         for (float x = x0 - (x0 % 160f); x < x1; x += 160f)
         {
             layer.DrawRect(new Rect2(x, 40, 12, top - 40), new Color(0.07f, 0.09f, 0.1f));
@@ -222,12 +238,13 @@ public sealed partial class ZoneView
         // Streaks of water and grime down the tiles.
         for (int i = 0; i < (int)(width / 40f); i++)
         {
-            float x = x0 + (Hash(i, 7) * width);
-            layer.DrawRect(new Rect2(x, 70 + (Hash(i, 9) * 40f), 2, 60 + (Hash(i, 3) * 70f)), new Color(0.02f, 0.03f, 0.03f, 0.3f));
+            float x = x0 + (Scatter(i, 7, x0) * width);
+            layer.DrawRect(new Rect2(x, 70 + (Scatter(i, 9, x0) * 40f), 2, 60 + (Scatter(i, 3, x0) * 70f)), new Color(0.02f, 0.03f, 0.03f, 0.3f));
         }
 
         float platformEnd = top + 34f;
         PaintFloorTiles(layer, x0, x1, top, platformEnd, new Color(0.3f, 0.31f, 0.33f));
+        PaintFloorWear(layer, x0, x1, top, platformEnd - 5f);
         layer.DrawRect(new Rect2(x0, platformEnd - 5f, width, 3), new Color(0.66f, 0.55f, 0.14f));
         layer.DrawRect(new Rect2(x0, platformEnd - 2f, width, 3), new Color(0.12f, 0.12f, 0.14f));
         float trackTop = platformEnd + 1f;
@@ -247,11 +264,12 @@ public sealed partial class ZoneView
 
         for (int i = 0; i < (int)(width / 12f); i++)
         {
-            layer.DrawRect(new Rect2(x0 + (Hash(i, 21) * width), trackTop + (Hash(i, 22) * (trackBottom - trackTop)), 3, 2), new Color(0.2f, 0.19f, 0.18f));
+            layer.DrawRect(new Rect2(x0 + (Scatter(i, 21, x0) * width), trackTop + (Scatter(i, 22, x0) * (trackBottom - trackTop)), 3, 2), new Color(0.2f, 0.19f, 0.18f));
         }
 
         layer.DrawRect(new Rect2(x0, trackBottom, width, 3), new Color(0.66f, 0.55f, 0.14f));
         PaintFloorTiles(layer, x0, x1, trackBottom + 3f, bottom, new Color(0.26f, 0.27f, 0.29f));
+        PaintFloorWear(layer, x0, x1, trackBottom + 3f, bottom - 2f);
         foreach (GateInfo gate in Zone.Gates.Where(g => g.Side == GateSide.North && g.Kind == GateKind.StationStairs))
         {
             float sx = gate.Position - 70f;
@@ -314,6 +332,7 @@ public sealed partial class ZoneView
             }
         }
 
+        PaintWallWear(layer, x0, x1);
         foreach ((float y, float thick) in new[] { (96f, 12f), (126f, 7f) })
         {
             layer.DrawRect(new Rect2(x0, y, width, thick), new Color(0.3f, 0.2f, 0.14f));
@@ -333,20 +352,21 @@ public sealed partial class ZoneView
 
         for (int i = 0; i < (int)(width / 30f); i++)
         {
-            float x = x0 + (Hash(i, 5) * width);
-            float h = 40 + (Hash(i, 6) * 80f);
-            layer.DrawRect(new Rect2(x, top - h, 3 + (Hash(i, 8) * 4f), h), new Color(0.12f, 0.2f, 0.12f, 0.35f));
+            float x = x0 + (Scatter(i, 5, x0) * width);
+            float h = 40 + (Scatter(i, 6, x0) * 80f);
+            layer.DrawRect(new Rect2(x, top - h, 3 + (Scatter(i, 8, x0) * 4f), h), new Color(0.12f, 0.2f, 0.12f, 0.35f));
         }
 
         PaintFloorTiles(layer, x0, x1, top, top + 36f, new Color(0.17f, 0.17f, 0.19f));
+        PaintFloorWear(layer, x0, x1, top, top + 36f);
         float waterTop = top + TunnelWater.ChannelTop;
         float waterBottom = waterTop + TunnelWater.ChannelDepth;
         layer.DrawRect(new Rect2(x0, waterTop, width, waterBottom - waterTop), new Color(0.06f, 0.12f, 0.1f));
         for (int i = 0; i < (int)(width / 10f); i++)
         {
-            float x = x0 + (Hash(i, 31) * width);
-            float y = waterTop + 4f + (Hash(i, 32) * (waterBottom - waterTop - 8f));
-            layer.DrawRect(new Rect2(x, y, 8 + (Hash(i, 33) * 14f), 1), new Color(0.36f, 0.52f, 0.46f, 0.5f));
+            float x = x0 + (Scatter(i, 31, x0) * width);
+            float y = waterTop + 4f + (Scatter(i, 32, x0) * (waterBottom - waterTop - 8f));
+            layer.DrawRect(new Rect2(x, y, 8 + (Scatter(i, 33, x0) * 14f), 1), new Color(0.36f, 0.52f, 0.46f, 0.5f));
         }
 
         layer.DrawRect(new Rect2(x0, waterTop, width, 2), new Color(0.04f, 0.05f, 0.05f));
@@ -354,9 +374,11 @@ public sealed partial class ZoneView
         PaintFloorTiles(layer, x0, x1, waterBottom + 2f, bottom, new Color(0.19f, 0.19f, 0.21f));
         for (int i = 0; i < (int)(width / 50f); i++)
         {
-            float x = x0 + (Hash(i, 41) * width);
-            layer.DrawRect(new Rect2(x, waterBottom + 6f + (Hash(i, 42) * 30f), 16 + (Hash(i, 43) * 18f), 3), new Color(0.1f, 0.18f, 0.16f, 0.8f));
+            float x = x0 + (Scatter(i, 41, x0) * width);
+            layer.DrawRect(new Rect2(x, waterBottom + 6f + (Scatter(i, 42, x0) * 30f), 16 + (Scatter(i, 43, x0) * 18f), 3), new Color(0.1f, 0.18f, 0.16f, 0.8f));
         }
+
+        PaintFloorWear(layer, x0, x1, waterBottom + 3f, bottom - 2f);
     }
 
     private void PaintLargeSewer(DrawLayer layer, float x0, float x1, float top, float bottom)
@@ -369,6 +391,31 @@ public sealed partial class ZoneView
             layer.DrawRect(new Rect2(x + 2, 60, 1, top - 60), new Color(0.32f, 0.34f, 0.36f));
         }
 
+        // Each poured panel has its own shade and the holes its formwork was tied through.
+        for (float x = x0 - (x0 % 96f); x < x1; x += 96f)
+        {
+            float h = Hash((int)(x / 96f), 55);
+            float left = Math.Max(x0, x + 3);
+            float right = Math.Min(x1, x + 96);
+            if (right > left)
+            {
+                layer.DrawRect(new Rect2(left, 60, right - left, top - 60), h < 0.5f ? new Color(0f, 0f, 0f, (0.5f - h) * 0.3f) : new Color(1f, 1f, 1f, (h - 0.5f) * 0.09f));
+            }
+
+            foreach (float tx in new[] { x + 18f, x + 74f })
+            {
+                foreach (float ty in new[] { 108f, 156f })
+                {
+                    if (tx >= x0 && tx + 3 <= x1)
+                    {
+                        layer.DrawRect(new Rect2(tx, ty, 3, 3), new Color(0.06f, 0.07f, 0.08f));
+                        layer.DrawRect(new Rect2(tx, ty + 3, 3, 1), new Color(0.36f, 0.38f, 0.4f));
+                    }
+                }
+            }
+        }
+
+        PaintWallWear(layer, x0, x1);
         layer.DrawRect(new Rect2(x0, 184, width, 8), new Color(0.6f, 0.5f, 0.14f));
         for (float x = x0 - (x0 % 24f); x < x1; x += 24f)
         {
@@ -394,12 +441,13 @@ public sealed partial class ZoneView
         layer.DrawRect(new Rect2(x0, waterTop, width, bottom - waterTop), new Color(0.04f, 0.09f, 0.13f));
         for (int i = 0; i < (int)(width / 8f); i++)
         {
-            float x = x0 + (Hash(i, 51) * width);
-            float y = waterTop + 6f + (Hash(i, 52) * (bottom - waterTop - 10f));
-            layer.DrawRect(new Rect2(x, y, 10 + (Hash(i, 53) * 24f), 1), new Color(0.3f, 0.46f, 0.56f, 0.45f));
+            float x = x0 + (Scatter(i, 51, x0) * width);
+            float y = waterTop + 6f + (Scatter(i, 52, x0) * (bottom - waterTop - 10f));
+            layer.DrawRect(new Rect2(x, y, 10 + (Scatter(i, 53, x0) * 24f), 1), new Color(0.3f, 0.46f, 0.56f, 0.45f));
         }
 
         PaintFloorTiles(layer, x0, x1, top, waterTop, new Color(0.22f, 0.23f, 0.26f));
+        PaintFloorWear(layer, x0, x1, top, waterTop - 2f);
         foreach ((float from, float to) in new[] { (0f, dock), (Zone.Width - dock, Zone.Width) })
         {
             float a = Math.Max(x0, from);
@@ -434,6 +482,7 @@ public sealed partial class ZoneView
             }
         }
 
+        PaintWallWear(layer, x0, x1);
         for (float x = x0 - (x0 % 256f); x < x1; x += 256f)
         {
             layer.DrawRect(new Rect2(x, 50, 20, top - 50), new Color(0.12f, 0.1f, 0.09f));
@@ -462,8 +511,10 @@ public sealed partial class ZoneView
 
         for (int i = 0; i < (int)(width / 14f); i++)
         {
-            layer.DrawRect(new Rect2(x0 + (Hash(i, 61) * width), top + (Hash(i, 62) * (bottom - top)), 3 + (Hash(i, 63) * 3f), 1), new Color(0.6f, 0.56f, 0.46f, 0.6f));
+            layer.DrawRect(new Rect2(x0 + (Scatter(i, 61, x0) * width), top + (Scatter(i, 62, x0) * (bottom - top)), 3 + (Scatter(i, 63, x0) * 3f), 1), new Color(0.6f, 0.56f, 0.46f, 0.6f));
         }
+
+        PaintFloorWear(layer, x0, x1, top, bottom - 2f);
 
         layer.DrawRect(new Rect2(x0, bottom, width, 34), new Color(0.1f, 0.09f, 0.08f));
         for (float x = x0 - (x0 % 28f); x < x1; x += 28f)

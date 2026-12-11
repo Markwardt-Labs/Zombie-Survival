@@ -15,6 +15,8 @@ public sealed class ManorArt
 
     private readonly PixelCanvas[] gatesOpen;
 
+    private readonly PixelCanvas[] hedges;
+
     private readonly Dictionary<string, PixelCanvas> scenery;
 
     private ManorArt(PixelCanvas houseCanvas, PixelCanvas[] treeCanvases, PixelCanvas[] segmentCanvases, PixelCanvas[] closed, PixelCanvas[] open, int seed)
@@ -25,6 +27,8 @@ public sealed class ManorArt
         segments = segmentCanvases;
         gatesClosed = closed;
         gatesOpen = open;
+        RandomNumberGenerator clippings = ManorPalette.Random(seed + 1100);
+        hedges = [.. Enumerable.Range(1, ManorScenery.HedgeLooks - 1).Select(look => ManorScenery.Hedge(clippings, look))];
         scenery = new()
         {
             [nameof(Fountain)] = ManorScenery.Fountain(random),
@@ -70,6 +74,10 @@ public sealed class ManorArt
 
     /// <summary>Gets the trimmed hedge, 48 by 34, tiling horizontally.</summary>
     public Texture2D Hedge => Tex(nameof(Hedge), scenery[nameof(Hedge)]);
+
+    /// <summary>Returns a hedge block in one of its shapes, so a row is not one block copied.</summary>
+    public Texture2D HedgeLook(int look)
+        => look % ManorScenery.HedgeLooks == 0 ? Hedge : Tex(nameof(hedges), hedges)[(look % ManorScenery.HedgeLooks) - 1];
 
     /// <summary>Gets the dead iron lamp post, 48 by 100, post centered at x 24.</summary>
     public Texture2D LampPost => Tex(nameof(LampPost), scenery[nameof(LampPost)]);

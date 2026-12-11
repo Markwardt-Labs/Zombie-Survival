@@ -82,7 +82,7 @@ The 40 items of `ItemCatalogNinth` (8 weapons, 6 armor pieces, 6 gear pieces, 4 
 
 ## Tenth content wave
 
-Six goods (`ItemCatalogTenth`: jam, pickles, ginger snaps, cordial, chalk, signal mirror) are found only by taking weight from older minor loot entries (`Swaps`), so no container total changes and the pacing and wire and electronics weights stay as they were. Chalk and the mirror are keepsakes with trade value only.
+Six goods (`ItemCatalogTenth`: jam, pickles, ginger snaps, cordial, chalk, signal mirror) are found only by taking weight from older minor loot entries (`Swaps`), so no container total changes and the pacing and wire and electronics weights stay as they were. Chalk and the mirror are keepsakes with trade value only: the trader swaps for them on the side (`DialogueModules.Keepsakes`).
 
 ## Horde tiers
 

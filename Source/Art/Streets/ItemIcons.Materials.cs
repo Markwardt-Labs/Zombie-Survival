@@ -282,14 +282,25 @@ public static partial class ItemIcons
     private static void Alcohol(PixelCanvas c)
     {
         StreetRamp glass = StreetRamp.Hex(0xc88a30);
-        StreetPaint.Slab(c, 10, 1, 4, 3, StreetRamp.Hex(0x22222a));
+        StreetPaint.Slab(c, 10, 1, 4, 3, StreetRamp.Hex(0x7a5a3a));
         StreetPaint.Cyl(c, 10, 4, 4, 5, glass);
         c.Polygon([new(10, 8), new(14, 8), new(18, 11), new(6, 11)], glass.Mid);
         StreetPaint.Cyl(c, 6, 10, 12, 11, glass);
         StreetPaint.Slab(c, 7, 13, 10, 6, StreetRamp.Hex(0xe8e0c8));
-        c.Ellipse(10, 14, 4, 4, StreetPalette.RedLight);
-        c.Rect(8, 12, 8, 1, StreetPalette.Hex(0x3a2a22));
-        c.Rect(7, 19, 10, 1, StreetPalette.Hex(0x3a2a22));
+
+        // A still maker's label, three crosses rather than a doctor's.
+        Color ink = StreetPalette.Hex(0x3a2a22);
+        for (int x = 8; x <= 14; x += 3)
+        {
+            c.Set(x, 15, ink);
+            c.Set(x + 1, 16, ink);
+            c.Set(x, 17, ink);
+            c.Set(x + 2, 15, ink);
+            c.Set(x + 2, 17, ink);
+        }
+
+        c.Rect(8, 12, 8, 1, ink);
+        c.Rect(7, 19, 10, 1, ink);
         c.Rect(7, 11, 1, 2, glass.Glint);
         c.Rect(6, 20, 12, 1, glass.Deep);
         c.Set(11, 7, glass.Glint);

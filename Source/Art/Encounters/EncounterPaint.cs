@@ -148,7 +148,7 @@ public static partial class EncounterPaint
         canvas.Rect(8, 8, 3, 14, steel.Darkened(0.2f));
         canvas.Rect(4, 18, 11, 4, steel.Darkened(0.35f));
         canvas.Ellipse(2, 1, 15, 9, shut ? new Color(0.3f, 0.7f, 0.35f) : new Color(0.8f, 0.2f, 0.16f));
-        canvas.Ellipse(5, 3, 9, 5, new Color(0f, 0f, 0f, 0f));
+        canvas.EraseEllipse(5, 3, 9, 5);
         canvas.Rect(8, 4, 3, 1, ink);
         canvas.Line(9, 1, 9, 9, ink.WithAlpha(0.6f));
         canvas.Line(2, 5, 16, 5, ink.WithAlpha(0.6f));

@@ -35,7 +35,7 @@ internal static partial class DialogueModules
         AddLoreNode(b, "lore.jam", "A jar of jam is sugar you can carry: a lot of stamina and a little health, and it keeps. It is not a meal, but it gets you home from a long way off.", [
             (Req.Has("jamjar"), "Do not open it until you need it. The lid is the only thing between you and the ants."),
             (Req.Trade(SurvivorTrade.Cook), "Spread it on anything stale and it is a feast.")]);
-        AddLoreNode(b, "lore.pickles", "Pickles keep for years in their brine and still taste of summer. They heal a little and wake you up a lot. Do not drink the brine unless you are desperate, and then drink all of it.", [
+        AddLoreNode(b, "lore.pickles", "Pickles keep for years in their brine and still taste of summer. They heal a little and put some breath back in you. Do not drink the brine unless you are desperate, and then drink all of it.", [
             (Req.Has("picklejar"), "Keep that one cold and dry. It will outlive both of us."),
             (Req.Night, "Pickles at night, on watch. Nobody argues with a crunch.")]);
         AddLoreNode(b, "lore.biscuits", "A sleeve of ginger snaps is a long walk in your pocket. They are hard, dry and not much of a meal, but they put some breath back in you faster than most things in a tin.", [

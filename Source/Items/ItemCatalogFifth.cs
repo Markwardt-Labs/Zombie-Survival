@@ -29,7 +29,7 @@ public static class ItemCatalogFifth
         new() { Id = "quiltedcoat", Name = "Quilted Coat", Kind = ItemKind.Gadget, MaxStack = 1, Durability = 80, Description = "Wear it on the body: stops 12 percent of the damage you take. Layers of cloth and batting, light and warm." },
         new() { Id = "weldingmask", Name = "Welding Mask", Kind = ItemKind.Gadget, MaxStack = 1, Durability = 85, Description = "Wear it on the head: stops 15 percent of the damage you take. A dark hinged visor over a steel hood." },
         new() { Id = "scrapcuirass", Name = "Scrap Cuirass", Kind = ItemKind.Gadget, MaxStack = 1, Durability = 130, Description = "Wear it on the body: stops 24 percent of the damage you take. Beaten sheet and old plates riveted over cloth." },
-        new() { Id = "firecoat", Name = "Firefighter Coat", Kind = ItemKind.Gadget, MaxStack = 1, Durability = 105, Description = "Wear it on the body: stops 16 percent of the damage you take. Heavy canvas with reflective bands." },
+        new() { Id = "firecoat", Name = "Firefighter Coat", Kind = ItemKind.Gadget, MaxStack = 1, Durability = 105, Description = "Wear it on the body: stops 16 percent of the damage you take. Heavy canvas with reflective bands that halves the harm of fire." },
     ];
 
     /// <summary>Returns the recipes of this group; every item above can be made.</summary>

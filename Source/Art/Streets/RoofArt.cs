@@ -12,65 +12,41 @@ public static class RoofArt
     /// <summary>The height of a ladder against a facade.</summary>
     public static readonly int FacadeLadderHeight = 104;
 
-    /// <summary>Paints a 48 by 48 tile of the roof surface of a style.</summary>
+    /// <summary>The width and height of a surface tile.</summary>
+    public static readonly int SurfaceSize = 192;
+
+    /// <summary>Paints a tile of the grain of the roof surface of a style. It carries no seams or marks of its own, so it can repeat unseen; <see cref="RoofSurfacePlan"/> places those over a whole roof.</summary>
     public static PixelCanvas Surface(int style)
     {
         style = ((style % SurfaceStyles) + SurfaceStyles) % SurfaceStyles;
         RandomNumberGenerator random = StreetPalette.Random(4100 + style);
-        PixelCanvas c = new(48, 48);
+        PixelCanvas c = new(SurfaceSize, SurfaceSize);
         Color[] tones = style switch
         {
-            0 => [StreetPalette.Hex(0x3c3e46), StreetPalette.Hex(0x42444c), StreetPalette.Hex(0x373a42), StreetPalette.Hex(0x4a4c54)],
-            1 => [StreetPalette.Hex(0x6a665e), StreetPalette.Hex(0x756f66), StreetPalette.Hex(0x5e5a54), StreetPalette.Hex(0x827b70)],
-            _ => [StreetPalette.Hex(0x7c7c80), StreetPalette.Hex(0x84848a), StreetPalette.Hex(0x727276), StreetPalette.Hex(0x8c8c90)],
+            0 => [StreetPalette.Hex(0x3c3e46), StreetPalette.Hex(0x41434b), StreetPalette.Hex(0x383b43), StreetPalette.Hex(0x4a4c54)],
+            1 => [StreetPalette.Hex(0x6a665e), StreetPalette.Hex(0x736d64), StreetPalette.Hex(0x605c56), StreetPalette.Hex(0x7e776c)],
+            _ => [StreetPalette.Hex(0x7c7c80), StreetPalette.Hex(0x828288), StreetPalette.Hex(0x75757a), StreetPalette.Hex(0x8a8a8e)],
         };
-        for (int y = 0; y < 48; y++)
+        for (int y = 0; y < c.Height; y++)
         {
-            for (int x = 0; x < 48; x++)
+            for (int x = 0; x < c.Width; x++)
             {
                 float roll = random.Randf();
-                c.Set(x, y, roll < 0.5f ? tones[0] : roll < 0.78f ? tones[1] : roll < 0.94f ? tones[2] : tones[3]);
+                c.Set(x, y, roll < 0.54f ? tones[0] : roll < 0.8f ? tones[1] : roll < 0.95f ? tones[2] : tones[3]);
             }
         }
 
-        if (style == 0)
+        if (style == 1)
         {
-            // Seams of the rolled tar paper and a few tar patches.
-            for (int y = 0; y < 48; y++)
+            // Single pebbles with a lit top, so gravel reads as stones and not as noise.
+            for (int i = 0; i < 900; i++)
             {
-                c.Set(23, y, StreetPalette.Hex(0x2a2c32));
-                c.Set(24, y, StreetPalette.Hex(0x50525c));
-            }
-
-            for (int i = 0; i < 3; i++)
-            {
-                c.Rect(random.RandiRange(0, 36), random.RandiRange(0, 40), random.RandiRange(6, 11), random.RandiRange(3, 6), StreetPalette.Hex(0x2e3036));
-            }
-        }
-        else if (style == 1)
-        {
-            for (int i = 0; i < 70; i++)
-            {
-                c.Set(random.RandiRange(0, 47), random.RandiRange(0, 47), random.Randf() < 0.5f ? StreetPalette.Hex(0xa09888) : StreetPalette.Hex(0x4a463e));
-            }
-        }
-        else
-        {
-            for (int i = 0; i < 2; i++)
-            {
-                int cx = random.RandiRange(4, 43);
-                int cy = random.RandiRange(4, 43);
-                StreetPaint.Crack(c, cx, cy, random.RandiRange(8, 16), StreetPalette.Hex(0x4c4c52), random, random.Randf() < 0.5f ? 1 : -1, 1);
-            }
-
-            for (int x = 0; x < 48; x++)
-            {
-                c.Set(x, 0, StreetPalette.Hex(0x66666c));
-            }
-
-            for (int y = 0; y < 48; y++)
-            {
-                c.Set(0, y, StreetPalette.Hex(0x66666c));
+                int x = random.RandiRange(0, c.Width - 3);
+                int y = random.RandiRange(0, c.Height - 3);
+                bool pale = random.Randf() < 0.55f;
+                c.Set(x, y, StreetPalette.Hex(pale ? 0x948c7c : 0x57534b));
+                c.Set(x + 1, y, StreetPalette.Hex(pale ? 0x827b6e : 0x66625a));
+                c.Set(x, y + 1, StreetPalette.Hex(0x4c4841));
             }
         }
 

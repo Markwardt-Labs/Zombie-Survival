@@ -10,6 +10,18 @@ internal static partial class DialogueModules
         ("planks", 5, "fuel", 1),
     ];
 
+    /// <summary>The odds and ends that are only good for trade: no offer of the stall asks for them, so the trader takes them on the side, listed only when carried.</summary>
+    internal static readonly (string Take, int TakeCount, string Give, int GiveCount)[] Keepsakes =
+    [
+        ("chalk", 2, "battery", 1),
+        ("signalmirror", 1, "soup", 2),
+        ("pocketwatch", 1, "painkillers", 1),
+        ("harmonica", 1, "bandage", 2),
+        ("leathergloves", 1, "bandage", 1),
+        ("silverspoon", 1, "battery", 1),
+        ("relic", 1, "bandage", 1),
+    ];
+
     /// <summary>Builds the tree of the wandering trader.</summary>
     internal static DialogueTree Trader()
     {
@@ -95,6 +107,11 @@ internal static partial class DialogueModules
         foreach ((string take, int takeCount, string give, int giveCount) in Swaps)
         {
             swaps.Choice($"Swap {Stack(take, takeCount)} for {Stack(give, giveCount)}", "haggle.done", needs: Req.Has(take, takeCount), why: $"You need {Stack(take, takeCount)}", effects: [Fx.Swap(take, takeCount, give, giveCount)]);
+        }
+
+        foreach ((string take, int takeCount, string give, int giveCount) in Keepsakes)
+        {
+            swaps.Choice($"Swap {Stack(take, takeCount)} for {Stack(give, giveCount)}", "haggle.done", when: Req.Has(take), needs: Req.Has(take, takeCount), why: $"You need {Stack(take, takeCount)}", effects: [Fx.Swap(take, takeCount, give, giveCount)]);
         }
 
         swaps.Choice("Back", "hub");

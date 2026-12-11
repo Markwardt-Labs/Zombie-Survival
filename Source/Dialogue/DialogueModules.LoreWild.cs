@@ -36,7 +36,7 @@ internal static partial class DialogueModules
         AddLoreNode(b, "lore.slings", "A sling is the cheapest weapon in the city and the quietest. Stones fly down your lane and hit the first thing ahead, and there is no bang to call the rest. A good share of the stones can be picked up again where they fell. Do not rely on one against anything armored.", [
             (Req.Skill(SkillKind.Marksmanship, 3), "You will find more stones than you lose. Steady hands pay for themselves."),
             (Req.Trade(SurvivorTrade.Scout), "I took a sling over a rifle for a whole winter. Nobody came looking for the noise.")]);
-        AddLoreNode(b, "lore.darts", "A dart is small and it bleeds what it hits. It will not stop anything big, but a bleeding zombie slows down and sometimes never arrives. Pick them up when it is safe. About one in three comes back to you.", [
+        AddLoreNode(b, "lore.darts", "A dart is small and it bleeds what it hits. It will not stop anything big, but a bleeding zombie weakens as it comes and sometimes never arrives. Pick them up when it is safe. About one in three comes back to you.", [
             (Req.Skill(SkillKind.Marksmanship, 5), "At your level a lot of them come back. Do not go hunting for the ones that fell in the open."),
             (Req.Night, "Darts at night are for things you can hear. Count your steps.")]);
         AddLoreNode(b, "lore.nets", "A cast net does not hurt anything. It holds the one it lands on for a few seconds and the one behind it too, and that is enough to walk away or to swing twice. It is a good tool at a door. Use it on the big ones, not on a crowd.", [
@@ -48,7 +48,7 @@ internal static partial class DialogueModules
         AddLoreNode(b, "lore.loom", "A loom turns rags and cloth into a quilted coat and a fire coat that shrugs off burns. It is slow and quiet work, and worth it. Keep your rope dry and your cloth off the floor.", [
             (Req.Trade(SurvivorTrade.Nurse), "A quilt is a bandage with ambitions. I would wear one before a helmet."),
             (Req.Skill(SkillKind.Crafting, 3), "You have steady hands for it. The seams are what hold.")]);
-        AddLoreNode(b, "lore.prowlers", "A prowler is thin and quick, and it sees better after dark. It keeps to the edges of a street, comes at you from the side and goes for the one who is alone. Keep a wall at your back, make some light, and do not walk where you cannot see its feet.", [
+        AddLoreNode(b, "lore.prowlers", "A prowler is thin and quick. It sees much farther after dark and poorly by day, and its eyes catch the light. Keep a wall at your back, and cross its streets in daylight when you can.", [
             (Req.Night, "It is dark and you are asking? Keep moving and keep a hand on a wall."),
             (Req.InDistrict(District.Downtown, District.Waterfront), "They love the narrow places and the gaps between buildings.")]);
         AddLoreNode(b, "lore.sludge", "A sludge walker is slow and heavy and does not feel a blow the way the rest do. It sloughs a green slick where it falls, and the slick eats at boots and lungs for a while. Hit it with fire or with a heavy weapon, then step around the puddle. Do not stand in it.", [

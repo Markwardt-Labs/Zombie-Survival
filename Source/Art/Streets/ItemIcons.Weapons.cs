@@ -129,14 +129,17 @@ public static partial class ItemIcons
         StreetRamp wood = StreetRamp.Hex(0xa8794a);
         StreetRamp steel = StreetRamp.Hex(0x8a90a0);
         Beam(c, 0, 1.5f, -3, 3, -3, 3, StreetRamp.Of(wood.Dark));
-        Beam(c, 1.5f, 13.5f, -1, 1, -1, 1, wood);
-        Beam(c, 12.5f, 14.5f, -2, 2, -2, 2, StreetRamp.Of(steel.Dark));
-        Beam(c, 14.5f, 19.5f, -4, 4, -3, 3, steel);
-        Beam(c, 17, 19.5f, -3, 3, -2, 2, steel);
-        Beam(c, 14.5f, 19.5f, 0, 0, 0, 0, StreetRamp.Of(steel.Dark));
-        c.Set(18, 6, StreetPalette.Rust.Mid);
-        c.Set(17, 7, StreetPalette.Rust.Dark);
-        c.Set(15, 8, steel.Glint);
+        Beam(c, 1.5f, 11, -1, 1, -1, 1, wood);
+        Beam(c, 9.5f, 12, -2, 2, -2, 2, StreetRamp.Of(steel.Dark));
+
+        // A broad blade with square shoulders and a straight bright edge.
+        Beam(c, 11.5f, 13, -2, 2, -6, 6, steel);
+        Beam(c, 13, 19, -6, 6, -5, 5, steel);
+        Beam(c, 12, 16, 0, 0, 0, 0, StreetRamp.Of(steel.Dark));
+        Beam(c, 18.5f, 19, -5, 5, -5, 5, StreetRamp.Of(steel.Light));
+        c.Set(19, 7, StreetPalette.Rust.Mid);
+        c.Set(18, 8, StreetPalette.Rust.Dark);
+        c.Set(17, 4, steel.Glint);
     }
 
     private static void Wrench(PixelCanvas c)
@@ -251,13 +254,18 @@ public static partial class ItemIcons
     {
         StreetRamp wood = StreetRamp.Hex(0xa8794a);
         StreetRamp iron = StreetRamp.Hex(0x8a90a0);
-        Beam(c, 0, 16, -1, 1, -1, 1, wood);
-        Beam(c, 13.5f, 18, -6, 1, -6, 1, iron);
-        Beam(c, 16, 18, -7, -6, -7, -6, StreetRamp.Of(iron.Light));
-        Beam(c, 13.5f, 18, 1, 6, 1, 3, StreetRamp.Of(iron.Dark));
-        Beam(c, 17.5f, 19, -5, 0, -5, 0, StreetRamp.Of(iron.Mid));
-        c.Set(15, 8, iron.Glint);
-        c.Set(14, 9, iron.Glint);
+        Beam(c, 0, 15, -1, 1, -1, 1, wood);
+        Beam(c, 0, 5, -1, 1, -1, 1, StreetRamp.Hex(0x3a3a46));
+
+        // The flat face on one side of the head and the forked claw curling back on the other.
+        Beam(c, 13.5f, 17, -3, 5, -3, 5, iron);
+        Beam(c, 12.5f, 18, 5, 8, 5, 8, StreetRamp.Of(iron.Dark));
+        c.Line(15, 3, 12, 2, iron.Mid, 2);
+        c.Line(12, 2, 9, 3, iron.Mid, 2);
+        c.Line(9, 3, 7, 6, iron.Light, 1);
+        c.Line(15, 5, 11, 4, iron.Dark, 1);
+        c.Line(11, 4, 10, 6, iron.Dark, 1);
+        c.Set(16, 6, iron.Glint);
         c.Set(4, 19, wood.Deep);
     }
 }

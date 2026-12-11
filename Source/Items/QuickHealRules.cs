@@ -36,6 +36,10 @@ public static class QuickHealRules
         return best;
     }
 
+    /// <summary>Returns whether using a food, drink or medicine would do nothing, so it is kept: it only heals a full body, and neither binds a bleed, feeds a need nor starts a condition worth having while unhurt.</summary>
+    public static bool Wasted(ItemDef def, bool fullHealth, bool bleeding, bool wanted)
+        => def.Heal > 0 && fullHealth && def.Stamina <= 0 && !(bleeding && VitalRules.StopsBleeding(def.Id)) && !wanted && !VitalRules.Of(def.Id).Any(e => e.Kind is not (VitalKind.Mending or VitalKind.Drowsy));
+
     private static bool Safe(string id)
         => IllnessRules.SicknessChance(id, false) <= 0f && !VitalRules.Of(id).Any(e => e.Kind == VitalKind.Drowsy);
 

@@ -30,12 +30,155 @@ internal static partial class BackdropFences
         PixelCanvas piece = Tile(barrier, 0, false);
         Stub(c, piece, 5);
         Stub(c, piece, 66);
-        Post(c, 0, 5);
-        Post(c, 75, 5);
-        // Hazard bands near the foot of both posts.
-        HazardBand(c, 0, 5);
-        HazardBand(c, 75, 5);
+        // The ends where the barrier was cut stand on posts of its own make.
+        GapPost(c, 0, barrier);
+        GapPost(c, 75, barrier);
         return c;
+    }
+
+    /// <summary>The width of the post at either side of an alley gap.</summary>
+    private static readonly int gapPostWidth = 5;
+
+    private static void GapPost(PixelCanvas c, int x, BarrierStyle barrier)
+    {
+        int w = gapPostWidth;
+        switch (barrier)
+        {
+            case BarrierStyle.Picket:
+                // A square timber newel painted like the pickets, with a pointed cap and the paint coming off.
+                c.Rect(x - 1, 8, w + 2, 36, BackdropPalette.Ink);
+                c.Rect(x, 9, w, 34, paint.Mid);
+                c.Rect(x, 9, 1, 34, paint.Light);
+                c.Rect(x + w - 1, 9, 1, 34, paint.Dark);
+                c.Rect(x - 1, 8, w + 2, 2, paint.Light);
+                c.Rect(x - 1, 10, w + 2, 1, paint.Deep);
+                c.Rect(x + 1, 5, w - 2, 3, paint.Mid);
+                c.Rect(x + 2, 3, 1, 2, paint.Light);
+                c.Rect(x + 1, 24, 2, 3, timber.Dark);
+                c.Rect(x + 2, 34, 1, 5, timber.Dark);
+                break;
+            case BarrierStyle.SplitRail:
+                // A split log, its sawn top showing the rings, bound with rope.
+                c.Rect(x - 1, 12, w + 2, 32, BackdropPalette.Ink);
+                BackdropPaint.Cyl(c, x, 13, w, 30, timber);
+                c.Rect(x, 13, w, 3, rope.Dark);
+                c.Rect(x + 1, 14, w - 2, 1, timber.Glint);
+                c.Set(x + 2, 14, timber.Dark);
+                c.Rect(x + 2, 20, 1, 12, timber.Deep);
+                for (int y = 23; y < 29; y += 2)
+                {
+                    c.Rect(x, y, w, 1, rope.Mid);
+                }
+
+                break;
+            case BarrierStyle.IronRailing:
+                // A stone pier with a ball on it.
+                c.Rect(x - 1, 12, w + 2, 32, BackdropPalette.Ink);
+                c.Rect(x, 13, w, 30, stone.Mid);
+                c.Rect(x, 13, 1, 30, stone.Light);
+                c.Rect(x + w - 1, 13, 1, 30, stone.Dark);
+                c.Rect(x - 1, 12, w + 2, 3, stone.Glint);
+                c.Rect(x - 1, 15, w + 2, 1, stone.Deep);
+                for (int y = 21; y < 40; y += 7)
+                {
+                    c.Rect(x, y, w, 1, stone.Deep);
+                }
+
+                c.Ellipse(x - 1, 4, w + 2, 8, BackdropPalette.Ink);
+                c.Ellipse(x, 5, w, 6, stone.Light);
+                c.Rect(x + 1, 6, 2, 1, stone.Glint);
+                break;
+            case BarrierStyle.GuardRail:
+                // A rolled steel upright with a red reflector.
+                c.Rect(x - 1, 18, w + 2, 26, BackdropPalette.Ink);
+                c.Rect(x, 19, w, 24, galvanized.Dark);
+                c.Rect(x, 19, 1, 24, galvanized.Glint);
+                c.Rect(x + 2, 19, 1, 24, galvanized.Deep);
+                c.Rect(x + w - 1, 19, 1, 24, galvanized.Light);
+                c.Rect(x, 18, w, 1, galvanized.Glint);
+                c.Rect(x + 1, 21, 3, 4, BackdropPalette.RedLight);
+                c.Set(x + 1, 21, paint.Glint);
+                break;
+            case BarrierStyle.CrowdBarrier:
+                // A squat water filled block in red and white at each end of the frames.
+                c.Rect(x - 1, 23, w + 2, 21, BackdropPalette.Ink);
+                for (int y = 24; y < 43; y++)
+                {
+                    bool red = ((y - 24) / 5 & 1) == 0;
+                    Color tone = red ? BackdropPalette.RedLight.Shadowed(0.15f) : paint.Light;
+                    c.Rect(x, y, w, 1, tone);
+                    c.Set(x, y, tone.Highlighted(0.2f));
+                    c.Set(x + w - 1, y, tone.Shadowed(0.3f));
+                }
+
+                c.Rect(x + 1, 22, w - 2, 1, BackdropPalette.Ink);
+                c.Rect(x + 1, 23, w - 2, 1, paint.Mid);
+                break;
+            case BarrierStyle.SafetyNet:
+                // A timber stake with an orange cap and a strip of reflective tape.
+                c.Rect(x, 10, w, 34, BackdropPalette.Ink);
+                BackdropPaint.Cyl(c, x + 1, 12, w - 2, 31, BackdropPalette.WoodGrey);
+                c.Rect(x, 10, w, 4, orange.Mid);
+                c.Rect(x, 10, w, 1, orange.Light);
+                c.Rect(x + 1, 18, w - 2, 3, paint.Light);
+                c.Rect(x + 1, 21, w - 2, 1, paint.Dark);
+                break;
+            case BarrierStyle.RazorWire:
+                // A concrete post that cranks in toward the gap, the cut wire sprung loose on it.
+                c.Rect(x - 1, 9, w + 2, 35, BackdropPalette.Ink);
+                BackdropPaint.Slab(c, x, 10, w, 33, BackdropPalette.ConcreteDark);
+                int out1 = x == 0 ? 1 : -1;
+                for (int i = 0; i < 8; i++)
+                {
+                    int arm = x + 1 + (out1 * (i / 2));
+                    c.Rect(arm, 9 - i, 3, 1, i % 2 == 0 ? BackdropPalette.ConcreteDark.Mid : BackdropPalette.ConcreteDark.Dark);
+                }
+
+                foreach (int y in new[] { 3, 9, 20 })
+                {
+                    c.Line(x + 2, y, x + 2 + (out1 * 6), y + 3, galvanized.Light);
+                    c.Set(x + 2 + (out1 * 4), y + 1, galvanized.Glint);
+                    c.Set(x + 2 + (out1 * 4), y + 3, galvanized.Mid);
+                }
+
+                HazardBand(c, x, w);
+                break;
+            case BarrierStyle.PipeRail:
+                // A heavy yellow pipe upright, banded black.
+                c.Rect(x - 1, 13, w + 2, 31, BackdropPalette.Ink);
+                BackdropPaint.Cyl(c, x, 14, w, 29, safetyYellow);
+                c.Rect(x, 13, w, 2, safetyYellow.Glint);
+                foreach (int y in new[] { 19, 25, 31 })
+                {
+                    c.Rect(x, y, w, 3, BackdropPalette.Soot);
+                }
+
+                c.Rect(x - 1, 41, w + 2, 2, galvanized.Dark);
+                break;
+            case BarrierStyle.MooringRope:
+                // A weathered piling with an iron band, rope wound round it.
+                c.Rect(x - 1, 11, w + 2, 33, BackdropPalette.Ink);
+                BackdropPaint.Cyl(c, x, 13, w, 30, timber);
+                c.Rect(x, 12, w, 2, timber.Light);
+                c.Set(x + 2, 12, timber.Deep);
+                c.Rect(x, 16, w, 2, BackdropPalette.Iron.Dark);
+                c.Rect(x, 16, w, 1, BackdropPalette.Iron.Light);
+                for (int y = 21; y < 31; y += 2)
+                {
+                    c.Rect(x - 1, y, w + 2, 1, rope.Mid);
+                    c.Rect(x - 1, y + 1, w + 2, 1, rope.Deep);
+                    c.Set(x, y, rope.Light);
+                }
+
+                c.Rect(x, 36, w, 7, new Color(0.1f, 0.2f, 0.14f, 0.55f));
+                break;
+            default:
+                Post(c, x, w);
+                HazardBand(c, x, w);
+                break;
+        }
+
+        c.Rect(x - 1, 42, w + 2, 2, BackdropPalette.Soot);
     }
 
     private static void Stub(PixelCanvas c, PixelCanvas piece, int left)

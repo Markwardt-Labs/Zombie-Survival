@@ -144,8 +144,7 @@ internal static class StreetDistricts
         c.Rect(2, 12, w - 4, 2, StreetPalette.Iron.Mid);
         for (int x = 4; x < w - 6; x += 7)
         {
-            c.Ellipse(x, 1, 8, 9, StreetPalette.Steel.Light.WithAlpha(0.9f));
-            c.Ellipse(x + 1, 2, 6, 7, new Color(0, 0, 0, 0));
+            c.Ring(x, 1, 8, 9, 1, 1, StreetPalette.Steel.Light.WithAlpha(0.9f));
         }
 
         StreetPaint.Blotch(c, w / 2, gy - 6, 20, 3, StreetPalette.Rust.Mid, random, 1f);

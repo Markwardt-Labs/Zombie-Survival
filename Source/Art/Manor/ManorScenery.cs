@@ -168,7 +168,11 @@ internal static class ManorScenery
         return Finish(canvas);
     }
 
-    public static PixelCanvas Hedge(RandomNumberGenerator random)
+    /// <summary>The number of shapes of a hedge block.</summary>
+    public static readonly int HedgeLooks = 4;
+
+    /// <summary>A 48 by 34 block of hedge in one of its shapes: still clipped, grown out, domed or dying back.</summary>
+    public static PixelCanvas Hedge(RandomNumberGenerator random, int look = 0)
     {
         int w = 48;
         int h = 34;
@@ -176,33 +180,68 @@ internal static class ManorScenery
         Color dark = ManorPalette.Hex(0x1b3328);
         Color mid = ManorPalette.Hex(0x2d5237);
         Color light = ManorPalette.Hex(0x4a7640);
+        int[] tops = new int[w];
         for (int px = 0; px < w; px++)
         {
-            int top = 5 + (int)MathF.Round(MathF.Sin(px * MathF.PI * 2f / 6f) * 1.2f);
-            for (int py = top; py < h; py++)
+            float edge = Math.Min(px, w - 1 - px);
+            float wave = MathF.Sin(px * MathF.PI * 2f / 6f) * 1.2f;
+            float top = look switch
             {
-                canvas.Set(px, py, py < top + 2 ? light : (py > h - 7 ? dark : mid));
+                1 => 5f + (MathF.Sin((px * 0.37f) + 1.1f) * 2.4f) + (MathF.Sin(px * 0.91f) * 1.3f),
+                2 => 3f + (6f * MathF.Pow(MathF.Abs((px - 23.5f) / 23.5f), 2f)) + wave,
+                3 => 6f + wave + (px is > 26 and < 40 ? 3f * MathF.Sin((px - 26) * MathF.PI / 14f) : 0f),
+                _ => 5f + wave,
+            };
+            tops[px] = (int)MathF.Round(top + MathF.Max(0f, 3f - edge));
+            for (int py = tops[px]; py < h; py++)
+            {
+                canvas.Set(px, py, py < tops[px] + 2 ? light : (py > h - 7 ? dark : mid));
             }
         }
 
         for (int i = 0; i < 70; i++)
         {
-            int cx = random.RandiRange(0, w - 1);
+            int cx = random.RandiRange(0, w - 3);
             int cy = random.RandiRange(7, h - 4);
             int tone = random.RandiRange(0, 2);
             Color color = tone == 0 ? dark : (tone == 1 ? light : light.Highlighted(0.15f));
             for (int dx = 0; dx < 3; dx++)
             {
-                canvas.Set((cx + dx) % w, cy, color);
+                canvas.Set(cx + dx, cy, color);
             }
 
-            canvas.Set((cx + 1) % w, cy - 1, color);
+            canvas.Set(cx + 1, cy - 1, color);
         }
 
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < (look == 1 ? 3 : 8); i++)
         {
-            int cx = random.RandiRange(0, w - 1);
-            canvas.Set(cx, random.RandiRange(10, h - 8), ManorPalette.Hex(0xb04a58));
+            canvas.Set(random.RandiRange(1, w - 2), random.RandiRange(10, h - 8), ManorPalette.Hex(look == 2 ? 0xd8d4c0 : 0xb04a58));
+        }
+
+        if (look == 1)
+        {
+            // Nobody has clipped this one: shoots stand clear of the top and one trails down the front.
+            foreach (int x in new[] { 6, 17, 29, 38 })
+            {
+                canvas.Line(x, tops[x], x + random.RandiRange(-2, 2), 1, mid);
+                canvas.Set(x + 1, 2, light);
+                canvas.Set(x - 1, 3, light);
+            }
+
+            canvas.Line(33, 12, 36, 26, ManorPalette.Hex(0x66804a));
+        }
+        else if (look == 3)
+        {
+            // A patch has died back to bare twigs.
+            for (int i = 0; i < 90; i++)
+            {
+                int x = random.RandiRange(26, 40);
+                int y = random.RandiRange(tops[x] + 1, 25);
+                canvas.Set(x, y, ManorPalette.Hex((i % 3) switch { 0 => 0x5a4c34, 1 => 0x6e5c3c, _ => 0x40382a }));
+            }
+
+            canvas.Line(32, 27, 29, 14, ManorPalette.Hex(0x2c231a));
+            canvas.Line(32, 22, 37, 13, ManorPalette.Hex(0x2c231a));
         }
 
         for (int px = 0; px < w; px++)
@@ -212,7 +251,6 @@ internal static class ManorScenery
         }
 
         canvas.Outline(ManorPalette.Outline);
-        // clear the outline columns at the tile seam
         return canvas;
     }
 

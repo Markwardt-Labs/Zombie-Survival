@@ -101,7 +101,7 @@ public sealed class InventoryPage(MenuContext context) : MenuPage(context)
             Refresh();
         })));
         column.AddChild(slots);
-        column.AddChild(UiKit.Label($"Stops {World.ArmorStopped * 100f:0}% of hits", 10, MenuTheme.Brass, false, HorizontalAlignment.Center));
+        column.AddChild(UiKit.Label($"Stops {World.ArmorStopped * 100f:0}% of damage", 10, MenuTheme.Brass, false, HorizontalAlignment.Center));
         if (weapon != null && ModRules.Parse(weapon.Mods).Count > 0)
         {
             Label mods = MenuTheme.Paragraph($"Mods: {ModRules.Describe(weapon.Mods)}", 10, MenuTheme.Muted);

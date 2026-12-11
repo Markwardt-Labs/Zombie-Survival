@@ -9,6 +9,15 @@ internal static class GroundTiles
     /// <summary>The width of a sidewalk picture, eight slab blocks of 32 pixels that differ from each other.</summary>
     public static readonly int SidewalkWidth = 256;
 
+    /// <summary>The width of the grass picture, wide enough that a lawn shows no stripes.</summary>
+    public static readonly int GrassWidth = 384;
+
+    /// <summary>The height of the grass picture.</summary>
+    public static readonly int GrassHeight = 256;
+
+    /// <summary>The width and height of the gravel picture.</summary>
+    public static readonly int GravelSize = 128;
+
     public static PixelCanvas Asphalt(int seed)
     {
         RandomNumberGenerator random = StreetPalette.Random(seed + 101);
@@ -291,30 +300,46 @@ internal static class GroundTiles
     public static PixelCanvas Grass(int seed)
     {
         RandomNumberGenerator random = StreetPalette.Random(seed + 707);
-        PixelCanvas c = new(32, 32);
+        PixelCanvas c = new(GrassWidth, GrassHeight);
         Color[] tones = [StreetPalette.Hex(0x3c4c2e), StreetPalette.Hex(0x425434), StreetPalette.Hex(0x344228), StreetPalette.Hex(0x4a5c3a)];
         Fill(c, random, tones, [0.45f, 0.3f, 0.18f, 0.07f]);
-        for (int i = 0; i < 6; i++)
+        // Wide soft stretches of richer and poorer growth under the small clumps, so no square of the lawn looks like the next.
+        for (int i = 0; i < 34; i++)
         {
-            Cloud(c, random, random.RandiRange(0, 31), random.RandiRange(0, 31), random.RandiRange(4, 8), random.RandiRange(3, 6), random.Randf() < 0.5f ? StreetPalette.Hex(0x2e3c24) : StreetPalette.Hex(0x4c6038), 0.5f);
+            Color wash = StreetPalette.Hex((i % 3) switch { 0 => 0x2f3e25, 1 => 0x4c5e36, _ => 0x55562f });
+            Cloud(c, random, random.RandiRange(0, c.Width - 1), random.RandiRange(0, c.Height - 1), random.RandiRange(16, 44), random.RandiRange(9, 24), wash, 0.28f);
         }
 
-        for (int i = 0; i < 9; i++)
+        for (int i = 0; i < 380; i++)
         {
-            Wrap(c, random.RandiRange(0, 31), random.RandiRange(0, 31), random.Randf() < 0.6f ? StreetPalette.Hex(0x5a4a38) : StreetPalette.Hex(0x6a5a44));
+            Cloud(c, random, random.RandiRange(0, c.Width - 1), random.RandiRange(0, c.Height - 1), random.RandiRange(3, 8), random.RandiRange(2, 6), random.Randf() < 0.5f ? StreetPalette.Hex(0x2e3c24) : StreetPalette.Hex(0x4c6038), 0.45f);
         }
 
-        for (int i = 0; i < 22; i++)
+        for (int i = 0; i < 520; i++)
         {
-            int x = random.RandiRange(0, 31);
-            int y = random.RandiRange(0, 31);
+            Wrap(c, random.RandiRange(0, c.Width - 1), random.RandiRange(0, c.Height - 1), random.Randf() < 0.6f ? StreetPalette.Hex(0x5a4a38) : StreetPalette.Hex(0x6a5a44));
+        }
+
+        for (int i = 0; i < 1500; i++)
+        {
+            int x = random.RandiRange(0, c.Width - 1);
+            int y = random.RandiRange(0, c.Height - 1);
             Wrap(c, x, y, StreetPalette.Hex(0x2a3820));
             Wrap(c, x, y - 1, StreetPalette.Hex(0x506a3c));
-            Wrap(c, x - 1, y - 2, StreetPalette.Hex(0x5c7644));
-            Wrap(c, x + 1, y - 2, StreetPalette.Hex(0x66804a));
-            if (random.Randf() < 0.4f)
+            float shape = random.Randf();
+            if (shape < 0.5f)
+            {
+                Wrap(c, x - 1, y - 2, StreetPalette.Hex(0x5c7644));
+                Wrap(c, x + 1, y - 2, StreetPalette.Hex(0x66804a));
+            }
+            else if (shape < 0.7f)
             {
                 Wrap(c, x, y - 2, StreetPalette.Hex(0x506a3c));
+                Wrap(c, x + 1, y - 3, StreetPalette.Hex(0x66804a));
+            }
+            else if (shape < 0.85f)
+            {
+                Wrap(c, x - 1, y - 1, StreetPalette.Hex(0x5c7644));
             }
         }
 
@@ -324,30 +349,32 @@ internal static class GroundTiles
     public static PixelCanvas Gravel(int seed)
     {
         RandomNumberGenerator random = StreetPalette.Random(seed + 808);
-        PixelCanvas c = new(32, 32);
+        PixelCanvas c = new(GravelSize, GravelSize);
         Color[] tones = [StreetPalette.Hex(0x6a5c4a), StreetPalette.Hex(0x72644f), StreetPalette.Hex(0x5e5142), StreetPalette.Hex(0x7a6c58)];
         Fill(c, random, tones, [0.45f, 0.3f, 0.17f, 0.08f]);
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < 70; i++)
         {
-            Cloud(c, random, random.RandiRange(0, 31), random.RandiRange(0, 31), random.RandiRange(4, 8), random.RandiRange(3, 5), random.Randf() < 0.5f ? StreetPalette.Hex(0x54483a) : StreetPalette.Hex(0x7c6e5a), 0.5f);
+            Cloud(c, random, random.RandiRange(0, c.Width - 1), random.RandiRange(0, c.Height - 1), random.RandiRange(4, 11), random.RandiRange(3, 7), random.Randf() < 0.5f ? StreetPalette.Hex(0x54483a) : StreetPalette.Hex(0x7c6e5a), 0.45f);
         }
 
-        for (int i = 0; i < 34; i++)
+        for (int i = 0; i < 470; i++)
         {
-            int x = random.RandiRange(0, 31);
-            int y = random.RandiRange(0, 31);
-            int size = random.Randf() < 0.3f ? 3 : 2;
+            int x = random.RandiRange(0, c.Width - 1);
+            int y = random.RandiRange(0, c.Height - 1);
+            float kind = random.Randf();
+            int w = kind < 0.2f ? 3 : 2;
+            int h = kind < 0.05f ? 3 : 2;
             Color baseColor = random.Randf() < 0.5f ? StreetPalette.Hex(0x8a7c68) : StreetPalette.Hex(0x7a7a78);
-            for (int py = 0; py < size; py++)
+            for (int py = 0; py < h; py++)
             {
-                for (int px = 0; px < size; px++)
+                for (int px = 0; px < w; px++)
                 {
-                    Color col = px == 0 && py == 0 ? baseColor.Lightened(0.25f) : px == size - 1 && py == size - 1 ? baseColor.Darkened(0.4f) : baseColor;
+                    Color col = px == 0 && py == 0 ? baseColor.Lightened(0.25f) : px == w - 1 && py == h - 1 ? baseColor.Darkened(0.4f) : baseColor;
                     Wrap(c, x + px, y + py, col);
                 }
             }
 
-            Wrap(c, x + size, y + size, StreetPalette.Hex(0x4a3e32));
+            Wrap(c, x + w, y + h, StreetPalette.Hex(0x4a3e32));
         }
 
         return c;

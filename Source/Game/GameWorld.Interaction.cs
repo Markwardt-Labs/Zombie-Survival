@@ -484,7 +484,7 @@ public partial class GameWorld
         }
         else if (def.IsUsable)
         {
-            if (def.Heal > 0 && Local.Health >= MaxHealthNow && def.Stamina <= 0 && !(Vitals.Bleeding && VitalRules.StopsBleeding(def.Id)) && !BodyWants(def.Id))
+            if (QuickHealRules.Wasted(def, Local.Health >= MaxHealthNow, Vitals.Bleeding, BodyWants(def.Id)))
             {
                 return;
             }

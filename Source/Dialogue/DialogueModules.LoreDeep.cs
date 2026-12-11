@@ -33,13 +33,13 @@ internal static partial class DialogueModules
             .Choice("Salt and sugar.", "lore.salt", when: Req.Discovered(DiscoveryFlag.Stats))
             .Choice("Beyond that.", "lore.wild", when: Req.Group(2))
             .Choice("Back", "lore.life");
-        AddLoreNode(b, "lore.throwing", "A thrown blade is a courtesy from a distance. It flies down your lane at the first one ahead and it is gone when it leaves your hand. A knife bleeds them, an axe knocks them back, a javelin goes through the first and into the next, and bolas tie legs. Spend them on the ones that matter.", [
+        AddLoreNode(b, "lore.throwing", "A thrown blade is a courtesy from a distance. It flies down your lane at the first one ahead, and you only sometimes get it back. A knife bleeds them, an axe knocks them back, a javelin goes through the first and into the next, and bolas tie legs. Spend them on the ones that matter.", [
             (Req.Skill(SkillKind.Melee, 3), "You hold a blade like someone who has used one. Throwing is the same wrist, with letting go."),
             (Req.Trade(SurvivorTrade.Scout), "Practice on a fence post. If you hit the post you have a feel. If you hit the dog, apologize.")]);
         AddLoreNode(b, "lore.bows", "A bow is quiet and a gun is not. A shot from a gun calls everything within a long way, and an arrow calls nothing. Stand where they have to come at you one at a time, and when the second one reaches you, step back and nock another. Keep the string dry in the rain.", [
             (Req.HasAny("compoundbow"), "A compound bow is nicer. It goes through the first and into the second, and your arm does not shake as much."),
             (Req.Night, "You can fire in the dark if you listen. Do not fire at anything you cannot hear.")]);
-        AddLoreNode(b, "lore.bleeding", "Some of the dead leave a cut that does not close. A bandage stops it, so do gauze and a pressure dressing, and a tourniquet stops it faster than any of them. Clotting powder keeps it from starting again for a while. A trained hand binds a wound sooner, and nobody dies of a cut that someone binds.", [
+        AddLoreNode(b, "lore.bleeding", "Some of the dead leave a cut that does not close. A bandage stops it, and so do gauze, a pressure dressing and a tourniquet. Clotting powder keeps it from starting again for a while. A trained hand binds a wound sooner, and nobody dies of a cut that someone binds.", [
             (Req.Trade(SurvivorTrade.Nurse), "Pressure first, always. Then clean it, then wrap it. If you are doing it the other way round, stop."),
             (Req.Hurt, "You look pale. If you are bleeding, stop talking and tie it off.")]);
         AddLoreNode(b, "lore.edges", "A boning knife cuts, a bicycle chain lashes, a cleaver chops deep. Each can leave a wound that keeps bleeding after you have moved on, and a bleeding zombie sometimes goes down on its own. Armor and thick hides take less from a blade, and a staff or a mace does better there.", [
@@ -54,7 +54,7 @@ internal static partial class DialogueModules
         AddLoreNode(b, "lore.rippers", "A ripper is quick and its blows leave you bleeding. It wears an old butcher's apron, or something like it, and does not stop. Wear armor, keep a dressing in the bag and put your back to a wall before it arrives. Do not try to outrun one in the open.", [
             (Req.InDistrict(District.Waterfront, District.OldTown), "The old butchers and the dock fishers had hooks. The dead are using what they have."),
             (Req.Hurt, "You are bleeding or you look it. Tie it off before the next one arrives.")]);
-        AddLoreNode(b, "lore.glasstrap", "Glass on a wire rack bleeds whatever steps on it. Set it in an alley and run through, not around. The dead follow and they bleed, and a bleeding zombie is slower and sometimes does not arrive. It breaks when it goes off, so spend it where it matters.", [
+        AddLoreNode(b, "lore.glasstrap", "Glass on a wire rack bleeds whatever steps on it. Set it in an alley and run through, not around. The dead follow and they bleed, and a bleeding zombie sometimes does not arrive. It breaks when it goes off, so spend it where it matters.", [
             (Req.Trade(SurvivorTrade.Carpenter), "A good rack is thin wood and a lot of patience. The glass does the rest."),
             (Req.Night, "Do not set one in the dark unless you can find it again.")]);
         AddLoreNode(b, "lore.firetrap", "A jar of fuel, a spring and a wire. Set it once and step away. When a zombie trips it the jar breaks, the flames follow and anything near goes up with it. It burns shorter in rain. Do not set one in a doorway you need, and never in the manor yard.", [

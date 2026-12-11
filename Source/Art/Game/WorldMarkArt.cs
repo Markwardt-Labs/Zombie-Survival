@@ -239,22 +239,29 @@ public static class WorldMarkArt
         return c;
     }
 
+    // A storm lantern lying on its side: the fuel tank to the left, the caged glass, the hood and the bail thrown out to the right, over what ran out of it.
     private static PixelCanvas PaintLantern(bool lit)
     {
-        PixelCanvas c = new(16, 10);
-        c.Ellipse(1, 7, 14, 3, new Color(0f, 0f, 0f, 0.3f));
-        Color frame = StreetPalette.Iron.Mid;
-        c.Rect(2, 3, 9, 5, StreetPalette.Outline);
-        c.Rect(3, 4, 7, 3, lit ? new Color(1f, 0.82f, 0.4f) : new Color(0.28f, 0.26f, 0.24f));
-        c.Rect(2, 3, 9, 1, frame);
-        c.Rect(2, 7, 9, 1, frame);
-        c.Line(10, 4, 14, 2, frame);
-        if (lit)
-        {
-            c.Rect(11, 5, 4, 2, new Color(1f, 0.7f, 0.3f, 0.7f));
-            c.Set(14, 4, new Color(1f, 0.9f, 0.5f, 0.9f));
-        }
-
+        PixelCanvas c = new(26, 14);
+        c.Ellipse(1, 10, 24, 4, new Color(0f, 0f, 0f, 0.35f));
+        c.Ellipse(11, 10, 14, 3, new Color(0.2f, 0.12f, 0.06f, 0.9f));
+        Color tin = new(0.72f, 0.2f, 0.14f);
+        c.Rect(1, 3, 7, 9, StreetPalette.Outline);
+        c.Rect(2, 4, 5, 7, tin);
+        c.Rect(2, 4, 5, 1, tin.Lightened(0.35f));
+        c.Rect(2, 9, 5, 2, tin.Darkened(0.3f));
+        c.Rect(8, 3, 9, 9, StreetPalette.Outline);
+        c.Rect(8, 4, 9, 7, lit ? new Color(1f, 0.82f, 0.4f) : new Color(0.28f, 0.3f, 0.32f));
+        c.Rect(9, 6, 6, 3, lit ? new Color(1f, 0.96f, 0.7f) : new Color(0.42f, 0.46f, 0.5f));
+        c.Rect(8, 4, 9, 1, tin.Darkened(0.15f));
+        c.Rect(8, 10, 9, 1, tin.Darkened(0.3f));
+        c.Rect(12, 4, 1, 7, tin.Darkened(0.2f));
+        c.Rect(17, 4, 3, 7, StreetPalette.Outline);
+        c.Rect(17, 5, 2, 5, tin);
+        Color wire = StreetPalette.Steel.Light;
+        c.Line(19, 4, 23, 2, wire);
+        c.Line(23, 2, 24, 8, wire);
+        c.Line(24, 8, 19, 10, wire);
         return c;
     }
 

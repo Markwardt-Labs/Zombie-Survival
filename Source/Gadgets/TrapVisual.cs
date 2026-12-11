@@ -28,9 +28,10 @@ public sealed partial class TrapVisual : Node2D
     public TrapVisual(TrapState trap)
     {
         this.trap = trap;
-        Position = trap.Position;
+        float lift = SortLift(trap.Kind);
+        Position = trap.Position - new Vector2(0f, lift);
         sprite.Centered = false;
-        sprite.Offset = new Vector2(-TrapArt.Width / 2f, -TrapArt.Height + 3f);
+        sprite.Offset = new Vector2(-TrapArt.Width / 2f, -TrapArt.Height + 3f + lift);
         shown = TrapArt.Spent(trap);
         sprite.Texture = TrapArt.Get(trap.Kind, shown);
         rattles = trap.Rattles;
@@ -42,6 +43,10 @@ public sealed partial class TrapVisual : Node2D
             AddChild(lamp);
         }
     }
+
+    /// <summary>Returns how far behind its spot a trap is sorted, without moving its picture: what lies flat goes under whoever stands or sleeps on it.</summary>
+    public static float SortLift(TrapKind kind)
+        => kind is TrapKind.Bedroll or TrapKind.Caltrops or TrapKind.Glass ? 10f : 0f;
 
     /// <summary>How far the light of a set lantern reaches.</summary>
     public static readonly float LanternLight = 150f;

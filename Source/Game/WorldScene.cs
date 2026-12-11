@@ -19,6 +19,8 @@ public sealed partial class WorldScene : Node2D
 
     private readonly Sprite2D? prop;
 
+    private readonly PointLight2D? fireLight;
+
     private readonly Vector2 target;
 
     private float seconds;
@@ -92,7 +94,9 @@ public sealed partial class WorldScene : Node2D
                 prop = Stand(WorldSceneArt.Owl);
                 break;
             case WorldSceneKind.AmbushDust:
-                prop = Stand(WorldMarkArt.Lantern(false), true);
+                prop = Stand(WorldMarkArt.Lantern(true), true);
+                fireLight = new PointLight2D { Texture = LightTextures.Radial, TextureScale = 110f / 64f, Color = new Color(1f, 0.58f, 0.24f), Position = new Vector2(14f, -8f) };
+                body.AddChild(fireLight);
                 break;
             case WorldSceneKind.TheftCrates:
                 prop = Stand(WorldMarkArt.Crates(seed), true);

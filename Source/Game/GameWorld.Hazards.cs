@@ -138,9 +138,10 @@ public partial class GameWorld
             return;
         }
 
-        float protection = GearRules.GasProtection(Local.Bag.Worn.Select(w => w?.Id), kind == (int)HazardKind.Gas);
+        List<string?> worn = Local.Bag.Worn.Select(w => w?.Id).ToList();
+        float protection = GearRules.GasProtection(worn, kind == (int)HazardKind.Gas, kind == (int)HazardKind.Fire);
         Local.Damage(damage * (1f - protection));
-        filterLeft = protection > 0f ? 1.6f : 0f;
+        filterLeft = GearRules.GasProtection(worn, kind == (int)HazardKind.Gas) > 0f ? 1.6f : 0f;
         float strength = 1f - (protection * 1.2f);
         Hud.Flash(kind is (int)HazardKind.Gas or (int)HazardKind.Acid ? new Color(0.3f, 0.7f, 0.1f, 0.3f * strength) : new Color(1f, 0.4f, 0.05f, 0.3f * strength));
         PlaySound("hurt", Local.Position, Local.Zone, 0.5f);

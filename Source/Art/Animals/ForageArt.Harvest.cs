@@ -100,8 +100,7 @@ public static partial class ForageArt
                 break;
             case CatchLook.Line:
                 Color cord = StreetPalette.Hex(0xd8d4c0);
-                c.Ellipse(4, 6, 14, 7, cord);
-                c.Ellipse(6, 7, 10, 5, new Color(0, 0, 0, 0));
+                c.Ring(4, 6, 14, 7, 2, 1, cord);
                 c.Line(6, 12, 18, 6, cord);
                 c.Line(8, 6, 16, 13, cord.Darkened(0.2f));
                 c.Set(19, 5, StreetPalette.Steel.Light);

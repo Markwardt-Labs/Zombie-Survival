@@ -182,22 +182,25 @@ public static class TrapArt
         }
     }
 
+    // Scattered as they were thrown, each a jack with one spike up and three legs, so they never read as one toothed bar.
+    private static readonly (int X, int Y)[] caltropSpots = [(5, 6), (21, 5), (13, 4), (9, 11), (18, 11), (24, 10), (2, 10)];
+
     private static void Caltrops(PixelCanvas c, bool sprung)
     {
         StreetRamp steel = StreetRamp.Hex(0x9aa2b2);
-        int count = sprung ? 3 : 6;
+        int count = sprung ? 4 : caltropSpots.Length;
         for (int i = 0; i < count; i++)
         {
-            int x = 4 + (i * 4);
-            int y = 9 + ((i * 3) % 3);
-            c.Line(x, y, x + 2, y - 3, steel.Mid);
-            c.Line(x + 2, y - 3, x + 4, y, steel.Mid);
-            c.Line(x + 2, y - 3, x + 2, y, steel.Dark);
-            c.Set(x + 2, y - 3, steel.Glint);
+            (int x, int y) = caltropSpots[i];
+            c.Set(x, y - 2, steel.Glint);
+            c.Set(x, y - 1, steel.Light);
+            c.Set(x, y, steel.Mid);
+            c.Set(x - 1, y + 1, steel.Mid);
+            c.Set(x + 1, y + 1, steel.Dark);
             if (sprung)
             {
-                c.Set(x + 1, y + 1, StreetPalette.Hex(0x8a1c1c));
-                c.Set(x + 3, y + 1, StreetPalette.Hex(0x6e1414));
+                c.Set(x, y - 2, StreetPalette.Hex(0xb02222));
+                c.Set(x + 2, y + 1, StreetPalette.Hex(0x6e1414));
             }
         }
     }

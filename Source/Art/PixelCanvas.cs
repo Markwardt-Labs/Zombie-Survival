@@ -67,6 +67,48 @@ public sealed class PixelCanvas
         }
     }
 
+    /// <summary>Cuts a rectangle out, leaving it transparent. Painting with a transparent color does nothing, so a hole needs this.</summary>
+    public void Erase(int x, int y, int width, int height)
+    {
+        for (int py = y; py < y + height; py++)
+        {
+            for (int px = x; px < x + width; px++)
+            {
+                Put(px, py, new Color(0, 0, 0, 0));
+            }
+        }
+    }
+
+    /// <summary>Cuts an axis aligned ellipse out of whatever is there.</summary>
+    public void EraseEllipse(int x, int y, int width, int height)
+    {
+        for (int py = y; py < y + height; py++)
+        {
+            for (int px = x; px < x + width; px++)
+            {
+                if (InEllipse(px, py, x, y, width, height))
+                {
+                    Put(px, py, new Color(0, 0, 0, 0));
+                }
+            }
+        }
+    }
+
+    /// <summary>Draws the band of an ellipse that is <paramref name="insetX"/> thick at the sides and <paramref name="insetY"/> at top and bottom; what lies inside it stays as it was.</summary>
+    public void Ring(int x, int y, int width, int height, int insetX, int insetY, Color color)
+    {
+        for (int py = y; py < y + height; py++)
+        {
+            for (int px = x; px < x + width; px++)
+            {
+                if (InEllipse(px, py, x, y, width, height) && !InEllipse(px, py, x + insetX, y + insetY, width - (2 * insetX), height - (2 * insetY)))
+                {
+                    Set(px, py, color);
+                }
+            }
+        }
+    }
+
     /// <summary>Fills a rectangle.</summary>
     public void Rect(int x, int y, int width, int height, Color color)
     {
@@ -141,17 +183,11 @@ public sealed class PixelCanvas
     /// <summary>Fills an axis aligned ellipse inside the given box.</summary>
     public void Ellipse(int x, int y, int width, int height, Color color)
     {
-        float cx = x + (width / 2f);
-        float cy = y + (height / 2f);
-        float rx = width / 2f;
-        float ry = height / 2f;
         for (int py = y; py < y + height; py++)
         {
             for (int px = x; px < x + width; px++)
             {
-                float nx = (px + 0.5f - cx) / rx;
-                float ny = (py + 0.5f - cy) / ry;
-                if ((nx * nx) + (ny * ny) <= 1f)
+                if (InEllipse(px, py, x, y, width, height))
                 {
                     Set(px, py, color);
                 }
@@ -286,6 +322,13 @@ public sealed class PixelCanvas
         }
 
         copy.SavePng(path);
+    }
+
+    private static bool InEllipse(int px, int py, int x, int y, int width, int height)
+    {
+        float nx = (px + 0.5f - x - (width / 2f)) / (width / 2f);
+        float ny = (py + 0.5f - y - (height / 2f)) / (height / 2f);
+        return (nx * nx) + (ny * ny) <= 1f;
     }
 
     private bool InBounds(int x, int y)

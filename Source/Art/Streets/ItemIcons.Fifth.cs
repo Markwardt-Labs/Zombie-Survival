@@ -86,15 +86,21 @@ public static partial class ItemIcons
 
     private static void LeadSap(PixelCanvas c)
     {
-        StreetRamp cloth = StreetRamp.Hex(0x70604c);
-        StreetRamp lead = StreetRamp.Hex(0x585c68);
-        c.Line(3, 20, 11, 13, cloth.Mid, 2);
-        c.Ellipse(10, 4, 11, 11, lead.Mid);
-        c.Ellipse(11, 5, 5, 4, lead.Light);
-        c.Line(9, 13, 12, 15, cloth.Deep, 1);
-        c.Set(14, 6, lead.Glint);
-        c.Set(18, 12, lead.Deep);
-        c.Set(5, 18, cloth.Deep);
+        StreetRamp sock = StreetRamp.Hex(0x7a6a5a);
+        StreetRamp cord = StreetRamp.Hex(0x3a2a22);
+
+        // A ribbed cuff in the hand, a knotted neck and a toe sagging with shot.
+        Beam(c, 0, 8, -2, 2, -1, 1, sock);
+        Beam(c, 0.5f, 1, -2, 2, -2, 2, StreetRamp.Of(sock.Light));
+        Beam(c, 2.5f, 3, -2, 2, -2, 2, StreetRamp.Of(sock.Light));
+        Beam(c, 8, 11, -1, 1, -5, 6, sock);
+        Beam(c, 11, 15, -5, 6, -6, 7, sock);
+        Beam(c, 15, 18, -6, 7, -2, 3, sock);
+        Beam(c, 7.5f, 8.5f, -2, 2, -2, 2, cord);
+        c.Set(13, 7, sock.Glint);
+        c.Set(15, 6, sock.Glint);
+        c.Set(17, 10, sock.Deep);
+        c.Set(14, 11, sock.Deep);
     }
 
     private static void Falchion(PixelCanvas c)

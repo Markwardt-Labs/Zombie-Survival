@@ -450,7 +450,7 @@ internal static class VehicleLiveries
     private static void CanvasBack(PixelCanvas p)
     {
         StreetRamp cloth = StreetRamp.Hex(0x6a6c48);
-        p.Rect(2, 4, 86, 46, new Color(0, 0, 0, 0));
+        p.Erase(2, 4, 86, 46);
         p.Polygon([new(2, 30), new(4, 14), new(12, 8), new(78, 8), new(86, 14), new(88, 30)], cloth.Mid);
         p.Rect(2, 30, 86, 20, StreetPalette.Hex(0x4a5032));
         p.Rect(2, 30, 86, 2, StreetPalette.Hex(0x6a7048));
@@ -473,7 +473,7 @@ internal static class VehicleLiveries
     // A flat bed strapped with upright drums.
     private static void DrumBed(PixelCanvas p)
     {
-        p.Rect(2, 4, 86, 46, new Color(0, 0, 0, 0));
+        p.Erase(2, 4, 86, 46);
         Color[] drums = [blue, yellow, red, green, blue, yellow];
         for (int i = 0; i < drums.Length; i++)
         {
@@ -494,7 +494,7 @@ internal static class VehicleLiveries
     // An open wooden bed with stakes and crates of produce.
     private static void StakeBed(PixelCanvas p)
     {
-        p.Rect(2, 4, 86, 46, new Color(0, 0, 0, 0));
+        p.Erase(2, 4, 86, 46);
         Color[] produce = [red, green, orange, yellow];
         for (int i = 0; i < 5; i++)
         {

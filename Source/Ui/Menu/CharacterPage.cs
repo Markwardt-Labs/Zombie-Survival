@@ -43,7 +43,7 @@ public sealed class CharacterPage(MenuContext context) : MenuPage(context)
         float health = Math.Clamp(local.Health / World.MaxHealthNow, 0f, 1f);
         right.AddChild(MenuTheme.BarRow(MenuIcons.Named("heart"), "Health", health, health < 0.25f ? MenuTheme.Blood : new Color(0.8f, 0.3f, 0.25f), $"{local.Health:0} / {World.MaxHealthNow:0}  {CharacterModel.HealthWord(health)}", 12, Compact ? 58 : 110));
         right.AddChild(MenuTheme.BarRow(MenuIcons.Named("bolt"), "Stamina", Math.Clamp(local.Stamina / PlayerActor.MaxStamina, 0f, 1f), new Color(0.85f, 0.7f, 0.25f), $"{local.Stamina:0} / {PlayerActor.MaxStamina:0}", 12, Compact ? 58 : 110));
-        right.AddChild(MenuTheme.BarRow(MenuIcons.Named("shield"), "Armor", World.ArmorStopped / ArmorRules.MaxReduction, new Color(0.55f, 0.7f, 0.85f), $"stops {World.ArmorStopped * 100f:0}% of hits", 12, Compact ? 58 : 110));
+        right.AddChild(MenuTheme.BarRow(MenuIcons.Named("shield"), "Armor", World.ArmorStopped / ArmorRules.MaxReduction, new Color(0.55f, 0.7f, 0.85f), $"stops {World.ArmorStopped * 100f:0}% of damage", 12, Compact ? 58 : 110));
         SurvivalState body = World.Survival;
         right.AddChild(NeedRow("hungry", "Food", body.Food, SurvivalRules.HungryAt, new Color(0.78f, 0.55f, 0.28f)));
         right.AddChild(NeedRow("thirsty", "Water", body.Water, SurvivalRules.ThirstyAt, new Color(0.35f, 0.6f, 0.85f)));

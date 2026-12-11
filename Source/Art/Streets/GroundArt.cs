@@ -25,10 +25,10 @@ public sealed class GroundArt
     /// <summary>Gets the 32x32 tiling flat roof surface.</summary>
     public Texture2D Roof { get; private init; } = null!;
 
-    /// <summary>Gets the 32x32 tiling grass.</summary>
+    /// <summary>Gets the 384x256 tiling grass.</summary>
     public Texture2D Grass { get; private init; } = null!;
 
-    /// <summary>Gets the 32x32 tiling gravel and dirt.</summary>
+    /// <summary>Gets the 128x128 tiling gravel and dirt.</summary>
     public Texture2D Gravel { get; private init; } = null!;
 
     /// <summary>Gets the four skies (night, dawn, day, dusk), each as separate 640x200 layers.</summary>

@@ -106,9 +106,9 @@ public static partial class SocialArt
         c.Rect(4, 2, 13, 1, cloth.Light);
         c.Rect(4, 12, 13, 1, cloth.Dark);
         c.Rect(14, 2, 3, 11, cloth.Dark);
-        c.Set(16, 2, new Color(0, 0, 0, 0));
-        c.Set(16, 12, new Color(0, 0, 0, 0));
-        c.Set(15, 7, new Color(0, 0, 0, 0));
+        c.Put(16, 2, new Color(0, 0, 0, 0));
+        c.Put(16, 12, new Color(0, 0, 0, 0));
+        c.Put(15, 7, new Color(0, 0, 0, 0));
         Color emblem = faction == 0 ? StreetPalette.Hex(0xfff0b0) : StreetPalette.Hex(0xf0e8d0);
         switch (faction)
         {

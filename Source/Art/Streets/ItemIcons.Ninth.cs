@@ -272,18 +272,20 @@ public static partial class ItemIcons
 
     private static void GripWrapIcon(PixelCanvas c)
     {
-        StreetRamp tape = StreetRamp.Hex(0x1e1e24);
+        StreetRamp tape = StreetRamp.Hex(0x4a4a56);
         StreetRamp leather = StreetRamp.Hex(0x9a6a38);
-        c.Rect(9, 1, 6, 22, leather.Mid);
-        for (int y = 2; y <= 20; y += 3)
+        Beam(c, 0, 18, -3, 3, -3, 3, leather);
+
+        // Turns of tape wound slantwise round the handle, and the roll they came off.
+        for (int a = 2; a <= 14; a += 4)
         {
-            c.Line(8, y + 2, 15, y, tape.Mid, 2);
+            Beam(c, a, a + 1.5f, -3, 3, -3, 3, tape);
         }
 
-        c.Line(9, 1, 9, 22, leather.Light, 1);
-        c.Ellipse(14, 16, 8, 6, tape.Dark);
-        c.Ellipse(16, 18, 4, 2, StreetPalette.Hex(0x8a8a94));
-        c.Set(10, 3, leather.Glint);
+        c.Ellipse(12, 12, 11, 11, tape.Mid);
+        c.Ellipse(14, 14, 7, 7, tape.Light);
+        c.Ellipse(15, 15, 5, 5, tape.Deep);
+        c.Set(14, 13, tape.Glint);
     }
 
     private static void RecipeCardsIcon(PixelCanvas c)

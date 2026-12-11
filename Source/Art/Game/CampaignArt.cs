@@ -358,7 +358,6 @@ public static class CampaignArt
         c.Set(6, 6, ink);
         c.Rect(2, 9, 7, 1, ink.Lightened(0.2f));
         c.Rect(2, 11, 6, 1, ink.Lightened(0.35f));
-        c.Set(0, 13, new Color(0, 0, 0, 0));
         c.Put(0, 13, new Color(0, 0, 0, 0));
         c.Put(10, 0, new Color(0, 0, 0, 0));
         if (faded)

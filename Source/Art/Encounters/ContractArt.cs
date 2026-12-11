@@ -46,8 +46,8 @@ public static class ContractArt
             canvas.Rect(x, 0, 3, 5, color);
             canvas.Rect(x, 0, 3, 1, color.Lightened(0.35f));
             canvas.Set(x + 1, 1, paid ? new Color(0.55f, 0.36f, 0.06f) : new Color(0.9f, 0.9f, 0.92f));
-            canvas.Set(x + 1, 4, new Color(0f, 0f, 0f, 0f));
-            canvas.Set(x + 1, 5, new Color(0f, 0f, 0f, 0f));
+            canvas.Put(x + 1, 4, new Color(0f, 0f, 0f, 0f));
+            canvas.Put(x + 1, 5, new Color(0f, 0f, 0f, 0f));
         }
 
         return canvas;

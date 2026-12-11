@@ -6,7 +6,7 @@ Each player has a body to keep going: food, water, rest, warmth and wet clothes,
 
 Food, water and rest run from 100 down to 0. On Normal an idle survivor empties water in 25 minutes, food in 35 and rest in 48; sprinting, walking, night (rest), cold (food), heat and fever (water) speed them up. Easy runs at 0.6, Hard at 1.3 and Nightmare at 1.6 of that.
 
-- Food and drink restore needs as well as health and stamina (`NutritionRules`): every food feeds or waters, soups and juicy food do both, coffee and stimulants give rest. The inventory shows what an item gives. It can be taken at full health when a need or ailment wants it.
+- Food and drink restore needs as well as health and stamina (`NutritionRules`): every food feeds or waters, soups and juicy food do both, coffee and stimulants give rest. The inventory shows what an item gives. It can be taken at full health when a need or ailment wants it or it starts a condition.
 - Rest comes back from sleep: a safehouse bed, the base, an outpost cot or a place's bed restore it all, dry and warm the sleeper and halve a fever; a bedroll gives 60; sitting by a fire gives it slowly. The sleeper lies down under a blanket for a moment (`TellPulse.Nap`, so peers see it).
 - The base table serves one dish, and one drink to the thirsty, from storage; the plate or cup shows in the hands only when something was served.
 - A counter service that serves food or a drink feeds and waters (`PlaceRules.Serving`); a warm at the outfitter's stove also dries and warms. A drill, a darn or a resoled boot feeds nobody.

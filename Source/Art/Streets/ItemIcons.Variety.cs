@@ -202,11 +202,13 @@ public static partial class ItemIcons
         StreetRamp grip = StreetRamp.Hex(0x6a4a2a);
         Beam(c, 0, 5, -1, 1, -1, 1, grip);
         Beam(c, 5, 6, -3, 3, -3, 3, StreetRamp.Hex(0xb08a3a));
-        Beam(c, 6, 10, -1, 2, -1, 4, blade);
-        Beam(c, 10, 17, -1, 4, 0, 4, blade);
-        Beam(c, 17, 19.5f, 1, 4, 3, 3, blade);
-        c.Set(10, 11, Colors.White);
-        c.Set(13, 8, Colors.White);
+
+        // The blade leaves the grip one way, swells into a heavy belly and hooks the other.
+        Beam(c, 6, 10, -1, 1, -5, -1, blade);
+        Beam(c, 10, 13.5f, -5, -1, -4, 5, blade);
+        Beam(c, 13.5f, 18.5f, -4, 5, 7, 8, blade);
+        c.Set(11, 8, Colors.White);
+        c.Set(14, 7, Colors.White);
     }
 
     private static void PistolCrossbow(PixelCanvas c)

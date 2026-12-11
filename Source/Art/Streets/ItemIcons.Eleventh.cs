@@ -210,12 +210,16 @@ public static partial class ItemIcons
     private static void RibbonIcon(PixelCanvas c)
     {
         StreetRamp red = StreetRamp.Hex(0xc8283a);
-        c.Rect(4, 5, 16, 16, red.Dark);
-        c.Rect(6, 7, 12, 12, StreetPalette.Hex(0x1a1c22).Mixed(red.Dark, 0.6f));
-        c.Rect(10, 8, 4, 10, StreetPalette.Hex(0x3a2a1a));
-        c.Polygon([new(15, 18), new(23, 21), new(21, 23), new(14, 20)], red.Mid);
-        c.Line(5, 6, 18, 6, red.Light, 1);
-        c.Line(5, 20, 19, 20, red.Mid, 1);
+        StreetRamp wood = StreetRamp.Hex(0xb8905a);
+        StreetPaint.Slab(c, 4, 3, 14, 3, wood);
+        StreetPaint.Cyl(c, 6, 6, 10, 11, red);
+        StreetPaint.Slab(c, 4, 17, 14, 3, wood);
+        c.Line(6, 9, 15, 9, red.Light, 1);
+        c.Line(6, 13, 15, 13, red.Dark, 1);
+
+        // The loose end, notched.
+        c.Polygon([new(15, 13), new(21, 18), new(22, 22), new(20, 20), new(18, 22), new(14, 16)], red.Mid);
+        c.Line(15, 14, 20, 19, red.Light, 1);
     }
 
     private static void PocketWatchIcon(PixelCanvas c)

@@ -387,8 +387,7 @@ public static partial class ForageArt
         StreetRamp wire = StreetPalette.Steel;
         c.Rect(3, 4, 2, 12, StreetPalette.Wood.Mid);
         c.Rect(3, 4, 1, 12, StreetPalette.Wood.Light);
-        c.Ellipse(8, 7, 14, 9, wire.Dark);
-        c.Ellipse(9, 8, 12, 7, new Color(0, 0, 0, 0));
+        c.Ring(8, 7, 14, 9, 1, 1, wire.Mid);
         c.Line(4, 6, 9, 9, wire.Mid);
         c.Set(14, 7, wire.Glint);
         c.Set(19, 11, wire.Glint);

@@ -125,8 +125,7 @@ internal static class StreetBikes
                 c.Line(27, gy - 8, 31, gy - 8, StreetPalette.Iron.Mid, 2);
                 break;
             default:
-                c.Ellipse(23, gy - 5, 10, 4, StreetPalette.Rubber.Mid);
-                c.Ellipse(25, gy - 4, 6, 2, new Color(0, 0, 0, 0));
+                c.Ring(23, gy - 5, 10, 4, 2, 1, StreetPalette.Rubber.Mid);
                 c.Line(22, gy - 4, 26, gy - 9, StreetPalette.Steel.Mid, 1);
                 break;
         }

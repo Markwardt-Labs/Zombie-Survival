@@ -23,7 +23,7 @@ internal static class StreetFurniture
             c.Rect(22 + random.RandiRange(0, 10), y + 1, random.RandiRange(2, 6), 1, bare.Light);
         }
 
-        c.Rect(18, 3, 4, 4, new Color(0, 0, 0, 0));
+        c.Erase(18, 3, 4, 4);
         c.Put(17, 3, paint.Dark);
         c.Put(22, 4, paint.Deep);
         c.Put(17, 4, paint.Deep);
@@ -276,8 +276,8 @@ internal static class StreetFurniture
 
         StreetPaint.Blotch(c, 50, 15, 6, 1, StreetPalette.Rust.Mid, random, 0.9f);
         StreetPaint.Blotch(c, 12, 16, 3, 1, StreetPalette.Rust.Dark, random, 0.9f);
-        c.Set(66, 13, new Color(0, 0, 0, 0));
-        c.Set(67, 13, new Color(0, 0, 0, 0));
+        c.Put(66, 13, new Color(0, 0, 0, 0));
+        c.Put(67, 13, new Color(0, 0, 0, 0));
 
         // Left glass panel with a scrawl.
         StreetPaint.Pane(c, [new(8, 19), new(24, 19), new(24, gy - 7), new(8, gy - 7)], random, true);

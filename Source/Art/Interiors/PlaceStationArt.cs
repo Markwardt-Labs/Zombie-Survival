@@ -130,7 +130,7 @@ public static partial class PlaceStationArt
                 c.Ellipse(5, 11, 5, 4, steel);
                 c.Line(13, 18, 19, 8, steel, 2);
                 c.Rect(17, 5, 4, 4, steel);
-                c.Rect(19, 4, 1, 3, Colors.Transparent);
+                c.Erase(19, 4, 1, 3);
                 break;
             case SpecialService.Chaplain:
                 c.Rect(3, 10, 3, 9, paper);
@@ -371,7 +371,7 @@ public static partial class PlaceStationArt
                 c.Polygon([new(1, 9), new(18, 9), new(14, 13), new(13, 16), new(17, 19), new(5, 19), new(8, 16), new(7, 13)], darkSteel);
                 c.Rect(3, 9, 14, 1, steel);
                 c.Ellipse(8, 1, 8, 8, brass.Darkened(0.2f));
-                c.Rect(10, 4, 4, 5, Colors.Transparent);
+                c.Erase(10, 4, 4, 5);
                 break;
             case SpecialService.Greengrocer:
                 c.Rect(9, 9, 2, 10, brass);

@@ -724,7 +724,7 @@ internal static partial class BackdropFences
                 c.Rect(18, 23, 2, 12, BackdropPalette.RedLight);
                 c.Rect(13, 28, 12, 2, BackdropPalette.RedLight);
                 c.Ellipse(16, 26, 6, 6, BackdropPalette.Ink);
-                c.Ellipse(17, 27, 4, 4, new Color(0f, 0f, 0f, 0f));
+                c.EraseEllipse(17, 27, 4, 4);
                 break;
             case 2:
                 for (int y = 24; y < 40; y++)

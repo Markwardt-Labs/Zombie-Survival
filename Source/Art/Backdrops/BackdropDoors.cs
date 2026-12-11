@@ -268,8 +268,8 @@ internal static class BackdropDoors
             }
         }
 
-        c.Set(x, y, new Color(0, 0, 0, 0));
-        c.Set(x + w - 1, y, new Color(0, 0, 0, 0));
+        c.Put(x, y, new Color(0, 0, 0, 0));
+        c.Put(x + w - 1, y, new Color(0, 0, 0, 0));
         // Worn patch in the middle.
         c.Rect(x + 5, y + 2, 4, 1, mat.Shadowed(0.35f));
     }

@@ -36,7 +36,7 @@ public static class ZombiePowers
         new() { Power = ZombiePower.KeenEyes, Name = "Keen Eyes", Description = "Zombies must be 25 percent closer to notice you.", Seconds = 100f, Cost = new() { ["electronics"] = 3, ["battery"] = 2, ["bottle"] = 1 } },
         new() { Power = ZombiePower.QuickHands, Name = "Quick Hands", Description = "Searching takes 30 percent less time.", Seconds = 90f, Cost = new() { ["tape"] = 3, ["wire"] = 4, ["springs"] = 2 } },
         new() { Power = ZombiePower.IronStomach, Name = "Iron Stomach", Description = "Food and medicine heal 20 percent more.", Seconds = 110f, Cost = new() { ["soup"] = 3, ["tea"] = 3, ["antiseptic"] = 2, ["chemicals"] = 1 } },
-        new() { Power = ZombiePower.PredatorInstinct, Name = "Predator Instinct", Description = "Melee reach up by 8.", Seconds = 150f, Cost = new() { ["medkit"] = 2, ["adrenaline"] = 1, ["chemicals"] = 2 } },
+        new() { Power = ZombiePower.PredatorInstinct, Name = "Predator Instinct", Description = $"Melee reach up by {InventoryModel.Meters(ReachBonus)}.", Seconds = 150f, Cost = new() { ["medkit"] = 2, ["adrenaline"] = 1, ["chemicals"] = 2 } },
     ];
 
     /// <summary>Returns the definition of a power.</summary>

@@ -36,19 +36,19 @@ internal static partial class DialogueModules
         AddLoreNode(b, "lore.eggs", "Eggs eaten raw can turn the stomach, and cooked they are a proper meal. A hen house at the base gives a few with every harvest. Eat them first: they spoil faster than most things in the stash.", [
             (Req.Has("eggs"), "Fry those soon. A fever from a raw egg is a bad way to lose a day."),
             (Req.Trade(SurvivorTrade.Farmer), "A hen does not ask for much. A fence and a little grain, and she repays you daily.")]);
-        AddLoreNode(b, "lore.potatoes", "Potatoes keep better than anything else in the stash. Baked, mashed or in a soup, they feed more people than a tin of beans. Raw they are hard on the stomach, but they are rarely worse.", [
+        AddLoreNode(b, "lore.potatoes", "Potatoes keep better than any other raw food in the stash. Baked, mashed or in a soup, they feed more people than a tin of beans. Raw they are hard on the stomach, but they are rarely worse.", [
             (Req.Has("potatoes"), "Bake them in the embers if you have no stove. A skillet does a better job."),
             (Req.Trade(SurvivorTrade.Cook), "Give me a sack of potatoes and a dull knife, and I can feed the base for a week.")]);
         AddLoreNode(b, "lore.flour", "Flour finds its way into pancakes and little else without a kitchen. A bake oven at the base grinds a little with every harvest. Keep it dry and it keeps for ever.", [
             (Req.Has("flour"), "Do not put that in the damp. I have seen a whole sack turn to paste."),
             (Req.Trade(SurvivorTrade.Cook), "A pinch of flour thickens any soup. Even a bad one.")]);
-        AddLoreNode(b, "lore.bacon", "Raw bacon is a gamble for the stomach, and it spoils faster than eggs. Fry it hot, with a skillet or on a camp stove, and it heals well and warms you for an hour.", [
+        AddLoreNode(b, "lore.bacon", "Raw bacon is a gamble for the stomach, and it spoils faster than eggs. Fry it hot, at the kitchen or on a camp stove, and it heals well and warms you going down.", [
             (Req.Has("rawbacon"), "Cook that tonight. Do not trust a cold box that is not running."),
             (Req.Trade(SurvivorTrade.Cook), "Bacon makes the whole base cheerful. I have never found why.")]);
         AddLoreNode(b, "lore.spoilage", "Some food turns in the stash. Eggs, raw bacon and cooked dishes first, potatoes slowly. A cold box, a root cellar and a salt box slow it, and so does a careful hand at the base. Eat what spoils first and keep what keeps.", [
             (Req.Trade(SurvivorTrade.Cook), "Use the oldest first. My grandmother taught me that, and she never lost a pot."),
             (Req.Night, "Count what is in the larder before you sleep. It is cheaper than counting it at dawn.")]);
-        AddLoreNode(b, "lore.coldkeeping", "A generator runs a cold box. So does a cold larder, with no power at all, and an engineer at the base can rig one. Cold halves what spoils, and a cellar helps further.", [
+        AddLoreNode(b, "lore.coldkeeping", "A generator runs a cold box. So does a cold larder, with no power at all, and an engineer at the base can rig one. Cold more than halves what spoils, and a cellar helps further.", [
             (Req.Trade(SurvivorTrade.Mechanic), "A box, a vent and wet sacking. A cold larder is plumbing, not magic."),
             (Req.BaseSet, "If the power goes out in the summer, eat the eggs first.")]);
         AddLoreNode(b, "lore.dishes", "A dish cooked at the kitchen heals more than the raw things that went into it, and a hearth room keeps it warm for half as long again. Some of them cure small ills too. Cook for the road before a long walk.", [
@@ -63,7 +63,7 @@ internal static partial class DialogueModules
         AddLoreNode(b, "lore.swarms", "Swarmers come in packs of three or four, small and fast. Never fight them in the open. Back into a doorway and let them come one at a time, and a pole or a hook helps there.", [
             (Req.Skill(SkillKind.Melee, 5), "A sweep catches two at once. Wait for them to bunch."),
             (Req.Trade(SurvivorTrade.Soldier), "We held a doorway against forty of them once. A doorway is worth a platoon.")]);
-        AddLoreNode(b, "lore.gas", "A miasma is slow and soft, and when it falls it leaves a cloud that burns the lungs. Kill it from a distance, or step away and let the cloud settle. A bandana helps a little, a balaclava a little more.", [
+        AddLoreNode(b, "lore.gas", "A miasma is slow and soft, and when it falls it leaves a cloud that burns the lungs. Kill it from a distance, or step away and let the cloud settle. A bandana or a balaclava over your face helps a little, a gas mask far more.", [
             (Req.Skill(SkillKind.Medicine, 8), "You know how to breathe through gas. It still hurts, only less."),
             (Req.Trade(SurvivorTrade.Nurse), "Wet cloth over the face and walk away. Do not be brave about it.")]);
         AddLoreNode(b, "lore.heavydead", "A juggernaut is slow and nearly unstoppable. Plate and a heavy hammer work, and so does a trap and a long stairwell. It breaks doors faster than anything but a brute. Do not let it near the base gate.", [
@@ -75,7 +75,7 @@ internal static partial class DialogueModules
         AddLoreNode(b, "lore.feasts", "Now and then, if the pantry is full of dishes, the base sits down to a feast and everyone goes to bed lighter. A feast table doubles the chance, and a good cook makes it taste like more than it is.", [
             (Req.Trade(SurvivorTrade.Cook), "I save a little each week for it. People forget what hunger is, and then they are cheerful."),
             (Req.BaseSet, "A feast costs nothing but a little patience. It is worth every bean.")]);
-        AddLoreNode(b, "lore.neighbours", "People who live together pick favorites. Some are fast friends, some cannot share a room. Friends chat and work well together, rivals sometimes have words. A bunk curtain helps, and a calm hand helps more. A wedding is worth a feast.", [
+        AddLoreNode(b, "lore.neighbours", "People who live together pick favorites. Some are fast friends, some cannot share a room. Friends chat and keep each other company, rivals sometimes have words. A bunk curtain helps, and a calm hand helps more. A wedding is worth a feast.", [
             (Req.Trade(SurvivorTrade.Scout), "I judge a base by who sits with whom at supper."),
             (Req.Night, "You hear more at night. Mostly sighs, now and then a laugh.")]);
     }

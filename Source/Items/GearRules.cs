@@ -44,11 +44,14 @@ public static class GearRules
     /// <summary>The share of gas and poison a cloth over the face keeps out.</summary>
     public static readonly float ClothGas = 0.2f;
 
-    /// <summary>Returns the share of gas, fire and poison damage the worn pieces stop: half with a mask or suit, and against gas alone a fifth with a bandana or balaclava.</summary>
-    public static float GasProtection(IEnumerable<string?> worn, bool gas = false)
+    /// <summary>The share of fire a fire coat keeps out.</summary>
+    public static readonly float CoatFire = 0.5f;
+
+    /// <summary>Returns the share of gas, fire and poison damage the worn pieces stop: half with a mask or suit, against fire alone half with a fire coat, and against gas alone a fifth with a bandana or balaclava.</summary>
+    public static float GasProtection(IEnumerable<string?> worn, bool gas = false, bool fire = false)
     {
         List<string?> pieces = worn.ToList();
-        return pieces.Any(id => id is "gasmask" or "hazmat") ? 0.5f : gas && pieces.Any(id => id is "bandana" or "balaclava") ? ClothGas : 0f;
+        return pieces.Any(id => id is "gasmask" or "hazmat") ? 0.5f : fire && pieces.Contains("firecoat") ? CoatFire : gas && pieces.Any(id => id is "bandana" or "balaclava") ? ClothGas : 0f;
     }
 
     private static readonly string[] herbBrews = ["willowtea", "chamomile", "ginsengtea", "feverbrew", "poppytea", "nettletea", "elderberrycordial"];

@@ -51,7 +51,7 @@ public static class AchievementCatalog
         new() { Id = "archivist", Name = "Archivist", Description = "Read 60 different notes.", Stat = PlayStat.Notes, Target = 60 },
         new() { Id = "historian", Name = "Historian", Description = "Read 90 different notes.", Stat = PlayStat.Notes, Target = 90 },
         new() { Id = "well_rounded", Name = "Well Rounded", Description = "Reach 40 skill levels in all.", Stat = PlayStat.SkillTotal, Target = 40 },
-        new() { Id = "polymath", Name = "Polymath", Description = "Reach level 10 in every skill.", Stat = PlayStat.SkillTotal, Target = 50 },
+        new() { Id = "polymath", Name = "Polymath", Description = "Reach level 10 in every skill.", Stat = PlayStat.SkillTotal, Target = Enum.GetValues<SkillKind>().Length * SkillRules.MaxLevel },
         new() { Id = "angler", Name = "Angler", Description = "Catch 50 fish.", Stat = PlayStat.FishCaught, Target = 50 },
         new() { Id = "homesteader", Name = "Homesteader", Description = "Gather from plants, wrecks, rain barrels and snares 100 times.", Stat = PlayStat.Gathered, Target = 100 },
         new() { Id = "learning_the_hard_way", Name = "Learning the Hard Way", Description = "Die five times.", Stat = PlayStat.Deaths, Target = 5 },

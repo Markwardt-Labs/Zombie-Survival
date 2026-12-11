@@ -45,7 +45,7 @@ internal static partial class DialogueModules
         AddLoreNode(b, "lore.coats", "A wool coat gives back part of the breath a cold snap takes, and a hot cup adds to it. In a heat wave it does the opposite. Check the sky before you pick your coat.", [
             (Req.Has("woolcoat"), "That is a good coat. Wear it for the cold and take it off for the work, or you will sweat through the lining."),
             (Req.Night, "Nights are colder than the days make you think. A coat in the bag is better than a coat at home.")]);
-        AddLoreNode(b, "lore.oilskins", "Rain slows your breath unless you wear an oilskin or keep a poncho in the bag. An hour wet in a thunderstorm costs more than it looks. Hail is worse, and a hood helps with that too.", [
+        AddLoreNode(b, "lore.oilskins", "Rain slows your breath unless you wear an oilskin or keep a poncho in the bag. An hour wet in a thunderstorm costs more than it looks. Hail is worse still.", [
             (Req.Has("oilskin"), "An oilskin lasts a lifetime if you wipe it down. It stinks a little, and that is the sign it is working."),
             (Req.Night, "Rain at night is the best cover there is, and the worst for your feet.")]);
         AddLoreNode(b, "lore.heat", "A straw hat takes the edge off a heat wave and a canteen does the rest. Plate and brigandines are ovens in summer, so leave the metal at the base when you walk far.", [

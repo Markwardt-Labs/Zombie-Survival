@@ -218,17 +218,21 @@ public static partial class ItemIcons
     private static void LeatherHoodIcon(PixelCanvas c)
     {
         StreetRamp hide = StreetRamp.Hex(0x8a5a30);
-        c.Polygon([new(12, 1), new(19, 9), new(21, 21), new(3, 21), new(5, 9)], hide.Mid);
-        c.Ellipse(8, 9, 8, 10, StreetPalette.Hex(0x1c1410));
-        c.Line(12, 1, 5, 9, hide.Light, 1);
-        c.Line(12, 1, 19, 9, hide.Dark, 1);
-        c.Line(4, 20, 20, 20, hide.Deep, 1);
-        for (int y = 5; y < 20; y += 3)
-        {
-            c.Set(5 + (y / 6), y, hide.Glint);
-        }
+        StreetRamp cord = StreetRamp.Hex(0xd8c498);
 
-        c.Rect(10, 20, 4, 2, StreetPalette.Hex(0xc8a040));
+        // A round crown, cheek flaps and a lace under the chin.
+        c.Ellipse(3, 2, 18, 16, hide.Mid);
+        c.Polygon([new(3, 10), new(9, 10), new(11, 20), new(7, 21), new(4, 17)], hide.Mid);
+        c.Polygon([new(21, 10), new(15, 10), new(13, 20), new(17, 21), new(20, 17)], hide.Dark);
+        c.Ellipse(7, 7, 10, 11, StreetPalette.Hex(0x1c1410));
+        c.Erase(10, 15, 4, 5);
+        c.Line(7, 4, 12, 2, hide.Light, 1);
+        c.Line(12, 2, 12, 6, hide.Deep, 1);
+        c.Line(10, 18, 14, 21, cord.Mid, 1);
+        c.Line(14, 18, 10, 21, cord.Light, 1);
+        c.Set(5, 8, hide.Glint);
+        c.Set(5, 11, hide.Glint);
+        c.Set(18, 9, cord.Mid);
     }
 
     private static void SalletIcon(PixelCanvas c)

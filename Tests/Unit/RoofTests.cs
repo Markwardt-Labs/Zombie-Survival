@@ -282,7 +282,7 @@ public class RoofTests(Node testScene) : TestClass(testScene)
         }
 
         dressed.ShouldBeGreaterThan(10);
-        RoofArt.Surface(0).Width.ShouldBe(48);
+        RoofArt.Surface(0).Width.ShouldBe(RoofArt.SurfaceSize);
         RoofArt.Hut(1).Height.ShouldBe(RoofArt.HutSize.Y);
         RoofArt.Ladder(52, true).Height.ShouldBe(52);
     }

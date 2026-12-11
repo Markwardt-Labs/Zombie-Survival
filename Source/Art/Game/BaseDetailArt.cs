@@ -169,7 +169,7 @@ public static class BaseDetailArt
                 c = new PixelCanvas(12, 16);
                 c.Rect(5, 4, 2, 10, iron);
                 c.Rect(3, 1, 6, 4, iron);
-                c.Rect(5, 1, 2, 2, new Color(0f, 0f, 0f, 0f));
+                c.Erase(5, 1, 2, 2);
                 c.Rect(3, 4, 6, 1, ironDark);
                 break;
             case CrewTool.Ladle:

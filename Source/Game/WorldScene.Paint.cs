@@ -29,6 +29,17 @@ public sealed partial class WorldScene
         float life = seconds;
         switch (kind)
         {
+            case WorldSceneKind.AmbushDust when age < AmbushFireSeconds && fireLight != null:
+                fireLight.Energy = 1f + (0.15f * MathF.Sin(age * 11f)) + (0.1f * MathF.Sin(age * 29f));
+                break;
+            case WorldSceneKind.AmbushDust when prop != null && age >= AmbushFireSeconds:
+                prop.Texture = WorldMarkArt.Texture(WorldMarkArt.Lantern(false));
+                if (fireLight != null)
+                {
+                    fireLight.Visible = false;
+                }
+
+                break;
             case WorldSceneKind.ChurchBell or WorldSceneKind.SchoolBell or WorldSceneKind.BuoySwing or WorldSceneKind.CanSway when pivot != null:
                 float pace = kind == WorldSceneKind.ChurchBell ? 6f : kind == WorldSceneKind.CanSway ? 9f : 8f;
                 pivot.Rotation = WorldSceneRules.Swing(age, kind == WorldSceneKind.ChurchBell ? 4.5f : life, kind == WorldSceneKind.CanSway ? 0.5f : 0.6f, pace);
@@ -257,12 +268,7 @@ public sealed partial class WorldScene
 
                 break;
             case WorldSceneKind.AmbushDust:
-                for (int i = 0; i < 4; i++)
-                {
-                    float phase = ((age * 0.5f) + (i * 0.25f)) % 1f;
-                    Puff(layer, new Vector2((i - 1.5f) * 12f, -4f - (phase * 10f)), 4f + (phase * 7f), grey, 0.5f * (1f - phase));
-                }
-
+                PaintAmbush(layer);
                 break;
             case WorldSceneKind.TowerSway:
                 float shake = Math.Clamp(age / 5f, 0f, 1f);
@@ -381,13 +387,63 @@ public sealed partial class WorldScene
                 layer.DrawRect(new Rect2(1, -9, 2, 2), new Color(1f, 0.9f, 0.4f, 0.7f * blink));
                 break;
             case WorldSceneKind.AmbushDust:
-                if (age < RoutePlan.WarningSeconds + 20f)
+                if (age < AmbushFireSeconds)
                 {
-                    float flame = 0.65f + (0.35f * MathF.Sin(age * 8f));
-                    Halo(layer, new Vector2(8f, -3f), 12f, new Color(1f, 0.55f, 0.2f), 0.45f * flame);
+                    float flame = 0.8f + (0.2f * MathF.Sin(age * 8f));
+                    Halo(layer, new Vector2(14f, -5f), 30f, new Color(1f, 0.55f, 0.2f), 0.5f * flame);
+                    // The glow layer adds light, so the tongues are laid over again faintly to burn bright at night without washing out by day.
+                    PaintFlames(layer, 0.4f);
                 }
 
                 break;
+        }
+    }
+
+    // The spilled oil burns for as long as the warning stands and a while after; then only the dust is left.
+    private static readonly float AmbushFireSeconds = RoutePlan.WarningSeconds + 20f;
+
+    private static readonly Color kickedDust = new(0.76f, 0.64f, 0.44f);
+
+    private static readonly Color oilSmoke = new(0.1f, 0.09f, 0.1f);
+
+    // Read from across the street: tan dust boiling up where boots shuffle behind cover, and a thread of black smoke standing over the burning oil, both taller than the parked cars.
+    private void PaintAmbush(DrawLayer layer)
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            float phase = ((age * 0.45f) + (i * 0.37f)) % 1f;
+            float x = (i % 2 == 0 ? -1f : 1f) * (10f + (i * 3.5f)) + (MathF.Sin((age * 1.3f) + i) * 3f);
+            Puff(layer, new Vector2(x, -3f - (phase * (22f + (i % 3 * 10f)))), 4f + (phase * 8f), kickedDust, 0.85f * (1f - phase));
+        }
+
+        if (age >= AmbushFireSeconds)
+        {
+            return;
+        }
+
+        for (int i = 0; i < 12; i++)
+        {
+            float phase = ((age * 0.28f) + (i / 12f)) % 1f;
+            Puff(layer, new Vector2(15f + (phase * phase * 16f) + (MathF.Sin((phase * 7f) + age) * 2f), -10f - (phase * 82f)), 3f + (phase * 7f), oilSmoke, 1f - (phase * phase * 0.9f));
+        }
+
+        PaintFlames(layer, 1f);
+    }
+
+    // Five tongues of uneven height, each wide at the foot and narrowing to a flickering tip.
+    private void PaintFlames(DrawLayer layer, float alpha)
+    {
+        Color outer = WithAlpha(new Color(0.93f, 0.34f, 0.06f), alpha);
+        Color inner = WithAlpha(new Color(1f, 0.82f, 0.32f), alpha);
+        for (int i = 0; i < 5; i++)
+        {
+            float height = 5f + (i % 2 * 4f) + MathF.Round(MathF.Sin((age * (11f + i)) + (i * 2f)) * 2f);
+            float x = 8f + (i * 3f);
+            float lean = MathF.Round(MathF.Sin((age * 7f) + i));
+            layer.DrawRect(new Rect2(x - 1f, -3f, 5f, 3f), outer);
+            layer.DrawRect(new Rect2(x, -MathF.Round(height * 0.7f), 3f, MathF.Round(height * 0.7f)), outer);
+            layer.DrawRect(new Rect2(x + 1f + lean, -height, 1f, MathF.Round(height * 0.4f)), outer);
+            layer.DrawRect(new Rect2(x + 1f, -MathF.Round(height * 0.45f), 1f, MathF.Round(height * 0.45f)), inner);
         }
     }
 

@@ -133,6 +133,14 @@ internal static partial class FigureWeaponArt
                     break;
                 }
 
+            case FigureWeapon.Crossbow when look?.Shape is "bow" or "compoundbow":
+                DrawBow(b, f, look, look.Shape == "compoundbow");
+                break;
+
+            case FigureWeapon.Crossbow when look?.Shape == "slingshot":
+                DrawSling(b, f);
+                break;
+
             case FigureWeapon.Crossbow:
                 {
                     Color stock = Handle(walnut);
@@ -167,6 +175,12 @@ internal static partial class FigureWeaponArt
         Vector2 P(float s, float p = 0f) => f.P(s, p);
         WeaponParts parts = look.Parts;
         float tip = Extent(weapon, null).Tip;
+        if (look.Shape is "bow" or "compoundbow" or "slingshot")
+        {
+            DecorateBow(b, f, parts);
+            return;
+        }
+
         if ((parts & WeaponParts.Scope) != 0 && weapon is FigureWeapon.Pistol or FigureWeapon.Shotgun or FigureWeapon.Crossbow)
         {
             float high = weapon == FigureWeapon.Crossbow ? -2.6f : -3.8f;

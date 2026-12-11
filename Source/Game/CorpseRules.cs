@@ -74,6 +74,32 @@ public static class CorpseRules
     /// <summary>The seconds of life a body needs left to be worth keeping.</summary>
     public static readonly float KeptMargin = 10f;
 
+    /// <summary>The bodies left lying in the world before those nobody is looking at are cleared, oldest first.</summary>
+    public static readonly int LyingCorpses = 100;
+
+    /// <summary>The most bodies left lying at all, past which the oldest go even in view.</summary>
+    public static readonly int MostCorpses = 160;
+
+    /// <summary>The seconds a body lies before it may be cleared, so that it has fallen and bled first.</summary>
+    public static readonly float SettleSeconds = 8f;
+
+    /// <summary>Returns which of the bodies to clear, as places in the list. Down to <see cref="LyingCorpses"/> only bodies out of every player's view go; those in view go only while more than <see cref="MostCorpses"/> would be left. The oldest go first.</summary>
+    public static List<int> Surplus(IReadOnlyList<(float Age, bool InView)> bodies)
+    {
+        int excess = bodies.Count - LyingCorpses;
+        if (excess <= 0)
+        {
+            return [];
+        }
+
+        IEnumerable<int> Oldest(bool inView)
+            => Enumerable.Range(0, bodies.Count).Where(i => bodies[i].InView == inView && bodies[i].Age >= SettleSeconds).OrderByDescending(i => bodies[i].Age);
+
+        List<int> gone = [.. Oldest(false).Take(excess)];
+        gone.AddRange(Oldest(true).Take(Math.Max(0, bodies.Count - gone.Count - MostCorpses)));
+        return gone;
+    }
+
     /// <summary>Returns the bodies a save keeps: those near a player first, then the freshest, at most <see cref="KeptCorpses"/>.</summary>
     public static List<CorpseSave> Keep(IEnumerable<(CorpseSave Corpse, bool Near)> bodies)
         => [.. bodies.Where(b => b.Corpse.Age < ZombieActor.CorpseLifetime - KeptMargin).OrderByDescending(b => b.Near).ThenBy(b => b.Corpse.Age).Take(KeptCorpses).Select(b => b.Corpse)];

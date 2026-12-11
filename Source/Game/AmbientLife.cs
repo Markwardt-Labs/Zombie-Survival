@@ -41,7 +41,7 @@ public sealed partial class AmbientLife : Node2D
 
     private IReadOnlyList<BatRoost>? roosts;
 
-    private int roostShotSeen;
+    private int noiseSeen;
 
     private readonly Dictionary<PlayerActor, Vector2> lastPositions = [];
 
@@ -86,7 +86,7 @@ public sealed partial class AmbientLife : Node2D
         this.world = world;
         this.view = view;
         this.zone = zone;
-        roostShotSeen = world.ShotStamp;
+        noiseSeen = world.LoudSoundStamp;
         TextureFilter = TextureFilterEnum.Nearest;
         AddChild(high);
         AddChild(floor);
@@ -119,7 +119,7 @@ public sealed partial class AmbientLife : Node2D
     public void Arrive()
     {
         arriving = true;
-        roostShotSeen = world.ShotStamp;
+        noiseSeen = world.LoudSoundStamp;
     }
 
     public override void _Process(double delta)
@@ -169,11 +169,13 @@ public sealed partial class AmbientLife : Node2D
         Color ambient = world.Lighting.Ambient;
         Color counter = new(1f / Math.Max(0.05f, ambient.R), 1f / Math.Max(0.05f, ambient.G), 1f / Math.Max(0.05f, ambient.B));
         lampCounter = counter;
-        UpdateCrows(dt, cycle.Hour);
-        UpdateRats(dt);
-        UpdateCritters(dt, cycle.Hour);
+        IReadOnlyList<LoudSound> bangs = world.LoudSoundsSince(noiseSeen);
+        noiseSeen = world.LoudSoundStamp;
+        UpdateCrows(dt, cycle.Hour, bangs);
+        UpdateRats(dt, bangs);
+        UpdateCritters(dt, cycle.Hour, bangs);
         UpdateBats(dt, cycle.Hour, counter);
-        UpdateRoosts(dt, cycle.Hour, counter);
+        UpdateRoosts(dt, cycle.Hour, counter, bangs);
         UpdateGlows(counter, power);
         UpdateLoops(counter, night, dt);
         if (wetness > 0.005f || rain > 0.005f)
@@ -392,23 +394,33 @@ public sealed partial class AmbientLife : Node2D
         }
     }
 
-    private void UpdateCrows(float dt, float hour)
+    private void UpdateCrows(float dt, float hour, IReadOnlyList<LoudSound> bangs)
     {
         bool sheltering = CritterRules.Sheltering(CritterKind.Crow, world.ActiveEvent);
         bool crowsOut = AmbientPlan.CrowsOut(hour);
         List<(Vector2 Position, float Speed)> people = [.. People(), .. Dead()];
         foreach (AmbientCrow crow in crows.Values)
         {
+            foreach (LoudSound bang in bangs)
+            {
+                crow.Hear(bang);
+            }
+
             crow.Step(dt, crowsOut, people, sheltering);
         }
     }
 
-    private void UpdateRats(float dt)
+    private void UpdateRats(float dt, IReadOnlyList<LoudSound> bangs)
     {
         List<(Vector2 Position, float Speed)> people = [.. People(), .. Dead()];
         bool sheltering = CritterRules.Sheltering(CritterKind.Rat, world.ActiveEvent);
         foreach (AmbientRat rat in rats.Values)
         {
+            foreach (LoudSound bang in bangs)
+            {
+                rat.Hear(bang);
+            }
+
             rat.Step(dt, people, sheltering);
             if (rat.TakeDive())
             {
@@ -417,11 +429,9 @@ public sealed partial class AmbientLife : Node2D
         }
     }
 
-    // The bats of the tunnel ledges hear everybody under them, the dead too, and every shot.
-    private void UpdateRoosts(float dt, float hour, Color counter)
+    // The bats of the tunnel ledges hear everybody under them, the dead too, and every bang.
+    private void UpdateRoosts(float dt, float hour, Color counter, IReadOnlyList<LoudSound> bangs)
     {
-        Vector2? shot = world.ShotStamp != roostShotSeen ? world.LastShotAt : null;
-        roostShotSeen = world.ShotStamp;
         if (colonies.Count == 0)
         {
             return;
@@ -432,7 +442,8 @@ public sealed partial class AmbientLife : Node2D
         foreach (BatColony colony in colonies.Values)
         {
             colony.Shade(counter);
-            colony.Step(dt, hour, senses, shot);
+            LoudSound? bang = bangs.Where(b => b.Reaches(colony.Position.X)).Cast<LoudSound?>().FirstOrDefault();
+            colony.Step(dt, hour, senses, bang?.At, bang?.Reach);
             if (colony.TakeSound() is { } made)
             {
                 world.PlaySound(made.Name, new Vector2(colony.Position.X, zone.Floor.Position.Y), zone.Id, made.Volume);

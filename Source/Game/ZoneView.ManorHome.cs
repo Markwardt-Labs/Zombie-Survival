@@ -41,12 +41,64 @@ public sealed partial class ZoneView
         }
 
         manorHomeNodes.Clear();
+        List<ManorRoomSpace> rooms = yard ? [] : ManorHomeSpaces.Rooms(world.City, world.BaseSpots, world.BoardX, floor => world.CatchBoardSpot is { } hung && hung.Zone == floor.Id ? new Vector2(hung.X, hung.Bottom) : null);
         manorKeepsakes = yard
             ? ManorHomePlan.Yard(ManorYard(), state, world.Seed)
-            : [.. ManorHomePlan.Rooms(ManorHomeSpaces.Rooms(world.City, world.BaseSpots, world.BoardX, floor => world.CatchBoardSpot is { } hung && hung.Zone == floor.Id ? new Vector2(hung.X, hung.Bottom) : null), state, world.Seed).Where(k => k.Zone == Zone.Id)];
+            : [.. ManorHomePlan.Rooms(rooms, state, world.Seed).Where(k => k.Zone == Zone.Id)];
+        if (!yard)
+        {
+            AddManorWalls();
+        }
+
         foreach (ManorKeepsake keepsake in manorKeepsakes)
         {
             AddKeepsake(keepsake);
+        }
+    }
+
+    // Portraits, damage and repairs on the back wall. They are planned around what the house was built with, and whatever the base or the keepsakes hang there later takes the place of a piece without moving the others.
+    private void AddManorWalls()
+    {
+        List<Rect2> built = RoomFittings.Taken(Zone, WallDecorRules.Offsets(Zone), [], true);
+        built.AddRange(Zone.Doorways.Select(d => new Rect2(d.X - 22f, 0f, 44f, ZoneInfo.FloorTop)));
+        List<Rect2> later = [.. manorKeepsakes.Select(k => k.Area), .. world.BaseSpots.Where(s => s.Zone == Zone.Id).Select(ManorHomeSpaces.BaseRect)];
+        if (world.BoardX(Zone) is { } board)
+        {
+            later.Add(new Rect2(board - 34f, 0f, 68f, ZoneInfo.FloorTop));
+        }
+
+        if (world.ContactRadioX(Zone) is { } radio)
+        {
+            later.Add(new Rect2(radio - 26f, 0f, 52f, ZoneInfo.FloorTop));
+        }
+
+        if (world.CatchBoardSpot is { } hung && hung.Zone == Zone.Id)
+        {
+            later.Add(CatchWall.Rect(new Vector2(hung.X, hung.Bottom)));
+        }
+
+        foreach (RoomSection section in Zone.Sections.Where(s => s.Row == 0))
+        {
+            foreach (ManorWallPiece piece in ManorWallPlan.Plan(section.X0, section.X1, section.Seed, built))
+            {
+                if (later.Any(r => r.Intersects(piece.Area)))
+                {
+                    continue;
+                }
+
+                Node2D holder = new() { Position = new Vector2(piece.Area.Position.X, ZoneInfo.FloorTop - 2f) };
+                Texture2D texture = ManorWallArt.Get(piece);
+                float drop = piece.Area.Position.Y - holder.Position.Y;
+                if (piece.Kind is ManorWallKind.Portrait or ManorWallKind.Landscape or ManorWallKind.Sconce)
+                {
+                    holder.AddChild(new Sprite2D { Texture = texture, Centered = false, Position = new Vector2(2f, drop + 2f), Modulate = new Color(0f, 0f, 0f, 0.28f) });
+                }
+
+                holder.AddChild(new Sprite2D { Texture = texture, Centered = false, Position = new Vector2(0f, drop) });
+                Entities.AddChild(holder);
+                manorHomeNodes.Add(holder);
+                Bind(holder, piece.Area.GetCenter().X, ZoneInfo.FloorTop + 2);
+            }
         }
     }
 

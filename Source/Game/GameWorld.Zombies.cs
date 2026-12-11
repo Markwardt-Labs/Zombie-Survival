@@ -64,6 +64,7 @@ public partial class GameWorld
             }
         }
 
+        TickCorpseLimit(dt);
         TickThinOut(dt);
         TickPlaceGuard(dt);
         foreach (int peer in hurtCooldowns.Keys.ToList())

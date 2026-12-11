@@ -299,12 +299,6 @@ public partial class GameWorld
         return hits.Count;
     }
 
-    /// <summary>Gets a number that goes up with every shot fired in the zone of the local player, which the street birds watch to break cover.</summary>
-    public int ShotStamp { get; private set; }
-
-    /// <summary>Gets where the muzzle of the last shot in the zone of the local player was.</summary>
-    public Vector2 LastShotAt { get; private set; }
-
     private void BroadcastShot(int shooter, int zone, Vector2 from, Vector2 to, string weaponId)
     {
         SpawnShotLocal(shooter, zone, from, to, weaponId, false);
@@ -322,8 +316,6 @@ public partial class GameWorld
             return;
         }
 
-        ShotStamp++;
-        LastShotAt = from;
         bool shooterFx = immediate || shooter != Local.PeerId;
         if (shooterFx)
         {
@@ -337,7 +329,7 @@ public partial class GameWorld
             return;
         }
 
-        EntityParent(zone).AddChild(new ShotEffect(from, tracerEnd, facing, flash, flash, weaponId is "shotgun" or "sawedoff", weaponId is "crossbow" or "pistolcrossbow" or "bow" or "compoundbow" or "nailgun", from.Y + 31f));
+        EntityParent(zone).AddChild(new ShotEffect(from, tracerEnd, facing, flash, flash, weaponId is "shotgun" or "sawedoff", weaponId is "crossbow" or "pistolcrossbow" or "bow" or "compoundbow" or "slingshot" or "nailgun", from.Y + 31f));
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

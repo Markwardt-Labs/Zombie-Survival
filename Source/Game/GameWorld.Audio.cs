@@ -31,6 +31,8 @@ public partial class GameWorld
             return;
         }
 
+        // A bang too far to hear well still frightens what is near it.
+        NoteNoise(name, position);
         float distance = global ? 0f : Local.Position.DistanceTo(position);
         float level = Math.Clamp(1f - (distance / 520f), 0f, 1f);
         level *= level;
@@ -52,6 +54,30 @@ public partial class GameWorld
         player.VolumeDb = Mathf.LinearToDb(final * 0.9f);
         player.PitchScale = 0.92f + (spawnRandom.Float() * 0.18f);
         player.Play();
+    }
+
+    private readonly List<LoudSound> loudSounds = [];
+
+    /// <summary>Gets a number that goes up with every bang heard in the zone of the local player.</summary>
+    public int LoudSoundStamp { get; private set; }
+
+    /// <summary>Returns the bangs heard since a stamp, oldest first.</summary>
+    public IReadOnlyList<LoudSound> LoudSoundsSince(int stamp)
+        => stamp == LoudSoundStamp ? [] : [.. loudSounds.Where(s => s.Stamp > stamp)];
+
+    private void NoteNoise(string sound, Vector2 at)
+    {
+        float reach = LoudSounds.Reach(sound);
+        if (reach <= 0f)
+        {
+            return;
+        }
+
+        loudSounds.Add(new LoudSound(++LoudSoundStamp, at, reach));
+        if (loudSounds.Count > 8)
+        {
+            loudSounds.RemoveAt(0);
+        }
     }
 
     /// <summary>The sounds the first minutes of a game play, which are synthesized in the background while the city is built so playing them costs no frame.</summary>

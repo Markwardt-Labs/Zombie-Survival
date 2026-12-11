@@ -384,6 +384,13 @@ public class NinthRoundTests(Node testScene) : TestClass(testScene)
     }
 
     [Test]
+    public void PaintedStallLinesEndNorthOfTheCentreDashes()
+    {
+        // The dashes lie 78 px below the building line and the lines start at most 60 px below it.
+        GroundDetail.Mark(GroundMark.StallLines).Height.ShouldBeLessThanOrEqualTo(78 - 60);
+    }
+
+    [Test]
     public void TheTenNewGroundMarksAreDistinctPlannedByDistrictAndRepeatWithoutMovingTheOldOnes()
     {
         GroundMark[] added = [.. Enum.GetValues<GroundMark>().Where(m => m >= GroundMark.ChalkArrows && m <= GroundMark.StallLines)];

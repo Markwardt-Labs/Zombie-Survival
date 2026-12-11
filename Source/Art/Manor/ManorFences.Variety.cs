@@ -28,102 +28,207 @@ internal static partial class ManorFences
         return canvas;
     }
 
-    /// <summary>A piece of the fence running front to back down a side of the yard, 16 by 62: its foot covers <see cref="ManorFencePlan.SideStep"/> px of ground and the iron stands over it.</summary>
+    /// <summary>A piece of the fence running front to back down a side of the yard, 16 by 62: its foot covers <see cref="ManorFencePlan.SideStep"/> px of ground and carries a dwarf wall with heavy spear headed posts, or sandbags.</summary>
     public static PixelCanvas Side(int level, int variant, RandomNumberGenerator random)
     {
         int step = ManorFencePlan.SideStep;
-        int rise = level == 2 ? 24 : 34;
         PixelCanvas canvas = new(16, step + 34);
         int foot = canvas.Height - step;
 
-        // The stone kerb along the ground.
-        canvas.Rect(3, foot, 10, step, ManorPalette.StoneDark.Highlighted(0.1f));
-        canvas.Rect(3, foot, 1, step, ManorPalette.Stone.Highlighted(0.15f));
-        canvas.Rect(12, foot, 1, step, ManorPalette.StoneDeep);
-        for (int y = foot; y < canvas.Height; y += step / 2)
-        {
-            canvas.Rect(3, y, 10, 1, ManorPalette.StoneDeep);
-            canvas.Set(5 + random.RandiRange(0, 5), y + random.RandiRange(3, 10), ManorPalette.Stone);
-        }
-
         if (level == 2)
         {
-            // A wall of sandbags seen along its length, each course lapping the one behind.
-            for (int depth = 0; depth < step; depth += 7)
-            {
-                int y = foot - rise + depth;
-                int x = 2 + ((depth / 7) % 2);
-                Color bag = ManorPalette.Vary(ManorPalette.Hex(0xa89868), random, 0.1f);
-                canvas.Ellipse(x, y, 12, 11, ManorPalette.Outline);
-                canvas.Ellipse(x + 1, y + 1, 10, 9, bag.Shadowed(0.2f));
-                canvas.Ellipse(x + 1, y + 1, 10, 7, bag);
-                canvas.Rect(x + 3, y + 2, 5, 1, bag.Highlighted(0.25f));
-                canvas.Set(x + 6, y + 5, bag.Shadowed(0.35f));
-                canvas.Set(x + 7, y + 4, bag.Shadowed(0.25f));
-            }
-
-            // The face of the wall under the nearest bags, down to the kerb.
-            canvas.Rect(3, foot + step - rise + 4, 10, rise - 10, ManorPalette.WoodDark);
-            for (int x = 4; x < 12; x += 3)
-            {
-                canvas.Rect(x, foot + step - rise + 4, 2, rise - 10, ManorPalette.Wood);
-            }
+            SideBags(canvas, foot, random);
         }
         else
         {
-            // Bars from the far end of the piece to the near, so each nearer one stands over the one behind.
-            for (int depth = 0; depth < step; depth += 7)
-            {
-                int bottom = foot + depth + 4;
-                int top = bottom - rise;
-                canvas.Rect(7, top + 3, 2, rise - 3, ManorPalette.Iron);
-                canvas.Rect(7, top + 3, 1, rise - 3, ManorPalette.IronLight.Shadowed(0.1f));
-                canvas.Rect(7, top, 2, 3, ManorPalette.Hex(0x9a9ab0));
-                canvas.Rect(5, top + 3, 6, 2, ManorPalette.IronDark);
-                canvas.Set(5, top + 3, ManorPalette.IronLight);
-                canvas.Set(10, top + 3, ManorPalette.IronLight);
-                canvas.Rect(9, top + 5, 1, rise - 5, ManorPalette.Outline);
-            }
-
-            canvas.Rect(5, foot - 22, 1, step, ManorPalette.IronDark);
-            canvas.Rect(10, foot - 22, 1, step, ManorPalette.IronDark);
-            if (level == 1)
-            {
-                for (int depth = 0; depth < step; depth += 7)
-                {
-                    int y = foot - rise + depth;
-                    Color wire = ManorPalette.Hex(0xb0b0c4);
-                    canvas.Line(4, y + 2, 7, y - 2, wire);
-                    canvas.Line(8, y - 2, 11, y + 2, ManorPalette.IronLight);
-                    canvas.Line(11, y + 3, 8, y + 6, ManorPalette.IronDark);
-                    canvas.Set(3, y + 2, wire);
-                    canvas.Set(12, y + 2, wire);
-                }
-            }
+            SideWallAndRail(canvas, foot, level, variant == 5, random);
         }
 
+        // The shadow it throws into the grass.
+        canvas.Rect(15, foot, 1, step, new Color(0f, 0f, 0f, 0.28f));
+        DressSide(canvas, foot, level, variant, random);
+        return canvas;
+    }
+
+    // The coping seen from above, with its end face below, then the rail and its posts from the far one to the near.
+    private static void SideWallAndRail(PixelCanvas canvas, int foot, int level, bool snapped, RandomNumberGenerator random)
+    {
+        int step = ManorFencePlan.SideStep;
+        int top = foot - SideWallHeight;
+        Color coping = ManorPalette.Stone.Highlighted(0.12f);
+        canvas.Rect(2, top, 12, step, coping);
+        canvas.Rect(2, top, 2, step, coping.Highlighted(0.18f));
+        canvas.Rect(11, top, 3, step, ManorPalette.StoneDark.Highlighted(0.06f));
+        for (int y = top + 3; y < top + step; y += step / 2)
+        {
+            canvas.Rect(2, y + 8, 12, 1, ManorPalette.StoneDark);
+            canvas.Rect(2, y + 9, 9, 1, coping.Highlighted(0.2f));
+            canvas.Set(4 + random.RandiRange(0, 6), y + random.RandiRange(1, 6), ManorPalette.StoneDark.Highlighted(0.15f));
+        }
+
+        // The face of its near end, which the next piece covers.
+        canvas.Rect(2, top + step, 12, SideWallHeight, ManorPalette.StoneDark);
+        canvas.Rect(2, top + step + 3, 12, 1, ManorPalette.StoneDeep);
+        canvas.Rect(7, top + step + 4, 1, SideWallHeight - 4, ManorPalette.StoneDeep);
+        canvas.Rect(1, top, 1, step + SideWallHeight, ManorPalette.Outline);
+        canvas.Rect(14, top, 1, step + SideWallHeight, ManorPalette.Outline);
+
+        // The top rail running back, on the outer half of the wall so the pale stone beside it shows the whole way.
+        canvas.Rect(5, top - 11, 2, step, ManorPalette.Iron);
+        canvas.Rect(5, top - 11, 1, step, ManorPalette.IronLight);
+        canvas.Rect(7, top - 11, 1, step, ManorPalette.Outline);
+
+        for (int i = 0; i < 2; i++)
+        {
+            int depth = 4 + (i * (step / 2));
+            int bottom = top + depth + 2;
+            SidePost(canvas, bottom, snapped && i == 1);
+        }
+
+        if (level == 1)
+        {
+            Color wire = ManorPalette.Hex(0xc0c0d4);
+            for (int y = top - 16; y < top - 16 + step; y += 7)
+            {
+                canvas.Line(1, y + 3, 4, y, wire);
+                canvas.Line(4, y, 10, y + 4, ManorPalette.IronLight);
+                canvas.Line(10, y + 4, 7, y + 7, wire);
+                canvas.Set(1, y + 4, wire);
+                canvas.Set(11, y + 4, wire);
+            }
+        }
+    }
+
+    private static readonly int SideWallHeight = 8;
+
+    // A square iron post with a collar and a spear head, standing with its foot at a y; a snapped one is only a jagged stub.
+    private static void SidePost(PixelCanvas canvas, int bottom, bool snapped)
+    {
+        int height = snapped ? 5 : 13;
+        int top = bottom - height;
+        canvas.Rect(3, top, 6, height, ManorPalette.Outline);
+        canvas.Rect(4, top, 4, height, ManorPalette.Iron);
+        canvas.Rect(4, top, 1, height, ManorPalette.IronLight.Highlighted(0.15f));
+        canvas.Rect(7, top, 1, height, ManorPalette.IronDark);
+
+        // The shoe it is set into the stone with, and its shadow across the coping.
+        canvas.Rect(8, bottom - 1, 4, 1, ManorPalette.StoneDark);
+        canvas.Rect(2, bottom - 2, 8, 2, ManorPalette.IronDark);
+        canvas.Rect(2, bottom - 2, 8, 1, ManorPalette.IronLight);
+        if (snapped)
+        {
+            canvas.Set(4, top - 1, ManorPalette.IronLight);
+            canvas.Set(6, top - 2, ManorPalette.Iron);
+            canvas.Set(6, top - 1, ManorPalette.Iron);
+            return;
+        }
+
+        canvas.Rect(2, top, 8, 2, ManorPalette.IronLight);
+        canvas.Rect(2, top + 2, 8, 1, ManorPalette.Outline);
+        Color head = ManorPalette.Hex(0xb4b4cc);
+        int[] widths = [2, 4, 6, 4];
+        for (int row = 0; row < widths.Length; row++)
+        {
+            int half = widths[row] / 2;
+            int y = top - 4 + row;
+            canvas.Rect(6 - half - 1, y, widths[row] + 2, 1, ManorPalette.Outline);
+            canvas.Rect(6 - half, y, half, 1, head);
+            canvas.Rect(6, y, half, 1, head.Shadowed(0.35f));
+        }
+
+        canvas.Rect(5, top - 5, 2, 1, ManorPalette.Outline);
+    }
+
+    // A wall of sandbags seen along its length, each course lapping the one behind, on planks down to a stone kerb.
+    private static void SideBags(PixelCanvas canvas, int foot, RandomNumberGenerator random)
+    {
+        int step = ManorFencePlan.SideStep;
+        int rise = 24;
+        canvas.Rect(2, foot, 12, step, ManorPalette.StoneDark.Highlighted(0.1f));
+        canvas.Rect(2, foot, 1, step, ManorPalette.Stone.Highlighted(0.15f));
+        canvas.Rect(13, foot, 1, step, ManorPalette.StoneDeep);
+        for (int depth = 0; depth < step; depth += 7)
+        {
+            int y = foot - rise + depth;
+            int x = 1 + ((depth / 7) % 2 * 2);
+            Color bag = ManorPalette.Vary(ManorPalette.Hex(0xa89868), random, 0.1f);
+            canvas.Ellipse(x, y, 13, 11, ManorPalette.Outline);
+            canvas.Ellipse(x + 1, y + 1, 11, 9, bag.Shadowed(0.2f));
+            canvas.Ellipse(x + 1, y + 1, 11, 7, bag);
+            canvas.Rect(x + 3, y + 2, 6, 1, bag.Highlighted(0.25f));
+            canvas.Set(x + 6, y + 5, bag.Shadowed(0.35f));
+            canvas.Set(x + 7, y + 4, bag.Shadowed(0.25f));
+        }
+
+        canvas.Rect(2, foot + step - rise + 4, 12, rise - 4, ManorPalette.WoodDark);
+        for (int x = 3; x < 13; x += 4)
+        {
+            canvas.Rect(x, foot + step - rise + 4, 3, rise - 4, ManorPalette.Wood);
+        }
+    }
+
+    private static void DressSide(PixelCanvas canvas, int foot, int level, int variant, RandomNumberGenerator random)
+    {
+        int step = ManorFencePlan.SideStep;
         switch (variant)
         {
             case 1:
-                // Ivy up the kerb and a bar or two.
-                Leaves(canvas, 3, foot + random.RandiRange(2, 8), 10, 14, 26, random);
-                Leaves(canvas, 5, foot - 10, 6, 14, 10, random);
+                // Ivy over the stone and up a post.
+                Leaves(canvas, 1, foot + random.RandiRange(-4, 4), 12, 18, 40, random);
+                Leaves(canvas, 4, foot - 16, 8, 16, 14, random);
                 break;
             case 2:
-                for (int i = 0; i < 14; i++)
+                for (int i = 0; i < 24; i++)
                 {
-                    canvas.Set(7 + random.RandiRange(0, 1), foot - rise + 6 + random.RandiRange(0, step + rise - 14), rust);
+                    int x = 4 + random.RandiRange(0, 3);
+                    int y = random.RandiRange(10, canvas.Height - 10);
+                    if (canvas.Get(x, y).A > 0.5f)
+                    {
+                        canvas.Set(x, y, i % 3 == 0 ? rust.Highlighted(0.18f) : rust);
+                    }
                 }
 
-                canvas.Rect(7, foot - 6, 2, 5, rust.Shadowed(0.15f));
+                canvas.Rect(9, foot - 4, 2, 7, rust.Shadowed(0.1f));
                 break;
             case 3:
-                Tuft(canvas, 3, canvas.Height - random.RandiRange(4, 14), random);
-                Tuft(canvas, 11, canvas.Height - random.RandiRange(10, 22), random);
+                Tuft(canvas, 3, canvas.Height - random.RandiRange(4, 12), random);
+                Tuft(canvas, 12, canvas.Height - random.RandiRange(10, 20), random);
+                Tuft(canvas, 4, canvas.Height - random.RandiRange(18, 24), random);
+                break;
+            case 4:
+                // A plank lashed along it where it gave way.
+                Color plank = ManorPalette.Hex(0x9a7a52);
+                canvas.Rect(2, foot - 16, 5, step - 4, ManorPalette.Outline);
+                canvas.Rect(3, foot - 15, 3, step - 6, plank);
+                canvas.Rect(3, foot - 15, 1, step - 6, plank.Highlighted(0.2f));
+                canvas.Rect(1, foot - 13, 8, 2, ManorPalette.Hex(0xc8ac70));
+                canvas.Rect(1, foot + 5, 8, 2, ManorPalette.Hex(0xc8ac70));
+                break;
+            case 5:
+                if (level == 2)
+                {
+                    // A burst bag, its sand run down the planks.
+                    Color sand = ManorPalette.Hex(0xc8b478);
+                    for (int i = 0; i < 46; i++)
+                    {
+                        int fall = random.RandiRange(0, 18);
+                        canvas.Set(7 + random.RandiRange(-1 - (fall / 5), 1 + (fall / 5)), foot + fall - 2, random.Randf() < 0.3f ? sand.Shadowed(0.2f) : sand);
+                    }
+                }
+                else
+                {
+                    // A sharpened stake wedged in where a post snapped, with a rag on it, and the old head lying on the stone.
+                    Color stake = ManorPalette.Hex(0x7a5a38);
+                    canvas.Line(9, foot + 12, 6, foot - 12, stake, 2);
+                    canvas.Set(6, foot - 13, stake.Highlighted(0.3f));
+                    canvas.Rect(7, foot - 5, 4, 5, ManorPalette.Hex(0x8a3a3a));
+                    canvas.Rect(9, foot, 2, 3, ManorPalette.Hex(0x6a2a2a));
+                    canvas.Rect(9, foot + 14, 4, 2, ManorPalette.IronLight);
+                    canvas.Set(13, foot + 14, ManorPalette.Hex(0xb4b4cc));
+                }
+
                 break;
         }
-
-        return canvas;
     }
 
     private static void DressRailing(PixelCanvas canvas, int level, int variant, RandomNumberGenerator random)

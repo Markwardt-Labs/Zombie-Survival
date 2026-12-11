@@ -1,7 +1,7 @@
 namespace Markwardt.ZombieSurvival;
 
 /// <summary>
-/// The bats of one ledge of a tunnel (<see cref="TunnelLife"/>). They hang still, shift and show their eyes when somebody walks under them, and drop off and scatter at a shot, a runner or a light held on them,
+/// The bats of one ledge of a tunnel (<see cref="TunnelLife"/>). They hang still, shift and show their eyes when somebody walks under them, and drop off and scatter at a bang, a runner or a light held on them,
 /// coming back one at a time once it has been quiet. From dusk to dawn most of them are out. It is only a picture and a sound: nothing on the host or in the save knows it.
 /// </summary>
 public sealed partial class BatColony : Node2D
@@ -125,15 +125,15 @@ public sealed partial class BatColony : Node2D
         glint = new Color(eye.R * counter.R, eye.G * counter.G, eye.B * counter.B);
     }
 
-    /// <summary>Moves them on, given everybody near and where a shot was fired if there was one.</summary>
-    public void Step(float dt, float hour, IReadOnlyList<BatSense> senses, Vector2? shotAt)
+    /// <summary>Moves them on, given everybody near and where a shot or another bang was, with how far it carries, if there was one.</summary>
+    public void Step(float dt, float hour, IReadOnlyList<BatSense> senses, Vector2? shotAt, float? reach = null)
     {
         clock += dt;
         stir = Math.Max(0f, stir - dt);
         shy = Math.Max(0f, shy - dt);
         traffic -= dt;
         voice -= dt;
-        BatMood mood = TunnelLife.React(roost.At, senses, shotAt);
+        BatMood mood = TunnelLife.React(roost.At, senses, shotAt, reach);
         lit = mood == BatMood.Lit ? lit + dt : Math.Max(0f, lit - dt);
         if (mood == BatMood.Burst || lit > TunnelLife.LightPatience)
         {

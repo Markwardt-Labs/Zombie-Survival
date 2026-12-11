@@ -10,7 +10,7 @@ public sealed partial class ZoneView
 
     private bool indoorBuilt;
 
-    private int indoorShot;
+    private int indoorNoise;
 
     /// <summary>Gets the animals of this floor, for automated runs.</summary>
     public IReadOnlyList<IndoorCreature> Creatures => creatures;
@@ -43,13 +43,13 @@ public sealed partial class ZoneView
         creatureThreats.Clear();
         creatureThreats.AddRange(world.PlayersInZone(Zone.Id).Where(p => !p.Dead && !p.IsHiding).Select(p => p.Position));
         creatureThreats.AddRange(world.Zombies.Values.Where(z => z.Zone == Zone.Id && z.State is not (ZombieState.Dead or ZombieState.Dormant)).Select(z => z.Position));
-        bool shot = world.ShotStamp != indoorShot;
-        indoorShot = world.ShotStamp;
+        IReadOnlyList<LoudSound> bangs = world.LoudSoundsSince(indoorNoise);
+        indoorNoise = world.LoudSoundStamp;
         foreach (IndoorCreature creature in creatures)
         {
-            if (shot)
+            foreach (LoudSound bang in bangs)
             {
-                creature.Flush(world.LastShotAt);
+                creature.Hear(bang);
             }
 
             creature.Step((float)delta, creatureThreats);
@@ -76,7 +76,7 @@ public sealed partial class ZoneView
             built.Add(node);
         }
 
-        indoorShot = world.ShotStamp;
+        indoorNoise = world.LoudSoundStamp;
         if (RoomBuilding() is not { IsManor: false } building)
         {
             return;

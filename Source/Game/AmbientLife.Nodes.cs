@@ -85,6 +85,20 @@ internal sealed partial class AmbientCrow : Node2D
     /// <summary>Gets whether the crow has flown off and is waiting to come back.</summary>
     public bool Away { get; private set; }
 
+    /// <summary>Puts a perched crow up at a bang that carries to it.</summary>
+    public void Hear(LoudSound bang)
+    {
+        if (Away || Flying || !bang.Reaches(perch.Position.X))
+        {
+            return;
+        }
+
+        float dir = perch.Position.X >= bang.At.X ? 1f : -1f;
+        velocity = new Vector2(dir * random.RandfRange(70f, 110f), random.RandfRange(-95f, -65f));
+        Flying = true;
+        sprite.FlipH = dir < 0f;
+    }
+
     public void Step(float dt, bool daylight, IReadOnlyList<(Vector2 Position, float Speed)> people, bool sheltering = false)
     {
         // A crow first seen in foul weather is already under cover; one on its perch when it breaks flies off.
@@ -207,6 +221,22 @@ internal sealed partial class AmbientRat : Node2D
         timer = random.RandfRange(0.5f, 6f);
         parent.AddChild(this);
     }
+
+    /// <summary>Sends a rat that is out for cover at a bang that carries to it.</summary>
+    public void Hear(LoudSound bang)
+    {
+        if (!Visible || !sprite.Visible || fleeing || !bang.Reaches(Position.X))
+        {
+            return;
+        }
+
+        fleeing = true;
+        direction = Position.X >= bang.At.X ? 1f : -1f;
+        timer = 0.9f;
+    }
+
+    /// <summary>Gets whether it is running for cover.</summary>
+    public bool Fleeing => fleeing;
 
     /// <summary>Returns whether it went under since the last ask.</summary>
     public bool TakeDive()

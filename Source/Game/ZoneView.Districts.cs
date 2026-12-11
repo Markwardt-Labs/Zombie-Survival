@@ -44,7 +44,7 @@ public sealed partial class ZoneView
             AccessPlacement.TunnelBack => Zone.Floor.Position.Y + 2f,
             _ => Zone.Floor.End.Y,
         };
-        AccessGateVisual ground = new(gate.Kind, placement, false) { Position = new Vector2(gate.Position, y) };
+        AccessGateVisual ground = new(gate.Kind, placement, false) { Position = new Vector2(gate.Position, y), OnQuay = !tunnel && Zone.District == District.Waterfront };
         items.AddChild(ground);
         AccessGateVisual stand = new(gate.Kind, placement, true) { Position = new Vector2(gate.Position, y + 20f) };
         items.AddChild(stand);

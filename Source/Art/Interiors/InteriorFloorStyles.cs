@@ -189,6 +189,13 @@ internal static class InteriorFloorStyles
             Treatment.BigChecker or Treatment.Tile or Treatment.Slabs or Treatment.Marble => new(FloorGrain.Tiles, 16),
             Treatment.Mosaic => new(FloorGrain.Tiles, 4),
             Treatment.Concrete or Treatment.Painted => new(FloorGrain.Stone, 32),
+            Treatment.Herringbone => new(FloorGrain.Pattern, 32, FloorPattern.Herringbone),
+            Treatment.Chevron => new(FloorGrain.Pattern, 32, FloorPattern.Chevron),
+            Treatment.DiagonalPlanks => new(FloorGrain.Pattern, 32, FloorPattern.Diagonal),
+            Treatment.Hexagons => new(FloorGrain.Pattern, 32, FloorPattern.Hexagon),
+            Treatment.Diamond => new(FloorGrain.Pattern, 32, FloorPattern.Diamond),
+            Treatment.Octagons => new(FloorGrain.Pattern, 32, FloorPattern.Octagon),
+            Treatment.Pavers => new(FloorGrain.Pattern, 32, FloorPattern.Paver),
             _ => new(FloorGrain.Pattern, 32),
         };
 

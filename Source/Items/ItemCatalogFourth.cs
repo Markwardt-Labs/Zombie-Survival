@@ -82,42 +82,6 @@ public static class ItemCatalogFourth
     /// <summary>Returns the ids that only a recipe makes, with no loot table listing them: no tin of this wave is ever found as is.</summary>
     public static readonly string[] CraftOnly = ["glasstrap", "throwingaxe", "javelin", "bolas", "compoundbow", "firetrap", "bicyclechain", "ironmace", "masterkit", "tailorkit", "willowtea", "hotcocoa", "gingertea", "chickensoup", "hardtack", "clottingpowder", "salttabs"];
 
-    /// <summary>Returns the ordinary item whose icon an item of this wave shows, or null when it has its own.</summary>
-    public static string? IconOf(string id)
-        => id switch
-        {
-            "throwingknife" => "scalpel",
-            "throwingaxe" => "hatchet",
-            "javelin" => "spear",
-            "bolas" => "rope",
-            "bow" => "crossbow",
-            "compoundbow" => "pistolcrossbow",
-            "arrow" => "bolt",
-            "glasstrap" => "caltrops",
-            "firetrap" => "molotov",
-            "boningknife" => "combatknife",
-            "bicyclechain" => "pipe",
-            "quarterstaff" => "walkingstick",
-            "ironmace" => "maul",
-            "quickpatch" => "tape",
-            "masterkit" => "repairkit",
-            "tailorkit" => "patchkit",
-            "pressuredressing" => "gauze",
-            "tourniquet" => "bandage",
-            "clottingpowder" => "vitamins",
-            "willowtea" => "tea",
-            "salttabs" => "painkillers",
-            "hotcocoa" => "coffee",
-            "gingertea" => "tea",
-            "iodine" => "antiseptic",
-            "chickensoup" => "soup",
-            "moonshine" => "alcohol",
-            "dentedcan" => "beans",
-            "glucose" => "energydrink",
-            "hardtack" => "crackers",
-            _ => null,
-        };
-
     /// <summary>Returns the extra loot of a kind of container: each entry takes its weight from an older minor entry of the same table, never from a material the campaign is paid with, so a container's total weight and the economy stay as they were.</summary>
     public static IReadOnlyList<(string Id, float Weight, string Takes)> Swaps(ContainerKind kind)
         => kind switch

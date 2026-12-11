@@ -56,7 +56,8 @@ public enum WallGrain
 /// <summary>The floor of one room as the details see it.</summary>
 /// <param name="Grain">How it is laid.</param>
 /// <param name="Unit">The height of a board or the width of a tile in pixels.</param>
-public readonly record struct FloorSurface(FloorGrain Grain, int Unit);
+/// <param name="Pattern">The blocks of a floor that is not on a square grid.</param>
+public readonly record struct FloorSurface(FloorGrain Grain, int Unit, FloorPattern Pattern = FloorPattern.None);
 
 /// <summary>The back wall of one room as the details see it: one facing above <paramref name="Split"/> and another below it.</summary>
 /// <param name="Upper">The facing of the upper wall.</param>
@@ -124,6 +125,24 @@ public enum SurfaceDetailKind
 
     /// <summary>Rust run down metal.</summary>
     Rust,
+
+    /// <summary>One block of a pattern of its own tone.</summary>
+    PieceTone,
+
+    /// <summary>A diagonal board of its own tone and length, with the joint at one end.</summary>
+    PieceBoard,
+
+    /// <summary>A cracked or split block of a pattern.</summary>
+    PieceCrack,
+
+    /// <summary>A block of a pattern with a corner broken off.</summary>
+    PieceChip,
+
+    /// <summary>A block of a pattern that is gone.</summary>
+    PieceGone,
+
+    /// <summary>A wooden block lifted out and left lying.</summary>
+    PieceLoose,
 }
 
 /// <summary>One detail over a floor or a wall, in room coordinates.</summary>
@@ -131,7 +150,10 @@ public enum SurfaceDetailKind
 /// <param name="Area">The rectangle it fills.</param>
 /// <param name="Tone">How much lighter (above zero) or darker (below zero) it is.</param>
 /// <param name="Seed">The seed of its shape.</param>
-public readonly record struct SurfaceDetail(SurfaceDetailKind Kind, Rect2 Area, float Tone, int Seed);
+/// <param name="Pattern">The pattern whose block it is, if it is one.</param>
+/// <param name="Shape">The shape of that block in <see cref="FloorPatterns.Shapes"/>.</param>
+/// <param name="Origin">The top left of the whole block, which <paramref name="Area"/> may be only a part of.</param>
+public readonly record struct SurfaceDetail(SurfaceDetailKind Kind, Rect2 Area, float Tone, int Seed, FloorPattern Pattern = FloorPattern.None, int Shape = 0, Vector2 Origin = default);
 
 /// <summary>The pure, seeded plan of what breaks up the repeating tiles of a room: boards of their own lengths and tones, odd and broken tiles, worn paths from the doors, faded and damp walls. More of it, and the damage, come with the ruin of the building. Only paint, from the seed of the room, so every peer sees the same.</summary>
 public static class RoomSurfacePlan
@@ -146,7 +168,7 @@ public static class RoomSurfacePlan
 
     /// <summary>Returns whether a detail is damage or an odd shape that must stay clear of the marks already on the floor.</summary>
     public static bool IsConspicuous(SurfaceDetailKind kind)
-        => kind is SurfaceDetailKind.PlankGap or SurfaceDetailKind.TileCrack or SurfaceDetailKind.TileChip or SurfaceDetailKind.TileGone or SurfaceDetailKind.Torn or SurfaceDetailKind.Threadbare or SurfaceDetailKind.PictureGhost or SurfaceDetailKind.WallTileGone;
+        => kind is SurfaceDetailKind.PlankGap or SurfaceDetailKind.TileCrack or SurfaceDetailKind.TileChip or SurfaceDetailKind.TileGone or SurfaceDetailKind.Torn or SurfaceDetailKind.Threadbare or SurfaceDetailKind.PictureGhost or SurfaceDetailKind.WallTileGone or SurfaceDetailKind.PieceCrack or SurfaceDetailKind.PieceChip or SurfaceDetailKind.PieceGone or SurfaceDetailKind.PieceLoose;
 
     /// <summary>Returns the details of the floor of a room, from the back to the front in the order they are painted.</summary>
     /// <param name="area">The drawn floor, from <see cref="FloorArea"/>; the grid of the tiles starts at its corner.</param>
@@ -255,6 +277,10 @@ public static class RoomSurfacePlan
                 Add(SurfaceDetailKind.Torn, Spot(random.Int(16, 32), random.Int(8, 15)), 0f);
             }
         }
+        else if (surface.Pattern != FloorPattern.None)
+        {
+            Blocks(details, area, surface.Pattern, random, ruin, Count, taken);
+        }
         else if (surface.Grain == FloorGrain.Stone)
         {
             for (float x = area.Position.X + MathF.Floor(random.Range(40f, 130f)); x < area.End.X - 20f; x += MathF.Floor(random.Range(96f, 160f)))
@@ -289,6 +315,138 @@ public static class RoomSurfacePlan
         }
 
         return details;
+    }
+
+    // What varies and breaks on a patterned floor, block by block, so every shade and hole has the shape of a block.
+    private static void Blocks(List<SurfaceDetail> details, Rect2 area, FloorPattern pattern, SeededRandom random, int ruin, Func<float, int> count, IReadOnlyList<Rect2> taken)
+    {
+        bool wood = FloorPatterns.IsWood(pattern);
+        IReadOnlyList<FloorPieceShape> shapes = FloorPatterns.Shapes(pattern);
+        List<(Vector2 Origin, int Shape)> blocks = [];
+
+        Rect2 Box((Vector2 Origin, int Shape) block)
+            => new(block.Origin, new Vector2(shapes[block.Shape].Width, shapes[block.Shape].Height));
+
+        void Add(SurfaceDetailKind kind, (Vector2 Origin, int Shape) block, float tone)
+        {
+            Rect2 clipped = Box(block).Intersection(area);
+            if (clipped.Size.X >= 1f && clipped.Size.Y >= 1f && !(IsConspicuous(kind) && taken.Any(t => t.Grow(3f).Intersects(clipped))))
+            {
+                details.Add(new SurfaceDetail(kind, clipped, tone, random.Int(1, 1000000), pattern, block.Shape, block.Origin));
+            }
+        }
+
+        // A hall gets longer boards and a smaller share of its blocks, so no floor costs more than a few hundred details.
+        float floor = area.Size.X * area.Size.Y;
+
+        if (pattern == FloorPattern.Diagonal)
+        {
+            int shortest = Math.Clamp((int)((floor - 80000f) / 15000f), 0, FloorPatterns.DiagonalLengths.Count - 4);
+            int width = (int)area.Size.X;
+            int height = (int)area.Size.Y;
+            for (int u = 0; u < width + height; u += 4)
+            {
+                // How far this board reaches both ways before it leaves the floor.
+                int from = Math.Max(-u - 3, u - (2 * height));
+                int to = Math.Min(u + 3, (2 * width) - u);
+                for (int t = ((from / 4) * 4) - (random.Int(0, 16) * 4); t < to;)
+                {
+                    int shape = random.Int(shortest, FloorPatterns.DiagonalLengths.Count);
+                    int length = FloorPatterns.DiagonalLengths[shape];
+                    (Vector2 Origin, int Shape) board = (area.Position + new Vector2((u + t) / 2, (u - t - length) / 2), shape);
+                    if (t + length > from && Box(board).Intersection(area).HasArea())
+                    {
+                        blocks.Add(board);
+                        Add(SurfaceDetailKind.PieceBoard, board, random.Pick(boardTones));
+                    }
+
+                    t += length;
+                }
+            }
+        }
+        else
+        {
+            float share = pattern is FloorPattern.Hexagon or FloorPattern.Octagon ? 0.14f : MathF.Min(0.17f, 28000f / floor);
+            for (float y = area.Position.Y - 32f; y < area.End.Y; y += 32f)
+            {
+                for (float x = area.Position.X - 32f; x < area.End.X; x += 32f)
+                {
+                    foreach (FloorPiece piece in FloorPatterns.Pieces(pattern))
+                    {
+                        (Vector2 Origin, int Shape) block = (new Vector2(x, y) + piece.Offset, piece.Shape);
+                        if (!Box(block).Intersection(area).HasArea())
+                        {
+                            continue;
+                        }
+
+                        blocks.Add(block);
+                        if (random.Chance(share))
+                        {
+                            Add(SurfaceDetailKind.PieceTone, block, wood ? random.Pick(boardTones) : random.Pick(tileTones));
+                        }
+                    }
+                }
+            }
+        }
+
+        for (int i = count(ruin * 1.6f); i > 0; i--)
+        {
+            Add(SurfaceDetailKind.PieceCrack, random.Pick(blocks), 0f);
+        }
+
+        for (int i = count(ruin * 1.2f); i > 0; i--)
+        {
+            Add(SurfaceDetailKind.PieceChip, random.Pick(blocks), 0f);
+        }
+
+        // Blocks come up in patches: where one has gone, its neighbours follow. A long board does not lift whole.
+        List<(Vector2 Origin, int Shape)> liftable = pattern == FloorPattern.Diagonal ? [.. blocks.Where(b => FloorPatterns.DiagonalLengths[b.Shape] <= 64)] : blocks;
+        for (int i = count(ruin >= 2 && liftable.Count > 0 ? (ruin - 1) * 0.9f : 0f); i > 0; i--)
+        {
+            (Vector2 Origin, int Shape) first = random.Pick(liftable);
+            Add(SurfaceDetailKind.PieceGone, first, 0f);
+            List<(Vector2 Origin, int Shape)> beside = [.. liftable.Where(b => b != first && Touch(shapes, first, b))];
+            for (int more = random.Int(1, 4); more > 0 && beside.Count > 0; more--)
+            {
+                int pick = random.Int(0, beside.Count);
+                Add(SurfaceDetailKind.PieceGone, beside[pick], 0f);
+                beside.RemoveAt(pick);
+            }
+
+            if (wood && random.Chance(0.7f))
+            {
+                Vector2 aside = new(random.Int(10, 22) * (random.Chance(0.5f) ? 1 : -1), random.Int(-8, 13));
+                Add(SurfaceDetailKind.PieceLoose, (first.Origin + aside, first.Shape), 0f);
+            }
+        }
+    }
+
+    // Whether two blocks lie against each other, pixel by pixel, since the boxes of slanted blocks overlap far more than they do.
+    private static bool Touch(IReadOnlyList<FloorPieceShape> shapes, (Vector2 Origin, int Shape) a, (Vector2 Origin, int Shape) b)
+    {
+        FloorPieceShape one = shapes[a.Shape];
+        FloorPieceShape other = shapes[b.Shape];
+        int dx = (int)(a.Origin.X - b.Origin.X);
+        int dy = (int)(a.Origin.Y - b.Origin.Y);
+        if (dx > other.Width + 1 || dy > other.Height + 1 || -dx > one.Width + 1 || -dy > one.Height + 1)
+        {
+            return false;
+        }
+
+        for (int y = 0; y < one.Height; y++)
+        {
+            for (int x = 0; x < one.Width; x++)
+            {
+                int ox = x + dx;
+                int oy = y + dy;
+                if (one.Has(x, y) && (other.Has(ox - 2, oy) || other.Has(ox + 2, oy) || other.Has(ox, oy - 2) || other.Has(ox, oy + 2)))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Returns the details of the back wall of a room.</summary>

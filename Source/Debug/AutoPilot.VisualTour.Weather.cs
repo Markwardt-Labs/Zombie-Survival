@@ -22,6 +22,12 @@ public partial class AutoPilot
                 }
 
                 world.Lighting.Cycle.Set(hour);
+                // The effects group can leave the player dead, and no event starts without a living player.
+                if (world.Local.Dead)
+                {
+                    world.Local.Revive(world.Local.Position, world.Local.Zone, 100f);
+                }
+
                 bool began = world.ForceEvent(kind);
                 GD.Print($"TOUR weather {kind} {time} began={began}");
                 await Wait(kind is WorldEventKind.Airdrop ? 2.5 : 4.5);

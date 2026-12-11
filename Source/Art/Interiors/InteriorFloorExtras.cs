@@ -6,34 +6,19 @@ internal static class InteriorFloorExtras
     private static void Put(PixelCanvas c, int x, int y, Color color)
         => c.Put(((x % 32) + 32) % 32, ((y % 32) + 32) % 32, color);
 
-    /// <summary>Paints herringbone parquet: pairs of planks at right angles.</summary>
+    /// <summary>Paints herringbone parquet: pairs of planks at right angles, laid as <see cref="FloorPatterns.Herringbone"/> says.</summary>
     public static void Herringbone(PixelCanvas c, RandomNumberGenerator r, Color wood)
     {
-        for (int by = 0; by < 4; by++)
+        Color[] tones = [.. Enumerable.Range(0, 16).Select(_ => wood.Shadowed(r.RandfRange(-0.05f, 0.12f)))];
+        for (int y = 0; y < 32; y++)
         {
-            for (int bx = 0; bx < 4; bx++)
+            for (int x = 0; x < 32; x++)
             {
-                bool horizontal = (bx + by) % 2 == 0;
-                Color tone = wood.Shadowed(r.RandfRange(-0.05f, 0.12f));
-                int x = bx * 8;
-                int y = by * 8;
-                for (int i = 0; i < 8; i++)
-                {
-                    for (int j = 0; j < 4; j++)
-                    {
-                        Color px = j == 3 || i == 7 ? tone.Shadowed(0.34f) : j == 0 ? tone.Highlighted(0.1f) : tone;
-                        if (horizontal)
-                        {
-                            Put(c, x + i, y + j, px);
-                            Put(c, x + i + 4, y + 4 + j, px);
-                        }
-                        else
-                        {
-                            Put(c, x + j, y + i, px);
-                            Put(c, x + 4 + j, y + i + 4, px);
-                        }
-                    }
-                }
+                (Vector2I corner, bool across, int px, int py) = FloorPatterns.Herringbone(x, y);
+                int along = across ? px : py;
+                int side = across ? py : px;
+                Color tone = tones[((((corner.X + 32) % 32) / 4 * 3) + ((corner.Y + 32) % 32 / 4)) % tones.Length];
+                c.Put(x, y, side == 3 || along == 7 ? tone.Shadowed(0.34f) : side == 0 ? tone.Highlighted(0.1f) : tone);
             }
         }
     }

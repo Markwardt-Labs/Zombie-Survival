@@ -9,15 +9,23 @@ public static class WeaponLooks
     ];
 
     // Farm, dock and butcher tools whose heads would not read as the plain shape of their style.
-    private static readonly string[] shaped = ["pitchfork", "sickle", "scythe", "billhook", "meathook", "gaffhook", "harpoon", "pickaxe", "shovel", "bicyclechain", "nailgun"];
+    private static readonly string[] shaped =
+    [
+        "pitchfork", "sickle", "scythe", "billhook", "meathook", "gaffhook", "harpoon", "pickaxe", "shovel", "bicyclechain", "nailgun",
+        "spear", "boarspear", "quarterstaff", "walkingstick", "cane", "tentpole", "entrenching", "golfclub", "boathook", "boltcutters", "lugwrench", "wrench", "warpick", "halligan",
+        "riotshield", "chainsaw", "sledge", "bullsledge", "maul", "warhammer", "impacthammer", "hedgeshears", "bonesaw", "hatchet", "tomahawk", "mallet", "rollingpin", "cricketbat",
+        "tonfa", "ironmace", "pikepole", "stunprod", "policebaton", "screwdriver", "sap", "bow", "compoundbow", "slingshot",
+    ];
 
     private static readonly Dictionary<string, WeaponParts> parts = new()
     {
         ["bat"] = WeaponParts.Tape,
         ["cudgel"] = WeaponParts.Wire,
-        ["ironmace"] = WeaponParts.Spikes,
+        ["ironmace"] = WeaponParts.None,
         ["nailbat"] = WeaponParts.Spikes | WeaponParts.Tape,
         ["pickhandle"] = WeaponParts.Bandage,
+        ["riotshield"] = WeaponParts.None,
+        ["screwdriver"] = WeaponParts.None,
         ["spikedbat"] = WeaponParts.Spikes,
         ["tonfa"] = WeaponParts.Tape,
         ["hatchet"] = WeaponParts.Tape,
@@ -53,7 +61,9 @@ public static class WeaponLooks
         ["rebarclub"] = WeaponParts.Tape,
         ["stunprod"] = WeaponParts.Wire,
         ["crossbow"] = WeaponParts.Scope,
-        ["compoundbow"] = WeaponParts.Scope,
+        ["bow"] = WeaponParts.None,
+        ["compoundbow"] = WeaponParts.None,
+        ["slingshot"] = WeaponParts.None,
         ["pistol"] = WeaponParts.None,
         ["smg"] = WeaponParts.LongMagazine | WeaponParts.Suppressor,
         ["nailgun"] = WeaponParts.None,

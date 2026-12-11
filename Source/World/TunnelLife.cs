@@ -38,7 +38,7 @@ public static class TunnelLife
     /// <summary>Half the length of a ledge.</summary>
     public static readonly float HalfLedge = 27f;
 
-    /// <summary>How far to the side a gunshot is heard by a roost.</summary>
+    /// <summary>How far to the side a pistol shot is heard by a roost; louder bangs carry as far as <see cref="LoudSounds"/> says.</summary>
     public static readonly float ShotRange = 420f;
 
     /// <summary>How fast somebody has to move to send them up: more than a walk, so a sprint or one of the dead on the hunt.</summary>
@@ -96,10 +96,10 @@ public static class TunnelLife
     public static int Home(int count, float hour)
         => hour is >= 6f and < 17.4f ? count : (count + 2) / 3;
 
-    /// <summary>Returns what a roost makes of everybody near it and of a shot, if there was one.</summary>
-    public static BatMood React(Vector2 roost, IReadOnlyList<BatSense> senses, Vector2? shotAt)
+    /// <summary>Returns what a roost makes of everybody near it and of a shot or another bang, if there was one, which carries as far as its reach (a pistol shot unless given).</summary>
+    public static BatMood React(Vector2 roost, IReadOnlyList<BatSense> senses, Vector2? shotAt, float? reach = null)
     {
-        if (shotAt is { } shot && Math.Abs(shot.X - roost.X) <= ShotRange)
+        if (shotAt is { } shot && Math.Abs(shot.X - roost.X) <= (reach ?? ShotRange))
         {
             return BatMood.Burst;
         }

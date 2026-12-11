@@ -9,6 +9,18 @@ internal static class RoomSurfaceArt
 
     private static readonly Color screed = InteriorPalette.Hex(0x6e665c);
 
+    private enum PieceLook
+    {
+        Face,
+        Joint,
+        Gone,
+        Crack,
+        Chip,
+        Loose,
+    }
+
+    private static readonly Dictionary<(FloorPattern Pattern, int Shape, PieceLook Look, int Variant), Texture2D> pieces = [];
+
     /// <summary>Makes the shared patch textures, so painting a room costs no frame later.</summary>
     public static void Prepare()
     {
@@ -56,6 +68,30 @@ internal static class RoomSurfaceArt
                     layer.DrawRect(new Rect2(at.X + w, at.Y + y, right, 1f), new Color(0.07f, 0.05f, 0.05f, 0.92f));
                 }
 
+                break;
+            case SurfaceDetailKind.PieceTone or SurfaceDetailKind.PieceBoard:
+                if (detail.Tone != 0f)
+                {
+                    Block(layer, detail, PieceLook.Face, 0, detail.Tone < 0f ? new Color(0.04f, 0.02f, 0.02f, -detail.Tone * 1.35f) : new Color(1f, 0.94f, 0.82f, detail.Tone));
+                }
+
+                if (detail.Kind == SurfaceDetailKind.PieceBoard)
+                {
+                    Block(layer, detail, PieceLook.Joint, 0, Colors.White);
+                }
+
+                break;
+            case SurfaceDetailKind.PieceCrack:
+                Block(layer, detail, PieceLook.Crack, seed % 3, Colors.White);
+                break;
+            case SurfaceDetailKind.PieceChip:
+                Block(layer, detail, PieceLook.Chip, seed % 4, Colors.White);
+                break;
+            case SurfaceDetailKind.PieceGone:
+                Block(layer, detail, PieceLook.Gone, 0, Colors.White);
+                break;
+            case SurfaceDetailKind.PieceLoose:
+                Block(layer, detail, PieceLook.Loose, 0, Colors.White);
                 break;
             case SurfaceDetailKind.Tile:
                 Shade(layer, new Rect2(at + Vector2.One, a.Size - Vector2.One), detail.Tone);
@@ -207,6 +243,137 @@ internal static class RoomSurfaceArt
 
                 break;
         }
+    }
+
+    // The part of a block that is on the floor, from its small shared texture.
+    private static void Block(CanvasItem layer, SurfaceDetail detail, PieceLook look, int variant, Color tint)
+    {
+        (FloorPattern, int, PieceLook, int) key = (detail.Pattern, detail.Shape, look, variant);
+        if (!pieces.TryGetValue(key, out Texture2D? texture))
+        {
+            texture = PaintBlock(detail.Pattern, detail.Shape, look, variant).ToTexture();
+            pieces[key] = texture;
+        }
+
+        layer.DrawTextureRectRegion(texture, detail.Area, new Rect2(detail.Area.Position - detail.Origin, detail.Area.Size), tint);
+    }
+
+    private static PixelCanvas PaintBlock(FloorPattern pattern, int index, PieceLook look, int variant)
+    {
+        FloorPieceShape shape = FloorPatterns.Shapes(pattern)[index];
+        bool wood = FloorPatterns.IsWood(pattern);
+        PixelCanvas c = new(shape.Width, shape.Height + (look == PieceLook.Loose ? 3 : 0));
+        List<(int X, int Y)> face = [];
+        for (int y = 0; y < shape.Height; y++)
+        {
+            for (int x = 0; x < shape.Width; x++)
+            {
+                if (shape.Face[(y * shape.Width) + x])
+                {
+                    face.Add((x, y));
+                }
+            }
+        }
+
+        switch (look)
+        {
+            case PieceLook.Face:
+                foreach ((int x, int y) in face)
+                {
+                    c.Put(x, y, Colors.White);
+                }
+
+                break;
+            case PieceLook.Joint:
+                // The square end of a diagonal board.
+                int first = face.Min(p => p.X - p.Y);
+                foreach ((int x, int y) in face.Where(p => p.X - p.Y < first + 2))
+                {
+                    c.Put(x, y, new Color(0f, 0f, 0f, 0.45f));
+                }
+
+                break;
+            case PieceLook.Gone:
+                for (int y = 0; y < shape.Height; y++)
+                {
+                    for (int x = 0; x < shape.Width; x++)
+                    {
+                        if (!shape.Has(x, y))
+                        {
+                            continue;
+                        }
+
+                        bool lip = !shape.Has(x, y - 1) || !shape.Has(x - 1, y);
+                        bool sill = !shape.Has(x, y + 1);
+                        Color ground = wood ? new Color(0.11f, 0.08f, 0.07f) : screed.Shadowed(((x * 7) + (y * 13)) % 11 == 0 ? 0.25f : 0.04f);
+                        c.Put(x, y, lip ? ground.Shadowed(0.45f) : sill ? (wood ? new Color(0.47f, 0.35f, 0.23f) : ground.Highlighted(0.2f)) : ground);
+                    }
+                }
+
+                break;
+            case PieceLook.Crack:
+                {
+                    // Wood splits along its length; tile cracks across.
+                    int low = face.Min(p => p.X + p.Y);
+                    int high = face.Max(p => p.X + p.Y);
+                    bool along = shape.Width >= shape.Height;
+                    int wander = ((along ? shape.Height : shape.Width) / 2) + variant - 1;
+                    int length = along ? shape.Width : shape.Height;
+                    for (int i = 0; i < length; i++)
+                    {
+                        wander += (i * (variant + 3)) % 5 == 0 ? 1 : ((i * (variant + 2)) % 7 == 3 ? -1 : 0);
+                        (int x, int y) = pattern == FloorPattern.Diagonal
+                            ? ((low + high) / 2 - i + (variant % 2), i)
+                            : (along ? (i, wander) : (wander, i));
+                        if (face.Contains((x, y)))
+                        {
+                            c.Put(x, y, new Color(0.07f, 0.05f, 0.05f, 0.72f));
+                        }
+                    }
+
+                    break;
+                }
+
+            case PieceLook.Chip:
+                {
+                    int sx = variant % 2 == 0 ? 1 : -1;
+                    int sy = variant < 2 ? 1 : -1;
+                    (int cx, int cy) = face.MinBy(p => (p.X * sx) + (p.Y * sy));
+                    int reach = Math.Clamp(face.Count / 12, 2, 5);
+                    foreach ((int x, int y) in face)
+                    {
+                        int away = Math.Abs(x - cx) + Math.Abs(y - cy);
+                        if (away < reach)
+                        {
+                            c.Put(x, y, wood ? new Color(0.14f, 0.1f, 0.08f, 0.9f) : screed.Shadowed(0.15f));
+                        }
+                        else if (away == reach)
+                        {
+                            c.Put(x, y, wood ? new Color(0.8f, 0.66f, 0.46f, 0.55f) : new Color(0f, 0f, 0f, 0.35f));
+                        }
+                    }
+
+                    break;
+                }
+
+            case PieceLook.Loose:
+                foreach ((int x, int y) in face)
+                {
+                    c.Put(x, y + 3, new Color(0f, 0f, 0f, 0.38f));
+                }
+
+                foreach ((int x, int y) in face)
+                {
+                    bool top = !shape.Has(x, y - 1);
+                    bool under = !shape.Has(x, y + 1);
+                    Color board = new(0.5f, 0.36f, 0.23f);
+                    c.Put(x, y, top ? board.Highlighted(0.22f) : under ? board.Shadowed(0.35f) : ((x + (y * 3)) % 7 == 0 ? board.Shadowed(0.14f) : board));
+                }
+
+                break;
+        }
+
+        return c;
     }
 
     private static void Shade(CanvasItem layer, Rect2 area, float tone)

@@ -10,7 +10,15 @@ public sealed partial class SubtitleBox : PanelContainer
 
     private static readonly float fadeSeconds = 0.8f;
 
-    private static readonly float screenMargin = 28f;
+    private static readonly float edgeGap = 8f;
+
+    // The box's own padding and border around a line.
+    private static readonly float frame = 14f;
+
+    // The party rows and the compass stand in this much of the right edge.
+    private static readonly float rightColumn = 84f;
+
+    private static readonly float noteGap = 4f;
 
     private readonly Label speaker = UiKit.Label(string.Empty, 11, UiKit.Accent, true);
 
@@ -35,15 +43,31 @@ public sealed partial class SubtitleBox : PanelContainer
         AddChild(box);
     }
 
+    /// <summary>Gets or sets where the corner note is drawn, in the HUD's global units, or an empty rectangle when none shows.</summary>
+    public Rect2 Note { get; set; }
+
     /// <summary>Gets whether a broadcast is showing.</summary>
     public bool Playing => beat != null;
 
     /// <summary>Gets how many lines are showing.</summary>
     public int ShownLines => shown;
 
-    /// <summary>Returns the width of a subtitle line on an interface of a width: narrower than usual where a large interface size leaves less room.</summary>
+    /// <summary>Returns the width of a subtitle line on an interface of a width: narrower than usual where a large interface size leaves less room beside the right column.</summary>
     public static float LineWidthFor(float interfaceWidth)
-        => Math.Min(lineWidth, interfaceWidth - screenMargin);
+        => Math.Min(lineWidth, interfaceWidth - rightColumn - (edgeGap * 2f) - frame);
+
+    /// <summary>Returns the left of a box of a width in design units: centered, or moved left far enough to clear the party and the compass.</summary>
+    public static float LeftFor(float boxWidth, float interfaceWidth)
+    {
+        float center = 320f;
+        float beside = center + (interfaceWidth / 2f) - rightColumn - boxWidth;
+        float edge = center - (interfaceWidth / 2f) + edgeGap;
+        return MathF.Round(Math.Max(edge, Math.Min(center - (boxWidth / 2f), beside)));
+    }
+
+    /// <summary>Returns the top of a box that wants to sit at a place: under the corner note when the two would cross, so neither garbles the other.</summary>
+    public static float TopFor(Rect2 box, Rect2 note)
+        => note.HasArea() && box.Intersects(note) ? note.End.Y + noteGap : box.Position.Y;
 
     /// <summary>Starts showing a broadcast, replacing the one that was showing.</summary>
     public void Play(StoryBeat next)
@@ -94,7 +118,13 @@ public sealed partial class SubtitleBox : PanelContainer
 
         Modulate = new Color(1, 1, 1, Math.Clamp((total - time) / fadeSeconds, 0f, 1f));
         Size = GetCombinedMinimumSize();
-        Position = new Vector2(MathF.Round((640f - Size.X) / 2f), Top);
+        Vector2 at = new(LeftFor(Size.X, InterfaceLayer.LogicalOf(GetWindow()).X), Top);
+        if (Note.HasArea() && GetParent() is Control dock)
+        {
+            at.Y = TopFor(new Rect2(at, Size), dock.GetGlobalTransform().AffineInverse() * Note);
+        }
+
+        Position = at;
     }
 
     private void AddLine(string text, bool first)

@@ -87,6 +87,9 @@ internal static partial class FigureWeaponArt
                 }
 
                 break;
+            default:
+                DrawTool(b, shape, f, look);
+                break;
         }
     }
 }

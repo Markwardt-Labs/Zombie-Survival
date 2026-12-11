@@ -170,19 +170,18 @@ internal static class GroundDetailNinth
 
             default:
                 {
-                    PixelCanvas c = new(88, 40);
-                    Color paint = StreetPalette.Hex(0xe8e4d4).WithAlpha(0.7f);
+                    // Open toward the road and short enough to end north of the centre dashes: taller stalls read as a white grid across the street.
+                    PixelCanvas c = new(88, 18);
+                    Color paint = StreetPalette.Hex(0xe8e4d4).WithAlpha(0.6f);
                     for (int i = 0; i < 4; i++)
                     {
-                        int x = 2 + (i * 22);
-                        c.Rect(x, 2, 2, 36, paint);
+                        c.Rect(2 + (i * 22), 1, 2, 16, paint);
                     }
 
-                    c.Rect(2, 2, 68, 1, paint);
-                    c.Rect(2, 37, 68, 1, paint);
-                    for (int i = 0; i < 30; i++)
+                    c.Rect(2, 1, 68, 1, paint);
+                    for (int i = 0; i < 16; i++)
                     {
-                        c.Set(r.RandiRange(2, 69), r.RandiRange(2, 37), StreetPalette.Hex(0x1e1c22).WithAlpha(0.35f));
+                        c.Set(r.RandiRange(2, 69), r.RandiRange(1, 16), StreetPalette.Hex(0x1e1c22).WithAlpha(0.35f));
                     }
 
                     return c;

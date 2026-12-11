@@ -21,7 +21,7 @@ public static class LegendaryRules
             "sergeantknife" => "combatknife",
             "wardenhalberd" => "halligan",
             "revenantblade" => "katana",
-            _ => ItemCatalogFourth.IconOf(id) ?? id,
+            _ => id,
         };
 
     /// <summary>Returns the named weapon the keeper of a special place gives to players they trust, or null.</summary>

@@ -10,7 +10,7 @@ public static class ManorFencePlan
     public static readonly int PostLooks = 4;
 
     /// <summary>The number of dressings of a piece of a side run, with 0 the sound one.</summary>
-    public static readonly int SideVariants = 4;
+    public static readonly int SideVariants = 6;
 
     /// <summary>The depth of ground one piece of a side run covers.</summary>
     public static readonly int SideStep = 28;

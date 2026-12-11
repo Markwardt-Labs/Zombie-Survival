@@ -40,6 +40,9 @@ public sealed partial class AccessGateVisual : Node2D
 
     private readonly bool upright;
 
+    /// <summary>Gets or sets whether the near edge of the street here is open water, so the way down is built into a stone slab of the quay.</summary>
+    public bool OnQuay { get; init; }
+
     /// <summary>Creates the visual of a gate; the upright one is the part that stands up, the other lies on the ground.</summary>
     public AccessGateVisual(GateKind kind, AccessPlacement placement, bool upright)
     {
@@ -109,6 +112,11 @@ public sealed partial class AccessGateVisual : Node2D
             return;
         }
 
+        if (OnQuay && placement == AccessPlacement.StreetSouth)
+        {
+            DrawQuaySlab(pit);
+        }
+
         if (kind == GateKind.Manhole)
         {
             DrawManhole();
@@ -149,6 +157,20 @@ public sealed partial class AccessGateVisual : Node2D
         if (!stone)
         {
             DrawRect(new Rect2(pit.Position.X + 2, pit.End.Y - 3, pit.Size.X - 4, 2), hazard);
+        }
+    }
+
+    private void DrawQuaySlab(Rect2 pit)
+    {
+        Rect2 slab = pit.GrowIndividual(14, 7, 14, 9);
+        Color stoneTop = new(0.4f, 0.4f, 0.42f);
+        DrawRect(slab.Grow(1), rimDark);
+        DrawRect(slab, stoneTop);
+        DrawRect(new Rect2(slab.Position, new Vector2(slab.Size.X, 2)), stoneTop.Lightened(0.2f));
+        DrawRect(new Rect2(slab.Position.X, slab.End.Y - 5, slab.Size.X, 5), stoneTop.Darkened(0.4f));
+        for (float x = slab.Position.X + 17; x < slab.End.X - 4; x += 19)
+        {
+            DrawRect(new Rect2(x, slab.Position.Y + 2, 1, slab.Size.Y - 2), stoneTop.Darkened(0.28f));
         }
     }
 

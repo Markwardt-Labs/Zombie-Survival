@@ -62,7 +62,28 @@ public class StoryTests(Node testScene) : TestClass(testScene)
     public void TheSubtitlesNarrowToALargeInterface()
     {
         SubtitleBox.LineWidthFor(640f).ShouldBe(430f);
+        SubtitleBox.LeftFor(444f, 640f).ShouldBe(98f);
+        foreach (float width in new[] { 640f, 512f, 1280f / 3f })
+        {
+            float box = SubtitleBox.LineWidthFor(width) + 14f;
+            float left = SubtitleBox.LeftFor(box, width);
+            left.ShouldBeGreaterThanOrEqualTo(320f - (width / 2f));
+            (left + box).ShouldBeLessThanOrEqualTo(320f + (width / 2f) - 80f);
+        }
+
         SubtitleBox.LineWidthFor(1280f / 3f).ShouldBeLessThan(1280f / 3f);
+    }
+
+    [Test]
+    public void TheSubtitlesDropUnderTheCornerNoteOnlyWhenTheyWouldCrossIt()
+    {
+        Rect2 box = new(99f, SubtitleBox.Top, 442f, 40f);
+        Rect2 note = new(HudNoteLayout.Left, HudNoteLayout.Top, HudNoteLayout.MaxWidth, 31f);
+        SubtitleBox.TopFor(box, note).ShouldBeGreaterThan(note.End.Y);
+        SubtitleBox.TopFor(box, new Rect2()).ShouldBe(SubtitleBox.Top);
+        // A wide window leaves the note clear to the left, and a note put at the bottom is clear as well.
+        SubtitleBox.TopFor(new Rect2(200f, SubtitleBox.Top, 442f, 40f), note).ShouldBe(SubtitleBox.Top);
+        SubtitleBox.TopFor(box, note with { Position = new Vector2(note.Position.X, 320f) }).ShouldBe(SubtitleBox.Top);
     }
 
     [Test]

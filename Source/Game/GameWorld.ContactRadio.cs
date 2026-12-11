@@ -17,7 +17,7 @@ public partial class GameWorld
     public ContactRadioView? ContactRadio => contactRadio != null && IsInstanceValid(contactRadio) ? contactRadio : null;
 
     // The radio hangs on the wall of the first room of the base only.
-    private float? ContactRadioX(ZoneInfo zone)
+    internal float? ContactRadioX(ZoneInfo zone)
     {
         if (Campaign.Base < 0 || City.Buildings[Campaign.Base].Rooms.Count == 0 || City.Buildings[Campaign.Base].Rooms[0] != zone.Id)
         {

@@ -78,23 +78,26 @@ public static class FloorMarkArt
 
                 break;
             case RoomFloorMarkKind.Hopscotch:
-                Color chalk = new(0.92f, 0.9f, 0.86f, 0.5f);
                 float size = 10f;
                 float mid = a.GetCenter().Y - (size / 2f);
+                int number = 1;
                 for (int i = 0; i < 5; i++)
                 {
                     float x = a.Position.X + (i * size);
                     if (i % 2 == 0)
                     {
-                        layer.DrawRect(new Rect2(x, mid, size, size), chalk, false, 1f);
+                        HopSquare(layer, new Rect2(x, mid, size, size), number++);
                     }
                     else
                     {
-                        layer.DrawRect(new Rect2(x, mid - 5f, size, size), chalk, false, 1f);
-                        layer.DrawRect(new Rect2(x, mid + 5f, size, size), chalk, false, 1f);
+                        HopSquare(layer, new Rect2(x, mid - 5f, size, size), number++);
+                        HopSquare(layer, new Rect2(x, mid + 5f, size, size), number++);
                     }
                 }
 
+                // The stone thrown for the next turn.
+                layer.DrawRect(new Rect2(a.Position.X - 5f, mid + 4f, 3f, 2f), new Color(0.2f, 0.18f, 0.2f, 0.85f));
+                layer.DrawRect(new Rect2(a.Position.X - 4f, mid + 3f, 1f, 1f), new Color(0.62f, 0.6f, 0.58f, 0.85f));
                 break;
             case RoomFloorMarkKind.QueueLine:
                 for (float x = a.Position.X; x < a.End.X - 6f; x += 11f)
@@ -151,6 +154,26 @@ public static class FloorMarkArt
         float x = (random.Float() + random.Float()) / 2f;
         float y = (random.Float() + random.Float()) / 2f;
         return (a.Position + new Vector2(x * a.Size.X, y * a.Size.Y)).Floor();
+    }
+
+    // Three colors of chalk and lines that skip where the stick jumped: even white outlines read as stray boxes, not as a game.
+    private static void HopSquare(CanvasItem layer, Rect2 square, int number)
+    {
+        Color chalk = (number % 3) switch
+        {
+            0 => new Color(0.62f, 0.82f, 0.9f, 0.55f),
+            1 => new Color(0.92f, 0.62f, 0.74f, 0.55f),
+            _ => new Color(0.94f, 0.88f, 0.55f, 0.55f),
+        };
+        float size = square.Size.X;
+        Vector2 at = square.Position;
+        float gap = 2f + (number % 4);
+        layer.DrawRect(new Rect2(at, new Vector2(gap, 1f)), chalk);
+        layer.DrawRect(new Rect2(at + new Vector2(gap + 1f, 0f), new Vector2(size - gap - 1f, 1f)), chalk);
+        layer.DrawRect(new Rect2(at + new Vector2(0f, size - 1f), new Vector2(size, 1f)), chalk);
+        layer.DrawRect(new Rect2(at, new Vector2(1f, size)), chalk);
+        layer.DrawRect(new Rect2(at + new Vector2(size - 1f, 0f), new Vector2(1f, size - gap)), chalk);
+        layer.DrawRect(new Rect2(at + new Vector2((size / 2f) - 1f, (size / 2f) - 1f), new Vector2(2f, number % 2 == 0 ? 1f : 2f)), chalk);
     }
 
     private static void Dust(CanvasItem layer, Rect2 a, Color color, SeededRandom random, int grains)

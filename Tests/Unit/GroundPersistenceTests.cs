@@ -102,4 +102,25 @@ public class GroundPersistenceTests(Node testScene) : TestClass(testScene)
         old.Ground.Wet.ShouldBe(0f);
         WelcomeData.FromJson("{}")!.Ground.Prints.ShouldBeEmpty();
     }
+
+    [Test]
+    public void TooManyBodiesAreClearedOldestAndUnseenFirst()
+    {
+        List<(float, bool)> few = [.. Enumerable.Range(0, CorpseRules.LyingCorpses).Select(i => (20f + i, false))];
+        CorpseRules.Surplus(few).ShouldBeEmpty();
+
+        // The older half is in view, so the unseen bodies go, oldest first, and nothing anyone is looking at.
+        List<(float Age, bool InView)> bodies = [.. Enumerable.Range(0, CorpseRules.LyingCorpses + 30).Select(i => (20f + i, i >= 70))];
+        List<int> gone = CorpseRules.Surplus(bodies);
+        gone.Count.ShouldBe(30);
+        gone.ShouldAllBe(i => !bodies[i].InView);
+        gone.ShouldBe(Enumerable.Range(40, 30).Reverse());
+
+        // Past the hard limit even bodies in view go, but never one that has only just fallen.
+        List<(float, bool)> seen = [.. Enumerable.Range(0, CorpseRules.MostCorpses + 25).Select(i => (i < 10 ? 1f : 20f + i, true))];
+        List<int> cleared = CorpseRules.Surplus(seen);
+        cleared.Count.ShouldBe(25);
+        cleared.ShouldAllBe(i => i >= 10);
+        CorpseRules.Surplus([.. Enumerable.Repeat((1f, false), CorpseRules.MostCorpses * 2)]).ShouldBeEmpty();
+    }
 }

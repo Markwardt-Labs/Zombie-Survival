@@ -62,6 +62,92 @@ public class RoomSurfaceTests(Node testScene) : TestClass(testScene)
         }
     }
 
+    private static readonly FloorPattern[] patterns = [.. Enum.GetValues<FloorPattern>().Where(p => p != FloorPattern.None)];
+
+    [Test]
+    public void EveryFloorTileIsPaintedAllOver()
+    {
+        HashSet<string> seen = [];
+        foreach (RoomType room in Enum.GetValues<RoomType>())
+        {
+            foreach (SurfaceGroup group in Enum.GetValues<SurfaceGroup>())
+            {
+                for (int variant = 0; variant < InteriorSurfaces.BaseVariants * 3; variant++)
+                {
+                    if (!seen.Add($"{room}:{InteriorFloorStyles.Describe(room, group, variant)}"))
+                    {
+                        continue;
+                    }
+
+                    PixelCanvas tile = InteriorFloorStyles.Floor(room, new SurfaceLook(group, variant, variant, SurfaceWear.None));
+                    int holes = Enumerable.Range(0, 1024).Count(i => tile.Get(i % 32, i / 32).A < 1f);
+                    holes.ShouldBe(0, $"{room} {group} {InteriorFloorStyles.Describe(room, group, variant)}");
+                }
+            }
+        }
+    }
+
+    [Test]
+    public void TheBlocksOfAPatternNeverOverlapAndFillTheirFloor()
+    {
+        foreach (FloorPattern pattern in patterns.Where(p => p != FloorPattern.Diagonal))
+        {
+            int[] covered = new int[32 * 32];
+            foreach (FloorPiece piece in FloorPatterns.Pieces(pattern))
+            {
+                FloorPieceShape shape = FloorPatterns.Shapes(pattern)[piece.Shape];
+                for (int i = 0; i < shape.Mask.Length; i++)
+                {
+                    if (shape.Mask[i])
+                    {
+                        covered[((((piece.Offset.Y + (i / shape.Width)) % 32) + 32) % 32 * 32) + ((((piece.Offset.X + (i % shape.Width)) % 32) + 32) % 32)]++;
+                    }
+                }
+            }
+
+            covered.ShouldAllBe(c => c <= 1, pattern.ToString());
+
+            // Only grout lies between blocks.
+            covered.Count(c => c == 1).ShouldBeGreaterThan(pattern is FloorPattern.Paver or FloorPattern.Octagon ? 600 : 800, pattern.ToString());
+        }
+
+        FloorPatterns.Shapes(FloorPattern.Herringbone).Select(s => (s.Width, s.Height)).Order().ShouldBe([(4, 8), (8, 4)]);
+        FloorPatterns.Shapes(FloorPattern.Diagonal).Count.ShouldBe(FloorPatterns.DiagonalLengths.Count);
+    }
+
+    [Test]
+    public void PatternedFloorsVaryBlockByBlockAndBreakAsTheyAreRuined()
+    {
+        Rect2 half = new(area.Position, new Vector2(area.Size.X / 2f, area.Size.Y));
+        foreach (FloorPattern pattern in patterns)
+        {
+            IReadOnlyList<SurfaceDetail> Plan(int seed, int ruin, IReadOnlyList<Rect2> taken)
+                => RoomSurfacePlan.Floor(area, new FloorSurface(FloorGrain.Pattern, 32, pattern), seed, ruin, [], taken);
+
+            IReadOnlyList<SurfaceDetail> sound = Plan(5, 0, []);
+            sound.ShouldBe(Plan(5, 0, []));
+            sound.Count(d => d.Pattern == pattern).ShouldBeGreaterThan(40, pattern.ToString());
+            sound.ShouldNotContain(d => d.Kind == SurfaceDetailKind.PieceCrack || d.Kind == SurfaceDetailKind.PieceChip || d.Kind == SurfaceDetailKind.PieceGone || d.Kind == SurfaceDetailKind.PieceLoose);
+
+            HashSet<SurfaceDetailKind> seen = [];
+            for (int seed = 1; seed < 20; seed++)
+            {
+                IReadOnlyList<SurfaceDetail> ruined = Plan(seed, 3, []);
+                seen.UnionWith(ruined.Select(d => d.Kind));
+                ruined.Count.ShouldBeLessThan(1600, pattern.ToString());
+                ruined.ShouldAllBe(d => area.Encloses(d.Area));
+                ruined.Where(d => d.Pattern != FloorPattern.None).ShouldAllBe(d => d.Shape < FloorPatterns.Shapes(pattern).Count && d.Area.Position.X >= d.Origin.X && d.Area.Position.Y >= d.Origin.Y);
+                Plan(seed, 3, [half]).ShouldNotContain(d => RoomSurfacePlan.IsConspicuous(d.Kind) && half.Intersects(d.Area));
+            }
+
+            RoomSurfacePlan.Floor(new Rect2(0f, 96f, 700f, 360f), new FloorSurface(FloorGrain.Pattern, 32, pattern), 7, 3, [], []).Count.ShouldBeLessThan(1900, pattern.ToString());
+            seen.ShouldContain(SurfaceDetailKind.PieceCrack, pattern.ToString());
+            seen.ShouldContain(SurfaceDetailKind.PieceChip, pattern.ToString());
+            seen.ShouldContain(SurfaceDetailKind.PieceGone, pattern.ToString());
+            seen.Contains(SurfaceDetailKind.PieceLoose).ShouldBe(FloorPatterns.IsWood(pattern), pattern.ToString());
+        }
+    }
+
     [Test]
     public void EveryRoomOfACityHasASurfaceAndItsDetailsPaintOnce()
     {
@@ -117,6 +203,32 @@ public class RoomSurfaceTests(Node testScene) : TestClass(testScene)
         }
 
         Enumerable.Range(0, ManorFencePlan.PostLooks).Select(l => Hash(art.FencePostLook(l))).Distinct().Count().ShouldBe(ManorFencePlan.PostLooks);
+    }
+
+    [Test]
+    public void TheManorWallsCarryPicturesAndRepairsClearOfWhatIsBuiltIn()
+    {
+        Rect2 door = new(180f, 0f, 60f, ZoneInfo.FloorTop);
+        HashSet<ManorWallKind> seen = [];
+        for (int seed = 1; seed < 30; seed++)
+        {
+            IReadOnlyList<ManorWallPiece> pieces = ManorWallPlan.Plan(0f, 520f, seed, [door]);
+            pieces.ShouldBe(ManorWallPlan.Plan(0f, 520f, seed, [door]));
+            pieces.Count.ShouldBeGreaterThan(8);
+            pieces.ShouldAllBe(p => p.Area.Position.X >= 0f && p.Area.End.X <= 520f && p.Area.Position.Y >= 8f && p.Area.End.Y <= 90f && !p.Area.Intersects(door));
+            for (int i = 0; i < pieces.Count; i++)
+            {
+                pieces.Skip(i + 1).ShouldNotContain(p => p.Area.Intersects(pieces[i].Area));
+            }
+
+            seen.UnionWith(pieces.Select(p => p.Kind));
+        }
+
+        foreach (ManorWallKind kind in Enum.GetValues<ManorWallKind>())
+        {
+            seen.ShouldContain(kind);
+            ManorWallArt.Paint(kind, kind == ManorWallKind.Landscape ? 40 : 24, kind == ManorWallKind.Landscape ? 28 : 32, 3).Spilled.ShouldBe(0, kind.ToString());
+        }
     }
 
     [Test]

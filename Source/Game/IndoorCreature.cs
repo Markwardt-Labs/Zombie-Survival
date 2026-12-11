@@ -104,14 +104,38 @@ public sealed partial class IndoorCreature : Node2D
         return (name, soundVolume);
     }
 
-    /// <summary>Sends a bird up at a gunshot.</summary>
-    public void Flush(Vector2 from)
+    /// <summary>Frightens it with a bang that carries to it: a bird claps up, a mouse makes for its hole, rats and roaches run and a spider winds home.</summary>
+    public void Hear(LoudSound bang)
     {
-        if (Spot.Kind == IndoorKind.Pigeon && state is State.Quiet or State.Moving or State.Landing && Position.DistanceTo(from) <= CritterRules.FlushRange)
+        if (!bang.Reaches(Position.X))
         {
-            Rise(from.X);
+            return;
+        }
+
+        switch (Spot.Kind)
+        {
+            case IndoorKind.Pigeon when state is State.Quiet or State.Moving or State.Landing:
+                Rise(bang.At.X);
+                break;
+            case IndoorKind.Mouse when state is State.Quiet or State.Moving:
+                state = State.Fleeing;
+                Say("pet_squeak", 0.2f);
+                break;
+            case IndoorKind.Rat when state is State.Quiet or State.Moving:
+                Bolt(bang.At.X, 135f, "ratsqueak", 0.28f);
+                break;
+            case IndoorKind.Roach when state is State.Quiet or State.Moving:
+                Bolt(bang.At.X, 130f, "skitter", 0.22f);
+                break;
+            case IndoorKind.Spider:
+                threadGoal = 2f;
+                timer = random.RandfRange(6f, 12f);
+                break;
         }
     }
+
+    /// <summary>Gets whether it is making off, for automated runs and tests.</summary>
+    public bool Fleeing => state is State.Fleeing or State.Rising;
 
     /// <summary>Moves it on; <paramref name="people"/> holds where everybody, living or dead, stands on this floor.</summary>
     public void Step(float dt, IReadOnlyList<Vector2> people)
@@ -278,11 +302,7 @@ public sealed partial class IndoorCreature : Node2D
     {
         if (state is State.Quiet or State.Moving && Nearest(people, Position) < alarm)
         {
-            state = State.Fleeing;
-            direction = Position.X >= ThreatX(people, Position) ? 1f : -1f;
-            timer = random.RandfRange(0.5f, 0.9f);
-            goal = Position + new Vector2(direction * flee, -flee * 0.25f);
-            Say(cry, volume);
+            Bolt(ThreatX(people, Position), flee, cry, volume);
         }
 
         switch (state)
@@ -332,6 +352,15 @@ public sealed partial class IndoorCreature : Node2D
 
                 break;
         }
+    }
+
+    private void Bolt(float threatX, float flee, string cry, float volume)
+    {
+        state = State.Fleeing;
+        direction = Position.X >= threatX ? 1f : -1f;
+        timer = random.RandfRange(0.5f, 0.9f);
+        goal = Position + new Vector2(direction * flee, -flee * 0.25f);
+        Say(cry, volume);
     }
 
     // A pigeon pecks about until somebody comes, then claps up to a beam on the back wall (or out through the roof from a room with no back wall) and waits.

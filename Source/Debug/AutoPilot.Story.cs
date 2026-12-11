@@ -54,6 +54,14 @@ public partial class AutoPilot
         await Wait(3.5);
         GD.Print($"bubbles after three seconds={world.DebugBubbleCount}");
 
+        // The subtitles share the top of the screen with the party and the compass.
+        world.Track(LocationId.Of(SourceKind.Food));
+        world.ReplayStory("group_three");
+        world.Hud.Subtitles.Seek(StoryPlan.LineStart(beat, 2) + 1.0f);
+        await Wait(0.8);
+        Shot("story_subtitle_party");
+        world.Track(null);
+
         world.DebugCrewRoles(SurvivorRole.Guard, SurvivorRole.Crafter, SurvivorRole.Farmer);
         await Wait(0.5);
         int room = home.Rooms.First(r => city.Zones[r].Level == 0);

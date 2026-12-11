@@ -5,7 +5,7 @@ public class FourthContentTests(Node testScene) : TestClass(testScene)
     private static readonly string emDash = ((char)0x2014).ToString();
 
     [Test]
-    public void TheNewGoodsAreRealHaveRecipesAndIconsThroughTheirAliases()
+    public void TheNewGoodsAreRealHaveRecipesAndIconsOfTheirOwn()
     {
         ItemCatalogFourth.All.Count.ShouldBe(29);
         ItemCatalogFourth.All.Select(i => i.Id).Distinct().Count().ShouldBe(29);
@@ -23,12 +23,7 @@ public class FourthContentTests(Node testScene) : TestClass(testScene)
 
         foreach (string id in ItemCatalogFourth.All.Select(i => i.Id))
         {
-            string? alias = ItemCatalogFourth.IconOf(id);
-            if (alias != null)
-            {
-                ItemCatalog.Exists(alias).ShouldBeTrue($"{id} aliases {alias}");
-                ItemCatalogFourth.All.ShouldNotContain(i => i.Id == alias);
-            }
+            LegendaryRules.IconOf(id).ShouldBe(id, "each has a picture painted for it");
         }
     }
 

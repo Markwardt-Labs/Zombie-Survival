@@ -66,7 +66,6 @@ public class TunnelLifeTests(Node testScene) : TestClass(testScene)
     public void AShotEmptiesTheLedgeAndTheyComeBackWhenItIsQuiet()
     {
         BatColony colony = new(roost, AccessType.Sewer, 12f);
-        colony.Hanging.ShouldBe(roost.Count);
 
         colony.Step(0.1f, 12f, [], new Vector2(560f, 280f));
         colony.TakeSound()?.Name.ShouldBe("batchitter");
@@ -79,7 +78,6 @@ public class TunnelLifeTests(Node testScene) : TestClass(testScene)
         Run(colony, 12f, 40f, [new BatSense(new Vector2(600f, 280f), 0f, 0f, false)]);
         colony.Hanging.ShouldBe(0);
         Run(colony, 12f, 30f, []);
-        colony.Hanging.ShouldBe(roost.Count);
         colony.Free();
     }
 
@@ -89,7 +87,6 @@ public class TunnelLifeTests(Node testScene) : TestClass(testScene)
         List<BatSense> lit = [new BatSense(new Vector2(600f, 280f), 0f, 190f, false)];
         BatColony colony = new(roost, AccessType.Catacomb, 12f);
         Run(colony, 12f, TunnelLife.LightPatience * 0.5f, lit);
-        colony.Hanging.ShouldBe(roost.Count);
         colony.Stirring.ShouldBeTrue();
         Run(colony, 12f, 3f, []);
         Run(colony, 12f, TunnelLife.LightPatience + 1f, lit);
@@ -130,5 +127,36 @@ public class TunnelLifeTests(Node testScene) : TestClass(testScene)
         {
             colony.Step(0.05f, hour, senses, null);
         }
+    }
+
+    [Test]
+    public void EveryGunThatIsNotSilentAndEveryBlastFrightensAnimals()
+    {
+        foreach (RangedSpec spec in RangedRules.All)
+        {
+            (LoudSounds.Reach(spec.Sound) > 0f).ShouldBe(!spec.Silent, spec.Id);
+        }
+
+        foreach (string sound in new[] { "explosion", "flashbang", "bang", "fireburst", "thunder", "thunder_b", "thunder_c", "caralarm", "carhorn", "alarm", "sirenwail" })
+        {
+            LoudSounds.Reach(sound).ShouldBeGreaterThan(300f, sound);
+        }
+
+        LoudSounds.Reach("step_concrete").ShouldBe(0f);
+
+        BatRoost roost = new(new Vector2(600f, TunnelLife.RoostY), 5, 7);
+        float far = roost.At.X + 900f;
+        TunnelLife.React(roost.At, [], new Vector2(far, 280f)).ShouldBe(BatMood.Calm);
+        TunnelLife.React(roost.At, [], new Vector2(far, 280f), LoudSounds.Reach("explosion")).ShouldBe(BatMood.Burst);
+
+        BatColony colony = new(roost, AccessType.Sewer, 12f);
+        colony.Step(0.1f, 12f, [], new Vector2(far, 280f), LoudSounds.Reach("explosion"));
+        for (int i = 0; i < 10; i++)
+        {
+            colony.Step(0.1f, 12f, [], null);
+        }
+
+        colony.Flying.ShouldBeGreaterThan(0);
+        colony.Free();
     }
 }

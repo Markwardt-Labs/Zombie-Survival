@@ -6,8 +6,6 @@ public sealed partial class AmbientLife
 
     private IReadOnlyList<CritterSpot>? critterSpots;
 
-    private int shotSeen;
-
     // Builds the animals near the camera, a few per refresh, and frees the ones far behind it.
     private void RefreshCritters(float low, float top, ref int budget)
     {
@@ -27,7 +25,7 @@ public sealed partial class AmbientLife
     private IEnumerable<(Vector2 Position, float Speed)> Dead()
         => world.ZombiesInZone(zone.Id).Where(z => z.Alive && z.State != ZombieState.Dormant).Select(z => (z.Position, z.State is ZombieState.Chase or ZombieState.Attack ? StartleRules.HuntingSpeed : 0f));
 
-    private void UpdateCritters(float dt, float hour)
+    private void UpdateCritters(float dt, float hour, IReadOnlyList<LoudSound> bangs)
     {
         if (critters.Count == 0)
         {
@@ -38,13 +36,11 @@ public sealed partial class AmbientLife
         List<(Vector2 Position, float Speed)> dead = [.. Dead()];
         List<(Vector2 Position, float Reach)> lights = night > CritterRules.EyeNight ? [.. world.PlayersInZone(zone.Id).Where(p => p.FlashlightOn && !p.Dead && !p.IsHiding).Select(p => (p.Position, p.BeamRadius * CritterRules.EyeReach))] : [];
         float calm = CritterRules.Calm(world.Phase, world.Status.Day);
-        bool shot = world.ShotStamp != shotSeen;
-        shotSeen = world.ShotStamp;
         foreach (AmbientCritter critter in critters.Values)
         {
-            if (shot)
+            foreach (LoudSound bang in bangs)
             {
-                critter.Flush(world.LastShotAt);
+                critter.Hear(bang);
             }
 
             critter.Step(dt, hour, night, wetness, cameraX, people, calm, world.ActiveEvent, dead);
@@ -143,6 +139,24 @@ internal sealed partial class AmbientCritter : Node2D
         timer = random.RandfRange(1.6f, 2.6f);
         ZIndex = 2;
         pending = new CritterCall(CritterRules.FlushSound, 0.5f, 0f, 0f);
+    }
+
+    /// <summary>Frightens the animal with a bang that carries to it: a bird takes off and the rest run. An owl sits out anything short of the very loudest.</summary>
+    public void Hear(LoudSound bang)
+    {
+        if (state is State.Away or State.Fleeing || !Visible || !bang.Reaches(Position.X) || (spot.Kind == CritterKind.Owl && bang.Reach < CritterRules.FlushRange * 2f))
+        {
+            return;
+        }
+
+        if (CritterRules.Flushes(spot.Kind, 0f))
+        {
+            Flush(Position + new Vector2(bang.At.X >= Position.X ? 1f : -1f, 0f));
+        }
+        else
+        {
+            Startle([(bang.At, 0f)]);
+        }
     }
 
     /// <summary>Gets the planned spot this animal lives at.</summary>

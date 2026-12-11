@@ -113,6 +113,7 @@ public sealed partial class GameHud : InterfaceLayer
         float dt = (float)delta;
         FitPicture();
         UpdateNotices(dt);
+        subtitles.Note = locationNotice.Visible ? locationNotice.GetGlobalRect() : default;
         if (bloodMaterial != null && !Mathf.IsEqualApprox(bloodAmount, bloodTarget))
         {
             bloodAmount = Mathf.MoveToward(bloodAmount, bloodTarget, dt * 0.6f);

@@ -27,6 +27,11 @@ public partial class GameWorld
 
     private void UpdateInteraction(float dt)
     {
+        if (UpdateAngling(dt))
+        {
+            return;
+        }
+
         if (searching)
         {
             UpdateSearch(dt);
@@ -246,6 +251,7 @@ public partial class GameWorld
         Offer(ContractInteraction(zone, position), InteractionImportance.Contract);
         Offer(ErrandInteraction(zone, position), InteractionImportance.Contract);
         Offer(NatureInteraction(zone, position), InteractionImportance.Nature);
+        Offer(CatchBoardInteraction(zone, position), InteractionImportance.Nature);
         Offer(StreetSearchInteraction(zone, position), InteractionImportance.StreetSearch);
         Offer(ShelterInteraction(zone), InteractionImportance.Shelter);
         Offer(RubbleInteraction(zone, position), InteractionImportance.Rubble);

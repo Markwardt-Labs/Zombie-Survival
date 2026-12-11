@@ -21,6 +21,9 @@ public sealed record ForageSite
     /// <summary>Gets the index of the street prop, for a wreck.</summary>
     public int PropIndex { get; init; } = -1;
 
+    /// <summary>Gets whether a pond is the pool of a burst water main, away from the Waterfront.</summary>
+    public bool Flooded { get; init; }
+
     /// <summary>Gets half the width of the site.</summary>
     public float HalfWidth => Kind switch
     {

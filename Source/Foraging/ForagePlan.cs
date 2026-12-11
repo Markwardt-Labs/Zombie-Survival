@@ -66,6 +66,7 @@ public static class ForagePlan
         AddGardens(sites, city, seed, strays, encounters, grids, streets);
         Uncrowd(sites, city, strays, encounters, grids, streets);
         AddRoofGardens(sites, city, seed);
+        AddFloods(sites, city, seed, strays, encounters, streets);
         return sites;
     }
 
@@ -173,6 +174,54 @@ public static class ForagePlan
             }
         }
     }
+
+    // Away from the Waterfront a burst main has left one pool to a district, numbered after every older site from a stream of its own.
+    private static void AddFloods(List<ForageSite> sites, CityMap city, int seed, List<DogSpot> strays, ILookup<int, EncounterPlan> encounters, Dictionary<int, StreetGround> streets)
+    {
+        ILookup<int, Vector2> markers = Markers(city);
+        foreach (IGrouping<District, ZoneInfo> district in city.Zones.Where(z => z.Kind == ZoneKind.Street && z.District != District.Waterfront).GroupBy(z => z.District))
+        {
+            foreach (ZoneInfo zone in district)
+            {
+                (SpotField field, List<(Vector2 Foot, float Width, float Height)> fronts) = streets[zone.Id];
+                SeededRandom random = SeededRandom.From(seed, 8340, zone.Id);
+                List<Vector2> taken = [.. strays.Where(d => d.Zone == zone.Id).Select(d => d.Position), .. sites.Where(s => s.Zone == zone.Id).Select(s => s.Position)];
+                float half = 38f;
+                float from = 240f;
+                float span = zone.Width - (from * 2f);
+                float start = random.Range(0f, span);
+                Vector2? found = null;
+                for (float walked = 0f; walked < span && found == null; walked += 14f)
+                {
+                    float x = MathF.Round(from + ((start + walked) % span));
+                    for (float y = CityMap.FloorTop + 20; y <= CityMap.FloorTop + 68 && found == null; y += 4f)
+                    {
+                        Vector2 point = new(x, y);
+                        if (field.Free(point, half, taken, 50f, 30f)
+                            && !Hidden(fronts, ForageKind.Pond, point)
+                            && !Crowded(half, point, encounters[zone.Id], markers[zone.Id])
+                            && !fronts.Any(f => Math.Abs(f.Foot.X - x) < (f.Width / 2f) + half - 4f && f.Foot.Y > y - 26f && f.Foot.Y < y + 8f)
+                            && !sites.Any(s => s.Zone == zone.Id && Math.Abs(s.Position.X - x) < s.HalfWidth + half + 2f && Math.Abs(s.Position.Y - y) < 40f)
+                            && !zone.Gates.Any(g => g.Side == GateSide.North && Math.Abs(g.Position - x) < g.HalfWidth + half))
+                        {
+                            found = point;
+                        }
+                    }
+                }
+
+                if (found is { } spot)
+                {
+                    sites.Add(new ForageSite { Id = sites.Count + 1, Zone = zone.Id, Kind = ForageKind.Pond, Position = spot, District = zone.District, Flooded = true });
+                    break;
+                }
+            }
+        }
+    }
+
+    private static ILookup<int, Vector2> Markers(CityMap city)
+        => ContractSites.Plan(city, city.PlannedEncounters).Values.SelectMany(v => v).Select(s => (s.Zone, Point: new Vector2(s.X, s.Y)))
+            .Concat(city.Packs.Select(p => (p.Zone, Point: p.Den)))
+            .ToLookup(m => m.Zone, m => m.Point);
 
     /// <summary>Returns the chance that a roof has an old garden bed: more where people grew things.</summary>
     public static float RoofGardenChance(District district)
@@ -439,9 +488,7 @@ public static class ForagePlan
     // Moves the sites that stand in an encounter, a job spot or a den to the nearest free spot in view. Like Uncover it runs once every site has been drawn and draws nothing, so no site is renumbered and saves keep what they picked.
     private static void Uncrowd(List<ForageSite> sites, CityMap city, List<DogSpot> strays, ILookup<int, EncounterPlan> encounters, Dictionary<int, NavGrid> grids, Dictionary<int, StreetGround> streets)
     {
-        ILookup<int, Vector2> markers = ContractSites.Plan(city, city.PlannedEncounters).Values.SelectMany(v => v).Select(s => (s.Zone, Point: new Vector2(s.X, s.Y)))
-            .Concat(city.Packs.Select(p => (p.Zone, Point: p.Den)))
-            .ToLookup(m => m.Zone, m => m.Point);
+        ILookup<int, Vector2> markers = Markers(city);
         for (int i = 0; i < sites.Count; i++)
         {
             ForageSite site = sites[i];

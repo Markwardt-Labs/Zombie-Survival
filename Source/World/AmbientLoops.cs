@@ -148,7 +148,8 @@ public enum AmbientLoopKind
 /// <param name="Seed">Seed that offsets the animation so neighbours do not move together.</param>
 /// <param name="Flip">Whether the sprite is mirrored.</param>
 /// <param name="Variant">Which look of the kind, such as the symbol of a sign.</param>
-public sealed record AmbientLoop(AmbientLoopKind Kind, Vector2 Position, int Seed, bool Flip, int Variant);
+/// <param name="Foot">The row it is sorted by among the things of the street, or zero for what hangs over all of them (roofs, poles and wires).</param>
+public sealed record AmbientLoop(AmbientLoopKind Kind, Vector2 Position, int Seed, bool Flip, int Variant, float Foot = 0f);
 
 /// <summary>
 /// The pure, seeded plan and timing of the looping ambient sprites, made from the props and buildings of a street or tunnel with its own random stream (6101, zone, 5) so nothing of the city moves. Every loop has two to four frames
@@ -172,6 +173,9 @@ public static partial class AmbientLoops
     private static readonly BuildingType[] flagKinds = [BuildingType.PoliceStation, BuildingType.School, BuildingType.Armory, BuildingType.Barracks, BuildingType.CivilDefense, BuildingType.Library, BuildingType.Bank, BuildingType.Hospital];
 
     private static readonly BuildingType[] ventKinds = [BuildingType.Warehouse, BuildingType.Garage, BuildingType.Supermarket, BuildingType.Hardware, BuildingType.Foundry, BuildingType.PumpStation, BuildingType.ConstructionYard, BuildingType.PowerPlant, BuildingType.Laundromat];
+
+    /// <summary>The row of what is fixed to a front: just in front of the front itself and behind its doors, its ladders and everything that stands on the pavement.</summary>
+    public static readonly float WallFoot = CityMap.BaseY;
 
     /// <summary>Returns how many frames a loop has.</summary>
     public static int Frames(AmbientLoopKind kind)
@@ -291,19 +295,19 @@ public static partial class AmbientLoops
                     foreach (int barrel in new[] { 4, 22 })
                     {
                         float left = prop.Flip ? foot.X + 33f - (barrel + 2f) - 10f : foot.X - 33f + barrel + 2f;
-                        loops.Add(new AmbientLoop(AmbientLoopKind.Flame, new Vector2(MathF.Round(left), MathF.Round(foot.Y - 31f)), random.Int(1, 1000), prop.Flip, 0));
+                        loops.Add(new AmbientLoop(AmbientLoopKind.Flame, new Vector2(MathF.Round(left), MathF.Round(foot.Y - 31f)), random.Int(1, 1000), prop.Flip, 0, foot.Y));
                     }
 
                     break;
                 case "manhole" when zone.Kind == ZoneKind.Street && random.Chance(0.5f):
-                    loops.Add(new AmbientLoop(AmbientLoopKind.Steam, new Vector2(MathF.Round(foot.X - 7f), MathF.Round(foot.Y - 29f)), random.Int(1, 1000), random.Chance(0.5f), 0));
+                    loops.Add(new AmbientLoop(AmbientLoopKind.Steam, new Vector2(MathF.Round(foot.X - 7f), MathF.Round(foot.Y - 29f)), random.Int(1, 1000), random.Chance(0.5f), 0, foot.Y));
                     break;
                 case "pipe_bundle" or "valve_manifold" or "pipe_run" or "drip_decal" when random.Chance(0.6f):
                     float spread = Math.Max(4f, StreetPropCatalog.Get(prop.Id).Width / 3f);
-                    loops.Add(new AmbientLoop(AmbientLoopKind.Drip, new Vector2(MathF.Round(foot.X + random.Range(-spread, spread)), MathF.Round(foot.Y - 21f)), random.Int(1, 1000), false, 0));
+                    loops.Add(new AmbientLoop(AmbientLoopKind.Drip, new Vector2(MathF.Round(foot.X + random.Range(-spread, spread)), MathF.Round(foot.Y - 21f)), random.Int(1, 1000), false, 0, foot.Y));
                     break;
                 case "burned_car" or "collapsed_front" or "rubble_heap" or "burned_food_truck" when random.Chance(0.6f):
-                    loops.Add(new AmbientLoop(AmbientLoopKind.Smoke, new Vector2(MathF.Round(foot.X - 8f + random.Range(-10f, 10f)), MathF.Round(foot.Y - StreetPropCatalog.Get(prop.Id).Height - 20f)), random.Int(1, 1000), random.Chance(0.5f), 0));
+                    loops.Add(new AmbientLoop(AmbientLoopKind.Smoke, new Vector2(MathF.Round(foot.X - 8f + random.Range(-10f, 10f)), MathF.Round(foot.Y - StreetPropCatalog.Get(prop.Id).Height - 20f)), random.Int(1, 1000), random.Chance(0.5f), 0, foot.Y));
                     break;
                 case "utility_pole" when random.Chance(0.3f):
                     loops.Add(new AmbientLoop(AmbientLoopKind.RadioBlink, new Vector2(MathF.Round(foot.X - 3f), MathF.Round(foot.Y - AmbientPlan.PoleHeight - 3f)), random.Int(1, 1000), false, 0));
@@ -345,7 +349,7 @@ public static partial class AmbientLoops
                 {
                     bool right = own.Chance(0.5f);
                     float edge = building.CenterX + ((right ? 1f : -1f) * ((building.Width / 2f) - 4f));
-                    loops.Add(new AmbientLoop(AmbientLoopKind.HangingSign, new Vector2(MathF.Round(right ? edge - 18f : edge), MathF.Round(CityMap.BaseY - own.Range(52f, Math.Min(78f, building.Height - 30f)))), own.Int(1, 1000), right, symbol));
+                    loops.Add(new AmbientLoop(AmbientLoopKind.HangingSign, new Vector2(MathF.Round(right ? edge - 18f : edge), MathF.Round(CityMap.BaseY - own.Range(52f, Math.Min(78f, building.Height - 30f)))), own.Int(1, 1000), right, symbol, WallFoot));
                 }
             }
         }

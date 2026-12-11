@@ -21,6 +21,38 @@ public sealed record ForageData
     public int Gathered { get; init; }
 
     public int NextSnare { get; init; } = 1;
+
+    /// <summary>Gets the heaviest of each kind of fish landed, which hang on the catch board.</summary>
+    public List<CatchRecord> Records { get; init; } = [];
+
+    /// <summary>Gets the groundbait floating on the ponds, by site id.</summary>
+    public Dictionary<int, ChumSave> Chum { get; init; } = [];
+}
+
+/// <summary>The heaviest fish of one kind landed in a game and how many of the kind have been.</summary>
+public sealed record CatchRecord
+{
+    /// <summary>Gets the kind, as its <see cref="CatchLook"/> number.</summary>
+    public int Look { get; init; }
+
+    /// <summary>Gets the weight of the heaviest one.</summary>
+    public int Grams { get; init; }
+
+    /// <summary>Gets who landed the heaviest one.</summary>
+    public string Angler { get; init; } = string.Empty;
+
+    /// <summary>Gets how many were landed.</summary>
+    public int Count { get; init; }
+}
+
+/// <summary>A handful of groundbait floating on a pond.</summary>
+public sealed record ChumSave
+{
+    /// <summary>Gets the item thrown in.</summary>
+    public string Item { get; init; } = string.Empty;
+
+    /// <summary>Gets the game second it has all sunk.</summary>
+    public double Until { get; init; }
 }
 
 /// <summary>The stored form of one snare.</summary>

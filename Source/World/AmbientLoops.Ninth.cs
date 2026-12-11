@@ -34,7 +34,7 @@ public static partial class AmbientLoops
             };
             if (found is { } loop && random.Chance(loop.Chance))
             {
-                loops.Add(new AmbientLoop(loop.Kind, new Vector2(MathF.Round(prop.Position.X - (loop.Width / 2f)), MathF.Round(prop.Position.Y - def.Height - loop.Height + 3f)), random.Int(1, 1000), random.Chance(0.5f), 0));
+                loops.Add(new AmbientLoop(loop.Kind, new Vector2(MathF.Round(prop.Position.X - (loop.Width / 2f)), MathF.Round(prop.Position.Y - def.Height - loop.Height + 3f)), random.Int(1, 1000), random.Chance(0.5f), 0, prop.Position.Y));
             }
         }
 
@@ -50,7 +50,7 @@ public static partial class AmbientLoops
             if (building.Height >= 80 && plantKinds.Contains(building.Type) && building.Ruin < 3 && own.Chance(0.35f))
             {
                 float side = own.Chance(0.5f) ? 1f : -1f;
-                loops.Add(new AmbientLoop(AmbientLoopKind.HangingPlant, new Vector2(MathF.Round(building.CenterX + (side * ((building.Width / 2f) - 20f))), MathF.Round(CityMap.BaseY - own.Range(46f, 58f))), own.Int(1, 1000), own.Chance(0.5f), 0));
+                loops.Add(new AmbientLoop(AmbientLoopKind.HangingPlant, new Vector2(MathF.Round(building.CenterX + (side * ((building.Width / 2f) - 20f))), MathF.Round(CityMap.BaseY - own.Range(46f, 58f))), own.Int(1, 1000), own.Chance(0.5f), 0, WallFoot));
             }
 
             if (building.Height >= 70 && plumeKinds.Contains(building.Type) && building.District == District.Industrial && own.Chance(0.4f))

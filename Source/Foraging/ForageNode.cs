@@ -13,6 +13,8 @@ public sealed partial class ForageNode : Node2D
 
     private Sprite2D? drip;
 
+    private Sprite2D? chum;
+
     private int shown = -1;
 
     private int level;
@@ -87,6 +89,11 @@ public sealed partial class ForageNode : Node2D
     /// <summary>Draws the site from the synced forage state: a plant is bare until it regrows (with new growth near the end) and a barrel shows its water. A pond is painted once.</summary>
     public void Refresh(ForageState state, double now)
     {
+        if (Site.Kind == ForageKind.Pond)
+        {
+            ShowChum(state.Chum(Site.Id, now));
+        }
+
         int key = ForageLook.Key(Site, state, now);
         if (shown == key)
         {
@@ -97,7 +104,7 @@ public sealed partial class ForageNode : Node2D
         switch (Site.Kind)
         {
             case ForageKind.Pond:
-                sprite.Texture = ForageArt.Pond(Site.Id);
+                sprite.Texture = Site.Flooded ? ForageArt.Flood(Site.Id) : ForageArt.Pond(Site.Id);
                 sprite.Position = new Vector2(-ForageArt.PondWidth / 2f, -ForageArt.PondHeight + 2f);
                 break;
             case ForageKind.Plant:
@@ -118,6 +125,30 @@ public sealed partial class ForageNode : Node2D
                 }
 
                 break;
+        }
+    }
+
+    /// <summary>Gets the groundbait seen floating on a pond, or an empty text.</summary>
+    public string ChumShown { get; private set; } = string.Empty;
+
+    private void ShowChum(string item)
+    {
+        if (item == ChumShown)
+        {
+            return;
+        }
+
+        ChumShown = item;
+        if (chum == null)
+        {
+            chum = new Sprite2D { Centered = false, Position = new Vector2(-15f, -19f) };
+            AddChild(chum);
+        }
+
+        chum.Visible = item.Length > 0;
+        if (item.Length > 0)
+        {
+            chum.Texture = ForageArt.Chum(item);
         }
     }
 

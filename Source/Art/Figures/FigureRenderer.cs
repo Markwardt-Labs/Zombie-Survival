@@ -1134,41 +1134,45 @@ internal sealed partial class FigureRenderer
         b.End(0.3f);
     }
 
+    // The path of the head since the frame before, as one unbroken sliver: a thin faint tail that widens and brightens toward the weapon. Dithering it reads as steam.
     private void DrawSwoosh(FigureBuffer b, FigureLayout now, FigureLayout before)
     {
         (float tail, float tip) = FigureWeaponArt.Extent(weapon, weaponLook);
         Color bright = new(0.93f, 0.95f, 0.97f);
         Color soft = new(0.68f, 0.74f, 0.82f);
-        int samples = 22;
+        int samples = 96;
         for (int i = 0; i <= samples; i++)
         {
             float t = i / (float)samples;
+            if (t < 0.15f)
+            {
+                continue;
+            }
+
             Vector2 grip = before.Grip.Lerp(now.Grip, t);
             float angle = FigureMath.Lerp(before.WeaponAngle, now.WeaponAngle, t);
             Vector2 axis = new(MathF.Cos(angle), MathF.Sin(angle));
-            for (float s = tip * 0.5f; s <= tip + 1.2f; s += 0.35f)
+            float edge = tip + 0.4f;
+            float width = t * t * t * tip * 0.35f;
+            for (float s = edge - width; s <= edge; s += 0.35f)
             {
                 Vector2 p = grip + (axis * s);
                 int x = (int)MathF.Floor(p.X);
                 int y = (int)MathF.Floor(p.Y);
-                if (b.Get(x, y).A > 0f)
+                if (b.Get(x, y).A > 0f && b.Get(x, y) != soft)
                 {
                     continue;
                 }
 
-                float weight = t * (s - (tip * 0.5f)) / ((tip * 0.5f) + 1.2f);
-                if (weight > 0.55f)
-                {
-                    b.Put(x, y, bright);
-                }
-                else if (weight > 0.3f && ((x + y) & 1) == 0)
-                {
-                    b.Put(x, y, soft);
-                }
-                else if (weight > 0.14f && (x & 1) == 0 && (y & 1) == 0)
-                {
-                    b.Put(x, y, soft.Darkened(0.15f));
-                }
+                b.Put(x, y, t > 0.5f && s > edge - 1.4f ? bright : soft);
+            }
+
+            Vector2 rim = grip + (axis * edge);
+            int rx = (int)MathF.Floor(rim.X);
+            int ry = (int)MathF.Floor(rim.Y);
+            if (b.Get(rx, ry).A <= 0f || b.Get(rx, ry) == soft)
+            {
+                b.Put(rx, ry, t > 0.5f ? bright : soft);
             }
         }
     }

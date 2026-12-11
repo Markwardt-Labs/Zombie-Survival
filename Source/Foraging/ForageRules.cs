@@ -94,20 +94,22 @@ public static class ForageRules
         (SnareGame.Pigeon, "a wood pigeon", 20f),
     ];
 
-    /// <summary>Returns the seconds until a fish bites, 6 to 14, sooner in the rain and with a feather lure.</summary>
-    public static float BiteWait(SeededRandom random, bool rain = false, bool lure = false)
-        => random.Range(BiteMin, BiteMax) * (rain ? RainBiteFactor : 1f) * (lure ? LureBiteFactor : 1f);
+    /// <summary>Returns the seconds until a fish bites, 6 to 14, sooner in the rain, with a feather lure and over groundbait.</summary>
+    public static float BiteWait(SeededRandom random, bool rain = false, bool lure = false, bool chum = false)
+        => random.Range(BiteMin, BiteMax) * (rain ? RainBiteFactor : 1f) * (lure ? LureBiteFactor : 1f) * (chum ? AnglingRules.ChumBiteFactor : 1f);
 
-    /// <summary>Returns what a cast brings up. Roughly one cast in five is junk, less with a feather lure; the water of the waterfront holds more catfish and pike, eels only bite at night, crayfish come out in the rain and a keen eye tips the odds a little.</summary>
-    public static FishCatch RollCatch(SeededRandom random, District district, int scavenging, bool night = false, bool rain = false, bool lure = false)
+    /// <summary>Returns what a cast brings up. Roughly one cast in five is junk, less with a feather lure; the water of the waterfront holds more catfish and pike, eels only bite at night, crayfish come out in the rain and a keen eye tips the odds a little. The pool of a burst main holds fewer big fish and more junk; groundbait draws its own kind.</summary>
+    public static FishCatch RollCatch(SeededRandom random, District district, int scavenging, bool night = false, bool rain = false, bool lure = false, bool flooded = false, string bait = "")
     {
-        if (random.Chance(Math.Max(0.06f, 0.2f - (scavenging * 0.01f) - (lure ? LureJunkLess : 0f))))
+        if (random.Chance(Math.Max(0.06f, 0.2f - (scavenging * 0.01f) - (lure ? LureJunkLess : 0f) + (flooded ? 0.08f : 0f))))
         {
             (string name, string item, int count, CatchLook look) = junk[random.Int(0, junk.Length)];
             return new FishCatch { Name = name, Item = item, Count = count, IsFish = false, Look = look };
         }
 
-        float[] weights = fish.Select(f => CatchWeight(f.Look, f.Weight, district, scavenging, night, rain)).ToArray();
+        float[] weights = fish.Select(f => CatchWeight(f.Look, f.Weight, district, scavenging, night, rain)
+            * (flooded && f.Look is CatchLook.Catfish or CatchLook.Pike ? 0.4f : 1f)
+            * (AnglingRules.Draws(bait, f.Look) ? AnglingRules.ChumWeight : 1f)).ToArray();
         (string fishName, string fishItem, int fishCount, float _, CatchLook fishLook) = fish[random.Weighted(weights)];
         return new FishCatch { Name = fishName, Item = fishItem, Count = fishCount, IsFish = true, Look = fishLook };
     }

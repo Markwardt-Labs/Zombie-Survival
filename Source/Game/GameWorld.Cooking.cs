@@ -187,6 +187,11 @@ public partial class GameWorld
         }
 
         at.Food.Remove(piece);
+        if (CookRules.IsReady(CookRules.StageOf(piece)))
+        {
+            CountLiving("campfiremeals");
+        }
+
         SendLoot(peer, CookRules.Yield(piece));
         BroadcastCampfires();
     }

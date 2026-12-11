@@ -46,20 +46,20 @@ public static partial class AmbientLoops
             if (tentIds.Contains(prop.Id) && random.Chance(0.55f))
             {
                 float x = foot.X + (def.Width / 2f) + 3f;
-                loops.Add(new AmbientLoop(AmbientLoopKind.Campfire, new Vector2(MathF.Round(x), MathF.Round(foot.Y - 15f)), random.Int(1, 1000), false, 0));
+                loops.Add(new AmbientLoop(AmbientLoopKind.Campfire, new Vector2(MathF.Round(x), MathF.Round(foot.Y - 15f)), random.Int(1, 1000), false, 0, foot.Y));
             }
             else if (binIds.Contains(prop.Id) && zone.Kind == ZoneKind.Street && random.Chance(0.35f))
             {
                 float x = foot.X + random.Range(-def.Width / 3f, def.Width / 3f);
-                loops.Add(new AmbientLoop(AmbientLoopKind.RatTail, new Vector2(MathF.Round(x), MathF.Round(foot.Y - 5f)), random.Int(1, 1000), random.Chance(0.5f), 0));
+                loops.Add(new AmbientLoop(AmbientLoopKind.RatTail, new Vector2(MathF.Round(x), MathF.Round(foot.Y - 5f)), random.Int(1, 1000), random.Chance(0.5f), 0, foot.Y));
             }
             else if (prop.Id is "stone_fountain" && random.Chance(0.8f))
             {
-                loops.Add(new AmbientLoop(AmbientLoopKind.FountainSplash, new Vector2(MathF.Round(foot.X - 8f), MathF.Round(foot.Y - def.Height + 2f)), random.Int(1, 1000), false, 0));
+                loops.Add(new AmbientLoop(AmbientLoopKind.FountainSplash, new Vector2(MathF.Round(foot.X - 8f), MathF.Round(foot.Y - def.Height + 2f)), random.Int(1, 1000), false, 0, foot.Y));
             }
             else if (prop.Id is "water_fountain" && random.Chance(0.6f))
             {
-                loops.Add(new AmbientLoop(AmbientLoopKind.FountainSplash, new Vector2(MathF.Round(foot.X - 5f), MathF.Round(foot.Y - def.Height - 1f)), random.Int(1, 1000), false, 1));
+                loops.Add(new AmbientLoop(AmbientLoopKind.FountainSplash, new Vector2(MathF.Round(foot.X - 5f), MathF.Round(foot.Y - def.Height - 1f)), random.Int(1, 1000), false, 1, foot.Y));
             }
             else if (prop.Id == "utility_pole" && zone.Kind == ZoneKind.Street && random.Chance(0.4f))
             {
@@ -86,7 +86,7 @@ public static partial class AmbientLoops
                 {
                     int word = building.Type switch { BuildingType.Bar or BuildingType.Hotel => 1, BuildingType.CornerShop or BuildingType.Pharmacy or BuildingType.Laundromat => 2, _ => 0 };
                     float edge = building.CenterX + ((own.Chance(0.5f) ? 1f : -1f) * own.Range(half * 0.45f, half));
-                    loops.Add(new AmbientLoop(AmbientLoopKind.NeonFlicker, new Vector2(MathF.Round(edge - 10f), MathF.Round(CityMap.BaseY - own.Range(34f, 46f))), own.Int(1, 1000), false, word));
+                    loops.Add(new AmbientLoop(AmbientLoopKind.NeonFlicker, new Vector2(MathF.Round(edge - 10f), MathF.Round(CityMap.BaseY - own.Range(34f, 46f))), own.Int(1, 1000), false, word, WallFoot));
                 }
 
                 if (building.Height >= 70 && fanKinds.Contains(building.Type) && own.Chance(0.4f))
@@ -101,7 +101,7 @@ public static partial class AmbientLoops
 
                 if (building.Height >= 90 && washKinds.Contains(building.Type) && own.Chance(0.35f))
                 {
-                    loops.Add(new AmbientLoop(AmbientLoopKind.Clothesline, new Vector2(MathF.Round(building.CenterX + own.Range(-half * 0.6f, half * 0.6f) - 20f), MathF.Round(CityMap.BaseY - own.Range(50f, Math.Min(86f, building.Height - 24f)))), own.Int(1, 1000), own.Chance(0.5f), 0));
+                    loops.Add(new AmbientLoop(AmbientLoopKind.Clothesline, new Vector2(MathF.Round(building.CenterX + own.Range(-half * 0.6f, half * 0.6f) - 20f), MathF.Round(CityMap.BaseY - own.Range(50f, Math.Min(86f, building.Height - 24f)))), own.Int(1, 1000), own.Chance(0.5f), 0, WallFoot));
                 }
             }
         }

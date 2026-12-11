@@ -34,7 +34,7 @@ public static partial class AmbientLoops
             {
                 float local = def.Width - 2f - 28f;
                 float left = prop.Flip ? foot.X + (def.Width / 2f) - local - 12f : foot.X - (def.Width / 2f) + local;
-                loops.Add(new AmbientLoop(AmbientLoopKind.EngineLights, new Vector2(MathF.Round(left), MathF.Round(foot.Y - 49f)), random.Int(1, 1000), prop.Flip, 0));
+                loops.Add(new AmbientLoop(AmbientLoopKind.EngineLights, new Vector2(MathF.Round(left), MathF.Round(foot.Y - 49f)), random.Int(1, 1000), prop.Flip, 0, foot.Y));
             }
             else if (prop.Id == "tram_car")
             {
@@ -42,7 +42,7 @@ public static partial class AmbientLoops
             }
             else if (prop.Id == "buoy_pile")
             {
-                loops.Add(new AmbientLoop(AmbientLoopKind.BuoyLight, new Vector2(MathF.Round(foot.X - 3f), MathF.Round(foot.Y - def.Height - 2f)), random.Int(1, 1000), false, 0));
+                loops.Add(new AmbientLoop(AmbientLoopKind.BuoyLight, new Vector2(MathF.Round(foot.X - 3f), MathF.Round(foot.Y - def.Height - 2f)), random.Int(1, 1000), false, 0, foot.Y));
             }
         }
 
@@ -63,7 +63,7 @@ public static partial class AmbientLoops
 
             if (building.Height >= 100 && buntingKinds.Contains(building.Type) && own.Chance(0.3f))
             {
-                loops.Add(new AmbientLoop(AmbientLoopKind.Bunting, new Vector2(MathF.Round(building.CenterX + own.Range(-half * 0.5f, half * 0.5f) - 15f), MathF.Round(CityMap.BaseY - own.Range(88f, Math.Min(104f, building.Height - 14f)))), own.Int(1, 1000), false, 0));
+                loops.Add(new AmbientLoop(AmbientLoopKind.Bunting, new Vector2(MathF.Round(building.CenterX + own.Range(-half * 0.5f, half * 0.5f) - 15f), MathF.Round(CityMap.BaseY - own.Range(88f, Math.Min(104f, building.Height - 14f)))), own.Int(1, 1000), false, 0, WallFoot));
             }
 
             if (building.Height >= 70 && flareKinds.Contains(building.Type) && building.District == District.Industrial && own.Chance(0.5f))
@@ -84,7 +84,7 @@ public static partial class AmbientLoops
             if (building.Height >= 70 && lanternKinds.Contains(building.Type) && building.Ruin < 3 && own.Chance(building.District is District.OldTown or District.Waterfront ? 0.6f : 0.25f))
             {
                 float side = own.Chance(0.5f) ? 1f : -1f;
-                loops.Add(new AmbientLoop(AmbientLoopKind.HangingLantern, new Vector2(MathF.Round(building.CenterX + (side * ((building.Width / 2f) - 12f))), MathF.Round(CityMap.BaseY - own.Range(52f, 62f))), own.Int(1, 1000), false, 0));
+                loops.Add(new AmbientLoop(AmbientLoopKind.HangingLantern, new Vector2(MathF.Round(building.CenterX + (side * ((building.Width / 2f) - 12f))), MathF.Round(CityMap.BaseY - own.Range(52f, 62f))), own.Int(1, 1000), false, 0, WallFoot));
             }
         }
 

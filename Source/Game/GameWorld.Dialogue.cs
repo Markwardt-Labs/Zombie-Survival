@@ -34,7 +34,7 @@ public partial class GameWorld
     public bool Talking => talk != null;
 
     /// <summary>Gets whether the local player is busy with something done standing or sitting upright (talking, reloading, resting by a fire), not bent over a search.</summary>
-    public bool BusyUpright => talk != null || reloading || sitting;
+    public bool BusyUpright => talk != null || reloading || sitting || angling != null;
 
     /// <summary>Gets the running conversation, or null.</summary>
     public DialogueSession? Conversation => talk;

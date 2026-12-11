@@ -37,7 +37,7 @@ public static partial class AmbientLoops
 
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
             float left = prop.Position.X - (def.Width / 2f) + (prop.Flip ? def.Width - fit.X - fit.Width : fit.X);
-            loops.Add(new AmbientLoop(fit.Kind, new Vector2(MathF.Round(left), MathF.Round(prop.Position.Y - def.Height + fit.Y)), random.Int(1, 1000), prop.Flip, fit.Variant));
+            loops.Add(new AmbientLoop(fit.Kind, new Vector2(MathF.Round(left), MathF.Round(prop.Position.Y - def.Height + fit.Y)), random.Int(1, 1000), prop.Flip, fit.Variant, prop.Position.Y));
         }
 
         return loops;

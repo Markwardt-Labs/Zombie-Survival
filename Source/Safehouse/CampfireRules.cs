@@ -41,8 +41,53 @@ public static class CampfireRules
     /// <summary>The distance within which a player can sit by a fire.</summary>
     public static readonly float SitRadius = 60f;
 
-    /// <summary>How far in front of the player a new campfire is put.</summary>
-    public static readonly float PlaceDistance = 34f;
+    /// <summary>Half the width the pit and its log seats take.</summary>
+    public static readonly float PitHalfWidth = 35f;
+
+    // Where a new fire may be put around its builder, best first, with x forward. All are within reach of a seat.
+    private static readonly Vector2[] spots =
+    [
+        new(34f, 0f), new(34f, 10f), new(34f, -10f), new(46f, 0f), new(-34f, 0f), new(-34f, 10f), new(-34f, -10f),
+        new(52f, 14f), new(52f, -14f), new(-52f, 14f), new(-52f, -14f), new(0f, 16f), new(0f, -16f),
+    ];
+
+    /// <summary>Returns how many pixels of street a pit at a point shares with the things standing beside it or just in front of it. What stands farther back is drawn behind the fire and does not count.</summary>
+    /// <param name="point">The foot of the pit.</param>
+    /// <param name="standing">The foot and width of each thing standing in the street.</param>
+    public static float Crowding(Vector2 point, IReadOnlyList<(Vector2 Foot, float Width)> standing)
+        => standing.Where(s => s.Foot.Y > point.Y - 12f && s.Foot.Y < point.Y + 30f).Sum(s => Math.Max(0f, Math.Min(point.X + PitHalfWidth, s.Foot.X + (s.Width / 2f)) - Math.Max(point.X - PitHalfWidth, s.Foot.X - (s.Width / 2f))));
+
+    /// <summary>Returns where a new fire goes: ahead of its builder when that ground is clear, else the nearest spot that covers the least of what stands there, else under their feet.</summary>
+    /// <param name="player">Where the builder stands.</param>
+    /// <param name="facingRight">Which way they face.</param>
+    /// <param name="canStand">Whether a point of the street is open ground.</param>
+    /// <param name="standing">The foot and width of each thing standing in the street.</param>
+    public static Vector2 PlaceSpot(Vector2 player, bool facingRight, Func<Vector2, bool> canStand, IReadOnlyList<(Vector2 Foot, float Width)> standing)
+    {
+        Vector2 best = player;
+        float least = float.MaxValue;
+        foreach (Vector2 offset in spots)
+        {
+            Vector2 point = player + new Vector2(facingRight ? offset.X : -offset.X, offset.Y);
+            if (!canStand(point))
+            {
+                continue;
+            }
+
+            float crowding = Crowding(point, standing);
+            if (crowding < least)
+            {
+                (best, least) = (point, crowding);
+            }
+
+            if (crowding <= 0f)
+            {
+                break;
+            }
+        }
+
+        return best;
+    }
 
     /// <summary>Returns whether an hour of the day is night: from dusk to just before dawn.</summary>
     public static bool IsNight(float hour)

@@ -347,4 +347,7 @@ public enum PlayStat
 
     /// <summary>Errands finished out in the streets.</summary>
     Errands,
+
+    /// <summary>Meals taken off a campfire done and not burnt.</summary>
+    CampfireMeals,
 }

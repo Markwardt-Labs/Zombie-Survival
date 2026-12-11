@@ -19,7 +19,7 @@ public sealed partial class AmbientLife
         Sync(loops, l => l.Position.X, loopNodes, low, top, ref budget, (l, _) =>
         {
             AmbientLoop? hung = Hung(world.City, zone.Id, l);
-            return new LoopNode(hung ?? l, high) { NowhereToHang = hung == null, Mains = AmbientLoops.NeedsPower(l.Kind) || LampPlan.MothsNeedPower(l, zone) };
+            return new LoopNode(hung ?? l, l.Foot > 0f ? view.Entities : high) { NowhereToHang = hung == null, Mains = AmbientLoops.NeedsPower(l.Kind) || LampPlan.MothsNeedPower(l, zone) };
         });
     }
 
@@ -117,7 +117,11 @@ internal sealed partial class LoopNode : Sprite2D
         frames = [.. Enumerable.Range(0, AmbientLoops.Frames(loop.Kind)).Select(f => AmbientArt.Texture(AmbientArt.Loop(loop.Kind, f, loop.Variant)))];
         Centered = false;
         FlipH = loop.Flip;
-        Position = loop.Position;
+        TextureFilter = TextureFilterEnum.Nearest;
+
+        // The node stands on its foot, which the street sorts it by, and the picture is drawn up where the loop is.
+        Position = loop.Foot > 0f ? new Vector2(loop.Position.X, loop.Foot + 0.5f) : loop.Position;
+        Offset = loop.Position - Position;
         if (AmbientLoops.Glows(loop.Kind))
         {
             LightMask = 2;
@@ -127,7 +131,7 @@ internal sealed partial class LoopNode : Sprite2D
         if (PropFires.OfLoop(loop.Kind) is { } glow)
         {
             lightEnergy = glow.Energy;
-            light = new PointLight2D { Texture = LightTextures.Radial, TextureScale = glow.Radius / 64f, Color = new Color(1f, 0.66f, 0.34f), Position = frames[0].GetSize() / 2f };
+            light = new PointLight2D { Texture = LightTextures.Radial, TextureScale = glow.Radius / 64f, Color = new Color(1f, 0.66f, 0.34f), Position = Offset + (frames[0].GetSize() / 2f) };
             AddChild(light);
         }
 

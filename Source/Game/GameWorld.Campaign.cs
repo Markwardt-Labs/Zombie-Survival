@@ -260,10 +260,9 @@ public partial class GameWorld
 
     private void UpdateCompass()
     {
-        if (TrackedErrandSpot() is { } errand)
+        if (TrackedRequestMark() is { } asked)
         {
-            Vector2 to = City.ZonePoint(errand.Spot.Zone, errand.Spot.X);
-            Hud.SetCompass(CampaignState.Bearing(City.ZonePoint(Local.Zone, Local.Position.X), to), ErrandRules.CompassName(errand.Request.Kind, errand.Request.Subject), null, true);
+            Hud.SetCompass(CampaignState.Bearing(City.ZonePoint(Local.Zone, Local.Position.X), asked.Point), asked.Name, null, true);
         }
         else if (Tracked is { } id && Local != null && Discoveries.Has(DiscoveryFlag.Locations) && KnownInfo(id) is { } info)
         {

@@ -54,13 +54,16 @@ public sealed partial class AutoPilot
             }
 
             (ZoneInfo zoneOf, AmbientLoop planned) = pick.Value;
+            // Moths are only about while their lamp burns.
+            world.Lighting.Cycle.Set(kind == AmbientLoopKind.StreetMoths ? 23f : 12f);
             world.DebugClearZone(zoneOf.Id);
             float y = zoneOf.Kind == ZoneKind.Tunnel ? zoneOf.Floor.GetCenter().Y + 10f : CityMap.LaneY;
             world.DebugTeleport(zoneOf.Id, new Vector2(planned.Position.X + 20f, y));
             await Wait(1.2);
             List<LoopNode> nodes = [];
             CollectLoops(world, nodes);
-            LoopNode? node = nodes.FirstOrDefault(n => n.Loop == planned);
+            // A piece that hangs may be moved clear of a name board, so it is matched by what it is rather than where.
+            LoopNode? node = nodes.FirstOrDefault(n => n.Loop.Kind == kind && n.Loop.Seed == planned.Seed && Math.Abs(n.Loop.Position.X - planned.Position.X) < 200f);
             TourCheck($"{kind}: node built", node != null);
             if (node == null)
             {

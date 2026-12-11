@@ -175,11 +175,13 @@ internal static class ManorScenery
 
         canvas.Line(14, 25, 11, 55, body.Highlighted(0.3f));
         canvas.Line(22, 25, 25, 55, body.Shadowed(0.4f));
-        // head and arms
-        canvas.Ellipse(14, 12, 8, 9, body.Highlighted(0.08f));
-        canvas.Rect(14, 12, 3, 2, body.Highlighted(0.3f));
-        canvas.Rect(13, 11, 10, 3, body.Shadowed(0.15f));
-        canvas.Rect(14, 11, 4, 2, body.Highlighted(0.1f));
+        // head and arms: a bowed head with its hair falling to the shoulders, set on a neck
+        canvas.Rect(16, 20, 4, 5, body.Shadowed(0.2f));
+        canvas.Ellipse(13, 11, 10, 11, body.Shadowed(0.18f));
+        canvas.Ellipse(15, 13, 6, 9, body.Highlighted(0.12f));
+        canvas.Rect(15, 11, 4, 1, body.Highlighted(0.3f));
+        canvas.Set(16, 17, body.Shadowed(0.4f));
+        canvas.Set(19, 17, body.Shadowed(0.4f));
         canvas.Rect(13, 24, 10, 3, body.Highlighted(0.05f));
         canvas.Rect(15, 28, 6, 6, body.Shadowed(0.18f));
         canvas.Rect(16, 28, 4, 2, body.Highlighted(0.1f));

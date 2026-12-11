@@ -43,7 +43,7 @@ public sealed partial class ZoneView
         manorHomeNodes.Clear();
         manorKeepsakes = yard
             ? ManorHomePlan.Yard(ManorYard(), state, world.Seed)
-            : [.. ManorHomePlan.Rooms(ManorHomeSpaces.Rooms(world.City, world.BaseSpots, world.BoardX), state, world.Seed).Where(k => k.Zone == Zone.Id)];
+            : [.. ManorHomePlan.Rooms(ManorHomeSpaces.Rooms(world.City, world.BaseSpots, world.BoardX, floor => world.CatchBoardSpot is { } hung && hung.Zone == floor.Id ? hung.X : null), state, world.Seed).Where(k => k.Zone == Zone.Id)];
         foreach (ManorKeepsake keepsake in manorKeepsakes)
         {
             AddKeepsake(keepsake);

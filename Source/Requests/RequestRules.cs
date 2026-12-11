@@ -16,6 +16,19 @@ public static class RequestRules
     public static float LoyaltyBonus(int completed)
         => completed > LoyalAfter ? LoyalBonus : 0f;
 
+    /// <summary>Returns whether a request happens somewhere the compass can point at: an errand out in a street, or a building to clear, look around or search.</summary>
+    public static bool CanTrack(SurvivorRequest request)
+        => ErrandRules.IsErrand(request.Kind) || (request.Kind is RequestKind.Clear or RequestKind.Scout or RequestKind.Recover && request.Building >= 0);
+
+    /// <summary>Returns the name shown under the compass for a tracked request about a building.</summary>
+    public static string BuildingCompassName(RequestKind kind, string building)
+        => kind switch
+        {
+            RequestKind.Clear => $"Clear {building}",
+            RequestKind.Scout => $"Scout {building}",
+            _ => $"Keepsake in {building}",
+        };
+
     /// <summary>Returns the words of a request. The place is the building with its street.</summary>
     public static string Text(SurvivorRequest request, string place)
         => request.Kind switch

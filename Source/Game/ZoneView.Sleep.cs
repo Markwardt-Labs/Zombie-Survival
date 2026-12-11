@@ -11,7 +11,7 @@ public sealed partial class ZoneView
     internal bool CanDrop
         => Zone.Kind is ZoneKind.Room or ZoneKind.Roof or ZoneKind.Tunnel
             && GetChildren().All(built.Contains)
-            && Entities.GetChildren().All(n => built.Contains(n) || n is ZombieActor or FootprintTrail or BurstEffect or ForageNode or PlanterNode or LostPack or DarkEyes or ActionMarker or AmbientRat or AmbientCritter);
+            && Entities.GetChildren().All(n => built.Contains(n) || n is ZombieActor or FootprintTrail or BurstEffect or ForageNode or PlanterNode or LostPack or DarkEyes or ActionMarker or AmbientRat or AmbientCritter or LoopNode);
 
     /// <summary>Shows or hides the view; the decor of a hidden view does not process, so the rooms a player has walked through cost nothing per frame. Actors and effects the world added keep running.</summary>
     public void SetShown(bool shown)

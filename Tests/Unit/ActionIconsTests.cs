@@ -40,7 +40,7 @@ public class ActionIconsTests(Node testScene) : TestClass(testScene)
             ("E  Pick up the bear trap", ActionIcon.Take),
             ("E  Pick berries", ActionIcon.Take),
             ("E  Collect rain water (3)", ActionIcon.Take),
-            ("E  Fish (hold, until something bites)", ActionIcon.Take),
+            ("E  Cast a line", ActionIcon.Take),
             ("E  Unlock the safe (red key)", ActionIcon.Unlock),
             ("E  Pick the lock (lockpick set)", ActionIcon.Unlock),
             ("E  Clear the rubble", ActionIcon.Smash),

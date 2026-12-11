@@ -82,7 +82,7 @@ public class GangAndGardenTests(Node testScene) : TestClass(testScene)
         foreach (int seed in seeds)
         {
             CityMap city = TestCities.Get(seed);
-            List<ForageSite> sites = ForagePlan.Plan(city, seed);
+            List<ForageSite> sites = [.. ForagePlan.Plan(city, seed).Where(s => !s.Flooded)];
             List<ForageSite> grown = [.. sites.Where(s => s.Kind == ForageKind.Plant && gardens.Contains(s.Plant))];
             gardens.ShouldAllBe(k => grown.Any(s => s.Plant == k), $"seed {seed}");
             grown.Select(s => s.Id).Order().ShouldBe(Enumerable.Range(sites.Count - grown.Count + 1, grown.Count), "gardens are numbered last");
@@ -99,7 +99,7 @@ public class GangAndGardenTests(Node testScene) : TestClass(testScene)
         foreach (int seed in seeds)
         {
             CityMap city = TestCities.Get(seed);
-            List<ForageSite> sites = ForagePlan.Plan(city, seed);
+            List<ForageSite> sites = [.. ForagePlan.Plan(city, seed).Where(s => !s.Flooded)];
             List<ForageSite> roofs = [.. sites.Where(s => city.Zones[s.Zone].IsRoof)];
             roofs.Count.ShouldBeGreaterThan(12, $"seed {seed}");
             roofs.Select(s => s.Zone).Distinct().Count().ShouldBe(roofs.Count, "one bed to a roof");

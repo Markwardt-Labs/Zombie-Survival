@@ -41,7 +41,7 @@ public partial class GameHud
         Label name = UiKit.Label($"{request.Name}", 14, UiKit.Accent, true);
         name.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
         head.AddChild(name);
-        if (ErrandRules.IsErrand(request.Kind))
+        if (RequestRules.CanTrack(request))
         {
             bool tracking = world.TrackedErrand == request.Id;
             if (tracking)

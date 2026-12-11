@@ -46,7 +46,7 @@ public static partial class AmbientLoops
             }
 
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
-            loops.Add(new AmbientLoop(loop.Kind, new Vector2(MathF.Round(prop.Position.X - (loop.Width / 2f)), MathF.Round(prop.Position.Y - def.Height - loop.Height + loop.Rise)), random.Int(1, 1000), random.Chance(0.5f), 0));
+            loops.Add(new AmbientLoop(loop.Kind, new Vector2(MathF.Round(prop.Position.X - (loop.Width / 2f)), MathF.Round(prop.Position.Y - def.Height - loop.Height + loop.Rise)), random.Int(1, 1000), random.Chance(0.5f), 0, prop.Position.Y));
         }
 
         // Moths gather only at the lamps that still burn: round the head of each, one in two.

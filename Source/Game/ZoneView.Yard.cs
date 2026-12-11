@@ -112,8 +112,50 @@ public sealed partial class ZoneView
     {
         float top = yardShadeTop;
         float bottom = world.City.Manor.HouseBaseY - 20;
-        layer.DrawRect(new Rect2(0, top - 4, Zone.Width, 4), new Color(0.07f, 0.1f, 0.09f, 0.6f));
-        layer.DrawRect(new Rect2(0, top, Zone.Width, bottom - top), new Color(0.07f, 0.1f, 0.09f));
+        Color dark = new(0.07f, 0.1f, 0.09f);
+        Color rim = new(0.12f, 0.17f, 0.13f);
+        Color leaf = new(0.11f, 0.17f, 0.12f);
+        layer.DrawRect(new Rect2(0, top, Zone.Width, bottom - top), dark);
+        SeededRandom random = SeededRandom.From(Zone.Seed, 13);
+
+        // Crowns stand along the top of the shade, so it reads as a thicket behind the grounds and not as a black wall.
+        for (float x = 0f; x < Zone.Width; x += random.Range(14f, 30f))
+        {
+            float radius = random.Range(9f, 19f);
+            float sunk = random.Range(0f, 5f);
+            for (float dx = -radius; dx < radius; dx += 2f)
+            {
+                float rise = MathF.Round((MathF.Sqrt((radius * radius) - (dx * dx)) * 0.75f) - sunk);
+                if (rise > 0f)
+                {
+                    float jag = MathF.Abs((x + dx) % 6f) < 2f ? 1f : 0f;
+                    layer.DrawRect(new Rect2(MathF.Round(x + dx), top - rise - jag, 2f, rise + jag + 1f), dark);
+                    layer.DrawRect(new Rect2(MathF.Round(x + dx), top - rise - jag, 2f, 1f), rim);
+                }
+            }
+        }
+
+        for (float x = 6f; x < Zone.Width; x += random.Range(4f, 9f))
+        {
+            float y = MathF.Round(random.Range(top - 3f, bottom - 10f));
+            layer.DrawRect(new Rect2(MathF.Round(x), y, 3f, 1f), leaf);
+            layer.DrawRect(new Rect2(MathF.Round(x) + 1f, y - 1f, 2f, 1f), leaf);
+        }
+
+        // Low shrubs stand along the foot, so the shade does not end in a ruled line on the grass.
+        Color shrub = new(0.1f, 0.16f, 0.11f);
+        Color shrubRim = new(0.16f, 0.24f, 0.15f);
+        for (float x = 4f; x < Zone.Width; x += random.Range(10f, 22f))
+        {
+            float radius = random.Range(6f, 12f);
+            for (float dx = -radius; dx < radius; dx += 2f)
+            {
+                float rise = MathF.Round(MathF.Sqrt((radius * radius) - (dx * dx)) * 0.7f);
+                float jag = MathF.Abs((x + dx) % 5f) < 2f ? 1f : 0f;
+                layer.DrawRect(new Rect2(MathF.Round(x + dx), bottom - rise - jag + 1f, 2f, rise + jag + 1f), shrub);
+                layer.DrawRect(new Rect2(MathF.Round(x + dx), bottom - rise - jag + 1f, 2f, 1f), shrubRim);
+            }
+        }
     }
 
     private void PaintYard(DrawLayer layer)

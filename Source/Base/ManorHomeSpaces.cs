@@ -19,7 +19,7 @@ public static class ManorHomeSpaces
     }
 
     /// <summary>Returns the rooms of both floors of the manor with the base props and the contract board in them. They are laid out together, so a keepsake the ground floor has no wall for goes upstairs and every machine agrees, whichever floor it shows.</summary>
-    public static List<ManorRoomSpace> Rooms(CityMap city, IReadOnlyList<BaseSpot> spots, Func<ZoneInfo, float?> board)
+    public static List<ManorRoomSpace> Rooms(CityMap city, IReadOnlyList<BaseSpot> spots, Func<ZoneInfo, float?> board, Func<ZoneInfo, float?>? catches = null)
     {
         List<ManorRoomSpace> rooms = [];
         int number = 0;
@@ -59,6 +59,11 @@ public static class ManorHomeSpaces
             if (board(floor) is { } x)
             {
                 wall.Add(new Rect2(x - 34f, 0f, 68f, ZoneInfo.FloorTop));
+            }
+
+            if (catches?.Invoke(floor) is { } hung)
+            {
+                wall.Add(CatchWall.Rect(hung));
             }
 
             foreach (RoomSection section in floor.Sections)

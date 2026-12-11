@@ -11,6 +11,10 @@ public sealed class ForageState
 
     private readonly List<Snare> snares = [];
 
+    private readonly Dictionary<CatchLook, CatchRecord> records = [];
+
+    private readonly Dictionary<int, ChumSave> chum = [];
+
     private int nextSnare = 1;
 
     /// <summary>Gets or sets the fish caught in all.</summary>
@@ -18,6 +22,39 @@ public sealed class ForageState
 
     /// <summary>Gets or sets the times something was gathered.</summary>
     public int Gathered { get; set; }
+
+    /// <summary>Gets the heaviest fish of each kind landed.</summary>
+    public IReadOnlyDictionary<CatchLook, CatchRecord> Records => records;
+
+    /// <summary>Notes a fish landed and returns whether it is the heaviest of its kind yet.</summary>
+    public bool Record(CatchLook look, int grams, string angler)
+    {
+        if (!AnglingRules.IsFish(look))
+        {
+            return false;
+        }
+
+        CatchRecord? before = records.GetValueOrDefault(look);
+        bool best = before == null || grams > before.Grams;
+        records[look] = new CatchRecord { Look = (int)look, Grams = best ? grams : before!.Grams, Angler = best ? angler : before!.Angler, Count = (before?.Count ?? 0) + 1 };
+        return best;
+    }
+
+    /// <summary>Returns the groundbait floating on a pond at a game second, or an empty text.</summary>
+    public string Chum(int site, double now)
+        => chum.TryGetValue(site, out ChumSave? thrown) && now < thrown.Until ? thrown.Item : string.Empty;
+
+    /// <summary>Throws groundbait on a pond; returns false when it is no bait or some is still floating there.</summary>
+    public bool ThrowChum(int site, string item, double now)
+    {
+        if (!AnglingRules.Baits.Contains(item) || Chum(site, now).Length > 0)
+        {
+            return false;
+        }
+
+        chum[site] = new ChumSave { Item = item, Until = now + AnglingRules.ChumSeconds };
+        return true;
+    }
 
     /// <summary>Gets the snares out.</summary>
     public IReadOnlyList<Snare> Snares => snares;
@@ -130,6 +167,8 @@ public sealed class ForageState
             Fish = Fish,
             Gathered = Gathered,
             NextSnare = nextSnare,
+            Records = records.Values.OrderBy(r => r.Look).ToList(),
+            Chum = new Dictionary<int, ChumSave>(chum),
         };
 
     /// <summary>Takes over saved or synced state.</summary>
@@ -153,6 +192,18 @@ public sealed class ForageState
         foreach (SnareSave save in data.Snares)
         {
             snares.Add(new Snare { Id = save.Id, Zone = save.Zone, Position = new Vector2(save.X, save.Y), Owner = save.Owner, SetAt = save.SetAt, Checks = save.Checks });
+        }
+
+        records.Clear();
+        foreach (CatchRecord record in data.Records.Where(r => r.Look >= 0 && r.Look <= (int)CatchLook.Eel))
+        {
+            records[(CatchLook)record.Look] = record;
+        }
+
+        chum.Clear();
+        foreach (KeyValuePair<int, ChumSave> pair in data.Chum.Where(c => AnglingRules.Baits.Contains(c.Value.Item)))
+        {
+            chum[pair.Key] = pair.Value;
         }
 
         Fish = data.Fish;

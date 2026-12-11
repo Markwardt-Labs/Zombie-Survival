@@ -38,4 +38,31 @@ public class LoopHangTests(Node testScene) : TestClass(testScene)
     [Test]
     public void ALoopWithNowhereClearIsNotHung()
         => LoopHang.Clear(new Vector2(0f, 120f), new Vector2(200f, 40f), [new Rect2(0f, 20f, 200f, 120f)], front).ShouldBeNull();
+
+    [Test]
+    public void LoopsOnTheStreetSortBehindWhatStandsInFrontOfThem()
+    {
+        AmbientLoops.WallFoot.ShouldBeGreaterThanOrEqualTo(CityMap.BaseY);
+        AmbientLoops.WallFoot.ShouldBeLessThan(CityMap.FloorTop);
+        foreach (int seed in new[] { 4, 15, 12345 })
+        {
+            CityMap city = TestCities.Get(seed);
+            foreach (ZoneInfo zone in city.Zones.Where(z => z.Kind is ZoneKind.Street or ZoneKind.Tunnel))
+            {
+                foreach (AmbientLoop loop in AmbientLoops.Plan(city, zone))
+                {
+                    if (loop.Kind is AmbientLoopKind.NeonFlicker or AmbientLoopKind.Clothesline or AmbientLoopKind.Bunting or AmbientLoopKind.HangingSign or AmbientLoopKind.HangingLantern or AmbientLoopKind.HangingPlant && loop.Foot > 0f && zone.StreetProps.All(p => p.Position.Y != loop.Foot))
+                    {
+                        loop.Foot.ShouldBe(AmbientLoops.WallFoot);
+                    }
+
+                    if (loop.Kind is AmbientLoopKind.Flame or AmbientLoopKind.Steam or AmbientLoopKind.Campfire or AmbientLoopKind.FountainSplash)
+                    {
+                        zone.StreetProps.ShouldContain(p => p.Position.Y == loop.Foot);
+                    }
+                }
+            }
+        }
+    }
+
 }

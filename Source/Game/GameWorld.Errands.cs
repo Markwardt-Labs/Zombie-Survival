@@ -10,13 +10,13 @@ public partial class GameWorld
 
     private string errandBlockStamp = string.Empty;
 
-    /// <summary>Gets the errand request the local player's compass points at, or zero.</summary>
+    /// <summary>Gets the request the local player's compass points at, an errand or one about a building, or zero.</summary>
     public int TrackedErrand { get; private set; }
 
-    /// <summary>Points the compass at an errand, or stops with zero. The needle is shared with the locations, so a tracked location is let go.</summary>
+    /// <summary>Points the compass at a request that has a place, or stops with zero. The needle is shared with the locations, so a tracked location is let go.</summary>
     public void TrackErrand(int id)
     {
-        TrackedErrand = Requests.Find(id) is { } request && ErrandRules.IsErrand(request.Kind) ? id : 0;
+        TrackedErrand = Requests.Find(id) is { } request && RequestRules.CanTrack(request) ? id : 0;
         if (TrackedErrand != 0)
         {
             Locations.Track(null);
@@ -28,17 +28,28 @@ public partial class GameWorld
         Hud.RefreshJournal();
     }
 
-    // Returns the spot the needle points at: the nearest one of the tracked errand that is still to be done.
-    private (SurvivorRequest Request, ContractSpot Spot)? TrackedErrandSpot()
+    // Returns where the needle points and the name under it: the nearest spot of the tracked errand still to be done, or the door of the building asked about.
+    private (Vector2 Point, string Name)? TrackedRequestMark()
     {
-        if (TrackedErrand == 0 || Local == null || Requests.Find(TrackedErrand) is not { } request || !ErrandRules.IsErrand(request.Kind))
+        if (TrackedErrand == 0 || Local == null || Requests.Find(TrackedErrand) is not { } request || !RequestRules.CanTrack(request))
         {
             return null;
         }
 
+        if (!ErrandRules.IsErrand(request.Kind))
+        {
+            if (request.Building >= City.Buildings.Count)
+            {
+                return null;
+            }
+
+            BuildingInfo building = City.Buildings[request.Building];
+            return (City.ZonePoint(building.Street, building.DoorX), RequestRules.BuildingCompassName(request.Kind, building.Name));
+        }
+
         Vector2 here = City.ZonePoint(Local.Zone, Local.Position.X);
         ContractSpot? spot = ErrandRules.Nearest(request.Spots, s => City.ZonePoint(s.Zone, s.X).DistanceSquaredTo(here));
-        return spot == null ? null : (request, spot);
+        return spot == null ? null : (City.ZonePoint(spot.Zone, spot.X), ErrandRules.CompassName(request.Kind, request.Subject));
     }
 
     /// <summary>Returns the words for where a request takes place: the street of an errand or the building of the others.</summary>

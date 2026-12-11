@@ -61,3 +61,7 @@ The first room scene comes with the hint "Left as it was" (`HintContext.SawScene
 ## Errands
 
 Two achievements (`AchievementsErrands`) count finished errands (`PlayStat.Errands`, the `errands` counter, counted on the host), and one hint (`HintPlanErrands`) waits for the first open errand.
+
+## Campfire cooking
+
+Two achievements (`AchievementsCooking`) count meals taken off a campfire done and not burnt (`PlayStat.CampfireMeals`, the `campfiremeals` counter, counted on the host).

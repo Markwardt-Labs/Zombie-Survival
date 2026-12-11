@@ -16,18 +16,6 @@ public partial class GameWorld
 
     private float stormSeconds;
 
-    private int castCount;
-
-    private int hostCasts;
-
-    private ForageSite? fishingSite;
-
-    private FishingRig? fishingRig;
-
-    private readonly Dictionary<int, FishingRig> peerRigs = [];
-
-    private readonly HashSet<int> luredPeers = [];
-
     /// <summary>Gets what has changed at the foraging places: plants picked, wrecks stripped, water in the barrels and the snares out.</summary>
     public ForageState Forage { get; } = new();
 
@@ -80,9 +68,7 @@ public partial class GameWorld
             switch (site.Kind)
             {
                 case ForageKind.Pond:
-                    return Local.Bag.CountOf(ItemCatalogForage.Rod) > 0
-                        ? new Interaction { Prompt = "E  Fish (hold, until something bites)", Primary = () => BeginFishing(site), Icon = ActionIcon.Take, Anchor = new ActionAnchor(site.Position, 6f) }
-                        : new Interaction { Prompt = "Still water. A fishing rod would catch something", Primary = () => PlaySound("click", Local.Position, Local.Zone, 0.5f), Icon = ActionIcon.Take, Anchor = new ActionAnchor(site.Position, 6f), IsRefused = true };
+                    return PondInteraction(site);
                 case ForageKind.Plant when Forage.PlantReady(site.Id, PlayedSeconds):
                     string verb = site.Plant switch
                     {
@@ -137,76 +123,6 @@ public partial class GameWorld
         }
 
         return null;
-    }
-
-    private void BeginFishing(ForageSite site)
-    {
-        bool lure = Local.Bag.CountOf(ItemCatalogHarvest.Lure) > 0;
-        float wait = ForageRules.BiteWait(SeededRandom.From(Seed, 8100 + site.Id, castCount++), WorldEventPlan.Rains(eventKind), lure);
-        fishingSite = site;
-        float x = Math.Clamp(Local.Position.X + (Local.FacingRight ? 30f : -30f), site.Position.X - 30f, site.Position.X + 30f);
-        fishingRig?.QueueFree();
-        fishingRig = new FishingRig(new Vector2(x, site.Position.Y - 8f), lure);
-        EntityParent(Local.Zone).AddChild(fishingRig);
-        PlayOwn("splash", 0.5f);
-        SendForage("cast", site.Id, new Vector2(lure ? 1f : 0f, 0f));
-        Local.StartWork(CrewTool.Rod, wait + 0.3f, false);
-        BeginHold(() => FinishFishing(site), wait);
-    }
-
-    private void FinishFishing(ForageSite site)
-    {
-        fishingSite = null;
-        fishingRig?.QueueFree();
-        fishingRig = null;
-        Local.StopWork();
-        PlayOwn("splash", 0.8f);
-        GrantXp(SkillKind.Scavenging, 6);
-        SendForage("fish", site.Id, new Vector2(Local.Bag.CountOf(ItemCatalogHarvest.Lure) > 0 ? 1f : 0f, 0f));
-    }
-
-    /// <summary>Gets how many other players' fishing lines lie in the water of the shown zone, for tests and automated runs.</summary>
-    public int PeerFishingLines => peerRigs.Count;
-
-    // The others see a fisher's line too: a player of this zone who holds out a rod beside a pond has a bobber on the water in front of them.
-    private void TendPeerRigs()
-    {
-        List<int> fishing = [];
-        foreach (PlayerActor player in Players.Values)
-        {
-            if (player.IsLocal || player.Zone != Local.Zone || player.Dead || player.WorkTool != CrewTool.Rod)
-            {
-                continue;
-            }
-
-            ForageSite? pond = SitesIn(player.Zone).FirstOrDefault(s => s.Kind == ForageKind.Pond && NearSite(s, player));
-            if (pond == null)
-            {
-                continue;
-            }
-
-            fishing.Add(player.PeerId);
-            if (!peerRigs.TryGetValue(player.PeerId, out FishingRig? rig) || !GodotObject.IsInstanceValid(rig))
-            {
-                float x = Math.Clamp(player.Position.X + (player.FacingRight ? 30f : -30f), pond.Position.X - 30f, pond.Position.X + 30f);
-                rig = new FishingRig(new Vector2(x, pond.Position.Y - 8f)) { Name = $"FishingRig{player.PeerId}" };
-                peerRigs[player.PeerId] = rig;
-                EntityParent(player.Zone).AddChild(rig);
-            }
-
-            rig.RodTip = player.RodTip;
-            rig.Lured = luredPeers.Contains(player.PeerId);
-        }
-
-        foreach (int peer in peerRigs.Keys.Except(fishing).ToList())
-        {
-            if (GodotObject.IsInstanceValid(peerRigs[peer]))
-            {
-                peerRigs[peer].QueueFree();
-            }
-
-            peerRigs.Remove(peer);
-        }
     }
 
     private void FinishPlant(ForageSite site)
@@ -295,19 +211,29 @@ public partial class GameWorld
         List<(string Id, int Count)>? loot = null;
         switch (action)
         {
-            case "cast":
-                BroadcastLure(peer, point.X > 0f);
+            case "cast" when site is { Kind: ForageKind.Pond } && NearSite(site, player):
+                HostCast(peer, site, point.X > 0f, (int)point.Y);
                 return;
             case "fish" when site is { Kind: ForageKind.Pond } && NearSite(site, player):
-                FishCatch caught = ForageRules.RollCatch(SeededRandom.From(Seed, 8400 + site.Id, hostCasts++), site.District, scavenging, IsNightNow, WorldEventPlan.Rains(ActiveEvent), point.X > 0f);
-                loot = [(caught.Item, caught.Count)];
-                BroadcastCatch(site.Id, caught.Look, player.Position.X);
-                if (caught.IsFish)
+                HostLand(peer, site, player);
+                return;
+            case "lost":
+                hooks.Remove(peer);
+                return;
+            case "chum" when site is { Kind: ForageKind.Pond }:
+                int index = (int)point.X;
+                string bait = index >= 0 && index < AnglingRules.Baits.Count ? AnglingRules.Baits[index] : string.Empty;
+                if (NearSite(site, player) && Forage.ThrowChum(site.Id, bait, now))
                 {
-                    Forage.Fish++;
+                    BroadcastSound("splash", site.Zone, site.Position);
+                    BroadcastForage();
+                }
+                else if (bait.Length > 0)
+                {
+                    SendGrant(peer, bait, 1);
                 }
 
-                break;
+                return;
             case "plant" when site is { Kind: ForageKind.Plant } && NearSite(site, player) && Forage.Pick(site.Id, now):
                 SeededRandom random = SeededRandom.From(Seed, 8450 + site.Id, Forage.Gathered);
                 loot = Difficulty.Loot(ForageRules.RollPlant(random, site.Plant, scavenging), random);
@@ -406,16 +332,16 @@ public partial class GameWorld
     }
 
     // Shows what came out of the water lying on the bank, on every machine.
-    private void BroadcastCatch(int site, CatchLook look, float x)
+    private void BroadcastCatch(int site, CatchLook look, float x, bool big)
     {
-        ShowCatch(site, look, x);
+        ShowCatch(site, look, x, big);
         if (HasPeers)
         {
-            Rpc(nameof(RpcForageCatch), site, (int)look, x);
+            Rpc(nameof(RpcForageCatch), site, (int)look, x, big);
         }
     }
 
-    private void ShowCatch(int siteId, CatchLook look, float x)
+    private void ShowCatch(int siteId, CatchLook look, float x, bool big = false)
     {
         ForageSite? site = ForageSites.FirstOrDefault(s => s.Id == siteId && s.Kind == ForageKind.Pond);
         if (site == null || site.Zone != Local.Zone || !Enum.IsDefined(look))
@@ -424,15 +350,15 @@ public partial class GameWorld
         }
 
         float at = Math.Clamp(x, site.Position.X - 30f, site.Position.X + 30f);
-        EntityParent(site.Zone).AddChild(new CatchNode(look, new Vector2(at, site.Position.Y + 5f)));
+        EntityParent(site.Zone).AddChild(new CatchNode(look, new Vector2(at, site.Position.Y + 5f)) { Scale = big ? new Vector2(2f, 2f) : Vector2.One });
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]
-    private void RpcForageCatch(int site, int look, float x)
+    private void RpcForageCatch(int site, int look, float x, bool big)
     {
         if (built && !IsHost)
         {
-            ShowCatch(site, (CatchLook)look, x);
+            ShowCatch(site, (CatchLook)look, x, big);
         }
     }
 
@@ -469,20 +395,6 @@ public partial class GameWorld
     /// <summary>Keeps the pictures of the foraging places of the local zone in step with their state, and ends a cast the player walked away from.</summary>
     private void UpdateForaging(float dt)
     {
-        if (fishingSite != null && !searching)
-        {
-            fishingSite = null;
-            fishingRig?.QueueFree();
-            fishingRig = null;
-            Local.StopWork();
-        }
-
-        if (fishingRig != null && GodotObject.IsInstanceValid(fishingRig))
-        {
-            fishingRig.Progress = searchProgress;
-            fishingRig.RodTip = Local.RodTip;
-        }
-
         TendPeerRigs();
         TendForageHands();
         forageTimer -= dt;

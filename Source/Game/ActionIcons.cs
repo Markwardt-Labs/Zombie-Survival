@@ -20,7 +20,7 @@ public static class ActionIcons
         (Words("contract"), ActionIcon.Read),
         (Words("leave the (grounds|sewer)|go outside|go out|go back|board|ride|boat|enter|go through|take the alley|cross into"), ActionIcon.Travel),
         (Words("search|check|ransack|rummage|loot|inspect the"), ActionIcon.Search),
-        (Words("pick up|take|grab|forage|snare|plant|berries|herbs|pick|collect|rain water|water|fish"), ActionIcon.Take),
+        (Words("pick up|take|grab|forage|snare|plant|berries|herbs|pick|collect|rain water|water|fish|cast a line"), ActionIcon.Take),
         (Words("talk"), ActionIcon.Talk),
         (Words("recruit"), ActionIcon.Recruit),
         (Words("trade|give|offer|hand over|leave a"), ActionIcon.Trade),

@@ -67,6 +67,7 @@ public static class AchievementIcons
             PlayStat.Dazed => 29,
             PlayStat.Pinned => 23,
             PlayStat.LanternsSet => 15,
+            PlayStat.CampfireMeals => 21,
             _ => name switch
             {
                 string n when n.Contains("Killed", StringComparison.Ordinal) => 19,

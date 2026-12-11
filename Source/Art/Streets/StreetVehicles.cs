@@ -81,8 +81,7 @@ internal static class StreetVehicles
 
             if (seed % 4 != 2)
             {
-                StreetPaint.Stroke(c, 68, 20, 86, 8, 3, StreetRamp.Of(paint.Mid.Shadowed(0.15f)));
-                StreetPaint.Stroke(c, 70, 22, 86, 11, 2, StreetPalette.IronDark);
+                OpenHood(c, paint);
             }
 
             if (seed % 4 == 3)
@@ -519,6 +518,22 @@ internal static class StreetVehicles
                 }
             }
         }
+    }
+
+    // The hood stands open on its hinge below the windscreen: the dark engine bay under it, the ribbed inside of the lid and the rod that props it.
+    private static void OpenHood(PixelCanvas c, StreetRamp paint)
+    {
+        c.Rect(68, 20, 19, 4, StreetPalette.Soot);
+        c.Rect(71, 20, 6, 3, StreetPalette.IronDark.Mid);
+        c.Rect(72, 20, 4, 1, StreetPalette.Rust.Mid);
+        c.Rect(79, 21, 5, 2, StreetPalette.Rust.Dark);
+        c.Polygon([new(66, 19), new(83, 6), new(89, 8), new(89, 11), new(71, 20)], paint.Mid.Shadowed(0.15f));
+        c.Polygon([new(70, 18), new(83, 8), new(87, 10), new(73, 19)], StreetPalette.Soot);
+        c.Line(76, 14, 79, 16, paint.Dark);
+        c.Line(81, 11, 84, 13, paint.Dark);
+        c.Line(66, 19, 83, 6, paint.Light);
+        c.Line(83, 6, 89, 8, paint.Light);
+        c.Line(81, 20, 84, 11, StreetPalette.Steel.Mid);
     }
 
     private static void Burn(PixelCanvas c, RandomNumberGenerator random, int x0, int y0, int x1, int y1)

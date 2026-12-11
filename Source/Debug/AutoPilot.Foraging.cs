@@ -19,10 +19,7 @@ public partial class AutoPilot
         await Tap(GameInput.Interact);
         await Wait(1.8);
         Shot("foraging_fishing");
-        for (int i = 0; i < 24 && world.Forage.Fish == fish; i++)
-        {
-            await Wait(0.5);
-        }
+        await LandHooked(world);
 
         await Wait(0.8);
         GD.Print($"fish {fish} -> {world.Forage.Fish}, bag {string.Join(",", world.Local.Bag.Slots.Where(s => s != null).Select(s => $"{s!.Id}x{s.Count}"))}");
@@ -147,5 +144,24 @@ public partial class AutoPilot
 
         sheet.SavePng($"{output}/forage.png");
         GD.Print("shot forage");
+    }
+
+    // Strikes at the bite, then reels while the catch rests and lets go while it runs, until the line is out of the water.
+    private async Task LandHooked(GameWorld world)
+    {
+        bool held = false;
+        for (int i = 0; i < 600 && world.OwnLine != FishPhase.None; i++)
+        {
+            bool reel = world.OwnLine is FishPhase.Biting or FishPhase.Resting;
+            if (reel != held)
+            {
+                held = reel;
+                Input.ParseInputEvent(new InputEventAction { Action = GameInput.Interact, Pressed = reel });
+            }
+
+            await Wait(0.05);
+        }
+
+        Input.ParseInputEvent(new InputEventAction { Action = GameInput.Interact, Pressed = false });
     }
 }

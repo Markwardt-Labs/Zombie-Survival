@@ -54,9 +54,12 @@ public sealed partial class PlayerActor
         }
     }
 
+    /// <summary>Gets or sets how far a held rod bends toward the water under the pull of the line, from 0 to 1.</summary>
+    public float RodBend { get; set; }
+
     /// <summary>Gets where the tip of a held rod is in the world, so the fishing line can leave it.</summary>
     public Vector2 RodTip
-        => Position + new Vector2((sprite.FacingRight ? 1f : -1f) * (FieldUseLook.Reach(CrewTool.Rod) + 11f), -MathF.Round(sprite.BodyHeight * FieldUseLook.Height(CrewTool.Rod)) - 17f);
+        => Position + new Vector2((sprite.FacingRight ? 1f : -1f) * (FieldUseLook.Reach(CrewTool.Rod) + 11f + MathF.Round(RodBend * 4f)), -MathF.Round(sprite.BodyHeight * FieldUseLook.Height(CrewTool.Rod)) - 17f + MathF.Round(RodBend * 11f));
 
     /// <summary>Puts the tool of the work away at once, as when a cast is given up.</summary>
     public void StopWork()
@@ -129,6 +132,11 @@ public sealed partial class PlayerActor
         workPivot.Position = new Vector2(MathF.Round(side * (raised ? FieldUseLook.Reach(workTool) : 7f)), -MathF.Round(height * (raised ? FieldUseLook.Height(workTool) : 0.4f)) - lift);
         workPivot.Scale = new Vector2(side, 1f);
         workPivot.Rotation = raised ? -side * FieldUseLook.Tilt(workTool, workClock) : side * BaseCrewRules.Swing(pose, workClock);
+        if (workTool == CrewTool.Rod)
+        {
+            workPivot.Rotation += side * RodBend * 0.6f;
+        }
+
         if (workSparks != null)
         {
             workSparks.Position = new Vector2(MathF.Round(side * 14f), -MathF.Round(height * 0.2f));

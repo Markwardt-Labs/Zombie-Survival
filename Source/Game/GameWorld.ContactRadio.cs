@@ -16,6 +16,18 @@ public partial class GameWorld
     /// <summary>Gets the contact radio of the base while the local player is in the room that holds it, for checks.</summary>
     public ContactRadioView? ContactRadio => contactRadio != null && IsInstanceValid(contactRadio) ? contactRadio : null;
 
+    // The radio hangs on the wall of the first room of the base only.
+    private float? ContactRadioX(ZoneInfo zone)
+    {
+        if (Campaign.Base < 0 || City.Buildings[Campaign.Base].Rooms.Count == 0 || City.Buildings[Campaign.Base].Rooms[0] != zone.Id)
+        {
+            return null;
+        }
+
+        float? board = BoardX(zone);
+        return new[] { 0.38f, 0.26f, 0.8f, 0.5f }.Select(share => ContractBoards.FindX(zone, zone.Width * share)).FirstOrDefault(x => x != null && (board == null || Math.Abs(x.Value - board.Value) > 70f));
+    }
+
     // Marks a broadcast as on the air for as long as it takes to read.
     private void OpenContact(float seconds)
         => contactLeft = Math.Max(contactLeft, seconds);
@@ -38,9 +50,7 @@ public partial class GameWorld
             contactX = null;
             if (room == Local.Zone)
             {
-                ZoneInfo zone = City.Zones[room];
-                float? board = BoardX(zone);
-                contactX = new[] { 0.38f, 0.26f, 0.8f, 0.5f }.Select(share => ContractBoards.FindX(zone, zone.Width * share)).FirstOrDefault(x => x != null && (board == null || Math.Abs(x.Value - board.Value) > 70f));
+                contactX = ContactRadioX(City.Zones[room]);
             }
         }
 

@@ -45,11 +45,9 @@ public partial class GameWorld
     private void PlaceCampfire(int slot)
     {
         ZoneInfo zone = City.Zones[Local.Zone];
-        Vector2 point = Local.Position + new Vector2(Local.FacingRight ? CampfireRules.PlaceDistance : -CampfireRules.PlaceDistance, 0f);
-        if (!zone.CanStand(point))
-        {
-            point = Local.Position;
-        }
+        HashSet<int> hidden = City.HiddenProps(zone);
+        List<(Vector2 Foot, float Width)> standing = zone.StreetProps.Where((p, i) => !hidden.Contains(i) && !StreetPropCatalog.IsDecal(p.Id)).Select(p => (p.Position, (float)StreetPropCatalog.Get(p.Id).Width)).ToList();
+        Vector2 point = CampfireRules.PlaceSpot(Local.Position, Local.FacingRight, p => zone.CanStand(p), standing);
 
         string? blocker = CampfireRules.PlaceBlocker(zone.Kind, lighting.Cycle.Hour, point, campfires.Where(f => f.Zone == zone.Id).Select(f => f.Position), campfires.Count);
         if (blocker != null)

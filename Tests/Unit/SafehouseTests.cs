@@ -223,4 +223,19 @@ public class SafehouseTests(Node testScene) : TestClass(testScene)
         opaque.ShouldBeGreaterThan(60);
         CampfireArt.Paint().Width.ShouldBe(CampfireArt.Width);
     }
+
+    [Test]
+    public void ACampfireIsPutAheadOnClearGroundAndElsewhereWhenSomethingWouldCoverIt()
+    {
+        Vector2 player = new(500f, 260f);
+        CampfireRules.PlaceSpot(player, true, _ => true, []).ShouldBe(player + new Vector2(34f, 0f));
+        CampfireRules.PlaceSpot(player, false, _ => true, []).ShouldBe(player + new Vector2(-34f, 0f));
+        List<(Vector2 Foot, float Width)> table = [(new Vector2(550f, 268f), 50f)];
+        Vector2 spot = CampfireRules.PlaceSpot(player, true, _ => true, table);
+        CampfireRules.Crowding(spot, table).ShouldBe(0f);
+        CampfireRules.CanSit(player, spot).ShouldBeTrue();
+        CampfireRules.Crowding(player + new Vector2(34f, 0f), [(new Vector2(550f, 230f), 50f)]).ShouldBe(0f);
+        CampfireRules.PlaceSpot(player, true, p => p == player, table).ShouldBe(player);
+    }
+
 }

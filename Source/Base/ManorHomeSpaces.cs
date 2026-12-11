@@ -19,7 +19,7 @@ public static class ManorHomeSpaces
     }
 
     /// <summary>Returns the rooms of both floors of the manor with the base props and the contract board in them. They are laid out together, so a keepsake the ground floor has no wall for goes upstairs and every machine agrees, whichever floor it shows.</summary>
-    public static List<ManorRoomSpace> Rooms(CityMap city, IReadOnlyList<BaseSpot> spots, Func<ZoneInfo, float?> board, Func<ZoneInfo, float?>? catches = null)
+    public static List<ManorRoomSpace> Rooms(CityMap city, IReadOnlyList<BaseSpot> spots, Func<ZoneInfo, float?> board, Func<ZoneInfo, Vector2?>? catches = null)
     {
         List<ManorRoomSpace> rooms = [];
         int number = 0;

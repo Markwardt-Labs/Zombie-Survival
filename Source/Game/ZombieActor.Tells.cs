@@ -54,7 +54,7 @@ public sealed partial class ZombieActor
             shown |= (bits & 128) != 0 ? FigureTell.Pricked : FigureTell.None;
             shown |= (bits & 1024) != 0 ? FigureTell.Bleeding : FigureTell.None;
             shown |= (bits & 2048) != 0 ? FigureTell.Sunk : FigureTell.None;
-            shown |= Swimming ? FigureTell.Wading : FigureTell.None;
+            shown |= Swimming || TunnelWater.At(world.City.Zones[Zone], Position) ? FigureTell.Wading : FigureTell.None;
             shown |= HordeLeader ? FigureTell.Leader : FigureTell.None;
             shown |= (bits & 4096) != 0 ? FigureTell.Scenting : FigureTell.None;
             shown |= Kind == ZombieKind.Prowler && world.IsNightNow ? FigureTell.Eyeshine : FigureTell.None;

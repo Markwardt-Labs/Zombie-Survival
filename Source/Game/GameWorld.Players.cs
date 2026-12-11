@@ -285,6 +285,13 @@ public partial class GameWorld
             point = bedroll.Position + new Vector2(0f, 4f);
         }
 
+        if (CotHolds(localRespawn) && OutpostWorkSpot(OutpostWorkRules.RespawnOutpost(localRespawn)) is { } cot)
+        {
+            // A step in front of the cot, out of its reach, so the key that brought them back does not also use it.
+            zone = cot.Zone;
+            point = City.Zones[zone].NearestStandable(cot.Foot + new Vector2(0f, 28f)) ?? City.Zones[zone].Arrival(City.Zones[zone].Gates[0]);
+        }
+
         if (InfirmaryRespawn())
         {
             zone = Local.Zone;

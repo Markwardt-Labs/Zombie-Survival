@@ -28,7 +28,7 @@ public sealed partial class ZoneView
             StreetProp prop = Zone.StreetProps[i];
             StreetPropDef def = StreetPropCatalog.Get(prop.Id);
             int seed = StreetLooks.Seed(Zone.StreetProps, i);
-            Texture2D texture = ArtLibrary.StreetProp(prop.Id, seed);
+            Texture2D texture = RoofSight.MastDown(Zone, i) ? ArtLibrary.FallenMast(seed) : ArtLibrary.StreetProp(prop.Id, seed);
             if (def.FootDepth == 0)
             {
                 AddSprite(texture, prop.Position, prop.Flip).GetParent<Node2D>().ZIndex = -1;
@@ -100,7 +100,7 @@ public sealed partial class ZoneView
         layer.DrawTextureRect(parapet, new Rect2(0, RoofLayout.Top - 30f, width, 32f), true);
         layer.DrawTextureRect(ArtLibrary.RoofSurface(style), new Rect2(0, RoofLayout.Top + 2f, width, height - RoofLayout.Top - 2f), true);
         Rect2 floor = Zone.Floor;
-        foreach (RoofDecal decal in RoofDecals.Plan(Zone))
+        foreach (RoofDecal decal in RoofDecals.Plan(Zone).Where(d => !RoofSight.UnderProp(Zone, d)))
         {
             layer.DrawTexture(ArtLibrary.RoofDecal(decal.Id, decal.Seed), decal.Rect.Position);
         }

@@ -65,6 +65,17 @@ public partial class GameWorld
 
     private void BeginFishing(ForageSite site)
     {
+        // The rod needs both hands: get up from the fire first, and not in the middle of a reload.
+        if (sitting)
+        {
+            StandUp();
+        }
+
+        if (Local.Busy)
+        {
+            return;
+        }
+
         bool lure = Local.Bag.CountOf(ItemCatalogHarvest.Lure) > 0;
         float x = Math.Clamp(Local.Position.X + (Local.FacingRight ? 46f : -46f), site.Position.X - 30f, site.Position.X + 30f);
         FishingRig rig = new(new Vector2(x, site.Position.Y - 8f), lure);
@@ -102,6 +113,32 @@ public partial class GameWorld
         }
     }
 
+    // Whether the hands are free to use an item from the bag. A waiting line is pulled in for it; a fish on the line is not let go for a stray number key.
+    private bool PutRodAwayFor(ItemDef def)
+    {
+        if (angling == null || def.IsTool)
+        {
+            return true;
+        }
+
+        if (angling.Fight != null)
+        {
+            return false;
+        }
+
+        EndFishing(true);
+        current = null;
+        return true;
+    }
+
+    // Forgets what a player who left had in the water.
+    private void DropAngler(int peer)
+    {
+        hooks.Remove(peer);
+        peerLines.Remove(peer);
+        luredPeers.Remove(peer);
+    }
+
     // Runs the local player's cast: the wait, the strike and the fight. Returns whether the player is fishing, which leaves no other action.
     private bool UpdateAngling(float dt)
     {
@@ -110,7 +147,7 @@ public partial class GameWorld
             return false;
         }
 
-        bool moved = Input.GetVector(GameInput.Left, GameInput.Right, GameInput.Up, GameInput.Down).LengthSquared() > 0.04f || Local.Position.DistanceTo(cast.Start) > 3f;
+        bool moved = Input.GetVector(GameInput.Left, GameInput.Right, GameInput.Up, GameInput.Down).LengthSquared() > 0.04f || Local.Zone != cast.Site.Zone || Local.Position.DistanceTo(cast.Start) > 3f;
         if (moved || Local.Dead || Local.Protected || Hud.AnyPanelOpen || transitioning || !GodotObject.IsInstanceValid(cast.Rig))
         {
             EndFishing(true);
@@ -328,7 +365,7 @@ public partial class GameWorld
     {
         FishPhase now = (FishPhase)phase;
         CatchLook on = (CatchLook)look;
-        if (!built || !Enum.IsDefined(now) || !Enum.IsDefined(on) || now == FishPhase.None)
+        if (!built || !Enum.IsDefined(now) || !Enum.IsDefined(on))
         {
             peerLines.Remove(peer);
             return;
@@ -391,6 +428,15 @@ public partial class GameWorld
                 continue;
             }
 
+            bool heard = peerLines.TryGetValue(player.PeerId, out (FishLine Line, ulong At) seen) && Time.GetTicksMsec() - seen.At < 700;
+
+            // The rod is still in hand for a moment after the line is out of the water.
+            if (heard && seen.Line.Phase == FishPhase.None)
+            {
+                player.RodBend = 0f;
+                continue;
+            }
+
             fishing.Add(player.PeerId);
             if (!peerRigs.TryGetValue(player.PeerId, out FishingRig? rig) || !GodotObject.IsInstanceValid(rig))
             {
@@ -400,7 +446,7 @@ public partial class GameWorld
                 EntityParent(player.Zone).AddChild(rig);
             }
 
-            rig.Line = peerLines.TryGetValue(player.PeerId, out (FishLine Line, ulong At) seen) && Time.GetTicksMsec() - seen.At < 700 ? seen.Line : new FishLine(FishPhase.Waiting, CatchLook.Perch, 0, Vector2.Zero, 0f);
+            rig.Line = heard ? seen.Line : new FishLine(FishPhase.Waiting, CatchLook.Perch, 0, Vector2.Zero, 0f);
             player.RodBend = rig.Line.Phase >= FishPhase.Resting ? 0.2f + (rig.Line.Strain * 0.8f) : 0f;
             rig.RodTip = player.RodTip;
             rig.Lured = luredPeers.Contains(player.PeerId);

@@ -51,18 +51,18 @@ public static class CampfireRules
         new(52f, 14f), new(52f, -14f), new(-52f, 14f), new(-52f, -14f), new(0f, 16f), new(0f, -16f),
     ];
 
-    /// <summary>Returns how many pixels of street a pit at a point shares with the things standing beside it or just in front of it. What stands farther back is drawn behind the fire and does not count.</summary>
+    /// <summary>Returns how many pixels of street a pit at a point shares with the things standing beside it or in front of it and tall enough to reach it. What stands farther back is drawn behind the fire and does not count.</summary>
     /// <param name="point">The foot of the pit.</param>
-    /// <param name="standing">The foot and width of each thing standing in the street.</param>
-    public static float Crowding(Vector2 point, IReadOnlyList<(Vector2 Foot, float Width)> standing)
-        => standing.Where(s => s.Foot.Y > point.Y - 12f && s.Foot.Y < point.Y + 30f).Sum(s => Math.Max(0f, Math.Min(point.X + PitHalfWidth, s.Foot.X + (s.Width / 2f)) - Math.Max(point.X - PitHalfWidth, s.Foot.X - (s.Width / 2f))));
+    /// <param name="standing">The foot and size of each thing standing in the street.</param>
+    public static float Crowding(Vector2 point, IReadOnlyList<(Vector2 Foot, float Width, float Height)> standing)
+        => standing.Where(s => s.Foot.Y > point.Y - 12f && s.Foot.Y - s.Height < point.Y).Sum(s => Math.Max(0f, Math.Min(point.X + PitHalfWidth, s.Foot.X + (s.Width / 2f)) - Math.Max(point.X - PitHalfWidth, s.Foot.X - (s.Width / 2f))));
 
     /// <summary>Returns where a new fire goes: ahead of its builder when that ground is clear, else the nearest spot that covers the least of what stands there, else under their feet.</summary>
     /// <param name="player">Where the builder stands.</param>
     /// <param name="facingRight">Which way they face.</param>
     /// <param name="canStand">Whether a point of the street is open ground.</param>
-    /// <param name="standing">The foot and width of each thing standing in the street.</param>
-    public static Vector2 PlaceSpot(Vector2 player, bool facingRight, Func<Vector2, bool> canStand, IReadOnlyList<(Vector2 Foot, float Width)> standing)
+    /// <param name="standing">The foot and size of each thing standing in the street.</param>
+    public static Vector2 PlaceSpot(Vector2 player, bool facingRight, Func<Vector2, bool> canStand, IReadOnlyList<(Vector2 Foot, float Width, float Height)> standing)
     {
         Vector2 best = player;
         float least = float.MaxValue;

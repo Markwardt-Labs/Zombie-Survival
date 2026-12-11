@@ -4,12 +4,12 @@ public partial class GameWorld
 {
     private Sprite2D? catchBoard;
 
-    private (int Zone, float X)? catchSpot;
+    private (int Zone, float X, float Bottom)? catchSpot;
 
     private int catchStamp;
 
-    /// <summary>Gets where the catch board hangs at the base: a room and the middle of the board on its back wall, or null with no base or no free wall.</summary>
-    public (int Zone, float X)? CatchBoardSpot
+    /// <summary>Gets where the catch board hangs at the base: a room, the middle of the board on its back wall and the height of its bottom, or null with no base or no wall for it.</summary>
+    public (int Zone, float X, float Bottom)? CatchBoardSpot
     {
         get
         {
@@ -22,9 +22,16 @@ public partial class GameWorld
             if (stamp != catchStamp)
             {
                 catchStamp = stamp;
-                catchSpot = City.Buildings[Campaign.Base].Rooms.Select(id => City.Zones[id])
-                    .Select(room => CatchWall.Find(room, BaseSpots, BoardX(room), ContactRadioX(room)) is { } x ? ((int, float)?)(room.Id, x) : null)
-                    .FirstOrDefault(spot => spot != null);
+                // The barest wall of the building, the first such room when several are as bare.
+                catchSpot = null;
+                float least = float.MaxValue;
+                foreach (ZoneInfo room in City.Buildings[Campaign.Base].Rooms.Select(id => City.Zones[id]))
+                {
+                    if (CatchWall.Find(room, BaseSpots, BoardX(room), ContactRadioX(room), out float covered) is { } at && covered < least)
+                    {
+                        (catchSpot, least) = ((room.Id, at.X, at.Y), covered);
+                    }
+                }
             }
 
             return catchSpot;
@@ -47,7 +54,7 @@ public partial class GameWorld
     // Hangs the board in the room the local player is in and repaints it as heavier fish are landed.
     private void SyncCatchBoard()
     {
-        (int Zone, float X)? spot = Forage.Records.Count > 0 ? CatchBoardSpot : null;
+        (int Zone, float X, float Bottom)? spot = Forage.Records.Count > 0 ? CatchBoardSpot : null;
         if (spot is not { } at || at.Zone != Local.Zone)
         {
             if (CatchBoardShown)
@@ -62,11 +69,14 @@ public partial class GameWorld
 
         if (!CatchBoardShown)
         {
-            catchBoard = new Sprite2D { Name = "CatchBoard", Centered = false, ZIndex = 1 };
+            catchBoard = new Sprite2D { Name = "CatchBoard", Centered = false };
             EntityParent(Local.Zone).AddChild(catchBoard);
         }
 
-        catchBoard!.Position = new Vector2(MathF.Round(at.X - (ForageArt.BoardWidth / 2f)), CatchWall.Bottom - ForageArt.BoardHeight);
+        // It sorts at the foot of the wall: over the pictures hung there and behind everything that stands on the floor.
+        float foot = ZoneInfo.FloorTop - 0.5f;
+        catchBoard!.Position = new Vector2(MathF.Round(at.X - (ForageArt.BoardWidth / 2f)), foot);
+        catchBoard.Offset = new Vector2(0f, at.Bottom - ForageArt.BoardHeight - foot);
         Texture2D texture = ForageArt.CatchBoard(Forage.Records);
         if (catchBoard.Texture != texture)
         {

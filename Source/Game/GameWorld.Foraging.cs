@@ -350,7 +350,18 @@ public partial class GameWorld
         }
 
         float at = Math.Clamp(x, site.Position.X - 30f, site.Position.X + 30f);
-        EntityParent(site.Zone).AddChild(new CatchNode(look, new Vector2(at, site.Position.Y + 5f)) { Scale = big ? new Vector2(2f, 2f) : Vector2.One });
+        ZoneInfo zone = City.Zones[site.Zone];
+        float? open = ForageRules.LandingSpot(site, at, ForagePlan.Fronts(zone, City.PlannedEncounters.Where(p => p.Zone == zone.Id)));
+        CatchNode landed = new(look, new Vector2(open ?? at, site.Position.Y + 5f)) { Scale = big ? new Vector2(2f, 2f) : Vector2.One };
+
+        // With the whole bank behind something the catch is drawn over it, so it is still seen.
+        if (open == null)
+        {
+            landed.ZAsRelative = false;
+            landed.ZIndex = 1200;
+        }
+
+        EntityParent(site.Zone).AddChild(landed);
     }
 
     [Rpc(MultiplayerApi.RpcMode.Authority, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

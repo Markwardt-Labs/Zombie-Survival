@@ -77,6 +77,7 @@ public partial class GameWorld
             Forage = Forage.ToData(),
             Garden = Garden.ToData(),
             Haul = Haul.ToData(),
+            OutpostWorks = OutpostWorks.ToData(),
             StreetHazards = StreetHazards.ToSave(),
             IndoorHazards = IndoorHazards.ToSave(),
             Ferals = FeralsToSave(),
@@ -122,6 +123,7 @@ public partial class GameWorld
         Forage.Load(save.Forage);
         Garden.Load(save.Garden, City.Zones.Count);
         Haul.Load(save.Haul, City.Zones.Count);
+        OutpostWorks.Load(save.OutpostWorks);
         StreetHazards.Load(save.StreetHazards);
         IndoorHazards.Load(save.IndoorHazards);
         LoadFerals(save.Ferals);

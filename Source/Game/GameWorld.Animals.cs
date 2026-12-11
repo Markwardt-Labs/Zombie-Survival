@@ -591,8 +591,13 @@ public partial class GameWorld
         RpcId(peer, nameof(RpcDogPack), PackToSync());
         RpcId(peer, nameof(RpcStrangers), StrangerPlan.Encode(strangers.Select(s => s.Spot)));
         RpcId(peer, nameof(RpcForageState), JsonSerializer.Serialize(Forage.ToData()));
+        foreach (int angler in luredPeers)
+        {
+            RpcId(peer, nameof(RpcForageLure), angler, true);
+        }
         RpcId(peer, nameof(RpcGardenState), JsonSerializer.Serialize(Garden.ToData()));
         RpcId(peer, nameof(RpcHaulState), JsonSerializer.Serialize(Haul.ToData()));
+        RpcId(peer, nameof(RpcOutpostWorks), JsonSerializer.Serialize(OutpostWorks.ToData()));
     }
 
     [Rpc(MultiplayerApi.RpcMode.AnyPeer, TransferMode = MultiplayerPeer.TransferModeEnum.Reliable)]

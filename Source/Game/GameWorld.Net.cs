@@ -81,6 +81,7 @@ public partial class GameWorld
         }
 
         remoteBags.Remove(peer);
+        DropAngler(peer);
         RemovePlayer(peer);
     }
 

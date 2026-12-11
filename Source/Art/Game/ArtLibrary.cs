@@ -686,6 +686,10 @@ public static class ArtLibrary
     public static Texture2D RoofDecal(string id, int seed)
         => Cached(($"rd{id}:{seed % RoofDecals.Variants}", () => RoofDecalArt.Paint(id, seed % RoofDecals.Variants)));
 
+    /// <summary>Returns a snapped roof mast lying at its footing, in one of two looks.</summary>
+    public static Texture2D FallenMast(int seed)
+        => Cached(($"rfm{Math.Abs(seed % 2)}", () => RoofProps.FallenMast(Math.Abs(seed % 2))));
+
     /// <summary>Returns a tile of the parapet around a roof.</summary>
     public static Texture2D RoofParapet(int style)
         => Cached(($"rp{style % RoofArt.SurfaceStyles}", () => RoofArt.Parapet(style)));

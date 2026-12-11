@@ -112,17 +112,72 @@ public sealed class AnglingTests : TestClass
     }
 
     [Test]
+    public void ABurstMainPoolLiesInViewAndACatchLandsBesideWhatStandsInFront()
+    {
+        foreach (int seed in new[] { 4, 15, 12345 })
+        {
+            CityMap city = TestCities.Get(seed);
+            List<ForageSite> pools = ForagePlan.Plan(city, seed).Where(s => s.Flooded).ToList();
+
+            // Nothing but a sliver of a few pixels is drawn over the water of any of them.
+            foreach (ForageSite pool in pools)
+            {
+                ZoneInfo zone = city.Zones[pool.Zone];
+                List<(Vector2 Foot, float Width, float Height)> standing = [.. ForagePlan.Fronts(zone, city.PlannedEncounters.Where(e => e.Zone == pool.Zone)).Where(f => f.Height > 12f && !zone.StreetProps.Any(s => s.Position == f.Foot && StreetPropCatalog.IsDecal(s.Id)))];
+                ForagePlan.CoverOf(standing, pool.Position).ShouldBeLessThanOrEqualTo(60f, $"seed {seed} pool {pool.Id}");
+            }
+        }
+
+        ForageSite pond = new() { Id = 1, Zone = 0, Kind = ForageKind.Pond, Position = new Vector2(500f, 280f), District = District.Suburbs };
+        ForageRules.LandingSpot(pond, 506f, []).ShouldBe(506f);
+        ForageRules.LandingSpot(pond, 530f, [(new Vector2(530f, 300f), 30f, 30f)]).ShouldNotBe(530f);
+        ForageRules.LandingSpot(pond, 530f, [(new Vector2(530f, 270f), 30f, 30f)]).ShouldBe(530f);
+        ForageRules.LandingSpot(pond, 500f, [(new Vector2(500f, 300f), 200f, 30f)]).ShouldBeNull();
+        ForageRules.InWater(pond, new Vector2(520f, 272f)).ShouldBeTrue();
+        ForageRules.InWater(pond, new Vector2(520f, 296f)).ShouldBeFalse();
+    }
+
+    [Test]
+    public void AFishNeverReeledWhileItRestsShakesTheHookOutThoughItRuns()
+    {
+        for (int seed = 1; seed <= 8; seed++)
+        {
+            FishFight fight = new(CatchLook.Carp, 0.2f, seed, 0);
+            for (int i = 0; i < 2000 && fight.Outcome == FightOutcome.Fighting; i++)
+            {
+                fight.Update(step, false);
+            }
+
+            fight.Outcome.ShouldBe(FightOutcome.Slipped);
+
+            // The runs alone would not have taken the line out yet: the slack of the rests did it.
+            fight.Line.ShouldBeLessThan(FishFight.MaxLine);
+        }
+    }
+
+    [Test]
     public void TheCatchBoardFindsClearWallInTheManorAndIsRepaintedByARecord()
     {
         CityMap city = TestCities.Get(15);
         List<ZoneInfo> rooms = city.Buildings[city.Manor.BuildingId].Rooms.Select(id => city.Zones[id]).ToList();
         ZoneInfo room = rooms.First(r => CatchWall.Find(r, [], null, null) != null);
-        float x = CatchWall.Find(room, [], null, null)!.Value;
-        RoomFittings.Taken(room, WallDecorRules.Offsets(room), [], true).ShouldAllBe(t => !t.Intersects(CatchWall.Rect(x)));
-        float? beside = CatchWall.Find(room, [], x, null);
-        if (beside is { } other)
+        Vector2 at = CatchWall.Find(room, [], null, null)!.Value;
+        at.Y.ShouldBe(CatchWall.Bottom);
+        RoomFittings.Taken(room, WallDecorRules.Offsets(room), [], true).ShouldAllBe(t => !t.Intersects(CatchWall.Rect(at)));
+        if (CatchWall.Find(room, [], at.X, null) is { } other && other.Y == at.Y)
         {
-            Math.Abs(other - x).ShouldBeGreaterThanOrEqualTo((ForageArt.BoardWidth / 2f) + 34f);
+            Math.Abs(other.X - at.X).ShouldBeGreaterThanOrEqualTo((ForageArt.BoardWidth / 2f) + 34f);
+        }
+
+        // A furnished building has no bare stretch of wall, and the board still hangs: nearly every possible base shows it.
+        List<BuildingInfo> homes = city.Buildings.Where(b => !b.IsManor && b.Rooms.Count > 0).Take(40).ToList();
+        homes.Count(b => b.Rooms.Any(id => CatchWall.Find(city.Zones[id], [], null, null) != null)).ShouldBe(homes.Count);
+        foreach (ZoneInfo furnished in homes.Take(10).SelectMany(b => b.Rooms).Select(id => city.Zones[id]))
+        {
+            if (CatchWall.Find(furnished, [], null, null) is { } hung)
+            {
+                furnished.Windows.Where(w => w.Side == GateSide.North).ShouldAllBe(w => !CatchWall.Rect(hung).Intersects(new Rect2(w.Position - (w.Width / 2f), ZoneInfo.FloorTop - w.Sill - w.Height, w.Width, w.Height)));
+            }
         }
 
         ForageState state = new();

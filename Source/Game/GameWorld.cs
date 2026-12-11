@@ -134,6 +134,7 @@ public sealed partial class GameWorld : Node2D
             UpdateForaging(dt);
             SyncCatchBoard();
             UpdateGarden(dt);
+            UpdateOutpostWorks(dt);
             UpdateSignal();
             UpdateHaul(dt);
             UpdateStreetHazards(dt);
@@ -187,6 +188,7 @@ public sealed partial class GameWorld : Node2D
                 HostAnimalTick(dt);
                 HostForageTick(dt);
                 HostGardenTick(dt);
+                HostOutpostWorkTick(dt);
                 HostHaulTick(dt);
                 HostFeralTick(dt);
                 CompanionsAgainstFerals();

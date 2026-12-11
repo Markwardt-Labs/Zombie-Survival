@@ -153,6 +153,7 @@ public partial class GameWorld
             && !eventSites.Any(s => s.Zone == zone.Id && s.Position.DistanceTo(spot) < GardenRules.Spacing)
             && !SitesIn(zone.Id).Any(s => Math.Abs(s.Position.X - spot.X) < s.HalfWidth + 20f && Math.Abs(s.Position.Y - spot.Y) < 20f)
             && !Requests.Works.Any(w => w.Zone == zone.Id && w.Point.DistanceTo(spot) < GardenRules.Spacing)
+            && !OutpostWorkGround().Any(s => s.Zone == zone.Id && s.Position.DistanceTo(spot) < GardenRules.Spacing)
             && !Requests.Active.SelectMany(r => r.Spots).Any(s => !s.Done && s.Zone == zone.Id && s.Point.DistanceTo(spot) < GardenRules.Spacing);
 
     private void SowPlanter(int id, int slot)

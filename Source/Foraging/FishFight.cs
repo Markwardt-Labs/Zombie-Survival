@@ -1,6 +1,6 @@
 namespace Markwardt.ZombieSurvival;
 
-/// <summary>The fight with a hooked catch. It rests and runs in turn: reeling brings a resting one in, reeling against a run strains the line until it snaps, and a line left slack too long lets the hook fall out.</summary>
+/// <summary>The fight with a hooked catch. It rests and runs in turn: reeling brings a resting one in, reeling against a run strains the line until it snaps, and a fish that is never reeled while it rests shakes the hook out.</summary>
 public sealed class FishFight
 {
     /// <summary>The line out when the hook is set, where 0 is on the bank.</summary>
@@ -76,9 +76,9 @@ public sealed class FishFight
         {
             ran += dt;
             Side = Math.Clamp(Side + (heading * dt * 1.5f), -1f, 1f);
-            slack = 0f;
             if (reeling)
             {
+                slack = 0f;
                 Strain += temper.Pull * (0.8f + (size * 0.45f)) * (ran < warningSeconds ? 0.5f : 1f) * dt;
             }
             else

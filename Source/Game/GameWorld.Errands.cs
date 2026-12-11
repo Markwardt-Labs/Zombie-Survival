@@ -38,6 +38,13 @@ public partial class GameWorld
 
         if (!ErrandRules.IsErrand(request.Kind))
         {
+            // A keepsake in the bag has been found, so the needle leads home with it.
+            if (request.Kind == RequestKind.Recover && Local.Bag.CountOf(request.Item) > 0 && Campaign.Base >= 0 && Campaign.Base < City.Buildings.Count)
+            {
+                BuildingInfo home = City.Buildings[Campaign.Base];
+                return (City.ZonePoint(home.Street, home.DoorX), "Keepsake to storage");
+            }
+
             if (request.Building >= City.Buildings.Count)
             {
                 return null;
@@ -77,6 +84,7 @@ public partial class GameWorld
         marks.AddRange(Haul.Piles.Where(p => p.Zone == zone.Id).Select(p => p.Position));
         marks.AddRange(Garden.Planters.Where(p => p.Zone == zone.Id).Select(p => p.Position));
         marks.AddRange(dailySites.GetValueOrDefault(zone.Id, []));
+        marks.AddRange(OutpostWorkGround().Where(s => s.Zone == zone.Id).Select(s => s.Position));
         marks.AddRange(Requests.Works.Where(w => w.Zone == zone.Id).Select(w => w.Point));
         marks.AddRange(Requests.Active.SelectMany(r => r.Spots).Where(s => s.Zone == zone.Id).Select(s => s.Point));
         return marks;

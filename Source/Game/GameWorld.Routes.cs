@@ -22,7 +22,7 @@ public partial class GameWorld
 
     /// <summary>Returns how well an outpost or the base is watched: the keeper of an outpost, and a share of the guards at the base.</summary>
     public int WatchOf(int id)
-        => id == Campaign.Base ? Math.Min(2, Survivors.GuardStrength / 2) : Survivors.OutpostWatch(id);
+        => id == Campaign.Base ? Math.Min(2, Survivors.GuardStrength / 2) : Survivors.OutpostWatch(id) + (OutpostWorks.At(id)?.Lit == true ? OutpostWorkRules.FireWatch : 0);
 
     /// <summary>Returns the risk of a link of the routes: the access and district, less the watch of both ends, more for an end with no keeper.</summary>
     public int RiskOf(RouteLink link)

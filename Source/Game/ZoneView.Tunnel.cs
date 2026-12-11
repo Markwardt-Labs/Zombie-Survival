@@ -26,16 +26,15 @@ public sealed partial class ZoneView
         // The wall pieces go over every ground chunk, so a neighbour painted later never cuts one that reaches across the seam.
         List<TunnelWallPiece> pieces = [.. WallPieces.Where(p => StreetChunking.IndexOf(p.At.X, Zone.Width) == index)];
         List<StreetProp> pipes = [.. Zone.StreetProps.Where(p => p.Id == "drip_pipe" && StreetChunking.IndexOf(p.Position.X, Zone.Width) == index)];
-        DrawLayer wall = new(layer =>
-        {
-            // The runs of the drip pipes go behind whatever is hung on the wall.
-            PaintPipeRisers(layer, pipes);
-            PaintWallPieces(layer, pieces);
-        }, -4);
+        // The runs of the drip pipes go behind whatever is hung on the wall, also a piece that reaches over from the next chunk,
+        // so they share the depth of the ground and are added after every ground chunk.
+        DrawLayer risers = new(layer => PaintPipeRisers(layer, pipes), -5);
+        AddChild(risers);
+        DrawLayer wall = new(layer => PaintWallPieces(layer, pieces), -4);
         AddChild(wall);
         Node2D items = new() { YSortEnabled = true };
         Entities.AddChild(items);
-        StreetChunk chunk = new() { Ground = ground, Items = items, Wall = wall };
+        StreetChunk chunk = new() { Ground = ground, Items = items, Wall = wall, Risers = risers };
         chunks[index] = chunk;
         bool Inside(float x)
             => StreetChunking.IndexOf(x, Zone.Width) == index;
@@ -56,6 +55,11 @@ public sealed partial class ZoneView
             Vector2 at = TagPlaces.TryGetValue(propIndex, out float tagX) ? new Vector2(tagX, prop.Position.Y) : prop.Position;
             Sprite2D propSprite = AddShadowed(texture, at, def.FootWidth, prop.Flip, items);
             RegisterStreetContainer(propIndex, prop, propSprite, chunk);
+            if (def.Height >= 10 && TunnelWater.At(Zone, prop.Position))
+            {
+                AddWaterline(propSprite, prop.Flip);
+            }
+
             if (prop.Id == "fire_barrel")
             {
                 AddBarrelFire(chunk, items, prop);
@@ -75,6 +79,15 @@ public sealed partial class ZoneView
                     chunk.Fires.Add(AddFire(items, new Vector2(x, Zone.Floor.Position.Y - 62f), 190f, 0.9f, false, (int)x));
                 }
             }
+        }
+    }
+
+    // The water is a child of the holder after the sprite, so it covers the foot of the prop and nothing else.
+    private static void AddWaterline(Sprite2D sprite, bool flip)
+    {
+        if (WaterlineArt.Foot(sprite.Texture, flip) is { } foot)
+        {
+            sprite.GetParent().AddChild(new DrawLayer(layer => WaterlineArt.Draw(layer, foot.Left, foot.Right), 0));
         }
     }
 
@@ -324,8 +337,8 @@ public sealed partial class ZoneView
         }
 
         PaintFloorTiles(layer, x0, x1, top, top + 36f, new Color(0.17f, 0.17f, 0.19f));
-        float waterTop = top + 36f;
-        float waterBottom = waterTop + 44f;
+        float waterTop = top + TunnelWater.ChannelTop;
+        float waterBottom = waterTop + TunnelWater.ChannelDepth;
         layer.DrawRect(new Rect2(x0, waterTop, width, waterBottom - waterTop), new Color(0.06f, 0.12f, 0.1f));
         for (int i = 0; i < (int)(width / 10f); i++)
         {
@@ -374,8 +387,8 @@ public sealed partial class ZoneView
             layer.DrawRect(new Rect2(x + 70, 40, 14, top - 40), new Color(0.07f, 0.08f, 0.09f));
         }
 
-        float dock = 520f;
-        float waterTop = top + 24f;
+        float dock = TunnelWater.Dock;
+        float waterTop = top + TunnelWater.CulvertTop;
         layer.DrawRect(new Rect2(x0, waterTop, width, bottom - waterTop), new Color(0.04f, 0.09f, 0.13f));
         for (int i = 0; i < (int)(width / 8f); i++)
         {

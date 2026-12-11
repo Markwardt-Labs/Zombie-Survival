@@ -46,8 +46,10 @@ public partial class GameWorld
     {
         ZoneInfo zone = City.Zones[Local.Zone];
         HashSet<int> hidden = City.HiddenProps(zone);
-        List<(Vector2 Foot, float Width)> standing = zone.StreetProps.Where((p, i) => !hidden.Contains(i) && !StreetPropCatalog.IsDecal(p.Id)).Select(p => (p.Position, (float)StreetPropCatalog.Get(p.Id).Width)).ToList();
-        Vector2 point = CampfireRules.PlaceSpot(Local.Position, Local.FacingRight, p => zone.CanStand(p), standing);
+        List<(Vector2 Foot, float Width, float Height)> standing = zone.StreetProps.Where((p, i) => !hidden.Contains(i) && !StreetPropCatalog.IsDecal(p.Id)).Select(p => (p.Position, (float)StreetPropCatalog.Get(p.Id).Width, (float)StreetPropCatalog.Get(p.Id).Height)).ToList();
+        IReadOnlyList<ForageSite> sites = SitesIn(zone.Id);
+        standing.AddRange(sites.Where(s => s.Kind is ForageKind.Plant or ForageKind.Barrel).Select(s => (s.Position, s.HalfWidth * 2f, 24f)));
+        Vector2 point = CampfireRules.PlaceSpot(Local.Position, Local.FacingRight, p => zone.CanStand(p) && !sites.Any(s => ForageRules.InWater(s, p)), standing);
 
         string? blocker = CampfireRules.PlaceBlocker(zone.Kind, lighting.Cycle.Hour, point, campfires.Where(f => f.Zone == zone.Id).Select(f => f.Position), campfires.Count);
         if (blocker != null)

@@ -94,6 +94,28 @@ public static class ForageRules
         (SnareGame.Pigeon, "a wood pigeon", 20f),
     ];
 
+    /// <summary>Returns where along the near bank a landed catch lies in view: the wanted spot, else the nearest other one, or null when something stands in front of the whole bank.</summary>
+    /// <param name="pond">The pond it came out of.</param>
+    /// <param name="wanted">The x in front of the angler.</param>
+    /// <param name="fronts">The foot and size of everything standing in the street.</param>
+    public static float? LandingSpot(ForageSite pond, float wanted, IReadOnlyList<(Vector2 Foot, float Width, float Height)> fronts)
+    {
+        float y = pond.Position.Y + 5f;
+        foreach (float x in new[] { wanted, (2f * pond.Position.X) - wanted, pond.Position.X, pond.Position.X - 30f, pond.Position.X + 30f }.OrderBy(x => Math.Abs(x - wanted)))
+        {
+            if (!fronts.Any(f => f.Foot.Y > y && f.Foot.Y - f.Height < y && Math.Abs(f.Foot.X - x) < (f.Width / 2f) + 8f))
+            {
+                return x;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>Returns whether something laid on the ground at a point would stand in the water of a pond.</summary>
+    public static bool InWater(ForageSite site, Vector2 point)
+        => site.Kind == ForageKind.Pond && Math.Abs(point.X - site.Position.X) < site.HalfWidth + 20f && point.Y > site.Position.Y - 28f && point.Y < site.Position.Y + 8f;
+
     /// <summary>Returns the seconds until a fish bites, 6 to 14, sooner in the rain, with a feather lure and over groundbait.</summary>
     public static float BiteWait(SeededRandom random, bool rain = false, bool lure = false, bool chum = false)
         => random.Range(BiteMin, BiteMax) * (rain ? RainBiteFactor : 1f) * (lure ? LureBiteFactor : 1f) * (chum ? AnglingRules.ChumBiteFactor : 1f);

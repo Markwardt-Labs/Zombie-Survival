@@ -148,6 +148,34 @@ internal static class RoofProps
         c.Outline(StreetPalette.Outline);
     }
 
+    /// <summary>A mast the wind has taken: a jagged stump on its footing and the rest lying beside it, its crossbars still standing off it.</summary>
+    public static PixelCanvas FallenMast(int seed)
+    {
+        // Wide enough that the footing stays under the middle, where the collider is.
+        PixelCanvas c = new(84, 20);
+        bool right = seed != 0;
+        int mid = c.Width / 2;
+        int gy = c.Height - 2;
+        int At(int along)
+            => right ? mid + along : mid - 1 - along;
+
+        StreetPaint.Slab(c, mid - 5, gy - 4, 10, 5, StreetPalette.Concrete);
+        c.Line(mid, gy - 4, mid, gy - 12, StreetPalette.Steel.Mid, 2);
+        c.Line(mid, gy - 12, At(3), gy - 15, StreetPalette.Steel.Light);
+        c.Line(At(6), gy - 3, At(39), gy - 1, StreetPalette.Steel.Mid, 2);
+        c.Line(At(6), gy - 3, At(39), gy - 1, StreetPalette.Steel.Light);
+        foreach ((int along, int length) in new[] { (13, 12), (21, 10), (28, 8), (34, 6) })
+        {
+            c.Line(At(along), gy - 2, At(along + 3), gy - 2 - length, StreetPalette.Steel.Light);
+            c.Line(At(along), gy - 1, At(along - 3), gy + 1, StreetPalette.Steel.Dark);
+        }
+
+        c.Rect(Math.Min(At(39), At(41)), gy - 2, 3, 3, StreetPalette.RedLight.Darkened(0.4f));
+        c.Line(mid, gy - 10, At(18), gy - 2, StreetPalette.Iron.Mid);
+        c.Outline(StreetPalette.Outline);
+        return c;
+    }
+
     public static void Dish(PixelCanvas c, RandomNumberGenerator r, int seed)
     {
         _ = seed;

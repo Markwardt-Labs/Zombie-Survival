@@ -15,7 +15,9 @@ public sealed partial class PlayerActor
     public bool Slowed => slowTime > 0f;
 
     /// <summary>Gets the tells of the player now showing, from conditions and the crouch.</summary>
-    public FigureTell ShownTells => Dead || IsHiding ? FigureTell.None : conditionTells | (crouched ? FigureTell.Crouched : FigureTell.None);
+    public FigureTell ShownTells => Dead || IsHiding
+        ? FigureTell.None
+        : conditionTells | (crouched ? FigureTell.Crouched : FigureTell.None) | (TunnelWater.At(world.City.Zones[Zone], Position) ? FigureTell.Wading : FigureTell.None);
 
     /// <summary>Gets the tells of this player that the other peers see, packed for the wire with <see cref="FigureTellRules.ToWire"/>: the conditions, the grip and the lost breath of the local player, or what a remote player's machine last told.</summary>
     public uint WireTells

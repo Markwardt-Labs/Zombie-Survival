@@ -95,6 +95,17 @@ public partial class GameWorld
             return;
         }
 
+        if (OutpostWorkRules.RespawnOutpost(building) >= 0)
+        {
+            if (CotHolds(building) && Players.TryGetValue(peer, out PlayerActor? guest) && OutpostWorkSpot(OutpostWorkRules.RespawnOutpost(building)) is { } cot && cot.Zone == guest.Zone)
+            {
+                respawnPoints[guest.DisplayName] = building;
+                SaveGame();
+            }
+
+            return;
+        }
+
         if (!safehouseByBuilding.TryGetValue(building, out SafehousePlan? plan) || !Players.TryGetValue(peer, out PlayerActor? player) || player.Zone != plan.Zone)
         {
             return;

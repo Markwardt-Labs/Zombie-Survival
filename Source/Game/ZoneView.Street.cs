@@ -246,6 +246,7 @@ public sealed partial class ZoneView
         chunk.Ground.QueueFree();
         chunk.Items.QueueFree();
         chunk.Wall?.QueueFree();
+        chunk.Risers?.QueueFree();
         chunks.Remove(index);
     }
 
@@ -531,6 +532,8 @@ public sealed partial class ZoneView
         public required Node2D Items { get; init; }
 
         public DrawLayer? Wall { get; init; }
+
+        public DrawLayer? Risers { get; init; }
 
         public List<FireLight> Fires { get; } = [];
 

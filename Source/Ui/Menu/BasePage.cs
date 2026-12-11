@@ -196,6 +196,7 @@ public sealed class BasePage(MenuContext context) : MenuPage(context)
             string state = cut ? "blocked: go there and clear the blockage" : keeper != null ? $"manned by {keeper.Name}" : "unmanned, not linked";
             string suffix = CampaignState.IsRouteNode(outpost) ? $", fortified {World.FortifiedLevel}" : string.Empty;
             string rated = outpostRisk >= 0 ? $", risk {RoutePlan.Rate(outpostRisk).ToString().ToLowerInvariant()}" : string.Empty;
+            suffix += World.OutpostWorks.At(outpost) is { } work ? $", {OutpostWorkRules.Name(work.Kind)}{(work.Lit ? " burning" : string.Empty)}" : string.Empty;
             page.AddChild(UiKit.Label(World.OutpostName(outpost), 12, MenuTheme.Text));
             page.AddChild(MenuTheme.Paragraph($"{state}{suffix}{rated}", 10, cut || keeper == null ? MenuTheme.Blood : MenuTheme.Good));
         }

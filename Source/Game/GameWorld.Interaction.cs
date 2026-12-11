@@ -256,6 +256,7 @@ public partial class GameWorld
         Offer(ShelterInteraction(zone), InteractionImportance.Shelter);
         Offer(RubbleInteraction(zone, position), InteractionImportance.Rubble);
         Offer(RouteInteraction(zone, position), InteractionImportance.Route);
+        Offer(OutpostWorkInteraction(zone, position), InteractionImportance.Route);
         Offer(TradeSystemsInteraction(zone, position), InteractionImportance.TradeSystem);
         Offer(TrapInteraction(zone, position), InteractionImportance.Trap);
         Offer(CartInteraction(zone, position), InteractionImportance.Haul);
@@ -458,6 +459,11 @@ public partial class GameWorld
         }
 
         ItemDef def = stack.Def;
+        if (!PutRodAwayFor(def))
+        {
+            return;
+        }
+
         if (TryUseTradeItem(def, slot) || TryUseCookItem(def) || TryUseCombatItem(def, slot) || TryUseForageItem(def, slot) || TryUseGardenItem(def, slot) || TryUseSignalItem(def) || TryUseFieldItem(def, slot) || TryUseFourthItem(def, slot))
         {
             return;

@@ -190,32 +190,78 @@ public static class ForagePlan
                 float from = 240f;
                 float span = zone.Width - (from * 2f);
                 float start = random.Range(0f, span);
-                Vector2? found = null;
-                for (float walked = 0f; walked < span && found == null; walked += 14f)
+                Vector2? first = null;
+                for (float walked = 0f; walked < span && first == null; walked += 14f)
                 {
                     float x = MathF.Round(from + ((start + walked) % span));
-                    for (float y = CityMap.FloorTop + 20; y <= CityMap.FloorTop + 68 && found == null; y += 4f)
+                    for (float y = CityMap.FloorTop + 20; y <= CityMap.FloorTop + 68 && first == null; y += 4f)
                     {
                         Vector2 point = new(x, y);
                         if (field.Free(point, half, taken, 50f, 30f)
-                            && !Hidden(fronts, ForageKind.Pond, point)
-                            && !Crowded(half, point, encounters[zone.Id], markers[zone.Id])
-                            && !fronts.Any(f => Math.Abs(f.Foot.X - x) < (f.Width / 2f) + half - 4f && f.Foot.Y > y - 26f && f.Foot.Y < y + 8f)
-                            && !sites.Any(s => s.Zone == zone.Id && Math.Abs(s.Position.X - x) < s.HalfWidth + half + 2f && Math.Abs(s.Position.Y - y) < 40f)
-                            && !zone.Gates.Any(g => g.Side == GateSide.North && Math.Abs(g.Position - x) < g.HalfWidth + half))
+                            && Fits(point)
+                            && !fronts.Any(f => Math.Abs(f.Foot.X - x) < (f.Width / 2f) + half - 4f && f.Foot.Y > y - 26f && f.Foot.Y < y + 8f))
                         {
-                            found = point;
+                            first = point;
                         }
                     }
                 }
 
-                if (found is { } spot)
+                bool Fits(Vector2 point)
+                    => !Hidden(fronts, ForageKind.Pond, point)
+                        && !Crowded(half, point, encounters[zone.Id], markers[zone.Id])
+                        && !sites.Any(s => s.Zone == zone.Id && Math.Abs(s.Position.X - point.X) < s.HalfWidth + half + 2f && Math.Abs(s.Position.Y - point.Y) < 40f)
+                        && !zone.Gates.Any(g => g.Side == GateSide.North && Math.Abs(g.Position - point.X) < g.HalfWidth + half);
+
+                if (first is { } found)
                 {
+                    // The first fitting spot decides that the district gets its pool; the pool then lies where the least stands over it. Flat things on the ground do no harm over the water.
+                    List<(Vector2 Foot, float Width, float Height)> cover = [.. fronts.Where(f => f.Height > 12f && !zone.StreetProps.Any(p => p.Position == f.Foot && StreetPropCatalog.IsDecal(p.Id)))];
+                    Vector2 spot = Uncovered(zone, cover, found, from, Fits);
                     sites.Add(new ForageSite { Id = sites.Count + 1, Zone = zone.Id, Kind = ForageKind.Pond, Position = spot, District = zone.District, Flooded = true });
                     break;
                 }
             }
         }
+    }
+
+    // The spot of a street, nearest to a pool's first one, that the least is drawn over. A pool blocks nobody, so it may lie wherever there is room to see it.
+    private static Vector2 Uncovered(ZoneInfo zone, List<(Vector2 Foot, float Width, float Height)> cover, Vector2 first, float from, Func<Vector2, bool> fits)
+    {
+        Vector2 best = first;
+        float least = CoverOf(cover, first);
+        for (float away = 0f; away <= zone.Width && least > 0f; away += 10f)
+        {
+            foreach (float x in new[] { first.X + away, first.X - away })
+            {
+                for (float y = CityMap.FloorTop + 20; y <= CityMap.FloorTop + 68 && least > 0f; y += 4f)
+                {
+                    Vector2 point = new(x, y);
+                    if (x >= from && x <= zone.Width - from && CoverOf(cover, point) < least && zone.CanStand(point) && zone.CanStand(point + new Vector2(0f, 16f)) && !zone.Gates.Any(g => g.Side.IsHorizontalEdge && Math.Abs(g.Position - x) < g.HalfWidth + 38f) && fits(point))
+                    {
+                        (best, least) = (point, CoverOf(cover, point));
+                    }
+                }
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>Returns the area, in square pixels, of what is drawn over the water of a pool at a foot and the bank where its catch lies: a pool lies flat under everything that stands beside or in front of it.</summary>
+    public static float CoverOf(IReadOnlyList<(Vector2 Foot, float Width, float Height)> fronts, Vector2 pool)
+    {
+        float area = 0f;
+        foreach ((Vector2 foot, float width, float height) in fronts)
+        {
+            if (foot.Y > pool.Y - 18f)
+            {
+                float across = Math.Min(foot.X + (width / 2f), pool.X + 38f) - Math.Max(foot.X - (width / 2f), pool.X - 38f);
+                float down = Math.Min(foot.Y, pool.Y + 6f) - Math.Max(foot.Y - height, pool.Y - 18f);
+                area += Math.Max(0f, across) * Math.Max(0f, down);
+            }
+        }
+
+        return area;
     }
 
     private static ILookup<int, Vector2> Markers(CityMap city)

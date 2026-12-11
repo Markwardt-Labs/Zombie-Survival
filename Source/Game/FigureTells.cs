@@ -676,10 +676,12 @@ public sealed partial class FigureTells : Node2D
 
         if (tells.HasFlag(FigureTell.Wading))
         {
+            float half = MathF.Max(6f, MathF.Round(Height * 0.18f));
+            WaterlineArt.Draw(this, -half, half);
             for (int i = 0; i < 3; i++)
             {
                 float t = ((clock * 1.3f) + (i / 3f)) % 1f;
-                DrawEllipse(new Vector2(-flip * 3f, 0f), 5f + (t * 15f), (5f + (t * 15f)) * 0.35f, new Color(0.75f, 0.9f, 0.95f, 0.7f * (1f - t)));
+                DrawEllipse(new Vector2(-flip * 3f, -1f), 7f + (t * 13f), (7f + (t * 13f)) * 0.2f, new Color(0.75f, 0.9f, 0.95f, 0.45f * (1f - t)), false);
             }
         }
 
